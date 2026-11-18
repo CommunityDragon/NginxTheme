@@ -325,7 +325,7 @@ html:not(.js) #side{display:none}
 html:not(.gv) .seg2 [data-view=list],.gv .seg2 [data-view=grid]{background:var(--glass-pop);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .dark:not(.gv) .seg2 [data-view=list],.dark.gv .seg2 [data-view=grid]{background:var(--hover-2)}
 .dp .panelbtn{color:var(--fg);background:var(--hover)}
-html:not(.js) .toolbar .right,.vw .toolbar .right{display:none}
+html:not(.js) .toolbar .right,.vw .toolbar:not(.vx) .right{display:none}
 @media (max-width: 640px){
   .toolbar .filter{width:auto;flex:1;min-width:0}
   .toolbar .count{display:none}

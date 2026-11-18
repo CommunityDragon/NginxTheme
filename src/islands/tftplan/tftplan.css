@@ -36,6 +36,3 @@
   .tr .tx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){.un{transition:none}}
-
-/* moved from main.css: only this island renders these */
-@media (max-width: 640px){.trs{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}.trs>:not(.tr){grid-column:1/-1}}

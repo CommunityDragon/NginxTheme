@@ -35,6 +35,3 @@ html:not(.dark) .rsel .rh b{color:color-mix(in srgb,var(--sc) 60%,#000)}
   .rst{gap:0}
   .rst button{font-size:10.5px;letter-spacing:-.02em}
 }
-
-/* moved from main.css: only this island renders these */
-@media (max-width: 640px){.rw{padding:10px 8px}.rst{gap:0}.rst button{font-size:10.5px;letter-spacing:-.02em}}
