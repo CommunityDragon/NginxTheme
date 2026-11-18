@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { minify } from "terser";
 import { type Plugin, transformWithEsbuild } from "vite";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -32,8 +33,8 @@ const flat = (o: Record<string, unknown>, p = "", out: Dict = {}): Dict => {
 export const readLocale = (lang: string): Dict =>
   flat(JSON.parse(readFileSync(join(LOCALES, `${lang}.json`), "utf8")));
 const noExport = (js: string) => js.replace(/export\s*\{\s*\};?/g, "").trim();
-const hash8 = (s: string | Buffer) =>
-  createHash("sha256").update(s).digest("hex").slice(0, 8);
+const hash6 = (s: string | Buffer) =>
+  createHash("sha256").update(s).digest("hex").slice(0, 6);
 
 /** whitespace between tags that spans a newline is dropped; same-line spaces are kept */
 const squash = (html: string) =>
@@ -54,7 +55,13 @@ export default function theme(): Plugin {
     load(id) {
       if (id !== `\0${EN_ID}`) return null;
       this.addWatchFile(join(LOCALES, "en.json"));
-      return `export default ${JSON.stringify(readLocale("en"))}`;
+      // palette.* is the search palette's: it carries its English inline (src/search/index.ts)
+      const en = Object.fromEntries(
+        Object.entries(readLocale("en")).filter(
+          ([k]) => !k.startsWith("palette."),
+        ),
+      );
+      return `export default ${JSON.stringify(en)}`;
     },
     async generateBundle(_o, bundle) {
       const files = [
@@ -71,7 +78,7 @@ export default function theme(): Plugin {
       for (const f of readdirSync(IMG_DIR)) {
         const buf = readFileSync(join(IMG_DIR, f));
         const name = basename(f, extname(f));
-        const fileName = `v5/${name}.${hash8(buf)}${extname(f)}`;
+        const fileName = `v5/${name}.${hash6(buf)}${extname(f)}`;
         this.emitFile({ type: "asset", fileName, source: buf });
         img[name] = BASE + fileName;
       }
@@ -88,7 +95,8 @@ export default function theme(): Plugin {
       // renders: they go into a second, lazy file (CD.X) that core/islands.ts merges into CD.L
       // before mounting, so the blocking dictionary stays small as islands add strings. Keys the
       // shell or boot script reference (data-i, data-ia, "key") stay blocking.
-      const isl = new Set(readdirSync(join(SRC, "islands")));
+      // "palette" (the search chunk, src/search) is lazy the same way; core merges CD.X before mounting it
+      const isl = new Set([...readdirSync(join(SRC, "islands")), "palette"]);
       const shell = files
         .map((f) => readFileSync(join(SRC, f), "utf8"))
         .join("\n");
@@ -105,12 +113,12 @@ export default function theme(): Plugin {
         for (const k of Object.keys(en))
           if (d[k] && d[k] !== en[k]) (lazy(k) ? X : L)[k] = d[k];
         const xcode = `export default ${JSON.stringify(X)};\n`;
-        const xName = `v5/i18n/${lang}.x.${hash8(xcode)}.js`;
+        const xName = `v5/i18n/${lang}.x.${hash6(xcode)}.js`;
         this.emitFile({ type: "asset", fileName: xName, source: xcode });
         const code = `(function(L){${noExport(tr.code)}})(${JSON.stringify(L)});CD.X=${JSON.stringify(BASE + xName)};\n`;
-        const fileName = `v5/i18n/${lang}.${hash8(code)}.js`;
+        const fileName = `v5/i18n/${lang}.${hash6(code)}.js`;
         this.emitFile({ type: "asset", fileName, source: code });
-        i18n[lang] = BASE + fileName;
+        i18n[lang] = hash6(code); // boot builds the URL: /.theme/v5/i18n/<lang>.<hash>.js
       }
 
       // 3. entry chunk + its CSS
@@ -139,12 +147,21 @@ export default function theme(): Plugin {
         },
       );
 
+      // terser squeezes a few dozen more bytes out of esbuild's output; the boot script is on every page
+      const bootJs = (
+        await minify(`(()=>{${noExport(boot.code)}})()`, {
+          ecma: 2020,
+          compress: { passes: 3, unsafe_arrows: true },
+          format: { comments: false },
+        })
+      ).code as string;
+
       const sprite = squash(
         readFileSync(join(SRC, "shell/sprite.svg"), "utf8"),
       );
       const fill = (html: string) =>
         squash(html)
-          .replace("%BOOT%", () => `(()=>{${noExport(boot.code)}})()`)
+          .replace("%BOOT%", () => bootJs)
           .replace("%SPRITE%", () => sprite)
           .replaceAll("%CSS%", BASE + css[0])
           .replaceAll("%CORE%", BASE + core.fileName)

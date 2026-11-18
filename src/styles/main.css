@@ -184,10 +184,8 @@ html:not(.g-tft) .tftold{display:none}
 }
 
 /* ==== home (/) and the LoL landing (/latest/ ...): static blocks, shown by page type ==== */
-.home-only,.land,.on-game,.game-only{display:none}
+.home-only,.land,.game-only{display:none}
 .pt-home .home-only,:is(.pt-home,.pt-game) .land{display:block}
-.pt-game .on-home{display:none}
-.pt-game .on-game{display:inline}
 .pt-game .game-only{display:block}
 .homegrid [hidden]{display:none!important}
 .gamerow{position:relative;z-index:3;max-width:1180px;margin:-44px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -230,14 +228,6 @@ html:not(.g-tft) .tftold{display:none}
 /* home: recent updates + archive facts (filled by the feed island; reserve their height until then) */
 .feed{display:grid}
 .feed:empty{min-height:300px}
-.feed .fi{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:baseline;gap:16px;padding:13px 6px;border-top:1px solid color-mix(in srgb,var(--fg) 7%,transparent)}
-.feed .fi:first-child{border-top:0}
-.feed a.fi:hover{background:var(--hover);border-radius:10px}
-.feed time{color:var(--faint);font-size:12.5px;font-variant-numeric:tabular-nums}
-.feed b{font-weight:600;font-size:14px}
-.feed .fm{display:block;margin-top:3px;color:var(--muted);font-size:13px}
-.feed .gt{display:inline-flex;align-items:center;gap:6px;color:var(--gc);font-size:12.5px;font-weight:600;white-space:nowrap}
-.feed .gt .gi{width:16px;height:16px;border-radius:5px;box-shadow:none}
 .facts{margin:0;display:grid}
 .facts:empty{min-height:170px}
 .facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 8px;font-size:13.5px;border-top:1px solid color-mix(in srgb,var(--fg) 7%,transparent)}
@@ -526,7 +516,7 @@ html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shad
 }
 
 /* ==== mobile:chrome ==== */
-.mb,.pcx{display:none}
+.mb{display:none}
 @media (max-width: 860px){
   #nav .wrap{gap:2px}
   #nav .wrap > *{flex:none}
@@ -550,8 +540,6 @@ html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shad
   .js #ppop{left:auto!important;right:8px}
   .search kbd{display:none}
   .hero .btn,.soonalt a{height:40px}
-  /* the search palette's Cancel button (markup in src/search) */
-  .pcx{display:block;padding:10px;color:var(--accent);font-weight:550}
 }
 @media (max-width: 640px){
   #themeBtn,#nav.solid .support,.pt-home #nav #projBtn{display:none!important}
@@ -564,23 +552,17 @@ html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shad
   .crumbs{font-size:14px}
   .crumbs .seg{padding:4px 5px}
   .pathbar .tbtn{width:36px;height:36px;padding:0;gap:0;justify-content:center;font-size:0}
-  .panelbtn{display:none}
   .filter{height:40px}
   .filter input{font-size:16px}
-  .seg2 button{height:34px;min-width:36px}
   #list tbody tr{height:44px;contain-intrinsic-size:auto 44px}
   .p-compact #list tbody tr{height:38px}
-  .rplay{position:relative}
-  .rplay::after{content:"";position:absolute;inset:-11px}
   .pv{min-height:120px}
 }
 /* ==== /mobile:browser ==== */
 /* ==== mobile:landing ==== */
 @media (max-width: 860px){
   .hero.home .brand h1{font-size:min(40px,10.2vw);text-wrap:pretty}
-  #palQ,#binq{font-size:16px}
-  .feed .fi{grid-template-columns:minmax(0,1fr) auto;align-items:center}
-  .feed .fi>span:nth-child(2){grid-column:1/-1;grid-row:2}
+  #palQ{font-size:16px}
   html:not(.p-noart).pt-game .hero.home{height:548px}
   html:not(.p-noart).pt-game .hero.home .hero-row{padding-bottom:60px}
   .fcol a{padding:6px 0}
@@ -596,29 +578,11 @@ html.pt-soon:not(.dark):not(.p-noart) #nav.solid .mini-search{background:var(--s
 @media (max-width: 860px){
   .tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
   .tabs button{flex:none;white-space:nowrap}
-  .bbody{overflow-x:auto}
-  .bl .bv{white-space:normal;overflow-wrap:anywhere}
-  .bo .ty{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .cdnref .patl{white-space:normal;overflow-wrap:anywhere}
-  .doc pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 48px 12px 14px}
 }
 @media (max-width: 640px){
   .grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:16px 10px}
   .card .th{border-radius:12px}
   .card .cn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere}
-  .vw-bin .toolbar{flex-wrap:wrap}
-  .vw-bin .toolbar .filter{flex-basis:100%}
-  .vw-bin .toolbar .right{flex:1;justify-content:space-between}
-  .bo{height:40px;gap:8px;padding:0 8px}
-  .bo .op{display:none}
-  .bl{padding:1px 8px 1px calc(var(--d)*14px + 26px)}
-  .bjson{padding:12px 14px;font-size:12px}
-  .rw{padding:10px 8px}
-  .rst{gap:0}
-  .rst button{font-size:10.5px;letter-spacing:-.02em}
-  .trs{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}
-  .trs>:not(.tr){grid-column:1/-1}
   .tr .tx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .doc h2{margin-top:36px}
 }
 /* ==== /mobile:views ==== */

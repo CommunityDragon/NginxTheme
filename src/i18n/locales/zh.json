@@ -351,5 +351,37 @@
       "5": "黄金",
       "6": "棱彩"
     }
+  },
+  "palette": {
+    "label": "搜索文件",
+    "placeholder": "搜索文件和文件夹",
+    "folder": "此文件夹",
+    "patch": "整个补丁",
+    "noFolder": "此文件夹不在文件列表中，显示整个补丁",
+    "loading": "正在加载索引…",
+    "indexing": "正在索引 {pct}%",
+    "indexingN": "正在索引 {n} 个文件",
+    "partial": "显示目前已索引的文件",
+    "results": "{n} 个结果",
+    "resultsMore": "{n}+ 个结果",
+    "result": "1 个结果",
+    "empty": "没有与“{q}”匹配的文件。",
+    "emptyHint": "试试名称的一部分、champions/ahri 这样的路径，或 *.ogg 这样的通配符",
+    "recent": "最近搜索",
+    "opened": "最近打开",
+    "clear": "清除",
+    "more": "显示更多",
+    "copy": "复制链接",
+    "copied": "链接已复制",
+    "cancel": "取消",
+    "retry": "重试",
+    "errOffline": "你已离线。搜索需要先下载一次文件列表。",
+    "errMissing": "此补丁没有可搜索的文件列表。",
+    "errFailed": "无法加载文件列表。",
+    "kMove": "移动",
+    "kOpen": "打开",
+    "kCopy": "复制链接",
+    "kScope": "范围",
+    "kClose": "关闭"
   }
 }

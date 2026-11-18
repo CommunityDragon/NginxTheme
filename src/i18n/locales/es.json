@@ -351,5 +351,37 @@
       "5": "Oro",
       "6": "Prismático"
     }
+  },
+  "palette": {
+    "label": "Buscar archivos",
+    "placeholder": "Buscar archivos y carpetas",
+    "folder": "Esta carpeta",
+    "patch": "Todo el parche",
+    "noFolder": "Esta carpeta no está en la lista de archivos; se muestra todo el parche",
+    "loading": "Cargando índice…",
+    "indexing": "Indexando {pct}%",
+    "indexingN": "Indexando {n} archivos",
+    "partial": "Archivos indexados hasta ahora",
+    "results": "{n} resultados",
+    "resultsMore": "{n}+ resultados",
+    "result": "1 resultado",
+    "empty": "Ningún archivo coincide con «{q}».",
+    "emptyHint": "Prueba parte de un nombre, una ruta como champions/ahri o un patrón como *.ogg",
+    "recent": "Búsquedas recientes",
+    "opened": "Abiertos recientemente",
+    "clear": "Borrar",
+    "more": "Mostrar más",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "cancel": "Cancelar",
+    "retry": "Reintentar",
+    "errOffline": "Estás sin conexión. La búsqueda necesita descargar la lista de archivos una vez.",
+    "errMissing": "Este parche no tiene lista de archivos para buscar.",
+    "errFailed": "No se pudo cargar la lista de archivos.",
+    "kMove": "mover",
+    "kOpen": "abrir",
+    "kCopy": "copiar enlace",
+    "kScope": "ámbito",
+    "kClose": "cerrar"
   }
 }

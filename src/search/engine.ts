@@ -9,7 +9,9 @@
 //   dirOff/dirPar/dirDepth/dirFirst/dirEnd   per dir; dirs are created in preorder, so a
 //               dir's subtree is a contiguous dir-id range and a contiguous file range
 //   sig         per block of B files: exact bigram bitmap (4096 bits) + hashed trigram
-//               bitmap (2^tri bits); a block is only scanned if it may contain the term
+//               bitmap (2^tri bits); a block is only scanned if it may contain the term.
+//               Stored bit-sliced: word (g * W + bit) holds that bit for blocks 32g..32g+31,
+//               so testing a term against every block reads a few contiguous columns.
 
 export interface Params {
   bs: number;
@@ -42,6 +44,17 @@ export interface Snap {
 }
 
 const BIG = 4096;
+// per block: hashed name prefixes of 1..4 chars ("a name starts with it"), in two halves:
+// names at the block's smallest depth, and deeper names (whose own smallest depth * 256 +
+// length is bmin2), so a block that mixes depths still gets a tight bound
+const SBITS = 512;
+const SLEV = 256;
+const startHash = (key: number, k: number) =>
+  Math.imul(key + (k << 24), 0x9e3779b1) >>> 24;
+// per block: hashed "stems" (the whole name and every prefix ending before a "."), two bits
+// each, so a block's best tier can be told apart: 0 exact/stem vs 1 plain prefix
+const STBITS = 1024;
+const stemMix = (h: number) => Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
 const NONE = 255;
 const DEC = new TextDecoder("x-user-defined");
 const UTF = new TextDecoder();
@@ -115,9 +128,10 @@ interface Term {
   head: string; // slash terms: text up to and including the last "/"
   tail: string; // slash terms: text after the last "/"
   rank: boolean; // counts towards ranking (glob parts don't)
-  g: number[]; // [word, mask, ...] signature probes, word relative to block base
-  st: number[]; // probes for "a name starts with it" (start-of-name grams)
-  wd: number[] | null; // probes for "it starts a word" (separator + first char); null = always
+  g: number[]; // signature bits that must all be set
+  st: number[]; // bits for "a name starts with it" (start-of-name grams)
+  sm: number[]; // bits for "a name is it, or starts with it plus a dot"
+  wd: number[] | null; // bits for "it starts a word" (separator + first char), any one; null = always
   nm: boolean; // can match inside a file name at all
 }
 export interface Saved {
@@ -137,9 +151,320 @@ interface Glob {
   a1: boolean;
 }
 
+/** the K smallest keys seen so far, sorted */
+class Top {
+  keys: Float64Array;
+  kn = 0;
+  K: number;
+  constructor(K: number) {
+    this.K = K;
+    this.keys = new Float64Array(K + 1);
+  }
+  put(k: number): void {
+    const keys = this.keys;
+    const K = this.K;
+    const kn = this.kn;
+    if (kn === K && k >= keys[K - 1]) return;
+    let lo = 0;
+    let hi = kn;
+    while (lo < hi) {
+      const m = (lo + hi) >> 1;
+      if (keys[m] < k) lo = m + 1;
+      else hi = m;
+    }
+    keys.copyWithin(lo + 1, lo, kn);
+    keys[lo] = k;
+    if (kn < K) this.kn = kn + 1;
+  }
+  kth(): number {
+    return this.kn === this.K
+      ? this.keys[this.K - 1]
+      : Number.POSITIVE_INFINITY;
+  }
+}
+
+// The hot loops below are small standalone functions on typed arrays: V8 optimizes (and, when
+// a new query shape deopts one, re-optimizes) each of them quickly and independently.
+
+/** one preorder pass over the dirs whose own name matches a term (own[d] != 0): every match
+ *  is inherited by the whole subtree (a contiguous dir range) and, for the first matching
+ *  ancestor, by its contiguous file range -> per term, blocks with a file under a matching
+ *  dir (D) / with only such files (F). Returns the dirs that match all terms with their own
+ *  name (folder hits). */
+function dirPass(
+  own: U32,
+  dm: U32,
+  subEnd: U32,
+  dirFirst: U32,
+  dirEnd: U32,
+  lo: number,
+  hi: number,
+  T: number,
+  bs: number,
+  NW: number,
+  D: U32,
+  F: U32,
+  hitMask: number,
+  all: number,
+): U32 {
+  const B = 1 << bs;
+  const hits = new Uint32Array(Math.max(0, hi - lo));
+  let nh = 0;
+  for (let d = lo; d < hi; d++) {
+    const m = own[d];
+    if (!m) continue;
+    const nw = m & ~dm[d];
+    if (nw) {
+      for (let x = d, e = subEnd[d]; x < e; x++) dm[x] |= nw;
+      const fa = dirFirst[d];
+      const fe = dirEnd[d];
+      if (fe > fa)
+        for (let i = 0; i < T; i++) {
+          if (!(nw & (1 << i))) continue;
+          const o = i * NW;
+          for (let x = fa >> bs, e = ((fe - 1) >> bs) + 1; x < e; x++)
+            D[o + (x >> 5)] |= 1 << (x & 31);
+          for (let x = (fa + B - 1) >> bs, e = fe >> bs; x < e; x++)
+            F[o + (x >> 5)] |= 1 << (x & 31);
+        }
+    }
+    if (m & hitMask && (dm[d] & all) === all) hits[nh++] = d;
+  }
+  return hits.subarray(0, nh);
+}
+
+/** folder hits of plain terms: a dir's key only depends on its segment and its depth */
+function folderKeys(
+  hits: U32,
+  dirSeg: U32,
+  segBits: U32,
+  segTier: U8,
+  segPos: U8,
+  segOff: U32,
+  depth: U8,
+  rank: number,
+  T: number,
+  top: Top,
+): void {
+  // per segment (computed on first use): tier, and length * 64 + position
+  const ns = segOff.length - 1;
+  const sT = new Int16Array(ns).fill(-1);
+  const sL = new Uint16Array(ns);
+  for (let h = 0; h < hits.length; h++) {
+    const d = hits[h];
+    const g = dirSeg[d];
+    let tier = sT[g];
+    if (tier < 0) {
+      const m = segBits[g] & rank;
+      let pos = 63;
+      tier = 0;
+      for (let i = 0; i < T; i++) {
+        const bit = 1 << i;
+        if (!(rank & bit)) continue;
+        if (m & bit) {
+          tier += segTier[g * T + i];
+          if (pos === 63) pos = segPos[g * T + i];
+        } else tier += 4;
+      }
+      sT[g] = tier;
+      sL[g] = Math.min(segOff[g + 1] - 1 - segOff[g], 255) * 64 + pos;
+    }
+    top.put(
+      (((tier * 32 + Math.min(depth[d], 31)) * 16384 + sL[g]) * 2 + 1) *
+        4194304 +
+        d,
+    );
+  }
+}
+
+/** does the name at [s, e) of blk end with every string in ends? */
+function endsOk(blk: string, ends: string[], s: number, e: number): boolean {
+  for (let k = 0; k < ends.length; k++) {
+    const x = ends[k];
+    if (e - x.length < s || !blk.startsWith(x, e - x.length)) return false;
+  }
+  return true;
+}
+
+/** AND of the signature columns `g` for 32-block group at `o` (all ones if g is empty) */
+function cols(sig: U32, o: number, g: number[]): number {
+  let m = -1;
+  for (let k = 0; k < g.length && m; k++) m &= sig[o + g[k]];
+  return m;
+}
+
+/** signature test of blocks [b0, b1), 32 at a time: fills candidates (ob) with a lower bound
+ *  on their best key (ok20) and returns their count */
+function sigPass(
+  t: Term[],
+  sig: U32,
+  W: number,
+  b0: number,
+  b1: number,
+  L2: U32 | null,
+  D: U32,
+  F: U32,
+  DC: U32 | null,
+  NW: number,
+  bmin: U16,
+  bmin2: U16,
+  nmk: U32,
+  ob: U32,
+  ok20: U32,
+): number {
+  const T = t.length;
+  const rankMask = t.reduce((m, x, i) => (x.rank ? m | (1 << i) : m), 0);
+  const nm = new Int32Array(T);
+  const st = new Int32Array(T);
+  const st1 = new Int32Array(T);
+  const sm = new Int32Array(T);
+  const wd = new Int32Array(T);
+  let nc = 0;
+  for (let w = b0 >> 5, we = (b1 + 31) >> 5; w < we; w++) {
+    let c = -1;
+    if (w === b0 >> 5) c &= -1 << (b0 & 31);
+    if (w === (b1 - 1) >> 5 && b1 & 31) c &= (1 << (b1 & 31)) - 1;
+    if (L2) c &= L2[w];
+    const o = w * W;
+    let full = -1;
+    for (let i = 0; i < T && c; i++) {
+      const ti = t[i];
+      let m = ti.nm ? cols(sig, o, ti.g) : 0;
+      if (m && DC && ti.head) m &= DC[i * NW + w];
+      nm[i] = m;
+      c &= m | D[i * NW + w];
+      full &= F[i * NW + w];
+    }
+    if (!c) continue;
+    for (let i = 0; i < T; i++) {
+      const ti = t[i];
+      if (!ti.rank || !nm[i]) continue;
+      // and the exact (start, first char) bigram, which is just the first char's class
+      const e0 = ti.st.length ? sig[o + CLS[ti.tail.charCodeAt(0) & 255]] : -1;
+      st[i] = e0 && cols(sig, o, ti.st) & e0;
+      st1[i] = e0 && cols(sig, o + SLEV, ti.st) & e0;
+      sm[i] = st[i] | st1[i] && cols(sig, o, ti.sm);
+      let x = 0;
+      const g = ti.wd;
+      if (!g || ti.head) x = -1;
+      else for (let k = 0; k < g.length; k++) x |= sig[o + g[k]];
+      wd[i] = x;
+    }
+    while (c) {
+      const j = 31 - Math.clz32(c & -c);
+      c &= c - 1;
+      const bm = 1 << j;
+      const b = (w << 5) | j;
+      let nameMask = 0;
+      let lb = 0;
+      let lb1 = 0;
+      for (let i = 0; i < T; i++) {
+        const ti = t[i];
+        const s = nm[i] & bm;
+        if (s) nameMask |= 1 << i;
+        if (!ti.rank) continue;
+        // name tier bound: from the start/stem tables, else word start or inside a word
+        if (!s) {
+          lb += 4;
+          lb1 += 4;
+          continue;
+        }
+        const x = ti.head ? 4 : wd[i] & bm ? 2 : 3;
+        const y = sm[i] & bm ? 0 : 1;
+        lb += st[i] & bm ? y : x;
+        lb1 += st1[i] & bm ? y : x;
+      }
+      nmk[b] = nameMask | (full & bm && !nameMask ? 0x80000000 : 0);
+      // + 1 bit: no ranked term can match a name here, so every hit has match position 63
+      let k = Math.min(lb, 127) * 8192 + bmin[b];
+      const v2 = bmin2[b];
+      if (v2 !== 0xffff) k = Math.min(k, Math.min(lb1, 127) * 8192 + v2);
+      ok20[nc] = k * 2 + +!(nameMask & rankMask);
+      ob[nc++] = b;
+    }
+  }
+  return nc;
+}
+
+/** stable 2-pass radix sort of ob by the 21-bit ok20 (ties keep block order) */
+function radix(ob: U32, ok20: U32, nc: number): [U32, U32] {
+  const cand = new Uint32Array(nc);
+  const cv = new Uint32Array(nc);
+  const tb = new Uint32Array(nc);
+  const tv = new Uint32Array(nc);
+  const cnt = new Uint32Array(2049);
+  for (let x = 0; x < nc; x++) cnt[(ok20[x] & 2047) + 1]++;
+  for (let x = 1; x < 2049; x++) cnt[x] += cnt[x - 1];
+  for (let x = 0; x < nc; x++) {
+    const o = cnt[ok20[x] & 2047]++;
+    tb[o] = ob[x];
+    tv[o] = ok20[x];
+  }
+  cnt.fill(0);
+  for (let x = 0; x < nc; x++) cnt[(tv[x] >>> 11) + 1]++;
+  for (let x = 1; x < 2049; x++) cnt[x] += cnt[x - 1];
+  for (let x = 0; x < nc; x++) {
+    const o = cnt[tv[x] >>> 11]++;
+    cand[o] = tb[x];
+    cv[o] = tv[x];
+  }
+  return [cand, cv];
+}
+
+/** name offsets from byte lengths (255: the next entry of `big`) */
+function unLens(lens: U8, big: U32): U32 {
+  const n = lens.length;
+  const no = new Uint32Array(n + 1);
+  let s = 0;
+  let b = 0;
+  for (let f = 0; f < n; f++) {
+    no[f] = s;
+    const l = lens[f];
+    s += l === 255 ? big[b++] : l;
+  }
+  no[n] = s;
+  return no;
+}
+
+/** fileDir from (first file, dir) runs */
+function unRuns(runs: U32, n: number): U32 {
+  const fd = new Uint32Array(n);
+  for (let r = 0; r < runs.length; r += 2) {
+    const e = r + 2 < runs.length ? runs[r + 2] : n;
+    const d = runs[r + 1];
+    for (let f = runs[r]; f < e; f++) fd[f] = d;
+  }
+  return fd;
+}
+
+/** m[d] |= bit for each d in l */
+function orBit(m: U8 | U32, l: U32, bit: number) {
+  for (let k = 0; k < l.length; k++) m[l[k]] |= bit;
+}
+
+/** marks, in the bitset row at o, the blocks holding each listed dir's own files */
+function ownBlocks(
+  DC: U32,
+  o: number,
+  l: U32,
+  own0: U32,
+  own1: U32,
+  bs: number,
+) {
+  for (let k = 0; k < l.length; k++) {
+    const fa = own0[l[k]];
+    const fe = own1[l[k]];
+    if (fe <= fa) continue;
+    for (let x = fa >> bs, xe = ((fe - 1) >> bs) + 1; x < xe; x++)
+      DC[o + (x >> 5)] |= 1 << (x & 31);
+  }
+}
+
 export class Index {
   p: Params;
   W: number;
+  private S0: number;
+  private T0: number;
   B: number;
   PF: number;
   n = 0;
@@ -148,6 +473,9 @@ export class Index {
   sig: U32 = new Uint32Array(0);
   /** per block: smallest depth * 256 + name length of its files (bounds the rank key) */
   bmin: U16 = new Uint16Array(1 << 10);
+  /** per block: the same over its files deeper than its smallest depth (0xffff = none); not
+   *  persisted, rebuilt on load */
+  bmin2: U16 = new Uint16Array(1 << 10);
   /** tests: never stop early (results must be identical either way) */
   exhaustive = false;
   pieces: string[] = [];
@@ -163,6 +491,10 @@ export class Index {
   dirPar: U32 = new Uint32Array(1 << 12);
   dirFirst: U32 = new Uint32Array(1 << 12);
   dirEnd: U32 = new Uint32Array(1 << 12); // exclusive end of the subtree's file range
+  // range from the first to past the last file directly in the dir (end 0 = none); not
+  // persisted, rebuilt from fileDir on load
+  dirOwn0: U32 = new Uint32Array(1 << 12);
+  dirOwn1: U32 = new Uint32Array(1 << 12);
   dirDepth = new Uint8Array(1 << 12);
   dirStr = "";
   dirStrO: string | null = null;
@@ -190,10 +522,19 @@ export class Index {
   private tailS = "";
   private tailO: string | null = null;
   private dirN = -1;
+  // start-table bits of the current block's files, written once its smallest depth is known
+  private pn = 0;
+  private pendH = new Uint8Array(4 << 6);
+  private pendC = new Uint8Array(1 << 6);
+  private pendV = new Uint16Array(1 << 6);
+  private pendDirty = false;
   private subEnd: U32 = new Uint32Array(0);
   // query scratch
   private dm: U32 = new Uint32Array(0);
   private dc: U32 = new Uint32Array(0);
+  private own: U32 = new Uint32Array(0); // per dir: terms its own segment matches
+  private segDir0: U32 = new Uint32Array(1); // dirs grouped by segment (CSR start per segment)
+  private segDirs: U32 = new Uint32Array(0);
   private last: {
     key: string;
     scope: number;
@@ -205,7 +546,9 @@ export class Index {
   constructor(p: Params = DEFAULT) {
     this.p = p;
     this.B = 1 << p.bs;
-    this.W = (BIG + (p.tri ? 1 << p.tri : 0)) >> 5;
+    this.S0 = BIG + (p.tri ? 1 << p.tri : 0);
+    this.T0 = this.S0 + SBITS;
+    this.W = this.T0 + STBITS; // bits per block = words per 32-block group
     this.PF = 1 << (p.bs + p.ps);
     this.nd = 1; // root dir ""
     this.dirB[0] = 10;
@@ -252,15 +595,19 @@ export class Index {
     if (this.carry) this.line(this.carry, 0, this.carry.length);
     this.carry = null;
     if (this.pbLen) this.flushPiece();
+    this.flushStart();
     this.nameOff = this.nameOff.slice(0, this.n + 1);
     this.fileDir = this.fileDir.slice(0, this.n);
-    this.sig = this.sig.slice(0, this.blocks() * this.W);
+    this.sig = this.sig.slice(0, ((this.blocks() + 31) >> 5) * this.W);
     this.bmin = this.bmin.slice(0, this.blocks());
+    this.bmin2 = this.bmin2.slice(0, this.blocks());
     const nd = this.nd;
     this.dirOff = this.dirOff.slice(0, nd + 1);
     this.dirPar = this.dirPar.slice(0, nd);
     this.dirFirst = this.dirFirst.slice(0, nd);
     this.dirEnd = this.dirEnd.slice(0, nd);
+    this.dirOwn0 = this.dirOwn0.slice(0, nd);
+    this.dirOwn1 = this.dirOwn1.slice(0, nd);
     this.dirDepth = this.dirDepth.slice(0, nd);
     this.dirSeg = this.dirSeg.slice(0, nd);
     this.segOff = this.segOff.slice(0, this.ns + 1);
@@ -297,6 +644,8 @@ export class Index {
       this.dirEnd[a] = f + 1;
       if (a === 0) break;
     }
+    if (!this.dirOwn1[d]) this.dirOwn0[d] = f;
+    this.dirOwn1[d] = f + 1;
     const len = e - de;
     if (this.pb.length < this.pbLen + len + 1) {
       this.pb = grow8(this.pb, this.pbLen + len + 1);
@@ -304,23 +653,32 @@ export class Index {
     }
     const bi = f >> this.p.bs;
     const W = this.W;
-    if (this.sig.length < (bi + 1) * W)
-      this.sig = grow32(this.sig, (bi + 1) * W);
+    if (this.sig.length < ((bi >> 5) + 1) * W)
+      this.sig = grow32(this.sig, ((bi >> 5) + 1) * W);
     if (this.bmin.length <= bi) {
       const r = new Uint16Array(this.bmin.length * 2);
       r.set(this.bmin);
       this.bmin = r;
+      const r2 = new Uint16Array(r.length);
+      r2.set(this.bmin2);
+      this.bmin2 = r2;
     }
     const bv = Math.min(this.dirDepth[d], 31) * 256 + Math.min(len, 255);
     if (!(f & (this.B - 1)) || bv < this.bmin[bi]) this.bmin[bi] = bv;
     const sig = this.sig;
-    const base = bi * W;
+    const base = (bi >> 5) * W;
+    const bm = 1 << (bi & 31);
     const tri = this.p.tri;
     const tsh = 32 - tri;
     const pb = this.pb;
     const pbO = this.pbO;
     let o = this.pbLen;
-    // class 0 is "start of name": the first char's bigram and trigram mark name prefixes
+    // class 0 is "start of name": (0, first char) is an exact bigram; prefixes of 1..4 chars
+    // also go to the small hashed start table, where sorted neighbours share most of them
+    const T0 = base + this.T0;
+    const ph = this.pn * 4;
+    let pk = 0;
+    let sh = 0x811c9dc5;
     let p1 = 0;
     let p2 = 0;
     for (let i = de; i < e; i++) {
@@ -330,16 +688,30 @@ export class Index {
         b |= 32;
         this.pbUp = true;
       }
+      if (b === 46 && i > de) {
+        const m = stemMix(sh);
+        sig[T0 + (m & 1023)] |= bm;
+        sig[T0 + ((m >>> 10) & 1023)] |= bm;
+      }
+      sh = Math.imul(sh ^ b, 16777619);
       pb[o++] = b;
       const c = CLS[b];
       const g = (p1 << 6) | c;
-      sig[base + (g >> 5)] |= 1 << (g & 31);
-      if (tri && i > de) {
-        const h = BIG + (Math.imul((p2 << 12) | g, 0x9e3779b1) >>> tsh);
-        sig[base + (h >> 5)] |= 1 << (h & 31);
+      sig[base + g] |= bm;
+      const k = i - de;
+      if (k < 4) {
+        pk = (pk << 6) | c;
+        this.pendH[ph + k] = startHash(pk, k);
       }
+      if (tri && k > 1)
+        sig[base + BIG + (Math.imul((p2 << 12) | g, 0x9e3779b1) >>> tsh)] |= bm;
       p2 = p1;
       p1 = c;
+    }
+    if (e > de) {
+      const m = stemMix(sh);
+      sig[T0 + (m & 1023)] |= bm;
+      sig[T0 + ((m >>> 10) & 1023)] |= bm;
     }
     pb[o] = pbO[o] = 10;
     this.pbLen = o + 1;
@@ -349,8 +721,38 @@ export class Index {
     }
     this.nameOff[f + 1] = this.gOff + this.pbLen;
     this.fileDir[f] = d;
+    this.pendC[this.pn] = Math.min(len, 4);
+    this.pendV[this.pn++] = bv;
     this.n = f + 1;
+    if (!(this.n & (this.B - 1))) this.flushStart();
     if ((this.n & (this.PF - 1)) === 0) this.flushPiece();
+  }
+
+  /** write the pending start-table bits of the current block: names at its smallest depth in
+   *  the first half, deeper ones in the second; final: the block is complete */
+  private flushStart(final = true): void {
+    const pn = this.pn;
+    if (!pn) return;
+    const bi = (this.n - 1) >> this.p.bs;
+    const o = (bi >> 5) * this.W + this.S0;
+    const bm = 1 << (bi & 31);
+    const sig = this.sig;
+    if (this.pendDirty) for (let x = 0; x < SBITS; x++) sig[o + x] &= ~bm;
+    this.pendDirty = !final;
+    const d0 = this.bmin[bi] >> 8;
+    let m2 = final ? 0xffff : this.bmin[bi];
+    for (let j = 0; j < pn; j++) {
+      const v = this.pendV[j];
+      const deep = v >> 8 > d0;
+      if (deep && v < m2) m2 = v;
+      for (let k = 0; k < this.pendC[j]; k++) {
+        const h = this.pendH[j * 4 + k];
+        if (!final || !deep) sig[o + h] |= bm;
+        if (!final || deep) sig[o + SLEV + h] |= bm;
+      }
+    }
+    this.bmin2[bi] = m2;
+    if (final) this.pn = 0;
   }
 
   private flushPiece(): void {
@@ -396,6 +798,8 @@ export class Index {
       this.dirPar = grow32(this.dirPar, cap);
       this.dirFirst = grow32(this.dirFirst, cap);
       this.dirEnd = grow32(this.dirEnd, cap);
+      this.dirOwn0 = grow32(this.dirOwn0, cap);
+      this.dirOwn1 = grow32(this.dirOwn1, cap);
       this.dirSeg = grow32(this.dirSeg, cap);
       const dd = new Uint8Array(this.dirOff.length);
       dd.set(this.dirDepth);
@@ -456,6 +860,18 @@ export class Index {
     this.subEnd = se;
     this.dm = new Uint32Array(nd);
     this.dc = new Uint32Array(nd);
+    this.own = new Uint32Array(nd);
+    // dirs by segment, so a query touches only the dirs whose names match
+    const ns = this.ns;
+    const ds = this.dirSeg;
+    const s0 = new Uint32Array(ns + 1);
+    for (let d = 0; d < nd; d++) s0[ds[d] + 1]++;
+    for (let g = 0; g < ns; g++) s0[g + 1] += s0[g];
+    const at = s0.slice(0, ns);
+    const sl = new Uint32Array(nd);
+    for (let d = 0; d < nd; d++) sl[at[ds[d]]++] = d;
+    this.segDir0 = s0;
+    this.segDirs = sl;
     this.dirN = nd;
   }
 
@@ -497,10 +913,30 @@ export class Index {
       encInto(x, u, 0);
       return u;
     };
+    // nameOff and fileDir are stored compactly (they are 4 bytes per file in memory):
+    // name lengths as bytes (255 = look in `big`), and fileDir as (first file, dir) runs
+    const n = this.n;
+    const no = this.nameOff;
+    const fd = this.fileDir;
+    const lens = new Uint8Array(n);
+    const big: number[] = [];
+    const runs: number[] = [];
+    for (let f = 0; f < n; f++) {
+      const l = no[f + 1] - no[f];
+      if (l < 255) lens[f] = l;
+      else {
+        lens[f] = 255;
+        big.push(l);
+      }
+      if (!f || fd[f] !== fd[f - 1]) runs.push(f, fd[f]);
+    }
     const parts: Saved["parts"] = [
-      ...this.u32s(),
+      Uint32Array.from(runs),
+      Uint32Array.from(big),
+      ...this.u32s().slice(2),
       this.bmin,
       this.dirDepth,
+      lens,
       names,
       bin(this.dirStr),
       bin(this.segStr),
@@ -555,20 +991,17 @@ export class Index {
     x.nd = meta.nd;
     x.ns = meta.ns;
     x.sorted = meta.sorted;
-    [
-      x.nameOff,
-      x.fileDir,
-      x.sig,
-      x.dirOff,
-      x.dirSeg,
-      x.segOff,
-      x.dirPar,
-      x.dirFirst,
-      x.dirEnd,
-    ] = x.u32s().map(u32);
+    const runs = u32();
+    const big = u32();
+    [x.sig, x.dirOff, x.dirSeg, x.segOff, x.dirPar, x.dirFirst, x.dirEnd] = x
+      .u32s()
+      .slice(2)
+      .map(u32);
     x.bmin = new Uint16Array(buf, at, L[i]).slice();
     at += L[i++] * 2;
     x.dirDepth = u8().slice();
+    x.nameOff = unLens(u8(), big);
+    x.fileDir = unRuns(runs, x.n);
     x.nameB = u8();
     x.dirStr = dec(u8());
     x.segStr = dec(u8());
@@ -581,6 +1014,27 @@ export class Index {
     x.done = true;
     x.hash.clear();
     x.dirB = x.dirBO = x.pb = x.pbO = new Uint8Array(0);
+    const o0 = new Uint32Array(x.nd);
+    const o1 = new Uint32Array(x.nd);
+    const fd = x.fileDir;
+    for (let f = 0; f < x.n; f++) {
+      const d = fd[f];
+      if (!o1[d]) o0[d] = f;
+      o1[d] = f + 1;
+    }
+    x.dirOwn0 = o0;
+    x.dirOwn1 = o1;
+    // bmin2: smallest depth * 256 + length among each block's files below its smallest depth
+    const b2 = new Uint16Array(x.bmin.length).fill(0xffff);
+    const no = x.nameOff;
+    const dd = x.dirDepth;
+    for (let f = 0; f < x.n; f++) {
+      const b = f >> x.p.bs;
+      const v =
+        Math.min(dd[fd[f]], 31) * 256 + Math.min(no[f + 1] - no[f] - 1, 255);
+      if (v >> 8 > x.bmin[b] >> 8 && v < b2[b]) b2[b] = v;
+    }
+    x.bmin2 = b2;
     x.syncDirs();
     return x;
   }
@@ -607,7 +1061,10 @@ export class Index {
     s += this.segStr.length;
     for (const a of [
       ...this.u32s(),
+      this.dirOwn0,
+      this.dirOwn1,
       this.bmin,
+      this.bmin2,
       this.dirDepth,
       this.dm,
       this.dc,
@@ -650,6 +1107,7 @@ export class Index {
         rank,
         g: head && !tail ? [] : this.grams(tail),
         st: tail ? this.startGrams(tail) : [],
+        sm: tail ? this.stemBits(tail) : [],
         wd: this.wordGrams(s),
         nm: !head || !!tail,
       });
@@ -666,15 +1124,20 @@ export class Index {
     return { t, globs };
   }
 
+  private stemBits(s: string): number[] {
+    let h = 0x811c9dc5;
+    for (let k = 0; k < s.length; k++)
+      h = Math.imul(h ^ (s.charCodeAt(k) & 255), 16777619);
+    const m = stemMix(h);
+    return [this.T0 + (m & 1023), this.T0 + ((m >>> 10) & 1023)];
+  }
+
   private startGrams(s: string): number[] {
-    const c0 = CLS[s.charCodeAt(0) & 255];
-    const g = [c0 >> 5, 1 << (c0 & 31)];
-    if (this.p.tri && s.length > 1) {
-      const h =
-        BIG +
-        (Math.imul((c0 << 6) | CLS[s.charCodeAt(1) & 255], 0x9e3779b1) >>>
-          (32 - this.p.tri));
-      g.push(h >> 5, 1 << (h & 31));
+    let pk = 0;
+    const g: number[] = [];
+    for (let k = 0; k < Math.min(s.length, 4); k++) {
+      pk = (pk << 6) | CLS[s.charCodeAt(k) & 255];
+      g.push(this.S0 + startHash(pk, k));
     }
     return g;
   }
@@ -683,10 +1146,7 @@ export class Index {
     if (bnd(s.charCodeAt(0))) return null;
     const c0 = CLS[s.charCodeAt(0) & 255];
     const g: number[] = [];
-    for (const sep of [37, 38, 39, 40]) {
-      const b = (sep << 6) | c0;
-      g.push(b >> 5, 1 << (b & 31));
-    }
+    for (const sep of [37, 38, 39, 40]) g.push((sep << 6) | c0);
     return g;
   }
 
@@ -696,7 +1156,7 @@ export class Index {
     const put = (bit: number) => {
       if (seen.has(bit)) return;
       seen.add(bit);
-      g.push(bit >> 5, 1 << (bit & 31));
+      g.push(bit);
     };
     const tri = this.p.tri;
     for (let i = 1; i < s.length; i++) {
@@ -754,25 +1214,64 @@ export class Index {
   }
 
   /** segments matching a piece of a "/" term: 0 suffix ("…ins/"), 1 exact, 2 prefix ("/ba…") */
-  private segMatch(p: string, how: 0 | 1 | 2): Uint8Array {
-    const ns = this.ns;
+  private segMatch(p: string, how: 0 | 1 | 2): number[] | null {
+    if (!p) return how === 1 ? [] : null;
     const segOff = this.segOff;
     const sgs = this.segStr;
-    const r = new Uint8Array(ns);
-    if (!p) {
-      if (how !== 1) r.fill(1);
-      return r;
-    }
+    const r: number[] = [];
     const pat = how === 0 ? `${p}\n` : how === 1 ? `\n${p}\n` : `\n${p}`;
     const sh = how === 0 ? 0 : 1;
     let g = 0;
     for (let x = sgs.indexOf(pat); x >= 0; x = sgs.indexOf(pat, x + 1)) {
       const at = x + sh;
       while (segOff[g + 1] <= at) g++;
-      r[g] = 1;
+      r.push(g);
     }
-    if (how !== 0 && sgs.startsWith(how === 1 ? `${p}\n` : p)) r[0] = 1;
     return r;
+  }
+
+  /** dirs in [lo, hi) whose segment is in segs (null = any) and, if given, whose parent is
+   *  marked in prev; returned as a mark array plus the list of marked dirs */
+  private dirsOf(
+    segs: number[] | null,
+    prev: Uint8Array | null,
+    lo: number,
+    hi: number,
+    inScope: Uint8Array | null,
+  ): [Uint8Array, U32] {
+    const r = new Uint8Array(this.nd);
+    const par = this.dirPar;
+    let l: U32;
+    let c = 0;
+    if (!segs) {
+      l = new Uint32Array(Math.max(0, hi - lo));
+      for (let d = lo; d < hi; d++)
+        if ((!prev || prev[par[d]]) && (!inScope || inScope[d])) {
+          r[d] = 1;
+          l[c++] = d;
+        }
+      return [r, l.subarray(0, c)];
+    }
+    const s0 = this.segDir0;
+    const sl = this.segDirs;
+    let m = 0;
+    for (const g of segs) m += s0[g + 1] - s0[g];
+    l = new Uint32Array(m);
+    for (const g of segs)
+      for (let k = s0[g]; k < s0[g + 1]; k++) {
+        const d = sl[k];
+        if (
+          d >= lo &&
+          d < hi &&
+          !r[d] &&
+          (!prev || prev[par[d]]) &&
+          (!inScope || inScope[d])
+        ) {
+          r[d] = 1;
+          l[c++] = d;
+        }
+      }
+    return [r, l.subarray(0, c)];
   }
 
   private prepare(
@@ -790,6 +1289,7 @@ export class Index {
         end: () => Result;
       } {
     this.syncDirs();
+    if (!this.done) this.flushStart(false); // the incomplete last block: bits in both halves
     const { t, globs } = this.terms(q);
     const T = t.length;
     if (!T) return { items: [], total: 0, dirs: 0, done: this.done };
@@ -845,6 +1345,20 @@ export class Index {
     const sgs = this.segStr;
     const segBits = new Uint32Array(ns);
     const segTier = new Uint8Array(ns * T);
+    const segPos = new Uint8Array(ns * T);
+    const nb = this.blocks();
+    const b0 = f0 >> bs;
+    const b1 = f1 ? ((f1 - 1) >> bs) + 1 : 0;
+    const NW = (nb + 31) >> 5;
+    const D = new Uint32Array(NW * T);
+    const F = new Uint32Array(NW * T);
+    // "/" terms with a tail: names can only match directly in a dir ending with the head
+    // (blocks between that dir's first and last own file)
+    let DC: U32 | null = null;
+    const own = this.own;
+    own.fill(0);
+    const s0 = this.segDir0;
+    const sl = this.segDirs;
     for (let i = 0; i < T; i++) {
       const bit = 1 << i;
       const s = t[i].s;
@@ -858,6 +1372,7 @@ export class Index {
           while (segOff[g + 1] <= x) g++;
           segBits[g] |= bit;
           const pos = x - segOff[g];
+          segPos[g * T + i] = Math.min(pos, 62);
           segTier[g * T + i] =
             pos === 0
               ? s.length === segOff[g + 1] - 1 - segOff[g]
@@ -866,35 +1381,40 @@ export class Index {
               : bnd(sgs.charCodeAt(x - 1))
                 ? 2
                 : 3;
+          for (let k = s0[g]; k < s0[g + 1]; k++) {
+            const d = sl[k];
+            if (d >= lo && d < hi && (!inScope || inScope[d])) own[d] |= bit;
+          }
         }
         continue;
       }
       const parts = t[i].head.split("/");
       parts.pop();
       // E: dir path ends with the head (its first part may be the end of a longer segment)
-      let E = new Uint8Array(nd);
-      for (let k = 0; k < parts.length; k++) {
-        const ok = this.segMatch(parts[k], k ? 1 : 0);
-        const N = new Uint8Array(nd);
-        for (let d = lo; d < hi; d++)
-          if (ok[dirSeg[d]] && (!k || E[dirPar[d]]) && (!inScope || inScope[d]))
-            N[d] = 1;
-        E = N;
-      }
+      let E: Uint8Array | null = null;
+      let EL: U32 | null = null;
+      for (let k = 0; k < parts.length; k++)
+        [E, EL] = this.dirsOf(
+          this.segMatch(parts[k], k ? 1 : 0),
+          E,
+          lo,
+          hi,
+          inScope,
+        );
+      if (!E || !EL) continue;
       const tail = t[i].tail;
       if (!tail) {
-        for (let d = lo; d < hi; d++) if (E[d]) dm[d] |= bit;
+        orBit(own, EL, bit);
         continue;
       }
-      const ok = this.segMatch(tail, 2);
-      for (let d = lo; d < hi; d++) {
-        if (E[d]) dc[d] |= bit;
-        if (ok[dirSeg[d]] && E[dirPar[d]]) dm[d] |= bit;
-      }
-    }
-    for (let d = lo; d < hi; d++) {
-      if (inScope && !inScope[d]) continue;
-      dm[d] |= segBits[dirSeg[d]] | dm[dirPar[d]];
+      if (sorted && !DC) DC = new Uint32Array(NW * T);
+      orBit(dc, EL, bit);
+      if (DC) ownBlocks(DC, i * NW, EL, this.dirOwn0, this.dirOwn1, bs);
+      orBit(
+        own,
+        this.dirsOf(this.segMatch(tail, 2), E, lo, hi, inScope)[1],
+        bit,
+      );
     }
 
     // Ranking key (lower is better), packed into one float:
@@ -904,82 +1424,46 @@ export class Index {
     // signature and its smallest (depth, length): blocks are visited best-bound first and the
     // top-K is final as soon as the next bound can't beat the K-th key. Counting the rest of
     // the matches continues afterwards (cheaper, and cancellable).
-    const K = limit;
-    const keys = new Float64Array(K + 1);
-    let kn = 0;
-    const put = (k: number) => {
-      if (kn === K && k >= keys[K - 1]) return;
-      let lo = 0;
-      let hi = kn;
-      while (lo < hi) {
-        const m = (lo + hi) >> 1;
-        if (keys[m] < k) lo = m + 1;
-        else hi = m;
-      }
-      keys.copyWithin(lo + 1, lo, kn);
-      keys[lo] = k;
-      if (kn < K) kn++;
-    };
+    const top = new Top(limit);
     const SH = 4194304; // 2^22 ids; bit 22 = folder; the rest is the rank
     const rankAll = t.reduce((m, x, i) => (x.rank ? m | (1 << i) : m), 0);
-    let dirs = 0;
-    // 2. folders whose own name matches
-    if (!globs.length) {
-      for (let d = lo; d < hi; d++) {
-        const m = dm[d];
-        const g = dirSeg[d];
-        const own = segBits[g] & rankAll;
-        if (!own || (m & all) !== all || (inScope && (!inScope[d] || d === sd)))
-          continue;
-        let tier = 0;
-        let pos = 63;
-        for (let i = 0; i < T; i++) {
-          if (!t[i].rank) continue;
-          if (own & (1 << i)) {
-            tier += segTier[g * T + i];
-            if (pos === 63)
-              pos = Math.min(sgs.indexOf(t[i].s, segOff[g]) - segOff[g], 62);
-          } else tier += 4;
-        }
-        dirs++;
-        const len = Math.min(segOff[g + 1] - 1 - segOff[g], 255);
-        put(
-          ((((tier * 32 + Math.min(this.dirDepth[d], 31)) * 256 + len) * 64 +
-            pos) *
-            2 +
-            1) *
-            SH +
-            d,
-        );
-      }
-    }
+    // terms that make a folder a hit with its own name: plain terms, and "/" terms whose
+    // tail (or, without a tail, last head part) names it
+    const hitRank = t.reduce(
+      (m, x, i) =>
+        x.rank && (!x.head || x.tail || x.head.length > 1) ? m | (1 << i) : m,
+      0,
+    );
 
-    // 3. candidate blocks: per term, "a name may contain it" (signature) or "a dir contains it"
-    const nb = this.blocks();
-    const b0 = f0 >> bs;
-    const b1 = f1 ? ((f1 - 1) >> bs) + 1 : 0;
-    const NW = (nb + 31) >> 5;
-    const D = new Uint32Array(NW * T); // block has a file whose dir contains term i
-    const F = new Uint32Array(NW * T); // every file in block has such a dir
-    const setRange = (arr: U32, o: number, a: number, b: number) => {
-      for (let x = a; x < b; x++) arr[o + (x >> 5)] |= 1 << (x & 31);
-    };
-    if (sorted) {
-      for (let d = sd ? sd + 1 : 0; d < hi; d++) {
-        const nw = dm[d] & ~(d ? dm[dirPar[d]] : 0);
-        if (!nw) continue;
-        const fa = this.dirFirst[d];
-        const fe = this.dirEnd[d];
-        if (fe <= fa) continue;
-        for (let i = 0; i < T; i++) {
-          if (!(nw & (1 << i))) continue;
-          setRange(D, i * NW, fa >> bs, ((fe - 1) >> bs) + 1);
-          const fb = (fa + B - 1) >> bs;
-          const lb = fe >> bs;
-          if (lb > fb) setRange(F, i * NW, fb, lb);
-        }
+    // 2. inherit matches down the tree; per term, candidate blocks from folders:
+    //    D = a file's dir contains term i, F = every file's dir does
+    let hitDirs: U32;
+    if (sorted)
+      hitDirs = dirPass(
+        own,
+        dm,
+        this.subEnd,
+        this.dirFirst,
+        this.dirEnd,
+        lo,
+        hi,
+        T,
+        bs,
+        NW,
+        D,
+        F,
+        hitRank,
+        all,
+      );
+    else {
+      // unsorted input: dirs aren't in preorder ranges, so walk them all (parents come first)
+      const hd: number[] = [];
+      for (let d = lo; d < hi; d++) {
+        if (inScope && !inScope[d]) continue;
+        dm[d] = own[d] | dm[dirPar[d]];
+        if (own[d] & hitRank && (dm[d] & all) === all) hd.push(d);
       }
-    } else {
+      hitDirs = Uint32Array.from(hd);
       const fd = this.fileDir;
       for (let f = 0; f < n; f++) {
         const m = dm[fd[f]];
@@ -989,6 +1473,68 @@ export class Index {
               D[i * NW + (f >> (bs + 5))] |= 1 << ((f >> bs) & 31);
       }
     }
+
+    // 3. folders whose own name matches
+    let dirs = 0;
+    if (!globs.length && !t.some((x) => x.head && x.rank)) {
+      folderKeys(
+        hitDirs,
+        dirSeg,
+        segBits,
+        segTier,
+        segPos,
+        segOff,
+        this.dirDepth,
+        rankAll,
+        T,
+        top,
+      );
+      dirs = hitDirs.length;
+    } else if (!globs.length)
+      for (const d of hitDirs) {
+        const g = dirSeg[d];
+        const m = segBits[g] & rankAll;
+        let tier = 0;
+        let pos = 63;
+        for (let i = 0; i < T; i++) {
+          const ti = t[i];
+          if (!ti.rank) continue;
+          if (m & (1 << i)) {
+            tier += segTier[g * T + i];
+            if (pos === 63) pos = segPos[g * T + i];
+          } else if (ti.head && own[d] & hitRank & (1 << i)) {
+            // the dir's own name is the tail (prefix match) or ends the head (suffix match)
+            const sl = segOff[g + 1] - 1 - segOff[g];
+            const x =
+              ti.tail ||
+              ti.head.slice(
+                ti.head.lastIndexOf("/", ti.head.length - 2) + 1,
+                -1,
+              );
+            const at = ti.tail ? 0 : sl - x.length;
+            tier +=
+              x.length === sl
+                ? 0
+                : ti.tail
+                  ? 1
+                  : bnd(sgs.charCodeAt(segOff[g] + at - 1))
+                    ? 2
+                    : 3;
+            if (pos === 63) pos = Math.min(at, 62);
+          } else tier += 4;
+        }
+        dirs++;
+        const len = Math.min(segOff[g + 1] - 1 - segOff[g], 255);
+        top.put(
+          ((((tier * 32 + Math.min(this.dirDepth[d], 31)) * 256 + len) * 64 +
+            pos) *
+            2 +
+            1) *
+            SH +
+            d,
+        );
+      }
+
     const L2 =
       L &&
       L.scope === scopeDir &&
@@ -1005,70 +1551,27 @@ export class Index {
     const hitBlocks = new Uint32Array(NW);
 
     // 4. signature test of every block in scope -> candidates with a lower bound on their key
-    const W = this.W;
-    const sig = this.sig;
-    const bmin = this.bmin;
-    const RB = 131072; // 2^17 > max block count
-    const ord = new Float64Array(Math.max(0, b1 - b0));
+    const ob = new Uint32Array(Math.max(0, b1 - b0));
+    const ok20 = new Uint32Array(ob.length);
     const nmk = new Uint32Array(nb ? b1 : 0); // per block: terms whose name signature passed (+ bit 31: all files match via folders)
-    let nc = 0;
-    for (let b = b0; b < b1; b++) {
-      const w = b >> 5;
-      const bm = 1 << (b & 31);
-      if (L2 && !(L2[w] & bm)) continue;
-      const sb = b * W;
-      let nameMask = 0;
-      let full = true;
-      let ok = true;
-      let lb = 0;
-      for (let i = 0; i < T; i++) {
-        const ti = t[i];
-        const g = ti.g;
-        let s = +ti.nm;
-        for (let k = 0; k < g.length; k += 2)
-          if (!(sig[sb + g[k]] & g[k + 1])) {
-            s = 0;
-            break;
-          }
-        if (s) nameMask |= 1 << i;
-        if (!(F[i * NW + w] & bm)) full = false;
-        if (!s && !(D[i * NW + w] & bm)) {
-          ok = false;
-          break;
-        }
-        if (!ti.rank) continue;
-        if (!s) {
-          lb += 4;
-          continue;
-        }
-        const st = ti.st;
-        let start = true;
-        for (let k = 0; k < st.length; k += 2)
-          if (!(sig[sb + st[k]] & st[k + 1])) {
-            start = false;
-            break;
-          }
-        if (start) continue;
-        if (ti.head) {
-          lb += 4;
-          continue;
-        }
-        const wd = ti.wd;
-        let word = !wd;
-        if (wd)
-          for (let k = 0; k < wd.length; k += 2)
-            if (sig[sb + wd[k]] & wd[k + 1]) {
-              word = true;
-              break;
-            }
-        lb += word ? 2 : 3;
-      }
-      if (!ok) continue;
-      nmk[b] = nameMask | (full && !nameMask ? 0x80000000 : 0);
-      ord[nc++] = ((lb > 127 ? 127 : lb) * 8192 + bmin[b]) * RB + b;
-    }
-    const cand = ord.subarray(0, nc).sort();
-    yield;
+    const nc = sigPass(
+      t,
+      this.sig,
+      this.W,
+      b0,
+      b1,
+      L2,
+      D,
+      F,
+      DC,
+      NW,
+      this.bmin,
+      this.bmin2,
+      nmk,
+      ob,
+      ok20,
+    );
+    const [cand, cv] = radix(ob, ok20, nc);
 
     // 5. scan candidates best-bound first
     const nameOff = this.nameOff;
@@ -1077,11 +1580,16 @@ export class Index {
     const nt = new Uint8Array(B * T);
     const np = new Uint8Array(B);
     const PF = this.PF;
+    // end-anchored glob parts without "/" ("*.ogg"): the name itself must end with them
+    const gEnd = globs
+      .filter((g) => g.a1 && !g.parts[g.parts.length - 1].includes("/"))
+      .map((g) => g.parts[g.parts.length - 1]);
     let total = 0;
     let pk = -1;
     let pc = "";
     let pBase = 0;
-    const scan = (b: number, score: boolean) => {
+    const scan = (j: number, score: boolean) => {
+      const b = cand[j];
       const w = b >> 5;
       const bm = 1 << (b & 31);
       const nameMask = nmk[b] & 0x7fffffff;
@@ -1106,7 +1614,7 @@ export class Index {
       }
       let blk = "";
       let bo = 0;
-      if (nameMask) {
+      if (nameMask || gEnd.length) {
         bo = nameOff[fa] - pBase;
         blk = pc.slice(bo, nameOff[fe] - pBase);
       }
@@ -1169,12 +1677,22 @@ export class Index {
           }
         }
         if (!good) continue;
+        if (
+          gEnd.length &&
+          !endsOk(
+            blk,
+            gEnd,
+            nameOff[f] - pBase - bo,
+            nameOff[f + 1] - pBase - bo - 1,
+          )
+        )
+          continue;
         if (globs.length && !this.globOk(globs, f, d)) continue;
         hit = true;
         if (!bulk) total++;
         if (!score) continue;
         const nl = Math.min(nameOff[f + 1] - nameOff[f] - 1, 255);
-        put(
+        top.put(
           (((tier * 32 + Math.min(depth[d], 31)) * 256 + nl) * 64 +
             np[f - fa]) *
             2 *
@@ -1186,7 +1704,7 @@ export class Index {
     };
     const snap = (settled: boolean): Snap => {
       const fn: Snap = () => ({
-        items: this.hits(keys, kn, t),
+        items: this.hits(top.keys, top.kn, t),
         total: total + dirs,
         dirs,
         done: this.done,
@@ -1196,37 +1714,26 @@ export class Index {
       fn.now = settled;
       return fn;
     };
-    let t0 = performance.now();
-    let j = 0;
-    for (; j < nc; j++) {
-      const v = Math.floor(cand[j] / RB);
-      if (!this.exhaustive && kn === K && v * 128 * SH >= keys[K - 1]) break;
-      scan(cand[j] - v * RB, true);
-      if ((j & 31) === 31 && performance.now() - t0 > 4) {
-        yield snap(false);
-        t0 = performance.now();
-      }
-    }
-    if (j < nc) {
-      // top-K is final; count the remaining matches
-      yield snap(true);
-      t0 = performance.now();
-      for (; j < nc; j++) {
-        scan(cand[j] % RB, false);
-        if ((j & 63) === 63 && performance.now() - t0 > 4) {
-          yield snap(true);
-          t0 = performance.now();
-        }
-      }
-    }
-    const res: Result = {
-      items: this.hits(keys, kn, t),
-      total: total + dirs,
-      dirs,
-      done: this.done,
+    return {
+      nc,
+      scan,
+      // lower bound on any key in candidate j: its (tier, depth, length), position 0 or 63,
+      // and its first file id (ties on everything else go to the lower id)
+      bound: (j) =>
+        ((cv[j] >>> 1) * 64 + (cv[j] & 1) * 63) * 2 * SH + cand[j] * B,
+      kth: () => top.kth(),
+      snap,
+      end: () => {
+        const res: Result = {
+          items: this.hits(top.keys, top.kn, t),
+          total: total + dirs,
+          dirs,
+          done: this.done,
+        };
+        this.last = { key, scope: scopeDir, n, blocks: hitBlocks, res };
+        return res;
+      },
     };
-    this.last = { key, scope: scopeDir, n, blocks: hitBlocks, res };
-    return res;
   }
 
   private hits(keys: Float64Array, kn: number, t: Term[]): Hit[] {

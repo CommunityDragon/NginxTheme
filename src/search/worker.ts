@@ -4,8 +4,9 @@
 //                  {t:"q", id, q, scope, limit}        run a query; any newer "q" cancels it
 //                  {t:"retry"}                         reload after an error
 // worker -> main   {t:"st", ...State}                  load progress / ready / error
-//                  {t:"r", id, res, ms, scope}         results (res.partial: more coming)
-import { Index, type Result, type Saved } from "./engine.ts";
+//                  {t:"r", id, res, ms, scope}         results (res.partial: more coming;
+//                                                      res.settled: items final, total still counting)
+import { Index, type Result, type Saved, type Snap } from "./engine.ts";
 
 export type Phase = "idb" | "net" | "ready" | "error";
 export type Err = "offline" | "missing" | "failed";
@@ -37,7 +38,7 @@ export type Out =
   | { t: "st"; st: State }
   | { t: "r"; id: number; res: Result; ms: number; scope: boolean };
 
-const V = 3; // bump when the persisted layout changes
+const V = 5; // bump when the persisted layout changes
 const KEEP = 3; // patches kept in IndexedDB
 const post = (m: Out) =>
   (self as unknown as { postMessage(m: Out): void }).postMessage(m);
@@ -353,7 +354,7 @@ type Q = Extract<In, { t: "q" }>;
 let q: Q | null = null;
 let run: {
   q: Q;
-  it: Generator<(() => Result) | undefined, Result, void>;
+  it: Generator<Snap | undefined, Result, void>;
   t: number;
   shown: number;
   scope: boolean;
@@ -402,8 +403,9 @@ function step() {
       return;
     }
     const tn = now();
-    // long scans show what they have every ~100 ms
-    if (x.value && tn - r.shown > 100) {
+    // the top-K just became final: show it now and keep counting; long scans also show
+    // what they have every ~100 ms
+    if (x.value && (x.value.now || tn - r.shown > 100)) {
       r.shown = tn;
       post({
         t: "r",

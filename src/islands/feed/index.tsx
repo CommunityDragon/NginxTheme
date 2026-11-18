@@ -6,6 +6,7 @@
 // The digest is a few hundred bytes, so it lives in localStorage (cd.feed; core reads its patch
 // list for the patch popover). Cached copies render at once; a stale one is refreshed in the
 // background and re-rendered.
+import "./feed.css";
 import { t } from "../../core/i18n";
 import type { IslandCtx } from "../../core/islands";
 

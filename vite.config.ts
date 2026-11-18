@@ -1,5 +1,22 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import theme from "./scripts/theme-plugin";
+
+// Vite's dynamic-import helper ships CSP nonces, preload-error events and allSettled bookkeeping
+// in core.js, on the critical path. This one keeps what the theme uses: an island's CSS is in
+// place before it mounts (an error resolves too, so a missing sheet never blocks the island),
+// and its JS deps are fetched in parallel with the chunk.
+const preload = (): Plugin => ({
+  name: "cd-preload",
+  enforce: "pre",
+  apply: "build",
+  load(id) {
+    if (id !== "\0vite/preload-helper.js") return;
+    return {
+      code: `const s={};export const __vitePreload=(f,d)=>Promise.all((d||[]).map(h=>{if(s[h=${JSON.stringify("/.theme/")}+h])return;s[h]=1;const l=document.createElement("link"),c=h.endsWith(".css");l.rel=c?"stylesheet":"modulepreload";l.href=h;document.head.appendChild(l);if(c)return new Promise(r=>{l.onload=l.onerror=r})})).then(f)`,
+      moduleSideEffects: false,
+    };
+  },
+});
 
 // Output (all of it is client-side, served from /.theme/ by the existing nginx config):
 //   dist/nginx-before.html, dist/nginx-after.html  the two files fancyindex wraps around a listing
@@ -7,7 +24,7 @@ import theme from "./scripts/theme-plugin";
 export default defineConfig(({ mode }) => ({
   base: "/.theme/",
   esbuild: { jsx: "automatic", jsxImportSource: "preact" },
-  plugins: [theme()],
+  plugins: [preload(), theme()],
   worker: { format: "es" },
   build: {
     outDir: "dist",
@@ -22,9 +39,9 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       input: { core: "src/core/main.ts" },
       output: {
-        entryFileNames: "v5/[name].[hash].js",
-        chunkFileNames: "v5/[name].[hash].js",
-        assetFileNames: "v5/[name].[hash][extname]",
+        entryFileNames: "v5/[name].[hash:6].js",
+        chunkFileNames: "v5/[name].[hash:6].js",
+        assetFileNames: "v5/[name].[hash:6][extname]",
       },
     },
   },

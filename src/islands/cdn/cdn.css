@@ -67,3 +67,6 @@
   .picks .lb{flex-direction:column;gap:2px}
   .picks .lb small{text-align:left}
 }
+
+/* moved from main.css: only this island renders these */
+@media (max-width: 860px){.cdnref .patl{white-space:normal;overflow-wrap:anywhere}}

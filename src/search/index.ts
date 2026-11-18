@@ -15,38 +15,39 @@ export interface SearchOpts {
 }
 
 const EN: Record<string, string> = {
-  "search.label": "Search files",
-  "search.placeholder": "Search files and folders",
-  "search.folder": "This folder",
-  "search.patch": "Whole patch",
-  "search.noFolder":
+  "palette.label": "Search files",
+  "palette.placeholder": "Search files and folders",
+  "palette.folder": "This folder",
+  "palette.patch": "Whole patch",
+  "palette.noFolder":
     "This folder is not in the file list, showing the whole patch",
-  "search.loading": "Loading index…",
-  "search.indexing": "Indexing {pct}%",
-  "search.indexingN": "Indexing {n} files",
-  "search.partial": "Showing files indexed so far",
-  "search.results": "{n} results",
-  "search.result": "1 result",
-  "search.empty": 'No files match "{q}".',
-  "search.emptyHint":
+  "palette.loading": "Loading index…",
+  "palette.indexing": "Indexing {pct}%",
+  "palette.indexingN": "Indexing {n} files",
+  "palette.partial": "Showing files indexed so far",
+  "palette.results": "{n} results",
+  "palette.resultsMore": "{n}+ results",
+  "palette.result": "1 result",
+  "palette.empty": 'No files match "{q}".',
+  "palette.emptyHint":
     "Try part of a name, a path like champions/ahri, or a glob like *.ogg",
-  "search.recent": "Recent searches",
-  "search.opened": "Recently opened",
-  "search.clear": "Clear",
-  "search.more": "Show more",
-  "search.copy": "Copy link",
-  "search.copied": "Link copied",
-  "search.close": "Close",
-  "search.retry": "Retry",
-  "search.errOffline":
+  "palette.recent": "Recent searches",
+  "palette.opened": "Recently opened",
+  "palette.clear": "Clear",
+  "palette.more": "Show more",
+  "palette.copy": "Copy link",
+  "palette.copied": "Link copied",
+  "palette.cancel": "Cancel",
+  "palette.retry": "Retry",
+  "palette.errOffline":
     "You are offline. Search needs to download the file list once.",
-  "search.errMissing": "This patch has no file list to search.",
-  "search.errFailed": "Could not load the file list.",
-  "search.kMove": "move",
-  "search.kOpen": "open",
-  "search.kCopy": "copy link",
-  "search.kScope": "scope",
-  "search.kClose": "close",
+  "palette.errMissing": "This patch has no file list to search.",
+  "palette.errFailed": "Could not load the file list.",
+  "palette.kMove": "move",
+  "palette.kOpen": "open",
+  "palette.kCopy": "copy link",
+  "palette.kScope": "scope",
+  "palette.kClose": "close",
 };
 export const KEYS = Object.keys(EN);
 
@@ -138,7 +139,6 @@ const I_DIR =
 const I_COPY =
   "M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1";
 const I_CLOCK = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 4v5l3 2";
-const I_X = "M18 6 6 18M6 6l12 12";
 
 /** text[a, b) with the [s, e, s, e, ...] ranges (path coordinates) wrapped in <mark> */
 function marked(text: string, a: number, b: number, r: number[]) {
@@ -343,17 +343,17 @@ function Palette({ o, onClose }: { o: SearchOpts; onClose: () => void }) {
   if (st?.phase === "error")
     err = tr(
       st.err === "offline"
-        ? "search.errOffline"
+        ? "palette.errOffline"
         : st.err === "missing"
-          ? "search.errMissing"
-          : "search.errFailed",
+          ? "palette.errMissing"
+          : "palette.errFailed",
     );
-  else if (!st || st.phase === "idb") status = tr("search.loading");
+  else if (!st || st.phase === "idb") status = tr("palette.loading");
   else if (st.phase === "net")
     status =
       st.pct >= 0
-        ? tr("search.indexing", { pct: Math.floor(st.pct * 100) })
-        : tr("search.indexingN", { n: st.files.toLocaleString() });
+        ? tr("palette.indexing", { pct: Math.floor(st.pct * 100) })
+        : tr("palette.indexingN", { n: st.files.toLocaleString() });
   const total = res && !empty ? res.r.total : -1;
 
   const list: ComponentChildren[] = rows.map((r, i) =>
@@ -390,8 +390,8 @@ function Palette({ o, onClose }: { o: SearchOpts; onClose: () => void }) {
               class: "cds-cp",
               type: "button",
               tabIndex: -1,
-              title: tr("search.copy"),
-              "aria-label": tr("search.copy"),
+              title: tr("palette.copy"),
+              "aria-label": tr("palette.copy"),
               onClick: (e: MouseEvent) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -399,7 +399,7 @@ function Palette({ o, onClose }: { o: SearchOpts; onClose: () => void }) {
               },
             },
             copied === r.key
-              ? h("span", { class: "cds-ok" }, tr("search.copied"))
+              ? h("span", { class: "cds-ok" }, tr("palette.copied"))
               : svg(I_COPY),
           )
         : null,
@@ -410,13 +410,13 @@ function Palette({ o, onClose }: { o: SearchOpts; onClose: () => void }) {
       list.splice(
         0,
         0,
-        h("div", { class: "cds-h", key: "hq" }, tr("search.recent")),
+        h("div", { class: "cds-h", key: "hq" }, tr("palette.recent")),
       );
     if (rows.length > nRecentQ)
       list.splice(
         nRecentQ ? nRecentQ + 1 : 0,
         0,
-        h("div", { class: "cds-h", key: "hf" }, tr("search.opened")),
+        h("div", { class: "cds-h", key: "hf" }, tr("palette.opened")),
       );
     list.push(
       h(
@@ -430,7 +430,7 @@ function Palette({ o, onClose }: { o: SearchOpts; onClose: () => void }) {
             setRecent({ q: [], f: [] });
           },
         },
-        tr("search.clear"),
+        tr("palette.clear"),
       ),
     );
   }
@@ -449,7 +449,7 @@ function Palette({ o, onClose }: { o: SearchOpts; onClose: () => void }) {
           type: "button",
           onClick: () => send({ t: "retry" }),
         },
-        tr("search.retry"),
+        tr("palette.retry"),
       ),
     );
   else if (
@@ -462,14 +462,14 @@ function Palette({ o, onClose }: { o: SearchOpts; onClose: () => void }) {
     body = h(
       "div",
       { class: "cds-e" },
-      h("div", null, tr("search.empty", { q })),
-      h("div", { class: "cds-f" }, tr("search.emptyHint")),
+      h("div", null, tr("palette.empty", { q })),
+      h("div", { class: "cds-f" }, tr("palette.emptyHint")),
     );
   else if (
     !empty &&
     res &&
     total > res.r.items.length &&
-    !res.r.partial &&
+    (!res.r.partial || res.r.settled) &&
     limit < 1000
   )
     list.push(
@@ -481,13 +481,13 @@ function Palette({ o, onClose }: { o: SearchOpts; onClose: () => void }) {
           key: "more",
           onClick: () => setLimit((l) => l + 100),
         },
-        tr("search.more"),
+        tr("palette.more"),
       ),
     );
 
   const note =
     !empty && res && scope === "dir" && !res.scope && st?.phase === "ready"
-      ? tr("search.noFolder")
+      ? tr("palette.noFolder")
       : "";
   const kb = (k: string, l: string) =>
     h("span", { class: "k" }, h("kbd", null, k), tr(l));
@@ -502,7 +502,7 @@ function Palette({ o, onClose }: { o: SearchOpts; onClose: () => void }) {
         class: "cds",
         role: "dialog",
         "aria-modal": "true",
-        "aria-label": tr("search.label"),
+        "aria-label": tr("palette.label"),
       },
       h(
         "div",
@@ -511,8 +511,8 @@ function Palette({ o, onClose }: { o: SearchOpts; onClose: () => void }) {
         h("input", {
           ref: inp,
           value: q,
-          placeholder: tr("search.placeholder"),
-          "aria-label": tr("search.label"),
+          placeholder: tr("palette.placeholder"),
+          "aria-label": tr("palette.label"),
           role: "combobox",
           "aria-expanded": "true",
           "aria-controls": "cds-list",
@@ -535,10 +535,9 @@ function Palette({ o, onClose }: { o: SearchOpts; onClose: () => void }) {
           {
             class: "cds-x",
             type: "button",
-            "aria-label": tr("search.close"),
             onClick: onClose,
           },
-          svg(I_X),
+          tr("palette.cancel"),
         ),
       ),
       prefix
@@ -556,7 +555,7 @@ function Palette({ o, onClose }: { o: SearchOpts; onClose: () => void }) {
                   inp.current?.focus();
                 },
               },
-              tr("search.folder"),
+              tr("palette.folder"),
             ),
             h(
               "button",
@@ -568,7 +567,7 @@ function Palette({ o, onClose }: { o: SearchOpts; onClose: () => void }) {
                   inp.current?.focus();
                 },
               },
-              tr("search.patch"),
+              tr("palette.patch"),
             ),
           )
         : null,
@@ -587,19 +586,19 @@ function Palette({ o, onClose }: { o: SearchOpts; onClose: () => void }) {
       h(
         "div",
         { class: "cds-ft" },
-        kb("↑↓", "search.kMove"),
-        kb("↵", "search.kOpen"),
-        kb("⇧↵", "search.kCopy"),
-        prefix ? kb("tab", "search.kScope") : null,
-        kb("esc", "search.kClose"),
+        kb("↑↓", "palette.kMove"),
+        kb("↵", "palette.kOpen"),
+        kb("⇧↵", "palette.kCopy"),
+        prefix ? kb("tab", "palette.kScope") : null,
+        kb("esc", "palette.kClose"),
         h(
           "span",
           { class: "n", "aria-live": "polite" },
           total >= 0
-            ? `${total === 1 ? tr("search.result") : tr("search.results", { n: total.toLocaleString() })} · ${Math.round(res?.ms ?? 0)} ms`
+            ? `${res?.r.settled ? tr("palette.resultsMore", { n: total.toLocaleString() }) : total === 1 ? tr("palette.result") : tr("palette.results", { n: total.toLocaleString() })} · ${Math.round(res?.ms ?? 0)} ms`
             : "",
-          res?.r.partial || (res && !res.r.done && !empty)
-            ? ` · ${tr("search.partial")}`
+          (res?.r.partial && !res.r.settled) || (res && !res.r.done && !empty)
+            ? ` · ${tr("palette.partial")}`
             : "",
         ),
       ),
@@ -614,7 +613,7 @@ const CSS = `.cds-scrim{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,
 .cds button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 .cds-in{display:flex;align-items:center;gap:12px;padding:0 20px;height:62px;flex:none;color:var(--muted,#5c5c66)}
 .cds-in input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:17px;color:var(--fg,#18181b)}
-.cds-st{font-size:12px;color:var(--faint,#92929b);white-space:nowrap}.cds-x{display:none;padding:6px;margin-right:-6px}
+.cds-st{font-size:12px;color:var(--faint,#92929b);white-space:nowrap}.cds-x{display:none;padding:8px 2px 8px 10px;color:var(--accent,#3d3fbf);font-weight:550;font-size:15px;white-space:nowrap}
 .cds-sc{display:flex;gap:4px;padding:0 14px 8px;flex:none}
 .cds-sc button{padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:550;color:var(--muted,#5c5c66)}
 .cds-sc button[aria-pressed=true]{background:var(--fg,#18181b);color:var(--bg,#f3f3f4)}
@@ -682,7 +681,15 @@ export function mountSearch(el: HTMLElement, opts: SearchOpts): void {
       );
       if (
         ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") ||
-        (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey)
+        (e.key === "/" &&
+          !typing &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          !(
+            window.CD?.pt === "dir" &&
+            document.getElementById("filt")?.offsetParent
+          ))
       ) {
         e.preventDefault();
         show();

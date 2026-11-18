@@ -351,5 +351,37 @@
       "5": "Gold",
       "6": "Prismatisch"
     }
+  },
+  "palette": {
+    "label": "Dateien suchen",
+    "placeholder": "Dateien und Ordner suchen",
+    "folder": "Dieser Ordner",
+    "patch": "Ganzer Patch",
+    "noFolder": "Dieser Ordner ist nicht in der Dateiliste, es wird der ganze Patch angezeigt",
+    "loading": "Index wird geladen…",
+    "indexing": "Indexierung {pct}%",
+    "indexingN": "{n} Dateien indexiert",
+    "partial": "Bisher indexierte Dateien",
+    "results": "{n} Ergebnisse",
+    "resultsMore": "{n}+ Ergebnisse",
+    "result": "1 Ergebnis",
+    "empty": "Keine Dateien für „{q}“.",
+    "emptyHint": "Versuche einen Teil eines Namens, einen Pfad wie champions/ahri oder ein Muster wie *.ogg",
+    "recent": "Letzte Suchen",
+    "opened": "Zuletzt geöffnet",
+    "clear": "Leeren",
+    "more": "Mehr anzeigen",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert",
+    "cancel": "Abbrechen",
+    "retry": "Erneut versuchen",
+    "errOffline": "Du bist offline. Die Suche muss die Dateiliste einmal herunterladen.",
+    "errMissing": "Dieser Patch hat keine durchsuchbare Dateiliste.",
+    "errFailed": "Die Dateiliste konnte nicht geladen werden.",
+    "kMove": "bewegen",
+    "kOpen": "öffnen",
+    "kCopy": "Link kopieren",
+    "kScope": "Bereich",
+    "kClose": "schließen"
   }
 }

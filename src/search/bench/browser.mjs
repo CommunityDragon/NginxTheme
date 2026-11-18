@@ -75,12 +75,18 @@ const pageJs = await bundle({
         st: () => st,
         open: (patch) => { w.postMessage({ t: "open", patch, base: location.origin }); },
         until,
-        // post a query, resolve with the final result and the main-thread round trip
+        // post a query, resolve with the final result and the main-thread round trips:
+        // top = until the top-50 was final (settled snapshot or end), rt = until fully counted
         q: async (q, scope = "", limit = 50) => {
           const my = ++id, t = performance.now();
+          let top = -1;
           w.postMessage({ t: "q", id: my, q, scope, limit });
-          const m = await until((m) => m.t === "r" && m.id === my && !m.res.partial);
-          return { rt: performance.now() - t, ms: m.ms, total: m.res.total, n: m.res.items.length, top: m.res.items.slice(0, 3).map((x) => x.p) };
+          const m = await until((m) => {
+            if (m.t !== "r" || m.id !== my) return false;
+            if (top < 0 && (m.res.settled || !m.res.partial)) top = performance.now() - t;
+            return !m.res.partial;
+          });
+          return { rt: performance.now() - t, top, ms: m.ms, total: m.res.total, n: m.res.items.length, top3: m.res.items.slice(0, 3).map((x) => x.p) };
         },
         send: (q) => { const my = ++id; w.postMessage({ t: "q", id: my, q, scope: "", limit: 50 }); return my; },
       };`,
@@ -297,7 +303,9 @@ async function fresh(ctx) {
     "hud",
     "1001",
     "ahri*.bin",
+    "skins/base",
   ];
+  const FOCUS = ["ahri", ".png", "x", "skins/base", "loadscreen"];
   const p3 = await fresh(ctx);
   const lat = await p3.evaluate(async (WORDS) => {
     B.open("latest");
@@ -305,11 +313,16 @@ async function fresh(ctx) {
     const cold = [];
     const typing = [];
     const per = {};
-    for (let rep = 0; rep < 4; rep++)
+    const foc = {};
+    for (let rep = 0; rep < 11; rep++)
       for (const w of WORDS) {
         await B.q("~reset~");
         const r = await B.q(w);
-        if (rep) cold.push(r.rt);
+        if (rep) cold.push(r.top);
+        if (rep) {
+          foc[w] ??= [];
+          foc[w].push(r.top);
+        }
         per[w] = Math.min(per[w] ?? 1e9, r.rt);
         per[`${w} #`] = r.total;
       }
@@ -317,16 +330,19 @@ async function fresh(ctx) {
       for (const w of WORDS) {
         await B.q("~reset~");
         for (let i = 1; i <= w.length; i++)
-          typing.push((await B.q(w.slice(0, i))).rt);
+          typing.push((await B.q(w.slice(0, i))).top);
       }
     const scope = await B.q("ahri", "game/assets/characters/");
     let mem = null;
     if (crossOriginIsolated && performance.measureUserAgentSpecificMemory)
-      mem = await performance.measureUserAgentSpecificMemory();
+      mem = await performance
+        .measureUserAgentSpecificMemory()
+        .catch(() => null);
     return {
       cold,
       typing,
       per,
+      foc,
       scope,
       mem: mem && {
         bytes: mem.bytes,
@@ -341,8 +357,12 @@ async function fresh(ctx) {
     };
   }, WORDS);
   out.lat = lat;
+  for (const w of FOCUS)
+    console.log(
+      `  focus ${w.padEnd(12)} top-50 round trip p50 ${pct(lat.foc[w], 0.5).toFixed(2)} p95 ${pct(lat.foc[w], 0.95).toFixed(2)} ms`,
+    );
   console.log(
-    `query round trip (main thread, warm): cold p50 ${f1(pct(lat.cold, 0.5))} p95 ${f1(pct(lat.cold, 0.95))} max ${f1(Math.max(...lat.cold))} ms | typing p50 ${f1(pct(lat.typing, 0.5))} p95 ${f1(pct(lat.typing, 0.95))} max ${f1(Math.max(...lat.typing))} ms`,
+    `query round trip to the final top-50 (main thread, warm): cold p50 ${f1(pct(lat.cold, 0.5))} p95 ${f1(pct(lat.cold, 0.95))} max ${f1(Math.max(...lat.cold))} ms | typing p50 ${f1(pct(lat.typing, 0.5))} p95 ${f1(pct(lat.typing, 0.95))} max ${f1(Math.max(...lat.typing))} ms`,
   );
   for (const w of WORDS)
     console.log(

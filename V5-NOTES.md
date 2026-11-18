@@ -62,16 +62,16 @@ The listing CSS styles nginx's own `<table id=list>`:
 
 ## 2. localStorage and IndexedDB
 
-| key                | value                                                                                    |
-| ------------------ | ---------------------------------------------------------------------------------------- |
-| `cd.theme`         | `"dark"` or `"light"`; absent means follow the system                                    |
-| `cd.lang`          | locale code; absent means `navigator.languages`, then `en`                               |
+| key                | value                                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| `cd.theme`         | `"dark"` or `"light"`; absent means follow the system                                                |
+| `cd.lang`          | locale code; absent means `navigator.languages`, then `en`                                           |
 | `cd.prefs`         | `{compact, noart, view, nodet}`: `view` is `auto` / `list` / `grid`, `nodet` hides the details panel |
-| `cd.pins`          | pinned paths (`/latest/.../`, folders end in `/`), in pin order; written by the details island |
-| `cd.notice`        | timestamp; the notice stays hidden for 14 days after it                                  |
-| `cd.ver`           | `{latest, pbe, at}` from `/<channel>/content-metadata.json`, refreshed every 6 h on idle |
-| `cd.recent`        | the last 8 folder paths visited                                                          |
-| `cd.search.recent` | owned by the search module                                                               |
+| `cd.pins`          | pinned paths (`/latest/.../`, folders end in `/`), in pin order; written by the details island       |
+| `cd.notice`        | timestamp; the notice stays hidden for 14 days after it                                              |
+| `cd.ver`           | `{latest, pbe, at}` from `/<channel>/content-metadata.json`, refreshed every 6 h on idle             |
+| `cd.recent`        | the last 8 folder paths visited                                                                      |
+| `cd.search.recent` | owned by the search module                                                                           |
 
 IndexedDB helpers are in `src/core/store.ts` (`idbGet`, `idbSet`, `idbDel`; db `cd`, store `kv`). Calls never reject. Use them for heavy caches such as file indexes and bin JSON.
 
@@ -99,9 +99,9 @@ Each folder under `src/islands/<name>/` registers itself; core needs no edit.
 | `settings` | `[data-set]`                           | `<dialog>` sheet: theme, language, density, header art, reset (bottom sheet at 640px and below)                                                 |
 | `side`     | idle, folder pages at 1241px and wider | Location tree and Recent list in `#sidex`                                                                                                       |
 | `vlist`    | `CD.big`                               | windowed listing for more than 3000 rows (profile-icons has 5129). Plain DOM row pool; handles the toolbar filter through the `cd:filter` event |
-| `details`  | folder pages without a view            | `aside#details`: folder summary, or the selected file (preview, Copy / Download / Open, CDN link, pin). Bottom sheet at 860px and below |
-| `grid`     | `[data-view]`, or `html.gv` at load    | thumbnail grid `#grid` after `#list`, windowed (only visible rows are in the DOM); splash tiles in skin folders |
-| `pins`     | idle, folder pages at 1241px and wider | "Pinned" section `#pins` in `#side`, from `cd.pins` |
+| `details`  | folder pages without a view            | `aside#details`: folder summary, or the selected file (preview, Copy / Download / Open, CDN link, pin). Bottom sheet at 860px and below         |
+| `grid`     | `[data-view]`, or `html.gv` at load    | thumbnail grid `#grid` after `#list`, windowed (only visible rows are in the DOM); splash tiles in skin folders                                 |
+| `pins`     | idle, folder pages at 1241px and wider | "Pinned" section `#pins` in `#side`, from `cd.pins`                                                                                             |
 
 **Browse hooks** (details / grid / pins; plain DOM, no Preact)
 
@@ -172,26 +172,26 @@ There is no HMR, because production has none; reload after a rebuild.
 
 ## 6. Sizes (final build; brotli 11, gzip 9)
 
-| file                                      |        raw |       gzip |      brotli | budget (br) |
-| ----------------------------------------- | ---------: | ---------: | ----------: | ----------: |
-| nginx-before.html (boot inlined)          |    27.8 KB |     8.4 KB |      7.3 KB |             |
-| nginx-after.html                          |     3.0 KB |     1.1 KB |      0.9 KB |             |
-| core CSS                                  |    35.9 KB |     8.1 KB |      7.3 KB |        9 KB |
-| core JS                                   |     7.7 KB |     3.5 KB |      3.1 KB |      4.5 KB |
-| **critical path**                         |    74.3 KB |    21.1 KB | **18.6 KB** |       20 KB |
-| i18n/<lang>.js (non-en only)              | 6.1–6.9 KB | 2.6–3.1 KB |  2.4–2.6 KB |        3 KB |
-| i18n/<lang>.x.js (island namespaces, lazy) | 1.6–1.8 KB | 0.7–0.9 KB | 0.6–0.8 KB |             |
-| preact + hooks (shared by Preact islands) |    12.6 KB |     5.4 KB |      4.9 KB |             |
-| en fallback dict (islands only)           |     6.8 KB |     2.7 KB |      2.2 KB |             |
-| settings JS + CSS                         |     5.5 KB |     2.3 KB |      1.9 KB |             |
-| side                                      |     1.0 KB |     0.6 KB |      0.5 KB |             |
-| vlist                                     |     2.4 KB |     1.2 KB |      1.0 KB |             |
-| details JS + CSS                          |    13.5 KB |     5.6 KB |      5.0 KB |             |
-| preview (text/JSON/bin, lazy from details) |    2.9 KB |     1.5 KB |      1.4 KB |             |
-| rows (shared by details and grid)         |     1.8 KB |     1.0 KB |      0.9 KB |             |
-| grid JS + CSS                             |     5.0 KB |     2.4 KB |      2.1 KB |             |
-| pins                                      |     1.4 KB |     0.8 KB |      0.7 KB |             |
-| search + worker (search module)           |    34.6 KB |    13.7 KB |     12.4 KB |  30 KB each |
+| file                                       |        raw |       gzip |      brotli | budget (br) |
+| ------------------------------------------ | ---------: | ---------: | ----------: | ----------: |
+| nginx-before.html (boot inlined)           |    27.8 KB |     8.4 KB |      7.3 KB |             |
+| nginx-after.html                           |     3.0 KB |     1.1 KB |      0.9 KB |             |
+| core CSS                                   |    35.9 KB |     8.1 KB |      7.3 KB |        9 KB |
+| core JS                                    |     7.7 KB |     3.5 KB |      3.1 KB |      4.5 KB |
+| **critical path**                          |    74.3 KB |    21.1 KB | **18.6 KB** |       20 KB |
+| i18n/<lang>.js (non-en only)               | 6.1–6.9 KB | 2.6–3.1 KB |  2.4–2.6 KB |        3 KB |
+| i18n/<lang>.x.js (island namespaces, lazy) | 1.6–1.8 KB | 0.7–0.9 KB |  0.6–0.8 KB |             |
+| preact + hooks (shared by Preact islands)  |    12.6 KB |     5.4 KB |      4.9 KB |             |
+| en fallback dict (islands only)            |     6.8 KB |     2.7 KB |      2.2 KB |             |
+| settings JS + CSS                          |     5.5 KB |     2.3 KB |      1.9 KB |             |
+| side                                       |     1.0 KB |     0.6 KB |      0.5 KB |             |
+| vlist                                      |     2.4 KB |     1.2 KB |      1.0 KB |             |
+| details JS + CSS                           |    13.5 KB |     5.6 KB |      5.0 KB |             |
+| preview (text/JSON/bin, lazy from details) |     2.9 KB |     1.5 KB |      1.4 KB |             |
+| rows (shared by details and grid)          |     1.8 KB |     1.0 KB |      0.9 KB |             |
+| grid JS + CSS                              |     5.0 KB |     2.4 KB |      2.1 KB |             |
+| pins                                       |     1.4 KB |     0.8 KB |      0.7 KB |             |
+| search + worker (search module)            |    34.6 KB |    13.7 KB |     12.4 KB |  30 KB each |
 
 Images (webp, hashed) are loaded only when needed: hero 53 KB, soon-page art 64–84 KB.
 

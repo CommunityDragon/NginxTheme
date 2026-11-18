@@ -45,3 +45,7 @@ span.si:hover{background:none;color:var(--muted)}
   .doc .pager{grid-template-columns:1fr}
   .doc td:first-child{width:auto}
 }
+
+/* moved from main.css: only this island renders these */
+@media (max-width: 860px){.doc pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 48px 12px 14px}}
+@media (max-width: 640px){.doc h2{margin-top:36px}}

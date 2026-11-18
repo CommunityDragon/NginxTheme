@@ -351,5 +351,37 @@
       "5": "Goud",
       "6": "Prismatisch"
     }
+  },
+  "palette": {
+    "label": "Bestanden zoeken",
+    "placeholder": "Bestanden en mappen zoeken",
+    "folder": "Deze map",
+    "patch": "Hele patch",
+    "noFolder": "Deze map staat niet in de bestandslijst, de hele patch wordt getoond",
+    "loading": "Index laden…",
+    "indexing": "Indexeren {pct}%",
+    "indexingN": "{n} bestanden indexeren",
+    "partial": "Bestanden die tot nu toe zijn geïndexeerd",
+    "results": "{n} resultaten",
+    "resultsMore": "{n}+ resultaten",
+    "result": "1 resultaat",
+    "empty": "Geen bestanden gevonden voor \"{q}\".",
+    "emptyHint": "Probeer een deel van een naam, een pad als champions/ahri of een patroon als *.ogg",
+    "recent": "Recente zoekopdrachten",
+    "opened": "Recent geopend",
+    "clear": "Wissen",
+    "more": "Meer tonen",
+    "copy": "Link kopiëren",
+    "copied": "Link gekopieerd",
+    "cancel": "Annuleren",
+    "retry": "Opnieuw proberen",
+    "errOffline": "Je bent offline. Zoeken moet de bestandslijst één keer downloaden.",
+    "errMissing": "Deze patch heeft geen bestandslijst om te doorzoeken.",
+    "errFailed": "De bestandslijst kon niet worden geladen.",
+    "kMove": "bewegen",
+    "kOpen": "openen",
+    "kCopy": "link kopiëren",
+    "kScope": "bereik",
+    "kClose": "sluiten"
   }
 }

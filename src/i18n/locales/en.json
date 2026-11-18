@@ -350,5 +350,37 @@
       "5": "Gold",
       "6": "Prismatic"
     }
+  },
+  "palette": {
+    "label": "Search files",
+    "placeholder": "Search files and folders",
+    "folder": "This folder",
+    "patch": "Whole patch",
+    "noFolder": "This folder is not in the file list, showing the whole patch",
+    "loading": "Loading index…",
+    "indexing": "Indexing {pct}%",
+    "indexingN": "Indexing {n} files",
+    "partial": "Showing files indexed so far",
+    "results": "{n} results",
+    "resultsMore": "{n}+ results",
+    "result": "1 result",
+    "empty": "No files match \"{q}\".",
+    "emptyHint": "Try part of a name, a path like champions/ahri, or a glob like *.ogg",
+    "recent": "Recent searches",
+    "opened": "Recently opened",
+    "clear": "Clear",
+    "more": "Show more",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "errOffline": "You are offline. Search needs to download the file list once.",
+    "errMissing": "This patch has no file list to search.",
+    "errFailed": "Could not load the file list.",
+    "kMove": "move",
+    "kOpen": "open",
+    "kCopy": "copy link",
+    "kScope": "scope",
+    "kClose": "close"
   }
 }

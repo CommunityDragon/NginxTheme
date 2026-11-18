@@ -351,5 +351,37 @@
       "5": "Or",
       "6": "Prismatique"
     }
+  },
+  "palette": {
+    "label": "Rechercher des fichiers",
+    "placeholder": "Rechercher fichiers et dossiers",
+    "folder": "Ce dossier",
+    "patch": "Tout le patch",
+    "noFolder": "Ce dossier n’est pas dans la liste des fichiers : affichage du patch entier",
+    "loading": "Chargement de l’index…",
+    "indexing": "Indexation {pct} %",
+    "indexingN": "Indexation de {n} fichiers",
+    "partial": "Fichiers indexés jusqu’ici",
+    "results": "{n} résultats",
+    "resultsMore": "{n}+ résultats",
+    "result": "1 résultat",
+    "empty": "Aucun fichier ne correspond à « {q} ».",
+    "emptyHint": "Essayez une partie d’un nom, un chemin comme champions/ahri ou un motif comme *.ogg",
+    "recent": "Recherches récentes",
+    "opened": "Ouverts récemment",
+    "clear": "Effacer",
+    "more": "Afficher plus",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "cancel": "Annuler",
+    "retry": "Réessayer",
+    "errOffline": "Vous êtes hors ligne. La recherche doit télécharger la liste des fichiers une fois.",
+    "errMissing": "Ce patch n’a pas de liste de fichiers à rechercher.",
+    "errFailed": "Impossible de charger la liste des fichiers.",
+    "kMove": "naviguer",
+    "kOpen": "ouvrir",
+    "kCopy": "copier le lien",
+    "kScope": "portée",
+    "kClose": "fermer"
   }
 }

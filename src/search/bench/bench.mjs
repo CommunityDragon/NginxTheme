@@ -96,7 +96,8 @@ function latency(idx, label) {
       if (!rep) continue;
       cold.push(run.top);
       all.push(ms);
-      (foc[w] ??= []).push(run.top);
+      if (!foc[w]) foc[w] = [];
+      foc[w].push(run.top);
       per[w] = Math.min(per[w] ?? 1e9, run.top);
       per[`${w} all`] = Math.min(per[`${w} all`] ?? 1e9, ms);
       per[`${w} #`] = r.total;

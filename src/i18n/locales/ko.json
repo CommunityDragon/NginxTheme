@@ -351,5 +351,37 @@
       "5": "골드",
       "6": "프리즘"
     }
+  },
+  "palette": {
+    "label": "파일 검색",
+    "placeholder": "파일 및 폴더 검색",
+    "folder": "이 폴더",
+    "patch": "전체 패치",
+    "noFolder": "이 폴더는 파일 목록에 없어 전체 패치를 표시합니다",
+    "loading": "색인 불러오는 중…",
+    "indexing": "색인 중 {pct}%",
+    "indexingN": "파일 {n}개 색인 중",
+    "partial": "지금까지 색인된 파일",
+    "results": "결과 {n}개",
+    "resultsMore": "결과 {n}개 이상",
+    "result": "결과 1개",
+    "empty": "\"{q}\"와 일치하는 파일이 없습니다.",
+    "emptyHint": "이름 일부, champions/ahri 같은 경로, *.ogg 같은 패턴을 입력해 보세요",
+    "recent": "최근 검색",
+    "opened": "최근 연 항목",
+    "clear": "지우기",
+    "more": "더 보기",
+    "copy": "링크 복사",
+    "copied": "링크 복사됨",
+    "cancel": "취소",
+    "retry": "다시 시도",
+    "errOffline": "오프라인 상태입니다. 검색하려면 파일 목록을 한 번 내려받아야 합니다.",
+    "errMissing": "이 패치에는 검색할 파일 목록이 없습니다.",
+    "errFailed": "파일 목록을 불러오지 못했습니다.",
+    "kMove": "이동",
+    "kOpen": "열기",
+    "kCopy": "링크 복사",
+    "kScope": "범위",
+    "kClose": "닫기"
   }
 }

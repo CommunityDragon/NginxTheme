@@ -6,7 +6,7 @@
 // Keep it dependency-free and small: every byte here is on every page.
 export {};
 
-declare const __I18N__: Record<string, string>;
+declare const __I18N__: Record<string, string>; // lang -> dictionary file hash
 declare const __IMG__: Record<string, string>;
 
 const d = document;
@@ -342,4 +342,7 @@ const CD: CDGlobal = {
   },
 };
 window.CD = CD;
-if (lang !== "en") d.write(`<script src="${__I18N__[lang]}"></script>`);
+if (lang !== "en")
+  d.write(
+    `<script src="/.theme/v5/i18n/${lang}.${__I18N__[lang]}.js"></script>`,
+  );
