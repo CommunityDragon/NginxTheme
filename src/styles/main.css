@@ -240,6 +240,8 @@ html:not(.g-tft) .tftold{display:none}
 .layout{position:relative;z-index:3;display:grid;grid-template-columns:248px minmax(0,1fr) 372px;gap:28px;margin-top:-74px;padding-bottom:80px;align-items:start}
 .layout.no-details{grid-template-columns:248px minmax(0,1fr)}
 .layout.no-details #details{display:none}
+/* tool views draw their own panes (marked .vx); the listing under them never paints */
+:is(.vw-cdn,.vw-docs) :is(#center,#side)>:not(.vx),.vw-bin :is(#center,#side)>:not(.vx,.pathbar),.vw-bin .pathbar>.acts:not(.vx){display:none!important}
 #side{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;padding:4px 2px 20px 0;scrollbar-width:none}
 #center{min-width:0}
 #details{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;border-radius:20px;background:var(--panel);box-shadow:var(--edge);scrollbar-width:thin}

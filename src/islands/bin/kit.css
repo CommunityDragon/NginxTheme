@@ -1,0 +1,15 @@
+/* shared by the tool views (bin, cdn, docs): value colours, JSON blocks, segmented control */
+:root{--num:#b4530f;--str:#3d3fbf;--bool:#a21caf}
+.dark{--num:#fdba74;--str:#b4b6ff;--bool:#f0abfc}
+.vx .k{color:var(--fg)} .vx .s{color:var(--str)} .vx .n{color:var(--num)} .vx .b{color:var(--bool)}
+.vx mark{background:color-mix(in srgb,#facc15 45%,transparent);color:inherit;border-radius:3px}
+.bjson{margin:6px 0 0;padding:16px 18px;border-radius:14px;background:var(--hover);font:12.5px/1.7 var(--mono);overflow:auto;max-height:70vh;color:var(--muted)}
+.vx .seg2{display:inline-flex;padding:3px;border-radius:11px;background:var(--hover);gap:2px}
+.vx .seg2 button{display:grid;place-items:center;min-width:30px;height:28px;padding:0 8px;border-radius:8px;color:var(--muted);font-size:12.5px;font-weight:550}
+.vx .seg2 button.on{background:var(--glass-pop);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.dark .vx .seg2 button.on{background:var(--hover-2)}
+html:not(.dark) .vx .seg2{background:var(--surface)}
+html:not(.dark) .vx .seg2 button.on{box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06)}
+.hint{color:var(--faint);font-size:12.5px;margin:8px 2px 0}
+@media (max-width:640px){.bjson{padding:12px 14px;font-size:12px}}
+#side>.vx>.sh:first-child{margin-top:2px}

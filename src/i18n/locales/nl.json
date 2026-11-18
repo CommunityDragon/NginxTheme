@@ -219,5 +219,10 @@
     "location": "Locatie",
     "recent": "Recent",
     "more": "{n} meer"
+  },
+  "views": {
+    "bin": "Lees de .bin-eigenschapsbestanden van League zonder iets te installeren.",
+    "cdn": "Korte, vaste URL's voor championart, iconen en data.",
+    "docs": "Hoe raw is ingedeeld, en hoe je ernaar linkt."
   }
 }

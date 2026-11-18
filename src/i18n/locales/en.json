@@ -218,5 +218,10 @@
     "location": "Location",
     "recent": "Recent",
     "more": "{n} more"
+  },
+  "views": {
+    "bin": "Read League's .bin property files without installing anything.",
+    "cdn": "Short, stable URLs for champion art, icons and data.",
+    "docs": "How raw is organised, and how to link to it."
   }
 }
