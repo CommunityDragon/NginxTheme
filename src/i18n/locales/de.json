@@ -235,5 +235,10 @@
     "live": "{v} ist live",
     "old": "{v} erschienen",
     "oldMeta": "Eingefroren seit {next}."
+  },
+  "views": {
+    "bin": "Lies die .bin-Eigenschaftsdateien von League, ohne etwas zu installieren.",
+    "cdn": "Kurze, stabile URLs für Champion-Artworks, Icons und Daten.",
+    "docs": "Wie raw aufgebaut ist und wie du darauf verlinkst."
   }
 }

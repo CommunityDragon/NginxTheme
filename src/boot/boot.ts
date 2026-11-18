@@ -40,7 +40,8 @@ const seg = P.split("/")
 const Q = new URLSearchParams(location.search);
 const q = Q.get("game") || "";
 // special views on a folder URL (?view=cdn, ?bin=ahri.bin); the island for it is chosen in core/route.ts
-const vw = (Q.get("view") || (Q.get("bin") ? "bin" : "")).replace(/\W/g, "");
+const bin = Q.get("bin") || "";
+const vw = (Q.get("view") || (bin ? "bin" : "")).replace(/\W/g, "");
 const SOON: Record<string, string> = {
   tft: "50% 88%",
   val: "50% 28%",
@@ -55,12 +56,13 @@ const COLOR: Record<string, string> = {
 };
 let pt: PageType = "dir";
 let g = "lol";
-if (P === "/") {
+// a tool view (?view=cdn, ?view=docs, ?bin=) is a "dir" page wherever it is opened
+if (P === "/" && !vw) {
   if (SOON[q]) {
     pt = "soon";
     g = q;
   } else pt = "home";
-} else if (seg.length === 1 && /^(latest|pbe|\d+\.\d+)$/.test(seg[0]))
+} else if (!vw && seg.length === 1 && /^(latest|pbe|\d+\.\d+)$/.test(seg[0]))
   pt = "game";
 
 // ---- theme + prefs -----------------------------------------------------------------------
@@ -149,6 +151,12 @@ const CD: CDGlobal = {
     const pk =
       pt === "home" ? "hub" : pt === "game" ? "lol" : pt === "soon" ? g : "";
     p.textContent = pk ? t(`hero.${pk}`, p.dataset[pk] || "") : "";
+    // tool views: title from tools.<view>, blurb from views.<view>; English in data-v<view>
+    const vt = vw && h1.dataset[`v${vw}`];
+    if (vt) {
+      h1.textContent = t(`tools.${vw}`, vt);
+      p.textContent = t(`views.${vw}`, p.dataset[`v${vw}`] || "");
+    }
     CD.s();
   },
 
@@ -157,7 +165,9 @@ const CD: CDGlobal = {
     const hs = $("heroQ");
     const ms = $("miniQ");
     const hub = t("search.hub", "Search every game, e.g. ahri.bin");
-    const inS = f(esc(t("search.in", "Search in {scope}")), { scope: scope() });
+    const inS = seg[0]
+      ? f(esc(t("search.in", "Search in {scope}")), { scope: scope() })
+      : esc(hub);
     if (hs)
       hs.innerHTML =
         pt === "home"
@@ -196,7 +206,7 @@ const CD: CDGlobal = {
       : `<span class="seg cur">${esc(t("list.root", "All patches"))}</span>`;
     seg.forEach((s, i) => {
       href += `${encodeURIComponent(s)}/`;
-      const last = i === n - 1;
+      const last = i === n - 1 && !bin;
       if (i) {
         if (cut && i >= 2 && i < cut) {
           if (i === cut - 1)
@@ -215,6 +225,9 @@ const CD: CDGlobal = {
           ? `<span class="seg cur">${esc(s)}</span>`
           : `<a class="seg" href="${href}">${esc(s)}</a>`;
     });
+    // the BIN viewer is a file inside the folder: one more crumb
+    if (bin)
+      html += `<span class="sep">/</span><span class="seg cur">${esc(bin)}</span>`;
     nav.innerHTML = html;
     ($("jsonA") as HTMLAnchorElement).href = `/json${P}`;
   },

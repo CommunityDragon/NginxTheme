@@ -235,5 +235,10 @@
     "live": "{v} est en ligne",
     "old": "Sortie de {v}",
     "oldMeta": "Figé depuis {next}."
+  },
+  "views": {
+    "bin": "Lisez les fichiers de propriétés .bin de League sans rien installer.",
+    "cdn": "Des URL courtes et stables pour les illustrations de champions, les icônes et les données.",
+    "docs": "Comment raw est organisé, et comment y faire des liens."
   }
 }
