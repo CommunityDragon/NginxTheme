@@ -1,5 +1,5 @@
-// Sidebar extras under the channel list: where you are (each ancestor folder, one click up) and
-// the folders you opened recently (cd.recent, written by core).
+// Sidebar extras under the channel list: where you are (the patch, the last few ancestor folders,
+// then the folders inside this one) and the folders you opened recently (cd.recent, written by core).
 import { render } from "preact";
 import { t } from "../../core/i18n";
 import type { IslandCtx } from "../../core/islands";
@@ -10,12 +10,38 @@ const Folder = () => (
   </svg>
 );
 
+const KIDS = 7;
+const ANC = 4;
+
+// child folders straight from nginx's listing (a big listing is only scanned, never rendered here)
+function kids(): [string, string][] {
+  const out: [string, string][] = [];
+  const rows = (
+    document.querySelector("#list tbody") as HTMLTableSectionElement | null
+  )?.rows;
+  if (!rows) return out;
+  for (const r of rows) {
+    const a = r.cells[0]?.firstElementChild as HTMLAnchorElement | null;
+    const h = a?.getAttribute("href") || "";
+    if (!h.endsWith("/") || h === "../") continue;
+    out.push([(a?.title || a?.textContent || h).replace(/\/$/, ""), h]);
+  }
+  return out;
+}
+
 function Side({ CD }: { CD: CDGlobal }) {
   const here = location.pathname;
   let href = "/";
-  const path = CD.seg.map((s) => {
+  const all = CD.seg.map((s) => {
     href += `${encodeURIComponent(s)}/`;
     return [s, href] as const;
+  });
+  // the patch, then at most ANC ancestors (the first one prefixed "…/" when some are hidden)
+  const cut = Math.max(0, all.length - 1 - ANC);
+  const path = all.filter((_, i) => i === 0 || i > cut);
+  const sub = kids();
+  const indent = (depth: number) => ({
+    paddingLeft: `${10 + Math.min(depth, 6) * 12}px`,
   });
   let rec: string[] = [];
   try {
@@ -39,12 +65,38 @@ function Side({ CD }: { CD: CDGlobal }) {
             <a
               class={`si${u === here ? " on cur" : ""}`}
               href={u}
-              style={{ paddingLeft: `${10 + Math.min(i, 6) * 10}px` }}
+              title={i ? decodeURIComponent(u) : undefined}
+              style={indent(i)}
             >
+              <Folder />
+              <span class="t">
+                {i === 1 && cut > 0 && <span class="fa">…/</span>}
+                {s}
+              </span>
+            </a>
+          ))}
+          {sub.slice(0, KIDS).map(([s, u]) => (
+            <a class="si" href={u} title={s} style={indent(path.length)}>
               <Folder />
               <span class="t">{s}</span>
             </a>
           ))}
+          {sub.length > KIDS && (
+            <button
+              type="button"
+              class="si more"
+              style={{
+                paddingLeft: `${10 + Math.min(path.length, 6) * 12 + 25}px`,
+              }}
+              onClick={() =>
+                document
+                  .getElementById("list")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
+            >
+              {t("side.more", { n: sub.length - KIDS })}
+            </button>
+          )}
         </>
       )}
       {rec.length > 0 && (
