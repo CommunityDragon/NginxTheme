@@ -113,6 +113,8 @@ html:not(.dark) #nav.solid .logo .c{display:block}
 .popv a .tx{display:flex;flex-direction:column;line-height:1.3;min-width:0}
 .popv a .tx small{color:var(--muted);font-size:12px;font-weight:400}
 .popv a .gi{width:34px;height:34px}
+.popv a .v{margin-left:auto;padding-left:16px;color:var(--muted);font-size:12.5px;font-weight:450}
+.popv .gap{height:6px}
 .g-lol #gpop [data-g="lol"],.g-tft #gpop [data-g="tft"],.g-val #gpop [data-g="val"],.g-lor #gpop [data-g="lor"]{background:var(--hover-2)}
 
 /* ==== hero: art fades into the page, content overlaps its bottom ==== */
@@ -134,6 +136,9 @@ html:not(.dark) #nav.solid .logo .c{display:block}
 .search{margin-left:auto;width:min(560px,46%);height:50px;display:flex;align-items:center;gap:12px;padding:0 10px 0 16px;border-radius:14px;color:var(--muted);font-size:14.5px;text-align:left;white-space:nowrap;overflow:hidden}
 .search.lg:hover{background:var(--lg-h)}
 .search kbd{margin-left:auto}
+.filter kbd{margin-left:6px}
+html:not(.pt-dir) .fk{display:none}
+@media (hover:none){kbd.kk,kbd.fk{display:none}}
 .hero.home{height:580px}
 .hero.home .hero-bg::before{display:none}
 .hero.home .hero-bg img{left:auto;width:min(1240px,76%);object-position:60% 45%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%);animation:heroIn 1.4s cubic-bezier(.2,.7,.2,1) both}
@@ -179,10 +184,12 @@ html:not(.g-tft) .tftold{display:none}
 }
 
 /* ==== home (/) and the LoL landing (/latest/ ...): static blocks, shown by page type ==== */
-.home-only,.land,.on-game{display:none}
+.home-only,.land,.on-game,.game-only{display:none}
 .pt-home .home-only,:is(.pt-home,.pt-game) .land{display:block}
 .pt-game .on-home{display:none}
 .pt-game .on-game{display:inline}
+.pt-game .game-only{display:block}
+.homegrid [hidden]{display:none!important}
 .gamerow{position:relative;z-index:3;max-width:1180px;margin:-44px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .gamerow a{position:relative;isolation:isolate;overflow:hidden;height:136px;border-radius:14px;display:flex;align-items:flex-end;gap:10px;padding:12px 14px;color:#fff;background:radial-gradient(70% 100% at 65% 25%,color-mix(in srgb,var(--gc) 38%,#111),#111 75%);outline:1px solid rgba(255,255,255,.08);outline-offset:-1px}
 .gamerow .ga{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:var(--ap,50% 30%);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
@@ -196,8 +203,10 @@ html:not(.g-tft) .tftold{display:none}
 .gamerow .planned .ld{background:none;box-shadow:inset 0 0 0 1.5px var(--gc)}
 .gamerow .sn{display:none}
 .homegrid{position:relative;z-index:3;max-width:1180px;margin:-34px auto 0;display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto 1fr;grid-template-areas:"b a" "c a";gap:0 64px}
-.pt-home .homegrid{margin-top:44px;grid-template-columns:minmax(0,1fr) 370px;grid-template-areas:"a b" "a c"}
+.pt-home .homegrid{margin-top:44px;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto auto 1fr;grid-template-areas:"d b" "d c" "a c"}
+.pt-home .ga-a{margin-top:34px}
 .ga-a{grid-area:a}
+.ga-d{grid-area:d}
 .ga-b{grid-area:b}
 .ga-c{grid-area:c;margin-top:34px}
 .homegrid h2,.fh{margin:0 0 6px;padding-left:2px;font-size:17px;font-weight:650;letter-spacing:-.015em}
@@ -218,6 +227,28 @@ html:not(.g-tft) .tftold{display:none}
 .quick a:hover{background:var(--hover)}
 .quick .qn{font-weight:550;white-space:nowrap}
 .quick .qp{color:var(--faint);font-size:12.5px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* home: recent updates + archive facts (filled by the feed island; reserve their height until then) */
+.feed{display:grid}
+.feed:empty{min-height:300px}
+.feed .fi{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:baseline;gap:16px;padding:13px 6px;border-top:1px solid color-mix(in srgb,var(--fg) 7%,transparent)}
+.feed .fi:first-child{border-top:0}
+.feed a.fi:hover{background:var(--hover);border-radius:10px}
+.feed time{color:var(--faint);font-size:12.5px;font-variant-numeric:tabular-nums}
+.feed b{font-weight:600;font-size:14px}
+.feed .fm{display:block;margin-top:3px;color:var(--muted);font-size:13px}
+.feed .gt{display:inline-flex;align-items:center;gap:6px;color:var(--gc);font-size:12.5px;font-weight:600;white-space:nowrap}
+.feed .gt .gi{width:16px;height:16px;border-radius:5px;box-shadow:none}
+.facts{margin:0;display:grid}
+.facts:empty{min-height:170px}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 8px;font-size:13.5px;border-top:1px solid color-mix(in srgb,var(--fg) 7%,transparent)}
+.facts div:first-child{border-top:0}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+/* game tile status: "16.23 live, 16.24 on pbe"; plain "Live" until the version cache exists */
+.gamerow .vf,.gamerow [data-ver]:empty+.vw{display:none}
+.gamerow .lc{text-transform:lowercase}
+.gamerow [data-ver]:empty~.vf{display:inline}
+.gamerow .pb [data-ver]:not(:empty)::before{content:", "}
 .anat{padding:16px 18px;border-radius:14px;background:var(--surface);font-family:var(--mono);font-size:13px;line-height:1.9;overflow-wrap:break-word;color:var(--muted)}
 .anat span{white-space:nowrap}
 .anat .ch{color:var(--fg);background:color-mix(in srgb,var(--g) 24%,transparent);border-radius:5px;padding:2px 4px}
@@ -254,6 +285,7 @@ html:not(.js) #side{display:none}
 .si .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .si.cur .fo path{fill:var(--accent)}
 .si.more{color:var(--faint);font-size:13px}
+.si .fa{color:var(--faint)}
 
 /* donation notice (live site's NOTICE card, restyled); hidden for 14 days after "Hide" */
 .notice{display:flex;gap:12px;padding:14px 16px;margin:0 0 14px;border-radius:16px;background:var(--panel);box-shadow:var(--edge)}
@@ -276,7 +308,7 @@ html:not(.js) #side{display:none}
 .crumbs a.seg:hover{background:var(--hover);color:var(--fg)}
 .crumbs .seg.cur{color:var(--fg);font-weight:650}
 .crumbs .sep{color:var(--faint);padding:0 1px}
-.crumbs .patch{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:10px;background:var(--hover);font-weight:600}
+.crumbs .patch{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 10px;color:var(--fg);border-radius:10px;background:var(--hover);font-weight:600}
 .crumbs .patch .v{color:var(--muted);font-weight:500}
 .crumbs .patch:hover{background:var(--hover-2)}
 .pathbar .acts{margin-left:auto;display:flex;gap:2px;flex:none}
@@ -390,12 +422,13 @@ footer.site .flegal{padding-top:20px;padding-bottom:28px;box-shadow:inset 0 1px 
   .hero.home .hero-bg::after{background:linear-gradient(color-mix(in srgb,var(--bg) 35%,transparent),color-mix(in srgb,var(--bg) 80%,transparent) 55%,var(--bg))}
   .hero.gart.home .hero-bg::after{background:linear-gradient(color-mix(in srgb,var(--bg) 15%,transparent),color-mix(in srgb,var(--bg) 72%,transparent) 42%,color-mix(in srgb,var(--bg) 90%,transparent) 66%,var(--bg))}
   .homegrid,.pt-home .homegrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "c" "a";margin-top:0}
-  .pt-home .homegrid{grid-template-areas:"b" "a" "c";margin-top:28px}
+  .pt-home .homegrid{grid-template-rows:none;grid-template-areas:"d" "a" "b" "c";margin-top:28px}
+  .pt-home .ga-b{margin-top:34px}
   .ga-a{margin-top:34px}
   .gamerow{grid-template-columns:1fr 1fr;gap:8px;margin-top:-64px}
   .gamerow a{height:104px;padding:10px}
   .gamerow .gi{width:24px;height:24px}
-  .gamerow .fn{display:none}
+  .gamerow .fn,.gamerow .pb{display:none}
   .gamerow .sn{display:inline}
   footer.site .fgrid{grid-template-columns:1fr 1fr;gap:32px 20px;padding-top:40px;padding-bottom:36px}
   .fbrand,.fcol[aria-label="Games"]{grid-column:1 / -1}
@@ -474,7 +507,7 @@ html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shad
 }
 
 /* ==== mobile:chrome ==== */
-.mb{display:none}
+.mb,.pcx{display:none}
 @media (max-width: 860px){
   #nav .wrap{gap:2px}
   #nav .wrap > *{flex:none}
@@ -498,9 +531,11 @@ html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shad
   .js #ppop{left:auto!important;right:8px}
   .search kbd{display:none}
   .hero .btn,.soonalt a{height:40px}
+  /* the search palette's Cancel button (markup in src/search) */
+  .pcx{display:block;padding:10px;color:var(--accent);font-weight:550}
 }
 @media (max-width: 640px){
-  #themeBtn,#nav.solid .support,.pt-home #projBtn{display:none!important}
+  #themeBtn,#nav.solid .support,.pt-home #nav #projBtn{display:none!important}
   #nav .support{padding:0 12px}
 }
 /* ==== /mobile:chrome ==== */
@@ -510,15 +545,23 @@ html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shad
   .crumbs{font-size:14px}
   .crumbs .seg{padding:4px 5px}
   .pathbar .tbtn{width:36px;height:36px;padding:0;gap:0;justify-content:center;font-size:0}
+  .panelbtn{display:none}
   .filter{height:40px}
   .filter input{font-size:16px}
+  .seg2 button{height:34px;min-width:36px}
   #list tbody tr{height:44px;contain-intrinsic-size:auto 44px}
   .p-compact #list tbody tr{height:38px}
+  .rplay{position:relative}
+  .rplay::after{content:"";position:absolute;inset:-11px}
+  .pv{min-height:120px}
 }
 /* ==== /mobile:browser ==== */
 /* ==== mobile:landing ==== */
 @media (max-width: 860px){
   .hero.home .brand h1{font-size:min(40px,10.2vw);text-wrap:pretty}
+  #palQ,#binq{font-size:16px}
+  .feed .fi{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .feed .fi>span:nth-child(2){grid-column:1/-1;grid-row:2}
   html:not(.p-noart).pt-game .hero.home{height:548px}
   html:not(.p-noart).pt-game .hero.home .hero-row{padding-bottom:60px}
   .fcol a{padding:6px 0}
@@ -530,4 +573,33 @@ html.pt-soon:not(.dark):not(.p-noart) #nav.solid .logo .w{display:block}
 html.pt-soon:not(.dark):not(.p-noart) #nav.solid .logo .c{display:none}
 html.pt-soon:not(.dark):not(.p-noart) #nav.solid .mini-search{background:var(--surface);box-shadow:none}
 /* ==== /mobile:landing ==== */
-/* ==== mobile:views ==== (port with the special-view islands; their CSS ships with each island) */
+/* ==== mobile:views ==== */
+@media (max-width: 860px){
+  .tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .tabs button{flex:none;white-space:nowrap}
+  .bbody{overflow-x:auto}
+  .bl .bv{white-space:normal;overflow-wrap:anywhere}
+  .bo .ty{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .cdnref .patl{white-space:normal;overflow-wrap:anywhere}
+  .doc pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 48px 12px 14px}
+}
+@media (max-width: 640px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:16px 10px}
+  .card .th{border-radius:12px}
+  .card .cn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere}
+  .vw-bin .toolbar{flex-wrap:wrap}
+  .vw-bin .toolbar .filter{flex-basis:100%}
+  .vw-bin .toolbar .right{flex:1;justify-content:space-between}
+  .bo{height:40px;gap:8px;padding:0 8px}
+  .bo .op{display:none}
+  .bl{padding:1px 8px 1px calc(var(--d)*14px + 26px)}
+  .bjson{padding:12px 14px;font-size:12px}
+  .rw{padding:10px 8px}
+  .rst{gap:0}
+  .rst button{font-size:10.5px;letter-spacing:-.02em}
+  .trs{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}
+  .trs>:not(.tr){grid-column:1/-1}
+  .tr .tx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .doc h2{margin-top:36px}
+}
+/* ==== /mobile:views ==== */

@@ -153,7 +153,8 @@
     "lor": "Legends of Runeterra",
     "live": "Live",
     "soon": "Demnächst",
-    "label": "Spiele"
+    "label": "Spiele",
+    "onPbe": "auf PBE"
   },
   "list": {
     "parent": "Übergeordneter Ordner",
@@ -178,13 +179,21 @@
     "patch": "Ein einzelner Patch, eingefroren sobald der nächste erscheint. Nutzen Sie ihn, wenn sich eine Datei nie ändern darf.",
     "plugins": "Client-Daten: Champions, Skins, Gegenstände und Symbole, meist JSON.",
     "game": "Spieldaten: .bin-Eigenschaftsdateien, Texturen und Modelle.",
-    "browse": "League of Legends durchsuchen",
+    "browse": "LoL durchsuchen",
     "channels": "Kanäle",
     "latestMeta": "Der Live-Patch",
     "pbeMeta": "Der Testserver",
     "allMeta": "Jeder Patch, den wir aufbewahrt haben",
     "popular": "Beliebte Dateien",
-    "files": "Alle Ordner"
+    "files": "Alle Ordner",
+    "recent": "Letzte Updates",
+    "recentLead": "Neueste zuerst.",
+    "archive": "Archiv",
+    "kept": "Gespeicherte Patches",
+    "oldest": "Ältester Patch",
+    "livePatch": "Live-Patch",
+    "checked": "Zuletzt geprüft",
+    "updated": "Aktualisiert {ago}"
   },
   "tools": {
     "bin": "BIN-Viewer",
@@ -219,5 +228,12 @@
     "location": "Ort",
     "recent": "Zuletzt",
     "more": "{n} weitere"
+  },
+  "feed": {
+    "pbe": "pbe aktualisiert",
+    "pbeMeta": "Build {b}",
+    "live": "{v} ist live",
+    "old": "{v} erschienen",
+    "oldMeta": "Eingefroren seit {next}."
   }
 }

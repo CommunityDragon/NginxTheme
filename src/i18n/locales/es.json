@@ -153,7 +153,8 @@
     "lor": "Leyendas de Runaterra",
     "live": "Disponible",
     "soon": "Próximamente",
-    "label": "Juegos"
+    "label": "Juegos",
+    "onPbe": "en PBE"
   },
   "list": {
     "parent": "Carpeta superior",
@@ -178,13 +179,21 @@
     "patch": "Un parche concreto, congelado cuando sale el siguiente. Úsalo cuando un archivo no deba cambiar nunca.",
     "plugins": "Datos del cliente: campeones, aspectos, objetos e iconos, sobre todo JSON.",
     "game": "Datos del juego: archivos de propiedades .bin, texturas y modelos.",
-    "browse": "Explorar League of Legends",
+    "browse": "Explorar LoL",
     "channels": "Canales",
     "latestMeta": "El parche en vivo",
     "pbeMeta": "El servidor de pruebas",
     "allMeta": "Todos los parches que guardamos",
     "popular": "Archivos populares",
-    "files": "Todas las carpetas"
+    "files": "Todas las carpetas",
+    "recent": "Novedades",
+    "recentLead": "Lo más reciente primero.",
+    "archive": "Archivo",
+    "kept": "Parches guardados",
+    "oldest": "Parche más antiguo",
+    "livePatch": "Parche activo",
+    "checked": "Última comprobación",
+    "updated": "Actualizado {ago}"
   },
   "tools": {
     "bin": "Visor BIN",
@@ -219,5 +228,12 @@
     "location": "Ubicación",
     "recent": "Recientes",
     "more": "{n} más"
+  },
+  "feed": {
+    "pbe": "pbe actualizado",
+    "pbeMeta": "Build {b}",
+    "live": "{v} ya está activo",
+    "old": "Sale {v}",
+    "oldMeta": "Congelado desde que salió {next}."
   }
 }
