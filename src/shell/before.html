@@ -41,7 +41,7 @@
   <button class=navlink id=projBtn popovertarget=ppop aria-haspopup=true><span data-i=navbar.projects>Projects</span><svg class="i mb"><use href=#i-menu /></svg><svg class=i><use href=#i-down /></svg></button>
   <button class=navlink id=linksBtn popovertarget=lpop aria-haspopup=true><span data-i=navbar.links>Links</span><svg class=i><use href=#i-down /></svg></button>
   <div class=grow></div>
-  <button class="mini-search lg jo" data-search><svg class="i sm"><use href=#i-search /></svg><span id=miniQ></span><kbd class=kk>/</kbd></button>
+  <button class="mini-search lg jo" data-search><svg class="i sm"><use href=#i-search /></svg><span id=miniQ></span><kbd class=kk>Ctrl K</kbd></button>
   <div class=grow></div>
   <button class="iconbtn jo" id=themeBtn aria-label="Toggle theme" data-ia="aria-label:theme.toggle"><svg class="i sun"><use href=#i-sun /></svg><svg class="i moon"><use href=#i-moon /></svg></button>
   <button class="iconbtn jo" id=setBtn aria-label=Settings data-ia="aria-label:settings.title" aria-haspopup=dialog data-set><svg class=i><use href=#i-gear /></svg></button>
@@ -71,6 +71,13 @@
   <a href=https://github.com/communitydragon/awesome-league><svg class=i><use href=#i-layers /></svg><span class=tx><span data-i=navbar.linksMenu.awesomeList.title>Awesome List</span><small data-i=navbar.linksMenu.awesomeList.description>A list of things that work with the League of Legends APIs</small></span></a>
   <a href=https://www.patreon.com/communitydragon><svg class=i><use href=#i-heart /></svg><span class=tx><span data-i=navbar.linksMenu.patreon.title>Patreon</span><small data-i=navbar.linksMenu.patreon.description>Our Patreon in case you want to support us. Any help is appreciated</small></span></a>
 </div>
+<div popover id=patchpop class="popv glass">
+  <div class=lbl data-i=home.channels>Channels</div>
+  <a href=/latest/ data-pc=latest><span class=dot></span><span class=tx>latest</span><span class=v data-ver=latest></span></a>
+  <a href=/pbe/ data-pc=pbe><span class="dot pbe"></span><span class=tx>pbe</span><span class=v data-ver=pbe></span></a>
+  <div id=ppRecent></div>
+  <a href=/#files><svg class=i><use href=#i-layers /></svg><span class=tx data-i=list.root>All patches</span></a>
+</div>
 
 <main id=main>
 <section class=hero id=hero>
@@ -85,7 +92,7 @@
         data-val="Agents, weapons, maps and cosmetics. Coming soon, with the same folders and links as League."
         data-lor="Cards, card art and region data. Coming soon, with the same folders and links as League."></p></div>
     </div>
-    <button class="search lg jo" data-search><svg class=i style="width:18px;height:18px"><use href=#i-search /></svg><span id=heroQ></span><kbd class=kk>/</kbd></button>
+    <button class="search lg jo" data-search><svg class=i style="width:18px;height:18px"><use href=#i-search /></svg><span id=heroQ></span><kbd class=kk>Ctrl K</kbd></button>
     <div class=soonacts>
       <div class=sbtns><a class="btn primary" href=https://github.com/communitydragon><svg class="i sm"><use href=#i-ext /></svg><span data-i=hero.follow>Follow on GitHub</span></a><a class=btn href=https://discord.gg/rZQwuek data-i=hero.discord>Join the Discord</a></div>
       <p class=soonalt><span data-i=hero.until>Until then:</span><a href=/latest/><img class=gi src=%img:badge-lol% width=24 height=24 alt="" loading=lazy><span class=fn data-i=games.lol>League of Legends</span><span class=sn>LoL</span></a><a class=tftold href=/latest/cdragon/tft/><span class="gi fi"><svg class=i><use href=#i-folder /></svg></span><span data-i=hero.tftOld>TFT files from League's client</span></a></p>
@@ -97,14 +104,19 @@
 <div id=page>
 <div class="wrap home-only">
   <nav class=gamerow aria-label=Games data-ia="aria-label:games.label">
-    <a class=live href=/latest/ style="--gc:#22c3dd"><img class=ga src=%img:tile-lol% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-lol% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.lol>League of Legends</span><span class=sn>LoL</span></b><small><i class=ld></i><span><span data-i=games.live>Live</span> <span data-ver=latest></span></span></small></span></a>
+    <a class=live href=/latest/ style="--gc:#22c3dd"><img class=ga src=%img:tile-lol% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-lol% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.lol>League of Legends</span><span class=sn>LoL</span></b><small><i class=ld></i><span><span data-ver=latest></span><span class=vw> <span class=lc data-i=games.live>Live</span></span><span class=vf data-i=games.live>Live</span><span class=pb><span data-ver=pbe></span><span class=vw> <span data-i=games.onPbe>on pbe</span></span></span></span></small></span></a>
     <a class=planned href="/?game=tft" style="--gc:#a17bff;--ap:60% 100%"><img class=ga src=%img:tile-tft% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-tft% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.tft>Teamfight Tactics</span><span class=sn>TFT</span></b><small><i class=ld></i><span data-i=games.soon>Coming soon</span></small></span></a>
-    <a class=planned href="/?game=val" style="--gc:#ff4655"><img class=ga src=%img:tile-val% width=480 height=286 alt="" loading=lazy><img class=gi src=%img:badge-val% width=34 height=34 alt="" loading=lazy><span><b><span class=fn>VALORANT</span><span class=sn>VAL</span></b><small><i class=ld></i><span data-i=games.soon>Coming soon</span></small></span></a>
+    <a class=planned href="/?game=val" style="--gc:#ff4655"><img class=ga src=%img:tile-val% width=480 height=286 alt="" loading=lazy><img class=gi src=%img:badge-val% width=34 height=34 alt="" loading=lazy><span><b><span class=fn>VALORANT</span><span class=sn>VALORANT</span></b><small><i class=ld></i><span data-i=games.soon>Coming soon</span></small></span></a>
     <a class=planned href="/?game=lor" style="--gc:#e0ae4f"><img class=ga src=%img:tile-lor% width=480 height=240 alt="" loading=lazy><img class=gi src=%img:badge-lor% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.lor>Legends of Runeterra</span><span class=sn>LoR</span></b><small><i class=ld></i><span data-i=games.soon>Coming soon</span></small></span></a>
   </nav>
 </div>
 <div class="wrap land">
   <div class=homegrid>
+    <div class="ga-d home-only jo">
+      <h2 data-i=home.recent>Recent updates</h2>
+      <p class=lead data-i=home.recentLead>Newest first.</p>
+      <div class=feed id=feed></div>
+    </div>
     <div class=ga-a>
       <h2 data-i=home.links>How links work</h2>
       <p class=lead data-i=home.linksLead>Every file has a stable address. The part after the domain picks which version of the game you get.</p>
@@ -118,10 +130,16 @@
       </div>
     </div>
     <div class=ga-b>
-      <h2><span class=on-home data-i=home.channels>Channels</span><span class=on-game data-i=home.browse>Browse League of Legends</span></h2>
+      <div class="home-only jo">
+      <h2 data-i=home.archive>Archive</h2>
+      <dl class=facts id=facts></dl>
+      </div>
+      <div class=game-only>
+      <h2 data-i=home.browse>Browse LoL</h2>
       <a class=chrow href=/latest/><span class=cn><span class=dot></span>latest</span><span class="pv2 num" data-ver=latest></span><span class=meta data-i=home.latestMeta>The live patch</span><span class=go><svg class=i><use href=#i-right /></svg></span></a>
       <a class=chrow href=/pbe/><span class=cn><span class="dot pbe"></span>pbe</span><span class="pv2 num" data-ver=pbe></span><span class=meta data-i=home.pbeMeta>The test server</span><span class=go><svg class=i><use href=#i-right /></svg></span></a>
       <a class="chrow all" href=/#files><span class=cn><svg class=i><use href=#i-layers /></svg><span data-i=list.root>All patches</span></span><span></span><span class=meta data-i=home.allMeta>Every patch we kept</span><span class=go><svg class=i><use href=#i-right /></svg></span></a>
+      </div>
     </div>
     <div class=ga-c>
       <h2 data-i=home.popular>Popular files</h2>
@@ -171,7 +189,7 @@
   </div>
   <script>CD.c()</script>
   <div class="toolbar jo">
-    <label class="filter lg"><svg class="i sm"><use href=#i-search /></svg><input id=filt type=search autocomplete=off spellcheck=false placeholder="Filter this folder" data-ia="placeholder:list.filter;aria-label:list.filter" aria-label="Filter this folder"></label>
+    <label class="filter lg"><svg class="i sm"><use href=#i-search /></svg><input id=filt type=search autocomplete=off spellcheck=false placeholder="Filter this folder" data-ia="placeholder:list.filter;aria-label:list.filter" aria-label="Filter this folder"><kbd class=fk>/</kbd></label>
     <span class="count num" id=cnt></span>
   </div>
   <h1 id=path>

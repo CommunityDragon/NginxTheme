@@ -153,7 +153,8 @@
     "lor": "Légendes de Runeterra",
     "live": "Disponible",
     "soon": "Bientôt",
-    "label": "Jeux"
+    "label": "Jeux",
+    "onPbe": "sur le PBE"
   },
   "list": {
     "parent": "Dossier parent",
@@ -178,13 +179,21 @@
     "patch": "Un patch précis, figé dès la sortie du suivant. Utilisez-le quand un fichier ne doit jamais changer.",
     "plugins": "Données du client : champions, skins, objets et icônes, surtout en JSON.",
     "game": "Données du jeu : fichiers de propriétés .bin, textures et modèles.",
-    "browse": "Parcourir League of Legends",
+    "browse": "Parcourir LoL",
     "channels": "Canaux",
     "latestMeta": "Le patch en ligne",
     "pbeMeta": "Le serveur de test",
     "allMeta": "Tous les patchs conservés",
     "popular": "Fichiers populaires",
-    "files": "Tous les dossiers"
+    "files": "Tous les dossiers",
+    "recent": "Mises à jour récentes",
+    "recentLead": "Les plus récentes d'abord.",
+    "archive": "Archives",
+    "kept": "Patchs conservés",
+    "oldest": "Plus ancien patch",
+    "livePatch": "Patch en ligne",
+    "checked": "Dernière vérification",
+    "updated": "Mis à jour {ago}"
   },
   "tools": {
     "bin": "Visionneuse BIN",
@@ -219,5 +228,12 @@
     "location": "Emplacement",
     "recent": "Récents",
     "more": "{n} de plus"
+  },
+  "feed": {
+    "pbe": "pbe mis à jour",
+    "pbeMeta": "Build {b}",
+    "live": "{v} est en ligne",
+    "old": "Sortie de {v}",
+    "oldMeta": "Figé depuis {next}."
   }
 }

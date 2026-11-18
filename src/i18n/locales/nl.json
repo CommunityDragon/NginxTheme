@@ -153,7 +153,8 @@
     "lor": "Legends of Runeterra",
     "live": "Live",
     "soon": "Binnenkort",
-    "label": "Games"
+    "label": "Games",
+    "onPbe": "op PBE"
   },
   "list": {
     "parent": "Bovenliggende map",
@@ -178,13 +179,21 @@
     "patch": "Eén patch, bevroren zodra de volgende uitkomt. Gebruik dit als een bestand nooit mag veranderen.",
     "plugins": "Clientdata: champions, skins, items en iconen, vooral JSON.",
     "game": "Gamedata: .bin-eigenschapbestanden, textures en modellen.",
-    "browse": "League of Legends verkennen",
+    "browse": "LoL verkennen",
     "channels": "Kanalen",
     "latestMeta": "De live-patch",
     "pbeMeta": "De testserver",
     "allMeta": "Elke patch die we bewaren",
     "popular": "Populaire bestanden",
-    "files": "Alle mappen"
+    "files": "Alle mappen",
+    "recent": "Recente updates",
+    "recentLead": "Nieuwste eerst.",
+    "archive": "Archief",
+    "kept": "Bewaarde patches",
+    "oldest": "Oudste patch",
+    "livePatch": "Live patch",
+    "checked": "Laatst gecontroleerd",
+    "updated": "Bijgewerkt {ago}"
   },
   "tools": {
     "bin": "BIN-viewer",
@@ -219,5 +228,12 @@
     "location": "Locatie",
     "recent": "Recent",
     "more": "{n} meer"
+  },
+  "feed": {
+    "pbe": "pbe bijgewerkt",
+    "pbeMeta": "Build {b}",
+    "live": "{v} is live",
+    "old": "{v} uitgebracht",
+    "oldMeta": "Bevroren sinds {next} uitkwam."
   }
 }

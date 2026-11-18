@@ -152,7 +152,8 @@
     "lor": "Legends of Runeterra",
     "live": "Live",
     "soon": "Coming soon",
-    "label": "Games"
+    "label": "Games",
+    "onPbe": "on pbe"
   },
   "list": {
     "parent": "Parent folder",
@@ -177,13 +178,21 @@
     "patch": "One patch, frozen once the next one ships. Use it when a file must never change.",
     "plugins": "Client data: champions, skins, items and icons, mostly JSON.",
     "game": "Game data: .bin property files, textures and models.",
-    "browse": "Browse League of Legends",
+    "browse": "Browse LoL",
     "channels": "Channels",
     "latestMeta": "The live patch",
     "pbeMeta": "The test server",
     "allMeta": "Every patch we kept",
     "popular": "Popular files",
-    "files": "All folders"
+    "files": "All folders",
+    "recent": "Recent updates",
+    "recentLead": "Newest first.",
+    "archive": "Archive",
+    "kept": "Patches kept",
+    "oldest": "Oldest patch",
+    "livePatch": "Live patch",
+    "checked": "Last checked",
+    "updated": "Updated {ago}"
   },
   "tools": {
     "bin": "BIN viewer",
@@ -218,5 +227,12 @@
     "location": "Location",
     "recent": "Recent",
     "more": "{n} more"
+  },
+  "feed": {
+    "pbe": "pbe updated",
+    "pbeMeta": "Build {b}",
+    "live": "{v} is live",
+    "old": "{v} shipped",
+    "oldMeta": "Frozen since {next} came out."
   }
 }

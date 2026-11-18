@@ -13,6 +13,7 @@ const h = d.documentElement;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   d.getElementById(id) as T | null;
 const r = route(CD);
+const filt = $<HTMLInputElement>("filt");
 
 // ---- toast -------------------------------------------------------------------------------------
 let tt = 0;
@@ -78,6 +79,56 @@ for (const p of d.querySelectorAll<HTMLElement>(".popv[popover]")) {
   });
 }
 
+// ---- patch popover (the patch crumb): the same folder in another channel or a recent patch ----
+const pp = $("patchpop");
+pp?.addEventListener("beforetoggle", (e) => {
+  if ((e as ToggleEvent).newState !== "open") return;
+  const rest = CD.seg.slice(1).map(encodeURIComponent).join("/");
+  const sub = rest ? `${rest}/` : "";
+  const link = (a: HTMLAnchorElement, p: string) => {
+    a.href = `/${p}/${sub}`;
+    a.classList.toggle("on", p === CD.seg[0]);
+  };
+  for (const a of pp.querySelectorAll<HTMLAnchorElement>("[data-pc]"))
+    link(a, a.dataset.pc as string);
+  // recent patch folders and their release dates, cached by the feed island on the home page
+  let rec: [string, number][] = [];
+  try {
+    rec = (JSON.parse(CD.get("cd.feed") || "{}").p || []).filter(
+      (x: [string, number]) => /^\d+\.\d+$/.test(x[0]),
+    );
+  } catch {}
+  const box = $("ppRecent");
+  if (!box || !rec.length) return;
+  const el = (tag: string, cls: string, txt = "") => {
+    const n = d.createElement(tag);
+    n.className = cls;
+    n.textContent = txt;
+    return n;
+  };
+  box.replaceChildren(
+    el("div", "gap"),
+    el("div", "lbl", CD.t("home.recent", "Recent updates")),
+    ...rec.slice(0, 4).map(([p, t]) => {
+      const a = el("a", "") as HTMLAnchorElement;
+      link(a, p);
+      a.append(
+        el("span", "tx", p),
+        el(
+          "span",
+          "v",
+          new Date(t).toLocaleDateString(CD.lang === "en" ? "en-GB" : CD.lang, {
+            day: "numeric",
+            month: "short",
+          }),
+        ),
+      );
+      return a;
+    }),
+    el("div", "gap"),
+  );
+});
+
 // ---- search: src/search/index.ts, loaded on first focus / pointerdown / "/" / Ctrl+K ----------
 const searchMod = import.meta.glob<{
   mountSearch(el: HTMLElement, o: unknown): void;
@@ -113,10 +164,13 @@ const onKey = (e: KeyboardEvent) => {
   const typing = (e.target as Element).closest?.(
     "input,textarea,select,[contenteditable]",
   );
-  if (
-    ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") ||
-    (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey)
-  )
+  const slash =
+    e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey;
+  // on a folder page "/" filters the folder (the hint in the filter says so); elsewhere it searches
+  if (slash && CD.pt === "dir" && filt?.offsetParent) {
+    e.preventDefault();
+    filt.focus();
+  } else if (slash || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"))
     openSearch(e);
 };
 d.addEventListener("keydown", onKey);
@@ -126,7 +180,6 @@ for (const b of d.querySelectorAll("[data-search]")) {
 }
 
 // ---- filter: hides rows in place; huge listings hand the query to the vlist island -----------
-const filt = $<HTMLInputElement>("filt");
 const empty = $("empty");
 const cnt = $("cnt");
 const total = cnt?.textContent || "";

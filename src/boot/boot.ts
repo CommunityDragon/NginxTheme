@@ -168,6 +168,11 @@ const CD: CDGlobal = {
     if (ms)
       ms.innerHTML =
         pt === "home" || pt === "soon" ? esc(t("search.label", "Search")) : inS;
+    // the shortcut hint says Ctrl K in the markup; Apple keyboards get the Command key
+    if (/Mac|iP/.test(navigator.platform))
+      d.querySelectorAll(".kk").forEach((k) => {
+        k.textContent = "⌘K";
+      });
   },
 
   // fill [data-ver] (latest/pbe version) from the cache core refreshes. Inline after blocks that use it.
@@ -179,20 +184,32 @@ const CD: CDGlobal = {
     d.querySelector(`[data-ch="${seg[0]}"]`)?.classList.add("on");
   },
 
-  // breadcrumbs + JSON link. Inline right after the pathbar.
+  // breadcrumbs + JSON link. Inline right after the pathbar. The patch segment opens the patch
+  // popover (#patchpop, filled by core); deep paths fold their middle into one "…" link.
   c() {
     const nav = $("crumbs");
+    const n = seg.length;
+    const cut = n > 5 ? n - 3 : 0;
     let href = "/";
-    let html = `<a class="seg${seg.length ? "" : " cur"}" href="/">${esc(t("list.root", "All patches"))}</a>`;
+    let html = n
+      ? ""
+      : `<span class="seg cur">${esc(t("list.root", "All patches"))}</span>`;
     seg.forEach((s, i) => {
       href += `${encodeURIComponent(s)}/`;
-      const last = i === seg.length - 1;
-      html += '<span class="sep">/</span>';
-      if (i === 0 && /^(latest|pbe|\d+\.\d+)$/.test(s)) {
+      const last = i === n - 1;
+      if (i) {
+        if (cut && i >= 2 && i < cut) {
+          if (i === cut - 1)
+            html += `<span class="sep">/</span><a class="seg" href="${href}" title="${esc(seg.slice(2, cut).join("/"))}">…</a>`;
+          return;
+        }
+        html += '<span class="sep">/</span>';
+      }
+      if (!i && /^(latest|pbe|\d+\.\d+)$/.test(s)) {
         const v = (JSON.parse(get("cd.ver") || "{}") as Record<string, string>)[
           s
         ];
-        html += `<a class="patch${last ? " cur" : ""}" href="${href}">${esc(s)}${v ? `<span class="v">${esc(v)}</span>` : ""}</a>`;
+        html += `<button class="patch${last ? " cur" : ""}" popovertarget="patchpop" aria-haspopup="true">${esc(s)}${v ? `<span class="v">${esc(v)}</span>` : ""}<svg class="i sm"><use href="#i-down"/></svg></button>`;
       } else
         html += last
           ? `<span class="seg cur">${esc(s)}</span>`
@@ -218,7 +235,8 @@ const CD: CDGlobal = {
     }
     const o: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
     if (+m[1] !== new Date().getUTCFullYear()) o.year = "numeric";
-    return new Date(ts).toLocaleDateString(lang, o);
+    // "25 Jul" rather than the US "Jul 25" for English
+    return new Date(ts).toLocaleDateString(lang === "en" ? "en-GB" : lang, o);
   },
 
   // listing: mark rows, split extensions, count. Inline as the first thing in nginx-after.html.
