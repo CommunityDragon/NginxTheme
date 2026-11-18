@@ -1,0 +1,47 @@
+/* Docs (?view=docs) */
+.doc{max-width:740px;margin:0 auto;padding:18px 0 40px}
+.doc .kicker{color:var(--muted);font-size:13px;font-weight:550}
+.doc h1{margin:8px 0 14px;font-size:38px;line-height:1.08;font-weight:800;letter-spacing:-.04em}
+.doc h1+p{font-size:17px;color:var(--muted);line-height:1.65}
+.doc h2{margin:44px 0 12px;font-size:22px;font-weight:700;letter-spacing:-.025em;scroll-margin-top:100px}
+.doc p,.doc li{font-size:15px;line-height:1.75}
+.doc p{margin:0 0 14px}
+.doc ul{padding-left:22px;margin:0 0 14px}
+.doc li{margin:6px 0}
+.doc li::marker{color:var(--faint)}
+.doc code{font:13px var(--mono);padding:2px 6px;border-radius:6px;background:var(--hover-2)}
+.doc pre{position:relative;margin:18px 0;padding:14px 52px 14px 18px;border-radius:12px;background:var(--panel);box-shadow:var(--edge);font:13px/1.65 var(--mono);overflow-x:auto}
+.doc pre code{padding:0;background:none}
+.doc pre .iconbtn{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:32px;height:32px;color:var(--muted)}
+.doc table{width:100%;border-collapse:collapse;margin:16px 0 18px;font-size:14.5px}
+.doc th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;padding:0 14px 10px 0;box-shadow:inset 0 -1px 0 var(--hover-2)}
+.doc td{padding:12px 14px 12px 0;vertical-align:top;line-height:1.6;box-shadow:inset 0 -1px 0 var(--hover)}
+.doc td:first-child{width:110px;white-space:nowrap}
+.doc blockquote{margin:18px 0;padding:2px 0 2px 16px;box-shadow:inset 3px 0 0 var(--accent)}
+.doc blockquote .at{display:flex;align-items:center;gap:8px;margin:0 0 4px;color:var(--accent);font-weight:600;font-size:14px}
+.doc blockquote .at .i{width:16px;height:16px}
+.doc blockquote p{margin:0}
+.doc a.inl{color:var(--accent);font-weight:550;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);text-underline-offset:3px}
+.doc .docfoot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:48px;padding-top:18px;box-shadow:inset 0 1px 0 var(--hover);color:var(--faint);font-size:13px}
+.doc .docfoot a{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-weight:550}
+.doc .docfoot a:hover{color:var(--fg)}
+.doc .pager{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;gap:12px}
+.doc .pager a{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--hover-2)}
+.doc .pager a:hover{background:var(--hover)}
+.doc .pager a span{color:var(--muted);font-size:12.5px}
+.doc .pager a b{font-weight:600}
+.doc .pager a:last-child{text-align:right}
+.dtoc{margin:2px 0 6px 18px;box-shadow:inset 1.5px 0 0 var(--hover-2)}
+.dtoc a{display:block;padding:4px 10px 4px 14px;color:var(--faint);font-size:13px;font-weight:500}
+.dtoc a:hover{color:var(--fg)}
+.dtoc a.on{color:var(--fg);box-shadow:inset 1.5px 0 0 var(--fg)}
+span.si{cursor:default}
+span.si:hover{background:none;color:var(--muted)}
+.si .gi.sm{width:20px;height:20px;border-radius:6px}
+.si small{margin-left:auto;color:var(--faint);font-size:11.5px;font-weight:500}
+@media (max-width:860px){
+  .doc pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 48px 12px 14px}
+  .doc h1{font-size:32px}
+  .doc .pager{grid-template-columns:1fr}
+  .doc td:first-child{width:auto}
+}
