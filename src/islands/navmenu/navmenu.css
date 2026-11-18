@@ -1,0 +1,18 @@
+/* shared nav menu popup (index.tsx). Timings and motion follow shadcn's navigation-menu: 0.35s
+   cubic-bezier(.22,1,.36,1) for size, position and panel slides; scale .9 + fade to open, 150ms out */
+.nmp{position:fixed;z-index:60;transition:left .35s var(--nmz),top .35s var(--nmz);--nmz:cubic-bezier(.22,1,.36,1)}
+/* hover bridge over the gap to the trigger */
+.nmp::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
+.nm{position:relative;overflow:hidden;border-radius:16px;color:var(--fg);transition:opacity .35s var(--nmz),transform .35s var(--nmz),width .35s var(--nmz),height .35s var(--nmz)}
+.nm.nms,.nm.nme{opacity:0;transform:scale(.9)}
+.nm.nme{transition-duration:.15s;transition-timing-function:ease}
+.ni,.ni .nm,.ni .popv{transition:none!important}
+.nm .popv{position:absolute;top:0;left:0;width:max-content;max-width:min(340px,calc(100vw - 16px));max-height:none;overflow:visible;border-radius:0;transition:opacity .35s var(--nmz),transform .35s var(--nmz)}
+.nm .popv.nmi,.nm .popv.nmo{opacity:0;transform:translateX(var(--nx))}
+.nm .popv.nmo{pointer-events:none}
+/* triggers: open state + chevron (aria-expanded is only set once this island runs) */
+.gsel[aria-expanded=true]{background:rgba(255,255,255,.12)}
+.navlink[aria-expanded=true]{background:rgba(255,255,255,.14);opacity:1}
+#nav.solid [aria-expanded=true]{background:var(--surface)}
+#nav [aria-expanded] > .i:last-child{transition:transform .3s}
+#nav [aria-expanded=true] > .i:last-child{transform:rotate(180deg)}

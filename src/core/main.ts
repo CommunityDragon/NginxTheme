@@ -26,33 +26,28 @@ const toast = (msg: string) => {
   tt = window.setTimeout(() => el.classList.remove("on"), 1800);
 };
 
-// ---- nav: solid once the hero has scrolled away (scrollY only; the hero is measured on resize) --
-const nav = $("nav");
-const hero = $("hero");
-let edge = 0;
-const measure = () => {
-  edge = hero?.classList.contains("soon") ? 40 : (hero?.offsetHeight ?? 0) - 90;
+// ---- nav: blur once scrolled, solid (page text colour) once the page sheet reaches it, ms (mini
+// search) once the hero search is behind it. The sheet's top edge is #page + its --st offset. ----
+const nav = $("nav") as HTMLElement; // always in the shell
+const page = $("page");
+const hs = $("heroQ")?.parentElement; // the hero search button
+// scroll events already come at most once a frame, so no rAF throttle
+const navState = () => {
+  const h = nav.offsetHeight;
+  const c = nav.classList;
+  const solid =
+    !page ||
+    page.getBoundingClientRect().top +
+      (parseFloat(getComputedStyle(page).getPropertyValue("--st")) || 0) <=
+      h / 2;
+  const sr = hs?.getBoundingClientRect();
+  c.toggle("blur", scrollY > 0);
+  c.toggle("solid", solid);
+  c.toggle("ms", sr?.height ? sr.bottom <= h : solid);
 };
-let ticking = false;
-const onScroll = () => {
-  if (ticking) return;
-  ticking = true;
-  requestAnimationFrame(() => {
-    ticking = false;
-    nav?.classList.toggle("solid", scrollY > edge);
-  });
-};
-measure();
-onScroll();
-addEventListener("scroll", onScroll, { passive: true });
-addEventListener(
-  "resize",
-  () => {
-    measure();
-    onScroll();
-  },
-  { passive: true },
-);
+navState();
+addEventListener("scroll", navState, { passive: true });
+addEventListener("resize", navState, { passive: true });
 
 // ---- theme: toggle stores an explicit choice; without one, follow the system ------------------
 const mq = matchMedia("(prefers-color-scheme: dark)");
@@ -64,6 +59,7 @@ $("themeBtn")?.addEventListener("click", () => {
   const dark = !h.classList.contains("dark");
   setDark(dark);
   CD.set("cd.theme", dark === mq.matches ? null : dark ? "dark" : "light");
+  navState();
 });
 
 // ---- popovers: native [popover] (they work without JS); here they open under their button ----

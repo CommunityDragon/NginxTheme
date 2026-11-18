@@ -24,8 +24,8 @@
 */
 
 /* ==== tokens ==== */
-:root{--bg:#f3f3f4;--fg:#18181b;--muted:#5c5c66;--faint:#92929b;--surface:#e7e7ea;--surface-2:#dcdce0;--panel:#fff;--elev:#fff;--accent:#3d3fbf;--accent-soft:rgba(61,63,191,.09);--g:#22c3dd;--glass-in:#f7f7f8;--glass-pop:#fff;--hover:rgba(0,0,0,.045);--hover-2:rgba(0,0,0,.075);--shadow: 0 1px 2px rgba(0,0,0,.05),0 10px 30px -10px rgba(0,0,0,.16),0 30px 70px -24px rgba(0,0,0,.18);--shadow-sm: 0 1px 2px rgba(0,0,0,.06),0 4px 14px -6px rgba(0,0,0,.12);--edge:0 0 0 1px rgba(0,0,0,.075);--lg:rgba(255,255,255,.82);--lg-h:rgba(255,255,255,.92);--lgshadow: inset 0 0 0 1px rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.08);--mono: "JetBrains Mono","SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;--i-file:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4'/%3E%3C/svg%3E");--i-folder:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23000' fill-opacity='.12' d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/%3E%3C/svg%3E");--i-json:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1'/%3E%3C/svg%3E");--i-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21'/%3E%3C/svg%3E");--i-bin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='14' y='14' width='4' height='6' rx='2'/%3E%3Crect x='6' y='4' width='4' height='6' rx='2'/%3E%3Cpath d='M6 20h4M14 10h4M6 14h2v6M14 4h2v6'/%3E%3C/svg%3E");--i-audio:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E");--i-font:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7V4h16v3M9 20h6M12 4v16'/%3E%3C/svg%3E");--i-video:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='m10 9 5 3-5 3z'/%3E%3C/svg%3E");--i-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/%3E%3C/svg%3E");color-scheme:light}
-.dark{--bg:#000;--fg:#ededed;--muted:#8b8b94;--faint:#55555d;--surface:#131315;--surface-2:#1d1d20;--panel:#0c0c0d;--elev:#0e0e10;--accent:#9a9cff;--accent-soft:rgba(154,156,255,.13);--glass-in:#0e0e10;--glass-pop:#1d1d20;--hover:rgba(255,255,255,.055);--hover-2:rgba(255,255,255,.09);--shadow:0 30px 70px -20px rgba(0,0,0,.9);--shadow-sm:0 10px 30px -10px rgba(0,0,0,.8);--edge:0 0 0 1px rgba(255,255,255,.07);--lg:rgba(24,24,28,.5);--lg-h:rgba(34,34,40,.6);--lgshadow:inset 0 0 0 1px rgba(255,255,255,.08);color-scheme:dark}
+:root{--bg:#f3f3f3;--fg:#181818;--muted:#5e5e5e;--faint:#949494;--surface:#e8e8e8;--surface-2:#dddddd;--panel:#fff;--elev:#fff;--accent:#3d3fbf;--accent-soft:rgba(61,63,191,.09);--g:#22c3dd;--glass-in:#f7f7f7;--glass-pop:#fff;--hover:rgba(0,0,0,.045);--hover-2:rgba(0,0,0,.075);--shadow: 0 1px 2px rgba(0,0,0,.05),0 10px 30px -10px rgba(0,0,0,.16),0 30px 70px -24px rgba(0,0,0,.18);--shadow-sm: 0 1px 2px rgba(0,0,0,.06),0 4px 14px -6px rgba(0,0,0,.12);--edge:0 0 0 1px rgba(0,0,0,.075);--lg:rgba(255,255,255,.82);--lg-h:rgba(255,255,255,.92);--lgshadow: inset 0 0 0 1px rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.08);--mono: "JetBrains Mono","SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;--i-file:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4'/%3E%3C/svg%3E");--i-folder:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23000' fill-opacity='.12' d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/%3E%3C/svg%3E");--i-json:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1'/%3E%3C/svg%3E");--i-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21'/%3E%3C/svg%3E");--i-bin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='14' y='14' width='4' height='6' rx='2'/%3E%3Crect x='6' y='4' width='4' height='6' rx='2'/%3E%3Cpath d='M6 20h4M14 10h4M6 14h2v6M14 4h2v6'/%3E%3C/svg%3E");--i-audio:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E");--i-font:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7V4h16v3M9 20h6M12 4v16'/%3E%3C/svg%3E");--i-video:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='m10 9 5 3-5 3z'/%3E%3C/svg%3E");--i-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/%3E%3C/svg%3E");color-scheme:light}
+.dark{--bg:#000;--fg:#ededed;--muted:#8e8e8e;--faint:#585858;--surface:#141414;--surface-2:#1e1e1e;--panel:#0c0c0c;--elev:#0f0f0f;--accent:#9a9cff;--accent-soft:rgba(154,156,255,.13);--glass-in:#0f0f0f;--glass-pop:#1e1e1e;--hover:rgba(255,255,255,.055);--hover-2:rgba(255,255,255,.09);--shadow:0 30px 70px -20px rgba(0,0,0,.9);--shadow-sm:0 10px 30px -10px rgba(0,0,0,.8);--edge:0 0 0 1px rgba(255,255,255,.07);--lg:rgba(24,24,24,.5);--lg-h:rgba(34,34,34,.6);--lgshadow:inset 0 0 0 1px rgba(255,255,255,.08);color-scheme:dark}
 
 /* ==== base ==== */
 *{box-sizing:border-box}
@@ -57,10 +57,15 @@ kbd{font: 500 11.5px Inter,ui-sans-serif,system-ui,sans-serif;padding:2px 6px;bo
 .dot.pbe{background:#f59e0b}
 
 /* ==== nav ==== */
-#nav{position:fixed;top:0;left:0;right:0;z-index:40;height:60px;color:#fff;transition: background .2s,color .2s}
+#nav{position:fixed;top:0;left:0;right:0;z-index:40;height:60px;color:#fff;transition:color .2s}
 html:not(.js) #nav{position:absolute}
 #nav .wrap{height:100%;display:flex;align-items:center;gap:6px}
-#nav.solid{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);color:var(--fg)}
+/* nav states (core): blur once scrolled, solid (page text colour) once the page sheet reaches it,
+   ms once the hero search is behind it. No tint: the blur lives on ::before so #nav is not a
+   backdrop root and the glass inside it (mini-search) still frosts the page */
+#nav::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;transition:opacity .2s}
+#nav.blur::before{opacity:1}
+#nav.solid{color:var(--fg)}
 #nav .logo{display:flex;align-items:center;margin-right:10px}
 #nav .logo img{width:30px;height:30px}
 #nav .logo .c{display:none}
@@ -78,8 +83,7 @@ html:not(.dark) #nav.solid .logo .c{display:block}
 .gsel{display:none;align-items:center;gap:9px;height:36px;padding:0 10px 0 9px;border-radius:10px;font-weight:600;font-size:14px}
 .gsel .gi{width:26px;height:26px}
 .gsel > .i{width:14px;height:14px;opacity:.6}
-.gsel:hover,.gsel:has(+ :popover-open){background:rgba(255,255,255,.12)}
-#nav.solid .gsel:hover{background:var(--surface)}
+.gsel:hover{background:rgba(255,255,255,.12)}
 .gsel .a{display:none}
 /* the switcher shows the current game (g-<game> on <html>); the icon row only on the home page */
 .gsel [data-g]{display:none}
@@ -89,17 +93,15 @@ html:not(.dark) #nav.solid .logo .c{display:block}
 .nsep{width:1px;height:20px;background:currentColor;opacity:.2;margin:0 8px}
 .navlink{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:9px;font-weight:500;opacity:.92}
 .navlink:hover{background:rgba(255,255,255,.14);opacity:1}
-#nav.solid .navlink:hover{background:var(--surface)}
 .navlink .i{width:14px;height:14px;opacity:.7}
 .grow{flex:1}
-.mini-search{display:none;align-items:center;gap:10px;height:36px;width:min(440px,36vw);padding:0 10px 0 12px;border-radius:10px;background:var(--surface);color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden}
-#nav.solid .mini-search{display:flex}
+.mini-search{display:none;align-items:center;gap:10px;height:36px;width:min(440px,36vw);padding:0 10px 0 12px;border-radius:10px;color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden}
+#nav.ms .mini-search{display:flex}
 .mini-search kbd{margin-left:auto;background:var(--bg)}
-.mini-search.lg{background:color-mix(in srgb,var(--surface) 60%,transparent)}
 .mini-search .scope,.search .scope{color:var(--fg);font-weight:550}
 .iconbtn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;color:inherit}
 #nav .iconbtn:hover{background:rgba(255,255,255,.14)}
-#nav.solid .iconbtn:hover,.iconbtn:hover{background:var(--surface)}
+.iconbtn:hover,#nav.solid :is(.gsel,.navlink,.iconbtn):hover{background:var(--surface)}
 .dark #themeBtn .moon,html:not(.dark) #themeBtn .sun{display:none}
 .support{white-space:nowrap;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;margin-left:6px;border-radius:999px;background:#e11d48;color:#fff;font-weight:600;font-size:13.5px}
 .support:hover{background:#be123c}
@@ -478,11 +480,10 @@ html:not(.dark) .btn:not(.primary){background:#fff;box-shadow:var(--edge)}
 html:not(.dark) .btn:not(.primary):hover{background:var(--glass-in)}
 html:not(.dark) :is(.chrow,.quick a):hover{background:#fff;box-shadow:var(--edge)}
 html:not(.dark) .soonalt a{background:#fff;box-shadow:var(--edge)}
-html:not(.dark) #nav.solid{background:color-mix(in srgb,var(--bg) 88%,transparent);box-shadow:0 1px 0 rgba(0,0,0,.07)}
-html:not(.dark) #nav.solid .mini-search{background:#fff;box-shadow:var(--edge)}
-html:not(.dark) footer.site{background:#e9e9ec;box-shadow:inset 0 1px 0 rgba(0,0,0,.06)}
+html:not(.dark) #nav .mini-search{background:#fff;box-shadow:var(--edge)}
+html:not(.dark) footer.site{background:#e9e9e9;box-shadow:inset 0 1px 0 rgba(0,0,0,.06)}
 /* the art keeps its dark look, then eases into the light page */
-html.js:not(.dark):not(.p-noart) .hero{--bg:#000;--fg:#ededed;--muted:#a1a1aa;--faint:#55555d;--surface:#131315;--surface-2:#1d1d20;--hover:rgba(255,255,255,.055);--hover-2:rgba(255,255,255,.09);--accent:#9a9cff;--accent-soft:rgba(154,156,255,.13);--edge:0 0 0 1px rgba(255,255,255,.07);--lg:rgba(24,24,28,.5);--lg-h:rgba(34,34,40,.6);--lgshadow:inset 0 0 0 1px rgba(255,255,255,.08);color:var(--fg);color-scheme:dark}
+html.js:not(.dark):not(.p-noart) .hero{--bg:#000;--fg:#ededed;--muted:#a1a1a1;--faint:#585858;--surface:#141414;--surface-2:#1e1e1e;--hover:rgba(255,255,255,.055);--hover-2:rgba(255,255,255,.09);--accent:#9a9cff;--accent-soft:rgba(154,156,255,.13);--edge:0 0 0 1px rgba(255,255,255,.07);--lg:rgba(24,24,24,.5);--lg-h:rgba(34,34,34,.6);--lgshadow:inset 0 0 0 1px rgba(255,255,255,.08);color:var(--fg);color-scheme:dark}
 html.js:not(.dark):not(.p-noart) .hero-bg{background-color:var(--bg)}
 html.js:not(.dark):not(.p-noart) .hero .brand .w{display:block}
 html.js:not(.dark):not(.p-noart) .hero.home .brand img{display:none}
@@ -504,7 +505,7 @@ html.js:not(.dark):not(.p-noart).pt-game .homegrid{margin-top:0}
 /* coming soon: the whole page stays dark, only the footer is light */
 html.js:not(.dark):not(.p-noart).pt-soon body{background:#000}
 /* search: a white control floating on the art */
-html.js:not(.dark):not(.p-noart) .hero .search.lg{--fg:#18181b;--muted:#5c5c66;--surface:#ececef;color:var(--muted);background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow: 0 0 0 1px rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.25),0 12px 32px -10px rgba(0,0,0,.6)}
+html.js:not(.dark):not(.p-noart) .hero .search.lg{--fg:#181818;--muted:#5e5e5e;--surface:#ececec;color:var(--muted);background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow: 0 0 0 1px rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.25),0 12px 32px -10px rgba(0,0,0,.6)}
 html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shadow: 0 0 0 1px #fff,0 0 0 4px rgba(255,255,255,.18),0 12px 32px -10px rgba(0,0,0,.6)}
 @media (max-width: 860px){
   html.js:not(.dark):not(.p-noart) #page{--st:10px}
@@ -526,23 +527,21 @@ html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shad
   .gico{height:40px;width:36px}
   .gico .tip{display:none}
   .gsel{height:40px}
-  #nav .iconbtn,#nav #projBtn,#nav.solid .mini-search{width:40px;height:40px;padding:0;place-items:center}
+  #nav .iconbtn,#nav #projBtn,#nav.ms .mini-search{width:40px;height:40px;padding:0;place-items:center}
   #nav #projBtn{display:inline-flex!important;justify-content:center;gap:0;font-size:0;order:2}
   #projBtn .mb{display:block}
   #projBtn .mb ~ .i{display:none}
-  #nav#nav.solid .mini-search{display:inline-grid!important;order:1;background:none;box-shadow:none;color:inherit}
+  #nav#nav.ms .mini-search{display:inline-grid!important;order:1;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:inherit}
   .mini-search > :not(svg){display:none}
   #nav :is(.iconbtn,.mini-search,#projBtn) .i{width:18px;height:18px}
   #themeBtn,#setBtn,#nav .support{order:3}
   #nav .support{position:relative}
   #nav .support::after{content:"";position:absolute;inset:-4px 0}
-  .js #ppop,.js #gpop{position:fixed;top:56px!important}
-  .js #ppop{left:auto!important;right:8px}
   .search kbd{display:none}
   .hero .btn,.soonalt a{height:40px}
 }
 @media (max-width: 640px){
-  #themeBtn,#nav.solid .support,.pt-home #nav #projBtn{display:none!important}
+  #themeBtn,#nav.ms .support,.pt-home #nav #projBtn{display:none!important}
   #nav .support{padding:0 12px}
 }
 /* ==== /mobile:chrome ==== */
@@ -569,10 +568,10 @@ html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shad
   .fcol b{margin-bottom:4px}
 }
 /* coming soon stays dark in light mode, so does its solid nav */
-html.pt-soon:not(.dark):not(.p-noart) #nav.solid{--bg:#000;--fg:#ededed;--muted:#a1a1aa;--surface:#1d1d20;box-shadow:none}
+html.pt-soon:not(.dark):not(.p-noart) #nav{--bg:#000;--fg:#ededed;--muted:#a1a1a1;--surface:#1e1e1e}
 html.pt-soon:not(.dark):not(.p-noart) #nav.solid .logo .w{display:block}
 html.pt-soon:not(.dark):not(.p-noart) #nav.solid .logo .c{display:none}
-html.pt-soon:not(.dark):not(.p-noart) #nav.solid .mini-search{background:var(--surface);box-shadow:none}
+html.pt-soon:not(.dark):not(.p-noart) #nav .mini-search{background:var(--surface);box-shadow:none}
 /* ==== /mobile:landing ==== */
 /* ==== mobile:views ==== */
 @media (max-width: 860px){
