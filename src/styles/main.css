@@ -273,6 +273,11 @@ html:not(.g-tft) .tftold{display:none}
 .layout.no-details #details{display:none}
 /* tool views draw their own panes (marked .vx); the listing under them never paints */
 :is(.vw-cdn,.vw-docs) :is(#center,#side)>:not(.vx),.vw-bin :is(#center,#side)>:not(.vx,.pathbar),.vw-bin .pathbar>.acts:not(.vx){display:none!important}
+/* html.dp (boot): the details island fills #details; html.gv (boot): the grid island replaces the table */
+.dp .layout.no-details{grid-template-columns:248px minmax(0,1fr) 372px}
+.dp .layout.no-details #details{display:block}
+#details:empty{visibility:hidden}
+.gv #list{display:none}
 #side{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;padding:4px 2px 20px 0;scrollbar-width:none}
 #center{min-width:0}
 #details{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;border-radius:20px;background:var(--panel);box-shadow:var(--edge);scrollbar-width:thin}
@@ -324,6 +329,13 @@ html:not(.js) #side{display:none}
 .filter input::placeholder{color:var(--muted)}
 .filter input::-webkit-search-cancel-button{display:none}
 .toolbar .count{color:var(--muted);font-size:13px}
+.toolbar .right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.seg2{display:inline-flex;padding:3px;border-radius:11px;background:var(--hover);gap:2px}
+.seg2 button{display:grid;place-items:center;min-width:30px;height:28px;padding:0 8px;border-radius:8px;color:var(--muted)}
+html:not(.gv) .seg2 [data-view=list],.gv .seg2 [data-view=grid]{background:var(--glass-pop);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.dark:not(.gv) .seg2 [data-view=list],.dark.gv .seg2 [data-view=grid]{background:var(--hover-2)}
+.dp .panelbtn{color:var(--fg);background:var(--hover)}
+html:not(.js) .toolbar .right,.vw .toolbar .right{display:none}
 @media (max-width: 640px){
   .toolbar .filter{width:auto;flex:1;min-width:0}
   .toolbar .count{display:none}
@@ -408,12 +420,15 @@ footer.site .flegal{padding-top:20px;padding-bottom:28px;box-shadow:inset 0 1px 
 @media (max-width: 1240px){
   .layout{grid-template-columns:minmax(0,1fr) 330px}
   .layout.no-details{grid-template-columns:minmax(0,1fr)}
+  .dp .layout.no-details{grid-template-columns:minmax(0,1fr) 330px}
   #side{display:none}
   .homegrid,.pt-home .homegrid{grid-template-columns:minmax(0,1fr) 320px;gap:0 40px}
 }
 @media (max-width: 860px){
   .layout{grid-template-columns:minmax(0,1fr)!important;margin-top:14px}
   #details{position:static;max-height:none}
+  .panelbtn{display:none}
+  .seg2 button{height:34px;min-width:36px}
   .navlink,.mini-search{display:none!important}
   .wrap{padding:0 14px}
   .hero-row{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:16px}
@@ -465,6 +480,8 @@ html.p-noart:not(.dark) #nav#nav:not(.solid) .logo .c{display:block}
 html:not(.dark) .si.on{background:#fff;box-shadow: var(--edge),0 1px 2px rgba(0,0,0,.06)}
 html:not(.dark) .filter.lg{background:#fff;box-shadow:var(--edge)}
 html:not(.dark) .filter:focus-within{box-shadow: var(--edge),0 0 0 3px var(--accent-soft)}
+html:not(.dark) .seg2{background:var(--surface)}
+html:not(.dark):not(.gv) .seg2 [data-view=list],html:not(.dark).gv .seg2 [data-view=grid]{box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06)}
 html:not(.dark) .crumbs .patch{background:#fff;box-shadow:var(--edge)}
 html:not(.dark) .crumbs .patch:hover{background:var(--glass-in)}
 html:not(.dark) .btn:not(.primary){background:#fff;box-shadow:var(--edge)}

@@ -41,7 +41,7 @@ const Q = new URLSearchParams(location.search);
 const q = Q.get("game") || "";
 // special views on a folder URL (?view=cdn, ?bin=ahri.bin); the island for it is chosen in core/route.ts
 const bin = Q.get("bin") || "";
-const vw = (Q.get("view") || (bin ? "bin" : "")).replace(/\W/g, "");
+let vw = (Q.get("view") || (bin ? "bin" : "")).replace(/\W/g, "");
 const SOON: Record<string, string> = {
   tft: "50% 88%",
   val: "50% 28%",
@@ -70,12 +70,29 @@ const theme = get("cd.theme");
 const dark =
   theme === "dark" ||
   (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
-let prefs: { compact?: boolean; noart?: boolean } = {};
+let prefs: {
+  compact?: boolean;
+  noart?: boolean;
+  view?: string;
+  nodet?: boolean;
+} = {};
 try {
   prefs = JSON.parse(get("cd.prefs") || "{}") || {};
 } catch {}
+// ?view=grid|list is a display mode of the plain listing, not a view: html.gv (grid island).
+// No param and no saved pref ("auto"): CD.e() picks grid for all-image folders and skin folders.
+const gm =
+  vw === "grid" || vw === "list"
+    ? vw
+    : !vw && /^(grid|list)$/.test(prefs.view || "")
+      ? (prefs.view as string)
+      : "";
+if (gm) vw = "";
 const cls = ["js", `pt-${pt}`, `g-${g}`];
 if (vw) cls.push("vw", `vw-${vw}`);
+if (gm === "grid") cls.push("gv");
+// details panel column (filled by the details island); the panel button / x toggles cd.prefs.nodet
+if (pt === "dir" && !vw && !prefs.nodet) cls.push("dp");
 if (dark) cls.push("dark");
 if (prefs.compact) cls.push("p-compact");
 if (prefs.noart) cls.push("p-noart");
@@ -261,6 +278,7 @@ const CD: CDGlobal = {
     const n = rows.length;
     const big = n > 3000;
     let dirs = 0;
+    let imgs = 0;
     for (let i = 0; i < n; i++) {
       const r = rows[i];
       const a = r.cells[0]?.firstElementChild as HTMLAnchorElement | null;
@@ -272,6 +290,7 @@ const CD: CDGlobal = {
       }
       const dir = href.endsWith("/");
       if (dir) dirs++;
+      else if (/\.(png|jpe?g|webp|gif|svg)$/i.test(href)) imgs++;
       if (big) continue;
       const dc = r.cells[2];
       if (dc) {
@@ -299,6 +318,14 @@ const CD: CDGlobal = {
     CD.big = big;
     if (big) h.classList.add("big");
     const files = CD.n - dirs;
+    if (
+      !gm &&
+      pt === "dir" &&
+      !vw &&
+      ((files && imgs === files) ||
+        /game-data\/global\/[^/]+\/assets\/characters\/[^/]+\/skins\/$/.test(P))
+    )
+      h.classList.add("gv");
     const c = $("cnt");
     if (c) {
       const parts = [];

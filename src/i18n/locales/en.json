@@ -239,5 +239,44 @@
     "bin": "Read League's .bin property files without installing anything.",
     "cdn": "Short, stable URLs for champion art, icons and data.",
     "docs": "How raw is organised, and how to link to it."
+  },
+  "details": {
+    "folder": "This folder",
+    "file": "File",
+    "pin": "Pin",
+    "close": "Close panel",
+    "open": "Open raw file",
+    "and": "{a} and {b}",
+    "updated": "Updated {t}.",
+    "modified": "Modified {t}.",
+    "hint": "Select a file to preview it and copy its link.",
+    "link": "Link",
+    "latest": "Always latest",
+    "patch": "This patch ({v})",
+    "latestHint": "Follows the newest patch, so the file can change.",
+    "patchHint": "Keeps pointing at this exact version after the next patch.",
+    "cdn": "Also on the CDN",
+    "details": "Details",
+    "download": "Download",
+    "bin": "Open in BIN viewer",
+    "objects": "objects in this property file",
+    "nopv": "No preview for this file type",
+    "image": "{x} image",
+    "audio": "{x} audio",
+    "video": "{x} video",
+    "font": "{x} font",
+    "prop": "Property file",
+    "typed": "{x} file"
+  },
+  "grid": {
+    "view": "View",
+    "list": "List",
+    "grid": "Grid",
+    "panel": "Toggle details panel",
+    "folder": "Folder"
+  },
+  "pins": {
+    "title": "Pinned",
+    "off": "Unpinned"
   }
 }

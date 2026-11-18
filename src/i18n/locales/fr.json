@@ -240,5 +240,44 @@
     "bin": "Lisez les fichiers de propriétés .bin de League sans rien installer.",
     "cdn": "Des URL courtes et stables pour les illustrations de champions, les icônes et les données.",
     "docs": "Comment raw est organisé, et comment y faire des liens."
+  },
+  "details": {
+    "folder": "Ce dossier",
+    "file": "Fichier",
+    "pin": "Épingler",
+    "close": "Fermer le panneau",
+    "open": "Ouvrir le fichier brut",
+    "and": "{a} et {b}",
+    "updated": "Mis à jour {t}.",
+    "modified": "Modifié {t}.",
+    "hint": "Sélectionnez un fichier pour le prévisualiser et copier son lien.",
+    "link": "Lien",
+    "latest": "Toujours la dernière",
+    "patch": "Ce patch ({v})",
+    "latestHint": "Suit le dernier patch : le fichier peut donc changer.",
+    "patchHint": "Pointe toujours vers cette version exacte après le prochain patch.",
+    "cdn": "Aussi sur le CDN",
+    "details": "Détails",
+    "download": "Télécharger",
+    "bin": "Ouvrir dans la visionneuse BIN",
+    "objects": "objets dans ce fichier de propriétés",
+    "nopv": "Pas d'aperçu pour ce type de fichier",
+    "image": "Image {x}",
+    "audio": "Audio {x}",
+    "video": "Vidéo {x}",
+    "font": "Police {x}",
+    "prop": "Fichier de propriétés",
+    "typed": "Fichier {x}"
+  },
+  "grid": {
+    "view": "Affichage",
+    "list": "Liste",
+    "grid": "Grille",
+    "panel": "Afficher ou masquer le panneau de détails",
+    "folder": "Dossier"
+  },
+  "pins": {
+    "title": "Épinglés",
+    "off": "Désépinglé"
   }
 }

@@ -81,15 +81,30 @@ export default function theme(): Plugin {
         { minify: true, target: "es2019" },
       );
       const i18n: Record<string, string> = {};
+      // A namespace named after an island (src/islands/<name>/) holds strings only that lazy island
+      // renders: they go into a second, lazy file (CD.X) that core/islands.ts merges into CD.L
+      // before mounting, so the blocking dictionary stays small as islands add strings. Keys the
+      // shell or boot script reference (data-i, data-ia, "key") stay blocking.
+      const isl = new Set(readdirSync(join(SRC, "islands")));
+      const shell = files
+        .map((f) => readFileSync(join(SRC, f), "utf8"))
+        .join("\n");
+      const lazy = (k: string) =>
+        isl.has(k.split(".")[0]) &&
+        !new RegExp(`[=:"']${k.replace(/\./g, "\\.")}(?![\\w.])`).test(shell);
       for (const f of readdirSync(LOCALES).sort()) {
         const lang = basename(f, ".json");
         if (lang === "en") continue;
         const d = readLocale(lang);
         // keep only keys English has, so dead or misspelt keys never ship
         const L: Dict = {};
+        const X: Dict = {};
         for (const k of Object.keys(en))
-          if (d[k] && d[k] !== en[k]) L[k] = d[k];
-        const code = `(function(L){${noExport(tr.code)}})(${JSON.stringify(L)});\n`;
+          if (d[k] && d[k] !== en[k]) (lazy(k) ? X : L)[k] = d[k];
+        const xcode = `export default ${JSON.stringify(X)};\n`;
+        const xName = `v5/i18n/${lang}.x.${hash8(xcode)}.js`;
+        this.emitFile({ type: "asset", fileName: xName, source: xcode });
+        const code = `(function(L){${noExport(tr.code)}})(${JSON.stringify(L)});CD.X=${JSON.stringify(BASE + xName)};\n`;
         const fileName = `v5/i18n/${lang}.${hash8(code)}.js`;
         this.emitFile({ type: "asset", fileName, source: code });
         i18n[lang] = BASE + fileName;

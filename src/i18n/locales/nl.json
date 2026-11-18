@@ -240,5 +240,44 @@
     "bin": "Lees de .bin-eigenschapsbestanden van League zonder iets te installeren.",
     "cdn": "Korte, vaste URL's voor championart, iconen en data.",
     "docs": "Hoe raw is ingedeeld, en hoe je ernaar linkt."
+  },
+  "details": {
+    "folder": "Deze map",
+    "file": "Bestand",
+    "pin": "Vastzetten",
+    "close": "Paneel sluiten",
+    "open": "Ruw bestand openen",
+    "and": "{a} en {b}",
+    "updated": "Bijgewerkt {t}.",
+    "modified": "Gewijzigd {t}.",
+    "hint": "Selecteer een bestand om het te bekijken en de link te kopiëren.",
+    "link": "Link",
+    "latest": "Altijd nieuwste",
+    "patch": "Deze patch ({v})",
+    "latestHint": "Volgt de nieuwste patch, dus het bestand kan veranderen.",
+    "patchHint": "Blijft na de volgende patch naar precies deze versie wijzen.",
+    "cdn": "Ook op de CDN",
+    "details": "Details",
+    "download": "Downloaden",
+    "bin": "Openen in BIN-viewer",
+    "objects": "objecten in dit property-bestand",
+    "nopv": "Geen voorbeeld voor dit bestandstype",
+    "image": "{x}-afbeelding",
+    "audio": "{x}-audio",
+    "video": "{x}-video",
+    "font": "{x}-lettertype",
+    "prop": "Property-bestand",
+    "typed": "{x}-bestand"
+  },
+  "grid": {
+    "view": "Weergave",
+    "list": "Lijst",
+    "grid": "Raster",
+    "panel": "Detailpaneel tonen of verbergen",
+    "folder": "Map"
+  },
+  "pins": {
+    "title": "Vastgezet",
+    "off": "Losgemaakt"
   }
 }

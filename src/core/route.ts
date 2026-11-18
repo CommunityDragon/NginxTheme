@@ -5,7 +5,6 @@
 //
 //   URL                                                          view       island folder
 //   /latest/game/assets/characters/ahri/?bin=ahri.bin            bin        src/islands/bin
-//   /latest/...?view=grid                                        grid       src/islands/grid
 //   /latest/?view=cdn , /?view=docs                              cdn, docs  src/islands/cdn, docs
 //   /latest/plugins/rcp-be-lol-game-data/global/default/v1/champions/      champion
 //   /latest/plugins/rcp-be-lol-game-data/global/default/v1/perks.json lives in .../v1/; ?view=runes
@@ -13,6 +12,8 @@
 //   /latest/cdragon/tft/?view=tftplan                            tftplan
 //
 // An island registers for a view by exporting `view: "<name>"` from its meta.ts (see islands.ts).
+// ?view=grid / ?view=list are not views: boot.ts turns them into the html.gv display mode of the
+// plain listing (CD.vw stays ""), rendered by src/islands/grid.
 
 export const PATCH = /^(latest|pbe|\d+\.\d+)$/;
 

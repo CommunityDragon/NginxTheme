@@ -32,6 +32,8 @@ export default function mount({ CD }: IslandCtx) {
   body.className = "vl";
   body.style.position = "relative";
   tb.after(body);
+  // hook for the grid and details islands: the rows live here once the table body is emptied
+  Object.assign(body, { cd: { href, name, size, date } });
 
   let idx = href.map((_, i) => i);
   let rh = 38;

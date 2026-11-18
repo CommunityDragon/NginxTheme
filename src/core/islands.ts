@@ -36,11 +36,25 @@ const mods = import.meta.glob<Mount>("../islands/*/index.tsx", {
 const name = (p: string) => p.split("/")[2];
 
 const loaded = new Map<string, Promise<void>>();
+// non-English: island-only strings live in a lazy dictionary (CD.X, see theme-plugin.ts), fetched
+// alongside the first island chunk and merged into CD.L before any island mounts
+let lx: Promise<unknown> | undefined;
+const lazyDict = (CD: CDGlobal) => {
+  if (CD.X && CD.L && !lx)
+    lx = import(/* @vite-ignore */ CD.X)
+      .then((m: { default: Record<string, string> }) =>
+        Object.assign(CD.L as object, m.default),
+      )
+      .catch(() => {});
+  return lx;
+};
 export function load(n: string, ctx: IslandCtx): Promise<void> {
   let p = loaded.get(n);
   if (!p) {
     const imp = mods[`../islands/${n}/index.tsx`];
-    p = imp ? imp().then((mount) => mount(ctx)) : Promise.resolve();
+    p = imp
+      ? Promise.all([imp(), lazyDict(ctx.CD)]).then(([mount]) => mount(ctx))
+      : Promise.resolve();
     p.catch((e) => {
       loaded.delete(n);
       console.error(`[cd] island ${n}`, e);

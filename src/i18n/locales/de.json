@@ -240,5 +240,44 @@
     "bin": "Lies die .bin-Eigenschaftsdateien von League, ohne etwas zu installieren.",
     "cdn": "Kurze, stabile URLs für Champion-Artworks, Icons und Daten.",
     "docs": "Wie raw aufgebaut ist und wie du darauf verlinkst."
+  },
+  "details": {
+    "folder": "Dieser Ordner",
+    "file": "Datei",
+    "pin": "Anheften",
+    "close": "Bereich schließen",
+    "open": "Rohdatei öffnen",
+    "and": "{a} und {b}",
+    "updated": "Aktualisiert {t}.",
+    "modified": "Geändert {t}.",
+    "hint": "Wählen Sie eine Datei, um sie anzusehen und ihren Link zu kopieren.",
+    "link": "Link",
+    "latest": "Immer aktuell",
+    "patch": "Dieser Patch ({v})",
+    "latestHint": "Folgt dem neuesten Patch, die Datei kann sich also ändern.",
+    "patchHint": "Zeigt auch nach dem nächsten Patch auf genau diese Version.",
+    "cdn": "Auch im CDN",
+    "details": "Details",
+    "download": "Herunterladen",
+    "bin": "Im BIN-Viewer öffnen",
+    "objects": "Objekte in dieser Property-Datei",
+    "nopv": "Keine Vorschau für diesen Dateityp",
+    "image": "{x}-Bild",
+    "audio": "{x}-Audio",
+    "video": "{x}-Video",
+    "font": "{x}-Schrift",
+    "prop": "Property-Datei",
+    "typed": "{x}-Datei"
+  },
+  "grid": {
+    "view": "Ansicht",
+    "list": "Liste",
+    "grid": "Raster",
+    "panel": "Detailbereich ein-/ausblenden",
+    "folder": "Ordner"
+  },
+  "pins": {
+    "title": "Angeheftet",
+    "off": "Nicht mehr angeheftet"
   }
 }
