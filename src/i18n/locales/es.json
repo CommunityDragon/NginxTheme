@@ -219,5 +219,44 @@
     "location": "Ubicación",
     "recent": "Recientes",
     "more": "{n} más"
+  },
+  "details": {
+    "folder": "Esta carpeta",
+    "file": "Archivo",
+    "pin": "Fijar",
+    "close": "Cerrar panel",
+    "open": "Abrir archivo original",
+    "and": "{a} y {b}",
+    "updated": "Actualizado {t}.",
+    "modified": "Modificado {t}.",
+    "hint": "Selecciona un archivo para previsualizarlo y copiar su enlace.",
+    "link": "Enlace",
+    "latest": "Siempre la última",
+    "patch": "Este parche ({v})",
+    "latestHint": "Sigue el parche más reciente, así que el archivo puede cambiar.",
+    "patchHint": "Sigue apuntando a esta versión exacta tras el próximo parche.",
+    "cdn": "También en el CDN",
+    "details": "Detalles",
+    "download": "Descargar",
+    "bin": "Abrir en el visor BIN",
+    "objects": "objetos en este archivo de propiedades",
+    "nopv": "Sin vista previa para este tipo de archivo",
+    "image": "Imagen {x}",
+    "audio": "Audio {x}",
+    "video": "Vídeo {x}",
+    "font": "Fuente {x}",
+    "prop": "Archivo de propiedades",
+    "typed": "Archivo {x}"
+  },
+  "grid": {
+    "view": "Vista",
+    "list": "Lista",
+    "grid": "Cuadrícula",
+    "panel": "Mostrar u ocultar el panel de detalles",
+    "folder": "Carpeta"
+  },
+  "pins": {
+    "title": "Fijados",
+    "off": "Ya no está fijado"
   }
 }

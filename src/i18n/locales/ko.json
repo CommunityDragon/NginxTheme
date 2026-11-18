@@ -219,5 +219,44 @@
     "location": "위치",
     "recent": "최근",
     "more": "{n}개 더"
+  },
+  "details": {
+    "folder": "이 폴더",
+    "file": "파일",
+    "pin": "고정",
+    "close": "패널 닫기",
+    "open": "원본 파일 열기",
+    "and": "{a}, {b}",
+    "updated": "{t} 업데이트됨.",
+    "modified": "{t} 수정됨.",
+    "hint": "파일을 선택하면 미리 보고 링크를 복사할 수 있습니다.",
+    "link": "링크",
+    "latest": "항상 최신",
+    "patch": "이 패치({v})",
+    "latestHint": "최신 패치를 따르므로 파일이 바뀔 수 있습니다.",
+    "patchHint": "다음 패치 이후에도 이 버전을 그대로 가리킵니다.",
+    "cdn": "CDN에서도 제공",
+    "details": "세부 정보",
+    "download": "다운로드",
+    "bin": "BIN 뷰어에서 열기",
+    "objects": "이 속성 파일의 객체 수",
+    "nopv": "이 파일 형식은 미리 볼 수 없습니다",
+    "image": "{x} 이미지",
+    "audio": "{x} 오디오",
+    "video": "{x} 동영상",
+    "font": "{x} 글꼴",
+    "prop": "속성 파일",
+    "typed": "{x} 파일"
+  },
+  "grid": {
+    "view": "보기",
+    "list": "목록",
+    "grid": "격자",
+    "panel": "세부 정보 패널 전환",
+    "folder": "폴더"
+  },
+  "pins": {
+    "title": "고정됨",
+    "off": "고정 해제됨"
   }
 }
