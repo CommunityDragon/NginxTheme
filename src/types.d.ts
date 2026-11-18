@@ -1,0 +1,45 @@
+/** Page type: home hub, LoL landing (/latest/, /pbe/, /16.23/), coming-soon game, any folder */
+type PageType = "home" | "game" | "soon" | "dir";
+
+/** Set up synchronously by the inline boot script in <head>; shared by core and islands. */
+interface CDGlobal {
+  pt: PageType;
+  /** game key: lol | tft | val | lor */
+  g: string;
+  /** special view requested by the URL (?view=<name>, ?bin=<file> gives "bin"); "" for a plain listing */
+  vw: string;
+  lang: string;
+  /** decoded path segments of location.pathname */
+  seg: string[];
+  /** dictionary for non-English locales (flattened keys), set by the blocking i18n script */
+  L?: Record<string, string>;
+  /** translate with an English fallback */
+  t(k: string, en: string): string;
+  /** replace {name} placeholders */
+  f(s: string, v: Record<string, string | number>): string;
+  /** number of listing rows; `big` when the virtual list island takes over */
+  n: number;
+  big: boolean;
+  /** hero, crumbs, listing enhancers called by inline scripts in the shell */
+  h(): void;
+  c(): void;
+  /** fill [data-ver] elements from the cd.ver cache */
+  v(): void;
+  e(): void;
+  /** format an nginx listing date ("2026-Nov-18 07:24", UTC) for display */
+  dt(s: string): string;
+  s(): void;
+  /** i18n script hooks: re-observe, translate a subtree */
+  T?: () => void;
+  tr?: (root: ParentNode) => void;
+  /** localStorage helpers that never throw */
+  get(k: string): string | null;
+  set(k: string, v: string | null): void;
+}
+interface Window {
+  CD: CDGlobal;
+}
+declare module "virtual:cd-en" {
+  const en: Record<string, string>;
+  export default en;
+}

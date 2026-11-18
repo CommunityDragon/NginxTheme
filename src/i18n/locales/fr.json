@@ -5,7 +5,16 @@
   },
   "hero": {
     "title": "Accumulation de données depuis",
-    "subtitle": "Riot Games depuis 2017"
+    "subtitle": "Riot Games depuis 2017",
+    "hub": "Chaque fichier de chaque patch des jeux Riot que nous savons lire, extrait, converti et accessible par lien.",
+    "lol": "Chaque fichier de chaque patch de League, extrait, converti et accessible par lien.",
+    "tft": "Données de set, champions, traits et augments tirés du client de TFT. Bientôt disponible, avec les mêmes dossiers et liens que League.",
+    "val": "Agents, armes, cartes et cosmétiques. Bientôt disponible, avec les mêmes dossiers et liens que League.",
+    "lor": "Cartes, illustrations et données des régions. Bientôt disponible, avec les mêmes dossiers et liens que League.",
+    "follow": "Suivre sur GitHub",
+    "discord": "Rejoindre le Discord",
+    "until": "En attendant :",
+    "tftOld": "Fichiers TFT du client de League"
   },
   "navbar": {
     "home": "Accueil",
@@ -70,7 +79,10 @@
     "label": "Rechercher",
     "loading": "Chargement...",
     "local": "Local",
-    "global": "Global"
+    "global": "Global",
+    "hub": "Rechercher dans tous les jeux, ex. ahri.bin",
+    "game": "Rechercher des fichiers LoL, ex. ahri.bin",
+    "in": "Rechercher dans {scope}"
   },
   "breadcrumbs": {
     "toggleMenu": "Basculer le menu",
@@ -112,7 +124,19 @@
       "de": "Deutsch",
       "fr": "Français",
       "ko": "한국어"
-    }
+    },
+    "saved": "Enregistré dans ce navigateur. Les changements s'appliquent immédiatement.",
+    "theme": "Thème",
+    "density": "Densité des lignes",
+    "comfortable": "Confortable",
+    "compact": "Compacte",
+    "art": "Illustration d'en-tête",
+    "artDesc": "Afficher l'illustration derrière l'en-tête.",
+    "on": "Oui",
+    "off": "Non",
+    "close": "Fermer les paramètres",
+    "reset": "Rétablir les valeurs par défaut",
+    "reload": "La page se recharge pour changer de langue."
   },
   "accessibility": {
     "loading": "Chargement",
@@ -121,5 +145,79 @@
   },
   "errors": {
     "prefix": "Erreur:"
+  },
+  "games": {
+    "lol": "League of Legends",
+    "tft": "Teamfight Tactics",
+    "val": "VALORANT",
+    "lor": "Légendes de Runeterra",
+    "live": "Disponible",
+    "soon": "Bientôt",
+    "label": "Jeux"
+  },
+  "list": {
+    "parent": "Dossier parent",
+    "filter": "Filtrer ce dossier",
+    "folder": "dossier",
+    "folders": "dossiers",
+    "file": "fichier",
+    "files": "fichiers",
+    "of": "{n} sur {total}",
+    "copy": "Copier l'URL",
+    "copied": "Copié",
+    "json": "JSON",
+    "empty": "Aucun élément de ce dossier ne correspond.",
+    "root": "Tous les patchs",
+    "path": "Chemin"
+  },
+  "home": {
+    "links": "Comment fonctionnent les liens",
+    "linksLead": "Chaque fichier a une adresse stable. La partie après le domaine choisit la version du jeu que vous obtenez.",
+    "latest": "Suit le patch en ligne. Le lien reste valide, mais le fichier change à chaque patch.",
+    "pbe": "Suit le serveur de test, généralement un patch en avance.",
+    "patch": "Un patch précis, figé dès la sortie du suivant. Utilisez-le quand un fichier ne doit jamais changer.",
+    "plugins": "Données du client : champions, skins, objets et icônes, surtout en JSON.",
+    "game": "Données du jeu : fichiers de propriétés .bin, textures et modèles.",
+    "browse": "Parcourir League of Legends",
+    "channels": "Canaux",
+    "latestMeta": "Le patch en ligne",
+    "pbeMeta": "Le serveur de test",
+    "allMeta": "Tous les patchs conservés",
+    "popular": "Fichiers populaires",
+    "files": "Tous les dossiers"
+  },
+  "tools": {
+    "bin": "Visionneuse BIN",
+    "binDesc": "Lisez les fichiers de propriétés .bin et accédez aux ressources qu'ils utilisent.",
+    "cdn": "CDN",
+    "cdnDesc": "Des URL courtes pour les illustrations de champions, icônes et données.",
+    "docs": "Docs",
+    "docsDesc": "Le fonctionnement des dossiers, des patchs et des noms hachés.",
+    "hashes": "Hashes",
+    "hashesDesc": "Aidez à nommer les fichiers qui sont encore des hashes."
+  },
+  "footer": {
+    "blurb": "Les fichiers des jeux Riot, extraits et accessibles par lien depuis 2017. Créé et maintenu par des bénévoles.",
+    "tools": "Outils",
+    "community": "Communauté",
+    "legal": "CommunityDragon a été créé dans le cadre de la politique « Legal Jibber Jabber » de Riot Games, avec des ressources appartenant à Riot Games. Riot Games ne cautionne ni ne parraine ce projet."
+  },
+  "notice": {
+    "title": "Annonce",
+    "text": "Notre serveur actuel tourne depuis longtemps et commence à dater. Les disques sont en train de lâcher. Nous mettons le matériel à niveau, mais cela augmente aussi nos coûts.",
+    "text2": "Nous finançons CommunityDragon essentiellement de notre poche. Un soutien financier pour cette mise à niveau serait le bienvenu.",
+    "cta": "Soutenez-nous sur Patreon",
+    "dismiss": "Masquer pendant deux semaines"
+  },
+  "theme": {
+    "toggle": "Changer de thème",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre"
+  },
+  "side": {
+    "location": "Emplacement",
+    "recent": "Récents",
+    "more": "{n} de plus"
   }
 }

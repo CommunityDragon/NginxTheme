@@ -5,7 +5,16 @@
   },
   "hero": {
     "title": "Hoarding data from",
-    "subtitle": "Riot Games since 2017"
+    "subtitle": "Riot Games since 2017",
+    "hub": "Every file from every patch of the Riot games we can read, unpacked, converted and linkable.",
+    "lol": "Every file from every League patch, unpacked, converted and linkable.",
+    "tft": "Set data, champions, traits and augments from TFT's own client. Coming soon, with the same folders and links as League.",
+    "val": "Agents, weapons, maps and cosmetics. Coming soon, with the same folders and links as League.",
+    "lor": "Cards, card art and region data. Coming soon, with the same folders and links as League.",
+    "follow": "Follow on GitHub",
+    "discord": "Join the Discord",
+    "until": "Until then:",
+    "tftOld": "TFT files from League's client"
   },
   "navbar": {
     "home": "Home",
@@ -70,7 +79,10 @@
     "label": "Search",
     "loading": "Loading...",
     "local": "Local",
-    "global": "Global"
+    "global": "Global",
+    "hub": "Search every game, e.g. ahri.bin",
+    "game": "Search LoL files, e.g. ahri.bin",
+    "in": "Search in {scope}"
   },
   "breadcrumbs": {
     "toggleMenu": "Toggle menu",
@@ -111,7 +123,19 @@
       "de": "Deutsch",
       "fr": "Français",
       "ko": "한국어"
-    }
+    },
+    "saved": "Saved in this browser. Changes show right away.",
+    "theme": "Theme",
+    "density": "Row density",
+    "comfortable": "Comfortable",
+    "compact": "Compact",
+    "art": "Header art",
+    "artDesc": "Show the artwork behind the header.",
+    "on": "On",
+    "off": "Off",
+    "close": "Close settings",
+    "reset": "Reset to defaults",
+    "reload": "The page reloads to switch language."
   },
   "accessibility": {
     "loading": "Loading",
@@ -120,5 +144,79 @@
   },
   "errors": {
     "prefix": "Error:"
+  },
+  "games": {
+    "lol": "League of Legends",
+    "tft": "Teamfight Tactics",
+    "val": "VALORANT",
+    "lor": "Legends of Runeterra",
+    "live": "Live",
+    "soon": "Coming soon",
+    "label": "Games"
+  },
+  "list": {
+    "parent": "Parent folder",
+    "filter": "Filter this folder",
+    "folder": "folder",
+    "folders": "folders",
+    "file": "file",
+    "files": "files",
+    "of": "{n} of {total}",
+    "copy": "Copy URL",
+    "copied": "Copied",
+    "json": "JSON",
+    "empty": "Nothing in this folder matches.",
+    "root": "All patches",
+    "path": "Path"
+  },
+  "home": {
+    "links": "How links work",
+    "linksLead": "Every file has a stable address. The part after the domain picks which version of the game you get.",
+    "latest": "Follows the live patch. The link keeps working, but the file changes each patch.",
+    "pbe": "Follows the test server, usually one patch ahead.",
+    "patch": "One patch, frozen once the next one ships. Use it when a file must never change.",
+    "plugins": "Client data: champions, skins, items and icons, mostly JSON.",
+    "game": "Game data: .bin property files, textures and models.",
+    "browse": "Browse League of Legends",
+    "channels": "Channels",
+    "latestMeta": "The live patch",
+    "pbeMeta": "The test server",
+    "allMeta": "Every patch we kept",
+    "popular": "Popular files",
+    "files": "All folders"
+  },
+  "tools": {
+    "bin": "BIN viewer",
+    "binDesc": "Read .bin property files and jump to the assets they use.",
+    "cdn": "CDN",
+    "cdnDesc": "Short URLs for champion art, icons and data.",
+    "docs": "Docs",
+    "docsDesc": "How folders, patches and hashed names work.",
+    "hashes": "Hashes",
+    "hashesDesc": "Help name the files that are still hashes."
+  },
+  "footer": {
+    "blurb": "Files from Riot's games, unpacked and linkable since 2017. Built and kept running by volunteers.",
+    "tools": "Tools",
+    "community": "Community",
+    "legal": "CommunityDragon was created under Riot Games' \"Legal Jibber Jabber\" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project."
+  },
+  "notice": {
+    "title": "Notice",
+    "text": "Our current server has been running for a long time and is getting dated. We're noticing that the drives are dying. We're upgrading our server hardware, but this also increases our cost.",
+    "text2": "We've mainly been running CommunityDragon out on our own expense. We'd appreciate some financial support for the upgrade.",
+    "cta": "Support us on Patreon",
+    "dismiss": "Hide for two weeks"
+  },
+  "theme": {
+    "toggle": "Toggle theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "side": {
+    "location": "Location",
+    "recent": "Recent",
+    "more": "{n} more"
   }
 }

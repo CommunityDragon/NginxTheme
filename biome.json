@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!**/dist", "!!index.html"]
+    "includes": ["**", "!!**/dist", "!!index.html", "!!src/shell", "!!.github"]
   },
   "formatter": {
     "enabled": true,
@@ -23,11 +23,6 @@
       }
     }
   },
-  "css": {
-    "parser": {
-      "tailwindDirectives": true
-    }
-  },
   "javascript": {
     "formatter": {
       "quoteStyle": "double"
@@ -40,5 +35,28 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "css": {
+    "formatter": {
+      "enabled": false
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.css"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
+          },
+          "complexity": {
+            "noImportantStyles": "off"
+          },
+          "suspicious": {
+            "noDuplicateProperties": "off"
+          }
+        }
+      }
+    }
+  ]
 }

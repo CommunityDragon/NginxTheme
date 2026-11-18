@@ -5,7 +5,16 @@
   },
   "hero": {
     "title": "从以下公司收集数据",
-    "subtitle": "Riot Games 自 2017 年起"
+    "subtitle": "Riot Games 自 2017 年起",
+    "hub": "我们能读取的每款 Riot 游戏、每个版本的每个文件，均已解包、转换并可直接链接。",
+    "lol": "英雄联盟每个版本的每个文件，均已解包、转换并可直接链接。",
+    "tft": "来自云顶之弈客户端的赛季数据、英雄、羁绊和强化符文。即将推出，文件夹和链接与英雄联盟一致。",
+    "val": "特工、武器、地图和外观。即将推出，文件夹和链接与英雄联盟一致。",
+    "lor": "卡牌、卡图和地区数据。即将推出，文件夹和链接与英雄联盟一致。",
+    "follow": "在 GitHub 上关注",
+    "discord": "加入 Discord",
+    "until": "在此之前：",
+    "tftOld": "英雄联盟客户端中的云顶之弈文件"
   },
   "navbar": {
     "home": "主页",
@@ -70,7 +79,10 @@
     "label": "搜索",
     "loading": "加载中...",
     "local": "本地",
-    "global": "全局"
+    "global": "全局",
+    "hub": "搜索所有游戏，例如 ahri.bin",
+    "game": "搜索英雄联盟文件，例如 ahri.bin",
+    "in": "在 {scope} 中搜索"
   },
   "breadcrumbs": {
     "toggleMenu": "切换菜单",
@@ -112,7 +124,19 @@
       "de": "Deutsch",
       "fr": "Français",
       "ko": "한국어"
-    }
+    },
+    "saved": "保存在此浏览器中，更改立即生效。",
+    "theme": "主题",
+    "density": "行密度",
+    "comfortable": "宽松",
+    "compact": "紧凑",
+    "art": "页眉插图",
+    "artDesc": "在页眉后方显示插图。",
+    "on": "开",
+    "off": "关",
+    "close": "关闭设置",
+    "reset": "恢复默认设置",
+    "reload": "切换语言时页面会重新加载。"
   },
   "accessibility": {
     "loading": "加载中",
@@ -121,5 +145,79 @@
   },
   "errors": {
     "prefix": "错误："
+  },
+  "games": {
+    "lol": "英雄联盟",
+    "tft": "云顶之弈",
+    "val": "无畏契约",
+    "lor": "符文之地传说",
+    "live": "已上线",
+    "soon": "即将推出",
+    "label": "游戏"
+  },
+  "list": {
+    "parent": "上级文件夹",
+    "filter": "筛选此文件夹",
+    "folder": "文件夹",
+    "folders": "文件夹",
+    "file": "文件",
+    "files": "文件",
+    "of": "{n} / {total}",
+    "copy": "复制链接",
+    "copied": "已复制",
+    "json": "JSON",
+    "empty": "此文件夹中没有匹配项。",
+    "root": "所有版本",
+    "path": "路径"
+  },
+  "home": {
+    "links": "链接说明",
+    "linksLead": "每个文件都有固定地址。域名之后的部分决定你获取的游戏版本。",
+    "latest": "跟随正式服版本。链接始终有效，但文件会随每个版本更新。",
+    "pbe": "跟随测试服，通常领先一个版本。",
+    "patch": "单个版本，下一个版本发布后即冻结。需要文件永不变化时使用。",
+    "plugins": "客户端数据：英雄、皮肤、装备和图标，大多为 JSON。",
+    "game": "游戏数据：.bin 属性文件、贴图和模型。",
+    "browse": "浏览英雄联盟",
+    "channels": "渠道",
+    "latestMeta": "正式服版本",
+    "pbeMeta": "测试服",
+    "allMeta": "我们保留的所有版本",
+    "popular": "热门文件",
+    "files": "所有文件夹"
+  },
+  "tools": {
+    "bin": "BIN 查看器",
+    "binDesc": "读取 .bin 属性文件并跳转到其使用的资源。",
+    "cdn": "CDN",
+    "cdnDesc": "英雄原画、图标和数据的短链接。",
+    "docs": "文档",
+    "docsDesc": "文件夹、版本和哈希文件名的工作方式。",
+    "hashes": "哈希",
+    "hashesDesc": "帮助为仍是哈希名的文件命名。"
+  },
+  "footer": {
+    "blurb": "自 2017 年起解包并提供 Riot 游戏文件链接。由志愿者搭建和维护。",
+    "tools": "工具",
+    "community": "社区",
+    "legal": "CommunityDragon 依据 Riot Games 的“Legal Jibber Jabber”政策创建，使用了 Riot Games 拥有的素材。Riot Games 不认可也不赞助本项目。"
+  },
+  "notice": {
+    "title": "公告",
+    "text": "我们当前的服务器已运行多年，逐渐老化，硬盘也开始损坏。我们正在升级服务器硬件，但这也增加了成本。",
+    "text2": "CommunityDragon 主要由我们自费运营。如能为此次升级提供一些资助，我们将不胜感激。",
+    "cta": "在 Patreon 上支持我们",
+    "dismiss": "隐藏两周"
+  },
+  "theme": {
+    "toggle": "切换主题",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色"
+  },
+  "side": {
+    "location": "位置",
+    "recent": "最近",
+    "more": "还有 {n} 个"
   }
 }

@@ -5,7 +5,16 @@
   },
   "hero": {
     "title": "Daten sammeln von",
-    "subtitle": "Riot Games seit 2017"
+    "subtitle": "Riot Games seit 2017",
+    "hub": "Jede Datei aus jedem Patch der Riot-Spiele, die wir lesen können: entpackt, konvertiert und verlinkbar.",
+    "lol": "Jede Datei aus jedem League-Patch: entpackt, konvertiert und verlinkbar.",
+    "tft": "Set-Daten, Champions, Merkmale und Augments aus dem eigenen TFT-Client. Demnächst, mit denselben Ordnern und Links wie bei League.",
+    "val": "Agenten, Waffen, Karten und kosmetische Inhalte. Demnächst, mit denselben Ordnern und Links wie bei League.",
+    "lor": "Karten, Kartenartworks und Regionsdaten. Demnächst, mit denselben Ordnern und Links wie bei League.",
+    "follow": "Auf GitHub folgen",
+    "discord": "Discord beitreten",
+    "until": "Bis dahin:",
+    "tftOld": "TFT-Dateien aus dem League-Client"
   },
   "navbar": {
     "home": "Startseite",
@@ -70,7 +79,10 @@
     "label": "Suchen",
     "loading": "Wird geladen...",
     "local": "Lokal",
-    "global": "Global"
+    "global": "Global",
+    "hub": "Alle Spiele durchsuchen, z. B. ahri.bin",
+    "game": "LoL-Dateien durchsuchen, z. B. ahri.bin",
+    "in": "In {scope} suchen"
   },
   "breadcrumbs": {
     "toggleMenu": "Menü umschalten",
@@ -112,7 +124,19 @@
       "de": "Deutsch",
       "fr": "Français",
       "ko": "한국어"
-    }
+    },
+    "saved": "In diesem Browser gespeichert. Änderungen werden sofort übernommen.",
+    "theme": "Design",
+    "density": "Zeilendichte",
+    "comfortable": "Komfortabel",
+    "compact": "Kompakt",
+    "art": "Header-Bild",
+    "artDesc": "Das Artwork hinter dem Header anzeigen.",
+    "on": "An",
+    "off": "Aus",
+    "close": "Einstellungen schließen",
+    "reset": "Auf Standard zurücksetzen",
+    "reload": "Die Seite wird neu geladen, um die Sprache zu wechseln."
   },
   "accessibility": {
     "loading": "Wird geladen",
@@ -121,5 +145,79 @@
   },
   "errors": {
     "prefix": "Fehler:"
+  },
+  "games": {
+    "lol": "League of Legends",
+    "tft": "Teamfight Tactics",
+    "val": "VALORANT",
+    "lor": "Legends of Runeterra",
+    "live": "Live",
+    "soon": "Demnächst",
+    "label": "Spiele"
+  },
+  "list": {
+    "parent": "Übergeordneter Ordner",
+    "filter": "Diesen Ordner filtern",
+    "folder": "Ordner",
+    "folders": "Ordner",
+    "file": "Datei",
+    "files": "Dateien",
+    "of": "{n} von {total}",
+    "copy": "URL kopieren",
+    "copied": "Kopiert",
+    "json": "JSON",
+    "empty": "Nichts in diesem Ordner passt.",
+    "root": "Alle Patches",
+    "path": "Pfad"
+  },
+  "home": {
+    "links": "So funktionieren Links",
+    "linksLead": "Jede Datei hat eine feste Adresse. Der Teil nach der Domain bestimmt, welche Version des Spiels Sie erhalten.",
+    "latest": "Folgt dem Live-Patch. Der Link bleibt gültig, aber die Datei ändert sich mit jedem Patch.",
+    "pbe": "Folgt dem Testserver, meist einen Patch voraus.",
+    "patch": "Ein einzelner Patch, eingefroren sobald der nächste erscheint. Nutzen Sie ihn, wenn sich eine Datei nie ändern darf.",
+    "plugins": "Client-Daten: Champions, Skins, Gegenstände und Symbole, meist JSON.",
+    "game": "Spieldaten: .bin-Eigenschaftsdateien, Texturen und Modelle.",
+    "browse": "League of Legends durchsuchen",
+    "channels": "Kanäle",
+    "latestMeta": "Der Live-Patch",
+    "pbeMeta": "Der Testserver",
+    "allMeta": "Jeder Patch, den wir aufbewahrt haben",
+    "popular": "Beliebte Dateien",
+    "files": "Alle Ordner"
+  },
+  "tools": {
+    "bin": "BIN-Viewer",
+    "binDesc": "Lesen Sie .bin-Eigenschaftsdateien und springen Sie zu den verwendeten Assets.",
+    "cdn": "CDN",
+    "cdnDesc": "Kurze URLs für Champion-Artworks, Symbole und Daten.",
+    "docs": "Doku",
+    "docsDesc": "Wie Ordner, Patches und gehashte Namen funktionieren.",
+    "hashes": "Hashes",
+    "hashesDesc": "Helfen Sie, Dateien zu benennen, die noch Hashes sind."
+  },
+  "footer": {
+    "blurb": "Dateien aus Riots Spielen, entpackt und verlinkbar seit 2017. Von Freiwilligen gebaut und betrieben.",
+    "tools": "Werkzeuge",
+    "community": "Community",
+    "legal": "CommunityDragon wurde gemäß der Richtlinie „Legal Jibber Jabber“ von Riot Games mit Inhalten erstellt, die Riot Games gehören. Riot Games unterstützt oder sponsert dieses Projekt nicht."
+  },
+  "notice": {
+    "title": "Hinweis",
+    "text": "Unser aktueller Server läuft schon lange und ist in die Jahre gekommen. Die Festplatten fallen nach und nach aus. Wir rüsten die Hardware auf, doch das erhöht auch unsere Kosten.",
+    "text2": "Wir betreiben CommunityDragon größtenteils auf eigene Kosten. Über finanzielle Unterstützung für das Upgrade würden wir uns freuen.",
+    "cta": "Unterstützen Sie uns auf Patreon",
+    "dismiss": "Zwei Wochen ausblenden"
+  },
+  "theme": {
+    "toggle": "Design wechseln",
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "side": {
+    "location": "Ort",
+    "recent": "Zuletzt",
+    "more": "{n} weitere"
   }
 }

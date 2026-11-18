@@ -5,7 +5,16 @@
   },
   "hero": {
     "title": "Gegevens verzamelen van",
-    "subtitle": "Riot Games sinds 2017"
+    "subtitle": "Riot Games sinds 2017",
+    "hub": "Elk bestand uit elke patch van de Riot-games die we kunnen lezen, uitgepakt, omgezet en te linken.",
+    "lol": "Elk bestand uit elke League-patch, uitgepakt, omgezet en te linken.",
+    "tft": "Setdata, champions, traits en augments uit de eigen client van TFT. Binnenkort, met dezelfde mappen en links als League.",
+    "val": "Agents, wapens, maps en cosmetics. Binnenkort, met dezelfde mappen en links als League.",
+    "lor": "Kaarten, kaartartwork en regiodata. Binnenkort, met dezelfde mappen en links als League.",
+    "follow": "Volgen op GitHub",
+    "discord": "Word lid van de Discord",
+    "until": "Tot die tijd:",
+    "tftOld": "TFT-bestanden uit de League-client"
   },
   "navbar": {
     "home": "Home",
@@ -70,7 +79,10 @@
     "label": "Zoeken",
     "loading": "Laden...",
     "local": "Lokaal",
-    "global": "Globaal"
+    "global": "Globaal",
+    "hub": "Zoek in alle games, bijv. ahri.bin",
+    "game": "Zoek LoL-bestanden, bijv. ahri.bin",
+    "in": "Zoeken in {scope}"
   },
   "breadcrumbs": {
     "toggleMenu": "Menu in-/uitschakelen",
@@ -112,7 +124,19 @@
       "de": "Deutsch",
       "fr": "Français",
       "ko": "한국어"
-    }
+    },
+    "saved": "Opgeslagen in deze browser. Wijzigingen zijn direct zichtbaar.",
+    "theme": "Thema",
+    "density": "Rijdichtheid",
+    "comfortable": "Ruim",
+    "compact": "Compact",
+    "art": "Headerafbeelding",
+    "artDesc": "Toon de afbeelding achter de header.",
+    "on": "Aan",
+    "off": "Uit",
+    "close": "Instellingen sluiten",
+    "reset": "Standaardwaarden herstellen",
+    "reload": "De pagina wordt opnieuw geladen om van taal te wisselen."
   },
   "accessibility": {
     "loading": "Laden",
@@ -121,5 +145,79 @@
   },
   "errors": {
     "prefix": "Fout:"
+  },
+  "games": {
+    "lol": "League of Legends",
+    "tft": "Teamfight Tactics",
+    "val": "VALORANT",
+    "lor": "Legends of Runeterra",
+    "live": "Live",
+    "soon": "Binnenkort",
+    "label": "Games"
+  },
+  "list": {
+    "parent": "Bovenliggende map",
+    "filter": "Deze map filteren",
+    "folder": "map",
+    "folders": "mappen",
+    "file": "bestand",
+    "files": "bestanden",
+    "of": "{n} van {total}",
+    "copy": "URL kopiëren",
+    "copied": "Gekopieerd",
+    "json": "JSON",
+    "empty": "Niets in deze map komt overeen.",
+    "root": "Alle patches",
+    "path": "Pad"
+  },
+  "home": {
+    "links": "Zo werken links",
+    "linksLead": "Elk bestand heeft een vast adres. Het deel na het domein bepaalt welke versie van de game je krijgt.",
+    "latest": "Volgt de live-patch. De link blijft werken, maar het bestand verandert elke patch.",
+    "pbe": "Volgt de testserver, meestal één patch vooruit.",
+    "patch": "Eén patch, bevroren zodra de volgende uitkomt. Gebruik dit als een bestand nooit mag veranderen.",
+    "plugins": "Clientdata: champions, skins, items en iconen, vooral JSON.",
+    "game": "Gamedata: .bin-eigenschapbestanden, textures en modellen.",
+    "browse": "League of Legends verkennen",
+    "channels": "Kanalen",
+    "latestMeta": "De live-patch",
+    "pbeMeta": "De testserver",
+    "allMeta": "Elke patch die we bewaren",
+    "popular": "Populaire bestanden",
+    "files": "Alle mappen"
+  },
+  "tools": {
+    "bin": "BIN-viewer",
+    "binDesc": "Lees .bin-eigenschapbestanden en spring naar de assets die ze gebruiken.",
+    "cdn": "CDN",
+    "cdnDesc": "Korte URL's voor championartwork, iconen en data.",
+    "docs": "Docs",
+    "docsDesc": "Hoe mappen, patches en gehashte namen werken.",
+    "hashes": "Hashes",
+    "hashesDesc": "Help bestanden te benoemen die nog hashes zijn."
+  },
+  "footer": {
+    "blurb": "Bestanden uit de games van Riot, uitgepakt en te linken sinds 2017. Gebouwd en draaiende gehouden door vrijwilligers.",
+    "tools": "Tools",
+    "community": "Community",
+    "legal": "CommunityDragon is gemaakt onder het \"Legal Jibber Jabber\"-beleid van Riot Games met assets die eigendom zijn van Riot Games. Riot Games onderschrijft of sponsort dit project niet."
+  },
+  "notice": {
+    "title": "Mededeling",
+    "text": "Onze huidige server draait al lang en raakt verouderd. We merken dat de schijven het begeven. We vernieuwen de serverhardware, maar dat verhoogt ook onze kosten.",
+    "text2": "We betalen CommunityDragon grotendeels uit eigen zak. Financiële steun voor de upgrade wordt zeer gewaardeerd.",
+    "cta": "Steun ons op Patreon",
+    "dismiss": "Twee weken verbergen"
+  },
+  "theme": {
+    "toggle": "Thema wisselen",
+    "system": "Systeem",
+    "light": "Licht",
+    "dark": "Donker"
+  },
+  "side": {
+    "location": "Locatie",
+    "recent": "Recent",
+    "more": "{n} meer"
   }
 }
