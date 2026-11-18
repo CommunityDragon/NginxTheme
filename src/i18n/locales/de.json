@@ -279,5 +279,77 @@
   "pins": {
     "title": "Angeheftet",
     "off": "Nicht mehr angeheftet"
+  },
+  "champion": {
+    "files": "Dateien",
+    "err": "{f} konnte nicht geladen werden ({s}).",
+    "plain": "Einfache Ordneransicht öffnen",
+    "title": "Champions",
+    "sub": "{n} Champions, gelesen aus champion-summary.json",
+    "filter": "Champions filtern",
+    "pick": "Wähle einen Champion, um Skins, Fähigkeiten und Sprachausgaben zu sehen.",
+    "skins": "Skin {n} von {total}",
+    "skinsDir": "Skins",
+    "abil": "Fähigkeiten",
+    "stats": "Werte",
+    "voice": "Stimme",
+    "dmg": "Schaden",
+    "tough": "Robustheit",
+    "cc": "Kontrolle",
+    "mob": "Mobilität",
+    "util": "Nutzen",
+    "diff": "Schwierigkeit",
+    "vPick": "Auswahl",
+    "vBan": "Bann",
+    "vSfx": "Soundeffekt",
+    "play": "Abspielen",
+    "role": {
+      "assassin": "Assassine",
+      "fighter": "Kämpfer",
+      "mage": "Magier",
+      "marksman": "Schütze",
+      "support": "Unterstützer",
+      "tank": "Tank"
+    }
+  },
+  "runes": {
+    "title": "Runen",
+    "sub": "Runenpfade, gelesen aus perkstyles.json"
+  },
+  "emblem": {
+    "title": "Ranglisten-Embleme",
+    "sub": "{n} Ränge in diesem Ordner",
+    "wings": "Animierte Flügel aus videos/ranked/",
+    "none": "Keine Emblem-Bilder in diesem Ordner.",
+    "tier": {
+      "iron": "Eisen",
+      "bronze": "Bronze",
+      "silver": "Silber",
+      "gold": "Gold",
+      "platinum": "Platin",
+      "emerald": "Smaragd",
+      "diamond": "Diamant",
+      "master": "Meister",
+      "grandmaster": "Großmeister",
+      "challenger": "Herausforderer"
+    }
+  },
+  "tftplan": {
+    "title": "Teamplaner",
+    "sub": "Set {n}: Einheiten und Merkmale, gelesen aus {f}",
+    "all": "Alle",
+    "count": "{n} / 10 Einheiten",
+    "clear": "Leeren",
+    "full": "Ein Team hat höchstens 10 Einheiten",
+    "hint": "Wähle Einheiten, um zu sehen, welche Merkmale aktiv werden.",
+    "off": "Inaktiv",
+    "gold": "{n} Gold",
+    "style": {
+      "1": "Bronze",
+      "3": "Silber",
+      "4": "Einzigartig",
+      "5": "Gold",
+      "6": "Prismatisch"
+    }
   }
 }

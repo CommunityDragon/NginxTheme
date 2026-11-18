@@ -279,5 +279,77 @@
   "pins": {
     "title": "Épinglés",
     "off": "Désépinglé"
+  },
+  "champion": {
+    "files": "Fichiers",
+    "err": "Impossible de charger {f} ({s}).",
+    "plain": "Ouvrir la liste simple du dossier",
+    "title": "Champions",
+    "sub": "{n} champions, lus depuis champion-summary.json",
+    "filter": "Filtrer les champions",
+    "pick": "Choisissez un champion pour voir ses skins, compétences et répliques.",
+    "skins": "Skin {n} sur {total}",
+    "skinsDir": "Skins",
+    "abil": "Compétences",
+    "stats": "Statistiques",
+    "voice": "Voix",
+    "dmg": "Dégâts",
+    "tough": "Robustesse",
+    "cc": "Contrôle",
+    "mob": "Mobilité",
+    "util": "Utilité",
+    "diff": "Difficulté",
+    "vPick": "Sélection",
+    "vBan": "Bannissement",
+    "vSfx": "Effet sonore",
+    "play": "Lire",
+    "role": {
+      "assassin": "Assassin",
+      "fighter": "Combattant",
+      "mage": "Mage",
+      "marksman": "Tireur",
+      "support": "Support",
+      "tank": "Tank"
+    }
+  },
+  "runes": {
+    "title": "Runes",
+    "sub": "Voies de runes, lues depuis perkstyles.json"
+  },
+  "emblem": {
+    "title": "Emblèmes classés",
+    "sub": "{n} rangs dans ce dossier",
+    "wings": "Ailes animées issues de videos/ranked/",
+    "none": "Aucune image d'emblème dans ce dossier.",
+    "tier": {
+      "iron": "Fer",
+      "bronze": "Bronze",
+      "silver": "Argent",
+      "gold": "Or",
+      "platinum": "Platine",
+      "emerald": "Émeraude",
+      "diamond": "Diamant",
+      "master": "Maître",
+      "grandmaster": "Grand Maître",
+      "challenger": "Challenger"
+    }
+  },
+  "tftplan": {
+    "title": "Planificateur d'équipe",
+    "sub": "Unités et traits du set {n}, lus depuis {f}",
+    "all": "Toutes",
+    "count": "{n} / 10 unités",
+    "clear": "Vider",
+    "full": "Une équipe compte 10 unités au plus",
+    "hint": "Choisissez des unités pour voir quels traits s'activent.",
+    "off": "Inactif",
+    "gold": "{n} PO",
+    "style": {
+      "1": "Bronze",
+      "3": "Argent",
+      "4": "Unique",
+      "5": "Or",
+      "6": "Prismatique"
+    }
   }
 }

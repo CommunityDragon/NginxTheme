@@ -279,5 +279,77 @@
   "pins": {
     "title": "已固定",
     "off": "已取消固定"
+  },
+  "champion": {
+    "files": "文件",
+    "err": "无法加载 {f}（{s}）。",
+    "plain": "打开普通文件夹列表",
+    "title": "英雄",
+    "sub": "{n} 位英雄，读取自 champion-summary.json",
+    "filter": "筛选英雄",
+    "pick": "选择一位英雄，查看皮肤、技能和语音。",
+    "skins": "第 {n} 款，共 {total} 款皮肤",
+    "skinsDir": "皮肤",
+    "abil": "技能",
+    "stats": "属性",
+    "voice": "语音",
+    "dmg": "伤害",
+    "tough": "坚韧",
+    "cc": "控制",
+    "mob": "机动",
+    "util": "功能",
+    "diff": "难度",
+    "vPick": "选用",
+    "vBan": "禁用",
+    "vSfx": "音效",
+    "play": "播放",
+    "role": {
+      "assassin": "刺客",
+      "fighter": "战士",
+      "mage": "法师",
+      "marksman": "射手",
+      "support": "辅助",
+      "tank": "坦克"
+    }
+  },
+  "runes": {
+    "title": "符文",
+    "sub": "符文系，读取自 perkstyles.json"
+  },
+  "emblem": {
+    "title": "排位徽章",
+    "sub": "此文件夹中有 {n} 个段位",
+    "wings": "来自 videos/ranked/ 的动态羽翼",
+    "none": "此文件夹中没有徽章图片。",
+    "tier": {
+      "iron": "坚韧黑铁",
+      "bronze": "英勇黄铜",
+      "silver": "不屈白银",
+      "gold": "荣耀黄金",
+      "platinum": "华贵铂金",
+      "emerald": "流光翡翠",
+      "diamond": "璀璨钻石",
+      "master": "超凡大师",
+      "grandmaster": "傲世宗师",
+      "challenger": "最强王者"
+    }
+  },
+  "tftplan": {
+    "title": "阵容规划",
+    "sub": "第 {n} 赛季的弈子和羁绊，读取自 {f}",
+    "all": "全部",
+    "count": "{n} / 10 个弈子",
+    "clear": "清空",
+    "full": "一支阵容最多 10 个弈子",
+    "hint": "选择弈子，查看会激活哪些羁绊。",
+    "off": "未激活",
+    "gold": "{n} 金币",
+    "style": {
+      "1": "青铜",
+      "3": "白银",
+      "4": "独特",
+      "5": "黄金",
+      "6": "棱彩"
+    }
   }
 }

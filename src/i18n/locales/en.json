@@ -278,5 +278,77 @@
   "pins": {
     "title": "Pinned",
     "off": "Unpinned"
+  },
+  "champion": {
+    "files": "Files",
+    "err": "Couldn't load {f} ({s}).",
+    "plain": "Open the plain folder listing",
+    "title": "Champions",
+    "sub": "{n} champions, read from champion-summary.json",
+    "filter": "Filter champions",
+    "pick": "Pick a champion to see skins, abilities and voice lines.",
+    "skins": "{n} of {total} skins",
+    "skinsDir": "Skins",
+    "abil": "Abilities",
+    "stats": "Stats",
+    "voice": "Voice",
+    "dmg": "Damage",
+    "tough": "Toughness",
+    "cc": "Control",
+    "mob": "Mobility",
+    "util": "Utility",
+    "diff": "Difficulty",
+    "vPick": "Pick",
+    "vBan": "Ban",
+    "vSfx": "Sound effect",
+    "play": "Play",
+    "role": {
+      "assassin": "Assassin",
+      "fighter": "Fighter",
+      "mage": "Mage",
+      "marksman": "Marksman",
+      "support": "Support",
+      "tank": "Tank"
+    }
+  },
+  "runes": {
+    "title": "Runes",
+    "sub": "Rune paths, read from perkstyles.json"
+  },
+  "emblem": {
+    "title": "Ranked emblems",
+    "sub": "{n} tiers in this folder",
+    "wings": "Animated wings from videos/ranked/",
+    "none": "No emblem images in this folder.",
+    "tier": {
+      "iron": "Iron",
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum",
+      "emerald": "Emerald",
+      "diamond": "Diamond",
+      "master": "Master",
+      "grandmaster": "Grandmaster",
+      "challenger": "Challenger"
+    }
+  },
+  "tftplan": {
+    "title": "Team planner",
+    "sub": "Set {n} units and traits, read from {f}",
+    "all": "All",
+    "count": "{n} / 10 units",
+    "clear": "Clear",
+    "full": "A team holds 10 units",
+    "hint": "Pick units to see which traits turn on.",
+    "off": "Inactive",
+    "gold": "{n} gold",
+    "style": {
+      "1": "Bronze",
+      "3": "Silver",
+      "4": "Unique",
+      "5": "Gold",
+      "6": "Prismatic"
+    }
   }
 }

@@ -1,0 +1,14 @@
+/* ranked emblem view: the mock's stage and tier ladder, capped so it stays a preview */
+.emw{max-width:560px}
+.ems{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/11;background:radial-gradient(60% 60% at 50% 45%,color-mix(in srgb,var(--g) 22%,transparent),transparent 70%),#06060a;box-shadow:var(--edge);display:grid;place-items:center}
+.ems video,.ems img{position:absolute;inset:0;margin:auto;object-fit:contain;display:block}
+.ems img{width:100%;height:100%;transform:translateY(6%) scale(1.85)}
+.ems video{height:128%;width:auto;top:0;mix-blend-mode:screen;opacity:.95;transform:translateY(4%)}
+.emt{position:absolute;z-index:1;left:12px;top:10px;color:#fff;font-weight:700;font-size:15px;letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.emt small{display:block;font-weight:500;font-size:11.5px;color:rgba(255,255,255,.6)}
+.emlad{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:8px}
+.emlad button{padding:4px 0;border-radius:8px;opacity:.5;transition:opacity .15s}
+.emlad button:hover{opacity:.85;background:var(--hover)}
+.emlad button.on{opacity:1;background:var(--hover-2)}
+.emlad img{width:100%;max-width:26px;aspect-ratio:1;object-fit:contain;display:block;margin:0 auto}
+.emw .lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}

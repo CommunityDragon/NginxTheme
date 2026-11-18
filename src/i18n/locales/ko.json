@@ -279,5 +279,77 @@
   "pins": {
     "title": "고정됨",
     "off": "고정 해제됨"
+  },
+  "champion": {
+    "files": "파일",
+    "err": "{f}을(를) 불러오지 못했습니다 ({s}).",
+    "plain": "기본 폴더 목록 열기",
+    "title": "챔피언",
+    "sub": "champion-summary.json에서 읽은 챔피언 {n}명",
+    "filter": "챔피언 필터",
+    "pick": "챔피언을 선택하면 스킨, 스킬, 대사를 볼 수 있습니다.",
+    "skins": "스킨 {total}개 중 {n}번째",
+    "skinsDir": "스킨",
+    "abil": "스킬",
+    "stats": "능력치",
+    "voice": "음성",
+    "dmg": "피해량",
+    "tough": "내구력",
+    "cc": "군중 제어",
+    "mob": "기동성",
+    "util": "유틸리티",
+    "diff": "난이도",
+    "vPick": "선택",
+    "vBan": "금지",
+    "vSfx": "효과음",
+    "play": "재생",
+    "role": {
+      "assassin": "암살자",
+      "fighter": "전사",
+      "mage": "마법사",
+      "marksman": "원거리 딜러",
+      "support": "서포터",
+      "tank": "탱커"
+    }
+  },
+  "runes": {
+    "title": "룬",
+    "sub": "perkstyles.json에서 읽은 룬 경로"
+  },
+  "emblem": {
+    "title": "랭크 엠블럼",
+    "sub": "이 폴더의 티어 {n}개",
+    "wings": "videos/ranked/의 애니메이션 날개",
+    "none": "이 폴더에 엠블럼 이미지가 없습니다.",
+    "tier": {
+      "iron": "아이언",
+      "bronze": "브론즈",
+      "silver": "실버",
+      "gold": "골드",
+      "platinum": "플래티넘",
+      "emerald": "에메랄드",
+      "diamond": "다이아몬드",
+      "master": "마스터",
+      "grandmaster": "그랜드마스터",
+      "challenger": "챌린저"
+    }
+  },
+  "tftplan": {
+    "title": "팀 플래너",
+    "sub": "{f}에서 읽은 시즌 {n} 유닛과 특성",
+    "all": "전체",
+    "count": "유닛 {n} / 10",
+    "clear": "비우기",
+    "full": "팀에는 유닛을 10개까지 넣을 수 있습니다",
+    "hint": "유닛을 선택하면 활성화되는 특성을 볼 수 있습니다.",
+    "off": "비활성",
+    "gold": "{n}골드",
+    "style": {
+      "1": "브론즈",
+      "3": "실버",
+      "4": "고유",
+      "5": "골드",
+      "6": "프리즘"
+    }
   }
 }

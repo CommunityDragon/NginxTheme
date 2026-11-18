@@ -1,0 +1,37 @@
+/* runes view: the mock's rune tree (.rw) with the selected rune's full text beside it */
+.rv{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:16px;align-items:start}
+.rw{border-radius:16px;padding:12px;background:var(--glass-in);box-shadow:var(--edge)}
+.dark .rw{background:radial-gradient(90% 60% at 50% 0%,color-mix(in srgb,var(--sc) 20%,transparent),transparent 70%),var(--glass-in)}
+.rst{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.rst button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 0 6px;border-radius:10px;font-size:11px;font-weight:600;color:var(--muted);min-width:0}
+.rst button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rst button img{width:26px;height:26px;filter:grayscale(1) brightness(1.4);opacity:.55}
+.rst button:hover{background:var(--hover)}
+.rst button.on{background:color-mix(in srgb,var(--sc) 16%,transparent);color:var(--fg)}
+.rst button.on img{filter:none;opacity:1}
+.rtip{margin:8px 0 6px;text-align:center;color:var(--muted);font-size:12.5px}
+.rrow{display:flex;justify-content:center;gap:16px;padding:7px 0}
+.rrow.keys{gap:12px;padding-bottom:10px;border-bottom:1px solid var(--hover-2);margin-bottom:4px}
+.rn{width:36px;height:36px;border-radius:50%;padding:3px;background:rgba(0,0,0,.35);transition:transform .15s}
+.rn.key{width:54px;height:54px;padding:2px;background:none}
+.rn img{width:100%;height:100%;display:block;filter:grayscale(1);opacity:.45;transition:.15s}
+.rn:hover img{opacity:.8}
+.rn.on{box-shadow:0 0 0 2px var(--sc)}
+.rn.key.on{box-shadow:none}
+.rn.on img{filter:none;opacity:1}
+.rn.key.on img{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--sc) 70%,transparent))}
+.rsel{padding:12px 14px;border-radius:12px;background:var(--hover);font-size:13px;line-height:1.45;min-width:0}
+.rsel .rh{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.rsel .rh img{width:48px;height:48px;flex:none}
+.rsel .rh b{display:block;font-size:15px;color:var(--sc)}
+.rsel .rh span{color:var(--faint);font-size:12px}
+html:not(.dark) .rsel .rh b{color:color-mix(in srgb,var(--sc) 60%,#000)}
+.rsel p{margin:4px 0 0;color:var(--muted);white-space:pre-line}
+.rsel .rsd{color:var(--fg)}
+.rsel .lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+@media (max-width:860px){.rv{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .rw{padding:10px 8px}
+  .rst{gap:0}
+  .rst button{font-size:10.5px;letter-spacing:-.02em}
+}
