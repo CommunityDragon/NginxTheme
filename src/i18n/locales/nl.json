@@ -219,5 +219,77 @@
     "location": "Locatie",
     "recent": "Recent",
     "more": "{n} meer"
+  },
+  "champion": {
+    "files": "Bestanden",
+    "err": "{f} kon niet worden geladen ({s}).",
+    "plain": "Open de gewone mapweergave",
+    "title": "Champions",
+    "sub": "{n} champions, gelezen uit champion-summary.json",
+    "filter": "Champions filteren",
+    "pick": "Kies een champion om skins, vaardigheden en voicelines te zien.",
+    "skins": "Skin {n} van {total}",
+    "skinsDir": "Skins",
+    "abil": "Vaardigheden",
+    "stats": "Statistieken",
+    "voice": "Stem",
+    "dmg": "Schade",
+    "tough": "Taaiheid",
+    "cc": "Controle",
+    "mob": "Mobiliteit",
+    "util": "Nut",
+    "diff": "Moeilijkheid",
+    "vPick": "Keuze",
+    "vBan": "Ban",
+    "vSfx": "Geluidseffect",
+    "play": "Afspelen",
+    "role": {
+      "assassin": "Sluipmoordenaar",
+      "fighter": "Vechter",
+      "mage": "Magiër",
+      "marksman": "Schutter",
+      "support": "Support",
+      "tank": "Tank"
+    }
+  },
+  "runes": {
+    "title": "Runes",
+    "sub": "Runepaden, gelezen uit perkstyles.json"
+  },
+  "emblem": {
+    "title": "Ranked-emblemen",
+    "sub": "{n} rangen in deze map",
+    "wings": "Geanimeerde vleugels uit videos/ranked/",
+    "none": "Geen emblemen in deze map.",
+    "tier": {
+      "iron": "IJzer",
+      "bronze": "Brons",
+      "silver": "Zilver",
+      "gold": "Goud",
+      "platinum": "Platina",
+      "emerald": "Smaragd",
+      "diamond": "Diamant",
+      "master": "Meester",
+      "grandmaster": "Grootmeester",
+      "challenger": "Challenger"
+    }
+  },
+  "tftplan": {
+    "title": "Teamplanner",
+    "sub": "Eenheden en traits van set {n}, gelezen uit {f}",
+    "all": "Alle",
+    "count": "{n} / 10 eenheden",
+    "clear": "Wissen",
+    "full": "Een team heeft maximaal 10 eenheden",
+    "hint": "Kies eenheden om te zien welke traits actief worden.",
+    "off": "Inactief",
+    "gold": "{n} goud",
+    "style": {
+      "1": "Brons",
+      "3": "Zilver",
+      "4": "Uniek",
+      "5": "Goud",
+      "6": "Prismatisch"
+    }
   }
 }

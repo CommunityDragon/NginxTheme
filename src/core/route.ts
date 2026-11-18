@@ -10,7 +10,8 @@
 //   /latest/plugins/rcp-be-lol-game-data/global/default/v1/champions/      champion
 //   /latest/plugins/rcp-be-lol-game-data/global/default/v1/perks.json lives in .../v1/; ?view=runes
 //   /latest/game/assets/loadouts/summoneremblems/                emblem
-//   /latest/cdragon/tft/?view=tftplan                            tftplan
+//   /latest/plugins/rcp-fe-lol-static-assets/global/default/ranked-emblem/ emblem
+//   /latest/cdragon/tft/ (or ?view=tftplan anywhere)             tftplan
 //
 // An island registers for a view by exporting `view: "<name>"` from its meta.ts (see islands.ts).
 
@@ -23,6 +24,11 @@ const PATHS: [RegExp, string][] = [
     "champion",
   ],
   [/^game\/assets\/loadouts\/summoneremblems\/$/, "emblem"],
+  [
+    /^plugins\/rcp-fe-lol-static-assets\/global\/[^/]+\/ranked-emblem\/$/,
+    "emblem",
+  ],
+  [/^cdragon\/tft\/$/, "tftplan"],
 ];
 
 export interface Route {

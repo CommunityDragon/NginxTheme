@@ -219,5 +219,77 @@
     "location": "Ubicación",
     "recent": "Recientes",
     "more": "{n} más"
+  },
+  "champion": {
+    "files": "Archivos",
+    "err": "No se pudo cargar {f} ({s}).",
+    "plain": "Abrir el listado simple de la carpeta",
+    "title": "Campeones",
+    "sub": "{n} campeones, leídos de champion-summary.json",
+    "filter": "Filtrar campeones",
+    "pick": "Elige un campeón para ver sus aspectos, habilidades y voces.",
+    "skins": "Aspecto {n} de {total}",
+    "skinsDir": "Aspectos",
+    "abil": "Habilidades",
+    "stats": "Estadísticas",
+    "voice": "Voz",
+    "dmg": "Daño",
+    "tough": "Resistencia",
+    "cc": "Control",
+    "mob": "Movilidad",
+    "util": "Utilidad",
+    "diff": "Dificultad",
+    "vPick": "Selección",
+    "vBan": "Bloqueo",
+    "vSfx": "Efecto de sonido",
+    "play": "Reproducir",
+    "role": {
+      "assassin": "Asesino",
+      "fighter": "Luchador",
+      "mage": "Mago",
+      "marksman": "Tirador",
+      "support": "Soporte",
+      "tank": "Tanque"
+    }
+  },
+  "runes": {
+    "title": "Runas",
+    "sub": "Caminos de runas, leídos de perkstyles.json"
+  },
+  "emblem": {
+    "title": "Emblemas de clasificatoria",
+    "sub": "{n} divisiones en esta carpeta",
+    "wings": "Alas animadas de videos/ranked/",
+    "none": "No hay imágenes de emblemas en esta carpeta.",
+    "tier": {
+      "iron": "Hierro",
+      "bronze": "Bronce",
+      "silver": "Plata",
+      "gold": "Oro",
+      "platinum": "Platino",
+      "emerald": "Esmeralda",
+      "diamond": "Diamante",
+      "master": "Maestro",
+      "grandmaster": "Gran Maestro",
+      "challenger": "Retador"
+    }
+  },
+  "tftplan": {
+    "title": "Planificador de equipo",
+    "sub": "Unidades y rasgos del set {n}, leídos de {f}",
+    "all": "Todas",
+    "count": "{n} / 10 unidades",
+    "clear": "Vaciar",
+    "full": "Un equipo admite 10 unidades",
+    "hint": "Elige unidades para ver qué rasgos se activan.",
+    "off": "Inactivo",
+    "gold": "{n} de oro",
+    "style": {
+      "1": "Bronce",
+      "3": "Plata",
+      "4": "Único",
+      "5": "Oro",
+      "6": "Prismático"
+    }
   }
 }

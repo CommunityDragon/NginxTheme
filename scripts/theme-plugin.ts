@@ -15,6 +15,9 @@ const BASE = "/.theme/";
 /** namespaces from the old React app that v5 no longer renders */
 const DEAD =
   /^(binViewer|tabs|common|errors|fileExplorer\.(processing|searching)|breadcrumbs|accessibility|settings\.(visual|description))\b/;
+/** namespaces the game-data view islands load themselves (champion/kit.tsx words()), so they stay
+ *  out of the blocking dictionaries and the shared English chunk */
+const LAZY = /^(champion|runes|emblem|tftplan)\./;
 export const EN_ID = "virtual:cd-en";
 
 type Dict = Record<string, string>;
@@ -22,7 +25,7 @@ const flat = (o: Record<string, unknown>, p = "", out: Dict = {}): Dict => {
   for (const [k, v] of Object.entries(o)) {
     if (v && typeof v === "object")
       flat(v as Record<string, unknown>, `${p}${k}.`, out);
-    else if (!DEAD.test(p + k)) out[p + k] = String(v);
+    else if (!DEAD.test(p + k) && !LAZY.test(p + k)) out[p + k] = String(v);
   }
   return out;
 };
