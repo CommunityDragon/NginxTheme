@@ -7,9 +7,16 @@
 .nm.nms,.nm.nme{opacity:0;transform:scale(.9)}
 .nm.nme{transition-duration:.15s;transition-timing-function:ease}
 .ni,.ni .nm,.ni .popv{transition:none!important}
-.nm .popv{position:absolute;top:0;left:0;width:max-content;max-width:min(340px,calc(100vw - 16px));max-height:none;overflow:visible;border-radius:0;transition:opacity .35s var(--nmz),transform .35s var(--nmz)}
+.nm .popv{position:absolute;top:0;left:0;width:max-content;max-width:calc(100vw - 16px);max-height:none;overflow:visible;border-radius:0;transition:opacity .35s var(--nmz),transform .35s var(--nmz)}
 .nm .popv.nmi,.nm .popv.nmo{opacity:0;transform:translateX(var(--nx))}
 .nm .popv.nmo{pointer-events:none}
+/* panel layout after shadcn's navbar: no heading, Projects/Links 400px, two columns of 500px from md,
+   600px from lg; Games is two columns sized to its items */
+.nm :is(#gpop,#ppop,#lpop):not([hidden]){display:grid;gap:4px}
+.nm :is(#ppop,#lpop){width:400px}
+.nm .popv small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media (min-width:768px){.nm :is(#gpop,#ppop,#lpop){grid-template-columns:1fr 1fr}.nm :is(#ppop,#lpop){width:500px}}
+@media (min-width:1024px){.nm :is(#ppop,#lpop){width:600px}}
 /* triggers: open state + chevron (aria-expanded is only set once this island runs) */
 .gsel[aria-expanded=true]{background:rgba(255,255,255,.12)}
 .navlink[aria-expanded=true]{background:rgba(255,255,255,.14);opacity:1}

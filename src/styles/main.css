@@ -116,7 +116,6 @@ html:not(.dark) #nav.solid .logo .c{display:block}
 .popv a .tx small{color:var(--muted);font-size:12px;font-weight:400}
 .popv a .gi{width:34px;height:34px}
 .popv a .v{margin-left:auto;padding-left:16px;color:var(--muted);font-size:12.5px;font-weight:450}
-.popv .gap{height:6px}
 .g-lol #gpop [data-g="lol"],.g-tft #gpop [data-g="tft"],.g-val #gpop [data-g="val"],.g-lor #gpop [data-g="lor"]{background:var(--hover-2)}
 
 /* ==== hero: art fades into the page, content overlaps its bottom ==== */

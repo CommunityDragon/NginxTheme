@@ -31,7 +31,7 @@
       },
       "universe": {
         "title": "Universe",
-        "description": "Riot의 .bin 파일을 찾고, 보고, 해독하기 위한 도구"
+        "description": "연도별로 정리한 Riot 이벤트 페이지와 에셋 아카이브"
       },
       "binViewer": {
         "title": ".BIN Viewer",

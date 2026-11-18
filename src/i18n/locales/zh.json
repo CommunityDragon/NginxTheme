@@ -31,7 +31,7 @@
       },
       "universe": {
         "title": "Universe",
-        "description": "用于查找、查看和解密 Riot .bin 文件的工具"
+        "description": "按年份整理的 Riot 活动页面及其资源存档"
       },
       "binViewer": {
         "title": ".BIN Viewer",

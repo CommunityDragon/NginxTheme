@@ -31,7 +31,7 @@
       },
       "universe": {
         "title": "Universe",
-        "description": "A tool to find, view, and decrypt Riot's .bin files"
+        "description": "Riot's event pages and assets, archived by year"
       },
       "binViewer": {
         "title": ".BIN Viewer",
