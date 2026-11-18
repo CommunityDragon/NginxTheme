@@ -13,6 +13,8 @@ interface CDGlobal {
   seg: string[];
   /** dictionary for non-English locales (flattened keys), set by the blocking i18n script */
   L?: Record<string, string>;
+  /** URL of the lazy dictionary with island-only strings (non-English), merged into L by core */
+  X?: string;
   /** translate with an English fallback */
   t(k: string, en: string): string;
   /** replace {name} placeholders */
