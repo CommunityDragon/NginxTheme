@@ -879,10 +879,8 @@ function Land({ g, CD }: { g: Digest; CD: CDGlobal }) {
   );
 }
 
-// the game cards above: League's patch count, and the versions while cd.ver has none yet
+// the game tiles above: their versions while cd.ver has none yet
 function fill(g: Digest) {
-  for (const e of d.querySelectorAll<HTMLElement>("[data-n=lol]"))
-    e.textContent = String(g.p.length);
   const v: Record<string, string | undefined> = {
     "lol/latest": g.lv || g.p[0]?.[0],
     "lol/pbe": g.pv,

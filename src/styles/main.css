@@ -194,23 +194,24 @@ html:not(.g-tft) .tftold{display:none}
 html:not(.g-lol) .land:not(#land),html:not(.g-lol):not(.lroot) #land{display:none}
 /* no pbe export for them yet */
 :is(.g-val,.g-tft,.g-2xko) :is([data-ch=pbe],[data-pc=pbe]){display:none}
-/* home: one card per game, the art links to the game's root, the rows below to its channels */
-.gamerow{position:relative;z-index:3;max-width:1180px;margin:-44px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
-.gc{border-radius:16px;overflow:hidden;background:var(--elev);box-shadow:var(--shadow-sm),var(--edge)}
-.gh{position:relative;isolation:isolate;overflow:hidden;height:118px;display:flex;align-items:flex-end;gap:10px;padding:12px 14px;color:#fff;background:radial-gradient(70% 100% at 65% 25%,color-mix(in srgb,var(--gc) 38%,#111),#111 75%)}
-.gh .ga{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:var(--ap,50% 30%);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-.gh::after{content:"";position:absolute;inset:0;z-index:-1;background: linear-gradient(transparent 25%,rgba(0,0,0,.82)),linear-gradient(0deg,color-mix(in srgb,var(--gc) 30%,transparent),transparent 45%)}
-.gh:hover .ga{transform:scale(1.06)}
-.gh .gi{width:34px;height:34px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
-.gh b{font-size:14.5px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
+/* home: one tile per game, as in the v5 design; it links to the game's root */
+.gamerow{position:relative;z-index:3;max-width:1180px;margin:-44px auto 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.gamerow a{position:relative;isolation:isolate;overflow:hidden;height:136px;border-radius:14px;display:flex;align-items:flex-end;gap:10px;padding:12px 14px;color:#fff;background:radial-gradient(70% 100% at 65% 25%,color-mix(in srgb,var(--gc) 38%,#111),#111 75%);outline:1px solid rgba(255,255,255,.08);outline-offset:-1px}
+.gamerow .ga{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:var(--ap,50% 30%);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.gamerow a::after{content:"";position:absolute;inset:0;z-index:-1;background: linear-gradient(transparent 25%,rgba(0,0,0,.82)),linear-gradient(0deg,color-mix(in srgb,var(--gc) 30%,transparent),transparent 45%)}
+.gamerow a:hover .ga{transform:scale(1.06)}
+.gamerow a:hover{outline:1.5px solid var(--gc);outline-offset:-1.5px}
+.gamerow .gi{width:34px;height:34px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.gamerow b{display:block;font-size:14.5px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
+.gamerow small{display:flex;align-items:center;gap:6px;margin-top:2px;color:rgba(255,255,255,.72);font-size:12px;font-variant-numeric:tabular-nums}
+.gamerow .ld{width:6px;height:6px;border-radius:50%;flex:none;background:var(--gc);box-shadow:0 0 0 3px color-mix(in srgb,var(--gc) 30%,transparent)}
+.gamerow .planned .ld{background:none;box-shadow:inset 0 0 0 1.5px var(--gc)}
 .gamerow .sn{display:none}
-.gl{display:grid;padding:6px}
-.gl>*{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:10px;font-size:13.5px;font-weight:550;white-space:nowrap}
-.gl a:hover{background:var(--hover)}
-.gl .gs{color:var(--muted)}
-.gl .i{color:var(--faint)}
-.gn{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:650;letter-spacing:-.01em}
-.dot.soon{background:none;box-shadow:inset 0 0 0 1.5px var(--gc)}
+/* League's status: "16.23 live, 16.24 on pbe"; plain "Live" until the version cache exists */
+.gamerow .vf,.gamerow [data-ver]:empty+.vw{display:none}
+.gamerow .lc{text-transform:lowercase}
+.gamerow [data-ver]:empty~.vf{display:inline}
+.gamerow .pb [data-ver]:not(:empty)::before{content:", "}
 /* the land island's blocks: keep their room until they render */
 #land:empty{min-height:420px}
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:1180px;margin:56px auto 48px;padding:0 8px}
@@ -398,12 +399,12 @@ footer.site .flegal{padding-top:20px;padding-bottom:28px;box-shadow:inset 0 1px 
   .hero.home .hero-bg::after{background:linear-gradient(color-mix(in srgb,var(--bg) 35%,transparent),color-mix(in srgb,var(--bg) 80%,transparent) 55%,var(--bg))}
   .hero.gart.home .hero-bg::after{background:linear-gradient(color-mix(in srgb,var(--bg) 15%,transparent),color-mix(in srgb,var(--bg) 72%,transparent) 42%,color-mix(in srgb,var(--bg) 90%,transparent) 66%,var(--bg))}
   .gamerow{grid-template-columns:1fr 1fr;gap:8px;margin-top:-64px}
-  .gh{height:84px;padding:10px}
-  .gh .gi{width:24px;height:24px}
-  .gamerow .fn{display:none}
+  .gamerow a{height:104px;padding:10px}
+  .gamerow .gi{width:24px;height:24px}
+  .gamerow .fn,.gamerow .pb{display:none}
   .gamerow .sn{display:inline}
-  .gl{padding:4px}
-  .gl>*{padding:0 8px;gap:8px}
+  /* five tiles in two columns: the last one takes the whole row */
+  .gamerow a:last-child:nth-child(odd){grid-column:1 / -1}
   footer.site .fgrid{grid-template-columns:1fr 1fr;gap:32px 20px;padding-top:40px;padding-bottom:36px}
   .fbrand,.fcol[aria-label="Games"]{grid-column:1 / -1}
   .hero.soon .soonacts{margin-top:18px}
