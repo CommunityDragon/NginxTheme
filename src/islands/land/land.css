@@ -108,7 +108,7 @@ html.js:not(.dark):not(.p-noart).pt-game .homegrid{margin-top:0}
 /* sidebar */
 .chcs{display:grid;gap:10px;margin-top:12px}
 .chc{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:2px;min-width:0;min-height:124px;padding:13px 16px 12px;border-radius:14px;background:#15161a;color:#fff}
-.chc::before{content:"";position:absolute;top:0;right:0;bottom:0;width:76%;z-index:-2;background:var(--art) 50% var(--ay,30%)/cover no-repeat;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.chc::before{content:"";position:absolute;top:0;right:0;bottom:0;width:76%;z-index:-2;background:var(--art) var(--ap,50% 30%/cover) no-repeat;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .chc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#15161a 24%,rgba(21,22,26,.8) 44%,rgba(21,22,26,.15) 78%,rgba(21,22,26,0))}
 .chc:hover::before{transform:scale(1.05)}
 .chc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -165,6 +165,8 @@ html:not(.dark) .il a:hover{background:#fff;box-shadow:var(--edge)}
 .chk{margin:10px 0 0;color:var(--faint);font-size:12.5px}
 .side .quick{grid-template-columns:minmax(0,1fr);margin:0 -12px}
 html:not(.dark) :is(.tile,.cg a):hover{background:#fff;box-shadow:var(--edge)}
+/* other games' roots: export folders are long (13.10.00.5893614) */
+.tiles.wide{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}
 @media (min-width:861px){.root .tile{height:70px;align-content:center}.root .chc{height:150px;min-height:0}}
 @media (prefers-reduced-motion:reduce){.tl .chev,.chc::before{transition:none}.chc:hover::before{transform:none}}
 @media (max-width:860px){

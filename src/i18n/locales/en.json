@@ -216,7 +216,17 @@
     "gText": "Text, voice and file lists",
     "gameSeg": "Which game: lol is League, tft and val are the exports of the other games.",
     "jsonSeg": "Any folder as JSON. Put /json in front of a path to list it for scripts.",
-    "linksHub": "Every file has a stable address. The path picks the game, then which version of it you get."
+    "linksHub": "Every file has a stable address. The path picks the game, then which version of it you get.",
+    "versions": "Versions",
+    "versionsSub": "One folder per client version, kept as exported",
+    "liveOnly": "Only the live client is exported, so there is no test server channel.",
+    "gAgents": "Agents",
+    "gWeapons": "Weapons and skins",
+    "gFiles": "Text and file lists",
+    "gSet": "Set {n}",
+    "gCosmetics": "Tacticians and emotes",
+    "gUi": "Interface",
+    "gLolTft": "TFT data in League's client"
   },
   "tools": {
     "bin": "BIN viewer",

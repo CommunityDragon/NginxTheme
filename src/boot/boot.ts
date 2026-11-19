@@ -104,8 +104,9 @@ if (gm) vw = "";
 const cls = ["js", `pt-${pt}`, `g-${g}`];
 if (vw) cls.push("vw", `vw-${vw}`);
 if (gm === "grid") cls.push("gv");
-// League's root (/lol/): the landing block lists every patch, so the plain listing is hidden
-if (pt === "game" && g === "lol" && !ps[0]) cls.push("lroot");
+// a game's root (/lol/, /tft/, /val/): the landing block lists every version, so the plain
+// listing is hidden
+if (pt === "game" && !ps[0]) cls.push("lroot");
 // details panel column (filled by the details island); the panel button / x toggles cd.prefs.nodet
 if (pt === "dir" && !vw && !prefs.nodet) cls.push("dp");
 if (dark) cls.push("dark");

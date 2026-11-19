@@ -189,8 +189,9 @@ html:not(.g-tft) .tftold{display:none}
 .home-only,.land,.game-only{display:none}
 .pt-home .home-only,:is(.pt-home,.pt-game) .land{display:block}
 .pt-game .game-only{display:block}
-/* game roots (/val/, /tft/): hero, then the listing; the landing blocks are League's */
-html:not(.g-lol) .land{display:none}
+/* the other games (/val/, /tft/): their root gets its own landing block (html.lroot); the tools
+   row is League's, and their channel folders are hero, then the listing */
+html:not(.g-lol) .land:not(#land),html:not(.g-lol):not(.lroot) #land{display:none}
 /* no pbe export for them yet */
 :is(.g-val,.g-tft) :is([data-ch=pbe],[data-pc=pbe]){display:none}
 /* home: one card per game, the art links to the game's root, the rows below to its channels */

@@ -5,6 +5,7 @@
 //   /lol/<channel>/content-metadata.json   "16.23.8399929+branch.releases-16-23.content.release"
 //   /lol/status.live.txt  "2026-11-18T16:00:03Z done", written by the updater on every check
 //   /json/tft/, /json/val/  the other games' export folders ("18.7.0", "13.10.00.5893614")
+//   /<game>/latest/cdragon/export.json  what the exporter wrote: client pin, file counts by type
 // The digest is a few KB, so it lives in localStorage (cd.feed; the patch popover reads its patch
 // list). A cached copy renders at once; a stale one is refreshed in the background and re-rendered.
 
@@ -60,15 +61,15 @@ const meta = (c: string) =>
         /^(\d+\.\d+)\.(\d+)(?:\+branch\.([^.+]+))?/.exec(j.version || "") || [],
     )
     .catch(() => [] as string[]);
+/** a game's export folders, newest first */
+const versions = (es: Entry[]) =>
+  es
+    .filter((e) => /^\d+(\.\d+)+$/.test(e.name))
+    .map((e) => [e.name, Date.parse(e.mtime)] as [string, number])
+    .sort((a, b) => cmp(b[0], a[0]));
 const newest = (g: string) =>
   dirs(`/json/${g}/`)
-    .then(
-      (es) =>
-        es
-          .filter((e) => /^\d+(\.\d+)+$/.test(e.name))
-          .map((e) => [e.name, Date.parse(e.mtime)] as [string, number])
-          .sort((a, b) => cmp(b[0], a[0]))[0],
-    )
+    .then((es) => versions(es)[0])
     .catch(() => undefined);
 
 export function read(CD: CDGlobal): Digest | null {
@@ -117,6 +118,64 @@ export async function fetchDigest(): Promise<Digest> {
     c: c || undefined,
     x: { tft, val },
   };
+}
+
+/* ---------- a game other than League (/tft/, /val/): its export folders and the last export ---------- */
+export interface Export {
+  meta?: { pin?: string; version?: string };
+  started_at?: string;
+  duration?: string;
+  files?: number;
+  bytes?: number;
+  /** files written, by extension: {".png": 123437, ...} */
+  outputs?: Record<string, number>;
+}
+export interface Game {
+  v: 1;
+  at: number;
+  /** export folders, newest first: [name, published at] */
+  p: [string, number][];
+  /** latest/ changed at */
+  lt?: number;
+  /** latest/'s top folders ("set_18", "shootergame", ...) */
+  f: string[];
+  e?: Export;
+}
+export const gkey = (g: string) => `cd.feed.${g}`;
+
+export function readGame(CD: CDGlobal, g: string): Game | null {
+  try {
+    const x = JSON.parse(CD.get(gkey(g)) || "null");
+    return x?.v === 1 && x.p?.length ? x : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchGame(g: string): Promise<Game> {
+  const [root, top, e] = await Promise.all([
+    dirs(`/json/${g}/`),
+    dirs(`/json/${g}/latest/`).catch(() => [] as Entry[]),
+    json<Export>(`/${g}/latest/cdragon/export.json`).catch(() => undefined),
+  ]);
+  const lt = Date.parse(root.find((x) => x.name === "latest")?.mtime || "");
+  return {
+    v: 1,
+    at: Date.now(),
+    p: versions(root),
+    lt: lt || undefined,
+    f: top.map((x) => x.name),
+    e,
+  };
+}
+
+/** the client version and build of an export: "18.7.0" + "5964148" from TFT's pin
+ *  (tft-live-windows-rls-18.7.0-5964148-…), "13.10.00" + "5893614" from VALORANT's version */
+export function build(e: Export | undefined, dir: string): [string, string?] {
+  const pin = /-(\d+(?:\.\d+)+)-(\d{5,})-/.exec(e?.meta?.pin || "");
+  if (pin) return [pin[1], pin[2]];
+  const v = /^(\d+(?:\.\d+)+)\.(\d{5,})$/.exec(e?.meta?.version || dir);
+  return v ? [v[1], v[2]] : [e?.meta?.version || dir];
 }
 
 // "12 minutes ago", "3 hours ago", "Yesterday", then "18 Nov" ("11 Jan 2025" in another year)

@@ -3,6 +3,8 @@
 //   League's root    this season's patches as tiles and earlier seasons folded; beside them the
 //   (/lol/)          channel cards, your pins and recent folders, an index of popular files
 //   /lol/<channel>/  the channel rows, how links work and popular files for that channel
+//   /tft/, /val/     the export folders as tiles; beside them the live card,
+//                    your pins and recent folders, an index of popular files for that game
 import "./land.css";
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
@@ -11,7 +13,20 @@ import type { IslandCtx } from "../../core/islands";
 import { kind } from "../details/rows";
 import live from "./c-live.webp";
 import pbe from "./c-pbe.webp";
-import { cap, type Digest, fetchDigest, KEY, read, TTL, when } from "./data";
+import {
+  build,
+  cap,
+  type Digest,
+  fetchDigest,
+  fetchGame,
+  type Game,
+  gkey,
+  KEY,
+  read,
+  readGame,
+  TTL,
+  when,
+} from "./data";
 
 const d = document;
 const G = {
@@ -399,11 +414,12 @@ function Mine({ CD }: { CD: CDGlobal }) {
   );
 }
 
-/* the files people come for, grouped; paths are under /lol/latest/ */
+/* the files people come for, grouped; paths are under <game>/latest/ unless they start with / */
 const V1 = "plugins/rcp-be-lol-game-data/global/default/v1/";
 const AS = "plugins/rcp-be-lol-game-data/global/default/assets/";
 // [path, label when the file name alone is ambiguous]
-const INDEX: [string, ([string] | [string, string])[]][] = [
+type Groups = [string, ([string] | [string, string])[]][];
+const INDEX: Groups = [
   [
     "land.gChamps",
     [
@@ -471,12 +487,110 @@ const INDEX: [string, ([string] | [string, string])[]][] = [
     ],
   ],
 ];
-function Index() {
+const SC = "shootergame/content/";
+const UI = `${SC}ui/shared/`;
+const INDEX_VAL: Groups = [
+  [
+    "land.gAgents",
+    [
+      [`${UI}icons/character/full_portraits/`, "portraits"],
+      [`${UI}icons/character/kilfeed/`, "killfeed icons"],
+      [`${UI}icons/character/minimap_thumbnails/`, "minimap icons"],
+      [`${SC}characters/`],
+    ],
+  ],
+  [
+    "land.gWeapons",
+    [
+      [`${SC}equippables/guns/`, "guns"],
+      [`${SC}equippables/melee/`, "melee"],
+      [`${SC}equippables/buddies/`, "gun buddies"],
+      [`${SC}equippables/finishers/`, "finishers"],
+    ],
+  ],
+  [
+    "land.gProfile",
+    [
+      [`${SC}personalization/playercards/`, "player cards"],
+      [`${SC}personalization/sprays/`],
+      [`${SC}personalization/levelborders/`, "level borders"],
+      [`${UI}competitive/competitivetiers/large/`, "rank icons"],
+      [`${SC}currencies/`],
+    ],
+  ],
+  ["land.gModes", [[`${SC}maps/`], [`${SC}gamemodes/`]]],
+  [
+    "land.gFiles",
+    [
+      [`${SC}localization/game/en-us/game.json`, "en-us/game.json"],
+      ["cdragon/files.exported.txt"],
+      ["cdragon/export.json"],
+    ],
+  ],
+];
+const GF = "tft/plugins/gamefeatures/";
+/** TFT's groups; the current set's folder (set_18) is read from latest/ */
+const indexTft = (set: string): Groups => [
+  [
+    "land.gSet",
+    [
+      [`${GF}${set}/content/champions/`, "champions"],
+      [`${GF}${set}/content/traits/`, "traits"],
+      [`${GF}${set}/content/charms/`, "charms"],
+      [`${GF}${set}/content/shared/`, "shared"],
+    ],
+  ],
+  [
+    "land.gCosmetics",
+    [
+      [`${GF}cosmeticloadoutmanifest/content/thumbnails/`, "thumbnails"],
+      [`${GF}emote_summoner/content/`, "emotes"],
+      [`${GF}profileicons/content/`, "profile icons"],
+      [GF, "every feature"],
+    ],
+  ],
+  [
+    "land.gUi",
+    [
+      [`${GF}ui_shared/content/textures/icons/`, "icons"],
+      [`${GF}ui_shared/content/textures/raritygems/`, "rarity gems"],
+    ],
+  ],
+  [
+    "land.gLolTft",
+    [
+      ["/lol/latest/cdragon/tft/en_us.json", "tft/en_us.json"],
+      [`/lol/latest/${V1}tftchampions.json`],
+      [`/lol/latest/${V1}tfttraits.json`],
+      [`/lol/latest/${V1}tftitems.json`],
+    ],
+  ],
+  [
+    "land.gFiles",
+    [
+      ["tft/content/localization/game/en-us/game.json", "en-us/game.json"],
+      ["cdragon/files.exported.txt"],
+      ["cdragon/export.json"],
+    ],
+  ],
+];
+function Index({
+  CD,
+  gm = "lol",
+  groups = INDEX,
+  vars = {},
+}: {
+  CD: CDGlobal;
+  gm?: GK;
+  groups?: Groups;
+  /** placeholders in the group headings ("Set {n}") */
+  vars?: Record<string, string | number>;
+}) {
   return (
     <div class="idx">
-      {INDEX.map(([g, l]) => (
+      {groups.map(([g, l]) => (
         <div class="ig" key={g}>
-          <h3>{t(g)}</h3>
+          <h3>{CD.f(t(g), vars)}</h3>
           <div class="il">
             {l.map(([p, label]) => {
               const dir = p.endsWith("/");
@@ -484,7 +598,11 @@ function Index() {
               const k = dir ? "folder" : MASK[kind(p)] || "file";
               const m = `var(--i-${k}) center/contain no-repeat`;
               return (
-                <a href={open(`/lol/latest/${p}`)} title={p} key={p}>
+                <a
+                  href={open(p[0] === "/" ? p : `/${gm}/latest/${p}`)}
+                  title={p}
+                  key={p}
+                >
                   <span
                     class={dir ? "i mk fo" : "i mk"}
                     style={`-webkit-mask:${m};mask:${m}`}
@@ -512,7 +630,7 @@ function Side({ g, CD }: { g: Digest; CD: CDGlobal }) {
     <a
       class="chc"
       href={`/lol/${c}/`}
-      style={`--art:url(${c === "pbe" ? pbe : live});--ay:${c === "pbe" ? "42%" : "22%"}`}
+      style={`--art:url(${c === "pbe" ? pbe : live});--ap:50% ${c === "pbe" ? "42%" : "22%"}/cover`}
     >
       <span class="sc1">
         <span class={c === "pbe" ? "dot pbe" : "dot"} />
@@ -544,9 +662,101 @@ function Side({ g, CD }: { g: Digest; CD: CDGlobal }) {
       <Mine CD={CD} />
       <section class="s2">
         <h2>{t("land.popular")}</h2>
-        <Index />
+        <Index CD={CD} />
       </section>
     </aside>
+  );
+}
+
+/* ---------- TFT's and VALORANT's root: the export folders ---------- */
+function Versions({ x, gm, CD }: { x: Game; gm: GK; CD: CDGlobal }) {
+  return (
+    <section class="ga-b pick" aria-labelledby="pk">
+      <header>
+        <h2 id="pk">
+          {t("land.versions")}
+          <small>{t("land.versionsSub")}</small>
+        </h2>
+        <a class="pj" href={`/json/${gm}/`}>
+          <Ic n="json" c="i sm" />
+          JSON
+        </a>
+      </header>
+      <div class="tiles wide">
+        {x.p.map(([v, ts], i) => (
+          <a class={i ? "tile" : "tile nw"} href={`/${gm}/${v}/`} key={v}>
+            <b class="num">{v}</b>
+            <span>{when(ts, CD.lang)}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+// the card reuses the game's hero art (already loaded for the hero), framed on its subject; with
+// art turned off (cd.prefs.noart) it is a glow in the game's colour
+const ART: Record<string, string> = {
+  tft: "54% 34%/170%",
+  val: "70% 18%/250%",
+};
+const heroArt = (gm: GK) => {
+  const src = d.querySelector<HTMLImageElement>("#heroImg")?.src;
+  return src
+    ? `url(${src})`
+    : `radial-gradient(circle at 70% 40%,${G[gm][0]},transparent 70%)`;
+};
+function GameSide({ x, gm, CD }: { x: Game; gm: GK; CD: CDGlobal }) {
+  const [v, b] = build(x.e, x.p[0]?.[0] || "");
+  return (
+    <aside class="ga-a side">
+      <h2>{t("home.channels")}</h2>
+      <div class="chcs">
+        <a
+          class="chc"
+          href={`/${gm}/latest/`}
+          style={`--art:${heroArt(gm)};--ap:${ART[gm]}`}
+        >
+          <span class="sc1">
+            <span class="dot" />
+            <b>{t("games.live")}</b>
+            <code>latest/</code>
+          </span>
+          <span class="sv num">
+            {v || "…"}
+            {b && <small>.{b}</small>}
+          </span>
+          <span class="sm">
+            {x.lt ? CD.f(t("land.updated"), { ago: when(x.lt, CD.lang) }) : ""}
+          </span>
+        </a>
+      </div>
+      <p class="chk">{t("land.liveOnly")}</p>
+      <Mine CD={CD} />
+      <section class="s2">
+        <h2>{t("land.popular")}</h2>
+        {gm === "val" ? (
+          <Index CD={CD} gm="val" groups={INDEX_VAL} />
+        ) : (
+          <Tft x={x} CD={CD} />
+        )}
+      </section>
+    </aside>
+  );
+}
+function Tft({ x, CD }: { x: Game; CD: CDGlobal }) {
+  // the newest set folder in latest/ (set_18), or the TFT groups without it
+  const set = x.f
+    .map((n) => /^set_(\d+)$/.exec(n))
+    .filter((m) => m)
+    .sort((a, b) => +(b as string[])[1] - +(a as string[])[1])[0];
+  const groups = indexTft(set ? set[0] : "");
+  return (
+    <Index
+      CD={CD}
+      gm="tft"
+      groups={set ? groups : groups.slice(1)}
+      vars={{ n: set ? set[1] : "" }}
+    />
   );
 }
 
@@ -635,6 +845,34 @@ function fill(g: Digest) {
 export default async function mount({ CD }: IslandCtx) {
   const box = d.getElementById("land");
   if (!box) return;
+  const gm = CD.r as GK;
+  if (gm === "tft" || gm === "val") {
+    const draw = (x: Game) =>
+      render(
+        <div class="homegrid root">
+          <Versions x={x} gm={gm} CD={CD} />
+          <GameSide x={x} gm={gm} CD={CD} />
+        </div>,
+        box,
+      );
+    const x = readGame(CD, gm);
+    if (x) draw(x);
+    if (x && Date.now() - x.at < TTL) return;
+    try {
+      const next = await fetchGame(gm);
+      if (!next.p.length) throw new Error("no export folders");
+      CD.set(gkey(gm), JSON.stringify(next));
+      draw(next);
+    } catch (e) {
+      console.warn("[cd] land", e);
+      // nothing to show: drop the empty block and bring the plain listing back
+      if (!x) {
+        box.remove();
+        d.documentElement.classList.remove("lroot");
+      }
+    }
+    return;
+  }
   const draw = (g: Digest) => {
     render(<Land g={g} CD={CD} />, box);
     fill(g);
@@ -649,7 +887,10 @@ export default async function mount({ CD }: IslandCtx) {
     draw(next);
   } catch (e) {
     console.warn("[cd] land", e);
-    // nothing cached and nothing fetched: drop the empty block
-    if (!g) box.remove();
+    // nothing cached and nothing fetched: drop the empty block and bring the plain listing back
+    if (!g) {
+      box.remove();
+      d.documentElement.classList.remove("lroot");
+    }
   }
 }
