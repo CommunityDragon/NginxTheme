@@ -81,7 +81,7 @@ html:not(.dark) #nav.solid .logo .c{display:block}
 .tip b{font-weight:600;font-size:13px}
 .tip span{color:var(--muted)}
 .gico:hover .tip,.gico:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
-.gsel{display:none;align-items:center;gap:9px;height:36px;padding:0 10px 0 9px;border-radius:10px;font-weight:600;font-size:14px}
+.gsel{display:none;flex:none;white-space:nowrap;align-items:center;gap:9px;height:36px;padding:0 10px 0 9px;border-radius:10px;font-weight:600;font-size:14px}
 .gsel .gi{width:26px;height:26px}
 .gsel > .i{width:14px;height:14px;opacity:.6}
 .gsel:hover{background:rgba(255,255,255,.12)}
@@ -92,13 +92,17 @@ html:not(.dark) #nav.solid .logo .c{display:block}
 :is(.pt-game,.pt-soon,.pt-dir) .gsel{display:inline-flex}
 :is(.pt-game,.pt-soon,.pt-dir) .gico{display:none}
 .nsep{width:1px;height:20px;background:currentColor;opacity:.2;margin:0 8px}
-.navlink{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:9px;font-weight:500;opacity:.92}
+.navlink{display:inline-flex;flex:none;white-space:nowrap;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:9px;font-weight:500;opacity:.92}
 .navlink:hover{background:rgba(255,255,255,.14);opacity:1}
 .navlink .i{width:14px;height:14px;opacity:.7}
 .grow{flex:1}
 .mini-search{display:flex;flex:0 1 520px;min-width:0;align-items:center;gap:10px;height:36px;padding:0 10px 0 12px;border-radius:10px;color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;visibility:hidden;opacity:0;transform:translateY(8px) scale(.98);transition:opacity .2s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s .35s}
 #nav.ms .mini-search{visibility:visible;opacity:1;transform:none;transition-delay:0s}
 .mini-search kbd{margin-left:auto;background:var(--bg)}
+/* a narrow bar shortens the query, never the shortcut; below ~1000px the shortcut goes */
+#miniQ{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mini-search kbd{flex:none}
+@media (max-width: 1000px){.mini-search kbd{display:none}}
 .mini-search .scope,.search .scope{color:var(--fg);font-weight:550}
 .iconbtn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;color:inherit}
 #nav .iconbtn:hover{background:rgba(255,255,255,.14)}
@@ -169,8 +173,7 @@ html:not(.pt-dir) .fk{display:none}
 .soonalt .fi .i{width:14px;height:14px}
 .soonalt .sn{display:none}
 html:not(.g-tft) .tftold{display:none}
-/* other games: their own art, on a glow of the game's colour */
-.hero.gart .hero-bg{background:radial-gradient(50% 80% at 82% 22%,color-mix(in srgb,var(--g) 24%,transparent),transparent 72%)}
+/* other games: their own art */
 .hero.gart .hero-bg::before{height:140px;background:linear-gradient(color-mix(in srgb,var(--bg) 70%,transparent),transparent)}
 .hero.gart .hero-bg img{inset:0;width:100%;max-width:none;height:100%;object-fit:cover;object-position:var(--ap,50% 40%);-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.6) 32%,#000 62%);mask-image:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.6) 32%,#000 62%)}
 .hero.gart.home .hero-bg::after{background: linear-gradient(to bottom,transparent 50%,var(--bg)),linear-gradient(90deg,color-mix(in srgb,var(--bg) 60%,transparent),color-mix(in srgb,var(--bg) 30%,transparent) 45%,transparent 70%)}
@@ -195,7 +198,7 @@ html:not(.g-lol) .land{display:none}
 :is(.g-val,.g-tft) :is([data-ch=pbe],[data-pc=pbe]){display:none}
 .homegrid [hidden]{display:none!important}
 .gamerow{position:relative;z-index:3;max-width:1180px;margin:-44px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.gamerow a{position:relative;isolation:isolate;overflow:hidden;height:136px;border-radius:14px;display:flex;align-items:flex-end;gap:10px;padding:12px 14px;color:#fff;background:radial-gradient(70% 100% at 65% 25%,color-mix(in srgb,var(--gc) 38%,#111),#111 75%);outline:1px solid rgba(255,255,255,.08);outline-offset:-1px}
+.gamerow a{position:relative;isolation:isolate;overflow:hidden;height:136px;border-radius:14px;display:flex;align-items:flex-end;gap:10px;padding:12px 14px;color:#fff;background:#111;outline:1px solid rgba(255,255,255,.08);outline-offset:-1px}
 .gamerow .ga{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:var(--ap,50% 30%);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .gamerow a::after{content:"";position:absolute;inset:0;z-index:-1;background: linear-gradient(transparent 25%,rgba(0,0,0,.82)),linear-gradient(0deg,color-mix(in srgb,var(--gc) 30%,transparent),transparent 45%)}
 .gamerow a:hover .ga{transform:scale(1.06)}
@@ -463,6 +466,7 @@ footer.site .flegal{padding-top:20px;padding-bottom:calc(28px + env(safe-area-in
   .gico{width:34px}
   .gsel .t{display:none}
   .gsel .a{display:inline}
+  .g-val .hero.gart .hero-bg img{object-position:84% 30%}
   #list tr{grid-template-columns:minmax(0,1fr) 80px}
   #list th:last-child,#list td.date{display:none}
   .filter{width:auto;flex:1}
@@ -552,7 +556,7 @@ html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shad
   .hero .btn,.soonalt a{height:40px}
 }
 @media (max-width: 640px){
-  #themeBtn,#nav.ms .support,.pt-home #nav #projBtn{display:none!important}
+  #themeBtn,#nav.ms .support,.pt-home .gnav{display:none!important}
   #nav .support{padding:0 12px}
 }
 /* ==== /mobile:chrome ==== */
