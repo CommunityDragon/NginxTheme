@@ -70,12 +70,9 @@ html:not(.dark) .ru [data-g="2xko"] :is(.gt,.fb em){color:#5c8a0a}
 .np .track b{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 3px var(--panel)}
 .np :is(.one,.none) .track{height:0;background:none;border-top:2px dashed color-mix(in srgb,var(--fg) 13%,transparent)}
 .np .one .track b{left:0;margin-left:0;top:-1px;background:var(--gc)}
-/* late: past the estimate, the countdown counts up in amber and the track is full, striped */
-.ru .np{--late:#f5a524}
-html:not(.dark) .ru .np{--late:#b45309}
-.np .late .cd{color:var(--late)}
-.np .late .cd small{color:inherit;opacity:.7}
-.np .cd small.lt{opacity:1;margin-left:6px;font-size:.45em;letter-spacing:.06em;text-transform:uppercase}
+/* late: past the estimate, the countdown counts up and the overrun shows on the track, in grey */
+.ru .np{--late:color-mix(in srgb,var(--fg) 55%,transparent)}
+.np .cd small.lt{color:var(--muted);margin-left:6px;font-size:.45em;letter-spacing:.06em;text-transform:uppercase}
 /* the overrun, from where it was due (a vertical mark) to now */
 .np .late .track i{border-radius:99px 0 0 99px}
 .np .track s{position:absolute;top:0;bottom:0;right:0;border-radius:0 99px 99px 0;background:repeating-linear-gradient(-45deg,var(--late) 0 5px,color-mix(in srgb,var(--late) 40%,transparent) 5px 10px)}
@@ -85,7 +82,7 @@ html:not(.dark) .ru .np{--late:#b45309}
 .np .late .ends>span:first-child{display:flex;justify-content:space-between;gap:8px;padding-right:8px;white-space:nowrap}
 /* the overrun's label sits under it, right-aligned; when the overrun is narrow it spills left, so
    on small screens the due date at the mark gives way to it */
-.np .late .ends .lv{display:flex;justify-content:flex-end;color:var(--late);font-weight:650;white-space:nowrap}
+.np .late .ends .lv{display:flex;justify-content:flex-end;color:var(--fg);font-weight:650;white-space:nowrap}
 .np .ends .lv small{font-size:inherit;font-weight:inherit;color:inherit;opacity:1;margin:0}
 .np .ends{display:flex;justify-content:space-between;margin-top:9px;color:var(--faint);font-size:11.5px;font-variant-numeric:tabular-nums}
 .np .how{margin:16px 0 0;color:var(--faint);font-size:12px;line-height:1.5}
