@@ -221,6 +221,8 @@
     "linksHub": "Every file has a stable address. The path picks the game, then which version of it you get.",
     "versions": "Versions",
     "liveOnly": "Only the live client is exported, so there is no test server channel.",
+    "noExport": "Nothing is exported yet. The first version appears here once it is published.",
+    "notYet": "Not published yet",
     "gAgents": "Agents",
     "gWeapons": "Weapons and skins",
     "gFiles": "Text and file lists",

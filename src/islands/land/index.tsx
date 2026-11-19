@@ -728,6 +728,7 @@ function Versions({ x, gm, CD }: { x: Game; gm: GK; CD: CDGlobal }) {
           JSON
         </a>
       </header>
+      {!x.p.length && <p class="chk">{t("land.noExport")}</p>}
       <div class="tiles wide">
         {x.p.map(([v, ts], i) => (
           <a class={i ? "tile" : "tile nw"} href={`/${gm}/${v}/`} key={v}>
@@ -762,7 +763,7 @@ function GameSide({ x, gm, CD }: { x: Game; gm: GK; CD: CDGlobal }) {
           <code>{c}/</code>
         </span>
         <span class="sv num">
-          {v || "…"}
+          {v || (x.p.length ? "…" : t("land.notYet"))}
           {b && <small>.{b}</small>}
         </span>
         <span class="sm">
@@ -917,11 +918,12 @@ export default async function mount({ CD }: IslandCtx) {
       draw(next);
     } catch (e) {
       console.warn("[cd] land", e);
+      if (x) return;
+      // 2XKO before its first export: its landing anyway, the Live card waiting for one
+      if (gm === "2xko") return draw({ v: 1, at: 0, p: [], f: [] });
       // nothing to show: drop the empty block and bring the plain listing back
-      if (!x) {
-        box.remove();
-        d.documentElement.classList.remove("lroot");
-      }
+      box.remove();
+      d.documentElement.classList.remove("lroot");
     }
     return;
   }
