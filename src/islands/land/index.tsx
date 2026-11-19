@@ -673,10 +673,7 @@ function Versions({ x, gm, CD }: { x: Game; gm: GK; CD: CDGlobal }) {
   return (
     <section class="ga-b pick" aria-labelledby="pk">
       <header>
-        <h2 id="pk">
-          {t("land.versions")}
-          <small>{t("land.versionsSub")}</small>
-        </h2>
+        <h2 id="pk">{t("land.versions")}</h2>
         <a class="pj" href={`/json/${gm}/`}>
           <Ic n="json" c="i sm" />
           JSON
