@@ -1,14 +1,13 @@
 // Landing blocks under the hero, drawn from the digest in data.ts:
 //   home (/)         recent updates across the games, archive facts, how links work
-//   League's root    Live and PBE cards, the patch picker (this season as tiles, earlier seasons as a
-//   (/lol/, html.lr) timeline), popular files and how links work; the folder listing is hidden
+//   League's root    the address line, latest/ and pbe/, every patch as a season x patch matrix and
+//   (/lol/, html.lr) popular files; the folder listing is hidden
 //   /lol/<channel>/  the channel rows, how links work and popular files for that channel
 import "./land.css";
 import { render } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../../core/i18n";
 import type { IslandCtx } from "../../core/islands";
-import live from "./c-live.webp";
-import pbe from "./c-pbe.webp";
 import { cap, type Digest, fetchDigest, KEY, read, TTL, when } from "./data";
 
 const d = document;
@@ -197,123 +196,118 @@ function Popular({ ch }: { ch: string }) {
   );
 }
 
-/* ---------- League's root: channel cards + patch picker ---------- */
-function Card({
-  c,
-  v,
-  b,
-  r,
-  ts,
-  CD,
-}: {
-  c: "live" | "pbe";
-  v?: string;
-  b?: string;
-  r?: string;
-  ts?: number;
-  CD: CDGlobal;
-}) {
-  const href = c === "live" ? "/lol/latest/" : "/lol/pbe/";
-  return (
-    <a
-      class={`cc ${c}`}
-      href={href}
-      style={`--art:url(${c === "live" ? live : pbe})`}
-    >
-      <span class="cn">
-        <span class={c === "pbe" ? "dot pbe" : "dot"} />
-        <b>{c === "live" ? t("games.live") : "PBE"}</b>
-        <span>{c === "live" ? "latest/" : "pbe/"}</span>
-        <Ic n="right" c="i go" />
-      </span>
-      <span class="ccv num">
+/* ---------- League's root: the address line, the channels, every patch as a season x patch matrix ---------- */
+// The archive has a shape: one row per season (major + 2010), one column per patch number, so a short
+// season ends early and the live patch and pbe's next one sit where they belong. Pointing at a channel
+// or a patch writes its folder into the address above and says what that address does.
+function Root({ g, CD }: { g: Digest; CD: CDGlobal }) {
+  const [seg, set] = useState("latest");
+  const box = useRef<HTMLElement>(null);
+  // pointer gone: the address goes back to latest/
+  useEffect(() => {
+    const el = box.current;
+    const off = () => set("latest");
+    // narrow screens scroll the matrix sideways: start at the newest patches
+    const mx = el?.querySelector(".mx");
+    if (mx) mx.scrollLeft = mx.scrollWidth;
+    el?.addEventListener("mouseleave", off);
+    return () => el?.removeEventListener("mouseleave", off);
+  }, []);
+  const live = g.lv || g.p[0][0];
+  const ghost = g.pv && !g.p.some(([v]) => v === g.pv) ? g.pv : "";
+  // the patch that came after each one
+  const next = new Map(g.p.map(([v], i) => [v, g.p[i - 1]?.[0] || ""]));
+  const rows = new Map<number, string[]>();
+  for (const [v] of g.p) rows.set(major(v), [...(rows.get(major(v)) || []), v]);
+  if (ghost) rows.set(major(ghost), [ghost, ...(rows.get(major(ghost)) || [])]);
+  const cols = Math.max(
+    ...[...rows.values()].flat().map((v) => +v.split(".")[1]),
+  );
+  const say =
+    seg === "latest"
+      ? t("land.latest")
+      : seg === "pbe"
+        ? t("land.pbe")
+        : seg === live
+          ? t("land.sameLive")
+          : CD.f(t("land.frozen"), { next: next.get(seg) || "" });
+  const pt = (s: string) => ({
+    onMouseEnter: () => set(s),
+    onFocus: () => set(s),
+  });
+  const ch = (
+    c: "latest" | "pbe",
+    v?: string,
+    b?: string,
+    r?: string,
+    ts?: number,
+  ) => (
+    <a class={`ln${c === seg ? " on" : ""}`} href={`/lol/${c}/`} {...pt(c)}>
+      <span class={c === "pbe" ? "dot pbe" : "dot"} />
+      <span class="lp">{c}/</span>
+      <span class="lv num">
         {v || "…"}
         {b && <small>.{b}</small>}
       </span>
-      <span class="cm">
+      <span class="lm">
         {ts ? CD.f(t("land.updated"), { ago: when(ts, CD.lang) }) : ""}
         {r && <code>{r}</code>}
       </span>
     </a>
   );
-}
-
-function Picker({ g, CD }: { g: Digest; CD: CDGlobal }) {
-  const cur = major(g.p[0][0]);
-  const now = g.p.filter(([v]) => major(v) === cur);
-  const ghost = g.pv && !g.p.some(([v]) => v === g.pv) ? g.pv : "";
-  const old = new Map<number, string[]>();
-  for (const [v] of g.p) {
-    const m = major(v);
-    if (m !== cur) old.set(m, [...(old.get(m) || []), v]);
-  }
   return (
-    <section class="pick" aria-labelledby="pk">
+    <section class="arch" ref={box}>
+      <div class="top">
+        <div class="addr">
+          <p class="url">
+            <span>{location.host}/lol/</span>
+            <b>{seg}</b>/
+          </p>
+          <p class="say">{say}</p>
+        </div>
+        <div class="lines">
+          {ch("latest", g.lv, g.lb, g.lr, g.lt)}
+          {ch("pbe", g.pv, g.pb, g.pr, g.pt)}
+        </div>
+      </div>
       <header>
-        <h2 id="pk">
-          <span class="sg">{cur + 2010}</span>
-          <small>{CD.f(t("land.season"), { n: cur })}</small>
+        <h2>
+          {CD.f(t("land.every"), { y: major(g.p[g.p.length - 1][0]) + 2010 })}
         </h2>
-        <a class="pj" href="/json/lol/">
-          <Ic n="json" c="i sm" />
-          {t("land.json")}
-        </a>
+        <span>
+          {CD.f(t("land.patches"), { n: g.p.length })},{" "}
+          <a href="/json/lol/">{t("land.json").toLowerCase()}</a>
+        </span>
       </header>
-      <div class="tiles">
-        {ghost && (
-          <a class="tile pb" href="/lol/pbe/">
-            <b class="num">{ghost}</b>
-            <span>
-              <span class="dot pbe" />
-              PBE
+      <div class="mx" style={`--n:${cols}`}>
+        {[...rows].map(([m, vs]) => (
+          <div class="mr" key={m}>
+            <span class="yr">
+              <b>{m + 2010}</b>
+              <small>{m}.x</small>
             </span>
-          </a>
-        )}
-        {now.map(([v, ts]) => (
-          <a
-            class={v === g.lv ? "tile nw" : "tile"}
-            href={`/lol/${v}/`}
-            key={v}
-          >
-            <b class="num">{v}</b>
-            <span>
-              {v === g.lv && <span class="dot" />}
-              {v === g.lv ? t("games.live") : when(ts, CD.lang)}
-            </span>
-          </a>
+            <div class="cells">
+              {[...vs].reverse().map((v) => {
+                const n = +v.split(".")[1];
+                const c = v === ghost ? "pbe" : v;
+                return (
+                  <a
+                    key={v}
+                    class={`num${v === live ? " lv" : ""}${v === ghost ? " gh" : ""}${c === seg ? " on" : ""}`}
+                    href={`/lol/${c}/`}
+                    style={`grid-column:${n}`}
+                    title={v}
+                    aria-label={v}
+                    {...pt(c)}
+                  >
+                    {n}
+                  </a>
+                );
+              })}
+            </div>
+          </div>
         ))}
       </div>
-      {old.size > 0 && (
-        <>
-          <h3>{t("land.earlier")}</h3>
-          <ol class="tl">
-            {[...old].map(([m, vs]) => (
-              <li key={m}>
-                <details>
-                  <summary>
-                    <b>{m + 2010}</b>
-                    <span class="sn">{CD.f(t("land.season"), { n: m })}</span>
-                    <span class="rg num">
-                      {vs[vs.length - 1]} – {vs[0]}
-                    </span>
-                    <span class="nn">
-                      {CD.f(t("land.patches"), { n: vs.length })}
-                    </span>
-                    <Ic n="down" c="i chev" />
-                  </summary>
-                  <div class="cg">
-                    {vs.map((v) => (
-                      <a class="num" href={`/lol/${v}/`} key={v}>
-                        {v}
-                      </a>
-                    ))}
-                  </div>
-                </details>
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
       {g.f.length > 0 && (
         <p class="also">
           {t("land.other")}{" "}
@@ -382,14 +376,9 @@ function Land({ g, CD }: { g: Digest; CD: CDGlobal }) {
   if (!ch)
     return (
       <>
-        <div class="chcards">
-          <Card c="live" v={g.lv} b={g.lb} r={g.lr} ts={g.lt} CD={CD} />
-          <Card c="pbe" v={g.pv} b={g.pb} r={g.pr} ts={g.pt} CD={CD} />
-        </div>
-        <Picker g={g} CD={CD} />
-        <div class="homegrid root">
+        <Root g={g} CD={CD} />
+        <div class="rootpop">
           <Popular ch="latest" />
-          <Links hub={false} ch="latest" />
         </div>
       </>
     );
