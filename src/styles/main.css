@@ -96,8 +96,8 @@ html:not(.dark) #nav.solid .logo .c{display:block}
 .navlink:hover{background:rgba(255,255,255,.14);opacity:1}
 .navlink .i{width:14px;height:14px;opacity:.7}
 .grow{flex:1}
-.mini-search{display:none;align-items:center;gap:10px;height:36px;width:min(440px,36vw);padding:0 10px 0 12px;border-radius:10px;color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden}
-#nav.ms .mini-search{display:flex}
+.mini-search{display:flex;flex:0 1 520px;min-width:0;align-items:center;gap:10px;height:36px;padding:0 10px 0 12px;border-radius:10px;color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;visibility:hidden;opacity:0;transform:translateY(8px) scale(.98);transition:opacity .2s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s .35s}
+#nav.ms .mini-search{visibility:visible;opacity:1;transform:none;transition-delay:0s}
 .mini-search kbd{margin-left:auto;background:var(--bg)}
 .mini-search .scope,.search .scope{color:var(--fg);font-weight:550}
 .iconbtn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;color:inherit}
@@ -393,7 +393,8 @@ html:not(.js) #list tr{grid-template-columns:minmax(0,1fr) 96px 150px}
 
 /* ==== footer ==== */
 footer.site{position:relative;z-index:3;background:var(--panel);box-shadow:inset 0 1px 0 var(--hover-2);color:var(--muted);font-size:13.5px}
-footer.site .fgrid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:40px;padding-top:56px;padding-bottom:48px}
+footer.site .fgrid{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);gap:40px clamp(40px,6vw,88px);padding-top:56px;padding-bottom:48px}
+html:not(.pt-dir) footer.site .wrap{max-width:1236px}
 .fbrand p{margin:12px 0 20px;max-width:38ch;line-height:1.55}
 .flogo{display:inline-flex;align-items:center;gap:10px;color:var(--fg);font-size:15px;letter-spacing:-.01em}
 .flogo img{width:28px;height:28px}
@@ -401,15 +402,18 @@ footer.site .fgrid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,m
 .dark .flogo .w{display:block}
 .dark .flogo .c{display:none}
 .fbtns{display:flex;flex-wrap:wrap;gap:8px}
-.fbtns .support{margin:0}
+.fbtns .support{margin:0;height:36px}
+.fbtns .btn{color:var(--fg)}
 .fcol{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .fcol b{color:var(--fg);font-weight:600;margin-bottom:8px}
 .fcol a{display:inline-flex;align-items:center;gap:9px;padding:4px 0}
 .fcol a:hover{color:var(--fg)}
 .fcol .gi{width:20px;height:20px}
 .fcol small{font-size:12px;color:var(--faint)}
-footer.site .flegal{padding-top:20px;padding-bottom:28px;box-shadow:inset 0 1px 0 var(--hover);color:var(--faint);font-size:12px;line-height:1.6}
+footer.site .flegal{padding-top:20px;padding-bottom:calc(28px + env(safe-area-inset-bottom));box-shadow:inset 0 1px 0 var(--hover);color:var(--faint);font-size:12px;line-height:1.6}
 .flegal span{display:block;max-width:110ch}
+.flegal a{text-decoration:underline}
+.flegal a:hover{color:var(--fg)}
 
 #toast{position:fixed;z-index:90;left:50%;bottom:76px;transform:translate(-50%,10px);padding:9px 16px;border-radius:12px;background:var(--fg);color:var(--bg);font-weight:500;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -428,6 +432,7 @@ footer.site .flegal{padding-top:20px;padding-bottom:28px;box-shadow:inset 0 1px 
   .panelbtn{display:none}
   .seg2 button{height:34px;min-width:36px}
   .navlink,.mini-search{display:none!important}
+  .mini-search{visibility:visible;opacity:1;transform:none;transition:none}
   .wrap{padding:0 14px}
   .hero-row{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:16px}
   .search{width:100%}
@@ -572,6 +577,19 @@ html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shad
   html:not(.p-noart).pt-game .hero.home .hero-row{padding-bottom:60px}
   .fcol a{padding:6px 0}
   .fcol b{margin-bottom:4px}
+  .fbrand p{max-width:none}
+  .fbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fcol{align-items:stretch}
+  .fcol[aria-label="Games"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+  .fcol[aria-label="Games"] b{grid-column:1 / -1}
+  .fcol[aria-label="Games"] a{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:9px;align-content:center}
+  .fcol[aria-label="Games"] .gi{grid-row:span 2;align-self:center}
+  .fcol[aria-label="Games"] small{grid-column:2;line-height:1.25}
+}
+@media (pointer:coarse){
+  .fcol a{min-height:44px;padding:0}
+  .fcol b{margin-bottom:0}
+  .fbtns :is(.support,.btn){height:44px;padding:0 18px}
 }
 /* coming soon and not found stay dark in light mode, so does their solid nav */
 html:is(.pt-soon,.pt-nf):not(.dark):not(.p-noart) #nav{--bg:#000;--fg:#ededed;--muted:#a1a1a1;--surface:#1e1e1e}

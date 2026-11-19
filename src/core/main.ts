@@ -37,6 +37,7 @@ const navState = () => {
   const c = nav.classList;
   const solid =
     !page ||
+    d.documentElement.classList.contains("mo") || // the phone menu (navmenu island) is open
     page.getBoundingClientRect().top +
       (parseFloat(getComputedStyle(page).getPropertyValue("--st")) || 0) <=
       h / 2;

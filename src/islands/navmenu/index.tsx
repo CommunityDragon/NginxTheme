@@ -89,6 +89,136 @@ export default function mount() {
   );
   window.CD?.tr?.(pop);
 
+  // ---- phones (after raw): the menu button opens a full-screen sheet under the nav instead of the
+  // Projects dropdown: games, projects, community links, this page and the theme, with Support us
+  // at the bottom; theme and settings move in from the nav. Built on the first tap, from the desktop menus' links.
+  const h = d.documentElement;
+  const phone = matchMedia("(max-width:860px)");
+  const pj = d.getElementById("projBtn");
+  const mb = pj?.querySelector(".mb");
+  // three bars that fold into an X (the sprite's single path cannot)
+  if (mb)
+    mb.innerHTML =
+      '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>';
+  let mm: HTMLElement | undefined;
+  let tMm = 0;
+  const kids = (id: string) =>
+    [...(d.getElementById(id)?.children || [])].map(
+      (a) => a.cloneNode(true) as HTMLElement,
+    );
+  const icon = (n: string) => `<svg class=i><use href=#i-${n} /></svg>`;
+  const t = (k: string, en: string) => window.CD?.t?.(k, en) ?? en;
+  const build = () => {
+    const m = d.createElement("div");
+    m.id = "mm";
+    m.hidden = true;
+    m.setAttribute("role", "dialog");
+    m.setAttribute("aria-modal", "true");
+    m.setAttribute("aria-label", t("navbar.menu", "Menu"));
+    const sec = (title: string, cls: string, els: Node[]) => {
+      const x = d.createElement("section");
+      x.innerHTML = `<h3>${title}</h3><div class="${cls}"></div>`;
+      (x.lastChild as HTMLElement).append(...els);
+      return x;
+    };
+    const games = kids("gpop");
+    const g = window.CD?.g;
+    for (const a of games) a.classList.toggle("on", a.dataset.g === g);
+    const lk = kids("lpop");
+    const pat = lk.pop() as HTMLAnchorElement;
+    const box = d.createElement("div");
+    box.className = "mmi";
+    box.append(
+      sec(t("games.label", "Games"), "mgm", games),
+      sec(t("navbar.projects", "Projects"), "mpj", kids("ppop")),
+      sec(t("footer.community", "Community"), "mlk", lk),
+    );
+    // this page: only where the listing has its Copy URL / JSON buttons
+    const cp = d.getElementById("copyBtn");
+    const js = d.getElementById("jsonA") as HTMLAnchorElement | null;
+    if (cp && js) {
+      const pg = d.createElement("div");
+      pg.innerHTML = `<button type=button class=mc>${icon("link")}<span>${t("list.copy", "Copy URL")}</span></button><a class=mj href="${js.href}">${icon("braces")}<span>Open as JSON</span></a>`;
+      (pg.firstChild as HTMLElement).onclick = () => cp.click();
+      box.append(sec("This page", "mpg", [...pg.children]));
+    }
+    const ft = d.createElement("div");
+    ft.className = "mft";
+    ft.innerHTML = `<button type=button class=mset>${icon("gear")}<span data-i=settings.title>Settings</span></button><div class=mth role=group aria-label=Theme><button type=button data-t=l>${icon("sun")}Light</button><button type=button data-t=d>${icon("moon")}Dark</button></div><a class=support href="${pat.href}">${icon("heart")}<span data-i=navbar.supportUs>Support us</span></a>`;
+    box.append(ft);
+    m.append(box);
+    nav.after(m);
+    for (const el of m.querySelectorAll("[id]")) el.removeAttribute("id");
+    window.CD?.tr?.(m);
+    const th = m.querySelectorAll<HTMLElement>(".mth button");
+    const mark = () => {
+      for (const b of th)
+        b.setAttribute(
+          "aria-pressed",
+          String((b.dataset.t === "d") === h.classList.contains("dark")),
+        );
+    };
+    mark();
+    // the gear leaves the nav on phones; this opens the same settings sheet (and loads it the first time)
+    (m.querySelector(".mset") as HTMLElement).onclick = () => {
+      menu(false);
+      d.getElementById("setBtn")?.click();
+    };
+    (m.querySelector(".mth") as HTMLElement).onclick = (e) => {
+      const b = (e.target as Element).closest("button");
+      if (b && b.getAttribute("aria-pressed") === "false") {
+        d.getElementById("themeBtn")?.click();
+        mark();
+      }
+    };
+    m.addEventListener("click", (e) => {
+      if ((e.target as Element).closest("a[href]")) menu(false);
+    });
+    m.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab" || !pj) return;
+      const f = [pj, ...m.querySelectorAll<HTMLElement>("a[href],button")];
+      const j = f.indexOf(d.activeElement as HTMLElement);
+      if (e.shiftKey ? j <= 0 : j === f.length - 1) {
+        e.preventDefault();
+        f[e.shiftKey ? f.length - 1 : 0].focus();
+      }
+    });
+    return m;
+  };
+  const menu = (on = !h.classList.contains("mo"), kb?: boolean) => {
+    if (!pj || on === h.classList.contains("mo")) return;
+    if (on) mm ||= build();
+    if (!mm) return;
+    clearTimeout(tMm);
+    pj.setAttribute("aria-expanded", String(on));
+    pj.setAttribute("aria-label", on ? "Close menu" : "Menu");
+    if (on) {
+      hide();
+      // the page may have moved on (client-side routing) since the sheet was built
+      const js = d.getElementById("jsonA") as HTMLAnchorElement | null;
+      const mj = mm.querySelector<HTMLAnchorElement>(".mj");
+      if (js && mj) mj.href = js.href;
+      (d.activeElement as HTMLElement | null)?.blur?.();
+      mm.hidden = false;
+      mm.scrollTop = 0;
+      void mm.offsetWidth;
+      h.classList.add("mo");
+      if (kb) mm.querySelector<HTMLElement>("a[href]")?.focus();
+    } else {
+      h.classList.remove("mo");
+      const m = mm;
+      tMm = window.setTimeout(() => {
+        m.hidden = true;
+      }, 250);
+      if (kb) pj.focus();
+    }
+    dispatchEvent(new Event("scroll")); // core's nav state: solid while open
+  };
+  d.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && h.classList.contains("mo")) menu(false, true);
+  });
+  phone.addEventListener("change", () => phone.matches || menu(false));
+
   let cur = -1;
   let hovAt = 0;
   let tOpen = 0;
@@ -201,6 +331,7 @@ export default function mount() {
       if (e.pointerType === "mouse") later();
     });
     b.addEventListener("click", () => {
+      if (b === pj && phone.matches) return menu(undefined, false);
       // a click right after hover opened it keeps it open (the pointer was on its way to click)
       if (cur === i && Date.now() - hovAt > 400) hide();
       else show(i);
