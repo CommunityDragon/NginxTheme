@@ -1,7 +1,7 @@
 // Landing blocks under the hero, drawn from the digest in data.ts:
 //   home (/)         recent updates across the games, archive facts, how links work
 //   League's root    this season's patches as tiles and earlier seasons folded; beside them the
-//   (/lol/)          channel cards, your pins and recent folders, popular files, JSON endpoints
+//   (/lol/)          channel cards, your pins and recent folders, an index of popular files
 //   /lol/<channel>/  the channel rows, how links work and popular files for that channel
 import "./land.css";
 import { render } from "preact";
@@ -266,29 +266,7 @@ function Picker({ g, CD }: { g: Digest; CD: CDGlobal }) {
   );
 }
 
-/* ---------- League's root, sidebar: the channels, popular files, endpoints for scripts ---------- */
-function Copy({ path }: { path: string }) {
-  const [ok, set] = useState(false);
-  return (
-    <button
-      type="button"
-      class="cp"
-      onClick={() =>
-        navigator.clipboard
-          ?.writeText(location.origin + path)
-          .then(() => {
-            set(true);
-            setTimeout(() => set(false), 1500);
-          })
-          .catch(() => {})
-      }
-    >
-      <Ic n="link" c="i sm" />
-      {ok ? t("list.copied") : t("list.copy")}
-    </button>
-  );
-}
-
+/* ---------- League's root, sidebar: the channels, your shortcuts, popular files ---------- */
 /* the visitor's own pins (the details panel's Pin, cd.pins) and recently opened folders (cd.recent) */
 const list = (CD: CDGlobal, k: string): string[] => {
   try {
@@ -417,160 +395,105 @@ function Mine({ CD }: { CD: CDGlobal }) {
   );
 }
 
-/* the files people come for, each shown with a piece of what is in it */
-const LG = "/lol/latest/plugins/rcp-be-lol-game-data/global/default";
-const CI = (n: number) => `${LG}/v1/champion-icons/${n}.png`;
-const SHELF: [string, string, string[]][] = [
+/* the files people come for, grouped; paths are under /lol/latest/ */
+const V1 = "plugins/rcp-be-lol-game-data/global/default/v1/";
+const AS = "plugins/rcp-be-lol-game-data/global/default/assets/";
+// [path, label when the file name alone is ambiguous]
+const INDEX: [string, ([string] | [string, string])[]][] = [
   [
-    "land.sChamps",
-    `${LG}/v1/champion-summary.json`,
-    [CI(222), CI(157), CI(99)],
+    "land.gChamps",
+    [
+      [`${V1}champion-summary.json`],
+      [`${V1}champions/`],
+      [`${V1}skins.json`],
+      [`${V1}skinlines.json`],
+      [`${V1}champion-icons/`],
+      [`${V1}champion-splashes/`],
+      ["game/data/characters/", "data/characters"],
+      ["game/assets/characters/", "assets/characters"],
+    ],
   ],
   [
-    "land.sItems",
-    `${LG}/v1/items.json`,
-    [`${LG}/assets/items/icons2d/3031_marksman_t3_infinityedge.png`],
+    "land.gItems",
+    [
+      [`${V1}items.json`],
+      [`${AS}items/icons2d/`, "item icons"],
+      [`${V1}perks.json`],
+      [`${V1}perkstyles.json`],
+      [`${V1}perk-images/`],
+      [`${V1}summoner-spells.json`],
+    ],
   ],
   [
-    "land.sRunes",
-    `${LG}/v1/perks.json`,
-    [`${LG}/v1/perk-images/styles/precision/conqueror/conqueror.png`],
+    "land.gProfile",
+    [
+      [`${V1}profile-icons/`],
+      [`${V1}summoner-icons.json`],
+      [`${V1}summoner-emotes.json`],
+      [`${V1}summoner-banners.json`],
+      [`${V1}ward-skins.json`],
+      [`${V1}challenges.json`],
+      [`${V1}regalia.json`],
+      [`${V1}loot.json`],
+    ],
   ],
   [
-    "land.sIcons",
-    `${LG}/v1/profile-icons/`,
-    [`${LG}/v1/profile-icons/3478.jpg`],
+    "land.gModes",
+    [
+      [`${V1}queues.json`],
+      [`${V1}maps.json`],
+      [`${V1}cherry-augments.json`, "arena augments"],
+      ["cdragon/arena/en_us.json", "arena/en_us.json"],
+    ],
   ],
-  ["land.sTft", "/lol/latest/cdragon/tft/en_us.json", ["tft"]],
-  ["land.sAhri", "/lol/latest/game/data/characters/ahri/ahri.bin", [CI(103)]],
+  [
+    "land.gTft",
+    [
+      ["cdragon/tft/en_us.json", "tft/en_us.json"],
+      [`${V1}tftchampions.json`],
+      [`${V1}tfttraits.json`],
+      [`${V1}tftitems.json`],
+      [`${V1}tftsets.json`],
+      [`${V1}companions.json`, "little legends"],
+    ],
+  ],
+  [
+    "land.gText",
+    [
+      ["game/en_us/data/menu/en_us/lol.stringtable.json"],
+      ["game/en_us/data/menu/en_us/tft.stringtable.json"],
+      [`${V1}champion-choose-vo/`],
+      ["cdragon/files.exported.txt"],
+    ],
+  ],
 ];
-function Shelf() {
+function Index() {
   return (
-    <div class="shelf">
-      {SHELF.map(([k, p, im]) => {
-        const src = im.map((s) => (s === "tft" ? badge("tft") || "" : s));
-        return (
-          <a class="sf" href={open(p)} title={p} key={p}>
-            <span class="art" style={`--im:url(${src[0]})`}>
-              {src.map((s) => (
-                <img
-                  src={s}
-                  alt=""
-                  loading="lazy"
-                  width={40}
-                  height={40}
-                  key={s}
-                />
-              ))}
-            </span>
-            <b>{t(k)}</b>
-            <code>{p.replace(/\/$/, "").split("/").pop()}</code>
-          </a>
-        );
-      })}
-    </div>
-  );
-}
-
-/* a JSON endpoint and the first lines of what it actually answers */
-const API: [string, string, string][] = [
-  ["land.apiT1", "/json/lol/", "land.apiPatches"],
-  ["land.apiT2", "/lol/latest/content-metadata.json", "land.apiMeta"],
-  ["land.apiT3", "/json/lol/latest/game/", "land.apiDir"],
-];
-const clip = (s: string) => (s.length > 64 ? `${s.slice(0, 63)}…` : s);
-/** an object's keys, one per line at the given indent, the way a pretty-printer would show them */
-const keys = (o: object, pad: string, max: number) => {
-  const e = Object.entries(o);
-  return e.slice(0, max).map(([k, v], x) => (
-    <span class="jl" key={k}>
-      {pad}
-      <span class="jk">"{k}"</span>:{" "}
-      {typeof v === "string" ? (
-        <span class="js">"{clip(v)}"</span>
-      ) : (
-        <span class="jn">{clip(JSON.stringify(v))}</span>
-      )}
-      {x < e.length - 1 ? "," : ""}
-      {"\n"}
-    </span>
-  ));
-};
-// a list shows its first entry in full and counts the rest; an object shows its first keys
-function Peek({ j, CD }: { j: unknown; CD: CDGlobal }) {
-  const more = (n: number, pad: string) =>
-    n > 0 && (
-      <span class="jc">
-        {pad}
-        {CD.f(t("land.apiMore"), { n: n.toLocaleString(CD.lang) })}
-        {"\n"}
-      </span>
-    );
-  if (Array.isArray(j))
-    return (
-      <>
-        {"[\n"}
-        {j.length > 0 && (
-          <>
-            {"  {\n"}
-            {keys(j[0] as object, "    ", 6)}
-            {j.length > 1 ? "  },\n" : "  }\n"}
-          </>
-        )}
-        {more(j.length - 1, "  ")}
-        {"]"}
-      </>
-    );
-  const o = (j || {}) as object;
-  return (
-    <>
-      {"{\n"}
-      {keys(o, "  ", 5)}
-      {more(Object.keys(o).length - 5, "  ")}
-      {"}"}
-    </>
-  );
-}
-function Api({ CD }: { CD: CDGlobal }) {
-  const [on, set] = useState(0);
-  const [got, put] = useState<Record<string, unknown>>({});
-  const [, path, k] = API[on];
-  useEffect(() => {
-    if (path in got) return;
-    fetch(path)
-      .then((r) => (r.ok ? r.json() : Promise.reject(r)))
-      .catch(() => null)
-      .then((j) => put((g) => ({ ...g, [path]: j })));
-  }, [path]);
-  const j = got[path];
-  return (
-    <section class="s2">
-      <h2>{t("land.api")}</h2>
-      <p class="lead">{t("land.apiLead")}</p>
-      <Tabs
-        label={t("land.api")}
-        tabs={API.map(([n]) => [t(n)])}
-        on={on}
-        set={set}
-      />
-      <div class="con" role="tabpanel">
-        <div class="get">
-          <span class="vb">GET</span>
-          <a href={path}>{path}</a>
-          <Copy path={path} />
+    <div class="idx">
+      {INDEX.map(([g, l]) => (
+        <div class="ig" key={g}>
+          <h3>{t(g)}</h3>
+          <div class="il">
+            {l.map(([p, label]) => {
+              const dir = p.endsWith("/");
+              const n = label || p.replace(/\/$/, "").split("/").pop() || p;
+              const k = dir ? "folder" : MASK[kind(p)] || "file";
+              const m = `var(--i-${k}) center/contain no-repeat`;
+              return (
+                <a href={open(`/lol/latest/${p}`)} title={p} key={p}>
+                  <span
+                    class={dir ? "i mk fo" : "i mk"}
+                    style={`-webkit-mask:${m};mask:${m}`}
+                    aria-hidden="true"
+                  />
+                  <span class="qn">{n.replace(/\.json$/, "")}</span>
+                </a>
+              );
+            })}
+          </div>
         </div>
-        <pre aria-live="polite">
-          {j === undefined ? (
-            <span class="jc">…</span>
-          ) : j === null ? (
-            <span class="jc">{t("land.apiFail")}</span>
-          ) : (
-            <Peek j={j} CD={CD} />
-          )}
-        </pre>
-      </div>
-      <p class="cap">{t(k)}</p>
-    </section>
+      ))}
+    </div>
   );
 }
 
@@ -617,19 +540,8 @@ function Side({ g, CD }: { g: Digest; CD: CDGlobal }) {
       <Mine CD={CD} />
       <section class="s2">
         <h2>{t("land.popular")}</h2>
-        <Shelf />
+        <Index />
       </section>
-      <Api CD={CD} />
-      {g.f.length > 0 && (
-        <div class="also">
-          <span>{t("land.other")}</span>
-          {g.f.map((n) => (
-            <a href={`/lol/${n}/`} key={n}>
-              {n}/
-            </a>
-          ))}
-        </div>
-      )}
     </aside>
   );
 }

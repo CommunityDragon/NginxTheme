@@ -224,6 +224,7 @@ html:not(.g-lol) .land{display:none}
 :is(.pt-home,.pt-game) #side,.pt-home .pathbar{display:none}
 /* the home page (home.html) has no listing of its own */
 .pt-home :is(#layout,#files,.fh){display:none}
+.lroot :is(#layout,.land:not(#land)){display:none}
 
 /* ==== 3-pane layout, pulled up over the faded hero ==== */
 .layout{position:relative;z-index:3;display:grid;grid-template-columns:248px minmax(0,1fr) 372px;gap:28px;margin-top:-74px;padding-bottom:80px;align-items:start}

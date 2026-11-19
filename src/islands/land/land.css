@@ -70,7 +70,7 @@ html.js:not(.dark):not(.p-noart).pt-game .homegrid{margin-top:0}
 .anat .gm{color:var(--fg);background:var(--accent-soft);border-radius:5px;padding:2px 4px}
 .chrow.on{background:var(--hover)}
 /* League's root: the patches on the left (this season as tiles, earlier seasons folded), a sidebar */
-.homegrid.root{grid-template-rows:auto;grid-template-areas:"b a"}
+.homegrid.root{grid-template-rows:auto;grid-template-areas:"b a";padding-bottom:88px}
 .pick header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:12px}
 .pick h2{display:flex;align-items:baseline;gap:12px;margin:0}
 .pick h2 small{color:var(--muted);font-size:13px;font-weight:550;letter-spacing:0}
@@ -133,49 +133,24 @@ html.js:not(.dark):not(.p-noart).pt-game .homegrid{margin-top:0}
 .mine .tabs{font-size:15px}
 .mine .tabs button{font-size:15px;font-weight:650}
 .mine .none{padding:6px 0 0}
-/* popular files: a tile per file with a piece of what is in it */
 .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
-.sf{display:grid;gap:1px;min-width:0}
-.sf .art{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;height:72px;margin-bottom:7px;border-radius:12px;background:var(--surface)}
-.sf .art::before{content:"";position:absolute;inset:-30%;z-index:-1;background:var(--im) center/cover;filter:blur(22px) saturate(1.5);opacity:.5;transition:opacity .3s}
-.sf img{width:40px;height:40px;border-radius:10px;box-shadow:0 0 0 2px var(--surface),0 6px 16px -6px rgba(0,0,0,.6);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
-.sf img+img{margin-left:-12px}
-.sf img:nth-child(2){transform:translateY(-5px)}
-.sf:hover .art::before{opacity:.8}
-.sf:hover img{transform:translateY(-3px)}
-.sf:hover img:nth-child(2){transform:translateY(-8px)}
-.sf b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sf code{color:var(--faint);font-family:var(--mono);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sf:hover b{color:var(--accent)}
-.sf:focus-visible{outline:none}
-.sf:focus-visible .art{outline:2px solid var(--accent);outline-offset:2px}
-/* for scripts: the request and the first lines of its answer */
-.con{margin-top:12px;border-radius:12px;background:var(--surface);overflow:hidden}
-.get{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;box-shadow:inset 0 -1px color-mix(in srgb,var(--fg) 7%,transparent)}
-.get .vb{padding:1px 5px;border-radius:5px;background:var(--accent-soft);color:var(--accent);font-family:var(--mono);font-size:10.5px;font-weight:700}
-.get a{min-width:0;font-family:var(--mono);font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.get a:hover{color:var(--accent)}
-.cp{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
-.cp:hover{background:var(--hover);color:var(--fg)}
-.con pre{margin:0;min-height:146px;padding:10px 12px 12px;color:var(--muted);font-family:var(--mono);font-size:11.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-.con .jk{color:var(--fg)}
-.con .js{color:#7fc8a9}
-html:not(.dark) .con .js{color:#1f7a55}
-.con .jn{color:var(--accent)}
-.con .jc{color:var(--faint)}
-.side .cap{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.45}
-.side .also{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:30px 0 0;color:var(--muted);font-size:13px}
-.also span{margin-right:4px}
-.also a{padding:3px 9px;border-radius:8px;background:var(--hover);color:var(--fg);font-family:var(--mono);font-size:12px;font-weight:550}
-.also a:hover{background:var(--hover-2);color:var(--accent)}
+/* popular files: an index grouped by what the files are about */
+.idx{display:grid;gap:18px;margin-top:12px}
+.ig h3{margin:0 0 4px;color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:0}
+.il{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;margin:0 -8px}
+.il a{display:flex;align-items:center;gap:8px;min-width:0;height:30px;padding:0 8px;border-radius:8px;font-size:13.5px}
+.il a:hover{background:var(--hover)}
+.il a:hover .qn{color:var(--accent)}
+.il .mk{flex:none;width:15px;height:15px;background:var(--faint)}
+.il .mk.fo{background:var(--accent);opacity:.8}
+.il .qn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(.dark) .il a:hover{background:#fff;box-shadow:var(--edge)}
 .quick .mk{color:var(--faint);flex:none}
 .side .none{margin:2px 0 0;color:var(--faint);font-size:13px;line-height:1.5}
 .chk{margin:10px 0 0;color:var(--faint);font-size:12.5px}
 .side .quick{grid-template-columns:minmax(0,1fr);margin:0 -12px}
-.cp{margin:0 -8px 0 auto;flex:none;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
-.cp:hover{background:var(--hover);color:var(--fg)}
 html:not(.dark) :is(.tile,.cg a):hover{background:#fff;box-shadow:var(--edge)}
-@media (prefers-reduced-motion:reduce){.tl .chev,.chc::before,.sf img,.sf .art::before{transition:none}.chc:hover::before,.sf:hover img{transform:none}}
+@media (prefers-reduced-motion:reduce){.tl .chev,.chc::before{transition:none}.chc:hover::before{transform:none}}
 @media (max-width:860px){
   .homegrid.root{grid-template-areas:"b" "a"}
   .root .ga-a{margin-top:40px}
