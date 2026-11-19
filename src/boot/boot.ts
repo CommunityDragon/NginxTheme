@@ -42,14 +42,16 @@ const q = Q.get("game") || "";
 // special views on a folder URL (?view=cdn, ?bin=ahri.bin); the island for it is chosen in core/route.ts
 const bin = Q.get("bin") || "";
 let vw = (Q.get("view") || (bin ? "bin" : "")).replace(/\W/g, "");
-// hero art position per game (art-<game>): the coming-soon page and every page under /val/ and /tft/
+// hero art position per game (art-<game>): the coming-soon page and every page under /val/, /tft/
+// and /2xko/
 const ART: Record<string, string> = {
   tft: "50% 30%",
   val: "50% 28%",
+  "2xko": "50% 12%",
   lor: "50% 30%",
 };
 // every game is served from its own root: /lol/latest/…, /val/latest/…, /tft/18.7.0/…
-const GR = /^(lol|val|tft)$/;
+const GR = /^(lol|val|tft|2xko)$/;
 const r0 = GR.test(seg[0]) ? seg[0] : "";
 // gr: the root of a game other than League (its own art and export versions, no League blocks)
 const gr = r0 === "lol" ? "" : r0;
@@ -61,6 +63,7 @@ const COLOR: Record<string, string> = {
   lol: "#22c3dd",
   tft: "#a17bff",
   val: "#ff4655",
+  "2xko": "#c6f35e",
   lor: "#e0ae4f",
 };
 let pt: PageType = "dir";

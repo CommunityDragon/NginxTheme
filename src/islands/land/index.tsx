@@ -3,14 +3,15 @@
 //   League's root    this season's patches as tiles and earlier seasons folded; beside them the
 //   (/lol/)          channel cards, your pins and recent folders, an index of popular files
 //   /lol/<channel>/  the channel rows, how links work and popular files for that channel
-//   /tft/, /val/     the export folders as tiles; beside them the live card,
-//                    your pins and recent folders, an index of popular files for that game
+//   /tft/, /val/,    the export folders as tiles; beside them the live card,
+//   /2xko/           your pins and recent folders, an index of popular files for that game
 import "./land.css";
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../../core/i18n";
 import type { IslandCtx } from "../../core/islands";
 import { kind } from "../details/rows";
+import xko from "./c-2xko.webp";
 import live from "./c-live.webp";
 import pbe from "./c-pbe.webp";
 import tft from "./c-tft.webp";
@@ -37,10 +38,11 @@ const G = {
   lol: ["#22c3dd", "LoL"],
   tft: ["#a17bff", "TFT"],
   val: ["#ff4655", "VALORANT"],
+  "2xko": ["#c6f35e", "2XKO"],
 } as const;
 type GK = keyof typeof G;
 const badge = (g: GK) =>
-  d.querySelector<HTMLImageElement>(`#gpop [data-g=${g}] img`)?.src;
+  d.querySelector<HTMLImageElement>(`#gpop [data-g="${g}"] img`)?.src;
 const major = (v: string) => +v.split(".")[0];
 const Ic = ({ n, c = "i" }: { n: string; c?: string }) => (
   <svg class={c} aria-hidden="true">
@@ -80,7 +82,7 @@ function Feed({ g, CD }: { g: Digest; CD: CDGlobal }) {
           ],
     );
   });
-  for (const k of ["tft", "val"] as const) {
+  for (const k of ["tft", "val", "2xko"] as const) {
     const x = g.x[k];
     if (x)
       it.push([
@@ -97,7 +99,13 @@ function Feed({ g, CD }: { g: Digest; CD: CDGlobal }) {
       {it.slice(0, 6).map(([ts, href, title, sub, k]) => {
         const src = badge(k);
         return (
-          <a class="fi" href={href} style={`--gc:${G[k][0]}`} key={href}>
+          <a
+            class="fi"
+            href={href}
+            style={`--gc:${G[k][0]}`}
+            data-g={k}
+            key={href}
+          >
             <time dateTime={new Date(ts).toISOString()}>
               {cap(when(ts, CD.lang))}
             </time>
@@ -164,7 +172,7 @@ function Links({ hub, ch }: { hub: boolean; ch: string }) {
         </div>
       </div>
       <div class="kv">
-        {hub && p("lol/ tft/ val/", "land.gameSeg")}
+        {hub && p("lol/ tft/ val/ 2xko/", "land.gameSeg")}
         {p("latest/", "land.latest")}
         {p("pbe/", "land.pbe")}
         {p("16.23/", "land.patch")}
@@ -532,6 +540,43 @@ const INDEX_VAL: Groups = [
     ],
   ],
 ];
+/** 2XKO's groups: its Unreal project is Lion, every champion and stage is a game feature plugin */
+const LF = "lion/plugins/gamefeatures/";
+const INDEX_2XKO: Groups = [
+  [
+    "land.gFighters",
+    [
+      [`${LF}champions/`, "champions"],
+      [`${LF}finishers/`, "finishers"],
+      [`${LF}taunts/`, "taunts"],
+      [`${LF}expressions/`, "expressions"],
+    ],
+  ],
+  [
+    "land.gStages",
+    [
+      [`${LF}stages/`, "stages"],
+      [`${LF}rulesets/`, "rulesets"],
+      [`${LF}teachingfights/`, "teaching fights"],
+    ],
+  ],
+  [
+    "land.gLooks",
+    [
+      [`${LF}avatars/`, "avatars"],
+      [`${LF}store/`, "store"],
+      [`${LF}themes/`, "menu themes"],
+    ],
+  ],
+  [
+    "land.gFiles",
+    [
+      ["lion/content/localization/", "localization"],
+      ["cdragon/files.exported.txt"],
+      ["cdragon/export.json"],
+    ],
+  ],
+];
 const GF = "tft/plugins/gamefeatures/";
 /** TFT's groups; the current set's folder (set_18) is read from latest/ */
 const indexTft = (set: string): Groups => [
@@ -697,8 +742,9 @@ function Versions({ x, gm, CD }: { x: Game; gm: GK; CD: CDGlobal }) {
 // each game's own card art, from its export: a Blood Moon chibi store splash from TFT
 // (t_chibi_bloodmoon_aatrox-2x-pc), the main menu background from VALORANT (ui_homepage_bg),
 // and for TFT's pbe/ the Star Guardian Jinx chibi (t_chibi_starguardian_jinx-2x-pc). VALORANT
-// has no PBE, so it gets no pbe card
-const ART: Record<string, string> = { tft, val };
+// has no PBE, so it gets no pbe card. 2XKO's ships no card art the exporter converts yet: Ahri
+// from its attract-mode cinematic (2XKO_AttractMode_Cinematic_1080p_30fps_H264.mp4, at 0:41)
+const ART: Record<string, string> = { tft, val, "2xko": xko };
 const ART_PBE: Record<string, string> = { tft: tftPbe };
 function GameSide({ x, gm, CD }: { x: Game; gm: GK; CD: CDGlobal }) {
   const card = (c: "latest" | "pbe", e: Export | undefined, ts?: number) => {
@@ -739,6 +785,8 @@ function GameSide({ x, gm, CD }: { x: Game; gm: GK; CD: CDGlobal }) {
         <h2>{t("land.popular")}</h2>
         {gm === "val" ? (
           <Index CD={CD} gm="val" groups={INDEX_VAL} />
+        ) : gm === "2xko" ? (
+          <Index CD={CD} gm="2xko" groups={INDEX_2XKO} />
         ) : (
           <Tft x={x} CD={CD} />
         )}
@@ -839,6 +887,7 @@ function fill(g: Digest) {
     "lol/pbe": g.pv,
     "tft/latest": g.x.tft?.[0],
     "val/latest": g.x.val?.[0],
+    "2xko/latest": g.x["2xko"]?.[0],
   };
   for (const [k, x] of Object.entries(v))
     for (const e of d.querySelectorAll<HTMLElement>(`[data-ver="${k}"]`))
@@ -849,7 +898,7 @@ export default async function mount({ CD }: IslandCtx) {
   const box = d.getElementById("land");
   if (!box) return;
   const gm = CD.r as GK;
-  if (gm === "tft" || gm === "val") {
+  if (gm === "tft" || gm === "val" || gm === "2xko") {
     const draw = (x: Game) =>
       render(
         <div class="homegrid root">

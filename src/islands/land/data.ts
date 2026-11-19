@@ -4,7 +4,7 @@
 //   /json/lol/pbe/    newest mtime inside pbe/ = the last pbe update
 //   /lol/<channel>/content-metadata.json   "16.23.8399929+branch.releases-16-23.content.release"
 //   /lol/status.live.txt  "2026-11-18T16:00:03Z done", written by the updater on every check
-//   /json/tft/, /json/val/  the other games' export folders ("18.7.0", "13.10.00.5893614")
+//   /json/tft/, /json/val/, /json/2xko/  the other games' export folders ("18.7.0", "13.10.00.5893614")
 //   /<game>/latest/cdragon/export.json  what the exporter wrote: client pin, file counts by type
 // The digest is a few KB, so it lives in localStorage (cd.feed; the patch popover reads its patch
 // list). A cached copy renders at once; a stale one is refreshed in the background and re-rendered.
@@ -31,7 +31,11 @@ export interface Digest {
   /** updater's last check */
   c?: number;
   /** other games: newest export folder and when it was published */
-  x: { tft?: [string, number]; val?: [string, number] };
+  x: {
+    tft?: [string, number];
+    val?: [string, number];
+    "2xko"?: [string, number];
+  };
 }
 
 export const KEY = "cd.feed";
@@ -82,7 +86,7 @@ export function read(CD: CDGlobal): Digest | null {
 }
 
 export async function fetchDigest(): Promise<Digest> {
-  const [root, pbe, lm, pm, st, tft, val] = await Promise.all([
+  const [root, pbe, lm, pm, st, tft, val, xko] = await Promise.all([
     dirs("/json/lol/"),
     dirs("/json/lol/pbe/").catch(() => [] as Entry[]),
     meta("latest"),
@@ -92,6 +96,7 @@ export async function fetchDigest(): Promise<Digest> {
       .catch(() => ""),
     newest("tft"),
     newest("val"),
+    newest("2xko"),
   ]);
   const p = root
     .filter((e) => isPatch(e.name))
@@ -116,11 +121,11 @@ export async function fetchDigest(): Promise<Digest> {
     pb: pm[2],
     pr: pm[3],
     c: c || undefined,
-    x: { tft, val },
+    x: { tft, val, "2xko": xko },
   };
 }
 
-/* ---------- a game other than League (/tft/, /val/): its export folders and the last export ---------- */
+/* ---------- a game other than League (/tft/, /val/, /2xko/): its export folders and the last export ---------- */
 export interface Export {
   meta?: { pin?: string; version?: string };
   started_at?: string;
@@ -179,10 +184,13 @@ export async function fetchGame(g: string): Promise<Game> {
 }
 
 /** the client version and build of an export: "18.7.0" + "5964148" from TFT's pin
- *  (tft-live-windows-rls-18.7.0-5964148-…), "13.10.00" + "5893614" from VALORANT's version */
+ *  (tft-live-windows-rls-18.7.0-5964148-…), "1.3.3" + "5920664" from 2XKO's, which dashes its
+ *  version (2xko-live-windows-rls-patch-1-3-3-5920664-…), "13.10.00" + "5893614" from VALORANT's version */
 export function build(e: Export | undefined, dir: string): [string, string?] {
-  const pin = /-(\d+(?:\.\d+)+)-(\d{5,})-/.exec(e?.meta?.pin || "");
-  if (pin) return [pin[1], pin[2]];
+  const pin = /-(?:patch-)?(\d+(?:[.-]\d+)+?)-(\d{5,})-/.exec(
+    e?.meta?.pin || "",
+  );
+  if (pin) return [pin[1].replace(/-/g, "."), pin[2]];
   const v = /^(\d+(?:\.\d+)+)\.(\d{5,})$/.exec(e?.meta?.version || dir);
   return v ? [v[1], v[2]] : [e?.meta?.version || dir];
 }

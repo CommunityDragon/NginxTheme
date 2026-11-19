@@ -132,7 +132,7 @@ export default function theme(): Plugin {
         throw new Error(`expected one CSS file, got ${css.length}`);
 
       // 4. inline boot script (theme, page type, locale) with the asset maps baked in
-      const want = ["hero", "art-tft", "art-val", "art-lor"];
+      const want = ["hero", "art-tft", "art-val", "art-2xko", "art-lor"];
       const bootImg = Object.fromEntries(want.map((k) => [k, img[k]]));
       const boot = await transformWithEsbuild(
         readFileSync(join(SRC, "boot/boot.ts"), "utf8"),

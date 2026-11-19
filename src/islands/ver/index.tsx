@@ -4,7 +4,13 @@
 // Loaded on idle only when the cache is older than 6 hours (see meta.ts).
 import type { IslandCtx } from "../../core/islands";
 
-const CHANNELS = ["lol/latest", "lol/pbe", "val/latest", "tft/latest"];
+const CHANNELS = [
+  "lol/latest",
+  "lol/pbe",
+  "val/latest",
+  "tft/latest",
+  "2xko/latest",
+];
 
 export default async function mount({ CD }: IslandCtx) {
   let ver: Record<string, string | number> = {};
@@ -25,8 +31,11 @@ export default async function mount({ CD }: IslandCtx) {
             [
               c,
               j.meta?.version ||
-                // TFT exports carry the version only in the pin id (tft-live-windows-rls-18.7.0-…)
-                /-rls-(\d+(?:\.\d+)+)-/.exec(j.meta?.pin || "")?.[1] ||
+                // TFT and 2XKO exports carry the version only in the pin id
+                // (tft-live-windows-rls-18.7.0-…, 2xko-live-windows-rls-patch-1-3-3-…)
+                /-rls-(?:patch-)?(\d+(?:[.-]\d+)+?)-\d{5,}-/
+                  .exec(j.meta?.pin || "")?.[1]
+                  ?.replace(/-/g, ".") ||
                 /^\d+\.\d+/.exec(j.version || "")?.[0] ||
                 "",
             ] as const,

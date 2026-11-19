@@ -5,11 +5,11 @@ type PageType = "home" | "game" | "soon" | "dir" | "nf";
 /** Set up synchronously by the inline boot script in <head>; shared by core and islands. */
 interface CDGlobal {
   pt: PageType;
-  /** game key: lol | tft | val | lor */
+  /** game key: lol | tft | val | 2xko | lor */
   g: string;
-  /** root of a game other than League ("val", "tft") when the page is under one; "" for League */
+  /** root of a game other than League ("val", "tft", "2xko") when the page is under one; "" for League */
   gr: string;
-  /** the page's game root segment ("lol", "val", "tft"); "" on the home page and outside a game */
+  /** the page's game root segment ("lol", "val", "tft", "2xko"); "" on the home page and outside a game */
   r: string;
   /** special view requested by the URL (?view=<name>, ?bin=<file> gives "bin"); "" for a plain listing */
   vw: string;
