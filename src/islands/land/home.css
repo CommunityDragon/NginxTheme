@@ -76,9 +76,17 @@ html:not(.dark) .ru .np{--late:#b45309}
 .np .late .cd{color:var(--late)}
 .np .late .cd small{color:inherit;opacity:.7}
 .np .cd small.lt{opacity:1;margin-left:6px;font-size:.45em;letter-spacing:.06em;text-transform:uppercase}
-.np .late .track i{background:repeating-linear-gradient(-45deg,var(--late) 0 6px,color-mix(in srgb,var(--late) 45%,transparent) 6px 12px)}
+/* the overrun, from where it was due (a vertical mark) to now */
+.np .late .track i{border-radius:99px 0 0 99px}
+.np .track s{position:absolute;top:0;bottom:0;right:0;border-radius:0 99px 99px 0;background:repeating-linear-gradient(-45deg,var(--late) 0 5px,color-mix(in srgb,var(--late) 40%,transparent) 5px 10px)}
+.np .track s::before{content:"";position:absolute;left:-1px;top:-6px;width:2px;height:16px;border-radius:2px;background:var(--fg)}
 .np .late .track b{background:var(--late)}
-.np .late .ends span:nth-child(2){color:var(--late);font-weight:600}
+.np .late .ends{display:grid}
+.np .late .ends>span:first-child{display:flex;justify-content:space-between;gap:8px;padding-right:8px;white-space:nowrap}
+/* the overrun's label sits under it, right-aligned; when the overrun is narrow it spills left, so
+   on small screens the due date at the mark gives way to it */
+.np .late .ends .lv{display:flex;justify-content:flex-end;color:var(--late);font-weight:650;white-space:nowrap}
+.np .ends .lv small{font-size:inherit;font-weight:inherit;color:inherit;opacity:1;margin:0}
 .np .ends{display:flex;justify-content:space-between;margin-top:9px;color:var(--faint);font-size:11.5px;font-variant-numeric:tabular-nums}
 .np .how{margin:16px 0 0;color:var(--faint);font-size:12px;line-height:1.5}
 @media (max-width:1000px){
@@ -97,4 +105,5 @@ html:not(.dark) .ru .np{--late:#b45309}
   .ru .fi.day>span:last-child{grid-column:2 / -1}
   .ru .more{margin-left:34px}
   .ru .np{padding:18px 20px 22px}
+  .np .late .ends>span:first-child>span+span{display:none}
 }

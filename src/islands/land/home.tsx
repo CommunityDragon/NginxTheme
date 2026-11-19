@@ -386,15 +386,28 @@ function Row({ m, l }: { m: M; l: string }) {
   const late = ms <= 0;
   const a = Math.abs(ms);
   const p = late ? 100 : ((Date.now() - m.since) / (m.next - m.since)) * 100;
+  // late: the track runs from the patch to now, with a mark where it was due; the mark stays between
+  // 45% and 80% so the overrun and its label always fit (a patch twice as late as usual is rare)
+  const e = late
+    ? Math.min(
+        80,
+        Math.max(45, ((m.next - m.since) / (Date.now() - m.since)) * 100),
+      )
+    : p;
+  const dh = (
+    <>
+      {Math.floor(a / DAY)}
+      <small>d</small> {Math.floor((a % DAY) / 36e5)}
+      <small>h</small>
+    </>
+  );
   return (
     <a class={late ? "pr late" : "pr"} href={href} style={st} data-g={m.k}>
       {ic}
       <div>
         {head(
           <>
-            {Math.floor(a / DAY)}
-            <small>d</small> {Math.floor((a % DAY) / 36e5)}
-            <small>h</small>
+            {dh}
             {late && <small class="lt">{t("land.npLate")}</small>}
           </>,
         )}
@@ -407,18 +420,35 @@ function Row({ m, l }: { m: M; l: string }) {
           {t("land.npEvery", { n: days(m.avg, l) })}
         </p>
         <div class="track">
-          <i style={`width:${p}%`} />
+          <i style={`width:${e}%`} />
+          {late && <s style={`left:${e}%`} />}
           <b style={`left:${p}%`} />
         </div>
-        <div class="ends">
-          <span>
-            {m.cur} · {date(m.since, l, S)}
-          </span>
-          <span>{late ? t("land.npLate") : `${Math.round(p)}%`}</span>
-          <span>
-            {m.nv} · {date(m.next, l, S)}
-          </span>
-        </div>
+        {late ? (
+          <div class="ends" style={`grid-template-columns:${e}% minmax(0,1fr)`}>
+            <span>
+              <span>
+                {m.cur} · {date(m.since, l, S)}
+              </span>
+              <span>
+                {m.nv} · {date(m.next, l, S)}
+              </span>
+            </span>
+            <span class="lv">
+              <span>+{dh}</span>
+            </span>
+          </div>
+        ) : (
+          <div class="ends">
+            <span>
+              {m.cur} · {date(m.since, l, S)}
+            </span>
+            <span>{Math.round(p)}%</span>
+            <span>
+              {m.nv} · {date(m.next, l, S)}
+            </span>
+          </div>
+        )}
       </div>
     </a>
   );
