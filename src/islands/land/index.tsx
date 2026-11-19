@@ -9,6 +9,8 @@ import { useEffect, useState } from "preact/hooks";
 import { t } from "../../core/i18n";
 import type { IslandCtx } from "../../core/islands";
 import { kind } from "../details/rows";
+import live from "./c-live.webp";
+import pbe from "./c-pbe.webp";
 import { cap, type Digest, fetchDigest, KEY, read, TTL, when } from "./data";
 
 const d = document;
@@ -384,7 +386,11 @@ function Side({ g, CD }: { g: Digest; CD: CDGlobal }) {
     r?: string,
     ts?: number,
   ) => (
-    <a class="chc" href={`/lol/${c}/`}>
+    <a
+      class="chc"
+      href={`/lol/${c}/`}
+      style={`--art:url(${c === "pbe" ? pbe : live});--ap:${c === "pbe" ? "68% 40%" : "46% 30%"}`}
+    >
       <span class="sc1">
         <span class={c === "pbe" ? "dot pbe" : "dot"} />
         <b>{c === "latest" ? t("games.live") : "PBE"}</b>
