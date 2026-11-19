@@ -140,6 +140,9 @@ export interface Game {
   /** latest/'s top folders ("set_18", "shootergame", ...) */
   f: string[];
   e?: Export;
+  /** pbe/, once the test client is exported too: changed at, its export */
+  pt?: number;
+  pe?: Export;
 }
 export const gkey = (g: string) => `cd.feed.${g}`;
 
@@ -159,6 +162,10 @@ export async function fetchGame(g: string): Promise<Game> {
     json<Export>(`/${g}/latest/cdragon/export.json`).catch(() => undefined),
   ]);
   const lt = Date.parse(root.find((x) => x.name === "latest")?.mtime || "");
+  const pd = root.find((x) => x.name === "pbe");
+  const pe = pd
+    ? await json<Export>(`/${g}/pbe/cdragon/export.json`).catch(() => ({}))
+    : undefined;
   return {
     v: 1,
     at: Date.now(),
@@ -166,6 +173,8 @@ export async function fetchGame(g: string): Promise<Game> {
     lt: lt || undefined,
     f: top.map((x) => x.name),
     e,
+    pt: Date.parse(pd?.mtime || "") || undefined,
+    pe,
   };
 }
 

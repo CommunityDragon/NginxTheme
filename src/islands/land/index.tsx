@@ -14,11 +14,13 @@ import { kind } from "../details/rows";
 import live from "./c-live.webp";
 import pbe from "./c-pbe.webp";
 import tft from "./c-tft.webp";
+import tftPbe from "./c-tft-pbe.webp";
 import val from "./c-val.webp";
 import {
   build,
   cap,
   type Digest,
+  type Export,
   fetchDigest,
   fetchGame,
   type Game,
@@ -693,34 +695,45 @@ function Versions({ x, gm, CD }: { x: Game; gm: GK; CD: CDGlobal }) {
   );
 }
 // each game's own card art, from its export: a Blood Moon chibi store splash from TFT
-// (t_chibi_bloodmoon_aatrox-2x-pc), the main menu background from VALORANT (ui_homepage_bg)
+// (t_chibi_bloodmoon_aatrox-2x-pc), the main menu background from VALORANT (ui_homepage_bg),
+// and for TFT's pbe/ the Star Guardian Jinx chibi (t_chibi_starguardian_jinx-2x-pc). VALORANT
+// has no PBE, so it gets no pbe card
 const ART: Record<string, string> = { tft, val };
+const ART_PBE: Record<string, string> = { tft: tftPbe };
 function GameSide({ x, gm, CD }: { x: Game; gm: GK; CD: CDGlobal }) {
-  const [v, b] = build(x.e, x.p[0]?.[0] || "");
+  const card = (c: "latest" | "pbe", e: Export | undefined, ts?: number) => {
+    const [v, b] = build(e, c === "pbe" ? "" : x.p[0]?.[0] || "");
+    const art = c === "pbe" ? ART_PBE[gm] : ART[gm];
+    return (
+      <a
+        class="chc"
+        href={`/${gm}/${c}/`}
+        style={`--art:url(${art});--ap:50% 50%/cover`}
+      >
+        <span class="sc1">
+          <span class={c === "pbe" ? "dot pbe" : "dot"} />
+          <b>{c === "latest" ? t("games.live") : "PBE"}</b>
+          <code>{c}/</code>
+        </span>
+        <span class="sv num">
+          {v || "…"}
+          {b && <small>.{b}</small>}
+        </span>
+        <span class="sm">
+          {ts ? CD.f(t("land.updated"), { ago: when(ts, CD.lang) }) : ""}
+        </span>
+      </a>
+    );
+  };
+  const hasPbe = !!(x.pt || x.pe) && !!ART_PBE[gm];
   return (
     <aside class="ga-a side">
       <h2>{t("home.channels")}</h2>
       <div class="chcs">
-        <a
-          class="chc"
-          href={`/${gm}/latest/`}
-          style={`--art:url(${ART[gm]});--ap:50% 50%/cover`}
-        >
-          <span class="sc1">
-            <span class="dot" />
-            <b>{t("games.live")}</b>
-            <code>latest/</code>
-          </span>
-          <span class="sv num">
-            {v || "…"}
-            {b && <small>.{b}</small>}
-          </span>
-          <span class="sm">
-            {x.lt ? CD.f(t("land.updated"), { ago: when(x.lt, CD.lang) }) : ""}
-          </span>
-        </a>
+        {card("latest", x.e, x.lt)}
+        {hasPbe && card("pbe", x.pe, x.pt)}
       </div>
-      <p class="chk">{t("land.liveOnly")}</p>
+      {!hasPbe && <p class="chk">{t("land.liveOnly")}</p>}
       <Mine CD={CD} />
       <section class="s2">
         <h2>{t("land.popular")}</h2>
