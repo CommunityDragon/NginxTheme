@@ -151,7 +151,9 @@ html:not(.pt-dir) .fk{display:none}
 @keyframes heroIn{
   from{opacity:0;transform:scale(1.035)}
 }
-.hero.home .hero-bg::after{background:linear-gradient(to bottom,transparent 55%,var(--bg))}
+/* Heimerdinger framed as on raw: the art runs 40px under the content, and is fully faded by the hero's end */
+.hero.home:not(.gart) .hero-bg{bottom:-40px}
+.hero.home .hero-bg::after{background:linear-gradient(to bottom,transparent 50%,var(--bg) calc(100% - 40px))}
 .hero.home .hero-row{max-width:1236px;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;padding-bottom:92px}
 .hero.home .brand img{display:none}
 .hero.home .brand h1{font-size:66px;line-height:.97;letter-spacing:-.05em;text-shadow:0 2px 24px color-mix(in srgb,var(--bg) 60%,transparent)}
@@ -442,7 +444,9 @@ footer.site .flegal{padding-top:20px;padding-bottom:calc(28px + env(safe-area-in
   .brand h1{font-size:26px}
   .hero.home .brand h1{font-size:40px}
   .hero.home .hero-bg img{width:100%}
-  .hero.home .hero-bg::after{background:linear-gradient(color-mix(in srgb,var(--bg) 35%,transparent),color-mix(in srgb,var(--bg) 80%,transparent) 55%,var(--bg))}
+  /* raw's art box on a phone: 548px at 360 wide, 509 at 390, 470 from 430 on (it follows raw's text wrap) */
+  .hero.home:not(.gart) .hero-bg img{bottom:auto;height:clamp(470px,948px - 111.4vw,548px)}
+  .hero.home .hero-bg::after{background:linear-gradient(color-mix(in srgb,var(--bg) 35%,transparent),color-mix(in srgb,var(--bg) 80%,transparent) 55%,var(--bg) calc(100% - 40px))}
   .hero.gart.home .hero-bg::after{background:linear-gradient(color-mix(in srgb,var(--bg) 15%,transparent),color-mix(in srgb,var(--bg) 72%,transparent) 42%,color-mix(in srgb,var(--bg) 90%,transparent) 66%,var(--bg))}
   .homegrid,.pt-home .homegrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "c" "a";margin-top:0}
   .pt-home .homegrid{grid-template-rows:none;grid-template-areas:"d" "a" "b" "c";margin-top:28px}
