@@ -20,7 +20,7 @@
   "fields1": "{type}，含 1 个字段。",
   "fieldsN": "{type}，含 {n} 个字段。",
   "assets": "使用的资源",
-  "hint": "文件中的资源路径指向 .dds 纹理。Raw 以 .png 提供它们，因此链接会指向转换后的文件。",
+  "hint": "文件中的资源路径指向 .dds 纹理。RAW 以 .png 提供它们，因此链接会指向转换后的文件。",
   "thisFile": "此文件",
   "objects": "对象",
   "inTypes": "{n} 个，共 {t} 种类型",

@@ -12,10 +12,23 @@
 <head>
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>RAW - CommunityDragon</title>
-<meta name=description content="Every file from every patch of the Riot games we can read, unpacked, converted and linkable.">
+<title>CommunityDragon - League of Legends, TFT and VALORANT files</title>
+<meta name=description content="Every file from every patch of League of Legends, Teamfight Tactics and VALORANT, unpacked from the game clients, converted to open formats and linkable.">
+<meta name=robots content="max-image-preview:large">
 <meta name=color-scheme content="dark light">
-<link rel=icon href=/favicon.ico>
+<meta name=theme-color content=#000 media="(prefers-color-scheme: dark)">
+<meta name=theme-color content=#f3f3f3 media="(prefers-color-scheme: light)">
+<link rel=icon href=/favicon.ico sizes=48x48>
+<link rel=apple-touch-icon href=%img:touch%>
+<meta property=og:site_name content=CommunityDragon>
+<meta property=og:type content=website>
+<meta property=og:title content="CommunityDragon - League of Legends, TFT and VALORANT files">
+<meta property=og:description content="Every file from every patch of League of Legends, Teamfight Tactics and VALORANT, unpacked from the game clients, converted to open formats and linkable.">
+<meta property=og:image content=https://explore.communitydragon.org%img:og%>
+<meta property=og:image:width content=1200>
+<meta property=og:image:height content=630>
+<meta property=og:image:alt content=CommunityDragon>
+<meta name=twitter:card content=summary_large_image>
 <script>%BOOT%</script>
 <link rel=stylesheet href=%CSS%>
 <script type=module src=%CORE%></script>
@@ -41,8 +54,8 @@
   </nav><span class=nsep></span>
   <button class=navlink id=projBtn popovertarget=ppop aria-haspopup=true><span data-i=navbar.projects>Projects</span><svg class="i mb"><use href=#i-menu /></svg><svg class=i><use href=#i-down /></svg></button>
   <button class=navlink id=linksBtn popovertarget=lpop aria-haspopup=true><span data-i=navbar.links>Links</span><svg class=i><use href=#i-down /></svg></button>
-  <button class="mini-search lg jo" data-search><svg class="i sm"><use href=#i-search /></svg><span id=miniQ></span><kbd class=kk>Ctrl K</kbd></button>
   <div class=grow></div>
+  <button class="mini-search lg jo" data-search><svg class="i sm"><use href=#i-search /></svg><span id=miniQ></span><kbd class=kk>Ctrl K</kbd></button>
   <button class="iconbtn jo" id=themeBtn aria-label="Toggle theme" data-ia="aria-label:theme.toggle"><svg class="i sun"><use href=#i-sun /></svg><svg class="i moon"><use href=#i-moon /></svg></button>
   <button class="iconbtn jo" id=setBtn aria-label=Settings data-ia="aria-label:settings.title" aria-haspopup=dialog data-set><svg class=i><use href=#i-gear /></svg></button>
   <a class=support href=https://www.patreon.com/communitydragon target=_blank rel=noopener data-i=navbar.supportUs>Support us</a>
@@ -83,10 +96,10 @@
   <div class="wrap hero-row">
     <div class=brand>
       <img class=c src=%img:logo-h% width=70 height=63 alt=CommunityDragon loading=lazy><img class=w src=%img:logo-hw% width=70 height=63 alt=CommunityDragon loading=lazy>
-      <div><h1 id=heroH1 data-vbin="BIN viewer" data-vcdn=CDN data-vdocs=Docs data-lol="League of Legends" data-tft="Teamfight Tactics" data-val=VALORANT data-2xko=2XKO data-lor="Legends of Runeterra"><span data-i=hero.title>Hoarding data from</span><br><span data-i=hero.subtitle>Riot Games since 2017</span></h1><p id=heroP
+      <div><div id=heroH1 class=ht data-vbin="BIN viewer" data-vcdn=CDN data-vdocs=Docs data-lol="League of Legends" data-tft="Teamfight Tactics" data-val=VALORANT data-2xko=2XKO data-lor="Legends of Runeterra"><span data-i=hero.title>Hoarding data from</span><br><span data-i=hero.subtitle>Riot Games since 2017</span></div><p id=heroP
         data-vbin="Read League's .bin property files without installing anything."
         data-vcdn="Short, stable URLs for champion art, icons and data."
-        data-vdocs="How raw is organised, and how to link to it."
+        data-vdocs="How RAW is organised, and how to link to it."
         data-hub="Every file from every patch of the Riot games we can read, unpacked, converted and linkable."
         data-lol="Every file from every League patch, unpacked, converted and linkable."
         data-tft="Every file from TFT's own client, unpacked and linkable."
@@ -108,10 +121,10 @@
 <div class="wrap home-only">
   <nav class=gamerow aria-label=Games data-ia="aria-label:games.label">
     <a class=live href=/lol/ style="--gc:#22c3dd"><img class=ga src=%img:tile-lol% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-lol% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.lol>League of Legends</span><span class=sn>LoL</span></b><small><i class=ld></i><span><span data-ver=lol/latest></span><span class=vw> <span class=lc data-i=games.live>Live</span></span><span class=vf data-i=games.live>Live</span><span class=pb><span data-ver=lol/pbe></span><span class=vw> <span data-i=games.onPbe>on pbe</span></span></span></span></small></span></a>
-    <a class=live href=/tft/ style="--gc:#a17bff;--ap:60% 100%"><img class=ga src=%img:tile-tft% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-tft% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.tft>Teamfight Tactics</span><span class=sn>TFT</span></b><small><i class=ld></i><span data-i=games.live>Live</span></small></span></a>
-    <a class=live href=/val/ style="--gc:#ff4655"><img class=ga src=%img:tile-val% width=480 height=286 alt="" loading=lazy><img class=gi src=%img:badge-val% width=34 height=34 alt="" loading=lazy><span><b><span class=fn>VALORANT</span><span class=sn>VALORANT</span></b><small><i class=ld></i><span data-i=games.live>Live</span></small></span></a>
+    <a class=live href=/tft/ style="--gc:#a17bff"><img class=ga src=%img:tile-tft% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-tft% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.tft>Teamfight Tactics</span><span class=sn>TFT</span></b><small><i class=ld></i><span data-i=games.live>Live</span></small></span></a>
+    <a class=live href=/val/ style="--gc:#ff4655"><img class=ga src=%img:tile-val% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-val% width=34 height=34 alt="" loading=lazy><span><b><span class=fn>VALORANT</span><span class=sn>VALORANT</span></b><small><i class=ld></i><span data-i=games.live>Live</span></small></span></a>
     <a class=live href=/2xko/ style="--gc:#c6f35e"><img class=ga src=%img:tile-2xko% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-2xko% width=34 height=34 alt="" loading=lazy><span><b><span class=fn>2XKO</span><span class=sn>2XKO</span></b><small><i class=ld></i><span data-i=games.live>Live</span></small></span></a>
-    <a class=planned href="/?game=lor" style="--gc:#e0ae4f"><img class=ga src=%img:tile-lor% width=480 height=240 alt="" loading=lazy><img class=gi src=%img:badge-lor% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.lor>Legends of Runeterra</span><span class=sn>LoR</span></b><small><i class=ld></i><span data-i=games.soon>Coming soon</span></small></span></a>
+    <a class=planned href="/?game=lor" style="--gc:#e0ae4f"><img class=ga src=%img:tile-lor% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-lor% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.lor>Legends of Runeterra</span><span class=sn>LoR</span></b><small><i class=ld></i><span data-i=games.soon>Coming soon</span></small></span></a>
   </nav>
   <script>CD.v()</script>
 </div>

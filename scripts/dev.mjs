@@ -28,6 +28,8 @@ const TYPES = {
   ".js": "text/javascript",
   ".css": "text/css",
   ".webp": "image/webp",
+  ".jpg": "image/jpeg",
+  ".png": "image/png",
   ".svg": "image/svg+xml",
   ".json": "application/json",
   ".txt": "text/plain; charset=utf-8",

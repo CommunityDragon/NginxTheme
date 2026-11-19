@@ -32,7 +32,7 @@
   "icons": "头像图标",
   "champions": "英雄",
   "pick": "选择一项，或点击链接中带下划线的部分",
-  "same": "raw 上的同一文件：",
+  "same": "RAW 上的同一文件：",
   "pattern": "格式",
   "params": "参数",
   "d_patch": "<code>latest</code>，或 <code>16.23.1</code> 这样的完整版本号，后者永不改变。",

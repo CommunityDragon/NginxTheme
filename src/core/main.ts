@@ -37,6 +37,7 @@ const navState = () => {
   const c = nav.classList;
   const solid =
     !page ||
+    d.documentElement.classList.contains("mo") || // the phone menu (navmenu island) is open
     page.getBoundingClientRect().top +
       (parseFloat(getComputedStyle(page).getPropertyValue("--st")) || 0) <=
       h / 2;
@@ -195,3 +196,5 @@ if (CD.pt === "dir" && !CD.vw) {
 
 // ---- islands -------------------------------------------------------------------------------------
 start(CD, r, toast);
+// per-page title, description, canonical and breadcrumbs: its own small chunk, off the critical path
+import("./seo").then((m) => m.seo(CD, r));

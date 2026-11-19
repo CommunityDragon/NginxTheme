@@ -20,7 +20,7 @@
   "fields1": "{type} met 1 veld.",
   "fieldsN": "{type} met {n} velden.",
   "assets": "Gebruikte assets",
-  "hint": "Assetpaden in het bestand wijzen naar .dds-textures. Raw serveert ze als .png, dus de links gaan naar het omgezette bestand.",
+  "hint": "Assetpaden in het bestand wijzen naar .dds-textures. RAW serveert ze als .png, dus de links gaan naar het omgezette bestand.",
   "thisFile": "Dit bestand",
   "objects": "Objecten",
   "inTypes": "{n}, in {t} types",

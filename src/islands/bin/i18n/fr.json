@@ -20,7 +20,7 @@
   "fields1": "{type} avec 1 champ.",
   "fieldsN": "{type} avec {n} champs.",
   "assets": "Ressources utilisées",
-  "hint": "Les chemins de ressources du fichier pointent vers des textures .dds. Raw les sert en .png, donc les liens mènent au fichier converti.",
+  "hint": "Les chemins de ressources du fichier pointent vers des textures .dds. RAW les sert en .png, donc les liens mènent au fichier converti.",
   "thisFile": "Ce fichier",
   "objects": "Objets",
   "inTypes": "{n}, en {t} types",

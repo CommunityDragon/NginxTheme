@@ -20,7 +20,7 @@
   "fields1": "{type} mit 1 Feld.",
   "fieldsN": "{type} mit {n} Feldern.",
   "assets": "Verwendete Assets",
-  "hint": "Asset-Pfade in der Datei zeigen auf .dds-Texturen. Raw liefert sie als .png aus, deshalb führen die Links zur konvertierten Datei.",
+  "hint": "Asset-Pfade in der Datei zeigen auf .dds-Texturen. RAW liefert sie als .png aus, deshalb führen die Links zur konvertierten Datei.",
   "thisFile": "Diese Datei",
   "objects": "Objekte",
   "inTypes": "{n}, in {t} Typen",
