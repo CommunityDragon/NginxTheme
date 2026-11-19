@@ -196,3 +196,5 @@ if (CD.pt === "dir" && !CD.vw) {
 
 // ---- islands -------------------------------------------------------------------------------------
 start(CD, r, toast);
+// per-page title, description, canonical and breadcrumbs: its own small chunk, off the critical path
+import("./seo").then((m) => m.seo(CD, r));

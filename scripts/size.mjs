@@ -10,7 +10,7 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
 // brotli bytes; keep a little headroom, raise deliberately
 const BUDGET = {
-  critical: 20_500, // 20_000 until the per-game roots (/lol/, /val/, /tft/) moved routing into boot
+  critical: 20_900, // 20_000 until the per-game roots moved routing into boot; 20_500 until the head got its link-preview and search tags
   core: 4_500,
   css: 9_000,
   i18n: 3_000,

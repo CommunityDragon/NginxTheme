@@ -192,21 +192,64 @@ export default function theme(): Plugin {
       // standalone pages for nginx: the shell with an empty listing. home.html is served for /
       // (no folder index there); 404.html is the error_page for every missing URL, and only it
       // carries shell/nf.html and the CD404 flag the boot script reads.
-      const title = (html: string, t: string) =>
-        html.replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`);
+      // On both the hero title is the page heading (<h1 id=heroH1>) and the empty listing heading
+      // becomes a <div>; folder pages keep <h1 id=path> as their one heading (src/core/seo.ts).
+      const page = (html: string, t: string, head: string) =>
+        html
+          .replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
+          .replace(/(<meta property=og:title content=)"[^"]*"/, `$1"${t}"`)
+          .replace("</head>", `${head}</head>`)
+          .replace(
+            /<div id=heroH1 ([^>]*>[\s\S]*?)<\/div><p id=heroP/,
+            "<h1 id=heroH1 $1</h1><p id=heroP",
+          )
+          .replace(/<h1 (id="?path"?[^>]*)>$/, "<div $1>");
+      const ORIGIN = "https://explore.communitydragon.org";
+      const ld = JSON.stringify([
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "CommunityDragon",
+          alternateName: ["CDragon", "Community Dragon"],
+          url: `${ORIGIN}/`,
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "CommunityDragon",
+          url: `${ORIGIN}/`,
+          logo: ORIGIN + img.touch,
+          sameAs: [
+            "https://github.com/communitydragon",
+            "https://discord.gg/rZQwuek",
+            "https://www.patreon.com/communitydragon",
+          ],
+        },
+      ]);
+      const home = page(
+        before,
+        "CommunityDragon · League of Legends, TFT and VALORANT game files",
+        `<link rel=canonical href=${ORIGIN}/><meta property=og:url content=${ORIGIN}/><script type=application/ld+json>${ld}</script>`,
+      );
       this.emitFile({
         type: "asset",
         fileName: "home.html",
-        source: `${title(before, "CommunityDragon")}</h1>${after}`,
+        source: `${home}</div>${after}`,
       });
-      const nfBefore = title(
+      const nfBefore = page(
         fill(beforeSrc, nf),
-        "Not found - CommunityDragon",
-      ).replace("<script>", "<script>window.CD404=1</script><script>");
+        "Not found · CommunityDragon",
+        "",
+      )
+        .replace(
+          /<meta name=robots content="[^"]*">/,
+          "<meta name=robots content=noindex>",
+        )
+        .replace("<script>", "<script>window.CD404=1</script><script>");
       this.emitFile({
         type: "asset",
         fileName: "404.html",
-        source: `${nfBefore}</h1>${after}`,
+        source: `${nfBefore}</div>${after}`,
       });
     },
   };

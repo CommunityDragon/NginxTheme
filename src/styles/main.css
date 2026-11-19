@@ -136,7 +136,7 @@ html:not(.dark) #nav.solid .logo .c{display:block}
 .brand .w{display:none}
 .dark .brand .w{display:block}
 .dark .brand .c{display:none}
-.brand h1{margin:0;font-size:30px;line-height:1.06;font-weight:800;letter-spacing:-.035em}
+.brand .ht{margin:0;font-size:30px;line-height:1.06;font-weight:800;letter-spacing:-.035em}
 .brand p{margin:6px 0 0;color:var(--muted);font-size:14px;font-weight:500}
 .brand p:empty{display:none}
 .search{margin-left:auto;width:min(560px,46%);height:50px;display:flex;align-items:center;gap:12px;padding:0 10px 0 16px;border-radius:14px;color:var(--muted);font-size:14.5px;text-align:left;white-space:nowrap;overflow:hidden}
@@ -156,7 +156,7 @@ html:not(.pt-dir) .fk{display:none}
 .hero.home .hero-bg::after{background:linear-gradient(to bottom,transparent 50%,var(--bg) calc(100% - 40px))}
 .hero.home .hero-row{max-width:1236px;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;padding-bottom:92px}
 .hero.home .brand img{display:none}
-.hero.home .brand h1{font-size:66px;line-height:.97;letter-spacing:-.05em;text-shadow:0 2px 24px color-mix(in srgb,var(--bg) 60%,transparent)}
+.hero.home .brand .ht{font-size:66px;line-height:.97;letter-spacing:-.05em;text-shadow:0 2px 24px color-mix(in srgb,var(--bg) 60%,transparent)}
 .hero.home .brand p{margin-top:16px;font-size:16.5px;max-width:42ch;line-height:1.5}
 .hero.home .search{margin:32px 0 0;width:min(600px,100%);height:54px;font-size:15px}
 @media (prefers-reduced-motion: reduce){
@@ -347,7 +347,8 @@ html:not(.js) .toolbar .right,.vw .toolbar:not(.vx) .right{display:none}
 
 /* ==== listing: nginx's own <table id=list>, styled in place (works with JS off) ==== */
 #path{margin:4px 0 10px;padding:0 12px;font-size:15px;font-weight:650;overflow-wrap:anywhere}
-.js #path{display:none}
+/* the breadcrumbs show the path; the folder heading stays for search engines and screen readers */
+.js #path{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #list{display:block;width:100%;border-spacing:0}
 #list thead,#list tbody{display:block}
 #list tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 96px 132px;align-items:center;gap:14px;padding:0 12px;height:38px;border-radius:11px}
@@ -441,8 +442,8 @@ footer.site .flegal{padding-top:20px;padding-bottom:calc(28px + env(safe-area-in
   .wrap{padding:0 14px}
   .hero-row{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:16px}
   .search{width:100%}
-  .brand h1{font-size:26px}
-  .hero.home .brand h1{font-size:40px}
+  .brand .ht{font-size:26px}
+  .hero.home .brand .ht{font-size:40px}
   .hero.home .hero-bg img{width:100%}
   /* raw's art box on a phone: 548px at 360 wide, 509 at 390, 470 from 430 on (it follows raw's text wrap) */
   .hero.home:not(.gart) .hero-bg img{bottom:auto;height:clamp(470px,948px - 111.4vw,548px)}
@@ -579,7 +580,7 @@ html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shad
 /* ==== /mobile:browser ==== */
 /* ==== mobile:landing ==== */
 @media (max-width: 860px){
-  .hero.home .brand h1{font-size:min(40px,10.2vw);text-wrap:pretty}
+  .hero.home .brand .ht{font-size:min(40px,10.2vw);text-wrap:pretty}
   #palQ{font-size:16px}
   html:not(.p-noart).pt-game .hero.home{height:548px}
   html:not(.p-noart).pt-game .hero.home .hero-row{padding-bottom:60px}
