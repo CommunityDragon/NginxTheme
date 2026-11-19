@@ -1,13 +1,14 @@
 // Landing blocks under the hero, drawn from the digest in data.ts:
 //   home (/)         recent updates across the games, archive facts, how links work
 //   League's root    this season's patches as tiles and earlier seasons folded; beside them the
-//   (/lol/)          channels, popular files and the JSON endpoints scripts use
+//   (/lol/)          channel cards, your pins and recent folders, popular files, JSON endpoints
 //   /lol/<channel>/  the channel rows, how links work and popular files for that channel
 import "./land.css";
 import { render } from "preact";
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { t } from "../../core/i18n";
 import type { IslandCtx } from "../../core/islands";
+import { kind } from "../details/rows";
 import { cap, type Digest, fetchDigest, KEY, read, TTL, when } from "./data";
 
 const d = document;
@@ -286,15 +287,104 @@ function Copy({ path }: { path: string }) {
   );
 }
 
+/* the visitor's own pins (the details panel's Pin, cd.pins) and recently opened folders (cd.recent) */
+const list = (CD: CDGlobal, k: string): string[] => {
+  try {
+    const l = JSON.parse(CD.get(k) || "[]");
+    return Array.isArray(l) ? l : [];
+  } catch {
+    return [];
+  }
+};
+const dec = (s: string) => {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+};
+const MASK: Record<string, string> = {
+  image: "image",
+  audio: "audio",
+  video: "video",
+  font: "font",
+  bin: "bin",
+  text: "json",
+};
+function Path({ p }: { p: string }) {
+  const dir = p.endsWith("/");
+  const i = p.replace(/\/$/, "").lastIndexOf("/") + 1;
+  const n = dec(p.slice(i).replace(/\/$/, "")) || "/";
+  const k = MASK[kind(n)] || "file";
+  const m = `var(--i-${k}) center/contain no-repeat`;
+  return (
+    <a href={dir ? p : `${p.slice(0, i)}#f=${p.slice(i)}`} title={dec(p)}>
+      {dir ? (
+        <Ic n="folder" c="i fo" />
+      ) : (
+        <span
+          class="i mk"
+          style={`background:currentColor;-webkit-mask:${m};mask:${m}`}
+          aria-hidden="true"
+        />
+      )}
+      <span class="qn">{n}</span>
+      <span class="qp">{dec(p.slice(1, i))}</span>
+    </a>
+  );
+}
+function Mine({ CD }: { CD: CDGlobal }) {
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const f = () => bump((n) => n + 1);
+    const s = (e: StorageEvent) =>
+      (e.key === "cd.pins" || e.key === "cd.recent") && f();
+    d.addEventListener("cd:pins", f);
+    addEventListener("storage", s);
+    return () => {
+      d.removeEventListener("cd:pins", f);
+      removeEventListener("storage", s);
+    };
+  }, []);
+  const pins = list(CD, "cd.pins");
+  const rec = list(CD, "cd.recent")
+    .filter((p) => p !== location.pathname)
+    .slice(0, 5);
+  return (
+    <>
+      <h2 class="s2">{t("pins.title")}</h2>
+      {pins.length ? (
+        <div class="quick">
+          {pins.map((p) => (
+            <Path p={p} key={p} />
+          ))}
+        </div>
+      ) : (
+        <p class="none">{t("land.pinsNone")}</p>
+      )}
+      <h2 class="s2">{t("land.opened")}</h2>
+      {rec.length ? (
+        <div class="quick">
+          {rec.map((p) => (
+            <Path p={p} key={p} />
+          ))}
+        </div>
+      ) : (
+        <p class="none">{t("land.recentNone")}</p>
+      )}
+    </>
+  );
+}
+
 function Side({ g, CD }: { g: Digest; CD: CDGlobal }) {
-  const ch = (
+  const card = (
     c: "latest" | "pbe",
     v?: string,
     b?: string,
     r?: string,
     ts?: number,
   ) => (
-    <a class="sch" href={`/lol/${c}/`}>
+    <a class="chc" href={`/lol/${c}/`}>
       <span class="sc1">
         <span class={c === "pbe" ? "dot pbe" : "dot"} />
         <b>{c === "latest" ? t("games.live") : "PBE"}</b>
@@ -306,8 +396,8 @@ function Side({ g, CD }: { g: Digest; CD: CDGlobal }) {
       </span>
       <span class="sm">
         {ts ? CD.f(t("land.updated"), { ago: when(ts, CD.lang) }) : ""}
-        {r && <code>{r}</code>}
       </span>
+      {r && <code class="br">{r}</code>}
     </a>
   );
   const api: [string, string][] = [
@@ -318,13 +408,16 @@ function Side({ g, CD }: { g: Digest; CD: CDGlobal }) {
   return (
     <aside class="ga-a side">
       <h2>{t("home.channels")}</h2>
-      {ch("latest", g.lv, g.lb, g.lr, g.lt)}
-      {ch("pbe", g.pv, g.pb, g.pr, g.pt)}
+      <div class="chcs">
+        {card("latest", g.lv, g.lb, g.lr, g.lt)}
+        {card("pbe", g.pv, g.pb, g.pr, g.pt)}
+      </div>
       {g.c && (
         <p class="chk">
           {CD.f(t("land.checkedAgo"), { ago: when(g.c, CD.lang) })}
         </p>
       )}
+      <Mine CD={CD} />
       <h2 class="s2">{t("land.popular")}</h2>
       <div class="quick">
         {POP.map(([path, k, sub]) => (

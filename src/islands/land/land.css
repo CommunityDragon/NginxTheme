@@ -106,17 +106,20 @@ html.js:not(.dark):not(.p-noart).pt-game .homegrid{margin-top:0}
 .cg a:hover{background:var(--hover-2)}
 /* sidebar */
 .side .s2{margin-top:34px}
-.sch{display:grid;gap:4px;padding:12px 12px;border-radius:12px}
-.sch:hover{background:var(--hover)}
-.sc1{display:flex;align-items:center;gap:8px;font-size:14px}
+.chcs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.chc{display:grid;align-content:start;gap:3px;min-width:0;padding:14px 14px 13px;border-radius:14px;background:var(--hover)}
+.chc:hover{background:var(--hover-2)}
+.sc1{display:flex;align-items:center;gap:7px;font-size:13.5px}
 .sc1 b{font-weight:650}
-.sc1 code{font-family:var(--mono);font-size:12px;color:var(--faint)}
-.sch .dot{margin:0}
-.sv{font-size:26px;font-weight:750;letter-spacing:-.035em;line-height:1.1}
-.sv small{font-size:13px;font-weight:550;letter-spacing:0;color:var(--faint)}
-.sch .sm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:var(--muted);font-size:12.5px}
-.sch .sm code{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
-.chk{margin:6px 0 0;padding-left:12px;color:var(--faint);font-size:12.5px}
+.sc1 code{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+.chc .dot{margin:0}
+.sv{margin-top:8px;font-size:26px;font-weight:750;letter-spacing:-.035em;line-height:1.1;white-space:nowrap}
+.sv small{font-size:12px;font-weight:550;letter-spacing:0;color:var(--faint)}
+.chc .sm{color:var(--muted);font-size:12.5px}
+.chc .br{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+.quick .mk{color:var(--faint);flex:none}
+.side .none{margin:2px 0 0;padding-left:2px;color:var(--faint);font-size:13px;line-height:1.5}
+.chk{margin:10px 0 0;padding-left:2px;color:var(--faint);font-size:12.5px}
 .side .quick{grid-template-columns:minmax(0,1fr)}
 .api{margin:0;display:grid}
 .api div{padding:10px 2px;border-top:1px solid color-mix(in srgb,var(--fg) 7%,transparent)}
@@ -130,7 +133,7 @@ html.js:not(.dark):not(.p-noart).pt-game .homegrid{margin-top:0}
 .side .also{margin:20px 0 0;padding-left:2px;color:var(--muted);font-size:13px}
 .also a{color:var(--fg);font-weight:550}
 .also a:hover{color:var(--accent)}
-html:not(.dark) :is(.tile,.cg a,.sch):hover{background:#fff;box-shadow:var(--edge)}
+html:not(.dark) :is(.tile,.cg a,.chc):hover{background:#fff;box-shadow:var(--edge)}
 @media (prefers-reduced-motion:reduce){.tl .chev{transition:none}}
 @media (max-width:860px){
   .homegrid.root{grid-template-areas:"b" "a"}
