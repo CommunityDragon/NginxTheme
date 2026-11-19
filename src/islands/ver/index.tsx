@@ -1,10 +1,10 @@
 // Version cache (cd.ver) behind the [data-ver] pills and the patch crumb:
-//   latest, pbe       League channels, from /<channel>/content-metadata.json ("16.23")
-//   val/latest, ...   game roots, the version their export was built from (cdragon/export.json)
+//   lol/latest, lol/pbe   League channels, from /lol/<channel>/content-metadata.json ("16.23")
+//   val/latest, ...       other games, the version their export was built from (cdragon/export.json)
 // Loaded on idle only when the cache is older than 6 hours (see meta.ts).
 import type { IslandCtx } from "../../core/islands";
 
-const CHANNELS = ["latest", "pbe", "val/latest", "tft/latest"];
+const CHANNELS = ["lol/latest", "lol/pbe", "val/latest", "tft/latest"];
 
 export default async function mount({ CD }: IslandCtx) {
   let ver: Record<string, string | number> = {};
@@ -14,7 +14,7 @@ export default async function mount({ CD }: IslandCtx) {
   const pairs = await Promise.all(
     CHANNELS.map((c) =>
       fetch(
-        `/${c}/${c.includes("/") ? "cdragon/export" : "content-metadata"}.json`,
+        `/${c}/${c.startsWith("lol/") ? "content-metadata" : "cdragon/export"}.json`,
       )
         .then((x) => x.json())
         .then(

@@ -4,13 +4,13 @@
 // theme only wraps directory listings), selected by a query parameter or by the folder path.
 //
 //   URL                                                          view       island folder
-//   /latest/game/assets/characters/ahri/?bin=ahri.bin            bin        src/islands/bin
-//   /latest/?view=cdn , /?view=docs                              cdn, docs  src/islands/cdn, docs
-//   /latest/plugins/rcp-be-lol-game-data/global/default/v1/champions/      champion
-//   /latest/plugins/rcp-be-lol-game-data/global/default/v1/perks.json lives in .../v1/; ?view=runes
-//   /latest/game/assets/loadouts/summoneremblems/                emblem
-//   /latest/plugins/rcp-fe-lol-static-assets/global/default/ranked-emblem/ emblem
-//   /latest/cdragon/tft/ (or ?view=tftplan anywhere)             tftplan
+//   /lol/latest/game/assets/characters/ahri/?bin=ahri.bin        bin        src/islands/bin
+//   /lol/latest/?view=cdn , /lol/?view=docs                      cdn, docs  src/islands/cdn, docs
+//   /lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/champions/  champion
+//   /lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/perks.json lives in .../v1/; ?view=runes
+//   /lol/latest/game/assets/loadouts/summoneremblems/            emblem
+//   /lol/latest/plugins/rcp-fe-lol-static-assets/global/default/ranked-emblem/ emblem
+//   /lol/latest/cdragon/tft/ (or ?view=tftplan anywhere)         tftplan
 //
 // An island registers for a view by exporting `view: "<name>"` from its meta.ts (see islands.ts).
 // ?view=grid / ?view=list are not views: boot.ts turns them into the html.gv display mode of the
@@ -33,9 +33,9 @@ const PATHS: [RegExp, string][] = [
 ];
 
 export interface Route {
-  /** "latest", "pbe", "16.23"; under a game root "val/latest", "tft/18.7.0"; "" outside a patch */
+  /** "lol/latest", "lol/16.23", "val/latest", "tft/18.7.0"; "" outside a patch */
   patch: string;
-  /** the channel search and tools fall back to outside a patch: "latest" or "val/latest" */
+  /** the channel search and tools fall back to outside a patch: "lol/latest" or "val/latest" */
   home: string;
   /** folder inside the patch, "" or ending in "/" */
   prefix: string;
@@ -44,13 +44,20 @@ export interface Route {
 }
 
 export function route(CD: CDGlobal): Route {
-  const gr = CD.gr;
-  const [first = "", ...rest] = gr ? CD.seg.slice(1) : CD.seg;
-  const patch = PATCH.test(first) ? (gr ? `${gr}/${first}` : first) : "";
-  const prefix = patch && rest.length ? `${rest.join("/")}/` : "";
+  const r = CD.r;
+  const [first = "", ...rest] = r ? CD.seg.slice(1) : [];
+  const patch = PATCH.test(first) ? `${r}/${first}` : "";
+  // a missing URL has no folder to scope to: search and tools take the whole patch
+  const prefix =
+    patch && rest.length && CD.pt !== "nf" ? `${rest.join("/")}/` : "";
   let view = CD.vw;
   // the path views are League's folders
-  if (!view && patch && !gr)
+  if (!view && patch && r === "lol")
     for (const [re, v] of PATHS) if (re.test(prefix)) view = v;
-  return { patch, home: gr ? `${gr}/latest` : "latest", prefix, view };
+  return {
+    patch,
+    home: `${r && r !== "lol" ? r : "lol"}/latest`,
+    prefix,
+    view,
+  };
 }

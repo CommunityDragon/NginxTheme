@@ -1,7 +1,7 @@
 // Recent updates, from what raw already serves (no server change):
-//   /json/            nginx's JSON autoindex of the root: one folder per patch, mtime = when it shipped
-//   /json/pbe/        newest mtime inside pbe/ = the last pbe update
-//   /pbe/content-metadata.json   pbe version + build number
+//   /json/lol/        nginx's JSON autoindex of the root: one folder per patch, mtime = when it shipped
+//   /json/lol/pbe/    newest mtime inside pbe/ = the last pbe update
+//   /lol/pbe/content-metadata.json   pbe version + build number
 //   /status.live.txt  "2026-11-18T16:00:03Z done", written by the updater on every check
 // The digest is a few hundred bytes, so it lives in localStorage (cd.feed; core reads its patch
 // list for the patch popover). Cached copies render at once; a stale one is refreshed in the
@@ -40,16 +40,16 @@ type Entry = { name: string; type: string; mtime: string };
 const json = <T,>(u: string) =>
   fetch(u).then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(r)));
 const meta = (c: string) =>
-  json<{ version?: string }>(`/${c}/content-metadata.json`)
+  json<{ version?: string }>(`/lol/${c}/content-metadata.json`)
     .then((j) => /^(\d+\.\d+)\.(\d+)/.exec(j.version || "") || [])
     .catch(() => [] as string[]);
 
 async function fetchDigest(): Promise<Digest> {
   const [root, pbe, pm, st] = await Promise.all([
-    json<Entry[]>("/json/"),
-    json<Entry[]>("/json/pbe/").catch(() => [] as Entry[]),
+    json<Entry[]>("/json/lol/"),
+    json<Entry[]>("/json/lol/pbe/").catch(() => [] as Entry[]),
     meta("pbe"),
-    fetch("/status.live.txt")
+    fetch("/lol/status.live.txt")
       .then((r) => (r.ok ? r.text() : ""))
       .catch(() => ""),
   ]);
@@ -106,7 +106,7 @@ function renderFeed(box: HTMLElement, g: Digest, CD: CDGlobal) {
   if (g.pt && g.pv)
     items.push([
       g.pt,
-      "/pbe/",
+      "/lol/pbe/",
       f(t("feed.pbe"), { v: g.pv }),
       f(t("feed.pbeMeta"), { v: g.pv, b: g.pb || "?" }),
     ]);
@@ -117,13 +117,13 @@ function renderFeed(box: HTMLElement, g: Digest, CD: CDGlobal) {
       i === 0
         ? [
             ts,
-            "/latest/",
+            "/lol/latest/",
             f(t("feed.live"), { v }),
             prev ? `latest/ → ${v}` : "",
           ]
         : [
             ts,
-            `/${v}/`,
+            `/lol/${v}/`,
             f(t("feed.old"), { v }),
             f(t("feed.oldMeta"), { v, next: next || "" }),
           ],
@@ -193,12 +193,12 @@ function renderRows(g: Digest, CD: CDGlobal) {
   };
   if (g.p[0])
     set(
-      '.chrow[href="/latest/"]',
+      '.chrow[href="/lol/latest/"]',
       CD.f(t("home.updated"), { ago: when(g.p[0][1], CD.lang) }),
     );
   if (g.pt)
     set(
-      '.chrow[href="/pbe/"]',
+      '.chrow[href="/lol/pbe/"]',
       CD.f(t("home.updated"), { ago: when(g.pt, CD.lang) }),
     );
 }

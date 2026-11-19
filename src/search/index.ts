@@ -6,12 +6,14 @@ import type { Hit, Result } from "./engine.ts";
 import type { In, Out, State } from "./worker.ts";
 
 export interface SearchOpts {
-  /** patch folder, e.g. "latest", "pbe", "15.1" */
+  /** patch folder, e.g. "lol/latest", "lol/pbe", "val/latest" */
   patch: string;
   /** current folder inside the patch, e.g. "game/assets/characters/" ("" = patch root) */
   prefix: string;
   /** translate a key; may return the key itself or "" when missing (English is used then) */
   t: (k: string) => string;
+  /** text to open with (the 404 page searches for the missing name) */
+  q?: string;
 }
 
 const EN: Record<string, string> = {
@@ -700,6 +702,7 @@ export function mountSearch(el: HTMLElement, opts: SearchOpts): void {
   const a = document.activeElement;
   if (!m && a instanceof HTMLInputElement && a.value && !el.contains(a))
     keepQ = a.value;
+  if (opts.q && !m) keepQ = opts.q;
   if (m && m.el !== el) render(null, m.el);
   const ret = m?.ret ?? null;
   const wasOpen = !!m?.open && m.el === el;

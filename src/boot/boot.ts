@@ -48,11 +48,13 @@ const ART: Record<string, string> = {
   val: "50% 28%",
   lor: "50% 30%",
 };
-// games served from their own root (/val/latest/…, /tft/18.7.0/…); League keeps the top level
-const GR = /^(val|tft)$/;
-const gr = GR.test(seg[0]) ? seg[0] : "";
+// every game is served from its own root: /lol/latest/…, /val/latest/…, /tft/18.7.0/…
+const GR = /^(lol|val|tft)$/;
+const r0 = GR.test(seg[0]) ? seg[0] : "";
+// gr: the root of a game other than League (its own art and export versions, no League blocks)
+const gr = r0 === "lol" ? "" : r0;
 // segments below the game root: [channel, ...folders]
-const ps = gr ? seg.slice(1) : seg;
+const ps = r0 ? seg.slice(1) : seg;
 const CH = /^(latest|pbe|\d+(?:\.\d+)+)$/;
 const MON = "JanFebMarAprMayJunJulAugSepOctNovDec";
 const COLOR: Record<string, string> = {
@@ -63,17 +65,17 @@ const COLOR: Record<string, string> = {
 };
 let pt: PageType = "dir";
 let g = gr || "lol";
-// a tool view (?view=cdn, ?view=docs, ?bin=) is a "dir" page wherever it is opened
-if (P === "/" && !vw) {
+// a tool view (?view=cdn, ?view=docs, ?bin=) is a "dir" page wherever it is opened.
+// 404.html (nginx error_page, served at the missing URL) sets window.CD404 before this runs.
+if ((window as { CD404?: number }).CD404) {
+  pt = "nf";
+  vw = "";
+} else if (P === "/" && !vw) {
   if (q === "lor") {
     pt = "soon";
     g = q;
   } else pt = "home";
-} else if (
-  !vw &&
-  (gr ? ps.length < 2 : ps.length === 1) &&
-  (!ps[0] || CH.test(ps[0]))
-)
+} else if (!vw && r0 && ps.length < 2 && (!ps[0] || CH.test(ps[0])))
   pt = "game";
 
 // ---- theme + prefs -----------------------------------------------------------------------
@@ -114,7 +116,7 @@ h.style.setProperty("--g", COLOR[g]);
 // the hero <img> gets its src from CD.h() in <body>; start the download now, from <head>
 const art = prefs.noart
   ? ""
-  : pt === "soon" || (pt === "game" && gr)
+  : pt === "soon" || (gr && (pt === "game" || pt === "nf"))
     ? __IMG__[`art-${g}`]
     : __IMG__.hero;
 if (art) {
@@ -148,15 +150,16 @@ const f = (s: string, v: Record<string, string | number>) =>
   s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
 const scope = () =>
   seg[0]
-    ? `<span class="scope">${esc(gr ? `${gr}/${CH.test(ps[0]) ? ps[0] : "latest"}` : seg[0])}</span>`
+    ? `<span class="scope">${esc(r0 ? `${r0}/${CH.test(ps[0]) ? ps[0] : "latest"}` : seg[0])}</span>`
     : "";
-// cd.ver key of a channel: "latest" for League, "val/latest" under a game root
-const vk = (c: string) => (gr ? `${gr}/${c}` : c);
+// cd.ver key of a channel: "lol/latest", "val/latest"; League's outside a game root
+const vk = (c: string) => `${r0 || "lol"}/${c}`;
 
 const CD: CDGlobal = {
   pt,
   g,
   gr,
+  r: r0,
   vw,
   lang,
   seg,
@@ -172,9 +175,10 @@ const CD: CDGlobal = {
     const hero = $("hero");
     const home = pt !== "dir";
     hero.classList.toggle("home", home);
-    if (pt === "soon" || (pt === "game" && gr)) {
+    if (pt === "soon" || pt === "nf") hero.classList.add("soon");
+    if (pt === "nf") hero.classList.add("nf");
+    if (pt === "soon" || (gr && (pt === "game" || pt === "nf"))) {
       hero.classList.add("gart");
-      if (pt === "soon") hero.classList.add("soon");
       hero.style.setProperty("--ap", ART[g]);
     }
     if (art) ($("heroImg") as HTMLImageElement).src = art;
@@ -185,6 +189,11 @@ const CD: CDGlobal = {
     const p = $("heroP");
     const pk = pt === "home" ? "hub" : pt === "game" || pt === "soon" ? g : "";
     p.textContent = pk ? t(`hero.${pk}`, p.dataset[pk] || "") : "";
+    if (pt === "nf") {
+      const nfa = $("nfacts").dataset;
+      h1.textContent = t("nf.title", nfa.title || "");
+      p.textContent = t("nf.text", nfa.text || "");
+    }
     // tool views: title from tools.<view>, blurb from views.<view>; English in data-v<view>
     const vt = vw && h1.dataset[`v${vw}`];
     if (vt) {
@@ -249,7 +258,7 @@ const CD: CDGlobal = {
         }
         html += '<span class="sep">/</span>';
       }
-      if (i === (gr ? 1 : 0) && CH.test(s)) {
+      if (i === (r0 ? 1 : 0) && CH.test(s)) {
         const v = (JSON.parse(get("cd.ver") || "{}") as Record<string, string>)[
           vk(s)
         ];

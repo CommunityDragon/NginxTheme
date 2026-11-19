@@ -67,6 +67,7 @@ export default function theme(): Plugin {
       const files = [
         "shell/before.html",
         "shell/after.html",
+        "shell/nf.html",
         "shell/sprite.svg",
         "boot/boot.ts",
         "boot/i18n.ts",
@@ -159,8 +160,10 @@ export default function theme(): Plugin {
       const sprite = squash(
         readFileSync(join(SRC, "shell/sprite.svg"), "utf8"),
       );
-      const fill = (html: string) =>
+      const nf = squash(readFileSync(join(SRC, "shell/nf.html"), "utf8"));
+      const fill = (html: string, nfHtml = "") =>
         squash(html)
+          .replace("%NF%", () => nfHtml)
           .replace("%BOOT%", () => bootJs)
           .replace("%SPRITE%", () => sprite)
           .replaceAll("%CSS%", BASE + css[0])
@@ -169,7 +172,8 @@ export default function theme(): Plugin {
             if (!img[k]) throw new Error(`unknown image ${k}`);
             return img[k];
           });
-      const before = fill(readFileSync(join(SRC, "shell/before.html"), "utf8"));
+      const beforeSrc = readFileSync(join(SRC, "shell/before.html"), "utf8");
+      const before = fill(beforeSrc);
       if (!/<h1 id="?path"?[^>]*>$/.test(before))
         throw new Error(
           "nginx-before.html must end with the open <h1 id=path>",
@@ -179,10 +183,30 @@ export default function theme(): Plugin {
         fileName: "nginx-before.html",
         source: before,
       });
+      const after = fill(readFileSync(join(SRC, "shell/after.html"), "utf8"));
       this.emitFile({
         type: "asset",
         fileName: "nginx-after.html",
-        source: fill(readFileSync(join(SRC, "shell/after.html"), "utf8")),
+        source: after,
+      });
+      // standalone pages for nginx: the shell with an empty listing. home.html is served for /
+      // (no folder index there); 404.html is the error_page for every missing URL, and only it
+      // carries shell/nf.html and the CD404 flag the boot script reads.
+      const title = (html: string, t: string) =>
+        html.replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`);
+      this.emitFile({
+        type: "asset",
+        fileName: "home.html",
+        source: `${title(before, "CommunityDragon")}</h1>${after}`,
+      });
+      const nfBefore = title(
+        fill(beforeSrc, nf),
+        "Not found - CommunityDragon",
+      ).replace("<script>", "<script>window.CD404=1</script><script>");
+      this.emitFile({
+        type: "asset",
+        fileName: "404.html",
+        source: `${nfBefore}</h1>${after}`,
       });
     },
   };

@@ -1,13 +1,16 @@
-/** Page type: home hub, game landing (/latest/, /16.23/, /val/, /val/latest/), coming-soon game, any folder */
-type PageType = "home" | "game" | "soon" | "dir";
+/** Page type: home hub, game landing (/lol/, /lol/latest/, /val/latest/), coming-soon game, any
+ *  folder, or not found (404.html, nginx's error page) */
+type PageType = "home" | "game" | "soon" | "dir" | "nf";
 
 /** Set up synchronously by the inline boot script in <head>; shared by core and islands. */
 interface CDGlobal {
   pt: PageType;
   /** game key: lol | tft | val | lor */
   g: string;
-  /** game root segment ("val", "tft") when the page is under one; "" for League's top level */
+  /** root of a game other than League ("val", "tft") when the page is under one; "" for League */
   gr: string;
+  /** the page's game root segment ("lol", "val", "tft"); "" on the home page and outside a game */
+  r: string;
   /** special view requested by the URL (?view=<name>, ?bin=<file> gives "bin"); "" for a plain listing */
   vw: string;
   lang: string;

@@ -52,7 +52,7 @@ const CDN_RULES: [RegExp, (m: RegExpExecArray) => string][] = [
 function cdnFor(patch: string, p: string): string {
   for (const [re, f] of CDN_RULES) {
     const m = re.exec(p);
-    if (m) return `${CDN + patch}/${f(m)}`;
+    if (m) return `${CDN + patch.replace(/^lol\//, "")}/${f(m)}`;
   }
   return "";
 }

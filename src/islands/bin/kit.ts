@@ -78,10 +78,9 @@ export const vx = (tag: string, cls = "", html = "") => {
   return e;
 };
 
-/** "/latest/" prefix of the current patch, or latest outside one ("/val/latest/" under a game root) */
+/** "/lol/latest/" prefix of the current patch, or latest outside one ("/val/latest/" under VALORANT) */
 export const patchRoot = (CD: CDGlobal) => {
-  const at = CD.gr ? 1 : 0;
-  const c = CD.seg[at] || "";
-  const root = CD.gr ? `/${CD.gr}` : "";
+  const c = (CD.r && CD.seg[1]) || "";
+  const root = `/${CD.r || "lol"}`;
   return `${root}/${/^(latest|pbe|\d+(?:\.\d+)+)$/.test(c) ? c : "latest"}/`;
 };

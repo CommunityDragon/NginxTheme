@@ -10,9 +10,9 @@ export default function mount({ CD }: IslandCtx) {
   if (!pp || pp.dataset.m) return;
   pp.dataset.m = "1";
   const fill = () => {
-    // under a game root (/val/latest/…) the channel is the second segment
-    const at = CD.gr ? 1 : 0;
-    const root = CD.gr ? `/${CD.gr}` : "";
+    // under a game root (/lol/latest/…) the channel is the second segment
+    const at = CD.r ? 1 : 0;
+    const root = `/${CD.r || "lol"}`;
     const rest = CD.seg
       .slice(at + 1)
       .map(encodeURIComponent)
@@ -25,7 +25,7 @@ export default function mount({ CD }: IslandCtx) {
     for (const a of pp.querySelectorAll<HTMLAnchorElement>("[data-pc]"))
       link(a, a.dataset.pc as string);
     const all = pp.querySelector<HTMLAnchorElement>("[data-all]");
-    if (all && CD.gr) all.href = `${root}/`;
+    if (all) all.href = `${root}/`;
     // recent patch folders and their release dates, cached by the feed island on the home page
     let rec: [string, number][] = [];
     try {
@@ -35,7 +35,7 @@ export default function mount({ CD }: IslandCtx) {
     } catch {}
     const box = $("ppRecent");
     // the feed's patches are League's
-    if (!box || !rec.length || CD.gr) return;
+    if (!box || !rec.length || CD.g !== "lol") return;
     const el = (tag: string, cls: string, txt = "") => {
       const n = d.createElement(tag);
       n.className = cls;

@@ -7,9 +7,10 @@
 
     mock                                     here
     #main:has(.gamerow)                      .pt-home              (/)
-    #main:has(.hero.home:not(.soon))         .pt-game              (/latest/, /pbe/, /16.23/)
+    #main:has(.hero.home:not(.soon))         .pt-game              (/lol/latest/, /val/latest/, /tft/18.7.0/)
       :not(:has(.gamerow))
-    #main:has(.hero.soon), body:has(...)     .pt-soon              (/?game=tft|val|lor)
+    #main:has(.hero.soon), body:has(...)     .pt-soon              (/?game=lor)
+    (no mock)                                .pt-nf                (404.html, any missing URL)
     #main:not(:has(.gamerow))                html:not(.pt-home)
     #main:has(.hero.home)                    :is(.pt-home,.pt-game,.pt-soon)
     #nav:has(.gico)                          .pt-home
@@ -177,7 +178,7 @@ html:not(.g-tft) .tftold{display:none}
 /* every page fills the viewport; the footer sits below it */
 #main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 #page{flex:1 0 auto}
-.pt-soon #page{display:none}
+:is(.pt-soon,.pt-nf) #page{display:none}
 .hero.soon{flex:1 0 auto;height:auto;min-height:560px;display:flex;flex-direction:column}
 .hero.soon .hero-row{flex:1;width:100%;height:auto;padding-bottom:clamp(72px,12vh,140px)}
 @media (min-width: 861px){
@@ -261,6 +262,8 @@ html:not(.g-lol) .land{display:none}
 /* the folder listing sits under the home blocks in one column */
 :is(.pt-home,.pt-game) .layout{margin:0 auto;max-width:1180px;grid-template-columns:minmax(0,1fr)!important}
 :is(.pt-home,.pt-game) #side,.pt-home .pathbar{display:none}
+/* the home page (home.html) has no listing of its own */
+.pt-home :is(#layout,#files,.fh){display:none}
 
 /* ==== 3-pane layout, pulled up over the faded hero ==== */
 .layout{position:relative;z-index:3;display:grid;grid-template-columns:248px minmax(0,1fr) 372px;gap:28px;margin-top:-74px;padding-bottom:80px;align-items:start}
@@ -506,7 +509,7 @@ html.js:not(.dark):not(.p-noart) .hero.home .hero-bg{bottom:-40px}
 html.js:not(.dark):not(.p-noart).pt-game #page{--st:-30px}
 html.js:not(.dark):not(.p-noart).pt-game .homegrid{margin-top:0}
 /* coming soon: the whole page stays dark, only the footer is light */
-html.js:not(.dark):not(.p-noart).pt-soon body{background:#000}
+html.js:not(.dark):not(.p-noart):is(.pt-soon,.pt-nf) body{background:#000}
 /* search: a white control floating on the art */
 html.js:not(.dark):not(.p-noart) .hero .search.lg{--fg:#181818;--muted:#5e5e5e;--surface:#ececec;color:var(--muted);background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow: 0 0 0 1px rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.25),0 12px 32px -10px rgba(0,0,0,.6)}
 html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shadow: 0 0 0 1px #fff,0 0 0 4px rgba(255,255,255,.18),0 12px 32px -10px rgba(0,0,0,.6)}
@@ -515,7 +518,7 @@ html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shad
   html.js:not(.dark):not(.p-noart) .hero:not(.home):not(.soon) .hero-bg{bottom:-20px}
   html.js:not(.dark):not(.p-noart) .layout{margin-top:34px}
   html.js:not(.dark):not(.p-noart):is(.pt-home,.pt-game) .layout{margin-top:0}
-  html.js:not(.dark):not(.p-noart):is(.pt-home,.pt-game,.pt-soon) #page{--st:-12px}
+  html.js:not(.dark):not(.p-noart):is(.pt-home,.pt-game,.pt-soon,.pt-nf) #page{--st:-12px}
   html.js:not(.dark):not(.p-noart):not(.pt-home) #page::before{border-radius:22px 22px 0 0}
 }
 
@@ -570,11 +573,11 @@ html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shad
   .fcol a{padding:6px 0}
   .fcol b{margin-bottom:4px}
 }
-/* coming soon stays dark in light mode, so does its solid nav */
-html.pt-soon:not(.dark):not(.p-noart) #nav{--bg:#000;--fg:#ededed;--muted:#a1a1a1;--surface:#1e1e1e}
-html.pt-soon:not(.dark):not(.p-noart) #nav.solid .logo .w{display:block}
-html.pt-soon:not(.dark):not(.p-noart) #nav.solid .logo .c{display:none}
-html.pt-soon:not(.dark):not(.p-noart) #nav .mini-search{background:var(--surface);box-shadow:none}
+/* coming soon and not found stay dark in light mode, so does their solid nav */
+html:is(.pt-soon,.pt-nf):not(.dark):not(.p-noart) #nav{--bg:#000;--fg:#ededed;--muted:#a1a1a1;--surface:#1e1e1e}
+html:is(.pt-soon,.pt-nf):not(.dark):not(.p-noart) #nav.solid .logo .w{display:block}
+html:is(.pt-soon,.pt-nf):not(.dark):not(.p-noart) #nav.solid .logo .c{display:none}
+html:is(.pt-soon,.pt-nf):not(.dark):not(.p-noart) #nav .mini-search{background:var(--surface);box-shadow:none}
 /* ==== /mobile:landing ==== */
 /* ==== mobile:views ==== */
 @media (max-width: 860px){

@@ -1,11 +1,14 @@
 // Dev server that behaves like production: nginx-before.html + the fancyindex listing + nginx-after.html.
-//   npm run dev                  -> http://localhost:5173/latest/
+//   npm run dev                  -> http://localhost:5173/lol/latest/
 //   UPSTREAM=http://127.0.0.1:8080 npm run dev   (a local nginx/fancyindex instead of the live site)
 //   PORT=5180 npm run dev
 // It runs `vite build --watch --mode development` into dist/, serves /.theme/* from dist/, and for
 // every other URL fetches the page from UPSTREAM. Listing pages get their <h1>..</table> part cut
 // out and wrapped in our dist/nginx-before.html + dist/nginx-after.html, exactly as nginx would.
 // Everything else (files, /json/, content-metadata.json, files.exported.txt) is proxied untouched.
+// Like explore's vhost: / is dist/home.html, League is under /lol/ (and /json/lol/), which map to
+// the upstream's root, legacy top-level League paths redirect there, and a missing page gets
+// dist/404.html with status 404.
 // Reload the browser after a rebuild; there is no HMR because production has none either.
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
@@ -60,6 +63,14 @@ async function upstream(url) {
   return res;
 }
 
+const page = (res, status, f) =>
+  res
+    .writeHead(status, {
+      "content-type": TYPES[".html"],
+      "cache-control": "no-store",
+    })
+    .end(readFileSync(join(dist, f), "utf8"));
+
 createServer(async (req, res) => {
   const url = req.url || "/";
   try {
@@ -75,11 +86,20 @@ createServer(async (req, res) => {
       });
       return createReadStream(p).pipe(res);
     }
-    const up = await upstream(url);
+    if (url === "/" || url.startsWith("/?")) return page(res, 200, "home.html");
+    if (/^\/(latest|pbe|\d+\.\d+)(\/|$)/.test(url))
+      return res.writeHead(301, { location: `/lol${url}` }).end();
+    const up = await upstream(
+      url
+        .replace(/^\/lol(?=\/|$)/, "")
+        .replace(/^\/json\/lol(?=\/|$)/, "/json") || "/",
+    );
+    if (up.status === 404 && !/\/json\/|\.\w+$/.test(url.split("?")[0]))
+      return page(res, 404, "404.html");
     if (up.status >= 300 && up.status < 400 && up.location) {
-      return res
-        .writeHead(up.status, { location: up.location.replace(UP, "") })
-        .end();
+      const loc = up.location.replace(UP, "");
+      const lol = url.startsWith("/lol/") && loc.startsWith("/") ? "/lol" : "";
+      return res.writeHead(up.status, { location: lol + loc }).end();
     }
     const m =
       up.type.includes("text/html") && LIST.exec(up.body.toString("utf8"));
@@ -101,6 +121,6 @@ createServer(async (req, res) => {
   }
 }).listen(PORT, () =>
   console.log(
-    `cdragon theme dev: http://localhost:${PORT}/latest/  (upstream ${UP})`,
+    `cdragon theme dev: http://localhost:${PORT}/lol/latest/  (upstream ${UP})`,
   ),
 );

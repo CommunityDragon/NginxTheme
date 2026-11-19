@@ -98,6 +98,7 @@ const openSearch = async (e?: Event) => {
       patch: r.patch || r.home,
       prefix: r.prefix,
       t: (k: string) => CD.L?.[k] || "",
+      q: CD.pt === "nf" ? CD.seg[CD.seg.length - 1] : undefined,
     });
     // the chunk now owns "/" and Ctrl+K itself
     d.removeEventListener("keydown", onKey);

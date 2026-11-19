@@ -382,5 +382,12 @@
     "kCopy": "copy link",
     "kScope": "scope",
     "kClose": "close"
+  },
+  "nf": {
+    "title": "Nothing at this address",
+    "text": "It may have moved, been renamed in a later patch, or never existed. The closest folder that does exist is one click away.",
+    "up": "Closest folder",
+    "search": "Search for {name}",
+    "address": "Requested address"
   }
 }

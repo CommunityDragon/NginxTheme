@@ -40,8 +40,8 @@ export const words = () => {
 };
 
 // ---- URLs ----------------------------------------------------------------------------------------
-/** patch of the page, "latest" outside one */
-export const P = (p: string) => p || "latest";
+/** patch of the page, League's latest outside one */
+export const P = (p: string) => p || "lol/latest";
 /** plugin game data root (the "default" locale holds every asset) */
 export const GD = (p: string) =>
   `/${P(p)}/plugins/rcp-be-lol-game-data/global/default/`;
