@@ -153,7 +153,8 @@
     "live": "Live",
     "soon": "Coming soon",
     "label": "Games",
-    "onPbe": "on pbe"
+    "onPbe": "on pbe",
+    "tftLol": "In League's client"
   },
   "list": {
     "parent": "Parent folder",
@@ -171,6 +172,10 @@
     "path": "Path"
   },
   "home": {
+    "channels": "Channels",
+    "files": "All folders"
+  },
+  "land": {
     "links": "How links work",
     "linksLead": "Every file has a stable address. The part after the domain picks which version of the game you get.",
     "latest": "Follows the live patch. The link keeps working, but the file changes each patch.",
@@ -179,12 +184,10 @@
     "plugins": "Client data: champions, skins, items and icons, mostly JSON.",
     "game": "Game data: .bin property files, textures and models.",
     "browse": "Browse LoL",
-    "channels": "Channels",
     "latestMeta": "The live patch",
     "pbeMeta": "The test server",
     "allMeta": "Every patch we kept",
     "popular": "Popular files",
-    "files": "All folders",
     "recent": "Recent updates",
     "recentLead": "Newest first.",
     "archive": "Archive",
@@ -192,7 +195,20 @@
     "oldest": "Oldest patch",
     "livePatch": "Live patch",
     "checked": "Last checked",
-    "updated": "Updated {ago}"
+    "updated": "Updated {ago}",
+    "fPbe": "pbe updated",
+    "fPbeMeta": "Build {b}",
+    "fLive": "{v} is live",
+    "fOld": "{v} shipped",
+    "fOldMeta": "Frozen since {next} came out.",
+    "season": "Season {n}",
+    "earlier": "Earlier seasons",
+    "patches": "{n} patches",
+    "json": "As JSON",
+    "other": "Also in this folder:",
+    "gameSeg": "Which game: lol is League, tft and val are the exports of the other games.",
+    "jsonSeg": "Any folder as JSON. Put /json in front of a path to list it for scripts.",
+    "linksHub": "Every file has a stable address. The path picks the game, then which version of it you get."
   },
   "tools": {
     "bin": "BIN viewer",
@@ -227,13 +243,6 @@
     "location": "Location",
     "recent": "Recent",
     "more": "{n} more"
-  },
-  "feed": {
-    "pbe": "pbe updated",
-    "pbeMeta": "Build {b}",
-    "live": "{v} is live",
-    "old": "{v} shipped",
-    "oldMeta": "Frozen since {next} came out."
   },
   "views": {
     "bin": "Read League's .bin property files without installing anything.",

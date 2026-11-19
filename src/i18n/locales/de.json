@@ -172,6 +172,10 @@
     "path": "Pfad"
   },
   "home": {
+    "channels": "Kanäle",
+    "files": "Alle Ordner"
+  },
+  "land": {
     "links": "So funktionieren Links",
     "linksLead": "Jede Datei hat eine feste Adresse. Der Teil nach der Domain bestimmt, welche Version des Spiels Sie erhalten.",
     "latest": "Folgt dem Live-Patch. Der Link bleibt gültig, aber die Datei ändert sich mit jedem Patch.",
@@ -180,12 +184,10 @@
     "plugins": "Client-Daten: Champions, Skins, Gegenstände und Symbole, meist JSON.",
     "game": "Spieldaten: .bin-Eigenschaftsdateien, Texturen und Modelle.",
     "browse": "LoL durchsuchen",
-    "channels": "Kanäle",
     "latestMeta": "Der Live-Patch",
     "pbeMeta": "Der Testserver",
     "allMeta": "Jeder Patch, den wir aufbewahrt haben",
     "popular": "Beliebte Dateien",
-    "files": "Alle Ordner",
     "recent": "Letzte Updates",
     "recentLead": "Neueste zuerst.",
     "archive": "Archiv",
@@ -193,7 +195,12 @@
     "oldest": "Ältester Patch",
     "livePatch": "Live-Patch",
     "checked": "Zuletzt geprüft",
-    "updated": "Aktualisiert {ago}"
+    "updated": "Aktualisiert {ago}",
+    "fPbe": "pbe aktualisiert",
+    "fPbeMeta": "Build {b}",
+    "fLive": "{v} ist live",
+    "fOld": "{v} erschienen",
+    "fOldMeta": "Eingefroren seit {next}."
   },
   "tools": {
     "bin": "BIN-Viewer",
@@ -228,13 +235,6 @@
     "location": "Ort",
     "recent": "Zuletzt",
     "more": "{n} weitere"
-  },
-  "feed": {
-    "pbe": "pbe aktualisiert",
-    "pbeMeta": "Build {b}",
-    "live": "{v} ist live",
-    "old": "{v} erschienen",
-    "oldMeta": "Eingefroren seit {next}."
   },
   "views": {
     "bin": "Lies die .bin-Eigenschaftsdateien von League, ohne etwas zu installieren.",

@@ -106,6 +106,8 @@ if (vw) cls.push("vw", `vw-${vw}`);
 if (gm === "grid") cls.push("gv");
 // details panel column (filled by the details island); the panel button / x toggles cd.prefs.nodet
 if (pt === "dir" && !vw && !prefs.nodet) cls.push("dp");
+// League's root (/lol/): the patch picker (land island) stands in for the folder listing
+if (pt === "game" && r0 === "lol" && !ps[0]) cls.push("lr");
 if (dark) cls.push("dark");
 if (prefs.compact) cls.push("p-compact");
 if (prefs.noart) cls.push("p-noart");
@@ -228,11 +230,13 @@ const CD: CDGlobal = {
       });
   },
 
-  // fill [data-ver] (latest/pbe version) from the cache core refreshes. Inline after blocks that use it.
+  // fill [data-ver] from the cache core refreshes: a channel of this page's game ("latest", "pbe")
+  // or a full key ("tft/latest"). Inline after blocks that use it.
   v() {
     const v = JSON.parse(get("cd.ver") || "{}") as Record<string, string>;
     d.querySelectorAll<HTMLElement>("[data-ver]").forEach((e) => {
-      e.textContent = v[vk(e.dataset.ver as string)] || "";
+      const k = e.dataset.ver as string;
+      e.textContent = v[k.includes("/") ? k : vk(k)] || "";
     });
     d.querySelector(`[data-ch="${ps[0]}"]`)?.classList.add("on");
   },

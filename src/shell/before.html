@@ -104,56 +104,19 @@
 <div id=page>
 <div class="wrap home-only">
   <nav class=gamerow aria-label=Games data-ia="aria-label:games.label">
-    <a class=live href=/lol/latest/ style="--gc:#22c3dd"><img class=ga src=%img:tile-lol% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-lol% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.lol>League of Legends</span><span class=sn>LoL</span></b><small><i class=ld></i><span><span data-ver=latest></span><span class=vw> <span class=lc data-i=games.live>Live</span></span><span class=vf data-i=games.live>Live</span><span class=pb><span data-ver=pbe></span><span class=vw> <span data-i=games.onPbe>on pbe</span></span></span></span></small></span></a>
-    <a class=live href=/tft/latest/ style="--gc:#a17bff;--ap:60% 100%"><img class=ga src=%img:tile-tft% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-tft% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.tft>Teamfight Tactics</span><span class=sn>TFT</span></b><small><i class=ld></i><span data-i=games.live>Live</span></small></span></a>
-    <a class=live href=/val/latest/ style="--gc:#ff4655"><img class=ga src=%img:tile-val% width=480 height=286 alt="" loading=lazy><img class=gi src=%img:badge-val% width=34 height=34 alt="" loading=lazy><span><b><span class=fn>VALORANT</span><span class=sn>VALORANT</span></b><small><i class=ld></i><span data-i=games.live>Live</span></small></span></a>
-    <a class=planned href="/?game=lor" style="--gc:#e0ae4f"><img class=ga src=%img:tile-lor% width=480 height=240 alt="" loading=lazy><img class=gi src=%img:badge-lor% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.lor>Legends of Runeterra</span><span class=sn>LoR</span></b><small><i class=ld></i><span data-i=games.soon>Coming soon</span></small></span></a>
+    <div class=gc style="--gc:#22c3dd"><a class=gh href=/lol/><img class=ga src=%img:tile-lol% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-lol% width=34 height=34 alt="" loading=lazy><b><span class=fn data-i=games.lol>League of Legends</span><span class=sn>LoL</span></b></a>
+      <div class=gl><a href=/lol/latest/><span class=dot></span><span data-i=games.live>Live</span><span class="gn num" data-ver=lol/latest></span></a><a href=/lol/pbe/><span class="dot pbe"></span>PBE<span class="gn num" data-ver=lol/pbe></span></a><a href=/lol/><svg class="i sm"><use href=#i-layers /></svg><span data-i=list.root>All patches</span><span class="gn num" data-n=lol></span></a></div></div>
+    <div class=gc style="--gc:#a17bff;--ap:60% 100%"><a class=gh href=/tft/><img class=ga src=%img:tile-tft% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-tft% width=34 height=34 alt="" loading=lazy><b><span class=fn data-i=games.tft>Teamfight Tactics</span><span class=sn>TFT</span></b></a>
+      <div class=gl><a href=/tft/latest/><span class=dot></span><span data-i=games.live>Live</span><span class="gn num" data-ver=tft/latest></span></a><a href=/lol/latest/cdragon/tft/><svg class="i sm fo"><use href=#i-folder /></svg><span data-i=games.tftLol>In League's client</span></a></div></div>
+    <div class=gc style="--gc:#ff4655"><a class=gh href=/val/><img class=ga src=%img:tile-val% width=480 height=286 alt="" loading=lazy><img class=gi src=%img:badge-val% width=34 height=34 alt="" loading=lazy><b><span class=fn>VALORANT</span><span class=sn>VALORANT</span></b></a>
+      <div class=gl><a href=/val/latest/><span class=dot></span><span data-i=games.live>Live</span><span class="gn num" data-ver=val/latest></span></a></div></div>
+    <div class="gc planned" style="--gc:#e0ae4f"><a class=gh href="/?game=lor"><img class=ga src=%img:tile-lor% width=480 height=240 alt="" loading=lazy><img class=gi src=%img:badge-lor% width=34 height=34 alt="" loading=lazy><b><span class=fn data-i=games.lor>Legends of Runeterra</span><span class=sn>LoR</span></b></a>
+      <div class=gl><span class=gs><span class="dot soon"></span><span data-i=games.soon>Coming soon</span></span></div></div>
   </nav>
-</div>
-<div class="wrap land">
-  <div class=homegrid>
-    <div class="ga-d home-only jo">
-      <h2 data-i=home.recent>Recent updates</h2>
-      <p class=lead data-i=home.recentLead>Newest first.</p>
-      <div class=feed id=feed></div>
-    </div>
-    <div class=ga-a>
-      <h2 data-i=home.links>How links work</h2>
-      <p class=lead data-i=home.linksLead>Every file has a stable address. The part after the domain picks which version of the game you get.</p>
-      <div class=anat>raw.communitydragon.org/<span class=ch>latest</span>/<span class=ar>game</span>/<wbr>data/<wbr>characters/<wbr>ahri/<wbr>ahri.bin</div>
-      <div class=kv>
-        <code>latest/</code><span data-i=home.latest>Follows the live patch. The link keeps working, but the file changes each patch.</span>
-        <code>pbe/</code><span data-i=home.pbe>Follows the test server, usually one patch ahead.</span>
-        <code>16.23/</code><span data-i=home.patch>One patch, frozen once the next one ships. Use it when a file must never change.</span>
-        <code>plugins/</code><span data-i=home.plugins>Client data: champions, skins, items and icons, mostly JSON.</span>
-        <code>game/</code><span data-i=home.game>Game data: .bin property files, textures and models.</span>
-      </div>
-    </div>
-    <div class=ga-b>
-      <div class="home-only jo">
-      <h2 data-i=home.archive>Archive</h2>
-      <dl class=facts id=facts></dl>
-      </div>
-      <div class=game-only>
-      <h2 data-i=home.browse>Browse LoL</h2>
-      <a class=chrow href=/lol/latest/><span class=cn><span class=dot></span>latest</span><span class="pv2 num" data-ver=latest></span><span class=meta data-i=home.latestMeta>The live patch</span><span class=go><svg class=i><use href=#i-right /></svg></span></a>
-      <a class=chrow href=/lol/pbe/><span class=cn><span class="dot pbe"></span>pbe</span><span class="pv2 num" data-ver=pbe></span><span class=meta data-i=home.pbeMeta>The test server</span><span class=go><svg class=i><use href=#i-right /></svg></span></a>
-      <a class="chrow all" href=/lol/><span class=cn><svg class=i><use href=#i-layers /></svg><span data-i=list.root>All patches</span></span><span></span><span class=meta data-i=home.allMeta>Every patch we kept</span><span class=go><svg class=i><use href=#i-right /></svg></span></a>
-      </div>
-    </div>
-    <div class=ga-c>
-      <h2 data-i=home.popular>Popular files</h2>
-      <div class=quick>
-        <a href=/lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-summary.json><svg class="i k-json"><use href=#i-json /></svg><span class=qn>champion-summary.json</span><span class=qp>default/v1</span></a>
-        <a href=/lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/items.json><svg class="i k-json"><use href=#i-json /></svg><span class=qn>items.json</span><span class=qp>default/v1</span></a>
-        <a href=/lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/perks.json><svg class="i k-json"><use href=#i-json /></svg><span class=qn>perks.json</span><span class=qp>default/v1</span></a>
-        <a href=/lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/><svg class="i fo"><use href=#i-folder /></svg><span class=qn>champion-icons</span><span class=qp>default/v1</span></a>
-        <a href=/lol/latest/cdragon/tft/en_us.json><svg class="i k-json"><use href=#i-json /></svg><span class=qn>en_us.json</span><span class=qp>cdragon/tft</span></a>
-        <a href=/lol/latest/game/data/characters/ahri/ahri.bin><svg class="i k-bin"><use href=#i-bin /></svg><span class=qn>ahri.bin</span><span class=qp>characters/ahri</span></a>
-      </div>
-    </div>
-  </div>
   <script>CD.v()</script>
+</div>
+<div class="wrap land jo" id=land></div>
+<div class="wrap land">
   <div class=tools>
     <a class=tool href="/lol/latest/game/data/characters/ahri/?bin=ahri.bin"><span class=ti><svg class=i><use href=#i-braces /></svg></span><span><b data-i=tools.bin>BIN viewer</b><span data-i=tools.binDesc>Read .bin property files and jump to the assets they use.</span></span></a>
     <a class=tool href="/lol/latest/?view=cdn"><span class=ti><svg class=i><use href=#i-globe /></svg></span><span><b data-i=tools.cdn>CDN</b><span data-i=tools.cdnDesc>Short URLs for champion art, icons and data.</span></span></a>

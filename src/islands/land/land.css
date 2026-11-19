@@ -1,0 +1,149 @@
+/* landing blocks of the home page and League's pages (moved out of main.css with their markup) */
+.homegrid{position:relative;z-index:3;max-width:1180px;margin:-34px auto 0;display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto 1fr;grid-template-areas:"b a" "c a";gap:0 64px}
+.pt-home .homegrid{margin-top:44px;grid-template-rows:auto;grid-template-areas:"d b" "a a"}
+.pt-home .ga-a{margin-top:56px}
+.ga-a{grid-area:a}
+.ga-d{grid-area:d}
+.ga-b{grid-area:b}
+.ga-c{grid-area:c;margin-top:34px}
+.homegrid h2,.fh{margin:0 0 6px;padding-left:2px;font-size:17px;font-weight:650;letter-spacing:-.015em}
+.homegrid .lead{color:var(--muted);font-size:13.5px;margin:0 0 14px;padding-left:2px;max-width:62ch}
+.chrow{display:grid;grid-template-columns:150px 120px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;width:100%;text-align:left}
+.chrow:hover{background:var(--hover)}
+.chrow .cn{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:650}
+.chrow .pv2{font-size:30px;font-weight:750;letter-spacing:-.04em;line-height:1}
+.chrow .meta{color:var(--muted);font-size:13px}
+.chrow .go{color:var(--faint)}
+.chrow.all .cn{font-size:14px;font-weight:550;color:var(--muted)}
+.pt-home .chrow{grid-template-columns:minmax(0,1fr) auto auto}
+.pt-home .chrow .meta{display:none}
+.pt-home .chrow .pv2{font-size:22px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
+.pt-home .quick{grid-template-columns:1fr}
+.quick a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;min-width:0}
+.quick a:hover{background:var(--hover)}
+.quick .qn{font-weight:550;white-space:nowrap}
+.quick .qp{color:var(--faint);font-size:12.5px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* home: recent updates + archive facts (filled by the feed island; reserve their height until then) */
+.feed{display:grid}
+.feed:empty{min-height:300px}
+.facts{margin:0;display:grid}
+.facts:empty{min-height:170px}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 8px;font-size:13.5px;border-top:1px solid color-mix(in srgb,var(--fg) 7%,transparent)}
+.facts div:first-child{border-top:0}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.anat{padding:16px 18px;border-radius:14px;background:var(--surface);font-family:var(--mono);font-size:13px;line-height:1.9;overflow-wrap:break-word;color:var(--muted)}
+.anat span{white-space:nowrap}
+.anat .ch{color:var(--fg);background:color-mix(in srgb,var(--g) 24%,transparent);border-radius:5px;padding:2px 4px}
+.anat .ar{color:var(--fg);background:var(--hover-2);border-radius:5px;padding:2px 4px}
+.kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 16px;margin-top:8px}
+.kv code{font-family:var(--mono);font-size:12.5px;font-weight:600;padding:11px 6px 0}
+.kv span{color:var(--muted);font-size:13.5px;line-height:1.5;padding:10px 0 0}
+@media (max-width: 1240px){
+  .homegrid,.pt-home .homegrid{grid-template-columns:minmax(0,1fr) 320px;gap:0 40px}
+}
+@media (max-width: 860px){
+  .homegrid,.pt-home .homegrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "c" "a";margin-top:0}
+  .pt-home .homegrid{grid-template-rows:none;grid-template-areas:"d" "b" "a";margin-top:28px}
+  .pt-home .ga-b{margin-top:34px}
+  .ga-a{margin-top:34px}
+  .chrow{grid-template-columns:1fr auto}
+  .chrow .meta,.chrow .go{display:none}
+  .kv{grid-template-columns:90px minmax(0,1fr)}
+}
+html:not(.dark) :is(.chrow,.quick a):hover{background:#fff;box-shadow:var(--edge)}
+html.js:not(.dark):not(.p-noart).pt-game .homegrid{margin-top:0}
+/* recent updates */
+.feed .fi{display:grid;grid-template-columns:116px minmax(0,1fr) auto;align-items:baseline;gap:16px;padding:13px 6px;border-top:1px solid color-mix(in srgb,var(--fg) 7%,transparent)}
+.feed .fi:first-child{border-top:0}
+.feed a.fi:hover{background:var(--hover);border-radius:10px}
+.feed time{color:var(--faint);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.feed b{font-weight:600;font-size:14px}
+.feed .fm{display:block;margin-top:3px;color:var(--muted);font-size:13px}
+.feed .gt{display:inline-flex;align-items:center;gap:6px;color:var(--gc);font-size:12.5px;font-weight:600;white-space:nowrap}
+.feed .gt .gi{width:16px;height:16px;border-radius:5px;box-shadow:none}
+@media (max-width:860px){
+  .feed .fi{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .feed .fi>span:nth-child(2){grid-column:1/-1;grid-row:2}
+}
+/* how links work: full width on the hub, the anatomy beside its legend */
+.hub .links{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 56px;align-items:start}
+.hub .links .kv{margin-top:0}
+.anat .gm{color:var(--fg);background:var(--accent-soft);border-radius:5px;padding:2px 4px}
+.chrow.on{background:var(--hover)}
+/* League's root: Live and PBE over the hero, then the patch picker */
+.chcards{position:relative;z-index:3;max-width:1180px;margin:-44px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cc{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;min-height:156px;padding:16px 20px;border-radius:14px;color:#fff;background:#111;box-shadow:var(--shadow-sm),var(--edge)}
+.cc::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--art) var(--ap,50% 30%)/cover no-repeat;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.cc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.86),rgba(0,0,0,.5) 55%,rgba(0,0,0,.2)),linear-gradient(0deg,color-mix(in srgb,var(--gc) 24%,transparent),transparent 60%)}
+.cc.live{--gc:#22c55e;--ap:12% 16%}
+.cc.pbe{--gc:#f59e0b;--ap:80% 42%}
+.cc:hover::before{transform:scale(1.04)}
+.cc .cn{display:flex;align-items:center;gap:8px;font-size:14px}
+.cc .cn b{font-weight:650}
+.cc .cn>span:not(.dot){color:rgba(255,255,255,.55);font-family:var(--mono);font-size:12.5px}
+.cc .go{margin-left:auto;opacity:.6;transition:transform .2s}
+.cc:hover .go{transform:translateX(3px);opacity:1}
+.ccv{font-size:40px;font-weight:750;letter-spacing:-.04em;line-height:1.05}
+.ccv small{font-size:17px;font-weight:550;letter-spacing:-.01em;opacity:.5}
+.cc .cm{display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-height:22px;font-size:13px;color:rgba(255,255,255,.72)}
+.cc .cm code{font-family:var(--mono);font-size:12px;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.12);color:#fff}
+.pick{max-width:1180px;margin:48px auto 0;padding:0 2px}
+.pick header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:14px}
+.pick h2{display:flex;align-items:baseline;gap:10px;margin:0}
+.pick .sg{font-size:28px;font-weight:750;letter-spacing:-.035em}
+.pick h2 small{color:var(--muted);font-size:14px;font-weight:550}
+.pj{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.pj:hover{color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.tile{display:grid;gap:3px;padding:13px 15px;border-radius:14px;background:var(--hover)}
+.tile b{font-size:17px;font-weight:650;letter-spacing:-.02em}
+.tile>span{display:flex;align-items:center;gap:6px;color:var(--faint);font-size:12px;white-space:nowrap}
+.tile .dot{margin:0}
+.tile:hover{background:var(--hover-2)}
+.tile.nw{background:var(--accent-soft);color:var(--accent)}
+.tile.nw>span{color:var(--accent)}
+.tile.pb{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,#f59e0b 40%,transparent)}
+.tile.pb:hover{background:color-mix(in srgb,#f59e0b 8%,transparent)}
+.pick h3{margin:44px 0 12px;padding-left:2px;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding-left:30px}
+.tl li::before{content:"";position:absolute;z-index:1;left:5px;top:21px;width:12px;height:12px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--fg) 22%,transparent)}
+.tl li::after{content:"";position:absolute;left:10px;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.tl li:first-child::after{top:27px}
+.tl li:last-child::after{bottom:auto;height:27px}
+.tl li:only-child::after{display:none}
+.tl li:has(details[open])::before{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.tl summary{display:flex;align-items:center;gap:16px;height:54px;padding:0 16px;border-radius:14px;cursor:pointer;list-style:none}
+.tl summary::-webkit-details-marker{display:none}
+.tl summary:hover{background:var(--hover)}
+.tl summary b{width:44px;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.tl .sn{width:92px;color:var(--muted);font-size:14px}
+.tl .rg{color:var(--muted);font-size:13.5px}
+.tl .nn{margin-left:auto;color:var(--faint);font-size:13px}
+.tl .chev{color:var(--faint);transition:transform .2s}
+.tl details[open] .chev{transform:rotate(180deg)}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;padding:6px 16px 20px}
+.cg a{padding:10px 13px;border-radius:12px;background:var(--hover);font-size:15px;font-weight:650;letter-spacing:-.01em}
+.cg a:hover{background:var(--hover-2)}
+.also{margin:28px 0 0;padding-left:2px;color:var(--muted);font-size:13.5px}
+.also a{color:var(--fg);font-weight:550}
+.also a:hover{color:var(--accent)}
+.homegrid.root{margin-top:64px;grid-template-rows:auto;grid-template-areas:"a c"}
+.root :is(.ga-a,.ga-c){margin-top:0}
+.root .quick{grid-template-columns:1fr}
+html:not(.dark) :is(.tile,.cg a):hover{background:#fff;box-shadow:var(--edge)}
+html.js:not(.dark):not(.p-noart).pt-game .homegrid.root{margin-top:64px}
+@media (prefers-reduced-motion:reduce){.cc::before,.cc .go,.tl .chev{transition:none}}
+@media (max-width:860px){
+  .hub .links{grid-template-columns:minmax(0,1fr)}
+  .chcards{grid-template-columns:1fr;margin-top:-36px}
+  .cc{min-height:128px;padding:14px 16px}
+  .ccv{font-size:32px}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+  .tl summary{gap:12px;padding:0 12px}
+  .tl .sn{display:none}
+  .homegrid.root{grid-template-areas:"a" "c"}
+  .root .ga-c{margin-top:34px}
+}

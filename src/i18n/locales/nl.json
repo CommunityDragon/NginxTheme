@@ -172,6 +172,10 @@
     "path": "Pad"
   },
   "home": {
+    "channels": "Kanalen",
+    "files": "Alle mappen"
+  },
+  "land": {
     "links": "Zo werken links",
     "linksLead": "Elk bestand heeft een vast adres. Het deel na het domein bepaalt welke versie van de game je krijgt.",
     "latest": "Volgt de live-patch. De link blijft werken, maar het bestand verandert elke patch.",
@@ -180,12 +184,10 @@
     "plugins": "Clientdata: champions, skins, items en iconen, vooral JSON.",
     "game": "Gamedata: .bin-eigenschapbestanden, textures en modellen.",
     "browse": "LoL verkennen",
-    "channels": "Kanalen",
     "latestMeta": "De live-patch",
     "pbeMeta": "De testserver",
     "allMeta": "Elke patch die we bewaren",
     "popular": "Populaire bestanden",
-    "files": "Alle mappen",
     "recent": "Recente updates",
     "recentLead": "Nieuwste eerst.",
     "archive": "Archief",
@@ -193,7 +195,12 @@
     "oldest": "Oudste patch",
     "livePatch": "Live patch",
     "checked": "Laatst gecontroleerd",
-    "updated": "Bijgewerkt {ago}"
+    "updated": "Bijgewerkt {ago}",
+    "fPbe": "pbe bijgewerkt",
+    "fPbeMeta": "Build {b}",
+    "fLive": "{v} is live",
+    "fOld": "{v} uitgebracht",
+    "fOldMeta": "Bevroren sinds {next} uitkwam."
   },
   "tools": {
     "bin": "BIN-viewer",
@@ -228,13 +235,6 @@
     "location": "Locatie",
     "recent": "Recent",
     "more": "{n} meer"
-  },
-  "feed": {
-    "pbe": "pbe bijgewerkt",
-    "pbeMeta": "Build {b}",
-    "live": "{v} is live",
-    "old": "{v} uitgebracht",
-    "oldMeta": "Bevroren sinds {next} uitkwam."
   },
   "views": {
     "bin": "Lees de .bin-eigenschapsbestanden van League zonder iets te installeren.",

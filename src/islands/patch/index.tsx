@@ -44,7 +44,7 @@ export default function mount({ CD }: IslandCtx) {
     };
     box.replaceChildren(
       el("div", "gap"),
-      el("div", "lbl", CD.t("home.recent", "Recent updates")),
+      el("div", "lbl", CD.t("land.recent", "Recent updates")),
       ...rec.slice(0, 4).map(([p, t]) => {
         const a = el("a", "") as HTMLAnchorElement;
         link(a, p);

@@ -172,6 +172,10 @@
     "path": "路径"
   },
   "home": {
+    "channels": "渠道",
+    "files": "所有文件夹"
+  },
+  "land": {
     "links": "链接说明",
     "linksLead": "每个文件都有固定地址。域名之后的部分决定你获取的游戏版本。",
     "latest": "跟随正式服版本。链接始终有效，但文件会随每个版本更新。",
@@ -180,12 +184,10 @@
     "plugins": "客户端数据：英雄、皮肤、装备和图标，大多为 JSON。",
     "game": "游戏数据：.bin 属性文件、贴图和模型。",
     "browse": "浏览 LoL",
-    "channels": "渠道",
     "latestMeta": "正式服版本",
     "pbeMeta": "测试服",
     "allMeta": "我们保留的所有版本",
     "popular": "热门文件",
-    "files": "所有文件夹",
     "recent": "最近更新",
     "recentLead": "最新的在前。",
     "archive": "存档",
@@ -193,7 +195,12 @@
     "oldest": "最早的版本",
     "livePatch": "正式服版本",
     "checked": "上次检查",
-    "updated": "{ago}更新"
+    "updated": "{ago}更新",
+    "fPbe": "pbe 已更新",
+    "fPbeMeta": "构建 {b}",
+    "fLive": "{v} 已上线",
+    "fOld": "{v} 发布",
+    "fOldMeta": "自 {next} 发布起冻结。"
   },
   "tools": {
     "bin": "BIN 查看器",
@@ -228,13 +235,6 @@
     "location": "位置",
     "recent": "最近",
     "more": "还有 {n} 个"
-  },
-  "feed": {
-    "pbe": "pbe 已更新",
-    "pbeMeta": "构建 {b}",
-    "live": "{v} 已上线",
-    "old": "{v} 发布",
-    "oldMeta": "自 {next} 发布起冻结。"
   },
   "views": {
     "bin": "无需安装任何软件，即可读取英雄联盟的 .bin 属性文件。",

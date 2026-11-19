@@ -18,10 +18,17 @@ export default async function mount({ CD }: IslandCtx) {
       )
         .then((x) => x.json())
         .then(
-          (j: { version?: string; meta?: { version?: string } }) =>
+          (j: {
+            version?: string;
+            meta?: { version?: string; pin?: string };
+          }) =>
             [
               c,
-              j.meta?.version || /^\d+\.\d+/.exec(j.version || "")?.[0] || "",
+              j.meta?.version ||
+                // TFT exports carry the version only in the pin id (tft-live-windows-rls-18.7.0-…)
+                /-rls-(\d+(?:\.\d+)+)-/.exec(j.meta?.pin || "")?.[1] ||
+                /^\d+\.\d+/.exec(j.version || "")?.[0] ||
+                "",
             ] as const,
         )
         .catch(() => [c, String(ver[c] || "")] as const),

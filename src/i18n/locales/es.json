@@ -172,6 +172,10 @@
     "path": "Ruta"
   },
   "home": {
+    "channels": "Canales",
+    "files": "Todas las carpetas"
+  },
+  "land": {
     "links": "Cómo funcionan los enlaces",
     "linksLead": "Cada archivo tiene una dirección estable. La parte después del dominio elige qué versión del juego obtienes.",
     "latest": "Sigue el parche en vivo. El enlace sigue funcionando, pero el archivo cambia en cada parche.",
@@ -180,12 +184,10 @@
     "plugins": "Datos del cliente: campeones, aspectos, objetos e iconos, sobre todo JSON.",
     "game": "Datos del juego: archivos de propiedades .bin, texturas y modelos.",
     "browse": "Explorar LoL",
-    "channels": "Canales",
     "latestMeta": "El parche en vivo",
     "pbeMeta": "El servidor de pruebas",
     "allMeta": "Todos los parches que guardamos",
     "popular": "Archivos populares",
-    "files": "Todas las carpetas",
     "recent": "Novedades",
     "recentLead": "Lo más reciente primero.",
     "archive": "Archivo",
@@ -193,7 +195,12 @@
     "oldest": "Parche más antiguo",
     "livePatch": "Parche activo",
     "checked": "Última comprobación",
-    "updated": "Actualizado {ago}"
+    "updated": "Actualizado {ago}",
+    "fPbe": "pbe actualizado",
+    "fPbeMeta": "Build {b}",
+    "fLive": "{v} ya está activo",
+    "fOld": "Sale {v}",
+    "fOldMeta": "Congelado desde que salió {next}."
   },
   "tools": {
     "bin": "Visor BIN",
@@ -228,13 +235,6 @@
     "location": "Ubicación",
     "recent": "Recientes",
     "more": "{n} más"
-  },
-  "feed": {
-    "pbe": "pbe actualizado",
-    "pbeMeta": "Build {b}",
-    "live": "{v} ya está activo",
-    "old": "Sale {v}",
-    "oldMeta": "Congelado desde que salió {next}."
   },
   "views": {
     "bin": "Lee los archivos de propiedades .bin de League sin instalar nada.",

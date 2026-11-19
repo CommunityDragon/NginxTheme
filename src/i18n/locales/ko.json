@@ -172,6 +172,10 @@
     "path": "경로"
   },
   "home": {
+    "channels": "채널",
+    "files": "모든 폴더"
+  },
+  "land": {
     "links": "링크 구조",
     "linksLead": "모든 파일에는 고정된 주소가 있습니다. 도메인 뒤의 부분이 어떤 게임 버전을 받을지 정합니다.",
     "latest": "라이브 패치를 따라갑니다. 링크는 유지되지만 파일은 패치마다 바뀝니다.",
@@ -180,12 +184,10 @@
     "plugins": "클라이언트 데이터: 챔피언, 스킨, 아이템, 아이콘. 대부분 JSON입니다.",
     "game": "게임 데이터: .bin 속성 파일, 텍스처, 모델.",
     "browse": "LoL 둘러보기",
-    "channels": "채널",
     "latestMeta": "라이브 패치",
     "pbeMeta": "테스트 서버",
     "allMeta": "보관 중인 모든 패치",
     "popular": "인기 파일",
-    "files": "모든 폴더",
     "recent": "최근 업데이트",
     "recentLead": "최신순입니다.",
     "archive": "보관소",
@@ -193,7 +195,12 @@
     "oldest": "최초 패치",
     "livePatch": "라이브 패치",
     "checked": "마지막 확인",
-    "updated": "{ago} 업데이트"
+    "updated": "{ago} 업데이트",
+    "fPbe": "pbe 업데이트",
+    "fPbeMeta": "빌드 {b}",
+    "fLive": "{v} 라이브",
+    "fOld": "{v} 출시",
+    "fOldMeta": "{next} 이후 고정."
   },
   "tools": {
     "bin": "BIN 뷰어",
@@ -228,13 +235,6 @@
     "location": "위치",
     "recent": "최근",
     "more": "{n}개 더"
-  },
-  "feed": {
-    "pbe": "pbe 업데이트",
-    "pbeMeta": "빌드 {b}",
-    "live": "{v} 라이브",
-    "old": "{v} 출시",
-    "oldMeta": "{next} 이후 고정."
   },
   "views": {
     "bin": "아무것도 설치하지 않고 리그 오브 레전드의 .bin 속성 파일을 읽어 보세요.",
