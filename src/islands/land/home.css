@@ -1,0 +1,100 @@
+/* home: recent updates (left) and next patch (right); both columns share a header row and a body row,
+   so the spotlight and the card start on the same line */
+.ru{position:relative;z-index:3;max-width:1180px;margin:56px auto 72px;padding:0 2px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;gap:0 48px;align-items:start}
+.ru>div,.ru>aside{display:grid;grid-template-rows:subgrid;grid-row:span 2;align-content:start;min-width:0}
+.ru>aside>div:last-child{position:sticky;top:24px;align-self:start}
+.ru .hd{margin-bottom:20px}
+.ru h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.025em}
+.ru .lead{margin:6px 0 0;color:var(--muted);font-size:13.5px;max-width:64ch}
+/* spotlight: the newest update, on its game's art */
+.ru .sp{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px;min-height:200px;padding:26px 28px;border-radius:22px;color:#fff;background:#111;box-shadow:var(--edge);margin-bottom:18px}
+.ru .sp>img.art{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(1.02);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.ru .sp:hover>img.art{transform:scale(1.07)}
+.ru .sp::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.86),rgba(0,0,0,.55) 55%,rgba(0,0,0,.2)),linear-gradient(0deg,color-mix(in srgb,var(--gc) 38%,transparent),transparent 60%)}
+.ru .sp .k{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.ru .sp .k i{width:8px;height:8px;border-radius:50%;background:var(--gc);box-shadow:0 0 0 0 var(--gc);animation:rup 2s infinite}
+@keyframes rup{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.ru .sp .k i{animation:none}.ru .sp>img.art{transition:none}}
+.ru .sp h3{margin:10px 0 0;font-size:34px;line-height:1.05;font-weight:750;letter-spacing:-.035em}
+.ru .sp p{margin:8px 0 0;color:rgba(255,255,255,.78);font-size:14px}
+.ru .sp .st{display:flex;flex-wrap:wrap;gap:22px;margin-top:18px}
+.ru .sp .st div{font-size:12px;color:rgba(255,255,255,.6)}
+.ru .sp .st b{display:block;font-size:18px;color:#fff;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ru .sp .go{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;background:#fff;color:#000;font-weight:650;font-size:13.5px;white-space:nowrap}
+/* the timeline: one rail through every row, a node in the game's colour */
+.ru .fi{position:relative;display:grid;grid-template-columns:110px 22px minmax(0,1fr) auto;gap:0 14px;align-items:start;padding:13px 10px;border-radius:12px}
+.ru a.fi:hover{background:var(--hover)}
+.ru .fi time{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums;line-height:1.35}
+.ru .fi time small{display:block;color:var(--faint);font-size:11.5px}
+.ru .nd{position:relative;align-self:stretch;margin:-13px 0}
+.ru .nd::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1.5px;margin-left:-.75px;background:color-mix(in srgb,var(--fg) 10%,transparent)}
+.ru .nd::after{content:"";position:absolute;left:50%;top:17px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--gc);box-shadow:0 0 0 4px var(--bg),0 0 0 5.5px color-mix(in srgb,var(--gc) 45%,transparent)}
+.ru .tl>.fi:first-child .nd::before{top:22px}
+.ru .tl>.fi:last-child .nd::before{bottom:auto;height:22px}
+.ru .fi.day{padding-top:16px;padding-bottom:6px;color:var(--faint);font-size:11.5px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+.ru .fi.day .nd{margin:-16px 0 -6px}
+.ru .fi.day .nd::after{width:6px;height:6px;margin-left:-3px;top:21px;background:var(--faint);box-shadow:0 0 0 4px var(--bg)}
+.ru .fi.day>span:last-child{grid-column:3 / -1}
+.ru .fb{min-width:0}
+.ru .fb b{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;font-weight:650;letter-spacing:-.01em}
+.ru .fb em{font-style:normal;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--gc) 18%,transparent);color:var(--gc);font-size:11px;font-weight:650}
+.ru .fb .fm{display:block;margin-top:3px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.ru .hl{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.ru .hl span{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 3px;border-radius:999px;background:var(--surface);font-size:12px;font-weight:600}
+.ru .hl img{width:20px;height:20px;border-radius:50%;object-fit:cover}
+.ru .hl i{font-style:normal;align-self:center;color:var(--faint);font-size:12px;font-weight:600;margin:0 2px 0 4px}
+.ru .sp .hl{margin-top:16px}
+.ru .sp .hl span{background:rgba(255,255,255,.12);color:#fff}
+.ru .sp .hl i{color:rgba(255,255,255,.6)}
+.ru .gt{display:inline-flex;align-items:center;gap:7px;padding:3px 10px 3px 4px;border-radius:999px;background:color-mix(in srgb,var(--gc) 12%,transparent);color:var(--gc);font-size:12px;font-weight:650;white-space:nowrap}
+.ru .gt img{width:18px;height:18px;border-radius:50%}
+/* 2XKO's lime is unreadable as text on white */
+html:not(.dark) .ru [data-g="2xko"] :is(.gt,.fb em){color:#5c8a0a}
+.ru .more{display:inline-flex;align-items:center;height:32px;margin:10px 0 0 146px;padding:0 12px;border:0;border-radius:999px;background:var(--hover-2);color:var(--fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+/* next patch: one row per game, soonest first */
+.ru .np{padding:6px 26px 20px;border-radius:20px;background:var(--panel);box-shadow:var(--edge)}
+.ru .np:empty{min-height:420px}
+.np .pr{display:grid;grid-template-columns:36px minmax(0,1fr);gap:16px;padding:22px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 7%,transparent);color:inherit}
+.np a.pr:hover .pt b{color:var(--gc)}
+.np .pr>img,.np .pr>em{width:36px;height:36px;border-radius:50%}
+.np .pr>em{background:var(--gc);opacity:.85}
+.np .pt{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.np .pt b{font-size:15.5px;font-weight:680;letter-spacing:-.01em}
+.np .cd{font-size:30px;font-weight:760;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.np .cd small{font-size:.5em;font-weight:600;color:var(--faint);letter-spacing:0;margin-left:2px}
+.np :is(.one,.none) .cd{font-size:13px;font-weight:500;color:var(--faint);letter-spacing:0}
+.np .pr p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.45}
+.np .v{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.np .track{position:relative;height:4px;margin-top:16px;border-radius:99px;background:var(--surface-2)}
+.np .track i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--gc)}
+.np .track b{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 3px var(--panel)}
+.np :is(.one,.none) .track{height:0;background:none;border-top:2px dashed color-mix(in srgb,var(--fg) 13%,transparent)}
+.np .one .track b{left:0;margin-left:0;top:-1px;background:var(--gc)}
+/* late: past the estimate, the countdown counts up in amber and the track is full, striped */
+.ru .np{--late:#f5a524}
+html:not(.dark) .ru .np{--late:#b45309}
+.np .late .cd{color:var(--late)}
+.np .late .cd small{color:inherit;opacity:.7}
+.np .cd small.lt{opacity:1;margin-left:6px;font-size:.45em;letter-spacing:.06em;text-transform:uppercase}
+.np .late .track i{background:repeating-linear-gradient(-45deg,var(--late) 0 6px,color-mix(in srgb,var(--late) 45%,transparent) 6px 12px)}
+.np .late .track b{background:var(--late)}
+.np .late .ends span:nth-child(2){color:var(--late);font-weight:600}
+.np .ends{display:flex;justify-content:space-between;margin-top:9px;color:var(--faint);font-size:11.5px;font-variant-numeric:tabular-nums}
+.np .how{margin:16px 0 0;color:var(--faint);font-size:12px;line-height:1.5}
+@media (max-width:1000px){
+  .ru{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:40px;margin-top:40px}
+  .ru>div,.ru>aside{grid-row:auto;grid-template-rows:none}
+}
+@media (max-width:640px){
+  .ru .sp{grid-template-columns:minmax(0,1fr);padding:22px 20px;min-height:0}
+  .ru .sp h3{font-size:28px}
+  .ru .sp .st{gap:14px 20px}
+  .ru .fi{grid-template-columns:22px minmax(0,1fr) auto;gap:2px 12px;padding:12px 6px}
+  .ru .fi time{grid-column:2 / -1;grid-row:2;display:flex;gap:8px}
+  .ru .fi time small{display:inline}
+  .ru .fi .nd{grid-row:1 / span 2;margin:-12px 0}
+  .ru .fi.day>span:first-child{display:none}
+  .ru .fi.day>span:last-child{grid-column:2 / -1}
+  .ru .more{margin-left:34px}
+  .ru .np{padding:18px 20px 22px}
+}

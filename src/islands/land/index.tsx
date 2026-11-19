@@ -1,5 +1,5 @@
 // Landing blocks under the hero, drawn from the digest in data.ts:
-//   home (/)         recent updates across the games, archive facts, how links work
+//   home (/)         every game's recent updates and next patch estimates (./home.tsx)
 //   League's root    this season's patches as tiles and earlier seasons folded; beside them the
 //   (/lol/)          channel cards, your pins and recent folders, an index of popular files
 //   /lol/<channel>/  the channel rows, how links work and popular files for that channel
@@ -19,7 +19,6 @@ import tftPbe from "./c-tft-pbe.webp";
 import val from "./c-val.webp";
 import {
   build,
-  cap,
   type Digest,
   type Export,
   fetchDigest,
@@ -32,119 +31,15 @@ import {
   TTL,
   when,
 } from "./data";
+import { type GK, Home } from "./home";
 
 const d = document;
-const G = {
-  lol: ["#22c3dd", "LoL"],
-  tft: ["#a17bff", "TFT"],
-  val: ["#ff4655", "VALORANT"],
-  "2xko": ["#c6f35e", "2XKO"],
-} as const;
-type GK = keyof typeof G;
-const badge = (g: GK) =>
-  d.querySelector<HTMLImageElement>(`#gpop [data-g="${g}"] img`)?.src;
 const major = (v: string) => +v.split(".")[0];
 const Ic = ({ n, c = "i" }: { n: string; c?: string }) => (
   <svg class={c} aria-hidden="true">
     <use href={`#i-${n}`} />
   </svg>
 );
-
-/* ---------- recent updates (home) ---------- */
-type Item = [number, string, string, string, GK];
-function Feed({ g, CD }: { g: Digest; CD: CDGlobal }) {
-  const f = CD.f;
-  const it: Item[] = [];
-  if (g.pt && g.pv)
-    it.push([
-      g.pt,
-      "/lol/pbe/",
-      f(t("land.fPbe"), { v: g.pv }),
-      f(t("land.fPbeMeta"), { v: g.pv, b: g.pb || "?" }),
-      "lol",
-    ]);
-  g.p.slice(0, 3).forEach(([v, ts], i) => {
-    it.push(
-      i === 0
-        ? [
-            g.lt || ts,
-            "/lol/latest/",
-            f(t("land.fLive"), { v }),
-            `latest/ → ${v}`,
-            "lol",
-          ]
-        : [
-            ts,
-            `/lol/${v}/`,
-            f(t("land.fOld"), { v }),
-            f(t("land.fOldMeta"), { v, next: g.p[i - 1][0] }),
-            "lol",
-          ],
-    );
-  });
-  for (const k of ["tft", "val", "2xko"] as const) {
-    const x = g.x[k];
-    if (x)
-      it.push([
-        x[1],
-        `/${k}/latest/`,
-        f(t("land.fLive"), { v: x[0] }),
-        `${k}/latest/ → ${x[0]}`,
-        k,
-      ]);
-  }
-  it.sort((a, b) => b[0] - a[0]);
-  return (
-    <div class="feed">
-      {it.slice(0, 6).map(([ts, href, title, sub, k]) => {
-        const src = badge(k);
-        return (
-          <a
-            class="fi"
-            href={href}
-            style={`--gc:${G[k][0]}`}
-            data-g={k}
-            key={href}
-          >
-            <time dateTime={new Date(ts).toISOString()}>
-              {cap(when(ts, CD.lang))}
-            </time>
-            <span>
-              <b>{title}</b>
-              <span class="fm">{sub}</span>
-            </span>
-            <span class="gt">
-              {src && <img class="gi" src={src} alt="" />}
-              {G[k][1]}
-            </span>
-          </a>
-        );
-      })}
-    </div>
-  );
-}
-
-function Facts({ g, CD }: { g: Digest; CD: CDGlobal }) {
-  const o = g.p[g.p.length - 1];
-  const rows: [string, string][] = [
-    [t("land.kept"), g.p.length.toLocaleString(CD.lang)],
-  ];
-  if (o) rows.push([t("land.oldest"), `${o[0]}, ${major(o[0]) + 2010}`]);
-  if (g.lv && g.lt)
-    rows.push([t("land.livePatch"), `${g.lv}, ${when(g.lt, CD.lang)}`]);
-  if (g.pv) rows.push([cap(t("games.onPbe")), g.pv]);
-  if (g.c) rows.push([t("land.checked"), cap(when(g.c, CD.lang))]);
-  return (
-    <dl class="facts">
-      {rows.map(([k, v]) => (
-        <div key={k}>
-          <dt>{k}</dt>
-          <dd>{v}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 /* ---------- how links work ---------- */
 function Links({ hub, ch }: { hub: boolean; ch: string }) {
@@ -846,22 +741,7 @@ function Rows({ g, CD, ch }: { g: Digest; CD: CDGlobal; ch: string }) {
 }
 
 function Land({ g, CD }: { g: Digest; CD: CDGlobal }) {
-  if (CD.pt === "home")
-    return (
-      <div class="homegrid">
-        <div class="ga-d">
-          <h2>{t("land.recent")}</h2>
-          <p class="lead">{t("land.recentLead")}</p>
-          <Feed g={g} CD={CD} />
-        </div>
-        <div class="ga-b">
-          <h2>{t("land.archive")}</h2>
-          <Facts g={g} CD={CD} />
-        </div>
-        <Links hub ch="latest" />
-        <Popular ch="latest" />
-      </div>
-    );
+  if (CD.pt === "home") return <Home g={g} CD={CD} />;
   const ch = CD.seg[1] || "";
   if (!ch)
     return (
@@ -929,11 +809,14 @@ export default async function mount({ CD }: IslandCtx) {
     render(<Land g={g} CD={CD} />, box);
     fill(g);
   };
+  const onHome = CD.pt === "home";
+  // a digest cached on a League page has no home data: home fetches its own
   const g = read(CD);
-  if (g) draw(g);
-  if (g && Date.now() - g.at < TTL) return;
+  const ok = g && (!onHome || g.hm);
+  if (ok) draw(g);
+  if (ok && Date.now() - g.at < TTL) return;
   try {
-    const next = await fetchDigest();
+    const next = await fetchDigest(onHome);
     if (!next.p.length) throw new Error("no patch folders");
     CD.set(KEY, JSON.stringify(next));
     draw(next);

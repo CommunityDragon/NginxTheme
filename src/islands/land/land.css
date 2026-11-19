@@ -1,9 +1,6 @@
 /* landing blocks of the home page and League's pages (moved out of main.css with their markup) */
 .homegrid{position:relative;z-index:3;max-width:1180px;margin:-34px auto 0;display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto 1fr;grid-template-areas:"b a" "c a";gap:0 64px}
-.pt-home .homegrid{margin-top:44px;grid-template-rows:auto auto 1fr;grid-template-areas:"d b" "d c" "a c"}
-.pt-home .ga-a{margin-top:34px}
 .ga-a{grid-area:a}
-.ga-d{grid-area:d}
 .ga-b{grid-area:b}
 .ga-c{grid-area:c;margin-top:34px}
 .homegrid h2{margin:0 0 6px;padding-left:2px;font-size:17px;font-weight:650;letter-spacing:-.015em}
@@ -24,15 +21,6 @@
 .quick a:hover{background:var(--hover)}
 .quick .qn{font-weight:550;white-space:nowrap}
 .quick .qp{color:var(--faint);font-size:12.5px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* home: recent updates + archive facts (filled by the feed island; reserve their height until then) */
-.feed{display:grid}
-.feed:empty{min-height:300px}
-.facts{margin:0;display:grid}
-.facts:empty{min-height:170px}
-.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 8px;font-size:13.5px;border-top:1px solid color-mix(in srgb,var(--fg) 7%,transparent)}
-.facts div:first-child{border-top:0}
-.facts dt{color:var(--muted)}
-.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
 .anat{padding:16px 18px;border-radius:14px;background:var(--surface);font-family:var(--mono);font-size:13px;line-height:1.9;overflow-wrap:break-word;color:var(--muted)}
 .anat span{white-space:nowrap}
 .anat .ch{color:var(--fg);background:color-mix(in srgb,var(--g) 24%,transparent);border-radius:5px;padding:2px 4px}
@@ -41,12 +29,10 @@
 .kv code{font-family:var(--mono);font-size:12.5px;font-weight:600;padding:11px 6px 0}
 .kv span{color:var(--muted);font-size:13.5px;line-height:1.5;padding:10px 0 0}
 @media (max-width: 1240px){
-  .homegrid,.pt-home .homegrid{grid-template-columns:minmax(0,1fr) 320px;gap:0 40px}
+  .homegrid{grid-template-columns:minmax(0,1fr) 320px;gap:0 40px}
 }
 @media (max-width: 860px){
-  .homegrid,.pt-home .homegrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "c" "a";margin-top:0}
-  .pt-home .homegrid{grid-template-rows:none;grid-template-areas:"d" "a" "b" "c";margin-top:28px}
-  .pt-home .ga-b{margin-top:34px}
+  .homegrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "c" "a";margin-top:0}
   .ga-a{margin-top:34px}
   .chrow{grid-template-columns:1fr auto}
   .chrow .meta,.chrow .go{display:none}
@@ -54,21 +40,6 @@
 }
 html:not(.dark) :is(.chrow,.quick a):hover{background:#fff;box-shadow:var(--edge)}
 html.js:not(.dark):not(.p-noart).pt-game .homegrid{margin-top:0}
-/* recent updates */
-.feed .fi{display:grid;grid-template-columns:116px minmax(0,1fr) auto;align-items:baseline;gap:16px;padding:13px 6px;border-top:1px solid color-mix(in srgb,var(--fg) 7%,transparent)}
-.feed .fi:first-child{border-top:0}
-.feed a.fi:hover{background:var(--hover);border-radius:10px}
-.feed time{color:var(--faint);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.feed b{font-weight:600;font-size:14px}
-.feed .fm{display:block;margin-top:3px;color:var(--muted);font-size:13px}
-.feed .gt{display:inline-flex;align-items:center;gap:6px;color:var(--gc);font-size:12.5px;font-weight:600;white-space:nowrap}
-/* 2XKO's lime is unreadable as text on white */
-html:not(.dark) .feed [data-g="2xko"] .gt{color:#5c8a0a}
-.feed .gt .gi{width:16px;height:16px;border-radius:5px;box-shadow:none}
-@media (max-width:860px){
-  .feed .fi{grid-template-columns:minmax(0,1fr) auto;align-items:center}
-  .feed .fi>span:nth-child(2){grid-column:1/-1;grid-row:2}
-}
 .anat .gm{color:var(--fg);background:var(--accent-soft);border-radius:5px;padding:2px 4px}
 .chrow.on{background:var(--hover)}
 /* League's root: the patches on the left (this season as tiles, earlier seasons folded), a sidebar */

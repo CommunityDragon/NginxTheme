@@ -6,6 +6,8 @@
 //   /lol/status.live.txt  "2026-11-18T16:00:03Z done", written by the updater on every check
 //   /json/tft/, /json/val/, /json/2xko/  the other games' export folders ("18.7.0", "13.10.00.5893614")
 //   /<game>/latest/cdragon/export.json  what the exporter wrote: client pin, file counts by type
+//   /lol/<channel>/plugins/rcp-be-lol-game-data/global/default/v1/champion-summary.json  (home only,
+//                     ~16 KB each: champions new on live and on pbe)
 // The digest is a few KB, so it lives in localStorage (cd.feed; the patch popover reads its patch
 // list). A cached copy renders at once; a stale one is refreshed in the background and re-rendered.
 
@@ -36,6 +38,29 @@ export interface Digest {
     val?: [string, number];
     "2xko"?: [string, number];
   };
+  /** home only (the feed and the next-patch estimates); a digest fetched elsewhere has none */
+  hm?: Home;
+}
+
+export type Other = "tft" | "val" | "2xko";
+export const OTHER = ["tft", "val", "2xko"] as const;
+/** a champion: id, name, square portrait path */
+export type Ch = [number, string, string];
+/** the last export of a game: files, bytes, images written, how long it took, client build */
+export interface Ex {
+  f?: number;
+  b?: number;
+  i?: number;
+  d?: string;
+  n?: string;
+}
+export interface Home {
+  /** each game's patches, newest first, at the time the first build of each appeared */
+  h: Partial<Record<Other, [string, number][]>>;
+  e: Partial<Record<Other, Ex>>;
+  /** League champions new on live (against the patch before) and new on pbe (against live) */
+  nl: Ch[];
+  np: Ch[];
 }
 
 export const KEY = "cd.feed";
@@ -71,10 +96,71 @@ const versions = (es: Entry[]) =>
     .filter((e) => /^\d+(\.\d+)+$/.test(e.name))
     .map((e) => [e.name, Date.parse(e.mtime)] as [string, number])
     .sort((a, b) => cmp(b[0], a[0]));
-const newest = (g: string) =>
+const all = (g: string) =>
   dirs(`/json/${g}/`)
-    .then((es) => versions(es)[0])
-    .catch(() => undefined);
+    .then(versions)
+    .catch(() => [] as [string, number][]);
+/** "13.10.00.5893614" and "18.7.0" are builds of patches 13.10 and 18.7: one entry per patch, at its first build */
+const patches = (vs: [string, number][]) => {
+  const one = new Map<string, number>();
+  for (const [v, ts] of vs) {
+    const p = /^\d+\.\d+/.exec(v)?.[0] || v;
+    one.set(p, Math.min(one.get(p) ?? ts, ts));
+  }
+  return [...one].sort((a, b) => cmp(b[0], a[0]));
+};
+const GD = "plugins/rcp-be-lol-game-data/global/default";
+type Champ = { id: number; name: string; squarePortraitPath: string };
+const champs = (c?: string) =>
+  c
+    ? json<Champ[]>(`/lol/${c}/${GD}/v1/champion-summary.json`).catch(
+        () => [] as Champ[],
+      )
+    : Promise.resolve([] as Champ[]);
+/** in a but not in b; nothing when either list is missing */
+const added = (a: Champ[], b: Champ[]): Ch[] => {
+  if (!a.length || !b.length) return [];
+  const k = new Set(b.map((c) => c.id));
+  return (
+    a
+      // ids past 10000 are mode variants of existing champions ("Jade_Urgot"): not new champions
+      .filter((c) => c.id > 0 && c.id < 1e4 && !k.has(c.id))
+      .slice(0, 12)
+      .map((c) => [c.id, c.name, c.squarePortraitPath])
+  );
+};
+async function home(
+  p: [string, number][],
+  vs: Record<Other, [string, number][]>,
+): Promise<Home> {
+  const [cl, cp, cb, ...es] = await Promise.all([
+    champs("latest"),
+    champs(p[1]?.[0]),
+    champs("pbe"),
+    ...OTHER.map((k) =>
+      vs[k].length
+        ? json<Export>(`/${k}/latest/cdragon/export.json`).catch(
+            () => undefined,
+          )
+        : Promise.resolve(undefined),
+    ),
+  ]);
+  const h: Home["h"] = {};
+  const e: Home["e"] = {};
+  OTHER.forEach((k, i) => {
+    h[k] = patches(vs[k]);
+    const x = es[i];
+    if (x && vs[k][0])
+      e[k] = {
+        f: x.files,
+        b: x.bytes,
+        i: x.outputs?.[".png"],
+        d: x.duration,
+        n: build(x, vs[k][0][0])[1],
+      };
+  });
+  return { h, e, nl: added(cl, cp), np: added(cb, cl) };
+}
 
 export function read(CD: CDGlobal): Digest | null {
   try {
@@ -85,7 +171,7 @@ export function read(CD: CDGlobal): Digest | null {
   }
 }
 
-export async function fetchDigest(): Promise<Digest> {
+export async function fetchDigest(onHome = false): Promise<Digest> {
   const [root, pbe, lm, pm, st, tft, val, xko] = await Promise.all([
     dirs("/json/lol/"),
     dirs("/json/lol/pbe/").catch(() => [] as Entry[]),
@@ -94,9 +180,9 @@ export async function fetchDigest(): Promise<Digest> {
     fetch("/lol/status.live.txt")
       .then((r) => (r.ok ? r.text() : ""))
       .catch(() => ""),
-    newest("tft"),
-    newest("val"),
-    newest("2xko"),
+    all("tft"),
+    all("val"),
+    all("2xko"),
   ]);
   const p = root
     .filter((e) => isPatch(e.name))
@@ -121,7 +207,8 @@ export async function fetchDigest(): Promise<Digest> {
     pb: pm[2],
     pr: pm[3],
     c: c || undefined,
-    x: { tft, val, "2xko": xko },
+    x: { tft: tft[0], val: val[0], "2xko": xko[0] },
+    hm: onHome ? await home(p, { tft, val, "2xko": xko }) : undefined,
   };
 }
 
