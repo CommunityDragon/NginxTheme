@@ -7,11 +7,13 @@ import type { Route } from "./route";
 
 const ORIGIN = "https://explore.communitydragon.org";
 const SITE = "CommunityDragon";
-const GAME: Record<string, [string, string]> = {
-  lol: ["League of Legends", "LoL"],
-  tft: ["Teamfight Tactics", "TFT"],
-  val: ["VALORANT", "VALORANT"],
+const GAME: Record<string, string> = {
+  lol: "League of Legends",
+  tft: "Teamfight Tactics",
+  val: "VALORANT",
 };
+/** the tools are the same for every game; the other views are about one game's data */
+const TOOL = new Set(["bin", "cdn", "docs"]);
 /** view -> [title, description] */
 const VIEW: Record<string, [string, string]> = {
   bin: [
@@ -73,7 +75,7 @@ export function seo(CD: CDGlobal, r: Route) {
   const pt = CD.pt;
   if (pt === "home" || pt === "nf") return;
   if (pt === "soon") {
-    d.title = `Legends of Runeterra · coming soon · ${SITE}`;
+    d.title = `Legends of Runeterra - ${SITE}`;
     meta(
       "description",
       "Legends of Runeterra cards, card art and region data are coming to CommunityDragon, with the same folders and links as League of Legends.",
@@ -82,35 +84,37 @@ export function seo(CD: CDGlobal, r: Route) {
   }
 
   const seg = CD.seg;
-  const [name, short] = GAME[CD.r] || ["", ""];
+  const name = GAME[CD.r] || "";
   const ch = r.patch ? seg[1] : "";
   const chan =
     ch === "pbe" ? "PBE" : ch === "latest" ? "latest" : ch && `patch ${ch}`;
-  const at = [short, chan].filter(Boolean).join(" ");
   const inG = `${name}${chan ? ` (${chan})` : ""}`;
   const folder = r.patch ? r.prefix : seg.length ? `${seg.join("/")}/` : "";
   const vw = r.view;
   const bin =
     vw === "bin" ? new URLSearchParams(location.search).get("bin") : "";
   const v = VIEW[vw];
-  let t: string;
+  // Titles name the page, not the path: "ahri - League of Legends - CommunityDragon". The
+  // folder path is in the description and the breadcrumbs. latest is the default channel, so
+  // only PBE and past patches are marked: "ahri (PBE)", "ahri (14.10)".
+  const tag = ch && ch !== "latest" ? ` (${ch === "pbe" ? "PBE" : ch})` : "";
+  let t: string[];
   let desc: string;
   if (v) {
-    t = [bin?.split("/").pop(), v[0], at].filter(Boolean).join(" · ");
+    t = [bin?.split("/").pop() || "", v[0], TOOL.has(vw) ? "" : name];
     desc = bin ? `${bin} in ${inG}. ${v[1]}` : v[1];
   } else if (pt === "game") {
-    t = ch ? `${name} ${chan} files` : `${name} files, every patch`;
+    t = [ch ? `${name} ${ch === "pbe" ? "PBE" : ch}` : name];
     desc = ch
       ? `Every file in ${inG}, ${FILES}`
       : `Every ${name} file from every patch, ${FILES} Browse latest, PBE or any past patch.`;
   } else {
-    // the last two folders name a page well: characters/ahri/, assets/maps/
-    const f = folder.split("/").filter(Boolean);
-    t = `${f.slice(-2).join("/")}/ · ${at || SITE}`;
+    const last = folder.split("/").filter(Boolean).pop() || "";
+    t = [last + tag, name];
     const n = CD.n > 0 ? `${CD.n} files and folders, ` : "";
     desc = `${folder} in ${inG}: ${n}${FILES}`;
   }
-  d.title = `${t} · ${SITE}`;
+  d.title = [...t, SITE].filter(Boolean).join(" - ");
   meta("description", desc);
 
   // one URL per page: sort links (?C=N&O=A), ?view=grid|list and the #f= file selection are

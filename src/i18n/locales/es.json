@@ -239,7 +239,7 @@
   "views": {
     "bin": "Lee los archivos de propiedades .bin de League sin instalar nada.",
     "cdn": "URLs cortas y estables para arte de campeones, iconos y datos.",
-    "docs": "Cómo está organizado raw y cómo enlazar a sus archivos."
+    "docs": "Cómo está organizado RAW y cómo enlazar a sus archivos."
   },
   "details": {
     "folder": "Esta carpeta",

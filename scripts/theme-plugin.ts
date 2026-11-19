@@ -228,7 +228,7 @@ export default function theme(): Plugin {
       ]);
       const home = page(
         before,
-        "CommunityDragon · League of Legends, TFT and VALORANT game files",
+        "CommunityDragon - League of Legends, TFT and VALORANT files",
         `<link rel=canonical href=${ORIGIN}/><meta property=og:url content=${ORIGIN}/><script type=application/ld+json>${ld}</script>`,
       );
       this.emitFile({
@@ -238,7 +238,7 @@ export default function theme(): Plugin {
       });
       const nfBefore = page(
         fill(beforeSrc, nf),
-        "Not found · CommunityDragon",
+        "Not found - CommunityDragon",
         "",
       )
         .replace(

@@ -238,7 +238,7 @@
   "views": {
     "bin": "Read League's .bin property files without installing anything.",
     "cdn": "Short, stable URLs for champion art, icons and data.",
-    "docs": "How raw is organised, and how to link to it."
+    "docs": "How RAW is organised, and how to link to it."
   },
   "details": {
     "folder": "This folder",

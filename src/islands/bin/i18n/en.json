@@ -20,7 +20,7 @@
   "fields1": "{type} with 1 field.",
   "fieldsN": "{type} with {n} fields.",
   "assets": "Assets it uses",
-  "hint": "Asset paths in the file point at .dds textures. Raw serves them as .png, so links go to the converted file.",
+  "hint": "Asset paths in the file point at .dds textures. RAW serves them as .png, so links go to the converted file.",
   "thisFile": "This file",
   "objects": "Objects",
   "inTypes": "{n}, in {t} types",

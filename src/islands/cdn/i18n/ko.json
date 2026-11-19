@@ -32,7 +32,7 @@
   "icons": "프로필 아이콘",
   "champions": "챔피언",
   "pick": "하나를 고르거나 링크의 밑줄 친 부분을 클릭하세요",
-  "same": "raw의 같은 파일:",
+  "same": "RAW의 같은 파일:",
   "pattern": "패턴",
   "params": "매개변수",
   "d_patch": "<code>latest</code> 또는 <code>16.23.1</code> 같은 전체 버전. 전체 버전은 바뀌지 않습니다.",

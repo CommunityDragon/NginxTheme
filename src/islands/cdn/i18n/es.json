@@ -32,7 +32,7 @@
   "icons": "Iconos de perfil",
   "champions": "Campeones",
   "pick": "Elige uno o pulsa las partes subrayadas del enlace",
-  "same": "El mismo archivo en raw:",
+  "same": "El mismo archivo en RAW:",
   "pattern": "Patrón",
   "params": "Parámetros",
   "d_patch": "<code>latest</code> o una versión completa como <code>16.23.1</code>, que nunca cambia.",
