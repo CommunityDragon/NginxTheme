@@ -1,11 +1,10 @@
 // Landing blocks under the hero, drawn from the digest in data.ts:
 //   home (/)         recent updates across the games, archive facts, how links work
-//   League's root    the address line, latest/ and pbe/, every patch as a season x patch matrix and
-//   (/lol/, html.lr) popular files; the folder listing is hidden
+//   League's root    latest/ and pbe/, a patch picker by season, popular files, how links work
 //   /lol/<channel>/  the channel rows, how links work and popular files for that channel
 import "./land.css";
 import { render } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { t } from "../../core/i18n";
 import type { IslandCtx } from "../../core/islands";
 import { cap, type Digest, fetchDigest, KEY, read, TTL, when } from "./data";
@@ -196,130 +195,47 @@ function Popular({ ch }: { ch: string }) {
   );
 }
 
-/* ---------- League's root: the address line, the channels, every patch as a season x patch matrix ---------- */
-// The archive has a shape: one row per season (major + 2010), one column per patch number, so a short
-// season ends early and the live patch and pbe's next one sit where they belong. Pointing at a channel
-// or a patch writes its folder into the address above and says what that address does.
-function Root({ g, CD }: { g: Digest; CD: CDGlobal }) {
-  const [seg, set] = useState("latest");
-  const box = useRef<HTMLElement>(null);
-  // pointer gone: the address goes back to latest/
-  useEffect(() => {
-    const el = box.current;
-    const off = () => set("latest");
-    // narrow screens scroll the matrix sideways: start at the newest patches
-    const mx = el?.querySelector(".mx");
-    if (mx) mx.scrollLeft = mx.scrollWidth;
-    el?.addEventListener("mouseleave", off);
-    return () => el?.removeEventListener("mouseleave", off);
-  }, []);
+/* ---------- League's root: pick a patch by season ---------- */
+// One row in the Browse table: the seasons as a switch, then that season's patches, newest first.
+// It takes the place of the "All patches" row, which on /lol/ would only link to itself.
+function Patches({ g }: { g: Digest }) {
+  const by = new Map<number, string[]>();
+  for (const [v] of g.p) by.set(major(v), [...(by.get(major(v)) || []), v]);
+  const [m, set] = useState(major(g.p[0][0]));
   const live = g.lv || g.p[0][0];
-  const ghost = g.pv && !g.p.some(([v]) => v === g.pv) ? g.pv : "";
-  // the patch that came after each one
-  const next = new Map(g.p.map(([v], i) => [v, g.p[i - 1]?.[0] || ""]));
-  const rows = new Map<number, string[]>();
-  for (const [v] of g.p) rows.set(major(v), [...(rows.get(major(v)) || []), v]);
-  if (ghost) rows.set(major(ghost), [ghost, ...(rows.get(major(ghost)) || [])]);
-  const cols = Math.max(
-    ...[...rows.values()].flat().map((v) => +v.split(".")[1]),
-  );
-  const say =
-    seg === "latest"
-      ? t("land.latest")
-      : seg === "pbe"
-        ? t("land.pbe")
-        : seg === live
-          ? t("land.sameLive")
-          : CD.f(t("land.frozen"), { next: next.get(seg) || "" });
-  const pt = (s: string) => ({
-    onMouseEnter: () => set(s),
-    onFocus: () => set(s),
-  });
-  const ch = (
-    c: "latest" | "pbe",
-    v?: string,
-    b?: string,
-    r?: string,
-    ts?: number,
-  ) => (
-    <a class={`ln${c === seg ? " on" : ""}`} href={`/lol/${c}/`} {...pt(c)}>
-      <span class={c === "pbe" ? "dot pbe" : "dot"} />
-      <span class="lp">{c}/</span>
-      <span class="lv num">
-        {v || "…"}
-        {b && <small>.{b}</small>}
-      </span>
-      <span class="lm">
-        {ts ? CD.f(t("land.updated"), { ago: when(ts, CD.lang) }) : ""}
-        {r && <code>{r}</code>}
-      </span>
-    </a>
-  );
   return (
-    <section class="arch" ref={box}>
-      <div class="top">
-        <div class="addr">
-          <p class="url">
-            <span>{location.host}/lol/</span>
-            <b>{seg}</b>/
-          </p>
-          <p class="say">{say}</p>
-        </div>
-        <div class="lines">
-          {ch("latest", g.lv, g.lb, g.lr, g.lt)}
-          {ch("pbe", g.pv, g.pb, g.pr, g.pt)}
-        </div>
-      </div>
-      <header>
-        <h2>
-          {CD.f(t("land.every"), { y: major(g.p[g.p.length - 1][0]) + 2010 })}
-        </h2>
-        <span>
-          {CD.f(t("land.patches"), { n: g.p.length })},{" "}
-          <a href="/json/lol/">{t("land.json").toLowerCase()}</a>
-        </span>
-      </header>
-      <div class="mx" style={`--n:${cols}`}>
-        {[...rows].map(([m, vs]) => (
-          <div class="mr" key={m}>
-            <span class="yr">
-              <b>{m + 2010}</b>
-              <small>{m}.x</small>
-            </span>
-            <div class="cells">
-              {[...vs].reverse().map((v) => {
-                const n = +v.split(".")[1];
-                const c = v === ghost ? "pbe" : v;
-                return (
-                  <a
-                    key={v}
-                    class={`num${v === live ? " lv" : ""}${v === ghost ? " gh" : ""}${c === seg ? " on" : ""}`}
-                    href={`/lol/${c}/`}
-                    style={`grid-column:${n}`}
-                    title={v}
-                    aria-label={v}
-                    {...pt(c)}
-                  >
-                    {n}
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
-      {g.f.length > 0 && (
-        <p class="also">
-          {t("land.other")}{" "}
-          {g.f.map((n, i) => (
-            <>
-              {i > 0 && ", "}
-              <a href={`/lol/${n}/`}>{n}/</a>
-            </>
+    <div class="pkrow">
+      <span class="cn">
+        <Ic n="layers" />
+        {t("land.patchesRow")}
+      </span>
+      <div>
+        <div class="yrs" role="group" aria-label={t("land.seasonPick")}>
+          {[...by.keys()].map((k) => (
+            <button
+              type="button"
+              key={k}
+              aria-pressed={k === m}
+              onClick={() => set(k)}
+            >
+              {k + 2010}
+            </button>
           ))}
-        </p>
-      )}
-    </section>
+        </div>
+        <div class="pvs">
+          {(by.get(m) || []).map((v) => (
+            <a
+              class={v === live ? "num lv" : "num"}
+              href={`/lol/${v}/`}
+              key={v}
+            >
+              {v === live && <span class="dot" />}
+              {v}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -343,15 +259,19 @@ function Rows({ g, CD, ch }: { g: Digest; CD: CDGlobal; ch: string }) {
       <h2>{t("land.browse")}</h2>
       {row("latest", g.lv || g.p[0]?.[0], up(g.lt) || t("land.latestMeta"))}
       {row("pbe", g.pv, up(g.pt) || t("land.pbeMeta"))}
-      <a class="chrow all" href="/lol/">
-        <span class="cn">
-          <Ic n="layers" />
-          {t("list.root")}
-        </span>
-        <span class="pv2 num">{g.p.length}</span>
-        <span class="meta">{t("land.allMeta")}</span>
-        <Ic n="right" c="i go" />
-      </a>
+      {ch ? (
+        <a class="chrow all" href="/lol/">
+          <span class="cn">
+            <Ic n="layers" />
+            {t("list.root")}
+          </span>
+          <span class="pv2 num">{g.p.length}</span>
+          <span class="meta">{t("land.allMeta")}</span>
+          <Ic n="right" c="i go" />
+        </a>
+      ) : (
+        <Patches g={g} />
+      )}
     </div>
   );
 }
@@ -359,7 +279,7 @@ function Rows({ g, CD, ch }: { g: Digest; CD: CDGlobal; ch: string }) {
 function Land({ g, CD }: { g: Digest; CD: CDGlobal }) {
   if (CD.pt === "home")
     return (
-      <div class="homegrid hub">
+      <div class="homegrid">
         <div class="ga-d">
           <h2>{t("land.recent")}</h2>
           <p class="lead">{t("land.recentLead")}</p>
@@ -370,23 +290,15 @@ function Land({ g, CD }: { g: Digest; CD: CDGlobal }) {
           <Facts g={g} CD={CD} />
         </div>
         <Links hub ch="latest" />
+        <Popular ch="latest" />
       </div>
     );
   const ch = CD.seg[1] || "";
-  if (!ch)
-    return (
-      <>
-        <Root g={g} CD={CD} />
-        <div class="rootpop">
-          <Popular ch="latest" />
-        </div>
-      </>
-    );
   return (
     <div class="homegrid">
       <Rows g={g} CD={CD} ch={ch} />
-      <Links hub={false} ch={ch} />
-      <Popular ch={ch} />
+      <Links hub={false} ch={ch || "latest"} />
+      <Popular ch={ch || "latest"} />
     </div>
   );
 }
@@ -423,10 +335,7 @@ export default async function mount({ CD }: IslandCtx) {
     draw(next);
   } catch (e) {
     console.warn("[cd] land", e);
-    // nothing cached and nothing fetched: drop the empty block, and on /lol/ bring the listing back
-    if (!g) {
-      box.remove();
-      d.documentElement.classList.remove("lr");
-    }
+    // nothing cached and nothing fetched: drop the empty block
+    if (!g) box.remove();
   }
 }

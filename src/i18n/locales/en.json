@@ -166,7 +166,6 @@
     "of": "{n} of {total}",
     "copy": "Copy URL",
     "copied": "Copied",
-    "json": "JSON",
     "empty": "Nothing in this folder matches.",
     "root": "All patches",
     "path": "Path"
@@ -201,12 +200,8 @@
     "fLive": "{v} is live",
     "fOld": "{v} shipped",
     "fOldMeta": "Frozen since {next} came out.",
-    "every": "Every patch since {y}",
-    "sameLive": "The live patch under its own number. It holds the same files as latest/ until the next patch ships, then it stays frozen.",
-    "frozen": "Frozen since {next} came out. Use it when a file must never change.",
-    "patches": "{n} patches",
-    "json": "As JSON",
-    "other": "Also in this folder:",
+    "patchesRow": "Patches",
+    "seasonPick": "Season",
     "gameSeg": "Which game: lol is League, tft and val are the exports of the other games.",
     "jsonSeg": "Any folder as JSON. Put /json in front of a path to list it for scripts.",
     "linksHub": "Every file has a stable address. The path picks the game, then which version of it you get."

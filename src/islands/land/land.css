@@ -1,12 +1,12 @@
 /* landing blocks of the home page and League's pages (moved out of main.css with their markup) */
 .homegrid{position:relative;z-index:3;max-width:1180px;margin:-34px auto 0;display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto 1fr;grid-template-areas:"b a" "c a";gap:0 64px}
-.pt-home .homegrid{margin-top:44px;grid-template-rows:auto;grid-template-areas:"d b" "a a"}
-.pt-home .ga-a{margin-top:56px}
+.pt-home .homegrid{margin-top:44px;grid-template-rows:auto auto 1fr;grid-template-areas:"d b" "d c" "a c"}
+.pt-home .ga-a{margin-top:34px}
 .ga-a{grid-area:a}
 .ga-d{grid-area:d}
 .ga-b{grid-area:b}
 .ga-c{grid-area:c;margin-top:34px}
-.homegrid h2,.fh{margin:0 0 6px;padding-left:2px;font-size:17px;font-weight:650;letter-spacing:-.015em}
+.homegrid h2{margin:0 0 6px;padding-left:2px;font-size:17px;font-weight:650;letter-spacing:-.015em}
 .homegrid .lead{color:var(--muted);font-size:13.5px;margin:0 0 14px;padding-left:2px;max-width:62ch}
 .chrow{display:grid;grid-template-columns:150px 120px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;width:100%;text-align:left}
 .chrow:hover{background:var(--hover)}
@@ -45,7 +45,7 @@
 }
 @media (max-width: 860px){
   .homegrid,.pt-home .homegrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "c" "a";margin-top:0}
-  .pt-home .homegrid{grid-template-rows:none;grid-template-areas:"d" "b" "a";margin-top:28px}
+  .pt-home .homegrid{grid-template-rows:none;grid-template-areas:"d" "a" "b" "c";margin-top:28px}
   .pt-home .ga-b{margin-top:34px}
   .ga-a{margin-top:34px}
   .chrow{grid-template-columns:1fr auto}
@@ -67,66 +67,21 @@ html.js:not(.dark):not(.p-noart).pt-game .homegrid{margin-top:0}
   .feed .fi{grid-template-columns:minmax(0,1fr) auto;align-items:center}
   .feed .fi>span:nth-child(2){grid-column:1/-1;grid-row:2}
 }
-/* how links work: full width on the hub, the anatomy beside its legend */
-.hub .links{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 56px;align-items:start}
-.hub .links .kv{margin-top:0}
 .anat .gm{color:var(--fg);background:var(--accent-soft);border-radius:5px;padding:2px 4px}
 .chrow.on{background:var(--hover)}
-/* League's root: the address line beside latest/ and pbe/, then every patch as a season x patch matrix */
-.arch{position:relative;z-index:3;max-width:1180px;margin:40px auto 0;padding:0 2px}
-.arch .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:24px 64px;align-items:start}
-.url{margin:0;font-family:var(--mono);font-size:21px;line-height:1.35;letter-spacing:-.02em;overflow-wrap:anywhere}
-.url span{color:var(--faint)}
-.url b{font-weight:600;color:var(--fg);background:color-mix(in srgb,var(--g) 24%,transparent);border-radius:6px;padding:1px 6px;margin:0 1px}
-.say{margin:12px 0 0;max-width:46ch;min-height:3em;color:var(--muted);font-size:14px;line-height:1.5}
-.ln{display:grid;grid-template-columns:auto 56px auto minmax(0,1fr);align-items:baseline;gap:0 14px;padding:12px 12px;border-radius:12px}
-.ln+.ln{margin-top:2px}
-.ln:hover,.ln.on{background:var(--hover)}
-.ln .dot{margin:0;align-self:center}
-.ln .lp{font-family:var(--mono);font-size:13px;color:var(--muted)}
-.ln .lv{font-size:24px;font-weight:700;letter-spacing:-.035em;line-height:1}
-.ln .lv small{font-size:13px;font-weight:550;letter-spacing:0;color:var(--faint)}
-.ln .lm{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 10px;color:var(--muted);font-size:12.5px;text-align:right}
-.ln .lm code{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
-.arch header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:52px 0 14px}
-.arch h2{margin:0;padding-left:2px;font-size:17px;font-weight:650;letter-spacing:-.015em}
-.arch header>span{color:var(--muted);font-size:13px}
-.arch header a{color:var(--fg);font-weight:550}
-.arch header a:hover{color:var(--accent)}
-.mx{display:grid;gap:5px}
-.mr{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:12px}
-.yr{display:flex;align-items:baseline;gap:7px}
-.yr b{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
-.yr small{color:var(--faint);font-size:11.5px;font-variant-numeric:tabular-nums}
-.cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}
-.cells a{grid-row:1;display:grid;place-items:center;height:34px;border-radius:8px;background:var(--hover);color:var(--muted);font-size:12.5px;font-weight:550}
-.cells a:hover,.cells a.on{background:var(--hover-2);color:var(--fg)}
-.cells a.on{box-shadow:inset 0 0 0 1.5px var(--fg)}
-.cells a.lv{background:color-mix(in srgb,#22c55e 22%,transparent);color:var(--fg);font-weight:700}
-.cells a.lv.on{box-shadow:inset 0 0 0 1.5px #22c55e}
-.cells a.gh{background:none;color:#f59e0b;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#f59e0b 60%,transparent);outline-offset:2px;background-image:repeating-linear-gradient(135deg,color-mix(in srgb,#f59e0b 12%,transparent) 0 4px,transparent 4px 8px)}
-.cells a.gh.on{box-shadow:inset 0 0 0 1.5px #f59e0b}
-.cells a:focus-visible,.ln:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.also{margin:24px 0 0;padding-left:2px;color:var(--muted);font-size:13.5px}
-.also a{color:var(--fg);font-weight:550}
-.also a:hover{color:var(--accent)}
-.rootpop{max-width:1180px;margin:56px auto 0}
-.rootpop .ga-c{margin-top:0}
-.rootpop .quick{grid-template-columns:repeat(3,minmax(0,1fr))}
-html:not(.dark) :is(.ln,.cells a:not(.lv):not(.gh)):hover{background:#fff;box-shadow:var(--edge)}
-@media (max-width:1240px){.rootpop .quick{grid-template-columns:1fr 1fr}}
+/* League's root: the patch row of the Browse table (season switch over that season's patches) */
+.pkrow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:12px 14px}
+.pkrow .cn{display:flex;align-items:center;gap:10px;height:28px;font-size:14px;font-weight:550;color:var(--muted)}
+.yrs{display:flex;flex-wrap:wrap;gap:2px}
+.yrs button{height:28px;padding:0 9px;border:0;border-radius:8px;background:none;color:var(--faint);font:inherit;font-size:13px;font-weight:550;font-variant-numeric:tabular-nums;cursor:pointer}
+.yrs button:hover{color:var(--fg)}
+.yrs button[aria-pressed=true]{color:var(--fg);background:var(--hover)}
+.pvs{display:flex;flex-wrap:wrap;gap:2px;margin-top:10px}
+.pvs a{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 9px;border-radius:8px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.pvs a:hover{background:var(--hover)}
+.pvs .dot{margin:0}
+.yrs button:focus-visible,.pvs a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+html:not(.dark) .pvs a:hover{background:#fff;box-shadow:var(--edge)}
 @media (max-width:860px){
-  .hub .links{grid-template-columns:minmax(0,1fr)}
-  .arch{margin-top:28px}
-  .arch .top{grid-template-columns:minmax(0,1fr)}
-  .url{font-size:16px}
-  .say{min-height:4.5em}
-  .ln{grid-template-columns:auto 50px minmax(0,1fr);padding:11px 8px}
-  .ln .lm{grid-column:2/-1;justify-content:flex-start;text-align:left;margin-top:6px}
-  .arch header{margin-top:36px}
-  .mx{overflow-x:auto;margin:0 -16px;padding:0 16px 8px;scrollbar-width:thin}
-  .mr{grid-template-columns:62px calc(var(--n)*34px);gap:8px}
-  .yr{position:sticky;left:-16px;z-index:1;flex-direction:column;gap:0;padding:0 8px 0 16px;margin-left:-16px;background:var(--bg)}
-  .rootpop{margin-top:40px}
-  .rootpop .quick{grid-template-columns:minmax(0,1fr)}
+  .pkrow{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 8px}
 }

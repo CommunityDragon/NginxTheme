@@ -106,8 +106,6 @@ if (vw) cls.push("vw", `vw-${vw}`);
 if (gm === "grid") cls.push("gv");
 // details panel column (filled by the details island); the panel button / x toggles cd.prefs.nodet
 if (pt === "dir" && !vw && !prefs.nodet) cls.push("dp");
-// League's root (/lol/): the patch picker (land island) stands in for the folder listing
-if (pt === "game" && r0 === "lol" && !ps[0]) cls.push("lr");
 if (dark) cls.push("dark");
 if (prefs.compact) cls.push("p-compact");
 if (prefs.noart) cls.push("p-noart");

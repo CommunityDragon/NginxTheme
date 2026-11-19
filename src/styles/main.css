@@ -210,18 +210,15 @@ html:not(.g-lol) .land{display:none}
 .gl .i{color:var(--faint)}
 .gn{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:650;letter-spacing:-.01em}
 .dot.soon{background:none;box-shadow:inset 0 0 0 1.5px var(--gc)}
-/* League's root (/lol/): the patch picker replaces the listing; without JS the listing stays */
-.js.lr :is(#layout,.fh){display:none}
 /* the land island's blocks: keep their room until they render */
 #land:empty{min-height:420px}
-.lr #land:empty{min-height:900px}
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:1180px;margin:56px auto 48px;padding:0 8px}
 .tool{display:flex;gap:14px;text-align:left;align-items:flex-start}
 .tool .ti{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;flex:none;background:var(--surface)}
 .tool b{display:block;font-size:14.5px;font-weight:650;margin-top:1px}
 .tool span{color:var(--muted);font-size:13px;line-height:1.45}
 .tool:hover b{color:var(--accent)}
-.fh{max-width:1180px;margin:0 auto 4px;padding:0 2px;scroll-margin-top:80px}
+.fh{max-width:1180px;margin:0 auto 4px;padding:0 2px;scroll-margin-top:80px;font-size:17px;font-weight:650;letter-spacing:-.015em}
 /* the folder listing sits under the home blocks in one column */
 :is(.pt-home,.pt-game) .layout{margin:0 auto;max-width:1180px;grid-template-columns:minmax(0,1fr)!important}
 :is(.pt-home,.pt-game) #side,.pt-home .pathbar{display:none}
