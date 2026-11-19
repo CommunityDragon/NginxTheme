@@ -1,6 +1,7 @@
 // Landing blocks under the hero, drawn from the digest in data.ts:
 //   home (/)         recent updates across the games, archive facts, how links work
-//   League's root    latest/ and pbe/, a patch picker by season, popular files, how links work
+//   League's root    this season's patches as tiles and earlier seasons folded; beside them the
+//   (/lol/)          channels, popular files and the JSON endpoints scripts use
 //   /lol/<channel>/  the channel rows, how links work and popular files for that channel
 import "./land.css";
 import { render } from "preact";
@@ -195,47 +196,170 @@ function Popular({ ch }: { ch: string }) {
   );
 }
 
-/* ---------- League's root: pick a patch by season ---------- */
-// One row in the Browse table: the seasons as a switch, then that season's patches, newest first.
-// It takes the place of the "All patches" row, which on /lol/ would only link to itself.
-function Patches({ g }: { g: Digest }) {
-  const by = new Map<number, string[]>();
-  for (const [v] of g.p) by.set(major(v), [...(by.get(major(v)) || []), v]);
-  const [m, set] = useState(major(g.p[0][0]));
+/* ---------- League's root, left: this season's patches as tiles, earlier seasons folded ---------- */
+function Picker({ g, CD }: { g: Digest; CD: CDGlobal }) {
+  const cur = major(g.p[0][0]);
   const live = g.lv || g.p[0][0];
+  const by = new Map<number, [string, number][]>();
+  for (const e of g.p) by.set(major(e[0]), [...(by.get(major(e[0])) || []), e]);
+  const now = by.get(cur) || [];
+  by.delete(cur);
   return (
-    <div class="pkrow">
-      <span class="cn">
-        <Ic n="layers" />
-        {t("land.patchesRow")}
-      </span>
-      <div>
-        <div class="yrs" role="group" aria-label={t("land.seasonPick")}>
-          {[...by.keys()].map((k) => (
-            <button
-              type="button"
-              key={k}
-              aria-pressed={k === m}
-              onClick={() => set(k)}
-            >
-              {k + 2010}
-            </button>
-          ))}
-        </div>
-        <div class="pvs">
-          {(by.get(m) || []).map((v) => (
-            <a
-              class={v === live ? "num lv" : "num"}
-              href={`/lol/${v}/`}
-              key={v}
-            >
-              {v === live && <span class="dot" />}
-              {v}
-            </a>
-          ))}
-        </div>
+    <section class="ga-b pick" aria-labelledby="pk">
+      <header>
+        <h2 id="pk">
+          {cur + 2010}
+          <small>{CD.f(t("land.season"), { n: cur })}</small>
+        </h2>
+        <a class="pj" href="/json/lol/">
+          <Ic n="json" c="i sm" />
+          JSON
+        </a>
+      </header>
+      <div class="tiles">
+        {now.map(([v, ts]) => (
+          <a
+            class={v === live ? "tile nw" : "tile"}
+            href={`/lol/${v}/`}
+            key={v}
+          >
+            <b class="num">{v}</b>
+            <span>{when(ts, CD.lang)}</span>
+          </a>
+        ))}
       </div>
-    </div>
+      {by.size > 0 && (
+        <>
+          <h3>{t("land.earlier")}</h3>
+          <ol class="tl">
+            {[...by].map(([m, es]) => (
+              <li key={m}>
+                <details>
+                  <summary>
+                    <b>{m + 2010}</b>
+                    <span class="sn">{CD.f(t("land.season"), { n: m })}</span>
+                    <span class="rg num">
+                      {es[es.length - 1][0]} – {es[0][0]}
+                    </span>
+                    <span class="nn">
+                      {CD.f(t("land.patches"), { n: es.length })}
+                    </span>
+                    <Ic n="down" c="i chev" />
+                  </summary>
+                  <div class="cg">
+                    {es.map(([v]) => (
+                      <a class="num" href={`/lol/${v}/`} key={v}>
+                        {v}
+                      </a>
+                    ))}
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </section>
+  );
+}
+
+/* ---------- League's root, sidebar: the channels, popular files, endpoints for scripts ---------- */
+function Copy({ path }: { path: string }) {
+  const [ok, set] = useState(false);
+  return (
+    <button
+      type="button"
+      class="cp"
+      onClick={() =>
+        navigator.clipboard
+          ?.writeText(location.origin + path)
+          .then(() => {
+            set(true);
+            setTimeout(() => set(false), 1500);
+          })
+          .catch(() => {})
+      }
+    >
+      <Ic n="link" c="i sm" />
+      {ok ? t("list.copied") : t("list.copy")}
+    </button>
+  );
+}
+
+function Side({ g, CD }: { g: Digest; CD: CDGlobal }) {
+  const ch = (
+    c: "latest" | "pbe",
+    v?: string,
+    b?: string,
+    r?: string,
+    ts?: number,
+  ) => (
+    <a class="sch" href={`/lol/${c}/`}>
+      <span class="sc1">
+        <span class={c === "pbe" ? "dot pbe" : "dot"} />
+        <b>{c === "latest" ? t("games.live") : "PBE"}</b>
+        <code>{c}/</code>
+      </span>
+      <span class="sv num">
+        {v || "…"}
+        {b && <small>.{b}</small>}
+      </span>
+      <span class="sm">
+        {ts ? CD.f(t("land.updated"), { ago: when(ts, CD.lang) }) : ""}
+        {r && <code>{r}</code>}
+      </span>
+    </a>
+  );
+  const api: [string, string][] = [
+    ["/json/lol/", "land.apiPatches"],
+    ["/lol/latest/content-metadata.json", "land.apiMeta"],
+    ["/json/lol/latest/game/", "land.apiDir"],
+  ];
+  return (
+    <aside class="ga-a side">
+      <h2>{t("home.channels")}</h2>
+      {ch("latest", g.lv, g.lb, g.lr, g.lt)}
+      {ch("pbe", g.pv, g.pb, g.pr, g.pt)}
+      {g.c && (
+        <p class="chk">
+          {CD.f(t("land.checkedAgo"), { ago: when(g.c, CD.lang) })}
+        </p>
+      )}
+      <h2 class="s2">{t("land.popular")}</h2>
+      <div class="quick">
+        {POP.map(([path, k, sub]) => (
+          <a href={`/lol/latest/${path}`} key={path}>
+            <Ic n={k} c={k === "folder" ? "i fo" : `i k-${k}`} />
+            <span class="qn">{path.replace(/\/$/, "").split("/").pop()}</span>
+            <span class="qp">{sub}</span>
+          </a>
+        ))}
+      </div>
+      <h2 class="s2">{t("land.api")}</h2>
+      <p class="lead">{t("land.apiLead")}</p>
+      <dl class="api">
+        {api.map(([path, k]) => (
+          <div key={path}>
+            <dt>
+              <a href={path}>{path}</a>
+              <Copy path={path} />
+            </dt>
+            <dd>{t(k)}</dd>
+          </div>
+        ))}
+      </dl>
+      {g.f.length > 0 && (
+        <p class="also">
+          {t("land.other")}{" "}
+          {g.f.map((n, i) => (
+            <>
+              {i > 0 && ", "}
+              <a href={`/lol/${n}/`}>{n}/</a>
+            </>
+          ))}
+        </p>
+      )}
+    </aside>
   );
 }
 
@@ -259,19 +383,15 @@ function Rows({ g, CD, ch }: { g: Digest; CD: CDGlobal; ch: string }) {
       <h2>{t("land.browse")}</h2>
       {row("latest", g.lv || g.p[0]?.[0], up(g.lt) || t("land.latestMeta"))}
       {row("pbe", g.pv, up(g.pt) || t("land.pbeMeta"))}
-      {ch ? (
-        <a class="chrow all" href="/lol/">
-          <span class="cn">
-            <Ic n="layers" />
-            {t("list.root")}
-          </span>
-          <span class="pv2 num">{g.p.length}</span>
-          <span class="meta">{t("land.allMeta")}</span>
-          <Ic n="right" c="i go" />
-        </a>
-      ) : (
-        <Patches g={g} />
-      )}
+      <a class="chrow all" href="/lol/">
+        <span class="cn">
+          <Ic n="layers" />
+          {t("list.root")}
+        </span>
+        <span class="pv2 num">{g.p.length}</span>
+        <span class="meta">{t("land.allMeta")}</span>
+        <Ic n="right" c="i go" />
+      </a>
     </div>
   );
 }
@@ -294,11 +414,18 @@ function Land({ g, CD }: { g: Digest; CD: CDGlobal }) {
       </div>
     );
   const ch = CD.seg[1] || "";
+  if (!ch)
+    return (
+      <div class="homegrid root">
+        <Picker g={g} CD={CD} />
+        <Side g={g} CD={CD} />
+      </div>
+    );
   return (
     <div class="homegrid">
       <Rows g={g} CD={CD} ch={ch} />
-      <Links hub={false} ch={ch || "latest"} />
-      <Popular ch={ch || "latest"} />
+      <Links hub={false} ch={ch} />
+      <Popular ch={ch} />
     </div>
   );
 }
