@@ -389,7 +389,7 @@ function Side({ g, CD }: { g: Digest; CD: CDGlobal }) {
     <a
       class="chc"
       href={`/lol/${c}/`}
-      style={`--art:url(${c === "pbe" ? pbe : live});--ap:${c === "pbe" ? "68% 40%" : "46% 30%"}`}
+      style={`--art:url(${c === "pbe" ? pbe : live});--ay:${c === "pbe" ? "42%" : "22%"}`}
     >
       <span class="sc1">
         <span class={c === "pbe" ? "dot pbe" : "dot"} />
