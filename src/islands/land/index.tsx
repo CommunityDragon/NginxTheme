@@ -313,6 +313,11 @@ const MASK: Record<string, string> = {
   bin: "bin",
   text: "json",
 };
+/** a file opens in its folder with the details panel on it; a folder opens itself */
+const open = (p: string) => {
+  const i = p.lastIndexOf("/") + 1;
+  return p.endsWith("/") ? p : `${p.slice(0, i)}#f=${p.slice(i)}`;
+};
 function Path({ p }: { p: string }) {
   const dir = p.endsWith("/");
   const i = p.replace(/\/$/, "").lastIndexOf("/") + 1;
@@ -320,7 +325,7 @@ function Path({ p }: { p: string }) {
   const k = MASK[kind(n)] || "file";
   const m = `var(--i-${k}) center/contain no-repeat`;
   return (
-    <a href={dir ? p : `${p.slice(0, i)}#f=${p.slice(i)}`} title={dec(p)}>
+    <a href={open(p)} title={dec(p)}>
       {dir ? (
         <Ic n="folder" c="i fo" />
       ) : (
@@ -335,8 +340,39 @@ function Path({ p }: { p: string }) {
     </a>
   );
 }
+/** a row of tabs that reads as the section's heading; each tab can carry a count */
+function Tabs({
+  tabs,
+  on,
+  set,
+  label,
+}: {
+  tabs: [string, number?][];
+  on: number;
+  set: (i: number) => void;
+  label: string;
+}) {
+  return (
+    <div class="tabs" role="tablist" aria-label={label}>
+      {tabs.map(([name, n], i) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={i === on}
+          class={i === on ? "on" : ""}
+          onClick={() => set(i)}
+          key={name}
+        >
+          {name}
+          {n ? <span class="ct num">{n}</span> : null}
+        </button>
+      ))}
+    </div>
+  );
+}
 function Mine({ CD }: { CD: CDGlobal }) {
   const [, bump] = useState(0);
+  const [tab, setTab] = useState(-1);
   useEffect(() => {
     const f = () => bump((n) => n + 1);
     const s = (e: StorageEvent) =>
@@ -352,29 +388,189 @@ function Mine({ CD }: { CD: CDGlobal }) {
   const rec = list(CD, "cd.recent")
     .filter((p) => p !== location.pathname)
     .slice(0, 5);
+  // until the visitor picks a tab: pins when there are any, otherwise what they opened
+  const on = tab < 0 ? (pins.length || !rec.length ? 0 : 1) : tab;
+  const l = on ? rec : pins;
+  return (
+    <section class="s2 mine">
+      <Tabs
+        label={t("land.yours")}
+        tabs={[
+          [t("pins.title"), pins.length],
+          [t("land.opened"), rec.length],
+        ]}
+        on={on}
+        set={setTab}
+      />
+      {l.length ? (
+        <div class="quick" role="tabpanel">
+          {l.map((p) => (
+            <Path p={p} key={p} />
+          ))}
+        </div>
+      ) : (
+        <p class="none" role="tabpanel">
+          {t(on ? "land.recentNone" : "land.pinsNone")}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/* the files people come for, each shown with a piece of what is in it */
+const LG = "/lol/latest/plugins/rcp-be-lol-game-data/global/default";
+const CI = (n: number) => `${LG}/v1/champion-icons/${n}.png`;
+const SHELF: [string, string, string[]][] = [
+  [
+    "land.sChamps",
+    `${LG}/v1/champion-summary.json`,
+    [CI(222), CI(157), CI(99)],
+  ],
+  [
+    "land.sItems",
+    `${LG}/v1/items.json`,
+    [`${LG}/assets/items/icons2d/3031_marksman_t3_infinityedge.png`],
+  ],
+  [
+    "land.sRunes",
+    `${LG}/v1/perks.json`,
+    [`${LG}/v1/perk-images/styles/precision/conqueror/conqueror.png`],
+  ],
+  [
+    "land.sIcons",
+    `${LG}/v1/profile-icons/`,
+    [`${LG}/v1/profile-icons/3478.jpg`],
+  ],
+  ["land.sTft", "/lol/latest/cdragon/tft/en_us.json", ["tft"]],
+  ["land.sAhri", "/lol/latest/game/data/characters/ahri/ahri.bin", [CI(103)]],
+];
+function Shelf() {
+  return (
+    <div class="shelf">
+      {SHELF.map(([k, p, im]) => {
+        const src = im.map((s) => (s === "tft" ? badge("tft") || "" : s));
+        return (
+          <a class="sf" href={open(p)} title={p} key={p}>
+            <span class="art" style={`--im:url(${src[0]})`}>
+              {src.map((s) => (
+                <img
+                  src={s}
+                  alt=""
+                  loading="lazy"
+                  width={40}
+                  height={40}
+                  key={s}
+                />
+              ))}
+            </span>
+            <b>{t(k)}</b>
+            <code>{p.replace(/\/$/, "").split("/").pop()}</code>
+          </a>
+        );
+      })}
+    </div>
+  );
+}
+
+/* a JSON endpoint and the first lines of what it actually answers */
+const API: [string, string, string][] = [
+  ["land.apiT1", "/json/lol/", "land.apiPatches"],
+  ["land.apiT2", "/lol/latest/content-metadata.json", "land.apiMeta"],
+  ["land.apiT3", "/json/lol/latest/game/", "land.apiDir"],
+];
+const clip = (s: string) => (s.length > 64 ? `${s.slice(0, 63)}…` : s);
+/** an object's keys, one per line at the given indent, the way a pretty-printer would show them */
+const keys = (o: object, pad: string, max: number) => {
+  const e = Object.entries(o);
+  return e.slice(0, max).map(([k, v], x) => (
+    <span class="jl" key={k}>
+      {pad}
+      <span class="jk">"{k}"</span>:{" "}
+      {typeof v === "string" ? (
+        <span class="js">"{clip(v)}"</span>
+      ) : (
+        <span class="jn">{clip(JSON.stringify(v))}</span>
+      )}
+      {x < e.length - 1 ? "," : ""}
+      {"\n"}
+    </span>
+  ));
+};
+// a list shows its first entry in full and counts the rest; an object shows its first keys
+function Peek({ j, CD }: { j: unknown; CD: CDGlobal }) {
+  const more = (n: number, pad: string) =>
+    n > 0 && (
+      <span class="jc">
+        {pad}
+        {CD.f(t("land.apiMore"), { n: n.toLocaleString(CD.lang) })}
+        {"\n"}
+      </span>
+    );
+  if (Array.isArray(j))
+    return (
+      <>
+        {"[\n"}
+        {j.length > 0 && (
+          <>
+            {"  {\n"}
+            {keys(j[0] as object, "    ", 6)}
+            {j.length > 1 ? "  },\n" : "  }\n"}
+          </>
+        )}
+        {more(j.length - 1, "  ")}
+        {"]"}
+      </>
+    );
+  const o = (j || {}) as object;
   return (
     <>
-      <h2 class="s2">{t("pins.title")}</h2>
-      {pins.length ? (
-        <div class="quick">
-          {pins.map((p) => (
-            <Path p={p} key={p} />
-          ))}
-        </div>
-      ) : (
-        <p class="none">{t("land.pinsNone")}</p>
-      )}
-      <h2 class="s2">{t("land.opened")}</h2>
-      {rec.length ? (
-        <div class="quick">
-          {rec.map((p) => (
-            <Path p={p} key={p} />
-          ))}
-        </div>
-      ) : (
-        <p class="none">{t("land.recentNone")}</p>
-      )}
+      {"{\n"}
+      {keys(o, "  ", 5)}
+      {more(Object.keys(o).length - 5, "  ")}
+      {"}"}
     </>
+  );
+}
+function Api({ CD }: { CD: CDGlobal }) {
+  const [on, set] = useState(0);
+  const [got, put] = useState<Record<string, unknown>>({});
+  const [, path, k] = API[on];
+  useEffect(() => {
+    if (path in got) return;
+    fetch(path)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r)))
+      .catch(() => null)
+      .then((j) => put((g) => ({ ...g, [path]: j })));
+  }, [path]);
+  const j = got[path];
+  return (
+    <section class="s2">
+      <h2>{t("land.api")}</h2>
+      <p class="lead">{t("land.apiLead")}</p>
+      <Tabs
+        label={t("land.api")}
+        tabs={API.map(([n]) => [t(n)])}
+        on={on}
+        set={set}
+      />
+      <div class="con" role="tabpanel">
+        <div class="get">
+          <span class="vb">GET</span>
+          <a href={path}>{path}</a>
+          <Copy path={path} />
+        </div>
+        <pre aria-live="polite">
+          {j === undefined ? (
+            <span class="jc">…</span>
+          ) : j === null ? (
+            <span class="jc">{t("land.apiFail")}</span>
+          ) : (
+            <Peek j={j} CD={CD} />
+          )}
+        </pre>
+      </div>
+      <p class="cap">{t(k)}</p>
+    </section>
   );
 }
 
@@ -406,11 +602,6 @@ function Side({ g, CD }: { g: Digest; CD: CDGlobal }) {
       {r && <code class="br">{r}</code>}
     </a>
   );
-  const api: [string, string][] = [
-    ["/json/lol/", "land.apiPatches"],
-    ["/lol/latest/content-metadata.json", "land.apiMeta"],
-    ["/json/lol/latest/game/", "land.apiDir"],
-  ];
   return (
     <aside class="ga-a side">
       <h2>{t("home.channels")}</h2>
@@ -424,39 +615,20 @@ function Side({ g, CD }: { g: Digest; CD: CDGlobal }) {
         </p>
       )}
       <Mine CD={CD} />
-      <h2 class="s2">{t("land.popular")}</h2>
-      <div class="quick">
-        {POP.map(([path, k, sub]) => (
-          <a href={`/lol/latest/${path}`} key={path}>
-            <Ic n={k} c={k === "folder" ? "i fo" : `i k-${k}`} />
-            <span class="qn">{path.replace(/\/$/, "").split("/").pop()}</span>
-            <span class="qp">{sub}</span>
-          </a>
-        ))}
-      </div>
-      <h2 class="s2">{t("land.api")}</h2>
-      <p class="lead">{t("land.apiLead")}</p>
-      <dl class="api">
-        {api.map(([path, k]) => (
-          <div key={path}>
-            <dt>
-              <a href={path}>{path}</a>
-              <Copy path={path} />
-            </dt>
-            <dd>{t(k)}</dd>
-          </div>
-        ))}
-      </dl>
+      <section class="s2">
+        <h2>{t("land.popular")}</h2>
+        <Shelf />
+      </section>
+      <Api CD={CD} />
       {g.f.length > 0 && (
-        <p class="also">
-          {t("land.other")}{" "}
-          {g.f.map((n, i) => (
-            <>
-              {i > 0 && ", "}
-              <a href={`/lol/${n}/`}>{n}/</a>
-            </>
+        <div class="also">
+          <span>{t("land.other")}</span>
+          {g.f.map((n) => (
+            <a href={`/lol/${n}/`} key={n}>
+              {n}/
+            </a>
           ))}
-        </p>
+        </div>
       )}
     </aside>
   );
