@@ -13,6 +13,8 @@ import type { IslandCtx } from "../../core/islands";
 import { kind } from "../details/rows";
 import live from "./c-live.webp";
 import pbe from "./c-pbe.webp";
+import tft from "./c-tft.webp";
+import val from "./c-val.webp";
 import {
   build,
   cap,
@@ -690,18 +692,9 @@ function Versions({ x, gm, CD }: { x: Game; gm: GK; CD: CDGlobal }) {
     </section>
   );
 }
-// the card reuses the game's hero art (already loaded for the hero), framed on its subject; with
-// art turned off (cd.prefs.noart) it is a glow in the game's colour
-const ART: Record<string, string> = {
-  tft: "54% 34%/170%",
-  val: "70% 18%/250%",
-};
-const heroArt = (gm: GK) => {
-  const src = d.querySelector<HTMLImageElement>("#heroImg")?.src;
-  return src
-    ? `url(${src})`
-    : `radial-gradient(circle at 70% 40%,${G[gm][0]},transparent 70%)`;
-};
+// each game's own card art, from its export: a Blood Moon chibi store splash from TFT
+// (t_chibi_bloodmoon_aatrox-2x-pc), the main menu background from VALORANT (ui_homepage_bg)
+const ART: Record<string, string> = { tft, val };
 function GameSide({ x, gm, CD }: { x: Game; gm: GK; CD: CDGlobal }) {
   const [v, b] = build(x.e, x.p[0]?.[0] || "");
   return (
@@ -711,7 +704,7 @@ function GameSide({ x, gm, CD }: { x: Game; gm: GK; CD: CDGlobal }) {
         <a
           class="chc"
           href={`/${gm}/latest/`}
-          style={`--art:${heroArt(gm)};--ap:${ART[gm]}`}
+          style={`--art:url(${ART[gm]});--ap:50% 50%/cover`}
         >
           <span class="sc1">
             <span class="dot" />
