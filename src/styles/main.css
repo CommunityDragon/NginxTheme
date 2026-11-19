@@ -188,6 +188,10 @@ html:not(.g-tft) .tftold{display:none}
 .home-only,.land,.game-only{display:none}
 .pt-home .home-only,:is(.pt-home,.pt-game) .land{display:block}
 .pt-game .game-only{display:block}
+/* game roots (/val/, /tft/): hero, then the listing; the landing blocks are League's */
+html:not(.g-lol) .land{display:none}
+/* no pbe export for them yet */
+:is(.g-val,.g-tft) :is([data-ch=pbe],[data-pc=pbe]){display:none}
 .homegrid [hidden]{display:none!important}
 .gamerow{position:relative;z-index:3;max-width:1180px;margin:-44px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .gamerow a{position:relative;isolation:isolate;overflow:hidden;height:136px;border-radius:14px;display:flex;align-items:flex-end;gap:10px;padding:12px 14px;color:#fff;background:radial-gradient(70% 100% at 65% 25%,color-mix(in srgb,var(--gc) 38%,#111),#111 75%);outline:1px solid rgba(255,255,255,.08);outline-offset:-1px}

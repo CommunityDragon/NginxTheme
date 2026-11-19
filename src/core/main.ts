@@ -95,7 +95,7 @@ const openSearch = async (e?: Event) => {
       d.body.append(el);
     }
     mountSearch(el, {
-      patch: r.patch || "latest",
+      patch: r.patch || r.home,
       prefix: r.prefix,
       t: (k: string) => CD.L?.[k] || "",
     });
@@ -190,44 +190,6 @@ if (CD.pt === "dir" && !CD.vw) {
     "cd.recent",
     JSON.stringify([p, ...rec.filter((x) => x !== p)].slice(0, 8)),
   );
-}
-
-// ---- version cache: latest / pbe patch numbers for the pills, refreshed every 6 hours ------------
-const ver = (() => {
-  try {
-    return JSON.parse(CD.get("cd.ver") || "{}") as Record<
-      string,
-      string | number
-    >;
-  } catch {
-    return {};
-  }
-})();
-if (Date.now() - Number(ver.at || 0) > 6 * 36e5) {
-  const idle =
-    window.requestIdleCallback || ((f: () => void) => setTimeout(f, 1500));
-  idle(() => {
-    Promise.all(
-      ["latest", "pbe"].map((c) =>
-        fetch(`/${c}/content-metadata.json`)
-          .then((x) => x.json())
-          .then(
-            (j: { version?: string }) =>
-              [c, /^\d+\.\d+/.exec(j.version || "")?.[0] || ""] as const,
-          )
-          .catch(() => [c, String(ver[c] || "")] as const),
-      ),
-    ).then((pairs) => {
-      const next: Record<string, string | number> = { at: Date.now() };
-      for (const [c, v] of pairs) if (v) next[c] = v;
-      const changed = pairs.some(([c, v]) => v && v !== ver[c]);
-      CD.set("cd.ver", JSON.stringify(next));
-      if (changed) {
-        CD.v();
-        if ($("crumbs")) CD.c();
-      }
-    });
-  });
 }
 
 // ---- islands -------------------------------------------------------------------------------------

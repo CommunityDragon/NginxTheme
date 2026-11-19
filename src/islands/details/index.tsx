@@ -113,9 +113,15 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
   const copyBtn = (u: string, label: string) =>
     `<button class=iconbtn data-cp="${esc(u)}" aria-label="${esc(label)}" title="${esc(label)}">${COPY}</button>`;
   const linkBlock = (u: string) => {
-    const pin = ver && /^(latest|pbe)$/.test(route.patch);
+    // latest/pbe (or val/latest) links can be pinned to the version they are on now
+    const pin = ver && /^(\w+\/)?(latest|pbe)$/.test(route.patch);
     const link =
-      pin && tab === "patch" ? u.replace(`/${route.patch}/`, `/${ver}/`) : u;
+      pin && tab === "patch"
+        ? u.replace(
+            `/${route.patch}/`,
+            `/${route.patch.replace(/[^/]+$/, ver)}/`,
+          )
+        : u;
     return `<h4>${esc(t("details.link"))}</h4>${
       pin
         ? `<div class=tabs role=group><button data-tab=latest class="${tab !== "patch" ? "on" : ""}">${esc(t("details.latest"))}</button><button data-tab=patch class="${tab === "patch" ? "on" : ""}">${esc(t("details.patch", { v: ver }))}</button></div>`

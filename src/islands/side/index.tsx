@@ -37,8 +37,10 @@ function Side({ CD }: { CD: CDGlobal }) {
     return [s, href] as const;
   });
   // the patch, then at most ANC ancestors (the first one prefixed "…/" when some are hidden)
-  const cut = Math.max(0, all.length - 1 - ANC);
-  const path = all.filter((_, i) => i === 0 || i > cut);
+  // under a game root (/val/latest/) the game and its channel both stay
+  const keep = CD.gr ? 1 : 0;
+  const cut = Math.max(keep, all.length - 1 - ANC);
+  const path = all.filter((_, i) => i <= keep || i > cut);
   const sub = kids();
   const indent = (depth: number) => ({
     paddingLeft: `${10 + Math.min(depth, 6) * 12}px`,
@@ -70,7 +72,7 @@ function Side({ CD }: { CD: CDGlobal }) {
             >
               <Folder />
               <span class="t">
-                {i === 1 && cut > 0 && <span class="fa">…/</span>}
+                {i === keep + 1 && cut > keep && <span class="fa">…/</span>}
                 {s}
               </span>
             </a>
@@ -115,6 +117,12 @@ function Side({ CD }: { CD: CDGlobal }) {
 }
 
 export default function mount({ CD }: IslandCtx) {
+  // under a game root the channel links point into it (/val/latest/, All patches = /val/)
+  if (CD.gr)
+    for (const a of document.querySelectorAll<HTMLAnchorElement>(
+      "#side a[data-ch],#side a[data-all]",
+    ))
+      a.href = `/${CD.gr}/${a.dataset.ch ? `${a.dataset.ch}/` : ""}`;
   const el = document.getElementById("sidex");
   if (el) render(<Side CD={CD} />, el);
 }

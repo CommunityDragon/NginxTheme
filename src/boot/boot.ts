@@ -42,11 +42,18 @@ const q = Q.get("game") || "";
 // special views on a folder URL (?view=cdn, ?bin=ahri.bin); the island for it is chosen in core/route.ts
 const bin = Q.get("bin") || "";
 let vw = (Q.get("view") || (bin ? "bin" : "")).replace(/\W/g, "");
-const SOON: Record<string, string> = {
+// hero art position per game (art-<game>): the coming-soon page and the game roots below
+const ART: Record<string, string> = {
   tft: "50% 88%",
   val: "50% 28%",
   lor: "50% 30%",
 };
+// games served from their own root (/val/latest/…, /tft/18.7.0/…); League keeps the top level
+const GR = /^(val|tft)$/;
+const gr = GR.test(seg[0]) ? seg[0] : "";
+// segments below the game root: [channel, ...folders]
+const ps = gr ? seg.slice(1) : seg;
+const CH = /^(latest|pbe|\d+(?:\.\d+)+)$/;
 const MON = "JanFebMarAprMayJunJulAugSepOctNovDec";
 const COLOR: Record<string, string> = {
   lol: "#22c3dd",
@@ -55,14 +62,18 @@ const COLOR: Record<string, string> = {
   lor: "#e0ae4f",
 };
 let pt: PageType = "dir";
-let g = "lol";
+let g = gr || "lol";
 // a tool view (?view=cdn, ?view=docs, ?bin=) is a "dir" page wherever it is opened
 if (P === "/" && !vw) {
-  if (SOON[q]) {
+  if (q === "lor") {
     pt = "soon";
     g = q;
   } else pt = "home";
-} else if (!vw && seg.length === 1 && /^(latest|pbe|\d+\.\d+)$/.test(seg[0]))
+} else if (
+  !vw &&
+  (gr ? ps.length < 2 : ps.length === 1) &&
+  (!ps[0] || CH.test(ps[0]))
+)
   pt = "game";
 
 // ---- theme + prefs -----------------------------------------------------------------------
@@ -103,7 +114,7 @@ h.style.setProperty("--g", COLOR[g]);
 // the hero <img> gets its src from CD.h() in <body>; start the download now, from <head>
 const art = prefs.noart
   ? ""
-  : pt === "soon"
+  : pt === "soon" || (pt === "game" && gr)
     ? __IMG__[`art-${g}`]
     : __IMG__.hero;
 if (art) {
@@ -135,11 +146,17 @@ const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
 const t = (k: string, en: string) => CD.L?.[k] || en;
 const f = (s: string, v: Record<string, string | number>) =>
   s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
-const scope = () => (seg[0] ? `<span class="scope">${esc(seg[0])}</span>` : "");
+const scope = () =>
+  seg[0]
+    ? `<span class="scope">${esc(gr ? `${gr}/${CH.test(ps[0]) ? ps[0] : "latest"}` : seg[0])}</span>`
+    : "";
+// cd.ver key of a channel: "latest" for League, "val/latest" under a game root
+const vk = (c: string) => (gr ? `${gr}/${c}` : c);
 
 const CD: CDGlobal = {
   pt,
   g,
+  gr,
   vw,
   lang,
   seg,
@@ -155,9 +172,10 @@ const CD: CDGlobal = {
     const hero = $("hero");
     const home = pt !== "dir";
     hero.classList.toggle("home", home);
-    if (pt === "soon") {
-      hero.classList.add("soon", "gart");
-      hero.style.setProperty("--ap", SOON[g]);
+    if (pt === "soon" || (pt === "game" && gr)) {
+      hero.classList.add("gart");
+      if (pt === "soon") hero.classList.add("soon");
+      hero.style.setProperty("--ap", ART[g]);
     }
     if (art) ($("heroImg") as HTMLImageElement).src = art;
     const h1 = $("heroH1");
@@ -165,8 +183,7 @@ const CD: CDGlobal = {
       h1.textContent = t(`games.${g}`, h1.dataset[g] || "");
     }
     const p = $("heroP");
-    const pk =
-      pt === "home" ? "hub" : pt === "game" ? "lol" : pt === "soon" ? g : "";
+    const pk = pt === "home" ? "hub" : pt === "game" || pt === "soon" ? g : "";
     p.textContent = pk ? t(`hero.${pk}`, p.dataset[pk] || "") : "";
     // tool views: title from tools.<view>, blurb from views.<view>; English in data-v<view>
     const vt = vw && h1.dataset[`v${vw}`];
@@ -189,7 +206,7 @@ const CD: CDGlobal = {
       hs.innerHTML =
         pt === "home"
           ? esc(hub)
-          : pt === "game"
+          : pt === "game" && !gr
             ? esc(t("search.game", "Search LoL files, e.g. ahri.bin"))
             : inS;
     if (ms)
@@ -206,9 +223,9 @@ const CD: CDGlobal = {
   v() {
     const v = JSON.parse(get("cd.ver") || "{}") as Record<string, string>;
     d.querySelectorAll<HTMLElement>("[data-ver]").forEach((e) => {
-      e.textContent = v[e.dataset.ver as string] || "";
+      e.textContent = v[vk(e.dataset.ver as string)] || "";
     });
-    d.querySelector(`[data-ch="${seg[0]}"]`)?.classList.add("on");
+    d.querySelector(`[data-ch="${ps[0]}"]`)?.classList.add("on");
   },
 
   // breadcrumbs + JSON link. Inline right after the pathbar. The patch segment opens the patch
@@ -232,9 +249,9 @@ const CD: CDGlobal = {
         }
         html += '<span class="sep">/</span>';
       }
-      if (!i && /^(latest|pbe|\d+\.\d+)$/.test(s)) {
+      if (i === (gr ? 1 : 0) && CH.test(s)) {
         const v = (JSON.parse(get("cd.ver") || "{}") as Record<string, string>)[
-          s
+          vk(s)
         ];
         html += `<button class="patch${last ? " cur" : ""}" popovertarget="patchpop" aria-haspopup="true">${esc(s)}${v ? `<span class="v">${esc(v)}</span>` : ""}<svg class="i sm"><use href="#i-down"/></svg></button>`;
       } else
