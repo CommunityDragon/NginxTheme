@@ -42,9 +42,9 @@ const q = Q.get("game") || "";
 // special views on a folder URL (?view=cdn, ?bin=ahri.bin); the island for it is chosen in core/route.ts
 const bin = Q.get("bin") || "";
 let vw = (Q.get("view") || (bin ? "bin" : "")).replace(/\W/g, "");
-// hero art position per game (art-<game>): the coming-soon page and the game roots below
+// hero art position per game (art-<game>): the coming-soon page and every page under /val/ and /tft/
 const ART: Record<string, string> = {
-  tft: "50% 88%",
+  tft: "50% 30%",
   val: "50% 28%",
   lor: "50% 30%",
 };
@@ -116,7 +116,7 @@ h.style.setProperty("--g", COLOR[g]);
 // the hero <img> gets its src from CD.h() in <body>; start the download now, from <head>
 const art = prefs.noart
   ? ""
-  : pt === "soon" || (gr && (pt === "game" || pt === "nf"))
+  : pt === "soon" || gr
     ? __IMG__[`art-${g}`]
     : __IMG__.hero;
 if (art) {
@@ -177,7 +177,7 @@ const CD: CDGlobal = {
     hero.classList.toggle("home", home);
     if (pt === "soon" || pt === "nf") hero.classList.add("soon");
     if (pt === "nf") hero.classList.add("nf");
-    if (pt === "soon" || (gr && (pt === "game" || pt === "nf"))) {
+    if (pt === "soon" || gr) {
       hero.classList.add("gart");
       hero.style.setProperty("--ap", ART[g]);
     }
