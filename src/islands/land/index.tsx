@@ -296,25 +296,28 @@ const open = (p: string) => {
   const i = p.lastIndexOf("/") + 1;
   return p.endsWith("/") ? p : `${p.slice(0, i)}#f=${p.slice(i)}`;
 };
-function Path({ p }: { p: string }) {
+/** one of the visitor's own files: icon tile, name over its folder, and the patch it is in */
+function Own({ p }: { p: string }) {
   const dir = p.endsWith("/");
-  const i = p.replace(/\/$/, "").lastIndexOf("/") + 1;
-  const n = dec(p.slice(i).replace(/\/$/, "")) || "/";
-  const k = MASK[kind(n)] || "file";
+  const seg = dec(p)
+    .replace(/^\/|\/$/g, "")
+    .split("/");
+  const [gm, ch] = seg;
+  const n = seg.length > 1 ? seg[seg.length - 1] : seg[0] || "/";
+  const at = seg.slice(2, -1).join("/");
+  const k = dir ? "folder" : MASK[kind(n)] || "file";
   const m = `var(--i-${k}) center/contain no-repeat`;
+  const v = seg.length > 2 ? (gm === "lol" ? ch : `${gm} ${ch}`) : "";
   return (
-    <a href={open(p)} title={dec(p)}>
-      {dir ? (
-        <Ic n="folder" c="i fo" />
-      ) : (
-        <span
-          class="i mk"
-          style={`background:currentColor;-webkit-mask:${m};mask:${m}`}
-          aria-hidden="true"
-        />
-      )}
-      <span class="qn">{n}</span>
-      <span class="qp">{dec(p.slice(1, i))}</span>
+    <a class="own" href={open(p)} title={dec(p)}>
+      <span class={dir ? "ot fo" : "ot"} aria-hidden="true">
+        <span class="mk" style={`-webkit-mask:${m};mask:${m}`} />
+      </span>
+      <span class="oc">
+        <span class="onm">{n}</span>
+        <span class="op">{at || (seg.length > 1 ? gm : "")}</span>
+      </span>
+      {v && <span class={ch === "latest" ? "ov lt" : "ov"}>{v}</span>}
     </a>
   );
 }
@@ -371,6 +374,7 @@ function Mine({ CD }: { CD: CDGlobal }) {
   const l = on ? rec : pins;
   return (
     <section class="s2 mine">
+      <h2>{t("land.yours")}</h2>
       <Tabs
         label={t("land.yours")}
         tabs={[
@@ -381,9 +385,9 @@ function Mine({ CD }: { CD: CDGlobal }) {
         set={setTab}
       />
       {l.length ? (
-        <div class="quick" role="tabpanel">
+        <div class="owns" role="tabpanel">
           {l.map((p) => (
-            <Path p={p} key={p} />
+            <Own p={p} key={p} />
           ))}
         </div>
       ) : (
