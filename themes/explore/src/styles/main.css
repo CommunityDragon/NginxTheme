@@ -574,6 +574,9 @@ html:not(.js) .toolbar .right,.vw .toolbar:not(.vx) .right{display:none}
 #list td a:is([href="../"],[href^="../?"]):focus-visible::after{outline:0}
 #list tr:has(a:is([href$="/"],[href*="/?"])) td.size,#list tr.d td.size,#list tr.up td:not(.link),#list tr:has(a:is([href="../"],[href^="../?"])) td:not(.link){visibility:hidden}
 #list td.date{font-variant-numeric:tabular-nums}
+/* the 13px size and date sit on the 14px name's baseline, not 1px above it (both lines are centred in the row and
+   the smaller one's half-leading rounds down); padding, not top/transform, so the row's link stays on top */
+#list td:not(.link){padding-top:2px}
 .p-compact #list tbody tr{height:30px;border-radius:8px;contain-intrinsic-size:auto 30px}
 .p-compact #list thead tr{height:28px}
 .p-compact .si{min-height:28px}
