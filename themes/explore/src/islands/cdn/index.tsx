@@ -144,30 +144,46 @@ export default async function mount(ctx: IslandCtx) {
   const lbl = (k: K, o: string) => (k === "champion" ? o : o.toUpperCase());
 
   const side = vx("div");
+  // below 1240px main.css hides #side, so the same endpoints ride above the builder as a row of chips
+  const eps = vx("nav", "eps");
+  eps.setAttribute("aria-label", t("eps"));
   const wrap = vx("div", "cdnwrap");
   const pop = vx("div", "popv glass fp");
   pop.setAttribute("popover", "");
   pop.id = "cdnpop";
   d.getElementById("side")?.append(side);
-  d.getElementById("center")?.append(wrap);
+  d.getElementById("center")?.append(eps, wrap);
   d.body.append(pop);
   copies(ctx, wrap);
 
+  const thumb = (k: string) =>
+    EP[k][2] === "JSON"
+      ? `<span class="ept ico">${ic("json")}</span>`
+      : `<img class="ept" src="${img(k)}" alt="" loading="lazy">`;
   const renderSide = () => {
     let h = "";
+    let c = "";
     let g = "";
     for (const [k, e] of Object.entries(EP)) {
       if (e[0] !== g) {
         g = e[0];
         h += `<div class="sh">${esc(t(g))}</div>`;
       }
-      h += `<button class="si${k === cur ? " on" : ""}" data-ep="${k}"${k === cur ? ' aria-current="true"' : ""}>${
-        e[2] === "JSON"
-          ? `<span class="ept ico">${ic("json")}</span>`
-          : `<img class="ept" src="${img(k)}" alt="" loading="lazy">`
-      }<span class="t">${esc(t(k))}</span><span class="k">${e[2]}</span></button>`;
+      const on = k === cur ? ' aria-current="true"' : "";
+      h += `<button class="si${on ? " on" : ""}" data-ep="${k}"${on}>${thumb(k)}<span class="t">${esc(t(k))}</span><span class="k">${e[2]}</span></button>`;
+      c += `<button${on ? ' class="on"' : ""} data-ep="${k}"${on}>${thumb(k)}${esc(t(k))}</button>`;
     }
     side.innerHTML = `${h}<div class="sh">${esc(t("reference"))}</div><a class="si" href="?view=docs"><span class="ept ico">${ic("book")}</span><span class="t">${esc(t("docs"))}</span></a>`;
+    // keep the row where it was scrolled, and bring the current chip into view when it sits outside
+    const x = eps.scrollLeft;
+    eps.innerHTML = c;
+    eps.scrollLeft = x;
+    const o = eps.querySelector<HTMLElement>(".on");
+    if (o && eps.clientWidth) {
+      const l = o.offsetLeft;
+      if (l < x || l + o.offsetWidth > x + eps.clientWidth)
+        eps.scrollLeft = l - (eps.clientWidth - o.offsetWidth) / 2;
+    }
   };
 
   const renderCenter = () => {
@@ -296,10 +312,14 @@ ${raw ? `<div class="samefile">${ic("folder", "sm")}<span>${esc(t("same"))}</spa
     if (!el) return;
     const ds = el.dataset;
     if (ds.ep) {
+      // a chip is already at the top of the builder; scrolling to #center would tuck the row under the
+      // header (asked before render, which replaces the chip)
+      const chip = eps.contains(el);
       cur = ds.ep;
       history.replaceState(null, "", `#${cur}`);
       render();
-      d.getElementById("center")?.scrollIntoView({ block: "nearest" });
+      if (!chip)
+        d.getElementById("center")?.scrollIntoView({ block: "nearest" });
     } else if (ds.fp) {
       const same =
         pb === el || (shut[0] === el && performance.now() - shut[1] < 400);
@@ -310,7 +330,8 @@ ${raw ? `<div class="samefile">${ic("folder", "sm")}<span>${esc(t("same"))}</spa
       set(ds.set);
     }
   };
-  for (const r of [side, wrap, pop]) r.addEventListener("click", onClick);
+  for (const r of [side, eps, wrap, pop])
+    r.addEventListener("click", onClick);
   addEventListener("hashchange", () => {
     const k = location.hash.slice(1);
     if (k in EP && k !== cur) {

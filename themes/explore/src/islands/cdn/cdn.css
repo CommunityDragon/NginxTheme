@@ -1,8 +1,17 @@
 /* CDN link builder (?view=cdn) */
-.si .ept{width:24px;height:24px;flex:none;border-radius:7px;object-fit:cover;background:var(--hover-2);box-shadow:0 0 0 1px var(--hover-2)}
-.si .ept.ico{display:grid;place-items:center;color:var(--muted)}
-.si .ept.ico .i{width:14px;height:14px}
+.si .ept,.eps .ept{width:24px;height:24px;flex:none;border-radius:7px;object-fit:cover;background:var(--hover-2);box-shadow:0 0 0 1px var(--hover-2)}
+.si .ept.ico,.eps .ept.ico{display:grid;place-items:center;color:var(--muted)}
+.si .ept.ico .i,.eps .ept.ico .i{width:14px;height:14px}
 .si .k{margin-left:auto;font:500 10.5px var(--mono);color:var(--faint)}
+/* endpoint chips: the side list's stand-in where main.css hides #side (max-width:1240px) */
+.eps{display:none}
+@media (max-width:1240px){
+  .eps{position:relative;display:flex;gap:8px;max-width:1000px;margin:0 auto 6px;padding:2px;overflow-x:auto;scrollbar-width:none}
+  .eps button{flex:none;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 6px;border-radius:10px;background:var(--hover);color:var(--muted);font-size:13px;font-weight:500;white-space:nowrap}
+  .eps button:hover{background:var(--hover-2);color:var(--fg)}
+  .eps button.on{background:var(--accent-soft);color:var(--fg);font-weight:600;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent)}
+}
+@media (max-width:1240px) and (pointer:coarse){.eps button{height:44px}}
 .cdnwrap{max-width:1000px;margin:0 auto}
 .cdnhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:8px 4px 0}
 .cdnhead h2{margin:4px 0;font-size:26px;font-weight:750;letter-spacing:-.03em}
