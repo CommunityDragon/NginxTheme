@@ -382,6 +382,10 @@ function View({ patch }: { patch: string }) {
   const [q, setQ] = useState("");
   const side = useRef<HTMLDivElement>(null);
   const tap = useRef(false);
+  // a deep link holds the grid until its card is in, so the card does not push the grid down as it lands (CLS)
+  const boot = useRef(!!h.c);
+  if (champ || cerr || !h.c) boot.current = false;
+  const held = boot.current;
 
   useEffect(() => {
     getLoc<Sum[]>(`${dir}../champion-summary.json`)
@@ -565,7 +569,8 @@ function View({ patch }: { patch: string }) {
       io.disconnect();
       on.removeEventListener("scroll", all);
     };
-  }, [shown]);
+    // held: the grid mounts only once a deep link's card is in
+  }, [shown, held]);
 
   return (
     <Frame
@@ -589,7 +594,7 @@ function View({ patch }: { patch: string }) {
     >
       {err ? (
         <Fail e={err} />
-      ) : !list ? (
+      ) : !list || held ? (
         <Wait />
       ) : (
         <div class={`cv${h.c ? " sel" : ""}`}>
