@@ -8,15 +8,18 @@ loads on first use.
 ## Develop
 
 ```sh
-npm install
-npm run dev        # http://localhost:8080  (PORT=… to change)
+npm install        # once, at the repo root (one lock for both workspaces)
+npm run dev        # here, or `npm run dev:raw` at the root: http://localhost:8080  (PORT=… to change)
 ```
 
 The dev server behaves like raw's nginx. A folder URL gets the same fancyindex table
 markup and `?C=&O=` sorting, built from raw's live `/json/` listing and wrapped in your
 local `dist/nginx-before.html` and `dist/nginx-after.html`. Every other request (files,
-`/t/` thumbnails, `/json/`, search indexes) is proxied to raw. Saving anything in `src/`
-or `assets/` rebuilds and reloads the browser.
+`/t/` thumbnails, `/json/`, search indexes) is proxied to raw. The dev server runs
+Vite's build in watch mode, so saving anything in `src/` or `assets/` rebuilds `dist/`
+and reloads open pages. A file newly added to `assets/` is picked up after a restart.
+Dev rebuilds don't empty `dist/`, so old hashed files pile up in `dist/r/` until the
+next `npm run build`.
 
 Set `RAW=https://…` to proxy a different host.
 
@@ -31,8 +34,10 @@ Set `RAW=https://…` to proxy a different host.
 | `src/page.js` | Inlined at the end. Covers crumbs, patch switcher, icons and thumbnails, relative dates, filter, list/grid view and keyboard shortcuts. |
 | `src/search.js`, `src/search.css` | The search dialog, loaded with `import()` the first time you hover or open search. |
 | `src/worker.js`, `src/core.js` | Search worker. Downloads `/<patch>/cdragon/files.exported.txt` once, caches it in IndexedDB (ETag-revalidated) and matches off the main thread. |
-| `assets/` | `hero.avif`, `logo.webp`, `inter.woff2`. These are copied to `dist/r/`. |
-| `bench/` | `npm run bench` measures search speed against a real file list. |
+| `assets/` | Images and fonts. In `src/` (CSS `url()` and the two HTML files), refer to one by the URL it is deployed under, `/.theme/r/<name>`. The build swaps in the hashed name. Only referenced files are emitted, so `inter.woff2`, which nothing uses at the moment, is left out. |
+| `vite.config.js` | The build. Vite bundles `page.js`, the search chunk and the worker. A small plugin then inlines `head.js`, `style.css` and `page.js` into the two HTML files and hashes the assets they reference. |
+| `size.mjs` | The size report that `npm run build` prints. |
+| `bench/` | `npm run bench -- path/to/files.exported.txt` measures search speed against a real file list. |
 
 What gets stored in the browser:
 - **localStorage:** theme, patch list, `latest`/`pbe` versions (1 h), search display options (`sv` path view, `sn` result cap).
@@ -42,7 +47,7 @@ What gets stored in the browser:
 ## Build and deploy
 
 ```sh
-npm run build      # prints raw / gzip / brotli sizes
+npm run build      # or `npm run build:raw` at the root: vite build, then raw / gzip / brotli sizes
 ```
 
 `dist/` is the entire contents of raw's `/.theme/` folder:
@@ -50,14 +55,30 @@ npm run build      # prints raw / gzip / brotli sizes
 ```
 dist/nginx-before.html   -> /.theme/nginx-before.html   (fancyindex_header)
 dist/nginx-after.html    -> /.theme/nginx-after.html    (fancyindex_footer)
-dist/r/*                 -> /.theme/r/*
+dist/r/*                 -> /.theme/r/*  (search.<hash>.js, worker.<hash>.js, <asset>.<hash>.<ext>)
 ```
 
-The nginx config doesn't change. To deploy, copy `dist/*` over `/.theme/`.
+The header and footer inline `head.js`, `style.css` and `page.js`. Everything they
+load comes from `/.theme/r/` by absolute URL.
 
-Everything under `r/` is requested with `?v=<content hash>`, so it can be cached
-forever. The listing pages are different: Cloudflare caches them for an hour. To make
-a deploy show up straight away, **purge the Cloudflare cache** (at least the HTML).
+A push to `master` deploys it, together with explore (see the [root README](../README.md#deploy)).
+CI builds `dist/` from a clean checkout, and [`deploy/install-theme.sh`](../deploy/install-theme.sh)
+`raw` installs it into `/srv/storage/raw/.theme` after backing that folder up. The install adds the
+new files under `r/` and never deletes any, then swaps the two pages. The nginx config doesn't
+change.
+
+Every file under `r/` has its content hash in its name, so it is safe to cache forever
+(nginx currently sends `max-age=14400`), and a deploy only adds files. A listing page that
+a browser or Cloudflare still holds from an earlier deploy keeps loading the files it
+names, as long as they are still there. That includes the unhashed files from the pre-Vite
+theme (`r/search.js`, `r/worker.js`, `r/*.webp` and so on), which pages cached before the
+switch request with `?v=`. Prune old files by hand, and only when no cached page can still
+name them.
+
+The listing pages themselves are not hashed: Cloudflare caches them for up to an hour, so a
+deploy reaches every listing within the hour. Never purge raw.communitydragon.org by
+hostname: that also drops every game file Cloudflare caches for it. To show a deploy at once
+on a few pages, purge just those URLs.
 
 ## Licences
 
