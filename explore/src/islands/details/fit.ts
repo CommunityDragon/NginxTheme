@@ -3,15 +3,19 @@
 // than the room left above the row's end is pushed up under the nav; this shortens it to that room
 // instead (it scrolls inside, as it does when taller than the screen). Only while the listing is the
 // row's tallest item: a card that is itself the tallest sets the row, and shortening it would shorten
-// the page under the reader, so that one just scrolls with the page as before.
+// the page under the reader, so that one just scrolls with the page as before. Started by the details
+// island (folder pages) and the side island (every folder page and view on a wide screen), whichever
+// comes first.
 import { onScroll } from "../../core/scroll";
 
 const d = document;
+let armed = false;
 
 export function fit() {
   const lay = d.getElementById("layout");
   const mid = d.getElementById("center");
-  if (!lay || !mid) return;
+  if (armed || !lay || !mid) return;
+  armed = true;
   const wide = matchMedia("(min-width:861px)");
   const els = [d.getElementById("side"), d.getElementById("details")].filter(
     (e): e is HTMLElement => !!e,

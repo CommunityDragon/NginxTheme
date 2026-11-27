@@ -3,6 +3,7 @@
 import { render } from "preact";
 import { t, tn } from "../../core/i18n";
 import type { IslandCtx } from "../../core/islands";
+import { fit } from "../details/fit";
 
 const Folder = () => (
   <svg class="i fo" aria-hidden="true">
@@ -127,4 +128,5 @@ export default function mount({ CD }: IslandCtx) {
       a.href = `/${CD.r}/${a.dataset.ch ? `${a.dataset.ch}/` : ""}`;
   const el = document.getElementById("sidex");
   if (el) render(<Side CD={CD} />, el);
+  fit();
 }
