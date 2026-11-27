@@ -863,8 +863,9 @@ html:is(.pt-soon,.pt-nf):not(.dark):not(.p-noart) #nav:not(.ovf) .mini-search{ba
    the full hero back, sliding open. A view (html.vw, set in the head) always gets its own title from
    CD.h, so its hero is full from the first paint instead of sliding open on every load. The band keys
    on .hn (the champion kit sets it with a name), not on the headline, so a paint before the hero's
-   h1 has been parsed already has the band */
-@media (max-width: 640px){
+   h1 has been parsed already has the band. A phone on its side (~390px tall, up to 860 wide, where the
+   search is still the hero's) gets the band too: the 300px hero filled its whole first screen */
+@media (max-width: 640px),(orientation:landscape) and (max-height:500px) and (max-width:860px){
   html.pt-dir .hero{transition:height .3s cubic-bezier(.2,.8,.2,1)}
   html.pt-dir:not(.vw) .hero:not(.hn){height:150px}
   html.pt-dir:not(.vw) .hero:not(.hn) .hero-row{padding-bottom:14px}
