@@ -6,33 +6,41 @@
 // markup, same ?C=&O= sorting), using the real listing from raw's /json/ API,
 // wrapped in dist/nginx-before.html + dist/nginx-after.html. /.theme/r/* is
 // served from dist/. Everything else (files, /t/ thumbnails, /json/, search
-// indexes) is proxied to raw. Editing src/ or assets/ rebuilds and reloads.
-import { watch } from 'node:fs'
+// indexes) is proxied to raw. Vite rebuilds dist/ on every change to src/ or
+// assets/, and open pages reload.
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { request } from 'node:https'
-import { build } from './build.mjs'
+import { fileURLToPath } from 'node:url'
+import { build } from 'vite'
 
 const RAW = process.env.RAW || 'https://raw.communitydragon.org'
 const PORT = +process.env.PORT || 8080
 const dist = new URL('dist/', import.meta.url)
 
-let version = await build()
 const clients = new Set()
-let timer
-for (const dir of ['src', 'assets'])
-  watch(new URL(`${dir}/`, import.meta.url), () => {
-    clearTimeout(timer)
-    timer = setTimeout(async () => {
-      try {
-        version = await build({ quiet: true })
-        console.log(`rebuilt ${version}`)
-        for (const c of clients) c.write('data: reload\n\n')
-      } catch (e) {
-        console.error(e.message)
-      }
-    }, 50)
-  })
+// Rebuilds overwrite dist/ in place instead of emptying it first, so a page requested mid-rebuild
+// still finds its header and footer. Old hashed files under r/ stay until the next `npm run build`.
+const watcher = await build({
+  root: fileURLToPath(new URL('.', import.meta.url)),
+  logLevel: 'warn',
+  build: { watch: {}, emptyOutDir: false },
+})
+let first = true
+await new Promise((resolve, reject) =>
+  watcher.on('event', e => {
+    if (e.code === 'BUNDLE_END') e.result.close()
+    if (e.code === 'ERROR') {
+      e.result?.close() // Vite has printed the error; keep serving the last good build
+      if (first) reject(e.error)
+      return
+    }
+    if (e.code !== 'END') return
+    if (first) return (first = false), resolve()
+    console.log('rebuilt')
+    for (const c of clients) c.write('data: reload\n\n')
+  }),
+)
 
 // --- fancyindex ---------------------------------------------------------------
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']

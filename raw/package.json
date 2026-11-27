@@ -5,10 +5,10 @@
   "description": "Theme for raw.communitydragon.org (nginx fancyindex header/footer + lazy search)",
   "scripts": {
     "dev": "node dev.mjs",
-    "build": "node build.mjs",
+    "build": "vite build && node size.mjs",
     "bench": "node bench/bench.mjs"
   },
   "devDependencies": {
-    "esbuild": "^0.28.2"
+    "vite": "^7.3.1"
   }
 }

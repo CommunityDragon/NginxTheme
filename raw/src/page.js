@@ -3,6 +3,7 @@
 // headers, filter, list/grid view, theme toggle, and lazy-loads search on first
 // use. No framework. Rows are enhanced in chunks so 10k-entry folders don't block.
 import { esc, icon, label, THUMB } from './icons.js'
+import './style.css' // inlined into the header by the build, not loaded from here
 
 const $ = s => document.querySelector(s)
 const dec = s => {
@@ -1156,7 +1157,7 @@ $(`.pt [data-p="${ctx.patch}"]`).classList.add('on')
 // went out without them.
 root.classList.add('rdy', ...(performance.getEntriesByType?.('paint').length ? ['rdf'] : []))
 let mod
-const search = () => (mod ||= import(`/.theme/r/search.js?v=${__V__}`).then(m => (m.init(ctx), m)))
+const search = () => (mod ||= import('./search.js').then(m => (m.init(ctx), m)))
 ;(window.requestIdleCallback || setTimeout)(search)
 for (const el of [$('#sw'), $('#mw')]) {
   el.addEventListener('pointerenter', search, { once: true })

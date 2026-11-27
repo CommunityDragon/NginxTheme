@@ -14,6 +14,7 @@
 // Display menu picks how paths read and how many results to draw; "Show all"
 // lifts that cap for one search at a time.
 import { esc, icon, label } from './icons.js'
+import css from './search.css?inline'
 
 const BLOCK = 100 // rows per content-visibility block
 const SET = 20 // blocks per outer block, so the browser only tracks a few hundred boxes
@@ -55,7 +56,7 @@ export function init(c) {
   patch = c.patch
   if (!c.dir) scope = 'g'
   const style = document.createElement('style')
-  style.textContent = __SEARCH_CSS__
+  style.textContent = css
   document.head.append(style)
   ;[q, nq, mw, sr, main] = ['#q', '#nq', '#mw', '#sr', 'main'].map($)
   // the download / indexing progress, in words beside the bar along each field
@@ -240,7 +241,7 @@ function load() {
 }
 
 function start() {
-  const w = new Worker(`/.theme/r/worker.js?v=${__V__}`)
+  const w = new Worker(new URL('./worker.js', import.meta.url))
   w.onmessage = ({ data: m }) => {
     if (m.t === 'r') {
       if (m.id === seq) show(m)
