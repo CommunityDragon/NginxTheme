@@ -13,8 +13,10 @@
 .ru .sp>img.art{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(1.02);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .ru .sp:hover>img.art{transform:scale(1.07)}
 .ru .sp::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.86),rgba(0,0,0,.55) 55%,rgba(0,0,0,.2)),linear-gradient(0deg,color-mix(in srgb,var(--gc) 38%,transparent),transparent 60%)}
-.ru .sp .k{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.75)}
-.ru .sp .k i{width:8px;height:8px;border-radius:50%;background:var(--gc);box-shadow:0 0 0 0 var(--gc);animation:rup 2s infinite}
+.ru .sp .k{display:flex;align-items:center;font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.ru .sp .k span{flex:none;white-space:nowrap}
+.ru .sp .k .kn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ru .sp .k i{flex:none;margin-right:8px;width:8px;height:8px;border-radius:50%;background:var(--gc);box-shadow:0 0 0 0 var(--gc);animation:rup 2s infinite}
 @keyframes rup{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.ru .sp .k i{animation:none}.ru .sp>img.art{transition:none}}
 .ru .sp h3{margin:10px 0 0;font-size:34px;line-height:1.05;font-weight:750;letter-spacing:-.035em}

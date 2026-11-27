@@ -283,9 +283,12 @@ function Spot({ x, l, pend }: { x: It; l: string; pend?: boolean }) {
     <a class="sp" href={x.href} style={`--gc:${G[x.k]}`} data-g={x.k}>
       {img && <img class="art" src={img} alt="" />}
       <div>
+        {/* one line: the game's name (also in the heading) gives way first, with an ellipsis */}
         <div class="k">
           <i />
-          {t("land.spLatest")} · {name(x.k)} · {ago(x.ts, l)}
+          <span>{t("land.spLatest")}&nbsp;·&nbsp;</span>
+          <span class="kn">{name(x.k)}</span>
+          <span>&nbsp;·&nbsp;{ago(x.ts, l)}</span>
         </div>
         <h3>{t("land.spHead", { g: short(x.k), t: x.t })}</h3>
         <p>{x.s}</p>
