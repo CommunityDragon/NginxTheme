@@ -35,6 +35,9 @@ html:not(.dark) .rsel .rh b{color:color-mix(in srgb,var(--sc) 60%,#000)}
   .rst{gap:0}
   .rst button{font-size:10.5px;letter-spacing:-.02em}
 }
+/* the narrowest phones: five equal columns cut the longer names ("Dominat…"), so each column takes its
+   name's width and the room left is shared out (stretched auto tracks), reaching into the card's padding */
+@media (max-width:359px){.rst{grid-template-columns:repeat(5,minmax(0,auto));margin:0 -6px}.rst button{padding-inline:0;font-size:10px}}
 /* touch: the 36px runes reach 4px further to tap (44px; the rows keep 8px between them) */
 @media (pointer:coarse){
   .rn{position:relative}

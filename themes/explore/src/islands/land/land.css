@@ -159,6 +159,10 @@ html:not(.dark) :is(.tile,.cg a):hover{background:#fff;box-shadow:var(--edge)}
 }
 /* the narrowest phones: LoR's "6.x" label at its own width (LoL's year keeps 44px) and closer columns fit the whole range */
 @media (max-width:359px){.tl summary{gap:8px}.tl summary b.num{width:auto}}
+/* narrower still the range whole beats the patch count (opening the season lists them): first for the
+   x-labelled games (b.num), whose ranges (LoR's "6.01.16 – 6.12") run wider than League's, then for all */
+@media (max-width:319px){.tl summary:has(>b.num)>.nn{display:none}.tl summary:has(>b.num)>.chev{margin-left:auto}}
+@media (max-width:299px){.tl .nn{display:none}.tl .chev{margin-left:auto}}
 /* before a first digest (nothing cached): the blocks drawn with bars where its values go, each in
    a box of the real text's size (so it is as tall as the line it stands for), about as wide (A2-n7);
    what arrives is a new element and fades in (.in, a real tile or season, TFT's set group) instead
