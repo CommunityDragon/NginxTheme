@@ -71,6 +71,8 @@
   "opens": "Deschide {p}",
   "loading": "Se citește {f}…",
   "missing": "Nu s-a exportat niciun .bin.json pentru {f}.",
+  "absent": "{f} nu se află în acest folder.",
+  "openFolder": "Deschide folderul",
   "failed": "Nu s-a putut citi {f}.",
   "download": "Descarcă {f}",
   "cut": "Se afișează primii {n} KB. Deschide .bin.json pentru restul."

@@ -53,6 +53,8 @@
   "opens": "Mở {p}",
   "loading": "Đang đọc {f}…",
   "missing": "Không có .bin.json nào được xuất cho {f}.",
+  "absent": "{f} không có trong thư mục này.",
+  "openFolder": "Mở thư mục",
   "failed": "Không đọc được {f}.",
   "download": "Tải xuống {f}",
   "cut": "Đang hiện {n} KB đầu tiên. Mở .bin.json để xem phần còn lại."

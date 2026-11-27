@@ -62,6 +62,8 @@
   "opens": "Opens {p}",
   "loading": "Reading {f}…",
   "missing": "No .bin.json was exported for {f}.",
+  "absent": "{f} isn't in this folder.",
+  "openFolder": "Open the folder",
   "failed": "Couldn't read {f}.",
   "download": "Download {f}",
   "cut": "Showing the first {n} KB. Open .bin.json for the rest."

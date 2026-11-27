@@ -53,6 +53,8 @@
   "opens": "打开 {p}",
   "loading": "正在读取 {f}…",
   "missing": "未为 {f} 导出 .bin.json。",
+  "absent": "此文件夹中没有 {f}。",
+  "openFolder": "打开文件夹",
   "failed": "无法读取 {f}。",
   "download": "下载 {f}",
   "cut": "仅显示前{n} KB。打开 .bin.json 查看其余内容。"

@@ -118,7 +118,17 @@ export default async function mount(ctx: IslandCtx) {
   const res = jurl.origin === location.origin ? await fetchJson(jurl.href) : 0;
   if (typeof res === "number") {
     bar.hidden = true;
-    tree.innerHTML = `<div class="empty">${esc(t(res === 404 ? "missing" : "failed", { f: res === 404 ? file : jfile }))}<br><a class="btn" style="margin-top:14px" href="${esc(burl)}" download>${ic("download", "sm")}${esc(t("download", { f: file }))}</a></div>`;
+    // no .bin.json: when the .bin itself is not in the folder either (a mistyped ?bin=, a file gone
+    // in this patch), say so and lead back to the folder rather than offer a download that 404s
+    const gone =
+      res === 404 &&
+      (await fetch(burl, { method: "HEAD" }).then(
+        (r) => r.status === 404,
+        () => false,
+      ));
+    tree.innerHTML = gone
+      ? `<div class="empty">${esc(t("absent", { f: file }))}<br><a class="btn" style="margin-top:14px" href="${esc(location.pathname)}">${ic("folder", "sm")}${esc(t("openFolder"))}</a></div>`
+      : `<div class="empty">${esc(t(res === 404 ? "missing" : "failed", { f: res === 404 ? file : jfile }))}<br><a class="btn" style="margin-top:14px" href="${esc(burl)}" download>${ic("download", "sm")}${esc(t("download", { f: file }))}</a></div>`;
     return;
   }
   const D = res;

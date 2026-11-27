@@ -71,6 +71,8 @@
   "opens": "Ouvre {p}",
   "loading": "Lecture de {f}…",
   "missing": "Aucun .bin.json n’a été exporté pour {f}.",
+  "absent": "{f} n'est pas dans ce dossier.",
+  "openFolder": "Ouvrir le dossier",
   "failed": "Impossible de lire {f}.",
   "download": "Télécharger {f}",
   "cut": "Affichage des {n} premiers Ko. Ouvrez le .bin.json pour voir la suite."

@@ -80,6 +80,8 @@
   "opens": "Otwiera {p}",
   "loading": "Wczytywanie {f}…",
   "missing": "Dla {f} nie wyeksportowano pliku .bin.json.",
+  "absent": "Pliku {f} nie ma w tym folderze.",
+  "openFolder": "Otwórz folder",
   "failed": "Nie udało się odczytać {f}.",
   "download": "Pobierz {f}",
   "cut": "Wyświetlono pierwsze {n} KB. Resztę znajdziesz w pliku .bin.json."

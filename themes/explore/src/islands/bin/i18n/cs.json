@@ -80,6 +80,8 @@
   "opens": "Otevře {p}",
   "loading": "Načítání souboru {f}…",
   "missing": "Pro {f} nebyl exportován žádný soubor .bin.json.",
+  "absent": "{f} v této složce není.",
+  "openFolder": "Otevřít složku",
   "failed": "Soubor {f} se nepodařilo přečíst.",
   "download": "Stáhnout {f}",
   "cut": "Zobrazuje se prvních {n} kB. Zbytek najdeš v .bin.json."

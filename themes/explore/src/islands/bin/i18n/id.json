@@ -53,6 +53,8 @@
   "opens": "Membuka {p}",
   "loading": "Membaca {f}…",
   "missing": "Tidak ada .bin.json yang diekspor untuk {f}.",
+  "absent": "{f} tidak ada di folder ini.",
+  "openFolder": "Buka folder",
   "failed": "Gagal membaca {f}.",
   "download": "Unduh {f}",
   "cut": "Menampilkan {n} KB pertama. Buka .bin.json untuk sisanya."

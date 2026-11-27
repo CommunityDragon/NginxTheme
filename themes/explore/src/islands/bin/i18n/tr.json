@@ -62,6 +62,8 @@
   "opens": "{p} dosyasını açar",
   "loading": "{f} okunuyor…",
   "missing": "{f} için .bin.json dışa aktarılmadı.",
+  "absent": "{f} bu klasörde yok.",
+  "openFolder": "Klasörü aç",
   "failed": "{f} okunamadı.",
   "download": "{f} dosyasını indir",
   "cut": "İlk {n} KB gösteriliyor. Geri kalanı için .bin.json dosyasını aç."

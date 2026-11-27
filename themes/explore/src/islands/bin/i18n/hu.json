@@ -62,6 +62,8 @@
   "opens": "Megnyitja: {p}",
   "loading": "{f} beolvasása…",
   "missing": "Ehhez nem készült .bin.json: {f}.",
+  "absent": "A(z) {f} nincs ebben a mappában.",
+  "openFolder": "Mappa megnyitása",
   "failed": "Nem sikerült beolvasni: {f}.",
   "download": "{f} letöltése",
   "cut": "Az első {n} KB látható. A többihez nyisd meg a .bin.json fájlt."

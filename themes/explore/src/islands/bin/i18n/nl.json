@@ -62,6 +62,8 @@
   "opens": "Opent {p}",
   "loading": "{f} lezen…",
   "missing": "Er is geen .bin.json geëxporteerd voor {f}.",
+  "absent": "{f} staat niet in deze map.",
+  "openFolder": "Map openen",
   "failed": "Kan {f} niet lezen.",
   "download": "{f} downloaden",
   "cut": "De eerste {n} KB worden getoond. Open de .bin.json voor de rest."

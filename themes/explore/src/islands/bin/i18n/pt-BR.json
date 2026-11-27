@@ -71,6 +71,8 @@
   "opens": "Abre {p}",
   "loading": "Lendo {f}…",
   "missing": "Nenhum .bin.json foi exportado para {f}.",
+  "absent": "{f} não está nesta pasta.",
+  "openFolder": "Abrir a pasta",
   "failed": "Não foi possível ler {f}.",
   "download": "Baixar {f}",
   "cut": "Mostrando os primeiros {n} KB. Abra o .bin.json para ver o resto."

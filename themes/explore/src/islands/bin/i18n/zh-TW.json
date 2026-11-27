@@ -53,6 +53,8 @@
   "opens": "開啟 {p}",
   "loading": "正在讀取 {f}…",
   "missing": "{f} 沒有匯出 .bin.json。",
+  "absent": "此資料夾中沒有 {f}。",
+  "openFolder": "開啟資料夾",
   "failed": "無法讀取 {f}。",
   "download": "下載 {f}",
   "cut": "只顯示前 {n} KB。完整內容請開啟 .bin.json。"
