@@ -19,7 +19,7 @@ html.js:not(.p-noart).pt-game .homegrid{margin-top:0}
 /* a game with a few export folders: its popular folders under the one row of tiles, groups side by side */
 .homegrid.root.few{grid-template-rows:auto 1fr;grid-template-areas:"b a" "c a"}
 .root.few .ga-c{margin-top:38px}
-.root.few .ga-c .idx{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px 40px}
+.root.few .ga-c .idx{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:18px 40px}
 .pick header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:12px}
 .pick h2{display:flex;align-items:baseline;gap:12px;margin:0}
 .pick h2 small{color:var(--muted);font-size:13px;font-weight:550;letter-spacing:0}
