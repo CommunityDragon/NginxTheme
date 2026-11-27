@@ -43,7 +43,7 @@ case $name in
     LIVE=/srv/storage/raw/.theme HOST=raw.communitydragon.org ASSETS=r PREFIX=raw-ci
     PAGES="nginx-before.html nginx-after.html"
     SERVED="/ /latest/"
-    MARK_IN=nginx-after.html MARK_RE='r/search[.A-Za-z0-9_-]*\.js(\?v=[0-9a-f]+)?'
+    MARK_IN=nginx-after.html MARK_RE='r/search\.[A-Za-z0-9_-]+\.js'
     ;;
   *) die "$usage" ;;
 esac
@@ -118,9 +118,8 @@ for u in $SERVED; do
   [[ $body == *"/.theme/$mark"* ]] || die "$u at the origin does not load /.theme/$mark"
 done
 for p in $PAGES; do origin "/.theme/$p" > /dev/null; done
-file=${mark%%\?*}
 got=$(origin "/.theme/$mark" | sha256sum | cut -d' ' -f1)
-[ "$got" = "$(sha256sum "$file" | cut -d' ' -f1)" ] || die "nginx serves a different /.theme/$file"
+[ "$got" = "$(sha256sum "$mark" | cut -d' ' -f1)" ] || die "nginx serves a different /.theme/$mark"
 echo "origin serves the $name build ($mark)"
 
 if [ -n "$unchanged" ]; then

@@ -116,10 +116,10 @@ jobs:
           # <host> <dist> <page> <regex>: the build's script reference, fetched through Cloudflare
           check() {
             ref=$(grep -oE "$4" "$2/$3" | head -1)
-            want=$(sha256sum "$2/${ref%%\?*}" | cut -d' ' -f1)
+            want=$(sha256sum "$2/$ref" | cut -d' ' -f1)
             got=$(curl -fsS "https://$1/.theme/$ref" | sha256sum | cut -d' ' -f1) || got=unreachable
             if [ "$got" = "$want" ]; then echo "$1 serves $ref"
             else echo "::warning::$1/.theme/$ref: $got (the origin check passed; Cloudflare may be blocking the runner)"; fi
           }
           check explore.communitydragon.org explore/dist nginx-before.html 'v5/core\.[A-Za-z0-9_-]+\.js'
-          check raw.communitydragon.org raw/dist nginx-after.html 'r/search[.A-Za-z0-9_-]*\.js(\?v=[0-9a-f]+)?'
+          check raw.communitydragon.org raw/dist nginx-after.html 'r/search\.[A-Za-z0-9_-]+\.js'
