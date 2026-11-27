@@ -1,0 +1,90 @@
+/* Per-language typography. Not part of main.css: the build (scripts/theme-plugin.ts) puts into each
+   language's blocking dictionary the rules whose :lang() matches it (rules without :lang() go to every
+   language), and boot/i18n.ts adds them as a <style> before <body> is parsed. English pages carry
+   none of it. :lang(zh) matches zh-CN and zh-TW. Plain rules only, no at-rules or nesting. */
+
+/* menu descriptions come with the lazy dictionary: hidden until it is merged (boot/i18n.ts adds
+   .xl, core/islands.ts drops it), so they never flash in English */
+.xl :is(#ppop, #lpop) small {
+  visibility: hidden;
+}
+
+/* Han, kana, Hangul and Thai: no tracking (the Latin-tuned values squeeze or space them out), on
+   the tracked elements that hold text in the language: the UI's own strings and Riot's localized
+   names. The :lang() is on the element itself, so one that carries English game data (lang=en,
+   as champion/runes set it) keeps its tracking, as do the Latin-only ones (logo, numbers, file
+   names), which are not listed. */
+:is(
+    .brand .ht,
+    .fh,
+    .gamerow b,
+    #mm h3,
+    #sheet h2,
+    .homegrid h2,
+    .pick h3,
+    .tile b,
+    .ru h2,
+    .ru .sp .k,
+    .ru .sp h3,
+    .ru .fi.day,
+    .ru .fb b,
+    .np .pt b,
+    .np .cd small.lt,
+    .doc h1,
+    .doc h2,
+    .cdnhead h2,
+    .champ .nm,
+    .rst button,
+    .emt
+  ):is(:lang(ja), :lang(ko), :lang(zh), :lang(th)) {
+  letter-spacing: 0 !important;
+}
+
+/* the theme's Latin faces first (Inter, else the system UI font, as main.css), then each language's
+   own fonts: Latin runs keep the system Latin face (not the CJK fonts' Latin glyphs), and Han gets
+   Japanese, Simplified or Traditional shapes, as the system UI fonts have no Han to pick first.
+   Japanese and Chinese break lines by the strict kinsoku rules, Korean between words. */
+body:lang(ja) {
+  font-family:
+    Inter, ui-sans-serif, system-ui, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI",
+    "Yu Gothic", Meiryo, "Noto Sans JP", sans-serif;
+  line-break: strict;
+}
+body:lang(zh-CN) {
+  font-family:
+    Inter, ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei",
+    "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  line-break: strict;
+}
+body:lang(zh-TW) {
+  font-family:
+    Inter, ui-sans-serif, system-ui, "PingFang TC", "Microsoft JhengHei UI", "Microsoft JhengHei",
+    "Noto Sans TC", "Noto Sans CJK TC", sans-serif;
+  line-break: strict;
+}
+body:lang(ko) {
+  font-family:
+    Inter, ui-sans-serif, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR",
+    "Noto Sans CJK KR", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+body:lang(th) {
+  font-family: Inter, ui-sans-serif, system-ui, "Leelawadee UI", "Noto Sans Thai", sans-serif;
+}
+
+/* stacked marks above and below (Thai, Vietnamese) need room in the tight display headings */
+:lang(th) :is(.brand .ht, .hero.home .brand .ht, .doc h1, .ru .sp h3, .champ .nm) {
+  line-height: 1.35;
+}
+:lang(vi) :is(.brand .ht, .hero.home .brand .ht, .doc h1, .ru .sp h3, .champ .nm) {
+  line-height: 1.2;
+}
+
+/* Cyrillic and Greek are wider and set tighter already: half the display tracking */
+:is(:lang(ru), :lang(el)) :is(.brand .ht, .doc h1, .ru .sp h3) {
+  letter-spacing: -0.02em;
+}
+:is(:lang(ru), :lang(el)) .hero.home .brand .ht {
+  letter-spacing: -0.025em;
+}

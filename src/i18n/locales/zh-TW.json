@@ -1,0 +1,550 @@
+{
+  "hero": {
+    "headline": "自 2017 年起持續囤積\nRiot Games 的遊戲資料",
+    "hub": "我們能讀取的每款 Riot 遊戲，每個版本的所有檔案，皆已解包、轉換，並可直接連結。",
+    "lol": "《英雄聯盟》每個版本的所有檔案，皆已解包、轉換，並可直接連結。",
+    "tft": "《聯盟戰棋》獨立用戶端的所有檔案，皆已解包，並可直接連結。",
+    "val": "《VALORANT》用戶端的所有檔案，皆已解包，並可直接連結。",
+    "2xko": "《2XKO》用戶端的所有檔案，皆已解包，並可直接連結。",
+    "lor": "《符文大地傳說》用戶端的所有檔案，皆已解包，並可直接連結。",
+    "follow": "在 GitHub 上追蹤",
+    "discord": "加入 Discord",
+    "until": "在那之前：",
+    "tftOld": "英雄聯盟用戶端中的聯盟戰棋檔案"
+  },
+  "navbar": {
+    "home": "首頁",
+    "projects": "專案",
+    "links": "連結",
+    "projectsMenu": {
+      "raw": {
+        "title": "RAW",
+        "description": "從《英雄聯盟》用戶端（LCU）與遊戲本體擷取的所有原始資源"
+      },
+      "cdn": {
+        "title": "CDN",
+        "description": "以簡短、固定的網址提供 Riot 靜態資料與資源的 CDN"
+      },
+      "universe": {
+        "title": "Universe",
+        "description": "依年份封存的 Riot 活動頁面與資源"
+      },
+      "binViewer": {
+        "title": ".BIN Viewer",
+        "description": "用來尋找、檢視和閱讀 Riot .bin 檔案的工具"
+      },
+      "cdtb": {
+        "title": "CDTB",
+        "description": "用來處理遊戲檔案、匯出 Riot Games 檔案的工具箱"
+      },
+      "hashes": {
+        "title": "雜湊",
+        "description": "收錄 Riot Games 所有已知檔案雜湊值的儲存庫"
+      }
+    },
+    "linksMenu": {
+      "awesomeList": {
+        "title": "Awesome List",
+        "description": "可搭配《英雄聯盟》API 使用的工具與資源清單"
+      },
+      "github": {
+        "title": "GitHub",
+        "description": "我們的 GitHub 頁面，收錄所有儲存庫和工具"
+      },
+      "docs": {
+        "title": "文件",
+        "description": "關於 Riot 遊戲資料及相關工具的說明文件"
+      },
+      "blog": {
+        "title": "部落格",
+        "description": "發布 CommunityDragon 最新消息的部落格"
+      },
+      "discord": {
+        "title": "Discord",
+        "description": "我們社群的 Discord 伺服器，歡迎加入一起討論或提問"
+      },
+      "patreon": {
+        "title": "Patreon",
+        "description": "如果你想支持我們，歡迎前往我們的 Patreon。任何幫助我們都非常感謝"
+      }
+    },
+    "supportUs": "支持我們",
+    "menu": "選單",
+    "closeMenu": "關閉選單",
+    "thisPage": "本頁"
+  },
+  "search": {
+    "label": "搜尋",
+    "loading": "正在載入…",
+    "game": "搜尋英雄聯盟檔案，例如 ahri.bin",
+    "in": "在 {scope} 中搜尋",
+    "ctrlK": "Ctrl K",
+    "loadFail": "無法載入搜尋。請檢查網路連線後再試一次。"
+  },
+  "fileExplorer": {
+    "name": "名稱",
+    "size": "大小",
+    "modified": "修改日期"
+  },
+  "settings": {
+    "title": "設定",
+    "language": {
+      "title": "語言"
+    },
+    "saved": "設定會儲存在此瀏覽器中，變更立即生效。",
+    "theme": "主題",
+    "density": "顯示密度",
+    "comfortable": "舒適",
+    "compact": "緊密",
+    "art": "頁首插圖",
+    "artDesc": "在頁首背景顯示插圖。",
+    "close": "關閉設定",
+    "reset": "重設為預設值",
+    "reload": "切換語言時，頁面會重新載入。"
+  },
+  "games": {
+    "lol": "英雄聯盟",
+    "tft": "聯盟戰棋",
+    "val": "VALORANT",
+    "2xko": "2XKO",
+    "lor": "符文大地傳說",
+    "live": "正式版",
+    "soon": "即將推出",
+    "label": "遊戲",
+    "onPbe": "PBE",
+    "liveTile": "正式版",
+    "tftLol": "英雄聯盟用戶端內",
+    "lolShort": "英雄聯盟",
+    "tftShort": "聯盟戰棋",
+    "valShort": "VALORANT",
+    "2xkoShort": "2XKO",
+    "lorShort": "符文大地"
+  },
+  "list": {
+    "parent": "上層資料夾",
+    "filter": "篩選此資料夾",
+    "nFolders": {
+      "other": "{n} 個資料夾"
+    },
+    "nFiles": {
+      "other": "{n} 個檔案"
+    },
+    "both": "{a}，{b}",
+    "of": "{n} / {total}",
+    "copy": "複製網址",
+    "openJson": "以 JSON 開啟",
+    "copied": "已複製",
+    "empty": "此資料夾中沒有符合的項目。",
+    "root": "所有版本",
+    "path": "路徑",
+    "units": {
+      "B": "B",
+      "KiB": "KiB",
+      "MiB": "MiB",
+      "GiB": "GiB",
+      "TiB": "TiB"
+    }
+  },
+  "home": {
+    "channels": "版本通道",
+    "files": "所有資料夾"
+  },
+  "land": {
+    "popular": "熱門檔案",
+    "recent": "最近更新",
+    "recentLead": "《英雄聯盟》、《聯盟戰棋》、《VALORANT》、《2XKO》和《符文大地傳說》的新版本、PBE 組建與用戶端更新，從新到舊排列。",
+    "updated": "{ago}更新",
+    "fPbe": "PBE 已更新",
+    "fLive": "{v} 版已上線",
+    "fOld": "{v} 版已推出",
+    "fOldMeta": "{next} 版推出後凍結 · 共上線 {n}",
+    "fAdded": "新增 {v}",
+    "fAddedN": {
+      "other": "{n} 個舊版本，稍後匯出 · 發布日期未知"
+    },
+    "season": "第 {n} 賽季",
+    "earlier": "更早的賽季",
+    "earlierV": "較早版本",
+    "noDate": "日期不明",
+    "patches": {
+      "other": "{n} 個版本"
+    },
+    "checkedAgo": "更新程式上次檢查新版本是在 {ago}。",
+    "opened": "最近開啟",
+    "recentNone": "你開啟過的資料夾會顯示在這裡。",
+    "pinsNone": "在檔案或資料夾的詳細資料面板中釘選，就會保留在這裡。",
+    "yours": "你的捷徑",
+    "gChamps": "英雄與造型",
+    "gItems": "道具、符文與召喚師技能",
+    "gProfile": "個人資料與收藏",
+    "gModes": "地圖與模式",
+    "gTft": "聯盟戰棋",
+    "gText": "文字、語音與檔案清單",
+    "versions": "版本",
+    "liveOnly": "只匯出了正式版用戶端，因此沒有測試伺服器通道。",
+    "noExport": "尚未匯出任何內容。第一個版本發布後會顯示在這裡。",
+    "notYet": "尚未發布",
+    "gAgents": "特務",
+    "gWeapons": "武器與造型",
+    "gFiles": "文字與檔案清單",
+    "gFighters": "英雄與招式",
+    "gStages": "場景與模式",
+    "gLooks": "頭像、商店與選單",
+    "gCards": "卡牌與卡圖",
+    "gBoards": "盤面與風格裝飾",
+    "gWorld": "區域與故事",
+    "gSet": "S{n} 棋組",
+    "gCosmetics": "聯盟棋手與表情",
+    "gUi": "介面",
+    "gLolTft": "英雄聯盟用戶端中的聯盟戰棋資料",
+    "fBuild": "組建 {b}",
+    "fUpd": "{v} 版已更新",
+    "fCount": "{f} · {i}",
+    "nImages": {
+      "other": "{n} 張圖片"
+    },
+    "fNew": "新",
+    "newChamps": "新增",
+    "spLatest": "最新",
+    "spFilesN": {
+      "other": "檔案"
+    },
+    "spBytes": "已解包",
+    "spImagesN": {
+      "other": "已轉換圖片"
+    },
+    "spTook": "匯出耗時",
+    "spOpen": "瀏覽檔案",
+    "today": "今天",
+    "yesterday": "昨天",
+    "thisWeek": "本週",
+    "more": "顯示較舊的版本",
+    "less": "顯示較少",
+    "next": "下一個版本",
+    "nextLead": "根據各遊戲近期版本的上線時間，推算下一次更新的時間。",
+    "noEst": "尚無預估",
+    "npNone": "尚未儲存任何版本。第四個版本出現後才會開始倒數。",
+    "npOne": "已上線 {t} · 目前唯一的《{g}》版本",
+    "npUndated": "已上線 {t} · 更早的《{g}》版本沒有發布日期",
+    "npFew": "已上線 {t} · 《{g}》版本還太少，無法預估",
+    "npUnknown": "尚不確定",
+    "npLate": "逾期",
+    "npWas": "原預計 {d}",
+    "npExp": "預計 {d}",
+    "npExpPm": "預計 {d}，± {pm}",
+    "npEvery": "約每 {n}更新一次",
+    "npHow": {
+      "other": "每項預估都是該遊戲最近 {n} 個版本間隔的加權平均，越新的版本權重越高。"
+    },
+    "spHead": "{g} {t}",
+    "c": {
+      "itemIcons": "道具圖示",
+      "augments": "競技場增幅裝置",
+      "legends": "聯盟棋手",
+      "portraits": "全身立繪",
+      "killfeed": "擊殺訊息圖示",
+      "minimap": "小地圖圖示",
+      "guns": "槍枝",
+      "melee": "近戰武器",
+      "buddies": "吊飾",
+      "finishers": "終結特效",
+      "cards": "玩家卡面",
+      "borders": "等級飾框",
+      "ranks": "牌階圖示",
+      "champions": "英雄",
+      "taunts": "嘲諷",
+      "expressions": "表情",
+      "stages": "場景",
+      "rulesets": "規則組",
+      "teaching": "教學對戰",
+      "avatars": "頭像",
+      "store": "商店",
+      "themes": "選單主題",
+      "cardArt": "卡圖",
+      "atlases": "按系列分類的卡圖",
+      "levelUps": "升級動畫",
+      "spells": "法術特效",
+      "boards": "盤面",
+      "cardBacks": "卡背",
+      "guardians": "守護精靈",
+      "regions": "區域",
+      "comics": "漫畫",
+      "videos": "影片",
+      "localization": "在地化",
+      "traits": "特性",
+      "charms": "護符",
+      "shared": "共用",
+      "thumbnails": "縮圖",
+      "emotes": "表情",
+      "profileIcons": "頭像",
+      "playerIcons": "玩家頭像",
+      "features": "所有遊戲功能",
+      "icons": "圖示",
+      "rarity": "稀有度寶石"
+    }
+  },
+  "tools": {
+    "bin": "BIN 檢視器",
+    "binDesc": "閱讀 .bin 屬性檔，並跳至其使用的資源。",
+    "cdn": "CDN",
+    "cdnDesc": "英雄圖像、圖示與資料的短網址。",
+    "docs": "文件",
+    "docsDesc": "資料夾、版本與雜湊名稱的運作方式。",
+    "hashes": "雜湊",
+    "hashesDesc": "協助為仍是雜湊值的檔案命名。",
+    "champion": "英雄",
+    "runes": "符文",
+    "emblem": "牌階徽章",
+    "tftplan": "隊伍規劃器"
+  },
+  "footer": {
+    "blurb": "Riot 遊戲的檔案，自 2017 年起解包並提供直接連結。由志工打造並維運。",
+    "tools": "工具",
+    "community": "社群",
+    "legal": "CommunityDragon 是依據 Riot Games 的{link}政策，使用 Riot Games 擁有的資源所建立。Riot Games 並未背書或贊助本專案。",
+    "legalLink": "「Legal Jibber Jabber」"
+  },
+  "notice": {
+    "title": "公告",
+    "text": "我們目前的伺服器已運作很長一段時間，設備逐漸老舊，硬碟也開始故障。我們正在升級伺服器硬體，但這也會增加我們的成本。",
+    "text2": "CommunityDragon 一直以來主要由我們自掏腰包營運。如果你能為這次升級提供一些資金支持，我們將不勝感激。",
+    "cta": "在 Patreon 上支持我們",
+    "dismiss": "兩週內不再顯示"
+  },
+  "theme": {
+    "toggle": "切換主題",
+    "system": "跟隨系統",
+    "light": "淺色",
+    "dark": "深色"
+  },
+  "side": {
+    "label": "導覽",
+    "location": "位置",
+    "recent": "最近",
+    "more": {
+      "other": "還有 {n} 個"
+    }
+  },
+  "views": {
+    "bin": "不必安裝任何程式，就能閱讀《英雄聯盟》的 .bin 屬性檔。",
+    "cdn": "英雄圖像、圖示與資料的簡短固定網址。",
+    "docs": "RAW 的目錄結構，以及如何連結到其中的檔案。",
+    "champion": "每位英雄的造型、技能和語音，讀取自此版本的遊戲資料。",
+    "runes": "所有符文路線及其符文，讀取自此版本的遊戲資料。",
+    "emblem": "此資料夾中的牌階徽章，並排顯示。",
+    "tftplan": "用此賽季的單位規劃隊伍，查看會啟動哪些特性。"
+  },
+  "details": {
+    "folder": "此資料夾",
+    "file": "檔案",
+    "pin": "釘選",
+    "close": "關閉面板",
+    "open": "開啟原始檔案",
+    "and": "{a}和 {b}",
+    "updated": "{t}更新。",
+    "modified": "{t}修改。",
+    "sum": "{items}。",
+    "sumSize": "{items}，共 {size}。",
+    "fileSum": "{type}，{size}。",
+    "sentences": "{a}{b}",
+    "hint": "選取檔案即可預覽並複製連結。",
+    "link": "連結",
+    "latest": "永遠最新",
+    "patch": "此版本（{v}）",
+    "latestHint": "跟隨最新版本，因此檔案可能會變動。",
+    "patchHint": "下一個版本推出後，仍會指向這個確切的版本。",
+    "cdn": "CDN 上也有",
+    "details": "詳細資料",
+    "download": "下載",
+    "bin": "在 BIN 檢視器中開啟",
+    "objectsN": {
+      "other": "此屬性檔中的物件數"
+    },
+    "nopv": "此檔案類型無法預覽",
+    "image": "{x} 圖片",
+    "audio": "{x} 音訊",
+    "video": "{x} 影片",
+    "font": "{x} 字型",
+    "prop": "屬性檔",
+    "typed": "{x} 檔案"
+  },
+  "grid": {
+    "view": "檢視",
+    "list": "清單",
+    "grid": "格狀",
+    "panel": "切換詳細資料面板",
+    "folder": "資料夾"
+  },
+  "pins": {
+    "title": "已釘選",
+    "on": "已釘選",
+    "off": "已取消釘選"
+  },
+  "champion": {
+    "files": "檔案",
+    "err": "無法載入 {f}（{s}）。",
+    "plain": "開啟一般資料夾清單",
+    "title": "英雄",
+    "sub": {
+      "other": "{n} 位英雄，讀取自 champion-summary.json"
+    },
+    "filter": "篩選英雄",
+    "none": "沒有符合的英雄。",
+    "pick": "選擇一位英雄，即可查看造型、技能和語音。",
+    "summary": "{title}。{roles}。",
+    "skins": "造型 {n}/{total}",
+    "skinsDir": "造型",
+    "abil": "技能",
+    "stats": "數值",
+    "voice": "語音",
+    "dmg": "傷害型",
+    "tough": "堅韌型",
+    "cc": "控制型",
+    "mob": "機動型",
+    "util": "增益型",
+    "diff": "難度",
+    "vPick": "選角",
+    "vBan": "禁角",
+    "vSfx": "音效",
+    "play": "播放",
+    "role": {
+      "assassin": "刺客",
+      "fighter": "鬥士",
+      "mage": "法師",
+      "marksman": "射手",
+      "support": "輔助",
+      "tank": "坦克"
+    }
+  },
+  "runes": {
+    "title": "符文",
+    "sub": "符文系，讀取自 perkstyles.json"
+  },
+  "emblem": {
+    "title": "牌階徽章",
+    "sub": {
+      "other": "此資料夾中有 {n} 個牌階"
+    },
+    "wings": "動態翅膀，來自 videos/ranked/",
+    "none": "此資料夾中沒有徽章圖片。",
+    "tier": {
+      "iron": "鐵牌",
+      "bronze": "銅牌",
+      "silver": "銀牌",
+      "gold": "金牌",
+      "platinum": "白金",
+      "emerald": "翡翠",
+      "diamond": "鑽石",
+      "master": "大師",
+      "grandmaster": "宗師",
+      "challenger": "菁英"
+    }
+  },
+  "tftplan": {
+    "title": "隊伍規劃器",
+    "sub": "S{n} 棋組的單位與特性，讀取自 {f}",
+    "all": "全部",
+    "count": "{n} / 10 個單位",
+    "clear": "清除",
+    "full": "一支隊伍最多 10 個單位",
+    "hint": "選擇單位，查看會啟動哪些特性。",
+    "off": "未啟動",
+    "gold": {
+      "other": "{n} 費"
+    },
+    "tip": "{name}，{cost}。{traits}",
+    "style": {
+      "1": "銅級",
+      "3": "銀級",
+      "4": "獨特",
+      "5": "金級",
+      "6": "稜鏡級"
+    }
+  },
+  "palette": {
+    "label": "搜尋檔案",
+    "placeholder": "搜尋檔案和資料夾",
+    "folder": "此資料夾",
+    "patch": "整個版本",
+    "noFolder": "此資料夾不在檔案清單中，因此改為搜尋整個版本。",
+    "prep": "正在準備搜尋…",
+    "dl": "正在下載檔案清單…",
+    "dlPct": "正在下載檔案清單… {pct}",
+    "dlHint": "每個版本只需下載一次，之後清單會保存在此裝置上。",
+    "dlFolder": "清單中此資料夾的部分一送達，就會顯示其中的結果。",
+    "partial": "目前顯示已建立索引的檔案",
+    "nResults": {
+      "other": "{n} 個結果"
+    },
+    "nMore": {
+      "other": "{n}+ 個結果"
+    },
+    "empty": "沒有符合「{q}」的檔案。",
+    "emptyHint": "試試部分名稱、champions/ahri 這類路徑，或 *.ogg 這類萬用字元",
+    "near": "沒有完全符合的結果，顯示「{q}」的結果",
+    "nearAlso": "同時顯示「{q}」的結果",
+    "folderHint": "只搜尋了此資料夾。檔案可能位於此版本的其他位置。",
+    "recent": "最近搜尋",
+    "opened": "最近開啟",
+    "clear": "清除",
+    "more": "顯示更多",
+    "copy": "複製連結",
+    "copied": "已複製連結",
+    "cancel": "取消",
+    "retry": "重試",
+    "errOffline": "你目前處於離線狀態。搜尋需要先下載一次檔案清單。",
+    "errMissing": "此版本沒有可供搜尋的檔案清單。",
+    "errFailed": "無法載入檔案清單。",
+    "kMove": "移動",
+    "kOpen": "開啟",
+    "kCopy": "複製連結",
+    "kScope": "資料夾或版本",
+    "kClose": "關閉",
+    "kTab": "Tab",
+    "kEsc": "Esc"
+  },
+  "nf": {
+    "title": "此網址沒有內容",
+    "text": "它可能已被移動、在之後的版本中重新命名，或從未存在。最接近的現有資料夾只要點一下就能前往。",
+    "up": "最接近的資料夾",
+    "search": "搜尋 {name}",
+    "address": "要求的網址"
+  },
+  "seo": {
+    "home": "英雄聯盟、聯盟戰棋、VALORANT、2XKO 和符文大地檔案",
+    "nf": "找不到頁面",
+    "cdn": "CDN 連結",
+    "champion": "英雄",
+    "runes": "符文",
+    "emblem": "牌階徽章",
+    "tftplan": "聯盟戰棋棋組資料",
+    "gameLive": "{g} 正式版",
+    "gameCh": "{g} {ch}",
+    "dirCh": "{dir}（{ch}）",
+    "inLatest": "{g}（最新）",
+    "inPbe": "{g}（PBE）",
+    "inPatch": "{g}（版本 {v}）",
+    "dHome": "英雄聯盟、聯盟戰棋、VALORANT、2XKO 和符文大地每個版本的每個檔案，皆從遊戲用戶端解開封裝、轉換為開放格式，並可直接連結。",
+    "dSoon": "{g} 的檔案即將登上 CommunityDragon，資料夾和連結與英雄聯盟相同。",
+    "dRoot": "{g} 每個版本的每個檔案，皆從遊戲用戶端解開封裝、轉換為開放格式，並可直接連結。可瀏覽最新版本、PBE 或任何舊版本。",
+    "dGame": "{game} 中的每個檔案，皆從遊戲用戶端解開封裝、轉換為開放格式，並可直接連結。",
+    "dDir": {
+      "other": "{game} 中的 {dir}：{n} 個檔案和資料夾，皆從遊戲用戶端解開封裝、轉換為開放格式，並可直接連結。"
+    },
+    "dDir0": "{game} 中的 {dir}：皆從遊戲用戶端解開封裝、轉換為開放格式，並可直接連結。",
+    "dPath": {
+      "other": "{dir}：{n} 個檔案和資料夾，皆從遊戲用戶端解開封裝、轉換為開放格式，並可直接連結。"
+    },
+    "dPath0": "{dir}：皆從遊戲用戶端解開封裝、轉換為開放格式，並可直接連結。",
+    "dBin": "{game} 中的 {file}。在瀏覽器中閱讀《英雄聯盟》的 .bin 屬性檔，並跳到其使用的資源。",
+    "v": {
+      "bin": "在瀏覽器中閱讀《英雄聯盟》的 .bin 屬性檔，並跳到其使用的資源。",
+      "cdn": "英雄原畫、圖示和遊戲資料的簡短穩定 URL。",
+      "docs": "原始遊戲檔案的組織方式：資料夾、版本、雜湊檔名，以及如何連結。",
+      "champion": "每位英雄的技能、屬性和原畫，直接讀取自遊戲資料。",
+      "runes": "每個符文的圖示和說明，直接讀取自遊戲資料。",
+      "emblem": "此資料夾中的所有徽章圖示，可預覽和連結。",
+      "tftplan": "來自遊戲資料的聯盟戰棋英雄、特性和道具。"
+    }
+  }
+}

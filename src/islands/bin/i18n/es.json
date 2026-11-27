@@ -2,9 +2,16 @@
   "copyLink": "Copiar enlace del visor",
   "openJson": "Abrir .bin.json",
   "find": "Buscar en el archivo, p. ej. BaseDamage",
-  "of": "{n} de {total} objetos",
-  "obj1": "{n} objeto",
-  "objN": "{n} objetos",
+  "of": {
+    "one": "{n} de {total} objeto",
+    "many": "{n} de {total} de objetos",
+    "other": "{n} de {total} objetos"
+  },
+  "obj": {
+    "one": "{n} objeto",
+    "many": "{n} de objetos",
+    "other": "{n} objetos"
+  },
   "format": "Formato",
   "tree": "Árbol",
   "json": "JSON",
@@ -17,26 +24,54 @@
   "object": "Objeto",
   "copyPath": "Copiar ruta del objeto",
   "path": "Ruta",
-  "fields1": "{type} con 1 campo.",
-  "fieldsN": "{type} con {n} campos.",
+  "fields": {
+    "one": "{type} con {n} campo.",
+    "many": "{type} con {n} de campos.",
+    "other": "{type} con {n} campos."
+  },
+  "fieldsNoType": {
+    "one": "Objeto con {n} campo.",
+    "many": "Objeto con {n} campos.",
+    "other": "Objeto con {n} campos."
+  },
   "assets": "Recursos que usa",
   "hint": "Las rutas de recursos del archivo apuntan a texturas .dds. RAW las sirve como .png, así que los enlaces llevan al archivo convertido.",
   "thisFile": "Este archivo",
   "objects": "Objetos",
-  "inTypes": "{n}, en {t} tipos",
+  "inTypes": {
+    "one": "{n}, en {t} tipo",
+    "many": "{n}, en {t} de tipos",
+    "other": "{n}, en {t} tipos"
+  },
   "unnamed": "Sin nombre",
-  "hashed": "{n} objetos aún tienen nombres en hash",
+  "hashed": {
+    "one": "{n} objeto aún tiene un nombre con hash",
+    "many": "{n} de objetos aún tienen nombres con hash",
+    "other": "{n} objetos aún tienen nombres con hash"
+  },
   "links": "Enlaza a",
   "noLinks": "Ningún otro archivo .bin",
-  "linksN": "{n} archivos .bin más",
-  "list": "lista, {n} elementos",
+  "linksN": {
+    "one": "otro archivo .bin",
+    "many": "otros {n} de archivos .bin",
+    "other": "otros {n} archivos .bin"
+  },
+  "list": {
+    "one": "lista, {n} elemento",
+    "many": "lista, {n} de elementos",
+    "other": "lista, {n} elementos"
+  },
   "map": "mapa",
-  "more": "Mostrar {n} más",
+  "more": {
+    "one": "Mostrar {n} más",
+    "many": "Mostrar {n} más",
+    "other": "Mostrar {n} más"
+  },
   "hash": "Nombre aún desconocido",
   "opens": "Abre {p}",
   "loading": "Leyendo {f}…",
-  "missing": "No se exportó ningún .bin.json para {f}.",
-  "failed": "No se pudo leer {f}.",
+  "missing": "No se ha exportado ningún .bin.json para {f}.",
+  "failed": "No se ha podido leer {f}.",
   "download": "Descargar {f}",
   "cut": "Se muestran los primeros {n} KB. Abre el .bin.json para ver el resto."
 }

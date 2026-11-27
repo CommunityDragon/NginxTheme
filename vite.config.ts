@@ -40,7 +40,9 @@ export default defineConfig(({ mode }) => ({
       input: { core: "src/core/main.ts" },
       output: {
         entryFileNames: "v5/[name].[hash:6].js",
-        chunkFileNames: "v5/[name].[hash:6].js",
+        // 8, not 6: Rollup's hash placeholders cap 6-character hashes at 64 chunks, and every
+        // language adds four (its view words and the bin, cdn and docs island dictionaries)
+        chunkFileNames: "v5/[name].[hash:8].js",
         assetFileNames: "v5/[name].[hash:6][extname]",
       },
     },

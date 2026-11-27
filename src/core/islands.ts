@@ -37,15 +37,21 @@ const name = (p: string) => p.split("/")[2];
 
 const loaded = new Map<string, Promise<void>>();
 // non-English: island-only strings live in a lazy dictionary (CD.X, see theme-plugin.ts), fetched
-// alongside the first island chunk and merged into CD.L before any island mounts
+// as soon as core runs and merged into CD.L before any island mounts. It also holds the menus'
+// descriptions, which the shell keeps hidden (class xl, boot/i18n.ts) until they are translated here.
 let lx: Promise<unknown> | undefined;
 export const lazyDict = (CD: CDGlobal) => {
   if (CD.X && CD.L && !lx)
     lx = import(/* @vite-ignore */ CD.X)
-      .then((m: { default: Record<string, string> }) =>
-        Object.assign(CD.L as object, m.default),
-      )
-      .catch(() => {});
+      .then((m: { default: Record<string, string> }) => {
+        Object.assign(CD.L as object, m.default);
+        for (const id of ["ppop", "lpop"]) {
+          const e = document.getElementById(id);
+          if (e) CD.tr?.(e);
+        }
+      })
+      .catch(() => {})
+      .finally(() => document.documentElement.classList.remove("xl"));
   return lx;
 };
 export function load(n: string, ctx: IslandCtx): Promise<void> {
@@ -75,6 +81,7 @@ export function start(
   toast: (m: string) => void,
 ): void {
   const base = { CD, route: r, toast };
+  lazyDict(CD);
   const on: [string, string][] = [];
   for (const [p, m] of Object.entries(metas)) {
     const n = name(p);

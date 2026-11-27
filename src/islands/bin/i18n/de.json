@@ -2,9 +2,14 @@
   "copyLink": "Viewer-Link kopieren",
   "openJson": ".bin.json öffnen",
   "find": "In Datei suchen, z. B. BaseDamage",
-  "of": "{n} von {total} Objekten",
-  "obj1": "{n} Objekt",
-  "objN": "{n} Objekte",
+  "of": {
+    "one": "{n} von {total} Objekt",
+    "other": "{n} von {total} Objekten"
+  },
+  "obj": {
+    "one": "{n} Objekt",
+    "other": "{n} Objekte"
+  },
   "format": "Format",
   "tree": "Baum",
   "json": "JSON",
@@ -17,21 +22,42 @@
   "object": "Objekt",
   "copyPath": "Objektpfad kopieren",
   "path": "Pfad",
-  "fields1": "{type} mit 1 Feld.",
-  "fieldsN": "{type} mit {n} Feldern.",
+  "fields": {
+    "one": "{type} mit {n} Feld.",
+    "other": "{type} mit {n} Feldern."
+  },
+  "fieldsNoType": {
+    "one": "Objekt mit {n} Feld.",
+    "other": "Objekt mit {n} Feldern."
+  },
   "assets": "Verwendete Assets",
   "hint": "Asset-Pfade in der Datei zeigen auf .dds-Texturen. RAW liefert sie als .png aus, deshalb führen die Links zur konvertierten Datei.",
   "thisFile": "Diese Datei",
   "objects": "Objekte",
-  "inTypes": "{n}, in {t} Typen",
+  "inTypes": {
+    "one": "{n}, in {t} Typ",
+    "other": "{n}, in {t} Typen"
+  },
   "unnamed": "Unbenannt",
-  "hashed": "{n} Objekte haben noch gehashte Namen",
+  "hashed": {
+    "one": "{n} Objekt hat noch einen gehashten Namen",
+    "other": "{n} Objekte haben noch gehashte Namen"
+  },
   "links": "Verweist auf",
   "noLinks": "Keine anderen .bin-Dateien",
-  "linksN": "{n} andere .bin-Dateien",
-  "list": "Liste, {n} Einträge",
+  "linksN": {
+    "one": "{n} andere .bin-Datei",
+    "other": "{n} andere .bin-Dateien"
+  },
+  "list": {
+    "one": "Liste, {n} Eintrag",
+    "other": "Liste, {n} Einträge"
+  },
   "map": "Map",
-  "more": "{n} weitere anzeigen",
+  "more": {
+    "one": "{n} weiteres anzeigen",
+    "other": "{n} weitere anzeigen"
+  },
   "hash": "Name noch unbekannt",
   "opens": "Öffnet {p}",
   "loading": "{f} wird gelesen…",

@@ -1,0 +1,567 @@
+{
+  "hero": {
+    "headline": "Riot Games verilerini\n2017'den beri biriktiriyoruz",
+    "hub": "Okuyabildiğimiz her Riot oyununun her yamasındaki tüm dosyalar: paketten çıkarılmış, dönüştürülmüş ve bağlantı verilebilir.",
+    "lol": "Her League yamasındaki tüm dosyalar: paketten çıkarılmış, dönüştürülmüş ve bağlantı verilebilir.",
+    "tft": "TFT'nin kendi istemcisindeki tüm dosyalar: paketten çıkarılmış ve bağlantı verilebilir.",
+    "val": "VALORANT istemcisindeki tüm dosyalar: paketten çıkarılmış ve bağlantı verilebilir.",
+    "2xko": "2XKO istemcisindeki tüm dosyalar: paketten çıkarılmış ve bağlantı verilebilir.",
+    "lor": "Legends of Runeterra istemcisindeki tüm dosyalar: paketten çıkarılmış ve bağlantı verilebilir.",
+    "follow": "GitHub'da takip et",
+    "discord": "Discord'a katıl",
+    "until": "O zamana kadar:",
+    "tftOld": "League istemcisindeki TFT dosyaları"
+  },
+  "navbar": {
+    "home": "Ana sayfa",
+    "projects": "Projeler",
+    "links": "Bağlantılar",
+    "projectsMenu": {
+      "raw": {
+        "title": "RAW",
+        "description": "League of Legends istemcisinden (LCU) ve oyun istemcisinden çıkarılmış tüm ham dosyalar"
+      },
+      "cdn": {
+        "title": "CDN",
+        "description": "Riot'un statik verilerini ve dosyalarını kısa, kalıcı URL'lerle sunan bir CDN"
+      },
+      "universe": {
+        "title": "Universe",
+        "description": "Yıllara göre arşivlenmiş Riot etkinlik sayfaları ve içerikleri"
+      },
+      "binViewer": {
+        "title": ".BIN Viewer",
+        "description": "Riot'un .bin dosyalarını bulmaya, görüntülemeye ve okumaya yarayan bir araç"
+      },
+      "cdtb": {
+        "title": "CDTB",
+        "description": "Riot Games oyun dosyalarıyla çalışmak ve dosyaları dışa aktarmak için bir araç seti"
+      },
+      "hashes": {
+        "title": "Hash'ler",
+        "description": "Riot Games'in bilinen tüm dosya hash'lerini içeren bir depo"
+      }
+    },
+    "linksMenu": {
+      "awesomeList": {
+        "title": "Awesome List",
+        "description": "League of Legends API'leriyle çalışan projelerin listesi"
+      },
+      "github": {
+        "title": "GitHub",
+        "description": "Tüm depolarımızın ve araçlarımızın bulunduğu GitHub sayfamız"
+      },
+      "docs": {
+        "title": "Belgeler",
+        "description": "Riot'un oyun verileri ve ilgili araçlar hakkında belgeler"
+      },
+      "blog": {
+        "title": "Blog",
+        "description": "CommunityDragon güncellemelerini paylaştığımız blog sayfamız"
+      },
+      "discord": {
+        "title": "Discord",
+        "description": "Topluluğumuzun Discord sunucusu. Sohbet etmek ve soru sormak için katılmaktan çekinme"
+      },
+      "patreon": {
+        "title": "Patreon",
+        "description": "Bizi desteklemek istersen Patreon sayfamız. Her türlü yardıma minnettarız"
+      }
+    },
+    "supportUs": "Bizi destekle",
+    "menu": "Menü",
+    "closeMenu": "Menüyü kapat",
+    "thisPage": "Bu sayfa"
+  },
+  "search": {
+    "label": "Ara",
+    "loading": "Yükleniyor…",
+    "game": "LoL dosyalarında ara, ör. ahri.bin",
+    "in": "{scope} içinde ara",
+    "ctrlK": "Ctrl K",
+    "loadFail": "Arama yüklenemedi. Bağlantını kontrol edip tekrar dene."
+  },
+  "fileExplorer": {
+    "name": "Ad",
+    "size": "Boyut",
+    "modified": "Son değişiklik"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "language": {
+      "title": "Dil"
+    },
+    "saved": "Bu tarayıcıya kaydedilir. Değişiklikler hemen uygulanır.",
+    "theme": "Tema",
+    "density": "Satır yoğunluğu",
+    "comfortable": "Rahat",
+    "compact": "Sıkışık",
+    "art": "Başlık görseli",
+    "artDesc": "Başlığın arkasındaki görseli göster.",
+    "close": "Ayarları kapat",
+    "reset": "Varsayılanlara sıfırla",
+    "reload": "Dil değişince sayfa yeniden yüklenir."
+  },
+  "games": {
+    "lol": "League of Legends",
+    "tft": "Teamfight Tactics",
+    "val": "VALORANT",
+    "2xko": "2XKO",
+    "lor": "Legends of Runeterra",
+    "live": "Canlı",
+    "soon": "Yakında",
+    "label": "Oyunlar",
+    "onPbe": "PBE'de",
+    "liveTile": "Canlı",
+    "tftLol": "League istemcisinde",
+    "lolShort": "LoL",
+    "tftShort": "TFT",
+    "valShort": "VALORANT",
+    "2xkoShort": "2XKO",
+    "lorShort": "LoR"
+  },
+  "list": {
+    "parent": "Üst klasör",
+    "filter": "Bu klasörde filtrele",
+    "nFolders": {
+      "one": "{n} klasör",
+      "other": "{n} klasör"
+    },
+    "nFiles": {
+      "one": "{n} dosya",
+      "other": "{n} dosya"
+    },
+    "both": "{a}, {b}",
+    "of": "{n} / {total}",
+    "copy": "URL'yi kopyala",
+    "openJson": "JSON olarak aç",
+    "copied": "Kopyalandı",
+    "empty": "Bu klasörde eşleşen bir şey yok.",
+    "root": "Tüm yamalar",
+    "path": "Yol",
+    "units": {
+      "B": "B",
+      "KiB": "KiB",
+      "MiB": "MiB",
+      "GiB": "GiB",
+      "TiB": "TiB"
+    }
+  },
+  "home": {
+    "channels": "Kanallar",
+    "files": "Tüm klasörler"
+  },
+  "land": {
+    "popular": "Popüler dosyalar",
+    "recent": "Son güncellemeler",
+    "recentLead": "League of Legends, Teamfight Tactics, VALORANT, 2XKO ve Legends of Runeterra için yeni yamalar, PBE derlemeleri ve istemci güncellemeleri; en yenisi en üstte.",
+    "updated": "Son güncelleme: {ago}",
+    "fPbe": "PBE güncellendi",
+    "fLive": "{v} canlıya çıktı",
+    "fOld": "{v} yayımlandı",
+    "fOldMeta": "{next} çıkınca donduruldu · {n} canlıda kaldı",
+    "fAdded": "{v} eklendi",
+    "fAddedN": {
+      "one": "Eski yama, sonradan dışa aktarıldı · çıkış tarihi bilinmiyor",
+      "other": "{n} eski yama, sonradan dışa aktarıldı · çıkış tarihleri bilinmiyor"
+    },
+    "season": "{n}. Sezon",
+    "earlier": "Önceki sezonlar",
+    "earlierV": "Önceki sürümler",
+    "noDate": "tarih bilinmiyor",
+    "patches": {
+      "one": "{n} yama",
+      "other": "{n} yama"
+    },
+    "checkedAgo": "Güncelleyicinin yeni yama için yaptığı son kontrol: {ago}.",
+    "opened": "Son açılanlar",
+    "recentNone": "Açtığın klasörler burada görünür.",
+    "pinsNone": "Bir dosyayı veya klasörü burada tutmak için ayrıntılar panelinden sabitle.",
+    "yours": "Kısayolların",
+    "gChamps": "Şampiyonlar ve kostümler",
+    "gItems": "Eşyalar, rünler ve büyüler",
+    "gProfile": "Profil ve koleksiyon",
+    "gModes": "Haritalar ve modlar",
+    "gTft": "Teamfight Tactics",
+    "gText": "Metin, ses ve dosya listeleri",
+    "versions": "Sürümler",
+    "liveOnly": "Yalnızca canlı istemci dışa aktarılıyor, bu yüzden test sunucusu kanalı yok.",
+    "noExport": "Henüz hiçbir şey dışa aktarılmadı. İlk sürüm yayımlandığında burada görünecek.",
+    "notYet": "Henüz yayımlanmadı",
+    "gAgents": "Ajanlar",
+    "gWeapons": "Silahlar ve kaplamalar",
+    "gFiles": "Metin ve dosya listeleri",
+    "gFighters": "Şampiyonlar ve hareketler",
+    "gStages": "Sahneler ve modlar",
+    "gLooks": "Avatarlar, mağaza ve menüler",
+    "gCards": "Kartlar ve kart çizimleri",
+    "gBoards": "Oyun tahtaları ve kozmetik içerikler",
+    "gWorld": "Bölgeler ve hikâyeler",
+    "gSet": "Set {n}",
+    "gCosmetics": "Strateji Ustaları ve ifadeler",
+    "gUi": "Arayüz",
+    "gLolTft": "League istemcisindeki TFT verileri",
+    "fBuild": "derleme {b}",
+    "fUpd": "{v} güncellendi",
+    "fCount": "{f} · {i}",
+    "nImages": {
+      "one": "{n} görsel",
+      "other": "{n} görsel"
+    },
+    "fNew": "Yeni",
+    "newChamps": "Yeni",
+    "spLatest": "En yeni",
+    "spFilesN": {
+      "one": "dosya",
+      "other": "dosya"
+    },
+    "spBytes": "çıkarıldı",
+    "spImagesN": {
+      "one": "görsel dönüştürüldü",
+      "other": "görsel dönüştürüldü"
+    },
+    "spTook": "dışa aktarma süresi",
+    "spOpen": "Dosyaları aç",
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "thisWeek": "Bu hafta",
+    "more": "Daha eski yamaları göster",
+    "less": "Daha az göster",
+    "next": "Sonraki yama",
+    "nextLead": "Her oyunun bir sonraki güncellemesinin ne zaman gelmesi gerektiği, kendi son yamalarının canlıda kalma süresinden hesaplanır.",
+    "noEst": "Henüz tahmin yok",
+    "npNone": "Henüz kayıtlı yama yok. Geri sayım dördüncü yamadan sonra başlar.",
+    "npOne": "{t} süredir canlıda · şimdiye kadarki tek {g} yaması",
+    "npUndated": "{t} süredir canlıda · eski {g} yamalarının çıkış tarihi yok",
+    "npFew": "{t} süredir canlıda · tahmin için henüz yeterli {g} yaması yok",
+    "npUnknown": "henüz belli değil",
+    "npLate": "gecikti",
+    "npWas": "beklenen tarih: {d}",
+    "npExp": "tahmini {d}",
+    "npExpPm": "tahmini {d}, ± {pm}",
+    "npEvery": "~{n}de bir yama",
+    "npHow": {
+      "one": "Her tahmin, o oyunun son {n} yaması arasındaki aralıkların ağırlıklı ortalamasıdır. Yeni yamalar daha fazla ağırlık taşır.",
+      "other": "Her tahmin, o oyunun son {n} yaması arasındaki aralıkların ağırlıklı ortalamasıdır. Yeni yamalar daha fazla ağırlık taşır."
+    },
+    "spHead": "{g} {t}",
+    "c": {
+      "itemIcons": "eşya simgeleri",
+      "augments": "Arena eklentileri",
+      "legends": "Minik Efsaneler",
+      "portraits": "portreler",
+      "killfeed": "öldürme akışı simgeleri",
+      "minimap": "mini harita simgeleri",
+      "guns": "silahlar",
+      "melee": "yakın dövüş silahları",
+      "buddies": "silah uğurları",
+      "finishers": "bitiriş efektleri",
+      "cards": "oyuncu kartları",
+      "borders": "seviye çerçeveleri",
+      "ranks": "derece simgeleri",
+      "champions": "şampiyonlar",
+      "taunts": "kışkırtma hareketleri",
+      "expressions": "ifadeler",
+      "stages": "sahneler",
+      "rulesets": "kural setleri",
+      "teaching": "eğitim dövüşleri",
+      "avatars": "avatarlar",
+      "store": "mağaza",
+      "themes": "menü temaları",
+      "cardArt": "kart çizimleri",
+      "atlases": "sete göre çizimler",
+      "levelUps": "seviye atlama anları",
+      "spells": "büyü efektleri",
+      "boards": "oyun tahtaları",
+      "cardBacks": "kart sırtları",
+      "guardians": "muhafızlar",
+      "regions": "bölgeler",
+      "comics": "çizgi romanlar",
+      "videos": "videolar",
+      "localization": "yerelleştirme",
+      "traits": "özellikler",
+      "charms": "tılsımlar",
+      "shared": "ortak",
+      "thumbnails": "küçük resimler",
+      "emotes": "ifadeler",
+      "profileIcons": "sihirdar simgeleri",
+      "playerIcons": "oyuncu simgeleri",
+      "features": "tüm modüller",
+      "icons": "simgeler",
+      "rarity": "nadirlik cevherleri"
+    }
+  },
+  "tools": {
+    "bin": "BIN görüntüleyici",
+    "binDesc": ".bin özellik dosyalarını oku ve kullandıkları dosyalara atla.",
+    "cdn": "CDN",
+    "cdnDesc": "Şampiyon görselleri, simgeler ve veriler için kısa URL'ler.",
+    "docs": "Belgeler",
+    "docsDesc": "Klasörler, yamalar ve hash'li adlar nasıl çalışır.",
+    "hashes": "Hash'ler",
+    "hashesDesc": "Hâlâ hash olarak duran dosyalara ad bulmaya yardım et.",
+    "champion": "Şampiyonlar",
+    "runes": "Rünler",
+    "emblem": "Dereceli amblemleri",
+    "tftplan": "Takım Planlayıcısı"
+  },
+  "footer": {
+    "blurb": "2017'den beri paketten çıkarılmış, bağlantı verilebilir Riot oyun dosyaları. Gönüllüler tarafından geliştirilip ayakta tutuluyor.",
+    "tools": "Araçlar",
+    "community": "Topluluk",
+    "legal": "CommunityDragon, Riot Games'in {link} politikası kapsamında, Riot Games'e ait içerikler kullanılarak oluşturulmuştur. Riot Games bu projeyi onaylamaz veya desteklemez.",
+    "legalLink": "“Legal Jibber Jabber”"
+  },
+  "notice": {
+    "title": "Duyuru",
+    "text": "Mevcut sunucumuz uzun süredir çalışıyor ve eskimeye başladı. Disklerin ömrünü doldurduğunu fark ediyoruz. Sunucu donanımımızı yeniliyoruz ama bu da maliyetimizi artırıyor.",
+    "text2": "CommunityDragon'u şimdiye kadar çoğunlukla kendi cebimizden yürüttük. Yükseltmeye maddi destek verirsen çok seviniriz.",
+    "cta": "Patreon'da bizi destekle",
+    "dismiss": "İki haftalığına gizle"
+  },
+  "theme": {
+    "toggle": "Temayı değiştir",
+    "system": "Sistem",
+    "light": "Açık",
+    "dark": "Koyu"
+  },
+  "side": {
+    "label": "Gezinme",
+    "location": "Konum",
+    "recent": "Son açılanlar",
+    "more": {
+      "one": "{n} tane daha",
+      "other": "{n} tane daha"
+    }
+  },
+  "views": {
+    "bin": "League'in .bin özellik dosyalarını hiçbir şey kurmadan oku.",
+    "cdn": "Şampiyon görselleri, simgeler ve veriler için kısa, kalıcı URL'ler.",
+    "docs": "RAW klasörlerinin düzeni ve bunlara nasıl bağlantı verileceği.",
+    "champion": "Her şampiyonun kostümleri, yetenekleri ve replikleri, bu yamanın oyun verilerinden.",
+    "runes": "Her rün yolu ve rünleri, bu yamanın oyun verilerinden.",
+    "emblem": "Bu klasördeki dereceli kademe amblemleri, yan yana.",
+    "tftplan": "Bu setin birimlerinden bir takım planla ve hangi özellikleri etkinleştirdiğini gör."
+  },
+  "details": {
+    "folder": "Bu klasör",
+    "file": "Dosya",
+    "pin": "Sabitle",
+    "close": "Paneli kapat",
+    "open": "Ham dosyayı aç",
+    "and": "{a} ve {b}",
+    "updated": "Son güncelleme: {t}.",
+    "modified": "Son değişiklik: {t}.",
+    "sum": "{items}.",
+    "sumSize": "{items}, {size}.",
+    "fileSum": "{type}, {size}.",
+    "sentences": "{a} {b}",
+    "hint": "Önizlemek ve bağlantısını kopyalamak için bir dosya seç.",
+    "link": "Bağlantı",
+    "latest": "Her zaman en yeni",
+    "patch": "Bu yama ({v})",
+    "latestHint": "En yeni yamayı izler, bu yüzden dosya değişebilir.",
+    "patchHint": "Sonraki yamadan sonra da tam olarak bu sürümü göstermeye devam eder.",
+    "cdn": "CDN'de de var",
+    "details": "Ayrıntılar",
+    "download": "İndir",
+    "bin": "BIN görüntüleyicide aç",
+    "objectsN": {
+      "one": "bu özellik dosyasındaki nesne",
+      "other": "bu özellik dosyasındaki nesne"
+    },
+    "nopv": "Bu dosya türü için önizleme yok",
+    "image": "{x} görseli",
+    "audio": "{x} ses dosyası",
+    "video": "{x} videosu",
+    "font": "{x} yazı tipi",
+    "prop": "Özellik dosyası",
+    "typed": "{x} dosyası"
+  },
+  "grid": {
+    "view": "Görünüm",
+    "list": "Liste",
+    "grid": "Izgara",
+    "panel": "Ayrıntılar panelini aç/kapat",
+    "folder": "Klasör"
+  },
+  "pins": {
+    "title": "Sabitlenenler",
+    "on": "Sabitlendi",
+    "off": "Sabitleme kaldırıldı"
+  },
+  "champion": {
+    "files": "Dosyalar",
+    "err": "{f} yüklenemedi ({s}).",
+    "plain": "Düz klasör listesini aç",
+    "title": "Şampiyonlar",
+    "sub": {
+      "one": "{n} şampiyon; champion-summary.json dosyasından okundu",
+      "other": "{n} şampiyon; champion-summary.json dosyasından okundu"
+    },
+    "filter": "Şampiyonları filtrele",
+    "none": "Eşleşen şampiyon yok.",
+    "pick": "Kostümleri, yetenekleri ve replikleri görmek için bir şampiyon seç.",
+    "summary": "{title}. {roles}.",
+    "skins": "Kostüm {n}/{total}",
+    "skinsDir": "Kostümler",
+    "abil": "Yetenekler",
+    "stats": "İstatistikler",
+    "voice": "Ses",
+    "dmg": "Hasar",
+    "tough": "Sağlamlık",
+    "cc": "Kitle Kontrolü",
+    "mob": "Hareketlilik",
+    "util": "İşlevsellik",
+    "diff": "Zorluk",
+    "vPick": "Seçim",
+    "vBan": "Yasaklama",
+    "vSfx": "Ses efekti",
+    "play": "Oynat",
+    "role": {
+      "assassin": "Suikastçı",
+      "fighter": "Dövüşçü",
+      "mage": "Büyücü",
+      "marksman": "Nişancı",
+      "support": "Destek",
+      "tank": "Tank"
+    }
+  },
+  "runes": {
+    "title": "Rünler",
+    "sub": "Rün yolları; perkstyles.json dosyasından okundu"
+  },
+  "emblem": {
+    "title": "Dereceli amblemleri",
+    "sub": {
+      "one": "Bu klasörde {n} derece",
+      "other": "Bu klasörde {n} derece"
+    },
+    "wings": "videos/ranked/ içindeki hareketli kanatlar",
+    "none": "Bu klasörde amblem görseli yok.",
+    "tier": {
+      "iron": "Demir",
+      "bronze": "Bronz",
+      "silver": "Gümüş",
+      "gold": "Altın",
+      "platinum": "Platin",
+      "emerald": "Zümrüt",
+      "diamond": "Elmas",
+      "master": "Ustalık",
+      "grandmaster": "Üstatlık",
+      "challenger": "Şampiyonluk"
+    }
+  },
+  "tftplan": {
+    "title": "Takım Planlayıcısı",
+    "sub": "Set {n} birimleri ve özellikleri; {f} dosyasından okundu",
+    "all": "Tümü",
+    "count": "{n} / 10 birim",
+    "clear": "Temizle",
+    "full": "Takım en fazla 10 birim alır",
+    "hint": "Hangi özelliklerin etkinleştiğini görmek için birim seç.",
+    "off": "Etkin değil",
+    "gold": {
+      "one": "{n} altın",
+      "other": "{n} altın"
+    },
+    "tip": "{name}, {cost}. {traits}",
+    "style": {
+      "1": "Bronz",
+      "3": "Gümüş",
+      "4": "Benzersiz",
+      "5": "Altın",
+      "6": "Prizmatik"
+    }
+  },
+  "palette": {
+    "label": "Dosyalarda ara",
+    "placeholder": "Dosya ve klasörlerde ara",
+    "folder": "Bu klasör",
+    "patch": "Tüm yama",
+    "noFolder": "Bu klasör dosya listesinde yok, bu yüzden bunun yerine tüm yamada aranıyor.",
+    "prep": "Arama hazırlanıyor…",
+    "dl": "Dosya listesi indiriliyor…",
+    "dlPct": "Dosya listesi indiriliyor… {pct}",
+    "dlHint": "Her yama için yalnızca bir kez gerekir. Liste daha sonra bu cihazda saklanır.",
+    "dlFolder": "Bu klasördeki sonuçlar, listenin ilgili kısmı gelir gelmez görünür.",
+    "partial": "Şu ana kadar dizinlenenler gösteriliyor",
+    "nResults": {
+      "one": "{n} sonuç",
+      "other": "{n} sonuç"
+    },
+    "nMore": {
+      "one": "{n}+ sonuç",
+      "other": "{n}+ sonuç"
+    },
+    "empty": "“{q}” ile eşleşen dosya yok.",
+    "emptyHint": "Adın bir kısmını, champions/ahri gibi bir yolu ya da *.ogg gibi bir kalıbı dene",
+    "near": "Tam eşleşme yok, “{q}” için sonuçlar gösteriliyor",
+    "nearAlso": "“{q}” için sonuçlar da gösteriliyor",
+    "folderHint": "Yalnızca bu klasörde arandı. Dosya yamanın başka bir yerinde olabilir.",
+    "recent": "Son aramalar",
+    "opened": "Son açılanlar",
+    "clear": "Temizle",
+    "more": "Daha fazla göster",
+    "copy": "Bağlantıyı kopyala",
+    "copied": "Bağlantı kopyalandı",
+    "cancel": "İptal",
+    "retry": "Tekrar dene",
+    "errOffline": "Çevrimdışısın. Aramanın dosya listesini bir kez indirmesi gerekiyor.",
+    "errMissing": "Bu yamada aranacak dosya listesi yok.",
+    "errFailed": "Dosya listesi yüklenemedi.",
+    "kMove": "gezin",
+    "kOpen": "aç",
+    "kCopy": "bağlantıyı kopyala",
+    "kScope": "klasör veya yama",
+    "kClose": "kapat",
+    "kTab": "Tab",
+    "kEsc": "Esc"
+  },
+  "nf": {
+    "title": "Bu adreste bir şey yok",
+    "text": "Taşınmış, sonraki bir yamada yeniden adlandırılmış ya da hiç var olmamış olabilir. Var olan en yakın klasör bir tık uzağında.",
+    "up": "En yakın klasör",
+    "search": "{name} için ara",
+    "address": "İstenen adres"
+  },
+  "seo": {
+    "home": "League of Legends, TFT, VALORANT, 2XKO ve LoR dosyaları",
+    "nf": "Bulunamadı",
+    "cdn": "CDN bağlantıları",
+    "champion": "Şampiyonlar",
+    "runes": "Rünler",
+    "emblem": "Amblemler",
+    "tftplan": "TFT set verileri",
+    "gameLive": "{g} Canlı",
+    "gameCh": "{g} {ch}",
+    "dirCh": "{dir} ({ch})",
+    "inLatest": "{g} (en son)",
+    "inPbe": "{g} (PBE)",
+    "inPatch": "{g} ({v} yaması)",
+    "dHome": "League of Legends, Teamfight Tactics, VALORANT, 2XKO ve Legends of Runeterra'nın her yamasındaki her dosya; oyun istemcilerinden çıkarılmış, açık formatlara dönüştürülmüş ve bağlantı verilebilir.",
+    "dSoon": "{g} dosyaları, League of Legends ile aynı klasörler ve bağlantılarla CommunityDragon'a geliyor.",
+    "dRoot": "Her yamadaki her {g} dosyası; oyun istemcisinden çıkarılmış, açık formatlara dönüştürülmüş ve bağlantı verilebilir. En son yamaya, PBE'ye veya herhangi bir eski yamaya göz at.",
+    "dGame": "{game} içindeki her dosya; oyun istemcisinden çıkarılmış, açık formatlara dönüştürülmüş ve bağlantı verilebilir.",
+    "dDir": {
+      "one": "{game} içinde {dir}: {n} dosya veya klasör, oyun istemcisinden çıkarılmış, açık formatlara dönüştürülmüş ve bağlantı verilebilir.",
+      "other": "{game} içinde {dir}: {n} dosya ve klasör, oyun istemcisinden çıkarılmış, açık formatlara dönüştürülmüş ve bağlantı verilebilir."
+    },
+    "dDir0": "{game} içinde {dir}: oyun istemcisinden çıkarılmış, açık formatlara dönüştürülmüş ve bağlantı verilebilir.",
+    "dPath": {
+      "one": "{dir}: {n} dosya veya klasör, oyun istemcisinden çıkarılmış, açık formatlara dönüştürülmüş ve bağlantı verilebilir.",
+      "other": "{dir}: {n} dosya ve klasör, oyun istemcisinden çıkarılmış, açık formatlara dönüştürülmüş ve bağlantı verilebilir."
+    },
+    "dPath0": "{dir}: oyun istemcisinden çıkarılmış, açık formatlara dönüştürülmüş ve bağlantı verilebilir.",
+    "dBin": "{game} içinde {file}. League'in .bin özellik dosyalarını tarayıcıda oku ve kullandıkları varlıklara atla.",
+    "v": {
+      "bin": "League'in .bin özellik dosyalarını tarayıcıda oku ve kullandıkları varlıklara atla.",
+      "cdn": "Şampiyon görselleri, simgeler ve oyun verileri için kısa, kalıcı URL'ler.",
+      "docs": "Ham oyun dosyalarının düzeni: klasörler, yamalar, hash'li adlar ve bunlara nasıl bağlantı verileceği.",
+      "champion": "Her şampiyonun yetenekleri, istatistikleri ve görselleri, doğrudan oyun verilerinden.",
+      "runes": "Simgesi ve açıklamasıyla her rün, doğrudan oyun verilerinden.",
+      "emblem": "Bu klasördeki tüm amblem simgeleri, önizlemeye ve bağlantı vermeye hazır.",
+      "tftplan": "Oyun verilerinden Teamfight Tactics şampiyonları, özellikleri ve eşyaları."
+    }
+  }
+}

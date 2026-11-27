@@ -1,46 +1,41 @@
 {
-  "common": {
-    "title": "CDragon Nginx Theme",
-    "description": "Blader door en beheer League of Legends gamebestanden"
-  },
   "hero": {
-    "title": "Gegevens verzamelen van",
-    "subtitle": "Riot Games sinds 2017",
-    "hub": "Elk bestand uit elke patch van de Riot-games die we kunnen lezen, uitgepakt, omgezet en te linken.",
-    "lol": "Elk bestand uit elke League-patch, uitgepakt, omgezet en te linken.",
-    "tft": "Elk bestand uit de eigen client van TFT, uitgepakt en te linken.",
-    "val": "Elk bestand uit de VALORANT-client, uitgepakt en te linken.",
-    "2xko": "Elk bestand uit de 2XKO-client, uitgepakt en te linken.",
-    "lor": "Kaarten, kaartartwork en regiodata. Binnenkort, met dezelfde mappen en links als League.",
+    "headline": "Sinds 2017 hamsteren we\ndata van Riot Games",
+    "hub": "Elk bestand uit elke patch van elke Riot-game die we kunnen lezen, uitgepakt, omgezet en direct te linken.",
+    "lol": "Elk bestand uit elke League-patch, uitgepakt, omgezet en direct te linken.",
+    "tft": "Elk bestand uit de eigen client van TFT, uitgepakt en direct te linken.",
+    "val": "Elk bestand uit de VALORANT-client, uitgepakt en direct te linken.",
+    "2xko": "Elk bestand uit de 2XKO-client, uitgepakt en direct te linken.",
+    "lor": "Elk bestand uit de Legends of Runeterra-client, uitgepakt en direct te linken.",
     "follow": "Volgen op GitHub",
-    "discord": "Word lid van de Discord",
+    "discord": "Doe mee op Discord",
     "until": "Tot die tijd:",
     "tftOld": "TFT-bestanden uit de League-client"
   },
   "navbar": {
-    "home": "Home",
+    "home": "Start",
     "projects": "Projecten",
     "links": "Links",
     "projectsMenu": {
       "raw": {
         "title": "RAW",
-        "description": "Alle ruwe assets geëxtraheerd uit League of Legends LCU en game client"
+        "description": "Alle ruwe assets uit de LCU en de gameclient van League of Legends"
       },
       "cdn": {
         "title": "CDN",
-        "description": "Een aangepaste CDN voor het serveren van statische gegevens, wat toegang tot Riot's assets vereenvoudigt"
+        "description": "Een CDN dat de statische data en assets van Riot levert via korte, vaste URL's"
       },
       "universe": {
         "title": "Universe",
-        "description": "Een archief van Riots eventpagina's en hun assets, per jaar"
+        "description": "Eventpagina's en assets van Riot, per jaar gearchiveerd"
       },
       "binViewer": {
         "title": ".BIN Viewer",
-        "description": "Een hulpmiddel om Riot's .bin bestanden te zoeken, bekijken en ontsleutelen"
+        "description": "Een tool om de .bin-bestanden van Riot te zoeken, te bekijken en te lezen"
       },
       "cdtb": {
         "title": "CDTB",
-        "description": "Een gereedschapskist voor het werken met gamebestanden en exporteren van bestanden van Riot Games"
+        "description": "Een toolkit om met de gamebestanden van Riot Games te werken en ze te exporteren"
       },
       "hashes": {
         "title": "Hashes",
@@ -50,102 +45,62 @@
     "linksMenu": {
       "awesomeList": {
         "title": "Awesome List",
-        "description": "Een lijst met dingen die werken met de League of Legends API's"
+        "description": "Een lijst met alles wat met de API's van League of Legends werkt"
       },
       "github": {
         "title": "GitHub",
         "description": "Onze GitHub-pagina met al onze repo's en tools"
       },
       "docs": {
-        "title": "Docs",
-        "description": "Documentatie over Riot's gamegegevens en gerelateerde tools"
+        "title": "Documentatie",
+        "description": "Documentatie over de gamedata van Riot en bijbehorende tools"
       },
       "blog": {
         "title": "Blog",
-        "description": "Onze blogpagina over CommunityDragon-updates"
+        "description": "Onze blog met updates over CommunityDragon"
       },
       "discord": {
         "title": "Discord",
-        "description": "De Discord-groep van onze gemeenschap. Voel je vrij om lid te worden voor discussies en vragen"
+        "description": "De Discord-server van onze community. Word gerust lid voor vragen en discussies"
       },
       "patreon": {
         "title": "Patreon",
-        "description": "Onze Patreon voor het geval je ons wilt steunen. Elke hulp wordt gewaardeerd ❤️"
+        "description": "Onze Patreon, als je ons wilt steunen. Alle hulp is welkom"
       }
     },
-    "supportUs": "Steun ons"
+    "supportUs": "Steun ons",
+    "menu": "Menu",
+    "closeMenu": "Menu sluiten",
+    "thisPage": "Deze pagina"
   },
   "search": {
-    "placeholder": "Zoeken...",
     "label": "Zoeken",
-    "loading": "Laden...",
-    "local": "Lokaal",
-    "global": "Globaal",
-    "hub": "Zoek in alle games, bijv. ahri.bin",
-    "game": "Zoek LoL-bestanden, bijv. ahri.bin",
-    "in": "Zoeken in {scope}"
-  },
-  "breadcrumbs": {
-    "toggleMenu": "Menu in-/uitschakelen",
-    "more": "Meer"
+    "loading": "Laden…",
+    "game": "Zoek in LoL-bestanden, bijv. ahri.bin",
+    "in": "Zoeken in {scope}",
+    "ctrlK": "Ctrl K",
+    "loadFail": "Zoeken kon niet worden geladen. Controleer je verbinding en probeer het opnieuw."
   },
   "fileExplorer": {
     "name": "Naam",
     "size": "Grootte",
-    "modified": "Gewijzigd",
-    "emptySize": "-",
-    "processing": "Bestandsvermeldingen verwerken",
-    "searching": "Bezig met zoeken in bestandsvermeldingen, even geduld...",
-    "noResults": "Geen resultaten gevonden."
-  },
-  "binViewer": {
-    "title": ".BIN Viewer",
-    "description": "Bekijk en analyseer .BIN bestanden van League of Legends."
-  },
-  "tabs": {
-    "fileExplorer": "Bestandsbrowser",
-    "binViewer": ".BIN Viewer"
+    "modified": "Gewijzigd"
   },
   "settings": {
     "title": "Instellingen",
-    "description": "Wijzig de instellingen naar wens.",
-    "visual": {
-      "title": "Visueel",
-      "description": "Personaliseer visuele elementen op de website. Maak de website van jezelf ❤️",
-      "showHero": "Herosectie tonen",
-      "showBackground": "Achtergrondafbeelding tonen"
-    },
     "language": {
-      "title": "Taal",
-      "description": "Selecteer je voorkeurstaal",
-      "en": "English",
-      "es": "Español",
-      "nl": "Nederlands",
-      "zh": "中文",
-      "de": "Deutsch",
-      "fr": "Français",
-      "ko": "한국어"
+      "title": "Taal"
     },
-    "saved": "Opgeslagen in deze browser. Wijzigingen zijn direct zichtbaar.",
+    "saved": "Opgeslagen in deze browser. Wijzigingen zie je meteen.",
     "theme": "Thema",
-    "density": "Rijdichtheid",
+    "density": "Rijhoogte",
     "comfortable": "Ruim",
     "compact": "Compact",
     "art": "Headerafbeelding",
     "artDesc": "Toon de afbeelding achter de header.",
-    "on": "Aan",
-    "off": "Uit",
     "close": "Instellingen sluiten",
-    "reset": "Standaardwaarden herstellen",
+    "reset": "Standaard herstellen",
     "reload": "De pagina wordt opnieuw geladen om van taal te wisselen."
-  },
-  "accessibility": {
-    "loading": "Laden",
-    "breadcrumb": "breadcrumb",
-    "communityDragonLogo": "CommunityDragon"
-  },
-  "errors": {
-    "prefix": "Fout:"
   },
   "games": {
     "lol": "League of Legends",
@@ -156,56 +111,116 @@
     "live": "Live",
     "soon": "Binnenkort",
     "label": "Games",
-    "onPbe": "op PBE"
+    "onPbe": "op PBE",
+    "liveTile": "Live",
+    "tftLol": "In de League-client",
+    "lolShort": "LoL",
+    "tftShort": "TFT",
+    "valShort": "VALORANT",
+    "2xkoShort": "2XKO",
+    "lorShort": "LoR"
   },
   "list": {
     "parent": "Bovenliggende map",
     "filter": "Deze map filteren",
-    "folder": "map",
-    "folders": "mappen",
-    "file": "bestand",
-    "files": "bestanden",
+    "nFolders": {
+      "one": "{n} map",
+      "other": "{n} mappen"
+    },
+    "nFiles": {
+      "one": "{n} bestand",
+      "other": "{n} bestanden"
+    },
+    "both": "{a}, {b}",
     "of": "{n} van {total}",
     "copy": "URL kopiëren",
+    "openJson": "Openen als JSON",
     "copied": "Gekopieerd",
-    "json": "JSON",
-    "empty": "Niets in deze map komt overeen.",
+    "empty": "Niets in deze map komt overeen met je filter.",
     "root": "Alle patches",
-    "path": "Pad"
+    "path": "Pad",
+    "units": {
+      "B": "B",
+      "KiB": "KiB",
+      "MiB": "MiB",
+      "GiB": "GiB",
+      "TiB": "TiB"
+    }
   },
   "home": {
     "channels": "Kanalen",
     "files": "Alle mappen"
   },
   "land": {
-    "links": "Zo werken links",
-    "linksLead": "Elk bestand heeft een vast adres. Het deel na het domein bepaalt welke versie van de game je krijgt.",
-    "latest": "Volgt de live-patch. De link blijft werken, maar het bestand verandert elke patch.",
-    "pbe": "Volgt de testserver, meestal één patch vooruit.",
-    "patch": "Eén patch, bevroren zodra de volgende uitkomt. Gebruik dit als een bestand nooit mag veranderen.",
-    "plugins": "Clientdata: champions, skins, items en iconen, vooral JSON.",
-    "game": "Gamedata: .bin-eigenschapbestanden, textures en modellen.",
-    "browse": "LoL verkennen",
-    "latestMeta": "De live-patch",
-    "pbeMeta": "De testserver",
-    "allMeta": "Elke patch die we bewaren",
     "popular": "Populaire bestanden",
     "recent": "Recente updates",
-    "recentLead": "Nieuwe patches, PBE-builds en clientupdates voor League of Legends, Teamfight Tactics, VALORANT en 2XKO, nieuwste eerst.",
+    "recentLead": "Nieuwe patches, PBE-builds en clientupdates voor League of Legends, Teamfight Tactics, VALORANT, 2XKO en Legends of Runeterra, de nieuwste bovenaan.",
     "updated": "Bijgewerkt {ago}",
-    "fPbe": "pbe bijgewerkt",
-    "fLive": "{v} is live",
+    "fPbe": "PBE bijgewerkt",
+    "fLive": "{v} staat live",
     "fOld": "{v} uitgebracht",
     "fOldMeta": "Bevroren sinds {next} uitkwam · {n} live",
+    "fAdded": "{v} toegevoegd",
+    "fAddedN": {
+      "one": "Oudere patch, later geëxporteerd · releasedatum onbekend",
+      "other": "{n} oudere patches, later geëxporteerd · releasedata onbekend"
+    },
+    "season": "Seizoen {n}",
+    "earlier": "Eerdere seizoenen",
+    "earlierV": "Eerdere versies",
+    "noDate": "datum onbekend",
+    "patches": {
+      "one": "{n} patch",
+      "other": "{n} patches"
+    },
+    "checkedAgo": "De updater zocht {ago} voor het laatst naar een nieuwe patch.",
+    "opened": "Recent geopend",
+    "recentNone": "Mappen die je opent, verschijnen hier.",
+    "pinsNone": "Zet een bestand of map vast in het detailpaneel, dan staat het hier.",
+    "yours": "Je snelkoppelingen",
+    "gChamps": "Champions en skins",
+    "gItems": "Items, runen en spells",
+    "gProfile": "Profiel en collectie",
+    "gModes": "Maps en modi",
+    "gTft": "Teamfight Tactics",
+    "gText": "Tekst, voicelines en bestandslijsten",
+    "versions": "Versies",
+    "liveOnly": "Alleen de liveclient wordt geëxporteerd, dus er is geen testserverkanaal.",
+    "noExport": "Er is nog niets geëxporteerd. De eerste versie verschijnt hier zodra die gepubliceerd is.",
+    "notYet": "Nog niet gepubliceerd",
+    "gAgents": "Agents",
+    "gWeapons": "Wapens en skins",
+    "gFiles": "Tekst en bestandslijsten",
+    "gFighters": "Champions en moves",
+    "gStages": "Stages en modi",
+    "gLooks": "Avatars, winkel en menu's",
+    "gCards": "Kaarten en kaartillustraties",
+    "gBoards": "Boards en cosmetics",
+    "gWorld": "Regio's en verhalen",
+    "gSet": "Set {n}",
+    "gCosmetics": "Tacticians en emotes",
+    "gUi": "Interface",
+    "gLolTft": "TFT-data in de League-client",
     "fBuild": "build {b}",
     "fUpd": "{v} bijgewerkt",
-    "fFiles": "{f} bestanden · {i} afbeeldingen",
+    "fCount": "{f} · {i}",
+    "nImages": {
+      "one": "{n} afbeelding",
+      "other": "{n} afbeeldingen"
+    },
     "fNew": "Nieuw",
+    "newChamps": "Nieuw",
     "spLatest": "Nieuwste",
-    "spFiles": "bestanden",
+    "spFilesN": {
+      "one": "bestand",
+      "other": "bestanden"
+    },
     "spBytes": "uitgepakt",
-    "spImages": "afbeeldingen omgezet",
-    "spTook": "om te exporteren",
+    "spImagesN": {
+      "one": "afbeelding omgezet",
+      "other": "afbeeldingen omgezet"
+    },
+    "spTook": "exporttijd",
     "spOpen": "Bestanden openen",
     "today": "Vandaag",
     "yesterday": "Gisteren",
@@ -213,42 +228,94 @@
     "more": "Oudere patches tonen",
     "less": "Minder tonen",
     "next": "Volgende patch",
-    "nextLead": "Wanneer elk spel naar verwachting weer updatet, berekend uit hoe lang zijn eigen recente patches live stonden.",
+    "nextLead": "Wanneer elke game naar verwachting weer een update krijgt, berekend op basis van hoe lang de recente patches van die game live stonden.",
     "noEst": "Nog geen schatting",
-    "npNone": "Nog geen patches opgeslagen. Het aftellen begint na de tweede.",
-    "npOne": "{t} live · de enige {g}-patch tot nu toe",
+    "npNone": "Nog geen patches opgeslagen. Het aftellen begint na de vierde.",
+    "npOne": "staat al {t} live · tot nu toe de enige {g}-patch",
+    "npUndated": "staat al {t} live · oudere {g}-patches hebben geen releasedatum",
+    "npFew": "staat al {t} live · nog te weinig {g}-patches voor een schatting",
     "npUnknown": "nog niet bekend",
     "npLate": "te laat",
     "npWas": "werd verwacht op {d}",
-    "npExp": "verwacht {d}",
-    "npEvery": "patches om de ~{n}",
-    "npHow": "Elke schatting is een gewogen gemiddelde van de tijd tussen de laatste {n} patches van dat spel. Nieuwere patches tellen zwaarder.",
-    "nDay": "{n} dag",
-    "nDays": "{n} dagen",
-    "nHour": "{n} uur",
-    "nHours": "{n} uur",
-    "nMin": "{n} min"
+    "npExp": "verwacht op {d}",
+    "npExpPm": "verwacht op {d}, ± {pm}",
+    "npEvery": "om de ~{n} een patch",
+    "npHow": {
+      "one": "Elke schatting is gebaseerd op de laatste patch van die game.",
+      "other": "Elke schatting is een gewogen gemiddelde van de tijd tussen de laatste {n} patches van die game. Nieuwere patches tellen zwaarder."
+    },
+    "spHead": "{g} {t}",
+    "c": {
+      "itemIcons": "itemiconen",
+      "augments": "arena-augments",
+      "legends": "little legends",
+      "portraits": "portretten",
+      "killfeed": "killfeediconen",
+      "minimap": "minimapiconen",
+      "guns": "vuurwapens",
+      "melee": "melee",
+      "buddies": "gun buddies",
+      "finishers": "finishers",
+      "cards": "spelerskaarten",
+      "borders": "levelranden",
+      "ranks": "rangiconen",
+      "champions": "champions",
+      "taunts": "taunts",
+      "expressions": "expressies",
+      "stages": "stages",
+      "rulesets": "regelsets",
+      "teaching": "oefengevechten",
+      "avatars": "avatars",
+      "store": "winkel",
+      "themes": "menuthema's",
+      "cardArt": "kaartillustraties",
+      "atlases": "kaartillustraties per set",
+      "levelUps": "level-upmomenten",
+      "spells": "spell-effecten",
+      "boards": "boards",
+      "cardBacks": "card backs",
+      "guardians": "guardians",
+      "regions": "regio's",
+      "comics": "strips",
+      "videos": "video's",
+      "localization": "lokalisatie",
+      "traits": "traits",
+      "charms": "charms",
+      "shared": "gedeeld",
+      "thumbnails": "miniaturen",
+      "emotes": "emotes",
+      "profileIcons": "profieliconen",
+      "playerIcons": "spelersiconen",
+      "features": "alle functies",
+      "icons": "iconen",
+      "rarity": "zeldzaamheidsiconen"
+    }
   },
   "tools": {
     "bin": "BIN-viewer",
-    "binDesc": "Lees .bin-eigenschapbestanden en spring naar de assets die ze gebruiken.",
+    "binDesc": "Lees .bin-eigenschapsbestanden en spring naar de assets die ze gebruiken.",
     "cdn": "CDN",
     "cdnDesc": "Korte URL's voor championartwork, iconen en data.",
-    "docs": "Docs",
+    "docs": "Documentatie",
     "docsDesc": "Hoe mappen, patches en gehashte namen werken.",
     "hashes": "Hashes",
-    "hashesDesc": "Help bestanden te benoemen die nog hashes zijn."
+    "hashesDesc": "Help mee om bestanden te benoemen die nog een hash zijn.",
+    "champion": "Champions",
+    "runes": "Runen",
+    "emblem": "Ranked-emblemen",
+    "tftplan": "Teamplanner"
   },
   "footer": {
-    "blurb": "Bestanden uit de games van Riot, uitgepakt en te linken sinds 2017. Gebouwd en draaiende gehouden door vrijwilligers.",
+    "blurb": "Bestanden uit de games van Riot, sinds 2017 uitgepakt en direct te linken. Gebouwd en onderhouden door vrijwilligers.",
     "tools": "Tools",
     "community": "Community",
-    "legal": "CommunityDragon is gemaakt onder het \"Legal Jibber Jabber\"-beleid van Riot Games met assets die eigendom zijn van Riot Games. Riot Games onderschrijft of sponsort dit project niet."
+    "legal": "CommunityDragon is gemaakt volgens het beleid {link} van Riot Games en gebruikt assets die eigendom zijn van Riot Games. Riot Games onderschrijft of sponsort dit project niet.",
+    "legalLink": "“Legal Jibber Jabber”"
   },
   "notice": {
     "title": "Mededeling",
-    "text": "Onze huidige server draait al lang en raakt verouderd. We merken dat de schijven het begeven. We vernieuwen de serverhardware, maar dat verhoogt ook onze kosten.",
-    "text2": "We betalen CommunityDragon grotendeels uit eigen zak. Financiële steun voor de upgrade wordt zeer gewaardeerd.",
+    "text": "Onze huidige server draait al lang en raakt verouderd. We merken dat de schijven het beginnen te begeven. We vernieuwen onze serverhardware, maar daardoor stijgen ook onze kosten.",
+    "text2": "We betalen CommunityDragon grotendeels uit eigen zak. Een financiële bijdrage aan de upgrade stellen we erg op prijs.",
     "cta": "Steun ons op Patreon",
     "dismiss": "Twee weken verbergen"
   },
@@ -259,41 +326,56 @@
     "dark": "Donker"
   },
   "side": {
+    "label": "Navigatie",
     "location": "Locatie",
     "recent": "Recent",
-    "more": "{n} meer"
+    "more": {
+      "one": "Nog {n}",
+      "other": "Nog {n}"
+    }
   },
   "views": {
     "bin": "Lees de .bin-eigenschapsbestanden van League zonder iets te installeren.",
-    "cdn": "Korte, vaste URL's voor championart, iconen en data.",
-    "docs": "Hoe RAW is ingedeeld, en hoe je ernaar linkt."
+    "cdn": "Korte, vaste URL's voor championartwork, iconen en data.",
+    "docs": "Hoe RAW is ingedeeld en hoe je ernaar linkt.",
+    "champion": "Skins, vaardigheden en voicelines van elke champion, uit de gamedata van deze patch.",
+    "runes": "Elk runenpad met zijn runen, uit de gamedata van deze patch.",
+    "emblem": "De ranked-emblemen in deze map, naast elkaar.",
+    "tftplan": "Stel een team samen uit de units van deze set en zie welke traits actief worden."
   },
   "details": {
     "folder": "Deze map",
     "file": "Bestand",
     "pin": "Vastzetten",
     "close": "Paneel sluiten",
-    "open": "Ruw bestand openen",
+    "open": "Bestand rechtstreeks openen",
     "and": "{a} en {b}",
     "updated": "Bijgewerkt {t}.",
     "modified": "Gewijzigd {t}.",
+    "sum": "{items}.",
+    "sumSize": "{items}, {size}.",
+    "fileSum": "{type}, {size}.",
+    "sentences": "{a} {b}",
     "hint": "Selecteer een bestand om het te bekijken en de link te kopiëren.",
     "link": "Link",
-    "latest": "Altijd nieuwste",
+    "latest": "Altijd de nieuwste",
     "patch": "Deze patch ({v})",
     "latestHint": "Volgt de nieuwste patch, dus het bestand kan veranderen.",
     "patchHint": "Blijft na de volgende patch naar precies deze versie wijzen.",
-    "cdn": "Ook op de CDN",
+    "cdn": "Ook op het CDN",
     "details": "Details",
     "download": "Downloaden",
     "bin": "Openen in BIN-viewer",
-    "objects": "objecten in dit property-bestand",
+    "objectsN": {
+      "one": "object in dit eigenschapsbestand",
+      "other": "objecten in dit eigenschapsbestand"
+    },
     "nopv": "Geen voorbeeld voor dit bestandstype",
     "image": "{x}-afbeelding",
     "audio": "{x}-audio",
     "video": "{x}-video",
     "font": "{x}-lettertype",
-    "prop": "Property-bestand",
+    "prop": "Eigenschapsbestand",
     "typed": "{x}-bestand"
   },
   "grid": {
@@ -305,78 +387,91 @@
   },
   "pins": {
     "title": "Vastgezet",
+    "on": "Vastgezet",
     "off": "Losgemaakt"
   },
   "champion": {
     "files": "Bestanden",
-    "err": "{f} kon niet worden geladen ({s}).",
-    "plain": "Open de gewone mapweergave",
+    "err": "Kan {f} niet laden ({s}).",
+    "plain": "Gewone mapweergave openen",
     "title": "Champions",
-    "sub": "{n} champions, gelezen uit champion-summary.json",
+    "sub": {
+      "one": "{n} champion, gelezen uit champion-summary.json",
+      "other": "{n} champions, gelezen uit champion-summary.json"
+    },
     "filter": "Champions filteren",
-    "pick": "Kies een champion om skins, vaardigheden en voicelines te zien.",
+    "none": "Geen champion gevonden.",
+    "pick": "Kies een champion om skins, vaardigheden en voicelines te bekijken.",
+    "summary": "{title}. {roles}.",
     "skins": "Skin {n} van {total}",
     "skinsDir": "Skins",
     "abil": "Vaardigheden",
-    "stats": "Statistieken",
-    "voice": "Stem",
+    "stats": "Speelstijl",
+    "voice": "Audio",
     "dmg": "Schade",
     "tough": "Taaiheid",
-    "cc": "Controle",
+    "cc": "CC",
     "mob": "Mobiliteit",
-    "util": "Nut",
+    "util": "Utility",
     "diff": "Moeilijkheid",
-    "vPick": "Keuze",
+    "vPick": "Pick",
     "vBan": "Ban",
     "vSfx": "Geluidseffect",
     "play": "Afspelen",
     "role": {
-      "assassin": "Sluipmoordenaar",
-      "fighter": "Vechter",
-      "mage": "Magiër",
-      "marksman": "Schutter",
+      "assassin": "Assassin",
+      "fighter": "Fighter",
+      "mage": "Mage",
+      "marksman": "Marksman",
       "support": "Support",
       "tank": "Tank"
     }
   },
   "runes": {
-    "title": "Runes",
-    "sub": "Runepaden, gelezen uit perkstyles.json"
+    "title": "Runen",
+    "sub": "Runenpaden, gelezen uit perkstyles.json"
   },
   "emblem": {
     "title": "Ranked-emblemen",
-    "sub": "{n} rangen in deze map",
+    "sub": {
+      "one": "{n} rang in deze map",
+      "other": "{n} rangen in deze map"
+    },
     "wings": "Geanimeerde vleugels uit videos/ranked/",
-    "none": "Geen emblemen in deze map.",
+    "none": "Geen embleemafbeeldingen in deze map.",
     "tier": {
-      "iron": "IJzer",
-      "bronze": "Brons",
-      "silver": "Zilver",
-      "gold": "Goud",
-      "platinum": "Platina",
-      "emerald": "Smaragd",
-      "diamond": "Diamant",
-      "master": "Meester",
-      "grandmaster": "Grootmeester",
+      "iron": "Iron",
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum",
+      "emerald": "Emerald",
+      "diamond": "Diamond",
+      "master": "Master",
+      "grandmaster": "Grandmaster",
       "challenger": "Challenger"
     }
   },
   "tftplan": {
     "title": "Teamplanner",
-    "sub": "Eenheden en traits van set {n}, gelezen uit {f}",
+    "sub": "Units en traits van Set {n}, gelezen uit {f}",
     "all": "Alle",
-    "count": "{n} / 10 eenheden",
+    "count": "{n} van 10 units",
     "clear": "Wissen",
-    "full": "Een team heeft maximaal 10 eenheden",
-    "hint": "Kies eenheden om te zien welke traits actief worden.",
+    "full": "Maximaal 10 units per team",
+    "hint": "Kies units om te zien welke traits actief worden.",
     "off": "Inactief",
-    "gold": "{n} goud",
+    "gold": {
+      "one": "{n} goud",
+      "other": "{n} goud"
+    },
+    "tip": "{name}, {cost}. {traits}",
     "style": {
-      "1": "Brons",
-      "3": "Zilver",
-      "4": "Uniek",
-      "5": "Goud",
-      "6": "Prismatisch"
+      "1": "Bronze",
+      "3": "Silver",
+      "4": "Unique",
+      "5": "Gold",
+      "6": "Prismatic"
     }
   },
   "palette": {
@@ -384,16 +479,26 @@
     "placeholder": "Bestanden en mappen zoeken",
     "folder": "Deze map",
     "patch": "Hele patch",
-    "noFolder": "Deze map staat niet in de bestandslijst, de hele patch wordt getoond",
-    "loading": "Index laden…",
-    "indexing": "Indexeren {pct}%",
-    "indexingN": "{n} bestanden indexeren",
-    "partial": "Bestanden die tot nu toe zijn geïndexeerd",
-    "results": "{n} resultaten",
-    "resultsMore": "{n}+ resultaten",
-    "result": "1 resultaat",
-    "empty": "Geen bestanden gevonden voor \"{q}\".",
-    "emptyHint": "Probeer een deel van een naam, een pad als champions/ahri of een patroon als *.ogg",
+    "noFolder": "Deze map staat niet in de bestandslijst, dus wordt in plaats daarvan de hele patch doorzocht.",
+    "prep": "Zoeken voorbereiden…",
+    "dl": "Bestandslijst downloaden…",
+    "dlPct": "Bestandslijst downloaden… {pct}",
+    "dlHint": "Dit is maar één keer per patch nodig. Daarna blijft de lijst op dit apparaat bewaard.",
+    "dlFolder": "Resultaten uit deze map verschijnen zodra dat deel van de lijst binnen is.",
+    "partial": "Tot nu toe geïndexeerde bestanden",
+    "nResults": {
+      "one": "{n} resultaat",
+      "other": "{n} resultaten"
+    },
+    "nMore": {
+      "one": "{n}+ resultaten",
+      "other": "{n}+ resultaten"
+    },
+    "empty": "Geen bestanden gevonden voor “{q}”.",
+    "emptyHint": "Probeer een deel van een naam, een pad zoals champions/ahri of een patroon zoals *.ogg",
+    "near": "Geen exacte match, resultaten voor “{q}”",
+    "nearAlso": "Ook resultaten voor “{q}”",
+    "folderHint": "Alleen deze map is doorzocht. Het bestand kan ergens anders in de patch staan.",
     "recent": "Recente zoekopdrachten",
     "opened": "Recent geopend",
     "clear": "Wissen",
@@ -402,13 +507,61 @@
     "copied": "Link gekopieerd",
     "cancel": "Annuleren",
     "retry": "Opnieuw proberen",
-    "errOffline": "Je bent offline. Zoeken moet de bestandslijst één keer downloaden.",
-    "errMissing": "Deze patch heeft geen bestandslijst om te doorzoeken.",
+    "errOffline": "Je bent offline. Om te zoeken moet de bestandslijst één keer worden gedownload.",
+    "errMissing": "Deze patch heeft geen bestandslijst om in te zoeken.",
     "errFailed": "De bestandslijst kon niet worden geladen.",
-    "kMove": "bewegen",
+    "kMove": "navigeren",
     "kOpen": "openen",
     "kCopy": "link kopiëren",
-    "kScope": "bereik",
-    "kClose": "sluiten"
+    "kScope": "map of patch",
+    "kClose": "sluiten",
+    "kTab": "Tab",
+    "kEsc": "Esc"
+  },
+  "nf": {
+    "title": "Niets op dit adres",
+    "text": "Het is misschien verplaatst, in een latere patch hernoemd, of het heeft nooit bestaan. De dichtstbijzijnde map die wel bestaat, is één klik verwijderd.",
+    "up": "Dichtstbijzijnde map",
+    "search": "Zoeken naar {name}",
+    "address": "Opgevraagd adres"
+  },
+  "seo": {
+    "home": "Bestanden van League of Legends, TFT, VALORANT, 2XKO en LoR",
+    "nf": "Niet gevonden",
+    "cdn": "CDN-links",
+    "champion": "Champions",
+    "runes": "Runen",
+    "emblem": "Emblemen",
+    "tftplan": "TFT-setdata",
+    "gameLive": "{g} Live",
+    "gameCh": "{g} {ch}",
+    "dirCh": "{dir} ({ch})",
+    "inLatest": "{g} (nieuwste)",
+    "inPbe": "{g} (PBE)",
+    "inPatch": "{g} (patch {v})",
+    "dHome": "Elk bestand uit elke patch van League of Legends, Teamfight Tactics, VALORANT, 2XKO en Legends of Runeterra, uitgepakt uit de gameclients, omgezet naar open formaten en te linken.",
+    "dSoon": "{g}-bestanden komen naar CommunityDragon, met dezelfde mappen en links als League of Legends.",
+    "dRoot": "Elk {g}-bestand uit elke patch, uitgepakt uit de gameclient, omgezet naar open formaten en te linken. Bekijk de nieuwste patch, PBE of een eerdere patch.",
+    "dGame": "Elk bestand in {game}, uitgepakt uit de gameclient, omgezet naar open formaten en te linken.",
+    "dDir": {
+      "one": "{dir} in {game}: {n} bestand of map, uitgepakt uit de gameclient, omgezet naar open formaten en te linken.",
+      "other": "{dir} in {game}: {n} bestanden en mappen, uitgepakt uit de gameclient, omgezet naar open formaten en te linken."
+    },
+    "dDir0": "{dir} in {game}: uitgepakt uit de gameclient, omgezet naar open formaten en te linken.",
+    "dPath": {
+      "one": "{dir}: {n} bestand of map, uitgepakt uit de gameclient, omgezet naar open formaten en te linken.",
+      "other": "{dir}: {n} bestanden en mappen, uitgepakt uit de gameclient, omgezet naar open formaten en te linken."
+    },
+    "dPath0": "{dir}: uitgepakt uit de gameclient, omgezet naar open formaten en te linken.",
+    "dBin": "{file} in {game}. Lees de .bin-eigenschapsbestanden van League in je browser en spring naar de assets die ze gebruiken.",
+    "v": {
+      "bin": "Lees de .bin-eigenschapsbestanden van League in je browser en spring naar de assets die ze gebruiken.",
+      "cdn": "Korte, stabiele URL's voor championart, iconen en gamedata.",
+      "docs": "Hoe de ruwe gamebestanden zijn ingedeeld: mappen, patches, gehashte namen en hoe je ernaar linkt.",
+      "champion": "De vaardigheden, stats en art van elke champion, rechtstreeks uit de gamedata.",
+      "runes": "Elke rune met icoon en beschrijving, rechtstreeks uit de gamedata.",
+      "emblem": "Elk embleemicoon in deze map, klaar om te bekijken en te linken.",
+      "tftplan": "Teamfight Tactics-champions, traits en items uit de gamedata."
+    }
   }
 }

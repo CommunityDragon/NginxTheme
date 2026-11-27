@@ -13,24 +13,12 @@
 //   /lol/latest/cdragon/tft/ (or ?view=tftplan anywhere)         tftplan
 //
 // An island registers for a view by exporting `view: "<name>"` from its meta.ts (see islands.ts).
+// The path views are matched in boot.ts (CD.vw), with the query views, before the first paint.
 // ?view=grid / ?view=list are not views: boot.ts turns them into the html.gv display mode of the
-// plain listing (CD.vw stays ""), rendered by src/islands/grid.
+// plain listing (CD.vw stays ""), rendered by src/islands/grid; ?view=files is a path view's plain
+// listing (CD.vw "").
 
 export const PATCH = /^(latest|pbe|\d+(?:\.\d+)+)$/;
-
-/** folder path (after the patch, no leading slash) -> view, used when no ?view= is given */
-const PATHS: [RegExp, string][] = [
-  [
-    /^plugins\/rcp-be-lol-game-data\/global\/[^/]+\/v1\/champions\/$/,
-    "champion",
-  ],
-  [/^game\/assets\/loadouts\/summoneremblems\/$/, "emblem"],
-  [
-    /^plugins\/rcp-fe-lol-static-assets\/global\/[^/]+\/ranked-emblem\/$/,
-    "emblem",
-  ],
-  [/^cdragon\/tft\/$/, "tftplan"],
-];
 
 export interface Route {
   /** "lol/latest", "lol/16.23", "val/latest", "tft/18.7.0"; "" outside a patch */
@@ -50,14 +38,12 @@ export function route(CD: CDGlobal): Route {
   // a missing URL has no folder to scope to: search and tools take the whole patch
   const prefix =
     patch && rest.length && CD.pt !== "nf" ? `${rest.join("/")}/` : "";
-  let view = CD.vw;
-  // the path views are League's folders
-  if (!view && patch && r === "lol")
-    for (const [re, v] of PATHS) if (re.test(prefix)) view = v;
   return {
     patch,
     home: `${r && r !== "lol" ? r : "lol"}/latest`,
     prefix,
-    view,
+    // ?view=, ?bin= or a path view (League's folders above): boot.ts decides it before the first
+    // paint, so html.vw-<view> hides the listing the view replaces
+    view: CD.vw,
   };
 }

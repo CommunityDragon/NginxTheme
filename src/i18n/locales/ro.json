@@ -1,0 +1,584 @@
+{
+  "hero": {
+    "headline": "Adunăm date de la\nRiot Games din 2017",
+    "hub": "Toate fișierele din toate patch-urile jocurilor Riot pe care le putem citi, dezarhivate, convertite și accesibile prin link.",
+    "lol": "Toate fișierele din toate patch-urile League, dezarhivate, convertite și accesibile prin link.",
+    "tft": "Toate fișierele din clientul propriu al TFT, dezarhivate și accesibile prin link.",
+    "val": "Toate fișierele din clientul VALORANT, dezarhivate și accesibile prin link.",
+    "2xko": "Toate fișierele din clientul 2XKO, dezarhivate și accesibile prin link.",
+    "lor": "Toate fișierele din clientul Legends of Runeterra, dezarhivate și accesibile prin link.",
+    "follow": "Urmărește-ne pe GitHub",
+    "discord": "Intră pe Discord",
+    "until": "Până atunci:",
+    "tftOld": "Fișierele TFT din clientul League"
+  },
+  "navbar": {
+    "home": "Acasă",
+    "projects": "Proiecte",
+    "links": "Linkuri",
+    "projectsMenu": {
+      "raw": {
+        "title": "RAW",
+        "description": "Toate resursele brute extrase din LCU-ul și clientul de joc League of Legends"
+      },
+      "cdn": {
+        "title": "CDN",
+        "description": "Un CDN care livrează datele statice și resursele Riot prin URL-uri scurte și stabile"
+      },
+      "universe": {
+        "title": "Universe",
+        "description": "Paginile de evenimente și resursele Riot, arhivate pe ani"
+      },
+      "binViewer": {
+        "title": ".BIN Viewer",
+        "description": "Un instrument cu care găsești, vizualizezi și citești fișierele .bin ale Riot"
+      },
+      "cdtb": {
+        "title": "CDTB",
+        "description": "O trusă de instrumente pentru lucrul cu fișierele jocurilor Riot Games și exportul lor"
+      },
+      "hashes": {
+        "title": "Hash-uri",
+        "description": "Un depozit cu toate hash-urile de fișiere cunoscute din jocurile Riot Games"
+      }
+    },
+    "linksMenu": {
+      "awesomeList": {
+        "title": "Awesome List",
+        "description": "O listă de proiecte care folosesc API-urile League of Legends"
+      },
+      "github": {
+        "title": "GitHub",
+        "description": "Pagina noastră de GitHub, cu toate depozitele și instrumentele noastre"
+      },
+      "docs": {
+        "title": "Documentație",
+        "description": "Documentație despre datele jocurilor Riot și instrumentele asociate"
+      },
+      "blog": {
+        "title": "Blog",
+        "description": "Blogul nostru, cu noutăți despre CommunityDragon"
+      },
+      "discord": {
+        "title": "Discord",
+        "description": "Serverul de Discord al comunității noastre. Intră oricând pentru discuții și întrebări"
+      },
+      "patreon": {
+        "title": "Patreon",
+        "description": "Pagina noastră de Patreon, dacă vrei să ne susții. Orice ajutor contează"
+      }
+    },
+    "supportUs": "Susține-ne",
+    "menu": "Meniu",
+    "closeMenu": "Închide meniul",
+    "thisPage": "Pagina aceasta"
+  },
+  "search": {
+    "label": "Caută",
+    "loading": "Se încarcă…",
+    "game": "Caută fișiere LoL, de ex. ahri.bin",
+    "in": "Caută în {scope}",
+    "ctrlK": "Ctrl K",
+    "loadFail": "Căutarea nu s-a putut încărca. Verifică-ți conexiunea și încearcă din nou."
+  },
+  "fileExplorer": {
+    "name": "Nume",
+    "size": "Dimensiune",
+    "modified": "Modificat"
+  },
+  "settings": {
+    "title": "Setări",
+    "language": {
+      "title": "Limbă"
+    },
+    "saved": "Se salvează în acest browser. Modificările se aplică imediat.",
+    "theme": "Temă",
+    "density": "Densitatea rândurilor",
+    "comfortable": "Aerisită",
+    "compact": "Compactă",
+    "art": "Ilustrația din antet",
+    "artDesc": "Afișează ilustrația din spatele antetului.",
+    "close": "Închide setările",
+    "reset": "Revino la valorile implicite",
+    "reload": "Pagina se reîncarcă pentru a schimba limba."
+  },
+  "games": {
+    "lol": "League of Legends",
+    "tft": "Teamfight Tactics",
+    "val": "VALORANT",
+    "2xko": "2XKO",
+    "lor": "Legends of Runeterra",
+    "live": "Live",
+    "soon": "În curând",
+    "label": "Jocuri",
+    "onPbe": "pe PBE",
+    "liveTile": "Live",
+    "tftLol": "În clientul League",
+    "lolShort": "LoL",
+    "tftShort": "TFT",
+    "valShort": "VALORANT",
+    "2xkoShort": "2XKO",
+    "lorShort": "LoR"
+  },
+  "list": {
+    "parent": "Folderul părinte",
+    "filter": "Filtrează acest folder",
+    "nFolders": {
+      "one": "{n} folder",
+      "few": "{n} foldere",
+      "other": "{n} de foldere"
+    },
+    "nFiles": {
+      "one": "{n} fișier",
+      "few": "{n} fișiere",
+      "other": "{n} de fișiere"
+    },
+    "both": "{a}, {b}",
+    "of": "{n} din {total}",
+    "copy": "Copiază URL-ul",
+    "openJson": "Deschide ca JSON",
+    "copied": "Copiat",
+    "empty": "Nimic din acest folder nu se potrivește.",
+    "root": "Toate patch-urile",
+    "path": "Cale",
+    "units": {
+      "B": "B",
+      "KiB": "KiB",
+      "MiB": "MiB",
+      "GiB": "GiB",
+      "TiB": "TiB"
+    }
+  },
+  "home": {
+    "channels": "Canale",
+    "files": "Toate folderele"
+  },
+  "land": {
+    "popular": "Fișiere populare",
+    "recent": "Actualizări recente",
+    "recentLead": "Patch-uri noi, build-uri PBE și actualizări de client pentru League of Legends, Teamfight Tactics, VALORANT, 2XKO și Legends of Runeterra, de la cele mai noi.",
+    "updated": "Actualizat: {ago}",
+    "fPbe": "PBE actualizat",
+    "fLive": "{v} e live",
+    "fOld": "{v} a apărut",
+    "fOldMeta": "Înghețat de când a apărut {next} · live timp de {n}",
+    "fAdded": "Adăugat: {v}",
+    "fAddedN": {
+      "one": "Patch mai vechi, exportat ulterior · dată de lansare necunoscută",
+      "few": "{n} patch-uri mai vechi, exportate ulterior · date de lansare necunoscute",
+      "other": "{n} de patch-uri mai vechi, exportate ulterior · date de lansare necunoscute"
+    },
+    "season": "Sezonul {n}",
+    "earlier": "Sezoanele anterioare",
+    "earlierV": "Versiuni anterioare",
+    "noDate": "dată necunoscută",
+    "patches": {
+      "one": "{n} patch",
+      "other": "{n} de patch-uri",
+      "few": "{n} patch-uri"
+    },
+    "checkedAgo": "Ultima verificare pentru un patch nou: {ago}.",
+    "opened": "Deschise recent",
+    "recentNone": "Folderele pe care le deschizi apar aici.",
+    "pinsNone": "Fixează un fișier sau un folder din panoul lui de detalii ca să-l păstrezi aici.",
+    "yours": "Scurtăturile tale",
+    "gChamps": "Campioni și skin-uri",
+    "gItems": "Obiecte, rune și vrăji",
+    "gProfile": "Profil și colecție",
+    "gModes": "Hărți și moduri",
+    "gTft": "Teamfight Tactics",
+    "gText": "Text, voce și liste de fișiere",
+    "versions": "Versiuni",
+    "liveOnly": "Se exportă doar clientul live, deci nu există un canal pentru serverul de test.",
+    "noExport": "Încă nu s-a exportat nimic. Prima versiune apare aici imediat ce e publicată.",
+    "notYet": "Nepublicat încă",
+    "gAgents": "Agenți",
+    "gWeapons": "Arme și skin-uri",
+    "gFiles": "Text și liste de fișiere",
+    "gFighters": "Campioni și mișcări",
+    "gStages": "Arene și moduri",
+    "gLooks": "Avataruri, magazin și meniuri",
+    "gCards": "Cărți și ilustrații",
+    "gBoards": "Table de joc și conținut estetic",
+    "gWorld": "Regiuni și povești",
+    "gSet": "Setul {n}",
+    "gCosmetics": "Tacticieni și animații",
+    "gUi": "Interfață",
+    "gLolTft": "Date TFT din clientul League",
+    "fBuild": "build-ul {b}",
+    "fUpd": "{v} actualizat",
+    "fCount": "{f} · {i}",
+    "nImages": {
+      "one": "{n} imagine",
+      "other": "{n} de imagini",
+      "few": "{n} imagini"
+    },
+    "fNew": "Nou",
+    "newChamps": "Noi",
+    "spLatest": "Cel mai nou",
+    "spFilesN": {
+      "one": "fișier",
+      "few": "fișiere",
+      "other": "fișiere"
+    },
+    "spBytes": "dezarhivate",
+    "spImagesN": {
+      "one": "imagine convertită",
+      "few": "imagini convertite",
+      "other": "imagini convertite"
+    },
+    "spTook": "durata exportului",
+    "spOpen": "Deschide fișierele",
+    "today": "Azi",
+    "yesterday": "Ieri",
+    "thisWeek": "Săptămâna aceasta",
+    "more": "Arată patch-urile mai vechi",
+    "less": "Arată mai puține",
+    "next": "Următorul patch",
+    "nextLead": "Când ar trebui să se actualizeze fiecare joc, calculat din cât timp au rămas live ultimele lui patch-uri.",
+    "noEst": "Fără estimare încă",
+    "npNone": "Încă nu există patch-uri stocate. Numărătoarea inversă începe după al patrulea.",
+    "npOne": "live de {t} · singurul patch {g} de până acum",
+    "npUndated": "live de {t} · patch-urile {g} mai vechi nu au dată de lansare",
+    "npFew": "live de {t} · încă prea puține patch-uri {g} pentru o estimare",
+    "npUnknown": "încă necunoscut",
+    "npLate": "întârziat",
+    "npWas": "era așteptat pe {d}",
+    "npExp": "așteptat pe {d}",
+    "npExpPm": "așteptat pe {d}, ± {pm}",
+    "npEvery": "patch-uri la fiecare ~{n}",
+    "npHow": {
+      "one": "Fiecare estimare e o medie ponderată a intervalului de dinaintea ultimului patch al jocului respectiv. Patch-urile mai noi contează mai mult.",
+      "other": "Fiecare estimare e o medie ponderată a intervalelor dintre ultimele {n} de patch-uri ale jocului respectiv. Patch-urile mai noi contează mai mult.",
+      "few": "Fiecare estimare e o medie ponderată a intervalelor dintre ultimele {n} patch-uri ale jocului respectiv. Patch-urile mai noi contează mai mult."
+    },
+    "spHead": "{g} {t}",
+    "c": {
+      "itemIcons": "iconițe de obiecte",
+      "augments": "augmentări din Arenă",
+      "legends": "mici legende",
+      "portraits": "portrete",
+      "killfeed": "iconițe de eliminare",
+      "minimap": "iconițe de mini-hartă",
+      "guns": "arme de foc",
+      "melee": "arme albe",
+      "buddies": "brelocuri pentru arme",
+      "finishers": "efecte de final",
+      "cards": "carduri de jucător",
+      "borders": "chenare de nivel",
+      "ranks": "iconițe de rang",
+      "champions": "campioni",
+      "taunts": "provocări",
+      "expressions": "expresii",
+      "stages": "arene",
+      "rulesets": "seturi de reguli",
+      "teaching": "lupte de instruire",
+      "avatars": "avataruri",
+      "store": "magazin",
+      "themes": "teme de meniu",
+      "cardArt": "ilustrații de cărți",
+      "atlases": "ilustrații pe seturi",
+      "levelUps": "momente de creștere în nivel",
+      "spells": "efecte de vrăji",
+      "boards": "table de joc",
+      "cardBacks": "dosuri de cărți",
+      "guardians": "gardieni",
+      "regions": "regiuni",
+      "comics": "benzi desenate",
+      "videos": "videoclipuri",
+      "localization": "localizare",
+      "traits": "caracteristici",
+      "charms": "farmece",
+      "shared": "comune",
+      "thumbnails": "miniaturi",
+      "emotes": "animații",
+      "profileIcons": "iconițe de invocator",
+      "playerIcons": "iconițe de jucător",
+      "features": "toate funcțiile",
+      "icons": "iconițe",
+      "rarity": "nestemate de raritate"
+    }
+  },
+  "tools": {
+    "bin": "BIN Viewer",
+    "binDesc": "Citește fișierele de proprietăți .bin și sari la resursele pe care le folosesc.",
+    "cdn": "CDN",
+    "cdnDesc": "URL-uri scurte pentru ilustrațiile campionilor, iconițe și date.",
+    "docs": "Documentație",
+    "docsDesc": "Cum funcționează folderele, patch-urile și numele hash-uite.",
+    "hashes": "Hash-uri",
+    "hashesDesc": "Ajută la denumirea fișierelor care sunt încă hash-uri.",
+    "champion": "Campioni",
+    "runes": "Rune",
+    "emblem": "Embleme ranked",
+    "tftplan": "Planificarea echipei"
+  },
+  "footer": {
+    "blurb": "Fișiere din jocurile Riot, dezarhivate și accesibile prin link din 2017. Un proiect construit și întreținut de voluntari.",
+    "tools": "Instrumente",
+    "community": "Comunitate",
+    "legal": "CommunityDragon a fost creat în conformitate cu politica {link} a Riot Games, folosind resurse deținute de Riot Games. Riot Games nu susține și nu sponsorizează acest proiect.",
+    "legalLink": "„Legal Jibber Jabber”"
+  },
+  "notice": {
+    "title": "Anunț",
+    "text": "Serverul nostru actual funcționează de mult timp și a început să se învechească. Observăm că discurile cedează. Ne modernizăm hardware-ul serverului, dar asta ne crește și costurile.",
+    "text2": "Până acum am întreținut CommunityDragon mai ales din banii noștri. Am aprecia un sprijin financiar pentru această modernizare.",
+    "cta": "Susține-ne pe Patreon",
+    "dismiss": "Ascunde timp de două săptămâni"
+  },
+  "theme": {
+    "toggle": "Schimbă tema",
+    "system": "Sistem",
+    "light": "Luminoasă",
+    "dark": "Întunecată"
+  },
+  "side": {
+    "label": "Navigare",
+    "location": "Locație",
+    "recent": "Recente",
+    "more": {
+      "one": "încă {n}",
+      "few": "încă {n}",
+      "other": "încă {n}"
+    }
+  },
+  "views": {
+    "bin": "Citește fișierele de proprietăți .bin din League fără să instalezi nimic.",
+    "cdn": "URL-uri scurte și stabile pentru ilustrațiile campionilor, iconițe și date.",
+    "docs": "Cum e organizat RAW și cum să faci linkuri către el.",
+    "champion": "Skin-urile, abilitățile și replicile fiecărui campion, citite din datele jocului din acest patch.",
+    "runes": "Fiecare ramură de rune și runele ei, citite din datele jocului din acest patch.",
+    "emblem": "Emblemele ranked din acest folder, una lângă alta.",
+    "tftplan": "Planifică o echipă din unitățile acestui set și vezi ce caracteristici activează."
+  },
+  "details": {
+    "folder": "Acest folder",
+    "file": "Fișier",
+    "pin": "Fixează",
+    "close": "Închide panoul",
+    "open": "Deschide fișierul brut",
+    "and": "{a} și {b}",
+    "updated": "Ultima actualizare: {t}.",
+    "modified": "Ultima modificare: {t}.",
+    "sum": "{items}.",
+    "sumSize": "{items}, {size}.",
+    "fileSum": "{type}, {size}.",
+    "sentences": "{a} {b}",
+    "hint": "Selectează un fișier ca să-l previzualizezi și să-i copiezi linkul.",
+    "link": "Link",
+    "latest": "Mereu la zi",
+    "patch": "Acest patch ({v})",
+    "latestHint": "Urmează cel mai nou patch, deci fișierul se poate schimba.",
+    "patchHint": "Rămâne la exact această versiune și după următorul patch.",
+    "cdn": "Disponibil și pe CDN",
+    "details": "Detalii",
+    "download": "Descarcă",
+    "bin": "Deschide în BIN Viewer",
+    "objectsN": {
+      "one": "obiect în acest fișier de proprietăți",
+      "few": "obiecte în acest fișier de proprietăți",
+      "other": "obiecte în acest fișier de proprietăți"
+    },
+    "nopv": "Nicio previzualizare pentru acest tip de fișier",
+    "image": "Imagine {x}",
+    "audio": "Fișier audio {x}",
+    "video": "Fișier video {x}",
+    "font": "Font {x}",
+    "prop": "Fișier de proprietăți",
+    "typed": "Fișier {x}"
+  },
+  "grid": {
+    "view": "Vizualizare",
+    "list": "Listă",
+    "grid": "Grilă",
+    "panel": "Afișează/ascunde panoul de detalii",
+    "folder": "Folder"
+  },
+  "pins": {
+    "title": "Fixate",
+    "on": "Fixat",
+    "off": "Nu mai e fixat"
+  },
+  "champion": {
+    "files": "Fișiere",
+    "err": "{f} nu s-a putut încărca ({s}).",
+    "plain": "Deschide lista simplă a folderului",
+    "title": "Campioni",
+    "sub": {
+      "one": "{n} campion, citit din champion-summary.json",
+      "few": "{n} campioni, citiți din champion-summary.json",
+      "other": "{n} de campioni, citiți din champion-summary.json"
+    },
+    "filter": "Filtrează campionii",
+    "none": "Niciun campion nu se potrivește.",
+    "pick": "Alege un campion ca să-i vezi skin-urile, abilitățile și replicile.",
+    "summary": "{title}. {roles}.",
+    "skins": "Skin-ul {n} din {total}",
+    "skinsDir": "Skin-uri",
+    "abil": "Abilități",
+    "stats": "Statistici",
+    "voice": "Voce",
+    "dmg": "Daune",
+    "tough": "Rezistență",
+    "cc": "Controlul maselor",
+    "mob": "Mobilitate",
+    "util": "Utilitate",
+    "diff": "Dificultate",
+    "vPick": "Alegere",
+    "vBan": "Blocare",
+    "vSfx": "Efect sonor",
+    "play": "Redă",
+    "role": {
+      "assassin": "Asasin",
+      "fighter": "Luptător",
+      "mage": "Mag",
+      "marksman": "Țintaș",
+      "support": "Suport",
+      "tank": "Tanc"
+    }
+  },
+  "runes": {
+    "title": "Rune",
+    "sub": "Căi de rune, citite din perkstyles.json"
+  },
+  "emblem": {
+    "title": "Embleme ranked",
+    "sub": {
+      "one": "{n} categorie în acest folder",
+      "few": "{n} categorii în acest folder",
+      "other": "{n} de categorii în acest folder"
+    },
+    "wings": "Aripi animate din videos/ranked/",
+    "none": "Nu există imagini de embleme în acest folder.",
+    "tier": {
+      "iron": "Fier",
+      "bronze": "Bronz",
+      "silver": "Argint",
+      "gold": "Aur",
+      "platinum": "Platină",
+      "emerald": "Smarald",
+      "diamond": "Diamant",
+      "master": "Master",
+      "grandmaster": "Grandmaster",
+      "challenger": "Challenger"
+    }
+  },
+  "tftplan": {
+    "title": "Planificarea echipei",
+    "sub": "Unitățile și caracteristicile setului {n}, citite din {f}",
+    "all": "Toate",
+    "count": "{n} / 10 unități",
+    "clear": "Șterge",
+    "full": "O echipă are cel mult 10 unități",
+    "hint": "Alege unități ca să vezi ce caracteristici se activează.",
+    "off": "Inactivă",
+    "gold": {
+      "one": "{n} aur",
+      "few": "{n} aur",
+      "other": "{n} aur"
+    },
+    "tip": "{name}, {cost}. {traits}",
+    "style": {
+      "1": "Bronz",
+      "3": "Argint",
+      "4": "Unică",
+      "5": "Aur",
+      "6": "Prismatică"
+    }
+  },
+  "palette": {
+    "label": "Caută fișiere",
+    "placeholder": "Caută fișiere și foldere",
+    "folder": "Acest folder",
+    "patch": "Tot patch-ul",
+    "noFolder": "Acest folder nu e în lista de fișiere, așa că se caută în tot patch-ul.",
+    "prep": "Se pregătește căutarea…",
+    "dl": "Se descarcă lista de fișiere…",
+    "dlPct": "Se descarcă lista de fișiere… {pct}",
+    "dlHint": "E nevoie de asta o singură dată pe patch. Apoi lista rămâne pe acest dispozitiv.",
+    "dlFolder": "Rezultatele din acest folder apar imediat ce sosește partea lui din listă.",
+    "partial": "Se afișează fișierele indexate până acum",
+    "nResults": {
+      "one": "{n} rezultat",
+      "few": "{n} rezultate",
+      "other": "{n} de rezultate"
+    },
+    "nMore": {
+      "one": "{n}+ rezultate",
+      "few": "{n}+ rezultate",
+      "other": "{n}+ rezultate"
+    },
+    "empty": "Niciun fișier nu se potrivește cu „{q}”.",
+    "emptyHint": "Încearcă o parte dintr-un nume, o cale precum champions/ahri sau un tipar precum *.ogg",
+    "near": "Nicio potrivire exactă, se afișează rezultate pentru „{q}”",
+    "nearAlso": "Se afișează și rezultate pentru „{q}”",
+    "folderHint": "S-a căutat doar în acest folder. Fișierul poate fi în altă parte a patch-ului.",
+    "recent": "Căutări recente",
+    "opened": "Deschise recent",
+    "clear": "Șterge",
+    "more": "Arată mai multe",
+    "copy": "Copiază linkul",
+    "copied": "Link copiat",
+    "cancel": "Anulează",
+    "retry": "Încearcă din nou",
+    "errOffline": "Ești offline. Căutarea trebuie să descarce o dată lista de fișiere.",
+    "errMissing": "Acest patch nu are o listă de fișiere în care să cauți.",
+    "errFailed": "Lista de fișiere nu s-a putut încărca.",
+    "kMove": "navighează",
+    "kOpen": "deschide",
+    "kCopy": "copiază linkul",
+    "kScope": "folder sau patch",
+    "kClose": "închide",
+    "kTab": "Tab",
+    "kEsc": "Esc"
+  },
+  "nf": {
+    "title": "Nimic la această adresă",
+    "text": "Poate a fost mutat, redenumit într-un patch ulterior sau n-a existat niciodată. Cel mai apropiat folder care există e la un clic distanță.",
+    "up": "Cel mai apropiat folder",
+    "search": "Caută {name}",
+    "address": "Adresa solicitată"
+  },
+  "seo": {
+    "home": "Fișiere League of Legends, TFT, VALORANT, 2XKO și LoR",
+    "nf": "Pagină negăsită",
+    "cdn": "Linkuri CDN",
+    "champion": "Campioni",
+    "runes": "Rune",
+    "emblem": "Embleme",
+    "tftplan": "Datele setului TFT",
+    "gameLive": "{g} Live",
+    "gameCh": "{g} {ch}",
+    "dirCh": "{dir} ({ch})",
+    "inLatest": "{g} (cel mai recent)",
+    "inPbe": "{g} (PBE)",
+    "inPatch": "{g} (patch {v})",
+    "dHome": "Fiecare fișier din fiecare patch League of Legends, Teamfight Tactics, VALORANT, 2XKO și Legends of Runeterra, extras din clienții jocurilor, convertit în formate deschise și accesibil prin link.",
+    "dSoon": "Fișierele {g} vin pe CommunityDragon, cu aceleași foldere și linkuri ca League of Legends.",
+    "dRoot": "Fiecare fișier {g} din fiecare patch, extras din clientul jocului, convertit în formate deschise și accesibil prin link. Răsfoiește cel mai recent patch, PBE sau orice patch anterior.",
+    "dGame": "Fiecare fișier din {game}, extras din clientul jocului, convertit în formate deschise și accesibil prin link.",
+    "dDir": {
+      "one": "{dir} din {game}: {n} fișier sau folder, extrase din clientul jocului, convertite în formate deschise și accesibile prin link.",
+      "few": "{dir} din {game}: {n} fișiere și foldere, extrase din clientul jocului, convertite în formate deschise și accesibile prin link.",
+      "other": "{dir} din {game}: {n} de fișiere și foldere, extrase din clientul jocului, convertite în formate deschise și accesibile prin link."
+    },
+    "dDir0": "{dir} din {game}: extrase din clientul jocului, convertite în formate deschise și accesibile prin link.",
+    "dPath": {
+      "one": "{dir}: {n} fișier sau folder, extrase din clientul jocului, convertite în formate deschise și accesibile prin link.",
+      "few": "{dir}: {n} fișiere și foldere, extrase din clientul jocului, convertite în formate deschise și accesibile prin link.",
+      "other": "{dir}: {n} de fișiere și foldere, extrase din clientul jocului, convertite în formate deschise și accesibile prin link."
+    },
+    "dPath0": "{dir}: extrase din clientul jocului, convertite în formate deschise și accesibile prin link.",
+    "dBin": "{file} din {game}. Citește în browser fișierele de proprietăți .bin din League și sari la resursele pe care le folosesc.",
+    "v": {
+      "bin": "Citește în browser fișierele de proprietăți .bin din League și sari la resursele pe care le folosesc.",
+      "cdn": "URL-uri scurte și stabile pentru artwork-uri de campioni, iconițe și date din joc.",
+      "docs": "Cum sunt organizate fișierele brute ale jocului: foldere, patch-uri, nume hash-uite și cum faci linkuri către ele.",
+      "champion": "Abilitățile, statisticile și artwork-urile fiecărui campion, direct din datele jocului.",
+      "runes": "Fiecare rună cu iconița și descrierea ei, direct din datele jocului.",
+      "emblem": "Toate iconițele de embleme din acest folder, gata de previzualizat și de distribuit prin link.",
+      "tftplan": "Campioni, caracteristici și obiecte din Teamfight Tactics, din datele jocului."
+    }
+  }
+}

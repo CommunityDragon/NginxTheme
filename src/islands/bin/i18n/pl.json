@@ -1,0 +1,86 @@
+{
+  "copyLink": "Kopiuj link podglądu",
+  "openJson": "Otwórz .bin.json",
+  "find": "Szukaj w pliku, np. BaseDamage",
+  "of": {
+    "one": "{n} z {total} obiektu",
+    "few": "{n} z {total} obiektów",
+    "many": "{n} z {total} obiektów",
+    "other": "{n} z {total} obiektu"
+  },
+  "obj": {
+    "one": "{n} obiekt",
+    "few": "{n} obiekty",
+    "many": "{n} obiektów",
+    "other": "{n} obiektu"
+  },
+  "format": "Widok",
+  "tree": "Drzewo",
+  "json": "JSON",
+  "expand": "Rozwiń wszystko",
+  "collapse": "Zwiń wszystko",
+  "none": "Żaden obiekt nie zawiera „{q}”.",
+  "file": "Plik",
+  "byType": "Obiekty według typu",
+  "all": "Wszystkie typy",
+  "object": "Obiekt",
+  "copyPath": "Kopiuj ścieżkę obiektu",
+  "path": "Ścieżka",
+  "fields": {
+    "one": "{type} z {n} polem.",
+    "few": "{type} z {n} polami.",
+    "many": "{type} z {n} polami.",
+    "other": "{type} z {n} pola."
+  },
+  "fieldsNoType": {
+    "one": "Obiekt z {n} polem.",
+    "few": "Obiekt z {n} polami.",
+    "many": "Obiekt z {n} polami.",
+    "other": "Obiekt z {n} pola."
+  },
+  "assets": "Używane zasoby",
+  "hint": "Ścieżki zasobów w pliku wskazują na tekstury .dds. RAW udostępnia je jako .png, więc linki prowadzą do przekonwertowanego pliku.",
+  "thisFile": "Ten plik",
+  "objects": "Obiekty",
+  "inTypes": {
+    "one": "{n}, w {t} typie",
+    "few": "{n}, w {t} typach",
+    "many": "{n}, w {t} typach",
+    "other": "{n}, w {t} typu"
+  },
+  "unnamed": "Bez nazwy",
+  "hashed": {
+    "one": "{n} obiekt nadal ma zahashowaną nazwę",
+    "few": "{n} obiekty nadal mają zahashowane nazwy",
+    "many": "{n} obiektów nadal ma zahashowane nazwy",
+    "other": "{n} obiektu nadal ma zahashowane nazwy"
+  },
+  "links": "Odwołania",
+  "noLinks": "Brak innych plików .bin",
+  "linksN": {
+    "one": "{n} inny plik .bin",
+    "few": "{n} inne pliki .bin",
+    "many": "{n} innych plików .bin",
+    "other": "{n} innego pliku .bin"
+  },
+  "list": {
+    "one": "lista, {n} element",
+    "few": "lista, {n} elementy",
+    "many": "lista, {n} elementów",
+    "other": "lista, {n} elementu"
+  },
+  "map": "mapa",
+  "more": {
+    "one": "Pokaż jeszcze {n}",
+    "few": "Pokaż jeszcze {n}",
+    "many": "Pokaż jeszcze {n}",
+    "other": "Pokaż jeszcze {n}"
+  },
+  "hash": "Nazwa jeszcze nieznana",
+  "opens": "Otwiera {p}",
+  "loading": "Wczytywanie {f}…",
+  "missing": "Dla {f} nie wyeksportowano pliku .bin.json.",
+  "failed": "Nie udało się odczytać {f}.",
+  "download": "Pobierz {f}",
+  "cut": "Wyświetlono pierwsze {n} KB. Resztę znajdziesz w pliku .bin.json."
+}

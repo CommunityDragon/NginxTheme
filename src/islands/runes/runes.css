@@ -35,3 +35,8 @@ html:not(.dark) .rsel .rh b{color:color-mix(in srgb,var(--sc) 60%,#000)}
   .rst{gap:0}
   .rst button{font-size:10.5px;letter-spacing:-.02em}
 }
+/* touch: the 36px runes reach 4px further to tap (44px; the rows keep 8px between them) */
+@media (pointer:coarse){
+  .rn{position:relative}
+  .rn:not(.key)::after{content:"";position:absolute;inset:-4px;border-radius:50%}
+}

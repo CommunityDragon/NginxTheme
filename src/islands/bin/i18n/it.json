@@ -1,0 +1,77 @@
+{
+  "copyLink": "Copia link del viewer",
+  "openJson": "Apri .bin.json",
+  "find": "Cerca nel file, es. BaseDamage",
+  "of": {
+    "one": "{n} di {total} oggetto",
+    "many": "{n} di {total} oggetti",
+    "other": "{n} di {total} oggetti"
+  },
+  "obj": {
+    "one": "{n} oggetto",
+    "many": "{n} oggetti",
+    "other": "{n} oggetti"
+  },
+  "format": "Formato",
+  "tree": "Albero",
+  "json": "JSON",
+  "expand": "Espandi tutto",
+  "collapse": "Comprimi tutto",
+  "none": "Nessun oggetto contiene «{q}».",
+  "file": "File",
+  "byType": "Oggetti per tipo",
+  "all": "Tutti i tipi",
+  "object": "Oggetto",
+  "copyPath": "Copia percorso oggetto",
+  "path": "Percorso",
+  "fields": {
+    "one": "{type} con {n} campo.",
+    "many": "{type} con {n} campi.",
+    "other": "{type} con {n} campi."
+  },
+  "fieldsNoType": {
+    "one": "Oggetto con {n} campo.",
+    "many": "Oggetto con {n} campi.",
+    "other": "Oggetto con {n} campi."
+  },
+  "assets": "Asset utilizzati",
+  "hint": "I percorsi degli asset nel file puntano a texture .dds. RAW le fornisce come .png, quindi i link portano al file convertito.",
+  "thisFile": "Questo file",
+  "objects": "Oggetti",
+  "inTypes": {
+    "one": "{n}, in {t} tipo",
+    "many": "{n}, in {t} tipi",
+    "other": "{n}, in {t} tipi"
+  },
+  "unnamed": "Senza nome",
+  "hashed": {
+    "one": "{n} oggetto ha ancora un nome hash",
+    "many": "{n} oggetti hanno ancora un nome hash",
+    "other": "{n} oggetti hanno ancora un nome hash"
+  },
+  "links": "Rimanda a",
+  "noLinks": "Nessun altro file .bin",
+  "linksN": {
+    "one": "un altro file .bin",
+    "many": "altri {n} file .bin",
+    "other": "altri {n} file .bin"
+  },
+  "list": {
+    "one": "lista, {n} elemento",
+    "many": "lista, {n} elementi",
+    "other": "lista, {n} elementi"
+  },
+  "map": "mappa",
+  "more": {
+    "one": "Mostra un altro",
+    "many": "Mostra altri {n}",
+    "other": "Mostra altri {n}"
+  },
+  "hash": "Nome non ancora noto",
+  "opens": "Apre {p}",
+  "loading": "Lettura di {f}…",
+  "missing": "Nessun .bin.json esportato per {f}.",
+  "failed": "Impossibile leggere {f}.",
+  "download": "Scarica {f}",
+  "cut": "Vengono mostrati i primi {n} KB. Apri .bin.json per il resto."
+}

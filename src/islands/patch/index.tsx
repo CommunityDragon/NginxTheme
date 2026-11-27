@@ -53,13 +53,12 @@ export default function mount({ CD }: IslandCtx) {
           el(
             "span",
             "v",
-            new Date(t).toLocaleDateString(
-              CD.lang === "en" ? "en-GB" : CD.lang,
-              {
+            new Date(t)
+              .toLocaleDateString(CD.lang === "en" ? "en-GB" : CD.lang, {
                 day: "numeric",
                 month: "short",
-              },
-            ),
+              })
+              .replace(/\bSept\b(?!\.)/, "Sep"),
           ),
         );
         return a;

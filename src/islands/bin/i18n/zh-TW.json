@@ -1,0 +1,59 @@
+{
+  "copyLink": "複製檢視器連結",
+  "openJson": "開啟 .bin.json",
+  "find": "在檔案中尋找，例如 BaseDamage",
+  "of": {
+    "other": "{n} / {total} 個物件"
+  },
+  "obj": {
+    "other": "{n} 個物件"
+  },
+  "format": "格式",
+  "tree": "樹狀",
+  "json": "JSON",
+  "expand": "全部展開",
+  "collapse": "全部摺疊",
+  "none": "沒有物件包含「{q}」。",
+  "file": "檔案",
+  "byType": "依類型分類的物件",
+  "all": "所有類型",
+  "object": "物件",
+  "copyPath": "複製物件路徑",
+  "path": "路徑",
+  "fields": {
+    "other": "{type}，含 {n} 個欄位。"
+  },
+  "fieldsNoType": {
+    "other": "包含 {n} 個欄位的物件。"
+  },
+  "assets": "使用的資源",
+  "hint": "檔案中的資源路徑指向 .dds 材質。RAW 以 .png 格式提供這些材質，因此連結會指向轉換後的檔案。",
+  "thisFile": "此檔案",
+  "objects": "物件",
+  "inTypes": {
+    "other": "{n} 個，分屬 {t} 種類型"
+  },
+  "unnamed": "未命名",
+  "hashed": {
+    "other": "{n} 個物件的名稱仍是雜湊值"
+  },
+  "links": "連結至",
+  "noLinks": "沒有其他 .bin 檔案",
+  "linksN": {
+    "other": "另外 {n} 個 .bin 檔案"
+  },
+  "list": {
+    "other": "清單，{n} 個項目"
+  },
+  "map": "映射",
+  "more": {
+    "other": "再顯示 {n} 個"
+  },
+  "hash": "名稱尚未得知",
+  "opens": "開啟 {p}",
+  "loading": "正在讀取 {f}…",
+  "missing": "{f} 沒有匯出 .bin.json。",
+  "failed": "無法讀取 {f}。",
+  "download": "下載 {f}",
+  "cut": "只顯示前 {n} KB。完整內容請開啟 .bin.json。"
+}

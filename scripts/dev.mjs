@@ -22,6 +22,12 @@ const UP = (process.env.UPSTREAM || "https://raw.communitydragon.org").replace(
   /\/$/,
   "",
 );
+// the other games' exports (/tft/, /val/, /2xko/, /lor/ and their /json/) exist only on explore's
+// own host, not on raw: fetch those from there
+const GAMES = (
+  process.env.GAMES_UPSTREAM || "https://explore.communitydragon.org"
+).replace(/\/$/, "");
+const OTHER = /^\/(json\/)?(tft|val|2xko|lor)(\/|$)/;
 const PORT = Number(process.env.PORT || 5173);
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -47,7 +53,7 @@ const cache = new Map();
 async function upstream(url) {
   const hit = cache.get(url);
   if (hit && Date.now() - hit.at < 5 * 60e3) return hit;
-  const r = await fetch(UP + url, {
+  const r = await fetch((OTHER.test(url) ? GAMES : UP) + url, {
     headers: {
       "accept-encoding": "identity",
       "user-agent": "cdragon-theme-dev",
@@ -65,13 +71,15 @@ async function upstream(url) {
   return res;
 }
 
-const page = (res, status, f) =>
+const page = (res, status, f) => {
+  const body = readFileSync(join(dist, f), "utf8");
   res
     .writeHead(status, {
       "content-type": TYPES[".html"],
       "cache-control": "no-store",
     })
-    .end(readFileSync(join(dist, f), "utf8"));
+    .end(body);
+};
 
 createServer(async (req, res) => {
   const url = req.url || "/";
@@ -86,7 +94,9 @@ createServer(async (req, res) => {
         "content-type": TYPES[extname(p)] || "application/octet-stream",
         "cache-control": "no-store",
       });
-      return createReadStream(p).pipe(res);
+      return createReadStream(p)
+        .on("error", () => res.destroy())
+        .pipe(res);
     }
     if (url === "/" || url.startsWith("/?")) return page(res, 200, "home.html");
     if (/^\/(latest|pbe|\d+\.\d+)(\/|$)/.test(url))
@@ -99,7 +109,7 @@ createServer(async (req, res) => {
     if (up.status === 404 && !/\/json\/|\.\w+$/.test(url.split("?")[0]))
       return page(res, 404, "404.html");
     if (up.status >= 300 && up.status < 400 && up.location) {
-      const loc = up.location.replace(UP, "");
+      const loc = up.location.replace(UP, "").replace(GAMES, "");
       const lol = url.startsWith("/lol/") && loc.startsWith("/") ? "/lol" : "";
       return res.writeHead(up.status, { location: lol + loc }).end();
     }
@@ -119,6 +129,7 @@ createServer(async (req, res) => {
     });
     res.end(up.body);
   } catch (e) {
+    if (res.headersSent) return res.destroy();
     res.writeHead(502, { "content-type": "text/plain" }).end(String(e));
   }
 }).listen(PORT, () =>

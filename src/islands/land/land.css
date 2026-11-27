@@ -1,49 +1,25 @@
-/* landing blocks of the home page and League's pages (moved out of main.css with their markup) */
+/* landing blocks of the home page and the game roots (moved out of main.css with their markup) */
 .homegrid{position:relative;z-index:3;max-width:1180px;margin:-34px auto 0;display:grid;grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:auto 1fr;grid-template-areas:"b a" "c a";gap:0 64px}
 .ga-a{grid-area:a}
 .ga-b{grid-area:b}
 .ga-c{grid-area:c;margin-top:34px}
 .homegrid h2{margin:0 0 6px;padding-left:2px;font-size:17px;font-weight:650;letter-spacing:-.015em}
 .homegrid .lead{color:var(--muted);font-size:13.5px;margin:0 0 14px;padding-left:2px;max-width:62ch}
-.chrow{display:grid;grid-template-columns:150px 120px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;width:100%;text-align:left}
-.chrow:hover{background:var(--hover)}
-.chrow .cn{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:650}
-.chrow .pv2{font-size:30px;font-weight:750;letter-spacing:-.04em;line-height:1}
-.chrow .meta{color:var(--muted);font-size:13px}
-.chrow .go{color:var(--faint)}
-.chrow.all .cn{font-size:14px;font-weight:550;color:var(--muted)}
-.pt-home .chrow{grid-template-columns:minmax(0,1fr) auto auto}
-.pt-home .chrow .meta{display:none}
-.pt-home .chrow .pv2{font-size:22px}
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
-.pt-home .quick{grid-template-columns:1fr}
-.quick a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;min-width:0}
-.quick a:hover{background:var(--hover)}
-.quick .qn{font-weight:550;white-space:nowrap}
-.quick .qp{color:var(--faint);font-size:12.5px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.anat{padding:16px 18px;border-radius:14px;background:var(--surface);font-family:var(--mono);font-size:13px;line-height:1.9;overflow-wrap:break-word;color:var(--muted)}
-.anat span{white-space:nowrap}
-.anat .ch{color:var(--fg);background:color-mix(in srgb,var(--g) 24%,transparent);border-radius:5px;padding:2px 4px}
-.anat .ar{color:var(--fg);background:var(--hover-2);border-radius:5px;padding:2px 4px}
-.kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 16px;margin-top:8px}
-.kv code{font-family:var(--mono);font-size:12.5px;font-weight:600;padding:11px 6px 0}
-.kv span{color:var(--muted);font-size:13.5px;line-height:1.5;padding:10px 0 0}
 @media (max-width: 1240px){
   .homegrid{grid-template-columns:minmax(0,1fr) 320px;gap:0 40px}
 }
 @media (max-width: 860px){
   .homegrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "c" "a";margin-top:0}
   .ga-a{margin-top:34px}
-  .chrow{grid-template-columns:1fr auto}
-  .chrow .meta,.chrow .go{display:none}
-  .kv{grid-template-columns:90px minmax(0,1fr)}
 }
-html:not(.dark) :is(.chrow,.quick a):hover{background:#fff;box-shadow:var(--edge)}
-html.js:not(.dark):not(.p-noart).pt-game .homegrid{margin-top:0}
-.anat .gm{color:var(--fg);background:var(--accent-soft);border-radius:5px;padding:2px 4px}
-.chrow.on{background:var(--hover)}
+/* under the light sheet; dark keeps the same geometry so switching theme moves nothing */
+html.js:not(.p-noart).pt-game .homegrid{margin-top:0}
 /* League's root: the patches on the left (this season as tiles, earlier seasons folded), a sidebar */
 .homegrid.root{grid-template-rows:auto;grid-template-areas:"b a";padding-bottom:88px}
+/* a game with a few export folders: its popular folders under the one row of tiles, groups side by side */
+.homegrid.root.few{grid-template-rows:auto 1fr;grid-template-areas:"b a" "c a"}
+.root.few .ga-c{margin-top:38px}
+.root.few .ga-c .idx{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px 40px}
 .pick header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:12px}
 .pick h2{display:flex;align-items:baseline;gap:12px;margin:0}
 .pick h2 small{color:var(--muted);font-size:13px;font-weight:550;letter-spacing:0}
@@ -52,10 +28,17 @@ html.js:not(.dark):not(.p-noart).pt-game .homegrid{margin-top:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
 .tile{display:grid;gap:3px;padding:12px 14px;border-radius:12px;background:var(--hover)}
 .tile b{font-size:17px;font-weight:650;letter-spacing:-.02em}
-.tile>span{color:var(--faint);font-size:12px;white-space:nowrap}
+.tile>span{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile:hover{background:var(--hover-2)}
 .tile.nw{background:var(--accent-soft);color:var(--accent)}
 .tile.nw>span{color:var(--accent);opacity:.75}
+/* other games: their newest folder in the game's own colour, not the site's indigo (par-02); light
+   needs darker shades of it for the text to read on the pale tile (each 5:1 or more) */
+.g-tft{--ta:#a17bff}.g-val{--ta:#ff4655}.g-2xko{--ta:#c6f35e}.g-lor{--ta:#e0ae4f}
+html:not(.dark).g-tft{--ta:#5b38c9}html:not(.dark).g-val{--ta:#a8192f}html:not(.dark).g-2xko{--ta:#3f6405}html:not(.dark).g-lor{--ta:#755410}
+:where(.g-tft,.g-val,.g-2xko,.g-lor) .tile.nw{background:color-mix(in srgb,var(--ta) 13%,transparent);color:var(--ta)}
+:where(html:not(.dark):is(.g-tft,.g-val,.g-2xko,.g-lor)) .tile.nw{background:color-mix(in srgb,var(--ta) 10%,transparent)}
+:where(.g-tft,.g-val,.g-2xko,.g-lor) .tile.nw>span{color:var(--ta)}
 .pick h3{margin:40px 0 10px;padding-left:2px;font-size:16px;font-weight:650;letter-spacing:-.01em}
 .tl{list-style:none;margin:0;padding:0}
 .tl li{position:relative;padding-left:26px;margin-right:-14px}
@@ -70,7 +53,8 @@ html.js:not(.dark):not(.p-noart).pt-game .homegrid{margin-top:0}
 .tl summary:hover{background:var(--hover)}
 .tl summary b{width:44px;font-size:16px;font-weight:650}
 .tl .sn{width:84px;color:var(--muted);font-size:13.5px}
-.tl .rg{color:var(--muted);font-size:13.5px}
+.tl .rg{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:13.5px}
+.tl .nn{white-space:nowrap}
 .tl .nn{margin-left:auto;color:var(--faint);font-size:13px}
 .tl .chev{color:var(--faint);transition:transform .2s}
 .tl details[open] .chev{transform:rotate(180deg)}
@@ -107,6 +91,22 @@ html:not(.dark) .tabs button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,
 .tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .tabs .ct{color:var(--faint);font-size:12px;font-weight:600}
 .tabs .on .ct{color:var(--accent)}
+/* touch: 44px to tap without moving anything. The JSON link (20px) and the tabs (28px) grow a hit area
+   into the space around them, never over a neighbour (the tabs abut, so they only grow up and down) */
+@media (pointer:coarse){
+  .pj,.tabs button{position:relative}
+  .pj::after{content:"";position:absolute;inset:-12px -6px}
+  .tabs button::after{content:"";position:absolute;inset:-8px 0}
+}
+/* up to 860px the tabs scroll sideways (main.css, for a long translation: Greek at 320px), which clips
+   whatever leaves their box: there they take the room for that hit area inside, 5px more above and
+   below that their margin hands back, their pill drawn round the buttons only (its corners as before) */
+@media (pointer:coarse) and (max-width:860px){
+  #land .tabs{padding:5px 0;margin-block:-5px;background-clip:content-box;border-radius:10px/15px}
+  #land .tabs button{margin-block:3px}
+  #land .tabs button:first-child{margin-left:3px}
+  #land .tabs button:last-child{margin-right:3px}
+}
 .owns{display:grid;gap:2px;margin:12px -10px 0}
 .own{display:flex;align-items:center;gap:12px;min-width:0;padding:7px 10px;border-radius:12px}
 .own:hover{background:var(--hover)}
@@ -126,17 +126,16 @@ html:not(.dark) .tabs button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,
 .idx{display:grid;gap:18px;margin-top:12px}
 .ig h3{margin:0 0 4px;color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:0}
 .il{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;margin:0 -8px}
-.il a{display:flex;align-items:center;gap:8px;min-width:0;height:30px;padding:0 8px;border-radius:8px;font-size:13.5px}
+.il a{display:flex;align-items:center;gap:8px;min-width:0;height:30px;padding:0 8px;border-radius:8px;font-size:13.5px;container-type:inline-size}
 .il a:hover{background:var(--hover)}
 .il a:hover .qn{color:var(--accent)}
 .il .mk{flex:none;width:15px;height:15px;background:var(--faint)}
 .il .mk.fo{background:var(--accent);opacity:.8}
-.il .qn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* a long name shrinks to fit its half row (--w: its length in letters, 15px mark + 8px gap) before the ellipsis */
+.il .qn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(10.5px,calc((100cqi - 23px) / (var(--w,1) * .6)),13.5px)}
 html:not(.dark) .il a:hover{background:#fff;box-shadow:var(--edge)}
-.quick .mk{color:var(--faint);flex:none}
-.side .none{margin:2px 0 0;color:var(--faint);font-size:13px;line-height:1.5}
-.chk{margin:10px 0 0;color:var(--faint);font-size:12.5px}
-.side .quick{grid-template-columns:minmax(0,1fr);margin:0 -12px}
+.side .none{margin:2px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.chk{margin:10px 0 0;color:var(--muted);font-size:12.5px}
 html:not(.dark) :is(.tile,.cg a):hover{background:#fff;box-shadow:var(--edge)}
 /* other games' roots: export folders are long (13.10.00.5893614) */
 .tiles.wide{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}
@@ -144,6 +143,7 @@ html:not(.dark) :is(.tile,.cg a):hover{background:#fff;box-shadow:var(--edge)}
 @media (prefers-reduced-motion:reduce){.tl .chev,.chc::before{transition:none}.chc:hover::before{transform:none}}
 @media (max-width:860px){
   .homegrid.root{grid-template-areas:"b" "a"}
+  .homegrid.root.few{grid-template-areas:"b" "a" "c"}
   .root .ga-a{margin-top:40px}
   .tiles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
   .tl summary{gap:12px;padding:0 10px}
@@ -151,3 +151,27 @@ html:not(.dark) :is(.tile,.cg a):hover{background:#fff;box-shadow:var(--edge)}
   .cg{padding:6px 10px 20px}
   .tl .sn{display:none}
 }
+/* before a first digest (nothing cached): the blocks drawn with bars where its values go, each in
+   a box of the real text's size (so it is as tall as the line it stands for), about as wide (A2-n7);
+   what arrives is a new element and fades in (.in, a real tile or season, TFT's set group) instead
+   of popping, only where bars were drawn (.fin); what was there from the start doesn't. skp and rin
+   are home.css's (exd-06), loaded with this island */
+.homegrid .skl{display:inline-block;vertical-align:middle;width:120px;max-width:100%;height:.75em;border-radius:6px;background:var(--hover-2);animation:skp 1.1s ease-in-out infinite alternate}
+.pick h2 .skl{width:190px}
+.tile .skl{width:52px;background:color-mix(in srgb,var(--fg) 9%,transparent)}
+.tile>span .skl{width:64px}
+.tiles.wide .tile .skl{width:120px}
+.tl .ts{display:flex;align-items:center;gap:16px;height:54px;padding:0 14px}
+.tl .ts .skl{width:44px;height:14px}
+.tl .ts .skl+.skl{width:min(150px,30%);height:11px}
+.tl .ts .skl:last-child{width:70px;margin-left:auto}
+.chc .skl{background:rgba(255,255,255,.16)}
+.sv .skl{width:110px}
+.chc .br .skl{width:200px}
+.chk .skl{width:86px}
+.ig.sk h3 .skl{width:90px}
+.il .ph{display:flex;align-items:center;height:30px;padding:0 8px}
+.il .ph .skl{width:70%}
+.homegrid.fin :is(.in,a.tile,.tl details),.g-tft .homegrid.fin .ig:first-child:not(.sk){animation:rin .25s ease-out both}
+@media (prefers-reduced-motion:reduce){.homegrid .skl,.homegrid.fin :is(.in,a.tile,.tl details,.ig){animation:none}}
+@media (max-width:860px){.tl .ts{gap:12px;padding:0 10px}}

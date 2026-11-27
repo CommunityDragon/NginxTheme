@@ -1091,6 +1091,23 @@ export class Index {
     return lo - 1;
   }
 
+  private passD = "";
+  private passOk = true;
+  /** true when a folder findDir() can't find yet never will: the list is complete, or it is
+   *  sorted by path and the newest file already sorts past everything under `path` */
+  passed(path: string): boolean {
+    if (this.done) return true;
+    if (!this.sorted || !this.n) return false;
+    this.syncDirs();
+    const c = this.cur;
+    const d = this.dirStr.slice(this.dirOff[c], this.dirOff[c + 1] - 1);
+    // in a sorted list the newest file's dir only steps back to one of its own parents
+    if (d < this.passD && !this.passD.startsWith(d)) this.passOk = false;
+    this.passD = d;
+    const p = encode(path);
+    return this.passOk && d > p && !d.startsWith(p);
+  }
+
   // ---------------------------------------------------------------- query
   private terms(q: string): { t: Term[]; globs: Glob[] } {
     const t: Term[] = [];
@@ -1304,6 +1321,8 @@ export class Index {
       L.key === key &&
       L.scope === scopeDir &&
       L.n === n &&
+      // a result from before the list finished says done:false; the same files are now final
+      L.res.done === this.done &&
       L.res.items.length >= Math.min(limit, L.res.total)
     )
       return L.res;

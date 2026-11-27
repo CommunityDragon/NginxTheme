@@ -1,6 +1,7 @@
 // Docs (?view=docs): the "How raw is organised" article, translated, with a side index whose
 // table of contents follows the section in view. Pages that are not written yet stay plain text.
 import type { IslandCtx } from "../../core/islands";
+import { scroller } from "../../core/scroll";
 import {
   copies,
   type Dict,
@@ -113,7 +114,7 @@ ${games ? `<div class="sh">${esc(t("games"))}</div>${games}` : ""}`,
     if (a.hash.length > 1) mark(a.hash.slice(1));
     else {
       e.preventDefault();
-      scrollTo({ top: 0, behavior: "smooth" });
+      scroller().scrollTo({ top: 0, behavior: "smooth" });
     }
   });
 }

@@ -6,7 +6,7 @@
 // (apiName without its TFT18_ / DA_18_ prefix)
 import { render } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { t } from "../../core/i18n";
+import { t, tn } from "../../core/i18n";
 import type { IslandCtx } from "../../core/islands";
 import { idbGet, idbSet } from "../../core/store";
 import {
@@ -14,7 +14,9 @@ import {
   Frame,
   gameUrl,
   HttpErr,
+  langOf,
   P,
+  riot,
   root,
   Wait,
   words,
@@ -36,15 +38,18 @@ const STYLE: Record<number, string> = {
   5: "#e6c15a",
   6: "linear-gradient(135deg,#7ef5e1,#c38aff 50%,#ffd27a)",
 };
-const LOC: Record<string, string> = {
-  de: "de_de",
-  es: "es_es",
-  fr: "fr_fr",
-  ko: "ko_kr",
-  zh: "zh_cn",
-};
 const MAX = 10;
 const SIX_H = 6 * 36e5;
+// a unit's traits as a list in the UI language ("A, B, C" / "A、B、C"), the formatter made once
+let lf: Intl.ListFormat | undefined;
+const list = (a: string[]) => {
+  try {
+    lf ||= new Intl.ListFormat(window.CD.lang, { type: "unit" });
+    return lf.format(a);
+  } catch {
+    return a.join(", ");
+  }
+};
 
 interface Cached {
   lm: string;
@@ -113,7 +118,11 @@ function Tile({
       type="button"
       class={`un${slot ? " slot" : ""}${on ? " in" : ""}`}
       style={{ "--cc": COST[u[2]] }}
-      title={`${u[1]}, ${t("tftplan.gold", { n: u[2] })}. ${u[3].join(", ")}`}
+      title={t("tftplan.tip", {
+        name: u[1],
+        cost: tn("tftplan.gold", u[2]),
+        traits: list(u[3]),
+      })}
       aria-label={u[1]}
       aria-pressed={slot ? undefined : !!on}
       onClick={() => go(u[0])}
@@ -129,11 +138,14 @@ function Plan({
   d,
   cost,
   toast,
+  lang,
 }: {
   patch: string;
   d: TD;
   cost: number;
   toast: (m: string) => void;
+  // the data's language (BCP 47) when it differs from the UI's (Dutch UI over English data)
+  lang?: string;
 }) {
   const by = useMemo(() => new Map(d.u.map((u) => [u[0], u])), [d]);
   const [team, setTeam] = useState(() =>
@@ -200,7 +212,7 @@ function Plan({
 
   const pool = cost ? d.u.filter((u) => u[2] === cost) : d.u;
   return (
-    <div class="tfb">
+    <div class="tfb" lang={lang}>
       <div class="trs">
         <div class="tteam">
           {Array.from({ length: MAX }, (_, i) => {
@@ -271,13 +283,24 @@ function Plan({
 }
 
 function View({ patch, toast }: { patch: string; toast: (m: string) => void }) {
-  const loc = LOC[window.CD.lang] || "en_us";
-  const u = `/${P(patch)}/cdragon/tft/${loc}.json`;
+  // Riot's locale for the UI language; en_us (English) where Riot has none, such as Dutch. An older
+  // patch can lack the language's file (id_id.json up to 13.1, vi_vn.json up to 12.1): English then,
+  // and the subtitle and lang attribute name the file that was read
+  const want = riot() || "en_us";
+  const [loc, setLoc] = useState(want);
   const [d, setD] = useState<TD | null>(null);
   const [err, setErr] = useState<unknown>(null);
   const [cost, setCost] = useState(0);
   useEffect(() => {
-    load(patch, u, (c) => setD(c.d)).catch((e) => setErr(e));
+    const at = (l: string) => `/${P(patch)}/cdragon/tft/${l}.json`;
+    const show = (c: Cached) => setD(c.d);
+    load(patch, at(want), show)
+      .catch((e) => {
+        if (want === "en_us" || !(e instanceof HttpErr) || e.s !== 404) throw e;
+        setLoc("en_us");
+        return load(patch, at("en_us"), show);
+      })
+      .catch((e) => setErr(e));
   }, []);
   return (
     <Frame
@@ -310,7 +333,13 @@ function View({ patch, toast }: { patch: string; toast: (m: string) => void }) {
       }
     >
       {d ? (
-        <Plan patch={patch} d={d} cost={cost} toast={toast} />
+        <Plan
+          patch={patch}
+          d={d}
+          cost={cost}
+          toast={toast}
+          lang={langOf(loc)}
+        />
       ) : err ? (
         <Fail e={err} />
       ) : (

@@ -1,42 +1,77 @@
 {
-  "copyLink": "Copier le lien du lecteur",
+  "copyLink": "Copier le lien",
   "openJson": "Ouvrir le .bin.json",
-  "find": "Chercher dans le fichier, p. ex. BaseDamage",
-  "of": "{n} objets sur {total}",
-  "obj1": "{n} objet",
-  "objN": "{n} objets",
-  "format": "Format",
+  "find": "Rechercher, p. ex. BaseDamage",
+  "of": {
+    "one": "{n} sur {total} objet",
+    "many": "{n} sur {total} objets",
+    "other": "{n} sur {total} objets"
+  },
+  "obj": {
+    "one": "{n} objet",
+    "many": "{n} objets",
+    "other": "{n} objets"
+  },
+  "format": "Affichage",
   "tree": "Arbre",
   "json": "JSON",
   "expand": "Tout déplier",
   "collapse": "Tout replier",
-  "none": "Aucun objet ne contient « {q} ».",
+  "none": "Aucun objet ne contient « {q} ».",
   "file": "Fichier",
   "byType": "Objets par type",
   "all": "Tous les types",
   "object": "Objet",
   "copyPath": "Copier le chemin de l’objet",
   "path": "Chemin",
-  "fields1": "{type} avec 1 champ.",
-  "fieldsN": "{type} avec {n} champs.",
+  "fields": {
+    "one": "{type} avec {n} champ.",
+    "many": "{type} avec {n} champs.",
+    "other": "{type} avec {n} champs."
+  },
+  "fieldsNoType": {
+    "one": "Objet avec {n} champ.",
+    "many": "Objet avec {n} champs.",
+    "other": "Objet avec {n} champs."
+  },
   "assets": "Ressources utilisées",
-  "hint": "Les chemins de ressources du fichier pointent vers des textures .dds. RAW les sert en .png, donc les liens mènent au fichier converti.",
+  "hint": "Les chemins de ressources du fichier pointent vers des textures .dds. RAW les fournit en .png : les liens mènent donc au fichier converti.",
   "thisFile": "Ce fichier",
   "objects": "Objets",
-  "inTypes": "{n}, en {t} types",
+  "inTypes": {
+    "one": "{n}, dans {t} type",
+    "many": "{n}, répartis en {t} types",
+    "other": "{n}, répartis en {t} types"
+  },
   "unnamed": "Sans nom",
-  "hashed": "{n} objets ont encore un nom haché",
+  "hashed": {
+    "one": "{n} objet a encore un nom haché",
+    "many": "{n} objets ont encore un nom haché",
+    "other": "{n} objets ont encore un nom haché"
+  },
   "links": "Liens vers",
   "noLinks": "Aucun autre fichier .bin",
-  "linksN": "{n} autres fichiers .bin",
-  "list": "liste, {n} éléments",
+  "linksN": {
+    "one": "{n} autre fichier .bin",
+    "many": "{n} autres fichiers .bin",
+    "other": "{n} autres fichiers .bin"
+  },
+  "list": {
+    "one": "liste, {n} élément",
+    "many": "liste, {n} éléments",
+    "other": "liste, {n} éléments"
+  },
   "map": "map",
-  "more": "Afficher {n} de plus",
+  "more": {
+    "one": "Afficher {n} de plus",
+    "many": "Afficher {n} de plus",
+    "other": "Afficher {n} de plus"
+  },
   "hash": "Nom encore inconnu",
   "opens": "Ouvre {p}",
   "loading": "Lecture de {f}…",
   "missing": "Aucun .bin.json n’a été exporté pour {f}.",
   "failed": "Impossible de lire {f}.",
   "download": "Télécharger {f}",
-  "cut": "Affichage des {n} premiers Ko. Ouvrez le .bin.json pour la suite."
+  "cut": "Affichage des {n} premiers Ko. Ouvrez le .bin.json pour voir la suite."
 }

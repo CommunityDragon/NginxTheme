@@ -1,11 +1,16 @@
 // Search worker: download, index, persist and query files.exported.txt off the main thread.
 //
-// main -> worker   {t:"open", patch, base}            load (or switch to) a patch
+// main -> worker   {t:"open", patch, base, peek}      load (or switch to) a patch; peek: read
+//                                                      IndexedDB only, the network waits for a
+//                                                      real open
 //                  {t:"q", id, q, scope, limit}        run a query; any newer "q" cancels it
 //                  {t:"retry"}                         reload after an error
 // worker -> main   {t:"st", ...State}                  load progress / ready / error
-//                  {t:"r", id, res, ms, scope}         results (res.partial: more coming;
-//                                                      res.settled: items final, total still counting)
+//                  {t:"r", id, res, ms, scope, wait}   results (res.partial: more coming;
+//                                                      res.settled: items final, total still counting;
+//                                                      res.done: the list is complete, or the folder
+//                                                      searched already is; wait: the folder hasn't
+//                                                      downloaded yet)
 import { Index, type Result, type Saved, type Snap } from "./engine.ts";
 
 export type Phase = "idb" | "net" | "ready" | "error";
@@ -31,12 +36,19 @@ export interface State {
   };
 }
 export type In =
-  | { t: "open"; patch: string; base: string }
+  | { t: "open"; patch: string; base: string; peek?: boolean }
   | { t: "q"; id: number; q: string; scope: string; limit: number }
   | { t: "retry" };
 export type Out =
   | { t: "st"; st: State }
-  | { t: "r"; id: number; res: Result; ms: number; scope: boolean };
+  | {
+      t: "r";
+      id: number;
+      res: Result;
+      ms: number;
+      scope: boolean;
+      wait?: boolean;
+    };
 
 const V = 5; // bump when the persisted layout changes
 const KEEP = 3; // patches kept in IndexedDB
@@ -49,6 +61,8 @@ let idx: Index | null = null;
 let st: State = { patch: "", phase: "net", pct: 0, files: 0, bytes: 0, ms: {} };
 let gen = 0; // load generation; a newer open() abandons older loads
 let t0 = 0;
+let full = false; // a real open (not a peek) asked for this patch
+let parked: (() => void) | null = null; // network step a peek put off
 
 const state = (p: Partial<State>) => {
   st = { ...st, ...p, ms: { ...st.ms, ...p.ms } };
@@ -267,8 +281,10 @@ async function download(
       if (live && tn - tick > 100) {
         tick = tn;
         state({ pct: size ? Math.min(got / size, 0.99) : -1, files: fresh.n });
-        // re-run the open query on what has arrived so far, at most ~3x a second
-        if (q && tn - rerun > 300 && !run) {
+        // re-run the open query on what has arrived so far, at most ~3x a second; a query
+        // waiting for its folder checks on every tick
+        // (not once its folder's results are final: the folder is complete)
+        if (q && !run && q.id !== over && (pend === q.id || tn - rerun > 300)) {
           rerun = tn;
           start(q);
         }
@@ -309,14 +325,17 @@ async function download(
   }, 50);
 }
 
-async function open(patch: string) {
+async function open(patch: string, peek: boolean) {
   const g = ++gen;
   t0 = now();
   idx = null;
   run = null;
+  pend = -1;
+  full = !peek;
+  parked = null;
   st = { patch, phase: "idb", pct: 0, files: 0, bytes: 0, ms: {} };
   state({});
-  const val = validator(patch);
+  let val = peek ? null : validator(patch);
   const rec = await idbGet(patch);
   const read = now() - t0;
   if (g !== gen) return;
@@ -339,25 +358,37 @@ async function open(patch: string) {
     });
     if (q) start(q);
     // stale-while-revalidate: rebuild in the background only if the list changed
-    const nv = await val;
-    if (g !== gen) return;
-    if (nv && nv.v !== rec.v && nv.v !== "none") download(g, patch, val, true);
-    else touch(patch, rec.v);
+    const check = async () => {
+      val ??= validator(patch);
+      const v = val;
+      const nv = await v;
+      if (g !== gen) return;
+      if (nv && nv.v !== rec.v && nv.v !== "none") download(g, patch, v, true);
+      else touch(patch, rec.v);
+    };
+    if (full) check();
+    else parked = check;
     return;
   }
-  await download(g, patch, val, false);
+  const net = () => download(g, patch, val ?? validator(patch), false);
+  if (full) await net();
+  else parked = net;
 }
 
 // ------------------------------------------------------------------ queries
 // One query runs at a time, in slices of ~8 ms; a newer query replaces it between slices.
 type Q = Extract<In, { t: "q" }>;
 let q: Q | null = null;
+let pend = -1; // id of the query told its folder is still downloading
+let over = -1; // id of the query whose folder was complete: its results are final
 let run: {
   q: Q;
   it: Generator<Snap | undefined, Result, void>;
   t: number;
   shown: number;
   scope: boolean;
+  /** the folder searched is all there (the rest of the list still downloading): results are final */
+  all: boolean;
 } | null = null;
 const mc = new MessageChannel();
 mc.port1.onmessage = () => step();
@@ -369,11 +400,27 @@ function start(nq: Q) {
   if (nq.scope) {
     sd = idx.findDir(nq.scope);
     if (sd < 0) {
-      // folder not in the list (yet): search the whole patch and say so
+      if (!idx.passed(nq.scope)) {
+        // the folder may still be on its way: other folders' files would only be noise
+        run = null;
+        if (pend !== nq.id)
+          post({
+            t: "r",
+            id: nq.id,
+            res: { items: [], total: 0, dirs: 0, done: false },
+            ms: 0,
+            scope: false,
+            wait: true,
+          });
+        pend = nq.id;
+        return;
+      }
+      // not in the list at all: search the whole patch and say so
       scope = false;
       sd = 0;
     }
   }
+  pend = -1;
   const was = run;
   run = {
     q: nq,
@@ -381,6 +428,7 @@ function start(nq: Q) {
     t: now(),
     shown: now(),
     scope,
+    all: scope && !!nq.scope && idx.passed(nq.scope),
   };
   if (!was) mc.port2.postMessage(0);
 }
@@ -389,16 +437,18 @@ function step() {
   const r = run;
   if (!r) return;
   const end = now() + 8;
+  const fin = (res: Result) => (r.all ? { ...res, done: true } : res);
   for (;;) {
     const x = r.it.next();
     if (x.done) {
       post({
         t: "r",
         id: r.q.id,
-        res: x.value,
+        res: fin(x.value),
         ms: now() - r.t,
         scope: r.scope,
       });
+      if (r.all) over = r.q.id;
       if (run === r) run = null;
       return;
     }
@@ -410,7 +460,7 @@ function step() {
       post({
         t: "r",
         id: r.q.id,
-        res: x.value(),
+        res: fin(x.value()),
         ms: tn - r.t,
         scope: r.scope,
       });
@@ -424,10 +474,19 @@ self.onmessage = (e: MessageEvent<In>) => {
   const m = e.data;
   if (m.t === "open") {
     base = m.base;
-    if (m.patch !== st.patch || st.phase === "error") open(m.patch);
-    else post({ t: "st", st });
+    if (m.patch !== st.patch || st.phase === "error") open(m.patch, !!m.peek);
+    else {
+      if (!m.peek && !full) {
+        // a peek read IndexedDB; now the palette is open, go to the network too
+        full = true;
+        const p = parked;
+        parked = null;
+        p?.();
+      }
+      post({ t: "st", st });
+    }
   } else if (m.t === "retry") {
-    if (st.patch) open(st.patch);
+    if (st.patch) open(st.patch, false);
   } else {
     q = m.q.trim() ? m : null;
     if (!q) run = null;

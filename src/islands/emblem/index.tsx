@@ -3,7 +3,7 @@
 // so it works on any patch that has them; the chosen tier lives in the hash (#gold).
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { t } from "../../core/i18n";
+import { t, tn } from "../../core/i18n";
 import type { IslandCtx } from "../../core/islands";
 import { Frame, Ic, P, plain, root, words } from "../champion/kit";
 import "./emblem.css";
@@ -125,7 +125,7 @@ export default async function mount({ route }: IslandCtx) {
     <Frame
       name="emblem"
       title={t("emblem.title")}
-      sub={have.size ? t("emblem.sub", { n: have.size }) : undefined}
+      sub={have.size ? tn("emblem.sub", have.size) : undefined}
     >
       <View patch={route.patch} have={have} />
     </Frame>,

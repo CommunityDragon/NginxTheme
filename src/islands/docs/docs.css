@@ -45,3 +45,9 @@ span.si:hover{background:none;color:var(--muted)}
   .doc .pager{grid-template-columns:1fr}
   .doc td:first-child{width:auto}
 }
+/* touch: 44px to tap the code block's copy button and the footer link, without moving them */
+@media (pointer:coarse){
+  .doc pre .iconbtn::after{content:"";position:absolute;inset:-6px}
+  .doc .docfoot a{position:relative}
+  .doc .docfoot a::after{content:"";position:absolute;inset:-12px -4px}
+}

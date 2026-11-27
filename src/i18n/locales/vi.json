@@ -1,0 +1,550 @@
+{
+  "hero": {
+    "headline": "Tích trữ dữ liệu của\nRiot Games từ năm 2017",
+    "hub": "Mọi tệp trong mọi phiên bản của các trò chơi Riot mà chúng tôi đọc được, đã giải nén, chuyển đổi và có liên kết trực tiếp.",
+    "lol": "Mọi tệp trong mọi phiên bản Liên Minh Huyền Thoại, đã giải nén, chuyển đổi và có liên kết trực tiếp.",
+    "tft": "Mọi tệp từ client riêng của ĐTCL, đã giải nén và có liên kết trực tiếp.",
+    "val": "Mọi tệp từ client VALORANT, đã giải nén và có liên kết trực tiếp.",
+    "2xko": "Mọi tệp từ client 2XKO, đã giải nén và có liên kết trực tiếp.",
+    "lor": "Mọi tệp từ client Huyền Thoại Runeterra, đã giải nén và có liên kết trực tiếp.",
+    "follow": "Theo dõi trên GitHub",
+    "discord": "Tham gia Discord",
+    "until": "Trong khi chờ:",
+    "tftOld": "Tệp ĐTCL trong client Liên Minh"
+  },
+  "navbar": {
+    "home": "Trang chủ",
+    "projects": "Dự án",
+    "links": "Liên kết",
+    "projectsMenu": {
+      "raw": {
+        "title": "RAW",
+        "description": "Mọi tài nguyên gốc trích xuất từ client và trò chơi Liên Minh Huyền Thoại"
+      },
+      "cdn": {
+        "title": "CDN",
+        "description": "CDN cung cấp dữ liệu tĩnh và tài nguyên của Riot qua URL ngắn, cố định"
+      },
+      "universe": {
+        "title": "Universe",
+        "description": "Trang sự kiện và tài nguyên của Riot, lưu trữ theo năm"
+      },
+      "binViewer": {
+        "title": ".BIN Viewer",
+        "description": "Công cụ tìm, xem và đọc tệp .bin của Riot"
+      },
+      "cdtb": {
+        "title": "CDTB",
+        "description": "Bộ công cụ xử lý và xuất tệp từ các trò chơi của Riot Games"
+      },
+      "hashes": {
+        "title": "Danh sách hash",
+        "description": "Kho chứa mọi hash tệp đã biết của Riot Games"
+      }
+    },
+    "linksMenu": {
+      "awesomeList": {
+        "title": "Awesome List",
+        "description": "Danh sách công cụ và dự án dùng API của Liên Minh Huyền Thoại"
+      },
+      "github": {
+        "title": "GitHub",
+        "description": "Trang GitHub với mọi kho mã và công cụ của chúng tôi"
+      },
+      "docs": {
+        "title": "Tài liệu",
+        "description": "Tài liệu về dữ liệu trò chơi của Riot và các công cụ liên quan"
+      },
+      "blog": {
+        "title": "Blog",
+        "description": "Blog của chúng tôi về các cập nhật của CommunityDragon"
+      },
+      "discord": {
+        "title": "Discord",
+        "description": "Máy chủ Discord của cộng đồng. Hãy tham gia để thảo luận và đặt câu hỏi"
+      },
+      "patreon": {
+        "title": "Patreon",
+        "description": "Trang Patreon nếu bạn muốn ủng hộ chúng tôi. Mọi sự giúp đỡ đều rất đáng quý"
+      }
+    },
+    "supportUs": "Ủng hộ chúng tôi",
+    "menu": "Trình đơn",
+    "closeMenu": "Đóng trình đơn",
+    "thisPage": "Trang này"
+  },
+  "search": {
+    "label": "Tìm kiếm",
+    "loading": "Đang tải…",
+    "game": "Tìm tệp LMHT, vd. ahri.bin",
+    "in": "Tìm trong {scope}",
+    "ctrlK": "Ctrl K",
+    "loadFail": "Không tải được tìm kiếm. Vui lòng kiểm tra kết nối và thử lại."
+  },
+  "fileExplorer": {
+    "name": "Tên",
+    "size": "Kích thước",
+    "modified": "Ngày sửa đổi"
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "language": {
+      "title": "Ngôn ngữ"
+    },
+    "saved": "Được lưu trong trình duyệt này. Thay đổi có hiệu lực ngay.",
+    "theme": "Giao diện",
+    "density": "Mật độ hàng",
+    "comfortable": "Thoải mái",
+    "compact": "Thu gọn",
+    "art": "Ảnh đầu trang",
+    "artDesc": "Hiện hình minh họa phía sau đầu trang.",
+    "close": "Đóng cài đặt",
+    "reset": "Đặt lại mặc định",
+    "reload": "Trang sẽ tải lại để đổi ngôn ngữ."
+  },
+  "games": {
+    "lol": "Liên Minh Huyền Thoại",
+    "tft": "Đấu Trường Chân Lý",
+    "val": "VALORANT",
+    "2xko": "2XKO",
+    "lor": "Huyền Thoại Runeterra",
+    "live": "Chính thức",
+    "soon": "Sắp ra mắt",
+    "label": "Trò chơi",
+    "onPbe": "trên PBE",
+    "liveTile": "Chính thức",
+    "tftLol": "Trong client Liên Minh",
+    "lolShort": "LMHT",
+    "tftShort": "ĐTCL",
+    "valShort": "VALORANT",
+    "2xkoShort": "2XKO",
+    "lorShort": "LoR"
+  },
+  "list": {
+    "parent": "Thư mục mẹ",
+    "filter": "Lọc thư mục này",
+    "nFolders": {
+      "other": "{n} thư mục"
+    },
+    "nFiles": {
+      "other": "{n} tệp"
+    },
+    "both": "{a}, {b}",
+    "of": "{n} trong số {total}",
+    "copy": "Sao chép URL",
+    "openJson": "Mở dạng JSON",
+    "copied": "Đã sao chép",
+    "empty": "Không có mục nào khớp trong thư mục này.",
+    "root": "Mọi phiên bản",
+    "path": "Đường dẫn",
+    "units": {
+      "B": "B",
+      "KiB": "KiB",
+      "MiB": "MiB",
+      "GiB": "GiB",
+      "TiB": "TiB"
+    }
+  },
+  "home": {
+    "channels": "Kênh",
+    "files": "Mọi thư mục"
+  },
+  "land": {
+    "popular": "Tệp phổ biến",
+    "recent": "Cập nhật gần đây",
+    "recentLead": "Phiên bản mới, bản dựng PBE và cập nhật client của Liên Minh Huyền Thoại, Đấu Trường Chân Lý, VALORANT, 2XKO và Huyền Thoại Runeterra, mới nhất ở trên.",
+    "updated": "Cập nhật {ago}",
+    "fPbe": "PBE đã cập nhật",
+    "fLive": "{v} đã ra mắt",
+    "fOld": "{v} đã phát hành",
+    "fOldMeta": "Đóng băng từ khi {next} ra mắt · là bản chính thức trong {n}",
+    "fAdded": "Đã thêm {v}",
+    "fAddedN": {
+      "other": "{n} phiên bản cũ, được xuất sau · chưa rõ ngày phát hành"
+    },
+    "season": "Mùa giải {n}",
+    "earlier": "Các mùa giải trước",
+    "earlierV": "Các phiên bản trước",
+    "noDate": "không rõ ngày",
+    "patches": {
+      "other": "{n} phiên bản"
+    },
+    "checkedAgo": "Lần cuối trình cập nhật kiểm tra phiên bản mới: {ago}.",
+    "opened": "Mở gần đây",
+    "recentNone": "Thư mục bạn mở sẽ hiện ở đây.",
+    "pinsNone": "Ghim một tệp hoặc thư mục từ bảng chi tiết để giữ ở đây.",
+    "yours": "Lối tắt của bạn",
+    "gChamps": "Tướng và trang phục",
+    "gItems": "Trang bị, ngọc và phép bổ trợ",
+    "gProfile": "Hồ sơ và bộ sưu tập",
+    "gModes": "Bản đồ và chế độ chơi",
+    "gTft": "Đấu Trường Chân Lý",
+    "gText": "Văn bản, giọng nói và danh sách tệp",
+    "versions": "Phiên bản",
+    "liveOnly": "Chỉ client chính thức được xuất, nên không có kênh máy chủ thử nghiệm.",
+    "noExport": "Chưa có gì được xuất. Phiên bản đầu tiên sẽ hiện ở đây khi được phát hành.",
+    "notYet": "Chưa phát hành",
+    "gAgents": "Đặc Vụ",
+    "gWeapons": "Vũ khí và trang phục",
+    "gFiles": "Văn bản và danh sách tệp",
+    "gFighters": "Tướng và chiêu thức",
+    "gStages": "Sàn đấu và chế độ",
+    "gLooks": "Ảnh đại diện, cửa hàng và trình đơn",
+    "gCards": "Lá bài và hình minh họa",
+    "gBoards": "Bàn đấu và vật phẩm trang trí",
+    "gWorld": "Khu vực và cốt truyện",
+    "gSet": "Mùa {n}",
+    "gCosmetics": "Linh Thú và biểu cảm",
+    "gUi": "Giao diện",
+    "gLolTft": "Dữ liệu ĐTCL trong client Liên Minh",
+    "fBuild": "bản dựng {b}",
+    "fUpd": "{v} đã cập nhật",
+    "fCount": "{f} · {i}",
+    "nImages": {
+      "other": "{n} ảnh"
+    },
+    "fNew": "Mới",
+    "newChamps": "Mới",
+    "spLatest": "Mới nhất",
+    "spFilesN": {
+      "other": "tệp"
+    },
+    "spBytes": "đã giải nén",
+    "spImagesN": {
+      "other": "ảnh đã chuyển đổi"
+    },
+    "spTook": "thời gian xuất",
+    "spOpen": "Mở tệp",
+    "today": "Hôm nay",
+    "yesterday": "Hôm qua",
+    "thisWeek": "Tuần này",
+    "more": "Hiện phiên bản cũ hơn",
+    "less": "Thu gọn",
+    "next": "Phiên bản kế tiếp",
+    "nextLead": "Thời điểm mỗi trò chơi dự kiến cập nhật tiếp, ước tính từ thời gian các phiên bản gần đây của chính trò chơi đó được dùng chính thức.",
+    "noEst": "Chưa có ước tính",
+    "npNone": "Chưa lưu phiên bản nào. Đếm ngược bắt đầu sau phiên bản thứ tư.",
+    "npOne": "đã ra mắt được {t} · phiên bản {g} duy nhất đến nay",
+    "npUndated": "đã ra mắt được {t} · các phiên bản {g} cũ hơn không có ngày phát hành",
+    "npFew": "đã ra mắt được {t} · chưa đủ phiên bản {g} để ước tính",
+    "npUnknown": "chưa rõ",
+    "npLate": "trễ",
+    "npWas": "đã dự kiến vào {d}",
+    "npExp": "dự kiến vào {d}",
+    "npExpPm": "dự kiến vào {d}, ± {pm}",
+    "npEvery": "cập nhật mỗi ~{n}",
+    "npHow": {
+      "other": "Mỗi ước tính là trung bình có trọng số của khoảng cách giữa {n} phiên bản gần nhất của trò chơi đó. Phiên bản càng mới thì trọng số càng cao."
+    },
+    "spHead": "{g} {t}",
+    "c": {
+      "itemIcons": "biểu tượng trang bị",
+      "augments": "nâng cấp Võ Đài",
+      "legends": "Linh Thú",
+      "portraits": "ảnh chân dung",
+      "killfeed": "biểu tượng bảng hạ gục",
+      "minimap": "biểu tượng bản đồ nhỏ",
+      "guns": "súng",
+      "melee": "cận chiến",
+      "buddies": "phụ kiện súng",
+      "finishers": "kết liễu",
+      "cards": "thẻ người chơi",
+      "borders": "khung cấp",
+      "ranks": "biểu tượng xếp hạng",
+      "champions": "tướng",
+      "taunts": "khiêu khích",
+      "expressions": "biểu cảm",
+      "stages": "sàn đấu",
+      "rulesets": "bộ luật",
+      "teaching": "trận hướng dẫn",
+      "avatars": "ảnh đại diện",
+      "store": "cửa hàng",
+      "themes": "chủ đề trình đơn",
+      "cardArt": "hình minh họa lá bài",
+      "atlases": "minh họa theo loạt bài",
+      "levelUps": "hoạt ảnh thăng cấp",
+      "spells": "hiệu ứng bài phép",
+      "boards": "bàn đấu",
+      "cardBacks": "lưng bài",
+      "guardians": "Linh Thú",
+      "regions": "khu vực",
+      "comics": "truyện tranh",
+      "videos": "video",
+      "localization": "bản địa hóa",
+      "traits": "tộc/hệ",
+      "charms": "bùa",
+      "shared": "dùng chung",
+      "thumbnails": "ảnh thu nhỏ",
+      "emotes": "biểu cảm",
+      "profileIcons": "biểu tượng anh hùng",
+      "playerIcons": "biểu tượng người chơi",
+      "features": "mọi tính năng",
+      "icons": "biểu tượng",
+      "rarity": "ngọc độ hiếm"
+    }
+  },
+  "tools": {
+    "bin": "Trình xem BIN",
+    "binDesc": "Đọc tệp thuộc tính .bin và chuyển đến tài nguyên mà chúng dùng.",
+    "cdn": "CDN",
+    "cdnDesc": "URL ngắn cho hình ảnh tướng, biểu tượng và dữ liệu.",
+    "docs": "Tài liệu",
+    "docsDesc": "Cách hoạt động của thư mục, phiên bản và tên dạng hash.",
+    "hashes": "Danh sách hash",
+    "hashesDesc": "Giúp đặt tên cho các tệp vẫn còn là hash.",
+    "champion": "Tướng",
+    "runes": "Ngọc Bổ Trợ",
+    "emblem": "Huy hiệu xếp hạng",
+    "tftplan": "Chuẩn Bị Đội Hình"
+  },
+  "footer": {
+    "blurb": "Tệp từ các trò chơi của Riot, đã giải nén và có liên kết trực tiếp từ năm 2017. Do các tình nguyện viên xây dựng và duy trì.",
+    "tools": "Công cụ",
+    "community": "Cộng đồng",
+    "legal": "CommunityDragon được tạo theo chính sách {link} của Riot Games, sử dụng tài nguyên thuộc sở hữu của Riot Games. Riot Games không xác nhận hay tài trợ cho dự án này.",
+    "legalLink": "“Legal Jibber Jabber”"
+  },
+  "notice": {
+    "title": "Thông báo",
+    "text": "Máy chủ hiện tại của chúng tôi đã chạy rất lâu và đang dần lỗi thời. Chúng tôi nhận thấy các ổ đĩa đang hỏng dần. Chúng tôi đang nâng cấp phần cứng máy chủ, nhưng việc này cũng làm tăng chi phí.",
+    "text2": "Lâu nay chúng tôi chủ yếu tự bỏ tiền vận hành CommunityDragon. Chúng tôi rất mong nhận được hỗ trợ tài chính cho đợt nâng cấp này.",
+    "cta": "Ủng hộ chúng tôi trên Patreon",
+    "dismiss": "Ẩn trong hai tuần"
+  },
+  "theme": {
+    "toggle": "Đổi giao diện",
+    "system": "Hệ thống",
+    "light": "Sáng",
+    "dark": "Tối"
+  },
+  "side": {
+    "label": "Điều hướng",
+    "location": "Vị trí",
+    "recent": "Gần đây",
+    "more": {
+      "other": "{n} mục khác"
+    }
+  },
+  "views": {
+    "bin": "Đọc tệp thuộc tính .bin của Liên Minh Huyền Thoại mà không cần cài đặt gì.",
+    "cdn": "URL ngắn, cố định cho hình ảnh tướng, biểu tượng và dữ liệu.",
+    "docs": "Cách RAW được tổ chức và cách liên kết đến tệp trong đó.",
+    "champion": "Trang phục, kỹ năng và lời thoại của mọi tướng, đọc từ dữ liệu trò chơi của phiên bản này.",
+    "runes": "Mọi nhánh Ngọc Bổ Trợ cùng các ngọc trong đó, đọc từ dữ liệu trò chơi của phiên bản này.",
+    "emblem": "Các huy hiệu bậc xếp hạng trong thư mục này, đặt cạnh nhau.",
+    "tftplan": "Lên đội hình từ các tướng của mùa này và xem Tộc/Hệ nào được kích hoạt."
+  },
+  "details": {
+    "folder": "Thư mục này",
+    "file": "Tệp",
+    "pin": "Ghim",
+    "close": "Đóng bảng",
+    "open": "Mở tệp gốc",
+    "and": "{a} và {b}",
+    "updated": "Cập nhật {t}.",
+    "modified": "Đã sửa đổi {t}.",
+    "sum": "{items}.",
+    "sumSize": "{items}, {size}.",
+    "fileSum": "{type}, {size}.",
+    "sentences": "{a} {b}",
+    "hint": "Chọn một tệp để xem trước và sao chép liên kết.",
+    "link": "Liên kết",
+    "latest": "Luôn mới nhất",
+    "patch": "Phiên bản này ({v})",
+    "latestHint": "Theo phiên bản mới nhất nên tệp có thể thay đổi.",
+    "patchHint": "Vẫn trỏ đến đúng phiên bản này sau khi có phiên bản mới.",
+    "cdn": "Cũng có trên CDN",
+    "details": "Chi tiết",
+    "download": "Tải xuống",
+    "bin": "Mở trong trình xem BIN",
+    "objectsN": {
+      "other": "đối tượng trong tệp thuộc tính này"
+    },
+    "nopv": "Không có bản xem trước cho loại tệp này",
+    "image": "Ảnh {x}",
+    "audio": "Âm thanh {x}",
+    "video": "Video {x}",
+    "font": "Phông chữ {x}",
+    "prop": "Tệp thuộc tính",
+    "typed": "Tệp {x}"
+  },
+  "grid": {
+    "view": "Chế độ xem",
+    "list": "Danh sách",
+    "grid": "Lưới",
+    "panel": "Bật/tắt bảng chi tiết",
+    "folder": "Thư mục"
+  },
+  "pins": {
+    "title": "Đã ghim",
+    "on": "Đã ghim",
+    "off": "Đã bỏ ghim"
+  },
+  "champion": {
+    "files": "Tệp",
+    "err": "Không tải được {f} ({s}).",
+    "plain": "Mở danh sách thư mục thông thường",
+    "title": "Tướng",
+    "sub": {
+      "other": "{n} tướng, đọc từ champion-summary.json"
+    },
+    "filter": "Lọc tướng",
+    "none": "Không có tướng nào khớp.",
+    "pick": "Chọn một tướng để xem trang phục, kỹ năng và lời thoại.",
+    "summary": "{title}. {roles}.",
+    "skins": "Trang phục {n}/{total}",
+    "skinsDir": "Trang phục",
+    "abil": "Kỹ năng",
+    "stats": "Chỉ số",
+    "voice": "Lời thoại",
+    "dmg": "Sát thương",
+    "tough": "Chống chịu",
+    "cc": "Khống chế",
+    "mob": "Cơ động",
+    "util": "Đa dụng",
+    "diff": "Độ khó",
+    "vPick": "Chọn",
+    "vBan": "Cấm",
+    "vSfx": "Hiệu ứng âm thanh",
+    "play": "Phát",
+    "role": {
+      "assassin": "Sát Thủ",
+      "fighter": "Đấu Sĩ",
+      "mage": "Pháp Sư",
+      "marksman": "Xạ Thủ",
+      "support": "Hỗ Trợ",
+      "tank": "Đỡ Đòn"
+    }
+  },
+  "runes": {
+    "title": "Ngọc Bổ Trợ",
+    "sub": "Các nhánh ngọc, đọc từ perkstyles.json"
+  },
+  "emblem": {
+    "title": "Huy hiệu xếp hạng",
+    "sub": {
+      "other": "{n} hạng trong thư mục này"
+    },
+    "wings": "Cánh hoạt họa từ videos/ranked/",
+    "none": "Không có ảnh huy hiệu nào trong thư mục này.",
+    "tier": {
+      "iron": "Sắt",
+      "bronze": "Đồng",
+      "silver": "Bạc",
+      "gold": "Vàng",
+      "platinum": "Bạch Kim",
+      "emerald": "Lục Bảo",
+      "diamond": "Kim Cương",
+      "master": "Cao Thủ",
+      "grandmaster": "Đại Cao Thủ",
+      "challenger": "Thách Đấu"
+    }
+  },
+  "tftplan": {
+    "title": "Chuẩn Bị Đội Hình",
+    "sub": "Tướng và Tộc/Hệ Mùa {n}, đọc từ {f}",
+    "all": "Tất cả",
+    "count": "{n}/10 tướng",
+    "clear": "Xóa",
+    "full": "Đội hình tối đa 10 tướng",
+    "hint": "Chọn tướng để xem Tộc/Hệ nào được kích hoạt.",
+    "off": "Chưa kích hoạt",
+    "gold": {
+      "other": "{n} vàng"
+    },
+    "tip": "{name}, {cost}. {traits}",
+    "style": {
+      "1": "Đồng",
+      "3": "Bạc",
+      "4": "Độc Nhất",
+      "5": "Vàng",
+      "6": "Kim Cương"
+    }
+  },
+  "palette": {
+    "label": "Tìm tệp",
+    "placeholder": "Tìm tệp và thư mục",
+    "folder": "Thư mục này",
+    "patch": "Cả phiên bản",
+    "noFolder": "Thư mục này không có trong danh sách tệp, nên sẽ tìm trong cả phiên bản.",
+    "prep": "Đang chuẩn bị tìm kiếm…",
+    "dl": "Đang tải danh sách tệp…",
+    "dlPct": "Đang tải danh sách tệp… {pct}",
+    "dlHint": "Chỉ cần một lần cho mỗi phiên bản. Sau đó danh sách được lưu trên thiết bị này.",
+    "dlFolder": "Kết quả từ thư mục này sẽ hiện ngay khi phần danh sách của nó tải xong.",
+    "partial": "Đang hiện các tệp đã lập chỉ mục",
+    "nResults": {
+      "other": "{n} kết quả"
+    },
+    "nMore": {
+      "other": "{n}+ kết quả"
+    },
+    "empty": "Không có tệp nào khớp với “{q}”.",
+    "emptyHint": "Thử một phần tên, đường dẫn như champions/ahri hoặc mẫu glob như *.ogg",
+    "near": "Không có kết quả khớp chính xác, đang hiện kết quả cho “{q}”",
+    "nearAlso": "Cũng đang hiện kết quả cho “{q}”",
+    "folderHint": "Chỉ tìm trong thư mục này. Tệp có thể nằm ở chỗ khác trong phiên bản.",
+    "recent": "Tìm kiếm gần đây",
+    "opened": "Mở gần đây",
+    "clear": "Xóa",
+    "more": "Hiện thêm",
+    "copy": "Sao chép liên kết",
+    "copied": "Đã sao chép liên kết",
+    "cancel": "Hủy",
+    "retry": "Thử lại",
+    "errOffline": "Bạn đang ngoại tuyến. Tìm kiếm cần tải danh sách tệp một lần.",
+    "errMissing": "Phiên bản này không có danh sách tệp để tìm.",
+    "errFailed": "Không tải được danh sách tệp.",
+    "kMove": "di chuyển",
+    "kOpen": "mở",
+    "kCopy": "chép liên kết",
+    "kScope": "thư mục hoặc phiên bản",
+    "kClose": "đóng",
+    "kTab": "Tab",
+    "kEsc": "Esc"
+  },
+  "nf": {
+    "title": "Không có gì ở địa chỉ này",
+    "text": "Có thể nó đã bị di chuyển, được đổi tên ở phiên bản sau hoặc chưa từng tồn tại. Thư mục gần nhất còn tồn tại chỉ cách một cú nhấp.",
+    "up": "Thư mục gần nhất",
+    "search": "Tìm {name}",
+    "address": "Địa chỉ được yêu cầu"
+  },
+  "seo": {
+    "home": "Tệp Liên Minh Huyền Thoại, ĐTCL, VALORANT, 2XKO và LoR",
+    "nf": "Không tìm thấy",
+    "cdn": "Liên kết CDN",
+    "champion": "Tướng",
+    "runes": "Ngọc Bổ Trợ",
+    "emblem": "Huy hiệu",
+    "tftplan": "Dữ liệu mùa ĐTCL",
+    "gameLive": "{g} Chính thức",
+    "gameCh": "{g} {ch}",
+    "dirCh": "{dir} ({ch})",
+    "inLatest": "{g} (mới nhất)",
+    "inPbe": "{g} (PBE)",
+    "inPatch": "{g} (phiên bản {v})",
+    "dHome": "Mọi tệp từ mọi phiên bản của Liên Minh Huyền Thoại, Đấu Trường Chân Lý, VALORANT, 2XKO và Legends of Runeterra, được giải nén từ trình khách trò chơi, chuyển sang định dạng mở và có thể liên kết.",
+    "dSoon": "Tệp {g} sắp có trên CommunityDragon, với cùng cấu trúc thư mục và liên kết như Liên Minh Huyền Thoại.",
+    "dRoot": "Mọi tệp {g} từ mọi phiên bản, được giải nén từ trình khách trò chơi, chuyển sang định dạng mở và có thể liên kết. Duyệt phiên bản mới nhất, PBE hoặc bất kỳ phiên bản cũ nào.",
+    "dGame": "Mọi tệp trong {game}, được giải nén từ trình khách trò chơi, chuyển sang định dạng mở và có thể liên kết.",
+    "dDir": {
+      "other": "{dir} trong {game}: {n} tệp và thư mục, được giải nén từ trình khách trò chơi, chuyển sang định dạng mở và có thể liên kết."
+    },
+    "dDir0": "{dir} trong {game}: được giải nén từ trình khách trò chơi, chuyển sang định dạng mở và có thể liên kết.",
+    "dPath": {
+      "other": "{dir}: {n} tệp và thư mục, được giải nén từ trình khách trò chơi, chuyển sang định dạng mở và có thể liên kết."
+    },
+    "dPath0": "{dir}: được giải nén từ trình khách trò chơi, chuyển sang định dạng mở và có thể liên kết.",
+    "dBin": "{file} trong {game}. Đọc tệp thuộc tính .bin của Liên Minh Huyền Thoại ngay trên trình duyệt và chuyển đến các tài nguyên chúng dùng.",
+    "v": {
+      "bin": "Đọc tệp thuộc tính .bin của Liên Minh Huyền Thoại ngay trên trình duyệt và chuyển đến các tài nguyên chúng dùng.",
+      "cdn": "URL ngắn, ổn định cho hình ảnh tướng, biểu tượng và dữ liệu trò chơi.",
+      "docs": "Cách tổ chức tệp gốc của trò chơi: thư mục, phiên bản, tên đã băm và cách liên kết đến chúng.",
+      "champion": "Kỹ năng, chỉ số và hình ảnh của mọi tướng, lấy trực tiếp từ dữ liệu trò chơi.",
+      "runes": "Mọi Ngọc Bổ Trợ cùng biểu tượng và mô tả, lấy trực tiếp từ dữ liệu trò chơi.",
+      "emblem": "Mọi biểu tượng huy hiệu trong thư mục này, sẵn sàng xem trước và liên kết.",
+      "tftplan": "Tướng, Tộc/Hệ và trang bị Đấu Trường Chân Lý từ dữ liệu trò chơi."
+    }
+  }
+}

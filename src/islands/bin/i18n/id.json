@@ -1,0 +1,59 @@
+{
+  "copyLink": "Salin tautan viewer",
+  "openJson": "Buka .bin.json",
+  "find": "Cari di file, mis. BaseDamage",
+  "of": {
+    "other": "{n} dari {total} objek"
+  },
+  "obj": {
+    "other": "{n} objek"
+  },
+  "format": "Format",
+  "tree": "Pohon",
+  "json": "JSON",
+  "expand": "Perluas semua",
+  "collapse": "Ciutkan semua",
+  "none": "Tidak ada objek yang berisi “{q}”.",
+  "file": "File",
+  "byType": "Objek per jenis",
+  "all": "Semua jenis",
+  "object": "Objek",
+  "copyPath": "Salin jalur objek",
+  "path": "Jalur",
+  "fields": {
+    "other": "{type} dengan {n} field."
+  },
+  "fieldsNoType": {
+    "other": "Objek dengan {n} field."
+  },
+  "assets": "Aset yang dipakai",
+  "hint": "Jalur aset di file ini mengarah ke tekstur .dds. RAW menyajikannya sebagai .png, jadi tautannya menuju file hasil konversi.",
+  "thisFile": "File ini",
+  "objects": "Objek",
+  "inTypes": {
+    "other": "{n}, dalam {t} jenis"
+  },
+  "unnamed": "Tanpa nama",
+  "hashed": {
+    "other": "{n} objek masih bernama hash"
+  },
+  "links": "Tautan ke",
+  "noLinks": "Tidak ada file .bin lain",
+  "linksN": {
+    "other": "{n} file .bin lain"
+  },
+  "list": {
+    "other": "list, {n} item"
+  },
+  "map": "map",
+  "more": {
+    "other": "Lihat {n} lagi"
+  },
+  "hash": "Nama belum diketahui",
+  "opens": "Membuka {p}",
+  "loading": "Membaca {f}…",
+  "missing": "Tidak ada .bin.json yang diekspor untuk {f}.",
+  "failed": "Gagal membaca {f}.",
+  "download": "Unduh {f}",
+  "cut": "Menampilkan {n} KB pertama. Buka .bin.json untuk sisanya."
+}

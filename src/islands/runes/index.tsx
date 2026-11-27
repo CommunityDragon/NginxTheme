@@ -1,6 +1,7 @@
 // Runes view (?view=runes): the mock's rune tree from perkstyles.json + perks.json. Read from the
-// folder itself when it is a .../global/<locale>/v1/ folder, otherwise from default/v1/. The
-// selected path and rune live in the hash (#8100/8112) so a link opens on the same rune.
+// folder itself when it is a .../global/<locale>/v1/ folder, otherwise from default/v1/; default/
+// stands for the UI language's Riot locale when it has one (getLoc). The selected path and rune
+// live in the hash (#8100/8112) so a link opens on the same rune.
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../../core/i18n";
@@ -9,8 +10,9 @@ import {
   Fail,
   Frame,
   GD,
-  getJSON,
+  getLoc,
   Ic,
+  langOf,
   lgd,
   root,
   txt,
@@ -50,22 +52,24 @@ const TINT: Record<number, string> = {
 const parse = () => location.hash.slice(1).split("/").map(Number);
 
 function View({ patch, src }: { patch: string; src: string }) {
-  const [data, setData] = useState<[Style[], Map<number, Perk>] | null>(null);
+  const [data, setData] = useState<[Style[], Map<number, Perk>, string] | null>(
+    null,
+  );
   const [err, setErr] = useState<unknown>(null);
   const [[hs = 0, hp = 0], setSel] = useState(parse);
   useEffect(() => {
     Promise.all([
-      getJSON<{ styles: Style[] }>(`${src}perkstyles.json`),
-      getJSON<Perk[]>(`${src}perks.json`),
+      getLoc<{ styles: Style[] }>(`${src}perkstyles.json`),
+      getLoc<Perk[]>(`${src}perks.json`),
     ])
-      .then(([s, p]) => {
+      .then(([[s, loc], [p]]) => {
         const st = s.styles
           .filter((x) => x.slots?.length)
           .sort(
             (a, b) =>
               (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99),
           );
-        setData([st, new Map(p.map((x) => [x.id, x]))]);
+        setData([st, new Map(p.map((x) => [x.id, x])), loc]);
       })
       .catch(setErr);
     const f = () => setSel(parse());
@@ -78,7 +82,10 @@ function View({ patch, src }: { patch: string; src: string }) {
   };
   if (err) return <Fail e={err} />;
   if (!data) return <Wait />;
-  const [styles, perks] = data;
+  const [styles, perks, loc] = data;
+  // the files actually read (the UI language's folder for default/), and their language
+  const at = src.replace("/global/default/", `/global/${loc}/`);
+  const lang = langOf(loc);
   const st = styles.find((s) => s.id === hs) || styles[0];
   if (!st) return <Fail e={null} />;
   const rows = st.slots.filter((s) => s.type !== "kStatMod");
@@ -104,7 +111,7 @@ function View({ patch, src }: { patch: string; src: string }) {
     );
   };
   return (
-    <div class="rv" style={{ "--sc": TINT[st.id] || "var(--g)" }}>
+    <div class="rv" lang={lang} style={{ "--sc": TINT[st.id] || "var(--g)" }}>
       <div class="rw">
         <div class="rst" role="tablist">
           {styles.map((s) => (
@@ -122,7 +129,7 @@ function View({ patch, src }: { patch: string; src: string }) {
             </button>
           ))}
         </div>
-        <p class="rtip">{txt(st.tooltip)}.</p>
+        <p class="rtip">{txt(st.tooltip).trim()}</p>
         {rows.map((r, i) => (
           <div class={`rrow${i ? "" : " keys"}`}>
             {r.perks.map((id) => rb(id, !i))}
@@ -141,11 +148,11 @@ function View({ patch, src }: { patch: string; src: string }) {
           <p class="rsd">{txt(pk.shortDesc)}</p>
           <p class="rld">{txt(pk.longDesc)}</p>
           <div class="lk">
-            <a class="chip" href={`${src}perks.json`}>
+            <a class="chip" href={`${at}perks.json`}>
               <Ic i="json" />
               perks.json
             </a>
-            <a class="chip" href={`${src}perkstyles.json`}>
+            <a class="chip" href={`${at}perkstyles.json`}>
               <Ic i="json" />
               perkstyles.json
             </a>

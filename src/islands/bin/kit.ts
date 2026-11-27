@@ -4,7 +4,12 @@ import type { IslandCtx } from "../../core/islands";
 import "./kit.css";
 
 export type Dict = Record<string, string>;
-export type Tr = (k: string, v?: Record<string, string | number>) => string;
+/** t(key, vars, count): `count` picks the plural form when it is not vars.n (e.g. "{n} of {total}") */
+export type Tr = (
+  k: string,
+  v?: Record<string, string | number>,
+  c?: number,
+) => string;
 
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -22,16 +27,43 @@ export const ic = (n: string, c = "") =>
     ? `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`
     : `<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
-/** the island's own strings: English is bundled, other locales load before the first render */
+type Src = { [k: string]: string | Src };
+const flat = (o: Src, p = "", d: Dict = {}): Dict => {
+  for (const k in o) {
+    const v = o[k];
+    if (typeof v === "object") flat(v, `${p}${k}.`, d);
+    else d[p + k] = v;
+  }
+  return d;
+};
+
+/** the island's own strings: English is bundled, other locales load before the first render.
+ *  A count string is a plural object ({ "one": "{n} object", "other": "{n} objects" }, with the
+ *  Intl.PluralRules categories of each language), picked by `c` or else by `v.n`, then .other,
+ *  then English; its numbers are formatted in the UI language. */
 export async function dict(
-  en: Dict,
-  lazy: Record<string, () => Promise<Dict>>,
+  en: Src,
+  lazy: Record<string, () => Promise<unknown>>,
 ): Promise<Tr> {
   const CD = window.CD;
   const l = lazy[`./i18n/${CD.lang}.json`];
-  const L = l ? await l().catch(() => ({}) as Dict) : {};
-  return (k, v) => {
-    const s = L[k] || en[k] || k;
+  const L = flat(l ? ((await l().catch(() => ({}))) as Src) : {});
+  const E = flat(en);
+  const pr = new Intl.PluralRules(CD.lang);
+  return (k, v, c) => {
+    if (v && `${k}.other` in E) {
+      const n = c ?? Number(v.n);
+      const s =
+        L[`${k}.${pr.select(n)}`] ||
+        L[`${k}.other`] ||
+        E[`${k}.${n === 1 ? "one" : "other"}`] ||
+        E[`${k}.other`];
+      const w: Record<string, string | number> = {};
+      for (const x in v)
+        w[x] = typeof v[x] === "number" ? v[x].toLocaleString(CD.lang) : v[x];
+      return CD.f(s, w);
+    }
+    const s = L[k] || E[k] || k;
     return v ? CD.f(s, v) : s;
   };
 }

@@ -1,0 +1,59 @@
+{
+  "copyLink": "复制查看器链接",
+  "openJson": "打开 .bin.json",
+  "find": "在文件中查找，例如 BaseDamage",
+  "of": {
+    "other": "{n}/{total}个对象"
+  },
+  "obj": {
+    "other": "{n}个对象"
+  },
+  "format": "格式",
+  "tree": "树状",
+  "json": "JSON",
+  "expand": "全部展开",
+  "collapse": "全部折叠",
+  "none": "没有对象包含“{q}”。",
+  "file": "文件",
+  "byType": "按类型分组的对象",
+  "all": "所有类型",
+  "object": "对象",
+  "copyPath": "复制对象路径",
+  "path": "路径",
+  "fields": {
+    "other": "{type}，包含{n}个字段。"
+  },
+  "fieldsNoType": {
+    "other": "包含 {n} 个字段的对象。"
+  },
+  "assets": "引用的资源",
+  "hint": "文件中的资源路径指向 .dds 纹理。RAW 以 .png 格式提供这些文件，因此链接会指向转换后的文件。",
+  "thisFile": "此文件",
+  "objects": "对象",
+  "inTypes": {
+    "other": "{n}个，分属{t}种类型"
+  },
+  "unnamed": "未命名",
+  "hashed": {
+    "other": "{n}个对象的名称仍是哈希值"
+  },
+  "links": "链接到",
+  "noLinks": "没有其他 .bin 文件",
+  "linksN": {
+    "other": "{n}个其他 .bin 文件"
+  },
+  "list": {
+    "other": "列表，{n}项"
+  },
+  "map": "映射",
+  "more": {
+    "other": "再显示{n}项"
+  },
+  "hash": "暂无已知名称",
+  "opens": "打开 {p}",
+  "loading": "正在读取 {f}…",
+  "missing": "未为 {f} 导出 .bin.json。",
+  "failed": "无法读取 {f}。",
+  "download": "下载 {f}",
+  "cut": "仅显示前{n} KB。打开 .bin.json 查看其余内容。"
+}

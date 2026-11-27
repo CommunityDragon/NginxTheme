@@ -1,17 +1,12 @@
 {
-  "common": {
-    "title": "CDragon Nginx Theme",
-    "description": "Browse and manage League of Legends game files"
-  },
   "hero": {
-    "title": "Hoarding data from",
-    "subtitle": "Riot Games since 2017",
+    "headline": "Hoarding data from\nRiot Games since 2017",
     "hub": "Every file from every patch of the Riot games we can read, unpacked, converted and linkable.",
     "lol": "Every file from every League patch, unpacked, converted and linkable.",
     "tft": "Every file from TFT's own client, unpacked and linkable.",
     "val": "Every file from the VALORANT client, unpacked and linkable.",
     "2xko": "Every file from the 2XKO client, unpacked and linkable.",
-    "lor": "Cards, card art and region data. Coming soon, with the same folders and links as League.",
+    "lor": "Every file from the Legends of Runeterra client, unpacked and linkable.",
     "follow": "Follow on GitHub",
     "discord": "Join the Discord",
     "until": "Until then:",
@@ -28,7 +23,7 @@
       },
       "cdn": {
         "title": "CDN",
-        "description": "A custom CDN to serve static data simplifying accessing Riot's assets"
+        "description": "A CDN that serves Riot's static data and assets from short, stable URLs"
       },
       "universe": {
         "title": "Universe",
@@ -36,7 +31,7 @@
       },
       "binViewer": {
         "title": ".BIN Viewer",
-        "description": "A tool to find, view, and decrypt Riot's .bin files"
+        "description": "A tool to find, view and read Riot's .bin files"
       },
       "cdtb": {
         "title": "CDTB",
@@ -54,11 +49,11 @@
       },
       "github": {
         "title": "GitHub",
-        "description": "Our GitHub page containing all our repo's and tools"
+        "description": "Our GitHub page with all our repos and tools"
       },
       "docs": {
         "title": "Docs",
-        "description": "Documentation surrounding the Riot's game data and related tools"
+        "description": "Documentation about Riot's game data and related tools"
       },
       "blog": {
         "title": "Blog",
@@ -70,60 +65,31 @@
       },
       "patreon": {
         "title": "Patreon",
-        "description": "Our Patreon in case you want to support us. Any help is appreciated ❤️"
+        "description": "Our Patreon in case you want to support us. Any help is appreciated"
       }
     },
-    "supportUs": "Support us"
+    "supportUs": "Support us",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "thisPage": "This page"
   },
   "search": {
-    "placeholder": "Search...",
     "label": "Search",
     "loading": "Loading...",
-    "local": "Local",
-    "global": "Global",
-    "hub": "Search every game, e.g. ahri.bin",
     "game": "Search LoL files, e.g. ahri.bin",
-    "in": "Search in {scope}"
-  },
-  "breadcrumbs": {
-    "toggleMenu": "Toggle menu",
-    "more": "More"
+    "in": "Search in {scope}",
+    "ctrlK": "Ctrl K",
+    "loadFail": "Search could not load. Check your connection and try again."
   },
   "fileExplorer": {
     "name": "Name",
     "size": "Size",
-    "modified": "Modified",
-    "processing": "Processing file entries",
-    "searching": "Searching through file entries, please wait...",
-    "noResults": "No results found."
-  },
-  "binViewer": {
-    "title": ".BIN Viewer",
-    "description": "View and analyze .BIN files from League of Legends."
-  },
-  "tabs": {
-    "fileExplorer": "File Explorer",
-    "binViewer": ".BIN Viewer"
+    "modified": "Modified"
   },
   "settings": {
     "title": "Settings",
-    "description": "Change the settings the way you like it.",
-    "visual": {
-      "title": "Visual",
-      "description": "Personalise visual elements on the website. Make the website your own ❤️",
-      "showHero": "Show hero section",
-      "showBackground": "Show background image"
-    },
     "language": {
-      "title": "Language",
-      "description": "Select your preferred language",
-      "en": "English",
-      "es": "Español",
-      "nl": "Nederlands",
-      "zh": "中文",
-      "de": "Deutsch",
-      "fr": "Français",
-      "ko": "한국어"
+      "title": "Language"
     },
     "saved": "Saved in this browser. Changes show right away.",
     "theme": "Theme",
@@ -132,19 +98,9 @@
     "compact": "Compact",
     "art": "Header art",
     "artDesc": "Show the artwork behind the header.",
-    "on": "On",
-    "off": "Off",
     "close": "Close settings",
     "reset": "Reset to defaults",
     "reload": "The page reloads to switch language."
-  },
-  "accessibility": {
-    "loading": "Loading",
-    "breadcrumb": "breadcrumb",
-    "communityDragonLogo": "CommunityDragon"
-  },
-  "errors": {
-    "prefix": "Error:"
   },
   "games": {
     "lol": "League of Legends",
@@ -155,50 +111,68 @@
     "live": "Live",
     "soon": "Coming soon",
     "label": "Games",
-    "onPbe": "on pbe",
-    "tftLol": "In League's client"
+    "onPbe": "on PBE",
+    "liveTile": "live",
+    "tftLol": "In League's client",
+    "lolShort": "LoL",
+    "tftShort": "TFT",
+    "valShort": "VALORANT",
+    "2xkoShort": "2XKO",
+    "lorShort": "LoR"
   },
   "list": {
     "parent": "Parent folder",
     "filter": "Filter this folder",
-    "folder": "folder",
-    "folders": "folders",
-    "file": "file",
-    "files": "files",
+    "nFolders": {
+      "one": "{n} folder",
+      "other": "{n} folders"
+    },
+    "nFiles": {
+      "one": "{n} file",
+      "other": "{n} files"
+    },
+    "both": "{a}, {b}",
     "of": "{n} of {total}",
     "copy": "Copy URL",
+    "openJson": "Open as JSON",
     "copied": "Copied",
     "empty": "Nothing in this folder matches.",
     "root": "All patches",
-    "path": "Path"
+    "path": "Path",
+    "units": {
+      "B": "B",
+      "KiB": "KiB",
+      "MiB": "MiB",
+      "GiB": "GiB",
+      "TiB": "TiB"
+    }
   },
   "home": {
     "channels": "Channels",
     "files": "All folders"
   },
   "land": {
-    "links": "How links work",
-    "linksLead": "Every file has a stable address. The part after the domain picks which version of the game you get.",
-    "latest": "Follows the live patch. The link keeps working, but the file changes each patch.",
-    "pbe": "Follows the test server, usually one patch ahead.",
-    "patch": "One patch, frozen once the next one ships. Use it when a file must never change.",
-    "plugins": "Client data: champions, skins, items and icons, mostly JSON.",
-    "game": "Game data: .bin property files, textures and models.",
-    "browse": "Browse LoL",
-    "latestMeta": "The live patch",
-    "pbeMeta": "The test server",
-    "allMeta": "Every patch we kept",
     "popular": "Popular files",
     "recent": "Recent updates",
-    "recentLead": "New patches, PBE builds and client updates for League of Legends, Teamfight Tactics, VALORANT and 2XKO, newest first.",
+    "recentLead": "New patches, PBE builds and client updates for League of Legends, Teamfight Tactics, VALORANT, 2XKO and Legends of Runeterra, newest first.",
     "updated": "Updated {ago}",
     "fPbe": "pbe updated",
     "fLive": "{v} is live",
     "fOld": "{v} shipped",
     "fOldMeta": "Frozen since {next} came out · live for {n}",
+    "fAdded": "{v} added",
+    "fAddedN": {
+      "one": "An older patch, exported later · release date unknown",
+      "other": "{n} older patches, exported later · release dates unknown"
+    },
     "season": "Season {n}",
     "earlier": "Earlier seasons",
-    "patches": "{n} patches",
+    "earlierV": "Earlier versions",
+    "noDate": "date unknown",
+    "patches": {
+      "one": "{n} patch",
+      "other": "{n} patches"
+    },
     "checkedAgo": "The updater last checked for a new patch {ago}.",
     "opened": "Recently opened",
     "recentNone": "Folders you open show up here.",
@@ -210,9 +184,6 @@
     "gModes": "Maps and modes",
     "gTft": "Teamfight Tactics",
     "gText": "Text, voice and file lists",
-    "gameSeg": "Which game: lol is League, tft, val and 2xko are the exports of the other games.",
-    "jsonSeg": "Any folder as JSON. Put /json in front of a path to list it for scripts.",
-    "linksHub": "Every file has a stable address. The path picks the game, then which version of it you get.",
     "versions": "Versions",
     "liveOnly": "Only the live client is exported, so there is no test server channel.",
     "noExport": "Nothing is exported yet. The first version appears here once it is published.",
@@ -223,19 +194,33 @@
     "gFighters": "Champions and moves",
     "gStages": "Stages and modes",
     "gLooks": "Avatars, store and menus",
+    "gCards": "Cards and card art",
+    "gBoards": "Boards and cosmetics",
+    "gWorld": "Regions and stories",
     "gSet": "Set {n}",
     "gCosmetics": "Tacticians and emotes",
     "gUi": "Interface",
     "gLolTft": "TFT data in League's client",
     "fBuild": "build {b}",
     "fUpd": "{v} updated",
-    "fFiles": "{f} files · {i} images",
+    "fCount": "{f} · {i}",
+    "nImages": {
+      "one": "{n} image",
+      "other": "{n} images"
+    },
     "fNew": "New",
+    "newChamps": "New",
     "spLatest": "Latest",
-    "spFiles": "files",
+    "spFilesN": {
+      "one": "file",
+      "other": "files"
+    },
     "spBytes": "unpacked",
-    "spImages": "images converted",
-    "spTook": "to export",
+    "spImagesN": {
+      "one": "image converted",
+      "other": "images converted"
+    },
+    "spTook": "export time",
     "spOpen": "Open files",
     "today": "Today",
     "yesterday": "Yesterday",
@@ -245,19 +230,66 @@
     "next": "Next patch",
     "nextLead": "When each game should update next, worked out from how long its own recent patches stayed live.",
     "noEst": "No estimate yet",
-    "npNone": "No patches stored yet. The countdown starts after the second one.",
+    "npNone": "No patches stored yet. The countdown starts after the fourth one.",
     "npOne": "live for {t} · the only {g} patch so far",
+    "npUndated": "live for {t} · older {g} patches have no release date",
+    "npFew": "live for {t} · too few {g} patches yet for an estimate",
     "npUnknown": "not known yet",
     "npLate": "late",
     "npWas": "was expected {d}",
     "npExp": "expected {d}",
+    "npExpPm": "expected {d}, ± {pm}",
     "npEvery": "patches every ~{n}",
-    "npHow": "Each estimate is a weighted average of the gaps between that game's last {n} patches. Newer patches count more.",
-    "nDay": "{n} day",
-    "nDays": "{n} days",
-    "nHour": "{n} hour",
-    "nHours": "{n} hours",
-    "nMin": "{n} min"
+    "npHow": {
+      "one": "Each estimate is a weighted average of the gaps between that game's last {n} patch. Newer patches count more.",
+      "other": "Each estimate is a weighted average of the gaps between that game's last {n} patches. Newer patches count more."
+    },
+    "spHead": "{g} {t}",
+    "c": {
+      "itemIcons": "item icons",
+      "augments": "arena augments",
+      "legends": "little legends",
+      "portraits": "portraits",
+      "killfeed": "killfeed icons",
+      "minimap": "minimap icons",
+      "guns": "guns",
+      "melee": "melee",
+      "buddies": "gun buddies",
+      "finishers": "finishers",
+      "cards": "player cards",
+      "borders": "level borders",
+      "ranks": "rank icons",
+      "champions": "champions",
+      "taunts": "taunts",
+      "expressions": "expressions",
+      "stages": "stages",
+      "rulesets": "rulesets",
+      "teaching": "teaching fights",
+      "avatars": "avatars",
+      "store": "store",
+      "themes": "menu themes",
+      "cardArt": "card art",
+      "atlases": "card art by set",
+      "levelUps": "level-up moments",
+      "spells": "spell effects",
+      "boards": "boards",
+      "cardBacks": "card backs",
+      "guardians": "guardians",
+      "regions": "regions",
+      "comics": "comics",
+      "videos": "videos",
+      "localization": "localization",
+      "traits": "traits",
+      "charms": "charms",
+      "shared": "shared",
+      "thumbnails": "thumbnails",
+      "emotes": "emotes",
+      "profileIcons": "profile icons",
+      "playerIcons": "player icons",
+      "features": "every feature",
+      "icons": "icons",
+      "rarity": "rarity gems"
+    }
   },
   "tools": {
     "bin": "BIN viewer",
@@ -267,18 +299,23 @@
     "docs": "Docs",
     "docsDesc": "How folders, patches and hashed names work.",
     "hashes": "Hashes",
-    "hashesDesc": "Help name the files that are still hashes."
+    "hashesDesc": "Help name the files that are still hashes.",
+    "champion": "Champions",
+    "runes": "Runes",
+    "emblem": "Ranked emblems",
+    "tftplan": "Team planner"
   },
   "footer": {
     "blurb": "Files from Riot's games, unpacked and linkable since 2017. Built and kept running by volunteers.",
     "tools": "Tools",
     "community": "Community",
-    "legal": "CommunityDragon was created under Riot Games' \"Legal Jibber Jabber\" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project."
+    "legal": "CommunityDragon was created under Riot Games' {link} policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.",
+    "legalLink": "\"Legal Jibber Jabber\""
   },
   "notice": {
     "title": "Notice",
     "text": "Our current server has been running for a long time and is getting dated. We're noticing that the drives are dying. We're upgrading our server hardware, but this also increases our cost.",
-    "text2": "We've mainly been running CommunityDragon out on our own expense. We'd appreciate some financial support for the upgrade.",
+    "text2": "We've mainly been running CommunityDragon at our own expense. We'd appreciate some financial support for the upgrade.",
     "cta": "Support us on Patreon",
     "dismiss": "Hide for two weeks"
   },
@@ -289,14 +326,22 @@
     "dark": "Dark"
   },
   "side": {
+    "label": "Navigation",
     "location": "Location",
     "recent": "Recent",
-    "more": "{n} more"
+    "more": {
+      "one": "{n} more",
+      "other": "{n} more"
+    }
   },
   "views": {
     "bin": "Read League's .bin property files without installing anything.",
     "cdn": "Short, stable URLs for champion art, icons and data.",
-    "docs": "How RAW is organised, and how to link to it."
+    "docs": "How RAW is organised, and how to link to it.",
+    "champion": "Every champion's skins, abilities and voice lines, read from this patch's game data.",
+    "runes": "Every rune path and its runes, read from this patch's game data.",
+    "emblem": "The ranked tier emblems in this folder, side by side.",
+    "tftplan": "Plan a team from this set's units and see which traits it turns on."
   },
   "details": {
     "folder": "This folder",
@@ -307,6 +352,10 @@
     "and": "{a} and {b}",
     "updated": "Updated {t}.",
     "modified": "Modified {t}.",
+    "sum": "{items}.",
+    "sumSize": "{items}, {size}.",
+    "fileSum": "{type}, {size}.",
+    "sentences": "{a} {b}",
     "hint": "Select a file to preview it and copy its link.",
     "link": "Link",
     "latest": "Always latest",
@@ -317,7 +366,10 @@
     "details": "Details",
     "download": "Download",
     "bin": "Open in BIN viewer",
-    "objects": "objects in this property file",
+    "objectsN": {
+      "one": "object in this property file",
+      "other": "objects in this property file"
+    },
     "nopv": "No preview for this file type",
     "image": "{x} image",
     "audio": "{x} audio",
@@ -335,6 +387,7 @@
   },
   "pins": {
     "title": "Pinned",
+    "on": "Pinned",
     "off": "Unpinned"
   },
   "champion": {
@@ -342,10 +395,15 @@
     "err": "Couldn't load {f} ({s}).",
     "plain": "Open the plain folder listing",
     "title": "Champions",
-    "sub": "{n} champions, read from champion-summary.json",
+    "sub": {
+      "one": "{n} champion, read from champion-summary.json",
+      "other": "{n} champions, read from champion-summary.json"
+    },
     "filter": "Filter champions",
+    "none": "No champion matches.",
     "pick": "Pick a champion to see skins, abilities and voice lines.",
-    "skins": "{n} of {total} skins",
+    "summary": "{title}. {roles}.",
+    "skins": "Skin {n} of {total}",
     "skinsDir": "Skins",
     "abil": "Abilities",
     "stats": "Stats",
@@ -375,7 +433,10 @@
   },
   "emblem": {
     "title": "Ranked emblems",
-    "sub": "{n} tiers in this folder",
+    "sub": {
+      "one": "{n} tier in this folder",
+      "other": "{n} tiers in this folder"
+    },
     "wings": "Animated wings from videos/ranked/",
     "none": "No emblem images in this folder.",
     "tier": {
@@ -400,7 +461,11 @@
     "full": "A team holds 10 units",
     "hint": "Pick units to see which traits turn on.",
     "off": "Inactive",
-    "gold": "{n} gold",
+    "gold": {
+      "one": "{n} gold",
+      "other": "{n} gold"
+    },
+    "tip": "{name}, {cost}. {traits}",
     "style": {
       "1": "Bronze",
       "3": "Silver",
@@ -414,16 +479,26 @@
     "placeholder": "Search files and folders",
     "folder": "This folder",
     "patch": "Whole patch",
-    "noFolder": "This folder is not in the file list, showing the whole patch",
-    "loading": "Loading index…",
-    "indexing": "Indexing {pct}%",
-    "indexingN": "Indexing {n} files",
+    "noFolder": "This folder isn't in the file list, so the whole patch is searched instead.",
+    "prep": "Preparing search…",
+    "dl": "Downloading the file list…",
+    "dlPct": "Downloading the file list… {pct}",
+    "dlHint": "Only needed once per patch. The list is then kept on this device.",
+    "dlFolder": "Results from this folder show up as soon as its part of the list arrives.",
     "partial": "Showing files indexed so far",
-    "results": "{n} results",
-    "resultsMore": "{n}+ results",
-    "result": "1 result",
-    "empty": "No files match \"{q}\".",
+    "nResults": {
+      "one": "{n} result",
+      "other": "{n} results"
+    },
+    "nMore": {
+      "one": "{n}+ results",
+      "other": "{n}+ results"
+    },
+    "empty": "No files match “{q}”.",
     "emptyHint": "Try part of a name, a path like champions/ahri, or a glob like *.ogg",
+    "near": "No exact match, showing results for “{q}”",
+    "nearAlso": "Also showing results for “{q}”",
+    "folderHint": "Only this folder was searched. The file may be elsewhere in the patch.",
     "recent": "Recent searches",
     "opened": "Recently opened",
     "clear": "Clear",
@@ -438,8 +513,10 @@
     "kMove": "move",
     "kOpen": "open",
     "kCopy": "copy link",
-    "kScope": "scope",
-    "kClose": "close"
+    "kScope": "folder or patch",
+    "kClose": "close",
+    "kTab": "Tab",
+    "kEsc": "Esc"
   },
   "nf": {
     "title": "Nothing at this address",
@@ -447,5 +524,44 @@
     "up": "Closest folder",
     "search": "Search for {name}",
     "address": "Requested address"
+  },
+  "seo": {
+    "home": "League of Legends, TFT, VALORANT, 2XKO and LoR files",
+    "nf": "Not found",
+    "cdn": "CDN links",
+    "champion": "Champions",
+    "runes": "Runes",
+    "emblem": "Emblems",
+    "tftplan": "TFT set data",
+    "gameLive": "{g} Live",
+    "gameCh": "{g} {ch}",
+    "dirCh": "{dir} ({ch})",
+    "inLatest": "{g} (latest)",
+    "inPbe": "{g} (PBE)",
+    "inPatch": "{g} (patch {v})",
+    "dHome": "Every file from every patch of League of Legends, Teamfight Tactics, VALORANT, 2XKO and Legends of Runeterra, unpacked from the game clients, converted to open formats and linkable.",
+    "dSoon": "{g} files are coming to CommunityDragon, with the same folders and links as League of Legends.",
+    "dRoot": "Every {g} file from every patch, unpacked from the game client, converted to open formats and linkable. Browse latest, PBE or any past patch.",
+    "dGame": "Every file in {game}, unpacked from the game client, converted to open formats and linkable.",
+    "dDir": {
+      "one": "{dir} in {game}: {n} file or folder, unpacked from the game client, converted to open formats and linkable.",
+      "other": "{dir} in {game}: {n} files and folders, unpacked from the game client, converted to open formats and linkable."
+    },
+    "dDir0": "{dir} in {game}: unpacked from the game client, converted to open formats and linkable.",
+    "dPath": {
+      "one": "{dir}: {n} file or folder, unpacked from the game client, converted to open formats and linkable.",
+      "other": "{dir}: {n} files and folders, unpacked from the game client, converted to open formats and linkable."
+    },
+    "dPath0": "{dir}: unpacked from the game client, converted to open formats and linkable.",
+    "dBin": "{file} in {game}. Read League's .bin property files in the browser and jump to the assets they use.",
+    "v": {
+      "bin": "Read League's .bin property files in the browser and jump to the assets they use.",
+      "cdn": "Short, stable URLs for champion art, icons and game data.",
+      "docs": "How raw game files are organised: folders, patches, hashed names and how to link to them.",
+      "champion": "Every champion's abilities, stats and art, read straight from the game data.",
+      "runes": "Every rune with its icon and description, read straight from the game data.",
+      "emblem": "Every emblem icon in this folder, ready to preview and link.",
+      "tftplan": "Teamfight Tactics champions, traits and items from the game data."
+    }
   }
 }

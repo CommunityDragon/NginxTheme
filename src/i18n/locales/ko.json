@@ -1,21 +1,16 @@
 {
-  "common": {
-    "title": "CDragon Nginx 테마",
-    "description": "League of Legends 게임 파일 탐색 및 관리"
-  },
   "hero": {
-    "title": "데이터 수집 중",
-    "subtitle": "2017년부터 Riot Games",
-    "hub": "읽을 수 있는 모든 Riot 게임의 모든 패치 파일을 추출하고 변환해 링크로 제공합니다.",
-    "lol": "모든 리그 오브 레전드 패치의 모든 파일을 추출하고 변환해 링크로 제공합니다.",
+    "headline": "2017년부터 쌓아 온\nRiot Games 데이터",
+    "hub": "읽을 수 있는 Riot 게임이라면 모든 패치의 파일을 빠짐없이 추출하고 변환해 링크로 제공합니다.",
+    "lol": "리그 오브 레전드의 모든 패치 파일을 빠짐없이 추출하고 변환해 링크로 제공합니다.",
     "tft": "TFT 전용 클라이언트의 모든 파일을 추출해 링크로 제공합니다.",
     "val": "VALORANT 클라이언트의 모든 파일을 추출해 링크로 제공합니다.",
     "2xko": "2XKO 클라이언트의 모든 파일을 추출해 링크로 제공합니다.",
-    "lor": "카드, 카드 일러스트, 지역 데이터. 리그 오브 레전드와 같은 폴더와 링크로 곧 제공됩니다.",
+    "lor": "레전드 오브 룬테라 클라이언트의 모든 파일을 추출해 링크로 제공합니다.",
     "follow": "GitHub에서 팔로우",
-    "discord": "Discord 참여",
-    "until": "그동안:",
-    "tftOld": "리그 오브 레전드 클라이언트의 TFT 파일"
+    "discord": "Discord 서버 참여",
+    "until": "그때까지는:",
+    "tftOld": "LoL 클라이언트의 TFT 파일"
   },
   "navbar": {
     "home": "홈",
@@ -24,231 +19,295 @@
     "projectsMenu": {
       "raw": {
         "title": "RAW",
-        "description": "League of Legends LCU 및 게임 클라이언트에서 추출한 모든 원본 에셋"
+        "description": "리그 오브 레전드 LCU와 게임 클라이언트에서 추출한 모든 원본 에셋"
       },
       "cdn": {
         "title": "CDN",
-        "description": "Riot 에셋에 대한 액세스를 단순화하는 정적 데이터를 제공하는 사용자 정의 CDN"
+        "description": "Riot의 정적 데이터와 에셋을 짧고 안정적인 URL로 제공하는 CDN"
       },
       "universe": {
         "title": "Universe",
-        "description": "연도별로 정리한 Riot 이벤트 페이지와 에셋 아카이브"
+        "description": "연도별로 보관한 Riot 이벤트 페이지와 에셋"
       },
       "binViewer": {
         "title": ".BIN Viewer",
-        "description": "Riot의 .bin 파일을 찾고, 보고, 해독하기 위한 도구"
+        "description": "Riot의 .bin 파일을 찾고, 보고, 읽는 도구"
       },
       "cdtb": {
         "title": "CDTB",
-        "description": "게임 파일로 작업하고 Riot Games에서 파일을 내보내기 위한 도구 모음"
+        "description": "Riot Games의 게임 파일을 다루고 내보내는 도구 모음"
       },
       "hashes": {
-        "title": "Hashes",
-        "description": "Riot Games의 알려진 모든 파일 해시를 포함하는 저장소"
+        "title": "해시",
+        "description": "지금까지 알려진 Riot Games 파일 해시를 모두 모은 저장소"
       }
     },
     "linksMenu": {
       "awesomeList": {
         "title": "Awesome List",
-        "description": "League of Legends API와 함께 작동하는 것들의 목록"
+        "description": "리그 오브 레전드 API와 함께 쓸 수 있는 도구와 자료 목록"
       },
       "github": {
         "title": "GitHub",
-        "description": "모든 저장소와 도구를 포함하는 우리의 GitHub 페이지"
+        "description": "저장소와 도구를 모두 모아 둔 GitHub 페이지"
       },
       "docs": {
-        "title": "Docs",
-        "description": "Riot의 게임 데이터 및 관련 도구에 대한 문서"
+        "title": "문서",
+        "description": "Riot 게임 데이터와 관련 도구에 대한 문서"
       },
       "blog": {
-        "title": "Blog",
-        "description": "CommunityDragon 업데이트에 관한 우리의 블로그 페이지"
+        "title": "블로그",
+        "description": "CommunityDragon 업데이트 소식을 전하는 블로그"
       },
       "discord": {
         "title": "Discord",
-        "description": "우리 커뮤니티의 Discord 그룹. 토론과 질문을 위해 자유롭게 참여하세요"
+        "description": "CommunityDragon 커뮤니티의 Discord 서버입니다. 질문이나 토론이 있다면 편하게 참여하세요"
       },
       "patreon": {
         "title": "Patreon",
-        "description": "우리를 지원하고 싶은 경우 우리의 Patreon. 모든 도움이 감사합니다 ❤️"
+        "description": "후원을 원하시면 Patreon을 이용해 주세요. 작은 도움도 큰 힘이 됩니다"
       }
     },
-    "supportUs": "지원하기"
+    "supportUs": "후원하기",
+    "menu": "메뉴",
+    "closeMenu": "메뉴 닫기",
+    "thisPage": "이 페이지"
   },
   "search": {
-    "placeholder": "검색...",
     "label": "검색",
-    "loading": "로딩 중...",
-    "local": "로컬",
-    "global": "전역",
-    "hub": "모든 게임 검색 (예: ahri.bin)",
+    "loading": "불러오는 중…",
     "game": "LoL 파일 검색 (예: ahri.bin)",
-    "in": "{scope}에서 검색"
-  },
-  "breadcrumbs": {
-    "toggleMenu": "메뉴 전환",
-    "more": "더보기"
+    "in": "{scope}에서 검색",
+    "ctrlK": "Ctrl K",
+    "loadFail": "검색을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요."
   },
   "fileExplorer": {
     "name": "이름",
     "size": "크기",
-    "modified": "수정됨",
-    "emptySize": "-",
-    "processing": "파일 항목 처리 중",
-    "searching": "파일 항목을 검색 중입니다. 잠시만 기다려주세요...",
-    "noResults": "결과를 찾을 수 없습니다."
-  },
-  "binViewer": {
-    "title": ".BIN 뷰어",
-    "description": "League of Legends의 .BIN 파일을 보고 분석합니다."
-  },
-  "tabs": {
-    "fileExplorer": "파일 탐색기",
-    "binViewer": ".BIN 뷰어"
+    "modified": "수정일"
   },
   "settings": {
     "title": "설정",
-    "description": "원하는 대로 설정을 변경하세요.",
-    "visual": {
-      "title": "시각",
-      "description": "웹사이트의 시각 요소를 개인화하세요. 웹사이트를 자신의 것으로 만드세요 ❤️",
-      "showHero": "영웅 섹션 표시",
-      "showBackground": "배경 이미지 표시"
-    },
     "language": {
-      "title": "언어",
-      "description": "원하는 언어를 선택하세요",
-      "en": "English",
-      "es": "Español",
-      "nl": "Nederlands",
-      "zh": "中文",
-      "de": "Deutsch",
-      "fr": "Français",
-      "ko": "한국어"
+      "title": "언어"
     },
-    "saved": "이 브라우저에 저장됩니다. 변경 사항은 바로 적용됩니다.",
+    "saved": "이 브라우저에 저장되며, 변경 사항은 바로 적용됩니다.",
     "theme": "테마",
     "density": "행 간격",
     "comfortable": "넓게",
     "compact": "좁게",
     "art": "헤더 이미지",
     "artDesc": "헤더 뒤에 일러스트를 표시합니다.",
-    "on": "켜기",
-    "off": "끄기",
     "close": "설정 닫기",
-    "reset": "기본값으로 재설정",
+    "reset": "기본값으로 초기화",
     "reload": "언어를 바꾸면 페이지가 새로고침됩니다."
-  },
-  "accessibility": {
-    "loading": "로딩 중",
-    "breadcrumb": "브레드크럼",
-    "communityDragonLogo": "CommunityDragon"
-  },
-  "errors": {
-    "prefix": "오류:"
   },
   "games": {
     "lol": "리그 오브 레전드",
     "tft": "전략적 팀 전투",
-    "val": "발로란트",
+    "val": "VALORANT",
     "2xko": "2XKO",
     "lor": "레전드 오브 룬테라",
-    "live": "제공 중",
+    "live": "라이브",
     "soon": "출시 예정",
     "label": "게임",
-    "onPbe": "PBE"
+    "onPbe": "PBE",
+    "liveTile": "라이브",
+    "tftLol": "LoL 클라이언트 내",
+    "lolShort": "LoL",
+    "tftShort": "TFT",
+    "valShort": "VALORANT",
+    "2xkoShort": "2XKO",
+    "lorShort": "LoR"
   },
   "list": {
     "parent": "상위 폴더",
-    "filter": "이 폴더 필터",
-    "folder": "폴더",
-    "folders": "폴더",
-    "file": "파일",
-    "files": "파일",
+    "filter": "이 폴더에서 필터링",
+    "nFolders": {
+      "other": "폴더 {n}개"
+    },
+    "nFiles": {
+      "other": "파일 {n}개"
+    },
+    "both": "{a}, {b}",
     "of": "{total}개 중 {n}개",
     "copy": "URL 복사",
+    "openJson": "JSON으로 열기",
     "copied": "복사됨",
-    "json": "JSON",
     "empty": "이 폴더에 일치하는 항목이 없습니다.",
     "root": "모든 패치",
-    "path": "경로"
+    "path": "경로",
+    "units": {
+      "B": "B",
+      "KiB": "KiB",
+      "MiB": "MiB",
+      "GiB": "GiB",
+      "TiB": "TiB"
+    }
   },
   "home": {
     "channels": "채널",
     "files": "모든 폴더"
   },
   "land": {
-    "links": "링크 구조",
-    "linksLead": "모든 파일에는 고정된 주소가 있습니다. 도메인 뒤의 부분이 어떤 게임 버전을 받을지 정합니다.",
-    "latest": "라이브 패치를 따라갑니다. 링크는 유지되지만 파일은 패치마다 바뀝니다.",
-    "pbe": "테스트 서버를 따라가며, 보통 한 패치 앞서 있습니다.",
-    "patch": "하나의 패치로, 다음 패치가 나오면 고정됩니다. 파일이 절대 바뀌면 안 될 때 사용하세요.",
-    "plugins": "클라이언트 데이터: 챔피언, 스킨, 아이템, 아이콘. 대부분 JSON입니다.",
-    "game": "게임 데이터: .bin 속성 파일, 텍스처, 모델.",
-    "browse": "LoL 둘러보기",
-    "latestMeta": "라이브 패치",
-    "pbeMeta": "테스트 서버",
-    "allMeta": "보관 중인 모든 패치",
     "popular": "인기 파일",
     "recent": "최근 업데이트",
-    "recentLead": "League of Legends, 전략적 팀 전투, VALORANT, 2XKO의 새 패치, PBE 빌드, 클라이언트 업데이트를 최신순으로 보여 줍니다.",
-    "updated": "{ago} 업데이트",
-    "fPbe": "pbe 업데이트",
-    "fLive": "{v} 라이브",
+    "recentLead": "리그 오브 레전드, 전략적 팀 전투, VALORANT, 2XKO, 레전드 오브 룬테라의 새 패치, PBE 빌드, 클라이언트 업데이트를 최신순으로 보여 줍니다.",
+    "updated": "{ago} 업데이트됨",
+    "fPbe": "PBE 업데이트됨",
+    "fLive": "{v} 라이브 서버 적용",
     "fOld": "{v} 출시",
-    "fOldMeta": "{next} 출시 이후 고정 · {n} 동안 라이브",
+    "fOldMeta": "{next} 출시 후 고정 · 라이브 기간 {n}",
+    "fAdded": "{v} 추가됨",
+    "fAddedN": {
+      "other": "이전 패치 {n}개, 나중에 추출됨 · 출시일 알 수 없음"
+    },
+    "season": "시즌 {n}",
+    "earlier": "이전 시즌",
+    "earlierV": "이전 버전",
+    "noDate": "날짜 알 수 없음",
+    "patches": {
+      "other": "패치 {n}개"
+    },
+    "checkedAgo": "업데이터가 마지막으로 새 패치를 확인한 시점은 {ago}입니다.",
+    "opened": "최근에 연 항목",
+    "recentNone": "폴더를 열면 여기에 표시됩니다.",
+    "pinsNone": "세부 정보 패널에서 파일이나 폴더를 고정하면 여기에 표시됩니다.",
+    "yours": "내 바로가기",
+    "gChamps": "챔피언과 스킨",
+    "gItems": "아이템, 룬, 소환사 주문",
+    "gProfile": "프로필과 컬렉션",
+    "gModes": "맵과 게임 모드",
+    "gTft": "전략적 팀 전투",
+    "gText": "텍스트, 음성, 파일 목록",
+    "versions": "버전",
+    "liveOnly": "라이브 클라이언트만 내보내므로 테스트 서버 채널은 없습니다.",
+    "noExport": "아직 내보낸 파일이 없습니다. 첫 버전이 게시되면 여기에 표시됩니다.",
+    "notYet": "아직 게시되지 않음",
+    "gAgents": "요원",
+    "gWeapons": "무기와 스킨",
+    "gFiles": "텍스트와 파일 목록",
+    "gFighters": "챔피언과 기술",
+    "gStages": "스테이지와 모드",
+    "gLooks": "아바타, 상점, 메뉴",
+    "gCards": "카드와 카드 일러스트",
+    "gBoards": "보드와 장식 요소",
+    "gWorld": "지역과 이야기",
+    "gSet": "세트 {n}",
+    "gCosmetics": "전략가와 감정표현",
+    "gUi": "인터페이스",
+    "gLolTft": "LoL 클라이언트의 TFT 데이터",
     "fBuild": "빌드 {b}",
-    "fUpd": "{v} 업데이트",
-    "fFiles": "파일 {f}개 · 이미지 {i}개",
-    "fNew": "새로움",
+    "fUpd": "{v} 업데이트됨",
+    "fCount": "{f} · {i}",
+    "nImages": {
+      "other": "이미지 {n}개"
+    },
+    "fNew": "신규",
+    "newChamps": "신규",
     "spLatest": "최신",
-    "spFiles": "파일",
-    "spBytes": "압축 해제",
-    "spImages": "변환된 이미지",
+    "spFilesN": {
+      "other": "파일"
+    },
+    "spBytes": "추출 용량",
+    "spImagesN": {
+      "other": "변환한 이미지"
+    },
     "spTook": "내보내기 시간",
     "spOpen": "파일 열기",
     "today": "오늘",
     "yesterday": "어제",
     "thisWeek": "이번 주",
-    "more": "이전 패치 보기",
-    "less": "간단히 보기",
+    "more": "이전 패치 더 보기",
+    "less": "접기",
     "next": "다음 패치",
     "nextLead": "각 게임의 최근 패치가 라이브로 유지된 기간을 바탕으로 다음 업데이트 시점을 계산합니다.",
-    "noEst": "아직 예상 없음",
-    "npNone": "저장된 패치가 아직 없습니다. 두 번째 패치 이후 카운트다운이 시작됩니다.",
-    "npOne": "{t} 동안 라이브 · 지금까지 유일한 {g} 패치",
+    "noEst": "아직 예상치 없음",
+    "npNone": "아직 저장된 패치가 없습니다. 네 번째 패치가 나온 뒤 카운트다운이 시작됩니다.",
+    "npOne": "라이브 서버 적용 후 {t} 경과 · 지금까지 유일한 {g} 패치",
+    "npUndated": "라이브 서버 적용 후 {t} 경과 · 이전 {g} 패치는 출시일 정보 없음",
+    "npFew": "라이브 서버 적용 후 {t} 경과 · 아직 {g} 패치가 적어 예측할 수 없음",
     "npUnknown": "아직 알 수 없음",
     "npLate": "지연",
-    "npWas": "{d} 예상이었음",
-    "npExp": "{d} 예상",
+    "npWas": "{d} 예정이었음",
+    "npExp": "{d} 예정",
+    "npExpPm": "{d} 예정, 오차 ±{pm}",
     "npEvery": "약 {n}마다 패치",
-    "npHow": "각 예상치는 해당 게임의 최근 {n}개 패치 간격의 가중 평균입니다. 최근 패치일수록 더 크게 반영됩니다.",
-    "nDay": "{n}일",
-    "nDays": "{n}일",
-    "nHour": "{n}시간",
-    "nHours": "{n}시간",
-    "nMin": "{n}분"
+    "npHow": {
+      "other": "각 예상치는 해당 게임의 최근 패치 {n}개 사이 간격을 가중 평균한 값입니다. 최근 패치일수록 비중이 큽니다."
+    },
+    "spHead": "{g} {t}",
+    "c": {
+      "itemIcons": "아이템 아이콘",
+      "augments": "아레나 증강",
+      "legends": "꼬마 전설이",
+      "portraits": "초상화",
+      "killfeed": "킬 피드 아이콘",
+      "minimap": "미니맵 아이콘",
+      "guns": "총기",
+      "melee": "근접 무기",
+      "buddies": "총기 장식",
+      "finishers": "마무리 효과",
+      "cards": "플레이어 카드",
+      "borders": "레벨 테두리",
+      "ranks": "랭크 아이콘",
+      "champions": "챔피언",
+      "taunts": "도발",
+      "expressions": "표현",
+      "stages": "스테이지",
+      "rulesets": "규칙 세트",
+      "teaching": "튜토리얼 대전",
+      "avatars": "아바타",
+      "store": "상점",
+      "themes": "메뉴 테마",
+      "cardArt": "카드 일러스트",
+      "atlases": "세트별 카드 일러스트",
+      "levelUps": "레벨 업 연출",
+      "spells": "주문 시각 효과",
+      "boards": "보드",
+      "cardBacks": "카드 뒷면",
+      "guardians": "단짝이",
+      "regions": "지역",
+      "comics": "코믹스",
+      "videos": "동영상",
+      "localization": "현지화",
+      "traits": "특성",
+      "charms": "부적",
+      "shared": "공용",
+      "thumbnails": "썸네일",
+      "emotes": "감정표현",
+      "profileIcons": "소환사 아이콘",
+      "playerIcons": "플레이어 아이콘",
+      "features": "모든 기능",
+      "icons": "아이콘",
+      "rarity": "희귀도 보석"
+    }
   },
   "tools": {
     "bin": "BIN 뷰어",
-    "binDesc": ".bin 속성 파일을 읽고 사용하는 에셋으로 바로 이동합니다.",
+    "binDesc": ".bin 속성 파일을 읽고, 파일이 쓰는 에셋으로 바로 이동합니다.",
     "cdn": "CDN",
-    "cdnDesc": "챔피언 일러스트, 아이콘, 데이터를 위한 짧은 URL.",
+    "cdnDesc": "챔피언 일러스트, 아이콘, 데이터를 짧은 URL로 제공합니다.",
     "docs": "문서",
-    "docsDesc": "폴더, 패치, 해시된 이름의 동작 방식.",
+    "docsDesc": "폴더, 패치, 해시 이름이 작동하는 방식을 설명합니다.",
     "hashes": "해시",
-    "hashesDesc": "아직 해시로 남은 파일의 이름을 찾는 데 도움을 주세요."
+    "hashesDesc": "아직 해시로 남은 파일에 이름을 붙이는 일을 도와주세요.",
+    "champion": "챔피언",
+    "runes": "룬",
+    "emblem": "랭크 엠블럼",
+    "tftplan": "팀 구성"
   },
   "footer": {
-    "blurb": "2017년부터 Riot 게임 파일을 추출해 링크로 제공합니다. 자원봉사자들이 만들고 운영합니다.",
+    "blurb": "2017년부터 Riot 게임의 파일을 추출해 링크로 제공합니다. 자원봉사자들이 만들고 운영합니다.",
     "tools": "도구",
     "community": "커뮤니티",
-    "legal": "CommunityDragon은 Riot Games의 \"Legal Jibber Jabber\" 정책에 따라 Riot Games 소유 에셋으로 만들어졌습니다. Riot Games는 이 프로젝트를 보증하거나 후원하지 않습니다."
+    "legal": "CommunityDragon은 Riot Games의 {link} 정책에 따라 Riot Games 소유의 에셋을 사용해 제작되었습니다. Riot Games는 이 프로젝트를 보증하거나 후원하지 않습니다.",
+    "legalLink": "“Legal Jibber Jabber”"
   },
   "notice": {
     "title": "공지",
-    "text": "현재 서버는 오랫동안 운영되어 노후화되었고, 드라이브가 고장 나기 시작했습니다. 서버 하드웨어를 업그레이드하고 있지만 그만큼 비용도 늘어납니다.",
-    "text2": "CommunityDragon은 주로 저희 사비로 운영되어 왔습니다. 업그레이드를 위한 후원을 부탁드립니다.",
+    "text": "현재 서버는 오랫동안 운영되어 노후화되었고, 드라이브가 하나둘 고장 나고 있습니다. 서버 하드웨어를 업그레이드하고 있지만 그만큼 비용도 늘어납니다.",
+    "text2": "CommunityDragon은 지금까지 주로 저희 사비로 운영해 왔습니다. 업그레이드 비용을 후원해 주시면 큰 힘이 됩니다.",
     "cta": "Patreon에서 후원하기",
     "dismiss": "2주 동안 숨기기"
   },
@@ -259,14 +318,21 @@
     "dark": "다크"
   },
   "side": {
+    "label": "탐색",
     "location": "위치",
     "recent": "최근",
-    "more": "{n}개 더"
+    "more": {
+      "other": "{n}개 더"
+    }
   },
   "views": {
-    "bin": "아무것도 설치하지 않고 리그 오브 레전드의 .bin 속성 파일을 읽어 보세요.",
-    "cdn": "챔피언 아트, 아이콘, 데이터를 위한 짧고 안정적인 URL.",
-    "docs": "RAW의 구성 방식과 파일에 링크하는 방법."
+    "bin": "설치 없이 리그 오브 레전드의 .bin 속성 파일을 읽어 보세요.",
+    "cdn": "챔피언 일러스트, 아이콘, 데이터를 짧고 안정적인 URL로 제공합니다.",
+    "docs": "RAW의 구성 방식과 파일에 링크하는 방법을 설명합니다.",
+    "champion": "이 패치의 게임 데이터에서 읽어 온 모든 챔피언의 스킨, 스킬, 대사.",
+    "runes": "이 패치의 게임 데이터에서 읽어 온 모든 룬 경로와 룬.",
+    "emblem": "이 폴더의 랭크 티어 엠블럼을 나란히 보여 줍니다.",
+    "tftplan": "이 세트의 유닛으로 팀을 구성하고 활성화되는 특성을 확인하세요."
   },
   "details": {
     "folder": "이 폴더",
@@ -274,20 +340,26 @@
     "pin": "고정",
     "close": "패널 닫기",
     "open": "원본 파일 열기",
-    "and": "{a}, {b}",
+    "and": "{a}와 {b}",
     "updated": "{t} 업데이트됨.",
     "modified": "{t} 수정됨.",
+    "sum": "{items}.",
+    "sumSize": "{items}, {size}.",
+    "fileSum": "{type}, {size}.",
+    "sentences": "{a} {b}",
     "hint": "파일을 선택하면 미리 보고 링크를 복사할 수 있습니다.",
     "link": "링크",
     "latest": "항상 최신",
     "patch": "이 패치({v})",
-    "latestHint": "최신 패치를 따르므로 파일이 바뀔 수 있습니다.",
-    "patchHint": "다음 패치 이후에도 이 버전을 그대로 가리킵니다.",
+    "latestHint": "최신 패치를 따라가므로 파일이 바뀔 수 있습니다.",
+    "patchHint": "다음 패치가 나와도 이 버전을 계속 가리킵니다.",
     "cdn": "CDN에서도 제공",
     "details": "세부 정보",
     "download": "다운로드",
     "bin": "BIN 뷰어에서 열기",
-    "objects": "이 속성 파일의 객체 수",
+    "objectsN": {
+      "other": "이 속성 파일의 객체 수"
+    },
     "nopv": "이 파일 형식은 미리 볼 수 없습니다",
     "image": "{x} 이미지",
     "audio": "{x} 오디오",
@@ -300,34 +372,39 @@
     "view": "보기",
     "list": "목록",
     "grid": "격자",
-    "panel": "세부 정보 패널 전환",
+    "panel": "세부 정보 패널 열기/닫기",
     "folder": "폴더"
   },
   "pins": {
-    "title": "고정됨",
+    "title": "고정한 항목",
+    "on": "고정됨",
     "off": "고정 해제됨"
   },
   "champion": {
     "files": "파일",
-    "err": "{f}을(를) 불러오지 못했습니다 ({s}).",
-    "plain": "기본 폴더 목록 열기",
+    "err": "{f} 파일을 불러오지 못했습니다({s}).",
+    "plain": "일반 폴더 목록 열기",
     "title": "챔피언",
-    "sub": "champion-summary.json에서 읽은 챔피언 {n}명",
-    "filter": "챔피언 필터",
+    "sub": {
+      "other": "champion-summary.json에서 읽은 챔피언 {n}명"
+    },
+    "filter": "챔피언 필터링",
+    "none": "일치하는 챔피언이 없습니다.",
     "pick": "챔피언을 선택하면 스킨, 스킬, 대사를 볼 수 있습니다.",
-    "skins": "스킨 {total}개 중 {n}번째",
+    "summary": "{title}. {roles}.",
+    "skins": "스킨 {n}/{total}",
     "skinsDir": "스킨",
     "abil": "스킬",
     "stats": "능력치",
     "voice": "음성",
-    "dmg": "피해량",
-    "tough": "내구력",
+    "dmg": "피해",
+    "tough": "방어",
     "cc": "군중 제어",
-    "mob": "기동성",
-    "util": "유틸리티",
+    "mob": "이동",
+    "util": "보조",
     "diff": "난이도",
-    "vPick": "선택",
-    "vBan": "금지",
+    "vPick": "선택 대사",
+    "vBan": "금지 대사",
     "vSfx": "효과음",
     "play": "재생",
     "role": {
@@ -345,9 +422,11 @@
   },
   "emblem": {
     "title": "랭크 엠블럼",
-    "sub": "이 폴더의 티어 {n}개",
+    "sub": {
+      "other": "이 폴더의 티어 {n}개"
+    },
     "wings": "videos/ranked/의 애니메이션 날개",
-    "none": "이 폴더에 엠블럼 이미지가 없습니다.",
+    "none": "이 폴더에는 엠블럼 이미지가 없습니다.",
     "tier": {
       "iron": "아이언",
       "bronze": "브론즈",
@@ -362,15 +441,18 @@
     }
   },
   "tftplan": {
-    "title": "팀 플래너",
-    "sub": "{f}에서 읽은 시즌 {n} 유닛과 특성",
+    "title": "팀 구성",
+    "sub": "{f}에서 읽은 세트 {n} 유닛과 특성",
     "all": "전체",
-    "count": "유닛 {n} / 10",
-    "clear": "비우기",
-    "full": "팀에는 유닛을 10개까지 넣을 수 있습니다",
+    "count": "유닛 {n}/10",
+    "clear": "초기화",
+    "full": "팀당 유닛은 최대 10개",
     "hint": "유닛을 선택하면 활성화되는 특성을 볼 수 있습니다.",
     "off": "비활성",
-    "gold": "{n}골드",
+    "gold": {
+      "other": "{n}골드"
+    },
+    "tip": "{name}, {cost}. {traits}",
     "style": {
       "1": "브론즈",
       "3": "실버",
@@ -384,31 +466,85 @@
     "placeholder": "파일 및 폴더 검색",
     "folder": "이 폴더",
     "patch": "전체 패치",
-    "noFolder": "이 폴더는 파일 목록에 없어 전체 패치를 표시합니다",
-    "loading": "색인 불러오는 중…",
-    "indexing": "색인 중 {pct}%",
-    "indexingN": "파일 {n}개 색인 중",
-    "partial": "지금까지 색인된 파일",
-    "results": "결과 {n}개",
-    "resultsMore": "결과 {n}개 이상",
-    "result": "결과 1개",
-    "empty": "\"{q}\"와 일치하는 파일이 없습니다.",
-    "emptyHint": "이름 일부, champions/ahri 같은 경로, *.ogg 같은 패턴을 입력해 보세요",
+    "noFolder": "이 폴더는 파일 목록에 없어서 대신 전체 패치를 검색합니다.",
+    "prep": "검색 준비 중…",
+    "dl": "파일 목록 다운로드 중…",
+    "dlPct": "파일 목록 다운로드 중… {pct}",
+    "dlHint": "패치마다 한 번만 받으면 되며, 받은 목록은 이 기기에 저장됩니다.",
+    "dlFolder": "이 폴더의 결과는 목록의 해당 부분이 도착하는 대로 표시됩니다.",
+    "partial": "지금까지 색인된 파일만 표시 중",
+    "nResults": {
+      "other": "결과 {n}개"
+    },
+    "nMore": {
+      "other": "결과 {n}개 이상"
+    },
+    "empty": "“{q}”에 일치하는 파일이 없습니다.",
+    "emptyHint": "이름 일부, champions/ahri 같은 경로, *.ogg 같은 와일드카드 패턴으로 검색해 보세요",
+    "near": "정확히 일치하는 항목이 없어 “{q}” 결과를 표시합니다",
+    "nearAlso": "“{q}” 결과도 표시합니다",
+    "folderHint": "이 폴더만 검색했습니다. 파일이 패치의 다른 위치에 있을 수 있습니다.",
     "recent": "최근 검색",
-    "opened": "최근 연 항목",
+    "opened": "최근에 연 항목",
     "clear": "지우기",
     "more": "더 보기",
     "copy": "링크 복사",
     "copied": "링크 복사됨",
     "cancel": "취소",
     "retry": "다시 시도",
-    "errOffline": "오프라인 상태입니다. 검색하려면 파일 목록을 한 번 내려받아야 합니다.",
+    "errOffline": "오프라인 상태입니다. 검색하려면 파일 목록을 한 번 다운로드해야 합니다.",
     "errMissing": "이 패치에는 검색할 파일 목록이 없습니다.",
     "errFailed": "파일 목록을 불러오지 못했습니다.",
     "kMove": "이동",
     "kOpen": "열기",
     "kCopy": "링크 복사",
-    "kScope": "범위",
-    "kClose": "닫기"
+    "kScope": "폴더 또는 패치",
+    "kClose": "닫기",
+    "kTab": "Tab",
+    "kEsc": "Esc"
+  },
+  "nf": {
+    "title": "이 주소에는 아무것도 없습니다",
+    "text": "옮겨졌거나, 이후 패치에서 이름이 바뀌었거나, 처음부터 없었을 수 있습니다. 실제로 있는 가장 가까운 폴더로 바로 이동할 수 있습니다.",
+    "up": "가장 가까운 폴더",
+    "search": "{name} 검색",
+    "address": "요청한 주소"
+  },
+  "seo": {
+    "home": "리그 오브 레전드, TFT, VALORANT, 2XKO, LoR 파일",
+    "nf": "찾을 수 없음",
+    "cdn": "CDN 링크",
+    "champion": "챔피언",
+    "runes": "룬",
+    "emblem": "엠블럼",
+    "tftplan": "TFT 세트 데이터",
+    "gameLive": "{g} 라이브",
+    "gameCh": "{g} {ch}",
+    "dirCh": "{dir} ({ch})",
+    "inLatest": "{g} (최신)",
+    "inPbe": "{g} (PBE)",
+    "inPatch": "{g} (패치 {v})",
+    "dHome": "리그 오브 레전드, 전략적 팀 전투, VALORANT, 2XKO, 레전드 오브 룬테라의 모든 패치에 있는 모든 파일을 게임 클라이언트에서 추출하고 개방형 형식으로 변환해 링크할 수 있게 제공합니다.",
+    "dSoon": "{g} 파일이 CommunityDragon에 곧 추가됩니다. 폴더와 링크는 리그 오브 레전드와 같습니다.",
+    "dRoot": "모든 패치의 {g} 파일을 게임 클라이언트에서 추출하고 개방형 형식으로 변환해 링크할 수 있게 제공합니다. 최신 패치, PBE 또는 이전 패치를 둘러보세요.",
+    "dGame": "{game}의 모든 파일을 게임 클라이언트에서 추출하고 개방형 형식으로 변환해 링크할 수 있게 제공합니다.",
+    "dDir": {
+      "other": "{game}의 {dir}: 파일 및 폴더 {n}개, 게임 클라이언트에서 추출하고 개방형 형식으로 변환해 링크할 수 있게 제공합니다."
+    },
+    "dDir0": "{game}의 {dir}: 게임 클라이언트에서 추출하고 개방형 형식으로 변환해 링크할 수 있게 제공합니다.",
+    "dPath": {
+      "other": "{dir}: 파일 및 폴더 {n}개, 게임 클라이언트에서 추출하고 개방형 형식으로 변환해 링크할 수 있게 제공합니다."
+    },
+    "dPath0": "{dir}: 게임 클라이언트에서 추출하고 개방형 형식으로 변환해 링크할 수 있게 제공합니다.",
+    "dBin": "{game}의 {file}. 리그 오브 레전드의 .bin 속성 파일을 브라우저에서 읽고, 파일이 사용하는 에셋으로 바로 이동하세요.",
+    "v": {
+      "bin": "리그 오브 레전드의 .bin 속성 파일을 브라우저에서 읽고, 파일이 사용하는 에셋으로 바로 이동하세요.",
+      "cdn": "챔피언 아트, 아이콘, 게임 데이터를 위한 짧고 안정적인 URL.",
+      "docs": "원본 게임 파일의 구성: 폴더, 패치, 해시된 이름, 그리고 링크하는 방법.",
+      "champion": "모든 챔피언의 스킬, 능력치, 아트를 게임 데이터에서 바로 가져왔습니다.",
+      "runes": "모든 룬의 아이콘과 설명을 게임 데이터에서 바로 가져왔습니다.",
+      "emblem": "이 폴더의 모든 엠블럼 아이콘을 미리 보고 링크할 수 있습니다.",
+      "tftplan": "게임 데이터에서 가져온 전략적 팀 전투 챔피언, 특성, 아이템."
+    }
   }
 }

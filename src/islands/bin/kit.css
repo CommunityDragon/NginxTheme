@@ -13,3 +13,5 @@ html:not(.dark) .vx .seg2 button.on{box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .
 .hint{color:var(--faint);font-size:12.5px;margin:8px 2px 0}
 @media (max-width:640px){.bjson{padding:12px 14px;font-size:12px}}
 #side>.vx>.sh:first-child{margin-top:2px}
+/* touch: with the toolbar's ::before (main.css) the format buttons are 44px to tap */
+@media (pointer:coarse){.vx .seg2 button{height:34px}}

@@ -12,80 +12,68 @@ This folder holds the search for `/<patch>/cdragon/files.exported.txt`. It needs
 ## API
 
 ```ts
-// core app, on first focus / pointerdown / "/" / Ctrl+K:
+// core/main.ts, on a click on any [data-search], "/" or Ctrl/Cmd+K (pointerdown, hover and focus only prefetch):
 const { mountSearch } = await import("./search/index.ts");
-mountSearch(hostEl, { patch: "latest", prefix: "game/assets/characters/", t });
+mountSearch(null, { ...route, from: btn, kb: false });
+// anywhere else (the bench), every option given:
+mountSearch(hostEl, {
+  patch: "lol/latest",
+  prefix: "game/assets/characters/",
+  t,
+  lang: "en",
+  from: btn,
+  kb: false,
+});
 ```
 
-- `patch` is the top-level folder (`latest`, `pbe`, `15.1`, …).
+- Left out, the host is `#searchRoot` (made when missing), `t` reads `CD.L`, `lang` is `CD.lang`, and `q` is the missing name on the 404 page. Core passes its route as is: `home` (the channel searched outside a patch) stands in for an empty `patch`.
+- `patch` is the patch folder (`lol/latest`, `lol/pbe`, `val/latest`, …).
 - `prefix` is the folder being viewed, relative to the patch.
   - A leading `/`, the patch name and a missing trailing `/` are all tolerated.
   - `""` means the patch root, which hides the scope toggle.
-- `t(key)` returns the translation. If it returns `""` or the key itself, the English fallback in `index.ts` is used.
-  - `{n}`, `{pct}` and `{q}` are placeholders.
+- `t(key)` returns the translation (`CD.L`, the lazy palette dictionary). If it returns `""` or the key itself, the English in `index.ts` is used.
+  - `{n}`, `{pct}` and `{q}` are placeholders. Plurals are `key.one` / `key.few` / … / `key.other`, picked with `Intl.PluralRules(lang)`; numbers and the percentage are formatted with `Intl.NumberFormat(lang)`.
+- `q` opens with that text (the 404 page searches for the missing name). `from` is what opened it, `kb` says it was opened from the keyboard: only then does focus go back there on close.
 - `mountSearch` is idempotent.
-  - Later calls update the opts and reopen the palette.
-  - The first call installs global `Ctrl/Cmd+K` and `/` shortcuts. `/` is ignored while the user is typing in a field.
-  - If a page input has focus and holds text when the chunk arrives, that text becomes the initial query.
+  - Later calls update the opts and reopen the palette; while it is open they only put focus back in its field.
+  - It installs no shortcuts of its own: core owns `/` and `Ctrl/Cmd+K`, and focuses a stand-in field in the same gesture when the chunk is still loading, so iOS keeps the keyboard up. Text typed into that field (or a focused page input) becomes the initial query.
+  - When the chunk does not load, core imports it once more under a fresh URL (`?<time>`, taken from the preload helper's `<link>`): a failed import stays failed for its URL, and Safari keeps that failure even across a reload, so retrying the same URL can never work there. If that fails too, core checks whether the server answers. If it does not, a toast says so (`search.loadFail`, in the blocking dictionary so it is there offline) and the next tap tries again, again under a fresh URL. If it does, a deploy most likely replaced the build, so core reloads once per tab (`sessionStorage["cd.rl"]`) and opens search on the fresh page, which names the new files.
 - The worker is created with `new Worker(new URL("./worker.ts", import.meta.url), {type: "module"})`, a pattern Vite bundles on its own.
 - The CSS is injected once as `<style id="cds-css">`.
   - Classes are `cds-*`.
-  - Colours come from the v5 template variables (`--bg --fg --muted --faint --surface --elev --accent --hover-2 --edge`), with fallbacks.
+  - Colours come from the v5 template variables (`--bg --fg --muted --surface --elev --accent --hover-2 --edge`), with fallbacks.
 
 ### Keys (`t()`)
 
-- `palette.label`
-- `palette.placeholder`
-- `palette.folder`
-- `palette.patch`
-- `palette.noFolder`
-- `palette.loading`
-- `palette.indexing` `{pct}`
-- `palette.indexingN` `{n}`
-- `palette.partial`
-- `palette.results` `{n}`
-- `palette.resultsMore` `{n}` (shown as "{n}+ results" while the total is still being counted)
-- `palette.result`
-- `palette.empty` `{q}`
-- `palette.emptyHint`
-- `palette.recent`
-- `palette.opened`
-- `palette.clear`
-- `palette.more`
-- `palette.copy`
-- `palette.copied`
-- `palette.close`
-- `palette.retry`
-- `palette.errOffline`
-- `palette.errMissing`
-- `palette.errFailed`
-- `palette.kMove`
-- `palette.kOpen`
-- `palette.kCopy`
-- `palette.kScope`
-- `palette.kClose`
+`palette.label`, `placeholder`, `folder`, `patch`, `noFolder`, `prep` (reading the saved list takes over 350 ms), `dl` and `dlPct` `{pct}` (first download), `dlHint`, `partial`, `nResults` `{n}` (plural), `nMore` `{n}` (plural, "{n}+ results" while the total is still being counted), `empty` `{q}`, `emptyHint`, `recent`, `opened`, `clear`, `more`, `copy`, `copied`, `cancel`, `retry`, `errOffline`, `errMissing`, `errFailed`, `kMove`, `kOpen`, `kCopy`, `kScope`, `kClose`, `kTab`, `kEsc`. The `Ctrl K` hint on the page buttons is `search.ctrlK` (boot).
 
 ### Palette
 
-- **Rows:** each row is a real `<a href>`, so middle-click and long-press work.
-  - Matches are highlighted.
-  - Each row has a file or folder icon and a copy-link button. On touch devices the button is always visible.
-- **Keyboard:**
+- **Rows:** each row is a real `<a href>` to the file, so middle-click, Ctrl/Cmd-click and long-press work.
+  - A plain click or Enter opens a file in its folder's explore page with the details panel on it (`folder/#f=name`); folders open their listing. League's path views and files outside a patch folder open directly.
+  - Matches are highlighted. A long folder path gives way in the middle; the last two folders stay visible.
+  - Each row has a file or folder icon and a copy-link button (a check mark for 1.6 s once copied). On touch devices the button is always visible and 44 px.
+  - While the index is still being built, rows already shown keep their place; new matches go below.
+- **Keyboard:** focus stays inside the dialog (Tab cycles; in the field Tab toggles the scope).
 
-  | Key              | Action                                   |
-  | ---------------- | ---------------------------------------- |
-  | `↑` `↓`          | Move (wraps)                             |
-  | `PgUp` `PgDn`    | Move ±8                                  |
-  | `Enter`          | Open                                     |
-  | `Ctrl/Cmd+Enter` | Open in a new tab                        |
-  | `Shift+Enter`    | Copy the URL                             |
-  | `Tab`            | Toggle scope (this folder / whole patch) |
-  | `Esc`            | Close                                    |
-- **More results:** "Show more" adds 100 rows, up to a limit of 1000. It is offered as soon as the top 50 are final, even while the total is still being counted.
+  | Key                    | Action                                     |
+  | ---------------------- | ------------------------------------------ |
+  | `↑` `↓`                | Move (wraps; past the last row loads more) |
+  | `PgUp` `PgDn`          | Move ±8                                    |
+  | `Ctrl+Home` `Ctrl+End` | First / last row                           |
+  | `Enter`                | Open                                       |
+  | `Ctrl/Cmd+Enter`       | Open in a new tab                          |
+  | `Shift+Enter`          | Copy the URL                               |
+  | `Tab`                  | Toggle scope (this folder / whole patch)   |
+  | `Esc`                  | Close                                      |
+
+- **Loading:** reading a saved list shows nothing for 350 ms, then "Preparing search…". The first download per patch shows a progress bar under the field and one calm line with the percentage, plus why it is needed. Footers never show timings.
+- **More results:** "Show more" adds 100 rows, up to a limit of 1000. It is offered once the top 50 are final.
 - **Recents:** recent searches and recently opened files are kept in `localStorage["cd.search.recent"]`, 6 of each. They are recorded when a result is opened.
-- **Persistence:** the query and scope survive closing and reopening, until the page reloads.
-- **Mobile:** at 640 px wide or less the palette is full screen, with a close button.
-- **ARIA:** combobox, listbox and option roles, inside a dialog.
+- **Persistence:** the query, scope and last results survive closing and reopening, until the page reloads.
+- **Page under it:** the window (and on iPhone Safari 26 the inner `#sc` scroller) is locked while open and restored without a jump on close; the scroll bar keeps its space.
+- **Mobile:** at 640 px wide or less (or 480 px high) the palette is full screen, sized to the visual viewport so the keyboard never covers it, with a Cancel button.
+- **ARIA:** combobox, listbox and option roles, inside a modal dialog; counts, errors and "Link copied" are announced through a status region.
 
 ## Design
 
@@ -137,7 +125,7 @@ mountSearch(hostEl, { patch: "latest", prefix: "game/assets/characters/", t });
   - On a hit the cached index is served immediately.
   - If the validator differs, the list is downloaded again in the background and swapped in when it is complete (stale-while-revalidate).
 - **Cache miss:** the response body is streamed and fed to the index chunk by chunk.
-  - State is posted every 100 ms or more, and drives "Indexing x%".
+  - State is posted every 100 ms or more, and drives the download progress.
   - The current query re-runs every 300 ms, so results appear while the download is still running.
 - **IndexedDB layout:** the database is `cdragon-search`.
   - Each patch is stored as one record with small `meta` and a single **Blob** holding the typed arrays and encoded strings.
@@ -220,7 +208,7 @@ What each one does:
 - **Case and non-ASCII:** case folding is ASCII only. For non-ASCII paths, highlight offsets can be off by a few characters; none were found in current lists.
 - **Memory:** about 44 MB of worker memory and about 40 MB of IDB per cached patch (3 kept). The raw list is 58 MB.
 - **Unsorted input** is handled but builds and scopes slower, and it does not use the folder-range fast paths. Every current list is sorted.
-- **Unknown folders:** if the viewed folder is not in the list, the search falls back to the whole patch and shows `search.noFolder`.
+- **Unknown folders:** if the viewed folder is not in the list, the search falls back to the whole patch and shows `palette.noFolder`.
 - **Validator fallback:** revalidation needs the nginx JSON listing or HEAD validators. If neither exists, the cached index is reused until it is evicted.
 - **First visit cost:** the first visit to a patch still downloads the 5.6 MB gzip list, as the no-new-files rule requires.
 - **Measurement method:** the "typing" latency numbers await each prefix in turn, so they do not credit the stale-query cancellation that real typing benefits from.

@@ -1,0 +1,86 @@
+{
+  "copyLink": "Kopírovat odkaz na zobrazení",
+  "openJson": "Otevřít .bin.json",
+  "find": "Hledat v souboru, např. BaseDamage",
+  "of": {
+    "one": "{n} z {total} objektu",
+    "few": "{n} z {total} objektů",
+    "many": "{n} z {total} objektu",
+    "other": "{n} z {total} objektů"
+  },
+  "obj": {
+    "one": "{n} objekt",
+    "few": "{n} objekty",
+    "many": "{n} objektu",
+    "other": "{n} objektů"
+  },
+  "format": "Formát",
+  "tree": "Strom",
+  "json": "JSON",
+  "expand": "Rozbalit vše",
+  "collapse": "Sbalit vše",
+  "none": "Žádný objekt neobsahuje „{q}“.",
+  "file": "Soubor",
+  "byType": "Objekty podle typu",
+  "all": "Všechny typy",
+  "object": "Objekt",
+  "copyPath": "Kopírovat cestu k objektu",
+  "path": "Cesta",
+  "fields": {
+    "one": "{type} s {n} polem.",
+    "few": "{type} s {n} poli.",
+    "many": "{type} s {n} pole.",
+    "other": "{type} s {n} poli."
+  },
+  "fieldsNoType": {
+    "one": "Objekt s {n} polem.",
+    "few": "Objekt s {n} poli.",
+    "many": "Objekt s {n} pole.",
+    "other": "Objekt s {n} poli."
+  },
+  "assets": "Použité soubory",
+  "hint": "Cesty v souboru odkazují na textury .dds. RAW je poskytuje jako .png, takže odkazy vedou na převedený soubor.",
+  "thisFile": "Tento soubor",
+  "objects": "Objekty",
+  "inTypes": {
+    "one": "{n}, v {t} typu",
+    "few": "{n}, v {t} typech",
+    "many": "{n}, v {t} typu",
+    "other": "{n}, v {t} typech"
+  },
+  "unnamed": "Bez názvu",
+  "hashed": {
+    "one": "{n} objekt má stále hashovaný název",
+    "few": "{n} objekty mají stále hashované názvy",
+    "many": "{n} objektu má stále hashovaný název",
+    "other": "{n} objektů má stále hashované názvy"
+  },
+  "links": "Odkazuje na",
+  "noLinks": "Žádné další soubory .bin",
+  "linksN": {
+    "one": "{n} další soubor .bin",
+    "few": "{n} další soubory .bin",
+    "many": "{n} dalšího souboru .bin",
+    "other": "{n} dalších souborů .bin"
+  },
+  "list": {
+    "one": "seznam, {n} položka",
+    "few": "seznam, {n} položky",
+    "many": "seznam, {n} položky",
+    "other": "seznam, {n} položek"
+  },
+  "map": "mapa",
+  "more": {
+    "one": "Zobrazit {n} další",
+    "few": "Zobrazit {n} další",
+    "many": "Zobrazit {n} dalšího",
+    "other": "Zobrazit {n} dalších"
+  },
+  "hash": "Název zatím není známý",
+  "opens": "Otevře {p}",
+  "loading": "Načítání souboru {f}…",
+  "missing": "Pro {f} nebyl exportován žádný soubor .bin.json.",
+  "failed": "Soubor {f} se nepodařilo přečíst.",
+  "download": "Stáhnout {f}",
+  "cut": "Zobrazuje se prvních {n} kB. Zbytek najdeš v .bin.json."
+}

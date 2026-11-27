@@ -2,9 +2,14 @@
   "copyLink": "Copy viewer link",
   "openJson": "Open .bin.json",
   "find": "Find in file, e.g. BaseDamage",
-  "of": "{n} of {total} objects",
-  "obj1": "{n} object",
-  "objN": "{n} objects",
+  "of": {
+    "one": "{n} of {total} object",
+    "other": "{n} of {total} objects"
+  },
+  "obj": {
+    "one": "{n} object",
+    "other": "{n} objects"
+  },
   "format": "Format",
   "tree": "Tree",
   "json": "JSON",
@@ -17,21 +22,42 @@
   "object": "Object",
   "copyPath": "Copy object path",
   "path": "Path",
-  "fields1": "{type} with 1 field.",
-  "fieldsN": "{type} with {n} fields.",
+  "fields": {
+    "one": "{type} with {n} field.",
+    "other": "{type} with {n} fields."
+  },
+  "fieldsNoType": {
+    "one": "Object with {n} field.",
+    "other": "Object with {n} fields."
+  },
   "assets": "Assets it uses",
   "hint": "Asset paths in the file point at .dds textures. RAW serves them as .png, so links go to the converted file.",
   "thisFile": "This file",
   "objects": "Objects",
-  "inTypes": "{n}, in {t} types",
+  "inTypes": {
+    "one": "{n}, in {t} type",
+    "other": "{n}, in {t} types"
+  },
   "unnamed": "Unnamed",
-  "hashed": "{n} objects still have hashed names",
+  "hashed": {
+    "one": "{n} object still has a hashed name",
+    "other": "{n} objects still have hashed names"
+  },
   "links": "Links to",
   "noLinks": "No other .bin files",
-  "linksN": "{n} other .bin files",
-  "list": "list, {n} items",
+  "linksN": {
+    "one": "{n} other .bin file",
+    "other": "{n} other .bin files"
+  },
+  "list": {
+    "one": "list, {n} item",
+    "other": "list, {n} items"
+  },
   "map": "map",
-  "more": "Show {n} more",
+  "more": {
+    "one": "Show {n} more",
+    "other": "Show {n} more"
+  },
   "hash": "Name not known yet",
   "opens": "Opens {p}",
   "loading": "Reading {f}…",

@@ -3,7 +3,7 @@
 // translations. Imported by the other view islands, so it lands in a small shared chunk.
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
-import { t } from "../../core/i18n";
+import { enFallback, t } from "../../core/i18n";
 import "./kit.css";
 
 type Dict = Record<string, unknown>;
@@ -11,10 +11,15 @@ const CD = window.CD;
 export const $ = (id: string) => document.getElementById(id);
 
 // ---- translations: the view namespaces stay out of the blocking dictionaries and the shared
-// English chunk (theme-plugin LAZY). words/<lang>.ts re-exports just those namespaces, so each
-// language is one small chunk. The current language, then English as the fallback, go into CD.L
-// before a view's first render, so nothing flashes in another language.
-const W = import.meta.glob<Record<string, Dict>>("./words/*.ts");
+// English chunk (theme-plugin WORDS). `<locale>.json?words` is that locale's file trimmed to just
+// those namespaces by theme-plugin, so each language is one small chunk. The current language (into
+// CD.L) and English (t/tn's fallback) are both in before a view's first render, so nothing flashes
+// in another language. Every locale file is a language, with no list to keep here (settings uses the same glob).
+const W = import.meta.glob<Dict>("../../i18n/locales/*.json", {
+  query: "?words",
+  import: "default",
+});
+const VIEWS = ["champion", "emblem", "runes", "tftplan"];
 const flat = (o: Dict, p: string, L: Record<string, string>) => {
   for (const k in o) {
     const v = o[k];
@@ -26,15 +31,20 @@ let done: Promise<void> | undefined;
 export const words = () => {
   done ??= Promise.all(
     [...new Set([CD.lang, "en"])].map((l) =>
-      (W[`./words/${l}.ts`] || (() => Promise.resolve(null)))().catch(
-        () => null,
-      ),
+      (
+        W[`../../i18n/locales/${l}.json`] || (() => Promise.resolve(null))
+      )().catch(() => null),
     ),
   ).then((ms) => {
     CD.L ??= {};
-    const L = CD.L;
-    // current language first: ??= keeps it over the English fallback
-    for (const m of ms) if (m) flat(m, "", L);
+    const own = CD.L;
+    // the current language into CD.L, English into t/tn's own fallback: kept apart, so a plural
+    // the language has only as .other never picks up English's .one
+    ms.forEach((m, i) => {
+      const L = i || CD.lang === "en" ? {} : own;
+      if (m) for (const k of VIEWS) if (m[k]) flat(m[k] as Dict, `${k}.`, L);
+      if (L !== own) enFallback(L);
+    });
   });
   return done;
 };
@@ -82,6 +92,57 @@ export async function getJSON<T>(u: string): Promise<T> {
   }
 }
 
+// ---- game data in the UI language ----------------------------------------------------------------
+// UI language -> Riot's locale: the folders under game data global/ and cdragon/tft/<locale>.json.
+// Riot has no Dutch: nl reads the default (English) data, as English does.
+const LOC: Record<string, string> = {
+  de: "de_de",
+  es: "es_es",
+  "es-MX": "es_mx",
+  fr: "fr_fr",
+  it: "it_it",
+  pl: "pl_pl",
+  pt: "pt_br",
+  ru: "ru_ru",
+  tr: "tr_tr",
+  cs: "cs_cz",
+  el: "el_gr",
+  hu: "hu_hu",
+  ro: "ro_ro",
+  ja: "ja_jp",
+  ko: "ko_kr",
+  zh: "zh_cn",
+  "zh-TW": "zh_tw",
+  "zh-HK": "zh_tw",
+  th: "th_th",
+  vi: "vi_vn",
+  id: "id_id",
+  ar: "ar_ae",
+};
+/** Riot's locale for the UI language, "" when Riot has none (the data is English then) */
+export const riot = (l = CD.lang) => LOC[l] || LOC[l.split("-")[0]] || "";
+/** a lang attribute for game data in Riot locale `loc` ("default" / "en_us" are English), or
+ * undefined when it is the page's language anyway */
+export const langOf = (loc: string) => {
+  const m = /^([a-z]{2})_([a-z]{2})$/.exec(loc);
+  const l = !m || m[1] === "en" ? "en" : `${m[1]}-${m[2].toUpperCase()}`;
+  return l.split("-")[0] === CD.lang.split("-")[0] ? undefined : l;
+};
+/** a game-data JSON in the UI language: a URL under global/default/ is read from the language's
+ * folder first, then (missing there) from default/. Resolves to the data and its Riot locale. */
+export async function getLoc<T>(u: string): Promise<[T, string]> {
+  const l = riot();
+  const lu = u.replace("/global/default/", `/global/${l}/`);
+  if (l && lu !== u)
+    try {
+      return [await getJSON<T>(lu), l];
+    } catch {}
+  return [
+    await getJSON<T>(u),
+    /\/global\/([a-z]{2}_[a-z]{2})\//.exec(u)?.[1] || "default",
+  ];
+}
+
 /** HTML from the game data (descriptions, tooltips) as plain text with its line breaks */
 export const txt = (s?: string | null) =>
   s
@@ -97,13 +158,17 @@ export const txt = (s?: string | null) =>
     : "";
 
 // ---- view root and frame -------------------------------------------------------------------------
-/** a <section> above the listing (between the path bar and the filter), like the mock's tftp block */
+/** the view's <section> above the listing (between the path bar and the filter): before.html's
+ * #vwroot placeholder, which main.css already shows and sizes under html.vw-<name> */
 export function root(name: string): HTMLElement {
-  const c = $("center") as HTMLElement;
-  const el = document.createElement("section");
+  let el = $("vwroot");
+  if (!el) {
+    const c = $("center") as HTMLElement;
+    el = document.createElement("section");
+    el.id = "vwroot";
+    c.insertBefore(el, c.querySelector(".toolbar"));
+  }
   el.className = `vwr vwr-${name}`;
-  el.id = "vwroot";
-  c.insertBefore(el, c.querySelector(".toolbar"));
   return el;
 }
 
@@ -128,6 +193,8 @@ export function Frame(props: {
   const pick = (f: boolean) => {
     setOff(f);
     CD.set(k, f ? "files" : null);
+    // main.css: html.vf shows the listing under the folded view (boot sets it from the same key)
+    document.documentElement.classList.toggle("vf", f);
     if (f) $("filt")?.focus({ preventScroll: true });
   };
   return (
@@ -189,7 +256,14 @@ export const Wait = () => (
 let h1: string | null = null;
 let hp: string | null = null;
 export function heroArt(
-  a: { src: string; pos?: string; h?: string; p?: string } | null,
+  a: {
+    src: string;
+    pos?: string;
+    h?: string;
+    p?: string;
+    // language of h/p when it is not the page's (English game data under a Dutch UI)
+    lang?: string;
+  } | null,
 ) {
   const hero = $("hero");
   const bg = hero?.querySelector(".hero-bg");
@@ -202,7 +276,12 @@ export function heroArt(
   }
   if (a?.h) H.textContent = a.h;
   else H.innerHTML = h1;
+  // .hn: the hero carries a name, not the site headline, so a phone folder's band opens (main.css)
+  hero.classList.toggle("hn", !!a?.h);
   Pp.textContent = a?.p ?? hp ?? "";
+  for (const x of [H, Pp])
+    if (a?.lang && (a.h || a.p)) x.lang = a.lang;
+    else x.removeAttribute("lang");
   const live = [...bg.querySelectorAll<HTMLImageElement>("img.wa:not(.out)")];
   const drop = (x: HTMLImageElement) => {
     x.classList.add("out");
@@ -232,4 +311,18 @@ export function heroArt(
   im.onerror = () => im.remove();
   bg.append(im);
   im.src = a.src;
+}
+
+/** the heading alone, ahead of the rest: a pick on a phone opens the hero at the tap (index.tsx) */
+export function heroName(h: string, lang?: string) {
+  const H = $("heroH1");
+  if (!H) return;
+  if (h1 == null) {
+    h1 = H.innerHTML;
+    hp = $("heroP")?.textContent ?? null;
+  }
+  H.textContent = h;
+  $("hero")?.classList.add("hn");
+  if (lang) H.lang = lang;
+  else H.removeAttribute("lang");
 }

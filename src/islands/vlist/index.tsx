@@ -1,11 +1,16 @@
-// Windowed listing for folders over 3000 rows (profile icons, summoner icons, ...). nginx has
-// already sent every row; this reads them once into arrays, empties the table body and keeps a
-// small pool of <tr> elements positioned over a body of the full height. The markup of each row
+// Every listing: long file names fitted to the name column (names.ts). Over 3000 rows it is also
+// windowed (profile icons, summoner icons, ...): nginx has already sent every row; this reads them
+// once into arrays, empties the table body and keeps a small pool of <tr> elements positioned over a
+// body of the full height. The markup of each row
 // matches nginx's, so the listing CSS (icons, columns, density) applies unchanged.
 // Plain DOM on purpose: no framework is needed for a row pool.
 import type { IslandCtx } from "../../core/islands";
+import { onScroll, sy } from "../../core/scroll";
+import { cut, names } from "./names";
 
 export default function mount({ CD }: IslandCtx) {
+  names();
+  if (!CD.big) return;
   const d = document;
   const tb = d.querySelector<HTMLTableSectionElement>("#list tbody");
   if (!tb) return;
@@ -18,14 +23,16 @@ export default function mount({ CD }: IslandCtx) {
     const a = r.cells[0]?.firstElementChild as HTMLAnchorElement | null;
     const hr = a?.getAttribute("href");
     if (!a || !hr) continue;
-    if (hr === "../") {
+    if (hr.split("?")[0] === "../") {
       up = r;
       continue;
     }
     href.push(hr);
     name.push(a.title || a.textContent || "");
-    size.push(r.cells[1]?.textContent || "");
-    date.push(r.cells[2]?.textContent || "");
+    // boot formats the first rows as they stream in, keeping nginx's text in data-s / data-d
+    const [, sc, dc] = r.cells;
+    size.push(sc?.dataset.s || sc?.textContent || "");
+    date.push(dc?.dataset.d || dc?.textContent || "");
   }
   tb.replaceChildren(...(up ? [up] : []));
   const body = d.createElement("tbody");
@@ -54,20 +61,19 @@ export default function mount({ CD }: IslandCtx) {
     tr.dataset.i = String(i);
     const a = tr.cells[0].firstElementChild as HTMLAnchorElement;
     const n = name[i];
-    const dir = href[i].endsWith("/");
+    // a sorted listing writes folders as "x/?C=M&O=A"
+    const dir = href[i].split("?")[0].endsWith("/");
     a.href = href[i];
     a.title = n;
     tr.className = dir ? "d" : "";
-    const x = dir ? -1 : n.lastIndexOf(".");
-    if (x > 0) {
-      a.textContent = n.slice(0, x);
-      const s = d.createElement("span");
-      s.className = "x";
-      s.textContent = n.slice(x);
-      a.append(s);
-    } else a.textContent = dir ? n.replace(/\/$/, "") : n;
-    tr.cells[1].textContent = size[i];
-    tr.cells[2].title = date[i];
+    // named as CD.e names the rows: the stem is cut in the middle, its end and the extension stay
+    if (dir) a.textContent = n.replace(/\/$/, "");
+    else {
+      CD.nm(a, n);
+      cut(a);
+    }
+    tr.cells[1].textContent = CD.sz(size[i]);
+    tr.cells[2].title = CD.dt(date[i], 1);
     tr.cells[2].textContent = CD.dt(date[i]);
   };
 
@@ -77,13 +83,13 @@ export default function mount({ CD }: IslandCtx) {
     probe.style.visibility = "hidden";
     rh = probe.offsetHeight || 38;
     probe.style.visibility = "";
-    top = body.getBoundingClientRect().top + scrollY;
+    top = body.getBoundingClientRect().top + sy();
     body.style.height = `${idx.length * rh}px`;
   };
   let queued = false;
   const paint = () => {
     queued = false;
-    const first = Math.max(0, Math.floor((scrollY - top) / rh) - 10);
+    const first = Math.max(0, Math.floor((sy() - top) / rh) - 10);
     const count = Math.min(
       idx.length - first,
       Math.ceil(innerHeight / rh) + 20,
@@ -107,7 +113,7 @@ export default function mount({ CD }: IslandCtx) {
   };
   measure();
   paint();
-  addEventListener("scroll", schedule, { passive: true });
+  onScroll(schedule);
   const remeasure = () => {
     measure();
     schedule();
@@ -122,8 +128,8 @@ export default function mount({ CD }: IslandCtx) {
   const empty = d.getElementById("empty");
   const cnt = d.getElementById("cnt");
   const total = cnt?.textContent || "";
-  d.addEventListener("cd:filter", (e) => {
-    const q = String((e as CustomEvent).detail || "");
+  const filt = d.getElementById("filt") as HTMLInputElement | null;
+  const apply = (q: string) => {
     idx = [];
     for (let i = 0; i < name.length; i++)
       if (!q || name[i].toLowerCase().includes(q)) idx.push(i);
@@ -138,5 +144,12 @@ export default function mount({ CD }: IslandCtx) {
           })
         : total;
     paint();
-  });
+  };
+  d.addEventListener("cd:filter", (e) =>
+    apply(String((e as CustomEvent).detail || "")),
+  );
+  // the sort island reordered the arrays in place
+  d.addEventListener("cd:sort", () =>
+    apply(filt?.value.trim().toLowerCase() || ""),
+  );
 }

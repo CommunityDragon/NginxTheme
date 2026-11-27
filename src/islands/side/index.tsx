@@ -1,7 +1,7 @@
 // Sidebar extras under the channel list: where you are (the patch, the last few ancestor folders,
 // then the folders inside this one) and the folders you opened recently (cd.recent, written by core).
 import { render } from "preact";
-import { t } from "../../core/i18n";
+import { t, tn } from "../../core/i18n";
 import type { IslandCtx } from "../../core/islands";
 
 const Folder = () => (
@@ -23,7 +23,9 @@ function kids(): [string, string][] {
   for (const r of rows) {
     const a = r.cells[0]?.firstElementChild as HTMLAnchorElement | null;
     const h = a?.getAttribute("href") || "";
-    if (!h.endsWith("/") || h === "../") continue;
+    // a sorted listing writes folders as "x/?C=M&O=A"
+    const p = h.split("?")[0];
+    if (!p.endsWith("/") || p === "../") continue;
     out.push([(a?.title || a?.textContent || h).replace(/\/$/, ""), h]);
   }
   return out;
@@ -96,7 +98,7 @@ function Side({ CD }: { CD: CDGlobal }) {
                   ?.scrollIntoView({ behavior: "smooth" })
               }
             >
-              {t("side.more", { n: sub.length - KIDS })}
+              {tn("side.more", sub.length - KIDS)}
             </button>
           )}
         </>

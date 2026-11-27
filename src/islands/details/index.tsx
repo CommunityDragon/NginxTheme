@@ -10,10 +10,21 @@
 //   - `cd:sel` on document, detail {name, href, url, kb} | null, after each selection change
 //   - #details #dw: an empty slot above the panel body for page widgets; this island never touches it
 //   - `cd:pins` on document after the pin button changed localStorage cd.pins (pins island)
-import { t } from "../../core/i18n";
+import { t, tn } from "../../core/i18n";
 import type { IslandCtx } from "../../core/islands";
+import { onScroll, scroller, sy } from "../../core/scroll";
 import "./details.css";
-import { bytes, kind, type Row, ready, shown, size, ts } from "./rows";
+import {
+  bytes,
+  kind,
+  type Row,
+  ready,
+  settle,
+  sheetTop,
+  shown,
+  size,
+  ts,
+} from "./rows";
 
 const d = document;
 const h = d.documentElement;
@@ -108,8 +119,9 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
       return "";
     }
   })();
-  const tail = (s: string, n: number) =>
-    s.length > n ? `…${s.slice(s.length - n + 1)}` : s;
+  // a URL in a one-line box: cut on the left (CSS), so the file name at the end stays readable
+  const urlText = (u: string, keepHost = false) =>
+    `<span class=u title="${esc(u)}"><bdi>${esc(keepHost ? u.replace(/^https?:\/\//, "") : u.replace(/^https?:\/\/[^/]+/, ""))}</bdi></span>`;
   const copyBtn = (u: string, label: string) =>
     `<button class=iconbtn data-cp="${esc(u)}" aria-label="${esc(label)}" title="${esc(label)}">${COPY}</button>`;
   const linkBlock = (u: string) => {
@@ -126,7 +138,7 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
       pin
         ? `<div class=tabs role=group><button data-tab=latest class="${tab !== "patch" ? "on" : ""}">${esc(t("details.latest"))}</button><button data-tab=patch class="${tab === "patch" ? "on" : ""}">${esc(t("details.patch", { v: ver }))}</button></div>`
         : ""
-    }<div class=urlbox><span class=u title="${esc(link)}">${esc(tail(link.replace(/^https?:\/\//, ""), 40))}</span>${copyBtn(link, t("list.copy"))}</div>${
+    }<div class=urlbox>${urlText(link)}${copyBtn(link, t("list.copy"))}</div>${
       pin
         ? `<p class=hint>${esc(t(tab === "patch" ? "details.patchHint" : "details.latestHint"))}</p>`
         : ""
@@ -134,20 +146,14 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
   };
   const head = (title: string, extra: string) =>
     `<span class=t>${esc(title)}</span>${extra}<button class=iconbtn data-x aria-label="${esc(t("details.close"))}" title="${esc(t("details.close"))}">${use("x", false)}</button>`;
-  const fullDate = (s: string) => {
-    const v = ts(s);
-    return v
-      ? `${new Date(v).toLocaleString(CD.lang, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC`
-      : s;
-  };
-  // CD.dt inside a sentence: relative times ("Vor 9 Stunden") lowercased, dates ("Jan 12") kept
-  const when = (d: string) => {
-    const s = CD.dt(d);
+  // CD.dt inside a sentence ("Updated {t}."): relative times ("Vor 9 Stunden") lowercased, dates
+  // ("Jan 12") kept; a date that already ends in a period ("19. Nov.") ends the sentence with it
+  const when = (k: string, d: string) => {
+    let s = CD.dt(d);
     const ago = Date.now() - ts(d);
-    return ago >= 0 && ago < 864e5 ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+    if (ago >= 0 && ago < 864e5) s = s.charAt(0).toLowerCase() + s.slice(1);
+    return t(k, { t: s }).replace(/\.\.$/, ".");
   };
-  const plural = (n: number, one: string, many: string) =>
-    `${n.toLocaleString(CD.lang)} ${t(n === 1 ? one : many)}`;
 
   el.innerHTML =
     "<div class=dbar></div><div class=dbody><div id=dw></div><div class=dmain></div></div>";
@@ -173,16 +179,23 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
     }
     const files = all.length - dirs;
     const parts = [
-      dirs && plural(dirs, "list.folder", "list.folders"),
-      files && plural(files, "list.file", "list.files"),
+      dirs && tn("list.nFolders", dirs),
+      files && tn("list.nFiles", files),
     ].filter(Boolean) as string[];
-    let sub =
+    const items =
       parts.length === 2
         ? t("details.and", { a: parts[0], b: parts[1] })
         : parts[0] || "";
-    if (tot) sub += `, ${size(tot)}`;
-    sub += ".";
-    if (newest) sub += ` ${t("details.updated", { t: when(newest) })}`;
+    let sub = items
+      ? t(tot ? "details.sumSize" : "details.sum", {
+          items,
+          size: CD.sz(size(tot)),
+        })
+      : "";
+    if (newest) {
+      const u = when("details.updated", newest);
+      sub = sub ? t("details.sentences", { a: sub, b: u }) : u;
+    }
     bar.innerHTML = head(t("details.folder"), pinBtn(base));
     main.innerHTML = `<h3>${esc(name)}/</h3><div class="sub num">${esc(sub)}</div><div class=dacts><button class=btn data-cp="${esc(location.origin + base)}">${COPY}${esc(t("list.copy"))}</button></div>${linkBlock(location.origin + base)}<p class=hint style="margin-top:22px">${esc(t("details.hint"))}</p>`;
   }
@@ -219,17 +232,22 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
       `${pinBtn(base + r.h)}<a class=iconbtn href="${esc(url)}" target=_blank rel=noopener aria-label="${esc(t("details.open"))}" title="${esc(t("details.open"))}">${use("ext")}</a>`,
     );
     const binName = r.n.replace(/\.json$/i, "");
-    main.innerHTML = `<div class="pv${k === "image" && /icons/i.test(route.prefix) ? " icon" : ""}">${pv}</div><h3>${esc(r.n)}</h3><div class="sub num">${esc(
-      `${typeOf(r.n, k)}, ${r.s}. ${t("details.modified", { t: when(r.d) })}`,
+    // the name may break before each dot, never inside the extension
+    const nm = esc(r.n).replace(/\./g, "<wbr>.");
+    main.innerHTML = `<div class="pv${k === "image" && /icons/i.test(route.prefix) ? " icon" : ""}">${pv}</div><h3>${nm}</h3><div class="sub num">${esc(
+      t("details.sentences", {
+        a: t("details.fileSum", { type: typeOf(r.n, k), size: CD.sz(r.s) }),
+        b: when("details.modified", r.d),
+      }),
     )}</div><div class=dacts>${
       isBin
         ? `<a class="btn primary" href="?bin=${encodeURIComponent(binName)}">${use("braces")}${esc(t("details.bin"))}</a><a class=btn href="${esc(url)}" download>${DL}${esc(t("details.download"))}</a>`
         : `<a class="btn primary" href="${esc(url)}" download>${DL}${esc(t("details.download"))}</a><button class=btn data-cp="${esc(url)}">${COPY}${esc(t("list.copy"))}</button>`
     }</div>${
       cdn
-        ? `<h4>${esc(t("details.cdn"))}</h4><div class=alsocdn>${use("globe")}<span class=u title="${esc(cdn)}">${esc(tail(cdn.replace("https://", ""), 46))}</span>${copyBtn(cdn, t("list.copy"))}</div>`
+        ? `<h4>${esc(t("details.cdn"))}</h4><div class=alsocdn>${use("globe")}${urlText(cdn, true)}${copyBtn(cdn, t("list.copy"))}</div>`
         : ""
-    }${linkBlock(url)}<h4>${esc(t("details.details"))}</h4><dl class="kv num"><dt>${esc(t("fileExplorer.size"))}</dt><dd>${esc(r.s)}</dd><dt>${esc(t("fileExplorer.modified"))}</dt><dd>${esc(fullDate(r.d))}</dd></dl>`;
+    }${linkBlock(url)}<h4>${esc(t("details.details"))}</h4><dl class="kv num"><dt>${esc(t("fileExplorer.size"))}</dt><dd>${esc(CD.sz(r.s))}</dd><dt>${esc(t("fileExplorer.modified"))}</dt><dd>${esc(CD.dt(r.d, 1))}</dd></dl>`;
     const pre = main.querySelector<HTMLElement>("pre.ld");
     if (!pre) return;
     const my = ++token;
@@ -242,7 +260,7 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
       .then(({ v, json, text }) => {
         if (my !== token) return;
         if (v.c != null) {
-          pre.outerHTML = `<div class=box><b class=num>${v.c.toLocaleString(CD.lang)}</b>${esc(t("details.objects"))}</div>`;
+          pre.outerHTML = `<div class="box tall"><b class=num>${v.c.toLocaleString(CD.lang)}</b>${esc(tn("details.objectsN", v.c))}</div>`;
           return;
         }
         const s = v.x || "";
@@ -251,7 +269,7 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
       })
       .catch(() => {
         if (my === token)
-          pre.outerHTML = `<div class=box>${esc(t("details.nopv"))}</div>`;
+          pre.outerHTML = `<div class="box tall">${esc(t("details.nopv"))}</div>`;
       });
   }
 
@@ -289,8 +307,10 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
       ? `#list tr:has(a[href=${a}]){background:var(--accent-soft)}html:not(.dark) #list tr:has(a[href=${a}]){background:#fff;box-shadow:var(--edge)}#grid .card[href=${a}] .th{outline:2px solid var(--accent);outline-offset:3px}`
       : "";
     render();
-    if (r && how === "kb") reveal(r);
     if (r && innerWidth <= 860) panelEl.scrollTop = 0;
+    // keyboard moves anywhere; on a phone also taps and Back/Forward, since the sheet opens over
+    // the lower part of the list (a #f= link on load is revealed once the page has settled, below)
+    if (r && (how === "kb" || innerWidth <= 860)) reveal(r, how === "click");
     d.dispatchEvent(
       new CustomEvent("cd:sel", {
         detail: r
@@ -299,8 +319,9 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
       }),
     );
   }
-  // keep the keyboard selection on screen (the grid island scrolls its own cards on cd:sel)
-  function reveal(r: Row) {
+  // keep the selection on screen, above the phone's sheet (the grid island scrolls its own cards
+  // on cd:sel); a tap glides there, keys and links jump
+  function reveal(r: Row, glide = false) {
     if (h.classList.contains("gv")) return;
     const vl = d.querySelector<HTMLElement>("#list tbody.vl");
     let y = 0;
@@ -320,10 +341,63 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
       y = b.top;
       rh = b.height;
     }
-    const sheet = innerWidth <= 860 ? innerHeight * 0.64 : 0;
-    if (y < 80 || y + rh > innerHeight - sheet)
-      scrollBy({ top: y - (innerHeight - sheet) / 2 });
+    const bot = sheetTop() - 8;
+    // scrollTo, not scrollBy: iPhone Safari 26 applies an instant scrollBy of #sc twice
+    if (y < 80 || y + rh > bot)
+      scroller().scrollTo({
+        top: sy() + y - Math.max(80, (80 + bot - rh) / 2),
+        behavior:
+          glide && !matchMedia("(prefers-reduced-motion:reduce)").matches
+            ? "smooth"
+            : "instant",
+      });
   }
+  // ---- the phone's sheet: slides out on close, and its bar drags down to close it ----------------
+  const isSheet = () => innerWidth <= 860 && h.classList.contains("sel");
+  const still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function close() {
+    if (!sel) return;
+    if (!isSheet() || still()) return select(null);
+    const r0 = sel;
+    panelEl.style.transition = "transform .22s cubic-bezier(.4,0,1,1)";
+    panelEl.style.transform = "translateY(100%)";
+    setTimeout(() => {
+      panelEl.style.transition = panelEl.style.transform = "";
+      if (sel === r0) select(null);
+    }, 220);
+  }
+  let y0 = -1;
+  let dy = 0;
+  bar.addEventListener(
+    "touchstart",
+    (e) => {
+      if (!isSheet() || e.touches.length > 1) return;
+      y0 = e.touches[0].clientY;
+      dy = 0;
+      panelEl.style.transition = "none";
+    },
+    { passive: true },
+  );
+  bar.addEventListener(
+    "touchmove",
+    (e) => {
+      if (y0 < 0) return;
+      dy = Math.max(0, e.touches[0].clientY - y0);
+      panelEl.style.transform = dy ? `translateY(${dy}px)` : "";
+    },
+    { passive: true },
+  );
+  const drop = () => {
+    if (y0 < 0) return;
+    y0 = -1;
+    if (dy > 80) return close();
+    // not far enough: back up
+    panelEl.style.transition = "transform .2s ease-out";
+    panelEl.style.transform = "";
+  };
+  bar.addEventListener("touchend", drop);
+  bar.addEventListener("touchcancel", drop);
+
   const fromHash = () => {
     const m = /^#f=(.+)$/.exec(location.hash);
     if (!m) return null;
@@ -358,12 +432,12 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
         );
         b.classList.toggle("on", on);
         d.dispatchEvent(new CustomEvent("cd:pins"));
-        toast(t(on ? "pins.title" : "pins.off"));
+        toast(t(on ? "pins.on" : "pins.off"));
       } else if (ds.tab) {
         tab = ds.tab;
         render();
       } else if ("x" in ds) {
-        if (sel) select(null);
+        if (sel) close();
         else panel(false);
       } else panel(!h.classList.contains("dp"));
       return;
@@ -381,9 +455,9 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
       return;
     const a = tg.closest?.("#list tbody a[href],#grid a[href]");
     const href = a?.getAttribute("href");
-    if (!href || href.endsWith("/")) return;
-    const r = all.find((x) => x.h === href);
-    if (!r) return;
+    // folders (also "x/?C=M&O=A" on a sorted listing) navigate
+    const r = href ? all.find((x) => x.h === href) : undefined;
+    if (!r || r.dir) return;
     e.preventDefault();
     select(sel === r ? null : r);
   });
@@ -402,7 +476,7 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
       return;
     if (e.key === "Escape") {
       if (typing) (typing as HTMLElement).blur();
-      else if (sel) select(null);
+      else if (sel) close();
       return;
     }
     if (!sel || typing) return;
@@ -439,10 +513,40 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
   });
   // a filtered-out selection stays selected (it is still in the URL); nothing to do on cd:filter
 
+  // phones: once the pathbar has gone under the nav, the folder toolbar (filter, list/grid) sticks
+  // there (html.tbs, details.css) and slides in while scrolling back up (html.tbv), so the filter is a
+  // flick away deep in a long folder; reading on down, it keeps out of the way
+  const pb = d.querySelector("#center > .pathbar");
+  const filt = d.getElementById("filt");
+  if (pb) {
+    let y0 = sy();
+    new IntersectionObserver(
+      ([e]) => {
+        const on = !e.isIntersecting && e.boundingClientRect.top < 60;
+        h.classList.toggle("tbs", on);
+        if (!on) h.classList.remove("tbv");
+      },
+      { rootMargin: "-60px 0px 0px" },
+    ).observe(pb);
+    onScroll(() => {
+      const y = sy();
+      if (Math.abs(y - y0) < 12) return;
+      h.classList.toggle(
+        "tbv",
+        h.classList.contains("tbs") &&
+          !h.classList.contains("sel") &&
+          (y < y0 || d.activeElement === filt),
+      );
+      y0 = y;
+    });
+  }
+
   const first = fromHash();
   if (first) {
     sel = null;
-    // a shared #f= link: select without a new history entry
+    // a shared #f= link: select without a new history entry, and keep it in view while the page
+    // around it is still building (the grid island brings its own card in)
     select(first, "pop");
+    settle(() => sel === first && reveal(first));
   } else render();
 }

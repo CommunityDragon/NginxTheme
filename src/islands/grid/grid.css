@@ -8,12 +8,17 @@ html:not(.gv) #grid{display:none}
 #grid .card:focus-visible{outline:0}
 #grid .card:focus-visible .th{outline:2px solid var(--accent);outline-offset:3px}
 #grid .th{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--hover);display:grid;place-items:center}
-#grid .th img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+#grid .th img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .2s ease-out,transform .35s ease}
+#grid .th img.ok{opacity:1}
 #grid.icons .th img{width:62%;height:62%;object-fit:contain;border-radius:10px}
 #grid .card:hover .th img{transform:scale(1.04)}
 #grid .gi{width:30px;height:30px;background:var(--faint);-webkit-mask:var(--ic,var(--i-file)) center / contain no-repeat;mask:var(--ic,var(--i-file)) center / contain no-repeat}
 #grid .d .gi{background:var(--accent)}
-#grid .cn{font-weight:550;font-size:13px;line-height:18px;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* name: cut in the middle, the head (.b) gives way; the tail (.t: the stem's last characters and the
+   extension) always shows, right after the head */
+#grid .cn{display:flex;font-weight:550;font-size:13px;line-height:18px;padding:0 2px;overflow:hidden;white-space:nowrap}
+#grid .cn .b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#grid .cn .t{flex:none}
 #grid .cs{color:var(--muted);font-size:12px;line-height:16px;padding:0 2px;margin-top:-7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html:not(.dark) #grid .th{background:#fff;box-shadow:var(--edge)}
 @media (prefers-reduced-motion:reduce){#grid .th img{transition:none}}
@@ -21,5 +26,7 @@ html:not(.dark) #grid .th{background:#fff;box-shadow:var(--edge)}
   #grid .gw{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:16px 10px}
   #grid .th{border-radius:12px}
   /* two lines, always reserved, so every grid row has the same height (the grid is windowed) */
-  #grid .cn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere;height:36px}
+  #grid .cn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;height:36px}
+  #grid .cn :is(.b,.t){overflow:visible;overflow-wrap:anywhere}
+  #grid .cn .x{white-space:nowrap}
 }

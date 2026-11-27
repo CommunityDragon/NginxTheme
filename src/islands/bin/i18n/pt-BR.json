@@ -1,0 +1,77 @@
+{
+  "copyLink": "Copiar link da página",
+  "openJson": "Abrir .bin.json",
+  "find": "Buscar no arquivo, ex.: BaseDamage",
+  "of": {
+    "one": "{n} de {total} objeto",
+    "many": "{n} de {total} objetos",
+    "other": "{n} de {total} objetos"
+  },
+  "obj": {
+    "one": "{n} objeto",
+    "many": "{n} objetos",
+    "other": "{n} objetos"
+  },
+  "format": "Formato",
+  "tree": "Árvore",
+  "json": "JSON",
+  "expand": "Expandir tudo",
+  "collapse": "Recolher tudo",
+  "none": "Nenhum objeto contém “{q}”.",
+  "file": "Arquivo",
+  "byType": "Objetos por tipo",
+  "all": "Todos os tipos",
+  "object": "Objeto",
+  "copyPath": "Copiar caminho do objeto",
+  "path": "Caminho",
+  "fields": {
+    "one": "{type} com {n} campo.",
+    "many": "{type} com {n} campos.",
+    "other": "{type} com {n} campos."
+  },
+  "fieldsNoType": {
+    "one": "Objeto com {n} campo.",
+    "many": "Objeto com {n} campos.",
+    "other": "Objeto com {n} campos."
+  },
+  "assets": "Recursos usados",
+  "hint": "Os caminhos de recursos no arquivo apontam para texturas .dds. O RAW as disponibiliza em .png, então os links levam ao arquivo convertido.",
+  "thisFile": "Este arquivo",
+  "objects": "Objetos",
+  "inTypes": {
+    "one": "{n}, em {t} tipo",
+    "many": "{n}, em {t} tipos",
+    "other": "{n}, em {t} tipos"
+  },
+  "unnamed": "Sem nome",
+  "hashed": {
+    "one": "{n} objeto ainda tem nome em hash",
+    "many": "{n} objetos ainda têm nomes em hash",
+    "other": "{n} objetos ainda têm nomes em hash"
+  },
+  "links": "Aponta para",
+  "noLinks": "Nenhum outro arquivo .bin",
+  "linksN": {
+    "one": "{n} outro arquivo .bin",
+    "many": "{n} outros arquivos .bin",
+    "other": "{n} outros arquivos .bin"
+  },
+  "list": {
+    "one": "lista, {n} item",
+    "many": "lista, {n} itens",
+    "other": "lista, {n} itens"
+  },
+  "map": "mapa",
+  "more": {
+    "one": "Mostrar mais {n}",
+    "many": "Mostrar mais {n}",
+    "other": "Mostrar mais {n}"
+  },
+  "hash": "Nome ainda desconhecido",
+  "opens": "Abre {p}",
+  "loading": "Lendo {f}…",
+  "missing": "Nenhum .bin.json foi exportado para {f}.",
+  "failed": "Não foi possível ler {f}.",
+  "download": "Baixar {f}",
+  "cut": "Mostrando os primeiros {n} KB. Abra o .bin.json para ver o resto."
+}

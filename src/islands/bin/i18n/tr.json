@@ -1,0 +1,68 @@
+{
+  "copyLink": "Bağlantıyı kopyala",
+  "openJson": ".bin.json dosyasını aç",
+  "find": "Dosyada bul, ör. BaseDamage",
+  "of": {
+    "one": "{n} / {total} nesne",
+    "other": "{n} / {total} nesne"
+  },
+  "obj": {
+    "one": "{n} nesne",
+    "other": "{n} nesne"
+  },
+  "format": "Biçim",
+  "tree": "Ağaç",
+  "json": "JSON",
+  "expand": "Tümünü genişlet",
+  "collapse": "Tümünü daralt",
+  "none": "Hiçbir nesne “{q}” içermiyor.",
+  "file": "Dosya",
+  "byType": "Türe göre nesneler",
+  "all": "Tüm türler",
+  "object": "Nesne",
+  "copyPath": "Nesne yolunu kopyala",
+  "path": "Yol",
+  "fields": {
+    "one": "{n} alanlı {type}.",
+    "other": "{n} alanlı {type}."
+  },
+  "fieldsNoType": {
+    "one": "{n} alanlı nesne.",
+    "other": "{n} alanlı nesne."
+  },
+  "assets": "Kullandığı dosyalar",
+  "hint": "Dosyadaki yollar .dds dokularını gösteriyor. RAW bunları .png olarak sunduğu için bağlantılar dönüştürülmüş dosyaya gider.",
+  "thisFile": "Bu dosya",
+  "objects": "Nesneler",
+  "inTypes": {
+    "one": "{n}, {t} türde",
+    "other": "{n}, {t} türde"
+  },
+  "unnamed": "Adsız",
+  "hashed": {
+    "one": "{n} nesnenin adı hâlâ hash'li",
+    "other": "{n} nesnenin adı hâlâ hash'li"
+  },
+  "links": "Bağlantı verdiği",
+  "noLinks": "Başka .bin dosyası yok",
+  "linksN": {
+    "one": "{n} başka .bin dosyası",
+    "other": "{n} başka .bin dosyası"
+  },
+  "list": {
+    "one": "liste, {n} öğe",
+    "other": "liste, {n} öğe"
+  },
+  "map": "eşleme",
+  "more": {
+    "one": "{n} tane daha göster",
+    "other": "{n} tane daha göster"
+  },
+  "hash": "Adı henüz bilinmiyor",
+  "opens": "{p} dosyasını açar",
+  "loading": "{f} okunuyor…",
+  "missing": "{f} için .bin.json dışa aktarılmadı.",
+  "failed": "{f} okunamadı.",
+  "download": "{f} dosyasını indir",
+  "cut": "İlk {n} KB gösteriliyor. Geri kalanı için .bin.json dosyasını aç."
+}

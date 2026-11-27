@@ -10,7 +10,6 @@ export default async function mount({ CD }: IslandCtx) {
     `/${seg.slice(0, n).map(encodeURIComponent).join("/")}${n ? "/" : ""}`;
   const path = d.getElementById("nfPath");
   const up = d.getElementById("nfUp") as HTMLAnchorElement | null;
-  const q = d.getElementById("nfQ");
   const show = (n: number) => {
     if (up) up.href = dir(n);
     if (!path) return;
@@ -22,12 +21,9 @@ export default async function mount({ CD }: IslandCtx) {
       seg.slice(n).join("/") + (slash && seg.length ? "/" : "");
     path.replaceChildren(ok, miss);
   };
-  if (q && seg.length)
-    q.textContent = CD.f(CD.t("nf.search", "Search for {name}"), {
-      name: seg[seg.length - 1],
-    });
-  // until the probe answers: the parent folder
-  show(Math.max(seg.length - 1, 0));
+  // boot (CD.h) already shows the parent folder and labels the search button, so the first paint is
+  // final; only a probe answer that differs from the parent folder changes the address.
+  if (up) up.href = dir(Math.max(seg.length - 1, 0));
   // deepest first, a few requests at most; a typo is usually in the last segment
   for (let n = seg.length - 1, tries = 0; n > 0; n--, tries++) {
     if (tries === 8) return show(0);

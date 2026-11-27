@@ -1,0 +1,567 @@
+{
+  "hero": {
+    "headline": "2017 óta gyűjtögetjük\na Riot Games adatait",
+    "hub": "Minden fájl a Riot általunk olvasható játékainak összes frissítéséből: kicsomagolva, átalakítva, linkelhető formában.",
+    "lol": "Minden fájl a League összes frissítéséből: kicsomagolva, átalakítva, linkelhető formában.",
+    "tft": "Minden fájl a TFT saját klienséből: kicsomagolva, linkelhető formában.",
+    "val": "Minden fájl a VALORANT-kliensből: kicsomagolva, linkelhető formában.",
+    "2xko": "Minden fájl a 2XKO-kliensből: kicsomagolva, linkelhető formában.",
+    "lor": "Minden fájl a Legends of Runeterra-kliensből: kicsomagolva, linkelhető formában.",
+    "follow": "Kövesd a GitHubon",
+    "discord": "Gyere a Discordra",
+    "until": "Addig is:",
+    "tftOld": "TFT-fájlok a League-kliensből"
+  },
+  "navbar": {
+    "home": "Kezdőlap",
+    "projects": "Projektek",
+    "links": "Linkek",
+    "projectsMenu": {
+      "raw": {
+        "title": "RAW",
+        "description": "A League of Legends LCU-jából és játékklienséből kinyert összes nyers fájl"
+      },
+      "cdn": {
+        "title": "CDN",
+        "description": "CDN, amely rövid, állandó URL-eken szolgálja ki a Riot statikus adatait és fájljait"
+      },
+      "universe": {
+        "title": "Universe",
+        "description": "A Riot eseményoldalai és fájljai, évenként archiválva"
+      },
+      "binViewer": {
+        "title": ".BIN Viewer",
+        "description": "Eszköz a Riot .bin fájljainak kereséséhez, megtekintéséhez és olvasásához"
+      },
+      "cdtb": {
+        "title": "CDTB",
+        "description": "Eszközkészlet a Riot Games játékfájljainak kezeléséhez és exportálásához"
+      },
+      "hashes": {
+        "title": "Hash-ek",
+        "description": "A Riot Games összes ismert fájlhash-ét tartalmazó tároló"
+      }
+    },
+    "linksMenu": {
+      "awesomeList": {
+        "title": "Awesome lista",
+        "description": "Lista a League of Legends API-jaira épülő projektekről"
+      },
+      "github": {
+        "title": "GitHub",
+        "description": "GitHub-oldalunk az összes tárolónkkal és eszközünkkel"
+      },
+      "docs": {
+        "title": "Dokumentáció",
+        "description": "Dokumentáció a Riot játékadatairól és a kapcsolódó eszközökről"
+      },
+      "blog": {
+        "title": "Blog",
+        "description": "Blogunk a CommunityDragon frissítéseiről"
+      },
+      "discord": {
+        "title": "Discord",
+        "description": "Közösségünk Discord-szervere. Csatlakozz nyugodtan, ha beszélgetnél, vagy kérdésed van"
+      },
+      "patreon": {
+        "title": "Patreon",
+        "description": "A Patreonunk, ha támogatnál minket. Minden segítséget nagyra értékelünk"
+      }
+    },
+    "supportUs": "Támogass minket",
+    "menu": "Menü",
+    "closeMenu": "Menü bezárása",
+    "thisPage": "Ez az oldal"
+  },
+  "search": {
+    "label": "Keresés",
+    "loading": "Betöltés…",
+    "game": "LoL-fájlok keresése, pl. ahri.bin",
+    "in": "Keresés itt: {scope}",
+    "ctrlK": "Ctrl K",
+    "loadFail": "Nem sikerült betölteni a keresést. Ellenőrizd a kapcsolatot, és próbáld újra."
+  },
+  "fileExplorer": {
+    "name": "Név",
+    "size": "Méret",
+    "modified": "Módosítva"
+  },
+  "settings": {
+    "title": "Beállítások",
+    "language": {
+      "title": "Nyelv"
+    },
+    "saved": "Ebben a böngészőben tároljuk. A változások azonnal érvénybe lépnek.",
+    "theme": "Téma",
+    "density": "Sorsűrűség",
+    "comfortable": "Kényelmes",
+    "compact": "Kompakt",
+    "art": "Fejléckép",
+    "artDesc": "A fejléc mögötti grafika megjelenítése.",
+    "close": "Beállítások bezárása",
+    "reset": "Alapértékek visszaállítása",
+    "reload": "A nyelvváltáshoz az oldal újratöltődik."
+  },
+  "games": {
+    "lol": "League of Legends",
+    "tft": "Teamfight Tactics",
+    "val": "VALORANT",
+    "2xko": "2XKO",
+    "lor": "Legends of Runeterra",
+    "live": "Éles",
+    "soon": "Hamarosan",
+    "label": "Játékok",
+    "onPbe": "a PBE-n",
+    "liveTile": "Éles",
+    "tftLol": "A League-kliensben",
+    "lolShort": "LoL",
+    "tftShort": "TFT",
+    "valShort": "VALORANT",
+    "2xkoShort": "2XKO",
+    "lorShort": "LoR"
+  },
+  "list": {
+    "parent": "Szülőmappa",
+    "filter": "Mappa szűrése",
+    "nFolders": {
+      "one": "{n} mappa",
+      "other": "{n} mappa"
+    },
+    "nFiles": {
+      "one": "{n} fájl",
+      "other": "{n} fájl"
+    },
+    "both": "{a}, {b}",
+    "of": "{n} / {total}",
+    "copy": "URL másolása",
+    "openJson": "JSON-nézet",
+    "copied": "Másolva",
+    "empty": "Ebben a mappában semmi sem felel meg a szűrésnek.",
+    "root": "Összes frissítés",
+    "path": "Útvonal",
+    "units": {
+      "B": "B",
+      "KiB": "KiB",
+      "MiB": "MiB",
+      "GiB": "GiB",
+      "TiB": "TiB"
+    }
+  },
+  "home": {
+    "channels": "Csatornák",
+    "files": "Összes mappa"
+  },
+  "land": {
+    "popular": "Népszerű fájlok",
+    "recent": "Legújabb frissítések",
+    "recentLead": "A League of Legends, a Teamfight Tactics, a VALORANT, a 2XKO és a Legends of Runeterra új frissítései, PBE-buildjei és kliensfrissítései, a legújabbal kezdve.",
+    "updated": "Frissítve: {ago}",
+    "fPbe": "pbe frissült",
+    "fLive": "{v} élesben",
+    "fOld": "{v} megjelent",
+    "fOldMeta": "Befagyasztva a(z) {next} megjelenése óta · élesben: {n}",
+    "fAdded": "{v} hozzáadva",
+    "fAddedN": {
+      "one": "Régebbi frissítés, később exportálva · megjelenési dátum ismeretlen",
+      "other": "{n} régebbi frissítés, később exportálva · megjelenési dátumok ismeretlenek"
+    },
+    "season": "{n}. szezon",
+    "earlier": "Korábbi szezonok",
+    "earlierV": "Korábbi verziók",
+    "noDate": "ismeretlen dátum",
+    "patches": {
+      "one": "{n} frissítés",
+      "other": "{n} frissítés"
+    },
+    "checkedAgo": "Utoljára ellenőriztük, van-e új frissítés: {ago}",
+    "opened": "Legutóbb megnyitott",
+    "recentNone": "Az általad megnyitott mappák itt jelennek meg.",
+    "pinsNone": "Tűzz ki egy fájlt vagy mappát a részletpanelen, és itt lesz kéznél.",
+    "yours": "Gyorselérés",
+    "gChamps": "Hősök és kinézetek",
+    "gItems": "Tárgyak, rúnák és varázslatok",
+    "gProfile": "Profil és gyűjtemény",
+    "gModes": "Pályák és játékmódok",
+    "gTft": "Teamfight Tactics",
+    "gText": "Szövegek, hangok és fájllisták",
+    "versions": "Verziók",
+    "liveOnly": "Csak az éles kliens exportja készül, így nincs tesztszerver-csatorna.",
+    "noExport": "Még nincs semmi exportálva. Az első verzió itt jelenik meg, amint közzétesszük.",
+    "notYet": "Még nem jelent meg",
+    "gAgents": "Ügynökök",
+    "gWeapons": "Fegyverek és kinézetek",
+    "gFiles": "Szövegek és fájllisták",
+    "gFighters": "Hősök és mozdulatok",
+    "gStages": "Pályák és játékmódok",
+    "gLooks": "Avatarok, bolt és menük",
+    "gCards": "Kártyák és kártyaképek",
+    "gBoards": "Játéktáblák és kozmetikai elemek",
+    "gWorld": "Régiók és történetek",
+    "gSet": "{n}. készlet",
+    "gCosmetics": "Taktikusok és hangulatjelek",
+    "gUi": "Kezelőfelület",
+    "gLolTft": "TFT-adatok a League-kliensben",
+    "fBuild": "build: {b}",
+    "fUpd": "{v} frissült",
+    "fCount": "{f} · {i}",
+    "nImages": {
+      "one": "{n} kép",
+      "other": "{n} kép"
+    },
+    "fNew": "Új",
+    "newChamps": "Új",
+    "spLatest": "Legutóbbi",
+    "spFilesN": {
+      "one": "fájl",
+      "other": "fájl"
+    },
+    "spBytes": "kicsomagolva",
+    "spImagesN": {
+      "one": "átalakított kép",
+      "other": "átalakított kép"
+    },
+    "spTook": "exportálási idő",
+    "spOpen": "A fájlokhoz",
+    "today": "Ma",
+    "yesterday": "Tegnap",
+    "thisWeek": "Ezen a héten",
+    "more": "Régebbi frissítések",
+    "less": "Kevesebb",
+    "next": "Következő frissítés",
+    "nextLead": "Mikor frissülhetnek legközelebb az egyes játékok, abból számolva, hogy a legutóbbi frissítéseik meddig voltak élesben.",
+    "noEst": "Még nincs becslés",
+    "npNone": "Még nincs tárolt frissítés. A visszaszámlálás a negyedik után indul.",
+    "npOne": "élesben: {t} · eddig az egyetlen {g}-frissítés",
+    "npUndated": "élesben: {t} · a régebbi {g}-frissítéseknek nincs megjelenési dátuma",
+    "npFew": "élesben: {t} · még túl kevés {g}-frissítés a becsléshez",
+    "npUnknown": "még nem ismert",
+    "npLate": "késik",
+    "npWas": "várható volt: {d}",
+    "npExp": "várható: {d}",
+    "npExpPm": "várható: {d}, ± {pm}",
+    "npEvery": "frissítési ciklus: ~{n}",
+    "npHow": {
+      "one": "Minden becslés az adott játék utolsó {n} frissítése közötti időközök súlyozott átlaga. Az újabb frissítések többet számítanak.",
+      "other": "Minden becslés az adott játék utolsó {n} frissítése közötti időközök súlyozott átlaga. Az újabb frissítések többet számítanak."
+    },
+    "spHead": "{g} {t}",
+    "c": {
+      "itemIcons": "tárgyikonok",
+      "augments": "arénaerősítések",
+      "legends": "kicsi legendák",
+      "portraits": "portrék",
+      "killfeed": "killfeed-ikonok",
+      "minimap": "kistérképikonok",
+      "guns": "lőfegyverek",
+      "melee": "közelharci fegyverek",
+      "buddies": "fegyverdíszek",
+      "finishers": "kivégzések",
+      "cards": "játékoskártyák",
+      "borders": "szintkeretek",
+      "ranks": "rangikonok",
+      "champions": "hősök",
+      "taunts": "gúnyolódások",
+      "expressions": "kifejezések",
+      "stages": "pályák",
+      "rulesets": "szabályrendszerek",
+      "teaching": "oktatóharcok",
+      "avatars": "avatarok",
+      "store": "bolt",
+      "themes": "menütémák",
+      "cardArt": "kártyaképek",
+      "atlases": "képek készletenként",
+      "levelUps": "szintlépési animációk",
+      "spells": "varázslateffektek",
+      "boards": "játéktáblák",
+      "cardBacks": "kártyahátlapok",
+      "guardians": "őrzők",
+      "regions": "régiók",
+      "comics": "képregények",
+      "videos": "videók",
+      "localization": "lokalizáció",
+      "traits": "adottságok",
+      "charms": "bűbájok",
+      "shared": "közös",
+      "thumbnails": "bélyegképek",
+      "emotes": "hangulatjelek",
+      "profileIcons": "idézői ikonok",
+      "playerIcons": "játékosikonok",
+      "features": "minden funkció",
+      "icons": "ikonok",
+      "rarity": "ritkasági drágakövek"
+    }
+  },
+  "tools": {
+    "bin": "BIN-megjelenítő",
+    "binDesc": ".bin tulajdonságfájlok olvasása és ugrás a bennük használt fájlokhoz.",
+    "cdn": "CDN",
+    "cdnDesc": "Rövid URL-ek hősképekhez, ikonokhoz és adatokhoz.",
+    "docs": "Dokumentáció",
+    "docsDesc": "Hogyan működnek a mappák, a frissítések és a hashelt nevek.",
+    "hashes": "Hash-ek",
+    "hashesDesc": "Segíts elnevezni a még hash-ként szereplő fájlokat.",
+    "champion": "Hősök",
+    "runes": "Rúnák",
+    "emblem": "Rangsorolt emblémák",
+    "tftplan": "Csapattervező"
+  },
+  "footer": {
+    "blurb": "Fájlok a Riot játékaiból, 2017 óta kicsomagolva és linkelhetően. Önkéntesek építik és tartják életben.",
+    "tools": "Eszközök",
+    "community": "Közösség",
+    "legal": "A CommunityDragon a Riot Games {link} szabályzata alapján, a Riot Games tulajdonát képező anyagok felhasználásával készült. A Riot Games nem hagyja jóvá és nem szponzorálja ezt a projektet.",
+    "legalLink": "„Legal Jibber Jabber”"
+  },
+  "notice": {
+    "title": "Közlemény",
+    "text": "Jelenlegi szerverünk már régóta üzemel, és elavulóban van. Azt látjuk, hogy a meghajtók kezdenek tönkremenni. Korszerűsítjük a szerverhardvert, de ez a költségeinket is növeli.",
+    "text2": "A CommunityDragont eddig főleg saját költségünkön működtettük. Hálásak lennénk némi anyagi támogatásért a korszerűsítéshez.",
+    "cta": "Támogass minket a Patreonon",
+    "dismiss": "Elrejtés két hétre"
+  },
+  "theme": {
+    "toggle": "Téma váltása",
+    "system": "Rendszer",
+    "light": "Világos",
+    "dark": "Sötét"
+  },
+  "side": {
+    "label": "Navigáció",
+    "location": "Hely",
+    "recent": "Legutóbbiak",
+    "more": {
+      "one": "még {n}",
+      "other": "még {n}"
+    }
+  },
+  "views": {
+    "bin": "A League .bin tulajdonságfájljainak olvasása, telepítés nélkül.",
+    "cdn": "Rövid, állandó URL-ek hősképekhez, ikonokhoz és adatokhoz.",
+    "docs": "Hogyan épül fel a RAW, és hogyan linkelhetsz rá.",
+    "champion": "Minden hős kinézetei, képességei és szinkronhangjai, ennek a frissítésnek a játékadataiból.",
+    "runes": "Minden rúnaág és rúnái, ennek a frissítésnek a játékadataiból.",
+    "emblem": "A mappában lévő rangsorolt emblémák egymás mellett.",
+    "tftplan": "Állíts össze csapatot a készlet egységeiből, és nézd meg, mely adottságokat aktiválja."
+  },
+  "details": {
+    "folder": "Ez a mappa",
+    "file": "Fájl",
+    "pin": "Kitűzés",
+    "close": "Panel bezárása",
+    "open": "Nyers fájl megnyitása",
+    "and": "{a} és {b}",
+    "updated": "Frissítve: {t}.",
+    "modified": "Módosítva: {t}.",
+    "sum": "{items}.",
+    "sumSize": "{items}, {size}.",
+    "fileSum": "{type}, {size}.",
+    "sentences": "{a} {b}",
+    "hint": "Válassz ki egy fájlt az előnézethez és a link másolásához.",
+    "link": "Link",
+    "latest": "Mindig a legújabb",
+    "patch": "Ez a frissítés ({v})",
+    "latestHint": "A legújabb frissítést követi, így a fájl változhat.",
+    "patchHint": "A következő frissítés után is pontosan erre a verzióra mutat.",
+    "cdn": "A CDN-en is elérhető",
+    "details": "Részletek",
+    "download": "Letöltés",
+    "bin": "BIN megnyitása",
+    "objectsN": {
+      "one": "objektum ebben a tulajdonságfájlban",
+      "other": "objektum ebben a tulajdonságfájlban"
+    },
+    "nopv": "Ehhez a fájltípushoz nincs előnézet",
+    "image": "{x}-kép",
+    "audio": "{x}-hangfájl",
+    "video": "{x}-videó",
+    "font": "{x}-betűtípus",
+    "prop": "Tulajdonságfájl",
+    "typed": "{x}-fájl"
+  },
+  "grid": {
+    "view": "Nézet",
+    "list": "Lista",
+    "grid": "Rács",
+    "panel": "Részletpanel be/ki",
+    "folder": "Mappa"
+  },
+  "pins": {
+    "title": "Kitűzött",
+    "on": "Kitűzve",
+    "off": "Kitűzés törölve"
+  },
+  "champion": {
+    "files": "Fájlok",
+    "err": "Nem sikerült betölteni: {f} ({s}).",
+    "plain": "Egyszerű mappalista megnyitása",
+    "title": "Hősök",
+    "sub": {
+      "one": "{n} hős, forrás: champion-summary.json",
+      "other": "{n} hős, forrás: champion-summary.json"
+    },
+    "filter": "Hősök szűrése",
+    "none": "Nincs ilyen hős.",
+    "pick": "Válassz egy hőst, és nézd meg a kinézeteit, képességeit és szinkronhangjait.",
+    "summary": "{title}. {roles}.",
+    "skins": "Kinézet: {n} / {total}",
+    "skinsDir": "Kinézetek",
+    "abil": "Képességek",
+    "stats": "Statisztikák",
+    "voice": "Hangok",
+    "dmg": "Sebzés",
+    "tough": "Szívósság",
+    "cc": "Tömegirányítás",
+    "mob": "Mozgékonyság",
+    "util": "Védelmezés",
+    "diff": "Nehézségi fok",
+    "vPick": "Választás",
+    "vBan": "Kitiltás",
+    "vSfx": "Hangeffektus",
+    "play": "Lejátszás",
+    "role": {
+      "assassin": "orgyilkos",
+      "fighter": "harcos",
+      "mage": "mágus",
+      "marksman": "lövész",
+      "support": "támogató",
+      "tank": "tank"
+    }
+  },
+  "runes": {
+    "title": "Rúnák",
+    "sub": "Rúnaágak, forrás: perkstyles.json"
+  },
+  "emblem": {
+    "title": "Rangsorolt emblémák",
+    "sub": {
+      "one": "{n} szint ebben a mappában",
+      "other": "{n} szint ebben a mappában"
+    },
+    "wings": "Animált szárnyak innen: videos/ranked/",
+    "none": "Ebben a mappában nincsenek emblémaképek.",
+    "tier": {
+      "iron": "Vas",
+      "bronze": "Bronz",
+      "silver": "Ezüst",
+      "gold": "Arany",
+      "platinum": "Platina",
+      "emerald": "Smaragd",
+      "diamond": "Gyémánt",
+      "master": "Mesteri",
+      "grandmaster": "Nagymesteri",
+      "challenger": "Kihívók"
+    }
+  },
+  "tftplan": {
+    "title": "Csapattervező",
+    "sub": "{n}. készlet egységei és adottságai, forrás: {f}",
+    "all": "Összes",
+    "count": "{n} / 10 egység",
+    "clear": "Törlés",
+    "full": "Egy csapatba 10 egység fér",
+    "hint": "Válassz egységeket, és nézd meg, mely adottságok aktiválódnak.",
+    "off": "Inaktív",
+    "gold": {
+      "one": "{n} arany",
+      "other": "{n} arany"
+    },
+    "tip": "{name}, {cost}. {traits}",
+    "style": {
+      "1": "Bronz",
+      "3": "Ezüst",
+      "4": "Egyedi",
+      "5": "Arany",
+      "6": "Spektrum"
+    }
+  },
+  "palette": {
+    "label": "Fájlok keresése",
+    "placeholder": "Fájlok és mappák keresése",
+    "folder": "Ez a mappa",
+    "patch": "Teljes frissítés",
+    "noFolder": "Ez a mappa nem szerepel a fájllistában, ezért helyette a teljes frissítésben keresünk.",
+    "prep": "Keresés előkészítése…",
+    "dl": "Fájllista letöltése…",
+    "dlPct": "Fájllista letöltése… {pct}",
+    "dlHint": "Frissítésenként csak egyszer kell. A lista ezután ezen az eszközön marad.",
+    "dlFolder": "A mappa találatai akkor jelennek meg, amikor a lista hozzá tartozó része megérkezik.",
+    "partial": "Az eddig indexelt fájlok láthatók",
+    "nResults": {
+      "one": "{n} találat",
+      "other": "{n} találat"
+    },
+    "nMore": {
+      "one": "{n}+ találat",
+      "other": "{n}+ találat"
+    },
+    "empty": "Nincs találat erre: „{q}”.",
+    "emptyHint": "Próbálkozz névrészlettel, útvonallal (pl. champions/ahri) vagy mintával (pl. *.ogg)",
+    "near": "Nincs pontos egyezés, találatok erre: „{q}”",
+    "nearAlso": "Találatok erre is: „{q}”",
+    "folderHint": "Csak ebben a mappában kerestünk. A fájl a frissítés más részén is lehet.",
+    "recent": "Legutóbbi keresések",
+    "opened": "Legutóbb megnyitott",
+    "clear": "Törlés",
+    "more": "Továbbiak",
+    "copy": "Link másolása",
+    "copied": "Link másolva",
+    "cancel": "Mégse",
+    "retry": "Újra",
+    "errOffline": "Nincs internetkapcsolat. A kereséshez egyszer le kell tölteni a fájllistát.",
+    "errMissing": "Ehhez a frissítéshez nincs kereshető fájllista.",
+    "errFailed": "Nem sikerült betölteni a fájllistát.",
+    "kMove": "léptetés",
+    "kOpen": "megnyitás",
+    "kCopy": "link másolása",
+    "kScope": "mappa vagy frissítés",
+    "kClose": "bezárás",
+    "kTab": "Tab",
+    "kEsc": "Esc"
+  },
+  "nf": {
+    "title": "Ezen a címen nincs semmi",
+    "text": "Lehet, hogy áthelyezték, egy későbbi frissítésben átnevezték, vagy sosem létezett. A legközelebbi létező mappa egy kattintásnyira van.",
+    "up": "Legközelebbi mappa",
+    "search": "Keresés: {name}",
+    "address": "Kért cím"
+  },
+  "seo": {
+    "home": "League of Legends-, TFT-, VALORANT-, 2XKO- és LoR-fájlok",
+    "nf": "Nem található",
+    "cdn": "CDN-linkek",
+    "champion": "Hősök",
+    "runes": "Rúnák",
+    "emblem": "Emblémák",
+    "tftplan": "TFT-készletadatok",
+    "gameLive": "{g} Éles",
+    "gameCh": "{g} {ch}",
+    "dirCh": "{dir} ({ch})",
+    "inLatest": "{g} (legújabb)",
+    "inPbe": "{g} (PBE)",
+    "inPatch": "{g} (frissítés: {v})",
+    "dHome": "A League of Legends, a Teamfight Tactics, a VALORANT, a 2XKO és a Legends of Runeterra minden frissítésének minden fájlja, a játékkliensekből kicsomagolva, nyílt formátumokba alakítva és linkelhetően.",
+    "dSoon": "A(z) {g} fájljai hamarosan a CommunityDragonra is megérkeznek, ugyanazokkal a mappákkal és linkekkel, mint a League of Legends.",
+    "dRoot": "A(z) {g} minden frissítésének minden fájlja, a játékkliensből kicsomagolva, nyílt formátumokba alakítva és linkelhetően. Böngészd a legújabbat, a PBE-t vagy bármelyik korábbi frissítést.",
+    "dGame": "A(z) {game} minden fájlja, a játékkliensből kicsomagolva, nyílt formátumokba alakítva és linkelhetően.",
+    "dDir": {
+      "one": "{dir} – {game}: {n} fájl vagy mappa, a játékkliensből kicsomagolva, nyílt formátumokba alakítva és linkelhetően.",
+      "other": "{dir} – {game}: {n} fájl és mappa, a játékkliensből kicsomagolva, nyílt formátumokba alakítva és linkelhetően."
+    },
+    "dDir0": "{dir} – {game}: a játékkliensből kicsomagolva, nyílt formátumokba alakítva és linkelhetően.",
+    "dPath": {
+      "one": "{dir}: {n} fájl vagy mappa, a játékkliensből kicsomagolva, nyílt formátumokba alakítva és linkelhetően.",
+      "other": "{dir}: {n} fájl és mappa, a játékkliensből kicsomagolva, nyílt formátumokba alakítva és linkelhetően."
+    },
+    "dPath0": "{dir}: a játékkliensből kicsomagolva, nyílt formátumokba alakítva és linkelhetően.",
+    "dBin": "{file} – {game}. A League .bin tulajdonságfájljainak olvasása a böngészőben, ugrással a bennük használt fájlokra.",
+    "v": {
+      "bin": "A League .bin tulajdonságfájljainak olvasása a böngészőben, ugrással a bennük használt fájlokra.",
+      "cdn": "Rövid, állandó URL-ek hősképekhez, ikonokhoz és játékadatokhoz.",
+      "docs": "Hogyan épülnek fel a nyers játékfájlok: mappák, frissítések, hash-elt nevek, és hogyan linkelhetsz rájuk.",
+      "champion": "Minden hős képességei, statisztikái és képei, egyenesen a játékadatokból.",
+      "runes": "Minden rúna ikonnal és leírással, egyenesen a játékadatokból.",
+      "emblem": "A mappa összes emblémaikonja, előnézetre és linkelésre készen.",
+      "tftplan": "Teamfight Tactics-hősök, -adottságok és -tárgyak a játékadatokból."
+    }
+  }
+}

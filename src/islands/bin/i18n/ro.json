@@ -1,0 +1,77 @@
+{
+  "copyLink": "Copiază linkul paginii",
+  "openJson": "Deschide .bin.json",
+  "find": "Caută în fișier, de ex. BaseDamage",
+  "of": {
+    "one": "{n} din {total} obiect",
+    "few": "{n} din {total} obiecte",
+    "other": "{n} din {total} de obiecte"
+  },
+  "obj": {
+    "one": "{n} obiect",
+    "few": "{n} obiecte",
+    "other": "{n} de obiecte"
+  },
+  "format": "Format",
+  "tree": "Arbore",
+  "json": "JSON",
+  "expand": "Extinde tot",
+  "collapse": "Restrânge tot",
+  "none": "Niciun obiect nu conține „{q}”.",
+  "file": "Fișier",
+  "byType": "Obiecte după tip",
+  "all": "Toate tipurile",
+  "object": "Obiect",
+  "copyPath": "Copiază calea obiectului",
+  "path": "Cale",
+  "fields": {
+    "one": "{type} cu {n} câmp.",
+    "few": "{type} cu {n} câmpuri.",
+    "other": "{type} cu {n} de câmpuri."
+  },
+  "fieldsNoType": {
+    "one": "Obiect cu {n} câmp.",
+    "few": "Obiect cu {n} câmpuri.",
+    "other": "Obiect cu {n} de câmpuri."
+  },
+  "assets": "Resurse folosite",
+  "hint": "Căile de resurse din fișier indică texturi .dds. RAW le livrează ca .png, așa că linkurile duc la fișierul convertit.",
+  "thisFile": "Acest fișier",
+  "objects": "Obiecte",
+  "inTypes": {
+    "one": "{n}, de {t} tip",
+    "few": "{n}, de {t} tipuri",
+    "other": "{n}, de {t} de tipuri"
+  },
+  "unnamed": "Fără nume",
+  "hashed": {
+    "one": "{n} obiect are încă un nume hash-uit",
+    "few": "{n} obiecte au încă nume hash-uite",
+    "other": "{n} de obiecte au încă nume hash-uite"
+  },
+  "links": "Linkuri către",
+  "noLinks": "Niciun alt fișier .bin",
+  "linksN": {
+    "one": "un alt fișier .bin",
+    "few": "alte {n} fișiere .bin",
+    "other": "alte {n} de fișiere .bin"
+  },
+  "list": {
+    "one": "listă, {n} element",
+    "few": "listă, {n} elemente",
+    "other": "listă, {n} de elemente"
+  },
+  "map": "dicționar",
+  "more": {
+    "one": "Arată încă {n}",
+    "few": "Arată încă {n}",
+    "other": "Arată încă {n}"
+  },
+  "hash": "Nume încă necunoscut",
+  "opens": "Deschide {p}",
+  "loading": "Se citește {f}…",
+  "missing": "Nu s-a exportat niciun .bin.json pentru {f}.",
+  "failed": "Nu s-a putut citi {f}.",
+  "download": "Descarcă {f}",
+  "cut": "Se afișează primii {n} KB. Deschide .bin.json pentru restul."
+}

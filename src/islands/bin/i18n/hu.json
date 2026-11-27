@@ -1,0 +1,68 @@
+{
+  "copyLink": "Oldallink másolása",
+  "openJson": ".bin.json megnyitása",
+  "find": "Keresés a fájlban, pl. BaseDamage",
+  "of": {
+    "one": "{n} / {total} objektum",
+    "other": "{n} / {total} objektum"
+  },
+  "obj": {
+    "one": "{n} objektum",
+    "other": "{n} objektum"
+  },
+  "format": "Formátum",
+  "tree": "Fa",
+  "json": "JSON",
+  "expand": "Összes kibontása",
+  "collapse": "Összes összecsukása",
+  "none": "Egyik objektum sem tartalmazza ezt: „{q}”.",
+  "file": "Fájl",
+  "byType": "Objektumok típus szerint",
+  "all": "Minden típus",
+  "object": "Objektum",
+  "copyPath": "Útvonal másolása",
+  "path": "Útvonal",
+  "fields": {
+    "one": "{type}, {n} mezővel.",
+    "other": "{type}, {n} mezővel."
+  },
+  "fieldsNoType": {
+    "one": "Objektum {n} mezővel.",
+    "other": "Objektum {n} mezővel."
+  },
+  "assets": "Felhasznált fájlok",
+  "hint": "A fájlban lévő útvonalak .dds textúrákra mutatnak. A RAW ezeket .png-ként szolgálja ki, ezért a linkek az átalakított fájlra vezetnek.",
+  "thisFile": "Ez a fájl",
+  "objects": "Objektumok",
+  "inTypes": {
+    "one": "{n}, {t} típusban",
+    "other": "{n}, {t} típusban"
+  },
+  "unnamed": "Névtelen",
+  "hashed": {
+    "one": "{n} objektumnak még hash a neve",
+    "other": "{n} objektumnak még hash a neve"
+  },
+  "links": "Hivatkozások",
+  "noLinks": "Nincs más .bin fájl",
+  "linksN": {
+    "one": "{n} másik .bin fájl",
+    "other": "{n} másik .bin fájl"
+  },
+  "list": {
+    "one": "lista, {n} elem",
+    "other": "lista, {n} elem"
+  },
+  "map": "szótár",
+  "more": {
+    "one": "Még {n} megjelenítése",
+    "other": "Még {n} megjelenítése"
+  },
+  "hash": "A név még nem ismert",
+  "opens": "Megnyitja: {p}",
+  "loading": "{f} beolvasása…",
+  "missing": "Ehhez nem készült .bin.json: {f}.",
+  "failed": "Nem sikerült beolvasni: {f}.",
+  "download": "{f} letöltése",
+  "cut": "Az első {n} KB látható. A többihez nyisd meg a .bin.json fájlt."
+}

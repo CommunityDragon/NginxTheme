@@ -13,8 +13,10 @@
 #nfPath .ok{color:var(--fg)}
 #nfPath mark{background:none;color:var(--fg);opacity:.62;text-decoration:underline wavy color-mix(in srgb,#ff5d5d 80%,transparent);text-decoration-thickness:1px;text-underline-offset:4px}
 .sbtns{flex-wrap:wrap}
+/* a phone on its side: address and buttons closer together, so all of it fits on the first screen */
+@media (orientation:landscape) and (max-height:500px){.nfacts{margin-top:16px;gap:12px}}
 </style>
 <div class=nfacts id=nfacts data-title="Nothing at this address" data-text="It may have moved, been renamed in a later patch, or never existed. The closest folder that does exist is one click away.">
   <p class=nfp aria-label="Requested address" data-ia="aria-label:nf.address"><svg class=i><use href=#i-link /></svg><code id=nfPath></code></p>
-  <div class=sbtns><a class="btn primary" id=nfUp href=/><svg class="i sm"><use href=#i-folder /></svg><span data-i=nf.up>Closest folder</span></a><button class="btn jo" data-search><svg class="i sm"><use href=#i-search /></svg><span id=nfQ data-i=search.label>Search</span></button><a class=btn href=/><span data-i=navbar.home>Home</span></a></div>
+  <div class=sbtns><a class="btn primary" id=nfUp href=/><svg class="i sm"><use href=#i-folder /></svg><span data-i=nf.up>Closest folder</span></a><button class="btn jo" data-search><svg class="i sm"><use href=#i-search /></svg><span id=nfQ>Search</span></button><a class=btn href=/><span data-i=navbar.home>Home</span></a></div>
 </div>

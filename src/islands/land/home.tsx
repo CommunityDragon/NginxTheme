@@ -5,14 +5,32 @@
 import "./home.css";
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
-import { t } from "../../core/i18n";
-import { type Ch, cap, cmp, type Digest, type Ex, OTHER } from "./data";
+import { t, tn } from "../../core/i18n";
+import {
+  type Ch,
+  cap,
+  cmp,
+  type Digest,
+  type Ex,
+  OTHER,
+  type Other,
+  patchOf,
+} from "./data";
 
+/** the "± n days" form only in a language that has it: one that has "expected {d}" but not yet that
+ *  form keeps its own sentence, rather than mixing in the English one (A2-n6) */
+const pmOk = () => {
+  const L = window.CD.L;
+  return !L?.["land.npExp"] || !!L["land.npExpPm"];
+};
+
+/** each game's accent colour; its names come from games.<k> and games.<k>Short */
 const G = {
-  lol: ["#22c3dd", "LoL"],
-  tft: ["#a17bff", "TFT"],
-  val: ["#ff4655", "VALORANT"],
-  "2xko": ["#c6f35e", "2XKO"],
+  lol: "#22c3dd",
+  tft: "#a17bff",
+  val: "#ff4655",
+  "2xko": "#c6f35e",
+  lor: "#e0ae4f",
 } as const;
 export type GK = keyof typeof G;
 const d = document;
@@ -20,26 +38,31 @@ const badge = (g: GK) =>
   d.querySelector<HTMLImageElement>(`#gpop [data-g="${g}"] img`)?.src;
 const art = (g: GK) =>
   d.querySelector<HTMLImageElement>(`.gamerow a[href^="/${g}/"] .ga`)?.src;
-const name = (g: GK) =>
-  g === "lol" ? t("games.lol") : g === "tft" ? t("games.tft") : G[g][1];
+const name = (g: GK) => t(`games.${g}`);
+const short = (g: GK) => t(`games.${g}Short`);
 
 const DAY = 864e5;
 const DECAY = 0.8;
 const KEEP = 20;
+// fewer gaps than this are no pace yet (two gaps put VALORANT at "every ~8 days" and weeks late)
+const MIN = 3;
 const GD = "plugins/rcp-be-lol-game-data/global/default";
 
 type DO = Intl.DateTimeFormatOptions;
 const S: DO = { day: "numeric", month: "short" };
 const W: DO = { weekday: "short", day: "numeric", month: "short" };
 const loc = (l: string) => (l === "en" ? "en-GB" : l);
+// en-GB's September is "Sept", one letter longer than every other month
 const date = (ts: number, l: string, o?: DO) =>
-  new Date(ts).toLocaleDateString(
-    loc(l),
-    o ||
-      (new Date(ts).getFullYear() === new Date().getFullYear()
-        ? S
-        : { ...S, year: "numeric" }),
-  );
+  new Date(ts)
+    .toLocaleDateString(
+      loc(l),
+      o ||
+        (new Date(ts).getFullYear() === new Date().getFullYear()
+          ? S
+          : { ...S, year: "numeric" }),
+    )
+    .replace(/\bSept\b(?!\.)/, "Sep");
 const clock = (ts: number, l: string) =>
   new Date(ts).toLocaleTimeString(loc(l), {
     hour: "2-digit",
@@ -56,13 +79,27 @@ function ago(ts: number, l: string) {
 }
 const num = (n: number, l: string, f = 0) =>
   n.toLocaleString(l, { maximumFractionDigits: f });
+// durations and sizes in the UI language, plural and word order included: "3 days", "3 Tage",
+// "3 jours", "3일", "3天"; narrow for the countdown ("3d", "3 T.", "3j")
+type UD = "long" | "short" | "narrow";
+const unit = (u: string, l: string, ud: UD = "long", f = 0) =>
+  new Intl.NumberFormat(l, {
+    style: "unit",
+    unit: u,
+    unitDisplay: ud,
+    maximumFractionDigits: f,
+  });
 const days = (n: number, l: string) =>
-  t(n === 1 ? "land.nDay" : "land.nDays", { n: num(n, l, n < 10 ? 1 : 0) });
-const span = (n: number, l: string) => {
-  if (n >= 1) return days(n, l);
-  const h = Math.max(1, Math.round(n * 24));
-  return t(h === 1 ? "land.nHour" : "land.nHours", { n: h });
-};
+  unit("day", l, "long", n < 10 ? 1 : 0).format(n);
+const span = (n: number, l: string) =>
+  n >= 1 ? days(n, l) : unit("hour", l).format(Math.max(1, Math.round(n * 24)));
+/** a countdown part, its unit small: 3<small>d</small> */
+const part = (n: number, u: string, l: string) =>
+  unit(u, l, "narrow")
+    .formatToParts(n)
+    .map((x, i) =>
+      x.type === "unit" ? <small key={i}>{x.value}</small> : x.value,
+    );
 
 /* ---------- recent updates ---------- */
 interface It {
@@ -74,8 +111,12 @@ interface It {
   /** League: champions that came with it, and on which channel their art is */
   hl?: [Ch[], string];
   e?: Ex;
-  /** a League patch older than the last five: behind "Show older patches" */
+  /** past the first screenful: behind "Show older patches" */
   old?: boolean;
+  /** another game's live folder: its build and counts come with home's data */
+  lv?: boolean;
+  /** older patches exported later, with no release date: never the spotlight */
+  bf?: boolean;
 }
 
 function items(g: Digest, l: string): It[] {
@@ -88,7 +129,7 @@ function items(g: Digest, l: string): It[] {
       k: "lol",
       href: "/lol/pbe/",
       t: t("land.fPbe"),
-      s: [g.pv, bd(g.pb)].filter(Boolean).join(" · "),
+      s: [`pbe/ → ${g.pv}`, bd(g.pb)].filter(Boolean).join(" · "),
       hl: hm && [hm.np, "pbe"],
     });
   g.p.forEach(([v, ts], i) => {
@@ -104,7 +145,6 @@ function items(g: Digest, l: string): It[] {
               next: nx[0],
               n: days(Math.round((nx[1] - ts) / DAY), l),
             }),
-            old: i > 4,
           }
         : {
             ts,
@@ -120,28 +160,69 @@ function items(g: Digest, l: string): It[] {
     const x = g.x[k];
     if (!x) continue;
     const e = hm?.e[k];
-    const b = e?.n;
+    // VALORANT's folder ends in its build: before home's data (or without its export), that is it
+    const b = e?.n || (k === "val" ? /\.(\d{6,})$/.exec(x[0])?.[1] : undefined);
+    const lp = patchOf(k, x[0]);
     it.push({
       ts: x[1],
       k,
       href: `/${k}/latest/`,
-      t: t("land.fUpd", { v: /^\d+\.\d+/.exec(x[0])?.[0] || x[0] }),
+      t: t("land.fUpd", { v: lp }),
       // VALORANT's folder already ends in its build ("13.10.00.5893614")
       s:
         b && x[0].endsWith(b)
           ? cap(bd(b))
           : [`latest/ → ${x[0]}`, bd(b)].filter(Boolean).join(" · "),
       e,
+      lv: true,
     });
+    const y = g.y?.[k];
+    if (!y) continue;
+    if (y.pb)
+      it.push({
+        ts: y.pb[1],
+        k,
+        href: `/${k}/pbe/`,
+        t: t("land.fPbe"),
+        s: `pbe/ → ${y.pb[0]}`,
+      });
+    // its earlier patches, each until the next one came out
+    y.h.forEach(([v, ts, f], i) => {
+      const nx = y.h[i - 1];
+      if (v !== lp && nx)
+        it.push({
+          ts,
+          k,
+          href: `/${k}/${f}/`,
+          t: t("land.fOld", { v }),
+          s: t("land.fOldMeta", {
+            next: nx[0],
+            n: days(Math.round((nx[1] - ts) / DAY), l),
+          }),
+        });
+    });
+    // patches exported after newer ones: one line, when they were added
+    const u = y.u;
+    if (u.length)
+      it.push({
+        ts: Math.max(...u.map((p) => p[1])),
+        k,
+        href: `/${k}/`,
+        t: t("land.fAdded", {
+          v: u.length > 1 ? `${u[u.length - 1][0]} – ${u[0][0]}` : u[0][0],
+        }),
+        s: tn("land.fAddedN", u.length),
+        bf: true,
+      });
   }
-  return it.sort((a, b) => b.ts - a.ts);
+  return it.sort((a, b) => b.ts - a.ts).map((x, i) => ({ ...x, old: i > 8 }));
 }
 
 // "New  Ambessa  Mel"
 function Champs({ hl: [list, ch] }: { hl: [Ch[], string] }) {
   return (
     <span class="hl">
-      <i>{t("land.fNew")}</i>
+      <i>{t("land.newChamps")}</i>
       {list.map((c) => (
         <span key={c[0]}>
           <img
@@ -156,56 +237,79 @@ function Champs({ hl: [list, ch] }: { hl: [Ch[], string] }) {
   );
 }
 
-const exLine = (e: Ex | undefined, l: string) =>
-  e?.f ? t("land.fFiles", { f: num(e.f, l), i: num(e.i || 0, l) }) : "";
+const exLine = (e: Ex | undefined) =>
+  e?.f
+    ? t("land.fCount", {
+        f: tn("list.nFiles", e.f),
+        i: tn("land.nImages", e.i || 0),
+      })
+    : "";
 const size = (b: number, l: string) =>
-  b > 1e9 ? `${num(b / 1e9, l, 1)} GB` : `${num(b / 1e6, l, 1)} MB`;
+  b > 1e9
+    ? unit("gigabyte", l, "short", 1).format(b / 1e9)
+    : unit("megabyte", l, "short", 1).format(b / 1e6);
 // "21m53s" -> "22 min", "1h4m2s" -> "64 min"
-const took = (s: string) => {
+const took = (s: string, l: string) => {
   const m = /(?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?/.exec(s) || [];
-  return t("land.nMin", {
-    n: Math.max(
-      1,
-      Math.round((+(m[1] || 0) * 3600 + +(m[2] || 0) * 60 + +(m[3] || 0)) / 60),
-    ),
-  });
+  const n = Math.max(
+    1,
+    Math.round((+(m[1] || 0) * 3600 + +(m[2] || 0) * 60 + +(m[3] || 0)) / 60),
+  );
+  return unit("minute", l, "short").format(n);
 };
 
-function Spot({ x, l }: { x: It; l: string }) {
+/** what an export adds, as ghost text (a bar the size of the words) while home's data still loads
+ *  after the early draw, so the spotlight's stats and an update's counts take their room already:
+ *  about each game's export today (digits are tabular, so only how many there are matters) */
+const GHOST: Record<Other, Ex> = {
+  tft: { f: 888888, b: 8.8e9, i: 888888, d: "28m", n: "8888888" },
+  // VALORANT's build is the end of its folder's name, so it is there already
+  val: { f: 888888, b: 38.8e9, i: 88888, d: "48m" },
+  "2xko": { f: 88888, b: 8.8e9, i: 88888, d: "28m", n: "8888888" },
+  lor: { f: 888888, b: 18.8e9, i: 88888, d: "8s" },
+};
+const ghost = (s: ComponentChildren) => (
+  <span class="skt" aria-hidden="true">
+    {s}
+  </span>
+);
+const same = (s: string) => s;
+function Spot({ x, l, pend }: { x: It; l: string; pend?: boolean }) {
   const img = art(x.k);
-  const e = x.e;
+  const g = !x.e?.f && pend && x.lv;
+  const e = g ? GHOST[x.k as Other] : x.e;
+  const w = g ? ghost : same;
   return (
-    <a class="sp" href={x.href} style={`--gc:${G[x.k][0]}`} data-g={x.k}>
+    <a class="sp" href={x.href} style={`--gc:${G[x.k]}`} data-g={x.k}>
       {img && <img class="art" src={img} alt="" />}
       <div>
         <div class="k">
           <i />
           {t("land.spLatest")} · {name(x.k)} · {ago(x.ts, l)}
         </div>
-        <h3>
-          {x.k === "lol" ? "League" : G[x.k][1]} {x.t}
-        </h3>
+        <h3>{t("land.spHead", { g: short(x.k), t: x.t })}</h3>
         <p>{x.s}</p>
         {e?.f ? (
-          <div class="st">
+          // keyed, so the real stats replace the ghost ones (and fade in) rather than fill them
+          <div class={g ? "st pend" : "st"} key={g ? "pend" : "st"}>
             <div>
-              <b>{num(e.f, l)}</b>
-              {t("land.spFiles")}
+              <b>{w(num(e.f, l))}</b>
+              {w(tn("land.spFilesN", e.f))}
             </div>
             {!!e.b && (
               <div>
-                <b>{size(e.b, l)}</b>
-                {t("land.spBytes")}
+                <b>{w(size(e.b, l))}</b>
+                {w(t("land.spBytes"))}
               </div>
             )}
             <div>
-              <b>{num(e.i || 0, l)}</b>
-              {t("land.spImages")}
+              <b>{w(num(e.i || 0, l))}</b>
+              {w(tn("land.spImagesN", e.i || 0))}
             </div>
             {e.d && (
               <div>
-                <b>{took(e.d)}</b>
-                {t("land.spTook")}
+                <b>{w(took(e.d, l))}</b>
+                {w(t("land.spTook"))}
               </div>
             )}
           </div>
@@ -236,13 +340,15 @@ function dayOf(ts: number, l: string) {
   });
 }
 
-function Feed({ g, l }: { g: Digest; l: string }) {
+function Feed({ g, l, wait }: { g: Digest; l: string; wait?: boolean }) {
   const [more, setMore] = useState(false);
   const all = items(g, l);
-  const [top, ...rest] = all.filter((x) => more || !x.old);
+  // the spotlight: the newest update that is not a backfill
+  const top = all.find((x) => !x.bf);
+  const rest = all.filter((x) => x !== top && (more || !x.old));
   const rows = [];
   let last = "";
-  for (const x of rest.slice(0, more ? 40 : 8)) {
+  for (const x of rest.slice(0, more ? 60 : 8)) {
     const day = dayOf(x.ts, l);
     if (day !== last) {
       rows.push(
@@ -254,13 +360,15 @@ function Feed({ g, l }: { g: Digest; l: string }) {
       );
       last = day;
     }
-    const sub = [x.s, exLine(x.e, l)].filter(Boolean).join(" · ");
+    const sub = [x.s, exLine(x.e)].filter(Boolean).join(" · ");
+    // an update's build and counts to come (League's lines have neither)
+    const gx = wait && x.lv ? GHOST[x.k as Other] : undefined;
     const src = badge(x.k);
     rows.push(
       <a
         class="fi"
         href={x.href}
-        style={`--gc:${G[x.k][0]}`}
+        style={`--gc:${G[x.k]}`}
         data-g={x.k}
         key={x.href + x.ts}
       >
@@ -276,19 +384,31 @@ function Feed({ g, l }: { g: Digest; l: string }) {
             {x.t}
             {Date.now() - x.ts < DAY && <em>{t("land.fNew")}</em>}
           </b>
-          <span class="fm">{sub}</span>
+          <span class="fm">
+            {sub}
+            {gx && (
+              <>
+                {" · "}
+                {ghost(
+                  [gx.n && t("land.fBuild", { b: gx.n }), exLine(gx)]
+                    .filter(Boolean)
+                    .join(" · "),
+                )}
+              </>
+            )}
+          </span>
           {!!x.hl?.[0].length && <Champs hl={x.hl} />}
         </span>
         <span class="gt">
           {src && <img src={src} alt="" />}
-          {G[x.k][1]}
+          {short(x.k)}
         </span>
       </a>,
     );
   }
   return (
     <div>
-      {top && <Spot x={top} l={l} />}
+      {top && <Spot x={top} l={l} pend={wait} />}
       <div class="tl">{rows}</div>
       {all.some((x) => x.old) && (
         <button type="button" class="more" onClick={() => setMore(!more)}>
@@ -309,8 +429,18 @@ interface M {
   avg?: number;
   sd?: number;
   next?: number;
+  /** older patches without a release date exist: it is not the only one */
+  und?: boolean;
+  /** dated, but too few gaps yet for a pace */
+  few?: boolean;
 }
-function model(k: GK, ps: [string, number][]): M {
+/** pb: the version on PBE, which is the next one when it is newer than the live patch */
+function model(
+  k: GK,
+  ps: [string, number, ...unknown[]][],
+  pb?: string,
+  und?: boolean,
+): M {
   if (!ps.length) return { k, n: 0 };
   const [cur, since] = ps[0];
   const m: M = {
@@ -318,12 +448,19 @@ function model(k: GK, ps: [string, number][]): M {
     n: ps.length,
     cur,
     since,
-    nv: cur.replace(/\d+$/, (x) => `${+x + 1}`),
+    nv: pb && cmp(pb, cur) > 0 ? pb : cur.replace(/\d+$/, (x) => `${+x + 1}`),
+    und,
   };
-  const gaps = ps
+  const raw = ps
     .slice(1, KEEP + 1)
-    .map(([, ts], i) => [(ps[i][1] - ts) / DAY, DECAY ** i]);
-  if (!gaps.length) return m;
+    .map(([, ts], i) => (ps[i][1] - ts) / DAY)
+    .filter((v) => v > 0);
+  // a gap over three times the usual is a hole in the history (versions not exported), not a pace
+  const med = [...raw].sort((a, b) => a - b)[raw.length >> 1];
+  const gaps = raw
+    .filter((v) => v <= 3 * med)
+    .map((v, i) => [v, DECAY ** i] as const);
+  if (gaps.length < MIN) return { ...m, few: gaps.length > 0 };
   const w = gaps.reduce((s, [, x]) => s + x, 0);
   const avg = gaps.reduce((s, [v, x]) => s + v * x, 0) / w;
   const sd = Math.sqrt(
@@ -335,7 +472,7 @@ function model(k: GK, ps: [string, number][]): M {
 function Row({ m, l }: { m: M; l: string }) {
   const src = badge(m.k);
   const ic = src ? <img src={src} alt="" /> : <em />;
-  const st = `--gc:${G[m.k][0]}`;
+  const st = `--gc:${G[m.k]}`;
   const head = (cd: ComponentChildren) => (
     <div class="pt">
       <b>{name(m.k)}</b>
@@ -362,9 +499,9 @@ function Row({ m, l }: { m: M; l: string }) {
           {head(t("land.noEst"))}
           <p>
             <span class="v">{m.cur}</span>{" "}
-            {t("land.npOne", {
+            {t(m.und ? "land.npUndated" : m.few ? "land.npFew" : "land.npOne", {
               t: span((Date.now() - m.since) / DAY, l),
-              g: G[m.k][1],
+              g: short(m.k),
             })}
           </p>
           <div class="track">
@@ -396,9 +533,8 @@ function Row({ m, l }: { m: M; l: string }) {
     : p;
   const dh = (
     <>
-      {Math.floor(a / DAY)}
-      <small>d</small> {Math.floor((a % DAY) / 36e5)}
-      <small>h</small>
+      {part(Math.floor(a / DAY), "day", l)}{" "}
+      {part(Math.floor((a % DAY) / 36e5), "hour", l)}
     </>
   );
   return (
@@ -415,9 +551,15 @@ function Row({ m, l }: { m: M; l: string }) {
           <span class="v">
             {m.cur} → {m.nv}
           </span>{" "}
-          {t(late ? "land.npWas" : "land.npExp", { d: date(m.next, l, W) })}
-          {!late && (m.sd || 0) >= 0.5 && `, ± ${days(m.sd || 0, l)}`} ·{" "}
-          {t("land.npEvery", { n: days(m.avg, l) })}
+          {late
+            ? t("land.npWas", { d: date(m.next, l, W) })
+            : (m.sd || 0) >= 0.5 && pmOk()
+              ? t("land.npExpPm", {
+                  d: date(m.next, l, W),
+                  pm: days(m.sd || 0, l),
+                })
+              : t("land.npExp", { d: date(m.next, l, W) })}{" "}
+          · {t("land.npEvery", { n: days(m.avg, l) })}
         </p>
         <div class="track">
           <i style={`width:${e}%`} />
@@ -454,40 +596,224 @@ function Row({ m, l }: { m: M; l: string }) {
   );
 }
 
-function Next({ g, l }: { g: Digest; l: string }) {
-  const hm = g.hm;
-  if (!hm) return <div class="np" />;
+/* ---------- placeholders while the digest loads: the same boxes, so nothing moves when it lands ---------- */
+const bar = (w: number) => <span class="skl" style={`width:${w}%`} />;
+/** what each game's row says before home's data, as ghost words: today's version lengths (digits are
+ *  tabular, so only how many there are matters) */
+const NV: Record<GK, string> = {
+  lol: "88.88",
+  tft: "88.8",
+  val: "88.88",
+  "2xko": "8.8",
+  lor: "8.88",
+};
+/** each row as the real one reads today (League's estimate first, the others with one patch and no
+ *  estimate yet), its words as ghosts, so a title, sentence or end wraps where the real one will */
+const NextSk = ({ l }: { l: string }) => {
+  const now = Date.now();
+  return (
+    <div class="np sk" aria-hidden="true">
+      {(["lol", ...OTHER] as const).map((k, i) => {
+        const v = <span class="v">{i ? NV[k] : `${NV[k]} → ${NV[k]}`}</span>;
+        return (
+          <div class="pr" key={k}>
+            <em />
+            <div>
+              <div class="pt">
+                <b>{ghost(name(k))}</b>
+                <span class="cd">
+                  {ghost(
+                    i ? (
+                      t("land.noEst")
+                    ) : (
+                      <>
+                        {part(88, "day", l)} {part(88, "hour", l)}
+                      </>
+                    ),
+                  )}
+                </span>
+              </div>
+              <p>
+                {ghost(
+                  i ? (
+                    <>
+                      {v} {t("land.npOne", { t: span(0.9, l), g: short(k) })}
+                    </>
+                  ) : (
+                    <>
+                      {v}{" "}
+                      {pmOk()
+                        ? t("land.npExpPm", {
+                            d: date(now + 12 * DAY, l, W),
+                            pm: days(1.2, l),
+                          })
+                        : t("land.npExp", {
+                            d: date(now + 12 * DAY, l, W),
+                          })}{" "}
+                      · {t("land.npEvery", { n: days(14, l) })}
+                    </>
+                  ),
+                )}
+              </p>
+              <div class="track" />
+              <div class="ends">
+                <span>{ghost(`${NV[k]} · ${date(now - 2 * DAY, l, S)}`)}</span>
+                {!i && <span>{ghost("88%")}</span>}
+                <span>
+                  {ghost(
+                    `${NV[k]} · ${i ? t("land.npUnknown") : date(now + 12 * DAY, l, S)}`,
+                  )}
+                </span>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+      {/* the note is the same sentence either way, so it is there already (and wraps as it will) */}
+      <p class="how">{tn("land.npHow", KEEP)}</p>
+    </div>
+  );
+};
+/** the feed's usual shape (what it shows before "more": five days, eight updates): a day line (0)
+ *  above one or two updates, each a title bar's width and whether its subline wraps (home.css says
+ *  where): an update's with file counts (l) does on a phone and in the two columns, a shipped
+ *  patch's (m) on a small phone and in the narrower two columns */
+const FEED_SK: [number, ("l" | "m")?][] = [
+  [0],
+  [62, "l"],
+  [0],
+  [48, "l"],
+  [56, "l"],
+  [0],
+  [70],
+  [54],
+  [0],
+  [66, "m"],
+  [0],
+  [44, "m"],
+  [58, "m"],
+];
+const FeedSk = () => (
+  <div class="sk" aria-hidden="true">
+    <div class="sp" />
+    <div class="tl">
+      {FEED_SK.map(([w, wrap], i) =>
+        w ? (
+          <div class="fi" key={i}>
+            <time>{bar(80)}</time>
+            <i class="nd" />
+            <span class="fb">
+              {bar(w)}
+              {bar(w - 18)}
+              {wrap && (
+                <span class={`skl ${wrap}`} style={`width:${w - 30}%`} />
+              )}
+            </span>
+          </div>
+        ) : (
+          <div class="fi day" key={i}>
+            <span />
+            <i class="nd" />
+            <span>{bar(16)}</span>
+          </div>
+        ),
+      )}
+    </div>
+    <span class="more" />
+  </div>
+);
+
+// the sticky column takes the card's height (--ch, home.css: before any scroll, a card taller than
+// the window sticks by its bottom). Scrolling then moves its top with the page, held between
+// 76px (below the nav) and its bottom 16px above the window's, so scrolling down shows the bottom
+// and scrolling up the top: the card never stays stuck with its top under the nav
+let card: HTMLElement | undefined;
+let cardH = 0;
+let lastY = 0;
+let cardTop = Number.NaN;
+const move = () => {
+  const s = card?.parentElement;
+  if (!s) return;
+  if (Number.isNaN(cardTop))
+    cardTop = Number.parseFloat(getComputedStyle(s).top) || 76;
+  const n = Math.min(
+    76,
+    Math.max(innerHeight - cardH - 16, cardTop + lastY - scrollY),
+  );
+  lastY = scrollY;
+  if (n === cardTop) return;
+  cardTop = n;
+  s.style.top = `${n}px`;
+};
+const stick = (e: HTMLElement | null) => {
+  const c = e?.parentElement;
+  if (!e || !c || e === card) return;
+  if (!card) {
+    lastY = scrollY;
+    addEventListener("scroll", move, { passive: true });
+    addEventListener("resize", move);
+  }
+  card = e;
+  cardTop = Number.NaN;
+  new ResizeObserver(() => {
+    if (e !== card) return;
+    cardH = e.offsetHeight;
+    c.style.setProperty("--ch", `${cardH}px`);
+    move();
+  }).observe(e);
+};
+
+function Next({ g, l, wait }: { g?: Digest; l: string; wait?: boolean }) {
+  const hm = g?.hm;
+  // home's data comes after the patch lists (fetchDigest's early draw): placeholders until then
+  if (!g || !hm) return !g || wait ? <NextSk l={l} /> : <div class="np" />;
   // League folders before 10.1 carry the date of a 2019 bulk import, not when they shipped
   const ms = [
     model(
       "lol",
       g.p.filter(([v]) => cmp(v, "10.1") >= 0),
+      g.pv && patchOf("lol", g.pv),
     ),
-    ...OTHER.map((k) => model(k, hm.h[k] || [])),
+    ...OTHER.map((k) => {
+      const y = g.y?.[k];
+      return model(k, y?.h || [], y?.pb && patchOf(k, y.pb[0]), !!y?.u.length);
+    }),
   ];
   const rank = (m: M) => m.next || (m.n ? 9e15 : 9e16);
   return (
-    <div class="np">
+    <div class="np" ref={stick}>
       {ms
         .sort((a, b) => rank(a) - rank(b))
         .map((m) => (
           <Row m={m} l={l} key={m.k} />
         ))}
-      <p class="how">{t("land.npHow", { n: KEEP })}</p>
+      <p class="how">{tn("land.npHow", KEEP)}</p>
     </div>
   );
 }
 
-export function Home({ g, CD }: { g: Digest; CD: CDGlobal }) {
+/** g missing: all placeholders; wait: g has no home data yet (still loading); fin: placeholders
+ *  were on screen, so what replaces them fades in */
+export function Home({
+  g,
+  CD,
+  wait,
+  fin,
+}: {
+  g?: Digest;
+  CD: CDGlobal;
+  wait?: boolean;
+  fin?: boolean;
+}) {
   const l = CD.lang;
   return (
-    <section class="ru">
+    <section class={fin ? "ru fin" : "ru"} aria-busy={!g || !!wait}>
       <div>
         <div class="hd">
           <h2>{t("land.recent")}</h2>
           <p class="lead">{t("land.recentLead")}</p>
         </div>
-        <Feed g={g} l={l} />
+        {g ? <Feed g={g} l={l} wait={wait} /> : <FeedSk />}
       </div>
       <aside>
         <div class="hd">
@@ -495,7 +821,7 @@ export function Home({ g, CD }: { g: Digest; CD: CDGlobal }) {
           <p class="lead">{t("land.nextLead")}</p>
         </div>
         <div>
-          <Next g={g} l={l} />
+          <Next g={g} l={l} wait={wait} />
         </div>
       </aside>
     </section>

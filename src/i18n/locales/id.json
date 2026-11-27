@@ -1,0 +1,550 @@
+{
+  "hero": {
+    "headline": "Menimbun data dari\nRiot Games sejak 2017",
+    "hub": "Semua file dari setiap patch game Riot yang bisa kami baca, sudah diekstrak, dikonversi, dan punya tautan sendiri.",
+    "lol": "Semua file dari setiap patch League, sudah diekstrak, dikonversi, dan punya tautan sendiri.",
+    "tft": "Semua file dari klien khusus TFT, sudah diekstrak dan punya tautan sendiri.",
+    "val": "Semua file dari klien VALORANT, sudah diekstrak dan punya tautan sendiri.",
+    "2xko": "Semua file dari klien 2XKO, sudah diekstrak dan punya tautan sendiri.",
+    "lor": "Semua file dari klien Legends of Runeterra, sudah diekstrak dan punya tautan sendiri.",
+    "follow": "Ikuti di GitHub",
+    "discord": "Gabung ke Discord",
+    "until": "Sementara itu:",
+    "tftOld": "File TFT dari klien League"
+  },
+  "navbar": {
+    "home": "Beranda",
+    "projects": "Proyek",
+    "links": "Tautan",
+    "projectsMenu": {
+      "raw": {
+        "title": "RAW",
+        "description": "Semua aset mentah yang diekstrak dari LCU dan klien game League of Legends"
+      },
+      "cdn": {
+        "title": "CDN",
+        "description": "CDN yang menyajikan data statis dan aset Riot lewat URL yang pendek dan stabil"
+      },
+      "universe": {
+        "title": "Universe",
+        "description": "Halaman event dan aset Riot, diarsipkan per tahun"
+      },
+      "binViewer": {
+        "title": ".BIN Viewer",
+        "description": "Alat untuk mencari, melihat, dan membaca file .bin Riot"
+      },
+      "cdtb": {
+        "title": "CDTB",
+        "description": "Kumpulan alat untuk mengolah file game dan mengekspor file dari Riot Games"
+      },
+      "hashes": {
+        "title": "Hash",
+        "description": "Repositori berisi semua hash file Riot Games yang sudah diketahui"
+      }
+    },
+    "linksMenu": {
+      "awesomeList": {
+        "title": "Awesome List",
+        "description": "Daftar proyek dan alat yang bisa dipakai dengan API League of Legends"
+      },
+      "github": {
+        "title": "GitHub",
+        "description": "Halaman GitHub kami, berisi semua repo dan alat kami"
+      },
+      "docs": {
+        "title": "Dokumentasi",
+        "description": "Dokumentasi tentang data game Riot dan alat-alat terkait"
+      },
+      "blog": {
+        "title": "Blog",
+        "description": "Blog kami tentang kabar terbaru CommunityDragon"
+      },
+      "discord": {
+        "title": "Discord",
+        "description": "Server Discord komunitas kami. Silakan bergabung untuk berdiskusi dan bertanya"
+      },
+      "patreon": {
+        "title": "Patreon",
+        "description": "Patreon kami, kalau kamu ingin mendukung kami. Bantuan sekecil apa pun sangat berarti"
+      }
+    },
+    "supportUs": "Dukung kami",
+    "menu": "Menu",
+    "closeMenu": "Tutup menu",
+    "thisPage": "Halaman ini"
+  },
+  "search": {
+    "label": "Cari",
+    "loading": "Memuat…",
+    "game": "Cari file LoL, mis. ahri.bin",
+    "in": "Cari di {scope}",
+    "ctrlK": "Ctrl K",
+    "loadFail": "Pencarian gagal dimuat. Periksa koneksimu, lalu coba lagi."
+  },
+  "fileExplorer": {
+    "name": "Nama",
+    "size": "Ukuran",
+    "modified": "Diubah"
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "language": {
+      "title": "Bahasa"
+    },
+    "saved": "Disimpan di browser ini. Perubahan langsung diterapkan.",
+    "theme": "Tema",
+    "density": "Kepadatan baris",
+    "comfortable": "Nyaman",
+    "compact": "Ringkas",
+    "art": "Gambar header",
+    "artDesc": "Tampilkan gambar di belakang header.",
+    "close": "Tutup pengaturan",
+    "reset": "Kembalikan ke default",
+    "reload": "Halaman akan dimuat ulang untuk mengganti bahasa."
+  },
+  "games": {
+    "lol": "League of Legends",
+    "tft": "Teamfight Tactics",
+    "val": "VALORANT",
+    "2xko": "2XKO",
+    "lor": "Legends of Runeterra",
+    "live": "Live",
+    "soon": "Segera hadir",
+    "label": "Game",
+    "onPbe": "di PBE",
+    "liveTile": "Live",
+    "tftLol": "Di klien League",
+    "lolShort": "LoL",
+    "tftShort": "TFT",
+    "valShort": "VALORANT",
+    "2xkoShort": "2XKO",
+    "lorShort": "LoR"
+  },
+  "list": {
+    "parent": "Folder induk",
+    "filter": "Filter folder ini",
+    "nFolders": {
+      "other": "{n} folder"
+    },
+    "nFiles": {
+      "other": "{n} file"
+    },
+    "both": "{a}, {b}",
+    "of": "{n} dari {total}",
+    "copy": "Salin URL",
+    "openJson": "Buka sebagai JSON",
+    "copied": "Disalin",
+    "empty": "Tidak ada yang cocok di folder ini.",
+    "root": "Semua patch",
+    "path": "Jalur",
+    "units": {
+      "B": "B",
+      "KiB": "KiB",
+      "MiB": "MiB",
+      "GiB": "GiB",
+      "TiB": "TiB"
+    }
+  },
+  "home": {
+    "channels": "Channel",
+    "files": "Semua folder"
+  },
+  "land": {
+    "popular": "File populer",
+    "recent": "Pembaruan terbaru",
+    "recentLead": "Patch baru, build PBE, dan pembaruan klien untuk League of Legends, Teamfight Tactics, VALORANT, 2XKO, dan Legends of Runeterra, dari yang terbaru.",
+    "updated": "Diperbarui {ago}",
+    "fPbe": "PBE diperbarui",
+    "fLive": "{v} kini live",
+    "fOld": "{v} dirilis",
+    "fOldMeta": "Dibekukan sejak {next} rilis · live selama {n}",
+    "fAdded": "{v} ditambahkan",
+    "fAddedN": {
+      "other": "{n} patch lama, diekspor belakangan · tanggal rilis tidak diketahui"
+    },
+    "season": "Season {n}",
+    "earlier": "Season sebelumnya",
+    "earlierV": "Versi sebelumnya",
+    "noDate": "tanggal tidak diketahui",
+    "patches": {
+      "other": "{n} patch"
+    },
+    "checkedAgo": "Pengecekan terakhir untuk patch baru dilakukan {ago}.",
+    "opened": "Baru dibuka",
+    "recentNone": "Folder yang kamu buka akan muncul di sini.",
+    "pinsNone": "Sematkan file atau folder dari panel detailnya agar tersimpan di sini.",
+    "yours": "Pintasanmu",
+    "gChamps": "Champion dan skin",
+    "gItems": "Item, rune, dan spell",
+    "gProfile": "Profil dan koleksi",
+    "gModes": "Peta dan mode",
+    "gTft": "Teamfight Tactics",
+    "gText": "Teks, suara, dan daftar file",
+    "versions": "Versi",
+    "liveOnly": "Hanya klien live yang diekspor, jadi tidak ada channel server uji.",
+    "noExport": "Belum ada yang diekspor. Versi pertama akan muncul di sini setelah dipublikasikan.",
+    "notYet": "Belum dipublikasikan",
+    "gAgents": "Agen",
+    "gWeapons": "Senjata dan skin",
+    "gFiles": "Teks dan daftar file",
+    "gFighters": "Champion dan jurus",
+    "gStages": "Stage dan mode",
+    "gLooks": "Avatar, Store, dan menu",
+    "gCards": "Kartu dan gambar kartu",
+    "gBoards": "Board dan kosmetik",
+    "gWorld": "Region dan cerita",
+    "gSet": "Set {n}",
+    "gCosmetics": "Tactician dan emote",
+    "gUi": "Antarmuka",
+    "gLolTft": "Data TFT di klien League",
+    "fBuild": "build {b}",
+    "fUpd": "{v} diperbarui",
+    "fCount": "{f} · {i}",
+    "nImages": {
+      "other": "{n} gambar"
+    },
+    "fNew": "Baru",
+    "newChamps": "Baru",
+    "spLatest": "Terbaru",
+    "spFilesN": {
+      "other": "file"
+    },
+    "spBytes": "diekstrak",
+    "spImagesN": {
+      "other": "gambar dikonversi"
+    },
+    "spTook": "waktu ekspor",
+    "spOpen": "Buka file",
+    "today": "Hari ini",
+    "yesterday": "Kemarin",
+    "thisWeek": "Minggu ini",
+    "more": "Lihat patch lama",
+    "less": "Sembunyikan",
+    "next": "Patch berikutnya",
+    "nextLead": "Perkiraan kapan setiap game diperbarui lagi, dihitung dari berapa lama patch-patch terakhirnya bertahan live.",
+    "noEst": "Belum ada perkiraan",
+    "npNone": "Belum ada patch yang tersimpan. Hitung mundur dimulai setelah patch keempat.",
+    "npOne": "sudah live selama {t} · satu-satunya patch {g} sejauh ini",
+    "npUndated": "sudah live selama {t} · patch {g} yang lebih lama tidak punya tanggal rilis",
+    "npFew": "sudah live selama {t} · patch {g} masih terlalu sedikit untuk diperkirakan",
+    "npUnknown": "belum diketahui",
+    "npLate": "terlambat",
+    "npWas": "semula diperkirakan {d}",
+    "npExp": "diperkirakan {d}",
+    "npExpPm": "diperkirakan {d}, ± {pm}",
+    "npEvery": "patch tiap ~{n}",
+    "npHow": {
+      "other": "Setiap perkiraan adalah rata-rata tertimbang dari jeda antara {n} patch terakhir game tersebut. Patch yang lebih baru diberi bobot lebih besar."
+    },
+    "spHead": "{g} {t}",
+    "c": {
+      "itemIcons": "icon item",
+      "augments": "augment Arena",
+      "legends": "Little Legends",
+      "portraits": "potret",
+      "killfeed": "icon killfeed",
+      "minimap": "icon minimap",
+      "guns": "senjata api",
+      "melee": "melee",
+      "buddies": "buddy senjata",
+      "finishers": "finisher",
+      "cards": "card pemain",
+      "borders": "border level",
+      "ranks": "icon rank",
+      "champions": "champion",
+      "taunts": "ejekan",
+      "expressions": "ekspresi",
+      "stages": "stage",
+      "rulesets": "aturan main",
+      "teaching": "pertarungan tutorial",
+      "avatars": "avatar",
+      "store": "Store",
+      "themes": "tema menu",
+      "cardArt": "gambar kartu",
+      "atlases": "gambar kartu per set",
+      "levelUps": "momen naik level",
+      "spells": "efek spell",
+      "boards": "board",
+      "cardBacks": "card back",
+      "guardians": "guardian",
+      "regions": "region",
+      "comics": "komik",
+      "videos": "video",
+      "localization": "lokalisasi",
+      "traits": "trait",
+      "charms": "charm",
+      "shared": "aset bersama",
+      "thumbnails": "thumbnail",
+      "emotes": "emote",
+      "profileIcons": "icon profil",
+      "playerIcons": "ikon pemain",
+      "features": "semua fitur",
+      "icons": "icon",
+      "rarity": "gem kelangkaan"
+    }
+  },
+  "tools": {
+    "bin": "BIN Viewer",
+    "binDesc": "Baca file properti .bin dan langsung lompat ke aset yang dipakainya.",
+    "cdn": "CDN",
+    "cdnDesc": "URL pendek untuk gambar champion, icon, dan data.",
+    "docs": "Dokumentasi",
+    "docsDesc": "Cara kerja folder, patch, dan nama hash.",
+    "hashes": "Hash",
+    "hashesDesc": "Bantu beri nama file yang masih berupa hash.",
+    "champion": "Champion",
+    "runes": "Rune",
+    "emblem": "Emblem ranked",
+    "tftplan": "Team Planner"
+  },
+  "footer": {
+    "blurb": "File dari game-game Riot, sudah diekstrak dan punya tautan sendiri sejak 2017. Dibuat dan dikelola oleh para relawan.",
+    "tools": "Alat",
+    "community": "Komunitas",
+    "legal": "CommunityDragon dibuat berdasarkan kebijakan {link} Riot Games dengan menggunakan aset milik Riot Games. Riot Games tidak mendukung ataupun mensponsori proyek ini.",
+    "legalLink": "“Legal Jibber Jabber”"
+  },
+  "notice": {
+    "title": "Pemberitahuan",
+    "text": "Server kami sudah beroperasi sangat lama dan mulai usang. Kami mendapati drive-nya mulai rusak. Kami sedang meng-upgrade hardware server, tapi ini juga menambah biaya kami.",
+    "text2": "Selama ini CommunityDragon sebagian besar kami jalankan dengan biaya sendiri. Kami akan sangat berterima kasih atas dukungan dana untuk upgrade ini.",
+    "cta": "Dukung kami di Patreon",
+    "dismiss": "Sembunyikan 2 minggu"
+  },
+  "theme": {
+    "toggle": "Ganti tema",
+    "system": "Sistem",
+    "light": "Terang",
+    "dark": "Gelap"
+  },
+  "side": {
+    "label": "Navigasi",
+    "location": "Lokasi",
+    "recent": "Baru dibuka",
+    "more": {
+      "other": "{n} lainnya"
+    }
+  },
+  "views": {
+    "bin": "Baca file properti .bin League tanpa perlu menginstal apa pun.",
+    "cdn": "URL pendek dan stabil untuk gambar champion, icon, dan data.",
+    "docs": "Cara RAW disusun dan cara membuat tautan ke file-nya.",
+    "champion": "Skin, ability, dan voice line setiap champion, dibaca dari data game patch ini.",
+    "runes": "Setiap jalur rune beserta rune-nya, dibaca dari data game patch ini.",
+    "emblem": "Emblem tier ranked di folder ini, berdampingan.",
+    "tftplan": "Rencanakan tim dari unit set ini dan lihat trait mana yang aktif."
+  },
+  "details": {
+    "folder": "Folder ini",
+    "file": "File",
+    "pin": "Sematkan",
+    "close": "Tutup panel",
+    "open": "Buka file mentah",
+    "and": "{a} dan {b}",
+    "updated": "Diperbarui {t}.",
+    "modified": "Diubah {t}.",
+    "sum": "{items}.",
+    "sumSize": "{items}, {size}.",
+    "fileSum": "{type}, {size}.",
+    "sentences": "{a} {b}",
+    "hint": "Pilih file untuk melihat pratinjaunya dan menyalin tautannya.",
+    "link": "Tautan",
+    "latest": "Selalu terbaru",
+    "patch": "Patch ini ({v})",
+    "latestHint": "Mengikuti patch terbaru, jadi file-nya bisa berubah.",
+    "patchHint": "Tetap mengarah ke versi ini meski patch berikutnya sudah rilis.",
+    "cdn": "Juga ada di CDN",
+    "details": "Detail",
+    "download": "Unduh",
+    "bin": "Buka di BIN Viewer",
+    "objectsN": {
+      "other": "objek di file properti ini"
+    },
+    "nopv": "Tidak ada pratinjau untuk jenis file ini",
+    "image": "Gambar {x}",
+    "audio": "Audio {x}",
+    "video": "Video {x}",
+    "font": "Font {x}",
+    "prop": "File properti",
+    "typed": "File {x}"
+  },
+  "grid": {
+    "view": "Tampilan",
+    "list": "Daftar",
+    "grid": "Petak",
+    "panel": "Buka/tutup panel detail",
+    "folder": "Folder"
+  },
+  "pins": {
+    "title": "Disematkan",
+    "on": "Disematkan",
+    "off": "Sematan dilepas"
+  },
+  "champion": {
+    "files": "File",
+    "err": "Gagal memuat {f} ({s}).",
+    "plain": "Buka daftar folder biasa",
+    "title": "Champion",
+    "sub": {
+      "other": "{n} champion, dibaca dari champion-summary.json"
+    },
+    "filter": "Filter champion",
+    "none": "Tidak ada champion yang cocok.",
+    "pick": "Pilih champion untuk melihat skin, ability, dan voice line-nya.",
+    "summary": "{title}. {roles}.",
+    "skins": "Skin {n} dari {total}",
+    "skinsDir": "Skin",
+    "abil": "Ability",
+    "stats": "Statistik",
+    "voice": "Suara",
+    "dmg": "Damage",
+    "tough": "Toughness",
+    "cc": "Kontrol",
+    "mob": "Mobility",
+    "util": "Utility",
+    "diff": "Kesulitan",
+    "vPick": "Pick",
+    "vBan": "Ban",
+    "vSfx": "Efek suara",
+    "play": "Putar",
+    "role": {
+      "assassin": "Assassin",
+      "fighter": "Fighter",
+      "mage": "Mage",
+      "marksman": "Marksman",
+      "support": "Support",
+      "tank": "Tank"
+    }
+  },
+  "runes": {
+    "title": "Rune",
+    "sub": "Path rune, dibaca dari perkstyles.json"
+  },
+  "emblem": {
+    "title": "Emblem ranked",
+    "sub": {
+      "other": "{n} tingkat di folder ini"
+    },
+    "wings": "Sayap animasi dari videos/ranked/",
+    "none": "Tidak ada gambar emblem di folder ini.",
+    "tier": {
+      "iron": "Iron",
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum",
+      "emerald": "Emerald",
+      "diamond": "Diamond",
+      "master": "Master",
+      "grandmaster": "Grandmaster",
+      "challenger": "Challenger"
+    }
+  },
+  "tftplan": {
+    "title": "Team Planner",
+    "sub": "Unit dan trait Set {n}, dibaca dari {f}",
+    "all": "Semua",
+    "count": "{n} / 10 unit",
+    "clear": "Hapus",
+    "full": "Satu tim maksimal 10 unit",
+    "hint": "Pilih unit untuk melihat trait mana yang aktif.",
+    "off": "Tidak aktif",
+    "gold": {
+      "other": "{n} gold"
+    },
+    "tip": "{name}, {cost}. {traits}",
+    "style": {
+      "1": "Bronze",
+      "3": "Silver",
+      "4": "Unik",
+      "5": "Gold",
+      "6": "Prismatic"
+    }
+  },
+  "palette": {
+    "label": "Cari file",
+    "placeholder": "Cari file dan folder",
+    "folder": "Folder ini",
+    "patch": "Seluruh patch",
+    "noFolder": "Folder ini tidak ada di daftar file, jadi pencarian dilakukan di seluruh patch.",
+    "prep": "Menyiapkan pencarian…",
+    "dl": "Mengunduh daftar file…",
+    "dlPct": "Mengunduh daftar file… {pct}",
+    "dlHint": "Cukup sekali per patch. Setelah itu daftarnya disimpan di perangkat ini.",
+    "dlFolder": "Hasil dari folder ini muncul begitu bagian daftarnya tiba.",
+    "partial": "Menampilkan file yang sudah terindeks",
+    "nResults": {
+      "other": "{n} hasil"
+    },
+    "nMore": {
+      "other": "{n}+ hasil"
+    },
+    "empty": "Tidak ada file yang cocok dengan “{q}”.",
+    "emptyHint": "Coba sebagian nama, jalur seperti champions/ahri, atau glob seperti *.ogg",
+    "near": "Tidak ada yang sama persis, menampilkan hasil untuk “{q}”",
+    "nearAlso": "Juga menampilkan hasil untuk “{q}”",
+    "folderHint": "Hanya folder ini yang dicari. File-nya mungkin ada di tempat lain dalam patch.",
+    "recent": "Pencarian terakhir",
+    "opened": "Baru dibuka",
+    "clear": "Hapus",
+    "more": "Lihat lainnya",
+    "copy": "Salin tautan",
+    "copied": "Tautan disalin",
+    "cancel": "Batal",
+    "retry": "Coba lagi",
+    "errOffline": "Kamu sedang offline. Pencarian perlu mengunduh daftar file sekali.",
+    "errMissing": "Patch ini tidak punya daftar file untuk dicari.",
+    "errFailed": "Gagal memuat daftar file.",
+    "kMove": "pindah",
+    "kOpen": "buka",
+    "kCopy": "salin tautan",
+    "kScope": "folder atau patch",
+    "kClose": "tutup",
+    "kTab": "Tab",
+    "kEsc": "Esc"
+  },
+  "nf": {
+    "title": "Tidak ada apa-apa di alamat ini",
+    "text": "Mungkin sudah dipindahkan, diganti namanya di patch berikutnya, atau memang tidak pernah ada. Folder terdekat yang ada cuma sejauh satu klik.",
+    "up": "Folder terdekat",
+    "search": "Cari {name}",
+    "address": "Alamat yang diminta"
+  },
+  "seo": {
+    "home": "File League of Legends, TFT, VALORANT, 2XKO, dan LoR",
+    "nf": "Tidak ditemukan",
+    "cdn": "Tautan CDN",
+    "champion": "Champion",
+    "runes": "Rune",
+    "emblem": "Emblem",
+    "tftplan": "Data Set TFT",
+    "gameLive": "{g} Live",
+    "gameCh": "{g} {ch}",
+    "dirCh": "{dir} ({ch})",
+    "inLatest": "{g} (terbaru)",
+    "inPbe": "{g} (PBE)",
+    "inPatch": "{g} (patch {v})",
+    "dHome": "Semua file dari setiap patch League of Legends, Teamfight Tactics, VALORANT, 2XKO, dan Legends of Runeterra, diekstrak dari klien game, dikonversi ke format terbuka, dan bisa ditautkan.",
+    "dSoon": "File {g} akan hadir di CommunityDragon, dengan folder dan tautan yang sama seperti League of Legends.",
+    "dRoot": "Semua file {g} dari setiap patch, diekstrak dari klien game, dikonversi ke format terbuka, dan bisa ditautkan. Jelajahi patch terbaru, PBE, atau patch lama mana pun.",
+    "dGame": "Semua file di {game}, diekstrak dari klien game, dikonversi ke format terbuka, dan bisa ditautkan.",
+    "dDir": {
+      "other": "{dir} di {game}: {n} file dan folder, diekstrak dari klien game, dikonversi ke format terbuka, dan bisa ditautkan."
+    },
+    "dDir0": "{dir} di {game}: diekstrak dari klien game, dikonversi ke format terbuka, dan bisa ditautkan.",
+    "dPath": {
+      "other": "{dir}: {n} file dan folder, diekstrak dari klien game, dikonversi ke format terbuka, dan bisa ditautkan."
+    },
+    "dPath0": "{dir}: diekstrak dari klien game, dikonversi ke format terbuka, dan bisa ditautkan.",
+    "dBin": "{file} di {game}. Baca file properti .bin League di browser dan langsung buka aset yang dipakainya.",
+    "v": {
+      "bin": "Baca file properti .bin League di browser dan langsung buka aset yang dipakainya.",
+      "cdn": "URL pendek dan tetap untuk art champion, ikon, dan data game.",
+      "docs": "Cara file mentah game disusun: folder, patch, nama hash, dan cara menautkannya.",
+      "champion": "Ability, stat, dan art setiap champion, langsung dari data game.",
+      "runes": "Setiap rune beserta ikon dan deskripsinya, langsung dari data game.",
+      "emblem": "Semua ikon emblem di folder ini, siap dipratinjau dan ditautkan.",
+      "tftplan": "Champion, trait, dan item Teamfight Tactics dari data game."
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "copyLink": "Sao chép liên kết trình xem",
+  "openJson": "Mở .bin.json",
+  "find": "Tìm trong tệp, vd. BaseDamage",
+  "of": {
+    "other": "{n} trong số {total} đối tượng"
+  },
+  "obj": {
+    "other": "{n} đối tượng"
+  },
+  "format": "Định dạng",
+  "tree": "Cây",
+  "json": "JSON",
+  "expand": "Mở rộng tất cả",
+  "collapse": "Thu gọn tất cả",
+  "none": "Không có đối tượng nào chứa “{q}”.",
+  "file": "Tệp",
+  "byType": "Đối tượng theo kiểu",
+  "all": "Mọi kiểu",
+  "object": "Đối tượng",
+  "copyPath": "Sao chép đường dẫn đối tượng",
+  "path": "Đường dẫn",
+  "fields": {
+    "other": "{type} có {n} trường."
+  },
+  "fieldsNoType": {
+    "other": "Đối tượng có {n} trường."
+  },
+  "assets": "Tài nguyên được dùng",
+  "hint": "Đường dẫn tài nguyên trong tệp trỏ đến texture .dds. RAW cung cấp chúng dưới dạng .png, nên liên kết dẫn đến tệp đã chuyển đổi.",
+  "thisFile": "Tệp này",
+  "objects": "Đối tượng",
+  "inTypes": {
+    "other": "{n}, thuộc {t} kiểu"
+  },
+  "unnamed": "Chưa có tên",
+  "hashed": {
+    "other": "{n} đối tượng vẫn mang tên dạng hash"
+  },
+  "links": "Liên kết đến",
+  "noLinks": "Không có tệp .bin nào khác",
+  "linksN": {
+    "other": "{n} tệp .bin khác"
+  },
+  "list": {
+    "other": "danh sách, {n} mục"
+  },
+  "map": "ánh xạ",
+  "more": {
+    "other": "Hiện thêm {n}"
+  },
+  "hash": "Chưa rõ tên",
+  "opens": "Mở {p}",
+  "loading": "Đang đọc {f}…",
+  "missing": "Không có .bin.json nào được xuất cho {f}.",
+  "failed": "Không đọc được {f}.",
+  "download": "Tải xuống {f}",
+  "cut": "Đang hiện {n} KB đầu tiên. Mở .bin.json để xem phần còn lại."
+}

@@ -67,3 +67,11 @@
   .picks .lb{flex-direction:column;gap:2px}
   .picks .lb small{text-align:left}
 }
+/* touch: the URL's pickers are inline-block buttons as tall as the line (32px on a roomier line) and
+   reach 6px past it (4px into the slashes) to tap (the URL box gets that room inside its scroll edge); copy and open are 44px */
+@media (pointer:coarse){
+  .urlbar .u{line-height:32px;padding-block:6px;margin-block:-6px}
+  .urlbar .uv{position:relative}
+  .urlbar .uv::after{content:"";position:absolute;inset:-6px -4px}
+  .urlbar .acts .btn{height:44px}
+}

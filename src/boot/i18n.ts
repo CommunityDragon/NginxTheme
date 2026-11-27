@@ -15,6 +15,14 @@ const d = document;
 const h = d.documentElement;
 const CD = window.CD;
 CD.L = L;
+// the menus' descriptions are in the lazy dictionary (CD.X): hidden until core merges it (islands.ts)
+h.classList.add("xl");
+// this language's rules from src/i18n/lang.css (fonts, tracking, the .xl rule), the build puts them
+// under "~css"; added before <body> is parsed, so the first paint already has them
+if (L["~css"])
+  d.head.append(
+    Object.assign(d.createElement("style"), { textContent: L["~css"] }),
+  );
 
 // labels nginx renders itself (parent row, column heads) are replaced through CSS content: var(--t-*)
 const vars: Record<string, string> = {
@@ -26,9 +34,25 @@ const vars: Record<string, string> = {
 for (const k in vars)
   if (L[vars[k]]) h.style.setProperty(`--t-${k}`, JSON.stringify(L[vars[k]]));
 
+// A string may hold {name} for a child element marked data-p=name (a link inside a sentence), so the
+// sentence is translated whole and the element moves to wherever the language puts it. A missing
+// child (the parser hasn't reached it yet) is left out until walk() sees it arrive.
 const fix = (el: Element) => {
-  const k = el.getAttribute("data-i");
-  if (k && L[k] && el.textContent !== L[k]) el.textContent = L[k];
+  const s = L[el.getAttribute("data-i") as string];
+  if (s) {
+    const w = s
+      .split(/\{(\w+)\}/)
+      .map((x, i) => (i % 2 ? el.querySelector(`:scope>[data-p=${x}]`) : x))
+      .filter(Boolean) as (string | Element)[];
+    const c = el.childNodes;
+    if (
+      w.length !== c.length ||
+      w.some((x, i) =>
+        typeof x === "string" ? c[i].nodeValue !== x : c[i] !== x,
+      )
+    )
+      el.replaceChildren(...w);
+  }
   const a = el.getAttribute("data-ia");
   if (a)
     for (const p of a.split(";")) {
@@ -48,6 +72,7 @@ const walk = (n: Node) => {
   const e = n as Element;
   if (e.id === "path") mo.disconnect();
   if (e.hasAttribute("data-i") || e.hasAttribute("data-ia")) fix(e);
+  if (e.hasAttribute("data-p") && e.parentElement) fix(e.parentElement);
   if (e.firstElementChild) sweep(e);
 };
 const mo = new MutationObserver((rs) => {

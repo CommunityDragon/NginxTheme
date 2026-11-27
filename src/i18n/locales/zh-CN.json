@@ -1,0 +1,550 @@
+{
+  "hero": {
+    "headline": "自2017年起\n持续收集 Riot Games 游戏数据",
+    "hub": "我们能读取的每款 Riot 游戏，每个版本的全部文件，均已解包、转换，并可直接链接。",
+    "lol": "英雄联盟每个版本的全部文件，均已解包、转换，并可直接链接。",
+    "tft": "云顶之弈独立客户端的全部文件，均已解包，并可直接链接。",
+    "val": "VALORANT 客户端的全部文件，均已解包，并可直接链接。",
+    "2xko": "2XKO 客户端的全部文件，均已解包，并可直接链接。",
+    "lor": "《英雄联盟：符文之地》客户端的全部文件，均已解包，并可直接链接。",
+    "follow": "在 GitHub 上关注",
+    "discord": "加入 Discord",
+    "until": "在此之前：",
+    "tftOld": "英雄联盟客户端中的云顶之弈文件"
+  },
+  "navbar": {
+    "home": "首页",
+    "projects": "项目",
+    "links": "链接",
+    "projectsMenu": {
+      "raw": {
+        "title": "RAW",
+        "description": "从英雄联盟客户端（LCU）和游戏本体中提取的全部原始资源"
+      },
+      "cdn": {
+        "title": "CDN",
+        "description": "通过简短、稳定的网址提供 Riot 静态数据和资源的 CDN"
+      },
+      "universe": {
+        "title": "Universe",
+        "description": "按年份归档的 Riot 活动页面及其资源"
+      },
+      "binViewer": {
+        "title": ".BIN Viewer",
+        "description": "用于查找、查看和读取 Riot .bin 文件的工具"
+      },
+      "cdtb": {
+        "title": "CDTB",
+        "description": "用于处理游戏文件、导出 Riot Games 文件的工具箱"
+      },
+      "hashes": {
+        "title": "哈希",
+        "description": "收录 Riot Games 全部已知文件哈希的仓库"
+      }
+    },
+    "linksMenu": {
+      "awesomeList": {
+        "title": "Awesome List",
+        "description": "可配合英雄联盟 API 使用的工具和资源列表"
+      },
+      "github": {
+        "title": "GitHub",
+        "description": "我们的 GitHub 主页，汇集了所有仓库和工具"
+      },
+      "docs": {
+        "title": "文档",
+        "description": "关于 Riot 游戏数据及相关工具的文档"
+      },
+      "blog": {
+        "title": "博客",
+        "description": "发布 CommunityDragon 最新动态的博客"
+      },
+      "discord": {
+        "title": "Discord",
+        "description": "我们社区的 Discord 群组，欢迎加入讨论和提问"
+      },
+      "patreon": {
+        "title": "Patreon",
+        "description": "如果你想支持我们，欢迎前往我们的 Patreon。感谢你的每一份帮助"
+      }
+    },
+    "supportUs": "支持我们",
+    "menu": "菜单",
+    "closeMenu": "关闭菜单",
+    "thisPage": "本页"
+  },
+  "search": {
+    "label": "搜索",
+    "loading": "正在加载…",
+    "game": "搜索英雄联盟文件，例如 ahri.bin",
+    "in": "在 {scope} 中搜索",
+    "ctrlK": "Ctrl K",
+    "loadFail": "搜索加载失败。请检查网络连接后重试。"
+  },
+  "fileExplorer": {
+    "name": "名称",
+    "size": "大小",
+    "modified": "修改时间"
+  },
+  "settings": {
+    "title": "设置",
+    "language": {
+      "title": "语言"
+    },
+    "saved": "设置保存在此浏览器中，更改即时生效。",
+    "theme": "主题",
+    "density": "显示密度",
+    "comfortable": "舒适",
+    "compact": "紧凑",
+    "art": "顶部插画",
+    "artDesc": "在页面顶部背景中显示插画。",
+    "close": "关闭设置",
+    "reset": "恢复默认设置",
+    "reload": "切换语言后页面将重新加载。"
+  },
+  "games": {
+    "lol": "英雄联盟",
+    "tft": "云顶之弈",
+    "val": "VALORANT",
+    "2xko": "2XKO",
+    "lor": "英雄联盟：符文之地",
+    "live": "正式服",
+    "soon": "即将推出",
+    "label": "游戏",
+    "onPbe": "PBE",
+    "liveTile": "正式服",
+    "tftLol": "英雄联盟客户端内",
+    "lolShort": "英雄联盟",
+    "tftShort": "云顶之弈",
+    "valShort": "VALORANT",
+    "2xkoShort": "2XKO",
+    "lorShort": "符文之地"
+  },
+  "list": {
+    "parent": "上级文件夹",
+    "filter": "筛选此文件夹",
+    "nFolders": {
+      "other": "{n}个文件夹"
+    },
+    "nFiles": {
+      "other": "{n}个文件"
+    },
+    "both": "{a}，{b}",
+    "of": "{n}/{total}",
+    "copy": "复制链接",
+    "openJson": "以 JSON 格式打开",
+    "copied": "已复制",
+    "empty": "此文件夹中没有匹配项。",
+    "root": "所有版本",
+    "path": "路径",
+    "units": {
+      "B": "B",
+      "KiB": "KiB",
+      "MiB": "MiB",
+      "GiB": "GiB",
+      "TiB": "TiB"
+    }
+  },
+  "home": {
+    "channels": "版本通道",
+    "files": "所有文件夹"
+  },
+  "land": {
+    "popular": "热门文件",
+    "recent": "最近更新",
+    "recentLead": "英雄联盟、云顶之弈、VALORANT、2XKO 和《英雄联盟：符文之地》的新版本、PBE 构建和客户端更新，按时间从新到旧排列。",
+    "updated": "{ago}更新",
+    "fPbe": "PBE 已更新",
+    "fLive": "{v}版本已上线",
+    "fOld": "{v}版本已发布",
+    "fOldMeta": "{next}版本发布后冻结 · 共上线{n}",
+    "fAdded": "新增{v}",
+    "fAddedN": {
+      "other": "{n}个旧版本，后来导出 · 发布日期未知"
+    },
+    "season": "第{n}赛季",
+    "earlier": "更早的赛季",
+    "earlierV": "更早版本",
+    "noDate": "日期未知",
+    "patches": {
+      "other": "{n}个版本"
+    },
+    "checkedAgo": "更新程序上次检查新版本是在{ago}。",
+    "opened": "最近打开",
+    "recentNone": "你打开过的文件夹会显示在这里。",
+    "pinsNone": "在文件或文件夹的详细信息面板中将其固定，即可保留在这里。",
+    "yours": "你的快捷方式",
+    "gChamps": "英雄和皮肤",
+    "gItems": "装备、符文和召唤师技能",
+    "gProfile": "生涯和收藏",
+    "gModes": "地图和模式",
+    "gTft": "云顶之弈",
+    "gText": "文本、语音和文件列表",
+    "versions": "版本",
+    "liveOnly": "只导出了正式服客户端，因此没有测试服通道。",
+    "noExport": "尚未导出任何内容。首个版本发布后会显示在这里。",
+    "notYet": "尚未发布",
+    "gAgents": "特工",
+    "gWeapons": "武器和皮肤",
+    "gFiles": "文本和文件列表",
+    "gFighters": "英雄和招式",
+    "gStages": "场景和模式",
+    "gLooks": "头像、商店和菜单",
+    "gCards": "卡牌和卡图",
+    "gBoards": "牌桌和装饰",
+    "gWorld": "阵营和故事",
+    "gSet": "第{n}赛季",
+    "gCosmetics": "小小英雄和表情",
+    "gUi": "界面",
+    "gLolTft": "英雄联盟客户端中的云顶之弈数据",
+    "fBuild": "构建 {b}",
+    "fUpd": "{v}版本已更新",
+    "fCount": "{f} · {i}",
+    "nImages": {
+      "other": "{n}张图片"
+    },
+    "fNew": "新",
+    "newChamps": "新增",
+    "spLatest": "最新",
+    "spFilesN": {
+      "other": "文件"
+    },
+    "spBytes": "已解包",
+    "spImagesN": {
+      "other": "已转换图片"
+    },
+    "spTook": "导出用时",
+    "spOpen": "打开文件",
+    "today": "今天",
+    "yesterday": "昨天",
+    "thisWeek": "本周",
+    "more": "显示更早的版本",
+    "less": "收起",
+    "next": "下一个版本",
+    "nextLead": "根据各游戏近期版本的上线时长，推算其下一次更新的时间。",
+    "noEst": "暂无预估",
+    "npNone": "尚未存储任何版本。第四个版本出现后开始倒计时。",
+    "npOne": "已上线{t} · 目前唯一的{g}版本",
+    "npUndated": "已上线{t} · 更早的{g}版本没有发布日期",
+    "npFew": "已上线{t} · {g}版本还太少，无法预估",
+    "npUnknown": "尚不确定",
+    "npLate": "已延迟",
+    "npWas": "原预计{d}",
+    "npExp": "预计{d}",
+    "npExpPm": "预计{d}，±{pm}",
+    "npEvery": "约每{n}更新一次",
+    "npHow": {
+      "other": "每项预估均为该游戏最近{n}个版本间隔的加权平均值，越新的版本权重越高。"
+    },
+    "spHead": "{g} {t}",
+    "c": {
+      "itemIcons": "装备图标",
+      "augments": "斗魂竞技场强化符文",
+      "legends": "小小英雄",
+      "portraits": "立绘",
+      "killfeed": "击杀信息图标",
+      "minimap": "小地图图标",
+      "guns": "枪械",
+      "melee": "近战武器",
+      "buddies": "挂饰",
+      "finishers": "终结特效",
+      "cards": "卡面",
+      "borders": "等级边框",
+      "ranks": "段位图标",
+      "champions": "英雄",
+      "taunts": "嘲讽",
+      "expressions": "表情",
+      "stages": "场景",
+      "rulesets": "规则集",
+      "teaching": "教学对战",
+      "avatars": "头像",
+      "store": "商店",
+      "themes": "菜单主题",
+      "cardArt": "卡图",
+      "atlases": "按套组分类的卡图",
+      "levelUps": "升级动画",
+      "spells": "法术特效",
+      "boards": "牌桌",
+      "cardBacks": "卡背",
+      "guardians": "宠物",
+      "regions": "阵营",
+      "comics": "漫画",
+      "videos": "视频",
+      "localization": "本地化",
+      "traits": "羁绊",
+      "charms": "护符",
+      "shared": "共享",
+      "thumbnails": "缩略图",
+      "emotes": "表情",
+      "profileIcons": "召唤师图标",
+      "playerIcons": "玩家头像",
+      "features": "全部功能",
+      "icons": "图标",
+      "rarity": "稀有度宝石"
+    }
+  },
+  "tools": {
+    "bin": "BIN 查看器",
+    "binDesc": "读取 .bin 属性文件，并跳转到其引用的资源。",
+    "cdn": "CDN",
+    "cdnDesc": "英雄美术、图标和数据的短链接。",
+    "docs": "文档",
+    "docsDesc": "介绍文件夹、版本和哈希名称的工作方式。",
+    "hashes": "哈希",
+    "hashesDesc": "帮忙为仍是哈希值的文件命名。",
+    "champion": "英雄",
+    "runes": "符文",
+    "emblem": "段位徽章",
+    "tftplan": "小队规划器"
+  },
+  "footer": {
+    "blurb": "Riot 游戏的文件，自2017年起解包并提供直链。由志愿者搭建和维护。",
+    "tools": "工具",
+    "community": "社区",
+    "legal": "CommunityDragon 是根据 Riot Games 的{link}政策，使用 Riot Games 拥有的资源创建的。Riot Games 不认可也不赞助本项目。",
+    "legalLink": "“Legal Jibber Jabber”"
+  },
+  "notice": {
+    "title": "公告",
+    "text": "我们目前的服务器已经运行了很长时间，逐渐老化，硬盘也开始出现故障。我们正在升级服务器硬件，但这也会增加我们的成本。",
+    "text2": "CommunityDragon 一直主要由我们自费运营。如果你能为这次升级提供一些资金支持，我们将不胜感激。",
+    "cta": "在 Patreon 上支持我们",
+    "dismiss": "两周内不再显示"
+  },
+  "theme": {
+    "toggle": "切换主题",
+    "system": "跟随系统",
+    "light": "浅色",
+    "dark": "深色"
+  },
+  "side": {
+    "label": "导航",
+    "location": "位置",
+    "recent": "最近",
+    "more": {
+      "other": "还有{n}项"
+    }
+  },
+  "views": {
+    "bin": "无需安装任何软件，即可读取英雄联盟的 .bin 属性文件。",
+    "cdn": "英雄美术、图标和数据的简短稳定链接。",
+    "docs": "RAW 的目录结构，以及如何链接到其中的文件。",
+    "champion": "每位英雄的皮肤、技能和语音，读取自本版本的游戏数据。",
+    "runes": "所有符文系及其符文，读取自本版本的游戏数据。",
+    "emblem": "此文件夹中的段位徽章，并排展示。",
+    "tftplan": "用本赛季的弈子规划阵容，查看会激活哪些羁绊。"
+  },
+  "details": {
+    "folder": "此文件夹",
+    "file": "文件",
+    "pin": "固定",
+    "close": "关闭面板",
+    "open": "打开原始文件",
+    "and": "{a}和{b}",
+    "updated": "{t}更新。",
+    "modified": "{t}修改。",
+    "sum": "{items}。",
+    "sumSize": "{items}，{size}。",
+    "fileSum": "{type}，{size}。",
+    "sentences": "{a}{b}",
+    "hint": "选择一个文件即可预览并复制其链接。",
+    "link": "链接",
+    "latest": "始终最新",
+    "patch": "此版本（{v}）",
+    "latestHint": "跟随最新版本，因此文件可能会变化。",
+    "patchHint": "下一个版本发布后，仍指向这个确切的版本。",
+    "cdn": "CDN 上也有",
+    "details": "详细信息",
+    "download": "下载",
+    "bin": "在 BIN 查看器中打开",
+    "objectsN": {
+      "other": "此属性文件中的对象"
+    },
+    "nopv": "此文件类型无法预览",
+    "image": "{x} 图片",
+    "audio": "{x} 音频",
+    "video": "{x} 视频",
+    "font": "{x} 字体",
+    "prop": "属性文件",
+    "typed": "{x} 文件"
+  },
+  "grid": {
+    "view": "视图",
+    "list": "列表",
+    "grid": "网格",
+    "panel": "显示/隐藏详细信息面板",
+    "folder": "文件夹"
+  },
+  "pins": {
+    "title": "已固定",
+    "on": "已固定",
+    "off": "已取消固定"
+  },
+  "champion": {
+    "files": "文件",
+    "err": "无法加载 {f}（{s}）。",
+    "plain": "打开普通文件夹列表",
+    "title": "英雄",
+    "sub": {
+      "other": "{n}位英雄，读取自 champion-summary.json"
+    },
+    "filter": "筛选英雄",
+    "none": "没有匹配的英雄。",
+    "pick": "选择一位英雄，查看皮肤、技能和语音。",
+    "summary": "{title}。{roles}。",
+    "skins": "皮肤{n}/{total}",
+    "skinsDir": "皮肤",
+    "abil": "技能",
+    "stats": "属性",
+    "voice": "语音",
+    "dmg": "伤害",
+    "tough": "强韧",
+    "cc": "控制",
+    "mob": "机动",
+    "util": "功能",
+    "diff": "难度",
+    "vPick": "选用",
+    "vBan": "禁用",
+    "vSfx": "音效",
+    "play": "播放",
+    "role": {
+      "assassin": "刺客",
+      "fighter": "战士",
+      "mage": "法师",
+      "marksman": "射手",
+      "support": "辅助",
+      "tank": "坦克"
+    }
+  },
+  "runes": {
+    "title": "符文",
+    "sub": "符文系，读取自 perkstyles.json"
+  },
+  "emblem": {
+    "title": "段位徽章",
+    "sub": {
+      "other": "此文件夹中有{n}个段位"
+    },
+    "wings": "动态羽翼，来自 videos/ranked/",
+    "none": "此文件夹中没有徽章图片。",
+    "tier": {
+      "iron": "坚韧黑铁",
+      "bronze": "英勇黄铜",
+      "silver": "不屈白银",
+      "gold": "荣耀黄金",
+      "platinum": "华贵铂金",
+      "emerald": "流光翡翠",
+      "diamond": "璀璨钻石",
+      "master": "超凡大师",
+      "grandmaster": "傲世宗师",
+      "challenger": "最强王者"
+    }
+  },
+  "tftplan": {
+    "title": "小队规划器",
+    "sub": "第{n}赛季的弈子和羁绊，读取自 {f}",
+    "all": "全部",
+    "count": "弈子：{n}/10",
+    "clear": "清空",
+    "full": "一支小队最多容纳10个弈子",
+    "hint": "选择弈子，查看会激活哪些羁绊。",
+    "off": "未激活",
+    "gold": {
+      "other": "{n}费"
+    },
+    "tip": "{name}，{cost}。{traits}",
+    "style": {
+      "1": "黄铜",
+      "3": "白银",
+      "4": "唯一",
+      "5": "黄金",
+      "6": "棱彩"
+    }
+  },
+  "palette": {
+    "label": "搜索文件",
+    "placeholder": "搜索文件和文件夹",
+    "folder": "此文件夹",
+    "patch": "整个版本",
+    "noFolder": "此文件夹不在文件列表中，因此改为搜索整个版本。",
+    "prep": "正在准备搜索…",
+    "dl": "正在下载文件列表…",
+    "dlPct": "正在下载文件列表… {pct}",
+    "dlHint": "每个版本只需下载一次，之后列表会保存在此设备上。",
+    "dlFolder": "列表中此文件夹的部分一到，就会显示其中的结果。",
+    "partial": "目前仅显示已索引的文件",
+    "nResults": {
+      "other": "{n}个结果"
+    },
+    "nMore": {
+      "other": "{n}+个结果"
+    },
+    "empty": "没有与“{q}”匹配的文件。",
+    "emptyHint": "试试输入名称的一部分、champions/ahri 这样的路径，或 *.ogg 这样的通配符",
+    "near": "没有完全匹配，显示“{q}”的结果",
+    "nearAlso": "同时显示“{q}”的结果",
+    "folderHint": "只搜索了此文件夹。该文件可能在本版本的其他位置。",
+    "recent": "最近搜索",
+    "opened": "最近打开",
+    "clear": "清除",
+    "more": "显示更多",
+    "copy": "复制链接",
+    "copied": "链接已复制",
+    "cancel": "取消",
+    "retry": "重试",
+    "errOffline": "你当前处于离线状态。搜索需要先下载一次文件列表。",
+    "errMissing": "此版本没有可供搜索的文件列表。",
+    "errFailed": "无法加载文件列表。",
+    "kMove": "选择",
+    "kOpen": "打开",
+    "kCopy": "复制链接",
+    "kScope": "文件夹或版本",
+    "kClose": "关闭",
+    "kTab": "Tab",
+    "kEsc": "Esc"
+  },
+  "nf": {
+    "title": "此地址下没有内容",
+    "text": "它可能已被移动、在之后的版本中被重命名，或者从未存在过。点击一下即可前往最近一个仍存在的上级文件夹。",
+    "up": "最近的上级文件夹",
+    "search": "搜索 {name}",
+    "address": "请求的地址"
+  },
+  "seo": {
+    "home": "英雄联盟、云顶之弈、VALORANT、2XKO 和符文之地文件",
+    "nf": "未找到",
+    "cdn": "CDN 链接",
+    "champion": "英雄",
+    "runes": "符文",
+    "emblem": "段位徽章",
+    "tftplan": "云顶之弈赛季数据",
+    "gameLive": "{g} 正式服",
+    "gameCh": "{g} {ch}",
+    "dirCh": "{dir}（{ch}）",
+    "inLatest": "{g}（最新）",
+    "inPbe": "{g}（PBE）",
+    "inPatch": "{g}（版本 {v}）",
+    "dHome": "英雄联盟、云顶之弈、VALORANT、2XKO 和符文之地每个版本的每个文件，均从游戏客户端解包，转换为开放格式，并可直接链接。",
+    "dSoon": "{g} 的文件即将登陆 CommunityDragon，文件夹和链接与英雄联盟相同。",
+    "dRoot": "{g} 每个版本的每个文件，均从游戏客户端解包，转换为开放格式，并可直接链接。可浏览最新版本、PBE 或任意旧版本。",
+    "dGame": "{game} 中的每个文件，均从游戏客户端解包，转换为开放格式，并可直接链接。",
+    "dDir": {
+      "other": "{game} 中的 {dir}：{n} 个文件和文件夹，均从游戏客户端解包，转换为开放格式，并可直接链接。"
+    },
+    "dDir0": "{game} 中的 {dir}：均从游戏客户端解包，转换为开放格式，并可直接链接。",
+    "dPath": {
+      "other": "{dir}：{n} 个文件和文件夹，均从游戏客户端解包，转换为开放格式，并可直接链接。"
+    },
+    "dPath0": "{dir}：均从游戏客户端解包，转换为开放格式，并可直接链接。",
+    "dBin": "{game} 中的 {file}。在浏览器中读取英雄联盟的 .bin 属性文件，并跳转到其引用的资源。",
+    "v": {
+      "bin": "在浏览器中读取英雄联盟的 .bin 属性文件，并跳转到其引用的资源。",
+      "cdn": "英雄原画、图标和游戏数据的简短稳定 URL。",
+      "docs": "原始游戏文件的组织方式：文件夹、版本、哈希文件名，以及如何链接。",
+      "champion": "每位英雄的技能、属性和原画，直接读取自游戏数据。",
+      "runes": "每个符文的图标和描述，直接读取自游戏数据。",
+      "emblem": "此文件夹中的所有徽章图标，可预览和链接。",
+      "tftplan": "来自游戏数据的云顶之弈英雄、羁绊和装备。"
+    }
+  }
+}

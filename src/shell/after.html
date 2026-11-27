@@ -1,7 +1,7 @@
 <script>CD.e()</script>
 <p class=empty id=empty hidden data-i=list.empty>Nothing in this folder matches.</p>
 </section>
-<aside id=details aria-label=Details hidden></aside>
+<aside id=details aria-label=Details data-ia="aria-label:details.details" hidden></aside>
 </div>
 </div>
 </div>
@@ -14,12 +14,12 @@
       <p data-i=footer.blurb>Files from Riot's games, unpacked and linkable since 2017. Built and kept running by volunteers.</p>
       <div class=fbtns><a class=support href=https://www.patreon.com/communitydragon target=_blank rel=noopener data-i=navbar.supportUs>Support us</a><a class=btn href=https://discord.gg/rZQwuek data-i=hero.discord>Join the Discord</a></div>
     </div>
-    <nav class=fcol aria-label=Games data-ia="aria-label:games.label"><b data-i=games.label>Games</b>
+    <nav class="fcol fgames" aria-label=Games data-ia="aria-label:games.label"><b data-i=games.label>Games</b>
       <a href=/lol/latest/><img class=gi src=%img:badge-lol% width=20 height=20 alt="" loading=lazy><span data-i=games.lol>League of Legends</span></a>
       <a href=/tft/latest/><img class=gi src=%img:badge-tft% width=20 height=20 alt="" loading=lazy><span data-i=games.tft>Teamfight Tactics</span></a>
-      <a href=/val/latest/><img class=gi src=%img:badge-val% width=20 height=20 alt="" loading=lazy><span>VALORANT</span></a>
-      <a href=/2xko/latest/><img class=gi src=%img:badge-2xko% width=20 height=20 alt="" loading=lazy><span>2XKO</span></a>
-      <a href="/?game=lor"><img class=gi src=%img:badge-lor% width=20 height=20 alt="" loading=lazy><span data-i=games.lor>Legends of Runeterra</span><small data-i=games.soon>Coming soon</small></a>
+      <a href=/val/latest/><img class=gi src=%img:badge-val% width=20 height=20 alt="" loading=lazy><span data-i=games.val>VALORANT</span></a>
+      <a href=/2xko/latest/><img class=gi src=%img:badge-2xko% width=20 height=20 alt="" loading=lazy><span data-i=games.2xko>2XKO</span></a>
+      <a href=/lor/latest/><img class=gi src=%img:badge-lor% width=20 height=20 alt="" loading=lazy><span data-i=games.lor>Legends of Runeterra</span></a>
     </nav>
     <nav class=fcol aria-label=Tools data-ia="aria-label:footer.tools"><b data-i=footer.tools>Tools</b>
       <a href="/lol/latest/game/data/characters/ahri/?bin=ahri.bin" data-i=tools.bin>BIN viewer</a>
@@ -34,8 +34,9 @@
       <a href=https://blog.communitydragon.org data-i=navbar.linksMenu.blog.title>Blog</a>
     </nav>
   </div>
-  <div class="wrap flegal"><span data-i=footer.legal>CommunityDragon was created under Riot Games' <a href=https://www.riotgames.com/en/legal>"Legal Jibber Jabber"</a> policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</span></div>
+  <div class="wrap flegal"><p data-i=footer.legal>CommunityDragon was created under Riot Games' <a href=https://www.riotgames.com/en/legal data-p=link data-i=footer.legalLink>"Legal Jibber Jabber"</a> policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p></div>
 </footer>
+</div>
 <div id=toast role=status aria-live=polite></div>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9244612115606151" crossorigin=anonymous></script>
 </body>

@@ -1,0 +1,584 @@
+{
+  "hero": {
+    "headline": "Acumulando dados da\nRiot Games desde 2017",
+    "hub": "Todos os arquivos de todos os patches dos jogos da Riot que conseguimos ler, descompactados, convertidos e com link direto.",
+    "lol": "Todos os arquivos de todos os patches do League, descompactados, convertidos e com link direto.",
+    "tft": "Todos os arquivos do cliente próprio do TFT, descompactados e com link direto.",
+    "val": "Todos os arquivos do cliente do VALORANT, descompactados e com link direto.",
+    "2xko": "Todos os arquivos do cliente do 2XKO, descompactados e com link direto.",
+    "lor": "Todos os arquivos do cliente do Legends of Runeterra, descompactados e com link direto.",
+    "follow": "Seguir no GitHub",
+    "discord": "Entrar no Discord",
+    "until": "Até lá:",
+    "tftOld": "Arquivos do TFT no cliente do League"
+  },
+  "navbar": {
+    "home": "Início",
+    "projects": "Projetos",
+    "links": "Links",
+    "projectsMenu": {
+      "raw": {
+        "title": "RAW",
+        "description": "Todos os recursos brutos extraídos do LCU e do cliente de jogo do League of Legends"
+      },
+      "cdn": {
+        "title": "CDN",
+        "description": "Uma CDN que entrega os dados estáticos e os recursos da Riot em URLs curtas e estáveis"
+      },
+      "universe": {
+        "title": "Universe",
+        "description": "Páginas de eventos da Riot e seus recursos, arquivados por ano"
+      },
+      "binViewer": {
+        "title": ".BIN Viewer",
+        "description": "Uma ferramenta para encontrar, visualizar e ler os arquivos .bin da Riot"
+      },
+      "cdtb": {
+        "title": "CDTB",
+        "description": "Um kit de ferramentas para trabalhar com os arquivos dos jogos da Riot Games e exportá-los"
+      },
+      "hashes": {
+        "title": "Hashes",
+        "description": "Um repositório com todos os hashes de arquivos conhecidos da Riot Games"
+      }
+    },
+    "linksMenu": {
+      "awesomeList": {
+        "title": "Awesome List",
+        "description": "Uma lista de projetos que funcionam com as APIs do League of Legends"
+      },
+      "github": {
+        "title": "GitHub",
+        "description": "Nossa página no GitHub, com todos os nossos repositórios e ferramentas"
+      },
+      "docs": {
+        "title": "Documentação",
+        "description": "Guias sobre os dados dos jogos da Riot e as ferramentas relacionadas"
+      },
+      "blog": {
+        "title": "Blog",
+        "description": "Nosso blog com as novidades do CommunityDragon"
+      },
+      "discord": {
+        "title": "Discord",
+        "description": "O servidor da nossa comunidade no Discord. Fique à vontade para entrar, conversar e tirar dúvidas"
+      },
+      "patreon": {
+        "title": "Patreon",
+        "description": "Nosso Patreon, caso você queira nos apoiar. Toda ajuda é bem-vinda"
+      }
+    },
+    "supportUs": "Apoie-nos",
+    "menu": "Menu",
+    "closeMenu": "Fechar menu",
+    "thisPage": "Esta página"
+  },
+  "search": {
+    "label": "Buscar",
+    "loading": "Carregando…",
+    "game": "Buscar arquivos do LoL, ex.: ahri.bin",
+    "in": "Buscar em {scope}",
+    "ctrlK": "Ctrl K",
+    "loadFail": "Não foi possível carregar a busca. Verifique sua conexão e tente novamente."
+  },
+  "fileExplorer": {
+    "name": "Nome",
+    "size": "Tamanho",
+    "modified": "Modificado"
+  },
+  "settings": {
+    "title": "Configurações",
+    "language": {
+      "title": "Idioma"
+    },
+    "saved": "Salvas neste navegador. As mudanças são aplicadas na hora.",
+    "theme": "Tema",
+    "density": "Densidade das linhas",
+    "comfortable": "Confortável",
+    "compact": "Compacto",
+    "art": "Arte do cabeçalho",
+    "artDesc": "Mostrar a arte no fundo do cabeçalho.",
+    "close": "Fechar configurações",
+    "reset": "Restaurar padrões",
+    "reload": "A página é recarregada para trocar o idioma."
+  },
+  "games": {
+    "lol": "League of Legends",
+    "tft": "Teamfight Tactics",
+    "val": "VALORANT",
+    "2xko": "2XKO",
+    "lor": "Legends of Runeterra",
+    "live": "Atual",
+    "soon": "Em breve",
+    "label": "Jogos",
+    "onPbe": "no PBE",
+    "liveTile": "Atual",
+    "tftLol": "No cliente do League",
+    "lolShort": "LoL",
+    "tftShort": "TFT",
+    "valShort": "VALORANT",
+    "2xkoShort": "2XKO",
+    "lorShort": "LoR"
+  },
+  "list": {
+    "parent": "Pasta pai",
+    "filter": "Filtrar esta pasta",
+    "nFolders": {
+      "one": "{n} pasta",
+      "many": "{n} pastas",
+      "other": "{n} pastas"
+    },
+    "nFiles": {
+      "one": "{n} arquivo",
+      "many": "{n} arquivos",
+      "other": "{n} arquivos"
+    },
+    "both": "{a}, {b}",
+    "of": "{n} de {total}",
+    "copy": "Copiar URL",
+    "openJson": "Abrir como JSON",
+    "copied": "Copiado",
+    "empty": "Nada nesta pasta corresponde ao filtro.",
+    "root": "Todos os patches",
+    "path": "Caminho",
+    "units": {
+      "B": "B",
+      "KiB": "KiB",
+      "MiB": "MiB",
+      "GiB": "GiB",
+      "TiB": "TiB"
+    }
+  },
+  "home": {
+    "channels": "Canais",
+    "files": "Todas as pastas"
+  },
+  "land": {
+    "popular": "Arquivos populares",
+    "recent": "Atualizações recentes",
+    "recentLead": "Novos patches, versões do PBE e atualizações dos clientes de League of Legends, Teamfight Tactics, VALORANT, 2XKO e Legends of Runeterra, dos mais recentes para os mais antigos.",
+    "updated": "Atualizado: {ago}",
+    "fPbe": "PBE atualizado",
+    "fLive": "{v} está no ar",
+    "fOld": "{v} lançado",
+    "fOldMeta": "Congelado desde o lançamento do {next} · ficou no ar por {n}",
+    "fAdded": "Adicionado: {v}",
+    "fAddedN": {
+      "one": "Patch antigo, exportado depois · data de lançamento desconhecida",
+      "many": "{n} de patches antigos, exportados depois · datas de lançamento desconhecidas",
+      "other": "{n} patches antigos, exportados depois · datas de lançamento desconhecidas"
+    },
+    "season": "Temporada {n}",
+    "earlier": "Temporadas anteriores",
+    "earlierV": "Versões anteriores",
+    "noDate": "data desconhecida",
+    "patches": {
+      "one": "{n} patch",
+      "other": "{n} patches",
+      "many": "{n} patches"
+    },
+    "checkedAgo": "Última verificação de patch novo: {ago}",
+    "opened": "Abertos recentemente",
+    "recentNone": "As pastas que você abrir aparecem aqui.",
+    "pinsNone": "Fixe arquivos e pastas pelo painel de detalhes para mantê-los aqui.",
+    "yours": "Seus atalhos",
+    "gChamps": "Campeões e skins",
+    "gItems": "Itens, runas e feitiços",
+    "gProfile": "Perfil e coleção",
+    "gModes": "Mapas e modos",
+    "gTft": "Teamfight Tactics",
+    "gText": "Textos, vozes e listas de arquivos",
+    "versions": "Versões",
+    "liveOnly": "Só o cliente atual é exportado, por isso não há canal do servidor de testes.",
+    "noExport": "Nada foi exportado ainda. A primeira versão aparece aqui assim que for publicada.",
+    "notYet": "Ainda não publicado",
+    "gAgents": "Agentes",
+    "gWeapons": "Armas e skins",
+    "gFiles": "Textos e listas de arquivos",
+    "gFighters": "Campeões e golpes",
+    "gStages": "Cenários e modos",
+    "gLooks": "Avatares, loja e menus",
+    "gCards": "Cartas e ilustrações",
+    "gBoards": "Tabuleiros e itens cosméticos",
+    "gWorld": "Regiões e histórias",
+    "gSet": "Conjunto {n}",
+    "gCosmetics": "Estrategistas e emotes",
+    "gUi": "Interface",
+    "gLolTft": "Dados do TFT no cliente do League",
+    "fBuild": "compilação {b}",
+    "fUpd": "{v} atualizado",
+    "fCount": "{f} · {i}",
+    "nImages": {
+      "one": "{n} imagem",
+      "other": "{n} imagens",
+      "many": "{n} imagens"
+    },
+    "fNew": "Novo",
+    "newChamps": "Novos",
+    "spLatest": "Mais recente",
+    "spFilesN": {
+      "one": "arquivo",
+      "many": "arquivos",
+      "other": "arquivos"
+    },
+    "spBytes": "descompactados",
+    "spImagesN": {
+      "one": "imagem convertida",
+      "many": "imagens convertidas",
+      "other": "imagens convertidas"
+    },
+    "spTook": "tempo de exportação",
+    "spOpen": "Abrir arquivos",
+    "today": "Hoje",
+    "yesterday": "Ontem",
+    "thisWeek": "Esta semana",
+    "more": "Mostrar patches anteriores",
+    "less": "Mostrar menos",
+    "next": "Próximo patch",
+    "nextLead": "Quando cada jogo deve receber o próximo patch, calculado a partir de quanto tempo os patches recentes dele ficaram no ar.",
+    "noEst": "Ainda sem estimativa",
+    "npNone": "Nenhum patch armazenado ainda. A contagem regressiva começa depois do quarto.",
+    "npOne": "no ar há {t} · o único patch do {g} até agora",
+    "npUndated": "no ar há {t} · os patches anteriores do {g} não têm data de lançamento",
+    "npFew": "no ar há {t} · ainda há poucos patches do {g} para estimar",
+    "npUnknown": "ainda desconhecido",
+    "npLate": "atrasado",
+    "npWas": "estava previsto para {d}",
+    "npExp": "previsto para {d}",
+    "npExpPm": "previsto para {d}, ± {pm}",
+    "npEvery": "um patch a cada ~{n}",
+    "npHow": {
+      "one": "Cada estimativa é uma média ponderada dos intervalos com base em {n} patch recente desse jogo. Os patches mais novos pesam mais.",
+      "other": "Cada estimativa é uma média ponderada dos intervalos entre os últimos {n} patches desse jogo. Os patches mais novos pesam mais.",
+      "many": "Cada estimativa é uma média ponderada dos intervalos entre os últimos {n} patches desse jogo. Os patches mais novos pesam mais."
+    },
+    "spHead": "{g} {t}",
+    "c": {
+      "itemIcons": "ícones de itens",
+      "augments": "aprimoramentos da Arena",
+      "legends": "Pequenas Lendas",
+      "portraits": "retratos",
+      "killfeed": "ícones do killfeed",
+      "minimap": "ícones do minimapa",
+      "guns": "armas",
+      "melee": "corpo a corpo",
+      "buddies": "chaveiros",
+      "finishers": "finalizadores",
+      "cards": "cards de jogador",
+      "borders": "molduras de nível",
+      "ranks": "ícones de ranque",
+      "champions": "campeões",
+      "taunts": "provocações",
+      "expressions": "expressões",
+      "stages": "cenários",
+      "rulesets": "conjuntos de regras",
+      "teaching": "lutas tutoriais",
+      "avatars": "avatares",
+      "store": "loja",
+      "themes": "temas de menu",
+      "cardArt": "ilustrações das cartas",
+      "atlases": "ilustrações por conjunto",
+      "levelUps": "animações ao subir de nível",
+      "spells": "efeitos de feitiços",
+      "boards": "tabuleiros",
+      "cardBacks": "versos de cartas",
+      "guardians": "guardiões",
+      "regions": "regiões",
+      "comics": "quadrinhos",
+      "videos": "vídeos",
+      "localization": "localização",
+      "traits": "características",
+      "charms": "amuletos",
+      "shared": "compartilhados",
+      "thumbnails": "miniaturas",
+      "emotes": "emotes",
+      "profileIcons": "ícones de perfil",
+      "playerIcons": "ícones de jogador",
+      "features": "funcionalidades",
+      "icons": "ícones",
+      "rarity": "gemas de raridade"
+    }
+  },
+  "tools": {
+    "bin": "Visualizador de BIN",
+    "binDesc": "Leia arquivos de propriedades .bin e vá direto aos recursos que eles usam.",
+    "cdn": "CDN",
+    "cdnDesc": "URLs curtas para artes de campeões, ícones e dados.",
+    "docs": "Documentação",
+    "docsDesc": "Como funcionam as pastas, os patches e os nomes em hash.",
+    "hashes": "Hashes",
+    "hashesDesc": "Ajude a dar nome aos arquivos que ainda são hashes.",
+    "champion": "Campeões",
+    "runes": "Runas",
+    "emblem": "Emblemas ranqueados",
+    "tftplan": "Planejador de Equipe"
+  },
+  "footer": {
+    "blurb": "Arquivos dos jogos da Riot, descompactados e com link direto desde 2017. Criado e mantido por voluntários.",
+    "tools": "Ferramentas",
+    "community": "Comunidade",
+    "legal": "O CommunityDragon foi criado seguindo a política do {link} da Riot Games com recursos pertencentes à Riot Games. A Riot Games não endossa ou patrocina este projeto.",
+    "legalLink": "“Lenga-Lenga Jurídico”"
+  },
+  "notice": {
+    "title": "Aviso",
+    "text": "Nosso servidor atual está no ar há muito tempo e já está ficando ultrapassado. Percebemos que os discos estão falhando. Vamos trocar o hardware do servidor, mas isso também aumenta nossos custos.",
+    "text2": "Até agora, mantivemos o CommunityDragon principalmente do nosso próprio bolso. Qualquer apoio financeiro para essa troca seria muito bem-vindo.",
+    "cta": "Apoie-nos no Patreon",
+    "dismiss": "Ocultar por duas semanas"
+  },
+  "theme": {
+    "toggle": "Alternar tema",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Escuro"
+  },
+  "side": {
+    "label": "Navegação",
+    "location": "Local",
+    "recent": "Recentes",
+    "more": {
+      "one": "mais {n}",
+      "many": "mais {n}",
+      "other": "mais {n}"
+    }
+  },
+  "views": {
+    "bin": "Leia os arquivos de propriedades .bin do League sem instalar nada.",
+    "cdn": "URLs curtas e estáveis para artes de campeões, ícones e dados.",
+    "docs": "Como o RAW é organizado e como criar links para ele.",
+    "champion": "Skins, habilidades e falas de cada campeão, lidas dos dados de jogo deste patch.",
+    "runes": "Cada caminho de runas e suas runas, lidos dos dados de jogo deste patch.",
+    "emblem": "Os emblemas ranqueados desta pasta, lado a lado.",
+    "tftplan": "Monte uma equipe com as unidades deste set e veja quais características ela ativa."
+  },
+  "details": {
+    "folder": "Esta pasta",
+    "file": "Arquivo",
+    "pin": "Fixar",
+    "close": "Fechar painel",
+    "open": "Abrir arquivo em nova aba",
+    "and": "{a} e {b}",
+    "updated": "Última atualização: {t}.",
+    "modified": "Última modificação: {t}.",
+    "sum": "{items}.",
+    "sumSize": "{items}, {size}.",
+    "fileSum": "{type}, {size}.",
+    "sentences": "{a} {b}",
+    "hint": "Selecione um arquivo para visualizá-lo e copiar o link.",
+    "link": "Link",
+    "latest": "Sempre o mais recente",
+    "patch": "Este patch ({v})",
+    "latestHint": "Acompanha o patch mais recente, então o arquivo pode mudar.",
+    "patchHint": "Continua apontando para esta versão exata depois do próximo patch.",
+    "cdn": "Também na CDN",
+    "details": "Detalhes",
+    "download": "Baixar",
+    "bin": "Abrir no visualizador de BIN",
+    "objectsN": {
+      "one": "objeto neste arquivo de propriedades",
+      "many": "objetos neste arquivo de propriedades",
+      "other": "objetos neste arquivo de propriedades"
+    },
+    "nopv": "Sem visualização para este tipo de arquivo",
+    "image": "Imagem {x}",
+    "audio": "Áudio {x}",
+    "video": "Vídeo {x}",
+    "font": "Fonte {x}",
+    "prop": "Arquivo de propriedades",
+    "typed": "Arquivo {x}"
+  },
+  "grid": {
+    "view": "Exibição",
+    "list": "Lista",
+    "grid": "Grade",
+    "panel": "Alternar painel de detalhes",
+    "folder": "Pasta"
+  },
+  "pins": {
+    "title": "Fixados",
+    "on": "Fixado",
+    "off": "Desafixado"
+  },
+  "champion": {
+    "files": "Arquivos",
+    "err": "Não foi possível carregar {f} ({s}).",
+    "plain": "Abrir a listagem simples da pasta",
+    "title": "Campeões",
+    "sub": {
+      "one": "{n} campeão, lido de champion-summary.json",
+      "many": "{n} campeões, lidos de champion-summary.json",
+      "other": "{n} campeões, lidos de champion-summary.json"
+    },
+    "filter": "Filtrar campeões",
+    "none": "Nenhum campeão corresponde.",
+    "pick": "Escolha um campeão para ver skins, habilidades e falas.",
+    "summary": "{title}. {roles}.",
+    "skins": "Skin {n} de {total}",
+    "skinsDir": "Skins",
+    "abil": "Habilidades",
+    "stats": "Atributos",
+    "voice": "Falas",
+    "dmg": "Dano",
+    "tough": "Resistência",
+    "cc": "Controle",
+    "mob": "Mobilidade",
+    "util": "Utilidade",
+    "diff": "Dificuldade",
+    "vPick": "Escolha",
+    "vBan": "Banimento",
+    "vSfx": "Efeito sonoro",
+    "play": "Reproduzir",
+    "role": {
+      "assassin": "Assassino",
+      "fighter": "Lutador",
+      "mage": "Mago",
+      "marksman": "Atirador",
+      "support": "Suporte",
+      "tank": "Tanque"
+    }
+  },
+  "runes": {
+    "title": "Runas",
+    "sub": "Árvores de runas, lidas de perkstyles.json"
+  },
+  "emblem": {
+    "title": "Emblemas ranqueados",
+    "sub": {
+      "one": "{n} tier nesta pasta",
+      "many": "{n} tiers nesta pasta",
+      "other": "{n} tiers nesta pasta"
+    },
+    "wings": "Asas animadas de videos/ranked/",
+    "none": "Nenhuma imagem de emblema nesta pasta.",
+    "tier": {
+      "iron": "Ferro",
+      "bronze": "Bronze",
+      "silver": "Prata",
+      "gold": "Ouro",
+      "platinum": "Platina",
+      "emerald": "Esmeralda",
+      "diamond": "Diamante",
+      "master": "Mestre",
+      "grandmaster": "Grão-Mestre",
+      "challenger": "Desafiante"
+    }
+  },
+  "tftplan": {
+    "title": "Planejador de Equipe",
+    "sub": "Unidades e características do Conjunto {n}, lidas de {f}",
+    "all": "Todos",
+    "count": "{n} / 10 unidades",
+    "clear": "Limpar",
+    "full": "Máximo de 10 unidades por equipe",
+    "hint": "Escolha unidades para ver quais características são ativadas.",
+    "off": "Inativa",
+    "gold": {
+      "one": "{n} de ouro",
+      "many": "{n} de ouro",
+      "other": "{n} de ouro"
+    },
+    "tip": "{name}, {cost}. {traits}",
+    "style": {
+      "1": "Bronze",
+      "3": "Prata",
+      "4": "Única",
+      "5": "Ouro",
+      "6": "Prismática"
+    }
+  },
+  "palette": {
+    "label": "Buscar arquivos",
+    "placeholder": "Buscar arquivos e pastas",
+    "folder": "Esta pasta",
+    "patch": "Patch inteiro",
+    "noFolder": "Esta pasta não está na lista de arquivos, então a busca é feita no patch inteiro.",
+    "prep": "Preparando a busca…",
+    "dl": "Baixando a lista de arquivos…",
+    "dlPct": "Baixando a lista de arquivos… {pct}",
+    "dlHint": "Só é necessário uma vez por patch. Depois, a lista fica guardada neste dispositivo.",
+    "dlFolder": "Os resultados desta pasta aparecem assim que a parte dela na lista chegar.",
+    "partial": "Mostrando os arquivos já indexados",
+    "nResults": {
+      "one": "{n} resultado",
+      "many": "{n} resultados",
+      "other": "{n} resultados"
+    },
+    "nMore": {
+      "one": "{n}+ resultados",
+      "many": "{n}+ resultados",
+      "other": "{n}+ resultados"
+    },
+    "empty": "Nenhum arquivo corresponde a “{q}”.",
+    "emptyHint": "Tente parte de um nome, um caminho como champions/ahri ou um padrão glob como *.ogg",
+    "near": "Nenhuma correspondência exata, mostrando resultados para “{q}”",
+    "nearAlso": "Também mostrando resultados para “{q}”",
+    "folderHint": "Só esta pasta foi pesquisada. O arquivo pode estar em outro lugar do patch.",
+    "recent": "Buscas recentes",
+    "opened": "Abertos recentemente",
+    "clear": "Limpar",
+    "more": "Mostrar mais",
+    "copy": "Copiar link",
+    "copied": "Link copiado",
+    "cancel": "Cancelar",
+    "retry": "Tentar novamente",
+    "errOffline": "Você está sem conexão. A busca precisa baixar a lista de arquivos uma vez.",
+    "errMissing": "Este patch não tem lista de arquivos para buscar.",
+    "errFailed": "Não foi possível carregar a lista de arquivos.",
+    "kMove": "navegar",
+    "kOpen": "abrir",
+    "kCopy": "copiar link",
+    "kScope": "pasta ou patch",
+    "kClose": "fechar",
+    "kTab": "Tab",
+    "kEsc": "Esc"
+  },
+  "nf": {
+    "title": "Nada neste endereço",
+    "text": "Talvez tenha sido movido, renomeado em um patch posterior ou nunca tenha existido. A pasta mais próxima que existe está a um clique.",
+    "up": "Pasta mais próxima",
+    "search": "Buscar {name}",
+    "address": "Endereço solicitado"
+  },
+  "seo": {
+    "home": "Arquivos de League of Legends, TFT, VALORANT, 2XKO e LoR",
+    "nf": "Não encontrado",
+    "cdn": "Links da CDN",
+    "champion": "Campeões",
+    "runes": "Runas",
+    "emblem": "Emblemas",
+    "tftplan": "Dados do conjunto do TFT",
+    "gameLive": "{g} Atual",
+    "gameCh": "{g} {ch}",
+    "dirCh": "{dir} ({ch})",
+    "inLatest": "{g} (mais recente)",
+    "inPbe": "{g} (PBE)",
+    "inPatch": "{g} (patch {v})",
+    "dHome": "Todos os arquivos de todos os patches de League of Legends, Teamfight Tactics, VALORANT, 2XKO e Legends of Runeterra, extraídos dos clientes dos jogos, convertidos para formatos abertos e com link direto.",
+    "dSoon": "Os arquivos de {g} estão chegando ao CommunityDragon, com as mesmas pastas e links do League of Legends.",
+    "dRoot": "Todos os arquivos de {g} de todos os patches, extraídos do cliente do jogo, convertidos para formatos abertos e com link direto. Navegue pelo mais recente, pelo PBE ou por qualquer patch anterior.",
+    "dGame": "Todos os arquivos de {game}, extraídos do cliente do jogo, convertidos para formatos abertos e com link direto.",
+    "dDir": {
+      "one": "{dir} em {game}: {n} arquivo ou pasta, extraídos do cliente do jogo, convertidos para formatos abertos e com link direto.",
+      "many": "{dir} em {game}: {n} arquivos e pastas, extraídos do cliente do jogo, convertidos para formatos abertos e com link direto.",
+      "other": "{dir} em {game}: {n} arquivos e pastas, extraídos do cliente do jogo, convertidos para formatos abertos e com link direto."
+    },
+    "dDir0": "{dir} em {game}: extraídos do cliente do jogo, convertidos para formatos abertos e com link direto.",
+    "dPath": {
+      "one": "{dir}: {n} arquivo ou pasta, extraídos do cliente do jogo, convertidos para formatos abertos e com link direto.",
+      "many": "{dir}: {n} arquivos e pastas, extraídos do cliente do jogo, convertidos para formatos abertos e com link direto.",
+      "other": "{dir}: {n} arquivos e pastas, extraídos do cliente do jogo, convertidos para formatos abertos e com link direto."
+    },
+    "dPath0": "{dir}: extraídos do cliente do jogo, convertidos para formatos abertos e com link direto.",
+    "dBin": "{file} em {game}. Leia os arquivos de propriedades .bin do League no navegador e vá direto para os recursos que eles usam.",
+    "v": {
+      "bin": "Leia os arquivos de propriedades .bin do League no navegador e vá direto para os recursos que eles usam.",
+      "cdn": "URLs curtas e estáveis para artes de campeões, ícones e dados do jogo.",
+      "docs": "Como os arquivos brutos do jogo são organizados: pastas, patches, nomes com hash e como criar links para eles.",
+      "champion": "Habilidades, atributos e artes de cada campeão, direto dos dados do jogo.",
+      "runes": "Todas as runas com ícone e descrição, direto dos dados do jogo.",
+      "emblem": "Todos os ícones de emblema desta pasta, prontos para visualizar e compartilhar por link.",
+      "tftplan": "Campeões, características e itens de Teamfight Tactics a partir dos dados do jogo."
+    }
+  }
+}

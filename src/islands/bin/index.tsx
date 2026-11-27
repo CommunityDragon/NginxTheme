@@ -88,23 +88,7 @@ export default async function mount(ctx: IslandCtx) {
 
   // ---- frame: actions in the core pathbar, toolbar + tree in #center, panes in #side/#details
   const pathbar = d.querySelector("#center>.pathbar");
-  // deep paths: keep patch / first folder / … / parent / file so the crumbs stay on one line
-  // (core re-renders the crumbs when the patch versions refresh, so redo it then)
-  const cr = $("crumbs");
-  const fold = () => {
-    const ck = [...(cr?.children || [])] as HTMLElement[];
-    if (ck.length < 13) return;
-    const mid = ck.slice(6, -4);
-    const dots = d.createElement("a");
-    dots.className = "seg";
-    dots.textContent = "…";
-    dots.href = (mid[mid.length - 1] as HTMLAnchorElement).href;
-    dots.title = mid.map((e) => e.textContent).join("");
-    mid[0].before(dots);
-    for (const e of [ck[0], ck[1], ...mid]) e.remove();
-  };
-  fold();
-  if (cr) new MutationObserver(fold).observe(cr, { childList: true });
+  // the crumbs (file name last) stay on one line by themselves: core folds the middle to fit
   pathbar?.append(
     vx(
       "div",
@@ -323,8 +307,8 @@ export default async function mount(ctx: IslandCtx) {
     if (c)
       c.textContent =
         S.q.trim() || S.type
-          ? t("of", { n: rows.length, total: ALL.length })
-          : t(ALL.length === 1 ? "obj1" : "objN", { n: ALL.length });
+          ? t("of", { n: rows.length, total: ALL.length }, ALL.length)
+          : t("obj", { n: ALL.length });
     const a = bar.querySelector("[data-all] span");
     if (a) a.textContent = t(S.open.size > 1 ? "collapse" : "expand");
   };
@@ -427,9 +411,12 @@ export default async function mount(ctx: IslandCtx) {
     };
     walk(o);
     const n = Object.keys(o).filter((x) => !x.startsWith("__")).length;
+    // an object without a type reads as one ("Object with 3 fields."), not " with 3 fields."
+    const ty = String(o.__type ?? "");
+    const sub = ty ? t("fields", { type: ty, n }) : t("fieldsNoType", { n });
     const hashed = ALL.filter(([x]) => isHash(x)).length;
     const cp = `<button type="button" class="iconbtn" data-copy="${esc(k)}" aria-label="${esc(t("copyPath"))}">${ic("copy", "sm")}</button>`;
-    det.innerHTML = `<div class="dbar"><span class="t">${esc(t("object"))}</span>${cp}</div><div class="dbody"><h3 style="margin-top:6px">${esc(short(k))}</h3><div class="sub">${esc(t(n === 1 ? "fields1" : "fieldsN", { type: String(o.__type ?? ""), n }))}</div><h4>${esc(t("path"))}</h4><div class="urlbox"><span class="u" title="${esc(k)}">${esc(tail(k, 40))}</span>${cp}</div>${
+    det.innerHTML = `<div class="dbar"><span class="t">${esc(t("object"))}</span>${cp}</div><div class="dbody"><h3 style="margin-top:6px">${esc(short(k))}</h3><div class="sub">${esc(sub)}</div><h4>${esc(t("path"))}</h4><div class="urlbox"><span class="u" title="${esc(k)}">${esc(tail(k, 40))}</span>${cp}</div>${
       as.size
         ? `<h4>${esc(t("assets"))}</h4><div class="assets">${[...as]
             .map((a) => {
@@ -438,7 +425,7 @@ export default async function mount(ctx: IslandCtx) {
             })
             .join("")}</div><p class="hint">${esc(t("hint"))}</p>`
         : ""
-    }<h4>${esc(t("thisFile"))}</h4><dl class="kv num"><dt>${esc(t("objects"))}</dt><dd>${esc(t("inTypes", { n: ALL.length, t: types.size }))}</dd><dt>${esc(t("unnamed"))}</dt><dd>${esc(t("hashed", { n: hashed }))}</dd><dt>${esc(t("links"))}</dt><dd>${esc(linked ? t("linksN", { n: linked }) : t("noLinks"))}</dd></dl><div class="dacts" style="margin-top:18px"><a class="btn" href="${esc(burl)}" download>${ic("download", "sm")}${esc(file)}</a><a class="btn" href="${esc(jurl.href)}" download>${ic("download", "sm")}${esc(jfile)}</a></div></div>`;
+    }<h4>${esc(t("thisFile"))}</h4><dl class="kv num"><dt>${esc(t("objects"))}</dt><dd>${esc(t("inTypes", { n: ALL.length, t: types.size }, types.size))}</dd><dt>${esc(t("unnamed"))}</dt><dd>${esc(t("hashed", { n: hashed }))}</dd><dt>${esc(t("links"))}</dt><dd>${esc(linked ? t("linksN", { n: linked }) : t("noLinks"))}</dd></dl><div class="dacts" style="margin-top:18px"><a class="btn" href="${esc(burl)}" download>${ic("download", "sm")}${esc(file)}</a><a class="btn" href="${esc(jurl.href)}" download>${ic("download", "sm")}${esc(jfile)}</a></div></div>`;
   };
 
   /** select an object; clicking the selected one again folds it, `keep` forces it open */

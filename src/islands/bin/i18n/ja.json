@@ -1,0 +1,59 @@
+{
+  "copyLink": "ビューアーのリンクをコピー",
+  "openJson": ".bin.jsonを開く",
+  "find": "ファイル内を検索（例：BaseDamage）",
+  "of": {
+    "other": "{total}個中{n}個のオブジェクト"
+  },
+  "obj": {
+    "other": "{n}個のオブジェクト"
+  },
+  "format": "形式",
+  "tree": "ツリー",
+  "json": "JSON",
+  "expand": "すべて展開",
+  "collapse": "すべて折りたたむ",
+  "none": "「{q}」を含むオブジェクトはありません。",
+  "file": "ファイル",
+  "byType": "種類別のオブジェクト",
+  "all": "すべての種類",
+  "object": "オブジェクト",
+  "copyPath": "オブジェクトのパスをコピー",
+  "path": "パス",
+  "fields": {
+    "other": "{n}個のフィールドを持つ{type}。"
+  },
+  "fieldsNoType": {
+    "other": "{n} 個のフィールドを持つオブジェクト。"
+  },
+  "assets": "使用しているアセット",
+  "hint": "ファイル内のアセットパスは.ddsテクスチャを指しています。RAWではこれらを.pngとして配信しているため、リンク先は変換後のファイルになります。",
+  "thisFile": "このファイル",
+  "objects": "オブジェクト",
+  "inTypes": {
+    "other": "{n}個（{t}種類）"
+  },
+  "unnamed": "名前なし",
+  "hashed": {
+    "other": "{n}個のオブジェクトの名前がまだハッシュのままです"
+  },
+  "links": "リンク先",
+  "noLinks": "他の.binファイルはありません",
+  "linksN": {
+    "other": "他の.binファイル{n}個"
+  },
+  "list": {
+    "other": "リスト（{n}項目）"
+  },
+  "map": "マップ",
+  "more": {
+    "other": "さらに{n}件表示"
+  },
+  "hash": "名前はまだ不明",
+  "opens": "{p}を開く",
+  "loading": "{f}を読み込み中…",
+  "missing": "{f}の.bin.jsonはエクスポートされていません。",
+  "failed": "{f}を読み込めませんでした。",
+  "download": "{f}をダウンロード",
+  "cut": "最初の{n} KBを表示しています。残りは.bin.jsonを開いてご覧ください。"
+}

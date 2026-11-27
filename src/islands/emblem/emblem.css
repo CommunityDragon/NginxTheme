@@ -12,3 +12,5 @@
 .emlad button.on{opacity:1;background:var(--hover-2)}
 .emlad img{width:100%;max-width:26px;aspect-ratio:1;object-fit:contain;display:block;margin:0 auto}
 .emw .lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+/* touch: 40px tier buttons */
+@media (pointer:coarse){.emlad button{padding:7px 0}}

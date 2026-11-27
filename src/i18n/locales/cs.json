@@ -1,0 +1,601 @@
+{
+  "hero": {
+    "headline": "Křečkujeme data z her\nRiot Games od roku 2017",
+    "hub": "Každý soubor z každého patche her Riot Games, které umíme přečíst – rozbalený, převedený a s vlastním odkazem.",
+    "lol": "Každý soubor z každého patche League of Legends – rozbalený, převedený a s vlastním odkazem.",
+    "tft": "Každý soubor ze samostatného klienta TFT – rozbalený a s vlastním odkazem.",
+    "val": "Každý soubor z klienta hry VALORANT – rozbalený a s vlastním odkazem.",
+    "2xko": "Každý soubor z klienta hry 2XKO – rozbalený a s vlastním odkazem.",
+    "lor": "Každý soubor z klienta hry Legends of Runeterra – rozbalený a s vlastním odkazem.",
+    "follow": "Sledovat na GitHubu",
+    "discord": "Přidej se na Discord",
+    "until": "Mezitím:",
+    "tftOld": "Soubory TFT z klienta League of Legends"
+  },
+  "navbar": {
+    "home": "Domů",
+    "projects": "Projekty",
+    "links": "Odkazy",
+    "projectsMenu": {
+      "raw": {
+        "title": "RAW",
+        "description": "Všechny nezpracované soubory vytažené z LCU a herního klienta League of Legends"
+      },
+      "cdn": {
+        "title": "CDN",
+        "description": "Síť CDN, která poskytuje statická data a soubory Riotu na krátkých a stálých adresách URL"
+      },
+      "universe": {
+        "title": "Universe",
+        "description": "Stránky a soubory k událostem Riotu, archivované podle let"
+      },
+      "binViewer": {
+        "title": ".BIN Viewer",
+        "description": "Nástroj k vyhledání, zobrazení a čtení souborů .bin od Riotu"
+      },
+      "cdtb": {
+        "title": "CDTB",
+        "description": "Sada nástrojů pro práci s herními soubory a jejich export z her Riot Games"
+      },
+      "hashes": {
+        "title": "Hashe",
+        "description": "Repozitář se všemi známými hashi souborů z her Riot Games"
+      }
+    },
+    "linksMenu": {
+      "awesomeList": {
+        "title": "Awesome List",
+        "description": "Seznam projektů, které pracují s API League of Legends"
+      },
+      "github": {
+        "title": "GitHub",
+        "description": "Naše stránka na GitHubu se všemi repozitáři a nástroji"
+      },
+      "docs": {
+        "title": "Dokumentace",
+        "description": "Dokumentace k herním datům Riotu a souvisejícím nástrojům"
+      },
+      "blog": {
+        "title": "Blog",
+        "description": "Náš blog s novinkami o CommunityDragonu"
+      },
+      "discord": {
+        "title": "Discord",
+        "description": "Discord server naší komunity. Přidej se, když chceš diskutovat nebo se na něco zeptat"
+      },
+      "patreon": {
+        "title": "Patreon",
+        "description": "Náš Patreon, pokud nás chceš podpořit. Vážíme si jakékoli pomoci"
+      }
+    },
+    "supportUs": "Podpoř nás",
+    "menu": "Nabídka",
+    "closeMenu": "Zavřít nabídku",
+    "thisPage": "Tato stránka"
+  },
+  "search": {
+    "label": "Hledat",
+    "loading": "Načítání…",
+    "game": "Hledat v souborech LoL, např. ahri.bin",
+    "in": "Hledat v {scope}",
+    "ctrlK": "Ctrl K",
+    "loadFail": "Vyhledávání se nepodařilo načíst. Zkontroluj připojení a zkus to znovu."
+  },
+  "fileExplorer": {
+    "name": "Název",
+    "size": "Velikost",
+    "modified": "Změněno"
+  },
+  "settings": {
+    "title": "Nastavení",
+    "language": {
+      "title": "Jazyk"
+    },
+    "saved": "Uloženo v tomto prohlížeči. Změny se projeví hned.",
+    "theme": "Motiv",
+    "density": "Hustota řádků",
+    "comfortable": "Pohodlná",
+    "compact": "Kompaktní",
+    "art": "Obrázek v záhlaví",
+    "artDesc": "Zobrazit ilustraci za záhlavím.",
+    "close": "Zavřít nastavení",
+    "reset": "Obnovit výchozí",
+    "reload": "Při změně jazyka se stránka znovu načte."
+  },
+  "games": {
+    "lol": "League of Legends",
+    "tft": "Teamfight Tactics",
+    "val": "VALORANT",
+    "2xko": "2XKO",
+    "lor": "Legends of Runeterra",
+    "live": "Aktuální",
+    "soon": "Již brzy",
+    "label": "Hry",
+    "onPbe": "na PBE",
+    "liveTile": "Aktuální",
+    "tftLol": "V klientu LoL",
+    "lolShort": "LoL",
+    "tftShort": "TFT",
+    "valShort": "VALORANT",
+    "2xkoShort": "2XKO",
+    "lorShort": "LoR"
+  },
+  "list": {
+    "parent": "Nadřazená složka",
+    "filter": "Filtrovat tuto složku",
+    "nFolders": {
+      "one": "{n} složka",
+      "few": "{n} složky",
+      "many": "{n} složky",
+      "other": "{n} složek"
+    },
+    "nFiles": {
+      "one": "{n} soubor",
+      "few": "{n} soubory",
+      "many": "{n} souboru",
+      "other": "{n} souborů"
+    },
+    "both": "{a}, {b}",
+    "of": "{n} z {total}",
+    "copy": "Kopírovat URL",
+    "openJson": "Otevřít jako JSON",
+    "copied": "Zkopírováno",
+    "empty": "V této složce filtru nic neodpovídá.",
+    "root": "Všechny patche",
+    "path": "Cesta",
+    "units": {
+      "B": "B",
+      "KiB": "KiB",
+      "MiB": "MiB",
+      "GiB": "GiB",
+      "TiB": "TiB"
+    }
+  },
+  "home": {
+    "channels": "Kanály",
+    "files": "Všechny složky"
+  },
+  "land": {
+    "popular": "Oblíbené soubory",
+    "recent": "Poslední aktualizace",
+    "recentLead": "Nové patche, sestavení PBE a aktualizace klientů League of Legends, Teamfight Tactics, VALORANT, 2XKO a Legends of Runeterra, od nejnovějších.",
+    "updated": "Aktualizováno {ago}",
+    "fPbe": "PBE aktualizováno",
+    "fLive": "{v} je aktuální",
+    "fOld": "Patch {v} vydán",
+    "fOldMeta": "Zmrazen od vydání {next} · aktuální {n}",
+    "fAdded": "Přidáno: {v}",
+    "fAddedN": {
+      "one": "Starší patch, exportovaný později · datum vydání neznámé",
+      "few": "{n} starší patche, exportované později · data vydání neznámá",
+      "many": "{n} starších patchů, exportovaných později · data vydání neznámá",
+      "other": "{n} starších patchů, exportovaných později · data vydání neznámá"
+    },
+    "season": "Sezóna {n}",
+    "earlier": "Starší sezóny",
+    "earlierV": "Starší verze",
+    "noDate": "datum neznámé",
+    "patches": {
+      "one": "{n} patch",
+      "few": "{n} patche",
+      "many": "{n} patche",
+      "other": "{n} patchů"
+    },
+    "checkedAgo": "Automatická kontrola nového patche proběhla naposledy {ago}.",
+    "opened": "Nedávno otevřené",
+    "recentNone": "Tady se zobrazí složky, které otevřeš.",
+    "pinsNone": "Připni si soubor nebo složku v panelu podrobností a zobrazí se tady.",
+    "yours": "Tvoje zkratky",
+    "gChamps": "Šampioni a skiny",
+    "gItems": "Předměty, runy a kouzla",
+    "gProfile": "Profil a sbírka",
+    "gModes": "Mapy a režimy",
+    "gTft": "Teamfight Tactics",
+    "gText": "Texty, dabing a seznamy souborů",
+    "versions": "Verze",
+    "liveOnly": "Exportujeme jen aktuální klient, takže tu není kanál testovacího serveru.",
+    "noExport": "Zatím se nic neexportuje. První verze se tu objeví, jakmile bude zveřejněna.",
+    "notYet": "Zatím nezveřejněno",
+    "gAgents": "Agenti",
+    "gWeapons": "Zbraně a skiny",
+    "gFiles": "Texty a seznamy souborů",
+    "gFighters": "Šampioni a útoky",
+    "gStages": "Arény a režimy",
+    "gLooks": "Avatary, obchod a menu",
+    "gCards": "Karty a ilustrace karet",
+    "gBoards": "Hrací plochy a kosmetické předměty",
+    "gWorld": "Regiony a příběhy",
+    "gSet": "Sada {n}",
+    "gCosmetics": "Taktici a gesta",
+    "gUi": "Rozhraní",
+    "gLolTft": "Data TFT v klientu LoL",
+    "fBuild": "sestavení {b}",
+    "fUpd": "{v} aktualizováno",
+    "fCount": "{f} · {i}",
+    "nImages": {
+      "one": "{n} obrázek",
+      "few": "{n} obrázky",
+      "many": "{n} obrázku",
+      "other": "{n} obrázků"
+    },
+    "fNew": "Nové",
+    "newChamps": "Nové",
+    "spLatest": "Nejnovější",
+    "spFilesN": {
+      "one": "soubor",
+      "few": "soubory",
+      "many": "souboru",
+      "other": "souborů"
+    },
+    "spBytes": "rozbaleno",
+    "spImagesN": {
+      "one": "převedený obrázek",
+      "few": "převedené obrázky",
+      "many": "převedeného obrázku",
+      "other": "převedených obrázků"
+    },
+    "spTook": "doba exportu",
+    "spOpen": "Otevřít soubory",
+    "today": "Dnes",
+    "yesterday": "Včera",
+    "thisWeek": "Tento týden",
+    "more": "Zobrazit starší patche",
+    "less": "Zobrazit méně",
+    "next": "Další patch",
+    "nextLead": "Kdy by se měla každá hra příště aktualizovat – odhadnuto podle toho, jak dlouho byly aktuální její poslední patche.",
+    "noEst": "Zatím bez odhadu",
+    "npNone": "Zatím nemáme uložené žádné patche. Odpočet začne po čtvrtém z nich.",
+    "npOne": "aktuální: {t} · zatím jediný patch {g}",
+    "npUndated": "aktuální: {t} · starší patche {g} nemají datum vydání",
+    "npFew": "aktuální: {t} · zatím příliš málo patchů {g} na odhad",
+    "npUnknown": "termín zatím neznámý",
+    "npLate": "zpožděno",
+    "npWas": "původní odhad: {d}",
+    "npExp": "odhad: {d}",
+    "npExpPm": "odhad: {d}, ± {pm}",
+    "npEvery": "interval patchů ~{n}",
+    "npHow": {
+      "one": "Každý odhad je vážený průměr intervalů mezi posledními patchi dané hry. Novější patche mají větší váhu.",
+      "few": "Každý odhad je vážený průměr intervalů mezi posledními {n} patchi dané hry. Novější patche mají větší váhu.",
+      "many": "Každý odhad je vážený průměr intervalů mezi posledními {n} patchi dané hry. Novější patche mají větší váhu.",
+      "other": "Každý odhad je vážený průměr intervalů mezi posledními {n} patchi dané hry. Novější patche mají větší váhu."
+    },
+    "spHead": "{g} {t}",
+    "c": {
+      "itemIcons": "ikony předmětů",
+      "augments": "vylepšení pro Arénu",
+      "legends": "mini legendy",
+      "portraits": "portréty",
+      "killfeed": "ikony v killfeedu",
+      "minimap": "ikony na minimapě",
+      "guns": "palné zbraně",
+      "melee": "zbraně na blízko",
+      "buddies": "přívěsky zbraní",
+      "finishers": "finishery",
+      "cards": "hráčské karty",
+      "borders": "rámečky úrovní",
+      "ranks": "ikony hodností",
+      "champions": "šampioni",
+      "taunts": "provokace",
+      "expressions": "gesta",
+      "stages": "arény",
+      "rulesets": "sady pravidel",
+      "teaching": "výukové souboje",
+      "avatars": "avatary",
+      "store": "obchod",
+      "themes": "motivy menu",
+      "cardArt": "ilustrace karet",
+      "atlases": "ilustrace podle sad",
+      "levelUps": "zvýšení úrovně",
+      "spells": "efekty kouzel",
+      "boards": "hrací plochy",
+      "cardBacks": "rubové strany karet",
+      "guardians": "strážci",
+      "regions": "regiony",
+      "comics": "komiksy",
+      "videos": "videa",
+      "localization": "lokalizace",
+      "traits": "vlastnosti",
+      "charms": "amulety",
+      "shared": "sdílené",
+      "thumbnails": "náhledy",
+      "emotes": "gesta",
+      "profileIcons": "ikony vyvolávače",
+      "playerIcons": "ikony hráčů",
+      "features": "všechny herní prvky",
+      "icons": "ikony",
+      "rarity": "krystaly vzácnosti"
+    }
+  },
+  "tools": {
+    "bin": "Prohlížeč BIN",
+    "binDesc": "Čti soubory vlastností .bin a přeskakuj na textury a další soubory, které používají.",
+    "cdn": "CDN",
+    "cdnDesc": "Krátké URL adresy pro ilustrace šampionů, ikony a data.",
+    "docs": "Dokumentace",
+    "docsDesc": "Jak fungují složky, patche a hashované názvy.",
+    "hashes": "Hashe",
+    "hashesDesc": "Pomoz pojmenovat soubory, které jsou zatím jen hashe.",
+    "champion": "Šampioni",
+    "runes": "Runy",
+    "emblem": "Emblémy hodnocených her",
+    "tftplan": "Plánovač týmu"
+  },
+  "footer": {
+    "blurb": "Soubory z her Riotu, rozbalené a s vlastním odkazem už od roku 2017. Vytvářejí a provozují je dobrovolníci.",
+    "tools": "Nástroje",
+    "community": "Komunita",
+    "legal": "CommunityDragon vznikl v souladu se zásadami {link} společnosti Riot Games s využitím materiálů, které vlastní společnost Riot Games. Společnost Riot Games tento projekt nepodporuje ani nesponzoruje.",
+    "legalLink": "„Legal Jibber Jabber“"
+  },
+  "notice": {
+    "title": "Upozornění",
+    "text": "Náš současný server běží už dlouho a zastarává. Začínají nám odcházet disky. Proto přecházíme na nový hardware, čímž nám ale rostou náklady.",
+    "text2": "CommunityDragon jsme dosud provozovali převážně z vlastní kapsy. Budeme rádi za jakoukoli finanční podporu na nový hardware.",
+    "cta": "Podpoř nás na Patreonu",
+    "dismiss": "Skrýt na dva týdny"
+  },
+  "theme": {
+    "toggle": "Přepnout motiv",
+    "system": "Systém",
+    "light": "Světlý",
+    "dark": "Tmavý"
+  },
+  "side": {
+    "label": "Navigace",
+    "location": "Umístění",
+    "recent": "Nedávné",
+    "more": {
+      "one": "{n} další",
+      "few": "{n} další",
+      "many": "{n} dalšího",
+      "other": "{n} dalších"
+    }
+  },
+  "views": {
+    "bin": "Čti soubory vlastností .bin z LoL bez instalace.",
+    "cdn": "Krátké a stálé URL adresy pro ilustrace šampionů, ikony a data.",
+    "docs": "Jak je RAW uspořádaný a jak na něj odkazovat.",
+    "champion": "Skiny, schopnosti a hlasové repliky všech šampionů, načtené z herních dat tohoto patche.",
+    "runes": "Všechny runové cesty a jejich runy, načtené z herních dat tohoto patche.",
+    "emblem": "Emblémy hodnocených úrovní z této složky vedle sebe.",
+    "tftplan": "Sestav tým z jednotek této sady a uvidíš, které vlastnosti aktivuje."
+  },
+  "details": {
+    "folder": "Tato složka",
+    "file": "Soubor",
+    "pin": "Připnout",
+    "close": "Zavřít panel",
+    "open": "Otevřít soubor",
+    "and": "{a} a {b}",
+    "updated": "Aktualizováno {t}.",
+    "modified": "Změněno {t}.",
+    "sum": "{items}.",
+    "sumSize": "{items}, {size}.",
+    "fileSum": "{type}, {size}.",
+    "sentences": "{a} {b}",
+    "hint": "Vyber soubor, zobraz si jeho náhled a zkopíruj odkaz.",
+    "link": "Odkaz",
+    "latest": "Vždy nejnovější",
+    "patch": "Tento patch ({v})",
+    "latestHint": "Sleduje nejnovější patch, soubor se tedy může změnit.",
+    "patchHint": "I po dalším patchi bude odkazovat na tuto konkrétní verzi.",
+    "cdn": "Také na CDN",
+    "details": "Podrobnosti",
+    "download": "Stáhnout",
+    "bin": "Otevřít v prohlížeči BIN",
+    "objectsN": {
+      "one": "objekt v tomto souboru vlastností",
+      "few": "objekty v tomto souboru vlastností",
+      "many": "objektu v tomto souboru vlastností",
+      "other": "objektů v tomto souboru vlastností"
+    },
+    "nopv": "Pro tento typ souboru není k dispozici náhled",
+    "image": "Obrázek {x}",
+    "audio": "Zvuk {x}",
+    "video": "Video {x}",
+    "font": "Písmo {x}",
+    "prop": "Soubor vlastností",
+    "typed": "Soubor {x}"
+  },
+  "grid": {
+    "view": "Zobrazení",
+    "list": "Seznam",
+    "grid": "Mřížka",
+    "panel": "Přepnout panel podrobností",
+    "folder": "Složka"
+  },
+  "pins": {
+    "title": "Připnuté",
+    "on": "Připnuto",
+    "off": "Odepnuto"
+  },
+  "champion": {
+    "files": "Soubory",
+    "err": "Soubor {f} se nepodařilo načíst ({s}).",
+    "plain": "Otevřít běžný výpis složky",
+    "title": "Šampioni",
+    "sub": {
+      "one": "{n} šampion, načteno z champion-summary.json",
+      "few": "{n} šampioni, načteno z champion-summary.json",
+      "many": "{n} šampiona, načteno z champion-summary.json",
+      "other": "{n} šampionů, načteno z champion-summary.json"
+    },
+    "filter": "Filtrovat šampiony",
+    "none": "Žádný šampion neodpovídá.",
+    "pick": "Vyber šampiona a uvidíš jeho skiny, schopnosti a hlasové repliky.",
+    "summary": "{title}. {roles}.",
+    "skins": "Skin {n} z {total}",
+    "skinsDir": "Skiny",
+    "abil": "Schopnosti",
+    "stats": "Statistiky",
+    "voice": "Dabing",
+    "dmg": "Poškození",
+    "tough": "Odolnost",
+    "cc": "Omezující efekty",
+    "mob": "Pohyblivost",
+    "util": "Funkčnost",
+    "diff": "Obtížnost",
+    "vPick": "Výběr",
+    "vBan": "Zákaz",
+    "vSfx": "Zvukový efekt",
+    "play": "Přehrát",
+    "role": {
+      "assassin": "zabiják",
+      "fighter": "bojovník",
+      "mage": "mág",
+      "marksman": "střelec",
+      "support": "podpora",
+      "tank": "tank"
+    }
+  },
+  "runes": {
+    "title": "Runy",
+    "sub": "Runové cesty, načteno z perkstyles.json"
+  },
+  "emblem": {
+    "title": "Emblémy hodnocených her",
+    "sub": {
+      "one": "{n} úroveň v této složce",
+      "few": "{n} úrovně v této složce",
+      "many": "{n} úrovně v této složce",
+      "other": "{n} úrovní v této složce"
+    },
+    "wings": "Animovaná křídla z videos/ranked/",
+    "none": "V této složce nejsou žádné obrázky emblémů.",
+    "tier": {
+      "iron": "Železná",
+      "bronze": "Bronzová",
+      "silver": "Stříbrná",
+      "gold": "Zlatá",
+      "platinum": "Platinová",
+      "emerald": "Smaragdová",
+      "diamond": "Diamantová",
+      "master": "Mistrovská",
+      "grandmaster": "Velmistrovská",
+      "challenger": "Vyzyvatelská"
+    }
+  },
+  "tftplan": {
+    "title": "Plánovač týmu",
+    "sub": "Jednotky a vlastnosti sady {n}, načteno z {f}",
+    "all": "Vše",
+    "count": "{n}/10 jednotek",
+    "clear": "Smazat",
+    "full": "Tým může mít nejvýše 10 jednotek",
+    "hint": "Vyber jednotky a uvidíš, které vlastnosti se aktivují.",
+    "off": "Neaktivní",
+    "gold": {
+      "one": "{n} zl.",
+      "few": "{n} zl.",
+      "many": "{n} zl.",
+      "other": "{n} zl."
+    },
+    "tip": "{name}, {cost}. {traits}",
+    "style": {
+      "1": "Bronzová",
+      "3": "Stříbrná",
+      "4": "Unikátní",
+      "5": "Zlatá",
+      "6": "Spektrální"
+    }
+  },
+  "palette": {
+    "label": "Hledat soubory",
+    "placeholder": "Hledat soubory a složky",
+    "folder": "Tato složka",
+    "patch": "Celý patch",
+    "noFolder": "Tato složka není v seznamu souborů, proto se místo ní prohledává celý patch.",
+    "prep": "Příprava vyhledávání…",
+    "dl": "Stahování seznamu souborů…",
+    "dlPct": "Stahování seznamu souborů… {pct}",
+    "dlHint": "Stačí jednou pro každý patch. Seznam se pak uloží v tomto zařízení.",
+    "dlFolder": "Výsledky z této složky se zobrazí, jakmile dorazí její část seznamu.",
+    "partial": "Zobrazují se zatím zaindexované soubory",
+    "nResults": {
+      "one": "{n} výsledek",
+      "few": "{n} výsledky",
+      "many": "{n} výsledku",
+      "other": "{n} výsledků"
+    },
+    "nMore": {
+      "one": "{n}+ výsledek",
+      "few": "{n}+ výsledky",
+      "many": "{n}+ výsledku",
+      "other": "{n}+ výsledků"
+    },
+    "empty": "Žádný soubor neodpovídá „{q}“.",
+    "emptyHint": "Zkus část názvu, cestu jako champions/ahri nebo masku jako *.ogg",
+    "near": "Žádná přesná shoda, zobrazují se výsledky pro „{q}“",
+    "nearAlso": "Zobrazují se i výsledky pro „{q}“",
+    "folderHint": "Prohledána byla jen tato složka. Soubor může být jinde v patchi.",
+    "recent": "Nedávná hledání",
+    "opened": "Nedávno otevřené",
+    "clear": "Vymazat",
+    "more": "Zobrazit další",
+    "copy": "Kopírovat odkaz",
+    "copied": "Odkaz zkopírován",
+    "cancel": "Zrušit",
+    "retry": "Zkusit znovu",
+    "errOffline": "Jsi offline. Vyhledávání si musí jednou stáhnout seznam souborů.",
+    "errMissing": "Tento patch nemá seznam souborů, ve kterém by se dalo hledat.",
+    "errFailed": "Seznam souborů se nepodařilo načíst.",
+    "kMove": "vybrat",
+    "kOpen": "otevřít",
+    "kCopy": "kopírovat odkaz",
+    "kScope": "složka nebo patch",
+    "kClose": "zavřít",
+    "kTab": "Tab",
+    "kEsc": "Esc"
+  },
+  "nf": {
+    "title": "Na této adrese nic není",
+    "text": "Možná se to přesunulo, v pozdějším patchi se to přejmenovalo, nebo to nikdy neexistovalo. Nejbližší existující složka je na jedno kliknutí.",
+    "up": "Nejbližší složka",
+    "search": "Hledat {name}",
+    "address": "Požadovaná adresa"
+  },
+  "seo": {
+    "home": "Soubory League of Legends, TFT, VALORANT, 2XKO a LoR",
+    "nf": "Nenalezeno",
+    "cdn": "Odkazy CDN",
+    "champion": "Šampioni",
+    "runes": "Runy",
+    "emblem": "Emblémy",
+    "tftplan": "Data sady TFT",
+    "gameLive": "{g} Aktuální",
+    "gameCh": "{g} {ch}",
+    "dirCh": "{dir} ({ch})",
+    "inLatest": "{g} (nejnovější)",
+    "inPbe": "{g} (PBE)",
+    "inPatch": "{g} (patch {v})",
+    "dHome": "Všechny soubory ze všech patchů League of Legends, Teamfight Tactics, VALORANT, 2XKO a Legends of Runeterra, rozbalené z herních klientů, převedené do otevřených formátů a připravené ke sdílení odkazem.",
+    "dSoon": "Soubory {g} brzy přibudou na CommunityDragon, se stejnými složkami a odkazy jako League of Legends.",
+    "dRoot": "Všechny soubory {g} ze všech patchů, rozbalené z herního klienta, převedené do otevřených formátů a připravené ke sdílení odkazem. Procházej nejnovější patch, PBE nebo kterýkoli starší patch.",
+    "dGame": "Všechny soubory v {game}, rozbalené z herního klienta, převedené do otevřených formátů a připravené ke sdílení odkazem.",
+    "dDir": {
+      "one": "{dir} v {game}: {n} soubor nebo složka, rozbalené z herního klienta, převedené do otevřených formátů a připravené ke sdílení odkazem.",
+      "few": "{dir} v {game}: {n} soubory a složky, rozbalené z herního klienta, převedené do otevřených formátů a připravené ke sdílení odkazem.",
+      "many": "{dir} v {game}: {n} souboru a složky, rozbalené z herního klienta, převedené do otevřených formátů a připravené ke sdílení odkazem.",
+      "other": "{dir} v {game}: {n} souborů a složek, rozbalené z herního klienta, převedené do otevřených formátů a připravené ke sdílení odkazem."
+    },
+    "dDir0": "{dir} v {game}: rozbalené z herního klienta, převedené do otevřených formátů a připravené ke sdílení odkazem.",
+    "dPath": {
+      "one": "{dir}: {n} soubor nebo složka, rozbalené z herního klienta, převedené do otevřených formátů a připravené ke sdílení odkazem.",
+      "few": "{dir}: {n} soubory a složky, rozbalené z herního klienta, převedené do otevřených formátů a připravené ke sdílení odkazem.",
+      "many": "{dir}: {n} souboru a složky, rozbalené z herního klienta, převedené do otevřených formátů a připravené ke sdílení odkazem.",
+      "other": "{dir}: {n} souborů a složek, rozbalené z herního klienta, převedené do otevřených formátů a připravené ke sdílení odkazem."
+    },
+    "dPath0": "{dir}: rozbalené z herního klienta, převedené do otevřených formátů a připravené ke sdílení odkazem.",
+    "dBin": "{file} v {game}. Čti soubory vlastností .bin z League v prohlížeči a přecházej na assety, které používají.",
+    "v": {
+      "bin": "Čti soubory vlastností .bin z League v prohlížeči a přecházej na assety, které používají.",
+      "cdn": "Krátké, stálé URL pro arty šampionů, ikony a herní data.",
+      "docs": "Jak jsou uspořádané surové herní soubory: složky, patche, hashované názvy a jak na ně odkazovat.",
+      "champion": "Schopnosti, statistiky a arty všech šampionů, přímo z herních dat.",
+      "runes": "Všechny runy s ikonou a popisem, přímo z herních dat.",
+      "emblem": "Všechny ikony emblémů v této složce, připravené k náhledu a odkazování.",
+      "tftplan": "Šampioni, vlastnosti a předměty Teamfight Tactics z herních dat."
+    }
+  }
+}
