@@ -27,8 +27,8 @@ const GDS = "plugins/rcp-be-lol-game-data/global/default/assets/characters/";
 
 const d = document;
 const h = d.documentElement;
-// characters of a long name's stem kept whole at its end with the extension (middle ellipsis),
-// unless the stem ends in a number
+// characters of a too-long name's stem kept whole at its end with the extension (cut in the
+// middle), unless the stem ends in a number
 const TAIL = 6;
 const IC: Record<string, string> = {
   image: "image",
@@ -94,37 +94,44 @@ export default async function mount({ CD, el, route }: IslandCtx) {
       pool.push(a);
       return a;
     };
-    // the card name's width for the middle cut (nw; 0 on phones, which wrap the name on two lines of
-    // pw) and the text's width: each character's advance, read once from a hidden name box (a canvas
-    // does not always pick the page's font). Kerning only makes the real text narrower.
-    let nw = 0;
+    // the width of a card name's line (pw, from measure()) and the text's width: each character's
+    // advance, read once from a hidden name box (a canvas does not always pick the page's font).
+    // Kerning only makes the real text narrower.
     let pw = 0;
     const cw = new Map<string, number>();
     const mz = d.createElement("div");
     mz.className = "cn";
     mz.ariaHidden = "true";
     mz.style.cssText =
-      "position:absolute;top:0;left:0;visibility:hidden;white-space:pre";
+      "position:absolute;top:0;left:0;visibility:hidden;white-space:pre;display:block;height:auto";
     grid.append(mz);
-    const tw = (s: string) => {
+    const learn = (s: string) => {
       const add = [...new Set(s)].filter((c) => !cw.has(c));
-      if (add.length) {
-        mz.replaceChildren(
-          ...add.map((c) => {
-            const e = d.createElement("span");
-            e.textContent = c;
-            return e;
-          }),
-        );
-        add.forEach((c, i) => {
-          cw.set(c, mz.children[i].getBoundingClientRect().width);
-        });
-      }
+      mz.replaceChildren(
+        ...add.map((c) => {
+          const e = d.createElement("span");
+          e.textContent = c;
+          return e;
+        }),
+      );
+      add.forEach((c, i) => {
+        cw.set(c, mz.children[i].getBoundingClientRect().width);
+      });
+    };
+    // no allocation once every character is known (measure() runs it over the whole folder)
+    const tw = (s: string): number => {
       let w = 0;
-      for (const c of s) w += cw.get(c) || 0;
+      for (const c of s) {
+        const v = cw.get(c);
+        if (v === undefined) {
+          learn(s);
+          return tw(s);
+        }
+        w += v;
+      }
       return w;
     };
-    // where a phone's two-line name breaks inside the stem (0: the browser's own break; the extension
+    // where a two-line name breaks inside the stem (0: the browser's own break; the extension
     // has its own): after a separator, between letters and digits or a camel hump, the fullest first
     // line that leaves a second line that fits. With none, the browser fills the first line, unless
     // that leaves the stem's last few letters alone ("announcement" + "s"): then near the middle.
@@ -152,6 +159,28 @@ export default async function mount({ CD, el, route }: IslandCtx) {
       while (i < stem.length && tw(stem.slice(0, i + 1)) <= all / 2) i++;
       if (tw(stem.slice(i) + ext) > pw && tw(stem.slice(0, i + 1)) <= pw) i++;
       return i < stem.length && tw(stem.slice(i) + ext) <= pw ? i : 0;
+    };
+    // a name longer than two lines: the first line as full as it goes (ending after a separator when
+    // that keeps most of it), the second cut in the middle, so it ends in the stem's tail (a closing
+    // number, as in profileicon10001, else its last TAIL characters) and the extension, the part
+    // that tells item icons or skins apart. Null: no tail fits, the line clamp cuts the end.
+    const cut2 = (stem: string, ext: string): [string, string] | null => {
+      const ql = /\d{1,8}$/.exec(stem)?.[0].length || TAIL;
+      const k = Math.max(0, stem.length - ql);
+      const end = `…${stem.slice(k)}${ext}`;
+      const room = pw - tw(end);
+      if (room < 0) return null;
+      let g = 0;
+      while (g < k && tw(stem.slice(0, g + 1)) <= pw) g++;
+      let j = g;
+      for (let i = g; i > 0; i--)
+        if (/[-_. ]/.test(stem[i - 1])) {
+          if (tw(stem.slice(0, i)) >= (pw * 2) / 3) j = i;
+          break;
+        }
+      let m = j;
+      while (m < k && tw(stem.slice(j, m + 1)) <= room) m++;
+      return [stem.slice(0, j), stem.slice(j, m) + end];
     };
     // thumbnails that failed (chroma-only skin folders have no splash tile): icon from then on
     const bad = new Set<string>();
@@ -195,49 +224,32 @@ export default async function mount({ CD, el, route }: IslandCtx) {
         if (img.complete && img.naturalWidth) img.className = "ok";
         th.replaceChildren(img);
       } else icon(th, r);
-      // wide cards cut the name in the middle: the head gives way, the stem's last characters and the
-      // extension (the part that tells summoner icons or skins apart) stay whole. Phones wrap it on two
-      // lines, before the extension when it fits (the full name is the card's title)
+      // a name longer than a line breaks where a reader would (wrap2), not wherever the line ends
+      // ("announcement" + "s"), before the extension when it fits; one longer than two lines is cut
+      // in its second line (cut2). Unmeasured (pw 0), the browser wraps it.
       const x = r.dir ? -1 : r.n.lastIndexOf(".");
       const stem = x > 0 ? r.n.slice(0, x) : r.n;
       const ext = x > 0 ? r.n.slice(x) : "";
-      // the tail: a closing number (profileicon10001), else the stem's last TAIL characters
-      const ql = /\d{1,8}$/.exec(stem)?.[0].length || TAIL;
-      const k = stem.length > ql + 2 ? stem.length - ql : 0;
-      let head = stem.slice(0, k);
-      // measured (nw: the name box, from measure()): the head is cut right before the ellipsis, so
-      // the tail follows it with no gap. Unmeasured, the head's own CSS ellipsis does the cut.
-      if (k && nw && tw(r.n) > nw) {
-        const room = nw - tw(`…${stem.slice(k)}${ext}`);
-        let lo = 0;
-        let hi = k;
-        while (lo < hi) {
-          const m = (lo + hi + 1) >> 1;
-          if (tw(stem.slice(0, m)) <= room) lo = m;
-          else hi = m - 1;
-        }
-        head = `${stem.slice(0, lo)}…`;
-      }
-      const hd = d.createElement("span");
-      hd.className = "b";
-      hd.textContent = head;
       const tl = d.createElement("span");
       tl.className = "t";
-      // phones: the whole stem in one span; a name longer than a line breaks where a reader would
-      // (wrap2), not wherever the line ends ("announcement" + "s")
-      tl.textContent = pw ? stem : stem.slice(k);
-      const j = pw ? wrap2(stem, ext) : 0;
-      if (j) {
-        tl.textContent = stem.slice(0, j);
-        tl.append(d.createElement("wbr"), stem.slice(j));
-      }
-      if (ext) {
+      const c = pw && tw(r.n) > 2 * pw ? cut2(stem, ext) : null;
+      if (c) {
         const e = d.createElement("span");
-        e.className = "x";
-        e.textContent = ext;
-        tl.append(d.createElement("wbr"), e);
+        e.className = "r";
+        e.textContent = c[1];
+        tl.append(c[0], d.createElement("wbr"), e);
+      } else {
+        const j = pw ? wrap2(stem, ext) : 0;
+        tl.textContent = j ? stem.slice(0, j) : stem;
+        if (j) tl.append(d.createElement("wbr"), stem.slice(j));
+        if (ext) {
+          const e = d.createElement("span");
+          e.className = "x";
+          e.textContent = ext;
+          tl.append(d.createElement("wbr"), e);
+        }
       }
-      cn.replaceChildren(...(k && !pw ? [hd, tl] : [tl]));
+      cn.replaceChildren(tl);
       cs.textContent = r.dir ? t("grid.folder") : CD.sz(r.s);
     };
 
@@ -256,6 +268,9 @@ export default async function mount({ CD, el, route }: IslandCtx) {
     const queue = () => {
       if (!raf) raf = requestAnimationFrame(draw);
     };
+    // the rows and line width the two-line choice was made for
+    let tr: Row[] = [];
+    let tp = -1;
     // layout reads only on start, resize and filter, never per scroll frame
     const measure = () => {
       if (!h.classList.contains("gv")) return;
@@ -263,8 +278,7 @@ export default async function mount({ CD, el, route }: IslandCtx) {
       cols = Math.max(1, cs.gridTemplateColumns.split(" ").length);
       const probe = pool[0] || card();
       if (rows[0]) fill(probe, rows[0]);
-      // the name box (a flex row on wide cards, two wrapping lines on phones); a new width re-cuts
-      // every name (1px to spare for rounding)
+      // the name box's line; a new width re-breaks every name (1px to spare for rounding)
       const cn = probe.children[1] as HTMLElement;
       const ns = getComputedStyle(cn);
       const w = Math.floor(
@@ -273,12 +287,19 @@ export default async function mount({ CD, el, route }: IslandCtx) {
           parseFloat(ns.paddingRight) -
           1,
       );
-      const fl = ns.display === "flex";
-      if ((fl ? w : 0) !== nw || (fl ? 0 : w) !== pw) {
-        nw = fl ? w : 0;
-        pw = fl ? 0 : w;
+      if (w !== pw) {
+        pw = w;
         cw.clear();
         for (const a of pool) a.removeAttribute("href");
+      }
+      // two name lines on every card once one name needs them (a folder of short names keeps one)
+      if (rows !== tr || pw !== tp) {
+        tr = rows;
+        tp = pw;
+        grid.classList.toggle(
+          "two",
+          rows.some((r) => tw(r.n) > pw),
+        );
       }
       gap = parseFloat(cs.rowGap) || 0;
       rh = (probe.offsetHeight || 160) + gap;
