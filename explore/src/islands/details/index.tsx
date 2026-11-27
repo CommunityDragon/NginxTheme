@@ -14,6 +14,7 @@ import { t, tn } from "../../core/i18n";
 import type { IslandCtx } from "../../core/islands";
 import { onScroll, scroller, sy } from "../../core/scroll";
 import "./details.css";
+import { fit } from "./fit";
 import {
   bytes,
   kind,
@@ -552,4 +553,5 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
   } else render();
   // boot.ts held the sheet spacer for a #f= link; html.sel carries it from here (or nothing matched)
   h.classList.remove("fsel");
+  fit();
 }
