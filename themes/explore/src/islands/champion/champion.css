@@ -34,13 +34,15 @@
 .skh .sk-n{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .skh img{width:16px;height:16px;flex:none}
 .skh .sk-c{margin-left:auto;color:var(--muted);font-size:12px;flex:none}
-.skstrip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:thin;scroll-snap-type:x proximity}
-.skstrip button{flex:none;width:46px;height:46px;border-radius:10px;overflow:hidden;opacity:.55;transition:opacity .15s;scroll-snap-align:start;margin:2px}
+/* the strip clips: its padding and scroll-padding leave room for the 4px ring of the picked skin, which a snap
+   to the strip's edge used to cut off */
+.skstrip{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 8px;margin:0 -4px;scroll-padding-inline:4px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.skstrip button{flex:none;width:46px;height:46px;border-radius:10px;overflow:hidden;opacity:.55;transition:opacity .15s;scroll-snap-align:start}
 .skstrip button:hover{opacity:.9}
 .skstrip button.on{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--g)}
 .skstrip img{width:100%;height:100%;object-fit:cover;display:block}
 .ctabs{margin:12px 0 10px}
-.champ .abil{display:flex;gap:6px;margin:0}
+.champ .abil{display:flex;gap:10px;margin:0}
 .champ .abil button{position:relative;border-radius:10px;opacity:.5;transition:opacity .15s}
 .champ .abil button:hover{opacity:.85}
 .champ .abil button.on{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--g)}
@@ -69,4 +71,4 @@
   .champ{padding:14px 12px}
   .cgrid{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}
 }
-@media (pointer:coarse){.skstrip button{margin:0}.champ .abil{gap:8px}.champ .abil img{width:42px;height:42px}}
+@media (pointer:coarse){.skstrip{gap:8px}.champ .abil img{width:42px;height:42px}}
