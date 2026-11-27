@@ -74,14 +74,18 @@ echo "installed: $assets new/changed assets; pages: ${pages:-unchanged}"
 (cd "$LIVE" && sha256sum --quiet --strict -c "$stage/SHA256SUMS") || die "live tree does not match the build"
 cp SHA256SUMS "$BACKUPS/client-ci-$stamp-$short.sha256"
 
+# ask the local nginx. The vhost's sub_filter rewrites the analytics tag in every HTML response,
+# so pages are checked for the new core script, and the (unfiltered) core script by its hash.
 core=$(grep -oE 'v5/core\.[A-Za-z0-9_-]+\.js' nginx-before.html | head -1)
-for f in header.html footer.html 404.html "$core"; do
-  got=$(curl -fsS -H "Host: $HOST" "http://127.0.0.1/.theme/$f" | sha256sum | cut -d' ' -f1) || die "nginx did not serve /.theme/$f"
-  [ "$got" = "$(sha256sum "$f" | cut -d' ' -f1)" ] || die "nginx serves a different /.theme/$f"
+origin() { curl -fsS -H "Host: $HOST" "http://127.0.0.1$1" || die "nginx did not serve $1"; }
+for u in /.theme/header.html /.theme/404.html /; do
+  body=$(origin "$u") # whole body first: grep -q closing the pipe early would fail curl
+  [[ $body == *"/.theme/$core"* ]] || die "$u at the origin does not load $core"
 done
-code=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $HOST" http://127.0.0.1/)
-[ "$code" = 200 ] || die "http://$HOST/ answers $code at the origin"
-echo "origin serves the new build"
+origin /.theme/footer.html > /dev/null
+got=$(origin "/.theme/$core" | sha256sum | cut -d' ' -f1)
+[ "$got" = "$(sha256sum "$core" | cut -d' ' -f1)" ] || die "nginx serves a different /.theme/$core"
+echo "origin serves the new build ($core)"
 
 # prune only the backups this script made
 ls -1t "$BACKUPS"/client-ci-*.tar.gz 2>/dev/null | tail -n +$((KEEP_BACKUPS + 1)) | while read -r old; do
