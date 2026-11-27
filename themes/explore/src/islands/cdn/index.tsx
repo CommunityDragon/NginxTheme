@@ -236,7 +236,7 @@ export default async function mount(ctx: IslandCtx) {
           );
     const raw = e[4] && isDef() ? e[4] : "";
     wrap.innerHTML = `<div class="cdnhead"><div><h2>${esc(t(cur))}</h2><p>${esc(t(`${cur}D`))}</p></div><span class="kindtag">${e[2]}</span></div>
-<div class="urlbar"><div class="u"><span class="host">https://cdn.communitydragon.org</span><span class="sl">/</span>${path}</div><span class="acts"><button class="btn primary" data-copy="${esc(url)}">${ic("copy", "sm")}${esc(t("copy"))}</button><a class="btn" href="${esc(json ? url : img(cur))}" target="_blank" rel="noopener">${ic("ext", "sm")}${esc(t("open"))}</a></span></div>
+<div class="urlbar"><div class="u"><span class="host">https://<wbr>cdn.communitydragon.org</span><span class="sl">/</span>${path}</div><span class="acts"><button class="btn primary" data-copy="${esc(url)}">${ic("copy", "sm")}${esc(t("copy"))}</button><a class="btn" href="${esc(json ? url : img(cur))}" target="_blank" rel="noopener">${ic("ext", "sm")}${esc(t("open"))}</a></span></div>
 <div class="cdnpv ${e[3]}">${prev}</div>
 ${
   json
@@ -330,8 +330,7 @@ ${raw ? `<div class="samefile">${ic("folder", "sm")}<span>${esc(t("same"))}</spa
       set(ds.set);
     }
   };
-  for (const r of [side, eps, wrap, pop])
-    r.addEventListener("click", onClick);
+  for (const r of [side, eps, wrap, pop]) r.addEventListener("click", onClick);
   addEventListener("hashchange", () => {
     const k = location.hash.slice(1);
     if (k in EP && k !== cur) {

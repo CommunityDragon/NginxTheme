@@ -779,7 +779,13 @@ function Versions({ x, gm, CD }: { x?: Game; gm: GK; CD: CDGlobal }) {
         </a>
       </header>
       {x && !x.p.length && <p class="chk">{t("land.noExport")}</p>}
-      <div class="tiles wide">
+      <div
+        class={
+          (s ? s.tiles.every(([v]) => v.length <= 7) : gm !== "val")
+            ? "tiles wide lean"
+            : "tiles wide"
+        }
+      >
         {s
           ? s.tiles.map(([v, ts]) => (
               <a

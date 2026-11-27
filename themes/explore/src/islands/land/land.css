@@ -145,7 +145,9 @@ html:not(.dark) .il a:hover{background:#fff;box-shadow:var(--edge)}
 .side .none{margin:-6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
 .chk{margin:10px 0 0;color:var(--muted);font-size:12.5px}
 html:not(.dark) :is(.tile,.cg a):hover{background:#fff;box-shadow:var(--edge)}
-/* other games' roots: export folders are long (13.10.00.5893614) */
+/* other games' roots: export folders are long (13.10.00.5893614). On a phone, short ones (.lean: TFT's
+   19.1.0, LoR's 7.11.16, 2XKO's 1.3.3) take tiles about League's size, two or more a row, not one under the other; 110px
+   with 10px sides holds TFT's "PBE · yesterday" (89px) whole, three a row from 375px */
 .tiles.wide{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}
 @media (min-width:861px){.root .tile{height:70px;align-content:center}.root .chc{height:150px;min-height:0}}
 @media (prefers-reduced-motion:reduce){.tl .chev,.chc::before{transition:none}.chc:hover::before{transform:none}}
@@ -154,6 +156,8 @@ html:not(.dark) :is(.tile,.cg a):hover{background:#fff;box-shadow:var(--edge)}
   .homegrid.root.few{grid-template-areas:"b" "a" "c"}
   .root .ga-a{margin-top:40px}
   .tiles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+  .tiles.wide.lean{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+  .tiles.wide.lean .tile{padding-inline:10px}
   .tl summary{gap:12px;padding:0 10px}
   .tl li{margin-right:-10px}
   .cg{padding:6px 10px 20px}
@@ -175,6 +179,7 @@ html:not(.dark) :is(.tile,.cg a):hover{background:#fff;box-shadow:var(--edge)}
 .tile .skl{width:52px;background:color-mix(in srgb,var(--fg) 9%,transparent)}
 .tile>span .skl{width:64px}
 .tiles.wide .tile .skl{width:120px}
+@media (max-width:860px){.tiles.wide.lean .tile .skl{width:52px}}
 .tl .ts{display:flex;align-items:center;gap:16px;height:54px;padding:0 14px}
 .tl .ts .skl{width:44px;height:14px}
 .tl .ts .skl+.skl{width:min(150px,30%);height:11px}

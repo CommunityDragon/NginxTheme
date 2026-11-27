@@ -491,7 +491,8 @@ html:not(.js) #side{display:none}
 .filter.lg{background:color-mix(in srgb,var(--surface) 55%,transparent)}
 /* a 2px accent ring (over 3:1 on both themes) with a soft halo; a text field shows it on a click too */
 .filter:focus-within{box-shadow: var(--lgshadow),0 0 0 2px var(--accent),0 0 0 5px var(--accent-soft)}
-.filter input{flex:1;outline:0;min-width:0;font-size:13.5px;color:var(--fg)}
+/* a placeholder longer than a narrow box ends in an ellipsis, not cut mid-letter ("Filter this folde") */
+.filter input{flex:1;outline:0;min-width:0;font-size:13.5px;color:var(--fg);text-overflow:ellipsis}
 .filter input::placeholder{color:var(--muted)}
 .filter input::-webkit-search-cancel-button{display:none}
 /* on a narrow desktop column the filter gives way first (down to 180px), then the count is cut */
