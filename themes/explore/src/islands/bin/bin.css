@@ -1,8 +1,4 @@
 /* BIN viewer: ships with the bin island chunk */
-/* the crumbs fully folded and the file name still cut beside the two actions (boot.ts CD.c sets .wr):
-   the crumbs get the row to themselves and the actions go under them, at the end */
-.pathbar.wr{flex-wrap:wrap;row-gap:4px}
-.pathbar.wr>.crumbs{flex-basis:100%}
 /* the object count (the details card has it too) goes where it would be cut to a sliver beside the
    filter and the format switch: the column beside the details card at its narrowest */
 .toolbar:has(#binq){container:bt/inline-size}
@@ -61,5 +57,8 @@ dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;overflow-wrap:anywhere}
 @media (max-width:640px){
   .toolbar:has(#binq){flex-wrap:wrap} .toolbar:has(#binq) .filter{flex-basis:100%} .toolbar:has(#binq) .right{flex:1;justify-content:space-between}
   .bo{height:40px;gap:8px;padding:0 8px} .bo .op{display:none} .bo .on{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  /* the object's name before its type: the type takes only the room the name leaves ("Meta" whole,
+     "SkinCharacterMe…"); a shrink weight alone still takes a fraction of a pixel off the name, an ellipsis */
+  .bo .ty{flex:1 1 0}
   .bl{padding:1px 8px 1px calc(var(--d)*14px + 26px)} .bl .cv{left:calc(var(--d)*14px + 8px)}
 }

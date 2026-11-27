@@ -506,12 +506,12 @@ const CD: CDGlobal = {
       while (cut() && k < m + (r0 && n > 1 ? 2 : 1)) draw(++k);
       return cut();
     };
-    // the BIN viewer: fully folded and still cut (its two actions beside it, on a phone or in the
-    // column beside the details card), the actions go under the crumbs (bin.css .wr), which fold
-    // again for the row they now have to themselves
+    // fully folded and still cut (the two actions beside it: a 280px phone, or the BIN viewer in the
+    // column beside the details card), the actions go under the crumbs (main.css .wr), which fold
+    // again for the row they now have to themselves: the folder or file it is on reads whole
     const bar = nav.parentElement as HTMLElement;
     bar.classList.remove("wr");
-    if (fold() && bin) {
+    if (fold()) {
       bar.classList.add("wr");
       fold();
     }
