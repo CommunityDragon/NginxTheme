@@ -183,7 +183,8 @@ What `scripts/dev.mjs` does:
 
 There is no HMR, because production has none; reload after a rebuild.
 
-**Deploy.** The `scp` step in `.github/workflows/deploy.yml` now uploads `dist/`.
+**Deploy.** A push to `master` runs `.github/workflows/deploy.yml`, which installs `dist/`
+through `scripts/install-theme.sh` (see the README).
 
 ## 6. Sizes (final build; brotli 11, gzip 9)
 
@@ -221,7 +222,7 @@ Images (webp, hashed) are loaded only when needed: hero 53 KB, soon-page art 64â
 - **AdSense:** live only has the auto-ads script (no `<ins>` slot), so v5 keeps the script. A slot needs an ad unit id from the owner.
 - **Version pills:** on a first visit they are empty until the idle fetch of `content-metadata.json`, which shifts the crumb pill slightly. Later visits read them from cache before paint.
 - **JS off is light only.** Adding a `prefers-color-scheme` copy of the dark tokens would cost about 0.3 KB brotli.
-- **Deploy:** the deploy workflow `rm -rf /srv/theme/*` before scp. A page cached from before the deploy can then reference hashed assets that are already deleted. A safer order is to upload `v5/` first, then the html, and prune old hashes later. This is a CI change for the owner to decide.
+- **Deploy:** old hashed assets are never deleted (the install adds `v5/` first, then swaps the html), so `/srv/theme/client/v5` grows by one build's changed files per deploy. Pruning hashes no page has referenced for a while is not automated.
 - **Biome:** biome runs over the whole tree, including `src/search` (owned by the search agent).
 
 ## 8. Next steps (suggested owners and entry points)

@@ -1,54 +1,106 @@
 name: Build and Deploy Nginx Theme
 
+# master is what runs on explore.communitydragon.org: every push to it builds the theme and installs
+# it into /srv/theme/client through scripts/install-theme.sh (backup first, assets added, pages
+# swapped last, verified). Run it by hand from the Actions tab to redeploy a commit.
 on:
   push:
     branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-theme
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash # -eo pipefail: a failed ssh is not hidden by the tee after it
+    env:
+      SSH_TARGET: ${{ secrets.SERVER_USERNAME }}@${{ secrets.SERVER_HOST }}
+      INCOMING: /srv/theme/incoming
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v5
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '24'
-        cache: 'npm'
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
 
-    - name: Install dependencies
-      run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
-    - name: Build project with Vite
-      run: npm run build
+      - name: Build
+        run: npm run build
 
-    - name: Clean remote /srv/theme directory
-      uses: appleboy/ssh-action@v1.0.3
-      with:
-        host: ${{ secrets.SERVER_HOST }}
-        username: ${{ secrets.SERVER_USERNAME }}
-        key: ${{ secrets.SSH_PRIVATE_KEY }}
-        script: |
-          rm -rf /srv/theme/* /srv/theme/.* 2> /dev/null || true
+      - name: Package
+        run: |
+          cd dist
+          find . -type f ! -path ./SHA256SUMS | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
+          tar -czf ../theme.tgz .
+          echo "$(grep -c . SHA256SUMS) files, $(du -h ../theme.tgz | cut -f1)"
 
-    - name: Deploy to server via SCP
-      uses: appleboy/scp-action@v0.1.7
-      with:
-        host: ${{ secrets.SERVER_HOST }}
-        username: ${{ secrets.SERVER_USERNAME }}
-        key: ${{ secrets.SSH_PRIVATE_KEY }}
-        port: 22
-        source: "dist/"
-        target: "/srv/theme/"
-        strip_components: 1
+      - name: Set up SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # the server's host key, pinned: the job refuses any other machine behind SERVER_HOST
+          echo 'cdragon-theme ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINGVosY6JPKLqWJoHkuOgnvrZ2VdwG+MjGbCgUwTA7a5' > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            HostKeyAlias cdragon-theme
+            StrictHostKeyChecking yes
+            BatchMode yes
+            ConnectTimeout 20
+          EOF
 
-    - name: Restart Nginx
-      uses: appleboy/ssh-action@v1.0.3
-      with:
-        host: ${{ secrets.SERVER_HOST }}
-        username: ${{ secrets.SERVER_USERNAME }}
-        key: ${{ secrets.SSH_PRIVATE_KEY }}
-        script: |
-          sudo systemctl restart nginx
+      - name: Upload
+        run: |
+          short=${GITHUB_SHA:0:12}
+          ssh "$SSH_TARGET" "mkdir -p $INCOMING && cat > $INCOMING/$short.tgz" < theme.tgz
+          ssh "$SSH_TARGET" "cat > $INCOMING/install-$short.sh" < scripts/install-theme.sh
+
+      - name: Install on the server
+        run: |
+          short=${GITHUB_SHA:0:12}
+          ssh "$SSH_TARGET" "bash $INCOMING/install-$short.sh $INCOMING/$short.tgz $GITHUB_SHA" | tee install.log
+          { echo '### Theme install'; echo '```'; cat install.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Purge Cloudflare
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+          CF_PURGE_HOSTS: ${{ vars.CF_PURGE_HOSTS || 'explore.communitydragon.org' }}
+        run: |
+          if [ -z "$CF_API_TOKEN" ] || [ -z "$CF_ZONE_ID" ]; then
+            msg="Cloudflare not purged (no CF_API_TOKEN/CF_ZONE_ID secrets): listings keep the old header for up to an hour unless purged in the dashboard"
+            echo "::warning::$msg"; echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          hosts=$(printf '%s' "$CF_PURGE_HOSTS" | jq -Rc 'split(",") | map(gsub("\\s"; ""))')
+          curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $CF_API_TOKEN" -H 'Content-Type: application/json' \
+            --data "{\"hosts\":$hosts}" | jq -e '.success' > /dev/null
+          echo "Cloudflare purged: $hosts" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the public site
+        run: |
+          core=$(grep -oE 'v5/core\.[A-Za-z0-9_-]+\.js' dist/nginx-before.html | head -1)
+          want=$(sha256sum "dist/$core" | cut -d' ' -f1)
+          got=$(curl -fsS "https://explore.communitydragon.org/.theme/$core" | sha256sum | cut -d' ' -f1) || got=unreachable
+          if [ "$got" = "$want" ]; then echo "explore.communitydragon.org serves $core"
+          else echo "::warning::explore.communitydragon.org/.theme/$core: $got (the origin check passed; Cloudflare may be blocking the runner)"; fi

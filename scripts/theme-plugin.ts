@@ -325,6 +325,9 @@ export default function theme(): Plugin {
         fileName: "nginx-after.html",
         source: after,
       });
+      // the explore vhost's fancyindex_header / fancyindex_footer read these names; same bytes
+      this.emitFile({ type: "asset", fileName: "header.html", source: before });
+      this.emitFile({ type: "asset", fileName: "footer.html", source: after });
       // standalone pages for nginx: the shell with an empty listing. home.html is served for /
       // (no folder index there); 404.html is the error_page for every missing URL, and only it
       // carries shell/nf.html and the CD404 flag the boot script reads.

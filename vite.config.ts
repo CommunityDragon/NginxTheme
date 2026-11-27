@@ -20,6 +20,8 @@ const preload = (): Plugin => ({
 
 // Output (all of it is client-side, served from /.theme/ by the existing nginx config):
 //   dist/nginx-before.html, dist/nginx-after.html  the two files fancyindex wraps around a listing
+//   dist/header.html, dist/footer.html             the same two, under the names the vhost uses
+//   dist/home.html, dist/404.html                  the shell with an empty listing (/ and errors)
 //   dist/v5/*                                       content-hashed JS, CSS, images and i18n scripts
 export default defineConfig(({ mode }) => ({
   base: "/.theme/",
