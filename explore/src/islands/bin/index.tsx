@@ -36,8 +36,6 @@ const isHash = (s: string) => /^\{[0-9a-f]{8}\}$/.test(s);
 const short = (k: string) => (isHash(k) ? k : k.split("/").pop() || k);
 const isAsset = (v: unknown): v is string =>
   typeof v === "string" && /^assets\/.+\.(dds|tex|png)$/i.test(v);
-const tail = (s: string, n: number) =>
-  s.length > n ? `…${s.slice(-(n - 1))}` : s;
 
 /** fetch + parse, cached in IndexedDB under the URL and revalidated with ETag / Last-Modified */
 async function fetchJson(url: string): Promise<Data | number> {
@@ -416,7 +414,7 @@ export default async function mount(ctx: IslandCtx) {
     const sub = ty ? t("fields", { type: ty, n }) : t("fieldsNoType", { n });
     const hashed = ALL.filter(([x]) => isHash(x)).length;
     const cp = `<button type="button" class="iconbtn" data-copy="${esc(k)}" aria-label="${esc(t("copyPath"))}">${ic("copy", "sm")}</button>`;
-    det.innerHTML = `<div class="dbar"><span class="t">${esc(t("object"))}</span>${cp}</div><div class="dbody"><h3 style="margin-top:6px">${esc(short(k))}</h3><div class="sub">${esc(sub)}</div><h4>${esc(t("path"))}</h4><div class="urlbox"><span class="u" title="${esc(k)}">${esc(tail(k, 40))}</span>${cp}</div>${
+    det.innerHTML = `<div class="dbar"><span class="t">${esc(t("object"))}</span>${cp}</div><div class="dbody"><h3 style="margin-top:6px">${esc(short(k))}</h3><div class="sub">${esc(sub)}</div><h4>${esc(t("path"))}</h4><div class="urlbox"><span class="u" title="${esc(k)}"><bdi>${esc(k)}</bdi></span>${cp}</div>${
       as.size
         ? `<h4>${esc(t("assets"))}</h4><div class="assets">${[...as]
             .map((a) => {
