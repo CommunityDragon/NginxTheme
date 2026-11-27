@@ -193,7 +193,8 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
         })
       : "";
     if (newest) {
-      const u = when("details.updated", newest);
+      // that short sentence moves to a new line as one, rather than leaving its date there alone
+      const u = when("details.updated", newest).replace(/ /g, "\u00a0");
       sub = sub ? t("details.sentences", { a: sub, b: u }) : u;
     }
     bar.innerHTML = head(t("details.folder"), pinBtn(base));
