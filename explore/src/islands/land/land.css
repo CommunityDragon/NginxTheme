@@ -81,10 +81,14 @@ html:not(.dark).g-tft{--ta:#5b38c9}html:not(.dark).g-val{--ta:#a8192f}html:not(.
 .chc .br{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:11.5px;color:rgba(255,255,255,.62)}
 .side .s2{margin-top:38px}
 /* tabs that read as the section heading (your shortcuts) or sit under it (for scripts) */
-/* your shortcuts: the heading with a two-way switch beside it, then the files */
-.mine{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px}
-.mine h2{margin:0}
-.mine>:not(h2):not(.tabs){grid-column:1/-1}
+/* your shortcuts: the heading with a two-way switch beside it, then the files. Where the heading on
+   one line and the switch do not both fit (the 320px column on a wide screen, a narrow phone, a long
+   translation: Greek, German, Russian) the switch goes under the heading instead of squeezing it to a
+   sliver that its words spill out of. The 8px between the rows is taken back from the files' margin */
+.mine{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.mine h2{flex:1 0 auto;max-width:100%;margin:0}
+.mine .tabs{min-width:0}
+.mine>:not(h2):not(.tabs){flex:1 0 100%}
 .tabs{display:flex;gap:2px;padding:3px;border-radius:10px;background:var(--hover)}
 .tabs button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border:0;border-radius:7px;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .tabs button:hover{color:var(--fg)}
@@ -109,7 +113,7 @@ html:not(.dark) .tabs button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,
   #land .tabs button:first-child{margin-left:3px}
   #land .tabs button:last-child{margin-right:3px}
 }
-.owns{display:grid;gap:2px;margin:12px -10px 0}
+.owns{display:grid;gap:2px;margin:4px -10px 0}
 .own{display:flex;align-items:center;gap:12px;min-width:0;padding:7px 10px;border-radius:12px}
 .own:hover{background:var(--hover)}
 .ot{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--hover)}
@@ -122,7 +126,7 @@ html:not(.dark) .tabs button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,
 .own:hover .onm{color:var(--accent)}
 .ov{flex:none;padding:2px 8px;border-radius:6px;background:var(--hover);color:var(--muted);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 .ov.lt{background:var(--accent-soft);color:var(--accent)}
-.mine .none{margin-top:12px}
+.mine .none{margin-top:4px}
 .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
 /* popular files: an index grouped by what the files are about */
 .idx{display:grid;gap:18px;margin-top:12px}
@@ -136,7 +140,7 @@ html:not(.dark) .tabs button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,
 /* a long name shrinks to fit its half row (--w: its length in letters, 15px mark + 8px gap) before the ellipsis */
 .il .qn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(10.5px,calc((100cqi - 23px) / (var(--w,1) * .6)),13.5px)}
 html:not(.dark) .il a:hover{background:#fff;box-shadow:var(--edge)}
-.side .none{margin:2px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.side .none{margin:-6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
 .chk{margin:10px 0 0;color:var(--muted);font-size:12.5px}
 html:not(.dark) :is(.tile,.cg a):hover{background:#fff;box-shadow:var(--edge)}
 /* other games' roots: export folders are long (13.10.00.5893614) */
