@@ -79,24 +79,32 @@ export const shy = (n: string) =>
             )
             .join(""),
     )
-    .join(" ");
+    .join(" ")
+    // a short Kog'Maw is too short for a hyphen, yet at the smallest size it still overflows a TFT team slot by a
+    // fraction of a pixel; let it wrap after the apostrophe (Kog' / Maw) rather than at an arbitrary letter
+    .replace(/(\p{L}['’])(?=\p{L})/gu, "$1​");
+/** a letter's advance in 0.6em units, from Inter 650 (rounded up per band): counting every letter alike sized
+    "Warwick" or "Kog'Maw" too large for a TFT team slot, where it then broke mid-word without a hyphen */
+const em = (c: string) =>
+  /[\u1100-\u11ff\u2e80-\ua4cf\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/.test(c)
+    ? 1.7
+    : /[W\u0428\u0429\u042e\u0416]/.test(c)
+      ? 1.8
+      : /[mwM\u041c\u039c\u043c\u044b\u0436\u0448\u0449\u044e\u0444\u03c6\u03c8\u03c9\u044a\u042b\u03a6\u03a8\u0414\u042a]/.test(
+            c,
+          )
+        ? 1.55
+        : /[ijl\u0142I\u0399\u03b9]/.test(c)
+          ? 0.5
+          : /[t'.,]/.test(c)
+            ? 0.65
+            : /[fr\u0433-]/.test(c)
+              ? 0.8
+              : /\p{Lu}/u.test(c)
+                ? 1.25
+                : 1.05;
 export const wide = (n: string) =>
-  Math.max(
-    ...n
-      .split(" ")
-      .map((w) =>
-        [...w].reduce(
-          (k, c) =>
-            k +
-            (/[\u1100-\u11ff\u2e80-\ua4cf\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/.test(
-              c,
-            )
-              ? 1.7
-              : 1),
-          0,
-        ),
-      ),
-  );
+  Math.max(...n.split(" ").map((w) => [...w].reduce((k, c) => k + em(c), 0)));
 export const P = (p: string) => p || "lol/latest";
 /** plugin game data root (the "default" locale holds every asset) */
 export const GD = (p: string) =>
