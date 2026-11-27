@@ -50,7 +50,10 @@
 .champ .abil kbd{position:absolute;right:-4px;bottom:-5px;padding:0 4px;font-size:10px;line-height:15px;border-radius:5px;background:var(--glass-pop);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.3);font-family:inherit}
 .abd{margin-top:12px;font-size:13px;line-height:1.5}
 .abd p{margin:3px 0 0;color:var(--muted);white-space:pre-line}
-.pmeters{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+/* fixed columns: a long one-word label (hu Tömegirányítás, pl Wytrzymałość) used to widen its track past the card and
+   scroll a phone sideways; now it hyphenates or breaks inside its own column. Narrow phones get three columns */
+.pmeters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+.pmeters > div{overflow-wrap:break-word;hyphens:auto}
 .pmeters + .pmeters{margin-top:10px}
 .seg3{display:flex;gap:2px;margin-bottom:5px}
 .seg3 i{flex:1;height:5px;border-radius:2px;background:var(--hover-2)}
@@ -71,4 +74,5 @@
   .champ{padding:14px 12px}
   .cgrid{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}
 }
+@media (max-width:385px){.pmeters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (pointer:coarse){.skstrip{gap:8px}.champ .abil img{width:42px;height:42px}}
