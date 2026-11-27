@@ -166,6 +166,8 @@ The boot script sets `vw-<view>` before paint, so CSS can hide the plain listing
 
 ## 5. Dev and build
 
+Run these in `explore/`, or from the repo root with `-w explore` (`npm install` once, at the root).
+
 ```sh
 npm run dev                                   # vite build --watch (development) + server on :5173
 PORT=5193 npm run dev
@@ -183,8 +185,8 @@ What `scripts/dev.mjs` does:
 
 There is no HMR, because production has none; reload after a rebuild.
 
-**Deploy.** A push to `master` runs `.github/workflows/deploy.yml`, which installs `dist/`
-through `scripts/install-theme.sh` (see the README).
+**Deploy.** A push to `master` runs `.github/workflows/deploy.yml` at the repo root, which installs
+`dist/` through `deploy/install-theme.sh explore` (see the root README).
 
 ## 6. Sizes (final build; brotli 11, gzip 9)
 

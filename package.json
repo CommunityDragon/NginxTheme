@@ -1,24 +1,18 @@
 {
-  "name": "cdragon-raw-theme",
+  "name": "cdragon-themes",
   "private": true,
-  "type": "module",
+  "description": "The CommunityDragon nginx themes: explore.communitydragon.org (explore/) and raw.communitydragon.org (raw/)",
+  "workspaces": [
+    "explore",
+    "raw"
+  ],
   "scripts": {
-    "build": "vite build && node scripts/i18n-check.mjs --summary && node scripts/size.mjs",
-    "dev": "node scripts/dev.mjs",
-    "size": "node scripts/size.mjs",
-    "i18n:check": "node scripts/i18n-check.mjs",
-    "typecheck": "tsc",
-    "lint": "biome check",
-    "lint:fix": "biome check --write"
-  },
-  "dependencies": {
-    "preact": "^10.27.2"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "^2.4.6",
-    "@types/node": "^25.4.0",
-    "terser": "^5.44.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1"
+    "build": "npm run build --workspaces",
+    "build:explore": "npm run build -w explore",
+    "build:raw": "npm run build -w raw",
+    "dev:explore": "npm run dev -w explore",
+    "dev:raw": "npm run dev -w raw",
+    "typecheck": "npm run typecheck -w explore",
+    "lint": "npm run lint -w explore"
   }
 }

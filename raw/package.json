@@ -1,0 +1,14 @@
+{
+  "name": "raw",
+  "private": true,
+  "type": "module",
+  "description": "Theme for raw.communitydragon.org (nginx fancyindex header/footer + lazy search)",
+  "scripts": {
+    "dev": "node dev.mjs",
+    "build": "node build.mjs",
+    "bench": "node bench/bench.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "explore",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build && node scripts/i18n-check.mjs --summary && node scripts/size.mjs",
+    "dev": "node scripts/dev.mjs",
+    "size": "node scripts/size.mjs",
+    "i18n:check": "node scripts/i18n-check.mjs",
+    "typecheck": "tsc",
+    "lint": "biome check",
+    "lint:fix": "biome check --write"
+  },
+  "dependencies": {
+    "preact": "^10.27.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.6",
+    "@types/node": "^25.4.0",
+    "terser": "^5.44.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1"
+  }
+}

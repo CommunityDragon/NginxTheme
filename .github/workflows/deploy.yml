@@ -1,8 +1,9 @@
-name: Build and Deploy Nginx Theme
+name: Build and Deploy Nginx Themes
 
-# master is what runs on explore.communitydragon.org: every push to it builds the theme and installs
-# it into /srv/theme/client through scripts/install-theme.sh (backup first, assets added, pages
-# swapped last, verified). Run it by hand from the Actions tab to redeploy a commit.
+# master is what runs on explore.communitydragon.org (explore/) and raw.communitydragon.org (raw/):
+# every push to it builds both workspaces and installs each one through deploy/install-theme.sh
+# (backup first, assets added, pages swapped last, verified; a theme whose build is already live is
+# only checked). Run it by hand from the Actions tab to redeploy a commit.
 on:
   push:
     branches: [master]
@@ -25,6 +26,7 @@ jobs:
     env:
       SSH_TARGET: ${{ secrets.SERVER_USERNAME }}@${{ secrets.SERVER_HOST }}
       INCOMING: /srv/theme/incoming
+      THEMES: explore raw
 
     steps:
       - name: Checkout repository
@@ -44,10 +46,10 @@ jobs:
 
       - name: Package
         run: |
-          cd dist
-          find . -type f ! -path ./SHA256SUMS | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
-          tar -czf ../theme.tgz .
-          echo "$(grep -c . SHA256SUMS) files, $(du -h ../theme.tgz | cut -f1)"
+          for t in $THEMES; do
+            (cd "$t/dist" && find . -type f ! -path ./SHA256SUMS | LC_ALL=C sort | xargs sha256sum > SHA256SUMS && tar -czf "../../$t.tgz" .)
+            echo "$t: $(grep -c . "$t/dist/SHA256SUMS") files, $(du -h "$t.tgz" | cut -f1)"
+          done
 
       - name: Set up SSH
         env:
@@ -71,15 +73,27 @@ jobs:
       - name: Upload
         run: |
           short=${GITHUB_SHA:0:12}
-          ssh "$SSH_TARGET" "mkdir -p $INCOMING && cat > $INCOMING/$short.tgz" < theme.tgz
-          ssh "$SSH_TARGET" "cat > $INCOMING/install-$short.sh" < scripts/install-theme.sh
+          ssh "$SSH_TARGET" "mkdir -p $INCOMING && cat > $INCOMING/install-$short.sh" < deploy/install-theme.sh
+          for t in $THEMES; do
+            ssh "$SSH_TARGET" "cat > $INCOMING/$t-$short.tgz" < "$t.tgz"
+          done
 
       - name: Install on the server
         run: |
           short=${GITHUB_SHA:0:12}
-          ssh "$SSH_TARGET" "bash $INCOMING/install-$short.sh $INCOMING/$short.tgz $GITHUB_SHA" | tee install.log
-          { echo '### Theme install'; echo '```'; cat install.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          for t in $THEMES; do
+            ssh "$SSH_TARGET" "bash $INCOMING/install-$short.sh $t $INCOMING/$t-$short.tgz $GITHUB_SHA" | tee "install-$t.log"
+            { echo "### $t install"; echo '```'; cat "install-$t.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
 
+      - name: Clean up the server
+        if: always()
+        run: |
+          short=${GITHUB_SHA:0:12}
+          ssh "$SSH_TARGET" "rm -f $INCOMING/install-$short.sh $INCOMING/*-$short.tgz" || true
+
+      # explore only: a hostname purge of raw.communitydragon.org would also drop every game file
+      # Cloudflare caches for it. Raw's listings pick up a new header within the hour.
       - name: Purge Cloudflare
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
@@ -97,10 +111,15 @@ jobs:
             --data "{\"hosts\":$hosts}" | jq -e '.success' > /dev/null
           echo "Cloudflare purged: $hosts" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Check the public site
+      - name: Check the public sites
         run: |
-          core=$(grep -oE 'v5/core\.[A-Za-z0-9_-]+\.js' dist/nginx-before.html | head -1)
-          want=$(sha256sum "dist/$core" | cut -d' ' -f1)
-          got=$(curl -fsS "https://explore.communitydragon.org/.theme/$core" | sha256sum | cut -d' ' -f1) || got=unreachable
-          if [ "$got" = "$want" ]; then echo "explore.communitydragon.org serves $core"
-          else echo "::warning::explore.communitydragon.org/.theme/$core: $got (the origin check passed; Cloudflare may be blocking the runner)"; fi
+          # <host> <dist> <page> <regex>: the build's script reference, fetched through Cloudflare
+          check() {
+            ref=$(grep -oE "$4" "$2/$3" | head -1)
+            want=$(sha256sum "$2/${ref%%\?*}" | cut -d' ' -f1)
+            got=$(curl -fsS "https://$1/.theme/$ref" | sha256sum | cut -d' ' -f1) || got=unreachable
+            if [ "$got" = "$want" ]; then echo "$1 serves $ref"
+            else echo "::warning::$1/.theme/$ref: $got (the origin check passed; Cloudflare may be blocking the runner)"; fi
+          }
+          check explore.communitydragon.org explore/dist nginx-before.html 'v5/core\.[A-Za-z0-9_-]+\.js'
+          check raw.communitydragon.org raw/dist nginx-after.html 'r/search[.A-Za-z0-9_-]*\.js(\?v=[0-9a-f]+)?'

@@ -1,0 +1,102 @@
+/* Search: the nav panel and the results. Loaded with search.js; the hero options are in style.css. */
+/* the nav panel: the same options, a solid tray tucked under the (still rounded, frosted) nav input */
+#np{top:calc(100% - 10px);left:0;right:0;min-width:0;padding:16px 8px 7px;display:block;border-radius:0 0 10px 10px;color:var(--muted)}
+#mw .mini-search{z-index:61}
+#np .so{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#np .ks{flex:none}
+@container (max-width:499px){#np .ks{display:none}}
+main.srch :is(#card,#ch,#old){display:none}
+/* results fade in when search takes over the page, and the folder does when it comes back */
+#sr.in{animation:srin .2s ease-out}
+main.back #card{animation:srin .2s ease-out backwards}
+@keyframes srin{from{opacity:0;transform:translateY(6px)}}
+@keyframes srf{from{opacity:0}}
+/* while a search is out, what is on the page stays; it dims if the answer takes a moment */
+main :is(#card,#sr>.rl,#sr h1){transition:opacity .15s ease-out}
+main.wait :is(#card,#sr>.rl,#sr h1){opacity:.5;transition:opacity .2s ease-out .15s}
+/* the line along the fields: the download, a sweep while indexing or searching, then the drawing;
+   it only shows when that takes a moment. The download in words sits beside it. */
+.pg.on{opacity:1;transition:transform .2s ease-out,opacity .2s ease-out .15s}
+.pg.sw{background:linear-gradient(90deg,transparent,var(--accent),transparent) 0 0/40% 100% no-repeat;animation:pgsw 1.1s ease-in-out infinite}
+@keyframes pgsw{from{background-position:-70% 0}to{background-position:170% 0}}
+.st{flex:none;color:var(--faint);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap;animation:srf .2s ease-out}
+.st:empty{display:none}
+#sr{min-height:100vh}
+#sr .sh{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px;margin-bottom:12px}
+#sr h1{margin:0;font-size:15px;font-weight:500;line-height:1.35;color:var(--muted);overflow-wrap:break-word}
+#sr h1 b{color:var(--fg);font-weight:600}
+#sr .sh.err h1{color:#e5484d}
+#sr .sb{display:flex;align-items:center;gap:2px;flex:none;margin-left:auto}
+/* nothing found (or an error): the card says it; the heading is only read out */
+#sr .sh.none h1{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#sr .sh.none #sv{visibility:hidden}
+#sr .sb svg{width:14px;height:14px}
+#sr h1 .sa{color:var(--accent);font-weight:600}
+#sr h1 .sa:hover{text-decoration:underline}
+/* the Display menu: how paths read, how many results */
+#sv{position:relative}
+#sv.on>.tb{background:var(--hover);color:var(--fg)}
+#sv .popv{left:auto;right:0;top:calc(100% + 6px);width:290px;max-width:calc(100vw - 24px)}
+#sv.on .popv{display:block;animation:srpop .18s ease-out}
+@keyframes srpop{from{opacity:0;transform:translateY(-4px)}}
+#sv .popv p{margin:8px 10px 4px;color:var(--faint);font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+#sv .popv p:first-child{margin-top:4px}
+#sv .popv p.nt{margin:6px 10px 4px;color:var(--faint);font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;line-height:1.4}
+#sv .popv button{position:relative;display:flex;width:100%;padding:7px 34px 7px 10px;border-radius:10px;text-align:left;font-size:13.5px;font-weight:500;color:var(--muted)}
+#sv .popv button:hover{background:var(--hover);color:var(--fg)}
+#sv .popv button.on{color:var(--fg)}
+#sv .popv button.on::after{content:"";position:absolute;right:13px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--accent)}
+/* results sit on the same panel as a folder listing */
+.rl{margin:0 -14px;padding:8px 14px 10px;border-radius:20px;background:var(--surface);box-shadow:var(--edge)}
+html:not(.dark) .rl{background:#fff;box-shadow:var(--raise)}
+/* every result is in the page (find in page sees them all); blocks off screen skip layout */
+.rl :is(.bs,.bk){content-visibility:auto}
+/* until a row is dressed, an empty slot where its icon goes */
+.rl :is(.r,.gh):not(.e)::before{content:"";flex:none;width:18px;height:18px}
+.rl .r{display:flex;align-items:center;gap:11px;height:38px;padding:0 12px;border-radius:11px;outline:0;font-size:14px;font-weight:500;white-space:nowrap;transition:background .12s}
+.rl .r:hover,.rl .r:focus-visible{background:var(--hover)}
+.rl .r:focus-visible{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.rl .r>span:not(.d){flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+/* rows dressed after a scroll: the icon fades in; thumbnails fade in once loaded */
+.rl .lz>.ic{animation:srf .15s ease-out}
+.rl img.ic{opacity:0;transition:opacity .2s ease-out}
+.rl img.ic.ld{opacity:1}
+.rl .x{color:var(--faint);font-weight:400}
+.rl .d{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:right;color:var(--faint);font-size:13px;font-weight:400}
+.rl mark{background:none;color:var(--accent)}
+/* full path: the whole thing, wrapping rather than cut off */
+.vf .r{height:auto;min-height:38px;padding-block:8px;white-space:normal}
+.rl.vf .r>.p{flex:1;max-width:none;min-width:0;overflow-wrap:anywhere;line-height:1.4;color:var(--muted);font-size:13.5px;font-weight:400}
+.vf .p>span{color:var(--fg);font-weight:500}
+/* grouped: a heading per folder, its matches under it */
+.vg .gh{display:flex;align-items:center;gap:11px;min-height:34px;margin-top:4px;padding:5px 12px;border-radius:11px;color:var(--muted);font-size:13.5px;line-height:1.4}
+.vg .bs:first-child>.bk:first-child>.gh:first-child{margin-top:0}
+.vg .gh:hover{background:var(--hover);color:var(--fg)}
+.vg .gh>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.vg .gh small{flex:none;color:var(--faint);font-size:12px;font-variant-numeric:tabular-nums}
+.rl.vg .r{padding-left:41px}
+.rl.vg .r>span{max-width:none}
+.rl .no{padding:40px 16px 44px;text-align:center;color:var(--muted);line-height:1.6}
+.rl .no p{margin:0;overflow-wrap:anywhere}
+.rl .no p+p{margin-top:16px}
+.rl .no b{color:var(--fg);font-weight:600}
+.rl.er .no p:first-child{color:#e5484d}
+.rl .no code{padding:2px 6px;border-radius:6px;background:var(--hover-2);color:var(--fg);font:13px var(--mono)}
+@media (max-width:640px){
+  .rl .r{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:11px;height:auto;padding:7px 10px}
+  .rl .r>.ic,.rl .r:not(.e)::before{grid-row:span 2}
+  .rl .r>span:not(.d){max-width:none}
+  .rl .d{text-align:left;font-size:12px}
+  .rl.vg .r{display:flex;height:auto;padding-left:30px}
+  .rl{margin:0 -8px;padding:6px 8px 8px;border-radius:16px}
+  #sv>.tb>span{display:none}
+  /* the menu hangs from the button row's right edge, so it stays on screen */
+  #sr .sb{position:relative}#sv{position:static}
+}
+#np:empty{display:none}
+@media(prefers-reduced-motion:reduce){#sr.in,main.back #card,#sv.on .popv,.rl .lz>.ic,.st{animation:none}.pg.sw{animation:none;background:var(--accent)}main :is(#card,#sr>.rl,#sr h1),.rl img.ic{transition:none}}
+@media (pointer:coarse){
+  .rl .r{min-height:44px}
+  .rl.vg .gh{min-height:40px}
+  #sv .popv button{padding-block:10px}
+}
