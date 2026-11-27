@@ -160,14 +160,18 @@ export default async function mount(ctx: IslandCtx) {
       ? e
       : `${e.slice(0, i)}<mark>${e.slice(i, i + q.length)}</mark>${e.slice(i + q.length)}`;
   };
+  // a break chance after each "/" and "_" of a string's text (never inside the <mark> tags hl adds), so a
+  // narrow row folds a path between folders rather than inside a name
+  const fold = (h: string) => h.replace(/[/_](?![^<]*>)/g, "$&<wbr>");
   const rawOf = (s: string) =>
     `${root}game/${s.toLowerCase().replace(/\.(dds|tex)$/, ".png")}`;
   const val = (v: unknown): string => {
     if (isAsset(v)) {
       const r = rawOf(v);
-      return `<a class="bv asset" href="${esc(r)}" target="_blank" rel="noopener" title="${esc(t("opens", { p: r }))}">"${hl(v)}"</a>`;
+      return `<a class="bv asset" href="${esc(r)}" target="_blank" rel="noopener" title="${esc(t("opens", { p: r }))}">"${fold(hl(v))}"</a>`;
     }
-    if (typeof v === "string") return `<span class="bv s">"${hl(v)}"</span>`;
+    if (typeof v === "string")
+      return `<span class="bv s">"${fold(hl(v))}"</span>`;
     if (typeof v === "number")
       return `<span class="bv n">${Number.isInteger(v) ? v : +v.toFixed(4)}</span>`;
     if (typeof v === "boolean") return `<span class="bv b">${v}</span>`;

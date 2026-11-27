@@ -51,8 +51,10 @@ dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;overflow-wrap:anywhere}
   #binq{font-size:16px}
   .bbody{overflow-x:auto} .bl .bk{flex:none} .bl .bt{flex-shrink:99;min-width:0;overflow:hidden;text-overflow:ellipsis} .bl .bv{white-space:normal;overflow-wrap:break-word} .bo .ty{min-width:0;overflow:hidden;text-overflow:ellipsis}
   /* a number or boolean stays whole: its row wraps the value (with its type) under the key instead of splitting it; the
-     type has no basis so it never wraps alone, and margins stand in for the gap so a wrapped line starts flush */
-  .bl:has(>.bv:is(.n,.b)){flex-wrap:wrap;gap:0} .bl:has(>.bv:is(.n,.b))>:not(:last-child){margin-right:10px} .bl .bv:is(.n,.b){flex:none;white-space:nowrap} .bl:has(>.bv:is(.n,.b)) .bt{flex:1 1 0}
+     type has no basis so it never wraps alone, and margins stand in for the gap so a wrapped line starts flush. A string
+     or asset path that does not fit beside its key also takes the line below, where it folds after a "/" or "_" (the
+     <wbr>s), so "AhriLarge" or a closing quote never ends up split onto a line of its own */
+  .bl:has(>.bv:is(.n,.b,.s,.asset)){flex-wrap:wrap;gap:0} .bl:has(>.bv:is(.n,.b,.s,.asset))>:not(:last-child){margin-right:10px} .bl .bv:is(.n,.b){flex:none;white-space:nowrap} .bl:has(>.bv:is(.n,.b)) .bt{flex:1 1 0}
 }
 @media (max-width:640px){
   .toolbar:has(#binq){flex-wrap:wrap} .toolbar:has(#binq) .filter{flex-basis:100%} .toolbar:has(#binq) .right{flex:1;justify-content:space-between}
