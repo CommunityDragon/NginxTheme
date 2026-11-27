@@ -94,10 +94,11 @@ export default async function mount({ CD, el, route }: IslandCtx) {
       pool.push(a);
       return a;
     };
-    // the card name's width for the middle cut (0: not cut, phones wrap the name) and the text's
-    // width: each character's advance, read once from a hidden name box (a canvas does not always
-    // pick the page's font). Kerning only makes the real text narrower.
+    // the card name's width for the middle cut (nw; 0 on phones, which wrap the name on two lines of
+    // pw) and the text's width: each character's advance, read once from a hidden name box (a canvas
+    // does not always pick the page's font). Kerning only makes the real text narrower.
     let nw = 0;
+    let pw = 0;
     const cw = new Map<string, number>();
     const mz = d.createElement("div");
     mz.className = "cn";
@@ -122,6 +123,35 @@ export default async function mount({ CD, el, route }: IslandCtx) {
       let w = 0;
       for (const c of s) w += cw.get(c) || 0;
       return w;
+    };
+    // where a phone's two-line name breaks inside the stem (0: the browser's own break; the extension
+    // has its own): after a separator, between letters and digits or a camel hump, the fullest first
+    // line that leaves a second line that fits. With none, the browser fills the first line, unless
+    // that leaves the stem's last few letters alone ("announcement" + "s"): then near the middle.
+    const wrap2 = (stem: string, ext: string) => {
+      const all = tw(stem + ext);
+      if (all <= pw || (ext && tw(stem) <= pw && tw(ext) <= pw)) return 0;
+      if (all > 2 * pw) return 0;
+      for (let i = stem.length - 1; i > 0; i--) {
+        const a = stem[i - 1];
+        const b = stem[i];
+        if (
+          (/[-_. ]/.test(a) ||
+            b === "." ||
+            /\d/.test(a) !== /\d/.test(b) ||
+            (/[a-z]/.test(a) && /[A-Z]/.test(b))) &&
+          tw(stem.slice(0, i)) <= pw &&
+          tw(stem.slice(i) + ext) <= pw
+        )
+          return i;
+      }
+      let g = 0;
+      while (g < stem.length && tw(stem.slice(0, g + 1)) <= pw) g++;
+      if (stem.length - g > 3) return 0;
+      let i = 1;
+      while (i < stem.length && tw(stem.slice(0, i + 1)) <= all / 2) i++;
+      if (tw(stem.slice(i) + ext) > pw && tw(stem.slice(0, i + 1)) <= pw) i++;
+      return i < stem.length && tw(stem.slice(i) + ext) <= pw ? i : 0;
     };
     // thumbnails that failed (chroma-only skin folders have no splash tile): icon from then on
     const bad = new Set<string>();
@@ -193,14 +223,21 @@ export default async function mount({ CD, el, route }: IslandCtx) {
       hd.textContent = head;
       const tl = d.createElement("span");
       tl.className = "t";
-      tl.textContent = stem.slice(k);
+      // phones: the whole stem in one span; a name longer than a line breaks where a reader would
+      // (wrap2), not wherever the line ends ("announcement" + "s")
+      tl.textContent = pw ? stem : stem.slice(k);
+      const j = pw ? wrap2(stem, ext) : 0;
+      if (j) {
+        tl.textContent = stem.slice(0, j);
+        tl.append(d.createElement("wbr"), stem.slice(j));
+      }
       if (ext) {
         const e = d.createElement("span");
         e.className = "x";
         e.textContent = ext;
         tl.append(d.createElement("wbr"), e);
       }
-      cn.replaceChildren(...(k ? [hd, tl] : [tl]));
+      cn.replaceChildren(...(k && !pw ? [hd, tl] : [tl]));
       cs.textContent = r.dir ? t("grid.folder") : CD.sz(r.s);
     };
 
@@ -230,17 +267,16 @@ export default async function mount({ CD, el, route }: IslandCtx) {
       // every name (1px to spare for rounding)
       const cn = probe.children[1] as HTMLElement;
       const ns = getComputedStyle(cn);
-      let w = 0;
-      if (ns.display === "flex") {
-        w = Math.floor(
-          cn.getBoundingClientRect().width -
-            parseFloat(ns.paddingLeft) -
-            parseFloat(ns.paddingRight) -
-            1,
-        );
-      }
-      if (w !== nw) {
-        nw = w;
+      const w = Math.floor(
+        cn.getBoundingClientRect().width -
+          parseFloat(ns.paddingLeft) -
+          parseFloat(ns.paddingRight) -
+          1,
+      );
+      const fl = ns.display === "flex";
+      if ((fl ? w : 0) !== nw || (fl ? 0 : w) !== pw) {
+        nw = fl ? w : 0;
+        pw = fl ? 0 : w;
         cw.clear();
         for (const a of pool) a.removeAttribute("href");
       }

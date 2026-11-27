@@ -10,16 +10,23 @@ export default async function mount({ CD }: IslandCtx) {
     `/${seg.slice(0, n).map(encodeURIComponent).join("/")}${n ? "/" : ""}`;
   const path = d.getElementById("nfPath");
   const up = d.getElementById("nfUp") as HTMLAnchorElement | null;
+  // a break chance after each "/", as boot draws it: a narrow box folds the address between folders
+  const fold = (e: HTMLElement, s: string) => {
+    s.split("/").forEach((p, i, a) => {
+      e.append(i < a.length - 1 ? `${p}/` : p, d.createElement("wbr"));
+    });
+    return e;
+  };
   const show = (n: number) => {
     if (up) up.href = dir(n);
     if (!path) return;
     const ok = d.createElement("span");
     ok.className = "ok";
-    ok.textContent = `/${seg.slice(0, n).join("/")}${n ? "/" : ""}`;
     const miss = d.createElement("mark");
-    miss.textContent =
-      seg.slice(n).join("/") + (slash && seg.length ? "/" : "");
-    path.replaceChildren(ok, miss);
+    path.replaceChildren(
+      fold(ok, `/${seg.slice(0, n).join("/")}${n ? "/" : ""}`),
+      fold(miss, seg.slice(n).join("/") + (slash && seg.length ? "/" : "")),
+    );
   };
   // boot (CD.h) already shows the parent folder and labels the search button, so the first paint is
   // final; only a probe answer that differs from the parent folder changes the address.

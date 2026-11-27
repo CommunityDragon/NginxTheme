@@ -387,14 +387,17 @@ const CD: CDGlobal = {
         h1.textContent = t("nf.title", nfa.title || "");
         p.textContent = t("nf.text", nfa.text || "");
         // the address (parent folder kept, the rest marked) and the search button's label are final
-        // at first paint; the nf island only moves the mark once its HEAD probe finds a closer folder
+        // at first paint; the nf island only moves the mark once its HEAD probe finds a closer folder.
+        // A narrow box folds it after a "/" (the <wbr>s), not inside a folder's name
         const n = Math.max(seg.length - 1, 0);
+        const wb = (s: string) => esc(s).replace(/\//g, "/<wbr>");
         const ok = d.createElement("span");
         ok.className = "ok";
-        ok.textContent = `/${seg.slice(0, n).join("/")}${n ? "/" : ""}`;
+        ok.innerHTML = wb(`/${seg.slice(0, n).join("/")}${n ? "/" : ""}`);
         const mk = d.createElement("mark");
-        mk.textContent =
-          seg.slice(n).join("/") + (P.endsWith("/") && seg.length ? "/" : "");
+        mk.innerHTML = wb(
+          seg.slice(n).join("/") + (P.endsWith("/") && seg.length ? "/" : ""),
+        );
         $("nfPath").replaceChildren(ok, mk);
         $("nfQ").textContent = seg.length
           ? f(t("nf.search", "Search for {name}"), { name: seg[n] })
