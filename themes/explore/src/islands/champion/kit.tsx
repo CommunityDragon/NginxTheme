@@ -51,6 +51,52 @@ export const words = () => {
 
 // ---- URLs ----------------------------------------------------------------------------------------
 /** patch of the page, League's latest outside one */
+/** a tile's name (champion grid, TFT unit pool), set to fit its tile: smaller so a long word holds one line
+ *  (--w: the longest word's width in letters, a CJK one about two), and long words take a hyphen
+ *  between two consonants (Fiddles-ticks, Heimer-dinger) where the browser has no hyphenation for
+ *  the language, instead of breaking at any letter with none */
+const V = /[aeiouyàáâãäåæèéêëìíîïòóôõöøùúûüýÿœаеёиоуыэюяіїєαεηιουωάέήίόύώ]/i;
+const C = /\p{L}/u;
+// a stop before l / r starts the syllable together (Bram-ble, Fid-dle), so no hyphen inside it
+const SL = /[bcdfgkpt][lr]/i;
+export const shy = (n: string) =>
+  n
+    .split(" ")
+    .map((w) =>
+      w.length < 8
+        ? w
+        : [...w]
+            .map((c, i, a) =>
+              i >= 3 &&
+              i <= a.length - 3 &&
+              C.test(c) &&
+              C.test(a[i - 1]) &&
+              !V.test(c) &&
+              !V.test(a[i - 1]) &&
+              !SL.test(a[i - 1] + c)
+                ? `\u00ad${c}`
+                : c,
+            )
+            .join(""),
+    )
+    .join(" ");
+export const wide = (n: string) =>
+  Math.max(
+    ...n
+      .split(" ")
+      .map((w) =>
+        [...w].reduce(
+          (k, c) =>
+            k +
+            (/[\u1100-\u11ff\u2e80-\ua4cf\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/.test(
+              c,
+            )
+              ? 1.7
+              : 1),
+          0,
+        ),
+      ),
+  );
 export const P = (p: string) => p || "lol/latest";
 /** plugin game data root (the "default" locale holds every asset) */
 export const GD = (p: string) =>

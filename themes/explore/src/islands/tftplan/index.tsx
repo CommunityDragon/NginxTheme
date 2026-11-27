@@ -18,7 +18,9 @@ import {
   P,
   riot,
   root,
+  shy,
   Wait,
+  wide,
   words,
 } from "../champion/kit";
 import type { Msg, TD, Unit } from "./worker";
@@ -117,7 +119,7 @@ function Tile({
     <button
       type="button"
       class={`un${slot ? " slot" : ""}${on ? " in" : ""}`}
-      style={{ "--cc": COST[u[2]] }}
+      style={{ "--cc": COST[u[2]], "--w": wide(u[1]) }}
       title={t("tftplan.tip", {
         name: u[1],
         cost: tn("tftplan.gold", u[2]),
@@ -128,7 +130,7 @@ function Tile({
       onClick={() => go(u[0])}
     >
       <img loading="lazy" src={gameUrl(patch, u[4])} alt="" />
-      <span>{u[1]}</span>
+      <span>{shy(u[1])}</span>
     </button>
   );
 }

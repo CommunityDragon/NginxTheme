@@ -18,8 +18,10 @@ import {
   lgd,
   P,
   root,
+  shy,
   txt,
   Wait,
+  wide,
   words,
 } from "./kit";
 import "./champion.css";
@@ -71,49 +73,6 @@ const roles = (r: string[]) =>
   );
 
 // one Audio for every play button
-/** a tile's name, set to fit its 60-68px tile: as small as 10px so a long word holds one line
- *  (--w: the longest word's width in letters, a CJK one about two), and long words take a hyphen
- *  between two consonants (Fiddles-ticks, Heimer-dinger) where the browser has no hyphenation for
- *  the language, instead of breaking at any letter with none */
-const V = /[aeiouyàáâãäåæèéêëìíîïòóôõöøùúûüýÿœаеёиоуыэюяіїєαεηιουωάέήίόύώ]/i;
-const C = /\p{L}/u;
-const shy = (n: string) =>
-  n
-    .split(" ")
-    .map((w) =>
-      w.length < 8
-        ? w
-        : [...w]
-            .map((c, i, a) =>
-              i >= 3 &&
-              i <= a.length - 3 &&
-              C.test(c) &&
-              C.test(a[i - 1]) &&
-              !V.test(c) &&
-              !V.test(a[i - 1])
-                ? `\u00ad${c}`
-                : c,
-            )
-            .join(""),
-    )
-    .join(" ");
-const wide = (n: string) =>
-  Math.max(
-    ...n
-      .split(" ")
-      .map((w) =>
-        [...w].reduce(
-          (k, c) =>
-            k +
-            (/[\u1100-\u11ff\u2e80-\ua4cf\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/.test(
-              c,
-            )
-              ? 1.7
-              : 1),
-          0,
-        ),
-      ),
-  );
 const AU = new Audio();
 AU.preload = "none";
 

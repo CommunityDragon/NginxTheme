@@ -22,15 +22,16 @@
 .tr.off{opacity:.7}
 .tr.off .tx span{font-weight:500;color:var(--muted)}
 .pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;align-content:start}
-.un{position:relative;display:block;width:100%;min-width:0;aspect-ratio:1;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--cc);transition:transform .12s}
+.un{position:relative;display:block;width:100%;min-width:0;aspect-ratio:1;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--cc);transition:transform .12s;container-type:inline-size}
 .un img{width:100%;height:100%;object-fit:cover;display:block;border-radius:10px;padding:2px;background:color-mix(in srgb,var(--cc) 18%,var(--hover))}
-/* the name over the portrait's foot, on two lines rather than cut (full name: the title); a word too
-   long for the tile is hyphenated ("Fiddle-sticks"), or broken where the browser has no dictionary */
-.un span{position:absolute;inset:auto 0 0;padding:10px 3px 3px;font-size:9.5px;font-weight:650;color:#fff;text-align:center;line-height:1.15;background:linear-gradient(transparent,rgba(0,0,0,.8));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;border-radius:0 0 10px 10px}
+/* the name over the portrait's foot, on two lines rather than cut (full name: the title); a long
+   word sets the name smaller (down to 8px: --w is its length in letters, about .6em each) so it holds
+   one line, and one still too long takes a hyphen between two consonants ("Fiddles-ticks") */
+.un span{--fs:9.5px;position:absolute;inset:auto 0 0;padding:10px 3px 3px;font-size:var(--fs);font-size:clamp(8px,calc((100cqi - 6px) / (var(--w,1) * .6)),var(--fs));font-weight:650;color:#fff;text-align:center;line-height:1.15;background:linear-gradient(transparent,rgba(0,0,0,.8));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;border-radius:0 0 10px 10px}
 .un:hover{transform:translateY(-1px)}
 .pool .un.in{opacity:.32}
 .pool .un.in::after{content:"";position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 0 2px var(--fg)}
-.un.slot span{font-size:9px}
+.un.slot span{--fs:9px}
 /* one column below 861px: the traits fill rows of columns, and on a tablet the board is one row of
    10 slots (5x2 would make 140px slots there and push the unit pool below the fold) */
 @media (max-width:860px){
@@ -43,6 +44,6 @@
 @media (min-width:641px) and (max-width:860px){.tteam{grid-template-columns:repeat(10,minmax(0,1fr))}}
 @media (max-width:640px){
   .trs{grid-template-columns:1fr 1fr}
-  .un span{font-size:9px}
+  .un span{--fs:9px}
 }
 @media (prefers-reduced-motion:reduce){.un{transition:none}}
