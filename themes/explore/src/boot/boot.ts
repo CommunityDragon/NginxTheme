@@ -496,14 +496,25 @@ const CD: CDGlobal = {
         html += `<span class="sep">/</span><span class="seg cur">${esc(bin)}</span>`;
       nav.innerHTML = html;
     };
-    let k = 0;
-    draw(k);
-    for (
-      let l = nav.lastElementChild as HTMLElement;
-      l && l.scrollWidth > l.clientWidth && k < m + (r0 && n > 1 ? 2 : 1);
-      l = nav.lastElementChild as HTMLElement
-    )
-      draw(++k);
+    const cut = () => {
+      const l = nav.lastElementChild as HTMLElement;
+      return l && l.scrollWidth > l.clientWidth;
+    };
+    const fold = () => {
+      let k = 0;
+      draw(k);
+      while (cut() && k < m + (r0 && n > 1 ? 2 : 1)) draw(++k);
+      return cut();
+    };
+    // the BIN viewer: fully folded and still cut (its two actions beside it, on a phone or in the
+    // column beside the details card), the actions go under the crumbs (bin.css .wr), which fold
+    // again for the row they now have to themselves
+    const bar = nav.parentElement as HTMLElement;
+    bar.classList.remove("wr");
+    if (fold() && bin) {
+      bar.classList.add("wr");
+      fold();
+    }
     cw = nav.clientWidth;
     if (!ro) {
       ro = new ResizeObserver(() => cw !== nav.clientWidth && CD.c());

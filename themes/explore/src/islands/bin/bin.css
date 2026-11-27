@@ -1,4 +1,12 @@
 /* BIN viewer: ships with the bin island chunk */
+/* the crumbs fully folded and the file name still cut beside the two actions (boot.ts CD.c sets .wr):
+   the crumbs get the row to themselves and the actions go under them, at the end */
+.pathbar.wr{flex-wrap:wrap;row-gap:4px}
+.pathbar.wr>.crumbs{flex-basis:100%}
+/* the object count (the details card has it too) goes where it would be cut to a sliver beside the
+   filter and the format switch: the column beside the details card at its narrowest */
+.toolbar:has(#binq){container:bt/inline-size}
+@container bt (max-width:499px){#bcnt{display:none}}
 .toolbar .right{display:flex;align-items:center;gap:8px;margin-left:auto}
 .bo{scroll-margin-top:90px;display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:11px;cursor:pointer;min-width:0;content-visibility:auto;contain-intrinsic-size:auto 36px}
 .bo:hover{background:var(--hover)}
