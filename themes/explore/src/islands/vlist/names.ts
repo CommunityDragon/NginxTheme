@@ -3,7 +3,9 @@
 // to a letter's width blank before the end. Here the head's box is narrowed to the letters that fit
 // plus the ellipsis, so the end follows it with no gap. The text itself stays whole (find in page,
 // copy, screen readers). Each letter's advance is read once from hidden boxes in the name's fonts
-// (head and end, extension); a new list width re-cuts every name. Unmeasured, CSS does the cut.
+// (head and end, extension, size); a new list width re-cuts every name. Unmeasured, CSS does the cut.
+// The size column fits each row's size (main.css), so a row's room is the name and size columns'
+// together less its own size text; while the size is hidden (dates on a phone) it is the name's.
 const d = document;
 const FONT = [
   "fontFamily",
@@ -50,9 +52,14 @@ const tw = (s: string, m: Box) => {
 export function cut(a: HTMLElement) {
   const [b, t, x] = a.children as unknown as HTMLElement[];
   if (!W || !x || b.className !== "b") return;
-  const [m, mx] = bx;
+  const [m, mx, ms] = bx;
   const h = b.textContent || "";
-  const r = W - tw(t.textContent || "", m) - tw(x.textContent || "", mx);
+  const s = ms && a.parentElement?.nextElementSibling?.textContent;
+  const r =
+    W -
+    tw(t.textContent || "", m) -
+    tw(x.textContent || "", mx) -
+    (s ? tw(s, ms) : 0);
   let v = "";
   if (h && tw(h, m) > r) {
     const e = r - tw("…", m);
@@ -81,11 +88,18 @@ export function names() {
         break;
       }
     if (!a) return;
-    const w = Math.floor(a.getBoundingClientRect().width) - 1;
-    if (w === W) return;
+    const sc = a.parentElement?.nextElementSibling as HTMLElement | null;
+    const on = !!sc?.offsetWidth;
+    const w =
+      Math.floor(
+        a.getBoundingClientRect().width +
+          (on && sc ? sc.getBoundingClientRect().width : 0),
+      ) - (on ? 2 : 1);
+    if (w === W && on === bx.length > 2) return;
     W = w;
     for (const o of bx) o.e.remove();
     bx = [box(getComputedStyle(a)), box(getComputedStyle(a.children[2]))];
+    if (on && sc) bx.push(box(getComputedStyle(sc)));
     for (const e of links()) cut(e);
   };
   d.fonts.ready.then(() => new ResizeObserver(fit).observe(list));

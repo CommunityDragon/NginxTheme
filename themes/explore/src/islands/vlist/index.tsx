@@ -67,12 +67,13 @@ export default function mount({ CD }: IslandCtx) {
     a.title = n;
     tr.className = dir ? "d" : "";
     // named as CD.e names the rows: the stem is cut in the middle, its end and the extension stay
+    // the size first: cut() counts it in the name's room
+    tr.cells[1].textContent = CD.sz(size[i]);
     if (dir) a.textContent = n.replace(/\/$/, "");
     else {
       CD.nm(a, n);
       cut(a);
     }
-    tr.cells[1].textContent = CD.sz(size[i]);
     tr.cells[2].title = CD.dt(date[i], 1);
     tr.cells[2].textContent = CD.dt(date[i]);
   };
