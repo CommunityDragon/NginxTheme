@@ -412,6 +412,8 @@ html:not(.vf) #vwroot:is(:empty,:has(>.vh+.vwait)){min-height:var(--vmin,560px)}
    listing (the footer, the in-flow details card at <=860) stays unpainted, so it is not seen pushed down */
 html.gv:not(:has(#grid)) footer.site{visibility:hidden}
 @media (max-width:860px){html.gv:not(:has(#grid)) #details{visibility:hidden}}
+/* the phone sheet's spacer (details.css .sel .layout), held from the first paint for a #f= link (boot.ts) */
+@media (max-width:860px){.fsel .layout{padding-bottom:64vh}}
 #side{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;padding:4px 2px 20px 0;scrollbar-width:none}
 #center{min-width:0}
 #details{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;border-radius:20px;background:var(--panel);box-shadow:var(--edge);scrollbar-width:thin}

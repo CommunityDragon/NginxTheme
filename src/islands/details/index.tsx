@@ -549,4 +549,6 @@ export default async function mount({ CD, route, toast }: IslandCtx) {
     select(first, "pop");
     settle(() => sel === first && reveal(first));
   } else render();
+  // boot.ts held the sheet spacer for a #f= link; html.sel carries it from here (or nothing matched)
+  h.classList.remove("fsel");
 }

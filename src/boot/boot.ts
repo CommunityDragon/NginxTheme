@@ -158,6 +158,9 @@ if (
 if (pt === "game" && !ps[0]) cls.push("lroot");
 // details panel column (filled by the details island); the panel button / x toggles cd.prefs.nodet
 if (pt === "dir" && !vw && !prefs.nodet) cls.push("dp");
+// a shared #f= link opens the phone sheet; its spacer under the list (main.css .fsel) is there from
+// the first paint, so selecting the file later moves nothing. The details island drops the class
+if (pt === "dir" && !vw && /^#f=./.test(location.hash)) cls.push("fsel");
 if (dark) cls.push("dark");
 if (prefs.compact) cls.push("p-compact");
 if (prefs.noart) cls.push("p-noart");

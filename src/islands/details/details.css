@@ -51,6 +51,9 @@ html:not(.dark) #details .tabs button.on{box-shadow:0 1px 2px rgba(0,0,0,.12),0 
   /* a selected file turns the panel into a bottom sheet */
   html.sel{scroll-padding:70px 0 64vh}
   .sel .layout{z-index:39;padding-bottom:64vh}
+  /* the sheet rides over the footer too: the light theme's #page is z 2 under footer.site's 3 (main.css), so
+     this matches that selector to win; the nav stays at 40 */
+  html.js:not(.dark):not(.p-noart).sel #page{z-index:4}
   .sel #details{position:fixed;z-index:39;inset:auto 0 0;max-width:640px;margin:auto;max-height:64vh;border-radius:20px 20px 0 0;box-shadow:0 -1px 0 var(--hover-2),0 -12px 40px rgba(0,0,0,.2);overscroll-behavior:contain}
   .sel #details :is(.dbar,.dacts){position:sticky;z-index:2;background:var(--panel)}
   /* the bar is the sheet's grab handle: drag it down to close (index.tsx) */
