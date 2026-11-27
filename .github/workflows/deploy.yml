@@ -1,6 +1,6 @@
 name: Build and Deploy Nginx Themes
 
-# master is what runs on explore.communitydragon.org (explore/) and raw.communitydragon.org (raw/):
+# master is what runs on explore.communitydragon.org (themes/explore/) and raw.communitydragon.org (themes/raw/):
 # every push to it builds both workspaces and installs each one through deploy/install-theme.sh
 # (backup first, assets added, pages swapped last, verified; a theme whose build is already live is
 # only checked). Run it by hand from the Actions tab to redeploy a commit.
@@ -47,8 +47,8 @@ jobs:
       - name: Package
         run: |
           for t in $THEMES; do
-            (cd "$t/dist" && find . -type f ! -path ./SHA256SUMS | LC_ALL=C sort | xargs sha256sum > SHA256SUMS && tar -czf "../../$t.tgz" .)
-            echo "$t: $(grep -c . "$t/dist/SHA256SUMS") files, $(du -h "$t.tgz" | cut -f1)"
+            (cd "themes/$t/dist" && find . -type f ! -path ./SHA256SUMS | LC_ALL=C sort | xargs sha256sum > SHA256SUMS && tar -czf "../../../$t.tgz" .)
+            echo "$t: $(grep -c . "themes/$t/dist/SHA256SUMS") files, $(du -h "$t.tgz" | cut -f1)"
           done
 
       - name: Set up SSH
@@ -121,5 +121,5 @@ jobs:
             if [ "$got" = "$want" ]; then echo "$1 serves $ref"
             else echo "::warning::$1/.theme/$ref: $got (the origin check passed; Cloudflare may be blocking the runner)"; fi
           }
-          check explore.communitydragon.org explore/dist nginx-before.html 'v5/core\.[A-Za-z0-9_-]+\.js'
-          check raw.communitydragon.org raw/dist nginx-after.html 'r/search\.[A-Za-z0-9_-]+\.js'
+          check explore.communitydragon.org themes/explore/dist nginx-before.html 'v5/core\.[A-Za-z0-9_-]+\.js'
+          check raw.communitydragon.org themes/raw/dist nginx-after.html 'r/search\.[A-Za-z0-9_-]+\.js'

@@ -1,10 +1,9 @@
 {
   "name": "cdragon-themes",
   "private": true,
-  "description": "The CommunityDragon nginx themes: explore.communitydragon.org (explore/) and raw.communitydragon.org (raw/)",
+  "description": "The CommunityDragon nginx themes: explore.communitydragon.org (themes/explore/) and raw.communitydragon.org (themes/raw/)",
   "workspaces": [
-    "explore",
-    "raw"
+    "themes/*"
   ],
   "scripts": {
     "build": "npm run build --workspaces",

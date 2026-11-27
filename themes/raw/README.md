@@ -61,8 +61,8 @@ dist/r/*                 -> /.theme/r/*  (search.<hash>.js, worker.<hash>.js, <a
 The header and footer inline `head.js`, `style.css` and `page.js`. Everything they
 load comes from `/.theme/r/` by absolute URL.
 
-A push to `master` deploys it, together with explore (see the [root README](../README.md#deploy)).
-CI builds `dist/` from a clean checkout, and [`deploy/install-theme.sh`](../deploy/install-theme.sh)
+A push to `master` deploys it, together with explore (see the [root README](../../README.md#deploy)).
+CI builds `dist/` from a clean checkout, and [`deploy/install-theme.sh`](../../deploy/install-theme.sh)
 `raw` installs it into `/srv/storage/raw/.theme` after backing that folder up. The install adds the
 new files under `r/` and never deletes any, then swaps the two pages. The nginx config doesn't
 change.

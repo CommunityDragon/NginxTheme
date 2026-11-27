@@ -1,18 +1,18 @@
 # CommunityDragon nginx themes
 
-The themes of two CommunityDragon sites, as npm workspaces:
+The themes of two CommunityDragon sites, as npm workspaces under `themes/`:
 
 | Workspace | Site | Installed into |
 | --- | --- | --- |
-| [`explore/`](explore/README.md) | explore.communitydragon.org | `/srv/theme/client` (served as `/.theme/`) |
-| [`raw/`](raw/README.md) | raw.communitydragon.org | `/srv/storage/raw/.theme` |
+| [`themes/explore/`](themes/explore/README.md) | explore.communitydragon.org | `/srv/theme/client` (served as `/.theme/`) |
+| [`themes/raw/`](themes/raw/README.md) | raw.communitydragon.org | `/srv/storage/raw/.theme` |
 
 Both are client-side only: HTML files that nginx's fancyindex wraps around every directory listing,
 plus assets. Neither needs nginx or server changes.
 
 ```sh
 npm install              # once, at the root: one lock and one node_modules for both
-npm run build            # both: explore/dist and raw/dist, each with its size report
+npm run build            # both: themes/explore/dist and themes/raw/dist, each with its size report
 npm run build:explore    # or one of them (build:raw)
 npm run dev:explore      # http://localhost:5173/latest/
 npm run dev:raw          # http://localhost:8080/

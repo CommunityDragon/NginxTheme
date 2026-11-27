@@ -166,7 +166,7 @@ The boot script sets `vw-<view>` before paint, so CSS can hide the plain listing
 
 ## 5. Dev and build
 
-Run these in `explore/`, or from the repo root with `-w explore` (`npm install` once, at the root).
+Run these in `themes/explore/`, or from the repo root with `-w explore` (`npm install` once, at the root).
 
 ```sh
 npm run dev                                   # vite build --watch (development) + server on :5173
