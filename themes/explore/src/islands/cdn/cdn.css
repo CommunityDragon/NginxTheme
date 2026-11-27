@@ -35,9 +35,12 @@
 .picks .strip button:hover img{box-shadow:0 0 0 2px var(--hover-2)}
 .picks .strip button.on{color:var(--fg)}
 .picks .strip button.on img{box-shadow:0 0 0 2px var(--accent)}
-.samefile{display:flex;align-items:center;gap:10px;margin:18px 4px 0;color:var(--muted);font-size:13px}
+/* the link takes the row beside "Same file on RAW:" while it has 240px, else a row of its own; it breaks
+   after a "/" (the <wbr>s), never inside a name */
+.samefile{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:18px 4px 0;color:var(--muted);font-size:13px}
+.samefile>span{white-space:nowrap}
 .samefile .i{flex:none}
-.samefile a{font:12px var(--mono);color:var(--fg);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px;word-break:break-all}
+.samefile a{font:12px var(--mono);color:var(--fg);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px;flex:1 1 240px;min-width:0;overflow-wrap:anywhere}
 .cdnref{margin-top:34px;padding-top:22px;box-shadow:inset 0 1px 0 var(--hover)}
 .cdnref h3{margin:0 0 10px;font-size:15px;font-weight:650}
 .cdnref .patl{display:block;margin-bottom:22px;font:13.5px var(--mono);color:var(--muted);white-space:nowrap;overflow-x:auto}

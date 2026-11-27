@@ -234,8 +234,8 @@ ${
         )
         .join("")}</div></div>`
 }
-${raw ? `<div class="samefile">${ic("folder", "sm")}<span>${esc(t("same"))}</span><a href="/lol/${raw}" title="${raw}">${raw.length > 64 ? `…${raw.slice(-63)}` : raw}</a></div>` : ""}
-<section class="cdnref"><h3>${esc(t("pattern"))}</h3><code class="patl">/${`{patch}/${e[1]}`.replace(/\{(\w+)\}/g, "<b>{$1}</b>")}</code>
+${raw ? `<div class="samefile">${ic("folder", "sm")}<span>${esc(t("same"))}</span><a href="/lol/${raw}" title="${raw}">${(raw.length > 64 ? `…${raw.slice(-63)}` : raw).replace(/\//g, "/<wbr>")}</a></div>` : ""}
+<section class="cdnref"><h3>${esc(t("pattern"))}</h3><code class="patl">/${`{patch}/${e[1]}`.replace(/\//g, "/<wbr>").replace(/\{(\w+)\}/g, "<b>{$1}</b>")}</code>
 <h3>${esc(t("params"))}</h3><dl>${ps.map((p) => `<dt>${p}</dt><dd>${t(`d_${p}`)}</dd>`).join("")}</dl>
 <p class="hint">${esc(json ? t("json") : t("img", { k: e[2] }))}</p></section>`;
   };

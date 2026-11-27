@@ -21,6 +21,8 @@ const lazy = import.meta.glob<Dict>(["./i18n/*.json", "!./i18n/en.json"], {
 
 const GH = "https://github.com/CommunityDragon/";
 const HASHES = `${GH}Data/tree/master/hashes/lol`;
+// shown with a break chance after "https://" and each folder's "/": a narrow column folds the URL
+// between folders ("…/ahri/" then "ahri.bin.json"), never inside the host or a name
 const SAMPLE =
   "https://raw.communitydragon.org/16.23/game/data/characters/ahri/ahri.bin.json";
 const TOC = ["channels", "folders", "hashed", "bins"];
@@ -75,7 +77,7 @@ ${games ? `<div class="sh">${esc(t("games"))}</div>${games}` : ""}`,
 <h2 id="channels">${esc(t("h_channels"))}</h2><p>${esc(t("channels"))}</p>
 <table><thead><tr><th>${esc(t("th_folder"))}</th><th>${esc(t("th_what"))}</th></tr></thead><tbody>
 <tr><td><code>latest/</code></td><td>${esc(t("latest"))}</td></tr><tr><td><code>pbe/</code></td><td>${esc(t("pbe"))}</td></tr><tr><td><code>16.23/</code></td><td>${esc(t("fixed"))}</td></tr></tbody></table>
-<pre><code>${SAMPLE}</code><button class="iconbtn" data-copy="${SAMPLE}" aria-label="${esc(t("copy"))}">${ic("copy", "sm")}</button></pre>
+<pre><code>${SAMPLE.replace(/\/(?!\/)/g, "/<wbr>")}</code><button class="iconbtn" data-copy="${SAMPLE}" aria-label="${esc(t("copy"))}">${ic("copy", "sm")}</button></pre>
 <h2 id="folders">${esc(t("h_folders"))}</h2><ul><li>${t("game")}</li><li>${t("plugins")}</li><li>${t("cdragon")}</li></ul>
 <h2 id="hashed">${esc(t("hashes"))}</h2><p>${t("hashed")}</p>
 <blockquote><p class="at">${ic("info")}${esc(t("tip"))}</p><p>${ln("tipP", HASHES, ext)}</p></blockquote>
