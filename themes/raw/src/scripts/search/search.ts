@@ -28,4 +28,5 @@
 // - search-state.ts: the state that more than one of them changes, and the Display menu's choices;
 // - page-elements.ts: the page elements the search works on, and the context the page handed it;
 // - search-context.ts: that context, which the page makes (types and makeSearchContext).
+// biome-ignore lint/performance/noBarrelFile: the chunk's entry, which load-search.ts import()s
 export { init } from './init.ts'

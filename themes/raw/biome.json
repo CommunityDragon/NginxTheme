@@ -60,6 +60,9 @@
       },
       "correctness": {
         "useParseIntRadix": "off"
+      },
+      "performance": {
+        "noBarrelFile": "error"
       }
     }
   },
@@ -79,5 +82,209 @@
     "linter": {
       "enabled": true
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/scripts/head/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/page/**", "**/search/**", "**/worker/**"],
+                    "message": "scripts/head/ imports from its own folder and shared/ only. See \"Where things live\" in README.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/scripts/page/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/head/**",
+                      "**/worker/**",
+                      "**/search/**",
+                      "!**/search/search.ts",
+                      "!**/search/search-context.ts"
+                    ],
+                    "message": "scripts/page/ imports from its own folder and shared/, and from search/ only search.ts (the import()) and search-context.ts. See \"Where things live\" in README.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/scripts/page/nav/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/head/**",
+                      "**/worker/**",
+                      "**/search/**",
+                      "!**/search/search.ts",
+                      "!**/search/search-context.ts"
+                    ],
+                    "message": "scripts/page/ imports from its own folder and shared/, and from search/ only search.ts (the import()) and search-context.ts. See \"Where things live\" in README.md."
+                  },
+                  {
+                    "group": ["**/search-fields/**", "**/listing/**"],
+                    "message": "page/nav/ is one part of the page; it doesn't import from search-fields/ or listing/. See \"Where things live\" in README.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/scripts/page/search-fields/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/head/**",
+                      "**/worker/**",
+                      "**/search/**",
+                      "!**/search/search.ts",
+                      "!**/search/search-context.ts"
+                    ],
+                    "message": "scripts/page/ imports from its own folder and shared/, and from search/ only search.ts (the import()) and search-context.ts. See \"Where things live\" in README.md."
+                  },
+                  {
+                    "group": ["**/nav/**", "**/listing/**"],
+                    "message": "page/search-fields/ is one part of the page; it doesn't import from nav/ or listing/. See \"Where things live\" in README.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/scripts/page/listing/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/head/**",
+                      "**/worker/**",
+                      "**/search/**",
+                      "!**/search/search.ts",
+                      "!**/search/search-context.ts"
+                    ],
+                    "message": "scripts/page/ imports from its own folder and shared/, and from search/ only search.ts (the import()) and search-context.ts. See \"Where things live\" in README.md."
+                  },
+                  {
+                    "group": ["**/nav/**", "**/search-fields/**"],
+                    "message": "page/listing/ is one part of the page; it doesn't import from nav/ or search-fields/. See \"Where things live\" in README.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/scripts/search/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/head/**",
+                      "**/page/**",
+                      "**/worker/**",
+                      "!**/worker/worker.ts\\?worker",
+                      "!**/worker/protocol.ts"
+                    ],
+                    "message": "scripts/search/ imports from its own folder and shared/, and from worker/ only worker.ts?worker and protocol.ts (types). See \"Where things live\" in README.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/scripts/worker/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/head/**", "**/page/**", "**/search/**"],
+                    "message": "scripts/worker/ imports from its own folder and shared/ only. See \"Where things live\" in README.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/scripts/shared/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/head/**", "**/page/**", "**/search/**", "**/worker/**"],
+                    "message": "scripts/shared/ is used by every program and imports only from its own folder. See \"Where things live\" in README.md."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
