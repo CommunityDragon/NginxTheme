@@ -131,8 +131,7 @@ export function query(ix: Index, q: string, scope = '', limit = 300, regex = fal
       const i = nameItems[j]
       const par = itemParent[i]
       if (par < lo || par >= hi) continue
-      // biome-ignore lint/complexity/useOptionalChain: kept as written so the built worker does not change
-      if (dirMask && dirMask[par]) {
+      if (dirMask?.[par]) {
         if (nm < 0) nm = nameMask(n)
         if (dirMask[par] & nm) continue
       }
