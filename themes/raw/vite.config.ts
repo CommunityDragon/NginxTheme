@@ -51,9 +51,10 @@ const noPreloadHelper: Plugin = {
   },
 }
 
-// The page code (page/page.ts and what it imports) is inlined, so the search chunk can't import anything
-// from it. A module both import (shared/dom.ts, shared/icons.ts) is resolved a second time under another
-// id for search.ts, which bundles its own copy, as each file did when they were built separately.
+// The page code (page/page.ts and what it imports) is inlined, so the search chunk can't import
+// anything from it. A module both import (shared/dom.ts, shared/icons.ts) is resolved a second time
+// under another id for search.ts, which bundles its own copy, as each file did when they were built
+// separately.
 const SEARCH_ENTRY = fromHere('src/scripts/search/search.ts')
 /** Added to the id of every module the search chunk imports, directly or not. */
 const SEARCH_COPY = '?search'

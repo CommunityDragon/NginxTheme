@@ -134,9 +134,9 @@ export function initView() {
     // page).
     sessionStorage[`v:${pagePath}`] = viewName
 
-    // No row keeps a size from the other view (parts/listing-table.css and parts/listing-grid.css give list rows a
-    // height of their own and grid rows a fixed track), so the rows near the screen can be marked
-    // as soon as the page is laid out (rows-near-screen.ts).
+    // No row keeps a size from the other view (parts/listing-table.css and parts/listing-grid.css
+    // give list rows a height of their own and grid rows a fixed track), so the rows near the
+    // screen can be marked as soon as the page is laid out (rows-near-screen.ts).
     showView(viewName)
     markRowsAfterLayout()
   }

@@ -9,9 +9,9 @@
 //
 // To make the gap the same on every tile, each first part is set to a maximum width of exactly
 // what it shows. That is done when its cell is first laid out (near the screen, because of
-// content-visibility, see parts/listing-grid.css) and whenever the cell changes width, before either is
-// painted. Called by initListing (page/listing/listing.ts); row-details.ts hands each cell to the
-// observer.
+// content-visibility, see parts/listing-grid.css) and whenever the cell changes width, before
+// either is painted. Called by initListing (page/listing/listing.ts); row-details.ts hands each
+// cell to the observer.
 import { listingState } from './listing-state.ts'
 
 /**
