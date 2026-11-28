@@ -16,6 +16,7 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import { fancyindexDev, upstreamProxy } from './tooling/vite/fancyindex-dev.ts'
+import { htmlIncludes } from './tooling/vite/html-includes.ts'
 import { inlineScript } from './tooling/vite/inline-script.ts'
 import { nginxPages } from './tooling/vite/nginx-pages.ts'
 
@@ -81,6 +82,8 @@ export default defineConfig({
   plugins: [
     noPreloadHelper,
     ownSearchCopies,
+    // first: what src/html/ holds is then handled as if it were in index.html
+    htmlIncludes(),
     inlineScript({ target: BROWSER_TARGETS }),
     nginxPages({
       slot: SLOT,

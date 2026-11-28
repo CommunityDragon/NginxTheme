@@ -1,0 +1,51 @@
+<!--
+  The search results (filled in by scripts/search/) and the listing card, with the slot
+  nginx-pages cuts the page at.
+-->
+<main class="container container--narrow">
+  <section id="search-results" hidden></section>
+  <div id="listing-card">
+    <!-- The card's buttons: this folder as JSON, and copy its URL. -->
+    <div id="listing-actions">
+      <a
+        id="listing-json-link"
+        class="toolbar-button"
+        href="/json/"
+        title="This folder as JSON">
+        <svg viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1m8-18h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1"/></svg>
+        <span>JSON</span>
+      </a>
+      <button id="listing-copy-url" class="toolbar-button" type="button">
+        <svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+        <span>Copy URL</span>
+      </button>
+    </div>
+    <!-- The filter box, the file count and the list/grid switch (scripts/page/listing/table/). -->
+    <div id="listing-tools">
+      <label id="listing-filter" class="glass-field">
+        <svg viewBox="0 0 24 24"><path d="M3 5h18M6 12h12m-8 7h4"/></svg>
+        <input
+          id="listing-filter-input"
+          aria-label="Filter this folder"
+          placeholder="Filter this folder"
+          autocomplete="off"
+          spellcheck="false">
+      </label>
+      <span id="listing-count"></span>
+      <span id="listing-view-switch">
+        <button type="button" data-view="list" aria-label="List view" title="List">
+          <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+        </button>
+        <button type="button" data-view="grid" aria-label="Grid view" title="Grid">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+        </button>
+      </span>
+    </div>
+    <!--
+      The slot: fancyindex writes the folder's path, the </h1> and the table here.
+      scripts/page/listing/crumbs/crumbs.ts turns the path into crumbs.
+    -->
+    <h1>{{index}}</h1>
+    <p id="listing-no-matches" hidden>Nothing here matches that filter.</p>
+  </div>
+</main>

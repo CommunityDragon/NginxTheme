@@ -1,0 +1,66 @@
+<!--
+  The hero: the art, the tagline and the search box. Folder pages put the title left and the
+  search right; the home page centres a big title (styles/parts/hero.css).
+-->
+<section id="hero">
+  <div class="container container--narrow">
+    <div class="hero-brand">
+      <i class="logo-mark"></i>
+      <div>
+        <h2>Hoarding data from <br>Riot Games since&nbsp;2017</h2>
+        <p>Every League of Legends file from every patch, unpacked, converted and linkable.</p>
+      </div>
+    </div>
+    <div id="hero-search">
+      <label id="hero-search-box" class="glass-field">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input
+          id="hero-search-input"
+          type="search"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          aria-label="Search files"
+          aria-controls="search-results"
+          placeholder="Search in latest">
+        <button
+          id="hero-search-clear"
+          type="button"
+          aria-label="Clear search"
+          title="Clear (Esc)"
+          hidden>
+          <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <kbd class="shortcut-hint"><span class="shortcut-hint__control">Ctrl </span><span class="shortcut-hint__command">⌘</span>K</kbd>
+        <i class="search-progress"></i>
+      </label>
+      <!-- Search options: scope, patch and regex (scripts/search/controls.ts). -->
+      <div class="hero-search-options">
+        <div class="search-options">
+          <span class="search-options__scope">
+            <button
+              type="button"
+              data-scope="folder"
+              class="is-selected"
+              title="This folder and its subfolders (Alt L)">Current folder</button>
+            <button
+              type="button"
+              data-scope="patch"
+              title="The whole patch (Alt L)">Global</button>
+          </span>
+          <span class="search-options__patch">
+            <button type="button" data-patch="latest">latest</button>
+            <button type="button" data-patch="pbe">pbe</button>
+          </span>
+          <button
+            type="button"
+            class="search-options__regex"
+            title="Regular expression (Alt R)"
+            aria-pressed="false">.*</button>
+          <span class="search-options__key-hints"><kbd>↵</kbd>search<kbd>esc</kbd>clear</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,33 @@
+<!--
+  The <head>, up to the boot script and the CSS (index.html). What every folder shares;
+  scripts/page/seo.ts gives each folder its own title, description and canonical URL once the page
+  code runs. The charset must stay in the first 1024 bytes.
+-->
+<meta charset="utf-8">
+<meta
+  name="viewport"
+  content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>RAW - League of Legends game files - CommunityDragon</title>
+<meta
+  name="description"
+  content="Every League of Legends file from every patch since 2017, unpacked from the game client, converted to open formats and linkable.">
+<meta name="robots" content="max-image-preview:large">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<!-- The link preview (Open Graph). The build makes og:image an absolute URL. -->
+<meta property="og:site_name" content="CommunityDragon">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RAW - League of Legends game files - CommunityDragon">
+<meta
+  property="og:description"
+  content="Every League of Legends file from every patch since 2017, unpacked from the game client, converted to open formats and linkable.">
+<meta property="og:image" content="/assets/brand/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CommunityDragon RAW">
+<meta name="twitter:card" content="summary_large_image">
+<!-- The hero's art (styles/parts/hero.css), fetched before the CSS asks for it. -->
+<link rel="preload" href="/assets/art/hero.avif" as="image" fetchpriority="high">
