@@ -122,11 +122,17 @@ export function init(c: SearchContext) {
       run(0)
     } else if (b.matches('#sv>.tb')) menu(!(b.parentNode as Element).classList.contains('on'), !e.detail) // from the keyboard: into the menu
     else if (b.dataset.v) {
-      localStorage.sv = S.view = b.dataset.v
+      S.view = b.dataset.v
+      try {
+        localStorage.sv = S.view
+      } catch {}
       options()
       if (S.res) draw()
     } else if (b.dataset.n) {
-      localStorage.sn = S.limit = +b.dataset.n
+      S.limit = +b.dataset.n
+      try {
+        localStorage.sn = S.limit
+      } catch {}
       options()
       run(0)
     }

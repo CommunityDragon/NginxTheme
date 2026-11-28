@@ -15,10 +15,17 @@ export type Progress = { phase: 'dl'; got: number; total: number } | { phase: 'b
 export type Part = HTMLElement & { on?: boolean; ic?: number }
 export type Seen = IntersectionObserverEntry & { target: Part }
 
+/** localStorage[k], or undefined when storage is blocked or broken */
+const stored = (k: string) => {
+  try {
+    return localStorage[k]
+  } catch {}
+}
+
 /** The search's shared state; the module named sets each field (init.ts sets most at first). */
 export const S = {
-  view: pick(localStorage.sv, v => v in VIEWS, 's'),
-  limit: pick(+localStorage.sn, v => LIMITS.includes(v) && localStorage.sn != null, 10000),
+  view: pick(stored('sv'), v => v in VIEWS, 's'),
+  limit: pick(+stored('sn'), v => LIMITS.includes(v) && stored('sn') != null, 10000),
   all: '',
   scope: 'l',
   regex: false,
