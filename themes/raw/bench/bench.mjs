@@ -1,6 +1,6 @@
 // node bench/bench.mjs path/to/files.exported.txt
 import { readFileSync } from 'node:fs'
-import { builder, open, query } from '../src/core.js'
+import { builder, open, query } from '../src/core.ts'
 
 const data = new Uint8Array(readFileSync(process.argv[2]))
 let t = performance.now()

@@ -12,6 +12,8 @@
 //  - a token dictionary (alnum runs of the names) maps to the names containing
 //    them; a query scans the 600 KB dictionary instead of 17 MB of names.
 
+import type { Built, Index, PathQueryResult, QueryResult } from './shared/index-format.ts'
+
 export const FORMAT = 3
 
 const alnum = new Uint8Array(256)
@@ -22,11 +24,13 @@ const latin1 = new TextDecoder('latin1')
 
 /** Growable list of uint32. */
 class U32 {
+  declare a: Uint32Array
+  declare n: number
   constructor(n = 1 << 16) {
     this.a = new Uint32Array(n)
     this.n = 0
   }
-  push(v) {
+  push(v: number) {
     if (this.n === this.a.length) {
       const b = new Uint32Array(this.n * 2)
       b.set(this.a)
@@ -40,7 +44,7 @@ class U32 {
 }
 
 /** FNV-1a over src[a..b) walking backwards (lines are scanned from the end). */
-const hashBack = (src, a, b) => {
+const hashBack = (src: Uint8Array, a: number, b: number) => {
   let h = 0x811c9dc5
   for (let i = b - 1; i >= a; i--) h = Math.imul(h ^ src[i], 0x01000193)
   return h >>> 0
@@ -48,7 +52,13 @@ const hashBack = (src, a, b) => {
 
 /** Interns byte strings; stores them '\n'-terminated in one buffer. */
 class Interner {
-  constructor(bits) {
+  declare slots: Int32Array
+  declare hash: U32
+  declare off: U32
+  declare buf: Uint8Array
+  declare len: number
+  declare count: number
+  constructor(bits: number) {
     this.slots = new Int32Array(1 << bits)
     this.hash = new U32()
     this.off = new U32()
@@ -58,13 +68,13 @@ class Interner {
     this.count = 0
   }
   /** h: hash of src[a..b), see hashBack(). */
-  id(src, a, b, h) {
+  id(src: Uint8Array, a: number, b: number, h: number): number {
     const { slots, buf } = this
     const off = this.off.a
     const hs = this.hash.a
     const m = slots.length - 1
     let s = h & m
-    for (let v; (v = slots[s]); s = (s + 1) & m) {
+    for (let v: number; (v = slots[s]); s = (s + 1) & m) {
       const id = v - 1
       if (hs[id] !== h) continue
       const o = off[id]
@@ -106,7 +116,7 @@ class Interner {
 }
 
 /** Sort key: "/" sorts below every other character, keeping subtrees together. */
-const dirKey = p => p.replaceAll('/', '\x01')
+const dirKey = (p: string) => p.replaceAll('/', '\x01')
 
 /** Streaming builder: push(Uint8Array) chunks of files.exported.txt, then finish(). */
 export function builder() {
@@ -121,7 +131,7 @@ export function builder() {
   let lastLen = -1
   let lastId = 0
 
-  const dir = p => {
+  const dir = (p: string): number => {
     let id = dirId.get(p)
     if (id === undefined) {
       const parent = dir(p.slice(0, p.lastIndexOf('/')))
@@ -133,12 +143,12 @@ export function builder() {
     return id
   }
 
-  const line = (buf, a, e) => {
+  const line = (buf: Uint8Array, a: number, e: number) => {
     if (e > a && buf[e - 1] === 13) e--
     if (e <= a) return
     let c = e - 1
     let h = 0x811c9dc5
-    for (let x; c >= a && (x = buf[c]) !== 47; c--) h = Math.imul(h ^ x, 0x01000193)
+    for (let x: number; c >= a && (x = buf[c]) !== 47; c--) h = Math.imul(h ^ x, 0x01000193)
     const dl = c < a ? 0 : c - a
     let same = dl === lastLen
     for (let i = 0; same && i < dl; i++) same = last[i] === buf[a + i]
@@ -153,7 +163,7 @@ export function builder() {
   }
 
   return {
-    push(chunk) {
+    push(chunk: Uint8Array) {
       let buf = chunk
       if (carry.length) {
         buf = new Uint8Array(carry.length + chunk.length)
@@ -167,7 +177,7 @@ export function builder() {
       }
       carry = buf.slice(s)
     },
-    finish() {
+    finish(): Built {
       if (carry.length) line(carry, 0, carry.length)
 
       // Folders sorted by dirKey() so subtrees are contiguous id ranges.
@@ -283,18 +293,18 @@ export function builder() {
 }
 
 /** Make a stored (structured-cloneable) index queryable. */
-export function open(s) {
+export function open(s: Built): Index {
   const nNames = s.nameOff.length - 1
   return { ...s, dirs: s.dirs.split('\n'), stamp: new Uint32Array(nNames), gen: 0 }
 }
 
-export function path(ix, i) {
+export function path(ix: Index, i: number): string {
   if (i < ix.nDirs) return `${ix.dirs[i].slice(1)}/`
   const n = ix.itemName[i]
   return `${ix.dirs[ix.itemParent[i]]}/${ix.names.slice(ix.nameOff[n], ix.nameOff[n + 1] - 1)}`.slice(1)
 }
 
-function findDir(dirs, p) {
+function findDir(dirs: string[], p: string) {
   let lo = 0
   let hi = dirs.length
   const k = dirKey(p)
@@ -307,7 +317,7 @@ function findDir(dirs, p) {
 }
 
 /** Index of the last offset <= at. */
-function owner(off, at) {
+function owner(off: Uint32Array, at: number) {
   let a = 0
   let b = off.length - 2
   while (a < b) {
@@ -319,7 +329,7 @@ function owner(off, at) {
 }
 
 /** Marks (Uint8Array by name id) of the names containing alnum string t. */
-function tokenNames(ix, t) {
+function tokenNames(ix: Index, t: string) {
   const { dict, tokOff, postStart, post } = ix
   const mark = new Uint8Array(tokOff.length ? ix.nameOff.length - 1 : 0)
   for (let x = dict.indexOf(t); x >= 0; ) {
@@ -330,8 +340,8 @@ function tokenNames(ix, t) {
   return mark
 }
 
-const esc = s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-const longestToken = s => s.split(/[^a-z0-9]+/).reduce((a, b) => (b.length > a.length ? b : a), '')
+const esc = (s: string) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+const longestToken = (s: string) => s.split(/[^a-z0-9]+/).reduce((a, b) => (b.length > a.length ? b : a), '')
 
 /**
  * q:     space-separated terms are ANDed; the last one must match the name,
@@ -342,7 +352,7 @@ const longestToken = s => s.split(/[^a-z0-9]+/).reduce((a, b) => (b.length > a.l
  * Results are ranked exact > exact-before-extension > prefix > word start >
  * substring, folders before files, then path order.
  */
-export function query(ix, q, scope = '', limit = 300, regex = false) {
+export function query(ix: Index, q: string, scope = '', limit = 300, regex = false): QueryResult {
   const t0 = performance.now()
   const { dirs, names: N, nameOff: O, nDirs, dirEnd, fileStart, itemParent, itemName, nameStart, nameItems } = ix
   const root = scope ? findDir(dirs, scope) : 0
@@ -352,16 +362,16 @@ export function query(ix, q, scope = '', limit = 300, regex = false) {
   const scoped = root > 0
   const fileLo = nDirs + fileStart[lo]
   const fileHi = nDirs + fileStart[hi]
-  const B = Array.from({ length: 10 }, () => [])
+  const B = Array.from({ length: 10 }, (): number[] => [])
   let total = 0
-  const nameOf = n => N.slice(O[n], O[n + 1] - 1)
+  const nameOf = (n: number) => N.slice(O[n], O[n + 1] - 1)
   // Items strictly inside the scope: folders lo+1..hi-1 and their files.
-  const each = f => {
+  const each = (f: (i: number) => void) => {
     for (let i = lo + 1; i < hi; i++) f(i)
     for (let i = fileLo; i < fileHi; i++) f(i)
   }
-  const done = err => {
-    const res = []
+  const done = (err?: string): QueryResult => {
+    const res: string[] = []
     for (const b of B) for (const i of b) if (res.length < limit) res.push(path(ix, i))
     return { total, res, ms: performance.now() - t0, err }
   }
@@ -370,13 +380,13 @@ export function query(ix, q, scope = '', limit = 300, regex = false) {
   if (!q) return done()
 
   if (regex) {
-    let re
+    let re: RegExp
     try {
       re = new RegExp(q)
     } catch (e) {
-      return done(e.message)
+      return done((e as Error).message)
     }
-    const pre = []
+    const pre: string[] = []
     each(i => {
       if (!re.test(i < nDirs ? `${dirs[i].slice(1)}/` : `${(pre[itemParent[i]] ??= dirs[itemParent[i]].slice(1))}/${nameOf(itemName[i])}`)) return
       total++
@@ -387,7 +397,7 @@ export function query(ix, q, scope = '', limit = 300, regex = false) {
   }
 
   const terms = q.split(/\s+/)
-  const main = terms.pop()
+  const main = terms.pop() as string
   const cut = main.lastIndexOf('/')
   const head = cut < 0 ? '' : main.slice(0, cut)
   const tail = main.slice(cut + 1)
@@ -398,7 +408,7 @@ export function query(ix, q, scope = '', limit = 300, regex = false) {
   const pure = !glob && tok === tail // tail is one alnum run
 
   // Extra terms: bit k set = term k is not in the folder path, so it must be in the name.
-  let dirMask = null
+  let dirMask: Uint8Array | null = null
   if (terms.length) {
     dirMask = new Uint8Array(nDirs)
     for (let d = lo; d < hi; d++) {
@@ -409,33 +419,33 @@ export function query(ix, q, scope = '', limit = 300, regex = false) {
   }
   // Names containing each extra term, via the dictionary when the term is one token.
   const has = terms.slice(0, 8).map(t => (longestToken(t) === t && t.length > 1 ? tokenNames(ix, t) : null))
-  const nameMask = n => {
+  const nameMask = (n: number) => {
     let m = 0
-    let s
+    let s: string | undefined
     for (let k = 0; k < has.length; k++) {
-      if (has[k] ? !has[k][n] : !(s ??= nameOf(n)).includes(terms[k])) m |= 1 << k
+      if (has[k] ? !has[k]![n] : !(s ??= nameOf(n)).includes(terms[k])) m |= 1 << k
     }
     return m
   }
 
   // Position of the match inside name n, or -1. known: n surely contains tok.
-  const at = (n, known) => {
+  const at = (n: number, known?: boolean) => {
     if (pure && known) {
       const p = N.indexOf(tail, O[n])
       return p >= 0 && p + tail.length < O[n + 1] ? p - O[n] : -1
     }
     const s = nameOf(n)
     if (!glob) return s.indexOf(tail)
-    const m = re.exec(s)
+    const m = re!.exec(s)
     return m ? m.index : -1
   }
-  const tierOf = (n, p) => {
+  const tierOf = (n: number, p: number) => {
     const len = O[n + 1] - O[n] - 1
     if (len === tail.length) return 0
     if (p === 0) return N.charCodeAt(O[n] + tail.length) === 46 && !glob ? 1 : 2
     return alnum[N.charCodeAt(O[n] + p - 1)] ? 4 : 3
   }
-  const add = (i, tier) => {
+  const add = (i: number, tier: number) => {
     total++
     const b = B[tier * 2 + (i < nDirs ? 0 : 1)]
     if (b.length < limit) b.push(i)
@@ -443,7 +453,7 @@ export function query(ix, q, scope = '', limit = 300, regex = false) {
 
   // Name n matched with position p: add its items.
   const filtered = scoped || dirMask
-  const hit = (n, tier) => {
+  const hit = (n: number, tier: number) => {
     if (prefixOnly && tier > 2) return
     const a = nameStart[n]
     const b = nameStart[n + 1]
@@ -475,7 +485,7 @@ export function query(ix, q, scope = '', limit = 300, regex = false) {
   if (head) {
     for (let d = lo; d < hi; d++) {
       if (!dirs[d].endsWith(head)) continue
-      const kid = i => {
+      const kid = (i: number) => {
         const n = itemName[i]
         if (!N.startsWith(tail, O[n]) || (glob && at(n) !== 0)) return
         if (dirMask && dirMask[d] & nameMask(n)) return
@@ -505,7 +515,7 @@ export function query(ix, q, scope = '', limit = 300, regex = false) {
     // Tokens equal to tok first, then starting with it, then the rest, so a
     // name is ranked by its best occurrence without searching inside it.
     const { dict, tokOff, postStart, post, stamp } = ix
-    const cls = [[], [], []]
+    const cls: number[][] = [[], [], []]
     for (let x = dict.indexOf(tok); x >= 0; ) {
       const t = owner(tokOff, x)
       cls[tokOff[t + 1] - 1 - tokOff[t] === tok.length ? 0 : x === tokOff[t] ? 1 : 2].push(t)
@@ -514,7 +524,7 @@ export function query(ix, q, scope = '', limit = 300, regex = false) {
     const g = ++ix.gen
     const L = tail.length
     const c0 = tail.charCodeAt(0)
-    const starts = n => N.charCodeAt(O[n]) === c0 && N.startsWith(tail, O[n])
+    const starts = (n: number) => N.charCodeAt(O[n]) === c0 && N.startsWith(tail, O[n])
     for (let c = 0; c < 3; c++) {
       for (const t of cls[c]) {
         for (let j = postStart[t]; j < postStart[t + 1]; j++) {
@@ -558,27 +568,27 @@ export function query(ix, q, scope = '', limit = 300, regex = false) {
  * Returns up to `limit` paths; total stops counting at `limit` for regexes
  * (capped: true), since every path has to be built to test one.
  */
-export function pathQuery(ix, q, scope = '', limit = 10000, regex = false) {
+export function pathQuery(ix: Index, q: string, scope = '', limit = 10000, regex = false): PathQueryResult {
   const t0 = performance.now()
   const { dirs, names: N, nameOff: O, nDirs, dirEnd, fileStart, itemParent, itemName } = ix
   const root = scope ? findDir(dirs, scope) : 0
-  const out = { total: 0, res: [], ms: 0, capped: false }
+  const out: PathQueryResult = { total: 0, res: [], ms: 0, capped: false }
   q = q.trim()
   if (root < 0 || !q) return out
   const lo = nDirs + fileStart[root]
   const hi = nDirs + fileStart[dirEnd[root]]
-  const nameOf = n => N.slice(O[n], O[n + 1] - 1)
-  const pre = new Array(nDirs) // folder path + "/", relative to the patch like the file list
-  const full = i => (pre[itemParent[i]] ??= itemParent[i] ? `${dirs[itemParent[i]].slice(1)}/` : '') + nameOf(itemName[i])
-  const keep = i => out.res.length < limit && out.res.push(full(i))
+  const nameOf = (n: number) => N.slice(O[n], O[n + 1] - 1)
+  const pre: string[] = new Array(nDirs) // folder path + "/", relative to the patch like the file list
+  const full = (i: number) => (pre[itemParent[i]] ??= itemParent[i] ? `${dirs[itemParent[i]].slice(1)}/` : '') + nameOf(itemName[i])
+  const keep = (i: number) => out.res.length < limit && out.res.push(full(i))
   const done = () => ((out.ms = performance.now() - t0), out)
 
   if (regex) {
-    let re
+    let re: RegExp
     try {
       re = new RegExp(q, 'i')
     } catch (e) {
-      return (out.err = e.message), done()
+      return (out.err = (e as Error).message), done()
     }
     for (let i = lo; i < hi; i++) {
       if (!re.test(full(i))) continue
@@ -591,8 +601,8 @@ export function pathQuery(ix, q, scope = '', limit = 10000, regex = false) {
 
   // A term without "/" or "*" matches a file when it is in the folder path or
   // in the name: both are marked once up front, so the scan is two lookups.
-  const plain = []
-  const pattern = []
+  const plain: string[] = []
+  const pattern: RegExp[] = []
   for (let t of q.toLowerCase().split(/\s+/)) {
     t = t.replace(/^\*+|\*+$/g, '') // unanchored anyway; a leading ".*" backtracks badly
     if (!t) continue

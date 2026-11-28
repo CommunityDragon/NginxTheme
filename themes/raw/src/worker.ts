@@ -10,41 +10,43 @@
 // (streamed, ~1-5 s). A cached index is served immediately; at most once an
 // hour a HEAD request checks the ETag and rebuilds in the background if the
 // patch changed.
-import { builder, FORMAT, open, pathQuery, query } from './core.js'
+import { builder, FORMAT, open, pathQuery, query } from './core.ts'
+import type { Built, Index, Meta, PathQueryResult, QueryResult } from './shared/index-format.ts'
+import type { FromWorker, ToWorker } from './shared/worker-protocol.ts'
 
 const HOUR = 36e5
 const KEEP = 3 // patches kept in IndexedDB
 const MEM = 2 // patches kept in memory
-const url = p => `/${p}/cdragon/files.exported.txt`
+const url = (p: string) => `/${p}/cdragon/files.exported.txt`
 
 // --- tiny IndexedDB wrapper: one store, "m" = meta, "d:<patch>" = index ---
-let dbp
+let dbp: Promise<IDBDatabase> | undefined
 const db = () =>
-  (dbp ||= new Promise((res, rej) => {
+  (dbp ||= new Promise<IDBDatabase>((res, rej) => {
     const r = indexedDB.open('raw-search', 1)
     r.onupgradeneeded = () => r.result.createObjectStore('s')
     r.onsuccess = () => res(r.result)
     r.onerror = () => rej(r.error)
   }))
-const idb = (mode, f) =>
+const idb = <T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T> | undefined) =>
   db().then(
     d =>
-      new Promise((res, rej) => {
+      new Promise<T | undefined>((res, rej) => {
         const t = d.transaction('s', mode)
         const r = f(t.objectStore('s'))
         t.oncomplete = () => res(r?.result)
         t.onerror = t.onabort = () => rej(t.error)
       }),
   )
-const get = k => idb('readonly', s => s.get(k)).catch(() => undefined)
-const meta = async () => (await get('m')) || {}
+const get = (k: string) => idb('readonly', s => s.get(k)).catch(() => undefined)
+const meta = async (): Promise<Meta> => (await get('m')) || {}
 
-const post = m => postMessage(m)
-const mem = new Map() // patch -> ix
-const loading = new Map() // patch -> Promise<ix>
-const failed = new Map() // patch -> message, so typing doesn't refetch a 404
+const post = (m: FromWorker) => postMessage(m)
+const mem = new Map<string, Index>() // patch -> ix
+const loading = new Map<string, Promise<Index>>() // patch -> Promise<ix>
+const failed = new Map<string, string>() // patch -> message, so typing doesn't refetch a 404
 
-async function save(patch, stored, etag) {
+async function save(patch: string, stored: Built, etag: string) {
   const m = await meta()
   m[patch] = { v: FORMAT, etag, checked: Date.now(), used: Date.now() }
   const old = Object.keys(m)
@@ -54,7 +56,7 @@ async function save(patch, stored, etag) {
   for (let tries = 0; tries < 2; tries++) {
     try {
       for (const p of old) delete m[p]
-      await idb('readwrite', s => {
+      await idb('readwrite', (s): undefined => {
         for (const p of old) s.delete(`d:${p}`)
         s.put(stored, `d:${patch}`)
         s.put(m, 'm')
@@ -67,17 +69,17 @@ async function save(patch, stored, etag) {
   }
 }
 
-async function download(patch) {
+async function download(patch: string) {
   const r = await fetch(url(patch), { cache: 'no-cache' })
   if (!r.ok) throw new Error(r.status === 404 ? 'No search index for this patch' : `Index download failed (${r.status})`)
   const etag = r.headers.get('etag') || r.headers.get('last-modified') || ''
   // Bodies are compressed in transit; the weak ETag "mtime-size" carries the real size.
   const total =
-    parseInt(/-([0-9a-f]+)"$/.exec(etag)?.[1], 16) ||
-    (!r.headers.get('content-encoding') && +r.headers.get('content-length')) ||
+    parseInt(/-([0-9a-f]+)"$/.exec(etag)?.[1] as string, 16) ||
+    (!r.headers.get('content-encoding') && +r.headers.get('content-length')!) || // +null is 0
     0
   const b = builder()
-  const rd = r.body.getReader()
+  const rd = r.body!.getReader()
   let got = 0
   let last = 0
   for (;;) {
@@ -96,15 +98,15 @@ async function download(patch) {
   return { stored, etag }
 }
 
-function keep(patch, ix) {
+function keep(patch: string, ix: Index) {
   mem.delete(patch)
   mem.set(patch, ix)
-  while (mem.size > MEM) mem.delete(mem.keys().next().value)
+  while (mem.size > MEM) mem.delete(mem.keys().next().value!)
   post({ t: 'state', patch, state: 'ready' })
   run()
 }
 
-async function refresh(patch, etag) {
+async function refresh(patch: string, etag: string) {
   try {
     const r = await fetch(url(patch), { method: 'HEAD', cache: 'no-cache' })
     const now = r.headers.get('etag') || r.headers.get('last-modified') || ''
@@ -120,7 +122,7 @@ async function refresh(patch, etag) {
   } catch {}
 }
 
-function load(patch) {
+function load(patch: string) {
   if (mem.has(patch)) return Promise.resolve(mem.get(patch))
   if (loading.has(patch)) return loading.get(patch)
   const p = (async () => {
@@ -153,7 +155,7 @@ function load(patch) {
 
 // Only the newest query matters: messages that arrive while a query runs just
 // replace `next`, and the old ones are never computed.
-let next = null
+let next: Extract<ToWorker, { t: 'q' }> | null = null
 let scheduled = false
 function run() {
   scheduled = false
@@ -163,20 +165,20 @@ function run() {
   const err = failed.get(m.patch)
   if (!ix && !err) return void load(m.patch)
   next = null
-  let r
+  let r: (QueryResult | PathQueryResult) & { n?: number }
   try {
     if (err) throw new Error(err)
-    r = (m.path ? pathQuery : query)(ix, m.q, m.scope, m.limit, m.regex)
+    r = (m.path ? pathQuery : query)(ix!, m.q, m.scope, m.limit, m.regex)
   } catch (err) {
-    r = { total: 0, res: [], ms: 0, err: err.message }
+    r = { total: 0, res: [], ms: 0, err: (err as Error).message }
   }
   // One string clones far faster than hundreds of thousands of small ones.
-  if (m.path) (r.n = r.res.length), (r.res = r.res.join('\n'))
-  post({ t: 'r', id: m.id, ...r })
+  if (m.path) (r.n = r.res.length), ((r as { res: unknown }).res = r.res.join('\n'))
+  post({ t: 'r', id: m.id, ...r } as unknown as FromWorker)
 }
 
 // biome-ignore lint/suspicious/noGlobalAssign: the worker's message handler
-onmessage = ({ data: m }) => {
+onmessage = ({ data: m }: MessageEvent<ToWorker>) => {
   if (m.t === 'load') load(m.patch)
   else if (m.t === 'q') {
     next = m

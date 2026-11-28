@@ -1,7 +1,7 @@
 // Builds dist/, the contents of raw's /.theme/ folder, from index.html:
 //   nginx-before.html, nginx-after.html  index.html cut at the listing slot into the fancyindex
-//                                        header and footer, with head.js, the CSS and page.js inlined
-//   r/search.<hash>.js                   the search dialog, import()ed by page.js on first use
+//                                        header and footer, with head.ts, the CSS and page.ts inlined
+//   r/search.<hash>.js                   the search dialog, import()ed by page.ts on first use
 //   r/worker.<hash>.js                   its worker (classic, IIFE)
 //   r/<name>.<hash>.<ext>                every file from assets/ the HTML or the CSS references
 // Every file under r/ has its content hash in its name, so it can be cached forever.
@@ -27,18 +27,18 @@ const at = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 const files = { asset: '[name].[hash][extname]', chunk: '[name].[hash].js' }
 const r = (f: string) => `r/${f}`
 
-// Vite wraps import() in a helper that preloads the chunk's CSS and shared chunks. search.js has
+// Vite wraps import() in a helper that preloads the chunk's CSS and shared chunks. search.ts has
 // neither (nginx-pages checks), so the helper only has to call the import.
 const noPreloadHelper: Plugin = {
   name: 'raw:no-preload-helper',
   load: id => (id === '\0vite/preload-helper.js' ? 'export const __vitePreload = f => f()' : null),
 }
 
-// page.js is inlined, so the search chunk can't import anything from it. A module both import
-// (icons.js) is resolved a second time under another id for search.js, which bundles its own copy,
+// page.ts is inlined, so the search chunk can't import anything from it. A module both import
+// (icons.ts) is resolved a second time under another id for search.ts, which bundles its own copy,
 // as each file did when they were built separately.
-const SEARCH = at('src/search.js')
-const OWN = '?search' // marks the modules search.js imports
+const SEARCH = at('src/search.ts')
+const OWN = '?search' // marks the modules search.ts imports
 const ownSearchCopies: Plugin = {
   name: 'raw:own-search-copies',
   enforce: 'pre',

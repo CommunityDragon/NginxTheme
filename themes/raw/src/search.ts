@@ -2,7 +2,7 @@
 // files whose path matches, in tree order, listed in place of the folder, but as
 // you type. Two inputs share one search: the hero one, with its options and tips
 // under it, and the nav one, whose panel shows them while it has focus. Matching
-// runs in worker.js; the worker only answers the newest query.
+// runs in worker.ts; the worker only answers the newest query.
 //
 // Every result goes in the page, so the browser's find (Cmd/Ctrl F) sees them
 // all, and it has to stay quick on slow devices: rows go in as plain text, a
@@ -13,9 +13,11 @@
 // the last results) stays put, dimmed, and the field shows the progress. The
 // Display menu picks how paths read and how many results to draw; "Show all"
 // lifts that cap for one search at a time.
-import { esc, icon, label } from './icons.js'
+import { esc, icon, label } from './icons.ts'
+import type { SearchContext } from './shared/search-context.ts'
+import type { FromWorker, ToWorker } from './shared/worker-protocol.ts'
 import css from './search.css?inline'
-import SearchWorker from './worker.js?worker'
+import SearchWorker from './worker.ts?worker'
 
 const BLOCK = 100 // rows per content-visibility block
 const SET = 20 // blocks per outer block, so the browser only tracks a few hundred boxes
@@ -23,53 +25,61 @@ const SLICE = 12 // ms of drawing per task
 const DWELL = 150 // ms a row scrolled to stays on screen before it gets its icon and highlights
 const VIEWS = { s: 'Name and folder', f: 'Full path', g: 'Grouped by folder' }
 const LIMITS = [1000, 10000, 50000]
-const pick = (v, ok, d) => (ok(v) ? v : d)
-let view = pick(localStorage.sv, v => v in VIEWS, 's')
+/** the worker's answer to a query */
+type Answer = Extract<FromWorker, { t: 'r' }>
+/** a patch's file list: downloading (bytes so far, of total when known), then its index's state */
+type Progress = { phase: 'dl'; got: number; total: number } | { phase: 'build' | 'ready' | 'error'; msg?: string }
+/** a part of the result list, with the flags set on it here: on (an outer block or block that is
+ *  on screen) and ic (a row or folder heading that has its icon and highlights) */
+type Part = HTMLElement & { on?: boolean; ic?: number }
+type Seen = IntersectionObserverEntry & { target: Part }
+const pick = <T>(v: T, ok: (v: T) => boolean, d: T) => (ok(v) ? v : d)
+let view: string = pick(localStorage.sv, v => v in VIEWS, 's')
 let limit = pick(+localStorage.sn, v => LIMITS.includes(v) && localStorage.sn != null, 10000)
 let all = '' // the query "Show all" was pressed for
 
-const $ = s => document.querySelector(s)
-const $$ = s => [...document.querySelectorAll(s)]
-let ctx // { patch, dir, patches() }
-let worker
-let q, nq, mw, sr, main
-let patch
+const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T
+const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)]
+let ctx: SearchContext
+let worker: Worker
+let q: HTMLInputElement, nq: HTMLInputElement, mw: HTMLElement, sr: HTMLElement, main: HTMLElement
+let patch: string
 let scope = 'l' // l: this folder, g: whole patch
 let regex = false
 let seq = 0
 let timer = 0
-let res = null // last result + the query it answers
+let res: (Answer & { q: string; regex: boolean; patch: string }) | null = null // last result + the query it answers
 let sent = '' // the newest search sent: what it asked, so asking again is a no-op
 let pend = false // a search is out and its answer not in yet
 let drawn = 1 // how much of the results is in the page (the bar shows it while drawing)
 let drawT = 0 // when the current results started drawing
 let inT = 0
 let refocus = false // "Search the whole patch" / "Show all" pressed from the keyboard
-const state = {} // patch -> { phase, got, total, msg }
+const state: Record<string, Progress> = {} // patch -> { phase, got, total, msg }
 
 const local = () => scope === 'l' && !!ctx.dir
 const where = () => (local() ? `${patch}/${ctx.dir}` : patch)
 const text = () => q.value.trim()
 
-export function init(c) {
+export function init(c: SearchContext) {
   ctx = c
   patch = c.patch
   if (!c.dir) scope = 'g'
   const style = document.createElement('style')
   style.textContent = css
   document.head.append(style)
-  ;[q, nq, mw, sr, main] = ['#q', '#nq', '#mw', '#sr', 'main'].map($)
+  ;[q, nq, mw, sr, main] = ['#q', '#nq', '#mw', '#sr', 'main'].map($) as [HTMLInputElement, HTMLInputElement, HTMLElement, HTMLElement, HTMLElement]
   // the download / indexing progress, in words beside the bar along each field
   for (const i of [q, nq]) i.insertAdjacentHTML('afterend', '<span class="st" aria-hidden="true"></span>')
   // thumbnails fade in once loaded instead of popping in
-  for (const t of ['load', 'error']) sr.addEventListener(t, e => e.target.matches?.('img.ic') && e.target.classList.add('ld'), true)
+  for (const t of ['load', 'error']) sr.addEventListener(t, (e: Event) => (e.target as Element).matches?.('img.ic') && (e.target as Element).classList.add('ld'), true)
 
   // The nav panel holds a copy of the options under the hero search.
   const np = $('#np')
   np.append($('#sw .so').cloneNode(true))
   for (const el of [$('#sw'), np]) {
     el.addEventListener('click', e => {
-      const b = e.target.closest('button[data-s],button[data-p],.rx')
+      const b = (e.target as Element).closest<HTMLElement>('button[data-s],button[data-p],.rx')
       if (!b) return
       if (b.dataset.s) setScope(b.dataset.s)
       else if (b.dataset.p) setPatch(b.dataset.p)
@@ -80,13 +90,13 @@ export function init(c) {
   }
   // Keep focus in the input while using its options: tapping a pill must not blur
   // the input first, or the options fold away under the finger before the tap lands.
-  np.onpointerdown = $('#sw .sf').onpointerdown = e => e.target.closest('button') && e.preventDefault()
+  np.onpointerdown = $('#sw .sf').onpointerdown = e => (e.target as Element).closest('button') && e.preventDefault()
   // The nav groups are only laid out once the nav search shows, so place their pills then.
   mw.addEventListener('pointerenter', slide)
   mw.addEventListener('focusin', slide)
   document.fonts?.ready.then(slide)
   mw.addEventListener('focusin', () => mw.classList.add('on'))
-  mw.addEventListener('focusout', e => mw.contains(e.relatedTarget) || mw.classList.remove('on'))
+  mw.addEventListener('focusout', e => mw.contains(e.relatedTarget as Node | null) || mw.classList.remove('on'))
   if (mw.contains(document.activeElement)) mw.classList.add('on')
 
   for (const i of [q, nq]) {
@@ -103,7 +113,7 @@ export function init(c) {
         if (touch()) i.blur()
       } else if (e.key === 'ArrowDown' && sr.querySelector('.r')) {
         e.preventDefault()
-        sr.querySelector('.r').focus()
+        sr.querySelector<HTMLElement>('.r')!.focus()
       } else if (e.key === 'Escape') {
         if (i.value) clear()
         else i.blur()
@@ -131,7 +141,7 @@ export function init(c) {
     } else if (pv && /^(ArrowDown|ArrowUp|Home|End)$/.test(e.key)) {
       e.preventDefault()
       const it = [...pv.querySelectorAll('button')]
-      const i = it.indexOf(r)
+      const i = it.indexOf(r as HTMLButtonElement)
       it[e.key === 'Home' ? 0 : e.key === 'End' ? it.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : it.length - 1)) % it.length].focus()
     } else if (pv && e.key === 'Tab') {
       e.preventDefault()
@@ -147,7 +157,7 @@ export function init(c) {
     }
   }
   sr.onclick = e => {
-    const b = e.target.closest('button')
+    const b = (e.target as Element).closest('button')
     if (!b) return
     if (b.matches('.sx')) {
       clear()
@@ -158,7 +168,7 @@ export function init(c) {
       if (b.matches('.gl')) return setScope('g')
       all = key()
       run(0)
-    } else if (b.matches('#sv>.tb')) menu(!b.parentNode.classList.contains('on'), !e.detail) // from the keyboard: into the menu
+    } else if (b.matches('#sv>.tb')) menu(!(b.parentNode as Element).classList.contains('on'), !e.detail) // from the keyboard: into the menu
     else if (b.dataset.v) {
       localStorage.sv = view = b.dataset.v
       options()
@@ -169,9 +179,9 @@ export function init(c) {
       run(0)
     }
   }
-  addEventListener('pointerdown', e => e.target.closest?.('#sv') || menu(false))
+  addEventListener('pointerdown', e => (e.target as Element).closest?.('#sv') || menu(false))
   // opened with the mouse, then tabbed away: the menu goes with the focus
-  sr.addEventListener('focusout', e => e.relatedTarget && !e.relatedTarget.closest('#sv') && menu(false))
+  sr.addEventListener('focusout', e => e.relatedTarget && !(e.relatedTarget as Element).closest('#sv') && menu(false))
 
   // Back from a result: put the search back the way it was.
   const h = history.state
@@ -192,7 +202,7 @@ const touch = () => matchMedia('(hover:none)').matches
 /** The input you are using: the nav one once the hero has scrolled away. */
 const input = () => (document.activeElement === nq || $('#nav').classList.contains('ms') ? nq : q)
 
-function setPatch(p, go = true) {
+function setPatch(p: string, go = true) {
   patch = p
   for (const b of $$('.pt [data-p]')) b.classList.toggle('on', b.dataset.p === p)
   slide()
@@ -203,7 +213,7 @@ function setPatch(p, go = true) {
   }
 }
 
-function setScope(s, go = true) {
+function setScope(s: string, go = true) {
   scope = s
   for (const b of $$('.sc [data-s]')) b.classList.toggle('on', b.dataset.s === s)
   slide()
@@ -211,7 +221,7 @@ function setScope(s, go = true) {
   if (go) run(0)
 }
 
-function setRegex(on, go = true) {
+function setRegex(on: boolean, go = true) {
   regex = on
   for (const b of $$('.so .rx')) {
     b.classList.toggle('on', on)
@@ -223,7 +233,7 @@ function setRegex(on, go = true) {
 /** Move each group's sliding pill under its selected option. */
 function slide() {
   for (const g of $$('.sc,.pt')) {
-    const b = g.querySelector('.on')
+    const b = g.querySelector<HTMLElement>('.on')
     if (!b?.offsetWidth) continue
     g.style.setProperty('--ix', `${b.offsetLeft}px`)
     g.style.setProperty('--iw', `${b.offsetWidth}px`)
@@ -237,12 +247,12 @@ function placeholder() {
 
 function load() {
   worker ||= start()
-  worker.postMessage({ t: 'load', patch })
+  worker.postMessage({ t: 'load', patch } satisfies ToWorker)
 }
 
 function start() {
   const w = new SearchWorker()
-  w.onmessage = ({ data: m }) => {
+  w.onmessage = ({ data: m }: MessageEvent<FromWorker>) => {
     if (m.t === 'r') {
       if (m.id === seq) show(m)
       return
@@ -270,7 +280,7 @@ function run(wait = regex ? 300 : 120) {
     seq++
     sent = ask()
     const n = all === key() ? 0 : limit
-    worker.postMessage({ t: 'q', path: true, id: seq, patch, q: text(), scope: local() ? `/${ctx.dir}` : '', regex, limit: n || Infinity })
+    worker.postMessage({ t: 'q', path: true, id: seq, patch, q: text(), scope: local() ? `/${ctx.dir}` : '', regex, limit: n || Infinity } satisfies ToWorker)
     pend = true
     // the folder, or the results there are, stays; it dims if the answer takes a moment
     main.classList.add('wait')
@@ -313,8 +323,8 @@ function clear(empty = true) {
  * failed download comes back as the search's answer (show).
  */
 function status() {
-  const s = state[patch] || {}
-  const mb = n => (n / 1e6).toFixed(0)
+  const s: Progress | { phase?: never } = state[patch] || {}
+  const mb = (n: number) => (n / 1e6).toFixed(0)
   const dl = s.phase === 'dl'
   const sweep = !dl && (s.phase === 'build' || (pend && !!text()))
   const on = dl || sweep || drawn < 1
@@ -351,7 +361,7 @@ const key = () => JSON.stringify([text(), regex, patch, local() && ctx.dir])
  * kind: 'err' (in red) or 'none' (nothing found: the card says so, the heading
  * is only read out).
  */
-function head(html, kind = '') {
+function head(html: string, kind = '') {
   const first = sr.hidden
   if (first) {
     sr.classList.add('in')
@@ -366,10 +376,10 @@ function head(html, kind = '') {
     sr.innerHTML = `<div class="sh"><h1 aria-live="polite"></h1><span class="sb"><span id="sv"><button class="tb" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="svm">${SLIDERS}<span>Display</span></button><div class="popv" id="svm" role="menu" aria-label="Display" aria-describedby="svt"></div></span><button class="tb sx" type="button">${location.pathname === '/' ? 'Back to home' : 'Back to folder'}${X}</button></span></div><div class="rl"></div>`
     options()
   }
-  const sh = sr.firstChild
+  const sh = sr.firstChild as Element
   sh.classList.toggle('err', kind === 'err')
   sh.classList.toggle('none', kind === 'none' || kind === 'err')
-  sh.firstChild.innerHTML = html
+  ;(sh.firstChild as Element).innerHTML = html
   // Searching from the nav: show the results from the top, clear of the nav and its open tray.
   if (first && document.activeElement === nq) {
     const y = scrollY
@@ -381,7 +391,7 @@ function head(html, kind = '') {
 }
 
 /** Nothing to list (no match, or an error): one message, on the same card as the results. */
-function empty(msg, more = '', err = false) {
+function empty(msg: string, more = '', err = false) {
   job++
   drawn = 1
   watch()
@@ -390,12 +400,12 @@ function empty(msg, more = '', err = false) {
 
 /** The Display menu: how paths read, and how many results to draw. */
 function options() {
-  const m = $('#sv .popv')
+  const m = $('#sv .popv') as HTMLElement | null
   if (!m) return
   // Built once and then only marked, so focus stays on the item you picked. Arrow keys move
   // between the items (sr.onkeydown), so they are out of the Tab order.
   if (!m.firstChild) {
-    const it = (data, t, sub = '') =>
+    const it = (data: string, t: string, sub = '') =>
       `<button type="button" role="menuitemradio" tabindex="-1" ${data}><span class="tx">${t}${sub && `<small>${sub}</small>`}</span></button>`
     m.innerHTML =
       '<p id="svp" aria-hidden="true">Paths</p><div role="group" aria-labelledby="svp">' +
@@ -406,25 +416,25 @@ function options() {
       LIMITS.map(n => it(`data-n="${n}"`, `Up to ${n.toLocaleString()}`)).join('') +
       '</div><p class="nt" id="svt">More than that? Use “Show all” above the results, each time.</p>'
   }
-  for (const b of m.querySelectorAll('[data-v],[data-n]')) {
-    const on = b.dataset.v ? b.dataset.v === view : +b.dataset.n === limit
+  for (const b of m.querySelectorAll<HTMLElement>('[data-v],[data-n]')) {
+    const on = b.dataset.v ? b.dataset.v === view : +b.dataset.n! === limit
     b.classList.toggle('on', on)
     b.setAttribute('aria-checked', on)
   }
 }
 
 /** Open or close the Display menu (focus: onto its checked item); returns whether it was open. */
-function menu(open, focus) {
-  const sv = $('#sv')
+function menu(open: boolean, focus?: boolean) {
+  const sv = $('#sv') as HTMLElement | null
   if (!sv) return false
   const was = sv.classList.contains('on')
   sv.classList.toggle('on', open)
-  sv.firstChild.setAttribute('aria-expanded', open)
-  if (open && focus) sv.querySelector('.popv .on')?.focus()
+  ;(sv.firstChild as Element).setAttribute('aria-expanded', open)
+  if (open && focus) sv.querySelector<HTMLElement>('.popv .on')?.focus()
   return was && !open
 }
 
-function show(r) {
+function show(r: Answer) {
   r.n ??= r.res.length // r.res: the paths, one per line
   res = { ...r, q: text(), regex, patch }
   pend = false
@@ -457,13 +467,13 @@ function show(r) {
     refocus = false
     const a = document.activeElement
     if (!a || a === document.body || !a.isConnected)
-      (sr.querySelector('.sh .sa,.rl .gl,.rl .r') || input()).focus({ preventScroll: true })
+      (sr.querySelector<HTMLElement>('.sh .sa,.rl .gl,.rl .r') || input()).focus({ preventScroll: true })
   }
 }
 
 let job = 0 // the draw in progress; a new one stops it
-let sets, blocks, rows // observers: outer blocks, the blocks of those on screen, and their rows
-const dwell = new Map() // row -> timer until it gets its icon and highlights
+let sets: IntersectionObserver, blocks: IntersectionObserver, rows: IntersectionObserver // observers: outer blocks, the blocks of those on screen, and their rows
+const dwell = new Map<Element, number>() // row -> timer until it gets its icon and highlights
 
 /**
  * Every result, as plain text in blocks the browser skips while off screen
@@ -473,23 +483,23 @@ const dwell = new Map() // row -> timer until it gets its icon and highlights
  */
 function draw() {
   const my = ++job
-  const S = res.res
+  const S = res!.res
   const rl = list(`rl v${view}`)
   watch()
-  if (!res.n) return
+  if (!res!.n) return
   const rowH = view === 'f' || matchMedia('(max-width:640px)').matches ? 52 : 38
-  const pre = `/${res.patch}/`
+  const pre = `/${res!.patch}/`
   const N = S.length
   let pos = 0 // the next line of S
   let done = 0
-  let set = null
+  let set: Part | null = null
   let setN = 0
   let setPx = 0
-  let lastD = null
+  let lastD: string | null = null
   let dE = ''
   let dH = ''
   /** How many lines from `at` are directly in folder d. */
-  const count = (d, at) => {
+  const count = (d: string, at: number) => {
     let c = 0
     while (at < N && S.startsWith(d, at)) {
       const e = S.indexOf('\n', at)
@@ -516,7 +526,7 @@ function draw() {
         dE = safe(d)
         dH = pre + href(d)
         if (view === 'g') {
-          h += `<a class="gh" href="${dH}"><span>${d ? dE : esc(res.patch)}</span><small>${count(d, at).toLocaleString()}</small></a>`
+          h += `<a class="gh" href="${dH}"><span>${d ? dE : esc(res!.patch)}</span><small>${count(d, at).toLocaleString()}</small></a>`
           px += 44
         }
       }
@@ -541,11 +551,11 @@ function draw() {
     set.insertAdjacentHTML('beforeend', `<div class="bk" style="contain-intrinsic-size:auto ${px}px">${h}</div>`)
     set.style.containIntrinsicSize = `auto ${(setPx += px)}px`
     if (++setN === SET || pos >= N) put()
-    else if (set.on) blocks.observe(set.lastChild)
+    else if (set.on) blocks.observe(set.lastChild as Element)
   }
   const put = () => {
-    if (!set.isConnected) rl.append(set), sets.observe(set)
-    else if (set.on) blocks.observe(set.lastChild)
+    if (!set!.isConnected) rl.append(set!), sets.observe(set!)
+    else if (set!.on) blocks.observe(set!.lastChild as Element)
   }
   const step = () => {
     if (my !== job) return
@@ -554,7 +564,7 @@ function draw() {
     while (pos < N && performance.now() - t < SLICE)
     // how far the drawing is, on the bar along the field (it only shows if this takes a while)
     const was = drawn
-    drawn = pos < N ? done / res.n : 1
+    drawn = pos < N ? done / res!.n : 1
     if (drawn < 1 || was < 1) status()
     if (pos < N) later(step)
   }
@@ -563,7 +573,7 @@ function draw() {
   // The first screenful goes in complete, so nothing on it changes once it shows.
   const bk = rl.querySelector('.bk')
   let k = Math.min(BLOCK, Math.ceil((innerHeight || 900) / 34) + 4)
-  for (const r of bk ? bk.children : []) {
+  for (const r of bk ? (bk.children as HTMLCollectionOf<Part>) : []) {
     if (k-- <= 0) break
     dress(r)
   }
@@ -573,22 +583,22 @@ function draw() {
 function list(cls = 'rl') {
   const rl = document.createElement('div')
   rl.className = cls
-  sr.lastChild.replaceWith(rl)
+  sr.lastChild!.replaceWith(rl)
   return rl
 }
 
 /** Escape only when needed: most paths have nothing to escape. */
-const safe = s => (/[&<"]/.test(s) ? esc(s) : s)
+const safe = (s: string) => (/[&<"]/.test(s) ? esc(s) : s)
 
 /** Run f in a fresh task, after the browser has had a chance to handle input and paint. */
-const later = f => {
+const later = (f: () => void) => {
   const c = new MessageChannel()
   c.port1.onmessage = f
   c.port2.postMessage(0)
 }
 
 /** href for a path relative to the patch; encodeURI leaves these three alone. */
-const href = p => encodeURI(p).replace(/[#?&]/g, encodeURIComponent)
+const href = (p: string) => encodeURI(p).replace(/[#?&]/g, encodeURIComponent)
 
 /**
  * Rows only count as seen once they have stayed on screen for DWELL ms, so
@@ -599,14 +609,14 @@ function watch() {
   for (const t of dwell.values()) clearTimeout(t)
   dwell.clear()
   for (const o of [sets, blocks, rows]) o?.disconnect()
-  const stop = r => {
+  const stop = (r: Element) => {
     clearTimeout(dwell.get(r))
     dwell.delete(r)
   }
   rows = new IntersectionObserver(es => {
     // on screen as the results come in: part of the first screenful, so no wait
     const now = performance.now() - drawT < 300
-    for (const { target: r, isIntersecting: on } of es) {
+    for (const { target: r, isIntersecting: on } of es as Seen[]) {
       if (!on) stop(r)
       else if (now) rows.unobserve(r), dress(r)
       else if (!dwell.has(r))
@@ -620,11 +630,11 @@ function watch() {
         )
     }
   })
-  const flip = (o, inner) => es => {
-    for (const { target: b, isIntersecting: on } of es) {
+  const flip = (o: IntersectionObserver, inner?: (c: Part) => void) => (es: IntersectionObserverEntry[]) => {
+    for (const { target: b, isIntersecting: on } of es as Seen[]) {
       if (!on === !b.on) continue
       b.on = on
-      for (const c of b.children) {
+      for (const c of b.children as HTMLCollectionOf<Part>) {
         if (c.ic) continue
         if (on) o.observe(c)
         else {
@@ -645,40 +655,40 @@ function watch() {
 }
 
 /** Give a row (or folder heading) its icon, thumbnail and match highlights (fade: its icon fades in). */
-function dress(r, fade) {
+function dress(r: Part, fade?: boolean) {
   if (r.ic || !res) return
   r.ic = 1
   r.classList.add('e')
   if (fade) r.classList.add('lz')
-  const p = decodeURIComponent(r.getAttribute('href').slice(res.patch.length + 2))
+  const p = decodeURIComponent(r.getAttribute('href')!.slice(res.patch.length + 2))
   const m = marks(p)
   const cut = p.lastIndexOf('/', p.length - 2) + 1
-  const shift = (a, b) => m.filter(([s, e]) => e > a && s < b).map(([s, e]) => [Math.max(s, a) - a, Math.min(e, b) - a])
+  const shift = (a: number, b: number): [number, number][] => m.filter(([s, e]) => e > a && s < b).map(([s, e]) => [Math.max(s, a) - a, Math.min(e, b) - a])
   if (r.classList.contains('gh')) {
-    if (p) r.firstChild.innerHTML = hl(p, shift(0, p.length))
+    if (p) (r.firstChild as Element).innerHTML = hl(p, shift(0, p.length))
     return r.insertAdjacentHTML('afterbegin', '<i class="ic fo"></i>')
   }
   const name = p.slice(cut)
   const folder = hl(p.slice(0, cut), shift(0, cut))
   const nm = label(name, shift(cut, p.length))
-  const ic = icon(name, r.getAttribute('href'))
+  const ic = icon(name, r.getAttribute('href')!)
   r.innerHTML = view === 'f' ? `${ic}<span class="p">${folder}<wbr>${nm}</span>` : view === 'g' ? ic + nm : `${ic}${nm}<span class="d">‎${folder}‎</span>`
 }
 
 /** The next or previous result row from row r, across blocks and folder headings. */
-function near(r, down) {
+function near(r: Element, down: boolean): HTMLElement | null {
   const side = down ? 'nextElementSibling' : 'previousElementSibling'
   const edge = down ? 'firstElementChild' : 'lastElementChild'
   for (let n = r; ; ) {
     let s = n[side]
-    for (let up = n; !s; s = up[side]) if ((up = up.parentNode).classList.contains('rl')) return null
-    while (!s.matches('.r,.gh')) s = s[edge]
-    if (s.classList.contains('r')) return s
+    for (let up = n; !s; s = up[side]) if ((up = up.parentNode as Element).classList.contains('rl')) return null
+    while (!s.matches('.r,.gh')) s = s[edge]!
+    if (s.classList.contains('r')) return s as HTMLElement
     n = s
   }
 }
 
-const hl = (s, m) => {
+const hl = (s: string, m: [number, number][]) => {
   let o = ''
   let i = 0
   for (const [a, b] of m) {
@@ -690,12 +700,12 @@ const hl = (s, m) => {
 }
 
 /** Ranges of path p that the query matched, sorted. */
-function marks(p) {
-  const out = []
-  if (res.regex) {
+function marks(p: string) {
+  const out: [number, number][] = []
+  if (res!.regex) {
     try {
-      const re = new RegExp(res.q, 'gi')
-      for (let m, k = 0; (m = re.exec(p)) && k < 20; k++) {
+      const re = new RegExp(res!.q, 'gi')
+      for (let m: RegExpExecArray | null, k = 0; (m = re.exec(p)) && k < 20; k++) {
         if (m[0].length === p.length) break // the whole path: nothing worth pointing at
         if (m[0]) out.push([m.index, m.index + m[0].length])
         else re.lastIndex++
@@ -704,7 +714,7 @@ function marks(p) {
     return out
   }
   const l = p.toLowerCase()
-  for (const t of res.q.toLowerCase().split(/[\s*]+/))
+  for (const t of res!.q.toLowerCase().split(/[\s*]+/))
     if (t) for (let i = l.indexOf(t); i >= 0; i = l.indexOf(t, i + t.length)) out.push([i, i + t.length])
   return out.sort((a, b) => a[0] - b[0])
 }

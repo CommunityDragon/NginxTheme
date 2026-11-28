@@ -47,7 +47,7 @@ kbd{font:500 11.5px Inter,ui-sans-serif,system-ui,sans-serif;padding:2px 6px;bor
 /* nav (v5): white over the art, solid once scrolled */
 #nvx,#nvo,#nvw{display:contents}
 #nav{position:fixed;inset:0 0 auto;z-index:40;height:60px;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);color:#fff;transition:color .2s,background-color .2s}
-/* iPhone Safari 26+ at phone width (head.js sets html.edge). The window scrolls natively and rests
+/* iPhone Safari 26+ at phone width (head.ts sets html.edge). The window scrolls natively and rests
    at 0, so Safari shrinks its bar and scrolls to the top on a status-bar tap by itself: no script
    moves or re-seats anything. Three WebKit rules shape the rest (RenderLayerCompositor
    viewportConstrainedSublayers, LocalFrameView fixedContainerEdges, WKContentView
@@ -143,7 +143,7 @@ html:not(.dark) #nav.solid .logo .lc,.dark .flogo .lw{display:block}
 .mini-search{display:flex;position:relative;cursor:text;align-items:center;gap:10px;height:36px;width:100%;padding:0 10px 0 12px;border-radius:10px;color:var(--muted);font-size:13.5px;text-align:left}
 .mini-search svg{width:14px;height:14px}
 .mini-search b{color:var(--fg);font-weight:550}
-/* the nav search's placeholder with its scope in bold (page.js): drawn over the field, whose own
+/* the nav search's placeholder with its scope in bold (page.ts): drawn over the field, whose own
    placeholder stays for screen readers and :placeholder-shown but is not painted. Phones keep the
    plain one in their nav field. */
 #ms .ph{display:none}
@@ -171,7 +171,7 @@ html:not(.dark) #nav .mini-search{background:#fff;box-shadow:var(--edge)}
 .popv small{color:var(--muted);font-size:12px;font-weight:400}
 .popv .gi{width:34px;height:34px}
 /* the menus (v5): one panel that grows from the button, then morphs between menus,
-   sliding the old one out and the new one in (page.js) */
+   sliding the old one out and the new one in (page.ts) */
 .nmp{position:fixed;z-index:60;--nmz:cubic-bezier(.22,1,.36,1);transition:left .35s var(--nmz),top .35s var(--nmz)}
 .nmp::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
 .nm{position:relative;overflow:hidden;border-radius:16px;color:var(--fg);font-size:14px;background:var(--elev);box-shadow:var(--shadow),var(--edge);transition:opacity .35s var(--nmz),transform .35s var(--nmz),width .35s var(--nmz),height .35s var(--nmz)}
@@ -185,7 +185,7 @@ html:not(.dark) #nav .mini-search{background:#fff;box-shadow:var(--edge)}
 .nm .popv small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #ppop,#lpop{width:400px}
 @media(min-width:768px){.nm .popv{grid-template-columns:1fr 1fr}#ppop,#lpop{width:500px}}
-/* the phone nav search's close button, and the phone menu sheet (page.js) */
+/* the phone nav search's close button, and the phone menu sheet (page.ts) */
 #nx,#mm{display:none}
 @media(min-width:1024px){#ppop,#lpop{width:600px}}
 @media(prefers-reduced-motion:reduce){.nmp,.nm,.nm .popv{transition:none!important}}
@@ -239,7 +239,7 @@ html:not(.dark) #nav .mini-search{background:#fff;box-shadow:var(--edge)}
 /* scope, patch and regex: three quiet segmented groups, then the keys */
 .so{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
 .sc,.pt{position:relative;display:flex;flex:none;padding:2px;border-radius:8px;background:var(--hover)}
-/* the selected pill slides between options (search.js sets --ix/--iw and .sl); with less motion it
+/* the selected pill slides between options (search.ts sets --ix/--iw and .sl); with less motion it
    moves at once, but it still moves: its transform is where it is, not an effect */
 .sl::before{content:"";position:absolute;top:2px;bottom:2px;left:0;width:var(--iw);transform:translateX(var(--ix));border-radius:6px;background:var(--hover-2);transition:transform .42s cubic-bezier(.45,1.3,.5,1),width .42s cubic-bezier(.45,1.3,.5,1),background .2s}
 .so button{flex:none;height:22px;padding:0 9px;border-radius:6px;font-size:12px;font-weight:550;color:var(--muted);white-space:nowrap}
@@ -289,7 +289,7 @@ main.w{position:relative;z-index:3;margin-top:-62px;padding-bottom:80px}
 #vw button.on{background:var(--hover-2);color:var(--fg)}
 #nm{grid-area:n;margin:0;padding:40px 12px;text-align:center;color:var(--muted)}
 
-/* crumbs (rewritten by page.js) */
+/* crumbs (rewritten by page.ts) */
 .sg{display:block;flex:none;padding:4px 7px;border-radius:8px;color:var(--muted);transition:background .15s,color .15s}
 :is(a,button).sg:hover,#cx.on>button{background:var(--hover);color:var(--fg)}
 .sg:focus-visible{outline:0;box-shadow:inset 0 0 0 1.5px var(--accent)}
@@ -323,11 +323,11 @@ main.w{position:relative;z-index:3;margin-top:-62px;padding-bottom:80px}
 /* the select is see-through over the pill, so the pill shows its keyboard focus */
 .pp:has(#ps:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 
-/* Until page.js has made the listing (html.rdy), what nginx wrote is not shown: the raw path for a
+/* Until page.ts has made the listing (html.rdy), what nginx wrote is not shown: the raw path for a
    heading, "Parent directory/", raw dates, no count, a list that may become a grid, a scope that
-   may change. page.js comes after the whole table, so a long folder paints before it runs. The
+   may change. page.ts comes after the whole table, so a long folder paints before it runs. The
    space stays (nothing moves, the scroll position holds); without scripts it all shows, and should
-   page.js never run, it shows after 4s. If a frame went out without it, it fades in (html.rdf). */
+   page.ts never run, it shows after 4s. If a frame went out without it, it fades in (html.rdf). */
 @media (scripting:enabled){
   html:not(.rdy) :is(#card>h1,#ct,#vw,#list,footer.site){visibility:hidden;animation:rdyShow 0s 4s forwards}
   html:not(.rdy) #sb #q::placeholder{color:transparent}
@@ -341,7 +341,7 @@ main.w{position:relative;z-index:3;margin-top:-62px;padding-bottom:80px}
 /* table: fancyindex's own markup, styled so it reads right before JS runs */
 #list{grid-area:l;width:100%;border-spacing:0;table-layout:fixed}
 /* list view: each row is a grid, not a table row, so a 2,000-row folder lays out only the rows
-   on screen (content-visibility does nothing on real table rows). page.js puts the table roles
+   on screen (content-visibility does nothing on real table rows). page.ts puts the table roles
    back, and the header row sticks as a whole (a sticky th would be stuck inside its own row). */
 #list:not(.g),#list:not(.g) :is(thead,tbody){display:block}
 #list:not(.g) tr{display:grid;grid-template-columns:minmax(0,1fr) 110px 134px}
@@ -396,9 +396,9 @@ i.fo{isolation:isolate}
 #list.g tr{display:block;min-width:0}
 /* tiles off screen skip style, layout and paint, as list rows do (a folder of 5,000 icons); the 4px
    of padding keeps the hover ring and the focus outline inside the paint clip. The grid's rows are
-   all the height of a tile on screen (page.js sets --th on tbody): sized from each of thousands of
+   all the height of a tile on screen (page.ts sets --th on tbody): sized from each of thousands of
    tiles, they were laid out again for every screenful a scroll brought in. A file's tile is the
-   tallest (a folder has no size line); page.js measures one that is always laid out (.ms). --th is
+   tallest (a folder has no size line); page.ts measures one that is always laid out (.ms). --th is
    not inherited, so setting it restyles tbody alone, not every tile in it. A tile stays a grid box,
    as a list row is: Safari rebuilt rows whose display changed (block here, grid there) and left the
    rebuilt ones on screen skipped, blank tiles one row high, after a switch from the list. */
@@ -406,7 +406,7 @@ i.fo{isolation:isolate}
 #list.g:not(.tiles) tbody{grid-auto-rows:var(--th,180px)}
 #list.g:not(.tiles) tbody tr{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;padding:4px;margin:-4px;align-self:start;content-visibility:auto;contain-intrinsic-block-size:auto 180px}
 #list.g:not(.tiles) tbody tr.ms{content-visibility:visible}
-/* page.js (reveal): rows that a switch, a sort or a filter has just brought on screen */
+/* page.ts (reveal): rows that a switch, a sort or a filter has just brought on screen */
 #list tbody tr.rv{content-visibility:visible!important}
 #list.g td{display:none}
 #list.g td:first-child{display:block;height:auto;padding:0;border-radius:0;font-size:13px;font-weight:550}
@@ -415,10 +415,10 @@ i.fo{isolation:isolate}
 #list.g td a{flex-direction:column;align-items:stretch;gap:8px;height:auto;margin:0;padding:0}
 #list.g td a>span{white-space:nowrap;padding:0 2px}
 /* the name span cuts itself short (below), so the cell need not clip: the tile's edge and hover
-   ring stay whole. Until page.js has split a name (tr[role]) the cell clips it, so a long one never
+   ring stay whole. Until page.ts has split a name (tr[role]) the cell clips it, so a long one never
    pokes out of its tile or widens the page */
 #list.g tr[role] td:first-child{overflow:visible}
-/* a long name loses the middle of its base, never its last characters or its extension (icons.js label) */
+/* a long name loses the middle of its base, never its last characters or its extension (icons.ts label) */
 #list td a>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #list td a>.lb{display:flex}
 #list td a>span>.b{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -430,7 +430,7 @@ i.fo{isolation:isolate}
 #list.g i.ic{--s:30%}
 #list.g i.fo::after{inset:0;border-radius:16px}
 #list.g a:hover .ic{box-shadow:0 0 0 2px var(--accent)}
-/* thumbnails fade in once loaded (page.js adds .ld); a tile shows its empty square until then */
+/* thumbnails fade in once loaded (page.ts adds .ld); a tile shows its empty square until then */
 #list img.ic,#list.g img.ic{opacity:0;transition:opacity .2s ease-out,box-shadow .15s}
 #list img.ic.ld{opacity:1}
 #list.g td a{position:relative}
@@ -438,7 +438,7 @@ i.fo{isolation:isolate}
 #list.g img.ic{position:relative}
 @media(prefers-reduced-motion:reduce){#list img.ic,#list.g img.ic,#pv{transition:none}}
 
-/* home: latest/pbe cards, this season as patch tiles, earlier seasons folded (page.js) */
+/* home: latest/pbe cards, this season as patch tiles, earlier seasons folded (page.ts) */
 .home #card{grid-template-areas:"h b" "l l" "n n"}
 .home #tools{display:none}
 .home #card h1 small{margin-left:8px;font-size:13px;font-weight:500;color:var(--faint)}
@@ -512,7 +512,7 @@ i.fo{isolation:isolate}
 html:not(.home) #card::before{content:"";z-index:-1;grid-row:2/5;grid-column:1/-1;align-self:stretch;margin:0 -14px -10px;border-radius:20px;background:var(--surface);box-shadow:var(--edge)}
 html:not(.home) #list thead th{position:sticky;top:60px;z-index:1;background:var(--surface);box-shadow:inset 0 -1px 0 var(--hover)}
 /* rows that went under the pinned column names must not come back above them, blurred, in the
-   bar: while the names are pinned (page.js .stk) the panel's colour runs on above them, up through
+   bar: while the names are pinned (page.ts .stk) the panel's colour runs on above them, up through
    the bar and, on html.edge, the status-bar strip. It fades in, and the crumbs and tools above
    stay on top of it, so pinning never hides what was there. The bar itself stays blur only. */
 html:not(.home) #list:not(.g) thead::before{content:"";position:absolute;left:-14px;right:-14px;bottom:100%;height:calc(60px + var(--over,0px));background:inherit;pointer-events:none;opacity:0;transition:opacity .2s ease-out}
@@ -696,7 +696,7 @@ html.home:not(.dark) #sr .sh :is(h1,.tb){--fg:#ededed;--muted:#a1a1a1;--faint:#5
   #nav #mw.on #nx{display:grid;place-items:center;width:40px;height:40px;color:var(--muted)}
   #mw:not(.on) #np{display:none}
 }
-/* phones: a menu built for the phone (page.js). The game chip and the menu button open
+/* phones: a menu built for the phone (page.ts). The game chip and the menu button open
    one full-screen sheet under the nav; the menu's bars fold into an X while it is open. */
 @media (max-width:860px){
   #tt{display:none}
@@ -729,7 +729,7 @@ html.home:not(.dark) #sr .sh :is(h1,.tb){--fg:#ededed;--muted:#a1a1a1;--faint:#5
   #mm h3{margin:0 0 8px 4px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
   #mm small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--muted);font-size:12.5px;font-weight:400;line-height:1.35}
   #mm .tx{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.3}
-  /* the LoL tile keeps two lines for its versions from the first frame (page.js .gv) */
+  /* the LoL tile keeps two lines for its versions from the first frame (page.ts .gv) */
   #mm .gv{min-height:2.7em}
   .mgm,.mlk,.mpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .mgm>*{display:flex;align-items:center;gap:10px;min-height:73px;padding:10px;border-radius:14px;background:var(--surface);font-weight:600;font-size:14px}
@@ -795,7 +795,7 @@ html.home:not(.dark) #sr .sh :is(h1,.tb){--fg:#ededed;--muted:#a1a1a1;--faint:#5
    in on focus, and no hover lift left stuck on whatever was tapped last */
 @media (pointer:coarse){
   /* No zoom on a phone: iOS zoomed in on a field under 16px and stayed zoomed, so the page scrolled
-     sideways under the nav. Pinch and double-tap are off too (the viewport and head.js say the same
+     sideways under the nav. Pinch and double-tap are off too (the viewport and head.ts say the same
      to the iPhones that ignore this). */
   html{-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
   a,button,summary,label,select{touch-action:manipulation}

@@ -1,6 +1,6 @@
 // Runs in <head> before first paint: theme + page kind, so nothing flashes.
 const d = document.documentElement
-let t
+let t: string | undefined
 try { t = localStorage.t } catch {}
 // the search shortcut as this keyboard writes it (style.css: kbd.kk)
 if (/Mac|iP/.test(navigator.platform)) d.classList.add('mac')
