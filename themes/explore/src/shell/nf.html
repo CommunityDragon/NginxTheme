@@ -7,6 +7,8 @@
 <style>
 .nfacts{display:flex;flex-direction:column;align-items:flex-start;gap:22px;margin-top:28px;max-width:100%}
 .hero.nf .soonacts{display:none}
+/* the title's last word alone on a line ("…gibt es / nichts" at 1000px): balance the lines (no hyphens or clamp here) */
+.hero.nf .brand .ht{text-wrap:balance}
 .nfp{display:flex;align-items:flex-start;gap:10px;max-width:min(720px,100%);margin:0;padding:11px 15px;border-radius:12px;background:var(--hover-2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .nfp .i{flex:none;width:15px;height:15px;margin-top:2px;opacity:.55}
 #nfPath{font:500 13px/1.5 var(--mono);color:var(--muted);overflow-wrap:anywhere}
