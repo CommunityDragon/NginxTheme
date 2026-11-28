@@ -1,0 +1,272 @@
+// Wiring the search to the page, once, when the search chunk loads.
+//
+// In order: the search's stylesheet; the two search fields and their option pills (the hero's,
+// and the copy in the nav search's panel); the keyboard; the results card's buttons and the
+// Display menu; and finally the search as it was, when coming back to this page from a result.
+import { $ } from '../shared/dom.ts'
+import { isTouchScreen } from './util.ts'
+import { searchKey, state, type SearchScope } from './search-state.ts'
+import {
+  activeInput,
+  bindElements,
+  heroInput,
+  navInput,
+  navSearch,
+  resultsCard,
+  searchContext,
+} from './page-elements.ts'
+import { moveSlidingHighlights, setPatch, setRegex, setScope } from './controls.ts'
+import { preloadPatch, scheduleSearch } from './worker-client.ts'
+import { clearSearch } from './status.ts'
+import { toggleDisplayMenu, updateDisplayMenu } from './results-head.ts'
+import { drawResults } from './draw.ts'
+import { adjacentRow } from './observe.ts'
+import type { SearchContext } from './search-context.ts'
+import type { PathView } from './constants.ts'
+import css from '../../styles/search.css?inline'
+
+/**
+ * Wires the search to the page.
+ *
+ * @param context what the page hands the search (search-context.ts)
+ */
+export function init(context: SearchContext) {
+  bindElements(context)
+  state.patch = context.patch
+  // At the top of a patch, or outside one, there is no folder to search in.
+  if (!context.dir) state.scope = 'patch'
+
+  const styleElement = document.createElement('style')
+  styleElement.textContent = css
+  document.head.append(styleElement)
+
+  // Beside the progress bar along each field: the download or indexing progress, in words.
+  for (const field of [heroInput, navInput])
+    field.insertAdjacentHTML('afterend', '<span class="search-status" aria-hidden="true"></span>')
+
+  // Thumbnails fade in once loaded (class "is-loaded"), rather than popping in. load and error
+  // events don't bubble, so they are caught on the way down (capture: true).
+  for (const eventType of ['load', 'error'])
+    resultsCard.addEventListener(
+      eventType,
+      (event: Event) =>
+        (event.target as Element).matches?.('img.file-icon') &&
+        (event.target as Element).classList.add('is-loaded'),
+      true,
+    )
+
+  // The nav search's panel (#nav-search-options) gets a copy of the option pills under the hero
+  // search (#hero-search .search-options).
+  const navPanel = $('#nav-search-options')
+  navPanel.append($('#hero-search .search-options').cloneNode(true))
+
+  for (const optionsContainer of [$('#hero-search'), navPanel]) {
+    optionsContainer.addEventListener('click', event => {
+      const button = (event.target as Element).closest<HTMLElement>(
+        'button[data-scope],button[data-patch],.search-options__regex',
+      )
+      if (!button) return
+
+      if (button.dataset.scope) setScope(button.dataset.scope as SearchScope)
+      else if (button.dataset.patch) setPatch(button.dataset.patch)
+      else setRegex(!state.regex)
+
+      // Put focus back in the field the options belong to. Not on a phone: there a tap leaves
+      // the keyboard as it was (open while typing, closed while reading results).
+      if (!isTouchScreen()) (optionsContainer === navPanel ? navInput : heroInput).focus()
+    })
+  }
+
+  // Keep focus in the field while its option pills are used. A tap on a pill must not blur the
+  // field first, or the options fold away under the finger before the tap lands.
+  navPanel.onpointerdown = $('#hero-search .hero-search-options').onpointerdown = event =>
+    (event.target as Element).closest('button') && event.preventDefault()
+
+  // The nav panel's pill groups are only laid out once the nav search shows, so their sliding
+  // highlights are placed then (and again once the web fonts have loaded and widths changed).
+  navSearch.addEventListener('pointerenter', moveSlidingHighlights)
+  navSearch.addEventListener('focusin', moveSlidingHighlights)
+  document.fonts?.ready.then(moveSlidingHighlights)
+
+  // The nav search's panel is open (class "is-open") while focus is anywhere inside the nav search.
+  navSearch.addEventListener('focusin', () => navSearch.classList.add('is-open'))
+  navSearch.addEventListener('focusout', event => {
+    if (!navSearch.contains(event.relatedTarget as Node | null))
+      navSearch.classList.remove('is-open')
+  })
+  if (navSearch.contains(document.activeElement)) navSearch.classList.add('is-open')
+
+  for (const field of [heroInput, navInput]) {
+    // The two fields always hold the same text: typing in one copies it to the other.
+    field.oninput = () => {
+      const otherField = field === heroInput ? navInput : heroInput
+      otherField.value = field.value
+      scheduleSearch()
+    }
+
+    // Start loading the patch's file list as soon as a field is focused.
+    field.addEventListener('focus', preloadPatch)
+
+    field.onkeydown = event => {
+      if (event.key === 'Enter') {
+        // Search at once, without the typing pause.
+        event.preventDefault()
+        scheduleSearch(0)
+        // On a phone, Enter (the keyboard's Search key) closes the keyboard so the results get
+        // the screen.
+        if (isTouchScreen()) field.blur()
+      } else if (event.key === 'ArrowDown' && resultsCard.querySelector('.result-list__row')) {
+        // Down arrow: into the results.
+        event.preventDefault()
+        resultsCard.querySelector<HTMLElement>('.result-list__row')!.focus()
+      } else if (event.key === 'Escape') {
+        // Escape clears the search; in an empty field it leaves the field.
+        if (field.value) clearSearch()
+        else field.blur()
+      } else if (event.altKey && event.code === 'KeyR') {
+        // Alt+R: regex on or off. event.code, since Alt changes the typed character on a Mac.
+        event.preventDefault()
+        setRegex(!state.regex)
+      } else if (event.altKey && event.code === 'KeyL' && searchContext.dir) {
+        // Alt+L: this folder or the whole patch (only inside a folder).
+        event.preventDefault()
+        setScope(state.scope === 'folder' ? 'patch' : 'folder')
+      }
+    }
+  }
+
+  // The hero field's clear (X) button.
+  $('#hero-search-clear').onclick = () => {
+    clearSearch()
+    heroInput.focus()
+  }
+
+  // Keys inside the results card: the Display menu and moving between rows.
+  resultsCard.onkeydown = event => {
+    const focused = document.activeElement
+    const openMenu = focused?.closest('#search-display .dropdown')
+
+    if (event.key === 'Escape') {
+      // Escape closes the Display menu and puts focus back on its button. With the menu closed,
+      // it clears the search and goes back to the field.
+      if (toggleDisplayMenu(false)) return $('#search-display>.toolbar-button').focus()
+      clearSearch()
+      activeInput().focus()
+    } else if (openMenu && /^(ArrowDown|ArrowUp|Home|End)$/.test(event.key)) {
+      // In the menu: the arrow keys move between items (wrapping around), Home and End jump to
+      // the first and last.
+      event.preventDefault()
+      const menuItems = [...openMenu.querySelectorAll('button')]
+      const focusedIndex = menuItems.indexOf(focused as HTMLButtonElement)
+      const lastIndex = menuItems.length - 1
+      let nextIndex: number
+      if (event.key === 'Home') nextIndex = 0
+      else if (event.key === 'End') nextIndex = lastIndex
+      else {
+        // Adding the length minus one steps back one place without going below zero.
+        const step = event.key === 'ArrowDown' ? 1 : menuItems.length - 1
+        nextIndex = (focusedIndex + step) % menuItems.length
+      }
+      menuItems[nextIndex].focus()
+    } else if (openMenu && event.key === 'Tab') {
+      // Tab leaves the menu, closing it: Shift+Tab back to the Display button, Tab on to the
+      // close button next to it.
+      event.preventDefault()
+      toggleDisplayMenu(false)
+      const leaveTarget = event.shiftKey
+        ? $('#search-display>.toolbar-button')
+        : $('#search-results .results-header__back')
+      leaveTarget.focus()
+    } else if (
+      focused?.matches('#search-display>.toolbar-button') &&
+      (event.key === 'ArrowDown' || event.key === 'ArrowUp')
+    ) {
+      // An arrow key on the Display button opens the menu, with focus on the chosen item.
+      event.preventDefault()
+      toggleDisplayMenu(true, true)
+    } else if (
+      focused?.classList.contains('result-list__row') &&
+      (event.key === 'ArrowDown' || event.key === 'ArrowUp')
+    ) {
+      // Up and down move between result rows. Up from the first row goes back to the field.
+      event.preventDefault()
+      const nextRow = adjacentRow(focused, event.key === 'ArrowDown')
+      nextRow ? nextRow.focus() : event.key === 'ArrowUp' && activeInput().focus()
+    }
+  }
+
+  // Clicks on the results card's buttons. event.detail is the click count, which is 0 when the
+  // button was pressed with the keyboard.
+  resultsCard.onclick = event => {
+    const button = (event.target as Element).closest('button')
+    if (!button) return
+
+    if (button.matches('.results-header__back')) {
+      // "Back to folder": clear the search. Focus goes to the field, except on a phone, where
+      // that would raise the keyboard.
+      clearSearch()
+      if (!isTouchScreen()) activeInput().focus()
+    } else if (button.matches('.result-list__search-global,.results-header__show-all')) {
+      // "Search the whole patch" (.result-list__search-global) and "Show all" (.results-header__show-all). Both
+      // buttons disappear when the answer they ask for arrives; when pressed with the keyboard,
+      // showAnswer() then moves focus on.
+      state.refocusOnAnswer = !event.detail
+      if (button.matches('.result-list__search-global')) return setScope('patch')
+      state.showAllKey = searchKey()
+      scheduleSearch(0)
+    } else if (button.matches('#search-display>.toolbar-button')) {
+      // The Display button. From the keyboard, focus goes into the menu.
+      toggleDisplayMenu(
+        !(button.parentNode as Element).classList.contains('is-open'),
+        !event.detail,
+      )
+    } else if (button.dataset.pathView) {
+      // A path view in the Display menu: remember it and redraw the results.
+      state.pathView = button.dataset.pathView as PathView
+      try {
+        localStorage.sv = state.pathView
+      } catch {}
+      updateDisplayMenu()
+      if (state.answer) drawResults()
+    } else if (button.dataset.limit) {
+      // A result limit in the Display menu: remember it and search again.
+      state.resultLimit = +button.dataset.limit
+      try {
+        localStorage.sn = state.resultLimit
+      } catch {}
+      updateDisplayMenu()
+      scheduleSearch(0)
+    }
+  }
+
+  // A press anywhere outside the Display menu closes it.
+  addEventListener(
+    'pointerdown',
+    event => (event.target as Element).closest?.('#search-display') || toggleDisplayMenu(false),
+  )
+
+  // The menu was opened with the mouse and then tabbed away from: it closes as focus leaves it.
+  resultsCard.addEventListener(
+    'focusout',
+    event =>
+      event.relatedTarget &&
+      !(event.relatedTarget as Element).closest('#search-display') &&
+      toggleDisplayMenu(false),
+  )
+
+  // Back from a result: restore the search from the history entry (see scheduleSearch()).
+  const savedSearch = history.state
+  if (savedSearch?.q) {
+    heroInput.value = navInput.value = savedSearch.q
+    if (savedSearch.p) setPatch(savedSearch.p, false)
+    if (savedSearch.s === 'folder' || savedSearch.s === 'patch') state.scope = savedSearch.s
+    state.regex = !!savedSearch.rx
+  }
+  setScope(state.scope, false)
+  setRegex(state.regex, false)
+
+  // Search for what is in the field, or start loading the file list if a field already has focus.
+  if (heroInput.value.trim()) scheduleSearch(0)
+  else if (document.activeElement === heroInput || document.activeElement === navInput)
+    preloadPatch()
+}

@@ -1,7 +1,7 @@
 // Builds dist/, the contents of raw's /.theme/ folder, from index.html:
 //   nginx-before.html, nginx-after.html  index.html cut at the listing slot into the fancyindex
-//                                        header and footer, with boot/no-flash.ts, the CSS and
-//                                        main.ts inlined
+//                                        header and footer, with the head script, the CSS and
+//                                        the page script inlined
 //   r/search.<hash>.js                   the search dialog, import()ed by the page once it is idle
 //   r/worker.<hash>.js                   its worker (classic, IIFE)
 //   r/<name>.<hash>.<ext>                every file from assets/ the HTML or the CSS references
@@ -50,10 +50,10 @@ const noPreloadHelper: Plugin = {
   },
 }
 
-// The page code (main.ts and what it imports) is inlined, so the search chunk can't import anything
-// from it. A module both import (lib/dom.ts, lib/icons.ts) is resolved a second time under another
+// The page code (page/page.ts and what it imports) is inlined, so the search chunk can't import anything
+// from it. A module both import (shared/dom.ts, shared/icons.ts) is resolved a second time under another
 // id for search.ts, which bundles its own copy, as each file did when they were built separately.
-const SEARCH_ENTRY = fromHere('src/search/dialog/search.ts')
+const SEARCH_ENTRY = fromHere('src/scripts/search/search.ts')
 /** Added to the id of every module the search chunk imports, directly or not. */
 const SEARCH_COPY = '?search'
 const ownSearchCopies: Plugin = {

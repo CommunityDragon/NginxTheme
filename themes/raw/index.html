@@ -10,7 +10,7 @@
 <html lang="en">
 <head>
   <!--
-    What every folder shares; seo.ts gives each folder its own title, description and canonical
+    What every folder shares; page/seo.ts gives each folder its own title, description and canonical
     URL once the page code runs. The charset must stay in the first 1024 bytes.
   -->
   <meta charset="utf-8">
@@ -45,7 +45,7 @@
     The boot script, inlined by the build (tooling/vite/inline-script.ts). It puts the classes the
     first paint depends on (theme, home page, platform) on <html>, so nothing flashes.
   -->
-  <script data-inline="src/boot/no-flash.ts"></script>
+  <script data-inline="src/scripts/head/head.ts"></script>
   <!-- All the CSS (src/styles/page.css), inlined as one <style> by the build. -->
   <link rel="stylesheet" href="/src/styles/page.css">
   <!-- Analytics (Umami, self-hosted). -->
@@ -57,7 +57,8 @@
 <body>
   <!--
     The nav bar. The three #nav-edge-* wrappers are only for an iPhone Safari bug: they let the bar
-    hang from the bottom of the viewport instead of the top (nav/safari-fix.ts, styles/parts/nav.css).
+    hang from the bottom of the viewport instead of the top (page/nav/iphone-keyboard-fix.ts,
+    parts/nav.css).
   -->
   <div id="nav-edge-outer">
     <div id="nav-edge-sticky">
@@ -66,7 +67,7 @@
           <div class="container">
             <!--
               The logo: white on the glass nav, in colour on the solid light one
-              (styles/parts/nav.css).
+              (parts/nav.css).
             -->
             <a class="site-nav__logo" href="/" aria-label="CommunityDragon RAW">
               <img class="logo-white" src="/assets/brand/logo-white.webp" width="30" height="30" alt="">
@@ -109,7 +110,7 @@
             <i class="site-nav__spacer"></i>
             <!--
               The nav search: it rises in as the hero search goes under the nav
-              (styles/parts/nav-search.css).
+              (parts/nav-search.css).
             -->
             <div id="nav-search">
               <label id="nav-search-box" class="mini-search glass-field">
@@ -135,7 +136,7 @@
               </label>
               <div id="nav-search-options" class="dropdown"></div>
             </div>
-            <!-- The theme toggle (nav/theme.ts) and the Patreon link. -->
+            <!-- The theme toggle (page/nav/theme-toggle.ts) and the Patreon link. -->
             <button
               id="nav-theme-toggle"
               class="icon-button"
@@ -155,8 +156,8 @@
     </div>
   </div>
   <!--
-    The nav's dropdown menus. One panel holds all three and morphs between them (nav/menus.ts,
-    styles/parts/nav-menus.css).
+    The nav's dropdown menus. One panel holds all three and morphs between them (page/nav/menus.ts,
+    parts/nav-menus.css).
   -->
   <div class="nav-menu" hidden>
     <div class="nav-menu__panel">
@@ -238,12 +239,12 @@
   </div>
   <!--
     Everything under the nav. A plain wrapper (display: contents), except with html.is-iphone-safari, where it
-    is the part of the page that scrolls (styles/parts/nav.css).
+    is the part of the page that scrolls (parts/nav.css).
   -->
   <div id="page-scroll">
     <!--
       The hero: the art, the tagline and the search box. Folder pages put the title left and the
-      search right; the home page centres a big title (src/hero/).
+      search right; the home page centres a big title (parts/hero.css).
     -->
     <section id="hero">
       <div class="container container--narrow">
@@ -278,7 +279,7 @@
             <kbd class="shortcut-hint"><span class="shortcut-hint__control">Ctrl </span><span class="shortcut-hint__command">⌘</span>K</kbd>
             <i class="search-progress"></i>
           </label>
-          <!-- Search options: scope, patch and regex (search/dialog/). -->
+          <!-- Search options: scope, patch and regex (search/controls.ts). -->
           <div class="hero-search-options">
             <div class="search-options">
               <span class="search-options__scope">
@@ -326,7 +327,7 @@
             <span>Copy URL</span>
           </button>
         </div>
-        <!-- The filter box, the file count and the list/grid switch (listing/). -->
+        <!-- The filter box, the file count and the list/grid switch (page/listing/table/). -->
         <div id="listing-tools">
           <label id="listing-filter" class="glass-field">
             <svg viewBox="0 0 24 24"><path d="M3 5h18M6 12h12m-8 7h4"/></svg>
@@ -349,7 +350,7 @@
         </div>
         <!--
           The slot: fancyindex writes the folder's path, the </h1> and the table here.
-          listing/crumbs/crumbs.ts turns the path into crumbs.
+          page/listing/crumbs/crumbs.ts turns the path into crumbs.
         -->
         <h1>{{index}}</h1>
         <p id="listing-no-matches" hidden>Nothing here matches that filter.</p>
@@ -461,6 +462,6 @@
     </footer>
   </div>
   <!-- The page code, inlined at the end of <body> by the build. -->
-  <script type="module" src="/src/main.ts"></script>
+  <script type="module" src="/src/scripts/page/page.ts"></script>
 </body>
 </html>

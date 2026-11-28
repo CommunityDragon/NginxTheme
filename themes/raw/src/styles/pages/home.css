@@ -1,4 +1,5 @@
-/* home: latest/pbe cards, this season as patch tiles, earlier seasons folded (home/home.ts) */
+/* home: latest/pbe cards, this season as patch tiles, earlier seasons folded
+   (page/listing/home/home.ts) */
 .is-home-page #listing-card {
   grid-template-areas: "title actions" "list list" "no-matches no-matches";
 }

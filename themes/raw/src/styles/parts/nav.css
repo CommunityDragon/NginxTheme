@@ -15,7 +15,7 @@
     color 0.2s,
     background-color 0.2s;
 }
-/* iPhone Safari 26+ at phone width (boot/no-flash.ts sets html.is-iphone-safari). The window scrolls
+/* iPhone Safari 26+ at phone width (head/head.ts sets html.is-iphone-safari). The window scrolls
    natively and rests at 0, so Safari shrinks its bar and scrolls to the top on a status-bar tap
    by itself: no script moves or re-seats anything. Three WebKit rules shape the rest
    (RenderLayerCompositor viewportConstrainedSublayers, LocalFrameView fixedContainerEdges,
@@ -42,7 +42,7 @@
    at the top.
    The glass (#nav-edge-inner::before) is one layer, from --overscan above the screen to the
    bar's lower edge: the strip and the bar are one piece. Blur only, no tint. Same as explore's
-   styles/page.css. */
+   page.css. */
 @media (max-width: 47.99rem) {
   html.is-iphone-safari {
     --overscan: 100px;

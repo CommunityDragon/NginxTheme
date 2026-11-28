@@ -1,0 +1,215 @@
+// Finishing the result rows that are on screen, and moving between rows with the arrow keys.
+//
+// draw.ts puts every result into the page as plain text, which is fast. A row only gets its icon,
+// thumbnail and match highlights ("dressing" it) once it has stayed on screen for a moment, so
+// scrolling quickly through a long list does no extra work. Three IntersectionObservers decide
+// when: one for the block sets, one for the blocks inside the block sets on screen, and one for
+// the rows inside the blocks on screen.
+import { iconHtml, nameHtml } from '../shared/icons.ts'
+import { DWELL_MS } from './constants.ts'
+import { highlightHtml } from './util.ts'
+import { state } from './search-state.ts'
+import type { ResultPart, ResultPartEntry } from './search-state.ts'
+
+/** Watches every block set (.result-list__block-set). draw.ts adds each new block set to it. */
+export let blockSetObserver: IntersectionObserver
+/** Watches the blocks (.result-list__block) of the block sets that are on screen. */
+export let blockObserver: IntersectionObserver
+/** Watches the rows of the blocks that are on screen. */
+let rowObserver: IntersectionObserver
+
+/** For each row on screen that is still waiting to be dressed: its dwell timer. */
+const dwellTimers = new Map<Element, number>()
+
+/**
+ * Throws away the old observers and dwell timers, and makes new observers for a new result list.
+ * Called whenever the list is replaced or emptied.
+ *
+ * A row counts as seen only once it has stayed on screen for DWELL_MS, so scrolling past draws
+ * nothing extra. Only block sets are always watched. Their blocks are watched only while the block
+ * set is on screen, and a block's rows only while the block is.
+ */
+export function resetObservers() {
+  for (const timer of dwellTimers.values()) clearTimeout(timer)
+  dwellTimers.clear()
+  for (const observer of [blockSetObserver, blockObserver, rowObserver]) observer?.disconnect()
+
+  /** Cancels a row's dwell timer, when it leaves the screen before the timer fires. */
+  const cancelDwell = (row: Element) => {
+    clearTimeout(dwellTimers.get(row))
+    dwellTimers.delete(row)
+  }
+
+  rowObserver = new IntersectionObserver(entries => {
+    // Rows that come on screen within 300 ms of the results starting to draw are part of the
+    // first screenful, so they are dressed at once instead of after the dwell time.
+    const isFirstScreenful = performance.now() - state.drawStartTime < 300
+
+    for (const { target: row, isIntersecting: isOnScreen } of entries as ResultPartEntry[]) {
+      if (!isOnScreen) cancelDwell(row)
+      else if (isFirstScreenful) rowObserver.unobserve(row), dressRow(row)
+      else if (!dwellTimers.has(row))
+        dwellTimers.set(
+          row,
+          setTimeout(() => {
+            dwellTimers.delete(row)
+            rowObserver.unobserve(row)
+            dressRow(row, true)
+          }, DWELL_MS),
+        )
+    }
+  })
+
+  /**
+   * Makes the callback for an observer of containers (block sets or blocks). When a container
+   * comes on screen, its children that aren't dressed yet start being watched by
+   * `childObserver`. When it leaves, they stop being watched, and `onChildLeave` runs for each.
+   */
+  const watchChildrenWhileOnScreen =
+    (childObserver: IntersectionObserver, onChildLeave?: (child: ResultPart) => void) =>
+    (entries: IntersectionObserverEntry[]) => {
+      for (const {
+        target: container,
+        isIntersecting: isOnScreen,
+      } of entries as ResultPartEntry[]) {
+        // Nothing changed for this container.
+        if (!isOnScreen === !container.isOnScreen) continue
+
+        container.isOnScreen = isOnScreen
+        for (const child of container.children as HTMLCollectionOf<ResultPart>) {
+          if (child.isDressed) continue
+          if (isOnScreen) childObserver.observe(child)
+          else {
+            childObserver.unobserve(child)
+            onChildLeave?.(child)
+          }
+        }
+      }
+    }
+
+  // A block that leaves the screen cancels its rows' dwell timers.
+  blockObserver = new IntersectionObserver(watchChildrenWhileOnScreen(rowObserver, cancelDwell))
+
+  // A block set that leaves the screen also stops watching the rows of its blocks that were on
+  // screen, since the block observer won't report those blocks leaving any more.
+  blockSetObserver = new IntersectionObserver(
+    watchChildrenWhileOnScreen(blockObserver, block => {
+      if (!block.isOnScreen) return
+      block.isOnScreen = false
+      for (const row of block.children) rowObserver.unobserve(row), cancelDwell(row)
+    }),
+  )
+}
+
+/**
+ * Gives a row (or a folder heading) its icon, thumbnail and match highlights, once.
+ *
+ * @param fadeIn fade the icon in (class "is-fading-in"); rows of the first screenful show theirs at
+ * once
+ */
+export function dressRow(row: ResultPart, fadeIn?: boolean) {
+  if (row.isDressed || !state.answer) return
+  row.isDressed = true
+  row.classList.add('is-dressed')
+  if (fadeIn) row.classList.add('is-fading-in')
+
+  // The row's href is "/<patch>/<path>". Cut off "/<patch>/" to get the path inside the patch.
+  const path = decodeURIComponent(row.getAttribute('href')!.slice(state.answer.patch.length + 2))
+  const ranges = matchRanges(path)
+
+  // Where the name starts. A folder path ends in "/", so that one is skipped.
+  const nameStart = path.lastIndexOf('/', path.length - 2) + 1
+
+  /** The match ranges that overlap path[from, to), clipped to it and made relative to `from`. */
+  const rangesWithin = (from: number, to: number): [number, number][] =>
+    ranges
+      .filter(([start, end]) => end > from && start < to)
+      .map(([start, end]) => [Math.max(start, from) - from, Math.min(end, to) - from])
+
+  // A folder heading (the "Grouped by folder" view): highlight the whole folder path, add the
+  // folder icon, and stop.
+  if (row.classList.contains('result-list__group-heading')) {
+    if (path)
+      (row.firstChild as Element).innerHTML = highlightHtml(path, rangesWithin(0, path.length))
+    return row.insertAdjacentHTML('afterbegin', '<i class="file-icon file-icon--folder"></i>')
+  }
+
+  const name = path.slice(nameStart)
+  const folderMarkup = highlightHtml(path.slice(0, nameStart), rangesWithin(0, nameStart))
+  const nameMarkup = nameHtml(name, rangesWithin(nameStart, path.length))
+  const iconMarkup = iconHtml(name, row.getAttribute('href')!)
+
+  // The same layout as draw.ts gives each view. In the default view the folder is wrapped in
+  // left-to-right marks (U+200E), so the right-to-left trick CSS uses to cut off its start
+  // doesn't move the slashes.
+  row.innerHTML =
+    state.pathView === 'full'
+      ? `${iconMarkup}<span class="result-list__path">${folderMarkup}<wbr>${nameMarkup}</span>`
+      : state.pathView === 'grouped'
+        ? iconMarkup + nameMarkup
+        : `${iconMarkup}${nameMarkup}<span class="result-list__folder">\u200e${folderMarkup}\u200e</span>`
+}
+
+/**
+ * The next (or previous) result row after `row`, across blocks, block sets and folder headings.
+ * Returns null at either end of the list.
+ */
+export function adjacentRow(row: Element, downward: boolean): HTMLElement | null {
+  const siblingKey = downward ? 'nextElementSibling' : 'previousElementSibling'
+  const childKey = downward ? 'firstElementChild' : 'lastElementChild'
+
+  for (let current = row; ; ) {
+    // Step to the next sibling. At the end of a block or block set, climb to its parent and take
+    // the parent's sibling instead. Reaching the list itself (.result-list) means there is no next
+    // row.
+    let sibling = current[siblingKey]
+    for (let ancestor = current; !sibling; sibling = ancestor[siblingKey])
+      if ((ancestor = ancestor.parentNode as Element).classList.contains('result-list')) return null
+
+    // Climb down into blocks and block sets until a row or folder heading is reached.
+    while (!sibling.matches('.result-list__row,.result-list__group-heading'))
+      sibling = sibling[childKey]!
+
+    if (sibling.classList.contains('result-list__row')) return sibling as HTMLElement
+
+    // A folder heading isn't a row: keep going past it.
+    current = sibling
+  }
+}
+
+/** The [start, end) ranges of `path` that the shown query matched, sorted by start. */
+function matchRanges(path: string) {
+  const ranges: [number, number][] = []
+
+  if (state.answer!.regex) {
+    try {
+      const pattern = new RegExp(state.answer!.query, 'gi')
+      // At most 20 matches per path.
+      for (
+        let match: RegExpExecArray | null, count = 0;
+        (match = pattern.exec(path)) && count < 20;
+        count++
+      ) {
+        // A match of the whole path is nothing worth pointing at.
+        if (match[0].length === path.length) break
+        if (match[0]) ranges.push([match.index, match.index + match[0].length])
+        // An empty match doesn't move lastIndex, so move it by hand to avoid looping forever.
+        else pattern.lastIndex++
+      }
+    } catch {}
+    return ranges
+  }
+
+  // A plain query: each word (split on spaces and "*") is matched case-insensitively, everywhere
+  // it occurs.
+  const lowerPath = path.toLowerCase()
+  for (const term of state.answer!.query.toLowerCase().split(/[\s*]+/))
+    if (term)
+      for (
+        let index = lowerPath.indexOf(term);
+        index >= 0;
+        index = lowerPath.indexOf(term, index + term.length)
+      )
+        ranges.push([index, index + term.length])
+  return ranges.sort((left, right) => left[0] - right[0])
+}

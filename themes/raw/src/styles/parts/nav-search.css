@@ -1,5 +1,5 @@
 /* the nav search keeps one length, long enough for its tray on one line; it only gives way when
-   the nav runs out of room (then the tray drops its key hints, see styles/search.css) */
+   the nav runs out of room (then the tray drops its key hints, see search.css) */
 #nav-search {
   position: relative;
   flex: 0 1 520px;
@@ -58,9 +58,9 @@
   color: var(--fg);
   font-weight: 550;
 }
-/* the nav search's placeholder with its scope in bold (search/scope.ts): drawn over the
-   field, whose own placeholder stays for screen readers and :placeholder-shown but is not painted.
-   Phones keep the plain one in their nav field. */
+/* the nav search's placeholder with its scope in bold (page/search-fields/show-scope.ts): drawn
+   over the field, whose own placeholder stays for screen readers and :placeholder-shown but is not
+   painted. Phones keep the plain one in their nav field. */
 #nav-search-box .mini-search__placeholder {
   display: none;
 }

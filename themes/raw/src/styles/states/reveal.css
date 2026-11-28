@@ -1,5 +1,5 @@
-/* Until the page script has made the listing (html.is-ready, boot/reveal.ts), what nginx wrote
-   is not shown: the raw path for a heading, "Parent directory/", raw dates, no count, a list
+/* Until the page script has made the listing (html.is-ready, page/startup/reveal.ts), what nginx
+   wrote is not shown: the raw path for a heading, "Parent directory/", raw dates, no count, a list
    that may become a grid, a scope that may change. The script comes after the whole table, so a
    long folder paints before it runs. The space stays (nothing moves, the scroll position holds);
    without scripts it all shows, and should the script never run, it shows after 4s. If a frame

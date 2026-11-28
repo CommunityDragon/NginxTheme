@@ -61,7 +61,7 @@
   height: 34px;
 }
 /* the menus (v5): one panel that grows from the button, then morphs between menus,
-   sliding the old one out and the new one in (nav/menus.ts) */
+   sliding the old one out and the new one in (page/nav/menus.ts) */
 .nav-menu {
   position: fixed;
   z-index: 60;
@@ -149,8 +149,8 @@
     width: 500px;
   }
 }
-/* the phone nav search's close button, and the phone menu sheet (search/launcher.ts,
-   nav/phone-menu.ts) */
+/* the phone nav search's close button, and the phone menu sheet (page/search-fields/load-search.ts,
+   page/nav/phone-menu.ts) */
 #nav-search-close,
 #phone-menu {
   display: none;

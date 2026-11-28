@@ -130,7 +130,7 @@ kbd {
 /* ---- Touch screens ---- */
 @media (pointer: coarse) {
   /* No zoom on a phone: iOS zoomed in on a field under 16px and stayed zoomed, so the page scrolled
-     sideways under the nav. Pinch and double-tap are off too (the viewport and boot/no-flash.ts say
+     sideways under the nav. Pinch and double-tap are off too (the viewport and head/head.ts say
      the same to the iPhones that ignore this). */
   html {
     -webkit-tap-highlight-color: transparent;

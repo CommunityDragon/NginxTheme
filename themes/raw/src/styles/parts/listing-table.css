@@ -6,9 +6,9 @@
   table-layout: fixed;
 }
 /* list view: each row is a grid, not a table row, so a 2,000-row folder lays out only the rows
-   on screen (content-visibility does nothing on real table rows). listing/table/enhance.ts puts the
-   table roles back, and the header row sticks as a whole (a sticky th would be stuck inside its
-   own row). */
+   on screen (content-visibility does nothing on real table rows). page/listing/table/row-details.ts
+   puts the table roles back, and the header row sticks as a whole (a sticky th would be stuck
+   inside its own row). */
 #list:not(.is-grid),
 #list:not(.is-grid) :is(thead, tbody) {
   display: block;

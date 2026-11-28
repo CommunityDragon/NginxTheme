@@ -1,5 +1,5 @@
-/* the colours, shadows and fonts: light on :root, dark under .is-dark-theme (boot/no-flash.ts and
-   nav/theme.ts set it) */
+/* the colours, shadows and fonts: light on :root, dark under .is-dark-theme (head/head.ts and
+   page/nav/theme-toggle.ts set it) */
 :root {
   --bg: #f3f3f3;
   --fg: #181818;

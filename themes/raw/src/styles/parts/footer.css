@@ -130,7 +130,7 @@ html:not(.is-dark-theme) .secondary-button:hover {
     padding-bottom: 36px;
   }
   /* the legal line sits right under the grid: no padding above or below it, only the sides'
-     (.container, styles/base/base.css) */
+     (.container, base/base.css) */
   .site-footer__legal {
     padding-top: 0;
     padding-bottom: 0;
