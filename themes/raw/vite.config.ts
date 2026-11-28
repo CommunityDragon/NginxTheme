@@ -1,7 +1,7 @@
 // Builds dist/, the contents of raw's /.theme/ folder, from index.html:
 //   nginx-before.html, nginx-after.html  index.html cut at the listing slot into the fancyindex
-//                                        header and footer, with boot/no-flash.ts, the CSS and page.ts inlined
-//   r/search.<hash>.js                   the search dialog, import()ed by page.ts on first use
+//                                        header and footer, with boot/no-flash.ts, the CSS and main.ts inlined
+//   r/search.<hash>.js                   the search dialog, import()ed by the page once it is idle
 //   r/worker.<hash>.js                   its worker (classic, IIFE)
 //   r/<name>.<hash>.<ext>                every file from assets/ the HTML or the CSS references
 // Every file under r/ has its content hash in its name, so it can be cached forever.
@@ -34,9 +34,9 @@ const noPreloadHelper: Plugin = {
   load: id => (id === '\0vite/preload-helper.js' ? 'export const __vitePreload = f => f()' : null),
 }
 
-// page.ts is inlined, so the search chunk can't import anything from it. A module both import
-// (lib/icons.ts) is resolved a second time under another id for search.ts, which bundles its own copy,
-// as each file did when they were built separately.
+// The page code (main.ts and what it imports) is inlined, so the search chunk can't import anything
+// from it. A module both import (lib/dom.ts, lib/icons.ts) is resolved a second time under another id
+// for search.ts, which bundles its own copy, as each file did when they were built separately.
 const SEARCH = at('src/search/search.ts')
 const OWN = '?search' // marks the modules search.ts imports
 const ownSearchCopies: Plugin = {

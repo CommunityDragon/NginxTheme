@@ -1,6 +1,6 @@
 // Globals the theme reads or sets that the DOM types don't declare.
 interface Window {
-  /** set by page.ts so the phone menu can open the search dialog */
+  /** set by search-launcher/launcher.ts so the phone menu can open the search dialog */
   openRawSearch?: () => void
 }
 interface Navigator {

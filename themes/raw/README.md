@@ -2,8 +2,8 @@
 
 The theme for [raw.communitydragon.org](https://raw.communitydragon.org): nginx
 fancyindex header and footer files, plus a lazy-loaded search. There is no framework
-and no CSS toolchain: one stylesheet, one page script, and a search module that only
-loads on first use.
+and no CSS toolchain: one stylesheet, one page script, and a search module that loads
+once the page is idle.
 
 ## Develop
 
@@ -32,20 +32,23 @@ Set `RAW=https://…` to use a different host.
 | --- | --- |
 | `index.html` | The whole page: head, nav, hero, card toolbar and footer. fancyindex writes the path and the table where `<h1>{{index}}</h1>` is; the build cuts the page there into `nginx-before.html` and `nginx-after.html`. |
 | `src/style.css` | All page styling, inlined into the header. It styles the raw fancyindex table, so the page looks right before JS runs. |
-| `src/boot/` | What runs first. `no-flash.ts` is inlined into the `<head>` and runs before first paint: theme (dark/light), page kind and the iPhone Safari layout, so nothing flashes. `ready-fallback.ts` makes sure the listing shows even if the page code fails. |
-| `src/page.ts` | Inlined at the end. Sets up the nav, the card's header, the patch versions and the listing (the folders below), and covers the search's scope and loading, the keyboard shortcuts, the folder's search metadata and the ads. |
-| `src/nav/` | The nav bar, set up by `page.ts`: how it looks as the page scrolls (`solid.ts`), the iPhone Safari 26.0 bar fix (`edge.ts`), the dropdowns (`menus.ts`), the phone's menu sheet in place of the Projects and Links ones (`phone-sheet.ts`, up to the width in `phone.ts`) and the theme switch (`theme.ts`). |
-| `src/header/` | The card's header, set up by `page.ts`: the bar's Copy URL button and JSON link (`toolbar.ts`), and the crumbs, which fold into a "…" menu to stay on one line (`crumbs.ts`). |
-| `src/version/` | Patch versions, set up by `page.ts`: what latest and pbe point at (`version-of.ts`, which the home page's cards read too), shown in their crumb (`alias-pill.ts`) and in the games menu's LoL line (`games-menu.ts`), and the patch crumb's switcher to the same folder in another patch (`patch-switcher.ts`). |
-| `src/listing/` | The listing, set up by `page.ts`: the table fancyindex writes, enhanced in place (`index.ts`, with its row types in `types.ts`). Sortable headers, the folder's summary, the home page's cards, tiles and timeline, row icons, thumbnails and relative dates, names cut to fit, list or grid view and the filter. |
-| `src/search/` | The search dialog (`search.ts`, `search.css`), loaded with `import()` the first time you hover or open search. |
+| `src/boot/` | What runs first, and the reveal. `no-flash.ts` is inlined into the `<head>` and runs before first paint: theme (dark/light), page kind and the iPhone Safari layout, so nothing flashes. `ready-fallback.ts` makes sure the listing shows even if the page code fails, and `reveal.ts` shows it once it is made. |
+| `src/main.ts` | The page code, inlined at the end. It calls the inits of `boot/` and of the parts below, `nav/` to `ads/`, in the order the page is set up. Their modules only declare things at their top level, so that is the order things happen in. |
+| `src/nav/` | The nav bar, set up by `main.ts`: how it looks as the page scrolls (`solid.ts`), the iPhone Safari 26.0 bar fix (`edge.ts`), the dropdowns (`menus.ts`), the phone's menu sheet in place of the Projects and Links ones (`phone-sheet.ts`, up to the width in `phone.ts`) and the theme switch (`theme.ts`). |
+| `src/header/` | The card's header, set up by `main.ts`: the bar's Copy URL button and JSON link (`toolbar.ts`), and the crumbs, which fold into a "…" menu to stay on one line (`crumbs.ts`). |
+| `src/version/` | Patch versions, set up by `main.ts`: what latest and pbe point at (`version-of.ts`, which the home page's cards read too), shown in their crumb (`alias-pill.ts`) and in the games menu's LoL line (`games-menu.ts`), and the patch crumb's switcher to the same folder in another patch (`patch-switcher.ts`). |
+| `src/listing/` | The listing, set up by `main.ts`: the table fancyindex writes, enhanced in place (`index.ts`, with its row types in `types.ts`). Sortable headers, the folder's summary, the home page's cards, tiles and timeline, row icons, thumbnails and relative dates, names cut to fit, list or grid view and the filter. |
+| `src/search-launcher/` | The search before it loads, set up by `main.ts`: what it is handed (`context.ts`), its scope in the search fields and pills (`scope.ts`), and loading it once the page is idle or a search field is used, with the keyboard shortcuts (`launcher.ts`). |
+| `src/seo/` | What search engines read about each folder (`meta.ts`): its own title and description, canonical URL, robots and breadcrumb trail, where they apply. Also keeps the theme-color meta in step with the theme. |
+| `src/ads/` | The ad script, loaded once the visitor pauses (`ads.ts`). |
+| `src/search/` | The search dialog (`search.ts`, `search.css`), loaded with `import()` once the page is idle, or sooner the first time you hover or focus a search field. |
 | `src/lib/` | Helpers that are no part of the page on their own: finding elements (`dom.ts`), text, the localStorage cache, `/json/` requests, where the page is (`context.ts`), sizes and dates (`format.ts`), the patch order, and the row icons, thumbnails and name labels (`icons.ts`). The search chunk bundles its own copy of the ones it uses (`dom.ts`, `icons.ts`). |
 | `src/worker/` | Search worker. Downloads `/<patch>/cdragon/files.exported.txt` once, caches it in IndexedDB (ETag-revalidated) and matches off the main thread. |
 | `src/search-index/` | The search index the worker builds, stores and queries. `index.ts` lists its modules; the worker and `bench/` import only that file. |
 | `src/shared/` | Types only, for what crosses a file boundary: the messages between the search dialog and its worker (`worker-protocol.ts`), the index the worker stores (`index-format.ts`) and what the page hands the search dialog (`search-context.ts`). |
 | `src/globals.d.ts` | The browser globals the theme uses that the DOM types don't declare. |
 | `assets/` | Images and fonts. In `index.html` and the CSS, refer to one as `/assets/<name>`. The build swaps in the hashed URL it is deployed under, `/.theme/r/<name>.<hash>.<ext>`. Only referenced files are emitted, so `inter.woff2`, which nothing uses at the moment, is left out. |
-| `vite.config.ts` | The build. Vite builds `index.html` (`page.ts`, the search chunk, the worker and the assets); the plugins in [`tooling/vite/`](../../tooling/vite/) inline `boot/no-flash.ts`, `style.css` and `page.ts`, cut the page at the listing slot and check the result. |
+| `vite.config.ts` | The build. Vite builds `index.html` (`main.ts`, the search chunk, the worker and the assets); the plugins in [`tooling/vite/`](../../tooling/vite/) inline `boot/no-flash.ts`, `style.css` and `main.ts`, cut the page at the listing slot and check the result. |
 | `tsconfig.json` | Type checking (`npm run typecheck`), which the build skips: Vite only strips the types. `tsconfig.app.json` checks the page and the search dialog against the DOM, `tsconfig.worker.json` the worker and `src/search-index/` against a worker's globals, `tsconfig.node.json` the Vite config, `bench/` and the search index again under Node. |
 | `size.mjs` | The size report that `npm run build` prints. |
 | `bench/` | `npm run bench -- path/to/files.exported.txt` measures search speed against a real file list. `npm run bench:compare -- <git ref> path/to/files.exported.txt…` checks that the search index gives exactly the results it gave at `<git ref>`. |
@@ -69,7 +72,7 @@ dist/nginx-after.html    -> /.theme/nginx-after.html    (fancyindex_footer)
 dist/r/*                 -> /.theme/r/*  (search.<hash>.js, worker.<hash>.js, <asset>.<hash>.<ext>)
 ```
 
-The header and footer inline `src/boot/no-flash.ts`, `style.css` and `page.ts`. Everything they
+The header and footer inline `src/boot/no-flash.ts`, `style.css` and `main.ts`. Everything they
 load comes from `/.theme/r/` by absolute URL. The build fails if either page keeps a
 `/src/` or `/assets/` URL, a placeholder, or a file it references that the build lacks.
 
