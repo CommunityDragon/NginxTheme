@@ -1,31 +1,170 @@
 /* the Support us button (.support-button; the footer and the phone sheet restyle it), and the dropdown panel
    (.dropdown) that the menus and the crumbs' fold menu build on */
-.support-button{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 14px;margin-left:6px;border-radius:999px;background:#e11d48;color:#fff;font-weight:600;font-size:13.5px;white-space:nowrap}
-.support-button:hover{background:#be123c}
-.dropdown{position:absolute;z-index:60;top:calc(100% + 10px);left:0;display:none;min-width:250px;padding:6px;border-radius:16px;color:var(--fg);font-size:14px;background:var(--elev);box-shadow:var(--shadow),var(--edge)}
-.dropdown :is(a,.menu-item-static){display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-weight:500}
-.dropdown a:hover,.dropdown a.is-selected{background:var(--hover-2)}
-.dropdown .menu-item-text{display:flex;flex-direction:column;min-width:0;line-height:1.3}
-.dropdown small{color:var(--muted);font-size:12px;font-weight:400}
-.dropdown .game-icon{width:34px;height:34px}
+.support-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: #e11d48;
+  color: #fff;
+  font-weight: 600;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.support-button:hover {
+  background: #be123c;
+}
+.dropdown {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 10px);
+  left: 0;
+  display: none;
+  min-width: 250px;
+  padding: 6px;
+  border-radius: 16px;
+  color: var(--fg);
+  font-size: 14px;
+  background: var(--elev);
+  box-shadow: var(--shadow), var(--edge);
+}
+.dropdown :is(a, .menu-item-static) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.dropdown a:hover,
+.dropdown a.is-selected {
+  background: var(--hover-2);
+}
+.dropdown .menu-item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.dropdown small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.dropdown .game-icon {
+  width: 34px;
+  height: 34px;
+}
 /* the menus (v5): one panel that grows from the button, then morphs between menus,
    sliding the old one out and the new one in (nav/menus.ts) */
-.nav-menu-positioner{position:fixed;z-index:60;--nmz:cubic-bezier(.22,1,.36,1);transition:left .35s var(--nmz),top .35s var(--nmz)}
-.nav-menu-positioner::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
-.nav-menu-panel{position:relative;overflow:hidden;border-radius:16px;color:var(--fg);font-size:14px;background:var(--elev);box-shadow:var(--shadow),var(--edge);transition:opacity .35s var(--nmz),transform .35s var(--nmz),width .35s var(--nmz),height .35s var(--nmz)}
-.nav-menu-panel.is-menu-button-scale,.nav-menu-panel.is-menu-closing{opacity:0;transform:scale(.9)}
-.nav-menu-panel.is-menu-closing{transition-duration:.15s;transition-timing-function:ease}
-.is-menu-first-open,.is-menu-first-open .nav-menu-panel,.is-menu-first-open .dropdown{transition:none!important}
-.nav-menu-panel .dropdown{top:0;display:grid;gap:4px;width:max-content;max-width:calc(100vw - 16px);border-radius:0;background:none;box-shadow:none;transition:opacity .35s var(--nmz),transform .35s var(--nmz)}
-.nav-menu-panel .dropdown[hidden]{display:none}
-.nav-menu-panel .dropdown.is-menu-slide-in,.nav-menu-panel .dropdown.is-menu-slide-out{opacity:0;transform:translate(var(--nx))}
-.nav-menu-panel .dropdown.is-menu-slide-out{pointer-events:none}
-.nav-menu-panel .dropdown small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-#nav-projects-menu,#nav-links-menu{width:400px}
-@media(min-width:768px){.nav-menu-panel .dropdown{grid-template-columns:1fr 1fr}#nav-projects-menu,#nav-links-menu{width:500px}}
+.nav-menu-positioner {
+  position: fixed;
+  z-index: 60;
+  --nmz: cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    left 0.35s var(--nmz),
+    top 0.35s var(--nmz);
+}
+.nav-menu-positioner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 10px;
+}
+.nav-menu-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  color: var(--fg);
+  font-size: 14px;
+  background: var(--elev);
+  box-shadow: var(--shadow), var(--edge);
+  transition:
+    opacity 0.35s var(--nmz),
+    transform 0.35s var(--nmz),
+    width 0.35s var(--nmz),
+    height 0.35s var(--nmz);
+}
+.nav-menu-panel.is-menu-button-scale,
+.nav-menu-panel.is-menu-closing {
+  opacity: 0;
+  transform: scale(0.9);
+}
+.nav-menu-panel.is-menu-closing {
+  transition-duration: 0.15s;
+  transition-timing-function: ease;
+}
+.is-menu-first-open,
+.is-menu-first-open .nav-menu-panel,
+.is-menu-first-open .dropdown {
+  transition: none !important;
+}
+.nav-menu-panel .dropdown {
+  top: 0;
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transition:
+    opacity 0.35s var(--nmz),
+    transform 0.35s var(--nmz);
+}
+.nav-menu-panel .dropdown[hidden] {
+  display: none;
+}
+.nav-menu-panel .dropdown.is-menu-slide-in,
+.nav-menu-panel .dropdown.is-menu-slide-out {
+  opacity: 0;
+  transform: translate(var(--nx));
+}
+.nav-menu-panel .dropdown.is-menu-slide-out {
+  pointer-events: none;
+}
+.nav-menu-panel .dropdown small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+#nav-projects-menu,
+#nav-links-menu {
+  width: 400px;
+}
+@media (min-width: 768px) {
+  .nav-menu-panel .dropdown {
+    grid-template-columns: 1fr 1fr;
+  }
+  #nav-projects-menu,
+  #nav-links-menu {
+    width: 500px;
+  }
+}
 /* the phone nav search's close button, and the phone menu sheet (search/page/launcher.ts,
    nav/phone-sheet.ts) */
-#nav-search-close,#phone-menu{display:none}
-@media(min-width:1024px){#nav-projects-menu,#nav-links-menu{width:600px}}
-@media(prefers-reduced-motion:reduce){.nav-menu-positioner,.nav-menu-panel,.nav-menu-panel .dropdown{transition:none!important}}
-
+#nav-search-close,
+#phone-menu {
+  display: none;
+}
+@media (min-width: 1024px) {
+  #nav-projects-menu,
+  #nav-links-menu {
+    width: 600px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu-positioner,
+  .nav-menu-panel,
+  .nav-menu-panel .dropdown {
+    transition: none !important;
+  }
+}

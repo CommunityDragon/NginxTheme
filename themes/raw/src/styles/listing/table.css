@@ -1,53 +1,203 @@
 /* table: fancyindex's own markup, styled so it reads right before JS runs */
-#list{grid-area:l;width:100%;border-spacing:0;table-layout:fixed}
+#list {
+  grid-area: l;
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+}
 /* list view: each row is a grid, not a table row, so a 2,000-row folder lays out only the rows
    on screen (content-visibility does nothing on real table rows). listing/enhance.ts puts the
    table roles back, and the header row sticks as a whole (a sticky th would be stuck inside its
    own row). */
-#list:not(.is-grid),#list:not(.is-grid) :is(thead,tbody){display:block}
-#list:not(.is-grid) tr{display:grid;grid-template-columns:minmax(0,1fr) 110px 134px}
+#list:not(.is-grid),
+#list:not(.is-grid) :is(thead, tbody) {
+  display: block;
+}
+#list:not(.is-grid) tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 134px;
+}
 /* A list row is always this tall, and says so: content-visibility:auto makes contain-intrinsic-size
    "auto", so a skipped row would otherwise take the size it last had, which after the grid view is a
    tile's height (Chrome and Safari both). Rows on screen after a grid->list switch came out a tile apart. */
-#list:not(.is-grid) tbody tr:not(.parent-row){height:38px;content-visibility:auto;contain-intrinsic-size:38px}
-#list:not(.is-grid) th{display:flex;align-items:center;justify-content:flex-end}
-#list:not(.is-grid) th:first-child{justify-content:flex-start}
-html:not(.home) #list:not(.is-grid) thead{position:sticky;top:60px;z-index:1;background:var(--surface);box-shadow:inset 0 -1px 0 var(--hover)}
+#list:not(.is-grid) tbody tr:not(.parent-row) {
+  height: 38px;
+  content-visibility: auto;
+  contain-intrinsic-size: 38px;
+}
+#list:not(.is-grid) th {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+#list:not(.is-grid) th:first-child {
+  justify-content: flex-start;
+}
+html:not(.home) #list:not(.is-grid) thead {
+  position: sticky;
+  top: 60px;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: inset 0 -1px 0 var(--hover);
+}
 /* one surface for the whole row: per-cell backgrounds and shadows left a hairline seam between
    the cells on fractional-DPR phones */
-html:not(.home) #list:not(.is-grid) thead th{position:static;background:none;box-shadow:none}
-html:not(.dark):not(.home) #list:not(.is-grid) thead{background:#fff}
-#list th{width:auto!important;height:32px;padding:0 12px;color:var(--faint);font-size:12.5px;font-weight:500;text-align:right}
-#list th:first-child{text-align:left}
-#list th:nth-child(2){width:110px!important}
-#list th:nth-child(3){width:134px!important}
-#list th a:hover{color:var(--fg)}
-#list th a>span:not(:empty){margin-left:.3em}
-#list td{height:38px;padding:0 12px;line-height:38px;vertical-align:top;color:var(--muted);font-size:13px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-#list td:first-child{border-radius:11px 0 0 11px;text-align:left;font-variant-numeric:normal;font-size:14px;font-weight:500;color:var(--fg);overflow:hidden;text-overflow:ellipsis}
-#list td:last-child{border-radius:0 11px 11px 0}
-#list td{transition:background .12s}
-#list tr:hover td{background:var(--hover)}
-#list:not(.is-grid) td a:focus-visible{outline:0}
-#list:not(.is-grid) tr:has(>td>a:focus-visible) td{background:var(--hover);box-shadow:inset 0 1.5px var(--accent),inset 0 -1.5px var(--accent)}
-#list:not(.is-grid) tr:has(>td>a:focus-visible) td:first-child{box-shadow:inset 1.5px 0 var(--accent),inset 0 1.5px var(--accent),inset 0 -1.5px var(--accent)}
-#list:not(.is-grid) tr:has(>td>a:focus-visible) td:last-child{box-shadow:inset -1.5px 0 var(--accent),inset 0 1.5px var(--accent),inset 0 -1.5px var(--accent)}
-#list td a{display:flex;align-items:center;gap:11px;height:38px;margin:0 -12px;padding:0 12px}
-#list td a>span{overflow:hidden;text-overflow:ellipsis}
-#list .name-ext{color:var(--faint);font-weight:400}
-#list .parent-row td:first-child{color:var(--muted)}
-#list .parent-row svg{width:18px;height:18px}
+html:not(.home) #list:not(.is-grid) thead th {
+  position: static;
+  background: none;
+  box-shadow: none;
+}
+html:not(.dark):not(.home) #list:not(.is-grid) thead {
+  background: #fff;
+}
+#list th {
+  width: auto !important;
+  height: 32px;
+  padding: 0 12px;
+  color: var(--faint);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: right;
+}
+#list th:first-child {
+  text-align: left;
+}
+#list th:nth-child(2) {
+  width: 110px !important;
+}
+#list th:nth-child(3) {
+  width: 134px !important;
+}
+#list th a:hover {
+  color: var(--fg);
+}
+#list th a > span:not(:empty) {
+  margin-left: 0.3em;
+}
+#list td {
+  height: 38px;
+  padding: 0 12px;
+  line-height: 38px;
+  vertical-align: top;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#list td:first-child {
+  border-radius: 11px 0 0 11px;
+  text-align: left;
+  font-variant-numeric: normal;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#list td:last-child {
+  border-radius: 0 11px 11px 0;
+}
+#list td {
+  transition: background 0.12s;
+}
+#list tr:hover td {
+  background: var(--hover);
+}
+#list:not(.is-grid) td a:focus-visible {
+  outline: 0;
+}
+#list:not(.is-grid) tr:has(> td > a:focus-visible) td {
+  background: var(--hover);
+  box-shadow:
+    inset 0 1.5px var(--accent),
+    inset 0 -1.5px var(--accent);
+}
+#list:not(.is-grid) tr:has(> td > a:focus-visible) td:first-child {
+  box-shadow:
+    inset 1.5px 0 var(--accent),
+    inset 0 1.5px var(--accent),
+    inset 0 -1.5px var(--accent);
+}
+#list:not(.is-grid) tr:has(> td > a:focus-visible) td:last-child {
+  box-shadow:
+    inset -1.5px 0 var(--accent),
+    inset 0 1.5px var(--accent),
+    inset 0 -1.5px var(--accent);
+}
+#list td a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 38px;
+  margin: 0 -12px;
+  padding: 0 12px;
+}
+#list td a > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#list .name-ext {
+  color: var(--faint);
+  font-weight: 400;
+}
+#list .parent-row td:first-child {
+  color: var(--muted);
+}
+#list .parent-row svg {
+  width: 18px;
+  height: 18px;
+}
 
 /* icons: a stroke glyph (::before); folders also get a soft fill (::after) */
-.file-icon{display:block;flex:none;width:18px;height:18px;border-radius:5px;object-fit:contain}
-img.file-icon{width:22px;height:22px;margin:0 -2px}
-i.file-icon{position:relative;--c:var(--faint)}
-i.file-icon::before,i.file-icon-folder::after{content:"";position:absolute;inset:0;background:var(--c);-webkit-mask:var(--m) center/var(--s,17px) no-repeat;mask:var(--m) center/var(--s,17px) no-repeat}
-i.file-icon-folder{--c:var(--accent);--m:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>')}
-i.file-icon-folder::after{z-index:-1;background:var(--accent-soft);-webkit-mask-image:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>');mask-image:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>')}
-i.file-icon-folder{isolation:isolate}
-.file-icon-file{--m:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>')}
-.file-icon-code{--m:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1m4 0a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"/></svg>')}
-.file-icon-image{--m:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linecap="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>')}
-.file-icon-audio{--m:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>')}
-
+.file-icon {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  object-fit: contain;
+}
+img.file-icon {
+  width: 22px;
+  height: 22px;
+  margin: 0 -2px;
+}
+i.file-icon {
+  position: relative;
+  --c: var(--faint);
+}
+i.file-icon::before,
+i.file-icon-folder::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c);
+  -webkit-mask: var(--m) center / var(--s, 17px) no-repeat;
+  mask: var(--m) center / var(--s, 17px) no-repeat;
+}
+i.file-icon-folder {
+  --c: var(--accent);
+  --m: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>');
+}
+i.file-icon-folder::after {
+  z-index: -1;
+  background: var(--accent-soft);
+  -webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>');
+  mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>');
+}
+i.file-icon-folder {
+  isolation: isolate;
+}
+.file-icon-file {
+  --m: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>');
+}
+.file-icon-code {
+  --m: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1m4 0a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"/></svg>');
+}
+.file-icon-image {
+  --m: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linecap="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>');
+}
+.file-icon-audio {
+  --m: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>');
+}

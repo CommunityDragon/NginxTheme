@@ -4,13 +4,39 @@
    paints before it runs. The space stays (nothing moves, the scroll position holds); without
    scripts it all shows, and should the script never run, it shows after 4s. If a frame went out
    without it, it fades in (html.is-ready-after-paint). */
-@media (scripting:enabled){
-  html:not(.is-ready) :is(#listing-card>h1,#listing-count,#listing-view-switch,#list,footer.site-footer){visibility:hidden;animation:rdyShow 0s 4s forwards}
-  html:not(.is-ready) #hero-search-box #hero-search-input::placeholder{color:transparent}
+@media (scripting: enabled) {
+  html:not(.is-ready)
+    :is(#listing-card > h1, #listing-count, #listing-view-switch, #list, footer.site-footer) {
+    visibility: hidden;
+    animation: rdyShow 0s 4s forwards;
+  }
+  html:not(.is-ready) #hero-search-box #hero-search-input::placeholder {
+    color: transparent;
+  }
 }
-@keyframes rdyShow{to{visibility:visible}}
-.is-ready-after-paint :is(#listing-card>h1,#listing-count,#listing-view-switch,#list,footer.site-footer){animation:rdyIn .2s ease-out}
-.is-ready-after-paint #hero-search-box #hero-search-input::placeholder{transition:color .2s ease-out}
-@keyframes rdyIn{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){.is-ready-after-paint :is(#listing-card>h1,#listing-count,#listing-view-switch,#list,footer.site-footer){animation:none}.is-ready-after-paint #hero-search-box #hero-search-input::placeholder{transition:none}}
-
+@keyframes rdyShow {
+  to {
+    visibility: visible;
+  }
+}
+.is-ready-after-paint
+  :is(#listing-card > h1, #listing-count, #listing-view-switch, #list, footer.site-footer) {
+  animation: rdyIn 0.2s ease-out;
+}
+.is-ready-after-paint #hero-search-box #hero-search-input::placeholder {
+  transition: color 0.2s ease-out;
+}
+@keyframes rdyIn {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-ready-after-paint
+    :is(#listing-card > h1, #listing-count, #listing-view-switch, #list, footer.site-footer) {
+    animation: none;
+  }
+  .is-ready-after-paint #hero-search-box #hero-search-input::placeholder {
+    transition: none;
+  }
+}

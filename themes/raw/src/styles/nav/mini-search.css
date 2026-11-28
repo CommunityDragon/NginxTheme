@@ -1,30 +1,116 @@
 /* the nav search keeps one length, long enough for its tray on one line; it only gives
    way when the nav runs out of room (then the tray drops its key hints, see search/dialog/search.css) */
-#nav-search{position:relative;flex:0 1 520px;min-width:0;container-type:inline-size}
+#nav-search {
+  position: relative;
+  flex: 0 1 520px;
+  min-width: 0;
+  container-type: inline-size;
+}
 /* it rises in as the hero search goes under the nav, and fades out when that comes back */
-#nav-search{visibility:hidden;opacity:0;transform:translateY(8px) scale(.98);transition:opacity .2s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s .35s}
-#nav.has-mini-search #nav-search{visibility:visible;opacity:1;transform:none;transition-delay:0s}
-@keyframes msIn{from{opacity:0;transform:translateY(6px)}}
-@media(prefers-reduced-motion:reduce){#nav-search{transition:none}#nav.has-mini-search #nav-search{animation:none!important}}
-.mini-search{display:flex;position:relative;cursor:text;align-items:center;gap:10px;height:36px;width:100%;padding:0 10px 0 12px;border-radius:10px;color:var(--muted);font-size:13.5px;text-align:left}
-.mini-search svg{width:14px;height:14px}
-.mini-search b{color:var(--fg);font-weight:550}
+#nav-search {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition:
+    opacity 0.2s,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s 0.35s;
+}
+#nav.has-mini-search #nav-search {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+@keyframes msIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #nav-search {
+    transition: none;
+  }
+  #nav.has-mini-search #nav-search {
+    animation: none !important;
+  }
+}
+.mini-search {
+  display: flex;
+  position: relative;
+  cursor: text;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  width: 100%;
+  padding: 0 10px 0 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+  text-align: left;
+}
+.mini-search svg {
+  width: 14px;
+  height: 14px;
+}
+.mini-search b {
+  color: var(--fg);
+  font-weight: 550;
+}
 /* the nav search's placeholder with its scope in bold (search/page/scope.ts): drawn over the
    field, whose own placeholder stays for screen readers and :placeholder-shown but is not painted.
    Phones keep the plain one in their nav field. */
-#nav-search-box .nav-search-placeholder{display:none}
-@media(min-width:861px){
-  #nav-search-box #nav-search-input::placeholder{color:transparent}
-  #nav-search-box .nav-search-placeholder{display:block;position:absolute;inset:0 10px 0 36px;overflow:hidden;line-height:36px;white-space:nowrap;text-overflow:ellipsis;pointer-events:none}
-  #nav-search-input:not(:placeholder-shown)~.nav-search-placeholder{visibility:hidden}
+#nav-search-box .nav-search-placeholder {
+  display: none;
+}
+@media (min-width: 861px) {
+  #nav-search-box #nav-search-input::placeholder {
+    color: transparent;
+  }
+  #nav-search-box .nav-search-placeholder {
+    display: block;
+    position: absolute;
+    inset: 0 10px 0 36px;
+    overflow: hidden;
+    line-height: 36px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+  #nav-search-input:not(:placeholder-shown) ~ .nav-search-placeholder {
+    visibility: hidden;
+  }
 }
 /* while the shortcut key shows, the field (and so its overlay) ends 10px before it */
-@media(min-width:1001px) and (hover:hover){
-  #nav-search-box:not(:focus-within) .nav-search-placeholder{right:62px}
-  .is-mac #nav-search-box:not(:focus-within) .nav-search-placeholder{right:50px}
+@media (min-width: 1001px) and (hover: hover) {
+  #nav-search-box:not(:focus-within) .nav-search-placeholder {
+    right: 62px;
+  }
+  .is-mac #nav-search-box:not(:focus-within) .nav-search-placeholder {
+    right: 50px;
+  }
 }
-.mini-search kbd{flex:none;margin-left:auto;background:var(--bg)}
-@media(max-width:1000px){.mini-search kbd{display:none}}
-@media(hover:none){kbd.kbd-hint{display:none}}
-.is-mac kbd.kbd-hint .kbd-hint-ctrl,html:not(.is-mac) kbd.kbd-hint .kbd-hint-cmd{display:none}
-html:not(.dark) #nav .mini-search{background:#fff;box-shadow:var(--edge)}
+.mini-search kbd {
+  flex: none;
+  margin-left: auto;
+  background: var(--bg);
+}
+@media (max-width: 1000px) {
+  .mini-search kbd {
+    display: none;
+  }
+}
+@media (hover: none) {
+  kbd.kbd-hint {
+    display: none;
+  }
+}
+.is-mac kbd.kbd-hint .kbd-hint-ctrl,
+html:not(.is-mac) kbd.kbd-hint .kbd-hint-cmd {
+  display: none;
+}
+html:not(.dark) #nav .mini-search {
+  background: #fff;
+  box-shadow: var(--edge);
+}

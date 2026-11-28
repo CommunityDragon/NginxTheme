@@ -1,70 +1,433 @@
 /* home: latest/pbe cards, this season as patch tiles, earlier seasons folded (listing/home.ts) */
-.home #listing-card{grid-template-areas:"h b" "l l" "n n"}
-.home #listing-tools{display:none}
-.home #listing-card h1 small{margin-left:8px;font-size:13px;font-weight:500;color:var(--faint)}
-#home-channels{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:44px}
+.home #listing-card {
+  grid-template-areas: "h b" "l l" "n n";
+}
+.home #listing-tools {
+  display: none;
+}
+.home #listing-card h1 small {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--faint);
+}
+#home-channels {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 44px;
+}
 /* a channel card, like the v5 Explore game cards: art under a dark fade tinted with the
    channel's colour (live: Teemo, pbe: the hero's tinkering yordle, already loaded) */
-.home-channel-card{--gc:#22c55e;--art:url(/assets/c-live.webp);--ap:12% 16%;--as:cover;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-width:0;height:164px;padding:14px 16px 14px 18px;border-radius:14px;color:#fff;background:radial-gradient(70% 100% at 65% 25%,color-mix(in srgb,var(--gc) 38%,#111),#111 75%);outline:1px solid rgba(255,255,255,.08);outline-offset:-1px;transition:outline-color .2s,box-shadow .25s,transform .3s cubic-bezier(.2,.9,.25,1.15)}
-.home-channel-card.is-pbe{--gc:#f59e0b;--art:url(/assets/c-pbe.webp);--ap:80% 42%;--as:cover}
-.home-channel-card::before,.home-channel-card::after{content:"";position:absolute;inset:0;z-index:-2;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-.home-channel-card::before{background:var(--art) var(--ap)/var(--as) no-repeat}
-.home-channel-card::after{z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.6),transparent 62%),linear-gradient(transparent 30%,rgba(0,0,0,.78)),linear-gradient(0deg,color-mix(in srgb,var(--gc) 30%,transparent),transparent 50%)}
-.home-channel-card:hover{outline:1.5px solid var(--gc);outline-offset:-1.5px;transform:translateY(-2px)}
-.home-channel-card:hover::before{transform:scale(1.06)}
-.home-channel-card .home-card-title span,.home-channel-card .home-card-title svg,.home-channel-card .home-card-version small{color:rgba(255,255,255,.62)}
-.home-channel-card .home-card-meta{color:rgba(255,255,255,.75)}
-.home-card-title{display:flex;align-items:center;gap:8px;font-size:13px}
-.home-card-title b{font-weight:650}
-.home-card-title{text-shadow:0 1px 8px rgba(0,0,0,.4)}
-.home-channel-card .channel-dot{margin:0;box-shadow:0 0 0 3px rgba(34,197,94,.3)}
-.home-channel-card .channel-dot.is-pbe{box-shadow:0 0 0 3px rgba(245,158,11,.3)}
-.home-card-title svg{margin-left:auto;width:18px;height:18px;color:var(--faint);transition:transform .2s,color .15s}
-.home-channel-card:hover .home-card-title svg{color:#fff;transform:translate(2px,-2px)}
-.home-card-version{margin-top:auto;font-size:42px;font-weight:800;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
-.home-card-version small{margin-left:2px;font:500 15px var(--mono);letter-spacing:0;color:var(--faint)}
-.home-card-meta{margin-top:8px;font-size:12.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.home-card-meta code{font:11.5px var(--mono)}
+.home-channel-card {
+  --gc: #22c55e;
+  --art: url(/assets/c-live.webp);
+  --ap: 12% 16%;
+  --as: cover;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  height: 164px;
+  padding: 14px 16px 14px 18px;
+  border-radius: 14px;
+  color: #fff;
+  background: radial-gradient(
+    70% 100% at 65% 25%,
+    color-mix(in srgb, var(--gc) 38%, #111),
+    #111 75%
+  );
+  outline: 1px solid rgba(255, 255, 255, 0.08);
+  outline-offset: -1px;
+  transition:
+    outline-color 0.2s,
+    box-shadow 0.25s,
+    transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+.home-channel-card.is-pbe {
+  --gc: #f59e0b;
+  --art: url(/assets/c-pbe.webp);
+  --ap: 80% 42%;
+  --as: cover;
+}
+.home-channel-card::before,
+.home-channel-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.home-channel-card::before {
+  background: var(--art) var(--ap) / var(--as) no-repeat;
+}
+.home-channel-card::after {
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.6), transparent 62%),
+    linear-gradient(transparent 30%, rgba(0, 0, 0, 0.78)),
+    linear-gradient(0deg, color-mix(in srgb, var(--gc) 30%, transparent), transparent 50%);
+}
+.home-channel-card:hover {
+  outline: 1.5px solid var(--gc);
+  outline-offset: -1.5px;
+  transform: translateY(-2px);
+}
+.home-channel-card:hover::before {
+  transform: scale(1.06);
+}
+.home-channel-card .home-card-title span,
+.home-channel-card .home-card-title svg,
+.home-channel-card .home-card-version small {
+  color: rgba(255, 255, 255, 0.62);
+}
+.home-channel-card .home-card-meta {
+  color: rgba(255, 255, 255, 0.75);
+}
+.home-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.home-card-title b {
+  font-weight: 650;
+}
+.home-card-title {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+}
+.home-channel-card .channel-dot {
+  margin: 0;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
+}
+.home-channel-card .channel-dot.is-pbe {
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+}
+.home-card-title svg {
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  color: var(--faint);
+  transition:
+    transform 0.2s,
+    color 0.15s;
+}
+.home-channel-card:hover .home-card-title svg {
+  color: #fff;
+  transform: translate(2px, -2px);
+}
+.home-card-version {
+  margin-top: auto;
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.home-card-version small {
+  margin-left: 2px;
+  font: 500 15px var(--mono);
+  letter-spacing: 0;
+  color: var(--faint);
+}
+.home-card-meta {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-card-meta code {
+  font: 11.5px var(--mono);
+}
 /* this season: a heading like "Earlier seasons", then the patches as tiles */
-.home #listing-card h1{font-size:16px;font-weight:700}
-.home #listing-card h1 .crumbs-segment{padding-left:0;color:var(--fg);font-weight:700}
-#list.home-tiles.is-grid tbody{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:12px}
-#list.home-tiles.is-grid tr{position:relative;padding:13px 15px;border-radius:14px;background:var(--hover);transition:background .15s,box-shadow .2s,transform .25s cubic-bezier(.2,.9,.25,1.15)}
-#list.home-tiles.is-grid tr:hover{background:var(--hover-2);transform:translateY(-2px)}
+.home #listing-card h1 {
+  font-size: 16px;
+  font-weight: 700;
+}
+.home #listing-card h1 .crumbs-segment {
+  padding-left: 0;
+  color: var(--fg);
+  font-weight: 700;
+}
+#list.home-tiles.is-grid tbody {
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+#list.home-tiles.is-grid tr {
+  position: relative;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: var(--hover);
+  transition:
+    background 0.15s,
+    box-shadow 0.2s,
+    transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+#list.home-tiles.is-grid tr:hover {
+  background: var(--hover-2);
+  transform: translateY(-2px);
+}
 /* the newest patch: tinted, not outlined */
-#list.home-tiles.is-grid tr.is-newest{background:var(--accent-soft)}
-#list.home-tiles.is-grid tr.is-newest td:first-child{color:var(--accent)}
-#list.home-tiles.is-grid td:first-child{font-size:17px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
-#list.home-tiles.is-grid td a::after{content:"";position:absolute;inset:0;border-radius:inherit}
-#list.home-tiles.is-grid td a>span{padding:0}
-#list.home-tiles.is-grid .file-icon{display:none}
-#list.home-tiles.is-grid td:last-child{display:block;height:auto;padding:0;border-radius:0;line-height:1.4;text-align:left;font-size:12px;color:var(--faint)}
+#list.home-tiles.is-grid tr.is-newest {
+  background: var(--accent-soft);
+}
+#list.home-tiles.is-grid tr.is-newest td:first-child {
+  color: var(--accent);
+}
+#list.home-tiles.is-grid td:first-child {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+#list.home-tiles.is-grid td a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+#list.home-tiles.is-grid td a > span {
+  padding: 0;
+}
+#list.home-tiles.is-grid .file-icon {
+  display: none;
+}
+#list.home-tiles.is-grid td:last-child {
+  display: block;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  line-height: 1.4;
+  text-align: left;
+  font-size: 12px;
+  color: var(--faint);
+}
 /* earlier seasons: a timeline, one dot per year; a year opens into its patches */
-#home-earlier-seasons{margin-top:44px}
-#home-earlier-seasons h3{margin:0 0 12px;font-size:16px;font-weight:700}
-.home-timeline{margin:0;padding:0;list-style:none}
-.home-timeline>li{position:relative;padding-left:30px}
-.home-timeline>li::before{content:"";position:absolute;z-index:1;left:4px;top:21px;width:12px;height:12px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--faint);transition:background .2s,box-shadow .2s}
-.home-timeline>li:not(:last-child)::after{content:"";position:absolute;left:9px;top:27px;bottom:-27px;width:2px;background:var(--hover-2)}
-.home-timeline>li:hover::before{box-shadow:inset 0 0 0 2px var(--muted)}
-.home-timeline>li:has([open])::before{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
-.home-timeline summary{display:flex;align-items:center;gap:14px;height:54px;padding:0 14px;border-radius:14px;cursor:pointer;list-style:none;transition:background .15s}
-.home-timeline summary::-webkit-details-marker{display:none}
-.home-timeline summary:hover,.home-timeline [open] summary{background:var(--hover)}
-.home-timeline b{min-width:46px;font-size:17px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.home-timeline [open] b{color:var(--accent)}
-.home-timeline .home-season-name{min-width:76px;color:var(--faint);font-size:12.5px}
-.home-timeline .home-season-range{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
-.home-timeline .home-season-count{margin-left:auto;color:var(--faint);font-size:12.5px}
-.home-timeline summary svg{color:var(--faint);transition:transform .3s cubic-bezier(.2,.9,.25,1.15)}
-.home-timeline [open] summary svg{transform:rotate(180deg)}
-.home-patch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;padding:10px 0 24px}
-.home-patch-grid a{padding:10px 13px;border-radius:12px;background:var(--hover);font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;transition:background .15s,box-shadow .2s,transform .25s cubic-bezier(.2,.9,.25,1.15)}
-.home-patch-grid a:hover{background:var(--hover-2);transform:translateY(-2px)}
-[open] .home-patch-grid a{animation:rise .35s cubic-bezier(.2,.9,.25,1.15) backwards;animation-delay:calc(var(--i) * 12ms)}
+#home-earlier-seasons {
+  margin-top: 44px;
+}
+#home-earlier-seasons h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.home-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-timeline > li {
+  position: relative;
+  padding-left: 30px;
+}
+.home-timeline > li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 4px;
+  top: 21px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 2px var(--faint);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.home-timeline > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 27px;
+  bottom: -27px;
+  width: 2px;
+  background: var(--hover-2);
+}
+.home-timeline > li:hover::before {
+  box-shadow: inset 0 0 0 2px var(--muted);
+}
+.home-timeline > li:has([open])::before {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.home-timeline summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 54px;
+  padding: 0 14px;
+  border-radius: 14px;
+  cursor: pointer;
+  list-style: none;
+  transition: background 0.15s;
+}
+.home-timeline summary::-webkit-details-marker {
+  display: none;
+}
+.home-timeline summary:hover,
+.home-timeline [open] summary {
+  background: var(--hover);
+}
+.home-timeline b {
+  min-width: 46px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.home-timeline [open] b {
+  color: var(--accent);
+}
+.home-timeline .home-season-name {
+  min-width: 76px;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+.home-timeline .home-season-range {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.home-timeline .home-season-count {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+.home-timeline summary svg {
+  color: var(--faint);
+  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+.home-timeline [open] summary svg {
+  transform: rotate(180deg);
+}
+.home-patch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  padding: 10px 0 24px;
+}
+.home-patch-grid a {
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--hover);
+  font-size: 15px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background 0.15s,
+    box-shadow 0.2s,
+    transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+.home-patch-grid a:hover {
+  background: var(--hover-2);
+  transform: translateY(-2px);
+}
+[open] .home-patch-grid a {
+  animation: rise 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
+  animation-delay: calc(var(--i) * 12ms);
+}
 /* the home sections rise in once, the tiles one after another */
-.home #home-channels .home-channel-card,.home #list.home-tiles tr:nth-child(-n+24),.home #home-earlier-seasons{animation:rise .5s cubic-bezier(.2,.9,.25,1.15) backwards}
-.home #home-channels .home-channel-card+.home-channel-card{animation-delay:50ms}
-.home #list.home-tiles tr:first-child{animation-delay:60ms}.home #list.home-tiles tr:nth-child(2){animation-delay:74ms}.home #list.home-tiles tr:nth-child(3){animation-delay:88ms}.home #list.home-tiles tr:nth-child(4){animation-delay:102ms}.home #list.home-tiles tr:nth-child(5){animation-delay:116ms}.home #list.home-tiles tr:nth-child(6){animation-delay:130ms}.home #list.home-tiles tr:nth-child(7){animation-delay:144ms}.home #list.home-tiles tr:nth-child(8){animation-delay:158ms}.home #list.home-tiles tr:nth-child(9){animation-delay:172ms}.home #list.home-tiles tr:nth-child(10){animation-delay:186ms}.home #list.home-tiles tr:nth-child(11){animation-delay:200ms}.home #list.home-tiles tr:nth-child(12){animation-delay:214ms}.home #list.home-tiles tr:nth-child(13){animation-delay:228ms}.home #list.home-tiles tr:nth-child(14){animation-delay:242ms}.home #list.home-tiles tr:nth-child(15){animation-delay:256ms}.home #list.home-tiles tr:nth-child(16){animation-delay:270ms}.home #list.home-tiles tr:nth-child(17){animation-delay:284ms}.home #list.home-tiles tr:nth-child(18){animation-delay:298ms}.home #list.home-tiles tr:nth-child(19){animation-delay:312ms}.home #list.home-tiles tr:nth-child(20){animation-delay:326ms}.home #list.home-tiles tr:nth-child(21){animation-delay:340ms}.home #list.home-tiles tr:nth-child(22){animation-delay:354ms}.home #list.home-tiles tr:nth-child(23){animation-delay:368ms}.home #list.home-tiles tr:nth-child(24){animation-delay:382ms}
-.home #home-earlier-seasons{animation-delay:260ms}
-@media(prefers-reduced-motion:reduce){.home #home-channels .home-channel-card,.home #list.home-tiles tr,.home #home-earlier-seasons,.home-patch-grid a{animation:none!important}.home-channel-card,#list.home-tiles.is-grid tr,.home-patch-grid a{transform:none!important}}
+.home #home-channels .home-channel-card,
+.home #list.home-tiles tr:nth-child(-n + 24),
+.home #home-earlier-seasons {
+  animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
+}
+.home #home-channels .home-channel-card + .home-channel-card {
+  animation-delay: 50ms;
+}
+.home #list.home-tiles tr:first-child {
+  animation-delay: 60ms;
+}
+.home #list.home-tiles tr:nth-child(2) {
+  animation-delay: 74ms;
+}
+.home #list.home-tiles tr:nth-child(3) {
+  animation-delay: 88ms;
+}
+.home #list.home-tiles tr:nth-child(4) {
+  animation-delay: 102ms;
+}
+.home #list.home-tiles tr:nth-child(5) {
+  animation-delay: 116ms;
+}
+.home #list.home-tiles tr:nth-child(6) {
+  animation-delay: 130ms;
+}
+.home #list.home-tiles tr:nth-child(7) {
+  animation-delay: 144ms;
+}
+.home #list.home-tiles tr:nth-child(8) {
+  animation-delay: 158ms;
+}
+.home #list.home-tiles tr:nth-child(9) {
+  animation-delay: 172ms;
+}
+.home #list.home-tiles tr:nth-child(10) {
+  animation-delay: 186ms;
+}
+.home #list.home-tiles tr:nth-child(11) {
+  animation-delay: 200ms;
+}
+.home #list.home-tiles tr:nth-child(12) {
+  animation-delay: 214ms;
+}
+.home #list.home-tiles tr:nth-child(13) {
+  animation-delay: 228ms;
+}
+.home #list.home-tiles tr:nth-child(14) {
+  animation-delay: 242ms;
+}
+.home #list.home-tiles tr:nth-child(15) {
+  animation-delay: 256ms;
+}
+.home #list.home-tiles tr:nth-child(16) {
+  animation-delay: 270ms;
+}
+.home #list.home-tiles tr:nth-child(17) {
+  animation-delay: 284ms;
+}
+.home #list.home-tiles tr:nth-child(18) {
+  animation-delay: 298ms;
+}
+.home #list.home-tiles tr:nth-child(19) {
+  animation-delay: 312ms;
+}
+.home #list.home-tiles tr:nth-child(20) {
+  animation-delay: 326ms;
+}
+.home #list.home-tiles tr:nth-child(21) {
+  animation-delay: 340ms;
+}
+.home #list.home-tiles tr:nth-child(22) {
+  animation-delay: 354ms;
+}
+.home #list.home-tiles tr:nth-child(23) {
+  animation-delay: 368ms;
+}
+.home #list.home-tiles tr:nth-child(24) {
+  animation-delay: 382ms;
+}
+.home #home-earlier-seasons {
+  animation-delay: 260ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home #home-channels .home-channel-card,
+  .home #list.home-tiles tr,
+  .home #home-earlier-seasons,
+  .home-patch-grid a {
+    animation: none !important;
+  }
+  .home-channel-card,
+  #list.home-tiles.is-grid tr,
+  .home-patch-grid a {
+    transform: none !important;
+  }
+}
