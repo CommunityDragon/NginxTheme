@@ -9,18 +9,18 @@
 // and the two HTML files alike); the build swaps in the hashed name.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { defineConfig, transformWithEsbuild } from 'vite'
+import { defineConfig, type Plugin, type Rollup, transformWithEsbuild } from 'vite'
 
 const BASE = '/.theme/'
 const target = ['chrome100', 'firefox100', 'safari15']
-const at = p => fileURLToPath(new URL(p, import.meta.url))
+const at = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 const SEARCH = at('src/search.js')
 // marks the modules search.js imports, so they get their own copy in the search chunk (below)
 const OWN = '?search'
 const files = { asset: '[name].[hash][extname]', chunk: '[name].[hash].js' }
-const r = f => `r/${f}`
+const r = (f: string) => `r/${f}`
 
-function theme() {
+function theme(): Plugin {
   return {
     name: 'raw-theme',
     enforce: 'pre',
@@ -48,16 +48,16 @@ function theme() {
   }
 }
 
-async function inline(_o, bundle) {
-  const chunks = Object.values(bundle).filter(c => c.type === 'chunk')
+async function inline(this: Rollup.PluginContext, _o: Rollup.NormalizedOutputOptions, bundle: Rollup.OutputBundle) {
+  const chunks = Object.values(bundle).filter((c): c is Rollup.OutputChunk => c.type === 'chunk')
   const page = chunks.find(c => c.isEntry && c.name === 'page')
   const search = chunks.find(c => c.facadeModuleId === SEARCH)
   if (!page || !search || chunks.length !== 2)
-    this.error(`expected two chunks, page and search; got ${chunks.map(c => c.fileName).join(', ')}`)
+    return this.error(`expected two chunks, page and search; got ${chunks.map(c => c.fileName).join(', ')}`)
   if (page.imports.length || search.imports.length)
     this.error(`a shared chunk would load from the inlined page: ${[...page.imports, ...search.imports].join(', ')}`)
-  if (search.viteMetadata.importedCss.size) this.error('search.js imports CSS; import it with ?inline')
-  const css = [...page.viteMetadata.importedCss]
+  if (search.viteMetadata!.importedCss.size) this.error('search.js imports CSS; import it with ?inline')
+  const css = [...page.viteMetadata!.importedCss]
   if (css.length !== 1) this.error(`expected one stylesheet, got ${css.length}`)
 
   // Inlined code runs with the listing's URL as its base, so the chunk Rollup imports by a
@@ -85,8 +85,8 @@ async function inline(_o, bundle) {
 
   // /.theme/r/<name> in the HTML -> the hashed file. A file the CSS references too was already
   // emitted with the same content, and Rollup hands back that same name.
-  const emitted = new Map()
-  const asset = (f, name) => {
+  const emitted = new Map<string, string>()
+  const asset = (f: string, name: string) => {
     if (!emitted.has(name)) {
       const file = at(`assets/${name}`)
       if (!existsSync(file)) this.error(`${f}: /.theme/r/${name} is not in assets/`)
@@ -96,7 +96,7 @@ async function inline(_o, bundle) {
     return BASE + emitted.get(name)
   }
   // Collapse the whitespace between tags; fancyindex appends the path right after "<h1>".
-  const html = (f, parts) =>
+  const html = (f: string, parts: Record<string, string>) =>
     readFileSync(at(`src/${f}`), 'utf8')
       .replace(/>\s*\n\s*</g, '><')
       .replace(/\/\.theme\/r\/([\w.-]+)/g, (_, name) => asset(f, name))
@@ -108,7 +108,7 @@ async function inline(_o, bundle) {
       })
       .trim()
 
-  const before = html('nginx-before.html', { head, css: bundle[css[0]].source.trim() })
+  const before = html('nginx-before.html', { head, css: String((bundle[css[0]] as Rollup.OutputAsset).source).trim() })
   if (!before.endsWith('<h1>')) this.error('nginx-before.html must end with the <h1> fancyindex fills in')
   const after = html('nginx-after.html', { js })
   delete bundle[page.fileName]
@@ -142,6 +142,11 @@ export default defineConfig({
     rollupOptions: {
       input: { page: at('src/page.js') },
       output: { entryFileNames: r(files.chunk), chunkFileNames: r(files.chunk), assetFileNames: r(files.asset) },
+      // a cycle between modules can run one before its dependencies are initialized
+      onwarn(warning, warn) {
+        if (warning.code === 'CIRCULAR_DEPENDENCY') throw new Error(warning.message)
+        warn(warning)
+      },
     },
   },
 })

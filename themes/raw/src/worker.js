@@ -175,6 +175,7 @@ function run() {
   post({ t: 'r', id: m.id, ...r })
 }
 
+// biome-ignore lint/suspicious/noGlobalAssign: the worker's message handler
 onmessage = ({ data: m }) => {
   if (m.t === 'load') load(m.patch)
   else if (m.t === 'q') {

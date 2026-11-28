@@ -46,7 +46,6 @@ let inT = 0
 let refocus = false // "Search the whole patch" / "Show all" pressed from the keyboard
 const state = {} // patch -> { phase, got, total, msg }
 
-const enc = p => p.split('/').map(encodeURIComponent).join('/')
 const local = () => scope === 'l' && !!ctx.dir
 const where = () => (local() ? `${patch}/${ctx.dir}` : patch)
 const text = () => q.value.trim()
