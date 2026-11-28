@@ -1,5 +1,6 @@
-// What the page hands the search dialog when it loads it: page/page.ts makes it (makeSearchContext)
-// and passes it to the launcher, and the dialog receives it in init(context) (init.ts).
+// What the page hands the search dialog when it loads it: page/search-fields/search-fields.ts
+// makes it (makeSearchContext), page/search-fields/load-search.ts passes it on, and the dialog
+// receives it in init(context) (init.ts).
 // The dialog imports only the type, so none of the page code below ends up in the search chunk.
 import { safeDecode } from '../shared/text.ts'
 import { pagePatch, pathSegments } from '../shared/page.ts'

@@ -1,39 +1,53 @@
-// The listing: the table fancyindex writes (#list), enhanced in place. page/page.ts calls
-// initListing once, and initListing sets the pieces up in this order, each in its own module under
-// table/ (the home page's in home/):
-//   1. the sortable headers (table/headers.ts)
-//   2. a read of the rows (table/read.ts)
-//   3. the home page's cards, tiles and timeline (page/listing/home/home.ts)
-//   4. the summary and the parent link (table/read.ts)
-//   5. the order nginx gave, for a listing sorted by size or date (table/arrange.ts)
-//   6. names cut to fit (table/names.ts)
-//   7. row icons, thumbnails and relative dates (table/enhance.ts: in chunks, so a folder of
-//      10,000 entries does not block the page)
-//   8. the list or grid view (table/view.ts)
-//   9. marking the rows near the screen (table/band.ts)
-//  10. the filter (table/filter.ts) and the sort (table/sort.ts)
-// What more than one of them changes is kept in table/state.ts (listingState).
+// The listing's card: the bar on top, the breadcrumbs in its heading, and the table fancyindex
+// writes (#list), enhanced in place. page/page.ts calls initListing once, which sets the pieces up
+// in this order:
+//   1. the bar: Copy URL and the JSON link (toolbar.ts)
+//   2. in page/listing/crumbs/: the breadcrumbs (crumbs.ts), which give the heading and a refit
+//      function; on latest and pbe, the version pill (alias-pill.ts), which uses refit; and the
+//      patch switcher (patch-switcher.ts)
+//   3. on pages with a table, in page/listing/table/ (the home page's in page/listing/home/):
+//      a. the sortable headers (sort-headers.ts)
+//      b. a read of the rows (read-rows.ts)
+//      c. the home page's cards, tiles and timeline (home.ts), which retitle the heading
+//      d. the summary and the parent link (read-rows.ts)
+//      e. the order nginx gave, for a listing sorted by size or date (nginx-order.ts)
+//      f. names cut to fit (name-fit.ts)
+//      g. row icons, thumbnails and relative dates (row-details.ts: in chunks, so a folder of
+//         10,000 entries does not block the page)
+//      h. the list or grid view (view-switch.ts)
+//      i. marking the rows near the screen (rows-near-screen.ts)
+//      j. the filter (filter-box.ts) and the sort (sort-rows.ts)
+// What more than one table module changes is kept in listingState (listing-state.ts, in table/).
 import { $ } from '../../shared/dom.ts'
-import { initArrange } from './table/nginx-order.ts'
-import { initBand } from './table/rows-near-screen.ts'
-import { initEnhance } from './table/row-details.ts'
-import { initFilter } from './table/filter-box.ts'
-import { initHeaders } from './table/sort-headers.ts'
+import { initAliasPill } from './crumbs/alias-pill.ts'
+import { initCrumbs } from './crumbs/crumbs.ts'
+import { initPatchSwitcher } from './crumbs/patch-switcher.ts'
 import { initHome } from './home/home.ts'
-import { initNames } from './table/name-fit.ts'
-import { initRead, initUp } from './table/read-rows.ts'
-import { initSort } from './table/sort-rows.ts'
+import { initFilter } from './table/filter-box.ts'
 import { listingState } from './table/listing-state.ts'
+import { initNames } from './table/name-fit.ts'
+import { initArrange } from './table/nginx-order.ts'
+import { initRead, initUp } from './table/read-rows.ts'
+import { initEnhance } from './table/row-details.ts'
+import { initBand } from './table/rows-near-screen.ts'
+import { initHeaders } from './table/sort-headers.ts'
+import { initSort } from './table/sort-rows.ts'
 import { initView } from './table/view-switch.ts'
+import { initToolbar } from './toolbar.ts'
 
 /**
- * Enhances the listing, where the page has one (the #list table).
+ * Sets up the listing's card: the bar, the breadcrumbs and, where the page has one, the table.
  *
- * @param h1 the crumbs' heading (from initCrumbs), which the home page retitles
  * @returns `table`, the listing's table (null when the page has none), and `count`, the number of
  *   rows in this folder (not counting the parent link), for the page description (initSeo)
  */
-export function initListing(h1: HTMLElement) {
+export function initListing() {
+  initToolbar()
+  // h1: the page's heading (the breadcrumbs); refit: fits the breadcrumbs again after a change.
+  const { h1, refit } = initCrumbs()
+  initAliasPill(refit)
+  initPatchSwitcher()
+
   let count = 0
   const table = $('#list') as HTMLTableElement | null
   if (table) {

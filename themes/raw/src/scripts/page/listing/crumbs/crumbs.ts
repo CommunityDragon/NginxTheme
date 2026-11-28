@@ -2,8 +2,8 @@
 // [• latest 16.23 v] › game › assets. They always stay on one line: when the path does not fit,
 // the folders fold into a "…" menu from the left (the parent goes last), and a current folder too
 // long for what is left ends in an ellipsis (its full name is in its title).
-// Called by page/page.ts first of all; it hands the heading and refit to the listing and the
-// version code.
+// Called by initListing (page/listing/listing.ts) first of all: it hands the heading to the
+// table and the home page, and refit to the version pill (alias-pill.ts).
 import { $ } from '../../../shared/dom.ts'
 import { escapeHtml, safeDecode } from '../../../shared/text.ts'
 import { readCache } from '../../../shared/cache.ts'

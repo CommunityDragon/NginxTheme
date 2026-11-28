@@ -1,8 +1,8 @@
 // The version pill in the latest or pbe crumb (#version-menu-version). The last version known shows
 // from the start (crumbs.ts writes it). When none is known, the crumb keeps room for
 // one (the class "is-version-pending"), and gives that up if the version cannot be read. The
-// current version replaces what was shown, once it is known. Called by page/page.ts with the
-// crumbs' refit.
+// current version replaces what was shown, once it is known. Called by initListing
+// (page/listing/listing.ts) with the crumbs' refit.
 import { $ } from '../../../shared/dom.ts'
 import { pagePatch } from '../../../shared/page.ts'
 import { shortVersion, versionOf } from '../../../shared/versions.ts'

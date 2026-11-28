@@ -5,7 +5,7 @@
 // Each half is a no-wrap span, so a narrow tile breaks the line at the dot, never inside "Latest
 // 16.23". The sheet keeps room for two lines (parts/nav-phone-menu.css), so the tile never grows
 // under the finger.
-// Called by page/page.ts.
+// Called by initNav (nav.ts).
 import { shortVersion, versionOf } from '../../shared/versions.ts'
 
 /** Fills the games menu's LoL line, first from the last one known, then from the patches. */

@@ -1,4 +1,5 @@
 // Loads the search (search/search.ts, a chunk of its own) and provides the ways to reach it.
+// Called by page/page.ts once the page shows (see search-fields.ts).
 //
 // The chunk loads once the page is idle, or sooner when a search field is hovered or focused.
 // Keyboard shortcuts: "/" and Ctrl/Cmd+K go to the search field you can see, and F goes to the
@@ -14,7 +15,7 @@ import type { SearchContext } from '../../search/search-context.ts'
  * @param listingTable the folder listing's table (from initListing), or null when the page has
  *   none. The F shortcut only works with a table, since the filter belongs to it.
  */
-export function initSearchLoader(context: SearchContext, listingTable: HTMLTableElement | null) {
+export function loadSearchWhenIdle(context: SearchContext, listingTable: HTMLTableElement | null) {
   /** The search chunk, once it has been asked for. */
   let searchModule: Promise<typeof import('../../search/search.ts')> | undefined
 

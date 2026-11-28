@@ -1,5 +1,5 @@
 // The bar in the card: the Copy URL button and the link to this folder as JSON. Called by
-// page/page.ts.
+// initListing (listing.ts).
 import { $ } from '../../shared/dom.ts'
 import { pagePath } from '../../shared/page.ts'
 

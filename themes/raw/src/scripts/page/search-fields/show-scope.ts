@@ -2,7 +2,7 @@
 //
 // That means the search fields' placeholders ("Search in <folder>"), the nav field's placeholder
 // overlay with the folder in bold, and the scope and patch pills. Once loaded,
-// search/controls.ts keeps all of these up to date.
+// search/controls.ts keeps all of these up to date. Called by initSearchFields (search-fields.ts).
 import { escapeHtml } from '../../shared/text.ts'
 import { $ } from '../../shared/dom.ts'
 import type { SearchContext } from '../../search/search-context.ts'
@@ -11,7 +11,7 @@ import type { SearchContext } from '../../search/search-context.ts'
  * Shows `context`'s scope in the search fields and the option pills, the way
  * search/controls.ts will.
  */
-export function initScope(context: SearchContext) {
+export function showScope(context: SearchContext) {
   // The placeholder names the folder searched (its last part), or the patch at its top.
   const scopeName = context.dir ? context.dir.split('/').pop() : context.patch
   $<HTMLInputElement>('#hero-search-input').placeholder = $<HTMLInputElement>(
