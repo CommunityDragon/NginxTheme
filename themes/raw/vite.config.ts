@@ -108,6 +108,18 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     target: BROWSER_TARGETS,
+    // terser for the code: a few percent smaller than esbuild's output
+    minify: 'terser',
+    terserOptions: {
+      ecma: 2020,
+      compress: { passes: 2 },
+      // ascii_only: non-ASCII characters are escaped, as the pages carry no charset of their own
+      format: { ascii_only: true, comments: false },
+    },
+    // esbuild for the CSS, which keeps every rule's declarations in their order. Lightning CSS
+    // reorders them, and moved body's `font` shorthand after its font-feature-settings, which the
+    // shorthand then reset (Inter's single-storey "a" and alternate digits were lost).
+    cssMinify: 'esbuild',
     assetsDir: 'r',
     // every asset stays a file under r/, never a data: URL
     assetsInlineLimit: 0,
