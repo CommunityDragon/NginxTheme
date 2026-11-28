@@ -64,7 +64,7 @@ export default defineConfig({
     nginxPages({
       slot: SLOT,
       headerEnd: '<h1>',
-      footStart: '<p id="nm" hidden>',
+      footStart: '<p id="listing-no-matches" hidden>',
       base: BASE,
       origin: LIVE,
       inline: { entry: 'page', lazy: 'search' },

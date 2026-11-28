@@ -31,11 +31,11 @@ let measuredRow: Row | null = null
 let tileHeightObserver: ResizeObserver
 
 /**
- * Sets the grid's row height (the CSS variable --th on the table body), rounded to two decimals.
+ * Sets the grid's row height (the CSS variable --tile-height on the table body), rounded to two decimals.
  * A height of 0 is ignored.
  */
 const setTileHeight = (height: number) =>
-  height && tableBody.style.setProperty('--th', `${Math.round(height * 100) / 100}px`)
+  height && tableBody.style.setProperty('--tile-height', `${Math.round(height * 100) / 100}px`)
 
 /**
  * Picks the tile that gives the grid's rows their height. It runs when the view changes and again

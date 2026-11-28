@@ -1,6 +1,6 @@
 /* home: latest/pbe cards, this season as patch tiles, earlier seasons folded (listing/home.ts) */
 .home #listing-card {
-  grid-template-areas: "h b" "l l" "n n";
+  grid-template-areas: "title actions" "list list" "no-matches no-matches";
 }
 .home #listing-tools {
   display: none;
@@ -21,10 +21,10 @@
 /* a channel card, like the v5 Explore game cards: art under a dark fade tinted with the
    channel's colour (live: Teemo, pbe: the hero's tinkering yordle, already loaded) */
 .home-channel-card {
-  --gc: #22c55e;
-  --art: url(/assets/c-live.webp);
-  --ap: 12% 16%;
-  --as: cover;
+  --card-color: #22c55e;
+  --card-art: url(/assets/c-live.webp);
+  --card-art-position: 12% 16%;
+  --card-art-size: cover;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -38,7 +38,7 @@
   color: #fff;
   background: radial-gradient(
     70% 100% at 65% 25%,
-    color-mix(in srgb, var(--gc) 38%, #111),
+    color-mix(in srgb, var(--card-color) 38%, #111),
     #111 75%
   );
   outline: 1px solid rgba(255, 255, 255, 0.08);
@@ -49,10 +49,10 @@
     transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.15);
 }
 .home-channel-card.is-pbe {
-  --gc: #f59e0b;
-  --art: url(/assets/c-pbe.webp);
-  --ap: 80% 42%;
-  --as: cover;
+  --card-color: #f59e0b;
+  --card-art: url(/assets/c-pbe.webp);
+  --card-art-position: 80% 42%;
+  --card-art-size: cover;
 }
 .home-channel-card::before,
 .home-channel-card::after {
@@ -63,17 +63,17 @@
   transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .home-channel-card::before {
-  background: var(--art) var(--ap) / var(--as) no-repeat;
+  background: var(--card-art) var(--card-art-position) / var(--card-art-size) no-repeat;
 }
 .home-channel-card::after {
   z-index: -1;
   background:
     linear-gradient(90deg, rgba(0, 0, 0, 0.6), transparent 62%),
     linear-gradient(transparent 30%, rgba(0, 0, 0, 0.78)),
-    linear-gradient(0deg, color-mix(in srgb, var(--gc) 30%, transparent), transparent 50%);
+    linear-gradient(0deg, color-mix(in srgb, var(--card-color) 30%, transparent), transparent 50%);
 }
 .home-channel-card:hover {
-  outline: 1.5px solid var(--gc);
+  outline: 1.5px solid var(--card-color);
   outline-offset: -1.5px;
   transform: translateY(-2px);
 }
@@ -171,7 +171,7 @@
     transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1.15);
 }
 #list.home-tiles.is-grid tr:hover {
-  background: var(--hover-2);
+  background: var(--hover-strong);
   transform: translateY(-2px);
 }
 /* the newest patch: tinted, not outlined */
@@ -249,7 +249,7 @@
   top: 27px;
   bottom: -27px;
   width: 2px;
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }
 .home-timeline > li:hover::before {
   box-shadow: inset 0 0 0 2px var(--muted);
@@ -327,12 +327,12 @@
     transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1.15);
 }
 .home-patch-grid a:hover {
-  background: var(--hover-2);
+  background: var(--hover-strong);
   transform: translateY(-2px);
 }
 [open] .home-patch-grid a {
   animation: rise 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
-  animation-delay: calc(var(--i) * 12ms);
+  animation-delay: calc(var(--patch-index) * 12ms);
 }
 /* the home sections rise in once, the tiles one after another */
 .home #home-channels .home-channel-card,

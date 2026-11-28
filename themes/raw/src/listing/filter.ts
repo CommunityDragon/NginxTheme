@@ -10,12 +10,12 @@ import { measureTileHeight } from './view.ts'
 
 /**
  * Wires up the filter box: it hides the rows whose names do not contain the typed text, shows
- * how many rows are left in the summary (#listing-count), and shows the "nothing matches" message (#nm)
+ * how many rows are left in the summary (#listing-count), and shows the "nothing matches" message (#listing-no-matches)
  * when none are.
  */
 export function initFilter() {
   const filterInput = $<HTMLInputElement>('#listing-filter-input')
-  const noMatchesMessage = $('#nm')
+  const noMatchesMessage = $('#listing-no-matches')
   let pendingFrame = 0
   let lastFilter = ''
 

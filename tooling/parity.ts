@@ -10,7 +10,7 @@
 // an unknown argument (?z=…) on both sides, which fancyindex ignores.
 import { readFileSync } from 'node:fs'
 
-const FOOT = '<p id="nm" hidden>'
+const FOOT = '<p id="listing-no-matches" hidden>'
 const [dev, live, list] = process.argv.slice(2)
 if (!dev || !live || !list) {
   console.error('usage: node tooling/parity.ts <dev origin> <live origin> <urls.txt>')

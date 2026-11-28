@@ -75,7 +75,7 @@
     --fg: #ededed;
     --muted: #a1a1a1;
     --hover: rgba(255, 255, 255, 0.055);
-    --hover-2: rgba(255, 255, 255, 0.09);
+    --hover-strong: rgba(255, 255, 255, 0.09);
     --accent: #9a9cff;
     --accent-soft: rgba(154, 156, 255, 0.13);
   }
@@ -91,7 +91,7 @@
     height: 40px;
     padding: 0 0 0 12px;
     border-radius: 12px;
-    background: var(--elev);
+    background: var(--elevated);
     box-shadow: var(--shadow), var(--edge);
     color: var(--muted);
   }

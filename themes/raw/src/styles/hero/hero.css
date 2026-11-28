@@ -91,7 +91,7 @@
   right: 0;
   padding: 20px 8px 7px;
   border-radius: 0 0 14px 14px;
-  background: var(--elev);
+  background: var(--elevated);
   box-shadow: var(--shadow), var(--edge);
 }
 /* the tray slides out from under the bar, its groups following one after another;
@@ -248,7 +248,7 @@
 }
 #hero-search-clear:hover {
   color: var(--fg);
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }
 .search-progress {
   position: absolute;
@@ -282,7 +282,7 @@
   border-radius: 8px;
   background: var(--hover);
 }
-/* the selected pill slides between options (search/dialog/controls.ts sets --ix/--iw and .has-sliding-pill); with less
+/* the selected pill slides between options (search/dialog/controls.ts sets --pill-left/--pill-width and .has-sliding-pill); with less
    motion it moves at once, but it still moves: its transform is where it is, not an effect */
 .has-sliding-pill::before {
   content: "";
@@ -290,10 +290,10 @@
   top: 2px;
   bottom: 2px;
   left: 0;
-  width: var(--iw);
-  transform: translateX(var(--ix));
+  width: var(--pill-width);
+  transform: translateX(var(--pill-left));
   border-radius: 6px;
-  background: var(--hover-2);
+  background: var(--hover-strong);
   transition:
     transform 0.42s cubic-bezier(0.45, 1.3, 0.5, 1),
     width 0.42s cubic-bezier(0.45, 1.3, 0.5, 1),
@@ -314,7 +314,7 @@
 }
 .search-options-row .is-selected,
 .search-options-row .is-selected:hover {
-  background: var(--hover-2);
+  background: var(--hover-strong);
   color: var(--fg);
 }
 .search-options-row .has-sliding-pill .is-selected {

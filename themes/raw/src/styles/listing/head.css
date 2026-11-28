@@ -12,12 +12,12 @@ main.container {
 #listing-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "h h" "t b" "l l" "n n";
+  grid-template-areas: "title title" "tools actions" "list list" "no-matches no-matches";
   align-items: center;
   min-width: 0;
 }
 #listing-card h1 {
-  grid-area: h;
+  grid-area: title;
   position: relative;
   margin: 0;
   min-width: 0;
@@ -30,7 +30,7 @@ main.container {
   white-space: nowrap;
 }
 #listing-actions {
-  grid-area: b;
+  grid-area: actions;
   display: flex;
   gap: 2px;
   margin-left: 8px;
@@ -52,7 +52,7 @@ main.container {
   color: var(--fg);
 }
 #listing-tools {
-  grid-area: t;
+  grid-area: tools;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -71,7 +71,7 @@ main.container {
 }
 #listing-filter:focus-within {
   box-shadow:
-    var(--lgshadow),
+    var(--glass-shadow),
     0 0 0 3px var(--accent-soft);
 }
 #listing-filter-input {
@@ -108,11 +108,11 @@ main.container {
   color: var(--muted);
 }
 #listing-view-switch button.is-selected {
-  background: var(--hover-2);
+  background: var(--hover-strong);
   color: var(--fg);
 }
-#nm {
-  grid-area: n;
+#listing-no-matches {
+  grid-area: no-matches;
   margin: 0;
   padding: 40px 12px;
   text-align: center;
@@ -198,7 +198,7 @@ main.container {
 }
 #crumbs-fold-menu .dropdown :is(a, .menu-item-static) {
   position: relative;
-  padding-left: calc(10px + var(--d) * var(--ind, 16px));
+  padding-left: calc(10px + var(--depth) * var(--indent-step, 16px));
   color: var(--muted);
 }
 #crumbs-fold-menu .dropdown a:hover {
@@ -209,14 +209,14 @@ main.container {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#crumbs-fold-menu .dropdown :is(a, .menu-item-static):not([style*="--d:0"])::before {
+#crumbs-fold-menu .dropdown :is(a, .menu-item-static):not([style*="--depth:0"])::before {
   content: "";
   position: absolute;
-  left: calc(var(--d) * var(--ind, 16px) + 1px);
+  left: calc(var(--depth) * var(--indent-step, 16px) + 1px);
   top: 0;
   height: 50%;
   width: 6px;
-  border: solid var(--hover-2);
+  border: solid var(--hover-strong);
   border-width: 0 0 1.5px 1.5px;
   border-radius: 0 0 0 5px;
 }
@@ -270,7 +270,7 @@ main.container {
   color: var(--muted);
 }
 .version-menu:hover {
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }
 .version-menu-chevron svg {
   width: 14px;

@@ -162,7 +162,7 @@
     font-size: 15px;
   }
   #listing-card {
-    grid-template-areas: "h" "t" "l" "n";
+    grid-template-areas: "title" "tools" "list" "no-matches";
     grid-template-columns: minmax(0, 1fr);
   }
   #listing-actions {
@@ -199,7 +199,7 @@
     gap: 16px 10px;
   }
   .home #listing-card {
-    grid-template-areas: "h" "l" "n";
+    grid-template-areas: "title" "list" "no-matches";
   }
   #home-channels {
     grid-template-columns: minmax(0, 1fr);
@@ -290,10 +290,10 @@
     margin-bottom: 4px;
   }
   html:not(.dark) main.container {
-    --st: -20px;
+    --sheet-top: -20px;
   }
   html.home:not(.dark) main.container {
-    --st: 60px;
+    --sheet-top: 60px;
     margin-top: -44px;
   }
   html:not(.dark) main.container::before {

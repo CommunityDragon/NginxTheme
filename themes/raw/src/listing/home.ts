@@ -95,13 +95,13 @@ export function initHome(h1: HTMLElement) {
   const earlierSeasons = document.createElement('section')
   earlierSeasons.id = 'home-earlier-seasons'
   // Each entry shows the year, the season, the range of its patches (oldest – newest) and how
-  // many there are; opened, it lists the patches as links, numbered by --i (for the CSS).
+  // many there are; opened, it lists the patches as links, numbered by --patch-index (for the CSS).
   earlierSeasons.innerHTML =
     '<h3>Earlier seasons</h3><ol class="home-timeline">' +
     [...patchesBySeason]
       .map(
         ([earlierSeason, patches]) =>
-          `<li><details><summary><b>${earlierSeason + 2010}</b><span class="home-season-name">Season ${earlierSeason}</span><span class="home-season-range">${patches.at(-1)} – ${patches[0]}</span><span class="home-season-count">${patches.length} patches</span>${chevronIcon}</summary><div class="home-patch-grid">${patches.map((patch, index) => `<a href="${patch}/" style="--i:${index}">${patch}</a>`).join('')}</div></details></li>`,
+          `<li><details><summary><b>${earlierSeason + 2010}</b><span class="home-season-name">Season ${earlierSeason}</span><span class="home-season-range">${patches.at(-1)} – ${patches[0]}</span><span class="home-season-count">${patches.length} patches</span>${chevronIcon}</summary><div class="home-patch-grid">${patches.map((patch, index) => `<a href="${patch}/" style="--patch-index:${index}">${patch}</a>`).join('')}</div></details></li>`,
       )
       .join('') +
     '</ol>'

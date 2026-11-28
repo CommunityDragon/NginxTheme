@@ -56,15 +56,15 @@ export function setRegex(enabled: boolean, searchNow = true) {
 
 /**
  * Moves each pill group's sliding highlight under its selected pill, through the CSS variables
- * --ix (left edge) and --iw (width). The class "has-sliding-pill" shows the highlight once it has a position.
+ * --pill-left (left edge) and --pill-width (width). The class "has-sliding-pill" shows the highlight once it has a position.
  * A group that isn't laid out yet (hidden, so its pill has no width) is skipped.
  */
 export function moveSlidingHighlights() {
   for (const group of $$('.search-scope,.search-patch')) {
     const selected = group.querySelector<HTMLElement>('.is-selected')
     if (!selected?.offsetWidth) continue
-    group.style.setProperty('--ix', `${selected.offsetLeft}px`)
-    group.style.setProperty('--iw', `${selected.offsetWidth}px`)
+    group.style.setProperty('--pill-left', `${selected.offsetLeft}px`)
+    group.style.setProperty('--pill-width', `${selected.offsetWidth}px`)
     group.classList.add('has-sliding-pill')
   }
 }

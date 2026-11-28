@@ -1,16 +1,16 @@
 /* frosted glass (v5's .lg): searches and the folder filter */
 .glass-field {
-  background: var(--lg);
+  background: var(--glass);
   -webkit-backdrop-filter: blur(20px) saturate(1.2);
   backdrop-filter: blur(20px) saturate(1.2);
-  box-shadow: var(--lgshadow);
+  box-shadow: var(--glass-shadow);
 }
 button.glass-field:hover {
-  background: var(--lg-h);
+  background: var(--glass-hover);
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass-field {
-    background: var(--elev);
+    background: var(--elevated);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }

@@ -62,7 +62,7 @@
     border-radius: 8px;
   }
   #listing-view-switch button.is-selected::before {
-    background: var(--hover-2);
+    background: var(--hover-strong);
   }
   html:not(.dark) #listing-view-switch button.is-selected::before {
     background: #fff;
@@ -147,7 +147,7 @@
     padding: 8px 0;
     margin: -8px 0;
   }
-  .footer-buttons :is(.support-button, .btn) {
+  .footer-buttons :is(.support-button, .secondary-button) {
     height: 44px;
     padding: 0 18px;
   }

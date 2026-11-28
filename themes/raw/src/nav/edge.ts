@@ -9,7 +9,7 @@
 // The fix: the nav bar hangs from the bottom of the layout viewport (#nav-edge-sticky, styles/nav/bar.css), so
 // as Safari's toolbar shrinks, that bottom moves down by as much as Safari draws the bar too high,
 // with no script involved. What is left for this module is to tell #nav-edge-sticky how far down to move
-// (--k): min(G, drawnTooHighBy + toolbarExtent). toolbarExtent is how far Safari's toolbar is out
+// (--toolbar-offset): min(G, drawnTooHighBy + toolbarExtent). toolbarExtent is how far Safari's toolbar is out
 // (100lvh - innerHeight). drawnTooHighBy is how far Safari draws fixed boxes too high, worked out
 // from the scroll alone (visualViewport.offsetTop doesn't measure it). Once two scroll steps go the
 // same way it is led by one more step, since what is set here reaches the screen a frame or more
@@ -33,7 +33,7 @@ export function initEdge() {
     // toolbars are in place.
     let largeViewportHeight = 0
     let drawnTooHighBy = 0 // how far Safari draws fixed boxes too high, px
-    let appliedOffset = 0 // the --k that #nav-edge-sticky has now
+    let appliedOffset = 0 // the --toolbar-offset that #nav-edge-sticky has now
     // The state at the previous look:
     let lastScrollY = scrollY // the scroll position,
     let lastGap = 0 // the gap between the layout and the visual viewport,
@@ -64,7 +64,7 @@ export function initEdge() {
       } catch {}
     }
 
-    /** Looks at the viewport and the scroll, and sets --k on #nav-edge-sticky if it should change. */
+    /** Looks at the viewport and the scroll, and sets --toolbar-offset on #nav-edge-sticky if it should change. */
     const updateOffset = () => {
       const now = performance.now()
       const framesSinceLook = (now - lastLookTime) / FRAME_MS
@@ -131,7 +131,7 @@ export function initEdge() {
       lastLookTime = now
       if (offset !== appliedOffset) {
         appliedOffset = offset
-        navOuter.style.setProperty('--k', offset + 'px')
+        navOuter.style.setProperty('--toolbar-offset', offset + 'px')
       }
     }
 

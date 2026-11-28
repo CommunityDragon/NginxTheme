@@ -382,7 +382,7 @@ html:not(.dark) .result-list {
 .result-list .result-empty code {
   padding: 2px 6px;
   border-radius: 6px;
-  background: var(--hover-2);
+  background: var(--hover-strong);
   color: var(--fg);
   font: 13px var(--mono);
 }

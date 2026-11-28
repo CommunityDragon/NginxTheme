@@ -202,7 +202,7 @@
     background: var(--surface);
   }
   .phone-menu-projects a.is-selected svg {
-    background: var(--hover-2);
+    background: var(--hover-strong);
   }
   :is(.phone-menu-links, .phone-menu-page) :is(a, button) {
     display: flex;
@@ -252,7 +252,7 @@
       color 0.2s;
   }
   .phone-menu-theme [aria-pressed="true"] {
-    background: var(--hover-2);
+    background: var(--hover-strong);
     color: var(--fg);
   }
   .phone-menu-footer .support-button {
@@ -274,7 +274,7 @@
     .phone-menu-page :is(a, button)
   ):active,
   .phone-menu-games a:active {
-    background: var(--hover-2);
+    background: var(--hover-strong);
   }
 }
 /* iPhone Safari 26 (html.edge): the page keeps its native scroll (html overflow stays visible).

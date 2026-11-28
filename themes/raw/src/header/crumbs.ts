@@ -102,10 +102,10 @@ export function initCrumbs() {
     }
     h1.classList.remove('is-measuring')
 
-    // The menu lists the folded folders, each indented one step more than the one before (--d is
-    // the depth, --ind the step: tighter when there are many).
+    // The menu lists the folded folders, each indented one step (--indent-step) more than the one
+    // before it (--depth). The step is tighter when there are many.
     ;(foldMenu.lastChild as HTMLElement).style.setProperty(
-      '--ind',
+      '--indent-step',
       hiddenCount > 5 ? '10px' : '16px',
     )
     ;(foldMenu.lastChild as Element).innerHTML =
@@ -113,13 +113,13 @@ export function initCrumbs() {
         .slice(0, hiddenCount)
         .map(
           (folder, depth) =>
-            `<a role="menuitem" href="${(folder.lastChild as Element).getAttribute('href')}" style="--d:${depth}"><i class="file-icon file-icon-folder"></i><span>${(folder.lastChild as Element).innerHTML}</span></a>`,
+            `<a role="menuitem" href="${(folder.lastChild as Element).getAttribute('href')}" style="--depth:${depth}"><i class="file-icon file-icon-folder"></i><span>${(folder.lastChild as Element).innerHTML}</span></a>`,
         )
         .join('') +
       // Touch has no title tooltip, so a current folder that is cut off is spelled out at the end
       // of the menu.
       (currentFolder && currentFolder.scrollWidth > currentFolder.clientWidth
-        ? `<span class="menu-item-static" style="--d:${hiddenCount}"><i class="file-icon file-icon-folder"></i><span>${currentFolder.innerHTML}</span></span>`
+        ? `<span class="menu-item-static" style="--depth:${hiddenCount}"><i class="file-icon file-icon-folder"></i><span>${currentFolder.innerHTML}</span></span>`
         : '')
     closeMenu()
   }

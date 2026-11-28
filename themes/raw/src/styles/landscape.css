@@ -34,10 +34,10 @@
     margin-top: 0;
   }
   html:not(.dark) main.container {
-    --st: -4px;
+    --sheet-top: -4px;
   }
   html:not(.home) #listing-card {
-    grid-template-areas: "h t b" "l l l" "n n n";
+    grid-template-areas: "title tools actions" "list list list" "no-matches no-matches no-matches";
     grid-template-columns: minmax(0, 1fr) auto auto;
   }
   html:not(.home) #listing-tools {

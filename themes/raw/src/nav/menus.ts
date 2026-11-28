@@ -9,7 +9,7 @@
 //   is-menu-first-open     on the positioner  } the first open grows out of the button
 //   is-menu-button-scale   on the panel       }
 //   is-menu-closing        on the panel         plays the panel closing
-//   is-menu-slide-in       on a menu            holds it at its slide-in start (offset by --nx)
+//   is-menu-slide-in       on a menu            holds it at its slide-in start (offset by --slide-from)
 //   is-menu-slide-out      on a menu            slides it out
 import { $ } from '../lib/dom.ts'
 import { navBar } from '../lib/context.ts'
@@ -71,8 +71,8 @@ export function initMenus() {
       // other way.
       const previousMenu = menuPanels[openIndex]
       const movingRight = index > openIndex
-      menu.style.setProperty('--nx', movingRight ? '50%' : '-50%')
-      previousMenu.style.setProperty('--nx', movingRight ? '-50%' : '50%')
+      menu.style.setProperty('--slide-from', movingRight ? '50%' : '-50%')
+      previousMenu.style.setProperty('--slide-from', movingRight ? '-50%' : '50%')
       menu.classList.add('is-menu-slide-in')
       void panel.offsetWidth // force a layout, so the slide starts from the is-menu-slide-in position
       positionPanel(index)

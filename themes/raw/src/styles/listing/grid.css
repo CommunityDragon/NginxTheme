@@ -15,20 +15,20 @@
 }
 /* tiles off screen skip style, layout and paint, as list rows do (a folder of 5,000 icons); the 4px
    of padding keeps the hover ring and the focus outline inside the paint clip. The grid's rows are
-   all the height of a tile on screen (listing/view.ts sets --th on tbody): sized from each of
+   all the height of a tile on screen (listing/view.ts sets --tile-height on tbody): sized from each of
    thousands of tiles, they were laid out again for every screenful a scroll brought in. A file's
    tile is the tallest (a folder has no size line); listing/view.ts measures one that is always
-   laid out (.is-measured-row). --th is not inherited, so setting it restyles tbody alone, not every tile in it.
+   laid out (.is-measured-row). --tile-height is not inherited, so setting it restyles tbody alone, not every tile in it.
    A tile stays a grid box, as a list row is: Safari rebuilt rows whose display changed (block here,
    grid there) and left the rebuilt ones on screen skipped, blank tiles one row high, after a switch
    from the list. */
-@property --th {
+@property --tile-height {
   syntax: "<length>";
   inherits: false;
   initial-value: 180px;
 }
 #list.is-grid:not(.home-tiles) tbody {
-  grid-auto-rows: var(--th, 180px);
+  grid-auto-rows: var(--tile-height, 180px);
 }
 #list.is-grid:not(.home-tiles) tbody tr {
   display: grid;
@@ -127,7 +127,7 @@
   object-fit: cover;
 }
 #list.is-grid i.file-icon {
-  --s: 30%;
+  --icon-size: 30%;
 }
 #list.is-grid i.file-icon-folder::after {
   inset: 0;

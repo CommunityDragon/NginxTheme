@@ -28,7 +28,7 @@ html:not(.home) #list:not(.is-grid) thead::before {
   left: -14px;
   right: -14px;
   bottom: 100%;
-  height: calc(60px + var(--over, 0px));
+  height: calc(60px + var(--overscan, 0px));
   background: inherit;
   pointer-events: none;
   opacity: 0;

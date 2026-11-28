@@ -30,7 +30,7 @@
   border-radius: 16px;
   color: var(--fg);
   font-size: 14px;
-  background: var(--elev);
+  background: var(--elevated);
   box-shadow: var(--shadow), var(--edge);
 }
 .dropdown :is(a, .menu-item-static) {
@@ -43,7 +43,7 @@
 }
 .dropdown a:hover,
 .dropdown a.is-selected {
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }
 .dropdown .menu-item-text {
   display: flex;
@@ -65,10 +65,10 @@
 .nav-menu-positioner {
   position: fixed;
   z-index: 60;
-  --nmz: cubic-bezier(0.22, 1, 0.36, 1);
+  --menu-ease: cubic-bezier(0.22, 1, 0.36, 1);
   transition:
-    left 0.35s var(--nmz),
-    top 0.35s var(--nmz);
+    left 0.35s var(--menu-ease),
+    top 0.35s var(--menu-ease);
 }
 .nav-menu-positioner::before {
   content: "";
@@ -84,13 +84,13 @@
   border-radius: 16px;
   color: var(--fg);
   font-size: 14px;
-  background: var(--elev);
+  background: var(--elevated);
   box-shadow: var(--shadow), var(--edge);
   transition:
-    opacity 0.35s var(--nmz),
-    transform 0.35s var(--nmz),
-    width 0.35s var(--nmz),
-    height 0.35s var(--nmz);
+    opacity 0.35s var(--menu-ease),
+    transform 0.35s var(--menu-ease),
+    width 0.35s var(--menu-ease),
+    height 0.35s var(--menu-ease);
 }
 .nav-menu-panel.is-menu-button-scale,
 .nav-menu-panel.is-menu-closing {
@@ -116,8 +116,8 @@
   background: none;
   box-shadow: none;
   transition:
-    opacity 0.35s var(--nmz),
-    transform 0.35s var(--nmz);
+    opacity 0.35s var(--menu-ease),
+    transform 0.35s var(--menu-ease);
 }
 .nav-menu-panel .dropdown[hidden] {
   display: none;
@@ -125,7 +125,7 @@
 .nav-menu-panel .dropdown.is-menu-slide-in,
 .nav-menu-panel .dropdown.is-menu-slide-out {
   opacity: 0;
-  transform: translate(var(--nx));
+  transform: translate(var(--slide-from));
 }
 .nav-menu-panel .dropdown.is-menu-slide-out {
   pointer-events: none;

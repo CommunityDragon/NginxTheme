@@ -29,7 +29,7 @@ export function showAnswer(answer: SearchAnswer) {
     showEmptyMessage(
       `Nothing in <b>${scopeHtml.replace(/\//g, '/<wbr>')}</b> matches <code>${escapeHtml(state.answer.query)}</code>.`,
       isFolderScope()
-        ? '<button type="button" class="btn results-search-global">Search the whole patch</button>'
+        ? '<button type="button" class="secondary-button results-search-global">Search the whole patch</button>'
         : '',
     )
   } else {

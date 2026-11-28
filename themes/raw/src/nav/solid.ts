@@ -2,7 +2,7 @@
 // - blur ("blur") as soon as anything has scrolled under it;
 // - the mini search ("ms") once the hero search is behind it;
 // - the page's colours ("solid") once the page itself, not the art above it, is behind it.
-// In light mode the page is a sheet whose top edge sits --st above <main>.
+// In light mode the page is a sheet whose top edge sits --sheet-top above <main>.
 import { $ } from '../lib/dom.ts'
 import { navBar, rootElement } from '../lib/context.ts'
 
@@ -17,7 +17,7 @@ export const updateNavLooks = () => {
   const navHeight = navBar.offsetHeight
   const sheetTop =
     pageSheet.getBoundingClientRect().top +
-    (parseFloat(getComputedStyle(pageSheet).getPropertyValue('--st')) || 0)
+    (parseFloat(getComputedStyle(pageSheet).getPropertyValue('--sheet-top')) || 0)
 
   // The open phone menu scrolls under the bar too: it keeps the blur (never a tint).
   navBar.classList.toggle(
