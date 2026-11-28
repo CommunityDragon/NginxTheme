@@ -3,7 +3,6 @@
 // headers, filter, list/grid view, theme toggle, and lazy-loads search on first
 // use. No framework. Rows are enhanced in chunks so 10k-entry folders don't block.
 import { esc, icon, label, THUMB } from './icons.js'
-import './style.css' // inlined into the header by the build, not loaded from here
 
 const $ = s => document.querySelector(s)
 const dec = s => {

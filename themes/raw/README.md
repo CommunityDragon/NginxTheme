@@ -17,7 +17,8 @@ markup and `?C=&O=` sorting, built from raw's live `/json/` listing and wrapped 
 local `dist/nginx-before.html` and `dist/nginx-after.html`. Every other request (files,
 `/t/` thumbnails, `/json/`, search indexes) is proxied to raw. The dev server runs
 Vite's build in watch mode, so saving anything in `src/` or `assets/` rebuilds `dist/`
-and reloads open pages. A file newly added to `assets/` is picked up after a restart.
+and reloads open pages. A file newly added to `assets/` is picked up the next time the
+file that references it is saved.
 Dev rebuilds don't empty `dist/`, so old hashed files pile up in `dist/r/` until the
 next `npm run build`.
 
@@ -27,15 +28,14 @@ Set `RAW=https://…` to proxy a different host.
 
 | File | What it is |
 | --- | --- |
-| `src/nginx-before.html` | Everything up to the `<h1>` that fancyindex opens. Head, nav, hero, sidebar, card toolbar. |
-| `src/nginx-after.html` | Everything after fancyindex's `</table>`. Footer. |
+| `index.html` | The whole page: head, nav, hero, card toolbar and footer. fancyindex writes the path and the table where `<h1>{{index}}</h1>` is; the build cuts the page there into `nginx-before.html` and `nginx-after.html`. |
 | `src/style.css` | All page styling, inlined into the header. It styles the raw fancyindex table, so the page looks right before JS runs. |
 | `src/head.js` | Tiny theme bootstrap (dark/light) that runs before first paint. |
 | `src/page.js` | Inlined at the end. Covers crumbs, patch switcher, icons and thumbnails, relative dates, filter, list/grid view and keyboard shortcuts. |
 | `src/search.js`, `src/search.css` | The search dialog, loaded with `import()` the first time you hover or open search. |
 | `src/worker.js`, `src/core.js` | Search worker. Downloads `/<patch>/cdragon/files.exported.txt` once, caches it in IndexedDB (ETag-revalidated) and matches off the main thread. |
-| `assets/` | Images and fonts. In `src/` (CSS `url()` and the two HTML files), refer to one by the URL it is deployed under, `/.theme/r/<name>`. The build swaps in the hashed name. Only referenced files are emitted, so `inter.woff2`, which nothing uses at the moment, is left out. |
-| `vite.config.js` | The build. Vite bundles `page.js`, the search chunk and the worker. A small plugin then inlines `head.js`, `style.css` and `page.js` into the two HTML files and hashes the assets they reference. |
+| `assets/` | Images and fonts. In `index.html` and the CSS, refer to one as `/assets/<name>`. The build swaps in the hashed URL it is deployed under, `/.theme/r/<name>.<hash>.<ext>`. Only referenced files are emitted, so `inter.woff2`, which nothing uses at the moment, is left out. |
+| `vite.config.ts` | The build. Vite builds `index.html` (`page.js`, the search chunk, the worker and the assets); the plugins in [`tooling/vite/`](../../tooling/vite/) inline `head.js`, `style.css` and `page.js`, cut the page at the listing slot and check the result. |
 | `size.mjs` | The size report that `npm run build` prints. |
 | `bench/` | `npm run bench -- path/to/files.exported.txt` measures search speed against a real file list. |
 
@@ -59,7 +59,8 @@ dist/r/*                 -> /.theme/r/*  (search.<hash>.js, worker.<hash>.js, <a
 ```
 
 The header and footer inline `head.js`, `style.css` and `page.js`. Everything they
-load comes from `/.theme/r/` by absolute URL.
+load comes from `/.theme/r/` by absolute URL. The build fails if either page keeps a
+`/src/` or `/assets/` URL, a placeholder, or a file it references that the build lacks.
 
 A push to `master` deploys it, together with explore (see the [root README](../../README.md#deploy)).
 CI builds `dist/` from a clean checkout, and [`deploy/install-theme.sh`](../../deploy/install-theme.sh)
