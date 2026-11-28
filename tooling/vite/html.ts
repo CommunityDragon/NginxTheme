@@ -16,12 +16,23 @@ export function outsideCode(html: string, edit: (html: string) => string): strin
   return edit(masked).replace(/\0(\d+)\0/g, (_, i: string) => bodies[+i])
 }
 
+// A start tag, with quoted attribute values kept whole (a value may hold ">").
+const START_TAG = /<[a-zA-Z](?:[^>"']|"[^"]*"|'[^']*')*>/g
+// Inside a start tag: a quoted value (kept as it is), or a line break with the spaces around it.
+const QUOTED_OR_LINE_BREAK = /("[^"]*"|'[^']*')|\s*\n\s*/g
+
 /**
  * Drops comments and the line breaks between tags, as the hand-written pages had none. A space
- * between two tags on one line stays, since it is visible text.
+ * between two tags on one line stays, since it is visible text. A tag written over several lines
+ * (one attribute per line) is joined back onto one, with one space between its attributes.
  */
 export function collapse(html: string): string {
-  return outsideCode(html, s => s.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s*\n\s*</g, '><')).trim()
+  return outsideCode(html, page =>
+    page
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/>\s*\n\s*</g, '><')
+      .replace(START_TAG, tag => tag.replace(QUOTED_OR_LINE_BREAK, (_lineBreak, quoted?: string) => quoted ?? ' ')),
+  ).trim()
 }
 
 /**

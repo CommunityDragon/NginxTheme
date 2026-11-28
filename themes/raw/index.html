@@ -1,66 +1,466 @@
 <!doctype html>
+<!--
+  The page around every folder listing on raw.communitydragon.org. The build (vite.config.ts,
+  tooling/vite/nginx-pages.ts) inlines the CSS and the page code, then cuts the page in two at
+  {{index}} below: everything up to that <h1> becomes nginx-before.html, everything from
+  #listing-no-matches on becomes nginx-after.html, and nginx's fancyindex writes the folder's path,
+  the </h1> and the file table (#list) in between. Comments and the line breaks between tags do not
+  survive the build (tooling/vite/html.ts: collapse).
+-->
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>RAW - League of Legends game files - CommunityDragon</title>
-<meta name="description" content="Every League of Legends file from every patch since 2017, unpacked from the game client, converted to open formats and linkable.">
-<meta name="robots" content="max-image-preview:large">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#000" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="apple-touch-icon" href="/assets/touch.png">
-<meta property="og:site_name" content="CommunityDragon">
-<meta property="og:type" content="website">
-<meta property="og:title" content="RAW - League of Legends game files - CommunityDragon">
-<meta property="og:description" content="Every League of Legends file from every patch since 2017, unpacked from the game client, converted to open formats and linkable.">
-<meta property="og:image" content="/assets/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="CommunityDragon RAW">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/assets/hero.avif" as="image" fetchpriority="high">
-<script data-inline="src/boot/no-flash.ts"></script>
-<link rel="stylesheet" href="/src/styles/index.css">
-<script defer src="https://umami.communitydragon.org/script.js" data-website-id="1d941026-1e41-4f5c-8f01-c6d750b924bb"></script>
+  <!--
+    What every folder shares; seo/meta.ts gives each folder its own title, description and canonical
+    URL once the page code runs. The charset must stay in the first 1024 bytes.
+  -->
+  <meta charset="utf-8">
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>RAW - League of Legends game files - CommunityDragon</title>
+  <meta
+    name="description"
+    content="Every League of Legends file from every patch since 2017, unpacked from the game client, converted to open formats and linkable.">
+  <meta name="robots" content="max-image-preview:large">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="/assets/touch.png">
+  <!-- The link preview (Open Graph). The build makes og:image an absolute URL. -->
+  <meta property="og:site_name" content="CommunityDragon">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RAW - League of Legends game files - CommunityDragon">
+  <meta
+    property="og:description"
+    content="Every League of Legends file from every patch since 2017, unpacked from the game client, converted to open formats and linkable.">
+  <meta property="og:image" content="/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CommunityDragon RAW">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- The hero's art (styles/hero/), fetched before the CSS asks for it. -->
+  <link rel="preload" href="/assets/hero.avif" as="image" fetchpriority="high">
+  <!--
+    The boot script, inlined by the build (tooling/vite/inline-script.ts). It puts the classes the
+    first paint depends on (theme, home page, platform) on <html>, so nothing flashes.
+  -->
+  <script data-inline="src/boot/no-flash.ts"></script>
+  <!-- All the CSS (src/styles/index.css), inlined as one <style> by the build. -->
+  <link rel="stylesheet" href="/src/styles/index.css">
+  <!-- Analytics (Umami, self-hosted). -->
+  <script
+    defer
+    src="https://umami.communitydragon.org/script.js"
+    data-website-id="1d941026-1e41-4f5c-8f01-c6d750b924bb"></script>
 </head>
 <body>
-<div id="nav-edge-outer"><div id="nav-edge-sticky"><div id="nav-edge-inner"><header id="nav"><div class="container">
-<a class="nav-logo" href="/" aria-label="CommunityDragon RAW"><img class="logo-white" src="/assets/logo-w.webp" width="30" height="30" alt=""><img class="logo-color" src="/assets/logo-c.webp" width="30" height="30" decoding="async" alt=""></a>
-<button class="nav-game-button" id="nav-games-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="nav-games-menu"><img class="game-icon" src="/assets/g-lol.webp" width="26" height="26" alt=""><span class="nav-game-name-full">League of Legends</span><span class="nav-game-name-short">LoL</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><span class="nav-separator"></span>
-<button class="nav-menu-button" id="nav-projects-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="nav-projects-menu">Projects<svg class="nav-burger-icon" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
-<button class="nav-menu-button" id="nav-links-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="nav-links-menu">Links<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
-<i class="nav-spacer"></i>
-<div id="nav-search"><label id="nav-search-box" class="mini-search glass-field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="nav-search-input" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search files" aria-controls="search-results" placeholder="Search in latest"><span class="nav-search-placeholder" aria-hidden="true">Search in <b>latest</b></span><kbd class="kbd-hint"><span class="kbd-hint-ctrl">Ctrl </span><span class="kbd-hint-cmd">⌘</span>K</kbd><button id="nav-search-close" type="button" aria-label="Close search"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><i class="search-progress"></i></label><div id="nav-search-options" class="dropdown"></div></div>
-<button id="nav-theme-toggle" class="icon-button" type="button" aria-label="Toggle theme"><svg class="theme-icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="theme-icon-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
-<a class="support-button" href="https://www.patreon.com/communitydragon" target="_blank" rel="noopener">Support us</a>
-</div>
-</header></div></div></div>
-<div class="nav-menu-positioner" hidden><div class="nav-menu-panel glass"><div id="nav-games-menu" class="dropdown" hidden><a href="/" class="is-selected" aria-current="page"><img class="game-icon" src="/assets/g-lol.webp" width="34" height="34" alt=""><span class="menu-item-text">League of Legends<small id="game-menu-lol-versions" class="game-versions"><span>Latest</span> · <span>PBE</span></small></span></a><a href="https://explore.communitydragon.org/tft/latest/"><img class="game-icon" src="/assets/g-tft.webp" width="34" height="34" alt=""><span class="menu-item-text">Teamfight Tactics<small>Live</small></span></a><a href="https://explore.communitydragon.org/val/latest/"><img class="game-icon" src="/assets/g-val.webp" width="34" height="34" alt=""><span class="menu-item-text">VALORANT<small>Live</small></span></a><a href="https://explore.communitydragon.org/2xko/latest/"><img class="game-icon" src="/assets/g-2xko.webp" width="34" height="34" alt=""><span class="menu-item-text">2XKO<small>Live</small></span></a><a href="https://explore.communitydragon.org/?game=lor"><img class="game-icon" src="/assets/g-lor.webp" width="34" height="34" alt=""><span class="menu-item-text">Legends of Runeterra<small>Coming soon</small></span></a></div><div id="nav-projects-menu" class="dropdown" hidden><a href="/" class="is-selected"><svg viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg><span class="menu-item-text">RAW<small>All raw assets extracted from League of Legends LCU and game client</small></span></a><a href="https://cdn.communitydragon.org"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg><span class="menu-item-text">CDN<small>A custom CDN to serve static data simplifying accessing Riot's assets</small></span></a><a href="https://universe.communitydragon.org/events"><svg viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span class="menu-item-text">Universe<small>Riot's event pages and assets, archived by year</small></span></a><a href="/binviewer/"><svg viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg><span class="menu-item-text">.BIN Viewer<small>A tool to find, view, and decrypt Riot's .bin files</small></span></a><a href="https://github.com/communitydragon/cdtb"><svg viewBox="0 0 24 24"><rect x="14" y="14" width="4" height="6" rx="2"/><rect x="6" y="4" width="4" height="6" rx="2"/><path d="M6 20h4M14 10h4M6 14h2v6M14 4h2v6"/></svg><span class="menu-item-text">CDTB<small>A toolbox to work with game files and export files from Riot Games</small></span></a><a href="https://github.com/CommunityDragon/Data"><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg><span class="menu-item-text">Hashes<small>A repository containing all known file hashes from Riot Games</small></span></a></div><div id="nav-links-menu" class="dropdown" hidden><a href="https://github.com/communitydragon/docs/blob/master/assets.md"><svg viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg><span class="menu-item-text">Docs<small>Documentation surrounding the Riot's game data and related tools</small></span></a><a href="https://github.com/communitydragon"><svg viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="menu-item-text">GitHub<small>Our GitHub page containing all our repo's and tools</small></span></a><a href="https://blog.communitydragon.org"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg><span class="menu-item-text">Blog<small>Our blog page regarding updates to CommunityDragon</small></span></a><a href="https://discord.gg/rZQwuek"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span class="menu-item-text">Discord<small>Our Community's Discord group. Feel free to join for discussions and questions</small></span></a><a href="https://github.com/communitydragon/awesome-league"><svg viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg><span class="menu-item-text">Awesome List<small>A list of things that work with the League of Legends APIs</small></span></a><a href="https://www.patreon.com/communitydragon" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span class="menu-item-text">Patreon<small>Our Patreon in case you want to support us. Any help is appreciated</small></span></a></div></div></div>
-<div id="page-scroll">
-<section id="hero"><div class="container container-narrow">
-<div class="brand"><i class="logo-mark"></i><div><h2>Hoarding data from <br>Riot Games since&nbsp;2017</h2><p>Every League of Legends file from every patch, unpacked, converted and linkable.</p></div></div>
-<div id="hero-search"><label id="hero-search-box" class="glass-field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="hero-search-input" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search files" aria-controls="search-results" placeholder="Search in latest"><button id="hero-search-clear" type="button" aria-label="Clear search" title="Clear (Esc)" hidden><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><kbd class="kbd-hint"><span class="kbd-hint-ctrl">Ctrl </span><span class="kbd-hint-cmd">⌘</span>K</kbd><i class="search-progress"></i></label><div class="hero-search-options"><div class="search-options-row"><span class="search-scope"><button type="button" data-scope="folder" class="is-selected" title="This folder and its subfolders (Alt L)">Current folder</button><button type="button" data-scope="patch" title="The whole patch (Alt L)">Global</button></span><span class="search-patch"><button type="button" data-patch="latest">latest</button><button type="button" data-patch="pbe">pbe</button></span><button type="button" class="search-regex" title="Regular expression (Alt R)" aria-pressed="false">.*</button><span class="hero-search-key-hints"><kbd>↵</kbd>search<kbd>esc</kbd>clear</span></div></div></div></div>
-</section>
-<main class="container container-narrow">
-<section id="search-results" hidden></section>
-<div id="listing-card">
-<div id="listing-actions"><a id="listing-json-link" class="toolbar-button" href="/json/" title="This folder as JSON"><svg viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1m8-18h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1"/></svg><span>JSON</span></a><button id="listing-copy-url" class="toolbar-button" type="button"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>Copy URL</span></button></div>
-<div id="listing-tools"><label id="listing-filter" class="glass-field"><svg viewBox="0 0 24 24"><path d="M3 5h18M6 12h12m-8 7h4"/></svg><input id="listing-filter-input" aria-label="Filter this folder" placeholder="Filter this folder" autocomplete="off" spellcheck="false"></label><span id="listing-count"></span><span id="listing-view-switch"><button type="button" data-view="list" aria-label="List view" title="List"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></button><button type="button" data-view="grid" aria-label="Grid view" title="Grid"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></button></span></div>
-<h1>{{index}}</h1>
-<p id="listing-no-matches" hidden>Nothing here matches that filter.</p>
-</div></main>
-<footer class="site-footer">
-<div class="container container-narrow footer-grid">
-<div class="footer-brand"><a href="/" class="footer-logo"><img class="logo-white" src="/assets/logo-w.webp" width="28" height="28" loading="lazy" alt=""><img class="logo-color" src="/assets/logo-c.webp" width="28" height="28" loading="lazy" alt=""><b>CommunityDragon</b></a><p>Files from Riot's games, unpacked and linkable since 2017. Built and kept running by volunteers.</p><div class="footer-buttons"><a class="support-button" href="https://www.patreon.com/communitydragon" target="_blank" rel="noopener">Support us</a><a class="secondary-button" href="https://discord.gg/rZQwuek">Join the Discord</a></div></div>
-<nav class="footer-column" aria-label="Games"><b>Games</b><a href="/"><img class="game-icon" src="/assets/g-lol.webp" width="20" height="20" loading="lazy" alt=""><span>League of Legends</span></a><a href="https://explore.communitydragon.org/tft/latest/"><img class="game-icon" src="/assets/g-tft.webp" width="20" height="20" loading="lazy" alt=""><span>Teamfight Tactics</span></a><a href="https://explore.communitydragon.org/val/latest/"><img class="game-icon" src="/assets/g-val.webp" width="20" height="20" loading="lazy" alt=""><span>VALORANT</span></a><a href="https://explore.communitydragon.org/2xko/latest/"><img class="game-icon" src="/assets/g-2xko.webp" width="20" height="20" loading="lazy" alt=""><span>2XKO</span></a><a href="https://explore.communitydragon.org/?game=lor"><img class="game-icon" src="/assets/g-lor.webp" width="20" height="20" loading="lazy" alt=""><span>Legends of Runeterra</span><small>Coming soon</small></a></nav>
-<nav class="footer-column" aria-label="Tools"><b>Tools</b><a href="/binviewer/">BIN viewer</a><a href="https://cdn.communitydragon.org">CDN</a><a href="https://github.com/communitydragon/docs/blob/master/assets.md">Docs</a><a href="https://github.com/CommunityDragon/Data">Hashes</a></nav>
-<nav class="footer-column" aria-label="Community"><b>Community</b><a href="https://github.com/communitydragon">GitHub</a><a href="https://discord.gg/rZQwuek">Discord</a><a href="https://www.patreon.com/communitydragon">Patreon</a><a href="https://blog.communitydragon.org">Blog</a></nav>
-</div>
-<div class="container container-narrow footer-legal"><span>CommunityDragon was created under Riot Games' <a href="https://www.riotgames.com/en/legal">"Legal Jibber Jabber"</a> policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</span></div>
-</footer>
-</div>
-<script type="module" src="/src/main.ts"></script>
+  <!--
+    The nav bar. The three #nav-edge-* wrappers are only for an iPhone Safari bug: they let the bar
+    hang from the bottom of the viewport instead of the top (nav/edge.ts, styles/nav/bar.css).
+  -->
+  <div id="nav-edge-outer">
+    <div id="nav-edge-sticky">
+      <div id="nav-edge-inner">
+        <header id="nav">
+          <div class="container">
+            <!--
+              The logo: white on the glass nav, in colour on the solid light one
+              (styles/nav/glass.css).
+            -->
+            <a class="nav-logo" href="/" aria-label="CommunityDragon RAW">
+              <img class="logo-white" src="/assets/logo-w.webp" width="30" height="30" alt="">
+              <img
+                class="logo-color"
+                src="/assets/logo-c.webp"
+                width="30"
+                height="30"
+                decoding="async"
+                alt="">
+            </a>
+            <!-- The menu buttons; their menus are in .nav-menu-positioner below. -->
+            <button
+              class="nav-game-button"
+              id="nav-games-button"
+              type="button"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="nav-games-menu">
+              <img class="game-icon" src="/assets/g-lol.webp" width="26" height="26" alt="">
+              <span class="nav-game-name-full">League of Legends</span>
+              <span class="nav-game-name-short">LoL</span>
+              <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <span class="nav-separator"></span>
+            <button
+              class="nav-menu-button"
+              id="nav-projects-button"
+              type="button"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="nav-projects-menu">Projects<svg class="nav-burger-icon" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+            <button
+              class="nav-menu-button"
+              id="nav-links-button"
+              type="button"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="nav-links-menu">Links<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+            <i class="nav-spacer"></i>
+            <!--
+              The nav search: it rises in as the hero search goes under the nav
+              (styles/nav/mini-search.css).
+            -->
+            <div id="nav-search">
+              <label id="nav-search-box" class="mini-search glass-field">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input
+                  id="nav-search-input"
+                  type="search"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                  aria-label="Search files"
+                  aria-controls="search-results"
+                  placeholder="Search in latest">
+                <span
+                  class="nav-search-placeholder"
+                  aria-hidden="true">Search in <b>latest</b></span>
+                <kbd class="kbd-hint"><span class="kbd-hint-ctrl">Ctrl </span><span class="kbd-hint-cmd">⌘</span>K</kbd>
+                <button id="nav-search-close" type="button" aria-label="Close search">
+                  <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+                <i class="search-progress"></i>
+              </label>
+              <div id="nav-search-options" class="dropdown"></div>
+            </div>
+            <!-- The theme toggle (nav/theme.ts) and the Patreon link. -->
+            <button
+              id="nav-theme-toggle"
+              class="icon-button"
+              type="button"
+              aria-label="Toggle theme">
+              <svg class="theme-icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              <svg class="theme-icon-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </button>
+            <a
+              class="support-button"
+              href="https://www.patreon.com/communitydragon"
+              target="_blank"
+              rel="noopener">Support us</a>
+          </div>
+        </header>
+      </div>
+    </div>
+  </div>
+  <!--
+    The nav's dropdown menus. One panel holds all three and morphs between them (nav/menus.ts,
+    styles/nav/menus.css).
+  -->
+  <div class="nav-menu-positioner" hidden>
+    <div class="nav-menu-panel glass">
+      <div id="nav-games-menu" class="dropdown" hidden>
+        <a href="/" class="is-selected" aria-current="page">
+          <img class="game-icon" src="/assets/g-lol.webp" width="34" height="34" alt="">
+          <span class="menu-item-text">League of Legends<small id="game-menu-lol-versions" class="game-versions"><span>Latest</span> · <span>PBE</span></small></span>
+        </a>
+        <a href="https://explore.communitydragon.org/tft/latest/">
+          <img class="game-icon" src="/assets/g-tft.webp" width="34" height="34" alt="">
+          <span class="menu-item-text">Teamfight Tactics<small>Live</small></span>
+        </a>
+        <a href="https://explore.communitydragon.org/val/latest/">
+          <img class="game-icon" src="/assets/g-val.webp" width="34" height="34" alt="">
+          <span class="menu-item-text">VALORANT<small>Live</small></span>
+        </a>
+        <a href="https://explore.communitydragon.org/2xko/latest/">
+          <img class="game-icon" src="/assets/g-2xko.webp" width="34" height="34" alt="">
+          <span class="menu-item-text">2XKO<small>Live</small></span>
+        </a>
+        <a href="https://explore.communitydragon.org/?game=lor">
+          <img class="game-icon" src="/assets/g-lor.webp" width="34" height="34" alt="">
+          <span class="menu-item-text">Legends of Runeterra<small>Coming soon</small></span>
+        </a>
+      </div>
+      <div id="nav-projects-menu" class="dropdown" hidden>
+        <a href="/" class="is-selected">
+          <svg viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+          <span class="menu-item-text">RAW<small>All raw assets extracted from League of Legends LCU and game client</small></span>
+        </a>
+        <a href="https://cdn.communitydragon.org">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
+          <span class="menu-item-text">CDN<small>A custom CDN to serve static data simplifying accessing Riot's assets</small></span>
+        </a>
+        <a href="https://universe.communitydragon.org/events">
+          <svg viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          <span class="menu-item-text">Universe<small>Riot's event pages and assets, archived by year</small></span>
+        </a>
+        <a href="/binviewer/">
+          <svg viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg>
+          <span class="menu-item-text">.BIN Viewer<small>A tool to find, view, and decrypt Riot's .bin files</small></span>
+        </a>
+        <a href="https://github.com/communitydragon/cdtb">
+          <svg viewBox="0 0 24 24"><rect x="14" y="14" width="4" height="6" rx="2"/><rect x="6" y="4" width="4" height="6" rx="2"/><path d="M6 20h4M14 10h4M6 14h2v6M14 4h2v6"/></svg>
+          <span class="menu-item-text">CDTB<small>A toolbox to work with game files and export files from Riot Games</small></span>
+        </a>
+        <a href="https://github.com/CommunityDragon/Data">
+          <svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>
+          <span class="menu-item-text">Hashes<small>A repository containing all known file hashes from Riot Games</small></span>
+        </a>
+      </div>
+      <div id="nav-links-menu" class="dropdown" hidden>
+        <a href="https://github.com/communitydragon/docs/blob/master/assets.md">
+          <svg viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+          <span class="menu-item-text">Docs<small>Documentation surrounding the Riot's game data and related tools</small></span>
+        </a>
+        <a href="https://github.com/communitydragon">
+          <svg viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          <span class="menu-item-text">GitHub<small>Our GitHub page containing all our repo's and tools</small></span>
+        </a>
+        <a href="https://blog.communitydragon.org">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
+          <span class="menu-item-text">Blog<small>Our blog page regarding updates to CommunityDragon</small></span>
+        </a>
+        <a href="https://discord.gg/rZQwuek">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span class="menu-item-text">Discord<small>Our Community's Discord group. Feel free to join for discussions and questions</small></span>
+        </a>
+        <a href="https://github.com/communitydragon/awesome-league">
+          <svg viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+          <span class="menu-item-text">Awesome List<small>A list of things that work with the League of Legends APIs</small></span>
+        </a>
+        <a href="https://www.patreon.com/communitydragon" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span class="menu-item-text">Patreon<small>Our Patreon in case you want to support us. Any help is appreciated</small></span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <!--
+    Everything under the nav. A plain wrapper (display: contents), except with html.edge, where it
+    is the part of the page that scrolls (styles/nav/bar.css).
+  -->
+  <div id="page-scroll">
+    <!--
+      The hero: the art, the tagline and the search box. Folder pages put the title left and the
+      search right; the home page centres a big title (styles/hero/).
+    -->
+    <section id="hero">
+      <div class="container container-narrow">
+        <div class="brand">
+          <i class="logo-mark"></i>
+          <div>
+            <h2>Hoarding data from <br>Riot Games since&nbsp;2017</h2>
+            <p>Every League of Legends file from every patch, unpacked, converted and linkable.</p>
+          </div>
+        </div>
+        <div id="hero-search">
+          <label id="hero-search-box" class="glass-field">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input
+              id="hero-search-input"
+              type="search"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              enterkeyhint="search"
+              aria-label="Search files"
+              aria-controls="search-results"
+              placeholder="Search in latest">
+            <button
+              id="hero-search-clear"
+              type="button"
+              aria-label="Clear search"
+              title="Clear (Esc)"
+              hidden>
+              <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <kbd class="kbd-hint"><span class="kbd-hint-ctrl">Ctrl </span><span class="kbd-hint-cmd">⌘</span>K</kbd>
+            <i class="search-progress"></i>
+          </label>
+          <!-- Search options: scope, patch and regex (search/dialog/). -->
+          <div class="hero-search-options">
+            <div class="search-options-row">
+              <span class="search-scope">
+                <button
+                  type="button"
+                  data-scope="folder"
+                  class="is-selected"
+                  title="This folder and its subfolders (Alt L)">Current folder</button>
+                <button
+                  type="button"
+                  data-scope="patch"
+                  title="The whole patch (Alt L)">Global</button>
+              </span>
+              <span class="search-patch">
+                <button type="button" data-patch="latest">latest</button>
+                <button type="button" data-patch="pbe">pbe</button>
+              </span>
+              <button
+                type="button"
+                class="search-regex"
+                title="Regular expression (Alt R)"
+                aria-pressed="false">.*</button>
+              <span class="hero-search-key-hints"><kbd>↵</kbd>search<kbd>esc</kbd>clear</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- The search results (filled in by search/) and the listing card. -->
+    <main class="container container-narrow">
+      <section id="search-results" hidden></section>
+      <div id="listing-card">
+        <!-- The card's buttons: this folder as JSON, and copy its URL. -->
+        <div id="listing-actions">
+          <a
+            id="listing-json-link"
+            class="toolbar-button"
+            href="/json/"
+            title="This folder as JSON">
+            <svg viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1m8-18h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1"/></svg>
+            <span>JSON</span>
+          </a>
+          <button id="listing-copy-url" class="toolbar-button" type="button">
+            <svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+            <span>Copy URL</span>
+          </button>
+        </div>
+        <!-- The filter box, the file count and the list/grid switch (listing/). -->
+        <div id="listing-tools">
+          <label id="listing-filter" class="glass-field">
+            <svg viewBox="0 0 24 24"><path d="M3 5h18M6 12h12m-8 7h4"/></svg>
+            <input
+              id="listing-filter-input"
+              aria-label="Filter this folder"
+              placeholder="Filter this folder"
+              autocomplete="off"
+              spellcheck="false">
+          </label>
+          <span id="listing-count"></span>
+          <span id="listing-view-switch">
+            <button type="button" data-view="list" aria-label="List view" title="List">
+              <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+            </button>
+            <button type="button" data-view="grid" aria-label="Grid view" title="Grid">
+              <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+            </button>
+          </span>
+        </div>
+        <!--
+          The slot: fancyindex writes the folder's path, the </h1> and the table here.
+          header/crumbs.ts turns the path into crumbs.
+        -->
+        <h1>{{index}}</h1>
+        <p id="listing-no-matches" hidden>Nothing here matches that filter.</p>
+      </div>
+    </main>
+    <!-- The footer. -->
+    <footer class="site-footer">
+      <div class="container container-narrow footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="footer-logo">
+            <img
+              class="logo-white"
+              src="/assets/logo-w.webp"
+              width="28"
+              height="28"
+              loading="lazy"
+              alt="">
+            <img
+              class="logo-color"
+              src="/assets/logo-c.webp"
+              width="28"
+              height="28"
+              loading="lazy"
+              alt="">
+            <b>CommunityDragon</b>
+          </a>
+          <p>Files from Riot's games, unpacked and linkable since 2017. Built and kept running by volunteers.</p>
+          <div class="footer-buttons">
+            <a
+              class="support-button"
+              href="https://www.patreon.com/communitydragon"
+              target="_blank"
+              rel="noopener">Support us</a>
+            <a class="secondary-button" href="https://discord.gg/rZQwuek">Join the Discord</a>
+          </div>
+        </div>
+        <nav class="footer-column" aria-label="Games">
+          <b>Games</b>
+          <a href="/">
+            <img
+              class="game-icon"
+              src="/assets/g-lol.webp"
+              width="20"
+              height="20"
+              loading="lazy"
+              alt="">
+            <span>League of Legends</span>
+          </a>
+          <a href="https://explore.communitydragon.org/tft/latest/">
+            <img
+              class="game-icon"
+              src="/assets/g-tft.webp"
+              width="20"
+              height="20"
+              loading="lazy"
+              alt="">
+            <span>Teamfight Tactics</span>
+          </a>
+          <a href="https://explore.communitydragon.org/val/latest/">
+            <img
+              class="game-icon"
+              src="/assets/g-val.webp"
+              width="20"
+              height="20"
+              loading="lazy"
+              alt="">
+            <span>VALORANT</span>
+          </a>
+          <a href="https://explore.communitydragon.org/2xko/latest/">
+            <img
+              class="game-icon"
+              src="/assets/g-2xko.webp"
+              width="20"
+              height="20"
+              loading="lazy"
+              alt="">
+            <span>2XKO</span>
+          </a>
+          <a href="https://explore.communitydragon.org/?game=lor">
+            <img
+              class="game-icon"
+              src="/assets/g-lor.webp"
+              width="20"
+              height="20"
+              loading="lazy"
+              alt="">
+            <span>Legends of Runeterra</span>
+            <small>Coming soon</small>
+          </a>
+        </nav>
+        <nav class="footer-column" aria-label="Tools">
+          <b>Tools</b>
+          <a href="/binviewer/">BIN viewer</a>
+          <a href="https://cdn.communitydragon.org">CDN</a>
+          <a href="https://github.com/communitydragon/docs/blob/master/assets.md">Docs</a>
+          <a href="https://github.com/CommunityDragon/Data">Hashes</a>
+        </nav>
+        <nav class="footer-column" aria-label="Community">
+          <b>Community</b>
+          <a href="https://github.com/communitydragon">GitHub</a>
+          <a href="https://discord.gg/rZQwuek">Discord</a>
+          <a href="https://www.patreon.com/communitydragon">Patreon</a>
+          <a href="https://blog.communitydragon.org">Blog</a>
+        </nav>
+      </div>
+      <div class="container container-narrow footer-legal">
+        <span>CommunityDragon was created under Riot Games' <a href="https://www.riotgames.com/en/legal">"Legal Jibber Jabber"</a> policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</span>
+      </div>
+    </footer>
+  </div>
+  <!-- The page code, inlined at the end of <body> by the build. -->
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
