@@ -1,10 +1,10 @@
 // The listing's state that more than one of its modules changes, in one object, so each change
-// reads as one: L.rows = …. What a module makes once and others only read, it exports itself
-// (read.ts: the table's body, the names and the totals; headers.ts: the query string).
+// reads as one: L.rows = …. What a module makes once and others only read, it exports as a
+// binding its init sets (read.ts: the table's body, the names and the totals, for one).
 import type { Row } from './types.ts'
 
 /** The listing's shared state. Each field is set first by the init named, in initListing's order. */
-export const L = {} as {
+export const L = { grid: false } as {
   /** the table fancyindex writes (#list): initListing */
   table: HTMLTableElement
   /**
@@ -19,4 +19,6 @@ export const L = {} as {
    * (arrange.ts)
    */
   rows: Row[]
+  /** whether the grid is shown (the view, index.ts); the list until the view first opens */
+  grid: boolean
 }

@@ -1,4 +1,4 @@
-/* home: latest/pbe cards, this season as patch tiles, earlier seasons folded (listing/index.ts) */
+/* home: latest/pbe cards, this season as patch tiles, earlier seasons folded (listing/home.ts) */
 .home #card{grid-template-areas:"h b" "l l" "n n"}
 .home #tools{display:none}
 .home #card h1 small{margin-left:8px;font-size:13px;font-weight:500;color:var(--faint)}

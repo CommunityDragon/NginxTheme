@@ -24,7 +24,7 @@
 #list.g td a{flex-direction:column;align-items:stretch;gap:8px;height:auto;margin:0;padding:0}
 #list.g td a>span{white-space:nowrap;padding:0 2px}
 /* the name span cuts itself short (below), so the cell need not clip: the tile's edge and hover
-   ring stay whole. Until listing/index.ts has split a name (tr[role]) the cell clips it, so a long
+   ring stay whole. Until listing/enhance.ts has split a name (tr[role]) the cell clips it, so a long
    one never pokes out of its tile or widens the page */
 #list.g tr[role] td:first-child{overflow:visible}
 /* a long name loses the middle of its base, never its last characters or its extension
@@ -40,7 +40,7 @@
 #list.g i.ic{--s:30%}
 #list.g i.fo::after{inset:0;border-radius:16px}
 #list.g a:hover .ic{box-shadow:0 0 0 2px var(--accent)}
-/* thumbnails fade in once loaded (listing/index.ts adds .ld); a tile shows its empty square until
+/* thumbnails fade in once loaded (listing/enhance.ts adds .ld); a tile shows its empty square until
    then */
 #list img.ic,#list.g img.ic{opacity:0;transition:opacity .2s ease-out,box-shadow .15s}
 #list img.ic.ld{opacity:1}
