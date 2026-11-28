@@ -4,14 +4,14 @@ import { esc } from '../lib/icons.ts'
 import { $ } from '../lib/dom.ts'
 import type { SearchContext } from '../shared/search-context.ts'
 
-/** Shows ctx's scope in the search fields and the pills, as search.ts will. */
+/** Shows ctx's scope in the search fields and the pills, as search/controls.ts will. */
 export function initScope(ctx: SearchContext) {
-  // The pills under the hero search start out right, so nothing moves when search.ts wires them.
+  // The pills under the hero search start out right, so nothing moves when the search wires them (search/init.ts).
   const where = ctx.dir ? ctx.dir.split('/').pop() : ctx.patch
   $<HTMLInputElement>('#q').placeholder = $<HTMLInputElement>('#nq').placeholder = `Search in ${where}`
   // The nav search shows its placeholder with the scope in bold, as the phone menu's Search row and
   // explore do. The field keeps its own (screen readers, :placeholder-shown), unpainted; .ph draws it
-  // over the field and follows it whoever changes it (search.ts narrows and widens the scope).
+  // over the field and follows it whoever changes it (search/controls.ts narrows and widens the scope).
   {
     const n = $<HTMLInputElement>('#nq')
     const ph = $('#ms .ph')
