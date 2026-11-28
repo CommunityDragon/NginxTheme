@@ -40,8 +40,7 @@ export function initHome(h1: HTMLElement) {
   for (const a of ch.children as HTMLCollectionOf<HTMLAnchorElement>) {
     versionOf(a.pathname.slice(1, -1)).then(m => {
       if (!m) return
-      // biome-ignore lint/suspicious/noSparseArray: the hole stands in for the full match that [, v] skips
-      const [, v, build, branch] = /^(\d+\.\d+)\.(\d+)\+branch\.([^.+]+)/.exec(m.v) || ([, short(m.v)] as string[])
+      const [, v, build, branch] = /^(\d+\.\d+)\.(\d+)\+branch\.([^.+]+)/.exec(m.v) || ([undefined, short(m.v)] as string[])
       a.children[1].innerHTML = `${esc(v)}${build ? `<small>.${build}</small>` : ''}`
       a.children[2].innerHTML = [m.t && `Updated ${rel(m.t)}`, branch && `<code>${esc(branch)}</code>`].filter(Boolean).join(' · ') || '&nbsp;'
     })
