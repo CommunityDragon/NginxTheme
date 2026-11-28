@@ -60,17 +60,32 @@ export function initPhoneSheet() {
     }
     const box = document.createElement('div')
     box.className = 'mmi'
-    box.append(sr, sec('Games', 'mgm', kids('#gpop')), sec('Projects', 'mpj', kids('#ppop')), sec('Community', 'mlk', lk), sec('This page', 'mpg', [...pg.children]), ft)
+    box.append(
+      sr,
+      sec('Games', 'mgm', kids('#gpop')),
+      sec('Projects', 'mpj', kids('#ppop')),
+      sec('Community', 'mlk', lk),
+      sec('This page', 'mpg', [...pg.children]),
+      ft,
+    )
     mm.append(box)
     ;(nav.closest('#nvo') || nav).after(mm)
     for (const el of mm.querySelectorAll('[id]')) el.removeAttribute('id')
     const th = mm.querySelectorAll<HTMLButtonElement>('.mth button')
-    const mark = () => th.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.t === 'd') === root.classList.contains('dark'))))
+    const mark = () =>
+      th.forEach(b =>
+        b.setAttribute(
+          'aria-pressed',
+          String((b.dataset.t === 'd') === root.classList.contains('dark')),
+        ),
+      )
     // the theme can change while the sheet is closed (the system, another tab): read it on each open
     sync = () => {
       mark()
       const m = /^(Search in )(.+)$/.exec($<HTMLInputElement>('#q').placeholder)
-      ;(sr.lastChild as Element).innerHTML = m ? `${m[1]}<b>${esc(m[2])}</b>` : esc($<HTMLInputElement>('#q').placeholder || 'Search')
+      ;(sr.lastChild as Element).innerHTML = m
+        ? `${m[1]}<b>${esc(m[2])}</b>`
+        : esc($<HTMLInputElement>('#q').placeholder || 'Search')
     }
     mm.querySelector<HTMLElement>('.mth')!.onclick = e => {
       const b = (e.target as Element).closest('button')
@@ -122,9 +137,15 @@ export function initPhoneSheet() {
     solid()
   }
   // only the phone's icon-only button needs a name of its own; on desktop it reads "Projects"
-  const named = () => (phone.matches ? pj.setAttribute('aria-label', root.classList.contains('mo') ? 'Close menu' : 'Menu') : pj.removeAttribute('aria-label'))
+  const named = () =>
+    phone.matches
+      ? pj.setAttribute('aria-label', root.classList.contains('mo') ? 'Close menu' : 'Menu')
+      : pj.removeAttribute('aria-label')
   named()
-  addEventListener('keydown', e => e.key === 'Escape' && root.classList.contains('mo') && menu(false, true))
+  addEventListener(
+    'keydown',
+    e => e.key === 'Escape' && root.classList.contains('mo') && menu(false, true),
+  )
   phone.addEventListener('change', () => {
     phone.matches || menu(false)
     named()

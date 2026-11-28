@@ -9,16 +9,20 @@ export function initAds() {
     const s = document.createElement('script')
     s.async = true
     s.crossOrigin = 'anonymous'
-    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9244612115606151'
+    s.src =
+      'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9244612115606151'
     document.head.append(s)
   }
   // capture: #sc's scroll (html.edge) does not bubble
   const on = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll']
   let t = 0
   const go = () => {
-    for (const e of on) removeEventListener(e, busy, true)
-    // not every browser has it
-    ;(window.requestIdleCallback as typeof requestIdleCallback | undefined) ? requestIdleCallback(ads, { timeout: 2000 }) : ads()
+    for (const e of on)
+      removeEventListener(e, busy, true)
+      // not every browser has it
+    ;(window.requestIdleCallback as typeof requestIdleCallback | undefined)
+      ? requestIdleCallback(ads, { timeout: 2000 })
+      : ads()
   }
   const busy = () => {
     clearTimeout(t)

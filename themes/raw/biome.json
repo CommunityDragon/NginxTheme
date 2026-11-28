@@ -7,16 +7,14 @@
     "root": "../.."
   },
   "files": {
-    "includes": [
-      "**",
-      "!dist",
-      "!assets",
-      "!docs",
-      "!**/*.html"
-    ]
+    "includes": ["**", "!dist", "!assets", "!docs", "!**/*.html"]
   },
   "formatter": {
-    "enabled": false
+    "enabled": true,
+    "includes": ["**/*.ts"],
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
   },
   "assist": {
     "enabled": false
@@ -63,6 +61,15 @@
       "correctness": {
         "useParseIntRadix": "off"
       }
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded",
+      "arrowParentheses": "asNeeded",
+      "trailingCommas": "all",
+      "bracketSpacing": true
     }
   }
 }

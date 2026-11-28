@@ -29,7 +29,9 @@ export function show(r: Answer) {
     const cap = more
       ? ` · showing the first ${r.n.toLocaleString()} <button type="button" class="sa">Show all${r.capped ? '' : ` ${n}`}</button>`
       : ''
-    head(`<b>${n}${r.capped ? '+' : ''}</b> file${r.total === 1 ? '' : 's'} in <b>${w.replace(/\//g, '/<wbr>')}</b>${cap}`)
+    head(
+      `<b>${n}${r.capped ? '+' : ''}</b> file${r.total === 1 ? '' : 's'} in <b>${w.replace(/\//g, '/<wbr>')}</b>${cap}`,
+    )
     draw()
   }
   status()
@@ -40,6 +42,8 @@ export function show(r: Answer) {
     S.refocus = false
     const a = document.activeElement
     if (!a || a === document.body || !a.isConnected)
-      (sr.querySelector<HTMLElement>('.sh .sa,.rl .gl,.rl .r') || input()).focus({ preventScroll: true })
+      (sr.querySelector<HTMLElement>('.sh .sa,.rl .gl,.rl .r') || input()).focus({
+        preventScroll: true,
+      })
   }
 }

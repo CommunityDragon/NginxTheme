@@ -17,16 +17,43 @@ export function initNames() {
   // for each screenful a scroll brings in: thousands of tiles in a big folder, a stutter). Each start
   // of a first part is measured on its own: Safari gives a part of a text no finer width than a
   // whole pixel, nor a right one for characters an ellipsis hides.
-  const FONT = (['fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'fontStretch', 'fontKerning', 'fontFeatureSettings', 'fontVariationSettings', 'fontVariantLigatures', 'fontVariantNumeric', 'fontVariantCaps', 'fontVariantEastAsian', 'fontOpticalSizing', 'fontSynthesis', 'letterSpacing', 'wordSpacing', 'textRendering', 'textTransform'] as const)
+  const FONT = [
+    'fontFamily',
+    'fontSize',
+    'fontStyle',
+    'fontWeight',
+    'fontStretch',
+    'fontKerning',
+    'fontFeatureSettings',
+    'fontVariationSettings',
+    'fontVariantLigatures',
+    'fontVariantNumeric',
+    'fontVariantCaps',
+    'fontVariantEastAsian',
+    'fontOpticalSizing',
+    'fontSynthesis',
+    'letterSpacing',
+    'wordSpacing',
+    'textRendering',
+    'textTransform',
+  ] as const
   const meter = document.createElement('div')
   meter.setAttribute('aria-hidden', 'true')
-  meter.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;contain:strict;pointer-events:none;white-space:pre;display:flex;flex-direction:column;align-items:flex-start'
+  meter.style.cssText =
+    'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;contain:strict;pointer-events:none;white-space:pre;display:flex;flex-direction:column;align-items:flex-start'
   // the widths of each list of texts, in the font of the first part b
   const widths = (b: Element, lists: string[][]) => {
     const cs = getComputedStyle(b)
     for (const p of FONT) if (cs[p] != null) meter.style[p] = cs[p]
     const f = document.createDocumentFragment()
-    const ss = lists.map(texts => texts.map(t => (f.appendChild(document.createElement('span')).textContent = t, f.lastChild as HTMLSpanElement)))
+    const ss = lists.map(texts =>
+      texts.map(
+        t => (
+          (f.appendChild(document.createElement('span')).textContent = t),
+          f.lastChild as HTMLSpanElement
+        ),
+      ),
+    )
     meter.append(f)
     if (!meter.isConnected) document.body.append(meter)
     const ws = ss.map(s => s.map(e => e.getBoundingClientRect().width))
@@ -38,7 +65,10 @@ export function initNames() {
     // once all of those are let out again
     const bs: HTMLElement[] = []
     const again: HTMLElement[] = []
-    for (const { target: td, contentRect: { width } } of es) {
+    for (const {
+      target: td,
+      contentRect: { width },
+    } of es) {
       if (!width || fitted.get(td) === width) continue
       fitted.set(td, width)
       const b = td.firstChild!.lastChild!.firstChild as HTMLElement
@@ -53,8 +83,13 @@ export function initNames() {
     for (const b of again) room.set(b, b.getBoundingClientRect().width)
     const boxes = bs.map(b => room.get(b)!)
     // the whole first part and the "…", then each start of those too long
-    const ws = widths(bs[0], bs.map(b => [b.textContent, '…']))
-    const long = bs.flatMap<[HTMLElement, number, number]>((b, i) => (ws[i][0] > boxes[i] + 0.01 ? [[b, boxes[i], ws[i][1]]] : []))
+    const ws = widths(
+      bs[0],
+      bs.map(b => [b.textContent, '…']),
+    )
+    const long = bs.flatMap<[HTMLElement, number, number]>((b, i) =>
+      ws[i][0] > boxes[i] + 0.01 ? [[b, boxes[i], ws[i][1]]] : [],
+    )
     const pws = !long.length
       ? []
       : widths(

@@ -5,7 +5,9 @@ import { dirKey } from './build.ts'
 export function path(ix: Index, i: number): string {
   if (i < ix.nDirs) return `${ix.dirs[i].slice(1)}/`
   const n = ix.itemName[i]
-  return `${ix.dirs[ix.itemParent[i]]}/${ix.names.slice(ix.nameOff[n], ix.nameOff[n + 1] - 1)}`.slice(1)
+  return `${ix.dirs[ix.itemParent[i]]}/${ix.names.slice(ix.nameOff[n], ix.nameOff[n + 1] - 1)}`.slice(
+    1,
+  )
 }
 
 export function findDir(dirs: string[], p: string) {
@@ -45,4 +47,5 @@ export function tokenNames(ix: Index, t: string) {
 }
 
 export const esc = (s: string) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-export const longestToken = (s: string) => s.split(/[^a-z0-9]+/).reduce((a, b) => (b.length > a.length ? b : a), '')
+export const longestToken = (s: string) =>
+  s.split(/[^a-z0-9]+/).reduce((a, b) => (b.length > a.length ? b : a), '')

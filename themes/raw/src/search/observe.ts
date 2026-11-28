@@ -41,20 +41,21 @@ export function watch() {
         )
     }
   })
-  const flip = (o: IntersectionObserver, inner?: (c: Part) => void) => (es: IntersectionObserverEntry[]) => {
-    for (const { target: b, isIntersecting: on } of es as Seen[]) {
-      if (!on === !b.on) continue
-      b.on = on
-      for (const c of b.children as HTMLCollectionOf<Part>) {
-        if (c.ic) continue
-        if (on) o.observe(c)
-        else {
-          o.unobserve(c)
-          inner?.(c)
+  const flip =
+    (o: IntersectionObserver, inner?: (c: Part) => void) => (es: IntersectionObserverEntry[]) => {
+      for (const { target: b, isIntersecting: on } of es as Seen[]) {
+        if (!on === !b.on) continue
+        b.on = on
+        for (const c of b.children as HTMLCollectionOf<Part>) {
+          if (c.ic) continue
+          if (on) o.observe(c)
+          else {
+            o.unobserve(c)
+            inner?.(c)
+          }
         }
       }
     }
-  }
   blocks = new IntersectionObserver(flip(rows, stop))
   sets = new IntersectionObserver(
     flip(blocks, b => {
@@ -74,7 +75,8 @@ export function dress(r: Part, fade?: boolean) {
   const p = decodeURIComponent(r.getAttribute('href')!.slice(S.res.patch.length + 2))
   const m = marks(p)
   const cut = p.lastIndexOf('/', p.length - 2) + 1
-  const shift = (a: number, b: number): [number, number][] => m.filter(([s, e]) => e > a && s < b).map(([s, e]) => [Math.max(s, a) - a, Math.min(e, b) - a])
+  const shift = (a: number, b: number): [number, number][] =>
+    m.filter(([s, e]) => e > a && s < b).map(([s, e]) => [Math.max(s, a) - a, Math.min(e, b) - a])
   if (r.classList.contains('gh')) {
     if (p) (r.firstChild as Element).innerHTML = hl(p, shift(0, p.length))
     return r.insertAdjacentHTML('afterbegin', '<i class="ic fo"></i>')
@@ -83,7 +85,12 @@ export function dress(r: Part, fade?: boolean) {
   const folder = hl(p.slice(0, cut), shift(0, cut))
   const nm = label(name, shift(cut, p.length))
   const ic = icon(name, r.getAttribute('href')!)
-  r.innerHTML = S.view === 'f' ? `${ic}<span class="p">${folder}<wbr>${nm}</span>` : S.view === 'g' ? ic + nm : `${ic}${nm}<span class="d">‎${folder}‎</span>`
+  r.innerHTML =
+    S.view === 'f'
+      ? `${ic}<span class="p">${folder}<wbr>${nm}</span>`
+      : S.view === 'g'
+        ? ic + nm
+        : `${ic}${nm}<span class="d">‎${folder}‎</span>`
 }
 
 /** The next or previous result row from row r, across blocks and folder headings. */
@@ -92,7 +99,8 @@ export function near(r: Element, down: boolean): HTMLElement | null {
   const edge = down ? 'firstElementChild' : 'lastElementChild'
   for (let n = r; ; ) {
     let s = n[side]
-    for (let up = n; !s; s = up[side]) if ((up = up.parentNode as Element).classList.contains('rl')) return null
+    for (let up = n; !s; s = up[side])
+      if ((up = up.parentNode as Element).classList.contains('rl')) return null
     while (!s.matches('.r,.gh')) s = s[edge]!
     if (s.classList.contains('r')) return s as HTMLElement
     n = s
@@ -115,6 +123,7 @@ function marks(p: string) {
   }
   const l = p.toLowerCase()
   for (const t of S.res!.q.toLowerCase().split(/[\s*]+/))
-    if (t) for (let i = l.indexOf(t); i >= 0; i = l.indexOf(t, i + t.length)) out.push([i, i + t.length])
+    if (t)
+      for (let i = l.indexOf(t); i >= 0; i = l.indexOf(t, i + t.length)) out.push([i, i + t.length])
   return out.sort((a, b) => a[0] - b[0])
 }

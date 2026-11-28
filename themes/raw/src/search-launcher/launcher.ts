@@ -46,11 +46,24 @@ export function initSearchLoader(ctx: SearchContext, table: HTMLTableElement | n
     $('#nq').offsetParent ? $('#nq').focus() : focusSearch()
   })
   addEventListener('keydown', e => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) || (e.target as HTMLElement).isContentEditable
-    if ((e.key === '/' && !typing && !e.ctrlKey && !e.metaKey) || (e.key === 'k' && (e.ctrlKey || e.metaKey))) {
+    const typing =
+      /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName) ||
+      (e.target as HTMLElement).isContentEditable
+    if (
+      (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey) ||
+      (e.key === 'k' && (e.ctrlKey || e.metaKey))
+    ) {
       e.preventDefault()
       focusSearch()
-    } else if (e.key === 'f' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && table && segs.length) {
+    } else if (
+      e.key === 'f' &&
+      !typing &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      table &&
+      segs.length
+    ) {
       e.preventDefault()
       $('#fq').focus()
     }

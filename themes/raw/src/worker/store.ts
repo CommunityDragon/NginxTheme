@@ -10,7 +10,10 @@ const db = () =>
     r.onsuccess = () => res(r.result)
     r.onerror = () => rej(r.error)
   }))
-export const idb = <T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T> | undefined) =>
+export const idb = <T>(
+  mode: IDBTransactionMode,
+  f: (s: IDBObjectStore) => IDBRequest<T> | undefined,
+) =>
   db().then(
     d =>
       new Promise<T | undefined>((res, rej) => {

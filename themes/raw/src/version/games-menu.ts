@@ -20,7 +20,8 @@ export function initGamesMenu() {
     for (const el of document.querySelectorAll('.gv')) {
       if (el.textContent === s) continue
       put(el, s)
-      if (!matchMedia('(prefers-reduced-motion:reduce)').matches) el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' })
+      if (!matchMedia('(prefers-reduced-motion:reduce)').matches)
+        el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' })
     }
   }
   try {
@@ -37,5 +38,6 @@ export function initGamesMenu() {
       fill(s)
     }))
   ;(window.requestIdleCallback || setTimeout)(load)
-  for (const b of document.querySelectorAll('#gm,#pj')) b.addEventListener('pointerdown', load, { once: true, passive: true })
+  for (const b of document.querySelectorAll('#gm,#pj'))
+    b.addEventListener('pointerdown', load, { once: true, passive: true })
 }

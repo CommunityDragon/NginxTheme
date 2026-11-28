@@ -15,15 +15,21 @@ export function initSeo(count: number) {
   const O = 'https://raw.communitydragon.org'
   const SITE = 'CommunityDragon RAW'
   const head = document.head
-  const tag = <K extends keyof HTMLElementTagNameMap>(t: K, sel: string, set: (e: HTMLElementTagNameMap[K]) => void) => {
+  const tag = <K extends keyof HTMLElementTagNameMap>(
+    t: K,
+    sel: string,
+    set: (e: HTMLElementTagNameMap[K]) => void,
+  ) => {
     let e = head.querySelector<HTMLElementTagNameMap[K]>(sel)
     if (!e) e = head.appendChild(document.createElement(t))
     set(e)
   }
-  const meta = (k: string, v: string) => tag('meta', `meta[name=${k}]`, m => ((m.name = k), (m.content = v)))
+  const meta = (k: string, v: string) =>
+    tag('meta', `meta[name=${k}]`, m => ((m.name = k), (m.content = v)))
   // browser chrome follows the in-page theme, which can differ from the system one
   const tc = () => {
-    for (const m of head.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]')) m.content = root.classList.contains('dark') ? '#000' : '#f3f3f3'
+    for (const m of head.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]'))
+      m.content = root.classList.contains('dark') ? '#000' : '#f3f3f3'
   }
   tc()
   new MutationObserver(tc).observe(root, { attributeFilter: ['class'] })
@@ -45,7 +51,10 @@ export function initSeo(count: number) {
       meta('description', `Every file in League of Legends (${chan}): ${n}${FILES}`)
     } else {
       document.title = `${sub[sub.length - 1]}${tag} - RAW - CommunityDragon`
-      meta('description', `${sub.join('/')}/ in League of Legends${ch ? ` (${chan})` : ''}: ${n}${FILES}`)
+      meta(
+        'description',
+        `${sub.join('/')}/ in League of Legends${ch ? ` (${chan})` : ''}: ${n}${FILES}`,
+      )
     }
   }
   // one URL per folder: the sort links (?C=N&O=A) are display state
@@ -54,13 +63,34 @@ export function initSeo(count: number) {
   if (/^\d/.test(ch) && sub.length) meta('robots', 'noindex,follow')
   // the site at the root, the trail back to it everywhere else
   let p = '/'
-  const items = [{ name: SITE, item: `${O}/` }, ...segs.map((s, i) => ({ name: !i && ch ? `LoL ${chan}` : names[i], item: O + (p += `${s}/`) }))]
+  const items = [
+    { name: SITE, item: `${O}/` },
+    ...segs.map((s, i) => ({
+      name: !i && ch ? `LoL ${chan}` : names[i],
+      item: O + (p += `${s}/`),
+    })),
+  ]
   const ld = document.createElement('script')
   ld.type = 'application/ld+json'
   ld.text = JSON.stringify(
     segs.length
-      ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })) }
-      : { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, alternateName: 'CDragon RAW', url: `${O}/`, publisher: { '@type': 'Organization', name: 'CommunityDragon', url: 'https://explore.communitydragon.org/' } },
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })),
+        }
+      : {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: SITE,
+          alternateName: 'CDragon RAW',
+          url: `${O}/`,
+          publisher: {
+            '@type': 'Organization',
+            name: 'CommunityDragon',
+            url: 'https://explore.communitydragon.org/',
+          },
+        },
   )
   head.append(ld)
 }

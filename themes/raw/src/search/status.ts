@@ -58,7 +58,11 @@ export function status() {
     pg.classList.toggle('on', on)
     pg.classList.toggle('sw', sweep)
   }
-  const words = dl ? `${mb(s.got)}${s.total ? ` / ${mb(s.total)}` : ''} MB` : s.phase === 'build' ? 'Indexing…' : ''
+  const words = dl
+    ? `${mb(s.got)}${s.total ? ` / ${mb(s.total)}` : ''} MB`
+    : s.phase === 'build'
+      ? 'Indexing…'
+      : ''
   for (const st of $$('.st')) {
     st.textContent = words
     st.title = dl ? `Downloading the ${S.patch} file list, once per patch` : ''

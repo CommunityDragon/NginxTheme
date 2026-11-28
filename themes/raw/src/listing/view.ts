@@ -23,7 +23,14 @@ const th = (h: number) => h && tb.style.setProperty('--th', `${Math.round(h * 10
 
 /** Picks the tile that gives the grid's rows their height, again after the filter. */
 export const measure = () => {
-  const r = (L.grid && segs.length && (L.rows.find(r => !r.hidden && !/\/(\?|$)/.test(r.cells[0].firstChild.getAttribute('href')!)) || L.rows.find(r => !r.hidden))) || null
+  const r =
+    (L.grid &&
+      segs.length &&
+      (L.rows.find(
+        r => !r.hidden && !/\/(\?|$)/.test(r.cells[0].firstChild.getAttribute('href')!),
+      ) ||
+        L.rows.find(r => !r.hidden))) ||
+    null
   if (r === measured) return
   tall.disconnect()
   measured?.classList.remove('ms')
@@ -38,7 +45,8 @@ export const measure = () => {
 export const view = (v: string) => {
   L.grid = v === 'g'
   L.table.classList.toggle('g', L.grid)
-  for (const b of vw.children as HTMLCollectionOf<HTMLElement>) b.classList.toggle('on', b.dataset.v === v), b.setAttribute('aria-pressed', b.dataset.v === v)
+  for (const b of vw.children as HTMLCollectionOf<HTMLElement>)
+    b.classList.toggle('on', b.dataset.v === v), b.setAttribute('aria-pressed', b.dataset.v === v)
   measure()
   if (L.grid) full()
 }
@@ -49,7 +57,12 @@ export const view = (v: string) => {
 const now = () => {
   if (!measured) return
   const cs = getComputedStyle(measured) // its content box, as the observer gives it
-  th(parseFloat(cs.height) - (cs.boxSizing === 'border-box' ? parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) : 0))
+  th(
+    parseFloat(cs.height) -
+      (cs.boxSizing === 'border-box'
+        ? parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)
+        : 0),
+  )
 }
 
 /** Opens the folder in its view: the one chosen this session, or the grid if most files are images. */
@@ -57,6 +70,10 @@ export function initView() {
   vw = $('#vw')
   tall = new ResizeObserver(([e]) => th(e.contentBoxSize?.[0]?.blockSize ?? e.contentRect.height))
   // Home is always tiles (no filter or view toggle there, see .home #tools in styles/home.css).
-  view(!segs.length ? 'g' : sessionStorage[`v:${path}`] || (images >= 8 && images >= files * 0.6 ? 'g' : 'l'))
+  view(
+    !segs.length
+      ? 'g'
+      : sessionStorage[`v:${path}`] || (images >= 8 && images >= files * 0.6 ? 'g' : 'l'),
+  )
   now()
 }

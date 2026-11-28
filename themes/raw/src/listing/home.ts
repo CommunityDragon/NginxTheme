@@ -19,7 +19,9 @@ export function initHome(h1: HTMLElement) {
   const nums = sortPatches([...by.keys()].filter(p => /^\d+\.\d+$/.test(p)))
   const major = parseInt(nums[0])
   const inSeason = (p: string) => parseInt(p) === major && /^\d+\.\d+$/.test(p)
-  const cur = q.has('C') ? L.rows.filter(r => inSeason(href(r).replace(/\/$/, ''))) : nums.filter(inSeason).map(p => by.get(p)!)
+  const cur = q.has('C')
+    ? L.rows.filter(r => inSeason(href(r).replace(/\/$/, '')))
+    : nums.filter(inSeason).map(p => by.get(p)!)
   for (const r of L.rows) if (!cur.includes(r)) r.remove()
   tb.append(...cur)
   by.get(nums[0])?.classList.add('nw')
@@ -34,20 +36,28 @@ export function initHome(h1: HTMLElement) {
   ch.id = 'ch'
   ch.innerHTML = ['latest', 'pbe']
     .filter(p => by.has(p))
-    .map(p => `<a class="cc${p === 'pbe' ? ' pbe' : ''}" href="/${p}/"><span class="cn"><i class="dot${p === 'pbe' ? ' pbe' : ''}"></i><b>${p === 'latest' ? 'Live' : 'PBE'}</b><span>${p}</span>${arrow}</span><span class="cv">&nbsp;</span><span class="cm">&nbsp;</span></a>`)
+    .map(
+      p =>
+        `<a class="cc${p === 'pbe' ? ' pbe' : ''}" href="/${p}/"><span class="cn"><i class="dot${p === 'pbe' ? ' pbe' : ''}"></i><b>${p === 'latest' ? 'Live' : 'PBE'}</b><span>${p}</span>${arrow}</span><span class="cv">&nbsp;</span><span class="cm">&nbsp;</span></a>`,
+    )
     .join('')
   $('#card').before(ch)
   for (const a of ch.children as HTMLCollectionOf<HTMLAnchorElement>) {
     versionOf(a.pathname.slice(1, -1)).then(m => {
       if (!m) return
-      const [, v, build, branch] = /^(\d+\.\d+)\.(\d+)\+branch\.([^.+]+)/.exec(m.v) || ([undefined, short(m.v)] as string[])
+      const [, v, build, branch] =
+        /^(\d+\.\d+)\.(\d+)\+branch\.([^.+]+)/.exec(m.v) || ([undefined, short(m.v)] as string[])
       a.children[1].innerHTML = `${esc(v)}${build ? `<small>.${build}</small>` : ''}`
-      a.children[2].innerHTML = [m.t && `Updated ${rel(m.t)}`, branch && `<code>${esc(branch)}</code>`].filter(Boolean).join(' · ') || '&nbsp;'
+      a.children[2].innerHTML =
+        [m.t && `Updated ${rel(m.t)}`, branch && `<code>${esc(branch)}</code>`]
+          .filter(Boolean)
+          .join(' · ') || '&nbsp;'
     })
   }
 
   const seasons = new Map<number, string[]>()
-  for (const p of nums) if (parseInt(p) !== major) seasons.set(parseInt(p), [...(seasons.get(parseInt(p)) || []), p])
+  for (const p of nums)
+    if (parseInt(p) !== major) seasons.set(parseInt(p), [...(seasons.get(parseInt(p)) || []), p])
   const chev = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
   const old = document.createElement('section')
   old.id = 'old'

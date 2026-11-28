@@ -10,5 +10,6 @@ export const LIMITS = [1000, 10000, 50000]
 /** v if ok(v), else d: a stored choice, checked against the ones above. */
 export const pick = <T>(v: T, ok: (v: T) => boolean, d: T) => (ok(v) ? v : d)
 
-export const SLIDERS = '<svg viewBox="0 0 24 24"><path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>'
+export const SLIDERS =
+  '<svg viewBox="0 0 24 24"><path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>'
 export const X = '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>'

@@ -18,13 +18,23 @@ export const arrange = (c: string, o: string) => {
       const [n, s, d] = r.cells
       const a = n.firstChild
       const t = d.title ? d.title.slice(0, -4) : d.textContent
-      return [r, [+/\/(\?|$)/.test(a.getAttribute('href')!), (a.title || a.textContent).replace(/\/$/, ''), bytes(s.title || s.textContent), t.length > 10 ? stamp(t) : 0]]
+      return [
+        r,
+        [
+          +/\/(\?|$)/.test(a.getAttribute('href')!),
+          (a.title || a.textContent).replace(/\/$/, ''),
+          bytes(s.title || s.textContent),
+          t.length > 10 ? stamp(t) : 0,
+        ],
+      ]
     }),
   )
   const k = ({ N: 1, S: 2, M: 3 } as Record<string, number>)[c]
   const dir = o === 'D' ? -1 : 1
   const K = L.rows.map(r => keys.get(r)!)
-  const idx = K.map((_, i) => i).sort((i, j) => K[j][0] - K[i][0] || cmp(K[i][k], K[j][k]) * dir || cmp(K[i][1], K[j][1]))
+  const idx = K.map((_, i) => i).sort(
+    (i, j) => K[j][0] - K[i][0] || cmp(K[i][k], K[j][k]) * dir || cmp(K[i][1], K[j][1]),
+  )
   const was = names.slice()
   L.rows = idx.map(i => L.rows[i])
   idx.forEach((i, n) => (names[n] = was[i]))

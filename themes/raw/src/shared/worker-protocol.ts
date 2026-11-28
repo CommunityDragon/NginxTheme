@@ -11,4 +11,13 @@ export type FromWorker =
   | { t: 'prog'; patch: string; got: number; total: number }
   | { t: 'state'; patch: string; state: 'build' | 'ready' | 'error'; msg?: string }
   /** the answer to query id: pathQuery()'s result, with its paths joined by '\n' and counted in n */
-  | { t: 'r'; id: number; total: number; res: string; n: number; ms: number; capped?: boolean; err?: string }
+  | {
+      t: 'r'
+      id: number
+      total: number
+      res: string
+      n: number
+      ms: number
+      capped?: boolean
+      err?: string
+    }

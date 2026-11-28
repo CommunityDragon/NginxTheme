@@ -25,7 +25,8 @@ export function initRead() {
   tb = L.table.tBodies[0]
   L.rows = [...tb.rows] as Row[]
   // the parent link carries the sort too ("../?C=S&O=D"), and nginx always lists it first
-  if (/^\.\.\/(\?|$)/.test(L.rows[0]?.cells[0].firstChild.getAttribute('href') || '')) L.rows.shift()!.className = 'up'
+  if (/^\.\.\/(\?|$)/.test(L.rows[0]?.cells[0].firstChild.getAttribute('href') || ''))
+    L.rows.shift()!.className = 'up'
 
   // One cheap read pass: names for the filter, totals for the count.
   names = []
@@ -42,7 +43,10 @@ export function initRead() {
     }
   }
   files = L.rows.length - dirs
-  summary = [dirs && plural(dirs, 'folder'), files && plural(files, 'file'), files && human(total)].filter(Boolean).join(' · ') || 'Empty folder'
+  summary =
+    [dirs && plural(dirs, 'folder'), files && plural(files, 'file'), files && human(total)]
+      .filter(Boolean)
+      .join(' · ') || 'Empty folder'
   ct = $('#ct')
   return L.rows.length
 }
@@ -53,9 +57,10 @@ export function initRead() {
  */
 export function initUp() {
   ct.textContent = summary
-  up =L.table.querySelector('.up') as Row | null
+  up = L.table.querySelector('.up') as Row | null
   if (up) {
-    up.cells[0].firstChild.innerHTML = '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span>Parent folder</span>'
+    up.cells[0].firstChild.innerHTML =
+      '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span>Parent folder</span>'
     up.cells[2].textContent = up.cells[1].textContent = ''
   }
 }

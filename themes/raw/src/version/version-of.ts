@@ -15,7 +15,12 @@ export const versionOf = (p: string): Promise<Meta | null> => {
   const v = cached(`m:${p}`, HOUR)
   if (v !== undefined) return Promise.resolve(v)
   return (asked[p] ??= fetch(`/${p}/content-metadata.json`)
-    .then(r => (r.ok ? r.json() : Promise.reject(r.status)).then(j => ({ v: j.version, t: Date.parse(r.headers.get('last-modified')!) || 0 })))
+    .then(r =>
+      (r.ok ? r.json() : Promise.reject(r.status)).then(j => ({
+        v: j.version,
+        t: Date.parse(r.headers.get('last-modified')!) || 0,
+      })),
+    )
     .catch(() => null)
     .then(m => (cache(`m:${p}`, m), delete asked[p], m)))
 }

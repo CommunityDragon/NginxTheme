@@ -34,8 +34,15 @@ export function head(html: string, kind = '') {
   if (first && document.activeElement === nq) {
     const y = scrollY
     const np = $('#np')
-    const tray = mw.classList.contains('on') && np.offsetHeight ? mw.getBoundingClientRect().top + np.offsetTop + np.offsetHeight : 0
-    const top = sr.getBoundingClientRect().top + y - Math.max($('#nav>.w').getBoundingClientRect().bottom, tray) - 8
+    const tray =
+      mw.classList.contains('on') && np.offsetHeight
+        ? mw.getBoundingClientRect().top + np.offsetTop + np.offsetHeight
+        : 0
+    const top =
+      sr.getBoundingClientRect().top +
+      y -
+      Math.max($('#nav>.w').getBoundingClientRect().bottom, tray) -
+      8
     if (y > top) scrollTo({ top })
   }
 }
@@ -45,7 +52,8 @@ export function empty(msg: string, more = '', err = false) {
   S.job++
   S.drawn = 1
   watch()
-  list(`rl ne${err ? ' er' : ''}`).innerHTML = `<div class="no"><p>${msg}</p>${more && `<p>${more}</p>`}</div>`
+  list(`rl ne${err ? ' er' : ''}`).innerHTML =
+    `<div class="no"><p>${msg}</p>${more && `<p>${more}</p>`}</div>`
 }
 
 /** The Display menu: how paths read, and how many results to draw. */

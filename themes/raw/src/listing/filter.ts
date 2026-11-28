@@ -23,12 +23,12 @@ export function initFilter() {
       let moved = false // a keystroke that shows the same rows leaves them where they are, laid out
       for (let i = 0; i < L.rows.length; i++) {
         const hide = !!f && !names[i].includes(f)
-        if (L.rows[i].hidden !== hide) L.rows[i].hidden = hide, moved = true
+        if (L.rows[i].hidden !== hide) (L.rows[i].hidden = hide), (moved = true)
         if (!hide) shown++
       }
-      if (up && up.hidden !== !!f) up.hidden = !!f, moved = true
+      if (up && up.hidden !== !!f) (up.hidden = !!f), (moved = true)
       measure()
-      if (moved) L.vis = null, soon()
+      if (moved) (L.vis = null), soon()
       nm.hidden = shown > 0 || !L.rows.length
       ct.textContent = f ? `${shown.toLocaleString()} of ${plural(L.rows.length, 'item')}` : summary
     })

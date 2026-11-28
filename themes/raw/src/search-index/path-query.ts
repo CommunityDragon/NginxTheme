@@ -9,7 +9,13 @@ import { esc, findDir, owner } from './lookup.ts'
  * Returns up to `limit` paths; total stops counting at `limit` for regexes
  * (capped: true), since every path has to be built to test one.
  */
-export function pathQuery(ix: Index, q: string, scope = '', limit = 10000, regex = false): PathQueryResult {
+export function pathQuery(
+  ix: Index,
+  q: string,
+  scope = '',
+  limit = 10000,
+  regex = false,
+): PathQueryResult {
   const t0 = performance.now()
   const { dirs, names: N, nameOff: O, nDirs, dirEnd, fileStart, itemParent, itemName } = ix
   const root = scope ? findDir(dirs, scope) : 0
@@ -20,7 +26,9 @@ export function pathQuery(ix: Index, q: string, scope = '', limit = 10000, regex
   const hi = nDirs + fileStart[dirEnd[root]]
   const nameOf = (n: number) => N.slice(O[n], O[n + 1] - 1)
   const pre: string[] = new Array(nDirs) // folder path + "/", relative to the patch like the file list
-  const full = (i: number) => (pre[itemParent[i]] ??= itemParent[i] ? `${dirs[itemParent[i]].slice(1)}/` : '') + nameOf(itemName[i])
+  const full = (i: number) =>
+    (pre[itemParent[i]] ??= itemParent[i] ? `${dirs[itemParent[i]].slice(1)}/` : '') +
+    nameOf(itemName[i])
   const keep = (i: number) => out.res.length < limit && out.res.push(full(i))
   const done = () => ((out.ms = performance.now() - t0), out)
 
@@ -29,11 +37,11 @@ export function pathQuery(ix: Index, q: string, scope = '', limit = 10000, regex
     try {
       re = new RegExp(q, 'i')
     } catch (e) {
-      return (out.err = (e as Error).message), done()
+      return ((out.err = (e as Error).message), done())
     }
     for (let i = lo; i < hi; i++) {
       if (!re.test(full(i))) continue
-      if (out.total === limit) return (out.capped = true), done()
+      if (out.total === limit) return ((out.capped = true), done())
       out.total++
       keep(i)
     }

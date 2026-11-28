@@ -2,7 +2,13 @@
 import { plural } from './text.ts'
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const UNIT: Record<string, number> = { B: 1, KiB: 1024, MiB: 1024 ** 2, GiB: 1024 ** 3, TiB: 1024 ** 4 }
+const UNIT: Record<string, number> = {
+  B: 1,
+  KiB: 1024,
+  MiB: 1024 ** 2,
+  GiB: 1024 ** 3,
+  TiB: 1024 ** 4,
+}
 /** "25.9 KiB", as nginx lists a size -> bytes (0 when it is not a size) */
 export const bytes = (s: string) => {
   const [n, u] = s.split(' ')
@@ -20,7 +26,13 @@ const now = Date.now()
 const thisYear = new Date().getUTCFullYear()
 /** "2026-Jun-06 04:10" (UTC) -> epoch ms */
 export function stamp(t: string) {
-  return Date.UTC(+t.slice(0, 4), MON.indexOf(t.slice(5, 8)), +t.slice(9, 11), +t.slice(12, 14), +t.slice(15, 17))
+  return Date.UTC(
+    +t.slice(0, 4),
+    MON.indexOf(t.slice(5, 8)),
+    +t.slice(9, 11),
+    +t.slice(12, 14),
+    +t.slice(15, 17),
+  )
 }
 /** "2026-Jun-06 04:10" (UTC) -> "3 hours ago" / "6 Jun" / "6 Jun 2024" */
 export function when(t: string) {

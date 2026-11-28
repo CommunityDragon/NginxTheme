@@ -22,9 +22,16 @@ export function init(c: SearchContext) {
   style.textContent = css
   document.head.append(style)
   // the download / indexing progress, in words beside the bar along each field
-  for (const i of [q, nq]) i.insertAdjacentHTML('afterend', '<span class="st" aria-hidden="true"></span>')
+  for (const i of [q, nq])
+    i.insertAdjacentHTML('afterend', '<span class="st" aria-hidden="true"></span>')
   // thumbnails fade in once loaded instead of popping in
-  for (const t of ['load', 'error']) sr.addEventListener(t, (e: Event) => (e.target as Element).matches?.('img.ic') && (e.target as Element).classList.add('ld'), true)
+  for (const t of ['load', 'error'])
+    sr.addEventListener(
+      t,
+      (e: Event) =>
+        (e.target as Element).matches?.('img.ic') && (e.target as Element).classList.add('ld'),
+      true,
+    )
 
   // The nav panel holds a copy of the options under the hero search.
   const np = $('#np')
@@ -42,13 +49,17 @@ export function init(c: SearchContext) {
   }
   // Keep focus in the input while using its options: tapping a pill must not blur
   // the input first, or the options fold away under the finger before the tap lands.
-  np.onpointerdown = $('#sw .sf').onpointerdown = e => (e.target as Element).closest('button') && e.preventDefault()
+  np.onpointerdown = $('#sw .sf').onpointerdown = e =>
+    (e.target as Element).closest('button') && e.preventDefault()
   // The nav groups are only laid out once the nav search shows, so place their pills then.
   mw.addEventListener('pointerenter', slide)
   mw.addEventListener('focusin', slide)
   document.fonts?.ready.then(slide)
   mw.addEventListener('focusin', () => mw.classList.add('on'))
-  mw.addEventListener('focusout', e => mw.contains(e.relatedTarget as Node | null) || mw.classList.remove('on'))
+  mw.addEventListener(
+    'focusout',
+    e => mw.contains(e.relatedTarget as Node | null) || mw.classList.remove('on'),
+  )
   if (mw.contains(document.activeElement)) mw.classList.add('on')
 
   for (const i of [q, nq]) {
@@ -94,7 +105,13 @@ export function init(c: SearchContext) {
       e.preventDefault()
       const it = [...pv.querySelectorAll('button')]
       const i = it.indexOf(r as HTMLButtonElement)
-      it[e.key === 'Home' ? 0 : e.key === 'End' ? it.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : it.length - 1)) % it.length].focus()
+      it[
+        e.key === 'Home'
+          ? 0
+          : e.key === 'End'
+            ? it.length - 1
+            : (i + (e.key === 'ArrowDown' ? 1 : it.length - 1)) % it.length
+      ].focus()
     } else if (pv && e.key === 'Tab') {
       e.preventDefault()
       menu(false)
@@ -120,7 +137,8 @@ export function init(c: SearchContext) {
       if (b.matches('.gl')) return setScope('g')
       S.all = key()
       run(0)
-    } else if (b.matches('#sv>.tb')) menu(!(b.parentNode as Element).classList.contains('on'), !e.detail) // from the keyboard: into the menu
+    } else if (b.matches('#sv>.tb'))
+      menu(!(b.parentNode as Element).classList.contains('on'), !e.detail) // from the keyboard: into the menu
     else if (b.dataset.v) {
       S.view = b.dataset.v
       try {
@@ -139,7 +157,10 @@ export function init(c: SearchContext) {
   }
   addEventListener('pointerdown', e => (e.target as Element).closest?.('#sv') || menu(false))
   // opened with the mouse, then tabbed away: the menu goes with the focus
-  sr.addEventListener('focusout', e => e.relatedTarget && !(e.relatedTarget as Element).closest('#sv') && menu(false))
+  sr.addEventListener(
+    'focusout',
+    e => e.relatedTarget && !(e.relatedTarget as Element).closest('#sv') && menu(false),
+  )
 
   // Back from a result: put the search back the way it was.
   const h = history.state

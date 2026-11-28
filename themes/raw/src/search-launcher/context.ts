@@ -20,7 +20,9 @@ export function makeSearchContext(): SearchContext {
       if (l) return Promise.resolve(l)
       return getJSON('/json/').then(
         (j: Listing) => {
-          const l = sortPatches(j.filter(e => e.type === 'directory' && isPatch(e.name)).map(e => e.name))
+          const l = sortPatches(
+            j.filter(e => e.type === 'directory' && isPatch(e.name)).map(e => e.name),
+          )
           cache('patches', l)
           return l
         },

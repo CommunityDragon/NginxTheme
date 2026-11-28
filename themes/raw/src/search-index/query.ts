@@ -13,7 +13,18 @@ import { alnum } from './text.ts'
  */
 export function query(ix: Index, q: string, scope = '', limit = 300, regex = false): QueryResult {
   const t0 = performance.now()
-  const { dirs, names: N, nameOff: O, nDirs, dirEnd, fileStart, itemParent, itemName, nameStart, nameItems } = ix
+  const {
+    dirs,
+    names: N,
+    nameOff: O,
+    nDirs,
+    dirEnd,
+    fileStart,
+    itemParent,
+    itemName,
+    nameStart,
+    nameItems,
+  } = ix
   const root = scope ? findDir(dirs, scope) : 0
   if (root < 0) return { total: 0, res: [], ms: 0 }
   const lo = root
@@ -47,7 +58,14 @@ export function query(ix: Index, q: string, scope = '', limit = 300, regex = fal
     }
     const pre: string[] = []
     each(i => {
-      if (!re.test(i < nDirs ? `${dirs[i].slice(1)}/` : `${(pre[itemParent[i]] ??= dirs[itemParent[i]].slice(1))}/${nameOf(itemName[i])}`)) return
+      if (
+        !re.test(
+          i < nDirs
+            ? `${dirs[i].slice(1)}/`
+            : `${(pre[itemParent[i]] ??= dirs[itemParent[i]].slice(1))}/${nameOf(itemName[i])}`,
+        )
+      )
+        return
       total++
       const b = B[i < nDirs ? 0 : 1]
       if (b.length < limit) b.push(i)
@@ -77,7 +95,9 @@ export function query(ix: Index, q: string, scope = '', limit = 300, regex = fal
     }
   }
   // Names containing each extra term, via the dictionary when the term is one token.
-  const has = terms.slice(0, 8).map(t => (longestToken(t) === t && t.length > 1 ? tokenNames(ix, t) : null))
+  const has = terms
+    .slice(0, 8)
+    .map(t => (longestToken(t) === t && t.length > 1 ? tokenNames(ix, t) : null))
   const nameMask = (n: number) => {
     let m = 0
     let s: string | undefined
@@ -193,7 +213,16 @@ export function query(ix: Index, q: string, scope = '', limit = 300, regex = fal
             const p = at(n, true)
             if (p >= 0) hit(n, tierOf(n, p))
           } else if (c === 0) {
-            hit(n, O[n + 1] - O[n] - 1 === L ? 0 : starts(n) ? (N.charCodeAt(O[n] + L) === 46 ? 1 : 2) : 3)
+            hit(
+              n,
+              O[n + 1] - O[n] - 1 === L
+                ? 0
+                : starts(n)
+                  ? N.charCodeAt(O[n] + L) === 46
+                    ? 1
+                    : 2
+                  : 3,
+            )
           } else hit(n, c === 1 ? (starts(n) ? 2 : 3) : 4)
         }
       }

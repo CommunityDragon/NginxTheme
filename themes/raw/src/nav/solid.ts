@@ -8,7 +8,9 @@ let sheet: HTMLElement
 /** Sets the nav's looks for where the page is now; also run when the theme or the phone menu changes. */
 export const solid = () => {
   const h = nav.offsetHeight
-  const top = sheet.getBoundingClientRect().top + (parseFloat(getComputedStyle(sheet).getPropertyValue('--st')) || 0)
+  const top =
+    sheet.getBoundingClientRect().top +
+    (parseFloat(getComputedStyle(sheet).getPropertyValue('--st')) || 0)
   // the open phone menu scrolls under the bar too: it keeps the blur (never a tint)
   nav.classList.toggle('blur', scrollY > 0 || root.classList.contains('mo'))
   nav.classList.toggle('ms', $('#sb').getBoundingClientRect().bottom <= h)

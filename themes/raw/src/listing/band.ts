@@ -27,7 +27,8 @@ export const band = () => {
     if (vis[m].getBoundingClientRect().bottom < -h) lo = m + 1
     else hi = m
   }
-  for (let i = lo; i < vis.length && vis[i].getBoundingClientRect().top < 2 * h; i++) next.add(vis[i])
+  for (let i = lo; i < vis.length && vis[i].getBoundingClientRect().top < 2 * h; i++)
+    next.add(vis[i])
   for (const r of near) if (!next.has(r)) r.classList.remove('rv')
   for (const r of next) if (!near.has(r)) r.classList.add('rv')
   near = next
@@ -39,7 +40,8 @@ export const soon = () => (tick.style.width = tick.style.width === '1px' ? '2px'
 /** Places the marker and marks the rows on scroll, resize and a switch of the view (#vw). */
 export function initBand() {
   tick = document.createElement('i')
-  tick.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:1px;visibility:hidden;pointer-events:none'
+  tick.style.cssText =
+    'position:absolute;top:0;left:0;width:1px;height:1px;visibility:hidden;pointer-events:none'
   L.table.after(tick)
   new ResizeObserver(() => band()).observe(tick) // after tall (view.ts): the grid's rows have their height by then
   addEventListener('scroll', band, { passive: true })

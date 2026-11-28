@@ -11,16 +11,23 @@ export function initPatchSwitcher() {
   const ps = $('#ps') as HTMLSelectElement | null
   if (ps) {
     const fill = (list: string[]) => {
-      ps.innerHTML = list.map(p => `<option${p === patch ? ' selected' : ''}>${p}</option>`).join('')
+      ps.innerHTML = list
+        .map(p => `<option${p === patch ? ' selected' : ''}>${p}</option>`)
+        .join('')
     }
     const load = () => {
       const l = cached('patches', HOUR)
       if (l) return fill(l)
-      getJSON('/json/').then((j: Listing) => {
-        const l = sortPatches(j.filter(e => e.type === 'directory' && isPatch(e.name)).map(e => e.name))
-        cache('patches', l)
-        fill(l)
-      }, () => {})
+      getJSON('/json/').then(
+        (j: Listing) => {
+          const l = sortPatches(
+            j.filter(e => e.type === 'directory' && isPatch(e.name)).map(e => e.name),
+          )
+          cache('patches', l)
+          fill(l)
+        },
+        () => {},
+      )
     }
     const l = cached('patches', 30 * 24 * HOUR)
     if (l) fill(l)
@@ -29,7 +36,9 @@ export function initPatchSwitcher() {
     ps.onchange = async () => {
       const rest = segs.slice(1)
       while (rest.length) {
-        const r = await fetch(`/json/${ps.value}/${rest.join('/')}/`, { method: 'HEAD' }).catch(() => ({}) as Partial<Response>)
+        const r = await fetch(`/json/${ps.value}/${rest.join('/')}/`, { method: 'HEAD' }).catch(
+          () => ({}) as Partial<Response>,
+        )
         if (r.ok) break
         rest.pop()
       }

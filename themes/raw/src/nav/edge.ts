@@ -37,7 +37,9 @@ export function initEdge() {
     const cl = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
     const typing = () => {
       const e = document.activeElement
-      return !!e && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) || (e as HTMLElement).isContentEditable)
+      return (
+        !!e && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) || (e as HTMLElement).isContentEditable)
+      )
     }
     const keep = (v: number) => {
       G = v
@@ -99,7 +101,14 @@ export function initEdge() {
       pin()
       if (!raf) raf = requestAnimationFrame(frame)
     }
-    addEventListener('focusout', () => { hold = performance.now() + 600; look() }, true)
+    addEventListener(
+      'focusout',
+      () => {
+        hold = performance.now() + 600
+        look()
+      },
+      true,
+    )
     addEventListener('scroll', look, { passive: true })
     // (the window's own resize too: Safari's bar moves innerHeight alone while the difference shows)
     addEventListener('resize', look)

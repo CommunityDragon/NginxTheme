@@ -43,9 +43,12 @@ const ownSearchCopies: Plugin = {
   name: 'raw:own-search-copies',
   enforce: 'pre',
   async resolveId(source, importer, options) {
-    if (!importer || source.includes('?') || (importer !== SEARCH && !importer.endsWith(OWN))) return null
+    if (!importer || source.includes('?') || (importer !== SEARCH && !importer.endsWith(OWN)))
+      return null
     const res = await this.resolve(source, importer, { ...options, skipSelf: true })
-    return res && !res.external && !res.id.includes('?') && !res.id.startsWith('\0') ? res.id + OWN : res
+    return res && !res.external && !res.id.includes('?') && !res.id.startsWith('\0')
+      ? res.id + OWN
+      : res
   },
 }
 
@@ -88,7 +91,11 @@ export default defineConfig({
     modulePreload: { polyfill: false },
     rollupOptions: {
       input: { page: at('index.html') },
-      output: { entryFileNames: r(files.chunk), chunkFileNames: r(files.chunk), assetFileNames: r(files.asset) },
+      output: {
+        entryFileNames: r(files.chunk),
+        chunkFileNames: r(files.chunk),
+        assetFileNames: r(files.asset),
+      },
       // a cycle between modules can run one before its dependencies are initialized
       onwarn(warning, warn) {
         if (warning.code === 'CIRCULAR_DEPENDENCY') throw new Error(warning.message)

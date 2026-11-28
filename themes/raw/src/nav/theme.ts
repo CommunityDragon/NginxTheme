@@ -13,7 +13,8 @@ export const setTheme = (dark: boolean) => {
     localStorage.t = dark ? 'd' : 'l'
   } catch {}
   solid()
-  for (const a of document.getAnimations?.() ?? []) if ('transitionProperty' in a && !had.has(a)) a.finish()
+  for (const a of document.getAnimations?.() ?? [])
+    if ('transitionProperty' in a && !had.has(a)) a.finish()
 }
 
 /** The nav's theme button. */

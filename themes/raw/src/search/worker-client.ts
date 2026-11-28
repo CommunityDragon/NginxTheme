@@ -21,7 +21,8 @@ function start() {
       if (m.id === S.seq) show(m)
       return
     }
-    progress[m.patch] = m.t === 'prog' ? { phase: 'dl', got: m.got, total: m.total } : { phase: m.state, msg: m.msg }
+    progress[m.patch] =
+      m.t === 'prog' ? { phase: 'dl', got: m.got, total: m.total } : { phase: m.state, msg: m.msg }
     if (m.patch === S.patch) status()
   }
   return w
@@ -44,7 +45,15 @@ export function run(wait = S.regex ? 300 : 120) {
     S.seq++
     S.sent = ask()
     const n = S.all === key() ? 0 : S.limit
-    worker.postMessage({ t: 'q', id: S.seq, patch: S.patch, q: text(), scope: local() ? `/${ctx.dir}` : '', regex: S.regex, limit: n || Infinity } satisfies ToWorker)
+    worker.postMessage({
+      t: 'q',
+      id: S.seq,
+      patch: S.patch,
+      q: text(),
+      scope: local() ? `/${ctx.dir}` : '',
+      regex: S.regex,
+      limit: n || Infinity,
+    } satisfies ToWorker)
     S.pend = true
     // the folder, or the results there are, stays; it dims if the answer takes a moment
     main.classList.add('wait')

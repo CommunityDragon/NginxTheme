@@ -50,7 +50,10 @@ async function save(patch: string, stored: Built, etag: string) {
 
 async function download(patch: string) {
   const r = await fetch(url(patch), { cache: 'no-cache' })
-  if (!r.ok) throw new Error(r.status === 404 ? 'No search index for this patch' : `Index download failed (${r.status})`)
+  if (!r.ok)
+    throw new Error(
+      r.status === 404 ? 'No search index for this patch' : `Index download failed (${r.status})`,
+    )
   const etag = r.headers.get('etag') || r.headers.get('last-modified') || ''
   // Bodies are compressed in transit; the weak ETag "mtime-size" carries the real size.
   const total =

@@ -12,7 +12,10 @@ export let q: URLSearchParams
 export const heads = () => {
   for (const th of L.table.tHead!.rows[0].cells) {
     const on = th.dataset.c === L.C
-    ;(th.firstChild as Element).setAttribute('href', `?C=${th.dataset.c}&O=${on && L.O === 'A' ? 'D' : 'A'}`)
+    ;(th.firstChild as Element).setAttribute(
+      'href',
+      `?C=${th.dataset.c}&O=${on && L.O === 'A' ? 'D' : 'A'}`,
+    )
     th.firstChild!.lastChild!.textContent = on ? (L.O === 'A' ? '↑' : '↓') : ''
     if (on) th.setAttribute('aria-sort', L.O === 'A' ? 'ascending' : 'descending')
     else th.removeAttribute('aria-sort')

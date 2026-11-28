@@ -3,15 +3,18 @@
 export const THUMB = /\.(png|jpe?g|webp)$/i
 const IMAGE = /\.(tex|dds|svg|gif|tga|bmp|ico|atlas)$/i
 const AUDIO = /\.(wem|bnk|ogg|wav|mp3|webm|mp4)$/i
-const CODE = /\.(json|js|css|html?|xml|txt|lua|py|ini|cfg|yaml|stringtable|csv|md|preload|luabin|bin)$/i
+const CODE =
+  /\.(json|js|css|html?|xml|txt|lua|py|ini|cfg|yaml|stringtable|csv|md|preload|luabin|bin)$/i
 
-export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+export const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 
 /** name: decoded file/folder name (folders end in "/"); url: its absolute, encoded URL.
  *  full: the file is small enough to show at full size in the grid view. */
 export function icon(name: string, url: string, full?: boolean) {
   if (name.endsWith('/')) return '<i class="ic fo"></i>'
-  if (THUMB.test(name)) return `<img class="ic" loading="lazy" decoding="async" alt="" src="/t${esc(url)}"${full ? ` data-f="${esc(url)}"` : ''}>`
+  if (THUMB.test(name))
+    return `<img class="ic" loading="lazy" decoding="async" alt="" src="/t${esc(url)}"${full ? ` data-f="${esc(url)}"` : ''}>`
   return `<i class="ic ${IMAGE.test(name) ? 'im' : AUDIO.test(name) ? 'au' : CODE.test(name) ? 'cd' : 'fi'}"></i>`
 }
 

@@ -80,7 +80,10 @@ export function draw() {
       setN = setPx = 0
       if (!rl.firstChild) put()
     }
-    set.insertAdjacentHTML('beforeend', `<div class="bk" style="contain-intrinsic-size:auto ${px}px">${h}</div>`)
+    set.insertAdjacentHTML(
+      'beforeend',
+      `<div class="bk" style="contain-intrinsic-size:auto ${px}px">${h}</div>`,
+    )
     set.style.containIntrinsicSize = `auto ${(setPx += px)}px`
     if (++setN === SET || pos >= N) put()
     else if (set.on) blocks.observe(set.lastChild as Element)

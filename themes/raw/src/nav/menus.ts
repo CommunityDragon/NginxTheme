@@ -59,11 +59,14 @@ export function initMenus() {
       place(i)
       p.classList.remove('nmi')
       old.classList.add('nmo')
-      outs.set(old, setTimeout(() => {
-        outs.delete(old)
-        old.classList.remove('nmo')
-        if (pops[cur] !== old) old.hidden = true
-      }, 350))
+      outs.set(
+        old,
+        setTimeout(() => {
+          outs.delete(old)
+          old.classList.remove('nmo')
+          if (pops[cur] !== old) old.hidden = true
+        }, 350),
+      )
       btns[cur].setAttribute('aria-expanded', 'false')
     }
     cur = i
@@ -107,7 +110,7 @@ export function initMenus() {
     // a click right after hover opened it keeps it open
     // On a phone the menu button opens the sheet; the game chip still opens its own dropdown, as on explore.
     b.onclick = e => {
-      if (phone.matches && b === btns[1]) return shut(), menu(undefined, !e.detail)
+      if (phone.matches && b === btns[1]) return (shut(), menu(undefined, !e.detail))
       if (phone.matches) menu(false)
       cur === i && Date.now() - opened > 400 ? shut() : open(i)
     }
@@ -149,7 +152,9 @@ export function initMenus() {
         // on to whatever follows the button in the nav
         e.preventDefault()
         const b = btns[cur]
-        const all = [...nav.querySelectorAll<HTMLElement>('a[href],button,input')].filter(x => x.offsetParent && !box.contains(x))
+        const all = [...nav.querySelectorAll<HTMLElement>('a[href],button,input')].filter(
+          x => x.offsetParent && !box.contains(x),
+        )
         shut()
         all[all.indexOf(b) + 1]?.focus()
       }
@@ -157,9 +162,19 @@ export function initMenus() {
   })
   box.addEventListener('click', e => (e.target as Element).closest('a') && shut())
   addEventListener('keydown', e => e.key === 'Escape' && cur >= 0 && shut(true))
-  addEventListener('pointerdown', e => cur >= 0 && !box.contains(e.target as Node) && !btns.some(b => b.contains(e.target as Node)) && shut(), { passive: true })
+  addEventListener(
+    'pointerdown',
+    e =>
+      cur >= 0 &&
+      !box.contains(e.target as Node) &&
+      !btns.some(b => b.contains(e.target as Node)) &&
+      shut(),
+    { passive: true },
+  )
   // a phone's toolbars coming and going resize the window too: only a new width moves the buttons
   let wide = innerWidth
-  addEventListener('resize', () => innerWidth !== wide && ((wide = innerWidth), shut()), { passive: true })
+  addEventListener('resize', () => innerWidth !== wide && ((wide = innerWidth), shut()), {
+    passive: true,
+  })
   setShutMenus(() => shut())
 }

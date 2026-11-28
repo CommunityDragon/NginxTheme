@@ -9,7 +9,9 @@ import { LIMITS, pick, VIEWS } from './constants.ts'
 /** the worker's answer to a query */
 export type Answer = Extract<FromWorker, { t: 'r' }>
 /** a patch's file list: downloading (bytes so far, of total when known), then its index's state */
-export type Progress = { phase: 'dl'; got: number; total: number } | { phase: 'build' | 'ready' | 'error'; msg?: string }
+export type Progress =
+  | { phase: 'dl'; got: number; total: number }
+  | { phase: 'build' | 'ready' | 'error'; msg?: string }
 /** a part of the result list, with the flags set on it here: on (an outer block or block that is
  *  on screen) and ic (a row or folder heading that has its icon and highlights) */
 export type Part = HTMLElement & { on?: boolean; ic?: number }
@@ -75,14 +77,24 @@ export const S = {
 /** what the page hands the search (search-launcher/context.ts) */
 export let ctx: SearchContext
 /** the hero and nav fields, the nav search, the results and the page's main */
-export let q: HTMLInputElement, nq: HTMLInputElement, mw: HTMLElement, sr: HTMLElement, main: HTMLElement
+export let q: HTMLInputElement,
+  nq: HTMLInputElement,
+  mw: HTMLElement,
+  sr: HTMLElement,
+  main: HTMLElement
 /** patch -> { phase, got, total, msg }, as the worker reports it (worker-client.ts) */
 export const progress: Record<string, Progress> = {}
 
 /** Takes what the page hands the search, and finds its elements. */
 export function bind(c: SearchContext) {
   ctx = c
-  ;[q, nq, mw, sr, main] = ['#q', '#nq', '#mw', '#sr', 'main'].map($) as [HTMLInputElement, HTMLInputElement, HTMLElement, HTMLElement, HTMLElement]
+  ;[q, nq, mw, sr, main] = ['#q', '#nq', '#mw', '#sr', 'main'].map($) as [
+    HTMLInputElement,
+    HTMLInputElement,
+    HTMLElement,
+    HTMLElement,
+    HTMLElement,
+  ]
 }
 
 export const local = () => S.scope === 'l' && !!ctx.dir
@@ -93,4 +105,5 @@ export const text = () => q.value.trim()
 export const key = () => JSON.stringify([text(), S.regex, S.patch, local() && ctx.dir])
 
 /** The input you are using: the nav one once the hero has scrolled away. */
-export const input = () => (document.activeElement === nq || $('#nav').classList.contains('ms') ? nq : q)
+export const input = () =>
+  document.activeElement === nq || $('#nav').classList.contains('ms') ? nq : q

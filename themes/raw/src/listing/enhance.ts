@@ -66,7 +66,8 @@ const rest = (i: number) => {
   setTimeout(rest, 0, i + STEP)
 }
 // thumbnails fade in once loaded (styles/listing/grid.css: #list img.ic.ld)
-const loaded = (e: Event) => (e.target as Element).localName === 'img' && (e.target as Element).classList.add('ld')
+const loaded = (e: Event) =>
+  (e.target as Element).localName === 'img' && (e.target as Element).classList.add('ld')
 
 /** Enhances the first rows now and the rest in chunks, and gives the table its roles. */
 export function initEnhance() {
@@ -74,7 +75,8 @@ export function initEnhance() {
   enhance(0, Math.min(todo.length, FIRST))
   setTimeout(rest, 0, FIRST)
   const table = L.table
-  for (const el of [table, table.tHead!, table.tBodies[0]]) el.setAttribute('role', el === table ? 'table' : 'rowgroup')
+  for (const el of [table, table.tHead!, table.tBodies[0]])
+    el.setAttribute('role', el === table ? 'table' : 'rowgroup')
   for (const el of table.tHead!.rows[0].cells) el.setAttribute('role', 'columnheader')
   table.tHead!.rows[0].setAttribute('role', 'row')
   if (up) for (const el of [up, ...up.cells]) el.setAttribute('role', el === up ? 'row' : 'cell')

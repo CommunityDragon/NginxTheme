@@ -19,7 +19,9 @@ const bytes = Object.values(stored).reduce<number>(
   (a, v) => a + (typeof v === 'object' ? v.byteLength : typeof v === 'string' ? v.length : 0),
   0,
 )
-console.log(`build ${tBuild | 0} ms, open ${tOpen | 0} ms, stored ${(bytes / 1e6).toFixed(1)} MB, items ${stored.itemParent.length}, names ${ix.nameOff.length - 1}, tokens ${stored.tokOff.length - 1}`)
+console.log(
+  `build ${tBuild | 0} ms, open ${tOpen | 0} ms, stored ${(bytes / 1e6).toFixed(1)} MB, items ${stored.itemParent.length}, names ${ix.nameOff.length - 1}, tokens ${stored.tokOff.length - 1}`,
+)
 
 function bench(title: string, run: (q: string, scope: string, re: boolean) => QueryResult) {
   console.log(title)
@@ -30,7 +32,9 @@ function bench(title: string, run: (q: string, scope: string, re: boolean) => Qu
     let r = run(q, scope, re)
     for (let i = 1; i < n; i++) r = run(q, scope, re)
     const ms = (performance.now() - t) / n
-    console.log(`${ms.toFixed(2).padStart(8)} ms  ${String(r.total).padStart(7)}  ${JSON.stringify(q)} ${scope}${re ? ' (re)' : ''}  -> ${r.res.slice(0, 3).join(' | ')}`)
+    console.log(
+      `${ms.toFixed(2).padStart(8)} ms  ${String(r.total).padStart(7)}  ${JSON.stringify(q)} ${scope}${re ? ' (re)' : ''}  -> ${r.res.slice(0, 3).join(' | ')}`,
+    )
   }
 }
 
