@@ -547,30 +547,55 @@ function Palette({
     cut.m.clear();
     reCut((x) => x + 1);
   });
-  // the folder scope button: its path, or the most last folders that fit with "…/" before them,
-  // never part of a name. Room is the label's width plus what the row has left (offset sizes: the
-  // opening animation scales the box). The tail is cut by CSS only when even "…/ahri/" can't fit.
+  // the scope row: the patch, "This folder" with its path, "Whole patch". The path shows the most last
+  // folders that fit with "…/" before them, never part of a name, and goes when not even "…/ahri/"
+  // fits; when the two buttons don't fit beside the patch the patch goes as well, so a button's own
+  // label is never cut ("Dieser Ordner", "Αυτός ο φάκελος" on a 320px phone). Worked out from the
+  // texts' widths, not from the row as drawn, so taking a part away never changes the answer (and
+  // layout sizes, not boxes: the opening animation scales the dialog)
   const fdRef = useRef<HTMLSpanElement>(null);
   const [fdLab, setFdLab] = useState(prefix);
+  const [ptOff, setPtOff] = useState(false);
   useLayoutEffect(() => {
     const fd = fdRef.current;
-    const sc = fd?.parentElement?.parentElement;
+    const sd = fd?.parentElement;
+    const sc = sd?.parentElement;
+    const pt = sc?.firstElementChild as HTMLElement | null | undefined;
     const last = sc?.lastElementChild as HTMLElement | null | undefined;
     cvx ??= document.createElement("canvas").getContext("2d");
-    if (!fd || !sc || !last || !cvx) return;
-    const pr = parseFloat(getComputedStyle(sc).paddingRight) || 0;
-    const free =
-      sc.offsetLeft + sc.clientWidth - pr - last.offsetLeft - last.offsetWidth;
-    const room = fd.offsetWidth + Math.max(0, free) - 1;
-    const s = getComputedStyle(fd);
-    const was = cvx.font;
-    cvx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    const cx = cvx;
+    if (!fd || !sd || !sc || !pt || !last || !cx) return;
+    const was = cx.font;
+    const px = (v: string) => parseFloat(v) || 0;
+    /** a text's width in an element's font, with the element's padding and margins */
+    const wid = (el: HTMLElement, text: string, box = true) => {
+      const s = getComputedStyle(el);
+      cx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+      const w = Math.ceil(tw(text));
+      return box
+        ? w +
+            px(s.paddingLeft) +
+            px(s.paddingRight) +
+            px(s.marginLeft) +
+            px(s.marginRight)
+        : w;
+    };
+    const ss = getComputedStyle(sc);
+    const gap = px(ss.columnGap);
+    const free = sc.clientWidth - px(ss.paddingLeft) - px(ss.paddingRight);
+    const btns = wid(sd, tr("palette.folder")) + gap + last.offsetWidth;
+    const ptW = wid(pt, o.patch) + gap;
+    const off = btns + ptW > free;
+    const room =
+      free - btns - (off ? 0 : ptW) - px(getComputedStyle(sd).columnGap) - 1;
     const segs = prefix.slice(0, -1).split("/");
     let lab = prefix;
-    for (let k = segs.length - 1; k > 0 && tw(lab) > room; k--)
+    for (let k = segs.length - 1; k > 0 && wid(fd, lab, false) > room; k--)
       lab = `…/${segs.slice(-k).join("/")}/`;
-    cvx.font = was;
+    if (wid(fd, lab, false) > room) lab = "";
+    cx.font = was;
     if (lab !== fdLab) setFdLab(lab);
+    if (off !== ptOff) setPtOff(off);
   });
   // a new width (rotation, a scroll bar) or the web font arriving: measure again. The width is
   // compared with the one the rows were cut for, not with the observer's first report: WebKit sends
@@ -1177,7 +1202,14 @@ function Palette({
           role: "group",
           "aria-label": tr("search.in", { scope: o.patch }),
         },
-        h("span", { class: "cds-pt", "aria-hidden": "true" }, o.patch),
+        h(
+          "span",
+          {
+            class: prefix && ptOff ? "cds-pt cds-off" : "cds-pt",
+            "aria-hidden": "true",
+          },
+          o.patch,
+        ),
         prefix
           ? [
               h(
@@ -1197,7 +1229,7 @@ function Palette({
                 // its path, or as many of its last folders as fit ("…/ahri/"); read out in full
                 h(
                   "span",
-                  { ref: fdRef, class: "cds-fd" },
+                  { ref: fdRef, class: fdLab ? "cds-fd" : "cds-fd cds-z" },
                   fdLab === prefix
                     ? prefix
                     : [
@@ -1262,7 +1294,7 @@ const CSS = `.cds-scrim{position:fixed;inset:0;z-index:70;background:rgba(15,15,
 .cds-sc{display:flex;align-items:center;gap:4px;min-width:0;padding:0 14px 8px;flex:none}
 .cds-sc button{display:inline-flex;align-items:center;gap:6px;flex:none;min-width:0;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:550;color:var(--muted,#5c5c66);white-space:nowrap;transition:background-color .15s ease-out,color .15s ease-out}
 .cds-sc button[aria-pressed=true]{background:var(--fg,#18181b);color:var(--bg,#f3f3f4)}
-.cds-sc .cds-sd{flex:0 1 auto}.cds-fd{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:450;opacity:.75}
+.cds-sc .cds-sd{flex:0 1 auto}.cds-fd{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:450;opacity:.75}.cds-z{margin-left:-6px}.cds-off{display:none}
 .cds-pt{flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px;font-size:12px;font-weight:450;color:var(--muted,#5c5c66);font-variant-numeric:tabular-nums}.cds-pt:not(:last-child){margin-right:6px;padding-right:13px;background:linear-gradient(var(--surface-2,#ddd),var(--surface-2,#ddd)) 100% 50%/1px 14px no-repeat}
 .cds-nt{animation:cds-fi .2s ease-out}
 .cds-res{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 8px 8px}
@@ -1287,6 +1319,7 @@ const CSS = `.cds-scrim{position:fixed;inset:0;z-index:70;background:rgba(15,15,
 .cds kbd{font:500 11px/16px Inter,system-ui,sans-serif;padding:1px 5px;margin-right:5px;border-radius:6px;background:var(--surface,#e7e7ea);color:var(--muted,#5c5c66)}
 .cds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (hover:none){.cds-cp{opacity:1;width:44px;height:44px;margin:-7px -8px -7px 0}.cds-r{min-height:52px}.cds-sc button{min-height:44px;padding:0 16px}.cds-more{min-height:44px}.cds .cds-btn{height:44px}.cds-ks{display:none}.cds-in{padding-right:12px}.cds-x{display:block}}
+@media (max-width:360px){.cds-sc button{padding-left:12px;padding-right:12px}}@media (max-width:300px){.cds-sc button{padding-left:9px;padding-right:9px}}
 @media (max-width:640px),(max-height:480px){.cds{top:var(--vvt,0px);width:auto;height:var(--vvh,100%);border-radius:0;box-shadow:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.kbd .cds{padding-bottom:0}.cds-scrim,.dark .cds-scrim{background:var(--elev,#fff);-webkit-backdrop-filter:none;backdrop-filter:none;animation-duration:.09s}.cds{animation:cds-up .18s cubic-bezier(.2,.8,.2,1) .07s backwards}.bye .cds{animation:cds-dn .1s ease-in forwards}.bye .cds-scrim{animation:cds-fo .12s ease-out .08s forwards}.cds-in{padding:0 12px 0 18px;height:56px}.cds-x{display:block}}
 @media (max-width:47.99rem){html.edge .cds-scrim{overscroll-behavior:contain;touch-action:none}}
 @media (prefers-reduced-motion:reduce){.cds,.cds-scrim,.cds-ld,.cds-nt,.cds-pb.ind i{animation:none!important}.cds-pb,.cds-pb i,.cds-cp,.cds-sc button{transition:none}}`;
