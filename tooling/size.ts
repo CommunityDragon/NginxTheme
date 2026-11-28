@@ -88,7 +88,13 @@ function fileGroup(file: string) {
   if (file.endsWith('.js')) return 3
   return 4
 }
-const byGroupThenName = (a: string, b: string) => fileGroup(a) - fileGroup(b) || (a < b ? -1 : a > b ? 1 : 0)
+function byGroupThenName(left: string, right: string) {
+  const groupDifference = fileGroup(left) - fileGroup(right)
+  if (groupDifference) return groupDifference
+  if (left < right) return -1
+  if (left > right) return 1
+  return 0
+}
 
 const options = readOptions()
 const baseline: Report | null = options.compare ? JSON.parse(readFileSync(options.compare, 'utf8')) : null

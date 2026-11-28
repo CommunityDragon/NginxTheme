@@ -18,84 +18,106 @@ import { fancyindexDev, upstreamProxy } from '../../tooling/vite/fancyindex-dev.
 import { inlineScript } from '../../tooling/vite/inline-script.ts'
 import { nginxPages } from '../../tooling/vite/nginx-pages.ts'
 
+/** The folder the theme is served from on raw. */
 const BASE = '/.theme/'
-const LIVE = 'https://raw.communitydragon.org'
-const RAW = process.env.RAW || LIVE
+/** raw itself: og:image gets this origin, and the dev server shows its listings by default. */
+const LIVE_ORIGIN = 'https://raw.communitydragon.org'
+/** The server whose listings `npm run dev` and `npm run preview` show (RAW=… to change it). */
+const UPSTREAM = process.env.RAW || LIVE_ORIGIN
 const PORT = Number(process.env.PORT) || 8080
+/** Where fancyindex writes the folder's path and table (see the comment at the top of index.html). */
 const SLOT = '{{index}}</h1>'
-const target = ['chrome100', 'firefox100', 'safari15']
-const at = (p: string) => fileURLToPath(new URL(p, import.meta.url))
-const files = { asset: '[name].[hash][extname]', chunk: '[name].[hash].js' }
-const r = (f: string) => `r/${f}`
+/** The oldest browsers the output has to run in. */
+const BROWSER_TARGETS = ['chrome100', 'firefox100', 'safari15']
+
+/** A path relative to this file, as an absolute one. */
+const fromHere = (relativePath: string) => fileURLToPath(new URL(relativePath, import.meta.url))
+
+/** Output names: each file under r/ with its content hash in its name. */
+const HASHED_NAMES = {
+  asset: 'r/[name].[hash][extname]',
+  chunk: 'r/[name].[hash].js',
+}
 
 // Vite wraps import() in a helper that preloads the chunk's CSS and shared chunks. search.ts has
 // neither (nginx-pages checks), so the helper only has to call the import.
 const noPreloadHelper: Plugin = {
   name: 'raw:no-preload-helper',
-  load: id => (id === '\0vite/preload-helper.js' ? 'export const __vitePreload = f => f()' : null),
+  load(id) {
+    if (id !== '\0vite/preload-helper.js') return null
+    return 'export const __vitePreload = importChunk => importChunk()'
+  },
 }
 
 // The page code (main.ts and what it imports) is inlined, so the search chunk can't import anything
 // from it. A module both import (lib/dom.ts, lib/icons.ts) is resolved a second time under another
 // id for search.ts, which bundles its own copy, as each file did when they were built separately.
-const SEARCH = at('src/search/dialog/search.ts')
-const OWN = '?search' // marks the modules search.ts imports
+const SEARCH_ENTRY = fromHere('src/search/dialog/search.ts')
+/** Added to the id of every module the search chunk imports, directly or not. */
+const SEARCH_COPY = '?search'
 const ownSearchCopies: Plugin = {
   name: 'raw:own-search-copies',
   enforce: 'pre',
   async resolveId(source, importer, options) {
-    if (!importer || source.includes('?') || (importer !== SEARCH && !importer.endsWith(OWN)))
-      return null
-    const res = await this.resolve(source, importer, { ...options, skipSelf: true })
-    return res && !res.external && !res.id.includes('?') && !res.id.startsWith('\0')
-      ? res.id + OWN
-      : res
+    // Only imports made by search.ts or by a module already marked as its copy.
+    const importedBySearch = importer === SEARCH_ENTRY || importer?.endsWith(SEARCH_COPY)
+    if (!importer || source.includes('?') || !importedBySearch) return null
+
+    const resolved = await this.resolve(source, importer, { ...options, skipSelf: true })
+    // A plain module file gets the mark; anything else (external, virtual, already queried) is
+    // left as Vite resolved it.
+    const isPlainModule =
+      resolved && !resolved.external && !resolved.id.includes('?') && !resolved.id.startsWith('\0')
+    return isPlainModule ? resolved.id + SEARCH_COPY : resolved
   },
 }
 
 export default defineConfig({
-  root: at('.'),
+  root: fromHere('.'),
   base: BASE,
   publicDir: false,
   appType: 'custom',
   plugins: [
     noPreloadHelper,
     ownSearchCopies,
-    inlineScript({ target }),
+    inlineScript({ target: BROWSER_TARGETS }),
     nginxPages({
       slot: SLOT,
       headerEnd: '<h1>',
       footStart: '<p id="listing-no-matches" hidden>',
       base: BASE,
-      origin: LIVE,
+      origin: LIVE_ORIGIN,
       inline: { entry: 'page', lazy: 'search' },
       // install-theme.sh checks the live footer for the search chunk it loads
       mark: { file: 'nginx-after.html', re: /r\/search\.[\w-]+\.js/ },
     }),
-    fancyindexDev({ upstream: RAW, slot: SLOT, skip: /^\/(json|t|\.theme)\// }),
+    // /json/, the thumbnails (/t/) and the theme's own files are passed on, not themed.
+    fancyindexDev({ upstream: UPSTREAM, slot: SLOT, skip: /^\/(json|t|\.theme)\// }),
   ],
-  server: { port: PORT, strictPort: true, proxy: upstreamProxy(RAW, BASE) },
-  preview: { port: PORT, strictPort: true, proxy: upstreamProxy(RAW, BASE) },
+  server: { port: PORT, strictPort: true, proxy: upstreamProxy(UPSTREAM, BASE) },
+  preview: { port: PORT, strictPort: true, proxy: upstreamProxy(UPSTREAM, BASE) },
   // ascii: non-ASCII characters are escaped, as they were before Vite
   esbuild: { legalComments: 'none', charset: 'ascii' },
   worker: {
     format: 'iife',
-    rollupOptions: { output: { entryFileNames: r(files.chunk), assetFileNames: r(files.asset) } },
+    rollupOptions: {
+      output: { entryFileNames: HASHED_NAMES.chunk, assetFileNames: HASHED_NAMES.asset },
+    },
   },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    target,
+    target: BROWSER_TARGETS,
     assetsDir: 'r',
     // every asset stays a file under r/, never a data: URL
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
     rollupOptions: {
-      input: { page: at('index.html') },
+      input: { page: fromHere('index.html') },
       output: {
-        entryFileNames: r(files.chunk),
-        chunkFileNames: r(files.chunk),
-        assetFileNames: r(files.asset),
+        entryFileNames: HASHED_NAMES.chunk,
+        chunkFileNames: HASHED_NAMES.chunk,
+        assetFileNames: HASHED_NAMES.asset,
       },
       // a cycle between modules can run one before its dependencies are initialized
       onwarn(warning, warn) {

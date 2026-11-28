@@ -21,103 +21,113 @@ export interface FancyindexDevOptions {
 }
 
 // fancyindex reads the folder on every request; /json/ is fetched again after this long
-const TTL = 60_000
+const LISTING_CACHE_MS = 60_000
 
-const literal = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** `text` with the characters that mean something in a regular expression escaped. */
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-export function fancyindexDev(o: FancyindexDevOptions): Plugin {
-  const files = o.files ?? { header: 'nginx-before.html', footer: 'nginx-after.html' }
-  const cache = new Map<string, { at: number; entries: Entry[] }>()
+/** Gives the page's two halves around the slot: `before` ends with the <h1> the table continues. */
+type PageHalves = (url: string) => Promise<[before: string, after: string]>
+
+export function fancyindexDev(options: FancyindexDevOptions): Plugin {
+  const files = options.files ?? { header: 'nginx-before.html', footer: 'nginx-after.html' }
+  const listingCache = new Map<string, { fetchedAt: number; entries: Entry[] }>()
 
   // The folder's entries as fancyindex lists them, or null when raw answers the URL with
   // anything but a listing (a 404, a redirect), which the proxy then passes on as it is.
   async function listing(pathname: string): Promise<Entry[] | null> {
-    const hit = cache.get(pathname)
-    if (hit && Date.now() - hit.at < TTL) return structuredClone(hit.entries)
-    const r = await fetch(`${o.upstream}/json${pathname}`, { redirect: 'manual' })
-    if (!r.ok) return null
-    const entries = filterEntries((await r.json()) as Entry[])
-    cache.set(pathname, { at: Date.now(), entries })
+    const cached = listingCache.get(pathname)
+    if (cached && Date.now() - cached.fetchedAt < LISTING_CACHE_MS) return structuredClone(cached.entries)
+    const response = await fetch(`${options.upstream}/json${pathname}`, { redirect: 'manual' })
+    if (!response.ok) return null
+    const entries = filterEntries((await response.json()) as Entry[])
+    listingCache.set(pathname, { fetchedAt: Date.now(), entries })
     return structuredClone(entries)
   }
 
-  // `page` gives the halves around the slot: before ends with the <h1> the table continues
-  const folders =
-    (page: (url: string) => Promise<[before: string, after: string]>): Connect.NextHandleFunction =>
-    async (req, res, next) => {
+  // The middleware that answers a folder URL with a listing page; anything else goes on to Vite.
+  const servePageForFolders =
+    (pageHalves: PageHalves): Connect.NextHandleFunction =>
+    async (request, response, next) => {
       try {
-        const url = req.url ?? '/'
-        const q = url.indexOf('?')
-        const pathname = q < 0 ? url : url.slice(0, q)
-        if (!['GET', 'HEAD'].includes(req.method ?? '') || !pathname.endsWith('/') || o.skip.test(pathname))
-          return next()
+        const url = request.url ?? '/'
+        const queryStart = url.indexOf('?')
+        const pathname = queryStart < 0 ? url : url.slice(0, queryStart)
+        const query = queryStart < 0 ? '' : url.slice(queryStart + 1)
+        const isRead = ['GET', 'HEAD'].includes(request.method ?? '')
+        if (!isRead || !pathname.endsWith('/') || options.skip.test(pathname)) return next()
+
         const entries = await listing(pathname)
         if (!entries) return next()
-        const [before, after] = await page(url)
+        const [before, after] = await pageHalves(url)
         // nginx sorts by the raw query string and shows the decoded path
-        const body = before + table(decodeURIComponent(pathname), entries, q < 0 ? '' : url.slice(q + 1)) + after
-        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
-        res.end(req.method === 'HEAD' ? undefined : body)
-      } catch (e) {
-        next(e)
+        const body = before + table(decodeURIComponent(pathname), entries, query) + after
+        response.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
+        response.end(request.method === 'HEAD' ? undefined : body)
+      } catch (error) {
+        next(error)
       }
     }
 
-  // prints where the listings are: Vite's own URLs point at the base, the theme folder
-  const listingUrls = (config: ResolvedConfig, urls: { local: string[] } | null) => {
-    for (const u of urls?.local ?? []) config.logger.info(`  ➜  Listings: ${new URL('/', u).href} (${o.upstream})`)
+  // After Vite's own URLs (which point at the base, the theme folder), print where the listings are.
+  const alsoPrintListingUrls = (server: {
+    config: ResolvedConfig
+    resolvedUrls: { local: string[] } | null
+    printUrls: () => void
+  }) => {
+    const printViteUrls = server.printUrls.bind(server)
+    server.printUrls = () => {
+      printViteUrls()
+      for (const localUrl of server.resolvedUrls?.local ?? [])
+        server.config.logger.info(`  ➜  Listings: ${new URL('/', localUrl).href} (${options.upstream})`)
+    }
   }
 
   return {
     name: 'fancyindex-dev',
     configureServer(server) {
-      const template = resolve(server.config.root, 'index.html')
-      // used directly, not returned: it runs before Vite's own middlewares and the proxy
-      server.middlewares.use(
-        folders(async url =>
-          split(
-            collapse(await server.transformIndexHtml('/index.html', await readFile(template, 'utf8'), url)),
-            o.slot,
-          ),
-        ),
-      )
-      const printUrls = server.printUrls.bind(server)
-      server.printUrls = () => {
-        printUrls()
-        listingUrls(server.config, server.resolvedUrls)
+      const templateFile = resolve(server.config.root, 'index.html')
+      // index.html as Vite serves it, collapsed and split the way the build does
+      const devPageHalves: PageHalves = async url => {
+        const template = await readFile(templateFile, 'utf8')
+        const html = await server.transformIndexHtml('/index.html', template, url)
+        return split(collapse(html), options.slot)
       }
+      // used directly, not returned: it runs before Vite's own middlewares and the proxy
+      server.middlewares.use(servePageForFolders(devPageHalves))
+      alsoPrintListingUrls(server)
     },
     configurePreviewServer(server) {
-      const dir = resolve(server.config.root, server.config.build.outDir)
-      server.middlewares.use(
-        folders(async () => [
-          await readFile(resolve(dir, files.header), 'utf8'),
-          await readFile(resolve(dir, files.footer), 'utf8'),
-        ]),
-      )
-      const printUrls = server.printUrls.bind(server)
-      server.printUrls = () => {
-        printUrls()
-        listingUrls(server.config, server.resolvedUrls)
-      }
+      const outDir = resolve(server.config.root, server.config.build.outDir)
+      // the built header and footer, exactly as production serves them
+      const builtPageHalves: PageHalves = async () => [
+        await readFile(resolve(outDir, files.header), 'utf8'),
+        await readFile(resolve(outDir, files.footer), 'utf8'),
+      ]
+      server.middlewares.use(servePageForFolders(builtPageHalves))
+      alsoPrintListingUrls(server)
     },
   }
 }
 
 /** The dev and preview proxy: every URL outside `base` goes to `upstream`, as it would on raw. */
 export function upstreamProxy(upstream: string, base: string): Record<string, ProxyOptions> {
-  const own = new RegExp(`^https?://${literal(new URL(upstream).host)}(?=/|$)`)
+  const upstreamOrigin = new RegExp(`^https?://${escapeRegExp(new URL(upstream).host)}(?=/|$)`)
   return {
     // in dev, Vite puts the base in front of the template's root URLs, /favicon.ico among them
-    [`^${literal(base)}favicon\\.ico$`]: { target: upstream, changeOrigin: true, rewrite: () => '/favicon.ico' },
-    [`^/(?!${literal(base.slice(1))})`]: {
+    [`^${escapeRegExp(base)}favicon\\.ico$`]: {
+      target: upstream,
+      changeOrigin: true,
+      rewrite: () => '/favicon.ico',
+    },
+    [`^/(?!${escapeRegExp(base.slice(1))})`]: {
       target: upstream,
       changeOrigin: true,
       // raw redirects a folder without its slash to an absolute URL; keep the browser here
       configure: proxy =>
-        proxy.on('proxyRes', res => {
-          const { location } = res.headers
-          if (location) res.headers.location = location.replace(own, '') || '/'
+        proxy.on('proxyRes', upstreamResponse => {
+          const { location } = upstreamResponse.headers
+          if (location) upstreamResponse.headers.location = location.replace(upstreamOrigin, '') || '/'
         }),
     },
   }

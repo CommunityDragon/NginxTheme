@@ -10,69 +10,90 @@
 // an unknown argument (?z=…) on both sides, which fancyindex ignores.
 import { readFileSync } from 'node:fs'
 
-const FOOT = '<p id="listing-no-matches" hidden>'
-const [dev, live, list] = process.argv.slice(2)
-if (!dev || !live || !list) {
+// Marks the end of the listing table: the empty "no matches" notice that follows it in the footer.
+const LISTING_END = '<p id="listing-no-matches" hidden>'
+const [devOrigin, liveOrigin, urlListFile] = process.argv.slice(2)
+if (!devOrigin || !liveOrigin || !urlListFile) {
   console.error('usage: node tooling/parity.ts <dev origin> <live origin> <urls.txt>')
   process.exit(2)
 }
 
 // bytes as a latin1 string, so offsets are byte offsets and nothing is decoded
 async function get(origin: string, path: string): Promise<{ status: number; body: string }> {
-  const r = await fetch(origin + path, { redirect: 'manual', headers: { 'user-agent': 'cdragon-theme-parity' } })
-  return { status: r.status, body: Buffer.from(await r.arrayBuffer()).toString('latin1') }
+  const response = await fetch(origin + path, {
+    redirect: 'manual',
+    headers: { 'user-agent': 'cdragon-theme-parity' },
+  })
+  return { status: response.status, body: Buffer.from(await response.arrayBuffer()).toString('latin1') }
 }
 
-function slot(page: string): string | null {
-  const end = page.indexOf(FOOT)
+/** The part of a page that the listing occupies, or null when the page has no listing. */
+function listingSlot(page: string): string | null {
+  const end = page.indexOf(LISTING_END)
+  // the last <h1> before the table that precedes the end marker
   const start = end < 0 ? -1 : page.lastIndexOf('<h1>', page.lastIndexOf('<table id="list">', end))
   return start < 0 ? null : page.slice(start + '<h1>'.length, end)
 }
 
 // the rows, and the column each is sorted by, when the query sorts by size (S) or date (M)
-function rows(table: string, query: string): { rows: string[]; keys: string[] } | null {
-  const by = /(?:^|[?&])C=([SM])(?:&|$)/.exec(query)?.[1]
-  if (!by) return null
-  const rows = table.split('\r\n').filter(r => r.startsWith('<tr><td class="link">'))
-  const td = new RegExp(`<td class="${by === 'S' ? 'size' : 'date'}">([^<]*)</td>`)
-  return { rows, keys: rows.map(r => td.exec(r)?.[1] ?? '') }
+function sortedRows(table: string, query: string): { rows: string[]; keys: string[] } | null {
+  // matches `C=S` or `C=M` as a whole query parameter
+  const sortColumn = /(?:^|[?&])C=([SM])(?:&|$)/.exec(query)?.[1]
+  if (!sortColumn) return null
+  const rows = table.split('\r\n').filter(row => row.startsWith('<tr><td class="link">'))
+  const keyCell = new RegExp(`<td class="${sortColumn === 'S' ? 'size' : 'date'}">([^<]*)</td>`)
+  return { rows, keys: rows.map(row => keyCell.exec(row)?.[1] ?? '') }
 }
 
-const show = (s: string) => JSON.stringify(Buffer.from(s, 'latin1').toString('utf8'))
+const show = (latin1Text: string) => JSON.stringify(Buffer.from(latin1Text, 'latin1').toString('utf8'))
 
-function ties(a: string, b: string, url: string): boolean {
-  const q = url.slice(url.indexOf('?') + 1)
-  const [ra, rb] = [rows(a, q), rows(b, q)]
-  if (!ra || !rb || ra.keys.join('\n') !== rb.keys.join('\n')) return false
-  const outside = (t: string) => t.slice(0, t.indexOf('<tr><td class="link">')) + t.slice(t.lastIndexOf('</tr>\r\n'))
-  return outside(a) === outside(b) && [...ra.rows].sort().join() === [...rb.rows].sort().join()
+/** Whether two tables are the same except for the order of rows that have equal sort keys. */
+function ties(hereTable: string, liveTable: string, url: string): boolean {
+  const query = url.slice(url.indexOf('?') + 1)
+  const [hereRows, liveRows] = [sortedRows(hereTable, query), sortedRows(liveTable, query)]
+  if (!hereRows || !liveRows || hereRows.keys.join('\n') !== liveRows.keys.join('\n')) return false
+  // everything before the first row and from the last row's end on
+  const outsideRows = (table: string) =>
+    table.slice(0, table.indexOf('<tr><td class="link">')) + table.slice(table.lastIndexOf('</tr>\r\n'))
+  return (
+    outsideRows(hereTable) === outsideRows(liveTable) &&
+    [...hereRows.rows].sort().join() === [...liveRows.rows].sort().join()
+  )
 }
 
 let failed = 0
-const paths = readFileSync(list, 'utf8')
+const paths = readFileSync(urlListFile, 'utf8')
   .split('\n')
-  .map(l => l.trim())
-  .filter(l => l && !l.startsWith('#'))
-const bust = `?z=${Date.now()}`
+  .map(line => line.trim())
+  .filter(line => line && !line.startsWith('#'))
+const cacheBuster = `?z=${Date.now()}`
 for (const path of paths) {
-  const url = path.includes('?') ? path : path + bust
-  const [a, b] = await Promise.all([get(dev, url), get(live, url)])
-  const [sa, sb] = [slot(a.body), slot(b.body)]
+  const url = path.includes('?') ? path : path + cacheBuster
+  const [here, live] = await Promise.all([get(devOrigin, url), get(liveOrigin, url)])
+  const [hereListing, liveListing] = [listingSlot(here.body), listingSlot(live.body)]
   let verdict: string
-  if (a.status !== b.status) verdict = `status ${a.status} here, ${b.status} live`
-  else if (sa === null && sb === null) verdict = `same (${a.status}, no listing)`
-  else if (sa === null || sb === null) verdict = sa === null ? 'no listing here' : 'no listing live'
-  else if (sa === sb) verdict = `same (${sa.length} B)`
-  else if (ties(sa, sb, url)) verdict = `ties (${sa.length} B, equal keys in another order)`
-  else {
-    let i = 0
-    while (sa[i] === sb[i]) i++
-    const from = Math.max(0, sa.lastIndexOf('\n', i) + 1)
-    verdict = `differs at byte ${i} of ${sa.length} (live ${sb.length})\n    here ${show(sa.slice(from, i + 80))}\n    live ${show(sb.slice(from, i + 80))}`
+  if (here.status !== live.status) {
+    verdict = `status ${here.status} here, ${live.status} live`
+  } else if (hereListing === null && liveListing === null) {
+    verdict = `same (${here.status}, no listing)`
+  } else if (hereListing === null || liveListing === null) {
+    verdict = hereListing === null ? 'no listing here' : 'no listing live'
+  } else if (hereListing === liveListing) {
+    verdict = `same (${hereListing.length} B)`
+  } else if (ties(hereListing, liveListing, url)) {
+    verdict = `ties (${hereListing.length} B, equal keys in another order)`
+  } else {
+    // the first byte that differs, and the line it is on
+    let offset = 0
+    while (hereListing[offset] === liveListing[offset]) offset++
+    const lineStart = Math.max(0, hereListing.lastIndexOf('\n', offset) + 1)
+    const hereExcerpt = show(hereListing.slice(lineStart, offset + 80))
+    const liveExcerpt = show(liveListing.slice(lineStart, offset + 80))
+    verdict = `differs at byte ${offset} of ${hereListing.length} (live ${liveListing.length})\n    here ${hereExcerpt}\n    live ${liveExcerpt}`
   }
-  const ok = /^(same|ties)/.test(verdict)
-  if (!ok) failed++
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${path}  ${verdict}`)
+  const matches = /^(same|ties)/.test(verdict)
+  if (!matches) failed++
+  console.log(`${matches ? 'ok  ' : 'FAIL'} ${path}  ${verdict}`)
 }
 console.log(failed ? `${failed} of ${paths.length} differ` : `all ${paths.length} match`)
 process.exit(failed ? 1 : 0)
