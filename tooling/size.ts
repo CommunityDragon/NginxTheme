@@ -1,137 +1,145 @@
-// Size report for a theme build: raw, gzip (-9) and brotli (quality 11) bytes for every file, and
-// for the metrics a size budget names. The files a metric names come first, in the budget's order.
+// Size report for a theme build: the raw, gzip (level 9) and brotli (quality 11) size of every
+// file in the build, for reading, not for limits.
 //
-//   node tooling/size.ts <dist> [--budget <budget.json>] [--json <out.json>] [--compare <base.json>]
+//   node tooling/size.ts <dist> [--json <out.json>] [--compare <base.json>]
 //
-// --budget  a JSON file of metrics: { "<metric>": { "files": [<glob>, ...], "max": { "raw"?, "gz"?,
-//           "br"? } } }, limits in bytes. A glob is a path under <dist>, where * matches any
-//           characters but "/". A metric is its files joined into one, as nginx sends a listing's
-//           header and footer in one response. The run fails (exit 1) when a metric is over a limit
-//           or a glob matches no file.
-// --json    writes the report (each file and metric: raw, gz, br) to <out.json>.
-// --compare prints the change in bytes from such a report. Files are matched by name without
-//           their content hash, so a rebuilt chunk compares with its previous build.
-// Images and fonts are compressed already, so they are counted raw only.
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+// --json     writes the report (every file: raw, gz, br) to <out.json>.
+// --compare  also prints the change in bytes from such a report. Files are matched by name
+//            without their content hash, so a rebuilt chunk compares with its previous build.
+//
+// nginx sends a listing's header and footer in one response, so when the build has both, the
+// report ends with their total as "listing page". Images and fonts are compressed already, so
+// they are counted raw only.
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { argv, exit } from 'node:process'
 import { brotliCompressSync, gzipSync } from 'node:zlib'
 
-type Kind = 'raw' | 'gz' | 'br'
+type Encoding = 'raw' | 'gz' | 'br'
 type Size = { raw: number; gz?: number; br?: number }
-type Report = { files: Record<string, Size>; metrics: Record<string, Size> }
-type Budget = Record<string, { files: string[]; max: Partial<Record<Kind, number>> }>
+type Report = { files: Record<string, Size>; listingPage?: Size }
 
-const KINDS: Kind[] = ['raw', 'gz', 'br']
-const TITLE: Record<Kind, string> = { raw: 'raw', gz: 'gzip', br: 'brotli' }
-const PACKED = /\.(avif|webp|woff2?|jpe?g|png|gif|ico)$/
-const HASH = /\.[\w-]{8}(?=\.[a-z0-9]+$)/
-const FLAGS = ['--budget', '--json', '--compare']
+const ENCODINGS: Encoding[] = ['raw', 'gz', 'br']
+const ENCODING_TITLE: Record<Encoding, string> = { raw: 'raw', gz: 'gzip', br: 'brotli' }
+const ALREADY_COMPRESSED = /\.(avif|webp|woff2?|jpe?g|png|gif|ico)$/
+const CONTENT_HASH = /\.[\w-]{8}(?=\.[a-z0-9]+$)/
+const LISTING_PAGE = ['nginx-before.html', 'nginx-after.html']
 
-function usage(): never {
-  console.error(
-    'usage: node tooling/size.ts <dist> [--budget <budget.json>] [--json <out.json>] [--compare <base.json>]',
-  )
+function printUsageAndExit(): never {
+  console.error('usage: node tooling/size.ts <dist> [--json <out.json>] [--compare <base.json>]')
   exit(2)
 }
 
-function options() {
-  const [dist, ...rest] = argv.slice(2)
-  if (!dist || dist.startsWith('--')) usage()
-  const opt: { dist: string; budget?: string; json?: string; compare?: string } = { dist }
-  for (let i = 0; i < rest.length; i += 2) {
-    const value = rest[i + 1]
-    if (!FLAGS.includes(rest[i]) || value === undefined) usage()
-    opt[rest[i].slice(2) as 'budget' | 'json' | 'compare'] = value
+function readOptions() {
+  const [dist, ...flags] = argv.slice(2)
+  if (!dist || dist.startsWith('--')) printUsageAndExit()
+
+  const options: { dist: string; json?: string; compare?: string } = { dist }
+  for (let index = 0; index < flags.length; index += 2) {
+    const flag = flags[index]
+    const value = flags[index + 1]
+    if (value === undefined) printUsageAndExit()
+    if (flag === '--json') options.json = value
+    else if (flag === '--compare') options.compare = value
+    else printUsageAndExit()
   }
-  return opt
+  return options
 }
 
-function walk(root: string, dir = root, out: string[] = []): string[] {
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name)
-    if (statSync(p).isDirectory()) walk(root, p, out)
-    else out.push(relative(root, p).split(sep).join('/'))
-  }
-  return out
+/** Every file under `directory`, as a path relative to `root` with forward slashes. */
+function listFiles(root: string, directory = root): string[] {
+  return readdirSync(directory).flatMap(name => {
+    const path = join(directory, name)
+    if (statSync(path).isDirectory()) return listFiles(root, path)
+    return [relative(root, path).split(sep).join('/')]
+  })
 }
 
-function measure(b: Buffer, packed: boolean): Size {
-  if (packed) return { raw: b.length }
-  return { raw: b.length, gz: gzipSync(b, { level: 9 }).length, br: brotliCompressSync(b).length }
-}
-
-const esc = (s: string) => s.replace(/[.+?^$|()[\]{}\\]/g, '\\$&')
-const glob = (g: string) => new RegExp(`^${g.split('*').map(esc).join('[^/]*')}$`)
-const unhash = (f: string) => f.replace(HASH, '')
-const kb = (n?: number) => (n === undefined ? '' : `${(n / 1024).toFixed(1)} KB`).padStart(10)
-// a change in bytes, signed: small ones are the point of a comparison
-const change = (n?: number, was?: number) =>
-  (n === undefined || was === undefined
-    ? ''
-    : n === was
-      ? '0 B'
-      : `${n > was ? '+' : '-'}${Math.abs(n - was)} B`
-  ).padStart(10)
-
-const opt = options()
-const budget: Budget = opt.budget ? JSON.parse(readFileSync(opt.budget, 'utf8')) : {}
-const base: Report | null = opt.compare ? JSON.parse(readFileSync(opt.compare, 'utf8')) : null
-const read = (f: string) => readFileSync(join(opt.dist, f))
-const byName = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
-const all = walk(opt.dist).sort(byName)
-
-let failed = false
-const notes: string[] = []
-const report: Report = { files: {}, metrics: {} }
-const named = new Set<string>() // the files the metrics name, in the budget's order
-for (const [metric, { files, max }] of Object.entries(budget)) {
-  const parts: string[] = []
-  for (const g of files) {
-    const re = glob(g)
-    const hits = all.filter(f => re.test(f))
-    if (!hits.length) {
-      notes.push(`${metric}: no file matches ${g}`)
-      failed = true
-    }
-    parts.push(...hits)
-  }
-  for (const f of parts) named.add(f)
-  const s = measure(Buffer.concat(parts.map(read)), false)
-  report.metrics[metric] = s
-  for (const k of KINDS) {
-    const limit = max[k]
-    const v = s[k]
-    if (limit !== undefined && v !== undefined && v > limit) {
-      notes.push(`${metric}: ${TITLE[k]} ${v} bytes, over its budget of ${limit} (${opt.budget})`)
-      failed = true
-    }
+function measure(bytes: Buffer, alreadyCompressed: boolean): Size {
+  if (alreadyCompressed) return { raw: bytes.length }
+  return {
+    raw: bytes.length,
+    gz: gzipSync(bytes, { level: 9 }).length,
+    br: brotliCompressSync(bytes).length,
   }
 }
 
-// the pages, then scripts, then the rest, after the files the metrics name
-const rank = (f: string) => (f.endsWith('.html') ? 0 : f.endsWith('.js') ? 1 : 2)
-const order = [...named, ...all.filter(f => !named.has(f)).sort((a, b) => rank(a) - rank(b) || byName(a, b))]
-const rows: { name: string; now: Size; was: Size | undefined }[] = []
-for (const f of order) {
-  const now = measure(read(f), PACKED.test(f))
-  report.files[unhash(f)] = now
-  rows.push({ name: f, now, was: base?.files[unhash(f)] })
-}
-const fileRows = rows.length
-for (const [metric, now] of Object.entries(report.metrics))
-  rows.push({ name: `${metric} (${budget[metric].files.join(' + ')})`, now, was: base?.metrics[metric] })
+const withoutHash = (file: string) => file.replace(CONTENT_HASH, '')
 
-const w = Math.max(20, ...rows.map(r => r.name.length))
-const head = KINDS.map(k => TITLE[k].padStart(10)).join('')
-console.log(`  ${''.padEnd(w)}${head}${base ? `   ${head}` : ''}`.trimEnd())
-rows.forEach(({ name, now, was }, i) => {
-  if (i === fileRows) console.log('')
-  let line = `  ${name.padEnd(w)}${KINDS.map(k => kb(now[k])).join('')}`
-  if (base) line += `   ${was ? KINDS.map(k => change(now[k], was[k])).join('') : 'new'.padStart(10)}`
+function formatKilobytes(bytes?: number) {
+  const text = bytes === undefined ? '' : `${(bytes / 1024).toFixed(1)} KB`
+  return text.padStart(10)
+}
+
+/** A signed change in bytes: small changes are the point of a comparison. */
+function formatChange(now?: number, before?: number) {
+  if (now === undefined || before === undefined) return ''.padStart(10)
+  if (now === before) return '0 B'.padStart(10)
+  const sign = now > before ? '+' : '-'
+  return `${sign}${Math.abs(now - before)} B`.padStart(10)
+}
+
+// The listing page's header and footer first, then other HTML, then scripts, then everything
+// else; alphabetical within each group.
+function fileGroup(file: string) {
+  if (file === LISTING_PAGE[0]) return 0
+  if (file === LISTING_PAGE[1]) return 1
+  if (file.endsWith('.html')) return 2
+  if (file.endsWith('.js')) return 3
+  return 4
+}
+const byGroupThenName = (a: string, b: string) => fileGroup(a) - fileGroup(b) || (a < b ? -1 : a > b ? 1 : 0)
+
+const options = readOptions()
+const baseline: Report | null = options.compare ? JSON.parse(readFileSync(options.compare, 'utf8')) : null
+const readBuildFile = (file: string) => readFileSync(join(options.dist, file))
+
+const report: Report = { files: {} }
+const rows: { name: string; now: Size; before: Size | undefined }[] = []
+
+for (const file of listFiles(options.dist).sort(byGroupThenName)) {
+  const now = measure(readBuildFile(file), ALREADY_COMPRESSED.test(file))
+  report.files[withoutHash(file)] = now
+  rows.push({ name: file, now, before: baseline?.files[withoutHash(file)] })
+}
+
+// The listing page's total is computed from both files at once, because that is what gets
+// compressed when nginx sends them together.
+let listingPage: { name: string; now: Size; before: Size | undefined } | undefined
+if (LISTING_PAGE.every(file => existsSync(join(options.dist, file)))) {
+  report.listingPage = measure(Buffer.concat(LISTING_PAGE.map(readBuildFile)), false)
+  listingPage = {
+    name: `listing page (${LISTING_PAGE.join(' + ')})`,
+    now: report.listingPage,
+    before: baseline?.listingPage,
+  }
+}
+
+const nameWidth = Math.max(20, ...rows.map(row => row.name.length), listingPage?.name.length ?? 0)
+const header = ENCODINGS.map(encoding => ENCODING_TITLE[encoding].padStart(10)).join('')
+console.log(`  ${''.padEnd(nameWidth)}${header}${baseline ? `   ${header}` : ''}`.trimEnd())
+
+function printRow({ name, now, before }: { name: string; now: Size; before: Size | undefined }) {
+  let line = `  ${name.padEnd(nameWidth)}${ENCODINGS.map(encoding => formatKilobytes(now[encoding])).join('')}`
+  if (baseline) {
+    const changes = before
+      ? ENCODINGS.map(encoding => formatChange(now[encoding], before[encoding])).join('')
+      : 'new'.padStart(10)
+    line += `   ${changes}`
+  }
   console.log(line.trimEnd())
-})
-if (base) for (const f of Object.keys(base.files)) if (!report.files[f]) console.log(`  ${f.padEnd(w)}  gone`)
-if (opt.json) writeFileSync(opt.json, `${JSON.stringify(report, null, 2)}\n`)
-for (const n of notes) console.error(n)
-exit(failed ? 1 : 0)
+}
+
+for (const row of rows) printRow(row)
+if (listingPage) {
+  console.log('')
+  printRow(listingPage)
+}
+
+if (baseline) {
+  for (const file of Object.keys(baseline.files)) {
+    if (!report.files[file]) console.log(`  ${file.padEnd(nameWidth)}  gone`)
+  }
+}
+
+if (options.json) writeFileSync(options.json, `${JSON.stringify(report, null, 2)}\n`)

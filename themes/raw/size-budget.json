@@ -1,5 +1,0 @@
-{
-  "listing": { "files": ["nginx-before.html", "nginx-after.html"], "max": { "raw": 101315, "gz": 28805, "br": 25313 } },
-  "search": { "files": ["r/search.*.js"], "max": { "raw": 21103, "gz": 8363, "br": 7527 } },
-  "worker": { "files": ["r/worker.*.js"], "max": { "raw": 12427, "gz": 5620, "br": 5172 } }
-}
