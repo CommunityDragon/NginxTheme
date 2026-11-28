@@ -34,7 +34,8 @@ Set `RAW=https://…` to use a different host.
 | `src/style.css` | All page styling, inlined into the header. It styles the raw fancyindex table, so the page looks right before JS runs. |
 | `src/head.ts` | Tiny theme bootstrap (dark/light) that runs before first paint. |
 | `src/page.ts` | Inlined at the end. Covers crumbs, patch switcher, icons and thumbnails, relative dates, filter, list/grid view and keyboard shortcuts. |
-| `src/search.ts`, `src/search.css` | The search dialog, loaded with `import()` the first time you hover or open search. |
+| `src/search/` | The search dialog (`search.ts`, `search.css`), loaded with `import()` the first time you hover or open search. |
+| `src/lib/` | Code the page and the search dialog both use. `icons.ts` holds the row icons, thumbnails and name labels; the search chunk bundles its own copy. |
 | `src/worker/` | Search worker. Downloads `/<patch>/cdragon/files.exported.txt` once, caches it in IndexedDB (ETag-revalidated) and matches off the main thread. |
 | `src/search-index/` | The search index the worker builds, stores and queries. `index.ts` lists its modules; the worker and `bench/` import only that file. |
 | `src/shared/` | Types only, for what crosses a file boundary: the messages between the search dialog and its worker (`worker-protocol.ts`), the index the worker stores (`index-format.ts`) and what the page hands the search dialog (`search-context.ts`). |

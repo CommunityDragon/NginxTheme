@@ -2,7 +2,7 @@
 // crumbs + patch switcher, row icons/thumbnails, relative dates, sortable
 // headers, filter, list/grid view, theme toggle, and lazy-loads search on first
 // use. No framework. Rows are enhanced in chunks so 10k-entry folders don't block.
-import { esc, icon, label, THUMB } from './icons.ts'
+import { esc, icon, label, THUMB } from './lib/icons.ts'
 import type { SearchContext } from './shared/search-context.ts'
 
 /** a listing row as fancyindex writes it: each name cell holds the link */
@@ -1167,8 +1167,8 @@ $(`.pt [data-p="${ctx.patch}"]`).classList.add('on')
 // The listing, its heading and the search scope are made: show them, fading in if a frame already
 // went out without them.
 root.classList.add('rdy', ...(performance.getEntriesByType?.('paint').length ? ['rdf'] : []))
-let mod: Promise<typeof import('./search.ts')> | undefined
-const search = () => (mod ||= import('./search.ts').then(m => (m.init(ctx), m)))
+let mod: Promise<typeof import('./search/search.ts')> | undefined
+const search = () => (mod ||= import('./search/search.ts').then(m => (m.init(ctx), m)))
 ;(window.requestIdleCallback || setTimeout)(search)
 for (const el of [$('#sw'), $('#mw')]) {
   el.addEventListener('pointerenter', search, { once: true })

@@ -13,11 +13,11 @@
 // the last results) stays put, dimmed, and the field shows the progress. The
 // Display menu picks how paths read and how many results to draw; "Show all"
 // lifts that cap for one search at a time.
-import { esc, icon, label } from './icons.ts'
-import type { SearchContext } from './shared/search-context.ts'
-import type { FromWorker, ToWorker } from './shared/worker-protocol.ts'
+import { esc, icon, label } from '../lib/icons.ts'
+import type { SearchContext } from '../shared/search-context.ts'
+import type { FromWorker, ToWorker } from '../shared/worker-protocol.ts'
 import css from './search.css?inline'
-import SearchWorker from './worker/worker.ts?worker'
+import SearchWorker from '../worker/worker.ts?worker'
 
 const BLOCK = 100 // rows per content-visibility block
 const SET = 20 // blocks per outer block, so the browser only tracks a few hundred boxes

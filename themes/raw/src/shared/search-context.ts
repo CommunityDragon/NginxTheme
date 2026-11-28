@@ -1,4 +1,4 @@
-// What page.ts hands the search dialog when it loads it: search.ts init(ctx). Type-only.
+// What page.ts hands the search dialog when it loads it: search/search.ts init(ctx). Type-only.
 
 export interface SearchContext {
   /** the patch the page is in, or 'latest' outside one */
