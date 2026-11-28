@@ -4,9 +4,9 @@
 #list.g tr{display:block;min-width:0}
 /* tiles off screen skip style, layout and paint, as list rows do (a folder of 5,000 icons); the 4px
    of padding keeps the hover ring and the focus outline inside the paint clip. The grid's rows are
-   all the height of a tile on screen (listing/index.ts sets --th on tbody): sized from each of
+   all the height of a tile on screen (listing/view.ts sets --th on tbody): sized from each of
    thousands of tiles, they were laid out again for every screenful a scroll brought in. A file's
-   tile is the tallest (a folder has no size line); listing/index.ts measures one that is always
+   tile is the tallest (a folder has no size line); listing/view.ts measures one that is always
    laid out (.ms). --th is not inherited, so setting it restyles tbody alone, not every tile in it.
    A tile stays a grid box, as a list row is: Safari rebuilt rows whose display changed (block here,
    grid there) and left the rebuilt ones on screen skipped, blank tiles one row high, after a switch
@@ -15,7 +15,7 @@
 #list.g:not(.tiles) tbody{grid-auto-rows:var(--th,180px)}
 #list.g:not(.tiles) tbody tr{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;padding:4px;margin:-4px;align-self:start;content-visibility:auto;contain-intrinsic-block-size:auto 180px}
 #list.g:not(.tiles) tbody tr.ms{content-visibility:visible}
-/* listing/index.ts (reveal): rows that a switch, a sort or a filter has just brought on screen */
+/* listing/band.ts: rows that a switch, a sort or a filter has just brought on screen */
 #list tbody tr.rv{content-visibility:visible!important}
 #list.g td{display:none}
 #list.g td:first-child{display:block;height:auto;padding:0;border-radius:0;font-size:13px;font-weight:550}

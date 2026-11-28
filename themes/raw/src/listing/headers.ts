@@ -1,5 +1,5 @@
 // Sortable headers: links to nginx's own sort (?C=N|S|M&O=A|D), so a new tab, a reload or a shared
-// link lists the same; a plain click sorts the rows already here (sortBy, in index.ts).
+// link lists the same; a plain click sorts the rows already here (sort.ts).
 import { L } from './state.ts'
 
 /** the query string the page was loaded with (the home page asks whether it names a sort) */

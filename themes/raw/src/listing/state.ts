@@ -4,7 +4,7 @@
 import type { Row } from './types.ts'
 
 /** The listing's shared state. Each field is set first by the init named, in initListing's order. */
-export const L = { grid: false } as {
+export const L = { grid: false, vis: null } as {
   /** the table fancyindex writes (#list): initListing */
   table: HTMLTableElement
   /**
@@ -19,6 +19,8 @@ export const L = { grid: false } as {
    * (arrange.ts)
    */
   rows: Row[]
-  /** whether the grid is shown (the view, index.ts); the list until the view first opens */
+  /** whether the grid is shown (view.ts); the list until the view first opens */
   grid: boolean
+  /** the rows shown, in order (band.ts); null when the filter or the sort has changed them */
+  vis: Row[] | null
 }

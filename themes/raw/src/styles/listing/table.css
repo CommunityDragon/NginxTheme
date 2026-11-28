@@ -1,7 +1,7 @@
 /* table: fancyindex's own markup, styled so it reads right before JS runs */
 #list{grid-area:l;width:100%;border-spacing:0;table-layout:fixed}
 /* list view: each row is a grid, not a table row, so a 2,000-row folder lays out only the rows
-   on screen (content-visibility does nothing on real table rows). listing/index.ts puts the
+   on screen (content-visibility does nothing on real table rows). listing/enhance.ts puts the
    table roles back, and the header row sticks as a whole (a sticky th would be stuck inside its
    own row). */
 #list:not(.g),#list:not(.g) :is(thead,tbody){display:block}

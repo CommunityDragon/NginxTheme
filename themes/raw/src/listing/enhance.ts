@@ -28,7 +28,7 @@ export const big = (img: HTMLImageElement) => {
 export const enhance = (from: number, to: number) => {
   for (let i = from; i < to; i++) {
     const tr = todo[i]
-    if (tr.hasAttribute('role')) continue // made early, to be measured (the view, index.ts)
+    if (tr.hasAttribute('role')) continue // made early, to be measured (view.ts)
     const [n, s, d] = tr.cells
     tr.setAttribute('role', 'row')
     n.setAttribute('role', 'cell')
