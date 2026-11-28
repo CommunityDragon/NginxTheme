@@ -13,6 +13,9 @@
 #nfPath .ok{color:var(--fg)}
 #nfPath mark{background:none;color:var(--fg);opacity:.62;text-decoration:underline wavy color-mix(in srgb,#ff5d5d 80%,transparent);text-decoration-thickness:1px;text-underline-offset:4px}
 .sbtns{flex-wrap:wrap}
+/* a long folder name ("Αναζήτηση για summoneremblems") ran past a 280px phone: the label wraps inside the button */
+.nfacts .sbtns .btn{max-width:100%;min-width:0;height:auto;min-height:36px;padding-block:7px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;text-align:left}
+.nfacts .sbtns .btn>svg{flex:none}
 /* a phone on its side: address and buttons closer together, so all of it fits on the first screen */
 @media (orientation:landscape) and (max-height:500px){.nfacts{margin-top:16px;gap:12px}}
 </style>

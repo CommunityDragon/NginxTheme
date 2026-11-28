@@ -69,6 +69,8 @@
   .cdnref .patl{white-space:normal;overflow-wrap:anywhere}
   .urlbar{flex-direction:column;align-items:stretch;padding:12px 12px 10px 14px}
   .urlbar .u{white-space:normal;font-size:13px;line-height:22px}
+  /* "Αντιγραφή συνδέσμου" + "Άνοιγμα" (el, ru) ran 37px past a 280px phone: the second button takes the next line */
+  .urlbar .acts{flex-wrap:wrap}
   .cdnref dl{grid-template-columns:1fr;gap:2px}
   .cdnref dd{margin-bottom:10px}
   .cdnpv.sq img{width:200px;height:200px}
