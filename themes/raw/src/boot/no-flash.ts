@@ -11,7 +11,7 @@ try {
   savedTheme = localStorage.t
 } catch {}
 
-// The search shortcut as this keyboard writes it (styles/nav/mini-search.css: kbd.shortcut-hint).
+// The search shortcut as this keyboard writes it (nav/mini-search.css: kbd.shortcut-hint).
 if (/Mac|iP/.test(navigator.platform)) root.classList.add('is-mac')
 if (savedTheme ? savedTheme === 'd' : !matchMedia('(prefers-color-scheme:light)').matches)
   root.classList.add('is-dark-theme')
@@ -27,7 +27,7 @@ try {
 for (const eventName of ['gesturestart', 'gesturechange', 'gestureend'])
   document.addEventListener(eventName, event => event.preventDefault(), { passive: false })
 
-// iPhone Safari 26+, in the browser (not as a home-screen app): styles/nav/bar.css (html.is-iphone-safari)
+// iPhone Safari 26+, in the browser (not as a home-screen app): nav/nav.css (html.is-iphone-safari)
 // keeps the window's scroll native and lays the nav out so its blur reaches behind the status bar
 // (#nav-edge-outer, #nav-edge-sticky, #nav-edge-inner). nav/safari-fix.ts works around a bug of that
 // Safari on the same pages.

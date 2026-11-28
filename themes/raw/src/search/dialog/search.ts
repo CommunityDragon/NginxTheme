@@ -1,4 +1,4 @@
-// The search: the entry point of its own chunk, which search/page/launcher.ts loads once the
+// The search: the entry point of its own chunk, which search/launcher.ts loads once the
 // page is idle.
 //
 // It works the way raw's search always has: it lists the files whose path matches, in tree order,

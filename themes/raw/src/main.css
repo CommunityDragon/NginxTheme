@@ -1,0 +1,26 @@
+/* The raw theme's styles. index.html links this file, and the build inlines it with every file
+   below into the header (nginx-before.html) of every listing.
+
+   Based on the v5 explore design: the art fades into the page and one centred 1040px column
+   (title, search, listing) overlaps its bottom. The markup between <h1> and </table> is generated
+   by nginx fancyindex.
+
+   Each part of the page has one file, next to its TypeScript, holding the part's rules for every
+   mode in this order: the base rules, then light mode, phones (up to 860px wide), short landscape
+   screens and touch screens. The files are imported in cascade order: a later file wins over an
+   earlier one at equal specificity, so keep a rule in the file of the part it styles. */
+@import "./base/tokens.css";
+@import "./base/base.css";
+@import "./nav/nav.css";
+@import "./nav/mini-search.css";
+@import "./nav/menus.css";
+@import "./nav/phone-menu.css";
+@import "./hero/hero.css";
+@import "./search/search-box.css";
+@import "./listing/card.css";
+@import "./listing/crumbs/crumbs.css";
+@import "./listing/table/table.css";
+@import "./listing/table/grid.css";
+@import "./home/home.css";
+@import "./footer/footer.css";
+@import "./boot/reveal.css";

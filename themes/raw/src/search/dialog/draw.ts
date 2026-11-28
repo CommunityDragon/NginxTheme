@@ -10,7 +10,7 @@
 //                              off-screen blocks skip style and layout
 //         a.result-list__row         a result row (a.result-list__group-heading is a folder's heading, in
 //                              the "Grouped by folder" view)
-import { escapeHtml } from '../../lib/html.ts'
+import { escapeHtml } from '../../lib/text.ts'
 import { BLOCKS_PER_SET, DRAW_SLICE_MS, ROWS_PER_BLOCK } from './constants.ts'
 import { escapeIfNeeded, pathToHref, runInNewTask } from './util.ts'
 import { state } from './state.ts'

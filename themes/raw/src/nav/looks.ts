@@ -34,7 +34,7 @@ export const updateNavLooks = () => {
   )
 
   // Pinned column names: their panel colour covers what went under them
-  // (styles/listing/panel.css .is-stuck).
+  // (listing/card.css .is-stuck).
   const tableHead = $('#list thead') as HTMLElement | null
   tableHead?.classList.toggle('is-stuck', tableHead.getBoundingClientRect().top <= navHeight + 1)
 }

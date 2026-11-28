@@ -1,6 +1,6 @@
 // Small helpers for the search dialog. None of them read or change the search state (state.ts), so
 // any module can use them.
-import { escapeHtml } from '../../lib/html.ts'
+import { escapeHtml } from '../../lib/text.ts'
 
 /**
  * Whether this is a touch screen (no hover). Focusing a field there brings up the on-screen

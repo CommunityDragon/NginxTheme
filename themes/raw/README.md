@@ -2,8 +2,8 @@
 
 The theme for [raw.communitydragon.org](https://raw.communitydragon.org): nginx
 fancyindex header and footer files, plus a lazy-loaded search. There is no framework
-and no CSS toolchain: one stylesheet (plain CSS, in section files under `src/styles/`), one
-page script, and a search module that loads once the page is idle.
+and no CSS toolchain: one stylesheet (plain CSS, one file per part of the page next to its
+code), one page script, and a search module that loads once the page is idle.
 
 ## Develop
 
@@ -19,8 +19,8 @@ listing, with the theme around it. Every other request (files, `/t/` thumbnails,
 `/json/`, search indexes) is proxied to raw. Vite prints the theme's own URL,
 `/.theme/`; the listings are at `/`.
 
-- `npm run dev` serves `index.html` and `src/` through Vite: saving a file under `src/styles/`
-  swaps the styles in place, and any other edit reloads the page.
+- `npm run dev` serves `index.html` and `src/` through Vite: saving a file that `src/main.css`
+  imports swaps the styles in place, and any other edit reloads the page.
 - `npm run preview` builds `dist/` first and wraps the listings in `nginx-before.html`
   and `nginx-after.html`, the exact bytes production serves.
 
@@ -31,20 +31,23 @@ Set `RAW=https://…` to use a different host.
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole page: head, nav, hero, card toolbar and footer, one element per line with a comment over each part (the build drops the comments and the line breaks between tags). fancyindex writes the path and the table where `<h1>{{index}}</h1>` is; the build cuts the page there into `nginx-before.html` and `nginx-after.html`. |
-| `src/styles/` | All page styling, inlined into the header: `index.css` imports the section files in cascade order (tokens, base, `nav/`, `hero/`, `listing/` with home between its grid and its panel, footer, light mode, `phone/`, landscape, touch). It styles the raw fancyindex table, so the page looks right before JS runs. |
-| `src/boot/` | What runs first, and the reveal. `no-flash.ts` is inlined into the `<head>` and runs before first paint: theme (dark/light), page kind and the iPhone Safari layout, so nothing flashes. `ready-fallback.ts` makes sure the listing shows even if the page code fails, and `reveal.ts` shows it once it is made. |
 | `src/main.ts` | The page code, inlined at the end. It calls the init function of each part below, in the order the page is set up. Modules only declare things at their top level, so that is the order things happen in. |
-| `src/nav/` | The nav bar: how it looks as the page scrolls (`looks.ts`), the iPhone Safari 26.0 bar fix (`safari-fix.ts`), the dropdowns (`menus.ts`), the phone menu in place of the Projects and Links ones (`phone-menu.ts`, up to the width in `phone-breakpoint.ts`) and the theme switch (`theme.ts`). |
-| `src/version/` | Patch versions: what latest and pbe point at (`version-of.ts`, which the home page's cards read too), shown in their crumb (`alias-pill.ts`) and in the games menu's LoL line (`games-menu.ts`), and the patch crumb's switcher to the same folder in another patch (`patch-switcher.ts`). |
-| `src/listing/` | The listing's card: the table fancyindex writes, enhanced in place, with the crumbs above it, which fold into a "…" menu to stay on one line (`crumbs.ts`), and the bar's Copy URL button and JSON link (`toolbar.ts`). `index.ts` sets up the table's parts in order: the sortable headers (`headers.ts`), the read of the rows and the folder's summary (`read.ts`), the home page's cards, tiles and timeline (`home.ts`), the sort (`arrange.ts` orders the rows, `sort.ts` handles the clicks), names cut to fit (`names.ts`), row icons, thumbnails and relative dates (`enhance.ts`), list or grid view (`view.ts`), the rows near the screen (`band.ts`) and the filter (`filter.ts`). What more than one of them changes is in `state.ts` (`listingState`); the row types are in `types.ts`. |
-| `src/search/` | The search. `context.ts` is what the page hands the dialog (`makeSearchContext()`). `page/` is the rest of the search's part in the page code: its scope in the search fields and pills (`scope.ts`), and loading the dialog once the page is idle or a search field is used, with the keyboard shortcuts (`launcher.ts`). `dialog/` is the search dialog, loaded with `import()` as `r/search.<hash>.js`: `search.ts` is the chunk's entry, `init.ts` wires it and adds `search.css`, `elements.ts` holds the elements it works on; then the options (`controls.ts`), the worker (`worker-client.ts`), the progress and clearing (`status.ts`), the results' card (`results-head.ts`) and the answer (`results.ts`), drawing the results (`draw.ts`) and dressing the rows on screen (`observe.ts`), with `constants.ts` and `util.ts`. What more than one of them changes is in `state.ts` (`state`). `worker/` is the web worker, `r/worker.<hash>.js`: it downloads `/<patch>/cdragon/files.exported.txt` once, keeps the index in IndexedDB (`store.ts`, ETag-revalidated) and answers queries off the main thread; `protocol.ts` types its messages. `index/` is the search index the worker builds, stores and queries; `index.ts` lists its modules, and the worker imports only that file. |
+| `src/main.css` | The stylesheet, inlined into the header. It imports each part's CSS file in cascade order. Every part's file holds all of that part's rules, in this order: the base rules, then light mode, phones (up to 860px wide), short landscape screens and touch screens. It styles the raw fancyindex table, so the page looks right before JS runs. |
+| `src/base/` | What every part builds on: the colours and sizes (`tokens.css`) and the page's base rules, the `.container` column and the shared keyframes (`base.css`). |
+| `src/boot/` | What runs first, and the reveal. `no-flash.ts` is inlined into the `<head>` and runs before first paint: theme (dark/light), page kind and the iPhone Safari layout, so nothing flashes. `ready-fallback.ts` makes sure the listing shows even if the page code fails, and `reveal.ts` shows it once it is made (`reveal.css` keeps the raw parts hidden until then). |
+| `src/nav/` | The nav bar (`nav.css`, with its search field in `mini-search.css`): how it looks as the page scrolls (`looks.ts`), the iPhone Safari 26.0 bar fix (`safari-fix.ts`), the dropdowns (`menus.ts`, `menus.css`), the games menu's LoL line with the current patches (`games-menu.ts`), the phone menu in place of the Projects and Links ones (`phone-menu.ts`, `phone-menu.css`, up to the width in `phone-breakpoint.ts`) and the theme switch (`theme.ts`). |
+| `src/hero/` | The art, the title and the search's place under it (`hero.css`). The hero has no code of its own. |
+| `src/search/` | The search. In the page code: the search box and its options under the hero (`search-box.css`), its scope in the fields and pills (`scope.ts`), what the page hands the dialog (`context.ts`, `makeSearchContext()`), and loading the dialog once the page is idle or a search field is used, with the keyboard shortcuts (`launcher.ts`). `dialog/` is the search dialog, loaded with `import()` as `r/search.<hash>.js`: `search.ts` is the chunk's entry, `init.ts` wires it and adds `search.css`, `elements.ts` holds the elements it works on; then the options (`controls.ts`), the worker (`worker-client.ts`), the progress and clearing (`status.ts`), the results' card (`results-head.ts`) and the answer (`results.ts`), drawing the results (`draw.ts`) and dressing the rows on screen (`observe.ts`), with `constants.ts` and `util.ts`. What more than one of them changes is in `state.ts` (`state`). `worker/` is the web worker, `r/worker.<hash>.js`: it downloads `/<patch>/cdragon/files.exported.txt` once, keeps the index in IndexedDB (`store.ts`, ETag-revalidated) and answers queries off the main thread; `protocol.ts` types its messages. `index/` is the search index the worker builds, stores and queries; `index.ts` lists its modules, and the worker imports only that file. |
+| `src/listing/` | The listing's card (`card.css`), with the bar's Copy URL button and JSON link (`toolbar.ts`). `crumbs/` is the path above the table (`crumbs.ts`, `crumbs.css`), which folds into a "…" menu to stay on one line, with the pill showing the patch latest and pbe point at (`alias-pill.ts`) and the patch crumb's switcher to the same folder in another patch (`patch-switcher.ts`). `table/` is the table fancyindex writes, enhanced in place, styled as a list (`table.css`) or a grid (`grid.css`). `index.ts` sets up its parts in order: the sortable headers (`headers.ts`), the read of the rows and the folder's summary (`read.ts`), the home page (`home/`), the sort (`arrange.ts` orders the rows, `sort.ts` handles the clicks), names cut to fit (`names.ts`), row icons, thumbnails and relative dates (`enhance.ts`), list or grid view (`view.ts`), the rows near the screen (`band.ts`) and the filter (`filter.ts`). What more than one of them changes is in `state.ts` (`listingState`); the row types are in `types.ts`. |
+| `src/home/` | The home page's cards, tiles and patch timeline (`home.ts`, `home.css`). |
+| `src/footer/` | The footer (`footer.css`). It has no code of its own. |
 | `src/seo.ts` | What search engines read about each folder: its own title and description, canonical URL, robots and breadcrumb trail, where they apply. Also keeps the theme-color meta in step with the theme. |
 | `src/ads.ts` | The ad script, loaded once the visitor pauses. |
-| `src/lib/` | Helpers that are no part of the page on their own: finding elements (`dom.ts`), text, the localStorage cache, `/json/` requests, where the page is (`page.ts`), sizes and dates (`format.ts`), the patch order, and the row icons, thumbnails and name labels (`icons.ts`). The search chunk bundles its own copy of the ones it uses (`dom.ts`, `icons.ts`). Types that cross a file boundary live next to the code that owns them: `search/worker/protocol.ts`, `search/index/format.ts`, `search/context.ts`. |
+| `src/lib/` | Helpers that are no part of the page on their own: finding elements (`dom.ts`), decoding paths, plurals and HTML escaping (`text.ts`), the localStorage cache (`cache.ts`), `/json/` requests (`net.ts`), where the page is (`page.ts`), sizes and dates (`format.ts`), the patch order (`patches.ts`), what latest and pbe point at (`versions.ts`), and the row icons, thumbnails and name labels (`icons.ts`). The search chunk bundles its own copy of the ones it uses (`dom.ts`, `icons.ts`). Types that cross a file boundary live next to the code that owns them: `search/worker/protocol.ts`, `search/index/format.ts`, `search/context.ts`. |
 | `src/globals.d.ts` | The browser globals the theme uses that the DOM types don't declare. |
 | `assets/` | Images: the logo, touch icon and link preview (`brand/`), the game icons (`games/`) and the hero and home-card art (`art/`). In `index.html` and the CSS, refer to one as `/assets/<folder>/<name>`. The build swaps in the hashed URL it is deployed under, `/.theme/r/<name>.<hash>.<ext>` (without the folder, so every file name must be unique). Only referenced files are emitted. |
 | `vite.config.ts` | The build. Vite builds `index.html` (`main.ts`, the search chunk, the worker and the assets) and minifies the code with terser and the CSS with esbuild (which, unlike Lightning CSS, keeps declarations in their order). |
-| `tooling/` | The build's own code. The Vite plugins in `tooling/vite/` inline `boot/no-flash.ts`, `styles/` and `main.ts` (`inline-script.ts`, `nginx-pages.ts`), cut the page at the listing slot and check the result, and make `npm run dev` serve listings (`fancyindex-dev.ts`, `fancyindex.ts`). `size.ts` prints the size report after `npm run build`. |
+| `tooling/` | The build's own code. The Vite plugins in `tooling/vite/` inline `boot/no-flash.ts`, `main.css` and `main.ts` (`inline-script.ts`, `nginx-pages.ts`), cut the page at the listing slot and check the result, and make `npm run dev` serve listings (`fancyindex-dev.ts`, `fancyindex.ts`). `size.ts` prints the size report after `npm run build`. |
 | `tsconfig.json` | Type checking (`npm run typecheck`), which the build skips: Vite only strips the types. `tsconfig.base.json` holds the shared options; `tsconfig.app.json` checks the page and the search dialog against the DOM, `tsconfig.worker.json` `src/search/worker/` and `src/search/index/` against a worker's globals, `tsconfig.node.json` the Vite config and `tooling/` under Node. |
 | `biome.json` | Formatting and lint rules (`npm run lint`; `npm run lint:fix` formats). The TypeScript and the CSS are formatted at 100 columns; import sorting is off. `dist/`, `assets/` and the HTML are left alone: `index.html` is laid out by hand, one element per line with a comment over each part. |
 
@@ -71,27 +74,27 @@ Classes follow [BEM](https://getbem.com/naming/): a block (`result-list`), its e
 ### A page load, in order
 
 1. **nginx sends `nginx-before.html`**, the page up to the listing's `<h1>`. Its `<head>` holds
-   the whole stylesheet (`src/styles/index.css` and every file it imports) and
+   the whole stylesheet (`src/main.css` and every file it imports) and
    `src/boot/no-flash.ts`, which runs before first paint and sets the `<html>` classes
    `is-dark-theme` (from `localStorage.t`), `is-mac`, `is-home-page`, `is-hero-seen` (from
    `sessionStorage.hi`) and `is-iphone-safari`, so nothing flashes. Then come the nav, the hero
    and the search fields.
 2. **fancyindex writes the folder's table** (`#list`), styled at once by
-   `styles/listing/table.css`; `styles/listing/reveal.css` keeps the raw parts hidden until step 3
-   is done.
+   `listing/table/table.css`; `boot/reveal.css` keeps the raw parts hidden until step 3 is done.
 3. **nginx sends `nginx-after.html`**: the footer and the page code, `src/main.ts`, which calls,
    in this order:
    - `boot/ready-fallback.ts`: a timer that shows the listing even if the code below fails;
    - the nav bar: `nav/looks.ts`, `nav/safari-fix.ts`, `nav/phone-menu.ts`, `nav/menus.ts`,
      `nav/theme.ts`;
-   - the card's header: `listing/toolbar.ts`, `listing/crumbs.ts`;
-   - the versions: `version/alias-pill.ts`, `version/games-menu.ts`, `version/patch-switcher.ts`;
+   - the card's header: `listing/toolbar.ts`, `listing/crumbs/crumbs.ts`;
+   - the patch versions: `listing/crumbs/alias-pill.ts`, `nav/games-menu.ts`,
+     `listing/crumbs/patch-switcher.ts`;
    - the listing, `listing/index.ts`: headers, read, home, up, arrange, names, enhance, view,
      band, filter, sort;
    - the search's page part: `search/context.ts` (what the dialog will be handed) and
-     `search/page/scope.ts` (placeholders and pills);
+     `search/scope.ts` (placeholders and pills);
    - `boot/reveal.ts`, which adds `is-ready`: the listing shows;
-   - `search/page/launcher.ts`, `seo.ts`, `ads.ts`.
+   - `search/launcher.ts`, `seo.ts`, `ads.ts`.
 4. **The search dialog**: once the browser is idle, or on the first hover or focus of a search
    field, `launcher.ts` imports `search/dialog/search.ts` (`r/search.<hash>.js`).
    `search/dialog/init.ts` finds the elements, adds `search.css`, copies the option pills into the
@@ -145,7 +148,7 @@ dist/nginx-after.html    -> /.theme/nginx-after.html    (fancyindex_footer)
 dist/r/*                 -> /.theme/r/*  (search.<hash>.js, worker.<hash>.js, <asset>.<hash>.<ext>)
 ```
 
-The header and footer inline `src/boot/no-flash.ts`, `styles/` and `main.ts`. Everything they
+The header and footer inline `src/boot/no-flash.ts`, `main.css` and `main.ts`. Everything they
 load comes from `/.theme/r/` by absolute URL. The build fails if either page keeps a
 `/src/` or `/assets/` URL, a placeholder, or a file it references that the build lacks.
 

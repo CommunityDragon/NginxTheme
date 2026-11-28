@@ -1,6 +1,6 @@
 // Showing the worker's answer to a query: an error, a "nothing found" message, or the count and
 // the results. worker-client.ts calls showAnswer() for the newest query's answer only.
-import { escapeHtml } from '../../lib/html.ts'
+import { escapeHtml } from '../../lib/text.ts'
 import { isFolderScope, queryText, scopePath, state } from './state.ts'
 import { activeInput, mainElement, resultsCard } from './elements.ts'
 import type { SearchAnswer } from './state.ts'

@@ -1,0 +1,345 @@
+/* the listing column: it overlaps the hero's bottom (less of it on home), then path + actions,
+   toolbar, table */
+main.container {
+  position: relative;
+  z-index: 3;
+  margin-top: -62px;
+  padding-bottom: 80px;
+}
+.is-home-page main.container {
+  margin-top: -44px;
+}
+#listing-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title title" "tools actions" "list list" "no-matches no-matches";
+  align-items: center;
+  min-width: 0;
+}
+#listing-card h1 {
+  grid-area: title;
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+#listing-actions {
+  grid-area: actions;
+  display: flex;
+  gap: 2px;
+  margin-left: 8px;
+}
+.toolbar-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.toolbar-button:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+#listing-tools {
+  grid-area: tools;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 8px;
+}
+#listing-filter {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 280px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--muted);
+  cursor: text;
+}
+#listing-filter:focus-within {
+  box-shadow:
+    var(--glass-shadow),
+    0 0 0 3px var(--accent-soft);
+}
+#listing-filter-input {
+  flex: 1;
+  min-width: 0;
+  outline: 0;
+  color: var(--fg);
+  font-size: 13.5px;
+}
+#listing-filter-input::placeholder {
+  color: var(--muted);
+}
+#listing-count {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#listing-view-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--hover);
+}
+#listing-view-switch button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+#listing-view-switch button.is-selected {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+#listing-no-matches {
+  grid-area: no-matches;
+  margin: 0;
+  padding: 40px 12px;
+  text-align: center;
+  color: var(--muted);
+}
+/* folders: the listing sits in a panel under the crumbs, its column names stay in view */
+html:not(.is-home-page) #listing-card::before {
+  content: "";
+  z-index: -1;
+  grid-row: 2 / 5;
+  grid-column: 1 / -1;
+  align-self: stretch;
+  margin: 0 -14px -10px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--edge);
+}
+html:not(.is-home-page) #list thead th {
+  position: sticky;
+  top: 60px;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: inset 0 -1px 0 var(--hover);
+}
+/* rows that went under the pinned column names must not come back above them, blurred, in the
+   bar: while the names are pinned (nav/looks.ts .is-stuck) the panel's colour runs on above
+   them, up through the bar and, on html.is-iphone-safari, the status-bar strip. It fades in, and the crumbs
+   and tools above stay on top of it, so pinning never hides what was there. The bar itself stays
+   blur only. */
+html:not(.is-home-page) #list:not(.is-grid) thead::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  bottom: 100%;
+  height: calc(60px + var(--overscan, 0px));
+  background: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+html:not(.is-home-page) #list:not(.is-grid) thead.is-stuck::before {
+  opacity: 1;
+}
+html:not(.is-home-page) :is(#listing-tools, #listing-actions) {
+  position: relative;
+  z-index: 2;
+}
+html:not(.is-home-page) #listing-card h1 {
+  z-index: 3;
+}
+
+/* ---- Light mode ---- */
+html:not(.is-dark-theme) #listing-view-switch button.is-selected {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+html:not(.is-dark-theme):not(.is-home-page) #listing-card::before {
+  background: #fff;
+  box-shadow: var(--raise);
+}
+html:not(.is-dark-theme):not(.is-home-page) #listing-filter {
+  background: var(--hover);
+  box-shadow: none;
+}
+html:not(.is-dark-theme):not(.is-home-page) #listing-filter:focus-within {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+html:not(.is-dark-theme) main.container {
+  --sheet-top: -28px;
+}
+html:not(.is-dark-theme) main.container::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--sheet-top) calc(50% - 50vw) 0;
+  background: var(--bg);
+  border-radius: 26px 26px 0 0;
+  box-shadow:
+    0 -1px 0 rgba(255, 255, 255, 0.14),
+    0 -24px 48px -12px rgba(0, 0, 0, 0.55);
+}
+html.is-home-page:not(.is-dark-theme) main.container {
+  --sheet-top: 66px;
+  margin-top: -44px;
+}
+html.is-home-page:not(.is-dark-theme) main.container::before {
+  border-radius: 0;
+  box-shadow: none;
+}
+html:not(.is-dark-theme):not(.is-home-page) #listing-card::before {
+  grid-row: 1 / 5;
+  margin-top: -6px;
+}
+
+/* ---- Phones ---- */
+@media (max-width: 860px) {
+  main.container {
+    margin-top: 0;
+  }
+  .is-home-page main.container {
+    margin-top: -44px;
+  }
+  #listing-card {
+    grid-template-areas: "title" "tools" "list" "no-matches";
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #listing-actions {
+    display: none;
+  }
+  #listing-filter {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+  }
+  #listing-count {
+    display: none;
+  }
+  html:not(.is-home-page) #listing-card::before {
+    margin: 0 -8px -8px;
+    border-radius: 16px;
+  }
+  html:not(.is-home-page) #list:not(.is-grid) thead::before {
+    left: -8px;
+    right: -8px;
+  }
+  html:not(.is-dark-theme) main.container {
+    --sheet-top: -20px;
+  }
+  html.is-home-page:not(.is-dark-theme) main.container {
+    --sheet-top: 60px;
+    margin-top: -44px;
+  }
+  html:not(.is-dark-theme) main.container::before {
+    border-radius: 22px 22px 0 0;
+  }
+}
+
+/* ---- Short landscape screens ---- */
+@media (max-height: 500px) and (orientation: landscape) {
+  main.container {
+    margin-top: 0;
+  }
+  html:not(.is-dark-theme) main.container {
+    --sheet-top: -4px;
+  }
+  html:not(.is-home-page) #listing-card {
+    grid-template-areas: "title tools actions" "list list list" "no-matches no-matches no-matches";
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  html:not(.is-home-page) #listing-tools {
+    margin: 0 0 0 12px;
+  }
+  html:not(.is-home-page) #listing-filter {
+    flex: none;
+    width: min(240px, 34vw);
+  }
+  #listing-count {
+    display: none;
+  }
+  html:not(.is-home-page) #listing-card::before {
+    grid-row: 1 / 5;
+    margin-top: -6px;
+  }
+}
+/* between the phone layout and a wide window the crumbs still need room on that one row: a
+   narrower filter, and the JSON link shows its icon only (its name stays for screen readers) */
+@media (max-height: 500px) and (orientation: landscape) and (min-width: 861px) and (
+    max-width: 1100px
+  ) {
+  html:not(.is-home-page) #listing-filter {
+    width: clamp(160px, 20vw, 240px);
+  }
+  #listing-json-link > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---- Touch screens ---- */
+@media (pointer: coarse) {
+  /* 44px boxes for the folder controls; where the look stays smaller, a transparent border makes
+     up the rest, or the view buttons draw their pill smaller (::before) */
+  #listing-filter {
+    height: 44px;
+  }
+  #listing-filter-input {
+    align-self: stretch;
+  }
+  #listing-view-switch {
+    padding: 0 2px;
+    gap: 0;
+  }
+  #listing-view-switch#listing-view-switch button {
+    position: relative;
+    isolation: isolate;
+    width: 44px;
+    height: 44px;
+    background: none;
+    box-shadow: none;
+  }
+  #listing-view-switch button::before {
+    content: "";
+    position: absolute;
+    inset: 3px 1px;
+    z-index: -1;
+    border-radius: 8px;
+  }
+  #listing-view-switch button.is-selected::before {
+    background: var(--hover-strong);
+  }
+  html:not(.is-dark-theme) #listing-view-switch button.is-selected::before {
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+  #listing-view-switch button:focus-visible {
+    outline: 0;
+  }
+  #listing-view-switch button:focus-visible::before {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .toolbar-button {
+    height: 38px;
+  }
+}

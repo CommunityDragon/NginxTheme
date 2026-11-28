@@ -7,7 +7,7 @@
 // the way up.
 //
 // The fix: the nav bar hangs from the bottom of the layout viewport (#nav-edge-sticky,
-// styles/nav/bar.css), so as Safari's toolbar shrinks, that bottom moves down by as much as Safari
+// nav/nav.css), so as Safari's toolbar shrinks, that bottom moves down by as much as Safari
 // draws the bar too high, with no script involved. What is left for this module is to tell
 // #nav-edge-sticky how far down to move (--toolbar-offset): min(G, drawnTooHighBy + toolbarExtent).
 // toolbarExtent is how far Safari's toolbar is out (100lvh - innerHeight). drawnTooHighBy is how
