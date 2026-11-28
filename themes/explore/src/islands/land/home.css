@@ -84,7 +84,7 @@ html:not(.dark) .ru [data-g="lor"]{--gd:#755410}
 .np .cd{font-size:30px;font-weight:760;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .np .cd small{font-size:.5em;font-weight:600;color:var(--faint);letter-spacing:0;margin-left:2px}
 .np :is(.one,.none) .cd,.np.sk .pr+.pr .cd{font-size:13px;font-weight:500;color:var(--faint);letter-spacing:0}
-.np .pr p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.45}
+.np .pr p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.45;text-wrap:pretty}
 .np .v{color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
 .np .track{position:relative;height:4px;margin-top:16px;border-radius:99px;background:var(--surface-2)}
 .np .track i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--gc)}

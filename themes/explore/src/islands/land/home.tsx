@@ -89,8 +89,12 @@ const unit = (u: string, l: string, ud: UD = "long", f = 0) =>
     unitDisplay: ud,
     maximumFractionDigits: f,
   });
+// number and unit never split across lines ("~14 / Tage"), nor "±" from its figure
 const days = (n: number, l: string) =>
-  unit("day", l, "long", n < 10 ? 1 : 0).format(n);
+  unit("day", l, "long", n < 10 ? 1 : 0)
+    .format(n)
+    .replace(/ /g, "\u00a0");
+const pmx = (s: string) => s.replace("± ", "±\u00a0");
 const span = (n: number, l: string) =>
   n >= 1 ? days(n, l) : unit("hour", l).format(Math.max(1, Math.round(n * 24)));
 /** a countdown part, its unit small: 3<small>d</small> */
@@ -601,10 +605,12 @@ function Row({ m, l }: { m: M; l: string }) {
           {late
             ? t("land.npWas", { d: date(m.next, l, W) })
             : (m.sd || 0) >= 0.5 && pmOk()
-              ? t("land.npExpPm", {
-                  d: date(m.next, l, W),
-                  pm: days(m.sd || 0, l),
-                })
+              ? pmx(
+                  t("land.npExpPm", {
+                    d: date(m.next, l, W),
+                    pm: days(m.sd || 0, l),
+                  }),
+                )
               : t("land.npExp", { d: date(m.next, l, W) })}{" "}
           · {t("land.npEvery", { n: days(m.avg, l) })}
         </p>
@@ -690,10 +696,12 @@ const NextSk = ({ l }: { l: string }) => {
                     <>
                       {v}{" "}
                       {pmOk()
-                        ? t("land.npExpPm", {
-                            d: date(now + 12 * DAY, l, W),
-                            pm: days(1.2, l),
-                          })
+                        ? pmx(
+                            t("land.npExpPm", {
+                              d: date(now + 12 * DAY, l, W),
+                              pm: days(1.2, l),
+                            }),
+                          )
                         : t("land.npExp", {
                             d: date(now + 12 * DAY, l, W),
                           })}{" "}
