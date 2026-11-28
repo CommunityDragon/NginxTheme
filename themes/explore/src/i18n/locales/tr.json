@@ -288,7 +288,12 @@
       "playerIcons": "oyuncu simgeleri",
       "features": "tüm modüller",
       "icons": "simgeler",
-      "rarity": "nadirlik cevherleri"
+      "rarity": "nadirlik cevherleri",
+      "agents": "ajanlar",
+      "sprays": "spreyler",
+      "currencies": "para birimleri",
+      "maps": "haritalar",
+      "modes": "oyun modları"
     }
   },
   "tools": {

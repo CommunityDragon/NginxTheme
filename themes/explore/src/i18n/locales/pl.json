@@ -304,7 +304,12 @@
       "playerIcons": "ikony graczy",
       "features": "wszystkie funkcje",
       "icons": "ikony",
-      "rarity": "klejnoty rzadkości"
+      "rarity": "klejnoty rzadkości",
+      "agents": "agenci",
+      "sprays": "graffiti",
+      "currencies": "waluty",
+      "maps": "mapy",
+      "modes": "tryby gry"
     }
   },
   "tools": {

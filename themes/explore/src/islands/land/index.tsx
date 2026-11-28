@@ -380,7 +380,7 @@ const INDEX_VAL: Groups = [
       [`${UI}icons/character/full_portraits/`, "land.c.portraits"],
       [`${UI}icons/character/kilfeed/`, "land.c.killfeed"],
       [`${UI}icons/character/minimap_thumbnails/`, "land.c.minimap"],
-      [`${SC}characters/`],
+      [`${SC}characters/`, "land.c.agents"],
     ],
   ],
   [
@@ -396,13 +396,19 @@ const INDEX_VAL: Groups = [
     "land.gProfile",
     [
       [`${SC}personalization/playercards/`, "land.c.cards"],
-      [`${SC}personalization/sprays/`],
+      [`${SC}personalization/sprays/`, "land.c.sprays"],
       [`${SC}personalization/levelborders/`, "land.c.borders"],
       [`${UI}competitive/competitivetiers/large/`, "land.c.ranks"],
-      [`${SC}currencies/`],
+      [`${SC}currencies/`, "land.c.currencies"],
     ],
   ],
-  ["land.gModes", [[`${SC}maps/`], [`${SC}gamemodes/`]]],
+  [
+    "land.gModes",
+    [
+      [`${SC}maps/`, "land.c.maps"],
+      [`${SC}gamemodes/`, "land.c.modes"],
+    ],
+  ],
   [
     "land.gFiles",
     [

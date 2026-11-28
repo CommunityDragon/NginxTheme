@@ -280,7 +280,12 @@
       "playerIcons": "玩家头像",
       "features": "全部功能",
       "icons": "图标",
-      "rarity": "稀有度宝石"
+      "rarity": "稀有度宝石",
+      "agents": "特工",
+      "sprays": "喷漆",
+      "currencies": "货币",
+      "maps": "地图",
+      "modes": "游戏模式"
     }
   },
   "tools": {

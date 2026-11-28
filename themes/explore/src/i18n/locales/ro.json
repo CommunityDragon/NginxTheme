@@ -296,7 +296,12 @@
       "playerIcons": "iconițe de jucător",
       "features": "toate funcțiile",
       "icons": "iconițe",
-      "rarity": "nestemate de raritate"
+      "rarity": "nestemate de raritate",
+      "agents": "agenți",
+      "sprays": "graffiti",
+      "currencies": "monede",
+      "maps": "hărți",
+      "modes": "moduri de joc"
     }
   },
   "tools": {

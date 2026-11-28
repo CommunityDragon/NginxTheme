@@ -280,7 +280,12 @@
       "playerIcons": "ikon pemain",
       "features": "semua fitur",
       "icons": "icon",
-      "rarity": "gem kelangkaan"
+      "rarity": "gem kelangkaan",
+      "agents": "agen",
+      "sprays": "spray",
+      "currencies": "mata uang",
+      "maps": "peta",
+      "modes": "mode permainan"
     }
   },
   "tools": {

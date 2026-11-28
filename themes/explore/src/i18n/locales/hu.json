@@ -288,7 +288,12 @@
       "playerIcons": "játékosikonok",
       "features": "minden funkció",
       "icons": "ikonok",
-      "rarity": "ritkasági drágakövek"
+      "rarity": "ritkasági drágakövek",
+      "agents": "ügynökök",
+      "sprays": "graffitik",
+      "currencies": "pénznemek",
+      "maps": "pályák",
+      "modes": "játékmódok"
     }
   },
   "tools": {

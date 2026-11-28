@@ -296,7 +296,12 @@
       "playerIcons": "ícones de jogador",
       "features": "funcionalidades",
       "icons": "ícones",
-      "rarity": "gemas de raridade"
+      "rarity": "gemas de raridade",
+      "agents": "agentes",
+      "sprays": "sprays",
+      "currencies": "moedas",
+      "maps": "mapas",
+      "modes": "modos de jogo"
     }
   },
   "tools": {

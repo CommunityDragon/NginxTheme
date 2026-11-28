@@ -280,7 +280,12 @@
       "playerIcons": "플레이어 아이콘",
       "features": "모든 기능",
       "icons": "아이콘",
-      "rarity": "희귀도 보석"
+      "rarity": "희귀도 보석",
+      "agents": "요원",
+      "sprays": "스프레이",
+      "currencies": "화폐",
+      "maps": "맵",
+      "modes": "게임 모드"
     }
   },
   "tools": {

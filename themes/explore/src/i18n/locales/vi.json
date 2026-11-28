@@ -280,7 +280,12 @@
       "playerIcons": "biểu tượng người chơi",
       "features": "mọi tính năng",
       "icons": "biểu tượng",
-      "rarity": "ngọc độ hiếm"
+      "rarity": "ngọc độ hiếm",
+      "agents": "đặc vụ",
+      "sprays": "hình xịt",
+      "currencies": "tiền tệ",
+      "maps": "bản đồ",
+      "modes": "chế độ chơi"
     }
   },
   "tools": {

@@ -288,7 +288,12 @@
       "playerIcons": "spelersiconen",
       "features": "alle functies",
       "icons": "iconen",
-      "rarity": "zeldzaamheidsiconen"
+      "rarity": "zeldzaamheidsiconen",
+      "agents": "agents",
+      "sprays": "sprays",
+      "currencies": "valuta",
+      "maps": "maps",
+      "modes": "spelmodi"
     }
   },
   "tools": {

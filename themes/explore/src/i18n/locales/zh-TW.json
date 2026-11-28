@@ -280,7 +280,12 @@
       "playerIcons": "玩家頭像",
       "features": "所有遊戲功能",
       "icons": "圖示",
-      "rarity": "稀有度寶石"
+      "rarity": "稀有度寶石",
+      "agents": "特務",
+      "sprays": "噴漆",
+      "currencies": "貨幣",
+      "maps": "地圖",
+      "modes": "遊戲模式"
     }
   },
   "tools": {

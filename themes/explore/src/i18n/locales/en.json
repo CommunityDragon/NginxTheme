@@ -288,7 +288,12 @@
       "playerIcons": "player icons",
       "features": "every feature",
       "icons": "icons",
-      "rarity": "rarity gems"
+      "rarity": "rarity gems",
+      "agents": "agents",
+      "sprays": "sprays",
+      "currencies": "currencies",
+      "maps": "maps",
+      "modes": "game modes"
     }
   },
   "tools": {

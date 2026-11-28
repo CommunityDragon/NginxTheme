@@ -304,7 +304,12 @@
       "playerIcons": "ikony hráčů",
       "features": "všechny herní prvky",
       "icons": "ikony",
-      "rarity": "krystaly vzácnosti"
+      "rarity": "krystaly vzácnosti",
+      "agents": "agenti",
+      "sprays": "spreje",
+      "currencies": "měny",
+      "maps": "mapy",
+      "modes": "herní režimy"
     }
   },
   "tools": {

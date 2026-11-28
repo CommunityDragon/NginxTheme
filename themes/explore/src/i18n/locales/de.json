@@ -288,7 +288,12 @@
       "playerIcons": "Spielersymbole",
       "features": "Alle Funktionen",
       "icons": "Symbole",
-      "rarity": "Seltenheitsjuwelen"
+      "rarity": "Seltenheitsjuwelen",
+      "agents": "Agenten",
+      "sprays": "Sprays",
+      "currencies": "Währungen",
+      "maps": "Karten",
+      "modes": "Spielmodi"
     }
   },
   "tools": {
