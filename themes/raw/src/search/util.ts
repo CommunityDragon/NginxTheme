@@ -1,31 +1,46 @@
-// Helpers of the search dialog that read none of its state.
+// Small helpers for the search dialog. None of them read or change the search state (state.ts), so
+// any module can use them.
 import { escapeHtml } from '../lib/icons.ts'
 
-/** A touch screen, where focusing a field would bring up the keyboard. */
-export const touch = () => matchMedia('(hover:none)').matches
+/**
+ * Whether this is a touch screen (no hover). Focusing a field there brings up the on-screen
+ * keyboard, so the search avoids moving focus after a tap.
+ */
+export const isTouchScreen = () => matchMedia('(hover:none)').matches
 
-/** Escape only when needed: most paths have nothing to escape. */
-export const safe = (s: string) => (/[&<"]/.test(s) ? escapeHtml(s) : s)
+/** Escapes text for HTML only when it contains a special character. Most paths contain none. */
+export const escapeIfNeeded = (text: string) => (/[&<"]/.test(text) ? escapeHtml(text) : text)
 
-/** Run f in a fresh task, after the browser has had a chance to handle input and paint. */
-export const later = (f: () => void) => {
-  const c = new MessageChannel()
-  c.port1.onmessage = f
-  c.port2.postMessage(0)
+/**
+ * Runs `callback` in a new task, after the browser has had a chance to handle input and paint.
+ * A MessageChannel message is used rather than setTimeout(0), which browsers delay by at least
+ * 4 ms once timeouts are nested.
+ */
+export const runInNewTask = (callback: () => void) => {
+  const channel = new MessageChannel()
+  channel.port1.onmessage = callback
+  channel.port2.postMessage(0)
 }
 
-/** href for a path relative to the patch; encodeURI leaves these three alone. */
-export const href = (p: string) => encodeURI(p).replace(/[#?&]/g, encodeURIComponent)
+/**
+ * Turns a path relative to the patch into the matching part of a URL. encodeURI leaves "#", "?"
+ * and "&" alone, but in a file name they must be encoded too.
+ */
+export const pathToHref = (path: string) => encodeURI(path).replace(/[#?&]/g, encodeURIComponent)
 
-/** s as HTML, with the sorted ranges m (from marks()) in <mark>; a range that overlaps the one
- *  before it is skipped. */
-export const hl = (s: string, m: [number, number][]) => {
-  let o = ''
-  let i = 0
-  for (const [a, b] of m) {
-    if (a < i) continue
-    o += `${escapeHtml(s.slice(i, a))}<mark>${escapeHtml(s.slice(a, b))}</mark>`
-    i = b
+/**
+ * Returns `text` as escaped HTML, with each of the given character ranges wrapped in <mark>.
+ *
+ * @param ranges sorted [start, end) ranges, as observe.ts matchRanges() returns them. A range that
+ *   starts inside the previous one is skipped.
+ */
+export const highlightHtml = (text: string, ranges: [number, number][]) => {
+  let html = ''
+  let position = 0
+  for (const [start, end] of ranges) {
+    if (start < position) continue
+    html += `${escapeHtml(text.slice(position, start))}<mark>${escapeHtml(text.slice(start, end))}</mark>`
+    position = end
   }
-  return o + escapeHtml(s.slice(i))
+  return html + escapeHtml(text.slice(position))
 }

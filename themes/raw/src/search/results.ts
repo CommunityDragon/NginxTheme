@@ -1,48 +1,67 @@
-// An answer from the worker, shown: an error, nothing found, or the count and the results.
+// Showing the worker's answer to a query: an error, a "nothing found" message, or the count and
+// the results. worker-client.ts calls showAnswer() for the newest query's answer only.
 import { escapeHtml } from '../lib/icons.ts'
-import { S, input, local, main, sr, text, where } from './state.ts'
-import type { Answer } from './state.ts'
-import { status } from './status.ts'
-import { empty, head } from './results-head.ts'
-import { draw } from './draw.ts'
+import {
+  activeInput,
+  isFolderScope,
+  mainElement,
+  queryText,
+  resultsCard,
+  scopePath,
+  state,
+} from './state.ts'
+import type { SearchAnswer } from './state.ts'
+import { updateStatus } from './status.ts'
+import { showEmptyMessage, showResultsHeader } from './results-head.ts'
+import { drawResults } from './draw.ts'
 
-/** Shows the worker's answer r. */
-export function show(r: Answer) {
-  r.n ??= r.res.length // r.res: the paths, one per line
-  S.res = { ...r, q: text(), regex: S.regex, patch: S.patch }
-  S.pend = false
-  main.classList.remove('wait')
-  const n = r.total.toLocaleString()
-  const w = escapeHtml(where())
-  if (r.err) {
-    head(escapeHtml(r.err), 'err')
-    empty(escapeHtml(r.err), '', true)
-  } else if (!r.total) {
-    // one message, on the card; the heading says the same to a screen reader only
-    head(`No files in ${w} match “${escapeHtml(S.res.q)}”`, 'none')
-    empty(
-      `Nothing in <b>${w.replace(/\//g, '/<wbr>')}</b> matches <code>${escapeHtml(S.res.q)}</code>.`,
-      local() ? '<button type="button" class="btn gl">Search the whole patch</button>' : '',
+/** Shows the worker's answer, and keeps it in state.res along with the query it answers. */
+export function showAnswer(answer: SearchAnswer) {
+  // answer.res holds the paths, one per line; answer.n is how many there are.
+  answer.n ??= answer.res.length
+  state.res = { ...answer, q: queryText(), regex: state.regex, patch: state.patch }
+  state.pend = false
+  mainElement.classList.remove('wait')
+
+  const totalText = answer.total.toLocaleString()
+  const scopeHtml = escapeHtml(scopePath())
+
+  if (answer.err) {
+    showResultsHeader(escapeHtml(answer.err), 'err')
+    showEmptyMessage(escapeHtml(answer.err), '', true)
+  } else if (!answer.total) {
+    // One message on the card. The header says the same, for screen readers only. In a folder,
+    // the message offers to search the whole patch instead.
+    showResultsHeader(`No files in ${scopeHtml} match “${escapeHtml(state.res.q)}”`, 'none')
+    showEmptyMessage(
+      `Nothing in <b>${scopeHtml.replace(/\//g, '/<wbr>')}</b> matches <code>${escapeHtml(state.res.q)}</code>.`,
+      isFolderScope() ? '<button type="button" class="btn gl">Search the whole patch</button>' : '',
     )
   } else {
-    const more = r.capped || r.total > r.n
-    const cap = more
-      ? ` · showing the first ${r.n.toLocaleString()} <button type="button" class="sa">Show all${r.capped ? '' : ` ${n}`}</button>`
+    // The result limit kept some matches out: say so, and offer "Show all". For a regex the worker
+    // stops counting at the limit (answer.capped), so the total gets a "+" and the button can't
+    // name a number.
+    const hasMore = answer.capped || answer.total > answer.n
+    const capNote = hasMore
+      ? ` · showing the first ${answer.n.toLocaleString()} <button type="button" class="sa">Show all${answer.capped ? '' : ` ${totalText}`}</button>`
       : ''
-    head(
-      `<b>${n}${r.capped ? '+' : ''}</b> file${r.total === 1 ? '' : 's'} in <b>${w.replace(/\//g, '/<wbr>')}</b>${cap}`,
+    // <wbr> after each "/" lets a long folder path wrap.
+    showResultsHeader(
+      `<b>${totalText}${answer.capped ? '+' : ''}</b> file${answer.total === 1 ? '' : 's'} in <b>${scopeHtml.replace(/\//g, '/<wbr>')}</b>${capNote}`,
     )
-    draw()
+    drawResults()
   }
-  status()
-  // The button pressed is gone with the old header or card: rather than dropping to the page,
-  // focus goes on to what it asked for (the same button if it is back, the first result, or the
-  // field), without scrolling. Only if focus was lost, so typing in the meantime is left alone.
-  if (S.refocus) {
-    S.refocus = false
-    const a = document.activeElement
-    if (!a || a === document.body || !a.isConnected)
-      (sr.querySelector<HTMLElement>('.sh .sa,.rl .gl,.rl .r') || input()).focus({
+  updateStatus()
+
+  // The button that was pressed ("Search the whole patch" or "Show all") went away with the old
+  // header or card. Rather than letting focus drop to the page, move it on to what the button
+  // asked for: the same button if it is back, the first result, or the search field. Scrolling
+  // is left alone, and so is focus if it is still somewhere (the user may have typed meanwhile).
+  if (state.refocus) {
+    state.refocus = false
+    const focused = document.activeElement
+    if (!focused || focused === document.body || !focused.isConnected)
+      (resultsCard.querySelector<HTMLElement>('.sh .sa,.rl .gl,.rl .r') || activeInput()).focus({
         preventScroll: true,
       })
   }

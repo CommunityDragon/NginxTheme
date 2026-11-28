@@ -1,123 +1,197 @@
-// The results, drawn into the page as plain text (observe.ts dresses the rows on screen).
+// Drawing the results into the page.
+//
+// Every result goes into the page, so the browser's find in page (Ctrl/Cmd+F) sees all of them.
+// Rows go in as plain text links; observe.ts adds icons and highlights to the rows on screen.
+//
+// The list is built like this:
+//   .rl             the result list
+//     .bs           a block set: BLOCKS_PER_SET blocks
+//       .bk         a block: ROWS_PER_BLOCK rows, with content-visibility so off-screen blocks
+//                   skip style and layout
+//         a.r       a result row (a.gh: a folder heading, in the "Grouped by folder" view)
 import { escapeHtml } from '../lib/icons.ts'
-import { BLOCK, SET, SLICE } from './constants.ts'
-import { href, later, safe } from './util.ts'
-import { S, sr } from './state.ts'
-import type { Part } from './state.ts'
-import { status } from './status.ts'
-import { blocks, dress, sets, watch } from './observe.ts'
+import { BLOCKS_PER_SET, DRAW_SLICE_MS, ROWS_PER_BLOCK } from './constants.ts'
+import { escapeIfNeeded, pathToHref, runInNewTask } from './util.ts'
+import { resultsCard, state } from './state.ts'
+import type { ResultPart } from './state.ts'
+import { updateStatus } from './status.ts'
+import { blockObserver, blockSetObserver, dressRow, resetObservers } from './observe.ts'
 
 /**
- * Every result, as plain text in blocks the browser skips while off screen
- * (blocks of 100 rows, 20 to an outer block). Drawn a slice per task, so even
- * hundreds of thousands of rows never freeze typing or scrolling; find in page
- * sees each block as soon as it is in.
+ * Draws the shown answer (state.res) into a fresh result list.
+ *
+ * The rows go in one time slice (DRAW_SLICE_MS) per task, so even hundreds of thousands of rows
+ * never freeze typing or scrolling, and find in page sees each block as soon as it is in. Starting
+ * another draw (or clearing the search) stops this one.
  */
-export function draw() {
-  const my = ++S.job
-  const T = S.res!.res
-  const rl = list(`rl v${S.view}`)
-  watch()
-  if (!S.res!.n) return
-  const rowH = S.view === 'f' || matchMedia('(max-width:640px)').matches ? 52 : 38
-  const pre = `/${S.res!.patch}/`
-  const N = T.length
-  let pos = 0 // the next line of T
-  let done = 0
-  let set: Part | null = null
-  let setN = 0
-  let setPx = 0
-  let lastD: string | null = null
-  let dE = ''
-  let dH = ''
-  /** How many lines from `at` are directly in folder d. */
-  const count = (d: string, at: number) => {
-    let c = 0
-    while (at < N && T.startsWith(d, at)) {
-      const e = T.indexOf('\n', at)
-      const end = e < 0 ? N : e
-      const sl = T.indexOf('/', at + d.length)
-      if (sl >= 0 && sl < end) break
-      c++
-      at = end + 1
+export function drawResults() {
+  const drawId = ++state.job
+
+  // The answer's paths, relative to the patch, one per line.
+  const resultText = state.res!.res
+  const resultList = newResultList(`rl v${state.view}`)
+  resetObservers()
+  if (!state.res!.n) return
+
+  // The expected height of one row in px: 38 in search.css, more where paths wrap (the "Full path"
+  // view and phones). A block reserves this much per row while the browser skips it
+  // (contain-intrinsic-size), so the scrollbar stays about right.
+  const rowHeight = state.view === 'f' || matchMedia('(max-width:640px)').matches ? 52 : 38
+  const patchPrefix = `/${state.res!.patch}/`
+  const textLength = resultText.length
+
+  /** Where the next line of resultText starts. */
+  let position = 0
+  /** How many rows have been drawn. */
+  let rowsDrawn = 0
+
+  /** The block set being filled, and how many blocks and px of height it has so far. */
+  let blockSet: ResultPart | null = null
+  let blocksInSet = 0
+  let setHeightPx = 0
+
+  /** The folder of the previous row, and that folder as HTML and as the start of a URL. */
+  let lastFolder: string | null = null
+  let folderHtml = ''
+  let folderHref = ''
+
+  /** How many lines from offset `from` on are files directly in `folder` (not in its subfolders). */
+  const countFilesInFolder = (folder: string, from: number) => {
+    let count = 0
+    while (from < textLength && resultText.startsWith(folder, from)) {
+      const newline = resultText.indexOf('\n', from)
+      const lineEnd = newline < 0 ? textLength : newline
+
+      // A "/" after the folder means this line is in a subfolder.
+      const slash = resultText.indexOf('/', from + folder.length)
+      if (slash >= 0 && slash < lineEnd) break
+
+      count++
+      from = lineEnd + 1
     }
-    return c
+    return count
   }
-  const block = () => {
-    let h = ''
-    let px = 0
-    for (let k = 0; k < BLOCK && pos < N; k++, done++) {
-      const e = T.indexOf('\n', pos)
-      const p = T.slice(pos, e < 0 ? N : e)
-      const at = pos
-      pos = e < 0 ? N : e + 1
-      const cut = p.lastIndexOf('/') + 1
-      const d = p.slice(0, cut)
-      if (d !== lastD) {
-        lastD = d
-        dE = safe(d)
-        dH = pre + href(d)
-        if (S.view === 'g') {
-          h += `<a class="gh" href="${dH}"><span>${d ? dE : escapeHtml(S.res!.patch)}</span><small>${count(d, at).toLocaleString()}</small></a>`
-          px += 44
+
+  /** Draws the next ROWS_PER_BLOCK lines as one block, into the current block set. */
+  const drawBlock = () => {
+    let html = ''
+    let heightPx = 0
+
+    for (
+      let rowIndex = 0;
+      rowIndex < ROWS_PER_BLOCK && position < textLength;
+      rowIndex++, rowsDrawn++
+    ) {
+      const newline = resultText.indexOf('\n', position)
+      const path = resultText.slice(position, newline < 0 ? textLength : newline)
+      const lineStart = position
+      position = newline < 0 ? textLength : newline + 1
+
+      const nameStart = path.lastIndexOf('/') + 1
+      const folder = path.slice(0, nameStart)
+
+      // Paths come in tree order, so each folder's files are together. Only work the folder out
+      // again when it changes.
+      if (folder !== lastFolder) {
+        lastFolder = folder
+        folderHtml = escapeIfNeeded(folder)
+        folderHref = patchPrefix + pathToHref(folder)
+
+        // "Grouped by folder": a heading with the folder (the patch name at the top level) and
+        // how many of the results are directly in it.
+        if (state.view === 'g') {
+          html += `<a class="gh" href="${folderHref}"><span>${folder ? folderHtml : escapeHtml(state.res!.patch)}</span><small>${countFilesInFolder(folder, lineStart).toLocaleString()}</small></a>`
+          heightPx += 44
         }
       }
-      const name = safe(p.slice(cut))
-      const u = dH + href(p.slice(cut))
-      h +=
-        S.view === 'g'
-          ? `<a class="r" href="${u}"><span>${name}</span></a>`
-          : S.view === 'f'
-            ? `<a class="r" href="${u}"><span class="p">${dE}<span>${name}</span></span></a>`
-            : `<a class="r" href="${u}"><span>${name}</span><span class="d">‎${dE}‎</span></a>`
-      px += rowH
+
+      const name = escapeIfNeeded(path.slice(nameStart))
+      const url = folderHref + pathToHref(path.slice(nameStart))
+
+      // One row per view: just the name ("Grouped by folder"), the whole path ("Full path"), or
+      // the name with its folder dimmed on the right ("Name and folder"; the U+200E marks are
+      // explained in observe.ts dressRow).
+      html +=
+        state.view === 'g'
+          ? `<a class="r" href="${url}"><span>${name}</span></a>`
+          : state.view === 'f'
+            ? `<a class="r" href="${url}"><span class="p">${folderHtml}<span>${name}</span></span></a>`
+            : `<a class="r" href="${url}"><span>${name}</span><span class="d">‎${folderHtml}‎</span></a>`
+      heightPx += rowHeight
     }
-    // An outer block is filled off the page and goes in whole, so the page only
-    // changes every SET blocks; the first goes in at once, being on screen.
-    if (!set || setN === SET) {
-      set = document.createElement('div')
-      set.className = 'bs'
-      setN = setPx = 0
-      if (!rl.firstChild) put()
+
+    // A block set is filled while it is off the page and goes in whole, so the page only changes
+    // once every BLOCKS_PER_SET blocks. The very first one goes in at once, since it is on screen.
+    if (!blockSet || blocksInSet === BLOCKS_PER_SET) {
+      blockSet = document.createElement('div')
+      blockSet.className = 'bs'
+      blocksInSet = setHeightPx = 0
+      if (!resultList.firstChild) attachBlockSet()
     }
-    set.insertAdjacentHTML(
+
+    // The block, and the block set, reserve their height while they are skipped.
+    blockSet.insertAdjacentHTML(
       'beforeend',
-      `<div class="bk" style="contain-intrinsic-size:auto ${px}px">${h}</div>`,
+      `<div class="bk" style="contain-intrinsic-size:auto ${heightPx}px">${html}</div>`,
     )
-    set.style.containIntrinsicSize = `auto ${(setPx += px)}px`
-    if (++setN === SET || pos >= N) put()
-    else if (set.on) blocks.observe(set.lastChild as Element)
+    blockSet.style.containIntrinsicSize = `auto ${(setHeightPx += heightPx)}px`
+
+    if (++blocksInSet === BLOCKS_PER_SET || position >= textLength) attachBlockSet()
+    // The first block set is already in the page; if it is on screen, watch its new block.
+    else if (blockSet.on) blockObserver.observe(blockSet.lastChild as Element)
   }
-  const put = () => {
-    if (!set!.isConnected) rl.append(set!), sets.observe(set!)
-    else if (set!.on) blocks.observe(set!.lastChild as Element)
+
+  /**
+   * Puts the current block set into the list and starts watching it. If it is already in (the
+   * first one), its newest block is watched instead, while the block set is on screen.
+   */
+  const attachBlockSet = () => {
+    if (!blockSet!.isConnected) resultList.append(blockSet!), blockSetObserver.observe(blockSet!)
+    else if (blockSet!.on) blockObserver.observe(blockSet!.lastChild as Element)
   }
-  const step = () => {
-    if (my !== S.job) return
-    const t = performance.now()
-    do block()
-    while (pos < N && performance.now() - t < SLICE)
-    // how far the drawing is, on the bar along the field (it only shows if this takes a while)
-    const was = S.drawn
-    S.drawn = pos < N ? done / S.res!.n : 1
-    if (S.drawn < 1 || was < 1) status()
-    if (pos < N) later(step)
+
+  /** Draws blocks for one time slice, then schedules the next slice until every row is in. */
+  const drawSlice = () => {
+    // A newer draw has started: stop.
+    if (drawId !== state.job) return
+
+    const sliceStart = performance.now()
+    do drawBlock()
+    while (position < textLength && performance.now() - sliceStart < DRAW_SLICE_MS)
+
+    // Show how far the drawing is on the bar along the search field. The bar only appears when
+    // drawing takes more than one slice.
+    const drawnBefore = state.drawn
+    state.drawn = position < textLength ? rowsDrawn / state.res!.n : 1
+    if (state.drawn < 1 || drawnBefore < 1) updateStatus()
+
+    if (position < textLength) runInNewTask(drawSlice)
   }
-  S.drawT = performance.now()
-  step()
-  // The first screenful goes in complete, so nothing on it changes once it shows.
-  const bk = rl.querySelector('.bk')
-  let k = Math.min(BLOCK, Math.ceil((innerHeight || 900) / 34) + 4)
-  for (const r of bk ? (bk.children as HTMLCollectionOf<Part>) : []) {
-    if (k-- <= 0) break
-    dress(r)
+
+  state.drawT = performance.now()
+  drawSlice()
+
+  // The first screenful is dressed at once (icons, thumbnails, highlights), so nothing on it
+  // changes after it appears. 34 px is no more than any row's height, so this errs on the side of
+  // a few extra rows; 900 px stands in when the window height is unknown.
+  const firstBlock = resultList.querySelector('.bk')
+  let rowsToDress = Math.min(ROWS_PER_BLOCK, Math.ceil((innerHeight || 900) / 34) + 4)
+  for (const row of firstBlock ? (firstBlock.children as HTMLCollectionOf<ResultPart>) : []) {
+    if (rowsToDress-- <= 0) break
+    dressRow(row)
   }
 }
 
-/** A fresh, empty result list. Swapping the old one out is far cheaper than emptying it. */
-export function list(cls = 'rl') {
-  const rl = document.createElement('div')
-  rl.className = cls
-  sr.lastChild!.replaceWith(rl)
-  return rl
+/**
+ * Replaces the result list with a fresh, empty one and returns it. Swapping the old list out is
+ * far cheaper than emptying it.
+ *
+ * @param className the new list's classes: "rl", plus the view ("vs", "vf", "vg") or the
+ *   empty-message classes
+ */
+export function newResultList(className = 'rl') {
+  const resultList = document.createElement('div')
+  resultList.className = className
+  resultsCard.lastChild!.replaceWith(resultList)
+  return resultList
 }

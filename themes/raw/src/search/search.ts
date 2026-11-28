@@ -1,21 +1,30 @@
-// Search, wired once the page is idle. Works like raw's search always has:
-// files whose path matches, in tree order, listed in place of the folder, but as
-// you type. Two inputs share one search: the hero one, with its options and tips
-// under it, and the nav one, whose panel shows them while it has focus. Matching
-// runs in worker/worker.ts; the worker only answers the newest query.
+// The search: the entry point of its own chunk, which search-launcher/launcher.ts loads once the
+// page is idle.
 //
-// Every result goes in the page, so the browser's find (Cmd/Ctrl F) sees them
-// all, and it has to stay quick on slow devices: rows go in as plain text, a
-// slice per task so typing and scrolling stay smooth; blocks off screen skip
-// style and layout (content-visibility). The first screenful goes in complete
-// (icons, thumbnails, match highlights); rows scrolled to later get theirs once
-// they have stayed on screen for a moment. While a search is out the folder (or
-// the last results) stays put, dimmed, and the field shows the progress. The
-// Display menu picks how paths read and how many results to draw; "Show all"
-// lifts that cap for one search at a time.
+// It works the way raw's search always has: it lists the files whose path matches, in tree order,
+// in place of the folder listing, but it updates as you type. There are two search fields that
+// share one search: the hero one, with its options and tips under it, and the nav bar one, whose
+// panel shows the same options while it has focus. The matching runs in a worker
+// (worker/worker.ts), which only answers the newest query.
 //
-// init.ts wires it; the rest, by part: the options (controls.ts), the worker (worker-client.ts),
-// the progress and clearing (status.ts), the results' card (results-head.ts) and the answer
-// (results.ts), drawing the results (draw.ts) and dressing the rows on screen (observe.ts). What
-// more than one of them changes is in state.ts (S).
+// Every result goes into the page, so the browser's find in page (Ctrl/Cmd+F) sees all of them.
+// To stay quick on slow devices, rows go in as plain text, one time slice per task, so typing and
+// scrolling stay smooth, and blocks that are off screen skip style and layout
+// (content-visibility). The first screenful is complete at once (icons, thumbnails and match
+// highlights); rows scrolled to later get theirs once they have stayed on screen for a moment.
+// While a query is out, the folder listing (or the previous results) stays in place, dimmed, and
+// the field shows the progress. The Display menu picks how paths read and how many results to
+// draw; "Show all" lifts that limit for one search at a time.
+//
+// The modules:
+// - init.ts wires everything to the page;
+// - controls.ts: the option pills (patch, scope, regex);
+// - worker-client.ts: sending queries to the worker and receiving its answers;
+// - status.ts: the progress bar, and clearing the search;
+// - results-head.ts: the results card's header, the Display menu and the empty message;
+// - results.ts: showing an answer;
+// - draw.ts: drawing the result rows;
+// - observe.ts: dressing the rows on screen with icons and highlights;
+// - state.ts: the state that more than one of them changes, and the page elements;
+// - constants.ts and util.ts: fixed values and small helpers.
 export { init } from './init.ts'

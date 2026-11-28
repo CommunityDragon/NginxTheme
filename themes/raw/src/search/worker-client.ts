@@ -1,62 +1,104 @@
-// The worker (worker/worker.ts): started on first use, it downloads a patch's file list and
-// answers queries; only the newest query's answer is shown.
+// Talking to the search worker (worker/worker.ts).
+//
+// The worker starts on first use. It downloads a patch's file list, builds an index of it, and
+// answers queries. Progress reports go into patchProgress and the status bar. Of the answers, only
+// the one to the newest query is shown; answers to older queries are dropped. The messages are
+// typed in shared/worker-protocol.ts.
 import { $ } from '../lib/dom.ts'
-import { S, ctx, key, local, main, progress, q, text } from './state.ts'
-import { clear, status } from './status.ts'
-import { show } from './results.ts'
+import {
+  heroInput,
+  isFolderScope,
+  mainElement,
+  patchProgress,
+  queryText,
+  searchContext,
+  searchKey,
+  state,
+} from './state.ts'
+import { clearSearch, updateStatus } from './status.ts'
+import { showAnswer } from './results.ts'
 import type { FromWorker, ToWorker } from '../shared/worker-protocol.ts'
 import SearchWorker from '../worker/worker.ts?worker'
 
 let worker: Worker
 
-export function load() {
-  worker ||= start()
-  worker.postMessage({ t: 'load', patch: S.patch } satisfies ToWorker)
+/**
+ * Starts the worker if needed, and has it load the current patch's file list ahead of the first
+ * query. Loading a patch that is already loaded or loading costs nothing.
+ */
+export function preloadPatch() {
+  worker ||= startWorker()
+  worker.postMessage({ t: 'load', patch: state.patch } satisfies ToWorker)
 }
 
-function start() {
-  const w = new SearchWorker()
-  w.onmessage = ({ data: m }: MessageEvent<FromWorker>) => {
-    if (m.t === 'r') {
-      if (m.id === S.seq) show(m)
+/** Creates the worker and handles its messages. */
+function startWorker() {
+  const newWorker = new SearchWorker()
+  newWorker.onmessage = ({ data: message }: MessageEvent<FromWorker>) => {
+    // An answer: show it only if it answers the newest query.
+    if (message.t === 'r') {
+      if (message.id === state.seq) showAnswer(message)
       return
     }
-    progress[m.patch] =
-      m.t === 'prog' ? { phase: 'dl', got: m.got, total: m.total } : { phase: m.state, msg: m.msg }
-    if (m.patch === S.patch) status()
+
+    // Progress of a patch's file list: the download ('prog'), then the index ('state').
+    patchProgress[message.patch] =
+      message.t === 'prog'
+        ? { phase: 'dl', got: message.got, total: message.total }
+        : { phase: message.state, msg: message.msg }
+    if (message.patch === state.patch) updateStatus()
   }
-  return w
+  return newWorker
 }
 
-export function run(wait = S.regex ? 300 : 120) {
-  clearTimeout(S.timer)
-  $('#qx').hidden = !q.value
-  history.replaceState({ ...history.state, q: text(), p: S.patch, s: S.scope, rx: S.regex }, '')
-  if (!text()) return void clear(false)
-  load()
-  const ask = () => {
-    const k = key()
-    const n = S.all === k ? 0 : S.limit // 0: everything, for this search only
-    return JSON.stringify([k, n])
+/**
+ * Searches for what is in the field, after a short pause so typing doesn't send a query per key.
+ * An empty field clears the search instead.
+ *
+ * @param delayMs how long to wait first: longer for regexes, which are slower to run; 0 to search
+ *   at once (Enter, or a changed option)
+ */
+export function scheduleSearch(delayMs = state.regex ? 300 : 120) {
+  clearTimeout(state.timer)
+  $('#qx').hidden = !heroInput.value
+
+  // Keep the search in the history entry, so coming back to this page restores it (init.ts).
+  history.replaceState(
+    { ...history.state, q: queryText(), p: state.patch, s: state.scope, rx: state.regex },
+    '',
+  )
+  if (!queryText()) return void clearSearch(false)
+  preloadPatch()
+
+  /** Identifies the request: the search, plus how many results it asks for. */
+  const requestKey = () => {
+    const currentKey = searchKey()
+    // 0 means every result: "Show all" was pressed for this search.
+    const resultLimit = state.all === currentKey ? 0 : state.limit
+    return JSON.stringify([currentKey, resultLimit])
   }
-  // The same search again (Enter after typing, a trailing space): keep what is there.
-  if (ask() === S.sent) return
-  S.timer = setTimeout(() => {
-    S.seq++
-    S.sent = ask()
-    const n = S.all === key() ? 0 : S.limit
+
+  // The same request again (Enter after typing, or an added trailing space): keep what is shown.
+  if (requestKey() === state.sent) return
+
+  state.timer = setTimeout(() => {
+    state.seq++
+    state.sent = requestKey()
+    const resultLimit = state.all === searchKey() ? 0 : state.limit
     worker.postMessage({
       t: 'q',
-      id: S.seq,
-      patch: S.patch,
-      q: text(),
-      scope: local() ? `/${ctx.dir}` : '',
-      regex: S.regex,
-      limit: n || Infinity,
+      id: state.seq,
+      patch: state.patch,
+      q: queryText(),
+      scope: isFolderScope() ? `/${searchContext.dir}` : '',
+      regex: state.regex,
+      limit: resultLimit || Infinity,
     } satisfies ToWorker)
-    S.pend = true
-    // the folder, or the results there are, stays; it dims if the answer takes a moment
-    main.classList.add('wait')
-    status()
-  }, wait)
+    state.pend = true
+
+    // The folder listing, or the results already shown, stays in place. CSS (main.wait) dims it
+    // if the answer takes more than a moment.
+    mainElement.classList.add('wait')
+    updateStatus()
+  }, delayMs)
 }

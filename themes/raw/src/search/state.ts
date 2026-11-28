@@ -1,33 +1,101 @@
-// The search's state that more than one of its modules changes, in one object, so each change
-// reads as one: S.patch = …. What is set once and only read after (the context and the elements,
-// here, and the observers, observe.ts) is a binding of its own.
+// The search dialog's shared state, and the page elements it works on.
+//
+// Everything that more than one search module changes lives in the `state` object, so a change
+// always reads the same way (`state.patch = …`) whichever module makes it. Things that are set
+// once and only read afterwards (the search context and the page elements here, the observers in
+// observe.ts) are plain module bindings instead.
 import { $ } from '../lib/dom.ts'
 import type { SearchContext } from '../shared/search-context.ts'
 import type { FromWorker } from '../shared/worker-protocol.ts'
-import { LIMITS, pick, VIEWS } from './constants.ts'
+import { RESULT_LIMITS, pickValid, VIEWS } from './constants.ts'
 
-/** the worker's answer to a query */
-export type Answer = Extract<FromWorker, { t: 'r' }>
-/** a patch's file list: downloading (bytes so far, of total when known), then its index's state */
-export type Progress =
+/** The worker's answer to a query (see shared/worker-protocol.ts). */
+export type SearchAnswer = Extract<FromWorker, { t: 'r' }>
+
+/**
+ * How far along a patch's file list is, as the worker reports it. First the download (`got`
+ * bytes so far, out of `total`, which is 0 when the server doesn't say), then the index:
+ * being built, ready, or failed (with an error message in `msg`).
+ */
+export type PatchProgress =
   | { phase: 'dl'; got: number; total: number }
   | { phase: 'build' | 'ready' | 'error'; msg?: string }
-/** a part of the result list, with the flags set on it here: on (an outer block or block that is
- *  on screen) and ic (a row or folder heading that has its icon and highlights) */
-export type Part = HTMLElement & { on?: boolean; ic?: number }
-export type Seen = IntersectionObserverEntry & { target: Part }
 
-/** localStorage[k], or undefined when storage is blocked or broken */
-const stored = (k: string) => {
+/**
+ * An element of the result list (a block set, a block, a row or a folder heading), with two flags
+ * that observe.ts sets on it:
+ * - `on`: this block set or block is on screen, so its children are being watched;
+ * - `ic`: this row or folder heading already has its icon and match highlights.
+ */
+export type ResultPart = HTMLElement & { on?: boolean; ic?: number }
+
+/** An IntersectionObserver entry for one of the result list's parts. */
+export type ResultPartEntry = IntersectionObserverEntry & { target: ResultPart }
+
+/** The search's shared state. The property names are short because they ship as they are. */
+interface SearchState {
+  /** The Display menu's path view, a key of VIEWS. Remembered in localStorage.sv. */
+  view: string
+  /** The Display menu's result limit, one of RESULT_LIMITS. Remembered in localStorage.sn. */
+  limit: number
+  /**
+   * The search key (searchKey()) that "Show all" was pressed for. That search is sent without a
+   * limit. init.ts sets it; clearing the search (status.ts) resets it.
+   */
+  all: string
+  /** The patch being searched. Taken from the page (init.ts), changed by the patch pills (controls.ts). */
+  patch: string
+  /** The scope: 'l' searches this folder and its subfolders, 'g' the whole patch. */
+  scope: string
+  /** Whether the query is a regular expression. */
+  regex: boolean
+  /**
+   * The id of the newest query sent to the worker (worker-client.ts). Only the answer with this id
+   * is shown. Clearing the search (status.ts) increments it, so an answer still on its way is
+   * dropped.
+   */
+  seq: number
+  /** The debounce timer for the next query (worker-client.ts). */
+  timer: number
+  /** The answer shown now, with the query text, regex flag and patch it answers (results.ts). */
+  res: (SearchAnswer & { q: string; regex: boolean; patch: string }) | null
+  /**
+   * The request key of the newest query sent (worker-client.ts). Asking for the same thing again,
+   * such as Enter after typing or an added trailing space, sends nothing.
+   */
+  sent: string
+  /** "Pending": a query has been sent and its answer hasn't arrived yet. */
+  pend: boolean
+  /** The fraction of the results drawn so far, from 0 to 1. The progress bar shows it while drawing. */
+  drawn: number
+  /** When the current results started drawing, as a performance.now() time (draw.ts). */
+  drawT: number
+  /** The timer that ends the results card's slide-in animation (results-head.ts). */
+  inT: number
+  /**
+   * "Search the whole patch" or "Show all" was pressed with the keyboard. That button disappears
+   * when the answer arrives, so results.ts then moves focus to what replaced it.
+   */
+  refocus: boolean
+  /** The id of the current draw (draw.ts). Starting a new draw increments it, which stops the old one. */
+  job: number
+}
+
+/** Reads localStorage[storageKey]; undefined when storage is blocked or broken. */
+const readStored = (storageKey: string) => {
   try {
-    return localStorage[k]
+    return localStorage[storageKey]
   } catch {}
 }
 
-/** The search's shared state; the module named sets each field (init.ts sets most at first). */
-export const S = {
-  view: pick(stored('sv'), v => v in VIEWS, 's'),
-  limit: pick(+stored('sn'), v => LIMITS.includes(v) && stored('sn') != null, 10000),
+/** The search's shared state. init.ts sets most of it when the search starts. */
+export const state = {
+  view: pickValid(readStored('sv'), view => view in VIEWS, 's'),
+  limit: pickValid(
+    +readStored('sn'),
+    limit => RESULT_LIMITS.includes(limit) && readStored('sn') != null,
+    10000,
+  ),
   all: '',
   scope: 'l',
   regex: false,
@@ -41,69 +109,54 @@ export const S = {
   inT: 0,
   refocus: false,
   job: 0,
-} as {
-  /** how paths read (VIEWS) and how many results to draw (LIMITS): the Display menu's, kept */
-  view: string
-  limit: number
-  /** the query "Show all" was pressed for (init.ts), until the search is cleared (status.ts) */
-  all: string
-  /** the patch searched, from the page (init.ts) or its pills (controls.ts) */
-  patch: string
-  /** l: this folder, g: whole patch (init.ts, controls.ts) */
-  scope: string
-  regex: boolean
-  /** the newest query's id (worker-client.ts), moved on by a clear (status.ts) so no answer is shown */
-  seq: number
-  /** the wait before a query is sent (worker-client.ts) */
-  timer: number
-  /** last result + the query it answers (results.ts) */
-  res: (Answer & { q: string; regex: boolean; patch: string }) | null
-  /** the newest search sent: what it asked, so asking again is a no-op */
-  sent: string
-  /** a search is out and its answer not in yet */
-  pend: boolean
-  /** how much of the results is in the page (the bar shows it while drawing) */
-  drawn: number
-  /** when the current results started drawing (draw.ts) */
-  drawT: number
-  /** the results' slide in, ending (results-head.ts) */
-  inT: number
-  /** "Search the whole patch" / "Show all" pressed from the keyboard */
-  refocus: boolean
-  /** the draw in progress; a new one stops it */
-  job: number
+} as SearchState
+
+/** What the page hands the search when it loads it (search-launcher/context.ts). */
+export let searchContext: SearchContext
+
+/** The search field in the page's hero (#q). */
+export let heroInput: HTMLInputElement
+/** The search field in the top navigation bar (#nq). */
+export let navInput: HTMLInputElement
+/** The nav bar's search: its field and the options panel that opens under it (#mw). */
+export let navSearch: HTMLElement
+/** The results card (#sr), shown in place of the folder listing while there is a search. */
+export let resultsCard: HTMLElement
+/** The page's <main> element. */
+export let mainElement: HTMLElement
+
+/** Each patch's progress, keyed by patch name, as the worker reports it (worker-client.ts). */
+export const patchProgress: Record<string, PatchProgress> = {}
+
+/** Keeps what the page hands the search, and finds the elements the search works on. */
+export function bindElements(context: SearchContext) {
+  searchContext = context
+  ;[heroInput, navInput, navSearch, resultsCard, mainElement] = [
+    '#q',
+    '#nq',
+    '#mw',
+    '#sr',
+    'main',
+  ].map($) as [HTMLInputElement, HTMLInputElement, HTMLElement, HTMLElement, HTMLElement]
 }
 
-/** what the page hands the search (search-launcher/context.ts) */
-export let ctx: SearchContext
-/** the hero and nav fields, the nav search, the results and the page's main */
-export let q: HTMLInputElement,
-  nq: HTMLInputElement,
-  mw: HTMLElement,
-  sr: HTMLElement,
-  main: HTMLElement
-/** patch -> { phase, got, total, msg }, as the worker reports it (worker-client.ts) */
-export const progress: Record<string, Progress> = {}
+/** Whether the search is limited to the current folder (and the page is inside one). */
+export const isFolderScope = () => state.scope === 'l' && !!searchContext.dir
 
-/** Takes what the page hands the search, and finds its elements. */
-export function bind(c: SearchContext) {
-  ctx = c
-  ;[q, nq, mw, sr, main] = ['#q', '#nq', '#mw', '#sr', 'main'].map($) as [
-    HTMLInputElement,
-    HTMLInputElement,
-    HTMLElement,
-    HTMLElement,
-    HTMLElement,
-  ]
-}
+/** Where the search looks, as text: "patch/folder" or just "patch". */
+export const scopePath = () =>
+  isFolderScope() ? `${state.patch}/${searchContext.dir}` : state.patch
 
-export const local = () => S.scope === 'l' && !!ctx.dir
-export const where = () => (local() ? `${S.patch}/${ctx.dir}` : S.patch)
-export const text = () => q.value.trim()
+/** The query as typed in the hero field, trimmed. Both fields always hold the same text. */
+export const queryText = () => heroInput.value.trim()
 
-/** What "Show all" applies to: the same text, options and place. */
-export const key = () => JSON.stringify([text(), S.regex, S.patch, local() && ctx.dir])
+/**
+ * Identifies a search: the same text, options and place give the same key. "Show all" applies
+ * only to the search whose key it stored (state.all).
+ */
+export const searchKey = () =>
+  JSON.stringify([queryText(), state.regex, state.patch, isFolderScope() && searchContext.dir])
 
-/** The input you are using: the nav one once the hero has scrolled away. */
-export const input = () =>
-  document.activeElement === nq || $('#nav').classList.contains('ms') ? nq : q
+/** The search field in use: the nav one once the hero has scrolled away (nav class "ms"). */
+export const activeInput = () =>
+  document.activeElement === navInput || $('#nav').classList.contains('ms') ? navInput : heroInput

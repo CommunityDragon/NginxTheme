@@ -1,48 +1,72 @@
-// The options: the patch, the scope (this folder or the whole patch) and regex, each a pill in the
-// hero's options and the nav panel's copy, which a sliding pill marks.
+// The search options: the patch, the scope (this folder or the whole patch) and regex.
+//
+// Each option is a pill. The pills appear twice: under the hero search, and in the nav search's
+// panel, which holds a copy (init.ts). In the patch and scope groups, a sliding highlight sits
+// under the selected pill. Every change re-runs the search unless the caller says otherwise.
 import { $$ } from '../lib/dom.ts'
-import { S, ctx, local, nq, q } from './state.ts'
-import { load, run } from './worker-client.ts'
+import { heroInput, isFolderScope, navInput, searchContext, state } from './state.ts'
+import { preloadPatch, scheduleSearch } from './worker-client.ts'
 
-export function setPatch(p: string, go = true) {
-  S.patch = p
-  for (const b of $$('.pt [data-p]')) b.classList.toggle('on', b.dataset.p === p)
-  slide()
-  placeholder()
-  if (go) {
-    load()
-    run(0)
+/**
+ * Searches another patch.
+ *
+ * @param searchNow load the patch and search at once (false while init.ts restores a search)
+ */
+export function setPatch(patch: string, searchNow = true) {
+  state.patch = patch
+  for (const button of $$('.pt [data-p]')) button.classList.toggle('on', button.dataset.p === patch)
+  moveSlidingHighlights()
+  updatePlaceholders()
+  if (searchNow) {
+    preloadPatch()
+    scheduleSearch(0)
   }
 }
 
-export function setScope(s: string, go = true) {
-  S.scope = s
-  for (const b of $$('.sc [data-s]')) b.classList.toggle('on', b.dataset.s === s)
-  slide()
-  placeholder()
-  if (go) run(0)
+/**
+ * Sets the scope: 'l' for this folder and its subfolders, 'g' for the whole patch.
+ *
+ * @param searchNow search again at once
+ */
+export function setScope(scope: string, searchNow = true) {
+  state.scope = scope
+  for (const button of $$('.sc [data-s]')) button.classList.toggle('on', button.dataset.s === scope)
+  moveSlidingHighlights()
+  updatePlaceholders()
+  if (searchNow) scheduleSearch(0)
 }
 
-export function setRegex(on: boolean, go = true) {
-  S.regex = on
-  for (const b of $$('.so .rx')) {
-    b.classList.toggle('on', on)
-    b.setAttribute('aria-pressed', on)
+/**
+ * Turns regular-expression matching on or off.
+ *
+ * @param searchNow search again at once
+ */
+export function setRegex(enabled: boolean, searchNow = true) {
+  state.regex = enabled
+  for (const button of $$('.so .rx')) {
+    button.classList.toggle('on', enabled)
+    button.setAttribute('aria-pressed', enabled)
   }
-  if (go) run(0)
+  if (searchNow) scheduleSearch(0)
 }
 
-/** Move each group's sliding pill under its selected option. */
-export function slide() {
-  for (const g of $$('.sc,.pt')) {
-    const b = g.querySelector<HTMLElement>('.on')
-    if (!b?.offsetWidth) continue
-    g.style.setProperty('--ix', `${b.offsetLeft}px`)
-    g.style.setProperty('--iw', `${b.offsetWidth}px`)
-    g.classList.add('sl')
+/**
+ * Moves each pill group's sliding highlight under its selected pill, through the CSS variables
+ * --ix (left edge) and --iw (width). The class "sl" shows the highlight once it has a position.
+ * A group that isn't laid out yet (hidden, so its pill has no width) is skipped.
+ */
+export function moveSlidingHighlights() {
+  for (const group of $$('.sc,.pt')) {
+    const selected = group.querySelector<HTMLElement>('.on')
+    if (!selected?.offsetWidth) continue
+    group.style.setProperty('--ix', `${selected.offsetLeft}px`)
+    group.style.setProperty('--iw', `${selected.offsetWidth}px`)
+    group.classList.add('sl')
   }
 }
 
-function placeholder() {
-  q.placeholder = nq.placeholder = `Search in ${local() ? ctx.dir.split('/').pop() : S.patch}`
+/** Puts the scope in both fields' placeholders: "Search in <folder>" or "Search in <patch>". */
+function updatePlaceholders() {
+  heroInput.placeholder =
+    navInput.placeholder = `Search in ${isFolderScope() ? searchContext.dir.split('/').pop() : state.patch}`
 }

@@ -1,71 +1,125 @@
-// Clearing the search, and the progress along its fields.
+// Clearing the search, and showing its progress.
+//
+// clearSearch() puts the folder listing back in place of the results. updateStatus() keeps the
+// thin progress bar along both search fields (.pg), the text beside it (.st) and the results'
+// aria-busy in step with what the search is doing. Other modules call updateStatus() whenever the
+// download, the pending query or the drawing moves on.
 import { $, $$ } from '../lib/dom.ts'
-import { S, main, nq, progress, q, sr, text } from './state.ts'
-import type { Progress } from './state.ts'
-import { watch } from './observe.ts'
+import {
+  heroInput,
+  mainElement,
+  navInput,
+  patchProgress,
+  queryText,
+  resultsCard,
+  state,
+} from './state.ts'
+import type { PatchProgress } from './state.ts'
+import { resetObservers } from './observe.ts'
 
-export function clear(empty = true) {
-  clearTimeout(S.timer)
-  S.seq++
-  S.sent = ''
-  S.pend = false
-  S.drawn = 1
-  main.classList.remove('wait')
-  if (empty) q.value = nq.value = ''
-  if (main.classList.contains('srch')) {
-    main.classList.add('back')
-    setTimeout(() => main.classList.remove('back'), 250)
+/**
+ * Ends the search: forgets the query and its results, drops any answer still on its way, and
+ * shows the folder listing again.
+ *
+ * @param clearFields also empty both search fields. worker-client.ts passes false when the
+ *   field has been emptied or holds only spaces, so what was typed stays.
+ */
+export function clearSearch(clearFields = true) {
+  // Cancel the query waiting to be sent, and make the one already sent (if any) stale.
+  clearTimeout(state.timer)
+  state.seq++
+  state.sent = ''
+  state.pend = false
+  state.drawn = 1
+  mainElement.classList.remove('wait')
+
+  if (clearFields) heroInput.value = navInput.value = ''
+
+  // Results were showing: play the folder card's entrance animation (main.back) as it returns.
+  if (mainElement.classList.contains('srch')) {
+    mainElement.classList.add('back')
+    setTimeout(() => mainElement.classList.remove('back'), 250)
   }
-  clearTimeout(S.inT)
-  S.inT = 0
-  sr.classList.remove('in')
-  $('#qx').hidden = !q.value
-  S.res = null
-  S.all = ''
-  S.job++
-  watch()
-  sr.hidden = true
-  sr.innerHTML = ''
-  main.classList.remove('srch')
+
+  // Stop the results card's slide-in, if it is still running.
+  clearTimeout(state.inT)
+  state.inT = 0
+  resultsCard.classList.remove('in')
+
+  // The hero field's clear button (#qx) only shows while there is text to clear.
+  $('#qx').hidden = !heroInput.value
+
+  // Forget the results, stop a draw in progress, and empty the results card.
+  state.res = null
+  state.all = ''
+  state.job++
+  resetObservers()
+  resultsCard.hidden = true
+  resultsCard.innerHTML = ''
+  mainElement.classList.remove('srch')
   document.documentElement.classList.remove('sq')
+
+  // Coming back to this page (from a result) should not bring the search back.
   history.replaceState({ ...history.state, q: '' }, '')
-  status()
+  updateStatus()
 }
 
 /**
- * Where things stand, without taking the page over: the line along both search
- * fields (the download, then a sweep while indexing or searching, then how much
- * of the results is drawn), the download in words beside it, and aria-busy. A
- * failed download comes back as the search's answer (show).
+ * Shows where the search stands, without taking the page over:
+ * - the bar along both search fields: the download of the patch's file list, then a sweeping
+ *   animation while it is indexed or a query is out, then how much of the results is drawn;
+ * - the download in words beside it ("12 / 40 MB"), or "Indexing…";
+ * - aria-busy on the results while any of that is going on.
+ *
+ * A failed download is not shown here: the worker reports it as the answer to the query, which
+ * results.ts shows.
  */
-export function status() {
-  const s: Progress | { phase?: never } = progress[S.patch] || {}
-  const mb = (n: number) => (n / 1e6).toFixed(0)
-  const dl = s.phase === 'dl'
-  const sweep = !dl && (s.phase === 'build' || (S.pend && !!text()))
-  const on = dl || sweep || S.drawn < 1
-  const f = dl ? (s.total ? Math.max(0.04, s.got / s.total) : 0.04) : sweep ? 1 : S.drawn
-  const mode = dl ? 'd' : sweep ? 's' : on ? 'r' : ''
-  for (const pg of $$('.pg')) {
-    if (on && pg.dataset.m !== mode) {
-      // a new kind of progress starts where it is, rather than sliding over from the last one
-      pg.style.transition = 'none'
-      pg.style.transform = `scaleX(${f})`
-      pg.offsetWidth
-      pg.style.transition = ''
-    } else if (on) pg.style.transform = `scaleX(${f})`
-    pg.dataset.m = mode
-    pg.classList.toggle('on', on)
-    pg.classList.toggle('sw', sweep)
+export function updateStatus() {
+  const progress: PatchProgress | { phase?: never } = patchProgress[state.patch] || {}
+  const toMegabytes = (bytes: number) => (bytes / 1e6).toFixed(0)
+
+  const isDownloading = progress.phase === 'dl'
+  // Indexing, or waiting for an answer: the bar sweeps, since there is no amount to show.
+  const isSweeping = !isDownloading && (progress.phase === 'build' || (state.pend && !!queryText()))
+  const isBusy = isDownloading || isSweeping || state.drawn < 1
+
+  // How full the bar is, from 0 to 1. A download of unknown size shows a sliver (0.04).
+  const fraction = isDownloading
+    ? progress.total
+      ? Math.max(0.04, progress.got / progress.total)
+      : 0.04
+    : isSweeping
+      ? 1
+      : state.drawn
+
+  // What the bar shows: 'd' the download, 's' a sweep, 'r' the drawing of the results.
+  const mode = isDownloading ? 'd' : isSweeping ? 's' : isBusy ? 'r' : ''
+
+  for (const bar of $$('.pg')) {
+    if (isBusy && bar.dataset.m !== mode) {
+      // A new kind of progress starts where it is, rather than sliding over from the last one:
+      // jump there with the transition off, force a layout (offsetWidth) so the jump is applied,
+      // then turn the transition back on.
+      bar.style.transition = 'none'
+      bar.style.transform = `scaleX(${fraction})`
+      bar.offsetWidth
+      bar.style.transition = ''
+    } else if (isBusy) bar.style.transform = `scaleX(${fraction})`
+
+    bar.dataset.m = mode
+    bar.classList.toggle('on', isBusy)
+    bar.classList.toggle('sw', isSweeping)
   }
-  const words = dl
-    ? `${mb(s.got)}${s.total ? ` / ${mb(s.total)}` : ''} MB`
-    : s.phase === 'build'
+
+  const statusText = isDownloading
+    ? `${toMegabytes(progress.got)}${progress.total ? ` / ${toMegabytes(progress.total)}` : ''} MB`
+    : progress.phase === 'build'
       ? 'Indexing…'
       : ''
-  for (const st of $$('.st')) {
-    st.textContent = words
-    st.title = dl ? `Downloading the ${S.patch} file list, once per patch` : ''
+  for (const label of $$('.st')) {
+    label.textContent = statusText
+    label.title = isDownloading ? `Downloading the ${state.patch} file list, once per patch` : ''
   }
-  sr.setAttribute('aria-busy', on)
+
+  resultsCard.setAttribute('aria-busy', isBusy)
 }

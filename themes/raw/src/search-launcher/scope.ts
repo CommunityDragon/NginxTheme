@@ -1,36 +1,48 @@
-// The search's scope, shown before the search loads: the search fields' placeholders ("Search in
-// <folder>"), the nav field's with the folder in bold, and the scope and patch pills.
+// Shows the search's scope before the search itself has loaded, so nothing changes when it does.
+//
+// That means the search fields' placeholders ("Search in <folder>"), the nav field's placeholder
+// overlay with the folder in bold, and the scope and patch pills. Once loaded, search/controls.ts
+// keeps all of these up to date.
 import { escapeHtml } from '../lib/icons.ts'
 import { $ } from '../lib/dom.ts'
 import type { SearchContext } from '../shared/search-context.ts'
 
-/** Shows ctx's scope in the search fields and the pills, as search/controls.ts will. */
-export function initScope(ctx: SearchContext) {
-  // The pills under the hero search start out right, so nothing moves when the search wires them (search/init.ts).
-  const where = ctx.dir ? ctx.dir.split('/').pop() : ctx.patch
+/** Shows `context`'s scope in the search fields and the option pills, the way search/controls.ts will. */
+export function initScope(context: SearchContext) {
+  // The placeholder names the folder searched (its last part), or the patch at its top.
+  const scopeName = context.dir ? context.dir.split('/').pop() : context.patch
   $<HTMLInputElement>('#q').placeholder = $<HTMLInputElement>('#nq').placeholder =
-    `Search in ${where}`
-  // The nav search shows its placeholder with the scope in bold, as the phone menu's Search row and
-  // explore do. The field keeps its own (screen readers, :placeholder-shown), unpainted; .ph draws it
-  // over the field and follows it whoever changes it (search/controls.ts narrows and widens the scope).
+    `Search in ${scopeName}`
+
+  // The nav search shows its placeholder with the scope in bold, as the phone menu's Search row
+  // and the explore theme do. The field keeps its own placeholder (for screen readers and
+  // :placeholder-shown), painted invisible. The .ph overlay draws it over the field instead, and
+  // follows every change to it (search/controls.ts changes it when the scope changes).
   {
-    const n = $<HTMLInputElement>('#nq')
-    const ph = $('#ms .ph')
-    const put = () => {
-      const m = /^(Search in )(.+)$/.exec(n.placeholder)
-      ph.innerHTML = m ? `${m[1]}<b>${escapeHtml(m[2])}</b>` : escapeHtml(n.placeholder)
+    const navInput = $<HTMLInputElement>('#nq')
+    const placeholderOverlay = $('#ms .ph')
+    const paintPlaceholder = () => {
+      const match = /^(Search in )(.+)$/.exec(navInput.placeholder)
+      placeholderOverlay.innerHTML = match
+        ? `${match[1]}<b>${escapeHtml(match[2])}</b>`
+        : escapeHtml(navInput.placeholder)
     }
-    put()
-    new MutationObserver(put).observe(n, { attributeFilter: ['placeholder'] })
+    paintPlaceholder()
+    new MutationObserver(paintPlaceholder).observe(navInput, { attributeFilter: ['placeholder'] })
   }
-  // On home and at the top of a patch there is no folder to narrow to: "Current folder" would
-  // search the whole patch, same as Global, so the scope pills are left out there.
-  if (ctx.dir) $('.sc [data-s=l]').title = `${ctx.patch}/${ctx.dir}/ and its subfolders (Alt L)`
-  else for (const g of document.querySelectorAll<HTMLElement>('.sc')) g.hidden = true
-  if (!$(`.pt [data-p="${ctx.patch}"]`))
+
+  // On home and at the top of a patch there is no folder to narrow the search to: "Current
+  // folder" would search the whole patch, the same as "Global", so the scope pills are hidden.
+  if (context.dir)
+    $('.sc [data-s=l]').title = `${context.patch}/${context.dir}/ and its subfolders (Alt L)`
+  else for (const group of document.querySelectorAll<HTMLElement>('.sc')) group.hidden = true
+
+  // The page comes with pills for "latest" and "pbe" (index.html). On any other patch, add a pill
+  // for it. Then mark this page's patch as selected.
+  if (!$(`.pt [data-p="${context.patch}"]`))
     $('.pt').insertAdjacentHTML(
       'beforeend',
-      `<button type="button" data-p="${ctx.patch}">${ctx.patch}</button>`,
+      `<button type="button" data-p="${context.patch}">${context.patch}</button>`,
     )
-  $(`.pt [data-p="${ctx.patch}"]`).classList.add('on')
+  $(`.pt [data-p="${context.patch}"]`).classList.add('on')
 }
