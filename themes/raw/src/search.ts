@@ -2,7 +2,7 @@
 // files whose path matches, in tree order, listed in place of the folder, but as
 // you type. Two inputs share one search: the hero one, with its options and tips
 // under it, and the nav one, whose panel shows them while it has focus. Matching
-// runs in worker.ts; the worker only answers the newest query.
+// runs in worker/worker.ts; the worker only answers the newest query.
 //
 // Every result goes in the page, so the browser's find (Cmd/Ctrl F) sees them
 // all, and it has to stay quick on slow devices: rows go in as plain text, a
@@ -17,7 +17,7 @@ import { esc, icon, label } from './icons.ts'
 import type { SearchContext } from './shared/search-context.ts'
 import type { FromWorker, ToWorker } from './shared/worker-protocol.ts'
 import css from './search.css?inline'
-import SearchWorker from './worker.ts?worker'
+import SearchWorker from './worker/worker.ts?worker'
 
 const BLOCK = 100 // rows per content-visibility block
 const SET = 20 // blocks per outer block, so the browser only tracks a few hundred boxes

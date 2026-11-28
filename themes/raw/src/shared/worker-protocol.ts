@@ -1,4 +1,4 @@
-// The messages between the search dialog (search.ts) and its worker (worker.ts). Type-only.
+// The messages between the search dialog (search.ts) and its worker (worker/worker.ts). Type-only.
 
 export type ToWorker =
   /** start loading the patch's index before the first query */
