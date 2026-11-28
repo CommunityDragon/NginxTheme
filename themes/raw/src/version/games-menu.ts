@@ -1,43 +1,60 @@
-// The games menu's LoL line (.gv: the dropdown's and the sheet's): what latest and pbe point at. The
-// last one known is there from the start, so no text arrives under the finger; it is checked while
-// the page is idle (or as soon as a finger heads for the menu), and a changed one fades in. Each
-// half is a no-wrap span, so a narrow tile breaks the line at the dot, never inside "Latest 16.23";
-// the sheet keeps room for two lines (styles/phone/menu.css), so the tile never grows under the
-// finger.
-import { short, versionOf } from './version-of.ts'
+// The League of Legends line of the games menu (".gv": the dropdown's and the phone sheet's): what
+// latest and pbe point at, as "Latest 16.23 · PBE 16.24". The last line known is written from the
+// start, so no text arrives under the finger. The current versions are fetched while the page is
+// idle (or as soon as a finger heads for the menu), and a changed line fades in. Each half is a
+// no-wrap span, so a narrow tile breaks the line at the dot, never inside "Latest 16.23". The sheet
+// keeps room for two lines (styles/phone/menu.css), so the tile never grows under the finger.
+// Called by main.ts.
+import { shortVersion, versionOf } from './version-of.ts'
 
-/** Fills the games menu's LoL line, from the last one known and then from the patches. */
+/** Fills the games menu's LoL line, first from the last one known, then from the patches. */
 export function initGamesMenu() {
-  const put = (el: Element, s: string) =>
-    el.replaceChildren(
-      ...s.split(' · ').flatMap((t, i) => {
-        const b = document.createElement('span')
-        b.textContent = t
-        return i ? [' · ', b] : [b]
+  /**
+   * Writes a line such as "Latest 16.23 · PBE 16.24" into an element, with each part (split at
+   * " · ") in a no-wrap span of its own.
+   */
+  const setLine = (element: Element, line: string) =>
+    element.replaceChildren(
+      ...line.split(' · ').flatMap((part, index) => {
+        const span = document.createElement('span')
+        span.textContent = part
+        return index ? [' · ', span] : [span]
       }),
     )
-  const fill = (s: string) => {
-    for (const el of document.querySelectorAll('.gv')) {
-      if (el.textContent === s) continue
-      put(el, s)
+
+  /** Shows a new line in every ".gv" element where it differs, fading it in unless motion is reduced. */
+  const showLine = (line: string) => {
+    for (const element of document.querySelectorAll('.gv')) {
+      if (element.textContent === line) continue
+      setLine(element, line)
       if (!matchMedia('(prefers-reduced-motion:reduce)').matches)
-        el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' })
+        element.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' })
     }
   }
+
+  // The last line that was fetched (localStorage.gv). Storage can be unavailable or full, so every
+  // access is guarded.
   try {
-    if (localStorage.gv) for (const el of document.querySelectorAll('.gv')) put(el, localStorage.gv)
+    if (localStorage.gv)
+      for (const element of document.querySelectorAll('.gv')) setLine(element, localStorage.gv)
   } catch {}
+
+  // The versions are fetched at most once, whichever trigger comes first.
   let started: Promise<void> | undefined
-  const load = () =>
-    (started ??= Promise.all(['latest', 'pbe'].map(versionOf)).then(([l, p]) => {
-      if (!l || !p) return
-      const s = `Latest ${short(l.v)} · PBE ${short(p.v)}`
+  const loadVersions = () =>
+    (started ??= Promise.all(['latest', 'pbe'].map(versionOf)).then(([latest, pbe]) => {
+      // if either could not be read, keep what is shown
+      if (!latest || !pbe) return
+      const line = `Latest ${shortVersion(latest.v)} · PBE ${shortVersion(pbe.v)}`
       try {
-        localStorage.gv = s
+        localStorage.gv = line
       } catch {}
-      fill(s)
+      showLine(line)
     }))
-  ;(window.requestIdleCallback || setTimeout)(load)
-  for (const b of document.querySelectorAll('#gm,#pj'))
-    b.addEventListener('pointerdown', load, { once: true, passive: true })
+
+  // Fetch when the browser is idle (a browser without requestIdleCallback uses a timeout)...
+  ;(window.requestIdleCallback || setTimeout)(loadVersions)
+  // ...or at once when a finger or pointer goes down on the buttons that open the menu.
+  for (const button of document.querySelectorAll('#gm,#pj'))
+    button.addEventListener('pointerdown', loadVersions, { once: true, passive: true })
 }

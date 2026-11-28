@@ -1,74 +1,109 @@
-// Home: latest/pbe as cards, this season's patches as tiles, earlier seasons as a timeline below
-// (other folders, e.g. hashes, aren't shown). Without JS it stays the full table.
+// The home page (the root listing, which lists the patches): the latest and PBE patches as cards
+// above the table, this season's patches as tiles in the table, and the earlier seasons as a
+// timeline below. Other folders at the root (hashes, for example) are not shown. Without
+// JavaScript the page stays the full table. Called by initListing (index.ts), after the rows have
+// been read.
 import { escapeHtml } from '../lib/icons.ts'
 import { $ } from '../lib/dom.ts'
 import { pathSegments } from '../lib/context.ts'
 import { timeAgo } from '../lib/format.ts'
 import { sortPatches } from '../lib/patches.ts'
-import { short, versionOf } from '../version/version-of.ts'
-import { q } from './headers.ts'
-import { names, tb } from './read.ts'
-import { L } from './state.ts'
+import { shortVersion, versionOf } from '../version/version-of.ts'
+import { pageQuery } from './headers.ts'
+import { rowNames, tableBody } from './read.ts'
+import { listingState } from './state.ts'
 import type { Row } from './types.ts'
 
-/** On the home page, keeps this season's tiles and adds the cards and the timeline; h1: the crumbs', retitled. */
+/**
+ * On the home page, keeps this season's rows as the table's tiles and adds the cards and the
+ * timeline around it. Does nothing in other folders.
+ *
+ * @param h1 the crumbs' heading (initCrumbs), which the home page retitles with the season
+ */
 export function initHome(h1: HTMLElement) {
   if (pathSegments.length) return
-  const href = (r: Row) => r.cells[0].firstChild.getAttribute('href')!
-  const by = new Map<string, Row>(L.rows.map(r => [href(r).replace(/\/$/, ''), r]))
-  const nums = sortPatches([...by.keys()].filter(p => /^\d+\.\d+$/.test(p)))
-  const major = parseInt(nums[0])
-  const inSeason = (p: string) => parseInt(p) === major && /^\d+\.\d+$/.test(p)
-  const cur = q.has('C')
-    ? L.rows.filter(r => inSeason(href(r).replace(/\/$/, '')))
-    : nums.filter(inSeason).map(p => by.get(p)!)
-  for (const r of L.rows) if (!cur.includes(r)) r.remove()
-  tb.append(...cur)
-  by.get(nums[0])?.classList.add('nw')
-  L.rows = cur
-  names.length = 0
-  for (const r of L.rows) names.push(r.cells[0].firstChild.textContent.toLowerCase())
-  L.table.classList.add('tiles')
-  h1.innerHTML = `<span class="sg">${major + 2010}</span><small>Season ${major}</small>`
 
-  const arrow = '<svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>'
-  const ch = document.createElement('div')
-  ch.id = 'ch'
-  ch.innerHTML = ['latest', 'pbe']
-    .filter(p => by.has(p))
+  const hrefOf = (row: Row) => row.cells[0].firstChild.getAttribute('href')!
+  // every row by its folder name, without the trailing slash: "latest", "pbe", "16.23", "hashes"
+  const rowByName = new Map<string, Row>(
+    listingState.rows.map(row => [hrefOf(row).replace(/\/$/, ''), row]),
+  )
+
+  // The patch numbers ("16.23"), newest first. The newest one gives the current season, its major
+  // version ("16"), which is also the year minus 2010.
+  const versionPatches = sortPatches([...rowByName.keys()].filter(name => /^\d+\.\d+$/.test(name)))
+  const season = parseInt(versionPatches[0])
+  const isInSeason = (name: string) => parseInt(name) === season && /^\d+\.\d+$/.test(name)
+
+  // The rows to keep as tiles. When the URL names a sort, they stay in nginx's order; otherwise
+  // they go newest patch first.
+  const seasonRows = pageQuery.has('C')
+    ? listingState.rows.filter(row => isInSeason(hrefOf(row).replace(/\/$/, '')))
+    : versionPatches.filter(isInSeason).map(patch => rowByName.get(patch)!)
+  for (const row of listingState.rows) if (!seasonRows.includes(row)) row.remove()
+  tableBody.append(...seasonRows)
+  // the newest patch gets the class "nw", which highlights its tile
+  rowByName.get(versionPatches[0])?.classList.add('nw')
+
+  // The state follows the table: only these rows are left, and their names are read again.
+  listingState.rows = seasonRows
+  rowNames.length = 0
+  for (const row of listingState.rows)
+    rowNames.push(row.cells[0].firstChild.textContent.toLowerCase())
+  listingState.table.classList.add('tiles')
+  h1.innerHTML = `<span class="sg">${season + 2010}</span><small>Season ${season}</small>`
+
+  // The cards for latest (shown as "Live") and PBE, when the listing has them. A card is a link
+  // with its name and an arrow, and two lines (the version and when it was updated) that are
+  // filled in below once the version is known; &nbsp; holds their place until then.
+  const arrowIcon = '<svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>'
+  const cards = document.createElement('div')
+  cards.id = 'ch'
+  cards.innerHTML = ['latest', 'pbe']
+    .filter(patch => rowByName.has(patch))
     .map(
-      p =>
-        `<a class="cc${p === 'pbe' ? ' pbe' : ''}" href="/${p}/"><span class="cn"><i class="dot${p === 'pbe' ? ' pbe' : ''}"></i><b>${p === 'latest' ? 'Live' : 'PBE'}</b><span>${p}</span>${arrow}</span><span class="cv">&nbsp;</span><span class="cm">&nbsp;</span></a>`,
+      patch =>
+        `<a class="cc${patch === 'pbe' ? ' pbe' : ''}" href="/${patch}/"><span class="cn"><i class="dot${patch === 'pbe' ? ' pbe' : ''}"></i><b>${patch === 'latest' ? 'Live' : 'PBE'}</b><span>${patch}</span>${arrowIcon}</span><span class="cv">&nbsp;</span><span class="cm">&nbsp;</span></a>`,
     )
     .join('')
-  $('#card').before(ch)
-  for (const a of ch.children as HTMLCollectionOf<HTMLAnchorElement>) {
-    versionOf(a.pathname.slice(1, -1)).then(m => {
-      if (!m) return
-      const [, v, build, branch] =
-        /^(\d+\.\d+)\.(\d+)\+branch\.([^.+]+)/.exec(m.v) || ([undefined, short(m.v)] as string[])
-      a.children[1].innerHTML = `${escapeHtml(v)}${build ? `<small>.${build}</small>` : ''}`
-      a.children[2].innerHTML =
-        [m.t && `Updated ${timeAgo(m.t)}`, branch && `<code>${escapeHtml(branch)}</code>`]
+  $('#card').before(cards)
+
+  // Look up the version each card points at (cached, see version-of.ts) and fill in its lines.
+  for (const card of cards.children as HTMLCollectionOf<HTMLAnchorElement>) {
+    versionOf(card.pathname.slice(1, -1)).then(meta => {
+      if (!meta) return
+      // "16.23.8418428+branch.releases-16-23..." gives the version, the build and the branch;
+      // anything else shows its short version alone.
+      const [, version, build, branch] =
+        /^(\d+\.\d+)\.(\d+)\+branch\.([^.+]+)/.exec(meta.v) ||
+        ([undefined, shortVersion(meta.v)] as string[])
+      card.children[1].innerHTML = `${escapeHtml(version)}${build ? `<small>.${build}</small>` : ''}`
+      card.children[2].innerHTML =
+        [meta.t && `Updated ${timeAgo(meta.t)}`, branch && `<code>${escapeHtml(branch)}</code>`]
           .filter(Boolean)
           .join(' · ') || '&nbsp;'
     })
   }
 
-  const seasons = new Map<number, string[]>()
-  for (const p of nums)
-    if (parseInt(p) !== major) seasons.set(parseInt(p), [...(seasons.get(parseInt(p)) || []), p])
-  const chev = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
-  const old = document.createElement('section')
-  old.id = 'old'
-  old.innerHTML =
+  // The earlier seasons, each a collapsible entry: the patches of every other season, by major
+  // version. versionPatches is newest first, so each season's list is too.
+  const patchesBySeason = new Map<number, string[]>()
+  for (const patch of versionPatches)
+    if (parseInt(patch) !== season)
+      patchesBySeason.set(parseInt(patch), [...(patchesBySeason.get(parseInt(patch)) || []), patch])
+  const chevronIcon = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
+  const earlierSeasons = document.createElement('section')
+  earlierSeasons.id = 'old'
+  // Each entry shows the year, the season, the range of its patches (oldest – newest) and how
+  // many there are; opened, it lists the patches as links, numbered by --i (for the CSS).
+  earlierSeasons.innerHTML =
     '<h3>Earlier seasons</h3><ol class="tl">' +
-    [...seasons]
+    [...patchesBySeason]
       .map(
-        ([m, l]) =>
-          `<li><details><summary><b>${m + 2010}</b><span class="sn">Season ${m}</span><span class="rg">${l.at(-1)} – ${l[0]}</span><span class="nn">${l.length} patches</span>${chev}</summary><div class="cg">${l.map((p, i) => `<a href="${p}/" style="--i:${i}">${p}</a>`).join('')}</div></details></li>`,
+        ([earlierSeason, patches]) =>
+          `<li><details><summary><b>${earlierSeason + 2010}</b><span class="sn">Season ${earlierSeason}</span><span class="rg">${patches.at(-1)} – ${patches[0]}</span><span class="nn">${patches.length} patches</span>${chevronIcon}</summary><div class="cg">${patches.map((patch, index) => `<a href="${patch}/" style="--i:${index}">${patch}</a>`).join('')}</div></details></li>`,
       )
       .join('') +
     '</ol>'
-  $('#card').after(old)
+  $('#card').after(earlierSeasons)
 }

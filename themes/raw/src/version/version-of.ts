@@ -1,26 +1,44 @@
-// "latest" / "pbe" are aliases: which version one points at, and when that last changed
-// (the file's Last-Modified; the folder's own mtime goes stale).
+// "latest" and "pbe" are aliases for real patches. This module finds out which version one points
+// at, and when that last changed (the Last-Modified of its content-metadata.json; the folder's own
+// modification time goes stale). Used by the alias pill (alias-pill.ts), the games menu
+// (games-menu.ts) and the home page's cards (listing/home.ts).
 import { writeCache, readCache, HOUR_MS } from '../lib/cache.ts'
 
-/** an alias patch's version (content-metadata.json) and when it last changed (its Last-Modified) */
-export type Meta = { v: string; t: number }
+/** What is known about an alias patch: its version and when it last changed. */
+export type Meta = {
+  /** the full version string, from content-metadata.json */
+  v: string
+  /** when it last changed (epoch ms, from the file's Last-Modified header; 0 if that is missing) */
+  t: number
+}
+
 /** "16.23.8418428+branch.releases-16-23.content.release" -> "16.23" */
-export const short = (v: string) => v.split('.').slice(0, 2).join('.')
-const asked: Record<string, Promise<Meta | null>> = {}
+export const shortVersion = (version: string) => version.split('.').slice(0, 2).join('.')
+
+/** The requests that are still under way, by patch name, so that a second caller shares them. */
+const inFlightRequests: Record<string, Promise<Meta | null>> = {}
+
 /**
- * The version patch p points at, cached for an hour; null when content-metadata.json cannot be
- * read, which is cached too. Calls that come in while it is asked for share the one request.
+ * The version that an alias patch points at, cached for an hour. Gives null when its
+ * content-metadata.json cannot be read, and that is cached too. Calls that come in while the file
+ * is being fetched share the one request.
+ *
+ * @param patch the alias patch's name: "latest" or "pbe"
  */
-export const versionOf = (p: string): Promise<Meta | null> => {
-  const v = readCache(`m:${p}`, HOUR_MS)
-  if (v !== undefined) return Promise.resolve(v)
-  return (asked[p] ??= fetch(`/${p}/content-metadata.json`)
-    .then(r =>
-      (r.ok ? r.json() : Promise.reject(r.status)).then(j => ({
-        v: j.version,
-        t: Date.parse(r.headers.get('last-modified')!) || 0,
+export const versionOf = (patch: string): Promise<Meta | null> => {
+  // readCache gives undefined for a miss, so a cached null (could not be read) counts as a hit
+  const cached = readCache(`m:${patch}`, HOUR_MS)
+  if (cached !== undefined) return Promise.resolve(cached)
+
+  return (inFlightRequests[patch] ??= fetch(`/${patch}/content-metadata.json`)
+    .then(response =>
+      (response.ok ? response.json() : Promise.reject(response.status)).then(metadata => ({
+        v: metadata.version,
+        t: Date.parse(response.headers.get('last-modified')!) || 0,
       })),
     )
+    // a failed request or a bad file gives null
     .catch(() => null)
-    .then(m => (writeCache(`m:${p}`, m), delete asked[p], m)))
+    // cache the answer and forget the request, once it is done
+    .then(meta => (writeCache(`m:${patch}`, meta), delete inFlightRequests[patch], meta)))
 }

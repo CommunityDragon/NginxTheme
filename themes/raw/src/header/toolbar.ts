@@ -1,14 +1,15 @@
-// The card's bar: Copy URL, and This folder as JSON.
+// The bar in the card: the Copy URL button and the link to this folder as JSON. Called by main.ts.
 import { $ } from '../lib/dom.ts'
 import { pagePath } from '../lib/context.ts'
 
-/** Sets up the bar's Copy URL button and points its JSON link at this folder. */
+/** Sets up the bar's Copy URL button and points its JSON link (#js) at this folder. */
 export function initToolbar() {
-  const cp = $('#cp')
-  cp.onclick = () =>
+  const copyButton = $('#cp')
+  copyButton.onclick = () =>
     navigator.clipboard.writeText(location.href).then(() => {
-      cp.lastChild!.textContent = 'Copied'
-      setTimeout(() => (cp.lastChild!.textContent = 'Copy URL'), 1500)
+      // The button's last child is its text. Show "Copied" for a moment.
+      copyButton.lastChild!.textContent = 'Copied'
+      setTimeout(() => (copyButton.lastChild!.textContent = 'Copy URL'), 1500)
     })
   $<HTMLAnchorElement>('#js').href = `/json${pagePath}`
 }

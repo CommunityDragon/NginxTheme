@@ -1,54 +1,78 @@
-// The rows as fancyindex wrote them, read once: the parent link set apart (.up), the names for the
-// filter and the totals for the folder's summary (#ct).
+// Reads the rows fancyindex wrote, once: sets the parent link ("../") apart, collects the lower
+// case names the filter searches, and works out the totals for the folder's summary. Called by
+// initListing (index.ts); the other listing modules import the results as bindings from here.
 import { THUMBNAIL_FILE } from '../lib/icons.ts'
 import { $ } from '../lib/dom.ts'
 import { plural } from '../lib/text.ts'
 import { parseSize, formatSize } from '../lib/format.ts'
-import { L } from './state.ts'
+import { listingState } from './state.ts'
 import type { Row } from './types.ts'
 
-/** the table's body, which holds the rows */
-export let tb: HTMLTableSectionElement
-/** each row's name in lower case, in the order of L.rows (the home page and arrange keep it so) */
-export let names: string[]
-/** how many files there are, and how many of them are images (THUMB), for the first view */
-export let files: number
-export let images: number
-/** the folder's summary ("3 folders · 12 files · 4.1 MiB"), and where it shows (#ct) */
-export let summary: string
-export let ct: HTMLElement
-/** the parent link's row, where there is one (initUp) */
-export let up: Row | null
+/** The table's body, which holds the rows. Set by initRead. */
+export let tableBody: HTMLTableSectionElement
 
-/** Reads the rows (L.rows); gives how many there are in this folder, not counting the parent link. */
+/**
+ * Each row's name in lower case, in the same order as listingState.rows, so the filter can match
+ * on names[i] for rows[i]. Whoever reorders or drops rows (initHome, arrangeRows) reorders this
+ * array with them. Set by initRead.
+ */
+export let rowNames: string[]
+
+/** How many files (not folders) the folder holds. Used to decide on the first view. */
+export let fileCount: number
+
+/** How many of those files are images (THUMBNAIL_FILE). Used to decide on the first view. */
+export let imageCount: number
+
+/** The folder's summary line, for example "3 folders · 12 files · 4.1 MiB". */
+export let folderSummary: string
+
+/** The element that shows the summary (#ct). The filter replaces its text while it is active. */
+export let summaryElement: HTMLElement
+
+/** The parent link's row ("../"), where the folder has one. Set by initUp. */
+export let parentRow: Row | null
+
+/**
+ * Reads the rows into listingState.rows and works out the names, counts and summary.
+ * Returns how many rows there are in this folder, not counting the parent link.
+ */
 export function initRead() {
-  tb = L.table.tBodies[0]
-  L.rows = [...tb.rows] as Row[]
-  // the parent link carries the sort too ("../?C=S&O=D"), and nginx always lists it first
-  if (/^\.\.\/(\?|$)/.test(L.rows[0]?.cells[0].firstChild.getAttribute('href') || ''))
-    L.rows.shift()!.className = 'up'
+  tableBody = listingState.table.tBodies[0]
+  listingState.rows = [...tableBody.rows] as Row[]
 
-  // One cheap read pass: names for the filter, totals for the count.
-  names = []
-  let dirs = 0
-  let total = 0
-  images = 0
-  for (const tr of L.rows) {
-    const name = tr.cells[0].firstChild.textContent
-    names.push(name.toLowerCase())
-    if (name.endsWith('/')) dirs++
+  // The parent link keeps the sort too ("../?C=S&O=D"), and nginx always lists it first. Take it
+  // out of the rows and mark it with the class "up".
+  if (/^\.\.\/(\?|$)/.test(listingState.rows[0]?.cells[0].firstChild.getAttribute('href') || ''))
+    listingState.rows.shift()!.className = 'up'
+
+  // One cheap pass over the rows: the names for the filter and the totals for the summary.
+  rowNames = []
+  let folderCount = 0
+  let totalBytes = 0
+  imageCount = 0
+  for (const row of listingState.rows) {
+    const name = row.cells[0].firstChild.textContent
+    rowNames.push(name.toLowerCase())
+    // nginx lists a folder's name with a trailing slash
+    if (name.endsWith('/')) folderCount++
     else {
-      total += parseSize(tr.cells[1].textContent)
-      if (THUMBNAIL_FILE.test(name)) images++
+      totalBytes += parseSize(row.cells[1].textContent)
+      if (THUMBNAIL_FILE.test(name)) imageCount++
     }
   }
-  files = L.rows.length - dirs
-  summary =
-    [dirs && plural(dirs, 'folder'), files && plural(files, 'file'), files && formatSize(total)]
+  fileCount = listingState.rows.length - folderCount
+  // Parts that are zero are left out, and a folder with nothing in it says so.
+  folderSummary =
+    [
+      folderCount && plural(folderCount, 'folder'),
+      fileCount && plural(fileCount, 'file'),
+      fileCount && formatSize(totalBytes),
+    ]
       .filter(Boolean)
       .join(' · ') || 'Empty folder'
-  ct = $('#ct')
-  return L.rows.length
+  summaryElement = $('#ct')
+  return listingState.rows.length
 }
 
 /**
@@ -56,11 +80,12 @@ export function initRead() {
  * folder", with no size or date.
  */
 export function initUp() {
-  ct.textContent = summary
-  up = L.table.querySelector('.up') as Row | null
-  if (up) {
-    up.cells[0].firstChild.innerHTML =
+  summaryElement.textContent = folderSummary
+  parentRow = listingState.table.querySelector('.up') as Row | null
+  if (parentRow) {
+    parentRow.cells[0].firstChild.innerHTML =
       '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span>Parent folder</span>'
-    up.cells[2].textContent = up.cells[1].textContent = ''
+    // empty size and modified cells
+    parentRow.cells[2].textContent = parentRow.cells[1].textContent = ''
   }
 }

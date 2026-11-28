@@ -1,40 +1,61 @@
-// Sorting: the rows already here (arrange.ts), so nothing reloads and the page stays where it is.
-// The URL and the links that carry the sort (parent, folders) follow, so a reload or a shared
-// link lists the same.
+// Sorting by a header click. The rows that are already on the page are rearranged (arrange.ts),
+// so nothing reloads and the page stays where it is. The URL and the links that carry the sort
+// (the parent link and the folders) are updated too, so a reload or a shared link lists the same
+// order. Called by initListing (index.ts) last.
 import { pathSegments } from '../lib/context.ts'
-import { arrange, keys } from './arrange.ts'
-import { soon } from './band.ts'
-import { heads } from './headers.ts'
-import { up } from './read.ts'
-import { L } from './state.ts'
+import { arrangeRows, sortKeys } from './arrange.ts'
+import { markRowsAfterLayout } from './band.ts'
+import { updateHeaders } from './headers.ts'
+import { parentRow } from './read.ts'
+import { listingState } from './state.ts'
 
-const sortBy = (c: string, o: string) => {
-  arrange(c, o)
-  L.vis = null
-  soon()
-  L.C = c
-  L.O = o
-  heads()
-  const u = new URLSearchParams(location.search)
-  u.set('C', c)
-  u.set('O', o)
-  history.replaceState(history.state, '', `?${u}${location.hash}`)
-  const keep = `?C=${c}&O=${o}`
-  if (up) up.cells[0].firstChild.setAttribute('href', `../${keep}`)
-  for (const r of L.rows) {
-    const a = r.cells[0].firstChild
-    if (keys.get(r)![0]) a.setAttribute('href', a.getAttribute('href')!.replace(/\?.*$/, '') + keep)
+/** Sorts the rows by a column ('N', 'S' or 'M') and order ('A' or 'D') and updates the page's links. */
+const sortBy = (column: string, order: string) => {
+  arrangeRows(column, order)
+  // the list of shown rows is out of date now
+  listingState.vis = null
+  markRowsAfterLayout()
+  listingState.C = column
+  listingState.O = order
+  updateHeaders()
+
+  // put the sort into the address bar without adding a history entry
+  const query = new URLSearchParams(location.search)
+  query.set('C', column)
+  query.set('O', order)
+  history.replaceState(history.state, '', `?${query}${location.hash}`)
+
+  // Links to folders (and the parent link) carry the sort on, so it follows as you go deeper.
+  const sortQuery = `?C=${column}&O=${order}`
+  if (parentRow) parentRow.cells[0].firstChild.setAttribute('href', `../${sortQuery}`)
+  for (const row of listingState.rows) {
+    const link = row.cells[0].firstChild
+    // the first key is the folder flag
+    if (sortKeys.get(row)![0])
+      link.setAttribute('href', link.getAttribute('href')!.replace(/\?.*$/, '') + sortQuery)
   }
 }
 
-/** Sorts on a plain click of a header (a new tab, or any key held, follows the link to nginx's sort). */
+/**
+ * Sorts on a plain click of a header. A click in a new tab, or with any modifier key held,
+ * follows the link to nginx's own sort instead. The home page is not sortable.
+ */
 export function initSort() {
-  L.table.tHead!.onclick = e => {
-    const a = (e.target as Element).closest('a')
-    if (!a || !pathSegments.length || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+  listingState.table.tHead!.onclick = event => {
+    const link = (event.target as Element).closest('a')
+    if (
+      !link ||
+      !pathSegments.length ||
+      event.button ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
       return
-    e.preventDefault()
-    const c = (a.parentNode as HTMLElement).dataset.c!
-    sortBy(c, c === L.C && L.O === 'A' ? 'D' : 'A')
+    event.preventDefault()
+    const column = (link.parentNode as HTMLElement).dataset.c!
+    // clicking the sorted column reverses it, any other starts ascending
+    sortBy(column, column === listingState.C && listingState.O === 'A' ? 'D' : 'A')
   }
 }

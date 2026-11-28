@@ -1,79 +1,117 @@
-// List / grid. Image-heavy folders open as a grid; a choice sticks per folder for the session
-// (band.ts saves it, as it handles the switch's clicks).
+// The list / grid view. Folders where most files are images open as a grid, and a choice made with
+// the switch (#vw) sticks per folder for the rest of the session (band.ts saves it, since it
+// handles the switch's clicks). This module also gives the grid's rows their height. Called by
+// initListing (index.ts); the filter and the enhancer call into it.
 import { $ } from '../lib/dom.ts'
 import { pagePath, pathSegments } from '../lib/context.ts'
-import { big, enhance, todo } from './enhance.ts'
-import { files, images, tb } from './read.ts'
-import { L } from './state.ts'
+import { loadFullImage, enhanceRows, listedRows } from './enhance.ts'
+import { fileCount, imageCount, tableBody } from './read.ts'
+import { listingState } from './state.ts'
 import type { Row } from './types.ts'
 
-/** the list / grid switch (#vw) */
-export let vw: HTMLElement
-const full = () => {
-  for (const img of L.table.querySelectorAll<HTMLImageElement>('img[data-f]')) big(img)
-}
-// Tiles off screen are not laid out (styles/listing/grid.css: content-visibility), and the
-// grid's rows are not sized from them: all take the height of one tile that is always laid out
-// (.ms), which reports it whenever it changes. That is the first file the filter shows (a
-// folder's tile is shorter), or the first folder where it shows none; it is made now if the
-// chunks (enhance.ts) have not reached it.
-let measured: Row | null = null
-let tall: ResizeObserver
-const th = (h: number) => h && tb.style.setProperty('--th', `${Math.round(h * 100) / 100}px`)
+/** The list / grid switch (#vw). Set by initView. */
+export let viewSwitch: HTMLElement
 
-/** Picks the tile that gives the grid's rows their height, again after the filter. */
-export const measure = () => {
-  const r =
-    (L.grid &&
+/** Makes every thumbnail that has a full-size image show it (the grid view does this). */
+const loadAllFullImages = () => {
+  for (const image of listingState.table.querySelectorAll<HTMLImageElement>('img[data-f]'))
+    loadFullImage(image)
+}
+
+// Tiles off screen are not laid out (styles/listing/grid.css: content-visibility), so the grid's
+// rows cannot be sized from them. Instead, all rows take the height of one tile that is always
+// laid out (it carries the class "ms") and that reports its height whenever it changes. That tile
+// is the first file the filter shows (a folder's tile is shorter), or the first folder when it
+// shows no file. It is enhanced right away if the chunks (enhance.ts) have not reached it yet.
+
+/** The row that is the measuring tile at the moment, if any. */
+let measuredRow: Row | null = null
+
+/** Reports the measuring tile's content height, which is the grid's row height. Set by initView. */
+let tileHeightObserver: ResizeObserver
+
+/**
+ * Sets the grid's row height (the CSS variable --th on the table body), rounded to two decimals.
+ * A height of 0 is ignored.
+ */
+const setTileHeight = (height: number) =>
+  height && tableBody.style.setProperty('--th', `${Math.round(height * 100) / 100}px`)
+
+/**
+ * Picks the tile that gives the grid's rows their height. It runs when the view changes and again
+ * after each filter, since the filter may hide the tile that was in use.
+ */
+export const measureTileHeight = () => {
+  // Only the grid needs a measuring tile, and not on the home page (there are only tiles there).
+  const tileRow =
+    (listingState.grid &&
       pathSegments.length &&
-      (L.rows.find(
-        r => !r.hidden && !/\/(\?|$)/.test(r.cells[0].firstChild.getAttribute('href')!),
+      (listingState.rows.find(
+        row => !row.hidden && !/\/(\?|$)/.test(row.cells[0].firstChild.getAttribute('href')!),
       ) ||
-        L.rows.find(r => !r.hidden))) ||
+        listingState.rows.find(row => !row.hidden))) ||
     null
-  if (r === measured) return
-  tall.disconnect()
-  measured?.classList.remove('ms')
-  measured = r
-  if (!r) return
-  if (!r.hasAttribute('role') && todo.includes(r)) enhance(todo.indexOf(r), todo.indexOf(r) + 1)
-  r.classList.add('ms')
-  tall.observe(r)
+  if (tileRow === measuredRow) return
+
+  tileHeightObserver.disconnect()
+  measuredRow?.classList.remove('ms')
+  measuredRow = tileRow
+  if (!tileRow) return
+
+  // enhance it now if it has not been yet, or it would be measured as a bare table row
+  if (!tileRow.hasAttribute('role') && listedRows.includes(tileRow))
+    enhanceRows(listedRows.indexOf(tileRow), listedRows.indexOf(tileRow) + 1)
+  tileRow.classList.add('ms')
+  tileHeightObserver.observe(tileRow)
 }
 
-/** Shows the list (v = 'l') or the grid ('g'). */
-export const view = (v: string) => {
-  L.grid = v === 'g'
-  L.table.classList.toggle('g', L.grid)
-  for (const b of vw.children as HTMLCollectionOf<HTMLElement>)
-    b.classList.toggle('on', b.dataset.v === v), b.setAttribute('aria-pressed', b.dataset.v === v)
-  measure()
-  if (L.grid) full()
+/** Shows the list (viewName 'l') or the grid ('g'). */
+export const showView = (viewName: string) => {
+  listingState.grid = viewName === 'g'
+  listingState.table.classList.toggle('g', listingState.grid)
+
+  // highlight the switch's active button
+  for (const button of viewSwitch.children as HTMLCollectionOf<HTMLElement>)
+    button.classList.toggle('on', button.dataset.v === viewName),
+      button.setAttribute('aria-pressed', button.dataset.v === viewName)
+
+  measureTileHeight()
+  if (listingState.grid) loadAllFullImages()
 }
 
-// The observer first reports after a layout with the rows at a guessed height, and Chrome counts
-// their move to the right one as a layout shift, though only the second is painted: measured now,
-// the first layout already has them right.
-const now = () => {
-  if (!measured) return
-  const cs = getComputedStyle(measured) // its content box, as the observer gives it
-  th(
-    parseFloat(cs.height) -
-      (cs.boxSizing === 'border-box'
-        ? parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)
+// The observer first reports after a layout in which the rows still have a guessed height, and
+// Chrome counts their move to the right height as a layout shift, though only the second layout
+// is painted. Measuring once right away means the first layout already has the right height.
+const measureNow = () => {
+  if (!measuredRow) return
+  // the content box, which is what the observer reports as well
+  const style = getComputedStyle(measuredRow)
+  setTileHeight(
+    parseFloat(style.height) -
+      (style.boxSizing === 'border-box'
+        ? parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
         : 0),
   )
 }
 
-/** Opens the folder in its view: the one chosen this session, or the grid if most files are images. */
+/**
+ * Opens the folder in its view: the one chosen earlier this session, or else the grid if most of
+ * the files are images, or else the list.
+ */
 export function initView() {
-  vw = $('#vw')
-  tall = new ResizeObserver(([e]) => th(e.contentBoxSize?.[0]?.blockSize ?? e.contentRect.height))
-  // Home is always tiles (no filter or view toggle there, see .home #tools in styles/home.css).
-  view(
+  viewSwitch = $('#vw')
+  tileHeightObserver = new ResizeObserver(([entry]) =>
+    setTileHeight(entry.contentBoxSize?.[0]?.blockSize ?? entry.contentRect.height),
+  )
+
+  // The home page is always tiles (it has no filter or view switch, see .home #tools in
+  // styles/home.css). Otherwise: the saved choice, or the grid when there are at least 8 images
+  // and they make up at least 60% of the files.
+  showView(
     !pathSegments.length
       ? 'g'
-      : sessionStorage[`v:${pagePath}`] || (images >= 8 && images >= files * 0.6 ? 'g' : 'l'),
+      : sessionStorage[`v:${pagePath}`] ||
+          (imageCount >= 8 && imageCount >= fileCount * 0.6 ? 'g' : 'l'),
   )
-  now()
+  measureNow()
 }

@@ -1,118 +1,175 @@
-// The crumbs: "/latest/game/assets/" -> [• latest 16.23 v] › game › assets
-// Always one line. When the path doesn't fit, folders fold into a "…" menu from the
-// left (the parent goes last), and a current folder too long for what's left ends in
-// an ellipsis (full name in its title).
+// The crumbs (breadcrumbs) in the card's heading: "/latest/game/assets/" becomes
+// [• latest 16.23 v] › game › assets. They always stay on one line: when the path does not fit,
+// the folders fold into a "…" menu from the left (the parent goes last), and a current folder too
+// long for what is left ends in an ellipsis (its full name is in its title).
+// Called by main.ts first of all; it hands the heading and refit to the listing and the version code.
 import { escapeHtml } from '../lib/icons.ts'
 import { $ } from '../lib/dom.ts'
 import { safeDecode } from '../lib/text.ts'
 import { readCache } from '../lib/cache.ts'
 import { isPatchName, pathSegments } from '../lib/context.ts'
 
-const chev = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
-const sep = '<svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
+/** The down chevron, in the patch crumb and the menu button. */
+const CHEVRON_DOWN_ICON = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
+
+/** The right-pointing separator between two crumbs. */
+const SEPARATOR_ICON =
+  '<svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
 
 /**
- * Writes the crumbs into the card's h1 and keeps them to one line. Gives the h1, and refit(),
- * which fits them again on the next frame; refit(true) also when the width is the same, for
- * new text in them.
+ * Writes the crumbs into the card's heading (h1) and keeps them to one line.
+ *
+ * @returns `h1`, the heading, and `refit`, which fits the crumbs again on the next frame.
+ *   `refit(true)` does so even when the width is unchanged, for when the text in them changed.
  */
 export function initCrumbs() {
-  let crumbs = pathSegments.length ? '' : '<span class="sg cur">All patches</span>'
-  pathSegments.forEach((s, i) => {
-    const href = `/${pathSegments.slice(0, i + 1).join('/')}/`
-    const name = escapeHtml(safeDecode(s))
-    if (i === 0 && isPatchName(s)) {
+  // On the root, the heading is just "All patches"; elsewhere one crumb is added per folder.
+  let crumbsHtml = pathSegments.length ? '' : '<span class="sg cur">All patches</span>'
+  pathSegments.forEach((segment, index) => {
+    const href = `/${pathSegments.slice(0, index + 1).join('/')}/`
+    const folderName = escapeHtml(safeDecode(segment))
+
+    if (index === 0 && isPatchName(segment)) {
+      // The patch crumb: a link with a dot (a different one for "latest" and for "pbe") and
+      // the version, plus a select (#ps, see version/patch-switcher.ts) to switch patch.
       const dot =
-        s === 'latest'
+        segment === 'latest'
           ? '<span class="dot"></span>'
-          : s === 'pbe'
+          : segment === 'pbe'
             ? '<span class="dot pbe"></span>'
             : ''
-      // the version an alias points at: the last one known (any age) from the start, or room kept for
-      // it, so the crumbs do not move when it comes in (version/alias-pill.ts)
-      const alias = s === 'latest' || s === 'pbe'
-      const last = alias && readCache(`m:${s}`, Infinity)?.v
-      const pv = last
-        ? `<i id="pv">${escapeHtml(last.split('.').slice(0, 2).join('.'))}</i>`
+
+      // The version that an alias points at (version/alias-pill.ts fills in the current one):
+      // the last one known (of any age) shows from the start. If none is known, room is kept
+      // for it (the class "wt"), so the crumbs do not move when it comes in.
+      const alias = segment === 'latest' || segment === 'pbe'
+      const lastKnownVersion = alias && readCache(`m:${segment}`, Infinity)?.v
+      const versionPill = lastKnownVersion
+        ? `<i id="pv">${escapeHtml(lastKnownVersion.split('.').slice(0, 2).join('.'))}</i>`
         : `<i id="pv"${alias ? ' class="wt">00.00' : '>'}</i>`
-      crumbs += `<span class="pp"><a href="${href}">${dot}${escapeHtml(s)}${pv}</a><span class="pc">${chev}<select id="ps" aria-label="Switch patch"><option>${escapeHtml(s)}</option></select></span></span>`
-    } else if (i === 0) crumbs += '<a class="sg" href="/">RAW</a>'
-    if (!i && pathSegments.length > 1)
-      crumbs += `<span id="cx" hidden>${sep}<button class="sg" type="button" aria-label="Show hidden folders" aria-expanded="false">…</button><span class="popv" role="menu"></span></span>`
-    if (i === 0 && isPatchName(s)) return
-    crumbs +=
-      i === pathSegments.length - 1
-        ? `<span class="cr">${sep}<span class="sg cur" title="${name}">${name}</span></span>`
-        : `<span class="fd">${sep}<a class="sg" href="${href}" title="${name}">${name}</a></span>`
+      crumbsHtml += `<span class="pp"><a href="${href}">${dot}${escapeHtml(segment)}${versionPill}</a><span class="pc">${CHEVRON_DOWN_ICON}<select id="ps" aria-label="Switch patch"><option>${escapeHtml(segment)}</option></select></span></span>`
+    } else if (index === 0) crumbsHtml += '<a class="sg" href="/">RAW</a>'
+
+    // The "…" menu for the folders that do not fit, placed after the first crumb. It starts
+    // hidden; fitCrumbs shows it when needed. (Its last child is the popup, filled in by fitCrumbs.)
+    if (!index && pathSegments.length > 1)
+      crumbsHtml += `<span id="cx" hidden>${SEPARATOR_ICON}<button class="sg" type="button" aria-label="Show hidden folders" aria-expanded="false">…</button><span class="popv" role="menu"></span></span>`
+
+    // The patch crumb above already covers the first folder.
+    if (index === 0 && isPatchName(segment)) return
+
+    // The last crumb is the current folder; the ones before it are links (class "fd") that can
+    // fold into the menu.
+    crumbsHtml +=
+      index === pathSegments.length - 1
+        ? `<span class="cr">${SEPARATOR_ICON}<span class="sg cur" title="${folderName}">${folderName}</span></span>`
+        : `<span class="fd">${SEPARATOR_ICON}<a class="sg" href="${href}" title="${folderName}">${folderName}</a></span>`
   })
+
   const h1 = $('#card h1')
-  h1.innerHTML = crumbs
-  const cx = $('#cx') as HTMLElement | null
-  const cur = h1.querySelector('.cur')
-  let fw = -1
-  const fit = (force?: boolean) => {
-    if (!cx) return
-    // the same width and text fit the same: nothing to undo and redo
-    if (h1.clientWidth === fw && force !== true) return
-    fw = h1.clientWidth
-    const fds = h1.querySelectorAll<HTMLElement>('.fd')
-    fds.forEach(f => (f.hidden = false))
-    cx.hidden = true
+  h1.innerHTML = crumbsHtml
+  const foldMenu = $('#cx') as HTMLElement | null
+  const currentFolder = h1.querySelector('.cur')
+  let fittedWidth = -1
+
+  /**
+   * Folds as many folders into the "…" menu as it takes for the crumbs to fit on one line. Does
+   * nothing on a path with a single folder (there is no menu then).
+   */
+  const fitCrumbs = (force?: boolean) => {
+    if (!foldMenu) return
+    // The same width with the same text fits the same: nothing to undo and redo.
+    if (h1.clientWidth === fittedWidth && force !== true) return
+    fittedWidth = h1.clientWidth
+
+    // Start from everything showing, and the menu hidden.
+    const folders = h1.querySelectorAll<HTMLElement>('.fd')
+    folders.forEach(folder => (folder.hidden = false))
+    foldMenu.hidden = true
+    // while measuring, the current folder must not shrink (styles/listing/head.css: h1.ms .cr)
     h1.classList.add('ms')
-    let n = 0
+
+    // If the line overflows (by more than 1 px), show the menu and fold folders away from the
+    // left until it fits; hiddenCount is how many are folded.
+    let hiddenCount = 0
     if (h1.scrollWidth > h1.clientWidth + 1) {
-      cx.hidden = false
-      while (n < fds.length && h1.scrollWidth > h1.clientWidth + 1) fds[n++].hidden = true
+      foldMenu.hidden = false
+      while (hiddenCount < folders.length && h1.scrollWidth > h1.clientWidth + 1)
+        folders[hiddenCount++].hidden = true
     }
     h1.classList.remove('ms')
-    ;(cx.lastChild as HTMLElement).style.setProperty('--ind', n > 5 ? '10px' : '16px')
-    ;(cx.lastChild as Element).innerHTML =
-      [...fds]
-        .slice(0, n)
+
+    // The menu lists the folded folders, each indented one step more than the one before (--d is
+    // the depth, --ind the step: tighter when there are many).
+    ;(foldMenu.lastChild as HTMLElement).style.setProperty(
+      '--ind',
+      hiddenCount > 5 ? '10px' : '16px',
+    )
+    ;(foldMenu.lastChild as Element).innerHTML =
+      [...folders]
+        .slice(0, hiddenCount)
         .map(
-          (f, d) =>
-            `<a role="menuitem" href="${(f.lastChild as Element).getAttribute('href')}" style="--d:${d}"><i class="ic fo"></i><span>${(f.lastChild as Element).innerHTML}</span></a>`,
+          (folder, depth) =>
+            `<a role="menuitem" href="${(folder.lastChild as Element).getAttribute('href')}" style="--d:${depth}"><i class="ic fo"></i><span>${(folder.lastChild as Element).innerHTML}</span></a>`,
         )
         .join('') +
-      // touch has no title tooltip: a cut-off current folder is spelled out at the end
-      (cur && cur.scrollWidth > cur.clientWidth
-        ? `<span class="ns" style="--d:${n}"><i class="ic fo"></i><span>${cur.innerHTML}</span></span>`
+      // Touch has no title tooltip, so a current folder that is cut off is spelled out at the end
+      // of the menu.
+      (currentFolder && currentFolder.scrollWidth > currentFolder.clientWidth
+        ? `<span class="ns" style="--d:${hiddenCount}"><i class="ic fo"></i><span>${currentFolder.innerHTML}</span></span>`
         : '')
-    shut()
+    closeMenu()
   }
-  const shut = () =>
-    cx && (cx.classList.remove('on'), cx.children[1].setAttribute('aria-expanded', 'false'))
-  // fit() measures, so it waits for the next frame: called here it would lay out the whole page (the
-  // table not yet enhanced) only for the table code, which runs after initCrumbs(), to undo it
-  let raf = 0
-  let forced = false
+
+  /** Closes the "…" menu. */
+  const closeMenu = () =>
+    foldMenu &&
+    (foldMenu.classList.remove('on'), foldMenu.children[1].setAttribute('aria-expanded', 'false'))
+
+  // fitCrumbs measures, so it waits for the next frame. Called right away it would lay out the
+  // whole page (the table is not enhanced yet), only for the table code, which runs after
+  // initCrumbs(), to undo that.
+  let pendingFrame = 0
+  let forcePending = false
   const refit = (force?: boolean) => {
-    forced ||= force === true
-    cancelAnimationFrame(raf)
-    raf = requestAnimationFrame(() => {
-      const f = forced
-      forced = false
-      fit(f)
+    // a forced refit stays forced even if a plain one is requested before the frame comes
+    forcePending ||= force === true
+    cancelAnimationFrame(pendingFrame)
+    pendingFrame = requestAnimationFrame(() => {
+      const forceNow = forcePending
+      forcePending = false
+      fitCrumbs(forceNow)
     })
   }
-  if (cx) {
-    const btn = cx.children[1] as HTMLElement
-    const pop = cx.lastChild as HTMLElement
-    btn.onclick = () => {
-      if (cx.classList.contains('on')) return shut()
-      cx.classList.add('on')
-      btn.setAttribute('aria-expanded', 'true')
-      // under the "…", kept inside the column
-      pop.style.left = `${Math.max(0, Math.min(btn.offsetLeft - 6, h1.clientWidth - pop.offsetWidth))}px`
+
+  if (foldMenu) {
+    const menuButton = foldMenu.children[1] as HTMLElement
+    const menuPopup = foldMenu.lastChild as HTMLElement
+
+    menuButton.onclick = () => {
+      if (foldMenu.classList.contains('on')) return closeMenu()
+      foldMenu.classList.add('on')
+      menuButton.setAttribute('aria-expanded', 'true')
+      // Place the popup under the "…", kept inside the column.
+      menuPopup.style.left = `${Math.max(0, Math.min(menuButton.offsetLeft - 6, h1.clientWidth - menuPopup.offsetWidth))}px`
     }
-    addEventListener('pointerdown', e => cx.contains(e.target as Node) || shut())
+
+    // Close the menu on a press outside it, and on Escape (with the focus back on the button).
+    addEventListener('pointerdown', event => foldMenu.contains(event.target as Node) || closeMenu())
     addEventListener(
       'keydown',
-      e => e.key === 'Escape' && cx.classList.contains('on') && (shut(), btn.focus()),
+      event =>
+        event.key === 'Escape' &&
+        foldMenu.classList.contains('on') &&
+        (closeMenu(), menuButton.focus()),
     )
+
+    // Fit again whenever the heading changes size, and once the fonts have loaded (they change
+    // the text's width even if the heading's size does not).
     new ResizeObserver(() => refit()).observe(h1)
     if (document.fonts?.status === 'loading') document.fonts.ready.then(() => refit(true))
   }
+
   refit()
   return { h1, refit }
 }

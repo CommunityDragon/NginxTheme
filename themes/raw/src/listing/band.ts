@@ -1,59 +1,94 @@
-// Rows off screen are skipped (content-visibility), and both engines decide which are near the
-// screen late: Chrome after it has painted a frame, Safari with no margin at all. So rows that a
-// scroll, a switch, a sort or a filter brought on screen painted empty for a frame. The rows within
-// a screen of the view are always laid out (.rv, styles/listing/grid.css), found by position:
-// when the page scrolls, before that frame is laid out, and after a switch, sort or filter once
-// it has been laid out, before it is painted (an observer of a marker that the change nudges
-// runs then; asking for positions in the handler made the browser lay everything out early, and
-// Safari then did it twice). Only the rows that join or leave the band change class, so the
-// ones that stay are not restyled.
+// Keeps the rows near the screen laid out. Rows far off screen are skipped by the browser
+// (content-visibility), and both engines decide late which rows are near enough to draw: Chrome
+// only after it has painted a frame, Safari with no margin at all. So rows that a scroll, a view
+// switch, a sort or a filter brought on screen used to paint empty for a frame.
+//
+// The fix is to mark the rows within one screen of the view with the class "rv" (always laid out,
+// see styles/listing/grid.css). Which rows those are is worked out from their positions:
+// - when the page scrolls, before the next frame is laid out;
+// - after a view switch, sort or filter, once the page has been laid out but before it is
+//   painted. For that, the code nudges the size of a small hidden marker element, and a
+//   ResizeObserver on the marker runs at that point. Asking for positions in the event handler
+//   instead made the browser lay everything out early, and Safari then did it twice.
+//
+// Only the rows that join or leave the band change class, so the rows that stay are not restyled.
+// Called by initListing (index.ts), after initView.
 import { pagePath } from '../lib/context.ts'
-import { L } from './state.ts'
+import { listingState } from './state.ts'
 import type { Row } from './types.ts'
-import { view, vw } from './view.ts'
+import { showView, viewSwitch } from './view.ts'
 
-let near = new Set<Row>()
-let tick: HTMLElement
+/** The rows that currently carry the class "rv". */
+let rowsNearView = new Set<Row>()
 
-/** Marks the rows within a screen of the view (.rv). */
-export const band = () => {
-  const vis = (L.vis ||= L.rows.filter(r => !r.hidden))
-  const next = new Set<Row>()
-  const h = innerHeight
-  let lo = 0
-  let hi = vis.length
-  while (lo < hi) {
-    const m = (lo + hi) >> 1
-    if (vis[m].getBoundingClientRect().bottom < -h) lo = m + 1
-    else hi = m
+/** The hidden marker element whose resize triggers markRowsNearView after layout. Set by initBand. */
+let layoutMarker: HTMLElement
+
+/**
+ * Marks the rows within one screen of the view with the class "rv", and unmarks the ones that
+ * left. Only the rows that join or leave the band are touched.
+ */
+export const markRowsNearView = () => {
+  // the rows the filter leaves showing, rebuilt if a filter or sort cleared the list
+  const shownRows = (listingState.vis ||= listingState.rows.filter(row => !row.hidden))
+  const rowsNowNear = new Set<Row>()
+  const viewportHeight = innerHeight
+
+  // Binary search for the first shown row that is less than one screen above the top of the view.
+  let low = 0
+  let high = shownRows.length
+  while (low < high) {
+    const middle = (low + high) >> 1
+    if (shownRows[middle].getBoundingClientRect().bottom < -viewportHeight) low = middle + 1
+    else high = middle
   }
-  for (let i = lo; i < vis.length && vis[i].getBoundingClientRect().top < 2 * h; i++)
-    next.add(vis[i])
-  for (const r of near) if (!next.has(r)) r.classList.remove('rv')
-  for (const r of next) if (!near.has(r)) r.classList.add('rv')
-  near = next
+
+  // From there, take rows until one starts more than one screen below the bottom of the view.
+  for (
+    let i = low;
+    i < shownRows.length && shownRows[i].getBoundingClientRect().top < 2 * viewportHeight;
+    i++
+  )
+    rowsNowNear.add(shownRows[i])
+
+  for (const row of rowsNearView) if (!rowsNowNear.has(row)) row.classList.remove('rv')
+  for (const row of rowsNowNear) if (!rowsNearView.has(row)) row.classList.add('rv')
+  rowsNearView = rowsNowNear
 }
 
-/** Marks them again once the page has been laid out after a change, before it is painted. */
-export const soon = () => (tick.style.width = tick.style.width === '1px' ? '2px' : '1px')
+/**
+ * Asks for the rows to be marked again once the page has been laid out after a change, before it
+ * is painted. It resizes the marker, which makes its ResizeObserver (see initBand) run then.
+ */
+export const markRowsAfterLayout = () =>
+  (layoutMarker.style.width = layoutMarker.style.width === '1px' ? '2px' : '1px')
 
-/** Places the marker and marks the rows on scroll, resize and a switch of the view (#vw). */
+/**
+ * Places the marker, marks the rows on scroll and resize, and handles the clicks on the
+ * list / grid switch (#vw).
+ */
 export function initBand() {
-  tick = document.createElement('i')
-  tick.style.cssText =
+  layoutMarker = document.createElement('i')
+  layoutMarker.style.cssText =
     'position:absolute;top:0;left:0;width:1px;height:1px;visibility:hidden;pointer-events:none'
-  L.table.after(tick)
-  new ResizeObserver(() => band()).observe(tick) // after tall (view.ts): the grid's rows have their height by then
-  addEventListener('scroll', band, { passive: true })
-  addEventListener('resize', soon)
-  vw.onclick = e => {
-    const v = (e.target as Element).closest('button')?.dataset.v
-    if (!v) return
-    sessionStorage[`v:${pagePath}`] = v
-    // no row keeps a size from the other view (styles/listing/: list rows have a height of their
-    // own, grid rows a fixed track), so the rows on screen after the switch are the right ones at
-    // once
-    view(v)
-    soon()
+  listingState.table.after(layoutMarker)
+
+  // This must run after initView, so that the grid's rows already have their height by then.
+  new ResizeObserver(() => markRowsNearView()).observe(layoutMarker)
+  addEventListener('scroll', markRowsNearView, { passive: true })
+  addEventListener('resize', markRowsAfterLayout)
+
+  viewSwitch.onclick = event => {
+    const viewName = (event.target as Element).closest('button')?.dataset.v
+    if (!viewName) return
+
+    // Remember the choice for this folder for the rest of the session (read again by initView).
+    sessionStorage[`v:${pagePath}`] = viewName
+
+    // No row keeps a size from the other view (the styles in styles/listing/ give list rows a
+    // height of their own and grid rows a fixed track), so the rows on screen after the switch
+    // are the right ones at once.
+    showView(viewName)
+    markRowsAfterLayout()
   }
 }

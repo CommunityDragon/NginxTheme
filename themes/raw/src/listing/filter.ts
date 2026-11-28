@@ -1,47 +1,68 @@
-// Filter: substring over names, applied on the next frame. Escape clears it (then leaves it), Enter
-// opens the first row it shows.
+// The filter box (#fq): hides the rows whose names do not contain what is typed, on the next
+// animation frame. Escape clears the box (and a second Escape leaves it); Enter opens the first
+// row that is still shown. Called by initListing (index.ts).
 import { $ } from '../lib/dom.ts'
 import { plural } from '../lib/text.ts'
-import { soon } from './band.ts'
-import { ct, names, summary, up } from './read.ts'
-import { L } from './state.ts'
-import { measure } from './view.ts'
+import { markRowsAfterLayout } from './band.ts'
+import { folderSummary, parentRow, rowNames, summaryElement } from './read.ts'
+import { listingState } from './state.ts'
+import { measureTileHeight } from './view.ts'
 
-/** Hides the rows whose names do not hold what is typed in #fq, and counts those it shows (#ct). */
+/**
+ * Wires up the filter box: it hides the rows whose names do not contain the typed text, shows
+ * how many rows are left in the summary (#ct), and shows the "nothing matches" message (#nm)
+ * when none are.
+ */
 export function initFilter() {
-  const fq = $<HTMLInputElement>('#fq')
-  const nm = $('#nm')
-  let frame = 0
-  let last = ''
-  fq.oninput = () => {
-    cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(() => {
-      const f = fq.value.trim().toLowerCase()
-      if (f === last) return
-      last = f
-      let shown = 0
-      let moved = false // a keystroke that shows the same rows leaves them where they are, laid out
-      for (let i = 0; i < L.rows.length; i++) {
-        const hide = !!f && !names[i].includes(f)
-        if (L.rows[i].hidden !== hide) (L.rows[i].hidden = hide), (moved = true)
-        if (!hide) shown++
+  const filterInput = $<HTMLInputElement>('#fq')
+  const noMatchesMessage = $('#nm')
+  let pendingFrame = 0
+  let lastFilter = ''
+
+  filterInput.oninput = () => {
+    // Several keystrokes in one frame are applied once.
+    cancelAnimationFrame(pendingFrame)
+    pendingFrame = requestAnimationFrame(() => {
+      const filter = filterInput.value.trim().toLowerCase()
+      if (filter === lastFilter) return
+      lastFilter = filter
+
+      let shownCount = 0
+      // A keystroke that shows the same rows as before changes nothing, so the rows stay where
+      // they are, already laid out.
+      let rowsChanged = false
+      for (let i = 0; i < listingState.rows.length; i++) {
+        const hide = !!filter && !rowNames[i].includes(filter)
+        if (listingState.rows[i].hidden !== hide)
+          (listingState.rows[i].hidden = hide), (rowsChanged = true)
+        if (!hide) shownCount++
       }
-      if (up && up.hidden !== !!f) (up.hidden = !!f), (moved = true)
-      measure()
-      if (moved) (L.vis = null), soon()
-      nm.hidden = shown > 0 || !L.rows.length
-      ct.textContent = f ? `${shown.toLocaleString()} of ${plural(L.rows.length, 'item')}` : summary
+      // The parent link is hidden for as long as a filter is active.
+      if (parentRow && parentRow.hidden !== !!filter)
+        (parentRow.hidden = !!filter), (rowsChanged = true)
+
+      // The tile that sets the grid's row height may have been filtered out.
+      measureTileHeight()
+      // The cached list of shown rows is out of date, and the rows near the view need marking again.
+      if (rowsChanged) (listingState.vis = null), markRowsAfterLayout()
+
+      noMatchesMessage.hidden = shownCount > 0 || !listingState.rows.length
+      summaryElement.textContent = filter
+        ? `${shownCount.toLocaleString()} of ${plural(listingState.rows.length, 'item')}`
+        : folderSummary
     })
   }
-  fq.onkeydown = e => {
-    if (e.key === 'Escape' && fq.value) {
-      e.stopPropagation()
-      fq.value = ''
-      ;(fq.oninput as () => void)()
-    } else if (e.key === 'Escape') fq.blur()
-    else if (e.key === 'Enter') {
-      const r = L.rows.find(r => !r.hidden)
-      if (r) location.href = r.cells[0].firstChild.href
+
+  filterInput.onkeydown = event => {
+    if (event.key === 'Escape' && filterInput.value) {
+      // Clear the filter, and keep other Escape handlers from also reacting to this key press.
+      event.stopPropagation()
+      filterInput.value = ''
+      ;(filterInput.oninput as () => void)()
+    } else if (event.key === 'Escape') filterInput.blur()
+    else if (event.key === 'Enter') {
+      const firstShownRow = listingState.rows.find(row => !row.hidden)
+      if (firstShownRow) location.href = firstShownRow.cells[0].firstChild.href
     }
   }
 }

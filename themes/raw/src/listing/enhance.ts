@@ -1,87 +1,116 @@
-// Rows: icon + label, relative date. The first screenful before the first paint, the rest in short
-// chunks, so a folder of 10k entries does not block and taps and scrolls get in between. Each row
-// also gets its table roles: the list lays rows out as grids (styles/listing/table.css), which
-// may drop them.
+// Enhances the listing's rows: each gets an icon and a styled label in place of the plain link
+// text, a formatted size and a relative date, plus the table roles for assistive technology (the
+// list lays rows out as grids, see styles/listing/table.css, which may drop the native table
+// semantics). The first screenful is done before the first paint; the rest follows in short
+// chunks, so a folder of 10,000 entries does not block the page and taps and scrolls get in
+// between. Called by initListing (index.ts); view.ts also calls into it.
 import { iconHtml, nameHtml, THUMBNAIL_FILE } from '../lib/icons.ts'
 import { pagePath } from '../lib/context.ts'
 import { parseSize, formatSize, nginxTimeAgo } from '../lib/format.ts'
-import { fitNames } from './names.ts'
-import { up } from './read.ts'
-import { L } from './state.ts'
+import { nameFitObserver } from './names.ts'
+import { parentRow } from './read.ts'
+import { listingState } from './state.ts'
 import type { Row } from './types.ts'
 
-/** the rows in the order nginx listed them (a sort may reorder rows while chunks are still to come) */
-export let todo: Row[]
+/**
+ * The rows in the order nginx listed them, as enhanceRows indexes them. A sort may reorder
+ * listingState.rows while chunks are still to come, so the chunks walk this fixed copy instead.
+ * Set by initEnhance.
+ */
+export let listedRows: Row[]
 
 /**
- * A grid shows a small image at full size (icons.ts data-f); a thumbnail already in stays (.ld)
- * until the full image replaces it.
+ * Makes a thumbnail show its full-size image. A grid shows a small image at full size (iconHtml
+ * keeps the address in data-f when the image is small enough); the thumbnail that is already
+ * loaded stays until the full image replaces it. Does nothing for an image without data-f.
  */
-export const big = (img: HTMLImageElement) => {
-  if (!img.dataset.f) return
-  img.src = img.dataset.f
-  img.classList.add('f')
-  img.removeAttribute('data-f')
+export const loadFullImage = (image: HTMLImageElement) => {
+  if (!image.dataset.f) return
+  image.src = image.dataset.f
+  image.classList.add('f')
+  image.removeAttribute('data-f')
 }
 
-/** Enhances the rows todo[from] to todo[to - 1], skipping those done already. */
-export const enhance = (from: number, to: number) => {
+/** Enhances the rows listedRows[from] up to listedRows[to - 1], skipping the ones done already. */
+export const enhanceRows = (from: number, to: number) => {
   for (let i = from; i < to; i++) {
-    const tr = todo[i]
-    if (tr.hasAttribute('role')) continue // made early, to be measured (view.ts)
-    const [n, s, d] = tr.cells
-    tr.setAttribute('role', 'row')
-    n.setAttribute('role', 'cell')
-    s.setAttribute('role', 'cell')
-    d.setAttribute('role', 'cell')
-    const a = n.firstChild
-    const name = a.textContent
-    const size = s.textContent
-    a.innerHTML =
-      iconHtml(name, pagePath + a.getAttribute('href'), parseSize(size) < 300 * 1024) +
+    const row = listedRows[i]
+    // A row that already has its role was enhanced early, to be measured (see measureTileHeight).
+    if (row.hasAttribute('role')) continue
+
+    const [nameCell, sizeCell, modifiedCell] = row.cells
+    row.setAttribute('role', 'row')
+    nameCell.setAttribute('role', 'cell')
+    sizeCell.setAttribute('role', 'cell')
+    modifiedCell.setAttribute('role', 'cell')
+
+    // The name cell's link: put the icon and the styled name in it.
+    const link = nameCell.firstChild
+    const name = link.textContent
+    const size = sizeCell.textContent
+    link.innerHTML =
+      iconHtml(name, pagePath + link.getAttribute('href'), parseSize(size) < 300 * 1024) +
       nameHtml(name)
-    if ((a.lastChild as Element).className === 'lb') fitNames.observe(n)
-    // a thumbnail's tile shows its empty square until the image is in
-    // (styles/listing/grid.css: a.tn::before)
+    // Names with an extension come as a ".lb" label, which is cut to fit its cell (names.ts).
+    if ((link.lastChild as Element).className === 'lb') nameFitObserver.observe(nameCell)
+
+    // A thumbnail's tile shows its empty square until the image is in
+    // (styles/listing/grid.css: a.tn::before).
     if (THUMBNAIL_FILE.test(name)) {
-      a.className = 'tn'
-      if (L.grid) big(a.firstChild as HTMLImageElement)
+      link.className = 'tn'
+      if (listingState.grid) loadFullImage(link.firstChild as HTMLImageElement)
     }
-    if (size === '-') s.textContent = ''
-    else (s.title = size), (s.textContent = formatSize(parseSize(size)))
-    const t = d.textContent
-    if (t === '-') d.textContent = ''
+
+    // The size: nginx's text moves to the title (the sort reads it from there), and the cell
+    // shows it as formatSize writes it. A folder has "-", which shows as nothing.
+    if (size === '-') sizeCell.textContent = ''
+    else (sizeCell.title = size), (sizeCell.textContent = formatSize(parseSize(size)))
+
+    // The time: the full time goes to the title (with " UTC", which the sort strips again), and
+    // the cell shows it relative to now.
+    const modifiedText = modifiedCell.textContent
+    if (modifiedText === '-') modifiedCell.textContent = ''
     else {
-      d.title = `${t} UTC`
-      d.textContent = nginxTimeAgo(t)
+      modifiedCell.title = `${modifiedText} UTC`
+      modifiedCell.textContent = nginxTimeAgo(modifiedText)
     }
   }
 }
 
-// the first screenful (a grid shows more per screen) before the first paint, the rest in short
-// chunks so taps and scrolls get in between
-const STEP = 250
-const FIRST = 60
-const rest = (i: number) => {
-  if (i >= todo.length) return
-  enhance(i, Math.min(todo.length, i + STEP))
-  setTimeout(rest, 0, i + STEP)
-}
-// thumbnails fade in once loaded (styles/listing/grid.css: #list img.ic.ld)
-const loaded = (e: Event) =>
-  (e.target as Element).localName === 'img' && (e.target as Element).classList.add('ld')
+// The first screenful (a grid shows more per screen than a list) is enhanced before the first
+// paint, the rest in chunks so that taps and scrolls get in between.
+const CHUNK_SIZE = 250
+const FIRST_BATCH_SIZE = 60
 
-/** Enhances the first rows now and the rest in chunks, and gives the table its roles. */
+/** Enhances one chunk starting at `start`, then schedules the next one. */
+const enhanceRemaining = (start: number) => {
+  if (start >= listedRows.length) return
+  enhanceRows(start, Math.min(listedRows.length, start + CHUNK_SIZE))
+  setTimeout(enhanceRemaining, 0, start + CHUNK_SIZE)
+}
+
+/** Fades a thumbnail in (the class "ld") once it has loaded or failed (styles/listing/grid.css: #list img.ic.ld). */
+const markImageLoaded = (event: Event) =>
+  (event.target as Element).localName === 'img' && (event.target as Element).classList.add('ld')
+
+/** Enhances the first rows now and the rest in chunks, and gives the table and its rows their roles. */
 export function initEnhance() {
-  todo = [...L.rows]
-  enhance(0, Math.min(todo.length, FIRST))
-  setTimeout(rest, 0, FIRST)
-  const table = L.table
-  for (const el of [table, table.tHead!, table.tBodies[0]])
-    el.setAttribute('role', el === table ? 'table' : 'rowgroup')
-  for (const el of table.tHead!.rows[0].cells) el.setAttribute('role', 'columnheader')
+  listedRows = [...listingState.rows]
+  enhanceRows(0, Math.min(listedRows.length, FIRST_BATCH_SIZE))
+  setTimeout(enhanceRemaining, 0, FIRST_BATCH_SIZE)
+
+  // Table roles for the parts of the table: the table, its header and body, the header cells, and
+  // the parent link's row.
+  const table = listingState.table
+  for (const element of [table, table.tHead!, table.tBodies[0]])
+    element.setAttribute('role', element === table ? 'table' : 'rowgroup')
+  for (const cell of table.tHead!.rows[0].cells) cell.setAttribute('role', 'columnheader')
   table.tHead!.rows[0].setAttribute('role', 'row')
-  if (up) for (const el of [up, ...up.cells]) el.setAttribute('role', el === up ? 'row' : 'cell')
-  table.addEventListener('load', loaded, true)
-  table.addEventListener('error', loaded, true)
+  if (parentRow)
+    for (const element of [parentRow, ...parentRow.cells])
+      element.setAttribute('role', element === parentRow ? 'row' : 'cell')
+
+  // load and error do not bubble, so listen while they travel down (the capture phase).
+  table.addEventListener('load', markImageLoaded, true)
+  table.addEventListener('error', markImageLoaded, true)
 }

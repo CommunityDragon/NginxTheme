@@ -1,8 +1,17 @@
-// The listing's rows as fancyindex writes them, and the keys raw sorts them by. Types only.
+// Types for the listing's table rows, as fancyindex writes them, and for the keys raw sorts them
+// by. Types only: nothing here exists at runtime.
 
-/** a row's name cell: its first child is the link */
+/** A name cell of a listing row. Its first child is always the link to the file or folder. */
 export type Cell = HTMLTableCellElement & { firstChild: HTMLAnchorElement }
-/** a listing row as fancyindex writes it: each name cell holds the link */
+
+/**
+ * A listing row as fancyindex writes it: a table row whose cells are [name, size, modified], with
+ * the link inside the first (name) cell.
+ */
 export type Row = Omit<HTMLTableRowElement, 'cells'> & { cells: HTMLCollectionOf<Cell> }
-/** raw's sort keys for a row: [folder, name, bytes, time] */
+
+/**
+ * The values raw sorts a row by, in this order: 1 for a folder or 0 for a file, the name, the
+ * size in bytes, and the modified time in epoch milliseconds (0 when the row has no time).
+ */
 export type Key = [number, string, number, number]

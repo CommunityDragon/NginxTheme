@@ -1,23 +1,39 @@
-// Names cut to fit. A long name loses the middle of its base (icons.ts label): its first part (.b)
-// shows the whole characters that fit, then "…", and what is left of its room stays between the
-// "…" and the rest of the name: a hair on one tile, most of a character on the next. So each first
-// part is cut to what it shows, and the rest follows the "…" alike on every tile: when its cell is
-// first laid out (near the screen, styles/listing/: content-visibility) and whenever the cell
-// changes width, before either is painted.
-import { L } from './state.ts'
+// Cuts long names so that they fit their cell exactly. A name with an extension is a ".lb" label
+// (lib/icons.ts nameHtml): a first part (.b) with the base name, then (for a base name longer than
+// nine characters) a last part (.t) with the base's last four characters taken out of the first
+// part, and the extension (.x). When the cell is too narrow, the CSS ellipsis cuts the first part
+// in the middle of the name. But then the first part shows only the whole characters that fit,
+// followed by "…", and whatever room is left stays as a gap between the "…" and the rest of the
+// name: a hair on one tile, most of a character on the next.
+//
+// To make the gap the same on every tile, each first part is set to a maximum width of exactly
+// what it shows. That is done when its cell is first laid out (near the screen, because of
+// content-visibility, see styles/listing/) and whenever the cell changes width, before either is
+// painted. Called by initListing (index.ts); enhance.ts hands each cell to the observer.
+import { listingState } from './state.ts'
 
-/** Watches the name cells whose names are cut (enhance.ts observes each); made by initNames. */
-export let fitNames: ResizeObserver
+/**
+ * Watches the name cells whose names are cut to fit (enhanceRows observes each one) and fits
+ * them. Set by initNames.
+ */
+export let nameFitObserver: ResizeObserver
 
-/** Makes fitNames, and fits every name again once a font has loaded. */
+/** Makes nameFitObserver, and fits every name again once a font has loaded. */
 export function initNames() {
-  let fitted = new WeakMap<Element, number>() // cell -> the width its name was cut for
-  // Texts are measured in a box of their own beside the listing, in the names' font: measuring there
-  // lays out that box alone, where measuring inside a name laid out the whole listing again (twice
-  // for each screenful a scroll brings in: thousands of tiles in a big folder, a stutter). Each start
-  // of a first part is measured on its own: Safari gives a part of a text no finer width than a
-  // whole pixel, nor a right one for characters an ellipsis hides.
-  const FONT = [
+  /** For each cell, the width its name was last fitted for, so an unchanged cell is skipped. */
+  let fittedWidths = new WeakMap<Element, number>()
+
+  // Texts are measured in a box of their own beside the listing, set in the names' font. Measuring
+  // there lays out that box alone, whereas measuring inside a name laid out the whole listing
+  // again (twice for each screenful a scroll brings in: thousands of tiles in a big folder, which
+  // stuttered).
+  //
+  // Each start of a first part is measured as a text of its own, because Safari does not give a
+  // part of a text a width finer than a whole pixel, nor a right one for characters that an
+  // ellipsis hides.
+
+  /** The style properties that decide how wide a text is, copied from a name to the measuring box. */
+  const FONT_PROPERTIES = [
     'fontFamily',
     'fontSize',
     'fontStyle',
@@ -37,84 +53,122 @@ export function initNames() {
     'textRendering',
     'textTransform',
   ] as const
-  const meter = document.createElement('div')
-  meter.setAttribute('aria-hidden', 'true')
-  meter.style.cssText =
+
+  // The measuring box is invisible and takes no room (zero size, out of flow, contain:strict).
+  // Its texts do not wrap (white-space:pre) and sit one under the other, each as wide as its text.
+  const measuringBox = document.createElement('div')
+  measuringBox.setAttribute('aria-hidden', 'true')
+  measuringBox.style.cssText =
     'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;contain:strict;pointer-events:none;white-space:pre;display:flex;flex-direction:column;align-items:flex-start'
-  // the widths of each list of texts, in the font of the first part b
-  const widths = (b: Element, lists: string[][]) => {
-    const cs = getComputedStyle(b)
-    for (const p of FONT) if (cs[p] != null) meter.style[p] = cs[p]
-    const f = document.createDocumentFragment()
-    const ss = lists.map(texts =>
+
+  /**
+   * Measures texts in the font of a first part. Takes a list of texts for each name and gives the
+   * widths of those texts in the same shape.
+   */
+  const measureTexts = (firstPart: Element, textLists: string[][]) => {
+    // use the same font as the first part
+    const computedStyle = getComputedStyle(firstPart)
+    for (const property of FONT_PROPERTIES)
+      if (computedStyle[property] != null) measuringBox.style[property] = computedStyle[property]
+
+    // Add all the texts to the box at once, so that the browser lays it out only once.
+    const fragment = document.createDocumentFragment()
+    const spanLists = textLists.map(texts =>
       texts.map(
-        t => (
-          (f.appendChild(document.createElement('span')).textContent = t),
-          f.lastChild as HTMLSpanElement
+        text => (
+          (fragment.appendChild(document.createElement('span')).textContent = text),
+          fragment.lastChild as HTMLSpanElement
         ),
       ),
     )
-    meter.append(f)
-    if (!meter.isConnected) document.body.append(meter)
-    const ws = ss.map(s => s.map(e => e.getBoundingClientRect().width))
-    meter.textContent = ''
-    return ws
+    measuringBox.append(fragment)
+    if (!measuringBox.isConnected) document.body.append(measuringBox)
+    const widthLists = spanLists.map(spans => spans.map(span => span.getBoundingClientRect().width))
+    measuringBox.textContent = ''
+    return widthLists
   }
-  fitNames = new ResizeObserver(es => {
-    // the room each first part has: read as laid out, or, for one cut before (to another width),
-    // once all of those are let out again
-    const bs: HTMLElement[] = []
-    const again: HTMLElement[] = []
+
+  nameFitObserver = new ResizeObserver(entries => {
+    // Collect the first parts to fit, with the room each one has. That room is read as laid out,
+    // except for a part cut before (to another width): it is read after all of those have been
+    // let out again.
+    const firstParts: HTMLElement[] = []
+    const cutBefore: HTMLElement[] = []
     for (const {
-      target: td,
+      target: cell,
       contentRect: { width },
-    } of es) {
-      if (!width || fitted.get(td) === width) continue
-      fitted.set(td, width)
-      const b = td.firstChild!.lastChild!.firstChild as HTMLElement
-      if (b.childNodes.length !== 1) continue
-      bs.push(b)
-      if (b.style.maxWidth) again.push(b)
+    } of entries) {
+      // skip a cell with no width (not laid out) or the same width it was fitted for
+      if (!width || fittedWidths.get(cell) === width) continue
+      fittedWidths.set(cell, width)
+
+      // cell > link > ".lb" label > first part
+      const firstPart = cell.firstChild!.lastChild!.firstChild as HTMLElement
+      // a first part split into several nodes (a highlighted match) is left alone
+      if (firstPart.childNodes.length !== 1) continue
+      firstParts.push(firstPart)
+      if (firstPart.style.maxWidth) cutBefore.push(firstPart)
     }
-    if (!bs.length) return
-    const room = new Map<HTMLElement, number>()
-    for (const b of bs) if (!b.style.maxWidth) room.set(b, b.getBoundingClientRect().width)
-    for (const b of again) b.style.maxWidth = ''
-    for (const b of again) room.set(b, b.getBoundingClientRect().width)
-    const boxes = bs.map(b => room.get(b)!)
-    // the whole first part and the "…", then each start of those too long
-    const ws = widths(
-      bs[0],
-      bs.map(b => [b.textContent, '…']),
+    if (!firstParts.length) return
+
+    // Read the rooms of the parts that were not cut yet, then let out the parts that were and read
+    // theirs. The reads and the writes are batched like this, not mixed, so that the browser does
+    // not lay out again for every part.
+    const roomOf = new Map<HTMLElement, number>()
+    for (const firstPart of firstParts)
+      if (!firstPart.style.maxWidth) roomOf.set(firstPart, firstPart.getBoundingClientRect().width)
+    for (const firstPart of cutBefore) firstPart.style.maxWidth = ''
+    for (const firstPart of cutBefore)
+      roomOf.set(firstPart, firstPart.getBoundingClientRect().width)
+    const rooms = firstParts.map(firstPart => roomOf.get(firstPart)!)
+
+    // Measure each whole first part and the "…". The parts whose text is wider than the room
+    // are too long and need cutting.
+    const wholeAndEllipsisWidths = measureTexts(
+      firstParts[0],
+      firstParts.map(firstPart => [firstPart.textContent, '…']),
     )
-    const long = bs.flatMap<[HTMLElement, number, number]>((b, i) =>
-      ws[i][0] > boxes[i] + 0.01 ? [[b, boxes[i], ws[i][1]]] : [],
+    // each too-long part, with its room and the width of the "…"
+    const tooLong = firstParts.flatMap<[HTMLElement, number, number]>((firstPart, index) =>
+      // 0.01 px of slack for rounding
+      wholeAndEllipsisWidths[index][0] > rooms[index] + 0.01
+        ? [[firstPart, rooms[index], wholeAndEllipsisWidths[index][1]]]
+        : [],
     )
-    const pws = !long.length
+
+    // For those, measure every start of the text: "a", "ab", "abc" ... (but not the whole text,
+    // which is known to be too wide).
+    const startWidths = !tooLong.length
       ? []
-      : widths(
-          long[0][0],
-          long.map(([b]) => {
+      : measureTexts(
+          tooLong[0][0],
+          tooLong.map(([firstPart]) => {
             const starts: string[] = []
-            let t = ''
-            for (const c of b.textContent) starts.push((t += c))
+            let start = ''
+            for (const character of firstPart.textContent) starts.push((start += character))
             starts.pop()
             return starts
           }),
         )
-    long.forEach(([b, box, e], i) => {
-      // the most characters that fit with the "…"
-      const w = pws[i]
-      let k = w.length
-      while (k && w[k - 1] + e > box) k--
-      b.style.maxWidth = `${(k && w[k - 1]) + e + 0.25}px`
+
+    tooLong.forEach(([firstPart, room, ellipsisWidth], index) => {
+      // the most characters that fit together with the "…"
+      const widthsOfStarts = startWidths[index]
+      let fitCount = widthsOfStarts.length
+      while (fitCount && widthsOfStarts[fitCount - 1] + ellipsisWidth > room) fitCount--
+
+      // The width of what shows, with 0.25 px so that the last character is not clipped by rounding.
+      firstPart.style.maxWidth = `${(fitCount && widthsOfStarts[fitCount - 1]) + ellipsisWidth + 0.25}px`
     })
   })
+
+  // A font that loads late changes every width: forget what was fitted, and observe each cell
+  // again (observing reports its size straight away, which fits it).
   document.fonts?.addEventListener?.('loadingdone', () => {
-    fitted = new WeakMap()
-    for (const lb of L.table.querySelectorAll('td>a>.lb')) {
-      fitNames.unobserve(lb.parentNode!.parentNode as Element)
-      fitNames.observe(lb.parentNode!.parentNode as Element)
+    fittedWidths = new WeakMap()
+    for (const label of listingState.table.querySelectorAll('td>a>.lb')) {
+      nameFitObserver.unobserve(label.parentNode!.parentNode as Element)
+      nameFitObserver.observe(label.parentNode!.parentNode as Element)
     }
   })
 }
