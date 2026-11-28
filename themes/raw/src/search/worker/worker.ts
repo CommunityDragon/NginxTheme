@@ -1,6 +1,6 @@
 // The search worker. It owns the search indexes, so building and querying them never blocks the
 // page. The search dialog (search/dialog/worker-client.ts) starts it and talks to it with the
-// messages in search/worker/protocol.ts: 'load' and 'query' in, 'progress', 'status' and 'result'
+// messages in protocol.ts: 'load' and 'query' in, 'progress', 'status' and 'result'
 // out.
 //
 // Where a patch's index comes from, fastest first: memory, then IndexedDB (instant), then a

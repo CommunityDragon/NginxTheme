@@ -23,7 +23,7 @@ import { drawResults } from './draw.ts'
 import { adjacentRow } from './observe.ts'
 import type { SearchContext } from '../context.ts'
 import type { PathView } from './constants.ts'
-import css from './search.css?inline'
+import css from '../../styles/search.css?inline'
 
 /**
  * Wires the search to the page.

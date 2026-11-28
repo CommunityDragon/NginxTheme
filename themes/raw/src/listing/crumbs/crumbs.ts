@@ -36,13 +36,13 @@ export function initCrumbs() {
 
     if (index === 0 && isPatchName(segment)) {
       // The patch crumb: a link with a dot (a different one for "latest" and for "pbe") and the
-      // version, plus a select (#version-menu-select, see listing/crumbs/patch-switcher.ts) to
+      // version, plus a select (#version-menu-select, see patch-switcher.ts) to
       // switch patch.
       let dot = ''
       if (segment === 'latest') dot = '<span class="channel-dot"></span>'
       else if (segment === 'pbe') dot = '<span class="channel-dot is-pbe"></span>'
 
-      // The version that an alias points at (listing/crumbs/alias-pill.ts fills in the current
+      // The version that an alias points at (alias-pill.ts fills in the current
       // one): the last one known (of any age) shows from the start. If none is known, room is kept
       // for it (the class "is-version-pending"), so the crumbs do not move when it comes in.
       const alias = segment === 'latest' || segment === 'pbe'
@@ -53,7 +53,7 @@ export function initCrumbs() {
         const shortVersion = lastKnownVersion.split('.').slice(0, 2).join('.')
         versionPill = `<i id="version-menu-version">${escapeHtml(shortVersion)}</i>`
       } else if (alias) {
-        // A placeholder as wide as a version, kept invisible (listing/crumbs/crumbs.css:
+        // A placeholder as wide as a version, kept invisible (styles/parts/listing-crumbs.css:
         // .is-version-pending).
         versionPill = '<i id="version-menu-version" class="is-version-pending">00.00</i>'
       } else {
@@ -121,7 +121,7 @@ export function initCrumbs() {
     const folders = h1.querySelectorAll<HTMLElement>('.crumbs__foldable')
     folders.forEach(folder => (folder.hidden = false))
     foldMenu.hidden = true
-    // while measuring, the current folder must not shrink (listing/crumbs/crumbs.css:
+    // while measuring, the current folder must not shrink (styles/parts/listing-crumbs.css:
     // h1.is-measuring .crumbs__current-group)
     h1.classList.add('is-measuring')
 

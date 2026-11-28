@@ -5,7 +5,7 @@
 // folder's path plus its name, so each folder path and each distinct name is stored only once.
 //
 // The layout is all typed arrays and strings, so it stores in IndexedDB and loads instantly. The
-// Built interface (search/index/types.ts) documents each field. In short:
+// Built interface (types.ts) documents each field. In short:
 //  - Folders are sorted by path (folderSortKey), so a folder's subtree is the id range
 //    [folder, dirEnd[folder]). Files are grouped by folder in that same order, so the files of a
 //    subtree are one contiguous range too (this is what makes "search in this folder" cheap).

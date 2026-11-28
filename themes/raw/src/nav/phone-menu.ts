@@ -4,7 +4,7 @@
 // switch, with "Support us" at the bottom. It is built on the first open, from clones of the
 // desktop menus' links.
 //
-// The classes on <html>: "is-phone-menu-open" while the sheet is open (nav/phone-menu.css fades it
+// The classes on <html>: "is-phone-menu-open" while the sheet is open (styles/parts/nav-phone-menu.css fades it
 // in), and "is-phone-menu-instant-close" for the two frames of an instant close, which turns that
 // fade off.
 import { escapeHtml } from '../lib/text.ts'

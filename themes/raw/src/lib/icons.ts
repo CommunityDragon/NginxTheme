@@ -4,7 +4,7 @@
 // a CSS mask icon (class file-icon), and a second class picks the glyph: file-icon-folder,
 // file-icon-image, file-icon-audio, file-icon-code (code or data) or file-icon-file (anything
 // else).
-// See listing/table/table.css.
+// See styles/parts/listing-table.css.
 import { escapeHtml } from './text.ts'
 
 /** Files raw can make a thumbnail for. */
@@ -75,7 +75,7 @@ export function nameHtml(name: string, highlights: [number, number][] = []) {
 
   // A narrow grid tile truncates the base name in the middle ("profileic…1000.png"). The last four
   // characters before the extension (.file-name__tail) and the extension itself (.file-name__extension) always stay
-  // visible, since numbered siblings usually differ only there (listing/table/grid.css: #list td
+  // visible, since numbered siblings usually differ only there (styles/parts/listing-grid.css: #list td
   // a>.file-name).
   const tailStart = dotIndex > 9 ? dotIndex - 4 : dotIndex
   const tailHtml =

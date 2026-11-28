@@ -19,7 +19,7 @@ const loadAllFullImages = () => {
     loadFullImage(image)
 }
 
-// Tiles off screen are not laid out (listing/table/grid.css: content-visibility), so the grid's
+// Tiles off screen are not laid out (styles/parts/listing-grid.css: content-visibility), so the grid's
 // rows cannot be sized from them. Instead, all rows take the height of one tile that is always laid
 // out (it carries the class "is-measured-row") and that reports its height whenever it changes.
 // That tile is the first file the filter shows (a folder's tile is shorter), or the first folder
@@ -114,7 +114,7 @@ export function initView() {
   )
 
   // The home page is always tiles (it has no filter or view switch, see .is-home-page #listing-tools in
-  // home/home.css). Otherwise: the choice made earlier this session, or the grid when
+  // styles/pages/home.css). Otherwise: the choice made earlier this session, or the grid when
   // there are at least 8 images and they make up at least 60% of the files.
   const savedView = sessionStorage[`v:${pagePath}`]
   const isMostlyImages = imageCount >= 8 && imageCount >= fileCount * 0.6

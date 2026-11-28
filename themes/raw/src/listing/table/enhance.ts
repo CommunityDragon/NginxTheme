@@ -1,6 +1,6 @@
 // Enhances the listing's rows: each gets an icon and a styled label in place of the plain link
 // text, a formatted size and a relative date, plus the table roles for assistive technology (the
-// list lays rows out as grids, see listing/table/table.css, which may drop the native table
+// list lays rows out as grids, see styles/parts/listing-table.css, which may drop the native table
 // semantics). The first screenful is done before the first paint; the rest follows in short
 // chunks, so a folder of 10,000 entries does not block the page and taps and scrolls get in
 // between. Called by initListing (listing/index.ts); view.ts also calls into it.
@@ -56,7 +56,7 @@ export const enhanceRows = (from: number, to: number) => {
     if ((link.lastChild as Element).className === 'file-name') nameFitObserver.observe(nameCell)
 
     // A thumbnail's tile shows its empty square until the image is in
-    // (listing/table/grid.css: a.thumbnail-link::before).
+    // (styles/parts/listing-grid.css: a.thumbnail-link::before).
     if (THUMBNAIL_FILE.test(name)) {
       link.className = 'thumbnail-link'
       if (listingState.isGrid) loadFullImage(link.firstChild as HTMLImageElement)
@@ -92,7 +92,7 @@ const enhanceRemaining = (start: number) => {
 
 /**
  * Fades a thumbnail in (the class "is-loaded") once it has loaded or failed
- * (listing/table/grid.css: #list img.file-icon.is-loaded).
+ * (styles/parts/listing-grid.css: #list img.file-icon.is-loaded).
  */
 const markImageLoaded = (event: Event) =>
   (event.target as Element).localName === 'img' &&

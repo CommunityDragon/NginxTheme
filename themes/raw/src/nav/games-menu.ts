@@ -3,7 +3,7 @@
 // written from the start, so no text arrives under the finger. The current versions are fetched
 // while the page is idle (or as soon as a finger heads for the menu), and a changed line fades in.
 // Each half is a no-wrap span, so a narrow tile breaks the line at the dot, never inside "Latest
-// 16.23". The sheet keeps room for two lines (nav/phone-menu.css), so the tile never grows under
+// 16.23". The sheet keeps room for two lines (styles/parts/nav-phone-menu.css), so the tile never grows under
 // the finger.
 // Called by main.ts.
 import { shortVersion, versionOf } from '../lib/versions.ts'

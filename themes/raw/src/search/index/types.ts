@@ -5,7 +5,7 @@
 // IndexMeta of every stored patch, and key `d:<patch>` holds that patch's Built index.
 //
 // The field names of Built and IndexMeta are the stored format, so they must not change (raise
-// FORMAT in search/index/format.ts when their meaning does). Index and the query results are
+// FORMAT in format.ts when their meaning does). Index and the query results are
 // never stored. Indexes stored by older builds may carry fields that are no longer built (the token
 // dictionary of the removed ranked search); nothing reads them, so they need no new FORMAT.
 //
@@ -23,7 +23,7 @@
  */
 export interface Built {
   /**
-   * v: the FORMAT (search/index/format.ts) it was built with; an index of another format is rebuilt
+   * v: the FORMAT (format.ts) it was built with; an index of another format is rebuilt
    */
   v: number
   /**

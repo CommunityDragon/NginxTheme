@@ -1,4 +1,4 @@
-// The version number of the stored index layout (the Built interface in search/index/types.ts).
+// The version number of the stored index layout (the Built interface in types.ts).
 // The worker saves it next to every index it stores in IndexedDB, and rebuilds an index that was
 // stored with another version. Raise it whenever the builder's output changes shape or meaning.
 

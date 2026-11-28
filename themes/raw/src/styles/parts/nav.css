@@ -42,7 +42,7 @@
    at the top.
    The glass (#nav-edge-inner::before) is one layer, from --overscan above the screen to the
    bar's lower edge: the strip and the bar are one piece. Blur only, no tint. Same as explore's
-   main.css. */
+   styles/page.css. */
 @media (max-width: 47.99rem) {
   html.is-iphone-safari {
     --overscan: 100px;

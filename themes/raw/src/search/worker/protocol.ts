@@ -1,5 +1,5 @@
 // The messages between the search dialog (search/dialog/worker-client.ts) and its web worker
-// (search/worker/worker.ts). Types only: nothing here is emitted. The page always starts the
+// (worker.ts). Types only: nothing here is emitted. The page always starts the
 // worker from its own build, so both sides always agree on these names. `type` names the message.
 
 /** Messages from the page to the worker. */

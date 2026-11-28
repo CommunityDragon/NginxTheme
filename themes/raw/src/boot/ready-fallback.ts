@@ -1,5 +1,5 @@
 // The safety net for the listing's reveal. The listing stays hidden until the page code has made it
-// (html.is-ready, boot/reveal.css); main.ts arms this first, so that a failure anywhere
+// (html.is-ready, styles/states/reveal.css); main.ts arms this first, so that a failure anywhere
 // later still leaves a visible listing.
 import { rootElement } from '../lib/page.ts'
 

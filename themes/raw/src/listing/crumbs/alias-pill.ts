@@ -1,5 +1,5 @@
 // The version pill in the latest or pbe crumb (#version-menu-version). The last version known shows
-// from the start (listing/crumbs/crumbs.ts writes it). When none is known, the crumb keeps room for
+// from the start (crumbs.ts writes it). When none is known, the crumb keeps room for
 // one (the class "is-version-pending"), and gives that up if the version cannot be read. The
 // current version replaces what was shown, once it is known. Called by main.ts with the crumbs'
 // refit.
@@ -27,7 +27,7 @@ export function initAliasPill(refit: (force?: boolean) => void) {
       if (version === pill.textContent && !holdsRoom) return
 
       pill.textContent = version
-      pill.classList.remove('is-version-pending') // fades in (listing/crumbs/crumbs.css)
+      pill.classList.remove('is-version-pending') // fades in (styles/parts/listing-crumbs.css)
       refit(true) // the text changed, so the crumbs have to fit again even at the same width
     })
 }

@@ -1,5 +1,5 @@
 /* the nav search keeps one length, long enough for its tray on one line; it only gives way when
-   the nav runs out of room (then the tray drops its key hints, see search/dialog/search.css) */
+   the nav runs out of room (then the tray drops its key hints, see styles/search.css) */
 #nav-search {
   position: relative;
   flex: 0 1 520px;

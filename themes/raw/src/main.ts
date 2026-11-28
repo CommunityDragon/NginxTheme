@@ -4,7 +4,7 @@
 // 1. the fallback that shows the listing should the page code fail (boot/), armed first so a
 //    failure in any later step still leaves a visible page;
 // 2. the nav (nav/): its looks on scroll, the iPhone Safari workaround, the phone menu before the
-//    dropdowns (menus.ts hands the phone menu its close function), and the theme button;
+//    dropdowns (nav/menus.ts hands the phone menu its close function), and the theme button;
 // 3. the top of the listing's card (listing/): the toolbar and the breadcrumbs (listing/crumbs/),
 //    which return the heading and a refit function for the alias pill;
 // 4. the patch versions: the alias pill in the crumbs, the games menu in the nav and the patch

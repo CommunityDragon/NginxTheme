@@ -39,15 +39,15 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="CommunityDragon RAW">
   <meta name="twitter:card" content="summary_large_image">
-  <!-- The hero's art (src/hero/hero.css), fetched before the CSS asks for it. -->
+  <!-- The hero's art (src/styles/parts/hero.css), fetched before the CSS asks for it. -->
   <link rel="preload" href="/assets/art/hero.avif" as="image" fetchpriority="high">
   <!--
     The boot script, inlined by the build (tooling/vite/inline-script.ts). It puts the classes the
     first paint depends on (theme, home page, platform) on <html>, so nothing flashes.
   -->
   <script data-inline="src/boot/no-flash.ts"></script>
-  <!-- All the CSS (src/main.css), inlined as one <style> by the build. -->
-  <link rel="stylesheet" href="/src/main.css">
+  <!-- All the CSS (src/styles/page.css), inlined as one <style> by the build. -->
+  <link rel="stylesheet" href="/src/styles/page.css">
   <!-- Analytics (Umami, self-hosted). -->
   <script
     defer
@@ -57,7 +57,7 @@
 <body>
   <!--
     The nav bar. The three #nav-edge-* wrappers are only for an iPhone Safari bug: they let the bar
-    hang from the bottom of the viewport instead of the top (nav/safari-fix.ts, nav/nav.css).
+    hang from the bottom of the viewport instead of the top (nav/safari-fix.ts, styles/parts/nav.css).
   -->
   <div id="nav-edge-outer">
     <div id="nav-edge-sticky">
@@ -66,7 +66,7 @@
           <div class="container">
             <!--
               The logo: white on the glass nav, in colour on the solid light one
-              (nav/nav.css).
+              (styles/parts/nav.css).
             -->
             <a class="site-nav__logo" href="/" aria-label="CommunityDragon RAW">
               <img class="logo-white" src="/assets/brand/logo-white.webp" width="30" height="30" alt="">
@@ -109,7 +109,7 @@
             <i class="site-nav__spacer"></i>
             <!--
               The nav search: it rises in as the hero search goes under the nav
-              (nav/mini-search.css).
+              (styles/parts/nav-search.css).
             -->
             <div id="nav-search">
               <label id="nav-search-box" class="mini-search glass-field">
@@ -156,7 +156,7 @@
   </div>
   <!--
     The nav's dropdown menus. One panel holds all three and morphs between them (nav/menus.ts,
-    nav/menus.css).
+    styles/parts/nav-menus.css).
   -->
   <div class="nav-menu" hidden>
     <div class="nav-menu__panel">
@@ -238,7 +238,7 @@
   </div>
   <!--
     Everything under the nav. A plain wrapper (display: contents), except with html.is-iphone-safari, where it
-    is the part of the page that scrolls (nav/nav.css).
+    is the part of the page that scrolls (styles/parts/nav.css).
   -->
   <div id="page-scroll">
     <!--

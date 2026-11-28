@@ -1,5 +1,5 @@
 // raw's patches: which folder names are patches, the order they are listed in, and the list of
-// them, fetched from raw's /json/ listing and cached in localStorage (lib/cache.ts).
+// them, fetched from raw's /json/ listing and cached in localStorage (cache.ts).
 import { HOUR_MS, readCache, writeCache } from './cache.ts'
 import { fetchJson, type Listing } from './net.ts'
 

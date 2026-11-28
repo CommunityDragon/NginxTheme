@@ -35,7 +35,7 @@ export function drawResults() {
   resetObservers()
   if (!state.answer!.pathCount) return
 
-  // The expected height of one row in px: 38 in search.css, more where paths wrap (the "Full path"
+  // The expected height of one row in px: 38 in styles/search.css, more where paths wrap (the "Full path"
   // view and phones). A block reserves this much per row while the browser skips it
   // (contain-intrinsic-size), so the scrollbar stays about right.
   const rowHeight = state.pathView === 'full' || matchMedia('(max-width:640px)').matches ? 52 : 38

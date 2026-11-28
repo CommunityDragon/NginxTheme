@@ -5,7 +5,7 @@
 // A mouse opens the menus on hover; clicks, touch and the keyboard work as well. On a phone the
 // projects button opens the full-screen sheet (phone-menu.ts) instead.
 //
-// The animation classes (nav/menus.css):
+// The animation classes (styles/parts/nav-menus.css):
 //   is-menu-first-open     on the positioner  } the first open grows out of the button
 //   is-menu-button-scale   on the panel       }
 //   is-menu-closing        on the panel         plays the panel closing

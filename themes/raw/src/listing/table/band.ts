@@ -4,7 +4,7 @@
 // switch, a sort or a filter brought on screen used to paint empty for a frame.
 //
 // The fix is to mark the rows within one screen of the view with the class "is-near-view" (always
-// laid out, see listing/table/grid.css). Which rows those are is worked out from their positions:
+// laid out, see styles/parts/listing-grid.css). Which rows those are is worked out from their positions:
 // - when the page scrolls, before the next frame is laid out;
 // - after a view switch, sort or filter, once the page has been laid out but before it is
 //   painted. For that, the code nudges the size of a small hidden marker element, and a

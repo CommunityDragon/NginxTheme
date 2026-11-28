@@ -1,5 +1,5 @@
 // Shows the page once the page code has made it. Until html.is-ready is set,
-// boot/reveal.css keeps the listing, its heading and the search scope hidden, so they
+// styles/states/reveal.css keeps the listing, its heading and the search scope hidden, so they
 // never show half made.
 import { rootElement } from '../lib/page.ts'
 
