@@ -4,7 +4,7 @@
 // averaged with the newest gap weighing 1, the one before DECAY, then DECAY², ...
 import "./home.css";
 import type { ComponentChildren } from "preact";
-import { useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { t, tn } from "../../core/i18n";
 import {
   type Ch,
@@ -394,7 +394,9 @@ function Feed({ g, l, wait }: { g: Digest; l: string; wait?: boolean }) {
         <time dateTime={new Date(x.ts).toISOString()}>
           {cap(ago(x.ts, l))}
           <small>
-            {date(x.ts, l, W)}, {clock(x.ts, l)}
+            <span>{date(x.ts, l, W)}</span>
+            <span class="cs">, </span>
+            <span>{clock(x.ts, l)}</span>
           </small>
         </time>
         <i class="nd" />
@@ -425,10 +427,36 @@ function Feed({ g, l, wait }: { g: Digest; l: string; wait?: boolean }) {
       </a>,
     );
   }
+  // a row's date and time share a line when every row's fit the column (--tc); when one does not
+  // (most dates in some languages, a long weekday and month in others), every row puts the time on
+  // a line of its own, so the column reads the same down the list
+  const tl = useRef<HTMLDivElement>(null);
+  const [t2, setT2] = useState(false);
+  useLayoutEffect(() => {
+    const e = tl.current;
+    if (!e) return;
+    const fit = () => {
+      if (!e.isConnected) return;
+      const tc = parseFloat(getComputedStyle(e).getPropertyValue("--tc"));
+      let m = Number.NEGATIVE_INFINITY;
+      for (const s of e.querySelectorAll("time small")) {
+        let w = 0;
+        for (const c of s.children) w += (c as HTMLElement).offsetWidth;
+        m = Math.max(m, w - tc);
+      }
+      // stacked rows measure a pixel or so apart from inline ones: without the margin a date that only just
+      // overflows would flip the layout back and forth on every render
+      setT2((t) => (t ? m > -2 : m > 0));
+    };
+    fit();
+    d.fonts?.ready.then(fit);
+  });
   return (
     <div>
       {top && <Spot x={top} l={l} pend={wait} />}
-      <div class="tl">{rows}</div>
+      <div class={t2 ? "tl t2" : "tl"} ref={tl}>
+        {rows}
+      </div>
       {all.some((x) => x.old) && (
         <button type="button" class="more" onClick={() => setMore(!more)}>
           {t(more ? "land.less" : "land.more")}

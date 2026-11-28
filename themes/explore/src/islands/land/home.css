@@ -26,10 +26,18 @@
 .ru .sp .st b{display:block;font-size:18px;color:#fff;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .ru .sp .go{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;background:#fff;color:#000;font-weight:650;font-size:13.5px;white-space:nowrap}
 /* the timeline: one rail through every row, a node in the game's colour */
-.ru .fi{position:relative;display:grid;grid-template-columns:110px 22px minmax(0,1fr) auto;gap:0 14px;align-items:start;padding:13px 10px;border-radius:12px}
+.ru{--tc:110px}
+.ru .fi{position:relative;display:grid;grid-template-columns:var(--tc) 22px minmax(0,1fr) auto;gap:0 14px;align-items:start;padding:13px 10px;border-radius:12px}
 .ru a.fi:hover{background:var(--hover)}
 .ru .fi time{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums;line-height:1.35}
 .ru .fi time small{display:block;color:var(--faint);font-size:11.5px}
+.ru .fi time small span{white-space:nowrap}
+/* .t2 (set by Feed): one row's date and time overflow the column, so every row stacks them; flex keeps
+   each part its own width so Feed can measure again, and the comma stays measurable while out of flow */
+@media (min-width:641px){
+  .ru .t2 .fi time small{display:flex;flex-direction:column;align-items:flex-start}
+  .ru .t2 .fi time small .cs{position:absolute;visibility:hidden;white-space:pre}
+}
 .ru .nd{position:relative;align-self:stretch;margin:-13px 0}
 .ru .nd::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1.5px;margin-left:-.75px;background:color-mix(in srgb,var(--fg) 10%,transparent)}
 .ru .nd::after{content:"";position:absolute;left:50%;top:17px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--gc);box-shadow:0 0 0 4px var(--bg),0 0 0 5.5px color-mix(in srgb,var(--gc) 45%,transparent)}
