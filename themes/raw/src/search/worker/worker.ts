@@ -1,6 +1,6 @@
 // The search worker. It owns the search indexes, so building and querying them never blocks the
 // page. The search dialog (search/dialog/worker-client.ts) starts it and talks to it with the messages in
-// search/worker/protocol.ts: 'load' and 'q' in, 'prog', 'state' and 'r' out.
+// search/worker/protocol.ts: 'load' and 'query' in, 'progress', 'status' and 'result' out.
 //
 // Where a patch's index comes from, fastest first: memory, then IndexedDB (instant), then a
 // download of /<patch>/cdragon/files.exported.txt, built while it streams in (about 1-5 s). A
@@ -65,28 +65,28 @@ async function downloadIndex(patch: string) {
   // The body is compressed in transit, so Content-Length is not the size that arrives. nginx's
   // weak ETag is "<mtime hex>-<size hex>", which carries the real size; failing that,
   // Content-Length is used when the body is not compressed, else the size is unknown (0).
-  const total =
+  const totalBytes =
     parseInt(/-([0-9a-f]+)"$/.exec(etag)?.[1] as string, 16) ||
     (!response.headers.get('content-encoding') && +response.headers.get('content-length')!) || // +null is 0
     0
 
   const indexBuilder = builder()
   const reader = response.body!.getReader()
-  let got = 0
+  let receivedBytes = 0
   let lastReport = 0
   for (;;) {
     const { done, value } = await reader.read()
     if (done) break
     indexBuilder.push(value)
-    got += value.length
+    receivedBytes += value.length
     // Report progress at most every 80 ms, not for every chunk.
     const now = performance.now()
     if (now - lastReport > 80) {
       lastReport = now
-      postToPage({ t: 'prog', patch, got, total })
+      postToPage({ type: 'progress', patch, receivedBytes, totalBytes })
     }
   }
-  postToPage({ t: 'state', patch, state: 'build' })
+  postToPage({ type: 'status', patch, status: 'build' })
   const stored = indexBuilder.finish()
   return { stored, etag }
 }
@@ -101,7 +101,7 @@ function keepLoaded(patch: string, index: Index) {
   loadedIndexes.set(patch, index)
   while (loadedIndexes.size > MEMORY_PATCH_LIMIT)
     loadedIndexes.delete(loadedIndexes.keys().next().value!)
-  postToPage({ t: 'state', patch, state: 'ready' })
+  postToPage({ type: 'status', patch, status: 'ready' })
   runNextQuery()
 }
 
@@ -157,7 +157,7 @@ function loadIndex(patch: string) {
     .catch(error => {
       const message = error.message || String(error)
       loadErrors.set(patch, message)
-      postToPage({ t: 'state', patch, state: 'error', msg: message })
+      postToPage({ type: 'status', patch, status: 'error', error: message })
       // A query waiting for this patch gets the error as its answer.
       if (nextQuery?.patch === patch) runNextQuery()
     })
@@ -167,7 +167,7 @@ function loadIndex(patch: string) {
 
 // Only the newest query matters: queries that arrive while one waits just replace `nextQuery`,
 // and the replaced ones are never computed.
-let nextQuery: Extract<ToWorker, { t: 'q' }> | null = null
+let nextQuery: Extract<ToWorker, { type: 'query' }> | null = null
 let runScheduled = false
 
 /**
@@ -185,17 +185,17 @@ function runNextQuery() {
   let result: QueryResult | PathQueryResult
   try {
     if (loadError) throw new Error(loadError)
-    result = pathQuery(index!, pending.q, pending.scope, pending.limit, pending.regex)
+    result = pathQuery(index!, pending.query, pending.scope, pending.limit, pending.regex)
   } catch (error) {
-    result = { total: 0, res: [], ms: 0, err: (error as Error).message }
+    result = { total: 0, paths: [], durationMs: 0, error: (error as Error).message }
   }
   // One string clones far faster than hundreds of thousands of small ones.
   postToPage({
-    t: 'r',
+    type: 'result',
     id: pending.id,
     ...result,
-    res: result.res.join('\n'),
-    n: result.res.length,
+    paths: result.paths.join('\n'),
+    pathCount: result.paths.length,
   })
 }
 
@@ -203,8 +203,8 @@ function runNextQuery() {
 // messages (one per key typed) collapses into a run of the newest one.
 // biome-ignore lint/suspicious/noGlobalAssign: the worker's message handler
 onmessage = ({ data: message }: MessageEvent<ToWorker>) => {
-  if (message.t === 'load') loadIndex(message.patch)
-  else if (message.t === 'q') {
+  if (message.type === 'load') loadIndex(message.patch)
+  else if (message.type === 'query') {
     nextQuery = message
     if (!runScheduled) {
       runScheduled = true

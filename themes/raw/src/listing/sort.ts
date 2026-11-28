@@ -8,15 +8,16 @@ import { markRowsAfterLayout } from './band.ts'
 import { updateHeaders } from './headers.ts'
 import { parentRow } from './read.ts'
 import { listingState } from './state.ts'
+import type { SortColumn, SortOrder } from './types.ts'
 
 /** Sorts the rows by a column ('N', 'S' or 'M') and order ('A' or 'D') and updates the page's links. */
-const sortBy = (column: string, order: string) => {
+const sortBy = (column: SortColumn, order: SortOrder) => {
   arrangeRows(column, order)
   // the list of shown rows is out of date now
-  listingState.vis = null
+  listingState.shownRows = null
   markRowsAfterLayout()
-  listingState.C = column
-  listingState.O = order
+  listingState.sortColumn = column
+  listingState.sortOrder = order
   updateHeaders()
 
   // put the sort into the address bar without adding a history entry
@@ -54,8 +55,8 @@ export function initSort() {
     )
       return
     event.preventDefault()
-    const column = (link.parentNode as HTMLElement).dataset.c!
+    const column = (link.parentNode as HTMLElement).dataset.column as SortColumn
     // clicking the sorted column reverses it, any other starts ascending
-    sortBy(column, column === listingState.C && listingState.O === 'A' ? 'D' : 'A')
+    sortBy(column, column === listingState.sortColumn && listingState.sortOrder === 'A' ? 'D' : 'A')
   }
 }

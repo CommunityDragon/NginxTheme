@@ -19,11 +19,11 @@ import { resetObservers } from './observe.ts'
  */
 export function clearSearch(clearFields = true) {
   // Cancel the query waiting to be sent, and make the one already sent (if any) stale.
-  clearTimeout(state.timer)
-  state.seq++
-  state.sent = ''
-  state.pend = false
-  state.drawn = 1
+  clearTimeout(state.debounceTimer)
+  state.queryId++
+  state.lastRequestKey = ''
+  state.isAnswerPending = false
+  state.drawnFraction = 1
   mainElement.classList.remove('is-search-pending')
 
   if (clearFields) heroInput.value = navInput.value = ''
@@ -35,17 +35,17 @@ export function clearSearch(clearFields = true) {
   }
 
   // Stop the results card's slide-in, if it is still running.
-  clearTimeout(state.inT)
-  state.inT = 0
+  clearTimeout(state.slideInTimer)
+  state.slideInTimer = 0
   resultsCard.classList.remove('is-entering')
 
   // The hero field's clear button (#hero-search-clear) only shows while there is text to clear.
   $('#hero-search-clear').hidden = !heroInput.value
 
   // Forget the results, stop a draw in progress, and empty the results card.
-  state.res = null
-  state.all = ''
-  state.job++
+  state.answer = null
+  state.showAllKey = ''
+  state.drawId++
   resetObservers()
   resultsCard.hidden = true
   resultsCard.innerHTML = ''
@@ -71,25 +71,26 @@ export function updateStatus() {
   const progress: PatchProgress | { phase?: never } = patchProgress[state.patch] || {}
   const toMegabytes = (bytes: number) => (bytes / 1e6).toFixed(0)
 
-  const isDownloading = progress.phase === 'dl'
+  const isDownloading = progress.phase === 'download'
   // Indexing, or waiting for an answer: the bar sweeps, since there is no amount to show.
-  const isSweeping = !isDownloading && (progress.phase === 'build' || (state.pend && !!queryText()))
-  const isBusy = isDownloading || isSweeping || state.drawn < 1
+  const isSweeping =
+    !isDownloading && (progress.phase === 'build' || (state.isAnswerPending && !!queryText()))
+  const isBusy = isDownloading || isSweeping || state.drawnFraction < 1
 
   // How full the bar is, from 0 to 1. A download of unknown size shows a sliver (0.04).
   const fraction = isDownloading
-    ? progress.total
-      ? Math.max(0.04, progress.got / progress.total)
+    ? progress.totalBytes
+      ? Math.max(0.04, progress.receivedBytes / progress.totalBytes)
       : 0.04
     : isSweeping
       ? 1
-      : state.drawn
+      : state.drawnFraction
 
-  // What the bar shows: 'd' the download, 's' a sweep, 'r' the drawing of the results.
-  const mode = isDownloading ? 'd' : isSweeping ? 's' : isBusy ? 'r' : ''
+  // What the bar shows: the download, a sweep, or the drawing of the results.
+  const mode = isDownloading ? 'download' : isSweeping ? 'sweep' : isBusy ? 'draw' : ''
 
   for (const bar of $$('.search-progress')) {
-    if (isBusy && bar.dataset.m !== mode) {
+    if (isBusy && bar.dataset.mode !== mode) {
       // A new kind of progress starts where it is, rather than sliding over from the last one:
       // jump there with the transition off, force a layout (offsetWidth) so the jump is applied,
       // then turn the transition back on.
@@ -99,13 +100,13 @@ export function updateStatus() {
       bar.style.transition = ''
     } else if (isBusy) bar.style.transform = `scaleX(${fraction})`
 
-    bar.dataset.m = mode
+    bar.dataset.mode = mode
     bar.classList.toggle('is-busy', isBusy)
     bar.classList.toggle('is-sweeping', isSweeping)
   }
 
   const statusText = isDownloading
-    ? `${toMegabytes(progress.got)}${progress.total ? ` / ${toMegabytes(progress.total)}` : ''} MB`
+    ? `${toMegabytes(progress.receivedBytes)}${progress.totalBytes ? ` / ${toMegabytes(progress.totalBytes)}` : ''} MB`
     : progress.phase === 'build'
       ? 'Indexing…'
       : ''

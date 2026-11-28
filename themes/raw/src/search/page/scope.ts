@@ -35,17 +35,17 @@ export function initScope(context: SearchContext) {
   // On home and at the top of a patch there is no folder to narrow the search to: "Current
   // folder" would search the whole patch, the same as "Global", so the scope pills are hidden.
   if (context.dir)
-    $('.search-scope [data-s=l]').title =
+    $('.search-scope [data-scope=folder]').title =
       `${context.patch}/${context.dir}/ and its subfolders (Alt L)`
   else
     for (const group of document.querySelectorAll<HTMLElement>('.search-scope')) group.hidden = true
 
   // The page comes with pills for "latest" and "pbe" (index.html). On any other patch, add a pill
   // for it. Then mark this page's patch as selected.
-  if (!$(`.search-patch [data-p="${context.patch}"]`))
+  if (!$(`.search-patch [data-patch="${context.patch}"]`))
     $('.search-patch').insertAdjacentHTML(
       'beforeend',
-      `<button type="button" data-p="${context.patch}">${context.patch}</button>`,
+      `<button type="button" data-patch="${context.patch}">${context.patch}</button>`,
     )
-  $(`.search-patch [data-p="${context.patch}"]`).classList.add('is-selected')
+  $(`.search-patch [data-patch="${context.patch}"]`).classList.add('is-selected')
 }

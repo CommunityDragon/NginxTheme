@@ -19,13 +19,13 @@ const CODE_FILE =
  * @param name decoded file or folder name; folder names end in "/"
  * @param url the entry's absolute, URL-encoded address
  * @param showFullSize the image is small enough for the grid view to show it at full size, so the
- *   full-size URL is kept in data-f for the grid to swap in
+ *   full-size URL is kept in data-full-src for the grid to swap in
  */
 export function iconHtml(name: string, url: string, showFullSize?: boolean) {
   if (name.endsWith('/')) return '<i class="file-icon file-icon-folder"></i>'
 
   if (THUMBNAIL_FILE.test(name))
-    return `<img class="file-icon" loading="lazy" decoding="async" alt="" src="/t${escapeHtml(url)}"${showFullSize ? ` data-f="${escapeHtml(url)}"` : ''}>`
+    return `<img class="file-icon" loading="lazy" decoding="async" alt="" src="/t${escapeHtml(url)}"${showFullSize ? ` data-full-src="${escapeHtml(url)}"` : ''}>`
 
   // Any other file: a mask icon whose class picks the glyph.
   return `<i class="file-icon ${IMAGE_FILE.test(name) ? 'file-icon-image' : AUDIO_FILE.test(name) ? 'file-icon-audio' : CODE_FILE.test(name) ? 'file-icon-code' : 'file-icon-file'}"></i>`

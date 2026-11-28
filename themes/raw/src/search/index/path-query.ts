@@ -33,7 +33,7 @@ export function pathQuery(
     itemName,
   } = index
   const scopeFolder = scope ? findFolder(folderPaths, scope) : 0
-  const result: PathQueryResult = { total: 0, res: [], ms: 0, capped: false }
+  const result: PathQueryResult = { total: 0, paths: [], durationMs: 0, capped: false }
   queryText = queryText.trim()
   if (scopeFolder < 0 || !queryText) return result
 
@@ -48,15 +48,16 @@ export function pathQuery(
     (folderPrefix[itemParent[item]] ??= itemParent[item]
       ? `${folderPaths[itemParent[item]].slice(1)}/`
       : '') + nameText(itemName[item])
-  const keepPath = (item: number) => result.res.length < limit && result.res.push(fullPath(item))
-  const finish = () => ((result.ms = performance.now() - startTime), result)
+  const keepPath = (item: number) =>
+    result.paths.length < limit && result.paths.push(fullPath(item))
+  const finish = () => ((result.durationMs = performance.now() - startTime), result)
 
   if (regex) {
     let expression: RegExp
     try {
       expression = new RegExp(queryText, 'i')
     } catch (error) {
-      return ((result.err = (error as Error).message), finish())
+      return ((result.error = (error as Error).message), finish())
     }
     for (let item = firstFile; item < endFile; item++) {
       if (!expression.test(fullPath(item))) continue

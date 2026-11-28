@@ -2,6 +2,7 @@
 // new tab, a reload or a shared link lists the same order. A plain click sorts the rows that are
 // already on the page instead (see sort.ts). Called by initListing (index.ts) first of all.
 import { listingState } from './state.ts'
+import type { SortColumn, SortOrder } from './types.ts'
 
 /**
  * The query string the page was loaded with. The home page checks it for a sort (initHome), and
@@ -10,29 +11,32 @@ import { listingState } from './state.ts'
 export let pageQuery: URLSearchParams
 
 /**
- * Brings the headers in line with the current sort (listingState.C and listingState.O): every
+ * Brings the headers in line with the current sort (listingState.sortColumn and listingState.sortOrder): every
  * link points at the order a click would switch to, the arrow shows on the sorted column, and
  * aria-sort tells assistive technology. It updates the existing elements in place, so the header
  * that was just clicked keeps keyboard focus.
  */
 export const updateHeaders = () => {
   for (const headerCell of listingState.table.tHead!.rows[0].cells) {
-    const isSorted = headerCell.dataset.c === listingState.C
+    const isSorted = headerCell.dataset.column === listingState.sortColumn
 
     // A click on the sorted column reverses it; a click on any other column starts ascending.
     ;(headerCell.firstChild as Element).setAttribute(
       'href',
-      `?C=${headerCell.dataset.c}&O=${isSorted && listingState.O === 'A' ? 'D' : 'A'}`,
+      `?C=${headerCell.dataset.column}&O=${isSorted && listingState.sortOrder === 'A' ? 'D' : 'A'}`,
     )
 
     // The arrow lives in the link's trailing <span>.
     headerCell.firstChild!.lastChild!.textContent = isSorted
-      ? listingState.O === 'A'
+      ? listingState.sortOrder === 'A'
         ? '↑'
         : '↓'
       : ''
     if (isSorted)
-      headerCell.setAttribute('aria-sort', listingState.O === 'A' ? 'ascending' : 'descending')
+      headerCell.setAttribute(
+        'aria-sort',
+        listingState.sortOrder === 'A' ? 'ascending' : 'descending',
+      )
     else headerCell.removeAttribute('aria-sort')
   }
 }
@@ -40,8 +44,8 @@ export const updateHeaders = () => {
 /** Writes the header row, with the sort the URL names (or nginx's default: by name, ascending). */
 export function initHeaders() {
   pageQuery = new URLSearchParams(location.search)
-  listingState.C = pageQuery.get('C') || 'N'
-  listingState.O = pageQuery.get('O') || 'A'
+  listingState.sortColumn = (pageQuery.get('C') || 'N') as SortColumn
+  listingState.sortOrder = (pageQuery.get('O') || 'A') as SortOrder
 
   // One header per column: [sort column letter, label]. The empty span holds the sort arrow.
   listingState.table.tHead!.innerHTML = `<tr>${[
@@ -51,7 +55,7 @@ export function initHeaders() {
   ]
     .map(
       ([column, label]) =>
-        `<th data-c="${column}"><a>${label}<span aria-hidden="true"></span></a></th>`,
+        `<th data-column="${column}"><a>${label}<span aria-hidden="true"></span></a></th>`,
     )
     .join('')}</tr>`
   updateHeaders()

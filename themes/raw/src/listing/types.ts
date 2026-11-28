@@ -15,3 +15,12 @@ export type Row = Omit<HTMLTableRowElement, 'cells'> & { cells: HTMLCollectionOf
  * size in bytes, and the modified time in epoch milliseconds (0 when the row has no time).
  */
 export type Key = [number, string, number, number]
+
+/** The listing's two views. */
+export type ListingView = 'list' | 'grid'
+
+/** A sort column, as fancyindex names it in the URL (?C=): name, size or modified. */
+export type SortColumn = 'N' | 'S' | 'M'
+
+/** A sort order, as fancyindex names it in the URL (?O=): ascending or descending. */
+export type SortOrder = 'A' | 'D'

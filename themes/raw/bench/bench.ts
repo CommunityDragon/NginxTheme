@@ -48,7 +48,7 @@ function bench(
     for (let i = 1; i < timedRuns; i++) result = run(queryText, scope, regex)
     const ms = (performance.now() - startTime) / timedRuns
     console.log(
-      `${ms.toFixed(2).padStart(8)} ms  ${String(result.total).padStart(7)}  ${JSON.stringify(queryText)} ${scope}${regex ? ' (re)' : ''}  -> ${result.res.slice(0, 3).join(' | ')}`,
+      `${ms.toFixed(2).padStart(8)} ms  ${String(result.total).padStart(7)}  ${JSON.stringify(queryText)} ${scope}${regex ? ' (re)' : ''}  -> ${result.paths.slice(0, 3).join(' | ')}`,
     )
   }
 }

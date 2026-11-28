@@ -7,14 +7,14 @@ import { markRowsAfterLayout } from './band.ts'
 import { enhanceRows, listedRows, loadFullImage } from './enhance.ts'
 import { fileCount, imageCount, tableBody } from './read.ts'
 import { listingState } from './state.ts'
-import type { Row } from './types.ts'
+import type { ListingView, Row } from './types.ts'
 
 /** The list / grid switch (#listing-view-switch). Set by initView. */
 export let viewSwitch: HTMLElement
 
 /** Makes every thumbnail that has a full-size image show it (the grid view does this). */
 const loadAllFullImages = () => {
-  for (const image of listingState.table.querySelectorAll<HTMLImageElement>('img[data-f]'))
+  for (const image of listingState.table.querySelectorAll<HTMLImageElement>('img[data-full-src]'))
     loadFullImage(image)
 }
 
@@ -44,7 +44,7 @@ const setTileHeight = (height: number) =>
 export const measureTileHeight = () => {
   // Only the grid needs a measuring tile, and not on the home page (there are only tiles there).
   const tileRow =
-    (listingState.grid &&
+    (listingState.isGrid &&
       pathSegments.length &&
       (listingState.rows.find(
         row => !row.hidden && !/\/(\?|$)/.test(row.cells[0].firstChild.getAttribute('href')!),
@@ -65,18 +65,20 @@ export const measureTileHeight = () => {
   tileHeightObserver.observe(tileRow)
 }
 
-/** Shows the list (viewName 'l') or the grid ('g'). */
-export const showView = (viewName: string) => {
-  listingState.grid = viewName === 'g'
-  listingState.table.classList.toggle('is-grid', listingState.grid)
+/** Shows the list or the grid. */
+export const showView = (viewName: ListingView) => {
+  listingState.isGrid = viewName === 'grid'
+  listingState.table.classList.toggle('is-grid', listingState.isGrid)
 
   // highlight the switch's active button
-  for (const button of viewSwitch.children as HTMLCollectionOf<HTMLElement>)
-    button.classList.toggle('is-selected', button.dataset.v === viewName),
-      button.setAttribute('aria-pressed', button.dataset.v === viewName)
+  for (const button of viewSwitch.children as HTMLCollectionOf<HTMLElement>) {
+    const isActive = button.dataset.view === viewName
+    button.classList.toggle('is-selected', isActive)
+    button.setAttribute('aria-pressed', isActive)
+  }
 
   measureTileHeight()
-  if (listingState.grid) loadAllFullImages()
+  if (listingState.isGrid) loadAllFullImages()
 }
 
 // The observer first reports after a layout in which the rows still have a guessed height, and
@@ -105,18 +107,20 @@ export function initView() {
   )
 
   // The home page is always tiles (it has no filter or view switch, see .home #listing-tools in
-  // styles/listing/home.css). Otherwise: the saved choice, or the grid when there are at least 8 images
-  // and they make up at least 60% of the files.
-  showView(
-    !pathSegments.length
-      ? 'g'
-      : sessionStorage[`v:${pagePath}`] ||
-          (imageCount >= 8 && imageCount >= fileCount * 0.6 ? 'g' : 'l'),
-  )
+  // styles/listing/home.css). Otherwise: the choice made earlier this session, or the grid when
+  // there are at least 8 images and they make up at least 60% of the files.
+  const savedView = sessionStorage[`v:${pagePath}`]
+  const isMostlyImages = imageCount >= 8 && imageCount >= fileCount * 0.6
+  let viewName: ListingView = isMostlyImages ? 'grid' : 'list'
+  if (!pathSegments.length) viewName = 'grid'
+  else if (savedView === 'list' || savedView === 'grid') viewName = savedView
+  showView(viewName)
   measureNow()
 
   viewSwitch.onclick = event => {
-    const viewName = (event.target as Element).closest('button')?.dataset.v
+    const viewName = (event.target as Element).closest('button')?.dataset.view as
+      | ListingView
+      | undefined
     if (!viewName) return
 
     // Remember the choice for this folder for the rest of the session (read above, on the next page).

@@ -4,7 +4,7 @@
 // back to the folder. When there is nothing to list, the card shows a single message instead of
 // rows. results.ts decides which of these to show for each answer.
 import { $ } from '../../lib/dom.ts'
-import { CLOSE_ICON, RESULT_LIMITS, SLIDERS_ICON, VIEWS } from './constants.ts'
+import { CLOSE_ICON, PATH_VIEWS, RESULT_LIMITS, SLIDERS_ICON } from './constants.ts'
 import { state } from './state.ts'
 import { mainElement, navInput, navSearch, resultsCard } from './elements.ts'
 import { newResultList } from './draw.ts'
@@ -23,8 +23,8 @@ export function showResultsHeader(html: string, kind = '') {
   const isFirstShow = resultsCard.hidden
   if (isFirstShow) {
     resultsCard.classList.add('is-entering')
-    clearTimeout(state.inT)
-    state.inT = setTimeout(() => resultsCard.classList.remove('is-entering'), 250)
+    clearTimeout(state.slideInTimer)
+    state.slideInTimer = setTimeout(() => resultsCard.classList.remove('is-entering'), 250)
   }
   mainElement.classList.add('is-showing-results')
   document.documentElement.classList.add('is-search-active')
@@ -76,16 +76,16 @@ export function showResultsHeader(html: string, kind = '') {
  */
 export function showEmptyMessage(message: string, detail = '', isError = false) {
   // Stop a draw in progress, and mark the drawing as done for the progress bar.
-  state.job++
-  state.drawn = 1
+  state.drawId++
+  state.drawnFraction = 1
   resetObservers()
-  newResultList(`result-list ne${isError ? ' result-list-error' : ''}`).innerHTML =
+  newResultList(isError ? 'result-list result-list-error' : 'result-list').innerHTML =
     `<div class="result-empty"><p>${message}</p>${detail && `<p>${detail}</p>`}</div>`
 }
 
 /**
  * Builds the Display menu's items the first time, and marks the ones currently chosen: how paths
- * read (VIEWS) and how many results to draw (RESULT_LIMITS).
+ * read (PATH_VIEWS) and how many results to draw (RESULT_LIMITS).
  */
 export function updateDisplayMenu() {
   const menuElement = $('#search-display .dropdown') as HTMLElement | null
@@ -101,20 +101,28 @@ export function updateDisplayMenu() {
 
     menuElement.innerHTML =
       '<p id="search-display-paths-heading" aria-hidden="true">Paths</p><div role="group" aria-labelledby="search-display-paths-heading">' +
-      menuItem('data-v="s"', VIEWS.s, 'Name first, its folder dimmed on the right') +
-      menuItem('data-v="f"', VIEWS.f, 'The whole path, never cut off') +
-      menuItem('data-v="g"', VIEWS.g, 'A heading per folder, its files below') +
+      menuItem(
+        'data-path-view="name"',
+        PATH_VIEWS.name,
+        'Name first, its folder dimmed on the right',
+      ) +
+      menuItem('data-path-view="full"', PATH_VIEWS.full, 'The whole path, never cut off') +
+      menuItem(
+        'data-path-view="grouped"',
+        PATH_VIEWS.grouped,
+        'A heading per folder, its files below',
+      ) +
       '</div><p id="search-display-results-heading" aria-hidden="true">Results</p><div role="group" aria-labelledby="search-display-results-heading">' +
       RESULT_LIMITS.map(limit =>
-        menuItem(`data-n="${limit}"`, `Up to ${limit.toLocaleString()}`),
+        menuItem(`data-limit="${limit}"`, `Up to ${limit.toLocaleString()}`),
       ).join('') +
       '</div><p class="display-menu-note" id="search-display-note">More than that? Use “Show all” above the results, each time.</p>'
   }
 
-  for (const item of menuElement.querySelectorAll<HTMLElement>('[data-v],[data-n]')) {
-    const isChosen = item.dataset.v
-      ? item.dataset.v === state.view
-      : +item.dataset.n! === state.limit
+  for (const item of menuElement.querySelectorAll<HTMLElement>('[data-path-view],[data-limit]')) {
+    const isChosen = item.dataset.pathView
+      ? item.dataset.pathView === state.pathView
+      : +item.dataset.limit! === state.resultLimit
     item.classList.toggle('is-selected', isChosen)
     item.setAttribute('aria-checked', isChosen)
   }

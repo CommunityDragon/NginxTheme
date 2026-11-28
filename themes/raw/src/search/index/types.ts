@@ -4,8 +4,9 @@
 // IndexedDB: database `raw-search`, version 1, with one object store `s`. Key `m` holds the
 // IndexMeta of every stored patch, and key `d:<patch>` holds that patch's Built index.
 //
-// The field names below are the stored format, so they must not change (raise FORMAT in
-// search/index/format.ts when their meaning does).
+// The field names of Built and IndexMeta are the stored format, so they must not change (raise
+// FORMAT in search/index/format.ts when their meaning does). Index and the query results are
+// never stored.
 //
 // Numbering used throughout:
 //  - Folder ids 0 .. nDirs - 1, in sorted path order; folder 0 is the patch root.
@@ -74,27 +75,30 @@ export interface Built {
 export interface Index extends Omit<Built, 'dirs'> {
   /** dirs: the folder paths by folder id ('' for the root, then '/game', ...) */
   dirs: string[]
-  /** stamp: name id -> the query generation (gen) that last handled it, so query() counts each name once */
+  /**
+   * stamp: name id -> the generation of the query that last handled it, so query() counts each
+   * name once
+   */
   stamp: Uint32Array
-  /** gen: the generation number of the latest query(); raised by one per query */
-  gen: number
+  /** The generation number of the latest query(); raised by one per query. */
+  generation: number
 }
 
 /** What query() returns: the matching paths, best first, up to its limit. */
 export interface QueryResult {
-  /** total: how many items matched, which can be more than `res` holds */
+  /** How many items matched, which can be more than `paths` holds. */
   total: number
-  /** res: the matching paths relative to the patch, without a leading "/" (folders end with "/") */
-  res: string[]
-  /** ms: how long the query took, in milliseconds */
-  ms: number
-  /** err: the regular expression doesn't compile, or the index failed to load */
-  err?: string
+  /** The matching paths relative to the patch, without a leading "/" (folders end with "/"). */
+  paths: string[]
+  /** How long the query took, in milliseconds. */
+  durationMs: number
+  /** Set when the regular expression doesn't compile, or the index failed to load. */
+  error?: string
 }
 
 /** What pathQuery() returns: the matching file paths, in tree order. */
 export interface PathQueryResult extends QueryResult {
-  /** capped: true when `total` stopped counting at the limit (regular expressions only) */
+  /** True when `total` stopped counting at the limit (regular expressions only). */
   capped: boolean
 }
 

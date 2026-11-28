@@ -8,5 +8,10 @@ import type { Built, Index } from './types.ts'
  */
 export function open(stored: Built): Index {
   const nameCount = stored.nameOff.length - 1
-  return { ...stored, dirs: stored.dirs.split('\n'), stamp: new Uint32Array(nameCount), gen: 0 }
+  return {
+    ...stored,
+    dirs: stored.dirs.split('\n'),
+    stamp: new Uint32Array(nameCount),
+    generation: 0,
+  }
 }

@@ -134,7 +134,7 @@ export function builder() {
       // Step 2: number the items. Items 0 .. folderCount - 1 are the folders in sorted order, and
       // the files follow, grouped by folder in that same order. Every item gets its parent folder
       // and its name id; the root has no name, marked 0xffffffff.
-      const fileCount = fileFolders.n
+      const fileCount = fileFolders.length
       const itemCount = folderCount + fileCount
       const itemParent = new Uint32Array(itemCount)
       const itemName = new Uint32Array(itemCount)
@@ -160,8 +160,8 @@ export function builder() {
       // Counting sort of the files by their folder's new id. fileStart[folder + 1] first counts the
       // files in each folder; the running sum then turns it into each folder's first file.
       const fileStart = new Uint32Array(folderCount + 1)
-      const fileFolderIds = fileFolders.a
-      const fileNameIds = fileNames.a
+      const fileFolderIds = fileFolders.array
+      const fileNameIds = fileNames.array
       for (let file = 0; file < fileCount; file++) fileStart[oldToSorted[fileFolderIds[file]] + 1]++
       for (let folder = 0; folder < folderCount; folder++)
         fileStart[folder + 1] += fileStart[folder]
@@ -193,11 +193,11 @@ export function builder() {
       // lastNameOfToken[token]: the name the token was last recorded for, plus one (0 = never), so a
       // token that occurs twice in one name is recorded once.
       const lastNameOfToken = new Uint32List(1 << 17)
-      const namesBuffer = names.buf
+      const namesBuffer = names.bytes
       let nameIndex = 0
       let tokenStart = -1
       let tokenHash = 0
-      for (let i = 0; i < names.len; i++) {
+      for (let i = 0; i < names.byteLength; i++) {
         const byte = namesBuffer[i]
         if (isTokenByte[byte]) {
           if (tokenStart < 0) {
@@ -210,9 +210,9 @@ export function builder() {
         // Any other byte ends the token in progress, if there is one.
         if (tokenStart >= 0) {
           const token = tokens.id(namesBuffer, tokenStart, i, tokenHash >>> 0)
-          if (token >= lastNameOfToken.n) lastNameOfToken.push(0) // a new token is the next id
-          if (lastNameOfToken.a[token] !== nameIndex + 1) {
-            lastNameOfToken.a[token] = nameIndex + 1
+          if (token >= lastNameOfToken.length) lastNameOfToken.push(0) // a new token is the next id
+          if (lastNameOfToken.array[token] !== nameIndex + 1) {
+            lastNameOfToken.array[token] = nameIndex + 1
             pairTokens.push(token)
             pairNames.push(nameIndex)
           }
@@ -225,20 +225,20 @@ export function builder() {
       // postStart[token + 1]) are the names containing the token, in increasing name id.
       const tokenCount = tokens.count
       const postStart = new Uint32Array(tokenCount + 1)
-      for (let j = 0; j < pairTokens.n; j++) postStart[pairTokens.a[j] + 1]++
+      for (let j = 0; j < pairTokens.length; j++) postStart[pairTokens.array[j] + 1]++
       for (let token = 0; token < tokenCount; token++) postStart[token + 1] += postStart[token]
       const nextPostingSlot = postStart.slice(0, tokenCount)
-      const post = new Uint32Array(pairTokens.n)
-      for (let j = 0; j < pairTokens.n; j++)
-        post[nextPostingSlot[pairTokens.a[j]]++] = pairNames.a[j]
+      const post = new Uint32Array(pairTokens.length)
+      for (let j = 0; j < pairTokens.length; j++)
+        post[nextPostingSlot[pairTokens.array[j]]++] = pairNames.array[j]
 
       return {
         v: FORMAT,
         dirs: sortedPaths.join('\n'),
         names: names.text(),
-        nameOff: names.off.done(),
+        nameOff: names.offsets.done(),
         dict: tokens.text(),
-        tokOff: tokens.off.done(),
+        tokOff: tokens.offsets.done(),
         postStart,
         post,
         nDirs: folderCount,

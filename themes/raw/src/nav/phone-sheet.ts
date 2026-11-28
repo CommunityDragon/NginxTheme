@@ -64,7 +64,7 @@ export function initPhoneSheet() {
     const footer = document.createElement('div')
     footer.className = 'phone-menu-footer'
     footer.innerHTML =
-      `<div class="phone-menu-theme" role="group" aria-label="Theme"><button type="button" data-t="l">${$('#nav-theme-toggle .theme-icon-sun').outerHTML}Light</button><button type="button" data-t="d">${$('#nav-theme-toggle .theme-icon-moon').outerHTML}Dark</button></div>` +
+      `<div class="phone-menu-theme" role="group" aria-label="Theme"><button type="button" data-theme="light">${$('#nav-theme-toggle .theme-icon-sun').outerHTML}Light</button><button type="button" data-theme="dark">${$('#nav-theme-toggle .theme-icon-moon').outerHTML}Dark</button></div>` +
       `<a class="support-button" href="${supportLink.href}" target="_blank" rel="noopener">${supportLink.querySelector('svg')!.outerHTML}Support us</a>`
 
     // Search sits first: the phone nav has no search button of its own (the bar never reshuffles).
@@ -100,7 +100,7 @@ export function initPhoneSheet() {
       themeButtons.forEach(button =>
         button.setAttribute(
           'aria-pressed',
-          String((button.dataset.t === 'd') === rootElement.classList.contains('dark')),
+          String((button.dataset.theme === 'dark') === rootElement.classList.contains('dark')),
         ),
       )
 
@@ -119,7 +119,7 @@ export function initPhoneSheet() {
     sheet.querySelector<HTMLElement>('.phone-menu-theme')!.onclick = event => {
       const button = (event.target as Element).closest('button')
       if (button && button.getAttribute('aria-pressed') === 'false')
-        setTheme(button.dataset.t === 'd'), markTheme()
+        setTheme(button.dataset.theme === 'dark'), markTheme()
     }
 
     const copyButton = sheet.querySelector<HTMLElement>('.phone-menu-copy-url')!

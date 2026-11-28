@@ -17,29 +17,29 @@ export const hashBackwards = (source: Uint8Array, start: number, end: number) =>
   return hash >>> 0
 }
 
-/** Interns byte strings: each distinct one gets the next id and is stored '\n'-terminated in buf. */
+/** Interns byte strings: each distinct one gets the next id and is stored '\n'-terminated in `bytes`. */
 export class Interner {
-  /** slots: the hash table; 0 is an empty slot, otherwise the id of the string there plus one */
+  /** The hash table: 0 is an empty slot, otherwise the id of the string there plus one. */
   declare slots: Int32Array
-  /** hash: id -> the hash the string was interned with, so lookups and growing skip rehashing */
-  declare hash: Uint32List
-  /** off: id -> start of the string in buf; off[id + 1] - 1 is its end (the '\n' after it) */
-  declare off: Uint32List
-  /** buf: every string so far, each followed by '\n' (only the first `len` bytes are in use) */
-  declare buf: Uint8Array
-  /** len: how many bytes of buf are in use */
-  declare len: number
-  /** count: how many distinct strings there are, which is also the next id */
+  /** id -> the hash the string was interned with, so lookups and growing skip rehashing. */
+  declare hashes: Uint32List
+  /** id -> where the string starts in `bytes`; offsets[id + 1] - 1 is its end (the '\n' after it). */
+  declare offsets: Uint32List
+  /** Every string so far, each followed by '\n'. Only the first byteLength bytes are in use. */
+  declare bytes: Uint8Array
+  /** How many bytes of `bytes` are in use. */
+  declare byteLength: number
+  /** How many distinct strings there are, which is also the next id. */
   declare count: number
 
   /** The hash table starts with 2^`tableBits` slots and doubles whenever it is half full. */
   constructor(tableBits: number) {
     this.slots = new Int32Array(1 << tableBits)
-    this.hash = new Uint32List()
-    this.off = new Uint32List()
-    this.off.push(0)
-    this.buf = new Uint8Array(1 << 20)
-    this.len = 0
+    this.hashes = new Uint32List()
+    this.offsets = new Uint32List()
+    this.offsets.push(0)
+    this.bytes = new Uint8Array(1 << 20)
+    this.byteLength = 0
     this.count = 0
   }
 
@@ -48,9 +48,9 @@ export class Interner {
    * FNV-1a hash of those bytes, as hashBackwards() computes it.
    */
   id(source: Uint8Array, start: number, end: number, hash: number): number {
-    const { slots, buf } = this
-    const offsets = this.off.a
-    const hashes = this.hash.a
+    const { slots, bytes } = this
+    const offsets = this.offsets.array
+    const hashes = this.hashes.array
     const mask = slots.length - 1
     let slot = hash & mask
 
@@ -62,24 +62,24 @@ export class Interner {
       const candidateStart = offsets[candidate]
       if (offsets[candidate + 1] - 1 - candidateStart !== end - start) continue
       let i = 0
-      while (i < end - start && buf[candidateStart + i] === source[start + i]) i++
+      while (i < end - start && bytes[candidateStart + i] === source[start + i]) i++
       if (i === end - start) return candidate
     }
 
     // Not found: the empty slot the probe stopped at takes the new string.
     const newId = this.count++
     slots[slot] = newId + 1
-    this.hash.push(hash)
-    const newLength = this.len + (end - start) + 1
-    if (newLength > this.buf.length) {
-      const grownBuffer = new Uint8Array(Math.max(newLength, this.buf.length * 2))
-      grownBuffer.set(this.buf)
-      this.buf = grownBuffer
+    this.hashes.push(hash)
+    const newLength = this.byteLength + (end - start) + 1
+    if (newLength > this.bytes.length) {
+      const grownBuffer = new Uint8Array(Math.max(newLength, this.bytes.length * 2))
+      grownBuffer.set(this.bytes)
+      this.bytes = grownBuffer
     }
-    this.buf.set(source.subarray(start, end), this.len)
-    this.buf[newLength - 1] = 10 // '\n' ends every string
-    this.len = newLength
-    this.off.push(newLength)
+    this.bytes.set(source.subarray(start, end), this.byteLength)
+    this.bytes[newLength - 1] = 10 // '\n' ends every string
+    this.byteLength = newLength
+    this.offsets.push(newLength)
 
     // Keep the table at most half full, so probe runs stay short.
     if (this.count * 2 > slots.length) this.grow()
@@ -90,7 +90,7 @@ export class Interner {
   grow() {
     const slots = new Int32Array(this.slots.length * 2)
     const mask = slots.length - 1
-    const hashes = this.hash.a
+    const hashes = this.hashes.array
     for (let id = 0; id < this.count; id++) {
       let slot = hashes[id] & mask
       while (slots[slot]) slot = (slot + 1) & mask
@@ -101,6 +101,6 @@ export class Interner {
 
   /** Every interned string, each followed by '\n', as one string. */
   text() {
-    return latin1Decoder.decode(this.buf.subarray(0, this.len))
+    return latin1Decoder.decode(this.bytes.subarray(0, this.byteLength))
   }
 }

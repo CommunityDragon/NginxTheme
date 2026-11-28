@@ -5,7 +5,7 @@ import { pathSegments } from '../lib/context.ts'
 import { parseSize, parseNginxTime } from '../lib/format.ts'
 import { rowNames, tableBody } from './read.ts'
 import { listingState } from './state.ts'
-import type { Key, Row } from './types.ts'
+import type { Key, Row, SortColumn, SortOrder } from './types.ts'
 
 /**
  * Each row's sort key. The first arrangeRows call makes it, and sort.ts reads it afterwards to
@@ -24,7 +24,7 @@ const compareValues = (left: string | number, right: string | number) =>
  * @param column 'N' (name), 'S' (size) or 'M' (modified)
  * @param order 'A' (ascending) or 'D' (descending)
  */
-export const arrangeRows = (column: string, order: string) => {
+export const arrangeRows = (column: SortColumn, order: SortOrder) => {
   // The first call builds each row's key [folder, name, bytes, time] from the cells as nginx wrote
   // them. Once a row is enhanced, the original size and time text are kept in the cells' titles.
   sortKeys ??= new Map<Row, Key>(
@@ -89,6 +89,6 @@ export const arrangeRows = (column: string, order: string) => {
  * had put in place.
  */
 export function initArrange() {
-  if (pathSegments.length && (listingState.C === 'S' || listingState.C === 'M'))
-    arrangeRows(listingState.C, listingState.O)
+  if (pathSegments.length && (listingState.sortColumn === 'S' || listingState.sortColumn === 'M'))
+    arrangeRows(listingState.sortColumn, listingState.sortOrder)
 }

@@ -22,8 +22,15 @@ export const DRAW_SLICE_MS = 12
  */
 export const DWELL_MS = 150
 
-/** The Display menu's path views, keyed by the code stored in localStorage.sv. */
-export const VIEWS = { s: 'Name and folder', f: 'Full path', g: 'Grouped by folder' }
+/** The Display menu's path views and their labels, keyed by the name stored in localStorage.sv. */
+export const PATH_VIEWS = {
+  name: 'Name and folder',
+  full: 'Full path',
+  grouped: 'Grouped by folder',
+}
+
+/** A path view: a key of PATH_VIEWS. */
+export type PathView = keyof typeof PATH_VIEWS
 
 /** The Display menu's result limits (how many results are drawn), stored in localStorage.sn. */
 export const RESULT_LIMITS = [1000, 10000, 50000]

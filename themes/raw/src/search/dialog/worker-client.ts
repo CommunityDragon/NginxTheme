@@ -20,7 +20,7 @@ let worker: Worker
  */
 export function preloadPatch() {
   worker ||= startWorker()
-  worker.postMessage({ t: 'load', patch: state.patch } satisfies ToWorker)
+  worker.postMessage({ type: 'load', patch: state.patch } satisfies ToWorker)
 }
 
 /** Creates the worker and handles its messages. */
@@ -28,16 +28,20 @@ function startWorker() {
   const newWorker = new SearchWorker()
   newWorker.onmessage = ({ data: message }: MessageEvent<FromWorker>) => {
     // An answer: show it only if it answers the newest query.
-    if (message.t === 'r') {
-      if (message.id === state.seq) showAnswer(message)
+    if (message.type === 'result') {
+      if (message.id === state.queryId) showAnswer(message)
       return
     }
 
-    // Progress of a patch's file list: the download ('prog'), then the index ('state').
+    // Progress of a patch's file list: the download ('progress'), then the index ('status').
     patchProgress[message.patch] =
-      message.t === 'prog'
-        ? { phase: 'dl', got: message.got, total: message.total }
-        : { phase: message.state, msg: message.msg }
+      message.type === 'progress'
+        ? {
+            phase: 'download',
+            receivedBytes: message.receivedBytes,
+            totalBytes: message.totalBytes,
+          }
+        : { phase: message.status, error: message.error }
     if (message.patch === state.patch) updateStatus()
   }
   return newWorker
@@ -51,7 +55,7 @@ function startWorker() {
  *   at once (Enter, or a changed option)
  */
 export function scheduleSearch(delayMs = state.regex ? 300 : 120) {
-  clearTimeout(state.timer)
+  clearTimeout(state.debounceTimer)
   $('#hero-search-clear').hidden = !heroInput.value
 
   // Keep the search in the history entry, so coming back to this page restores it (init.ts).
@@ -66,27 +70,27 @@ export function scheduleSearch(delayMs = state.regex ? 300 : 120) {
   const requestKey = () => {
     const currentKey = searchKey()
     // 0 means every result: "Show all" was pressed for this search.
-    const resultLimit = state.all === currentKey ? 0 : state.limit
+    const resultLimit = state.showAllKey === currentKey ? 0 : state.resultLimit
     return JSON.stringify([currentKey, resultLimit])
   }
 
   // The same request again (Enter after typing, or an added trailing space): keep what is shown.
-  if (requestKey() === state.sent) return
+  if (requestKey() === state.lastRequestKey) return
 
-  state.timer = setTimeout(() => {
-    state.seq++
-    state.sent = requestKey()
-    const resultLimit = state.all === searchKey() ? 0 : state.limit
+  state.debounceTimer = setTimeout(() => {
+    state.queryId++
+    state.lastRequestKey = requestKey()
+    const resultLimit = state.showAllKey === searchKey() ? 0 : state.resultLimit
     worker.postMessage({
-      t: 'q',
-      id: state.seq,
+      type: 'query',
+      id: state.queryId,
       patch: state.patch,
-      q: queryText(),
+      query: queryText(),
       scope: isFolderScope() ? `/${searchContext.dir}` : '',
       regex: state.regex,
       limit: resultLimit || Infinity,
     } satisfies ToWorker)
-    state.pend = true
+    state.isAnswerPending = true
 
     // The folder listing, or the results already shown, stays in place. CSS (main.is-search-pending) dims it
     // if the answer takes more than a moment.

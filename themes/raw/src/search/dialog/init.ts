@@ -5,7 +5,7 @@
 // Display menu; and finally the search as it was, when coming back to this page from a result.
 import { $ } from '../../lib/dom.ts'
 import { isTouchScreen } from './util.ts'
-import { searchKey, state } from './state.ts'
+import { searchKey, state, type SearchScope } from './state.ts'
 import {
   activeInput,
   bindElements,
@@ -22,6 +22,7 @@ import { toggleDisplayMenu, updateDisplayMenu } from './results-head.ts'
 import { drawResults } from './draw.ts'
 import { adjacentRow } from './observe.ts'
 import type { SearchContext } from '../context.ts'
+import type { PathView } from './constants.ts'
 import css from './search.css?inline'
 
 /**
@@ -33,7 +34,7 @@ export function init(context: SearchContext) {
   bindElements(context)
   state.patch = context.patch
   // At the top of a patch, or outside one, there is no folder to search in.
-  if (!context.dir) state.scope = 'g'
+  if (!context.dir) state.scope = 'patch'
 
   const styleElement = document.createElement('style')
   styleElement.textContent = css
@@ -61,12 +62,12 @@ export function init(context: SearchContext) {
   for (const optionsContainer of [$('#hero-search'), navPanel]) {
     optionsContainer.addEventListener('click', event => {
       const button = (event.target as Element).closest<HTMLElement>(
-        'button[data-s],button[data-p],.search-regex',
+        'button[data-scope],button[data-patch],.search-regex',
       )
       if (!button) return
 
-      if (button.dataset.s) setScope(button.dataset.s)
-      else if (button.dataset.p) setPatch(button.dataset.p)
+      if (button.dataset.scope) setScope(button.dataset.scope as SearchScope)
+      else if (button.dataset.patch) setPatch(button.dataset.patch)
       else setRegex(!state.regex)
 
       // Put focus back in the field the options belong to. Not on a phone: there a tap leaves
@@ -129,7 +130,7 @@ export function init(context: SearchContext) {
       } else if (event.altKey && event.code === 'KeyL' && searchContext.dir) {
         // Alt+L: this folder or the whole patch (only inside a folder).
         event.preventDefault()
-        setScope(state.scope === 'l' ? 'g' : 'l')
+        setScope(state.scope === 'folder' ? 'patch' : 'folder')
       }
     }
   }
@@ -207,9 +208,9 @@ export function init(context: SearchContext) {
       // "Search the whole patch" (.results-search-global) and "Show all" (.results-show-all). Both buttons disappear when the
       // answer they ask for arrives; when pressed with the keyboard, showAnswer() then moves
       // focus on.
-      state.refocus = !event.detail
-      if (button.matches('.results-search-global')) return setScope('g')
-      state.all = searchKey()
+      state.refocusOnAnswer = !event.detail
+      if (button.matches('.results-search-global')) return setScope('patch')
+      state.showAllKey = searchKey()
       scheduleSearch(0)
     } else if (button.matches('#search-display>.toolbar-button')) {
       // The Display button. From the keyboard, focus goes into the menu.
@@ -217,19 +218,19 @@ export function init(context: SearchContext) {
         !(button.parentNode as Element).classList.contains('is-open'),
         !event.detail,
       )
-    } else if (button.dataset.v) {
+    } else if (button.dataset.pathView) {
       // A path view in the Display menu: remember it and redraw the results.
-      state.view = button.dataset.v
+      state.pathView = button.dataset.pathView as PathView
       try {
-        localStorage.sv = state.view
+        localStorage.sv = state.pathView
       } catch {}
       updateDisplayMenu()
-      if (state.res) drawResults()
-    } else if (button.dataset.n) {
+      if (state.answer) drawResults()
+    } else if (button.dataset.limit) {
       // A result limit in the Display menu: remember it and search again.
-      state.limit = +button.dataset.n
+      state.resultLimit = +button.dataset.limit
       try {
-        localStorage.sn = state.limit
+        localStorage.sn = state.resultLimit
       } catch {}
       updateDisplayMenu()
       scheduleSearch(0)
@@ -256,7 +257,7 @@ export function init(context: SearchContext) {
   if (savedSearch?.q) {
     heroInput.value = navInput.value = savedSearch.q
     if (savedSearch.p) setPatch(savedSearch.p, false)
-    state.scope = savedSearch.s || state.scope
+    if (savedSearch.s === 'folder' || savedSearch.s === 'patch') state.scope = savedSearch.s
     state.regex = !!savedSearch.rx
   }
   setScope(state.scope, false)

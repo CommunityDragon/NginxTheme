@@ -93,9 +93,18 @@ function diff(left: object, right: object) {
   )
 }
 
-/** A result without its timing. */
-function noMs<T extends { ms: number }>(result: T) {
-  return { ...result, ms: 0 }
+/** Fields that older trees named differently: their name there -> their name here. */
+const RENAMED_FIELDS: Record<string, string> = { res: 'paths', err: 'error', gen: 'generation' }
+
+/**
+ * `value` (a query result or an opened index) with this tree's field names and without its timing,
+ * which differs from run to run.
+ */
+function comparable(value: object) {
+  const fields: Record<string, unknown> = {}
+  for (const [name, field] of Object.entries(value))
+    if (name !== 'ms' && name !== 'durationMs') fields[RENAMED_FIELDS[name] ?? name] = field
+  return fields
 }
 
 /**
@@ -124,7 +133,7 @@ function compare(older: SearchIndexModule, newer: SearchIndexModule, list: strin
     return false
   const indexOlder = older.open(storedOlder)
   const indexNewer = newer.open(storedNewer)
-  if (!report('open()', diff(indexOlder, indexNewer))) return false
+  if (!report('open()', diff(comparable(indexOlder), comparable(indexNewer)))) return false
 
   // Query texts for both searches: the bench queries plus edge cases (case, spacing, lone "/" and
   // "*", digits, a non-ASCII letter, empty input).
@@ -166,9 +175,10 @@ function compare(older: SearchIndexModule, newer: SearchIndexModule, list: strin
   // whose results differ (it stays empty past a section, since a difference ends the comparison).
   let callCount = 0
   const differences: string[] = []
-  const check = (label: string, olderResult: { ms: number }, newerResult: { ms: number }) => {
+  const check = (label: string, olderResult: object, newerResult: object) => {
     callCount++
-    if (!isDeepStrictEqual(noMs(olderResult), noMs(newerResult))) differences.push(label)
+    if (!isDeepStrictEqual(comparable(olderResult), comparable(newerResult)))
+      differences.push(label)
   }
 
   for (const [queryText, scope = '', regex = false] of QUERIES)

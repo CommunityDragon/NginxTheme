@@ -44,7 +44,7 @@ export function initFilter() {
       // The tile that sets the grid's row height may have been filtered out.
       measureTileHeight()
       // The cached list of shown rows is out of date, and the rows near the view need marking again.
-      if (rowsChanged) (listingState.vis = null), markRowsAfterLayout()
+      if (rowsChanged) (listingState.shownRows = null), markRowsAfterLayout()
 
       noMatchesMessage.hidden = shownCount > 0 || !listingState.rows.length
       summaryElement.textContent = filter

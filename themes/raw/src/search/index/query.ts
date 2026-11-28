@@ -41,7 +41,7 @@ export function query(
     nameItems,
   } = index
   const scopeFolder = scope ? findFolder(folderPaths, scope) : 0
-  if (scopeFolder < 0) return { total: 0, res: [], ms: 0 }
+  if (scopeFolder < 0) return { total: 0, paths: [], durationMs: 0 }
 
   // The scope's subtree: folders firstFolder .. endFolder - 1, and their files, which are the item
   // range firstFile .. endFile - 1.
@@ -61,11 +61,11 @@ export function query(
   }
 
   /** The result: the buckets' items in order, as paths, up to `limit`. */
-  const finish = (err?: string): QueryResult => {
-    const res: string[] = []
+  const finish = (error?: string): QueryResult => {
+    const paths: string[] = []
     for (const bucket of buckets)
-      for (const item of bucket) if (res.length < limit) res.push(path(index, item))
-    return { total, res, ms: performance.now() - startTime, err }
+      for (const item of bucket) if (paths.length < limit) paths.push(path(index, item))
+    return { total, paths, durationMs: performance.now() - startTime, error }
   }
 
   queryText = queryText.trim().toLowerCase()
@@ -275,7 +275,7 @@ export function query(
 
     // stamp[name] === generation marks a name already handled in this query; a new generation
     // number per query avoids clearing the array.
-    const generation = ++index.gen
+    const generation = ++index.generation
     const termLength = nameTerm.length
     const firstCharCode = nameTerm.charCodeAt(0)
     const startsWithTerm = (name: number) =>

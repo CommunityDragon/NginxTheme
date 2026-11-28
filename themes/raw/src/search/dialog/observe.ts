@@ -43,7 +43,7 @@ export function resetObservers() {
   rowObserver = new IntersectionObserver(entries => {
     // Rows that come on screen within 300 ms of the results starting to draw are part of the
     // first screenful, so they are dressed at once instead of after the dwell time.
-    const isFirstScreenful = performance.now() - state.drawT < 300
+    const isFirstScreenful = performance.now() - state.drawStartTime < 300
 
     for (const { target: row, isIntersecting: isOnScreen } of entries as ResultPartEntry[]) {
       if (!isOnScreen) cancelDwell(row)
@@ -73,11 +73,11 @@ export function resetObservers() {
         isIntersecting: isOnScreen,
       } of entries as ResultPartEntry[]) {
         // Nothing changed for this container.
-        if (!isOnScreen === !container.on) continue
+        if (!isOnScreen === !container.isOnScreen) continue
 
-        container.on = isOnScreen
+        container.isOnScreen = isOnScreen
         for (const child of container.children as HTMLCollectionOf<ResultPart>) {
-          if (child.ic) continue
+          if (child.isDressed) continue
           if (isOnScreen) childObserver.observe(child)
           else {
             childObserver.unobserve(child)
@@ -94,8 +94,8 @@ export function resetObservers() {
   // screen, since the block observer won't report those blocks leaving any more.
   blockSetObserver = new IntersectionObserver(
     watchChildrenWhileOnScreen(blockObserver, block => {
-      if (!block.on) return
-      block.on = false
+      if (!block.isOnScreen) return
+      block.isOnScreen = false
       for (const row of block.children) rowObserver.unobserve(row), cancelDwell(row)
     }),
   )
@@ -107,13 +107,13 @@ export function resetObservers() {
  * @param fadeIn fade the icon in (class "is-fading-in"); rows of the first screenful show theirs at once
  */
 export function dressRow(row: ResultPart, fadeIn?: boolean) {
-  if (row.ic || !state.res) return
-  row.ic = 1
+  if (row.isDressed || !state.answer) return
+  row.isDressed = true
   row.classList.add('is-dressed')
   if (fadeIn) row.classList.add('is-fading-in')
 
   // The row's href is "/<patch>/<path>". Cut off "/<patch>/" to get the path inside the patch.
-  const path = decodeURIComponent(row.getAttribute('href')!.slice(state.res.patch.length + 2))
+  const path = decodeURIComponent(row.getAttribute('href')!.slice(state.answer.patch.length + 2))
   const ranges = matchRanges(path)
 
   // Where the name starts. A folder path ends in "/", so that one is skipped.
@@ -142,9 +142,9 @@ export function dressRow(row: ResultPart, fadeIn?: boolean) {
   // left-to-right marks (U+200E), so the right-to-left trick CSS uses to cut off its start
   // doesn't move the slashes.
   row.innerHTML =
-    state.view === 'f'
+    state.pathView === 'full'
       ? `${iconMarkup}<span class="result-path">${folderMarkup}<wbr>${nameMarkup}</span>`
-      : state.view === 'g'
+      : state.pathView === 'grouped'
         ? iconMarkup + nameMarkup
         : `${iconMarkup}${nameMarkup}<span class="result-folder">‎${folderMarkup}‎</span>`
 }
@@ -178,9 +178,9 @@ export function adjacentRow(row: Element, downward: boolean): HTMLElement | null
 function matchRanges(path: string) {
   const ranges: [number, number][] = []
 
-  if (state.res!.regex) {
+  if (state.answer!.regex) {
     try {
-      const pattern = new RegExp(state.res!.q, 'gi')
+      const pattern = new RegExp(state.answer!.query, 'gi')
       // At most 20 matches per path.
       for (
         let match: RegExpExecArray | null, count = 0;
@@ -200,7 +200,7 @@ function matchRanges(path: string) {
   // A plain query: each word (split on spaces and "*") is matched case-insensitively, everywhere
   // it occurs.
   const lowerPath = path.toLowerCase()
-  for (const term of state.res!.q.toLowerCase().split(/[\s*]+/))
+  for (const term of state.answer!.query.toLowerCase().split(/[\s*]+/))
     if (term)
       for (
         let index = lowerPath.indexOf(term);

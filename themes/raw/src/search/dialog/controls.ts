@@ -4,7 +4,7 @@
 // panel, which holds a copy (init.ts). In the patch and scope groups, a sliding highlight sits
 // under the selected pill. Every change re-runs the search unless the caller says otherwise.
 import { $$ } from '../../lib/dom.ts'
-import { isFolderScope, state } from './state.ts'
+import { isFolderScope, state, type SearchScope } from './state.ts'
 import { heroInput, navInput, searchContext } from './elements.ts'
 import { preloadPatch, scheduleSearch } from './worker-client.ts'
 
@@ -15,8 +15,8 @@ import { preloadPatch, scheduleSearch } from './worker-client.ts'
  */
 export function setPatch(patch: string, searchNow = true) {
   state.patch = patch
-  for (const button of $$('.search-patch [data-p]'))
-    button.classList.toggle('is-selected', button.dataset.p === patch)
+  for (const button of $$('.search-patch [data-patch]'))
+    button.classList.toggle('is-selected', button.dataset.patch === patch)
   moveSlidingHighlights()
   updatePlaceholders()
   if (searchNow) {
@@ -26,14 +26,15 @@ export function setPatch(patch: string, searchNow = true) {
 }
 
 /**
- * Sets the scope: 'l' for this folder and its subfolders, 'g' for the whole patch.
+ * Sets where the search looks: 'folder' for this folder and its subfolders, 'patch' for the
+ * whole patch.
  *
  * @param searchNow search again at once
  */
-export function setScope(scope: string, searchNow = true) {
+export function setScope(scope: SearchScope, searchNow = true) {
   state.scope = scope
-  for (const button of $$('.search-scope [data-s]'))
-    button.classList.toggle('is-selected', button.dataset.s === scope)
+  for (const button of $$('.search-scope [data-scope]'))
+    button.classList.toggle('is-selected', button.dataset.scope === scope)
   moveSlidingHighlights()
   updatePlaceholders()
   if (searchNow) scheduleSearch(0)

@@ -28,7 +28,7 @@ let layoutMarker: HTMLElement
  */
 export const markRowsNearView = () => {
   // the rows the filter leaves showing, rebuilt if a filter or sort cleared the list
-  const shownRows = (listingState.vis ||= listingState.rows.filter(row => !row.hidden))
+  const shownRows = (listingState.shownRows ||= listingState.rows.filter(row => !row.hidden))
   const rowsNowNear = new Set<Row>()
   const viewportHeight = innerHeight
 

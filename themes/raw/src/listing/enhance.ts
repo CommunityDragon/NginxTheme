@@ -21,14 +21,14 @@ export let listedRows: Row[]
 
 /**
  * Makes a thumbnail show its full-size image. A grid shows a small image at full size (iconHtml
- * keeps the address in data-f when the image is small enough); the thumbnail that is already
- * loaded stays until the full image replaces it. Does nothing for an image without data-f.
+ * keeps the address in data-full-src when the image is small enough); the thumbnail that is already
+ * loaded stays until the full image replaces it. Does nothing for an image without data-full-src.
  */
 export const loadFullImage = (image: HTMLImageElement) => {
-  if (!image.dataset.f) return
-  image.src = image.dataset.f
+  if (!image.dataset.fullSrc) return
+  image.src = image.dataset.fullSrc
   image.classList.add('is-full-size')
-  image.removeAttribute('data-f')
+  image.removeAttribute('data-full-src')
 }
 
 /** Enhances the rows listedRows[from] up to listedRows[to - 1], skipping the ones done already. */
@@ -58,7 +58,7 @@ export const enhanceRows = (from: number, to: number) => {
     // (styles/listing/grid.css: a.thumbnail-link::before).
     if (THUMBNAIL_FILE.test(name)) {
       link.className = 'thumbnail-link'
-      if (listingState.grid) loadFullImage(link.firstChild as HTMLImageElement)
+      if (listingState.isGrid) loadFullImage(link.firstChild as HTMLImageElement)
     }
 
     // The size: nginx's text moves to the title (the sort reads it from there), and the cell

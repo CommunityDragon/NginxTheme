@@ -19,26 +19,26 @@ import { updateStatus } from './status.ts'
 import { blockObserver, blockSetObserver, dressRow, resetObservers } from './observe.ts'
 
 /**
- * Draws the shown answer (state.res) into a fresh result list.
+ * Draws the shown answer (state.answer) into a fresh result list.
  *
  * The rows go in one time slice (DRAW_SLICE_MS) per task, so even hundreds of thousands of rows
  * never freeze typing or scrolling, and find in page sees each block as soon as it is in. Starting
  * another draw (or clearing the search) stops this one.
  */
 export function drawResults() {
-  const drawId = ++state.job
+  const drawId = ++state.drawId
 
   // The answer's paths, relative to the patch, one per line.
-  const resultText = state.res!.res
-  const resultList = newResultList(`result-list v${state.view}`)
+  const resultText = state.answer!.paths
+  const resultList = newResultList(`result-list paths-${state.pathView}`)
   resetObservers()
-  if (!state.res!.n) return
+  if (!state.answer!.pathCount) return
 
   // The expected height of one row in px: 38 in search.css, more where paths wrap (the "Full path"
   // view and phones). A block reserves this much per row while the browser skips it
   // (contain-intrinsic-size), so the scrollbar stays about right.
-  const rowHeight = state.view === 'f' || matchMedia('(max-width:640px)').matches ? 52 : 38
-  const patchPrefix = `/${state.res!.patch}/`
+  const rowHeight = state.pathView === 'full' || matchMedia('(max-width:640px)').matches ? 52 : 38
+  const patchPrefix = `/${state.answer!.patch}/`
   const textLength = resultText.length
 
   /** Where the next line of resultText starts. */
@@ -100,8 +100,8 @@ export function drawResults() {
 
         // "Grouped by folder": a heading with the folder (the patch name at the top level) and
         // how many of the results are directly in it.
-        if (state.view === 'g') {
-          html += `<a class="result-group-heading" href="${folderHref}"><span>${folder ? folderHtml : escapeHtml(state.res!.patch)}</span><small>${countFilesInFolder(folder, lineStart).toLocaleString()}</small></a>`
+        if (state.pathView === 'grouped') {
+          html += `<a class="result-group-heading" href="${folderHref}"><span>${folder ? folderHtml : escapeHtml(state.answer!.patch)}</span><small>${countFilesInFolder(folder, lineStart).toLocaleString()}</small></a>`
           heightPx += 44
         }
       }
@@ -113,9 +113,9 @@ export function drawResults() {
       // the name with its folder dimmed on the right ("Name and folder"; the U+200E marks are
       // explained in observe.ts dressRow).
       html +=
-        state.view === 'g'
+        state.pathView === 'grouped'
           ? `<a class="result-row" href="${url}"><span>${name}</span></a>`
-          : state.view === 'f'
+          : state.pathView === 'full'
             ? `<a class="result-row" href="${url}"><span class="result-path">${folderHtml}<span>${name}</span></span></a>`
             : `<a class="result-row" href="${url}"><span>${name}</span><span class="result-folder">‎${folderHtml}‎</span></a>`
       heightPx += rowHeight
@@ -139,7 +139,7 @@ export function drawResults() {
 
     if (++blocksInSet === BLOCKS_PER_SET || position >= textLength) attachBlockSet()
     // The first block set is already in the page; if it is on screen, watch its new block.
-    else if (blockSet.on) blockObserver.observe(blockSet.lastChild as Element)
+    else if (blockSet.isOnScreen) blockObserver.observe(blockSet.lastChild as Element)
   }
 
   /**
@@ -148,13 +148,13 @@ export function drawResults() {
    */
   const attachBlockSet = () => {
     if (!blockSet!.isConnected) resultList.append(blockSet!), blockSetObserver.observe(blockSet!)
-    else if (blockSet!.on) blockObserver.observe(blockSet!.lastChild as Element)
+    else if (blockSet!.isOnScreen) blockObserver.observe(blockSet!.lastChild as Element)
   }
 
   /** Draws blocks for one time slice, then schedules the next slice until every row is in. */
   const drawSlice = () => {
     // A newer draw has started: stop.
-    if (drawId !== state.job) return
+    if (drawId !== state.drawId) return
 
     const sliceStart = performance.now()
     do drawBlock()
@@ -162,14 +162,14 @@ export function drawResults() {
 
     // Show how far the drawing is on the bar along the search field. The bar only appears when
     // drawing takes more than one slice.
-    const drawnBefore = state.drawn
-    state.drawn = position < textLength ? rowsDrawn / state.res!.n : 1
-    if (state.drawn < 1 || drawnBefore < 1) updateStatus()
+    const drawnBefore = state.drawnFraction
+    state.drawnFraction = position < textLength ? rowsDrawn / state.answer!.pathCount : 1
+    if (state.drawnFraction < 1 || drawnBefore < 1) updateStatus()
 
     if (position < textLength) runInNewTask(drawSlice)
   }
 
-  state.drawT = performance.now()
+  state.drawStartTime = performance.now()
   drawSlice()
 
   // The first screenful is dressed at once (icons, thumbnails, highlights), so nothing on it
@@ -187,8 +187,8 @@ export function drawResults() {
  * Replaces the result list with a fresh, empty one and returns it. Swapping the old list out is
  * far cheaper than emptying it.
  *
- * @param className the new list's classes: "result-list", plus the view ("vs", "vf", "vg") or the
- *   empty-message classes
+ * @param className the new list's classes: "result-list", plus the path view ("paths-name",
+ *   "paths-full", "paths-grouped") or "result-list-error"
  */
 export function newResultList(className = 'result-list') {
   const resultList = document.createElement('div')
