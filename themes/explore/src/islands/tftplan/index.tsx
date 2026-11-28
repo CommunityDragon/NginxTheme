@@ -130,7 +130,7 @@ function Tile({
       onClick={() => go(u[0])}
     >
       <img loading="lazy" src={gameUrl(patch, u[4])} alt="" />
-      <span>{shy(u[1])}</span>
+      <span>{shy(u[1], 9.5)}</span>
     </button>
   );
 }

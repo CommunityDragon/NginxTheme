@@ -26,8 +26,10 @@
 .un img{width:100%;height:100%;object-fit:cover;display:block;border-radius:10px;padding:2px;background:color-mix(in srgb,var(--cc) 18%,var(--hover))}
 /* the name over the portrait's foot, on two lines rather than cut (full name: the title); a long
    word sets the name smaller (down to 8px: --w is its length in letters, about .6em each) so it holds
-   one line, and one still too long takes a hyphen between two consonants ("Fiddles-ticks") */
-.un span{--fs:9.5px;position:absolute;inset:auto 0 0;padding:10px 3px 3px;font-size:var(--fs);font-size:clamp(8px,calc((100cqi - 6px) / (var(--w,1) * .6)),var(--fs));font-weight:650;color:#fff;text-align:center;line-height:1.15;background:linear-gradient(transparent,rgba(0,0,0,.8));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;border-radius:0 0 10px 10px}
+   one line, and one still too long takes a hyphen where a syllable starts ("Fiddle-sticks"; shy() in kit.tsx: one that
+   fits the narrowest tile, 46px at 8px, about 9.5 letters, takes none). A third line only where a two-word
+   name's long word still needs its hyphen at 8px (pl "Mama / Mało- / dziobów" in a desktop's 52px tile) */
+.un span{--fs:9.5px;position:absolute;inset:auto 0 0;padding:10px 3px 3px;font-size:var(--fs);font-size:clamp(8px,calc((100cqi - 6px) / (var(--w,1) * .6)),var(--fs));font-weight:650;color:#fff;text-align:center;line-height:1.15;background:linear-gradient(transparent,rgba(0,0,0,.8));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal;overflow:hidden;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;border-radius:0 0 10px 10px}
 .un:hover{transform:translateY(-1px)}
 .pool .un.in{opacity:.32}
 .pool .un.in::after{content:"";position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 0 2px var(--fg)}

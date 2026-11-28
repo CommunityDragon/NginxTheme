@@ -582,7 +582,7 @@ function View({ patch }: { patch: string }) {
                   onClick={() => pick(c)}
                 >
                   <img alt="" decoding="async" />
-                  <span style={`--w:${wide(c.name)}`}>{shy(c.name)}</span>
+                  <span style={`--w:${wide(c.name)}`}>{shy(c.name, 10)}</span>
                 </a>
               ))
             ) : (
