@@ -1,27 +1,40 @@
-// The worker's IndexedDB store; the layout is in shared/index-format.ts.
-import type { Meta } from '../shared/index-format.ts'
+// The worker's IndexedDB store: a tiny promise wrapper around database `raw-search`, which has one
+// object store `s`. Key `m` holds the IndexMeta of every stored patch and key `d:<patch>` that
+// patch's Built index (the layout is in shared/index-format.ts). Only worker.ts uses it.
+import type { IndexMeta } from '../shared/index-format.ts'
 
-// --- tiny IndexedDB wrapper: one store, "m" = meta, "d:<patch>" = index ---
-let dbp: Promise<IDBDatabase> | undefined
-const db = () =>
-  (dbp ||= new Promise<IDBDatabase>((res, rej) => {
-    const r = indexedDB.open('raw-search', 1)
-    r.onupgradeneeded = () => r.result.createObjectStore('s')
-    r.onsuccess = () => res(r.result)
-    r.onerror = () => rej(r.error)
+/** The database, opened (and created on first use) once and shared by every transaction. */
+let databasePromise: Promise<IDBDatabase> | undefined
+const openDatabase = () =>
+  (databasePromise ||= new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open('raw-search', 1)
+    request.onupgradeneeded = () => request.result.createObjectStore('s')
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
   }))
-export const idb = <T>(
+
+/**
+ * Runs `action` on the store `s` in one transaction of `mode`. Resolves with the result of the
+ * request `action` returned (if any) once the transaction has completed, so a write has been
+ * committed by then; rejects if the transaction fails or is aborted (a full quota, for one).
+ */
+export const withStore = <T>(
   mode: IDBTransactionMode,
-  f: (s: IDBObjectStore) => IDBRequest<T> | undefined,
+  action: (store: IDBObjectStore) => IDBRequest<T> | undefined,
 ) =>
-  db().then(
-    d =>
-      new Promise<T | undefined>((res, rej) => {
-        const t = d.transaction('s', mode)
-        const r = f(t.objectStore('s'))
-        t.oncomplete = () => res(r?.result)
-        t.onerror = t.onabort = () => rej(t.error)
+  openDatabase().then(
+    database =>
+      new Promise<T | undefined>((resolve, reject) => {
+        const transaction = database.transaction('s', mode)
+        const request = action(transaction.objectStore('s'))
+        transaction.oncomplete = () => resolve(request?.result)
+        transaction.onerror = transaction.onabort = () => reject(transaction.error)
       }),
   )
-export const get = (k: string) => idb('readonly', s => s.get(k)).catch(() => undefined)
-export const meta = async (): Promise<Meta> => (await get('m')) || {}
+
+/** The value stored under `key`, or undefined if there is none or IndexedDB fails. */
+export const readStored = (key: string) =>
+  withStore('readonly', store => store.get(key)).catch(() => undefined)
+
+/** The stored IndexMeta (key `m`), or an empty one. */
+export const readMeta = async (): Promise<IndexMeta> => (await readStored('m')) || {}

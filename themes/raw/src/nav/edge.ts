@@ -1,119 +1,165 @@
-// iPhone Safari 26.0 (html.edge): once a keyboard has been up, Safari keeps the visual
-// viewport G px (some 20) shorter than the layout viewport whenever its own bar is small, and then
-// draws everything fixed or sticky too high: by as much as the page has moved down since it last
-// turned, up to that difference, and back again on the way up (WebKit 297779; only restarting
-// Safari clears it). The bar therefore hangs from the bottom of the layout viewport (#nvo,
-// styles/nav/bar.css): as Safari's bar shrinks, that bottom goes down by as much as Safari takes
-// the bar up, with no script in between. What is left to do here is to tell #nvo how far down that
-// is (--k): min(G, up + e), where e is how far Safari's bar is out (100lvh - innerHeight) and up is
-// how far Safari draws fixed boxes too high, counted from the scroll alone (visualViewport.offsetTop
-// is no measure of it) and led by one step of the scroll once two go the same way (a first step of
-// 3px or more by 1px only), as what is set here reaches the screen a frame or more late. G is read
-// whenever the difference shows (it is 100lvh - visualViewport.height then) and kept in
-// sessionStorage by width, as the stale keyboard outlives the page; a tab that turns out to have
-// none (no difference with Safari's bar further in than G) gives it up. With no G (any healthy
-// Safari), an open keyboard or a zoomed page nothing is set at all. Same as explore's main.ts.
+// A workaround for a bug in iPhone Safari 26.0 (pages with html.edge, see boot/no-flash.ts).
+//
+// The bug (WebKit 297779; only restarting Safari clears it): once a keyboard has been up, Safari
+// keeps the visual viewport a "stale gap" G (some 20px) shorter than the layout viewport whenever
+// its own toolbar is collapsed. It then draws everything fixed or sticky too high: by as much as
+// the page has scrolled down since the scroll last changed direction, up to G, and back again on
+// the way up.
+//
+// The fix: the nav bar hangs from the bottom of the layout viewport (#nvo, styles/nav/bar.css), so
+// as Safari's toolbar shrinks, that bottom moves down by as much as Safari draws the bar too high,
+// with no script involved. What is left for this module is to tell #nvo how far down to move
+// (--k): min(G, drawnTooHighBy + toolbarExtent). toolbarExtent is how far Safari's toolbar is out
+// (100lvh - innerHeight). drawnTooHighBy is how far Safari draws fixed boxes too high, worked out
+// from the scroll alone (visualViewport.offsetTop doesn't measure it). Once two scroll steps go the
+// same way it is led by one more step, since what is set here reaches the screen a frame or more
+// late; a first step of 3px a frame or more leads by 1px only.
+//
+// G is measured whenever the gap shows (it is then 100lvh - visualViewport.height) and kept in
+// sessionStorage per window width, since the stale keyboard outlives the page. A tab that turns
+// out not to have the bug (no gap while Safari's toolbar is further in than G) drops it. With no G
+// (any healthy Safari), with a keyboard open or with the page zoomed, nothing is set at all.
+// The explore theme's main.ts has the same code.
 import { $ } from '../lib/dom.ts'
 import { rootElement } from '../lib/context.ts'
 
-/** Starts the fix on iPhone Safari 26.0 (html.edge); does nothing anywhere else. */
+/** Starts the workaround on iPhone Safari 26.0 (html.edge); does nothing anywhere else. */
 export function initEdge() {
-  const nvo = $('#nvo') as HTMLElement | null
-  const vv = window.visualViewport
-  if (rootElement.classList.contains('edge') && nvo && vv) {
-    const F = 1000 / 60 // a frame, ms
-    let L = 0 // 100lvh, read again whenever the looks start: Safari can lay a page out before its own bars are in place
-    let up = 0 // how far Safari draws fixed boxes too high, px
-    let set = 0 // what #nvo has now
-    let py = scrollY // the frame before: the scroll,
-    let pg = 0 // the difference,
-    let pd = 0 // the scroll's step
-    let pt = 0 // and its time
-    let gw = 0 // the width G belongs to (a turned phone has its own),
-    let G = 0 // and G
-    let run = 0 // frames still to look at
-    let raf = 0 // the next frame's look, once asked for
-    let hold = 0 // the keyboard is still leaving until then
-    const cl = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
-    const typing = () => {
-      const e = document.activeElement
+  const navOuter = $('#nvo') as HTMLElement | null
+  const visualViewport = window.visualViewport
+  if (rootElement.classList.contains('edge') && navOuter && visualViewport) {
+    const FRAME_MS = 1000 / 60
+    // 100lvh, read again whenever a run of looks starts: Safari can lay a page out before its own
+    // toolbars are in place.
+    let largeViewportHeight = 0
+    let drawnTooHighBy = 0 // how far Safari draws fixed boxes too high, px
+    let appliedOffset = 0 // the --k that #nvo has now
+    // The state at the previous look:
+    let lastScrollY = scrollY // the scroll position,
+    let lastGap = 0 // the gap between the layout and the visual viewport,
+    let lastScrollStep = 0 // the scroll's step,
+    let lastLookTime = 0 // and the time.
+    let staleGapWidth = 0 // the window width staleGap belongs to (a turned phone has its own),
+    let staleGap = 0 // and G itself
+    let framesToWatch = 0 // frames still to look at, once a frame
+    let frameRequest = 0 // the requestAnimationFrame of the next look, once asked for
+    let keyboardLeavingUntil = 0 // the keyboard is still going away until this time
+
+    const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
+
+    /** Whether a text field has the focus, so the keyboard is (or may be) up. */
+    const isTyping = () => {
+      const focused = document.activeElement
       return (
-        !!e && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) || (e as HTMLElement).isContentEditable)
+        !!focused &&
+        (/^(INPUT|TEXTAREA|SELECT)$/.test(focused.tagName) ||
+          (focused as HTMLElement).isContentEditable)
       )
     }
-    const keep = (v: number) => {
-      G = v
+
+    const rememberStaleGap = (value: number) => {
+      staleGap = value
       try {
-        sessionStorage.setItem('navg' + gw, '' + v)
+        sessionStorage.setItem('navg' + staleGapWidth, '' + value)
       } catch {}
     }
-    const pin = () => {
-      const t = performance.now()
-      const m = (t - pt) / F // frames since the last look
-      if (m < 0.4) return // this frame has had its look
-      const n = !run && pt ? 1 : m // the looks had stopped: what is new came in the frame before
-      const y = scrollY
-      const q = Math.abs(vv.scale - 1) > 0.01 || typing() || t < hold // nothing to go by
-      const g = q ? 0 : innerHeight - vv.height
-      const dy = y - py
-      if (!run) L = nvo.getBoundingClientRect().height + set
-      if (innerWidth !== gw) {
-        gw = innerWidth
-        G = 0
+
+    /** Looks at the viewport and the scroll, and sets --k on #nvo if it should change. */
+    const updateOffset = () => {
+      const now = performance.now()
+      const framesSinceLook = (now - lastLookTime) / FRAME_MS
+      if (framesSinceLook < 0.4) return // this frame has had its look already
+      // When the looks had stopped, whatever changed came in during the frame just before.
+      const stepFrames = !framesToWatch && lastLookTime ? 1 : framesSinceLook
+      const currentScrollY = scrollY
+      // Zoomed in, typing, or the keyboard still leaving: there is nothing to go by.
+      const unmeasurable =
+        Math.abs(visualViewport.scale - 1) > 0.01 || isTyping() || now < keyboardLeavingUntil
+      const gap = unmeasurable ? 0 : innerHeight - visualViewport.height
+      const scrollStep = currentScrollY - lastScrollY
+      if (!framesToWatch)
+        largeViewportHeight = navOuter.getBoundingClientRect().height + appliedOffset
+      if (innerWidth !== staleGapWidth) {
+        staleGapWidth = innerWidth
+        staleGap = 0
         try {
-          G = Number(sessionStorage.getItem('navg' + gw)) || 0
+          staleGap = Number(sessionStorage.getItem('navg' + staleGapWidth)) || 0
         } catch {}
       }
-      const e = L - innerHeight
-      let c = 0
-      if (g > 0.5 && g < 60) {
-        if (Math.abs(g + e - G) > 0.25) keep(g + e)
-        up = cl(up + dy, 0, g)
-        // the scroll's step once the one before went the same way; a first one of 3px a frame or
-        // more leads by 1px only, all a lead may cost when the finger turns right after it
-        c = cl(
-          up + (n < 4 ? (dy * pd > 0 ? dy / n : Math.abs(dy) >= 3 * n ? Math.sign(dy) : 0) : 0),
+      const toolbarExtent = largeViewportHeight - innerHeight
+      let offset = 0
+      if (gap > 0.5 && gap < 60) {
+        // The bug shows: measure G, and follow the scroll.
+        if (Math.abs(gap + toolbarExtent - staleGap) > 0.25) rememberStaleGap(gap + toolbarExtent)
+        drawnTooHighBy = clamp(drawnTooHighBy + scrollStep, 0, gap)
+        // Lead by the scroll's step once the step before went the same way; a first step of 3px a
+        // frame or more leads by 1px only, which is all a lead can cost when the finger turns
+        // right after it.
+        offset = clamp(
+          drawnTooHighBy +
+            (stepFrames < 4
+              ? scrollStep * lastScrollStep > 0
+                ? scrollStep / stepFrames
+                : Math.abs(scrollStep) >= 3 * stepFrames
+                  ? Math.sign(scrollStep)
+                  : 0
+              : 0),
           0,
-          g,
+          gap,
         )
       } else {
-        up = 0
-        if (!q && e < G - 1) keep(Math.max(e, 0))
+        drawnTooHighBy = 0
+        // No gap although Safari's toolbar is further in than G: this tab has no (or a smaller)
+        // stale gap.
+        if (!unmeasurable && toolbarExtent < staleGap - 1)
+          rememberStaleGap(Math.max(toolbarExtent, 0))
       }
-      c = q ? 0 : cl(Math.round((c + e) * devicePixelRatio) / devicePixelRatio, 0, G)
-      run = dy || g !== pg ? 3 : Math.max(0, run - 1)
-      py = y
-      pg = g
-      pd = m < 4 ? dy : 0 // in real frames, even when the looks had stopped
-      pt = t
-      if (c !== set) {
-        set = c
-        nvo.style.setProperty('--k', c + 'px')
+      // Add the toolbar's extent, round to whole device pixels, and keep it between 0 and G.
+      offset = unmeasurable
+        ? 0
+        : clamp(
+            Math.round((offset + toolbarExtent) * devicePixelRatio) / devicePixelRatio,
+            0,
+            staleGap,
+          )
+      // Keep looking every frame until three frames have brought nothing new.
+      framesToWatch = scrollStep || gap !== lastGap ? 3 : Math.max(0, framesToWatch - 1)
+      lastScrollY = currentScrollY
+      lastGap = gap
+      // Counted in real frames, even when the looks had stopped.
+      lastScrollStep = framesSinceLook < 4 ? scrollStep : 0
+      lastLookTime = now
+      if (offset !== appliedOffset) {
+        appliedOffset = offset
+        navOuter.style.setProperty('--k', offset + 'px')
       }
     }
-    // looked at on every scroll and resize, and once a frame until three have brought nothing new
-    const frame = () => {
-      raf = 0
-      pin()
-      if (run) raf = requestAnimationFrame(frame)
+
+    // Looks happen on every scroll and resize, and then once a frame until three frames have
+    // brought nothing new.
+    const onFrame = () => {
+      frameRequest = 0
+      updateOffset()
+      if (framesToWatch) frameRequest = requestAnimationFrame(onFrame)
     }
     const look = () => {
-      pin()
-      if (!raf) raf = requestAnimationFrame(frame)
+      updateOffset()
+      if (!frameRequest) frameRequest = requestAnimationFrame(onFrame)
     }
     addEventListener(
       'focusout',
       () => {
-        hold = performance.now() + 600
+        // A text field lost the focus: give the keyboard 600 ms to go away before measuring.
+        keyboardLeavingUntil = performance.now() + 600
         look()
       },
       true,
     )
     addEventListener('scroll', look, { passive: true })
-    // (the window's own resize too: Safari's bar moves innerHeight alone while the difference shows)
+    // The window's own resize too: Safari's toolbar changes innerHeight alone while the gap shows.
     addEventListener('resize', look)
-    vv.addEventListener('resize', look)
-    vv.addEventListener('scroll', look)
+    visualViewport.addEventListener('resize', look)
+    visualViewport.addEventListener('scroll', look)
     look()
   }
 }

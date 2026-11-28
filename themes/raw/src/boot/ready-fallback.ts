@@ -1,9 +1,11 @@
+// The safety net for the listing's reveal. The listing stays hidden until the page code has made
+// it (html.rdy, styles/listing/reveal.css); main.ts arms this first, so that a failure anywhere
+// later still leaves a visible listing.
 import { rootElement } from '../lib/context.ts'
 
 /**
- * The listing shows once it is made (html.rdy, styles/listing/reveal.css). This shows it on the
- * next task anyway, so that should the page code fail before then, the listing shows as nginx
- * wrote it rather than not at all.
+ * Shows the listing on the next task anyway, so that should the page code fail before reveal()
+ * runs, the listing shows as nginx wrote it rather than not at all.
  */
 export function armRevealFallback() {
   setTimeout(() => rootElement.classList.add('rdy'))

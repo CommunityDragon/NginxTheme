@@ -1,51 +1,75 @@
-// Lookups in an open Index, shared by query() and pathQuery().
+// Lookups in an open Index that query() (query.ts) and pathQuery() (path-query.ts) share: an
+// item's path, a folder by path, the entry of a '\n'-joined string list at an offset, and the names
+// that contain a token. Also two small string helpers for building queries.
 import type { Index } from '../shared/index-format.ts'
-import { dirKey } from './build.ts'
+import { folderSortKey } from './build.ts'
 
-export function path(ix: Index, i: number): string {
-  if (i < ix.nDirs) return `${ix.dirs[i].slice(1)}/`
-  const n = ix.itemName[i]
-  return `${ix.dirs[ix.itemParent[i]]}/${ix.names.slice(ix.nameOff[n], ix.nameOff[n + 1] - 1)}`.slice(
+/**
+ * The path of item `item`, relative to the patch and without a leading "/": "game/assets/" for a
+ * folder (with a trailing "/"), "game/assets/ahri.bin" for a file.
+ */
+export function path(index: Index, item: number): string {
+  if (item < index.nDirs) return `${index.dirs[item].slice(1)}/`
+  const name = index.itemName[item]
+  return `${index.dirs[index.itemParent[item]]}/${index.names.slice(index.nameOff[name], index.nameOff[name + 1] - 1)}`.slice(
     1,
   )
 }
 
-export function findDir(dirs: string[], p: string) {
-  let lo = 0
-  let hi = dirs.length
-  const k = dirKey(p)
-  while (lo < hi) {
-    const m = (lo + hi) >> 1
-    if (dirKey(dirs[m]) < k) lo = m + 1
-    else hi = m
+/**
+ * The id of the folder with path `folderPath` ('/game/assets'), or -1 if there is none. A binary
+ * search: the folders are sorted by folderSortKey(), the order builder() gave them.
+ */
+export function findFolder(folderPaths: string[], folderPath: string) {
+  let low = 0
+  let high = folderPaths.length
+  const key = folderSortKey(folderPath)
+  while (low < high) {
+    const middle = (low + high) >> 1
+    if (folderSortKey(folderPaths[middle]) < key) low = middle + 1
+    else high = middle
   }
-  return dirs[lo] === p ? lo : -1
+  return folderPaths[low] === folderPath ? low : -1
 }
 
-/** Index of the last offset <= at. */
-export function owner(off: Uint32Array, at: number) {
-  let a = 0
-  let b = off.length - 2
-  while (a < b) {
-    const m = (a + b + 1) >> 1
-    if (off[m] <= at) a = m
-    else b = m - 1
+/**
+ * Which entry of a '\n'-joined string list the character at `position` belongs to: the index of
+ * the last offset that is <= `position`, by binary search. `offsets` are the entries' start
+ * offsets plus a final end offset (nameOff, tokOff).
+ */
+export function entryAt(offsets: Uint32Array, position: number) {
+  let low = 0
+  let high = offsets.length - 2
+  while (low < high) {
+    const middle = (low + high + 1) >> 1
+    if (offsets[middle] <= position) low = middle
+    else high = middle - 1
   }
-  return a
+  return low
 }
 
-/** Marks (Uint8Array by name id) of the names containing alnum string t. */
-export function tokenNames(ix: Index, t: string) {
-  const { dict, tokOff, postStart, post } = ix
-  const mark = new Uint8Array(tokOff.length ? ix.nameOff.length - 1 : 0)
-  for (let x = dict.indexOf(t); x >= 0; ) {
-    const k = owner(tokOff, x)
-    for (let j = postStart[k]; j < postStart[k + 1]; j++) mark[post[j]] = 1
-    x = dict.indexOf(t, tokOff[k + 1])
+/**
+ * Marks of the names that contain token text `token` (a run of 0-9 and a-z): a Uint8Array by name
+ * id, 1 for each name in the posting list of any dictionary token that contains `token`. Scanning
+ * the small token dictionary is far cheaper than scanning every name.
+ */
+export function namesWithToken(index: Index, token: string) {
+  const { dict, tokOff, postStart, post } = index
+  const marks = new Uint8Array(tokOff.length ? index.nameOff.length - 1 : 0)
+  for (let position = dict.indexOf(token); position >= 0; ) {
+    const tokenId = entryAt(tokOff, position)
+    for (let j = postStart[tokenId]; j < postStart[tokenId + 1]; j++) marks[post[j]] = 1
+    // Continue after this dictionary token: one match per token is enough.
+    position = dict.indexOf(token, tokOff[tokenId + 1])
   }
-  return mark
+  return marks
 }
 
-export const esc = (s: string) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-export const longestToken = (s: string) =>
-  s.split(/[^a-z0-9]+/).reduce((a, b) => (b.length > a.length ? b : a), '')
+/** `text` with the regular-expression special characters escaped, except "*" (the wildcard). */
+export const escapeRegExp = (text: string) => text.replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+
+/** The longest run of 0-9 and a-z in `text` (the first one if several are equally long). */
+export const longestToken = (text: string) =>
+  text
+    .split(/[^a-z0-9]+/)
+    .reduce((longest, run) => (run.length > longest.length ? run : longest), '')

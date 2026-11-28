@@ -1,248 +1,335 @@
+// query(): the ranked name search. It matches the query's last term against item *names*, so
+// "characters" finds the folder rather than the half million files below it, and ranks the
+// matches. The shipped worker uses pathQuery() instead; query() is kept for bench/ and compare.ts.
+//
+// The result buckets: bucket tier * 2 + kind, where kind is 0 for folders and 1 for files and the
+// tier is how well the name matched (see tierOf below). Results are read bucket by bucket, so
+// better tiers come first, folders before files within a tier, and items in id (tree) order.
 import type { Index, QueryResult } from '../shared/index-format.ts'
-import { esc, findDir, longestToken, owner, path, tokenNames } from './lookup.ts'
-import { alnum } from './text.ts'
+import { escapeRegExp, findFolder, longestToken, entryAt, path, namesWithToken } from './lookup.ts'
+import { isTokenByte } from './text.ts'
 
 /**
- * q:     space-separated terms are ANDed; the last one must match the name,
- *        the others anywhere in the path. "a/b": a folder ending in "a",
- *        child name starting with "b". "*" is a wildcard.
- * scope: folder inside the patch ("/game/assets"), "" for the whole patch.
- * regex: q is a regular expression tested against the full path.
- * Results are ranked exact > exact-before-extension > prefix > word start >
- * substring, folders before files, then path order.
+ * Searches the names of the items in `scope`.
+ * @param queryText Space-separated terms that must all match. The last one must match the item's
+ *   name, the others anywhere in its path. "a/b" finds items whose name starts with "b" in a folder
+ *   whose path ends with "a". "*" is a wildcard.
+ * @param scope A folder inside the patch ('/game/assets'), or '' for the whole patch.
+ * @param limit The most results per bucket and in total.
+ * @param regex When true, `queryText` is a regular expression tested against each item's path.
+ * @returns The matching paths ranked exact name > exact name before an extension > name prefix >
+ *   word start > any substring; folders before files, then tree order.
  */
-export function query(ix: Index, q: string, scope = '', limit = 300, regex = false): QueryResult {
-  const t0 = performance.now()
+export function query(
+  index: Index,
+  queryText: string,
+  scope = '',
+  limit = 300,
+  regex = false,
+): QueryResult {
+  const startTime = performance.now()
   const {
-    dirs,
-    names: N,
-    nameOff: O,
-    nDirs,
-    dirEnd,
+    dirs: folderPaths,
+    names: namesText,
+    nameOff: nameOffsets,
+    nDirs: folderCount,
+    dirEnd: subtreeEnd,
     fileStart,
     itemParent,
     itemName,
     nameStart,
     nameItems,
-  } = ix
-  const root = scope ? findDir(dirs, scope) : 0
-  if (root < 0) return { total: 0, res: [], ms: 0 }
-  const lo = root
-  const hi = dirEnd[root]
-  const scoped = root > 0
-  const fileLo = nDirs + fileStart[lo]
-  const fileHi = nDirs + fileStart[hi]
-  const B = Array.from({ length: 10 }, (): number[] => [])
+  } = index
+  const scopeFolder = scope ? findFolder(folderPaths, scope) : 0
+  if (scopeFolder < 0) return { total: 0, res: [], ms: 0 }
+
+  // The scope's subtree: folders firstFolder .. endFolder - 1, and their files, which are the item
+  // range firstFile .. endFile - 1.
+  const firstFolder = scopeFolder
+  const endFolder = subtreeEnd[scopeFolder]
+  const scoped = scopeFolder > 0
+  const firstFile = folderCount + fileStart[firstFolder]
+  const endFile = folderCount + fileStart[endFolder]
+  const buckets = Array.from({ length: 10 }, (): number[] => [])
   let total = 0
-  const nameOf = (n: number) => N.slice(O[n], O[n + 1] - 1)
-  // Items strictly inside the scope: folders lo+1..hi-1 and their files.
-  const each = (f: (i: number) => void) => {
-    for (let i = lo + 1; i < hi; i++) f(i)
-    for (let i = fileLo; i < fileHi; i++) f(i)
-  }
-  const done = (err?: string): QueryResult => {
-    const res: string[] = []
-    for (const b of B) for (const i of b) if (res.length < limit) res.push(path(ix, i))
-    return { total, res, ms: performance.now() - t0, err }
+  const nameText = (name: number) => namesText.slice(nameOffsets[name], nameOffsets[name + 1] - 1)
+
+  /** Calls `visit` for every item strictly inside the scope: its subfolders, then all its files. */
+  const forEachInScope = (visit: (item: number) => void) => {
+    for (let item = firstFolder + 1; item < endFolder; item++) visit(item)
+    for (let item = firstFile; item < endFile; item++) visit(item)
   }
 
-  q = q.trim().toLowerCase()
-  if (!q) return done()
+  /** The result: the buckets' items in order, as paths, up to `limit`. */
+  const finish = (err?: string): QueryResult => {
+    const res: string[] = []
+    for (const bucket of buckets)
+      for (const item of bucket) if (res.length < limit) res.push(path(index, item))
+    return { total, res, ms: performance.now() - startTime, err }
+  }
+
+  queryText = queryText.trim().toLowerCase()
+  if (!queryText) return finish()
 
   if (regex) {
-    let re: RegExp
+    let expression: RegExp
     try {
-      re = new RegExp(q)
-    } catch (e) {
-      return done((e as Error).message)
+      expression = new RegExp(queryText)
+    } catch (error) {
+      return finish((error as Error).message)
     }
-    const pre: string[] = []
-    each(i => {
+    // Each folder's path relative to the patch, built on first use.
+    const folderPrefix: string[] = []
+    forEachInScope(item => {
       if (
-        !re.test(
-          i < nDirs
-            ? `${dirs[i].slice(1)}/`
-            : `${(pre[itemParent[i]] ??= dirs[itemParent[i]].slice(1))}/${nameOf(itemName[i])}`,
+        !expression.test(
+          item < folderCount
+            ? `${folderPaths[item].slice(1)}/`
+            : `${(folderPrefix[itemParent[item]] ??= folderPaths[itemParent[item]].slice(1))}/${nameText(itemName[item])}`,
         )
       )
         return
       total++
-      const b = B[i < nDirs ? 0 : 1]
-      if (b.length < limit) b.push(i)
+      const bucket = buckets[item < folderCount ? 0 : 1]
+      if (bucket.length < limit) bucket.push(item)
     })
-    return done()
+    return finish()
   }
 
-  const terms = q.split(/\s+/)
-  const main = terms.pop() as string
-  const cut = main.lastIndexOf('/')
-  const head = cut < 0 ? '' : main.slice(0, cut)
-  const tail = main.slice(cut + 1)
-  const prefixOnly = cut >= 0
-  const glob = tail.includes('*')
-  const re = glob ? new RegExp(tail.split('*').map(esc).join('.*')) : null
-  const tok = longestToken(tail)
-  const pure = !glob && tok === tail // tail is one alnum run
+  // Split the query: the last term ("main") is matched against names, and when it holds a "/",
+  // its part before the last "/" must end the parent folder's path and the part after it must
+  // start the name.
+  const terms = queryText.split(/\s+/)
+  const mainTerm = terms.pop() as string
+  const lastSlash = mainTerm.lastIndexOf('/')
+  const folderSuffix = lastSlash < 0 ? '' : mainTerm.slice(0, lastSlash)
+  const nameTerm = mainTerm.slice(lastSlash + 1)
+  const prefixOnly = lastSlash >= 0
+  const isGlob = nameTerm.includes('*')
+  const globPattern = isGlob ? new RegExp(nameTerm.split('*').map(escapeRegExp).join('.*')) : null
+  const token = longestToken(nameTerm)
+  const isPureToken = !isGlob && token === nameTerm // the name term is a single run of 0-9 and a-z
 
-  // Extra terms: bit k set = term k is not in the folder path, so it must be in the name.
-  let dirMask: Uint8Array | null = null
+  // The other terms, at most 8 (one bit each). folderMisses[folder] has bit k set when term k is
+  // not in that folder's path, so for an item in that folder, term k must be in its name instead.
+  let folderMisses: Uint8Array | null = null
   if (terms.length) {
-    dirMask = new Uint8Array(nDirs)
-    for (let d = lo; d < hi; d++) {
-      let m = 0
-      for (let k = 0; k < terms.length && k < 8; k++) if (!dirs[d].includes(terms[k])) m |= 1 << k
-      dirMask[d] = m
+    folderMisses = new Uint8Array(folderCount)
+    for (let folder = firstFolder; folder < endFolder; folder++) {
+      let misses = 0
+      for (let term = 0; term < terms.length && term < 8; term++)
+        if (!folderPaths[folder].includes(terms[term])) misses |= 1 << term
+      folderMisses[folder] = misses
     }
   }
-  // Names containing each extra term, via the dictionary when the term is one token.
-  const has = terms
+
+  // For each other term that is a single token (longer than one character), the names that contain
+  // it, found through the dictionary; null for the rest, which are tested on the name text.
+  const termNameMarks = terms
     .slice(0, 8)
-    .map(t => (longestToken(t) === t && t.length > 1 ? tokenNames(ix, t) : null))
-  const nameMask = (n: number) => {
-    let m = 0
-    let s: string | undefined
-    for (let k = 0; k < has.length; k++) {
-      if (has[k] ? !has[k]![n] : !(s ??= nameOf(n)).includes(terms[k])) m |= 1 << k
+    .map(term =>
+      longestToken(term) === term && term.length > 1 ? namesWithToken(index, term) : null,
+    )
+
+  /** The bit mask of the other terms that name `name` does not contain. */
+  const nameMisses = (name: number) => {
+    let misses = 0
+    let text: string | undefined
+    for (let term = 0; term < termNameMarks.length; term++) {
+      if (
+        termNameMarks[term]
+          ? !termNameMarks[term]![name]
+          : !(text ??= nameText(name)).includes(terms[term])
+      )
+        misses |= 1 << term
     }
-    return m
+    return misses
   }
 
-  // Position of the match inside name n, or -1. known: n surely contains tok.
-  const at = (n: number, known?: boolean) => {
-    if (pure && known) {
-      const p = N.indexOf(tail, O[n])
-      return p >= 0 && p + tail.length < O[n + 1] ? p - O[n] : -1
+  /**
+   * Where the name term matches inside name `name`, or -1. `containsToken`: the name is known to
+   * contain the token, so for a pure token one indexOf in the names text from the name's start
+   * finds it (it is a match only if it ends inside that name, before its '\n').
+   */
+  const matchPosition = (name: number, containsToken?: boolean) => {
+    if (isPureToken && containsToken) {
+      const position = namesText.indexOf(nameTerm, nameOffsets[name])
+      return position >= 0 && position + nameTerm.length < nameOffsets[name + 1]
+        ? position - nameOffsets[name]
+        : -1
     }
-    const s = nameOf(n)
-    if (!glob) return s.indexOf(tail)
-    const m = re!.exec(s)
-    return m ? m.index : -1
+    const text = nameText(name)
+    if (!isGlob) return text.indexOf(nameTerm)
+    const match = globPattern!.exec(text)
+    return match ? match.index : -1
   }
-  const tierOf = (n: number, p: number) => {
-    const len = O[n + 1] - O[n] - 1
-    if (len === tail.length) return 0
-    if (p === 0) return N.charCodeAt(O[n] + tail.length) === 46 && !glob ? 1 : 2
-    return alnum[N.charCodeAt(O[n] + p - 1)] ? 4 : 3
+
+  /**
+   * The rank of a match at `position` in name `name`: 0 the whole name, 1 the name before its
+   * extension (a "." follows; not for globs), 2 a prefix, 3 the start of a word (a character
+   * other than 0-9 and a-z before it), 4 anywhere else.
+   */
+  const tierOf = (name: number, position: number) => {
+    const length = nameOffsets[name + 1] - nameOffsets[name] - 1
+    if (length === nameTerm.length) return 0
+    if (position === 0)
+      return namesText.charCodeAt(nameOffsets[name] + nameTerm.length) === 46 && !isGlob ? 1 : 2
+    return isTokenByte[namesText.charCodeAt(nameOffsets[name] + position - 1)] ? 4 : 3
   }
-  const add = (i: number, tier: number) => {
+
+  /** Counts item `item` as a match of rank `tier`, keeping it if its bucket has room. */
+  const addMatch = (item: number, tier: number) => {
     total++
-    const b = B[tier * 2 + (i < nDirs ? 0 : 1)]
-    if (b.length < limit) b.push(i)
+    const bucket = buckets[tier * 2 + (item < folderCount ? 0 : 1)]
+    if (bucket.length < limit) bucket.push(item)
   }
 
-  // Name n matched with position p: add its items.
-  const filtered = scoped || dirMask
-  const hit = (n: number, tier: number) => {
+  // Name `name` matched with rank `tier`: add the items with that name that pass the filters.
+  const filtered = scoped || folderMisses
+  const addNameMatch = (name: number, tier: number) => {
     if (prefixOnly && tier > 2) return
-    const a = nameStart[n]
-    const b = nameStart[n + 1]
+    const firstEntry = nameStart[name]
+    const endEntry = nameStart[name + 1]
     if (!filtered) {
-      total += b - a
-      for (let j = a; j < b; j++) {
-        const i = nameItems[j]
-        const bk = B[tier * 2 + (i < nDirs ? 0 : 1)]
-        if (bk.length < limit) bk.push(i)
-        else if (i >= nDirs) break
+      // Every item with the name counts. The folders come first, so once a file finds its bucket
+      // full, so are the rest of the files.
+      total += endEntry - firstEntry
+      for (let j = firstEntry; j < endEntry; j++) {
+        const item = nameItems[j]
+        const bucket = buckets[tier * 2 + (item < folderCount ? 0 : 1)]
+        if (bucket.length < limit) bucket.push(item)
+        else if (item >= folderCount) break
       }
       return
     }
-    let nm = -1
-    for (let j = a; j < b; j++) {
-      const i = nameItems[j]
-      const par = itemParent[i]
-      if (par < lo || par >= hi) continue
-      if (dirMask?.[par]) {
-        if (nm < 0) nm = nameMask(n)
-        if (dirMask[par] & nm) continue
+    let misses = -1 // nameMisses(name), worked out the first time it is needed
+    for (let j = firstEntry; j < endEntry; j++) {
+      const item = nameItems[j]
+      const parent = itemParent[item]
+      if (parent < firstFolder || parent >= endFolder) continue
+      if (folderMisses?.[parent]) {
+        if (misses < 0) misses = nameMisses(name)
+        if (folderMisses[parent] & misses) continue
       }
-      add(i, tier)
+      addMatch(item, tier)
     }
   }
 
-  // "folder/name": children of folders whose path ends with "folder".
-  if (head) {
-    for (let d = lo; d < hi; d++) {
-      if (!dirs[d].endsWith(head)) continue
-      const kid = (i: number) => {
-        const n = itemName[i]
-        if (!N.startsWith(tail, O[n]) || (glob && at(n) !== 0)) return
-        if (dirMask && dirMask[d] & nameMask(n)) return
-        add(i, tierOf(n, 0))
+  // "folder/name": the children of every folder whose path ends with the folder part.
+  if (folderSuffix) {
+    for (let folder = firstFolder; folder < endFolder; folder++) {
+      if (!folderPaths[folder].endsWith(folderSuffix)) continue
+      const tryChild = (item: number) => {
+        const name = itemName[item]
+        if (
+          !namesText.startsWith(nameTerm, nameOffsets[name]) ||
+          (isGlob && matchPosition(name) !== 0)
+        )
+          return
+        if (folderMisses && folderMisses[folder] & nameMisses(name)) return
+        addMatch(item, tierOf(name, 0))
       }
-      for (let c = d + 1; c < dirEnd[d]; c = dirEnd[c]) kid(c)
-      for (let i = nDirs + fileStart[d]; i < nDirs + fileStart[d + 1]; i++) kid(i)
+      // Subfolders: jumping from each to the end of its subtree visits only direct children.
+      for (let child = folder + 1; child < subtreeEnd[folder]; child = subtreeEnd[child])
+        tryChild(child)
+      for (
+        let item = folderCount + fileStart[folder];
+        item < folderCount + fileStart[folder + 1];
+        item++
+      )
+        tryChild(item)
     }
-    return done()
+    return finish()
   }
 
-  const size = hi - lo + fileHi - fileLo
-  if (scoped && (size < 30000 || tok.length < 2)) {
-    // Small scope: just test every item in it.
-    each(i => {
-      const n = itemName[i]
-      const p = at(n)
-      if (p < 0 || (prefixOnly && p)) return
-      if (dirMask && dirMask[itemParent[i]] & nameMask(n)) return
-      add(i, tierOf(n, p))
+  const scopeSize = endFolder - firstFolder + endFile - firstFile
+  if (scoped && (scopeSize < 30000 || token.length < 2)) {
+    // A small scope: testing every item in it is quicker than going through the dictionary.
+    forEachInScope(item => {
+      const name = itemName[item]
+      const position = matchPosition(name)
+      if (position < 0 || (prefixOnly && position)) return
+      if (folderMisses && folderMisses[itemParent[item]] & nameMisses(name)) return
+      addMatch(item, tierOf(name, position))
     })
-    return done()
+    return finish()
   }
 
-  if (tok.length >= 2) {
-    // Dictionary scan: tokens containing tok -> union of their names.
-    // Tokens equal to tok first, then starting with it, then the rest, so a
-    // name is ranked by its best occurrence without searching inside it.
-    const { dict, tokOff, postStart, post, stamp } = ix
-    const cls: number[][] = [[], [], []]
-    for (let x = dict.indexOf(tok); x >= 0; ) {
-      const t = owner(tokOff, x)
-      cls[tokOff[t + 1] - 1 - tokOff[t] === tok.length ? 0 : x === tokOff[t] ? 1 : 2].push(t)
-      x = dict.indexOf(tok, tokOff[t + 1])
+  if (token.length >= 2) {
+    // Dictionary scan: the dictionary tokens that contain `token`, and the union of their names.
+    // Tokens equal to it are taken first, then tokens starting with it, then the rest, so each name
+    // is ranked by its best occurrence the first time it comes up, without searching inside it.
+    const { dict, tokOff, postStart, post, stamp } = index
+    const tokenClasses: number[][] = [[], [], []]
+    for (let position = dict.indexOf(token); position >= 0; ) {
+      const tokenId = entryAt(tokOff, position)
+      tokenClasses[
+        tokOff[tokenId + 1] - 1 - tokOff[tokenId] === token.length
+          ? 0 // the whole token
+          : position === tokOff[tokenId]
+            ? 1 // the token's start
+            : 2 // inside the token
+      ].push(tokenId)
+      position = dict.indexOf(token, tokOff[tokenId + 1])
     }
-    const g = ++ix.gen
-    const L = tail.length
-    const c0 = tail.charCodeAt(0)
-    const starts = (n: number) => N.charCodeAt(O[n]) === c0 && N.startsWith(tail, O[n])
-    for (let c = 0; c < 3; c++) {
-      for (const t of cls[c]) {
-        for (let j = postStart[t]; j < postStart[t + 1]; j++) {
-          const n = post[j]
-          if (stamp[n] === g) continue
-          stamp[n] = g
-          if (!pure) {
-            const p = at(n, true)
-            if (p >= 0) hit(n, tierOf(n, p))
-          } else if (c === 0) {
-            hit(
-              n,
-              O[n + 1] - O[n] - 1 === L
+
+    // stamp[name] === generation marks a name already handled in this query; a new generation
+    // number per query avoids clearing the array.
+    const generation = ++index.gen
+    const termLength = nameTerm.length
+    const firstCharCode = nameTerm.charCodeAt(0)
+    const startsWithTerm = (name: number) =>
+      namesText.charCodeAt(nameOffsets[name]) === firstCharCode &&
+      namesText.startsWith(nameTerm, nameOffsets[name])
+    for (let tokenClass = 0; tokenClass < 3; tokenClass++) {
+      for (const tokenId of tokenClasses[tokenClass]) {
+        for (let j = postStart[tokenId]; j < postStart[tokenId + 1]; j++) {
+          const name = post[j]
+          if (stamp[name] === generation) continue
+          stamp[name] = generation
+          if (!isPureToken) {
+            // The token is only part of the name term: find and rank the whole term.
+            const position = matchPosition(name, true)
+            if (position >= 0) addNameMatch(name, tierOf(name, position))
+          } else if (tokenClass === 0) {
+            // The name holds the term as a whole token: the name itself (0), the name before
+            // its "." extension (1), a prefix (2), or a later word (3).
+            addNameMatch(
+              name,
+              nameOffsets[name + 1] - nameOffsets[name] - 1 === termLength
                 ? 0
-                : starts(n)
-                  ? N.charCodeAt(O[n] + L) === 46
+                : startsWithTerm(name)
+                  ? namesText.charCodeAt(nameOffsets[name] + termLength) === 46
                     ? 1
                     : 2
                   : 3,
             )
-          } else hit(n, c === 1 ? (starts(n) ? 2 : 3) : 4)
+          }
+          // A token starting with the term: a prefix of the name (2) or of a later word (3).
+          // Otherwise the term is inside a token (4).
+          else addNameMatch(name, tokenClass === 1 ? (startsWithTerm(name) ? 2 : 3) : 4)
         }
       }
     }
-    return done()
+    return finish()
   }
 
-  if (tail.length < 2 && !glob) return done() // one character over everything: too broad
-  if (glob) {
-    for (let n = 0; n < O.length - 1; n++) {
-      const p = at(n)
-      if (p >= 0) hit(n, tierOf(n, p))
+  // One character searched over everything would match nearly everything: too broad to answer.
+  if (nameTerm.length < 2 && !isGlob) return finish()
+  if (isGlob) {
+    for (let name = 0; name < nameOffsets.length - 1; name++) {
+      const position = matchPosition(name)
+      if (position >= 0) addNameMatch(name, tierOf(name, position))
     }
-    return done()
+    return finish()
   }
-  // No alnum token (e.g. "_.") : scan the names text.
-  for (let x = N.indexOf(tail); x >= 0; ) {
-    const n = owner(O, x)
-    if (x + tail.length < O[n + 1]) hit(n, tierOf(n, x - O[n]))
-    x = N.indexOf(tail, O[n + 1])
+
+  // A term with no 0-9 or a-z (such as "_."): search the names text directly.
+  for (let position = namesText.indexOf(nameTerm); position >= 0; ) {
+    const name = entryAt(nameOffsets, position)
+    if (position + nameTerm.length < nameOffsets[name + 1])
+      addNameMatch(name, tierOf(name, position - nameOffsets[name]))
+    position = namesText.indexOf(nameTerm, nameOffsets[name + 1])
   }
-  return done()
+  return finish()
 }

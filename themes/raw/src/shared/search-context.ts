@@ -1,11 +1,12 @@
-// What the page hands the search dialog when it loads it (search-launcher/context.ts):
-// search/search.ts init(ctx). Type-only.
+// What the page hands the search dialog when it loads it: search-launcher/context.ts makes it, and
+// search/ receives it in init(ctx). Type-only: nothing here is emitted.
 
+/** The page's place in raw, as the search dialog needs it. */
 export interface SearchContext {
-  /** the patch the page is in, or 'latest' outside one */
+  /** patch: the patch the page is in, or 'latest' outside one */
   patch: string
-  /** the folder inside the patch, decoded ('game/data'); '' at the patch's top or outside a patch */
+  /** dir: the folder inside the patch, decoded ('game/data'); '' at the patch's top or outside a patch */
   dir: string
-  /** raw's patches, newest first (cached for an hour) */
+  /** patches: raw's patches, newest first (cached for an hour) */
   patches(): Promise<string[]>
 }

@@ -1,171 +1,214 @@
-// Search worker: owns the indexes so the page never blocks.
+// The search worker. It owns the search indexes, so building and querying them never blocks the
+// page. The search dialog (search/worker-client.ts) starts it and talks to it with the messages in
+// shared/worker-protocol.ts: 'load' and 'q' in, 'prog', 'state' and 'r' out.
 //
-//  in:  {t:'load', patch}                          start loading early
-//       {t:'q', id, patch, q, scope, regex, limit} only the newest query runs
-//  out: {t:'prog', patch, got, total}               download progress (bytes)
-//       {t:'state', patch, state:'build'|'ready'|'error', msg?}
-//       {t:'r', id, total, res, ms, err}
-//
-// Index lifecycle per patch: memory -> IndexedDB (instant) -> download+build
-// (streamed, ~1-5 s). A cached index is served immediately; at most once an
-// hour a HEAD request checks the ETag and rebuilds in the background if the
-// patch changed.
+// Where a patch's index comes from, fastest first: memory, then IndexedDB (instant), then a
+// download of /<patch>/cdragon/files.exported.txt, built while it streams in (about 1-5 s). A
+// stored index is served at once; at most once an hour a HEAD request then compares the ETag, and
+// the index is downloaded and rebuilt in the background if the patch has changed.
 import { builder, FORMAT, open, pathQuery } from '../search-index/index.ts'
-import { get, idb, meta } from './store.ts'
+import { readStored, withStore, readMeta } from './store.ts'
 import type { Built, Index, PathQueryResult, QueryResult } from '../shared/index-format.ts'
 import type { FromWorker, ToWorker } from '../shared/worker-protocol.ts'
 
-const HOUR = 36e5
-const KEEP = 3 // patches kept in IndexedDB
-const MEM = 2 // patches kept in memory
-const url = (p: string) => `/${p}/cdragon/files.exported.txt`
+const HOUR_MS = 36e5
+const STORED_PATCH_LIMIT = 3 // how many patches' indexes are kept in IndexedDB
+const MEMORY_PATCH_LIMIT = 2 // how many are kept in memory
+const indexUrl = (patch: string) => `/${patch}/cdragon/files.exported.txt`
 
-const post = (m: FromWorker) => postMessage(m)
-const mem = new Map<string, Index>() // patch -> ix
-const loading = new Map<string, Promise<Index>>() // patch -> Promise<ix>
-const failed = new Map<string, string>() // patch -> message, so typing doesn't refetch a 404
+const postToPage = (message: FromWorker) => postMessage(message)
+/** patch -> its open index, in the order they were loaded (oldest first) */
+const loadedIndexes = new Map<string, Index>()
+/** patch -> the load in progress, so concurrent requests share one */
+const pendingLoads = new Map<string, Promise<Index>>()
+/** patch -> why its load failed, so typing more doesn't refetch a 404 on every key */
+const loadErrors = new Map<string, string>()
 
-async function save(patch: string, stored: Built, etag: string) {
-  const m = await meta()
-  m[patch] = { v: FORMAT, etag, checked: Date.now(), used: Date.now() }
-  const old = Object.keys(m)
-    .filter(p => p !== patch)
-    .sort((a, b) => m[b].used - m[a].used)
-    .slice(KEEP - 1)
+/**
+ * Stores `stored` as `patch`'s index, made from a list with ETag `etag`. Keeps this patch and the
+ * most recently used others, STORED_PATCH_LIMIT in all, and deletes the rest.
+ */
+async function saveIndex(patch: string, stored: Built, etag: string) {
+  const meta = await readMeta()
+  meta[patch] = { v: FORMAT, etag, checked: Date.now(), used: Date.now() }
+  const evicted = Object.keys(meta)
+    .filter(other => other !== patch)
+    .sort((a, b) => meta[b].used - meta[a].used)
+    .slice(STORED_PATCH_LIMIT - 1)
   for (let tries = 0; tries < 2; tries++) {
     try {
-      for (const p of old) delete m[p]
-      await idb('readwrite', (s): undefined => {
-        for (const p of old) s.delete(`d:${p}`)
-        s.put(stored, `d:${patch}`)
-        s.put(m, 'm')
+      for (const other of evicted) delete meta[other]
+      await withStore('readwrite', (store): undefined => {
+        for (const other of evicted) store.delete(`d:${other}`)
+        store.put(stored, `d:${patch}`)
+        store.put(meta, 'm')
       })
       return
     } catch {
-      // Quota: drop every other patch and retry once.
-      old.push(...Object.keys(m).filter(p => p !== patch))
+      // Most likely the quota: drop every other patch and try once more.
+      evicted.push(...Object.keys(meta).filter(other => other !== patch))
     }
   }
 }
 
-async function download(patch: string) {
-  const r = await fetch(url(patch), { cache: 'no-cache' })
-  if (!r.ok)
+/** Downloads `patch`'s file list and builds its index while it streams in, reporting progress. */
+async function downloadIndex(patch: string) {
+  const response = await fetch(indexUrl(patch), { cache: 'no-cache' })
+  if (!response.ok)
     throw new Error(
-      r.status === 404 ? 'No search index for this patch' : `Index download failed (${r.status})`,
+      response.status === 404
+        ? 'No search index for this patch'
+        : `Index download failed (${response.status})`,
     )
-  const etag = r.headers.get('etag') || r.headers.get('last-modified') || ''
-  // Bodies are compressed in transit; the weak ETag "mtime-size" carries the real size.
+  const etag = response.headers.get('etag') || response.headers.get('last-modified') || ''
+
+  // The body is compressed in transit, so Content-Length is not the size that arrives. nginx's
+  // weak ETag is "<mtime hex>-<size hex>", which carries the real size; failing that,
+  // Content-Length is used when the body is not compressed, else the size is unknown (0).
   const total =
     parseInt(/-([0-9a-f]+)"$/.exec(etag)?.[1] as string, 16) ||
-    (!r.headers.get('content-encoding') && +r.headers.get('content-length')!) || // +null is 0
+    (!response.headers.get('content-encoding') && +response.headers.get('content-length')!) || // +null is 0
     0
-  const b = builder()
-  const rd = r.body!.getReader()
+
+  const indexBuilder = builder()
+  const reader = response.body!.getReader()
   let got = 0
-  let last = 0
+  let lastReport = 0
   for (;;) {
-    const { done, value } = await rd.read()
+    const { done, value } = await reader.read()
     if (done) break
-    b.push(value)
+    indexBuilder.push(value)
     got += value.length
+    // Report progress at most every 80 ms, not for every chunk.
     const now = performance.now()
-    if (now - last > 80) {
-      last = now
-      post({ t: 'prog', patch, got, total })
+    if (now - lastReport > 80) {
+      lastReport = now
+      postToPage({ t: 'prog', patch, got, total })
     }
   }
-  post({ t: 'state', patch, state: 'build' })
-  const stored = b.finish()
+  postToPage({ t: 'state', patch, state: 'build' })
+  const stored = indexBuilder.finish()
   return { stored, etag }
 }
 
-function keep(patch: string, ix: Index) {
-  mem.delete(patch)
-  mem.set(patch, ix)
-  while (mem.size > MEM) mem.delete(mem.keys().next().value!)
-  post({ t: 'state', patch, state: 'ready' })
-  run()
+/**
+ * Makes `index` the one in memory for `patch`, as the newest, drops the oldest beyond
+ * MEMORY_PATCH_LIMIT, tells the page the patch is ready and runs a waiting query.
+ */
+function keepLoaded(patch: string, index: Index) {
+  // Deleting first moves the patch to the end of the Map's order, the newest place.
+  loadedIndexes.delete(patch)
+  loadedIndexes.set(patch, index)
+  while (loadedIndexes.size > MEMORY_PATCH_LIMIT)
+    loadedIndexes.delete(loadedIndexes.keys().next().value!)
+  postToPage({ t: 'state', patch, state: 'ready' })
+  runNextQuery()
 }
 
-async function refresh(patch: string, etag: string) {
+/**
+ * Checks with a HEAD request whether `patch`'s file list still has ETag `etag`; if it changed,
+ * downloads and rebuilds the index and swaps it in, else notes the check time. Errors are
+ * ignored: the stored index stays in use.
+ */
+async function refreshIfChanged(patch: string, etag: string) {
   try {
-    const r = await fetch(url(patch), { method: 'HEAD', cache: 'no-cache' })
-    const now = r.headers.get('etag') || r.headers.get('last-modified') || ''
-    if (r.ok && now && now !== etag) {
-      const d = await download(patch)
-      keep(patch, open(d.stored))
-      await save(patch, d.stored, d.etag)
+    const response = await fetch(indexUrl(patch), { method: 'HEAD', cache: 'no-cache' })
+    const currentEtag = response.headers.get('etag') || response.headers.get('last-modified') || ''
+    if (response.ok && currentEtag && currentEtag !== etag) {
+      const downloaded = await downloadIndex(patch)
+      keepLoaded(patch, open(downloaded.stored))
+      await saveIndex(patch, downloaded.stored, downloaded.etag)
     } else {
-      const m = await meta()
-      if (m[patch]) m[patch].checked = Date.now()
-      await idb('readwrite', s => s.put(m, 'm'))
+      const meta = await readMeta()
+      if (meta[patch]) meta[patch].checked = Date.now()
+      await withStore('readwrite', store => store.put(meta, 'm'))
     }
   } catch {}
 }
 
-function load(patch: string) {
-  if (mem.has(patch)) return Promise.resolve(mem.get(patch))
-  if (loading.has(patch)) return loading.get(patch)
-  const p = (async () => {
-    const m = await meta()
-    const e = m[patch]
-    const stored = e?.v === FORMAT ? await get(`d:${patch}`) : undefined
+/**
+ * `patch`'s index: from memory, from IndexedDB or downloaded, in that order of preference. A
+ * failure is remembered in loadErrors and reported to the page as an 'error' state.
+ */
+function loadIndex(patch: string) {
+  if (loadedIndexes.has(patch)) return Promise.resolve(loadedIndexes.get(patch))
+  if (pendingLoads.has(patch)) return pendingLoads.get(patch)
+  const loading = (async () => {
+    const meta = await readMeta()
+    const entry = meta[patch]
+    // An index stored with another FORMAT is ignored, and so downloaded and rebuilt.
+    const stored = entry?.v === FORMAT ? await readStored(`d:${patch}`) : undefined
     if (stored) {
-      const ix = open(stored)
-      keep(patch, ix)
-      e.used = Date.now()
-      idb('readwrite', s => s.put(m, 'm')).catch(() => {})
-      if (Date.now() - e.checked > HOUR) refresh(patch, e.etag)
-      return ix
+      const index = open(stored)
+      keepLoaded(patch, index)
+      entry.used = Date.now()
+      withStore('readwrite', store => store.put(meta, 'm')).catch(() => {})
+      if (Date.now() - entry.checked > HOUR_MS) refreshIfChanged(patch, entry.etag)
+      return index
     }
-    const d = await download(patch)
-    const ix = open(d.stored)
-    keep(patch, ix)
-    await save(patch, d.stored, d.etag).catch(() => {})
-    return ix
+    const downloaded = await downloadIndex(patch)
+    const index = open(downloaded.stored)
+    keepLoaded(patch, index)
+    await saveIndex(patch, downloaded.stored, downloaded.etag).catch(() => {})
+    return index
   })()
-  loading.set(patch, p)
-  p.catch(err => {
-    const msg = err.message || String(err)
-    failed.set(patch, msg)
-    post({ t: 'state', patch, state: 'error', msg })
-    if (next?.patch === patch) run()
-  }).finally(() => loading.delete(patch))
-  return p
+  pendingLoads.set(patch, loading)
+  loading
+    .catch(error => {
+      const message = error.message || String(error)
+      loadErrors.set(patch, message)
+      postToPage({ t: 'state', patch, state: 'error', msg: message })
+      // A query waiting for this patch gets the error as its answer.
+      if (nextQuery?.patch === patch) runNextQuery()
+    })
+    .finally(() => pendingLoads.delete(patch))
+  return loading
 }
 
-// Only the newest query matters: messages that arrive while a query runs just
-// replace `next`, and the old ones are never computed.
-let next: Extract<ToWorker, { t: 'q' }> | null = null
-let scheduled = false
-function run() {
-  scheduled = false
-  const m = next
-  if (!m) return
-  const ix = mem.get(m.patch)
-  const err = failed.get(m.patch)
-  if (!ix && !err) return void load(m.patch)
-  next = null
-  let r: QueryResult | PathQueryResult
+// Only the newest query matters: queries that arrive while one waits just replace `nextQuery`,
+// and the replaced ones are never computed.
+let nextQuery: Extract<ToWorker, { t: 'q' }> | null = null
+let runScheduled = false
+
+/**
+ * Answers the waiting query, if its patch's index is loaded or failed to load; otherwise starts the
+ * load, and keepLoaded() or the load's failure calls this again.
+ */
+function runNextQuery() {
+  runScheduled = false
+  const pending = nextQuery
+  if (!pending) return
+  const index = loadedIndexes.get(pending.patch)
+  const loadError = loadErrors.get(pending.patch)
+  if (!index && !loadError) return void loadIndex(pending.patch)
+  nextQuery = null
+  let result: QueryResult | PathQueryResult
   try {
-    if (err) throw new Error(err)
-    r = pathQuery(ix!, m.q, m.scope, m.limit, m.regex)
-  } catch (err) {
-    r = { total: 0, res: [], ms: 0, err: (err as Error).message }
+    if (loadError) throw new Error(loadError)
+    result = pathQuery(index!, pending.q, pending.scope, pending.limit, pending.regex)
+  } catch (error) {
+    result = { total: 0, res: [], ms: 0, err: (error as Error).message }
   }
   // One string clones far faster than hundreds of thousands of small ones.
-  post({ t: 'r', id: m.id, ...r, res: r.res.join('\n'), n: r.res.length })
+  postToPage({
+    t: 'r',
+    id: pending.id,
+    ...result,
+    res: result.res.join('\n'),
+    n: result.res.length,
+  })
 }
 
+// The queries are run from a timer rather than straight from the message, so that a burst of
+// messages (one per key typed) collapses into a run of the newest one.
 // biome-ignore lint/suspicious/noGlobalAssign: the worker's message handler
-onmessage = ({ data: m }: MessageEvent<ToWorker>) => {
-  if (m.t === 'load') load(m.patch)
-  else if (m.t === 'q') {
-    next = m
-    if (!scheduled) {
-      scheduled = true
-      setTimeout(run)
+onmessage = ({ data: message }: MessageEvent<ToWorker>) => {
+  if (message.t === 'load') loadIndex(message.patch)
+  else if (message.t === 'q') {
+    nextQuery = message
+    if (!runScheduled) {
+      runScheduled = true
+      setTimeout(runNextQuery)
     }
   }
 }

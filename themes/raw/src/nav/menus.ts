@@ -1,180 +1,230 @@
-// Nav menus (v5 navmenu): one panel under the nav grows from the button, then
-// morphs between the menus, sliding the old one out and the new one in. A mouse
-// opens them on hover; clicks, touch and the keyboard work as well.
+// The nav's dropdown menus (the v5 navmenu design) for the games (#gm), projects (#pj) and links
+// (#lk) buttons. There is a single panel (.nmp positions it, .nm draws it): it grows out of the
+// button on first open, then morphs from one menu to the next, sliding the old menu out and the
+// new one in. A mouse opens the menus on hover; clicks, touch and the keyboard work as well.
+// On a phone the projects button opens the full-screen sheet (phone-sheet.ts) instead.
+//
+// The animation classes (styles/nav/menus.css): ni on .nmp and nms on .nm make the first open
+// start from the button's scale; nme on .nm plays the panel closing; nmi on a menu holds it at its
+// slide-in start (offset by --nx) and nmo slides it out.
 import { $ } from '../lib/dom.ts'
 import { navBar } from '../lib/context.ts'
-import { phone } from './phone.ts'
-import { menu, setShutMenus } from './phone-sheet.ts'
+import { phoneLayout } from './phone.ts'
+import { toggleMenuSheet, setCloseDropdowns } from './phone-sheet.ts'
 
 /** Sets up the dropdowns of the games, projects and links buttons. */
 export function initMenus() {
-  const btns = ['#gm', '#pj', '#lk'].map($)
-  const pops = ['#gpop', '#ppop', '#lpop'].map($)
-  const box = $('.nmp')
-  const nm = $('.nm')
-  const outs = new Map<HTMLElement, number>()
-  let cur = -1
-  let opened = 0
-  let tOpen = 0
-  let tShut = 0
-  let tHide = 0
-  const place = (i: number) => {
-    const r = btns[i].getBoundingClientRect()
-    const p = pops[i]
-    const x = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8))
-    box.style.top = `${r.bottom + 8}px`
-    box.style.left = `${x}px`
-    nm.style.width = `${p.offsetWidth}px`
-    nm.style.height = `${p.offsetHeight}px`
-    nm.style.transformOrigin = `${r.left + r.width / 2 - x}px 0`
+  const buttons = ['#gm', '#pj', '#lk'].map($)
+  const menuPanels = ['#gpop', '#ppop', '#lpop'].map($)
+  const panelBox = $('.nmp')
+  const panel = $('.nm')
+  /** menu -> the timer that hides it once its slide-out ends */
+  const slideOutTimers = new Map<HTMLElement, number>()
+  let openIndex = -1 // the index of the open menu, -1 when none is
+  let openedAt = 0 // when hovering last opened a menu
+  let openTimer = 0
+  let closeTimer = 0
+  let hideTimer = 0
+
+  /** Moves the panel under button `index` and sizes it to that button's menu. */
+  const positionPanel = (index: number) => {
+    const buttonRect = buttons[index].getBoundingClientRect()
+    const menu = menuPanels[index]
+    // Below the button, kept 8px inside the window.
+    const left = Math.max(8, Math.min(buttonRect.left, innerWidth - menu.offsetWidth - 8))
+    panelBox.style.top = `${buttonRect.bottom + 8}px`
+    panelBox.style.left = `${left}px`
+    panel.style.width = `${menu.offsetWidth}px`
+    panel.style.height = `${menu.offsetHeight}px`
+    // Grow out of the middle of the button.
+    panel.style.transformOrigin = `${buttonRect.left + buttonRect.width / 2 - left}px 0`
   }
-  const open = (i: number) => {
-    clearTimeout(tShut)
-    clearTimeout(tHide)
-    if (i === cur) return
-    const p = pops[i]
-    clearTimeout(outs.get(p))
-    outs.delete(p)
-    p.classList.remove('nmo')
-    p.hidden = false
-    if (cur < 0 || box.hidden || nm.classList.contains('nme')) {
-      // first open: no slide, the panel scales in from the button
-      for (const o of pops) if (o !== p) o.hidden = true
-      box.hidden = false
-      box.classList.add('ni')
-      nm.classList.remove('nme')
-      nm.classList.add('nms')
-      p.classList.remove('nmi')
-      place(i)
-      void nm.offsetWidth
-      box.classList.remove('ni')
-      nm.classList.remove('nms')
+
+  /** Opens menu `index`, morphing over from the open one if there is one. */
+  const openMenu = (index: number) => {
+    clearTimeout(closeTimer)
+    clearTimeout(hideTimer)
+    if (index === openIndex) return
+    const menu = menuPanels[index]
+    clearTimeout(slideOutTimers.get(menu))
+    slideOutTimers.delete(menu)
+    menu.classList.remove('nmo')
+    menu.hidden = false
+    if (openIndex < 0 || panelBox.hidden || panel.classList.contains('nme')) {
+      // First open: no slide, the panel scales in from the button.
+      for (const other of menuPanels) if (other !== menu) other.hidden = true
+      panelBox.hidden = false
+      panelBox.classList.add('ni')
+      panel.classList.remove('nme')
+      panel.classList.add('nms')
+      menu.classList.remove('nmi')
+      positionPanel(index)
+      void panel.offsetWidth // force a layout, so the start state applies before the transition
+      panelBox.classList.remove('ni')
+      panel.classList.remove('nms')
     } else {
-      const old = pops[cur]
-      const fwd = i > cur
-      p.style.setProperty('--nx', fwd ? '50%' : '-50%')
-      old.style.setProperty('--nx', fwd ? '-50%' : '50%')
-      p.classList.add('nmi')
-      void nm.offsetWidth
-      place(i)
-      p.classList.remove('nmi')
-      old.classList.add('nmo')
-      outs.set(
-        old,
+      // Switching menus: the new one slides in from the side of its button, the old one out the
+      // other way.
+      const previousMenu = menuPanels[openIndex]
+      const movingRight = index > openIndex
+      menu.style.setProperty('--nx', movingRight ? '50%' : '-50%')
+      previousMenu.style.setProperty('--nx', movingRight ? '-50%' : '50%')
+      menu.classList.add('nmi')
+      void panel.offsetWidth // force a layout, so the slide starts from the nmi position
+      positionPanel(index)
+      menu.classList.remove('nmi')
+      previousMenu.classList.add('nmo')
+      slideOutTimers.set(
+        previousMenu,
         setTimeout(() => {
-          outs.delete(old)
-          old.classList.remove('nmo')
-          if (pops[cur] !== old) old.hidden = true
+          slideOutTimers.delete(previousMenu)
+          previousMenu.classList.remove('nmo')
+          if (menuPanels[openIndex] !== previousMenu) previousMenu.hidden = true
         }, 350),
       )
-      btns[cur].setAttribute('aria-expanded', 'false')
+      buttons[openIndex].setAttribute('aria-expanded', 'false')
     }
-    cur = i
-    btns[i].setAttribute('aria-expanded', 'true')
+    openIndex = index
+    buttons[index].setAttribute('aria-expanded', 'true')
   }
-  const shut = (focus?: boolean) => {
-    clearTimeout(tOpen)
-    clearTimeout(tShut)
-    if (cur < 0) return
-    btns[cur].setAttribute('aria-expanded', 'false')
-    if (focus) btns[cur].focus()
-    cur = -1
-    nm.classList.add('nme')
-    tHide = setTimeout(() => {
-      box.hidden = true
-      nm.classList.remove('nme')
-      for (const p of pops) p.hidden = true
+
+  /** Closes the open menu, if any; `refocus` moves the focus back to its button. */
+  const closeMenus = (refocus?: boolean) => {
+    clearTimeout(openTimer)
+    clearTimeout(closeTimer)
+    if (openIndex < 0) return
+    buttons[openIndex].setAttribute('aria-expanded', 'false')
+    if (refocus) buttons[openIndex].focus()
+    openIndex = -1
+    panel.classList.add('nme')
+    hideTimer = setTimeout(() => {
+      panelBox.hidden = true
+      panel.classList.remove('nme')
+      for (const menu of menuPanels) menu.hidden = true
     }, 150)
   }
-  const later = () => {
-    clearTimeout(tOpen)
-    clearTimeout(tShut)
-    tShut = setTimeout(shut, 50)
+
+  /** Closes the menus after a short delay, which moving the pointer back in cancels. */
+  const closeSoon = () => {
+    clearTimeout(openTimer)
+    clearTimeout(closeTimer)
+    closeTimer = setTimeout(closeMenus, 50)
   }
-  const links = () => (cur < 0 ? [] : [...pops[cur].querySelectorAll<HTMLElement>('a[href]')])
-  btns.forEach((b, i) => {
-    b.addEventListener('pointerenter', e => {
-      if (e.pointerType !== 'mouse' || phone.matches) return
-      clearTimeout(tShut)
-      clearTimeout(tOpen)
-      if (cur >= 0) {
-        if (cur !== i) opened = Date.now()
-        open(i)
-      } else
-        tOpen = setTimeout(() => {
-          opened = Date.now()
-          open(i)
+
+  /** The links in the open menu. */
+  const menuLinks = () =>
+    openIndex < 0 ? [] : [...menuPanels[openIndex].querySelectorAll<HTMLElement>('a[href]')]
+
+  buttons.forEach((button, index) => {
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse' || phoneLayout.matches) return
+      clearTimeout(closeTimer)
+      clearTimeout(openTimer)
+      if (openIndex >= 0) {
+        if (openIndex !== index) openedAt = Date.now()
+        openMenu(index)
+      }
+      // A short delay, so a pointer just passing over the nav opens nothing.
+      else
+        openTimer = setTimeout(() => {
+          openedAt = Date.now()
+          openMenu(index)
         }, 50)
     })
-    b.addEventListener('pointerleave', e => e.pointerType === 'mouse' && later())
-    // a click right after hover opened it keeps it open
-    // On a phone the menu button opens the sheet; the game chip still opens its own dropdown, as on explore.
-    b.onclick = e => {
-      if (phone.matches && b === btns[1]) return (shut(), menu(undefined, !e.detail))
-      if (phone.matches) menu(false)
-      cur === i && Date.now() - opened > 400 ? shut() : open(i)
+    button.addEventListener('pointerleave', event => event.pointerType === 'mouse' && closeSoon())
+
+    // A click toggles the menu, except that a click right after hovering opened it keeps it open.
+    // On a phone the projects button opens the sheet instead; the game chip still opens its own
+    // dropdown, as on explore. (event.detail is 0 for a click made with the keyboard.)
+    button.onclick = event => {
+      if (phoneLayout.matches && button === buttons[1])
+        return (closeMenus(), toggleMenuSheet(undefined, !event.detail))
+      if (phoneLayout.matches) toggleMenuSheet(false)
+      openIndex === index && Date.now() - openedAt > 400 ? closeMenus() : openMenu(index)
     }
-    b.onkeydown = e => {
-      const k = e.key
-      if (phone.matches && b === btns[1]) return
-      if (k === 'ArrowDown' || (k === 'Tab' && !e.shiftKey && cur === i)) {
-        e.preventDefault()
-        open(i)
-        links()[0]?.focus()
-      } else if (!phone.matches && (k === 'ArrowRight' || k === 'ArrowLeft')) {
-        const vis = btns.filter(x => x.offsetParent)
-        const n = vis[(vis.indexOf(b) + (k === 'ArrowRight' ? 1 : -1) + vis.length) % vis.length]
-        if (!n) return
-        e.preventDefault()
-        n.focus()
-        if (cur >= 0) open(btns.indexOf(n))
+
+    button.onkeydown = event => {
+      const key = event.key
+      if (phoneLayout.matches && button === buttons[1]) return
+      if (key === 'ArrowDown' || (key === 'Tab' && !event.shiftKey && openIndex === index)) {
+        // Into the menu, on its first link.
+        event.preventDefault()
+        openMenu(index)
+        menuLinks()[0]?.focus()
+      } else if (!phoneLayout.matches && (key === 'ArrowRight' || key === 'ArrowLeft')) {
+        // To the next or previous visible button, wrapping around; an open menu follows.
+        const visibleButtons = buttons.filter(candidate => candidate.offsetParent)
+        const nextButton =
+          visibleButtons[
+            (visibleButtons.indexOf(button) +
+              (key === 'ArrowRight' ? 1 : -1) +
+              visibleButtons.length) %
+              visibleButtons.length
+          ]
+        if (!nextButton) return
+        event.preventDefault()
+        nextButton.focus()
+        if (openIndex >= 0) openMenu(buttons.indexOf(nextButton))
       }
     }
   })
-  box.addEventListener('pointerenter', () => {
-    clearTimeout(tShut)
-    clearTimeout(tHide)
+
+  panelBox.addEventListener('pointerenter', () => {
+    clearTimeout(closeTimer)
+    clearTimeout(hideTimer)
   })
-  box.addEventListener('pointerleave', e => e.pointerType === 'mouse' && later())
-  box.addEventListener('keydown', e => {
-    const l = links()
-    const j = l.indexOf(document.activeElement as HTMLElement)
-    const k = e.key
-    if (k === 'ArrowDown' || k === 'ArrowUp') {
-      e.preventDefault()
-      const n = j + (k === 'ArrowDown' ? 1 : -1)
-      n < 0 ? btns[cur]?.focus() : l[Math.min(n, l.length - 1)]?.focus()
-    } else if (k === 'Tab') {
-      if (e.shiftKey && j <= 0) {
-        e.preventDefault()
-        btns[cur]?.focus()
-      } else if (!e.shiftKey && j === l.length - 1) {
-        // on to whatever follows the button in the nav
-        e.preventDefault()
-        const b = btns[cur]
-        const all = [...navBar.querySelectorAll<HTMLElement>('a[href],button,input')].filter(
-          x => x.offsetParent && !box.contains(x),
+  panelBox.addEventListener('pointerleave', event => event.pointerType === 'mouse' && closeSoon())
+
+  // The keyboard inside a menu: the arrows move between its links (up from the first goes back to
+  // the button), and Tab leaves it at either end.
+  panelBox.addEventListener('keydown', event => {
+    const links = menuLinks()
+    const focusedIndex = links.indexOf(document.activeElement as HTMLElement)
+    const key = event.key
+    if (key === 'ArrowDown' || key === 'ArrowUp') {
+      event.preventDefault()
+      const targetIndex = focusedIndex + (key === 'ArrowDown' ? 1 : -1)
+      targetIndex < 0
+        ? buttons[openIndex]?.focus()
+        : links[Math.min(targetIndex, links.length - 1)]?.focus()
+    } else if (key === 'Tab') {
+      if (event.shiftKey && focusedIndex <= 0) {
+        event.preventDefault()
+        buttons[openIndex]?.focus()
+      } else if (!event.shiftKey && focusedIndex === links.length - 1) {
+        // On to whatever follows the button in the nav.
+        event.preventDefault()
+        const button = buttons[openIndex]
+        const focusable = [...navBar.querySelectorAll<HTMLElement>('a[href],button,input')].filter(
+          element => element.offsetParent && !panelBox.contains(element),
         )
-        shut()
-        all[all.indexOf(b) + 1]?.focus()
+        closeMenus()
+        focusable[focusable.indexOf(button) + 1]?.focus()
       }
     }
   })
-  box.addEventListener('click', e => (e.target as Element).closest('a') && shut())
-  addEventListener('keydown', e => e.key === 'Escape' && cur >= 0 && shut(true))
+  panelBox.addEventListener(
+    'click',
+    event => (event.target as Element).closest('a') && closeMenus(),
+  )
+  addEventListener('keydown', event => event.key === 'Escape' && openIndex >= 0 && closeMenus(true))
+  // A press anywhere outside the menus and their buttons closes them.
   addEventListener(
     'pointerdown',
-    e =>
-      cur >= 0 &&
-      !box.contains(e.target as Node) &&
-      !btns.some(b => b.contains(e.target as Node)) &&
-      shut(),
+    event =>
+      openIndex >= 0 &&
+      !panelBox.contains(event.target as Node) &&
+      !buttons.some(button => button.contains(event.target as Node)) &&
+      closeMenus(),
     { passive: true },
   )
-  // a phone's toolbars coming and going resize the window too: only a new width moves the buttons
-  let wide = innerWidth
-  addEventListener('resize', () => innerWidth !== wide && ((wide = innerWidth), shut()), {
-    passive: true,
-  })
-  setShutMenus(() => shut())
+  // A phone's toolbars coming and going resize the window too: only a new width moves the
+  // buttons, so only that closes the menus.
+  let lastWidth = innerWidth
+  addEventListener(
+    'resize',
+    () => innerWidth !== lastWidth && ((lastWidth = innerWidth), closeMenus()),
+    { passive: true },
+  )
+  setCloseDropdowns(() => closeMenus())
 }

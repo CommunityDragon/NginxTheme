@@ -1,23 +1,28 @@
-// Theme: no transition runs across the switch, or the nav's colour fade trails the page. The new
-// colours take one style pass over the page (solid() reads layout), then whatever transitions that
-// pass started skip to their end. (A class that turned transitions off cost a second full pass.)
+// The light/dark theme switch. No transition may run across the switch, or the nav's colour fade
+// trails the page. So the new colours take one style pass over the page (updateNavLooks() reads
+// layout), and then every transition that pass started skips straight to its end. (A class that
+// turned transitions off instead cost a second full style pass.)
 import { $ } from '../lib/dom.ts'
 import { rootElement } from '../lib/context.ts'
-import { solid } from './solid.ts'
+import { updateNavLooks } from './solid.ts'
 
-/** Switches the page to the dark or the light theme, and keeps the choice (boot/no-flash.ts reads it). */
+/**
+ * Switches the page to the dark or the light theme and keeps the choice in localStorage.t ('d' or
+ * 'l'), which boot/no-flash.ts reads on the next page load.
+ */
 export const setTheme = (dark: boolean) => {
-  const had = new Set(document.getAnimations?.())
+  // The animations already running before the switch; only the ones it starts are finished.
+  const runningBefore = new Set(document.getAnimations?.())
   rootElement.classList.toggle('dark', dark)
   try {
     localStorage.t = dark ? 'd' : 'l'
   } catch {}
-  solid()
-  for (const a of document.getAnimations?.() ?? [])
-    if ('transitionProperty' in a && !had.has(a)) a.finish()
+  updateNavLooks()
+  for (const animation of document.getAnimations?.() ?? [])
+    if ('transitionProperty' in animation && !runningBefore.has(animation)) animation.finish()
 }
 
-/** The nav's theme button. */
+/** Sets up the nav's theme button (#tt). */
 export function initThemeToggle() {
   $('#tt').onclick = () => setTheme(!rootElement.classList.contains('dark'))
 }

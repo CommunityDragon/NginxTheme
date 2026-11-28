@@ -1,155 +1,199 @@
-// Phones: the menu button opens a full-screen sheet under the nav instead of the
-// desktop dropdowns: games, projects, community links, this page and the theme, with
-// Support us at the bottom. Built on the first tap, from the desktop menus' links.
+// The phone menu. On a phone the projects button (#pj) is a menu button that opens a full-screen
+// sheet (#mm) under the nav in place of the desktop dropdowns. The sheet holds a search row, the
+// games, projects and community links, actions for this page and the theme switch, with "Support
+// us" at the bottom. It is built on the first open, from clones of the desktop menus' links.
+//
+// The classes on <html>: "mo" while the sheet is open (styles/phone/ fades it in), and "mmq" for
+// the two frames of an instant close, which turns that fade off.
 import { escapeHtml } from '../lib/icons.ts'
 import { $ } from '../lib/dom.ts'
 import { navBar, rootElement } from '../lib/context.ts'
-import { phone } from './phone.ts'
-import { solid } from './solid.ts'
+import { phoneLayout } from './phone.ts'
+import { updateNavLooks } from './solid.ts'
 import { setTheme } from './theme.ts'
 
 /**
- * Opens the sheet (on), closes it, or with no on switches it; kb: from the keyboard, so the focus
- * goes into the sheet or back to the button; quick: closes it at once, with no fade. Does nothing
- * before initPhoneSheet().
+ * Opens the sheet (`open` true), closes it (false), or with no `open` switches it. `fromKeyboard`:
+ * the keyboard asked, so the focus moves into the sheet, or back to the button on closing.
+ * `instant`: closes it at once, with no fade. Does nothing before initPhoneSheet() has run.
  */
-export let menu: (on?: boolean, kb?: boolean, quick?: boolean) => void = () => {}
-/** Closes the nav's dropdowns (menus.ts) as the sheet opens; menus.ts sets it. */
-let shutMenus = () => {}
-export const setShutMenus = (f: () => void) => (shutMenus = f)
+export let toggleMenuSheet: (open?: boolean, fromKeyboard?: boolean, instant?: boolean) => void =
+  () => {}
+
+/** Closes the nav's dropdowns as the sheet opens; menus.ts provides it with setCloseDropdowns(). */
+let closeDropdowns = () => {}
+
+/** Lets menus.ts hand over the function that closes its dropdowns. */
+export const setCloseDropdowns = (close: () => void) => (closeDropdowns = close)
 
 /** Sets up the menu button's sheet; the sheet itself is built on the first open. */
 export function initPhoneSheet() {
-  const pj = $('#pj')
-  let mm: HTMLElement
-  let tHide = 0
-  let sync = () => {}
-  const kids = (sel: string) => [...$(sel).children].map(a => a.cloneNode(true))
-  const build = () => {
-    mm = document.createElement('div')
-    mm.id = 'mm'
-    mm.hidden = true
-    mm.setAttribute('role', 'dialog')
-    mm.setAttribute('aria-modal', 'true')
-    mm.setAttribute('aria-label', 'Menu')
-    const sec = (t: string, cls: string, els: Node[]) => {
-      const s = document.createElement('section')
-      s.innerHTML = `<h3>${t}</h3><div class="${cls}"></div>`
-      ;(s.lastChild as Element).append(...els)
-      return s
+  const menuButton = $('#pj')
+  let sheet: HTMLElement
+  let hideTimer = 0
+  // Brings the sheet up to date before it opens; buildSheet() fills it in.
+  let refreshSheet = () => {}
+
+  /** Clones of the children of the element `selector` finds (a desktop menu's links). */
+  const cloneChildren = (selector: string) =>
+    [...$(selector).children].map(child => child.cloneNode(true))
+
+  /** Builds the sheet and its handlers, and puts it in the page right after the nav. */
+  const buildSheet = () => {
+    sheet = document.createElement('div')
+    sheet.id = 'mm'
+    sheet.hidden = true
+    sheet.setAttribute('role', 'dialog')
+    sheet.setAttribute('aria-modal', 'true')
+    sheet.setAttribute('aria-label', 'Menu')
+
+    /** A titled section of the sheet: `title` over a div of class `className` holding `items`. */
+    const makeSection = (title: string, className: string, items: Node[]) => {
+      const section = document.createElement('section')
+      section.innerHTML = `<h3>${title}</h3><div class="${className}"></div>`
+      ;(section.lastChild as Element).append(...items)
+      return section
     }
-    const lk = kids('#lpop')
-    const pat = lk.pop() as HTMLAnchorElement
-    const pg = document.createElement('div')
-    pg.innerHTML = `<button type="button" class="mc">${$('#cp svg').outerHTML}<span>Copy URL</span></button><a href="/json${location.pathname}">${$('#js svg').outerHTML}<span>Open as JSON</span></a>`
-    const ft = document.createElement('div')
-    ft.className = 'mft'
-    ft.innerHTML =
+
+    // The links menu ends with the Support us link, which goes to the footer instead.
+    const communityLinks = cloneChildren('#lpop')
+    const supportLink = communityLinks.pop() as HTMLAnchorElement
+    // "This page": the copy-URL and JSON actions, with the icons of the desktop's buttons.
+    const pageActions = document.createElement('div')
+    pageActions.innerHTML = `<button type="button" class="mc">${$('#cp svg').outerHTML}<span>Copy URL</span></button><a href="/json${location.pathname}">${$('#js svg').outerHTML}<span>Open as JSON</span></a>`
+    const footer = document.createElement('div')
+    footer.className = 'mft'
+    footer.innerHTML =
       `<div class="mth" role="group" aria-label="Theme"><button type="button" data-t="l">${$('#tt .sun').outerHTML}Light</button><button type="button" data-t="d">${$('#tt .moon').outerHTML}Dark</button></div>` +
-      `<a class="sup" href="${pat.href}" target="_blank" rel="noopener">${pat.querySelector('svg')!.outerHTML}Support us</a>`
+      `<a class="sup" href="${supportLink.href}" target="_blank" rel="noopener">${supportLink.querySelector('svg')!.outerHTML}Support us</a>`
+
     // Search sits first: the phone nav has no search button of its own (the bar never reshuffles).
     // It closes the sheet and focuses the search inside this same tap, so iOS raises the keyboard.
-    const sr = document.createElement('button')
-    sr.type = 'button'
-    sr.className = 'msr'
-    sr.innerHTML = `${$('#sb>svg').outerHTML}<span></span>`
-    sr.onclick = () => {
-      menu(false, false, true)
+    const searchRow = document.createElement('button')
+    searchRow.type = 'button'
+    searchRow.className = 'msr'
+    searchRow.innerHTML = `${$('#sb>svg').outerHTML}<span></span>`
+    searchRow.onclick = () => {
+      toggleMenuSheet(false, false, true)
       if (typeof window.openRawSearch === 'function') window.openRawSearch()
       else $('#q').focus({ preventScroll: true })
     }
-    const box = document.createElement('div')
-    box.className = 'mmi'
-    box.append(
-      sr,
-      sec('Games', 'mgm', kids('#gpop')),
-      sec('Projects', 'mpj', kids('#ppop')),
-      sec('Community', 'mlk', lk),
-      sec('This page', 'mpg', [...pg.children]),
-      ft,
+
+    const sheetInner = document.createElement('div')
+    sheetInner.className = 'mmi'
+    sheetInner.append(
+      searchRow,
+      makeSection('Games', 'mgm', cloneChildren('#gpop')),
+      makeSection('Projects', 'mpj', cloneChildren('#ppop')),
+      makeSection('Community', 'mlk', communityLinks),
+      makeSection('This page', 'mpg', [...pageActions.children]),
+      footer,
     )
-    mm.append(box)
-    ;(navBar.closest('#nvo') || navBar).after(mm)
-    for (const el of mm.querySelectorAll('[id]')) el.removeAttribute('id')
-    const th = mm.querySelectorAll<HTMLButtonElement>('.mth button')
-    const mark = () =>
-      th.forEach(b =>
-        b.setAttribute(
+    sheet.append(sheetInner)
+    ;(navBar.closest('#nvo') || navBar).after(sheet)
+    // The clones would duplicate the desktop menus' ids.
+    for (const element of sheet.querySelectorAll('[id]')) element.removeAttribute('id')
+
+    // The theme buttons show which theme is on with aria-pressed.
+    const themeButtons = sheet.querySelectorAll<HTMLButtonElement>('.mth button')
+    const markTheme = () =>
+      themeButtons.forEach(button =>
+        button.setAttribute(
           'aria-pressed',
-          String((b.dataset.t === 'd') === rootElement.classList.contains('dark')),
+          String((button.dataset.t === 'd') === rootElement.classList.contains('dark')),
         ),
       )
-    // the theme can change while the sheet is closed (the system, another tab): read it on each open
-    sync = () => {
-      mark()
-      const m = /^(Search in )(.+)$/.exec($<HTMLInputElement>('#q').placeholder)
-      ;(sr.lastChild as Element).innerHTML = m
-        ? `${m[1]}<b>${escapeHtml(m[2])}</b>`
+
+    // The theme can change while the sheet is closed (the system, another tab), and so can the
+    // search's placeholder ("Search in <folder>"): read both on each open.
+    refreshSheet = () => {
+      markTheme()
+      const placeholderMatch = /^(Search in )(.+)$/.exec($<HTMLInputElement>('#q').placeholder)
+      ;(searchRow.lastChild as Element).innerHTML = placeholderMatch
+        ? `${placeholderMatch[1]}<b>${escapeHtml(placeholderMatch[2])}</b>`
         : escapeHtml($<HTMLInputElement>('#q').placeholder || 'Search')
     }
-    mm.querySelector<HTMLElement>('.mth')!.onclick = e => {
-      const b = (e.target as Element).closest('button')
-      if (b && b.getAttribute('aria-pressed') === 'false') setTheme(b.dataset.t === 'd'), mark()
+
+    sheet.querySelector<HTMLElement>('.mth')!.onclick = event => {
+      const button = (event.target as Element).closest('button')
+      if (button && button.getAttribute('aria-pressed') === 'false')
+        setTheme(button.dataset.t === 'd'), markTheme()
     }
-    const mc = mm.querySelector<HTMLElement>('.mc')!
-    mc.onclick = () =>
+
+    const copyButton = sheet.querySelector<HTMLElement>('.mc')!
+    copyButton.onclick = () =>
       navigator.clipboard.writeText(location.href).then(() => {
-        mc.lastChild!.textContent = 'Copied'
-        setTimeout(() => (mc.lastChild!.textContent = 'Copy URL'), 1500)
+        copyButton.lastChild!.textContent = 'Copied'
+        setTimeout(() => (copyButton.lastChild!.textContent = 'Copy URL'), 1500)
       })
-    mm.addEventListener('click', e => (e.target as Element).closest('a[href]') && menu(false))
-    mm.addEventListener('keydown', e => {
-      if (e.key !== 'Tab') return
-      const f = [pj, ...mm.querySelectorAll<HTMLElement>('a[href],button')]
-      const j = f.indexOf(document.activeElement as HTMLElement)
-      if (e.shiftKey ? j <= 0 : j === f.length - 1) {
-        e.preventDefault()
-        f[e.shiftKey ? f.length - 1 : 0].focus()
+
+    // Following a link closes the sheet.
+    sheet.addEventListener(
+      'click',
+      event => (event.target as Element).closest('a[href]') && toggleMenuSheet(false),
+    )
+    // Tab keeps the focus inside the sheet and its button, wrapping around at either end.
+    sheet.addEventListener('keydown', event => {
+      if (event.key !== 'Tab') return
+      const focusables = [menuButton, ...sheet.querySelectorAll<HTMLElement>('a[href],button')]
+      const focusedIndex = focusables.indexOf(document.activeElement as HTMLElement)
+      if (event.shiftKey ? focusedIndex <= 0 : focusedIndex === focusables.length - 1) {
+        event.preventDefault()
+        focusables[event.shiftKey ? focusables.length - 1 : 0].focus()
       }
     })
   }
-  // quick: the sheet goes at once, no fade (the Search row hands straight over to the keyboard)
-  menu = (on = !rootElement.classList.contains('mo'), kb, quick) => {
-    if (on === rootElement.classList.contains('mo')) return
-    if (on && !mm) build()
-    clearTimeout(tHide)
-    pj.setAttribute('aria-expanded', String(on))
-    pj.setAttribute('aria-label', on ? 'Close menu' : 'Menu')
-    if (on) {
+
+  // instant: the sheet goes at once, no fade (the Search row hands straight over to the keyboard).
+  toggleMenuSheet = (open = !rootElement.classList.contains('mo'), fromKeyboard, instant) => {
+    if (open === rootElement.classList.contains('mo')) return
+    if (open && !sheet) buildSheet()
+    clearTimeout(hideTimer)
+    menuButton.setAttribute('aria-expanded', String(open))
+    menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Menu')
+    if (open) {
       $('#mw').classList.remove('on')
-      shutMenus()
+      closeDropdowns()
       ;(document.activeElement as HTMLElement | null)?.blur?.()
-      sync()
-      mm.hidden = false
-      mm.scrollTop = 0
-      void mm.offsetWidth
+      refreshSheet()
+      sheet.hidden = false
+      sheet.scrollTop = 0
+      void sheet.offsetWidth // force a layout, so the fade-in starts from the hidden state
       rootElement.classList.add('mo')
-      if (kb) mm.querySelector<HTMLElement>('a[href],button')?.focus()
+      if (fromKeyboard) sheet.querySelector<HTMLElement>('a[href],button')?.focus()
     } else {
-      if (quick) {
+      if (instant) {
         rootElement.classList.add('mmq')
-        mm.hidden = true
+        sheet.hidden = true
         requestAnimationFrame(() =>
           requestAnimationFrame(() => rootElement.classList.remove('mmq')),
         )
-      } else tHide = setTimeout(() => (mm.hidden = true), 250)
+      } else hideTimer = setTimeout(() => (sheet.hidden = true), 250) // after the fade-out
       rootElement.classList.remove('mo')
-      if (kb) pj.focus()
+      if (fromKeyboard) menuButton.focus()
     }
-    solid()
+    updateNavLooks()
   }
-  // only the phone's icon-only button needs a name of its own; on desktop it reads "Projects"
-  const named = () =>
-    phone.matches
-      ? pj.setAttribute('aria-label', rootElement.classList.contains('mo') ? 'Close menu' : 'Menu')
-      : pj.removeAttribute('aria-label')
-  named()
+
+  // Only the phone's icon-only button needs a name of its own; on desktop it reads "Projects".
+  const updateButtonName = () =>
+    phoneLayout.matches
+      ? menuButton.setAttribute(
+          'aria-label',
+          rootElement.classList.contains('mo') ? 'Close menu' : 'Menu',
+        )
+      : menuButton.removeAttribute('aria-label')
+  updateButtonName()
   addEventListener(
     'keydown',
-    e => e.key === 'Escape' && rootElement.classList.contains('mo') && menu(false, true),
+    event =>
+      event.key === 'Escape' &&
+      rootElement.classList.contains('mo') &&
+      toggleMenuSheet(false, true),
   )
-  phone.addEventListener('change', () => {
-    phone.matches || menu(false)
-    named()
+  // Leaving the phone layout closes the sheet.
+  phoneLayout.addEventListener('change', () => {
+    phoneLayout.matches || toggleMenuSheet(false)
+    updateButtonName()
   })
 }

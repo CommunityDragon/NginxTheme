@@ -3,7 +3,9 @@
 // file list it builds both indexes, then compares what they store, what open() makes of it, and
 // the results of query(), pathQuery() and path(). Exits 1 on the first file list that differs, 2 if
 // it can't run.
-// Run it after changing src/search-index/; any ref back to the plain JS core.js works.
+// Run it after changing src/search-index/; any ref back to the plain JS core.js works. Because it
+// loads the older code by its export names, src/search-index/index.ts must keep exporting builder,
+// open, path, query and pathQuery under those names.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -13,7 +15,8 @@ import { isDeepStrictEqual } from 'node:util'
 import * as current from '../src/search-index/index.ts'
 import { QUERIES } from './queries.ts'
 
-type Impl = Pick<typeof current, 'builder' | 'open' | 'path' | 'query' | 'pathQuery'>
+/** What compare() needs of a search index module, this tree's or an older one's. */
+type SearchIndexModule = Pick<typeof current, 'builder' | 'open' | 'path' | 'query' | 'pathQuery'>
 
 const [ref, ...lists] = process.argv.slice(2)
 if (!ref || !lists.length) {
@@ -23,86 +26,105 @@ if (!ref || !lists.length) {
 
 // The theme's src/ at <ref>, extracted to a temporary folder. git reads pathspecs relative to the
 // folder it runs in, so it runs at the top of the repository.
-const theme = fileURLToPath(new URL('..', import.meta.url))
+const themeFolder = fileURLToPath(new URL('..', import.meta.url))
 const git = (...args: string[]) =>
   execFileSync('git', args, {
-    cwd: theme,
+    cwd: themeFolder,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'inherit'],
   }).trim()
-const top = git('rev-parse', '--show-toplevel')
-const prefix = git('rev-parse', '--show-prefix')
-const tmp = mkdtempSync(join(tmpdir(), 'raw-compare-'))
+const repositoryTop = git('rev-parse', '--show-toplevel')
+const themePrefix = git('rev-parse', '--show-prefix')
+const tempFolder = mkdtempSync(join(tmpdir(), 'raw-compare-'))
 let status = 0
 try {
-  const tar = join(tmp, 'src.tar')
-  execFileSync('git', ['archive', `--output=${tar}`, `${ref}:${prefix}`, 'src', 'package.json'], {
-    cwd: top,
-    stdio: ['ignore', 'ignore', 'inherit'],
-  })
-  execFileSync('tar', ['-xf', tar, '-C', tmp])
+  const tarFile = join(tempFolder, 'src.tar')
+  execFileSync(
+    'git',
+    ['archive', `--output=${tarFile}`, `${ref}:${themePrefix}`, 'src', 'package.json'],
+    {
+      cwd: repositoryTop,
+      stdio: ['ignore', 'ignore', 'inherit'],
+    },
+  )
+  execFileSync('tar', ['-xf', tarFile, '-C', tempFolder])
+  // The search index's entry module has moved over time; take the first that exists at <ref>.
   const entry = ['src/search-index/index.ts', 'src/core.ts', 'src/core.js']
-    .map(f => join(tmp, f))
-    .find(f => existsSync(f))
+    .map(file => join(tempFolder, file))
+    .find(file => existsSync(file))
   if (!entry) throw new Error(`no search index at ${ref}`)
-  const before = (await import(pathToFileURL(entry).href)) as Impl
-  console.log(`${ref}: ${entry.slice(tmp.length + 1)}`)
+  const before = (await import(pathToFileURL(entry).href)) as SearchIndexModule
+  console.log(`${ref}: ${entry.slice(tempFolder.length + 1)}`)
   for (const list of lists)
     if (!compare(before, current, list)) {
       status = 1
       break
     }
-} catch (e) {
-  console.error(`compare: ${(e as Error).message.split('\n')[0]}`)
+} catch (error) {
+  console.error(`compare: ${(error as Error).message.split('\n')[0]}`)
   status = 2
 } finally {
-  rmSync(tmp, { recursive: true, force: true })
+  rmSync(tempFolder, { recursive: true, force: true })
 }
 process.exit(status)
 
-function build(impl: Impl, data: Uint8Array, chunk: number) {
-  const b = impl.builder()
-  for (let s = 0; s < data.length; s += chunk) b.push(data.subarray(s, s + chunk))
-  return b.finish()
+/** Builds an index with `implementation`, pushing `data` in chunks of `chunkSize` bytes. */
+function build(implementation: SearchIndexModule, data: Uint8Array, chunkSize: number) {
+  const indexBuilder = implementation.builder()
+  for (let offset = 0; offset < data.length; offset += chunkSize)
+    indexBuilder.push(data.subarray(offset, offset + chunkSize))
+  return indexBuilder.finish()
 }
 
-/** The fields of a and b that differ ('' when they have different fields). */
-function diff(a: object, b: object) {
-  const ka = Object.keys(a)
-  if (!isDeepStrictEqual(ka, Object.keys(b))) return ['(fields)']
-  return ka.filter(k => !isDeepStrictEqual(a[k as keyof typeof a], b[k as keyof typeof b]))
+/**
+ * The names of the fields that differ between `left` and `right`, or ['(fields)'] when they don't
+ * have the same fields.
+ */
+function diff(left: object, right: object) {
+  const leftKeys = Object.keys(left)
+  if (!isDeepStrictEqual(leftKeys, Object.keys(right))) return ['(fields)']
+  return leftKeys.filter(
+    key => !isDeepStrictEqual(left[key as keyof typeof left], right[key as keyof typeof right]),
+  )
 }
 
 /** A result without its timing. */
-function noMs<T extends { ms: number }>(r: T) {
-  return { ...r, ms: 0 }
+function noMs<T extends { ms: number }>(result: T) {
+  return { ...result, ms: 0 }
 }
 
-function compare(a: Impl, b: Impl, list: string) {
-  const name = basename(list)
+/**
+ * Compares the `older` and `newer` implementations on the file list at `list`, printing a line per
+ * check. Returns false at the first check that differs.
+ */
+function compare(older: SearchIndexModule, newer: SearchIndexModule, list: string) {
+  const listName = basename(list)
   const data = new Uint8Array(readFileSync(list))
-  const report = (what: string, bad: string[]) => {
+  // Prints how check `what` went; true when nothing differed.
+  const report = (what: string, failures: string[]) => {
     console.log(
-      `${name}: ${what}${bad.length ? ` DIFFERS: ${bad.slice(0, 5).join('; ')}${bad.length > 5 ? ` (+${bad.length - 5})` : ''}` : ' ok'}`,
+      `${listName}: ${what}${failures.length ? ` DIFFERS: ${failures.slice(0, 5).join('; ')}${failures.length > 5 ? ` (+${failures.length - 5})` : ''}` : ' ok'}`,
     )
-    return !bad.length
+    return !failures.length
   }
 
-  // what they store, also when lines are split across chunks at odd places
-  const sa = build(a, data, 1 << 16)
-  const sb = build(b, data, 1 << 16)
-  const sOdd = build(b, data, 4093)
+  // What they store, also when lines are split across chunks at odd places.
+  const storedOlder = build(older, data, 1 << 16)
+  const storedNewer = build(newer, data, 1 << 16)
+  const storedOddChunks = build(newer, data, 4093)
   if (
-    !report('stored', diff(sa, sb)) ||
-    !report('stored, pushed in 4093-byte chunks', diff(sb, sOdd))
+    !report('stored', diff(storedOlder, storedNewer)) ||
+    !report('stored, pushed in 4093-byte chunks', diff(storedNewer, storedOddChunks))
   )
     return false
-  const ia = a.open(sa)
-  const ib = b.open(sb)
-  if (!report('open()', diff(ia, ib))) return false
+  const indexOlder = older.open(storedOlder)
+  const indexNewer = newer.open(storedNewer)
+  if (!report('open()', diff(indexOlder, indexNewer))) return false
 
+  // Query texts for both searches: the bench queries plus edge cases (case, spacing, lone "/" and
+  // "*", digits, a non-ASCII letter, empty input).
   const terms = [
-    ...new Set(QUERIES.filter(([, , re]) => !re).map(([q]) => q)),
+    ...new Set(QUERIES.filter(([, , regex]) => !regex).map(([queryText]) => queryText)),
     'AHRI',
     '  ahri  ',
     'ahri  skins',
@@ -135,65 +157,70 @@ function compare(a: Impl, b: Impl, list: string) {
     '/game/assets/characters/',
   ]
 
-  let n = 0
-  const bad: string[] = []
-  const check = (label: string, ra: { ms: number }, rb: { ms: number }) => {
-    n++
-    if (!isDeepStrictEqual(noMs(ra), noMs(rb))) bad.push(label)
+  // callCount counts the calls of the current section; differences collects the labels of the calls
+  // whose results differ (it stays empty past a section, since a difference ends the comparison).
+  let callCount = 0
+  const differences: string[] = []
+  const check = (label: string, olderResult: { ms: number }, newerResult: { ms: number }) => {
+    callCount++
+    if (!isDeepStrictEqual(noMs(olderResult), noMs(newerResult))) differences.push(label)
   }
 
-  for (const [q, scope = '', re = false] of QUERIES)
+  for (const [queryText, scope = '', regex = false] of QUERIES)
     check(
-      `query(${JSON.stringify(q)}, ${JSON.stringify(scope)}, 300, ${re})`,
-      a.query(ia, q, scope, 300, re),
-      b.query(ib, q, scope, 300, re),
+      `query(${JSON.stringify(queryText)}, ${JSON.stringify(scope)}, 300, ${regex})`,
+      older.query(indexOlder, queryText, scope, 300, regex),
+      newer.query(indexNewer, queryText, scope, 300, regex),
     )
-  for (const q of terms)
+  for (const queryText of terms)
     for (const scope of scopes)
       for (const limit of [1, 300, 10000])
         check(
-          `query(${JSON.stringify(q)}, ${JSON.stringify(scope)}, ${limit})`,
-          a.query(ia, q, scope, limit),
-          b.query(ib, q, scope, limit),
+          `query(${JSON.stringify(queryText)}, ${JSON.stringify(scope)}, ${limit})`,
+          older.query(indexOlder, queryText, scope, limit),
+          newer.query(indexNewer, queryText, scope, limit),
         )
-  for (const q of regexes)
+  for (const queryText of regexes)
     for (const scope of scopes.slice(0, 2))
       for (const limit of [300, 50000])
         check(
-          `query(${JSON.stringify(q)}, ${JSON.stringify(scope)}, ${limit}, true)`,
-          a.query(ia, q, scope, limit, true),
-          b.query(ib, q, scope, limit, true),
+          `query(${JSON.stringify(queryText)}, ${JSON.stringify(scope)}, ${limit}, true)`,
+          older.query(indexOlder, queryText, scope, limit, true),
+          newer.query(indexNewer, queryText, scope, limit, true),
         )
-  if (!report(`${n} query() calls`, bad)) return false
+  if (!report(`${callCount} query() calls`, differences)) return false
 
-  n = 0
-  for (const q of terms)
+  callCount = 0
+  for (const queryText of terms)
     for (const scope of scopes.slice(0, 4))
       for (const limit of [1, 10000])
         check(
-          `pathQuery(${JSON.stringify(q)}, ${JSON.stringify(scope)}, ${limit})`,
-          a.pathQuery(ia, q, scope, limit),
-          b.pathQuery(ib, q, scope, limit),
+          `pathQuery(${JSON.stringify(queryText)}, ${JSON.stringify(scope)}, ${limit})`,
+          older.pathQuery(indexOlder, queryText, scope, limit),
+          newer.pathQuery(indexNewer, queryText, scope, limit),
         )
-  for (const q of regexes)
+  for (const queryText of regexes)
     for (const scope of scopes.slice(0, 2))
       for (const limit of [300, 50000])
         check(
-          `pathQuery(${JSON.stringify(q)}, ${JSON.stringify(scope)}, ${limit}, true)`,
-          a.pathQuery(ia, q, scope, limit, true),
-          b.pathQuery(ib, q, scope, limit, true),
+          `pathQuery(${JSON.stringify(queryText)}, ${JSON.stringify(scope)}, ${limit}, true)`,
+          older.pathQuery(indexOlder, queryText, scope, limit, true),
+          newer.pathQuery(indexNewer, queryText, scope, limit, true),
         )
-  if (!report(`${n} pathQuery() calls`, bad)) return false
+  if (!report(`${callCount} pathQuery() calls`, differences)) return false
 
-  n = 0
-  const items = sa.itemParent.length
-  for (let i = 0; i < items; i += i < 2000 ? 1 : 997) {
-    n++
-    if (a.path(ia, i) !== b.path(ib, i)) bad.push(`path(${i})`)
+  callCount = 0
+  const itemCount = storedOlder.itemParent.length
+  // path() of the first 2000 items, then of every 997th, and of the last.
+  for (let item = 0; item < itemCount; item += item < 2000 ? 1 : 997) {
+    callCount++
+    if (older.path(indexOlder, item) !== newer.path(indexNewer, item))
+      differences.push(`path(${item})`)
   }
-  if (items) {
-    n++
-    if (a.path(ia, items - 1) !== b.path(ib, items - 1)) bad.push(`path(${items - 1})`)
+  if (itemCount) {
+    callCount++
+    if (older.path(indexOlder, itemCount - 1) !== newer.path(indexNewer, itemCount - 1))
+      differences.push(`path(${itemCount - 1})`)
   }
-  return report(`${n} path() calls`, bad)
+  return report(`${callCount} path() calls`, differences)
 }

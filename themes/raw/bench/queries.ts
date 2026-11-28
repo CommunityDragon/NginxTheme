@@ -1,4 +1,7 @@
-// The searches bench.ts times and compare.ts checks: [query, scope, regex].
+// The searches bench.ts times and compare.ts checks. Each entry is [query, scope, regex]: the
+// query text, the folder to search in ('' or left out for the whole patch) and whether the query
+// is a regular expression (false when left out). They cover single and multiple terms, prefixes,
+// "/" and "*" patterns, a term that matches nothing, scoped searches and a regular expression.
 export const QUERIES: [q: string, scope?: string, regex?: boolean][] = [
   ['ahri'],
   ['ahri_base'],

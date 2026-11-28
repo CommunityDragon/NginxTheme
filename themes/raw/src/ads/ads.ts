@@ -1,35 +1,43 @@
-// Ads: after the page is usable. The ad script starts with a long task (0.7s on a laptop, more on
-// a phone), so it waits for a pause: 2.5s with nothing scrolled, touched, clicked or typed (8s if
-// the visitor has not started yet). A first scroll is usually the start of several, so a fixed
-// delay after it put the task in the middle of them. (Auto ads: there are no slots to watch for.)
+// The ads (Google auto ads), loaded once the page is usable. The ad script starts with a long task
+// (0.7 s on a laptop, more on a phone), so it waits for a pause: 2.5 s with nothing scrolled,
+// touched, clicked or typed (8 s if the visitor has not started yet). A first scroll is usually
+// the start of several, so a fixed delay after it put the task in the middle of them. (Auto ads
+// place themselves: there are no slots to watch for.)
 
 /** Loads the ad script once the page has loaded and the visitor pauses. */
 export function initAds() {
-  const ads = () => {
-    const s = document.createElement('script')
-    s.async = true
-    s.crossOrigin = 'anonymous'
-    s.src =
+  const loadAdScript = () => {
+    const script = document.createElement('script')
+    script.async = true
+    script.crossOrigin = 'anonymous'
+    script.src =
       'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9244612115606151'
-    document.head.append(s)
+    document.head.append(script)
   }
-  // capture: #sc's scroll (html.edge) does not bubble
-  const on = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll']
-  let t = 0
-  const go = () => {
-    for (const e of on)
-      removeEventListener(e, busy, true)
-      // not every browser has it
+
+  // The events that count as the visitor being busy. They are listened to in the capture phase:
+  // #sc's scroll (html.edge) does not bubble.
+  const activityEvents = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll']
+  let pauseTimer = 0
+
+  /** The pause has come: stop listening and load the script when the browser is idle. */
+  const startWhenIdle = () => {
+    // Not every browser has requestIdleCallback; without it the script loads right away.
+    for (const eventName of activityEvents) removeEventListener(eventName, onActivity, true)
     ;(window.requestIdleCallback as typeof requestIdleCallback | undefined)
-      ? requestIdleCallback(ads, { timeout: 2000 })
-      : ads()
+      ? requestIdleCallback(loadAdScript, { timeout: 2000 })
+      : loadAdScript()
   }
-  const busy = () => {
-    clearTimeout(t)
-    t = setTimeout(go, 2500)
+
+  /** Any activity starts the 2.5 s pause over. */
+  const onActivity = () => {
+    clearTimeout(pauseTimer)
+    pauseTimer = setTimeout(startWhenIdle, 2500)
   }
+
   addEventListener('load', () => {
-    for (const e of on) addEventListener(e, busy, { capture: true, passive: true })
-    t = setTimeout(go, 8000)
+    for (const eventName of activityEvents)
+      addEventListener(eventName, onActivity, { capture: true, passive: true })
+    pauseTimer = setTimeout(startWhenIdle, 8000)
   })
 }

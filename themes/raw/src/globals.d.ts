@@ -1,13 +1,20 @@
-// Globals the theme reads or sets that the DOM types don't declare.
+// Globals the theme reads or sets that the DOM types don't declare. These are ambient
+// declarations: they merge into the DOM's own interfaces, and nothing here ends up in the build.
+
 interface Window {
-  /** set by search-launcher/launcher.ts so the phone menu can open the search dialog */
+  /** Set by search-launcher/launcher.ts so the phone menu can open the search dialog. */
   openRawSearch?: () => void
 }
+
 interface Navigator {
-  /** iOS Safari: true when the page runs as a home-screen app */
+  /** iOS Safari: true when the page runs as a home-screen app. */
   standalone?: boolean
 }
+
 interface Element {
-  /** the DOM sets any value as its string: aria-pressed and the like take a boolean as it is */
+  /**
+   * The DOM turns any value into a string, so aria-pressed and the like can take a boolean as it
+   * is ("true" / "false").
+   */
   setAttribute(qualifiedName: string, value: string | boolean): void
 }
