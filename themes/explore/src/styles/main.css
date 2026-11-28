@@ -232,6 +232,9 @@ html.js .hero.home #heroImg:not(.ok){animation:none}
 .search{margin-left:auto;width:min(560px,46%);height:50px;display:flex;align-items:center;gap:12px;padding:0 10px 0 16px;border-radius:14px;color:var(--muted);font-size:14.5px;text-align:left;white-space:nowrap;overflow:hidden}
 .search.lg:hover{background:var(--lg-h)}
 .search kbd{margin-left:auto}
+/* a long placeholder (ru "Поиск файлов LoL, например ahri.bin" on a 320 phone) overflowed the button: the magnifier slid out past
+   its left edge and the text ran into the right one. The icon now keeps its size and the label ends in an ellipsis */
+.search>svg{flex:none}.search>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .filter kbd{margin-left:6px}
 html:not(.pt-dir) .fk{display:none}
 @media (hover:none){kbd.kk,kbd.fk{display:none}}
