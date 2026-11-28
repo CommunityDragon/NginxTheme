@@ -1,7 +1,7 @@
 /* Docs (?view=docs) */
 .doc{max-width:740px;margin:0 auto;padding:18px 0 40px}
 .doc .kicker{color:var(--muted);font-size:13px;font-weight:550}
-.doc h1{margin:8px 0 14px;font-size:38px;line-height:1.08;font-weight:800;letter-spacing:-.04em}
+.doc h1{margin:8px 0 14px;font-size:38px;line-height:1.08;font-weight:800;letter-spacing:-.04em;text-wrap:balance}
 .doc h1+p{font-size:17px;color:var(--muted);line-height:1.65}
 .doc h2{margin:44px 0 12px;font-size:22px;font-weight:700;letter-spacing:-.025em;scroll-margin-top:100px}
 .doc p,.doc li{font-size:15px;line-height:1.75}
