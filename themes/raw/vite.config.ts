@@ -1,6 +1,6 @@
 // Builds dist/, the contents of raw's /.theme/ folder, from index.html:
 //   nginx-before.html, nginx-after.html  index.html cut at the listing slot into the fancyindex
-//                                        header and footer, with head.ts, the CSS and page.ts inlined
+//                                        header and footer, with boot/no-flash.ts, the CSS and page.ts inlined
 //   r/search.<hash>.js                   the search dialog, import()ed by page.ts on first use
 //   r/worker.<hash>.js                   its worker (classic, IIFE)
 //   r/<name>.<hash>.<ext>                every file from assets/ the HTML or the CSS references

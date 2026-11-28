@@ -3,6 +3,14 @@
 // headers, filter, list/grid view, theme toggle, and lazy-loads search on first
 // use. No framework. Rows are enhanced in chunks so 10k-entry folders don't block.
 import { esc, icon, label, THUMB } from './lib/icons.ts'
+import { $ } from './lib/dom.ts'
+import { dec, plural } from './lib/text.ts'
+import { cache, cached, HOUR } from './lib/cache.ts'
+import { getJSON } from './lib/net.ts'
+import { isPatch, nav, patch, path, root, segs } from './lib/context.ts'
+import { bytes, human, rel, stamp, when } from './lib/format.ts'
+import { sortPatches } from './lib/patches.ts'
+import { armRevealFallback } from './boot/ready-fallback.ts'
 import type { SearchContext } from './shared/search-context.ts'
 
 /** a listing row as fancyindex writes it: each name cell holds the link */
@@ -15,38 +23,7 @@ type Key = [number, string, number, number]
 /** what raw's /json/ lists for a folder (nginx's autoindex_format json), as far as raw reads it */
 type Listing = { name: string; type: string }[]
 
-const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T
-const dec = (s: string) => {
-  try {
-    return decodeURIComponent(s)
-  } catch {
-    return s
-  }
-}
-const HOUR = 36e5
-const cached = (k: string, ttl: number) => {
-  try {
-    const v = JSON.parse(localStorage[k])
-    return Date.now() - v.t < ttl ? v.d : undefined
-  } catch {}
-}
-const cache = (k: string, d: unknown) => {
-  try {
-    localStorage[k] = JSON.stringify({ t: Date.now(), d })
-  } catch {}
-}
-const getJSON = (u: string) => fetch(u).then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-const plural = (n: number, w: string) => `${n.toLocaleString()} ${w}${n === 1 ? '' : 's'}`
-
-const path = location.pathname
-const segs = path.split('/').filter(Boolean)
-const patch = segs[0]
-const isPatch = (p: string) => /^(latest|pbe|\d+\.\d+)$/.test(p)
-const nav = $('#nav')
-const root = document.documentElement
-// The listing shows once it is made (html.rdy, style.css); should page.ts fail before that, it
-// shows as nginx wrote it rather than not at all.
-setTimeout(() => root.classList.add('rdy'))
+armRevealFallback()
 
 // --- nav: blur as soon as anything scrolls under it; the mini search once the
 // hero search is behind it; page colours once the page (not the art) is behind
@@ -643,53 +620,7 @@ if (ps) {
   }
 }
 
-/** latest, pbe, then versions newest first. */
-function sortPatches(l: string[]) {
-  const rank = (p: string) => (p === 'latest' ? -2 : p === 'pbe' ? -1 : 0)
-  const num = (p: string) => p.split('.').map(Number)
-  return l.sort((a, b) => {
-    const r = rank(a) - rank(b)
-    if (r || rank(a)) return r
-    const [x, y] = [num(a), num(b)]
-    return y[0] - x[0] || y[1] - x[1]
-  })
-}
-
 // --- table -----------------------------------------------------------------
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const UNIT: Record<string, number> = { B: 1, KiB: 1024, MiB: 1024 ** 2, GiB: 1024 ** 3, TiB: 1024 ** 4 }
-const bytes = (s: string) => {
-  const [n, u] = s.split(' ')
-  return (n as unknown as number) * (UNIT[u] || 0) || 0 // the number string coerces
-}
-/** bytes -> "25.9 KiB": binary units, as nginx lists them and explore shows them */
-const human = (n: number) => {
-  const u = ['B', 'KiB', 'MiB', 'GiB', 'TiB']
-  let i = 0
-  while (n >= 1024 && i < 4) (n /= 1024), i++
-  return i ? `${n.toFixed(1)} ${u[i]}` : `${n} B`
-}
-const now = Date.now()
-const thisYear = new Date().getUTCFullYear()
-/** "2026-Jun-06 04:10" (UTC) -> epoch ms */
-function stamp(t: string) {
-  return Date.UTC(+t.slice(0, 4), MON.indexOf(t.slice(5, 8)), +t.slice(9, 11), +t.slice(12, 14), +t.slice(15, 17))
-}
-/** "2026-Jun-06 04:10" (UTC) -> "3 hours ago" / "6 Jun" / "6 Jun 2024" */
-function when(t: string) {
-  return rel(stamp(t))
-}
-/** epoch ms -> "3 hours ago" / "6 Jun" / "6 Jun 2024" */
-function rel(ms: number) {
-  const ago = (now - ms) / 6e4
-  if (ago >= 0 && ago < 60) return ago < 1 ? 'just now' : `${Math.floor(ago)} min ago`
-  if (ago >= 0 && ago < 1440) return plural(Math.floor(ago / 60), 'hour') + ' ago'
-  if (ago >= 0 && ago < 10080) return plural(Math.floor(ago / 1440), 'day') + ' ago'
-  const d = new Date(ms)
-  const y = d.getUTCFullYear()
-  return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}${y === thisYear ? '' : ` ${y}`}`
-}
-
 // rows in this folder (not the parent link), for the page description
 let count = 0
 const table = $('#list') as HTMLTableElement | null
