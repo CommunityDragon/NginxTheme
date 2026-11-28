@@ -1,5 +1,5 @@
 // Row icon for a file name: a lazy thumbnail for images (served small by /t/),
-// otherwise a mask icon whose class picks the glyph (see .fo/.fi/... in style.css).
+// otherwise a mask icon whose class picks the glyph (see .fo/.fi/... in styles/listing/table.css).
 export const THUMB = /\.(png|jpe?g|webp)$/i
 const IMAGE = /\.(tex|dds|svg|gif|tga|bmp|ico|atlas)$/i
 const AUDIO = /\.(wem|bnk|ogg|wav|mp3|webm|mp4)$/i
@@ -35,7 +35,8 @@ export function label(name: string, marks: [number, number][] = []) {
   const dot = dir ? -1 : name.lastIndexOf('.')
   if (dot <= 0) return `<span>${seg(0, name.length)}</span>`
   // A narrow tile cuts the base in the middle ("profileic…1000.png"): the end of the base (.t) and
-  // the extension (.x) always show, as numbered siblings differ only there (style.css: #list td a>.lb).
+  // the extension (.x) always show, as numbered siblings differ only there
+  // (styles/listing/grid.css: #list td a>.lb).
   const cut = dot > 9 ? dot - 4 : dot
   return `<span class="lb"><span class="b">${seg(0, cut)}</span>${cut < dot ? `<span class="t">${seg(cut, dot)}</span>` : ''}<span class="x">${seg(dot, name.length)}</span></span>`
 }

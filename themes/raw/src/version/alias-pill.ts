@@ -14,7 +14,7 @@ export function initAliasPill(refit: (force?: boolean) => void) {
       const v = m ? short(m.v) : wait ? '' : pv.textContent
       if (v === pv.textContent && !wait) return
       pv.textContent = v
-      pv.classList.remove('wt') // fades in (style.css)
+      pv.classList.remove('wt') // fades in (styles/listing/head.css)
       refit(true)
     })
 }

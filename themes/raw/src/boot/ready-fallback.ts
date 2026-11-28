@@ -1,9 +1,9 @@
 import { root } from '../lib/context.ts'
 
 /**
- * The listing shows once it is made (html.rdy, style.css). This shows it on the next task anyway,
- * so that should the page code fail before then, the listing shows as nginx wrote it rather than
- * not at all.
+ * The listing shows once it is made (html.rdy, styles/listing/reveal.css). This shows it on the
+ * next task anyway, so that should the page code fail before then, the listing shows as nginx
+ * wrote it rather than not at all.
  */
 export function armRevealFallback() {
   setTimeout(() => root.classList.add('rdy'))

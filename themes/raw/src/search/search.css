@@ -1,4 +1,5 @@
-/* Search: the nav panel and the results. Loaded with search.ts; the hero options are in style.css. */
+/* Search: the nav panel and the results. Loaded with search.ts; the hero options are in
+   styles/hero/hero.css. */
 /* the nav panel: the same options, a solid tray tucked under the (still rounded, frosted) nav input */
 #np{top:calc(100% - 10px);left:0;right:0;min-width:0;padding:16px 8px 7px;display:block;border-radius:0 0 10px 10px;color:var(--muted)}
 #mw .mini-search{z-index:61}

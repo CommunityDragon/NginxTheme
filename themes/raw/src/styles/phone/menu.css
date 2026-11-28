@@ -1,0 +1,67 @@
+/* phones: a menu built for the phone (nav/phone-sheet.ts). The game chip and the menu button open
+   one full-screen sheet under the nav; the menu's bars fold into an X while it is open. */
+@media (max-width:860px){
+  #tt{display:none}
+  #pj{order:4}
+  #pj .mb path{transform-origin:12px 12px;transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .2s}
+  .mo #pj .mb path:nth-child(1){transform:rotate(45deg) translateY(6px)}
+  .mo #pj .mb path:nth-child(2){opacity:0}
+  .mo #pj .mb path:nth-child(3){transform:rotate(-45deg) translateY(-6px)}
+  .mo #nav #mw{display:none}
+  /* Support us fades out in place while the sheet (which has its own) is open */
+  #nav .sup{transition:opacity .2s,visibility 0s}
+  .mo #nav .sup{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+  /* the Search row hands over to the keyboard at once: no fade on the way out */
+  .mmq :is(#mm,#pj .mb path,#nav .sup){transition:none!important}
+  html.mo{overflow:hidden}
+  #mm{display:block;position:fixed;inset:0;z-index:39;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--fg);opacity:0;transition:opacity .2s}
+  #mm[hidden]{display:none}
+  .mo #mm{opacity:1}
+  .mmi{display:flex;flex-direction:column;gap:24px;min-height:100%;padding:72px 14px calc(14px + env(safe-area-inset-bottom))}
+  .mo .mmi>*{animation:mmIn .4s cubic-bezier(.22,1,.36,1) backwards}
+  .mo .mmi>:nth-child(2){animation-delay:.03s}
+  .mo .mmi>:nth-child(3){animation-delay:.06s}
+  .mo .mmi>:nth-child(4){animation-delay:.09s}
+  .mo .mmi>:nth-child(5){animation-delay:.12s}
+  .mo .mmi>:nth-child(n+6){animation-delay:.15s}
+  .msr{display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 14px;border-radius:14px;background:var(--surface);color:var(--muted);font-size:15px;font-weight:450;text-align:left}
+  .msr svg{width:18px;height:18px;flex:none}
+  .msr span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .msr b{color:var(--fg);font-weight:600}
+  #mm h3{margin:0 0 8px 4px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+  #mm small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--muted);font-size:12.5px;font-weight:400;line-height:1.35}
+  #mm .tx{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.3}
+  /* the LoL tile keeps two lines for its versions from the first frame (version/games-menu.ts .gv) */
+  #mm .gv{min-height:2.7em}
+  .mgm,.mlk,.mpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .mgm>*{display:flex;align-items:center;gap:10px;min-height:73px;padding:10px;border-radius:14px;background:var(--surface);font-weight:600;font-size:14px}
+  .mgm .gi{width:32px;height:32px}
+  .mgm .on{box-shadow:inset 0 0 0 1.5px var(--fg)}
+  :is(.mgm,.mlk)>:last-child:nth-child(odd){grid-column:1/-1}
+  .mpj{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:0 -6px}
+  .mpj a{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 6px;border-radius:14px;font-weight:600;font-size:15px}
+  .mpj a.on{background:var(--surface)}
+  .mpj svg{width:40px;height:40px;padding:10px;border-radius:12px;background:var(--surface)}
+  .mpj a.on svg{background:var(--hover-2)}
+  :is(.mlk,.mpg) :is(a,button){display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 14px;border-radius:14px;background:var(--surface);font-weight:550;font-size:14.5px;text-align:left}
+  #mm .mlk small{display:none}
+  .mlk svg,.mpg svg{width:18px;height:18px;color:var(--muted)}
+  .mft{display:grid;gap:10px;margin-top:auto}
+  .mth{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:var(--surface)}
+  .mth button{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:10px;font-weight:550;color:var(--muted);transition:background .2s,color .2s}
+  .mth [aria-pressed=true]{background:var(--hover-2);color:var(--fg)}
+  .mft .sup{justify-content:center;gap:8px;height:50px;margin:0;border-radius:14px;font-size:15px}
+  .mft .sup svg{width:17px;height:17px}
+  :is(.msr,.mpj a,.mlk a,.mpg :is(a,button)):active,.mgm a:active{background:var(--hover-2)}
+}
+/* iPhone Safari 26 (html.edge): the page keeps its native scroll (html overflow stays visible).
+   #mm is mounted inside #nvx, above its curtain and under the bar. */
+@media (max-width:47.99rem){
+  html.edge.mo{overflow:visible}
+  html.edge #mm{z-index:1;pointer-events:auto;scrollbar-width:none}
+  html.edge #mm::-webkit-scrollbar{display:none}
+  html.edge .mmi{min-height:calc(100% + 1px)}
+}
+@keyframes mmIn{from{opacity:0;transform:translateY(10px)}}
+.gv span{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){#mm,#pj .mb path,:root #nav .sup{transition:none!important}.mo .mmi>*{animation:none}}

@@ -1,0 +1,30 @@
+/* the nav search keeps one length, long enough for its tray on one line; it only gives
+   way when the nav runs out of room (then the tray drops its key hints, see search/search.css) */
+#mw{position:relative;flex:0 1 520px;min-width:0;container-type:inline-size}
+/* it rises in as the hero search goes under the nav, and fades out when that comes back */
+#mw{visibility:hidden;opacity:0;transform:translateY(8px) scale(.98);transition:opacity .2s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s .35s}
+#nav.ms #mw{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+@keyframes msIn{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){#mw{transition:none}#nav.ms #mw{animation:none!important}}
+.mini-search{display:flex;position:relative;cursor:text;align-items:center;gap:10px;height:36px;width:100%;padding:0 10px 0 12px;border-radius:10px;color:var(--muted);font-size:13.5px;text-align:left}
+.mini-search svg{width:14px;height:14px}
+.mini-search b{color:var(--fg);font-weight:550}
+/* the nav search's placeholder with its scope in bold (search-launcher/scope.ts): drawn over the
+   field, whose own placeholder stays for screen readers and :placeholder-shown but is not painted.
+   Phones keep the plain one in their nav field. */
+#ms .ph{display:none}
+@media(min-width:861px){
+  #ms #nq::placeholder{color:transparent}
+  #ms .ph{display:block;position:absolute;inset:0 10px 0 36px;overflow:hidden;line-height:36px;white-space:nowrap;text-overflow:ellipsis;pointer-events:none}
+  #nq:not(:placeholder-shown)~.ph{visibility:hidden}
+}
+/* while the shortcut key shows, the field (and so its overlay) ends 10px before it */
+@media(min-width:1001px) and (hover:hover){
+  #ms:not(:focus-within) .ph{right:62px}
+  .mac #ms:not(:focus-within) .ph{right:50px}
+}
+.mini-search kbd{flex:none;margin-left:auto;background:var(--bg)}
+@media(max-width:1000px){.mini-search kbd{display:none}}
+@media(hover:none){kbd.kk{display:none}}
+.mac kbd.kk .kc,html:not(.mac) kbd.kk .km{display:none}
+html:not(.dark) #nav .mini-search{background:#fff;box-shadow:var(--edge)}

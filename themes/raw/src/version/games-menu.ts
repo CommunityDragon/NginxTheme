@@ -2,7 +2,8 @@
 // last one known is there from the start, so no text arrives under the finger; it is checked while
 // the page is idle (or as soon as a finger heads for the menu), and a changed one fades in. Each
 // half is a no-wrap span, so a narrow tile breaks the line at the dot, never inside "Latest 16.23";
-// the sheet keeps room for two lines (style.css), so the tile never grows under the finger.
+// the sheet keeps room for two lines (styles/phone/menu.css), so the tile never grows under the
+// finger.
 import { short, versionOf } from './version-of.ts'
 
 /** Fills the games menu's LoL line, from the last one known and then from the patches. */

@@ -1,0 +1,16 @@
+/* Until the page script has made the listing (html.rdy, boot/reveal.ts), what nginx wrote is not
+   shown: the raw path for a heading, "Parent directory/", raw dates, no count, a list that may
+   become a grid, a scope that may change. The script comes after the whole table, so a long folder
+   paints before it runs. The space stays (nothing moves, the scroll position holds); without
+   scripts it all shows, and should the script never run, it shows after 4s. If a frame went out
+   without it, it fades in (html.rdf). */
+@media (scripting:enabled){
+  html:not(.rdy) :is(#card>h1,#ct,#vw,#list,footer.site){visibility:hidden;animation:rdyShow 0s 4s forwards}
+  html:not(.rdy) #sb #q::placeholder{color:transparent}
+}
+@keyframes rdyShow{to{visibility:visible}}
+.rdf :is(#card>h1,#ct,#vw,#list,footer.site){animation:rdyIn .2s ease-out}
+.rdf #sb #q::placeholder{transition:color .2s ease-out}
+@keyframes rdyIn{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.rdf :is(#card>h1,#ct,#vw,#list,footer.site){animation:none}.rdf #sb #q::placeholder{transition:none}}
+

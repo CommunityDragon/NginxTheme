@@ -3,9 +3,9 @@
 // draws everything fixed or sticky too high: by as much as the page has moved down since it last
 // turned, up to that difference, and back again on the way up (WebKit 297779; only restarting
 // Safari clears it). The bar therefore hangs from the bottom of the layout viewport (#nvo,
-// style.css): as Safari's bar shrinks, that bottom goes down by as much as Safari takes the bar
-// up, with no script in between. What is left to do here is to tell #nvo how far down that is
-// (--k): min(G, up + e), where e is how far Safari's bar is out (100lvh - innerHeight) and up is
+// styles/nav/bar.css): as Safari's bar shrinks, that bottom goes down by as much as Safari takes
+// the bar up, with no script in between. What is left to do here is to tell #nvo how far down that
+// is (--k): min(G, up + e), where e is how far Safari's bar is out (100lvh - innerHeight) and up is
 // how far Safari draws fixed boxes too high, counted from the scroll alone (visualViewport.offsetTop
 // is no measure of it) and led by one step of the scroll once two go the same way (a first step of
 // 3px or more by 1px only), as what is set here reaches the screen a frame or more late. G is read

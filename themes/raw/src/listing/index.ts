@@ -164,7 +164,8 @@ export function initListing(h1: HTMLElement) {
     if (segs.length && (C === 'S' || C === 'M')) arrange(C, O)
     let grid = false
     // In the order nginx listed them (a sort may reorder rows while chunks are still to come). Each row
-    // also gets its table roles: the list lays rows out as grids (style.css), which may drop them.
+    // also gets its table roles: the list lays rows out as grids (styles/listing/table.css), which
+    // may drop them.
     const todo = [...rows]
     // a grid shows a small image at full size (icons.ts data-f); a thumbnail already in stays (.ld) until
     // the full image replaces it
@@ -178,8 +179,8 @@ export function initListing(h1: HTMLElement) {
     // characters that fit, then "…", and what is left of its room stays between the "…" and the rest
     // of the name: a hair on one tile, most of a character on the next. So each first part is cut to
     // what it shows, and the rest follows the "…" alike on every tile: when its cell is first laid out
-    // (near the screen, style.css: content-visibility) and whenever the cell changes width, before
-    // either is painted.
+    // (near the screen, styles/listing/: content-visibility) and whenever the cell changes width,
+    // before either is painted.
     let fitted = new WeakMap<Element, number>() // cell -> the width its name was cut for
     // Texts are measured in a box of their own beside the listing, in the names' font: measuring there
     // lays out that box alone, where measuring inside a name laid out the whole listing again (twice
@@ -266,7 +267,8 @@ export function initListing(h1: HTMLElement) {
         const size = s.textContent
         a.innerHTML = icon(name, path + a.getAttribute('href'), bytes(size) < 300 * 1024) + label(name)
         if ((a.lastChild as Element).className === 'lb') fitNames.observe(n)
-        // a thumbnail's tile shows its empty square until the image is in (style.css: a.tn::before)
+        // a thumbnail's tile shows its empty square until the image is in
+        // (styles/listing/grid.css: a.tn::before)
         if (THUMB.test(name)) {
           a.className = 'tn'
           if (grid) big(a.firstChild as HTMLImageElement)
@@ -296,7 +298,7 @@ export function initListing(h1: HTMLElement) {
     for (const el of table.tHead!.rows[0].cells) el.setAttribute('role', 'columnheader')
     table.tHead!.rows[0].setAttribute('role', 'row')
     if (up) for (const el of [up, ...up.cells]) el.setAttribute('role', el === up ? 'row' : 'cell')
-    // thumbnails fade in once loaded (style.css: #list img.ic)
+    // thumbnails fade in once loaded (styles/listing/grid.css: #list img.ic.ld)
     const loaded = (e: Event) => (e.target as Element).localName === 'img' && (e.target as Element).classList.add('ld')
     table.addEventListener('load', loaded, true)
     table.addEventListener('error', loaded, true)
@@ -306,10 +308,11 @@ export function initListing(h1: HTMLElement) {
     const full = () => {
       for (const img of table.querySelectorAll<HTMLImageElement>('img[data-f]')) big(img)
     }
-    // Tiles off screen are not laid out (style.css: content-visibility), and the grid's rows are not
-    // sized from them: all take the height of one tile that is always laid out (.ms), which reports it
-    // whenever it changes. That is the first file the filter shows (a folder's tile is shorter), or
-    // the first folder where it shows none; it is made now if the chunks above have not reached it.
+    // Tiles off screen are not laid out (styles/listing/grid.css: content-visibility), and the
+    // grid's rows are not sized from them: all take the height of one tile that is always laid out
+    // (.ms), which reports it whenever it changes. That is the first file the filter shows (a
+    // folder's tile is shorter), or the first folder where it shows none; it is made now if the
+    // chunks above have not reached it.
     let measured: Row | null = null
     const th = (h: number) => h && tb.style.setProperty('--th', `${Math.round(h * 100) / 100}px`)
     const tall = new ResizeObserver(([e]) => th(e.contentBoxSize?.[0]?.blockSize ?? e.contentRect.height))
@@ -331,7 +334,7 @@ export function initListing(h1: HTMLElement) {
       measure()
       if (grid) full()
     }
-    // Home is always tiles (no filter or view toggle there, see .home in style.css).
+    // Home is always tiles (no filter or view toggle there, see .home #tools in styles/home.css).
     view(!segs.length ? 'g' : sessionStorage[`v:${path}`] || (images >= 8 && images >= files * 0.6 ? 'g' : 'l'))
     // The observer first reports after a layout with the rows at a guessed height, and Chrome counts
     // their move to the right one as a layout shift, though only the second is painted: measured now,
@@ -345,11 +348,12 @@ export function initListing(h1: HTMLElement) {
     // Rows off screen are skipped (content-visibility), and both engines decide which are near the
     // screen late: Chrome after it has painted a frame, Safari with no margin at all. So rows that a
     // scroll, a switch, a sort or a filter brought on screen painted empty for a frame. The rows within
-    // a screen of the view are always laid out (.rv, style.css), found by position: when the page
-    // scrolls, before that frame is laid out, and after a switch, sort or filter once it has been laid
-    // out, before it is painted (an observer of a marker that the change nudges runs then; asking for
-    // positions in the handler made the browser lay everything out early, and Safari then did it twice).
-    // Only the rows that join or leave the band change class, so the ones that stay are not restyled.
+    // a screen of the view are always laid out (.rv, styles/listing/grid.css), found by position:
+    // when the page scrolls, before that frame is laid out, and after a switch, sort or filter once
+    // it has been laid out, before it is painted (an observer of a marker that the change nudges
+    // runs then; asking for positions in the handler made the browser lay everything out early, and
+    // Safari then did it twice). Only the rows that join or leave the band change class, so the
+    // ones that stay are not restyled.
     let near = new Set<Row>()
     let vis: Row[] | null = null // the rows shown, in order; reset when the filter or the sort changes them
     const band = () => {
@@ -379,8 +383,9 @@ export function initListing(h1: HTMLElement) {
       const v = (e.target as Element).closest('button')?.dataset.v
       if (!v) return
       sessionStorage[`v:${path}`] = v
-      // no row keeps a size from the other view (style.css: list rows have a height of their own, grid
-      // rows a fixed track), so the rows on screen after the switch are the right ones at once
+      // no row keeps a size from the other view (styles/listing/: list rows have a height of their
+      // own, grid rows a fixed track), so the rows on screen after the switch are the right ones at
+      // once
       view(v)
       soon()
     }

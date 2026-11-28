@@ -1,0 +1,70 @@
+/* home: latest/pbe cards, this season as patch tiles, earlier seasons folded (listing/index.ts) */
+.home #card{grid-template-areas:"h b" "l l" "n n"}
+.home #tools{display:none}
+.home #card h1 small{margin-left:8px;font-size:13px;font-weight:500;color:var(--faint)}
+#ch{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:44px}
+/* a channel card, like the v5 Explore game cards: art under a dark fade tinted with the
+   channel's colour (live: Teemo, pbe: the hero's tinkering yordle, already loaded) */
+.cc{--gc:#22c55e;--art:url(/assets/c-live.webp);--ap:12% 16%;--as:cover;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-width:0;height:164px;padding:14px 16px 14px 18px;border-radius:14px;color:#fff;background:radial-gradient(70% 100% at 65% 25%,color-mix(in srgb,var(--gc) 38%,#111),#111 75%);outline:1px solid rgba(255,255,255,.08);outline-offset:-1px;transition:outline-color .2s,box-shadow .25s,transform .3s cubic-bezier(.2,.9,.25,1.15)}
+.cc.pbe{--gc:#f59e0b;--art:url(/assets/c-pbe.webp);--ap:80% 42%;--as:cover}
+.cc::before,.cc::after{content:"";position:absolute;inset:0;z-index:-2;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.cc::before{background:var(--art) var(--ap)/var(--as) no-repeat}
+.cc::after{z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.6),transparent 62%),linear-gradient(transparent 30%,rgba(0,0,0,.78)),linear-gradient(0deg,color-mix(in srgb,var(--gc) 30%,transparent),transparent 50%)}
+.cc:hover{outline:1.5px solid var(--gc);outline-offset:-1.5px;transform:translateY(-2px)}
+.cc:hover::before{transform:scale(1.06)}
+.cc .cn span,.cc .cn svg,.cc .cv small{color:rgba(255,255,255,.62)}
+.cc .cm{color:rgba(255,255,255,.75)}
+.cn{display:flex;align-items:center;gap:8px;font-size:13px}
+.cn b{font-weight:650}
+.cn{text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.cc .dot{margin:0;box-shadow:0 0 0 3px rgba(34,197,94,.3)}
+.cc .dot.pbe{box-shadow:0 0 0 3px rgba(245,158,11,.3)}
+.cn svg{margin-left:auto;width:18px;height:18px;color:var(--faint);transition:transform .2s,color .15s}
+.cc:hover .cn svg{color:#fff;transform:translate(2px,-2px)}
+.cv{margin-top:auto;font-size:42px;font-weight:800;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+.cv small{margin-left:2px;font:500 15px var(--mono);letter-spacing:0;color:var(--faint)}
+.cm{margin-top:8px;font-size:12.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm code{font:11.5px var(--mono)}
+/* this season: a heading like "Earlier seasons", then the patches as tiles */
+.home #card h1{font-size:16px;font-weight:700}
+.home #card h1 .sg{padding-left:0;color:var(--fg);font-weight:700}
+#list.tiles.g tbody{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:12px}
+#list.tiles.g tr{position:relative;padding:13px 15px;border-radius:14px;background:var(--hover);transition:background .15s,box-shadow .2s,transform .25s cubic-bezier(.2,.9,.25,1.15)}
+#list.tiles.g tr:hover{background:var(--hover-2);transform:translateY(-2px)}
+/* the newest patch: tinted, not outlined */
+#list.tiles.g tr.nw{background:var(--accent-soft)}
+#list.tiles.g tr.nw td:first-child{color:var(--accent)}
+#list.tiles.g td:first-child{font-size:17px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
+#list.tiles.g td a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+#list.tiles.g td a>span{padding:0}
+#list.tiles.g .ic{display:none}
+#list.tiles.g td:last-child{display:block;height:auto;padding:0;border-radius:0;line-height:1.4;text-align:left;font-size:12px;color:var(--faint)}
+/* earlier seasons: a timeline, one dot per year; a year opens into its patches */
+#old{margin-top:44px}
+#old h3{margin:0 0 12px;font-size:16px;font-weight:700}
+.tl{margin:0;padding:0;list-style:none}
+.tl>li{position:relative;padding-left:30px}
+.tl>li::before{content:"";position:absolute;z-index:1;left:4px;top:21px;width:12px;height:12px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--faint);transition:background .2s,box-shadow .2s}
+.tl>li:not(:last-child)::after{content:"";position:absolute;left:9px;top:27px;bottom:-27px;width:2px;background:var(--hover-2)}
+.tl>li:hover::before{box-shadow:inset 0 0 0 2px var(--muted)}
+.tl>li:has([open])::before{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.tl summary{display:flex;align-items:center;gap:14px;height:54px;padding:0 14px;border-radius:14px;cursor:pointer;list-style:none;transition:background .15s}
+.tl summary::-webkit-details-marker{display:none}
+.tl summary:hover,.tl [open] summary{background:var(--hover)}
+.tl b{min-width:46px;font-size:17px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.tl [open] b{color:var(--accent)}
+.tl .sn{min-width:76px;color:var(--faint);font-size:12.5px}
+.tl .rg{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.tl .nn{margin-left:auto;color:var(--faint);font-size:12.5px}
+.tl summary svg{color:var(--faint);transition:transform .3s cubic-bezier(.2,.9,.25,1.15)}
+.tl [open] summary svg{transform:rotate(180deg)}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;padding:10px 0 24px}
+.cg a{padding:10px 13px;border-radius:12px;background:var(--hover);font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;transition:background .15s,box-shadow .2s,transform .25s cubic-bezier(.2,.9,.25,1.15)}
+.cg a:hover{background:var(--hover-2);transform:translateY(-2px)}
+[open] .cg a{animation:rise .35s cubic-bezier(.2,.9,.25,1.15) backwards;animation-delay:calc(var(--i) * 12ms)}
+/* the home sections rise in once, the tiles one after another */
+.home #ch .cc,.home #list.tiles tr:nth-child(-n+24),.home #old{animation:rise .5s cubic-bezier(.2,.9,.25,1.15) backwards}
+.home #ch .cc+.cc{animation-delay:50ms}
+.home #list.tiles tr:first-child{animation-delay:60ms}.home #list.tiles tr:nth-child(2){animation-delay:74ms}.home #list.tiles tr:nth-child(3){animation-delay:88ms}.home #list.tiles tr:nth-child(4){animation-delay:102ms}.home #list.tiles tr:nth-child(5){animation-delay:116ms}.home #list.tiles tr:nth-child(6){animation-delay:130ms}.home #list.tiles tr:nth-child(7){animation-delay:144ms}.home #list.tiles tr:nth-child(8){animation-delay:158ms}.home #list.tiles tr:nth-child(9){animation-delay:172ms}.home #list.tiles tr:nth-child(10){animation-delay:186ms}.home #list.tiles tr:nth-child(11){animation-delay:200ms}.home #list.tiles tr:nth-child(12){animation-delay:214ms}.home #list.tiles tr:nth-child(13){animation-delay:228ms}.home #list.tiles tr:nth-child(14){animation-delay:242ms}.home #list.tiles tr:nth-child(15){animation-delay:256ms}.home #list.tiles tr:nth-child(16){animation-delay:270ms}.home #list.tiles tr:nth-child(17){animation-delay:284ms}.home #list.tiles tr:nth-child(18){animation-delay:298ms}.home #list.tiles tr:nth-child(19){animation-delay:312ms}.home #list.tiles tr:nth-child(20){animation-delay:326ms}.home #list.tiles tr:nth-child(21){animation-delay:340ms}.home #list.tiles tr:nth-child(22){animation-delay:354ms}.home #list.tiles tr:nth-child(23){animation-delay:368ms}.home #list.tiles tr:nth-child(24){animation-delay:382ms}
+.home #old{animation-delay:260ms}
+@media(prefers-reduced-motion:reduce){.home #ch .cc,.home #list.tiles tr,.home #old,.cg a{animation:none!important}.cc,#list.tiles.g tr,.cg a{transform:none!important}}

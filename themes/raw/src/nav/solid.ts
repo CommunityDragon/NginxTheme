@@ -13,7 +13,8 @@ export const solid = () => {
   nav.classList.toggle('blur', scrollY > 0 || root.classList.contains('mo'))
   nav.classList.toggle('ms', $('#sb').getBoundingClientRect().bottom <= h)
   nav.classList.toggle('solid', top <= h / 2 || root.classList.contains('mo'))
-  // pinned column names: their panel colour covers what went under them (style.css .stk)
+  // pinned column names: their panel colour covers what went under them
+  // (styles/listing/panel.css .stk)
   const th = $('#list thead') as HTMLElement | null
   th?.classList.toggle('stk', th.getBoundingClientRect().top <= h + 1)
 }
