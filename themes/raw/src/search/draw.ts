@@ -1,5 +1,5 @@
 // The results, drawn into the page as plain text (observe.ts dresses the rows on screen).
-import { esc } from '../lib/icons.ts'
+import { escapeHtml } from '../lib/icons.ts'
 import { BLOCK, SET, SLICE } from './constants.ts'
 import { href, later, safe } from './util.ts'
 import { S, sr } from './state.ts'
@@ -58,7 +58,7 @@ export function draw() {
         dE = safe(d)
         dH = pre + href(d)
         if (S.view === 'g') {
-          h += `<a class="gh" href="${dH}"><span>${d ? dE : esc(S.res!.patch)}</span><small>${count(d, at).toLocaleString()}</small></a>`
+          h += `<a class="gh" href="${dH}"><span>${d ? dE : escapeHtml(S.res!.patch)}</span><small>${count(d, at).toLocaleString()}</small></a>`
           px += 44
         }
       }

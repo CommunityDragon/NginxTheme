@@ -1,6 +1,6 @@
 // The search's scope, shown before the search loads: the search fields' placeholders ("Search in
 // <folder>"), the nav field's with the folder in bold, and the scope and patch pills.
-import { esc } from '../lib/icons.ts'
+import { escapeHtml } from '../lib/icons.ts'
 import { $ } from '../lib/dom.ts'
 import type { SearchContext } from '../shared/search-context.ts'
 
@@ -18,7 +18,7 @@ export function initScope(ctx: SearchContext) {
     const ph = $('#ms .ph')
     const put = () => {
       const m = /^(Search in )(.+)$/.exec(n.placeholder)
-      ph.innerHTML = m ? `${m[1]}<b>${esc(m[2])}</b>` : esc(n.placeholder)
+      ph.innerHTML = m ? `${m[1]}<b>${escapeHtml(m[2])}</b>` : escapeHtml(n.placeholder)
     }
     put()
     new MutationObserver(put).observe(n, { attributeFilter: ['placeholder'] })

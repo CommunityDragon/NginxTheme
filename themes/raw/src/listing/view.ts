@@ -1,7 +1,7 @@
 // List / grid. Image-heavy folders open as a grid; a choice sticks per folder for the session
 // (band.ts saves it, as it handles the switch's clicks).
 import { $ } from '../lib/dom.ts'
-import { path, segs } from '../lib/context.ts'
+import { pagePath, pathSegments } from '../lib/context.ts'
 import { big, enhance, todo } from './enhance.ts'
 import { files, images, tb } from './read.ts'
 import { L } from './state.ts'
@@ -25,7 +25,7 @@ const th = (h: number) => h && tb.style.setProperty('--th', `${Math.round(h * 10
 export const measure = () => {
   const r =
     (L.grid &&
-      segs.length &&
+      pathSegments.length &&
       (L.rows.find(
         r => !r.hidden && !/\/(\?|$)/.test(r.cells[0].firstChild.getAttribute('href')!),
       ) ||
@@ -71,9 +71,9 @@ export function initView() {
   tall = new ResizeObserver(([e]) => th(e.contentBoxSize?.[0]?.blockSize ?? e.contentRect.height))
   // Home is always tiles (no filter or view toggle there, see .home #tools in styles/home.css).
   view(
-    !segs.length
+    !pathSegments.length
       ? 'g'
-      : sessionStorage[`v:${path}`] || (images >= 8 && images >= files * 0.6 ? 'g' : 'l'),
+      : sessionStorage[`v:${pagePath}`] || (images >= 8 && images >= files * 0.6 ? 'g' : 'l'),
   )
   now()
 }

@@ -2,11 +2,11 @@
 // Always one line. When the path doesn't fit, folders fold into a "…" menu from the
 // left (the parent goes last), and a current folder too long for what's left ends in
 // an ellipsis (full name in its title).
-import { esc } from '../lib/icons.ts'
+import { escapeHtml } from '../lib/icons.ts'
 import { $ } from '../lib/dom.ts'
-import { dec } from '../lib/text.ts'
-import { cached } from '../lib/cache.ts'
-import { isPatch, segs } from '../lib/context.ts'
+import { safeDecode } from '../lib/text.ts'
+import { readCache } from '../lib/cache.ts'
+import { isPatchName, pathSegments } from '../lib/context.ts'
 
 const chev = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
 const sep = '<svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
@@ -17,11 +17,11 @@ const sep = '<svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 
  * new text in them.
  */
 export function initCrumbs() {
-  let crumbs = segs.length ? '' : '<span class="sg cur">All patches</span>'
-  segs.forEach((s, i) => {
-    const href = `/${segs.slice(0, i + 1).join('/')}/`
-    const name = esc(dec(s))
-    if (i === 0 && isPatch(s)) {
+  let crumbs = pathSegments.length ? '' : '<span class="sg cur">All patches</span>'
+  pathSegments.forEach((s, i) => {
+    const href = `/${pathSegments.slice(0, i + 1).join('/')}/`
+    const name = escapeHtml(safeDecode(s))
+    if (i === 0 && isPatchName(s)) {
       const dot =
         s === 'latest'
           ? '<span class="dot"></span>'
@@ -31,17 +31,17 @@ export function initCrumbs() {
       // the version an alias points at: the last one known (any age) from the start, or room kept for
       // it, so the crumbs do not move when it comes in (version/alias-pill.ts)
       const alias = s === 'latest' || s === 'pbe'
-      const last = alias && cached(`m:${s}`, Infinity)?.v
+      const last = alias && readCache(`m:${s}`, Infinity)?.v
       const pv = last
-        ? `<i id="pv">${esc(last.split('.').slice(0, 2).join('.'))}</i>`
+        ? `<i id="pv">${escapeHtml(last.split('.').slice(0, 2).join('.'))}</i>`
         : `<i id="pv"${alias ? ' class="wt">00.00' : '>'}</i>`
-      crumbs += `<span class="pp"><a href="${href}">${dot}${esc(s)}${pv}</a><span class="pc">${chev}<select id="ps" aria-label="Switch patch"><option>${esc(s)}</option></select></span></span>`
+      crumbs += `<span class="pp"><a href="${href}">${dot}${escapeHtml(s)}${pv}</a><span class="pc">${chev}<select id="ps" aria-label="Switch patch"><option>${escapeHtml(s)}</option></select></span></span>`
     } else if (i === 0) crumbs += '<a class="sg" href="/">RAW</a>'
-    if (!i && segs.length > 1)
+    if (!i && pathSegments.length > 1)
       crumbs += `<span id="cx" hidden>${sep}<button class="sg" type="button" aria-label="Show hidden folders" aria-expanded="false">…</button><span class="popv" role="menu"></span></span>`
-    if (i === 0 && isPatch(s)) return
+    if (i === 0 && isPatchName(s)) return
     crumbs +=
-      i === segs.length - 1
+      i === pathSegments.length - 1
         ? `<span class="cr">${sep}<span class="sg cur" title="${name}">${name}</span></span>`
         : `<span class="fd">${sep}<a class="sg" href="${href}" title="${name}">${name}</a></span>`
   })

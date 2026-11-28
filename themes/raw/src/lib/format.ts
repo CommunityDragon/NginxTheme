@@ -1,50 +1,64 @@
-// Sizes and times as nginx lists them, and as the page shows them.
+// File sizes and modification times: parsing them from nginx's listing, and formatting them for display.
 import { plural } from './text.ts'
 
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const UNIT: Record<string, number> = {
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const BYTES_PER_UNIT: Record<string, number> = {
   B: 1,
   KiB: 1024,
   MiB: 1024 ** 2,
   GiB: 1024 ** 3,
   TiB: 1024 ** 4,
 }
-/** "25.9 KiB", as nginx lists a size -> bytes (0 when it is not a size) */
-export const bytes = (s: string) => {
-  const [n, u] = s.split(' ')
-  return (n as unknown as number) * (UNIT[u] || 0) || 0 // the number string coerces
+
+/** Parses a size as nginx lists it ("25.9 KiB") into bytes. Anything else (such as "-") gives 0. */
+export const parseSize = (sizeText: string) => {
+  const [amount, unit] = sizeText.split(' ')
+  // Multiplying coerces the number string; NaN (not a size) falls through to 0.
+  return (amount as unknown as number) * (BYTES_PER_UNIT[unit] || 0) || 0
 }
-/** bytes -> "25.9 KiB": binary units, as nginx lists them and explore shows them */
-export const human = (n: number) => {
-  const u = ['B', 'KiB', 'MiB', 'GiB', 'TiB']
-  let i = 0
-  while (n >= 1024 && i < 4) (n /= 1024), i++
-  return i ? `${n.toFixed(1)} ${u[i]}` : `${n} B`
+
+/** Formats bytes as "25.9 KiB": binary units with one decimal, the way nginx and explore show them. */
+export const formatSize = (bytes: number) => {
+  const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB']
+  let unitIndex = 0
+  while (bytes >= 1024 && unitIndex < 4) (bytes /= 1024), unitIndex++
+  return unitIndex ? `${bytes.toFixed(1)} ${units[unitIndex]}` : `${bytes} B`
 }
-/** when the page code started (epoch ms): relative times count from it */
-const now = Date.now()
+
+/** When the page code started (epoch ms). Relative times are measured from this moment. */
+const pageLoadTime = Date.now()
 const thisYear = new Date().getUTCFullYear()
-/** "2026-Jun-06 04:10" (UTC) -> epoch ms */
-export function stamp(t: string) {
+
+/** Parses a time as nginx lists it, "2026-Jun-06 04:10" (UTC), into epoch ms. */
+export function parseNginxTime(nginxTime: string) {
   return Date.UTC(
-    +t.slice(0, 4),
-    MON.indexOf(t.slice(5, 8)),
-    +t.slice(9, 11),
-    +t.slice(12, 14),
-    +t.slice(15, 17),
+    +nginxTime.slice(0, 4), // year
+    MONTHS.indexOf(nginxTime.slice(5, 8)), // month
+    +nginxTime.slice(9, 11), // day
+    +nginxTime.slice(12, 14), // hours
+    +nginxTime.slice(15, 17), // minutes
   )
 }
-/** "2026-Jun-06 04:10" (UTC) -> "3 hours ago" / "6 Jun" / "6 Jun 2024" */
-export function when(t: string) {
-  return rel(stamp(t))
+
+/** "2026-Jun-06 04:10" (UTC) -> "3 hours ago", "6 Jun" or "6 Jun 2024"; see timeAgo. */
+export function nginxTimeAgo(nginxTime: string) {
+  return timeAgo(parseNginxTime(nginxTime))
 }
-/** epoch ms -> "3 hours ago" / "6 Jun" / "6 Jun 2024" */
-export function rel(ms: number) {
-  const ago = (now - ms) / 6e4
-  if (ago >= 0 && ago < 60) return ago < 1 ? 'just now' : `${Math.floor(ago)} min ago`
-  if (ago >= 0 && ago < 1440) return plural(Math.floor(ago / 60), 'hour') + ' ago'
-  if (ago >= 0 && ago < 10080) return plural(Math.floor(ago / 1440), 'day') + ' ago'
-  const d = new Date(ms)
-  const y = d.getUTCFullYear()
-  return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}${y === thisYear ? '' : ` ${y}`}`
+
+/**
+ * A time as people say it: "just now", "5 min ago", "3 hours ago" and "2 days ago" within a week,
+ * then the date ("6 Jun", with the year when it is not this year).
+ */
+export function timeAgo(epochMs: number) {
+  const minutesAgo = (pageLoadTime - epochMs) / 6e4
+  if (minutesAgo >= 0 && minutesAgo < 60)
+    return minutesAgo < 1 ? 'just now' : `${Math.floor(minutesAgo)} min ago`
+  if (minutesAgo >= 0 && minutesAgo < 1440)
+    return plural(Math.floor(minutesAgo / 60), 'hour') + ' ago'
+  if (minutesAgo >= 0 && minutesAgo < 10080)
+    return plural(Math.floor(minutesAgo / 1440), 'day') + ' ago'
+
+  const date = new Date(epochMs)
+  const year = date.getUTCFullYear()
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}${year === thisYear ? '' : ` ${year}`}`
 }

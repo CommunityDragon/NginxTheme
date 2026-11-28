@@ -1,8 +1,11 @@
-// Requests the page makes to raw itself.
+// Network requests the page makes to raw itself.
 
-/** The JSON at u; rejects with the HTTP status when the response is not ok. */
-export const getJSON = (u: string) =>
-  fetch(u).then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+/** Fetches `url` and parses it as JSON. Rejects with the HTTP status code when the response is not OK. */
+export const fetchJson = (url: string) =>
+  fetch(url).then(response => (response.ok ? response.json() : Promise.reject(response.status)))
 
-/** what raw's /json/ lists for a folder (nginx's autoindex_format json), as far as raw reads it */
+/**
+ * A folder listing as raw's /json/ endpoint returns it (nginx `autoindex_format json`).
+ * Only the fields the page uses are typed.
+ */
 export type Listing = { name: string; type: string }[]

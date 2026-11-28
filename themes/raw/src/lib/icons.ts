@@ -1,45 +1,71 @@
-// Row icon for a file name: a lazy thumbnail for images (served small by /t/),
-// otherwise a mask icon whose class picks the glyph (see .fo/.fi/... in styles/listing/table.css).
-export const THUMB = /\.(png|jpe?g|webp)$/i
-const IMAGE = /\.(tex|dds|svg|gif|tga|bmp|ico|atlas)$/i
-const AUDIO = /\.(wem|bnk|ogg|wav|mp3|webm|mp4)$/i
-const CODE =
+// HTML for a listing row's icon and name.
+//
+// Images get a lazily loaded thumbnail (raw serves small versions under /t/). Every other file gets
+// a CSS mask icon, and its class picks the glyph: fo = folder, im = image, au = audio, cd = code or
+// data, fi = any other file (see styles/listing/table.css).
+
+/** Files raw can make a thumbnail for. */
+export const THUMBNAIL_FILE = /\.(png|jpe?g|webp)$/i
+const IMAGE_FILE = /\.(tex|dds|svg|gif|tga|bmp|ico|atlas)$/i
+const AUDIO_FILE = /\.(wem|bnk|ogg|wav|mp3|webm|mp4)$/i
+const CODE_FILE =
   /\.(json|js|css|html?|xml|txt|lua|py|ini|cfg|yaml|stringtable|csv|md|preload|luabin|bin)$/i
 
-export const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+/** Escapes text for use in HTML content and double-quoted attributes. */
+export const escapeHtml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 
-/** name: decoded file/folder name (folders end in "/"); url: its absolute, encoded URL.
- *  full: the file is small enough to show at full size in the grid view. */
-export function icon(name: string, url: string, full?: boolean) {
+/**
+ * The icon for a row.
+ *
+ * @param name decoded file or folder name; folder names end in "/"
+ * @param url the entry's absolute, URL-encoded address
+ * @param showFullSize the image is small enough for the grid view to show it at full size, so the
+ *   full-size URL is kept in data-f for the grid to swap in
+ */
+export function iconHtml(name: string, url: string, showFullSize?: boolean) {
   if (name.endsWith('/')) return '<i class="ic fo"></i>'
-  if (THUMB.test(name))
-    return `<img class="ic" loading="lazy" decoding="async" alt="" src="/t${esc(url)}"${full ? ` data-f="${esc(url)}"` : ''}>`
-  return `<i class="ic ${IMAGE.test(name) ? 'im' : AUDIO.test(name) ? 'au' : CODE.test(name) ? 'cd' : 'fi'}"></i>`
+
+  if (THUMBNAIL_FILE.test(name))
+    return `<img class="ic" loading="lazy" decoding="async" alt="" src="/t${escapeHtml(url)}"${showFullSize ? ` data-f="${escapeHtml(url)}"` : ''}>`
+
+  // Any other file: a mask icon whose class picks the glyph.
+  return `<i class="ic ${IMAGE_FILE.test(name) ? 'im' : AUDIO_FILE.test(name) ? 'au' : CODE_FILE.test(name) ? 'cd' : 'fi'}"></i>`
 }
 
-/** Name with a dimmed extension; folders lose their "/". marks: sorted [start, end) ranges to <mark>. */
-export function label(name: string, marks: [number, number][] = []) {
-  const dir = name.endsWith('/')
-  if (dir) name = name.slice(0, -1)
-  const seg = (a: number, b: number) => {
-    let o = ''
-    let i = a
-    for (const [s, e] of marks) {
-      const x = Math.max(s, i)
-      const y = Math.min(e, b)
-      if (x < y) {
-        o += `${esc(name.slice(i, x))}<mark>${esc(name.slice(x, y))}</mark>`
-        i = y
+/**
+ * A file or folder name as HTML, with the extension in its own span so CSS can dim it.
+ * Folders lose their trailing "/".
+ *
+ * @param highlights sorted, non-overlapping [start, end) character ranges to wrap in <mark>
+ *   (the parts of the name a search matched)
+ */
+export function nameHtml(name: string, highlights: [number, number][] = []) {
+  const isFolder = name.endsWith('/')
+  if (isFolder) name = name.slice(0, -1)
+
+  /** name[from, to) as escaped HTML, with the highlighted parts in <mark>. */
+  const markedText = (from: number, to: number) => {
+    let html = ''
+    let position = from
+    for (const [highlightStart, highlightEnd] of highlights) {
+      const markStart = Math.max(highlightStart, position)
+      const markEnd = Math.min(highlightEnd, to)
+      if (markStart < markEnd) {
+        html += `${escapeHtml(name.slice(position, markStart))}<mark>${escapeHtml(name.slice(markStart, markEnd))}</mark>`
+        position = markEnd
       }
     }
-    return o + esc(name.slice(i, b))
+    return html + escapeHtml(name.slice(position, to))
   }
-  const dot = dir ? -1 : name.lastIndexOf('.')
-  if (dot <= 0) return `<span>${seg(0, name.length)}</span>`
-  // A narrow tile cuts the base in the middle ("profileic…1000.png"): the end of the base (.t) and
-  // the extension (.x) always show, as numbered siblings differ only there
-  // (styles/listing/grid.css: #list td a>.lb).
-  const cut = dot > 9 ? dot - 4 : dot
-  return `<span class="lb"><span class="b">${seg(0, cut)}</span>${cut < dot ? `<span class="t">${seg(cut, dot)}</span>` : ''}<span class="x">${seg(dot, name.length)}</span></span>`
+
+  // No extension: a folder, a name without a dot, or a dotfile such as ".gitignore".
+  const dotIndex = isFolder ? -1 : name.lastIndexOf('.')
+  if (dotIndex <= 0) return `<span>${markedText(0, name.length)}</span>`
+
+  // A narrow grid tile truncates the base name in the middle ("profileic…1000.png"). The last four
+  // characters before the extension (.t) and the extension itself (.x) always stay visible, since
+  // numbered siblings usually differ only there (styles/listing/grid.css: #list td a>.lb).
+  const tailStart = dotIndex > 9 ? dotIndex - 4 : dotIndex
+  return `<span class="lb"><span class="b">${markedText(0, tailStart)}</span>${tailStart < dotIndex ? `<span class="t">${markedText(tailStart, dotIndex)}</span>` : ''}<span class="x">${markedText(dotIndex, name.length)}</span></span>`
 }

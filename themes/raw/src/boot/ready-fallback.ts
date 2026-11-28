@@ -1,4 +1,4 @@
-import { root } from '../lib/context.ts'
+import { rootElement } from '../lib/context.ts'
 
 /**
  * The listing shows once it is made (html.rdy, styles/listing/reveal.css). This shows it on the
@@ -6,5 +6,5 @@ import { root } from '../lib/context.ts'
  * wrote it rather than not at all.
  */
 export function armRevealFallback() {
-  setTimeout(() => root.classList.add('rdy'))
+  setTimeout(() => rootElement.classList.add('rdy'))
 }

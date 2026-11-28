@@ -2,9 +2,9 @@
 // chunks, so a folder of 10k entries does not block and taps and scrolls get in between. Each row
 // also gets its table roles: the list lays rows out as grids (styles/listing/table.css), which
 // may drop them.
-import { icon, label, THUMB } from '../lib/icons.ts'
-import { path } from '../lib/context.ts'
-import { bytes, human, when } from '../lib/format.ts'
+import { iconHtml, nameHtml, THUMBNAIL_FILE } from '../lib/icons.ts'
+import { pagePath } from '../lib/context.ts'
+import { parseSize, formatSize, nginxTimeAgo } from '../lib/format.ts'
 import { fitNames } from './names.ts'
 import { up } from './read.ts'
 import { L } from './state.ts'
@@ -37,21 +37,23 @@ export const enhance = (from: number, to: number) => {
     const a = n.firstChild
     const name = a.textContent
     const size = s.textContent
-    a.innerHTML = icon(name, path + a.getAttribute('href'), bytes(size) < 300 * 1024) + label(name)
+    a.innerHTML =
+      iconHtml(name, pagePath + a.getAttribute('href'), parseSize(size) < 300 * 1024) +
+      nameHtml(name)
     if ((a.lastChild as Element).className === 'lb') fitNames.observe(n)
     // a thumbnail's tile shows its empty square until the image is in
     // (styles/listing/grid.css: a.tn::before)
-    if (THUMB.test(name)) {
+    if (THUMBNAIL_FILE.test(name)) {
       a.className = 'tn'
       if (L.grid) big(a.firstChild as HTMLImageElement)
     }
     if (size === '-') s.textContent = ''
-    else (s.title = size), (s.textContent = human(bytes(size)))
+    else (s.title = size), (s.textContent = formatSize(parseSize(size)))
     const t = d.textContent
     if (t === '-') d.textContent = ''
     else {
       d.title = `${t} UTC`
-      d.textContent = when(t)
+      d.textContent = nginxTimeAgo(t)
     }
   }
 }

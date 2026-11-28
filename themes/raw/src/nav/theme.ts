@@ -2,13 +2,13 @@
 // colours take one style pass over the page (solid() reads layout), then whatever transitions that
 // pass started skip to their end. (A class that turned transitions off cost a second full pass.)
 import { $ } from '../lib/dom.ts'
-import { root } from '../lib/context.ts'
+import { rootElement } from '../lib/context.ts'
 import { solid } from './solid.ts'
 
 /** Switches the page to the dark or the light theme, and keeps the choice (boot/no-flash.ts reads it). */
 export const setTheme = (dark: boolean) => {
   const had = new Set(document.getAnimations?.())
-  root.classList.toggle('dark', dark)
+  rootElement.classList.toggle('dark', dark)
   try {
     localStorage.t = dark ? 'd' : 'l'
   } catch {}
@@ -19,5 +19,5 @@ export const setTheme = (dark: boolean) => {
 
 /** The nav's theme button. */
 export function initThemeToggle() {
-  $('#tt').onclick = () => setTheme(!root.classList.contains('dark'))
+  $('#tt').onclick = () => setTheme(!rootElement.classList.contains('dark'))
 }

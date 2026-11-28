@@ -1,17 +1,22 @@
-// JSON values kept in localStorage with the time they were stored. Storage can be full, blocked
-// or broken, so every access is guarded: a read gives undefined, a write does nothing.
+// A small expiring cache on top of localStorage.
+//
+// Each entry is stored as JSON: { t: <time it was written, epoch ms>, d: <the value> }.
+// localStorage can be full, disabled by the browser, or throw on access (privacy modes), so every
+// access is wrapped in try/catch: a failed read behaves like a cache miss, a failed write is ignored.
 
-export const HOUR = 36e5
-/** The value stored under k, if it was stored less than ttl ms ago. */
-export const cached = (k: string, ttl: number) => {
+export const HOUR_MS = 36e5
+
+/** The value cached under `key`, or undefined if it is missing, unreadable or older than `maxAgeMs`. */
+export const readCache = (key: string, maxAgeMs: number) => {
   try {
-    const v = JSON.parse(localStorage[k])
-    return Date.now() - v.t < ttl ? v.d : undefined
+    const entry = JSON.parse(localStorage[key])
+    return Date.now() - entry.t < maxAgeMs ? entry.d : undefined
   } catch {}
 }
-/** Store d under k, with the time. */
-export const cache = (k: string, d: unknown) => {
+
+/** Caches `value` under `key`, stamped with the current time. */
+export const writeCache = (key: string, value: unknown) => {
   try {
-    localStorage[k] = JSON.stringify({ t: Date.now(), d })
+    localStorage[key] = JSON.stringify({ t: Date.now(), d: value })
   } catch {}
 }

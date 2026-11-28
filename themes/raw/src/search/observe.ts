@@ -1,6 +1,6 @@
 // Rows on screen get their icons, thumbnails and match highlights, once they have stayed there a
 // moment; and moving between rows with the arrow keys.
-import { icon, label } from '../lib/icons.ts'
+import { iconHtml, nameHtml } from '../lib/icons.ts'
 import { DWELL } from './constants.ts'
 import { hl } from './util.ts'
 import { S } from './state.ts'
@@ -83,8 +83,8 @@ export function dress(r: Part, fade?: boolean) {
   }
   const name = p.slice(cut)
   const folder = hl(p.slice(0, cut), shift(0, cut))
-  const nm = label(name, shift(cut, p.length))
-  const ic = icon(name, r.getAttribute('href')!)
+  const nm = nameHtml(name, shift(cut, p.length))
+  const ic = iconHtml(name, r.getAttribute('href')!)
   r.innerHTML =
     S.view === 'f'
       ? `${ic}<span class="p">${folder}<wbr>${nm}</span>`

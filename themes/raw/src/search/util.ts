@@ -1,11 +1,11 @@
 // Helpers of the search dialog that read none of its state.
-import { esc } from '../lib/icons.ts'
+import { escapeHtml } from '../lib/icons.ts'
 
 /** A touch screen, where focusing a field would bring up the keyboard. */
 export const touch = () => matchMedia('(hover:none)').matches
 
 /** Escape only when needed: most paths have nothing to escape. */
-export const safe = (s: string) => (/[&<"]/.test(s) ? esc(s) : s)
+export const safe = (s: string) => (/[&<"]/.test(s) ? escapeHtml(s) : s)
 
 /** Run f in a fresh task, after the browser has had a chance to handle input and paint. */
 export const later = (f: () => void) => {
@@ -24,8 +24,8 @@ export const hl = (s: string, m: [number, number][]) => {
   let i = 0
   for (const [a, b] of m) {
     if (a < i) continue
-    o += `${esc(s.slice(i, a))}<mark>${esc(s.slice(a, b))}</mark>`
+    o += `${escapeHtml(s.slice(i, a))}<mark>${escapeHtml(s.slice(a, b))}</mark>`
     i = b
   }
-  return o + esc(s.slice(i))
+  return o + escapeHtml(s.slice(i))
 }

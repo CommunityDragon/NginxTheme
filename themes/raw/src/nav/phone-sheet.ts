@@ -1,9 +1,9 @@
 // Phones: the menu button opens a full-screen sheet under the nav instead of the
 // desktop dropdowns: games, projects, community links, this page and the theme, with
 // Support us at the bottom. Built on the first tap, from the desktop menus' links.
-import { esc } from '../lib/icons.ts'
+import { escapeHtml } from '../lib/icons.ts'
 import { $ } from '../lib/dom.ts'
-import { nav, root } from '../lib/context.ts'
+import { navBar, rootElement } from '../lib/context.ts'
 import { phone } from './phone.ts'
 import { solid } from './solid.ts'
 import { setTheme } from './theme.ts'
@@ -69,14 +69,14 @@ export function initPhoneSheet() {
       ft,
     )
     mm.append(box)
-    ;(nav.closest('#nvo') || nav).after(mm)
+    ;(navBar.closest('#nvo') || navBar).after(mm)
     for (const el of mm.querySelectorAll('[id]')) el.removeAttribute('id')
     const th = mm.querySelectorAll<HTMLButtonElement>('.mth button')
     const mark = () =>
       th.forEach(b =>
         b.setAttribute(
           'aria-pressed',
-          String((b.dataset.t === 'd') === root.classList.contains('dark')),
+          String((b.dataset.t === 'd') === rootElement.classList.contains('dark')),
         ),
       )
     // the theme can change while the sheet is closed (the system, another tab): read it on each open
@@ -84,8 +84,8 @@ export function initPhoneSheet() {
       mark()
       const m = /^(Search in )(.+)$/.exec($<HTMLInputElement>('#q').placeholder)
       ;(sr.lastChild as Element).innerHTML = m
-        ? `${m[1]}<b>${esc(m[2])}</b>`
-        : esc($<HTMLInputElement>('#q').placeholder || 'Search')
+        ? `${m[1]}<b>${escapeHtml(m[2])}</b>`
+        : escapeHtml($<HTMLInputElement>('#q').placeholder || 'Search')
     }
     mm.querySelector<HTMLElement>('.mth')!.onclick = e => {
       const b = (e.target as Element).closest('button')
@@ -109,8 +109,8 @@ export function initPhoneSheet() {
     })
   }
   // quick: the sheet goes at once, no fade (the Search row hands straight over to the keyboard)
-  menu = (on = !root.classList.contains('mo'), kb, quick) => {
-    if (on === root.classList.contains('mo')) return
+  menu = (on = !rootElement.classList.contains('mo'), kb, quick) => {
+    if (on === rootElement.classList.contains('mo')) return
     if (on && !mm) build()
     clearTimeout(tHide)
     pj.setAttribute('aria-expanded', String(on))
@@ -123,15 +123,17 @@ export function initPhoneSheet() {
       mm.hidden = false
       mm.scrollTop = 0
       void mm.offsetWidth
-      root.classList.add('mo')
+      rootElement.classList.add('mo')
       if (kb) mm.querySelector<HTMLElement>('a[href],button')?.focus()
     } else {
       if (quick) {
-        root.classList.add('mmq')
+        rootElement.classList.add('mmq')
         mm.hidden = true
-        requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('mmq')))
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => rootElement.classList.remove('mmq')),
+        )
       } else tHide = setTimeout(() => (mm.hidden = true), 250)
-      root.classList.remove('mo')
+      rootElement.classList.remove('mo')
       if (kb) pj.focus()
     }
     solid()
@@ -139,12 +141,12 @@ export function initPhoneSheet() {
   // only the phone's icon-only button needs a name of its own; on desktop it reads "Projects"
   const named = () =>
     phone.matches
-      ? pj.setAttribute('aria-label', root.classList.contains('mo') ? 'Close menu' : 'Menu')
+      ? pj.setAttribute('aria-label', rootElement.classList.contains('mo') ? 'Close menu' : 'Menu')
       : pj.removeAttribute('aria-label')
   named()
   addEventListener(
     'keydown',
-    e => e.key === 'Escape' && root.classList.contains('mo') && menu(false, true),
+    e => e.key === 'Escape' && rootElement.classList.contains('mo') && menu(false, true),
   )
   phone.addEventListener('change', () => {
     phone.matches || menu(false)

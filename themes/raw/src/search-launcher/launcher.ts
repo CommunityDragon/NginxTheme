@@ -3,7 +3,7 @@
 // search you can see and F to the filter, and the phone menu's Search row calls
 // window.openRawSearch.
 import { $ } from '../lib/dom.ts'
-import { nav, segs } from '../lib/context.ts'
+import { navBar, pathSegments } from '../lib/context.ts'
 import type { SearchContext } from '../shared/search-context.ts'
 
 /** Loads the search with ctx; table: the listing's (initListing), there being a filter with it. */
@@ -18,8 +18,8 @@ export function initSearchLoader(ctx: SearchContext, table: HTMLTableElement | n
   // "/" goes to the search you can see: the hero one, or the nav one once the hero is gone.
   const focusSearch = () => {
     const n = $('#nq')
-    if (nav.classList.contains('ms') && n.offsetParent) return n.focus()
-    if (nav.classList.contains('ms')) scrollTo({ top: 0 })
+    if (navBar.classList.contains('ms') && n.offsetParent) return n.focus()
+    if (navBar.classList.contains('ms')) scrollTo({ top: 0 })
     $('#q').focus()
   }
   // Search from anywhere, for the phone menu's Search row: called inside its tap, so iOS raises the
@@ -28,7 +28,7 @@ export function initSearchLoader(ctx: SearchContext, table: HTMLTableElement | n
   window.openRawSearch = () => {
     search()
     const n = $('#nq')
-    if (nav.classList.contains('ms') && n.offsetParent) return n.focus()
+    if (navBar.classList.contains('ms') && n.offsetParent) return n.focus()
     if (scrollY > 0) scrollTo({ top: 0 })
     $('#q').focus({ preventScroll: true })
   }
@@ -41,7 +41,7 @@ export function initSearchLoader(ctx: SearchContext, table: HTMLTableElement | n
       mw.classList.remove('on')
       return $('#nq').blur()
     }
-    if (mw.classList.contains('on') || !nav.classList.contains('ms')) return
+    if (mw.classList.contains('on') || !navBar.classList.contains('ms')) return
     mw.classList.add('on')
     $('#nq').offsetParent ? $('#nq').focus() : focusSearch()
   })
@@ -62,7 +62,7 @@ export function initSearchLoader(ctx: SearchContext, table: HTMLTableElement | n
       !e.metaKey &&
       !e.altKey &&
       table &&
-      segs.length
+      pathSegments.length
     ) {
       e.preventDefault()
       $('#fq').focus()

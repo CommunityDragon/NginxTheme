@@ -1,6 +1,6 @@
 // "latest" / "pbe" are aliases: which version one points at, and when that last changed
 // (the file's Last-Modified; the folder's own mtime goes stale).
-import { cache, cached, HOUR } from '../lib/cache.ts'
+import { writeCache, readCache, HOUR_MS } from '../lib/cache.ts'
 
 /** an alias patch's version (content-metadata.json) and when it last changed (its Last-Modified) */
 export type Meta = { v: string; t: number }
@@ -12,7 +12,7 @@ const asked: Record<string, Promise<Meta | null>> = {}
  * read, which is cached too. Calls that come in while it is asked for share the one request.
  */
 export const versionOf = (p: string): Promise<Meta | null> => {
-  const v = cached(`m:${p}`, HOUR)
+  const v = readCache(`m:${p}`, HOUR_MS)
   if (v !== undefined) return Promise.resolve(v)
   return (asked[p] ??= fetch(`/${p}/content-metadata.json`)
     .then(r =>
@@ -22,5 +22,5 @@ export const versionOf = (p: string): Promise<Meta | null> => {
       })),
     )
     .catch(() => null)
-    .then(m => (cache(`m:${p}`, m), delete asked[p], m)))
+    .then(m => (writeCache(`m:${p}`, m), delete asked[p], m)))
 }

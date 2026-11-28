@@ -1,7 +1,7 @@
 // Rows in the order nginx gives for column c (N, S, M) and order o (A, D): folders first, then by
 // the column, ties by name.
-import { segs } from '../lib/context.ts'
-import { bytes, stamp } from '../lib/format.ts'
+import { pathSegments } from '../lib/context.ts'
+import { parseSize, parseNginxTime } from '../lib/format.ts'
 import { names, tb } from './read.ts'
 import { L } from './state.ts'
 import type { Key, Row } from './types.ts'
@@ -23,8 +23,8 @@ export const arrange = (c: string, o: string) => {
         [
           +/\/(\?|$)/.test(a.getAttribute('href')!),
           (a.title || a.textContent).replace(/\/$/, ''),
-          bytes(s.title || s.textContent),
-          t.length > 10 ? stamp(t) : 0,
+          parseSize(s.title || s.textContent),
+          t.length > 10 ? parseNginxTime(t) : 0,
         ],
       ]
     }),
@@ -53,5 +53,5 @@ export const arrange = (c: string, o: string) => {
  * place.
  */
 export function initArrange() {
-  if (segs.length && (L.C === 'S' || L.C === 'M')) arrange(L.C, L.O)
+  if (pathSegments.length && (L.C === 'S' || L.C === 'M')) arrange(L.C, L.O)
 }

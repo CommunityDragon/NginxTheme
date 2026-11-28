@@ -1,9 +1,9 @@
 // The rows as fancyindex wrote them, read once: the parent link set apart (.up), the names for the
 // filter and the totals for the folder's summary (#ct).
-import { THUMB } from '../lib/icons.ts'
+import { THUMBNAIL_FILE } from '../lib/icons.ts'
 import { $ } from '../lib/dom.ts'
 import { plural } from '../lib/text.ts'
-import { bytes, human } from '../lib/format.ts'
+import { parseSize, formatSize } from '../lib/format.ts'
 import { L } from './state.ts'
 import type { Row } from './types.ts'
 
@@ -38,13 +38,13 @@ export function initRead() {
     names.push(name.toLowerCase())
     if (name.endsWith('/')) dirs++
     else {
-      total += bytes(tr.cells[1].textContent)
-      if (THUMB.test(name)) images++
+      total += parseSize(tr.cells[1].textContent)
+      if (THUMBNAIL_FILE.test(name)) images++
     }
   }
   files = L.rows.length - dirs
   summary =
-    [dirs && plural(dirs, 'folder'), files && plural(files, 'file'), files && human(total)]
+    [dirs && plural(dirs, 'folder'), files && plural(files, 'file'), files && formatSize(total)]
       .filter(Boolean)
       .join(' · ') || 'Empty folder'
   ct = $('#ct')

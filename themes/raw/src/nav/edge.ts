@@ -14,13 +14,13 @@
 // none (no difference with Safari's bar further in than G) gives it up. With no G (any healthy
 // Safari), an open keyboard or a zoomed page nothing is set at all. Same as explore's main.ts.
 import { $ } from '../lib/dom.ts'
-import { root } from '../lib/context.ts'
+import { rootElement } from '../lib/context.ts'
 
 /** Starts the fix on iPhone Safari 26.0 (html.edge); does nothing anywhere else. */
 export function initEdge() {
   const nvo = $('#nvo') as HTMLElement | null
   const vv = window.visualViewport
-  if (root.classList.contains('edge') && nvo && vv) {
+  if (rootElement.classList.contains('edge') && nvo && vv) {
     const F = 1000 / 60 // a frame, ms
     let L = 0 // 100lvh, read again whenever the looks start: Safari can lay a page out before its own bars are in place
     let up = 0 // how far Safari draws fixed boxes too high, px

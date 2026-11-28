@@ -1,9 +1,9 @@
 // Home: latest/pbe as cards, this season's patches as tiles, earlier seasons as a timeline below
 // (other folders, e.g. hashes, aren't shown). Without JS it stays the full table.
-import { esc } from '../lib/icons.ts'
+import { escapeHtml } from '../lib/icons.ts'
 import { $ } from '../lib/dom.ts'
-import { segs } from '../lib/context.ts'
-import { rel } from '../lib/format.ts'
+import { pathSegments } from '../lib/context.ts'
+import { timeAgo } from '../lib/format.ts'
 import { sortPatches } from '../lib/patches.ts'
 import { short, versionOf } from '../version/version-of.ts'
 import { q } from './headers.ts'
@@ -13,7 +13,7 @@ import type { Row } from './types.ts'
 
 /** On the home page, keeps this season's tiles and adds the cards and the timeline; h1: the crumbs', retitled. */
 export function initHome(h1: HTMLElement) {
-  if (segs.length) return
+  if (pathSegments.length) return
   const href = (r: Row) => r.cells[0].firstChild.getAttribute('href')!
   const by = new Map<string, Row>(L.rows.map(r => [href(r).replace(/\/$/, ''), r]))
   const nums = sortPatches([...by.keys()].filter(p => /^\d+\.\d+$/.test(p)))
@@ -47,9 +47,9 @@ export function initHome(h1: HTMLElement) {
       if (!m) return
       const [, v, build, branch] =
         /^(\d+\.\d+)\.(\d+)\+branch\.([^.+]+)/.exec(m.v) || ([undefined, short(m.v)] as string[])
-      a.children[1].innerHTML = `${esc(v)}${build ? `<small>.${build}</small>` : ''}`
+      a.children[1].innerHTML = `${escapeHtml(v)}${build ? `<small>.${build}</small>` : ''}`
       a.children[2].innerHTML =
-        [m.t && `Updated ${rel(m.t)}`, branch && `<code>${esc(branch)}</code>`]
+        [m.t && `Updated ${timeAgo(m.t)}`, branch && `<code>${escapeHtml(branch)}</code>`]
           .filter(Boolean)
           .join(' · ') || '&nbsp;'
     })

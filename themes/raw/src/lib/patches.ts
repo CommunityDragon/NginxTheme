@@ -1,13 +1,16 @@
 // The order raw lists patches in.
 
-/** latest, pbe, then versions newest first. */
-export function sortPatches(l: string[]) {
-  const rank = (p: string) => (p === 'latest' ? -2 : p === 'pbe' ? -1 : 0)
-  const num = (p: string) => p.split('.').map(Number)
-  return l.sort((a, b) => {
-    const r = rank(a) - rank(b)
-    if (r || rank(a)) return r
-    const [x, y] = [num(a), num(b)]
-    return y[0] - x[0] || y[1] - x[1]
+/** Sorts patch names in place: "latest", then "pbe", then version numbers newest first. */
+export function sortPatches(patches: string[]) {
+  // The two aliases sort before every version; versions all share rank 0.
+  const aliasRank = (patch: string) => (patch === 'latest' ? -2 : patch === 'pbe' ? -1 : 0)
+  // "14.12" -> [14, 12], so versions compare as numbers, not text.
+  const versionParts = (patch: string) => patch.split('.').map(Number)
+
+  return patches.sort((a, b) => {
+    const rankDifference = aliasRank(a) - aliasRank(b)
+    if (rankDifference || aliasRank(a)) return rankDifference
+    const [versionA, versionB] = [versionParts(a), versionParts(b)]
+    return versionB[0] - versionA[0] || versionB[1] - versionA[1]
   })
 }

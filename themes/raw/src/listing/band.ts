@@ -7,7 +7,7 @@
 // runs then; asking for positions in the handler made the browser lay everything out early, and
 // Safari then did it twice). Only the rows that join or leave the band change class, so the
 // ones that stay are not restyled.
-import { path } from '../lib/context.ts'
+import { pagePath } from '../lib/context.ts'
 import { L } from './state.ts'
 import type { Row } from './types.ts'
 import { view, vw } from './view.ts'
@@ -49,7 +49,7 @@ export function initBand() {
   vw.onclick = e => {
     const v = (e.target as Element).closest('button')?.dataset.v
     if (!v) return
-    sessionStorage[`v:${path}`] = v
+    sessionStorage[`v:${pagePath}`] = v
     // no row keeps a size from the other view (styles/listing/: list rows have a height of their
     // own, grid rows a fixed track), so the rows on screen after the switch are the right ones at
     // once

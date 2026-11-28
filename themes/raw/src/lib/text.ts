@@ -1,12 +1,14 @@
-// Text helpers of the page.
+// Small text helpers.
 
-/** decodeURIComponent(s), or s itself when it is not valid percent-encoding. */
-export const dec = (s: string) => {
+/** decodeURIComponent, but returns the input unchanged when it is not valid percent-encoding. */
+export const safeDecode = (encoded: string) => {
   try {
-    return decodeURIComponent(s)
+    return decodeURIComponent(encoded)
   } catch {
-    return s
+    return encoded
   }
 }
-/** "1 file", "2,000 files": n in the reader's locale, then w, plural unless n is 1. */
-export const plural = (n: number, w: string) => `${n.toLocaleString()} ${w}${n === 1 ? '' : 's'}`
+
+/** "1 file", "2,000 files": the count in the reader's locale, then the word, pluralised unless 1. */
+export const plural = (count: number, word: string) =>
+  `${count.toLocaleString()} ${word}${count === 1 ? '' : 's'}`

@@ -2,7 +2,7 @@
 // morphs between the menus, sliding the old one out and the new one in. A mouse
 // opens them on hover; clicks, touch and the keyboard work as well.
 import { $ } from '../lib/dom.ts'
-import { nav } from '../lib/context.ts'
+import { navBar } from '../lib/context.ts'
 import { phone } from './phone.ts'
 import { menu, setShutMenus } from './phone-sheet.ts'
 
@@ -152,7 +152,7 @@ export function initMenus() {
         // on to whatever follows the button in the nav
         e.preventDefault()
         const b = btns[cur]
-        const all = [...nav.querySelectorAll<HTMLElement>('a[href],button,input')].filter(
+        const all = [...navBar.querySelectorAll<HTMLElement>('a[href],button,input')].filter(
           x => x.offsetParent && !box.contains(x),
         )
         shut()

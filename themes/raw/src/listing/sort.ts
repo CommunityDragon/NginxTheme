@@ -1,7 +1,7 @@
 // Sorting: the rows already here (arrange.ts), so nothing reloads and the page stays where it is.
 // The URL and the links that carry the sort (parent, folders) follow, so a reload or a shared
 // link lists the same.
-import { segs } from '../lib/context.ts'
+import { pathSegments } from '../lib/context.ts'
 import { arrange, keys } from './arrange.ts'
 import { soon } from './band.ts'
 import { heads } from './headers.ts'
@@ -31,7 +31,8 @@ const sortBy = (c: string, o: string) => {
 export function initSort() {
   L.table.tHead!.onclick = e => {
     const a = (e.target as Element).closest('a')
-    if (!a || !segs.length || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    if (!a || !pathSegments.length || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return
     e.preventDefault()
     const c = (a.parentNode as HTMLElement).dataset.c!
     sortBy(c, c === L.C && L.O === 'A' ? 'D' : 'A')

@@ -1,9 +1,9 @@
 // What the search dialog is handed when it loads (search/search.ts init(ctx)): the patch and the
 // folder this page is in, and how to list raw's patches.
-import { dec } from '../lib/text.ts'
-import { cache, cached, HOUR } from '../lib/cache.ts'
-import { getJSON, type Listing } from '../lib/net.ts'
-import { isPatch, patch, segs } from '../lib/context.ts'
+import { safeDecode } from '../lib/text.ts'
+import { writeCache, readCache, HOUR_MS } from '../lib/cache.ts'
+import { fetchJson, type Listing } from '../lib/net.ts'
+import { isPatchName, pagePatch, pathSegments } from '../lib/context.ts'
 import { sortPatches } from '../lib/patches.ts'
 import type { SearchContext } from '../shared/search-context.ts'
 
@@ -13,20 +13,20 @@ import type { SearchContext } from '../shared/search-context.ts'
  */
 export function makeSearchContext(): SearchContext {
   return {
-    patch: isPatch(patch) ? patch : 'latest',
-    dir: isPatch(patch) ? segs.slice(1).map(dec).join('/') : '',
+    patch: isPatchName(pagePatch) ? pagePatch : 'latest',
+    dir: isPatchName(pagePatch) ? pathSegments.slice(1).map(safeDecode).join('/') : '',
     patches: () => {
-      const l = cached('patches', HOUR)
+      const l = readCache('patches', HOUR_MS)
       if (l) return Promise.resolve(l)
-      return getJSON('/json/').then(
+      return fetchJson('/json/').then(
         (j: Listing) => {
           const l = sortPatches(
-            j.filter(e => e.type === 'directory' && isPatch(e.name)).map(e => e.name),
+            j.filter(e => e.type === 'directory' && isPatchName(e.name)).map(e => e.name),
           )
-          cache('patches', l)
+          writeCache('patches', l)
           return l
         },
-        () => cached('patches', 30 * 24 * HOUR) || [],
+        () => readCache('patches', 30 * 24 * HOUR_MS) || [],
       )
     },
   }

@@ -1,5 +1,5 @@
 // An answer from the worker, shown: an error, nothing found, or the count and the results.
-import { esc } from '../lib/icons.ts'
+import { escapeHtml } from '../lib/icons.ts'
 import { S, input, local, main, sr, text, where } from './state.ts'
 import type { Answer } from './state.ts'
 import { status } from './status.ts'
@@ -13,15 +13,15 @@ export function show(r: Answer) {
   S.pend = false
   main.classList.remove('wait')
   const n = r.total.toLocaleString()
-  const w = esc(where())
+  const w = escapeHtml(where())
   if (r.err) {
-    head(esc(r.err), 'err')
-    empty(esc(r.err), '', true)
+    head(escapeHtml(r.err), 'err')
+    empty(escapeHtml(r.err), '', true)
   } else if (!r.total) {
     // one message, on the card; the heading says the same to a screen reader only
-    head(`No files in ${w} match “${esc(S.res.q)}”`, 'none')
+    head(`No files in ${w} match “${escapeHtml(S.res.q)}”`, 'none')
     empty(
-      `Nothing in <b>${w.replace(/\//g, '/<wbr>')}</b> matches <code>${esc(S.res.q)}</code>.`,
+      `Nothing in <b>${w.replace(/\//g, '/<wbr>')}</b> matches <code>${escapeHtml(S.res.q)}</code>.`,
       local() ? '<button type="button" class="btn gl">Search the whole patch</button>' : '',
     )
   } else {
