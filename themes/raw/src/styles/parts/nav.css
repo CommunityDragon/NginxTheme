@@ -256,14 +256,6 @@ html:not(.is-dark-theme) #nav.is-solid .site-nav__logo .logo-color,
 .is-dark-theme .site-footer__logo .logo-white {
   display: block;
 }
-.game-icon {
-  display: block;
-  width: 26px;
-  height: 26px;
-  flex: none;
-  border-radius: 50%;
-  object-fit: contain;
-}
 .site-nav__game-button {
   display: inline-flex;
   flex: none;

@@ -1,16 +1,26 @@
 /* The raw theme's styles. index.html links this file, and the build inlines it with every file
-   below into the header (nginx-before.html) of every listing.
+   below into the header (nginx-before.html) of every listing. The search's own styles are in
+   search.css, which the search chunk adds when it loads.
 
    Based on the v5 explore design: the art fades into the page and one centred 1040px column
    (title, search, listing) overlaps its bottom. The markup between <h1> and </table> is generated
    by nginx fancyindex.
 
-   Each part of the page has one file in parts/, named after the part, holding its rules for every
-   mode in this order: the base rules, then light mode, phones (up to 860px wide), short landscape
-   screens and touch screens. The files are imported in cascade order: a later file wins over an
-   earlier one at equal specificity, so keep a rule in the file of the part it styles. */
+   The files are imported in cascade order, a folder at a time, so a later file wins over an
+   earlier one at equal specificity:
+     base/        the colours, shadows and fonts, and the page-wide rules
+     components/  what more than one part uses: the buttons, the dropdown panel, the game icons
+     parts/       one file per part of the page, top to bottom, named after the part
+     pages/       what one kind of page changes (the home page)
+     states/      what a state of the whole page changes (the reveal)
+   Each file holds its rules for every mode in this order: the base rules, then light mode, phones
+   (up to 860px wide), short landscape screens and touch screens. Keep a rule in the file of the
+   part it styles. */
 @import "./base/tokens.css";
 @import "./base/base.css";
+@import "./components/buttons.css";
+@import "./components/dropdown.css";
+@import "./components/game-icon.css";
 @import "./parts/nav.css";
 @import "./parts/nav-search.css";
 @import "./parts/nav-menus.css";
@@ -21,6 +31,6 @@
 @import "./parts/listing-crumbs.css";
 @import "./parts/listing-table.css";
 @import "./parts/listing-grid.css";
-@import "./pages/home.css";
 @import "./parts/footer.css";
+@import "./pages/home.css";
 @import "./states/reveal.css";

@@ -1,0 +1,10 @@
+/* a game's round icon (.game-icon): the nav's games menu, the dropdowns, the phone sheet and the
+   footer size it to their place */
+.game-icon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: contain;
+}

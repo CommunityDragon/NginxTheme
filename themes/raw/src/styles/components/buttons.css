@@ -1,0 +1,46 @@
+/* the buttons more than one part uses: Support us (.support-button: the nav, the footer and the
+   phone sheet, which restyle it) and the plain one (.secondary-button: the footer and the
+   search's results) */
+.support-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: #e11d48;
+  color: #fff;
+  font-weight: 600;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.support-button:hover {
+  background: #be123c;
+}
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 11px;
+  background: var(--hover-strong);
+  font-weight: 550;
+  font-size: 13.5px;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.secondary-button:hover {
+  background: #1d1d1d;
+}
+html:not(.is-dark-theme) .secondary-button {
+  background: #fff;
+  box-shadow: var(--raise);
+}
+html:not(.is-dark-theme) .secondary-button:hover {
+  background: #f7f7f7;
+}
