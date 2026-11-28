@@ -562,7 +562,7 @@ function Row({ m, l }: { m: M; l: string }) {
       <div>
         {head(
           <>
-            {dh}
+            <span>{dh}</span>
             {late && <small class="lt">{t("land.npLate")}</small>}
           </>,
         )}

@@ -86,6 +86,9 @@ html:not(.dark) .ru [data-g="lor"]{--gd:#755410}
 /* late: past the estimate, the countdown counts up and the overrun shows on the track, in grey */
 .ru .np{--late:color-mix(in srgb,var(--fg) 55%,transparent)}
 .np .cd small.lt{color:var(--muted);margin-left:6px;font-size:.45em;letter-spacing:.06em;text-transform:uppercase}
+/* a long label (überfällig, καθυστέρηση, opóźniony) did not fit beside the count on a phone and pushed the page sideways;
+   now it drops under the count, right-aligned, only when it has to */
+.np .late .cd{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;row-gap:4px}
 /* the overrun, from where it was due (a vertical mark) to now */
 .np .late .track i{border-radius:99px 0 0 99px}
 .np .track s{position:absolute;top:0;bottom:0;right:0;border-radius:0 99px 99px 0;background:repeating-linear-gradient(-45deg,var(--late) 0 5px,color-mix(in srgb,var(--late) 40%,transparent) 5px 10px)}
