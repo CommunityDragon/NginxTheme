@@ -50,8 +50,10 @@ Set `RAW=https://…` to use a different host.
 | `assets/` | Images and fonts. In `index.html` and the CSS, refer to one as `/assets/<name>`. The build swaps in the hashed URL it is deployed under, `/.theme/r/<name>.<hash>.<ext>`. Only referenced files are emitted, so `inter.woff2`, which nothing uses at the moment, is left out. |
 | `vite.config.ts` | The build. Vite builds `index.html` (`main.ts`, the search chunk, the worker and the assets); the plugins in [`tooling/vite/`](../../tooling/vite/) inline `boot/no-flash.ts`, `styles/` and `main.ts`, cut the page at the listing slot and check the result. |
 | `tsconfig.json` | Type checking (`npm run typecheck`), which the build skips: Vite only strips the types. `tsconfig.app.json` checks the page and the search dialog against the DOM, `tsconfig.worker.json` the worker and `src/search-index/` against a worker's globals, `tsconfig.node.json` the Vite config, `bench/` and the search index again under Node. |
+| `biome.json` | Lint rules (`npm run lint`). The formatter and import sorting are off, so the code keeps the layout it has. `dist/`, `docs/`, `assets/` and the HTML are not linted. |
 | `size-budget.json` | The size budget `npm run build` checks: the most a listing (header + footer), the search chunk and the worker may weigh, raw, gzip and brotli. The build prints every file's size ([`tooling/size.ts`](../../tooling/size.ts)) and fails over a limit. |
 | `bench/` | `npm run bench -- path/to/files.exported.txt` measures search speed against a real file list. `npm run bench:compare -- <git ref> path/to/files.exported.txt…` checks that the search index gives exactly the results it gave at `<git ref>`. |
+| `docs/navgal/` | Screenshots of the nav bar in light mode, kept for reference (the build ignores them). `-top`: before you scroll, over the hero. `-solid`: scrolled, where the bar turns solid and shows the small search field. A folder and the home page at 1440 px wide, and a folder at 1100 px (`-1100-`). |
 
 What gets stored in the browser:
 - **localStorage:** theme, patch list, `latest`/`pbe` versions (1 h), search display options (`sv` path view, `sn` result cap).
