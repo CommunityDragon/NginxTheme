@@ -1,12 +1,12 @@
-// Inlined at the end of every listing. Enhances the fancyindex markup in place:
-// crumbs + patch switcher, row icons/thumbnails, relative dates, sortable
-// headers, filter, list/grid view, theme toggle, and lazy-loads search on first
-// use. No framework. Rows are enhanced in chunks so 10k-entry folders don't block.
+// Inlined at the end of every listing. Sets up the nav (nav/), the card's header (header/) and the
+// patch versions (version/), then enhances the fancyindex table in place: row icons/thumbnails,
+// relative dates, sortable headers, filter, list/grid view, and lazy-loads search on first use.
+// No framework. Rows are enhanced in chunks so 10k-entry folders don't block.
 import { esc, icon, label, THUMB } from './lib/icons.ts'
 import { $ } from './lib/dom.ts'
 import { dec, plural } from './lib/text.ts'
 import { cache, cached, HOUR } from './lib/cache.ts'
-import { getJSON } from './lib/net.ts'
+import { getJSON, type Listing } from './lib/net.ts'
 import { isPatch, nav, patch, path, root, segs } from './lib/context.ts'
 import { bytes, human, rel, stamp, when } from './lib/format.ts'
 import { sortPatches } from './lib/patches.ts'
@@ -16,17 +16,19 @@ import { initEdge } from './nav/edge.ts'
 import { initPhoneSheet } from './nav/phone-sheet.ts'
 import { initMenus } from './nav/menus.ts'
 import { initThemeToggle } from './nav/theme.ts'
+import { initToolbar } from './header/toolbar.ts'
+import { initCrumbs } from './header/crumbs.ts'
+import { initAliasPill } from './version/alias-pill.ts'
+import { initGamesMenu } from './version/games-menu.ts'
+import { initPatchSwitcher } from './version/patch-switcher.ts'
+import { short, versionOf } from './version/version-of.ts'
 import type { SearchContext } from './shared/search-context.ts'
 
 /** a listing row as fancyindex writes it: each name cell holds the link */
 type Cell = HTMLTableCellElement & { firstChild: HTMLAnchorElement }
 type Row = Omit<HTMLTableRowElement, 'cells'> & { cells: HTMLCollectionOf<Cell> }
-/** an alias patch's version (content-metadata.json) and when it last changed (its Last-Modified) */
-type Meta = { v: string; t: number }
 /** raw's sort keys for a row: [folder, name, bytes, time] */
 type Key = [number, string, number, number]
-/** what raw's /json/ lists for a folder (nginx's autoindex_format json), as far as raw reads it */
-type Listing = { name: string; type: string }[]
 
 armRevealFallback()
 initNavSolid()
@@ -34,187 +36,11 @@ initEdge()
 initPhoneSheet()
 initMenus()
 initThemeToggle()
-
-const cp = $('#cp')
-cp.onclick = () =>
-  navigator.clipboard.writeText(location.href).then(() => {
-    cp.lastChild!.textContent = 'Copied'
-    setTimeout(() => (cp.lastChild!.textContent = 'Copy URL'), 1500)
-  })
-$<HTMLAnchorElement>('#js').href = `/json${path}`
-
-// --- crumbs: "/latest/game/assets/" -> [• latest 16.23 v] › game › assets ----
-// Always one line. When the path doesn't fit, folders fold into a "…" menu from the
-// left (the parent goes last), and a current folder too long for what's left ends in
-// an ellipsis (full name in its title).
-const chev = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
-const sep = '<svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
-let crumbs = segs.length ? '' : '<span class="sg cur">All patches</span>'
-segs.forEach((s, i) => {
-  const href = `/${segs.slice(0, i + 1).join('/')}/`
-  const name = esc(dec(s))
-  if (i === 0 && isPatch(s)) {
-    const dot = s === 'latest' ? '<span class="dot"></span>' : s === 'pbe' ? '<span class="dot pbe"></span>' : ''
-    // the version an alias points at: the last one known (any age) from the start, or room kept for
-    // it, so the crumbs do not move when it comes in (versionOf below)
-    const alias = s === 'latest' || s === 'pbe'
-    const last = alias && cached(`m:${s}`, Infinity)?.v
-    const pv = last ? `<i id="pv">${esc(last.split('.').slice(0, 2).join('.'))}</i>` : `<i id="pv"${alias ? ' class="wt">00.00' : '>'}</i>`
-    crumbs += `<span class="pp"><a href="${href}">${dot}${esc(s)}${pv}</a><span class="pc">${chev}<select id="ps" aria-label="Switch patch"><option>${esc(s)}</option></select></span></span>`
-  } else if (i === 0) crumbs += '<a class="sg" href="/">RAW</a>'
-  if (!i && segs.length > 1) crumbs += `<span id="cx" hidden>${sep}<button class="sg" type="button" aria-label="Show hidden folders" aria-expanded="false">…</button><span class="popv" role="menu"></span></span>`
-  if (i === 0 && isPatch(s)) return
-  crumbs += i === segs.length - 1
-    ? `<span class="cr">${sep}<span class="sg cur" title="${name}">${name}</span></span>`
-    : `<span class="fd">${sep}<a class="sg" href="${href}" title="${name}">${name}</a></span>`
-})
-const h1 = $('#card h1')
-h1.innerHTML = crumbs
-const cx = $('#cx') as HTMLElement | null
-const cur = h1.querySelector('.cur')
-let fw = -1
-const fit = (force?: boolean) => {
-  if (!cx) return
-  // the same width and text fit the same: nothing to undo and redo
-  if (h1.clientWidth === fw && force !== true) return
-  fw = h1.clientWidth
-  const fds = h1.querySelectorAll<HTMLElement>('.fd')
-  fds.forEach(f => (f.hidden = false))
-  cx.hidden = true
-  h1.classList.add('ms')
-  let n = 0
-  if (h1.scrollWidth > h1.clientWidth + 1) {
-    cx.hidden = false
-    while (n < fds.length && h1.scrollWidth > h1.clientWidth + 1) fds[n++].hidden = true
-  }
-  h1.classList.remove('ms')
-  ;(cx.lastChild as HTMLElement).style.setProperty('--ind', n > 5 ? '10px' : '16px')
-  ;(cx.lastChild as Element).innerHTML = [...fds].slice(0, n).map((f, d) => `<a role="menuitem" href="${(f.lastChild as Element).getAttribute('href')}" style="--d:${d}"><i class="ic fo"></i><span>${(f.lastChild as Element).innerHTML}</span></a>`).join('') +
-    // touch has no title tooltip: a cut-off current folder is spelled out at the end
-    (cur && cur.scrollWidth > cur.clientWidth ? `<span class="ns" style="--d:${n}"><i class="ic fo"></i><span>${cur.innerHTML}</span></span>` : '')
-  shut()
-}
-const shut = () => cx && (cx.classList.remove('on'), cx.children[1].setAttribute('aria-expanded', 'false'))
-// fit() measures, so it waits for the next frame: called here it would lay out the whole page (the
-// table not yet enhanced) only for the table below to undo it
-let raf = 0
-let forced = false
-const refit = (force?: boolean) => {
-  forced ||= force === true
-  cancelAnimationFrame(raf)
-  raf = requestAnimationFrame(() => {
-    const f = forced
-    forced = false
-    fit(f)
-  })
-}
-if (cx) {
-  const btn = cx.children[1] as HTMLElement
-  const pop = cx.lastChild as HTMLElement
-  btn.onclick = () => {
-    if (cx.classList.contains('on')) return shut()
-    cx.classList.add('on')
-    btn.setAttribute('aria-expanded', 'true')
-    // under the "…", kept inside the column
-    pop.style.left = `${Math.max(0, Math.min(btn.offsetLeft - 6, h1.clientWidth - pop.offsetWidth))}px`
-  }
-  addEventListener('pointerdown', e => cx.contains(e.target as Node) || shut())
-  addEventListener('keydown', e => e.key === 'Escape' && cx.classList.contains('on') && (shut(), btn.focus()))
-  new ResizeObserver(() => refit()).observe(h1)
-  if (document.fonts?.status === 'loading') document.fonts.ready.then(() => refit(true))
-}
-refit()
-
-// "latest" / "pbe" are aliases: show which version they point at, and when it last changed
-// (the file's Last-Modified; the folder's own mtime goes stale).
-const short = (v: string) => v.split('.').slice(0, 2).join('.')
-const asked: Record<string, Promise<Meta | null>> = {}
-const versionOf = (p: string): Promise<Meta | null> => {
-  const v = cached(`m:${p}`, HOUR)
-  if (v !== undefined) return Promise.resolve(v)
-  return (asked[p] ??= fetch(`/${p}/content-metadata.json`)
-    .then(r => (r.ok ? r.json() : Promise.reject(r.status)).then(j => ({ v: j.version, t: Date.parse(r.headers.get('last-modified')!) || 0 })))
-    .catch(() => null)
-    .then(m => (cache(`m:${p}`, m), delete asked[p], m)))
-}
-if (patch === 'latest' || patch === 'pbe')
-  versionOf(patch).then(m => {
-    const pv = $('#pv')
-    const wait = pv.classList.contains('wt')
-    const v = m ? short(m.v) : wait ? '' : pv.textContent
-    if (v === pv.textContent && !wait) return
-    pv.textContent = v
-    pv.classList.remove('wt') // fades in (style.css)
-    refit(true)
-  })
-// The games menu's LoL line (.gv: the dropdown's and the sheet's): what latest and pbe point at. The
-// last one known is there from the start, so no text arrives under the finger; it is checked while
-// the page is idle (or as soon as a finger heads for the menu), and a changed one fades in. Each
-// half is a no-wrap span, so a narrow tile breaks the line at the dot, never inside "Latest 16.23";
-// the sheet keeps room for two lines (style.css), so the tile never grows under the finger.
-{
-  const put = (el: Element, s: string) =>
-    el.replaceChildren(
-      ...s.split(' · ').flatMap((t, i) => {
-        const b = document.createElement('span')
-        b.textContent = t
-        return i ? [' · ', b] : [b]
-      }),
-    )
-  const fill = (s: string) => {
-    for (const el of document.querySelectorAll('.gv')) {
-      if (el.textContent === s) continue
-      put(el, s)
-      if (!matchMedia('(prefers-reduced-motion:reduce)').matches) el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' })
-    }
-  }
-  try {
-    if (localStorage.gv) for (const el of document.querySelectorAll('.gv')) put(el, localStorage.gv)
-  } catch {}
-  let started: Promise<void> | undefined
-  const load = () =>
-    (started ??= Promise.all(['latest', 'pbe'].map(versionOf)).then(([l, p]) => {
-      if (!l || !p) return
-      const s = `Latest ${short(l.v)} · PBE ${short(p.v)}`
-      try {
-        localStorage.gv = s
-      } catch {}
-      fill(s)
-    }))
-  ;(window.requestIdleCallback || setTimeout)(load)
-  for (const b of document.querySelectorAll('#gm,#pj')) b.addEventListener('pointerdown', load, { once: true, passive: true })
-}
-
-// Patch switcher: same path in another patch, falling back up the tree if it
-// doesn't exist there. The patch list is fetched on first hover and cached.
-const ps = $('#ps') as HTMLSelectElement | null
-if (ps) {
-  const fill = (list: string[]) => {
-    ps.innerHTML = list.map(p => `<option${p === patch ? ' selected' : ''}>${p}</option>`).join('')
-  }
-  const load = () => {
-    const l = cached('patches', HOUR)
-    if (l) return fill(l)
-    getJSON('/json/').then((j: Listing) => {
-      const l = sortPatches(j.filter(e => e.type === 'directory' && isPatch(e.name)).map(e => e.name))
-      cache('patches', l)
-      fill(l)
-    }, () => {})
-  }
-  const l = cached('patches', 30 * 24 * HOUR)
-  if (l) fill(l)
-  ps.parentNode!.addEventListener('pointerenter', load, { once: true })
-  ps.addEventListener('focus', load, { once: true })
-  ps.onchange = async () => {
-    const rest = segs.slice(1)
-    while (rest.length) {
-      const r = await fetch(`/json/${ps.value}/${rest.join('/')}/`, { method: 'HEAD' }).catch(() => ({}) as Partial<Response>)
-      if (r.ok) break
-      rest.pop()
-    }
-    location.href = `/${[ps.value, ...rest].join('/')}/${location.search}`
-  }
-}
+initToolbar()
+const { h1, refit } = initCrumbs()
+initAliasPill(refit)
+initGamesMenu()
+initPatchSwitcher()
 
 // --- table -----------------------------------------------------------------
 // rows in this folder (not the parent link), for the page description
