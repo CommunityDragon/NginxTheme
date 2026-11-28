@@ -1,7 +1,7 @@
 // pathQuery(): the full-path search the search dialog uses (through the worker). Unlike query(),
 // it matches against the whole path of each file and lists matches in tree order. Folders are
 // never results, only files.
-import type { Index, PathQueryResult } from '../shared/index-format.ts'
+import type { Index, PathQueryResult } from './types.ts'
 import { escapeRegExp, findFolder, entryAt } from './lookup.ts'
 
 /**

@@ -4,7 +4,8 @@
 // page, so each folder gets its own title, description, canonical URL, robots rule and breadcrumb
 // trail here. Called by main.ts, with the row count from initListing.
 import { safeDecode } from '../lib/text.ts'
-import { isPatchName, pagePatch, pagePath, rootElement, pathSegments } from '../lib/context.ts'
+import { pagePatch, pagePath, rootElement, pathSegments } from '../lib/context.ts'
+import { isPatchName } from '../lib/patches.ts'
 
 /**
  * Below the root, sets the folder's title and description. Everywhere, sets the canonical URL and

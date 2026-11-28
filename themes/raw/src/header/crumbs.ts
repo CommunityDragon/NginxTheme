@@ -3,11 +3,12 @@
 // the folders fold into a "…" menu from the left (the parent goes last), and a current folder too
 // long for what is left ends in an ellipsis (its full name is in its title).
 // Called by main.ts first of all; it hands the heading and refit to the listing and the version code.
-import { escapeHtml } from '../lib/icons.ts'
+import { escapeHtml } from '../lib/html.ts'
 import { $ } from '../lib/dom.ts'
 import { safeDecode } from '../lib/text.ts'
 import { readCache } from '../lib/cache.ts'
-import { isPatchName, pathSegments } from '../lib/context.ts'
+import { pathSegments } from '../lib/context.ts'
+import { isPatchName } from '../lib/patches.ts'
 
 /** The down chevron, in the patch crumb and the menu button. */
 const CHEVRON_DOWN_ICON = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'

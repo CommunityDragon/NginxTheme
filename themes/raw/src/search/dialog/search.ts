@@ -1,11 +1,11 @@
-// The search: the entry point of its own chunk, which search-launcher/launcher.ts loads once the
+// The search: the entry point of its own chunk, which search/page/launcher.ts loads once the
 // page is idle.
 //
 // It works the way raw's search always has: it lists the files whose path matches, in tree order,
 // in place of the folder listing, but it updates as you type. There are two search fields that
 // share one search: the hero one, with its options and tips under it, and the nav bar one, whose
 // panel shows the same options while it has focus. The matching runs in a worker
-// (worker/worker.ts), which only answers the newest query.
+// (search/worker/worker.ts), which only answers the newest query.
 //
 // Every result goes into the page, so the browser's find in page (Ctrl/Cmd+F) sees all of them.
 // To stay quick on slow devices, rows go in as plain text, one time slice per task, so typing and

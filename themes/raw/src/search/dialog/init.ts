@@ -3,8 +3,9 @@
 // In order: the search's stylesheet; the two search fields and their option pills (the hero's,
 // and the copy in the nav search's panel); the keyboard; the results card's buttons and the
 // Display menu; and finally the search as it was, when coming back to this page from a result.
-import { $ } from '../lib/dom.ts'
+import { $ } from '../../lib/dom.ts'
 import { isTouchScreen } from './util.ts'
+import { searchKey, state } from './state.ts'
 import {
   activeInput,
   bindElements,
@@ -13,22 +14,20 @@ import {
   navSearch,
   resultsCard,
   searchContext,
-  searchKey,
-  state,
-} from './state.ts'
+} from './elements.ts'
 import { moveSlidingHighlights, setPatch, setRegex, setScope } from './controls.ts'
 import { preloadPatch, scheduleSearch } from './worker-client.ts'
 import { clearSearch } from './status.ts'
 import { toggleDisplayMenu, updateDisplayMenu } from './results-head.ts'
 import { drawResults } from './draw.ts'
 import { adjacentRow } from './observe.ts'
-import type { SearchContext } from '../shared/search-context.ts'
+import type { SearchContext } from '../context.ts'
 import css from './search.css?inline'
 
 /**
  * Wires the search to the page.
  *
- * @param context what the page hands the search (search-launcher/context.ts)
+ * @param context what the page hands the search (search/page/context.ts)
  */
 export function init(context: SearchContext) {
   bindElements(context)

@@ -1,5 +1,5 @@
-// What the page hands the search dialog when it loads it: search-launcher/context.ts makes it, and
-// search/ receives it in init(context) (search/init.ts). Type-only: nothing here is emitted.
+// What the page hands the search dialog when it loads it: search/page/context.ts makes it, and the
+// dialog receives it in init(context) (search/dialog/init.ts). Type-only: nothing here is emitted.
 
 /** The page's place in raw, as the search dialog needs it. */
 export interface SearchContext {

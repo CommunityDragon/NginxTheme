@@ -37,7 +37,7 @@ const noPreloadHelper: Plugin = {
 // The page code (main.ts and what it imports) is inlined, so the search chunk can't import anything
 // from it. A module both import (lib/dom.ts, lib/icons.ts) is resolved a second time under another id
 // for search.ts, which bundles its own copy, as each file did when they were built separately.
-const SEARCH = at('src/search/search.ts')
+const SEARCH = at('src/search/dialog/search.ts')
 const OWN = '?search' // marks the modules search.ts imports
 const ownSearchCopies: Plugin = {
   name: 'raw:own-search-copies',

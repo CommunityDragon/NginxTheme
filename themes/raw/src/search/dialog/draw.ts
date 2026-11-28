@@ -9,10 +9,11 @@
 //       .result-block         a block: ROWS_PER_BLOCK rows, with content-visibility so off-screen blocks
 //                   skip style and layout
 //         a.result-row       a result row (a.result-group-heading: a folder heading, in the "Grouped by folder" view)
-import { escapeHtml } from '../lib/icons.ts'
+import { escapeHtml } from '../../lib/html.ts'
 import { BLOCKS_PER_SET, DRAW_SLICE_MS, ROWS_PER_BLOCK } from './constants.ts'
 import { escapeIfNeeded, pathToHref, runInNewTask } from './util.ts'
-import { resultsCard, state } from './state.ts'
+import { state } from './state.ts'
+import { resultsCard } from './elements.ts'
 import type { ResultPart } from './state.ts'
 import { updateStatus } from './status.ts'
 import { blockObserver, blockSetObserver, dressRow, resetObservers } from './observe.ts'

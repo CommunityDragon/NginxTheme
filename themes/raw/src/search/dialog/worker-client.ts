@@ -1,23 +1,15 @@
-// Talking to the search worker (worker/worker.ts).
+// Talking to the search worker (search/worker/worker.ts).
 //
 // The worker starts on first use. It downloads a patch's file list, builds an index of it, and
 // answers queries. Progress reports go into patchProgress and the status bar. Of the answers, only
 // the one to the newest query is shown; answers to older queries are dropped. The messages are
-// typed in shared/worker-protocol.ts.
-import { $ } from '../lib/dom.ts'
-import {
-  heroInput,
-  isFolderScope,
-  mainElement,
-  patchProgress,
-  queryText,
-  searchContext,
-  searchKey,
-  state,
-} from './state.ts'
+// typed in search/worker/protocol.ts.
+import { $ } from '../../lib/dom.ts'
+import { isFolderScope, patchProgress, queryText, searchKey, state } from './state.ts'
+import { heroInput, mainElement, searchContext } from './elements.ts'
 import { clearSearch, updateStatus } from './status.ts'
 import { showAnswer } from './results.ts'
-import type { FromWorker, ToWorker } from '../shared/worker-protocol.ts'
+import type { FromWorker, ToWorker } from '../worker/protocol.ts'
 import SearchWorker from '../worker/worker.ts?worker'
 
 let worker: Worker

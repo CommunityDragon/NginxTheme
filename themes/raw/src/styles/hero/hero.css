@@ -47,7 +47,7 @@
 /* scope, patch and regex: three quiet segmented groups, then the keys */
 .search-options-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
 .search-scope,.search-patch{position:relative;display:flex;flex:none;padding:2px;border-radius:8px;background:var(--hover)}
-/* the selected pill slides between options (search/controls.ts sets --ix/--iw and .has-sliding-pill); with less
+/* the selected pill slides between options (search/dialog/controls.ts sets --ix/--iw and .has-sliding-pill); with less
    motion it moves at once, but it still moves: its transform is where it is, not an effect */
 .has-sliding-pill::before{content:"";position:absolute;top:2px;bottom:2px;left:0;width:var(--iw);transform:translateX(var(--ix));border-radius:6px;background:var(--hover-2);transition:transform .42s cubic-bezier(.45,1.3,.5,1),width .42s cubic-bezier(.45,1.3,.5,1),background .2s}
 .search-options-row button{flex:none;height:22px;padding:0 9px;border-radius:6px;font-size:12px;font-weight:550;color:var(--muted);white-space:nowrap}

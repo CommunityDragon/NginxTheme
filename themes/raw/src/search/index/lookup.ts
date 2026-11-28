@@ -1,7 +1,7 @@
 // Lookups in an open Index that query() (query.ts) and pathQuery() (path-query.ts) share: an
 // item's path, a folder by path, the entry of a '\n'-joined string list at an offset, and the names
 // that contain a token. Also two small string helpers for building queries.
-import type { Index } from '../shared/index-format.ts'
+import type { Index } from './types.ts'
 import { folderSortKey } from './build.ts'
 
 /**

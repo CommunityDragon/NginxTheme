@@ -2,8 +2,8 @@
 // line ("game/assets/characters/ahri/ahri.bin"). The worker streams the download into builder()
 // chunk by chunk, so the list is never held as one string, and finish() returns the Built index
 // that the worker stores in IndexedDB and open() makes queryable. The layout of what it returns is
-// documented field by field on the Built interface in shared/index-format.ts.
-import type { Built } from '../shared/index-format.ts'
+// documented field by field on the Built interface in search/index/types.ts.
+import type { Built } from './types.ts'
 import { FORMAT } from './format.ts'
 import { isTokenByte, latin1Decoder } from './text.ts'
 import { Uint32List } from './u32.ts'

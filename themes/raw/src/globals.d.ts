@@ -2,7 +2,7 @@
 // declarations: they merge into the DOM's own interfaces, and nothing here ends up in the build.
 
 interface Window {
-  /** Set by search-launcher/launcher.ts so the phone menu can open the search dialog. */
+  /** Set by search/page/launcher.ts so the phone menu can open the search dialog. */
   openRawSearch?: () => void
 }
 

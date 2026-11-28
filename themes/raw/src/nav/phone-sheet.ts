@@ -5,7 +5,7 @@
 //
 // The classes on <html>: "is-phone-menu-open" while the sheet is open (styles/phone/ fades it in), and "is-phone-menu-instant-close" for
 // the two frames of an instant close, which turns that fade off.
-import { escapeHtml } from '../lib/icons.ts'
+import { escapeHtml } from '../lib/html.ts'
 import { $ } from '../lib/dom.ts'
 import { navBar, rootElement } from '../lib/context.ts'
 import { phoneLayout } from './phone.ts'

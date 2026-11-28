@@ -3,9 +3,10 @@
 // The header holds the count (an h1 that screen readers announce), the Display menu and the button
 // back to the folder. When there is nothing to list, the card shows a single message instead of
 // rows. results.ts decides which of these to show for each answer.
-import { $ } from '../lib/dom.ts'
+import { $ } from '../../lib/dom.ts'
 import { CLOSE_ICON, RESULT_LIMITS, SLIDERS_ICON, VIEWS } from './constants.ts'
-import { mainElement, navInput, navSearch, resultsCard, state } from './state.ts'
+import { state } from './state.ts'
+import { mainElement, navInput, navSearch, resultsCard } from './elements.ts'
 import { newResultList } from './draw.ts'
 import { resetObservers } from './observe.ts'
 

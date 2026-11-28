@@ -3,7 +3,7 @@
 // timeline below. Other folders at the root (hashes, for example) are not shown. Without
 // JavaScript the page stays the full table. Called by initListing (index.ts), after the rows have
 // been read.
-import { escapeHtml } from '../lib/icons.ts'
+import { escapeHtml } from '../lib/html.ts'
 import { $ } from '../lib/dom.ts'
 import { pathSegments } from '../lib/context.ts'
 import { timeAgo } from '../lib/format.ts'

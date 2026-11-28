@@ -5,7 +5,7 @@
 // scrolling quickly through a long list does no extra work. Three IntersectionObservers decide
 // when: one for the block sets, one for the blocks inside the block sets on screen, and one for
 // the rows inside the blocks on screen.
-import { iconHtml, nameHtml } from '../lib/icons.ts'
+import { iconHtml, nameHtml } from '../../lib/icons.ts'
 import { DWELL_MS } from './constants.ts'
 import { highlightHtml } from './util.ts'
 import { state } from './state.ts'

@@ -23,7 +23,7 @@
 .nav-menu-panel .dropdown small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #nav-projects-menu,#nav-links-menu{width:400px}
 @media(min-width:768px){.nav-menu-panel .dropdown{grid-template-columns:1fr 1fr}#nav-projects-menu,#nav-links-menu{width:500px}}
-/* the phone nav search's close button, and the phone menu sheet (search-launcher/launcher.ts,
+/* the phone nav search's close button, and the phone menu sheet (search/page/launcher.ts,
    nav/phone-sheet.ts) */
 #nav-search-close,#phone-menu{display:none}
 @media(min-width:1024px){#nav-projects-menu,#nav-links-menu{width:600px}}

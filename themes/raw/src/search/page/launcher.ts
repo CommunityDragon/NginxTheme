@@ -1,11 +1,11 @@
-// Loads the search (search/search.ts, a chunk of its own) and provides the ways to reach it.
+// Loads the search (search/dialog/search.ts, a chunk of its own) and provides the ways to reach it.
 //
 // The chunk loads once the page is idle, or sooner when a search field is hovered or focused.
 // Keyboard shortcuts: "/" and Ctrl/Cmd+K go to the search field you can see, and F goes to the
 // listing's filter. The phone menu's Search row (nav/phone-sheet.ts) calls window.openRawSearch.
-import { $ } from '../lib/dom.ts'
-import { navBar, pathSegments } from '../lib/context.ts'
-import type { SearchContext } from '../shared/search-context.ts'
+import { $ } from '../../lib/dom.ts'
+import { navBar, pathSegments } from '../../lib/context.ts'
+import type { SearchContext } from '../context.ts'
 
 /**
  * Loads the search with `context`, and wires the shortcuts to it.
@@ -15,11 +15,11 @@ import type { SearchContext } from '../shared/search-context.ts'
  */
 export function initSearchLoader(context: SearchContext, listingTable: HTMLTableElement | null) {
   /** The search chunk, once it has been asked for. */
-  let searchModule: Promise<typeof import('../search/search.ts')> | undefined
+  let searchModule: Promise<typeof import('../dialog/search.ts')> | undefined
 
   /** Loads the search chunk and starts the search, the first time it is called. */
   const loadSearch = () =>
-    (searchModule ||= import('../search/search.ts').then(loaded => (loaded.init(context), loaded)))
+    (searchModule ||= import('../dialog/search.ts').then(loaded => (loaded.init(context), loaded)))
 
   // Browsers without requestIdleCallback load it in the next task instead (setTimeout).
   ;(window.requestIdleCallback || setTimeout)(loadSearch)

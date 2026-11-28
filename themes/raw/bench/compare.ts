@@ -3,8 +3,8 @@
 // file list it builds both indexes, then compares what they store, what open() makes of it, and
 // the results of query(), pathQuery() and path(). Exits 1 on the first file list that differs, 2 if
 // it can't run.
-// Run it after changing src/search-index/; any ref back to the plain JS core.js works. Because it
-// loads the older code by its export names, src/search-index/index.ts must keep exporting builder,
+// Run it after changing src/search/index/; any ref back to the plain JS core.js works. Because it
+// loads the older code by its export names, src/search/index/index.ts must keep exporting builder,
 // open, path, query and pathQuery under those names.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
-import * as current from '../src/search-index/index.ts'
+import * as current from '../src/search/index/index.ts'
 import { QUERIES } from './queries.ts'
 
 /** What compare() needs of a search index module, this tree's or an older one's. */
@@ -49,7 +49,12 @@ try {
   )
   execFileSync('tar', ['-xf', tarFile, '-C', tempFolder])
   // The search index's entry module has moved over time; take the first that exists at <ref>.
-  const entry = ['src/search-index/index.ts', 'src/core.ts', 'src/core.js']
+  const entry = [
+    'src/search/index/index.ts',
+    'src/search-index/index.ts',
+    'src/core.ts',
+    'src/core.js',
+  ]
     .map(file => join(tempFolder, file))
     .find(file => existsSync(file))
   if (!entry) throw new Error(`no search index at ${ref}`)

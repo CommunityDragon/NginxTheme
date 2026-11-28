@@ -3,8 +3,8 @@
 // query() (the name search) and pathQuery() (the full-path search). The list is pushed in 64 KiB
 // chunks, as the worker gets it from a download.
 import { readFileSync } from 'node:fs'
-import { builder, open, pathQuery, query } from '../src/search-index/index.ts'
-import type { QueryResult } from '../src/shared/index-format.ts'
+import { builder, open, pathQuery, query } from '../src/search/index/index.ts'
+import type { QueryResult } from '../src/search/index/types.ts'
 import { QUERIES } from './queries.ts'
 
 const data = new Uint8Array(readFileSync(process.argv[2]))

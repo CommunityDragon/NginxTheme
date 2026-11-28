@@ -1,7 +1,7 @@
 // The worker's IndexedDB store: a tiny promise wrapper around database `raw-search`, which has one
 // object store `s`. Key `m` holds the IndexMeta of every stored patch and key `d:<patch>` that
-// patch's Built index (the layout is in shared/index-format.ts). Only worker.ts uses it.
-import type { IndexMeta } from '../shared/index-format.ts'
+// patch's Built index (the layout is in search/index/types.ts). Only worker.ts uses it.
+import type { IndexMeta } from '../index/types.ts'
 
 /** The database, opened (and created on first use) once and shared by every transaction. */
 let databasePromise: Promise<IDBDatabase> | undefined

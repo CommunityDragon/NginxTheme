@@ -1,11 +1,11 @@
-// The types of the search index. search-index/ builds the index and queries it, and the worker
-// (worker/) stores it in IndexedDB. Type-only: nothing here is emitted.
+// The types of the search index. search/index/ builds the index and queries it, and the worker
+// (search/worker/) stores it in IndexedDB. Type-only: nothing here is emitted.
 //
 // IndexedDB: database `raw-search`, version 1, with one object store `s`. Key `m` holds the
 // IndexMeta of every stored patch, and key `d:<patch>` holds that patch's Built index.
 //
 // The field names below are the stored format, so they must not change (raise FORMAT in
-// search-index/format.ts when their meaning does).
+// search/index/format.ts when their meaning does).
 //
 // Numbering used throughout:
 //  - Folder ids 0 .. nDirs - 1, in sorted path order; folder 0 is the patch root.
@@ -18,7 +18,7 @@
 
 /** What builder().finish() returns: only typed arrays, strings and numbers, so it is structured-cloneable. */
 export interface Built {
-  /** v: the FORMAT (search-index/format.ts) it was built with; an index of another format is rebuilt */
+  /** v: the FORMAT (search/index/format.ts) it was built with; an index of another format is rebuilt */
   v: number
   /**
    * dirs: every folder path, '\n'-joined, in folder id order. The root is '' and the others start

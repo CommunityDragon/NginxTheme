@@ -5,7 +5,7 @@
 // The result buckets: bucket tier * 2 + kind, where kind is 0 for folders and 1 for files and the
 // tier is how well the name matched (see tierOf below). Results are read bucket by bucket, so
 // better tiers come first, folders before files within a tier, and items in id (tree) order.
-import type { Index, QueryResult } from '../shared/index-format.ts'
+import type { Index, QueryResult } from './types.ts'
 import { escapeRegExp, findFolder, longestToken, entryAt, path, namesWithToken } from './lookup.ts'
 import { isTokenByte } from './text.ts'
 

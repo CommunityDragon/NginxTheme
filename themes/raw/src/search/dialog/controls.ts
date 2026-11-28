@@ -3,8 +3,9 @@
 // Each option is a pill. The pills appear twice: under the hero search, and in the nav search's
 // panel, which holds a copy (init.ts). In the patch and scope groups, a sliding highlight sits
 // under the selected pill. Every change re-runs the search unless the caller says otherwise.
-import { $$ } from '../lib/dom.ts'
-import { heroInput, isFolderScope, navInput, searchContext, state } from './state.ts'
+import { $$ } from '../../lib/dom.ts'
+import { isFolderScope, state } from './state.ts'
+import { heroInput, navInput, searchContext } from './elements.ts'
 import { preloadPatch, scheduleSearch } from './worker-client.ts'
 
 /**

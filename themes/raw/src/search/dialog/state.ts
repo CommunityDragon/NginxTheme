@@ -1,15 +1,14 @@
-// The search dialog's shared state, and the page elements it works on.
+// The search dialog's shared state.
 //
 // Everything that more than one search module changes lives in the `state` object, so a change
 // always reads the same way (`state.patch = …`) whichever module makes it. Things that are set
-// once and only read afterwards (the search context and the page elements here, the observers in
-// observe.ts) are plain module bindings instead.
-import { $ } from '../lib/dom.ts'
-import type { SearchContext } from '../shared/search-context.ts'
-import type { FromWorker } from '../shared/worker-protocol.ts'
+// once and only read afterwards are plain module bindings instead: the page elements and the
+// search context in elements.ts, the observers in observe.ts.
+import { heroInput, searchContext } from './elements.ts'
+import type { FromWorker } from '../worker/protocol.ts'
 import { RESULT_LIMITS, pickValid, VIEWS } from './constants.ts'
 
-/** The worker's answer to a query (see shared/worker-protocol.ts). */
+/** The worker's answer to a query (see search/worker/protocol.ts). */
 export type SearchAnswer = Extract<FromWorker, { t: 'r' }>
 
 /**
@@ -111,34 +110,8 @@ export const state = {
   job: 0,
 } as SearchState
 
-/** What the page hands the search when it loads it (search-launcher/context.ts). */
-export let searchContext: SearchContext
-
-/** The search field in the page's hero (#hero-search-input). */
-export let heroInput: HTMLInputElement
-/** The search field in the top navigation bar (#nav-search-input). */
-export let navInput: HTMLInputElement
-/** The nav bar's search: its field and the options panel that opens under it (#nav-search). */
-export let navSearch: HTMLElement
-/** The results card (#search-results), shown in place of the folder listing while there is a search. */
-export let resultsCard: HTMLElement
-/** The page's <main> element. */
-export let mainElement: HTMLElement
-
 /** Each patch's progress, keyed by patch name, as the worker reports it (worker-client.ts). */
 export const patchProgress: Record<string, PatchProgress> = {}
-
-/** Keeps what the page hands the search, and finds the elements the search works on. */
-export function bindElements(context: SearchContext) {
-  searchContext = context
-  ;[heroInput, navInput, navSearch, resultsCard, mainElement] = [
-    '#hero-search-input',
-    '#nav-search-input',
-    '#nav-search',
-    '#search-results',
-    'main',
-  ].map($) as [HTMLInputElement, HTMLInputElement, HTMLElement, HTMLElement, HTMLElement]
-}
 
 /** Whether the search is limited to the current folder (and the page is inside one). */
 export const isFolderScope = () => state.scope === 'l' && !!searchContext.dir
@@ -156,9 +129,3 @@ export const queryText = () => heroInput.value.trim()
  */
 export const searchKey = () =>
   JSON.stringify([queryText(), state.regex, state.patch, isFolderScope() && searchContext.dir])
-
-/** The search field in use: the nav one once the hero has scrolled away (nav class "has-mini-search"). */
-export const activeInput = () =>
-  document.activeElement === navInput || $('#nav').classList.contains('has-mini-search')
-    ? navInput
-    : heroInput

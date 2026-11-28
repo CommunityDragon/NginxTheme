@@ -1,5 +1,5 @@
 /* the nav search keeps one length, long enough for its tray on one line; it only gives
-   way when the nav runs out of room (then the tray drops its key hints, see search/search.css) */
+   way when the nav runs out of room (then the tray drops its key hints, see search/dialog/search.css) */
 #nav-search{position:relative;flex:0 1 520px;min-width:0;container-type:inline-size}
 /* it rises in as the hero search goes under the nav, and fades out when that comes back */
 #nav-search{visibility:hidden;opacity:0;transform:translateY(8px) scale(.98);transition:opacity .2s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s .35s}
@@ -9,7 +9,7 @@
 .mini-search{display:flex;position:relative;cursor:text;align-items:center;gap:10px;height:36px;width:100%;padding:0 10px 0 12px;border-radius:10px;color:var(--muted);font-size:13.5px;text-align:left}
 .mini-search svg{width:14px;height:14px}
 .mini-search b{color:var(--fg);font-weight:550}
-/* the nav search's placeholder with its scope in bold (search-launcher/scope.ts): drawn over the
+/* the nav search's placeholder with its scope in bold (search/page/scope.ts): drawn over the
    field, whose own placeholder stays for screen readers and :placeholder-shown but is not painted.
    Phones keep the plain one in their nav field. */
 #nav-search-box .nav-search-placeholder{display:none}

@@ -9,9 +9,9 @@
 //    refit function for the alias pill;
 // 4. the patch versions (version/): the alias pill, the games menu and the patch switcher;
 // 5. the listing (listing/), which takes the heading and returns the table and the row count;
-// 6. the search's context and scope (search-launcher/);
+// 6. the search's context and scope (search/page/);
 // 7. showing the page (boot/), once everything that is visible at first has been made;
-// 8. loading the search (search-launcher/), the folder's search metadata (seo/) and the ads
+// 8. loading the search (search/page/), the folder's search metadata (seo/) and the ads
 //    (ads/), which can all come after the page shows.
 import { armRevealFallback } from './boot/ready-fallback.ts'
 import { initNavSolid } from './nav/solid.ts'
@@ -25,10 +25,10 @@ import { initAliasPill } from './version/alias-pill.ts'
 import { initGamesMenu } from './version/games-menu.ts'
 import { initPatchSwitcher } from './version/patch-switcher.ts'
 import { initListing } from './listing/index.ts'
-import { makeSearchContext } from './search-launcher/context.ts'
-import { initScope } from './search-launcher/scope.ts'
+import { makeSearchContext } from './search/page/context.ts'
+import { initScope } from './search/page/scope.ts'
 import { reveal } from './boot/reveal.ts'
-import { initSearchLoader } from './search-launcher/launcher.ts'
+import { initSearchLoader } from './search/page/launcher.ts'
 import { initSeo } from './seo/meta.ts'
 import { initAds } from './ads/ads.ts'
 

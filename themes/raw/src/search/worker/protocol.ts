@@ -1,5 +1,5 @@
-// The messages between the search dialog (search/worker-client.ts) and its web worker
-// (worker/worker.ts). Type-only: nothing here is emitted. The field names are the protocol, so
+// The messages between the search dialog (search/dialog/worker-client.ts) and its web worker
+// (search/worker/worker.ts). Type-only: nothing here is emitted. The field names are the protocol, so
 // they must stay as they are; `t` is the message type in both directions.
 
 /** Messages from the page to the worker. */

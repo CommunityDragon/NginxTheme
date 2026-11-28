@@ -4,16 +4,9 @@
 // thin progress bar along both search fields (.search-progress), the text beside it (.search-status) and the results'
 // aria-busy in step with what the search is doing. Other modules call updateStatus() whenever the
 // download, the pending query or the drawing moves on.
-import { $, $$ } from '../lib/dom.ts'
-import {
-  heroInput,
-  mainElement,
-  navInput,
-  patchProgress,
-  queryText,
-  resultsCard,
-  state,
-} from './state.ts'
+import { $, $$ } from '../../lib/dom.ts'
+import { patchProgress, queryText, state } from './state.ts'
+import { heroInput, mainElement, navInput, resultsCard } from './elements.ts'
 import type { PatchProgress } from './state.ts'
 import { resetObservers } from './observe.ts'
 

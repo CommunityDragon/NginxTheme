@@ -1,8 +1,10 @@
 // HTML for a listing row's icon and name.
 //
 // Images get a lazily loaded thumbnail (raw serves small versions under /t/). Every other file gets
-// a CSS mask icon, and its class picks the glyph: fo = folder, im = image, au = audio, cd = code or
-// data, fi = any other file (see styles/listing/table.css).
+// a CSS mask icon (class file-icon), and a second class picks the glyph: file-icon-folder,
+// file-icon-image, file-icon-audio, file-icon-code (code or data) or file-icon-file (anything else).
+// See styles/listing/table.css.
+import { escapeHtml } from './html.ts'
 
 /** Files raw can make a thumbnail for. */
 export const THUMBNAIL_FILE = /\.(png|jpe?g|webp)$/i
@@ -10,10 +12,6 @@ const IMAGE_FILE = /\.(tex|dds|svg|gif|tga|bmp|ico|atlas)$/i
 const AUDIO_FILE = /\.(wem|bnk|ogg|wav|mp3|webm|mp4)$/i
 const CODE_FILE =
   /\.(json|js|css|html?|xml|txt|lua|py|ini|cfg|yaml|stringtable|csv|md|preload|luabin|bin)$/i
-
-/** Escapes text for use in HTML content and double-quoted attributes. */
-export const escapeHtml = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 
 /**
  * The icon for a row.

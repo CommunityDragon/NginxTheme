@@ -13,10 +13,8 @@
 //
 // Only the rows that join or leave the band change class, so the rows that stay are not restyled.
 // Called by initListing (index.ts), after initView.
-import { pagePath } from '../lib/context.ts'
 import { listingState } from './state.ts'
 import type { Row } from './types.ts'
-import { showView, viewSwitch } from './view.ts'
 
 /** The rows that currently carry the class "is-near-view". */
 let rowsNearView = new Set<Row>()
@@ -63,10 +61,7 @@ export const markRowsNearView = () => {
 export const markRowsAfterLayout = () =>
   (layoutMarker.style.width = layoutMarker.style.width === '1px' ? '2px' : '1px')
 
-/**
- * Places the marker, marks the rows on scroll and resize, and handles the clicks on the
- * list / grid switch (#listing-view-switch).
- */
+/** Places the marker and marks the rows on scroll and resize. */
 export function initBand() {
   layoutMarker = document.createElement('i')
   layoutMarker.style.cssText =
@@ -77,18 +72,4 @@ export function initBand() {
   new ResizeObserver(() => markRowsNearView()).observe(layoutMarker)
   addEventListener('scroll', markRowsNearView, { passive: true })
   addEventListener('resize', markRowsAfterLayout)
-
-  viewSwitch.onclick = event => {
-    const viewName = (event.target as Element).closest('button')?.dataset.v
-    if (!viewName) return
-
-    // Remember the choice for this folder for the rest of the session (read again by initView).
-    sessionStorage[`v:${pagePath}`] = viewName
-
-    // No row keeps a size from the other view (the styles in styles/listing/ give list rows a
-    // height of their own and grid rows a fixed track), so the rows on screen after the switch
-    // are the right ones at once.
-    showView(viewName)
-    markRowsAfterLayout()
-  }
 }

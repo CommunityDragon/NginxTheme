@@ -1,10 +1,10 @@
 // The list / grid view. Folders where most files are images open as a grid, and a choice made with
-// the switch (#listing-view-switch) sticks per folder for the rest of the session (band.ts saves it, since it
-// handles the switch's clicks). This module also gives the grid's rows their height. Called by
-// initListing (index.ts); the filter and the enhancer call into it.
+// the switch (#listing-view-switch) sticks per folder for the rest of the session. This module also
+// gives the grid's rows their height. Called by initListing (index.ts); the filter calls into it.
 import { $ } from '../lib/dom.ts'
 import { pagePath, pathSegments } from '../lib/context.ts'
-import { loadFullImage, enhanceRows, listedRows } from './enhance.ts'
+import { markRowsAfterLayout } from './band.ts'
+import { enhanceRows, listedRows, loadFullImage } from './enhance.ts'
 import { fileCount, imageCount, tableBody } from './read.ts'
 import { listingState } from './state.ts'
 import type { Row } from './types.ts'
@@ -96,7 +96,7 @@ const measureNow = () => {
 
 /**
  * Opens the folder in its view: the one chosen earlier this session, or else the grid if most of
- * the files are images, or else the list.
+ * the files are images, or else the list. Then handles the clicks on the switch.
  */
 export function initView() {
   viewSwitch = $('#listing-view-switch')
@@ -105,7 +105,7 @@ export function initView() {
   )
 
   // The home page is always tiles (it has no filter or view switch, see .home #listing-tools in
-  // styles/home.css). Otherwise: the saved choice, or the grid when there are at least 8 images
+  // styles/listing/home.css). Otherwise: the saved choice, or the grid when there are at least 8 images
   // and they make up at least 60% of the files.
   showView(
     !pathSegments.length
@@ -114,4 +114,18 @@ export function initView() {
           (imageCount >= 8 && imageCount >= fileCount * 0.6 ? 'g' : 'l'),
   )
   measureNow()
+
+  viewSwitch.onclick = event => {
+    const viewName = (event.target as Element).closest('button')?.dataset.v
+    if (!viewName) return
+
+    // Remember the choice for this folder for the rest of the session (read above, on the next page).
+    sessionStorage[`v:${pagePath}`] = viewName
+
+    // No row keeps a size from the other view (the styles in styles/listing/ give list rows a
+    // height of their own and grid rows a fixed track), so the rows near the screen can be marked
+    // as soon as the page is laid out (band.ts).
+    showView(viewName)
+    markRowsAfterLayout()
+  }
 }

@@ -1,15 +1,15 @@
 // The search worker. It owns the search indexes, so building and querying them never blocks the
-// page. The search dialog (search/worker-client.ts) starts it and talks to it with the messages in
-// shared/worker-protocol.ts: 'load' and 'q' in, 'prog', 'state' and 'r' out.
+// page. The search dialog (search/dialog/worker-client.ts) starts it and talks to it with the messages in
+// search/worker/protocol.ts: 'load' and 'q' in, 'prog', 'state' and 'r' out.
 //
 // Where a patch's index comes from, fastest first: memory, then IndexedDB (instant), then a
 // download of /<patch>/cdragon/files.exported.txt, built while it streams in (about 1-5 s). A
 // stored index is served at once; at most once an hour a HEAD request then compares the ETag, and
 // the index is downloaded and rebuilt in the background if the patch has changed.
-import { builder, FORMAT, open, pathQuery } from '../search-index/index.ts'
+import { builder, FORMAT, open, pathQuery } from '../index/index.ts'
 import { readStored, withStore, readMeta } from './store.ts'
-import type { Built, Index, PathQueryResult, QueryResult } from '../shared/index-format.ts'
-import type { FromWorker, ToWorker } from '../shared/worker-protocol.ts'
+import type { Built, Index, PathQueryResult, QueryResult } from '../index/types.ts'
+import type { FromWorker, ToWorker } from './protocol.ts'
 
 const HOUR_MS = 36e5
 const STORED_PATCH_LIMIT = 3 // how many patches' indexes are kept in IndexedDB
