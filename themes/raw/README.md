@@ -27,8 +27,7 @@ listing, with the theme around it. Every other request (files, `/t/` thumbnails,
   and `nginx-after.html`, the exact bytes production serves.
 
 Set `RAW=https://…` to use a different host. Before a commit, run `npm run typecheck` and
-`npm run lint`, and `npm run parity` for a change that should not change how the page looks or
-behaves; [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for where new code goes.
+`npm run lint`; [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for where new code goes.
 
 ## Where things live
 
@@ -102,7 +101,7 @@ happen in.
 | `assets/` | Images: the logo, touch icon and link preview (`brand/`), the game icons (`games/`) and the hero and home-card art (`art/`). In the HTML and the CSS, refer to one as `/assets/<folder>/<name>`. The build swaps in the hashed URL it is deployed under, `/.theme/r/<name>.<hash>.<ext>` (without the folder, so every file name must be unique). Only referenced files are emitted. |
 | `vite.config.ts` | The build. Vite builds `index.html` (the page code, the search chunk, the worker and the assets) and minifies the code with terser and the CSS with esbuild (which, unlike Lightning CSS, keeps declarations in their order). |
 | `tooling/` | The build's own code. The Vite plugins in `tooling/vite/` put the partials in (`html-includes.ts`), inline the boot script, the CSS and the page code (`inline-script.ts`, `nginx-pages.ts`), cut the page at the listing slot and check the result, and make `npm run dev` serve listings (`fancyindex-dev.ts`, `fancyindex.ts`). `size.ts` prints the size report after `npm run build`. |
-| `tsconfig.json` | Type checking (`npm run typecheck`), which the build skips: Vite only strips the types. `tsconfig.base.json` holds the shared options; `tsconfig.app.json` checks `src/scripts/` but `worker/` against the DOM, `tsconfig.worker.json` `src/scripts/worker/` against a worker's globals, `tsconfig.node.json` the Vite config and `tooling/` under Node. |
+| `tsconfig.json` | Type checking (`npm run typecheck`), which the build skips: Vite only strips the types. Each `tsconfig.json` checks the folder it is in, and the nearest one wins, so an editor picks the right one too. This one holds the shared options and checks the Vite config and `tooling/` under Node; `src/scripts/tsconfig.json` checks the page code against the DOM, and `src/scripts/worker/tsconfig.json` the worker against a worker's globals. |
 | `biome.json` | Formatting and lint rules (`npm run lint`; `npm run lint:fix` formats), with the import rules above. The TypeScript and the CSS are formatted at 100 columns; import sorting is off. `dist/`, `assets/` and the HTML are left alone. |
 
 What gets stored in the browser:

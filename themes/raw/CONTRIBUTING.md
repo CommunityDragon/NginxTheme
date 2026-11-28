@@ -48,11 +48,5 @@ npm run build
 
 For a change that should not change the output (a move, a rename, a comment), compare
 `dist/nginx-before.html` and `dist/nginx-after.html` with a build from before the change: they
-should be byte-identical. For a change that should look and behave the same but changes the
-output (a refactor, moved CSS), run `npm run parity`: it builds `origin/master` (or the ref given
-as `npm run parity -- <ref>`) and this tree, opens the same pages on both in Chromium and WebKit,
-on desktop, phone and short screens, and fails if a pixel, an element's computed style or a
-scripted check differs. It needs Playwright's browsers once (`npx playwright install
-chromium-headless-shell webkit`); the screenshots, their diffs and `report.json` go to
-`node_modules/.parity/report/`. Every push to `master` deploys raw.communitydragon.org (see the
+should be byte-identical. Every push to `master` deploys raw.communitydragon.org (see the
 [README](README.md#build-and-deploy)).
