@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "preview": "vite build && vite preview",
-    "build": "vite build && node size.mjs",
+    "build": "vite build && node ../../tooling/size.ts dist --budget size-budget.json",
     "typecheck": "tsc -b",
     "lint": "biome check",
     "lint:fix": "biome check --write",

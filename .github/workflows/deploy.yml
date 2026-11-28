@@ -41,6 +41,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # raw and tooling must pass; explore's are advisory (a warning) until explore is fixed up
+      - name: Typecheck and lint
+        run: |
+          npm run typecheck:raw
+          npm run lint:raw
+          npm run typecheck -w explore || echo "::warning::explore typecheck"
+          npm run lint -w explore || echo "::warning::explore lint"
+
       - name: Build
         run: npm run build
 
