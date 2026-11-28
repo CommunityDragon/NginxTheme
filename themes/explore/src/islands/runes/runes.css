@@ -2,9 +2,13 @@
 .rv{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:16px;align-items:start}
 .rw{border-radius:16px;padding:12px;background:var(--glass-in);box-shadow:var(--edge)}
 .dark .rw{background:radial-gradient(90% 60% at 50% 0%,color-mix(in srgb,var(--sc) 20%,transparent),transparent 70%),var(--glass-in)}
-.rst{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+/* each tab takes its name's width and the room left is shared out (stretched auto tracks), so a short name
+   lends its space to a long one instead of five equal cells cutting "Czarnoksięstwo" or "Entschlossenheit" */
+.rst{display:grid;grid-template-columns:repeat(5,minmax(0,auto));gap:4px}
 .rst button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 0 6px;border-radius:10px;font-size:11px;font-weight:600;color:var(--muted);min-width:0}
-.rst button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* a long tree name ("Entschlossenheit", "Доминирование", "Determinazione") breaks at a hyphenation point onto a
+   second line; where the browser has no dictionary for the language (pl) it still ends in an ellipsis, never cut */
+.rst button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:normal;hyphens:auto;-webkit-hyphens:auto;line-height:1.2;text-align:center}
 .rst button img{width:26px;height:26px;filter:grayscale(1) brightness(1.4);opacity:.55}
 .rst button:hover{background:var(--hover)}
 .rst button.on{background:color-mix(in srgb,var(--sc) 16%,transparent);color:var(--fg)}
@@ -32,12 +36,10 @@ html:not(.dark) .rsel .rh b{color:color-mix(in srgb,var(--sc) 60%,#000)}
 @media (max-width:860px){.rv{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
   .rw{padding:10px 8px}
-  .rst{gap:0}
   .rst button{font-size:10.5px;letter-spacing:-.02em}
 }
-/* the narrowest phones: five equal columns cut the longer names ("Dominat…"), so each column takes its
-   name's width and the room left is shared out (stretched auto tracks), reaching into the card's padding */
-@media (max-width:359px){.rst{grid-template-columns:repeat(5,minmax(0,auto));margin:0 -6px}.rst button{padding-inline:0;font-size:10px}}
+/* the narrowest phones: the tabs reach into the card's padding */
+@media (max-width:359px){.rst{margin:0 -6px}.rst button{padding-inline:0;font-size:10px}}
 /* touch: the 36px runes reach 4px further to tap (44px; the rows keep 8px between them) */
 @media (pointer:coarse){
   .rn{position:relative}

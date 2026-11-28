@@ -46,4 +46,12 @@
   .trs{grid-template-columns:1fr 1fr}
   .un span{--fs:9px}
 }
+/* the narrowest phones: "All •1 … •5" ran 8-35px past the card (the last cost hidden under its edge,
+   "Wszystkie" worst), so the cost tabs span the card's width and share it, with less side padding */
+@media (max-width:359px){
+  .vwr-tftplan .vt{flex:1 1 100%;min-width:0}
+  .vwr-tftplan .vt .tabs{display:flex;width:100%}
+  .vwr-tftplan .vt .tabs button{flex:1 0 auto;justify-content:center;padding-inline:5px}
+  .vwr-tftplan .cdot{margin-right:4px}
+}
 @media (prefers-reduced-motion:reduce){.un{transition:none}}
