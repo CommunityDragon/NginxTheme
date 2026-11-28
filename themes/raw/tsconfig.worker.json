@@ -1,6 +1,6 @@
 {
   "extends": "../../tooling/tsconfig.base.json",
-  "include": ["src/worker.ts", "src/core.ts", "src/shared/*.ts"],
+  "include": ["src/worker.ts", "src/search-index/*.ts", "src/shared/*.ts"],
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.worker.tsbuildinfo",
     "lib": ["ES2023", "WebWorker"],

@@ -1,4 +1,4 @@
-// The search index, as core.ts builds it, the worker stores it in IndexedDB and queries it.
+// The search index, as src/search-index/ builds it, the worker stores it in IndexedDB and queries it.
 // Type-only: nothing here is emitted.
 //
 // IndexedDB: database `raw-search` version 1, one object store `s`. Key `m` holds the Meta of
@@ -6,7 +6,7 @@
 
 /** What builder().finish() returns: typed arrays and strings, so it is structured-cloneable. */
 export interface Built {
-  /** FORMAT in core.ts; a stored index of another format is rebuilt */
+  /** FORMAT in search-index/format.ts; a stored index of another format is rebuilt */
   v: number
   /** every folder path ('' for the patch root, then '/a', '/a/b'), sorted as dirKey() sorts, joined by '\n' */
   dirs: string

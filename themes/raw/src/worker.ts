@@ -10,7 +10,7 @@
 // (streamed, ~1-5 s). A cached index is served immediately; at most once an
 // hour a HEAD request checks the ETag and rebuilds in the background if the
 // patch changed.
-import { builder, FORMAT, open, pathQuery, query } from './core.ts'
+import { builder, FORMAT, open, pathQuery, query } from './search-index/index.ts'
 import type { Built, Index, Meta, PathQueryResult, QueryResult } from './shared/index-format.ts'
 import type { FromWorker, ToWorker } from './shared/worker-protocol.ts'
 

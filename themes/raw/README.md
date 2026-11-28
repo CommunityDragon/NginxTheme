@@ -35,14 +35,15 @@ Set `RAW=https://…` to use a different host.
 | `src/head.ts` | Tiny theme bootstrap (dark/light) that runs before first paint. |
 | `src/page.ts` | Inlined at the end. Covers crumbs, patch switcher, icons and thumbnails, relative dates, filter, list/grid view and keyboard shortcuts. |
 | `src/search.ts`, `src/search.css` | The search dialog, loaded with `import()` the first time you hover or open search. |
-| `src/worker.ts`, `src/core.ts` | Search worker. Downloads `/<patch>/cdragon/files.exported.txt` once, caches it in IndexedDB (ETag-revalidated) and matches off the main thread. |
+| `src/worker.ts` | Search worker. Downloads `/<patch>/cdragon/files.exported.txt` once, caches it in IndexedDB (ETag-revalidated) and matches off the main thread. |
+| `src/search-index/` | The search index the worker builds, stores and queries. `index.ts` lists its modules; the worker and `bench/` import only that file. |
 | `src/shared/` | Types only, for what crosses a file boundary: the messages between the search dialog and its worker (`worker-protocol.ts`), the index the worker stores (`index-format.ts`) and what the page hands the search dialog (`search-context.ts`). |
 | `src/globals.d.ts` | The browser globals the theme uses that the DOM types don't declare. |
 | `assets/` | Images and fonts. In `index.html` and the CSS, refer to one as `/assets/<name>`. The build swaps in the hashed URL it is deployed under, `/.theme/r/<name>.<hash>.<ext>`. Only referenced files are emitted, so `inter.woff2`, which nothing uses at the moment, is left out. |
 | `vite.config.ts` | The build. Vite builds `index.html` (`page.ts`, the search chunk, the worker and the assets); the plugins in [`tooling/vite/`](../../tooling/vite/) inline `head.ts`, `style.css` and `page.ts`, cut the page at the listing slot and check the result. |
-| `tsconfig.json` | Type checking (`npm run typecheck`), which the build skips: Vite only strips the types. `tsconfig.app.json` checks the page and the search dialog against the DOM, `tsconfig.worker.json` the worker and `core.ts` against a worker's globals, `tsconfig.node.json` the Vite config. |
+| `tsconfig.json` | Type checking (`npm run typecheck`), which the build skips: Vite only strips the types. `tsconfig.app.json` checks the page and the search dialog against the DOM, `tsconfig.worker.json` the worker and `src/search-index/` against a worker's globals, `tsconfig.node.json` the Vite config, `bench/` and the search index again under Node. |
 | `size.mjs` | The size report that `npm run build` prints. |
-| `bench/` | `npm run bench -- path/to/files.exported.txt` measures search speed against a real file list. |
+| `bench/` | `npm run bench -- path/to/files.exported.txt` measures search speed against a real file list. `npm run bench:compare -- <git ref> path/to/files.exported.txt…` checks that the search index gives exactly the results it gave at `<git ref>`. |
 
 What gets stored in the browser:
 - **localStorage:** theme, patch list, `latest`/`pbe` versions (1 h), search display options (`sv` path view, `sn` result cap).
