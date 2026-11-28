@@ -15,6 +15,7 @@
 // lifts that cap for one search at a time.
 import { esc, icon, label } from './icons.js'
 import css from './search.css?inline'
+import SearchWorker from './worker.js?worker'
 
 const BLOCK = 100 // rows per content-visibility block
 const SET = 20 // blocks per outer block, so the browser only tracks a few hundred boxes
@@ -240,7 +241,7 @@ function load() {
 }
 
 function start() {
-  const w = new Worker(new URL('./worker.js', import.meta.url))
+  const w = new SearchWorker()
   w.onmessage = ({ data: m }) => {
     if (m.t === 'r') {
       if (m.id === seq) show(m)
