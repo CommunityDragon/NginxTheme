@@ -592,6 +592,8 @@ const CD: CDGlobal = {
     CD.big = big;
     if (big) h.classList.add("big");
     const files = CD.n - dirs;
+    // folders alone: phones show their dates in the one value column, not their (blank) sizes
+    if (dirs && !files) h.classList.add("od");
     // the all-images verdict is kept per folder (cd.gv, the last 60) so that boot starts the next
     // visit as a grid, rather than switching after the list has painted
     if (ag) {
