@@ -1,7 +1,7 @@
-// String interning for the index builder (build.ts): every distinct file or folder name, and every
-// distinct token, is stored once and gets a small sequential id. The strings are kept as bytes in
-// one growing buffer, each followed by '\n', so the finished buffer decodes straight into the
-// `names` and `dict` strings of the stored index. Lookup is an open-addressing hash table keyed by
+// String interning for the index builder (build.ts): every distinct file or folder name is stored
+// once and gets a small sequential id. The names are kept as bytes in one growing buffer, each
+// followed by '\n', so the finished buffer decodes straight into the `names` string of the stored
+// index. Lookup is an open-addressing hash table keyed by
 // FNV-1a hashes that the caller computes while it scans the bytes anyway.
 import { latin1Decoder } from './text.ts'
 import { Uint32List } from './u32.ts'

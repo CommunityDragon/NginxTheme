@@ -1,4 +1,4 @@
-/* phones: up to 860px wide, the width nav/phone.ts gives the phone's nav */
+/* phones: up to 860px wide, the width nav/phone-breakpoint.ts gives the phone's nav */
 @media (max-width: 860px) {
   .container {
     padding: 0 14px;

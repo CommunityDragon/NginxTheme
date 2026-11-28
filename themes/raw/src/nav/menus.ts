@@ -3,7 +3,7 @@
 // (.nav-menu-positioner positions it, .nav-menu-panel draws it): it grows out of the button on
 // first open, then morphs from one menu to the next, sliding the old menu out and the new one in.
 // A mouse opens the menus on hover; clicks, touch and the keyboard work as well. On a phone the
-// projects button opens the full-screen sheet (phone-sheet.ts) instead.
+// projects button opens the full-screen sheet (phone-menu.ts) instead.
 //
 // The animation classes (styles/nav/menus.css):
 //   is-menu-first-open     on the positioner  } the first open grows out of the button
@@ -12,9 +12,9 @@
 //   is-menu-slide-in       on a menu            holds it at its slide-in start (--slide-from)
 //   is-menu-slide-out      on a menu            slides it out
 import { $ } from '../lib/dom.ts'
-import { navBar } from '../lib/context.ts'
-import { phoneLayout } from './phone.ts'
-import { toggleMenuSheet, setCloseDropdowns } from './phone-sheet.ts'
+import { navBar } from '../lib/page.ts'
+import { phoneLayout } from './phone-breakpoint.ts'
+import { toggleMenuSheet, setCloseDropdowns } from './phone-menu.ts'
 
 /** Sets up the dropdowns of the games, projects and links buttons. */
 export function initMenus() {

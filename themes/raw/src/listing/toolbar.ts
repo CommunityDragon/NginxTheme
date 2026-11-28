@@ -1,6 +1,6 @@
 // The bar in the card: the Copy URL button and the link to this folder as JSON. Called by main.ts.
 import { $ } from '../lib/dom.ts'
-import { pagePath } from '../lib/context.ts'
+import { pagePath } from '../lib/page.ts'
 
 /**
  * Sets up the bar's Copy URL button and points its JSON link (#listing-json-link) at this folder.

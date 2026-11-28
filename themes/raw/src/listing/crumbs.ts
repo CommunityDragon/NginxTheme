@@ -8,7 +8,7 @@ import { escapeHtml } from '../lib/html.ts'
 import { $ } from '../lib/dom.ts'
 import { safeDecode } from '../lib/text.ts'
 import { readCache } from '../lib/cache.ts'
-import { pathSegments } from '../lib/context.ts'
+import { pathSegments } from '../lib/page.ts'
 import { isPatchName } from '../lib/patches.ts'
 
 /** The down chevron, in the patch crumb and the menu button. */

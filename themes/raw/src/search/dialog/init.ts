@@ -28,7 +28,7 @@ import css from './search.css?inline'
 /**
  * Wires the search to the page.
  *
- * @param context what the page hands the search (search/page/context.ts)
+ * @param context what the page hands the search (search/context.ts)
  */
 export function init(context: SearchContext) {
   bindElements(context)

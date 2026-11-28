@@ -2,7 +2,7 @@
 // the switch (#listing-view-switch) sticks per folder for the rest of the session. This module also
 // gives the grid's rows their height. Called by initListing (index.ts); the filter calls into it.
 import { $ } from '../lib/dom.ts'
-import { pagePath, pathSegments } from '../lib/context.ts'
+import { pagePath, pathSegments } from '../lib/page.ts'
 import { markRowsAfterLayout } from './band.ts'
 import { enhanceRows, listedRows, loadFullImage } from './enhance.ts'
 import { fileCount, imageCount, tableBody } from './read.ts'

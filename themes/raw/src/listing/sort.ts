@@ -2,7 +2,7 @@
 // so nothing reloads and the page stays where it is. The URL and the links that carry the sort
 // (the parent link and the folders) are updated too, so a reload or a shared link lists the same
 // order. Called by initListing (index.ts) last.
-import { pathSegments } from '../lib/context.ts'
+import { pathSegments } from '../lib/page.ts'
 import { arrangeRows, sortKeys } from './arrange.ts'
 import { markRowsAfterLayout } from './band.ts'
 import { updateHeaders } from './headers.ts'

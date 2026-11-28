@@ -1,4 +1,4 @@
-/* phones: a menu built for the phone (nav/phone-sheet.ts). The game chip and the menu button open
+/* phones: a menu built for the phone (nav/phone-menu.ts). The game chip and the menu button open
    one full-screen sheet under the nav; the menu's bars fold into an X while it is open. */
 @media (max-width: 860px) {
   #nav-theme-toggle {

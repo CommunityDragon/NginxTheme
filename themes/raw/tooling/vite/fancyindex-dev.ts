@@ -37,7 +37,8 @@ export function fancyindexDev(options: FancyindexDevOptions): Plugin {
   // anything but a listing (a 404, a redirect), which the proxy then passes on as it is.
   async function listing(pathname: string): Promise<Entry[] | null> {
     const cached = listingCache.get(pathname)
-    if (cached && Date.now() - cached.fetchedAt < LISTING_CACHE_MS) return structuredClone(cached.entries)
+    if (cached && Date.now() - cached.fetchedAt < LISTING_CACHE_MS)
+      return structuredClone(cached.entries)
     const response = await fetch(`${options.upstream}/json${pathname}`, { redirect: 'manual' })
     if (!response.ok) return null
     const entries = filterEntries((await response.json()) as Entry[])
@@ -62,7 +63,10 @@ export function fancyindexDev(options: FancyindexDevOptions): Plugin {
         const [before, after] = await pageHalves(url)
         // nginx sorts by the raw query string and shows the decoded path
         const body = before + table(decodeURIComponent(pathname), entries, query) + after
-        response.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
+        response.writeHead(200, {
+          'content-type': 'text/html; charset=utf-8',
+          'cache-control': 'no-store',
+        })
         response.end(request.method === 'HEAD' ? undefined : body)
       } catch (error) {
         next(error)
@@ -79,7 +83,9 @@ export function fancyindexDev(options: FancyindexDevOptions): Plugin {
     server.printUrls = () => {
       printViteUrls()
       for (const localUrl of server.resolvedUrls?.local ?? [])
-        server.config.logger.info(`  ➜  Listings: ${new URL('/', localUrl).href} (${options.upstream})`)
+        server.config.logger.info(
+          `  ➜  Listings: ${new URL('/', localUrl).href} (${options.upstream})`,
+        )
     }
   }
 
@@ -127,7 +133,8 @@ export function upstreamProxy(upstream: string, base: string): Record<string, Pr
       configure: proxy =>
         proxy.on('proxyRes', upstreamResponse => {
           const { location } = upstreamResponse.headers
-          if (location) upstreamResponse.headers.location = location.replace(upstreamOrigin, '') || '/'
+          if (location)
+            upstreamResponse.headers.location = location.replace(upstreamOrigin, '') || '/'
         }),
     },
   }

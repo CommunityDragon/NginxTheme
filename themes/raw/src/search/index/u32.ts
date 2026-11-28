@@ -1,5 +1,5 @@
 // A growable array of unsigned 32-bit integers, used by the index builder for lists whose final
-// length isn't known up front (one entry per file, per name, per token posting...).
+// length isn't known up front (one entry per file, per name...).
 
 /** A growable list of uint32 values backed by a Uint32Array that doubles when it fills up. */
 export class Uint32List {

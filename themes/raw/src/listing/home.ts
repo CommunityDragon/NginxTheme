@@ -5,7 +5,7 @@
 // been read.
 import { escapeHtml } from '../lib/html.ts'
 import { $ } from '../lib/dom.ts'
-import { pathSegments } from '../lib/context.ts'
+import { pathSegments } from '../lib/page.ts'
 import { timeAgo } from '../lib/format.ts'
 import { sortPatches } from '../lib/patches.ts'
 import { shortVersion, versionOf } from '../version/version-of.ts'

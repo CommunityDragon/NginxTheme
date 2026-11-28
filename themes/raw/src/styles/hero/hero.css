@@ -3,7 +3,7 @@
 #hero {
   position: relative;
   height: 300px;
-  background: url(/assets/hero.avif) center 57% / cover #000;
+  background: url(/assets/art/hero.avif) center 57% / cover #000;
 }
 #hero::before,
 #hero::after {

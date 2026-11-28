@@ -150,7 +150,7 @@
   }
 }
 /* the phone nav search's close button, and the phone menu sheet (search/page/launcher.ts,
-   nav/phone-sheet.ts) */
+   nav/phone-menu.ts) */
 #nav-search-close,
 #phone-menu {
   display: none;

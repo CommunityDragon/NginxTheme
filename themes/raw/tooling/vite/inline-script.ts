@@ -30,8 +30,10 @@ export function inlineScript({ target }: { target: string[] }): Plugin {
       tsconfigRaw: { compilerOptions: { alwaysStrict: false } },
     })
     const minified = code.trim()
-    if (/<\/script/i.test(minified)) throw new Error(`${relativePath}: the minified code contains </script`)
-    if (!/^[\x20-\x7e\t\n]*$/.test(minified)) throw new Error(`${relativePath}: the minified code is not plain ASCII`)
+    if (/<\/script/i.test(minified))
+      throw new Error(`${relativePath}: the minified code contains </script`)
+    if (!/^[\x20-\x7e\t\n]*$/.test(minified))
+      throw new Error(`${relativePath}: the minified code is not plain ASCII`)
     return minified
   }
 

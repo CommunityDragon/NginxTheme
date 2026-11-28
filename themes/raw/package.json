@@ -6,12 +6,10 @@
   "scripts": {
     "dev": "vite",
     "preview": "vite build && vite preview",
-    "build": "vite build && node ../../tooling/size.ts dist",
+    "build": "vite build && node tooling/size.ts dist",
     "typecheck": "tsc -b",
     "lint": "biome check",
-    "lint:fix": "biome check --write",
-    "bench": "node bench/bench.ts",
-    "bench:compare": "node bench/compare.ts"
+    "lint:fix": "biome check --write"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.6",

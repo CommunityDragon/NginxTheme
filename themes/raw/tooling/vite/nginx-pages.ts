@@ -53,7 +53,11 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&
 const isAscii = (text: string) => /^[\x20-\x7e\t\n\r]*$/.test(text)
 
 export function nginxPages(options: NginxPagesOptions): Plugin {
-  const files = options.files ?? { template: 'index.html', header: 'nginx-before.html', footer: 'nginx-after.html' }
+  const files = options.files ?? {
+    template: 'index.html',
+    header: 'nginx-before.html',
+    footer: 'nginx-after.html',
+  }
   // `vite build --minify false` keeps helper names in the code; its output is for diffing only
   let unminified = false
 
@@ -76,20 +80,30 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
         delete bundle[files.template]
 
         // --- chunks: the entry, inlined, and the one chunk it loads with import() ---
-        const chunks = Object.values(bundle).filter((output): output is Rollup.OutputChunk => output.type === 'chunk')
+        const chunks = Object.values(bundle).filter(
+          (output): output is Rollup.OutputChunk => output.type === 'chunk',
+        )
         const pageChunk = chunks.find(chunk => chunk.isEntry && chunk.name === entryName)
-        const lazyChunk = chunks.find(chunk => !chunk.isEntry && chunk.isDynamicEntry && chunk.name === lazyName)
+        const lazyChunk = chunks.find(
+          chunk => !chunk.isEntry && chunk.isDynamicEntry && chunk.name === lazyName,
+        )
         if (!pageChunk || !lazyChunk || chunks.length !== 2) {
           const chunkNames = chunks.map(chunk => chunk.fileName)
           return fail(`expected the chunks ${entryName} and ${lazyName}, got ${chunkNames}`)
         }
         if (pageChunk.imports.length || lazyChunk.imports.length)
-          fail(`a shared chunk would load from the inlined page: ${[...pageChunk.imports, ...lazyChunk.imports]}`)
+          fail(
+            `a shared chunk would load from the inlined page: ${[...pageChunk.imports, ...lazyChunk.imports]}`,
+          )
         if (pageChunk.dynamicImports.join() !== lazyChunk.fileName)
-          fail(`${entryName} must import() only ${lazyChunk.fileName}, not ${pageChunk.dynamicImports}`)
-        if (lazyChunk.viteMetadata?.importedCss.size) fail(`${lazyName} imports CSS; import it with ?inline`)
+          fail(
+            `${entryName} must import() only ${lazyChunk.fileName}, not ${pageChunk.dynamicImports}`,
+          )
+        if (lazyChunk.viteMetadata?.importedCss.size)
+          fail(`${lazyName} imports CSS; import it with ?inline`)
         const stylesheets = [...(pageChunk.viteMetadata?.importedCss ?? [])]
-        if (stylesheets.length !== 1) fail(`expected one stylesheet for the page, got ${stylesheets.length}`)
+        if (stylesheets.length !== 1)
+          fail(`expected one stylesheet for the page, got ${stylesheets.length}`)
         const stylesheetName = stylesheets[0]
         const stylesheet = bundle[stylesheetName]
         if (stylesheet?.type !== 'asset') return fail(`${stylesheetName} is not in the bundle`)
@@ -100,11 +114,16 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
         const relativeImport = JSON.stringify(`./${basename(lazyChunk.fileName)}`)
         if (!occursOnce(pageScript, relativeImport))
           fail(`${entryName} must name ${lazyChunk.fileName} once, as ${relativeImport}`)
-        pageScript = pageScript.replace(relativeImport, () => JSON.stringify(options.base + lazyChunk.fileName))
+        pageScript = pageScript.replace(relativeImport, () =>
+          JSON.stringify(options.base + lazyChunk.fileName),
+        )
         if (/\bimport\.meta\b/.test(pageScript))
           fail(`${entryName} uses import.meta, which an inline classic script can't`)
-        if (!unminified && /__vite/i.test(pageScript)) fail(`${entryName} still holds a Vite marker or helper`)
-        const moduleSyntax = this.parse(pageScript).body.find(node => /^(Import|Export)/.test(node.type))
+        if (!unminified && /__vite/i.test(pageScript))
+          fail(`${entryName} still holds a Vite marker or helper`)
+        const moduleSyntax = this.parse(pageScript).body.find(node =>
+          /^(Import|Export)/.test(node.type),
+        )
         if (moduleSyntax) fail(`${entryName} has a top-level ${moduleSyntax.type}`)
         // the inline <script> is classic, not a module: keep its top-level names out of the global
         // scope
@@ -126,16 +145,23 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
 
         // og:image must be an absolute URL, so it gets the origin.
         const ogImageTags = [...html.matchAll(/<meta property="og:image" content="([^"]*)">/g)]
-        if (ogImageTags.length !== 1 || html.split('"og:image"').length !== 2) fail('expected exactly one og:image')
+        if (ogImageTags.length !== 1 || html.split('"og:image"').length !== 2)
+          fail('expected exactly one og:image')
         const [ogImageTag, ogImagePath] = ogImageTags[0]
-        if (!ogImagePath.startsWith(options.base) || !bundle[ogImagePath.slice(options.base.length)])
+        if (
+          !ogImagePath.startsWith(options.base) ||
+          !bundle[ogImagePath.slice(options.base.length)]
+        )
           fail(`og:image ${ogImagePath} is not a file of this build`)
-        html = html.replace(ogImageTag, () => ogImageTag.replace(ogImagePath, options.origin + ogImagePath))
+        html = html.replace(ogImageTag, () =>
+          ogImageTag.replace(ogImagePath, options.origin + ogImagePath),
+        )
 
         // Vite's own tags for the stylesheet and the entry make way for the inlined copies.
         const stylesheetTag = `<link rel="stylesheet" crossorigin href="${options.base}${stylesheetName}">`
         const entryTag = `<script type="module" crossorigin src="${options.base}${pageChunk.fileName}"></script>`
-        if (!occursOnce(html, stylesheetTag)) fail(`expected Vite's stylesheet link once: ${stylesheetTag}`)
+        if (!occursOnce(html, stylesheetTag))
+          fail(`expected Vite's stylesheet link once: ${stylesheetTag}`)
         if (!occursOnce(html, entryTag)) fail(`expected Vite's entry script once: ${entryTag}`)
         html = html.replace(stylesheetTag, '').replace(entryTag, '')
 
@@ -161,10 +187,12 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
         } catch (error) {
           return fail((error as Error).message)
         }
-        if (!/^<!doctype html>/i.test(before)) fail(`${files.header} must start with <!doctype html>`)
+        if (!/^<!doctype html>/i.test(before))
+          fail(`${files.header} must start with <!doctype html>`)
         if (!before.endsWith(options.headerEnd))
           fail(`${files.header} must end with ${options.headerEnd}, which fancyindex continues`)
-        if (!after.startsWith(options.footStart)) fail(`${files.footer} must start with ${options.footStart}`)
+        if (!after.startsWith(options.footStart))
+          fail(`${files.footer} must start with ${options.footStart}`)
         if (!after.endsWith('</html>')) fail(`${files.footer} must end with </html>`)
         if (!before.slice(0, 1024).includes('<meta charset="utf-8">'))
           fail('<meta charset="utf-8"> must be in the first 1024 bytes')
@@ -175,7 +203,10 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
         const outOfOrder = positions.some(
           (position, index) => position < 0 || (index > 0 && position <= positions[index - 1]),
         )
-        if (outOfOrder) fail('<head> must hold the inline script, then the <style>, then the deferred analytics script')
+        if (outOfOrder)
+          fail(
+            '<head> must hold the inline script, then the <style>, then the deferred analytics script',
+          )
 
         const pages = { [files.header]: before, [files.footer]: after }
         for (const [pageName, pageText] of Object.entries(pages))
@@ -194,17 +225,25 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
 
         // Every "<base>path/to/file" in the pages and the scripts names a file of the build.
         const referencedFiles = new Set<string>()
-        const referencePattern = new RegExp(`${escapeRegExp(options.base)}((?:[\\w-]+/)*[\\w.-]+)`, 'g')
+        const referencePattern = new RegExp(
+          `${escapeRegExp(options.base)}((?:[\\w-]+/)*[\\w.-]+)`,
+          'g',
+        )
         for (const text of [before, after, ...scriptFiles.map(textOf)])
           for (const match of text.matchAll(referencePattern)) referencedFiles.add(match[1])
         // the favicon lives at the site's root, not in the build
         referencedFiles.delete('favicon.ico')
         for (const fileName of referencedFiles)
-          if (!bundle[fileName]) fail(`${options.base}${fileName} is referenced but not in the build`)
+          if (!bundle[fileName])
+            fail(`${options.base}${fileName} is referenced but not in the build`)
         for (const fileName of Object.keys(bundle))
-          if (!referencedFiles.has(fileName)) fail(`${fileName} is in the build but nothing references it`)
-        const iconLinks = [...before.matchAll(/<link rel="icon" href="([^"]*)"/g)].map(match => match[1])
-        if (iconLinks.join() !== '/favicon.ico') fail(`the favicon must stay /favicon.ico, got ${iconLinks}`)
+          if (!referencedFiles.has(fileName))
+            fail(`${fileName} is in the build but nothing references it`)
+        const iconLinks = [...before.matchAll(/<link rel="icon" href="([^"]*)"/g)].map(
+          match => match[1],
+        )
+        if (iconLinks.join() !== '/favicon.ico')
+          fail(`the favicon must stay /favicon.ico, got ${iconLinks}`)
 
         this.emitFile({ type: 'asset', fileName: files.header, source: before })
         this.emitFile({ type: 'asset', fileName: files.footer, source: after })

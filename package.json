@@ -13,8 +13,8 @@
     "dev:raw": "npm run dev -w raw",
     "typecheck": "npm run typecheck:raw; r=$?; npm run typecheck -w explore && exit $r",
     "lint": "npm run lint:raw; r=$?; npm run lint -w explore && exit $r",
-    "typecheck:raw": "tsc -p tooling && npm run typecheck -w raw",
-    "lint:raw": "cd tooling && biome check && cd .. && npm run lint -w raw"
+    "typecheck:raw": "npm run typecheck -w raw",
+    "lint:raw": "npm run lint -w raw"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.6",

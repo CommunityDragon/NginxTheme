@@ -5,7 +5,7 @@
 // documented field by field on the Built interface in search/index/types.ts.
 import type { Built } from './types.ts'
 import { FORMAT } from './format.ts'
-import { isTokenByte, latin1Decoder } from './text.ts'
+import { latin1Decoder } from './text.ts'
 import { Uint32List } from './u32.ts'
 import { hashBackwards, Interner } from './intern.ts'
 
@@ -173,82 +173,16 @@ export function builder() {
         itemName[item] = fileNameIds[file]
       }
 
-      // Step 3: name -> the items called that, a counting sort of items 1 .. itemCount - 1 (all but
-      // the nameless root) by name id. Items are visited in id order, so within each name the
-      // folders come first, then the files in tree order.
-      const nameCount = names.count
-      const nameStart = new Uint32Array(nameCount + 1)
-      for (let i = 1; i < itemCount; i++) nameStart[itemName[i] + 1]++
-      for (let name = 0; name < nameCount; name++) nameStart[name + 1] += nameStart[name]
-      const nextNameSlot = nameStart.slice(0, nameCount)
-      const nameItems = new Uint32Array(itemCount - 1)
-      for (let i = 1; i < itemCount; i++) nameItems[nextNameSlot[itemName[i]]++] = i
-
-      // Step 4: token -> the names containing it. One pass over the '\n'-separated names buffer
-      // splits each name into tokens (runs of 0-9 and a-z) and records one (token, name) pair per
-      // distinct token of each name.
-      const tokens = new Interner(17)
-      const pairTokens = new Uint32List(1 << 22)
-      const pairNames = new Uint32List(1 << 22)
-      // lastNameOfToken[token]: the name the token was last recorded for, plus one (0 = never), so
-      // a token that occurs twice in one name is recorded once.
-      const lastNameOfToken = new Uint32List(1 << 17)
-      const namesBuffer = names.bytes
-      let nameIndex = 0
-      let tokenStart = -1
-      let tokenHash = 0
-      for (let i = 0; i < names.byteLength; i++) {
-        const byte = namesBuffer[i]
-        if (isTokenByte[byte]) {
-          if (tokenStart < 0) {
-            tokenStart = i
-            tokenHash = 0x811c9dc5
-          }
-          tokenHash = Math.imul(tokenHash ^ byte, 0x01000193)
-          continue
-        }
-        // Any other byte ends the token in progress, if there is one.
-        if (tokenStart >= 0) {
-          const token = tokens.id(namesBuffer, tokenStart, i, tokenHash >>> 0)
-          if (token >= lastNameOfToken.length) lastNameOfToken.push(0) // a new token is the next id
-          if (lastNameOfToken.array[token] !== nameIndex + 1) {
-            lastNameOfToken.array[token] = nameIndex + 1
-            pairTokens.push(token)
-            pairNames.push(nameIndex)
-          }
-          tokenStart = -1
-        }
-        if (byte === 10) nameIndex++ // '\n': the next name starts
-      }
-
-      // Counting sort of the pairs by token gives the posting lists: post[postStart[token] ..
-      // postStart[token + 1]) are the names containing the token, in increasing name id.
-      const tokenCount = tokens.count
-      const postStart = new Uint32Array(tokenCount + 1)
-      for (let pairIndex = 0; pairIndex < pairTokens.length; pairIndex++)
-        postStart[pairTokens.array[pairIndex] + 1]++
-      for (let token = 0; token < tokenCount; token++) postStart[token + 1] += postStart[token]
-      const nextPostingSlot = postStart.slice(0, tokenCount)
-      const post = new Uint32Array(pairTokens.length)
-      for (let pairIndex = 0; pairIndex < pairTokens.length; pairIndex++)
-        post[nextPostingSlot[pairTokens.array[pairIndex]]++] = pairNames.array[pairIndex]
-
       return {
         v: FORMAT,
         dirs: sortedPaths.join('\n'),
         names: names.text(),
         nameOff: names.offsets.done(),
-        dict: tokens.text(),
-        tokOff: tokens.offsets.done(),
-        postStart,
-        post,
         nDirs: folderCount,
         dirEnd: subtreeEnd,
         fileStart,
         itemParent,
         itemName,
-        nameStart,
-        nameItems,
       }
     },
   }

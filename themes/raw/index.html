@@ -10,7 +10,7 @@
 <html lang="en">
 <head>
   <!--
-    What every folder shares; seo/meta.ts gives each folder its own title, description and canonical
+    What every folder shares; seo.ts gives each folder its own title, description and canonical
     URL once the page code runs. The charset must stay in the first 1024 bytes.
   -->
   <meta charset="utf-8">
@@ -26,7 +26,7 @@
   <meta name="theme-color" content="#000" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="apple-touch-icon" href="/assets/touch.png">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
   <!-- The link preview (Open Graph). The build makes og:image an absolute URL. -->
   <meta property="og:site_name" content="CommunityDragon">
   <meta property="og:type" content="website">
@@ -34,13 +34,13 @@
   <meta
     property="og:description"
     content="Every League of Legends file from every patch since 2017, unpacked from the game client, converted to open formats and linkable.">
-  <meta property="og:image" content="/assets/og.jpg">
+  <meta property="og:image" content="/assets/brand/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="CommunityDragon RAW">
   <meta name="twitter:card" content="summary_large_image">
   <!-- The hero's art (styles/hero/), fetched before the CSS asks for it. -->
-  <link rel="preload" href="/assets/hero.avif" as="image" fetchpriority="high">
+  <link rel="preload" href="/assets/art/hero.avif" as="image" fetchpriority="high">
   <!--
     The boot script, inlined by the build (tooling/vite/inline-script.ts). It puts the classes the
     first paint depends on (theme, home page, platform) on <html>, so nothing flashes.
@@ -57,7 +57,7 @@
 <body>
   <!--
     The nav bar. The three #nav-edge-* wrappers are only for an iPhone Safari bug: they let the bar
-    hang from the bottom of the viewport instead of the top (nav/edge.ts, styles/nav/bar.css).
+    hang from the bottom of the viewport instead of the top (nav/safari-fix.ts, styles/nav/bar.css).
   -->
   <div id="nav-edge-outer">
     <div id="nav-edge-sticky">
@@ -69,10 +69,10 @@
               (styles/nav/glass.css).
             -->
             <a class="nav-logo" href="/" aria-label="CommunityDragon RAW">
-              <img class="logo-white" src="/assets/logo-w.webp" width="30" height="30" alt="">
+              <img class="logo-white" src="/assets/brand/logo-white.webp" width="30" height="30" alt="">
               <img
                 class="logo-color"
-                src="/assets/logo-c.webp"
+                src="/assets/brand/logo-color.webp"
                 width="30"
                 height="30"
                 decoding="async"
@@ -86,7 +86,7 @@
               aria-haspopup="true"
               aria-expanded="false"
               aria-controls="nav-games-menu">
-              <img class="game-icon" src="/assets/g-lol.webp" width="26" height="26" alt="">
+              <img class="game-icon" src="/assets/games/league-of-legends.webp" width="26" height="26" alt="">
               <span class="nav-game-name-full">League of Legends</span>
               <span class="nav-game-name-short">LoL</span>
               <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
@@ -162,23 +162,23 @@
     <div class="nav-menu-panel glass">
       <div id="nav-games-menu" class="dropdown" hidden>
         <a href="/" class="is-selected" aria-current="page">
-          <img class="game-icon" src="/assets/g-lol.webp" width="34" height="34" alt="">
+          <img class="game-icon" src="/assets/games/league-of-legends.webp" width="34" height="34" alt="">
           <span class="menu-item-text">League of Legends<small id="game-menu-lol-versions" class="game-versions"><span>Latest</span> · <span>PBE</span></small></span>
         </a>
         <a href="https://explore.communitydragon.org/tft/latest/">
-          <img class="game-icon" src="/assets/g-tft.webp" width="34" height="34" alt="">
+          <img class="game-icon" src="/assets/games/teamfight-tactics.webp" width="34" height="34" alt="">
           <span class="menu-item-text">Teamfight Tactics<small>Live</small></span>
         </a>
         <a href="https://explore.communitydragon.org/val/latest/">
-          <img class="game-icon" src="/assets/g-val.webp" width="34" height="34" alt="">
+          <img class="game-icon" src="/assets/games/valorant.webp" width="34" height="34" alt="">
           <span class="menu-item-text">VALORANT<small>Live</small></span>
         </a>
         <a href="https://explore.communitydragon.org/2xko/latest/">
-          <img class="game-icon" src="/assets/g-2xko.webp" width="34" height="34" alt="">
+          <img class="game-icon" src="/assets/games/2xko.webp" width="34" height="34" alt="">
           <span class="menu-item-text">2XKO<small>Live</small></span>
         </a>
         <a href="https://explore.communitydragon.org/?game=lor">
-          <img class="game-icon" src="/assets/g-lor.webp" width="34" height="34" alt="">
+          <img class="game-icon" src="/assets/games/legends-of-runeterra.webp" width="34" height="34" alt="">
           <span class="menu-item-text">Legends of Runeterra<small>Coming soon</small></span>
         </a>
       </div>
@@ -349,7 +349,7 @@
         </div>
         <!--
           The slot: fancyindex writes the folder's path, the </h1> and the table here.
-          header/crumbs.ts turns the path into crumbs.
+          listing/crumbs.ts turns the path into crumbs.
         -->
         <h1>{{index}}</h1>
         <p id="listing-no-matches" hidden>Nothing here matches that filter.</p>
@@ -362,14 +362,14 @@
           <a href="/" class="footer-logo">
             <img
               class="logo-white"
-              src="/assets/logo-w.webp"
+              src="/assets/brand/logo-white.webp"
               width="28"
               height="28"
               loading="lazy"
               alt="">
             <img
               class="logo-color"
-              src="/assets/logo-c.webp"
+              src="/assets/brand/logo-color.webp"
               width="28"
               height="28"
               loading="lazy"
@@ -391,7 +391,7 @@
           <a href="/">
             <img
               class="game-icon"
-              src="/assets/g-lol.webp"
+              src="/assets/games/league-of-legends.webp"
               width="20"
               height="20"
               loading="lazy"
@@ -401,7 +401,7 @@
           <a href="https://explore.communitydragon.org/tft/latest/">
             <img
               class="game-icon"
-              src="/assets/g-tft.webp"
+              src="/assets/games/teamfight-tactics.webp"
               width="20"
               height="20"
               loading="lazy"
@@ -411,7 +411,7 @@
           <a href="https://explore.communitydragon.org/val/latest/">
             <img
               class="game-icon"
-              src="/assets/g-val.webp"
+              src="/assets/games/valorant.webp"
               width="20"
               height="20"
               loading="lazy"
@@ -421,7 +421,7 @@
           <a href="https://explore.communitydragon.org/2xko/latest/">
             <img
               class="game-icon"
-              src="/assets/g-2xko.webp"
+              src="/assets/games/2xko.webp"
               width="20"
               height="20"
               loading="lazy"
@@ -431,7 +431,7 @@
           <a href="https://explore.communitydragon.org/?game=lor">
             <img
               class="game-icon"
-              src="/assets/g-lor.webp"
+              src="/assets/games/legends-of-runeterra.webp"
               width="20"
               height="20"
               loading="lazy"

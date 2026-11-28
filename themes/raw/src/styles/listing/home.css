@@ -22,7 +22,7 @@
    channel's colour (live: Teemo, pbe: the hero's tinkering yordle, already loaded) */
 .home-channel-card {
   --card-color: #22c55e;
-  --card-art: url(/assets/c-live.webp);
+  --card-art: url(/assets/art/live-card.webp);
   --card-art-position: 12% 16%;
   --card-art-size: cover;
   position: relative;
@@ -50,7 +50,7 @@
 }
 .home-channel-card.is-pbe {
   --card-color: #f59e0b;
-  --card-art: url(/assets/c-pbe.webp);
+  --card-art: url(/assets/art/pbe-card.webp);
   --card-art-position: 80% 42%;
   --card-art-size: cover;
 }

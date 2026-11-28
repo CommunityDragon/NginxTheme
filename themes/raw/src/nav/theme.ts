@@ -3,8 +3,8 @@
 // layout), and then every transition that pass started skips straight to its end. (A class that
 // turned transitions off instead cost a second full style pass.)
 import { $ } from '../lib/dom.ts'
-import { rootElement } from '../lib/context.ts'
-import { updateNavLooks } from './solid.ts'
+import { rootElement } from '../lib/page.ts'
+import { updateNavLooks } from './looks.ts'
 
 /**
  * Switches the page to the dark or the light theme and keeps the choice in localStorage.t ('d' or

@@ -9,15 +9,15 @@
 // off.
 import { escapeHtml } from '../lib/html.ts'
 import { $ } from '../lib/dom.ts'
-import { navBar, rootElement } from '../lib/context.ts'
-import { phoneLayout } from './phone.ts'
-import { updateNavLooks } from './solid.ts'
+import { navBar, rootElement } from '../lib/page.ts'
+import { phoneLayout } from './phone-breakpoint.ts'
+import { updateNavLooks } from './looks.ts'
 import { setTheme } from './theme.ts'
 
 /**
  * Opens the sheet (`open` true), closes it (false), or with no `open` switches it. `fromKeyboard`:
  * the keyboard asked, so the focus moves into the sheet, or back to the button on closing.
- * `instant`: closes it at once, with no fade. Does nothing before initPhoneSheet() has run.
+ * `instant`: closes it at once, with no fade. Does nothing before initPhoneMenu() has run.
  */
 export let toggleMenuSheet: (open?: boolean, fromKeyboard?: boolean, instant?: boolean) => void =
   () => {}
@@ -29,7 +29,7 @@ let closeDropdowns = () => {}
 export const setCloseDropdowns = (close: () => void) => (closeDropdowns = close)
 
 /** Sets up the menu button's sheet; the sheet itself is built on the first open. */
-export function initPhoneSheet() {
+export function initPhoneMenu() {
   const menuButton = $('#nav-projects-button')
   let sheet: HTMLElement
   let hideTimer = 0

@@ -3,7 +3,7 @@
 import { $ } from '../../lib/dom.ts'
 import type { SearchContext } from '../context.ts'
 
-/** What the page hands the search when it loads it (search/page/context.ts). */
+/** What the page hands the search when it loads it (search/context.ts). */
 export let searchContext: SearchContext
 
 /** The search field in the page's hero (#hero-search-input). */

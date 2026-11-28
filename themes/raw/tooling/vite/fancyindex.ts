@@ -58,7 +58,12 @@
 // directory names of 50+ bytes, non-ASCII names (byte-wise cut), and & < > " + in names.
 // - Entries changed between the /json/ fetch and a live fetch obviously differ (race, not a gap).
 
-export type Entry = { name: string; type: 'directory' | 'file' | string; mtime: string; size?: number }
+export type Entry = {
+  name: string
+  type: 'directory' | 'file' | string
+  mtime: string
+  size?: number
+}
 
 /** raw's fancyindex_ignore, as a JavaScript RegExp. */
 export const IGNORE = /(\.(exe|dll)|favicon.ico)$/
@@ -98,11 +103,17 @@ export function toBytes(text: string): string {
 /** Byte string -> Uint8Array. */
 export function bytesToArray(byteString: string): Uint8Array {
   const bytes = new Uint8Array(byteString.length)
-  for (let index = 0; index < byteString.length; index++) bytes[index] = byteString.charCodeAt(index)
+  for (let index = 0; index < byteString.length; index++)
+    bytes[index] = byteString.charCodeAt(index)
   return bytes
 }
 
-const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
+const HTML_ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+}
 
 /** ngx_escape_html: & < > " only. Safe on byte strings and on ordinary strings. */
 export function escapeHtml(text: string): string {
@@ -167,7 +178,8 @@ export type Sort = { key: 'N' | 'S' | 'M'; desc: boolean; carry: string }
 export function parseSort(search: URLSearchParams | string): Sort {
   const args = typeof search === 'string' ? search.replace(/^\?/, '') : search.toString()
   // only exactly "C=x" or "C=x&O=y" counts
-  const isSortQuery = (args.length === 3 || (args.length === 7 && args[3] === '&')) && args.startsWith('C=')
+  const isSortQuery =
+    (args.length === 3 || (args.length === 7 && args[3] === '&')) && args.startsWith('C=')
   if (!isSortQuery) return { key: 'N', desc: false, carry: '' }
 
   const desc = args.length === 7 && args.slice(4) === 'O=D'
@@ -200,7 +212,8 @@ function compareRows(key: Sort['key'], desc: boolean): (a: Row, b: Row) => numbe
 
 /** Link text: name_length truncation and the directory slash, on the byte string. */
 function linkText(nameBytes: string, isDirectory: boolean): string {
-  if (nameBytes.length > NAME_LENGTH) return `${escapeHtml(nameBytes.slice(0, NAME_LENGTH + 1)).slice(0, -3)}..&gt;`
+  if (nameBytes.length > NAME_LENGTH)
+    return `${escapeHtml(nameBytes.slice(0, NAME_LENGTH + 1)).slice(0, -3)}..&gt;`
   const slash = isDirectory && nameBytes.length !== NAME_LENGTH ? '/' : ''
   return escapeHtml(nameBytes) + slash
 }
@@ -209,7 +222,11 @@ function linkText(nameBytes: string, isDirectory: boolean): string {
  * The listing slot as a byte string (one code unit per byte). `path` is the decoded request path
  * ending in "/"; `entries` should already have gone through filterEntries().
  */
-export function tableByteString(path: string, entries: Entry[], search: URLSearchParams | string): string {
+export function tableByteString(
+  path: string,
+  entries: Entry[],
+  search: URLSearchParams | string,
+): string {
   const sort = parseSort(search)
   const rows: Row[] = entries.map(entry => ({
     entry,
@@ -241,7 +258,11 @@ export function tableByteString(path: string, entries: Entry[], search: URLSearc
 }
 
 /** The exact bytes fancyindex emits for the slot. */
-export function tableBytes(path: string, entries: Entry[], search: URLSearchParams | string): Uint8Array {
+export function tableBytes(
+  path: string,
+  entries: Entry[],
+  search: URLSearchParams | string,
+): Uint8Array {
   return bytesToArray(tableByteString(path, entries, search))
 }
 

@@ -2,7 +2,7 @@
 // another patch, falling back up the tree if the path does not exist there. The list of patches is
 // fetched on the first hover or focus, and cached in localStorage. Called by main.ts.
 import { $ } from '../lib/dom.ts'
-import { pagePatch, pathSegments } from '../lib/context.ts'
+import { pagePatch, pathSegments } from '../lib/page.ts'
 import { cachedPatches, loadPatches } from '../lib/patches.ts'
 
 /** Sets up the patch crumb's switcher (#version-menu-select), on pages that have one. */

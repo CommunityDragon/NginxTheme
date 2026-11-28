@@ -1,7 +1,7 @@
 // Puts the rows in the order nginx would list them for a sort column (N, S, M) and order (A, D):
 // folders first, then by the column, ties by name. Used by the sort (sort.ts) and, for listings
 // nginx sorted by size or date, once at the start (initArrange).
-import { pathSegments } from '../lib/context.ts'
+import { pathSegments } from '../lib/page.ts'
 import { parseSize, parseNginxTime } from '../lib/format.ts'
 import { rowNames, tableBody } from './read.ts'
 import { listingState } from './state.ts'

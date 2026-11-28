@@ -6,14 +6,14 @@
 //
 // The field names of Built and IndexMeta are the stored format, so they must not change (raise
 // FORMAT in search/index/format.ts when their meaning does). Index and the query results are
-// never stored.
+// never stored. Indexes stored by older builds may carry fields that are no longer built (the token
+// dictionary of the removed ranked search); nothing reads them, so they need no new FORMAT.
 //
 // Numbering used throughout:
 //  - Folder ids 0 .. nDirs - 1, in sorted path order; folder 0 is the patch root.
 //  - Item ids: items 0 .. nDirs - 1 are the folders (item id = folder id), and items
 //    nDirs .. nDirs + fileCount - 1 are the files, grouped by folder in folder order.
 //  - Name ids: every distinct file or folder name, in the order the builder first met it.
-//  - Token ids: every distinct token (a run of 0-9 and a-z inside a name), in the order met.
 //  - The "X[start[k] .. start[k + 1])" pairs below are CSR-style lists: `start` has one entry per
 //    key plus a final end, and the entries for key k are the slice between consecutive starts.
 
@@ -38,20 +38,6 @@ export interface Built {
   names: string
   /** nameOff: name id -> where it starts in `names`, plus a final entry: the length of `names` */
   nameOff: Uint32Array
-  /**
-   * dict: the token dictionary, every distinct token each followed by '\n'. Token t is
-   * dict[tokOff[t] .. tokOff[t + 1] - 1).
-   */
-  dict: string
-  /** tokOff: token id -> where it starts in `dict`, plus a final entry: the length of `dict` */
-  tokOff: Uint32Array
-  /**
-   * postStart: the posting lists, token -> the names containing it. The names containing token t
-   * are post[postStart[t] .. postStart[t + 1]), in increasing name id, each listed once.
-   */
-  postStart: Uint32Array
-  /** post: the name ids of all posting lists, back to back (see postStart) */
-  post: Uint32Array
   /** nDirs: the number of folders; items below it are folders, items from it on are files */
   nDirs: number
   /**
@@ -70,29 +56,15 @@ export interface Built {
   itemParent: Uint32Array
   /** itemName: item -> its name id; 0xffffffff for the root, which has no name */
   itemName: Uint32Array
-  /**
-   * nameStart: name -> the items with that name. The items called name n are
-   * nameItems[nameStart[n] .. nameStart[n + 1]): folders first, then files, each in id order.
-   */
-  nameStart: Uint32Array
-  /** nameItems: the item ids of all those lists, back to back (see nameStart); has no root entry */
-  nameItems: Uint32Array
 }
 
-/** A Built index made queryable by open(): the folder paths split, plus query scratch space. */
+/** A Built index made queryable by open(): the folder paths split into an array. */
 export interface Index extends Omit<Built, 'dirs'> {
   /** dirs: the folder paths by folder id ('' for the root, then '/game', ...) */
   dirs: string[]
-  /**
-   * stamp: name id -> the generation of the query that last handled it, so query() counts each
-   * name once
-   */
-  stamp: Uint32Array
-  /** The generation number of the latest query(); raised by one per query. */
-  generation: number
 }
 
-/** What query() returns: the matching paths, best first, up to its limit. */
+/** What a search returns: the matching paths, up to its limit. */
 export interface QueryResult {
   /** How many items matched, which can be more than `paths` holds. */
   total: number

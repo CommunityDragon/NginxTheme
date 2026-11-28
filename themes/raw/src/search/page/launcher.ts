@@ -2,9 +2,9 @@
 //
 // The chunk loads once the page is idle, or sooner when a search field is hovered or focused.
 // Keyboard shortcuts: "/" and Ctrl/Cmd+K go to the search field you can see, and F goes to the
-// listing's filter. The phone menu's Search row (nav/phone-sheet.ts) calls window.openRawSearch.
+// listing's filter. The phone menu's Search row (nav/phone-menu.ts) calls window.openRawSearch.
 import { $ } from '../../lib/dom.ts'
-import { navBar, pathSegments } from '../../lib/context.ts'
+import { navBar, pathSegments } from '../../lib/page.ts'
 import type { SearchContext } from '../context.ts'
 
 /**

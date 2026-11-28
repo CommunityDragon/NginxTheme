@@ -4,9 +4,9 @@
 // - the page's colours ("solid") once the page itself, not the art above it, is behind it.
 // In light mode the page is a sheet whose top edge sits --sheet-top above <main>.
 import { $ } from '../lib/dom.ts'
-import { navBar, rootElement } from '../lib/context.ts'
+import { navBar, rootElement } from '../lib/page.ts'
 
-/** The page sheet (<main>), set by initNavSolid(). */
+/** The page sheet (<main>), set by initNavLooks(). */
 let pageSheet: HTMLElement
 
 /**
@@ -40,7 +40,7 @@ export const updateNavLooks = () => {
 }
 
 /** Keeps the nav's looks up to date as the page scrolls. */
-export function initNavSolid() {
+export function initNavLooks() {
   pageSheet = $('main')
   addEventListener('scroll', updateNavLooks, { passive: true })
   updateNavLooks()

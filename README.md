@@ -26,7 +26,7 @@ Any workspace script runs from the root as `npm run <script> -w explore` (or `-w
 ## Deploy
 
 `master` is what both sites run. A push to it deploys: the [deploy workflow](.github/workflows/deploy.yml)
-installs with Node 24 and `npm ci`, typechecks and lints (raw and `tooling/` must pass; explore's
+installs with Node 24 and `npm ci`, typechecks and lints (raw must pass; explore's
 only warn for now), builds both themes, uploads each `dist/` and runs
 [deploy/install-theme.sh](deploy/install-theme.sh) `explore`, then `raw`, on the server as `deploy`.
 For each theme the script:

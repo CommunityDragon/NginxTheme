@@ -1,5 +1,9 @@
-// What the page hands the search dialog when it loads it: search/page/context.ts makes it, and the
-// dialog receives it in init(context) (search/dialog/init.ts). Type-only: nothing here is emitted.
+// What the page hands the search dialog when it loads it: main.ts makes it (makeSearchContext) and
+// passes it to the launcher, and the dialog receives it in init(context) (search/dialog/init.ts).
+// The dialog imports only the type, so none of the page code below ends up in the search chunk.
+import { safeDecode } from '../lib/text.ts'
+import { pagePatch, pathSegments } from '../lib/page.ts'
+import { cachedPatches, isPatchName, loadPatches } from '../lib/patches.ts'
 
 /** The page's place in raw, as the search dialog needs it. */
 export interface SearchContext {
@@ -12,4 +16,18 @@ export interface SearchContext {
   dir: string
   /** patches: raw's patches, newest first (cached for an hour) */
   patches(): Promise<string[]>
+}
+
+/**
+ * This page's search context. Outside a patch, the search defaults to "latest" with no folder.
+ *
+ * The patch list is raw's (lib/patches.ts loadPatches). When /json/ can't be read, the list
+ * cached in the last 30 days is used, or else an empty list.
+ */
+export function makeSearchContext(): SearchContext {
+  return {
+    patch: isPatchName(pagePatch) ? pagePatch : 'latest',
+    dir: isPatchName(pagePatch) ? pathSegments.slice(1).map(safeDecode).join('/') : '',
+    patches: () => loadPatches().catch(() => cachedPatches() ?? []),
+  }
 }

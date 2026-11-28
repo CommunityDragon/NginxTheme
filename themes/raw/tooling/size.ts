@@ -97,7 +97,9 @@ function byGroupThenName(left: string, right: string) {
 }
 
 const options = readOptions()
-const baseline: Report | null = options.compare ? JSON.parse(readFileSync(options.compare, 'utf8')) : null
+const baseline: Report | null = options.compare
+  ? JSON.parse(readFileSync(options.compare, 'utf8'))
+  : null
 const readBuildFile = (file: string) => readFileSync(join(options.dist, file))
 
 const report: Report = { files: {} }

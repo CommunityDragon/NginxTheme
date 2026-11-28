@@ -22,10 +22,10 @@
 // (any healthy Safari), with a keyboard open or with the page zoomed, nothing is set at all.
 // The explore theme's main.ts has the same code.
 import { $ } from '../lib/dom.ts'
-import { rootElement } from '../lib/context.ts'
+import { rootElement } from '../lib/page.ts'
 
 /** Starts the workaround on iPhone Safari 26.0 (html.edge); does nothing anywhere else. */
-export function initEdge() {
+export function initSafariFix() {
   const navOuter = $('#nav-edge-sticky') as HTMLElement | null
   const visualViewport = window.visualViewport
   if (rootElement.classList.contains('edge') && navOuter && visualViewport) {

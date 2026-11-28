@@ -119,7 +119,7 @@ main.container {
   color: var(--muted);
 }
 
-/* crumbs (rewritten by header/crumbs.ts) */
+/* crumbs (rewritten by listing/crumbs.ts) */
 .crumbs-segment {
   display: block;
   flex: none;

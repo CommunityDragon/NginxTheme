@@ -1,5 +1,5 @@
 {
-  "extends": "../../tooling/tsconfig.base.json",
+  "extends": "./tsconfig.base.json",
   "include": ["src/**/*.ts"],
   "exclude": ["src/search/worker/*.ts", "src/search/index/*.ts"],
   "compilerOptions": {

@@ -31,7 +31,9 @@ export function collapse(html: string): string {
     page
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/>\s*\n\s*</g, '><')
-      .replace(START_TAG, tag => tag.replace(QUOTED_OR_LINE_BREAK, (_lineBreak, quoted?: string) => quoted ?? ' ')),
+      .replace(START_TAG, tag =>
+        tag.replace(QUOTED_OR_LINE_BREAK, (_lineBreak, quoted?: string) => quoted ?? ' '),
+      ),
   ).trim()
 }
 
@@ -40,6 +42,7 @@ export function collapse(html: string): string {
  */
 export function split(html: string, slot: string): [before: string, after: string] {
   const parts = html.split(slot)
-  if (parts.length !== 2) throw new Error(`the template must hold ${slot} exactly once, not ${parts.length - 1} times`)
+  if (parts.length !== 2)
+    throw new Error(`the template must hold ${slot} exactly once, not ${parts.length - 1} times`)
   return [parts[0].trim(), parts[1].trim()]
 }

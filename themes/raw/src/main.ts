@@ -3,39 +3,39 @@
 // this order:
 // 1. the fallback that shows the listing should the page code fail (boot/), armed first so a
 //    failure in any later step still leaves a visible page;
-// 2. the nav (nav/): its looks on scroll, the iPhone Safari workaround, the phone sheet before the
-//    dropdowns (menus.ts hands the sheet its close function), and the theme button;
-// 3. the card's header (header/): the toolbar and the breadcrumbs, which return the heading and a
-//    refit function for the alias pill;
+// 2. the nav (nav/): its looks on scroll, the iPhone Safari workaround, the phone menu before the
+//    dropdowns (menus.ts hands the phone menu its close function), and the theme button;
+// 3. the top of the listing's card (listing/): the toolbar and the breadcrumbs, which return the
+//    heading and a refit function for the alias pill;
 // 4. the patch versions (version/): the alias pill, the games menu and the patch switcher;
 // 5. the listing (listing/), which takes the heading and returns the table and the row count;
-// 6. the search's context and scope (search/page/);
+// 6. the search's context (search/context.ts) and scope (search/page/);
 // 7. showing the page (boot/), once everything that is visible at first has been made;
-// 8. loading the search (search/page/), the folder's search metadata (seo/) and the ads
-//    (ads/), which can all come after the page shows.
+// 8. loading the search (search/page/), the folder's search metadata (seo.ts) and the ads
+//    (ads.ts), which can all come after the page shows.
 import { armRevealFallback } from './boot/ready-fallback.ts'
-import { initNavSolid } from './nav/solid.ts'
-import { initEdge } from './nav/edge.ts'
-import { initPhoneSheet } from './nav/phone-sheet.ts'
+import { initNavLooks } from './nav/looks.ts'
+import { initSafariFix } from './nav/safari-fix.ts'
+import { initPhoneMenu } from './nav/phone-menu.ts'
 import { initMenus } from './nav/menus.ts'
 import { initThemeToggle } from './nav/theme.ts'
-import { initToolbar } from './header/toolbar.ts'
-import { initCrumbs } from './header/crumbs.ts'
+import { initToolbar } from './listing/toolbar.ts'
+import { initCrumbs } from './listing/crumbs.ts'
 import { initAliasPill } from './version/alias-pill.ts'
 import { initGamesMenu } from './version/games-menu.ts'
 import { initPatchSwitcher } from './version/patch-switcher.ts'
 import { initListing } from './listing/index.ts'
-import { makeSearchContext } from './search/page/context.ts'
+import { makeSearchContext } from './search/context.ts'
 import { initScope } from './search/page/scope.ts'
 import { reveal } from './boot/reveal.ts'
 import { initSearchLoader } from './search/page/launcher.ts'
-import { initSeo } from './seo/meta.ts'
-import { initAds } from './ads/ads.ts'
+import { initSeo } from './seo.ts'
+import { initAds } from './ads.ts'
 
 armRevealFallback()
-initNavSolid()
-initEdge()
-initPhoneSheet()
+initNavLooks()
+initSafariFix()
+initPhoneMenu()
 initMenus()
 initThemeToggle()
 initToolbar()

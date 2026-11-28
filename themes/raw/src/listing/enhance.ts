@@ -5,7 +5,7 @@
 // chunks, so a folder of 10,000 entries does not block the page and taps and scrolls get in
 // between. Called by initListing (index.ts); view.ts also calls into it.
 import { iconHtml, nameHtml, THUMBNAIL_FILE } from '../lib/icons.ts'
-import { pagePath } from '../lib/context.ts'
+import { pagePath } from '../lib/page.ts'
 import { parseSize, formatSize, nginxTimeAgo } from '../lib/format.ts'
 import { nameFitObserver } from './names.ts'
 import { parentRow } from './read.ts'
