@@ -27,7 +27,7 @@ export let listedRows: Row[]
 export const loadFullImage = (image: HTMLImageElement) => {
   if (!image.dataset.f) return
   image.src = image.dataset.f
-  image.classList.add('f')
+  image.classList.add('is-full-size')
   image.removeAttribute('data-f')
 }
 
@@ -51,13 +51,13 @@ export const enhanceRows = (from: number, to: number) => {
     link.innerHTML =
       iconHtml(name, pagePath + link.getAttribute('href'), parseSize(size) < 300 * 1024) +
       nameHtml(name)
-    // Names with an extension come as a ".lb" label, which is cut to fit its cell (names.ts).
-    if ((link.lastChild as Element).className === 'lb') nameFitObserver.observe(nameCell)
+    // Names with an extension come as a ".name-label" label, which is cut to fit its cell (names.ts).
+    if ((link.lastChild as Element).className === 'name-label') nameFitObserver.observe(nameCell)
 
     // A thumbnail's tile shows its empty square until the image is in
-    // (styles/listing/grid.css: a.tn::before).
+    // (styles/listing/grid.css: a.thumbnail-link::before).
     if (THUMBNAIL_FILE.test(name)) {
-      link.className = 'tn'
+      link.className = 'thumbnail-link'
       if (listingState.grid) loadFullImage(link.firstChild as HTMLImageElement)
     }
 
@@ -89,9 +89,10 @@ const enhanceRemaining = (start: number) => {
   setTimeout(enhanceRemaining, 0, start + CHUNK_SIZE)
 }
 
-/** Fades a thumbnail in (the class "ld") once it has loaded or failed (styles/listing/grid.css: #list img.ic.ld). */
+/** Fades a thumbnail in (the class "is-loaded") once it has loaded or failed (styles/listing/grid.css: #list img.file-icon.is-loaded). */
 const markImageLoaded = (event: Event) =>
-  (event.target as Element).localName === 'img' && (event.target as Element).classList.add('ld')
+  (event.target as Element).localName === 'img' &&
+  (event.target as Element).classList.add('is-loaded')
 
 /** Enhances the first rows now and the rest in chunks, and gives the table and its rows their roles. */
 export function initEnhance() {

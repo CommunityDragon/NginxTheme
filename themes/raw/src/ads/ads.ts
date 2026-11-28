@@ -16,7 +16,7 @@ export function initAds() {
   }
 
   // The events that count as the visitor being busy. They are listened to in the capture phase:
-  // #sc's scroll (html.edge) does not bubble.
+  // #page-scroll's scroll (html.edge) does not bubble.
   const activityEvents = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll']
   let pauseTimer = 0
 

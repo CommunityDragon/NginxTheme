@@ -3,28 +3,28 @@
    listing show on the first screen (343-430px high) */
 @media (max-height:500px) and (orientation:landscape){
   #hero,.home #hero{height:auto}
-  #hero>.w,.home #hero>.w{flex-direction:column;align-items:stretch;gap:0;padding-top:64px;padding-bottom:10px}
-  .home #hero>.w{padding-bottom:56px}
+  #hero>.container,.home #hero>.container{flex-direction:column;align-items:stretch;gap:0;padding-top:64px;padding-bottom:10px}
+  .home #hero>.container{padding-bottom:56px}
   .brand,.home .brand{display:none}
-  #sw,.home #sw{width:100%;margin:0}
-  #sb,.home #sb{height:44px}
-  main.w{margin-top:0}
-  html:not(.dark) main.w{--st:-4px}
-  html:not(.home) #card{grid-template-areas:"h t b" "l l l" "n n n";grid-template-columns:minmax(0,1fr) auto auto}
-  html:not(.home) #tools{margin:0 0 0 12px}
-  html:not(.home) #fl{flex:none;width:min(240px,34vw)}
-  #ct{display:none}
-  html:not(.home) #card::before{grid-row:1/5;margin-top:-6px}
+  #hero-search,.home #hero-search{width:100%;margin:0}
+  #hero-search-box,.home #hero-search-box{height:44px}
+  main.container{margin-top:0}
+  html:not(.dark) main.container{--st:-4px}
+  html:not(.home) #listing-card{grid-template-areas:"h t b" "l l l" "n n n";grid-template-columns:minmax(0,1fr) auto auto}
+  html:not(.home) #listing-tools{margin:0 0 0 12px}
+  html:not(.home) #listing-filter{flex:none;width:min(240px,34vw)}
+  #listing-count{display:none}
+  html:not(.home) #listing-card::before{grid-row:1/5;margin-top:-6px}
 }
 /* between the phone layout and a wide window the crumbs still need room on that one row: a
    narrower filter, and the JSON link shows its icon only (its name stays for screen readers) */
 @media (max-height:500px) and (orientation:landscape) and (min-width:861px) and (max-width:1100px){
-  html:not(.home) #fl{width:clamp(160px,20vw,240px)}
-  #js>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  html:not(.home) #listing-filter{width:clamp(160px,20vw,240px)}
+  #listing-json-link>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 /* narrow screens (640px and under, any orientation): no theme toggle in the bar (the phone sheet
    has one), and a tighter Support us button */
 @media (max-width:640px){
-  #tt{display:none}
-  #nav .sup{padding:0 12px}
+  #nav-theme-toggle{display:none}
+  #nav .support-button{padding:0 12px}
 }

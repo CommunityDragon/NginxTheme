@@ -1,7 +1,7 @@
-// Cuts long names so that they fit their cell exactly. A name with an extension is a ".lb" label
-// (lib/icons.ts nameHtml): a first part (.b) with the base name, then (for a base name longer than
-// nine characters) a last part (.t) with the base's last four characters taken out of the first
-// part, and the extension (.x). When the cell is too narrow, the CSS ellipsis cuts the first part
+// Cuts long names so that they fit their cell exactly. A name with an extension is a ".name-label" label
+// (lib/icons.ts nameHtml): a first part (.name-base) with the base name, then (for a base name longer than
+// nine characters) a last part (.name-tail) with the base's last four characters taken out of the first
+// part, and the extension (.name-ext). When the cell is too narrow, the CSS ellipsis cuts the first part
 // in the middle of the name. But then the first part shows only the whole characters that fit,
 // followed by "…", and whatever room is left stays as a gap between the "…" and the rest of the
 // name: a hair on one tile, most of a character on the next.
@@ -102,7 +102,7 @@ export function initNames() {
       if (!width || fittedWidths.get(cell) === width) continue
       fittedWidths.set(cell, width)
 
-      // cell > link > ".lb" label > first part
+      // cell > link > ".name-label" label > first part
       const firstPart = cell.firstChild!.lastChild!.firstChild as HTMLElement
       // a first part split into several nodes (a highlighted match) is left alone
       if (firstPart.childNodes.length !== 1) continue
@@ -166,7 +166,7 @@ export function initNames() {
   // again (observing reports its size straight away, which fits it).
   document.fonts?.addEventListener?.('loadingdone', () => {
     fittedWidths = new WeakMap()
-    for (const label of listingState.table.querySelectorAll('td>a>.lb')) {
+    for (const label of listingState.table.querySelectorAll('td>a>.name-label')) {
       nameFitObserver.unobserve(label.parentNode!.parentNode as Element)
       nameFitObserver.observe(label.parentNode!.parentNode as Element)
     }

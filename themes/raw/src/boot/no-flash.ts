@@ -10,15 +10,15 @@ try {
   savedTheme = localStorage.t
 } catch {}
 
-// The search shortcut as this keyboard writes it (styles/nav/mini-search.css: kbd.kk).
-if (/Mac|iP/.test(navigator.platform)) root.classList.add('mac')
+// The search shortcut as this keyboard writes it (styles/nav/mini-search.css: kbd.kbd-hint).
+if (/Mac|iP/.test(navigator.platform)) root.classList.add('is-mac')
 if (savedTheme ? savedTheme === 'd' : !matchMedia('(prefers-color-scheme:light)').matches)
   root.classList.add('dark')
 if (location.pathname === '/') root.classList.add('home')
 
 // The hero fades in once per tab: on later trips back home it is just there, no flash of black.
 try {
-  if (sessionStorage.hi) root.classList.add('seen')
+  if (sessionStorage.hi) root.classList.add('is-hero-seen')
   else sessionStorage.hi = 1
 } catch {}
 
@@ -28,7 +28,7 @@ for (const eventName of ['gesturestart', 'gesturechange', 'gestureend'])
 
 // iPhone Safari 26+, in the browser (not as a home-screen app): styles/nav/bar.css (html.edge)
 // keeps the window's scroll native and lays the nav out so its blur reaches behind the status bar
-// (#nvx, #nvo, #nvw). nav/edge.ts works around a bug of that Safari on the same pages.
+// (#nav-edge-outer, #nav-edge-sticky, #nav-edge-inner). nav/edge.ts works around a bug of that Safari on the same pages.
 {
   const userAgent = navigator.userAgent
   const safariVersion = +(/Version\/(\d+)/.exec(userAgent)?.[1] ?? 0)

@@ -18,38 +18,38 @@ import { resetObservers } from './observe.ts'
  *   so, and the header is only read out to screen readers.
  */
 export function showResultsHeader(html: string, kind = '') {
-  // The card is hidden until the first answer of a search. Then it slides in (class "in", 250 ms).
+  // The card is hidden until the first answer of a search. Then it slides in (class "is-entering", 250 ms).
   const isFirstShow = resultsCard.hidden
   if (isFirstShow) {
-    resultsCard.classList.add('in')
+    resultsCard.classList.add('is-entering')
     clearTimeout(state.inT)
-    state.inT = setTimeout(() => resultsCard.classList.remove('in'), 250)
+    state.inT = setTimeout(() => resultsCard.classList.remove('is-entering'), 250)
   }
-  mainElement.classList.add('srch')
-  document.documentElement.classList.add('sq')
+  mainElement.classList.add('is-showing-results')
+  document.documentElement.classList.add('is-search-active')
   resultsCard.hidden = false
 
   // The header and an empty result list are built once per search, so the Display menu stays
   // open while the results change under it.
   if (!resultsCard.firstChild) {
-    resultsCard.innerHTML = `<div class="sh"><h1 aria-live="polite"></h1><span class="sb"><span id="sv"><button class="tb" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="svm">${SLIDERS_ICON}<span>Display</span></button><div class="popv" id="svm" role="menu" aria-label="Display" aria-describedby="svt"></div></span><button class="tb sx" type="button">${location.pathname === '/' ? 'Back to home' : 'Back to folder'}${CLOSE_ICON}</button></span></div><div class="rl"></div>`
+    resultsCard.innerHTML = `<div class="results-header"><h1 aria-live="polite"></h1><span class="results-header-actions"><span id="search-display"><button class="toolbar-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="search-display-popup">${SLIDERS_ICON}<span>Display</span></button><div class="dropdown" id="search-display-popup" role="menu" aria-label="Display" aria-describedby="search-display-note"></div></span><button class="toolbar-button results-back" type="button">${location.pathname === '/' ? 'Back to home' : 'Back to folder'}${CLOSE_ICON}</button></span></div><div class="result-list"></div>`
     updateDisplayMenu()
   }
 
   const header = resultsCard.firstChild as Element
-  header.classList.toggle('err', kind === 'err')
-  header.classList.toggle('none', kind === 'none' || kind === 'err')
+  header.classList.toggle('is-error', kind === 'err')
+  header.classList.toggle('is-no-match', kind === 'none' || kind === 'err')
   ;(header.firstChild as Element).innerHTML = html
 
   // Searching from the nav field: scroll so the results start at the top, below the nav bar and
   // below the nav's options panel when it is open.
   if (isFirstShow && document.activeElement === navInput) {
     const scrollTop = scrollY
-    const navPanel = $('#np')
+    const navPanel = $('#nav-search-options')
 
     // The bottom of the open options panel, relative to the viewport (0 when it is closed).
     const panelBottom =
-      navSearch.classList.contains('on') && navPanel.offsetHeight
+      navSearch.classList.contains('is-open') && navPanel.offsetHeight
         ? navSearch.getBoundingClientRect().top + navPanel.offsetTop + navPanel.offsetHeight
         : 0
 
@@ -57,7 +57,7 @@ export function showResultsHeader(html: string, kind = '') {
     const top =
       resultsCard.getBoundingClientRect().top +
       scrollTop -
-      Math.max($('#nav>.w').getBoundingClientRect().bottom, panelBottom) -
+      Math.max($('#nav>.container').getBoundingClientRect().bottom, panelBottom) -
       8
 
     // Only scroll up to it, never down.
@@ -78,8 +78,8 @@ export function showEmptyMessage(message: string, detail = '', isError = false) 
   state.job++
   state.drawn = 1
   resetObservers()
-  newResultList(`rl ne${isError ? ' er' : ''}`).innerHTML =
-    `<div class="no"><p>${message}</p>${detail && `<p>${detail}</p>`}</div>`
+  newResultList(`result-list ne${isError ? ' result-list-error' : ''}`).innerHTML =
+    `<div class="result-empty"><p>${message}</p>${detail && `<p>${detail}</p>`}</div>`
 }
 
 /**
@@ -87,7 +87,7 @@ export function showEmptyMessage(message: string, detail = '', isError = false) 
  * read (VIEWS) and how many results to draw (RESULT_LIMITS).
  */
 export function updateDisplayMenu() {
-  const menuElement = $('#sv .popv') as HTMLElement | null
+  const menuElement = $('#search-display .dropdown') as HTMLElement | null
   if (!menuElement) return
 
   // The items are built once and afterwards only marked, so focus stays on the item you picked.
@@ -96,25 +96,25 @@ export function updateDisplayMenu() {
   if (!menuElement.firstChild) {
     /** One menu item: its data-* attribute, its label and an optional description under it. */
     const menuItem = (dataAttribute: string, label: string, description = '') =>
-      `<button type="button" role="menuitemradio" tabindex="-1" ${dataAttribute}><span class="tx">${label}${description && `<small>${description}</small>`}</span></button>`
+      `<button type="button" role="menuitemradio" tabindex="-1" ${dataAttribute}><span class="menu-item-text">${label}${description && `<small>${description}</small>`}</span></button>`
 
     menuElement.innerHTML =
-      '<p id="svp" aria-hidden="true">Paths</p><div role="group" aria-labelledby="svp">' +
+      '<p id="search-display-paths-heading" aria-hidden="true">Paths</p><div role="group" aria-labelledby="search-display-paths-heading">' +
       menuItem('data-v="s"', VIEWS.s, 'Name first, its folder dimmed on the right') +
       menuItem('data-v="f"', VIEWS.f, 'The whole path, never cut off') +
       menuItem('data-v="g"', VIEWS.g, 'A heading per folder, its files below') +
-      '</div><p id="svn" aria-hidden="true">Results</p><div role="group" aria-labelledby="svn">' +
+      '</div><p id="search-display-results-heading" aria-hidden="true">Results</p><div role="group" aria-labelledby="search-display-results-heading">' +
       RESULT_LIMITS.map(limit =>
         menuItem(`data-n="${limit}"`, `Up to ${limit.toLocaleString()}`),
       ).join('') +
-      '</div><p class="nt" id="svt">More than that? Use “Show all” above the results, each time.</p>'
+      '</div><p class="display-menu-note" id="search-display-note">More than that? Use “Show all” above the results, each time.</p>'
   }
 
   for (const item of menuElement.querySelectorAll<HTMLElement>('[data-v],[data-n]')) {
     const isChosen = item.dataset.v
       ? item.dataset.v === state.view
       : +item.dataset.n! === state.limit
-    item.classList.toggle('on', isChosen)
+    item.classList.toggle('is-selected', isChosen)
     item.setAttribute('aria-checked', isChosen)
   }
 }
@@ -127,12 +127,12 @@ export function updateDisplayMenu() {
  * @returns whether this call closed a menu that was open
  */
 export function toggleDisplayMenu(open: boolean, focusChosen?: boolean) {
-  const displayMenu = $('#sv') as HTMLElement | null
+  const displayMenu = $('#search-display') as HTMLElement | null
   if (!displayMenu) return false
 
-  const wasOpen = displayMenu.classList.contains('on')
-  displayMenu.classList.toggle('on', open)
+  const wasOpen = displayMenu.classList.contains('is-open')
+  displayMenu.classList.toggle('is-open', open)
   ;(displayMenu.firstChild as Element).setAttribute('aria-expanded', open)
-  if (open && focusChosen) displayMenu.querySelector<HTMLElement>('.popv .on')?.focus()
+  if (open && focusChosen) displayMenu.querySelector<HTMLElement>('.dropdown .is-selected')?.focus()
   return wasOpen && !open
 }

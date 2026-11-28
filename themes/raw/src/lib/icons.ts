@@ -24,13 +24,13 @@ export const escapeHtml = (text: string) =>
  *   full-size URL is kept in data-f for the grid to swap in
  */
 export function iconHtml(name: string, url: string, showFullSize?: boolean) {
-  if (name.endsWith('/')) return '<i class="ic fo"></i>'
+  if (name.endsWith('/')) return '<i class="file-icon file-icon-folder"></i>'
 
   if (THUMBNAIL_FILE.test(name))
-    return `<img class="ic" loading="lazy" decoding="async" alt="" src="/t${escapeHtml(url)}"${showFullSize ? ` data-f="${escapeHtml(url)}"` : ''}>`
+    return `<img class="file-icon" loading="lazy" decoding="async" alt="" src="/t${escapeHtml(url)}"${showFullSize ? ` data-f="${escapeHtml(url)}"` : ''}>`
 
   // Any other file: a mask icon whose class picks the glyph.
-  return `<i class="ic ${IMAGE_FILE.test(name) ? 'im' : AUDIO_FILE.test(name) ? 'au' : CODE_FILE.test(name) ? 'cd' : 'fi'}"></i>`
+  return `<i class="file-icon ${IMAGE_FILE.test(name) ? 'file-icon-image' : AUDIO_FILE.test(name) ? 'file-icon-audio' : CODE_FILE.test(name) ? 'file-icon-code' : 'file-icon-file'}"></i>`
 }
 
 /**
@@ -64,8 +64,8 @@ export function nameHtml(name: string, highlights: [number, number][] = []) {
   if (dotIndex <= 0) return `<span>${markedText(0, name.length)}</span>`
 
   // A narrow grid tile truncates the base name in the middle ("profileic…1000.png"). The last four
-  // characters before the extension (.t) and the extension itself (.x) always stay visible, since
-  // numbered siblings usually differ only there (styles/listing/grid.css: #list td a>.lb).
+  // characters before the extension (.name-tail) and the extension itself (.name-ext) always stay visible, since
+  // numbered siblings usually differ only there (styles/listing/grid.css: #list td a>.name-label).
   const tailStart = dotIndex > 9 ? dotIndex - 4 : dotIndex
-  return `<span class="lb"><span class="b">${markedText(0, tailStart)}</span>${tailStart < dotIndex ? `<span class="t">${markedText(tailStart, dotIndex)}</span>` : ''}<span class="x">${markedText(dotIndex, name.length)}</span></span>`
+  return `<span class="name-label"><span class="name-base">${markedText(0, tailStart)}</span>${tailStart < dotIndex ? `<span class="name-tail">${markedText(tailStart, dotIndex)}</span>` : ''}<span class="name-ext">${markedText(dotIndex, name.length)}</span></span>`
 }

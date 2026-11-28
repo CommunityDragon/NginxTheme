@@ -22,7 +22,7 @@ export const setTheme = (dark: boolean) => {
     if ('transitionProperty' in animation && !runningBefore.has(animation)) animation.finish()
 }
 
-/** Sets up the nav's theme button (#tt). */
+/** Sets up the nav's theme button (#nav-theme-toggle). */
 export function initThemeToggle() {
-  $('#tt').onclick = () => setTheme(!rootElement.classList.contains('dark'))
+  $('#nav-theme-toggle').onclick = () => setTheme(!rootElement.classList.contains('dark'))
 }

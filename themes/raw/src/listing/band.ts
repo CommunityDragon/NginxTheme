@@ -3,7 +3,7 @@
 // only after it has painted a frame, Safari with no margin at all. So rows that a scroll, a view
 // switch, a sort or a filter brought on screen used to paint empty for a frame.
 //
-// The fix is to mark the rows within one screen of the view with the class "rv" (always laid out,
+// The fix is to mark the rows within one screen of the view with the class "is-near-view" (always laid out,
 // see styles/listing/grid.css). Which rows those are is worked out from their positions:
 // - when the page scrolls, before the next frame is laid out;
 // - after a view switch, sort or filter, once the page has been laid out but before it is
@@ -18,14 +18,14 @@ import { listingState } from './state.ts'
 import type { Row } from './types.ts'
 import { showView, viewSwitch } from './view.ts'
 
-/** The rows that currently carry the class "rv". */
+/** The rows that currently carry the class "is-near-view". */
 let rowsNearView = new Set<Row>()
 
 /** The hidden marker element whose resize triggers markRowsNearView after layout. Set by initBand. */
 let layoutMarker: HTMLElement
 
 /**
- * Marks the rows within one screen of the view with the class "rv", and unmarks the ones that
+ * Marks the rows within one screen of the view with the class "is-near-view", and unmarks the ones that
  * left. Only the rows that join or leave the band are touched.
  */
 export const markRowsNearView = () => {
@@ -51,8 +51,8 @@ export const markRowsNearView = () => {
   )
     rowsNowNear.add(shownRows[i])
 
-  for (const row of rowsNearView) if (!rowsNowNear.has(row)) row.classList.remove('rv')
-  for (const row of rowsNowNear) if (!rowsNearView.has(row)) row.classList.add('rv')
+  for (const row of rowsNearView) if (!rowsNowNear.has(row)) row.classList.remove('is-near-view')
+  for (const row of rowsNowNear) if (!rowsNearView.has(row)) row.classList.add('is-near-view')
   rowsNearView = rowsNowNear
 }
 
@@ -65,7 +65,7 @@ export const markRowsAfterLayout = () =>
 
 /**
  * Places the marker, marks the rows on scroll and resize, and handles the clicks on the
- * list / grid switch (#vw).
+ * list / grid switch (#listing-view-switch).
  */
 export function initBand() {
   layoutMarker = document.createElement('i')

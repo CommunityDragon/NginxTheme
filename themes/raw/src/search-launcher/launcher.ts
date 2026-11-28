@@ -23,19 +23,20 @@ export function initSearchLoader(context: SearchContext, listingTable: HTMLTable
 
   // Browsers without requestIdleCallback load it in the next task instead (setTimeout).
   ;(window.requestIdleCallback || setTimeout)(loadSearch)
-  for (const searchArea of [$('#sw'), $('#mw')]) {
+  for (const searchArea of [$('#hero-search'), $('#nav-search')]) {
     searchArea.addEventListener('pointerenter', loadSearch, { once: true })
     searchArea.addEventListener('focusin', loadSearch, { once: true })
   }
 
   // "/" goes to the search field you can see: the hero one, or the nav one once the hero has
-  // scrolled away (nav class "ms"). If the nav field is hidden (a phone, where the nav search is
+  // scrolled away (nav class "has-mini-search"). If the nav field is hidden (a phone, where the nav search is
   // only an icon), scroll back up to the hero one.
   const focusSearch = () => {
-    const navInput = $('#nq')
-    if (navBar.classList.contains('ms') && navInput.offsetParent) return navInput.focus()
-    if (navBar.classList.contains('ms')) scrollTo({ top: 0 })
-    $('#q').focus()
+    const navInput = $('#nav-search-input')
+    if (navBar.classList.contains('has-mini-search') && navInput.offsetParent)
+      return navInput.focus()
+    if (navBar.classList.contains('has-mini-search')) scrollTo({ top: 0 })
+    $('#hero-search-input').focus()
   }
 
   // Search from anywhere, for the phone menu's Search row. It is called inside the tap, so iOS
@@ -44,29 +45,31 @@ export function initSearchLoader(context: SearchContext, listingTable: HTMLTable
   // the query stays in view above its results.
   window.openRawSearch = () => {
     loadSearch()
-    const navInput = $('#nq')
-    if (navBar.classList.contains('ms') && navInput.offsetParent) return navInput.focus()
+    const navInput = $('#nav-search-input')
+    if (navBar.classList.contains('has-mini-search') && navInput.offsetParent)
+      return navInput.focus()
     if (scrollY > 0) scrollTo({ top: 0 })
-    $('#q').focus({ preventScroll: true })
+    $('#hero-search-input').focus({ preventScroll: true })
   }
 
   // On phones the nav search is an icon. A tap opens it as a field across the nav, right where
   // you are. Adding the class shows the field, so it can take focus within the same tap.
-  $('#ms').addEventListener('click', event => {
-    const navSearch = $('#mw')
+  $('#nav-search-box').addEventListener('click', event => {
+    const navSearch = $('#nav-search')
 
-    // The opened field's close button (#nx): close it again.
-    if ((event.target as Element).closest('#nx')) {
+    // The opened field's close button (#nav-search-close): close it again.
+    if ((event.target as Element).closest('#nav-search-close')) {
       event.preventDefault()
-      navSearch.classList.remove('on')
-      return $('#nq').blur()
+      navSearch.classList.remove('is-open')
+      return $('#nav-search-input').blur()
     }
 
     // Already open, or the hero is still in view (no nav search yet): nothing to do.
-    if (navSearch.classList.contains('on') || !navBar.classList.contains('ms')) return
+    if (navSearch.classList.contains('is-open') || !navBar.classList.contains('has-mini-search'))
+      return
 
-    navSearch.classList.add('on')
-    $('#nq').offsetParent ? $('#nq').focus() : focusSearch()
+    navSearch.classList.add('is-open')
+    $('#nav-search-input').offsetParent ? $('#nav-search-input').focus() : focusSearch()
   })
 
   addEventListener('keydown', event => {
@@ -91,9 +94,9 @@ export function initSearchLoader(context: SearchContext, listingTable: HTMLTable
       listingTable &&
       pathSegments.length
     ) {
-      // F: go to the listing's filter (#fq). Not on the home page.
+      // F: go to the listing's filter (#listing-filter-input). Not on the home page.
       event.preventDefault()
-      $('#fq').focus()
+      $('#listing-filter-input').focus()
     }
   })
 }

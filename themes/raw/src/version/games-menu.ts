@@ -1,4 +1,4 @@
-// The League of Legends line of the games menu (".gv": the dropdown's and the phone sheet's): what
+// The League of Legends line of the games menu (".game-versions": the dropdown's and the phone sheet's): what
 // latest and pbe point at, as "Latest 16.23 · PBE 16.24". The last line known is written from the
 // start, so no text arrives under the finger. The current versions are fetched while the page is
 // idle (or as soon as a finger heads for the menu), and a changed line fades in. Each half is a
@@ -22,9 +22,9 @@ export function initGamesMenu() {
       }),
     )
 
-  /** Shows a new line in every ".gv" element where it differs, fading it in unless motion is reduced. */
+  /** Shows a new line in every ".game-versions" element where it differs, fading it in unless motion is reduced. */
   const showLine = (line: string) => {
-    for (const element of document.querySelectorAll('.gv')) {
+    for (const element of document.querySelectorAll('.game-versions')) {
       if (element.textContent === line) continue
       setLine(element, line)
       if (!matchMedia('(prefers-reduced-motion:reduce)').matches)
@@ -36,7 +36,8 @@ export function initGamesMenu() {
   // access is guarded.
   try {
     if (localStorage.gv)
-      for (const element of document.querySelectorAll('.gv')) setLine(element, localStorage.gv)
+      for (const element of document.querySelectorAll('.game-versions'))
+        setLine(element, localStorage.gv)
   } catch {}
 
   // The versions are fetched at most once, whichever trigger comes first.
@@ -55,6 +56,6 @@ export function initGamesMenu() {
   // Fetch when the browser is idle (a browser without requestIdleCallback uses a timeout)...
   ;(window.requestIdleCallback || setTimeout)(loadVersions)
   // ...or at once when a finger or pointer goes down on the buttons that open the menu.
-  for (const button of document.querySelectorAll('#gm,#pj'))
+  for (const button of document.querySelectorAll('#nav-games-button,#nav-projects-button'))
     button.addEventListener('pointerdown', loadVersions, { once: true, passive: true })
 }

@@ -114,13 +114,13 @@ export const state = {
 /** What the page hands the search when it loads it (search-launcher/context.ts). */
 export let searchContext: SearchContext
 
-/** The search field in the page's hero (#q). */
+/** The search field in the page's hero (#hero-search-input). */
 export let heroInput: HTMLInputElement
-/** The search field in the top navigation bar (#nq). */
+/** The search field in the top navigation bar (#nav-search-input). */
 export let navInput: HTMLInputElement
-/** The nav bar's search: its field and the options panel that opens under it (#mw). */
+/** The nav bar's search: its field and the options panel that opens under it (#nav-search). */
 export let navSearch: HTMLElement
-/** The results card (#sr), shown in place of the folder listing while there is a search. */
+/** The results card (#search-results), shown in place of the folder listing while there is a search. */
 export let resultsCard: HTMLElement
 /** The page's <main> element. */
 export let mainElement: HTMLElement
@@ -132,10 +132,10 @@ export const patchProgress: Record<string, PatchProgress> = {}
 export function bindElements(context: SearchContext) {
   searchContext = context
   ;[heroInput, navInput, navSearch, resultsCard, mainElement] = [
-    '#q',
-    '#nq',
-    '#mw',
-    '#sr',
+    '#hero-search-input',
+    '#nav-search-input',
+    '#nav-search',
+    '#search-results',
     'main',
   ].map($) as [HTMLInputElement, HTMLInputElement, HTMLElement, HTMLElement, HTMLElement]
 }
@@ -157,6 +157,8 @@ export const queryText = () => heroInput.value.trim()
 export const searchKey = () =>
   JSON.stringify([queryText(), state.regex, state.patch, isFolderScope() && searchContext.dir])
 
-/** The search field in use: the nav one once the hero has scrolled away (nav class "ms"). */
+/** The search field in use: the nav one once the hero has scrolled away (nav class "has-mini-search"). */
 export const activeInput = () =>
-  document.activeElement === navInput || $('#nav').classList.contains('ms') ? navInput : heroInput
+  document.activeElement === navInput || $('#nav').classList.contains('has-mini-search')
+    ? navInput
+    : heroInput

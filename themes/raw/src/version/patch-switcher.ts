@@ -1,4 +1,4 @@
-// The patch switcher (#ps, a select in the patch crumb): opens the same path in another patch,
+// The patch switcher (#version-menu-select, a select in the patch crumb): opens the same path in another patch,
 // falling back up the tree if the path does not exist there. The list of patches is fetched on the
 // first hover or focus, and cached in localStorage. Called by main.ts.
 import { $ } from '../lib/dom.ts'
@@ -7,9 +7,9 @@ import { fetchJson, type Listing } from '../lib/net.ts'
 import { isPatchName, pagePatch, pathSegments } from '../lib/context.ts'
 import { sortPatches } from '../lib/patches.ts'
 
-/** Sets up the patch crumb's switcher (#ps), on pages that have one. */
+/** Sets up the patch crumb's switcher (#version-menu-select), on pages that have one. */
 export function initPatchSwitcher() {
-  const patchSelect = $('#ps') as HTMLSelectElement | null
+  const patchSelect = $('#version-menu-select') as HTMLSelectElement | null
   if (patchSelect) {
     /** Replaces the select's options with the patches, the current one selected. */
     const fillOptions = (patches: string[]) => {

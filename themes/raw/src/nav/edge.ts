@@ -6,9 +6,9 @@
 // the page has scrolled down since the scroll last changed direction, up to G, and back again on
 // the way up.
 //
-// The fix: the nav bar hangs from the bottom of the layout viewport (#nvo, styles/nav/bar.css), so
+// The fix: the nav bar hangs from the bottom of the layout viewport (#nav-edge-sticky, styles/nav/bar.css), so
 // as Safari's toolbar shrinks, that bottom moves down by as much as Safari draws the bar too high,
-// with no script involved. What is left for this module is to tell #nvo how far down to move
+// with no script involved. What is left for this module is to tell #nav-edge-sticky how far down to move
 // (--k): min(G, drawnTooHighBy + toolbarExtent). toolbarExtent is how far Safari's toolbar is out
 // (100lvh - innerHeight). drawnTooHighBy is how far Safari draws fixed boxes too high, worked out
 // from the scroll alone (visualViewport.offsetTop doesn't measure it). Once two scroll steps go the
@@ -25,7 +25,7 @@ import { rootElement } from '../lib/context.ts'
 
 /** Starts the workaround on iPhone Safari 26.0 (html.edge); does nothing anywhere else. */
 export function initEdge() {
-  const navOuter = $('#nvo') as HTMLElement | null
+  const navOuter = $('#nav-edge-sticky') as HTMLElement | null
   const visualViewport = window.visualViewport
   if (rootElement.classList.contains('edge') && navOuter && visualViewport) {
     const FRAME_MS = 1000 / 60
@@ -33,7 +33,7 @@ export function initEdge() {
     // toolbars are in place.
     let largeViewportHeight = 0
     let drawnTooHighBy = 0 // how far Safari draws fixed boxes too high, px
-    let appliedOffset = 0 // the --k that #nvo has now
+    let appliedOffset = 0 // the --k that #nav-edge-sticky has now
     // The state at the previous look:
     let lastScrollY = scrollY // the scroll position,
     let lastGap = 0 // the gap between the layout and the visual viewport,
@@ -64,7 +64,7 @@ export function initEdge() {
       } catch {}
     }
 
-    /** Looks at the viewport and the scroll, and sets --k on #nvo if it should change. */
+    /** Looks at the viewport and the scroll, and sets --k on #nav-edge-sticky if it should change. */
     const updateOffset = () => {
       const now = performance.now()
       const framesSinceLook = (now - lastLookTime) / FRAME_MS

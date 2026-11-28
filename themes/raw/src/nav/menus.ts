@@ -1,12 +1,16 @@
-// The nav's dropdown menus (the v5 navmenu design) for the games (#gm), projects (#pj) and links
-// (#lk) buttons. There is a single panel (.nmp positions it, .nm draws it): it grows out of the
-// button on first open, then morphs from one menu to the next, sliding the old menu out and the
-// new one in. A mouse opens the menus on hover; clicks, touch and the keyboard work as well.
-// On a phone the projects button opens the full-screen sheet (phone-sheet.ts) instead.
+// The nav's dropdown menus (the v5 navmenu design) for the games (#nav-games-button),
+// projects (#nav-projects-button) and links (#nav-links-button) buttons. There is a single panel
+// (.nav-menu-positioner positions it, .nav-menu-panel draws it): it grows out of the button on
+// first open, then morphs from one menu to the next, sliding the old menu out and the new one in.
+// A mouse opens the menus on hover; clicks, touch and the keyboard work as well. On a phone the
+// projects button opens the full-screen sheet (phone-sheet.ts) instead.
 //
-// The animation classes (styles/nav/menus.css): ni on .nmp and nms on .nm make the first open
-// start from the button's scale; nme on .nm plays the panel closing; nmi on a menu holds it at its
-// slide-in start (offset by --nx) and nmo slides it out.
+// The animation classes (styles/nav/menus.css):
+//   is-menu-first-open     on the positioner  } the first open grows out of the button
+//   is-menu-button-scale   on the panel       }
+//   is-menu-closing        on the panel         plays the panel closing
+//   is-menu-slide-in       on a menu            holds it at its slide-in start (offset by --nx)
+//   is-menu-slide-out      on a menu            slides it out
 import { $ } from '../lib/dom.ts'
 import { navBar } from '../lib/context.ts'
 import { phoneLayout } from './phone.ts'
@@ -14,10 +18,10 @@ import { toggleMenuSheet, setCloseDropdowns } from './phone-sheet.ts'
 
 /** Sets up the dropdowns of the games, projects and links buttons. */
 export function initMenus() {
-  const buttons = ['#gm', '#pj', '#lk'].map($)
-  const menuPanels = ['#gpop', '#ppop', '#lpop'].map($)
-  const panelBox = $('.nmp')
-  const panel = $('.nm')
+  const buttons = ['#nav-games-button', '#nav-projects-button', '#nav-links-button'].map($)
+  const menuPanels = ['#nav-games-menu', '#nav-projects-menu', '#nav-links-menu'].map($)
+  const panelBox = $('.nav-menu-positioner')
+  const panel = $('.nav-menu-panel')
   /** menu -> the timer that hides it once its slide-out ends */
   const slideOutTimers = new Map<HTMLElement, number>()
   let openIndex = -1 // the index of the open menu, -1 when none is
@@ -48,20 +52,20 @@ export function initMenus() {
     const menu = menuPanels[index]
     clearTimeout(slideOutTimers.get(menu))
     slideOutTimers.delete(menu)
-    menu.classList.remove('nmo')
+    menu.classList.remove('is-menu-slide-out')
     menu.hidden = false
-    if (openIndex < 0 || panelBox.hidden || panel.classList.contains('nme')) {
+    if (openIndex < 0 || panelBox.hidden || panel.classList.contains('is-menu-closing')) {
       // First open: no slide, the panel scales in from the button.
       for (const other of menuPanels) if (other !== menu) other.hidden = true
       panelBox.hidden = false
-      panelBox.classList.add('ni')
-      panel.classList.remove('nme')
-      panel.classList.add('nms')
-      menu.classList.remove('nmi')
+      panelBox.classList.add('is-menu-first-open')
+      panel.classList.remove('is-menu-closing')
+      panel.classList.add('is-menu-button-scale')
+      menu.classList.remove('is-menu-slide-in')
       positionPanel(index)
       void panel.offsetWidth // force a layout, so the start state applies before the transition
-      panelBox.classList.remove('ni')
-      panel.classList.remove('nms')
+      panelBox.classList.remove('is-menu-first-open')
+      panel.classList.remove('is-menu-button-scale')
     } else {
       // Switching menus: the new one slides in from the side of its button, the old one out the
       // other way.
@@ -69,16 +73,16 @@ export function initMenus() {
       const movingRight = index > openIndex
       menu.style.setProperty('--nx', movingRight ? '50%' : '-50%')
       previousMenu.style.setProperty('--nx', movingRight ? '-50%' : '50%')
-      menu.classList.add('nmi')
-      void panel.offsetWidth // force a layout, so the slide starts from the nmi position
+      menu.classList.add('is-menu-slide-in')
+      void panel.offsetWidth // force a layout, so the slide starts from the is-menu-slide-in position
       positionPanel(index)
-      menu.classList.remove('nmi')
-      previousMenu.classList.add('nmo')
+      menu.classList.remove('is-menu-slide-in')
+      previousMenu.classList.add('is-menu-slide-out')
       slideOutTimers.set(
         previousMenu,
         setTimeout(() => {
           slideOutTimers.delete(previousMenu)
-          previousMenu.classList.remove('nmo')
+          previousMenu.classList.remove('is-menu-slide-out')
           if (menuPanels[openIndex] !== previousMenu) previousMenu.hidden = true
         }, 350),
       )
@@ -96,10 +100,10 @@ export function initMenus() {
     buttons[openIndex].setAttribute('aria-expanded', 'false')
     if (refocus) buttons[openIndex].focus()
     openIndex = -1
-    panel.classList.add('nme')
+    panel.classList.add('is-menu-closing')
     hideTimer = setTimeout(() => {
       panelBox.hidden = true
-      panel.classList.remove('nme')
+      panel.classList.remove('is-menu-closing')
       for (const menu of menuPanels) menu.hidden = true
     }, 150)
   }

@@ -1,51 +1,51 @@
 /* grid view: the same table as tiles */
-#list.g thead,#list.g .up{display:none}
-#list.g tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:22px 16px;margin-top:8px}
-#list.g tr{display:block;min-width:0}
+#list.is-grid thead,#list.is-grid .parent-row{display:none}
+#list.is-grid tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:22px 16px;margin-top:8px}
+#list.is-grid tr{display:block;min-width:0}
 /* tiles off screen skip style, layout and paint, as list rows do (a folder of 5,000 icons); the 4px
    of padding keeps the hover ring and the focus outline inside the paint clip. The grid's rows are
    all the height of a tile on screen (listing/view.ts sets --th on tbody): sized from each of
    thousands of tiles, they were laid out again for every screenful a scroll brought in. A file's
    tile is the tallest (a folder has no size line); listing/view.ts measures one that is always
-   laid out (.ms). --th is not inherited, so setting it restyles tbody alone, not every tile in it.
+   laid out (.is-measured-row). --th is not inherited, so setting it restyles tbody alone, not every tile in it.
    A tile stays a grid box, as a list row is: Safari rebuilt rows whose display changed (block here,
    grid there) and left the rebuilt ones on screen skipped, blank tiles one row high, after a switch
    from the list. */
 @property --th{syntax:"<length>";inherits:false;initial-value:180px}
-#list.g:not(.tiles) tbody{grid-auto-rows:var(--th,180px)}
-#list.g:not(.tiles) tbody tr{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;padding:4px;margin:-4px;align-self:start;content-visibility:auto;contain-intrinsic-block-size:auto 180px}
-#list.g:not(.tiles) tbody tr.ms{content-visibility:visible}
+#list.is-grid:not(.home-tiles) tbody{grid-auto-rows:var(--th,180px)}
+#list.is-grid:not(.home-tiles) tbody tr{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;padding:4px;margin:-4px;align-self:start;content-visibility:auto;contain-intrinsic-block-size:auto 180px}
+#list.is-grid:not(.home-tiles) tbody tr.is-measured-row{content-visibility:visible}
 /* listing/band.ts: rows that a switch, a sort or a filter has just brought on screen */
-#list tbody tr.rv{content-visibility:visible!important}
-#list.g td{display:none}
-#list.g td:first-child{display:block;height:auto;padding:0;border-radius:0;font-size:13px;font-weight:550}
-#list.g tr:hover td{background:none}
-#list.g:not(.tiles) td:nth-child(2){display:block;height:auto;margin-top:1px;padding:0 2px;line-height:1.3;text-align:left;font-size:12px;color:var(--faint)}
-#list.g td a{flex-direction:column;align-items:stretch;gap:8px;height:auto;margin:0;padding:0}
-#list.g td a>span{white-space:nowrap;padding:0 2px}
+#list tbody tr.is-near-view{content-visibility:visible!important}
+#list.is-grid td{display:none}
+#list.is-grid td:first-child{display:block;height:auto;padding:0;border-radius:0;font-size:13px;font-weight:550}
+#list.is-grid tr:hover td{background:none}
+#list.is-grid:not(.home-tiles) td:nth-child(2){display:block;height:auto;margin-top:1px;padding:0 2px;line-height:1.3;text-align:left;font-size:12px;color:var(--faint)}
+#list.is-grid td a{flex-direction:column;align-items:stretch;gap:8px;height:auto;margin:0;padding:0}
+#list.is-grid td a>span{white-space:nowrap;padding:0 2px}
 /* the name span cuts itself short (below), so the cell need not clip: the tile's edge and hover
    ring stay whole. Until listing/enhance.ts has split a name (tr[role]) the cell clips it, so a long
    one never pokes out of its tile or widens the page */
-#list.g tr[role] td:first-child{overflow:visible}
+#list.is-grid tr[role] td:first-child{overflow:visible}
 /* a long name loses the middle of its base, never its last characters or its extension
    (lib/icons.ts label) */
 #list td a>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-#list td a>.lb{display:flex}
-#list td a>span>.b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-#list td a>span>:is(.b,.t){white-space:pre}
-#list td a>span>:is(.t,.x){flex:none}
-#list.g .ic{width:100%;height:auto;aspect-ratio:1;margin:0;border-radius:16px;background:var(--hover);transition:box-shadow .15s}
-#list.g img.ic{padding:19%}
-#list.g img.ic.f{padding:0;object-fit:cover}
-#list.g i.ic{--s:30%}
-#list.g i.fo::after{inset:0;border-radius:16px}
-#list.g a:hover .ic{box-shadow:0 0 0 2px var(--accent)}
-/* thumbnails fade in once loaded (listing/enhance.ts adds .ld); a tile shows its empty square until
+#list td a>.name-label{display:flex}
+#list td a>span>.name-base{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#list td a>span>:is(.name-base,.name-tail){white-space:pre}
+#list td a>span>:is(.name-tail,.name-ext){flex:none}
+#list.is-grid .file-icon{width:100%;height:auto;aspect-ratio:1;margin:0;border-radius:16px;background:var(--hover);transition:box-shadow .15s}
+#list.is-grid img.file-icon{padding:19%}
+#list.is-grid img.file-icon.is-full-size{padding:0;object-fit:cover}
+#list.is-grid i.file-icon{--s:30%}
+#list.is-grid i.file-icon-folder::after{inset:0;border-radius:16px}
+#list.is-grid a:hover .file-icon{box-shadow:0 0 0 2px var(--accent)}
+/* thumbnails fade in once loaded (listing/enhance.ts adds .is-loaded); a tile shows its empty square until
    then */
-#list img.ic,#list.g img.ic{opacity:0;transition:opacity .2s ease-out,box-shadow .15s}
-#list img.ic.ld{opacity:1}
-#list.g td a{position:relative}
-#list.g td a.tn::before{content:"";position:absolute;inset:0 0 auto;aspect-ratio:1;border-radius:16px;background:var(--hover)}
-#list.g img.ic{position:relative}
-@media(prefers-reduced-motion:reduce){#list img.ic,#list.g img.ic,#pv{transition:none}}
+#list img.file-icon,#list.is-grid img.file-icon{opacity:0;transition:opacity .2s ease-out,box-shadow .15s}
+#list img.file-icon.is-loaded{opacity:1}
+#list.is-grid td a{position:relative}
+#list.is-grid td a.thumbnail-link::before{content:"";position:absolute;inset:0 0 auto;aspect-ratio:1;border-radius:16px;background:var(--hover)}
+#list.is-grid img.file-icon{position:relative}
+@media(prefers-reduced-motion:reduce){#list img.file-icon,#list.is-grid img.file-icon,#version-menu-version{transition:none}}
 

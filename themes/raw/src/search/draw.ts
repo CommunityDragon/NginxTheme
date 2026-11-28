@@ -4,11 +4,11 @@
 // Rows go in as plain text links; observe.ts adds icons and highlights to the rows on screen.
 //
 // The list is built like this:
-//   .rl             the result list
-//     .bs           a block set: BLOCKS_PER_SET blocks
-//       .bk         a block: ROWS_PER_BLOCK rows, with content-visibility so off-screen blocks
+//   .result-list             the result list
+//     .result-block-set           a block set: BLOCKS_PER_SET blocks
+//       .result-block         a block: ROWS_PER_BLOCK rows, with content-visibility so off-screen blocks
 //                   skip style and layout
-//         a.r       a result row (a.gh: a folder heading, in the "Grouped by folder" view)
+//         a.result-row       a result row (a.result-group-heading: a folder heading, in the "Grouped by folder" view)
 import { escapeHtml } from '../lib/icons.ts'
 import { BLOCKS_PER_SET, DRAW_SLICE_MS, ROWS_PER_BLOCK } from './constants.ts'
 import { escapeIfNeeded, pathToHref, runInNewTask } from './util.ts'
@@ -29,7 +29,7 @@ export function drawResults() {
 
   // The answer's paths, relative to the patch, one per line.
   const resultText = state.res!.res
-  const resultList = newResultList(`rl v${state.view}`)
+  const resultList = newResultList(`result-list v${state.view}`)
   resetObservers()
   if (!state.res!.n) return
 
@@ -100,7 +100,7 @@ export function drawResults() {
         // "Grouped by folder": a heading with the folder (the patch name at the top level) and
         // how many of the results are directly in it.
         if (state.view === 'g') {
-          html += `<a class="gh" href="${folderHref}"><span>${folder ? folderHtml : escapeHtml(state.res!.patch)}</span><small>${countFilesInFolder(folder, lineStart).toLocaleString()}</small></a>`
+          html += `<a class="result-group-heading" href="${folderHref}"><span>${folder ? folderHtml : escapeHtml(state.res!.patch)}</span><small>${countFilesInFolder(folder, lineStart).toLocaleString()}</small></a>`
           heightPx += 44
         }
       }
@@ -113,10 +113,10 @@ export function drawResults() {
       // explained in observe.ts dressRow).
       html +=
         state.view === 'g'
-          ? `<a class="r" href="${url}"><span>${name}</span></a>`
+          ? `<a class="result-row" href="${url}"><span>${name}</span></a>`
           : state.view === 'f'
-            ? `<a class="r" href="${url}"><span class="p">${folderHtml}<span>${name}</span></span></a>`
-            : `<a class="r" href="${url}"><span>${name}</span><span class="d">‎${folderHtml}‎</span></a>`
+            ? `<a class="result-row" href="${url}"><span class="result-path">${folderHtml}<span>${name}</span></span></a>`
+            : `<a class="result-row" href="${url}"><span>${name}</span><span class="result-folder">‎${folderHtml}‎</span></a>`
       heightPx += rowHeight
     }
 
@@ -124,7 +124,7 @@ export function drawResults() {
     // once every BLOCKS_PER_SET blocks. The very first one goes in at once, since it is on screen.
     if (!blockSet || blocksInSet === BLOCKS_PER_SET) {
       blockSet = document.createElement('div')
-      blockSet.className = 'bs'
+      blockSet.className = 'result-block-set'
       blocksInSet = setHeightPx = 0
       if (!resultList.firstChild) attachBlockSet()
     }
@@ -132,7 +132,7 @@ export function drawResults() {
     // The block, and the block set, reserve their height while they are skipped.
     blockSet.insertAdjacentHTML(
       'beforeend',
-      `<div class="bk" style="contain-intrinsic-size:auto ${heightPx}px">${html}</div>`,
+      `<div class="result-block" style="contain-intrinsic-size:auto ${heightPx}px">${html}</div>`,
     )
     blockSet.style.containIntrinsicSize = `auto ${(setHeightPx += heightPx)}px`
 
@@ -174,7 +174,7 @@ export function drawResults() {
   // The first screenful is dressed at once (icons, thumbnails, highlights), so nothing on it
   // changes after it appears. 34 px is no more than any row's height, so this errs on the side of
   // a few extra rows; 900 px stands in when the window height is unknown.
-  const firstBlock = resultList.querySelector('.bk')
+  const firstBlock = resultList.querySelector('.result-block')
   let rowsToDress = Math.min(ROWS_PER_BLOCK, Math.ceil((innerHeight || 900) / 34) + 4)
   for (const row of firstBlock ? (firstBlock.children as HTMLCollectionOf<ResultPart>) : []) {
     if (rowsToDress-- <= 0) break
@@ -186,10 +186,10 @@ export function drawResults() {
  * Replaces the result list with a fresh, empty one and returns it. Swapping the old list out is
  * far cheaper than emptying it.
  *
- * @param className the new list's classes: "rl", plus the view ("vs", "vf", "vg") or the
+ * @param className the new list's classes: "result-list", plus the view ("vs", "vf", "vg") or the
  *   empty-message classes
  */
-export function newResultList(className = 'rl') {
+export function newResultList(className = 'result-list') {
   const resultList = document.createElement('div')
   resultList.className = className
   resultsCard.lastChild!.replaceWith(resultList)

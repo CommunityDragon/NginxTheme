@@ -42,31 +42,31 @@ export function initHome(h1: HTMLElement) {
     : versionPatches.filter(isInSeason).map(patch => rowByName.get(patch)!)
   for (const row of listingState.rows) if (!seasonRows.includes(row)) row.remove()
   tableBody.append(...seasonRows)
-  // the newest patch gets the class "nw", which highlights its tile
-  rowByName.get(versionPatches[0])?.classList.add('nw')
+  // the newest patch gets the class "is-newest", which highlights its tile
+  rowByName.get(versionPatches[0])?.classList.add('is-newest')
 
   // The state follows the table: only these rows are left, and their names are read again.
   listingState.rows = seasonRows
   rowNames.length = 0
   for (const row of listingState.rows)
     rowNames.push(row.cells[0].firstChild.textContent.toLowerCase())
-  listingState.table.classList.add('tiles')
-  h1.innerHTML = `<span class="sg">${season + 2010}</span><small>Season ${season}</small>`
+  listingState.table.classList.add('home-tiles')
+  h1.innerHTML = `<span class="crumbs-segment">${season + 2010}</span><small>Season ${season}</small>`
 
   // The cards for latest (shown as "Live") and PBE, when the listing has them. A card is a link
   // with its name and an arrow, and two lines (the version and when it was updated) that are
   // filled in below once the version is known; &nbsp; holds their place until then.
   const arrowIcon = '<svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>'
   const cards = document.createElement('div')
-  cards.id = 'ch'
+  cards.id = 'home-channels'
   cards.innerHTML = ['latest', 'pbe']
     .filter(patch => rowByName.has(patch))
     .map(
       patch =>
-        `<a class="cc${patch === 'pbe' ? ' pbe' : ''}" href="/${patch}/"><span class="cn"><i class="dot${patch === 'pbe' ? ' pbe' : ''}"></i><b>${patch === 'latest' ? 'Live' : 'PBE'}</b><span>${patch}</span>${arrowIcon}</span><span class="cv">&nbsp;</span><span class="cm">&nbsp;</span></a>`,
+        `<a class="home-channel-card${patch === 'pbe' ? ' is-pbe' : ''}" href="/${patch}/"><span class="home-card-title"><i class="channel-dot${patch === 'pbe' ? ' is-pbe' : ''}"></i><b>${patch === 'latest' ? 'Live' : 'PBE'}</b><span>${patch}</span>${arrowIcon}</span><span class="home-card-version">&nbsp;</span><span class="home-card-meta">&nbsp;</span></a>`,
     )
     .join('')
-  $('#card').before(cards)
+  $('#listing-card').before(cards)
 
   // Look up the version each card points at (cached, see version-of.ts) and fill in its lines.
   for (const card of cards.children as HTMLCollectionOf<HTMLAnchorElement>) {
@@ -93,17 +93,17 @@ export function initHome(h1: HTMLElement) {
       patchesBySeason.set(parseInt(patch), [...(patchesBySeason.get(parseInt(patch)) || []), patch])
   const chevronIcon = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
   const earlierSeasons = document.createElement('section')
-  earlierSeasons.id = 'old'
+  earlierSeasons.id = 'home-earlier-seasons'
   // Each entry shows the year, the season, the range of its patches (oldest – newest) and how
   // many there are; opened, it lists the patches as links, numbered by --i (for the CSS).
   earlierSeasons.innerHTML =
-    '<h3>Earlier seasons</h3><ol class="tl">' +
+    '<h3>Earlier seasons</h3><ol class="home-timeline">' +
     [...patchesBySeason]
       .map(
         ([earlierSeason, patches]) =>
-          `<li><details><summary><b>${earlierSeason + 2010}</b><span class="sn">Season ${earlierSeason}</span><span class="rg">${patches.at(-1)} – ${patches[0]}</span><span class="nn">${patches.length} patches</span>${chevronIcon}</summary><div class="cg">${patches.map((patch, index) => `<a href="${patch}/" style="--i:${index}">${patch}</a>`).join('')}</div></details></li>`,
+          `<li><details><summary><b>${earlierSeason + 2010}</b><span class="home-season-name">Season ${earlierSeason}</span><span class="home-season-range">${patches.at(-1)} – ${patches[0]}</span><span class="home-season-count">${patches.length} patches</span>${chevronIcon}</summary><div class="home-patch-grid">${patches.map((patch, index) => `<a href="${patch}/" style="--i:${index}">${patch}</a>`).join('')}</div></details></li>`,
       )
       .join('') +
     '</ol>'
-  $('#card').after(earlierSeasons)
+  $('#listing-card').after(earlierSeasons)
 }

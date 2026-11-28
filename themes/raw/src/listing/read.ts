@@ -27,7 +27,7 @@ export let imageCount: number
 /** The folder's summary line, for example "3 folders · 12 files · 4.1 MiB". */
 export let folderSummary: string
 
-/** The element that shows the summary (#ct). The filter replaces its text while it is active. */
+/** The element that shows the summary (#listing-count). The filter replaces its text while it is active. */
 export let summaryElement: HTMLElement
 
 /** The parent link's row ("../"), where the folder has one. Set by initUp. */
@@ -42,9 +42,9 @@ export function initRead() {
   listingState.rows = [...tableBody.rows] as Row[]
 
   // The parent link keeps the sort too ("../?C=S&O=D"), and nginx always lists it first. Take it
-  // out of the rows and mark it with the class "up".
+  // out of the rows and mark it with the class "parent-row".
   if (/^\.\.\/(\?|$)/.test(listingState.rows[0]?.cells[0].firstChild.getAttribute('href') || ''))
-    listingState.rows.shift()!.className = 'up'
+    listingState.rows.shift()!.className = 'parent-row'
 
   // One cheap pass over the rows: the names for the filter and the totals for the summary.
   rowNames = []
@@ -71,7 +71,7 @@ export function initRead() {
     ]
       .filter(Boolean)
       .join(' · ') || 'Empty folder'
-  summaryElement = $('#ct')
+  summaryElement = $('#listing-count')
   return listingState.rows.length
 }
 
@@ -81,7 +81,7 @@ export function initRead() {
  */
 export function initUp() {
   summaryElement.textContent = folderSummary
-  parentRow = listingState.table.querySelector('.up') as Row | null
+  parentRow = listingState.table.querySelector('.parent-row') as Row | null
   if (parentRow) {
     parentRow.cells[0].firstChild.innerHTML =
       '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span>Parent folder</span>'

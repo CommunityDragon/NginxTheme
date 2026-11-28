@@ -1,4 +1,4 @@
-// The filter box (#fq): hides the rows whose names do not contain what is typed, on the next
+// The filter box (#listing-filter-input): hides the rows whose names do not contain what is typed, on the next
 // animation frame. Escape clears the box (and a second Escape leaves it); Enter opens the first
 // row that is still shown. Called by initListing (index.ts).
 import { $ } from '../lib/dom.ts'
@@ -10,11 +10,11 @@ import { measureTileHeight } from './view.ts'
 
 /**
  * Wires up the filter box: it hides the rows whose names do not contain the typed text, shows
- * how many rows are left in the summary (#ct), and shows the "nothing matches" message (#nm)
+ * how many rows are left in the summary (#listing-count), and shows the "nothing matches" message (#nm)
  * when none are.
  */
 export function initFilter() {
-  const filterInput = $<HTMLInputElement>('#fq')
+  const filterInput = $<HTMLInputElement>('#listing-filter-input')
   const noMatchesMessage = $('#nm')
   let pendingFrame = 0
   let lastFilter = ''

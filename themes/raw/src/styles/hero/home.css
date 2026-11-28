@@ -4,13 +4,13 @@
 .home #hero::before{inset:0 0 -40px auto;width:min(1240px,76%);height:auto;background:url(/assets/hero.avif) 60% 45%/cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%);animation:heroIn 1.4s cubic-bezier(.2,.7,.2,1) both}
 .home #hero::after{bottom:-40px;background:linear-gradient(to bottom,transparent 50%,var(--bg) calc(100% - 40px))}
 @keyframes heroIn{from{opacity:0;transform:scale(1.035)}}
-.home #hero>.w{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;padding-bottom:92px}
-.home .brand .mk{display:none}
+.home #hero>.container{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;padding-bottom:92px}
+.home .brand .logo-mark{display:none}
 .home .brand h2{font-size:66px;line-height:.97;letter-spacing:-.05em;text-shadow:0 2px 24px color-mix(in srgb,var(--bg) 60%,transparent)}
 .home .brand p{display:block;margin:16px 0 0;max-width:42ch}
 .home .brand{margin-bottom:0}
-.home #sw{margin-top:32px;width:min(600px,100%)}
-.home #sb{height:54px;font-size:15px}
+.home #hero-search{margin-top:32px;width:min(600px,100%)}
+.home #hero-search-box{height:54px;font-size:15px}
 @media(prefers-reduced-motion:reduce){.home #hero::before{animation:none}}
-.seen.home #hero::before{animation:none}
+.is-hero-seen.home #hero::before{animation:none}
 

@@ -14,7 +14,7 @@ const CHEVRON_DOWN_ICON = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></sv
 
 /** The right-pointing separator between two crumbs. */
 const SEPARATOR_ICON =
-  '<svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
+  '<svg class="crumbs-separator" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
 
 /**
  * Writes the crumbs into the card's heading (h1) and keeps them to one line.
@@ -24,52 +24,54 @@ const SEPARATOR_ICON =
  */
 export function initCrumbs() {
   // On the root, the heading is just "All patches"; elsewhere one crumb is added per folder.
-  let crumbsHtml = pathSegments.length ? '' : '<span class="sg cur">All patches</span>'
+  let crumbsHtml = pathSegments.length
+    ? ''
+    : '<span class="crumbs-segment crumbs-current">All patches</span>'
   pathSegments.forEach((segment, index) => {
     const href = `/${pathSegments.slice(0, index + 1).join('/')}/`
     const folderName = escapeHtml(safeDecode(segment))
 
     if (index === 0 && isPatchName(segment)) {
       // The patch crumb: a link with a dot (a different one for "latest" and for "pbe") and
-      // the version, plus a select (#ps, see version/patch-switcher.ts) to switch patch.
+      // the version, plus a select (#version-menu-select, see version/patch-switcher.ts) to switch patch.
       const dot =
         segment === 'latest'
-          ? '<span class="dot"></span>'
+          ? '<span class="channel-dot"></span>'
           : segment === 'pbe'
-            ? '<span class="dot pbe"></span>'
+            ? '<span class="channel-dot is-pbe"></span>'
             : ''
 
       // The version that an alias points at (version/alias-pill.ts fills in the current one):
       // the last one known (of any age) shows from the start. If none is known, room is kept
-      // for it (the class "wt"), so the crumbs do not move when it comes in.
+      // for it (the class "is-version-pending"), so the crumbs do not move when it comes in.
       const alias = segment === 'latest' || segment === 'pbe'
       const lastKnownVersion = alias && readCache(`m:${segment}`, Infinity)?.v
       const versionPill = lastKnownVersion
-        ? `<i id="pv">${escapeHtml(lastKnownVersion.split('.').slice(0, 2).join('.'))}</i>`
-        : `<i id="pv"${alias ? ' class="wt">00.00' : '>'}</i>`
-      crumbsHtml += `<span class="pp"><a href="${href}">${dot}${escapeHtml(segment)}${versionPill}</a><span class="pc">${CHEVRON_DOWN_ICON}<select id="ps" aria-label="Switch patch"><option>${escapeHtml(segment)}</option></select></span></span>`
-    } else if (index === 0) crumbsHtml += '<a class="sg" href="/">RAW</a>'
+        ? `<i id="version-menu-version">${escapeHtml(lastKnownVersion.split('.').slice(0, 2).join('.'))}</i>`
+        : `<i id="version-menu-version"${alias ? ' class="is-version-pending">00.00' : '>'}</i>`
+      crumbsHtml += `<span class="version-menu"><a href="${href}">${dot}${escapeHtml(segment)}${versionPill}</a><span class="version-menu-chevron">${CHEVRON_DOWN_ICON}<select id="version-menu-select" aria-label="Switch patch"><option>${escapeHtml(segment)}</option></select></span></span>`
+    } else if (index === 0) crumbsHtml += '<a class="crumbs-segment" href="/">RAW</a>'
 
     // The "…" menu for the folders that do not fit, placed after the first crumb. It starts
     // hidden; fitCrumbs shows it when needed. (Its last child is the popup, filled in by fitCrumbs.)
     if (!index && pathSegments.length > 1)
-      crumbsHtml += `<span id="cx" hidden>${SEPARATOR_ICON}<button class="sg" type="button" aria-label="Show hidden folders" aria-expanded="false">…</button><span class="popv" role="menu"></span></span>`
+      crumbsHtml += `<span id="crumbs-fold-menu" hidden>${SEPARATOR_ICON}<button class="crumbs-segment" type="button" aria-label="Show hidden folders" aria-expanded="false">…</button><span class="dropdown" role="menu"></span></span>`
 
     // The patch crumb above already covers the first folder.
     if (index === 0 && isPatchName(segment)) return
 
-    // The last crumb is the current folder; the ones before it are links (class "fd") that can
+    // The last crumb is the current folder; the ones before it are links (class "crumbs-foldable") that can
     // fold into the menu.
     crumbsHtml +=
       index === pathSegments.length - 1
-        ? `<span class="cr">${SEPARATOR_ICON}<span class="sg cur" title="${folderName}">${folderName}</span></span>`
-        : `<span class="fd">${SEPARATOR_ICON}<a class="sg" href="${href}" title="${folderName}">${folderName}</a></span>`
+        ? `<span class="crumbs-current-group">${SEPARATOR_ICON}<span class="crumbs-segment crumbs-current" title="${folderName}">${folderName}</span></span>`
+        : `<span class="crumbs-foldable">${SEPARATOR_ICON}<a class="crumbs-segment" href="${href}" title="${folderName}">${folderName}</a></span>`
   })
 
-  const h1 = $('#card h1')
+  const h1 = $('#listing-card h1')
   h1.innerHTML = crumbsHtml
-  const foldMenu = $('#cx') as HTMLElement | null
-  const currentFolder = h1.querySelector('.cur')
+  const foldMenu = $('#crumbs-fold-menu') as HTMLElement | null
+  const currentFolder = h1.querySelector('.crumbs-current')
   let fittedWidth = -1
 
   /**
@@ -83,11 +85,11 @@ export function initCrumbs() {
     fittedWidth = h1.clientWidth
 
     // Start from everything showing, and the menu hidden.
-    const folders = h1.querySelectorAll<HTMLElement>('.fd')
+    const folders = h1.querySelectorAll<HTMLElement>('.crumbs-foldable')
     folders.forEach(folder => (folder.hidden = false))
     foldMenu.hidden = true
-    // while measuring, the current folder must not shrink (styles/listing/head.css: h1.ms .cr)
-    h1.classList.add('ms')
+    // while measuring, the current folder must not shrink (styles/listing/head.css: h1.is-measuring .crumbs-current-group)
+    h1.classList.add('is-measuring')
 
     // If the line overflows (by more than 1 px), show the menu and fold folders away from the
     // left until it fits; hiddenCount is how many are folded.
@@ -97,7 +99,7 @@ export function initCrumbs() {
       while (hiddenCount < folders.length && h1.scrollWidth > h1.clientWidth + 1)
         folders[hiddenCount++].hidden = true
     }
-    h1.classList.remove('ms')
+    h1.classList.remove('is-measuring')
 
     // The menu lists the folded folders, each indented one step more than the one before (--d is
     // the depth, --ind the step: tighter when there are many).
@@ -110,13 +112,13 @@ export function initCrumbs() {
         .slice(0, hiddenCount)
         .map(
           (folder, depth) =>
-            `<a role="menuitem" href="${(folder.lastChild as Element).getAttribute('href')}" style="--d:${depth}"><i class="ic fo"></i><span>${(folder.lastChild as Element).innerHTML}</span></a>`,
+            `<a role="menuitem" href="${(folder.lastChild as Element).getAttribute('href')}" style="--d:${depth}"><i class="file-icon file-icon-folder"></i><span>${(folder.lastChild as Element).innerHTML}</span></a>`,
         )
         .join('') +
       // Touch has no title tooltip, so a current folder that is cut off is spelled out at the end
       // of the menu.
       (currentFolder && currentFolder.scrollWidth > currentFolder.clientWidth
-        ? `<span class="ns" style="--d:${hiddenCount}"><i class="ic fo"></i><span>${currentFolder.innerHTML}</span></span>`
+        ? `<span class="menu-item-static" style="--d:${hiddenCount}"><i class="file-icon file-icon-folder"></i><span>${currentFolder.innerHTML}</span></span>`
         : '')
     closeMenu()
   }
@@ -124,7 +126,8 @@ export function initCrumbs() {
   /** Closes the "…" menu. */
   const closeMenu = () =>
     foldMenu &&
-    (foldMenu.classList.remove('on'), foldMenu.children[1].setAttribute('aria-expanded', 'false'))
+    (foldMenu.classList.remove('is-open'),
+    foldMenu.children[1].setAttribute('aria-expanded', 'false'))
 
   // fitCrumbs measures, so it waits for the next frame. Called right away it would lay out the
   // whole page (the table is not enhanced yet), only for the table code, which runs after
@@ -147,8 +150,8 @@ export function initCrumbs() {
     const menuPopup = foldMenu.lastChild as HTMLElement
 
     menuButton.onclick = () => {
-      if (foldMenu.classList.contains('on')) return closeMenu()
-      foldMenu.classList.add('on')
+      if (foldMenu.classList.contains('is-open')) return closeMenu()
+      foldMenu.classList.add('is-open')
       menuButton.setAttribute('aria-expanded', 'true')
       // Place the popup under the "…", kept inside the column.
       menuPopup.style.left = `${Math.max(0, Math.min(menuButton.offsetLeft - 6, h1.clientWidth - menuPopup.offsetWidth))}px`
@@ -160,7 +163,7 @@ export function initCrumbs() {
       'keydown',
       event =>
         event.key === 'Escape' &&
-        foldMenu.classList.contains('on') &&
+        foldMenu.classList.contains('is-open') &&
         (closeMenu(), menuButton.focus()),
     )
 

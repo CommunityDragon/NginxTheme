@@ -11,16 +11,17 @@ import type { SearchContext } from '../shared/search-context.ts'
 export function initScope(context: SearchContext) {
   // The placeholder names the folder searched (its last part), or the patch at its top.
   const scopeName = context.dir ? context.dir.split('/').pop() : context.patch
-  $<HTMLInputElement>('#q').placeholder = $<HTMLInputElement>('#nq').placeholder =
-    `Search in ${scopeName}`
+  $<HTMLInputElement>('#hero-search-input').placeholder = $<HTMLInputElement>(
+    '#nav-search-input',
+  ).placeholder = `Search in ${scopeName}`
 
   // The nav search shows its placeholder with the scope in bold, as the phone menu's Search row
   // and the explore theme do. The field keeps its own placeholder (for screen readers and
-  // :placeholder-shown), painted invisible. The .ph overlay draws it over the field instead, and
+  // :placeholder-shown), painted invisible. The .nav-search-placeholder overlay draws it over the field instead, and
   // follows every change to it (search/controls.ts changes it when the scope changes).
   {
-    const navInput = $<HTMLInputElement>('#nq')
-    const placeholderOverlay = $('#ms .ph')
+    const navInput = $<HTMLInputElement>('#nav-search-input')
+    const placeholderOverlay = $('#nav-search-box .nav-search-placeholder')
     const paintPlaceholder = () => {
       const match = /^(Search in )(.+)$/.exec(navInput.placeholder)
       placeholderOverlay.innerHTML = match
@@ -34,15 +35,17 @@ export function initScope(context: SearchContext) {
   // On home and at the top of a patch there is no folder to narrow the search to: "Current
   // folder" would search the whole patch, the same as "Global", so the scope pills are hidden.
   if (context.dir)
-    $('.sc [data-s=l]').title = `${context.patch}/${context.dir}/ and its subfolders (Alt L)`
-  else for (const group of document.querySelectorAll<HTMLElement>('.sc')) group.hidden = true
+    $('.search-scope [data-s=l]').title =
+      `${context.patch}/${context.dir}/ and its subfolders (Alt L)`
+  else
+    for (const group of document.querySelectorAll<HTMLElement>('.search-scope')) group.hidden = true
 
   // The page comes with pills for "latest" and "pbe" (index.html). On any other patch, add a pill
   // for it. Then mark this page's patch as selected.
-  if (!$(`.pt [data-p="${context.patch}"]`))
-    $('.pt').insertAdjacentHTML(
+  if (!$(`.search-patch [data-p="${context.patch}"]`))
+    $('.search-patch').insertAdjacentHTML(
       'beforeend',
       `<button type="button" data-p="${context.patch}">${context.patch}</button>`,
     )
-  $(`.pt [data-p="${context.patch}"]`).classList.add('on')
+  $(`.search-patch [data-p="${context.patch}"]`).classList.add('is-selected')
 }

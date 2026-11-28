@@ -60,7 +60,7 @@ function startWorker() {
  */
 export function scheduleSearch(delayMs = state.regex ? 300 : 120) {
   clearTimeout(state.timer)
-  $('#qx').hidden = !heroInput.value
+  $('#hero-search-clear').hidden = !heroInput.value
 
   // Keep the search in the history entry, so coming back to this page restores it (init.ts).
   history.replaceState(
@@ -96,9 +96,9 @@ export function scheduleSearch(delayMs = state.regex ? 300 : 120) {
     } satisfies ToWorker)
     state.pend = true
 
-    // The folder listing, or the results already shown, stays in place. CSS (main.wait) dims it
+    // The folder listing, or the results already shown, stays in place. CSS (main.is-search-pending) dims it
     // if the answer takes more than a moment.
-    mainElement.classList.add('wait')
+    mainElement.classList.add('is-search-pending')
     updateStatus()
   }, delayMs)
 }

@@ -1,83 +1,83 @@
 /* phones: up to 860px wide, the width nav/phone.ts gives the phone's nav */
 @media (max-width:860px){
-  .w{padding:0 14px}
-  #nav>.w{gap:2px}
-  #nav>.w>*{flex:none}
-  #nav .grow{flex:1}
-  .logo{width:40px;height:40px;justify-content:center;margin:0 2px 0 -5px}
-  .gsel{height:40px}
-  .gsel .t,.nsep,#lk{display:none}
-  .gsel .a{display:inline}
-  #nav .ib,#pj{width:40px;height:40px;padding:0;place-items:center}
-  #pj{order:2}
-  #pj{justify-content:center;gap:0;font-size:0;opacity:1}
-  #pj .mb{display:block}
-  #pj .mb~svg{display:none}
-  #mw{display:none;visibility:visible;opacity:1;transform:none;transition:none}
-  #nav.ms #mw.on{display:block;container-type:normal}
-  #nav .sup{position:relative}
-  #nav .sup::after{content:"";position:absolute;inset:-5px 0}
+  .container{padding:0 14px}
+  #nav>.container{gap:2px}
+  #nav>.container>*{flex:none}
+  #nav .nav-spacer{flex:1}
+  .nav-logo{width:40px;height:40px;justify-content:center;margin:0 2px 0 -5px}
+  .nav-game-button{height:40px}
+  .nav-game-button .nav-game-name-full,.nav-separator,#nav-links-button{display:none}
+  .nav-game-button .nav-game-name-short{display:inline}
+  #nav .icon-button,#nav-projects-button{width:40px;height:40px;padding:0;place-items:center}
+  #nav-projects-button{order:2}
+  #nav-projects-button{justify-content:center;gap:0;font-size:0;opacity:1}
+  #nav-projects-button .nav-burger-icon{display:block}
+  #nav-projects-button .nav-burger-icon~svg{display:none}
+  #nav-search{display:none;visibility:visible;opacity:1;transform:none;transition:none}
+  #nav.has-mini-search #nav-search.is-open{display:block;container-type:normal}
+  #nav .support-button{position:relative}
+  #nav .support-button::after{content:"";position:absolute;inset:-5px 0}
   /* the logo, game chip and menu button look 40px; an ::after makes each a 44px target */
-  :is(.logo,#gm,#pj){position:relative}
-  :is(.logo,#gm,#pj)::after{content:"";position:absolute;inset:-2px}
+  :is(.nav-logo,#nav-games-button,#nav-projects-button){position:relative}
+  :is(.nav-logo,#nav-games-button,#nav-projects-button)::after{content:"";position:absolute;inset:-2px}
   .mini-search>:not(svg){display:none}
-  #nav :is(.ib,.mini-search,#pj) svg{width:18px;height:18px}
-  #tt,#nav .sup{order:3}
-  main.w{margin-top:0}
-  .home main.w{margin-top:-44px}
+  #nav :is(.icon-button,.mini-search,#nav-projects-button) svg{width:18px;height:18px}
+  #nav-theme-toggle,#nav .support-button{order:3}
+  main.container{margin-top:0}
+  .home main.container{margin-top:-44px}
   #hero,.home #hero{height:auto}
-  #hero>.w,.home #hero>.w{flex-direction:column;align-items:stretch;gap:0;padding-top:92px;padding-bottom:40px}
-  .home #hero>.w{padding-top:150px;padding-bottom:70px}
+  #hero>.container,.home #hero>.container{flex-direction:column;align-items:stretch;gap:0;padding-top:92px;padding-bottom:40px}
+  .home #hero>.container{padding-top:150px;padding-bottom:70px}
   html:not(.home) .brand{display:none}
-  #sw,.home #sw{width:100%;margin:0}
-  .home #sw{margin-top:24px}
+  #hero-search,.home #hero-search{width:100%;margin:0}
+  .home #hero-search{margin-top:24px}
   .brand{margin-bottom:0}
-  #sb,.home #sb{height:48px}
-  #sb kbd{display:none}
-  .so{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  .so button{height:28px;padding:0 11px}
-  .so .rx{height:32px}
+  #hero-search-box,.home #hero-search-box{height:48px}
+  #hero-search-box kbd{display:none}
+  .search-options-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .search-options-row button{height:28px;padding:0 11px}
+  .search-options-row .search-regex{height:32px}
   .home .brand h2{font-size:40px}
   .home #hero::before{width:100%}
   .home #hero::after{background:linear-gradient(color-mix(in srgb,var(--bg) 35%,transparent),color-mix(in srgb,var(--bg) 80%,transparent) 55%,var(--bg) calc(100% - 40px))}
   .home .brand p{font-size:15px}
-  #card{grid-template-areas:"h" "t" "l" "n";grid-template-columns:minmax(0,1fr)}
-  #bar{display:none}
-  #fl{width:auto;flex:1;min-width:0}
-  #ct{display:none}
+  #listing-card{grid-template-areas:"h" "t" "l" "n";grid-template-columns:minmax(0,1fr)}
+  #listing-actions{display:none}
+  #listing-filter{width:auto;flex:1;min-width:0}
+  #listing-count{display:none}
   #list td,#list th{padding:0 10px}
   #list td a{margin:0 -10px;padding:0 10px}
   #list th:nth-child(3),#list td:nth-child(3){display:none}
   #list th:nth-child(2){width:84px!important}
-  #list:not(.g) tr{grid-template-columns:minmax(0,1fr) 84px}
-  #list.g tbody{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 10px}
-  .home #card{grid-template-areas:"h" "l" "n"}
-  #ch{grid-template-columns:minmax(0,1fr)}
-  .cv{font-size:38px}
-  .cc{height:148px}
-  #list.tiles.g tbody{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .cg{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .tl>li{padding-left:26px}
-  .tl summary{gap:10px;padding:0 10px}
-  .tl .sn{display:none}
-  html:not(.home) #card::before{margin:0 -8px -8px;border-radius:16px}
-  html:not(.home) #list:not(.g) thead::before{left:-8px;right:-8px}
-  .fgrid{grid-template-columns:1fr 1fr;gap:32px 20px;padding-top:40px;padding-bottom:36px}
-  .fbrand,.fcol[aria-label=Games]{grid-column:1/-1}
+  #list:not(.is-grid) tr{grid-template-columns:minmax(0,1fr) 84px}
+  #list.is-grid tbody{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 10px}
+  .home #listing-card{grid-template-areas:"h" "l" "n"}
+  #home-channels{grid-template-columns:minmax(0,1fr)}
+  .home-card-version{font-size:38px}
+  .home-channel-card{height:148px}
+  #list.home-tiles.is-grid tbody{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .home-patch-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .home-timeline>li{padding-left:26px}
+  .home-timeline summary{gap:10px;padding:0 10px}
+  .home-timeline .home-season-name{display:none}
+  html:not(.home) #listing-card::before{margin:0 -8px -8px;border-radius:16px}
+  html:not(.home) #list:not(.is-grid) thead::before{left:-8px;right:-8px}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:32px 20px;padding-top:40px;padding-bottom:36px}
+  .footer-brand,.footer-column[aria-label=Games]{grid-column:1/-1}
   /* phones: every part spans the width, games in the same two columns as Tools / Community */
-  .fbrand p{max-width:none}
-  .fbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .fcol[aria-label=Games]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
-  .fcol[aria-label=Games] b{grid-column:1/-1}
-  .fcol[aria-label=Games] :is(a,.ns){display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:9px;align-content:center}
-  .fcol[aria-label=Games] .gi{align-self:center}
-  .fcol[aria-label=Games] :has(>small)>.gi{grid-row:span 2}
-  .fcol[aria-label=Games] :has(>small)>span{line-height:1.3}
-  .fcol[aria-label=Games] small{grid-column:2;line-height:1.25}
-  .fcol{align-items:stretch}
-  .fcol :is(a,.ns){padding:6px 0}
-  .fcol b{margin-bottom:4px}
-  html:not(.dark) main.w{--st:-20px}
-  html.home:not(.dark) main.w{--st:60px;margin-top:-44px}
-  html:not(.dark) main.w::before{border-radius:22px 22px 0 0}
+  .footer-brand p{max-width:none}
+  .footer-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .footer-column[aria-label=Games]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+  .footer-column[aria-label=Games] b{grid-column:1/-1}
+  .footer-column[aria-label=Games] :is(a,.menu-item-static){display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:9px;align-content:center}
+  .footer-column[aria-label=Games] .game-icon{align-self:center}
+  .footer-column[aria-label=Games] :has(>small)>.game-icon{grid-row:span 2}
+  .footer-column[aria-label=Games] :has(>small)>span{line-height:1.3}
+  .footer-column[aria-label=Games] small{grid-column:2;line-height:1.25}
+  .footer-column{align-items:stretch}
+  .footer-column :is(a,.menu-item-static){padding:6px 0}
+  .footer-column b{margin-bottom:4px}
+  html:not(.dark) main.container{--st:-20px}
+  html.home:not(.dark) main.container{--st:60px;margin-top:-44px}
+  html:not(.dark) main.container::before{border-radius:22px 22px 0 0}
 }

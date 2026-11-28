@@ -1,7 +1,7 @@
 // Clearing the search, and showing its progress.
 //
 // clearSearch() puts the folder listing back in place of the results. updateStatus() keeps the
-// thin progress bar along both search fields (.pg), the text beside it (.st) and the results'
+// thin progress bar along both search fields (.search-progress), the text beside it (.search-status) and the results'
 // aria-busy in step with what the search is doing. Other modules call updateStatus() whenever the
 // download, the pending query or the drawing moves on.
 import { $, $$ } from '../lib/dom.ts'
@@ -31,12 +31,12 @@ export function clearSearch(clearFields = true) {
   state.sent = ''
   state.pend = false
   state.drawn = 1
-  mainElement.classList.remove('wait')
+  mainElement.classList.remove('is-search-pending')
 
   if (clearFields) heroInput.value = navInput.value = ''
 
   // Results were showing: play the folder card's entrance animation (main.back) as it returns.
-  if (mainElement.classList.contains('srch')) {
+  if (mainElement.classList.contains('is-showing-results')) {
     mainElement.classList.add('back')
     setTimeout(() => mainElement.classList.remove('back'), 250)
   }
@@ -44,10 +44,10 @@ export function clearSearch(clearFields = true) {
   // Stop the results card's slide-in, if it is still running.
   clearTimeout(state.inT)
   state.inT = 0
-  resultsCard.classList.remove('in')
+  resultsCard.classList.remove('is-entering')
 
-  // The hero field's clear button (#qx) only shows while there is text to clear.
-  $('#qx').hidden = !heroInput.value
+  // The hero field's clear button (#hero-search-clear) only shows while there is text to clear.
+  $('#hero-search-clear').hidden = !heroInput.value
 
   // Forget the results, stop a draw in progress, and empty the results card.
   state.res = null
@@ -56,8 +56,8 @@ export function clearSearch(clearFields = true) {
   resetObservers()
   resultsCard.hidden = true
   resultsCard.innerHTML = ''
-  mainElement.classList.remove('srch')
-  document.documentElement.classList.remove('sq')
+  mainElement.classList.remove('is-showing-results')
+  document.documentElement.classList.remove('is-search-active')
 
   // Coming back to this page (from a result) should not bring the search back.
   history.replaceState({ ...history.state, q: '' }, '')
@@ -95,7 +95,7 @@ export function updateStatus() {
   // What the bar shows: 'd' the download, 's' a sweep, 'r' the drawing of the results.
   const mode = isDownloading ? 'd' : isSweeping ? 's' : isBusy ? 'r' : ''
 
-  for (const bar of $$('.pg')) {
+  for (const bar of $$('.search-progress')) {
     if (isBusy && bar.dataset.m !== mode) {
       // A new kind of progress starts where it is, rather than sliding over from the last one:
       // jump there with the transition off, force a layout (offsetWidth) so the jump is applied,
@@ -107,8 +107,8 @@ export function updateStatus() {
     } else if (isBusy) bar.style.transform = `scaleX(${fraction})`
 
     bar.dataset.m = mode
-    bar.classList.toggle('on', isBusy)
-    bar.classList.toggle('sw', isSweeping)
+    bar.classList.toggle('is-busy', isBusy)
+    bar.classList.toggle('is-sweeping', isSweeping)
   }
 
   const statusText = isDownloading
@@ -116,7 +116,7 @@ export function updateStatus() {
     : progress.phase === 'build'
       ? 'Indexing…'
       : ''
-  for (const label of $$('.st')) {
+  for (const label of $$('.search-status')) {
     label.textContent = statusText
     label.title = isDownloading ? `Downloading the ${state.patch} file list, once per patch` : ''
   }

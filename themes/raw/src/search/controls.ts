@@ -14,7 +14,8 @@ import { preloadPatch, scheduleSearch } from './worker-client.ts'
  */
 export function setPatch(patch: string, searchNow = true) {
   state.patch = patch
-  for (const button of $$('.pt [data-p]')) button.classList.toggle('on', button.dataset.p === patch)
+  for (const button of $$('.search-patch [data-p]'))
+    button.classList.toggle('is-selected', button.dataset.p === patch)
   moveSlidingHighlights()
   updatePlaceholders()
   if (searchNow) {
@@ -30,7 +31,8 @@ export function setPatch(patch: string, searchNow = true) {
  */
 export function setScope(scope: string, searchNow = true) {
   state.scope = scope
-  for (const button of $$('.sc [data-s]')) button.classList.toggle('on', button.dataset.s === scope)
+  for (const button of $$('.search-scope [data-s]'))
+    button.classList.toggle('is-selected', button.dataset.s === scope)
   moveSlidingHighlights()
   updatePlaceholders()
   if (searchNow) scheduleSearch(0)
@@ -43,8 +45,8 @@ export function setScope(scope: string, searchNow = true) {
  */
 export function setRegex(enabled: boolean, searchNow = true) {
   state.regex = enabled
-  for (const button of $$('.so .rx')) {
-    button.classList.toggle('on', enabled)
+  for (const button of $$('.search-options-row .search-regex')) {
+    button.classList.toggle('is-selected', enabled)
     button.setAttribute('aria-pressed', enabled)
   }
   if (searchNow) scheduleSearch(0)
@@ -52,16 +54,16 @@ export function setRegex(enabled: boolean, searchNow = true) {
 
 /**
  * Moves each pill group's sliding highlight under its selected pill, through the CSS variables
- * --ix (left edge) and --iw (width). The class "sl" shows the highlight once it has a position.
+ * --ix (left edge) and --iw (width). The class "has-sliding-pill" shows the highlight once it has a position.
  * A group that isn't laid out yet (hidden, so its pill has no width) is skipped.
  */
 export function moveSlidingHighlights() {
-  for (const group of $$('.sc,.pt')) {
-    const selected = group.querySelector<HTMLElement>('.on')
+  for (const group of $$('.search-scope,.search-patch')) {
+    const selected = group.querySelector<HTMLElement>('.is-selected')
     if (!selected?.offsetWidth) continue
     group.style.setProperty('--ix', `${selected.offsetLeft}px`)
     group.style.setProperty('--iw', `${selected.offsetWidth}px`)
-    group.classList.add('sl')
+    group.classList.add('has-sliding-pill')
   }
 }
 

@@ -7,44 +7,44 @@
   html{-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
   a,button,summary,label,select{touch-action:manipulation}
   input,select,textarea{font-size:16px!important}
-  .so button{height:32px;padding:0 12px;font-size:13px}
-  .so .rx{height:34px;padding:0 12px}
-  #qx{width:40px;height:40px;margin-right:-5px}
+  .search-options-row button{height:32px;padding:0 12px;font-size:13px}
+  .search-options-row .search-regex{height:34px;padding:0 12px}
+  #hero-search-clear{width:40px;height:40px;margin-right:-5px}
   /* 44px boxes for the folder controls; where the look stays smaller, a transparent border makes
      up the rest, or the view buttons draw their pill smaller (::before) */
-  #fl{height:44px}
-  #fq{align-self:stretch}
-  #vw{padding:0 2px;gap:0}
-  #vw#vw button{position:relative;isolation:isolate;width:44px;height:44px;background:none;box-shadow:none}
-  #vw button::before{content:"";position:absolute;inset:3px 1px;z-index:-1;border-radius:8px}
-  #vw button.on::before{background:var(--hover-2)}
-  html:not(.dark) #vw button.on::before{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.1)}
-  #vw button:focus-visible{outline:0}
-  #vw button:focus-visible::before{outline:2px solid var(--accent);outline-offset:2px}
-  .sg{padding:7px 8px;border-block:5px solid transparent;margin-block:-5px;background-clip:padding-box;border-radius:8px/13px}
-  #cx>button{min-width:44px}
-  .pp>a{position:relative;padding:7px 0 7px 11px;border-block:6px solid transparent;margin-block:-6px}
+  #listing-filter{height:44px}
+  #listing-filter-input{align-self:stretch}
+  #listing-view-switch{padding:0 2px;gap:0}
+  #listing-view-switch#listing-view-switch button{position:relative;isolation:isolate;width:44px;height:44px;background:none;box-shadow:none}
+  #listing-view-switch button::before{content:"";position:absolute;inset:3px 1px;z-index:-1;border-radius:8px}
+  #listing-view-switch button.is-selected::before{background:var(--hover-2)}
+  html:not(.dark) #listing-view-switch button.is-selected::before{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+  #listing-view-switch button:focus-visible{outline:0}
+  #listing-view-switch button:focus-visible::before{outline:2px solid var(--accent);outline-offset:2px}
+  .crumbs-segment{padding:7px 8px;border-block:5px solid transparent;margin-block:-5px;background-clip:padding-box;border-radius:8px/13px}
+  #crumbs-fold-menu>button{min-width:44px}
+  .version-menu>a{position:relative;padding:7px 0 7px 11px;border-block:6px solid transparent;margin-block:-6px}
   /* its focus ring where it was before the border: around the pill's link part */
-  .pp>a:focus-visible{outline:0}
-  .pp>a:focus-visible::after{content:"";position:absolute;inset:-4px;border:2px solid var(--accent);border-radius:12px;pointer-events:none}
-  .pc{width:36px}
-  .pc select{top:-6px;bottom:auto;width:calc(100% + 8px);height:calc(100% + 12px)}
-  .tb{height:38px}
+  .version-menu>a:focus-visible{outline:0}
+  .version-menu>a:focus-visible::after{content:"";position:absolute;inset:-4px;border:2px solid var(--accent);border-radius:12px;pointer-events:none}
+  .version-menu-chevron{width:36px}
+  .version-menu-chevron select{top:-6px;bottom:auto;width:calc(100% + 8px);height:calc(100% + 12px)}
+  .toolbar-button{height:38px}
   #list th{height:44px}
   #list th a{display:inline-flex;align-items:center;height:44px;padding:0 10px;margin:0 -10px}
-  #list:not(.g) :is(td,td a){height:44px;line-height:44px}
-  #list:not(.g) tbody tr:not(.up){height:44px;contain-intrinsic-size:44px}
-  .popv a{min-height:44px}
-  .fcol :is(a,.ns){min-height:44px;padding:0}
-  .fcol b{margin-bottom:0}
-  .flogo{padding:8px 0;margin:-8px 0}
-  .fbtns :is(.sup,.btn){height:44px;padding:0 18px}
+  #list:not(.is-grid) :is(td,td a){height:44px;line-height:44px}
+  #list:not(.is-grid) tbody tr:not(.parent-row){height:44px;contain-intrinsic-size:44px}
+  .dropdown a{min-height:44px}
+  .footer-column :is(a,.menu-item-static){min-height:44px;padding:0}
+  .footer-column b{margin-bottom:0}
+  .footer-logo{padding:8px 0;margin:-8px 0}
+  .footer-buttons :is(.support-button,.btn){height:44px;padding:0 18px}
 }
 @media (hover:none){
-  #nav#nav :is(.gsel,.ib):hover{background:none}
-  .cc:hover,#list.tiles.g tr:hover,.cg a:hover{transform:none}
-  .cc:hover::before{transform:none}
-  .cc:hover .cn svg{transform:none}
+  #nav#nav :is(.nav-game-button,.icon-button):hover{background:none}
+  .home-channel-card:hover,#list.home-tiles.is-grid tr:hover,.home-patch-grid a:hover{transform:none}
+  .home-channel-card:hover::before{transform:none}
+  .home-channel-card:hover .home-card-title svg{transform:none}
 }
 /* 360-380px phones: tighter pills so the regex toggle stays inside the tray */
-@media (pointer:coarse) and (max-width:380px){.so button,.so .rx{padding:0 8px}}
+@media (pointer:coarse) and (max-width:380px){.search-options-row button,.search-options-row .search-regex{padding:0 8px}}

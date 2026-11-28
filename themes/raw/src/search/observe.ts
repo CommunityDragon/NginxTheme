@@ -11,9 +11,9 @@ import { highlightHtml } from './util.ts'
 import { state } from './state.ts'
 import type { ResultPart, ResultPartEntry } from './state.ts'
 
-/** Watches every block set (.bs). draw.ts adds each new block set to it. */
+/** Watches every block set (.result-block-set). draw.ts adds each new block set to it. */
 export let blockSetObserver: IntersectionObserver
-/** Watches the blocks (.bk) of the block sets that are on screen. */
+/** Watches the blocks (.result-block) of the block sets that are on screen. */
 export let blockObserver: IntersectionObserver
 /** Watches the rows of the blocks that are on screen. */
 let rowObserver: IntersectionObserver
@@ -104,13 +104,13 @@ export function resetObservers() {
 /**
  * Gives a row (or a folder heading) its icon, thumbnail and match highlights, once.
  *
- * @param fadeIn fade the icon in (class "lz"); rows of the first screenful show theirs at once
+ * @param fadeIn fade the icon in (class "is-fading-in"); rows of the first screenful show theirs at once
  */
 export function dressRow(row: ResultPart, fadeIn?: boolean) {
   if (row.ic || !state.res) return
   row.ic = 1
-  row.classList.add('e')
-  if (fadeIn) row.classList.add('lz')
+  row.classList.add('is-dressed')
+  if (fadeIn) row.classList.add('is-fading-in')
 
   // The row's href is "/<patch>/<path>". Cut off "/<patch>/" to get the path inside the patch.
   const path = decodeURIComponent(row.getAttribute('href')!.slice(state.res.patch.length + 2))
@@ -127,10 +127,10 @@ export function dressRow(row: ResultPart, fadeIn?: boolean) {
 
   // A folder heading (the "Grouped by folder" view): highlight the whole folder path, add the
   // folder icon, and stop.
-  if (row.classList.contains('gh')) {
+  if (row.classList.contains('result-group-heading')) {
     if (path)
       (row.firstChild as Element).innerHTML = highlightHtml(path, rangesWithin(0, path.length))
-    return row.insertAdjacentHTML('afterbegin', '<i class="ic fo"></i>')
+    return row.insertAdjacentHTML('afterbegin', '<i class="file-icon file-icon-folder"></i>')
   }
 
   const name = path.slice(nameStart)
@@ -143,10 +143,10 @@ export function dressRow(row: ResultPart, fadeIn?: boolean) {
   // doesn't move the slashes.
   row.innerHTML =
     state.view === 'f'
-      ? `${iconMarkup}<span class="p">${folderMarkup}<wbr>${nameMarkup}</span>`
+      ? `${iconMarkup}<span class="result-path">${folderMarkup}<wbr>${nameMarkup}</span>`
       : state.view === 'g'
         ? iconMarkup + nameMarkup
-        : `${iconMarkup}${nameMarkup}<span class="d">‎${folderMarkup}‎</span>`
+        : `${iconMarkup}${nameMarkup}<span class="result-folder">‎${folderMarkup}‎</span>`
 }
 
 /**
@@ -159,15 +159,15 @@ export function adjacentRow(row: Element, downward: boolean): HTMLElement | null
 
   for (let current = row; ; ) {
     // Step to the next sibling. At the end of a block or block set, climb to its parent and take
-    // the parent's sibling instead. Reaching the list itself (.rl) means there is no next row.
+    // the parent's sibling instead. Reaching the list itself (.result-list) means there is no next row.
     let sibling = current[siblingKey]
     for (let ancestor = current; !sibling; sibling = ancestor[siblingKey])
-      if ((ancestor = ancestor.parentNode as Element).classList.contains('rl')) return null
+      if ((ancestor = ancestor.parentNode as Element).classList.contains('result-list')) return null
 
     // Climb down into blocks and block sets until a row or folder heading is reached.
-    while (!sibling.matches('.r,.gh')) sibling = sibling[childKey]!
+    while (!sibling.matches('.result-row,.result-group-heading')) sibling = sibling[childKey]!
 
-    if (sibling.classList.contains('r')) return sibling as HTMLElement
+    if (sibling.classList.contains('result-row')) return sibling as HTMLElement
 
     // A folder heading isn't a row: keep going past it.
     current = sibling

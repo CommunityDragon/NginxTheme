@@ -21,7 +21,7 @@ export function showAnswer(answer: SearchAnswer) {
   answer.n ??= answer.res.length
   state.res = { ...answer, q: queryText(), regex: state.regex, patch: state.patch }
   state.pend = false
-  mainElement.classList.remove('wait')
+  mainElement.classList.remove('is-search-pending')
 
   const totalText = answer.total.toLocaleString()
   const scopeHtml = escapeHtml(scopePath())
@@ -35,7 +35,9 @@ export function showAnswer(answer: SearchAnswer) {
     showResultsHeader(`No files in ${scopeHtml} match “${escapeHtml(state.res.q)}”`, 'none')
     showEmptyMessage(
       `Nothing in <b>${scopeHtml.replace(/\//g, '/<wbr>')}</b> matches <code>${escapeHtml(state.res.q)}</code>.`,
-      isFolderScope() ? '<button type="button" class="btn gl">Search the whole patch</button>' : '',
+      isFolderScope()
+        ? '<button type="button" class="btn results-search-global">Search the whole patch</button>'
+        : '',
     )
   } else {
     // The result limit kept some matches out: say so, and offer "Show all". For a regex the worker
@@ -43,7 +45,7 @@ export function showAnswer(answer: SearchAnswer) {
     // name a number.
     const hasMore = answer.capped || answer.total > answer.n
     const capNote = hasMore
-      ? ` · showing the first ${answer.n.toLocaleString()} <button type="button" class="sa">Show all${answer.capped ? '' : ` ${totalText}`}</button>`
+      ? ` · showing the first ${answer.n.toLocaleString()} <button type="button" class="results-show-all">Show all${answer.capped ? '' : ` ${totalText}`}</button>`
       : ''
     // <wbr> after each "/" lets a long folder path wrap.
     showResultsHeader(
@@ -61,7 +63,11 @@ export function showAnswer(answer: SearchAnswer) {
     state.refocus = false
     const focused = document.activeElement
     if (!focused || focused === document.body || !focused.isConnected)
-      (resultsCard.querySelector<HTMLElement>('.sh .sa,.rl .gl,.rl .r') || activeInput()).focus({
+      (
+        resultsCard.querySelector<HTMLElement>(
+          '.results-header .results-show-all,.result-list .results-search-global,.result-list .result-row',
+        ) || activeInput()
+      ).focus({
         preventScroll: true,
       })
   }

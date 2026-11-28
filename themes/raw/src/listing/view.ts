@@ -1,5 +1,5 @@
 // The list / grid view. Folders where most files are images open as a grid, and a choice made with
-// the switch (#vw) sticks per folder for the rest of the session (band.ts saves it, since it
+// the switch (#listing-view-switch) sticks per folder for the rest of the session (band.ts saves it, since it
 // handles the switch's clicks). This module also gives the grid's rows their height. Called by
 // initListing (index.ts); the filter and the enhancer call into it.
 import { $ } from '../lib/dom.ts'
@@ -9,7 +9,7 @@ import { fileCount, imageCount, tableBody } from './read.ts'
 import { listingState } from './state.ts'
 import type { Row } from './types.ts'
 
-/** The list / grid switch (#vw). Set by initView. */
+/** The list / grid switch (#listing-view-switch). Set by initView. */
 export let viewSwitch: HTMLElement
 
 /** Makes every thumbnail that has a full-size image show it (the grid view does this). */
@@ -20,7 +20,7 @@ const loadAllFullImages = () => {
 
 // Tiles off screen are not laid out (styles/listing/grid.css: content-visibility), so the grid's
 // rows cannot be sized from them. Instead, all rows take the height of one tile that is always
-// laid out (it carries the class "ms") and that reports its height whenever it changes. That tile
+// laid out (it carries the class "is-measured-row") and that reports its height whenever it changes. That tile
 // is the first file the filter shows (a folder's tile is shorter), or the first folder when it
 // shows no file. It is enhanced right away if the chunks (enhance.ts) have not reached it yet.
 
@@ -54,25 +54,25 @@ export const measureTileHeight = () => {
   if (tileRow === measuredRow) return
 
   tileHeightObserver.disconnect()
-  measuredRow?.classList.remove('ms')
+  measuredRow?.classList.remove('is-measured-row')
   measuredRow = tileRow
   if (!tileRow) return
 
   // enhance it now if it has not been yet, or it would be measured as a bare table row
   if (!tileRow.hasAttribute('role') && listedRows.includes(tileRow))
     enhanceRows(listedRows.indexOf(tileRow), listedRows.indexOf(tileRow) + 1)
-  tileRow.classList.add('ms')
+  tileRow.classList.add('is-measured-row')
   tileHeightObserver.observe(tileRow)
 }
 
 /** Shows the list (viewName 'l') or the grid ('g'). */
 export const showView = (viewName: string) => {
   listingState.grid = viewName === 'g'
-  listingState.table.classList.toggle('g', listingState.grid)
+  listingState.table.classList.toggle('is-grid', listingState.grid)
 
   // highlight the switch's active button
   for (const button of viewSwitch.children as HTMLCollectionOf<HTMLElement>)
-    button.classList.toggle('on', button.dataset.v === viewName),
+    button.classList.toggle('is-selected', button.dataset.v === viewName),
       button.setAttribute('aria-pressed', button.dataset.v === viewName)
 
   measureTileHeight()
@@ -99,12 +99,12 @@ const measureNow = () => {
  * the files are images, or else the list.
  */
 export function initView() {
-  viewSwitch = $('#vw')
+  viewSwitch = $('#listing-view-switch')
   tileHeightObserver = new ResizeObserver(([entry]) =>
     setTileHeight(entry.contentBoxSize?.[0]?.blockSize ?? entry.contentRect.height),
   )
 
-  // The home page is always tiles (it has no filter or view switch, see .home #tools in
+  // The home page is always tiles (it has no filter or view switch, see .home #listing-tools in
   // styles/home.css). Otherwise: the saved choice, or the grid when there are at least 8 images
   // and they make up at least 60% of the files.
   showView(
