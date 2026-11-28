@@ -11,35 +11,14 @@
 // hour a HEAD request checks the ETag and rebuilds in the background if the
 // patch changed.
 import { builder, FORMAT, open, pathQuery, query } from '../search-index/index.ts'
-import type { Built, Index, Meta, PathQueryResult, QueryResult } from '../shared/index-format.ts'
+import { get, idb, meta } from './store.ts'
+import type { Built, Index, PathQueryResult, QueryResult } from '../shared/index-format.ts'
 import type { FromWorker, ToWorker } from '../shared/worker-protocol.ts'
 
 const HOUR = 36e5
 const KEEP = 3 // patches kept in IndexedDB
 const MEM = 2 // patches kept in memory
 const url = (p: string) => `/${p}/cdragon/files.exported.txt`
-
-// --- tiny IndexedDB wrapper: one store, "m" = meta, "d:<patch>" = index ---
-let dbp: Promise<IDBDatabase> | undefined
-const db = () =>
-  (dbp ||= new Promise<IDBDatabase>((res, rej) => {
-    const r = indexedDB.open('raw-search', 1)
-    r.onupgradeneeded = () => r.result.createObjectStore('s')
-    r.onsuccess = () => res(r.result)
-    r.onerror = () => rej(r.error)
-  }))
-const idb = <T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T> | undefined) =>
-  db().then(
-    d =>
-      new Promise<T | undefined>((res, rej) => {
-        const t = d.transaction('s', mode)
-        const r = f(t.objectStore('s'))
-        t.oncomplete = () => res(r?.result)
-        t.onerror = t.onabort = () => rej(t.error)
-      }),
-  )
-const get = (k: string) => idb('readonly', s => s.get(k)).catch(() => undefined)
-const meta = async (): Promise<Meta> => (await get('m')) || {}
 
 const post = (m: FromWorker) => postMessage(m)
 const mem = new Map<string, Index>() // patch -> ix
