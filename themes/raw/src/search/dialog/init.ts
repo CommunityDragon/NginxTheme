@@ -90,18 +90,17 @@ export function init(context: SearchContext) {
 
   // The nav search's panel is open (class "is-open") while focus is anywhere inside the nav search.
   navSearch.addEventListener('focusin', () => navSearch.classList.add('is-open'))
-  navSearch.addEventListener(
-    'focusout',
-    event =>
-      navSearch.contains(event.relatedTarget as Node | null) ||
-      navSearch.classList.remove('is-open'),
-  )
+  navSearch.addEventListener('focusout', event => {
+    if (!navSearch.contains(event.relatedTarget as Node | null))
+      navSearch.classList.remove('is-open')
+  })
   if (navSearch.contains(document.activeElement)) navSearch.classList.add('is-open')
 
   for (const field of [heroInput, navInput]) {
     // The two fields always hold the same text: typing in one copies it to the other.
     field.oninput = () => {
-      ;(field === heroInput ? navInput : heroInput).value = field.value
+      const otherField = field === heroInput ? navInput : heroInput
+      otherField.value = field.value
       scheduleSearch()
     }
 
@@ -159,23 +158,25 @@ export function init(context: SearchContext) {
       event.preventDefault()
       const menuItems = [...openMenu.querySelectorAll('button')]
       const focusedIndex = menuItems.indexOf(focused as HTMLButtonElement)
-      menuItems[
-        event.key === 'Home'
-          ? 0
-          : event.key === 'End'
-            ? menuItems.length - 1
-            : (focusedIndex + (event.key === 'ArrowDown' ? 1 : menuItems.length - 1)) %
-              menuItems.length
-      ].focus()
+      const lastIndex = menuItems.length - 1
+      let nextIndex: number
+      if (event.key === 'Home') nextIndex = 0
+      else if (event.key === 'End') nextIndex = lastIndex
+      else {
+        // Adding the length minus one steps back one place without going below zero.
+        const step = event.key === 'ArrowDown' ? 1 : menuItems.length - 1
+        nextIndex = (focusedIndex + step) % menuItems.length
+      }
+      menuItems[nextIndex].focus()
     } else if (openMenu && event.key === 'Tab') {
       // Tab leaves the menu, closing it: Shift+Tab back to the Display button, Tab on to the
       // close button next to it.
       event.preventDefault()
       toggleDisplayMenu(false)
-      ;(event.shiftKey
+      const leaveTarget = event.shiftKey
         ? $('#search-display>.toolbar-button')
         : $('#search-results .results-back')
-      ).focus()
+      leaveTarget.focus()
     } else if (
       focused?.matches('#search-display>.toolbar-button') &&
       (event.key === 'ArrowDown' || event.key === 'ArrowUp')

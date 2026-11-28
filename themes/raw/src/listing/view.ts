@@ -36,8 +36,10 @@ let tileHeightObserver: ResizeObserver
  * decimals.
  * A height of 0 is ignored.
  */
-const setTileHeight = (height: number) =>
-  height && tableBody.style.setProperty('--tile-height', `${Math.round(height * 100) / 100}px`)
+const setTileHeight = (height: number) => {
+  if (!height) return
+  tableBody.style.setProperty('--tile-height', `${Math.round(height * 100) / 100}px`)
+}
 
 /**
  * Picks the tile that gives the grid's rows their height. It runs when the view changes and again
@@ -45,14 +47,16 @@ const setTileHeight = (height: number) =>
  */
 export const measureTileHeight = () => {
   // Only the grid needs a measuring tile, and not on the home page (there are only tiles there).
-  const tileRow =
-    (listingState.isGrid &&
-      pathSegments.length &&
-      (listingState.rows.find(
-        row => !row.hidden && !/\/(\?|$)/.test(row.cells[0].firstChild.getAttribute('href')!),
-      ) ||
-        listingState.rows.find(row => !row.hidden))) ||
-    null
+  let tileRow: Row | null = null
+  if (listingState.isGrid && pathSegments.length) {
+    // Prefer a shown file (a folder's link ends in "/", possibly followed by a query); a shown
+    // folder will do when there is no file.
+    const isFolderRow = (row: Row) => /\/(\?|$)/.test(row.cells[0].firstChild.getAttribute('href')!)
+    tileRow =
+      listingState.rows.find(row => !row.hidden && !isFolderRow(row)) ||
+      listingState.rows.find(row => !row.hidden) ||
+      null
+  }
   if (tileRow === measuredRow) return
 
   tileHeightObserver.disconnect()

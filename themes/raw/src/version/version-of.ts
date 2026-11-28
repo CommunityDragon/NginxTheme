@@ -40,5 +40,9 @@ export const versionOf = (patch: string): Promise<Meta | null> => {
     // a failed request or a bad file gives null
     .catch(() => null)
     // cache the answer and forget the request, once it is done
-    .then(meta => (writeCache(`m:${patch}`, meta), delete inFlightRequests[patch], meta)))
+    .then(meta => {
+      writeCache(`m:${patch}`, meta)
+      delete inFlightRequests[patch]
+      return meta
+    }))
 }

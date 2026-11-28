@@ -34,14 +34,31 @@ export function showResultsHeader(html: string, kind = '') {
   // The header and an empty result list are built once per search, so the Display menu stays
   // open while the results change under it.
   if (!resultsCard.firstChild) {
-    resultsCard.innerHTML = `<div class="results-header"><h1 aria-live="polite"></h1><span class="results-header-actions"><span id="search-display"><button class="toolbar-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="search-display-popup">${SLIDERS_ICON}<span>Display</span></button><div class="dropdown" id="search-display-popup" role="menu" aria-label="Display" aria-describedby="search-display-note"></div></span><button class="toolbar-button results-back" type="button">${location.pathname === '/' ? 'Back to home' : 'Back to folder'}${CLOSE_ICON}</button></span></div><div class="result-list"></div>`
+    const backLabel = location.pathname === '/' ? 'Back to home' : 'Back to folder'
+    resultsCard.innerHTML =
+      '<div class="results-header">' +
+      '<h1 aria-live="polite"></h1>' +
+      '<span class="results-header-actions">' +
+      '<span id="search-display">' +
+      '<button class="toolbar-button" type="button" aria-haspopup="menu" aria-expanded="false" ' +
+      `aria-controls="search-display-popup">${SLIDERS_ICON}<span>Display</span></button>` +
+      '<div class="dropdown" id="search-display-popup" role="menu" aria-label="Display" ' +
+      'aria-describedby="search-display-note"></div>' +
+      '</span>' +
+      '<button class="toolbar-button results-back" type="button">' +
+      `${backLabel}${CLOSE_ICON}` +
+      '</button>' +
+      '</span>' +
+      '</div>' +
+      '<div class="result-list"></div>'
     updateDisplayMenu()
   }
 
   const header = resultsCard.firstChild as Element
   header.classList.toggle('is-error', kind === 'err')
   header.classList.toggle('is-no-match', kind === 'none' || kind === 'err')
-  ;(header.firstChild as Element).innerHTML = html
+  const headerTitle = header.firstChild as Element
+  headerTitle.innerHTML = html
 
   // Searching from the nav field: scroll so the results start at the top, below the nav bar and
   // below the nav's options panel when it is open.
@@ -97,11 +114,18 @@ export function updateDisplayMenu() {
   // out of the Tab order.
   if (!menuElement.firstChild) {
     /** One menu item: its data-* attribute, its label and an optional description under it. */
-    const menuItem = (dataAttribute: string, label: string, description = '') =>
-      `<button type="button" role="menuitemradio" tabindex="-1" ${dataAttribute}><span class="menu-item-text">${label}${description && `<small>${description}</small>`}</span></button>`
+    const menuItem = (dataAttribute: string, label: string, description = '') => {
+      const descriptionHtml = description ? `<small>${description}</small>` : ''
+      return (
+        `<button type="button" role="menuitemradio" tabindex="-1" ${dataAttribute}>` +
+        `<span class="menu-item-text">${label}${descriptionHtml}</span>` +
+        '</button>'
+      )
+    }
 
     menuElement.innerHTML =
-      '<p id="search-display-paths-heading" aria-hidden="true">Paths</p><div role="group" aria-labelledby="search-display-paths-heading">' +
+      '<p id="search-display-paths-heading" aria-hidden="true">Paths</p>' +
+      '<div role="group" aria-labelledby="search-display-paths-heading">' +
       menuItem(
         'data-path-view="name"',
         PATH_VIEWS.name,
@@ -113,11 +137,16 @@ export function updateDisplayMenu() {
         PATH_VIEWS.grouped,
         'A heading per folder, its files below',
       ) +
-      '</div><p id="search-display-results-heading" aria-hidden="true">Results</p><div role="group" aria-labelledby="search-display-results-heading">' +
+      '</div>' +
+      '<p id="search-display-results-heading" aria-hidden="true">Results</p>' +
+      '<div role="group" aria-labelledby="search-display-results-heading">' +
       RESULT_LIMITS.map(limit =>
         menuItem(`data-limit="${limit}"`, `Up to ${limit.toLocaleString()}`),
       ).join('') +
-      '</div><p class="display-menu-note" id="search-display-note">More than that? Use “Show all” above the results, each time.</p>'
+      '</div>' +
+      '<p class="display-menu-note" id="search-display-note">' +
+      'More than that? Use “Show all” above the results, each time.' +
+      '</p>'
   }
 
   for (const item of menuElement.querySelectorAll<HTMLElement>('[data-path-view],[data-limit]')) {
@@ -142,7 +171,8 @@ export function toggleDisplayMenu(open: boolean, focusChosen?: boolean) {
 
   const wasOpen = displayMenu.classList.contains('is-open')
   displayMenu.classList.toggle('is-open', open)
-  ;(displayMenu.firstChild as Element).setAttribute('aria-expanded', open)
+  const displayButton = displayMenu.firstChild as Element
+  displayButton.setAttribute('aria-expanded', open)
   if (open && focusChosen) displayMenu.querySelector<HTMLElement>('.dropdown .is-selected')?.focus()
   return wasOpen && !open
 }

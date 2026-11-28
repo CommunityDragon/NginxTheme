@@ -225,12 +225,13 @@ export function builder() {
       // postStart[token + 1]) are the names containing the token, in increasing name id.
       const tokenCount = tokens.count
       const postStart = new Uint32Array(tokenCount + 1)
-      for (let j = 0; j < pairTokens.length; j++) postStart[pairTokens.array[j] + 1]++
+      for (let pairIndex = 0; pairIndex < pairTokens.length; pairIndex++)
+        postStart[pairTokens.array[pairIndex] + 1]++
       for (let token = 0; token < tokenCount; token++) postStart[token + 1] += postStart[token]
       const nextPostingSlot = postStart.slice(0, tokenCount)
       const post = new Uint32Array(pairTokens.length)
-      for (let j = 0; j < pairTokens.length; j++)
-        post[nextPostingSlot[pairTokens.array[j]]++] = pairNames.array[j]
+      for (let pairIndex = 0; pairIndex < pairTokens.length; pairIndex++)
+        post[nextPostingSlot[pairTokens.array[pairIndex]]++] = pairNames.array[pairIndex]
 
       return {
         v: FORMAT,

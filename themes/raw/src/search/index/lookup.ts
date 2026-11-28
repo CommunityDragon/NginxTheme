@@ -11,9 +11,10 @@ import { folderSortKey } from './build.ts'
 export function path(index: Index, item: number): string {
   if (item < index.nDirs) return `${index.dirs[item].slice(1)}/`
   const name = index.itemName[item]
-  return `${index.dirs[index.itemParent[item]]}/${index.names.slice(index.nameOff[name], index.nameOff[name + 1] - 1)}`.slice(
-    1,
-  )
+  const folderPath = index.dirs[index.itemParent[item]]
+  const fileName = index.names.slice(index.nameOff[name], index.nameOff[name + 1] - 1)
+  // The folder paths start with "/", which is dropped from the result.
+  return `${folderPath}/${fileName}`.slice(1)
 }
 
 /**
@@ -58,7 +59,8 @@ export function namesWithToken(index: Index, token: string) {
   const marks = new Uint8Array(tokOff.length ? index.nameOff.length - 1 : 0)
   for (let position = dict.indexOf(token); position >= 0; ) {
     const tokenId = entryAt(tokOff, position)
-    for (let j = postStart[tokenId]; j < postStart[tokenId + 1]; j++) marks[post[j]] = 1
+    for (let postIndex = postStart[tokenId]; postIndex < postStart[tokenId + 1]; postIndex++)
+      marks[post[postIndex]] = 1
     // Continue after this dictionary token: one match per token is enough.
     position = dict.indexOf(token, tokOff[tokenId + 1])
   }

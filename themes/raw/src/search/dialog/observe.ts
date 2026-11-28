@@ -147,7 +147,7 @@ export function dressRow(row: ResultPart, fadeIn?: boolean) {
       ? `${iconMarkup}<span class="result-path">${folderMarkup}<wbr>${nameMarkup}</span>`
       : state.pathView === 'grouped'
         ? iconMarkup + nameMarkup
-        : `${iconMarkup}${nameMarkup}<span class="result-folder">‎${folderMarkup}‎</span>`
+        : `${iconMarkup}${nameMarkup}<span class="result-folder">\u200e${folderMarkup}\u200e</span>`
 }
 
 /**
@@ -210,5 +210,5 @@ function matchRanges(path: string) {
         index = lowerPath.indexOf(term, index + term.length)
       )
         ranges.push([index, index + term.length])
-  return ranges.sort((a, b) => a[0] - b[0])
+  return ranges.sort((left, right) => left[0] - right[0])
 }

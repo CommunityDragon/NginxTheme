@@ -39,7 +39,9 @@ export const highlightHtml = (text: string, ranges: [number, number][]) => {
   let position = 0
   for (const [start, end] of ranges) {
     if (start < position) continue
-    html += `${escapeHtml(text.slice(position, start))}<mark>${escapeHtml(text.slice(start, end))}</mark>`
+    const textBefore = escapeHtml(text.slice(position, start))
+    const markedPart = escapeHtml(text.slice(start, end))
+    html += `${textBefore}<mark>${markedPart}</mark>`
     position = end
   }
   return html + escapeHtml(text.slice(position))

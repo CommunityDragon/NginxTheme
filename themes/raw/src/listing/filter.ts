@@ -33,19 +33,26 @@ export function initFilter() {
       let rowsChanged = false
       for (let i = 0; i < listingState.rows.length; i++) {
         const hide = !!filter && !rowNames[i].includes(filter)
-        if (listingState.rows[i].hidden !== hide)
-          (listingState.rows[i].hidden = hide), (rowsChanged = true)
+        if (listingState.rows[i].hidden !== hide) {
+          listingState.rows[i].hidden = hide
+          rowsChanged = true
+        }
         if (!hide) shownCount++
       }
       // The parent link is hidden for as long as a filter is active.
-      if (parentRow && parentRow.hidden !== !!filter)
-        (parentRow.hidden = !!filter), (rowsChanged = true)
+      if (parentRow && parentRow.hidden !== !!filter) {
+        parentRow.hidden = !!filter
+        rowsChanged = true
+      }
 
       // The tile that sets the grid's row height may have been filtered out.
       measureTileHeight()
       // The cached list of shown rows is out of date, and the rows near the view need marking
       // again.
-      if (rowsChanged) (listingState.shownRows = null), markRowsAfterLayout()
+      if (rowsChanged) {
+        listingState.shownRows = null
+        markRowsAfterLayout()
+      }
 
       noMatchesMessage.hidden = shownCount > 0 || !listingState.rows.length
       summaryElement.textContent = filter
@@ -59,7 +66,8 @@ export function initFilter() {
       // Clear the filter, and keep other Escape handlers from also reacting to this key press.
       event.stopPropagation()
       filterInput.value = ''
-      ;(filterInput.oninput as () => void)()
+      const applyFilter = filterInput.oninput as () => void
+      applyFilter()
     } else if (event.key === 'Escape') filterInput.blur()
     else if (event.key === 'Enter') {
       const firstShownRow = listingState.rows.find(row => !row.hidden)

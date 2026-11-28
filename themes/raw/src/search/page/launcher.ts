@@ -18,11 +18,17 @@ export function initSearchLoader(context: SearchContext, listingTable: HTMLTable
   let searchModule: Promise<typeof import('../dialog/search.ts')> | undefined
 
   /** Loads the search chunk and starts the search, the first time it is called. */
-  const loadSearch = () =>
-    (searchModule ||= import('../dialog/search.ts').then(loaded => (loaded.init(context), loaded)))
+  const loadSearch = () => {
+    searchModule ||= import('../dialog/search.ts').then(loaded => {
+      loaded.init(context)
+      return loaded
+    })
+    return searchModule
+  }
 
   // Browsers without requestIdleCallback load it in the next task instead (setTimeout).
-  ;(window.requestIdleCallback || setTimeout)(loadSearch)
+  const scheduleLoad = window.requestIdleCallback || setTimeout
+  scheduleLoad(loadSearch)
   for (const searchArea of [$('#hero-search'), $('#nav-search')]) {
     searchArea.addEventListener('pointerenter', loadSearch, { once: true })
     searchArea.addEventListener('focusin', loadSearch, { once: true })

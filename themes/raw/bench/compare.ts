@@ -116,9 +116,13 @@ function compare(older: SearchIndexModule, newer: SearchIndexModule, list: strin
   const data = new Uint8Array(readFileSync(list))
   // Prints how check `what` went; true when nothing differed.
   const report = (what: string, failures: string[]) => {
-    console.log(
-      `${listName}: ${what}${failures.length ? ` DIFFERS: ${failures.slice(0, 5).join('; ')}${failures.length > 5 ? ` (+${failures.length - 5})` : ''}` : ' ok'}`,
-    )
+    let outcome = ' ok'
+    if (failures.length) {
+      const shown = failures.slice(0, 5).join('; ')
+      const moreCount = failures.length > 5 ? ` (+${failures.length - 5})` : ''
+      outcome = ` DIFFERS: ${shown}${moreCount}`
+    }
+    console.log(`${listName}: ${what}${outcome}`)
     return !failures.length
   }
 

@@ -81,14 +81,15 @@ export function query(
     // Each folder's path relative to the patch, built on first use.
     const folderPrefix: string[] = []
     forEachInScope(item => {
-      if (
-        !expression.test(
-          item < folderCount
-            ? `${folderPaths[item].slice(1)}/`
-            : `${(folderPrefix[itemParent[item]] ??= folderPaths[itemParent[item]].slice(1))}/${nameText(itemName[item])}`,
-        )
-      )
-        return
+      let itemPath: string
+      if (item < folderCount) {
+        itemPath = `${folderPaths[item].slice(1)}/`
+      } else {
+        const parentPath = (folderPrefix[itemParent[item]] ??=
+          folderPaths[itemParent[item]].slice(1))
+        itemPath = `${parentPath}/${nameText(itemName[item])}`
+      }
+      if (!expression.test(itemPath)) return
       total++
       const bucket = buckets[item < folderCount ? 0 : 1]
       if (bucket.length < limit) bucket.push(item)
@@ -194,8 +195,8 @@ export function query(
       // Every item with the name counts. The folders come first, so once a file finds its bucket
       // full, so are the rest of the files.
       total += endEntry - firstEntry
-      for (let j = firstEntry; j < endEntry; j++) {
-        const item = nameItems[j]
+      for (let entry = firstEntry; entry < endEntry; entry++) {
+        const item = nameItems[entry]
         const bucket = buckets[tier * 2 + (item < folderCount ? 0 : 1)]
         if (bucket.length < limit) bucket.push(item)
         else if (item >= folderCount) break
@@ -203,8 +204,8 @@ export function query(
       return
     }
     let misses = -1 // nameMisses(name), worked out the first time it is needed
-    for (let j = firstEntry; j < endEntry; j++) {
-      const item = nameItems[j]
+    for (let entry = firstEntry; entry < endEntry; entry++) {
+      const item = nameItems[entry]
       const parent = itemParent[item]
       if (parent < firstFolder || parent >= endFolder) continue
       if (folderMisses?.[parent]) {
@@ -283,8 +284,8 @@ export function query(
       namesText.startsWith(nameTerm, nameOffsets[name])
     for (let tokenClass = 0; tokenClass < 3; tokenClass++) {
       for (const tokenId of tokenClasses[tokenClass]) {
-        for (let j = postStart[tokenId]; j < postStart[tokenId + 1]; j++) {
-          const name = post[j]
+        for (let postIndex = postStart[tokenId]; postIndex < postStart[tokenId + 1]; postIndex++) {
+          const name = post[postIndex]
           if (stamp[name] === generation) continue
           stamp[name] = generation
           if (!isPureToken) {

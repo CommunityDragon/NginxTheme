@@ -1,6 +1,6 @@
 // The boot script, inlined in <head> so it runs before the first paint. It puts on <html> every
 // class the first paint depends on (the theme, the page kind, the platform), so nothing flashes
-// or jumps once the page code runs. The classes: mac, dark, home, seen and edge.
+// or jumps once the page code runs. The classes: is-mac, dark, home, is-hero-seen and edge.
 const root = document.documentElement
 
 // The theme chosen with the theme button (nav/theme.ts): 'd' dark, 'l' light, unset to follow the

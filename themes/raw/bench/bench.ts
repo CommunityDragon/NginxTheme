@@ -21,14 +21,16 @@ const index = open(stored)
 const openMs = performance.now() - startTime
 
 // The stored size: the bytes of every typed array plus the length of every string.
-const storedBytes = Object.values(stored).reduce<number>(
-  (total, value) =>
-    total +
-    (typeof value === 'object' ? value.byteLength : typeof value === 'string' ? value.length : 0),
-  0,
-)
+const storedBytes = Object.values(stored).reduce<number>((total, value) => {
+  if (typeof value === 'object') return total + value.byteLength
+  if (typeof value === 'string') return total + value.length
+  return total
+}, 0)
+// The timings in whole milliseconds.
 console.log(
-  `build ${buildMs | 0} ms, open ${openMs | 0} ms, stored ${(storedBytes / 1e6).toFixed(1)} MB, items ${stored.itemParent.length}, names ${index.nameOff.length - 1}, tokens ${stored.tokOff.length - 1}`,
+  `build ${Math.trunc(buildMs)} ms, open ${Math.trunc(openMs)} ms, ` +
+    `stored ${(storedBytes / 1e6).toFixed(1)} MB, items ${stored.itemParent.length}, ` +
+    `names ${index.nameOff.length - 1}, tokens ${stored.tokOff.length - 1}`,
 )
 
 /**
@@ -45,10 +47,15 @@ function bench(
     const timedRuns = 5
     startTime = performance.now()
     let result = run(queryText, scope, regex)
-    for (let i = 1; i < timedRuns; i++) result = run(queryText, scope, regex)
+    for (let timedRun = 1; timedRun < timedRuns; timedRun++) result = run(queryText, scope, regex)
     const ms = (performance.now() - startTime) / timedRuns
+    const timeColumn = `${ms.toFixed(2).padStart(8)} ms`
+    const totalColumn = String(result.total).padStart(7)
+    const regexNote = regex ? ' (re)' : ''
+    const firstPaths = result.paths.slice(0, 3).join(' | ')
     console.log(
-      `${ms.toFixed(2).padStart(8)} ms  ${String(result.total).padStart(7)}  ${JSON.stringify(queryText)} ${scope}${regex ? ' (re)' : ''}  -> ${result.paths.slice(0, 3).join(' | ')}`,
+      `${timeColumn}  ${totalColumn}  ${JSON.stringify(queryText)} ${scope}${regexNote}` +
+        `  -> ${firstPaths}`,
     )
   }
 }

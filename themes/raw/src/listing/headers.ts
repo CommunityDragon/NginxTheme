@@ -21,22 +21,17 @@ export const updateHeaders = () => {
     const isSorted = headerCell.dataset.column === listingState.sortColumn
 
     // A click on the sorted column reverses it; a click on any other column starts ascending.
-    ;(headerCell.firstChild as Element).setAttribute(
-      'href',
-      `?C=${headerCell.dataset.column}&O=${isSorted && listingState.sortOrder === 'A' ? 'D' : 'A'}`,
-    )
+    const headerLink = headerCell.firstChild as Element
+    const isAscending = listingState.sortOrder === 'A'
+    const nextOrder = isSorted && isAscending ? 'D' : 'A'
+    headerLink.setAttribute('href', `?C=${headerCell.dataset.column}&O=${nextOrder}`)
 
     // The arrow lives in the link's trailing <span>.
-    headerCell.firstChild!.lastChild!.textContent = isSorted
-      ? listingState.sortOrder === 'A'
-        ? '↑'
-        : '↓'
-      : ''
-    if (isSorted)
-      headerCell.setAttribute(
-        'aria-sort',
-        listingState.sortOrder === 'A' ? 'ascending' : 'descending',
-      )
+    let arrow = ''
+    if (isSorted) arrow = isAscending ? '↑' : '↓'
+    headerLink.lastChild!.textContent = arrow
+
+    if (isSorted) headerCell.setAttribute('aria-sort', isAscending ? 'ascending' : 'descending')
     else headerCell.removeAttribute('aria-sort')
   }
 }

@@ -78,16 +78,22 @@ export function updateStatus() {
   const isBusy = isDownloading || isSweeping || state.drawnFraction < 1
 
   // How full the bar is, from 0 to 1. A download of unknown size shows a sliver (0.04).
-  const fraction = isDownloading
-    ? progress.totalBytes
+  let fraction: number
+  if (isDownloading) {
+    fraction = progress.totalBytes
       ? Math.max(0.04, progress.receivedBytes / progress.totalBytes)
       : 0.04
-    : isSweeping
-      ? 1
-      : state.drawnFraction
+  } else if (isSweeping) {
+    fraction = 1
+  } else {
+    fraction = state.drawnFraction
+  }
 
   // What the bar shows: the download, a sweep, or the drawing of the results.
-  const mode = isDownloading ? 'download' : isSweeping ? 'sweep' : isBusy ? 'draw' : ''
+  let mode = ''
+  if (isDownloading) mode = 'download'
+  else if (isSweeping) mode = 'sweep'
+  else if (isBusy) mode = 'draw'
 
   for (const bar of $$('.search-progress')) {
     if (isBusy && bar.dataset.mode !== mode) {
@@ -96,7 +102,7 @@ export function updateStatus() {
       // then turn the transition back on.
       bar.style.transition = 'none'
       bar.style.transform = `scaleX(${fraction})`
-      bar.offsetWidth
+      void bar.offsetWidth
       bar.style.transition = ''
     } else if (isBusy) bar.style.transform = `scaleX(${fraction})`
 
@@ -105,11 +111,13 @@ export function updateStatus() {
     bar.classList.toggle('is-sweeping', isSweeping)
   }
 
-  const statusText = isDownloading
-    ? `${toMegabytes(progress.receivedBytes)}${progress.totalBytes ? ` / ${toMegabytes(progress.totalBytes)}` : ''} MB`
-    : progress.phase === 'build'
-      ? 'Indexing…'
-      : ''
+  let statusText = ''
+  if (isDownloading) {
+    const totalPart = progress.totalBytes ? ` / ${toMegabytes(progress.totalBytes)}` : ''
+    statusText = `${toMegabytes(progress.receivedBytes)}${totalPart} MB`
+  } else if (progress.phase === 'build') {
+    statusText = 'Indexing…'
+  }
   for (const label of $$('.search-status')) {
     label.textContent = statusText
     label.title = isDownloading ? `Downloading the ${state.patch} file list, once per patch` : ''

@@ -58,7 +58,8 @@ export function initGamesMenu() {
     }))
 
   // Fetch when the browser is idle (a browser without requestIdleCallback uses a timeout)...
-  ;(window.requestIdleCallback || setTimeout)(loadVersions)
+  const scheduleLoad = window.requestIdleCallback || setTimeout
+  scheduleLoad(loadVersions)
   // ...or at once when a finger or pointer goes down on the buttons that open the menu.
   for (const button of document.querySelectorAll('#nav-games-button,#nav-projects-button'))
     button.addEventListener('pointerdown', loadVersions, { once: true, passive: true })

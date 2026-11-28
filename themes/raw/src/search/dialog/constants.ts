@@ -49,7 +49,12 @@ export const pickValid = <Value>(
 
 /** The icon on the Display button: three sliders. */
 export const SLIDERS_ICON =
-  '<svg viewBox="0 0 24 24"><path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>'
+  '<svg viewBox="0 0 24 24">' +
+  '<path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1"/>' +
+  '<circle cx="15" cy="6" r="2"/>' +
+  '<circle cx="9" cy="12" r="2"/>' +
+  '<circle cx="17" cy="18" r="2"/>' +
+  '</svg>'
 
 /** The icon on the close ("Back to folder") button: an X. */
 export const CLOSE_ICON = '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>'

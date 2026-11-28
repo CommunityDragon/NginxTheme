@@ -104,7 +104,12 @@ export function drawResults() {
         // "Grouped by folder": a heading with the folder (the patch name at the top level) and
         // how many of the results are directly in it.
         if (state.pathView === 'grouped') {
-          html += `<a class="result-group-heading" href="${folderHref}"><span>${folder ? folderHtml : escapeHtml(state.answer!.patch)}</span><small>${countFilesInFolder(folder, lineStart).toLocaleString()}</small></a>`
+          const headingName = folder ? folderHtml : escapeHtml(state.answer!.patch)
+          const fileCount = countFilesInFolder(folder, lineStart).toLocaleString()
+          html +=
+            `<a class="result-group-heading" href="${folderHref}">` +
+            `<span>${headingName}</span><small>${fileCount}</small>` +
+            '</a>'
           heightPx += 44
         }
       }
@@ -115,12 +120,16 @@ export function drawResults() {
       // One row per view: just the name ("Grouped by folder"), the whole path ("Full path"), or
       // the name with its folder dimmed on the right ("Name and folder"; the U+200E marks are
       // explained in observe.ts dressRow).
-      html +=
-        state.pathView === 'grouped'
-          ? `<a class="result-row" href="${url}"><span>${name}</span></a>`
-          : state.pathView === 'full'
-            ? `<a class="result-row" href="${url}"><span class="result-path">${folderHtml}<span>${name}</span></span></a>`
-            : `<a class="result-row" href="${url}"><span>${name}</span><span class="result-folder">‎${folderHtml}‎</span></a>`
+      const rowStart = `<a class="result-row" href="${url}">`
+      if (state.pathView === 'grouped') {
+        html += `${rowStart}<span>${name}</span></a>`
+      } else if (state.pathView === 'full') {
+        html += `${rowStart}<span class="result-path">${folderHtml}<span>${name}</span></span></a>`
+      } else {
+        html +=
+          `${rowStart}<span>${name}</span>` +
+          `<span class="result-folder">\u200e${folderHtml}\u200e</span></a>`
+      }
       heightPx += rowHeight
     }
 

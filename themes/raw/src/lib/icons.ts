@@ -25,11 +25,20 @@ const CODE_FILE =
 export function iconHtml(name: string, url: string, showFullSize?: boolean) {
   if (name.endsWith('/')) return '<i class="file-icon file-icon-folder"></i>'
 
-  if (THUMBNAIL_FILE.test(name))
-    return `<img class="file-icon" loading="lazy" decoding="async" alt="" src="/t${escapeHtml(url)}"${showFullSize ? ` data-full-src="${escapeHtml(url)}"` : ''}>`
+  if (THUMBNAIL_FILE.test(name)) {
+    const fullSizeAttribute = showFullSize ? ` data-full-src="${escapeHtml(url)}"` : ''
+    return (
+      '<img class="file-icon" loading="lazy" decoding="async" alt="" ' +
+      `src="/t${escapeHtml(url)}"${fullSizeAttribute}>`
+    )
+  }
 
   // Any other file: a mask icon whose class picks the glyph.
-  return `<i class="file-icon ${IMAGE_FILE.test(name) ? 'file-icon-image' : AUDIO_FILE.test(name) ? 'file-icon-audio' : CODE_FILE.test(name) ? 'file-icon-code' : 'file-icon-file'}"></i>`
+  let glyphClass = 'file-icon-file'
+  if (IMAGE_FILE.test(name)) glyphClass = 'file-icon-image'
+  else if (AUDIO_FILE.test(name)) glyphClass = 'file-icon-audio'
+  else if (CODE_FILE.test(name)) glyphClass = 'file-icon-code'
+  return `<i class="file-icon ${glyphClass}"></i>`
 }
 
 /**
@@ -51,7 +60,9 @@ export function nameHtml(name: string, highlights: [number, number][] = []) {
       const markStart = Math.max(highlightStart, position)
       const markEnd = Math.min(highlightEnd, to)
       if (markStart < markEnd) {
-        html += `${escapeHtml(name.slice(position, markStart))}<mark>${escapeHtml(name.slice(markStart, markEnd))}</mark>`
+        const textBefore = escapeHtml(name.slice(position, markStart))
+        const markedPart = escapeHtml(name.slice(markStart, markEnd))
+        html += `${textBefore}<mark>${markedPart}</mark>`
         position = markEnd
       }
     }
@@ -67,5 +78,13 @@ export function nameHtml(name: string, highlights: [number, number][] = []) {
   // visible, since numbered siblings usually differ only there (styles/listing/grid.css: #list td
   // a>.name-label).
   const tailStart = dotIndex > 9 ? dotIndex - 4 : dotIndex
-  return `<span class="name-label"><span class="name-base">${markedText(0, tailStart)}</span>${tailStart < dotIndex ? `<span class="name-tail">${markedText(tailStart, dotIndex)}</span>` : ''}<span class="name-ext">${markedText(dotIndex, name.length)}</span></span>`
+  const tailHtml =
+    tailStart < dotIndex ? `<span class="name-tail">${markedText(tailStart, dotIndex)}</span>` : ''
+  return (
+    '<span class="name-label">' +
+    `<span class="name-base">${markedText(0, tailStart)}</span>` +
+    tailHtml +
+    `<span class="name-ext">${markedText(dotIndex, name.length)}</span>` +
+    '</span>'
+  )
 }

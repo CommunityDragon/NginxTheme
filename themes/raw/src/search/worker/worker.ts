@@ -34,7 +34,7 @@ async function saveIndex(patch: string, stored: Built, etag: string) {
   meta[patch] = { v: FORMAT, etag, checked: Date.now(), used: Date.now() }
   const evicted = Object.keys(meta)
     .filter(other => other !== patch)
-    .sort((a, b) => meta[b].used - meta[a].used)
+    .sort((left, right) => meta[right].used - meta[left].used)
     .slice(STORED_PATCH_LIMIT - 1)
   for (let tries = 0; tries < 2; tries++) {
     try {
@@ -66,10 +66,10 @@ async function downloadIndex(patch: string) {
   // The body is compressed in transit, so Content-Length is not the size that arrives. nginx's
   // weak ETag is "<mtime hex>-<size hex>", which carries the real size; failing that,
   // Content-Length is used when the body is not compressed, else the size is unknown (0).
-  const totalBytes =
-    parseInt(/-([0-9a-f]+)"$/.exec(etag)?.[1] as string, 16) ||
-    (!response.headers.get('content-encoding') && +response.headers.get('content-length')!) || // +null is 0
-    0
+  const sizeFromEtag = parseInt(/-([0-9a-f]+)"$/.exec(etag)?.[1] as string, 16)
+  const isCompressed = !!response.headers.get('content-encoding')
+  const contentLength = +response.headers.get('content-length')! // +null is 0
+  const totalBytes = sizeFromEtag || (!isCompressed && contentLength) || 0
 
   const indexBuilder = builder()
   const reader = response.body!.getReader()

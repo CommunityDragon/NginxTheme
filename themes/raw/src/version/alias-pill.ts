@@ -20,7 +20,9 @@ export function initAliasPill(refit: (force?: boolean) => void) {
 
       // The version to show: the new one; with none, nothing (the room is given up) or what is
       // already there.
-      const version = meta ? shortVersion(meta.v) : holdsRoom ? '' : pill.textContent
+      let version: string | null
+      if (meta) version = shortVersion(meta.v)
+      else version = holdsRoom ? '' : pill.textContent
       if (version === pill.textContent && !holdsRoom) return
 
       pill.textContent = version

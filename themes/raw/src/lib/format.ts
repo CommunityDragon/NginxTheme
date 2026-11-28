@@ -24,7 +24,10 @@ export const parseSize = (sizeText: string) => {
 export const formatSize = (bytes: number) => {
   const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB']
   let unitIndex = 0
-  while (bytes >= 1024 && unitIndex < 4) (bytes /= 1024), unitIndex++
+  while (bytes >= 1024 && unitIndex < 4) {
+    bytes /= 1024
+    unitIndex++
+  }
   return unitIndex ? `${bytes.toFixed(1)} ${units[unitIndex]}` : `${bytes} B`
 }
 

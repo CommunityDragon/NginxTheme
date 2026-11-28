@@ -61,7 +61,9 @@ export function initNames() {
   const measuringBox = document.createElement('div')
   measuringBox.setAttribute('aria-hidden', 'true')
   measuringBox.style.cssText =
-    'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;contain:strict;pointer-events:none;white-space:pre;display:flex;flex-direction:column;align-items:flex-start'
+    'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;' +
+    'contain:strict;pointer-events:none;white-space:pre;' +
+    'display:flex;flex-direction:column;align-items:flex-start'
 
   /**
    * Measures texts in the font of a first part. Takes a list of texts for each name and gives the
@@ -161,7 +163,8 @@ export function initNames() {
 
       // The width of what shows, with 0.25 px so that the last character is not clipped by
       // rounding.
-      firstPart.style.maxWidth = `${(fitCount && widthsOfStarts[fitCount - 1]) + ellipsisWidth + 0.25}px`
+      const shownWidth = fitCount ? widthsOfStarts[fitCount - 1] : 0
+      firstPart.style.maxWidth = `${shownWidth + ellipsisWidth + 0.25}px`
     })
   })
 

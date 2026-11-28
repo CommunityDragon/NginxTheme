@@ -54,8 +54,9 @@ export function initSeo(count: number) {
   // The patch being browsed ("latest", "pbe" or a version), or '' for a folder outside the patches.
   const patch = isPatchName(pagePatch) ? pagePatch : ''
   // How the patch reads in a sentence: "PBE", "latest" or "patch 14.10".
-  const channelName =
-    patch === 'pbe' ? 'PBE' : patch === 'latest' ? 'latest' : patch && `patch ${patch}`
+  let channelName = patch && `patch ${patch}`
+  if (patch === 'pbe') channelName = 'PBE'
+  else if (patch === 'latest') channelName = 'latest'
   // the folders below the patch
   const subfolders = folderNames.slice(patch ? 1 : 0)
 
@@ -76,19 +77,20 @@ export function initSeo(count: number) {
       )
     } else {
       document.title = `${subfolders[subfolders.length - 1]}${patchSuffix} - RAW - CommunityDragon`
+      const channelSuffix = patch ? ` (${channelName})` : ''
       setMeta(
         'description',
-        `${subfolders.join('/')}/ in League of Legends${patch ? ` (${channelName})` : ''}: ${countText}${DESCRIPTION_END}`,
+        `${subfolders.join('/')}/ in League of Legends${channelSuffix}: ` +
+          `${countText}${DESCRIPTION_END}`,
       )
     }
   }
 
   // One URL per folder: the sort links (?C=N&O=A) are display state, not other pages.
-  ensureHeadElement(
-    'link',
-    'link[rel=canonical]',
-    link => ((link.rel = 'canonical'), (link.href = ORIGIN + pagePath)),
-  )
+  ensureHeadElement('link', 'link[rel=canonical]', link => {
+    link.rel = 'canonical'
+    link.href = ORIGIN + pagePath
+  })
 
   // Inside the numbered patches every folder repeats latest's tree: let crawlers follow the links
   // there, but index only latest and pbe.

@@ -74,7 +74,8 @@ export function initMenus() {
       menu.style.setProperty('--slide-from', movingRight ? '50%' : '-50%')
       previousMenu.style.setProperty('--slide-from', movingRight ? '-50%' : '50%')
       menu.classList.add('is-menu-slide-in')
-      void panel.offsetWidth // force a layout, so the slide starts from the is-menu-slide-in position
+      // Force a layout, so the slide starts from the is-menu-slide-in position.
+      void panel.offsetWidth
       positionPanel(index)
       menu.classList.remove('is-menu-slide-in')
       previousMenu.classList.add('is-menu-slide-out')

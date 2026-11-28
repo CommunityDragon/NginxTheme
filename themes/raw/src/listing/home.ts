@@ -51,7 +51,8 @@ export function initHome(h1: HTMLElement) {
   for (const row of listingState.rows)
     rowNames.push(row.cells[0].firstChild.textContent.toLowerCase())
   listingState.table.classList.add('home-tiles')
-  h1.innerHTML = `<span class="crumbs-segment">${season + 2010}</span><small>Season ${season}</small>`
+  h1.innerHTML =
+    `<span class="crumbs-segment">${season + 2010}</span>` + `<small>Season ${season}</small>`
 
   // The cards for latest (shown as "Live") and PBE, when the listing has them. A card is a link
   // with its name and an arrow, and two lines (the version and when it was updated) that are
@@ -61,10 +62,22 @@ export function initHome(h1: HTMLElement) {
   cards.id = 'home-channels'
   cards.innerHTML = ['latest', 'pbe']
     .filter(patch => rowByName.has(patch))
-    .map(
-      patch =>
-        `<a class="home-channel-card${patch === 'pbe' ? ' is-pbe' : ''}" href="/${patch}/"><span class="home-card-title"><i class="channel-dot${patch === 'pbe' ? ' is-pbe' : ''}"></i><b>${patch === 'latest' ? 'Live' : 'PBE'}</b><span>${patch}</span>${arrowIcon}</span><span class="home-card-version">&nbsp;</span><span class="home-card-meta">&nbsp;</span></a>`,
-    )
+    .map(patch => {
+      const pbeClass = patch === 'pbe' ? ' is-pbe' : ''
+      const label = patch === 'latest' ? 'Live' : 'PBE'
+      return (
+        `<a class="home-channel-card${pbeClass}" href="/${patch}/">` +
+        '<span class="home-card-title">' +
+        `<i class="channel-dot${pbeClass}"></i>` +
+        `<b>${label}</b>` +
+        `<span>${patch}</span>` +
+        arrowIcon +
+        '</span>' +
+        '<span class="home-card-version">&nbsp;</span>' +
+        '<span class="home-card-meta">&nbsp;</span>' +
+        '</a>'
+      )
+    })
     .join('')
   $('#listing-card').before(cards)
 
@@ -77,20 +90,25 @@ export function initHome(h1: HTMLElement) {
       const [, version, build, branch] =
         /^(\d+\.\d+)\.(\d+)\+branch\.([^.+]+)/.exec(meta.v) ||
         ([undefined, shortVersion(meta.v)] as string[])
-      card.children[1].innerHTML = `${escapeHtml(version)}${build ? `<small>.${build}</small>` : ''}`
-      card.children[2].innerHTML =
-        [meta.t && `Updated ${timeAgo(meta.t)}`, branch && `<code>${escapeHtml(branch)}</code>`]
-          .filter(Boolean)
-          .join(' · ') || '&nbsp;'
+      const buildHtml = build ? `<small>.${build}</small>` : ''
+      card.children[1].innerHTML = `${escapeHtml(version)}${buildHtml}`
+
+      // The second line holds whichever of "Updated …" and the branch are known.
+      const metaParts: string[] = []
+      if (meta.t) metaParts.push(`Updated ${timeAgo(meta.t)}`)
+      if (branch) metaParts.push(`<code>${escapeHtml(branch)}</code>`)
+      card.children[2].innerHTML = metaParts.join(' · ') || '&nbsp;'
     })
   }
 
   // The earlier seasons, each a collapsible entry: the patches of every other season, by major
   // version. versionPatches is newest first, so each season's list is too.
   const patchesBySeason = new Map<number, string[]>()
-  for (const patch of versionPatches)
-    if (parseInt(patch) !== season)
-      patchesBySeason.set(parseInt(patch), [...(patchesBySeason.get(parseInt(patch)) || []), patch])
+  for (const patch of versionPatches) {
+    const patchSeason = parseInt(patch)
+    if (patchSeason === season) continue
+    patchesBySeason.set(patchSeason, [...(patchesBySeason.get(patchSeason) || []), patch])
+  }
   const chevronIcon = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
   const earlierSeasons = document.createElement('section')
   earlierSeasons.id = 'home-earlier-seasons'
@@ -99,10 +117,22 @@ export function initHome(h1: HTMLElement) {
   earlierSeasons.innerHTML =
     '<h3>Earlier seasons</h3><ol class="home-timeline">' +
     [...patchesBySeason]
-      .map(
-        ([earlierSeason, patches]) =>
-          `<li><details><summary><b>${earlierSeason + 2010}</b><span class="home-season-name">Season ${earlierSeason}</span><span class="home-season-range">${patches.at(-1)} – ${patches[0]}</span><span class="home-season-count">${patches.length} patches</span>${chevronIcon}</summary><div class="home-patch-grid">${patches.map((patch, index) => `<a href="${patch}/" style="--patch-index:${index}">${patch}</a>`).join('')}</div></details></li>`,
-      )
+      .map(([earlierSeason, patches]) => {
+        const patchLinks = patches
+          .map((patch, index) => `<a href="${patch}/" style="--patch-index:${index}">${patch}</a>`)
+          .join('')
+        return (
+          '<li><details><summary>' +
+          `<b>${earlierSeason + 2010}</b>` +
+          `<span class="home-season-name">Season ${earlierSeason}</span>` +
+          `<span class="home-season-range">${patches.at(-1)} – ${patches[0]}</span>` +
+          `<span class="home-season-count">${patches.length} patches</span>` +
+          chevronIcon +
+          '</summary>' +
+          `<div class="home-patch-grid">${patchLinks}</div>` +
+          '</details></li>'
+        )
+      })
       .join('') +
     '</ol>'
   $('#listing-card').after(earlierSeasons)

@@ -14,8 +14,11 @@ import type { Key, Row, SortColumn, SortOrder } from './types.ts'
 export let sortKeys: Map<Row, Key>
 
 /** Three-way comparison for a sort: negative, zero or positive. Works for strings and numbers. */
-const compareValues = (left: string | number, right: string | number) =>
-  left < right ? -1 : left > right ? 1 : 0
+const compareValues = (left: string | number, right: string | number) => {
+  if (left < right) return -1
+  if (left > right) return 1
+  return 0
+}
 
 /**
  * Puts listingState.rows in that order, reordering rowNames with them and moving the rows in the
@@ -61,16 +64,18 @@ export const arrangeRows = (column: SortColumn, order: SortOrder) => {
   const sortedIndexes = rowKeys
     .map((_, index) => index)
     .sort(
-      (a, b) =>
-        rowKeys[b][0] - rowKeys[a][0] ||
-        compareValues(rowKeys[a][keyIndex], rowKeys[b][keyIndex]) * direction ||
-        compareValues(rowKeys[a][1], rowKeys[b][1]),
+      (leftIndex, rightIndex) =>
+        rowKeys[rightIndex][0] - rowKeys[leftIndex][0] ||
+        compareValues(rowKeys[leftIndex][keyIndex], rowKeys[rightIndex][keyIndex]) * direction ||
+        compareValues(rowKeys[leftIndex][1], rowKeys[rightIndex][1]),
     )
 
   // Apply the new order to the rows and to the names that go with them.
   const previousNames = rowNames.slice()
   listingState.rows = sortedIndexes.map(index => listingState.rows[index])
-  sortedIndexes.forEach((oldIndex, newIndex) => (rowNames[newIndex] = previousNames[oldIndex]))
+  sortedIndexes.forEach((oldIndex, newIndex) => {
+    rowNames[newIndex] = previousNames[oldIndex]
+  })
 
   // Appending the rows to a fragment and then to the body moves them in one go.
   const fragment = document.createDocumentFragment()

@@ -11,7 +11,8 @@ export function initAds() {
     script.async = true
     script.crossOrigin = 'anonymous'
     script.src =
-      'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9244612115606151'
+      'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js' +
+      '?client=ca-pub-9244612115606151'
     document.head.append(script)
   }
 
@@ -24,9 +25,9 @@ export function initAds() {
   const startWhenIdle = () => {
     // Not every browser has requestIdleCallback; without it the script loads right away.
     for (const eventName of activityEvents) removeEventListener(eventName, onActivity, true)
-    ;(window.requestIdleCallback as typeof requestIdleCallback | undefined)
-      ? requestIdleCallback(loadAdScript, { timeout: 2000 })
-      : loadAdScript()
+    const idleCallback = window.requestIdleCallback as typeof requestIdleCallback | undefined
+    if (idleCallback) requestIdleCallback(loadAdScript, { timeout: 2000 })
+    else loadAdScript()
   }
 
   /** Any activity starts the 2.5 s pause over. */

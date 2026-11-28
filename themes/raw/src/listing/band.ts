@@ -44,12 +44,11 @@ export const markRowsNearView = () => {
   }
 
   // From there, take rows until one starts more than one screen below the bottom of the view.
-  for (
-    let i = low;
-    i < shownRows.length && shownRows[i].getBoundingClientRect().top < 2 * viewportHeight;
-    i++
-  )
-    rowsNowNear.add(shownRows[i])
+  for (let rowIndex = low; rowIndex < shownRows.length; rowIndex++) {
+    const row = shownRows[rowIndex]
+    if (row.getBoundingClientRect().top >= 2 * viewportHeight) break
+    rowsNowNear.add(row)
+  }
 
   for (const row of rowsNearView) if (!rowsNowNear.has(row)) row.classList.remove('is-near-view')
   for (const row of rowsNowNear) if (!rowsNearView.has(row)) row.classList.add('is-near-view')
@@ -60,8 +59,9 @@ export const markRowsNearView = () => {
  * Asks for the rows to be marked again once the page has been laid out after a change, before it
  * is painted. It resizes the marker, which makes its ResizeObserver (see initBand) run then.
  */
-export const markRowsAfterLayout = () =>
-  (layoutMarker.style.width = layoutMarker.style.width === '1px' ? '2px' : '1px')
+export const markRowsAfterLayout = () => {
+  layoutMarker.style.width = layoutMarker.style.width === '1px' ? '2px' : '1px'
+}
 
 /** Places the marker and marks the rows on scroll and resize. */
 export function initBand() {

@@ -53,7 +53,8 @@ export function initPhoneSheet() {
     const makeSection = (title: string, className: string, items: Node[]) => {
       const section = document.createElement('section')
       section.innerHTML = `<h3>${title}</h3><div class="${className}"></div>`
-      ;(section.lastChild as Element).append(...items)
+      const itemsContainer = section.lastChild as Element
+      itemsContainer.append(...items)
       return section
     }
 
@@ -62,12 +63,25 @@ export function initPhoneSheet() {
     const supportLink = communityLinks.pop() as HTMLAnchorElement
     // "This page": the copy-URL and JSON actions, with the icons of the desktop's buttons.
     const pageActions = document.createElement('div')
-    pageActions.innerHTML = `<button type="button" class="phone-menu-copy-url">${$('#listing-copy-url svg').outerHTML}<span>Copy URL</span></button><a href="/json${location.pathname}">${$('#listing-json-link svg').outerHTML}<span>Open as JSON</span></a>`
+    const copyUrlIcon = $('#listing-copy-url svg').outerHTML
+    const jsonLinkIcon = $('#listing-json-link svg').outerHTML
+    pageActions.innerHTML =
+      '<button type="button" class="phone-menu-copy-url">' +
+      `${copyUrlIcon}<span>Copy URL</span>` +
+      '</button>' +
+      `<a href="/json${location.pathname}">${jsonLinkIcon}<span>Open as JSON</span></a>`
     const footer = document.createElement('div')
     footer.className = 'phone-menu-footer'
+    const sunIcon = $('#nav-theme-toggle .theme-icon-sun').outerHTML
+    const moonIcon = $('#nav-theme-toggle .theme-icon-moon').outerHTML
+    const supportIcon = supportLink.querySelector('svg')!.outerHTML
     footer.innerHTML =
-      `<div class="phone-menu-theme" role="group" aria-label="Theme"><button type="button" data-theme="light">${$('#nav-theme-toggle .theme-icon-sun').outerHTML}Light</button><button type="button" data-theme="dark">${$('#nav-theme-toggle .theme-icon-moon').outerHTML}Dark</button></div>` +
-      `<a class="support-button" href="${supportLink.href}" target="_blank" rel="noopener">${supportLink.querySelector('svg')!.outerHTML}Support us</a>`
+      '<div class="phone-menu-theme" role="group" aria-label="Theme">' +
+      `<button type="button" data-theme="light">${sunIcon}Light</button>` +
+      `<button type="button" data-theme="dark">${moonIcon}Dark</button>` +
+      '</div>' +
+      `<a class="support-button" href="${supportLink.href}" target="_blank" rel="noopener">` +
+      `${supportIcon}Support us</a>`
 
     // Search sits first: the phone nav has no search button of its own (the bar never reshuffles).
     // It closes the sheet and focuses the search inside this same tap, so iOS raises the keyboard.
@@ -92,7 +106,8 @@ export function initPhoneSheet() {
       footer,
     )
     sheet.append(sheetInner)
-    ;(navBar.closest('#nav-edge-sticky') || navBar).after(sheet)
+    const sheetAnchor = navBar.closest('#nav-edge-sticky') || navBar
+    sheetAnchor.after(sheet)
     // The clones would duplicate the desktop menus' ids.
     for (const element of sheet.querySelectorAll('[id]')) element.removeAttribute('id')
 
@@ -113,29 +128,36 @@ export function initPhoneSheet() {
       const placeholderMatch = /^(Search in )(.+)$/.exec(
         $<HTMLInputElement>('#hero-search-input').placeholder,
       )
-      ;(searchRow.lastChild as Element).innerHTML = placeholderMatch
-        ? `${placeholderMatch[1]}<b>${escapeHtml(placeholderMatch[2])}</b>`
-        : escapeHtml($<HTMLInputElement>('#hero-search-input').placeholder || 'Search')
+      const searchLabel = searchRow.lastChild as Element
+      if (placeholderMatch) {
+        searchLabel.innerHTML = `${placeholderMatch[1]}<b>${escapeHtml(placeholderMatch[2])}</b>`
+      } else {
+        const placeholder = $<HTMLInputElement>('#hero-search-input').placeholder
+        searchLabel.innerHTML = escapeHtml(placeholder || 'Search')
+      }
     }
 
     sheet.querySelector<HTMLElement>('.phone-menu-theme')!.onclick = event => {
       const button = (event.target as Element).closest('button')
-      if (button && button.getAttribute('aria-pressed') === 'false')
-        setTheme(button.dataset.theme === 'dark'), markTheme()
+      if (button && button.getAttribute('aria-pressed') === 'false') {
+        setTheme(button.dataset.theme === 'dark')
+        markTheme()
+      }
     }
 
     const copyButton = sheet.querySelector<HTMLElement>('.phone-menu-copy-url')!
     copyButton.onclick = () =>
       navigator.clipboard.writeText(location.href).then(() => {
         copyButton.lastChild!.textContent = 'Copied'
-        setTimeout(() => (copyButton.lastChild!.textContent = 'Copy URL'), 1500)
+        setTimeout(() => {
+          copyButton.lastChild!.textContent = 'Copy URL'
+        }, 1500)
       })
 
     // Following a link closes the sheet.
-    sheet.addEventListener(
-      'click',
-      event => (event.target as Element).closest('a[href]') && toggleMenuSheet(false),
-    )
+    sheet.addEventListener('click', event => {
+      if ((event.target as Element).closest('a[href]')) toggleMenuSheet(false)
+    })
     // Tab keeps the focus inside the sheet and its button, wrapping around at either end.
     sheet.addEventListener('keydown', event => {
       if (event.key !== 'Tab') return
@@ -162,7 +184,8 @@ export function initPhoneSheet() {
     if (open) {
       $('#nav-search').classList.remove('is-open')
       closeDropdowns()
-      ;(document.activeElement as HTMLElement | null)?.blur?.()
+      const focusedElement = document.activeElement as HTMLElement | null
+      focusedElement?.blur?.()
       refreshSheet()
       sheet.hidden = false
       sheet.scrollTop = 0
@@ -176,7 +199,12 @@ export function initPhoneSheet() {
         requestAnimationFrame(() =>
           requestAnimationFrame(() => rootElement.classList.remove('is-phone-menu-instant-close')),
         )
-      } else hideTimer = setTimeout(() => (sheet.hidden = true), 250) // after the fade-out
+      } else {
+        // Hide the sheet after the fade-out.
+        hideTimer = setTimeout(() => {
+          sheet.hidden = true
+        }, 250)
+      }
       rootElement.classList.remove('is-phone-menu-open')
       if (fromKeyboard) menuButton.focus()
     }
@@ -184,24 +212,22 @@ export function initPhoneSheet() {
   }
 
   // Only the phone's icon-only button needs a name of its own; on desktop it reads "Projects".
-  const updateButtonName = () =>
-    phoneLayout.matches
-      ? menuButton.setAttribute(
-          'aria-label',
-          rootElement.classList.contains('is-phone-menu-open') ? 'Close menu' : 'Menu',
-        )
-      : menuButton.removeAttribute('aria-label')
+  const updateButtonName = () => {
+    if (phoneLayout.matches) {
+      const isOpen = rootElement.classList.contains('is-phone-menu-open')
+      menuButton.setAttribute('aria-label', isOpen ? 'Close menu' : 'Menu')
+    } else {
+      menuButton.removeAttribute('aria-label')
+    }
+  }
   updateButtonName()
-  addEventListener(
-    'keydown',
-    event =>
-      event.key === 'Escape' &&
-      rootElement.classList.contains('is-phone-menu-open') &&
-      toggleMenuSheet(false, true),
-  )
+  addEventListener('keydown', event => {
+    if (event.key === 'Escape' && rootElement.classList.contains('is-phone-menu-open'))
+      toggleMenuSheet(false, true)
+  })
   // Leaving the phone layout closes the sheet.
   phoneLayout.addEventListener('change', () => {
-    phoneLayout.matches || toggleMenuSheet(false)
+    if (!phoneLayout.matches) toggleMenuSheet(false)
     updateButtonName()
   })
 }

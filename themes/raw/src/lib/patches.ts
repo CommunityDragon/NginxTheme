@@ -12,15 +12,19 @@ export const isPatchName = (folderName: string) => /^(latest|pbe|\d+\.\d+)$/.tes
 /** Sorts patch names in place: "latest", then "pbe", then version numbers newest first. */
 export function sortPatches(patches: string[]) {
   // The two aliases sort before every version; versions all share rank 0.
-  const aliasRank = (patch: string) => (patch === 'latest' ? -2 : patch === 'pbe' ? -1 : 0)
+  const aliasRank = (patch: string) => {
+    if (patch === 'latest') return -2
+    if (patch === 'pbe') return -1
+    return 0
+  }
   // "14.12" -> [14, 12], so versions compare as numbers, not text.
   const versionParts = (patch: string) => patch.split('.').map(Number)
 
-  return patches.sort((a, b) => {
-    const rankDifference = aliasRank(a) - aliasRank(b)
-    if (rankDifference || aliasRank(a)) return rankDifference
-    const [versionA, versionB] = [versionParts(a), versionParts(b)]
-    return versionB[0] - versionA[0] || versionB[1] - versionA[1]
+  return patches.sort((left, right) => {
+    const rankDifference = aliasRank(left) - aliasRank(right)
+    if (rankDifference || aliasRank(left)) return rankDifference
+    const [leftVersion, rightVersion] = [versionParts(left), versionParts(right)]
+    return rightVersion[0] - leftVersion[0] || rightVersion[1] - leftVersion[1]
   })
 }
 

@@ -26,23 +26,32 @@ export function showAnswer(answer: SearchAnswer) {
     // One message on the card. The header says the same, for screen readers only. In a folder,
     // the message offers to search the whole patch instead.
     showResultsHeader(`No files in ${scopeHtml} match “${escapeHtml(state.answer.query)}”`, 'none')
+    const wrappableScope = scopeHtml.replace(/\//g, '/<wbr>')
+    const searchWholePatchButton =
+      '<button type="button" class="secondary-button results-search-global">' +
+      'Search the whole patch' +
+      '</button>'
     showEmptyMessage(
-      `Nothing in <b>${scopeHtml.replace(/\//g, '/<wbr>')}</b> matches <code>${escapeHtml(state.answer.query)}</code>.`,
-      isFolderScope()
-        ? '<button type="button" class="secondary-button results-search-global">Search the whole patch</button>'
-        : '',
+      `Nothing in <b>${wrappableScope}</b> matches <code>${escapeHtml(state.answer.query)}</code>.`,
+      isFolderScope() ? searchWholePatchButton : '',
     )
   } else {
     // The result limit kept some matches out: say so, and offer "Show all". For a regex the worker
     // stops counting at the limit (answer.capped), so the total gets a "+" and the button can't
     // name a number.
     const hasMore = answer.capped || answer.total > answer.pathCount
-    const capNote = hasMore
-      ? ` · showing the first ${answer.pathCount.toLocaleString()} <button type="button" class="results-show-all">Show all${answer.capped ? '' : ` ${totalText}`}</button>`
-      : ''
+    let capNote = ''
+    if (hasMore) {
+      const showAllLabel = `Show all${answer.capped ? '' : ` ${totalText}`}`
+      capNote =
+        ` · showing the first ${answer.pathCount.toLocaleString()} ` +
+        `<button type="button" class="results-show-all">${showAllLabel}</button>`
+    }
     // <wbr> after each "/" lets a long folder path wrap.
+    const countText = `${totalText}${answer.capped ? '+' : ''}`
+    const fileWord = answer.total === 1 ? 'file' : 'files'
     showResultsHeader(
-      `<b>${totalText}${answer.capped ? '+' : ''}</b> file${answer.total === 1 ? '' : 's'} in <b>${scopeHtml.replace(/\//g, '/<wbr>')}</b>${capNote}`,
+      `<b>${countText}</b> ${fileWord} in <b>${scopeHtml.replace(/\//g, '/<wbr>')}</b>${capNote}`,
     )
     drawResults()
   }
@@ -55,13 +64,14 @@ export function showAnswer(answer: SearchAnswer) {
   if (state.refocusOnAnswer) {
     state.refocusOnAnswer = false
     const focused = document.activeElement
-    if (!focused || focused === document.body || !focused.isConnected)
-      (
+    if (!focused || focused === document.body || !focused.isConnected) {
+      const refocusTarget =
         resultsCard.querySelector<HTMLElement>(
-          '.results-header .results-show-all,.result-list .results-search-global,.result-list .result-row',
+          '.results-header .results-show-all,' +
+            '.result-list .results-search-global,' +
+            '.result-list .result-row',
         ) || activeInput()
-      ).focus({
-        preventScroll: true,
-      })
+      refocusTarget.focus({ preventScroll: true })
+    }
   }
 }

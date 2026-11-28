@@ -72,6 +72,8 @@ export function moveSlidingHighlights() {
 
 /** Puts the scope in both fields' placeholders: "Search in <folder>" or "Search in <patch>". */
 function updatePlaceholders() {
-  heroInput.placeholder =
-    navInput.placeholder = `Search in ${isFolderScope() ? searchContext.dir.split('/').pop() : state.patch}`
+  const scopeName = isFolderScope() ? searchContext.dir.split('/').pop() : state.patch
+  const placeholder = `Search in ${scopeName}`
+  heroInput.placeholder = placeholder
+  navInput.placeholder = placeholder
 }
