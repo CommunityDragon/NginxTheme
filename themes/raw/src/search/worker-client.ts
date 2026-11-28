@@ -44,7 +44,7 @@ export function run(wait = S.regex ? 300 : 120) {
     S.seq++
     S.sent = ask()
     const n = S.all === key() ? 0 : S.limit
-    worker.postMessage({ t: 'q', path: true, id: S.seq, patch: S.patch, q: text(), scope: local() ? `/${ctx.dir}` : '', regex: S.regex, limit: n || Infinity } satisfies ToWorker)
+    worker.postMessage({ t: 'q', id: S.seq, patch: S.patch, q: text(), scope: local() ? `/${ctx.dir}` : '', regex: S.regex, limit: n || Infinity } satisfies ToWorker)
     S.pend = true
     // the folder, or the results there are, stays; it dims if the answer takes a moment
     main.classList.add('wait')

@@ -10,7 +10,7 @@
 // (streamed, ~1-5 s). A cached index is served immediately; at most once an
 // hour a HEAD request checks the ETag and rebuilds in the background if the
 // patch changed.
-import { builder, FORMAT, open, pathQuery, query } from '../search-index/index.ts'
+import { builder, FORMAT, open, pathQuery } from '../search-index/index.ts'
 import { get, idb, meta } from './store.ts'
 import type { Built, Index, PathQueryResult, QueryResult } from '../shared/index-format.ts'
 import type { FromWorker, ToWorker } from '../shared/worker-protocol.ts'
@@ -144,16 +144,15 @@ function run() {
   const err = failed.get(m.patch)
   if (!ix && !err) return void load(m.patch)
   next = null
-  let r: (QueryResult | PathQueryResult) & { n?: number }
+  let r: QueryResult | PathQueryResult
   try {
     if (err) throw new Error(err)
-    r = (m.path ? pathQuery : query)(ix!, m.q, m.scope, m.limit, m.regex)
+    r = pathQuery(ix!, m.q, m.scope, m.limit, m.regex)
   } catch (err) {
     r = { total: 0, res: [], ms: 0, err: (err as Error).message }
   }
   // One string clones far faster than hundreds of thousands of small ones.
-  if (m.path) (r.n = r.res.length), ((r as { res: unknown }).res = r.res.join('\n'))
-  post({ t: 'r', id: m.id, ...r } as unknown as FromWorker)
+  post({ t: 'r', id: m.id, ...r, res: r.res.join('\n'), n: r.res.length })
 }
 
 // biome-ignore lint/suspicious/noGlobalAssign: the worker's message handler

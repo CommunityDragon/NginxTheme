@@ -4,7 +4,7 @@ export type ToWorker =
   /** start loading the patch's index before the first query */
   | { t: 'load'; patch: string }
   /** a query; only the newest one runs. scope: a folder inside the patch ('/game'), '' for all of it */
-  | { t: 'q'; path: true; id: number; patch: string; q: string; scope: string; regex: boolean; limit: number }
+  | { t: 'q'; id: number; patch: string; q: string; scope: string; regex: boolean; limit: number }
 
 export type FromWorker =
   /** the index is downloading: bytes so far, and the size if the server tells it (else 0) */
