@@ -1,15 +1,20 @@
-// The listing: the table fancyindex writes (#list), enhanced in place. Sortable headers, the
-// folder's summary (#ct), the home page's cards, tiles and timeline, row icons, thumbnails and
-// relative dates (in chunks, so a folder of 10k entries does not block), names cut to fit, list or
-// grid view, the filter and the sort.
-import { esc, icon, label, THUMB } from '../lib/icons.ts'
+// The listing: the table fancyindex writes (#list), enhanced in place. initListing sets it up in
+// this order: the sortable headers (headers.ts), the read of the rows (read.ts), the home page's
+// cards, tiles and timeline (home.ts), the summary and the parent link (read.ts), the order nginx
+// gave (arrange.ts), then, below, row icons, thumbnails and relative dates (in chunks, so a folder
+// of 10k entries does not block), names cut to fit, list or grid view, the filter and the sort.
+// What more than one of them changes is in state.ts (L).
+import { icon, label, THUMB } from '../lib/icons.ts'
 import { $ } from '../lib/dom.ts'
 import { plural } from '../lib/text.ts'
 import { path, segs } from '../lib/context.ts'
-import { bytes, human, rel, stamp, when } from '../lib/format.ts'
-import { sortPatches } from '../lib/patches.ts'
-import { short, versionOf } from '../version/version-of.ts'
-import type { Key, Row } from './types.ts'
+import { bytes, human, when } from '../lib/format.ts'
+import { arrange, initArrange, keys } from './arrange.ts'
+import { heads, initHeaders } from './headers.ts'
+import { initHome } from './home.ts'
+import { ct, files, images, initRead, initUp, names, summary, tb, up } from './read.ts'
+import { L } from './state.ts'
+import type { Row } from './types.ts'
 
 /**
  * Enhances the listing, where there is one; h1 is the crumbs' (initCrumbs), which the home page
@@ -21,152 +26,19 @@ export function initListing(h1: HTMLElement) {
   let count = 0
   const table = $('#list') as HTMLTableElement | null
   if (table) {
-    // Sortable headers: links to nginx's own sort (?C=N|S|M&O=A|D), so a new tab, a reload or a shared
-    // link lists the same; a plain click sorts the rows already here (sortBy, below).
-    const q = new URLSearchParams(location.search)
-    let C = q.get('C') || 'N'
-    let O = q.get('O') || 'A'
-    table.tHead!.innerHTML = `<tr>${[
-      ['N', 'Name'],
-      ['S', 'Size'],
-      ['M', 'Modified'],
-    ]
-      .map(([c, t]) => `<th data-c="${c}"><a>${t}<span aria-hidden="true"></span></a></th>`)
-      .join('')}</tr>`
-    // each link's next order, the arrow and aria-sort follow the current sort (updated in place, so
-    // the header just clicked keeps focus)
-    const heads = () => {
-      for (const th of table.tHead!.rows[0].cells) {
-        const on = th.dataset.c === C
-        ;(th.firstChild as Element).setAttribute('href', `?C=${th.dataset.c}&O=${on && O === 'A' ? 'D' : 'A'}`)
-        th.firstChild!.lastChild!.textContent = on ? (O === 'A' ? '↑' : '↓') : ''
-        if (on) th.setAttribute('aria-sort', O === 'A' ? 'ascending' : 'descending')
-        else th.removeAttribute('aria-sort')
-      }
-    }
-    heads()
-
-    const tb = table.tBodies[0]
-    let rows = [...tb.rows] as Row[]
-    // the parent link carries the sort too ("../?C=S&O=D"), and nginx always lists it first
-    if (/^\.\.\/(\?|$)/.test(rows[0]?.cells[0].firstChild.getAttribute('href') || '')) rows.shift()!.className = 'up'
-
-    // One cheap read pass: names for the filter, totals for the count.
-    const names: string[] = []
-    let dirs = 0
-    let total = 0
-    let images = 0
-    for (const tr of rows) {
-      const name = tr.cells[0].firstChild.textContent
-      names.push(name.toLowerCase())
-      if (name.endsWith('/')) dirs++
-      else {
-        total += bytes(tr.cells[1].textContent)
-        if (THUMB.test(name)) images++
-      }
-    }
-    const files = rows.length - dirs
-    count = rows.length
-    const summary = [dirs && plural(dirs, 'folder'), files && plural(files, 'file'), files && human(total)].filter(Boolean).join(' · ') || 'Empty folder'
-    const ct = $('#ct')
-
-    // Home: latest/pbe as cards, this season's patches as tiles, earlier seasons as a
-    // timeline below (other folders, e.g. hashes, aren't shown). Without JS it stays the full table.
-    if (!segs.length) {
-      const href = (r: Row) => r.cells[0].firstChild.getAttribute('href')!
-      const by = new Map<string, Row>(rows.map(r => [href(r).replace(/\/$/, ''), r]))
-      const nums = sortPatches([...by.keys()].filter(p => /^\d+\.\d+$/.test(p)))
-      const major = parseInt(nums[0])
-      const inSeason = (p: string) => parseInt(p) === major && /^\d+\.\d+$/.test(p)
-      const cur = q.has('C') ? rows.filter(r => inSeason(href(r).replace(/\/$/, ''))) : nums.filter(inSeason).map(p => by.get(p)!)
-      for (const r of rows) if (!cur.includes(r)) r.remove()
-      tb.append(...cur)
-      by.get(nums[0])?.classList.add('nw')
-      rows = cur
-      names.length = 0
-      for (const r of rows) names.push(r.cells[0].firstChild.textContent.toLowerCase())
-      table.classList.add('tiles')
-      h1.innerHTML = `<span class="sg">${major + 2010}</span><small>Season ${major}</small>`
-
-      const arrow = '<svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>'
-      const ch = document.createElement('div')
-      ch.id = 'ch'
-      ch.innerHTML = ['latest', 'pbe']
-        .filter(p => by.has(p))
-        .map(p => `<a class="cc${p === 'pbe' ? ' pbe' : ''}" href="/${p}/"><span class="cn"><i class="dot${p === 'pbe' ? ' pbe' : ''}"></i><b>${p === 'latest' ? 'Live' : 'PBE'}</b><span>${p}</span>${arrow}</span><span class="cv">&nbsp;</span><span class="cm">&nbsp;</span></a>`)
-        .join('')
-      $('#card').before(ch)
-      for (const a of ch.children as HTMLCollectionOf<HTMLAnchorElement>) {
-        versionOf(a.pathname.slice(1, -1)).then(m => {
-          if (!m) return
-          // biome-ignore lint/suspicious/noSparseArray: the hole stands in for the full match that [, v] skips
-          const [, v, build, branch] = /^(\d+\.\d+)\.(\d+)\+branch\.([^.+]+)/.exec(m.v) || ([, short(m.v)] as string[])
-          a.children[1].innerHTML = `${esc(v)}${build ? `<small>.${build}</small>` : ''}`
-          a.children[2].innerHTML = [m.t && `Updated ${rel(m.t)}`, branch && `<code>${esc(branch)}</code>`].filter(Boolean).join(' · ') || '&nbsp;'
-        })
-      }
-
-      const seasons = new Map<number, string[]>()
-      for (const p of nums) if (parseInt(p) !== major) seasons.set(parseInt(p), [...(seasons.get(parseInt(p)) || []), p])
-      const chev = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'
-      const old = document.createElement('section')
-      old.id = 'old'
-      old.innerHTML =
-        '<h3>Earlier seasons</h3><ol class="tl">' +
-        [...seasons]
-          .map(
-            ([m, l]) =>
-              `<li><details><summary><b>${m + 2010}</b><span class="sn">Season ${m}</span><span class="rg">${l.at(-1)} – ${l[0]}</span><span class="nn">${l.length} patches</span>${chev}</summary><div class="cg">${l.map((p, i) => `<a href="${p}/" style="--i:${i}">${p}</a>`).join('')}</div></details></li>`,
-          )
-          .join('') +
-        '</ol>'
-      $('#card').after(old)
-    }
-    ct.textContent = summary
+    L.table = table
+    initHeaders()
+    count = initRead()
+    initHome(h1)
+    initUp()
+    initArrange()
 
     // Rows: icon + label, relative date. First screenfuls now, the rest in chunks.
-    const up = table.querySelector('.up') as Row | null
-    if (up) {
-      up.cells[0].firstChild.innerHTML = '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span>Parent folder</span>'
-      up.cells[2].textContent = up.cells[1].textContent = ''
-    }
-    // Rows in the order nginx gives for column c (N, S, M) and order o (A, D): folders first, then by the
-    // column, ties by name.
-    let keys: Map<Row, Key>
-    const cmp = (x: string | number, y: string | number) => (x < y ? -1 : x > y ? 1 : 0)
-    const arrange = (c: string, o: string) => {
-      // [folder, name, bytes, time] from the cells as nginx wrote them (kept in titles once enhanced)
-      keys ??= new Map<Row, Key>(
-        rows.map(r => {
-          const [n, s, d] = r.cells
-          const a = n.firstChild
-          const t = d.title ? d.title.slice(0, -4) : d.textContent
-          return [r, [+/\/(\?|$)/.test(a.getAttribute('href')!), (a.title || a.textContent).replace(/\/$/, ''), bytes(s.title || s.textContent), t.length > 10 ? stamp(t) : 0]]
-        }),
-      )
-      const k = ({ N: 1, S: 2, M: 3 } as Record<string, number>)[c]
-      const dir = o === 'D' ? -1 : 1
-      const K = rows.map(r => keys.get(r)!)
-      const idx = K.map((_, i) => i).sort((i, j) => K[j][0] - K[i][0] || cmp(K[i][k], K[j][k]) * dir || cmp(K[i][1], K[j][1]))
-      const was = names.slice()
-      rows = idx.map(i => rows[i])
-      idx.forEach((i, n) => (names[n] = was[i]))
-      const f = document.createDocumentFragment()
-      for (const r of rows) f.append(r)
-      // rows are not scroll anchors while they move, or the page would follow one of them
-      table.style.overflowAnchor = 'none'
-      tb.append(f)
-      requestAnimationFrame(() => table.style.removeProperty('overflow-anchor'))
-    }
-    // nginx sorts by the exact bytes and seconds; the page has only what it shows ("29.1 KiB", minutes),
-    // so a click breaks those ties by name. A listing nginx sorted by size or date gets the same order,
-    // or a reload, a shared link or the back button would shuffle the rows a click put in place.
-    if (segs.length && (C === 'S' || C === 'M')) arrange(C, O)
     let grid = false
     // In the order nginx listed them (a sort may reorder rows while chunks are still to come). Each row
     // also gets its table roles: the list lays rows out as grids (styles/listing/table.css), which
     // may drop them.
-    const todo = [...rows]
+    const todo = [...L.rows]
     // a grid shows a small image at full size (icons.ts data-f); a thumbnail already in stays (.ld) until
     // the full image replaces it
     const big = (img: HTMLImageElement) => {
@@ -317,7 +189,7 @@ export function initListing(h1: HTMLElement) {
     const th = (h: number) => h && tb.style.setProperty('--th', `${Math.round(h * 100) / 100}px`)
     const tall = new ResizeObserver(([e]) => th(e.contentBoxSize?.[0]?.blockSize ?? e.contentRect.height))
     const measure = () => {
-      const r = (grid && segs.length && (rows.find(r => !r.hidden && !/\/(\?|$)/.test(r.cells[0].firstChild.getAttribute('href')!)) || rows.find(r => !r.hidden))) || null
+      const r = (grid && segs.length && (L.rows.find(r => !r.hidden && !/\/(\?|$)/.test(r.cells[0].firstChild.getAttribute('href')!)) || L.rows.find(r => !r.hidden))) || null
       if (r === measured) return
       tall.disconnect()
       measured?.classList.remove('ms')
@@ -357,7 +229,7 @@ export function initListing(h1: HTMLElement) {
     let near = new Set<Row>()
     let vis: Row[] | null = null // the rows shown, in order; reset when the filter or the sort changes them
     const band = () => {
-      vis ||= rows.filter(r => !r.hidden)
+      vis ||= L.rows.filter(r => !r.hidden)
       const next = new Set<Row>()
       const h = innerHeight
       let lo = 0
@@ -403,16 +275,16 @@ export function initListing(h1: HTMLElement) {
         last = f
         let shown = 0
         let moved = false // a keystroke that shows the same rows leaves them where they are, laid out
-        for (let i = 0; i < rows.length; i++) {
+        for (let i = 0; i < L.rows.length; i++) {
           const hide = !!f && !names[i].includes(f)
-          if (rows[i].hidden !== hide) rows[i].hidden = hide, moved = true
+          if (L.rows[i].hidden !== hide) L.rows[i].hidden = hide, moved = true
           if (!hide) shown++
         }
         if (up && up.hidden !== !!f) up.hidden = !!f, moved = true
         measure()
         if (moved) vis = null, soon()
-        nm.hidden = shown > 0 || !rows.length
-        ct.textContent = f ? `${shown.toLocaleString()} of ${plural(rows.length, 'item')}` : summary
+        nm.hidden = shown > 0 || !L.rows.length
+        ct.textContent = f ? `${shown.toLocaleString()} of ${plural(L.rows.length, 'item')}` : summary
       })
     }
     fq.onkeydown = e => {
@@ -422,7 +294,7 @@ export function initListing(h1: HTMLElement) {
         ;(fq.oninput as () => void)()
       } else if (e.key === 'Escape') fq.blur()
       else if (e.key === 'Enter') {
-        const r = rows.find(r => !r.hidden)
+        const r = L.rows.find(r => !r.hidden)
         if (r) location.href = r.cells[0].firstChild.href
       }
     }
@@ -434,8 +306,8 @@ export function initListing(h1: HTMLElement) {
       arrange(c, o)
       vis = null
       soon()
-      C = c
-      O = o
+      L.C = c
+      L.O = o
       heads()
       const u = new URLSearchParams(location.search)
       u.set('C', c)
@@ -443,7 +315,7 @@ export function initListing(h1: HTMLElement) {
       history.replaceState(history.state, '', `?${u}${location.hash}`)
       const keep = `?C=${c}&O=${o}`
       if (up) up.cells[0].firstChild.setAttribute('href', `../${keep}`)
-      for (const r of rows) {
+      for (const r of L.rows) {
         const a = r.cells[0].firstChild
         if (keys.get(r)![0]) a.setAttribute('href', a.getAttribute('href')!.replace(/\?.*$/, '') + keep)
       }
@@ -453,7 +325,7 @@ export function initListing(h1: HTMLElement) {
       if (!a || !segs.length || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       e.preventDefault()
       const c = (a.parentNode as HTMLElement).dataset.c!
-      sortBy(c, c === C && O === 'A' ? 'D' : 'A')
+      sortBy(c, c === L.C && L.O === 'A' ? 'D' : 'A')
     }
   }
   return { table, count }
