@@ -11,7 +11,8 @@
 // every script (the inline page script and each r/*.js) it lists the top-level statements that
 // run something, in order, and fails unless both lists are equal. Function declarations and
 // declarations of constants, functions and fresh objects may move freely. A declaration that
-// reads one of the ambient values matched by ALLOWED (or --allow) may move too, with a note.
+// reads one of the ambient values matched by ALLOWED (or --allow) may move too, with a note; the
+// other statements are compared without these reads, so such a move is never put down to them.
 //
 // Exit code: 0 when nothing differs, 1 otherwise. With --order, 0 when nothing moved that may not.
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -269,6 +270,20 @@ function scriptsOf(dist: string): Map<string, string> {
   return out
 }
 
+/** The allowed reads in l, by copy ("<text>\n#<k>" for the k-th with that text) -> index in l. */
+function reads(l: Exec[]): Map<string, number> {
+  const seen = new Map<string, number>()
+  const out = new Map<string, number>()
+  for (const [i, e] of l.entries()) {
+    if (!e.movable) continue
+    const k = seen.get(e.text) ?? 0
+    seen.set(e.text, k + 1)
+    out.set(`${e.text}\n#${k}`, i)
+  }
+  return out
+}
+const textOf = (copy: string) => copy.slice(0, copy.lastIndexOf('\n#'))
+
 function order(unminA: string, unminB: string, allowed: RegExp[]): number {
   console.log(`\norder: ${unminA} -> ${unminB}`)
   const A = scriptsOf(unminA)
@@ -284,26 +299,48 @@ function order(unminA: string, unminB: string, allowed: RegExp[]): number {
     }
     const ea = executable(a, allowed)
     const eb = executable(b, allowed)
-    const ops = diff(
-      ea.map(e => e.text),
-      eb.map(e => e.text),
-    )
-    const removed = ops.filter(o => o.op === '-').map(o => o.a as string)
-    const added = ops.filter(o => o.op === '+').map(o => o.b as string)
-    if (!removed.length && !added.length) {
+    if (ea.length === eb.length && ea.every((e, i) => e.text === eb[i].text)) {
       console.log(`  ${name}: ${ea.length} statements, same order`)
       continue
     }
-    const movable = new Set(eb.filter(e => e.movable).map(e => e.text))
+    // The statements that must keep their order are diffed without the allowed reads, so that a
+    // read moving across them is never taken for one of them moving.
+    const fixedA = ea.filter(e => !e.movable).map(e => e.text)
+    const fixedB = eb.filter(e => !e.movable).map(e => e.text)
+    const ops = diff(fixedA, fixedB)
+    const removed = ops.filter(o => o.op === '-').map(o => o.a as string)
+    const added = ops.filter(o => o.op === '+').map(o => o.b as string)
     const moved = added.filter(t => removed.includes(t))
+    // An allowed read only has to be there as many times on both sides: the k-th copy of it on one
+    // side stands for the k-th on the other. It is noted when it now runs on the other side of a
+    // statement that both sides have.
+    const readsA = reads(ea)
+    const readsB = reads(eb)
+    const both = (t: string) => fixedA.includes(t) && fixedB.includes(t)
+    // the statements both sides have that run before l[i], sorted: their own order is for the
+    // diff above to check
+    const ahead = (l: Exec[], i: number) => {
+      const shared = l.slice(0, i).filter(e => !e.movable && both(e.text))
+      return shared
+        .map(e => e.text)
+        .sort()
+        .join('\n')
+    }
+    const noted: string[] = []
+    for (const [copy, i] of readsB) {
+      const was = readsA.get(copy)
+      if (was !== undefined && ahead(ea, was) !== ahead(eb, i)) noted.push(textOf(copy))
+    }
+    const only = (x: Map<string, number>, y: Map<string, number>) => [...x.keys()].filter(c => !y.has(c)).map(textOf)
     const fatal = [
       ...removed.filter(t => !added.includes(t)).map(t => `- ${t}`),
+      ...only(readsA, readsB).map(t => `- ${t}`),
       ...added.filter(t => !removed.includes(t)).map(t => `+ ${t}`),
-      ...moved.filter(t => !movable.has(t)).map(t => `~ ${t}`),
+      ...only(readsB, readsA).map(t => `+ ${t}`),
+      ...moved.map(t => `~ ${t}`),
     ]
-    const noted = moved.filter(t => movable.has(t))
     console.log(
-      `  ${name}: ${fatal.length ? 'DIFFERS' : 'same order'} (${moved.length} moved, ${noted.length} of them allowed reads)`,
+      `  ${name}: ${fatal.length ? 'DIFFERS' : 'same order'} (${moved.length + noted.length} moved, ${noted.length} of them allowed reads)`,
     )
     for (const t of noted) console.log(`    note: moved ${clip(t)}`)
     for (const t of fatal) console.log(`    ${clip(t)}`)
