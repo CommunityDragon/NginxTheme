@@ -2,7 +2,9 @@
 import { $ } from '../lib/dom.ts'
 import { pagePath } from '../lib/context.ts'
 
-/** Sets up the bar's Copy URL button and points its JSON link (#listing-json-link) at this folder. */
+/**
+ * Sets up the bar's Copy URL button and points its JSON link (#listing-json-link) at this folder.
+ */
 export function initToolbar() {
   const copyButton = $('#listing-copy-url')
   copyButton.onclick = () =>

@@ -1,9 +1,10 @@
-// The League of Legends line of the games menu (".game-versions": the dropdown's and the phone sheet's): what
-// latest and pbe point at, as "Latest 16.23 · PBE 16.24". The last line known is written from the
-// start, so no text arrives under the finger. The current versions are fetched while the page is
-// idle (or as soon as a finger heads for the menu), and a changed line fades in. Each half is a
-// no-wrap span, so a narrow tile breaks the line at the dot, never inside "Latest 16.23". The sheet
-// keeps room for two lines (styles/phone/menu.css), so the tile never grows under the finger.
+// The League of Legends line of the games menu (".game-versions": the dropdown's and the phone
+// sheet's): what latest and pbe point at, as "Latest 16.23 · PBE 16.24". The last line known is
+// written from the start, so no text arrives under the finger. The current versions are fetched
+// while the page is idle (or as soon as a finger heads for the menu), and a changed line fades in.
+// Each half is a no-wrap span, so a narrow tile breaks the line at the dot, never inside "Latest
+// 16.23". The sheet keeps room for two lines (styles/phone/menu.css), so the tile never grows under
+// the finger.
 // Called by main.ts.
 import { shortVersion, versionOf } from './version-of.ts'
 
@@ -22,7 +23,10 @@ export function initGamesMenu() {
       }),
     )
 
-  /** Shows a new line in every ".game-versions" element where it differs, fading it in unless motion is reduced. */
+  /**
+   * Shows a new line in every ".game-versions" element where it differs, fading it in unless motion
+   * is reduced.
+   */
   const showLine = (line: string) => {
     for (const element of document.querySelectorAll('.game-versions')) {
       if (element.textContent === line) continue

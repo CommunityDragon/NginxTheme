@@ -4,7 +4,9 @@
 // dwell time to decide when a row gets its icon. results-head.ts builds the Display menu from the
 // view and limit choices, and draws its buttons with the two SVG icons.
 
-/** Rows per block. Each block is a div with content-visibility, so off-screen blocks skip layout. */
+/**
+ * Rows per block. Each block is a div with content-visibility, so off-screen blocks skip layout.
+ */
 export const ROWS_PER_BLOCK = 100
 
 /**

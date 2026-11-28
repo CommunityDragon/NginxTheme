@@ -12,7 +12,9 @@ export let heroInput: HTMLInputElement
 export let navInput: HTMLInputElement
 /** The nav bar's search: its field and the options panel that opens under it (#nav-search). */
 export let navSearch: HTMLElement
-/** The results card (#search-results), shown in place of the folder listing while there is a search. */
+/**
+ * The results card (#search-results), shown in place of the folder listing while there is a search.
+ */
 export let resultsCard: HTMLElement
 /** The page's <main> element. */
 export let mainElement: HTMLElement
@@ -29,7 +31,10 @@ export function bindElements(context: SearchContext) {
   ].map($) as [HTMLInputElement, HTMLInputElement, HTMLElement, HTMLElement, HTMLElement]
 }
 
-/** The search field in use: the nav one once the hero has scrolled away (nav class 'has-mini-search'). */
+/**
+ * The search field in use: the nav one once the hero has scrolled away (nav class
+ * 'has-mini-search').
+ */
 export const activeInput = () =>
   document.activeElement === navInput || $('#nav').classList.contains('has-mini-search')
     ? navInput

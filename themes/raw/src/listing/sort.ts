@@ -10,7 +10,9 @@ import { parentRow } from './read.ts'
 import { listingState } from './state.ts'
 import type { SortColumn, SortOrder } from './types.ts'
 
-/** Sorts the rows by a column ('N', 'S' or 'M') and order ('A' or 'D') and updates the page's links. */
+/**
+ * Sorts the rows by a column ('N', 'S' or 'M') and order ('A' or 'D') and updates the page's links.
+ */
 const sortBy = (column: SortColumn, order: SortOrder) => {
   arrangeRows(column, order)
   // the list of shown rows is out of date now

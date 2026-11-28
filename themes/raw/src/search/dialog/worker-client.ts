@@ -92,8 +92,8 @@ export function scheduleSearch(delayMs = state.regex ? 300 : 120) {
     } satisfies ToWorker)
     state.isAnswerPending = true
 
-    // The folder listing, or the results already shown, stays in place. CSS (main.is-search-pending) dims it
-    // if the answer takes more than a moment.
+    // The folder listing, or the results already shown, stays in place. CSS
+    // (main.is-search-pending) dims it if the answer takes more than a moment.
     mainElement.classList.add('is-search-pending')
     updateStatus()
   }, delayMs)

@@ -56,7 +56,8 @@ export function setRegex(enabled: boolean, searchNow = true) {
 
 /**
  * Moves each pill group's sliding highlight under its selected pill, through the CSS variables
- * --pill-left (left edge) and --pill-width (width). The class "has-sliding-pill" shows the highlight once it has a position.
+ * --pill-left (left edge) and --pill-width (width). The class "has-sliding-pill" shows the
+ * highlight once it has a position.
  * A group that isn't laid out yet (hidden, so its pill has no width) is skipped.
  */
 export function moveSlidingHighlights() {

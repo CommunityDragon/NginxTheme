@@ -19,10 +19,11 @@ const loadAllFullImages = () => {
 }
 
 // Tiles off screen are not laid out (styles/listing/grid.css: content-visibility), so the grid's
-// rows cannot be sized from them. Instead, all rows take the height of one tile that is always
-// laid out (it carries the class "is-measured-row") and that reports its height whenever it changes. That tile
-// is the first file the filter shows (a folder's tile is shorter), or the first folder when it
-// shows no file. It is enhanced right away if the chunks (enhance.ts) have not reached it yet.
+// rows cannot be sized from them. Instead, all rows take the height of one tile that is always laid
+// out (it carries the class "is-measured-row") and that reports its height whenever it changes.
+// That tile is the first file the filter shows (a folder's tile is shorter), or the first folder
+// when it shows no file. It is enhanced right away if the chunks (enhance.ts) have not reached it
+// yet.
 
 /** The row that is the measuring tile at the moment, if any. */
 let measuredRow: Row | null = null
@@ -31,7 +32,8 @@ let measuredRow: Row | null = null
 let tileHeightObserver: ResizeObserver
 
 /**
- * Sets the grid's row height (the CSS variable --tile-height on the table body), rounded to two decimals.
+ * Sets the grid's row height (the CSS variable --tile-height on the table body), rounded to two
+ * decimals.
  * A height of 0 is ignored.
  */
 const setTileHeight = (height: number) =>
@@ -123,7 +125,8 @@ export function initView() {
       | undefined
     if (!viewName) return
 
-    // Remember the choice for this folder for the rest of the session (read above, on the next page).
+    // Remember the choice for this folder for the rest of the session (read above, on the next
+    // page).
     sessionStorage[`v:${pagePath}`] = viewName
 
     // No row keeps a size from the other view (the styles in styles/listing/ give list rows a

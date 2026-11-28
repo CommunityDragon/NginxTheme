@@ -11,10 +11,10 @@ import type { SortColumn, SortOrder } from './types.ts'
 export let pageQuery: URLSearchParams
 
 /**
- * Brings the headers in line with the current sort (listingState.sortColumn and listingState.sortOrder): every
- * link points at the order a click would switch to, the arrow shows on the sorted column, and
- * aria-sort tells assistive technology. It updates the existing elements in place, so the header
- * that was just clicked keeps keyboard focus.
+ * Brings the headers in line with the current sort (listingState.sortColumn and
+ * listingState.sortOrder): every link points at the order a click would switch to, the arrow shows
+ * on the sorted column, and aria-sort tells assistive technology. It updates the existing elements
+ * in place, so the header that was just clicked keeps keyboard focus.
  */
 export const updateHeaders = () => {
   for (const headerCell of listingState.table.tHead!.rows[0].cells) {

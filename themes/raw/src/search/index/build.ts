@@ -190,8 +190,8 @@ export function builder() {
       const tokens = new Interner(17)
       const pairTokens = new Uint32List(1 << 22)
       const pairNames = new Uint32List(1 << 22)
-      // lastNameOfToken[token]: the name the token was last recorded for, plus one (0 = never), so a
-      // token that occurs twice in one name is recorded once.
+      // lastNameOfToken[token]: the name the token was last recorded for, plus one (0 = never), so
+      // a token that occurs twice in one name is recorded once.
       const lastNameOfToken = new Uint32List(1 << 17)
       const namesBuffer = names.bytes
       let nameIndex = 0

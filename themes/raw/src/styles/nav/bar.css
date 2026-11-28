@@ -15,28 +15,34 @@
     color 0.2s,
     background-color 0.2s;
 }
-/* iPhone Safari 26+ at phone width (boot/no-flash.ts sets html.edge). The window scrolls natively
-   and rests at 0, so Safari shrinks its bar and scrolls to the top on a status-bar tap by itself:
-   no script moves or re-seats anything. Three WebKit rules shape the rest (RenderLayerCompositor
-   viewportConstrainedSublayers, LocalFrameView fixedContainerEdges, WKContentView
-   updateFixedClippingView):
-   1. A fixed layer whose compositing ancestor is the root is clipped to the layout viewport, so it
-      cannot paint behind the status bar. #nav-edge-outer is not fixed, and it is composited only because it
-      overlaps the composited 1px body::before (300px above the document, where no page content
-      overlaps it and gets layered too); what is inside #nav-edge-outer is not clipped.
-   2. A fixed box on the top edge makes Safari cover the strip with one flat colour (black, with a
-      blur in it). #nav-edge-inner is 0x0, too small to count; the bar and its glass overflow it.
+/* iPhone Safari 26+ at phone width (boot/no-flash.ts sets html.edge). The window scrolls
+   natively and rests at 0, so Safari shrinks its bar and scrolls to the top on a status-bar tap
+   by itself: no script moves or re-seats anything. Three WebKit rules shape the rest
+   (RenderLayerCompositor viewportConstrainedSublayers, LocalFrameView fixedContainerEdges,
+   WKContentView updateFixedClippingView):
+   1. A fixed layer whose compositing ancestor is the root is clipped to the layout viewport, so
+      it cannot paint behind the status bar. #nav-edge-outer is not fixed, and it is composited
+      only because it overlaps the composited 1px body::before (300px above the document, where
+      no page content overlaps it and gets layered too); what is inside #nav-edge-outer is not
+      clipped.
+   2. A fixed box on the top edge makes Safari cover the strip with one flat colour (black, with
+      a blur in it). #nav-edge-inner is 0x0, too small to count; the bar and its glass overflow
+      it.
    3. Nothing paints above the document's top: with the page at 0 the strip is the body colour
-      (--strip-color), flat. #nav-edge-outer::after feathers that colour into the page, so no line shows where it starts
-      (a layer of its own, so that #nav-edge-outer, as long as the document, has nothing to paint).
-   The bar hangs from the bottom of the layout viewport rather than its top: #nav-edge-outer is as long as the
-   document, #nav-edge-sticky sticks to the screen's lower edge in it and is 100lvh high less --toolbar-offset, and #nav-edge-inner sticks
-   to the screen's top in #nav-edge-sticky. So the bar is at the top of the screen, or at #nav-edge-sticky's top where that
-   is lower. Safari 26.0 draws what is fixed too high once a keyboard has been up and its own bar
-   shrinks; the screen's lower edge goes down by as much then, and the bar stays where it is. --toolbar-offset
-   is set by script, and is 0 on any healthy Safari: the bar is then simply at the top.
-   The glass (#nav-edge-inner::before) is one layer, from --overscan above the screen to the bar's lower edge: the
-   strip and the bar are one piece. Blur only, no tint. Same as explore's main.css. */
+      (--strip-color), flat. #nav-edge-outer::after feathers that colour into the page, so no
+      line shows where it starts (a layer of its own, so that #nav-edge-outer, as long as the
+      document, has nothing to paint).
+   The bar hangs from the bottom of the layout viewport rather than its top: #nav-edge-outer is
+   as long as the document, #nav-edge-sticky sticks to the screen's lower edge in it and is
+   100lvh high less --toolbar-offset, and #nav-edge-inner sticks to the screen's top in
+   #nav-edge-sticky. So the bar is at the top of the screen, or at #nav-edge-sticky's top where
+   that is lower. Safari 26.0 draws what is fixed too high once a keyboard has been up and its
+   own bar shrinks; the screen's lower edge goes down by as much then, and the bar stays where it
+   is. --toolbar-offset is set by script, and is 0 on any healthy Safari: the bar is then simply
+   at the top.
+   The glass (#nav-edge-inner::before) is one layer, from --overscan above the screen to the
+   bar's lower edge: the strip and the bar are one piece. Blur only, no tint. Same as explore's
+   main.css. */
 @media (max-width: 47.99rem) {
   html.edge {
     --overscan: 100px;
@@ -142,10 +148,11 @@
       --strip-color: #000;
     }
   }
-  /* The phone menu (#phone-menu, inside #nav-edge-outer under the bar) is the screen's size, and Safari's strip and
-     toolbar lie outside it. #nav-edge-outer::before is its curtain: fixed and not clipped (rule 1), it runs
-     --overscan above and 120px below the screen in the menu's colour. With the page at 0 the strip is
-     the body's colour (rule 3), which takes the menu's too. */
+  /* The phone menu (#phone-menu, inside #nav-edge-outer under the bar) is the screen's size, and
+     Safari's strip and toolbar lie outside it. #nav-edge-outer::before is its curtain: fixed and
+     not clipped (rule 1), it runs --overscan above and 120px below the screen in the menu's
+     colour. With the page at 0 the strip is the body's colour (rule 3), which takes the menu's
+     too. */
   html.edge.is-phone-menu-open #nav-edge-outer::before {
     content: "";
     position: fixed;

@@ -143,7 +143,8 @@
     min-width: 0;
     line-height: 1.3;
   }
-  /* the LoL tile keeps two lines for its versions from the first frame (version/games-menu.ts .game-versions) */
+  /* the LoL tile keeps two lines for its versions from the first frame (version/games-menu.ts
+     .game-versions) */
   #phone-menu .game-versions {
     min-height: 2.7em;
   }

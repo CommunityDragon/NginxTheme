@@ -2,7 +2,8 @@
 //
 // Images get a lazily loaded thumbnail (raw serves small versions under /t/). Every other file gets
 // a CSS mask icon (class file-icon), and a second class picks the glyph: file-icon-folder,
-// file-icon-image, file-icon-audio, file-icon-code (code or data) or file-icon-file (anything else).
+// file-icon-image, file-icon-audio, file-icon-code (code or data) or file-icon-file (anything
+// else).
 // See styles/listing/table.css.
 import { escapeHtml } from './html.ts'
 
@@ -62,8 +63,9 @@ export function nameHtml(name: string, highlights: [number, number][] = []) {
   if (dotIndex <= 0) return `<span>${markedText(0, name.length)}</span>`
 
   // A narrow grid tile truncates the base name in the middle ("profileic…1000.png"). The last four
-  // characters before the extension (.name-tail) and the extension itself (.name-ext) always stay visible, since
-  // numbered siblings usually differ only there (styles/listing/grid.css: #list td a>.name-label).
+  // characters before the extension (.name-tail) and the extension itself (.name-ext) always stay
+  // visible, since numbered siblings usually differ only there (styles/listing/grid.css: #list td
+  // a>.name-label).
   const tailStart = dotIndex > 9 ? dotIndex - 4 : dotIndex
   return `<span class="name-label"><span class="name-base">${markedText(0, tailStart)}</span>${tailStart < dotIndex ? `<span class="name-tail">${markedText(tailStart, dotIndex)}</span>` : ''}<span class="name-ext">${markedText(dotIndex, name.length)}</span></span>`
 }

@@ -1,6 +1,9 @@
 // Network requests the page makes to raw itself.
 
-/** Fetches `url` and parses it as JSON. Rejects with the HTTP status code when the response is not OK. */
+/**
+ * Fetches `url` and parses it as JSON. Rejects with the HTTP status code when the response is not
+ * OK.
+ */
 export const fetchJson = (url: string) =>
   fetch(url).then(response => (response.ok ? response.json() : Promise.reject(response.status)))
 

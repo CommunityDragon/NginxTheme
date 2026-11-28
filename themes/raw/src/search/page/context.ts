@@ -1,5 +1,5 @@
-// What the search is handed when it loads (search/dialog/search.ts init()): the patch and folder this
-// page is in, and a way to list raw's patches. main.ts makes it and passes it to the launcher.
+// What the search is handed when it loads (search/dialog/search.ts init()): the patch and folder
+// this page is in, and a way to list raw's patches. main.ts makes it and passes it to the launcher.
 import { safeDecode } from '../../lib/text.ts'
 import { pagePatch, pathSegments } from '../../lib/context.ts'
 import { cachedPatches, isPatchName, loadPatches } from '../../lib/patches.ts'

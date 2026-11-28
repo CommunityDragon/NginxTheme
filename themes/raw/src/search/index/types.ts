@@ -17,9 +17,14 @@
 //  - The "X[start[k] .. start[k + 1])" pairs below are CSR-style lists: `start` has one entry per
 //    key plus a final end, and the entries for key k are the slice between consecutive starts.
 
-/** What builder().finish() returns: only typed arrays, strings and numbers, so it is structured-cloneable. */
+/**
+ * What builder().finish() returns: only typed arrays, strings and numbers, so it is
+ * structured-cloneable.
+ */
 export interface Built {
-  /** v: the FORMAT (search/index/format.ts) it was built with; an index of another format is rebuilt */
+  /**
+   * v: the FORMAT (search/index/format.ts) it was built with; an index of another format is rebuilt
+   */
   v: number
   /**
    * dirs: every folder path, '\n'-joined, in folder id order. The root is '' and the others start
@@ -49,7 +54,10 @@ export interface Built {
   post: Uint32Array
   /** nDirs: the number of folders; items below it are folders, items from it on are files */
   nDirs: number
-  /** dirEnd: folder d -> one past the last folder in its subtree, so the subtree is folders d .. dirEnd[d] - 1 */
+  /**
+   * dirEnd: folder d -> one past the last folder in its subtree, so the subtree is folders d ..
+   * dirEnd[d] - 1
+   */
   dirEnd: Uint32Array
   /**
    * fileStart: folder d -> its first file, counted from the first file, plus a final entry (the

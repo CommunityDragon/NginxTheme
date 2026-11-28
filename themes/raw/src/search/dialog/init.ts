@@ -44,8 +44,8 @@ export function init(context: SearchContext) {
   for (const field of [heroInput, navInput])
     field.insertAdjacentHTML('afterend', '<span class="search-status" aria-hidden="true"></span>')
 
-  // Thumbnails fade in once loaded (class "is-loaded"), rather than popping in. load and error events
-  // don't bubble, so they are caught on the way down (capture: true).
+  // Thumbnails fade in once loaded (class "is-loaded"), rather than popping in. load and error
+  // events don't bubble, so they are caught on the way down (capture: true).
   for (const eventType of ['load', 'error'])
     resultsCard.addEventListener(
       eventType,
@@ -55,7 +55,8 @@ export function init(context: SearchContext) {
       true,
     )
 
-  // The nav search's panel (#nav-search-options) gets a copy of the option pills under the hero search (#hero-search .search-options-row).
+  // The nav search's panel (#nav-search-options) gets a copy of the option pills under the hero
+  // search (#hero-search .search-options-row).
   const navPanel = $('#nav-search-options')
   navPanel.append($('#hero-search .search-options-row').cloneNode(true))
 
@@ -205,9 +206,9 @@ export function init(context: SearchContext) {
       clearSearch()
       if (!isTouchScreen()) activeInput().focus()
     } else if (button.matches('.results-search-global,.results-show-all')) {
-      // "Search the whole patch" (.results-search-global) and "Show all" (.results-show-all). Both buttons disappear when the
-      // answer they ask for arrives; when pressed with the keyboard, showAnswer() then moves
-      // focus on.
+      // "Search the whole patch" (.results-search-global) and "Show all" (.results-show-all). Both
+      // buttons disappear when the answer they ask for arrives; when pressed with the keyboard,
+      // showAnswer() then moves focus on.
       state.refocusOnAnswer = !event.detail
       if (button.matches('.results-search-global')) return setScope('patch')
       state.showAllKey = searchKey()

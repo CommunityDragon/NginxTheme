@@ -45,7 +45,10 @@ interface SearchState {
    * limit. init.ts sets it; clearing the search (status.ts) resets it.
    */
   showAllKey: string
-  /** The patch being searched. Taken from the page (init.ts), changed by the patch pills (controls.ts). */
+  /**
+   * The patch being searched. Taken from the page (init.ts), changed by the patch pills
+   * (controls.ts).
+   */
   patch: string
   /** Where the search looks. Changed by the scope pills and Alt+L (controls.ts). */
   scope: SearchScope
@@ -68,7 +71,9 @@ interface SearchState {
   lastRequestKey: string
   /** "Pending": a query has been sent and its answer hasn't arrived yet. */
   isAnswerPending: boolean
-  /** The fraction of the results drawn so far, from 0 to 1. The progress bar shows it while drawing. */
+  /**
+   * The fraction of the results drawn so far, from 0 to 1. The progress bar shows it while drawing.
+   */
   drawnFraction: number
   /** When the current results started drawing, as a performance.now() time (draw.ts). */
   drawStartTime: number
@@ -79,7 +84,10 @@ interface SearchState {
    * when the answer arrives, so results.ts then moves focus to what replaced it.
    */
   refocusOnAnswer: boolean
-  /** The id of the current draw (draw.ts). Starting a new draw increments it, which stops the old one. */
+  /**
+   * The id of the current draw (draw.ts). Starting a new draw increments it, which stops the old
+   * one.
+   */
   drawId: number
 }
 

@@ -1,5 +1,5 @@
-// The safety net for the listing's reveal. The listing stays hidden until the page code has made
-// it (html.is-ready, styles/listing/reveal.css); main.ts arms this first, so that a failure anywhere
+// The safety net for the listing's reveal. The listing stays hidden until the page code has made it
+// (html.is-ready, styles/listing/reveal.css); main.ts arms this first, so that a failure anywhere
 // later still leaves a visible listing.
 import { rootElement } from '../lib/context.ts'
 

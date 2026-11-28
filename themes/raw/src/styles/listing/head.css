@@ -250,7 +250,8 @@ main.container {
   color: var(--muted);
   font-weight: 500;
 }
-/* the version is there from the first paint (last one seen, or a hidden placeholder) and fades in */
+/* the version is there from the first paint (last one seen, or a hidden placeholder) and fades
+   in */
 #version-menu-version {
   font-variant-numeric: tabular-nums;
   transition: opacity 0.2s ease-out;

@@ -1,10 +1,10 @@
-// Cuts long names so that they fit their cell exactly. A name with an extension is a ".name-label" label
-// (lib/icons.ts nameHtml): a first part (.name-base) with the base name, then (for a base name longer than
-// nine characters) a last part (.name-tail) with the base's last four characters taken out of the first
-// part, and the extension (.name-ext). When the cell is too narrow, the CSS ellipsis cuts the first part
-// in the middle of the name. But then the first part shows only the whole characters that fit,
-// followed by "…", and whatever room is left stays as a gap between the "…" and the rest of the
-// name: a hair on one tile, most of a character on the next.
+// Cuts long names so that they fit their cell exactly. A name with an extension is a ".name-label"
+// label (lib/icons.ts nameHtml): a first part (.name-base) with the base name, then (for a base
+// name longer than nine characters) a last part (.name-tail) with the base's last four characters
+// taken out of the first part, and the extension (.name-ext). When the cell is too narrow, the CSS
+// ellipsis cuts the first part in the middle of the name. But then the first part shows only the
+// whole characters that fit, followed by "…", and whatever room is left stays as a gap between the
+// "…" and the rest of the name: a hair on one tile, most of a character on the next.
 //
 // To make the gap the same on every tile, each first part is set to a maximum width of exactly
 // what it shows. That is done when its cell is first laid out (near the screen, because of
@@ -32,7 +32,9 @@ export function initNames() {
   // part of a text a width finer than a whole pixel, nor a right one for characters that an
   // ellipsis hides.
 
-  /** The style properties that decide how wide a text is, copied from a name to the measuring box. */
+  /**
+   * The style properties that decide how wide a text is, copied from a name to the measuring box.
+   */
   const FONT_PROPERTIES = [
     'fontFamily',
     'fontSize',
@@ -157,7 +159,8 @@ export function initNames() {
       let fitCount = widthsOfStarts.length
       while (fitCount && widthsOfStarts[fitCount - 1] + ellipsisWidth > room) fitCount--
 
-      // The width of what shows, with 0.25 px so that the last character is not clipped by rounding.
+      // The width of what shows, with 0.25 px so that the last character is not clipped by
+      // rounding.
       firstPart.style.maxWidth = `${(fitCount && widthsOfStarts[fitCount - 1]) + ellipsisWidth + 0.25}px`
     })
   })

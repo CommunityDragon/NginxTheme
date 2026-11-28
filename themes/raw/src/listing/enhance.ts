@@ -51,7 +51,8 @@ export const enhanceRows = (from: number, to: number) => {
     link.innerHTML =
       iconHtml(name, pagePath + link.getAttribute('href'), parseSize(size) < 300 * 1024) +
       nameHtml(name)
-    // Names with an extension come as a ".name-label" label, which is cut to fit its cell (names.ts).
+    // Names with an extension come as a ".name-label" label, which is cut to fit its cell
+    // (names.ts).
     if ((link.lastChild as Element).className === 'name-label') nameFitObserver.observe(nameCell)
 
     // A thumbnail's tile shows its empty square until the image is in
@@ -89,12 +90,17 @@ const enhanceRemaining = (start: number) => {
   setTimeout(enhanceRemaining, 0, start + CHUNK_SIZE)
 }
 
-/** Fades a thumbnail in (the class "is-loaded") once it has loaded or failed (styles/listing/grid.css: #list img.file-icon.is-loaded). */
+/**
+ * Fades a thumbnail in (the class "is-loaded") once it has loaded or failed
+ * (styles/listing/grid.css: #list img.file-icon.is-loaded).
+ */
 const markImageLoaded = (event: Event) =>
   (event.target as Element).localName === 'img' &&
   (event.target as Element).classList.add('is-loaded')
 
-/** Enhances the first rows now and the rest in chunks, and gives the table and its rows their roles. */
+/**
+ * Enhances the first rows now and the rest in chunks, and gives the table and its rows their roles.
+ */
 export function initEnhance() {
   listedRows = [...listingState.rows]
   enhanceRows(0, Math.min(listedRows.length, FIRST_BATCH_SIZE))

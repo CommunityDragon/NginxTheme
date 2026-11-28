@@ -29,7 +29,9 @@ export const listingState = { isGrid: false, shownRows: null } as {
    * are reordered by each sort (arrangeRows in arrange.ts).
    */
   rows: Row[]
-  /** Whether the grid view is showing (view.ts). It is false, the list, until the view first opens. */
+  /**
+   * Whether the grid view is showing (view.ts). It is false, the list, until the view first opens.
+   */
   isGrid: boolean
   /**
    * The rows that are not hidden by the filter, in order (markRowsNearView in band.ts). Null

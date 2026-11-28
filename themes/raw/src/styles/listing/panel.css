@@ -18,10 +18,10 @@ html:not(.home) #list thead th {
   box-shadow: inset 0 -1px 0 var(--hover);
 }
 /* rows that went under the pinned column names must not come back above them, blurred, in the
-   bar: while the names are pinned (nav/solid.ts .is-stuck) the panel's colour runs on above them, up
-   through the bar and, on html.edge, the status-bar strip. It fades in, and the crumbs and tools
-   above stay on top of it, so pinning never hides what was there. The bar itself stays blur
-   only. */
+   bar: while the names are pinned (nav/solid.ts .is-stuck) the panel's colour runs on above
+   them, up through the bar and, on html.edge, the status-bar strip. It fades in, and the crumbs
+   and tools above stay on top of it, so pinning never hides what was there. The bar itself stays
+   blur only. */
 html:not(.home) #list:not(.is-grid) thead::before {
   content: "";
   position: absolute;

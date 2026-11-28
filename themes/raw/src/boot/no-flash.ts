@@ -28,7 +28,8 @@ for (const eventName of ['gesturestart', 'gesturechange', 'gestureend'])
 
 // iPhone Safari 26+, in the browser (not as a home-screen app): styles/nav/bar.css (html.edge)
 // keeps the window's scroll native and lays the nav out so its blur reaches behind the status bar
-// (#nav-edge-outer, #nav-edge-sticky, #nav-edge-inner). nav/edge.ts works around a bug of that Safari on the same pages.
+// (#nav-edge-outer, #nav-edge-sticky, #nav-edge-inner). nav/edge.ts works around a bug of that
+// Safari on the same pages.
 {
   const userAgent = navigator.userAgent
   const safariVersion = +(/Version\/(\d+)/.exec(userAgent)?.[1] ?? 0)

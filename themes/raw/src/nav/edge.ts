@@ -6,14 +6,15 @@
 // the page has scrolled down since the scroll last changed direction, up to G, and back again on
 // the way up.
 //
-// The fix: the nav bar hangs from the bottom of the layout viewport (#nav-edge-sticky, styles/nav/bar.css), so
-// as Safari's toolbar shrinks, that bottom moves down by as much as Safari draws the bar too high,
-// with no script involved. What is left for this module is to tell #nav-edge-sticky how far down to move
-// (--toolbar-offset): min(G, drawnTooHighBy + toolbarExtent). toolbarExtent is how far Safari's toolbar is out
-// (100lvh - innerHeight). drawnTooHighBy is how far Safari draws fixed boxes too high, worked out
-// from the scroll alone (visualViewport.offsetTop doesn't measure it). Once two scroll steps go the
-// same way it is led by one more step, since what is set here reaches the screen a frame or more
-// late; a first step of 3px a frame or more leads by 1px only.
+// The fix: the nav bar hangs from the bottom of the layout viewport (#nav-edge-sticky,
+// styles/nav/bar.css), so as Safari's toolbar shrinks, that bottom moves down by as much as Safari
+// draws the bar too high, with no script involved. What is left for this module is to tell
+// #nav-edge-sticky how far down to move (--toolbar-offset): min(G, drawnTooHighBy + toolbarExtent).
+// toolbarExtent is how far Safari's toolbar is out (100lvh - innerHeight). drawnTooHighBy is how
+// far Safari draws fixed boxes too high, worked out from the scroll alone (visualViewport.offsetTop
+// doesn't measure it). Once two scroll steps go the same way it is led by one more step, since what
+// is set here reaches the screen a frame or more late; a first step of 3px a frame or more leads by
+// 1px only.
 //
 // G is measured whenever the gap shows (it is then 100lvh - visualViewport.height) and kept in
 // sessionStorage per window width, since the stale keyboard outlives the page. A tab that turns
@@ -64,7 +65,10 @@ export function initEdge() {
       } catch {}
     }
 
-    /** Looks at the viewport and the scroll, and sets --toolbar-offset on #nav-edge-sticky if it should change. */
+    /**
+     * Looks at the viewport and the scroll, and sets --toolbar-offset on #nav-edge-sticky if it
+     * should change.
+     */
     const updateOffset = () => {
       const now = performance.now()
       const framesSinceLook = (now - lastLookTime) / FRAME_MS

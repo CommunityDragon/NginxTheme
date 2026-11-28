@@ -29,8 +29,8 @@ export function initSearchLoader(context: SearchContext, listingTable: HTMLTable
   }
 
   // "/" goes to the search field you can see: the hero one, or the nav one once the hero has
-  // scrolled away (nav class "has-mini-search"). If the nav field is hidden (a phone, where the nav search is
-  // only an icon), scroll back up to the hero one.
+  // scrolled away (nav class "has-mini-search"). If the nav field is hidden (a phone, where the nav
+  // search is only an icon), scroll back up to the hero one.
   const focusSearch = () => {
     const navInput = $('#nav-search-input')
     if (navBar.classList.contains('has-mini-search') && navInput.offsetParent)

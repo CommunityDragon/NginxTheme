@@ -1,6 +1,6 @@
-// The patch switcher (#version-menu-select, a select in the patch crumb): opens the same path in another patch,
-// falling back up the tree if the path does not exist there. The list of patches is fetched on the
-// first hover or focus, and cached in localStorage. Called by main.ts.
+// The patch switcher (#version-menu-select, a select in the patch crumb): opens the same path in
+// another patch, falling back up the tree if the path does not exist there. The list of patches is
+// fetched on the first hover or focus, and cached in localStorage. Called by main.ts.
 import { $ } from '../lib/dom.ts'
 import { pagePatch, pathSegments } from '../lib/context.ts'
 import { cachedPatches, loadPatches } from '../lib/patches.ts'

@@ -98,7 +98,8 @@ export function nginxPages(o: NginxPagesOptions): Plugin {
         if (!unminified && /__vite/i.test(js)) fail(`${o.inline.entry} still holds a Vite marker or helper`)
         const top = this.parse(js).body.find(n => /^(Import|Export)/.test(n.type))
         if (top) fail(`${o.inline.entry} has a top-level ${top.type}`)
-        // the inline <script> is classic, not a module: keep its top-level names out of the global scope
+        // the inline <script> is classic, not a module: keep its top-level names out of the global
+        // scope
         js = `(()=>{${js}})();`
         const cssText = String(style.source).trim()
         for (const [what, code, end] of [

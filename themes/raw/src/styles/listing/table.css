@@ -17,9 +17,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 110px 134px;
 }
-/* A list row is always this tall, and says so: content-visibility:auto makes contain-intrinsic-size
-   "auto", so a skipped row would otherwise take the size it last had, which after the grid view is a
-   tile's height (Chrome and Safari both). Rows on screen after a grid->list switch came out a tile apart. */
+/* A list row is always this tall, and says so: content-visibility:auto makes
+   contain-intrinsic-size "auto", so a skipped row would otherwise take the size it last had,
+   which after the grid view is a tile's height (Chrome and Safari both). Rows on screen after a
+   grid->list switch came out a tile apart. */
 #list:not(.is-grid) tbody tr:not(.parent-row) {
   height: 38px;
   content-visibility: auto;

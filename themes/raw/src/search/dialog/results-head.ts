@@ -19,7 +19,8 @@ import { resetObservers } from './observe.ts'
  *   so, and the header is only read out to screen readers.
  */
 export function showResultsHeader(html: string, kind = '') {
-  // The card is hidden until the first answer of a search. Then it slides in (class "is-entering", 250 ms).
+  // The card is hidden until the first answer of a search. Then it slides in (class "is-entering",
+  // 250 ms).
   const isFirstShow = resultsCard.hidden
   if (isFirstShow) {
     resultsCard.classList.add('is-entering')

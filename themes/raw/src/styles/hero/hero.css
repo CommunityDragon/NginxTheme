@@ -282,8 +282,9 @@
   border-radius: 8px;
   background: var(--hover);
 }
-/* the selected pill slides between options (search/dialog/controls.ts sets --pill-left/--pill-width and .has-sliding-pill); with less
-   motion it moves at once, but it still moves: its transform is where it is, not an effect */
+/* the selected pill slides between options (search/dialog/controls.ts sets
+   --pill-left/--pill-width and .has-sliding-pill); with less motion it moves at once, but it
+   still moves: its transform is where it is, not an effect */
 .has-sliding-pill::before {
   content: "";
   position: absolute;

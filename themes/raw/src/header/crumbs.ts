@@ -2,7 +2,8 @@
 // [• latest 16.23 v] › game › assets. They always stay on one line: when the path does not fit,
 // the folders fold into a "…" menu from the left (the parent goes last), and a current folder too
 // long for what is left ends in an ellipsis (its full name is in its title).
-// Called by main.ts first of all; it hands the heading and refit to the listing and the version code.
+// Called by main.ts first of all; it hands the heading and refit to the listing and the version
+// code.
 import { escapeHtml } from '../lib/html.ts'
 import { $ } from '../lib/dom.ts'
 import { safeDecode } from '../lib/text.ts'
@@ -33,8 +34,9 @@ export function initCrumbs() {
     const folderName = escapeHtml(safeDecode(segment))
 
     if (index === 0 && isPatchName(segment)) {
-      // The patch crumb: a link with a dot (a different one for "latest" and for "pbe") and
-      // the version, plus a select (#version-menu-select, see version/patch-switcher.ts) to switch patch.
+      // The patch crumb: a link with a dot (a different one for "latest" and for "pbe") and the
+      // version, plus a select (#version-menu-select, see version/patch-switcher.ts) to switch
+      // patch.
       const dot =
         segment === 'latest'
           ? '<span class="channel-dot"></span>'
@@ -53,16 +55,16 @@ export function initCrumbs() {
       crumbsHtml += `<span class="version-menu"><a href="${href}">${dot}${escapeHtml(segment)}${versionPill}</a><span class="version-menu-chevron">${CHEVRON_DOWN_ICON}<select id="version-menu-select" aria-label="Switch patch"><option>${escapeHtml(segment)}</option></select></span></span>`
     } else if (index === 0) crumbsHtml += '<a class="crumbs-segment" href="/">RAW</a>'
 
-    // The "…" menu for the folders that do not fit, placed after the first crumb. It starts
-    // hidden; fitCrumbs shows it when needed. (Its last child is the popup, filled in by fitCrumbs.)
+    // The "…" menu for the folders that do not fit, placed after the first crumb. It starts hidden;
+    // fitCrumbs shows it when needed. (Its last child is the popup, filled in by fitCrumbs.)
     if (!index && pathSegments.length > 1)
       crumbsHtml += `<span id="crumbs-fold-menu" hidden>${SEPARATOR_ICON}<button class="crumbs-segment" type="button" aria-label="Show hidden folders" aria-expanded="false">…</button><span class="dropdown" role="menu"></span></span>`
 
     // The patch crumb above already covers the first folder.
     if (index === 0 && isPatchName(segment)) return
 
-    // The last crumb is the current folder; the ones before it are links (class "crumbs-foldable") that can
-    // fold into the menu.
+    // The last crumb is the current folder; the ones before it are links (class "crumbs-foldable")
+    // that can fold into the menu.
     crumbsHtml +=
       index === pathSegments.length - 1
         ? `<span class="crumbs-current-group">${SEPARATOR_ICON}<span class="crumbs-segment crumbs-current" title="${folderName}">${folderName}</span></span>`
@@ -89,7 +91,8 @@ export function initCrumbs() {
     const folders = h1.querySelectorAll<HTMLElement>('.crumbs-foldable')
     folders.forEach(folder => (folder.hidden = false))
     foldMenu.hidden = true
-    // while measuring, the current folder must not shrink (styles/listing/head.css: h1.is-measuring .crumbs-current-group)
+    // while measuring, the current folder must not shrink (styles/listing/head.css: h1.is-measuring
+    // .crumbs-current-group)
     h1.classList.add('is-measuring')
 
     // If the line overflows (by more than 1 px), show the menu and fold folders away from the

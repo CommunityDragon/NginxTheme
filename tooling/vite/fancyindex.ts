@@ -104,7 +104,9 @@ export function escapeHtml(s: string): string {
   return s.replace(/[&<>"]/g, c => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;'))
 }
 
-/** ngx_escape_uri(..., NGX_ESCAPE_URI_COMPONENT) of a byte string: all but A-Za-z0-9-._~ become %XX. */
+/**
+ * ngx_escape_uri(..., NGX_ESCAPE_URI_COMPONENT) of a byte string: all but A-Za-z0-9-._~ become %XX.
+ */
 export function escapeUriComponent(bytes: string): string {
   return bytes.replace(/[^A-Za-z0-9\-._~]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`)
 }
@@ -129,7 +131,10 @@ export function formatSize(size: number): string {
   return `${whole}.${frac} ${UNITS[j]}`
 }
 
-/** time_format "%Y-%b-%d %H:%M", localtime off. Takes the /json/ mtime ("Wed, 08 Jan 2020 08:33:27 GMT"). */
+/**
+ * time_format "%Y-%b-%d %H:%M", localtime off. Takes the /json/ mtime ("Wed, 08 Jan 2020 08:33:27
+ * GMT").
+ */
 export function formatDate(mtime: string): string {
   const d = new Date(mtime)
   const p2 = (n: number) => String(n).padStart(2, '0')

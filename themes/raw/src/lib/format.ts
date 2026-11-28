@@ -1,4 +1,5 @@
-// File sizes and modification times: parsing them from nginx's listing, and formatting them for display.
+// File sizes and modification times: parsing them from nginx's listing, and formatting them for
+// display.
 import { plural } from './text.ts'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -17,7 +18,9 @@ export const parseSize = (sizeText: string) => {
   return (amount as unknown as number) * (BYTES_PER_UNIT[unit] || 0) || 0
 }
 
-/** Formats bytes as "25.9 KiB": binary units with one decimal, the way nginx and explore show them. */
+/**
+ * Formats bytes as "25.9 KiB": binary units with one decimal, the way nginx and explore show them.
+ */
 export const formatSize = (bytes: number) => {
   const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB']
   let unitIndex = 0

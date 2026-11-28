@@ -104,7 +104,8 @@ export function resetObservers() {
 /**
  * Gives a row (or a folder heading) its icon, thumbnail and match highlights, once.
  *
- * @param fadeIn fade the icon in (class "is-fading-in"); rows of the first screenful show theirs at once
+ * @param fadeIn fade the icon in (class "is-fading-in"); rows of the first screenful show theirs at
+ * once
  */
 export function dressRow(row: ResultPart, fadeIn?: boolean) {
   if (row.isDressed || !state.answer) return
@@ -159,7 +160,8 @@ export function adjacentRow(row: Element, downward: boolean): HTMLElement | null
 
   for (let current = row; ; ) {
     // Step to the next sibling. At the end of a block or block set, climb to its parent and take
-    // the parent's sibling instead. Reaching the list itself (.result-list) means there is no next row.
+    // the parent's sibling instead. Reaching the list itself (.result-list) means there is no next
+    // row.
     let sibling = current[siblingKey]
     for (let ancestor = current; !sibling; sibling = ancestor[siblingKey])
       if ((ancestor = ancestor.parentNode as Element).classList.contains('result-list')) return null

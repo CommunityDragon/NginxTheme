@@ -1,10 +1,12 @@
-// The phone menu. On a phone the projects button (#nav-projects-button) is a menu button that opens a full-screen
-// sheet (#phone-menu) under the nav in place of the desktop dropdowns. The sheet holds a search row, the
-// games, projects and community links, actions for this page and the theme switch, with "Support
-// us" at the bottom. It is built on the first open, from clones of the desktop menus' links.
+// The phone menu. On a phone the projects button (#nav-projects-button) is a menu button that opens
+// a full-screen sheet (#phone-menu) under the nav in place of the desktop dropdowns. The sheet
+// holds a search row, the games, projects and community links, actions for this page and the theme
+// switch, with "Support us" at the bottom. It is built on the first open, from clones of the
+// desktop menus' links.
 //
-// The classes on <html>: "is-phone-menu-open" while the sheet is open (styles/phone/ fades it in), and "is-phone-menu-instant-close" for
-// the two frames of an instant close, which turns that fade off.
+// The classes on <html>: "is-phone-menu-open" while the sheet is open (styles/phone/ fades it in),
+// and "is-phone-menu-instant-close" for the two frames of an instant close, which turns that fade
+// off.
 import { escapeHtml } from '../lib/html.ts'
 import { $ } from '../lib/dom.ts'
 import { navBar, rootElement } from '../lib/context.ts'

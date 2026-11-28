@@ -9,7 +9,7 @@
 //   is-menu-first-open     on the positioner  } the first open grows out of the button
 //   is-menu-button-scale   on the panel       }
 //   is-menu-closing        on the panel         plays the panel closing
-//   is-menu-slide-in       on a menu            holds it at its slide-in start (offset by --slide-from)
+//   is-menu-slide-in       on a menu            holds it at its slide-in start (--slide-from)
 //   is-menu-slide-out      on a menu            slides it out
 import { $ } from '../lib/dom.ts'
 import { navBar } from '../lib/context.ts'

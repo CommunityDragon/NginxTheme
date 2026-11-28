@@ -27,7 +27,10 @@ export let imageCount: number
 /** The folder's summary line, for example "3 folders · 12 files · 4.1 MiB". */
 export let folderSummary: string
 
-/** The element that shows the summary (#listing-count). The filter replaces its text while it is active. */
+/**
+ * The element that shows the summary (#listing-count). The filter replaces its text while it is
+ * active.
+ */
 export let summaryElement: HTMLElement
 
 /** The parent link's row ("../"), where the folder has one. Set by initUp. */

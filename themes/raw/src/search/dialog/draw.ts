@@ -4,11 +4,12 @@
 // Rows go in as plain text links; observe.ts adds icons and highlights to the rows on screen.
 //
 // The list is built like this:
-//   .result-list             the result list
-//     .result-block-set           a block set: BLOCKS_PER_SET blocks
-//       .result-block         a block: ROWS_PER_BLOCK rows, with content-visibility so off-screen blocks
-//                   skip style and layout
-//         a.result-row       a result row (a.result-group-heading: a folder heading, in the "Grouped by folder" view)
+//   .result-list               the result list
+//     .result-block-set        a block set: BLOCKS_PER_SET blocks
+//       .result-block          a block: ROWS_PER_BLOCK rows, with content-visibility so that
+//                              off-screen blocks skip style and layout
+//         a.result-row         a result row (a.result-group-heading is a folder's heading, in
+//                              the "Grouped by folder" view)
 import { escapeHtml } from '../../lib/html.ts'
 import { BLOCKS_PER_SET, DRAW_SLICE_MS, ROWS_PER_BLOCK } from './constants.ts'
 import { escapeIfNeeded, pathToHref, runInNewTask } from './util.ts'
@@ -56,7 +57,9 @@ export function drawResults() {
   let folderHtml = ''
   let folderHref = ''
 
-  /** How many lines from offset `from` on are files directly in `folder` (not in its subfolders). */
+  /**
+   * How many lines from offset `from` on are files directly in `folder` (not in its subfolders).
+   */
   const countFilesInFolder = (folder: string, from: number) => {
     let count = 0
     while (from < textLength && resultText.startsWith(folder, from)) {

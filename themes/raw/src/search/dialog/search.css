@@ -1,6 +1,7 @@
 /* Search: the nav panel and the results. Added by init.ts; the hero options are in
    styles/hero/hero.css. */
-/* the nav panel: the same options, a solid tray tucked under the (still rounded, frosted) nav input */
+/* the nav panel: the same options, a solid tray tucked under the (still rounded, frosted) nav
+   input */
 #nav-search-options {
   top: calc(100% - 10px);
   left: 0;

@@ -3,8 +3,8 @@
 // only after it has painted a frame, Safari with no margin at all. So rows that a scroll, a view
 // switch, a sort or a filter brought on screen used to paint empty for a frame.
 //
-// The fix is to mark the rows within one screen of the view with the class "is-near-view" (always laid out,
-// see styles/listing/grid.css). Which rows those are is worked out from their positions:
+// The fix is to mark the rows within one screen of the view with the class "is-near-view" (always
+// laid out, see styles/listing/grid.css). Which rows those are is worked out from their positions:
 // - when the page scrolls, before the next frame is laid out;
 // - after a view switch, sort or filter, once the page has been laid out but before it is
 //   painted. For that, the code nudges the size of a small hidden marker element, and a
@@ -19,12 +19,14 @@ import type { Row } from './types.ts'
 /** The rows that currently carry the class "is-near-view". */
 let rowsNearView = new Set<Row>()
 
-/** The hidden marker element whose resize triggers markRowsNearView after layout. Set by initBand. */
+/**
+ * The hidden marker element whose resize triggers markRowsNearView after layout. Set by initBand.
+ */
 let layoutMarker: HTMLElement
 
 /**
- * Marks the rows within one screen of the view with the class "is-near-view", and unmarks the ones that
- * left. Only the rows that join or leave the band are touched.
+ * Marks the rows within one screen of the view with the class "is-near-view", and unmarks the ones
+ * that left. Only the rows that join or leave the band are touched.
  */
 export const markRowsNearView = () => {
   // the rows the filter leaves showing, rebuilt if a filter or sort cleared the list

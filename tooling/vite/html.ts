@@ -3,7 +3,9 @@
 
 const CODE = /(<(script|style)\b[^>]*>)([\s\S]*?)(<\/\2>)/gi
 
-/** Applies `edit` to the HTML outside every <script> and <style> body, which it leaves untouched. */
+/**
+ * Applies `edit` to the HTML outside every <script> and <style> body, which it leaves untouched.
+ */
 export function outsideCode(html: string, edit: (html: string) => string): string {
   if (html.includes('\0')) throw new Error('the HTML holds a NUL character')
   const bodies: string[] = []
@@ -22,7 +24,9 @@ export function collapse(html: string): string {
   return outsideCode(html, s => s.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s*\n\s*</g, '><')).trim()
 }
 
-/** Cuts the page at `slot`, which must occur exactly once, into the two trimmed halves around it. */
+/**
+ * Cuts the page at `slot`, which must occur exactly once, into the two trimmed halves around it.
+ */
 export function split(html: string, slot: string): [before: string, after: string] {
   const parts = html.split(slot)
   if (parts.length !== 2) throw new Error(`the template must hold ${slot} exactly once, not ${parts.length - 1} times`)

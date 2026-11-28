@@ -17,13 +17,18 @@ export const hashBackwards = (source: Uint8Array, start: number, end: number) =>
   return hash >>> 0
 }
 
-/** Interns byte strings: each distinct one gets the next id and is stored '\n'-terminated in `bytes`. */
+/**
+ * Interns byte strings: each distinct one gets the next id and is stored '\n'-terminated in
+ * `bytes`.
+ */
 export class Interner {
   /** The hash table: 0 is an empty slot, otherwise the id of the string there plus one. */
   declare slots: Int32Array
   /** id -> the hash the string was interned with, so lookups and growing skip rehashing. */
   declare hashes: Uint32List
-  /** id -> where the string starts in `bytes`; offsets[id + 1] - 1 is its end (the '\n' after it). */
+  /**
+   * id -> where the string starts in `bytes`; offsets[id + 1] - 1 is its end (the '\n' after it).
+   */
   declare offsets: Uint32List
   /** Every string so far, each followed by '\n'. Only the first byteLength bytes are in use. */
   declare bytes: Uint8Array
