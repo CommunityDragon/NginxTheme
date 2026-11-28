@@ -56,14 +56,14 @@ export function init(context: SearchContext) {
     )
 
   // The nav search's panel (#nav-search-options) gets a copy of the option pills under the hero
-  // search (#hero-search .search-options-row).
+  // search (#hero-search .search-options).
   const navPanel = $('#nav-search-options')
-  navPanel.append($('#hero-search .search-options-row').cloneNode(true))
+  navPanel.append($('#hero-search .search-options').cloneNode(true))
 
   for (const optionsContainer of [$('#hero-search'), navPanel]) {
     optionsContainer.addEventListener('click', event => {
       const button = (event.target as Element).closest<HTMLElement>(
-        'button[data-scope],button[data-patch],.search-regex',
+        'button[data-scope],button[data-patch],.search-options__regex',
       )
       if (!button) return
 
@@ -115,10 +115,10 @@ export function init(context: SearchContext) {
         // On a phone, Enter (the keyboard's Search key) closes the keyboard so the results get
         // the screen.
         if (isTouchScreen()) field.blur()
-      } else if (event.key === 'ArrowDown' && resultsCard.querySelector('.result-row')) {
+      } else if (event.key === 'ArrowDown' && resultsCard.querySelector('.result-list__row')) {
         // Down arrow: into the results.
         event.preventDefault()
-        resultsCard.querySelector<HTMLElement>('.result-row')!.focus()
+        resultsCard.querySelector<HTMLElement>('.result-list__row')!.focus()
       } else if (event.key === 'Escape') {
         // Escape clears the search; in an empty field it leaves the field.
         if (field.value) clearSearch()
@@ -175,7 +175,7 @@ export function init(context: SearchContext) {
       toggleDisplayMenu(false)
       const leaveTarget = event.shiftKey
         ? $('#search-display>.toolbar-button')
-        : $('#search-results .results-back')
+        : $('#search-results .results-header__back')
       leaveTarget.focus()
     } else if (
       focused?.matches('#search-display>.toolbar-button') &&
@@ -185,7 +185,7 @@ export function init(context: SearchContext) {
       event.preventDefault()
       toggleDisplayMenu(true, true)
     } else if (
-      focused?.classList.contains('result-row') &&
+      focused?.classList.contains('result-list__row') &&
       (event.key === 'ArrowDown' || event.key === 'ArrowUp')
     ) {
       // Up and down move between result rows. Up from the first row goes back to the field.
@@ -201,17 +201,17 @@ export function init(context: SearchContext) {
     const button = (event.target as Element).closest('button')
     if (!button) return
 
-    if (button.matches('.results-back')) {
+    if (button.matches('.results-header__back')) {
       // "Back to folder": clear the search. Focus goes to the field, except on a phone, where
       // that would raise the keyboard.
       clearSearch()
       if (!isTouchScreen()) activeInput().focus()
-    } else if (button.matches('.results-search-global,.results-show-all')) {
-      // "Search the whole patch" (.results-search-global) and "Show all" (.results-show-all). Both
+    } else if (button.matches('.result-list__search-global,.results-header__show-all')) {
+      // "Search the whole patch" (.result-list__search-global) and "Show all" (.results-header__show-all). Both
       // buttons disappear when the answer they ask for arrives; when pressed with the keyboard,
       // showAnswer() then moves focus on.
       state.refocusOnAnswer = !event.detail
-      if (button.matches('.results-search-global')) return setScope('patch')
+      if (button.matches('.result-list__search-global')) return setScope('patch')
       state.showAllKey = searchKey()
       scheduleSearch(0)
     } else if (button.matches('#search-display>.toolbar-button')) {

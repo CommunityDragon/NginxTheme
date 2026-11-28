@@ -11,9 +11,9 @@ import { highlightHtml } from './util.ts'
 import { state } from './state.ts'
 import type { ResultPart, ResultPartEntry } from './state.ts'
 
-/** Watches every block set (.result-block-set). draw.ts adds each new block set to it. */
+/** Watches every block set (.result-list__block-set). draw.ts adds each new block set to it. */
 export let blockSetObserver: IntersectionObserver
-/** Watches the blocks (.result-block) of the block sets that are on screen. */
+/** Watches the blocks (.result-list__block) of the block sets that are on screen. */
 export let blockObserver: IntersectionObserver
 /** Watches the rows of the blocks that are on screen. */
 let rowObserver: IntersectionObserver
@@ -128,10 +128,10 @@ export function dressRow(row: ResultPart, fadeIn?: boolean) {
 
   // A folder heading (the "Grouped by folder" view): highlight the whole folder path, add the
   // folder icon, and stop.
-  if (row.classList.contains('result-group-heading')) {
+  if (row.classList.contains('result-list__group-heading')) {
     if (path)
       (row.firstChild as Element).innerHTML = highlightHtml(path, rangesWithin(0, path.length))
-    return row.insertAdjacentHTML('afterbegin', '<i class="file-icon file-icon-folder"></i>')
+    return row.insertAdjacentHTML('afterbegin', '<i class="file-icon file-icon--folder"></i>')
   }
 
   const name = path.slice(nameStart)
@@ -144,10 +144,10 @@ export function dressRow(row: ResultPart, fadeIn?: boolean) {
   // doesn't move the slashes.
   row.innerHTML =
     state.pathView === 'full'
-      ? `${iconMarkup}<span class="result-path">${folderMarkup}<wbr>${nameMarkup}</span>`
+      ? `${iconMarkup}<span class="result-list__path">${folderMarkup}<wbr>${nameMarkup}</span>`
       : state.pathView === 'grouped'
         ? iconMarkup + nameMarkup
-        : `${iconMarkup}${nameMarkup}<span class="result-folder">\u200e${folderMarkup}\u200e</span>`
+        : `${iconMarkup}${nameMarkup}<span class="result-list__folder">\u200e${folderMarkup}\u200e</span>`
 }
 
 /**
@@ -167,9 +167,10 @@ export function adjacentRow(row: Element, downward: boolean): HTMLElement | null
       if ((ancestor = ancestor.parentNode as Element).classList.contains('result-list')) return null
 
     // Climb down into blocks and block sets until a row or folder heading is reached.
-    while (!sibling.matches('.result-row,.result-group-heading')) sibling = sibling[childKey]!
+    while (!sibling.matches('.result-list__row,.result-list__group-heading'))
+      sibling = sibling[childKey]!
 
-    if (sibling.classList.contains('result-row')) return sibling as HTMLElement
+    if (sibling.classList.contains('result-list__row')) return sibling as HTMLElement
 
     // A folder heading isn't a row: keep going past it.
     current = sibling

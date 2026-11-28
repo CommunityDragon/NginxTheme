@@ -5,10 +5,10 @@
 //
 // The list is built like this:
 //   .result-list               the result list
-//     .result-block-set        a block set: BLOCKS_PER_SET blocks
-//       .result-block          a block: ROWS_PER_BLOCK rows, with content-visibility so that
+//     .result-list__block-set        a block set: BLOCKS_PER_SET blocks
+//       .result-list__block          a block: ROWS_PER_BLOCK rows, with content-visibility so that
 //                              off-screen blocks skip style and layout
-//         a.result-row         a result row (a.result-group-heading is a folder's heading, in
+//         a.result-list__row         a result row (a.result-list__group-heading is a folder's heading, in
 //                              the "Grouped by folder" view)
 import { escapeHtml } from '../../lib/html.ts'
 import { BLOCKS_PER_SET, DRAW_SLICE_MS, ROWS_PER_BLOCK } from './constants.ts'
@@ -31,7 +31,7 @@ export function drawResults() {
 
   // The answer's paths, relative to the patch, one per line.
   const resultText = state.answer!.paths
-  const resultList = newResultList(`result-list paths-${state.pathView}`)
+  const resultList = newResultList(`result-list result-list--paths-${state.pathView}`)
   resetObservers()
   if (!state.answer!.pathCount) return
 
@@ -107,7 +107,7 @@ export function drawResults() {
           const headingName = folder ? folderHtml : escapeHtml(state.answer!.patch)
           const fileCount = countFilesInFolder(folder, lineStart).toLocaleString()
           html +=
-            `<a class="result-group-heading" href="${folderHref}">` +
+            `<a class="result-list__group-heading" href="${folderHref}">` +
             `<span>${headingName}</span><small>${fileCount}</small>` +
             '</a>'
           heightPx += 44
@@ -120,15 +120,15 @@ export function drawResults() {
       // One row per view: just the name ("Grouped by folder"), the whole path ("Full path"), or
       // the name with its folder dimmed on the right ("Name and folder"; the U+200E marks are
       // explained in observe.ts dressRow).
-      const rowStart = `<a class="result-row" href="${url}">`
+      const rowStart = `<a class="result-list__row" href="${url}">`
       if (state.pathView === 'grouped') {
         html += `${rowStart}<span>${name}</span></a>`
       } else if (state.pathView === 'full') {
-        html += `${rowStart}<span class="result-path">${folderHtml}<span>${name}</span></span></a>`
+        html += `${rowStart}<span class="result-list__path">${folderHtml}<span>${name}</span></span></a>`
       } else {
         html +=
           `${rowStart}<span>${name}</span>` +
-          `<span class="result-folder">\u200e${folderHtml}\u200e</span></a>`
+          `<span class="result-list__folder">\u200e${folderHtml}\u200e</span></a>`
       }
       heightPx += rowHeight
     }
@@ -137,7 +137,7 @@ export function drawResults() {
     // once every BLOCKS_PER_SET blocks. The very first one goes in at once, since it is on screen.
     if (!blockSet || blocksInSet === BLOCKS_PER_SET) {
       blockSet = document.createElement('div')
-      blockSet.className = 'result-block-set'
+      blockSet.className = 'result-list__block-set'
       blocksInSet = setHeightPx = 0
       if (!resultList.firstChild) attachBlockSet()
     }
@@ -145,7 +145,7 @@ export function drawResults() {
     // The block, and the block set, reserve their height while they are skipped.
     blockSet.insertAdjacentHTML(
       'beforeend',
-      `<div class="result-block" style="contain-intrinsic-size:auto ${heightPx}px">${html}</div>`,
+      `<div class="result-list__block" style="contain-intrinsic-size:auto ${heightPx}px">${html}</div>`,
     )
     blockSet.style.containIntrinsicSize = `auto ${(setHeightPx += heightPx)}px`
 
@@ -187,7 +187,7 @@ export function drawResults() {
   // The first screenful is dressed at once (icons, thumbnails, highlights), so nothing on it
   // changes after it appears. 34 px is no more than any row's height, so this errs on the side of
   // a few extra rows; 900 px stands in when the window height is unknown.
-  const firstBlock = resultList.querySelector('.result-block')
+  const firstBlock = resultList.querySelector('.result-list__block')
   let rowsToDress = Math.min(ROWS_PER_BLOCK, Math.ceil((innerHeight || 900) / 34) + 4)
   for (const row of firstBlock ? (firstBlock.children as HTMLCollectionOf<ResultPart>) : []) {
     if (rowsToDress-- <= 0) break
@@ -199,8 +199,9 @@ export function drawResults() {
  * Replaces the result list with a fresh, empty one and returns it. Swapping the old list out is
  * far cheaper than emptying it.
  *
- * @param className the new list's classes: "result-list", plus the path view ("paths-name",
- *   "paths-full", "paths-grouped") or "result-list-error"
+ * @param className the new list's classes: "result-list", plus the path view
+ *   ("result-list--paths-name", "result-list--paths-full", "result-list--paths-grouped") or
+ *   "result-list--error"
  */
 export function newResultList(className = 'result-list') {
   const resultList = document.createElement('div')

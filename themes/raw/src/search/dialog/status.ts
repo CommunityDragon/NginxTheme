@@ -28,10 +28,10 @@ export function clearSearch(clearFields = true) {
 
   if (clearFields) heroInput.value = navInput.value = ''
 
-  // Results were showing: play the folder card's entrance animation (main.back) as it returns.
+  // Results were showing: play the folder card's entrance animation (main.is-returning) as it returns.
   if (mainElement.classList.contains('is-showing-results')) {
-    mainElement.classList.add('back')
-    setTimeout(() => mainElement.classList.remove('back'), 250)
+    mainElement.classList.add('is-returning')
+    setTimeout(() => mainElement.classList.remove('is-returning'), 250)
   }
 
   // Stop the results card's slide-in, if it is still running.

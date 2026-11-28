@@ -1,5 +1,5 @@
 /* the page: box sizes, selection, [hidden], the body, short pages, resets, the focus ring, keys,
-   the columns (.container, .container-narrow), the logo mark, icon buttons and the channel dots */
+   the columns (.container, .container--narrow), the logo mark, icon buttons and the channel dots */
 * {
   box-sizing: border-box;
 }
@@ -84,7 +84,7 @@ kbd {
   margin: 0 auto;
   padding: 0 28px;
 }
-.container-narrow {
+.container--narrow {
   max-width: 1096px;
 }
 .logo-mark {

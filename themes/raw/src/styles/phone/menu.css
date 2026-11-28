@@ -7,19 +7,19 @@
   #nav-projects-button {
     order: 4;
   }
-  #nav-projects-button .nav-burger-icon path {
+  #nav-projects-button .site-nav__burger-icon path {
     transform-origin: 12px 12px;
     transition:
       transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.2s;
   }
-  .is-phone-menu-open #nav-projects-button .nav-burger-icon path:nth-child(1) {
+  .is-phone-menu-open #nav-projects-button .site-nav__burger-icon path:nth-child(1) {
     transform: rotate(45deg) translateY(6px);
   }
-  .is-phone-menu-open #nav-projects-button .nav-burger-icon path:nth-child(2) {
+  .is-phone-menu-open #nav-projects-button .site-nav__burger-icon path:nth-child(2) {
     opacity: 0;
   }
-  .is-phone-menu-open #nav-projects-button .nav-burger-icon path:nth-child(3) {
+  .is-phone-menu-open #nav-projects-button .site-nav__burger-icon path:nth-child(3) {
     transform: rotate(-45deg) translateY(-6px);
   }
   .is-phone-menu-open #nav #nav-search {
@@ -40,7 +40,7 @@
   }
   /* the Search row hands over to the keyboard at once: no fade on the way out */
   .is-phone-menu-instant-close
-    :is(#phone-menu, #nav-projects-button .nav-burger-icon path, #nav .support-button) {
+    :is(#phone-menu, #nav-projects-button .site-nav__burger-icon path, #nav .support-button) {
     transition: none !important;
   }
   html.is-phone-menu-open {
@@ -64,32 +64,32 @@
   .is-phone-menu-open #phone-menu {
     opacity: 1;
   }
-  .phone-menu-inner {
+  .phone-menu__inner {
     display: flex;
     flex-direction: column;
     gap: 24px;
     min-height: 100%;
     padding: 72px 14px calc(14px + env(safe-area-inset-bottom));
   }
-  .is-phone-menu-open .phone-menu-inner > * {
+  .is-phone-menu-open .phone-menu__inner > * {
     animation: mmIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
-  .is-phone-menu-open .phone-menu-inner > :nth-child(2) {
+  .is-phone-menu-open .phone-menu__inner > :nth-child(2) {
     animation-delay: 0.03s;
   }
-  .is-phone-menu-open .phone-menu-inner > :nth-child(3) {
+  .is-phone-menu-open .phone-menu__inner > :nth-child(3) {
     animation-delay: 0.06s;
   }
-  .is-phone-menu-open .phone-menu-inner > :nth-child(4) {
+  .is-phone-menu-open .phone-menu__inner > :nth-child(4) {
     animation-delay: 0.09s;
   }
-  .is-phone-menu-open .phone-menu-inner > :nth-child(5) {
+  .is-phone-menu-open .phone-menu__inner > :nth-child(5) {
     animation-delay: 0.12s;
   }
-  .is-phone-menu-open .phone-menu-inner > :nth-child(n + 6) {
+  .is-phone-menu-open .phone-menu__inner > :nth-child(n + 6) {
     animation-delay: 0.15s;
   }
-  .phone-menu-search {
+  .phone-menu__search {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -103,18 +103,18 @@
     font-weight: 450;
     text-align: left;
   }
-  .phone-menu-search svg {
+  .phone-menu__search svg {
     width: 18px;
     height: 18px;
     flex: none;
   }
-  .phone-menu-search span {
+  .phone-menu__search span {
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  .phone-menu-search b {
+  .phone-menu__search b {
     color: var(--fg);
     font-weight: 600;
   }
@@ -136,7 +136,7 @@
     font-weight: 400;
     line-height: 1.35;
   }
-  #phone-menu .menu-item-text {
+  #phone-menu .dropdown__item-text {
     display: flex;
     flex-direction: column;
     gap: 1px;
@@ -148,14 +148,14 @@
   #phone-menu .game-versions {
     min-height: 2.7em;
   }
-  .phone-menu-games,
-  .phone-menu-links,
-  .phone-menu-page {
+  .phone-menu__games,
+  .phone-menu__links,
+  .phone-menu__page {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
-  .phone-menu-games > * {
+  .phone-menu__games > * {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -166,23 +166,23 @@
     font-weight: 600;
     font-size: 14px;
   }
-  .phone-menu-games .game-icon {
+  .phone-menu__games .game-icon {
     width: 32px;
     height: 32px;
   }
-  .phone-menu-games .is-selected {
+  .phone-menu__games .is-selected {
     box-shadow: inset 0 0 0 1.5px var(--fg);
   }
-  :is(.phone-menu-games, .phone-menu-links) > :last-child:nth-child(odd) {
+  :is(.phone-menu__games, .phone-menu__links) > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
-  .phone-menu-projects {
+  .phone-menu__projects {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
     margin: 0 -6px;
   }
-  .phone-menu-projects a {
+  .phone-menu__projects a {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -192,20 +192,20 @@
     font-weight: 600;
     font-size: 15px;
   }
-  .phone-menu-projects a.is-selected {
+  .phone-menu__projects a.is-selected {
     background: var(--surface);
   }
-  .phone-menu-projects svg {
+  .phone-menu__projects svg {
     width: 40px;
     height: 40px;
     padding: 10px;
     border-radius: 12px;
     background: var(--surface);
   }
-  .phone-menu-projects a.is-selected svg {
+  .phone-menu__projects a.is-selected svg {
     background: var(--hover-strong);
   }
-  :is(.phone-menu-links, .phone-menu-page) :is(a, button) {
+  :is(.phone-menu__links, .phone-menu__page) :is(a, button) {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -218,28 +218,28 @@
     font-size: 14.5px;
     text-align: left;
   }
-  #phone-menu .phone-menu-links small {
+  #phone-menu .phone-menu__links small {
     display: none;
   }
-  .phone-menu-links svg,
-  .phone-menu-page svg {
+  .phone-menu__links svg,
+  .phone-menu__page svg {
     width: 18px;
     height: 18px;
     color: var(--muted);
   }
-  .phone-menu-footer {
+  .phone-menu__footer {
     display: grid;
     gap: 10px;
     margin-top: auto;
   }
-  .phone-menu-theme {
+  .phone-menu__theme {
     display: grid;
     grid-template-columns: 1fr 1fr;
     padding: 4px;
     border-radius: 14px;
     background: var(--surface);
   }
-  .phone-menu-theme button {
+  .phone-menu__theme button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -252,11 +252,11 @@
       background 0.2s,
       color 0.2s;
   }
-  .phone-menu-theme [aria-pressed="true"] {
+  .phone-menu__theme [aria-pressed="true"] {
     background: var(--hover-strong);
     color: var(--fg);
   }
-  .phone-menu-footer .support-button {
+  .phone-menu__footer .support-button {
     justify-content: center;
     gap: 8px;
     height: 50px;
@@ -264,35 +264,35 @@
     border-radius: 14px;
     font-size: 15px;
   }
-  .phone-menu-footer .support-button svg {
+  .phone-menu__footer .support-button svg {
     width: 17px;
     height: 17px;
   }
   :is(
-    .phone-menu-search,
-    .phone-menu-projects a,
-    .phone-menu-links a,
-    .phone-menu-page :is(a, button)
+    .phone-menu__search,
+    .phone-menu__projects a,
+    .phone-menu__links a,
+    .phone-menu__page :is(a, button)
   ):active,
-  .phone-menu-games a:active {
+  .phone-menu__games a:active {
     background: var(--hover-strong);
   }
 }
-/* iPhone Safari 26 (html.edge): the page keeps its native scroll (html overflow stays visible).
+/* iPhone Safari 26 (html.is-iphone-safari): the page keeps its native scroll (html overflow stays visible).
    #phone-menu is mounted inside #nav-edge-outer, above its curtain and under the bar. */
 @media (max-width: 47.99rem) {
-  html.edge.is-phone-menu-open {
+  html.is-iphone-safari.is-phone-menu-open {
     overflow: visible;
   }
-  html.edge #phone-menu {
+  html.is-iphone-safari #phone-menu {
     z-index: 1;
     pointer-events: auto;
     scrollbar-width: none;
   }
-  html.edge #phone-menu::-webkit-scrollbar {
+  html.is-iphone-safari #phone-menu::-webkit-scrollbar {
     display: none;
   }
-  html.edge .phone-menu-inner {
+  html.is-iphone-safari .phone-menu__inner {
     min-height: calc(100% + 1px);
   }
 }
@@ -307,11 +307,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #phone-menu,
-  #nav-projects-button .nav-burger-icon path,
+  #nav-projects-button .site-nav__burger-icon path,
   :root #nav .support-button {
     transition: none !important;
   }
-  .is-phone-menu-open .phone-menu-inner > * {
+  .is-phone-menu-open .phone-menu__inner > * {
     animation: none;
   }
 }

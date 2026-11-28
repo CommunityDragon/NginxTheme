@@ -16,7 +16,7 @@ const CHEVRON_DOWN_ICON = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></sv
 
 /** The right-pointing separator between two crumbs. */
 const SEPARATOR_ICON =
-  '<svg class="crumbs-separator" viewBox="0 0 24 24" aria-hidden="true">' +
+  '<svg class="crumbs__separator" viewBox="0 0 24 24" aria-hidden="true">' +
   '<path d="m9 6 6 6-6 6"/>' +
   '</svg>'
 
@@ -30,7 +30,7 @@ export function initCrumbs() {
   // On the root, the heading is just "All patches"; elsewhere one crumb is added per folder.
   let crumbsHtml = pathSegments.length
     ? ''
-    : '<span class="crumbs-segment crumbs-current">All patches</span>'
+    : '<span class="crumbs__segment crumbs__segment--current">All patches</span>'
   pathSegments.forEach((segment, index) => {
     const href = `/${pathSegments.slice(0, index + 1).join('/')}/`
     const folderName = escapeHtml(safeDecode(segment))
@@ -64,21 +64,21 @@ export function initCrumbs() {
       crumbsHtml +=
         '<span class="version-menu">' +
         `<a href="${href}">${dot}${patchName}${versionPill}</a>` +
-        '<span class="version-menu-chevron">' +
+        '<span class="version-menu__chevron">' +
         CHEVRON_DOWN_ICON +
         '<select id="version-menu-select" aria-label="Switch patch">' +
         `<option>${patchName}</option>` +
         '</select>' +
         '</span>' +
         '</span>'
-    } else if (index === 0) crumbsHtml += '<a class="crumbs-segment" href="/">RAW</a>'
+    } else if (index === 0) crumbsHtml += '<a class="crumbs__segment" href="/">RAW</a>'
 
     // The "…" menu for the folders that do not fit, placed after the first crumb. It starts hidden;
     // fitCrumbs shows it when needed. (Its last child is the popup, filled in by fitCrumbs.)
     if (!index && pathSegments.length > 1) {
       crumbsHtml +=
         `<span id="crumbs-fold-menu" hidden>${SEPARATOR_ICON}` +
-        '<button class="crumbs-segment" type="button" aria-label="Show hidden folders" ' +
+        '<button class="crumbs__segment" type="button" aria-label="Show hidden folders" ' +
         'aria-expanded="false">…</button>' +
         '<span class="dropdown" role="menu"></span>' +
         '</span>'
@@ -91,13 +91,13 @@ export function initCrumbs() {
     // that can fold into the menu.
     if (index === pathSegments.length - 1) {
       crumbsHtml +=
-        `<span class="crumbs-current-group">${SEPARATOR_ICON}` +
-        `<span class="crumbs-segment crumbs-current" title="${folderName}">${folderName}</span>` +
+        `<span class="crumbs__current-group">${SEPARATOR_ICON}` +
+        `<span class="crumbs__segment crumbs__segment--current" title="${folderName}">${folderName}</span>` +
         '</span>'
     } else {
       crumbsHtml +=
-        `<span class="crumbs-foldable">${SEPARATOR_ICON}` +
-        `<a class="crumbs-segment" href="${href}" title="${folderName}">${folderName}</a>` +
+        `<span class="crumbs__foldable">${SEPARATOR_ICON}` +
+        `<a class="crumbs__segment" href="${href}" title="${folderName}">${folderName}</a>` +
         '</span>'
     }
   })
@@ -105,7 +105,7 @@ export function initCrumbs() {
   const h1 = $('#listing-card h1')
   h1.innerHTML = crumbsHtml
   const foldMenu = $('#crumbs-fold-menu') as HTMLElement | null
-  const currentFolder = h1.querySelector('.crumbs-current')
+  const currentFolder = h1.querySelector('.crumbs__segment--current')
   let fittedWidth = -1
 
   /**
@@ -119,11 +119,11 @@ export function initCrumbs() {
     fittedWidth = h1.clientWidth
 
     // Start from everything showing, and the menu hidden.
-    const folders = h1.querySelectorAll<HTMLElement>('.crumbs-foldable')
+    const folders = h1.querySelectorAll<HTMLElement>('.crumbs__foldable')
     folders.forEach(folder => (folder.hidden = false))
     foldMenu.hidden = true
     // while measuring, the current folder must not shrink (styles/listing/head.css: h1.is-measuring
-    // .crumbs-current-group)
+    // .crumbs__current-group)
     h1.classList.add('is-measuring')
 
     // If the line overflows (by more than 1 px), show the menu and fold folders away from the
@@ -145,7 +145,7 @@ export function initCrumbs() {
       const link = folder.lastChild as Element
       return (
         `<a role="menuitem" href="${link.getAttribute('href')}" style="--depth:${depth}">` +
-        '<i class="file-icon file-icon-folder"></i>' +
+        '<i class="file-icon file-icon--folder"></i>' +
         `<span>${link.innerHTML}</span>` +
         '</a>'
       )
@@ -156,8 +156,8 @@ export function initCrumbs() {
     let currentFolderItem = ''
     if (currentFolder && currentFolder.scrollWidth > currentFolder.clientWidth) {
       currentFolderItem =
-        `<span class="menu-item-static" style="--depth:${hiddenCount}">` +
-        '<i class="file-icon file-icon-folder"></i>' +
+        `<span class="dropdown__static-item" style="--depth:${hiddenCount}">` +
+        '<i class="file-icon file-icon--folder"></i>' +
         `<span>${currentFolder.innerHTML}</span>` +
         '</span>'
     }

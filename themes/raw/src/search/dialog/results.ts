@@ -28,7 +28,7 @@ export function showAnswer(answer: SearchAnswer) {
     showResultsHeader(`No files in ${scopeHtml} match “${escapeHtml(state.answer.query)}”`, 'none')
     const wrappableScope = scopeHtml.replace(/\//g, '/<wbr>')
     const searchWholePatchButton =
-      '<button type="button" class="secondary-button results-search-global">' +
+      '<button type="button" class="secondary-button result-list__search-global">' +
       'Search the whole patch' +
       '</button>'
     showEmptyMessage(
@@ -45,7 +45,7 @@ export function showAnswer(answer: SearchAnswer) {
       const showAllLabel = `Show all${answer.capped ? '' : ` ${totalText}`}`
       capNote =
         ` · showing the first ${answer.pathCount.toLocaleString()} ` +
-        `<button type="button" class="results-show-all">${showAllLabel}</button>`
+        `<button type="button" class="results-header__show-all">${showAllLabel}</button>`
     }
     // <wbr> after each "/" lets a long folder path wrap.
     const countText = `${totalText}${answer.capped ? '+' : ''}`
@@ -67,9 +67,9 @@ export function showAnswer(answer: SearchAnswer) {
     if (!focused || focused === document.body || !focused.isConnected) {
       const refocusTarget =
         resultsCard.querySelector<HTMLElement>(
-          '.results-header .results-show-all,' +
-            '.result-list .results-search-global,' +
-            '.result-list .result-row',
+          '.results-header .results-header__show-all,' +
+            '.result-list .result-list__search-global,' +
+            '.result-list .result-list__row',
         ) || activeInput()
       refocusTarget.focus({ preventScroll: true })
     }

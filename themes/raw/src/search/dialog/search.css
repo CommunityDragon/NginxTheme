@@ -15,16 +15,16 @@
 #nav-search .mini-search {
   z-index: 61;
 }
-#nav-search-options .search-options-row {
+#nav-search-options .search-options {
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
 }
-#nav-search-options .hero-search-key-hints {
+#nav-search-options .search-options__key-hints {
   flex: none;
 }
 @container (max-width: 499px) {
-  #nav-search-options .hero-search-key-hints {
+  #nav-search-options .search-options__key-hints {
     display: none;
   }
 }
@@ -35,7 +35,7 @@ main.is-showing-results :is(#listing-card, #home-channels, #home-earlier-seasons
 #search-results.is-entering {
   animation: srin 0.2s ease-out;
 }
-main.back #listing-card {
+main.is-returning #listing-card {
   animation: srin 0.2s ease-out backwards;
 }
 @keyframes srin {
@@ -115,7 +115,7 @@ main.is-search-pending :is(#listing-card, #search-results > .result-list, #searc
 #search-results .results-header.is-error h1 {
   color: #e5484d;
 }
-#search-results .results-header-actions {
+#search-results .results-header__actions {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -135,15 +135,15 @@ main.is-search-pending :is(#listing-card, #search-results > .result-list, #searc
 #search-results .results-header.is-no-match #search-display {
   visibility: hidden;
 }
-#search-results .results-header-actions svg {
+#search-results .results-header__actions svg {
   width: 14px;
   height: 14px;
 }
-#search-results h1 .results-show-all {
+#search-results h1 .results-header__show-all {
   color: var(--accent);
   font-weight: 600;
 }
-#search-results h1 .results-show-all:hover {
+#search-results h1 .results-header__show-all:hover {
   text-decoration: underline;
 }
 /* the Display menu: how paths read, how many results */
@@ -182,7 +182,7 @@ main.is-search-pending :is(#listing-card, #search-results > .result-list, #searc
 #search-display .dropdown p:first-child {
   margin-top: 4px;
 }
-#search-display .dropdown p.display-menu-note {
+#search-display .dropdown p.dropdown__note {
   margin: 6px 10px 4px;
   color: var(--faint);
   font-size: 12px;
@@ -228,22 +228,22 @@ main.is-search-pending :is(#listing-card, #search-results > .result-list, #searc
   background: var(--surface);
   box-shadow: var(--edge);
 }
-html:not(.dark) .result-list {
+html:not(.is-dark-theme) .result-list {
   background: #fff;
   box-shadow: var(--raise);
 }
 /* every result is in the page (find in page sees them all); blocks off screen skip layout */
-.result-list :is(.result-block-set, .result-block) {
+.result-list :is(.result-list__block-set, .result-list__block) {
   content-visibility: auto;
 }
 /* until a row is dressed, an empty slot where its icon goes */
-.result-list :is(.result-row, .result-group-heading):not(.is-dressed)::before {
+.result-list :is(.result-list__row, .result-list__group-heading):not(.is-dressed)::before {
   content: "";
   flex: none;
   width: 18px;
   height: 18px;
 }
-.result-list .result-row {
+.result-list .result-list__row {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -256,14 +256,14 @@ html:not(.dark) .result-list {
   white-space: nowrap;
   transition: background 0.12s;
 }
-.result-list .result-row:hover,
-.result-list .result-row:focus-visible {
+.result-list .result-list__row:hover,
+.result-list .result-list__row:focus-visible {
   background: var(--hover);
 }
-.result-list .result-row:focus-visible {
+.result-list .result-list__row:focus-visible {
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
-.result-list .result-row > span:not(.result-folder) {
+.result-list .result-list__row > span:not(.result-list__folder) {
   flex: none;
   max-width: 60%;
   overflow: hidden;
@@ -280,11 +280,11 @@ html:not(.dark) .result-list {
 .result-list img.file-icon.is-loaded {
   opacity: 1;
 }
-.result-list .name-ext {
+.result-list .file-name__extension {
   color: var(--faint);
   font-weight: 400;
 }
-.result-list .result-folder {
+.result-list .result-list__folder {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -300,13 +300,13 @@ html:not(.dark) .result-list {
   color: var(--accent);
 }
 /* full path: the whole thing, wrapping rather than cut off */
-.paths-full .result-row {
+.result-list--paths-full .result-list__row {
   height: auto;
   min-height: 38px;
   padding-block: 8px;
   white-space: normal;
 }
-.result-list.paths-full .result-row > .result-path {
+.result-list.result-list--paths-full .result-list__row > .result-list__path {
   flex: 1;
   max-width: none;
   min-width: 0;
@@ -316,12 +316,12 @@ html:not(.dark) .result-list {
   font-size: 13.5px;
   font-weight: 400;
 }
-.paths-full .result-path > span {
+.result-list--paths-full .result-list__path > span {
   color: var(--fg);
   font-weight: 500;
 }
 /* grouped: a heading per folder, its matches under it */
-.paths-grouped .result-group-heading {
+.result-list--paths-grouped .result-list__group-heading {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -333,54 +333,54 @@ html:not(.dark) .result-list {
   font-size: 13.5px;
   line-height: 1.4;
 }
-.paths-grouped
-  .result-block-set:first-child
-  > .result-block:first-child
-  > .result-group-heading:first-child {
+.result-list--paths-grouped
+  .result-list__block-set:first-child
+  > .result-list__block:first-child
+  > .result-list__group-heading:first-child {
   margin-top: 0;
 }
-.paths-grouped .result-group-heading:hover {
+.result-list--paths-grouped .result-list__group-heading:hover {
   background: var(--hover);
   color: var(--fg);
 }
-.paths-grouped .result-group-heading > span {
+.result-list--paths-grouped .result-list__group-heading > span {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.paths-grouped .result-group-heading small {
+.result-list--paths-grouped .result-list__group-heading small {
   flex: none;
   color: var(--faint);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-.result-list.paths-grouped .result-row {
+.result-list.result-list--paths-grouped .result-list__row {
   padding-left: 41px;
 }
-.result-list.paths-grouped .result-row > span {
+.result-list.result-list--paths-grouped .result-list__row > span {
   max-width: none;
 }
-.result-list .result-empty {
+.result-list .result-list__empty {
   padding: 40px 16px 44px;
   text-align: center;
   color: var(--muted);
   line-height: 1.6;
 }
-.result-list .result-empty p {
+.result-list .result-list__empty p {
   margin: 0;
   overflow-wrap: anywhere;
 }
-.result-list .result-empty p + p {
+.result-list .result-list__empty p + p {
   margin-top: 16px;
 }
-.result-list .result-empty b {
+.result-list .result-list__empty b {
   color: var(--fg);
   font-weight: 600;
 }
-.result-list.result-list-error .result-empty p:first-child {
+.result-list.result-list--error .result-list__empty p:first-child {
   color: #e5484d;
 }
-.result-list .result-empty code {
+.result-list .result-list__empty code {
   padding: 2px 6px;
   border-radius: 6px;
   background: var(--hover-strong);
@@ -388,7 +388,7 @@ html:not(.dark) .result-list {
   font: 13px var(--mono);
 }
 @media (max-width: 640px) {
-  .result-list .result-row {
+  .result-list .result-list__row {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto auto;
@@ -396,18 +396,18 @@ html:not(.dark) .result-list {
     height: auto;
     padding: 7px 10px;
   }
-  .result-list .result-row > .file-icon,
-  .result-list .result-row:not(.is-dressed)::before {
+  .result-list .result-list__row > .file-icon,
+  .result-list .result-list__row:not(.is-dressed)::before {
     grid-row: span 2;
   }
-  .result-list .result-row > span:not(.result-folder) {
+  .result-list .result-list__row > span:not(.result-list__folder) {
     max-width: none;
   }
-  .result-list .result-folder {
+  .result-list .result-list__folder {
     text-align: left;
     font-size: 12px;
   }
-  .result-list.paths-grouped .result-row {
+  .result-list.result-list--paths-grouped .result-list__row {
     display: flex;
     height: auto;
     padding-left: 30px;
@@ -421,7 +421,7 @@ html:not(.dark) .result-list {
     display: none;
   }
   /* the menu hangs from the button row's right edge, so it stays on screen */
-  #search-results .results-header-actions {
+  #search-results .results-header__actions {
     position: relative;
   }
   #search-display {
@@ -433,7 +433,7 @@ html:not(.dark) .result-list {
 }
 @media (prefers-reduced-motion: reduce) {
   #search-results.is-entering,
-  main.back #listing-card,
+  main.is-returning #listing-card,
   #search-display.is-open .dropdown,
   .result-list .is-fading-in > .file-icon,
   .search-status {
@@ -449,10 +449,10 @@ html:not(.dark) .result-list {
   }
 }
 @media (pointer: coarse) {
-  .result-list .result-row {
+  .result-list .result-list__row {
     min-height: 44px;
   }
-  .result-list.paths-grouped .result-group-heading {
+  .result-list.result-list--paths-grouped .result-list__group-heading {
     min-height: 40px;
   }
   #search-display .dropdown button {

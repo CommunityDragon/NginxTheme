@@ -15,7 +15,7 @@ import { preloadPatch, scheduleSearch } from './worker-client.ts'
  */
 export function setPatch(patch: string, searchNow = true) {
   state.patch = patch
-  for (const button of $$('.search-patch [data-patch]'))
+  for (const button of $$('.search-options__patch [data-patch]'))
     button.classList.toggle('is-selected', button.dataset.patch === patch)
   moveSlidingHighlights()
   updatePlaceholders()
@@ -33,7 +33,7 @@ export function setPatch(patch: string, searchNow = true) {
  */
 export function setScope(scope: SearchScope, searchNow = true) {
   state.scope = scope
-  for (const button of $$('.search-scope [data-scope]'))
+  for (const button of $$('.search-options__scope [data-scope]'))
     button.classList.toggle('is-selected', button.dataset.scope === scope)
   moveSlidingHighlights()
   updatePlaceholders()
@@ -47,7 +47,7 @@ export function setScope(scope: SearchScope, searchNow = true) {
  */
 export function setRegex(enabled: boolean, searchNow = true) {
   state.regex = enabled
-  for (const button of $$('.search-options-row .search-regex')) {
+  for (const button of $$('.search-options .search-options__regex')) {
     button.classList.toggle('is-selected', enabled)
     button.setAttribute('aria-pressed', enabled)
   }
@@ -61,7 +61,7 @@ export function setRegex(enabled: boolean, searchNow = true) {
  * A group that isn't laid out yet (hidden, so its pill has no width) is skipped.
  */
 export function moveSlidingHighlights() {
-  for (const group of $$('.search-scope,.search-patch')) {
+  for (const group of $$('.search-options__scope,.search-options__patch')) {
     const selected = group.querySelector<HTMLElement>('.is-selected')
     if (!selected?.offsetWidth) continue
     group.style.setProperty('--pill-left', `${selected.offsetLeft}px`)

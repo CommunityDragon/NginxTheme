@@ -97,18 +97,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#list td a > .name-label {
+#list td a > .file-name {
   display: flex;
 }
-#list td a > span > .name-base {
+#list td a > span > .file-name__base {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#list td a > span > :is(.name-base, .name-tail) {
+#list td a > span > :is(.file-name__base, .file-name__tail) {
   white-space: pre;
 }
-#list td a > span > :is(.name-tail, .name-ext) {
+#list td a > span > :is(.file-name__tail, .file-name__extension) {
   flex: none;
 }
 #list.is-grid .file-icon {
@@ -130,7 +130,7 @@
 #list.is-grid i.file-icon {
   --icon-size: 30%;
 }
-#list.is-grid i.file-icon-folder::after {
+#list.is-grid i.file-icon--folder::after {
   inset: 0;
   border-radius: 16px;
 }

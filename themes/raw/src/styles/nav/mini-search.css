@@ -61,14 +61,14 @@
 /* the nav search's placeholder with its scope in bold (search/page/scope.ts): drawn over the
    field, whose own placeholder stays for screen readers and :placeholder-shown but is not painted.
    Phones keep the plain one in their nav field. */
-#nav-search-box .nav-search-placeholder {
+#nav-search-box .mini-search__placeholder {
   display: none;
 }
 @media (min-width: 861px) {
   #nav-search-box #nav-search-input::placeholder {
     color: transparent;
   }
-  #nav-search-box .nav-search-placeholder {
+  #nav-search-box .mini-search__placeholder {
     display: block;
     position: absolute;
     inset: 0 10px 0 36px;
@@ -78,16 +78,16 @@
     text-overflow: ellipsis;
     pointer-events: none;
   }
-  #nav-search-input:not(:placeholder-shown) ~ .nav-search-placeholder {
+  #nav-search-input:not(:placeholder-shown) ~ .mini-search__placeholder {
     visibility: hidden;
   }
 }
 /* while the shortcut key shows, the field (and so its overlay) ends 10px before it */
 @media (min-width: 1001px) and (hover: hover) {
-  #nav-search-box:not(:focus-within) .nav-search-placeholder {
+  #nav-search-box:not(:focus-within) .mini-search__placeholder {
     right: 62px;
   }
-  .is-mac #nav-search-box:not(:focus-within) .nav-search-placeholder {
+  .is-mac #nav-search-box:not(:focus-within) .mini-search__placeholder {
     right: 50px;
   }
 }
@@ -102,15 +102,15 @@
   }
 }
 @media (hover: none) {
-  kbd.kbd-hint {
+  kbd.shortcut-hint {
     display: none;
   }
 }
-.is-mac kbd.kbd-hint .kbd-hint-ctrl,
-html:not(.is-mac) kbd.kbd-hint .kbd-hint-cmd {
+.is-mac kbd.shortcut-hint .shortcut-hint__control,
+html:not(.is-mac) kbd.shortcut-hint .shortcut-hint__command {
   display: none;
 }
-html:not(.dark) #nav .mini-search {
+html:not(.is-dark-theme) #nav .mini-search {
   background: #fff;
   box-shadow: var(--edge);
 }

@@ -112,7 +112,7 @@ export function initView() {
     setTileHeight(entry.contentBoxSize?.[0]?.blockSize ?? entry.contentRect.height),
   )
 
-  // The home page is always tiles (it has no filter or view switch, see .home #listing-tools in
+  // The home page is always tiles (it has no filter or view switch, see .is-home-page #listing-tools in
   // styles/listing/home.css). Otherwise: the choice made earlier this session, or the grid when
   // there are at least 8 images and they make up at least 60% of the files.
   const savedView = sessionStorage[`v:${pagePath}`]

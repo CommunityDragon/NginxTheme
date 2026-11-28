@@ -1,5 +1,5 @@
 /* folders: the listing sits in a panel under the crumbs, its column names stay in view */
-html:not(.home) #listing-card::before {
+html:not(.is-home-page) #listing-card::before {
   content: "";
   z-index: -1;
   grid-row: 2 / 5;
@@ -10,7 +10,7 @@ html:not(.home) #listing-card::before {
   background: var(--surface);
   box-shadow: var(--edge);
 }
-html:not(.home) #list thead th {
+html:not(.is-home-page) #list thead th {
   position: sticky;
   top: 60px;
   z-index: 1;
@@ -19,10 +19,10 @@ html:not(.home) #list thead th {
 }
 /* rows that went under the pinned column names must not come back above them, blurred, in the
    bar: while the names are pinned (nav/looks.ts .is-stuck) the panel's colour runs on above
-   them, up through the bar and, on html.edge, the status-bar strip. It fades in, and the crumbs
+   them, up through the bar and, on html.is-iphone-safari, the status-bar strip. It fades in, and the crumbs
    and tools above stay on top of it, so pinning never hides what was there. The bar itself stays
    blur only. */
-html:not(.home) #list:not(.is-grid) thead::before {
+html:not(.is-home-page) #list:not(.is-grid) thead::before {
   content: "";
   position: absolute;
   left: -14px;
@@ -34,13 +34,13 @@ html:not(.home) #list:not(.is-grid) thead::before {
   opacity: 0;
   transition: opacity 0.2s ease-out;
 }
-html:not(.home) #list:not(.is-grid) thead.is-stuck::before {
+html:not(.is-home-page) #list:not(.is-grid) thead.is-stuck::before {
   opacity: 1;
 }
-html:not(.home) :is(#listing-tools, #listing-actions) {
+html:not(.is-home-page) :is(#listing-tools, #listing-actions) {
   position: relative;
   z-index: 2;
 }
-html:not(.home) #listing-card h1 {
+html:not(.is-home-page) #listing-card h1 {
   z-index: 3;
 }

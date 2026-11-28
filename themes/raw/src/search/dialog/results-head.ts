@@ -38,14 +38,14 @@ export function showResultsHeader(html: string, kind = '') {
     resultsCard.innerHTML =
       '<div class="results-header">' +
       '<h1 aria-live="polite"></h1>' +
-      '<span class="results-header-actions">' +
+      '<span class="results-header__actions">' +
       '<span id="search-display">' +
       '<button class="toolbar-button" type="button" aria-haspopup="menu" aria-expanded="false" ' +
       `aria-controls="search-display-popup">${SLIDERS_ICON}<span>Display</span></button>` +
       '<div class="dropdown" id="search-display-popup" role="menu" aria-label="Display" ' +
       'aria-describedby="search-display-note"></div>' +
       '</span>' +
-      '<button class="toolbar-button results-back" type="button">' +
+      '<button class="toolbar-button results-header__back" type="button">' +
       `${backLabel}${CLOSE_ICON}` +
       '</button>' +
       '</span>' +
@@ -97,8 +97,8 @@ export function showEmptyMessage(message: string, detail = '', isError = false) 
   state.drawId++
   state.drawnFraction = 1
   resetObservers()
-  newResultList(isError ? 'result-list result-list-error' : 'result-list').innerHTML =
-    `<div class="result-empty"><p>${message}</p>${detail && `<p>${detail}</p>`}</div>`
+  newResultList(isError ? 'result-list result-list--error' : 'result-list').innerHTML =
+    `<div class="result-list__empty"><p>${message}</p>${detail && `<p>${detail}</p>`}</div>`
 }
 
 /**
@@ -118,7 +118,7 @@ export function updateDisplayMenu() {
       const descriptionHtml = description ? `<small>${description}</small>` : ''
       return (
         `<button type="button" role="menuitemradio" tabindex="-1" ${dataAttribute}>` +
-        `<span class="menu-item-text">${label}${descriptionHtml}</span>` +
+        `<span class="dropdown__item-text">${label}${descriptionHtml}</span>` +
         '</button>'
       )
     }
@@ -144,7 +144,7 @@ export function updateDisplayMenu() {
         menuItem(`data-limit="${limit}"`, `Up to ${limit.toLocaleString()}`),
       ).join('') +
       '</div>' +
-      '<p class="display-menu-note" id="search-display-note">' +
+      '<p class="dropdown__note" id="search-display-note">' +
       'More than that? Use “Show all” above the results, each time.' +
       '</p>'
   }

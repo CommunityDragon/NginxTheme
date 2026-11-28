@@ -66,17 +66,17 @@ export function initPhoneMenu() {
     const copyUrlIcon = $('#listing-copy-url svg').outerHTML
     const jsonLinkIcon = $('#listing-json-link svg').outerHTML
     pageActions.innerHTML =
-      '<button type="button" class="phone-menu-copy-url">' +
+      '<button type="button" class="phone-menu__copy-url">' +
       `${copyUrlIcon}<span>Copy URL</span>` +
       '</button>' +
       `<a href="/json${location.pathname}">${jsonLinkIcon}<span>Open as JSON</span></a>`
     const footer = document.createElement('div')
-    footer.className = 'phone-menu-footer'
+    footer.className = 'phone-menu__footer'
     const sunIcon = $('#nav-theme-toggle .theme-icon-sun').outerHTML
     const moonIcon = $('#nav-theme-toggle .theme-icon-moon').outerHTML
     const supportIcon = supportLink.querySelector('svg')!.outerHTML
     footer.innerHTML =
-      '<div class="phone-menu-theme" role="group" aria-label="Theme">' +
+      '<div class="phone-menu__theme" role="group" aria-label="Theme">' +
       `<button type="button" data-theme="light">${sunIcon}Light</button>` +
       `<button type="button" data-theme="dark">${moonIcon}Dark</button>` +
       '</div>' +
@@ -87,7 +87,7 @@ export function initPhoneMenu() {
     // It closes the sheet and focuses the search inside this same tap, so iOS raises the keyboard.
     const searchRow = document.createElement('button')
     searchRow.type = 'button'
-    searchRow.className = 'phone-menu-search'
+    searchRow.className = 'phone-menu__search'
     searchRow.innerHTML = `${$('#hero-search-box>svg').outerHTML}<span></span>`
     searchRow.onclick = () => {
       toggleMenuSheet(false, false, true)
@@ -96,13 +96,13 @@ export function initPhoneMenu() {
     }
 
     const sheetInner = document.createElement('div')
-    sheetInner.className = 'phone-menu-inner'
+    sheetInner.className = 'phone-menu__inner'
     sheetInner.append(
       searchRow,
-      makeSection('Games', 'phone-menu-games', cloneChildren('#nav-games-menu')),
-      makeSection('Projects', 'phone-menu-projects', cloneChildren('#nav-projects-menu')),
-      makeSection('Community', 'phone-menu-links', communityLinks),
-      makeSection('This page', 'phone-menu-page', [...pageActions.children]),
+      makeSection('Games', 'phone-menu__games', cloneChildren('#nav-games-menu')),
+      makeSection('Projects', 'phone-menu__projects', cloneChildren('#nav-projects-menu')),
+      makeSection('Community', 'phone-menu__links', communityLinks),
+      makeSection('This page', 'phone-menu__page', [...pageActions.children]),
       footer,
     )
     sheet.append(sheetInner)
@@ -112,12 +112,14 @@ export function initPhoneMenu() {
     for (const element of sheet.querySelectorAll('[id]')) element.removeAttribute('id')
 
     // The theme buttons show which theme is on with aria-pressed.
-    const themeButtons = sheet.querySelectorAll<HTMLButtonElement>('.phone-menu-theme button')
+    const themeButtons = sheet.querySelectorAll<HTMLButtonElement>('.phone-menu__theme button')
     const markTheme = () =>
       themeButtons.forEach(button =>
         button.setAttribute(
           'aria-pressed',
-          String((button.dataset.theme === 'dark') === rootElement.classList.contains('dark')),
+          String(
+            (button.dataset.theme === 'dark') === rootElement.classList.contains('is-dark-theme'),
+          ),
         ),
       )
 
@@ -137,7 +139,7 @@ export function initPhoneMenu() {
       }
     }
 
-    sheet.querySelector<HTMLElement>('.phone-menu-theme')!.onclick = event => {
+    sheet.querySelector<HTMLElement>('.phone-menu__theme')!.onclick = event => {
       const button = (event.target as Element).closest('button')
       if (button && button.getAttribute('aria-pressed') === 'false') {
         setTheme(button.dataset.theme === 'dark')
@@ -145,7 +147,7 @@ export function initPhoneMenu() {
       }
     }
 
-    const copyButton = sheet.querySelector<HTMLElement>('.phone-menu-copy-url')!
+    const copyButton = sheet.querySelector<HTMLElement>('.phone-menu__copy-url')!
     copyButton.onclick = () =>
       navigator.clipboard.writeText(location.href).then(() => {
         copyButton.lastChild!.textContent = 'Copied'

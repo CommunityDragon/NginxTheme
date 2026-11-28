@@ -34,7 +34,7 @@
 #list:not(.is-grid) th:first-child {
   justify-content: flex-start;
 }
-html:not(.home) #list:not(.is-grid) thead {
+html:not(.is-home-page) #list:not(.is-grid) thead {
   position: sticky;
   top: 60px;
   z-index: 1;
@@ -43,12 +43,12 @@ html:not(.home) #list:not(.is-grid) thead {
 }
 /* one surface for the whole row: per-cell backgrounds and shadows left a hairline seam between
    the cells on fractional-DPR phones */
-html:not(.home) #list:not(.is-grid) thead th {
+html:not(.is-home-page) #list:not(.is-grid) thead th {
   position: static;
   background: none;
   box-shadow: none;
 }
-html:not(.dark):not(.home) #list:not(.is-grid) thead {
+html:not(.is-dark-theme):not(.is-home-page) #list:not(.is-grid) thead {
   background: #fff;
 }
 #list th {
@@ -138,7 +138,7 @@ html:not(.dark):not(.home) #list:not(.is-grid) thead {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#list .name-ext {
+#list .file-name__extension {
   color: var(--faint);
   font-weight: 400;
 }
@@ -169,7 +169,7 @@ i.file-icon {
   --icon-color: var(--faint);
 }
 i.file-icon::before,
-i.file-icon-folder::after {
+i.file-icon--folder::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -177,28 +177,28 @@ i.file-icon-folder::after {
   -webkit-mask: var(--icon-mask) center / var(--icon-size, 17px) no-repeat;
   mask: var(--icon-mask) center / var(--icon-size, 17px) no-repeat;
 }
-i.file-icon-folder {
+i.file-icon--folder {
   --icon-color: var(--accent);
   --icon-mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>');
 }
-i.file-icon-folder::after {
+i.file-icon--folder::after {
   z-index: -1;
   background: var(--accent-soft);
   -webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>');
   mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>');
 }
-i.file-icon-folder {
+i.file-icon--folder {
   isolation: isolate;
 }
-.file-icon-file {
+.file-icon--file {
   --icon-mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>');
 }
-.file-icon-code {
+.file-icon--code {
   --icon-mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1m4 0a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"/></svg>');
 }
-.file-icon-image {
+.file-icon--image {
   --icon-mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75" stroke-linecap="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>');
 }
-.file-icon-audio {
+.file-icon--audio {
   --icon-mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.75"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>');
 }

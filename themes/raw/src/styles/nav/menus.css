@@ -33,7 +33,7 @@
   background: var(--elevated);
   box-shadow: var(--shadow), var(--edge);
 }
-.dropdown :is(a, .menu-item-static) {
+.dropdown :is(a, .dropdown__static-item) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -45,7 +45,7 @@
 .dropdown a.is-selected {
   background: var(--hover-strong);
 }
-.dropdown .menu-item-text {
+.dropdown .dropdown__item-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -62,7 +62,7 @@
 }
 /* the menus (v5): one panel that grows from the button, then morphs between menus,
    sliding the old one out and the new one in (nav/menus.ts) */
-.nav-menu-positioner {
+.nav-menu {
   position: fixed;
   z-index: 60;
   --menu-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -70,7 +70,7 @@
     left 0.35s var(--menu-ease),
     top 0.35s var(--menu-ease);
 }
-.nav-menu-positioner::before {
+.nav-menu::before {
   content: "";
   position: absolute;
   left: 0;
@@ -78,7 +78,7 @@
   top: -10px;
   height: 10px;
 }
-.nav-menu-panel {
+.nav-menu__panel {
   position: relative;
   overflow: hidden;
   border-radius: 16px;
@@ -92,21 +92,21 @@
     width 0.35s var(--menu-ease),
     height 0.35s var(--menu-ease);
 }
-.nav-menu-panel.is-menu-button-scale,
-.nav-menu-panel.is-menu-closing {
+.nav-menu__panel.is-menu-button-scale,
+.nav-menu__panel.is-menu-closing {
   opacity: 0;
   transform: scale(0.9);
 }
-.nav-menu-panel.is-menu-closing {
+.nav-menu__panel.is-menu-closing {
   transition-duration: 0.15s;
   transition-timing-function: ease;
 }
 .is-menu-first-open,
-.is-menu-first-open .nav-menu-panel,
+.is-menu-first-open .nav-menu__panel,
 .is-menu-first-open .dropdown {
   transition: none !important;
 }
-.nav-menu-panel .dropdown {
+.nav-menu__panel .dropdown {
   top: 0;
   display: grid;
   gap: 4px;
@@ -119,18 +119,18 @@
     opacity 0.35s var(--menu-ease),
     transform 0.35s var(--menu-ease);
 }
-.nav-menu-panel .dropdown[hidden] {
+.nav-menu__panel .dropdown[hidden] {
   display: none;
 }
-.nav-menu-panel .dropdown.is-menu-slide-in,
-.nav-menu-panel .dropdown.is-menu-slide-out {
+.nav-menu__panel .dropdown.is-menu-slide-in,
+.nav-menu__panel .dropdown.is-menu-slide-out {
   opacity: 0;
   transform: translate(var(--slide-from));
 }
-.nav-menu-panel .dropdown.is-menu-slide-out {
+.nav-menu__panel .dropdown.is-menu-slide-out {
   pointer-events: none;
 }
-.nav-menu-panel .dropdown small {
+.nav-menu__panel .dropdown small {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -141,7 +141,7 @@
   width: 400px;
 }
 @media (min-width: 768px) {
-  .nav-menu-panel .dropdown {
+  .nav-menu__panel .dropdown {
     grid-template-columns: 1fr 1fr;
   }
   #nav-projects-menu,
@@ -162,9 +162,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav-menu-positioner,
-  .nav-menu-panel,
-  .nav-menu-panel .dropdown {
+  .nav-menu,
+  .nav-menu__panel,
+  .nav-menu__panel .dropdown {
     transition: none !important;
   }
 }

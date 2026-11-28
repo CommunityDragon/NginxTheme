@@ -20,12 +20,12 @@
   textarea {
     font-size: 16px !important;
   }
-  .search-options-row button {
+  .search-options button {
     height: 32px;
     padding: 0 12px;
     font-size: 13px;
   }
-  .search-options-row .search-regex {
+  .search-options .search-options__regex {
     height: 34px;
     padding: 0 12px;
   }
@@ -64,7 +64,7 @@
   #listing-view-switch button.is-selected::before {
     background: var(--hover-strong);
   }
-  html:not(.dark) #listing-view-switch button.is-selected::before {
+  html:not(.is-dark-theme) #listing-view-switch button.is-selected::before {
     background: #fff;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
   }
@@ -75,7 +75,7 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
-  .crumbs-segment {
+  .crumbs__segment {
     padding: 7px 8px;
     border-block: 5px solid transparent;
     margin-block: -5px;
@@ -103,10 +103,10 @@
     border-radius: 12px;
     pointer-events: none;
   }
-  .version-menu-chevron {
+  .version-menu__chevron {
     width: 36px;
   }
-  .version-menu-chevron select {
+  .version-menu__chevron select {
     top: -6px;
     bottom: auto;
     width: calc(100% + 8px);
@@ -136,42 +136,42 @@
   .dropdown a {
     min-height: 44px;
   }
-  .footer-column :is(a, .menu-item-static) {
+  .site-footer__column :is(a, .dropdown__static-item) {
     min-height: 44px;
     padding: 0;
   }
-  .footer-column b {
+  .site-footer__column b {
     margin-bottom: 0;
   }
-  .footer-logo {
+  .site-footer__logo {
     padding: 8px 0;
     margin: -8px 0;
   }
-  .footer-buttons :is(.support-button, .secondary-button) {
+  .site-footer__buttons :is(.support-button, .secondary-button) {
     height: 44px;
     padding: 0 18px;
   }
 }
 @media (hover: none) {
-  #nav#nav :is(.nav-game-button, .icon-button):hover {
+  #nav#nav :is(.site-nav__game-button, .icon-button):hover {
     background: none;
   }
-  .home-channel-card:hover,
+  .channel-card:hover,
   #list.home-tiles.is-grid tr:hover,
-  .home-patch-grid a:hover {
+  .season-timeline__patch-grid a:hover {
     transform: none;
   }
-  .home-channel-card:hover::before {
+  .channel-card:hover::before {
     transform: none;
   }
-  .home-channel-card:hover .home-card-title svg {
+  .channel-card:hover .channel-card__title svg {
     transform: none;
   }
 }
 /* 360-380px phones: tighter pills so the regex toggle stays inside the tray */
 @media (pointer: coarse) and (max-width: 380px) {
-  .search-options-row button,
-  .search-options-row .search-regex {
+  .search-options button,
+  .search-options .search-options__regex {
     padding: 0 8px;
   }
 }

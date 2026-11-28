@@ -13,7 +13,7 @@ import { updateNavLooks } from './looks.ts'
 export const setTheme = (dark: boolean) => {
   // The animations already running before the switch; only the ones it starts are finished.
   const runningBefore = new Set(document.getAnimations?.())
-  rootElement.classList.toggle('dark', dark)
+  rootElement.classList.toggle('is-dark-theme', dark)
   try {
     localStorage.t = dark ? 'd' : 'l'
   } catch {}
@@ -24,5 +24,5 @@ export const setTheme = (dark: boolean) => {
 
 /** Sets up the nav's theme button (#nav-theme-toggle). */
 export function initThemeToggle() {
-  $('#nav-theme-toggle').onclick = () => setTheme(!rootElement.classList.contains('dark'))
+  $('#nav-theme-toggle').onclick = () => setTheme(!rootElement.classList.contains('is-dark-theme'))
 }

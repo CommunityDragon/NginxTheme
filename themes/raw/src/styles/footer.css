@@ -6,28 +6,28 @@ footer.site-footer {
   color: var(--muted);
   font-size: 13.5px;
 }
-.dark footer.site-footer {
+.is-dark-theme footer.site-footer {
   background: #0c0c0c;
   box-shadow: inset 0 1px 0 var(--hover-strong);
 }
-.dark .footer-legal {
+.is-dark-theme .site-footer__legal {
   box-shadow: inset 0 1px 0 var(--hover);
 }
 /* the brand on the left, the link columns sized to their links and pushed right, so the
    last one ends on the page's right edge like the listing above */
-.footer-grid {
+.site-footer__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) repeat(3, auto);
   gap: 40px clamp(40px, 6vw, 88px);
   padding-top: 56px;
   padding-bottom: 48px;
 }
-.footer-brand p {
+.site-footer__brand p {
   margin: 12px 0 20px;
   max-width: 38ch;
   line-height: 1.55;
 }
-.footer-logo {
+.site-footer__logo {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -35,20 +35,20 @@ footer.site-footer {
   font-size: 15px;
   letter-spacing: -0.01em;
 }
-.footer-logo img {
+.site-footer__logo img {
   width: 28px;
   height: 28px;
 }
-.footer-buttons {
+.site-footer__buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.footer-buttons .support-button {
+.site-footer__buttons .support-button {
   margin: 0;
   height: 36px;
 }
-.footer-buttons .secondary-button {
+.site-footer__buttons .secondary-button {
   border-radius: 999px;
 }
 .secondary-button {
@@ -68,55 +68,55 @@ footer.site-footer {
 .secondary-button:hover {
   background: #1d1d1d;
 }
-html:not(.dark) .secondary-button {
+html:not(.is-dark-theme) .secondary-button {
   background: #fff;
   box-shadow: var(--raise);
 }
-html:not(.dark) .secondary-button:hover {
+html:not(.is-dark-theme) .secondary-button:hover {
   background: #f7f7f7;
 }
-.footer-column {
+.site-footer__column {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
 }
-.footer-column b {
+.site-footer__column b {
   color: var(--fg);
   font-weight: 600;
   margin-bottom: 8px;
 }
-.footer-column :is(a, .menu-item-static) {
+.site-footer__column :is(a, .dropdown__static-item) {
   display: inline-flex;
   align-items: center;
   gap: 9px;
   padding: 4px 0;
 }
-.footer-column a:hover {
+.site-footer__column a:hover {
   color: var(--fg);
 }
-.footer-column .game-icon {
+.site-footer__column .game-icon {
   width: 20px;
   height: 20px;
 }
-.footer-column small {
+.site-footer__column small {
   font-size: 12px;
   color: var(--faint);
 }
-.footer-legal {
+.site-footer__legal {
   padding-top: 20px;
   padding-bottom: calc(28px + env(safe-area-inset-bottom));
   color: var(--faint);
   font-size: 12px;
   line-height: 1.6;
 }
-.footer-legal span {
+.site-footer__legal span {
   display: block;
   max-width: 110ch;
 }
-.footer-legal a {
+.site-footer__legal a {
   text-decoration: underline;
 }
-.footer-legal a:hover {
+.site-footer__legal a:hover {
   color: var(--fg);
 }

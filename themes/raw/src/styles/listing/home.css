@@ -1,11 +1,11 @@
 /* home: latest/pbe cards, this season as patch tiles, earlier seasons folded (listing/home.ts) */
-.home #listing-card {
+.is-home-page #listing-card {
   grid-template-areas: "title actions" "list list" "no-matches no-matches";
 }
-.home #listing-tools {
+.is-home-page #listing-tools {
   display: none;
 }
-.home #listing-card h1 small {
+.is-home-page #listing-card h1 small {
   margin-left: 8px;
   font-size: 13px;
   font-weight: 500;
@@ -20,7 +20,7 @@
 }
 /* a channel card, like the v5 Explore game cards: art under a dark fade tinted with the
    channel's colour (live: Teemo, pbe: the hero's tinkering yordle, already loaded) */
-.home-channel-card {
+.channel-card {
   --card-color: #22c55e;
   --card-art: url(/assets/art/live-card.webp);
   --card-art-position: 12% 16%;
@@ -48,66 +48,66 @@
     box-shadow 0.25s,
     transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.15);
 }
-.home-channel-card.is-pbe {
+.channel-card.is-pbe {
   --card-color: #f59e0b;
   --card-art: url(/assets/art/pbe-card.webp);
   --card-art-position: 80% 42%;
   --card-art-size: cover;
 }
-.home-channel-card::before,
-.home-channel-card::after {
+.channel-card::before,
+.channel-card::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -2;
   transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.home-channel-card::before {
+.channel-card::before {
   background: var(--card-art) var(--card-art-position) / var(--card-art-size) no-repeat;
 }
-.home-channel-card::after {
+.channel-card::after {
   z-index: -1;
   background:
     linear-gradient(90deg, rgba(0, 0, 0, 0.6), transparent 62%),
     linear-gradient(transparent 30%, rgba(0, 0, 0, 0.78)),
     linear-gradient(0deg, color-mix(in srgb, var(--card-color) 30%, transparent), transparent 50%);
 }
-.home-channel-card:hover {
+.channel-card:hover {
   outline: 1.5px solid var(--card-color);
   outline-offset: -1.5px;
   transform: translateY(-2px);
 }
-.home-channel-card:hover::before {
+.channel-card:hover::before {
   transform: scale(1.06);
 }
-.home-channel-card .home-card-title span,
-.home-channel-card .home-card-title svg,
-.home-channel-card .home-card-version small {
+.channel-card .channel-card__title span,
+.channel-card .channel-card__title svg,
+.channel-card .channel-card__version small {
   color: rgba(255, 255, 255, 0.62);
 }
-.home-channel-card .home-card-meta {
+.channel-card .channel-card__meta {
   color: rgba(255, 255, 255, 0.75);
 }
-.home-card-title {
+.channel-card__title {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 13px;
 }
-.home-card-title b {
+.channel-card__title b {
   font-weight: 650;
 }
-.home-card-title {
+.channel-card__title {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
 }
-.home-channel-card .channel-dot {
+.channel-card .channel-dot {
   margin: 0;
   box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
 }
-.home-channel-card .channel-dot.is-pbe {
+.channel-card .channel-dot.is-pbe {
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
 }
-.home-card-title svg {
+.channel-card__title svg {
   margin-left: auto;
   width: 18px;
   height: 18px;
@@ -116,11 +116,11 @@
     transform 0.2s,
     color 0.15s;
 }
-.home-channel-card:hover .home-card-title svg {
+.channel-card:hover .channel-card__title svg {
   color: #fff;
   transform: translate(2px, -2px);
 }
-.home-card-version {
+.channel-card__version {
   margin-top: auto;
   font-size: 42px;
   font-weight: 800;
@@ -128,13 +128,13 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.home-card-version small {
+.channel-card__version small {
   margin-left: 2px;
   font: 500 15px var(--mono);
   letter-spacing: 0;
   color: var(--faint);
 }
-.home-card-meta {
+.channel-card__meta {
   margin-top: 8px;
   font-size: 12.5px;
   color: var(--faint);
@@ -142,15 +142,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.home-card-meta code {
+.channel-card__meta code {
   font: 11.5px var(--mono);
 }
 /* this season: a heading like "Earlier seasons", then the patches as tiles */
-.home #listing-card h1 {
+.is-home-page #listing-card h1 {
   font-size: 16px;
   font-weight: 700;
 }
-.home #listing-card h1 .crumbs-segment {
+.is-home-page #listing-card h1 .crumbs__segment {
   padding-left: 0;
   color: var(--fg);
   font-weight: 700;
@@ -218,16 +218,16 @@
   font-size: 16px;
   font-weight: 700;
 }
-.home-timeline {
+.season-timeline {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.home-timeline > li {
+.season-timeline > li {
   position: relative;
   padding-left: 30px;
 }
-.home-timeline > li::before {
+.season-timeline > li::before {
   content: "";
   position: absolute;
   z-index: 1;
@@ -242,7 +242,7 @@
     background 0.2s,
     box-shadow 0.2s;
 }
-.home-timeline > li:not(:last-child)::after {
+.season-timeline > li:not(:last-child)::after {
   content: "";
   position: absolute;
   left: 9px;
@@ -251,14 +251,14 @@
   width: 2px;
   background: var(--hover-strong);
 }
-.home-timeline > li:hover::before {
+.season-timeline > li:hover::before {
   box-shadow: inset 0 0 0 2px var(--muted);
 }
-.home-timeline > li:has([open])::before {
+.season-timeline > li:has([open])::before {
   background: var(--accent);
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
-.home-timeline summary {
+.season-timeline summary {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -269,52 +269,52 @@
   list-style: none;
   transition: background 0.15s;
 }
-.home-timeline summary::-webkit-details-marker {
+.season-timeline summary::-webkit-details-marker {
   display: none;
 }
-.home-timeline summary:hover,
-.home-timeline [open] summary {
+.season-timeline summary:hover,
+.season-timeline [open] summary {
   background: var(--hover);
 }
-.home-timeline b {
+.season-timeline b {
   min-width: 46px;
   font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
-.home-timeline [open] b {
+.season-timeline [open] b {
   color: var(--accent);
 }
-.home-timeline .home-season-name {
+.season-timeline .season-timeline__name {
   min-width: 76px;
   color: var(--faint);
   font-size: 12.5px;
 }
-.home-timeline .home-season-range {
+.season-timeline .season-timeline__range {
   color: var(--muted);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-.home-timeline .home-season-count {
+.season-timeline .season-timeline__count {
   margin-left: auto;
   color: var(--faint);
   font-size: 12.5px;
 }
-.home-timeline summary svg {
+.season-timeline summary svg {
   color: var(--faint);
   transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.15);
 }
-.home-timeline [open] summary svg {
+.season-timeline [open] summary svg {
   transform: rotate(180deg);
 }
-.home-patch-grid {
+.season-timeline__patch-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   gap: 8px;
   padding: 10px 0 24px;
 }
-.home-patch-grid a {
+.season-timeline__patch-grid a {
   padding: 10px 13px;
   border-radius: 12px;
   background: var(--hover);
@@ -326,108 +326,108 @@
     box-shadow 0.2s,
     transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1.15);
 }
-.home-patch-grid a:hover {
+.season-timeline__patch-grid a:hover {
   background: var(--hover-strong);
   transform: translateY(-2px);
 }
-[open] .home-patch-grid a {
+[open] .season-timeline__patch-grid a {
   animation: rise 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
   animation-delay: calc(var(--patch-index) * 12ms);
 }
 /* the home sections rise in once, the tiles one after another */
-.home #home-channels .home-channel-card,
-.home #list.home-tiles tr:nth-child(-n + 24),
-.home #home-earlier-seasons {
+.is-home-page #home-channels .channel-card,
+.is-home-page #list.home-tiles tr:nth-child(-n + 24),
+.is-home-page #home-earlier-seasons {
   animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
 }
-.home #home-channels .home-channel-card + .home-channel-card {
+.is-home-page #home-channels .channel-card + .channel-card {
   animation-delay: 50ms;
 }
-.home #list.home-tiles tr:first-child {
+.is-home-page #list.home-tiles tr:first-child {
   animation-delay: 60ms;
 }
-.home #list.home-tiles tr:nth-child(2) {
+.is-home-page #list.home-tiles tr:nth-child(2) {
   animation-delay: 74ms;
 }
-.home #list.home-tiles tr:nth-child(3) {
+.is-home-page #list.home-tiles tr:nth-child(3) {
   animation-delay: 88ms;
 }
-.home #list.home-tiles tr:nth-child(4) {
+.is-home-page #list.home-tiles tr:nth-child(4) {
   animation-delay: 102ms;
 }
-.home #list.home-tiles tr:nth-child(5) {
+.is-home-page #list.home-tiles tr:nth-child(5) {
   animation-delay: 116ms;
 }
-.home #list.home-tiles tr:nth-child(6) {
+.is-home-page #list.home-tiles tr:nth-child(6) {
   animation-delay: 130ms;
 }
-.home #list.home-tiles tr:nth-child(7) {
+.is-home-page #list.home-tiles tr:nth-child(7) {
   animation-delay: 144ms;
 }
-.home #list.home-tiles tr:nth-child(8) {
+.is-home-page #list.home-tiles tr:nth-child(8) {
   animation-delay: 158ms;
 }
-.home #list.home-tiles tr:nth-child(9) {
+.is-home-page #list.home-tiles tr:nth-child(9) {
   animation-delay: 172ms;
 }
-.home #list.home-tiles tr:nth-child(10) {
+.is-home-page #list.home-tiles tr:nth-child(10) {
   animation-delay: 186ms;
 }
-.home #list.home-tiles tr:nth-child(11) {
+.is-home-page #list.home-tiles tr:nth-child(11) {
   animation-delay: 200ms;
 }
-.home #list.home-tiles tr:nth-child(12) {
+.is-home-page #list.home-tiles tr:nth-child(12) {
   animation-delay: 214ms;
 }
-.home #list.home-tiles tr:nth-child(13) {
+.is-home-page #list.home-tiles tr:nth-child(13) {
   animation-delay: 228ms;
 }
-.home #list.home-tiles tr:nth-child(14) {
+.is-home-page #list.home-tiles tr:nth-child(14) {
   animation-delay: 242ms;
 }
-.home #list.home-tiles tr:nth-child(15) {
+.is-home-page #list.home-tiles tr:nth-child(15) {
   animation-delay: 256ms;
 }
-.home #list.home-tiles tr:nth-child(16) {
+.is-home-page #list.home-tiles tr:nth-child(16) {
   animation-delay: 270ms;
 }
-.home #list.home-tiles tr:nth-child(17) {
+.is-home-page #list.home-tiles tr:nth-child(17) {
   animation-delay: 284ms;
 }
-.home #list.home-tiles tr:nth-child(18) {
+.is-home-page #list.home-tiles tr:nth-child(18) {
   animation-delay: 298ms;
 }
-.home #list.home-tiles tr:nth-child(19) {
+.is-home-page #list.home-tiles tr:nth-child(19) {
   animation-delay: 312ms;
 }
-.home #list.home-tiles tr:nth-child(20) {
+.is-home-page #list.home-tiles tr:nth-child(20) {
   animation-delay: 326ms;
 }
-.home #list.home-tiles tr:nth-child(21) {
+.is-home-page #list.home-tiles tr:nth-child(21) {
   animation-delay: 340ms;
 }
-.home #list.home-tiles tr:nth-child(22) {
+.is-home-page #list.home-tiles tr:nth-child(22) {
   animation-delay: 354ms;
 }
-.home #list.home-tiles tr:nth-child(23) {
+.is-home-page #list.home-tiles tr:nth-child(23) {
   animation-delay: 368ms;
 }
-.home #list.home-tiles tr:nth-child(24) {
+.is-home-page #list.home-tiles tr:nth-child(24) {
   animation-delay: 382ms;
 }
-.home #home-earlier-seasons {
+.is-home-page #home-earlier-seasons {
   animation-delay: 260ms;
 }
 @media (prefers-reduced-motion: reduce) {
-  .home #home-channels .home-channel-card,
-  .home #list.home-tiles tr,
-  .home #home-earlier-seasons,
-  .home-patch-grid a {
+  .is-home-page #home-channels .channel-card,
+  .is-home-page #list.home-tiles tr,
+  .is-home-page #home-earlier-seasons,
+  .season-timeline__patch-grid a {
     animation: none !important;
   }
-  .home-channel-card,
+  .channel-card,
   #list.home-tiles.is-grid tr,
-  .home-patch-grid a {
+  .season-timeline__patch-grid a {
     transform: none !important;
   }
 }

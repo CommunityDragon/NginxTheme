@@ -17,25 +17,25 @@ button.glass-field:hover {
 }
 /* the bar's items: the logo (and the footer's), the game chip, the separator, the links, the
    theme toggle's sun and moon, and the spacer */
-.nav-logo {
+.site-nav__logo {
   display: flex;
   align-items: center;
   margin-right: 10px;
 }
-.nav-logo img,
-.footer-logo img {
+.site-nav__logo img,
+.site-footer__logo img {
   display: block;
   width: 30px;
   height: 30px;
 }
-.nav-logo .logo-color,
-.footer-logo .logo-white,
-.dark .footer-logo .logo-color,
-html:not(.dark) #nav.solid .nav-logo .logo-white {
+.site-nav__logo .logo-color,
+.site-footer__logo .logo-white,
+.is-dark-theme .site-footer__logo .logo-color,
+html:not(.is-dark-theme) #nav.is-solid .site-nav__logo .logo-white {
   display: none;
 }
-html:not(.dark) #nav.solid .nav-logo .logo-color,
-.dark .footer-logo .logo-white {
+html:not(.is-dark-theme) #nav.is-solid .site-nav__logo .logo-color,
+.is-dark-theme .site-footer__logo .logo-white {
   display: block;
 }
 .game-icon {
@@ -46,7 +46,7 @@ html:not(.dark) #nav.solid .nav-logo .logo-color,
   border-radius: 50%;
   object-fit: contain;
 }
-.nav-game-button {
+.site-nav__game-button {
   display: inline-flex;
   flex: none;
   white-space: nowrap;
@@ -58,23 +58,23 @@ html:not(.dark) #nav.solid .nav-logo .logo-color,
   font-weight: 600;
   font-size: 14px;
 }
-.nav-game-button svg {
+.site-nav__game-button svg {
   width: 14px;
   height: 14px;
   opacity: 0.6;
 }
-.nav-game-button .nav-game-name-short,
-.nav-burger-icon {
+.site-nav__game-button .site-nav__game-name-short,
+.site-nav__burger-icon {
   display: none;
 }
-.nav-separator {
+.site-nav__separator {
   width: 1px;
   height: 20px;
   background: currentColor;
   opacity: 0.2;
   margin: 0 8px;
 }
-.nav-menu-button {
+.site-nav__menu-button {
   display: inline-flex;
   flex: none;
   white-space: nowrap;
@@ -86,23 +86,26 @@ html:not(.dark) #nav.solid .nav-logo .logo-color,
   font-weight: 500;
   opacity: 0.92;
 }
-.nav-menu-button svg {
+.site-nav__menu-button svg {
   width: 14px;
   height: 14px;
   opacity: 0.7;
 }
-.nav-game-button:hover,
-.nav-game-button[aria-expanded="true"] {
+.site-nav__game-button:hover,
+.site-nav__game-button[aria-expanded="true"] {
   background: rgba(255, 255, 255, 0.12);
 }
-.nav-menu-button:hover,
-.nav-menu-button[aria-expanded="true"],
+.site-nav__menu-button:hover,
+.site-nav__menu-button[aria-expanded="true"],
 #nav .icon-button:hover {
   background: rgba(255, 255, 255, 0.14);
   opacity: 1;
 }
-#nav.solid
-  :is(.nav-game-button, .nav-menu-button, .icon-button):is(:hover, [aria-expanded="true"]) {
+#nav.is-solid
+  :is(.site-nav__game-button, .site-nav__menu-button, .icon-button):is(
+    :hover,
+    [aria-expanded="true"]
+  ) {
   background: var(--surface);
 }
 #nav [aria-expanded] > svg:last-child {
@@ -111,10 +114,10 @@ html:not(.dark) #nav.solid .nav-logo .logo-color,
 #nav [aria-expanded="true"] > svg:last-child {
   transform: rotate(180deg);
 }
-.dark #nav-theme-toggle .theme-icon-moon,
-html:not(.dark) #nav-theme-toggle .theme-icon-sun {
+.is-dark-theme #nav-theme-toggle .theme-icon-moon,
+html:not(.is-dark-theme) #nav-theme-toggle .theme-icon-sun {
   display: none;
 }
-.nav-spacer {
+.site-nav__spacer {
   flex: 1;
 }

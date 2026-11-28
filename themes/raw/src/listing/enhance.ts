@@ -51,9 +51,9 @@ export const enhanceRows = (from: number, to: number) => {
     link.innerHTML =
       iconHtml(name, pagePath + link.getAttribute('href'), parseSize(size) < 300 * 1024) +
       nameHtml(name)
-    // Names with an extension come as a ".name-label" label, which is cut to fit its cell
+    // Names with an extension come as a ".file-name" label, which is cut to fit its cell
     // (names.ts).
-    if ((link.lastChild as Element).className === 'name-label') nameFitObserver.observe(nameCell)
+    if ((link.lastChild as Element).className === 'file-name') nameFitObserver.observe(nameCell)
 
     // A thumbnail's tile shows its empty square until the image is in
     // (styles/listing/grid.css: a.thumbnail-link::before).

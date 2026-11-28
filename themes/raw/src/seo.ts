@@ -45,7 +45,7 @@ export function initSeo(count: number) {
   // The browser's own chrome follows the page's theme, which can differ from the system's.
   const updateThemeColor = () => {
     for (const metaTag of head.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]'))
-      metaTag.content = rootElement.classList.contains('dark') ? '#000' : '#f3f3f3'
+      metaTag.content = rootElement.classList.contains('is-dark-theme') ? '#000' : '#f3f3f3'
   }
   updateThemeColor()
   new MutationObserver(updateThemeColor).observe(rootElement, { attributeFilter: ['class'] })

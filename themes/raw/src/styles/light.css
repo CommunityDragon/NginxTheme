@@ -1,66 +1,66 @@
 /* light mode: grey page, white raised controls */
-html:not(.dark) #listing-view-switch button.is-selected {
+html:not(.is-dark-theme) #listing-view-switch button.is-selected {
   background: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
-html:not(.dark) .version-menu {
+html:not(.is-dark-theme) .version-menu {
   background: #fff;
   box-shadow: var(--edge);
 }
-html:not(.dark) .version-menu:hover {
+html:not(.is-dark-theme) .version-menu:hover {
   background: #fafafa;
 }
-html:not(.dark) #list.is-grid .file-icon {
+html:not(.is-dark-theme) #list.is-grid .file-icon {
   background: #fff;
   box-shadow: var(--edge);
 }
-html:not(.dark) #list.is-grid a:hover .file-icon {
+html:not(.is-dark-theme) #list.is-grid a:hover .file-icon {
   box-shadow: 0 0 0 2px var(--accent);
 }
-html:not(.dark) #list.is-grid td a.thumbnail-link::before {
+html:not(.is-dark-theme) #list.is-grid td a.thumbnail-link::before {
   background: #fff;
   box-shadow: var(--edge);
 }
-html:not(.dark) .home-channel-card {
+html:not(.is-dark-theme) .channel-card {
   outline: 0;
   box-shadow: var(--raise);
 }
-html:not(.dark) .home-channel-card:hover {
+html:not(.is-dark-theme) .channel-card:hover {
   outline: 1.5px solid var(--card-color);
   box-shadow: var(--raise-hover);
 }
-html:not(.dark) #list.home-tiles.is-grid tr:hover {
+html:not(.is-dark-theme) #list.home-tiles.is-grid tr:hover {
   box-shadow: var(--raise-hover);
 }
-html:not(.dark) #list.home-tiles.is-grid tr {
+html:not(.is-dark-theme) #list.home-tiles.is-grid tr {
   background: #fff;
   box-shadow: var(--raise);
 }
-html:not(.dark) .home-patch-grid a,
-html:not(.dark):not(.home) #listing-card::before {
+html:not(.is-dark-theme) .season-timeline__patch-grid a,
+html:not(.is-dark-theme):not(.is-home-page) #listing-card::before {
   background: #fff;
   box-shadow: var(--raise);
 }
-html:not(.dark) .home-patch-grid a:hover {
+html:not(.is-dark-theme) .season-timeline__patch-grid a:hover {
   box-shadow: var(--raise-hover);
 }
-html:not(.dark) #list thead th {
+html:not(.is-dark-theme) #list thead th {
   background: #fff;
 }
-html:not(.dark):not(.home) #listing-filter {
+html:not(.is-dark-theme):not(.is-home-page) #listing-filter {
   background: var(--hover);
   box-shadow: none;
 }
-html:not(.dark):not(.home) #listing-filter:focus-within {
+html:not(.is-dark-theme):not(.is-home-page) #listing-filter:focus-within {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
-html:not(.dark) #list.home-tiles.is-grid tr.is-newest {
+html:not(.is-dark-theme) #list.home-tiles.is-grid tr.is-newest {
   background: #fff linear-gradient(var(--accent-soft), var(--accent-soft));
 }
 
 /* light mode hero (v5): the art keeps its dark look, and the light page is a
    sheet with a rounded top edge laid over it */
-html:not(.dark) #hero {
+html:not(.is-dark-theme) #hero {
   --bg: #000;
   --fg: #ededed;
   --muted: #a1a1a1;
@@ -78,7 +78,7 @@ html:not(.dark) #hero {
   color-scheme: dark;
 }
 /* light frosted glass over the art */
-html:not(.dark) #hero-search {
+html:not(.is-dark-theme) #hero-search {
   --fg: #181818;
   --accent: #3d3fbf;
   --accent-soft: rgba(61, 63, 191, 0.09);
@@ -91,19 +91,19 @@ html:not(.dark) #hero-search {
   --elevated: #fff;
   color: var(--muted);
 }
-html:not(.dark) main.container {
+html:not(.is-dark-theme) main.container {
   --sheet-top: -28px;
 }
 /* the sheet's upward shadow (main is z-index 3) must not dim the hero text: lift the hero row over
    it, but let clicks through its empty bottom padding, which overlaps the sheet's top edge */
-html:not(.dark):not(.home) #hero > .container {
+html:not(.is-dark-theme):not(.is-home-page) #hero > .container {
   z-index: 4;
   pointer-events: none;
 }
-html:not(.dark):not(.home) #hero > .container > * {
+html:not(.is-dark-theme):not(.is-home-page) #hero > .container > * {
   pointer-events: auto;
 }
-html:not(.dark) main.container::before {
+html:not(.is-dark-theme) main.container::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -114,28 +114,28 @@ html:not(.dark) main.container::before {
     0 -1px 0 rgba(255, 255, 255, 0.14),
     0 -24px 48px -12px rgba(0, 0, 0, 0.55);
 }
-html.home:not(.dark) main.container {
+html.is-home-page:not(.is-dark-theme) main.container {
   --sheet-top: 66px;
   margin-top: -44px;
 }
-html.home:not(.dark) main.container::before {
+html.is-home-page:not(.is-dark-theme) main.container::before {
   border-radius: 0;
   box-shadow: none;
 }
-html:not(.dark):not(.home) #listing-card::before {
+html:not(.is-dark-theme):not(.is-home-page) #listing-card::before {
   grid-row: 1 / 5;
   margin-top: -6px;
 }
-html:not(.dark):not(.home) .version-menu {
+html:not(.is-dark-theme):not(.is-home-page) .version-menu {
   background: var(--hover);
   box-shadow: none;
 }
-html:not(.dark):not(.home) .version-menu:hover {
+html:not(.is-dark-theme):not(.is-home-page) .version-menu:hover {
   background: var(--hover-strong);
 }
 /* light home: the results header sits on the art, above where the sheet starts, so it
    takes the hero's colours (the Display menu itself keeps the page's) */
-html.home:not(.dark) #search-results .results-header :is(h1, .toolbar-button) {
+html.is-home-page:not(.is-dark-theme) #search-results .results-header :is(h1, .toolbar-button) {
   --fg: #ededed;
   --muted: #a1a1a1;
   --faint: #585858;

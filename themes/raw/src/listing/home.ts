@@ -52,7 +52,7 @@ export function initHome(h1: HTMLElement) {
     rowNames.push(row.cells[0].firstChild.textContent.toLowerCase())
   listingState.table.classList.add('home-tiles')
   h1.innerHTML =
-    `<span class="crumbs-segment">${season + 2010}</span>` + `<small>Season ${season}</small>`
+    `<span class="crumbs__segment">${season + 2010}</span>` + `<small>Season ${season}</small>`
 
   // The cards for latest (shown as "Live") and PBE, when the listing has them. A card is a link
   // with its name and an arrow, and two lines (the version and when it was updated) that are
@@ -66,15 +66,15 @@ export function initHome(h1: HTMLElement) {
       const pbeClass = patch === 'pbe' ? ' is-pbe' : ''
       const label = patch === 'latest' ? 'Live' : 'PBE'
       return (
-        `<a class="home-channel-card${pbeClass}" href="/${patch}/">` +
-        '<span class="home-card-title">' +
+        `<a class="channel-card${pbeClass}" href="/${patch}/">` +
+        '<span class="channel-card__title">' +
         `<i class="channel-dot${pbeClass}"></i>` +
         `<b>${label}</b>` +
         `<span>${patch}</span>` +
         arrowIcon +
         '</span>' +
-        '<span class="home-card-version">&nbsp;</span>' +
-        '<span class="home-card-meta">&nbsp;</span>' +
+        '<span class="channel-card__version">&nbsp;</span>' +
+        '<span class="channel-card__meta">&nbsp;</span>' +
         '</a>'
       )
     })
@@ -115,7 +115,7 @@ export function initHome(h1: HTMLElement) {
   // Each entry shows the year, the season, the range of its patches (oldest – newest) and how
   // many there are; opened, it lists the patches as links, numbered by --patch-index (for the CSS).
   earlierSeasons.innerHTML =
-    '<h3>Earlier seasons</h3><ol class="home-timeline">' +
+    '<h3>Earlier seasons</h3><ol class="season-timeline">' +
     [...patchesBySeason]
       .map(([earlierSeason, patches]) => {
         const patchLinks = patches
@@ -124,12 +124,12 @@ export function initHome(h1: HTMLElement) {
         return (
           '<li><details><summary>' +
           `<b>${earlierSeason + 2010}</b>` +
-          `<span class="home-season-name">Season ${earlierSeason}</span>` +
-          `<span class="home-season-range">${patches.at(-1)} – ${patches[0]}</span>` +
-          `<span class="home-season-count">${patches.length} patches</span>` +
+          `<span class="season-timeline__name">Season ${earlierSeason}</span>` +
+          `<span class="season-timeline__range">${patches.at(-1)} – ${patches[0]}</span>` +
+          `<span class="season-timeline__count">${patches.length} patches</span>` +
           chevronIcon +
           '</summary>' +
-          `<div class="home-patch-grid">${patchLinks}</div>` +
+          `<div class="season-timeline__patch-grid">${patchLinks}</div>` +
           '</details></li>'
         )
       })

@@ -53,15 +53,29 @@ What gets stored in the browser:
 - **sessionStorage:** list/grid choice per folder (`v:<path>`), whether the hero has been seen this session (`hi`), and the iPhone keyboard gap per window width (`navg<width>`, `nav/safari-fix.ts`).
 - **IndexedDB `raw-search`:** search indexes.
 
+## Class names
+
+Classes follow [BEM](https://getbem.com/naming/): a block (`result-list`), its elements
+(`result-list__row`) and its modifiers (`result-list--error`), always next to the base class
+(`class="file-icon file-icon--folder"`).
+- **States** the scripts switch on and off are `is-*` / `has-*` (`is-ready`, `is-dark-theme`,
+  `is-phone-menu-open`, `has-mini-search`). The ones on `<html>` are set before first paint by
+  `boot/no-flash.ts`.
+- **Blocks without a class of their own:** the nav bar (`#nav`, elements `site-nav__*`), the
+  crumbs (`#listing-card h1`, `crumbs__*`) and the phone menu (`#phone-menu`, `phone-menu__*`).
+- **Fixed by others, never renamed:** the table fancyindex writes (`#list`, its `link`, `size`
+  and `date` cells, the `?C=&O=` sort links). Ids are what the scripts look elements up by.
+
 ## How it runs
 
 ### A page load, in order
 
 1. **nginx sends `nginx-before.html`**, the page up to the listing's `<h1>`. Its `<head>` holds
    the whole stylesheet (`src/styles/index.css` and every file it imports) and
-   `src/boot/no-flash.ts`, which runs before first paint and sets the `<html>` classes `dark`
-   (from `localStorage.t`), `is-mac`, `home`, `is-hero-seen` (from `sessionStorage.hi`) and
-   `edge`, so nothing flashes. Then come the nav, the hero and the search fields.
+   `src/boot/no-flash.ts`, which runs before first paint and sets the `<html>` classes
+   `is-dark-theme` (from `localStorage.t`), `is-mac`, `is-home-page`, `is-hero-seen` (from
+   `sessionStorage.hi`) and `is-iphone-safari`, so nothing flashes. Then come the nav, the hero
+   and the search fields.
 2. **fancyindex writes the folder's table** (`#list`), styled at once by
    `styles/listing/table.css`; `styles/listing/reveal.css` keeps the raw parts hidden until step 3
    is done.

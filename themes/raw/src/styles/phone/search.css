@@ -44,7 +44,7 @@
       background 0.2s ease-out,
       box-shadow 0.2s ease-out;
   }
-  #hero #hero-search .hero-search-options .search-options-row > * {
+  #hero #hero-search .hero-search-options .search-options > * {
     opacity: 1;
     transform: none;
     transition: none;
@@ -61,17 +61,21 @@
       box-shadow 0.2s ease-out;
   }
   /* in light mode the options change colours as the tray goes: with it, not before it */
-  #hero #hero-search .hero-search-options .search-options-row > :is(.search-scope, .search-patch) {
+  #hero
+    #hero-search
+    .hero-search-options
+    .search-options
+    > :is(.search-options__scope, .search-options__patch) {
     transition: background 0.2s ease-out;
   }
-  #hero #hero-search .hero-search-options .search-options-row > .search-regex {
+  #hero #hero-search .hero-search-options .search-options > .search-options__regex {
     transition:
       background 0.18s,
       color 0.18s,
       transform 0.12s;
   }
   /* off the glass the options sit on the art, so in light mode they take the hero's colours */
-  html.is-search-active:not(.dark) #hero #hero-search .hero-search-options {
+  html.is-search-active:not(.is-dark-theme) #hero #hero-search .hero-search-options {
     --fg: #ededed;
     --muted: #a1a1a1;
     --hover: rgba(255, 255, 255, 0.055);

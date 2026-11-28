@@ -23,7 +23,7 @@ const CODE_FILE =
  *   full-size URL is kept in data-full-src for the grid to swap in
  */
 export function iconHtml(name: string, url: string, showFullSize?: boolean) {
-  if (name.endsWith('/')) return '<i class="file-icon file-icon-folder"></i>'
+  if (name.endsWith('/')) return '<i class="file-icon file-icon--folder"></i>'
 
   if (THUMBNAIL_FILE.test(name)) {
     const fullSizeAttribute = showFullSize ? ` data-full-src="${escapeHtml(url)}"` : ''
@@ -34,10 +34,10 @@ export function iconHtml(name: string, url: string, showFullSize?: boolean) {
   }
 
   // Any other file: a mask icon whose class picks the glyph.
-  let glyphClass = 'file-icon-file'
-  if (IMAGE_FILE.test(name)) glyphClass = 'file-icon-image'
-  else if (AUDIO_FILE.test(name)) glyphClass = 'file-icon-audio'
-  else if (CODE_FILE.test(name)) glyphClass = 'file-icon-code'
+  let glyphClass = 'file-icon--file'
+  if (IMAGE_FILE.test(name)) glyphClass = 'file-icon--image'
+  else if (AUDIO_FILE.test(name)) glyphClass = 'file-icon--audio'
+  else if (CODE_FILE.test(name)) glyphClass = 'file-icon--code'
   return `<i class="file-icon ${glyphClass}"></i>`
 }
 
@@ -74,17 +74,19 @@ export function nameHtml(name: string, highlights: [number, number][] = []) {
   if (dotIndex <= 0) return `<span>${markedText(0, name.length)}</span>`
 
   // A narrow grid tile truncates the base name in the middle ("profileic…1000.png"). The last four
-  // characters before the extension (.name-tail) and the extension itself (.name-ext) always stay
+  // characters before the extension (.file-name__tail) and the extension itself (.file-name__extension) always stay
   // visible, since numbered siblings usually differ only there (styles/listing/grid.css: #list td
-  // a>.name-label).
+  // a>.file-name).
   const tailStart = dotIndex > 9 ? dotIndex - 4 : dotIndex
   const tailHtml =
-    tailStart < dotIndex ? `<span class="name-tail">${markedText(tailStart, dotIndex)}</span>` : ''
+    tailStart < dotIndex
+      ? `<span class="file-name__tail">${markedText(tailStart, dotIndex)}</span>`
+      : ''
   return (
-    '<span class="name-label">' +
-    `<span class="name-base">${markedText(0, tailStart)}</span>` +
+    '<span class="file-name">' +
+    `<span class="file-name__base">${markedText(0, tailStart)}</span>` +
     tailHtml +
-    `<span class="name-ext">${markedText(dotIndex, name.length)}</span>` +
+    `<span class="file-name__extension">${markedText(dotIndex, name.length)}</span>` +
     '</span>'
   )
 }

@@ -1,6 +1,6 @@
 // The nav's dropdown menus (the v5 navmenu design) for the games (#nav-games-button),
 // projects (#nav-projects-button) and links (#nav-links-button) buttons. There is a single panel
-// (.nav-menu-positioner positions it, .nav-menu-panel draws it): it grows out of the button on
+// (.nav-menu positions it, .nav-menu__panel draws it): it grows out of the button on
 // first open, then morphs from one menu to the next, sliding the old menu out and the new one in.
 // A mouse opens the menus on hover; clicks, touch and the keyboard work as well. On a phone the
 // projects button opens the full-screen sheet (phone-menu.ts) instead.
@@ -20,8 +20,8 @@ import { toggleMenuSheet, setCloseDropdowns } from './phone-menu.ts'
 export function initMenus() {
   const buttons = ['#nav-games-button', '#nav-projects-button', '#nav-links-button'].map($)
   const menuPanels = ['#nav-games-menu', '#nav-projects-menu', '#nav-links-menu'].map($)
-  const panelBox = $('.nav-menu-positioner')
-  const panel = $('.nav-menu-panel')
+  const panelBox = $('.nav-menu')
+  const panel = $('.nav-menu__panel')
   /** menu -> the timer that hides it once its slide-out ends */
   const slideOutTimers = new Map<HTMLElement, number>()
   let openIndex = -1 // the index of the open menu, -1 when none is

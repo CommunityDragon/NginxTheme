@@ -1,4 +1,4 @@
-// A workaround for a bug in iPhone Safari 26.0 (pages with html.edge, see boot/no-flash.ts).
+// A workaround for a bug in iPhone Safari 26.0 (pages with html.is-iphone-safari, see boot/no-flash.ts).
 //
 // The bug (WebKit 297779; only restarting Safari clears it): once a keyboard has been up, Safari
 // keeps the visual viewport a "stale gap" G (some 20px) shorter than the layout viewport whenever
@@ -24,11 +24,11 @@
 import { $ } from '../lib/dom.ts'
 import { rootElement } from '../lib/page.ts'
 
-/** Starts the workaround on iPhone Safari 26.0 (html.edge); does nothing anywhere else. */
+/** Starts the workaround on iPhone Safari 26.0 (html.is-iphone-safari); does nothing anywhere else. */
 export function initSafariFix() {
   const navOuter = $('#nav-edge-sticky') as HTMLElement | null
   const visualViewport = window.visualViewport
-  if (rootElement.classList.contains('edge') && navOuter && visualViewport) {
+  if (rootElement.classList.contains('is-iphone-safari') && navOuter && visualViewport) {
     const FRAME_MS = 1000 / 60
     // 100lvh, read again whenever a run of looks starts: Safari can lay a page out before its own
     // toolbars are in place.

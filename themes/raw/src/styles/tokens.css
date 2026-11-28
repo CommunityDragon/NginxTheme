@@ -1,4 +1,4 @@
-/* the colours, shadows and fonts: light on :root, dark under .dark (boot/no-flash.ts and
+/* the colours, shadows and fonts: light on :root, dark under .is-dark-theme (boot/no-flash.ts and
    nav/theme.ts set it) */
 :root {
   --bg: #f3f3f3;
@@ -24,7 +24,7 @@
     "JetBrains Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
   color-scheme: light;
 }
-.dark {
+.is-dark-theme {
   --bg: #000;
   --fg: #ededed;
   --muted: #8e8e8e;
