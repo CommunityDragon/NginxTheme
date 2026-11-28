@@ -50,6 +50,16 @@ html:not(.dark) .seg2{background:var(--surface)}
   .sw[aria-checked="true"]::after{transform:translateX(18px)}
   .sfoot .btn{min-height:44px}
 }
+/* the narrowest phones: beside its label the theme toggle ran past the sheet and over the label ("Тема",
+   "Θέμα" at 280), "Row density" ran under the density toggle, and the language note was squeezed to a
+   word a line beside the picker; so each row stacks its control under the label, full width, the toggle's
+   options sharing it. The switch rows keep their switch at the end */
+@media (max-width:359px){
+  .srow:not(.sw-row){grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 0}
+  #sheet .srow .seg2{display:flex}
+  #sheet .srow .seg2 button{flex:1 1 auto;min-width:0;padding:0 6px}
+  .srow .ssel{width:100%}
+}
 /* touch: the segmented buttons are 44px targets drawn as before, 36px tall with a hit area 4px past
    each edge (into the control's padding) and 1px into the gap between them; ::after is a tooltip */
 @media (pointer:coarse){
