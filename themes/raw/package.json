@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Theme for raw.communitydragon.org (nginx fancyindex header/footer + lazy search)",
   "scripts": {
-    "dev": "node dev.mjs",
+    "dev": "vite",
+    "preview": "vite build && vite preview",
     "build": "vite build && node size.mjs",
     "typecheck": "tsc -b",
     "lint": "biome check",

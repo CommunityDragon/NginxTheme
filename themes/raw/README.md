@@ -9,20 +9,22 @@ loads on first use.
 
 ```sh
 npm install        # once, at the repo root (one lock for both workspaces)
-npm run dev        # here, or `npm run dev:raw` at the root: http://localhost:8080  (PORT=… to change)
+npm run dev        # here, or `npm run dev:raw` at the root: http://localhost:8080/  (PORT=… to change)
+npm run preview    # the production build, served the same way
 ```
 
-The dev server behaves like raw's nginx. A folder URL gets the same fancyindex table
-markup and `?C=&O=` sorting, built from raw's live `/json/` listing and wrapped in your
-local `dist/nginx-before.html` and `dist/nginx-after.html`. Every other request (files,
-`/t/` thumbnails, `/json/`, search indexes) is proxied to raw. The dev server runs
-Vite's build in watch mode, so saving anything in `src/` or `assets/` rebuilds `dist/`
-and reloads open pages. A file newly added to `assets/` is picked up the next time the
-file that references it is saved.
-Dev rebuilds don't empty `dist/`, so old hashed files pile up in `dist/r/` until the
-next `npm run build`.
+Both behave like raw's nginx. A folder URL gets the table fancyindex would write (the
+same markup, `?C=&O=` sorting and name truncation), built from raw's live `/json/`
+listing, with the theme around it. Every other request (files, `/t/` thumbnails,
+`/json/`, search indexes) is proxied to raw. Vite prints the theme's own URL,
+`/.theme/`; the listings are at `/`.
 
-Set `RAW=https://…` to proxy a different host.
+- `npm run dev` serves `index.html` and `src/` through Vite: saving the stylesheet
+  swaps it in place, and any other edit reloads the page.
+- `npm run preview` builds `dist/` first and wraps the listings in `nginx-before.html`
+  and `nginx-after.html`, the exact bytes production serves.
+
+Set `RAW=https://…` to use a different host.
 
 ## Layout
 
