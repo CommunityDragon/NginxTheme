@@ -14,17 +14,14 @@
 // Display menu picks how paths read and how many results to draw; "Show all"
 // lifts that cap for one search at a time.
 import { esc, icon, label } from '../lib/icons.ts'
+import { $, $$ } from '../lib/dom.ts'
+import { BLOCK, DWELL, LIMITS, pick, SET, SLICE, SLIDERS, VIEWS, X } from './constants.ts'
+import { hl, href, later, safe, touch } from './util.ts'
 import type { SearchContext } from '../shared/search-context.ts'
 import type { FromWorker, ToWorker } from '../shared/worker-protocol.ts'
 import css from './search.css?inline'
 import SearchWorker from '../worker/worker.ts?worker'
 
-const BLOCK = 100 // rows per content-visibility block
-const SET = 20 // blocks per outer block, so the browser only tracks a few hundred boxes
-const SLICE = 12 // ms of drawing per task
-const DWELL = 150 // ms a row scrolled to stays on screen before it gets its icon and highlights
-const VIEWS = { s: 'Name and folder', f: 'Full path', g: 'Grouped by folder' }
-const LIMITS = [1000, 10000, 50000]
 /** the worker's answer to a query */
 type Answer = Extract<FromWorker, { t: 'r' }>
 /** a patch's file list: downloading (bytes so far, of total when known), then its index's state */
@@ -33,13 +30,10 @@ type Progress = { phase: 'dl'; got: number; total: number } | { phase: 'build' |
  *  on screen) and ic (a row or folder heading that has its icon and highlights) */
 type Part = HTMLElement & { on?: boolean; ic?: number }
 type Seen = IntersectionObserverEntry & { target: Part }
-const pick = <T>(v: T, ok: (v: T) => boolean, d: T) => (ok(v) ? v : d)
 let view: string = pick(localStorage.sv, v => v in VIEWS, 's')
 let limit = pick(+localStorage.sn, v => LIMITS.includes(v) && localStorage.sn != null, 10000)
 let all = '' // the query "Show all" was pressed for
 
-const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T
-const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)]
 let ctx: SearchContext
 let worker: Worker
 let q: HTMLInputElement, nq: HTMLInputElement, mw: HTMLElement, sr: HTMLElement, main: HTMLElement
@@ -197,8 +191,6 @@ export function init(c: SearchContext) {
   else if (document.activeElement === q || document.activeElement === nq) load()
 }
 
-const touch = () => matchMedia('(hover:none)').matches
-
 /** The input you are using: the nav one once the hero has scrolled away. */
 const input = () => (document.activeElement === nq || $('#nav').classList.contains('ms') ? nq : q)
 
@@ -349,9 +341,6 @@ function status() {
   }
   sr.setAttribute('aria-busy', on)
 }
-
-const SLIDERS = '<svg viewBox="0 0 24 24"><path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>'
-const X = '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>'
 
 /** What "Show all" applies to: the same text, options and place. */
 const key = () => JSON.stringify([text(), regex, patch, local() && ctx.dir])
@@ -587,19 +576,6 @@ function list(cls = 'rl') {
   return rl
 }
 
-/** Escape only when needed: most paths have nothing to escape. */
-const safe = (s: string) => (/[&<"]/.test(s) ? esc(s) : s)
-
-/** Run f in a fresh task, after the browser has had a chance to handle input and paint. */
-const later = (f: () => void) => {
-  const c = new MessageChannel()
-  c.port1.onmessage = f
-  c.port2.postMessage(0)
-}
-
-/** href for a path relative to the patch; encodeURI leaves these three alone. */
-const href = (p: string) => encodeURI(p).replace(/[#?&]/g, encodeURIComponent)
-
 /**
  * Rows only count as seen once they have stayed on screen for DWELL ms, so
  * scrolling past draws nothing extra. Only outer blocks are always watched;
@@ -686,17 +662,6 @@ function near(r: Element, down: boolean): HTMLElement | null {
     if (s.classList.contains('r')) return s as HTMLElement
     n = s
   }
-}
-
-const hl = (s: string, m: [number, number][]) => {
-  let o = ''
-  let i = 0
-  for (const [a, b] of m) {
-    if (a < i) continue
-    o += `${esc(s.slice(i, a))}<mark>${esc(s.slice(a, b))}</mark>`
-    i = b
-  }
-  return o + esc(s.slice(i))
 }
 
 /** Ranges of path p that the query matched, sorted. */
