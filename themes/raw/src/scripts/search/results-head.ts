@@ -4,11 +4,22 @@
 // back to the folder. When there is nothing to list, the card shows a single message instead of
 // rows. results.ts decides which of these to show for each answer.
 import { $ } from '../shared/dom.ts'
-import { CLOSE_ICON, PATH_VIEWS, RESULT_LIMITS, SLIDERS_ICON } from './constants.ts'
-import { state } from './search-state.ts'
+import { PATH_VIEWS, RESULT_LIMITS, state } from './search-state.ts'
 import { mainElement, navInput, navSearch, resultsCard } from './page-elements.ts'
 import { newResultList } from './draw.ts'
 import { resetObservers } from './observe.ts'
+
+/** The icon on the Display button: three sliders. */
+const SLIDERS_ICON =
+  '<svg viewBox="0 0 24 24">' +
+  '<path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1"/>' +
+  '<circle cx="15" cy="6" r="2"/>' +
+  '<circle cx="9" cy="12" r="2"/>' +
+  '<circle cx="17" cy="18" r="2"/>' +
+  '</svg>'
+
+/** The icon on the close ("Back to folder") button: an X. */
+const CLOSE_ICON = '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>'
 
 /**
  * Sets the results header, and makes the results card take the folder listing's place the first

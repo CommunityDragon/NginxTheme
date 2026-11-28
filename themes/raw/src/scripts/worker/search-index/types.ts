@@ -1,13 +1,39 @@
-// The types of the search index. search-index/ builds the index and queries it, and the worker
-// (worker.ts) stores it in IndexedDB. Type-only: nothing here is emitted.
+// The search index: building it and searching it, with no DOM, so it runs in the worker
+// (worker.ts), which also stores it in IndexedDB. This file holds its types. Type-only: nothing
+// here is emitted.
+//
+// Every path in files.exported.txt becomes an "item": every folder (each ancestor of a file
+// included) and every file, each with a parent folder and a name. A file's full path is its
+// folder's path plus its name, so each folder path and each distinct name is stored only once.
+//
+// The layout is all typed arrays and strings, so it stores in IndexedDB and loads instantly. The
+// Built interface below documents each field. In short:
+//  - Folders are sorted by path (folderSortKey), so a folder's subtree is the id range
+//    [folder, dirEnd[folder]). Files are grouped by folder in that same order, so the files of a
+//    subtree are one contiguous range too (this is what makes "search in this folder" cheap).
+//  - The unique names live in one string, '\n' after each: name n is
+//    names[nameOff[n] .. nameOff[n + 1] - 1).
+//
+// The modules, in the order they run:
+//   format.ts      FORMAT, the version of the stored layout
+//   text.ts        the Latin-1 decoder
+//   u32.ts         Uint32List, a growable Uint32Array
+//   intern.ts      Interner, which stores each name once
+//   build.ts       folderSortKey, the folder order; builder(): files.exported.txt -> Built
+//   open.ts        open(): Built -> Index
+//   lookup.ts      the folder and offset lookups the search uses
+//   path-query.ts  pathQuery(): the full-path search the worker answers with
+// The worker imports format.ts, build.ts, open.ts and path-query.ts, in that order. Rollup lays
+// modules out in the order they are imported, so reordering those imports, or the imports in each
+// module, changes the order of the code in the built worker.
 //
 // IndexedDB: database `raw-search`, version 1, with one object store `s`. Key `m` holds the
 // IndexMeta of every stored patch, and key `d:<patch>` holds that patch's Built index.
 //
 // The field names of Built and IndexMeta are the stored format, so they must not change (raise
-// FORMAT in format.ts when their meaning does). Index and the query results are
-// never stored. Indexes stored by older builds may carry fields that are no longer built (the token
-// dictionary of the removed ranked search); nothing reads them, so they need no new FORMAT.
+// FORMAT in format.ts when their meaning does). Index and the query results are never stored.
+// Indexes stored by older builds may carry fields that are no longer built (the token dictionary
+// of the removed ranked search); nothing reads them, so they need no new FORMAT.
 //
 // Numbering used throughout:
 //  - Folder ids 0 .. nDirs - 1, in sorted path order; folder 0 is the patch root.

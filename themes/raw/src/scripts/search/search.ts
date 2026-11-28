@@ -25,6 +25,7 @@
 // - results.ts: showing an answer;
 // - draw.ts: drawing the result rows;
 // - observe.ts: dressing the rows on screen with icons and highlights;
-// - search-state.ts: the state that more than one of them changes, and the page elements;
-// - constants.ts and util.ts: fixed values and small helpers.
+// - search-state.ts: the state that more than one of them changes, and the Display menu's choices;
+// - page-elements.ts: the page elements the search works on, and the context the page handed it;
+// - search-context.ts: that context, which the page makes (types and makeSearchContext).
 export { init } from './init.ts'

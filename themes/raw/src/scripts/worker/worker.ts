@@ -7,7 +7,10 @@
 // download of /<patch>/cdragon/files.exported.txt, built while it streams in (about 1-5 s). A
 // stored index is served at once; at most once an hour a HEAD request then compares the ETag, and
 // the index is downloaded and rebuilt in the background if the patch has changed.
-import { builder, FORMAT, open, pathQuery } from './search-index/index.ts'
+import { FORMAT } from './search-index/format.ts'
+import { builder } from './search-index/build.ts'
+import { open } from './search-index/open.ts'
+import { pathQuery } from './search-index/path-query.ts'
 import { readStored, withStore, readMeta } from './store.ts'
 import type { Built, Index, PathQueryResult, QueryResult } from './search-index/types.ts'
 import type { FromWorker, ToWorker } from './protocol.ts'

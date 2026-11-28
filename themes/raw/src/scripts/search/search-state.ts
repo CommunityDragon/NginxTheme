@@ -6,7 +6,26 @@
 // search context in page-elements.ts, the observers in observe.ts.
 import { heroInput, searchContext } from './page-elements.ts'
 import type { FromWorker } from '../worker/protocol.ts'
-import { PATH_VIEWS, RESULT_LIMITS, pickValid, type PathView } from './constants.ts'
+
+/** The Display menu's path views and their labels, keyed by the name stored in localStorage.sv. */
+export const PATH_VIEWS = {
+  name: 'Name and folder',
+  full: 'Full path',
+  grouped: 'Grouped by folder',
+}
+
+/** A path view: a key of PATH_VIEWS. */
+export type PathView = keyof typeof PATH_VIEWS
+
+/** The Display menu's result limits (how many results are drawn), stored in localStorage.sn. */
+export const RESULT_LIMITS = [1000, 10000, 50000]
+
+/**
+ * Returns `value` if it passes `isValid`, otherwise `fallback`. Used to check a choice read back
+ * from localStorage against the choices above.
+ */
+const pickValid = <Value>(value: Value, isValid: (value: Value) => boolean, fallback: Value) =>
+  isValid(value) ? value : fallback
 
 /** The worker's answer to a query (see worker/protocol.ts). */
 export type SearchAnswer = Extract<FromWorker, { type: 'result' }>

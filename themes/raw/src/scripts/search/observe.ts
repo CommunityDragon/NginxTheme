@@ -6,10 +6,15 @@
 // when: one for the block sets, one for the blocks inside the block sets on screen, and one for
 // the rows inside the blocks on screen.
 import { iconHtml, nameHtml } from '../shared/icons.ts'
-import { DWELL_MS } from './constants.ts'
-import { highlightHtml } from './util.ts'
+import { escapeHtml } from '../shared/text.ts'
 import { state } from './search-state.ts'
 import type { ResultPart, ResultPartEntry } from './search-state.ts'
+
+/**
+ * How long, in ms, a row must stay on screen before it gets its icon and match highlights, so
+ * rows that only scroll past cost nothing.
+ */
+const DWELL_MS = 150
 
 /** Watches every block set (.result-list__block-set). draw.ts adds each new block set to it. */
 export let blockSetObserver: IntersectionObserver
@@ -212,4 +217,23 @@ function matchRanges(path: string) {
       )
         ranges.push([index, index + term.length])
   return ranges.sort((left, right) => left[0] - right[0])
+}
+
+/**
+ * Returns `text` as escaped HTML, with each of the given character ranges wrapped in <mark>.
+ *
+ * @param ranges sorted [start, end) ranges, as matchRanges() returns them. A range that starts
+ *   inside the previous one is skipped.
+ */
+function highlightHtml(text: string, ranges: [number, number][]) {
+  let html = ''
+  let position = 0
+  for (const [start, end] of ranges) {
+    if (start < position) continue
+    const textBefore = escapeHtml(text.slice(position, start))
+    const markedPart = escapeHtml(text.slice(start, end))
+    html += `${textBefore}<mark>${markedPart}</mark>`
+    position = end
+  }
+  return html + escapeHtml(text.slice(position))
 }

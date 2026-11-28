@@ -4,20 +4,52 @@
 // Rows go in as plain text links; observe.ts adds icons and highlights to the rows on screen.
 //
 // The list is built like this:
-//   .result-list               the result list
-//     .result-list__block-set        a block set: BLOCKS_PER_SET blocks
-//       .result-list__block          a block: ROWS_PER_BLOCK rows, with content-visibility so that
-//                              off-screen blocks skip style and layout
-//         a.result-list__row         a result row (a.result-list__group-heading is a folder's heading, in
-//                              the "Grouped by folder" view)
+//   .result-list                the result list
+//     .result-list__block-set   a block set: BLOCKS_PER_SET blocks
+//       .result-list__block     a block: ROWS_PER_BLOCK rows, with content-visibility so that
+//                               off-screen blocks skip style and layout
+//         a.result-list__row    a result row (a.result-list__group-heading is a folder's
+//                               heading, in the "Grouped by folder" view)
 import { escapeHtml } from '../shared/text.ts'
-import { BLOCKS_PER_SET, DRAW_SLICE_MS, ROWS_PER_BLOCK } from './constants.ts'
-import { escapeIfNeeded, pathToHref, runInNewTask } from './util.ts'
 import { state } from './search-state.ts'
 import { resultsCard } from './page-elements.ts'
 import type { ResultPart } from './search-state.ts'
 import { updateStatus } from './status.ts'
 import { blockObserver, blockSetObserver, dressRow, resetObservers } from './observe.ts'
+
+/**
+ * Rows per block. Each block is a div with content-visibility, so off-screen blocks skip layout.
+ */
+const ROWS_PER_BLOCK = 100
+
+/**
+ * Blocks per block set (the outer div). Grouping blocks keeps the number of boxes the browser has
+ * to track down to a few hundred, even for hundreds of thousands of results.
+ */
+const BLOCKS_PER_SET = 20
+
+/** How long, in ms, one task may spend drawing results before it yields to the browser. */
+const DRAW_SLICE_MS = 12
+
+/** Escapes text for HTML only when it contains a special character. Most paths contain none. */
+const escapeIfNeeded = (text: string) => (/[&<"]/.test(text) ? escapeHtml(text) : text)
+
+/**
+ * Turns a path relative to the patch into the matching part of a URL. encodeURI leaves "#", "?"
+ * and "&" alone, but in a file name they must be encoded too.
+ */
+const pathToHref = (path: string) => encodeURI(path).replace(/[#?&]/g, encodeURIComponent)
+
+/**
+ * Runs `callback` in a new task, after the browser has had a chance to handle input and paint.
+ * A MessageChannel message is used rather than setTimeout(0), which browsers delay by at least
+ * 4 ms once timeouts are nested.
+ */
+const runInNewTask = (callback: () => void) => {
+  const channel = new MessageChannel()
+  channel.port1.onmessage = callback
+  channel.port2.postMessage(0)
+}
 
 /**
  * Draws the shown answer (state.answer) into a fresh result list.

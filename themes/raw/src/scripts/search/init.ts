@@ -4,8 +4,7 @@
 // and the copy in the nav search's panel); the keyboard; the results card's buttons and the
 // Display menu; and finally the search as it was, when coming back to this page from a result.
 import { $ } from '../shared/dom.ts'
-import { isTouchScreen } from './util.ts'
-import { searchKey, state, type SearchScope } from './search-state.ts'
+import { searchKey, state, type PathView, type SearchScope } from './search-state.ts'
 import {
   activeInput,
   bindElements,
@@ -22,8 +21,13 @@ import { toggleDisplayMenu, updateDisplayMenu } from './results-head.ts'
 import { drawResults } from './draw.ts'
 import { adjacentRow } from './observe.ts'
 import type { SearchContext } from './search-context.ts'
-import type { PathView } from './constants.ts'
 import css from '../../styles/search.css?inline'
+
+/**
+ * Whether this is a touch screen (no hover). Focusing a field there brings up the on-screen
+ * keyboard, so the search avoids moving focus after a tap.
+ */
+const isTouchScreen = () => matchMedia('(hover:none)').matches
 
 /**
  * Wires the search to the page.
