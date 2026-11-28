@@ -54,12 +54,27 @@ function Side({ CD }: { CD: CDGlobal }) {
       .filter((p) => p !== here)
       .slice(0, 6);
   } catch {}
-  const name = (p: string) => {
+  // the last segment, or with i=2 the one above it
+  const name = (p: string, i = 1) => {
+    const a = p.replace(/\/$/, "").split("/");
+    const s = a[a.length - i] || "";
     try {
-      return decodeURIComponent(p.replace(/\/$/, "").split("/").pop() || "/");
+      return decodeURIComponent(s);
     } catch {
-      return p;
+      return s;
     }
+  };
+  // two folders of one name are told apart by the nearest folder above that differs, dimmed:
+  // /lor/latest/ and /2xko/latest/ read "lor/latest" and "2xko/latest"; when the parents match too,
+  // the first folder up that differs leads: "pbe/…/global" beside "latest/…/global"
+  const twin = (p: string) => {
+    const o = rec.filter((q) => q !== p && name(q) === name(p));
+    if (!o.length) return "";
+    const n = p.replace(/\/$/, "").split("/").length;
+    for (let k = 2; k < n; k++)
+      if (o.every((q) => name(q, k) !== name(p, k)))
+        return `${name(p, k)}/${k > 2 ? "…/" : ""}`;
+    return `${name(p, 2)}/`;
   };
   return (
     <>
@@ -110,7 +125,10 @@ function Side({ CD }: { CD: CDGlobal }) {
           {rec.map((p) => (
             <a class="si" href={p} title={p}>
               <Folder />
-              <span class="t">{name(p)}</span>
+              <span class="t">
+                {twin(p) && <span class="fa">{twin(p)}</span>}
+                {name(p) || "/"}
+              </span>
             </a>
           ))}
         </>

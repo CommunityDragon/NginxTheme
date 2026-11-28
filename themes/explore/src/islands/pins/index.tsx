@@ -42,17 +42,35 @@ export default function mount({ CD }: IslandCtx) {
       l = JSON.parse(CD.get("cd.pins") || "[]");
     } catch {}
     box.hidden = !l.length;
+    // the last segment, or with i=2 the one above it
+    const seg = (p: string, i = 1) => {
+      const a = p.replace(/\/$/, "").split("/");
+      return dec(a[a.length - i] || "");
+    };
+    // two pins of one name are told apart by the nearest folder above that differs, dimmed:
+    // /val/latest/ and /lor/latest/ read "val/latest" and "lor/latest"; el_gr.json under
+    // /tft/latest/cdragon/tft/ and /lol/pbe/cdragon/tft/ read "latest/…/" and "pbe/…/"
+    const twin = (p: string) => {
+      const o = l.filter((q) => q !== p && seg(q) === seg(p));
+      if (!o.length) return "";
+      const n = p.replace(/\/$/, "").split("/").length;
+      for (let k = 2; k < n; k++)
+        if (o.every((q) => seg(q, k) !== seg(p, k)))
+          return `${seg(p, k)}/${k > 2 ? "…/" : ""}`;
+      return `${seg(p, 2)}/`;
+    };
     box.innerHTML = l.length
       ? `<div class=sh>${esc(t("pins.title"))}</div>${l
           .map((p) => {
             const dir = p.endsWith("/");
-            const n = dec(p.replace(/\/$/, "").split("/").pop() || "/");
+            const n = seg(p) || "/";
+            const up = twin(p);
             const i = p.lastIndexOf("/") + 1;
             const href = dir ? p : `${p.slice(0, i)}#f=${p.slice(i)}`;
             const icon = dir
               ? '<svg class="i fo" aria-hidden=true><use href="#i-folder"/></svg>'
               : `<span class=i style="${mask(IC[kind(n)] || "file")}" aria-hidden=true></span>`;
-            return `<a class="si${p === location.pathname ? " on" : ""}" href="${esc(href)}" title="${esc(dec(p))}">${icon}<span class=t>${esc(n)}</span></a>`;
+            return `<a class="si${p === location.pathname ? " on" : ""}" href="${esc(href)}" title="${esc(dec(p))}">${icon}<span class=t>${up ? `<span class=fa>${esc(up)}</span>` : ""}${esc(n)}</span></a>`;
           })
           .join("")}`
       : "";
