@@ -27,7 +27,8 @@ listing, with the theme around it. Every other request (files, `/t/` thumbnails,
   and `nginx-after.html`, the exact bytes production serves.
 
 Set `RAW=https://…` to use a different host. Before a commit, run `npm run typecheck` and
-`npm run lint`; [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for where new code goes.
+`npm run lint`, and `npm run parity` for a change that should not change how the page looks or
+behaves; [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for where new code goes.
 
 ## Where things live
 
