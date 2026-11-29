@@ -1,0 +1,25 @@
+// The palette's own icons: a bare inline svg, with no sprite and no "i" class (the shared
+// src/components/icon/ draws those; the palette's sheet styles this markup).
+import type { FunctionComponent } from "preact";
+
+const PATHS = {
+  search: "M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16m10 18-4.3-4.3",
+  file: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zm0 0v5h5",
+  dir: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+  copy: "M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1",
+  check: "M5 12.5l4.5 4.5L19 7",
+  clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 4v5l3 2",
+};
+
+export interface Props {
+  /** which icon */
+  name: keyof typeof PATHS;
+}
+
+export const PaletteIcon: FunctionComponent<Props> = ({ name }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d={PATHS[name]} />
+  </svg>
+);
+
+if (import.meta.env.MODE === "development") PaletteIcon.displayName = "PaletteIcon";

@@ -63,8 +63,12 @@ const bundle = async (o) => (await bundleAll(o)).find((f) => f.path.endsWith(".j
 const workerJs = await bundle({
   entryPoints: [path.join(here, "../../../workers/search/worker.ts")],
 });
+// the sheet as its own entry: the extension's index.ts imports it, and the bench skips index.ts
 const paletteOut = await bundleAll({
-  entryPoints: [path.join(here, "../../../extensions/search/mount.tsx")],
+  entryPoints: [
+    path.join(here, "../../../extensions/search/state/mount.tsx"),
+    path.join(here, "../../../extensions/search/search.css"),
+  ],
   entryNames: "index",
 });
 const paletteJs = paletteOut.find((f) => f.path.endsWith(".js")).contents;
@@ -418,7 +422,7 @@ for (const vp of [
   await pg.keyboard.type("ahri splash");
   await pg.waitForFunction(
     () =>
-      document.querySelectorAll(".cds-r").length > 3 &&
+      document.querySelectorAll(".search-result").length > 3 &&
       !/Indexing|Loading/.test(document.querySelector(".cds")?.textContent ?? ""),
     null,
     { timeout: 120000 },
@@ -426,11 +430,11 @@ for (const vp of [
   await pg.waitForTimeout(300);
   await pg.keyboard.press("ArrowDown");
   const s1 = await pg.evaluate(() => ({
-    rows: document.querySelectorAll(".cds-r").length,
-    sel: document.querySelector('.cds-r[aria-selected="true"]')?.id,
-    foot: document.querySelector(".cds-ft .n")?.textContent,
-    scope: document.querySelector(".cds-sc [aria-pressed=true]")?.textContent,
-    first: document.querySelector(".cds-r .cds-a")?.textContent,
+    rows: document.querySelectorAll(".search-result").length,
+    sel: document.querySelector('.search-result[aria-selected="true"]')?.id,
+    foot: document.querySelector(".search-footer__count")?.textContent,
+    scope: document.querySelector(".search-scope [aria-pressed=true]")?.textContent,
+    first: document.querySelector(".search-result .search-result__name")?.textContent,
   }));
   if (shots) {
     fs.mkdirSync(shots, { recursive: true });
@@ -438,7 +442,7 @@ for (const vp of [
   }
   await pg.keyboard.press("Tab");
   const s2 = await pg.evaluate(
-    () => document.querySelector(".cds-sc [aria-pressed=true]")?.textContent,
+    () => document.querySelector(".search-scope [aria-pressed=true]")?.textContent,
   );
   await pg.keyboard.press("Escape");
   const closed = await pg.evaluate(() => !document.querySelector(".cds"));

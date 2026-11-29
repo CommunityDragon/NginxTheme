@@ -1,0 +1,97 @@
+// What the result area holds: the list, or the one notice that fits (error, empty, loading).
+import type { ComponentChildren, FunctionComponent } from "preact";
+import type { PaletteState } from "../../state/use-palette";
+import { ResultList } from "../result-list";
+
+export interface Props {
+  /** the palette's state and handlers (../../state/use-palette.ts) */
+  palette: PaletteState;
+}
+
+export const ResultsBody: FunctionComponent<Props> = ({ palette }) => {
+  const { tr, body } = palette;
+  switch (body) {
+    case "error":
+      return (
+        <div class="search-results__message">
+          <div>{tr(palette.errK)}</div>
+          {palette.canRetry ? (
+            <button class="search-results__button" type="button" onClick={palette.retry}>
+              {tr("palette.retry")}
+            </button>
+          ) : null}
+        </div>
+      );
+    case "list":
+      return <ResultList palette={palette} />;
+    case "wait":
+      return loading(
+        palette,
+        palette.dl ? downloadLine(palette) : tr("palette.prep"),
+        "palette.dlFolder",
+      );
+    case "none":
+      return (
+        <div class="search-results__message">
+          <div>{tr("palette.empty", { q: palette.q.trim() })}</div>
+          {palette.folderFound ? (
+            [
+              <div class="search-results__hint" key="fh">
+                {tr("palette.folderHint")}
+              </div>,
+              <button
+                class="search-results__button"
+                type="button"
+                key="fb"
+                onClick={() => palette.pickScope("all")}
+              >
+                {tr("palette.patch")}
+              </button>,
+            ]
+          ) : (
+            <div class="search-results__hint">{tr("palette.emptyHint")}</div>
+          )}
+        </div>
+      );
+    case "dl":
+      return loading(
+        palette,
+        downloadLine(palette),
+        palette.scoped ? "palette.dlFolder" : "palette.dlHint",
+      );
+    case "hint":
+      return (
+        <div class="search-results__message">
+          <div class="search-results__hint">{tr("palette.emptyHint")}</div>
+        </div>
+      );
+    case "prep":
+      return loading(palette, tr("palette.prep"));
+    default:
+      return null;
+  }
+};
+
+if (import.meta.env.MODE === "development") ResultsBody.displayName = "ResultsBody";
+
+// plain functions, not components: the notices stay the same elements across updates
+
+function downloadLine(palette: PaletteState): ComponentChildren {
+  // "0%" reads as stuck: the number joins once there is one to show
+  if (palette.pct < 0.01) return palette.tr("palette.dl");
+  const s = palette.tr("palette.dlPct");
+  const i = s.indexOf("{pct}");
+  if (i < 0) return s;
+  return [
+    s.slice(0, i),
+    <span class="search-results__percent">{palette.pf.format(palette.pct)}</span>,
+    s.slice(i + 5),
+  ];
+}
+
+const loading = (palette: PaletteState, text: ComponentChildren, hint = "") => (
+  <div class="search-results__message search-results__message--loading">
+    <div>{text}</div>
+    {hint ? <div class="search-results__hint">{palette.tr(hint)}</div> : null}
+  </div>
+);

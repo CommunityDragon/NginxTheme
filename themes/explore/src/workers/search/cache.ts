@@ -1,5 +1,5 @@
 // The patch cache: IndexedDB holds the persisted index so a repeat visit skips the download.
-import type { Saved } from "../../lib/search/index.ts";
+import type { Saved } from "../../lib/search/search-index.ts";
 
 const V = 5; // bump when the persisted layout changes
 const KEEP = 3; // patches kept in IndexedDB

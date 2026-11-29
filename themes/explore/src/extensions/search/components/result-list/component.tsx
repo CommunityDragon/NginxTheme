@@ -1,0 +1,61 @@
+// The listbox: the notices above it, the rows (with the field empty, recents in two labelled
+// groups) and the button under it.
+import type { ComponentChildren, FunctionComponent } from "preact";
+import type { PaletteState } from "../../state/use-palette";
+import { ResultRow } from "../result-row";
+
+export interface Props {
+  /** the palette's state and handlers (../../state/use-palette.ts) */
+  palette: PaletteState;
+}
+
+export const ResultList: FunctionComponent<Props> = ({ palette }) => {
+  const { tr, rows, empty } = palette;
+  const options = rows.map((row, index) => (
+    <ResultRow key={row.key} palette={palette} row={row} index={index} />
+  ));
+  // recents: two labelled groups of options inside the listbox
+  const group = (id: string, label: string, kids: ComponentChildren[]) =>
+    kids.length ? (
+      <div role="group" key={id} aria-labelledby={id}>
+        <div class="search-results__heading" id={id} role="presentation">
+          {tr(label)}
+        </div>
+        {kids}
+      </div>
+    ) : null;
+  return (
+    <>
+      {/* the folder is not in the list at all (it is complete, or already past it): whole patch */}
+      {palette.noFolder ? (
+        <div class="search-results__heading search-results__heading--notice" key="nf">
+          {tr("palette.noFolder")}
+        </div>
+      ) : null}
+      {palette.near ? (
+        <div class="search-results__heading search-results__heading--notice" key="nr">
+          {tr("palette.near", { q: palette.eq })}
+        </div>
+      ) : null}
+      <div id="cds-list" key="l" role="listbox" aria-label={tr("palette.label")}>
+        {empty
+          ? [
+              group("cds-hq", "palette.recent", options.slice(0, palette.nRecentQ)),
+              group("cds-hf", "palette.opened", options.slice(palette.nRecentQ)),
+            ]
+          : options}
+      </div>
+      {palette.canMore ? (
+        <button class="search-results__more" type="button" key="more" onClick={palette.more}>
+          {tr("palette.more")}
+        </button>
+      ) : empty ? (
+        <button class="search-results__more" type="button" key="clr" onClick={palette.clear}>
+          {tr("palette.clear")}
+        </button>
+      ) : null}
+    </>
+  );
+};
+
+if (import.meta.env.MODE === "development") ResultList.displayName = "ResultList";

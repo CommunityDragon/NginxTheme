@@ -1,9 +1,9 @@
 // What the palette shows, worked out from its state. Pure: no hooks, no DOM.
-import type { State } from "../../../workers/search/protocol.ts";
-import type { Tn, Tr } from "../strings.ts";
-import type { Res, Row } from "../types.ts";
-import { dec, urlOf, viewUrl } from "./paths.ts";
-import type { Recent } from "./recent.ts";
+import type { State } from "../../../workers/search/protocol";
+import { dec, urlOf, viewUrl } from "./paths";
+import type { Recent } from "./recent";
+import type { Tn, Tr } from "./strings";
+import type { Res, Row } from "./types";
 
 /** the rows: results, or recents when the box is empty (nRecentQ of them are searches, the rest files) */
 export function buildRows(patch: string, empty: boolean, recent: Recent, res: Res | null) {

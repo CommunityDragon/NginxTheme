@@ -1,5 +1,5 @@
 // The link to the search worker. One worker per page, shared by every palette open.
-import type { In, Out, State } from "../../../workers/search/protocol.ts";
+import type { In, Out, State } from "../../../workers/search/protocol";
 
 let worker: Worker | null = null;
 let lastSt: State | null = null;

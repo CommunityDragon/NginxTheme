@@ -11,7 +11,7 @@
 //                                                      res.done: the list is complete, or the folder
 //                                                      searched already is; wait: the folder hasn't
 //                                                      downloaded yet)
-import type { Result } from "../../lib/search/index.ts";
+import type { Result } from "../../lib/search/search-index.ts";
 
 export type Phase = "idb" | "net" | "ready" | "error";
 export type Err = "offline" | "missing" | "failed";

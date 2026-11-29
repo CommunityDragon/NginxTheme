@@ -1,7 +1,7 @@
 // Correctness: engine totals/top hits vs a brute-force scan.
 // node src/lib/search/bench/check.mjs <files.exported.txt> [sliceLines]
 import fs from "node:fs";
-import { Index } from "../index.ts";
+import { Index } from "../search-index.ts";
 
 const raw = fs.readFileSync(process.argv[2]);
 let lines = raw.toString("latin1").split("\n").filter(Boolean);

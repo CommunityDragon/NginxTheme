@@ -1,5 +1,6 @@
 // Signature layout: the bit budget of one block and the hashes that place a gram in it.
-// (a block's signature is built by Index.line() and tested by sigPass(), so both import this)
+// (a block's signature is built by addLine() in ./build.ts and tested by sigPass() in
+// ./scan-blocks.ts, so both import this)
 import type { Params } from "./types.ts";
 
 // 64 files per block, 2048 hashed trigram bits, 128 blocks (8192 files) per piece; see README for the sweep

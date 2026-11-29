@@ -1,7 +1,7 @@
 // How results from the worker become what is on screen.
-import type { Hit } from "../../../lib/search/index.ts";
-import type { Out } from "../../../workers/search/protocol.ts";
-import type { Res } from "../types.ts";
+import type { Hit } from "../../../lib/search/search-index";
+import type { Out } from "../../../workers/search/protocol";
+import type { Res } from "./types";
 
 /** new rows a provisional update may put above rows already shown */
 const MOVES = 3;

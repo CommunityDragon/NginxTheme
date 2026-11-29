@@ -1,4 +1,4 @@
-import type { Res } from "../types.ts";
+import type { Res } from "./types";
 
 /** what survives closing the palette (until reload): query, scope and results */
 export const session = {

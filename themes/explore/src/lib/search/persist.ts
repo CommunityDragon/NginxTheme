@@ -1,6 +1,6 @@
 // The persisted form of an index: what the worker stores in IndexedDB (as one Blob) and reads back.
 // Name lengths become bytes and the file -> dir map becomes runs (they are 4 bytes per file in memory).
-import type { Index } from "./index.ts";
+import type { Index } from "./search-index.ts";
 import { dec, encInto } from "./text.ts";
 import type { Saved, U8, U32 } from "./types.ts";
 
