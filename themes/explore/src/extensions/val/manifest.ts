@@ -15,7 +15,14 @@ export default {
       abbr: "VAL",
       art: { position: "50% 28%", phone: "84% 30%" },
       channels: ["latest"],
-      home: { order: 3 },
+      home: {
+        order: 3,
+        // no build: its folder's name ends in it, so that is there already
+        ghost: {
+          version: "88.88",
+          export: { files: 888888, bytes: 38.8e9, images: 88888, took: "48m" },
+        },
+      },
       landHeight: {
         base: 585,
         1015: 757,
@@ -38,6 +45,9 @@ export default {
           },
         ],
         newest: true,
+        // its folders end in the client build ("13.10.00.5893614")
+        build: "\\.(\\d{6,})$",
+        shape: [3, 0],
       },
       popular: [
         [

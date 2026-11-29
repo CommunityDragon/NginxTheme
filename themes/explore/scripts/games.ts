@@ -76,6 +76,11 @@ export function gameList(src: string, ms: Manifests): G[] {
         "manifest.ts: the main game's pages have the site's hero art: no art",
       );
     if (!g.main && !g.art) bad("manifest.ts: contributes.game.art is needed");
+    const { build, shape } = g.version || {};
+    if (build && !/\((?!\?)/.test(build))
+      bad("manifest.ts: version.build: a regex source, its group 1 the build");
+    if (shape && !(shape.length === 2 && shape.every(Number.isInteger)))
+      bad("manifest.ts: version.shape: [tiles, folded major versions]");
     for (const f of [
       "badge.webp",
       "card.webp",
@@ -413,7 +418,8 @@ export function verModule(gs: G[]) {
   return `${rs.map((r, i) => `const r${i}=${r};`).join("")}export default [${rows.join(",")}];`;
 }
 
-/** virtual:cd-games-land: {game: {c: {channel: [card art URL, position]}, p: popular}} */
+/** virtual:cd-games-land: MAIN, OTHER (in home order) and {game: {c: {channel: [card art URL,
+ *  position]}, p: popular, ...}}, the landing's per-game data (types.d.ts) */
 export function landModule(gs: G[]) {
   const imp: string[] = [];
   const o = gs.map((g) => {
@@ -425,7 +431,26 @@ export function landModule(gs: G[]) {
       imp.push(`import c${imp.length} from ${S(join(g.dir, f))};`);
       c.push(`${S(ch)}:[c${imp.length - 1},${S(g.cards?.[ch] || "50% 50%")}]`);
     }
-    return `${S(g.id)}:{c:{${c.join(",")}},p:${S(g.popular)}}`;
+    const v = g.version;
+    const gh = g.home ? g.home.ghost : undefined;
+    const x = gh?.export;
+    // what is left out takes the landing's default (api.ts Game)
+    const f = [
+      `c:{${c.join(",")}}`,
+      `p:${S(g.popular)}`,
+      `a:${S(g.color)}`,
+      v.patch && `n:${re(v.patch)}`,
+      v.build && `b:${re(v.build)}`,
+      v.dated && `d:${S(v.dated)}`,
+      v.shape && `s:${S(v.shape)}`,
+      v.empty && "e:1",
+      gh?.version && `v:${S(gh.version)}`,
+      x &&
+        `x:${S({ f: x.files, b: x.bytes, i: x.images, d: x.took, n: x.build })}`,
+    ];
+    return `${S(g.id)}:{${f.filter(Boolean).join(",")}}`;
   });
-  return `${imp.join("")}export default {${o.join(",")}};`;
+  const main = S(gs.find((g) => g.main)?.id);
+  const other = S(gs.filter((g) => !g.main).map((g) => g.id));
+  return `${imp.join("")}export const MAIN=${main};export const OTHER=${other};export default {${o.join(",")}};`;
 }

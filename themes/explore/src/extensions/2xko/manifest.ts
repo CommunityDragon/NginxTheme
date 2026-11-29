@@ -16,7 +16,19 @@ export default {
       abbr: "2XKO",
       art: { position: "50% 12%" },
       channels: ["latest"],
-      home: { order: 4 },
+      home: {
+        order: 4,
+        ghost: {
+          version: "8.8",
+          export: {
+            files: 88888,
+            bytes: 8.8e9,
+            images: 88888,
+            took: "28m",
+            build: "8888888",
+          },
+        },
+      },
       landHeight: {
         base: 743,
         1149: 823,
@@ -42,6 +54,11 @@ export default {
           },
         ],
         newest: true,
+        // a patch has all three numbers (its pin says rls-patch-1-3-3)
+        patch: "^\\d+\\.\\d+\\.\\d+",
+        shape: [11, 1],
+        // its root came before its first export
+        empty: true,
       },
       popular: [
         [

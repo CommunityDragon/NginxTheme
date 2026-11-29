@@ -120,12 +120,30 @@ declare module "virtual:cd-games-ver" {
   export default rows;
 }
 declare module "virtual:cd-games-land" {
-  /** game -> {c: channel -> [card art URL, object-position], p: popular files} */
+  /** the main game */
+  export const MAIN: string;
+  /** the other games, in home order */
+  export const OTHER: string[];
+  /** game -> its landing data (api.ts Game; left out: the default there) */
   const games: Record<
     string,
     {
+      /** channel -> [card art URL, object-position] */
       c: Record<string, [string, string]>;
+      /** popular files */
       p: [string, ([string] | [string, string])[]][];
+      /** accent colour (color) */
+      a: string;
+      /** version.patch, version.build */
+      n?: RegExp;
+      b?: RegExp;
+      /** version.dated, version.shape, version.empty */
+      d?: string;
+      s?: [number, number];
+      e?: 1;
+      /** home.ghost: version, export as {files f, bytes b, images i, took d, build n} */
+      v?: string;
+      x?: { f: number; b: number; i: number; d: string; n?: string };
     }
   >;
   export default games;

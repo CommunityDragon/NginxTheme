@@ -16,7 +16,19 @@ export default {
       abbr: "TFT",
       art: { position: "50% 30%" },
       channels: ["latest"],
-      home: { order: 2 },
+      home: {
+        order: 2,
+        ghost: {
+          version: "88.8",
+          export: {
+            files: 888888,
+            bytes: 8.8e9,
+            images: 888888,
+            took: "28m",
+            build: "8888888",
+          },
+        },
+      },
       landHeight: {
         base: 635,
         1149: 715,
@@ -41,6 +53,7 @@ export default {
           },
         ],
         newest: true,
+        shape: [8, 0],
       },
       popular: [
         [

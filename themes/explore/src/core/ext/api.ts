@@ -117,7 +117,27 @@ export interface Game {
   channels: string[];
   /** its home tile, by `order` (every list of games is sorted by it; games without a tile go last).
    *  `versions`: the tile shows the live and PBE versions instead of "Live" */
-  home: { order: number; versions?: boolean } | false;
+  home:
+    | {
+        order: number;
+        versions?: boolean;
+        /** home's ghost text for it while home's data loads (each word a bar its size, so nothing
+         *  moves when the real one comes): today's figures written as 8s, since digits are tabular
+         *  and only how many there are counts. `version` its version ("88.8"; default "8.8");
+         *  `export` its last export: files, bytes, images written, how long it took ("28m") and the
+         *  client build, left out where its folder's name ends in it (default none: no ghost) */
+        ghost?: {
+          version?: string;
+          export?: {
+            files: number;
+            bytes: number;
+            images: number;
+            took: string;
+            build?: string;
+          };
+        };
+      }
+    | false;
   /** the landing block's height on its root before it is drawn (--landh, px), so the block's arrival
    *  moves nothing: `base`, then the height from each max-width (px) down where it changes, as
    *  measured in English in Chromium */
@@ -129,6 +149,21 @@ export interface Game {
     url: string;
     read: { field: string; regex?: string }[];
     newest?: boolean;
+    /** the patch a version folder is a build of: a regex source, its match (default "^\\d+\\.\\d+":
+     *  13.10 of "13.10.00.5893614", 18.7 of "18.7.0") */
+    patch?: string;
+    /** the client build its folders' names end in: a regex source, its group 1 (default none: the
+     *  build comes with its export, and the names are short enough for the narrow tiles) */
+    build?: string;
+    /** the oldest patch whose folder's date is when it shipped; older ones carry the date of an
+     *  import, so home's estimate leaves them out (default: every folder's date holds) */
+    dated?: string;
+    /** its root's versions before a first fetch, [tiles, folded major versions], as many as it has
+     *  now, so their arrival moves nothing (default [1, 0]) */
+    shape?: [number, number];
+    /** it may have no version folder yet: its root draws the landing anyway, the live card waiting
+     *  for one (default false: the plain listing comes back) */
+    empty?: boolean;
   };
   /** folders that open a view (core/route.ts loads its extension): `path` a regex source tested
    *  against the path under /<id>/<channel>/, with its closing "/" */

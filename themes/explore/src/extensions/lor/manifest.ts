@@ -15,7 +15,13 @@ export default {
       abbr: "LoR",
       art: { position: "50% 30%" },
       channels: ["latest"],
-      home: { order: 5 },
+      home: {
+        order: 5,
+        ghost: {
+          version: "8.88",
+          export: { files: 888888, bytes: 18.8e9, images: 88888, took: "8s" },
+        },
+      },
       landHeight: {
         base: 907,
         1240: 944,
@@ -39,6 +45,7 @@ export default {
           },
         ],
         newest: true,
+        shape: [10, 7],
       },
       popular: [
         [

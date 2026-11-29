@@ -15,7 +15,7 @@ export default {
       abbr: "LoL",
       main: true,
       channels: ["latest", "pbe"],
-      home: { order: 1, versions: true },
+      home: { order: 1, versions: true, ghost: { version: "88.88" } },
       landHeight: {
         base: 1400,
         1240: 1455,
@@ -32,6 +32,8 @@ export default {
       version: {
         url: "content-metadata.json",
         read: [{ field: "version", regex: "^\\d+\\.\\d+" }],
+        // the folders before 10.1 carry the date of a 2019 bulk import, not when they shipped
+        dated: "10.1",
       },
       views: [
         {
