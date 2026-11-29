@@ -1,10 +1,11 @@
 // The images: v5/<name>.<hash>.<ext>, and the map from name to URL that the shell and boot use.
+// Explore's own (src/assets/img/), the brand images both themes use (shared/brand/) and the games'.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import type { G } from "../extensions/games";
 import { BASE, hash6, SRC } from "./common";
 
-const IMG_DIR = join(SRC, "assets/img");
+const IMG_DIRS = [join(SRC, "assets/img"), join(SRC, "../../../shared/brand")];
 
 /** a game's art, badge and tile are art-<id>, badge-<id>, tile-<id> */
 export function emitImages(
@@ -20,7 +21,12 @@ export function emitImages(
     ctx.emitFile({ type: "asset", fileName, source: buf });
     img[name] = BASE + fileName;
   };
-  for (const f of readdirSync(IMG_DIR)) emit(basename(f, extname(f)), join(IMG_DIR, f));
+  for (const dir of IMG_DIRS)
+    for (const f of readdirSync(dir)) {
+      const name = basename(f, extname(f));
+      if (img[name]) throw new Error(`two images called ${name}: ${f} in ${dir}`);
+      emit(name, join(dir, f));
+    }
   for (const g of gs)
     for (const k of ["art", "badge", "tile"]) {
       const f = join(g.dir, `${k}.webp`);

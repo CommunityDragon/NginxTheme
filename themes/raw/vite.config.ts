@@ -6,12 +6,14 @@
 //   r/worker.<hash>.js                   its worker (classic, IIFE)
 //   r/<name>.<hash>.<ext>                every file from src/assets/ the HTML or the CSS references
 //   r/badge-<id>.<hash>.webp             each game's badge, from shared/games/<id>/
+//   r/<name>.<hash>.<ext>                the brand images from shared/brand/ the HTML references
 // Every file under r/ has its content hash in its name, so it can be cached forever.
 //
 // In the pages, their parts and the CSS, refer to a file in src/assets/ as
 // /src/assets/<folder>/<name>; Vite swaps in the hashed URL it is deployed under,
 // /.theme/r/<name>.<hash>.<ext>. The folder is dropped there, so every file name in src/assets/
-// must be unique. The lists of games are written in by tooling/vite/games.ts.
+// must be unique. Refer to a file of the repository's shared/ folder as /shared/<path>
+// (tooling/vite/shared-files.ts). The lists of games are written in by tooling/vite/games.ts.
 //
 // `npm run dev` and `npm run preview` serve raw's folders on http://localhost:8080 (PORT) with this
 // theme around the listings from RAW (raw.communitydragon.org), and pass everything else on to RAW.
@@ -22,6 +24,7 @@ import { games } from "./tooling/vite/games.ts";
 import { inlineScript } from "./tooling/vite/inline-script.ts";
 import { nginxPages } from "./tooling/vite/nginx-pages.ts";
 import { pages } from "./tooling/vite/pages.ts";
+import { sharedFiles } from "./tooling/vite/shared-files.ts";
 
 /** The folder the theme is served from on raw. */
 const BASE = "/.theme/";
@@ -94,6 +97,7 @@ export default defineConfig({
     // first: a page and its parts are then handled as one HTML entry
     pages(),
     games(),
+    sharedFiles(),
     inlineScript({ target: BROWSER_TARGETS }),
     nginxPages({
       headerEnd: "<h1>",

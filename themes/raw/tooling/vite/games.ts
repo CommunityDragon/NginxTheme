@@ -4,26 +4,25 @@
 //                           (scripts/page/nav/games-menu.ts fills it in)
 //   <!-- games: footer -->  the footer's links to every game
 // alone in a page or a part is replaced by its list, at its indentation. Raw is the main game's
-// site, so that game links to raw's home and every other one to its live pages on explore.
-import { dirname, join, relative, sep } from "node:path";
+// site, so that game links to raw's home and every other one to its live pages on explore. A badge
+// is a "/shared/" URL, which sharedFiles() (shared-files.ts) then resolves.
 import type { Plugin } from "vite";
 import { type GameFolder, readGames } from "../../../../shared/tooling/games.ts";
 
 const EXPLORE = "https://explore.communitydragon.org";
 const MARKER = /^([ \t]*)<!-- games: ([\w-]+) -->[ \t]*$/gm;
 
-/** a game's badge as the page refers to it */
-type BadgeUrl = (game: GameFolder) => string;
-
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"]/g, (c) => `&${{ "&": "amp", "<": "lt", ">": "gt", '"': "quot" }[c]};`);
+
+const badge = (game: GameFolder) => `/shared/games/${game.id}/badge.webp`;
 
 const link = (game: GameFolder) =>
   game.game.main ? "/" : `${EXPLORE}/${game.id}/${game.game.channels[0]}/`;
 
 /** each list's lines, by the name in its marker */
-const LISTS: Record<string, (games: GameFolder[], badge: BadgeUrl) => string[]> = {
-  button(games, badge) {
+const LISTS: Record<string, (games: GameFolder[]) => string[]> = {
+  button(games) {
     const main = games.find((game) => game.game.main) as GameFolder;
     return [
       `<img class="game-icon" src="${badge(main)}" width="26" height="26" alt="">`,
@@ -31,7 +30,7 @@ const LISTS: Record<string, (games: GameFolder[], badge: BadgeUrl) => string[]> 
       `<span class="site-nav__game-name-short">${escapeHtml(main.short)}</span>`,
     ];
   },
-  menu: (games, badge) =>
+  menu: (games) =>
     games.flatMap((game) => {
       const below = game.game.main
         ? `<small id="game-menu-${game.id}-versions" class="game-versions"><span>Latest</span> · <span>PBE</span></small>`
@@ -45,7 +44,7 @@ const LISTS: Record<string, (games: GameFolder[], badge: BadgeUrl) => string[]> 
         "</a>",
       ];
     }),
-  footer: (games, badge) =>
+  footer: (games) =>
     games.flatMap((game) => [
       `<a href="${link(game)}">`,
       `  <img class="game-icon" src="${badge(game)}" width="20" height="20" loading="lazy" alt="">`,
@@ -54,26 +53,20 @@ const LISTS: Record<string, (games: GameFolder[], badge: BadgeUrl) => string[]> 
     ]),
 };
 
-/** Fills in every games marker. After pages(), so the parts are in the page by then. */
+/** Fills in every games marker. After pages(), so the parts are in the page by then; before
+ *  sharedFiles(). */
 export function games(): Plugin {
   return {
     name: "raw:games",
     transformIndexHtml: {
       order: "pre",
-      async handler(html, { filename, server }) {
+      async handler(html, { filename }) {
         if (!html.includes("<!-- games:")) return html;
         const list = await readGames();
-        // The build resolves a path relative to the page; the dev server serves any file of the
-        // repository under /@fs/.
-        const badge: BadgeUrl = (game) => {
-          const file = join(game.dir, "badge.webp");
-          if (server) return `/@fs/${file.split(sep).join("/").replace(/^\//, "")}`;
-          return relative(dirname(filename), file).split(sep).join("/");
-        };
         return html.replace(MARKER, (_line, indent: string, name: string) => {
           const lines = LISTS[name];
           if (!lines) throw new Error(`${filename}: no list of games called "${name}"`);
-          return lines(list, badge)
+          return lines(list)
             .map((line) => indent + line)
             .join("\n");
         });

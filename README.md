@@ -34,6 +34,8 @@ Any workspace script runs from the root as `npm run <script> -w explore` (or `-w
 - `shared/games/<id>/`: one folder per game, its data (`game.ts`), names and images;
   [`shared/games/types.ts`](shared/games/types.ts) says what a folder holds. Both themes list the
   games from these (`shared/tooling/games.ts` reads them), so adding a game is adding a folder.
+- `shared/brand/`: the brand images both themes use. Raw's pages name one as
+  `/shared/brand/<file>`; explore's as `%img:<name>%`, like its own images.
 
 ## Deploy
 
