@@ -7,7 +7,7 @@
 // focus or click of a head). Exact ties are in nginx's (disk) order, which nothing exposes: they go
 // by name here, and so do folders under a size sort (nginx sorts them by an inode size it never shows).
 // Plain DOM: rows move as nodes (one fragment), or as vlist's arrays when that extension holds them.
-import { bytes, order, ts } from "../../lib/rows";
+import { bytes, dec, order, ts } from "../../lib/rows";
 
 type VL = HTMLElement & {
   cd?: { href: string[]; name: string[]; size: string[]; date: string[] };
@@ -21,14 +21,6 @@ interface E {
   m: number;
 }
 const KEYS = ["N", "S", "M"];
-
-const dec = (h: string) => {
-  try {
-    return decodeURIComponent(h);
-  } catch {
-    return h;
-  }
-};
 
 export default function mount() {
   const d = document;

@@ -1,0 +1,31 @@
+// The images: v5/<name>.<hash>.<ext>, and the map from name to URL that the shell and boot use.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { basename, extname, join } from "node:path";
+import type { G } from "../games";
+import { BASE, hash6, SRC } from "./common";
+
+const IMG_DIR = join(SRC, "assets/img");
+
+/** a game's art, badge and tile are art-<id>, badge-<id>, tile-<id> */
+export function emitImages(
+  ctx: {
+    emitFile(f: { type: "asset"; fileName: string; source: Buffer }): unknown;
+  },
+  gs: G[],
+) {
+  const img: Record<string, string> = {};
+  const emit = (name: string, file: string) => {
+    const buf = readFileSync(file);
+    const fileName = `v5/${name}.${hash6(buf)}${extname(file)}`;
+    ctx.emitFile({ type: "asset", fileName, source: buf });
+    img[name] = BASE + fileName;
+  };
+  for (const f of readdirSync(IMG_DIR))
+    emit(basename(f, extname(f)), join(IMG_DIR, f));
+  for (const g of gs)
+    for (const k of ["art", "badge", "tile"]) {
+      const f = join(g.dir, `${k}.webp`);
+      if (existsSync(f)) emit(`${k}-${g.id}`, f);
+    }
+  return img;
+}

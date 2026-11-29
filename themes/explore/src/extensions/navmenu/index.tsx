@@ -6,6 +6,8 @@
 // Plain DOM, no Preact: the panels are already in the page. The CSS is inlined into this chunk
 // (one file fewer in core's preload map, which is on the critical path).
 import type { Ctx } from "../../core/ext/api";
+import { esc } from "../../lib/html";
+import { readList } from "../../lib/lists";
 import css from "./navmenu.css?inline";
 
 const OPEN_DELAY = 50;
@@ -13,7 +15,7 @@ const CLOSE_DELAY = 50;
 const DUR = 350; // the CSS transition, also how long an old panel stays for its exit
 const OUT = 150;
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+// own copies: a lazy chunk shared by navmenu alone would be a new request (lib/rows dec is canonical)
 const dec = (s: string) => {
   try {
     return decodeURIComponent(s);
@@ -234,10 +236,7 @@ export default function mount(ctx: Ctx) {
       attributeFilter: ["class"],
     });
     const drawPins = () => {
-      let l: string[] = [];
-      try {
-        l = JSON.parse(CD?.get("cd.pins") || "[]");
-      } catch {}
+      const l = readList("cd.pins");
       pn.hidden = !l.length;
       pn.innerHTML = l.length
         ? `<h3>${esc(t("pins.title", "Pinned"))}</h3><div class=mpn>${l

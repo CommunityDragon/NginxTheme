@@ -5,8 +5,8 @@
 // changes the list. A file pin opens its folder with the file selected (#f=<name>).
 
 import { render } from "preact";
-import type { Ctx } from "../../core/ext/api";
 import { t } from "../../core/i18n";
+import { readList } from "../../lib/lists";
 import { dec, icon } from "../../lib/rows";
 
 // the listing's mask icons (main.css --i-*), inline: not worth a stylesheet for one rule
@@ -68,17 +68,14 @@ function Pins({ l }: { l: string[] }) {
   );
 }
 
-export default function mount({ CD }: Ctx) {
+export default function mount() {
   const side = document.getElementById("side");
   if (!side) return;
   const box = document.createElement("div");
   box.id = "pins";
   side.append(box);
   const draw = () => {
-    let l: string[] = [];
-    try {
-      l = JSON.parse(CD.get("cd.pins") || "[]");
-    } catch {}
+    const l = readList("cd.pins");
     box.hidden = !l.length;
     render(<Pins l={l} />, box);
   };

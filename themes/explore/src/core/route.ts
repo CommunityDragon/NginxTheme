@@ -18,7 +18,7 @@
 // plain listing (CD.vw stays ""), rendered by src/extensions/grid; ?view=files is a path view's plain
 // listing (CD.vw "").
 
-const PATCH = /^(latest|pbe|\d+(?:\.\d+)+)$/;
+export const PATCH = /^(latest|pbe|\d+(?:\.\d+)+)$/;
 
 export interface Route {
   /** "lol/latest", "lol/16.23", "val/latest", "tft/18.7.0"; "" outside a patch */

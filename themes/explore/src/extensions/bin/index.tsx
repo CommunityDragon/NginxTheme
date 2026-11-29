@@ -7,6 +7,7 @@ import { type ComponentChildren, render } from "preact";
 import {
   brk,
   copies,
+  copy,
   type Dict,
   dict,
   fresh,
@@ -160,9 +161,7 @@ export default async function mount(ctx: Ctx) {
   copies(ctx, det);
   pathbar?.addEventListener("click", (e) => {
     if ((e.target as Element).closest("[data-link]")) {
-      navigator.clipboard
-        ?.writeText(location.href)
-        .then(() => ctx.toast(CD.t("list.copied", "Copied")));
+      copy(ctx, location.href);
     }
   });
 

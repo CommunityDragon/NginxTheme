@@ -17,11 +17,9 @@
 .srow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:11px 0;box-shadow:inset 0 -1px 0 var(--hover)}
 .srow .sl{font-weight:550;font-size:13.5px}
 .srow .sd{color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:1px}
-.seg2{display:inline-flex;padding:3px;border-radius:11px;background:var(--hover);gap:2px}
 .seg2 button{display:grid;place-items:center;min-width:30px;height:28px;padding:0 10px;border-radius:8px;color:var(--muted);font-size:12.5px;font-weight:550;white-space:nowrap}
 .seg2 button.on{background:var(--glass-pop);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .dark .seg2 button.on{background:var(--hover-2)}
-html:not(.dark) .seg2{background:var(--surface)}
 .ssel{height:32px;padding:0 10px;border-radius:10px;border:0;background:var(--hover-2);color:var(--fg);font:inherit;font-size:13px}
 .sw{position:relative;width:34px;height:20px;border-radius:99px;background:var(--hover-2);flex:none;transition:background .15s}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}

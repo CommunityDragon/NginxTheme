@@ -3,6 +3,7 @@
 // event delegation, so each owns a few .vx boxes and renders into them.
 import { type ComponentChildren, Fragment, type JSX, render } from "preact";
 import type { Ctx } from "../core/ext/api";
+import { PATCH } from "../core/route";
 import "./kit.css";
 
 export type Dict = Record<string, string>;
@@ -94,7 +95,7 @@ export async function dict(
   };
 }
 
-const copy = (ctx: Ctx, s: string) =>
+export const copy = (ctx: Ctx, s: string) =>
   navigator.clipboard
     ?.writeText(s)
     .then(() => ctx.toast(ctx.CD.t("list.copied", "Copied")));
@@ -117,6 +118,7 @@ export const idle = (f: (until: number) => void) => {
 
 // the highlighter works on escaped text and returns markup: a 200 KB object is one innerHTML,
 // not tens of thousands of nodes for Preact to diff
+// canonical: lib/html esc; this one also escapes ' and stays here so the kit needs no extra chunk
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const jsonHL = (src: string) =>
@@ -171,5 +173,5 @@ export const vx = (tag: string, cls = "") => {
 export const patchRoot = (CD: CDGlobal) => {
   const c = (CD.r && CD.seg[1]) || "";
   const root = `/${CD.r || "lol"}`;
-  return `${root}/${/^(latest|pbe|\d+(?:\.\d+)+)$/.test(c) ? c : "latest"}/`;
+  return `${root}/${PATCH.test(c) ? c : "latest"}/`;
 };

@@ -4,6 +4,7 @@ import { render } from "preact";
 import type { Ctx } from "../../core/ext/api";
 import { t, tn } from "../../core/i18n";
 import { fit } from "../../lib/fit";
+import { readList } from "../../lib/lists";
 
 const Folder = () => (
   <svg class="i fo" aria-hidden="true">
@@ -48,12 +49,9 @@ function Side({ CD }: { CD: CDGlobal }) {
   const indent = (depth: number) => ({
     paddingLeft: `${10 + Math.min(depth, 6) * 12}px`,
   });
-  let rec: string[] = [];
-  try {
-    rec = (JSON.parse(CD.get("cd.recent") || "[]") as string[])
-      .filter((p) => p !== here)
-      .slice(0, 6);
-  } catch {}
+  const rec = readList("cd.recent")
+    .filter((p) => p !== here)
+    .slice(0, 6);
   // the last segment, or with i=2 the one above it
   const name = (p: string, i = 1) => {
     const a = p.replace(/\/$/, "").split("/");

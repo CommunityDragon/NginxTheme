@@ -17,6 +17,7 @@ import type { Ctx } from "../../core/ext/api";
 import { t, tn } from "../../core/i18n";
 import { onScroll, scroller, sy } from "../../core/scroll";
 import { fit } from "../../lib/fit";
+import { readList } from "../../lib/lists";
 import {
   bytes,
   kind,
@@ -126,13 +127,7 @@ export default async function mount(ctx: Ctx) {
   };
 
   // ---- pins (localStorage cd.pins: pathnames, folders end in "/") --------------------------------
-  const pins = (): string[] => {
-    try {
-      return JSON.parse(CD.get("cd.pins") || "[]");
-    } catch {
-      return [];
-    }
-  };
+  const pins = () => readList("cd.pins");
   const pinBtn = (p: string) => (
     <button
       type="button"

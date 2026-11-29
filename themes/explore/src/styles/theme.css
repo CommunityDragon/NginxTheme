@@ -1,0 +1,57 @@
+/* a theme switch lands at once everywhere (core and the settings sheet set this for two frames) */
+.notr *,.notr *::before,.notr *::after{transition:none!important}
+
+/* ==== settings effects ==== */
+.p-noart .hero-bg{display:none}
+.p-noart .hero:not(.home):not(.soon){height:236px}
+.p-noart .hero.home{height:440px}
+html.p-noart:not(.dark) #nav#nav:not(.solid){color:var(--fg)}
+html.p-noart:not(.dark) #nav#nav:not(.solid) .logo .w{display:none}
+html.p-noart:not(.dark) #nav#nav:not(.solid) .logo .c{display:block}
+
+/* ==== light mode: soft grey page, white raised surfaces ==== */
+html:not(.dark) .si.on{background:#fff;box-shadow: var(--edge),0 1px 2px rgba(0,0,0,.06)}
+html:not(.dark) .filter.lg{background:#fff;box-shadow:var(--edge)}
+html:not(.dark) .filter:focus-within{box-shadow: var(--edge),0 0 0 2px var(--accent),0 0 0 5px var(--accent-soft)}
+html:not(.dark) .seg2{background:var(--surface)}
+html:not(.dark):not(.gv) .seg2 [data-view=list],html:not(.dark).gv .seg2 [data-view=grid]{box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06)}
+html:not(.dark) .crumbs .patch{background:#fff;box-shadow:var(--edge)}
+html:not(.dark) .crumbs .patch:hover{background:var(--glass-in)}
+html:not(.dark) .btn:not(.primary){background:#fff;box-shadow:var(--edge)}
+html:not(.dark) .btn:not(.primary):hover{background:var(--glass-in)}
+html:not(.dark) #nav .mini-search{background:#fff;box-shadow:var(--edge)}
+html:not(.dark) footer.site{background:#e9e9e9;box-shadow:inset 0 1px 0 rgba(0,0,0,.06)}
+/* the art keeps its dark look, then eases into the light page */
+html.js:not(.dark):not(.p-noart) .hero{--bg:#000;--fg:#ededed;--muted:#a1a1a1;--faint:#585858;--surface:#141414;--surface-2:#1e1e1e;--hover:rgba(255,255,255,.055);--hover-2:rgba(255,255,255,.09);--accent:#9a9cff;--accent-soft:rgba(154,156,255,.13);--edge:0 0 0 1px rgba(255,255,255,.07);--lg:rgba(24,24,24,.5);--lg-h:rgba(34,34,34,.6);--lgshadow:inset 0 0 0 1px rgba(255,255,255,.08);color:var(--fg);color-scheme:dark}
+html.js:not(.dark):not(.p-noart) .hero-bg{background-color:var(--bg)}
+html.js:not(.dark):not(.p-noart) .hero .brand .w{display:block}
+html.js:not(.dark):not(.p-noart) .hero.home .brand img{display:none}
+html.js:not(.dark):not(.p-noart) .hero .brand .c{display:none}
+html.js:not(.dark):not(.p-noart) .hero .btn:not(.primary){background:var(--hover-2);box-shadow:var(--edge)}
+/* the light page is a sheet over the dark art. seam: straight on home, rounded on subpages */
+html.js:not(.dark):not(.p-noart) #page{position:relative;z-index:2;--st:-90px}
+html.js:not(.dark):not(.p-noart) .hero-row{z-index:3}
+html.js:not(.dark):not(.p-noart) #page::before{content:"";position:absolute;inset:var(--st) 0 0;z-index:-1;background:var(--bg)}
+html.js:not(.dark):not(.p-noart):not(.pt-home) #page::before{border-radius:26px 26px 0 0;box-shadow: 0 -1px 0 rgba(255,255,255,.14),0 -24px 48px -12px rgba(0,0,0,.55)}
+@media (min-width: 861px){
+  /* the sheet needs this room under the hero; dark keeps the same geometry so switching theme moves nothing */
+  html.js:not(.p-noart) .hero:not(.home):not(.soon) .hero-row{padding-bottom:110px}
+  html.js:not(.p-noart).pt-dir .layout{margin-top:-62px}
+}
+html.js:not(.dark):not(.p-noart).pt-home #page{--st:22px}
+html.js:not(.dark):not(.p-noart).pt-game #page{--st:-30px}
+/* 404: the whole page stays dark, only the footer is light */
+html.js:not(.dark):not(.p-noart).pt-nf body{background:#000}
+/* search: a white control floating on the art */
+html.js:not(.dark):not(.p-noart) .hero .search.lg{--fg:#181818;--muted:#5e5e5e;--surface:#ececec;color:var(--muted);background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow: 0 0 0 1px rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.25),0 12px 32px -10px rgba(0,0,0,.6)}
+html.js:not(.dark):not(.p-noart) .hero .search.lg:hover{background:#fff;box-shadow: 0 0 0 1px #fff,0 0 0 4px rgba(255,255,255,.18),0 12px 32px -10px rgba(0,0,0,.6)}
+@media (max-width: 860px){
+  html.js:not(.dark):not(.p-noart) #page{--st:10px}
+  html.js:not(.dark):not(.p-noart) .hero:not(.home):not(.soon) .hero-bg{bottom:-20px}
+  /* room for the light sheet; dark keeps it so switching theme moves nothing */
+  html.js:not(.p-noart) .layout{margin-top:34px}
+  html.js:not(.p-noart):is(.pt-home,.pt-game) .layout{margin-top:0}
+  html.js:not(.dark):not(.p-noart):is(.pt-home,.pt-game,.pt-nf) #page{--st:-12px}
+  html.js:not(.dark):not(.p-noart):not(.pt-home) #page::before{border-radius:22px 22px 0 0}
+}
+

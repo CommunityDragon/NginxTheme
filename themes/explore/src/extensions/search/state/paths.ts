@@ -7,6 +7,7 @@ export const normPrefix = (patch: string, p: string) => {
   if (s === patch || s.startsWith(`${patch}/`)) s = s.slice(patch.length + 1);
   return s && !s.endsWith("/") ? `${s}/` : s;
 };
+// same as lib/rows dec (kept: sharing it would add a chunk)
 export const dec = (s: string) => {
   try {
     return decodeURIComponent(s);
