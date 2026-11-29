@@ -227,6 +227,7 @@ export function metaModule(ms: Manifests) {
       h: [...m.activate, ...(m.prefetch || [])]
         .filter((c) => c.hook)
         .map((c) => c.hook),
+      ...(m.contributes?.game ? { g: 1 } : {}),
     };
   return `export default ${S(o)};`;
 }

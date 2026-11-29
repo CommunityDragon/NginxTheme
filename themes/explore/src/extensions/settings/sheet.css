@@ -33,6 +33,7 @@ html:not(.dark) .seg2{background:var(--surface)}
 .sext{margin-top:26px}
 .sext h3{margin:0;font-size:14.5px;font-weight:700;letter-spacing:-.01em}
 .sext>.sd{color:var(--muted);font-size:12.5px;line-height:1.4;margin:3px 0 4px}
+.sext h4{margin:20px 0 0;font-size:13.5px;font-weight:650}
 .snext{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--glass-pop);box-shadow:var(--edge);font-size:12.5px}
 .snext span{flex:1}
 /* the whole row of a switch is its label */

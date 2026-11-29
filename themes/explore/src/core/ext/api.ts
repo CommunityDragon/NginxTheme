@@ -186,6 +186,8 @@ export interface ExtInfo {
   required: boolean;
   /** has deactivate(): turning it off applies at once */
   live: boolean;
+  /** a game (contributes.game): Settings lists them apart */
+  game: boolean;
 }
 
 export interface Ctx {

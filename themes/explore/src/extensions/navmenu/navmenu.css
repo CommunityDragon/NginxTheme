@@ -61,7 +61,9 @@
   .mgm,.mlk,.mpg,.mpn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .mgm>*{display:flex;align-items:center;gap:10px;min-height:73px;padding:10px;border-radius:14px;background:var(--surface);font-weight:600;font-size:14px}
   /* an odd last tile takes the whole row instead of leaving a hole */
-  :is(.mgm,.mlk,.mpn)>:last-child:nth-child(odd){grid-column:1/-1}
+  :is(.mlk,.mpn)>:last-child:nth-child(odd){grid-column:1/-1}
+  /* the games count only those shown: one the user turned off is display:none (main.css) */
+  .mgm>:nth-last-child(1 of :not(.x-__game__ [href^="/__game__/"])):nth-child(odd of :not(.x-__game__ [href^="/__game__/"])){grid-column:1/-1}
   .mgm .gi{width:32px;height:32px}
   /* the current game: tinted with its colour (boot's --g), a hairline of it round the tile; a ring in
      the text colour read as keyboard focus, which keeps :focus-visible's accent outline to itself */

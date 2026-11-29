@@ -95,6 +95,8 @@ declare module "virtual:cd-ext-meta" {
       c: import("./core/ext/api").Listed;
       /** hooks that activate it */
       h: string[];
+      /** a game (contributes.game) */
+      g?: 1;
     }
   >;
   export default meta;

@@ -60,20 +60,21 @@ export default async function mount(ctx: Ctx) {
     k === "bins" ? "bins" : k === "hashed" ? "hashes" : `h_${k}`;
 
   // ---- side index
-  const games = [
-    ...d.querySelectorAll<HTMLAnchorElement>("#gpop a[data-g]"),
-  ].map((a) => {
-    const img = a.querySelector("img")?.getAttribute("src") || "";
-    const name = a.querySelector(".tx>span")?.textContent || "";
-    const soon = a.querySelector('[data-i="games.soon"]');
-    return (
-      <a class="si" href={a.getAttribute("href") || "/"}>
-        <img loading="lazy" class="gi sm" src={img} alt="" />
-        <span class="t">{name}</span>
-        {soon ? <small>{t("soon")}</small> : null}
-      </a>
-    );
-  });
+  // the picker's games, less those the user turned off (CD.xo)
+  const games = [...d.querySelectorAll<HTMLAnchorElement>("#gpop a[data-g]")]
+    .filter((a) => !CD.xo[a.dataset.g || ""])
+    .map((a) => {
+      const img = a.querySelector("img")?.getAttribute("src") || "";
+      const name = a.querySelector(".tx>span")?.textContent || "";
+      const soon = a.querySelector('[data-i="games.soon"]');
+      return (
+        <a class="si" href={a.getAttribute("href") || "/"}>
+          <img loading="lazy" class="gi sm" src={img} alt="" />
+          <span class="t">{name}</span>
+          {soon ? <small>{t("soon")}</small> : null}
+        </a>
+      );
+    });
   const side = vx("div");
   render(
     <>

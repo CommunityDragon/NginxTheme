@@ -6,7 +6,7 @@
 import "@preact/signals";
 import { render } from "preact";
 import { useState } from "preact/hooks";
-import type { Ctx } from "../../core/ext/api";
+import type { Ctx, ExtInfo } from "../../core/ext/api";
 import { t } from "../../core/i18n";
 import "./sheet.css";
 
@@ -134,22 +134,35 @@ function Exts({ ctx }: { ctx: Ctx }) {
     .sort((a, b) => a.name.localeCompare(b.name, ctx.CD.lang));
   // switched on or off for the next page (not live): the page still runs it as it loaded
   const next = l.some((x) => x.want !== x.on);
+  const gs = l.filter((x) => x.game);
+  // the games' description, when they share one, shows once under their heading
+  const gd = gs.every((x) => x.description === gs[0].description)
+    ? gs[0]?.description
+    : "";
+  const sw = (x: ExtInfo, d?: string) => (
+    <Row l={x.name} d={d} sw>
+      <button
+        type="button"
+        class="sw"
+        role="switch"
+        aria-checked={x.want}
+        aria-label={x.name}
+        onClick={() => ctx.extensions.set(x.id, !x.want)}
+      />
+    </Row>
+  );
   return (
     <section class="sext" aria-labelledby="sextT">
       <h3 id="sextT">{t("settings.extensions")}</h3>
       <p class="sd">{t("settings.extensionsDesc")}</p>
-      {l.map((x) => (
-        <Row l={x.name} d={x.description} sw>
-          <button
-            type="button"
-            class="sw"
-            role="switch"
-            aria-checked={x.want}
-            aria-label={x.name}
-            onClick={() => ctx.extensions.set(x.id, !x.want)}
-          />
-        </Row>
-      ))}
+      {l.filter((x) => !x.game).map((x) => sw(x, x.description))}
+      {gs.length > 0 && (
+        <>
+          <h4>{t("games.label")}</h4>
+          {gd && <p class="sd">{gd}</p>}
+          {gs.map((x) => sw(x, gd ? undefined : x.description))}
+        </>
+      )}
       {next && (
         <div class="snext" role="status">
           <span>{t("settings.extNext")}</span>

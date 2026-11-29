@@ -106,6 +106,7 @@ function list(): ExtInfo[] {
       want: m.q || (u[id] == null ? m.d : u[id] === 1),
       required: m.q,
       live: !!on.get(id)?.m.deactivate,
+      game: !!m.g,
     };
   });
 }
