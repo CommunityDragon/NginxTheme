@@ -1,19 +1,6 @@
 {
-  "include": ["src", "scripts"],
-  "exclude": ["src/lib/search/bench"],
-  "compilerOptions": {
-    "lib": ["DOM", "DOM.Iterable", "ES2022"],
-    "types": ["node", "vite/client"],
-    "target": "es2022",
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "jsx": "react-jsx",
-    "jsxImportSource": "preact",
-    "verbatimModuleSyntax": true,
-    "noEmit": true,
-    "resolveJsonModule": true,
-    "allowImportingTsExtensions": true,
-    "skipLibCheck": true,
-    "strict": true
-  }
+  "extends": "../../tsconfig.base.json",
+  "include": ["vite.config.ts", "scripts/**/*.ts", "src/types.d.ts"],
+  // DOM and src/types.d.ts: the extension compiler reads src/core/ext, whose types name DOM ones
+  "compilerOptions": { "lib": ["ES2023", "DOM"], "types": ["node"] }
 }

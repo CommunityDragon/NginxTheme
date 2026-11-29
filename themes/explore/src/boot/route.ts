@@ -61,6 +61,7 @@ if ((window as { CD404?: number }).CD404) {
   // document.write: that would open a new document and cancel the redirect.
   rd = GR.test(q);
   if (rd) {
+    // biome-ignore lint/style/noRestrictedGlobals: window.stop(), as said above
     stop();
     location.replace(`/${q}/`);
   }

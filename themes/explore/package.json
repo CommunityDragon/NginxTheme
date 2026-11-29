@@ -7,7 +7,7 @@
     "dev": "node scripts/dev.ts",
     "size": "node scripts/size.ts",
     "i18n:check": "node scripts/i18n-check.ts",
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p src && tsc -p src/workers",
     "lint": "biome check",
     "lint:fix": "biome check --write"
   },

@@ -1,62 +1,19 @@
 {
   "$schema": "../../node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": {
-    "enabled": true,
-    "clientKind": "git",
-    "useIgnoreFile": true,
-    "root": "../.."
-  },
-  "files": {
-    "includes": ["**", "!dist", "!assets", "!**/*.html"]
-  },
-  "formatter": {
-    "enabled": true,
-    "includes": ["**/*.ts", "**/*.css"],
-    "indentStyle": "space",
-    "indentWidth": 2,
-    "lineWidth": 100
-  },
-  "assist": {
-    "enabled": false
-  },
+  "root": false,
+  "extends": "//",
   "linter": {
-    "enabled": true,
     "rules": {
-      "preset": "recommended",
       "suspicious": {
         "noAssignInExpressions": "off",
         "useIterableCallbackReturn": "off"
       },
       "complexity": {
-        "noCommaOperator": "off",
-        "noImportantStyles": "off"
+        "noCommaOperator": "off"
       },
       "style": {
         "useTemplate": "off",
-        "noDescendingSpecificity": "off",
-        "noNonNullAssertion": "off",
-        "noRestrictedGlobals": {
-          "level": "error",
-          "options": {
-            "deniedGlobals": {
-              "name": "declare a local",
-              "status": "declare a local",
-              "open": "declare a local",
-              "close": "declare a local",
-              "event": "declare a local",
-              "length": "declare a local",
-              "top": "declare a local",
-              "parent": "declare a local",
-              "origin": "declare a local",
-              "find": "declare a local",
-              "print": "declare a local",
-              "scroll": "declare a local",
-              "stop": "declare a local",
-              "focus": "declare a local",
-              "blur": "declare a local"
-            }
-          }
-        }
+        "noNonNullAssertion": "off"
       },
       "correctness": {
         "useParseIntRadix": "off"
@@ -64,23 +21,6 @@
       "performance": {
         "noBarrelFile": "error"
       }
-    }
-  },
-  "javascript": {
-    "formatter": {
-      "quoteStyle": "single",
-      "semicolons": "asNeeded",
-      "arrowParentheses": "asNeeded",
-      "trailingCommas": "all",
-      "bracketSpacing": true
-    }
-  },
-  "css": {
-    "formatter": {
-      "enabled": true
-    },
-    "linter": {
-      "enabled": true
     }
   },
   "overrides": [

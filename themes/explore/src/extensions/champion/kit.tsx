@@ -158,11 +158,12 @@ export const plain = () => `${location.pathname}?view=files`;
 const base = (u: string) => decodeURIComponent(u.split("/").pop() || u);
 
 export class HttpErr extends Error {
-  constructor(
-    public u: string,
-    public s: number,
-  ) {
+  declare u: string;
+  declare s: number;
+  constructor(u: string, s: number) {
     super(`${s} ${u}`);
+    this.u = u;
+    this.s = s;
   }
 }
 async function getJSON<T>(u: string): Promise<T> {
