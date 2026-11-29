@@ -8,6 +8,14 @@ export {};
 
 declare const __I18N__: Record<string, string>; // lang -> dictionary file hash
 declare const __IMG__: Record<string, string>;
+/** scripts/ext.ts bootDefine(): extensions off by default (d) and required (q), the <html> classes
+ *  (r) and views (v) that belong to one */
+declare const __EXT__: {
+  d: string[];
+  q: string[];
+  r: Record<string, string>;
+  v: Record<string, string>;
+};
 
 const d = document;
 const h = d.documentElement;
@@ -43,7 +51,7 @@ const seg = P.split("/")
   });
 const Q = new URLSearchParams(location.search);
 const q = Q.get("game") || "";
-// special views on a folder URL (?view=cdn, ?bin=ahri.bin); the island for it is chosen in core/route.ts
+// special views on a folder URL (?view=cdn, ?bin=ahri.bin); the extension for it is chosen in core/route.ts
 const bin = Q.get("bin") || "";
 let vw = (Q.get("view") || (bin ? "bin" : "")).replace(/\W/g, "");
 // hero art position per game (art-<game>): every page under /val/, /tft/, /2xko/ and /lor/ (and a
@@ -70,10 +78,9 @@ const COLOR: Record<string, string> = {
   "2xko": "#c6f35e",
   lor: "#e0ae4f",
 };
-// "soon" (a coming-soon page for an announced game) is set by no URL now that LoR is live
 let pt = "dir" as PageType;
 const g = gr || "lol";
-// path views: League folders that open as a view (core/route.ts loads its island), decided here so
+// path views: League folders that open as a view (core/route.ts loads its extension), decided here so
 // html.vw-* hides the listing from the first paint. ?view=files is a view's plain listing.
 if (!vw && r0 === "lol" && CH.test(ps[0] || "")) {
   const f = `${ps.slice(1).join("/")}/`;
@@ -88,6 +95,19 @@ if (!vw && r0 === "lol" && CH.test(ps[0] || "")) {
         : "";
 }
 if (vw === "files") vw = "";
+// extensions that are off for this page (CD.xo): the user's switches (Settings, cd.ext {"<id>":0|1})
+// over the defaults; a required one never is. A view whose extension is off is the plain listing,
+// and the classes that reserve an off one's space (cls, below) are never set.
+const xo: Record<string, 1> = {};
+{
+  let u: Record<string, number> = {};
+  try {
+    u = JSON.parse(get("cd.ext") || "{}") || {};
+  } catch {}
+  for (const x of __EXT__.d) if (u[x] !== 1) xo[x] = 1;
+  for (const x in u) if (u[x] === 0 && !__EXT__.q.includes(x)) xo[x] = 1;
+}
+if (xo[__EXT__.v[vw]]) vw = "";
 // a tool view (?view=cdn, ?view=docs, ?bin=) is a "dir" page wherever it is opened.
 // 404.html (nginx error_page, served at the missing URL) sets window.CD404 before this runs.
 let rd = false;
@@ -130,7 +150,7 @@ let prefs: {
 try {
   prefs = JSON.parse(get("cd.prefs") || "{}") || {};
 } catch {}
-// ?view=grid|list is a display mode of the plain listing, not a view: html.gv (grid island).
+// ?view=grid|list is a display mode of the plain listing, not a view: html.gv (grid extension).
 // No param and no saved pref ("auto"): CD.e() picks grid for all-image folders and skin folders.
 const gm =
   vw === "grid" || vw === "list"
@@ -156,16 +176,18 @@ if (
 // a game's root (/lol/, /tft/, /val/): the landing block lists every version, so the plain
 // listing is hidden
 if (pt === "game" && !ps[0]) cls.push("lroot");
-// details panel column (filled by the details island); the panel button / x toggles cd.prefs.nodet
+// details panel column (filled by the details extension); the panel button / x toggles cd.prefs.nodet
 if (pt === "dir" && !vw && !prefs.nodet) cls.push("dp");
 // a shared #f= link opens the phone sheet; its spacer under the list (main.css .fsel) is there from
-// the first paint, so selecting the file later moves nothing. The details island drops the class
+// the first paint, so selecting the file later moves nothing. The details extension drops the class
 if (pt === "dir" && !vw && /^#f=./.test(location.hash)) cls.push("fsel");
 if (dark) cls.push("dark");
 if (prefs.compact) cls.push("p-compact");
 if (prefs.noart) cls.push("p-noart");
 if (Date.now() - Number(get("cd.notice") || 0) < 14 * 864e5) cls.push("nn");
-h.className = cls.join(" ");
+// x-<id>: an extension is off (CSS hides what would open it)
+for (const x in xo) cls.push(`x-${x}`);
+h.className = cls.filter((c) => !xo[__EXT__.r[c]]).join(" ");
 h.style.setProperty("--g", COLOR[g]);
 // iPhone Safari 26+, in the browser: main.css (html.edge) keeps the window's scroll native and
 // lays the nav out so its blur reaches behind the status bar (#nx, #no, #nw).
@@ -185,12 +207,7 @@ h.style.setProperty("--g", COLOR[g]);
 }
 
 // the hero <img> gets its src from CD.h() in <body>; start the download now, from <head>
-const art =
-  rd || prefs.noart
-    ? ""
-    : pt === "soon" || gr
-      ? __IMG__[`art-${g}`]
-      : __IMG__.hero;
+const art = rd || prefs.noart ? "" : gr ? __IMG__[`art-${g}`] : __IMG__.hero;
 if (art) {
   const l = d.createElement("link");
   l.rel = "preload";
@@ -259,7 +276,7 @@ let cw = 0;
 let ro: ResizeObserver | undefined;
 // a file name: a long one is cut in the middle of the stem. The head gives way (its ellipsis); the
 // stem's last characters (a closing number, else 6) and the extension stay, so foo_v1.png and
-// foo_v2.png, foo.bin and foo.bin.json still differ. The vlist island names its rows with it too.
+// foo_v2.png, foo.bin and foo.bin.json still differ. The vlist extension names its rows with it too.
 const nm = (a: HTMLElement, n: string) => {
   const x = n.lastIndexOf(".");
   if (x < 1) {
@@ -285,7 +302,7 @@ const nm = (a: HTMLElement, n: string) => {
 };
 // listing rows, formatted in order while nginx streams them (lo, started by CD.c) and the rest by
 // CD.e: ek rows done, dirs and image files among them. A folder over 3000 rows is windowed by the
-// vlist island, which formats its rows itself; only its first 3000 are done here.
+// vlist extension, which formats its rows itself; only its first 3000 are done here.
 let ek = 0;
 let dirs = 0;
 let imgs = 0;
@@ -337,6 +354,7 @@ const CD: CDGlobal = {
   gr,
   r: r0,
   vw,
+  xo,
   lang,
   seg,
   n: 0,
@@ -353,9 +371,9 @@ const CD: CDGlobal = {
   hk() {
     const hero = $("hero");
     hero.classList.toggle("home", pt !== "dir");
-    if (pt === "soon" || pt === "nf") hero.classList.add("soon");
+    if (pt === "nf") hero.classList.add("soon");
     if (pt === "nf") hero.classList.add("nf");
-    if (pt === "soon" || gr) {
+    if (gr) {
       hero.classList.add("gart");
       hero.style.setProperty("--ap", ART[g]);
     }
@@ -375,19 +393,18 @@ const CD: CDGlobal = {
         if (im.complete && im.naturalWidth) ok();
       }
       const h1 = $("heroH1");
-      if (pt === "game" || pt === "soon") {
+      if (pt === "game") {
         h1.textContent = t(`games.${g}`, h1.dataset[g] || "");
       }
       const p = $("heroP");
-      const pk =
-        pt === "home" ? "hub" : pt === "game" || pt === "soon" ? g : "";
+      const pk = pt === "home" ? "hub" : pt === "game" ? g : "";
       p.textContent = pk ? t(`hero.${pk}`, p.dataset[pk] || "") : "";
       if (pt === "nf") {
         const nfa = $("nfacts").dataset;
         h1.textContent = t("nf.title", nfa.title || "");
         p.textContent = t("nf.text", nfa.text || "");
         // the address (parent folder kept, the rest marked) and the search button's label are final
-        // at first paint; the nf island only moves the mark once its HEAD probe finds a closer folder.
+        // at first paint; the nf extension only moves the mark once its HEAD probe finds a closer folder.
         // A narrow box folds it after a "/" (the <wbr>s), not inside a folder's name
         const n = Math.max(seg.length - 1, 0);
         const wb = (s: string) => esc(s).replace(/\//g, "/<wbr>");
@@ -428,8 +445,7 @@ const CD: CDGlobal = {
       hs.innerHTML =
         pt === "home" || (pt === "game" && !gr && !ps[0]) ? lol : inS;
     if (ms)
-      ms.innerHTML =
-        pt === "home" || pt === "soon" ? esc(t("search.label", "Search")) : inS;
+      ms.innerHTML = pt === "home" ? esc(t("search.label", "Search")) : inS;
     // the shortcut hint: the Command key on Apple keyboards, else Ctrl in this language (Strg K)
     const kk = /Mac|iP/.test(navigator.platform)
       ? "⌘K"
@@ -510,12 +526,12 @@ const CD: CDGlobal = {
       return cut();
     };
     // fully folded and still cut (the two actions beside it: a 280px phone, or the BIN viewer in the
-    // column beside the details card), the actions go under the crumbs (main.css .wr), which fold
+    // column beside the details card), the actions go under the crumbs (main.css .wrapped), which fold
     // again for the row they now have to themselves: the folder or file it is on reads whole
     const bar = nav.parentElement as HTMLElement;
-    bar.classList.remove("wr");
+    bar.classList.remove("wrapped");
     if (fold()) {
-      bar.classList.add("wr");
+      bar.classList.add("wrapped");
       fold();
     }
     cw = nav.clientWidth;
@@ -620,7 +636,7 @@ const CD: CDGlobal = {
         : p[0] || "";
     }
     // column heads (nginx: label = ascending, arrow = descending; labels shown through CSS --t-*).
-    // The active column is marked and its label flips the order (the sort island sorts in place).
+    // The active column is marked and its label flips the order (the sort extension sorts in place).
     const so = Q.get("O") === "D";
     d.querySelectorAll<HTMLElement>("#list th").forEach((th, i) => {
       const [a, b] = th.querySelectorAll("a");
@@ -656,8 +672,6 @@ if (lang !== "en" && !rd) {
     `<script src="${u}${f}${__I18N__[lang]}.js"></script>`;
   d.write(
     s("") +
-      (pt === "nf" || (pt !== "home" && pt !== "soon" && !cls.includes("nn"))
-        ? s("n.")
-        : ""),
+      (pt === "nf" || (pt !== "home" && !cls.includes("nn")) ? s("n.") : ""),
   );
 }

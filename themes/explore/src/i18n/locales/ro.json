@@ -7,10 +7,7 @@
     "val": "Toate fișierele din clientul VALORANT, dezarhivate și accesibile prin link.",
     "2xko": "Toate fișierele din clientul 2XKO, dezarhivate și accesibile prin link.",
     "lor": "Toate fișierele din clientul Legends of Runeterra, dezarhivate și accesibile prin link.",
-    "follow": "Urmărește-ne pe GitHub",
-    "discord": "Intră pe Discord",
-    "until": "Până atunci:",
-    "tftOld": "Fișierele TFT din clientul League"
+    "discord": "Intră pe Discord"
   },
   "navbar": {
     "home": "Acasă",
@@ -100,7 +97,11 @@
     "artDesc": "Afișează ilustrația din spatele antetului.",
     "close": "Închide setările",
     "reset": "Revino la valorile implicite",
-    "reload": "Pagina se reîncarcă pentru a schimba limba."
+    "reload": "Pagina se reîncarcă pentru a schimba limba.",
+    "extensions": "Extensii",
+    "extensionsDesc": "Părți ale site-ului pe care le poți dezactiva. Majoritatea se aplică de la pagina următoare.",
+    "extNext": "Unele modificări se aplică de la pagina următoare.",
+    "reloadNow": "Reîncarcă"
   },
   "games": {
     "lol": "League of Legends",
@@ -560,7 +561,6 @@
     "inPbe": "{g} (PBE)",
     "inPatch": "{g} (patch {v})",
     "dHome": "Fiecare fișier din fiecare patch League of Legends, Teamfight Tactics, VALORANT, 2XKO și Legends of Runeterra, extras din clienții jocurilor, convertit în formate deschise și accesibil prin link.",
-    "dSoon": "Fișierele {g} vin pe CommunityDragon, cu aceleași foldere și linkuri ca League of Legends.",
     "dRoot": "Fiecare fișier {g} din fiecare patch, extras din clientul jocului, convertit în formate deschise și accesibil prin link. Răsfoiește cel mai recent patch, PBE sau orice patch anterior.",
     "dGame": "Fiecare fișier din {game}, extras din clientul jocului, convertit în formate deschise și accesibil prin link.",
     "dDir": {

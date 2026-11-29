@@ -1,24 +1,24 @@
-// Route table. Page type (home | game | soon | dir) is decided by the inline boot script before
-// first paint (window.CD.pt); this file maps a URL to the *view island* that should render on top
+// Route table. Page type (home | game | dir) is decided by the inline boot script before
+// first paint (window.CD.pt); this file maps a URL to the *view* whose extension renders on top
 // of, or instead of, the plain listing. Views are always folder URLs (nginx serves files raw, the
 // theme only wraps directory listings), selected by a query parameter or by the folder path.
 //
-//   URL                                                          view       island folder
-//   /lol/latest/game/assets/characters/ahri/?bin=ahri.bin        bin        src/islands/bin
-//   /lol/latest/?view=cdn , /lol/?view=docs                      cdn, docs  src/islands/cdn, docs
+//   URL                                                          view       extension
+//   /lol/latest/game/assets/characters/ahri/?bin=ahri.bin        bin        src/extensions/bin
+//   /lol/latest/?view=cdn , /lol/?view=docs                      cdn, docs  src/extensions/cdn, docs
 //   /lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/champions/  champion
 //   /lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/perks.json lives in .../v1/; ?view=runes
 //   /lol/latest/game/assets/loadouts/summoneremblems/            emblem
 //   /lol/latest/plugins/rcp-fe-lol-static-assets/global/default/ranked-emblem/ emblem
 //   /lol/latest/cdragon/tft/ (or ?view=tftplan anywhere)         tftplan
 //
-// An island registers for a view by exporting `view: "<name>"` from its meta.ts (see islands.ts).
+// An extension renders a view by activating on it: `activate: [{ view: "<name>" }]` in its manifest.ts.
 // The path views are matched in boot.ts (CD.vw), with the query views, before the first paint.
 // ?view=grid / ?view=list are not views: boot.ts turns them into the html.gv display mode of the
-// plain listing (CD.vw stays ""), rendered by src/islands/grid; ?view=files is a path view's plain
+// plain listing (CD.vw stays ""), rendered by src/extensions/grid; ?view=files is a path view's plain
 // listing (CD.vw "").
 
-export const PATCH = /^(latest|pbe|\d+(?:\.\d+)+)$/;
+const PATCH = /^(latest|pbe|\d+(?:\.\d+)+)$/;
 
 export interface Route {
   /** "lol/latest", "lol/16.23", "val/latest", "tft/18.7.0"; "" outside a patch */
@@ -27,7 +27,7 @@ export interface Route {
   home: string;
   /** folder inside the patch, "" or ending in "/" */
   prefix: string;
-  /** view island to load, "" for the plain listing */
+  /** the view (an extension activates on it), "" for the plain listing */
   view: string;
 }
 

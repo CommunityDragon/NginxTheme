@@ -7,10 +7,7 @@
     "val": "Jede Datei aus dem VALORANT-Client – entpackt und verlinkbar.",
     "2xko": "Jede Datei aus dem 2XKO-Client – entpackt und verlinkbar.",
     "lor": "Jede Datei aus dem Legends-of-Runeterra-Client – entpackt und verlinkbar.",
-    "follow": "Auf GitHub folgen",
-    "discord": "Discord beitreten",
-    "until": "Bis dahin:",
-    "tftOld": "TFT-Dateien aus dem League-Client"
+    "discord": "Discord beitreten"
   },
   "navbar": {
     "home": "Startseite",
@@ -100,7 +97,11 @@
     "artDesc": "Das Artwork hinter dem Header anzeigen.",
     "close": "Einstellungen schließen",
     "reset": "Auf Standard zurücksetzen",
-    "reload": "Die Seite wird neu geladen, um die Sprache zu wechseln."
+    "reload": "Die Seite wird neu geladen, um die Sprache zu wechseln.",
+    "extensions": "Erweiterungen",
+    "extensionsDesc": "Teile der Seite, die du abschalten kannst. Die meisten wirken ab der nächsten Seite.",
+    "extNext": "Einige Änderungen wirken erst auf der nächsten Seite.",
+    "reloadNow": "Neu laden"
   },
   "games": {
     "lol": "League of Legends",
@@ -545,7 +546,6 @@
     "inPbe": "{g} (PBE)",
     "inPatch": "{g} (Patch {v})",
     "dHome": "Jede Datei aus jedem Patch von League of Legends, Teamfight Tactics, VALORANT, 2XKO und Legends of Runeterra, entpackt aus den Spielclients, in offene Formate konvertiert und verlinkbar.",
-    "dSoon": "{g}-Dateien kommen zu CommunityDragon, mit denselben Ordnern und Links wie bei League of Legends.",
     "dRoot": "Jede {g}-Datei aus jedem Patch, entpackt aus dem Spielclient, in offene Formate konvertiert und verlinkbar. Sieh dir den aktuellen Patch, PBE oder jeden früheren Patch an.",
     "dGame": "Jede Datei in {game}, entpackt aus dem Spielclient, in offene Formate konvertiert und verlinkbar.",
     "dDir": {

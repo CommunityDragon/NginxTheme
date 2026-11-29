@@ -7,6 +7,16 @@ import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { minify } from "terser";
 import { type Plugin, transformWithEsbuild } from "vite";
+import {
+  bootDefine,
+  coreModule,
+  EXT_IDS,
+  extDir,
+  infoModule,
+  type Manifests,
+  metaModule,
+  readManifests,
+} from "./ext";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const SRC = join(root, "src");
@@ -14,17 +24,21 @@ const IMG_DIR = join(SRC, "assets/img");
 const LOCALES = join(SRC, "i18n/locales");
 const LANG_CSS = join(SRC, "i18n/lang.css");
 const BASE = "/.theme/";
-/** namespaces the game-data view islands load themselves (champion/kit.tsx words(), through a
+/** namespaces the game-data view extensions load themselves (champion/kit.tsx words(), through a
  *  `<locale>.json?words` import that load() below trims to them), so they stay out of the blocking
  *  dictionaries and the shared English chunk */
 const WORDS = ["champion", "runes", "emblem", "tftplan"];
 const LAZY = new RegExp(`^(${WORDS.join("|")})\\.`);
 /** in the shell, but only seen once a menu is open: these ship in the lazy file, and boot/i18n.ts
- *  hides them (class xl) until core/islands.ts has merged it, so English never flashes */
+ *  hides them (class xl) until core/ext/host.ts has merged it, so English never flashes */
 const SHELL_LAZY = /^navbar\.(projectsMenu|linksMenu)\.\w+\.description$/;
-/** namespaces only lazily loaded code reads (besides src/islands/<name>/): the search palette
- *  (src/search) and the translated tab titles (src/core/seo.ts) */
-const LAZY_NS = ["palette", "seo"];
+/** namespaces only lazily loaded code reads (besides src/extensions/<id>/): the search palette
+ *  (src/extensions/search), the translated tab titles (src/core/seo.ts) and the extensions' own
+ *  names and descriptions (ext.<id>.name, .description: the settings list, core/ext/runtime.ts) */
+const LAZY_NS = ["palette", "seo", "ext"];
+/** an extension's strings core shows itself, before (or instead of) loading it: the stand-in
+ *  field's name and the load-failure toast (core/ext/host.ts). They block like the shell's. */
+const CORE_EXT = /^[\w-]+\.(label|loadFail)$/;
 /** shell strings only some pages show: the donation notice (listing pages until it is hidden) and
  *  the 404 page. They block like the rest, but from a second file (<lang>.n.<hash>.js) that boot.ts
  *  writes only on pages that show them, so the dictionary every page blocks on stays small */
@@ -98,14 +112,27 @@ const squash = (html: string) =>
     .replace(/\n\s*/g, " ")
     .trim();
 
+const VIRTUAL = new Set([EN_ID, ...Object.values(EXT_IDS)]);
+
 export default function theme(): Plugin {
   let watch = false;
+  /** src/extensions/<id>/manifest.ts, read again at the start of every build (scripts/ext.ts) */
+  let ms: Manifests = new Map();
+  const watchManifests = (ctx: { addWatchFile(f: string): void }) => {
+    ctx.addWatchFile(extDir(SRC));
+    for (const id of ms.keys())
+      ctx.addWatchFile(join(extDir(SRC), id, "manifest.ts"));
+  };
   return {
     name: "cd-theme",
     config: (_c, env) => {
       watch = env.mode === "development";
     },
-    resolveId: (id) => (id === EN_ID ? `\0${EN_ID}` : null),
+    async buildStart() {
+      ms = await readManifests(SRC);
+      watchManifests(this);
+    },
+    resolveId: (id) => (VIRTUAL.has(id) ? `\0${id}` : null),
     // `vite build --watch` keeps a module's transform while its source is unchanged, so its
     // import.meta.glob would never see a language file added (or renamed) after the start. Each
     // glob's directory becomes a transform dependency: a file appearing or going there re-runs it.
@@ -133,9 +160,26 @@ export default function theme(): Plugin {
           Object.fromEntries(WORDS.filter((k) => k in o).map((k) => [k, o[k]])),
         );
       }
+      if (id === `\0${EXT_IDS.core}`) {
+        watchManifests(this);
+        this.addWatchFile(join(LOCALES, "en.json"));
+        const en = readLocale("en");
+        const fail: Record<string, string> = {};
+        for (const x of ms.keys())
+          if (en[`${x}.loadFail`]) fail[x] = en[`${x}.loadFail`];
+        return coreModule(ms, fail);
+      }
+      if (id === `\0${EXT_IDS.meta}`) {
+        watchManifests(this);
+        return metaModule(ms);
+      }
+      if (id === `\0${EXT_IDS.info}`) {
+        watchManifests(this);
+        return infoModule(ms);
+      }
       if (id !== `\0${EN_ID}`) return null;
       this.addWatchFile(join(LOCALES, "en.json"));
-      // palette.* (src/search) and seo.* (src/core/seo.ts) carry their English inline (CD.t)
+      // palette.* (src/extensions/search) and seo.* (src/core/seo.ts) carry their English inline (CD.t)
       const en = Object.fromEntries(
         Object.entries(readLocale("en")).filter(
           ([k]) => !/^(palette|seo)\./.test(k),
@@ -178,17 +222,19 @@ export default function theme(): Plugin {
       const i18n: Record<string, string> = {};
       const codes: Record<string, string> = {};
       const ncodes: Record<string, string> = {};
-      // A namespace named after an island (src/islands/<name>/) holds strings only that lazy island
-      // renders: they go into a second, lazy file (CD.X) that core/islands.ts merges into CD.L
-      // before mounting, so the blocking dictionary stays small as islands add strings. Keys the
-      // shell or boot script reference (data-i, data-ia, "key") stay blocking, except SHELL_LAZY.
-      const isl = new Set([...readdirSync(join(SRC, "islands")), ...LAZY_NS]);
+      // A namespace named after an extension (src/extensions/<id>/) holds strings only that lazy
+      // extension renders: they go into a second, lazy file (CD.X) that core/ext/host.ts merges into
+      // CD.L before activating one, so the blocking dictionary stays small as extensions add strings.
+      // Keys the shell or boot script reference (data-i, data-ia, "key") stay blocking, except
+      // SHELL_LAZY, and so do CORE_EXT.
+      const isl = new Set([...readdirSync(extDir(SRC)), ...LAZY_NS]);
       const shell = files
         .map((f) => readFileSync(join(SRC, f), "utf8"))
         .join("\n");
       const lazy = (k: string) =>
         SHELL_LAZY.test(k) ||
         (isl.has(k.split(".")[0]) &&
+          !CORE_EXT.test(k) &&
           !new RegExp(`[=:"']${k.replace(/\./g, "\\.")}(?![\\w.])`).test(
             shell,
           ));
@@ -280,6 +326,7 @@ export default function theme(): Plugin {
             __I18N__: JSON.stringify(i18n),
             __IMG__: JSON.stringify(bootImg),
             __DEV__: String(watch),
+            __EXT__: bootDefine(ms),
           },
         },
       );

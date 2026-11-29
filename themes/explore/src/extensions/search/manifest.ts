@@ -1,0 +1,17 @@
+import type { Manifest } from "../../core/ext/api";
+
+// the search palette: the search buttons (hero, nav, 404 page), "/" and Ctrl+K. Fetched when the
+// pointer reaches a search button and when a menu opens, so the first open is usually instant
+export default {
+  name: "Search",
+  description: "Searches every file of a patch by name.",
+  activate: [
+    { press: "[data-search]", run: "search.open" },
+    { focus: "[data-search]" },
+    { hook: "nav:open" },
+  ],
+  prefetch: [{ hover: "[data-search]" }],
+  contributes: {
+    commands: [{ id: "search.open", keys: ["/", "mod+k"], input: true }],
+  },
+} satisfies Manifest;

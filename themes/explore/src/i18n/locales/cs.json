@@ -7,10 +7,7 @@
     "val": "Každý soubor z klienta hry VALORANT – rozbalený a s vlastním odkazem.",
     "2xko": "Každý soubor z klienta hry 2XKO – rozbalený a s vlastním odkazem.",
     "lor": "Každý soubor z klienta hry Legends of Runeterra – rozbalený a s vlastním odkazem.",
-    "follow": "Sledovat na GitHubu",
-    "discord": "Přidej se na Discord",
-    "until": "Mezitím:",
-    "tftOld": "Soubory TFT z klienta League of Legends"
+    "discord": "Přidej se na Discord"
   },
   "navbar": {
     "home": "Domů",
@@ -100,7 +97,11 @@
     "artDesc": "Zobrazit ilustraci za záhlavím.",
     "close": "Zavřít nastavení",
     "reset": "Obnovit výchozí",
-    "reload": "Při změně jazyka se stránka znovu načte."
+    "reload": "Při změně jazyka se stránka znovu načte.",
+    "extensions": "Rozšíření",
+    "extensionsDesc": "Části webu, které můžete vypnout. Většina se projeví na další stránce.",
+    "extNext": "Některé změny se projeví na další stránce.",
+    "reloadNow": "Znovu načíst"
   },
   "games": {
     "lol": "League of Legends",
@@ -575,7 +576,6 @@
     "inPbe": "{g} (PBE)",
     "inPatch": "{g} (patch {v})",
     "dHome": "Všechny soubory ze všech patchů League of Legends, Teamfight Tactics, VALORANT, 2XKO a Legends of Runeterra, rozbalené z herních klientů, převedené do otevřených formátů a připravené ke sdílení odkazem.",
-    "dSoon": "Soubory {g} brzy přibudou na CommunityDragon, se stejnými složkami a odkazy jako League of Legends.",
     "dRoot": "Všechny soubory {g} ze všech patchů, rozbalené z herního klienta, převedené do otevřených formátů a připravené ke sdílení odkazem. Procházej nejnovější patch, PBE nebo kterýkoli starší patch.",
     "dGame": "Všechny soubory v {game}, rozbalené z herního klienta, převedené do otevřených formátů a připravené ke sdílení odkazem.",
     "dDir": {

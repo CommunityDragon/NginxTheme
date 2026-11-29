@@ -7,10 +7,7 @@
     "val": "Todos os arquivos do cliente do VALORANT, descompactados e com link direto.",
     "2xko": "Todos os arquivos do cliente do 2XKO, descompactados e com link direto.",
     "lor": "Todos os arquivos do cliente do Legends of Runeterra, descompactados e com link direto.",
-    "follow": "Seguir no GitHub",
-    "discord": "Entrar no Discord",
-    "until": "Até lá:",
-    "tftOld": "Arquivos do TFT no cliente do League"
+    "discord": "Entrar no Discord"
   },
   "navbar": {
     "home": "Início",
@@ -100,7 +97,11 @@
     "artDesc": "Mostrar a arte no fundo do cabeçalho.",
     "close": "Fechar configurações",
     "reset": "Restaurar padrões",
-    "reload": "A página é recarregada para trocar o idioma."
+    "reload": "A página é recarregada para trocar o idioma.",
+    "extensions": "Extensões",
+    "extensionsDesc": "Partes do site que você pode desativar. A maioria vale a partir da próxima página.",
+    "extNext": "Algumas mudanças valem a partir da próxima página.",
+    "reloadNow": "Recarregar"
   },
   "games": {
     "lol": "League of Legends",
@@ -164,7 +165,7 @@
     "fOldMeta": "Congelado desde o lançamento do {next} · ficou no ar por {n}",
     "fAdded": "Adicionado: {v}",
     "fAddedN": {
-      "one": "Patch antigo, exportado depois · data de lançamento desconhecida",
+      "one": "{n} patch antigo, exportado depois · data de lançamento desconhecida",
       "many": "{n} de patches antigos, exportados depois · datas de lançamento desconhecidas",
       "other": "{n} patches antigos, exportados depois · datas de lançamento desconhecidas"
     },
@@ -560,7 +561,6 @@
     "inPbe": "{g} (PBE)",
     "inPatch": "{g} (patch {v})",
     "dHome": "Todos os arquivos de todos os patches de League of Legends, Teamfight Tactics, VALORANT, 2XKO e Legends of Runeterra, extraídos dos clientes dos jogos, convertidos para formatos abertos e com link direto.",
-    "dSoon": "Os arquivos de {g} estão chegando ao CommunityDragon, com as mesmas pastas e links do League of Legends.",
     "dRoot": "Todos os arquivos de {g} de todos os patches, extraídos do cliente do jogo, convertidos para formatos abertos e com link direto. Navegue pelo mais recente, pelo PBE ou por qualquer patch anterior.",
     "dGame": "Todos os arquivos de {game}, extraídos do cliente do jogo, convertidos para formatos abertos e com link direto.",
     "dDir": {

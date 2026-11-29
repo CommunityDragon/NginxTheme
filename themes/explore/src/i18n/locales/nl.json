@@ -7,10 +7,7 @@
     "val": "Elk bestand uit de VALORANT-client, uitgepakt en direct te linken.",
     "2xko": "Elk bestand uit de 2XKO-client, uitgepakt en direct te linken.",
     "lor": "Elk bestand uit de Legends of Runeterra-client, uitgepakt en direct te linken.",
-    "follow": "Volgen op GitHub",
-    "discord": "Doe mee op Discord",
-    "until": "Tot die tijd:",
-    "tftOld": "TFT-bestanden uit de League-client"
+    "discord": "Doe mee op Discord"
   },
   "navbar": {
     "home": "Start",
@@ -100,7 +97,11 @@
     "artDesc": "Toon de afbeelding achter de header.",
     "close": "Instellingen sluiten",
     "reset": "Standaard herstellen",
-    "reload": "De pagina wordt opnieuw geladen om van taal te wisselen."
+    "reload": "De pagina wordt opnieuw geladen om van taal te wisselen.",
+    "extensions": "Extensies",
+    "extensionsDesc": "Onderdelen van de site die je kunt uitzetten. De meeste gelden vanaf de volgende pagina.",
+    "extNext": "Sommige wijzigingen gelden vanaf de volgende pagina.",
+    "reloadNow": "Herladen"
   },
   "games": {
     "lol": "League of Legends",
@@ -545,7 +546,6 @@
     "inPbe": "{g} (PBE)",
     "inPatch": "{g} (patch {v})",
     "dHome": "Elk bestand uit elke patch van League of Legends, Teamfight Tactics, VALORANT, 2XKO en Legends of Runeterra, uitgepakt uit de gameclients, omgezet naar open formaten en te linken.",
-    "dSoon": "{g}-bestanden komen naar CommunityDragon, met dezelfde mappen en links als League of Legends.",
     "dRoot": "Elk {g}-bestand uit elke patch, uitgepakt uit de gameclient, omgezet naar open formaten en te linken. Bekijk de nieuwste patch, PBE of een eerdere patch.",
     "dGame": "Elk bestand in {game}, uitgepakt uit de gameclient, omgezet naar open formaten en te linken.",
     "dDir": {

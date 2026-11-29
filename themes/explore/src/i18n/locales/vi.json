@@ -7,10 +7,7 @@
     "val": "Mọi tệp từ client VALORANT, đã giải nén và có liên kết trực tiếp.",
     "2xko": "Mọi tệp từ client 2XKO, đã giải nén và có liên kết trực tiếp.",
     "lor": "Mọi tệp từ client Huyền Thoại Runeterra, đã giải nén và có liên kết trực tiếp.",
-    "follow": "Theo dõi trên GitHub",
-    "discord": "Tham gia Discord",
-    "until": "Trong khi chờ:",
-    "tftOld": "Tệp ĐTCL trong client Liên Minh"
+    "discord": "Tham gia Discord"
   },
   "navbar": {
     "home": "Trang chủ",
@@ -100,7 +97,11 @@
     "artDesc": "Hiện hình minh họa phía sau đầu trang.",
     "close": "Đóng cài đặt",
     "reset": "Đặt lại mặc định",
-    "reload": "Trang sẽ tải lại để đổi ngôn ngữ."
+    "reload": "Trang sẽ tải lại để đổi ngôn ngữ.",
+    "extensions": "Tiện ích mở rộng",
+    "extensionsDesc": "Các phần của trang bạn có thể tắt. Hầu hết có hiệu lực ở trang tiếp theo.",
+    "extNext": "Một số thay đổi có hiệu lực ở trang tiếp theo.",
+    "reloadNow": "Tải lại"
   },
   "games": {
     "lol": "Liên Minh Huyền Thoại",
@@ -530,7 +531,6 @@
     "inPbe": "{g} (PBE)",
     "inPatch": "{g} (phiên bản {v})",
     "dHome": "Mọi tệp từ mọi phiên bản của Liên Minh Huyền Thoại, Đấu Trường Chân Lý, VALORANT, 2XKO và Legends of Runeterra, được giải nén từ trình khách trò chơi, chuyển sang định dạng mở và có thể liên kết.",
-    "dSoon": "Tệp {g} sắp có trên CommunityDragon, với cùng cấu trúc thư mục và liên kết như Liên Minh Huyền Thoại.",
     "dRoot": "Mọi tệp {g} từ mọi phiên bản, được giải nén từ trình khách trò chơi, chuyển sang định dạng mở và có thể liên kết. Duyệt phiên bản mới nhất, PBE hoặc bất kỳ phiên bản cũ nào.",
     "dGame": "Mọi tệp trong {game}, được giải nén từ trình khách trò chơi, chuyển sang định dạng mở và có thể liên kết.",
     "dDir": {

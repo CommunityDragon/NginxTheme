@@ -7,10 +7,7 @@
     "val": "Każdy plik z klienta VALORANT. Rozpakowany i dostępny pod stałym linkiem.",
     "2xko": "Każdy plik z klienta 2XKO. Rozpakowany i dostępny pod stałym linkiem.",
     "lor": "Każdy plik z klienta Legends of Runeterra. Rozpakowany i dostępny pod stałym linkiem.",
-    "follow": "Obserwuj na GitHubie",
-    "discord": "Dołącz do Discorda",
-    "until": "Do tego czasu:",
-    "tftOld": "Pliki TFT z klienta LoL"
+    "discord": "Dołącz do Discorda"
   },
   "navbar": {
     "home": "Strona główna",
@@ -100,7 +97,11 @@
     "artDesc": "Pokazuj grafikę za nagłówkiem.",
     "close": "Zamknij ustawienia",
     "reset": "Przywróć domyślne",
-    "reload": "Zmiana języka spowoduje odświeżenie strony."
+    "reload": "Zmiana języka spowoduje odświeżenie strony.",
+    "extensions": "Rozszerzenia",
+    "extensionsDesc": "Części witryny, które możesz wyłączyć. Większość zadziała na następnej stronie.",
+    "extNext": "Niektóre zmiany zadziałają na następnej stronie.",
+    "reloadNow": "Odśwież"
   },
   "games": {
     "lol": "League of Legends",
@@ -575,7 +576,6 @@
     "inPbe": "{g} (PBE)",
     "inPatch": "{g} (patch {v})",
     "dHome": "Każdy plik z każdego patcha League of Legends, Teamfight Tactics, VALORANT, 2XKO i Legends of Runeterra, wypakowany z klientów gier, przekonwertowany do otwartych formatów i dostępny pod linkiem.",
-    "dSoon": "Pliki {g} wkrótce trafią do CommunityDragon, z tymi samymi folderami i linkami co League of Legends.",
     "dRoot": "Każdy plik {g} z każdego patcha, wypakowany z klienta gry, przekonwertowany do otwartych formatów i dostępny pod linkiem. Przeglądaj najnowszy patch, PBE lub dowolny wcześniejszy.",
     "dGame": "Każdy plik w {game}, wypakowany z klienta gry, przekonwertowany do otwartych formatów i dostępny pod linkiem.",
     "dDir": {

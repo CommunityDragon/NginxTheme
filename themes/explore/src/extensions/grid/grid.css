@@ -1,0 +1,31 @@
+/* grid view of a folder (mock: .grid / .card); html.gv hides the table (main.css) */
+html:not(.gv) #grid{display:none}
+#grid{position:relative;margin-top:8px}
+#grid .gw{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:22px 16px;will-change:transform}
+#grid.icons .gw,.p-compact #grid .gw{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.p-compact #grid .gw{gap:16px 12px}
+#grid .card{display:flex;flex-direction:column;gap:8px;min-width:0;border-radius:16px}
+#grid .card:focus-visible{outline:0}
+#grid .card:focus-visible .th{outline:2px solid var(--accent);outline-offset:3px}
+#grid .th{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--hover);display:grid;place-items:center}
+#grid .th img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .2s ease-out,transform .35s ease}
+#grid .th img.ok{opacity:1}
+#grid.icons .th img{width:62%;height:62%;object-fit:contain;border-radius:10px}
+#grid .card:hover .th img{transform:scale(1.04)}
+#grid .gi{width:30px;height:30px;background:var(--faint);-webkit-mask:var(--ic,var(--i-file)) center / contain no-repeat;mask:var(--ic,var(--i-file)) center / contain no-repeat}
+#grid .d .gi{background:var(--accent)}
+/* name: one line, or two on every card once any name in the folder needs them (#grid.two, set by
+   the extension), so all rows keep one height (the grid is windowed). A name breaks where a reader
+   would; one longer than two lines is cut inside its second line (.r), keeping the stem's tail and
+   the extension whole (the full name is the card's title) */
+#grid .cn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:18px;font-weight:550;font-size:13px;line-height:18px;padding:0 2px}
+#grid.two .cn{height:36px}
+#grid .cn .t{overflow-wrap:anywhere}
+#grid .cn :is(.x,.r){white-space:nowrap}
+#grid .cs{color:var(--muted);font-size:12px;line-height:16px;padding:0 2px;margin-top:-7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(.dark) #grid .th{background:#fff;box-shadow:var(--edge)}
+@media (prefers-reduced-motion:reduce){#grid .th img{transition:none}}
+@media (max-width:640px){
+  #grid .gw{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:16px 10px}
+  #grid .th{border-radius:12px}
+}

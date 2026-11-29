@@ -1,6 +1,6 @@
 {
   "include": ["src", "scripts"],
-  "exclude": ["src/search/bench"],
+  "exclude": ["src/extensions/search/bench"],
   "compilerOptions": {
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
     "types": ["node", "vite/client"],

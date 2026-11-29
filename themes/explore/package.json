@@ -3,15 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build && node scripts/i18n-check.mjs --summary && node scripts/size.mjs",
-    "dev": "node scripts/dev.mjs",
-    "size": "node scripts/size.mjs",
-    "i18n:check": "node scripts/i18n-check.mjs",
+    "build": "vite build && node scripts/i18n-check.ts --summary && node scripts/size.ts",
+    "dev": "node scripts/dev.ts",
+    "size": "node scripts/size.ts",
+    "i18n:check": "node scripts/i18n-check.ts",
     "typecheck": "tsc",
     "lint": "biome check",
     "lint:fix": "biome check --write"
   },
   "dependencies": {
+    "@preact/signals": "^2.11.4",
     "preact": "^10.27.2"
   },
   "devDependencies": {

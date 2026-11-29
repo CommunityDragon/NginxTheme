@@ -9,7 +9,7 @@
 // seo.* ships in the lazy dictionary, so both are set again once that is merged. home.html and
 // 404.html carry their own static English head (scripts/theme-plugin.ts); other languages get
 // their title and description from here.
-import { lazyDict } from "./islands";
+import { lazyDict } from "./ext/host";
 import type { Route } from "./route";
 
 const ORIGIN = "https://explore.communitydragon.org";
@@ -127,19 +127,6 @@ export function seo(CD: CDGlobal, r: Route) {
         ),
       );
     }
-    return;
-  }
-  if (pt === "soon") {
-    const n = GAME[CD.g] || CD.g;
-    const g = () => CD.t(`games.${CD.g}`, n);
-    title(() => [g()]);
-    desc(() =>
-      t(
-        "seo.dSoon",
-        "{g} files are coming to CommunityDragon, with the same folders and links as League of Legends.",
-        { g: g() },
-      ),
-    );
     return;
   }
 

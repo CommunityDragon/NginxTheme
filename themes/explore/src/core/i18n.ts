@@ -1,7 +1,7 @@
-// Translation for islands (lazy chunks only; core uses CD.t with inline English so the English
+// Translation for extensions (lazy chunks only; core uses CD.t with inline English so the English
 // dictionary never ships on the critical path). The English strings come from en.json at build
-// time through the virtual module; other locales are in CD.L from the blocking script plus the lazy island dictionary
-// (CD.X) that islands.ts merges in before mounting.
+// time through the virtual module; other locales are in CD.L from the blocking script plus the lazy extension dictionary
+// (CD.X) that core/ext/host.ts merges in before an extension activates.
 import en from "virtual:cd-en";
 
 export const t = (k: string, v?: Record<string, string | number>): string => {
@@ -17,7 +17,7 @@ export const enFallback = (d: Record<string, string>) => {
 };
 
 /** a number in the UI language (not the browser's), e.g. 12 345 / 12.345 / 12,345 */
-export const num = (n: number, o?: Intl.NumberFormatOptions): string =>
+const num = (n: number, o?: Intl.NumberFormatOptions): string =>
   n.toLocaleString(window.CD.lang, o);
 
 let pr: Intl.PluralRules | undefined;

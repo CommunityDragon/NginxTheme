@@ -5,7 +5,7 @@
 #   bash install-theme.sh <explore|raw> <theme.tgz> <commit-sha> [--dry-run]
 #
 # The tarball is the contents of the theme's dist/ plus a SHA256SUMS manifest at its root.
-#   explore  /srv/theme/client, served as /.theme/ (and /_wr_theme/) on explore.communitydragon.org:
+#   explore  /srv/theme/client, served as /.theme/ on explore.communitydragon.org:
 #            header.html/footer.html around every listing, home.html, 404.html as the error page
 #   raw      /srv/storage/raw/.theme, the /.theme/ folder of raw.communitydragon.org itself:
 #            nginx-before.html/nginx-after.html are its fancyindex header and footer

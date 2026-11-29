@@ -15,7 +15,7 @@ const d = document;
 const h = d.documentElement;
 const CD = window.CD;
 CD.L = L;
-// the menus' descriptions are in the lazy dictionary (CD.X): hidden until core merges it (islands.ts)
+// the menus' descriptions are in the lazy dictionary (CD.X): hidden until core merges it (core/ext/host.ts)
 h.classList.add("xl");
 // this language's rules from src/i18n/lang.css (fonts, tracking, the .xl rule), the build puts them
 // under "~css"; added before <body> is parsed, so the first paint already has them

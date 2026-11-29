@@ -1,10 +1,10 @@
 // Core: the only module script on every page (a deferred module, so it runs after the whole
 // listing is parsed). Everything visible was already decided by the inline boot script; this adds
-// behaviour only: nav state, theme toggle, popover placement, filter, copy, notice, recents, the
-// version cache and the island registry. Anything bigger is an island (src/islands/*), loaded with
-// import() on interaction, route match or idle.
+// behaviour only: nav state, theme toggle, popover placement, filter, copy, notice, recents and the
+// extension host (./ext/host.ts). Anything bigger is an extension (src/extensions/*), loaded with
+// import() when its manifest says: on a press, hover or focus, a hook, the page it is on, or idle.
 import "../styles/main.css";
-import { lazyDict, load, start } from "./islands";
+import { start } from "./ext/host";
 import { route } from "./route";
 import { onScroll, scroller, sy } from "./scroll";
 
@@ -34,9 +34,8 @@ const toast = (msg: string, ms = 1800) => {
 const nav = $("nav") as HTMLElement; // always in the shell
 const page = $("page");
 const hs = $("heroQ")?.parentElement; // the hero search button
-// soon / 404: no sheet (#page is hidden), the footer is the first thing to reach the bar
-const ft =
-  CD.pt === "soon" || CD.pt === "nf" ? d.querySelector("footer.site") : null;
+// 404: no sheet (#page is hidden), the footer is the first thing to reach the bar
+const ft = CD.pt === "nf" ? d.querySelector("footer.site") : null;
 // the sheet's --st offset (theme dependent)
 const st = () =>
   parseFloat(getComputedStyle(page as HTMLElement).getPropertyValue("--st")) ||
@@ -46,7 +45,7 @@ const br = (el: Element) => el.getBoundingClientRect();
 const navState = () => {
   const bar = nav.offsetHeight;
   const c = nav.classList;
-  const mo = has("mo"); // the phone menu (navmenu island) is open
+  const mo = has("mo"); // the phone menu (navmenu extension) is open
   const solid = !page || mo || br(page).top + st() <= bar / 2;
   const sr = hs && br(hs);
   c.toggle("blur", sy() > 0 || mo);
@@ -142,7 +141,9 @@ if (has("edge") && no && vv) {
       up = 0;
       if (!q && e < G - 1) keep(Math.max(e, 0));
     }
-    c = q ? 0 : cl(Math.round((c + e) * devicePixelRatio) / devicePixelRatio, 0, G);
+    c = q
+      ? 0
+      : cl(Math.round((c + e) * devicePixelRatio) / devicePixelRatio, 0, G);
     run = dy || g !== pg ? 3 : run && run - 1;
     py = y;
     pg = g;
@@ -179,10 +180,10 @@ if (has("edge") && no && vv) {
   look();
 }
 // ...and whenever the page moves under the bar without a scroll of its own: the hero grows and
-// shrinks while the islands build (Safari has no scroll anchoring to hide it). Each edge navState
+// shrinks while the extensions build (Safari has no scroll anchoring to hide it). Each edge navState
 // measures is an IntersectionObserver edge, so crossing it calls navState: the hero search's bottom
 // at the bar (ms), the hero's bottom where the sheet below it (#page, --st) reaches half the bar
-// (solid), and on soon / 404 the end of <main> where the footer reaches the bar (ovf).
+// (solid), and on 404 the end of <main> where the footer reaches the bar (ovf).
 // Set again when the bar, the layout or the theme (--st) changes.
 let ios: IntersectionObserver[] = [];
 const watch = () => {
@@ -215,29 +216,6 @@ addEventListener(
   { passive: true },
 );
 
-// ---- phone menu button: the navmenu island (idle) draws its sheet. A press before then fetches it
-// at once, and the tap is held for it rather than opening the desktop Projects panel; should it
-// fail to load, the native panel opens after all. ----
-const pjb = $("projBtn");
-if (pjb) {
-  const nm = () => load("navmenu", { CD, route: r, toast });
-  pjb.addEventListener("pointerdown", () => nav.dataset.nm || void nm(), {
-    passive: true,
-  });
-  pjb.addEventListener("click", (e) => {
-    if (nav.dataset.nm || !matchMedia("(max-width:860px)").matches) return;
-    e.preventDefault();
-    pjb.dataset.mo = "1";
-    nm()
-      .catch(() => {})
-      .then(() => {
-        if (!pjb.dataset.mo) return;
-        delete pjb.dataset.mo;
-        $("ppop")?.showPopover?.();
-      });
-  });
-}
-
 // ---- theme: toggle stores an explicit choice; without one, follow the system ------------------
 const mq = matchMedia("(prefers-color-scheme: dark)");
 // no transition runs across the switch (.notr): the nav's colour fade would trail the page
@@ -265,7 +243,7 @@ $("themeBtn")?.addEventListener("click", () => {
 // .popv[popover] is fixed (main.css), so the button's viewport rect is all it takes, whatever the
 // page has scrolled (and wherever it scrolls: html.edge). Too little room below and more above: it
 // opens upwards instead (by its bottom). Its height isn't known before it opens (and the patch
-// island fills it in its own beforetoggle, or later on a first press), so it is placed with the
+// extension fills it in its own beforetoggle, or later on a first press), so it is placed with the
 // height it had last time, then again from its real one: a ResizeObserver on its children fires
 // once they lay out (and when one is filled later), before that frame paints. Not on the popover
 // itself: placing it sets its max-height, which would resize it again within the same frame (a
@@ -325,134 +303,23 @@ const popClose = () => {
 onScroll(() => Math.abs(sy() - popY) > 8 && popClose());
 addEventListener("resize", popClose, { passive: true });
 
-// ---- search: src/search/index.ts. Any [data-search] (also ones added later, like the phone menu's
-// row) opens it on click; pointerdown, hover and focus only fetch it. "/" and Ctrl+K open it too
-// (Ctrl+K again, while it is open, goes back to its input). --------------------------------------
-type SearchMod = {
-  mountSearch(el: null, o: unknown): void;
-  warmSearch?(o: unknown): void;
-};
-const searchMod = import.meta.glob<SearchMod>("../search/index.ts");
-const loadSearch = searchMod["../search/index.ts"];
-let sm: SearchMod | null = null;
-let sp: Promise<unknown> | null = null;
-// non-English: the palette's strings are in the lazy dictionary, fetched alongside the chunk. A
-// failed import stays failed for its URL (Safari even keeps the failure across a reload), so a
-// retry fetches the chunk under a fresh URL; the preload helper's <link> names its file.
-// idx: also read the saved file list into memory (a press, focus, or the phone menu opening; a
-// hover only fetches code)
-let wi = false;
-const warm = (idx = false) => {
-  if (idx && !wi)
-    warm().then(() => {
-      if (sm && !wi) {
-        wi = true;
-        sm.warmSearch?.(r);
-      }
-    });
-  sp ??= Promise.all([
-    loadSearch?.().catch(
-      () =>
-        import(
-          /* @vite-ignore */ `${(d.querySelector('[href*="v5/search."]') as HTMLLinkElement).href}?${Date.now()}`
-        ),
-    ),
-    lazyDict(CD),
-  ]).then(
-    ([m]) => (sm = m || null),
-    (err) => {
-      sp = null;
-      console.error(err);
-    },
-  );
-  return sp;
-};
-let px: HTMLInputElement | null = null;
-// the chunk takes its host (#searchRoot), strings, language and the 404 page's query from CD itself,
-// and the patch from the route (its home outside a patch)
-const mountS = (from: Element | null, kb: boolean) =>
-  sm?.mountSearch(null, { ...r, from, kb });
-const RL = "cd.rl";
-const openSearch = (e?: Event) => {
-  if (!loadSearch) return;
-  e?.preventDefault();
-  const from =
-    (e?.target as Element | null)?.closest?.("[data-search]") ||
-    d.activeElement;
-  // keyboard: a key, or a button pressed with Enter/Space (a click with no pointer)
-  const kb = !(e instanceof MouseEvent) || e.detail === 0;
-  if (sm) return mountS(from, kb);
-  if (px) return;
-  // iOS raises the keyboard only for a focus() inside the tap itself: a stand-in field takes it now
-  // and hands it (and anything typed) to the palette's input once the chunk is here (main.css makes
-  // it 16px on touch screens, so iOS does not zoom)
-  px = d.createElement("input");
-  // focused (unseen) while the chunk loads: named, and busy, for a screen reader
-  px.setAttribute("aria-label", CD.t("search.label", "Search"));
-  px.setAttribute("aria-busy", "true");
-  px.style.cssText = "position:fixed;top:0;width:1px;opacity:0";
-  d.body.append(px);
-  px.focus({ preventScroll: true });
-  warm().then(() => {
-    mountS(from, kb);
-    px?.remove();
-    px = null;
-    // the chunk did not load, not even under a fresh URL. Server unreachable: say so (the next tap
-    // tries again; the string is in the blocking dictionary, so it is there offline). Reachable:
-    // most likely a deploy replaced this build's files, so reload (once per tab) and open search
-    // again on the fresh page, which names the new ones.
-    if (!sm)
-      fetch(import.meta.url, { method: "HEAD", cache: "no-store" })
-        .then(() => {
-          if (sessionStorage[RL]) throw 0;
-          sessionStorage[RL] = 1;
-          location.reload();
-        })
-        .catch(() => {
-          (from as HTMLElement | null)?.focus();
-          toast(
-            CD.t(
-              "search.loadFail",
-              "Search could not load. Check your connection and try again.",
-            ),
-            4e3,
-          );
-        });
-  });
-};
-const onKey = (e: KeyboardEvent) => {
-  const ck = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k";
-  // the open palette has its own keys; only Ctrl/Cmd+K (back to its field) comes through
-  if (!ck && (e.target as Element).closest?.("#searchRoot")) return;
-  const typing = (e.target as Element).closest?.(
-    "input,textarea,select,[contenteditable]",
-  );
-  const slash =
-    e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey;
-  // on a folder page "/" filters the folder (the hint in the filter says so); elsewhere it searches
-  if (slash && CD.pt === "dir" && filt?.offsetParent) {
+// ---- filter: hides rows in place; huge listings hand the query to the vlist extension --------
+// On a folder page "/" goes to the filter (its hint says so); elsewhere it opens search. Registered
+// before the extension host's keys, which skip a key taken here.
+d.addEventListener("keydown", (e) => {
+  if (
+    e.key === "/" &&
+    !(e.ctrlKey || e.metaKey || e.altKey) &&
+    CD.pt === "dir" &&
+    filt?.offsetParent &&
+    !(e.target as Element).closest?.(
+      "input,textarea,select,[contenteditable],dialog,[role=dialog],#searchRoot",
+    )
+  ) {
     e.preventDefault();
     filt.focus();
-  } else if (slash || ck) openSearch(e);
-};
-d.addEventListener("keydown", onKey);
-const isS = (e: Event) => (e.target as Element).closest?.("[data-search]");
-for (const ev of ["pointerdown", "pointerover", "focusin"])
-  d.addEventListener(ev, (e) => isS(e) && warm(ev !== "pointerover"), {
-    passive: true,
-  });
-// the phone menu (navmenu) says when it opens: search is one tap away there
-d.addEventListener("cd:warm-search", () => warm(true));
-d.addEventListener("click", (e) => isS(e) && openSearch(e));
-// reloaded because search would not load (above): it opens now, once
-try {
-  if (sessionStorage[RL] === "1") {
-    sessionStorage[RL] = 2;
-    openSearch();
   }
-} catch {}
-
-// ---- filter: hides rows in place; huge listings hand the query to the vlist island -----------
+});
 const empty = $("empty");
 const cnt = $("cnt");
 const total = cnt?.textContent || "";
@@ -517,7 +384,7 @@ $("noticeX")?.addEventListener("click", () => {
   cl.add("nn");
 });
 
-// ---- recents: the last folders visited, shown by the side island --------------------------------
+// ---- recents: the last folders visited, shown by the side extension --------------------------------
 if (CD.pt === "dir" && !CD.vw) {
   let rec: string[] = [];
   try {
@@ -530,7 +397,7 @@ if (CD.pt === "dir" && !CD.vw) {
   );
 }
 
-// ---- islands -------------------------------------------------------------------------------------
+// ---- extensions ----------------------------------------------------------------------------------
 start(CD, r, toast);
 // per-page title, description, canonical and breadcrumbs: its own small chunk, off the critical path
 import("./seo").then((m) => m.seo(CD, r));

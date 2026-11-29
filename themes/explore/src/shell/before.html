@@ -2,7 +2,7 @@
 <!--
   nginx-before.html source. nginx serves: this file + fancyindex output + nginx-after.html.
   It is identical for every directory, so per-page differences come from classes the inline
-  boot script puts on <html> (pt-home|pt-game|pt-soon|pt-dir, g-<game>, dark, ...) and from tiny
+  boot script puts on <html> (pt-home|pt-game|pt-dir, g-<game>, dark, ...) and from tiny
   inline CD.x() calls that run before the next paint. Must end with the open <h1 id=path>.
   Placeholders: %BOOT% %SPRITE% %NF% %CSS% %CORE% %img:<name>% (filled by scripts/theme-plugin.ts).
   data-i="key" swaps an element's text, data-ia="attr:key;..." an attribute (see src/boot/i18n.ts).
@@ -116,10 +116,6 @@
         data-lor="Every file from the Legends of Runeterra client, unpacked and linkable."></p></div>
     </div>
     <button class="search lg jo" data-search><svg class=i style="width:18px;height:18px"><use href=#i-search /></svg><span id=heroQ></span><kbd class=kk>Ctrl K</kbd></button>
-    <div class=soonacts>
-      <div class=sbtns><a class="btn primary" href=https://github.com/communitydragon><svg class="i sm"><use href=#i-ext /></svg><span data-i=hero.follow>Follow on GitHub</span></a><a class=btn href=https://discord.gg/rZQwuek data-i=hero.discord>Join the Discord</a></div>
-      <p class=soonalt><span data-i=hero.until>Until then:</span><a href=/lol/latest/><img class=gi src=%img:badge-lol% width=24 height=24 alt="" loading=lazy><span class=fn data-i=games.lol>League of Legends</span><span class=sn data-i=games.lolShort>LoL</span></a><a class=tftold href=/lol/latest/cdragon/tft/><span class="gi fi"><svg class=i><use href=#i-folder /></svg></span><span data-i=hero.tftOld>TFT files from League's client</span></a></p>
-    </div>
     %NF%
   </div>
 </section>

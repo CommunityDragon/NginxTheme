@@ -7,10 +7,7 @@
     "val": "Tous les fichiers du client VALORANT, extraits et accessibles par lien direct.",
     "2xko": "Tous les fichiers du client 2XKO, extraits et accessibles par lien direct.",
     "lor": "Tous les fichiers du client Legends of Runeterra, extraits et accessibles par lien direct.",
-    "follow": "Suivre sur GitHub",
-    "discord": "Rejoindre le Discord",
-    "until": "En attendant :",
-    "tftOld": "Fichiers TFT du client LoL"
+    "discord": "Rejoindre le Discord"
   },
   "navbar": {
     "home": "Accueil",
@@ -100,7 +97,11 @@
     "artDesc": "Afficher l’illustration derrière l’en-tête.",
     "close": "Fermer les paramètres",
     "reset": "Réinitialiser",
-    "reload": "La page se recharge pour changer de langue."
+    "reload": "La page se recharge pour changer de langue.",
+    "extensions": "Extensions",
+    "extensionsDesc": "Des parties du site que vous pouvez désactiver. La plupart s’appliquent à la page suivante.",
+    "extNext": "Certains changements s’appliquent à la page suivante.",
+    "reloadNow": "Recharger"
   },
   "games": {
     "lol": "League of Legends",
@@ -164,7 +165,7 @@
     "fOldMeta": "Figé depuis la sortie du patch {next} · actif pendant {n}",
     "fAdded": "Ajout de {v}",
     "fAddedN": {
-      "one": "Ancien patch, exporté plus tard · date de sortie inconnue",
+      "one": "{n} ancien patch, exporté plus tard · date de sortie inconnue",
       "many": "{n} d’anciens patchs, exportés plus tard · dates de sortie inconnues",
       "other": "{n} anciens patchs, exportés plus tard · dates de sortie inconnues"
     },
@@ -560,7 +561,6 @@
     "inPbe": "{g} (PBE)",
     "inPatch": "{g} (patch {v})",
     "dHome": "Tous les fichiers de tous les patchs de League of Legends, Teamfight Tactics, VALORANT, 2XKO et Legends of Runeterra, extraits des clients de jeu, convertis en formats ouverts et partageables par lien.",
-    "dSoon": "Les fichiers de {g} arrivent sur CommunityDragon, avec les mêmes dossiers et liens que League of Legends.",
     "dRoot": "Tous les fichiers de {g} de tous les patchs, extraits du client de jeu, convertis en formats ouverts et partageables par lien. Parcourez le dernier patch, le PBE ou n’importe quel patch précédent.",
     "dGame": "Tous les fichiers de {game}, extraits du client de jeu, convertis en formats ouverts et partageables par lien.",
     "dDir": {

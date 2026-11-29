@@ -7,10 +7,7 @@
     "val": "Semua file dari klien VALORANT, sudah diekstrak dan punya tautan sendiri.",
     "2xko": "Semua file dari klien 2XKO, sudah diekstrak dan punya tautan sendiri.",
     "lor": "Semua file dari klien Legends of Runeterra, sudah diekstrak dan punya tautan sendiri.",
-    "follow": "Ikuti di GitHub",
-    "discord": "Gabung ke Discord",
-    "until": "Sementara itu:",
-    "tftOld": "File TFT dari klien League"
+    "discord": "Gabung ke Discord"
   },
   "navbar": {
     "home": "Beranda",
@@ -100,7 +97,11 @@
     "artDesc": "Tampilkan gambar di belakang header.",
     "close": "Tutup pengaturan",
     "reset": "Kembalikan ke default",
-    "reload": "Halaman akan dimuat ulang untuk mengganti bahasa."
+    "reload": "Halaman akan dimuat ulang untuk mengganti bahasa.",
+    "extensions": "Ekstensi",
+    "extensionsDesc": "Bagian situs yang bisa Anda matikan. Sebagian besar berlaku di halaman berikutnya.",
+    "extNext": "Beberapa perubahan berlaku di halaman berikutnya.",
+    "reloadNow": "Muat ulang"
   },
   "games": {
     "lol": "League of Legends",
@@ -530,7 +531,6 @@
     "inPbe": "{g} (PBE)",
     "inPatch": "{g} (patch {v})",
     "dHome": "Semua file dari setiap patch League of Legends, Teamfight Tactics, VALORANT, 2XKO, dan Legends of Runeterra, diekstrak dari klien game, dikonversi ke format terbuka, dan bisa ditautkan.",
-    "dSoon": "File {g} akan hadir di CommunityDragon, dengan folder dan tautan yang sama seperti League of Legends.",
     "dRoot": "Semua file {g} dari setiap patch, diekstrak dari klien game, dikonversi ke format terbuka, dan bisa ditautkan. Jelajahi patch terbaru, PBE, atau patch lama mana pun.",
     "dGame": "Semua file di {game}, diekstrak dari klien game, dikonversi ke format terbuka, dan bisa ditautkan.",
     "dDir": {

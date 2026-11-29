@@ -7,10 +7,7 @@
     "val": "VALORANT istemcisindeki tüm dosyalar: paketten çıkarılmış ve bağlantı verilebilir.",
     "2xko": "2XKO istemcisindeki tüm dosyalar: paketten çıkarılmış ve bağlantı verilebilir.",
     "lor": "Legends of Runeterra istemcisindeki tüm dosyalar: paketten çıkarılmış ve bağlantı verilebilir.",
-    "follow": "GitHub'da takip et",
-    "discord": "Discord'a katıl",
-    "until": "O zamana kadar:",
-    "tftOld": "League istemcisindeki TFT dosyaları"
+    "discord": "Discord'a katıl"
   },
   "navbar": {
     "home": "Ana sayfa",
@@ -100,7 +97,11 @@
     "artDesc": "Başlığın arkasındaki görseli göster.",
     "close": "Ayarları kapat",
     "reset": "Varsayılanlara sıfırla",
-    "reload": "Dil değişince sayfa yeniden yüklenir."
+    "reload": "Dil değişince sayfa yeniden yüklenir.",
+    "extensions": "Uzantılar",
+    "extensionsDesc": "Sitenin kapatabileceğiniz bölümleri. Çoğu bir sonraki sayfada geçerli olur.",
+    "extNext": "Bazı değişiklikler bir sonraki sayfada geçerli olur.",
+    "reloadNow": "Yeniden yükle"
   },
   "games": {
     "lol": "League of Legends",
@@ -545,7 +546,6 @@
     "inPbe": "{g} (PBE)",
     "inPatch": "{g} ({v} yaması)",
     "dHome": "League of Legends, Teamfight Tactics, VALORANT, 2XKO ve Legends of Runeterra'nın her yamasındaki her dosya; oyun istemcilerinden çıkarılmış, açık formatlara dönüştürülmüş ve bağlantı verilebilir.",
-    "dSoon": "{g} dosyaları, League of Legends ile aynı klasörler ve bağlantılarla CommunityDragon'a geliyor.",
     "dRoot": "Her yamadaki her {g} dosyası; oyun istemcisinden çıkarılmış, açık formatlara dönüştürülmüş ve bağlantı verilebilir. En son yamaya, PBE'ye veya herhangi bir eski yamaya göz at.",
     "dGame": "{game} içindeki her dosya; oyun istemcisinden çıkarılmış, açık formatlara dönüştürülmüş ve bağlantı verilebilir.",
     "dDir": {

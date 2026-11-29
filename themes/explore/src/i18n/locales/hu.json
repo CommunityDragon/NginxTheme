@@ -7,10 +7,7 @@
     "val": "Minden fájl a VALORANT-kliensből: kicsomagolva, linkelhető formában.",
     "2xko": "Minden fájl a 2XKO-kliensből: kicsomagolva, linkelhető formában.",
     "lor": "Minden fájl a Legends of Runeterra-kliensből: kicsomagolva, linkelhető formában.",
-    "follow": "Kövesd a GitHubon",
-    "discord": "Gyere a Discordra",
-    "until": "Addig is:",
-    "tftOld": "TFT-fájlok a League-kliensből"
+    "discord": "Gyere a Discordra"
   },
   "navbar": {
     "home": "Kezdőlap",
@@ -100,7 +97,11 @@
     "artDesc": "A fejléc mögötti grafika megjelenítése.",
     "close": "Beállítások bezárása",
     "reset": "Alapértékek visszaállítása",
-    "reload": "A nyelvváltáshoz az oldal újratöltődik."
+    "reload": "A nyelvváltáshoz az oldal újratöltődik.",
+    "extensions": "Bővítmények",
+    "extensionsDesc": "Az oldal kikapcsolható részei. A legtöbb a következő oldalon lép életbe.",
+    "extNext": "Néhány változás a következő oldalon lép életbe.",
+    "reloadNow": "Újratöltés"
   },
   "games": {
     "lol": "League of Legends",
@@ -545,7 +546,6 @@
     "inPbe": "{g} (PBE)",
     "inPatch": "{g} (frissítés: {v})",
     "dHome": "A League of Legends, a Teamfight Tactics, a VALORANT, a 2XKO és a Legends of Runeterra minden frissítésének minden fájlja, a játékkliensekből kicsomagolva, nyílt formátumokba alakítva és linkelhetően.",
-    "dSoon": "A(z) {g} fájljai hamarosan a CommunityDragonra is megérkeznek, ugyanazokkal a mappákkal és linkekkel, mint a League of Legends.",
     "dRoot": "A(z) {g} minden frissítésének minden fájlja, a játékkliensből kicsomagolva, nyílt formátumokba alakítva és linkelhetően. Böngészd a legújabbat, a PBE-t vagy bármelyik korábbi frissítést.",
     "dGame": "A(z) {game} minden fájlja, a játékkliensből kicsomagolva, nyílt formátumokba alakítva és linkelhetően.",
     "dDir": {

@@ -1,8 +1,8 @@
-/** Page type: home hub, game landing (/lol/, /lol/latest/, /val/latest/), coming-soon game, any
+/** Page type: home hub, game landing (/lol/, /lol/latest/, /val/latest/), any
  *  folder, or not found (404.html, nginx's error page) */
-type PageType = "home" | "game" | "soon" | "dir" | "nf";
+type PageType = "home" | "game" | "dir" | "nf";
 
-/** Set up synchronously by the inline boot script in <head>; shared by core and islands. */
+/** Set up synchronously by the inline boot script in <head>; shared by core and extensions. */
 interface CDGlobal {
   pt: PageType;
   /** game key: lol | tft | val | 2xko | lor */
@@ -13,21 +13,23 @@ interface CDGlobal {
   r: string;
   /** special view requested by the URL (?view=<name>, ?bin=<file> gives "bin"); "" for a plain listing */
   vw: string;
+  /** extensions off for this page (the user's switches over the defaults, core/ext/) */
+  xo: Record<string, 1>;
   lang: string;
   /** decoded path segments of location.pathname */
   seg: string[];
   /** dictionary for non-English locales (flattened keys), set by the blocking i18n script */
   L?: Record<string, string>;
-  /** URL of the lazy dictionary with island-only strings (non-English), merged into L by core */
+  /** URL of the lazy dictionary with extension-only strings (non-English), merged into L by core */
   X?: string;
   /** translate with an English fallback */
   t(k: string, en: string): string;
   /** replace {name} placeholders */
   f(s: string, v: Record<string, string | number>): string;
   /** plural with an English fallback: "{n} files" from k.one / k.few / … / k.other (Intl.PluralRules
-   *  of the UI language), {n} formatted in it. Islands use tn() from core/i18n.ts instead. */
+   *  of the UI language), {n} formatted in it. Extensions use tn() from core/i18n.ts instead. */
   tn(k: string, n: number, one: string, other: string): string;
-  /** number of listing rows; `big` when the virtual list island takes over */
+  /** number of listing rows; `big` when the virtual list extension takes over */
   n: number;
   big: boolean;
   /** hero, crumbs, listing enhancers called by inline scripts in the shell */
@@ -53,8 +55,50 @@ interface CDGlobal {
 }
 interface Window {
   CD: CDGlobal;
+  /** extensions loaded from outside the bundle, queued before core starts: each a module URL
+   *  (core/ext/runtime.ts) */
+  CDE?: string[];
 }
 declare module "virtual:cd-en" {
   const en: Record<string, string>;
   export default en;
+}
+
+/** core/ext/host.ts tables, compiled from the manifests (scripts/ext.ts) */
+declare module "virtual:cd-ext" {
+  /** [id, kind (0 now, 1 idle, 2 press, 3 hover, 4 focus; +8 prefetch only), state test, delay ms or
+   *  selector, command] */
+  export const T: [
+    string,
+    number,
+    0 | ((C: CDGlobal, r: import("./core/route").Route) => boolean),
+    (string | number)?,
+    string?,
+  ][];
+  /** command -> [extension, opens a text field] */
+  export const K: Record<string, [string, number]>;
+  /** [key combo, command] */
+  export const Y: [string, string][];
+  /** English load-failure message per extension */
+  export const F: Record<string, string>;
+}
+declare module "virtual:cd-ext-meta" {
+  const meta: Record<
+    string,
+    {
+      /** on by default */
+      d: boolean;
+      /** required */
+      q: boolean;
+      c: NonNullable<import("./core/ext/api").Manifest["contributes"]>;
+      /** hooks that activate it */
+      h: string[];
+    }
+  >;
+  export default meta;
+}
+declare module "virtual:cd-ext-info" {
+  /** id -> [name, description] (English) */
+  const info: Record<string, [string, string]>;
+  export default info;
 }
