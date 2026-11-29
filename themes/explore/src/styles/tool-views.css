@@ -1,4 +1,4 @@
-/* shared by the tool views (bin, cdn, docs): value colours, JSON blocks, segmented control */
+/* the tool views' sheet (bin, cdn, docs import it): value colours, JSON blocks, segmented control */
 :root {
   --num: #b4530f;
   --str: #3d3fbf;

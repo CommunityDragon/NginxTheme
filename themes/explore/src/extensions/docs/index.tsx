@@ -1,17 +1,13 @@
 // Docs (?view=docs): the "How raw is organised" article, translated, with a side index whose
 // table of contents follows the section in view. Pages that are not written yet stay plain text.
 import { render } from "preact";
-import {
-  brk,
-  copies,
-  type Dict,
-  dict,
-  Ic,
-  patchRoot,
-  raw,
-  type Tr,
-  vx,
-} from "../../components/kit";
+import { Icon } from "../../components/icon";
+import { patchRoot } from "../../core/route";
+import { copies } from "../../lib/clipboard";
+import { type Dict, dict, type Tr } from "../../lib/dict";
+import { brk, raw } from "../../lib/markup";
+import { vx } from "../../lib/render";
+import "../../styles/tool-views.css";
 import type { Ctx } from "../../core/ext/api";
 import { scroller } from "../../core/scroll";
 import en from "./i18n/en.json";
@@ -142,7 +138,7 @@ export default async function mount(ctx: Ctx) {
       <pre>
         <code>{brk(SAMPLE, /\/(?!\/)/g)}</code>
         <button type="button" class="iconbtn" data-copy={SAMPLE} aria-label={t("copy")}>
-          <Ic n="copy" c="sm" />
+          <Icon name="copy" class="sm" />
         </button>
       </pre>
       <h2 id="folders">{t("h_folders")}</h2>
@@ -155,7 +151,7 @@ export default async function mount(ctx: Ctx) {
       <p {...raw(t("hashed"))} />
       <blockquote>
         <p class="at">
-          <Ic n="info" />
+          <Icon name="info" />
           {t("tip")}
         </p>
         <p {...ln("tipP", HASHES, ext)} />
@@ -164,7 +160,7 @@ export default async function mount(ctx: Ctx) {
       <p {...ln("binsP", binv)} />
       <div class="docfoot">
         <a href={`${GH}Docs`} {...EXT}>
-          <Ic n="ext" c="sm" />
+          <Icon name="ext" class="sm" />
           {t("edit")}
         </a>
       </div>

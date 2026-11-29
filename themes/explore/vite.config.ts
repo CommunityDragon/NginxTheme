@@ -1,3 +1,4 @@
+import { basename, dirname } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import theme from "./tooling/plugin";
 
@@ -45,7 +46,13 @@ export default defineConfig(({ mode }) => ({
         entryFileNames: "v5/[name].[hash:6].js",
         // 8, not 6: Rollup's hash placeholders cap 6-character hashes at 64 chunks, and every
         // language adds four (its view words and the bin, cdn and docs extension dictionaries)
-        chunkFileNames: "v5/[name].[hash:8].js",
+        // a component's file is component.tsx in its own folder (ARCHITECTURE.md): its
+        // chunk takes the folder's name, as an index.ts's does
+        chunkFileNames: ({ name, moduleIds }) => {
+          const file =
+            name === "component" && moduleIds.find((id) => /\/component\.tsx?$/.test(id));
+          return `v5/${file ? basename(dirname(file)) : "[name]"}.[hash:8].js`;
+        },
         assetFileNames: "v5/[name].[hash:6][extname]",
       },
     },

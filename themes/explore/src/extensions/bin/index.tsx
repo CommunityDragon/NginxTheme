@@ -4,20 +4,15 @@
 // and nested lists/maps past a small size stay folded until clicked. Search and bulk rendering run
 // in idle-time slices. The parsed file is cached in IndexedDB and revalidated with its ETag.
 import { type ComponentChildren, render } from "preact";
-import {
-  brk,
-  copies,
-  copy,
-  type Dict,
-  dict,
-  fresh,
-  Ic,
-  idle,
-  Json,
-  patchRoot,
-  type Tr,
-  vx,
-} from "../../components/kit";
+import { Icon } from "../../components/icon";
+import { JsonBlock } from "../../components/json-block";
+import { patchRoot } from "../../core/route";
+import { copies, copy } from "../../lib/clipboard";
+import { type Dict, dict, type Tr } from "../../lib/dict";
+import { idle } from "../../lib/idle";
+import { brk } from "../../lib/markup";
+import { fresh, vx } from "../../lib/render";
+import "../../styles/tool-views.css";
 import type { Ctx } from "../../core/ext/api";
 import { idbGet, idbSet } from "../../core/store";
 import en from "./i18n/en.json";
@@ -101,11 +96,11 @@ export default async function mount(ctx: Ctx) {
   render(
     <>
       <button type="button" class="tbtn" data-link="">
-        <Ic n="link" c="sm" />
+        <Icon name="link" class="sm" />
         {t("copyLink")}
       </button>
       <a class="tbtn" href={jurl.href} target="_blank" rel="noopener">
-        <Ic n="ext" c="sm" />
+        <Icon name="ext" class="sm" />
         {t("openJson")}
       </a>
     </>,
@@ -117,7 +112,7 @@ export default async function mount(ctx: Ctx) {
   render(
     <>
       <label class="filter lg">
-        <Ic n="search" c="sm" />
+        <Icon name="search" class="sm" />
         <input
           id="binq"
           type="search"
@@ -139,7 +134,7 @@ export default async function mount(ctx: Ctx) {
           </button>
         </div>
         <button type="button" class="tbtn" data-all="">
-          <Ic n="expand" c="sm" />
+          <Icon name="expand" class="sm" />
           <span />
         </button>
       </div>
@@ -181,7 +176,7 @@ export default async function mount(ctx: Ctx) {
             {t("absent", { f: file })}
             <br />
             <a class="btn" style="margin-top:14px" href={location.pathname}>
-              <Ic n="folder" c="sm" />
+              <Icon name="folder" class="sm" />
               {t("openFolder")}
             </a>
           </div>
@@ -192,7 +187,7 @@ export default async function mount(ctx: Ctx) {
             })}
             <br />
             <a class="btn" style="margin-top:14px" href={burl} download="">
-              <Ic n="download" c="sm" />
+              <Icon name="download" class="sm" />
               {t("download", { f: file })}
             </a>
           </div>
@@ -318,7 +313,7 @@ export default async function mount(ctx: Ctx) {
     c.n++;
     return [
       <div class={open ? "bl c o" : "bl c"} style={`--d:${dp}`} data-n={id}>
-        <Ic n="right" c="sm cv" />
+        <Icon name="right" class="sm cv" />
         {head}
       </div>,
       open ? <div class="bg">{kids(id, 0, c)}</div> : null,
@@ -365,7 +360,7 @@ export default async function mount(ctx: Ctx) {
     const ty = String(o.__type ?? "");
     return [
       <div class={`bo${open ? " open" : ""}${S.sel === k ? " sel" : ""}`} data-k={k}>
-        <Ic n="right" c="sm chev" />
+        <Icon name="right" class="sm chev" />
         <span class={isHash(k) ? "on hash" : "on"}>{hl(short(k))}</span>
         <span class="ty">{hl(ty)}</span>
         {!isHash(k) && k.includes("/") ? (
@@ -423,7 +418,7 @@ export default async function mount(ctx: Ctx) {
       tree.replaceChildren(
         frag(
           <>
-            <Json src={s} />
+            <JsonBlock src={s} />
             {cut ? <p class="hint">{t("cut", { n: 200 })}</p> : null}
           </>,
         ),
@@ -482,12 +477,12 @@ export default async function mount(ctx: Ctx) {
       <>
         <div class="sh">{t("file")}</div>
         <a class="si" href={burl} download="">
-          <Ic n="bin" />
+          <Icon name="bin" />
           <span class="t">{file}</span>
           <span class="v">{fsize || null}</span>
         </a>
         <a class="si" href="./">
-          <Ic n="folder" c="fo" />
+          <Icon name="folder" class="fo" />
           <span class="t">{folder || null}</span>
         </a>
         <div class="sh">
@@ -542,7 +537,7 @@ export default async function mount(ctx: Ctx) {
     const hashed = ALL.filter(([x]) => isHash(x)).length;
     const cp = () => (
       <button type="button" class="iconbtn" data-copy={k} aria-label={t("copyPath")}>
-        <Ic n="copy" c="sm" />
+        <Icon name="copy" class="sm" />
       </button>
     );
     toDet(
@@ -588,11 +583,11 @@ export default async function mount(ctx: Ctx) {
           </dl>
           <div class="dacts" style="margin-top:18px">
             <a class="btn" href={burl} download="">
-              <Ic n="download" c="sm" />
+              <Icon name="download" class="sm" />
               {file}
             </a>
             <a class="btn" href={jurl.href} download="">
-              <Ic n="download" c="sm" />
+              <Icon name="download" class="sm" />
               {jfile}
             </a>
           </div>

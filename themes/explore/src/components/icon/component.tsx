@@ -1,0 +1,52 @@
+// An icon: the page's sprite symbol (<use href="#i-<name>">) or, for the few the sprite lacks, an
+// inline lucide path on the 24px grid.
+import type { FunctionComponent, JSX } from "preact";
+
+export interface Props {
+  /** a sprite symbol's id without "i-", or one of PATHS below */
+  name: string;
+  /** classes after "i", e.g. "sm" */
+  class?: string;
+}
+
+const PATHS: Record<string, JSX.Element> = {
+  copy: (
+    <>
+      <rect width="14" height="14" x="8" y="8" rx="2" />
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+    </>
+  ),
+  download: (
+    <>
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M12 15V3" />
+    </>
+  ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 16v-4" />
+      <path d="M12 8h.01" />
+    </>
+  ),
+  expand: (
+    <>
+      <path d="m7 15 5 5 5-5" />
+      <path d="m7 9 5-5 5 5" />
+    </>
+  ),
+};
+
+export const Icon: FunctionComponent<Props> = ({ name, class: cls = "" }) =>
+  PATHS[name] ? (
+    <svg class={`i ${cls}`} viewBox="0 0 24 24" aria-hidden="true">
+      {PATHS[name]}
+    </svg>
+  ) : (
+    <svg class={`i ${cls}`} aria-hidden="true">
+      <use href={`#i-${name}`} />
+    </svg>
+  );
+
+if (import.meta.env.MODE === "development") Icon.displayName = "Icon";

@@ -1,0 +1,15 @@
+// A highlighted JSON block. The highlighter returns markup, so a 200 KB object is one innerHTML,
+// not tens of thousands of nodes for Preact to diff.
+import type { FunctionComponent } from "preact";
+import { highlightJson } from "../../lib/json-highlight";
+
+export interface Props {
+  /** the JSON text */
+  src: string;
+}
+
+export const JsonBlock: FunctionComponent<Props> = ({ src }) => (
+  <pre class="bjson" dangerouslySetInnerHTML={{ __html: highlightJson(src) }} />
+);
+
+if (import.meta.env.MODE === "development") JsonBlock.displayName = "JsonBlock";

@@ -46,3 +46,9 @@ export function route(CD: CDGlobal): Route {
     view: CD.vw,
   };
 }
+
+/** "/lol/latest/": the current patch's root, or its game's latest outside one */
+export const patchRoot = (CD: CDGlobal) => {
+  const r = route(CD);
+  return `/${r.patch || r.home}/`;
+};

@@ -3,18 +3,13 @@
 // Every pattern here was checked against the live CDN (200 for latest and full versions; pbe is
 // not served). Images load lazily from latest, so browsing the view costs a handful of requests.
 import type { JSX } from "preact";
-import {
-  brk,
-  copies,
-  type Dict,
-  dict,
-  fresh,
-  Ic,
-  Json,
-  raw,
-  type Tr,
-  vx,
-} from "../../components/kit";
+import { Icon } from "../../components/icon";
+import { JsonBlock } from "../../components/json-block";
+import { copies } from "../../lib/clipboard";
+import { type Dict, dict, type Tr } from "../../lib/dict";
+import { brk, raw } from "../../lib/markup";
+import { fresh, vx } from "../../lib/render";
+import "../../styles/tool-views.css";
 import type { Ctx } from "../../core/ext/api";
 import en from "./i18n/en.json";
 import "./cdn.css";
@@ -142,7 +137,7 @@ export default async function mount(ctx: Ctx) {
   const thumb = (k: string) =>
     EP[k][2] === "JSON" ? (
       <span class="ept ico">
-        <Ic n="json" />
+        <Icon name="json" />
       </span>
     ) : (
       <img loading="lazy" class="ept" src={img(k)} alt="" />
@@ -178,7 +173,7 @@ export default async function mount(ctx: Ctx) {
         <div class="sh">{t("reference")}</div>
         <a class="si" href="?view=docs">
           <span class="ept ico">
-            <Ic n="book" />
+            <Icon name="book" />
           </span>
           <span class="t">{t("docs")}</span>
         </a>
@@ -221,7 +216,7 @@ export default async function mount(ctx: Ctx) {
     });
     const c = CH[V.champion];
     const prev = json ? (
-      <Json
+      <JsonBlock
         src={`{\n  "id": ${c[0]},\n  "name": "${V.champion}",\n  "alias": "${V.champion}",\n  "title": "${c[1]}",\n  "roles": [${c[2]
           .split(",")
           .map((r) => `"${r}"`)
@@ -278,11 +273,11 @@ export default async function mount(ctx: Ctx) {
           </div>
           <span class="acts">
             <button type="button" class="btn primary" data-copy={url}>
-              <Ic n="copy" c="sm" />
+              <Icon name="copy" class="sm" />
               {t("copy")}
             </button>
             <a class="btn" href={json ? url : img(cur)} target="_blank" rel="noopener">
-              <Ic n="ext" c="sm" />
+              <Icon name="ext" class="sm" />
               {t("open")}
             </a>
           </span>
@@ -312,7 +307,7 @@ export default async function mount(ctx: Ctx) {
         )}
         {same ? (
           <div class="samefile">
-            <Ic n="folder" c="sm" />
+            <Icon name="folder" class="sm" />
             <span>{t("same")}</span>
             <a href={`/lol/${same}`} title={same}>
               {brk(same.length > 64 ? `…${same.slice(-63)}` : same, /\//g)}
