@@ -3,7 +3,7 @@
 import { render } from "preact";
 import type { Ctx } from "../../core/ext/api";
 import { t, tn } from "../../core/i18n";
-import { fit } from "../details/fit";
+import { fit } from "../../lib/fit";
 
 const Folder = () => (
   <svg class="i fo" aria-hidden="true">

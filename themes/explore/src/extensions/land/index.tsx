@@ -12,7 +12,7 @@ import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { Ctx } from "../../core/ext/api";
 import { t, tn } from "../../core/i18n";
-import { kind } from "../details/rows";
+import { kind } from "../../lib/rows";
 import {
   build,
   type Digest,

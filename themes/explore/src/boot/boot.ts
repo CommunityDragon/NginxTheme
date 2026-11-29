@@ -322,7 +322,7 @@ const er = (rows: HTMLCollectionOf<HTMLTableRowElement>, end: number) => {
       r.className = "d";
     } else if (/\.(png|jpe?g|webp|gif|svg)$/i.test(href)) imgs++;
     if (ek > 3000) continue;
-    // nginx's own size and date text stay in data-s / data-d (details/rows.ts reads them)
+    // nginx's own size and date text stay in data-s / data-d (lib/rows.ts reads them)
     const sc = r.cells[1];
     if (sc && lang !== "en") {
       sc.dataset.s = sc.textContent || "";
