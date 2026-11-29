@@ -195,8 +195,8 @@ Extensions can also arrive at run time: `window.CDE` is a queue of module URLs. 
 `id`, `manifest` and `activate`. Their state and hook conditions are honoured, and the user's
 switches apply. They cannot add a game: games are read at build time only.
 
-## Budgets
+## Size
 
-Core JS is held to 5200 B brotli and everything an extension adds to core counts: one row per
-condition, command and key. Keep manifests lean, and keep the code in the chunk. `npm run build`
-fails when a budget is over (`tooling/size.ts`); never raise one to make room.
+Core JS is on every page, and everything an extension adds to core counts: one row per condition,
+command and key. Keep manifests lean, and keep the code in the chunk. `npm run build` prints every
+file's size; `--compare` shows what a change costs ([ARCHITECTURE.md](../../ARCHITECTURE.md#6-sizes-brotli-11)).

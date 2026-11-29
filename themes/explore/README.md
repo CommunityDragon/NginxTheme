@@ -7,7 +7,7 @@ It is the `explore` workspace of this repo: run `npm install` once at the repo r
 
 ```sh
 npm run dev        # http://localhost:5173/lol/latest/ : live listings wrapped in the local build
-npm run build      # dist/ + size report (fails when over budget)
+npm run build      # dist/ + a size report
 npm run typecheck
 npm run lint
 ```

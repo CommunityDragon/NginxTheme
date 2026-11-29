@@ -33,8 +33,8 @@ if (has("edge") && no && vv) {
   let raf = 0; // the next frame's look, once asked for
   let hold = 0; // the keyboard is still leaving until then
   const cl = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-  // (by selector rather than raw's tag name test: onKey's below starts the same, so it costs next to
-  // nothing in the core budget)
+  // (by selector rather than raw's tag name test: onKey's below starts the same, so it adds next to
+  // nothing to core)
   const typing = () => {
     const e = d.activeElement as HTMLElement | null;
     return !!e && (e.matches("input,textarea,select") || e.isContentEditable);

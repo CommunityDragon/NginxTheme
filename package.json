@@ -1,6 +1,7 @@
 {
   "name": "cdragon-themes",
   "private": true,
+  "type": "module",
   "description": "The CommunityDragon nginx themes: explore.communitydragon.org (themes/explore/) and raw.communitydragon.org (themes/raw/)",
   "workspaces": [
     "themes/*"

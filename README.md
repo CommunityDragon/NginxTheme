@@ -23,6 +23,15 @@ npm run lint
 Any workspace script runs from the root as `npm run <script> -w explore` (or `-w raw`), or as
 `npm run <script>` inside the workspace.
 
+## Shared code
+
+`shared/` holds what both themes use. Each imports it by a relative path, and
+`npm run lint:shared` checks it (CI too).
+
+- `shared/tooling/pages.ts`: the page convention (`src/pages/`, with the parts in `src/parts/`) and
+  the builder that puts each page in its layout.
+- `shared/tooling/size.ts`: the size report each build ends with, for reading, not for limits.
+
 ## Deploy
 
 `master` is what both sites run. A push to it deploys: the [deploy workflow](.github/workflows/deploy.yml)

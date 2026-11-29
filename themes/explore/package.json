@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build && node tooling/i18n-check.ts --summary && node tooling/size.ts",
+    "build": "vite build && node tooling/i18n-check.ts --summary && node tooling/size.ts dist",
     "dev": "node tooling/dev.ts",
-    "size": "node tooling/size.ts",
+    "size": "node tooling/size.ts dist",
     "i18n:check": "node tooling/i18n-check.ts",
     "typecheck": "tsc && tsc -p src && tsc -p src/workers",
     "lint": "biome check",

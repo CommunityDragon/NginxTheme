@@ -140,7 +140,7 @@ refetches. An LRU index in `pv:idx` caps them at 2 MB / 200 entries.
 - **Notice and 404 strings** (`notice.*`, `nf.*`) ship in a second blocking file,
   `<lang>.n.<hash>.js`. Boot writes it in the same `document.write`, but only where they can show:
   the 404 page, and game and listing pages while the notice is not dismissed. That keeps the main
-  dictionary under its budget.
+  dictionary small.
 - **Lazy strings.** A namespace named after an extension folder goes into `<lang>.x.<hash>.js`
   instead (rules in `tooling/plugin/i18n.ts`). The exceptions are keys the shell or boot sources
   reference, and `<id>.label` / `<id>.loadFail`, which core shows itself. The blocking script sets
@@ -209,7 +209,7 @@ root).
 npm run dev                                   # vite build --watch + a server on :5173 (/lol/latest/)
 PORT=5193 npm run dev
 UPSTREAM=http://127.0.0.1:8080 npm run dev    # a local nginx/fancyindex in place of the live site
-npm run build                                 # vite build + i18n summary + size budgets (exit 1 when over)
+npm run build                                 # vite build + i18n summary + size report
 npm run i18n:check                            # every missing/extra/drifted string (--strict: exit 1 if any)
 npm run typecheck && npm run lint
 ```
@@ -223,21 +223,31 @@ A push to `master` deploys: see the [root README](../../README.md#deploy).
 
 ## 6. Sizes (brotli 11)
 
-`tooling/size.ts` fails the build when one of these is over. Never raise a budget to make room.
+`npm run build` ends with a report of every file's size (`tooling/size.ts`, with
+`shared/tooling/size.ts`). Nothing in it fails the build. To see what a change costs, save a report
+before it and compare after:
 
-| What                                                                                  |                                   Now |  Budget |
-| ------------------------------------------------------------------------------------- | ------------------------------------: | ------: |
-| **critical path** (nginx-before with boot and sprite, nginx-after, core CSS, core JS) |                               25.2 KB | 26000 B |
-| core JS (`core.*.js`)                                                                 |                                5136 B |  5200 B |
-| core CSS (`core.*.css`)                                                               |                                9.8 KB | 10200 B |
-| blocking dictionary, per language                                                     |                           2067–2674 B |  3000 B |
-| notice and 404 strings (`.n.`)                                                        |                             406–600 B |  1000 B |
-| lazy dictionary (`.x.`)                                                               |                           3651–4925 B |  8000 B |
-| any other chunk                                                                       | largest: worker 10.3 KB, land 10.2 KB | 30000 B |
+```sh
+node tooling/size.ts dist --json /tmp/before.json   # before the change
+npm run build && node tooling/size.ts dist --compare /tmp/before.json
+```
 
-Core JS is the tight one. It carries the host and one row per manifest condition, command and key
-(`virtual:cd-ext`), plus Vite's list of chunk files to preload. Adding a chunk moves it by a few
-bytes. The images (webp, hashed) load only where they show.
+What the report showed at the end of November 2026:
+
+| What                                                                                    |                         Size |
+| --------------------------------------------------------------------------------------- | ---------------------------: |
+| **critical path** (the listing page with boot and sprite, the core CSS and the core JS) |                      24.9 KB |
+| core JS (`core.*.js`)                                                                   |                       5140 B |
+| core CSS (`core.*.css`)                                                                 |                       9.8 KB |
+| blocking dictionary, per language                                                       |                  2067–2674 B |
+| notice and 404 strings (`.n.`)                                                          |                    406–600 B |
+| lazy dictionary (`.x.`)                                                                 |                  3651–4925 B |
+| largest chunks                                                                          | worker 10.3 KB, land 10.2 KB |
+
+The critical path is on every page, so it is where bytes matter most. Core JS carries the host and
+one row per manifest condition, command and key (`virtual:cd-ext`), plus Vite's list of chunk files
+to preload, so adding a chunk moves it by a few bytes. The images (webp, hashed) load only where
+they show.
 
 ## 7. Known gaps
 

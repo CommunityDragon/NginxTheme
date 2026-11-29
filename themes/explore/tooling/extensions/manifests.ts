@@ -154,7 +154,7 @@ const S = JSON.stringify;
 /** a condition's row in core's table: [id, kind, pred, arg?, cmd?] */
 function row(id: string, c: Condition, prefetch: boolean) {
   const p = compile(c);
-  // (C) alone when the test never reads the route: a few bytes per row, and core is budgeted
+  // (C) alone when the test never reads the route: a few bytes per row, and core is on every page
   const pred = p ? `(${/\br\./.test(p) ? "C,r" : "C"})=>${p}` : "0";
   const kind =
     (c.press
