@@ -3,7 +3,7 @@
 #hero {
   position: relative;
   height: 300px;
-  background: url(/assets/art/hero.avif) center 57% / cover #000;
+  background: url(/src/assets/art/hero.avif) center 57% / cover #000;
 }
 #hero::before,
 #hero::after {
@@ -83,7 +83,7 @@
   inset: 0 0 -40px auto;
   width: min(1240px, 76%);
   height: auto;
-  background: url(/assets/art/hero.avif) 60% 45% / cover;
+  background: url(/src/assets/art/hero.avif) 60% 45% / cover;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%);
   mask-image: linear-gradient(90deg, transparent, #000 38%);
   animation: heroIn 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;

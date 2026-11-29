@@ -4,12 +4,12 @@
 //                                        the page script inlined
 //   r/search.<hash>.js                   the search dialog, import()ed by the page once it is idle
 //   r/worker.<hash>.js                   its worker (classic, IIFE)
-//   r/<name>.<hash>.<ext>                every file from assets/ the HTML or the CSS references
+//   r/<name>.<hash>.<ext>                every file from src/assets/ the HTML or the CSS references
 // Every file under r/ has its content hash in its name, so it can be cached forever.
 //
-// In index.html and the CSS, refer to a file in assets/ as /assets/<folder>/<name>; Vite swaps in
-// the hashed URL it is deployed under, /.theme/r/<name>.<hash>.<ext>. The folder is dropped there,
-// so every file name in assets/ must be unique.
+// In index.html and the CSS, refer to a file in src/assets/ as /src/assets/<folder>/<name>; Vite
+// swaps in the hashed URL it is deployed under, /.theme/r/<name>.<hash>.<ext>. The folder is dropped
+// there, so every file name in src/assets/ must be unique.
 //
 // `npm run dev` and `npm run preview` serve raw's folders on http://localhost:8080 (PORT) with this
 // theme around the listings from RAW (raw.communitydragon.org), and pass everything else on to RAW.

@@ -4,7 +4,7 @@
 // The comment must be alone on its line. Every line of the file gets the comment's indentation, so
 // a part is written from column 0. An included file can't include another one. This runs before
 // every other HTML step (order 'pre', and listed before inlineScript in vite.config.ts), so what an
-// included file holds is handled as if it were written in index.html: its /assets/ URLs, its
+// included file holds is handled as if it were written in index.html: its /src/assets/ URLs, its
 // <script data-inline>.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

@@ -33,8 +33,6 @@ const FORBIDDEN = [
   "{{",
   "/src/",
   "/@vite",
-  '"/assets/',
-  "url(/assets/",
   "data-inline",
   "<!--",
   "vite-ignore",
