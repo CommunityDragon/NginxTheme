@@ -1,7 +1,7 @@
 // The extension host: part of core, so on every page, and kept small. It knows the extensions only
 // through the tables the build compiled from their manifests (scripts/ext.ts, virtual:cd-ext): when
-// to activate or prefetch each one (T), their commands (K), the keys that run them (Y) and their
-// load-failure messages (F). Activating one fetches its chunk, the runtime (./runtime.ts: the API
+// to activate or prefetch each one (T), their commands (K), the keys that run them (Y), their
+// load-failure messages (F) and their chunks (L). Activating one fetches its chunk, the runtime (./runtime.ts: the API
 // behind ctx) and, on a non-English page, the lazy dictionary, then hands the chunk to the runtime.
 //
 // Triggers (one delegated listener per event type, for elements added later too):
@@ -10,9 +10,8 @@
 //          a link or a popover, still happens). With a command (`run`) every click runs it instead.
 //   hover  the pointer over it;  focus  focus inside it
 // An extension the user turned off (CD.xo, decided by the boot script) is never loaded.
-import { F, K, T, Y } from "virtual:cd-ext";
+import { L as chunk, F, K, T, Y } from "virtual:cd-ext";
 import type { Route } from "../route";
-import type { Module } from "./api";
 
 type Cmd = (e?: Event, from?: Element | null) => void;
 /** what the runtime gets from core */
@@ -27,9 +26,6 @@ export interface Host {
 }
 
 const d = document;
-const mods = import.meta.glob<Module>("../../extensions/*/index.{ts,tsx}");
-const chunk: Record<string, () => Promise<Module>> = {};
-for (const p in mods) chunk[p.split("/")[3]] = mods[p];
 
 // non-English: the strings only extensions use live in a lazy dictionary (CD.X, see theme-plugin.ts),
 // fetched as soon as core runs and merged into CD.L before any extension activates. It also holds the

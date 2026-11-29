@@ -1,7 +1,8 @@
 // Build side of the extension system (src/core/ext/): reads every src/extensions/<id>/manifest.ts,
 // checks it, and turns the set into the tables core, the runtime and the boot script use (a game's
 // own tables, contributes.game, are scripts/games.ts's).
-//   virtual:cd-ext       core: the compiled triggers, commands and keys (on every page, keep it small)
+//   virtual:cd-ext       core: the compiled triggers, commands, keys and chunk loaders (on every page,
+//                        keep it small)
 //   virtual:cd-ext-meta  runtime chunk: contributions, hook triggers, defaults
 //   virtual:cd-ext-info  settings: names and descriptions
 //   __EXT__              boot script: which are off by default, which can't be turned off, the
@@ -42,6 +43,10 @@ export function extDir(src: string) {
   return join(src, "extensions");
 }
 
+/** an extension's code (index.ts or index.tsx), absolute; undefined for a game */
+export const extIndex = (dir: string, id: string) =>
+  ["index.tsx", "index.ts"].map((f) => join(dir, id, f)).find(existsSync);
+
 /** every extension folder with a manifest, sorted by id; throws on a manifest that breaks the rules */
 export async function readManifests(src: string): Promise<Manifests> {
   const dir = extDir(src);
@@ -69,9 +74,7 @@ export async function readManifests(src: string): Promise<Manifests> {
     ).default as Manifest;
     check(where, m);
     // a game is data only (contributes.game); every other extension has code
-    const hasCode =
-      existsSync(join(dir, id, "index.ts")) ||
-      existsSync(join(dir, id, "index.tsx"));
+    const hasCode = !!extIndex(dir, id);
     if (!m.contributes?.game && !hasCode)
       throw new Error(`${where}: no index.ts(x) next to it`);
     if (m.contributes?.game && hasCode)
@@ -194,12 +197,21 @@ function row(id: string, c: Condition, prefetch: boolean) {
   return `[${t.join(",")}]`;
 }
 
-/** virtual:cd-ext. `fail`: English load-failure messages by extension (en.json <id>.loadFail) */
-export function coreModule(ms: Manifests, fail: Record<string, string>) {
+/** virtual:cd-ext. `dir`: extDir(); `fail`: English load-failure messages by extension (en.json
+ *  <id>.loadFail) */
+export function coreModule(
+  ms: Manifests,
+  dir: string,
+  fail: Record<string, string>,
+) {
   const T: string[] = [];
+  // each extension's chunk by id, so core needs no path-to-id map (a game has none)
+  const L: string[] = [];
   const K: Record<string, [string, number]> = {};
   const Y: [string, string][] = [];
   for (const [id, m] of ms) {
+    const f = extIndex(dir, id);
+    if (f) L.push(`${S(id)}:()=>import(${S(f)})`);
     for (const c of m.activate) if (!c.hook) T.push(row(id, c, false));
     for (const c of m.prefetch || []) if (!c.hook) T.push(row(id, c, true));
     for (const c of m.contributes?.commands || []) {
@@ -210,7 +222,7 @@ export function coreModule(ms: Manifests, fail: Record<string, string>) {
   const F = Object.fromEntries(
     Object.entries(fail).filter(([id]) => ms.has(id)),
   );
-  return `export const T=[${T.join(",")}];export const K=${S(K)};export const Y=${S(Y)};export const F=${S(F)};`;
+  return `export const T=[${T.join(",")}];export const K=${S(K)};export const Y=${S(Y)};export const F=${S(F)};export const L={${L.join(",")}};`;
 }
 
 /** virtual:cd-ext-meta */

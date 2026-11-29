@@ -2,7 +2,7 @@
 // words, built from the manifests and dictionaries.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { coreModule, EXT_IDS, infoModule, metaModule } from "../ext";
+import { coreModule, EXT_IDS, extDir, infoModule, metaModule } from "../ext";
 import { GAME_IDS, landModule, seoModule, verModule } from "../games";
 import {
   SRC,
@@ -40,7 +40,7 @@ export function loadVirtual(ctx: Watch, st: State, id: string) {
     const fail: Record<string, string> = {};
     for (const x of st.ms.keys())
       if (en[`${x}.loadFail`]) fail[x] = en[`${x}.loadFail`];
-    return coreModule(st.ms, fail);
+    return coreModule(st.ms, extDir(SRC), fail);
   }
   if (id === `\0${EXT_IDS.meta}`) {
     watchManifests(ctx, st);
