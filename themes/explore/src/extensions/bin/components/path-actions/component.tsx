@@ -1,0 +1,27 @@
+import type { FunctionComponent } from "preact";
+import { Icon } from "../../../../components/icon";
+import type { Tr } from "../../../../lib/dict";
+
+export interface Props {
+  /** the extension's strings */
+  t: Tr;
+  /** the .bin.json's URL */
+  json: string;
+}
+
+/** the pathbar's actions: copy this view's link (data-link, handled on the pathbar), open the
+ *  JSON */
+export const PathActions: FunctionComponent<Props> = ({ t, json }) => (
+  <>
+    <button type="button" class="tbtn" data-link="">
+      <Icon name="link" class="sm" />
+      {t("copyLink")}
+    </button>
+    <a class="tbtn" href={json} target="_blank" rel="noopener">
+      <Icon name="ext" class="sm" />
+      {t("openJson")}
+    </a>
+  </>
+);
+
+if (import.meta.env.MODE === "development") PathActions.displayName = "PathActions";

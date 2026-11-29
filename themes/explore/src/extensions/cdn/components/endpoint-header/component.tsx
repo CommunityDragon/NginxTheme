@@ -1,0 +1,24 @@
+import type { FunctionComponent } from "preact";
+import type { Tr } from "../../../../lib/dict";
+
+export interface Props {
+  /** the extension's strings */
+  t: Tr;
+  /** the endpoint shown */
+  endpoint: string;
+  /** its MIME label ("PNG", "JSON", …) */
+  kind: string;
+}
+
+/** the endpoint's name, what it serves and its format */
+export const EndpointHeader: FunctionComponent<Props> = ({ t, endpoint, kind }) => (
+  <div class="cdnhead">
+    <div>
+      <h2>{t(endpoint)}</h2>
+      <p>{t(`${endpoint}D`)}</p>
+    </div>
+    <span class="cdn-kind">{kind}</span>
+  </div>
+);
+
+if (import.meta.env.MODE === "development") EndpointHeader.displayName = "EndpointHeader";

@@ -1,0 +1,62 @@
+import type { ComponentChildren, FunctionComponent } from "preact";
+import { t } from "../../../../core/i18n";
+import type { FileActionLink } from "../../state/file-actions";
+import { CopyButton } from "../copy-button";
+import { FileActions } from "../file-actions";
+import { PanelIcon } from "../panel-icon";
+import { UrlText } from "../url-text";
+
+export interface Props {
+  /** the file's name */
+  name: string;
+  /** its raw URL */
+  url: string;
+  /** its type, size and age, as a sentence */
+  summary: string;
+  /** its size, as shown */
+  size: string;
+  /** its modified date and time, as shown */
+  modified: string;
+  /** another extension's action for it */
+  action?: FileActionLink;
+  /** its cdn.communitydragon.org URL; "" when it has none */
+  cdn: string;
+  /** its preview box (FilePreview) */
+  preview: ComponentChildren;
+  /** its link block (LinkBlock) */
+  link: ComponentChildren;
+}
+
+/** the selected file: preview, name, buttons, links and facts */
+export const FileBody: FunctionComponent<Props> = (p) => {
+  // the name may break before each dot, never inside the extension
+  const name = p.name.split(".").flatMap((x, i) => (i ? [<wbr />, `.${x}`] : x ? [x] : []));
+  return (
+    <>
+      {p.preview}
+      <h3>{name}</h3>
+      <div class="sub num">{p.summary}</div>
+      <FileActions url={p.url} action={p.action} />
+      {p.cdn ? (
+        <>
+          <h4>{t("details.cdn")}</h4>
+          <div class="details-cdn">
+            <PanelIcon name="globe" />
+            <UrlText url={p.cdn} keepHost />
+            <CopyButton url={p.cdn} />
+          </div>
+        </>
+      ) : null}
+      {p.link}
+      <h4>{t("details.details")}</h4>
+      <dl class="details-facts num">
+        <dt>{t("fileExplorer.size")}</dt>
+        <dd>{p.size}</dd>
+        <dt>{t("fileExplorer.modified")}</dt>
+        <dd>{p.modified}</dd>
+      </dl>
+    </>
+  );
+};
+
+if (import.meta.env.MODE === "development") FileBody.displayName = "FileBody";

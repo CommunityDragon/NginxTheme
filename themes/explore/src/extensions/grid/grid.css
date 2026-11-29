@@ -6,17 +6,17 @@ html:not(.gv) #grid {
   position: relative;
   margin-top: 8px;
 }
-#grid .gw {
+#grid .grid__cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
   gap: 22px 16px;
   will-change: transform;
 }
-#grid.icons .gw,
-.p-compact #grid .gw {
+#grid.grid--icons .grid__cards,
+.p-compact #grid .grid__cards {
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
 }
-.p-compact #grid .gw {
+.p-compact #grid .grid__cards {
   gap: 16px 12px;
 }
 #grid .card {
@@ -55,7 +55,7 @@ html:not(.gv) #grid {
 #grid .th img.ok {
   opacity: 1;
 }
-#grid.icons .th img {
+#grid.grid--icons .th img {
   width: 62%;
   height: 62%;
   object-fit: contain;
@@ -74,10 +74,10 @@ html:not(.gv) #grid {
 #grid .d .gi {
   background: var(--accent);
 }
-/* name: one line, or two on every card once any name in the folder needs them (#grid.two, set by
-   the extension), so all rows keep one height (the grid is windowed). A name breaks where a reader
-   would; one longer than two lines is cut inside its second line (.r), keeping the stem's tail and
-   the extension whole (the full name is the card's title) */
+/* name: one line, or two on every card once any name in the folder needs them (.grid--two-lines,
+   set by the extension), so all rows keep one height (the grid is windowed). A name breaks where a
+   reader would; one longer than two lines is cut inside its second line (.r), keeping the stem's
+   tail and the extension whole (the full name is the card's title) */
 #grid .cn {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -89,7 +89,7 @@ html:not(.gv) #grid {
   line-height: 18px;
   padding: 0 2px;
 }
-#grid.two .cn {
+#grid.grid--two-lines .cn {
   height: 36px;
 }
 #grid .cn .t {
@@ -118,7 +118,7 @@ html:not(.dark) #grid .th {
   }
 }
 @media (max-width: 640px) {
-  #grid .gw {
+  #grid .grid__cards {
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
     gap: 16px 10px;
   }

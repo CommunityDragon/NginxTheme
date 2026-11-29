@@ -1,0 +1,40 @@
+import type { FunctionComponent } from "preact";
+import type { Tr } from "../../../../lib/dict";
+
+export interface Props {
+  /** the extension's strings */
+  t: Tr;
+}
+
+/** the patch folders at the top of raw: the moving channels and a fixed patch */
+export const ChannelTable: FunctionComponent<Props> = ({ t }) => (
+  <table>
+    <thead>
+      <tr>
+        <th>{t("th_folder")}</th>
+        <th>{t("th_what")}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>latest/</code>
+        </td>
+        <td>{t("latest")}</td>
+      </tr>
+      <tr>
+        <td>
+          <code>pbe/</code>
+        </td>
+        <td>{t("pbe")}</td>
+      </tr>
+      <tr>
+        <td>
+          <code>16.23/</code>
+        </td>
+        <td>{t("fixed")}</td>
+      </tr>
+    </tbody>
+  </table>
+);
+if (import.meta.env.MODE === "development") ChannelTable.displayName = "ChannelTable";

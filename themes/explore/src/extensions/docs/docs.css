@@ -4,7 +4,7 @@
   margin: 0 auto;
   padding: 18px 0 40px;
 }
-.doc .kicker {
+.doc .doc__kicker {
   color: var(--muted);
   font-size: 13px;
   font-weight: 550;
@@ -105,7 +105,7 @@
   padding: 2px 0 2px 16px;
   box-shadow: inset 3px 0 0 var(--accent);
 }
-.doc blockquote .at {
+.doc blockquote .doc__tip {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -114,21 +114,21 @@
   font-weight: 600;
   font-size: 14px;
 }
-.doc blockquote .at .i {
+.doc blockquote .doc__tip .i {
   width: 16px;
   height: 16px;
 }
 .doc blockquote p {
   margin: 0;
 }
-.doc a.inl {
+.doc a.doc__link {
   color: var(--accent);
   font-weight: 550;
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
   text-underline-offset: 3px;
 }
-.doc .docfoot {
+.doc .doc__footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -139,23 +139,23 @@
   color: var(--faint);
   font-size: 13px;
 }
-.doc .docfoot a {
+.doc .doc__footer a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   color: var(--muted);
   font-weight: 550;
 }
-.doc .docfoot a:hover {
+.doc .doc__footer a:hover {
   color: var(--fg);
 }
-.doc .pager {
+.doc .doc__pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
   margin-top: 18px;
   gap: 12px;
 }
-.doc .pager a {
+.doc .doc__pager a {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -163,34 +163,34 @@
   border-radius: 14px;
   box-shadow: inset 0 0 0 1px var(--hover-strong);
 }
-.doc .pager a:hover {
+.doc .doc__pager a:hover {
   background: var(--hover);
 }
-.doc .pager a span {
+.doc .doc__pager a span {
   color: var(--muted);
   font-size: 12.5px;
 }
-.doc .pager a b {
+.doc .doc__pager a b {
   font-weight: 600;
 }
-.doc .pager a:last-child {
+.doc .doc__pager a:last-child {
   text-align: right;
 }
-.dtoc {
+.doc-contents {
   margin: 2px 0 6px 18px;
   box-shadow: inset 1.5px 0 0 var(--hover-strong);
 }
-.dtoc a {
+.doc-contents a {
   display: block;
   padding: 4px 10px 4px 14px;
   color: var(--faint);
   font-size: 13px;
   font-weight: 500;
 }
-.dtoc a:hover {
+.doc-contents a:hover {
   color: var(--fg);
 }
-.dtoc a.on {
+.doc-contents a.on {
   color: var(--fg);
   box-shadow: inset 1.5px 0 0 var(--fg);
 }
@@ -221,7 +221,7 @@ span.si:hover {
   .doc h1 {
     font-size: 32px;
   }
-  .doc .pager {
+  .doc .doc__pager {
     grid-template-columns: 1fr;
   }
   .doc td:first-child {
@@ -235,10 +235,10 @@ span.si:hover {
     position: absolute;
     inset: -6px;
   }
-  .doc .docfoot a {
+  .doc .doc__footer a {
     position: relative;
   }
-  .doc .docfoot a::after {
+  .doc .doc__footer a::after {
     content: "";
     position: absolute;
     inset: -12px -4px;

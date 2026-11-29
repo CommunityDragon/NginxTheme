@@ -9,25 +9,25 @@ html {
   --str: #b4b6ff;
   --bool: #f0abfc;
 }
-.dbar {
+.details-bar {
   display: flex;
   align-items: center;
   gap: 2px;
   padding: 12px 12px 0 20px;
 }
-.dbar .t {
+.details-bar .details-bar__title {
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
   margin-right: auto;
 }
-.dbar .pin.on {
+.details-bar .details-bar__pin.is-on {
   color: var(--accent);
 }
-.dbar .pin.on svg {
+.details-bar .details-bar__pin.is-on svg {
   fill: currentColor;
 }
-.dbody {
+.details-body {
   padding: 12px 20px 24px;
 }
 #dw:empty {
@@ -78,7 +78,7 @@ html {
 }
 /* a text preview keeps one height from the empty box to the text (and a count or "no preview" that
    replaces it, .tall): skeleton lines while it loads, then the text fades in */
-.pv pre.ld {
+.pv pre.is-loading {
   background:
     repeating-linear-gradient(var(--hover) 0 8px, transparent 8px 19px) 16px 19px / 58%
     calc(100% - 38px) no-repeat;
@@ -89,7 +89,7 @@ html {
   place-content: center;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pv :is(pre:not(.ld), .box.tall) {
+  .pv :is(pre:not(.is-loading), .box.tall) {
     animation: vIn 0.16s ease-out;
   }
 }
@@ -129,7 +129,7 @@ html {
   color: var(--muted);
   font-size: 13px;
 }
-.dacts {
+.details-actions {
   display: flex;
   gap: 8px;
   margin: 16px 0 4px;
@@ -164,7 +164,7 @@ html {
 .dark #details .tabs button.on {
   background: var(--hover-strong);
 }
-.urlbox {
+.details-url {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -175,7 +175,7 @@ html {
 }
 /* URLs are cut on the left (rtl overflow side), so the file name at the end stays readable; the
    <bdi> keeps the path itself left to right and short URLs stay left-aligned */
-.urlbox .u {
+.details-url .details-url__text {
   flex: 1;
   min-width: 0;
   font-family: var(--mono);
@@ -186,12 +186,12 @@ html {
   direction: rtl;
   text-align: left;
 }
-.u bdi {
+.details-url__text bdi {
   direction: ltr;
   unicode-bidi: isolate;
 }
-.urlbox .iconbtn,
-.alsocdn .iconbtn {
+.details-url .iconbtn,
+.details-cdn .iconbtn {
   width: 30px;
   height: 30px;
 }
@@ -200,21 +200,21 @@ html {
   font-size: 12.5px;
   margin: 8px 2px 0;
 }
-#details dl.kv {
+#details dl.details-facts {
   display: grid;
   grid-template-columns: 88px 1fr;
   gap: 6px 12px;
   margin: 0;
   font-size: 13px;
 }
-#details dl.kv dt {
+#details dl.details-facts dt {
   color: var(--muted);
 }
-#details dl.kv dd {
+#details dl.details-facts dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
-.alsocdn {
+.details-cdn {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -223,7 +223,7 @@ html {
   background: var(--glass-in);
   font-size: 12.5px;
 }
-.alsocdn .u {
+.details-cdn .details-url__text {
   font-family: var(--mono);
   font-size: 11.5px;
   color: var(--muted);
@@ -285,18 +285,18 @@ html:not(.dark) #details .tabs button.on {
       0 -12px 40px rgba(0, 0, 0, 0.2);
     overscroll-behavior: contain;
   }
-  .sel #details :is(.dbar, .dacts) {
+  .sel #details :is(.details-bar, .details-actions) {
     position: sticky;
     z-index: 2;
     background: var(--panel);
   }
-  /* the bar is the sheet's grab handle: drag it down to close (index.tsx) */
-  .sel #details .dbar {
+  /* the bar is the sheet's grab handle: drag it down to close (state/sheet.ts) */
+  .sel #details .details-bar {
     top: 0;
     padding: 18px 12px 8px 20px;
     touch-action: none;
   }
-  .sel #details .dbar::before {
+  .sel #details .details-bar::before {
     content: "";
     position: absolute;
     top: 6px;
@@ -307,30 +307,30 @@ html:not(.dark) #details .tabs button.on {
     border-radius: 3px;
     background: var(--hover-strong);
   }
-  .sel #details .dacts {
+  .sel #details .details-actions {
     bottom: 0;
     flex-wrap: nowrap;
     margin: 12px -20px 0;
     padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
   }
-  .sel #details .dacts .btn {
+  .sel #details .details-actions .btn {
     flex: 1;
     height: 44px;
   }
   /* in the sheet the name and its facts come first, over a short preview */
-  .sel #details .dmain {
+  .sel #details .details-main {
     display: flex;
     flex-direction: column;
   }
-  .sel #details .dmain > h3 {
+  .sel #details .details-main > h3 {
     order: -2;
     margin-top: 2px;
   }
-  .sel #details .dmain > .sub {
+  .sel #details .details-main > .sub {
     order: -1;
     margin-bottom: 14px;
   }
-  .sel #details .dmain > .pv {
+  .sel #details .details-main > .pv {
     min-height: 96px;
   }
   .sel #details .pv :is(img, video) {
@@ -344,10 +344,10 @@ html:not(.dark) #details .tabs button.on {
   .sel #details .pv :is(pre, .box.tall) {
     height: 150px;
   }
-  .sel #details .dmain > h4 {
+  .sel #details .details-main > h4 {
     margin-top: 20px;
   }
-  .sel #details .dmain > .tabs {
+  .sel #details .details-main > .tabs {
     align-self: flex-start;
   }
   /* toasts (pinned, copied) rise above the open sheet */
@@ -360,16 +360,17 @@ html:not(.dark) #details .tabs button.on {
     bottom: calc(-1 * var(--bot, var(--over, 0px)));
     max-height: calc(64vh + var(--bot, var(--over, 0px)));
   }
-  html.edge.sel #details .dacts {
+  html.edge.sel #details .details-actions {
     bottom: var(--bot, var(--over, 0px));
     padding-bottom: 10px;
   }
-  html.edge.sel #details .dbody {
+  html.edge.sel #details .details-body {
     padding-bottom: calc(24px + var(--bot, var(--over, 0px)));
   }
   /* past the pathbar the folder toolbar rides under the nav, shown while scrolling back up (html.tbs,
-     .tbv: index.tsx); the glass is a ::before, so the row keeps its box and the list never moves.
-     html.edge needs no other top: sticky counts from #sc's padding edge, which is --over down */
+     .tbv: state/sticky-toolbar.ts); the glass is a ::before, so the row keeps its box and the list
+     never moves. html.edge needs no other top: sticky counts from #sc's padding edge, which is
+     --over down */
   html.tbs #center > .toolbar {
     position: sticky;
     top: 60px;
