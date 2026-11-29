@@ -1,7 +1,8 @@
 <!--
   The nav bar. The three #nav-edge-* wrappers are only for an iPhone Safari bug: they let the bar
   hang from the bottom of the viewport instead of the top (scripts/page/nav/iphone-keyboard-fix.ts,
-  styles/parts/nav.css).
+  styles/parts/nav.css). Each "games:" line is a list of the games of shared/games/, which the build
+  writes in (tooling/vite/games.ts).
 -->
 <div id="nav-edge-outer">
   <div id="nav-edge-sticky">
@@ -30,9 +31,7 @@
             aria-haspopup="true"
             aria-expanded="false"
             aria-controls="nav-games-menu">
-            <img class="game-icon" src="/src/assets/games/league-of-legends.webp" width="26" height="26" alt="">
-            <span class="site-nav__game-name-full">League of Legends</span>
-            <span class="site-nav__game-name-short">LoL</span>
+            <!-- games: button -->
             <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <span class="site-nav__separator"></span>
@@ -105,26 +104,7 @@
 <div class="nav-menu" hidden>
   <div class="nav-menu__panel">
     <div id="nav-games-menu" class="dropdown" hidden>
-      <a href="/" class="is-selected" aria-current="page">
-        <img class="game-icon" src="/src/assets/games/league-of-legends.webp" width="34" height="34" alt="">
-        <span class="dropdown__item-text">League of Legends<small id="game-menu-lol-versions" class="game-versions"><span>Latest</span> · <span>PBE</span></small></span>
-      </a>
-      <a href="https://explore.communitydragon.org/tft/latest/">
-        <img class="game-icon" src="/src/assets/games/teamfight-tactics.webp" width="34" height="34" alt="">
-        <span class="dropdown__item-text">Teamfight Tactics<small>Live</small></span>
-      </a>
-      <a href="https://explore.communitydragon.org/val/latest/">
-        <img class="game-icon" src="/src/assets/games/valorant.webp" width="34" height="34" alt="">
-        <span class="dropdown__item-text">VALORANT<small>Live</small></span>
-      </a>
-      <a href="https://explore.communitydragon.org/2xko/latest/">
-        <img class="game-icon" src="/src/assets/games/2xko.webp" width="34" height="34" alt="">
-        <span class="dropdown__item-text">2XKO<small>Live</small></span>
-      </a>
-      <a href="https://explore.communitydragon.org/lor/latest/">
-        <img class="game-icon" src="/src/assets/games/legends-of-runeterra.webp" width="34" height="34" alt="">
-        <span class="dropdown__item-text">Legends of Runeterra<small>Live</small></span>
-      </a>
+      <!-- games: menu -->
     </div>
     <div id="nav-projects-menu" class="dropdown" hidden>
       <a href="/" class="is-selected">

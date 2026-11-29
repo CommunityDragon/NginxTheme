@@ -5,17 +5,20 @@
 //   r/search.<hash>.js                   the search dialog, import()ed by the page once it is idle
 //   r/worker.<hash>.js                   its worker (classic, IIFE)
 //   r/<name>.<hash>.<ext>                every file from src/assets/ the HTML or the CSS references
+//   r/badge-<id>.<hash>.webp             each game's badge, from shared/games/<id>/
 // Every file under r/ has its content hash in its name, so it can be cached forever.
 //
-// In the pages, their parts and the CSS, refer to a file in src/assets/ as /src/assets/<folder>/<name>; Vite
-// swaps in the hashed URL it is deployed under, /.theme/r/<name>.<hash>.<ext>. The folder is dropped
-// there, so every file name in src/assets/ must be unique.
+// In the pages, their parts and the CSS, refer to a file in src/assets/ as
+// /src/assets/<folder>/<name>; Vite swaps in the hashed URL it is deployed under,
+// /.theme/r/<name>.<hash>.<ext>. The folder is dropped there, so every file name in src/assets/
+// must be unique. The lists of games are written in by tooling/vite/games.ts.
 //
 // `npm run dev` and `npm run preview` serve raw's folders on http://localhost:8080 (PORT) with this
 // theme around the listings from RAW (raw.communitydragon.org), and pass everything else on to RAW.
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { fancyindexDev, upstreamProxy } from "./tooling/vite/fancyindex-dev.ts";
+import { games } from "./tooling/vite/games.ts";
 import { inlineScript } from "./tooling/vite/inline-script.ts";
 import { nginxPages } from "./tooling/vite/nginx-pages.ts";
 import { pages } from "./tooling/vite/pages.ts";
@@ -37,6 +40,13 @@ const fromHere = (relativePath: string) => fileURLToPath(new URL(relativePath, i
 const HASHED_NAMES = {
   asset: "r/[name].[hash][extname]",
   chunk: "r/[name].[hash].js",
+};
+
+// A file of a game's folder (its badge) is named after the game, as each game's is badge.webp.
+const GAME_FILE = /(?:^|\/)shared\/games\/([\w-]+)\/([\w-]+)\.\w+$/;
+const assetName = ({ originalFileNames }: { originalFileNames: readonly string[] }) => {
+  const game = originalFileNames.map((file) => GAME_FILE.exec(file)).find(Boolean);
+  return game ? `r/${game[2]}-${game[1]}.[hash][extname]` : HASHED_NAMES.asset;
 };
 
 // Vite wraps import() in a helper that preloads the chunk's CSS and shared chunks. search.ts has
@@ -83,6 +93,7 @@ export default defineConfig({
     ownSearchCopies,
     // first: a page and its parts are then handled as one HTML entry
     pages(),
+    games(),
     inlineScript({ target: BROWSER_TARGETS }),
     nginxPages({
       headerEnd: "<h1>",
@@ -131,7 +142,7 @@ export default defineConfig({
       output: {
         entryFileNames: HASHED_NAMES.chunk,
         chunkFileNames: HASHED_NAMES.chunk,
-        assetFileNames: HASHED_NAMES.asset,
+        assetFileNames: assetName,
       },
       // a cycle between modules can run one before its dependencies are initialized
       onwarn(warning, warn) {

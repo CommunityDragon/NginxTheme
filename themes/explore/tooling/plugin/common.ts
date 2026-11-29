@@ -3,8 +3,9 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { GAMES } from "../../../../shared/tooling/games.ts";
 import type { G } from "../extensions/games";
-import { extDir, GAMES, type Manifests, manifestFile } from "../extensions/manifests";
+import { extDir, type Manifests, manifestFile } from "../extensions/manifests";
 
 export const root = fileURLToPath(new URL("../..", import.meta.url));
 export const SRC = join(root, "src");

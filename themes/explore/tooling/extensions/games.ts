@@ -10,7 +10,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Game } from "../../../../shared/games/types.ts";
-import { GAMES, type Manifests } from "./manifests.ts";
+import { GAMES, inListOrder } from "../../../../shared/tooling/games.ts";
+import type { Manifests } from "./manifests.ts";
 
 export const GAME_IDS = {
   seo: "virtual:cd-games-seo",
@@ -98,8 +99,7 @@ export function gameList(src: string, ms: Manifests): G[] {
   }
   if (gs.filter((g) => g.main).length !== 1)
     throw new Error("shared/games: exactly one game is the main one");
-  const ord = (g: G) => (g.home ? g.home.order : Number.POSITIVE_INFINITY);
-  return gs.sort((a, b) => ord(a) - ord(b) || (a.id < b.id ? -1 : 1));
+  return inListOrder(gs, (g) => g);
 }
 
 const merge = (to: Json, from: Json, f: string, p = "") => {

@@ -1,12 +1,12 @@
 // The games, one folder shared/games/<id>/ each, its id the root segment the game is served from
 // (/lol/, /tft/, /2xko/). Adding a game is adding a folder:
 //   game.ts          `export default {...} satisfies Game`: data, with only `import type` imports
-//                    (explore's build evaluates it)
+//                    (both builds evaluate it)
 //   i18n/<tag>.json  {"games": {"<id>": name, "<id>Short": short name},
 //                     "hero": {"<id>": its blurb}}; en.json is needed, the other languages of
 //                    explore's dictionaries are optional
-//   badge.webp       its round icon, 68px (twice the largest it is drawn: 34px): the nav, the game
-//                    picker, the footer, explore's home tile
+//   badge.webp       its round icon, 68px (twice the largest it is drawn: 34px): both themes' nav,
+//                    games menu or picker and footer, explore's home tile
 //   tile.webp        explore's home tile art (with `home`)
 //   art.webp         explore's hero art on its pages (not the main game's: that one has the site's)
 //   card.webp        explore's landing: the live card; card-<channel>.webp another channel's, which
@@ -16,6 +16,8 @@
 // links, the landing block's heights, cards and popular folders, the version pills. Each game is
 // also an extension there, which Settings can turn off: its links then leave the nav, picker, home
 // tiles and footer from the next page on (html.x-<id>, main.css), and its own pages keep working.
+// Raw lists them in its nav's games button and menu and in its footer
+// (themes/raw/tooling/vite/games.ts); shared/tooling/games.ts reads them for both, in list order.
 
 /** what a game's game.ts holds */
 export interface Game {

@@ -10,9 +10,9 @@
 //                        <html> classes and views that belong to one (dropped when it is off)
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { transformWithEsbuild } from "vite";
 import type { Game } from "../../../../shared/games/types.ts";
+import { GAMES } from "../../../../shared/tooling/games.ts";
 import type { Condition, Manifest } from "../../src/core/ext/api";
 import { compile, KEYS, STATE } from "../../src/core/ext/conditions.ts";
 
@@ -39,9 +39,6 @@ export type Manifests = Map<string, Manifest>;
 export function extDir(src: string) {
   return join(src, "extensions");
 }
-/** the games' folders: shared/games/<id>/ */
-export const GAMES = fileURLToPath(new URL("../../../../shared/games/", import.meta.url));
-
 /** the file an extension is declared in: a game's game.ts or a manifest.ts */
 export const manifestFile = (src: string, id: string) => {
   const game = join(GAMES, id, "game.ts");
