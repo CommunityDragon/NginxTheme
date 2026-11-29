@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { G } from "../extensions/games";
-import { extDir, type Manifests } from "../extensions/manifests";
+import { extDir, GAMES, type Manifests, manifestFile } from "../extensions/manifests";
 
 export const root = fileURLToPath(new URL("../..", import.meta.url));
 export const SRC = join(root, "src");
@@ -21,10 +21,12 @@ export interface State {
 }
 export type Watch = { addWatchFile(f: string): void };
 
-/** src/extensions/<id>/manifest.ts, read again at the start of every build (tooling/extensions/manifests.ts) */
+/** src/extensions/<id>/manifest.ts and shared/games/<id>/game.ts, read again at the start of every
+ *  build (tooling/extensions/manifests.ts) */
 export const watchManifests = (ctx: Watch, st: State) => {
   ctx.addWatchFile(extDir(SRC));
-  for (const id of st.ms.keys()) ctx.addWatchFile(join(extDir(SRC), id, "manifest.ts"));
+  ctx.addWatchFile(GAMES);
+  for (const id of st.ms.keys()) ctx.addWatchFile(manifestFile(SRC, id));
 };
 /** a game's folder (its images) and strings */
 export const watchGames = (ctx: Watch, st: State) => {

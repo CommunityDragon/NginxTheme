@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { transformWithEsbuild } from "vite";
 import { expand, type G, withGames } from "../extensions/games";
-import { extDir } from "../extensions/manifests";
+import { extDir, GAMES } from "../extensions/manifests";
 import { BASE, type Dict, hash6, type Json, noExport, readSrc, SRC } from "./common";
 
 const LOCALES = join(SRC, "i18n/locales");
@@ -106,12 +106,13 @@ export async function emitDictionaries(ctx: Emit, gs: G[], pageFiles: string[]) 
   const i18n: Record<string, string> = {};
   const codes: Record<string, string> = {};
   const ncodes: Record<string, string> = {};
-  // A namespace named after an extension (src/extensions/<id>/) holds strings only that lazy
-  // extension renders: they go into a second, lazy file (CD.X) that core/ext/host.ts merges into
-  // CD.L before activating one, so the blocking dictionary stays small as extensions add strings.
+  // A namespace named after an extension (src/extensions/<id>/, shared/games/<id>/) holds strings
+  // only that lazy extension renders: they go into a second, lazy file (CD.X) that
+  // core/ext/host.ts merges into CD.L before activating one, so the blocking dictionary stays small
+  // as extensions add strings.
   // Keys the shell or boot script reference (data-i, data-ia, "key") stay blocking, except
   // SHELL_LAZY, and so do CORE_EXT.
-  const isl = new Set([...readdirSync(extDir(SRC)), ...LAZY_NS]);
+  const isl = new Set([...readdirSync(extDir(SRC)), ...readdirSync(GAMES), ...LAZY_NS]);
   const shell = pageFiles.map((f) => expand(readSrc(f), gs)).join("\n");
   const lazy = (k: string) =>
     SHELL_LAZY.test(k) ||

@@ -1,5 +1,6 @@
-// Build side of the games: the extensions whose manifest has contributes.game (src/core/ext/api.ts
-// Game). Reads their strings and images and makes every per-game table from them:
+// Build side of the games: the folders of shared/games/ (shared/games/types.ts), which
+// manifests.ts lists as extensions with contributes.game. Reads their strings and images and makes
+// every per-game table from them:
 //   expand()        the shell's %games%…%/games% lists (nav, picker, hero, home tiles, footer)
 //   gameCss()       a stylesheet's __game__ tokens, before Vite reads it (tooling/plugin/css.ts)
 //   bootSource()    boot.ts's tables and its game code (__ART__, __GR__, __VIEW__, __CHAN__ …)
@@ -8,8 +9,8 @@
 //   withGames()     a language's dictionary with the games' i18n/<tag>.json merged in
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Game } from "../../src/core/ext/api";
-import { extDir, type Manifests } from "./manifests.ts";
+import type { Game } from "../../../../shared/games/types.ts";
+import { GAMES, type Manifests } from "./manifests.ts";
 
 export const GAME_IDS = {
   seo: "virtual:cd-games-seo",
@@ -20,7 +21,7 @@ export const GAME_IDS = {
 
 export interface G extends Game {
   id: string;
-  /** src/extensions/<id>/ */
+  /** shared/games/<id>/ */
   dir: string;
   /** English: games.<id>, games.<id>Short, hero.<id> */
   name: string;
@@ -50,9 +51,9 @@ export function gameList(src: string, ms: Manifests): G[] {
   for (const [id, m] of ms) {
     const g = m.contributes?.game;
     if (!g) continue;
-    const dir = join(extDir(src), id);
+    const dir = join(GAMES, id);
     const bad = (msg: string): never => {
-      throw new Error(`src/extensions/${id}/${msg}`);
+      throw new Error(`shared/games/${id}/${msg}`);
     };
     // its own keys only, so two games (or a game and the main dictionary) never collide
     const own = new RegExp(`^(games\\.${esc(id)}([A-Z]\\w*)?|hero\\.${esc(id)})$`);
@@ -61,7 +62,7 @@ export function gameList(src: string, ms: Manifests): G[] {
     for (const f of existsSync(i18n) ? readdirSync(i18n) : []) {
       const tag = f.replace(/\.json$/, "");
       if (!f.endsWith(".json") || !tags.includes(tag))
-        bad(`i18n/${f}: not a language of src/i18n/locales`);
+        bad(`i18n/${f}: not one of explore's languages (src/i18n/locales)`);
       ds[tag] = leaves(readJson(join(i18n, f)));
       for (const k of Object.keys(ds[tag]))
         if (!own.test(k)) bad(`i18n/${f}: ${k}: a game has games.${id}* and hero.${id}`);
@@ -70,13 +71,13 @@ export function gameList(src: string, ms: Manifests): G[] {
       const v = ds.en?.[k];
       return typeof v === "string" && v ? v : bad(`i18n/en.json: no ${k}`);
     };
-    if (g.main && g.art) bad("manifest.ts: the main game's pages have the site's hero art: no art");
-    if (!g.main && !g.art) bad("manifest.ts: contributes.game.art is needed");
+    if (g.main && g.art) bad("game.ts: the main game's pages have the site's hero art: no art");
+    if (!g.main && !g.art) bad("game.ts: art is needed");
     const { build, shape } = g.version || {};
     if (build && !/\((?!\?)/.test(build))
-      bad("manifest.ts: version.build: a regex source, its group 1 the build");
+      bad("game.ts: version.build: a regex source, its group 1 the build");
     if (shape && !(shape.length === 2 && shape.every(Number.isInteger)))
-      bad("manifest.ts: version.shape: [tiles, folded major versions]");
+      bad("game.ts: version.shape: [tiles, folded major versions]");
     for (const f of [
       "badge.webp",
       "card.webp",
@@ -96,7 +97,7 @@ export function gameList(src: string, ms: Manifests): G[] {
     });
   }
   if (gs.filter((g) => g.main).length !== 1)
-    throw new Error("contributes.game: exactly one game is the main one");
+    throw new Error("shared/games: exactly one game is the main one");
   const ord = (g: G) => (g.home ? g.home.order : Number.POSITIVE_INFINITY);
   return gs.sort((a, b) => ord(a) - ord(b) || (a.id < b.id ? -1 : 1));
 }

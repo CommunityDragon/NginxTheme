@@ -80,14 +80,14 @@ The listing CSS styles nginx's own `<table id=list>`:
 | `src/boot/`            | the inline boot script; `i18n.ts` is the body of each language's dictionary script                                                                             |
 | `src/core/`            | core's modules; `route.ts` (views), `i18n.ts` (`t`, `tn`, `num` for extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk) |
 | `src/core/ext/`        | the extension host (in core), the runtime chunk, the conditions and the API types                                                                              |
-| `src/extensions/<id>/` | one folder per extension or game ([guide](src/extensions/README.md))                                                                                           |
+| `src/extensions/<id>/` | one folder per extension ([guide](src/extensions/README.md)); a game is a folder of `../../shared/games/`                                                      |
 | `src/styles/`          | the core stylesheet and its partials                                                                                                                           |
 | `src/lib/`             | code several extensions share: `rows.ts` (the listing as data), `fit.ts` (sticky cards), `html.ts`, `lists.ts`, `search/` (the search engine)                  |
 | `src/components/`      | `kit.tsx`, the game-data views' shared parts                                                                                                                   |
 | `src/workers/search/`  | the search worker                                                                                                                                              |
 | `src/i18n/`            | `locales/<tag>.json` and the per-language typography (`lang.css`)                                                                                              |
 | `tooling/plugin/`      | the Vite plugin: `index.ts` composes `shell`, `boot`, `i18n`, `assets`, `virtual`, `css` and `common`                                                          |
-| `tooling/extensions/`  | the extension tables (`manifests.ts`) and the game tables (`games.ts`), from the manifests                                                                     |
+| `tooling/extensions/`  | the extension tables (`manifests.ts`) and the game tables (`games.ts`), from the manifests and the games                                                       |
 | `tooling/`             | besides those: `dev.ts` (dev server), `size.ts` (size report), `i18n-check.ts` (translation check), `tiles.sh` (home tiles)                                    |
 
 ## 3. localStorage and IndexedDB

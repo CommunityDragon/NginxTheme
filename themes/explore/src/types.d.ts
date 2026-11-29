@@ -5,7 +5,7 @@ type PageType = "home" | "game" | "dir" | "nf";
 /** Set up synchronously by the inline boot script in <head>; shared by core and extensions. */
 interface CDGlobal {
   pt: PageType;
-  /** game key: a game extension's id (src/extensions/<id>/, contributes.game); the main game's
+  /** game key: a game extension's id (shared/games/<id>/); the main game's
    *  outside every game root */
   g: string;
   /** root of a game other than the main one when the page is under one; "" for the main game */

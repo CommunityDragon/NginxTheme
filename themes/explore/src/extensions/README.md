@@ -1,12 +1,14 @@
 # Extensions
 
 Every feature beyond the plain listing is an extension: the menus, search, the details panel, the
-landing pages, each game. An extension is one folder here. Core only knows it through tables the
-build compiles from its manifest, and it loads the code only when the manifest says so. A user can
-turn every extension off in Settings except Settings itself.
+landing pages, each game. An extension is one folder here; a game is one folder of
+[`shared/games/`](../../../../shared/games/), which raw lists too. Core only knows an extension
+through tables the build compiles from its manifest, and it loads the code only when the manifest
+says so. A user can turn every extension off in Settings except Settings itself.
 
-The types are in [`src/core/ext/api.ts`](../core/ext/api.ts): `Manifest`, `Condition`, `Ctx` and
-`Game`. Each field is documented there.
+The types are in [`src/core/ext/api.ts`](../core/ext/api.ts): `Manifest`, `Condition` and `Ctx`;
+`Game` is in [`shared/games/types.ts`](../../../../shared/games/types.ts). Each field is documented
+there.
 
 ## A folder
 
@@ -150,8 +152,9 @@ extension activates with `activate: [{ view: "<name>" }]`.
 
 ## Games
 
-A game is an extension with `contributes.game` and no code: `manifest.ts`, its strings and its
-images. The build (`tooling/extensions/games.ts`) makes every per-game table from the manifests:
+A game is a folder `shared/games/<id>/` with no code: `game.ts`, its strings and its images. The
+build lists it as an extension with `contributes.game`, named after its English name, and makes
+every per-game table from them (`tooling/extensions/games.ts`):
 
 - boot's colours, art and path views;
 - the shell's nav badges, picker, home tiles and footer links;
@@ -163,8 +166,8 @@ Adding a game needs only a new folder; nothing else is edited. The `lol` folder 
 (`main: true`): home and every page outside a game root are its pages. Copy the closest game's
 folder and change:
 
-- `manifest.ts`: colours, channels, home tile order, version source, landing heights, popular files
-  (see `Game` in api.ts);
+- `game.ts`: colours, channels, home tile order, version source, landing heights, popular files
+  (see `Game` in `shared/games/types.ts`);
 - `i18n/<tag>.json`: `{"games": {"<id>": "Name", "<id>Short": "Short"}, "hero": {"<id>": "…"}}`;
 - `badge.webp` (icon), `tile.webp` (home tile), `art.webp` (hero art), `card.webp` (live card).
 

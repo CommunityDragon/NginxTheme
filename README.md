@@ -31,6 +31,9 @@ Any workspace script runs from the root as `npm run <script> -w explore` (or `-w
 - `shared/tooling/pages.ts`: the page convention (`src/pages/`, with the parts in `src/parts/`) and
   the builder that puts each page in its layout.
 - `shared/tooling/size.ts`: the size report each build ends with, for reading, not for limits.
+- `shared/games/<id>/`: one folder per game, its data (`game.ts`), names and images;
+  [`shared/games/types.ts`](shared/games/types.ts) says what a folder holds. Adding a game is
+  adding a folder.
 
 ## Deploy
 
