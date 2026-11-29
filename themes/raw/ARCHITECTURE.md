@@ -5,26 +5,28 @@ and deploy it is in the [README](README.md).
 
 ## 1. Where things live
 
-`src/` holds four trees and nothing else: `html/` (the markup), `styles/` (the CSS), `scripts/`
-(the TypeScript) and `assets/` (the images). Each part of the page has a file or folder of the same
-name in the first three:
+`src/` holds five trees and nothing else: `pages/` (the pages), `parts/` (their markup), `styles/`
+(the CSS), `scripts/` (the TypeScript) and `assets/` (the images). Each part of the page has a file
+or folder of the same name in `parts/`, `styles/` and `scripts/`:
 
-| Part                                                  | Markup (`src/html/`)     | Styles (`src/styles/`)                                                                                    | Scripts (`src/scripts/`)                                                                               |
-| ----------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| The `<head>`                                          | `head.html`              |                                                                                                           | `head/head.ts` (inlined, runs before first paint), `page/seo.ts`                                       |
-| The nav bar and its menus                             | `nav.html`               | `parts/nav.css`, `parts/nav-search.css`, `parts/nav-menus.css`, `parts/nav-phone-menu.css`                | `page/nav/` (`nav.ts`: `initNav`)                                                                      |
-| The hero and its search fields                        | `hero.html`              | `parts/hero.css`, `parts/hero-search.css`                                                                 | `page/search-fields/` (`search-fields.ts`: `initSearchFields`; `load-search.ts`: `loadSearchWhenIdle`) |
-| The listing's card: its bar, the crumbs and the table | `listing.html`           | `parts/listing-card.css`, `parts/listing-crumbs.css`, `parts/listing-table.css`, `parts/listing-grid.css` | `page/listing/` (`listing.ts`: `initListing`): `toolbar.ts`, `crumbs/`, `table/`                       |
-| The home page (the listing at `/`)                    |                          | `pages/home.css`                                                                                          | `page/listing/home/`                                                                                   |
-| The search results (in `listing.html`)                |                          | `search.css` (the search adds it)                                                                         | `search/` (a chunk of its own) and `worker/` (its worker)                                              |
-| The footer                                            | `footer.html`            | `parts/footer.css`                                                                                        |                                                                                                        |
-| The whole page                                        | `index.html` (the frame) | `page.css` (imports only), `base/`, `components/`, `states/reveal.css`                                    | `page/page.ts`, `page/startup/`, `page/ads.ts`, `shared/`                                              |
+| Part                                                  | Markup (`src/`)       | Styles (`src/styles/`)                                                                                    | Scripts (`src/scripts/`)                                                                               |
+| ----------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| The `<head>`                                          | `parts/head.html`     |                                                                                                           | `head/head.ts` (inlined, runs before first paint), `page/seo.ts`                                       |
+| The nav bar and its menus                             | `parts/nav.html`      | `parts/nav.css`, `parts/nav-search.css`, `parts/nav-menus.css`, `parts/nav-phone-menu.css`                | `page/nav/` (`nav.ts`: `initNav`)                                                                      |
+| The hero and its search fields                        | `parts/hero.html`     | `parts/hero.css`, `parts/hero-search.css`                                                                 | `page/search-fields/` (`search-fields.ts`: `initSearchFields`; `load-search.ts`: `loadSearchWhenIdle`) |
+| The listing's card: its bar, the crumbs and the table | `pages/_listing.html` | `parts/listing-card.css`, `parts/listing-crumbs.css`, `parts/listing-table.css`, `parts/listing-grid.css` | `page/listing/` (`listing.ts`: `initListing`): `toolbar.ts`, `crumbs/`, `table/`                       |
+| The home page (the listing at `/`)                    |                       | `pages/home.css`                                                                                          | `page/listing/home/`                                                                                   |
+| The search results (in `_listing.html`)               |                       | `search.css` (the search adds it)                                                                         | `search/` (a chunk of its own) and `worker/` (its worker)                                              |
+| The footer                                            | `parts/footer.html`   | `parts/footer.css`                                                                                        |                                                                                                        |
+| The whole page                                        | `pages/_layout.html`  | `page.css` (imports only), `base/`, `components/`, `states/reveal.css`                                    | `page/page.ts`, `page/startup/`, `page/ads.ts`, `shared/`                                              |
 
-`index.html` is the frame: the `<html>`, `<head>` and `<body>` tags, the entries (the boot
-script, the stylesheet and the page code) and one `<!-- include: src/html/<part>.html -->` per
-part. The build puts each partial where its include is (`tooling/vite/html-includes.ts`), before
-anything else reads the HTML, so a partial is handled as if it were written in `index.html`.
-fancyindex writes the path and the table where `<h1>{{index}}</h1>` is, in `listing.html`; the
+`src/pages/` follows the convention both themes share (`shared/tooling/pages.ts`):
+`_layout.html` is the frame, with the `<html>`, `<head>` and `<body>` tags, the entries (the boot
+script, the stylesheet and the page code), one `<!-- include: ../parts/<part>.html -->` per part
+and a `<slot></slot>` where a page goes. `_listing.html` is the one page raw has: the listing's
+card. The build puts it in the layout and each partial where its include is
+(`tooling/vite/pages.ts`), before anything else reads the HTML, so the result is handled as one
+HTML entry. fancyindex writes the path and the table where `<h1><!-- listing --></h1>` is; the
 build cuts the page there into `nginx-before.html` and `nginx-after.html`. The HTML is laid out by
 hand, one element per line with a comment over each part; the build drops the comments and the
 line breaks between tags.
@@ -74,8 +76,8 @@ happen in.
 | File             | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `src/assets/`    | Images: the logo, touch icon and link preview (`brand/`), the game icons (`games/`) and the hero and home-card art (`art/`). In the HTML and the CSS, refer to one as `/src/assets/<folder>/<name>`. The build swaps in the hashed URL it is deployed under, `/.theme/r/<name>.<hash>.<ext>` (without the folder, so every file name must be unique). Only referenced files are emitted.                                                         |
-| `vite.config.ts` | The build. Vite builds `index.html` (the page code, the search chunk, the worker and the assets) and minifies the code with terser and the CSS with esbuild (which, unlike Lightning CSS, keeps declarations in their order).                                                                                                                                                                                                                    |
-| `tooling/`       | The build's own code. The Vite plugins in `tooling/vite/` put the partials in (`html-includes.ts`), inline the boot script, the CSS and the page code (`inline-script.ts`, `nginx-pages.ts`), cut the page at the listing slot and check the result, and make `npm run dev` serve listings (`fancyindex-dev.ts`, `fancyindex.ts`). `size.ts` prints the size report after `npm run build`.                                                       |
+| `vite.config.ts` | The build. Vite builds `src/pages/_listing.html` (the page code, the search chunk, the worker and the assets) and minifies the code with terser and the CSS with esbuild (which, unlike Lightning CSS, keeps declarations in their order).                                                                                                                                                                                                       |
+| `tooling/`       | The build's own code. The Vite plugins in `tooling/vite/` put the page in its layout and the partials in (`pages.ts`, with `shared/tooling/pages.ts`), inline the boot script, the CSS and the page code (`inline-script.ts`, `nginx-pages.ts`), cut the page at the listing slot and check the result, and make `npm run dev` serve listings (`fancyindex-dev.ts`, `fancyindex.ts`). `size.ts` prints the size report after `npm run build`.    |
 | `tsconfig.json`  | Type checking (`npm run typecheck`), which the build skips: Vite only strips the types. Each `tsconfig.json` checks the folder it is in, and the nearest one wins, so an editor picks the right one too. This one holds the shared options and checks the Vite config and `tooling/` under Node; `src/scripts/tsconfig.json` checks the page code against the DOM, and `src/scripts/worker/tsconfig.json` the worker against a worker's globals. |
 | `biome.json`     | Formatting and lint rules (`npm run lint`; `npm run lint:fix` formats), with the import rules above. The TypeScript and the CSS are formatted at 100 columns; import sorting is off. `dist/` and the HTML are left alone.                                                                                                                                                                                                                        |
 
@@ -87,11 +89,11 @@ What gets stored in the browser:
 
 ## 2. Where new code goes
 
-- **`src/` holds `html/`, `styles/`, `scripts/` and `assets/` and nothing else.** No file goes in
-  the root of `src/`, and none of the four trees mixes in another kind of file.
-- **A part of the page has the same name in all three trees.** The nav is `html/nav.html`,
-  `styles/parts/nav*.css` and `scripts/page/nav/`. A new part gets a partial in `html/` (with an
-  include in `index.html`), a file in `styles/parts/` (imported from `styles/page.css`, in page
+- **`src/` holds `pages/`, `parts/`, `styles/`, `scripts/` and `assets/` and nothing else.** No
+  file goes in the root of `src/`, and none of the five trees mixes in another kind of file.
+- **A part of the page has the same name in all three trees.** The nav is `parts/nav.html`,
+  `styles/parts/nav*.css` and `scripts/page/nav/`. A new part gets a partial in `parts/` (with an
+  include in `pages/_layout.html` or `pages/_listing.html`), a file in `styles/parts/` (imported from `styles/page.css`, in page
   order) and, if it has code, a folder in `scripts/page/` with one init function that
   `page/page.ts` calls.
 - **A rule goes in the file of the part it styles.** A style more than one part uses goes in

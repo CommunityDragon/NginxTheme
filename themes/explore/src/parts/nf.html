@@ -1,8 +1,7 @@
 <!--
-  404.html only: theme-plugin puts this where nginx-before.html has %NF% (empty on listing pages,
-  so they do not carry the 404 page's markup and CSS). The boot script reads the English title and
-  text from data-title / data-text; core marks the missing part of the address and finds the
-  closest folder that exists.
+  The 404's notice: pages/_404.html puts it in the layout's hero slot, so the listing does not carry
+  its markup and CSS. The boot script reads the English title and text from data-title / data-text;
+  core marks the missing part of the address and finds the closest folder that exists.
 -->
 <style>
 .nfacts{display:flex;flex-direction:column;align-items:flex-start;gap:22px;margin-top:28px;max-width:100%}

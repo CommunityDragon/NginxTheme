@@ -2,7 +2,7 @@
 
 The theme for [raw.communitydragon.org](https://raw.communitydragon.org): nginx
 fancyindex header and footer files, plus a lazy-loaded search. There is no framework
-and no CSS toolchain: one template (`index.html`, with one partial per part of the page), one
+and no CSS toolchain: one page (`src/pages/`, with one partial per part of the page), one
 stylesheet (plain CSS, one file per part), one page script, and a search that loads once the page
 is idle.
 
@@ -20,9 +20,9 @@ listing, with the theme around it. Every other request (files, `/t/` thumbnails,
 `/json/`, search indexes) is proxied to raw. Vite prints the theme's own URL,
 `/.theme/`; the listings are at `/`.
 
-- `npm run dev` serves `index.html` and `src/` through Vite: saving a file that
+- `npm run dev` serves `src/pages/_listing.html` and `src/` through Vite: saving a file that
   `src/styles/page.css` imports swaps the styles in place, and any other edit (a partial in
-  `src/html/` too) reloads the page.
+  `src/parts/` too) reloads the page.
 - `npm run preview` builds `dist/` first and wraps the listings in `nginx-before.html`
   and `nginx-after.html`, the exact bytes production serves.
 

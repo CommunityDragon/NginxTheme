@@ -1,5 +1,6 @@
 // Text helpers for an HTML template that nginx serves in two halves. The build (nginx-pages.ts)
 // and the dev server use the same ones, so both cut the page the same way.
+import { cutListing } from "../../../../shared/tooling/pages.ts";
 
 const CODE = /(<(script|style)\b[^>]*>)([\s\S]*?)(<\/\2>)/gi;
 
@@ -38,11 +39,10 @@ export function collapse(html: string): string {
 }
 
 /**
- * Cuts the page at `slot`, which must occur exactly once, into the two trimmed halves around it.
+ * The listing page cut at its marker (shared/tooling/pages.ts) and collapsed: the header, ending
+ * with the <h1> fancyindex continues, and the footer, from after the </h1>.
  */
-export function split(html: string, slot: string): [before: string, after: string] {
-  const parts = html.split(slot);
-  if (parts.length !== 2)
-    throw new Error(`the template must hold ${slot} exactly once, not ${parts.length - 1} times`);
-  return [parts[0].trim(), parts[1].trim()];
+export function listingHalves(html: string): [before: string, after: string] {
+  const [before, after] = cutListing(html);
+  return [collapse(before), collapse(after)];
 }

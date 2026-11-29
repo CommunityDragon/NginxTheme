@@ -46,8 +46,8 @@ export function showScope(context: SearchContext) {
     for (const group of document.querySelectorAll<HTMLElement>(".search-options__scope"))
       group.hidden = true;
 
-  // The page comes with pills for "latest" and "pbe" (index.html). On any other patch, add a pill
-  // for it. Then mark this page's patch as selected.
+  // The page comes with pills for "latest" and "pbe" (parts/hero.html). On any other patch, add a
+  // pill for it. Then mark this page's patch as selected.
   if (!$(`.search-options__patch [data-patch="${context.patch}"]`))
     $(".search-options__patch").insertAdjacentHTML(
       "beforeend",

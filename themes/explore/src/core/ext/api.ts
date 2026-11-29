@@ -82,7 +82,7 @@ export interface FileAction {
   label: string;
   /** English label */
   en: string;
-  /** sprite icon id (shell/sprite.svg, without "i-") */
+  /** sprite icon id (parts/sprite.svg, without "i-") */
   icon: string;
   /** link: {name} is the file name, {1}, {2}… the match's groups; each URL-encoded */
   href: string;

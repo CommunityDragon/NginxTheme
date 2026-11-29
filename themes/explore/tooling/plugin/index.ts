@@ -1,11 +1,11 @@
-// Vite plugin that turns the bundle into the two files nginx concatenates around its
-// fancyindex output (dist/nginx-before.html, dist/nginx-after.html) plus hashed assets
-// under dist/v5/. Everything here runs at build time only. The parts, in tooling/plugin/:
+// Vite plugin that turns the bundle into the pages nginx serves (src/pages/: the two halves it
+// wraps around its fancyindex output, nginx-before.html and nginx-after.html, home and the 404)
+// plus hashed assets under dist/v5/. Everything here runs at build time only. The parts, in tooling/plugin/:
 //   common   paths, helpers, the build state (manifests, games)
 //   assets   the images
 //   i18n     the per-language dictionary scripts
 //   boot     the inline boot script (src/boot/)
-//   shell    nginx-before/after.html, header/footer, home and 404
+//   pages    the pages: the listing's halves, home and the status pages
 //   virtual  the virtual:cd-* modules
 //   css      a stylesheet's game tokens
 import { dirname, join } from "node:path";
@@ -17,7 +17,7 @@ import { bootFiles, buildBoot } from "./boot";
 import { SRC, type State, watchGames, watchManifests } from "./common";
 import { cssPlugin } from "./css";
 import { emitDictionaries, LANG_CSS } from "./i18n";
-import { emitShell, SHELL_FILES } from "./shell";
+import { emitPages, pageSources } from "./pages";
 import { loadVirtual, VIRTUAL } from "./virtual";
 
 export { EN_ID } from "./virtual";
@@ -54,13 +54,14 @@ export default function theme(): Plugin[] {
       return loadVirtual(this, st, id);
     },
     async generateBundle(_o, bundle) {
-      const boots = bootFiles();
-      for (const f of [...SHELL_FILES, ...boots]) this.addWatchFile(join(SRC, f));
+      const sources = [...pageSources(), ...bootFiles()];
+      this.addWatchFile(join(SRC, "pages"));
+      for (const f of sources) this.addWatchFile(join(SRC, f));
       this.addWatchFile(LANG_CSS);
       watchGames(this, st);
 
       const img = emitImages(this, st.gs);
-      const i18n = await emitDictionaries(this, st.gs, [...SHELL_FILES, ...boots]);
+      const i18n = await emitDictionaries(this, st.gs, sources);
 
       // the entry chunk + its CSS
       const core = Object.values(bundle).find(
@@ -74,7 +75,7 @@ export default function theme(): Plugin[] {
       const boot = await buildBoot(st.gs, st.ms, i18n, img, st.watch);
       for (const f of boot.inputs) this.addWatchFile(f);
 
-      emitShell(this, {
+      emitPages(this, {
         gs: st.gs,
         img,
         bootJs: boot.code,

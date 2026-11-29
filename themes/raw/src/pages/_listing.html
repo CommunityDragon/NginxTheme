@@ -1,6 +1,6 @@
 <!--
-  The search results (filled in by scripts/search/) and the listing card, with the slot
-  nginx-pages cuts the page at.
+  The folder listing: the search results (filled in by scripts/search/) and the listing card, with
+  the marker nginx-pages cuts the page at.
 -->
 <main class="container container--narrow">
   <section id="search-results" hidden></section>
@@ -42,10 +42,10 @@
       </span>
     </div>
     <!--
-      The slot: fancyindex writes the folder's path, the </h1> and the table here.
+      Where fancyindex writes the folder's path, the </h1> and the table.
       scripts/page/listing/crumbs/crumbs.ts turns the path into crumbs.
     -->
-    <h1>{{index}}</h1>
+    <h1><!-- listing --></h1>
     <p id="listing-no-matches" hidden>Nothing here matches that filter.</p>
   </div>
 </main>

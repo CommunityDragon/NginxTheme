@@ -1,16 +1,15 @@
-// Turns the built index.html into the two files nginx's fancyindex wraps around its listing:
-// everything before the slot becomes the header, everything after it the footer. The page's
+// Turns the built listing page (src/pages/_listing.html in its layout) into the two files nginx's
+// fancyindex wraps around its listing: everything before the listing marker becomes the header,
+// everything after its </h1> the footer. The page's
 // stylesheet and entry chunk are inlined, so a listing needs no request before first paint, and
 // the only chunk left in the output is the one the entry import()s.
 //
 // Every assumption the inlining relies on is checked, and a build that breaks one fails.
 import { basename } from "node:path";
 import type { Plugin, Rollup } from "vite";
-import { collapse, split } from "./html.ts";
+import { listingHalves } from "./html.ts";
 
 export interface NginxPagesOptions {
-  /** where fancyindex writes the path and the table; it occurs once in the template */
-  slot: string;
   /** the header has to end with this, which fancyindex continues */
   headerEnd: string;
   /** the footer has to start with this */
@@ -23,7 +22,7 @@ export interface NginxPagesOptions {
   inline: { entry: string; lazy: string };
   /** the reference the deploy checks for on the live server, so the build checks it too */
   mark: { file: string; re: RegExp };
-  /** the built template, the header and the footer */
+  /** the built listing page (its path under Vite's root), the header and the footer */
   files?: { template: string; header: string; footer: string };
 }
 
@@ -52,7 +51,7 @@ const isAscii = (text: string) => /^[\x20-\x7e\t\n\r]*$/.test(text);
 
 export function nginxPages(options: NginxPagesOptions): Plugin {
   const files = options.files ?? {
-    template: "index.html",
+    template: "src/pages/_listing.html",
     header: "nginx-before.html",
     footer: "nginx-after.html",
   };
@@ -138,53 +137,61 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
           if (text.toLowerCase().includes(closingTag) || !isAscii(text))
             fail(`the inlined ${label} contains ${closingTag} or non-ASCII`);
 
-        // --- the template ---
-        let html = collapse(String(template.source));
+        // --- the template, in its two halves: <head> is in the header, </body> in the footer ---
+        let before: string;
+        let after: string;
+        try {
+          [before, after] = listingHalves(String(template.source));
+        } catch (error) {
+          return fail((error as Error).message);
+        }
+        /** `part` is once in the page, and in `half` */
+        const onceIn = (half: string, part: string) =>
+          occursOnce(before + after, part) && half.includes(part);
 
         // og:image must be an absolute URL, so it gets the origin.
-        const ogImageTags = [...html.matchAll(/<meta property="og:image" content="([^"]*)">/g)];
-        if (ogImageTags.length !== 1 || html.split('"og:image"').length !== 2)
-          fail("expected exactly one og:image");
+        const ogImageTags = [...before.matchAll(/<meta property="og:image" content="([^"]*)">/g)];
+        if (ogImageTags.length !== 1 || !onceIn(before, '"og:image"'))
+          fail("expected exactly one og:image, in <head>");
         const [ogImageTag, ogImagePath] = ogImageTags[0];
         if (
           !ogImagePath.startsWith(options.base) ||
           !bundle[ogImagePath.slice(options.base.length)]
         )
           fail(`og:image ${ogImagePath} is not a file of this build`);
-        html = html.replace(ogImageTag, () =>
+        before = before.replace(ogImageTag, () =>
           ogImageTag.replace(ogImagePath, options.origin + ogImagePath),
         );
 
         // Vite's own tags for the stylesheet and the entry make way for the inlined copies.
         const stylesheetTag = `<link rel="stylesheet" crossorigin href="${options.base}${stylesheetName}">`;
         const entryTag = `<script type="module" crossorigin src="${options.base}${pageChunk.fileName}"></script>`;
-        if (!occursOnce(html, stylesheetTag))
-          fail(`expected Vite's stylesheet link once: ${stylesheetTag}`);
-        if (!occursOnce(html, entryTag)) fail(`expected Vite's entry script once: ${entryTag}`);
-        html = html.replace(stylesheetTag, "").replace(entryTag, "");
+        if (!onceIn(before, stylesheetTag))
+          fail(`expected Vite's stylesheet link once, in <head>: ${stylesheetTag}`);
+        if (!onceIn(before, entryTag))
+          fail(`expected Vite's entry script once, in <head>: ${entryTag}`);
+        before = before.replace(stylesheetTag, "").replace(entryTag, "");
 
         // The CSS goes right after the first script, which has to be the inlined one in <head>
         // that sets the theme before anything is painted.
-        const headEnd = html.indexOf("</head>");
-        const firstScript = html.indexOf("<script");
-        if (firstScript < 0 || firstScript > headEnd || !html.startsWith("<script>", firstScript))
+        const headEnd = before.indexOf("</head>");
+        const firstScript = before.indexOf("<script");
+        if (
+          headEnd < 0 ||
+          firstScript < 0 ||
+          firstScript > headEnd ||
+          !before.startsWith("<script>", firstScript)
+        )
           fail("the first tag in <head> that is a <script> must be an inline one (data-inline)");
-        const firstScriptEnd = html.indexOf("</script>", firstScript) + "</script>".length;
-        html = `${html.slice(0, firstScriptEnd)}<style>${cssText}</style>${html.slice(firstScriptEnd)}`;
+        const firstScriptEnd = before.indexOf("</script>", firstScript) + "</script>".length;
+        before = `${before.slice(0, firstScriptEnd)}<style>${cssText}</style>${before.slice(firstScriptEnd)}`;
         // The page code goes last in <body>.
-        if (!occursOnce(html, "</body>")) fail("expected one </body>");
-        html = html.replace("</body>", () => `<script>${pageScript}</script></body>`);
+        if (!onceIn(after, "</body>")) fail("expected one </body>, in the footer");
+        after = after.replace("</body>", () => `<script>${pageScript}</script></body>`);
         delete bundle[pageChunk.fileName];
         delete bundle[stylesheetName];
 
         // --- the two halves ---
-        let before: string;
-        let after: string;
-        try {
-          [before, after] = split(html, options.slot);
-        } catch (error) {
-          return fail((error as Error).message);
-        }
         if (!/^<!doctype html>/i.test(before))
           fail(`${files.header} must start with <!doctype html>`);
         if (!before.endsWith(options.headerEnd))

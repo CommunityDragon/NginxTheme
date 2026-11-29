@@ -46,6 +46,7 @@ jobs:
         run: |
           npm run typecheck:raw
           npm run lint:raw
+          npm run lint:shared
           npm run typecheck -w explore || echo "::warning::explore typecheck"
           npm run lint -w explore || echo "::warning::explore lint"
 

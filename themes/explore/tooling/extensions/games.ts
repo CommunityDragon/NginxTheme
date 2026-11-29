@@ -122,7 +122,7 @@ export function withGames(json: Json, tag: string, gs: G[]): Json {
 }
 
 const attr = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-/** the shell's game lists (shell/before.html says how they are written) */
+/** the pages' game lists (pages/_layout.html says how they are written) */
 export function expand(html: string, gs: G[]) {
   return html.replace(
     /%games(:home)?%([\s\S]*?)%\/games%/g,

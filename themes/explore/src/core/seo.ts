@@ -1,4 +1,4 @@
-// Per-page search metadata. nginx sends the same <head> for every folder (shell/before.html: the
+// Per-page search metadata. nginx sends the same <head> for every folder (pages/_layout.html: the
 // site-wide title, description and link preview, which is all a link unfurler sees, since none
 // run JS). Search engines render the page, so this fills in what makes each URL its own: title,
 // description, canonical URL, robots and a BreadcrumbList.
@@ -6,8 +6,8 @@
 // below, English inline, the same text as en.json; game names, folders, PBE and patch numbers go
 // into placeholders). Crawlers render in English, and the English templates give exactly the text
 // this always wrote (counts unformatted, "5157 files and folders"), so their copy does not change.
-// seo.* ships in the lazy dictionary, so both are set again once that is merged. home.html and
-// 404.html carry their own static English head (tooling/plugin/shell.ts); other languages get
+// seo.* ships in the lazy dictionary, so both are set again once that is merged. Home and the 404
+// carry their own static English head (pages/index.html, pages/_404.html); other languages get
 // their title and description from here.
 // game id -> English name, from the game extensions (tooling/extensions/games.ts)
 import GAME from "virtual:cd-games-seo";
@@ -93,7 +93,7 @@ export function seo(CD: CDGlobal, r: Route) {
           ? [CD.t("seo.nf", "Not found")]
           : [SITE, CD.t("seo.home", "League of Legends, TFT, VALORANT, 2XKO and LoR files")],
       );
-      // the static head's description (shell/before.html), for both pages
+      // the static head's description (pages/_layout.html), for both pages
       desc(() =>
         CD.t(
           "seo.dHome",

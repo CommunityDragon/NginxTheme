@@ -13,15 +13,20 @@ fancyindex output           /lol/latest/foo/</h1><table id="list"> ... </table>
 /.theme/nginx-after.html    <script>CD.e()</script>, empty state, footer, toast, AdSense
 ```
 
-The sources are `src/shell/before.html` and `src/shell/after.html`. `tooling/plugin/shell.ts` builds
-them. It:
+The sources are in `src/pages/`, in the convention both themes share (`shared/tooling/pages.ts`):
+`_layout.html` is the frame every page shares, `_listing.html` the listing (cut where its
+`<!-- listing -->` marker is into the two files above), `index.html` home and `_404.html` the 404.
+What they include (the SVG sprite, the 404's notice) is in `src/parts/`. `tooling/plugin/pages.ts`
+builds them. It:
 
+- puts each page in the layout and each part where its include is;
 - inlines the minified boot script;
-- writes in the hashed CSS and JS URLs, the image URLs (`%img:name%`) and the SVG sprite;
+- writes in the hashed CSS and JS URLs and the image URLs (`%img:name%`);
 - expands each `%games%…%/games%` block once per game;
 - removes the whitespace between tags.
 
-The same build also writes `home.html` and `404.html` (from `src/shell/nf.html`).
+Home is written as `pages/index.html` (and as `home.html`, which the vhost serves for now), the 404
+as `404.html`.
 
 **What runs, in order**
 
@@ -36,7 +41,7 @@ The same build also writes `home.html` and `404.html` (from `src/shell/nf.html`)
    - `cd`: `window.CD`, whose helpers the shell's small inline `<script>CD.x()</script>` calls use.
      `h` fills the hero, `s` the search labels, `v` the version pills, `c` the breadcrumbs, `e`
      the listing.
-2. **`CD.e()`** is the first thing in after.html. It runs once on the finished table. It marks rows
+2. **`CD.e()`** is the first thing in nginx-after.html. It runs once on the finished table. It marks rows
    (`up`, `d`), splits extensions into `span.x`, formats dates, counts rows, and sets `big` above
    3000 rows.
 3. **Core** (`src/core/main.ts`, the only module script, deferred) adds behaviour only. Each concern
@@ -70,7 +75,8 @@ The listing CSS styles nginx's own `<table id=list>`:
 
 | Path                   | What it holds                                                                                                                                                  |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/shell/`           | the page templates and the SVG sprite                                                                                                                          |
+| `src/pages/`           | the pages: the layout, the listing, home and the 404 (§1)                                                                                                      |
+| `src/parts/`           | what the pages include: the SVG sprite, the 404's notice                                                                                                       |
 | `src/boot/`            | the inline boot script; `i18n.ts` is the body of each language's dictionary script                                                                             |
 | `src/core/`            | core's modules; `route.ts` (views), `i18n.ts` (`t`, `tn`, `num` for extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk) |
 | `src/core/ext/`        | the extension host (in core), the runtime chunk, the conditions and the API types                                                                              |
@@ -130,7 +136,7 @@ refetches. An LRU index in `pv:idx` caps them at 2 MB / 200 entries.
     parser inserts them. MutationObserver callbacks are microtasks, and a microtask checkpoint
     always runs before the next rendering opportunity, so no English node can be painted.
   - The observer stops at `<h1 id=path>`, so it never walks the listing. `CD.e()` turns it back on
-    for after.html, and `DOMContentLoaded` does a final sweep.
+    for nginx-after.html, and `DOMContentLoaded` does a final sweep.
 - **Notice and 404 strings** (`notice.*`, `nf.*`) ship in a second blocking file,
   `<lang>.n.<hash>.js`. Boot writes it in the same `document.write`, but only where they can show:
   the 404 page, and game and listing pages while the notice is not dismissed. That keeps the main

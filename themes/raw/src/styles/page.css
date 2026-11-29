@@ -1,5 +1,5 @@
-/* The raw theme's styles. index.html links this file, and the build inlines it with every file
-   below into the header (nginx-before.html) of every listing. The search's own styles are in
+/* The raw theme's styles. pages/_layout.html links this file, and the build inlines it with every
+   file below into the header (nginx-before.html) of every listing. The search's own styles are in
    search.css, which the search chunk adds when it loads.
 
    Based on the v5 explore design: the art fades into the page and one centred 1040px column

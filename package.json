@@ -12,9 +12,10 @@
     "dev:explore": "npm run dev -w explore",
     "dev:raw": "npm run dev -w raw",
     "typecheck": "npm run typecheck:raw; r=$?; npm run typecheck -w explore && exit $r",
-    "lint": "npm run lint:raw; r=$?; npm run lint -w explore && exit $r",
+    "lint": "npm run lint:raw; r=$?; npm run lint:shared || r=1; npm run lint -w explore && exit $r",
     "typecheck:raw": "npm run typecheck -w raw",
-    "lint:raw": "npm run lint -w raw"
+    "lint:raw": "npm run lint -w raw",
+    "lint:shared": "biome check shared"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.6",

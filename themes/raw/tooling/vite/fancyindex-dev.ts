@@ -1,32 +1,33 @@
 // `vite` and `vite preview` answer folder URLs the way raw's nginx does: the header, the listing
 // table fancyindex would write (rendered from raw's /json/ API by fancyindex.ts), then the footer.
-//   dev      the header and footer are index.html as Vite serves it, so every edit shows at once
+//   dev      the header and footer are src/pages/_listing.html as Vite serves it, so every edit
+//            shows at once
 //   preview  they are the built nginx-before.html and nginx-after.html, the bytes production serves
 // Everything else outside the base is raw's own: upstreamProxy() passes it through.
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { Connect, Plugin, ProxyOptions, ResolvedConfig } from "vite";
 import { type Entry, filterEntries, table } from "./fancyindex.ts";
-import { collapse, split } from "./html.ts";
+import { listingHalves } from "./html.ts";
 
 export interface FancyindexDevOptions {
   /** the server whose folders are listed */
   upstream: string;
-  /** where the table goes in index.html, as for nginx-pages */
-  slot: string;
   /** folder URLs that are not listings (raw's JSON API, thumbnails, the theme folder) */
   skip: RegExp;
   /** the built header and footer, in the build's outDir */
   files?: { header: string; footer: string };
 }
 
+/** the listing page, relative to Vite's root */
+const LISTING_PAGE = "src/pages/_listing.html";
 // fancyindex reads the folder on every request; /json/ is fetched again after this long
 const LISTING_CACHE_MS = 60_000;
 
 /** `text` with the characters that mean something in a regular expression escaped. */
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Gives the page's two halves around the slot: `before` ends with the <h1> the table continues. */
+/** Gives the listing's two halves: `before` ends with the <h1> the table continues. */
 type PageHalves = (url: string) => Promise<[before: string, after: string]>;
 
 export function fancyindexDev(options: FancyindexDevOptions): Plugin {
@@ -92,12 +93,12 @@ export function fancyindexDev(options: FancyindexDevOptions): Plugin {
   return {
     name: "fancyindex-dev",
     configureServer(server) {
-      const templateFile = resolve(server.config.root, "index.html");
-      // index.html as Vite serves it, collapsed and split the way the build does
+      const templateFile = resolve(server.config.root, LISTING_PAGE);
+      // the listing as Vite serves it, cut and collapsed the way the build does
       const devPageHalves: PageHalves = async (url) => {
         const template = await readFile(templateFile, "utf8");
-        const html = await server.transformIndexHtml("/index.html", template, url);
-        return split(collapse(html), options.slot);
+        const html = await server.transformIndexHtml(`/${LISTING_PAGE}`, template, url);
+        return listingHalves(html);
       };
       // used directly, not returned: it runs before Vite's own middlewares and the proxy
       server.middlewares.use(servePageForFolders(devPageHalves));

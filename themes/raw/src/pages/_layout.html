@@ -1,20 +1,19 @@
 <!doctype html>
 <!--
-  The page around every folder listing on raw.communitydragon.org. This file is its frame: the
-  entries (the boot script, the CSS and the page code) and one include per part of the page. Each
-  part's markup is in src/html/, and the build puts it where its include is
-  (tooling/vite/html-includes.ts).
+  The frame of every page on raw.communitydragon.org (src/pages/; the conventions are in
+  shared/tooling/pages.ts): the entries (the boot script, the CSS and the page code), one include
+  per part of the page (src/parts/), and the slot a page goes in. The folder listing is
+  _listing.html.
 
   The build (vite.config.ts, tooling/vite/nginx-pages.ts) inlines the CSS and the page code, then
-  cuts the page in two at the {{index}} in src/html/listing.html: everything up to that <h1>
-  becomes nginx-before.html, everything from #listing-no-matches on becomes nginx-after.html, and
-  nginx's fancyindex writes the folder's path, the </h1> and the file table (#list) in between.
-  Comments and the line breaks between tags do not survive the build (tooling/vite/html.ts:
-  collapse).
+  cuts the listing in two at its listing marker: everything up to that <h1> becomes
+  nginx-before.html, everything from #listing-no-matches on becomes nginx-after.html, and nginx's
+  fancyindex writes the folder's path, the </h1> and the file table (#list) in between. Comments
+  and the line breaks between tags do not survive the build (tooling/vite/html.ts: collapse).
 -->
 <html lang="en">
 <head>
-  <!-- include: src/html/head.html -->
+  <!-- include: ../parts/head.html -->
   <!--
     The boot script, inlined by the build (tooling/vite/inline-script.ts). It puts the classes the
     first paint depends on (theme, home page, platform) on <html>, so nothing flashes.
@@ -29,15 +28,15 @@
     data-website-id="1d941026-1e41-4f5c-8f01-c6d750b924bb"></script>
 </head>
 <body>
-  <!-- include: src/html/nav.html -->
+  <!-- include: ../parts/nav.html -->
   <!--
     Everything under the nav. A plain wrapper (display: contents), except with
     html.is-iphone-safari, where it is the part of the page that scrolls (styles/parts/nav.css).
   -->
   <div id="page-scroll">
-    <!-- include: src/html/hero.html -->
-    <!-- include: src/html/listing.html -->
-    <!-- include: src/html/footer.html -->
+    <!-- include: ../parts/hero.html -->
+    <slot></slot>
+    <!-- include: ../parts/footer.html -->
   </div>
   <!-- The page code, inlined at the end of <body> by the build. -->
   <script type="module" src="/src/scripts/page/page.ts"></script>

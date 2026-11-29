@@ -231,7 +231,7 @@ export const txt = (s?: string | null) =>
     : "";
 
 // ---- view root and frame -------------------------------------------------------------------------
-/** the view's <section> above the listing (between the path bar and the filter): before.html's
+/** the view's <section> above the listing (between the path bar and the filter): the layout's
  * #vwroot placeholder, which main.css already shows and sizes under html.vw-<name> */
 export function root(name: string): HTMLElement {
   let el = $("vwroot");

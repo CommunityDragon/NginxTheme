@@ -1,10 +1,11 @@
 <!doctype html>
 <!--
-  nginx-before.html source. nginx serves: this file + fancyindex output + nginx-after.html.
-  It is identical for every directory, so per-page differences come from classes the inline
-  boot script puts on <html> (pt-home|pt-game|pt-dir, g-<game>, dark, ...) and from tiny
-  inline CD.x() calls that run before the next paint. Must end with the open <h1 id=path>.
-  Placeholders: %BOOT% %SPRITE% %NF% %CSS% %CORE% %img:<name>% (filled by tooling/plugin/index.ts).
+  The frame of every explore page (src/pages/; the conventions are in shared/tooling/pages.ts): the
+  folder listing (_listing.html, which nginx wraps around fancyindex's table), home (index.html)
+  and the 404 (_404.html). Every folder gets the same bytes, so what differs from page to page
+  comes from the classes the inline boot script puts on <html> (pt-home|pt-game|pt-dir, g-<game>,
+  dark, ...) and from tiny inline CD.x() calls that run before the next paint.
+  Filled in by the build (tooling/plugin/pages.ts): %BOOT% %CSS% %CORE% %img:<name>%.
   Game lists, from the game extensions (tooling/extensions/games.ts expand(), before the rest): %games%…%/games%
   is written once per game in home order, %games:home%…%/games% once per game with a home tile.
   In it {g} {name} {short} {abbr} {hero} {color} are the game's (a value after = is quoted when it
@@ -33,6 +34,8 @@
 <meta property=og:image:height content=630>
 <meta property=og:image:alt content=CommunityDragon>
 <meta name=twitter:card content=summary_large_image>
+<!-- the page's own head tags: before the boot script, which reads what they set (CD404) -->
+<slot name="head"></slot>
 <script>%BOOT%</script>
 <link rel=preload as=image href=%img:logo-sw% fetchpriority=high>
 <link rel=stylesheet href=%CSS%>
@@ -40,7 +43,9 @@
 <script defer src="https://umami.communitydragon.org/script.js" data-website-id="1d941026-1e41-4f5c-8f01-c6d750b924bb"></script>
 </head>
 <body>
-<svg width=0 height=0 style="position:absolute" aria-hidden=true>%SPRITE%</svg>
+<svg width=0 height=0 style="position:absolute" aria-hidden=true>
+<!-- include: ../parts/sprite.svg -->
+</svg>
 
 <!-- the nav's and #gpop's images are not lazy: a lazy image is fetched only once it is laid out, so
      the game badge drew in after the first paint and the sheet's in after the first open. They are
@@ -109,7 +114,8 @@
         data-{g}={hero}%/games%></p></div>
     </div>
     <button class="search lg jo" data-search><svg class=i style="width:18px;height:18px"><use href=#i-search /></svg><span id=heroQ></span><kbd class=kk>Ctrl K</kbd></button>
-    %NF%
+    <!-- the 404's notice (_404.html) -->
+    <slot name="hero"></slot>
   </div>
 </section>
 <script>CD.h()</script>
@@ -165,4 +171,43 @@
     <span class="count num" id=cnt></span>
     <div class=right><div class=seg2 role=group aria-label=View data-ia="aria-label:grid.view"><button data-view=list aria-label=List data-ia="aria-label:grid.list"><svg class="i sm" viewBox="0 0 24 24"><path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/></svg></button><button data-view=grid aria-label=Grid data-ia="aria-label:grid.grid"><svg class="i sm" viewBox="0 0 24 24"><rect x=3 y=3 width=7 height=7 rx=1 /><rect x=14 y=3 width=7 height=7 rx=1 /><rect x=14 y=14 width=7 height=7 rx=1 /><rect x=3 y=14 width=7 height=7 rx=1 /></svg></button></div><button class="iconbtn panelbtn" aria-label="Toggle details panel" data-ia="aria-label:grid.panel"><svg class=i viewBox="0 0 24 24"><rect x=3 y=3 width=18 height=18 rx=2 /><path d="M15 3v18"/></svg></button></div>
   </div>
-  <h1 id=path>
+  <slot></slot>
+<script>CD.e()</script>
+<p class=empty id=empty hidden data-i=list.empty>Nothing in this folder matches.</p>
+</section>
+<aside id=details aria-label=Details data-ia="aria-label:details.details" hidden></aside>
+</div>
+</div>
+</div>
+</main>
+
+<footer class=site>
+  <div class="wrap fgrid">
+    <div class=fbrand>
+      <a href=/ class=flogo><img class=w src=%img:logo-sw% width=28 height=28 alt="" loading=lazy><img class=c src=%img:logo-s% width=28 height=28 alt="" loading=lazy><b>CommunityDragon</b></a>
+      <p data-i=footer.blurb>Files from Riot's games, unpacked and linkable since 2017. Built and kept running by volunteers.</p>
+      <div class=fbtns><a class=support href=https://www.patreon.com/communitydragon target=_blank rel=noopener data-i=navbar.supportUs>Support us</a><a class=btn href=https://discord.gg/rZQwuek data-i=hero.discord>Join the Discord</a></div>
+    </div>
+    <nav class="fcol fgames" aria-label=Games data-ia="aria-label:games.label"><b data-i=games.label>Games</b>
+      %games%<a href=/{g}/latest/><img class=gi src=%img:badge-{g}% width=20 height=20 alt="" loading=lazy><span data-i=games.{g}>{name}</span></a>%/games%
+    </nav>
+    <nav class=fcol aria-label=Tools data-ia="aria-label:footer.tools"><b data-i=footer.tools>Tools</b>
+      <a href="/lol/latest/game/data/characters/ahri/?bin=ahri.bin" data-i=tools.bin>BIN viewer</a>
+      <a href="/lol/latest/?view=cdn" data-i=tools.cdn>CDN</a>
+      <a href="/lol/latest/?view=docs" data-i=tools.docs>Docs</a>
+      <a href=https://github.com/CommunityDragon/Data data-i=tools.hashes>Hashes</a>
+    </nav>
+    <nav class=fcol aria-label=Community data-ia="aria-label:footer.community"><b data-i=footer.community>Community</b>
+      <a href=https://github.com/communitydragon>GitHub</a>
+      <a href=https://discord.gg/rZQwuek>Discord</a>
+      <a href=https://www.patreon.com/communitydragon>Patreon</a>
+      <a href=https://blog.communitydragon.org data-i=navbar.linksMenu.blog.title>Blog</a>
+    </nav>
+  </div>
+  <div class="wrap flegal"><p data-i=footer.legal>CommunityDragon was created under Riot Games' <a href=https://www.riotgames.com/en/legal data-p=link data-i=footer.legalLink>"Legal Jibber Jabber"</a> policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p></div>
+</footer>
+</div>
+<div id=toast role=status aria-live=polite></div>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9244612115606151" crossorigin=anonymous></script>
+</body>
+</html>

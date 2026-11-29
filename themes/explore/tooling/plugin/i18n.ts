@@ -91,9 +91,9 @@ type Emit = {
 };
 
 /** emits v5/i18n/<lang>.<hash>.js (blocking), .n. (notice, 404) and .x. (lazy) for every language but
- *  English; returns lang -> hash for boot's __I18N__. shellFiles: the sources (relative to src/)
- *  whose data-i / data-ia / "key" references keep a string in the blocking file. */
-export async function emitDictionaries(ctx: Emit, gs: G[], shellFiles: string[]) {
+ *  English; returns lang -> hash for boot's __I18N__. pageFiles: the pages and parts (relative to
+ *  src/) whose data-i / data-ia / "key" references keep a string in the blocking file. */
+export async function emitDictionaries(ctx: Emit, gs: G[], pageFiles: string[]) {
   // one blocking dictionary script per non-English locale (every src/i18n/locales/*.json:
   // dropping a file in adds the language, boot.ts matches it through __I18N__)
   const enJson = dict("en", gs);
@@ -112,7 +112,7 @@ export async function emitDictionaries(ctx: Emit, gs: G[], shellFiles: string[])
   // Keys the shell or boot script reference (data-i, data-ia, "key") stay blocking, except
   // SHELL_LAZY, and so do CORE_EXT.
   const isl = new Set([...readdirSync(extDir(SRC)), ...LAZY_NS]);
-  const shell = shellFiles.map((f) => expand(readSrc(f), gs)).join("\n");
+  const shell = pageFiles.map((f) => expand(readSrc(f), gs)).join("\n");
   const lazy = (k: string) =>
     SHELL_LAZY.test(k) ||
     (isl.has(k.split(".")[0]) &&

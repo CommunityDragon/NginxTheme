@@ -1,13 +1,13 @@
-// Builds dist/, the contents of raw's /.theme/ folder, from index.html:
-//   nginx-before.html, nginx-after.html  index.html cut at the listing slot into the fancyindex
-//                                        header and footer, with the head script, the CSS and
-//                                        the page script inlined
+// Builds dist/, the contents of raw's /.theme/ folder, from the pages in src/pages/:
+//   nginx-before.html, nginx-after.html  the listing (_listing.html in _layout.html) cut at its
+//                                        marker into the fancyindex header and footer, with the
+//                                        head script, the CSS and the page script inlined
 //   r/search.<hash>.js                   the search dialog, import()ed by the page once it is idle
 //   r/worker.<hash>.js                   its worker (classic, IIFE)
 //   r/<name>.<hash>.<ext>                every file from src/assets/ the HTML or the CSS references
 // Every file under r/ has its content hash in its name, so it can be cached forever.
 //
-// In index.html and the CSS, refer to a file in src/assets/ as /src/assets/<folder>/<name>; Vite
+// In the pages, their parts and the CSS, refer to a file in src/assets/ as /src/assets/<folder>/<name>; Vite
 // swaps in the hashed URL it is deployed under, /.theme/r/<name>.<hash>.<ext>. The folder is dropped
 // there, so every file name in src/assets/ must be unique.
 //
@@ -16,9 +16,9 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { fancyindexDev, upstreamProxy } from "./tooling/vite/fancyindex-dev.ts";
-import { htmlIncludes } from "./tooling/vite/html-includes.ts";
 import { inlineScript } from "./tooling/vite/inline-script.ts";
 import { nginxPages } from "./tooling/vite/nginx-pages.ts";
+import { pages } from "./tooling/vite/pages.ts";
 
 /** The folder the theme is served from on raw. */
 const BASE = "/.theme/";
@@ -27,8 +27,6 @@ const LIVE_ORIGIN = "https://raw.communitydragon.org";
 /** The server whose listings `npm run dev` and `npm run preview` show (RAW=… to change it). */
 const UPSTREAM = process.env.RAW || LIVE_ORIGIN;
 const PORT = Number(process.env.PORT) || 8080;
-/** Where fancyindex writes the folder's path and table (see the comment at the top of index.html). */
-const SLOT = "{{index}}</h1>";
 /** The oldest browsers the output has to run in. */
 const BROWSER_TARGETS = ["chrome100", "firefox100", "safari15"];
 
@@ -83,11 +81,10 @@ export default defineConfig({
   plugins: [
     noPreloadHelper,
     ownSearchCopies,
-    // first: what src/html/ holds is then handled as if it were in index.html
-    htmlIncludes(),
+    // first: a page and its parts are then handled as one HTML entry
+    pages(),
     inlineScript({ target: BROWSER_TARGETS }),
     nginxPages({
-      slot: SLOT,
       headerEnd: "<h1>",
       footStart: '<p id="listing-no-matches" hidden>',
       base: BASE,
@@ -97,7 +94,7 @@ export default defineConfig({
       mark: { file: "nginx-after.html", re: /r\/search\.[\w-]+\.js/ },
     }),
     // /json/, the thumbnails (/t/) and the theme's own files are passed on, not themed.
-    fancyindexDev({ upstream: UPSTREAM, slot: SLOT, skip: /^\/(json|t|\.theme)\// }),
+    fancyindexDev({ upstream: UPSTREAM, skip: /^\/(json|t|\.theme)\// }),
   ],
   server: { port: PORT, strictPort: true, proxy: upstreamProxy(UPSTREAM, BASE) },
   preview: { port: PORT, strictPort: true, proxy: upstreamProxy(UPSTREAM, BASE) },
@@ -130,7 +127,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
     rollupOptions: {
-      input: { page: fromHere("index.html") },
+      input: { page: fromHere("src/pages/_listing.html") },
       output: {
         entryFileNames: HASHED_NAMES.chunk,
         chunkFileNames: HASHED_NAMES.chunk,
