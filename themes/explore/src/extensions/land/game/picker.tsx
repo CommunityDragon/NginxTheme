@@ -77,11 +77,7 @@ export function Picker({ g, CD }: { g?: Digest; CD: CDGlobal }) {
       </header>
       <div class="tiles">
         {now.map(([v, ts]) => (
-          <a
-            class={v === live ? "tile nw" : "tile"}
-            href={`/${MAIN}/${v}/`}
-            key={v}
-          >
+          <a class={v === live ? "tile nw" : "tile"} href={`/${MAIN}/${v}/`} key={v}>
             <b class="num">{v}</b>
             <span>{when(ts, CD.lang)}</span>
           </a>

@@ -4,4 +4,4 @@
 // dropdown (menus.ts).
 
 /** Matches while the window is narrow enough for the phone layout (860px or less). */
-export const phoneLayout = matchMedia('(max-width:860px)')
+export const phoneLayout = matchMedia("(max-width:860px)");

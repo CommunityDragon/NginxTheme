@@ -84,10 +84,7 @@ export const TTL = 30 * 6e4;
 const isPatch = (s: string) => /^\d+\.\d+$/.test(s);
 const meta = (c: string) =>
   json<{ version?: string }>(`/${MAIN}/${c}/content-metadata.json`)
-    .then(
-      (j) =>
-        /^(\d+\.\d+)\.(\d+)(?:\+branch\.([^.+]+))?/.exec(j.version || "") || [],
-    )
+    .then((j) => /^(\d+\.\d+)\.(\d+)(?:\+branch\.([^.+]+))?/.exec(j.version || "") || [])
     .catch(() => [] as string[]);
 const mt = (es: Entry[], n: string) =>
   Date.parse(es.find((e) => e.name === n)?.mtime || "") || undefined;
@@ -101,8 +98,7 @@ const all = (g: string): Promise<Vs> =>
     .catch(() => ({ p: [] }));
 /** the patch a folder is a build of (its game's version.patch): "13.10.00.5893614" of 13.10, "18.7.0"
  *  of 18.7, "7.11.16" of 7.11 */
-export const patchOf = (k: string, v: string) =>
-  (GAMES[k].n || /^\d+\.\d+/).exec(v)?.[0] || v;
+export const patchOf = (k: string, v: string) => (GAMES[k].n || /^\d+\.\d+/).exec(v)?.[0] || v;
 /** one entry per patch, at its first build; pbe/'s folder only once it is live too (a test build is
  *  not a patch yet). Going down the versions the dates must go back in time: a folder newer than a
  *  later patch's was exported after it (a backfill), so its date is not when it shipped */
@@ -127,18 +123,13 @@ function hist(k: string, o: Vs, lv?: string): Hist {
       lo = x[1];
     } else u.push(x);
   const cur = +(lv || o.p[0][0]).split(".")[0];
-  const old = new Set(
-    o.p.map(([v]) => +v.split(".")[0]).filter((m) => m < cur),
-  );
+  const old = new Set(o.p.map(([v]) => +v.split(".")[0]).filter((m) => m < cur));
   return {
     h,
     u,
     pb,
     n: o.p.length,
-    s: [
-      o.p.length - o.p.filter(([v]) => +v.split(".")[0] < cur).length,
-      old.size,
-    ],
+    s: [o.p.length - o.p.filter(([v]) => +v.split(".")[0] < cur).length, old.size],
   };
 }
 const hists = (vs: Record<string, Vs>, x: Digest["x"]) => {
@@ -152,9 +143,7 @@ export const GD = "plugins/rcp-be-lol-game-data/global/default";
 type Champ = { id: number; name: string; squarePortraitPath: string };
 const champs = (c?: string) =>
   c
-    ? json<Champ[]>(`/${MAIN}/${c}/${GD}/v1/champion-summary.json`).catch(
-        () => [] as Champ[],
-      )
+    ? json<Champ[]>(`/${MAIN}/${c}/${GD}/v1/champion-summary.json`).catch(() => [] as Champ[])
     : Promise.resolve([] as Champ[]);
 /** in a but not in b; nothing when either list is missing */
 const added = (a: Champ[], b: Champ[]): Ch[] => {
@@ -179,9 +168,7 @@ async function home(
     champs("pbe"),
     ...OTHER.map((k) =>
       vs[k].p.length
-        ? json<Export>(`/${k}/latest/cdragon/export.json`).catch(
-            () => undefined,
-          )
+        ? json<Export>(`/${k}/latest/cdragon/export.json`).catch(() => undefined)
         : Promise.resolve(undefined),
     ),
   ]);
@@ -214,10 +201,7 @@ export function read(CD: CDGlobal): Digest | null {
 
 /** on home, `early` gets the digest without its home data as soon as the folder lists are in, so
  *  the feed can render while the champion lists and exports (the slow part) still load */
-export async function fetchDigest(
-  onHome = false,
-  early?: (g: Digest) => void,
-): Promise<Digest> {
+export async function fetchDigest(onHome = false, early?: (g: Digest) => void): Promise<Digest> {
   const [root, pbe, lm, pm, st, ...os] = await Promise.all([
     dirs(`/json/${MAIN}/`),
     dirs(`/json/${MAIN}/pbe/`).catch(() => [] as Entry[]),
@@ -245,9 +229,7 @@ export async function fetchDigest(
     v: 3,
     at: Date.now(),
     p,
-    f: root
-      .map((e) => e.name)
-      .filter((n) => !isPatch(n) && n !== "latest" && n !== "pbe"),
+    f: root.map((e) => e.name).filter((n) => !isPatch(n) && n !== "latest" && n !== "pbe"),
     lt: Math.max(lt || 0, p[0]?.[1] || 0) || undefined,
     lv: lm[1],
     lb: lm[2],

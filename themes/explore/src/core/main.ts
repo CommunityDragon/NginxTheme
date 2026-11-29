@@ -37,9 +37,7 @@ if (CD.pt === "dir" && !CD.vw) {
   const p = location.pathname;
   CD.set(
     "cd.recent",
-    JSON.stringify(
-      [p, ...readList("cd.recent").filter((x) => x !== p)].slice(0, 8),
-    ),
+    JSON.stringify([p, ...readList("cd.recent").filter((x) => x !== p)].slice(0, 8)),
   );
 }
 

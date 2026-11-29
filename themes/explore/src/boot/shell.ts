@@ -60,9 +60,7 @@ export const heroFill = () => {
       ok.className = "ok";
       ok.innerHTML = wb(`/${seg.slice(0, n).join("/")}${n ? "/" : ""}`);
       const mk = d.createElement("mark");
-      mk.innerHTML = wb(
-        seg.slice(n).join("/") + (P.endsWith("/") && seg.length ? "/" : ""),
-      );
+      mk.innerHTML = wb(seg.slice(n).join("/") + (P.endsWith("/") && seg.length ? "/" : ""));
       $("nfPath").replaceChildren(ok, mk);
       $("nfQ").textContent = seg.length
         ? f(t("nf.search", "Search for {name}"), { name: seg[n] })
@@ -86,17 +84,11 @@ export const searchLabels = () => {
   const ms = $("miniQ");
   // outside a patch search looks in the home channel, LoL's latest: say that, not "every game"
   const lol = esc(t("search.game", "Search LoL files, e.g. ahri.bin"));
-  const inS = seg[0]
-    ? f(esc(t("search.in", "Search in {scope}")), { scope: scope() })
-    : lol;
-  if (hs)
-    hs.innerHTML =
-      pt === "home" || (pt === "game" && !gr && !ps[0]) ? lol : inS;
+  const inS = seg[0] ? f(esc(t("search.in", "Search in {scope}")), { scope: scope() }) : lol;
+  if (hs) hs.innerHTML = pt === "home" || (pt === "game" && !gr && !ps[0]) ? lol : inS;
   if (ms) ms.innerHTML = pt === "home" ? esc(t("search.label", "Search")) : inS;
   // the shortcut hint: the Command key on Apple keyboards, else Ctrl in this language (Strg K)
-  const kk = /Mac|iP/.test(navigator.platform)
-    ? "⌘K"
-    : t("search.ctrlK", "Ctrl K");
+  const kk = /Mac|iP/.test(navigator.platform) ? "⌘K" : t("search.ctrlK", "Ctrl K");
   d.querySelectorAll(".kk").forEach((k) => {
     k.textContent = kk;
   });
@@ -111,8 +103,7 @@ export const versions = () => {
   d.querySelectorAll<HTMLElement>("[data-ver]").forEach((e) => {
     const k = e.dataset.ver as string;
     const s = v[k.includes("/") ? k : vk(k)] || "";
-    if (late && s && !e.textContent && e.classList.contains("v"))
-      e.classList.add("in");
+    if (late && s && !e.textContent && e.classList.contains("v")) e.classList.add("in");
     e.textContent = s;
   });
   d.querySelector(`[data-ch="${ps[0]}"]`)?.classList.add("on");

@@ -49,10 +49,7 @@ const vvf = () => {
   const s = m.el.style;
   s.setProperty("--vvt", `${v.offsetTop}px`);
   s.setProperty("--vvh", `${v.height}px`);
-  m.el.classList.toggle(
-    "kbd",
-    document.documentElement.clientHeight - v.height > 120,
-  );
+  m.el.classList.toggle("kbd", document.documentElement.clientHeight - v.height > 120);
 };
 function track(on: boolean) {
   const v = window.visualViewport;
@@ -66,12 +63,7 @@ function track(on: boolean) {
 
 function paint() {
   if (!m) return;
-  render(
-    m.open || m.out ? (
-      <Palette o={m.o} out={m.out} onClose={() => close()} />
-    ) : null,
-    m.el,
-  );
+  render(m.open || m.out ? <Palette o={m.o} out={m.out} onClose={() => close()} /> : null, m.el);
 }
 
 function focusInput() {
@@ -90,8 +82,7 @@ function show() {
   clearTimeout(tOut);
   // a popover left open would sit above the palette
   try {
-    for (const p of document.querySelectorAll<HTMLElement>(":popover-open"))
-      p.hidePopover();
+    for (const p of document.querySelectorAll<HTMLElement>(":popover-open")) p.hidePopover();
   } catch {}
   m.open = true;
   m.out = false;
@@ -114,9 +105,7 @@ function close(now = false) {
   cur.open = false;
   // a keyboard user gets focus back where it was (or on the menu button, when that was the phone
   // menu's row); after a tap or a click nothing keeps focus: no ring, no keyboard
-  const back = cur.kb
-    ? [cur.ret, document.getElementById("projBtn")].find(shown)
-    : undefined;
+  const back = cur.kb ? [cur.ret, document.getElementById("projBtn")].find(shown) : undefined;
   const a = document.activeElement;
   if (back && back !== document.body) back.focus({ preventScroll: true });
   else if (a instanceof HTMLElement && cur.el.contains(a)) a.blur();

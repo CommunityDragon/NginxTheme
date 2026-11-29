@@ -53,11 +53,7 @@ function Index({
                 const m = `var(--i-${k}) center/contain no-repeat`;
                 const q = n.replace(/\.json$/, "");
                 return (
-                  <a
-                    href={open(p[0] === "/" ? p : `/${gm}/latest/${p}`)}
-                    title={p}
-                    key={p}
-                  >
+                  <a href={open(p[0] === "/" ? p : `/${gm}/latest/${p}`)} title={p} key={p}>
                     <span
                       class={dir ? "i mk fo" : "i mk"}
                       style={`-webkit-mask:${m};mask:${m}`}
@@ -98,9 +94,7 @@ export function Popular({ x, gm, CD }: { x?: Game; gm: string; CD: CDGlobal }) {
                 [
                   h,
                   l.map(([p, n]) =>
-                    n
-                      ? [p.replace("{set}", set[0]), n]
-                      : [p.replace("{set}", set[0])],
+                    n ? [p.replace("{set}", set[0]), n] : [p.replace("{set}", set[0])],
                   ),
                 ] as Groups[number],
             )
@@ -112,17 +106,7 @@ export function Popular({ x, gm, CD }: { x?: Game; gm: string; CD: CDGlobal }) {
 }
 
 /** the game's popular folders: in the sidebar, or under a short row of versions (few) */
-export function GamePop({
-  x,
-  gm,
-  CD,
-  cls,
-}: {
-  x?: Game;
-  gm: string;
-  CD: CDGlobal;
-  cls: string;
-}) {
+export function GamePop({ x, gm, CD, cls }: { x?: Game; gm: string; CD: CDGlobal; cls: string }) {
   return (
     <section class={cls}>
       <h2>{t("land.popular")}</h2>

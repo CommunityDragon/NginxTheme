@@ -20,8 +20,7 @@ export function emitImages(
     ctx.emitFile({ type: "asset", fileName, source: buf });
     img[name] = BASE + fileName;
   };
-  for (const f of readdirSync(IMG_DIR))
-    emit(basename(f, extname(f)), join(IMG_DIR, f));
+  for (const f of readdirSync(IMG_DIR)) emit(basename(f, extname(f)), join(IMG_DIR, f));
   for (const g of gs)
     for (const k of ["art", "badge", "tile"]) {
       const f = join(g.dir, `${k}.webp`);

@@ -31,8 +31,7 @@ function Pins({ l }: { l: string[] }) {
     if (!o.length) return "";
     const n = p.replace(/\/$/, "").split("/").length;
     for (let k = 2; k < n; k++)
-      if (o.every((q) => seg(q, k) !== seg(p, k)))
-        return `${seg(p, k)}/${k > 2 ? "…/" : ""}`;
+      if (o.every((q) => seg(q, k) !== seg(p, k))) return `${seg(p, k)}/${k > 2 ? "…/" : ""}`;
     return `${seg(p, 2)}/`;
   };
   return (
@@ -45,11 +44,7 @@ function Pins({ l }: { l: string[] }) {
         const i = p.lastIndexOf("/") + 1;
         const href = dir ? p : `${p.slice(0, i)}#f=${p.slice(i)}`;
         return (
-          <a
-            class={p === location.pathname ? "si on" : "si"}
-            href={href}
-            title={dec(p)}
-          >
+          <a class={p === location.pathname ? "si on" : "si"} href={href} title={dec(p)}>
             {dir ? (
               <svg class="i fo" aria-hidden="true">
                 <use href="#i-folder" />
@@ -88,12 +83,7 @@ export default function mount() {
   box.addEventListener("click", (e) => {
     const a = (e.target as Element).closest("a");
     const u = a && new URL(a.href);
-    if (
-      u &&
-      u.pathname === location.pathname &&
-      u.hash &&
-      u.hash !== location.hash
-    ) {
+    if (u && u.pathname === location.pathname && u.hash && u.hash !== location.hash) {
       e.preventDefault();
       location.hash = u.hash;
     }

@@ -18,9 +18,7 @@ const ANC = 4;
 // child folders straight from nginx's listing (a big listing is only scanned, never rendered here)
 function kids(): [string, string][] {
   const out: [string, string][] = [];
-  const rows = (
-    document.querySelector("#list tbody") as HTMLTableSectionElement | null
-  )?.rows;
+  const rows = (document.querySelector("#list tbody") as HTMLTableSectionElement | null)?.rows;
   if (!rows) return out;
   for (const r of rows) {
     const a = r.cells[0]?.firstElementChild as HTMLAnchorElement | null;
@@ -70,8 +68,7 @@ function Side({ CD }: { CD: CDGlobal }) {
     if (!o.length) return "";
     const n = p.replace(/\/$/, "").split("/").length;
     for (let k = 2; k < n; k++)
-      if (o.every((q) => name(q, k) !== name(p, k)))
-        return `${name(p, k)}/${k > 2 ? "…/" : ""}`;
+      if (o.every((q) => name(q, k) !== name(p, k))) return `${name(p, k)}/${k > 2 ? "…/" : ""}`;
     return `${name(p, 2)}/`;
   };
   return (
@@ -107,9 +104,7 @@ function Side({ CD }: { CD: CDGlobal }) {
                 paddingLeft: `${10 + Math.min(path.length, 6) * 12 + 25}px`,
               }}
               onClick={() =>
-                document
-                  .getElementById("list")
-                  ?.scrollIntoView({ behavior: "smooth" })
+                document.getElementById("list")?.scrollIntoView({ behavior: "smooth" })
               }
             >
               {tn("side.more", sub.length - KIDS)}

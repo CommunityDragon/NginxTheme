@@ -46,10 +46,7 @@ export default function theme(): Plugin[] {
       ))
         for (const [, p] of m[1].matchAll(/["'](\.\.?\/[^"']*\*[^"']*)["']/g))
           this.addWatchFile(
-            join(
-              dirname(id.split("?")[0]),
-              p.slice(0, p.lastIndexOf("/", p.indexOf("*"))),
-            ),
+            join(dirname(id.split("?")[0]), p.slice(0, p.lastIndexOf("/", p.indexOf("*")))),
           );
       return null;
     },
@@ -58,16 +55,12 @@ export default function theme(): Plugin[] {
     },
     async generateBundle(_o, bundle) {
       const boots = bootFiles();
-      for (const f of [...SHELL_FILES, ...boots])
-        this.addWatchFile(join(SRC, f));
+      for (const f of [...SHELL_FILES, ...boots]) this.addWatchFile(join(SRC, f));
       this.addWatchFile(LANG_CSS);
       watchGames(this, st);
 
       const img = emitImages(this, st.gs);
-      const i18n = await emitDictionaries(this, st.gs, [
-        ...SHELL_FILES,
-        ...boots,
-      ]);
+      const i18n = await emitDictionaries(this, st.gs, [...SHELL_FILES, ...boots]);
 
       // the entry chunk + its CSS
       const core = Object.values(bundle).find(
@@ -75,8 +68,7 @@ export default function theme(): Plugin[] {
       );
       if (core?.type !== "chunk") throw new Error("core entry missing");
       const css = [...(core.viteMetadata?.importedCss ?? [])];
-      if (css.length !== 1)
-        throw new Error(`expected one CSS file, got ${css.length}`);
+      if (css.length !== 1) throw new Error(`expected one CSS file, got ${css.length}`);
 
       // the inline boot script (theme, page type, locale) with the asset maps baked in
       const boot = await buildBoot(st.gs, st.ms, i18n, img, st.watch);

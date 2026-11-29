@@ -1,84 +1,370 @@
 /* ==== home (/) and the LoL landing (/latest/ ...): static blocks, shown by page type ==== */
-.home-only,.land{display:none}
-.pt-home .home-only,:is(.pt-home,.pt-game) .land{display:block}
+.home-only,
+.land {
+  display: none;
+}
+.pt-home .home-only,
+:is(.pt-home, .pt-game) .land {
+  display: block;
+}
 /* every game's root gets its landing block (html.lroot); the tools row is home's, and a channel
    folder (/lol/latest/, /tft/latest/) is hero, then the listing, in every game */
-html:not(.g-__main__) .land:not(#land),html:not(.lroot):not(.pt-home) .land{display:none}
+html:not(.g-__main__) .land:not(#land),
+html:not(.lroot):not(.pt-home) .land {
+  display: none;
+}
 /* games without a pbe channel */
-:is(.g-__nopbe__) :is([data-ch=pbe],[data-pc=pbe]){display:none}
+:is(.g-__nopbe__) :is([data-ch="pbe"], [data-pc="pbe"]) {
+  display: none;
+}
 /* home: one tile per game, as in the v5 design; it links to the game's root */
-.gamerow{position:relative;z-index:3;max-width:1180px;margin:-44px auto 0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
-.gamerow a{position:relative;isolation:isolate;overflow:hidden;height:136px;border-radius:14px;display:flex;align-items:flex-end;gap:10px;padding:12px 14px;color:#fff;background:#111;outline:1px solid rgba(255,255,255,.08);outline-offset:-1px}
-.gamerow .ga{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:var(--ap,50% 30%);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-.gamerow a::after{content:"";position:absolute;inset:0;z-index:-1;background: linear-gradient(transparent 25%,rgba(0,0,0,.82)),linear-gradient(0deg,color-mix(in srgb,var(--gc) 30%,transparent),transparent 45%)}
-.gamerow a:hover .ga{transform:scale(1.06)}
+.gamerow {
+  position: relative;
+  z-index: 3;
+  max-width: 1180px;
+  margin: -44px auto 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.gamerow a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 136px;
+  border-radius: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px 14px;
+  color: #fff;
+  background: #111;
+  outline: 1px solid rgba(255, 255, 255, 0.08);
+  outline-offset: -1px;
+}
+.gamerow .ga {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--ap, 50% 30%);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.gamerow a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(transparent 25%, rgba(0, 0, 0, 0.82)),
+    linear-gradient(0deg, color-mix(in srgb, var(--gc) 30%, transparent), transparent 45%);
+}
+.gamerow a:hover .ga {
+  transform: scale(1.06);
+}
 /* art and badges fade in as they arrive (the script after the row adds .ok; .fd only after a network
    fetch, so cached tiles paint at once). Without JS nothing hides them */
-html.js .gamerow :is(.ga,.gi):not(.ok){opacity:0}
-@media (prefers-reduced-motion:no-preference){.gamerow .ga.fd{transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .25s ease-out}.gamerow .gi.fd{transition:opacity .25s ease-out}}
-.gamerow a:hover{outline:1.5px solid var(--gc);outline-offset:-1.5px}
+html.js .gamerow :is(.ga, .gi):not(.ok) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gamerow .ga.fd {
+    transition:
+      transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.25s ease-out;
+  }
+  .gamerow .gi.fd {
+    transition: opacity 0.25s ease-out;
+  }
+}
+.gamerow a:hover {
+  outline: 1.5px solid var(--gc);
+  outline-offset: -1.5px;
+}
 /* the hairline above outranks the global :focus-visible ring, so a keyboard focus had no ring at all */
-.gamerow a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.gamerow .gi{width:34px;height:34px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
-.gamerow b{display:block;font-size:14.5px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
-.gamerow small{display:flex;align-items:center;gap:6px;margin-top:2px;color:rgba(255,255,255,.72);font-size:12px;font-variant-numeric:tabular-nums}
-.gamerow .ld{width:6px;height:6px;border-radius:50%;flex:none;background:var(--gc);box-shadow:0 0 0 3px color-mix(in srgb,var(--gc) 30%,transparent)}
-.gamerow .sn{display:none}
+.gamerow a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.gamerow .gi {
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+}
+.gamerow b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.gamerow small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.gamerow .ld {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--gc);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gc) 30%, transparent);
+}
+.gamerow .sn {
+  display: none;
+}
 /* League's status: "16.23 live · 16.24 on PBE", each half kept whole; one line in every tile so all
    titles sit level, the PBE half (and its dot) wraps out of view when both don't fit. Plain "Live"
    until the version cache exists */
-.gamerow .vs{display:flex;flex-wrap:wrap;column-gap:.6em;min-width:0;max-height:1lh;overflow:hidden;font-variant-numeric:normal}
-.gamerow :is(.lv,.pb){position:relative;white-space:nowrap}
-.gamerow .pb::before{content:"\00b7";position:absolute;right:100%;width:.6em;text-align:center;opacity:.6}
-.gamerow .vf,.gamerow .vs :is(.lv,.pb):has([data-ver]:empty){display:none}
-.gamerow .vs:has(.lv [data-ver]:empty) .vf{display:inline}
+.gamerow .vs {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.6em;
+  min-width: 0;
+  max-height: 1lh;
+  overflow: hidden;
+  font-variant-numeric: normal;
+}
+.gamerow :is(.lv, .pb) {
+  position: relative;
+  white-space: nowrap;
+}
+.gamerow .pb::before {
+  content: "\00b7";
+  position: absolute;
+  right: 100%;
+  width: 0.6em;
+  text-align: center;
+  opacity: 0.6;
+}
+.gamerow .vf,
+.gamerow .vs :is(.lv, .pb):has([data-ver]:empty) {
+  display: none;
+}
+.gamerow .vs:has(.lv [data-ver]:empty) .vf {
+  display: inline;
+}
 /* the land extension's blocks: keep their room until they render (pwp-e-07). Empty, #land takes the
    margins its block will have (they collapse through it once it is filled) and its height: what home's
    placeholders and each game's landing (its bars are as tall; its manifest's landHeight) measure in
    English, in Chromium at every width from 320 to 1500px. More versions, or another language, can
    wrap a line more or less */
-#land:empty{min-height:var(--landh,420px)}
-.pt-home #land:empty{margin:56px auto 72px}
-.pt-game #land:empty{margin-top:-34px}
-@media (max-width:1000px){.pt-home #land:empty{margin-top:40px}}
-@media (max-width:860px){.pt-game #land:empty{margin-top:0}}
-html.js:not(.p-noart).pt-game #land:empty{margin-top:0}
-.pt-home #land{--landh:1189px}.g-__game__.lroot #land{--landh:__landh__}
-@media (max-width:1238px){.pt-home #land{--landh:1256px}}
-@media (max-width:1189px){.pt-home #land{--landh:1333px}}
-@media (max-width:1097px){.pt-home #land{--landh:1353px}}
-@media (max-width:1000px){.pt-home #land{--landh:2018px}}
-@media (max-width:741px){.pt-home #land{--landh:2036px}}
-@media (max-width:640px){.pt-home #land{--landh:2242px}}
-@media (max-width:578px){.pt-home #land{--landh:2261px}}
-@media (max-width:540px){.pt-home #land{--landh:2319px}}
-@media (max-width:526px){.pt-home #land{--landh:2339px}}
-@media (max-width:476px){.pt-home #land{--landh:2358px}}
-@media (max-width:437px){.pt-home #land{--landh:2417px}}
-@media (max-width:435px){.pt-home #land{--landh:2475px}}
-@media (max-width:424px){.pt-home #land{--landh:2494px}}
-@media (max-width:422px){.pt-home #land{--landh:2512px}}
-@media (max-width:421px){.pt-home #land{--landh:2531px}}
-@media (max-width:415px){.pt-home #land{--landh:2549px}}
-@media (max-width:402px){.pt-home #land{--landh:2567px}}
-@media (max-width:394px){.pt-home #land{--landh:2590px}}
-@media (max-width:380px){.pt-home #land{--landh:2614px}}
-@media (max-width:368px){.pt-home #land{--landh:2637px}}
-@media (max-width:361px){.pt-home #land{--landh:2657px}}
-@media (max-width:353px){.pt-home #land{--landh:2676px}}
-@media (max-width:350px){.pt-home #land{--landh:2696px}}
-@media (max-width:324px){.pt-home #land{--landh:2714px}}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:1180px;margin:56px auto 48px;padding:0 8px}
-.tool{display:flex;gap:14px;text-align:left;align-items:flex-start}
-.tool .ti{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;flex:none;background:var(--surface)}
-.tool b{display:block;font-size:14.5px;font-weight:650;margin-top:1px}
-.tool span{color:var(--muted);font-size:13px;line-height:1.45}
-.tool:hover b{color:var(--accent)}
-.fh{max-width:1180px;margin:0 auto 4px;padding:0 2px;scroll-margin-top:80px;font-size:17px;font-weight:650;letter-spacing:-.015em}
+#land:empty {
+  min-height: var(--landh, 420px);
+}
+.pt-home #land:empty {
+  margin: 56px auto 72px;
+}
+.pt-game #land:empty {
+  margin-top: -34px;
+}
+@media (max-width: 1000px) {
+  .pt-home #land:empty {
+    margin-top: 40px;
+  }
+}
+@media (max-width: 860px) {
+  .pt-game #land:empty {
+    margin-top: 0;
+  }
+}
+html.js:not(.p-noart).pt-game #land:empty {
+  margin-top: 0;
+}
+.pt-home #land {
+  --landh: 1189px;
+}
+.g-__game__.lroot #land {
+  --landh: __landh__;
+}
+@media (max-width: 1238px) {
+  .pt-home #land {
+    --landh: 1256px;
+  }
+}
+@media (max-width: 1189px) {
+  .pt-home #land {
+    --landh: 1333px;
+  }
+}
+@media (max-width: 1097px) {
+  .pt-home #land {
+    --landh: 1353px;
+  }
+}
+@media (max-width: 1000px) {
+  .pt-home #land {
+    --landh: 2018px;
+  }
+}
+@media (max-width: 741px) {
+  .pt-home #land {
+    --landh: 2036px;
+  }
+}
+@media (max-width: 640px) {
+  .pt-home #land {
+    --landh: 2242px;
+  }
+}
+@media (max-width: 578px) {
+  .pt-home #land {
+    --landh: 2261px;
+  }
+}
+@media (max-width: 540px) {
+  .pt-home #land {
+    --landh: 2319px;
+  }
+}
+@media (max-width: 526px) {
+  .pt-home #land {
+    --landh: 2339px;
+  }
+}
+@media (max-width: 476px) {
+  .pt-home #land {
+    --landh: 2358px;
+  }
+}
+@media (max-width: 437px) {
+  .pt-home #land {
+    --landh: 2417px;
+  }
+}
+@media (max-width: 435px) {
+  .pt-home #land {
+    --landh: 2475px;
+  }
+}
+@media (max-width: 424px) {
+  .pt-home #land {
+    --landh: 2494px;
+  }
+}
+@media (max-width: 422px) {
+  .pt-home #land {
+    --landh: 2512px;
+  }
+}
+@media (max-width: 421px) {
+  .pt-home #land {
+    --landh: 2531px;
+  }
+}
+@media (max-width: 415px) {
+  .pt-home #land {
+    --landh: 2549px;
+  }
+}
+@media (max-width: 402px) {
+  .pt-home #land {
+    --landh: 2567px;
+  }
+}
+@media (max-width: 394px) {
+  .pt-home #land {
+    --landh: 2590px;
+  }
+}
+@media (max-width: 380px) {
+  .pt-home #land {
+    --landh: 2614px;
+  }
+}
+@media (max-width: 368px) {
+  .pt-home #land {
+    --landh: 2637px;
+  }
+}
+@media (max-width: 361px) {
+  .pt-home #land {
+    --landh: 2657px;
+  }
+}
+@media (max-width: 353px) {
+  .pt-home #land {
+    --landh: 2676px;
+  }
+}
+@media (max-width: 350px) {
+  .pt-home #land {
+    --landh: 2696px;
+  }
+}
+@media (max-width: 324px) {
+  .pt-home #land {
+    --landh: 2714px;
+  }
+}
+.tools {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  max-width: 1180px;
+  margin: 56px auto 48px;
+  padding: 0 8px;
+}
+.tool {
+  display: flex;
+  gap: 14px;
+  text-align: left;
+  align-items: flex-start;
+}
+.tool .ti {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  flex: none;
+  background: var(--surface);
+}
+.tool b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 650;
+  margin-top: 1px;
+}
+.tool span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.tool:hover b {
+  color: var(--accent);
+}
+.fh {
+  max-width: 1180px;
+  margin: 0 auto 4px;
+  padding: 0 2px;
+  scroll-margin-top: 80px;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
 /* the folder listing sits under the home blocks in one column */
-:is(.pt-home,.pt-game) .layout{margin:0 auto;max-width:1180px;grid-template-columns:minmax(0,1fr)!important}
-:is(.pt-home,.pt-game) #side,.pt-home .pathbar{display:none}
+:is(.pt-home, .pt-game) .layout {
+  margin: 0 auto;
+  max-width: 1180px;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+:is(.pt-home, .pt-game) #side,
+.pt-home .pathbar {
+  display: none;
+}
 /* the home page (home.html) has no listing of its own */
-.pt-home :is(#layout,#files,.fh){display:none}
-.lroot :is(#layout,.land:not(#land)){display:none}
-
+.pt-home :is(#layout, #files, .fh) {
+  display: none;
+}
+.lroot :is(#layout, .land:not(#land)) {
+  display: none;
+}

@@ -9,21 +9,14 @@ const MOVES = 3;
  *  rows placed among the ones already shown; the rest wait below for the next update. The final
  *  results pass no limit: all in rank order, but the chosen row still stays where it is, so the
  *  list never jumps to wherever its real rank put it */
-function settle(
-  prev: Hit[],
-  next: Hit[],
-  pin: string,
-  limit: number,
-  moves = MOVES,
-): Hit[] {
+function settle(prev: Hit[], next: Hit[], pin: string, limit: number, moves = MOVES): Hit[] {
   const had = new Set(prev.map((x) => x.p));
   const out: Hit[] = [];
   const later: Hit[] = [];
   let fresh = 0;
   for (const x of next) {
     if (x.p === pin) continue;
-    if (!had.has(x.p) && out.length < prev.length && fresh++ >= moves)
-      later.push(x);
+    if (!had.has(x.p) && out.length < prev.length && fresh++ >= moves) later.push(x);
     else out.push(x);
   }
   const at = pin ? prev.findIndex((x) => x.p === pin) : -1;
@@ -65,23 +58,12 @@ export interface Sent {
 }
 
 /** the next screen state for a worker result `msg`, given what is shown (`p`) and the row the user chose (`pin`) */
-export function nextRes(
-  p: Res | null,
-  msg: Extract<Out, { t: "r" }>,
-  s: Sent,
-  pin: string,
-): Res {
+export function nextRes(p: Res | null, msg: Extract<Out, { t: "r" }>, s: Sent, pin: string): Res {
   const r = msg.res;
   const fin = r.done && (!r.partial || !!r.settled);
   const cnt = r.done && !r.partial;
   // the same question as on screen: same text, scope, and folder found (or not)
-  const same =
-    !!p &&
-    p.q === s.q &&
-    p.sc === s.sc &&
-    p.found === msg.scope &&
-    !p.wait &&
-    !msg.wait;
+  const same = !!p && p.q === s.q && p.sc === s.sc && p.found === msg.scope && !p.wait && !msg.wait;
   const n: Res = {
     items: r.items,
     // still counting: the number only goes up until it is exact

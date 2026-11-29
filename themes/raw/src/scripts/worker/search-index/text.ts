@@ -3,4 +3,4 @@
 // character and byte offsets in the builder equal string offsets in the queries.
 
 /** Decodes bytes one to one into characters, so string offsets match byte offsets. */
-export const latin1Decoder = new TextDecoder('latin1')
+export const latin1Decoder = new TextDecoder("latin1");

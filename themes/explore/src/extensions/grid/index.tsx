@@ -13,15 +13,7 @@ import type { Ctx } from "../../core/ext/api";
 import { t } from "../../core/i18n";
 import { onScroll, scroller, sy } from "../../core/scroll";
 import "./grid.css";
-import {
-  icon as ico,
-  kind,
-  type Row,
-  ready,
-  settle,
-  sheetTop,
-  shown,
-} from "../../lib/rows";
+import { icon as ico, kind, type Row, ready, settle, sheetTop, shown } from "../../lib/rows";
 
 /** game data's champion folders, inside a LoL patch */
 const GDS = "plugins/rcp-be-lol-game-data/global/default/assets/characters/";
@@ -43,9 +35,7 @@ export default async function mount({ CD, route }: Ctx) {
     if (g) build();
   };
   d.addEventListener("click", (e) => {
-    const b = (e.target as Element).closest?.<HTMLElement>(
-      ".toolbar [data-view]",
-    );
+    const b = (e.target as Element).closest?.<HTMLElement>(".toolbar [data-view]");
     if (b) set(b.dataset.view || "list");
   });
   // the press on a toggle that activated this is replayed by core (core/ext/host.ts) into the above
@@ -80,8 +70,7 @@ export default async function mount({ CD, route }: Ctx) {
     const card = () => {
       const a = d.createElement("a");
       a.className = "card";
-      a.innerHTML =
-        '<div class=th></div><div class=cn></div><div class="cs num"></div>';
+      a.innerHTML = '<div class=th></div><div class=cn></div><div class="cs num"></div>';
       gw.append(a);
       pool.push(a);
       return a;
@@ -180,8 +169,7 @@ export default async function mount({ CD, route }: Ctx) {
       let src = "";
       if (tiles && r.dir) {
         const m = /^(base|skin(\d+))$/.exec(r.n);
-        if (m)
-          src = `${sk}${r.n}/images/${skins}_splash_tile_${m[2] ? +m[2] : 0}.jpg`;
+        if (m) src = `${sk}${r.n}/images/${skins}_splash_tile_${m[2] ? +m[2] : 0}.jpg`;
       } else if (!r.dir && kind(r.n) === "image") src = r.h;
       return bad.has(src) ? "" : src;
     };
@@ -318,8 +306,7 @@ export default async function mount({ CD, route }: Ctx) {
     const mn = d.getElementById("main");
     if (mn) ro.observe(mn);
     // density (settings: html.p-compact) and showing the grid again change the card size
-    const key = () =>
-      `${h.classList.contains("gv")}${h.classList.contains("p-compact")}`;
+    const key = () => `${h.classList.contains("gv")}${h.classList.contains("p-compact")}`;
     let was = key();
     new MutationObserver(() => {
       if (key() === was) return;
@@ -352,9 +339,7 @@ export default async function mount({ CD, route }: Ctx) {
       scroller().scrollTo({
         top: sy() + y - (ch <= bot - 80 ? (80 + bot - ch) / 2 : bot - ch),
         behavior:
-          glide && !matchMedia("(prefers-reduced-motion:reduce)").matches
-            ? "smooth"
-            : "instant",
+          glide && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "instant",
       });
     };
     d.addEventListener("cd:sel", (e) => {
@@ -363,8 +348,7 @@ export default async function mount({ CD, route }: Ctx) {
         kb: boolean;
       } | null;
       // keyboard moves anywhere; on a phone also taps and links, which open the sheet over the card
-      if (!s || (!s.kb && innerWidth > 860) || !h.classList.contains("gv"))
-        return;
+      if (!s || (!s.kb && innerWidth > 860) || !h.classList.contains("gv")) return;
       show(
         rows.findIndex((r) => r.h === s.href),
         !s.kb,

@@ -18,17 +18,7 @@ import { t, tn } from "../../core/i18n";
 import { onScroll, scroller, sy } from "../../core/scroll";
 import { fit } from "../../lib/fit";
 import { readList } from "../../lib/lists";
-import {
-  bytes,
-  kind,
-  type Row,
-  ready,
-  settle,
-  sheetTop,
-  shown,
-  size,
-  ts,
-} from "../../lib/rows";
+import { bytes, kind, type Row, ready, settle, sheetTop, shown, size, ts } from "../../lib/rows";
 import "./details.css";
 
 const d = document;
@@ -52,9 +42,7 @@ const COPY = svg(
     <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
   </>,
 );
-const DL = svg(
-  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />,
-);
+const DL = svg(<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />);
 const CDN = "https://cdn.communitydragon.org/";
 
 // raw file -> cdn.communitydragon.org endpoint (the ones the mock lists)
@@ -65,8 +53,7 @@ const CDN_RULES: [RegExp, (m: RegExpExecArray) => string][] = [
   [/v1\/profile-icons\/(\d+)\.jpg$/, (m) => `profile-icon/${m[1]}`],
   [
     /characters\/(\w+)\/skins\/\w+\/images\/\w+_splash_(centered|tile)_(\d+)\.jpg$/,
-    (m) =>
-      `champion/${cap(m[1])}/${m[2] === "tile" ? "tile" : "splash-art/centered"}/skin/${m[3]}`,
+    (m) => `champion/${cap(m[1])}/${m[2] === "tile" ? "tile" : "splash-art/centered"}/skin/${m[3]}`,
   ],
   [
     /characters\/(\w+)\/hud\/icons2d\/icons_\w+_([qwer])\.png$/,
@@ -119,11 +106,7 @@ export default async function mount(ctx: Ctx) {
   };
   const panel = (on: boolean, save = true) => {
     h.classList.toggle("dp", on);
-    if (save)
-      CD.set(
-        "cd.prefs",
-        JSON.stringify({ ...prefs(), nodet: !on || undefined }),
-      );
+    if (save) CD.set("cd.prefs", JSON.stringify({ ...prefs(), nodet: !on || undefined }));
   };
 
   // ---- pins (localStorage cd.pins: pathnames, folders end in "/") --------------------------------
@@ -143,11 +126,7 @@ export default async function mount(ctx: Ctx) {
   // ---- shared blocks ---------------------------------------------------------------------------------
   const ver = (() => {
     try {
-      return (
-        (JSON.parse(CD.get("cd.ver") || "{}") as Record<string, string>)[
-          route.patch
-        ] || ""
-      );
+      return (JSON.parse(CD.get("cd.ver") || "{}") as Record<string, string>)[route.patch] || "";
     } catch {
       return "";
     }
@@ -155,21 +134,11 @@ export default async function mount(ctx: Ctx) {
   // a URL in a one-line box: cut on the left (CSS), so the file name at the end stays readable
   const urlText = (u: string, keepHost = false) => (
     <span class="u" title={u}>
-      <bdi>
-        {keepHost
-          ? u.replace(/^https?:\/\//, "")
-          : u.replace(/^https?:\/\/[^/]+/, "")}
-      </bdi>
+      <bdi>{keepHost ? u.replace(/^https?:\/\//, "") : u.replace(/^https?:\/\/[^/]+/, "")}</bdi>
     </span>
   );
   const copyBtn = (u: string, label: string) => (
-    <button
-      type="button"
-      class="iconbtn"
-      data-cp={u}
-      aria-label={label}
-      title={label}
-    >
+    <button type="button" class="iconbtn" data-cp={u} aria-label={label} title={label}>
       {COPY}
     </button>
   );
@@ -178,28 +147,17 @@ export default async function mount(ctx: Ctx) {
     const pin = ver && /^(\w+\/)?(latest|pbe)$/.test(route.patch);
     const link =
       pin && tab === "patch"
-        ? u.replace(
-            `/${route.patch}/`,
-            `/${route.patch.replace(/[^/]+$/, ver)}/`,
-          )
+        ? u.replace(`/${route.patch}/`, `/${route.patch.replace(/[^/]+$/, ver)}/`)
         : u;
     return (
       <>
         <h4>{t("details.link")}</h4>
         {pin ? (
           <div class="tabs" role="group">
-            <button
-              type="button"
-              data-tab="latest"
-              class={tab !== "patch" ? "on" : ""}
-            >
+            <button type="button" data-tab="latest" class={tab !== "patch" ? "on" : ""}>
               {t("details.latest")}
             </button>
-            <button
-              type="button"
-              data-tab="patch"
-              class={tab === "patch" ? "on" : ""}
-            >
+            <button type="button" data-tab="patch" class={tab === "patch" ? "on" : ""}>
               {t("details.patch", { v: ver })}
             </button>
           </div>
@@ -209,9 +167,7 @@ export default async function mount(ctx: Ctx) {
           {copyBtn(link, t("list.copy"))}
         </div>
         {pin ? (
-          <p class="hint">
-            {t(tab === "patch" ? "details.patchHint" : "details.latestHint")}
-          </p>
+          <p class="hint">{t(tab === "patch" ? "details.patchHint" : "details.latestHint")}</p>
         ) : null}
       </>
     );
@@ -271,14 +227,11 @@ export default async function mount(ctx: Ctx) {
       }
     }
     const files = all.length - dirs;
-    const parts = [
-      dirs && tn("list.nFolders", dirs),
-      files && tn("list.nFiles", files),
-    ].filter(Boolean) as string[];
+    const parts = [dirs && tn("list.nFolders", dirs), files && tn("list.nFiles", files)].filter(
+      Boolean,
+    ) as string[];
     const items =
-      parts.length === 2
-        ? t("details.and", { a: parts[0], b: parts[1] })
-        : parts[0] || "";
+      parts.length === 2 ? t("details.and", { a: parts[0], b: parts[1] }) : parts[0] || "";
     let sub = items
       ? t(tot ? "details.sumSize" : "details.sum", {
           items,
@@ -344,9 +297,7 @@ export default async function mount(ctx: Ctx) {
         <div class="box">{t("details.nopv")}</div>
       );
     // the name may break before each dot, never inside the extension
-    const nm = r.n
-      .split(".")
-      .flatMap((x, i) => (i ? [<wbr />, `.${x}`] : x ? [x] : []));
+    const nm = r.n.split(".").flatMap((x, i) => (i ? [<wbr />, `.${x}`] : x ? [x] : []));
     return [
       head(
         t("details.file"),
@@ -365,13 +316,7 @@ export default async function mount(ctx: Ctx) {
         </>,
       ),
       <>
-        <div
-          class={
-            k === "image" && /icons/i.test(route.prefix) ? "pv icon" : "pv"
-          }
-        >
-          {pv}
-        </div>
+        <div class={k === "image" && /icons/i.test(route.prefix) ? "pv icon" : "pv"}>{pv}</div>
         <h3>{nm}</h3>
         <div class="sub num">
           {t("details.sentences", {
@@ -497,12 +442,7 @@ export default async function mount(ctx: Ctx) {
       } else if (pushed) {
         pushed = false;
         history.back();
-      } else
-        history.replaceState(
-          history.state,
-          "",
-          location.pathname + location.search,
-        );
+      } else history.replaceState(history.state, "", location.pathname + location.search);
     }
     const a = r ? JSON.stringify(r.h) : "";
     st.textContent = r
@@ -516,9 +456,7 @@ export default async function mount(ctx: Ctx) {
     if (r && (how === "kb" || innerWidth <= 860)) reveal(r, how === "click");
     d.dispatchEvent(
       new CustomEvent("cd:sel", {
-        detail: r
-          ? { name: r.n, href: r.h, url: abs(r.h), kb: how === "kb" }
-          : null,
+        detail: r ? { name: r.n, href: r.h, url: abs(r.h), kb: how === "kb" } : null,
       }),
     );
   }
@@ -531,14 +469,10 @@ export default async function mount(ctx: Ctx) {
     let rh = 38;
     if (vl) {
       const i = shown().indexOf(r);
-      rh =
-        (vl.querySelector("tr:not([hidden])") as HTMLElement | null)
-          ?.offsetHeight || 38;
+      rh = (vl.querySelector("tr:not([hidden])") as HTMLElement | null)?.offsetHeight || 38;
       y = vl.getBoundingClientRect().top + i * rh;
     } else {
-      const tr = d
-        .querySelector(`#list a[href=${JSON.stringify(r.h)}]`)
-        ?.closest("tr");
+      const tr = d.querySelector(`#list a[href=${JSON.stringify(r.h)}]`)?.closest("tr");
       if (!tr) return;
       const b = tr.getBoundingClientRect();
       y = b.top;
@@ -550,9 +484,7 @@ export default async function mount(ctx: Ctx) {
       scroller().scrollTo({
         top: sy() + y - Math.max(80, (80 + bot - rh) / 2),
         behavior:
-          glide && !matchMedia("(prefers-reduced-motion:reduce)").matches
-            ? "smooth"
-            : "instant",
+          glide && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "instant",
       });
   }
   // ---- the phone's sheet: slides out on close, and its bar drags down to close it ----------------
@@ -629,10 +561,7 @@ export default async function mount(ctx: Ctx) {
         const p = ds.pin;
         const l = pins();
         const on = !l.includes(p);
-        CD.set(
-          "cd.pins",
-          JSON.stringify(on ? [...l, p] : l.filter((x) => x !== p)),
-        );
+        CD.set("cd.pins", JSON.stringify(on ? [...l, p] : l.filter((x) => x !== p)));
         draw();
         d.dispatchEvent(new CustomEvent("cd:pins"));
         toast(t(on ? "pins.on" : "pins.off"));
@@ -647,14 +576,7 @@ export default async function mount(ctx: Ctx) {
     }
     // file links in the list and grid
     const me = e as MouseEvent;
-    if (
-      e.defaultPrevented ||
-      me.button ||
-      me.metaKey ||
-      me.ctrlKey ||
-      me.shiftKey ||
-      me.altKey
-    )
+    if (e.defaultPrevented || me.button || me.metaKey || me.ctrlKey || me.shiftKey || me.altKey)
       return;
     const a = tg.closest?.("#list tbody a[href],#grid a[href]");
     const href = a?.getAttribute("href");
@@ -672,10 +594,7 @@ export default async function mount(ctx: Ctx) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     const tg = e.target as Element;
     const typing = tg.closest?.("input,textarea,select,[contenteditable]");
-    if (
-      d.querySelector("dialog[open]") ||
-      d.getElementById("searchRoot")?.childElementCount
-    )
+    if (d.querySelector("dialog[open]") || d.getElementById("searchRoot")?.childElementCount)
       return;
     if (e.key === "Escape") {
       if (typing) (typing as HTMLElement).blur();
@@ -706,10 +625,7 @@ export default async function mount(ctx: Ctx) {
     const i = list.indexOf(sel);
     // skip folders: walk in the step's direction until a file
     for (let j = i + step; j >= 0 && j < list.length; j += Math.sign(step))
-      if (
-        !list[j].dir &&
-        (Math.abs(step) === 1 || (j - i) % cols === 0 || j === i + step)
-      ) {
+      if (!list[j].dir && (Math.abs(step) === 1 || (j - i) % cols === 0 || j === i + step)) {
         select(list[j], "kb");
         return;
       }

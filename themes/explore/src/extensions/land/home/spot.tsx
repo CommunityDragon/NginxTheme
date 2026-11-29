@@ -41,10 +41,7 @@ const size = (b: number, l: string) =>
 // "21m53s" -> "22 min", "1h4m2s" -> "64 min"
 const took = (s: string, l: string) => {
   const m = /(?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?/.exec(s) || [];
-  const n = Math.max(
-    1,
-    Math.round((+(m[1] || 0) * 3600 + +(m[2] || 0) * 60 + +(m[3] || 0)) / 60),
-  );
+  const n = Math.max(1, Math.round((+(m[1] || 0) * 3600 + +(m[2] || 0) * 60 + +(m[3] || 0)) / 60));
   return unit("minute", l, "short").format(n);
 };
 

@@ -6,19 +6,7 @@ import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { Ctx } from "../../core/ext/api";
 import { t } from "../../core/i18n";
-import {
-  Fail,
-  Frame,
-  GD,
-  getLoc,
-  Ic,
-  langOf,
-  lgd,
-  root,
-  txt,
-  Wait,
-  words,
-} from "../champion/kit";
+import { Fail, Frame, GD, getLoc, Ic, langOf, lgd, root, txt, Wait, words } from "../champion/kit";
 import "./runes.css";
 
 interface Perk {
@@ -52,9 +40,7 @@ const TINT: Record<number, string> = {
 const parse = () => location.hash.slice(1).split("/").map(Number);
 
 function View({ patch, src }: { patch: string; src: string }) {
-  const [data, setData] = useState<[Style[], Map<number, Perk>, string] | null>(
-    null,
-  );
+  const [data, setData] = useState<[Style[], Map<number, Perk>, string] | null>(null);
   const [err, setErr] = useState<unknown>(null);
   const [[hs = 0, hp = 0], setSel] = useState(parse);
   useEffect(() => {
@@ -65,10 +51,7 @@ function View({ patch, src }: { patch: string; src: string }) {
       .then(([[s, loc], [p]]) => {
         const st = s.styles
           .filter((x) => x.slots?.length)
-          .sort(
-            (a, b) =>
-              (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99),
-          );
+          .sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99));
         setData([st, new Map(p.map((x) => [x.id, x])), loc]);
       })
       .catch(setErr);
@@ -131,9 +114,7 @@ function View({ patch, src }: { patch: string; src: string }) {
         </div>
         <p class="rtip">{txt(st.tooltip).trim()}</p>
         {rows.map((r, i) => (
-          <div class={`rrow${i ? "" : " keys"}`}>
-            {r.perks.map((id) => rb(id, !i))}
-          </div>
+          <div class={`rrow${i ? "" : " keys"}`}>{r.perks.map((id) => rb(id, !i))}</div>
         ))}
       </div>
       {pk && (
@@ -166,9 +147,7 @@ function View({ patch, src }: { patch: string; src: string }) {
 export default async function mount({ route }: Ctx) {
   const el = root("runes");
   await words();
-  const here = /^plugins\/rcp-be-lol-game-data\/global\/[^/]+\/v1\/$/.test(
-    route.prefix,
-  );
+  const here = /^plugins\/rcp-be-lol-game-data\/global\/[^/]+\/v1\/$/.test(route.prefix);
   const src = here ? location.pathname : `${GD(route.patch)}v1/`;
   render(
     <Frame name="runes" title={t("runes.title")} sub={t("runes.sub")}>

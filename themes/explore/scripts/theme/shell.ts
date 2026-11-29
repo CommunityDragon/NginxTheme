@@ -106,10 +106,7 @@ export function emitShell(
     source: `${home}</div>${after}`,
   });
   const nfBefore = page(fill(beforeSrc, nf), "Not found - CommunityDragon", "")
-    .replace(
-      /<meta name=robots content="[^"]*">/,
-      "<meta name=robots content=noindex>",
-    )
+    .replace(/<meta name=robots content="[^"]*">/, "<meta name=robots content=noindex>")
     .replace("<script>", "<script>window.CD404=1</script><script>");
   ctx.emitFile({
     type: "asset",

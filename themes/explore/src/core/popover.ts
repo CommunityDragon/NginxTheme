@@ -36,9 +36,7 @@ for (const p of pops) {
     // turned round while coming in: come in from the new side (its own duration and easing)
     const tr =
       was !== p.classList.contains("up") &&
-      p
-        .getAnimations()
-        .find((a) => (a as CSSTransition).transitionProperty === "transform");
+      p.getAnimations().find((a) => (a as CSSTransition).transitionProperty === "transform");
     if (tr) {
       const t = tr.effect?.getTiming();
       tr.cancel();

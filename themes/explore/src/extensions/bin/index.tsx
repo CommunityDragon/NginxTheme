@@ -88,10 +88,7 @@ export default async function mount(ctx: Ctx) {
   const $ = (id: string) => d.getElementById(id);
 
   const name = new URLSearchParams(location.search).get("bin") || "";
-  const jurl = new URL(
-    name.endsWith(".json") ? name : `${name}.json`,
-    location.href,
-  );
+  const jurl = new URL(name.endsWith(".json") ? name : `${name}.json`, location.href);
   const burl = jurl.href.replace(/\.json$/, "");
   const file = decodeURIComponent(burl.split("/").pop() || "");
   const jfile = `${file}.json`;
@@ -165,9 +162,7 @@ export default async function mount(ctx: Ctx) {
     }
   });
 
-  tree.replaceChildren(
-    frag(<div class="empty">{t("loading", { f: jfile })}</div>),
-  );
+  tree.replaceChildren(frag(<div class="empty">{t("loading", { f: jfile })}</div>));
   const res = jurl.origin === location.origin ? await fetchJson(jurl.href) : 0;
   if (typeof res === "number") {
     bar.hidden = true;
@@ -211,9 +206,7 @@ export default async function mount(ctx: Ctx) {
   // ---- data
   const ALL = Object.entries(D)
     .filter(([k, v]) => k !== "__linked" && v && typeof v === "object")
-    .sort(
-      ([a], [b]) => +isHash(a) - +isHash(b) || (a < b ? -1 : a > b ? 1 : 0),
-    ) as [string, Obj][];
+    .sort(([a], [b]) => +isHash(a) - +isHash(b) || (a < b ? -1 : a > b ? 1 : 0)) as [string, Obj][];
   const BY = new Map(ALL);
   const types = new Map<string, string[]>();
   for (const [k, o] of ALL) {
@@ -258,31 +251,20 @@ export default async function mount(ctx: Ctx) {
     else a.push('"');
     return a;
   };
-  const rawOf = (s: string) =>
-    `${root}game/${s.toLowerCase().replace(/\.(dds|tex)$/, ".png")}`;
+  const rawOf = (s: string) => `${root}game/${s.toLowerCase().replace(/\.(dds|tex)$/, ".png")}`;
   const val = (v: unknown): N => {
     if (isAsset(v)) {
       const r = rawOf(v);
       return (
-        <a
-          class="bv asset"
-          href={r}
-          target="_blank"
-          rel="noopener"
-          title={t("opens", { p: r })}
-        >
+        <a class="bv asset" href={r} target="_blank" rel="noopener" title={t("opens", { p: r })}>
           {quoted(v)}
         </a>
       );
     }
     if (typeof v === "string") return <span class="bv s">{quoted(v)}</span>;
     if (typeof v === "number")
-      return (
-        <span class="bv n">{Number.isInteger(v) ? v : +v.toFixed(4)}</span>
-      );
-    return (
-      <span class={typeof v === "boolean" ? "bv b" : "bv"}>{String(v)}</span>
-    );
+      return <span class="bv n">{Number.isInteger(v) ? v : +v.toFixed(4)}</span>;
+    return <span class={typeof v === "boolean" ? "bv b" : "bv"}>{String(v)}</span>;
   };
   const key = (k: string) =>
     isHash(k) ? (
@@ -301,12 +283,9 @@ export default async function mount(ctx: Ctx) {
   // containers are registered so a click can render their children later
   let reg: [unknown, number][] = [];
   type Ctx = { n: number; q: string };
-  const has = (v: unknown, q: string) =>
-    JSON.stringify(v).toLowerCase().includes(q);
+  const has = (v: unknown, q: string) => JSON.stringify(v).toLowerCase().includes(q);
   const size = (v: object) =>
-    Array.isArray(v)
-      ? v.length
-      : Object.keys(v).length - ("__type" in v ? 1 : 0);
+    Array.isArray(v) ? v.length : Object.keys(v).length - ("__type" in v ? 1 : 0);
 
   const kids = (id: number, from: number, c: Ctx): N[] => {
     const [v, dp] = reg[id];
@@ -318,14 +297,7 @@ export default async function mount(ctx: Ctx) {
     const h: N[] = [];
     for (let i = from; i < end; i++) {
       const [k, x] = ents[i];
-      h.push(
-        item(
-          arr ? <span class="idx">{k}</span> : key(k as string),
-          x,
-          dp + 1,
-          c,
-        ),
-      );
+      h.push(item(arr ? <span class="idx">{k}</span> : key(k as string), x, dp + 1, c));
     }
     if (end < ents.length)
       h.push(
@@ -358,32 +330,16 @@ export default async function mount(ctx: Ctx) {
       if (x.length && x.length <= 8 && x.every((n) => typeof n === "number"))
         return line(dp, [
           head,
-          <span class="bv">
-            [{x.map((n, i) => [i ? ", " : null, val(n)])}]
-          </span>,
+          <span class="bv">[{x.map((n, i) => [i ? ", " : null, val(n)])}]</span>,
         ]);
-      return cont(
-        [head, <span class="bt">{t("list", { n: x.length })}</span>],
-        x,
-        dp,
-        c,
-      );
+      return cont([head, <span class="bt">{t("list", { n: x.length })}</span>], x, dp, c);
     }
     if (x && typeof x === "object") {
       const o = x as Obj;
       const ks = Object.keys(o);
       if (o.__type && ks.length === 2 && "baseValue" in o)
-        return line(dp, [
-          head,
-          val(o.baseValue),
-          <span class="bt">{hl(o.__type)}</span>,
-        ]);
-      return cont(
-        [head, <span class="bt">{o.__type ? hl(o.__type) : t("map")}</span>],
-        o,
-        dp,
-        c,
-      );
+        return line(dp, [head, val(o.baseValue), <span class="bt">{hl(o.__type)}</span>]);
+      return cont([head, <span class="bt">{o.__type ? hl(o.__type) : t("map")}</span>], o, dp, c);
     }
     return line(dp, [head, val(x)]);
   };
@@ -408,10 +364,7 @@ export default async function mount(ctx: Ctx) {
     const open = S.open.has(k) || auto.has(k);
     const ty = String(o.__type ?? "");
     return [
-      <div
-        class={`bo${open ? " open" : ""}${S.sel === k ? " sel" : ""}`}
-        data-k={k}
-      >
+      <div class={`bo${open ? " open" : ""}${S.sel === k ? " sel" : ""}`} data-k={k}>
         <Ic n="right" c="sm chev" />
         <span class={isHash(k) ? "on hash" : "on"}>{hl(short(k))}</span>
         <span class="ty">{hl(ty)}</span>
@@ -438,8 +391,7 @@ export default async function mount(ctx: Ctx) {
     sentinel.before(frag(rows.slice(shown, end).map(row)));
     shown = end;
     const was = fillQ.length;
-    for (const el of tree.querySelectorAll<HTMLElement>(".bbody:empty"))
-      fillQ.push(el);
+    for (const el of tree.querySelectorAll<HTMLElement>(".bbody:empty")) fillQ.push(el);
     if (!was) fill(performance.now() + 10);
   }
   const showTo = (i: number) => {
@@ -479,9 +431,7 @@ export default async function mount(ctx: Ctx) {
       return;
     }
     if (!rows.length) {
-      tree.replaceChildren(
-        frag(<div class="empty">{t("none", { q: S.q.trim() })}</div>),
-      );
+      tree.replaceChildren(frag(<div class="empty">{t("none", { q: S.q.trim() })}</div>));
       return;
     }
     tree.textContent = "";
@@ -550,11 +500,7 @@ export default async function mount(ctx: Ctx) {
         </button>
         {grp.map(([ty, ks]) => (
           <div class="tgroup">
-            <button
-              type="button"
-              class={S.type === ty ? "si on" : "si"}
-              data-t={ty}
-            >
+            <button type="button" class={S.type === ty ? "si on" : "si"} data-t={ty}>
               <span class={isHash(ty) ? "t h" : "t"}>{ty || null}</span>
               <span class="v num">{ks.length}</span>
             </button>
@@ -586,8 +532,7 @@ export default async function mount(ctx: Ctx) {
     const walk = (v: unknown) => {
       if (as.size >= 8) return;
       if (isAsset(v)) as.add(v);
-      else if (v && typeof v === "object")
-        for (const x of Object.values(v)) walk(x);
+      else if (v && typeof v === "object") for (const x of Object.values(v)) walk(x);
     };
     walk(o);
     const n = Object.keys(o).filter((x) => !x.startsWith("__")).length;
@@ -596,12 +541,7 @@ export default async function mount(ctx: Ctx) {
     const sub = ty ? t("fields", { type: ty, n }) : t("fieldsNoType", { n });
     const hashed = ALL.filter(([x]) => isHash(x)).length;
     const cp = () => (
-      <button
-        type="button"
-        class="iconbtn"
-        data-copy={k}
-        aria-label={t("copyPath")}
-      >
+      <button type="button" class="iconbtn" data-copy={k} aria-label={t("copyPath")}>
         <Ic n="copy" c="sm" />
       </button>
     );
@@ -640,9 +580,7 @@ export default async function mount(ctx: Ctx) {
           <h4>{t("thisFile")}</h4>
           <dl class="kv num">
             <dt>{t("objects")}</dt>
-            <dd>
-              {t("inTypes", { n: ALL.length, t: types.size }, types.size)}
-            </dd>
+            <dd>{t("inTypes", { n: ALL.length, t: types.size }, types.size)}</dd>
             <dt>{t("unnamed")}</dt>
             <dd>{t("hashed", { n: hashed })}</dd>
             <dt>{t("links")}</dt>
@@ -677,11 +615,8 @@ export default async function mount(ctx: Ctx) {
     const i = rows.findIndex((r) => r[0] === k);
     if (i < 0) return;
     showTo(i);
-    for (const el of tree.querySelectorAll(".bo.sel"))
-      el.classList.remove("sel");
-    const row = tree.querySelector<HTMLElement>(
-      `.bo[data-k="${CSS.escape(k)}"]`,
-    );
+    for (const el of tree.querySelectorAll(".bo.sel")) el.classList.remove("sel");
+    const row = tree.querySelector<HTMLElement>(`.bo[data-k="${CSS.escape(k)}"]`);
     if (!row) return;
     row.classList.add("sel");
     const nx = row.nextElementSibling;
@@ -718,24 +653,15 @@ export default async function mount(ctx: Ctx) {
     if (c) {
       const open = c.classList.toggle("o");
       if (open) {
-        c.after(
-          frag(
-            <div class="bg">
-              {kids(+(c.dataset.n || 0), 0, { n: AUTO, q: "" })}
-            </div>,
-          ),
-        );
-      } else if (c.nextElementSibling?.classList.contains("bg"))
-        c.nextElementSibling.remove();
+        c.after(frag(<div class="bg">{kids(+(c.dataset.n || 0), 0, { n: AUTO, q: "" })}</div>));
+      } else if (c.nextElementSibling?.classList.contains("bg")) c.nextElementSibling.remove();
       return;
     }
     const r = el.closest<HTMLElement>(".bo");
     if (r) select(r.dataset.k || "", false);
   });
   side.addEventListener("click", (e) => {
-    const b = (e.target as Element).closest<HTMLElement>(
-      "button[data-t],button[data-k]",
-    );
+    const b = (e.target as Element).closest<HTMLElement>("button[data-t],button[data-k]");
     if (!b) return;
     if (b.dataset.k) {
       return select(b.dataset.k, true, true);
@@ -758,8 +684,7 @@ export default async function mount(ctx: Ctx) {
     if (!b) return;
     if (b.dataset.tab) {
       S.tab = b.dataset.tab;
-      for (const x of bar.querySelectorAll("[data-tab]"))
-        x.classList.toggle("on", x === b);
+      for (const x of bar.querySelectorAll("[data-tab]")) x.classList.toggle("on", x === b);
       draw();
     } else if (b.hasAttribute("data-all")) {
       S.open = S.open.size > 1 ? new Set() : new Set(rows.map((r) => r[0]));
@@ -776,9 +701,7 @@ export default async function mount(ctx: Ctx) {
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
-        (e.target as Element).closest?.(
-          "input,textarea,select,[contenteditable]",
-        )
+        (e.target as Element).closest?.("input,textarea,select,[contenteditable]")
       )
         return;
       e.preventDefault();
@@ -795,8 +718,6 @@ export default async function mount(ctx: Ctx) {
   if (hk && BY.has(hk)) {
     const i = rows.findIndex((r) => r[0] === hk);
     showTo(i);
-    tree
-      .querySelector(`.bo[data-k="${CSS.escape(hk)}"]`)
-      ?.scrollIntoView({ block: "start" });
+    tree.querySelector(`.bo[data-k="${CSS.escape(hk)}"]`)?.scrollIntoView({ block: "start" });
   }
 }

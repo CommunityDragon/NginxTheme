@@ -78,26 +78,19 @@ function emit(name: string, detail?: unknown) {
   for (const [x, f] of [...(hooks.get(name) || [])]) safe(x, () => f(detail));
   for (const x of waiting(name))
     H.activate(x).then((ok) => {
-      if (ok)
-        for (const [y, f] of hooks.get(name) || [])
-          if (y === x) safe(y, () => f(detail));
+      if (ok) for (const [y, f] of hooks.get(name) || []) if (y === x) safe(y, () => f(detail));
     });
 }
 async function ask(name: string, ...args: unknown[]) {
   await Promise.all(waiting(name).map((x) => H.activate(x)));
-  const rs = await Promise.allSettled(
-    (provs.get(name) || []).map(([, f]) => f(...args)),
-  );
+  const rs = await Promise.allSettled((provs.get(name) || []).map(([, f]) => f(...args)));
   return rs.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
 }
 
 function list(): ExtInfo[] {
   const u = choices();
   return Object.entries(rows()).map(([id, m]) => {
-    const [name, description] = info[id] || [
-      extra[id]?.name || id,
-      extra[id]?.description || "",
-    ];
+    const [name, description] = info[id] || [extra[id]?.name || id, extra[id]?.description || ""];
     return {
       id,
       name: H.CD.t(`ext.${id}.name`, name),
@@ -131,11 +124,7 @@ function set(id: string, want: boolean) {
   ver.value++;
 }
 
-function makeCtx(
-  id: string,
-  el: Element | undefined,
-  ac: AbortController,
-): Ctx {
+function makeCtx(id: string, el: Element | undefined, ac: AbortController): Ctx {
   const { CD } = H;
   const own = () => rows()[id]?.c;
   const sk = `cd.xs.${id}`;
@@ -216,9 +205,7 @@ let wired = false;
 function bridges() {
   if (wired) return;
   wired = true;
-  d.addEventListener("cd:sel", (e) =>
-    emit("file:select", (e as CustomEvent).detail),
-  );
+  d.addEventListener("cd:sel", (e) => emit("file:select", (e as CustomEvent).detail));
   d.addEventListener("cd:pins", () => emit("pins:change"));
   const h = d.documentElement;
   let dark = h.classList.contains("dark");
@@ -266,15 +253,11 @@ export function queue(host: Host) {
         const mf = x.manifest;
         if (!id || !mf || meta[id] || extra[id]) return;
         extra[id] = mf;
-        if (
-          choices()[id] === 0 ||
-          (mf.default === false && choices()[id] !== 1)
-        ) {
+        if (choices()[id] === 0 || (mf.default === false && choices()[id] !== 1)) {
           if (!mf.required) H.CD.xo[id] = 1;
         }
         if (H.CD.xo[id]) return ver.value++;
-        const go = () =>
-          run(H, id, x).catch((e) => console.error(`[cd] extension ${id}`, e));
+        const go = () => run(H, id, x).catch((e) => console.error(`[cd] extension ${id}`, e));
         for (const c of mf.activate)
           if (c.hook) add(hooks, c.hook, [id, () => on.has(id) || go()]);
           else if (!(c.press || c.hover || c.focus) && match(c, H.CD, H.r)) {

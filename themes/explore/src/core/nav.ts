@@ -10,8 +10,7 @@ export const hs = $("heroQ")?.parentElement; // the hero search button
 export const ft = CD.pt === "nf" ? d.querySelector("footer.site") : null;
 // the sheet's --st offset (theme dependent)
 export const st = () =>
-  parseFloat(getComputedStyle(page as HTMLElement).getPropertyValue("--st")) ||
-  0;
+  parseFloat(getComputedStyle(page as HTMLElement).getPropertyValue("--st")) || 0;
 // scroll events already come at most once a frame, so no rAF throttle
 export const navState = () => {
   const bar = nav.offsetHeight;
@@ -50,8 +49,7 @@ export const watch = () => {
   };
   edge(hs, h);
   const hero = $("hero");
-  if (page && hero && !ft)
-    edge(hero, h / 2 - st() - (br(page).top - br(hero).bottom));
+  if (page && hero && !ft) edge(hero, h / 2 - st() - (br(page).top - br(hero).bottom));
   const m = $("main");
   if (ft && m) edge(m, h - (br(ft).top - br(m).bottom));
 };

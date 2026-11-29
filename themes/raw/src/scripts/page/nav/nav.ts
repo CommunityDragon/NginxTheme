@@ -9,19 +9,19 @@
 //   5. the theme button (theme-toggle.ts)
 //   6. the League of Legends versions in the games menu (games-menu.ts)
 // phone-breakpoint.ts holds the phone layout's media query, which several of them share.
-import { initGamesMenu } from './games-menu.ts'
-import { initSafariFix } from './iphone-keyboard-fix.ts'
-import { initMenus } from './menus.ts'
-import { initPhoneMenu } from './phone-menu.ts'
-import { initNavLooks } from './scroll-look.ts'
-import { initThemeToggle } from './theme-toggle.ts'
+import { initGamesMenu } from "./games-menu.ts";
+import { initSafariFix } from "./iphone-keyboard-fix.ts";
+import { initMenus } from "./menus.ts";
+import { initPhoneMenu } from "./phone-menu.ts";
+import { initNavLooks } from "./scroll-look.ts";
+import { initThemeToggle } from "./theme-toggle.ts";
 
 /** Sets up the nav bar, its menus and its buttons. */
 export function initNav() {
-  initNavLooks()
-  initSafariFix()
-  initPhoneMenu()
-  initMenus()
-  initThemeToggle()
-  initGamesMenu()
+  initNavLooks();
+  initSafariFix();
+  initPhoneMenu();
+  initMenus();
+  initThemeToggle();
+  initGamesMenu();
 }

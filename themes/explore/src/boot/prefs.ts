@@ -3,8 +3,7 @@ import { d, get } from "./dom";
 
 const theme = get("cd.theme");
 export const dark =
-  theme === "dark" ||
-  (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  theme === "dark" || (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
 // the shell declares light (the page without JS); a dark page says so before it paints, so Chrome's
 // address bar and the canvas before the CSS match the page, not the system (setDark and seo.ts keep
 // them in step). iPhone Safari 26 ignores both for its bars: main.css (html.edge) handles those

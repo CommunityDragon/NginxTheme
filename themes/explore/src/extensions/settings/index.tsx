@@ -38,9 +38,7 @@ const NAMES: Record<string, string> = {
 };
 const name = (l: string) => {
   try {
-    return (
-      NAMES[l] || new Intl.DisplayNames([l], { type: "language" }).of(l) || l
-    );
+    return NAMES[l] || new Intl.DisplayNames([l], { type: "language" }).of(l) || l;
   } catch {
     return l;
   }
@@ -120,9 +118,7 @@ const Row = ({
 const dark = (on: boolean) => {
   h.classList.add("notr");
   h.classList.toggle("dark", on);
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => h.classList.remove("notr")),
-  );
+  requestAnimationFrame(() => requestAnimationFrame(() => h.classList.remove("notr")));
 };
 
 /** the extension switches; every extension but this one (required) can be turned off */
@@ -136,9 +132,7 @@ function Exts({ ctx }: { ctx: Ctx }) {
   const next = l.some((x) => x.want !== x.on);
   const gs = l.filter((x) => x.game);
   // the games' description, when they share one, shows once under their heading
-  const gd = gs.every((x) => x.description === gs[0].description)
-    ? gs[0]?.description
-    : "";
+  const gd = gs.every((x) => x.description === gs[0].description) ? gs[0]?.description : "";
   const sw = (x: ExtInfo, d?: string) => (
     <Row l={x.name} d={d} sw>
       <button
@@ -185,10 +179,7 @@ function Sheet({ ctx, close }: { ctx: Ctx; close: () => void }) {
   const pick = (v: typeof theme) => {
     setTheme(v);
     CD.set("cd.theme", v === "system" ? null : v);
-    dark(
-      v === "dark" ||
-        (v === "system" && matchMedia("(prefers-color-scheme: dark)").matches),
-    );
+    dark(v === "dark" || (v === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
   };
   const pref = (k: keyof Prefs, on: boolean) => {
     const p = { ...prefs, [k]: on || undefined };
@@ -206,8 +197,7 @@ function Sheet({ ctx, close }: { ctx: Ctx; close: () => void }) {
     location.reload();
   };
   const reset = () => {
-    for (const k of ["cd.theme", "cd.prefs", "cd.lang", "cd.ext"])
-      CD.set(k, null);
+    for (const k of ["cd.theme", "cd.prefs", "cd.lang", "cd.ext"]) CD.set(k, null);
     location.reload();
   };
   return (
@@ -217,12 +207,7 @@ function Sheet({ ctx, close }: { ctx: Ctx; close: () => void }) {
           <h2 id="sheetT">{t("settings.title")}</h2>
           <p>{t("settings.saved")}</p>
         </div>
-        <button
-          type="button"
-          class="iconbtn"
-          aria-label={t("settings.close")}
-          onClick={close}
-        >
+        <button type="button" class="iconbtn" aria-label={t("settings.close")} onClick={close}>
           <svg class="i" aria-hidden="true">
             <use href="#i-x" />
           </svg>
@@ -336,8 +321,7 @@ export default function mount(ctx: Ctx) {
     if (still.matches) return shut();
     const out = () => {
       if (leaving !== k) return;
-      if (drag)
-        dlg.style.transition = "transform .24s cubic-bezier(.2,.6,.35,1)";
+      if (drag) dlg.style.transition = "transform .24s cubic-bezier(.2,.6,.35,1)";
       else dlg.style.translate = "";
       dlg.classList.remove("in");
       // the transition this starts (getAnimations flushes style): its end, not a late transitionend
@@ -379,10 +363,8 @@ export default function mount(ctx: Ctx) {
   dlg.addEventListener("pointerdown", (e) => {
     const el = e.target as Element;
     const hd = el.closest?.(".shd");
-    if (drag || !hd || el.closest("button,a,input,select") || !phone.matches)
-      return;
-    if (leaving || !dlg.classList.contains("in") || !e.isPrimary || e.button)
-      return;
+    if (drag || !hd || el.closest("button,a,input,select") || !phone.matches) return;
+    if (leaving || !dlg.classList.contains("in") || !e.isPrimary || e.button) return;
     try {
       hd.setPointerCapture(e.pointerId);
     } catch {} // a pointer that is already gone: the drag ends on its own pointerup anyway
@@ -417,8 +399,7 @@ export default function mount(ctx: Ctx) {
     drag = null;
     if (!on) return;
     // a flick: still moving down fast when let go (a pause before letting go is no flick)
-    const flick =
-      e.type === "pointerup" && v > 0.5 && e.timeStamp - t < 80 && dy > 12;
+    const flick = e.type === "pointerup" && v > 0.5 && e.timeStamp - t < 80 && dy > 12;
     if (dy > h / 4 || flick) return leave(true);
     // back up: quickly, eased out; at once with reduced motion
     dlg.style.transition = still.matches
@@ -468,6 +449,5 @@ export default function mount(ctx: Ctx) {
     });
   };
   // the press that activated this is replayed on its button (core/ext/host.ts) and opens it
-  for (const b of d.querySelectorAll('[data-set=""]'))
-    b.addEventListener("click", open);
+  for (const b of d.querySelectorAll('[data-set=""]')) b.addEventListener("click", open);
 }

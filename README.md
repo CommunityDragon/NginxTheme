@@ -2,10 +2,10 @@
 
 The themes of two CommunityDragon sites, as npm workspaces under `themes/`:
 
-| Workspace | Site | Installed into |
-| --- | --- | --- |
+| Workspace                                     | Site                        | Installed into                             |
+| --------------------------------------------- | --------------------------- | ------------------------------------------ |
 | [`themes/explore/`](themes/explore/README.md) | explore.communitydragon.org | `/srv/theme/client` (served as `/.theme/`) |
-| [`themes/raw/`](themes/raw/README.md) | raw.communitydragon.org | `/srv/storage/raw/.theme` |
+| [`themes/raw/`](themes/raw/README.md)         | raw.communitydragon.org     | `/srv/storage/raw/.theme`                  |
 
 Both are client-side only: HTML files that nginx's fancyindex wraps around every directory listing,
 plus assets. Neither needs nginx or server changes.

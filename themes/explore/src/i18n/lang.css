@@ -15,28 +15,28 @@
    as champion/runes set it) keeps its tracking, as do the Latin-only ones (logo, numbers, file
    names), which are not listed. */
 :is(
-    .brand .ht,
-    .fh,
-    .gamerow b,
-    #mm h3,
-    #sheet h2,
-    .homegrid h2,
-    .pick h3,
-    .tile b,
-    .ru h2,
-    .ru .sp .k,
-    .ru .sp h3,
-    .ru .fi.day,
-    .ru .fb b,
-    .np .pt b,
-    .np .cd small.lt,
-    .doc h1,
-    .doc h2,
-    .cdnhead h2,
-    .champ .nm,
-    .rst button,
-    .emt
-  ):is(:lang(ja), :lang(ko), :lang(zh), :lang(th)) {
+  .brand .ht,
+  .fh,
+  .gamerow b,
+  #mm h3,
+  #sheet h2,
+  .homegrid h2,
+  .pick h3,
+  .tile b,
+  .ru h2,
+  .ru .sp .k,
+  .ru .sp h3,
+  .ru .fi.day,
+  .ru .fb b,
+  .np .pt b,
+  .np .cd small.lt,
+  .doc h1,
+  .doc h2,
+  .cdnhead h2,
+  .champ .nm,
+  .rst button,
+  .emt
+):is(:lang(ja), :lang(ko), :lang(zh), :lang(th)) {
   letter-spacing: 0 !important;
 }
 

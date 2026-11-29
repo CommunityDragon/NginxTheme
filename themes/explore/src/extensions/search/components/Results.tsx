@@ -29,11 +29,7 @@ function Body({ p }: { p: PaletteState }) {
     case "list":
       return <List p={p} />;
     case "wait":
-      return loading(
-        p,
-        p.dl ? dlLine(p) : tr("palette.prep"),
-        "palette.dlFolder",
-      );
+      return loading(p, p.dl ? dlLine(p) : tr("palette.prep"), "palette.dlFolder");
     case "none":
       return (
         <div class="cds-e">
@@ -43,12 +39,7 @@ function Body({ p }: { p: PaletteState }) {
               <div class="cds-f" key="fh">
                 {tr("palette.folderHint")}
               </div>,
-              <button
-                class="cds-btn"
-                type="button"
-                key="fb"
-                onClick={() => p.pickScope("all")}
-              >
+              <button class="cds-btn" type="button" key="fb" onClick={() => p.pickScope("all")}>
                 {tr("palette.patch")}
               </button>,
             ]
@@ -58,11 +49,7 @@ function Body({ p }: { p: PaletteState }) {
         </div>
       );
     case "dl":
-      return loading(
-        p,
-        dlLine(p),
-        p.scoped ? "palette.dlFolder" : "palette.dlHint",
-      );
+      return loading(p, dlLine(p), p.scoped ? "palette.dlFolder" : "palette.dlHint");
     case "hint":
       return (
         <div class="cds-e">
@@ -82,11 +69,7 @@ function dlLine(p: PaletteState): ComponentChildren {
   const s = p.tr("palette.dlPct");
   const i = s.indexOf("{pct}");
   if (i < 0) return s;
-  return [
-    s.slice(0, i),
-    <span class="cds-pc">{p.pf.format(p.pct)}</span>,
-    s.slice(i + 5),
-  ];
+  return [s.slice(0, i), <span class="cds-pc">{p.pf.format(p.pct)}</span>, s.slice(i + 5)];
 }
 
 const loading = (p: PaletteState, txt: ComponentChildren, hint = "") => (
@@ -122,12 +105,7 @@ function List({ p }: { p: PaletteState }) {
           {tr("palette.near", { q: p.eq })}
         </div>
       ) : null}
-      <div
-        id="cds-list"
-        key="l"
-        role="listbox"
-        aria-label={tr("palette.label")}
-      >
+      <div id="cds-list" key="l" role="listbox" aria-label={tr("palette.label")}>
         {empty
           ? [
               group("cds-hq", "palette.recent", opts.slice(0, p.nRecentQ)),

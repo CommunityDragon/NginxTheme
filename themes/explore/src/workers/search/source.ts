@@ -21,9 +21,7 @@ export async function validator(
         size: number;
       }[];
       const e = l.find((x) => x.name === "files.exported.txt");
-      return e
-        ? { v: `${e.mtime}|${e.size}`, size: e.size }
-        : { v: "none", size: 0 };
+      return e ? { v: `${e.mtime}|${e.size}`, size: e.size } : { v: "none", size: 0 };
     }
     const h = await fetch(listUrl(base, patch), {
       method: "HEAD",
@@ -31,9 +29,7 @@ export async function validator(
     });
     if (h.status === 404) return { v: "none", size: 0 };
     const v = `${h.headers.get("last-modified") ?? ""}|${(h.headers.get("etag") ?? "").replace(/^W\//, "")}`;
-    return h.ok && v !== "|"
-      ? { v, size: +(h.headers.get("content-length") ?? 0) }
-      : null;
+    return h.ok && v !== "|" ? { v, size: +(h.headers.get("content-length") ?? 0) } : null;
   } catch {
     return null;
   }

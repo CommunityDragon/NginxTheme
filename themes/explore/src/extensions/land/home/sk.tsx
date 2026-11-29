@@ -1,19 +1,7 @@
 /* ---------- placeholders while the digest loads: the same boxes, so nothing moves when it lands ---------- */
 import GAMES, { MAIN, OTHER } from "virtual:cd-games-land";
 import { t, tn } from "../../../core/i18n";
-import {
-  DAY,
-  date,
-  days,
-  name,
-  part,
-  pmOk,
-  pmx,
-  S,
-  short,
-  span,
-  W,
-} from "./fmt";
+import { DAY, date, days, name, part, pmOk, pmx, S, short, span, W } from "./fmt";
 import { KEEP } from "./model";
 import { ghost } from "./spot";
 
@@ -78,9 +66,7 @@ export const NextSk = ({ l }: { l: string }) => {
                 <span>{ghost(`${n} · ${date(now - 2 * DAY, l, S)}`)}</span>
                 {!i && <span>{ghost("88%")}</span>}
                 <span>
-                  {ghost(
-                    `${n} · ${i ? t("land.npUnknown") : date(now + 12 * DAY, l, S)}`,
-                  )}
+                  {ghost(`${n} · ${i ? t("land.npUnknown") : date(now + 12 * DAY, l, S)}`)}
                 </span>
               </div>
             </div>
@@ -123,9 +109,7 @@ export const FeedSk = () => (
             <span class="fb">
               {bar(w)}
               {bar(w - 18)}
-              {wrap && (
-                <span class={`skl ${wrap}`} style={`width:${w - 30}%`} />
-              )}
+              {wrap && <span class={`skl ${wrap}`} style={`width:${w - 30}%`} />}
             </span>
           </div>
         ) : (

@@ -16,11 +16,8 @@ export function shape(x: Game) {
   const cur = lv ? major(lv) : 0;
   const by = new Map<number, [string, number][]>();
   for (const e of x.p)
-    if (major(e[0]) < cur)
-      by.set(major(e[0]), [...(by.get(major(e[0])) || []), e]);
-  const pb = x.pt
-    ? x.p.find(([v, ts]) => ts === x.pt && v !== lv)?.[0]
-    : undefined;
+    if (major(e[0]) < cur) by.set(major(e[0]), [...(by.get(major(e[0])) || []), e]);
+  const pb = x.pt ? x.p.find(([v, ts]) => ts === x.pt && v !== lv)?.[0] : undefined;
   const nd = new Set<string>();
   let lo = Number.POSITIVE_INFINITY;
   for (const [v, ts] of x.p)
@@ -36,13 +33,7 @@ export const shapeGuess = (CD: CDGlobal, gm: string): [number, number] =>
 /** a short left column (up to four rows of tiles and folded rows): the popular folders go under it
  *  instead of leaving it empty beside a tall sidebar */
 export const isFew = ([n, g]: [number, number]) => Math.ceil(n / 4) + g <= 4;
-function Earlier({
-  gm,
-  by,
-}: {
-  gm: string;
-  by: Map<number, [string, number][]>;
-}) {
+function Earlier({ gm, by }: { gm: string; by: Map<number, [string, number][]> }) {
   return (
     <>
       <h3>{t("land.earlierV")}</h3>
@@ -53,9 +44,7 @@ function Earlier({
               <summary>
                 <b class="num">{m}.x</b>
                 <span class="rg num">
-                  {es.length > 1
-                    ? `${es[es.length - 1][0]} – ${es[0][0]}`
-                    : es[0][0]}
+                  {es.length > 1 ? `${es[es.length - 1][0]} – ${es[0][0]}` : es[0][0]}
                 </span>
                 <span class="nn">{tn("land.patches", es.length)}</span>
                 <Ic n="down" c="i chev" />
@@ -74,15 +63,7 @@ function Earlier({
     </>
   );
 }
-export function Versions({
-  x,
-  gm,
-  CD,
-}: {
-  x?: Game;
-  gm: string;
-  CD: CDGlobal;
-}) {
+export function Versions({ x, gm, CD }: { x?: Game; gm: string; CD: CDGlobal }) {
   const [n, g] = x ? [0, 0] : shapeGuess(CD, gm);
   const s = x && shape(x);
   return (
@@ -105,11 +86,7 @@ export function Versions({
       >
         {s
           ? s.tiles.map(([v, ts]) => (
-              <a
-                class={v === s.lv ? "tile nw" : "tile"}
-                href={`/${gm}/${v}/`}
-                key={v}
-              >
+              <a class={v === s.lv ? "tile nw" : "tile"} href={`/${gm}/${v}/`} key={v}>
                 <b class="num">{v}</b>
                 <span>
                   {s.nd.has(v)

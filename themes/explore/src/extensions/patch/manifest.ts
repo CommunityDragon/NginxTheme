@@ -5,8 +5,5 @@ import type { Manifest } from "../../core/ext/api";
 export default {
   name: "Patch picker",
   description: "Switches the folder you are in to another patch.",
-  activate: [
-    { press: ".crumbs .patch" },
-    { exists: ".crumbs .patch", at: "idle" },
-  ],
+  activate: [{ press: ".crumbs .patch" }, { exists: ".crumbs .patch", at: "idle" }],
 } satisfies Manifest;

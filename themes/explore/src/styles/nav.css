@@ -1,7 +1,25 @@
 /* ==== nav ==== */
-#nx,#no,#nw{display:contents}
-#nav{position:fixed;top:0;left:0;right:0;z-index:40;height:60px;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);color:#fff;transition:color .2s,background-color .2s}
-html:not(.js) #nav{position:absolute}
+#nx,
+#no,
+#nw {
+  display: contents;
+}
+#nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: 60px;
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  color: #fff;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+html:not(.js) #nav {
+  position: absolute;
+}
 /* iPhone Safari 26+ at phone width (boot sets html.edge). The window scrolls natively and rests at
    0, so Safari shrinks its bar and scrolls to the top on a status-bar tap by itself: no script moves
    or re-seats anything. Three WebKit rules shape the rest (RenderLayerCompositor
@@ -24,125 +42,562 @@ html:not(.js) #nav{position:absolute}
    is set by script, and is 0 on any healthy Safari: the bar is then simply at the top.
    The glass (#nw::before) is one layer, from --over above the screen to the bar's lower edge: the
    strip and the bar are one piece. Blur only, no tint. */
-@media(max-width:47.99rem){
-  html.edge{--over:100px;--sbc:var(--bg)}
-  html.edge body{position:relative;background:var(--sbc)}
-  html.edge body::before{content:"";position:absolute;top:-300px;left:0;width:1px;height:1px;will-change:transform;pointer-events:none}
+@media (max-width: 47.99rem) {
+  html.edge {
+    --over: 100px;
+    --sbc: var(--bg);
+  }
+  html.edge body {
+    position: relative;
+    background: var(--sbc);
+  }
+  html.edge body::before {
+    content: "";
+    position: absolute;
+    top: -300px;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    will-change: transform;
+    pointer-events: none;
+  }
   /* svh, not dvh: dvh follows Safari's bar through every frame of its move, so #sc and #main were
      laid out again each frame while the bar moved, under a bar already set a frame late. svh holds
      still. The page then fills the screen with the bar large, and with it small the footer (always
      below #main) fills the rest, as on any longer page. */
-  html.edge #sc{min-height:100svh;background-color:var(--bg)}
-  html.edge #main{min-height:100svh}
-  html.edge #nx{display:flex;flex-direction:column;justify-content:flex-end;position:absolute;top:-300px;left:0;width:100%;height:calc(100% + 300px);z-index:40;pointer-events:none}
-  html.edge #no{display:block;position:sticky;bottom:0;flex:none;height:calc(100lvh - var(--k,0px));z-index:2}
-  html.edge #nx::after{content:"";position:absolute;top:300px;left:0;width:100%;height:64px;will-change:transform;background:linear-gradient(var(--sbc),color-mix(in srgb,var(--sbc) 58%,transparent) 28%,color-mix(in srgb,var(--sbc) 22%,transparent) 60%,transparent)}
-  html.edge #nw{display:block;position:sticky;top:0;width:0;height:0}
-  html.edge #nw::before{content:"";position:absolute;top:calc(-1*var(--over));left:0;width:100vw;height:calc(60px + var(--over));pointer-events:none;-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1);transition:-webkit-backdrop-filter .25s ease-out,backdrop-filter .25s ease-out}
-  html.edge #nw:has(#nav.blur)::before{-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
-  html.edge #nav{position:absolute;right:auto;width:100vw;pointer-events:auto;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html.edge #sc {
+    min-height: 100svh;
+    background-color: var(--bg);
+  }
+  html.edge #main {
+    min-height: 100svh;
+  }
+  html.edge #nx {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    position: absolute;
+    top: -300px;
+    left: 0;
+    width: 100%;
+    height: calc(100% + 300px);
+    z-index: 40;
+    pointer-events: none;
+  }
+  html.edge #no {
+    display: block;
+    position: sticky;
+    bottom: 0;
+    flex: none;
+    height: calc(100lvh - var(--k, 0px));
+    z-index: 2;
+  }
+  html.edge #nx::after {
+    content: "";
+    position: absolute;
+    top: 300px;
+    left: 0;
+    width: 100%;
+    height: 64px;
+    will-change: transform;
+    background: linear-gradient(
+      var(--sbc),
+      color-mix(in srgb, var(--sbc) 58%, transparent) 28%,
+      color-mix(in srgb, var(--sbc) 22%, transparent) 60%,
+      transparent
+    );
+  }
+  html.edge #nw {
+    display: block;
+    position: sticky;
+    top: 0;
+    width: 0;
+    height: 0;
+  }
+  html.edge #nw::before {
+    content: "";
+    position: absolute;
+    top: calc(-1 * var(--over));
+    left: 0;
+    width: 100vw;
+    height: calc(60px + var(--over));
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(0) saturate(1);
+    backdrop-filter: blur(0) saturate(1);
+    transition:
+      -webkit-backdrop-filter 0.25s ease-out,
+      backdrop-filter 0.25s ease-out;
+  }
+  html.edge #nw:has(#nav.blur)::before {
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+  }
+  html.edge #nav {
+    position: absolute;
+    right: auto;
+    width: 100vw;
+    pointer-events: auto;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
   /* Safari draws its clock and toolbar glyphs for the phone's appearance, whatever the page declares
      (the color-scheme meta changes nothing). So the page's colour is #sc's, and the strip (--sbc)
      takes the phone's wherever the page's would leave the glyphs unreadable: a theme that is not
      the phone's, and 404 in light mode. */
-  html.edge.js:not(.dark):not(.p-noart).pt-nf #sc{background:#000}
-  @media(prefers-color-scheme:light){html.edge.dark,html.edge.js:not(.dark):not(.p-noart).pt-nf{--sbc:#e9e9e9}}
-  @media(prefers-color-scheme:dark){html.edge.js:not(.dark){--sbc:#000}}
+  html.edge.js:not(.dark):not(.p-noart).pt-nf #sc {
+    background: #000;
+  }
+  @media (prefers-color-scheme: light) {
+    html.edge.dark,
+    html.edge.js:not(.dark):not(.p-noart).pt-nf {
+      --sbc: #e9e9e9;
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    html.edge.js:not(.dark) {
+      --sbc: #000;
+    }
+  }
   /* The phone menu (#mm, inside #nx under the bar) and search (.cds, above everything) are the
      screen's size, and Safari's strip and toolbar lie outside it. #nx::before is their curtain: fixed
      and not clipped (rule 1), it runs --over above and 120px below the screen in the sheet's colour.
      With the page at 0 the strip is the body's colour (rule 3), which takes the sheet's too. */
-  html.edge.mo #nx::before,html.edge:has(.cds-w:not(.bye)) #nx::before{content:"";position:fixed;inset:calc(-1*var(--over)) 0 -120px;background:var(--bg)}
-  html.edge:has(.cds-w:not(.bye)) #nx::before{z-index:3;background:var(--elev)}
-  html.edge.mo body{background:var(--bg)}
-  html.edge:has(.cds-w:not(.bye)) body{background:var(--elev)}
+  html.edge.mo #nx::before,
+  html.edge:has(.cds-w:not(.bye)) #nx::before {
+    content: "";
+    position: fixed;
+    inset: calc(-1 * var(--over)) 0 -120px;
+    background: var(--bg);
+  }
+  html.edge:has(.cds-w:not(.bye)) #nx::before {
+    z-index: 3;
+    background: var(--elev);
+  }
+  html.edge.mo body {
+    background: var(--bg);
+  }
+  html.edge:has(.cds-w:not(.bye)) body {
+    background: var(--elev);
+  }
 }
-#nav .wrap{height:100%;display:flex;align-items:center;gap:6px}
+#nav .wrap {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 /* nav states (core): blur once scrolled, solid (page text colour) once the page sheet reaches it,
    ms once the hero search is behind it. The blur sits on #nav itself: Safari (iOS 26 too) drops a
    backdrop-filter that lives on a child layer of a fixed bar, ::before included (WebKit bug 298709),
    so the page showed through sharp. Blur only, no tint. */
-#nav.blur{-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
+#nav.blur {
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+}
 /* WebKit (the only engine with the prefix): the blur eases in from nothing instead of snapping on */
-@supports (-webkit-backdrop-filter:blur(1px)){
-  html.js #nav:not(.blur){-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1)}
-  html.js #nav{transition:color .2s,background-color .2s,-webkit-backdrop-filter .25s ease-out,backdrop-filter .25s ease-out}
+@supports (-webkit-backdrop-filter: blur(1px)) {
+  html.js #nav:not(.blur) {
+    -webkit-backdrop-filter: blur(0) saturate(1);
+    backdrop-filter: blur(0) saturate(1);
+  }
+  html.js #nav {
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      -webkit-backdrop-filter 0.25s ease-out,
+      backdrop-filter 0.25s ease-out;
+  }
 }
 /* Chromium and Firefox blur only what is inside the box and mirror its edge, so a row just under the
    bar stayed legible in it. There the blur is a layer twice the bar's height, cut back to the bar:
    the bar's lower edge is blurred from what is really below it. It fades in. */
-@supports not (-webkit-backdrop-filter:blur(1px)){
-  #nav.blur{backdrop-filter:none}
-  #nav::before{content:"";position:absolute;inset:0 0 -100%;z-index:-1;pointer-events:none;backdrop-filter:blur(20px) saturate(1.4);-webkit-mask-image:linear-gradient(#000 50%,transparent 50%);mask-image:linear-gradient(#000 50%,transparent 50%);opacity:0;transition:opacity .25s ease-out}
-  #nav.blur::before{opacity:1}
+@supports not (-webkit-backdrop-filter: blur(1px)) {
+  #nav.blur {
+    backdrop-filter: none;
+  }
+  #nav::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -100%;
+    z-index: -1;
+    pointer-events: none;
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-mask-image: linear-gradient(#000 50%, transparent 50%);
+    mask-image: linear-gradient(#000 50%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.25s ease-out;
+  }
+  #nav.blur::before {
+    opacity: 1;
+  }
 }
-#nav.solid{color:var(--fg)}
-#nav .logo{display:flex;align-items:center;margin-right:10px}
-#nav .logo img{width:30px;height:30px}
-#nav .logo .c{display:none}
-html:not(.dark) #nav.solid .logo .w{display:none}
-html:not(.dark) #nav.solid .logo .c{display:block}
-.gnav{display:flex;gap:2px}
-.gi{display:block;width:26px;height:26px;flex:none;border-radius:50%;object-fit:contain}
-.gico{position:relative;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px}
-.gico .gi{width:28px;height:28px;transition:box-shadow .15s}
-.gico:hover .gi,.gico:focus-visible .gi{box-shadow:0 0 0 2px var(--gc)}
-.tip{position:absolute;top:calc(100% + 8px);left:50%;z-index:5;display:grid;gap:2px;padding:9px 12px;border-radius:12px;white-space:nowrap;text-align:left;color:var(--fg);font-size:12.5px;line-height:1.35;opacity:0;transform:translate(-50%,-3px);pointer-events:none;transition: opacity .12s,transform .12s}
-.tip b{font-weight:600;font-size:13px}
-.tip span{color:var(--muted)}
-.gico:hover .tip,.gico:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
-.gsel{display:none;flex:none;white-space:nowrap;align-items:center;gap:9px;height:36px;padding:0 10px 0 9px;border-radius:10px;font-weight:600;font-size:14px}
-.gsel .gi{width:26px;height:26px}
-.gsel > .i{width:14px;height:14px;opacity:.6}
-.gsel:hover{background:rgba(255,255,255,.12)}
-.gsel .a{display:none}
+#nav.solid {
+  color: var(--fg);
+}
+#nav .logo {
+  display: flex;
+  align-items: center;
+  margin-right: 10px;
+}
+#nav .logo img {
+  width: 30px;
+  height: 30px;
+}
+#nav .logo .c {
+  display: none;
+}
+html:not(.dark) #nav.solid .logo .w {
+  display: none;
+}
+html:not(.dark) #nav.solid .logo .c {
+  display: block;
+}
+.gnav {
+  display: flex;
+  gap: 2px;
+}
+.gi {
+  display: block;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: contain;
+}
+.gico {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+.gico .gi {
+  width: 28px;
+  height: 28px;
+  transition: box-shadow 0.15s;
+}
+.gico:hover .gi,
+.gico:focus-visible .gi {
+  box-shadow: 0 0 0 2px var(--gc);
+}
+.tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  white-space: nowrap;
+  text-align: left;
+  color: var(--fg);
+  font-size: 12.5px;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translate(-50%, -3px);
+  pointer-events: none;
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
+}
+.tip b {
+  font-weight: 600;
+  font-size: 13px;
+}
+.tip span {
+  color: var(--muted);
+}
+.gico:hover .tip,
+.gico:focus-visible .tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.gsel {
+  display: none;
+  flex: none;
+  white-space: nowrap;
+  align-items: center;
+  gap: 9px;
+  height: 36px;
+  padding: 0 10px 0 9px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.gsel .gi {
+  width: 26px;
+  height: 26px;
+}
+.gsel > .i {
+  width: 14px;
+  height: 14px;
+  opacity: 0.6;
+}
+.gsel:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.gsel .a {
+  display: none;
+}
 /* the switcher shows the current game (g-<game> on <html>); the icon row only on the home page */
-.gsel [data-g]{display:none}
-.g-__game__ .gsel [data-g="__game__"]{display:inline-block}
-:is(.pt-game,.pt-dir,.pt-nf) .gsel{display:inline-flex}
-:is(.pt-game,.pt-dir,.pt-nf) .gico{display:none}
-.nsep{width:1px;height:20px;background:currentColor;opacity:.2;margin:0 8px}
-.navlink{display:inline-flex;flex:none;white-space:nowrap;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:9px;font-weight:500;opacity:.92}
-.navlink:hover{background:rgba(255,255,255,.14);opacity:1}
-.navlink .i{width:14px;height:14px;opacity:.7}
-.grow{flex:1}
-.mini-search{display:flex;flex:0 1 520px;min-width:0;align-items:center;gap:10px;height:36px;padding:0 10px 0 12px;border-radius:10px;color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;visibility:hidden;opacity:0;transform:translateY(8px) scale(.98);transition:opacity .2s,transform .35s cubic-bezier(.22,1,.36,1),visibility 0s .35s}
-#nav.ms .mini-search{visibility:visible;opacity:1;transform:none;transition-delay:0s}
-.mini-search kbd{margin-left:auto;background:var(--bg)}
+.gsel [data-g] {
+  display: none;
+}
+.g-__game__ .gsel [data-g="__game__"] {
+  display: inline-block;
+}
+:is(.pt-game, .pt-dir, .pt-nf) .gsel {
+  display: inline-flex;
+}
+:is(.pt-game, .pt-dir, .pt-nf) .gico {
+  display: none;
+}
+.nsep {
+  width: 1px;
+  height: 20px;
+  background: currentColor;
+  opacity: 0.2;
+  margin: 0 8px;
+}
+.navlink {
+  display: inline-flex;
+  flex: none;
+  white-space: nowrap;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-weight: 500;
+  opacity: 0.92;
+}
+.navlink:hover {
+  background: rgba(255, 255, 255, 0.14);
+  opacity: 1;
+}
+.navlink .i {
+  width: 14px;
+  height: 14px;
+  opacity: 0.7;
+}
+.grow {
+  flex: 1;
+}
+.mini-search {
+  display: flex;
+  flex: 0 1 520px;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition:
+    opacity 0.2s,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s 0.35s;
+}
+#nav.ms .mini-search {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+.mini-search kbd {
+  margin-left: auto;
+  background: var(--bg);
+}
 /* a narrow bar shortens the query, never the shortcut; below ~1000px the shortcut goes */
-#miniQ{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.mini-search kbd{flex:none}
-@media (max-width: 1000px){.mini-search kbd{display:none}}
-.mini-search .scope,.search .scope{color:var(--fg);font-weight:550}
-.iconbtn{display:inline-grid;flex:none;place-items:center;width:34px;height:34px;border-radius:9px;color:inherit}
-#nav .iconbtn:hover{background:rgba(255,255,255,.14)}
-.iconbtn:hover,#nav.solid :is(.gsel,.navlink,.iconbtn):hover{background:var(--surface)}
-.dark #themeBtn .moon,html:not(.dark) #themeBtn .sun{display:none}
-.support{white-space:nowrap;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;margin-left:6px;border-radius:999px;background:#e11d48;color:#fff;font-weight:600;font-size:13.5px}
-.support:hover{background:#be123c}
+#miniQ {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-search kbd {
+  flex: none;
+}
+@media (max-width: 1000px) {
+  .mini-search kbd {
+    display: none;
+  }
+}
+.mini-search .scope,
+.search .scope {
+  color: var(--fg);
+  font-weight: 550;
+}
+.iconbtn {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: inherit;
+}
+#nav .iconbtn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.iconbtn:hover,
+#nav.solid :is(.gsel, .navlink, .iconbtn):hover {
+  background: var(--surface);
+}
+.dark #themeBtn .moon,
+html:not(.dark) #themeBtn .sun {
+  display: none;
+}
+.support {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: #e11d48;
+  color: #fff;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+.support:hover {
+  background: #be123c;
+}
 
 /* ==== popovers (native [popover]: they open without JS; core positions them under their button) ==== */
-.popv{z-index:60;min-width:250px;max-width:340px;padding:6px;border:0;border-radius:16px;color:var(--fg);overflow:auto}
-.js .popv{inset:auto;margin:0}
+.popv {
+  z-index: 60;
+  min-width: 250px;
+  max-width: 340px;
+  padding: 6px;
+  border: 0;
+  border-radius: 16px;
+  color: var(--fg);
+  overflow: auto;
+}
+.js .popv {
+  inset: auto;
+  margin: 0;
+}
 /* fixed in the viewport (.glass's position:relative would make it absolute, off by the scroll);
    core sets top or bottom and max-height from the button. Fades and drops in, fades out */
-.js .popv[popover]{position:fixed;overscroll-behavior:contain;transform-origin:top left;transition:opacity .16s ease-out,transform .2s cubic-bezier(.2,.8,.2,1),overlay .2s allow-discrete,display .2s allow-discrete}
-.js .popv.up{transform-origin:bottom left}
-.js .popv[popover]:not(:popover-open){opacity:0;transform:translateY(-6px) scale(.97)}
-.js .popv.up:not(:popover-open){transform:translateY(6px) scale(.97)}
-@starting-style{.js .popv[popover]:popover-open{opacity:0;transform:translateY(-6px) scale(.97)}.js .popv.up:popover-open{transform:translateY(6px) scale(.97)}}
-.popv .lbl{padding:8px 10px 4px;color:var(--faint);font-size:12px;font-weight:500}
-.popv a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-weight:500}
-.popv a:hover,.popv a.on{background:var(--hover-2)}
-.popv a .tx{display:flex;flex-direction:column;line-height:1.3;min-width:0}
-.popv a .tx small{color:var(--muted);font-size:12px;font-weight:400}
-.popv a .gi{width:34px;height:34px}
-.popv a .v{margin-left:auto;padding-left:16px;color:var(--muted);font-size:12.5px;font-weight:450}
+.js .popv[popover] {
+  position: fixed;
+  overscroll-behavior: contain;
+  transform-origin: top left;
+  transition:
+    opacity 0.16s ease-out,
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    overlay 0.2s allow-discrete,
+    display 0.2s allow-discrete;
+}
+.js .popv.up {
+  transform-origin: bottom left;
+}
+.js .popv[popover]:not(:popover-open) {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+}
+.js .popv.up:not(:popover-open) {
+  transform: translateY(6px) scale(0.97);
+}
+@starting-style {
+  .js .popv[popover]:popover-open {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  .js .popv.up:popover-open {
+    transform: translateY(6px) scale(0.97);
+  }
+}
+.popv .lbl {
+  padding: 8px 10px 4px;
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+.popv a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.popv a:hover,
+.popv a.on {
+  background: var(--hover-2);
+}
+.popv a .tx {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  min-width: 0;
+}
+.popv a .tx small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.popv a .gi {
+  width: 34px;
+  height: 34px;
+}
+.popv a .v {
+  margin-left: auto;
+  padding-left: 16px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 450;
+}
 /* icon-only buttons name themselves on hover (after a beat) and on keyboard focus. The label is the
    button's own (translated) aria-label, so a text button (none) gets no tip; it hangs from the right edge so it never reaches past the page */
-:is(#themeBtn,#setBtn,.seg2 button[aria-label],.panelbtn){position:relative}
-:is(#themeBtn,#setBtn,.seg2 button[aria-label],.panelbtn)::after{content:attr(aria-label);position:absolute;top:calc(100% + 8px);right:0;z-index:5;padding:6px 10px;border-radius:9px;background:var(--elev);box-shadow:var(--shadow),var(--edge);color:var(--fg);font-size:12.5px;font-weight:500;line-height:1.3;letter-spacing:0;white-space:nowrap;opacity:0;transform:translateY(-3px);pointer-events:none;transition:opacity .12s,transform .12s}
-:is(#themeBtn,#setBtn,.seg2 button[aria-label],.panelbtn):focus-visible::after{opacity:1;transform:none}
-@media (hover:hover){:is(#themeBtn,#setBtn,.seg2 button[aria-label],.panelbtn):hover::after{opacity:1;transform:none;transition-delay:.45s}}
-.g-__game__ #gpop [data-g="__game__"]{background:var(--hover-2)}
-
+:is(#themeBtn, #setBtn, .seg2 button[aria-label], .panelbtn) {
+  position: relative;
+}
+:is(#themeBtn, #setBtn, .seg2 button[aria-label], .panelbtn)::after {
+  content: attr(aria-label);
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--elev);
+  box-shadow: var(--shadow), var(--edge);
+  color: var(--fg);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-3px);
+  pointer-events: none;
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
+}
+:is(#themeBtn, #setBtn, .seg2 button[aria-label], .panelbtn):focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) {
+  :is(#themeBtn, #setBtn, .seg2 button[aria-label], .panelbtn):hover::after {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.45s;
+  }
+}
+.g-__game__ #gpop [data-g="__game__"] {
+  background: var(--hover-2);
+}

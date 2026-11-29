@@ -51,61 +51,61 @@ export interface Built {
   /**
    * v: the FORMAT (format.ts) it was built with; an index of another format is rebuilt
    */
-  v: number
+  v: number;
   /**
    * dirs: every folder path, '\n'-joined, in folder id order. The root is '' and the others start
    * with "/" ('/game', '/game/assets'). Sorted by folderSortKey(), so subtrees are contiguous.
    */
-  dirs: string
+  dirs: string;
   /**
    * names: every distinct file and folder name, each followed by '\n'. Name n is
    * names[nameOff[n] .. nameOff[n + 1] - 1), the - 1 dropping its '\n'.
    */
-  names: string
+  names: string;
   /** nameOff: name id -> where it starts in `names`, plus a final entry: the length of `names` */
-  nameOff: Uint32Array
+  nameOff: Uint32Array;
   /** nDirs: the number of folders; items below it are folders, items from it on are files */
-  nDirs: number
+  nDirs: number;
   /**
    * dirEnd: folder d -> one past the last folder in its subtree, so the subtree is folders d ..
    * dirEnd[d] - 1
    */
-  dirEnd: Uint32Array
+  dirEnd: Uint32Array;
   /**
    * fileStart: folder d -> its first file, counted from the first file, plus a final entry (the
    * file count). The files directly in folder d are items nDirs + fileStart[d] ..
    * nDirs + fileStart[d + 1] - 1, and the files of its whole subtree are
    * nDirs + fileStart[d] .. nDirs + fileStart[dirEnd[d]] - 1.
    */
-  fileStart: Uint32Array
+  fileStart: Uint32Array;
   /** itemParent: item -> the folder id it is in (0 for the root itself) */
-  itemParent: Uint32Array
+  itemParent: Uint32Array;
   /** itemName: item -> its name id; 0xffffffff for the root, which has no name */
-  itemName: Uint32Array
+  itemName: Uint32Array;
 }
 
 /** A Built index made queryable by open(): the folder paths split into an array. */
-export interface Index extends Omit<Built, 'dirs'> {
+export interface Index extends Omit<Built, "dirs"> {
   /** dirs: the folder paths by folder id ('' for the root, then '/game', ...) */
-  dirs: string[]
+  dirs: string[];
 }
 
 /** What a search returns: the matching paths, up to its limit. */
 export interface QueryResult {
   /** How many items matched, which can be more than `paths` holds. */
-  total: number
+  total: number;
   /** The matching paths relative to the patch, without a leading "/" (folders end with "/"). */
-  paths: string[]
+  paths: string[];
   /** How long the query took, in milliseconds. */
-  durationMs: number
+  durationMs: number;
   /** Set when the regular expression doesn't compile, or the index failed to load. */
-  error?: string
+  error?: string;
 }
 
 /** What pathQuery() returns: the matching file paths, in tree order. */
 export interface PathQueryResult extends QueryResult {
   /** True when `total` stopped counting at the limit (regular expressions only). */
-  capped: boolean
+  capped: boolean;
 }
 
 /** IndexedDB key `m`: patch -> what is known about its stored index (key `d:<patch>`). */
@@ -113,12 +113,12 @@ export type IndexMeta = Record<
   string,
   {
     /** v: the FORMAT the stored index was built with */
-    v: number
+    v: number;
     /** etag: the ETag (or else Last-Modified) of the files.exported.txt it was built from */
-    etag: string
+    etag: string;
     /** checked: when that ETag was last compared with the server's, in epoch ms */
-    checked: number
+    checked: number;
     /** used: when the index was last loaded, in epoch ms; the least recently used are dropped */
-    used: number
+    used: number;
   }
->
+>;

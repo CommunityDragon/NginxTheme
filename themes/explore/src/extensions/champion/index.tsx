@@ -135,10 +135,7 @@ function Card({
   const [tab, setTab] = useState("abil");
   const abs: [string, Ab][] = [
     ["P", c.passive],
-    ...c.spells.map((s, i): [string, Ab] => [
-      (s.spellKey || "qwer"[i] || "").toUpperCase(),
-      s,
-    ]),
+    ...c.spells.map((s, i): [string, Ab] => [(s.spellKey || "qwer"[i] || "").toUpperCase(), s]),
   ];
   const [ab, setAb] = useState(1);
   // "{title}. {roles}." with the title (game data) in its own span for its lang
@@ -162,10 +159,7 @@ function Card({
       s.scrollLeft += o.left - b.left - (b.width - o.width) / 2;
   }, [si]);
   const rar = sk?.rarity?.replace(/^k/, "").toLowerCase();
-  const gem =
-    rar && rar !== "norarity"
-      ? `${GD(patch)}v1/rarity-gem-icons/${rar}.png`
-      : "";
+  const gem = rar && rar !== "norarity" ? `${GD(patch)}v1/rarity-gem-icons/${rar}.png` : "";
   const ps = c.playstyleInfo || {};
   const alias = c.alias.toLowerCase();
   const body =
@@ -272,9 +266,7 @@ function Card({
             }}
           />
         )}
-        <span class="sk-c num">
-          {t("champion.skins", { n: si + 1, total: c.skins.length })}
-        </span>
+        <span class="sk-c num">{t("champion.skins", { n: si + 1, total: c.skins.length })}</span>
       </div>
       <div class="skstrip" role="listbox" ref={strip}>
         {c.skins.map((s) => (
@@ -317,10 +309,7 @@ function Card({
           <Ic i="json" />
           {c.id}.json
         </a>
-        <a
-          class="chip"
-          href={`/${P(patch)}/game/data/characters/${alias}/?bin=${alias}.bin`}
-        >
+        <a class="chip" href={`/${P(patch)}/game/data/characters/${alias}/?bin=${alias}.bin`}>
           <Ic i="bin" />
           {alias}.bin
         </a>
@@ -353,9 +342,7 @@ function View({ patch }: { patch: string }) {
         setList(
           l
             .filter((x) => x.id > 0 && !x.alias.includes("_"))
-            .sort((a, b) =>
-              a.name.localeCompare(b.name, langOf(at) || window.CD.lang),
-            ),
+            .sort((a, b) => a.name.localeCompare(b.name, langOf(at) || window.CD.lang)),
         );
       })
       .catch(setErr);
@@ -411,9 +398,7 @@ function View({ patch }: { patch: string }) {
     if (!r || (r.top >= 56 && r.top <= innerHeight / 2)) return;
     scroller().scrollTo({
       top: sy() + r.top - 72,
-      behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
-        ? "instant"
-        : "smooth",
+      behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth",
     });
   };
   const pick = (c: Sum) => {
@@ -421,8 +406,7 @@ function View({ patch }: { patch: string }) {
     const s = side.current;
     const hero = document.getElementById("hero");
     const y = s?.getBoundingClientRect().top ?? 0;
-    if (innerWidth > 860 || !s || !hero || (y >= 56 && y <= innerHeight / 2))
-      return;
+    if (innerWidth > 860 || !s || !hero || (y >= 56 && y <= innerHeight / 2)) return;
     const sc = scroller();
     const se = sc instanceof HTMLElement ? sc : document.documentElement;
     se.style.overflowAnchor = "none";
@@ -468,11 +452,7 @@ function View({ patch }: { patch: string }) {
     const n = q.trim().toLowerCase();
     return !list || !n
       ? list
-      : list.filter(
-          (c) =>
-            c.name.toLowerCase().includes(n) ||
-            c.alias.toLowerCase().includes(n),
-        );
+      : list.filter((c) => c.name.toLowerCase().includes(n) || c.alias.toLowerCase().includes(n));
   }, [list, q]);
 
   // portraits load well ahead of the scroll and fade in over their placeholder once decoded: native
@@ -496,11 +476,7 @@ function View({ patch }: { patch: string }) {
       );
     };
     const root =
-      getComputedStyle(g).overflowY !== "visible"
-        ? g
-        : sc instanceof HTMLElement
-          ? sc
-          : null;
+      getComputedStyle(g).overflowY !== "visible" ? g : sc instanceof HTMLElement ? sc : null;
     const io = new IntersectionObserver(
       (es) => {
         for (const e of es)

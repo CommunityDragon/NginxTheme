@@ -52,10 +52,7 @@ export const grow8 = (a: U8, need: number): U8 => {
 export const encode = (s: string): string => {
   const b = new TextEncoder().encode(s);
   let r = "";
-  for (const c of b)
-    r += String.fromCharCode(
-      c > 127 ? 0xf700 + c : c > 64 && c < 91 ? c | 32 : c,
-    );
+  for (const c of b) r += String.fromCharCode(c > 127 ? 0xf700 + c : c > 64 && c < 91 ? c | 32 : c);
   return r;
 };
 /** index-space string (x-user-defined) -> real unicode string */

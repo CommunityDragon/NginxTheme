@@ -98,9 +98,7 @@ async function load(patch: string, u: string, show: (c: Cached) => void) {
 }
 
 const readTeam = () =>
-  (new URLSearchParams(location.hash.slice(1)).get("team") || "")
-    .split(".")
-    .filter(Boolean);
+  (new URLSearchParams(location.hash.slice(1)).get("team") || "").split(".").filter(Boolean);
 
 function Tile({
   patch,
@@ -191,8 +189,7 @@ function Plan({
   // traits over the team: count, highest breakpoint reached, its style; active first
   const traits = useMemo(() => {
     const cnt: Record<string, number> = {};
-    for (const k of team)
-      for (const x of by.get(k)?.[3] || []) cnt[x] = (cnt[x] || 0) + 1;
+    for (const k of team) for (const x of by.get(k)?.[3] || []) cnt[x] = (cnt[x] || 0) + 1;
     return Object.entries(cnt)
       .filter(([x]) => d.t[x])
       .map(([x, c]) => {
@@ -205,10 +202,7 @@ function Plan({
       })
       .sort(
         (a, b) =>
-          +(b.lvl >= 0) - +(a.lvl >= 0) ||
-          b.style - a.style ||
-          b.c - a.c ||
-          a.x.localeCompare(b.x),
+          +(b.lvl >= 0) - +(a.lvl >= 0) || b.style - a.style || b.c - a.c || a.x.localeCompare(b.x),
       );
   }, [team, d]);
 
@@ -219,11 +213,7 @@ function Plan({
         <div class="tteam">
           {Array.from({ length: MAX }, (_, i) => {
             const u = by.get(team[i]);
-            return u ? (
-              <Tile patch={patch} u={u} slot go={go} />
-            ) : (
-              <span class="slot vacant" />
-            );
+            return u ? <Tile patch={patch} u={u} slot go={go} /> : <span class="slot vacant" />;
           })}
         </div>
         <div class="tcount num">
@@ -249,11 +239,7 @@ function Plan({
                   "--tc": on ? STYLE[x.style] || "#888" : "transparent",
                 }}
                 title={
-                  on
-                    ? STYLE[x.style]
-                      ? t(`tftplan.style.${x.style}`)
-                      : ""
-                    : t("tftplan.off")
+                  on ? (STYLE[x.style] ? t(`tftplan.style.${x.style}`) : "") : t("tftplan.off")
                 }
               >
                 <span class="hex">
@@ -335,13 +321,7 @@ function View({ patch, toast }: { patch: string; toast: (m: string) => void }) {
       }
     >
       {d ? (
-        <Plan
-          patch={patch}
-          d={d}
-          cost={cost}
-          toast={toast}
-          lang={langOf(loc)}
-        />
+        <Plan patch={patch} d={d} cost={cost} toast={toast} lang={langOf(loc)} />
       ) : err ? (
         <Fail e={err} />
       ) : (

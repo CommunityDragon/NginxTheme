@@ -45,8 +45,7 @@ function View({ patch, have }: { patch: string; have: Map<string, string> }) {
     );
   const S = `/${P(patch)}/plugins/rcp-fe-lol-static-assets/global/default/`;
   const png = have.get(tier) as string;
-  const vid =
-    tier !== "iron" ? `${S}videos/ranked/emblem-wings-magic-${tier}.webm` : "";
+  const vid = tier !== "iron" ? `${S}videos/ranked/emblem-wings-magic-${tier}.webm` : "";
   const mv = vid && motion();
   const name = (x: string) => t(`emblem.tier.${x}`);
   return (
@@ -116,9 +115,7 @@ function View({ patch, have }: { patch: string; have: Map<string, string> }) {
 
 export default async function mount({ route }: Ctx) {
   const have = new Map<string, string>();
-  for (const a of document.querySelectorAll<HTMLAnchorElement>(
-    "#list a[href]",
-  )) {
+  for (const a of document.querySelectorAll<HTMLAnchorElement>("#list a[href]")) {
     const m = /(?:^|\/)emblem-(\w+)\.png$/.exec(a.pathname);
     if (m) have.set(m[1].toLowerCase(), a.href);
   }

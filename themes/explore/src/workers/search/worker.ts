@@ -5,8 +5,7 @@ import { idbGet, idbPut, touch } from "./cache.ts";
 import type { In, Out, State } from "./protocol.ts";
 import { listUrl, type Val, validator } from "./source.ts";
 
-const post = (m: Out) =>
-  (self as unknown as { postMessage(m: Out): void }).postMessage(m);
+const post = (m: Out) => (self as unknown as { postMessage(m: Out): void }).postMessage(m);
 const now = () => performance.now();
 
 let base = "";
@@ -52,8 +51,7 @@ async function download(
   }
   if (g !== gen) return;
   if (!res.ok || !res.body) {
-    if (live)
-      state({ phase: "error", err: res.status === 404 ? "missing" : "failed" });
+    if (live) state({ phase: "error", err: res.status === 404 ? "missing" : "failed" });
     return;
   }
   const hv = `${res.headers.get("last-modified") ?? ""}|${(res.headers.get("etag") ?? "").replace(/^W\//, "")}`;
@@ -111,11 +109,7 @@ async function download(
   setTimeout(async () => {
     const ts = now();
     const m = await val;
-    const ok = await idbPut(
-      patch,
-      m && m.v !== "none" ? m.v : hv,
-      fresh.save(),
-    );
+    const ok = await idbPut(patch, m && m.v !== "none" ? m.v : hv, fresh.save());
     if (g === gen) state({ src: ok ? "idb" : "mem", ms: { save: now() - ts } });
   }, 50);
 }

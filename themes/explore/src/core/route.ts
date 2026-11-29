@@ -36,8 +36,7 @@ export function route(CD: CDGlobal): Route {
   const [first = "", ...rest] = r ? CD.seg.slice(1) : [];
   const patch = PATCH.test(first) ? `${r}/${first}` : "";
   // a missing URL has no folder to scope to: search and tools take the whole patch
-  const prefix =
-    patch && rest.length && CD.pt !== "nf" ? `${rest.join("/")}/` : "";
+  const prefix = patch && rest.length && CD.pt !== "nf" ? `${rest.join("/")}/` : "";
   return {
     patch,
     home: `${r && r !== "lol" ? r : "lol"}/latest`,

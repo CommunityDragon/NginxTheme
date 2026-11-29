@@ -28,9 +28,7 @@ function dayOf(ts: number, l: string) {
   const a = new Date(ts);
   const n = new Date();
   const k = Math.round(
-    (new Date(n.toDateString()).getTime() -
-      new Date(a.toDateString()).getTime()) /
-      DAY,
+    (new Date(n.toDateString()).getTime() - new Date(a.toDateString()).getTime()) / DAY,
   );
   if (k <= 0) return t("land.today");
   if (k === 1) return t("land.yesterday");
@@ -66,13 +64,7 @@ export function Feed({ g, l, wait }: { g: Digest; l: string; wait?: boolean }) {
     const gx = wait && x.lv ? ghostEx(x.k) : undefined;
     const src = badge(x.k);
     rows.push(
-      <a
-        class="fi"
-        href={x.href}
-        style={gc(x.k)}
-        data-g={x.k}
-        key={x.href + x.ts}
-      >
+      <a class="fi" href={x.href} style={gc(x.k)} data-g={x.k} key={x.href + x.ts}>
         <time dateTime={new Date(x.ts).toISOString()}>
           {cap(ago(x.ts, l))}
           <small>
@@ -93,9 +85,7 @@ export function Feed({ g, l, wait }: { g: Digest; l: string; wait?: boolean }) {
               <>
                 {" · "}
                 {ghost(
-                  [gx.n && t("land.fBuild", { b: gx.n }), exLine(gx)]
-                    .filter(Boolean)
-                    .join(" · "),
+                  [gx.n && t("land.fBuild", { b: gx.n }), exLine(gx)].filter(Boolean).join(" · "),
                 )}
               </>
             )}

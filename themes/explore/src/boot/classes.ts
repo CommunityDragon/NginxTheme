@@ -50,8 +50,7 @@ h.style.setProperty("--g", COLOR[g]);
 }
 
 // the hero <img> gets its src from CD.h() in <body>; start the download now, from <head>
-export const art =
-  rd || prefs.noart ? "" : gr ? __IMG__[`art-${g}`] : __IMG__.hero;
+export const art = rd || prefs.noart ? "" : gr ? __IMG__[`art-${g}`] : __IMG__.hero;
 if (art) {
   const l = d.createElement("link");
   l.rel = "preload";

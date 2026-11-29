@@ -5,8 +5,7 @@ const SC = "shootergame/content/";
 const UI = `${SC}ui/shared/`;
 export default {
   name: "VALORANT",
-  description:
-    "Its links in the nav, the game picker, the home tiles and the footer.",
+  description: "Its links in the nav, the game picker, the home tiles and the footer.",
   activate: [],
   contributes: {
     game: {

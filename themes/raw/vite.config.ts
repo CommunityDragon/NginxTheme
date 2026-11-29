@@ -13,73 +13,73 @@
 //
 // `npm run dev` and `npm run preview` serve raw's folders on http://localhost:8080 (PORT) with this
 // theme around the listings from RAW (raw.communitydragon.org), and pass everything else on to RAW.
-import { fileURLToPath } from 'node:url'
-import { defineConfig, type Plugin } from 'vite'
-import { fancyindexDev, upstreamProxy } from './tooling/vite/fancyindex-dev.ts'
-import { htmlIncludes } from './tooling/vite/html-includes.ts'
-import { inlineScript } from './tooling/vite/inline-script.ts'
-import { nginxPages } from './tooling/vite/nginx-pages.ts'
+import { fileURLToPath } from "node:url";
+import { defineConfig, type Plugin } from "vite";
+import { fancyindexDev, upstreamProxy } from "./tooling/vite/fancyindex-dev.ts";
+import { htmlIncludes } from "./tooling/vite/html-includes.ts";
+import { inlineScript } from "./tooling/vite/inline-script.ts";
+import { nginxPages } from "./tooling/vite/nginx-pages.ts";
 
 /** The folder the theme is served from on raw. */
-const BASE = '/.theme/'
+const BASE = "/.theme/";
 /** raw itself: og:image gets this origin, and the dev server shows its listings by default. */
-const LIVE_ORIGIN = 'https://raw.communitydragon.org'
+const LIVE_ORIGIN = "https://raw.communitydragon.org";
 /** The server whose listings `npm run dev` and `npm run preview` show (RAW=… to change it). */
-const UPSTREAM = process.env.RAW || LIVE_ORIGIN
-const PORT = Number(process.env.PORT) || 8080
+const UPSTREAM = process.env.RAW || LIVE_ORIGIN;
+const PORT = Number(process.env.PORT) || 8080;
 /** Where fancyindex writes the folder's path and table (see the comment at the top of index.html). */
-const SLOT = '{{index}}</h1>'
+const SLOT = "{{index}}</h1>";
 /** The oldest browsers the output has to run in. */
-const BROWSER_TARGETS = ['chrome100', 'firefox100', 'safari15']
+const BROWSER_TARGETS = ["chrome100", "firefox100", "safari15"];
 
 /** A path relative to this file, as an absolute one. */
-const fromHere = (relativePath: string) => fileURLToPath(new URL(relativePath, import.meta.url))
+const fromHere = (relativePath: string) => fileURLToPath(new URL(relativePath, import.meta.url));
 
 /** Output names: each file under r/ with its content hash in its name. */
 const HASHED_NAMES = {
-  asset: 'r/[name].[hash][extname]',
-  chunk: 'r/[name].[hash].js',
-}
+  asset: "r/[name].[hash][extname]",
+  chunk: "r/[name].[hash].js",
+};
 
 // Vite wraps import() in a helper that preloads the chunk's CSS and shared chunks. search.ts has
 // neither (nginx-pages checks), so the helper only has to call the import.
 const noPreloadHelper: Plugin = {
-  name: 'raw:no-preload-helper',
+  name: "raw:no-preload-helper",
   load(id) {
-    if (id !== '\0vite/preload-helper.js') return null
-    return 'export const __vitePreload = importChunk => importChunk()'
+    if (id !== "\0vite/preload-helper.js") return null;
+    return "export const __vitePreload = importChunk => importChunk()";
   },
-}
+};
 
 // The page code (page/page.ts and what it imports) is inlined, so the search chunk can't import
 // anything from it. A module both import (shared/dom.ts, shared/icons.ts) is resolved a second time
 // under another id for search.ts, which bundles its own copy, as each file did when they were built
 // separately.
-const SEARCH_ENTRY = fromHere('src/scripts/search/search.ts')
+const SEARCH_ENTRY = fromHere("src/scripts/search/search.ts");
 /** Added to the id of every module the search chunk imports, directly or not. */
-const SEARCH_COPY = '?search'
+const SEARCH_COPY = "?search";
 const ownSearchCopies: Plugin = {
-  name: 'raw:own-search-copies',
-  enforce: 'pre',
+  name: "raw:own-search-copies",
+  enforce: "pre",
   async resolveId(source, importer, options) {
     // Only imports made by search.ts or by a module already marked as its copy.
-    const importedBySearch = importer === SEARCH_ENTRY || importer?.endsWith(SEARCH_COPY)
-    if (!importer || source.includes('?') || !importedBySearch) return null
+    const importedBySearch = importer === SEARCH_ENTRY || importer?.endsWith(SEARCH_COPY);
+    if (!importer || source.includes("?") || !importedBySearch) return null;
 
-    const resolved = await this.resolve(source, importer, { ...options, skipSelf: true })
+    const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
     // A plain module file gets the mark; anything else (external, virtual, already queried) is
     // left as Vite resolved it.
     const isPlainModule =
-      resolved && !resolved.external && !resolved.id.includes('?') && !resolved.id.startsWith('\0')
-    return isPlainModule ? resolved.id + SEARCH_COPY : resolved
+      resolved && !resolved.external && !resolved.id.includes("?") && !resolved.id.startsWith("\0");
+    return isPlainModule ? resolved.id + SEARCH_COPY : resolved;
   },
-}
+};
 
 export default defineConfig({
-  root: fromHere('.'),
+  root: fromHere("."),
   base: BASE,
   publicDir: false,
-  appType: 'custom',
+  appType: "custom",
   plugins: [
     noPreloadHelper,
     ownSearchCopies,
@@ -88,13 +88,13 @@ export default defineConfig({
     inlineScript({ target: BROWSER_TARGETS }),
     nginxPages({
       slot: SLOT,
-      headerEnd: '<h1>',
+      headerEnd: "<h1>",
       footStart: '<p id="listing-no-matches" hidden>',
       base: BASE,
       origin: LIVE_ORIGIN,
-      inline: { entry: 'page', lazy: 'search' },
+      inline: { entry: "page", lazy: "search" },
       // install-theme.sh checks the live footer for the search chunk it loads
-      mark: { file: 'nginx-after.html', re: /r\/search\.[\w-]+\.js/ },
+      mark: { file: "nginx-after.html", re: /r\/search\.[\w-]+\.js/ },
     }),
     // /json/, the thumbnails (/t/) and the theme's own files are passed on, not themed.
     fancyindexDev({ upstream: UPSTREAM, slot: SLOT, skip: /^\/(json|t|\.theme)\// }),
@@ -102,19 +102,19 @@ export default defineConfig({
   server: { port: PORT, strictPort: true, proxy: upstreamProxy(UPSTREAM, BASE) },
   preview: { port: PORT, strictPort: true, proxy: upstreamProxy(UPSTREAM, BASE) },
   // ascii: non-ASCII characters are escaped, as they were before Vite
-  esbuild: { legalComments: 'none', charset: 'ascii' },
+  esbuild: { legalComments: "none", charset: "ascii" },
   worker: {
-    format: 'iife',
+    format: "iife",
     rollupOptions: {
       output: { entryFileNames: HASHED_NAMES.chunk, assetFileNames: HASHED_NAMES.asset },
     },
   },
   build: {
-    outDir: 'dist',
+    outDir: "dist",
     emptyOutDir: true,
     target: BROWSER_TARGETS,
     // terser for the code: a few percent smaller than esbuild's output
-    minify: 'terser',
+    minify: "terser",
     terserOptions: {
       ecma: 2020,
       compress: { passes: 2 },
@@ -124,13 +124,13 @@ export default defineConfig({
     // esbuild for the CSS, which keeps every rule's declarations in their order. Lightning CSS
     // reorders them, and moved body's `font` shorthand after its font-feature-settings, which the
     // shorthand then reset (Inter's single-storey "a" and alternate digits were lost).
-    cssMinify: 'esbuild',
-    assetsDir: 'r',
+    cssMinify: "esbuild",
+    assetsDir: "r",
     // every asset stays a file under r/, never a data: URL
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
     rollupOptions: {
-      input: { page: fromHere('index.html') },
+      input: { page: fromHere("index.html") },
       output: {
         entryFileNames: HASHED_NAMES.chunk,
         chunkFileNames: HASHED_NAMES.chunk,
@@ -138,9 +138,9 @@ export default defineConfig({
       },
       // a cycle between modules can run one before its dependencies are initialized
       onwarn(warning, warn) {
-        if (warning.code === 'CIRCULAR_DEPENDENCY') throw new Error(warning.message)
-        warn(warning)
+        if (warning.code === "CIRCULAR_DEPENDENCY") throw new Error(warning.message);
+        warn(warning);
       },
     },
   },
-})
+});

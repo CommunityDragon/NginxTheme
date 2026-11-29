@@ -45,23 +45,16 @@ function rows(): Row[] {
   const vl = document.querySelector<VL>("#list tbody.vl");
   if (vl?.cd) {
     const { href, size, date } = vl.cd;
-    for (let i = 0; i < href.length; i++)
-      out.push(mk(href[i], size[i], date[i]));
+    for (let i = 0; i < href.length; i++) out.push(mk(href[i], size[i], date[i]));
   } else
-    for (const r of document.querySelectorAll<HTMLTableRowElement>(
-      "#list tbody:not(.vl) tr",
-    )) {
+    for (const r of document.querySelectorAll<HTMLTableRowElement>("#list tbody:not(.vl) tr")) {
       const h = r.cells[0]?.firstElementChild?.getAttribute("href");
       if (!h || h.split("?")[0] === "../") continue;
       // CD.e keeps nginx's own text in data-s / data-d when it shows a localized one
       const sc = r.cells[1];
       const dc = r.cells[2];
       out.push(
-        mk(
-          h,
-          sc?.dataset.s || sc?.textContent || "",
-          dc?.dataset.d || dc?.textContent || "",
-        ),
+        mk(h, sc?.dataset.s || sc?.textContent || "", dc?.dataset.d || dc?.textContent || ""),
       );
     }
   memo = out;
@@ -86,8 +79,7 @@ export function order(perm: number[], link: (h: string) => string) {
  */
 export function ready(): Promise<Row[]> {
   const list = document.getElementById("list");
-  if (!window.CD.big || !list || list.querySelector("tbody.vl"))
-    return Promise.resolve(rows());
+  if (!window.CD.big || !list || list.querySelector("tbody.vl")) return Promise.resolve(rows());
   return new Promise((res) => {
     const mo = new MutationObserver(() => {
       if (!list.querySelector("tbody.vl")) return;
@@ -100,9 +92,7 @@ export function ready(): Promise<Row[]> {
 
 /** the toolbar filter's query, as core and vlist apply it */
 const query = () =>
-  (document.getElementById("filt") as HTMLInputElement | null)?.value
-    .trim()
-    .toLowerCase() || "";
+  (document.getElementById("filt") as HTMLInputElement | null)?.value.trim().toLowerCase() || "";
 
 /** rows that pass the current filter */
 export function shown(): Row[] {
@@ -115,11 +105,7 @@ export function shown(): Row[] {
  * the sheet runs on below innerHeight (details.css, html.edge), which its bottom offset gives. */
 export function sheetTop(): number {
   const p = document.getElementById("details");
-  if (
-    !p ||
-    innerWidth > 860 ||
-    !document.documentElement.classList.contains("sel")
-  )
+  if (!p || innerWidth > 860 || !document.documentElement.classList.contains("sel"))
     return innerHeight;
   const cs = getComputedStyle(p);
   const ht = p.querySelector(".pv :is(img,video)")
@@ -144,8 +130,7 @@ export function settle(f: () => void, done?: () => void, cap = 6000) {
   };
   const ro = new ResizeObserver(() => f());
   const tm = setTimeout(end, cap);
-  for (const e of EV)
-    addEventListener(e, end, { capture: true, passive: true });
+  for (const e of EV) addEventListener(e, end, { capture: true, passive: true });
   if (m) ro.observe(m);
   f();
 }
@@ -188,9 +173,7 @@ export const kind = (n: string) => {
       ? "audio"
       : /^(webm|mp4)$/.test(x)
         ? "video"
-        : /^(json|txt|js|css|html?|xml|csv|md|ya?ml|ini|cfg|lua|py|log|stringtable)$/.test(
-              x,
-            )
+        : /^(json|txt|js|css|html?|xml|csv|md|ya?ml|ini|cfg|lua|py|log|stringtable)$/.test(x)
           ? "text"
           : x === "bin"
             ? "bin"

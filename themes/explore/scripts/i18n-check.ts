@@ -39,13 +39,9 @@ type Report = {
   plural: string[];
 };
 
-const read = (f: string): Record<string, unknown> =>
-  JSON.parse(readFileSync(f, "utf8"));
+const read = (f: string): Record<string, unknown> => JSON.parse(readFileSync(f, "utf8"));
 const isPlural = (v: unknown) =>
-  v &&
-  typeof v === "object" &&
-  "other" in v &&
-  Object.keys(v).every((k) => CAT.includes(k));
+  v && typeof v === "object" && "other" in v && Object.keys(v).every((k) => CAT.includes(k));
 /** flatten to dotted keys; plural objects become k.one / k.other / …, their bases go into pl */
 const flat = (
   o: Record<string, unknown>,
@@ -55,15 +51,13 @@ const flat = (
 ): Dict => {
   for (const [k, v] of Object.entries(o)) {
     if (isPlural(v)) pl.add(p + k);
-    if (v && typeof v === "object")
-      flat(v as Record<string, unknown>, `${p + k}.`, out, pl);
+    if (v && typeof v === "object") flat(v as Record<string, unknown>, `${p + k}.`, out, pl);
     else out[p + k] = String(v ?? "");
   }
   return { d: out, pl };
 };
 const ph = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
-const same = (a: string[], b: string[]) =>
-  a.length === b.length && a.every((x, i) => x === b[i]);
+const same = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 const cats = (tag: string): string[] => {
   try {
     return new Intl.PluralRules(tag).resolvedOptions().pluralCategories;
@@ -92,20 +86,13 @@ const onlyOne = (tag: string, c: string) => {
 };
 
 /** compare one locale dictionary with English */
-function compare(
-  tag: string,
-  en: Record<string, string>,
-  enPl: Set<string>,
-  loc: Dict,
-): Report {
+function compare(tag: string, en: Record<string, string>, enPl: Set<string>, loc: Dict): Report {
   const r: Report = { missing: [], extra: [], placeholder: [], plural: [] };
   const { d, pl } = loc;
   const need = cats(tag);
   const base = (k: string) => {
     const i = k.lastIndexOf(".");
-    return i > 0 && CAT.includes(k.slice(i + 1)) && enPl.has(k.slice(0, i))
-      ? k.slice(0, i)
-      : null;
+    return i > 0 && CAT.includes(k.slice(i + 1)) && enPl.has(k.slice(0, i)) ? k.slice(0, i) : null;
   };
   for (const k of Object.keys(en)) {
     if (base(k)) continue; // plural forms are checked per base below
@@ -143,8 +130,7 @@ function compare(
 const walk = (dir: string): string[] =>
   readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
-    if (statSync(p).isDirectory())
-      return /^(i18n|bench|node_modules)$/.test(f) ? [] : walk(p);
+    if (statSync(p).isDirectory()) return /^(i18n|bench|node_modules)$/.test(f) ? [] : walk(p);
     return /\.(ts|tsx|html|svg|mjs)$/.test(f) ? [p] : [];
   });
 
@@ -175,13 +161,10 @@ export async function check() {
   });
   out.badTags = bad;
   const EXT = join(SRC, "extensions");
-  const ids = readdirSync(EXT).filter((n) =>
-    existsSync(join(EXT, n, "manifest.ts")),
-  );
+  const ids = readdirSync(EXT).filter((n) => existsSync(join(EXT, n, "manifest.ts")));
   // a game's strings are part of the main dictionary
   const exts = ids.filter(
-    (n) =>
-      existsSync(join(EXT, n, "i18n/en.json")) && !gs.some((g) => g.id === n),
+    (n) => existsSync(join(EXT, n, "i18n/en.json")) && !gs.some((g) => g.id === n),
   );
   // command ids ("search.open") look like keys but are not
   const cmds = new Set(
@@ -205,12 +188,7 @@ export async function check() {
       if (tag === "en") continue;
       const f = join(dir, `${tag}.json`);
       const r: Report = existsSync(f)
-        ? compare(
-            tag,
-            en.d,
-            en.pl,
-            flat(name === "main" ? withGames(read(f), tag, gs) : read(f)),
-          )
+        ? compare(tag, en.d, en.pl, flat(name === "main" ? withGames(read(f), tag, gs) : read(f)))
         : {
             missing: [`(no ${relative(root, f)})`],
             extra: [],
@@ -276,15 +254,11 @@ export async function check() {
   const wantText = (where: string, k: string, got: string) => {
     if (!(k in en)) unknown.add(`${k} (${where})`);
     else if (got !== en[k])
-      drift.push(
-        `${where}: ${k} = ${JSON.stringify(got)}, en.json ${JSON.stringify(en[k])}`,
-      );
+      drift.push(`${where}: ${k} = ${JSON.stringify(got)}, en.json ${JSON.stringify(en[k])}`);
   };
   for (const f of files) {
     // the shell as the build writes it: its game lists expanded
-    const s = f.endsWith(".html")
-      ? expand(readFileSync(f, "utf8"), gs)
-      : readFileSync(f, "utf8");
+    const s = f.endsWith(".html") ? expand(readFileSync(f, "utf8"), gs) : readFileSync(f, "utf8");
     const rel = relative(root, f);
     // every string literal that looks like a key, and template prefixes such as `games.${g}`
     for (const re of lits)
@@ -306,8 +280,7 @@ export async function check() {
       // `p.${["a", "b"][i]}` names its keys: p.a and p.b, not the whole p namespace
       const arr = /^([\w.]+\.)\$\{\[([^\]]*)\]\[\w+\]\}$/.exec(m[1]);
       if (arr) {
-        for (const w of arr[2].matchAll(/["'](\w+)["']/g))
-          used.add(arr[1] + w[1]);
+        for (const w of arr[2].matchAll(/["'](\w+)["']/g)) used.add(arr[1] + w[1]);
         continue;
       }
       for (const p of m[1].matchAll(/(?:^|[^\w.])(\w+(?:\.\w+)*\.?\w*)\$\{/g))
@@ -318,8 +291,7 @@ export async function check() {
     for (const m of s.matchAll(
       /["']([a-zA-Z]\w*(?:\.[\w-]+)+)["']\s*:\s*(["'])((?:\\.|(?!\2).)*)\2/g,
     ))
-      if (m[1] in en && !/^[\w-]+(\.[\w-]+)+$/.test(m[3]))
-        wantText(`${rel} map`, m[1], unq(m[3]));
+      if (m[1] in en && !/^[\w-]+(\.[\w-]+)+$/.test(m[3])) wantText(`${rel} map`, m[1], unq(m[3]));
     for (const m of s.matchAll(/data-i=("?)([\w.-]+)\1/g)) used.add(m[2]);
     for (const m of s.matchAll(/data-ia="([^"]+)"/g))
       for (const p of m[1].split(";")) used.add(p.split(":")[1]);
@@ -352,11 +324,7 @@ export async function check() {
     )) {
       const k = /\bdata-i=("?)([\w.-]+)\1/.exec(m[2])?.[2];
       if (k)
-        wantText(
-          `${rel} data-i`,
-          k,
-          ent(m[3].replace(pEl, "{$3}").replace(/\s+/g, " ").trim()),
-        );
+        wantText(`${rel} data-i`, k, ent(m[3].replace(pEl, "{$3}").replace(/\s+/g, " ").trim()));
     }
     for (const m of s.matchAll(/<\w+\b[^>]*>/g)) {
       const tag = m[0];
@@ -376,21 +344,14 @@ export async function check() {
         id === "heroH1"
           ? (n: string) => (g(n) ? `games.${n}` : `tools.${n.slice(1)}`)
           : id === "heroP"
-            ? (n: string) =>
-                g(n) || n === "hub" ? `hero.${n}` : `views.${n.slice(1)}`
+            ? (n: string) => (g(n) || n === "hub" ? `hero.${n}` : `views.${n.slice(1)}`)
             : id === "nfacts"
               ? (n: string) => `nf.${n}`
               : null;
       if (map)
-        for (const a of tag.matchAll(
-          /\sdata-([\w-]+)=(?:"([^"]*)"|([^\s>]+))/g,
-        ))
+        for (const a of tag.matchAll(/\sdata-([\w-]+)=(?:"([^"]*)"|([^\s>]+))/g))
           if (!/^(i|ia)$/.test(a[1]))
-            wantText(
-              `${rel} #${id} data-${a[1]}`,
-              map(a[1]),
-              ent(a[2] ?? a[3]),
-            );
+            wantText(`${rel} #${id} data-${a[1]}`, map(a[1]), ent(a[2] ?? a[3]));
     }
   }
   for (const k of used)
@@ -405,9 +366,7 @@ export async function check() {
     }
   const pre = [...prefixes];
   const unused = Object.keys(en).filter((k) => {
-    const b = enMain.pl.has(k.replace(/\.\w+$/, ""))
-      ? k.replace(/\.\w+$/, "")
-      : k;
+    const b = enMain.pl.has(k.replace(/\.\w+$/, "")) ? k.replace(/\.\w+$/, "") : k;
     if (used.has(b) || used.has(k)) return false;
     const x = b.slice(0, b.indexOf("."));
     if (ids.includes(x) && suffixes.has(b.slice(x.length))) return false;
@@ -423,17 +382,13 @@ export async function check() {
       .map((f) => readFileSync(f, "utf8"))
       .join("\n");
     // template prefixes (`p_${k}`), object keys (square: [...]) and `${k}D` description pairs count
-    const tp = [...src.matchAll(/[`{]\s*(\w+)\$\{|[^\w$](\w+)\$\{/g)].map(
-      (m) => m[1] || m[2],
-    );
+    const tp = [...src.matchAll(/[`{]\s*(\w+)\$\{|[^\w$](\w+)\$\{/g)].map((m) => m[1] || m[2]);
     const has = (b: string) =>
-      new RegExp(
-        `["'\`]${b.replace(/\./g, "\\.")}["'\`]|[{,\\s]${b}\\s*:`,
-      ).test(src) || tp.some((p) => b.startsWith(p));
+      new RegExp(`["'\`]${b.replace(/\./g, "\\.")}["'\`]|[{,\\s]${b}\\s*:`).test(src) ||
+      tp.some((p) => b.startsWith(p));
     for (const k of Object.keys(e.d)) {
       const b = e.pl.has(k.replace(/\.\w+$/, "")) ? k.replace(/\.\w+$/, "") : k;
-      if (!has(b) && !(b.endsWith("D") && has(b.slice(0, -1))))
-        unused.push(`${name}:${k}`);
+      if (!has(b) && !(b.endsWith("D") && has(b.slice(0, -1)))) unused.push(`${name}:${k}`);
     }
   }
   out.source = { drift, unknown: [...unknown].sort(), unused };
@@ -481,16 +436,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       for (const x of xs) console.log(`    ${x}`);
     };
     if (o.badTags.length)
-      console.log(
-        `locale tags that are not canonical BCP 47: ${o.badTags.join(", ")}`,
-      );
+      console.log(`locale tags that are not canonical BCP 47: ${o.badTags.join(", ")}`);
     for (const r of o.dicts) {
-      if (
-        !r.missing.length &&
-        !r.extra.length &&
-        !r.placeholder.length &&
-        !r.plural.length
-      )
+      if (!r.missing.length && !r.extra.length && !r.placeholder.length && !r.plural.length)
         continue;
       console.log(`${r.dict} ${r.tag}`);
       list("missing", r.missing);

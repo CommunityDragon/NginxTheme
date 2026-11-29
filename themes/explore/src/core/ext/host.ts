@@ -49,9 +49,7 @@ export const lazyDict = (CD: CDGlobal) => {
 };
 
 const idle = (f: () => void) =>
-  "requestIdleCallback" in window
-    ? requestIdleCallback(f, { timeout: 3000 })
-    : setTimeout(f, 300);
+  "requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 300);
 const RL = "cd.rl";
 
 export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
@@ -100,8 +98,7 @@ export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
         toast(
           CD.t(
             `${id}.loadFail`,
-            F[id] ||
-              "This could not load. Check your connection and try again.",
+            F[id] || "This could not load. Check your connection and try again.",
           ),
           4e3,
         );
@@ -186,8 +183,7 @@ export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
     d.addEventListener(
       ev,
       (e) => {
-        for (const [[id, k], el] of hits(e, kind))
-          k & 8 ? pre(id) : activate(id, el);
+        for (const [[id, k], el] of hits(e, kind)) k & 8 ? pre(id) : activate(id, el);
       },
       { passive: true },
     );

@@ -1,88 +1,406 @@
 /* champion view: the mock's champion card next to a champion picker */
-.cv{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:16px;align-items:start}
-.cv:not(.sel){grid-template-columns:minmax(0,1fr);gap:4px}
-.cpick{margin:0 2px 6px}
-.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px 6px;max-height:560px;overflow:auto;overscroll-behavior:contain;padding:4px 4px 6px;margin:-4px;scrollbar-width:thin;align-content:start}
-.cv:not(.sel) .cgrid{max-height:520px}
-.cgrid a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px 5px;border-radius:12px;font-size:11.5px;font-weight:550;color:var(--muted);min-width:0}
-.cgrid a:hover{background:var(--hover);color:var(--fg)}
-.cgrid a.on{background:var(--hover-2);color:var(--fg)}
+.cv {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.cv:not(.sel) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.cpick {
+  margin: 0 2px 6px;
+}
+.cgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 8px 6px;
+  max-height: 560px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px 4px 6px;
+  margin: -4px;
+  scrollbar-width: thin;
+  align-content: start;
+}
+.cv:not(.sel) .cgrid {
+  max-height: 520px;
+}
+.cgrid a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px 5px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 550;
+  color: var(--muted);
+  min-width: 0;
+}
+.cgrid a:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.cgrid a.on {
+  background: var(--hover-2);
+  color: var(--fg);
+}
 /* the portrait fades in over a placeholder of its own size once decoded (index.tsx loads it ahead).
    No content-visibility on the tiles: a pick glides the phone's page past them all, and a skipped
    tile has to be laid out and painted before that glide can show it (iPhone showed bare page). */
-.cgrid a{position:relative;isolation:isolate}
-.cgrid a::before{content:"";position:absolute;z-index:-1;top:6px;left:calc(50% - 24px);width:48px;height:48px;border-radius:12px;background:var(--hover)}
-.cgrid img{width:48px;height:48px;border-radius:12px;display:block;opacity:0;transition:opacity .2s ease-out}
-.cgrid img.ok{opacity:1}
-@media (prefers-reduced-motion:reduce){.cgrid img{transition:none}}
-.cgrid a.on img{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--g)}
+.cgrid a {
+  position: relative;
+  isolation: isolate;
+}
+.cgrid a::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 6px;
+  left: calc(50% - 24px);
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--hover);
+}
+.cgrid img {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+.cgrid img.ok {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cgrid img {
+    transition: none;
+  }
+}
+.cgrid a.on img {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--g);
+}
 /* the name on two lines (smaller for a long word, shy() in index.tsx): between words, hyphenated in
    the names' language (.cgrid[lang]) where the browser can, else at any letter, so no name is cut ("Fiddlesticks" in a phone's 62px tile, a
    landscape phone's 68px); every tile keeps both lines so the rows line up (full name: the title).
    No text-wrap:balance: with hyphens:auto in a clamped box it stalls iOS Safari's first paint */
-.cgrid a{container-type:inline-size}
-.cgrid span{font-size:clamp(10px,calc(100cqi / (var(--w,1) * .6)),11.5px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;white-space:normal;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;text-align:center;line-height:1.15;min-height:2.3em}
-.cgrid .hint{grid-column:1/-1}
-.champ{border-radius:18px;padding:16px;background:var(--glass-in);box-shadow:var(--edge)}
-.dark .champ{background:linear-gradient(160deg,color-mix(in srgb,var(--g) 22%,transparent),transparent 65%),var(--glass-in)}
-.champ .top{display:flex;gap:14px;align-items:center}
-.champ .top img{width:60px;height:60px;border-radius:14px;box-shadow:0 6px 18px -6px rgba(0,0,0,.4)}
-.champ .nm{font-size:20px;font-weight:750;letter-spacing:-.025em;line-height:1.1}
-.champ .tt{color:var(--muted);font-size:13px;margin-top:2px}
-.champ .lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.skh{display:flex;align-items:center;gap:6px;margin:14px 0 8px;font-size:13px;min-width:0}
-.skh .sk-n{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.skh img{width:16px;height:16px;flex:none}
-.skh .sk-c{margin-left:auto;color:var(--muted);font-size:12px;flex:none}
+.cgrid a {
+  container-type: inline-size;
+}
+.cgrid span {
+  font-size: clamp(10px, calc(100cqi / (var(--w, 1) * 0.6)), 11.5px);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  text-align: center;
+  line-height: 1.15;
+  min-height: 2.3em;
+}
+.cgrid .hint {
+  grid-column: 1 / -1;
+}
+.champ {
+  border-radius: 18px;
+  padding: 16px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+.dark .champ {
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--g) 22%, transparent), transparent 65%),
+    var(--glass-in);
+}
+.champ .top {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.champ .top img {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.4);
+}
+.champ .nm {
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.champ .tt {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.champ .lk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.skh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 8px;
+  font-size: 13px;
+  min-width: 0;
+}
+.skh .sk-n {
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.skh img {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.skh .sk-c {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  flex: none;
+}
 /* the strip clips: its padding and scroll-padding leave room for the 4px ring of the picked skin, which a snap
    to the strip's edge used to cut off */
-.skstrip{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 8px;margin:0 -4px;scroll-padding-inline:4px;scrollbar-width:thin;scroll-snap-type:x proximity}
-.skstrip button{flex:none;width:46px;height:46px;border-radius:10px;overflow:hidden;opacity:.55;transition:opacity .15s;scroll-snap-align:start}
-.skstrip button:hover{opacity:.9}
-.skstrip button.on{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--g)}
-.skstrip img{width:100%;height:100%;object-fit:cover;display:block}
-.ctabs{margin:12px 0 10px}
-.champ .abil{display:flex;gap:10px;margin:0}
-.champ .abil button{position:relative;border-radius:10px;opacity:.5;transition:opacity .15s}
-.champ .abil button:hover{opacity:.85}
-.champ .abil button.on{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--g)}
-.champ .abil img{display:block;width:38px;height:38px;border-radius:10px}
-.champ .abil kbd{position:absolute;right:-4px;bottom:-5px;padding:0 4px;font-size:10px;line-height:15px;border-radius:5px;background:var(--glass-pop);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.3);font-family:inherit}
-.abd{margin-top:12px;font-size:13px;line-height:1.5}
-.abd p{margin:3px 0 0;color:var(--muted);white-space:pre-line}
+.skstrip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 4px 8px;
+  margin: 0 -4px;
+  scroll-padding-inline: 4px;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+}
+.skstrip button {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  overflow: hidden;
+  opacity: 0.55;
+  transition: opacity 0.15s;
+  scroll-snap-align: start;
+}
+.skstrip button:hover {
+  opacity: 0.9;
+}
+.skstrip button.on {
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--g);
+}
+.skstrip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ctabs {
+  margin: 12px 0 10px;
+}
+.champ .abil {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+}
+.champ .abil button {
+  position: relative;
+  border-radius: 10px;
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+.champ .abil button:hover {
+  opacity: 0.85;
+}
+.champ .abil button.on {
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--g);
+}
+.champ .abil img {
+  display: block;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+.champ .abil kbd {
+  position: absolute;
+  right: -4px;
+  bottom: -5px;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 15px;
+  border-radius: 5px;
+  background: var(--glass-pop);
+  color: var(--fg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  font-family: inherit;
+}
+.abd {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.abd p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  white-space: pre-line;
+}
 /* fixed columns: a long one-word label (hu Tömegirányítás, pl Wytrzymałość) used to widen its track past the card and
    scroll a phone sideways; now it hyphenates or breaks inside its own column. Narrow phones get three columns */
-.pmeters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px;font-size:11.5px;color:var(--muted);margin-bottom:6px}
-.pmeters > div{overflow-wrap:break-word;hyphens:auto}
-.pmeters + .pmeters{margin-top:10px}
-.seg3{display:flex;gap:2px;margin-bottom:5px}
-.seg3 i{flex:1;height:5px;border-radius:2px;background:var(--hover-2)}
-.seg3 i.on{background:var(--g)}
-.vo{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
-.prow{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;border-radius:12px;background:var(--hover)}
-.prow .tx{min-width:0;flex:1;font-size:12.5px;line-height:1.3}
-.prow .tx b{display:block;font-weight:600}
-.prow .tx span{color:var(--muted);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.aplay{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--fg);color:var(--bg)}
-.aplay svg{width:14px;height:14px;fill:currentColor}
+.pmeters {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.pmeters > div {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.pmeters + .pmeters {
+  margin-top: 10px;
+}
+.seg3 {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 5px;
+}
+.seg3 i {
+  flex: 1;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--hover-2);
+}
+.seg3 i.on {
+  background: var(--g);
+}
+.vo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.prow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 6px;
+  border-radius: 12px;
+  background: var(--hover);
+}
+.prow .tx {
+  min-width: 0;
+  flex: 1;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+.prow .tx b {
+  display: block;
+  font-weight: 600;
+}
+.prow .tx span {
+  color: var(--muted);
+  font-size: 12px;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aplay {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--fg);
+  color: var(--bg);
+}
+.aplay svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
 /* phones: the page is the scroller (no nested 520px trap); the filter narrows the list */
-@media (max-width:860px){
-  .cv{grid-template-columns:minmax(0,1fr)}
-  .cv .cgrid,.cv:not(.sel) .cgrid{max-height:none;overflow:visible;overscroll-behavior:auto}
+@media (max-width: 860px) {
+  .cv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cv .cgrid,
+  .cv:not(.sel) .cgrid {
+    max-height: none;
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
 }
-@media (max-width:640px){
-  .champ{padding:14px 12px}
-  .cgrid{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}
+@media (max-width: 640px) {
+  .champ {
+    padding: 14px 12px;
+  }
+  .cgrid {
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  }
 }
-@media (max-width:385px){.pmeters{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (pointer:coarse){.skstrip{gap:8px}.champ .abil img{width:42px;height:42px}}
+@media (max-width: 385px) {
+  .pmeters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (pointer: coarse) {
+  .skstrip {
+    gap: 8px;
+  }
+  .champ .abil img {
+    width: 42px;
+    height: 42px;
+  }
+}
 /* the narrowest phones: the Abilities/Stats/Voice row ran up to 44px past the card ("Képességek", "Umiejętności"), the
    last tab cut under its edge, so the three tabs span the card and share it; the five ability icons (5×42px + gaps)
    ran 34px past the card at 280, so they shrink to share the row (after the coarse-pointer size above, which they cap) */
-@media (max-width:359px){
-  .champ .ctabs{display:flex;width:100%}
-  .champ .ctabs button{flex:1 1 auto;min-width:0;padding-inline:4px;font-size:11.5px;letter-spacing:-.01em;text-align:center}
-  .champ .abil{gap:6px}
-  .champ .abil button{flex:0 1 42px;min-width:0}
-  .champ .abil img{width:100%;height:auto;aspect-ratio:1}
+@media (max-width: 359px) {
+  .champ .ctabs {
+    display: flex;
+    width: 100%;
+  }
+  .champ .ctabs button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 4px;
+    font-size: 11.5px;
+    letter-spacing: -0.01em;
+    text-align: center;
+  }
+  .champ .abil {
+    gap: 6px;
+  }
+  .champ .abil button {
+    flex: 0 1 42px;
+    min-width: 0;
+  }
+  .champ .abil img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
 }

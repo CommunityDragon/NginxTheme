@@ -28,8 +28,7 @@ const db = () =>
       ok(null);
     }
   }));
-const tx = async (mode: IDBTransactionMode) =>
-  (await db())?.transaction(["idx", "meta"], mode);
+const tx = async (mode: IDBTransactionMode) => (await db())?.transaction(["idx", "meta"], mode);
 export interface Meta {
   v: string;
   at: number;
@@ -62,11 +61,7 @@ export async function idbGet(
   }
 }
 
-export async function idbPut(
-  patch: string,
-  v: string,
-  sv: Saved,
-): Promise<boolean> {
+export async function idbPut(patch: string, v: string, sv: Saved): Promise<boolean> {
   const put = async (asBlob: boolean) => {
     const rec: Rec = { V, meta: sv.meta };
     if (asBlob) rec.blob = new Blob(sv.parts as BlobPart[]);
@@ -123,8 +118,6 @@ async function evict(patch: string, keep: number) {
 
 export async function touch(patch: string, v: string) {
   try {
-    (await tx("readwrite"))
-      ?.objectStore("meta")
-      .put({ v, at: Date.now() } satisfies Meta, patch);
+    (await tx("readwrite"))?.objectStore("meta").put({ v, at: Date.now() } satisfies Meta, patch);
   } catch {}
 }

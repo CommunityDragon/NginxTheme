@@ -2,80 +2,339 @@
 /* it slides in when the extension adds .in (once frames flow after showModal) and out when it drops it;
    the backdrop fades with it (index.tsx). In: a quick start that settles. Out: a gentle start, so its
    first frames show, then away. Both layers are promoted up front, so starting a slide repaints nothing */
-#sheet{position:fixed;inset:10px 10px 10px auto;z-index:80;width:min(440px,calc(100vw - 20px));max-width:none;height:auto;max-height:none;margin:0;padding:0;border:0;border-radius:24px;color:var(--fg);display:flex;flex-direction:column;overflow:hidden;transform:translateX(calc(100% + 24px));transition:transform .22s cubic-bezier(.4,0,.9,.5);will-change:transform}
-#sheet:not([open]){display:none}
-#sheet.in{transform:none;transition:transform .3s cubic-bezier(.32,.72,0,1)}
-#sheet::backdrop{background:rgba(0,0,0,.18);opacity:0;transition:opacity .22s ease-in;will-change:opacity}
-#sheet.in::backdrop{opacity:1;transition:opacity .3s ease-out}
-.dark #sheet::backdrop{background:rgba(0,0,0,.45)}
-#sheet:focus{outline:0}
-#sheet .shd{display:flex;align-items:flex-start;gap:12px;padding:20px 16px 12px 24px}
-#sheet h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.02em}
-#sheet .shd p{margin:3px 0 0;color:var(--muted);font-size:13px}
-#sheet .shd .iconbtn{margin-left:auto}
-#sbody{flex:1;overflow:auto;padding:6px 24px 24px;scrollbar-width:thin}
-.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:11px 0;box-shadow:inset 0 -1px 0 var(--hover)}
-.srow .sl{font-weight:550;font-size:13.5px}
-.srow .sd{color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:1px}
-.seg2 button{display:grid;place-items:center;min-width:30px;height:28px;padding:0 10px;border-radius:8px;color:var(--muted);font-size:12.5px;font-weight:550;white-space:nowrap}
-.seg2 button.on{background:var(--glass-pop);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
-.dark .seg2 button.on{background:var(--hover-2)}
-.ssel{height:32px;padding:0 10px;border-radius:10px;border:0;background:var(--hover-2);color:var(--fg);font:inherit;font-size:13px}
-.sw{position:relative;width:34px;height:20px;border-radius:99px;background:var(--hover-2);flex:none;transition:background .15s}
-.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
-.sw[aria-checked="true"]{background:var(--fg)}
-.sw[aria-checked="true"]::after{transform:translateX(14px)}
-.sfoot{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:26px}
-.sfoot p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.5}
+#sheet {
+  position: fixed;
+  inset: 10px 10px 10px auto;
+  z-index: 80;
+  width: min(440px, calc(100vw - 20px));
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  color: var(--fg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateX(calc(100% + 24px));
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.9, 0.5);
+  will-change: transform;
+}
+#sheet:not([open]) {
+  display: none;
+}
+#sheet.in {
+  transform: none;
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+#sheet::backdrop {
+  background: rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transition: opacity 0.22s ease-in;
+  will-change: opacity;
+}
+#sheet.in::backdrop {
+  opacity: 1;
+  transition: opacity 0.3s ease-out;
+}
+.dark #sheet::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+#sheet:focus {
+  outline: 0;
+}
+#sheet .shd {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 16px 12px 24px;
+}
+#sheet h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+#sheet .shd p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+#sheet .shd .iconbtn {
+  margin-left: auto;
+}
+#sbody {
+  flex: 1;
+  overflow: auto;
+  padding: 6px 24px 24px;
+  scrollbar-width: thin;
+}
+.srow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 0;
+  box-shadow: inset 0 -1px 0 var(--hover);
+}
+.srow .sl {
+  font-weight: 550;
+  font-size: 13.5px;
+}
+.srow .sd {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  margin-top: 1px;
+}
+.seg2 button {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.seg2 button.on {
+  background: var(--glass-pop);
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+.dark .seg2 button.on {
+  background: var(--hover-2);
+}
+.ssel {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--hover-2);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+}
+.sw {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 99px;
+  background: var(--hover-2);
+  flex: none;
+  transition: background 0.15s;
+}
+.sw::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s;
+}
+.sw[aria-checked="true"] {
+  background: var(--fg);
+}
+.sw[aria-checked="true"]::after {
+  transform: translateX(14px);
+}
+.sfoot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 26px;
+}
+.sfoot p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
 /* the extension switches: a section of their own under the sheet's own settings */
-.sext{margin-top:26px}
-.sext h3{margin:0;font-size:14.5px;font-weight:700;letter-spacing:-.01em}
-.sext>.sd{color:var(--muted);font-size:12.5px;line-height:1.4;margin:3px 0 4px}
-.sext h4{margin:20px 0 0;font-size:13.5px;font-weight:650}
-.snext{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--glass-pop);box-shadow:var(--edge);font-size:12.5px}
-.snext span{flex:1}
+.sext {
+  margin-top: 26px;
+}
+.sext h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.sext > .sd {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  margin: 3px 0 4px;
+}
+.sext h4 {
+  margin: 20px 0 0;
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.snext {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--glass-pop);
+  box-shadow: var(--edge);
+  font-size: 12.5px;
+}
+.snext span {
+  flex: 1;
+}
 /* the whole row of a switch is its label */
-.sw-row{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sw-row {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
 /* phones: a bottom sheet with a grabber, clear of the home indicator, with controls a thumb can hit */
-@media (max-width: 640px){
+@media (max-width: 640px) {
   /* its shadow falls upward only: the big drop shadow sat off screen and made every frame dearer */
-  #sheet{inset:auto 0 0;width:100%;max-height:88dvh;border-radius:22px 22px 0 0;transform:translateY(calc(100% + 12px));box-shadow:0 -10px 32px -14px rgba(0,0,0,.2),var(--edge)}
-  .dark #sheet{box-shadow:0 -10px 32px -14px rgba(0,0,0,.7),var(--edge)}
+  #sheet {
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 88dvh;
+    border-radius: 22px 22px 0 0;
+    transform: translateY(calc(100% + 12px));
+    box-shadow:
+      0 -10px 32px -14px rgba(0, 0, 0, 0.2),
+      var(--edge);
+  }
+  .dark #sheet {
+    box-shadow:
+      0 -10px 32px -14px rgba(0, 0, 0, 0.7),
+      var(--edge);
+  }
   /* the grabber is drawn on the sheet but dragged by the header under it (index.tsx), which takes
      the whole gesture (no scroll, no text selection) */
-  #sheet::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--hover-2);pointer-events:none}
-  #sheet .shd{padding:22px 12px 8px 20px;touch-action:none;-webkit-user-select:none;user-select:none}
-  #sheet .shd .iconbtn{width:44px;height:44px;margin:-8px -4px 0 auto;border-radius:12px}
-  #sbody{padding:4px 20px calc(20px + env(safe-area-inset-bottom))}
-  .srow{min-height:56px;padding:8px 0}
-  #sheet .seg2 button{height:36px;padding:0 12px;font-size:13px}
-  .ssel{height:40px;font-size:16px}
-  .sw{width:44px;height:26px}
-  .sw::after{width:22px;height:22px}
-  .sw[aria-checked="true"]::after{transform:translateX(18px)}
-  .sfoot .btn{min-height:44px}
+  #sheet::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 36px;
+    height: 5px;
+    margin-left: -18px;
+    border-radius: 3px;
+    background: var(--hover-2);
+    pointer-events: none;
+  }
+  #sheet .shd {
+    padding: 22px 12px 8px 20px;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #sheet .shd .iconbtn {
+    width: 44px;
+    height: 44px;
+    margin: -8px -4px 0 auto;
+    border-radius: 12px;
+  }
+  #sbody {
+    padding: 4px 20px calc(20px + env(safe-area-inset-bottom));
+  }
+  .srow {
+    min-height: 56px;
+    padding: 8px 0;
+  }
+  #sheet .seg2 button {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .ssel {
+    height: 40px;
+    font-size: 16px;
+  }
+  .sw {
+    width: 44px;
+    height: 26px;
+  }
+  .sw::after {
+    width: 22px;
+    height: 22px;
+  }
+  .sw[aria-checked="true"]::after {
+    transform: translateX(18px);
+  }
+  .sfoot .btn {
+    min-height: 44px;
+  }
 }
 /* the narrowest phones: beside its label the theme toggle ran past the sheet and over the label ("Тема",
    "Θέμα" at 280), "Row density" ran under the density toggle, and the language note was squeezed to a
    word a line beside the picker; so each row stacks its control under the label, full width, the toggle's
    options sharing it. The switch rows keep their switch at the end */
-@media (max-width:359px){
-  .srow:not(.sw-row){grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 0}
-  #sheet .srow .seg2{display:flex}
-  #sheet .srow .seg2 button{flex:1 1 auto;min-width:0;padding:0 6px}
-  .srow .ssel{width:100%}
+@media (max-width: 359px) {
+  .srow:not(.sw-row) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px 0;
+  }
+  #sheet .srow .seg2 {
+    display: flex;
+  }
+  #sheet .srow .seg2 button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 6px;
+  }
+  .srow .ssel {
+    width: 100%;
+  }
 }
 /* touch: the segmented buttons are 44px targets drawn as before, 36px tall with a hit area 4px past
    each edge (into the control's padding) and 1px into the gap between them; ::after is a tooltip */
-@media (pointer:coarse){
-  #sheet .seg2 button{position:relative;height:36px}
-  #sheet .seg2 button::before{content:"";position:absolute;inset:-4px -1px}
+@media (pointer: coarse) {
+  #sheet .seg2 button {
+    position: relative;
+    height: 36px;
+  }
+  #sheet .seg2 button::before {
+    content: "";
+    position: absolute;
+    inset: -4px -1px;
+  }
 }
 /* iPhone Safari 26 (html.edge): the backdrop covers the screen, not the strip behind the status bar,
    which the nav reaches up into (main.css). The nav's top --over takes the backdrop's dim, with its
    timing, while the sheet is in; at rest nothing is drawn there (the nav itself stays blur only) */
-html.edge #nav::after{content:"";position:absolute;inset:calc(-1*var(--over,0px)) 0 auto;height:var(--over,0px);background:rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .22s ease-in}
-html.edge.dark #nav::after{background:rgba(0,0,0,.45)}
-html.edge:has(#sheet.in) #nav::after{opacity:1;transition:opacity .3s ease-out}
+html.edge #nav::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--over, 0px)) 0 auto;
+  height: var(--over, 0px);
+  background: rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease-in;
+}
+html.edge.dark #nav::after {
+  background: rgba(0, 0, 0, 0.45);
+}
+html.edge:has(#sheet.in) #nav::after {
+  opacity: 1;
+  transition: opacity 0.3s ease-out;
+}
 /* reduced motion: the sheet comes and goes at once (index.tsx), and so does its dim */
-@media (prefers-reduced-motion:reduce){#sheet::backdrop,html.edge #nav::after{transition:none}}
+@media (prefers-reduced-motion: reduce) {
+  #sheet::backdrop,
+  html.edge #nav::after {
+    transition: none;
+  }
+}

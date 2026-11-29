@@ -14,16 +14,14 @@ export function listen(f: (m: Out) => void): () => void {
 }
 export const send = (m: In) => worker?.postMessage(m);
 /** the worker's last status, if it was about this patch (so the palette opens knowing it) */
-export const stateOf = (patch: string) =>
-  lastSt?.patch === patch ? lastSt : null;
+export const stateOf = (patch: string) => (lastSt?.patch === patch ? lastSt : null);
 
 /** peek: read the saved list into memory only (no network); the palette's own open does the rest */
 export function connect(patch: string, peek = false) {
   if (!worker) {
-    worker = new Worker(
-      new URL("../../../workers/search/worker.ts", import.meta.url),
-      { type: "module" },
-    );
+    worker = new Worker(new URL("../../../workers/search/worker.ts", import.meta.url), {
+      type: "module",
+    });
     worker.onmessage = (e: MessageEvent<Out>) => {
       if (e.data.t === "st") lastSt = e.data.st;
       for (const f of subs) f(e.data);

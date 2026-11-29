@@ -6,8 +6,7 @@ const GF = "tft/plugins/gamefeatures/";
 const V1 = "/lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/";
 export default {
   name: "Teamfight Tactics",
-  description:
-    "Its links in the nav, the game picker, the home tiles and the footer.",
+  description: "Its links in the nav, the game picker, the home tiles and the footer.",
   activate: [],
   contributes: {
     game: {
@@ -68,10 +67,7 @@ export default {
         [
           "land.gCosmetics",
           [
-            [
-              `${GF}cosmeticloadoutmanifest/content/thumbnails/`,
-              "land.c.thumbnails",
-            ],
+            [`${GF}cosmeticloadoutmanifest/content/thumbnails/`, "land.c.thumbnails"],
             [`${GF}emote_summoner/content/`, "land.c.emotes"],
             [`${GF}profileicons/content/`, "land.c.profileIcons"],
             [GF, "land.c.features"],
@@ -96,10 +92,7 @@ export default {
         [
           "land.gFiles",
           [
-            [
-              "tft/content/localization/game/en-us/game.json",
-              "en-us/game.json",
-            ],
+            ["tft/content/localization/game/en-us/game.json", "en-us/game.json"],
             ["cdragon/files.exported.txt"],
             ["cdragon/export.json"],
           ],

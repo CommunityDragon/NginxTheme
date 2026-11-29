@@ -67,14 +67,12 @@ export function usePalette(o: SearchOpts, onClose: () => void) {
   const ready = phase === "ready";
   const dl = phase === "net";
   const errK = errKey(st);
-  const canMore =
-    !empty && !!res && res.fin && res.total > res.items.length && limit < 1000;
+  const canMore = !empty && !!res && res.fin && res.total > res.items.length && limit < 1000;
   // these results answer what is in the field (or the shorter form searched for it)
   const now = !empty && res?.q === eq;
   const none = now && !!res && res.fin && !res.items.length;
   // 404: nothing for the missing name yet, a shorter form of it is next
-  const nextAlt =
-    none && o.q && q === o.q ? (stems[stems.indexOf(alt) + 1] ?? "") : "";
+  const nextAlt = none && o.q && q === o.q ? (stems[stems.indexOf(alt) + 1] ?? "") : "";
   useLayoutEffect(() => {
     if (nextAlt) setAlt(nextAlt);
   }, [nextAlt]);
@@ -87,8 +85,7 @@ export function usePalette(o: SearchOpts, onClose: () => void) {
     const a = top ? 0 : el.offsetTop - 8;
     const b = el.offsetTop + el.offsetHeight + 8;
     if (a < box.scrollTop) box.scrollTop = a;
-    else if (b > box.scrollTop + box.clientHeight)
-      box.scrollTop = b - box.clientHeight;
+    else if (b > box.scrollTop + box.clientHeight) box.scrollTop = b - box.clientHeight;
   };
   useLayoutEffect(() => {
     if (!kbSel.current || cur < 0) return;
@@ -150,11 +147,10 @@ export function usePalette(o: SearchOpts, onClose: () => void) {
         return;
       }
       // focus stays inside: the field and the visible buttons, in order
-      const f = [
-        ...(root.current?.querySelectorAll<HTMLElement>("input,button") ?? []),
-      ].filter((x) => x.tabIndex >= 0 && x.getClientRects().length);
-      const nx =
-        f[(f.indexOf(tg) + (e.shiftKey ? -1 : 1) + f.length) % f.length];
+      const f = [...(root.current?.querySelectorAll<HTMLElement>("input,button") ?? [])].filter(
+        (x) => x.tabIndex >= 0 && x.getClientRects().length,
+      );
+      const nx = f[(f.indexOf(tg) + (e.shiftKey ? -1 : 1) + f.length) % f.length];
       nx?.focus({ preventScroll: true });
       keep(nx);
       return;

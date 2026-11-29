@@ -36,8 +36,7 @@ export default function mount() {
       .then((a: { name: string; mtime?: string; size?: number }[] | null) => {
         if (!Array.isArray(a)) return null;
         const m = new Map<string, [number, number]>();
-        for (const x of a)
-          m.set(x.name, [x.size ?? -1, Date.parse(x.mtime || "") || 0]);
+        for (const x of a) m.set(x.name, [x.size ?? -1, Date.parse(x.mtime || "") || 0]);
         return m;
       })
       .catch(() => null));
@@ -47,8 +46,7 @@ export default function mount() {
 
   head.addEventListener("click", async (e) => {
     const a = (e.target as Element).closest?.<HTMLAnchorElement>("th a");
-    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
-      return;
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const p = new URLSearchParams(a.search);
     const c = KEYS.indexOf(p.get("C") || "N");
     if (c < 0) return;
@@ -56,19 +54,12 @@ export default function mount() {
     const desc = p.get("O") === "D";
     // a size or date sort waits (briefly) for the exact values; names need none
     const ex = c
-      ? await Promise.race([
-          json(),
-          new Promise<null>((r) => setTimeout(() => r(null), 1500)),
-        ])
+      ? await Promise.race([json(), new Promise<null>((r) => setTimeout(() => r(null), 1500))])
       : null;
     sort(c, desc, ex);
   });
 
-  function sort(
-    c: number,
-    desc: boolean,
-    ex: Map<string, [number, number]> | null,
-  ) {
+  function sort(c: number, desc: boolean, ex: Map<string, [number, number]> | null) {
     const q = `?C=${KEYS[c]}&O=${desc ? "D" : "A"}`;
     const vl = list?.querySelector<VL>("tbody.vl")?.cd;
     const tb = list?.querySelector<HTMLTableSectionElement>("tbody:not(.vl)");
@@ -88,20 +79,14 @@ export default function mount() {
         m: x?.[1] || ts(dt),
       });
     };
-    if (vl)
-      for (let i = 0; i < vl.href.length; i++)
-        add(vl.href[i], vl.size[i], vl.date[i]);
+    if (vl) for (let i = 0; i < vl.href.length; i++) add(vl.href[i], vl.size[i], vl.date[i]);
     else if (tb)
       for (const r of tb.rows) {
         const h = r.cells[0]?.firstElementChild?.getAttribute("href");
         if (!h || h.split("?")[0] === "../") continue;
         const [, sc, dc] = r.cells;
         trs.push(r);
-        add(
-          h,
-          sc?.dataset.s || sc?.textContent || "",
-          dc?.dataset.d || dc?.textContent || "",
-        );
+        add(h, sc?.dataset.s || sc?.textContent || "", dc?.dataset.d || dc?.textContent || "");
       }
     const by = (x: E, y: E) => (x.n < y.n ? -1 : x.n > y.n ? 1 : 0);
     const key =
@@ -111,9 +96,7 @@ export default function mount() {
           ? (x: E, y: E) => x.m - y.m
           : () => 0;
     const sgn = desc ? -1 : 1;
-    es.sort((x, y) =>
-      x.dir !== y.dir ? (x.dir ? -1 : 1) : sgn * (key(x, y) || by(x, y)),
-    );
+    es.sort((x, y) => (x.dir !== y.dir ? (x.dir ? -1 : 1) : sgn * (key(x, y) || by(x, y))));
     const perm = es.map((x) => x.i);
 
     // folders carry the order into their links, as nginx writes them ("x/?C=S&O=A")
@@ -151,10 +134,7 @@ export default function mount() {
       const on = i === c;
       const k = KEYS[i];
       la.setAttribute("href", `?C=${k}&O=${on && !desc ? "D" : "A"}`);
-      ar.setAttribute(
-        "href",
-        `?C=${k}&O=${on && !desc ? "D" : on ? "A" : "D"}`,
-      );
+      ar.setAttribute("href", `?C=${k}&O=${on && !desc ? "D" : on ? "A" : "D"}`);
       th.className = on ? (desc ? "on dsc" : "on") : "";
       if (on) th.ariaSort = desc ? "descending" : "ascending";
       else th.removeAttribute("aria-sort");

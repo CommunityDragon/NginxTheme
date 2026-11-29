@@ -10,8 +10,7 @@ export default async function mount(ctx: Ctx) {
   const d = document;
   const seg = CD.seg;
   const slash = location.pathname.endsWith("/");
-  const dir = (n: number) =>
-    `/${seg.slice(0, n).map(encodeURIComponent).join("/")}${n ? "/" : ""}`;
+  const dir = (n: number) => `/${seg.slice(0, n).map(encodeURIComponent).join("/")}${n ? "/" : ""}`;
   const path = d.getElementById("nfPath");
   const up = d.getElementById("nfUp") as HTMLAnchorElement | null;
   // a break chance after each "/", as boot draws it: a narrow box folds the address between folders
@@ -41,8 +40,7 @@ export default async function mount(ctx: Ctx) {
   if (hint) {
     const hs = hint.split("/").filter(Boolean);
     let n = 0;
-    while (n < hs.length && n < seg.length && dir(n + 1).endsWith(`/${hs[n]}/`))
-      n++;
+    while (n < hs.length && n < seg.length && dir(n + 1).endsWith(`/${hs[n]}/`)) n++;
     // one of the address's own parents: mark the rest as missing; elsewhere: only the link moves
     if (n === hs.length) return show(n);
     if (up) up.href = hint;

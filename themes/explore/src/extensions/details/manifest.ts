@@ -4,8 +4,7 @@ import type { Manifest } from "../../core/ext/api";
 // phone sheet's spacer for a shared #f= link (fsel) are set by boot.ts before the first paint
 export default {
   name: "Details panel",
-  description:
-    "The panel beside a folder: its links, or the selected file's preview and facts.",
+  description: "The panel beside a folder: its links, or the selected file's preview and facts.",
   activate: [{ page: "dir", view: "" }],
   contributes: { reserve: ["dp", "fsel"] },
 } satisfies Manifest;

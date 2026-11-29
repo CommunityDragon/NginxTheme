@@ -25,8 +25,7 @@ const GH = "https://github.com/CommunityDragon/";
 const HASHES = `${GH}Data/tree/master/hashes/lol`;
 // shown with a break chance after "https://" and each folder's "/": a narrow column folds the URL
 // between folders ("…/ahri/" then "ahri.bin.json"), never inside the host or a name
-const SAMPLE =
-  "https://raw.communitydragon.org/16.23/game/data/characters/ahri/ahri.bin.json";
+const SAMPLE = "https://raw.communitydragon.org/16.23/game/data/characters/ahri/ahri.bin.json";
 const TOC = ["channels", "folders", "hashed", "bins"];
 const EXT = { target: "_blank", rel: "noopener" };
 
@@ -41,11 +40,7 @@ export default async function mount(ctx: Ctx) {
   const ext = ' target="_blank" rel="noopener"';
   // {a}text{/a} -> a link (the strings are ours, so their markup is trusted)
   const ln = (k: string, href: string, x = "") =>
-    raw(
-      t(k)
-        .replace("{a}", `<a class="inl" href="${href}"${x}>`)
-        .replace("{/a}", "</a>"),
-    );
+    raw(t(k).replace("{a}", `<a class="inl" href="${href}"${x}>`).replace("{/a}", "</a>"));
   const si = (label: string, href?: string, x?: typeof EXT) =>
     href ? (
       <a class="si" href={href} {...x}>
@@ -56,8 +51,7 @@ export default async function mount(ctx: Ctx) {
         <span class="t">{label}</span>
       </span>
     );
-  const toc = (k: string) =>
-    k === "bins" ? "bins" : k === "hashed" ? "hashes" : `h_${k}`;
+  const toc = (k: string) => (k === "bins" ? "bins" : k === "hashed" ? "hashes" : `h_${k}`);
 
   // ---- side index
   // the picker's games, less those the user turned off (CD.xo)
@@ -147,12 +141,7 @@ export default async function mount(ctx: Ctx) {
       </table>
       <pre>
         <code>{brk(SAMPLE, /\/(?!\/)/g)}</code>
-        <button
-          type="button"
-          class="iconbtn"
-          data-copy={SAMPLE}
-          aria-label={t("copy")}
-        >
+        <button type="button" class="iconbtn" data-copy={SAMPLE} aria-label={t("copy")}>
           <Ic n="copy" c="sm" />
         </button>
       </pre>
@@ -198,17 +187,14 @@ export default async function mount(ctx: Ctx) {
 
   // ---- the table of contents follows the section nearest the top of the viewport
   const links = [...side.querySelectorAll<HTMLAnchorElement>(".dtoc a")];
-  const hs = TOC.map((id) => d.getElementById(id)).filter(
-    Boolean,
-  ) as HTMLElement[];
+  const hs = TOC.map((id) => d.getElementById(id)).filter(Boolean) as HTMLElement[];
   const mark = (id: string) => {
     for (const a of links) a.classList.toggle("on", a.hash === `#${id}`);
   };
   const seen = new Set<string>();
   const io = new IntersectionObserver(
     (es) => {
-      for (const e of es)
-        e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id);
+      for (const e of es) e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id);
       const first = TOC.find((id) => seen.has(id));
       if (first) mark(first);
     },
@@ -216,9 +202,7 @@ export default async function mount(ctx: Ctx) {
   );
   for (const h of hs) io.observe(h);
   side.addEventListener("click", (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>(
-      '.dtoc a,a.si[href="#"]',
-    );
+    const a = (e.target as Element).closest<HTMLAnchorElement>('.dtoc a,a.si[href="#"]');
     if (!a) return;
     if (a.hash.length > 1) mark(a.hash.slice(1));
     else {

@@ -5,15 +5,7 @@ import { basename, join } from "node:path";
 import { transformWithEsbuild } from "vite";
 import { extDir } from "../ext";
 import { expand, type G, withGames } from "../games";
-import {
-  BASE,
-  type Dict,
-  hash6,
-  type Json,
-  noExport,
-  readSrc,
-  SRC,
-} from "./common";
+import { BASE, type Dict, hash6, type Json, noExport, readSrc, SRC } from "./common";
 
 const LOCALES = join(SRC, "i18n/locales");
 export const LANG_CSS = join(SRC, "i18n/lang.css");
@@ -83,18 +75,14 @@ const langCss = (tag: string) => {
       const ls = [...r.slice(0, r.indexOf("{")).matchAll(/:lang\(([\w-]+)\)/g)];
       return (
         !ls.length ||
-        ls.some(
-          ([, l]) =>
-            t === l.toLowerCase() || t.startsWith(`${l.toLowerCase()}-`),
-        )
+        ls.some(([, l]) => t === l.toLowerCase() || t.startsWith(`${l.toLowerCase()}-`))
       );
     })
     .join("");
 };
 
 /** a language's main dictionary with the games' strings merged in */
-export const dict = (lang: string, gs: G[]) =>
-  withGames(readJson(lang), lang, gs);
+export const dict = (lang: string, gs: G[]) => withGames(readJson(lang), lang, gs);
 export const locale = (lang: string, gs: G[]): Dict => flat(dict(lang, gs));
 
 type Emit = {
@@ -105,11 +93,7 @@ type Emit = {
 /** emits v5/i18n/<lang>.<hash>.js (blocking), .n. (notice, 404) and .x. (lazy) for every language but
  *  English; returns lang -> hash for boot's __I18N__. shellFiles: the sources (relative to src/)
  *  whose data-i / data-ia / "key" references keep a string in the blocking file. */
-export async function emitDictionaries(
-  ctx: Emit,
-  gs: G[],
-  shellFiles: string[],
-) {
+export async function emitDictionaries(ctx: Emit, gs: G[], shellFiles: string[]) {
   // one blocking dictionary script per non-English locale (every src/i18n/locales/*.json:
   // dropping a file in adds the language, boot.ts matches it through __I18N__)
   const enJson = dict("en", gs);
@@ -147,10 +131,7 @@ export async function emitDictionaries(
     if (lang === "en") continue;
     const d = locale(lang, gs);
     const cats = new Intl.PluralRules(lang).resolvedOptions().pluralCategories;
-    const keys = [
-      ...plain,
-      ...[...pl].flatMap((b) => cats.map((c) => `${b}.${c}`)),
-    ];
+    const keys = [...plain, ...[...pl].flatMap((b) => cats.map((c) => `${b}.${c}`))];
     // keys English lacks (renamed, misspelt, or a plural form the language has no use for)
     // never ship; npm run i18n:check lists them, the build only counts them
     const want = new Set(keys);
@@ -164,8 +145,7 @@ export async function emitDictionaries(
     const N: Dict = {};
     for (const k of keys) {
       const b = base(k);
-      if (d[k] && (b || d[k] !== en[k]))
-        (lazy(b || k) ? X : COND.test(k) ? N : L)[k] = d[k];
+      if (d[k] && (b || d[k] !== en[k])) (lazy(b || k) ? X : COND.test(k) ? N : L)[k] = d[k];
     }
     // the language's typography rides along under a key no string uses (boot/i18n.ts)
     const sty = langCss(lang);
@@ -181,9 +161,7 @@ export async function emitDictionaries(
   // One hash over all of them: __I18N__ (inline on every page) then repeats a single value,
   // which compresses to almost nothing however many languages there are. A visitor only ever
   // fetches their own language, so a change elsewhere costs them one re-download of ~2 KB.
-  const h = hash6(
-    Object.values(codes).join("") + Object.values(ncodes).join(""),
-  );
+  const h = hash6(Object.values(codes).join("") + Object.values(ncodes).join(""));
   for (const [lang, source] of Object.entries(codes)) {
     ctx.emitFile({
       type: "asset",

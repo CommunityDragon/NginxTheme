@@ -30,13 +30,11 @@ export const versions = (es: Entry[]) =>
 export function when(ts: number, lang: string): string {
   const ago = Date.now() - ts;
   const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
-  if (ago < 36e5)
-    return rtf.format(-Math.max(1, Math.round(ago / 6e4)), "minute");
+  if (ago < 36e5) return rtf.format(-Math.max(1, Math.round(ago / 6e4)), "minute");
   if (ago < 864e5) return rtf.format(-Math.round(ago / 36e5), "hour");
   if (ago < 2 * 864e5) return rtf.format(-1, "day");
   const o: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
-  if (new Date(ts).getFullYear() !== new Date().getFullYear())
-    o.year = "numeric";
+  if (new Date(ts).getFullYear() !== new Date().getFullYear()) o.year = "numeric";
   // en-GB's September is "Sept", one letter longer than every other month
   return new Date(ts)
     .toLocaleDateString(lang === "en" ? "en-GB" : lang, o)

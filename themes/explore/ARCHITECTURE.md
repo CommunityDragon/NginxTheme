@@ -68,36 +68,36 @@ The listing CSS styles nginx's own `<table id=list>`:
 
 ## 2. Source layout
 
-| Path | What it holds |
-| --- | --- |
-| `src/shell/` | the page templates and the SVG sprite |
-| `src/boot/` | the inline boot script; `i18n.ts` is the body of each language's dictionary script |
-| `src/core/` | core's modules; `route.ts` (views), `i18n.ts` (`t`, `tn`, `num` for extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk) |
-| `src/core/ext/` | the extension host (in core), the runtime chunk, the conditions and the API types |
-| `src/extensions/<id>/` | one folder per extension or game ([guide](src/extensions/README.md)) |
-| `src/styles/` | the core stylesheet and its partials |
-| `src/lib/` | code several extensions share: `rows.ts` (the listing as data), `fit.ts` (sticky cards), `html.ts`, `lists.ts`, `search/` (the search engine) |
-| `src/components/` | `kit.tsx`, the game-data views' shared parts |
-| `src/workers/search/` | the search worker |
-| `src/i18n/` | `locales/<tag>.json` and the per-language typography (`lang.css`) |
-| `scripts/theme-plugin.ts` | the Vite plugin; its parts are in `scripts/theme/`: `shell`, `boot`, `i18n`, `assets`, `virtual`, `css`, `common` |
-| `scripts/ext.ts`, `scripts/games.ts` | the extension and game tables, from the manifests |
-| `scripts/dev.ts`, `size.ts`, `i18n-check.ts` | the dev server, the size budgets, the translation check |
+| Path                                         | What it holds                                                                                                                                                  |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/shell/`                                 | the page templates and the SVG sprite                                                                                                                          |
+| `src/boot/`                                  | the inline boot script; `i18n.ts` is the body of each language's dictionary script                                                                             |
+| `src/core/`                                  | core's modules; `route.ts` (views), `i18n.ts` (`t`, `tn`, `num` for extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk) |
+| `src/core/ext/`                              | the extension host (in core), the runtime chunk, the conditions and the API types                                                                              |
+| `src/extensions/<id>/`                       | one folder per extension or game ([guide](src/extensions/README.md))                                                                                           |
+| `src/styles/`                                | the core stylesheet and its partials                                                                                                                           |
+| `src/lib/`                                   | code several extensions share: `rows.ts` (the listing as data), `fit.ts` (sticky cards), `html.ts`, `lists.ts`, `search/` (the search engine)                  |
+| `src/components/`                            | `kit.tsx`, the game-data views' shared parts                                                                                                                   |
+| `src/workers/search/`                        | the search worker                                                                                                                                              |
+| `src/i18n/`                                  | `locales/<tag>.json` and the per-language typography (`lang.css`)                                                                                              |
+| `scripts/theme-plugin.ts`                    | the Vite plugin; its parts are in `scripts/theme/`: `shell`, `boot`, `i18n`, `assets`, `virtual`, `css`, `common`                                              |
+| `scripts/ext.ts`, `scripts/games.ts`         | the extension and game tables, from the manifests                                                                                                              |
+| `scripts/dev.ts`, `size.ts`, `i18n-check.ts` | the dev server, the size budgets, the translation check                                                                                                        |
 
 ## 3. localStorage and IndexedDB
 
-| key | value |
-| --- | --- |
-| `cd.theme` | `"dark"` or `"light"`; absent means follow the system |
-| `cd.lang` | language tag (`de`, `pt-BR`, `zh-TW`); absent means `navigator.languages`, then `en` (§4) |
-| `cd.prefs` | `{compact, noart, view, nodet}`: `view` is `auto`, `list` or `grid`; `nodet` hides the details panel |
-| `cd.ext` | the extension switches, `{"<id>": 0 \| 1}`, only where they differ from the default |
-| `cd.x.<id>.<key>` | an extension's own storage (`ctx.storage`, `ctx.settings`) |
-| `cd.pins` | pinned paths (folders end in `/`), in pin order; written by the details panel |
-| `cd.notice` | a timestamp; the notice stays hidden for 14 days after it |
-| `cd.ver` | the latest version numbers and when they were read; the `ver` extension refreshes them after 6 h |
-| `cd.recent` | the last folders visited |
-| `cd.search.recent` | owned by search |
+| key                | value                                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| `cd.theme`         | `"dark"` or `"light"`; absent means follow the system                                                |
+| `cd.lang`          | language tag (`de`, `pt-BR`, `zh-TW`); absent means `navigator.languages`, then `en` (§4)            |
+| `cd.prefs`         | `{compact, noart, view, nodet}`: `view` is `auto`, `list` or `grid`; `nodet` hides the details panel |
+| `cd.ext`           | the extension switches, `{"<id>": 0 \| 1}`, only where they differ from the default                  |
+| `cd.x.<id>.<key>`  | an extension's own storage (`ctx.storage`, `ctx.settings`)                                           |
+| `cd.pins`          | pinned paths (folders end in `/`), in pin order; written by the details panel                        |
+| `cd.notice`        | a timestamp; the notice stays hidden for 14 days after it                                            |
+| `cd.ver`           | the latest version numbers and when they were read; the `ver` extension refreshes them after 6 h     |
+| `cd.recent`        | the last folders visited                                                                             |
+| `cd.search.recent` | owned by search                                                                                      |
 
 IndexedDB helpers are in `src/core/store.ts` (`idbGet`, `idbSet`, `idbDel`; db `cd`, store `kv`).
 Calls never reject. Use them for heavy caches such as file indexes and bin JSON. The details panel
@@ -219,15 +219,15 @@ A push to `master` deploys: see the [root README](../../README.md#deploy).
 
 `scripts/size.ts` fails the build when one of these is over. Never raise a budget to make room.
 
-| What | Now | Budget |
-| --- | ---: | ---: |
-| **critical path** (nginx-before with boot and sprite, nginx-after, core CSS, core JS) | 25.2 KB | 26000 B |
-| core JS (`core.*.js`) | 5136 B | 5200 B |
-| core CSS (`core.*.css`) | 9.8 KB | 10200 B |
-| blocking dictionary, per language | 2067–2674 B | 3000 B |
-| notice and 404 strings (`.n.`) | 406–600 B | 1000 B |
-| lazy dictionary (`.x.`) | 3651–4925 B | 8000 B |
-| any other chunk | largest: worker 10.3 KB, land 10.2 KB | 30000 B |
+| What                                                                                  |                                   Now |  Budget |
+| ------------------------------------------------------------------------------------- | ------------------------------------: | ------: |
+| **critical path** (nginx-before with boot and sprite, nginx-after, core CSS, core JS) |                               25.2 KB | 26000 B |
+| core JS (`core.*.js`)                                                                 |                                5136 B |  5200 B |
+| core CSS (`core.*.css`)                                                               |                                9.8 KB | 10200 B |
+| blocking dictionary, per language                                                     |                           2067–2674 B |  3000 B |
+| notice and 404 strings (`.n.`)                                                        |                             406–600 B |  1000 B |
+| lazy dictionary (`.x.`)                                                               |                           3651–4925 B |  8000 B |
+| any other chunk                                                                       | largest: worker 10.3 KB, land 10.2 KB | 30000 B |
 
 Core JS is the tight one. It carries the host and one row per manifest condition, command and key
 (`virtual:cd-ext`), plus Vite's list of chunk files to preload. Adding a chunk moves it by a few

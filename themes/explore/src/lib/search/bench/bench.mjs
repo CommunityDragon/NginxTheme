@@ -26,9 +26,7 @@ else
 
 const now = () => performance.now();
 const pct = (a, p) =>
-  a.slice().sort((x, y) => x - y)[
-    Math.min(a.length - 1, Math.floor(a.length * p))
-  ];
+  a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * p))];
 /** runs a query to the end; run.top = ms until the top-K was final (settled snapshot or end) */
 const run = (idx, q, sd = 0) => {
   const t = now();
@@ -47,8 +45,7 @@ const run = (idx, q, sd = 0) => {
 function build(p) {
   const t = now();
   const idx = new Index(p);
-  for (let i = 0; i < buf.length; i += 65536)
-    idx.push(buf.subarray(i, i + 65536));
+  for (let i = 0; i < buf.length; i += 65536) idx.push(buf.subarray(i, i + 65536));
   idx.finish();
   return [idx, now() - t];
 }
@@ -145,12 +142,7 @@ if (flag("--baseline")) {
     for (const w of WORDS.filter((x) => !x.includes("*") && !x.includes(" "))) {
       const t = now();
       let _c = 0;
-      for (
-        let i = s.indexOf(w);
-        i >= 0;
-        i = s.indexOf(w, s.indexOf("\n", i) + 1)
-      )
-        _c++;
+      for (let i = s.indexOf(w); i >= 0; i = s.indexOf(w, s.indexOf("\n", i) + 1)) _c++;
       ts.push(now() - t);
     }
   console.log(

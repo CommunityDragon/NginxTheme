@@ -18,22 +18,22 @@
 //      i. marking the rows near the screen (rows-near-screen.ts)
 //      j. the filter (filter-box.ts) and the sort (sort-rows.ts)
 // What more than one table module changes is kept in listingState (listing-state.ts, in table/).
-import { $ } from '../../shared/dom.ts'
-import { initAliasPill } from './crumbs/alias-pill.ts'
-import { initCrumbs } from './crumbs/crumbs.ts'
-import { initPatchSwitcher } from './crumbs/patch-switcher.ts'
-import { initHome } from './home/home.ts'
-import { initFilter } from './table/filter-box.ts'
-import { listingState } from './table/listing-state.ts'
-import { initNames } from './table/name-fit.ts'
-import { initArrange } from './table/nginx-order.ts'
-import { initRead, initUp } from './table/read-rows.ts'
-import { initEnhance } from './table/row-details.ts'
-import { initBand } from './table/rows-near-screen.ts'
-import { initHeaders } from './table/sort-headers.ts'
-import { initSort } from './table/sort-rows.ts'
-import { initView } from './table/view-switch.ts'
-import { initToolbar } from './toolbar.ts'
+import { $ } from "../../shared/dom.ts";
+import { initAliasPill } from "./crumbs/alias-pill.ts";
+import { initCrumbs } from "./crumbs/crumbs.ts";
+import { initPatchSwitcher } from "./crumbs/patch-switcher.ts";
+import { initHome } from "./home/home.ts";
+import { initFilter } from "./table/filter-box.ts";
+import { listingState } from "./table/listing-state.ts";
+import { initNames } from "./table/name-fit.ts";
+import { initArrange } from "./table/nginx-order.ts";
+import { initRead, initUp } from "./table/read-rows.ts";
+import { initEnhance } from "./table/row-details.ts";
+import { initBand } from "./table/rows-near-screen.ts";
+import { initHeaders } from "./table/sort-headers.ts";
+import { initSort } from "./table/sort-rows.ts";
+import { initView } from "./table/view-switch.ts";
+import { initToolbar } from "./toolbar.ts";
 
 /**
  * Sets up the listing's card: the bar, the breadcrumbs and, where the page has one, the table.
@@ -42,27 +42,27 @@ import { initToolbar } from './toolbar.ts'
  *   rows in this folder (not counting the parent link), for the page description (initSeo)
  */
 export function initListing() {
-  initToolbar()
+  initToolbar();
   // h1: the page's heading (the breadcrumbs); refit: fits the breadcrumbs again after a change.
-  const { h1, refit } = initCrumbs()
-  initAliasPill(refit)
-  initPatchSwitcher()
+  const { h1, refit } = initCrumbs();
+  initAliasPill(refit);
+  initPatchSwitcher();
 
-  let count = 0
-  const table = $('#list') as HTMLTableElement | null
+  let count = 0;
+  const table = $("#list") as HTMLTableElement | null;
   if (table) {
-    listingState.table = table
-    initHeaders()
-    count = initRead()
-    initHome(h1)
-    initUp()
-    initArrange()
-    initNames()
-    initEnhance()
-    initView()
-    initBand()
-    initFilter()
-    initSort()
+    listingState.table = table;
+    initHeaders();
+    count = initRead();
+    initHome(h1);
+    initUp();
+    initArrange();
+    initNames();
+    initEnhance();
+    initView();
+    initBand();
+    initFilter();
+    initSort();
   }
-  return { table, count }
+  return { table, count };
 }

@@ -54,8 +54,7 @@ export function useMotion(
     if (!box || !at) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const els = [...box.querySelectorAll<HTMLElement>(".cds-r[data-u]")];
-    for (const el of els)
-      for (const a of el.getAnimations?.() ?? []) a.cancel();
+    for (const el of els) for (const a of el.getAnimations?.() ?? []) a.cancel();
     const top = box.getBoundingClientRect().top;
     const y = (el: HTMLElement) => el.getBoundingClientRect().top - top;
     // the chosen row keeps its place on screen: the list scrolls by as much as it moved
@@ -83,10 +82,10 @@ export function useMotion(
           easing: "ease-out",
         });
       else if (Math.abs(from - now) > 0.5)
-        el.animate?.(
-          [{ transform: `translateY(${from - now}px)` }, { transform: "none" }],
-          { duration: 200, easing: "ease-out" },
-        );
+        el.animate?.([{ transform: `translateY(${from - now}px)` }, { transform: "none" }], {
+          duration: 200,
+          easing: "ease-out",
+        });
     }
   }, [res]);
   return cur;

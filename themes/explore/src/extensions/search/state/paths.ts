@@ -44,7 +44,5 @@ const PDIR = /^\/[^/]+\/(?:latest|pbe|\d+(?:\.\d+)+)\/.+\/$/;
 export const viewUrl = (u: string) => {
   const i = u.lastIndexOf("/") + 1;
   const dir = u.slice(0, i);
-  return i < u.length && PDIR.test(dir) && !VDIR.test(dir)
-    ? `${dir}#f=${u.slice(i)}`
-    : u;
+  return i < u.length && PDIR.test(dir) && !VDIR.test(dir) ? `${dir}#f=${u.slice(i)}` : u;
 };

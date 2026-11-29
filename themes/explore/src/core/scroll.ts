@@ -2,8 +2,7 @@
 const h = document.documentElement;
 
 /** Top overscan above the viewport on iPhone Safari 26 (html.edge, main.css), in px; 0 elsewhere. */
-export const over = () =>
-  parseFloat(getComputedStyle(h).getPropertyValue("--over")) || 0;
+export const over = () => parseFloat(getComputedStyle(h).getPropertyValue("--over")) || 0;
 
 /** The page's scroller (window). */
 export const scroller = (): HTMLElement | Window => window;

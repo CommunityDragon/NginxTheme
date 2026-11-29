@@ -3,4 +3,4 @@
 // stored with another version. Raise it whenever the builder's output changes shape or meaning.
 
 /** The current version of the stored index layout; stored as `Built.v` and in the worker's meta. */
-export const FORMAT = 3
+export const FORMAT = 3;

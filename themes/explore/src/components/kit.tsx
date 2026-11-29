@@ -8,11 +8,7 @@ import "./kit.css";
 
 export type Dict = Record<string, string>;
 /** t(key, vars, count): `count` picks the plural form when it is not vars.n (e.g. "{n} of {total}") */
-export type Tr = (
-  k: string,
-  v?: Record<string, string | number>,
-  c?: number,
-) => string;
+export type Tr = (k: string, v?: Record<string, string | number>, c?: number) => string;
 
 // icons the sprite has go through <use>; the rest are inlined (lucide paths, 24px grid)
 const P: Record<string, JSX.Element> = {
@@ -68,10 +64,7 @@ const flat = (o: Src, p = "", d: Dict = {}): Dict => {
  *  A count string is a plural object ({ "one": "{n} object", "other": "{n} objects" }, with the
  *  Intl.PluralRules categories of each language), picked by `c` or else by `v.n`, then .other,
  *  then English; its numbers are formatted in the UI language. */
-export async function dict(
-  en: Src,
-  lazy: Record<string, () => Promise<unknown>>,
-): Promise<Tr> {
+export async function dict(en: Src, lazy: Record<string, () => Promise<unknown>>): Promise<Tr> {
   const CD = window.CD;
   const l = lazy[`./i18n/${CD.lang}.json`];
   const L = flat(l ? ((await l().catch(() => ({}))) as Src) : {});
@@ -86,8 +79,7 @@ export async function dict(
         E[`${k}.${n === 1 ? "one" : "other"}`] ||
         E[`${k}.other`];
       const w: Record<string, string | number> = {};
-      for (const x in v)
-        w[x] = typeof v[x] === "number" ? v[x].toLocaleString(CD.lang) : v[x];
+      for (const x in v) w[x] = typeof v[x] === "number" ? v[x].toLocaleString(CD.lang) : v[x];
       return CD.f(s, w);
     }
     const s = L[k] || E[k] || k;
@@ -96,9 +88,7 @@ export async function dict(
 }
 
 export const copy = (ctx: Ctx, s: string) =>
-  navigator.clipboard
-    ?.writeText(s)
-    .then(() => ctx.toast(ctx.CD.t("list.copied", "Copied")));
+  navigator.clipboard?.writeText(s).then(() => ctx.toast(ctx.CD.t("list.copied", "Copied")));
 
 /** wire [data-copy] buttons inside root */
 export const copies = (ctx: Ctx, root: Element) =>
@@ -109,8 +99,7 @@ export const copies = (ctx: Ctx, root: Element) =>
 
 /** run f in idle time; f gets a deadline that always grants a few ms, even after a timeout */
 export const idle = (f: (until: number) => void) => {
-  const run = (d?: IdleDeadline) =>
-    f(performance.now() + Math.max(d ? d.timeRemaining() : 0, 6));
+  const run = (d?: IdleDeadline) => f(performance.now() + Math.max(d ? d.timeRemaining() : 0, 6));
   "requestIdleCallback" in window
     ? requestIdleCallback(run, { timeout: 120 })
     : setTimeout(run, 16);
@@ -119,8 +108,7 @@ export const idle = (f: (until: number) => void) => {
 // the highlighter works on escaped text and returns markup: a 200 KB object is one innerHTML,
 // not tens of thousands of nodes for Preact to diff
 // canonical: lib/html esc; this one also escapes ' and stays here so the kit needs no extra chunk
-const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const jsonHL = (src: string) =>
   esc(src).replace(
     /(&#34;(?:\\&#34;|\\[^&]|[^&\\]|&(?!#34;))*?&#34;)(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:e[-+]?\d+)?)/g,
@@ -158,8 +146,7 @@ export const brk = (s: string, re: RegExp) => {
  *  image or a clicked button never carry over to the next render */
 export const fresh = (box: Element) => {
   let n = 0;
-  return (v: ComponentChildren) =>
-    render(<Fragment key={++n}>{v}</Fragment>, box);
+  return (v: ComponentChildren) => render(<Fragment key={++n}>{v}</Fragment>, box);
 };
 
 /** make a box to render into (marked .vx so the hide-the-listing rule leaves it alone) */

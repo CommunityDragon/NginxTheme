@@ -4,7 +4,6 @@ import type { Manifest } from "../../core/ext/api";
 // also windowed
 export default {
   name: "Long folders",
-  description:
-    "Fits long file names, and keeps folders with thousands of files fast.",
+  description: "Fits long file names, and keeps folders with thousands of files fast.",
   activate: [{ rows: true }],
 } satisfies Manifest;

@@ -47,8 +47,7 @@ const cssF = /href=["']?\/\.theme\/(v5\/[\w.-]+\.css)/.exec(html)?.[1];
 const crit = all.filter((x) =>
   ["nginx-before.html", "nginx-after.html", coreF, cssF].includes(x.f),
 );
-const sum = (xs: Row[], k: "raw" | "gz" | "br") =>
-  xs.reduce((n, x) => n + x[k], 0);
+const sum = (xs: Row[], k: "raw" | "gz" | "br") => xs.reduce((n, x) => n + x[k], 0);
 const kb = (n: number) => `${(n / 1024).toFixed(1)} KB`.padStart(9);
 
 console.log(`\n${"file".padEnd(44)}      raw     gzip   brotli`);
@@ -81,8 +80,7 @@ for (const x of all) {
 }
 // blocking dictionaries per language, largest first, so the language nearest the budget shows
 const nOf = (l: string) =>
-  all.find((x) => new RegExp(`^v5/i18n/${l}\\.n\\.\\w+\\.js$`).test(x.f))?.br ??
-  0;
+  all.find((x) => new RegExp(`^v5/i18n/${l}\\.n\\.\\w+\\.js$`).test(x.f))?.br ?? 0;
 const dicts = all
   .filter((x) => /^v5\/i18n\/[\w-]+\.\w+\.js$/.test(x.f))
   .map((x): [string, number] => [x.f.split("/")[2].split(".")[0], x.br])

@@ -1,72 +1,280 @@
 /* ==== listing: nginx's own <table id=list>, styled in place (works with JS off) ==== */
-#path{margin:4px 0 10px;padding:0 12px;font-size:15px;font-weight:650;overflow-wrap:anywhere}
+#path {
+  margin: 4px 0 10px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
 /* the breadcrumbs show the path; the folder heading stays for search engines and screen readers */
-.js #path{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.js #path {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 /* a column head sorts in place (sort extension); an old link to #list still lands with the filter and heads
    in view under the nav */
-#list{display:block;width:100%;border-spacing:0;scroll-margin-top:116px}
-#list thead,#list tbody{display:block}
+#list {
+  display: block;
+  width: 100%;
+  border-spacing: 0;
+  scroll-margin-top: 116px;
+}
+#list thead,
+#list tbody {
+  display: block;
+}
 /* the size column fits each row's own size (right-aligned, so the column still reads as one): a short size
    leaves its room to the name (names.ts counts it) */
-#list tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto 132px;align-items:center;gap:14px;padding:0 12px;height:38px;border-radius:11px}
-/* JS off: nginx's own date text ("2026-Jul-25 17:48") needs a wider column (a phone: the 860 block) */
-@media (min-width: 861px){html:not(.js) #list tr{grid-template-columns:minmax(0,1fr) auto 150px}}
-#list th,#list td{display:block;width:auto!important;min-width:0;padding:0;text-align:right;color:var(--muted);font-size:13px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#list th:first-child,#list td.link{text-align:left}
-/* header: nginx writes "File Name&nbsp;<a>&nbsp;&darr;&nbsp;</a>"; show our (translated) labels instead */
-#list thead tr{height:32px}
-#list th{display:flex;align-self:stretch;font-size:0;color:var(--faint)}
-/* right-aligned columns: the arrow goes on the inner side, so the label ends where the values do */
-#list th + th{flex-direction:row-reverse}
-#list th a{display:flex;align-items:center}
-#list th.on{color:var(--fg)}
-#list th a:first-child::after{font-size:12.5px;font-weight:500}
-#list th:nth-child(1) a:first-child::after{content:var(--t-name,"Name")}
-#list th:nth-child(2) a:first-child::after{content:var(--t-size,"Size")}
-#list th:nth-child(3) a:first-child::after{content:var(--t-date,"Modified")}
-/* nginx's arrow sorts descending; on the active column it stays shown and points the current way */
-#list th a + a{font-size:11px;opacity:0}
-#list th.on a + a,#list th a + a:focus-visible{opacity:1}
-#list th.on:not(.dsc) a + a{transform:scaleY(-1)}
-@media (hover:hover){
-  #list th:hover a + a{opacity:1}
-  #list th a:hover{color:var(--fg)}
+#list tr {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 132px;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px;
+  height: 38px;
+  border-radius: 11px;
 }
-#list tbody tr{content-visibility:auto;contain-intrinsic-size:auto 38px}
-#list tbody tr:hover{background:var(--hover)}
-#list td.link{color:var(--fg);font-size:14px;font-weight:500;padding-left:27px}
-#list td.link a{display:block;overflow:hidden;text-overflow:ellipsis}
-#list td.link a:has(.x){display:flex}
-#list .b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-#list td.link a:focus-visible{outline:0}
+/* JS off: nginx's own date text ("2026-Jul-25 17:48") needs a wider column (a phone: the 860 block) */
+@media (min-width: 861px) {
+  html:not(.js) #list tr {
+    grid-template-columns: minmax(0, 1fr) auto 150px;
+  }
+}
+#list th,
+#list td {
+  display: block;
+  width: auto !important;
+  min-width: 0;
+  padding: 0;
+  text-align: right;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#list th:first-child,
+#list td.link {
+  text-align: left;
+}
+/* header: nginx writes "File Name&nbsp;<a>&nbsp;&darr;&nbsp;</a>"; show our (translated) labels instead */
+#list thead tr {
+  height: 32px;
+}
+#list th {
+  display: flex;
+  align-self: stretch;
+  font-size: 0;
+  color: var(--faint);
+}
+/* right-aligned columns: the arrow goes on the inner side, so the label ends where the values do */
+#list th + th {
+  flex-direction: row-reverse;
+}
+#list th a {
+  display: flex;
+  align-items: center;
+}
+#list th.on {
+  color: var(--fg);
+}
+#list th a:first-child::after {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+#list th:nth-child(1) a:first-child::after {
+  content: var(--t-name, "Name");
+}
+#list th:nth-child(2) a:first-child::after {
+  content: var(--t-size, "Size");
+}
+#list th:nth-child(3) a:first-child::after {
+  content: var(--t-date, "Modified");
+}
+/* nginx's arrow sorts descending; on the active column it stays shown and points the current way */
+#list th a + a {
+  font-size: 11px;
+  opacity: 0;
+}
+#list th.on a + a,
+#list th a + a:focus-visible {
+  opacity: 1;
+}
+#list th.on:not(.dsc) a + a {
+  transform: scaleY(-1);
+}
+@media (hover: hover) {
+  #list th:hover a + a {
+    opacity: 1;
+  }
+  #list th a:hover {
+    color: var(--fg);
+  }
+}
+#list tbody tr {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 38px;
+}
+#list tbody tr:hover {
+  background: var(--hover);
+}
+#list td.link {
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 500;
+  padding-left: 27px;
+}
+#list td.link a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#list td.link a:has(.x) {
+  display: flex;
+}
+#list .b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#list td.link a:focus-visible {
+  outline: 0;
+}
 /* whole row is the link */
-#list td a::after{content:"";position:absolute;inset:0;border-radius:inherit}
-#list td.link a:focus-visible::after{outline:2px solid var(--accent);outline-offset:-2px}
-#list .x{flex:none;color:var(--faint);font-weight:400}
+#list td a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+#list td.link a:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+#list .x {
+  flex: none;
+  color: var(--faint);
+  font-weight: 400;
+}
 /* icons: one mask per kind, picked from the href so it works before (and without) JS.
    A sorted listing (?C=M&O=A) writes folder links as "x/?C=M&O=A" and the parent as "../?C=M&O=A". */
-#list td a::before{content:"";position:absolute;left:12px;top:calc(50% - 8px);width:16px;height:16px;background:var(--faint);-webkit-mask:var(--ic,var(--i-file)) center / contain no-repeat;mask:var(--ic,var(--i-file)) center / contain no-repeat}
-#list td a:is([href$="/"],[href*="/?"])::before{--ic:var(--i-folder);background:var(--accent)}
-#list a:is([href$=".json" i],[href$=".js" i],[href$=".txt" i])::before{--ic:var(--i-json)}
-#list a:is([href$=".png" i],[href$=".jpg" i],[href$=".jpeg" i],[href$=".webp" i],[href$=".gif" i],[href$=".svg" i],[href$=".dds" i],[href$=".tex" i])::before{--ic:var(--i-image)}
-#list a:is([href$=".bin" i],[href$=".skn" i],[href$=".skl" i],[href$=".anm" i],[href$=".scb" i],[href$=".sco" i])::before{--ic:var(--i-bin)}
-#list a:is([href$=".ogg" i],[href$=".wem" i],[href$=".bnk" i],[href$=".mp3" i],[href$=".wav" i],[href$=".wpk" i])::before{--ic:var(--i-audio)}
-#list a:is([href$=".ttf" i],[href$=".otf" i],[href$=".woff" i],[href$=".woff2" i])::before{--ic:var(--i-font)}
-#list a:is([href$=".webm" i],[href$=".mp4" i])::before{--ic:var(--i-video)}
+#list td a::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  background: var(--faint);
+  -webkit-mask: var(--ic, var(--i-file)) center / contain no-repeat;
+  mask: var(--ic, var(--i-file)) center / contain no-repeat;
+}
+#list td a:is([href$="/"], [href*="/?"])::before {
+  --ic: var(--i-folder);
+  background: var(--accent);
+}
+#list a:is([href$=".json" i], [href$=".js" i], [href$=".txt" i])::before {
+  --ic: var(--i-json);
+}
+#list
+  a:is(
+    [href$=".png" i],
+    [href$=".jpg" i],
+    [href$=".jpeg" i],
+    [href$=".webp" i],
+    [href$=".gif" i],
+    [href$=".svg" i],
+    [href$=".dds" i],
+    [href$=".tex" i]
+  )::before {
+  --ic: var(--i-image);
+}
+#list
+  a:is(
+    [href$=".bin" i],
+    [href$=".skn" i],
+    [href$=".skl" i],
+    [href$=".anm" i],
+    [href$=".scb" i],
+    [href$=".sco" i]
+  )::before {
+  --ic: var(--i-bin);
+}
+#list
+  a:is(
+    [href$=".ogg" i],
+    [href$=".wem" i],
+    [href$=".bnk" i],
+    [href$=".mp3" i],
+    [href$=".wav" i],
+    [href$=".wpk" i]
+  )::before {
+  --ic: var(--i-audio);
+}
+#list a:is([href$=".ttf" i], [href$=".otf" i], [href$=".woff" i], [href$=".woff2" i])::before {
+  --ic: var(--i-font);
+}
+#list a:is([href$=".webm" i], [href$=".mp4" i])::before {
+  --ic: var(--i-video);
+}
 /* parent row: "Parent directory/" becomes an icon + translated label */
-#list td a:is([href="../"],[href^="../?"]){position:absolute;inset:0;font-size:0;border-radius:inherit}
-#list td a:is([href="../"],[href^="../?"])::before{--ic:var(--i-up);background:var(--muted)}
-#list td a:is([href="../"],[href^="../?"])::after{content:var(--t-up,"Parent folder");inset:0 0 0 39px;display:flex;align-items:center;font-size:14px;color:var(--muted)}
-#list td a:is([href="../"],[href^="../?"]):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-#list td a:is([href="../"],[href^="../?"]):focus-visible::after{outline:0}
-#list tr:has(a:is([href$="/"],[href*="/?"])) td.size,#list tr.d td.size,#list tr.up td:not(.link),#list tr:has(a:is([href="../"],[href^="../?"])) td:not(.link){visibility:hidden}
-#list td.date{font-variant-numeric:tabular-nums}
+#list td a:is([href="../"], [href^="../?"]) {
+  position: absolute;
+  inset: 0;
+  font-size: 0;
+  border-radius: inherit;
+}
+#list td a:is([href="../"], [href^="../?"])::before {
+  --ic: var(--i-up);
+  background: var(--muted);
+}
+#list td a:is([href="../"], [href^="../?"])::after {
+  content: var(--t-up, "Parent folder");
+  inset: 0 0 0 39px;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+#list td a:is([href="../"], [href^="../?"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+#list td a:is([href="../"], [href^="../?"]):focus-visible::after {
+  outline: 0;
+}
+#list tr:has(a:is([href$="/"], [href*="/?"])) td.size,
+#list tr.d td.size,
+#list tr.up td:not(.link),
+#list tr:has(a:is([href="../"], [href^="../?"])) td:not(.link) {
+  visibility: hidden;
+}
+#list td.date {
+  font-variant-numeric: tabular-nums;
+}
 /* the 13px size and date sit on the 14px name's baseline, not 1px above it (both lines are centred in the row and
    the smaller one's half-leading rounds down); padding, not top/transform, so the row's link stays on top */
-#list td:not(.link){padding-top:2px}
-.p-compact #list tbody tr{height:30px;border-radius:8px;contain-intrinsic-size:auto 30px}
-.p-compact #list thead tr{height:28px}
-.p-compact .si{min-height:28px}
+#list td:not(.link) {
+  padding-top: 2px;
+}
+.p-compact #list tbody tr {
+  height: 30px;
+  border-radius: 8px;
+  contain-intrinsic-size: auto 30px;
+}
+.p-compact #list thead tr {
+  height: 28px;
+}
+.p-compact .si {
+  min-height: 28px;
+}
 /* over 3000 rows the vlist extension renders a window of rows; keep the raw table out of layout until then */
-.big #list tbody tr{content-visibility:auto}
-
+.big #list tbody tr {
+  content-visibility: auto;
+}

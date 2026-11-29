@@ -1,59 +1,254 @@
 /* TFT team planner: the mock's .tftp block (board + traits on the left, unit pool on the right) */
-.dark .vwr-tftplan{background:radial-gradient(70% 90% at 100% 0%,color-mix(in srgb,#a17bff 14%,transparent),transparent 70%),var(--glass-in)}
-.cdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cc);margin-right:5px;vertical-align:1px}
-.tfb{display:grid;grid-template-columns:236px minmax(0,1fr);gap:16px}
-.trs{display:flex;flex-direction:column;gap:4px;min-width:0}
-.tteam{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.slot.vacant{display:block;width:100%;min-width:0;align-self:start;aspect-ratio:1;border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--hover-2)}
-.tcount{display:flex;justify-content:space-between;align-items:baseline;color:var(--muted);font-size:12px;margin:4px 0 6px}
-.tact{display:flex;gap:10px}
-.tr{display:flex;align-items:center;gap:9px;padding:3px 4px;border-radius:9px;font-size:12.5px;min-width:0}
-.tr .hex{flex:none;width:28px;height:30px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--tc)}
-.tr .hex img{width:17px;height:17px;filter:brightness(0)}
-.tr.off .hex{background:var(--hover-2)}
-.tr.off .hex img{filter:brightness(0) invert(.55)}
-.tr>b{width:14px;text-align:center;font-size:13px}
-.tr .tx{min-width:0;line-height:1.2}
-.tr .tx span{display:block;font-weight:600}
-.tr .tx small{display:flex;gap:2px;color:var(--faint);font-size:11px}
-.tr .tx em{font-style:normal}
-.tr .tx em+em::before{content:"\203A";margin-right:2px;color:var(--faint)}
-.tr .tx em.on{color:var(--fg);font-weight:700}
-.tr.off{opacity:.7}
-.tr.off .tx span{font-weight:500;color:var(--muted)}
-.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;align-content:start}
-.un{position:relative;display:block;width:100%;min-width:0;aspect-ratio:1;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--cc);transition:transform .12s;container-type:inline-size}
-.un img{width:100%;height:100%;object-fit:cover;display:block;border-radius:10px;padding:2px;background:color-mix(in srgb,var(--cc) 18%,var(--hover))}
+.dark .vwr-tftplan {
+  background:
+    radial-gradient(
+      70% 90% at 100% 0%,
+      color-mix(in srgb, #a17bff 14%, transparent),
+      transparent 70%
+    ),
+    var(--glass-in);
+}
+.cdot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cc);
+  margin-right: 5px;
+  vertical-align: 1px;
+}
+.tfb {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 16px;
+}
+.trs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.tteam {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.slot.vacant {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  align-self: start;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1.5px var(--hover-2);
+}
+.tcount {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 4px 0 6px;
+}
+.tact {
+  display: flex;
+  gap: 10px;
+}
+.tr {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 4px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  min-width: 0;
+}
+.tr .hex {
+  flex: none;
+  width: 28px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--tc);
+}
+.tr .hex img {
+  width: 17px;
+  height: 17px;
+  filter: brightness(0);
+}
+.tr.off .hex {
+  background: var(--hover-2);
+}
+.tr.off .hex img {
+  filter: brightness(0) invert(0.55);
+}
+.tr > b {
+  width: 14px;
+  text-align: center;
+  font-size: 13px;
+}
+.tr .tx {
+  min-width: 0;
+  line-height: 1.2;
+}
+.tr .tx span {
+  display: block;
+  font-weight: 600;
+}
+.tr .tx small {
+  display: flex;
+  gap: 2px;
+  color: var(--faint);
+  font-size: 11px;
+}
+.tr .tx em {
+  font-style: normal;
+}
+.tr .tx em + em::before {
+  content: "\203A";
+  margin-right: 2px;
+  color: var(--faint);
+}
+.tr .tx em.on {
+  color: var(--fg);
+  font-weight: 700;
+}
+.tr.off {
+  opacity: 0.7;
+}
+.tr.off .tx span {
+  font-weight: 500;
+  color: var(--muted);
+}
+.pool {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+  align-content: start;
+}
+.un {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 2px var(--cc);
+  transition: transform 0.12s;
+  container-type: inline-size;
+}
+.un img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 10px;
+  padding: 2px;
+  background: color-mix(in srgb, var(--cc) 18%, var(--hover));
+}
 /* the name over the portrait's foot, on two lines rather than cut (full name: the title); a long
    word sets the name smaller (down to 8px: --w is its length in letters, about .6em each) so it holds
    one line, and one still too long takes a hyphen where a syllable starts ("Fiddle-sticks"; shy() in kit.tsx: one that
    fits the narrowest tile, 46px at 8px, about 9.5 letters, takes none). A third line only where a two-word
    name's long word still needs its hyphen at 8px (pl "Mama / Mało- / dziobów" in a desktop's 52px tile) */
-.un span{--fs:9.5px;position:absolute;inset:auto 0 0;padding:10px 3px 3px;font-size:var(--fs);font-size:clamp(8px,calc((100cqi - 6px) / (var(--w,1) * .6)),var(--fs));font-weight:650;color:#fff;text-align:center;line-height:1.15;background:linear-gradient(transparent,rgba(0,0,0,.8));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal;overflow:hidden;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;border-radius:0 0 10px 10px}
-.un:hover{transform:translateY(-1px)}
-.pool .un.in{opacity:.32}
-.pool .un.in::after{content:"";position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 0 2px var(--fg)}
-.un.slot span{--fs:9px}
+.un span {
+  --fs: 9.5px;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 10px 3px 3px;
+  font-size: var(--fs);
+  font-size: clamp(8px, calc((100cqi - 6px) / (var(--w, 1) * 0.6)), var(--fs));
+  font-weight: 650;
+  color: #fff;
+  text-align: center;
+  line-height: 1.15;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  white-space: normal;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  border-radius: 0 0 10px 10px;
+}
+.un:hover {
+  transform: translateY(-1px);
+}
+.pool .un.in {
+  opacity: 0.32;
+}
+.pool .un.in::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--fg);
+}
+.un.slot span {
+  --fs: 9px;
+}
 /* one column below 861px: the traits fill rows of columns, and on a tablet the board is one row of
    10 slots (5x2 would make 140px slots there and push the unit pool below the fold) */
-@media (max-width:860px){
-  .tfb{grid-template-columns:1fr}
-  .trs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 6px}
-  .trs>:not(.tr){grid-column:1/-1}
-  .tr .tx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pool{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}
+@media (max-width: 860px) {
+  .tfb {
+    grid-template-columns: 1fr;
+  }
+  .trs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 4px 6px;
+  }
+  .trs > :not(.tr) {
+    grid-column: 1 / -1;
+  }
+  .tr .tx span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pool {
+    grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  }
 }
-@media (min-width:641px) and (max-width:860px){.tteam{grid-template-columns:repeat(10,minmax(0,1fr))}}
-@media (max-width:640px){
-  .trs{grid-template-columns:1fr 1fr}
-  .un span{--fs:9px}
+@media (min-width: 641px) and (max-width: 860px) {
+  .tteam {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .trs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .un span {
+    --fs: 9px;
+  }
 }
 /* the narrowest phones: "All •1 … •5" ran 8-35px past the card (the last cost hidden under its edge,
    "Wszystkie" worst), so the cost tabs span the card's width and share it, with less side padding */
-@media (max-width:359px){
-  .vwr-tftplan .vt{flex:1 1 100%;min-width:0}
-  .vwr-tftplan .vt .tabs{display:flex;width:100%}
-  .vwr-tftplan .vt .tabs button{flex:1 0 auto;justify-content:center;padding-inline:5px}
-  .vwr-tftplan .cdot{margin-right:4px}
+@media (max-width: 359px) {
+  .vwr-tftplan .vt {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .vwr-tftplan .vt .tabs {
+    display: flex;
+    width: 100%;
+  }
+  .vwr-tftplan .vt .tabs button {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding-inline: 5px;
+  }
+  .vwr-tftplan .cdot {
+    margin-right: 4px;
+  }
 }
-@media (prefers-reduced-motion:reduce){.un{transition:none}}
+@media (prefers-reduced-motion: reduce) {
+  .un {
+    transition: none;
+  }
+}

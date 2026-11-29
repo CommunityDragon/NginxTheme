@@ -1,68 +1,287 @@
 /* ==== hero: art fades into the page, content overlaps its bottom ==== */
-.hero{position:relative;height:300px}
-.hero-bg{position:absolute;inset:0;overflow:hidden}
-.hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 57%;display:block}
-.hero-bg img:not([src]){display:none}
+.hero {
+  position: relative;
+  height: 300px;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.hero-bg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 57%;
+  display: block;
+}
+.hero-bg img:not([src]) {
+  display: none;
+}
 /* the art fades in once it has arrived: CD.h adds .ok on load, or at once when it is cached. Without
    JS (no html.js) nothing hides it; the home art's own heroIn entrance waits for .ok instead */
-html.js #heroImg:not(.ok){opacity:0}
-html.js .hero:not(.hd)>.hero-row{visibility:hidden}
-html.js .hero.home #heroImg:not(.ok){animation:none}
-@media (prefers-reduced-motion:no-preference){:where(html.js) #heroImg{transition:opacity .35s ease-out}:where(html.js .hero.home) #heroImg{transition:none}}
-.hero-bg::before{content:"";position:absolute;inset:0 0 auto;height:110px;background:linear-gradient(rgba(0,0,0,.5),transparent);z-index:1}
-.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 0%,color-mix(in srgb,var(--bg) 40%,transparent) 40%,color-mix(in srgb,var(--bg) 90%,transparent) 76%,var(--bg) 100%)}
-.hero-row{position:relative;z-index:2;height:100%;display:flex;align-items:flex-end;gap:24px;padding-bottom:102px}
-.brand{display:flex;align-items:center;gap:16px}
-.brand img{width:70px;height:auto}
-.brand .w{display:none}
-.dark .brand .w{display:block}
-.dark .brand .c{display:none}
-.brand .ht{margin:0;font-size:30px;line-height:1.06;font-weight:800;letter-spacing:-.035em}
+html.js #heroImg:not(.ok) {
+  opacity: 0;
+}
+html.js .hero:not(.hd) > .hero-row {
+  visibility: hidden;
+}
+html.js .hero.home #heroImg:not(.ok) {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(html.js) #heroImg {
+    transition: opacity 0.35s ease-out;
+  }
+  :where(html.js .hero.home) #heroImg {
+    transition: none;
+  }
+}
+.hero-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 110px;
+  background: linear-gradient(rgba(0, 0, 0, 0.5), transparent);
+  z-index: 1;
+}
+.hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--bg) 40%, transparent) 40%,
+    color-mix(in srgb, var(--bg) 90%, transparent) 76%,
+    var(--bg) 100%
+  );
+}
+.hero-row {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  padding-bottom: 102px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.brand img {
+  width: 70px;
+  height: auto;
+}
+.brand .w {
+  display: none;
+}
+.dark .brand .w {
+  display: block;
+}
+.dark .brand .c {
+  display: none;
+}
+.brand .ht {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.06;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
 /* hero.headline is one key with a line break ("\n"): translators place the break, the <br> is English's */
-#heroH1>[data-i]{white-space:pre-line}
-.brand p{margin:6px 0 0;color:var(--muted);font-size:14px;font-weight:500;text-wrap:pretty}
-.brand p:empty{display:none}
-.search{margin-left:auto;width:min(560px,46%);height:50px;display:flex;align-items:center;gap:12px;padding:0 10px 0 16px;border-radius:14px;color:var(--muted);font-size:14.5px;text-align:left;white-space:nowrap;overflow:hidden}
-.search.lg:hover{background:var(--lg-h)}
-.search kbd{margin-left:auto}
+#heroH1 > [data-i] {
+  white-space: pre-line;
+}
+.brand p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+.brand p:empty {
+  display: none;
+}
+.search {
+  margin-left: auto;
+  width: min(560px, 46%);
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px 0 16px;
+  border-radius: 14px;
+  color: var(--muted);
+  font-size: 14.5px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.search.lg:hover {
+  background: var(--lg-h);
+}
+.search kbd {
+  margin-left: auto;
+}
 /* a long placeholder (ru "Поиск файлов LoL, например ahri.bin" on a 320 phone) overflowed the button: the magnifier slid out past
    its left edge and the text ran into the right one. The icon now keeps its size and the label ends in an ellipsis */
-.search>svg{flex:none}.search>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.filter kbd{margin-left:6px}
-html:not(.pt-dir) .fk{display:none}
-@media (hover:none){kbd.kk,kbd.fk{display:none}}
-.hero.home{height:580px}
-.hero.home:not(.gart) .hero-bg::before{display:none}
-.hero.home .hero-bg img{left:auto;width:min(1240px,76%);object-position:60% 45%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%);animation:heroIn 1.4s cubic-bezier(.2,.7,.2,1) both}
-@keyframes heroIn{
-  from{opacity:0;transform:scale(1.035)}
+.search > svg {
+  flex: none;
+}
+.search > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.filter kbd {
+  margin-left: 6px;
+}
+html:not(.pt-dir) .fk {
+  display: none;
+}
+@media (hover: none) {
+  kbd.kk,
+  kbd.fk {
+    display: none;
+  }
+}
+.hero.home {
+  height: 580px;
+}
+.hero.home:not(.gart) .hero-bg::before {
+  display: none;
+}
+.hero.home .hero-bg img {
+  left: auto;
+  width: min(1240px, 76%);
+  object-position: 60% 45%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%);
+  mask-image: linear-gradient(90deg, transparent, #000 38%);
+  animation: heroIn 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes heroIn {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+  }
 }
 /* Heimerdinger framed as on raw: the art runs 40px under the content, and is fully faded by the hero's end */
-.hero.home:not(.gart) .hero-bg{bottom:-40px}
-.hero.home .hero-bg::after{background:linear-gradient(to bottom,transparent 50%,var(--bg) calc(100% - 40px))}
-.hero.home .hero-row{max-width:1236px;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:0;padding-bottom:92px}
-.hero.home .brand img{display:none}
-.hero.home .brand .ht{font-size:66px;line-height:.97;letter-spacing:-.05em;text-shadow:0 2px 24px color-mix(in srgb,var(--bg) 60%,transparent)}
-.hero.home .brand p{margin-top:16px;font-size:16.5px;max-width:42ch;line-height:1.5}
-.hero.home .search{margin:32px 0 0;width:min(600px,100%);height:54px;font-size:15px}
-@media (prefers-reduced-motion: reduce){
-  .hero.home .hero-bg img{animation:none}
+.hero.home:not(.gart) .hero-bg {
+  bottom: -40px;
 }
-.sbtns{display:flex;gap:8px}
-.hero.soon .search{display:none}
-.hero.soon .brand p{max-width:46ch}
+.hero.home .hero-bg::after {
+  background: linear-gradient(to bottom, transparent 50%, var(--bg) calc(100% - 40px));
+}
+.hero.home .hero-row {
+  max-width: 1236px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0;
+  padding-bottom: 92px;
+}
+.hero.home .brand img {
+  display: none;
+}
+.hero.home .brand .ht {
+  font-size: 66px;
+  line-height: 0.97;
+  letter-spacing: -0.05em;
+  text-shadow: 0 2px 24px color-mix(in srgb, var(--bg) 60%, transparent);
+}
+.hero.home .brand p {
+  margin-top: 16px;
+  font-size: 16.5px;
+  max-width: 42ch;
+  line-height: 1.5;
+}
+.hero.home .search {
+  margin: 32px 0 0;
+  width: min(600px, 100%);
+  height: 54px;
+  font-size: 15px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero.home .hero-bg img {
+    animation: none;
+  }
+}
+.sbtns {
+  display: flex;
+  gap: 8px;
+}
+.hero.soon .search {
+  display: none;
+}
+.hero.soon .brand p {
+  max-width: 46ch;
+}
 /* other games: their own art */
-.hero.gart .hero-bg::before{height:140px;background:linear-gradient(color-mix(in srgb,var(--bg) 70%,transparent),transparent)}
-.hero.gart .hero-bg img{inset:0;width:100%;max-width:none;height:100%;object-fit:cover;object-position:var(--ap,50% 40%);-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.6) 32%,#000 62%);mask-image:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.6) 32%,#000 62%)}
-.hero.gart.home .hero-bg::after{background: linear-gradient(to bottom,transparent 50%,var(--bg)),linear-gradient(90deg,color-mix(in srgb,var(--bg) 60%,transparent),color-mix(in srgb,var(--bg) 30%,transparent) 45%,transparent 70%)}
+.hero.gart .hero-bg::before {
+  height: 140px;
+  background: linear-gradient(color-mix(in srgb, var(--bg) 70%, transparent), transparent);
+}
+.hero.gart .hero-bg img {
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--ap, 50% 40%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.6) 32%, #000 62%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.6) 32%, #000 62%);
+}
+.hero.gart.home .hero-bg::after {
+  background:
+    linear-gradient(to bottom, transparent 50%, var(--bg)),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--bg) 60%, transparent),
+      color-mix(in srgb, var(--bg) 30%, transparent) 45%,
+      transparent 70%
+    );
+}
 
 /* every page fills the viewport; the footer sits below it */
-#main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-#page{flex:1 0 auto}
-.pt-nf #page{display:none}
-.hero.soon{flex:1 0 auto;height:auto;min-height:560px;display:flex;flex-direction:column}
-.hero.soon .hero-row{flex:1;width:100%;height:auto;padding-bottom:clamp(72px,12vh,140px)}
-@media (min-width: 861px){
-  .hero.gart.home.soon .hero-bg::after{background: linear-gradient(to bottom,transparent 58%,var(--bg)),linear-gradient(90deg,color-mix(in srgb,var(--bg) 62%,transparent),color-mix(in srgb,var(--bg) 30%,transparent) 45%,transparent 70%)}
+#main {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
-
+#page {
+  flex: 1 0 auto;
+}
+.pt-nf #page {
+  display: none;
+}
+.hero.soon {
+  flex: 1 0 auto;
+  height: auto;
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+}
+.hero.soon .hero-row {
+  flex: 1;
+  width: 100%;
+  height: auto;
+  padding-bottom: clamp(72px, 12vh, 140px);
+}
+@media (min-width: 861px) {
+  .hero.gart.home.soon .hero-bg::after {
+    background:
+      linear-gradient(to bottom, transparent 58%, var(--bg)),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--bg) 62%, transparent),
+        color-mix(in srgb, var(--bg) 30%, transparent) 45%,
+        transparent 70%
+      );
+  }
+}

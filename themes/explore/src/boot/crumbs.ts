@@ -22,9 +22,7 @@ export const crumbs = () => {
     nav.classList.toggle("ng", k > m + 1);
     k = Math.min(k, m);
     let href = "/";
-    let html = n
-      ? ""
-      : `<span class="seg cur">${esc(t("list.root", "All patches"))}</span>`;
+    let html = n ? "" : `<span class="seg cur">${esc(t("list.root", "All patches"))}</span>`;
     seg.forEach((s, i) => {
       href += `${encodeURIComponent(s)}/`;
       const last = i === n - 1 && !bin;
@@ -37,9 +35,7 @@ export const crumbs = () => {
         html += '<span class="sep">/</span>';
       }
       if (i === (r0 ? 1 : 0) && CH.test(s)) {
-        const v = (JSON.parse(get("cd.ver") || "{}") as Record<string, string>)[
-          vk(s)
-        ];
+        const v = (JSON.parse(get("cd.ver") || "{}") as Record<string, string>)[vk(s)];
         // a channel's version arrives after a first visit: its slot is held (a skeleton) and fades in
         html += `<button class="patch${last ? " cur" : ""}" popovertarget="patchpop" aria-haspopup="true">${esc(s)}${v || s === "latest" || __CHAN__(vk(s)) ? `<span class="v${v && fresh ? " in" : ""}">${esc(v || "")}</span>` : ""}<svg class="i sm"><use href="#i-down"/></svg></button>`;
       } else
@@ -48,8 +44,7 @@ export const crumbs = () => {
           : `<a class="seg" href="${href}">${esc(s)}</a>`;
     });
     // the BIN viewer is a file inside the folder: one more crumb
-    if (bin)
-      html += `<span class="sep">/</span><span class="seg cur">${esc(bin)}</span>`;
+    if (bin) html += `<span class="sep">/</span><span class="seg cur">${esc(bin)}</span>`;
     nav.innerHTML = html;
   };
   const cut = () => {

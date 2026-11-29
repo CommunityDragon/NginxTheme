@@ -8,8 +8,7 @@ let lines = raw.toString("latin1").split("\n").filter(Boolean);
 if (process.argv[3]) lines = lines.slice(0, +process.argv[3]);
 const buf = Buffer.from(`${lines.join("\n")}\n`, "latin1");
 const idx = new Index();
-for (let i = 0; i < buf.length; i += 65536)
-  idx.push(buf.subarray(i, i + 65536));
+for (let i = 0; i < buf.length; i += 65536) idx.push(buf.subarray(i, i + 65536));
 idx.finish();
 console.log("files", idx.n, "dirs", idx.nd, "sorted", idx.sorted);
 
@@ -98,11 +97,7 @@ for (const prefix of [
       (h) =>
         h.d ||
         (h.p.startsWith(prefix) &&
-          q
-            .split(/\s+/)
-            .every(
-              (w) => w.includes("*") || h.p.slice(prefix.length).includes(w),
-            )),
+          q.split(/\s+/).every((w) => w.includes("*") || h.p.slice(prefix.length).includes(w))),
     );
     // early termination must give exactly the exhaustive top-K
     idx.exhaustive = true;
@@ -117,17 +112,7 @@ for (const prefix of [
     }
     if (got !== want || !okTop) {
       bad++;
-      console.log(
-        "MISMATCH",
-        JSON.stringify(prefix),
-        q,
-        "got",
-        got,
-        "want",
-        want,
-        "top ok",
-        okTop,
-      );
+      console.log("MISMATCH", JSON.stringify(prefix), q, "got", got, "want", want, "top ok", okTop);
     }
   }
 }
@@ -155,14 +140,7 @@ console.log(
   const sv = idx.save();
   const buf2 = await new Blob(sv.parts).arrayBuffer();
   const back = Index.load(sv.meta, buf2);
-  for (const q of [
-    "ahri",
-    "champions/ahri",
-    "*.ogg",
-    "skin15 png",
-    ".png",
-    "x",
-  ]) {
+  for (const q of ["ahri", "champions/ahri", "*.ogg", "skin15 png", ".png", "x"]) {
     const a = JSON.stringify(run(q, 0).items);
     const g = back.search(q, 0);
     let r;

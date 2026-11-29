@@ -31,9 +31,7 @@ export const date = (ts: number, l: string, o?: DO) =>
     .toLocaleDateString(
       loc(l),
       o ||
-        (new Date(ts).getFullYear() === new Date().getFullYear()
-          ? S
-          : { ...S, year: "numeric" }),
+        (new Date(ts).getFullYear() === new Date().getFullYear() ? S : { ...S, year: "numeric" }),
     )
     .replace(/\bSept\b(?!\.)/, "Sep");
 export const clock = (ts: number, l: string) =>
@@ -74,6 +72,4 @@ export const span = (n: number, l: string) =>
 export const part = (n: number, u: string, l: string) =>
   unit(u, l, "narrow")
     .formatToParts(n)
-    .map((x, i) =>
-      x.type === "unit" ? <small key={i}>{x.value}</small> : x.value,
-    );
+    .map((x, i) => (x.type === "unit" ? <small key={i}>{x.value}</small> : x.value));

@@ -11,22 +11,23 @@
 // 5. showing the page (page/startup/reveal.ts), once everything visible at first has been made;
 // 6. loading the search (page/search-fields/load-search.ts), the folder's search metadata (seo.ts)
 //    and the ads (ads.ts), which can all come after the page shows.
-import { armRevealFallback } from './startup/ready-fallback.ts'
-import { initNav } from './nav/nav.ts'
-import { initListing } from './listing/listing.ts'
-import { initSearchFields } from './search-fields/search-fields.ts'
-import { reveal } from './startup/reveal.ts'
-import { loadSearchWhenIdle } from './search-fields/load-search.ts'
-import { initSeo } from './seo.ts'
-import { initAds } from './ads.ts'
 
-armRevealFallback()
-initNav()
+import { initAds } from "./ads.ts";
+import { initListing } from "./listing/listing.ts";
+import { initNav } from "./nav/nav.ts";
+import { loadSearchWhenIdle } from "./search-fields/load-search.ts";
+import { initSearchFields } from "./search-fields/search-fields.ts";
+import { initSeo } from "./seo.ts";
+import { armRevealFallback } from "./startup/ready-fallback.ts";
+import { reveal } from "./startup/reveal.ts";
+
+armRevealFallback();
+initNav();
 // table: the listing's table (null when the page has none); count: the rows in this folder (not
 // the parent link).
-const { table, count } = initListing()
-const searchContext = initSearchFields()
-reveal()
-loadSearchWhenIdle(searchContext, table)
-initSeo(count)
-initAds()
+const { table, count } = initListing();
+const searchContext = initSearchFields();
+reveal();
+loadSearchWhenIdle(searchContext, table);
+initSeo(count);
+initAds();

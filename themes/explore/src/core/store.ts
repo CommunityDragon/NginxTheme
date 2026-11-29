@@ -32,7 +32,5 @@ const req = <T>(
   );
 
 export const idbGet = <T>(k: string) => req<T>("readonly", (s) => s.get(k));
-export const idbSet = (k: string, v: unknown) =>
-  req<IDBValidKey>("readwrite", (s) => s.put(v, k));
-export const idbDel = (k: string) =>
-  req<undefined>("readwrite", (s) => s.delete(k));
+export const idbSet = (k: string, v: unknown) => req<IDBValidKey>("readwrite", (s) => s.put(v, k));
+export const idbDel = (k: string) => req<undefined>("readwrite", (s) => s.delete(k));

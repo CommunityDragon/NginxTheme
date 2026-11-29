@@ -3,12 +3,12 @@
 
 interface Window {
   /** Set by page/search-fields/load-search.ts so the phone menu can open the search dialog. */
-  openRawSearch?: () => void
+  openRawSearch?: () => void;
 }
 
 interface Navigator {
   /** iOS Safari: true when the page runs as a home-screen app. */
-  standalone?: boolean
+  standalone?: boolean;
 }
 
 interface Element {
@@ -16,5 +16,5 @@ interface Element {
    * The DOM turns any value into a string, so aria-pressed and the like can take a boolean as it
    * is ("true" / "false").
    */
-  setAttribute(qualifiedName: string, value: string | boolean): void
+  setAttribute(qualifiedName: string, value: string | boolean): void;
 }

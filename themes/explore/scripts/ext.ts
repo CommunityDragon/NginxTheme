@@ -27,13 +27,7 @@ const TOP = new Set([
   "required",
   "contributes",
 ]);
-const CONTRIB = new Set([
-  "reserve",
-  "commands",
-  "settings",
-  "fileActions",
-  "game",
-]);
+const CONTRIB = new Set(["reserve", "commands", "settings", "fileActions", "game"]);
 /** trigger kinds in core's table (host.ts); +8: prefetch only */
 const KIND = { now: 0, idle: 1, press: 2, hover: 3, focus: 4 } as const;
 
@@ -58,27 +52,19 @@ export async function readManifests(src: string): Promise<Manifests> {
     // a leading digit too: the folder of a game is its root segment (/2xko/)
     if (!/^[a-z0-9][a-z0-9-]*$/.test(id))
       throw new Error(`${where}: the folder name is the id: a-z, 0-9 and -`);
-    const { code } = await transformWithEsbuild(
-      readFileSync(file, "utf8"),
-      file,
-      { loader: "ts", format: "esm" },
-    );
+    const { code } = await transformWithEsbuild(readFileSync(file, "utf8"), file, {
+      loader: "ts",
+      format: "esm",
+    });
     if (/^\s*import\s/m.test(code))
-      throw new Error(
-        `${where}: a manifest is data; only \`import type\` is allowed`,
-      );
-    const m = (
-      await import(
-        `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`
-      )
-    ).default as Manifest;
+      throw new Error(`${where}: a manifest is data; only \`import type\` is allowed`);
+    const m = (await import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`))
+      .default as Manifest;
     check(where, m);
     // a game is data only (contributes.game); every other extension has code
     const hasCode = !!extIndex(dir, id);
-    if (!m.contributes?.game && !hasCode)
-      throw new Error(`${where}: no index.ts(x) next to it`);
-    if (m.contributes?.game && hasCode)
-      throw new Error(`${where}: a game has no index.ts(x)`);
+    if (!m.contributes?.game && !hasCode) throw new Error(`${where}: no index.ts(x) next to it`);
+    if (m.contributes?.game && hasCode) throw new Error(`${where}: a game has no index.ts(x)`);
     out.set(id, m);
   }
   return out;
@@ -94,14 +80,11 @@ function check(where: string, m: Manifest) {
   if (typeof m.description !== "string") bad("description: a string");
   if (!Array.isArray(m.activate)) bad("activate: a list of conditions");
   for (const c of [...m.activate, ...(m.prefetch || [])]) {
-    for (const k of Object.keys(c))
-      if (!KEYS.has(k)) bad(`unknown condition field ${k}`);
+    for (const k of Object.keys(c)) if (!KEYS.has(k)) bad(`unknown condition field ${k}`);
     const n = ["press", "hover", "focus", "hook"].filter((k) => k in c).length;
-    if (n > 1)
-      bad("a condition has one interaction (press, hover, focus, hook)");
+    if (n > 1) bad("a condition has one interaction (press, hover, focus, hook)");
     if (c.run && !c.press) bad("run needs press");
-    if (c.hook && STATE.some((k) => k in c))
-      bad("a hook condition takes no page state");
+    if (c.hook && STATE.some((k) => k in c)) bad("a hook condition takes no page state");
   }
   for (const k of Object.keys(m.contributes || {}))
     if (!CONTRIB.has(k)) bad(`unknown contribution ${k}`);
@@ -141,22 +124,15 @@ function checkGame(bad: (msg: string) => never, m: Manifest) {
     g.channels.some((c) => !/^[a-z]+$/.test(c))
   )
     at("channels", 'a list of channel folders, "latest" first');
-  if (g.home !== false && typeof g.home?.order !== "number")
-    at("home", "{order} or false");
+  if (g.home !== false && typeof g.home?.order !== "number") at("home", "{order} or false");
   const lh = g.landHeight;
   if (
     !lh ||
     typeof lh.base !== "number" ||
-    Object.entries(lh).some(
-      ([k, v]) => (k !== "base" && !/^\d+$/.test(k)) || !(v > 0),
-    )
+    Object.entries(lh).some(([k, v]) => (k !== "base" && !/^\d+$/.test(k)) || !(v > 0))
   )
     at("landHeight", "{base: px, <max-width>: px, ...}");
-  if (
-    !g.version?.url ||
-    !Array.isArray(g.version.read) ||
-    !g.version.read.length
-  )
+  if (!g.version?.url || !Array.isArray(g.version.read) || !g.version.read.length)
     at("version", "{url, read: [{field, regex?}, ...]}");
   for (const r of g.version.read) if (r.regex) new RegExp(r.regex);
   for (const v of g.views || []) {
@@ -170,8 +146,7 @@ function checkGame(bad: (msg: string) => never, m: Manifest) {
     if (i && l.some(([p]) => p.includes("{set}")))
       at("popular", "only the first group may use {set}");
   });
-  if (g.art && typeof g.art.position !== "string")
-    at("art", "{position, phone?}");
+  if (g.art && typeof g.art.position !== "string") at("art", "{position, phone?}");
 }
 
 const S = JSON.stringify;
@@ -201,11 +176,7 @@ function row(id: string, c: Condition, prefetch: boolean) {
 
 /** virtual:cd-ext. `dir`: extDir(); `fail`: English load-failure messages by extension (en.json
  *  <id>.loadFail) */
-export function coreModule(
-  ms: Manifests,
-  dir: string,
-  fail: Record<string, string>,
-) {
+export function coreModule(ms: Manifests, dir: string, fail: Record<string, string>) {
   const T: string[] = [];
   // each extension's chunk by id, so core needs no path-to-id map (a game has none)
   const L: string[] = [];
@@ -221,9 +192,7 @@ export function coreModule(
       for (const k of c.keys || []) Y.push([k.toLowerCase(), c.id]);
     }
   }
-  const F = Object.fromEntries(
-    Object.entries(fail).filter(([id]) => ms.has(id)),
-  );
+  const F = Object.fromEntries(Object.entries(fail).filter(([id]) => ms.has(id)));
   return `export const T=[${T.join(",")}];export const K=${S(K)};export const Y=${S(Y)};export const F=${S(F)};export const L={${L.join(",")}};`;
 }
 
@@ -235,12 +204,8 @@ export function metaModule(ms: Manifests) {
       d: m.default !== false,
       q: !!m.required,
       // a game's data is the build's (scripts/games.ts), not the runtime's
-      c: Object.fromEntries(
-        Object.entries(m.contributes || {}).filter(([k]) => k !== "game"),
-      ),
-      h: [...m.activate, ...(m.prefetch || [])]
-        .filter((c) => c.hook)
-        .map((c) => c.hook),
+      c: Object.fromEntries(Object.entries(m.contributes || {}).filter(([k]) => k !== "game")),
+      h: [...m.activate, ...(m.prefetch || [])].filter((c) => c.hook).map((c) => c.hook),
       ...(m.contributes?.game ? { g: 1 } : {}),
     };
   return `export default ${S(o)};`;
@@ -263,8 +228,7 @@ export function bootDefine(ms: Manifests) {
     if (m.default === false) d.push(id);
     if (m.required) q.push(id);
     for (const c of m.contributes?.reserve || []) r[c] = id;
-    for (const c of m.activate)
-      if (typeof c.view === "string" && c.view) v[c.view] = id;
+    for (const c of m.activate) if (typeof c.view === "string" && c.view) v[c.view] = id;
   }
   return S({ d, q, r, v });
 }

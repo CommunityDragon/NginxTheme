@@ -84,10 +84,7 @@ declare module "virtual:cd-ext" {
   /** English load-failure message per extension */
   export const F: Record<string, string>;
   /** extension -> import() of its chunk (a game has none) */
-  export const L: Record<
-    string,
-    () => Promise<import("./core/ext/api").Module>
-  >;
+  export const L: Record<string, () => Promise<import("./core/ext/api").Module>>;
 }
 declare module "virtual:cd-ext-meta" {
   const meta: Record<

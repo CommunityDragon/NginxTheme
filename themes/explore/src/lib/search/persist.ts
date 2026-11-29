@@ -92,11 +92,7 @@ export function save(ix: Index): Saved {
 
 /** inverse of save(): fills the fresh Index x; `buf` is the concatenation of save().parts. File names are decoded
  *  lazily per piece (or ahead of time by warm()), so this takes a few ms. */
-export function restore(
-  x: Index,
-  meta: Saved["meta"],
-  buf: ArrayBuffer,
-): Index {
+export function restore(x: Index, meta: Saved["meta"], buf: ArrayBuffer): Index {
   let at = 0;
   let i = 0;
   const L = meta.lens;
@@ -153,8 +149,7 @@ export function restore(
   const dd = x.dirDepth;
   for (let f = 0; f < x.n; f++) {
     const b = f >> x.p.bs;
-    const v =
-      Math.min(dd[fd[f]], 31) * 256 + Math.min(no[f + 1] - no[f] - 1, 255);
+    const v = Math.min(dd[fd[f]], 31) * 256 + Math.min(no[f + 1] - no[f] - 1, 255);
     if (v >> 8 > x.bmin[b] >> 8 && v < b2[b]) b2[b] = v;
   }
   x.bmin2 = b2;

@@ -70,14 +70,7 @@ if (has("edge") && no && vv) {
       // the scroll's step once the one before went the same way; a first one of 3px a frame or
       // more leads by 1px only, all a lead may cost when the finger turns right after it
       c = cl(
-        up +
-          (n < 4
-            ? dy * pd > 0
-              ? dy / n
-              : Math.abs(dy) >= 3 * n
-                ? Math.sign(dy)
-                : 0
-            : 0),
+        up + (n < 4 ? (dy * pd > 0 ? dy / n : Math.abs(dy) >= 3 * n ? Math.sign(dy) : 0) : 0),
         0,
         g,
       );
@@ -85,9 +78,7 @@ if (has("edge") && no && vv) {
       up = 0;
       if (!q && e < G - 1) keep(Math.max(e, 0));
     }
-    c = q
-      ? 0
-      : cl(Math.round((c + e) * devicePixelRatio) / devicePixelRatio, 0, G);
+    c = q ? 0 : cl(Math.round((c + e) * devicePixelRatio) / devicePixelRatio, 0, G);
     run = dy || g !== pg ? 3 : run && run - 1;
     py = y;
     pg = g;

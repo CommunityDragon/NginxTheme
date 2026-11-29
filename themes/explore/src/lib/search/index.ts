@@ -14,15 +14,7 @@
 //               so testing a term against every block reads a few contiguous columns.
 import { restore, save } from "./persist.ts";
 import { search } from "./query.ts";
-import {
-  BIG,
-  DEFAULT,
-  SBITS,
-  SLEV,
-  STBITS,
-  startHash,
-  stemMix,
-} from "./signature.ts";
+import { BIG, DEFAULT, SBITS, SLEV, STBITS, startHash, stemMix } from "./signature.ts";
 import { CLS, dec, encode, grow8, grow32 } from "./text.ts";
 import type { Params, Result, Saved, Snap, U16, U32 } from "./types.ts";
 
@@ -199,10 +191,7 @@ export class Index {
     const de = sl + 1;
     if (de === e) return; // empty name / directory entry
     let d = this.cur;
-    if (
-      de - s !== this.dirOff[d + 1] - 1 - this.dirOff[d] ||
-      !this.eqDir(d, buf, s, de)
-    )
+    if (de - s !== this.dirOff[d + 1] - 1 - this.dirOff[d] || !this.eqDir(d, buf, s, de))
       d = this.cur = this.dir(buf, s, de);
     const f = this.n;
     // subtree contiguity (== input sorted by path): every ancestor's last file must be f-1
@@ -222,8 +211,7 @@ export class Index {
     }
     const bi = f >> this.p.bs;
     const W = this.W;
-    if (this.sig.length < ((bi >> 5) + 1) * W)
-      this.sig = grow32(this.sig, ((bi >> 5) + 1) * W);
+    if (this.sig.length < ((bi >> 5) + 1) * W) this.sig = grow32(this.sig, ((bi >> 5) + 1) * W);
     if (this.bmin.length <= bi) {
       const r = new Uint16Array(this.bmin.length * 2);
       r.set(this.bmin);
@@ -272,8 +260,7 @@ export class Index {
         pk = (pk << 6) | c;
         this.pendH[ph + k] = startHash(pk, k);
       }
-      if (tri && k > 1)
-        sig[base + BIG + (Math.imul((p2 << 12) | g, 0x9e3779b1) >>> tsh)] |= bm;
+      if (tri && k > 1) sig[base + BIG + (Math.imul((p2 << 12) | g, 0x9e3779b1) >>> tsh)] |= bm;
       p2 = p1;
       p1 = c;
     }
@@ -352,11 +339,7 @@ export class Index {
       h = Math.imul(h ^ b, 16777619);
     }
     for (let d = this.hash.get(h) ?? -1; d >= 0; d = this.chain[d])
-      if (
-        this.dirOff[d + 1] - 1 - this.dirOff[d] === e - s &&
-        this.eqDir(d, buf, s, e)
-      )
-        return d;
+      if (this.dirOff[d + 1] - 1 - this.dirOff[d] === e - s && this.eqDir(d, buf, s, e)) return d;
     let ps = e - 2;
     while (ps >= s && buf[ps] !== 47) ps--;
     const par = ps < s ? 0 : this.dir(buf, s, ps + 1);
@@ -416,16 +399,13 @@ export class Index {
     const nd = this.nd;
     if (!this.done) {
       this.dirStr = dec(this.dirB.subarray(0, this.dirLen));
-      this.dirStrO = this.dirUp
-        ? dec(this.dirBO.subarray(0, this.dirLen))
-        : null;
+      this.dirStrO = this.dirUp ? dec(this.dirBO.subarray(0, this.dirLen)) : null;
       if (this.segParts.length) this.segStr += `${this.segParts.join("\n")}\n`;
       this.segParts = [];
     }
     const se = new Uint32Array(nd);
     for (let d = 0; d < nd; d++) se[d] = d + 1;
-    for (let d = nd - 1; d > 0; d--)
-      if (se[d] > se[this.dirPar[d]]) se[this.dirPar[d]] = se[d];
+    for (let d = nd - 1; d > 0; d--) if (se[d] > se[this.dirPar[d]]) se[this.dirPar[d]] = se[d];
     this.subEnd = se;
     this.dm = new Uint32Array(nd);
     this.dc = new Uint32Array(nd);
@@ -562,11 +542,7 @@ export class Index {
   // ---------------------------------------------------------------- query (./query.ts)
   /** run a query; a generator so the worker can slice it and drop it when stale.
    *  During the scan it yields functions that snapshot the current top hits. */
-  search(
-    q: string,
-    scopeDir = 0,
-    limit = 50,
-  ): Generator<Snap | undefined, Result, void> {
+  search(q: string, scopeDir = 0, limit = 50): Generator<Snap | undefined, Result, void> {
     return search(this, q, scopeDir, limit);
   }
 }

@@ -24,9 +24,7 @@ export function useResults(
   const { q, scope, sc, prefix, limit } = ask;
   const [st, setSt] = useState<State | null>(() => stateOf(o.patch));
   const [res, setRes] = useState<Res | null>(() =>
-    session.res && session.res.q === session.q && session.res.sc === sc
-      ? session.res
-      : null,
+    session.res && session.res.q === session.q && session.res.sc === sc ? session.res : null,
   );
   const qid = useRef(0);
   const sent = useRef<Sent>({ q: "", sc: "", limit: 0 });

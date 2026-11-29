@@ -1,31 +1,162 @@
 /* ranked emblem view: the mock's stage and tier ladder, capped so it stays a preview */
-.emw{max-width:560px}
-.ems{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/11;background:radial-gradient(60% 60% at 50% 45%,color-mix(in srgb,var(--g) 22%,transparent),transparent 70%),#070707;box-shadow:var(--edge);display:grid;place-items:center}
-.ems video,.ems img{position:absolute;inset:0;margin:auto;object-fit:contain;display:block}
-.ems img{width:100%;height:100%;transform:translateY(6%) scale(1.85)}
-.ems video{height:128%;width:auto;top:0;mix-blend-mode:screen;opacity:.95;transform:translateY(4%)}
-.emt{position:absolute;z-index:1;left:12px;top:10px;color:#fff;font-weight:700;font-size:15px;letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.6)}
-.emt small{display:block;font-weight:500;font-size:11.5px;color:rgba(255,255,255,.6)}
-.emlad{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:8px}
-.emlad button{padding:4px 0;border-radius:8px;opacity:.5;transition:opacity .15s}
-.emlad button:hover{opacity:.85;background:var(--hover)}
-.emlad button.on{opacity:1;background:var(--hover-2)}
-.emlad img{width:100%;max-width:26px;aspect-ratio:1;object-fit:contain;display:block;margin:0 auto}
-.emw .lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.emlad span{display:none}
+.emw {
+  max-width: 560px;
+}
+.ems {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 16 / 11;
+  background:
+    radial-gradient(
+      60% 60% at 50% 45%,
+      color-mix(in srgb, var(--g) 22%, transparent),
+      transparent 70%
+    ),
+    #070707;
+  box-shadow: var(--edge);
+  display: grid;
+  place-items: center;
+}
+.ems video,
+.ems img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  object-fit: contain;
+  display: block;
+}
+.ems img {
+  width: 100%;
+  height: 100%;
+  transform: translateY(6%) scale(1.85);
+}
+.ems video {
+  height: 128%;
+  width: auto;
+  top: 0;
+  mix-blend-mode: screen;
+  opacity: 0.95;
+  transform: translateY(4%);
+}
+.emt {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  top: 10px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+.emt small {
+  display: block;
+  font-weight: 500;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.6);
+}
+.emlad {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+  margin-top: 8px;
+}
+.emlad button {
+  padding: 4px 0;
+  border-radius: 8px;
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+.emlad button:hover {
+  opacity: 0.85;
+  background: var(--hover);
+}
+.emlad button.on {
+  opacity: 1;
+  background: var(--hover-2);
+}
+.emlad img {
+  width: 100%;
+  max-width: 26px;
+  aspect-ratio: 1;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+.emw .lk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.emlad span {
+  display: none;
+}
 /* a wide panel: the ladder (with the tier names) and the links beside the stage, instead of half
    the panel empty and the ladder pushed below the fold */
-.emc{container-type:inline-size}
-@container (min-width:760px){
-  .emw{max-width:none;display:grid;grid-template-columns:minmax(0,560px) minmax(200px,1fr);grid-template-rows:auto 1fr;gap:12px 20px;align-items:start}
-  .ems{grid-row:1/3}
+.emc {
+  container-type: inline-size;
+}
+@container (min-width: 760px) {
+  .emw {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 560px) minmax(200px, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 12px 20px;
+    align-items: start;
+  }
+  .ems {
+    grid-row: 1 / 3;
+  }
   /* the ladder reads down each column (Iron … Platinum, then Emerald … Challenger), not across */
-  .emlad{display:block;columns:150px;column-gap:6px;margin-top:0}
-  .emlad button{display:flex;width:100%;break-inside:avoid;margin-bottom:2px;align-items:center;gap:10px;padding:6px 10px;font-size:13px;font-weight:550;text-align:left;opacity:.6}
-  .emlad img{max-width:22px;margin:0}
-  .emlad span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .emw .lk{margin-top:0}
-  .emw .lk .chip{max-width:100%;height:auto;min-height:30px;padding-block:6px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+  .emlad {
+    display: block;
+    columns: 150px;
+    column-gap: 6px;
+    margin-top: 0;
+  }
+  .emlad button {
+    display: flex;
+    width: 100%;
+    break-inside: avoid;
+    margin-bottom: 2px;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 550;
+    text-align: left;
+    opacity: 0.6;
+  }
+  .emlad img {
+    max-width: 22px;
+    margin: 0;
+  }
+  .emlad span {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .emw .lk {
+    margin-top: 0;
+  }
+  .emw .lk .chip {
+    max-width: 100%;
+    height: auto;
+    min-height: 30px;
+    padding-block: 6px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 /* touch: 40px tier buttons */
-@media (pointer:coarse){.emlad button{padding-block:7px}}
+@media (pointer: coarse) {
+  .emlad button {
+    padding-block: 7px;
+  }
+}

@@ -1,128 +1,363 @@
 /* ==== mobile:chrome ==== */
-.mb{display:none}
-@media (max-width: 860px){
-  #nav .wrap{gap:2px}
-  #nav .wrap > *{flex:none}
-  #nav .grow{flex:1}
-  .gnav{gap:0}
-  #nav .logo{width:40px;height:40px;justify-content:center;margin:0 2px 0 -5px}
-  .gico{height:40px;width:36px}
-  .gico .tip{display:none}
-  .gsel{height:40px}
-  #nav .iconbtn,#nav #projBtn{width:40px;height:40px;padding:0;place-items:center}
-  #nav #projBtn{display:inline-flex!important;justify-content:center;gap:0;font-size:0;order:2;opacity:1}
-  #projBtn .mb{display:block;opacity:1}
-  #projBtn .mb ~ .i{display:none}
+.mb {
+  display: none;
+}
+@media (max-width: 860px) {
+  #nav .wrap {
+    gap: 2px;
+  }
+  #nav .wrap > * {
+    flex: none;
+  }
+  #nav .grow {
+    flex: 1;
+  }
+  .gnav {
+    gap: 0;
+  }
+  #nav .logo {
+    width: 40px;
+    height: 40px;
+    justify-content: center;
+    margin: 0 2px 0 -5px;
+  }
+  .gico {
+    height: 40px;
+    width: 36px;
+  }
+  .gico .tip {
+    display: none;
+  }
+  .gsel {
+    height: 40px;
+  }
+  #nav .iconbtn,
+  #nav #projBtn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    place-items: center;
+  }
+  #nav #projBtn {
+    display: inline-flex !important;
+    justify-content: center;
+    gap: 0;
+    font-size: 0;
+    order: 2;
+    opacity: 1;
+  }
+  #projBtn .mb {
+    display: block;
+    opacity: 1;
+  }
+  #projBtn .mb ~ .i {
+    display: none;
+  }
   /* With JS the bar is the same in every state and from the first paint: logo, game, Support us and
      the menu button last. Search, theme and settings live in the menu sheet (navmenu extension), so
      nothing appears, goes or moves on scroll or when the extension loads. */
-  html.js #nav #projBtn{order:4}
-  html.js #nav :is(#themeBtn,#setBtn){display:none}
-  #nav :is(.iconbtn,#projBtn) .i{width:18px;height:18px}
-  #themeBtn,#setBtn,#nav .support{order:3}
-  #nav .support{position:relative}
-  #nav .support::after{content:"";position:absolute;inset:-4px 0}
-  .search kbd{display:none}
-  .hero .btn{height:40px}
+  html.js #nav #projBtn {
+    order: 4;
+  }
+  html.js #nav :is(#themeBtn, #setBtn) {
+    display: none;
+  }
+  #nav :is(.iconbtn, #projBtn) .i {
+    width: 18px;
+    height: 18px;
+  }
+  #themeBtn,
+  #setBtn,
+  #nav .support {
+    order: 3;
+  }
+  #nav .support {
+    position: relative;
+  }
+  #nav .support::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+  .search kbd {
+    display: none;
+  }
+  .hero .btn {
+    height: 40px;
+  }
 }
-@media (max-width: 640px){
-  #themeBtn,.pt-home .gnav{display:none!important}
-  #nav .support{padding:0 12px}
+@media (max-width: 640px) {
+  #themeBtn,
+  .pt-home .gnav {
+    display: none !important;
+  }
+  #nav .support {
+    padding: 0 12px;
+  }
 }
 /* touch: every control in the bar is a 44px+ target, drawn as before. The hit area reaches up and
    down into the bar, and the 40px squares 2px into the gap beside them, never over a neighbour (the
    badges abut: they stay as wide as drawn); .iconbtn's ::after is its tooltip */
-@media (pointer:coarse){
-  #nav :is(.logo,.gico,.gsel,.navlink,.iconbtn,.support){position:relative}
-  #nav :is(.logo,.gico,.gsel,.navlink,.support)::after,#nav .iconbtn::before{content:"";position:absolute;inset:-8px 0}
-  #nav :is(.logo,.navlink)::after,#nav .iconbtn::before{inset-inline:-2px}
+@media (pointer: coarse) {
+  #nav :is(.logo, .gico, .gsel, .navlink, .iconbtn, .support) {
+    position: relative;
+  }
+  #nav :is(.logo, .gico, .gsel, .navlink, .support)::after,
+  #nav .iconbtn::before {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
+  #nav :is(.logo, .navlink)::after,
+  #nav .iconbtn::before {
+    inset-inline: -2px;
+  }
 }
 /* ==== /mobile:chrome ==== */
 /* ==== mobile:browser ==== */
-@media (max-width: 860px){
-  .crumbs{font-size:14px}
-  .crumbs .seg{padding:4px 5px}
-  .pathbar .tbtn{width:36px;height:36px;padding:0;gap:0;justify-content:center;font-size:0}
-  .filter{height:40px}
-  .filter input{font-size:16px}
-  #list tbody tr{height:44px;contain-intrinsic-size:auto 44px}
-  .p-compact #list tbody tr{height:38px}
-  .pv{min-height:120px}
+@media (max-width: 860px) {
+  .crumbs {
+    font-size: 14px;
+  }
+  .crumbs .seg {
+    padding: 4px 5px;
+  }
+  .pathbar .tbtn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    font-size: 0;
+  }
+  .filter {
+    height: 40px;
+  }
+  .filter input {
+    font-size: 16px;
+  }
+  #list tbody tr {
+    height: 44px;
+    contain-intrinsic-size: auto 44px;
+  }
+  .p-compact #list tbody tr {
+    height: 38px;
+  }
+  .pv {
+    min-height: 120px;
+  }
 }
 /* touch: 44px to tap. Controls drawn at 40px or less keep their look and grow a hit area around them */
-@media (pointer:coarse){
-  .crumbs :is(a.seg,.patch){position:relative}
-  .crumbs :is(a.seg,.patch)::after{content:"";position:absolute;inset:-8px -3px}
+@media (pointer: coarse) {
+  .crumbs :is(a.seg, .patch) {
+    position: relative;
+  }
+  .crumbs :is(a.seg, .patch)::after {
+    content: "";
+    position: absolute;
+    inset: -8px -3px;
+  }
   /* the patch as the last crumb clips (CD.c fold): no slop past its sides to read as a cut */
-  .crumbs > .patch:last-child::after{inset-inline:0}
-  .tbtn,.pathbar .tbtn{position:relative;height:40px}
-  .pathbar .tbtn{min-width:40px}
-  :is(.tbtn,#details .iconbtn)::after{content:"";position:absolute;inset:-2px}
-  #details .iconbtn{position:relative;width:40px;height:40px}
-  .notice .btn{height:44px}
-  .filter{height:40px}
-  .toolbar .seg2 button{position:relative;height:34px;min-width:40px}
+  .crumbs > .patch:last-child::after {
+    inset-inline: 0;
+  }
+  .tbtn,
+  .pathbar .tbtn {
+    position: relative;
+    height: 40px;
+  }
+  .pathbar .tbtn {
+    min-width: 40px;
+  }
+  :is(.tbtn, #details .iconbtn)::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+  }
+  #details .iconbtn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+  }
+  .notice .btn {
+    height: 44px;
+  }
+  .filter {
+    height: 40px;
+  }
+  .toolbar .seg2 button {
+    position: relative;
+    height: 34px;
+    min-width: 40px;
+  }
   /* 44px to tap: the view buttons reach into the control's padding; a column head is one target
      (its label, which flips the order once active), the small arrow beside it only shows the order */
-  .toolbar .seg2 button::before{content:"";position:absolute;inset:-5px -1px}
-  .toolbar .seg2 button:first-child::before{left:-4px}
-  .toolbar .seg2 button:last-child::before{right:-4px}
-  #list thead tr{height:44px}
-  #list th{position:relative;min-width:44px}
-  #list th a:first-child::before{content:"";position:absolute;inset:0}
+  .toolbar .seg2 button::before {
+    content: "";
+    position: absolute;
+    inset: -5px -1px;
+  }
+  .toolbar .seg2 button:first-child::before {
+    left: -4px;
+  }
+  .toolbar .seg2 button:last-child::before {
+    right: -4px;
+  }
+  #list thead tr {
+    height: 44px;
+  }
+  #list th {
+    position: relative;
+    min-width: 44px;
+  }
+  #list th a:first-child::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
 }
 /* ==== /mobile:browser ==== */
 /* ==== mobile:landing ==== */
-@media (max-width: 860px){
-  .hero.home .brand .ht{font-size:min(40px,10.2vw);text-wrap:pretty}
-  html:not(.p-noart).pt-game .hero.home{height:548px}
-  html:not(.p-noart).pt-game .hero.home .hero-row{padding-bottom:60px}
-  .fcol a{padding:6px 0}
-  .fcol b{margin-bottom:4px}
-  .fbrand p{max-width:none}
-  .fbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}
-  .fcol{align-items:stretch}
-  .fgames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
-  .fgames b{grid-column:1 / -1}
-  .fgames a{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:9px;align-content:center}
-  .fgames .gi{align-self:center}
-  .fgames a:has(small) .gi{grid-row:span 2}
-  .fgames small{grid-column:2;line-height:1.25}
+@media (max-width: 860px) {
+  .hero.home .brand .ht {
+    font-size: min(40px, 10.2vw);
+    text-wrap: pretty;
+  }
+  html:not(.p-noart).pt-game .hero.home {
+    height: 548px;
+  }
+  html:not(.p-noart).pt-game .hero.home .hero-row {
+    padding-bottom: 60px;
+  }
+  .fcol a {
+    padding: 6px 0;
+  }
+  .fcol b {
+    margin-bottom: 4px;
+  }
+  .fbrand p {
+    max-width: none;
+  }
+  .fbtns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 20px;
+  }
+  .fcol {
+    align-items: stretch;
+  }
+  .fgames {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+  .fgames b {
+    grid-column: 1 / -1;
+  }
+  .fgames a {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    column-gap: 9px;
+    align-content: center;
+  }
+  .fgames .gi {
+    align-self: center;
+  }
+  .fgames a:has(small) .gi {
+    grid-row: span 2;
+  }
+  .fgames small {
+    grid-column: 2;
+    line-height: 1.25;
+  }
 }
-@media (pointer:coarse){
+@media (pointer: coarse) {
   /* No zoom on a phone: iOS zoomed in on a field under 16px and stayed zoomed, so the page scrolled
      sideways under the nav. Pinch and double-tap are off too (the viewport and boot.ts say the same
      to the iPhones that ignore this). */
-  html{touch-action:pan-x pan-y}
-  input,select,textarea{font-size:16px!important}
-  .fcol a{min-height:44px;padding:0}
-  .fcol b{margin-bottom:0}
-  .fbtns :is(.support,.btn){height:44px;padding:0 18px}
+  html {
+    touch-action: pan-x pan-y;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  .fcol a {
+    min-height: 44px;
+    padding: 0;
+  }
+  .fcol b {
+    margin-bottom: 0;
+  }
+  .fbtns :is(.support, .btn) {
+    height: 44px;
+    padding: 0 18px;
+  }
   /* the footer logo (28px) reaches 8px up into the grid's padding and down into its blurb's margin;
      a popover's rows abut, so they are 44px tall themselves */
-  .flogo{position:relative}
-  .flogo::after{content:"";position:absolute;inset:-8px 0}
-  .popv a{min-height:44px}
+  .flogo {
+    position: relative;
+  }
+  .flogo::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
+  .popv a {
+    min-height: 44px;
+  }
 }
 /* not found stays dark in light mode, so does their solid nav, until the light footer
    reaches it (ovf, core) */
-html.pt-nf:not(.dark):not(.p-noart) #nav:not(.ovf){--bg:#000;--fg:#ededed;--muted:#a1a1a1;--surface:#1e1e1e}
-html.pt-nf:not(.dark):not(.p-noart) #nav.solid:not(.ovf) .logo .w{display:block}
-html.pt-nf:not(.dark):not(.p-noart) #nav.solid:not(.ovf) .logo .c{display:none}
-html.pt-nf:not(.dark):not(.p-noart) #nav:not(.ovf) .mini-search{background:var(--surface);box-shadow:none}
+html.pt-nf:not(.dark):not(.p-noart) #nav:not(.ovf) {
+  --bg: #000;
+  --fg: #ededed;
+  --muted: #a1a1a1;
+  --surface: #1e1e1e;
+}
+html.pt-nf:not(.dark):not(.p-noart) #nav.solid:not(.ovf) .logo .w {
+  display: block;
+}
+html.pt-nf:not(.dark):not(.p-noart) #nav.solid:not(.ovf) .logo .c {
+  display: none;
+}
+html.pt-nf:not(.dark):not(.p-noart) #nav:not(.ovf) .mini-search {
+  background: var(--surface);
+  box-shadow: none;
+}
 /* a phone on its side (~390px tall): the landing heroes shrink so heading, blurb and search sit on the
    first screen (the hero ends 76px under its search, 44 on a game landing) */
-@media (orientation:landscape) and (max-height:500px){
-  .hero.home{height:min(580px,100svh + 76px)}
-  .p-noart .hero.home{height:min(440px,100svh + 76px)}
-  html:not(.p-noart).pt-game .hero.home{height:min(548px,100svh + 44px)}
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero.home {
+    height: min(580px, 100svh + 76px);
+  }
+  .p-noart .hero.home {
+    height: min(440px, 100svh + 76px);
+  }
+  html:not(.p-noart).pt-game .hero.home {
+    height: min(548px, 100svh + 44px);
+  }
   /* the 404 hero takes its content's height, not .hero.home's 100svh + 76px
      (which put the 404's buttons under the screen's edge), with room for the bar on top (A2-n8) */
-  .hero.soon,.p-noart .hero.soon{height:auto;min-height:min(560px,100svh)}
-  .hero.soon .hero-row{padding-top:76px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
-  .hero.home .brand .ht{font-size:clamp(28px,9svh,40px)}
-  .hero.home .brand p{margin-top:10px}
-  .hero.home .search{margin-top:20px}
+  .hero.soon,
+  .p-noart .hero.soon {
+    height: auto;
+    min-height: min(560px, 100svh);
+  }
+  .hero.soon .hero-row {
+    padding-top: 76px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+  .hero.home .brand .ht {
+    font-size: clamp(28px, 9svh, 40px);
+  }
+  .hero.home .brand p {
+    margin-top: 10px;
+  }
+  .hero.home .search {
+    margin-top: 20px;
+  }
 }
 /* a phone folder: the hero only carries the site headline, so it shrinks to an art band around the
    search and the files start on the first screen. A champion's name and art (champion view) bring
@@ -131,21 +366,53 @@ html.pt-nf:not(.dark):not(.p-noart) #nav:not(.ovf) .mini-search{background:var(-
    on .hn (the champion kit sets it with a name), not on the headline, so a paint before the hero's
    h1 has been parsed already has the band. A phone on its side (~390px tall, up to 860 wide, where the
    search is still the hero's) gets the band too: the 300px hero filled its whole first screen */
-@media (max-width: 640px),(orientation:landscape) and (max-height:500px) and (max-width:860px){
-  html.pt-dir .hero{transition:height .3s cubic-bezier(.2,.8,.2,1)}
-  html.pt-dir:not(.vw) .hero:not(.hn){height:150px}
-  html.pt-dir:not(.vw) .hero:not(.hn) .hero-row{padding-bottom:14px}
-  html.pt-dir:not(.vw) .hero:not(.hn) .brand{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width: 640px), (orientation: landscape) and (max-height: 500px) and (max-width: 860px) {
+  html.pt-dir .hero {
+    transition: height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  html.pt-dir:not(.vw) .hero:not(.hn) {
+    height: 150px;
+  }
+  html.pt-dir:not(.vw) .hero:not(.hn) .hero-row {
+    padding-bottom: 14px;
+  }
+  html.pt-dir:not(.vw) .hero:not(.hn) .brand {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 /* ==== /mobile:landing ==== */
 /* ==== mobile:views ==== */
-@media (max-width: 860px){
-  .tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
-  .tabs button{flex:none;white-space:nowrap}
+@media (max-width: 860px) {
+  .tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs button {
+    flex: none;
+    white-space: nowrap;
+  }
 }
-@media (max-width: 640px){
-  .card .th{border-radius:12px}
-  .card .cn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere}
-  .tr .tx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width: 640px) {
+  .card .th {
+    border-radius: 12px;
+  }
+  .card .cn {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .tr .tx span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 /* ==== /mobile:views ==== */

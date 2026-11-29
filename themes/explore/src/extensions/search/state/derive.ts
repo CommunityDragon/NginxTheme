@@ -6,12 +6,7 @@ import { dec, urlOf, viewUrl } from "./paths.ts";
 import type { Recent } from "./recent.ts";
 
 /** the rows: results, or recents when the box is empty (nRecentQ of them are searches, the rest files) */
-export function buildRows(
-  patch: string,
-  empty: boolean,
-  recent: Recent,
-  res: Res | null,
-) {
+export function buildRows(patch: string, empty: boolean, recent: Recent, res: Res | null) {
   const rows: Row[] = [];
   if (empty) {
     for (const x of recent.q)
@@ -69,15 +64,7 @@ export const errKey = (st: State | null) =>
         ? "palette.errMissing"
         : "palette.errFailed";
 
-export type Body =
-  | "error"
-  | "list"
-  | "wait"
-  | "none"
-  | "dl"
-  | "hint"
-  | "prep"
-  | null;
+export type Body = "error" | "list" | "wait" | "none" | "dl" | "hint" | "prep" | null;
 
 export interface Facts {
   errK: string;

@@ -22,12 +22,8 @@ let cardTop = Number.NaN;
 const move = () => {
   const s = card?.parentElement;
   if (!s) return;
-  if (Number.isNaN(cardTop))
-    cardTop = Number.parseFloat(getComputedStyle(s).top) || 76;
-  const n = Math.min(
-    76,
-    Math.max(innerHeight - cardH - 16, cardTop + lastY - scrollY),
-  );
+  if (Number.isNaN(cardTop)) cardTop = Number.parseFloat(getComputedStyle(s).top) || 76;
+  const n = Math.min(76, Math.max(innerHeight - cardH - 16, cardTop + lastY - scrollY));
   lastY = scrollY;
   if (n === cardTop) return;
   cardTop = n;
@@ -65,12 +61,7 @@ function Next({ g, l, wait }: { g?: Digest; l: string; wait?: boolean }) {
     model(MAIN, dated(MAIN, g.p), g.pv && patchOf(MAIN, g.pv)),
     ...OTHER.map((k) => {
       const y = g.y?.[k];
-      return model(
-        k,
-        dated(k, y?.h || []),
-        y?.pb && patchOf(k, y.pb[0]),
-        !!y?.u.length,
-      );
+      return model(k, dated(k, y?.h || []), y?.pb && patchOf(k, y.pb[0]), !!y?.u.length);
     }),
   ];
   const rank = (m: M) => m.next || (m.n ? 9e15 : 9e16);

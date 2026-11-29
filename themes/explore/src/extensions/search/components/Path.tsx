@@ -29,8 +29,7 @@ export const nameOf = (n: string | Span) =>
   typeof n === "string" ? n : marked(n.text, n.a, n.b, n.r);
 
 /** a row's folder line */
-export const subOf = (s: string | Span) =>
-  typeof s === "string" ? s : trail(s);
+export const subOf = (s: string | Span) => (typeof s === "string" ? s : trail(s));
 
 /** a folder path text[a, b): when it is too long the middle gives way, the last two folders stay */
 export function trail({ text, a, b, r }: Span) {

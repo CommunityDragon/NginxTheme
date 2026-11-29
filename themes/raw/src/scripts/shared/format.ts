@@ -1,39 +1,39 @@
 // File sizes and modification times: parsing them from nginx's listing, and formatting them for
 // display.
-import { plural } from './text.ts'
+import { plural } from "./text.ts";
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const BYTES_PER_UNIT: Record<string, number> = {
   B: 1,
   KiB: 1024,
   MiB: 1024 ** 2,
   GiB: 1024 ** 3,
   TiB: 1024 ** 4,
-}
+};
 
 /** Parses a size as nginx lists it ("25.9 KiB") into bytes. Anything else (such as "-") gives 0. */
 export const parseSize = (sizeText: string) => {
-  const [amount, unit] = sizeText.split(' ')
+  const [amount, unit] = sizeText.split(" ");
   // Multiplying coerces the number string; NaN (not a size) falls through to 0.
-  return (amount as unknown as number) * (BYTES_PER_UNIT[unit] || 0) || 0
-}
+  return (amount as unknown as number) * (BYTES_PER_UNIT[unit] || 0) || 0;
+};
 
 /**
  * Formats bytes as "25.9 KiB": binary units with one decimal, the way nginx and explore show them.
  */
 export const formatSize = (bytes: number) => {
-  const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB']
-  let unitIndex = 0
+  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
+  let unitIndex = 0;
   while (bytes >= 1024 && unitIndex < 4) {
-    bytes /= 1024
-    unitIndex++
+    bytes /= 1024;
+    unitIndex++;
   }
-  return unitIndex ? `${bytes.toFixed(1)} ${units[unitIndex]}` : `${bytes} B`
-}
+  return unitIndex ? `${bytes.toFixed(1)} ${units[unitIndex]}` : `${bytes} B`;
+};
 
 /** When the page code started (epoch ms). Relative times are measured from this moment. */
-const pageLoadTime = Date.now()
-const thisYear = new Date().getUTCFullYear()
+const pageLoadTime = Date.now();
+const thisYear = new Date().getUTCFullYear();
 
 /** Parses a time as nginx lists it, "2026-Jun-06 04:10" (UTC), into epoch ms. */
 export function parseNginxTime(nginxTime: string) {
@@ -43,12 +43,12 @@ export function parseNginxTime(nginxTime: string) {
     +nginxTime.slice(9, 11), // day
     +nginxTime.slice(12, 14), // hours
     +nginxTime.slice(15, 17), // minutes
-  )
+  );
 }
 
 /** "2026-Jun-06 04:10" (UTC) -> "3 hours ago", "6 Jun" or "6 Jun 2024"; see timeAgo. */
 export function nginxTimeAgo(nginxTime: string) {
-  return timeAgo(parseNginxTime(nginxTime))
+  return timeAgo(parseNginxTime(nginxTime));
 }
 
 /**
@@ -56,15 +56,15 @@ export function nginxTimeAgo(nginxTime: string) {
  * then the date ("6 Jun", with the year when it is not this year).
  */
 export function timeAgo(epochMs: number) {
-  const minutesAgo = (pageLoadTime - epochMs) / 6e4
+  const minutesAgo = (pageLoadTime - epochMs) / 6e4;
   if (minutesAgo >= 0 && minutesAgo < 60)
-    return minutesAgo < 1 ? 'just now' : `${Math.floor(minutesAgo)} min ago`
+    return minutesAgo < 1 ? "just now" : `${Math.floor(minutesAgo)} min ago`;
   if (minutesAgo >= 0 && minutesAgo < 1440)
-    return plural(Math.floor(minutesAgo / 60), 'hour') + ' ago'
+    return plural(Math.floor(minutesAgo / 60), "hour") + " ago";
   if (minutesAgo >= 0 && minutesAgo < 10080)
-    return plural(Math.floor(minutesAgo / 1440), 'day') + ' ago'
+    return plural(Math.floor(minutesAgo / 1440), "day") + " ago";
 
-  const date = new Date(epochMs)
-  const year = date.getUTCFullYear()
-  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}${year === thisYear ? '' : ` ${year}`}`
+  const date = new Date(epochMs);
+  const year = date.getUTCFullYear();
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}${year === thisYear ? "" : ` ${year}`}`;
 }

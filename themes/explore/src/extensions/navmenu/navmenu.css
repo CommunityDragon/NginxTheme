@@ -1,100 +1,441 @@
 /* shared nav menu popup (index.tsx). Timings and motion follow shadcn's navigation-menu: 0.35s
    cubic-bezier(.22,1,.36,1) for size, position and panel slides; scale .9 + fade to open, 150ms out */
-.nmp{position:fixed;z-index:60;transition:left .35s var(--nmz),top .35s var(--nmz);--nmz:cubic-bezier(.22,1,.36,1)}
+.nmp {
+  position: fixed;
+  z-index: 60;
+  transition:
+    left 0.35s var(--nmz),
+    top 0.35s var(--nmz);
+  --nmz: cubic-bezier(0.22, 1, 0.36, 1);
+}
 /* hover bridge over the gap to the trigger */
-.nmp::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
-.nm{position:relative;overflow:hidden;border-radius:16px;color:var(--fg);transition:opacity .35s var(--nmz),transform .35s var(--nmz),width .35s var(--nmz),height .35s var(--nmz)}
-.nm.nms,.nm.nme{opacity:0;transform:scale(.9)}
-.nm.nme{transition-duration:.15s;transition-timing-function:ease}
-.ni,.ni .nm,.ni .popv{transition:none!important}
-.nm .popv{position:absolute;top:0;left:0;width:max-content;max-width:calc(100vw - 16px);max-height:none;overflow:visible;border-radius:0;transition:opacity .35s var(--nmz),transform .35s var(--nmz)}
-.nm .popv.nmi,.nm .popv.nmo{opacity:0;transform:translateX(var(--nx))}
-.nm .popv.nmo{pointer-events:none}
+.nmp::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 10px;
+}
+.nm {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  color: var(--fg);
+  transition:
+    opacity 0.35s var(--nmz),
+    transform 0.35s var(--nmz),
+    width 0.35s var(--nmz),
+    height 0.35s var(--nmz);
+}
+.nm.nms,
+.nm.nme {
+  opacity: 0;
+  transform: scale(0.9);
+}
+.nm.nme {
+  transition-duration: 0.15s;
+  transition-timing-function: ease;
+}
+.ni,
+.ni .nm,
+.ni .popv {
+  transition: none !important;
+}
+.nm .popv {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  max-height: none;
+  overflow: visible;
+  border-radius: 0;
+  transition:
+    opacity 0.35s var(--nmz),
+    transform 0.35s var(--nmz);
+}
+.nm .popv.nmi,
+.nm .popv.nmo {
+  opacity: 0;
+  transform: translateX(var(--nx));
+}
+.nm .popv.nmo {
+  pointer-events: none;
+}
 /* panel layout after shadcn's navbar: no heading, Projects/Links 400px, two columns of 500px from md,
    600px from lg; Games is two columns sized to its items */
-.nm :is(#gpop,#ppop,#lpop):not([hidden]){display:grid;gap:4px}
-.nm :is(#ppop,#lpop){width:400px}
+.nm :is(#gpop, #ppop, #lpop):not([hidden]) {
+  display: grid;
+  gap: 4px;
+}
+.nm :is(#ppop, #lpop) {
+  width: 400px;
+}
 /* descriptions: three lines, enough for the longest translations (de, fr, es, nl) */
-.nm .popv small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-@media (min-width:768px){.nm :is(#gpop,#ppop,#lpop){grid-template-columns:1fr 1fr}.nm :is(#ppop,#lpop){width:500px}}
-@media (min-width:1024px){.nm :is(#ppop,#lpop){width:600px}}
+.nm .popv small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+@media (min-width: 768px) {
+  .nm :is(#gpop, #ppop, #lpop) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .nm :is(#ppop, #lpop) {
+    width: 500px;
+  }
+}
+@media (min-width: 1024px) {
+  .nm :is(#ppop, #lpop) {
+    width: 600px;
+  }
+}
 /* triggers: open state + chevron (aria-expanded is only set once this extension runs) */
-.gsel[aria-expanded=true]{background:rgba(255,255,255,.12)}
-.navlink[aria-expanded=true]{background:rgba(255,255,255,.14);opacity:1}
-#nav.solid [aria-expanded=true]{background:var(--surface)}
-#nav [aria-expanded] > .i:last-child{transition:transform .3s}
-#nav [aria-expanded=true] > .i:last-child{transform:rotate(180deg)}
+.gsel[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.12);
+}
+.navlink[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.14);
+  opacity: 1;
+}
+#nav.solid [aria-expanded="true"] {
+  background: var(--surface);
+}
+#nav [aria-expanded] > .i:last-child {
+  transition: transform 0.3s;
+}
+#nav [aria-expanded="true"] > .i:last-child {
+  transform: rotate(180deg);
+}
 /* phones (after raw): the menu button opens one full-screen sheet under the nav (#mm); its bars
    fold into an X while it is open. The bar itself is laid out by main.css (mobile:chrome) from the
    first paint, so nothing moves when this loads. While open, core keeps the nav blurred (.blur): the
    sheet's rows pass under it like a scrolled page. */
-@media (max-width:860px){
-  #projBtn .mb path{transform-origin:12px 12px;transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .2s}
-  .mo #projBtn .mb path:nth-child(1){transform:rotate(45deg) translateY(6px)}
-  .mo #projBtn .mb path:nth-child(2){opacity:0}
-  .mo #projBtn .mb path:nth-child(3){transform:rotate(-45deg) translateY(-6px)}
+@media (max-width: 860px) {
+  #projBtn .mb path {
+    transform-origin: 12px 12px;
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s;
+  }
+  .mo #projBtn .mb path:nth-child(1) {
+    transform: rotate(45deg) translateY(6px);
+  }
+  .mo #projBtn .mb path:nth-child(2) {
+    opacity: 0;
+  }
+  .mo #projBtn .mb path:nth-child(3) {
+    transform: rotate(-45deg) translateY(-6px);
+  }
   /* Support us is in the sheet: the pill fades out in place, so the X does not move */
-  #nav .support{transition:opacity .2s,visibility 0s}
-  .mo #nav .support{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
-  html.mo{overflow:hidden}
-  #mm{display:block;position:fixed;inset:0;z-index:39;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--fg);opacity:0;transition:opacity .2s}
-  #mm[hidden]{display:none}
-  .mo #mm{opacity:1}
+  #nav .support {
+    transition:
+      opacity 0.2s,
+      visibility 0s;
+  }
+  .mo #nav .support {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.2s,
+      visibility 0s 0.2s;
+  }
+  html.mo {
+    overflow: hidden;
+  }
+  #mm {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--bg);
+    color: var(--fg);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  #mm[hidden] {
+    display: none;
+  }
+  .mo #mm {
+    opacity: 1;
+  }
   /* a hand-off (search, settings) closes it at once, under what opens next */
-  .mmq :is(#mm,#projBtn .mb path,#nav .support){transition:none!important}
-  .mmi{display:flex;flex-direction:column;gap:24px;min-height:100%;padding:72px 14px calc(14px + env(safe-area-inset-bottom))}
-  .mo .mmi>*{animation:mmIn .4s cubic-bezier(.22,1,.36,1) backwards}
-  .mo .mmi>:nth-child(2){animation-delay:.03s}
-  .mo .mmi>:nth-child(3){animation-delay:.06s}
-  .mo .mmi>:nth-child(4){animation-delay:.09s}
-  .mo .mmi>:nth-child(5){animation-delay:.12s}
-  .mo .mmi>:nth-child(n+6){animation-delay:.15s}
-  #mm h3{margin:0 0 8px 4px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+  .mmq :is(#mm, #projBtn .mb path, #nav .support) {
+    transition: none !important;
+  }
+  .mmi {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-height: 100%;
+    padding: 72px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+  .mo .mmi > * {
+    animation: mmIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .mo .mmi > :nth-child(2) {
+    animation-delay: 0.03s;
+  }
+  .mo .mmi > :nth-child(3) {
+    animation-delay: 0.06s;
+  }
+  .mo .mmi > :nth-child(4) {
+    animation-delay: 0.09s;
+  }
+  .mo .mmi > :nth-child(5) {
+    animation-delay: 0.12s;
+  }
+  .mo .mmi > :nth-child(n + 6) {
+    animation-delay: 0.15s;
+  }
+  #mm h3 {
+    margin: 0 0 8px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
   /* descriptions wrap to two lines rather than being cut mid-word on one */
-  #mm small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--muted);font-size:12.5px;font-weight:400;line-height:1.35}
-  #mm .tx{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.3}
+  #mm small {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.35;
+  }
+  #mm .tx {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    line-height: 1.3;
+  }
   /* search: the first row, a field-like button (core opens the palette for any [data-search]) */
-  .msr{display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 14px;border-radius:14px;background:var(--surface);color:var(--muted);font-size:15px;font-weight:450;text-align:left}
-  .msr .i{width:18px;height:18px;flex:none}
-  .msr span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  .msr .scope{color:var(--fg);font-weight:600}
-  .mgm,.mlk,.mpg,.mpn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .mgm>*{display:flex;align-items:center;gap:10px;min-height:73px;padding:10px;border-radius:14px;background:var(--surface);font-weight:600;font-size:14px}
+  .msr {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 50px;
+    padding: 0 14px;
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 450;
+    text-align: left;
+  }
+  .msr .i {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  .msr span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .msr .scope {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .mgm,
+  .mlk,
+  .mpg,
+  .mpn {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .mgm > * {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 73px;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--surface);
+    font-weight: 600;
+    font-size: 14px;
+  }
   /* an odd last tile takes the whole row instead of leaving a hole */
-  :is(.mlk,.mpn)>:last-child:nth-child(odd){grid-column:1/-1}
+  :is(.mlk, .mpn) > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   /* the games count only those shown: one the user turned off is display:none (main.css) */
-  .mgm>:nth-last-child(1 of :not(.x-__game__ [href^="/__game__/"])):nth-child(odd of :not(.x-__game__ [href^="/__game__/"])){grid-column:1/-1}
-  .mgm .gi{width:32px;height:32px}
+  .mgm
+    > :nth-last-child(1 of :not(.x-__game__ [href^="/__game__/"])):nth-child(
+      odd of :not(.x-__game__ [href^="/__game__/"])
+    ) {
+    grid-column: 1 / -1;
+  }
+  .mgm .gi {
+    width: 32px;
+    height: 32px;
+  }
   /* the current game: tinted with its colour (boot's --g), a hairline of it round the tile; a ring in
      the text colour read as keyboard focus, which keeps :focus-visible's accent outline to itself */
-  .mgm .on{background:color-mix(in srgb,var(--g) 13%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--g) 38%,transparent)}
-  .mpj{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:0 -6px}
-  .mpj a{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 6px;border-radius:14px;font-weight:600;font-size:15px}
-  .mpj a.on{background:var(--surface)}
-  .mpj .i{flex:none;width:40px;height:40px;padding:10px;border-radius:12px;background:var(--surface)}
-  .mpj a.on .i{background:var(--hover-2)}
-  :is(.mlk,.mpg,.mpn) :is(a,button),.mset{display:flex;align-items:center;gap:10px;width:100%;min-width:0;height:50px;padding:0 14px;border-radius:14px;background:var(--surface);font-weight:550;font-size:14.5px;text-align:left}
-  :is(.mlk,.mpg,.mpn,.mset) span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  #mm .mlk small{display:none}
-  .mlk .i,.mpg .i,.mpn .i,.mset .i{flex:none;width:18px;height:18px;color:var(--muted)}
-  .mft{display:grid;gap:10px;margin-top:auto}
-  .mth{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:var(--surface)}
-  .mth button{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:10px;font-weight:550;color:var(--muted);transition:background .2s,color .2s}
-  .mth [aria-pressed=true]{background:var(--hover-2);color:var(--fg)}
+  .mgm .on {
+    background: color-mix(in srgb, var(--g) 13%, var(--surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 38%, transparent);
+  }
+  .mpj {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    margin: 0 -6px;
+  }
+  .mpj a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 58px;
+    padding: 8px 6px;
+    border-radius: 14px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .mpj a.on {
+    background: var(--surface);
+  }
+  .mpj .i {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .mpj a.on .i {
+    background: var(--hover-2);
+  }
+  :is(.mlk, .mpg, .mpn) :is(a, button),
+  .mset {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+    padding: 0 14px;
+    border-radius: 14px;
+    background: var(--surface);
+    font-weight: 550;
+    font-size: 14.5px;
+    text-align: left;
+  }
+  :is(.mlk, .mpg, .mpn, .mset) span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  #mm .mlk small {
+    display: none;
+  }
+  .mlk .i,
+  .mpg .i,
+  .mpn .i,
+  .mset .i {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--muted);
+  }
+  .mft {
+    display: grid;
+    gap: 10px;
+    margin-top: auto;
+  }
+  .mth {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .mth button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 42px;
+    border-radius: 10px;
+    font-weight: 550;
+    color: var(--muted);
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  .mth [aria-pressed="true"] {
+    background: var(--hover-2);
+    color: var(--fg);
+  }
   /* 42px drawn, the group's padding counted in: a 50px target */
-  .mth button{position:relative}
-  .mth button::after{content:"";position:absolute;inset:-4px 0}
-  .mft .support{justify-content:center;gap:8px;height:50px;margin:0;border-radius:14px;font-size:15px}
-  .mft .support .i{width:17px;height:17px}
-  :is(.msr,.mpj a,.mlk a,.mpg :is(a,button),.mpn a,.mgm a,.mset):active{background:var(--hover-2)}
+  .mth button {
+    position: relative;
+  }
+  .mth button::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+  .mft .support {
+    justify-content: center;
+    gap: 8px;
+    height: 50px;
+    margin: 0;
+    border-radius: 14px;
+    font-size: 15px;
+  }
+  .mft .support .i {
+    width: 17px;
+    height: 17px;
+  }
+  :is(.msr, .mpj a, .mlk a, .mpg :is(a, button), .mpn a, .mgm a, .mset):active {
+    background: var(--hover-2);
+  }
 }
 /* iPhone Safari 26 (html.edge): the page keeps its native scroll (html overflow stays visible).
    #mm is mounted inside #nx (main.css), above its curtain and under the bar. */
-@media (max-width:47.99rem){
-  html.edge.mo{overflow:visible}
-  html.edge #mm{z-index:1;pointer-events:auto;scrollbar-width:none}
-  html.edge #mm::-webkit-scrollbar{display:none}
-  html.edge .mmi{min-height:calc(100% + 1px)}
+@media (max-width: 47.99rem) {
+  html.edge.mo {
+    overflow: visible;
+  }
+  html.edge #mm {
+    z-index: 1;
+    pointer-events: auto;
+    scrollbar-width: none;
+  }
+  html.edge #mm::-webkit-scrollbar {
+    display: none;
+  }
+  html.edge .mmi {
+    min-height: calc(100% + 1px);
+  }
 }
-@keyframes mmIn{from{opacity:0;transform:translateY(10px)}}
-@media (prefers-reduced-motion:reduce){#mm,#projBtn .mb path,#nav .support{transition:none}.mo .mmi>*{animation:none}}
+@keyframes mmIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mm,
+  #projBtn .mb path,
+  #nav .support {
+    transition: none;
+  }
+  .mo .mmi > * {
+    animation: none;
+  }
+}

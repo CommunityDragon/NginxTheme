@@ -1,35 +1,133 @@
 /* donation notice (live site's NOTICE card, restyled); hidden for 14 days after "Hide" */
-.notice{display:flex;gap:12px;padding:14px 16px;margin:0 0 14px;border-radius:16px;background:var(--panel);box-shadow:var(--edge);container-type:inline-size}
-.notice > .i{width:18px;height:18px;margin-top:1px;color:#e11d48}
-.notice > div{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 24px;align-items:center}
-.notice > div > :not(.nacts){grid-column:1}
-.notice b{font-weight:650}
-.notice p{margin:0;color:var(--muted);font-size:13px;line-height:1.45;max-width:96ch}
-.nacts{grid-column:2;grid-row:1 / span 3;display:flex;flex-wrap:wrap;gap:8px}
+.notice {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  margin: 0 0 14px;
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: var(--edge);
+  container-type: inline-size;
+}
+.notice > .i {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: #e11d48;
+}
+.notice > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 24px;
+  align-items: center;
+}
+.notice > div > :not(.nacts) {
+  grid-column: 1;
+}
+.notice b {
+  font-weight: 650;
+}
+.notice p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  max-width: 96ch;
+}
+.nacts {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 /* by the card's own width, not the screen's: with both side panes open (or long translated buttons)
    the text keeps a readable measure and the buttons go under it; on a phone each takes a full row */
-@container (max-width: 900px){
-  .notice > div{grid-template-columns:minmax(0,1fr)}
-  .nacts{grid-column:1;grid-row:auto;margin-top:10px}
+@container (max-width: 900px) {
+  .notice > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nacts {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 10px;
+  }
 }
-@container (max-width: 480px){.nacts > *{flex:1 1 auto}}
+@container (max-width: 480px) {
+  .nacts > * {
+    flex: 1 1 auto;
+  }
+}
 /* a phone: about 150px instead of 280. The first paragraph keeps three lines, the second goes, "Hide for
    two weeks" becomes a 44px close button in the corner (its text stays its name) and the Patreon
    button takes the row */
-@media (max-width: 640px){
-  .notice{position:relative;gap:10px;padding:11px 12px 11px 14px}
-  .notice b{padding-right:34px}
-  .notice p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
-  .notice p + p{display:none}
-  .notice .nacts{margin-top:8px}
+@media (max-width: 640px) {
+  .notice {
+    position: relative;
+    gap: 10px;
+    padding: 11px 12px 11px 14px;
+  }
+  .notice b {
+    padding-right: 34px;
+  }
+  .notice p {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.4;
+  }
+  .notice p + p {
+    display: none;
+  }
+  .notice .nacts {
+    margin-top: 8px;
+  }
   /* a long label ("Támogass minket a Patreonon", "Ủng hộ chúng tôi trên Patreon") ran past the card on a 280-320px phone:
      it now wraps to a second line inside the button instead */
-  .notice .nacts .btn{height:auto;min-height:44px;min-width:0;padding-block:7px;white-space:normal;line-height:1.25;text-align:center}
-  .notice .nacts .btn > svg{flex:none}
-  #noticeX{position:absolute;top:2px;right:2px;width:44px;height:44px;padding:0;border-radius:12px;background:none;box-shadow:none;color:var(--muted);font-size:0}
-  #noticeX::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--i-x) center / contain no-repeat;mask:var(--i-x) center / contain no-repeat}
-  #noticeX:hover{color:var(--fg);background:var(--hover)}
+  .notice .nacts .btn {
+    height: auto;
+    min-height: 44px;
+    min-width: 0;
+    padding-block: 7px;
+    white-space: normal;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .notice .nacts .btn > svg {
+    flex: none;
+  }
+  #noticeX {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 12px;
+    background: none;
+    box-shadow: none;
+    color: var(--muted);
+    font-size: 0;
+  }
+  #noticeX::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    -webkit-mask: var(--i-x) center / contain no-repeat;
+    mask: var(--i-x) center / contain no-repeat;
+  }
+  #noticeX:hover {
+    color: var(--fg);
+    background: var(--hover);
+  }
 }
-.notice{--i-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E")}
-.nn .notice{display:none}
-
+.notice {
+  --i-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+}
+.nn .notice {
+  display: none;
+}

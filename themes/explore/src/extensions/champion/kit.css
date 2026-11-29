@@ -1,50 +1,202 @@
 /* shared by the game-data views (champion, runes, emblem, tftplan); ships with their chunks only.
    The view box itself (.vwr, #vwroot) is in main.css: it is drawn before this chunk loads. */
-.vh{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
-.vh .tabs{margin:0}
-.vsub{color:var(--muted);font-size:12.5px;min-width:0}
-.vt{margin-left:auto;display:flex;gap:6px;min-width:0}
-.vt .tabs{margin:0}
-.vh + *{margin-top:12px}
-.tabs{display:inline-flex;gap:2px;margin-bottom:8px;padding:3px;border-radius:11px;background:var(--hover)}
-.tabs button{padding:3px 10px;border-radius:8px;font-size:12.5px;font-weight:550;color:var(--muted)}
-.tabs button.on{background:var(--glass-pop);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
-.dark .tabs button.on{background:var(--hover-2)}
-html:not(.dark) .tabs{background:var(--surface)}
-html:not(.dark) .tabs button.on{box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06)}
-.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:10px;background:var(--hover-2);font-size:12.5px;font-weight:550;white-space:nowrap}
-.chip:hover{background:var(--glass-pop)}
-.hint{color:var(--faint);font-size:12.5px;margin:8px 2px 0}
-.lnk{color:var(--accent);font-size:12px;font-weight:550}
-.lnk:hover{text-decoration:underline}
-.vfail{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 14px;border-radius:12px;background:var(--hover);font-size:13px}
-.vfail b{font-weight:600}
-.vwait{margin:0;padding:12px 2px;color:var(--muted);font-size:13px}
-.vfind{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border-radius:10px;background:var(--hover);color:var(--muted);min-width:0}
-.vfind input{flex:1;min-width:0;width:150px;border:0;background:none;color:var(--fg);font:inherit;font-size:12.5px;outline:none;text-overflow:ellipsis}
-.vfind:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
-/* dynamic hero art: a new image cross-fades in over the default one */
-.hero-bg img.wa{opacity:0;transition:opacity .7s ease;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,.7) 34%,#000 60%);mask-image:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,.7) 34%,#000 60%)}
-.hero-bg img.wa.on{opacity:1}
-#heroImg{transition:opacity .7s ease}
-.hero.wart #heroImg{opacity:0}
-.hero.wart .brand h1{text-shadow:0 2px 20px color-mix(in srgb,var(--bg) 70%,transparent)}
-@media (prefers-reduced-motion:reduce){.hero-bg img.wa,#heroImg{transition:none}}
-@media (max-width:860px){
-  .tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
-  .tabs button{flex:none;white-space:nowrap}
+.vh {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+  flex-wrap: wrap;
 }
-@media (max-width:640px){
-  .vt{flex:1 1 100%;margin-left:0}
-  .vt .vfind{flex:1}
-  .vfind input{width:auto}
+.vh .tabs {
+  margin: 0;
+}
+.vsub {
+  color: var(--muted);
+  font-size: 12.5px;
+  min-width: 0;
+}
+.vt {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+.vt .tabs {
+  margin: 0;
+}
+.vh + * {
+  margin-top: 12px;
+}
+.tabs {
+  display: inline-flex;
+  gap: 2px;
+  margin-bottom: 8px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--hover);
+}
+.tabs button {
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.tabs button.on {
+  background: var(--glass-pop);
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+.dark .tabs button.on {
+  background: var(--hover-2);
+}
+html:not(.dark) .tabs {
+  background: var(--surface);
+}
+html:not(.dark) .tabs button.on {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: var(--hover-2);
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.chip:hover {
+  background: var(--glass-pop);
+}
+.hint {
+  color: var(--faint);
+  font-size: 12.5px;
+  margin: 8px 2px 0;
+}
+.lnk {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 550;
+}
+.lnk:hover {
+  text-decoration: underline;
+}
+.vfail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--hover);
+  font-size: 13px;
+}
+.vfail b {
+  font-weight: 600;
+}
+.vwait {
+  margin: 0;
+  padding: 12px 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.vfind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--hover);
+  color: var(--muted);
+  min-width: 0;
+}
+.vfind input {
+  flex: 1;
+  min-width: 0;
+  width: 150px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 12.5px;
+  outline: none;
+  text-overflow: ellipsis;
+}
+.vfind:focus-within {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+/* dynamic hero art: a new image cross-fades in over the default one */
+.hero-bg img.wa {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.7) 34%, #000 60%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.7) 34%, #000 60%);
+}
+.hero-bg img.wa.on {
+  opacity: 1;
+}
+#heroImg {
+  transition: opacity 0.7s ease;
+}
+.hero.wart #heroImg {
+  opacity: 0;
+}
+.hero.wart .brand h1 {
+  text-shadow: 0 2px 20px color-mix(in srgb, var(--bg) 70%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg img.wa,
+  #heroImg {
+    transition: none;
+  }
+}
+@media (max-width: 860px) {
+  .tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs button {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 640px) {
+  .vt {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+  .vt .vfind {
+    flex: 1;
+  }
+  .vfind input {
+    width: auto;
+  }
 }
 /* touch: 44px to tap the view tabs (38px drawn, the rest reaches into the strip's padding, which the
    phone strip's scroll box does not clip); 40px chips and filter field */
-@media (pointer:coarse){
-  .tabs button{position:relative;min-height:38px}
-  .tabs button::after{content:"";position:absolute;inset:-3px -1px}
-  .chip{height:40px}
-  .vfind{height:40px}
-  .vfind input{font-size:16px}
+@media (pointer: coarse) {
+  .tabs button {
+    position: relative;
+    min-height: 38px;
+  }
+  .tabs button::after {
+    content: "";
+    position: absolute;
+    inset: -3px -1px;
+  }
+  .chip {
+    height: 40px;
+  }
+  .vfind {
+    height: 40px;
+  }
+  .vfind input {
+    font-size: 16px;
+  }
 }

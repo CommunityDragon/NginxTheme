@@ -5,8 +5,8 @@
 //     nothing changes when the search loads
 //   - loadSearchWhenIdle (load-search.ts), after the page shows: loads the search once the page is
 //     idle or a field is used, and wires the keyboard shortcuts
-import { makeSearchContext } from '../../search/search-context.ts'
-import { showScope } from './show-scope.ts'
+import { makeSearchContext } from "../../search/search-context.ts";
+import { showScope } from "./show-scope.ts";
 
 /**
  * Makes the search's context and shows its scope in the search fields.
@@ -14,7 +14,7 @@ import { showScope } from './show-scope.ts'
  * @returns the context, for loadSearchWhenIdle
  */
 export function initSearchFields() {
-  const searchContext = makeSearchContext()
-  showScope(searchContext)
-  return searchContext
+  const searchContext = makeSearchContext();
+  showScope(searchContext);
+  return searchContext;
 }

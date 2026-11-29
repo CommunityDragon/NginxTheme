@@ -20,15 +20,13 @@ import { gameList } from "./games.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = join(root, "dist");
-const UP = (process.env.UPSTREAM || "https://raw.communitydragon.org").replace(
+const UP = (process.env.UPSTREAM || "https://raw.communitydragon.org").replace(/\/$/, "");
+// the other games' exports (every game but the main one: /tft/, /val/ and their /json/) exist only
+// on explore's own host, not on raw: fetch those from there
+const GAMES = (process.env.GAMES_UPSTREAM || "https://explore.communitydragon.org").replace(
   /\/$/,
   "",
 );
-// the other games' exports (every game but the main one: /tft/, /val/ and their /json/) exist only
-// on explore's own host, not on raw: fetch those from there
-const GAMES = (
-  process.env.GAMES_UPSTREAM || "https://explore.communitydragon.org"
-).replace(/\/$/, "");
 const src = join(root, "src");
 const OTHER = new RegExp(
   `^/(json/)?(${gameList(src, await readManifests(src))
@@ -100,9 +98,7 @@ createServer(async (req, res) => {
   const url = req.url || "/";
   try {
     if (url.startsWith("/.theme/")) {
-      const p = normalize(
-        join(dist, decodeURIComponent(url.slice(8).split("?")[0])),
-      );
+      const p = normalize(join(dist, decodeURIComponent(url.slice(8).split("?")[0])));
       if (!p.startsWith(dist) || !existsSync(p) || statSync(p).isDirectory())
         return res.writeHead(404).end("not built yet");
       res.writeHead(200, {
@@ -117,9 +113,7 @@ createServer(async (req, res) => {
     if (/^\/(latest|pbe|\d+\.\d+)(\/|$)/.test(url))
       return res.writeHead(301, { location: `/lol${url}` }).end();
     const up = await upstream(
-      url
-        .replace(/^\/lol(?=\/|$)/, "")
-        .replace(/^\/json\/lol(?=\/|$)/, "/json") || "/",
+      url.replace(/^\/lol(?=\/|$)/, "").replace(/^\/json\/lol(?=\/|$)/, "/json") || "/",
     );
     if (up.status === 404 && !/\/json\/|\.\w+$/.test(url.split("?")[0]))
       return page(res, 404, "404.html");
@@ -128,8 +122,7 @@ createServer(async (req, res) => {
       const lol = url.startsWith("/lol/") && loc.startsWith("/") ? "/lol" : "";
       return res.writeHead(up.status, { location: lol + loc }).end();
     }
-    const m =
-      up.type.includes("text/html") && LIST.exec(up.body.toString("utf8"));
+    const m = up.type.includes("text/html") && LIST.exec(up.body.toString("utf8"));
     if (m) {
       const before = readFileSync(join(dist, "nginx-before.html"), "utf8");
       const after = readFileSync(join(dist, "nginx-after.html"), "utf8");
@@ -148,7 +141,5 @@ createServer(async (req, res) => {
     res.writeHead(502, { "content-type": "text/plain" }).end(String(e));
   }
 }).listen(PORT, () =>
-  console.log(
-    `cdragon theme dev: http://localhost:${PORT}/lol/latest/  (upstream ${UP})`,
-  ),
+  console.log(`cdragon theme dev: http://localhost:${PORT}/lol/latest/  (upstream ${UP})`),
 );

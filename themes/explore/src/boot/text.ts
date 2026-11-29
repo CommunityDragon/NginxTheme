@@ -10,8 +10,7 @@ let pr: Intl.PluralRules | undefined;
 export const tn = (k: string, n: number, one: string, other: string) => {
   const L = CD.L || {};
   pr ||= new Intl.PluralRules(lang);
-  return f(
-    L[`${k}.${pr.select(n)}`] || L[`${k}.other`] || (n === 1 ? one : other),
-    { n: n.toLocaleString(lang) },
-  );
+  return f(L[`${k}.${pr.select(n)}`] || L[`${k}.other`] || (n === 1 ? one : other), {
+    n: n.toLocaleString(lang),
+  });
 };

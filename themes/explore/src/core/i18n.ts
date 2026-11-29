@@ -28,11 +28,7 @@ let pr: Intl.PluralRules | undefined;
  * Polish, Russian and Czech need few/many, Chinese/Japanese/Korean only other). Falls back to
  * `.other`, then to English. {n} is filled with the count formatted in the UI language.
  */
-export const tn = (
-  k: string,
-  n: number,
-  v?: Record<string, string | number>,
-): string => {
+export const tn = (k: string, n: number, v?: Record<string, string | number>): string => {
   pr ??= new Intl.PluralRules(window.CD.lang);
   const c = pr.select(n);
   const L = window.CD.L;

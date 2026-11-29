@@ -55,9 +55,7 @@ export function gameList(src: string, ms: Manifests): G[] {
       throw new Error(`src/extensions/${id}/${msg}`);
     };
     // its own keys only, so two games (or a game and the main dictionary) never collide
-    const own = new RegExp(
-      `^(games\\.${esc(id)}([A-Z]\\w*)?|hero\\.${esc(id)})$`,
-    );
+    const own = new RegExp(`^(games\\.${esc(id)}([A-Z]\\w*)?|hero\\.${esc(id)})$`);
     const ds: Record<string, Json> = {};
     const i18n = join(dir, "i18n");
     for (const f of existsSync(i18n) ? readdirSync(i18n) : []) {
@@ -66,17 +64,13 @@ export function gameList(src: string, ms: Manifests): G[] {
         bad(`i18n/${f}: not a language of src/i18n/locales`);
       ds[tag] = leaves(readJson(join(i18n, f)));
       for (const k of Object.keys(ds[tag]))
-        if (!own.test(k))
-          bad(`i18n/${f}: ${k}: a game has games.${id}* and hero.${id}`);
+        if (!own.test(k)) bad(`i18n/${f}: ${k}: a game has games.${id}* and hero.${id}`);
     }
     const s = (k: string) => {
       const v = ds.en?.[k];
       return typeof v === "string" && v ? v : bad(`i18n/en.json: no ${k}`);
     };
-    if (g.main && g.art)
-      bad(
-        "manifest.ts: the main game's pages have the site's hero art: no art",
-      );
+    if (g.main && g.art) bad("manifest.ts: the main game's pages have the site's hero art: no art");
     if (!g.main && !g.art) bad("manifest.ts: contributes.game.art is needed");
     const { build, shape } = g.version || {};
     if (build && !/\((?!\?)/.test(build))
@@ -98,9 +92,7 @@ export function gameList(src: string, ms: Manifests): G[] {
       name,
       short: s(`games.${id}Short`),
       hero: s(`hero.${id}`),
-      tr: Object.values(ds).some(
-        (d) => !!d[`games.${id}`] && d[`games.${id}`] !== name,
-      ),
+      tr: Object.values(ds).some((d) => !!d[`games.${id}`] && d[`games.${id}`] !== name),
     });
   }
   if (gs.filter((g) => g.main).length !== 1)
@@ -129,8 +121,7 @@ export function withGames(json: Json, tag: string, gs: G[]): Json {
   return json;
 }
 
-const attr = (v: string) =>
-  v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const attr = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 /** the shell's game lists (shell/before.html says how they are written) */
 export function expand(html: string, gs: G[]) {
   return html.replace(
@@ -225,8 +216,7 @@ function group(s: string, at: number): [number, number] {
     else if (s[i] === ")" && !depth--) return [a, i];
   return [a, s.length];
 }
-const ids = (s: string, g: G) =>
-  s.replace(TOK, (m, t: string) => (t in SET ? g.id : m));
+const ids = (s: string, g: G) => s.replace(TOK, (m, t: string) => (t in SET ? g.id : m));
 
 /** a selector's set tokens: the list item around each, once per game of its set; null when a set
  *  is empty and its item was the only one */
@@ -235,10 +225,7 @@ function spread(sel: string, gs: G[]): string | null {
     TOK.lastIndex = 0;
     const [ga, gb] = group(sel, m.index);
     const its = items(sel, ga, gb);
-    const [a, b] = its.find(([a, b]) => a <= m.index && m.index < b) as [
-      number,
-      number,
-    ];
+    const [a, b] = its.find(([a, b]) => a <= m.index && m.index < b) as [number, number];
     const it = sel.slice(a, b);
     const set = gs.filter(SET[m[1]]);
     let rep = set.map((g) => ids(it, g)).join(",");
@@ -258,8 +245,7 @@ function spread(sel: string, gs: G[]): string | null {
 
 function rule(sel: string, body: string, gs: G[]) {
   const toks = [...`${sel}{${body}}`.matchAll(TOK)].map((m) => m[1]);
-  for (const t of toks)
-    if (!(t in SET) && !(t in VAL)) throw new Error(`CSS: unknown __${t}__`);
+  for (const t of toks) if (!(t in SET) && !(t in VAL)) throw new Error(`CSS: unknown __${t}__`);
   const vals = toks.filter((t) => t in VAL);
   if (!vals.length) {
     const s = spread(sel, gs);
@@ -356,9 +342,7 @@ export function bootSource(code: string, gs: G[]) {
   const chans = gs.flatMap((g) =>
     g.channels.filter((c) => c !== "latest").map((c) => `${g.id}/${c}`),
   );
-  const art = Object.fromEntries(
-    gs.filter((g) => g.art).map((g) => [g.id, g.art?.position]),
-  );
+  const art = Object.fromEntries(gs.filter((g) => g.art).map((g) => [g.id, g.art?.position]));
   const color = Object.fromEntries(gs.map((g) => [g.id, g.color]));
   const main = S(gs.find((g) => g.main)?.id);
   return code
@@ -394,10 +378,7 @@ export function bootSource(code: string, gs: G[]) {
                     : `${vg.map((g) => `${r} === ${S(g.id)} ? (${chain(g, f)}) : `).join("")}""`
                 })`,
             )
-            .replace(
-              /\b__CHAN__\(((?:[^()]|\([^()]*\))*)\)/g,
-              (_m, x: string) => oneOf(x, chans),
-            ),
+            .replace(/\b__CHAN__\(((?:[^()]|\([^()]*\))*)\)/g, (_m, x: string) => oneOf(x, chans)),
     )
     .join("\n");
 }
@@ -408,8 +389,7 @@ export function viewsModule(gs: G[]) {
   const alt = gs
     .filter((g) => g.views?.length)
     .map(
-      (g) =>
-        `${esc(g.id)}/[^/]+/(?:${(g.views || []).map((v) => v.path.slice(1, -1)).join("|")})`,
+      (g) => `${esc(g.id)}/[^/]+/(?:${(g.views || []).map((v) => v.path.slice(1, -1)).join("|")})`,
     );
   return `export default ${alt.length ? re(`^/(?:${alt.join("|")})$`) : "/$^/"};`;
 }
@@ -459,8 +439,7 @@ export function landModule(gs: G[]) {
       v.shape && `s:${S(v.shape)}`,
       v.empty && "e:1",
       gh?.version && `v:${S(gh.version)}`,
-      x &&
-        `x:${S({ f: x.files, b: x.bytes, i: x.images, d: x.took, n: x.build })}`,
+      x && `x:${S({ f: x.files, b: x.bytes, i: x.images, d: x.took, n: x.build })}`,
     ];
     return `${S(g.id)}:{${f.filter(Boolean).join(",")}}`;
   });

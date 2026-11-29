@@ -5,8 +5,7 @@ import type { Manifest } from "../../core/ext/api";
 const AL = "assets/assetlibrary/";
 export default {
   name: "Legends of Runeterra",
-  description:
-    "Its links in the nav, the game picker, the home tiles and the footer.",
+  description: "Its links in the nav, the game picker, the home tiles and the footer.",
   activate: [],
   contributes: {
     game: {

@@ -19,10 +19,7 @@ CD.L = L;
 h.classList.add("xl");
 // this language's rules from src/i18n/lang.css (fonts, tracking, the .xl rule), the build puts them
 // under "~css"; added before <body> is parsed, so the first paint already has them
-if (L["~css"])
-  d.head.append(
-    Object.assign(d.createElement("style"), { textContent: L["~css"] }),
-  );
+if (L["~css"]) d.head.append(Object.assign(d.createElement("style"), { textContent: L["~css"] }));
 
 // labels nginx renders itself (parent row, column heads) are replaced through CSS content: var(--t-*)
 const vars: Record<string, string> = {
@@ -31,8 +28,7 @@ const vars: Record<string, string> = {
   size: "fileExplorer.size",
   date: "fileExplorer.modified",
 };
-for (const k in vars)
-  if (L[vars[k]]) h.style.setProperty(`--t-${k}`, JSON.stringify(L[vars[k]]));
+for (const k in vars) if (L[vars[k]]) h.style.setProperty(`--t-${k}`, JSON.stringify(L[vars[k]]));
 
 // A string may hold {name} for a child element marked data-p=name (a link inside a sentence), so the
 // sentence is translated whole and the element moves to wherever the language puts it. A missing
@@ -47,9 +43,7 @@ const fix = (el: Element) => {
     const c = el.childNodes;
     if (
       w.length !== c.length ||
-      w.some((x, i) =>
-        typeof x === "string" ? c[i].nodeValue !== x : c[i] !== x,
-      )
+      w.some((x, i) => (typeof x === "string" ? c[i].nodeValue !== x : c[i] !== x))
     )
       el.replaceChildren(...w);
   }
@@ -60,8 +54,7 @@ const fix = (el: Element) => {
       if (L[key] && el.getAttribute(at) !== L[key]) el.setAttribute(at, L[key]);
     }
 };
-const sweep = (r: ParentNode) =>
-  r.querySelectorAll("[data-i],[data-ia]").forEach(fix);
+const sweep = (r: ParentNode) => r.querySelectorAll("[data-i],[data-ia]").forEach(fix);
 const walk = (n: Node) => {
   if (n.nodeType === 3) {
     const p = n.parentElement;
@@ -81,8 +74,7 @@ const mo = new MutationObserver((rs) => {
     else r.addedNodes.forEach(walk);
   }
 });
-const on = () =>
-  mo.observe(d, { childList: true, subtree: true, characterData: true });
+const on = () => mo.observe(d, { childList: true, subtree: true, characterData: true });
 on();
 CD.T = on;
 CD.tr = sweep;

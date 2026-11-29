@@ -124,8 +124,7 @@ export default function mount(ctx: Ctx) {
   const mb = pj?.querySelector(".mb");
   // three bars that fold into an X (the sprite's single path cannot); drawn on the sprite's 24 grid
   if (mb) {
-    mb.innerHTML =
-      '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>';
+    mb.innerHTML = '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>';
     mb.setAttribute("viewBox", "0 0 24 24");
   }
   // on a phone the button is the menu, not Projects
@@ -144,9 +143,7 @@ export default function mount(ctx: Ctx) {
   let tMm = 0;
   let refresh = () => {};
   const kids = (id: string) =>
-    [...(d.getElementById(id)?.children || [])].map(
-      (a) => a.cloneNode(true) as HTMLElement,
-    );
+    [...(d.getElementById(id)?.children || [])].map((a) => a.cloneNode(true) as HTMLElement);
   const icon = (n: string) => `<svg class=i><use href=#i-${n} /></svg>`;
   const sheet = () => d.getElementById("sheet") as HTMLDialogElement | null;
   const build = () => {
@@ -189,8 +186,7 @@ export default function mount(ctx: Ctx) {
       const tt = setTimeout(go, 1500);
     });
     const games = kids("gpop");
-    for (const a of games)
-      a.classList.toggle("on", CD?.pt !== "home" && a.dataset.g === CD?.g);
+    for (const a of games) a.classList.toggle("on", CD?.pt !== "home" && a.dataset.g === CD?.g);
     // pins (the details panel's Pin): the sidebar that lists them is for wide screens only
     const pn = d.createElement("section");
     pn.className = "mps";
@@ -210,9 +206,7 @@ export default function mount(ctx: Ctx) {
       const pg = d.createElement("div");
       pg.innerHTML = `<button type=button class=mc>${icon("link")}<span>${esc(t("list.copy", "Copy URL"))}</span></button><a class=mj href="${esc(js.href)}">${icon("braces")}<span>${esc(t("list.openJson", "Open as JSON"))}</span></a>`;
       (pg.firstChild as HTMLElement).onclick = () => cp.click();
-      box.append(
-        sec(t("navbar.thisPage", "This page"), "mpg", [...pg.children]),
-      );
+      box.append(sec(t("navbar.thisPage", "This page"), "mpg", [...pg.children]));
     }
     const ft = d.createElement("div");
     ft.className = "mft";
@@ -258,8 +252,7 @@ export default function mount(ctx: Ctx) {
     // page itself (the JSON link)
     refresh = () => {
       const q = d.getElementById("miniQ")?.innerHTML;
-      (sr.lastElementChild as HTMLElement).innerHTML =
-        q || esc(t("search.label", "Search"));
+      (sr.lastElementChild as HTMLElement).innerHTML = q || esc(t("search.label", "Search"));
       const js = d.getElementById("jsonA") as HTMLAnchorElement | null;
       const mj = m.querySelector<HTMLAnchorElement>(".mj");
       if (js && mj) mj.href = js.href;
@@ -275,9 +268,7 @@ export default function mount(ctx: Ctx) {
       d.getElementById("setBtn")?.click();
       let n = 0;
       const wait = () =>
-        sheet()?.open || ++n > 180
-          ? menu(false, false, true)
-          : requestAnimationFrame(wait);
+        sheet()?.open || ++n > 180 ? menu(false, false, true) : requestAnimationFrame(wait);
       wait();
     };
     (m.querySelector(".mth") as HTMLElement).onclick = (e) => {
@@ -389,9 +380,7 @@ export default function mount(ctx: Ctx) {
         // off it to another URL (a result in this folder sets #f=): an ordinary step
         if (location.href !== ownAt) return;
         e.stopImmediatePropagation();
-        const x = d.querySelector<HTMLElement>(
-          "#searchRoot .cds-w:not(.bye) .cds-x",
-        );
+        const x = d.querySelector<HTMLElement>("#searchRoot .cds-w:not(.bye) .cds-x");
         if (x) x.click();
         else history.back();
       } else if (history.state?.mm) {
@@ -410,11 +399,7 @@ export default function mount(ctx: Ctx) {
   );
 
   // quick: no fade, for a hand-off to what opens on top (search, settings)
-  const menu = (
-    on = !h.classList.contains("mo"),
-    kb?: boolean,
-    quick?: boolean,
-  ) => {
+  const menu = (on = !h.classList.contains("mo"), kb?: boolean, quick?: boolean) => {
     if (!pj || on === h.classList.contains("mo")) return;
     if (on) mm ||= build();
     if (!mm) return;
@@ -442,9 +427,7 @@ export default function mount(ctx: Ctx) {
       if (quick) {
         h.classList.add("mmq");
         m.hidden = true;
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => h.classList.remove("mmq")),
-        );
+        requestAnimationFrame(() => requestAnimationFrame(() => h.classList.remove("mmq")));
       } else
         tMm = window.setTimeout(() => {
           m.hidden = true;
@@ -554,8 +537,7 @@ export default function mount(ctx: Ctx) {
     tClose = window.setTimeout(() => hide(), CLOSE_DELAY);
   };
 
-  const links = () =>
-    cur < 0 ? [] : [...ps[cur].querySelectorAll<HTMLElement>("a[href]")];
+  const links = () => (cur < 0 ? [] : [...ps[cur].querySelectorAll<HTMLElement>("a[href]")]);
 
   // the next (or previous) trigger in the bar, its panel open if one is: Left/Right on a trigger,
   // or past a panel's edge column
@@ -618,8 +600,7 @@ export default function mount(ctx: Ctx) {
     const at = ls.indexOf(d.activeElement as HTMLElement);
     const k = e.key;
     // the two-column panels move like the grid they are: Up/Down by a row, Left/Right by a column
-    const cols =
-      getComputedStyle(ps[cur]).gridTemplateColumns.split(" ").length || 1;
+    const cols = getComputedStyle(ps[cur]).gridTemplateColumns.split(" ").length || 1;
     if (k === "ArrowDown" || k === "ArrowUp") {
       e.preventDefault();
       const n = at < 0 ? 0 : at + (k === "ArrowDown" ? cols : -cols);
@@ -651,8 +632,7 @@ export default function mount(ctx: Ctx) {
     "pointerdown",
     (e) => {
       const t = e.target as Node;
-      if (cur >= 0 && !pos.contains(t) && !bs.some((b) => b.contains(t)))
-        hide();
+      if (cur >= 0 && !pos.contains(t) && !bs.some((b) => b.contains(t))) hide();
     },
     { passive: true },
   );

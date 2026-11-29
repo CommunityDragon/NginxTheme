@@ -29,19 +29,14 @@ const VIEW: Record<string, [string, string]> = {
   tftplan: ["seo.tftplan", "TFT set data"],
 };
 const DESC: Record<string, string> = {
-  "seo.v.bin":
-    "Read League's .bin property files in the browser and jump to the assets they use.",
+  "seo.v.bin": "Read League's .bin property files in the browser and jump to the assets they use.",
   "seo.v.cdn": "Short, stable URLs for champion art, icons and game data.",
   "seo.v.docs":
     "How raw game files are organised: folders, patches, hashed names and how to link to them.",
-  "seo.v.champion":
-    "Every champion's abilities, stats and art, read straight from the game data.",
-  "seo.v.runes":
-    "Every rune with its icon and description, read straight from the game data.",
-  "seo.v.emblem":
-    "Every emblem icon in this folder, ready to preview and link.",
-  "seo.v.tftplan":
-    "Teamfight Tactics champions, traits and items from the game data.",
+  "seo.v.champion": "Every champion's abilities, stats and art, read straight from the game data.",
+  "seo.v.runes": "Every rune with its icon and description, read straight from the game data.",
+  "seo.v.emblem": "Every emblem icon in this folder, ready to preview and link.",
+  "seo.v.tftplan": "Teamfight Tactics champions, traits and items from the game data.",
 };
 
 export function seo(CD: CDGlobal, r: Route) {
@@ -60,10 +55,7 @@ export function seo(CD: CDGlobal, r: Route) {
   // browser chrome follows the in-page theme, which can differ from the system one
   const tc = () => {
     const c = h.classList.contains("dark") ? "#000" : "#f3f3f3";
-    for (const m of head.querySelectorAll<HTMLMetaElement>(
-      "meta[name=theme-color]",
-    ))
-      m.content = c;
+    for (const m of head.querySelectorAll<HTMLMetaElement>("meta[name=theme-color]")) m.content = c;
   };
   tc();
   new MutationObserver(tc).observe(h, { attributeFilter: ["class"] });
@@ -71,22 +63,15 @@ export function seo(CD: CDGlobal, r: Route) {
   const pt = CD.pt;
   const en = CD.lang === "en";
   /** a whole-sentence template with its placeholders filled */
-  const t = (k: string, e: string, v: Record<string, string>) =>
-    CD.f(CD.t(k, e), v);
+  const t = (k: string, e: string, v: Record<string, string>) => CD.f(CD.t(k, e), v);
   const pr = new Intl.PluralRules(CD.lang);
   /** CD.tn with more placeholders than {n}; English writes the count as is (see the top) */
-  const tn = (
-    k: string,
-    n: number,
-    one: string,
-    other: string,
-    v: Record<string, string>,
-  ) => {
+  const tn = (k: string, n: number, one: string, other: string, v: Record<string, string>) => {
     const L = CD.L || {};
-    return CD.f(
-      L[`${k}.${pr.select(n)}`] || L[`${k}.other`] || (n === 1 ? one : other),
-      { ...v, n: en ? n : n.toLocaleString(CD.lang) },
-    );
+    return CD.f(L[`${k}.${pr.select(n)}`] || L[`${k}.other`] || (n === 1 ? one : other), {
+      ...v,
+      n: en ? n : n.toLocaleString(CD.lang),
+    });
   };
   /** run now, and again once the lazy dictionary (seo.*) is merged */
   const both = (f: () => void) => {
@@ -106,13 +91,7 @@ export function seo(CD: CDGlobal, r: Route) {
       title(() =>
         pt === "nf"
           ? [CD.t("seo.nf", "Not found")]
-          : [
-              SITE,
-              CD.t(
-                "seo.home",
-                "League of Legends, TFT, VALORANT, 2XKO and LoR files",
-              ),
-            ],
+          : [SITE, CD.t("seo.home", "League of Legends, TFT, VALORANT, 2XKO and LoR files")],
       );
       // the static head's description (shell/before.html), for both pages
       desc(() =>
@@ -144,18 +123,13 @@ export function seo(CD: CDGlobal, r: Route) {
   };
   const folder = r.patch ? r.prefix : seg.length ? `${seg.join("/")}/` : "";
   const vw = r.view;
-  const bin =
-    vw === "bin" ? new URLSearchParams(location.search).get("bin") : "";
+  const bin = vw === "bin" ? new URLSearchParams(location.search).get("bin") : "";
   const v = VIEW[vw];
   // Titles name the page, not the path: "ahri - League of Legends - CommunityDragon". The
   // folder path is in the description and the breadcrumbs. latest is the default channel, so
   // only PBE and past patches are marked: "ahri (PBE)", "ahri (14.10)".
   if (v) {
-    title(() => [
-      bin?.split("/").pop() || "",
-      CD.t(v[0], v[1]),
-      TOOL.has(vw) ? "" : gName(),
-    ]);
+    title(() => [bin?.split("/").pop() || "", CD.t(v[0], v[1]), TOOL.has(vw) ? "" : gName()]);
     // a file in the BIN viewer: its name and game, then seo.v.bin's sentence (one key)
     desc(() =>
       bin
@@ -193,9 +167,7 @@ export function seo(CD: CDGlobal, r: Route) {
   } else {
     const last = folder.split("/").filter(Boolean).pop() || "";
     title(() => [
-      ch && ch !== "latest"
-        ? t("seo.dirCh", "{dir} ({ch})", { dir: last, ch: cn })
-        : last,
+      ch && ch !== "latest" ? t("seo.dirCh", "{dir} ({ch})", { dir: last, ch: cn }) : last,
       gName(),
     ]);
     // inside a game: "game/ in League of Legends (latest): 659 files and folders, …"

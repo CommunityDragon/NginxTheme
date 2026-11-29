@@ -9,13 +9,7 @@ const pick = (l: string) => {
   if (ok(l)) return l;
   const b = l.split(/[-_]/)[0].toLowerCase();
   const m =
-    b === "zh"
-      ? /^zh[-_](hant|tw|hk|mo)/i.test(l)
-        ? "zh-TW"
-        : "zh-CN"
-      : b === "pt"
-        ? "pt-BR"
-        : b;
+    b === "zh" ? (/^zh[-_](hant|tw|hk|mo)/i.test(l) ? "zh-TW" : "zh-CN") : b === "pt" ? "pt-BR" : b;
   return ok(m) ? m : "";
 };
 const saved = get("cd.lang");

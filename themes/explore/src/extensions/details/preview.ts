@@ -25,11 +25,7 @@ const loadIdx = () => (idx ??= idbGet<Idx>("pv:idx").then((v) => v || []));
 const touch = async (k: string, n?: number) => {
   const l = await loadIdx();
   const i = l.findIndex((e) => e[0] === k);
-  const e: [string, number, number] = [
-    k,
-    n ?? (i < 0 ? 0 : l[i][1]),
-    Date.now(),
-  ];
+  const e: [string, number, number] = [k, n ?? (i < 0 ? 0 : l[i][1]), Date.now()];
   if (i >= 0) l.splice(i, 1);
   l.push(e);
   let tot = l.reduce((a, x) => a + x[1], 0);
@@ -141,9 +137,7 @@ export function load(url: string, date: string, bin: boolean): Promise<Pv> {
 }
 
 const escH = (s: string) =>
-  s.replace(/[&<>]/g, (c) =>
-    c === "&" ? "&amp;" : c === "<" ? "&lt;" : "&gt;",
-  );
+  s.replace(/[&<>]/g, (c) => (c === "&" ? "&amp;" : c === "<" ? "&lt;" : "&gt;"));
 
 /**
  * Pretty-prints and highlights possibly truncated JSON, one character at a time (no JSON.parse,
@@ -212,5 +206,4 @@ export function json(src: string, max = 60): string {
 }
 
 /** first `max` lines of plain text, escaped */
-export const text = (s: string, max = 60) =>
-  escH(s.split("\n", max).join("\n"));
+export const text = (s: string, max = 60) => escH(s.split("\n", max).join("\n"));

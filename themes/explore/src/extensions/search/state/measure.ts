@@ -6,8 +6,7 @@
 let cvx: CanvasRenderingContext2D | null | undefined;
 export const cut = { w: 0, font: "", m: new Map<string, number>() };
 /** the measuring canvas (made on first use; null without canvas) */
-export const canvas = () =>
-  (cvx ??= document.createElement("canvas").getContext("2d"));
+export const canvas = () => (cvx ??= document.createElement("canvas").getContext("2d"));
 export const tw = (s: string) => cvx?.measureText(s).width ?? 0;
 /** where text[a, k) ends before "…" + text[k, b) so the whole line fits; -1 when it all fits */
 export function cutAt(text: string, a: number, k: number, b: number) {

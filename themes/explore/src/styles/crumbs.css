@@ -1,50 +1,228 @@
 /* pathbar + toolbar */
-.pathbar{display:flex;align-items:center;gap:10px;min-height:40px}
-.crumbs{display:flex;flex:1;align-items:center;gap:2px;font-size:15px;min-width:0;white-space:nowrap}
-.crumbs > *{flex:none}
-.crumbs > :last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.crumbs .seg{padding:4px 7px;border-radius:8px;color:var(--muted);font-weight:500}
-.crumbs a.seg:hover{background:var(--hover);color:var(--fg)}
-.crumbs .seg.cur{color:var(--fg);font-weight:650}
-.crumbs .sep{color:var(--faint);padding:0 1px}
-.crumbs .patch{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 10px;color:var(--fg);border-radius:10px;background:var(--hover);font-weight:600}
-.crumbs .patch .v{color:var(--muted);font-weight:500}
-.crumbs .patch .v:empty{width:2.4em;height:.8em;border-radius:4px;background:var(--hover-2)}
-@media (prefers-reduced-motion:no-preference){.crumbs .patch .v.in{animation:vIn .3s}}
+.pathbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+.crumbs {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+  font-size: 15px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.crumbs > * {
+  flex: none;
+}
+.crumbs > :last-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crumbs .seg {
+  padding: 4px 7px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.crumbs a.seg:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.crumbs .seg.cur {
+  color: var(--fg);
+  font-weight: 650;
+}
+.crumbs .sep {
+  color: var(--faint);
+  padding: 0 1px;
+}
+.crumbs .patch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 10px;
+  color: var(--fg);
+  border-radius: 10px;
+  background: var(--hover);
+  font-weight: 600;
+}
+.crumbs .patch .v {
+  color: var(--muted);
+  font-weight: 500;
+}
+.crumbs .patch .v:empty {
+  width: 2.4em;
+  height: 0.8em;
+  border-radius: 4px;
+  background: var(--hover-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crumbs .patch .v.in {
+    animation: vIn 0.3s;
+  }
+}
 /* a last crumb still cut with the middle folded: the version goes, then the game (CD.c in boot.ts) */
-.crumbs.nv .patch .v,.crumbs.ng > :first-child,.crumbs.ng > :first-child + .sep{display:none}
-@keyframes vIn{from{opacity:0}}
-.crumbs .patch:hover{background:var(--hover-2)}
-.pathbar .acts{margin-left:auto;display:flex;gap:2px;flex:none}
+.crumbs.nv .patch .v,
+.crumbs.ng > :first-child,
+.crumbs.ng > :first-child + .sep {
+  display: none;
+}
+@keyframes vIn {
+  from {
+    opacity: 0;
+  }
+}
+.crumbs .patch:hover {
+  background: var(--hover-2);
+}
+.pathbar .acts {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
 /* the crumbs fully folded and the last one still cut beside the two actions (boot.ts CD.c sets .wrapped):
    the crumbs get the row to themselves and the actions go under them, at the end */
-.pathbar.wrapped{flex-wrap:wrap;row-gap:4px}
-.pathbar.wrapped>.crumbs{flex-basis:100%}
-.tbtn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px;border-radius:10px;color:var(--muted);font-weight:500;font-size:13.5px;white-space:nowrap}
-.tbtn:hover{background:var(--hover);color:var(--fg)}
-.toolbar{display:flex;align-items:center;gap:12px;margin:12px 0 8px}
-.filter{display:flex;align-items:center;gap:9px;width:320px;height:38px;padding:0 8px 0 12px;border-radius:12px;color:var(--muted)}
-.filter.lg{background:color-mix(in srgb,var(--surface) 55%,transparent)}
-/* a 2px accent ring (over 3:1 on both themes) with a soft halo; a text field shows it on a click too */
-.filter:focus-within{box-shadow: var(--lgshadow),0 0 0 2px var(--accent),0 0 0 5px var(--accent-soft)}
-/* a placeholder longer than a narrow box ends in an ellipsis, not cut mid-letter ("Filter this folde") */
-.filter input{flex:1;outline:0;min-width:0;font-size:13.5px;color:var(--fg);text-overflow:ellipsis}
-.filter input::placeholder{color:var(--muted)}
-.filter input::-webkit-search-cancel-button{display:none}
-/* on a narrow desktop column the filter gives way first (down to 180px), then the count is cut */
-.toolbar .count{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:13px;white-space:nowrap}
-@media (min-width: 861px){.toolbar .filter{flex:1 1 0;width:auto;max-width:320px;min-width:180px}}
-.toolbar .right{margin-left:auto;display:flex;align-items:center;gap:6px}
-.seg2{display:inline-flex;padding:3px;border-radius:11px;background:var(--hover);gap:2px}
-/* .toolbar: the settings sheet styles its own .seg2 (settings/sheet.css), loaded later */
-.toolbar .seg2 button{display:grid;place-items:center;min-width:30px;height:28px;padding:0 8px;border-radius:8px;color:var(--muted)}
-html:not(.gv) .seg2 [data-view=list],.gv .seg2 [data-view=grid]{background:var(--glass-pop);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
-.dark:not(.gv) .seg2 [data-view=list],.dark.gv .seg2 [data-view=grid]{background:var(--hover-2)}
-.dp .panelbtn{color:var(--fg);background:var(--hover)}
-html:not(.js) .toolbar .right,.vw .toolbar:not(.vx) .right{display:none}
-@media (max-width: 640px){
-  .toolbar .filter{width:auto;flex:1;min-width:0}
-  .toolbar .count{display:none}
+.pathbar.wrapped {
+  flex-wrap: wrap;
+  row-gap: 4px;
 }
-.empty{padding:40px 12px;color:var(--muted);text-align:center}
-
+.pathbar.wrapped > .crumbs {
+  flex-basis: 100%;
+}
+.tbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.tbtn:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 8px;
+}
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 320px;
+  height: 38px;
+  padding: 0 8px 0 12px;
+  border-radius: 12px;
+  color: var(--muted);
+}
+.filter.lg {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+/* a 2px accent ring (over 3:1 on both themes) with a soft halo; a text field shows it on a click too */
+.filter:focus-within {
+  box-shadow:
+    var(--lgshadow),
+    0 0 0 2px var(--accent),
+    0 0 0 5px var(--accent-soft);
+}
+/* a placeholder longer than a narrow box ends in an ellipsis, not cut mid-letter ("Filter this folde") */
+.filter input {
+  flex: 1;
+  outline: 0;
+  min-width: 0;
+  font-size: 13.5px;
+  color: var(--fg);
+  text-overflow: ellipsis;
+}
+.filter input::placeholder {
+  color: var(--muted);
+}
+.filter input::-webkit-search-cancel-button {
+  display: none;
+}
+/* on a narrow desktop column the filter gives way first (down to 180px), then the count is cut */
+.toolbar .count {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+@media (min-width: 861px) {
+  .toolbar .filter {
+    flex: 1 1 0;
+    width: auto;
+    max-width: 320px;
+    min-width: 180px;
+  }
+}
+.toolbar .right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.seg2 {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--hover);
+  gap: 2px;
+}
+/* .toolbar: the settings sheet styles its own .seg2 (settings/sheet.css), loaded later */
+.toolbar .seg2 button {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+html:not(.gv) .seg2 [data-view="list"],
+.gv .seg2 [data-view="grid"] {
+  background: var(--glass-pop);
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+.dark:not(.gv) .seg2 [data-view="list"],
+.dark.gv .seg2 [data-view="grid"] {
+  background: var(--hover-2);
+}
+.dp .panelbtn {
+  color: var(--fg);
+  background: var(--hover);
+}
+html:not(.js) .toolbar .right,
+.vw .toolbar:not(.vx) .right {
+  display: none;
+}
+@media (max-width: 640px) {
+  .toolbar .filter {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+  }
+  .toolbar .count {
+    display: none;
+  }
+}
+.empty {
+  padding: 40px 12px;
+  color: var(--muted);
+  text-align: center;
+}

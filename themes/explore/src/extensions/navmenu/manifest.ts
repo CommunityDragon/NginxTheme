@@ -6,10 +6,6 @@ import type { Manifest } from "../../core/ext/api";
 // popovers, so a click always works
 export default {
   name: "Menus",
-  description:
-    "The animated Games, Projects and Links menus, and the phone menu.",
-  activate: [
-    { press: "#nav [popovertarget]" },
-    { hover: "#nav [popovertarget]" },
-  ],
+  description: "The animated Games, Projects and Links menus, and the phone menu.",
+  activate: [{ press: "#nav [popovertarget]" }, { hover: "#nav [popovertarget]" }],
 } satisfies Manifest;

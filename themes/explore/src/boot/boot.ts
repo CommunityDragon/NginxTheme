@@ -26,10 +26,6 @@ import "./cd";
 // and game pages until the notice is hidden. One write, so both are fetched in parallel.
 if (lang !== "en" && !rd) {
   const u = `/.theme/v5/i18n/${lang}.`;
-  const s = (f: string) =>
-    `<script src="${u}${f}${__I18N__[lang]}.js"></script>`;
-  document.write(
-    s("") +
-      (pt === "nf" || (pt !== "home" && !cls.includes("nn")) ? s("n.") : ""),
-  );
+  const s = (f: string) => `<script src="${u}${f}${__I18N__[lang]}.js"></script>`;
+  document.write(s("") + (pt === "nf" || (pt !== "home" && !cls.includes("nn")) ? s("n.") : ""));
 }

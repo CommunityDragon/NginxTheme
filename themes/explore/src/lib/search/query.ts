@@ -1,16 +1,7 @@
 // Query side of the index: parse the terms, mark matching directories, test block signatures,
 // rank and collect hits. Functions take the Index they read (`ix`); the loops live in ./scan.ts.
 import type { Index } from "./index.ts";
-import {
-  dirPass,
-  endsOk,
-  folderKeys,
-  orBit,
-  ownBlocks,
-  radix,
-  sigPass,
-  Top,
-} from "./scan.ts";
+import { dirPass, endsOk, folderKeys, orBit, ownBlocks, radix, sigPass, Top } from "./scan.ts";
 import { BIG, NONE, startHash, stemMix } from "./signature.ts";
 import { bnd, CLS, decodeOut, encode } from "./text.ts";
 import type { Glob, Hit, Result, Snap, Term, U32 } from "./types.ts";
@@ -49,8 +40,7 @@ function terms(ix: Index, q: string): { t: Term[]; globs: Glob[] } {
 
 function stemBits(ix: Index, s: string): number[] {
   let h = 0x811c9dc5;
-  for (let k = 0; k < s.length; k++)
-    h = Math.imul(h ^ (s.charCodeAt(k) & 255), 16777619);
+  for (let k = 0; k < s.length; k++) h = Math.imul(h ^ (s.charCodeAt(k) & 255), 16777619);
   const m = stemMix(h);
   return [ix.T0 + (m & 1023), ix.T0 + ((m >>> 10) & 1023)];
 }
@@ -88,11 +78,7 @@ function grams(ix: Index, s: string): number[] {
     const b = (c1 << 6) | c;
     put(b);
     if (tri && i > 1)
-      put(
-        BIG +
-          (Math.imul((CLS[s.charCodeAt(i - 2) & 255] << 12) | b, 0x9e3779b1) >>>
-            (32 - tri)),
-      );
+      put(BIG + (Math.imul((CLS[s.charCodeAt(i - 2) & 255] << 12) | b, 0x9e3779b1) >>> (32 - tri)));
   }
   return g;
 }
@@ -182,13 +168,7 @@ function dirsOf(
   for (const g of segs)
     for (let k = s0[g]; k < s0[g + 1]; k++) {
       const d = sl[k];
-      if (
-        d >= lo &&
-        d < hi &&
-        !r[d] &&
-        (!prev || prev[par[d]]) &&
-        (!inScope || inScope[d])
-      ) {
+      if (d >= lo && d < hi && !r[d] && (!prev || prev[par[d]]) && (!inScope || inScope[d])) {
         r[d] = 1;
         l[c++] = d;
       }
@@ -256,8 +236,7 @@ function prepare(
     } else {
       inScope = new Uint8Array(nd);
       const pre = dirPath(ix, sd, false);
-      for (let d = 0; d < nd; d++)
-        inScope[d] = +(d !== sd && ds.startsWith(pre, dirOff[d]));
+      for (let d = 0; d < nd; d++) inScope[d] = +(d !== sd && ds.startsWith(pre, dirOff[d]));
     }
   }
   const all = (1 << T) - 1 || -1;
@@ -315,14 +294,7 @@ function prepare(
     let E: Uint8Array | null = null;
     let EL: U32 | null = null;
     for (let k = 0; k < parts.length; k++)
-      [E, EL] = dirsOf(
-        ix,
-        segMatch(ix, parts[k], k ? 1 : 0),
-        E,
-        lo,
-        hi,
-        inScope,
-      );
+      [E, EL] = dirsOf(ix, segMatch(ix, parts[k], k ? 1 : 0), E, lo, hi, inScope);
     if (!E || !EL) continue;
     const tail = t[i].tail;
     if (!tail) {
@@ -348,8 +320,7 @@ function prepare(
   // terms that make a folder a hit with its own name: plain terms, and "/" terms whose
   // tail (or, without a tail, last head part) names it
   const hitRank = t.reduce(
-    (m, x, i) =>
-      x.rank && (!x.head || x.tail || x.head.length > 1) ? m | (1 << i) : m,
+    (m, x, i) => (x.rank && (!x.head || x.tail || x.head.length > 1) ? m | (1 << i) : m),
     0,
   );
 
@@ -387,26 +358,14 @@ function prepare(
       const m = dm[fd[f]];
       if (m)
         for (let i = 0; i < T; i++)
-          if (m & (1 << i))
-            D[i * NW + (f >> (bs + 5))] |= 1 << ((f >> bs) & 31);
+          if (m & (1 << i)) D[i * NW + (f >> (bs + 5))] |= 1 << ((f >> bs) & 31);
     }
   }
 
   // 3. folders whose own name matches
   let dirs = 0;
   if (!globs.length && !t.some((x) => x.head && x.rank)) {
-    folderKeys(
-      hitDirs,
-      dirSeg,
-      segBits,
-      segTier,
-      segPos,
-      segOff,
-      ix.dirDepth,
-      rankAll,
-      T,
-      top,
-    );
+    folderKeys(hitDirs, dirSeg, segBits, segTier, segPos, segOff, ix.dirDepth, rankAll, T, top);
     dirs = hitDirs.length;
   } else if (!globs.length)
     for (const d of hitDirs) {
@@ -423,29 +382,17 @@ function prepare(
         } else if (ti.head && own[d] & hitRank & (1 << i)) {
           // the dir's own name is the tail (prefix match) or ends the head (suffix match)
           const sl = segOff[g + 1] - 1 - segOff[g];
-          const x =
-            ti.tail ||
-            ti.head.slice(ti.head.lastIndexOf("/", ti.head.length - 2) + 1, -1);
+          const x = ti.tail || ti.head.slice(ti.head.lastIndexOf("/", ti.head.length - 2) + 1, -1);
           const at = ti.tail ? 0 : sl - x.length;
           tier +=
-            x.length === sl
-              ? 0
-              : ti.tail
-                ? 1
-                : bnd(sgs.charCodeAt(segOff[g] + at - 1))
-                  ? 2
-                  : 3;
+            x.length === sl ? 0 : ti.tail ? 1 : bnd(sgs.charCodeAt(segOff[g] + at - 1)) ? 2 : 3;
           if (pos === 63) pos = Math.min(at, 62);
         } else tier += 4;
       }
       dirs++;
       const len = Math.min(segOff[g + 1] - 1 - segOff[g], 255);
       top.put(
-        ((((tier * 32 + Math.min(ix.dirDepth[d], 31)) * 256 + len) * 64 + pos) *
-          2 +
-          1) *
-          SH +
-          d,
+        ((((tier * 32 + Math.min(ix.dirDepth[d], 31)) * 256 + len) * 64 + pos) * 2 + 1) * SH + d,
       );
     }
 
@@ -468,23 +415,7 @@ function prepare(
   const ob = new Uint32Array(Math.max(0, b1 - b0));
   const ok20 = new Uint32Array(ob.length);
   const nmk = new Uint32Array(nb ? b1 : 0); // per block: terms whose name signature passed (+ bit 31: all files match via folders)
-  const nc = sigPass(
-    t,
-    ix.sig,
-    ix.W,
-    b0,
-    b1,
-    L2,
-    D,
-    F,
-    DC,
-    NW,
-    ix.bmin,
-    ix.bmin2,
-    nmk,
-    ob,
-    ok20,
-  );
+  const nc = sigPass(t, ix.sig, ix.W, b0, b1, L2, D, F, DC, NW, ix.bmin, ix.bmin2, nmk, ob, ok20);
   const [cand, cv] = radix(ob, ok20, nc);
 
   // 5. scan candidates best-bound first
@@ -542,8 +473,7 @@ function prepare(
           const s = nameOff[f] - pBase - bo;
           if (blk.startsWith(ti.tail, s)) {
             const nl = nameOff[f + 1] - nameOff[f] - 1;
-            nt[(f - fa) * T + i] =
-              ti.tail.length === nl || blk[s + ti.tail.length] === "." ? 0 : 1;
+            nt[(f - fa) * T + i] = ti.tail.length === nl || blk[s + ti.tail.length] === "." ? 0 : 1;
             if (ti.rank && np[f - fa] === 63) np[f - fa] = 0;
           }
         }
@@ -591,12 +521,7 @@ function prepare(
       if (!good) continue;
       if (
         gEnd.length &&
-        !endsOk(
-          blk,
-          gEnd,
-          nameOff[f] - pBase - bo,
-          nameOff[f + 1] - pBase - bo - 1,
-        )
+        !endsOk(blk, gEnd, nameOff[f] - pBase - bo, nameOff[f + 1] - pBase - bo - 1)
       )
         continue;
       if (globs.length && !globOk(ix, globs, f, d)) continue;
@@ -604,12 +529,7 @@ function prepare(
       if (!bulk) total++;
       if (!score) continue;
       const nl = Math.min(nameOff[f + 1] - nameOff[f] - 1, 255);
-      top.put(
-        (((tier * 32 + Math.min(depth[d], 31)) * 256 + nl) * 64 + np[f - fa]) *
-          2 *
-          SH +
-          f,
-      );
+      top.put((((tier * 32 + Math.min(depth[d], 31)) * 256 + nl) * 64 + np[f - fa]) * 2 * SH + f);
     }
     if (hit) hitBlocks[w] |= bm;
   };
@@ -630,8 +550,7 @@ function prepare(
     scan,
     // lower bound on any key in candidate j: its (tier, depth, length), position 0 or 63,
     // and its first file id (ties on everything else go to the lower id)
-    bound: (j) =>
-      ((cv[j] >>> 1) * 64 + (cv[j] & 1) * 63) * 2 * SH + cand[j] * B,
+    bound: (j) => ((cv[j] >>> 1) * 64 + (cv[j] & 1) * 63) * 2 * SH + cand[j] * B,
     kth: () => top.kth(),
     snap,
     end: () => {
@@ -665,14 +584,11 @@ function globOk(ix: Index, gl: Glob[], f: number, d: number): boolean {
     for (let k = 0; k < g.parts.length; k++) {
       const pt = g.parts[k];
       let x = path.indexOf(pt, at);
-      if (k === 0 && g.a0)
-        while (x > 0 && path[x - 1] !== "/") x = path.indexOf(pt, x + 1);
+      if (k === 0 && g.a0) while (x > 0 && path[x - 1] !== "/") x = path.indexOf(pt, x + 1);
       if (k === g.parts.length - 1 && g.a1) {
         const y = path.length - pt.length;
         x =
-          y >= at &&
-          path.startsWith(pt, y) &&
-          (k || !g.a0 || y === 0 || path[y - 1] === "/")
+          y >= at && path.startsWith(pt, y) && (k || !g.a0 || y === 0 || path[y - 1] === "/")
             ? y
             : -1;
       }
@@ -690,10 +606,7 @@ function dirPath(ix: Index, d: number, orig: boolean): string {
 
 function name(ix: Index, f: number, orig: boolean): string {
   const [p, po, base] = ix.piece((f / ix.PF) | 0);
-  return (orig && po ? po : p).slice(
-    ix.nameOff[f] - base,
-    ix.nameOff[f + 1] - base - 1,
-  );
+  return (orig && po ? po : p).slice(ix.nameOff[f] - base, ix.nameOff[f + 1] - base - 1);
 }
 
 function hl(low: string, from: number, t: Term[]): number[] {

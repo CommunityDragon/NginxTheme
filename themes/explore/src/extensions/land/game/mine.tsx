@@ -81,8 +81,7 @@ export function Mine({ CD }: { CD: CDGlobal }) {
   const [tab, setTab] = useState(-1);
   useEffect(() => {
     const f = () => bump((n) => n + 1);
-    const s = (e: StorageEvent) =>
-      (e.key === "cd.pins" || e.key === "cd.recent") && f();
+    const s = (e: StorageEvent) => (e.key === "cd.pins" || e.key === "cd.recent") && f();
     d.addEventListener("cd:pins", f);
     addEventListener("storage", s);
     return () => {

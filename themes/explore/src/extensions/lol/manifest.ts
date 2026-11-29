@@ -5,8 +5,7 @@ const V1 = "plugins/rcp-be-lol-game-data/global/default/v1/";
 const AS = "plugins/rcp-be-lol-game-data/global/default/assets/";
 export default {
   name: "League of Legends",
-  description:
-    "Its links in the nav, the game picker, the home tiles and the footer.",
+  description: "Its links in the nav, the game picker, the home tiles and the footer.",
   activate: [],
   contributes: {
     game: {

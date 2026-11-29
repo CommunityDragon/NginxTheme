@@ -34,16 +34,16 @@ Set `RAW=https://…` to use a different host. Before a commit, run `npm run typ
 `src/` holds three trees and nothing else: `html/` (the markup), `styles/` (the CSS) and
 `scripts/` (the TypeScript). Each part of the page has a file or folder of the same name in each:
 
-| Part | Markup (`src/html/`) | Styles (`src/styles/`) | Scripts (`src/scripts/`) |
-| --- | --- | --- | --- |
-| The `<head>` | `head.html` | | `head/head.ts` (inlined, runs before first paint), `page/seo.ts` |
-| The nav bar and its menus | `nav.html` | `parts/nav.css`, `parts/nav-search.css`, `parts/nav-menus.css`, `parts/nav-phone-menu.css` | `page/nav/` (`nav.ts`: `initNav`) |
-| The hero and its search fields | `hero.html` | `parts/hero.css`, `parts/hero-search.css` | `page/search-fields/` (`search-fields.ts`: `initSearchFields`; `load-search.ts`: `loadSearchWhenIdle`) |
-| The listing's card: its bar, the crumbs and the table | `listing.html` | `parts/listing-card.css`, `parts/listing-crumbs.css`, `parts/listing-table.css`, `parts/listing-grid.css` | `page/listing/` (`listing.ts`: `initListing`): `toolbar.ts`, `crumbs/`, `table/` |
-| The home page (the listing at `/`) | | `pages/home.css` | `page/listing/home/` |
-| The search results (in `listing.html`) | | `search.css` (the search adds it) | `search/` (a chunk of its own) and `worker/` (its worker) |
-| The footer | `footer.html` | `parts/footer.css` | |
-| The whole page | `index.html` (the frame) | `page.css` (imports only), `base/`, `components/`, `states/reveal.css` | `page/page.ts`, `page/startup/`, `page/ads.ts`, `shared/` |
+| Part                                                  | Markup (`src/html/`)     | Styles (`src/styles/`)                                                                                    | Scripts (`src/scripts/`)                                                                               |
+| ----------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| The `<head>`                                          | `head.html`              |                                                                                                           | `head/head.ts` (inlined, runs before first paint), `page/seo.ts`                                       |
+| The nav bar and its menus                             | `nav.html`               | `parts/nav.css`, `parts/nav-search.css`, `parts/nav-menus.css`, `parts/nav-phone-menu.css`                | `page/nav/` (`nav.ts`: `initNav`)                                                                      |
+| The hero and its search fields                        | `hero.html`              | `parts/hero.css`, `parts/hero-search.css`                                                                 | `page/search-fields/` (`search-fields.ts`: `initSearchFields`; `load-search.ts`: `loadSearchWhenIdle`) |
+| The listing's card: its bar, the crumbs and the table | `listing.html`           | `parts/listing-card.css`, `parts/listing-crumbs.css`, `parts/listing-table.css`, `parts/listing-grid.css` | `page/listing/` (`listing.ts`: `initListing`): `toolbar.ts`, `crumbs/`, `table/`                       |
+| The home page (the listing at `/`)                    |                          | `pages/home.css`                                                                                          | `page/listing/home/`                                                                                   |
+| The search results (in `listing.html`)                |                          | `search.css` (the search adds it)                                                                         | `search/` (a chunk of its own) and `worker/` (its worker)                                              |
+| The footer                                            | `footer.html`            | `parts/footer.css`                                                                                        |                                                                                                        |
+| The whole page                                        | `index.html` (the frame) | `page.css` (imports only), `base/`, `components/`, `states/reveal.css`                                    | `page/page.ts`, `page/startup/`, `page/ads.ts`, `shared/`                                              |
 
 `index.html` is the frame: the `<html>`, `<head>` and `<body>` tags, the entries (the boot
 script, the stylesheet and the page code) and one `<!-- include: src/html/<part>.html -->` per
@@ -59,14 +59,14 @@ line breaks between tags.
 `styles/page.css` imports every other file in cascade order, a folder at a time, and holds no
 rules of its own. Its comment says what each folder is for:
 
-| Folder | What it holds |
-| --- | --- |
-| `base/` | The colours, sizes and fonts (`tokens.css`); the page-wide rules, the `.container` column and the shared keyframes (`base.css`). |
+| Folder        | What it holds                                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `base/`       | The colours, sizes and fonts (`tokens.css`); the page-wide rules, the `.container` column and the shared keyframes (`base.css`).     |
 | `components/` | What more than one part uses: the buttons (`buttons.css`), the dropdown panel (`dropdown.css`) and the game icons (`game-icon.css`). |
-| `parts/` | One file per part of the page, top to bottom, named after the part (`nav-*`, `hero-*`, `listing-*`, `footer`). |
-| `pages/` | What one kind of page changes: the home page (`home.css`). |
-| `states/` | What a state of the whole page changes: the raw parts stay hidden until the page code has made them (`reveal.css`). |
-| `search.css` | The search's own styles, which the search chunk adds when it loads (imported with `?inline`). |
+| `parts/`      | One file per part of the page, top to bottom, named after the part (`nav-*`, `hero-*`, `listing-*`, `footer`).                       |
+| `pages/`      | What one kind of page changes: the home page (`home.css`).                                                                           |
+| `states/`     | What a state of the whole page changes: the raw parts stay hidden until the page code has made them (`reveal.css`).                  |
+| `search.css`  | The search's own styles, which the search chunk adds when it loads (imported with `?inline`).                                        |
 
 Every file holds its rules in this order: the base rules, then light mode, phones (up to 860px
 wide), short landscape screens and touch screens. The stylesheet styles the raw fancyindex table,
@@ -77,13 +77,13 @@ so the page looks right before the code runs. There are no cascade layers (`@lay
 
 `scripts/` has one folder per program, each built on its own, and `shared/`:
 
-| Folder | The program | Imports from outside its folder |
-| --- | --- | --- |
-| `head/` | The boot script, inlined into the `<head>`: theme, page kind and the iPhone Safari layout as `<html>` classes, so nothing flashes. | `shared/` |
-| `page/` | The page code, inlined at the end of the page. `page.ts` calls one init function per part (`initNav`, `initListing`, `initSearchFields`), in the order its comment lists. `startup/` is the fallback and the reveal, `seo.ts` each folder's title, description and canonical URL, `ads.ts` the ad script. | `shared/`; from `search/`, only `search.ts` (the `import()`) and `search-context.ts` (what the page hands the search) |
-| `search/` | The search, `r/search.<hash>.js`, `import()`ed by `page/search-fields/load-search.ts`. `search.ts` is the chunk's entry and lists its modules. | `shared/`; from `worker/`, only `worker.ts?worker` and `protocol.ts` (the messages' types) |
-| `worker/` | The search's web worker, `r/worker.<hash>.js`: it downloads `/<patch>/cdragon/files.exported.txt` once, keeps the index in IndexedDB (`store.ts`, ETag-revalidated) and answers queries off the main thread. `search-index/` builds, stores and queries the index. | `shared/` |
-| `shared/` | Helpers every program can use: finding elements (`dom.ts`), text (`text.ts`), the localStorage cache (`cache.ts`), `/json/` requests (`net.ts`), where the page is (`page.ts`), sizes and dates (`format.ts`), the patch order (`patches.ts`), what latest and pbe point at (`versions.ts`), the row icons (`icons.ts`), and the globals the DOM types lack (`globals.d.ts`). The search bundles its own copy of the ones it uses. | nothing |
+| Folder    | The program                                                                                                                                                                                                                                                                                                                                                                                                                        | Imports from outside its folder                                                                                       |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `head/`   | The boot script, inlined into the `<head>`: theme, page kind and the iPhone Safari layout as `<html>` classes, so nothing flashes.                                                                                                                                                                                                                                                                                                 | `shared/`                                                                                                             |
+| `page/`   | The page code, inlined at the end of the page. `page.ts` calls one init function per part (`initNav`, `initListing`, `initSearchFields`), in the order its comment lists. `startup/` is the fallback and the reveal, `seo.ts` each folder's title, description and canonical URL, `ads.ts` the ad script.                                                                                                                          | `shared/`; from `search/`, only `search.ts` (the `import()`) and `search-context.ts` (what the page hands the search) |
+| `search/` | The search, `r/search.<hash>.js`, `import()`ed by `page/search-fields/load-search.ts`. `search.ts` is the chunk's entry and lists its modules.                                                                                                                                                                                                                                                                                     | `shared/`; from `worker/`, only `worker.ts?worker` and `protocol.ts` (the messages' types)                            |
+| `worker/` | The search's web worker, `r/worker.<hash>.js`: it downloads `/<patch>/cdragon/files.exported.txt` once, keeps the index in IndexedDB (`store.ts`, ETag-revalidated) and answers queries off the main thread. `search-index/` builds, stores and queries the index.                                                                                                                                                                 | `shared/`                                                                                                             |
+| `shared/` | Helpers every program can use: finding elements (`dom.ts`), text (`text.ts`), the localStorage cache (`cache.ts`), `/json/` requests (`net.ts`), where the page is (`page.ts`), sizes and dates (`format.ts`), the patch order (`patches.ts`), what latest and pbe point at (`versions.ts`), the row icons (`icons.ts`), and the globals the DOM types lack (`globals.d.ts`). The search bundles its own copy of the ones it uses. | nothing                                                                                                               |
 
 Inside `page/`, the parts `nav/`, `search-fields/` and `listing/` never import from each other:
 what two of them need goes to `shared/`, or is passed through `page.ts`. `npm run lint` enforces
@@ -96,15 +96,16 @@ happen in.
 
 ### The rest
 
-| File | What it is |
-| --- | --- |
-| `assets/` | Images: the logo, touch icon and link preview (`brand/`), the game icons (`games/`) and the hero and home-card art (`art/`). In the HTML and the CSS, refer to one as `/assets/<folder>/<name>`. The build swaps in the hashed URL it is deployed under, `/.theme/r/<name>.<hash>.<ext>` (without the folder, so every file name must be unique). Only referenced files are emitted. |
-| `vite.config.ts` | The build. Vite builds `index.html` (the page code, the search chunk, the worker and the assets) and minifies the code with terser and the CSS with esbuild (which, unlike Lightning CSS, keeps declarations in their order). |
-| `tooling/` | The build's own code. The Vite plugins in `tooling/vite/` put the partials in (`html-includes.ts`), inline the boot script, the CSS and the page code (`inline-script.ts`, `nginx-pages.ts`), cut the page at the listing slot and check the result, and make `npm run dev` serve listings (`fancyindex-dev.ts`, `fancyindex.ts`). `size.ts` prints the size report after `npm run build`. |
-| `tsconfig.json` | Type checking (`npm run typecheck`), which the build skips: Vite only strips the types. Each `tsconfig.json` checks the folder it is in, and the nearest one wins, so an editor picks the right one too. This one holds the shared options and checks the Vite config and `tooling/` under Node; `src/scripts/tsconfig.json` checks the page code against the DOM, and `src/scripts/worker/tsconfig.json` the worker against a worker's globals. |
-| `biome.json` | Formatting and lint rules (`npm run lint`; `npm run lint:fix` formats), with the import rules above. The TypeScript and the CSS are formatted at 100 columns; import sorting is off. `dist/`, `assets/` and the HTML are left alone. |
+| File             | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `assets/`        | Images: the logo, touch icon and link preview (`brand/`), the game icons (`games/`) and the hero and home-card art (`art/`). In the HTML and the CSS, refer to one as `/assets/<folder>/<name>`. The build swaps in the hashed URL it is deployed under, `/.theme/r/<name>.<hash>.<ext>` (without the folder, so every file name must be unique). Only referenced files are emitted.                                                             |
+| `vite.config.ts` | The build. Vite builds `index.html` (the page code, the search chunk, the worker and the assets) and minifies the code with terser and the CSS with esbuild (which, unlike Lightning CSS, keeps declarations in their order).                                                                                                                                                                                                                    |
+| `tooling/`       | The build's own code. The Vite plugins in `tooling/vite/` put the partials in (`html-includes.ts`), inline the boot script, the CSS and the page code (`inline-script.ts`, `nginx-pages.ts`), cut the page at the listing slot and check the result, and make `npm run dev` serve listings (`fancyindex-dev.ts`, `fancyindex.ts`). `size.ts` prints the size report after `npm run build`.                                                       |
+| `tsconfig.json`  | Type checking (`npm run typecheck`), which the build skips: Vite only strips the types. Each `tsconfig.json` checks the folder it is in, and the nearest one wins, so an editor picks the right one too. This one holds the shared options and checks the Vite config and `tooling/` under Node; `src/scripts/tsconfig.json` checks the page code against the DOM, and `src/scripts/worker/tsconfig.json` the worker against a worker's globals. |
+| `biome.json`     | Formatting and lint rules (`npm run lint`; `npm run lint:fix` formats), with the import rules above. The TypeScript and the CSS are formatted at 100 columns; import sorting is off. `dist/`, `assets/` and the HTML are left alone.                                                                                                                                                                                                             |
 
 What gets stored in the browser:
+
 - **localStorage:** theme (`t`), patch list, `latest`/`pbe` versions (1 h), the games menu's LoL line (`gv`), search display options (`sv` path view, `sn` result cap).
 - **sessionStorage:** list/grid choice per folder (`v:<path>`), whether the hero has been seen this session (`hi`), and the iPhone keyboard gap per window width (`navg<width>`, `page/nav/iphone-keyboard-fix.ts`).
 - **IndexedDB `raw-search`:** search indexes.
@@ -114,6 +115,7 @@ What gets stored in the browser:
 Classes follow [BEM](https://getbem.com/naming/): a block (`result-list`), its elements
 (`result-list__row`) and its modifiers (`result-list--error`), always next to the base class
 (`class="file-icon file-icon--folder"`).
+
 - **States** the scripts switch on and off are `is-*` / `has-*` (`is-ready`, `is-dark-theme`,
   `is-phone-menu-open`, `has-mini-search`). The ones on `<html>` are set before first paint by
   `scripts/head/head.ts`.

@@ -1,93 +1,455 @@
 /* CDN link builder (?view=cdn) */
-.si .ept,.eps .ept{width:24px;height:24px;flex:none;border-radius:7px;object-fit:cover;background:var(--hover-2);box-shadow:0 0 0 1px var(--hover-2)}
-.si .ept.ico,.eps .ept.ico{display:grid;place-items:center;color:var(--muted)}
-.si .ept.ico .i,.eps .ept.ico .i{width:14px;height:14px}
-.si .k{margin-left:auto;font:500 10.5px var(--mono);color:var(--faint)}
-/* endpoint chips: the side list's stand-in where main.css hides #side (max-width:1240px) */
-.eps{display:none}
-@media (max-width:1240px){
-  .eps{position:relative;display:flex;gap:8px;max-width:1000px;margin:0 auto 6px;padding:2px;overflow-x:auto;scrollbar-width:none}
-  .eps button{flex:none;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 6px;border-radius:10px;background:var(--hover);color:var(--muted);font-size:13px;font-weight:500;white-space:nowrap}
-  .eps button:hover{background:var(--hover-2);color:var(--fg)}
-  .eps button.on{background:var(--accent-soft);color:var(--fg);font-weight:600;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent)}
+.si .ept,
+.eps .ept {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 7px;
+  object-fit: cover;
+  background: var(--hover-2);
+  box-shadow: 0 0 0 1px var(--hover-2);
 }
-@media (max-width:1240px) and (pointer:coarse){.eps button{height:44px}}
+.si .ept.ico,
+.eps .ept.ico {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.si .ept.ico .i,
+.eps .ept.ico .i {
+  width: 14px;
+  height: 14px;
+}
+.si .k {
+  margin-left: auto;
+  font: 500 10.5px var(--mono);
+  color: var(--faint);
+}
+/* endpoint chips: the side list's stand-in where main.css hides #side (max-width:1240px) */
+.eps {
+  display: none;
+}
+@media (max-width: 1240px) {
+  .eps {
+    position: relative;
+    display: flex;
+    gap: 8px;
+    max-width: 1000px;
+    margin: 0 auto 6px;
+    padding: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .eps button {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px 0 6px;
+    border-radius: 10px;
+    background: var(--hover);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .eps button:hover {
+    background: var(--hover-2);
+    color: var(--fg);
+  }
+  .eps button.on {
+    background: var(--accent-soft);
+    color: var(--fg);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+}
+@media (max-width: 1240px) and (pointer: coarse) {
+  .eps button {
+    height: 44px;
+  }
+}
 /* a mouse cannot scroll a strip that shows no scrollbar (a laptop at 1100px hid the last chips): they wrap */
-@media (max-width:1240px) and (hover:hover) and (pointer:fine){.eps{flex-wrap:wrap}}
-.cdnwrap{max-width:1000px;margin:0 auto}
-.cdnhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:8px 4px 0}
-.cdnhead h2{margin:4px 0;font-size:26px;font-weight:750;letter-spacing:-.03em}
-.cdnhead p{margin:0;color:var(--muted);max-width:64ch}
-.kindtag{flex:none;font:600 11.5px var(--mono);color:var(--muted);padding:5px 9px;border-radius:8px;background:var(--hover)}
-.urlbar{display:flex;align-items:center;gap:12px;margin-top:18px;padding:10px 10px 10px 16px;border-radius:12px;background:var(--panel);box-shadow:var(--edge)}
-.urlbar .u{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font:450 13.5px/24px var(--mono)}
-.urlbar .host,.urlbar .sl{color:var(--faint)}
-.urlbar .host{display:block}
-.urlbar .uv{font:inherit;color:var(--accent);text-decoration:underline dotted color-mix(in srgb,var(--accent) 60%,transparent);text-underline-offset:4px;border-radius:4px;padding:0 1px;margin:0 -1px}
-.urlbar .uv:hover,.urlbar .uv[aria-expanded=true]{background:var(--accent-soft);text-decoration-style:solid}
-.urlbar .acts{display:flex;gap:8px;flex:none}
-.urlbar .acts .btn{height:32px;padding:0 12px;border-radius:8px;font-size:13px;gap:6px}
-.cdnpv{position:relative;margin-top:14px;border-radius:18px;overflow:hidden;background:var(--hover);display:grid;place-items:center;min-height:240px}
-.cdnpv.wide{aspect-ratio:2.35/1;min-height:0}
-.cdnpv.wide img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
-.cdnpv.tall{min-height:0}
-.cdnpv.tall img{height:420px;width:auto;border-radius:12px;margin:22px}
-.cdnpv.sq img{width:280px;height:280px;margin:34px;border-radius:14px;object-fit:cover}
-.cdnpv.small img{width:128px;height:128px;margin:56px;border-radius:16px;box-shadow:0 18px 50px -12px rgba(0,0,0,.7)}
-.cdnpv.check{background-color:var(--panel);background-image:linear-gradient(45deg,var(--hover) 25%,transparent 25%,transparent 75%,var(--hover) 75%),linear-gradient(45deg,var(--hover) 25%,transparent 25%,transparent 75%,var(--hover) 75%);background-size:22px 22px;background-position:0 0,11px 11px}
-.cdnpv .bjson{max-height:330px;width:100%;margin:0;border-radius:0;background:none}
-.cdnpv .badge{position:absolute;left:12px;bottom:12px;padding:5px 10px;border-radius:9px;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font:500 12px var(--mono)}
-.picks{margin-top:18px}
-.picks .lb{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 4px 10px;font-size:13px;color:var(--muted);font-weight:550}
-.picks .lb small{color:var(--faint);font-weight:450;font-size:12px;text-align:right}
-.picks .strip{display:flex;gap:10px;overflow-x:auto;padding:3px 3px 6px;scrollbar-width:thin}
-.picks .strip button{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font:500 12px var(--mono)}
-.picks .strip img{width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--hover);transition:box-shadow .15s}
-.picks .strip button:hover img{box-shadow:0 0 0 2px var(--hover-2)}
-.picks .strip button.on{color:var(--fg)}
-.picks .strip button.on img{box-shadow:0 0 0 2px var(--accent)}
+@media (max-width: 1240px) and (hover: hover) and (pointer: fine) {
+  .eps {
+    flex-wrap: wrap;
+  }
+}
+.cdnwrap {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.cdnhead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 4px 0;
+}
+.cdnhead h2 {
+  margin: 4px 0;
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.cdnhead p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 64ch;
+}
+.kindtag {
+  flex: none;
+  font: 600 11.5px var(--mono);
+  color: var(--muted);
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--hover);
+}
+.urlbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--edge);
+}
+.urlbar .u {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  font: 450 13.5px / 24px var(--mono);
+}
+.urlbar .host,
+.urlbar .sl {
+  color: var(--faint);
+}
+.urlbar .host {
+  display: block;
+}
+.urlbar .uv {
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline dotted color-mix(in srgb, var(--accent) 60%, transparent);
+  text-underline-offset: 4px;
+  border-radius: 4px;
+  padding: 0 1px;
+  margin: 0 -1px;
+}
+.urlbar .uv:hover,
+.urlbar .uv[aria-expanded="true"] {
+  background: var(--accent-soft);
+  text-decoration-style: solid;
+}
+.urlbar .acts {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+.urlbar .acts .btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  gap: 6px;
+}
+.cdnpv {
+  position: relative;
+  margin-top: 14px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--hover);
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+}
+.cdnpv.wide {
+  aspect-ratio: 2.35 / 1;
+  min-height: 0;
+}
+.cdnpv.wide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+.cdnpv.tall {
+  min-height: 0;
+}
+.cdnpv.tall img {
+  height: 420px;
+  width: auto;
+  border-radius: 12px;
+  margin: 22px;
+}
+.cdnpv.sq img {
+  width: 280px;
+  height: 280px;
+  margin: 34px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.cdnpv.small img {
+  width: 128px;
+  height: 128px;
+  margin: 56px;
+  border-radius: 16px;
+  box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.7);
+}
+.cdnpv.check {
+  background-color: var(--panel);
+  background-image:
+    linear-gradient(45deg, var(--hover) 25%, transparent 25%, transparent 75%, var(--hover) 75%),
+    linear-gradient(45deg, var(--hover) 25%, transparent 25%, transparent 75%, var(--hover) 75%);
+  background-size: 22px 22px;
+  background-position:
+    0 0,
+    11px 11px;
+}
+.cdnpv .bjson {
+  max-height: 330px;
+  width: 100%;
+  margin: 0;
+  border-radius: 0;
+  background: none;
+}
+.cdnpv .badge {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font: 500 12px var(--mono);
+}
+.picks {
+  margin-top: 18px;
+}
+.picks .lb {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 4px 10px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.picks .lb small {
+  color: var(--faint);
+  font-weight: 450;
+  font-size: 12px;
+  text-align: right;
+}
+.picks .strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 3px 3px 6px;
+  scrollbar-width: thin;
+}
+.picks .strip button {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font: 500 12px var(--mono);
+}
+.picks .strip img {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--hover);
+  transition: box-shadow 0.15s;
+}
+.picks .strip button:hover img {
+  box-shadow: 0 0 0 2px var(--hover-2);
+}
+.picks .strip button.on {
+  color: var(--fg);
+}
+.picks .strip button.on img {
+  box-shadow: 0 0 0 2px var(--accent);
+}
 /* the link takes the row beside "Same file on RAW:" while it has 240px, else a row of its own; it breaks
    after a "/" (the <wbr>s), never inside a name */
-.samefile{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:18px 4px 0;color:var(--muted);font-size:13px}
-.samefile>span{white-space:nowrap}
-.samefile .i{flex:none}
-.samefile a{font:12px var(--mono);color:var(--fg);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px;flex:1 1 240px;min-width:0;overflow-wrap:anywhere}
-.cdnref{margin-top:34px;padding-top:22px;box-shadow:inset 0 1px 0 var(--hover)}
-.cdnref h3{margin:0 0 10px;font-size:15px;font-weight:650}
-.cdnref .patl{display:block;margin-bottom:22px;font:13.5px var(--mono);color:var(--muted);white-space:nowrap;overflow-x:auto}
-.cdnref .patl b{color:var(--accent);font-weight:600}
-.cdnref dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 20px;margin:0;font-size:14px;line-height:1.55}
-.cdnref dt{font:600 13px var(--mono);padding-top:1px}
-.cdnref dd{margin:0;color:var(--muted)}
-.cdnref dd code{font:12.5px var(--mono);color:var(--fg);padding:1px 5px;border-radius:5px;background:var(--hover-2)}
-.cdnref .hint{margin:20px 0 0;color:var(--faint);font-size:13px}
-.popv.fp{min-width:0}
-.popv.fp .opts{display:grid;grid-template-columns:repeat(4,64px);gap:6px;padding:4px}
-.popv.fp .opts a{flex-direction:column;gap:4px;padding:6px 0 4px;justify-content:center;font:500 11.5px var(--mono);color:var(--muted)}
-.popv.fp .opts a img{width:44px;height:44px;border-radius:9px;object-fit:cover}
-.popv.fp .opts a.on{color:var(--fg)}
-.popv.fp .opts a.on img{box-shadow:0 0 0 2px var(--accent)}
-@media (max-width:860px){
-  .cdnref .patl{white-space:normal;overflow-wrap:anywhere}
-  .urlbar{flex-direction:column;align-items:stretch;padding:12px 12px 10px 14px}
-  .urlbar .u{white-space:normal;font-size:13px;line-height:22px}
-  /* "Αντιγραφή συνδέσμου" + "Άνοιγμα" (el, ru) ran 37px past a 280px phone: the second button takes the next line */
-  .urlbar .acts{flex-wrap:wrap}
-  .cdnref dl{grid-template-columns:1fr;gap:2px}
-  .cdnref dd{margin-bottom:10px}
-  .cdnpv.sq img{width:200px;height:200px}
-  .cdnpv.tall img{height:300px}
+.samefile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 18px 4px 0;
+  color: var(--muted);
+  font-size: 13px;
 }
-@media (max-width:640px){
-  .cdnhead h2{font-size:22px}
-  .picks .lb{flex-direction:column;gap:2px}
-  .picks .lb small{text-align:left}
+.samefile > span {
+  white-space: nowrap;
+}
+.samefile .i {
+  flex: none;
+}
+.samefile a {
+  font: 12px var(--mono);
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 3px;
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cdnref {
+  margin-top: 34px;
+  padding-top: 22px;
+  box-shadow: inset 0 1px 0 var(--hover);
+}
+.cdnref h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.cdnref .patl {
+  display: block;
+  margin-bottom: 22px;
+  font: 13.5px var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.cdnref .patl b {
+  color: var(--accent);
+  font-weight: 600;
+}
+.cdnref dl {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 10px 20px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.cdnref dt {
+  font: 600 13px var(--mono);
+  padding-top: 1px;
+}
+.cdnref dd {
+  margin: 0;
+  color: var(--muted);
+}
+.cdnref dd code {
+  font: 12.5px var(--mono);
+  color: var(--fg);
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--hover-2);
+}
+.cdnref .hint {
+  margin: 20px 0 0;
+  color: var(--faint);
+  font-size: 13px;
+}
+.popv.fp {
+  min-width: 0;
+}
+.popv.fp .opts {
+  display: grid;
+  grid-template-columns: repeat(4, 64px);
+  gap: 6px;
+  padding: 4px;
+}
+.popv.fp .opts a {
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0 4px;
+  justify-content: center;
+  font: 500 11.5px var(--mono);
+  color: var(--muted);
+}
+.popv.fp .opts a img {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.popv.fp .opts a.on {
+  color: var(--fg);
+}
+.popv.fp .opts a.on img {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+@media (max-width: 860px) {
+  .cdnref .patl {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .urlbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 12px 10px 14px;
+  }
+  .urlbar .u {
+    white-space: normal;
+    font-size: 13px;
+    line-height: 22px;
+  }
+  /* "Αντιγραφή συνδέσμου" + "Άνοιγμα" (el, ru) ran 37px past a 280px phone: the second button takes the next line */
+  .urlbar .acts {
+    flex-wrap: wrap;
+  }
+  .cdnref dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .cdnref dd {
+    margin-bottom: 10px;
+  }
+  .cdnpv.sq img {
+    width: 200px;
+    height: 200px;
+  }
+  .cdnpv.tall img {
+    height: 300px;
+  }
+}
+@media (max-width: 640px) {
+  .cdnhead h2 {
+    font-size: 22px;
+  }
+  .picks .lb {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .picks .lb small {
+    text-align: left;
+  }
 }
 /* touch: the URL's pickers are inline-block buttons as tall as the line (32px on a roomier line) and
    reach 6px past it (4px into the slashes) to tap (the URL box gets that room inside its scroll edge); copy and open are 44px */
-@media (pointer:coarse){
-  .urlbar .u{line-height:32px;padding-block:6px;margin-block:-6px}
-  .urlbar .uv{position:relative}
-  .urlbar .uv::after{content:"";position:absolute;inset:-6px -4px}
-  .urlbar .acts .btn{height:44px}
+@media (pointer: coarse) {
+  .urlbar .u {
+    line-height: 32px;
+    padding-block: 6px;
+    margin-block: -6px;
+  }
+  .urlbar .uv {
+    position: relative;
+  }
+  .urlbar .uv::after {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+  }
+  .urlbar .acts .btn {
+    height: 44px;
+  }
 }

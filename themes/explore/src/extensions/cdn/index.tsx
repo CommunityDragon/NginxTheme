@@ -38,13 +38,7 @@ const EP: Record<string, Ep> = {
     "small check",
     `${V1}champion-icons/103.png`,
   ],
-  tile: [
-    "champion",
-    "champion/{champion}/tile/skin/{skin}",
-    "JPEG",
-    "sq",
-    `${SPL}tile_15.jpg`,
-  ],
+  tile: ["champion", "champion/{champion}/tile/skin/{skin}", "JPEG", "sq", `${SPL}tile_15.jpg`],
   portrait: ["champion", "champion/{champion}/portrait", "JPEG", "tall"],
   centered: [
     "champion",
@@ -67,20 +61,8 @@ const EP: Record<string, Ep> = {
     "small check",
     "latest/game/assets/characters/ahri/hud/icons2d/icons_ahri_q.png",
   ],
-  data: [
-    "champion",
-    "champion/{champion}/data",
-    "JSON",
-    "",
-    `${V1}champions/103.json`,
-  ],
-  profile: [
-    "account",
-    "profile-icon/{id}",
-    "JPEG",
-    "small check",
-    `${V1}profile-icons/29.jpg`,
-  ],
+  data: ["champion", "champion/{champion}/data", "JSON", "", `${V1}champions/103.json`],
+  profile: ["account", "profile-icon/{id}", "JPEG", "small check", `${V1}profile-icons/29.jpg`],
 };
 const DEF = {
   patch: "latest",
@@ -139,10 +121,7 @@ export default async function mount(ctx: Ctx) {
           ? `champion/${V.champion}/ability-icon/${o}`
           : `profile-icon/${o}`);
   const params = (k: string) =>
-    [
-      "patch",
-      ...(EP[k][1].match(/\{\w+\}/g) || []).map((p) => p.slice(1, -1)),
-    ] as K[];
+    ["patch", ...(EP[k][1].match(/\{\w+\}/g) || []).map((p) => p.slice(1, -1))] as K[];
   const isDef = () => (Object.keys(DEF) as K[]).every((k) => V[k] === DEF[k]);
   const lbl = (k: K, o: string) => (k === "champion" ? o : o.toUpperCase());
 
@@ -180,24 +159,14 @@ export default async function mount(ctx: Ctx) {
       const on = k === cur;
       const cu = on ? "true" : undefined;
       h.push(
-        <button
-          type="button"
-          class={on ? "si on" : "si"}
-          data-ep={k}
-          aria-current={cu}
-        >
+        <button type="button" class={on ? "si on" : "si"} data-ep={k} aria-current={cu}>
           {thumb(k)}
           <span class="t">{t(k)}</span>
           <span class="k">{e[2]}</span>
         </button>,
       );
       c.push(
-        <button
-          type="button"
-          class={on ? "on" : undefined}
-          data-ep={k}
-          aria-current={cu}
-        >
+        <button type="button" class={on ? "on" : undefined} data-ep={k} aria-current={cu}>
           {thumb(k)}
           {t(k)}
         </button>,
@@ -282,13 +251,7 @@ export default async function mount(ctx: Ctx) {
     const pkl =
       pk === "skin"
         ? t("skins", { c: V.champion })
-        : t(
-            pk === "id"
-              ? "icons"
-              : pk === "ability"
-                ? "abilities"
-                : "champions",
-          );
+        : t(pk === "id" ? "icons" : pk === "ability" ? "abilities" : "champions");
     const same = e[4] && isDef() ? e[4] : "";
     // the pattern with a break chance after each "/" and its parameters in bold
     const pat = `{patch}/${e[1]}`
@@ -318,12 +281,7 @@ export default async function mount(ctx: Ctx) {
               <Ic n="copy" c="sm" />
               {t("copy")}
             </button>
-            <a
-              class="btn"
-              href={json ? url : img(cur)}
-              target="_blank"
-              rel="noopener"
-            >
+            <a class="btn" href={json ? url : img(cur)} target="_blank" rel="noopener">
               <Ic n="ext" c="sm" />
               {t("open")}
             </a>
@@ -365,9 +323,7 @@ export default async function mount(ctx: Ctx) {
           <h3>{t("pattern")}</h3>
           <code class="patl">/{pat}</code>
           <h3>{t("params")}</h3>
-          <dl>
-            {ps.flatMap((p) => [<dt>{p}</dt>, <dd {...raw(t(`d_${p}`))} />])}
-          </dl>
+          <dl>{ps.flatMap((p) => [<dt>{p}</dt>, <dd {...raw(t(`d_${p}`))} />])}</dl>
           <p class="hint">{json ? t("json") : t("img", { k: e[2] })}</p>
         </section>
       </>,
@@ -443,9 +399,7 @@ export default async function mount(ctx: Ctx) {
   };
 
   const onClick = (e: Event) => {
-    const el = (e.target as Element).closest<HTMLElement>(
-      "[data-ep],[data-fp],[data-set]",
-    );
+    const el = (e.target as Element).closest<HTMLElement>("[data-ep],[data-fp],[data-set]");
     if (!el) return;
     const ds = el.dataset;
     if (ds.ep) {
@@ -455,11 +409,9 @@ export default async function mount(ctx: Ctx) {
       cur = ds.ep;
       history.replaceState(null, "", `#${cur}`);
       draw();
-      if (!chip)
-        d.getElementById("center")?.scrollIntoView({ block: "nearest" });
+      if (!chip) d.getElementById("center")?.scrollIntoView({ block: "nearest" });
     } else if (ds.fp) {
-      const same =
-        pb === el || (shut[0] === el && performance.now() - shut[1] < 400);
+      const same = pb === el || (shut[0] === el && performance.now() - shut[1] < 400);
       if (pop.matches(":popover-open")) pop.hidePopover();
       if (!same) openPop(el);
     } else if (ds.set) {

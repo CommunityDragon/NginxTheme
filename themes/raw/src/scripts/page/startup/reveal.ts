@@ -1,7 +1,7 @@
 // Shows the page once the page code has made it. Until html.is-ready is set,
 // states/reveal.css keeps the listing, its heading and the search scope hidden, so they
 // never show half made.
-import { rootElement } from '../../shared/page.ts'
+import { rootElement } from "../../shared/page.ts";
 
 /**
  * Shows the listing, its heading and the search scope (html.is-ready). If a frame has already been
@@ -9,7 +9,7 @@ import { rootElement } from '../../shared/page.ts'
  */
 export function reveal() {
   rootElement.classList.add(
-    'is-ready',
-    ...(performance.getEntriesByType?.('paint').length ? ['is-ready-after-paint'] : []),
-  )
+    "is-ready",
+    ...(performance.getEntriesByType?.("paint").length ? ["is-ready-after-paint"] : []),
+  );
 }

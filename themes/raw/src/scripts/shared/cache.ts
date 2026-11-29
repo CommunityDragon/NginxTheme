@@ -5,21 +5,21 @@
 // access is wrapped in try/catch: a failed read behaves like a cache miss, a failed write is
 // ignored.
 
-export const HOUR_MS = 36e5
+export const HOUR_MS = 36e5;
 
 /**
  * The value cached under `key`, or undefined if it is missing, unreadable or older than `maxAgeMs`.
  */
 export const readCache = (key: string, maxAgeMs: number) => {
   try {
-    const entry = JSON.parse(localStorage[key])
-    return Date.now() - entry.t < maxAgeMs ? entry.d : undefined
+    const entry = JSON.parse(localStorage[key]);
+    return Date.now() - entry.t < maxAgeMs ? entry.d : undefined;
   } catch {}
-}
+};
 
 /** Caches `value` under `key`, stamped with the current time. */
 export const writeCache = (key: string, value: unknown) => {
   try {
-    localStorage[key] = JSON.stringify({ t: Date.now(), d: value })
+    localStorage[key] = JSON.stringify({ t: Date.now(), d: value });
   } catch {}
-}
+};

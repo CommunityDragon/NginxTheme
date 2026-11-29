@@ -55,11 +55,7 @@ export function cut(a: HTMLElement) {
   const [m, mx, ms] = bx;
   const h = b.textContent || "";
   const s = ms && a.parentElement?.nextElementSibling?.textContent;
-  const r =
-    W -
-    tw(t.textContent || "", m) -
-    tw(x.textContent || "", mx) -
-    (s ? tw(s, ms) : 0);
+  const r = W - tw(t.textContent || "", m) - tw(x.textContent || "", mx) - (s ? tw(s, ms) : 0);
   let v = "";
   if (h && tw(h, m) > r) {
     const e = r - tw("…", m);
@@ -92,8 +88,7 @@ export function names() {
     const on = !!sc?.offsetWidth;
     const w =
       Math.floor(
-        a.getBoundingClientRect().width +
-          (on && sc ? sc.getBoundingClientRect().width : 0),
+        a.getBoundingClientRect().width + (on && sc ? sc.getBoundingClientRect().width : 0),
       ) - (on ? 2 : 1);
     if (w === W && on === bx.length > 2) return;
     W = w;

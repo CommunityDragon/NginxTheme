@@ -11,8 +11,7 @@ export const BIG = 4096;
 // length is bmin2), so a block that mixes depths still gets a tight bound
 export const SBITS = 512;
 export const SLEV = 256;
-export const startHash = (key: number, k: number) =>
-  Math.imul(key + (k << 24), 0x9e3779b1) >>> 24;
+export const startHash = (key: number, k: number) => Math.imul(key + (k << 24), 0x9e3779b1) >>> 24;
 // per block: hashed "stems" (the whole name and every prefix ending before a "."), two bits
 // each, so a block's best tier can be told apart: 0 exact/stem vs 1 plain prefix
 export const STBITS = 1024;

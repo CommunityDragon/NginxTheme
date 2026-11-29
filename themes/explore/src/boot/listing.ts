@@ -24,21 +24,14 @@ export const nm = (a: HTMLElement, n: string) => {
     return;
   }
   const s = n.slice(0, x);
-  const k = Math.max(
-    0,
-    x - Math.max(6, (/\d{0,8}$/.exec(s) as RegExpExecArray)[0].length),
-  );
+  const k = Math.max(0, x - Math.max(6, (/\d{0,8}$/.exec(s) as RegExpExecArray)[0].length));
   const sp = (c: string, t: string) => {
     const e = d.createElement("span");
     e.className = c;
     e.textContent = t;
     return e;
   };
-  a.replaceChildren(
-    sp("b", s.slice(0, k)),
-    sp("t", s.slice(k)),
-    sp("x", n.slice(x)),
-  );
+  a.replaceChildren(sp("b", s.slice(0, k)), sp("t", s.slice(k)), sp("x", n.slice(x)));
 };
 // listing rows, formatted in order while nginx streams them (lo, started by CD.c) and the rest by
 // CD.e: ek rows done, dirs and image files among them. A folder over 3000 rows is windowed by the
@@ -124,10 +117,7 @@ export const dt = (s: string, full?: 1) => {
   if (ago >= 0 && ago < 864e5) {
     const hrs = Math.floor(ago / 36e5);
     rtf ||= new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
-    return rtf.format(
-      hrs ? -hrs : -Math.max(1, Math.floor(ago / 6e4)),
-      hrs ? "hour" : "minute",
-    );
+    return rtf.format(hrs ? -hrs : -Math.max(1, Math.floor(ago / 6e4)), hrs ? "hour" : "minute");
   }
   const y = +(+m[1] !== new Date().getUTCFullYear());
   // the day in UTC, as the title's
@@ -175,11 +165,7 @@ export const e = () => {
     if (g) h.classList.add("gv");
     else if (was) h.classList.remove("gv");
     if (g !== was)
-      set(
-        "cd.gv",
-        (g ? [P, ...k] : k.filter((x) => x !== P)).slice(0, 60).join("\n") ||
-          null,
-      );
+      set("cd.gv", (g ? [P, ...k] : k.filter((x) => x !== P)).slice(0, 60).join("\n") || null);
   }
   const c = $("cnt");
   if (c) {
@@ -187,9 +173,7 @@ export const e = () => {
       dirs && tn("list.nFolders", dirs, "{n} folder", "{n} folders"),
       files && tn("list.nFiles", files, "{n} file", "{n} files"),
     ].filter(Boolean);
-    c.textContent = p[1]
-      ? f(t("list.both", "{a}, {b}"), { a: p[0], b: p[1] })
-      : p[0] || "";
+    c.textContent = p[1] ? f(t("list.both", "{a}, {b}"), { a: p[0], b: p[1] }) : p[0] || "";
   }
   // column heads (nginx: label = ascending, arrow = descending; labels shown through CSS --t-*).
   // The active column is marked and its label flips the order (the sort extension sorts in place).

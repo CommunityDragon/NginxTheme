@@ -6,8 +6,7 @@ import type { Manifest } from "../../core/ext/api";
 const LF = "lion/plugins/gamefeatures/";
 export default {
   name: "2XKO",
-  description:
-    "Its links in the nav, the game picker, the home tiles and the footer.",
+  description: "Its links in the nav, the game picker, the home tiles and the footer.",
   activate: [],
   contributes: {
     game: {

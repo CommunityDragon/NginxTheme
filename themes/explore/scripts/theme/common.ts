@@ -24,8 +24,7 @@ export type Watch = { addWatchFile(f: string): void };
 /** src/extensions/<id>/manifest.ts, read again at the start of every build (scripts/ext.ts) */
 export const watchManifests = (ctx: Watch, st: State) => {
   ctx.addWatchFile(extDir(SRC));
-  for (const id of st.ms.keys())
-    ctx.addWatchFile(join(extDir(SRC), id, "manifest.ts"));
+  for (const id of st.ms.keys()) ctx.addWatchFile(join(extDir(SRC), id, "manifest.ts"));
 };
 /** a game's folder (its images) and strings */
 export const watchGames = (ctx: Watch, st: State) => {
@@ -33,14 +32,12 @@ export const watchGames = (ctx: Watch, st: State) => {
   for (const g of st.gs) {
     ctx.addWatchFile(g.dir);
     const i = join(g.dir, "i18n");
-    if (existsSync(i))
-      for (const f of readdirSync(i)) ctx.addWatchFile(join(i, f));
+    if (existsSync(i)) for (const f of readdirSync(i)) ctx.addWatchFile(join(i, f));
   }
 };
 
 export const readSrc = (f: string) => readFileSync(join(SRC, f), "utf8");
-export const noExport = (js: string) =>
-  js.replace(/export\s*\{\s*\};?/g, "").trim();
+export const noExport = (js: string) => js.replace(/export\s*\{\s*\};?/g, "").trim();
 export const hash6 = (s: string | Buffer) =>
   createHash("sha256").update(s).digest("hex").slice(0, 6);
 /** whitespace between tags that spans a newline is dropped; same-line spaces are kept */

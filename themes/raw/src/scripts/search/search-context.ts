@@ -2,21 +2,22 @@
 // makes it (makeSearchContext), page/search-fields/load-search.ts passes it on, and the dialog
 // receives it in init(context) (init.ts).
 // The dialog imports only the type, so none of the page code below ends up in the search chunk.
-import { safeDecode } from '../shared/text.ts'
-import { pagePatch, pathSegments } from '../shared/page.ts'
-import { cachedPatches, isPatchName, loadPatches } from '../shared/patches.ts'
+
+import { pagePatch, pathSegments } from "../shared/page.ts";
+import { cachedPatches, isPatchName, loadPatches } from "../shared/patches.ts";
+import { safeDecode } from "../shared/text.ts";
 
 /** The page's place in raw, as the search dialog needs it. */
 export interface SearchContext {
   /** patch: the patch the page is in, or 'latest' outside one */
-  patch: string
+  patch: string;
   /**
    * dir: the folder inside the patch, decoded ('game/data'); '' at the patch's top or outside a
    * patch
    */
-  dir: string
+  dir: string;
   /** patches: raw's patches, newest first (cached for an hour) */
-  patches(): Promise<string[]>
+  patches(): Promise<string[]>;
 }
 
 /**
@@ -27,8 +28,8 @@ export interface SearchContext {
  */
 export function makeSearchContext(): SearchContext {
   return {
-    patch: isPatchName(pagePatch) ? pagePatch : 'latest',
-    dir: isPatchName(pagePatch) ? pathSegments.slice(1).map(safeDecode).join('/') : '',
+    patch: isPatchName(pagePatch) ? pagePatch : "latest",
+    dir: isPatchName(pagePatch) ? pathSegments.slice(1).map(safeDecode).join("/") : "",
     patches: () => loadPatches().catch(() => cachedPatches() ?? []),
-  }
+  };
 }

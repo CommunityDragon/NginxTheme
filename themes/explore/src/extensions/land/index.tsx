@@ -19,17 +19,7 @@ import { isFew, shape, shapeGuess, Versions } from "./game/versions";
 import { Home } from "./home";
 import { d } from "./util";
 
-function Land({
-  g,
-  CD,
-  wait,
-  fin,
-}: {
-  g?: Digest;
-  CD: CDGlobal;
-  wait?: boolean;
-  fin?: boolean;
-}) {
+function Land({ g, CD, wait, fin }: { g?: Digest; CD: CDGlobal; wait?: boolean; fin?: boolean }) {
   if (CD.pt === "home") return <Home g={g} CD={CD} wait={wait} fin={fin} />;
   return (
     <div class={fin ? "homegrid root fin" : "homegrid root"}>

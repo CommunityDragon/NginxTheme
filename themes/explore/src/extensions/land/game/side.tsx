@@ -33,13 +33,7 @@ function CardVals({
         {b && <small>.{b}</small>}
       </span>
       <span class={sk ? "sm" : "sm in"} key={sk ? "s" : ts ? "v" : "e"}>
-        {sk ? (
-          <Bar />
-        ) : ts ? (
-          CD.f(t("land.updated"), { ago: when(ts, CD.lang) })
-        ) : (
-          ""
-        )}
+        {sk ? <Bar /> : ts ? CD.f(t("land.updated"), { ago: when(ts, CD.lang) }) : ""}
       </span>
     </>
   );
@@ -61,13 +55,7 @@ function Checked({ c, CD }: { c?: number; CD: CDGlobal }) {
 }
 
 export function Side({ g, CD }: { g?: Digest; CD: CDGlobal }) {
-  const card = (
-    c: "latest" | "pbe",
-    v?: string,
-    b?: string,
-    r?: string,
-    ts?: number,
-  ) => (
+  const card = (c: "latest" | "pbe", v?: string, b?: string, r?: string, ts?: number) => (
     <a
       class="chc"
       href={`/${CD.g}/${c}/`}
@@ -103,39 +91,18 @@ export function Side({ g, CD }: { g?: Digest; CD: CDGlobal }) {
   );
 }
 
-export function GameSide({
-  x,
-  gm,
-  CD,
-  few,
-}: {
-  x?: Game;
-  gm: string;
-  CD: CDGlobal;
-  few: boolean;
-}) {
+export function GameSide({ x, gm, CD, few }: { x?: Game; gm: string; CD: CDGlobal; few: boolean }) {
   const card = (c: "latest" | "pbe", e: Export | undefined, ts?: number) => {
     const [v, b] = build(e, (c === "latest" && x && liveDir(x, e)?.[0]) || "");
     const [art, ap] = GAMES[gm].c[c];
     return (
-      <a
-        class="chc"
-        href={`/${gm}/${c}/`}
-        style={`--art:url(${art});--ap:${ap}/cover`}
-      >
+      <a class="chc" href={`/${gm}/${c}/`} style={`--art:url(${art});--ap:${ap}/cover`}>
         <span class="sc1">
           <span class={c === "pbe" ? "dot pbe" : "dot"} />
           <b>{c === "latest" ? t("games.live") : "PBE"}</b>
           <code>{c}/</code>
         </span>
-        <CardVals
-          CD={CD}
-          sk={!x}
-          v={v}
-          b={b}
-          ts={ts}
-          none={x?.p.length ? "…" : t("land.notYet")}
-        />
+        <CardVals CD={CD} sk={!x} v={v} b={b} ts={ts} none={x?.p.length ? "…" : t("land.notYet")} />
       </a>
     );
   };

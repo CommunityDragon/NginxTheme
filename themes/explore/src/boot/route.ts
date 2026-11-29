@@ -66,8 +66,7 @@ if ((window as { CD404?: number }).CD404) {
     location.replace(`/${q}/`);
   }
   pt = "home";
-} else if (!vw && r0 && ps.length < 2 && (!ps[0] || CH.test(ps[0])))
-  pt = "game";
+} else if (!vw && r0 && ps.length < 2 && (!ps[0] || CH.test(ps[0]))) pt = "game";
 
 // ?view=grid|list is a display mode of the plain listing, not a view: html.gv (grid extension).
 // No param and no saved pref ("auto"): CD.e() picks grid for all-image folders and skin folders.

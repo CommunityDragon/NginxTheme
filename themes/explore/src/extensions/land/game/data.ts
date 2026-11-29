@@ -30,8 +30,7 @@ export interface Game {
 export type Vs = Pick<Game, "p" | "lt" | "pt">;
 export const gkey = (g: string) => `cd.feed.${g}`;
 /** its popular files use {set} (api.ts Game popular): only those need latest/'s folders */
-export const sets = (g: string) =>
-  !!GAMES[g].p[0]?.[1].some(([p]) => p.includes("{set}"));
+export const sets = (g: string) => !!GAMES[g].p[0]?.[1].some(([p]) => p.includes("{set}"));
 
 export function readGame(CD: CDGlobal, g: string): Game | null {
   try {
@@ -46,16 +45,12 @@ export async function fetchGame(g: string): Promise<Game> {
   const [root, top, e] = await Promise.all([
     dirs(`/json/${g}/`),
     // latest/'s folders only for its set_N: LoR's latest/ alone lists ~400 KB of loose files
-    sets(g)
-      ? dirs(`/json/${g}/latest/`).catch(() => [] as Entry[])
-      : ([] as Entry[]),
+    sets(g) ? dirs(`/json/${g}/latest/`).catch(() => [] as Entry[]) : ([] as Entry[]),
     json<Export>(`/${g}/latest/cdragon/export.json`).catch(() => undefined),
   ]);
   const lt = Date.parse(root.find((x) => x.name === "latest")?.mtime || "");
   const pd = root.find((x) => x.name === "pbe");
-  const pe = pd
-    ? await json<Export>(`/${g}/pbe/cdragon/export.json`).catch(() => ({}))
-    : undefined;
+  const pe = pd ? await json<Export>(`/${g}/pbe/cdragon/export.json`).catch(() => ({})) : undefined;
   return {
     v: 1,
     at: Date.now(),
@@ -86,9 +81,7 @@ export function liveDir(o: Vs, e?: Export): [string, number] | undefined {
  *  version (2xko-live-windows-rls-patch-1-3-3-5920664-…), "13.10.00" + "5893614" from VALORANT's version;
  *  LoR's pin (lor-live-windows-AFA47ECCE73C3171) and export carry no version: the folder's name ("7.11.16") */
 export function build(e: Export | undefined, dir: string): [string, string?] {
-  const pin = /-(?:patch-)?(\d+(?:[.-]\d+)+?)-(\d{5,})-/.exec(
-    e?.meta?.pin || "",
-  );
+  const pin = /-(?:patch-)?(\d+(?:[.-]\d+)+?)-(\d{5,})-/.exec(e?.meta?.pin || "");
   if (pin) return [pin[1].replace(/-/g, "."), pin[2]];
   const v = /^(\d+(?:\.\d+)+)\.(\d{5,})$/.exec(e?.meta?.version || dir);
   return v ? [v[1], v[2]] : [e?.meta?.version || dir];

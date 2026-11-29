@@ -2,21 +2,7 @@
 // is no estimate yet
 import type { ComponentChildren } from "preact";
 import { t } from "../../../core/i18n";
-import {
-  badge,
-  DAY,
-  date,
-  days,
-  gc,
-  name,
-  part,
-  pmOk,
-  pmx,
-  S,
-  short,
-  span,
-  W,
-} from "./fmt";
+import { badge, DAY, date, days, gc, name, part, pmOk, pmx, S, short, span, W } from "./fmt";
 import type { M } from "./model";
 
 export function Row({ m, l }: { m: M; l: string }) {
@@ -76,15 +62,11 @@ export function Row({ m, l }: { m: M; l: string }) {
   // late: the track runs from the patch to now, with a mark where it was due; the mark stays between
   // 45% and 80% so the overrun and its label always fit (a patch twice as late as usual is rare)
   const e = late
-    ? Math.min(
-        80,
-        Math.max(45, ((m.next - m.since) / (Date.now() - m.since)) * 100),
-      )
+    ? Math.min(80, Math.max(45, ((m.next - m.since) / (Date.now() - m.since)) * 100))
     : p;
   const dh = (
     <>
-      {part(Math.floor(a / DAY), "day", l)}{" "}
-      {part(Math.floor((a % DAY) / 36e5), "hour", l)}
+      {part(Math.floor(a / DAY), "day", l)} {part(Math.floor((a % DAY) / 36e5), "hour", l)}
     </>
   );
   return (

@@ -32,11 +32,7 @@ export function ScopeBar({ p, patch }: { p: PaletteState; patch: string }) {
       cx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
       const w = Math.ceil(tw(text));
       return box
-        ? w +
-            px(s.paddingLeft) +
-            px(s.paddingRight) +
-            px(s.marginLeft) +
-            px(s.marginRight)
+        ? w + px(s.paddingLeft) + px(s.paddingRight) + px(s.marginLeft) + px(s.marginRight)
         : w;
     };
     const ss = getComputedStyle(row);
@@ -45,8 +41,7 @@ export function ScopeBar({ p, patch }: { p: PaletteState; patch: string }) {
     const btns = wid(sd, tr("palette.folder")) + gap + last.offsetWidth;
     const ptW = wid(pt, patch) + gap;
     const off = btns + ptW > free;
-    const room =
-      free - btns - (off ? 0 : ptW) - px(getComputedStyle(sd).columnGap) - 1;
+    const room = free - btns - (off ? 0 : ptW) - px(getComputedStyle(sd).columnGap) - 1;
     const segs = prefix.slice(0, -1).split("/");
     let lab = prefix;
     for (let k = segs.length - 1; k > 0 && wid(fd, lab, false) > room; k--)
@@ -57,15 +52,8 @@ export function ScopeBar({ p, patch }: { p: PaletteState; patch: string }) {
     if (off !== ptOff) setPtOff(off);
   });
   return (
-    <div
-      class="cds-sc"
-      role="group"
-      aria-label={tr("search.in", { scope: patch })}
-    >
-      <span
-        class={prefix && ptOff ? "cds-pt cds-off" : "cds-pt"}
-        aria-hidden="true"
-      >
+    <div class="cds-sc" role="group" aria-label={tr("search.in", { scope: patch })}>
+      <span class={prefix && ptOff ? "cds-pt cds-off" : "cds-pt"} aria-hidden="true">
         {patch}
       </span>
       {prefix
@@ -93,12 +81,7 @@ export function ScopeBar({ p, patch }: { p: PaletteState; patch: string }) {
                     ]}
               </span>
             </button>,
-            <button
-              type="button"
-              key="a"
-              aria-pressed={!sc}
-              onClick={() => p.pickScope("all")}
-            >
+            <button type="button" key="a" aria-pressed={!sc} onClick={() => p.pickScope("all")}>
               {tr("palette.patch")}
             </button>,
           ]

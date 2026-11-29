@@ -1,12 +1,6 @@
 // TFT planner worker: downloads cdragon/tft/<locale>.json (tens of MB), parses it off the main
 // thread and posts back only what the planner draws: the newest set's units and traits.
-export type Unit = [
-  key: string,
-  name: string,
-  cost: number,
-  traits: string[],
-  icon: string,
-];
+export type Unit = [key: string, name: string, cost: number, traits: string[], icon: string];
 /** trait name -> [icon, breakpoints (minUnits), style per breakpoint] */
 type Traits = Record<string, [string, number[], number[]]>;
 export interface TD {
@@ -50,17 +44,10 @@ function trim(j: Raw): TD {
   for (const x of s.traits) {
     const e = (x.effects || []).filter((e) => e.minUnits != null);
     if (e.length)
-      t[x.name] = [
-        x.icon,
-        e.map((e) => e.minUnits as number),
-        e.map((e) => e.style || 0),
-      ];
+      t[x.name] = [x.icon, e.map((e) => e.minUnits as number), e.map((e) => e.style || 0)];
   }
   const u = s.champions
-    .filter(
-      (c) =>
-        c.cost >= 1 && c.cost <= 5 && c.traits?.length && !c.name.includes("("),
-    )
+    .filter((c) => c.cost >= 1 && c.cost <= 5 && c.traits?.length && !c.name.includes("("))
     .map(
       (c): Unit => [
         c.apiName.replace(/^(?:TFT\d*|DA)_(?:\d+_)?/, ""),

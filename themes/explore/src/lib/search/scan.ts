@@ -31,9 +31,7 @@ export class Top {
     if (kn < K) this.kn = kn + 1;
   }
   kth(): number {
-    return this.kn === this.K
-      ? this.keys[this.K - 1]
-      : Number.POSITIVE_INFINITY;
+    return this.kn === this.K ? this.keys[this.K - 1] : Number.POSITIVE_INFINITY;
   }
 }
 
@@ -123,21 +121,12 @@ export function folderKeys(
       sT[g] = tier;
       sL[g] = Math.min(segOff[g + 1] - 1 - segOff[g], 255) * 64 + pos;
     }
-    top.put(
-      (((tier * 32 + Math.min(depth[d], 31)) * 16384 + sL[g]) * 2 + 1) *
-        4194304 +
-        d,
-    );
+    top.put((((tier * 32 + Math.min(depth[d], 31)) * 16384 + sL[g]) * 2 + 1) * 4194304 + d);
   }
 }
 
 /** does the name at [s, e) of blk end with every string in ends? */
-export function endsOk(
-  blk: string,
-  ends: string[],
-  s: number,
-  e: number,
-): boolean {
+export function endsOk(blk: string, ends: string[], s: number, e: number): boolean {
   for (let k = 0; k < ends.length; k++) {
     const x = ends[k];
     if (e - x.length < s || !blk.startsWith(x, e - x.length)) return false;
@@ -276,14 +265,7 @@ export function orBit(m: U8 | U32, l: U32, bit: number) {
 }
 
 /** marks, in the bitset row at o, the blocks holding each listed dir's own files */
-export function ownBlocks(
-  DC: U32,
-  o: number,
-  l: U32,
-  own0: U32,
-  own1: U32,
-  bs: number,
-) {
+export function ownBlocks(DC: U32, o: number, l: U32, own0: U32, own1: U32, bs: number) {
   for (let k = 0; k < l.length; k++) {
     const fa = own0[l[k]];
     const fe = own1[l[k]];

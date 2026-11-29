@@ -5,10 +5,10 @@
  * OK.
  */
 export const fetchJson = (url: string) =>
-  fetch(url).then(response => (response.ok ? response.json() : Promise.reject(response.status)))
+  fetch(url).then((response) => (response.ok ? response.json() : Promise.reject(response.status)));
 
 /**
  * A folder listing as raw's /json/ endpoint returns it (nginx `autoindex_format json`).
  * Only the fields the page uses are typed.
  */
-export type Listing = { name: string; type: string }[]
+export type Listing = { name: string; type: string }[];

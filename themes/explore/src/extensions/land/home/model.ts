@@ -46,14 +46,10 @@ export function model(
     .filter((v) => v > 0);
   // a gap over three times the usual is a hole in the history (versions not exported), not a pace
   const med = [...raw].sort((a, b) => a - b)[raw.length >> 1];
-  const gaps = raw
-    .filter((v) => v <= 3 * med)
-    .map((v, i) => [v, DECAY ** i] as const);
+  const gaps = raw.filter((v) => v <= 3 * med).map((v, i) => [v, DECAY ** i] as const);
   if (gaps.length < MIN) return { ...m, few: gaps.length > 0 };
   const w = gaps.reduce((s, [, x]) => s + x, 0);
   const avg = gaps.reduce((s, [v, x]) => s + v * x, 0) / w;
-  const sd = Math.sqrt(
-    gaps.reduce((s, [v, x]) => s + x * (v - avg) ** 2, 0) / w,
-  );
+  const sd = Math.sqrt(gaps.reduce((s, [v, x]) => s + x * (v - avg) ** 2, 0) / w);
   return { ...m, avg, sd, next: since + avg * DAY };
 }

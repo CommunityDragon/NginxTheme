@@ -48,10 +48,8 @@ export default function mount({ CD }: Ctx) {
   const pool: HTMLTableRowElement[] = [];
   const row = () => {
     const tr = d.createElement("tr");
-    tr.style.cssText =
-      "position:absolute;left:0;right:0;top:0;content-visibility:visible";
-    tr.innerHTML =
-      '<td class="link"><a></a></td><td class="size"></td><td class="date"></td>';
+    tr.style.cssText = "position:absolute;left:0;right:0;top:0;content-visibility:visible";
+    tr.innerHTML = '<td class="link"><a></a></td><td class="size"></td><td class="date"></td>';
     body.append(tr);
     pool.push(tr);
     return tr;
@@ -91,10 +89,7 @@ export default function mount({ CD }: Ctx) {
   const paint = () => {
     queued = false;
     const first = Math.max(0, Math.floor((sy() - top) / rh) - 10);
-    const count = Math.min(
-      idx.length - first,
-      Math.ceil(innerHeight / rh) + 20,
-    );
+    const count = Math.min(idx.length - first, Math.ceil(innerHeight / rh) + 20);
     while (pool.length < count) row();
     for (let k = 0; k < pool.length; k++) {
       const tr = pool[k];
@@ -132,8 +127,7 @@ export default function mount({ CD }: Ctx) {
   const filt = d.getElementById("filt") as HTMLInputElement | null;
   const apply = (q: string) => {
     idx = [];
-    for (let i = 0; i < name.length; i++)
-      if (!q || name[i].toLowerCase().includes(q)) idx.push(i);
+    for (let i = 0; i < name.length; i++) if (!q || name[i].toLowerCase().includes(q)) idx.push(i);
     for (const tr of pool) delete tr.dataset.i;
     body.style.height = `${idx.length * rh}px`;
     if (empty) empty.hidden = idx.length > 0;
@@ -146,11 +140,7 @@ export default function mount({ CD }: Ctx) {
         : total;
     paint();
   };
-  d.addEventListener("cd:filter", (e) =>
-    apply(String((e as CustomEvent).detail || "")),
-  );
+  d.addEventListener("cd:filter", (e) => apply(String((e as CustomEvent).detail || "")));
   // the sort extension reordered the arrays in place
-  d.addEventListener("cd:sort", () =>
-    apply(filt?.value.trim().toLowerCase() || ""),
-  );
+  d.addEventListener("cd:sort", () => apply(filt?.value.trim().toLowerCase() || ""));
 }

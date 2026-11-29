@@ -43,16 +43,13 @@ if (filt) {
         anchor();
         return;
       }
-      const rows = (
-        d.querySelector("#list tbody") as HTMLTableSectionElement | null
-      )?.rows;
+      const rows = (d.querySelector("#list tbody") as HTMLTableSectionElement | null)?.rows;
       if (!rows) return;
       let shown = 0;
       for (const row of rows) {
         if (row.className === "up") continue;
         const a = row.cells[0]?.firstElementChild as HTMLAnchorElement | null;
-        const hit =
-          !q || (a?.title || a?.textContent || "").toLowerCase().includes(q);
+        const hit = !q || (a?.title || a?.textContent || "").toLowerCase().includes(q);
         if (row.hidden === hit) row.hidden = !hit;
         if (hit) shown++;
       }

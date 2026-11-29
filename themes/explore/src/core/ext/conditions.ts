@@ -35,10 +35,8 @@ export function compile(c: Condition): string {
   if (c.view != null) t.push(oneOf("r.view", c.view));
   if (c.game != null) t.push(oneOf("C.g", c.game));
   if (c.root != null) t.push(`${c.root ? "" : "!"}(C.pt==="game"&&!C.seg[1])`);
-  if (c.minWidth != null)
-    t.push(`matchMedia(${S(`(min-width:${c.minWidth}px)`)}).matches`);
-  if (c.html != null)
-    t.push(`document.documentElement.classList.contains(${S(c.html)})`);
+  if (c.minWidth != null) t.push(`matchMedia(${S(`(min-width:${c.minWidth}px)`)}).matches`);
+  if (c.html != null) t.push(`document.documentElement.classList.contains(${S(c.html)})`);
   if (c.exists != null) t.push(`!!document.querySelector(${S(c.exists)})`);
   if (c.rows != null) t.push(c.rows ? "C.n>0" : "!C.n");
   if (c.stale)
@@ -57,21 +55,14 @@ export function match(c: Condition, C: CDGlobal, r: Route): boolean {
   if (c.view != null && !has(c.view, r.view)) return false;
   if (c.game != null && !has(c.game, C.g)) return false;
   if (c.root != null && c.root !== (C.pt === "game" && !C.seg[1])) return false;
-  if (c.minWidth != null && !matchMedia(`(min-width:${c.minWidth}px)`).matches)
-    return false;
-  if (c.html != null && !document.documentElement.classList.contains(c.html))
-    return false;
+  if (c.minWidth != null && !matchMedia(`(min-width:${c.minWidth}px)`).matches) return false;
+  if (c.html != null && !document.documentElement.classList.contains(c.html)) return false;
   if (c.exists != null && !document.querySelector(c.exists)) return false;
   if (c.rows != null && c.rows !== C.n > 0) return false;
   if (c.stale) {
     const v = C.get(c.stale.key) || "";
     const at = Number(/"at":(\d+)/.exec(v)?.[1] || 0);
-    if (
-      !(
-        Date.now() - at > c.stale.ms ||
-        (c.stale.root && !!C.r && !v.includes(`"${C.r}/`))
-      )
-    )
+    if (!(Date.now() - at > c.stale.ms || (c.stale.root && !!C.r && !v.includes(`"${C.r}/`))))
       return false;
   }
   return true;

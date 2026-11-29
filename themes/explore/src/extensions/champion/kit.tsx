@@ -32,9 +32,7 @@ let done: Promise<void> | undefined;
 export const words = () => {
   done ??= Promise.all(
     [...new Set([CD.lang, "en"])].map((l) =>
-      (
-        W[`../../i18n/locales/${l}.json`] || (() => Promise.resolve(null))
-      )().catch(() => null),
+      (W[`../../i18n/locales/${l}.json`] || (() => Promise.resolve(null)))().catch(() => null),
     ),
   ).then((ms) => {
     CD.L ??= {};
@@ -127,11 +125,7 @@ export const wide = (n: string) => {
   const line = (a: number, b: number) =>
     w
       .slice(a, b)
-      .reduce(
-        (k, x, i) =>
-          k + x + (a + i < b - 1 && !t[a + i].endsWith("-") ? 0.5 : 0),
-        0,
-      );
+      .reduce((k, x, i) => k + x + (a + i < b - 1 && !t[a + i].endsWith("-") ? 0.5 : 0), 0);
   let two = 0;
   for (let k = 1; k < t.length; k++) {
     const m = Math.max(line(0, k), line(k, t.length));
@@ -141,15 +135,10 @@ export const wide = (n: string) => {
 };
 export const P = (p: string) => p || "lol/latest";
 /** plugin game data root (the "default" locale holds every asset) */
-export const GD = (p: string) =>
-  `/${P(p)}/plugins/rcp-be-lol-game-data/global/default/`;
+export const GD = (p: string) => `/${P(p)}/plugins/rcp-be-lol-game-data/global/default/`;
 /** "/lol-game-data/assets/<path>" -> <GD>/<lowercased path>, as documented in CommunityDragon's assets.md */
 export const lgd = (p: string, s?: string | null) =>
-  !s
-    ? ""
-    : s.startsWith("/lol-game-data/assets/")
-      ? GD(p) + s.slice(22).toLowerCase()
-      : s;
+  !s ? "" : s.startsWith("/lol-game-data/assets/") ? GD(p) + s.slice(22).toLowerCase() : s;
 /** game path from TFT data ("ASSETS/.../x.tex") -> exported PNG under /<patch>/game/ */
 export const gameUrl = (p: string, s: string) =>
   `/${P(p)}/game/${s.toLowerCase().replace(/\.(tex|dds)$/, ".png")}`;
@@ -226,20 +215,15 @@ export async function getLoc<T>(u: string): Promise<[T, string]> {
     try {
       return [await getJSON<T>(lu), l];
     } catch {}
-  return [
-    await getJSON<T>(u),
-    /\/global\/([a-z]{2}_[a-z]{2})\//.exec(u)?.[1] || "default",
-  ];
+  return [await getJSON<T>(u), /\/global\/([a-z]{2}_[a-z]{2})\//.exec(u)?.[1] || "default"];
 }
 
 /** HTML from the game data (descriptions, tooltips) as plain text with its line breaks */
 export const txt = (s?: string | null) =>
   s
     ? (
-        new DOMParser().parseFromString(
-          s.replace(/<br\s*\/?>|<hr\s*\/?>/gi, "\n"),
-          "text/html",
-        ).body.textContent || ""
+        new DOMParser().parseFromString(s.replace(/<br\s*\/?>|<hr\s*\/?>/gi, "\n"), "text/html")
+          .body.textContent || ""
       )
         .replace(/[ \t]+\n/g, "\n")
         .replace(/\n{3,}/g, "\n\n")

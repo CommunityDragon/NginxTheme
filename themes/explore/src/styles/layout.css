@@ -1,50 +1,188 @@
 /* ==== 3-pane layout, pulled up over the faded hero ==== */
-.layout{position:relative;z-index:3;display:grid;grid-template-columns:248px minmax(0,1fr) 372px;gap:28px;margin-top:-74px;padding-bottom:80px;align-items:start}
-.layout.no-details{grid-template-columns:248px minmax(0,1fr)}
-.layout.no-details #details{display:none}
+.layout {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) 372px;
+  gap: 28px;
+  margin-top: -74px;
+  padding-bottom: 80px;
+  align-items: start;
+}
+.layout.no-details {
+  grid-template-columns: 248px minmax(0, 1fr);
+}
+.layout.no-details #details {
+  display: none;
+}
 /* tool views draw their own panes (marked .vx); the listing under them never paints */
-:is(.vw-cdn,.vw-docs) :is(#center,#side)>:not(.vx),.vw-bin :is(#center,#side)>:not(.vx,.pathbar),.vw-bin .pathbar>.acts:not(.vx){display:none!important}
+:is(.vw-cdn, .vw-docs) :is(#center, #side) > :not(.vx),
+.vw-bin :is(#center, #side) > :not(.vx, .pathbar),
+.vw-bin .pathbar > .acts:not(.vx) {
+  display: none !important;
+}
 /* game-data views (boot.ts sets vw-<name> before the first paint): the view renders into #vwroot, a
    placeholder in before.html that kit.tsx root() reuses, and the listing under it never paints.
    html.vf (the view's Files tab, remembered) folds the view to its tabs and shows the listing. */
-#vwroot{display:none}
-.vw:is(.vw-champion,.vw-emblem,.vw-runes,.vw-tftplan) #vwroot{display:block}
-.vw:is(.vw-champion,.vw-emblem,.vw-runes,.vw-tftplan):not(.vf) #center>:not(.notice,.pathbar,#vwroot){display:none}
-.vwr{margin:0 0 16px;padding:14px;border-radius:18px;background:var(--glass-in);box-shadow:var(--edge);min-width:0}
+#vwroot {
+  display: none;
+}
+.vw:is(.vw-champion, .vw-emblem, .vw-runes, .vw-tftplan) #vwroot {
+  display: block;
+}
+.vw:is(.vw-champion, .vw-emblem, .vw-runes, .vw-tftplan):not(.vf)
+  #center
+  > :not(.notice, .pathbar, #vwroot) {
+  display: none;
+}
+.vwr {
+  margin: 0 0 16px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+  min-width: 0;
+}
 /* until the view has its data: the tabs' pill and about a screen of room, so nothing moves when it lands */
-#vwroot:empty::before{content:"";display:block;width:150px;height:var(--vtab,30px);border-radius:11px;background:var(--hover)}
-html:not(.vf) #vwroot:is(:empty,:has(>.vh+.vwait)){min-height:var(--vmin,560px)}
-@media (max-width:640px){.vwr{padding:10px;border-radius:16px;margin-inline:-4px}}
+#vwroot:empty::before {
+  content: "";
+  display: block;
+  width: 150px;
+  height: var(--vtab, 30px);
+  border-radius: 11px;
+  background: var(--hover);
+}
+html:not(.vf) #vwroot:is(:empty, :has(> .vh + .vwait)) {
+  min-height: var(--vmin, 560px);
+}
+@media (max-width: 640px) {
+  .vwr {
+    padding: 10px;
+    border-radius: 16px;
+    margin-inline: -4px;
+  }
+}
 /* html.dp (boot): the details extension fills #details; html.gv (boot): the grid extension replaces the table */
-.dp .layout.no-details{grid-template-columns:248px minmax(0,1fr) 372px}
-.dp .layout.no-details #details{display:block}
-#details:empty{visibility:hidden}
+.dp .layout.no-details {
+  grid-template-columns: 248px minmax(0, 1fr) 372px;
+}
+.dp .layout.no-details #details {
+  display: block;
+}
+#details:empty {
+  visibility: hidden;
+}
 /* what lands after first paint fades in (vIn, with the crumbs): the details panel, the side extension's
    sections, a channel version fetched on a first visit (CD.v marks it .in); the phone sheet slides up instead */
-@media (prefers-reduced-motion:no-preference){
-  #sidex > *,.si .v.in{animation:vIn .16s ease-out}
+@media (prefers-reduced-motion: no-preference) {
+  #sidex > *,
+  .si .v.in {
+    animation: vIn 0.16s ease-out;
+  }
 }
-@media (min-width:861px) and (prefers-reduced-motion:no-preference){#details:not(:empty){animation:vIn .16s ease-out}}
-.gv #list{display:none}
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  #details:not(:empty) {
+    animation: vIn 0.16s ease-out;
+  }
+}
+.gv #list {
+  display: none;
+}
 /* html.gv hides the table at once, the grid extension draws later: until it has, what follows the empty
    listing (the footer, the in-flow details card at <=860) stays unpainted, so it is not seen pushed down */
-html.gv:not(:has(#grid)) footer.site{visibility:hidden}
-@media (max-width:860px){html.gv:not(:has(#grid)) #details{visibility:hidden}}
+html.gv:not(:has(#grid)) footer.site {
+  visibility: hidden;
+}
+@media (max-width: 860px) {
+  html.gv:not(:has(#grid)) #details {
+    visibility: hidden;
+  }
+}
 /* the phone sheet's spacer (details.css .sel .layout), held from the first paint for a #f= link (boot.ts) */
-@media (max-width:860px){.fsel .layout{padding-bottom:64vh}}
-#side{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;padding:4px 2px 20px 0;scrollbar-width:none}
-#center{min-width:0}
-#details{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;border-radius:20px;background:var(--panel);box-shadow:var(--edge);scrollbar-width:thin}
-html:not(.js) .layout{grid-template-columns:minmax(0,1fr)}
-html:not(.js) #side{display:none}
-.sh{display:flex;align-items:center;justify-content:space-between;padding:0 10px;margin:18px 0 4px;color:var(--faint);font-size:12px;font-weight:550}
-#side > .sh:first-child{margin-top:2px}
-.si{display:flex;align-items:center;gap:9px;width:100%;min-height:32px;padding:0 10px;border-radius:10px;color:var(--muted);font-weight:500;text-align:left}
-.si:hover{background:var(--hover);color:var(--fg)}
-.si.on{background:var(--surface);color:var(--fg);font-weight:600}
-.si .v{margin-left:auto;color:var(--faint);font-weight:450;font-size:12.5px}
-.si .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.si.cur .fo path{fill:var(--accent)}
-.si.more{color:var(--faint);font-size:13px}
-.si .fa{color:var(--faint)}
-
+@media (max-width: 860px) {
+  .fsel .layout {
+    padding-bottom: 64vh;
+  }
+}
+#side {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 92px);
+  overflow: auto;
+  padding: 4px 2px 20px 0;
+  scrollbar-width: none;
+}
+#center {
+  min-width: 0;
+}
+#details {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 92px);
+  overflow: auto;
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: var(--edge);
+  scrollbar-width: thin;
+}
+html:not(.js) .layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+html:not(.js) #side {
+  display: none;
+}
+.sh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  margin: 18px 0 4px;
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 550;
+}
+#side > .sh:first-child {
+  margin-top: 2px;
+}
+.si {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 500;
+  text-align: left;
+}
+.si:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.si.on {
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 600;
+}
+.si .v {
+  margin-left: auto;
+  color: var(--faint);
+  font-weight: 450;
+  font-size: 12.5px;
+}
+.si .t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.si.cur .fo path {
+  fill: var(--accent);
+}
+.si.more {
+  color: var(--faint);
+  font-size: 13px;
+}
+.si .fa {
+  color: var(--faint);
+}

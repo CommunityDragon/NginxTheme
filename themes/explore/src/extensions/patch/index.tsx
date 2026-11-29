@@ -29,8 +29,8 @@ export default function mount({ CD }: Ctx) {
     // recent patch folders and their release dates, cached by the feed extension on the home page
     let rec: [string, number][] = [];
     try {
-      rec = (JSON.parse(CD.get("cd.feed") || "{}").p || []).filter(
-        (x: [string, number]) => /^\d+\.\d+$/.test(x[0]),
+      rec = (JSON.parse(CD.get("cd.feed") || "{}").p || []).filter((x: [string, number]) =>
+        /^\d+\.\d+$/.test(x[0]),
       );
     } catch {}
     const box = $("ppRecent");
