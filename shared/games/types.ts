@@ -5,7 +5,8 @@
 //   i18n/<tag>.json  {"games": {"<id>": name, "<id>Short": short name},
 //                     "hero": {"<id>": its blurb}}; en.json is needed, the other languages of
 //                    explore's dictionaries are optional
-//   badge.webp       its icon: the nav, the game picker, the footer, explore's home tile
+//   badge.webp       its round icon, 68px (twice the largest it is drawn: 34px): the nav, the game
+//                    picker, the footer, explore's home tile
 //   tile.webp        explore's home tile art (with `home`)
 //   art.webp         explore's hero art on its pages (not the main game's: that one has the site's)
 //   card.webp        explore's landing: the live card; card-<channel>.webp another channel's, which
