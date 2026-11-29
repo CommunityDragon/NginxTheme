@@ -8,7 +8,8 @@
 
    The files are imported in cascade order, a folder at a time, so a later file wins over an
    earlier one at equal specificity:
-     base/        the colours, shadows and fonts, and the page-wide rules
+     base/        raw's own tokens (shared/styles/tokens.css, imported first, has the colours,
+                  shadows and fonts both themes use) and the page-wide rules
      components/  what more than one part uses: the buttons, the dropdown panel, the game icons
      parts/       one file per part of the page, top to bottom, named after the part
      pages/       what one kind of page changes (the home page)
@@ -16,6 +17,7 @@
    Each file holds its rules for every mode in this order: the base rules, then light mode, phones
    (up to 860px wide), short landscape screens and touch screens. Keep a rule in the file of the
    part it styles. */
+@import "../../../../shared/styles/tokens.css";
 @import "./base/tokens.css";
 @import "./base/base.css";
 @import "./components/buttons.css";

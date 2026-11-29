@@ -378,7 +378,7 @@ html:not(.dark) .ru [data-g="__other__"] {
   padding: 0 12px;
   border: 0;
   border-radius: 999px;
-  background: var(--hover-2);
+  background: var(--hover-strong);
   color: var(--fg);
   font: inherit;
   font-size: 13px;
@@ -609,7 +609,7 @@ html:not(.dark) .ru [data-g="__other__"] {
   height: 11px;
   max-width: 100%;
   border-radius: 6px;
-  background: var(--hover-2);
+  background: var(--hover-strong);
   animation: skp 1.1s ease-in-out infinite alternate;
 }
 .ru .sk .sp {
@@ -625,7 +625,7 @@ html:not(.dark) .ru [data-g="__other__"] {
   margin: 3px 0 4px;
 }
 .ru .sk .nd::after {
-  background: var(--hover-2);
+  background: var(--hover-strong);
   box-shadow: 0 0 0 4px var(--bg);
 }
 /* a title (23px) and a subline (3px + 19.5px a line); the bars' margins add up to those */
@@ -673,7 +673,7 @@ html:not(.dark) .ru [data-g="__other__"] {
 /* the card: the soonest game's row has a countdown (32px) and a track, the others a name (23px)
    and a dashed line; a row's estimate is a line of 13px text, two where it wraps */
 .np.sk .pr > em {
-  background: var(--hover-2);
+  background: var(--hover-strong);
   opacity: 1;
 }
 .np.sk .pr:not(:first-child) .track {
@@ -718,7 +718,7 @@ html:not(.dark) .ru [data-g="__other__"] {
 }
 .ru .skt {
   color: transparent;
-  background: var(--hover-2);
+  background: var(--hover-strong);
   border-radius: 5px;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;

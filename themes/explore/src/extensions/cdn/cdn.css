@@ -6,8 +6,8 @@
   flex: none;
   border-radius: 7px;
   object-fit: cover;
-  background: var(--hover-2);
-  box-shadow: 0 0 0 1px var(--hover-2);
+  background: var(--hover-strong);
+  box-shadow: 0 0 0 1px var(--hover-strong);
 }
 .si .ept.ico,
 .eps .ept.ico {
@@ -55,7 +55,7 @@
     white-space: nowrap;
   }
   .eps button:hover {
-    background: var(--hover-2);
+    background: var(--hover-strong);
     color: var(--fg);
   }
   .eps button.on {
@@ -273,7 +273,7 @@
   transition: box-shadow 0.15s;
 }
 .picks .strip button:hover img {
-  box-shadow: 0 0 0 2px var(--hover-2);
+  box-shadow: 0 0 0 2px var(--hover-strong);
 }
 .picks .strip button.on {
   color: var(--fg);
@@ -351,7 +351,7 @@
   color: var(--fg);
   padding: 1px 5px;
   border-radius: 5px;
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }
 .cdnref .hint {
   margin: 20px 0 0;

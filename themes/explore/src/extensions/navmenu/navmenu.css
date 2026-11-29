@@ -316,7 +316,7 @@
     background: var(--surface);
   }
   .mpj a.on .i {
-    background: var(--hover-2);
+    background: var(--hover-strong);
   }
   :is(.mlk, .mpg, .mpn) :is(a, button),
   .mset {
@@ -377,7 +377,7 @@
       color 0.2s;
   }
   .mth [aria-pressed="true"] {
-    background: var(--hover-2);
+    background: var(--hover-strong);
     color: var(--fg);
   }
   /* 42px drawn, the group's padding counted in: a 50px target */
@@ -402,7 +402,7 @@
     height: 17px;
   }
   :is(.msr, .mpj a, .mlk a, .mpg :is(a, button), .mpn a, .mgm a, .mset):active {
-    background: var(--hover-2);
+    background: var(--hover-strong);
   }
 }
 /* iPhone Safari 26 (html.edge): the page keeps its native scroll (html overflow stays visible).

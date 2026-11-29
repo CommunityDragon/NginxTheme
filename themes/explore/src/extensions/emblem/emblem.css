@@ -74,7 +74,7 @@
 }
 .emlad button.on {
   opacity: 1;
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }
 .emlad img {
   width: 100%;

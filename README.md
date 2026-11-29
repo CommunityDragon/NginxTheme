@@ -36,6 +36,8 @@ Any workspace script runs from the root as `npm run <script> -w explore` (or `-w
   games from these (`shared/tooling/games.ts` reads them), so adding a game is adding a folder.
 - `shared/brand/`: the brand images both themes use (the logos, the touch icon). Raw's pages name
   one as `/shared/brand/<file>`; explore's as `%img:<name>%`, like its own images.
+- `shared/styles/tokens.css`: the colours, shadows and fonts both themes use, light and dark. Each
+  theme's stylesheet imports it first; a theme's own tokens follow in its own sheet.
 
 ## Deploy
 

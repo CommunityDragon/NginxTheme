@@ -44,7 +44,7 @@
   color: var(--fg);
 }
 .cgrid a.on {
-  background: var(--hover-2);
+  background: var(--hover-strong);
   color: var(--fg);
 }
 /* the portrait fades in over a placeholder of its own size once decoded (index.tsx loads it ahead).
@@ -290,7 +290,7 @@
   flex: 1;
   height: 5px;
   border-radius: 2px;
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }
 .seg3 i.on {
   background: var(--g);

@@ -1,44 +1,6 @@
-/* the colours, shadows and fonts: light on :root, dark under .is-dark-theme (head/head.ts and
-   page/nav/theme-toggle.ts set it) */
+/* raw's own tokens; the colours, shadows and fonts both themes use are in
+   shared/styles/tokens.css (page.css imports it first) */
 :root {
-  --bg: #f3f3f3;
-  --fg: #181818;
-  --muted: #5e5e5e;
-  --faint: #949494;
-  --surface: #e8e8e8;
-  --elevated: #fff;
-  --accent: #3d3fbf;
-  --accent-soft: rgba(61, 63, 191, 0.09);
-  --hover: rgba(0, 0, 0, 0.045);
-  --hover-strong: rgba(0, 0, 0, 0.075);
-  --shadow:
-    0 1px 2px rgba(0, 0, 0, 0.05), 0 10px 30px -10px rgba(0, 0, 0, 0.16),
-    0 30px 70px -24px rgba(0, 0, 0, 0.18);
-  --edge: 0 0 0 1px rgba(0, 0, 0, 0.075);
   --raise: 0 1px 2px rgba(0, 0, 0, 0.05), 0 3px 12px -4px rgba(0, 0, 0, 0.07);
   --raise-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 14px 30px -12px rgba(0, 0, 0, 0.18);
-  --glass: rgba(255, 255, 255, 0.82);
-  --glass-hover: rgba(255, 255, 255, 0.92);
-  --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 1px 3px rgba(0, 0, 0, 0.08);
-  --mono:
-    "JetBrains Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
-  color-scheme: light;
-}
-.is-dark-theme {
-  --bg: #000;
-  --fg: #ededed;
-  --muted: #8e8e8e;
-  --faint: #585858;
-  --surface: #141414;
-  --elevated: #0f0f0f;
-  --accent: #9a9cff;
-  --accent-soft: rgba(154, 156, 255, 0.13);
-  --hover: rgba(255, 255, 255, 0.055);
-  --hover-strong: rgba(255, 255, 255, 0.09);
-  --shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.9);
-  --edge: 0 0 0 1px rgba(255, 255, 255, 0.07);
-  --glass: rgba(24, 24, 24, 0.5);
-  --glass-hover: rgba(34, 34, 34, 0.6);
-  --glass-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  color-scheme: dark;
 }

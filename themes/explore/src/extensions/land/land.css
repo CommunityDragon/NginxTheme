@@ -126,7 +126,7 @@ html.js:not(.p-noart).pt-game .homegrid {
   text-overflow: ellipsis;
 }
 .tile:hover {
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }
 .tile.nw {
   background: var(--accent-soft);
@@ -274,7 +274,7 @@ html:not(.dark).g-__other__ {
   letter-spacing: -0.01em;
 }
 .cg a:hover {
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }
 .root h2,
 .root h3,
@@ -735,7 +735,7 @@ html:not(.dark) :is(.tile, .cg a):hover {
   max-width: 100%;
   height: 0.75em;
   border-radius: 6px;
-  background: var(--hover-2);
+  background: var(--hover-strong);
   animation: skp 1.1s ease-in-out infinite alternate;
 }
 .pick h2 .skl {

@@ -57,8 +57,8 @@ as `404.html`.
 attribute, and the hero art comes from `<noscript>`. Everything marked `.jo` is hidden, and nginx's
 own `<h1>` path and dates show.
 
-**CSS.** `src/styles/main.css` is the core stylesheet. It `@import`s its partials in cascade order:
-base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile and
+**CSS.** `src/styles/main.css` is the core stylesheet. It `@import`s the tokens both themes use
+(`shared/styles/tokens.css`), then its partials in cascade order: base (explore's own tokens), nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile and
 toggles. Its header maps the design mock's `:has()` checks to the `<html>` classes boot sets.
 Extensions import their own CSS. Biome's CSS formatter is off on purpose, to keep the
 one-rule-per-line style.

@@ -40,7 +40,7 @@
   align-self: start;
   aspect-ratio: 1;
   border-radius: 10px;
-  box-shadow: inset 0 0 0 1.5px var(--hover-2);
+  box-shadow: inset 0 0 0 1.5px var(--hover-strong);
 }
 .tcount {
   display: flex;
@@ -78,7 +78,7 @@
   filter: brightness(0);
 }
 .tr.off .hex {
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }
 .tr.off .hex img {
   filter: brightness(0) invert(0.55);

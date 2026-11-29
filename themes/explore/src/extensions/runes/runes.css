@@ -83,7 +83,7 @@
 .rrow.keys {
   gap: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--hover-2);
+  border-bottom: 1px solid var(--hover-strong);
   margin-bottom: 4px;
 }
 .rn {

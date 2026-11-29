@@ -108,7 +108,7 @@ let gets = 0;
 const page = (
   body,
 ) => `<!doctype html><html class="dark"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>
-:root{--bg:#000;--fg:#ededed;--muted:#8b8b94;--faint:#55555d;--surface:#131315;--elev:#0e0e10;--accent:#9a9cff;--hover-2:rgba(255,255,255,.09);--edge:0 0 0 1px rgba(255,255,255,.07)}
+:root{--bg:#000;--fg:#ededed;--muted:#8b8b94;--faint:#55555d;--surface:#131315;--elevated:#0e0e10;--accent:#9a9cff;--hover-strong:rgba(255,255,255,.09);--edge:0 0 0 1px rgba(255,255,255,.07)}
 body{background:var(--bg);color:var(--fg);font-family:system-ui;margin:0;height:100vh}</style><body><div id="host"></div>${body}</body></html>`;
 const srv = http.createServer(async (rq, rs) => {
   const u = new URL(rq.url, "http://x");

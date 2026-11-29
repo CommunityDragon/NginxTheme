@@ -59,7 +59,7 @@
   width: 2.4em;
   height: 0.8em;
   border-radius: 4px;
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }
 @media (prefers-reduced-motion: no-preference) {
   .crumbs .patch .v.in {
@@ -78,7 +78,7 @@
   }
 }
 .crumbs .patch:hover {
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }
 .pathbar .acts {
   margin-left: auto;
@@ -133,7 +133,7 @@
 /* a 2px accent ring (over 3:1 on both themes) with a soft halo; a text field shows it on a click too */
 .filter:focus-within {
   box-shadow:
-    var(--lgshadow),
+    var(--glass-shadow),
     0 0 0 2px var(--accent),
     0 0 0 5px var(--accent-soft);
 }
@@ -201,7 +201,7 @@ html:not(.gv) .seg2 [data-view="list"],
 }
 .dark:not(.gv) .seg2 [data-view="list"],
 .dark.gv .seg2 [data-view="grid"] {
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }
 .dp .panelbtn {
   color: var(--fg);

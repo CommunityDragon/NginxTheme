@@ -27,7 +27,7 @@
   flex-direction: column;
   border-radius: 24px;
   overflow: hidden;
-  background: var(--elev, #fff);
+  background: var(--elevated, #fff);
   color: var(--fg, #18181b);
   box-shadow:
     var(--shadow, 0 30px 70px -24px rgba(0, 0, 0, 0.18)),
@@ -122,7 +122,7 @@
   }
   .cds-scrim,
   .dark .cds-scrim {
-    background: var(--elev, #fff);
+    background: var(--elevated, #fff);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     animation-duration: 0.09s;

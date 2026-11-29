@@ -23,6 +23,7 @@
   same banner, so later ports are a copy + the selector table above.
 */
 
+@import "../../../../shared/styles/tokens.css";
 @import "./base.css";
 @import "./nav.css";
 @import "./hero.css";

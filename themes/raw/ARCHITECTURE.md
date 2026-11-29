@@ -36,14 +36,14 @@ line breaks between tags.
 `styles/page.css` imports every other file in cascade order, a folder at a time, and holds no
 rules of its own. Its comment says what each folder is for:
 
-| Folder        | What it holds                                                                                                                        |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `base/`       | The colours, sizes and fonts (`tokens.css`); the page-wide rules, the `.container` column and the shared keyframes (`base.css`).     |
-| `components/` | What more than one part uses: the buttons (`buttons.css`), the dropdown panel (`dropdown.css`) and the game icons (`game-icon.css`). |
-| `parts/`      | One file per part of the page, top to bottom, named after the part (`nav-*`, `hero-*`, `listing-*`, `footer`).                       |
-| `pages/`      | What one kind of page changes: the home page (`home.css`).                                                                           |
-| `states/`     | What a state of the whole page changes: the raw parts stay hidden until the page code has made them (`reveal.css`).                  |
-| `search.css`  | The search's own styles, which the search chunk adds when it loads (imported with `?inline`).                                        |
+| Folder        | What it holds                                                                                                                                                                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `base/`       | Raw's own tokens (`tokens.css`; the colours, shadows and fonts both themes use are in `../../shared/styles/tokens.css`, which `page.css` imports first); the page-wide rules, the `.container` column and the shared keyframes (`base.css`). |
+| `components/` | What more than one part uses: the buttons (`buttons.css`), the dropdown panel (`dropdown.css`) and the game icons (`game-icon.css`).                                                                                                         |
+| `parts/`      | One file per part of the page, top to bottom, named after the part (`nav-*`, `hero-*`, `listing-*`, `footer`).                                                                                                                               |
+| `pages/`      | What one kind of page changes: the home page (`home.css`).                                                                                                                                                                                   |
+| `states/`     | What a state of the whole page changes: the raw parts stay hidden until the page code has made them (`reveal.css`).                                                                                                                          |
+| `search.css`  | The search's own styles, which the search chunk adds when it loads (imported with `?inline`).                                                                                                                                                |
 
 Every file holds its rules in this order: the base rules, then light mode, phones (up to 860px
 wide), short landscape screens and touch screens. The stylesheet styles the raw fancyindex table,

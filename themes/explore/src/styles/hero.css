@@ -123,7 +123,7 @@ html.js .hero.home #heroImg:not(.ok) {
   overflow: hidden;
 }
 .search.lg:hover {
-  background: var(--lg-h);
+  background: var(--glass-hover);
 }
 .search kbd {
   margin-left: auto;

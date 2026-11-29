@@ -171,13 +171,13 @@ html:not(.js) #nav {
   }
   html.edge:has(.cds-w:not(.bye)) #nx::before {
     z-index: 3;
-    background: var(--elev);
+    background: var(--elevated);
   }
   html.edge.mo body {
     background: var(--bg);
   }
   html.edge:has(.cds-w:not(.bye)) body {
-    background: var(--elev);
+    background: var(--elevated);
   }
 }
 #nav .wrap {
@@ -535,7 +535,7 @@ html:not(.dark) #themeBtn .sun {
 }
 .popv a:hover,
 .popv a.on {
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }
 .popv a .tx {
   display: flex;
@@ -572,7 +572,7 @@ html:not(.dark) #themeBtn .sun {
   z-index: 5;
   padding: 6px 10px;
   border-radius: 9px;
-  background: var(--elev);
+  background: var(--elevated);
   box-shadow: var(--shadow), var(--edge);
   color: var(--fg);
   font-size: 12.5px;
@@ -599,5 +599,5 @@ html:not(.dark) #themeBtn .sun {
   }
 }
 .g-__game__ #gpop [data-g="__game__"] {
-  background: var(--hover-2);
+  background: var(--hover-strong);
 }

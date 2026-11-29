@@ -28,7 +28,7 @@
   -webkit-touch-callout: none;
 }
 .cds-r.on {
-  background: var(--hover-2, rgba(0, 0, 0, 0.075));
+  background: var(--hover-strong, rgba(0, 0, 0, 0.075));
 }
 .cds-r > svg {
   color: var(--muted, #5c5c66);
@@ -146,7 +146,7 @@
   margin-top: 12px;
   padding: 0 16px;
   border-radius: 11px;
-  background: var(--hover-2, rgba(0, 0, 0, 0.075));
+  background: var(--hover-strong, rgba(0, 0, 0, 0.075));
   color: var(--fg, #18181b);
   font-weight: 550;
   font-size: 13.5px;
