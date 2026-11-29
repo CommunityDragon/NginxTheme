@@ -1,8 +1,8 @@
 // Node bench for the search engine.
-//   node src/search/bench/bench.mjs <files.exported.txt> [more.txt ...] [--sweep] [--baseline]
+//   node src/lib/search/bench/bench.mjs <files.exported.txt> [more.txt ...] [--sweep] [--baseline]
 // Several files are merged as "<i>/<path>" so the result stays sorted (1.5M-line stress test).
 import fs from "node:fs";
-import { DEFAULT, Index } from "../engine.ts";
+import { DEFAULT, Index } from "../index.ts";
 
 const args = process.argv.slice(2);
 const files = args.filter((a) => !a.startsWith("--"));

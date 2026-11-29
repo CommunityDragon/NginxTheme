@@ -1,0 +1,15 @@
+/* the search palette: window, scrim, motion. Parts: SearchBar, ScopeBar, Results, Footer have their own files.
+   Order matters where selectors tie: this file first, then the parts in that order (Palette.tsx imports them so). */
+/* On phones the scrim is opaque: Safari's bars and the keyboard sit over the strip below the
+   visual viewport, and the page must not show through there while the palette opens or types. */
+.cds-scrim{position:fixed;inset:0;z-index:70;background:rgba(15,15,20,.32);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:cds-fi .18s ease-out}.dark .cds-scrim{background:rgba(0,0,0,.55)}
+.cds{position:fixed;z-index:80;left:0;right:0;margin:0 auto;top:calc(var(--vvt,0px) + 13vh);width:min(660px,calc(100vw - 32px));height:min(540px,calc(var(--vvh,100vh) - 13vh - 32px));display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:var(--elev,#fff);color:var(--fg,#18181b);box-shadow:var(--shadow,0 30px 70px -24px rgba(0,0,0,.18)),var(--edge,0 0 0 1px rgba(0,0,0,.075));font:14px/1.4 Inter,system-ui,sans-serif;text-align:left;animation:cds-in .2s cubic-bezier(.2,.8,.2,1)}
+.bye .cds{animation:cds-out .14s ease-in forwards;pointer-events:none}.bye .cds-scrim{animation:cds-fo .14s ease-in forwards;pointer-events:none}
+@keyframes cds-in{from{opacity:0;transform:translateY(-6px) scale(.98)}}@keyframes cds-out{to{opacity:0;transform:translateY(-4px) scale(.98)}}
+@keyframes cds-fi{from{opacity:0}}@keyframes cds-fo{to{opacity:0}}@keyframes cds-up{from{opacity:0;transform:translateY(12px)}}@keyframes cds-dn{to{opacity:0;transform:translateY(8px)}}
+.cds svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.cds button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:640px),(max-height:480px){.cds{top:var(--vvt,0px);width:auto;height:var(--vvh,100%);border-radius:0;box-shadow:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.kbd .cds{padding-bottom:0}.cds-scrim,.dark .cds-scrim{background:var(--elev,#fff);-webkit-backdrop-filter:none;backdrop-filter:none;animation-duration:.09s}.cds{animation:cds-up .18s cubic-bezier(.2,.8,.2,1) .07s backwards}.bye .cds{animation:cds-dn .1s ease-in forwards}.bye .cds-scrim{animation:cds-fo .12s ease-out .08s forwards}}
+@media (max-width:47.99rem){html.edge .cds-scrim{overscroll-behavior:contain;touch-action:none}}
+@media (prefers-reduced-motion:reduce){.cds,.cds-scrim{animation:none!important}}

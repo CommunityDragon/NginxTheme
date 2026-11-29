@@ -1,0 +1,6 @@
+/* the footer: key hints and the result count */
+.cds-ft{display:flex;align-items:center;gap:16px;height:42px;padding:0 20px 2px;flex:none;color:var(--muted,#5c5c66);font-size:12px;white-space:nowrap}
+.cds-ks{flex:1 1 0;min-width:0;height:20px;overflow:hidden;display:flex;flex-wrap:wrap;column-gap:16px}.cds-ks .k{display:inline-flex;align-items:center;height:20px;transition:opacity .15s ease-out,visibility .15s}.cds-ks .na{opacity:0;visibility:hidden}
+.cds-ft .n{flex:none;max-width:100%;margin-left:auto;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.cds kbd{font:500 11px/16px Inter,system-ui,sans-serif;padding:1px 5px;margin-right:5px;border-radius:6px;background:var(--surface,#e7e7ea);color:var(--muted,#5c5c66)}
+@media (hover:none){.cds-ks{display:none}}

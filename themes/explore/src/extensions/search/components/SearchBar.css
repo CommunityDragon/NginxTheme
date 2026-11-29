@@ -1,0 +1,11 @@
+/* the input bar: field, Cancel (touch / small screens) and the loading bar under it */
+.cds-in{position:relative;display:flex;align-items:center;gap:12px;padding:0 20px;height:62px;flex:none;color:var(--muted,#5c5c66)}
+.cds-in input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:none;font:inherit;font-size:17px;color:var(--fg,#18181b)}
+.cds-x{display:none;padding:0 4px 0 8px;min-height:44px;color:var(--accent,#3d3fbf);font-weight:550;font-size:15px;white-space:nowrap}
+.cds-pb{position:absolute;left:0;right:0;bottom:0;height:2px;overflow:hidden;opacity:0;transition:opacity .3s ease-out}.cds-pb.on{opacity:1}
+.cds-pb i{position:absolute;inset:0;background:var(--accent,#3d3fbf);transform-origin:0 50%;transition:transform .2s linear}
+.cds-pb.ind i{right:auto;width:30%;transition:none;animation:cds-ind 1.1s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes cds-ind{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+@media (hover:none){.cds-in{padding-right:12px}.cds-x{display:block}}
+@media (max-width:640px),(max-height:480px){.cds-in{padding:0 12px 0 18px;height:56px}.cds-x{display:block}}
+@media (prefers-reduced-motion:reduce){.cds-pb.ind i{animation:none!important}.cds-pb,.cds-pb i{transition:none}}

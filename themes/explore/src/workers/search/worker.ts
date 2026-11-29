@@ -1,57 +1,10 @@
 // Search worker: download, index, persist and query files.exported.txt off the main thread.
-//
-// main -> worker   {t:"open", patch, base, peek}      load (or switch to) a patch; peek: read
-//                                                      IndexedDB only, the network waits for a
-//                                                      real open
-//                  {t:"q", id, q, scope, limit}        run a query; any newer "q" cancels it
-//                  {t:"retry"}                         reload after an error
-// worker -> main   {t:"st", ...State}                  load progress / ready / error
-//                  {t:"r", id, res, ms, scope, wait}   results (res.partial: more coming;
-//                                                      res.settled: items final, total still counting;
-//                                                      res.done: the list is complete, or the folder
-//                                                      searched already is; wait: the folder hasn't
-//                                                      downloaded yet)
-import { Index, type Result, type Saved, type Snap } from "./engine.ts";
+// Message shapes live in ./protocol.ts, the IndexedDB cache in ./cache.ts, the source URLs in ./source.ts.
+import { Index, type Result, type Snap } from "../../lib/search/index.ts";
+import { idbGet, idbPut, touch } from "./cache.ts";
+import type { In, Out, State } from "./protocol.ts";
+import { listUrl, type Val, validator } from "./source.ts";
 
-type Phase = "idb" | "net" | "ready" | "error";
-type Err = "offline" | "missing" | "failed";
-export interface State {
-  patch: string;
-  phase: Phase;
-  /** 0..1 download progress, -1 when the size is unknown */
-  pct: number;
-  files: number;
-  err?: Err;
-  /** where the index came from: idb (persisted), net (built now), mem (built now, could not persist) */
-  src?: "idb" | "net" | "mem";
-  /** approximate bytes held by the index */
-  bytes: number;
-  /** ms since "open": cache ready / first byte / index complete */
-  ms: {
-    read?: number;
-    idb?: number;
-    first?: number;
-    full?: number;
-    save?: number;
-  };
-}
-export type In =
-  | { t: "open"; patch: string; base: string; peek?: boolean }
-  | { t: "q"; id: number; q: string; scope: string; limit: number }
-  | { t: "retry" };
-export type Out =
-  | { t: "st"; st: State }
-  | {
-      t: "r";
-      id: number;
-      res: Result;
-      ms: number;
-      scope: boolean;
-      wait?: boolean;
-    };
-
-const V = 5; // bump when the persisted layout changes
-const KEEP = 3; // patches kept in IndexedDB
 const post = (m: Out) =>
   (self as unknown as { postMessage(m: Out): void }).postMessage(m);
 const now = () => performance.now();
@@ -69,165 +22,7 @@ const state = (p: Partial<State>) => {
   post({ t: "st", st });
 };
 
-// ------------------------------------------------------------------ IndexedDB
-// Two stores: "idx" holds the big records, "meta" the small {patch, v, at} rows used for
-// eviction without reading 40 MB. Every failure (private mode, quota, blocked) -> memory only.
-let dbp: Promise<IDBDatabase | null> | null = null;
-const req = <T>(r: IDBRequest<T>) =>
-  new Promise<T>((ok, no) => {
-    r.onsuccess = () => ok(r.result);
-    r.onerror = () => no(r.error);
-  });
-const db = () =>
-  (dbp ??= new Promise<IDBDatabase | null>((ok) => {
-    try {
-      const r = indexedDB.open("cdragon-search", 1);
-      r.onupgradeneeded = () => {
-        r.result.createObjectStore("idx");
-        r.result.createObjectStore("meta");
-      };
-      r.onsuccess = () => ok(r.result);
-      r.onerror = r.onblocked = () => ok(null);
-      setTimeout(() => ok(null), 3000); // some private modes never answer
-    } catch {
-      ok(null);
-    }
-  }));
-const tx = async (mode: IDBTransactionMode) =>
-  (await db())?.transaction(["idx", "meta"], mode);
-interface Meta {
-  v: string;
-  at: number;
-}
-
-// The index is stored as one Blob: reading a 40 MB Blob back is ~3x faster in Chrome than
-// structured-cloning the same bytes as ArrayBuffers or strings (bench/README).
-interface Rec {
-  V: number;
-  meta: Saved["meta"];
-  blob?: Blob;
-  buf?: ArrayBuffer;
-}
-
-async function idbGet(
-  patch: string,
-): Promise<{ v: string; meta: Saved["meta"]; buf: ArrayBuffer } | null> {
-  try {
-    const x = await tx("readonly");
-    if (!x) return null;
-    const [m, r] = (await Promise.all([
-      req(x.objectStore("meta").get(patch)),
-      req(x.objectStore("idx").get(patch)),
-    ])) as [Meta, Rec];
-    if (!m || !r || r.V !== V) return null;
-    const buf = r.blob ? await r.blob.arrayBuffer() : r.buf;
-    return buf ? { v: m.v, meta: r.meta, buf } : null;
-  } catch {
-    return null;
-  }
-}
-
-async function idbPut(patch: string, v: string, sv: Saved): Promise<boolean> {
-  const put = async (asBlob: boolean) => {
-    const rec: Rec = { V, meta: sv.meta };
-    if (asBlob) rec.blob = new Blob(sv.parts as BlobPart[]);
-    else rec.buf = await new Blob(sv.parts as BlobPart[]).arrayBuffer();
-    const x = await tx("readwrite"); // (no awaits between here and the puts: the tx would close)
-    if (!x) return false;
-    x.objectStore("idx").put(rec, patch);
-    x.objectStore("meta").put({ v, at: Date.now() } satisfies Meta, patch);
-    await new Promise<void>((ok, no) => {
-      x.oncomplete = () => ok();
-      x.onerror = x.onabort = () => no(x.error);
-    });
-    return true;
-  };
-  try {
-    await evict(patch, KEEP - 1);
-    return await put(true);
-  } catch {
-    // most likely QuotaExceededError: drop every other patch and try once more; last, try a
-    // plain ArrayBuffer for engines that refuse Blobs in IndexedDB
-    try {
-      await evict(patch, 0);
-      return await put(true);
-    } catch {
-      try {
-        return await put(false);
-      } catch {
-        return false;
-      }
-    }
-  }
-}
-
-/** keep the `keep` most recently used patches other than `patch` */
-async function evict(patch: string, keep: number) {
-  const x = await tx("readwrite");
-  if (!x) return;
-  const ms = x.objectStore("meta");
-  const keys = (await req(ms.getAllKeys())) as string[];
-  const vals = (await req(ms.getAll())) as Meta[];
-  const old = keys
-    .map((k, i) => [k, vals[i].at] as const)
-    .filter(([k]) => k !== patch)
-    .sort((a, b) => b[1] - a[1])
-    .slice(keep);
-  for (const [k] of old) {
-    ms.delete(k);
-    x.objectStore("idx").delete(k);
-  }
-  await new Promise<void>((ok) => {
-    x.oncomplete = x.onerror = x.onabort = () => ok();
-  });
-}
-
-async function touch(patch: string, v: string) {
-  try {
-    (await tx("readwrite"))
-      ?.objectStore("meta")
-      .put({ v, at: Date.now() } satisfies Meta, patch);
-  } catch {}
-}
-
 // ------------------------------------------------------------------ network
-const listUrl = (patch: string) =>
-  `${base}/${patch}/cdragon/files.exported.txt`;
-
-/** validator + uncompressed size from the nginx JSON listing (HEAD lacks a length when gzipped) */
-async function validator(
-  patch: string,
-): Promise<{ v: string; size: number } | null> {
-  try {
-    const r = await fetch(`${base}/json/${patch}/cdragon/`, {
-      cache: "no-cache",
-    });
-    if (r.ok) {
-      const l = (await r.json()) as {
-        name: string;
-        mtime: string;
-        size: number;
-      }[];
-      const e = l.find((x) => x.name === "files.exported.txt");
-      return e
-        ? { v: `${e.mtime}|${e.size}`, size: e.size }
-        : { v: "none", size: 0 };
-    }
-    const h = await fetch(listUrl(patch), {
-      method: "HEAD",
-      cache: "no-cache",
-    });
-    if (h.status === 404) return { v: "none", size: 0 };
-    const v = `${h.headers.get("last-modified") ?? ""}|${(h.headers.get("etag") ?? "").replace(/^W\//, "")}`;
-    return h.ok && v !== "|"
-      ? { v, size: +(h.headers.get("content-length") ?? 0) }
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-type Val = { v: string; size: number } | null;
 async function download(
   g: number,
   patch: string,
@@ -244,7 +39,7 @@ async function download(
   }
   let res: Response;
   try {
-    res = await fetch(listUrl(patch), {
+    res = await fetch(listUrl(base, patch), {
       cache: hasCache ? "no-cache" : "default",
     });
   } catch {
@@ -335,7 +130,7 @@ async function open(patch: string, peek: boolean) {
   parked = null;
   st = { patch, phase: "idb", pct: 0, files: 0, bytes: 0, ms: {} };
   state({});
-  let val = peek ? null : validator(patch);
+  let val = peek ? null : validator(base, patch);
   const rec = await idbGet(patch);
   const read = now() - t0;
   if (g !== gen) return;
@@ -359,7 +154,7 @@ async function open(patch: string, peek: boolean) {
     if (q) start(q);
     // stale-while-revalidate: rebuild in the background only if the list changed
     const check = async () => {
-      val ??= validator(patch);
+      val ??= validator(base, patch);
       const v = val;
       const nv = await v;
       if (g !== gen) return;
@@ -370,7 +165,7 @@ async function open(patch: string, peek: boolean) {
     else parked = check;
     return;
   }
-  const net = () => download(g, patch, val ?? validator(patch), false);
+  const net = () => download(g, patch, val ?? validator(base, patch), false);
   if (full) await net();
   else parked = net;
 }

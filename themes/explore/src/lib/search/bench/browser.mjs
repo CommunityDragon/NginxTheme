@@ -1,6 +1,6 @@
 // Headless-Chromium bench: real worker, real streaming fetch (gzip), real IndexedDB.
 //
-//   SEARCH_TOOLS=/dir/with/node_modules node src/search/bench/browser.mjs <files.exported.txt> \
+//   SEARCH_TOOLS=/dir/with/node_modules node src/lib/search/bench/browser.mjs <files.exported.txt> \
 //     [--mbps 40] [--cpu 4] [--chrome /path/to/chrome] [--shots /out/dir]
 //
 // Needs `esbuild` and `playwright-core` resolvable from $SEARCH_TOOLS or the repo (neither is
@@ -45,7 +45,8 @@ const esbuild = await load("esbuild");
 const { chromium } = await load("playwright-core");
 
 // ---- bundles (minified, like production)
-const bundle = async (o) =>
+// (the palette's CSS comes out as a second file next to its JS: the page links it as a style)
+const bundleAll = async (o) =>
   (
     await esbuild.build({
       bundle: true,
@@ -53,16 +54,24 @@ const bundle = async (o) =>
       format: "esm",
       target: "es2020",
       write: false,
+      outdir: "/out",
+      jsx: "automatic",
+      jsxImportSource: "preact",
       nodePaths: [path.join(process.env.SEARCH_TOOLS ?? "", "node_modules")],
       ...o,
     })
-  ).outputFiles[0].contents;
+  ).outputFiles;
+const bundle = async (o) =>
+  (await bundleAll(o)).find((f) => f.path.endsWith(".js")).contents;
 const workerJs = await bundle({
-  entryPoints: [path.join(here, "../worker.ts")],
+  entryPoints: [path.join(here, "../../../workers/search/worker.ts")],
 });
-const paletteJs = await bundle({
-  entryPoints: [path.join(here, "../index.ts")],
+const paletteOut = await bundleAll({
+  entryPoints: [path.join(here, "../../../extensions/search/mount.tsx")],
+  entryNames: "index",
 });
+const paletteJs = paletteOut.find((f) => f.path.endsWith(".js")).contents;
+const paletteCss = paletteOut.find((f) => f.path.endsWith(".css"))?.contents;
 const pageJs = await bundle({
   stdin: {
     resolveDir: here,
@@ -122,12 +131,18 @@ const srv = http.createServer(async (rq, rs) => {
       .writeHead(200, { ...h, "content-type": "text/html" })
       .end(
         page(
-          '<script type="module">import{mountSearch}from"/index.js";window.mountSearch=mountSearch</script>',
+          '<link rel="stylesheet" href="/index.css"><script type="module">import{mountSearch}from"/index.js";window.mountSearch=mountSearch</script>',
         ),
       );
   if (u.pathname === "/page.js") return js(pageJs);
   if (u.pathname === "/index.js") return js(paletteJs);
-  if (u.pathname === "/worker.ts") return js(workerJs);
+  // the palette's own worker URL (new URL(..., import.meta.url)) lands on a deeper path
+  if (u.pathname === "/worker.ts" || u.pathname.endsWith("/worker.ts"))
+    return js(workerJs);
+  if (u.pathname === "/index.css")
+    return rs
+      .writeHead(200, { ...h, "content-type": "text/css" })
+      .end(paletteCss ?? "");
   if (u.pathname === "/json/latest/cdragon/")
     return rs
       .writeHead(200, { ...h, "content-type": "application/json" })
