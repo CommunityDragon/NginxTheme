@@ -8,6 +8,8 @@
 //   index.ts(x)  the lazy chunk: `export function activate(ctx: Ctx)` (or a default export), and an
 //                optional `deactivate(ctx)` that undoes it (then a toggle applies at once)
 //   *.css        optional, imported by index so it ships with the chunk
+// A game (contributes.game, see Game) is a folder of data only: manifest.ts, its strings and images,
+// no index.ts.
 import type { ReadonlySignal, Signal } from "@preact/signals-core";
 import type { Route } from "../route";
 
@@ -86,6 +88,61 @@ export interface FileAction {
   href: string;
 }
 
+/** a game the site serves from its own root, /<id>/ (/lol/latest/…, /tft/18.7.0/…). The build
+ *  (scripts/games.ts) makes every per-game table from these: boot.ts's colours, art and path views,
+ *  the shell's nav badges, picker, home tiles and footer links, the landing block's heights, cards
+ *  and popular folders, the version pills. Its folder src/extensions/<id>/ holds, besides manifest.ts:
+ *    i18n/<tag>.json  {"games": {"<id>": name, "<id>Short": short name}, "hero": {"<id>": its blurb}},
+ *                     merged into the main dictionaries (blocking: the shell shows them)
+ *    badge.webp       its icon: nav, picker, footer, home tile
+ *    tile.webp        the home tile's art (with `home`)
+ *    art.webp         the hero art on its pages (not the main game's: that one has the site's)
+ *    card.webp        the landing's live card; card-<channel>.webp another channel's, which is drawn
+ *                     only when it exists
+ *  Its activate is [] and it has no code. Off (Settings), its links leave the nav, picker, home
+ *  tiles and footer from the next page on (html.x-<id>, main.css); its own pages keep working. A game
+ *  is read at build time only: an extension added at run time (window.CDE) cannot add one. */
+export interface Game {
+  /** accent colour (--g on its pages, --gc on its links) */
+  color: string;
+  /** the accent on a light background, where `color` is too pale */
+  shade: string;
+  /** the picker's short label on a phone ("TFT") */
+  abbr: string;
+  /** the default game: home and every page outside a game root are its pages. Exactly one */
+  main?: boolean;
+  /** art.webp's object-position in the hero; `phone` from 860px down */
+  art?: { position: string; phone?: string };
+  /** its channels, the live one ("latest") first; without "pbe" every PBE row hides on its pages */
+  channels: string[];
+  /** its home tile, by `order` (every list of games is sorted by it; games without a tile go last).
+   *  `versions`: the tile shows the live and PBE versions instead of "Live" */
+  home: { order: number; versions?: boolean } | false;
+  /** the landing block's height on its root before it is drawn (--landh, px), so the block's arrival
+   *  moves nothing: `base`, then the height from each max-width (px) down where it changes, as
+   *  measured in English in Chromium */
+  landHeight: { base: number; [maxWidth: number]: number };
+  /** where the version pills read its version: `url` under /<id>/<channel>/; `read` the JSON fields
+   *  tried in turn ("meta.version"), each through an optional regex source (its group 1, else the
+   *  match, with "-" read as "."); `newest`: failing those, the newest version folder of /json/<id>/ */
+  version: {
+    url: string;
+    read: { field: string; regex?: string }[];
+    newest?: boolean;
+  };
+  /** folders that open a view (core/route.ts loads its extension): `path` a regex source tested
+   *  against the path under /<id>/<channel>/, with its closing "/" */
+  views?: { path: string; view: string }[];
+  /** the landing's popular files: [heading, [path, label?][]][]. A heading or label is an i18n key
+   *  (land.*), a label may be plain text (else the file name shows). A path is under
+   *  /<id>/latest/ unless it starts with "/". `{set}` in a path is the newest set_<n> folder of
+   *  latest/: only the first group may use it; it shows as bars until that is known and is left
+   *  out when there is none, and its heading gets {n} */
+  popular: [string, ([string] | [string, string])[]][];
+  /** the landing cards' art object-position, by channel (default "50% 50%") */
+  cards?: Record<string, string>;
+}
+
 export interface Manifest {
   /** English name; shown as `ext.<id>.name` when a dictionary has it */
   name: string;
@@ -106,8 +163,14 @@ export interface Manifest {
     commands?: Command[];
     settings?: Setting[];
     fileActions?: FileAction[];
+    /** this extension is a game (its folder then needs no index.ts) */
+    game?: Game;
   };
 }
+
+/** the contributions ctx.contributions() lists: every kind but `game`, which the build turns into
+ *  tables and keeps out of the runtime */
+export type Listed = Omit<NonNullable<Manifest["contributes"]>, "game">;
 
 export type Hook = (detail?: unknown) => void;
 export type Provider = (...args: unknown[]) => unknown;
@@ -162,9 +225,9 @@ export interface Ctx {
   fetch: typeof fetch;
   navigate(url: string): void;
   /** every enabled extension's contributions of one kind */
-  contributions<K extends keyof NonNullable<Manifest["contributes"]>>(
+  contributions<K extends keyof Listed>(
     kind: K,
-  ): (NonNullable<NonNullable<Manifest["contributes"]>[K]>[number] & {
+  ): (NonNullable<Listed[K]>[number] & {
     ext: string;
   })[];
   extensions: {

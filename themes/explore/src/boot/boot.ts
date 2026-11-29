@@ -16,6 +16,18 @@ declare const __EXT__: {
   r: Record<string, string>;
   v: Record<string, string>;
 };
+// written out by scripts/games.ts bootSource() before esbuild sees this file, from each game's
+// manifest (contributes.game): hero art positions (art-<game>), accent colours, the main game's id,
+// a regex matching a game's root segment, whether game root r has path views, the view a folder f
+// (under <root>/<channel>/, with its closing "/") opens ("" for none), and whether a cd.ver key
+// ("lol/pbe") is a channel other than latest
+declare const __ART__: Record<string, string>;
+declare const __COLOR__: Record<string, string>;
+declare const __MAIN__: string;
+declare const __GR__: RegExp;
+declare function __VIEW_GAME__(r: string): boolean;
+declare function __VIEW__(r: string, f: string): string;
+declare function __CHAN__(k: string): boolean;
 
 const d = document;
 const h = d.documentElement;
@@ -54,45 +66,27 @@ const q = Q.get("game") || "";
 // special views on a folder URL (?view=cdn, ?bin=ahri.bin); the extension for it is chosen in core/route.ts
 const bin = Q.get("bin") || "";
 let vw = (Q.get("view") || (bin ? "bin" : "")).replace(/\W/g, "");
-// hero art position per game (art-<game>): every page under /val/, /tft/, /2xko/ and /lor/ (and a
-// coming-soon page, when a game is announced before it is exported)
-const ART: Record<string, string> = {
-  tft: "50% 30%",
-  val: "50% 28%",
-  "2xko": "50% 12%",
-  lor: "50% 30%",
-};
+// hero art position per game (art-<game>): every page under a game root other than the main one's
+// (and a coming-soon page, when a game is announced before it is exported)
+const ART: Record<string, string> = __ART__;
 // every game is served from its own root: /lol/latest/…, /val/latest/…, /tft/18.7.0/…
-const GR = /^(lol|val|tft|2xko|lor)$/;
+const GR = __GR__;
 const r0 = GR.test(seg[0]) ? seg[0] : "";
-// gr: the root of a game other than League (its own art and export versions, no League blocks)
-const gr = r0 === "lol" ? "" : r0;
+// gr: the root of a game other than the main one (its own art and export versions, no League blocks)
+const gr = r0 === __MAIN__ ? "" : r0;
 // segments below the game root: [channel, ...folders]
 const ps = r0 ? seg.slice(1) : seg;
 const CH = /^(latest|pbe|\d+(?:\.\d+)+)$/;
 const MON = "JanFebMarAprMayJunJulAugSepOctNovDec";
-const COLOR: Record<string, string> = {
-  lol: "#22c3dd",
-  tft: "#a17bff",
-  val: "#ff4655",
-  "2xko": "#c6f35e",
-  lor: "#e0ae4f",
-};
+const COLOR: Record<string, string> = __COLOR__;
 let pt = "dir" as PageType;
-const g = gr || "lol";
-// path views: League folders that open as a view (core/route.ts loads its extension), decided here so
-// html.vw-* hides the listing from the first paint. ?view=files is a view's plain listing.
-if (!vw && r0 === "lol" && CH.test(ps[0] || "")) {
+const g = gr || __MAIN__;
+// path views: a game's folders that open as a view (core/route.ts loads its extension; the game's
+// manifest lists them), decided here so html.vw-* hides the listing from the first paint.
+// ?view=files is a view's plain listing.
+if (!vw && __VIEW_GAME__(r0) && CH.test(ps[0] || "")) {
   const f = `${ps.slice(1).join("/")}/`;
-  vw = /^plugins\/rcp-be-lol-game-data\/global\/[^/]+\/v1\/champions\/$/.test(f)
-    ? "champion"
-    : /^(game\/assets\/loadouts\/summoneremblems|plugins\/rcp-fe-lol-static-assets\/global\/[^/]+\/ranked-emblem)\/$/.test(
-          f,
-        )
-      ? "emblem"
-      : f === "cdragon/tft/"
-        ? "tftplan"
-        : "";
+  vw = __VIEW__(r0, f);
 }
 if (vw === "files") vw = "";
 // extensions that are off for this page (CD.xo): the user's switches (Settings, cd.ext {"<id>":0|1})
@@ -269,8 +263,8 @@ const scope = () =>
   seg[0]
     ? `<span class="scope">${esc(r0 ? `${r0}/${CH.test(ps[0]) ? ps[0] : "latest"}` : seg[0])}</span>`
     : "";
-// cd.ver key of a channel: "lol/latest", "val/latest"; League's outside a game root
-const vk = (c: string) => `${r0 || "lol"}/${c}`;
+// cd.ver key of a channel: "lol/latest", "val/latest"; the main game's outside a game root
+const vk = (c: string) => `${r0 || __MAIN__}/${c}`;
 // crumbs: the bar's width at the last fold, and the observer that refolds when it changes
 let cw = 0;
 let ro: ResizeObserver | undefined;
@@ -504,7 +498,7 @@ const CD: CDGlobal = {
             JSON.parse(get("cd.ver") || "{}") as Record<string, string>
           )[vk(s)];
           // a channel's version arrives after a first visit: its slot is held (a skeleton) and fades in
-          html += `<button class="patch${last ? " cur" : ""}" popovertarget="patchpop" aria-haspopup="true">${esc(s)}${v || s === "latest" || vk(s) === "lol/pbe" ? `<span class="v${v && fresh ? " in" : ""}">${esc(v || "")}</span>` : ""}<svg class="i sm"><use href="#i-down"/></svg></button>`;
+          html += `<button class="patch${last ? " cur" : ""}" popovertarget="patchpop" aria-haspopup="true">${esc(s)}${v || s === "latest" || __CHAN__(vk(s)) ? `<span class="v${v && fresh ? " in" : ""}">${esc(v || "")}</span>` : ""}<svg class="i sm"><use href="#i-down"/></svg></button>`;
         } else
           html += last
             ? `<span class="seg cur">${esc(s)}</span>`

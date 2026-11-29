@@ -2,11 +2,6 @@
   "hero": {
     "headline": "Sinds 2017 hamsteren we\ndata van Riot\u00a0Games",
     "hub": "Elk bestand uit elke patch van elke Riot-game die we kunnen lezen, uitgepakt, omgezet en direct te linken.",
-    "lol": "Elk bestand uit elke League-patch, uitgepakt, omgezet en direct te linken.",
-    "tft": "Elk bestand uit de eigen client van TFT, uitgepakt en direct te linken.",
-    "val": "Elk bestand uit de VALORANT-client, uitgepakt en direct te linken.",
-    "2xko": "Elk bestand uit de 2XKO-client, uitgepakt en direct te linken.",
-    "lor": "Elk bestand uit de Legends of Runeterra-client, uitgepakt en direct te linken.",
     "discord": "Doe mee op Discord"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "Herladen"
   },
   "games": {
-    "lol": "League of Legends",
-    "tft": "Teamfight Tactics",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "Legends of Runeterra",
     "live": "Live",
     "soon": "Binnenkort",
     "label": "Games",
     "onPbe": "op PBE",
-    "liveTile": "Live",
-    "tftLol": "In de League-client",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "Live"
   },
   "list": {
     "parent": "Bovenliggende map",

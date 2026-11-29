@@ -5,11 +5,13 @@ type PageType = "home" | "game" | "dir" | "nf";
 /** Set up synchronously by the inline boot script in <head>; shared by core and extensions. */
 interface CDGlobal {
   pt: PageType;
-  /** game key: lol | tft | val | 2xko | lor */
+  /** game key: a game extension's id (src/extensions/<id>/, contributes.game); the main game's
+   *  outside every game root */
   g: string;
-  /** root of a game other than League ("val", "tft", "2xko", "lor") when the page is under one; "" for League */
+  /** root of a game other than the main one when the page is under one; "" for the main game */
   gr: string;
-  /** the page's game root segment ("lol", "val", "tft", "2xko", "lor"); "" on the home page and outside a game */
+  /** the page's game root segment (any game's, the main one's too); "" on the home page and outside
+   *  a game */
   r: string;
   /** special view requested by the URL (?view=<name>, ?bin=<file> gives "bin"); "" for a plain listing */
   vw: string;
@@ -90,7 +92,7 @@ declare module "virtual:cd-ext-meta" {
       d: boolean;
       /** required */
       q: boolean;
-      c: NonNullable<import("./core/ext/api").Manifest["contributes"]>;
+      c: import("./core/ext/api").Listed;
       /** hooks that activate it */
       h: string[];
     }
@@ -101,4 +103,28 @@ declare module "virtual:cd-ext-info" {
   /** id -> [name, description] (English) */
   const info: Record<string, [string, string]>;
   export default info;
+}
+
+/** each game's tables, from its manifest's contributes.game (scripts/games.ts) */
+declare module "virtual:cd-games-seo" {
+  /** game -> English name */
+  const names: Record<string, string>;
+  export default names;
+}
+declare module "virtual:cd-games-ver" {
+  /** [game, channels, JSON under /<game>/<channel>/, [field, regex][] tried in turn, newest version
+   *  folder as the fallback (1)] */
+  const rows: [string, string[], string, [string, RegExp?][], number][];
+  export default rows;
+}
+declare module "virtual:cd-games-land" {
+  /** game -> {c: channel -> [card art URL, object-position], p: popular files} */
+  const games: Record<
+    string,
+    {
+      c: Record<string, [string, string]>;
+      p: [string, ([string] | [string, string])[]][];
+    }
+  >;
+  export default games;
 }

@@ -63,11 +63,8 @@
 /* light: each game's colour is too pale as text on its tint over white (LoL's cyan 1.9:1, 2XKO's lime
    1.2:1); the darker shades the game pages' tiles use (land.css --ta), each 5:1 or more on #f3f3f3 */
 html:not(.dark) .ru [data-g] :is(.gt,.fb em){color:var(--gd)}
-html:not(.dark) .ru{--gd:#0e6a78}
-html:not(.dark) .ru [data-g="tft"]{--gd:#5b38c9}
-html:not(.dark) .ru [data-g="val"]{--gd:#a8192f}
-html:not(.dark) .ru [data-g="2xko"]{--gd:#3f6405}
-html:not(.dark) .ru [data-g="lor"]{--gd:#755410}
+html:not(.dark) .ru{--gd:__shade__}
+html:not(.dark) .ru [data-g="__other__"]{--gd:__shade__}
 .ru .more{display:inline-flex;align-items:center;height:32px;margin:10px 0 0 146px;padding:0 12px;border:0;border-radius:999px;background:var(--hover-2);color:var(--fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 /* next patch: one row per game, soonest first */
 .ru .np{padding:6px 26px 20px;border-radius:20px;background:var(--panel);box-shadow:var(--edge)}

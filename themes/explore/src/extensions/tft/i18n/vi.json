@@ -1,0 +1,10 @@
+{
+  "games": {
+    "tft": "Đấu Trường Chân Lý",
+    "tftShort": "ĐTCL",
+    "tftLol": "Trong client Liên Minh"
+  },
+  "hero": {
+    "tft": "Mọi tệp từ client riêng của ĐTCL, đã giải nén và có liên kết trực tiếp."
+  }
+}

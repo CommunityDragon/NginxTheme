@@ -9,18 +9,13 @@
 // seo.* ships in the lazy dictionary, so both are set again once that is merged. home.html and
 // 404.html carry their own static English head (scripts/theme-plugin.ts); other languages get
 // their title and description from here.
+// game id -> English name, from the game extensions (scripts/games.ts)
+import GAME from "virtual:cd-games-seo";
 import { lazyDict } from "./ext/host";
 import type { Route } from "./route";
 
 const ORIGIN = "https://explore.communitydragon.org";
 const SITE = "CommunityDragon";
-const GAME: Record<string, string> = {
-  lol: "League of Legends",
-  tft: "Teamfight Tactics",
-  val: "VALORANT",
-  "2xko": "2XKO",
-  lor: "Legends of Runeterra",
-};
 /** the tools are the same for every game; the other views are about one game's data */
 const TOOL = new Set(["bin", "cdn", "docs"]);
 /** view -> [title key, title]; its description is seo.v.<view> (DESC) */

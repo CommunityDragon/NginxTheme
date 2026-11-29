@@ -1,0 +1,10 @@
+{
+  "games": {
+    "tft": "Teamfight Tactics",
+    "tftShort": "TFT",
+    "tftLol": "Di klien League"
+  },
+  "hero": {
+    "tft": "Semua file dari klien khusus TFT, sudah diekstrak dan punya tautan sendiri."
+  }
+}

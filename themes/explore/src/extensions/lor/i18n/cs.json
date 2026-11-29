@@ -1,0 +1,9 @@
+{
+  "games": {
+    "lor": "Legends of Runeterra",
+    "lorShort": "LoR"
+  },
+  "hero": {
+    "lor": "Každý soubor z klienta hry Legends of Runeterra – rozbalený a s vlastním odkazem."
+  }
+}

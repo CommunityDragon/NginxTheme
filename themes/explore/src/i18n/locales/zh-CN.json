@@ -2,11 +2,6 @@
   "hero": {
     "headline": "自2017年起\n持续收集 Riot\u00a0Games 游戏数据",
     "hub": "我们能读取的每款 Riot 游戏，每个版本的全部文件，均已解包、转换，并可直接链接。",
-    "lol": "英雄联盟每个版本的全部文件，均已解包、转换，并可直接链接。",
-    "tft": "云顶之弈独立客户端的全部文件，均已解包，并可直接链接。",
-    "val": "VALORANT 客户端的全部文件，均已解包，并可直接链接。",
-    "2xko": "2XKO 客户端的全部文件，均已解包，并可直接链接。",
-    "lor": "《英雄联盟：符文之地》客户端的全部文件，均已解包，并可直接链接。",
     "discord": "加入 Discord"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "重新加载"
   },
   "games": {
-    "lol": "英雄联盟",
-    "tft": "云顶之弈",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "英雄联盟：符文之地",
     "live": "正式服",
     "soon": "即将推出",
     "label": "游戏",
     "onPbe": "PBE",
-    "liveTile": "正式服",
-    "tftLol": "英雄联盟客户端内",
-    "lolShort": "英雄联盟",
-    "tftShort": "云顶之弈",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "符文之地"
+    "liveTile": "正式服"
   },
   "list": {
     "parent": "上级文件夹",

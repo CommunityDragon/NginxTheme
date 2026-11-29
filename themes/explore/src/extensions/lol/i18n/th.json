@@ -1,0 +1,9 @@
+{
+  "games": {
+    "lol": "League of Legends",
+    "lolShort": "LoL"
+  },
+  "hero": {
+    "lol": "ทุกไฟล์จากทุกแพตช์ของ League แตกไฟล์และแปลงไว้แล้ว ลิงก์ได้ทุกไฟล์"
+  }
+}

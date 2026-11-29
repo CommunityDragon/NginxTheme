@@ -15,6 +15,8 @@ import { createServer, type ServerResponse } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
+import { readManifests } from "./ext.ts";
+import { gameList } from "./games.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = join(root, "dist");
@@ -22,12 +24,18 @@ const UP = (process.env.UPSTREAM || "https://raw.communitydragon.org").replace(
   /\/$/,
   "",
 );
-// the other games' exports (/tft/, /val/, /2xko/, /lor/ and their /json/) exist only on explore's
-// own host, not on raw: fetch those from there
+// the other games' exports (every game but the main one: /tft/, /val/ and their /json/) exist only
+// on explore's own host, not on raw: fetch those from there
 const GAMES = (
   process.env.GAMES_UPSTREAM || "https://explore.communitydragon.org"
 ).replace(/\/$/, "");
-const OTHER = /^\/(json\/)?(tft|val|2xko|lor)(\/|$)/;
+const src = join(root, "src");
+const OTHER = new RegExp(
+  `^/(json/)?(${gameList(src, await readManifests(src))
+    .filter((g) => !g.main)
+    .map((g) => g.id)
+    .join("|")})(/|$)`,
+);
 const PORT = Number(process.env.PORT || 5173);
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",

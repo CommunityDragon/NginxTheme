@@ -2,11 +2,6 @@
   "hero": {
     "headline": "Accumuliamo i dati\ndi Riot\u00a0Games dal 2017",
     "hub": "Tutti i file di ogni patch dei giochi Riot che sappiamo leggere: estratti, convertiti e con un link diretto.",
-    "lol": "Tutti i file di ogni patch di League: estratti, convertiti e con un link diretto.",
-    "tft": "Tutti i file del client di TFT: estratti e con un link diretto.",
-    "val": "Tutti i file del client di VALORANT: estratti e con un link diretto.",
-    "2xko": "Tutti i file del client di 2XKO: estratti e con un link diretto.",
-    "lor": "Tutti i file del client di Legends of Runeterra: estratti e con un link diretto.",
     "discord": "Entra nel Discord"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "Ricarica"
   },
   "games": {
-    "lol": "League of Legends",
-    "tft": "Teamfight Tactics",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "Legends of Runeterra",
     "live": "Live",
     "soon": "In arrivo",
     "label": "Giochi",
     "onPbe": "sul pbe",
-    "liveTile": "Live",
-    "tftLol": "Nel client di League",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "Live"
   },
   "list": {
     "parent": "Cartella superiore",

@@ -2,11 +2,6 @@
   "hero": {
     "headline": "Riot\u00a0Games verilerini\n2017'den beri biriktiriyoruz",
     "hub": "Okuyabildiğimiz her Riot oyununun her yamasındaki tüm dosyalar: paketten çıkarılmış, dönüştürülmüş ve bağlantı verilebilir.",
-    "lol": "Her League yamasındaki tüm dosyalar: paketten çıkarılmış, dönüştürülmüş ve bağlantı verilebilir.",
-    "tft": "TFT'nin kendi istemcisindeki tüm dosyalar: paketten çıkarılmış ve bağlantı verilebilir.",
-    "val": "VALORANT istemcisindeki tüm dosyalar: paketten çıkarılmış ve bağlantı verilebilir.",
-    "2xko": "2XKO istemcisindeki tüm dosyalar: paketten çıkarılmış ve bağlantı verilebilir.",
-    "lor": "Legends of Runeterra istemcisindeki tüm dosyalar: paketten çıkarılmış ve bağlantı verilebilir.",
     "discord": "Discord'a katıl"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "Yeniden yükle"
   },
   "games": {
-    "lol": "League of Legends",
-    "tft": "Teamfight Tactics",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "Legends of Runeterra",
     "live": "Canlı",
     "soon": "Yakında",
     "label": "Oyunlar",
     "onPbe": "PBE'de",
-    "liveTile": "Canlı",
-    "tftLol": "League istemcisinde",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "Canlı"
   },
   "list": {
     "parent": "Üst klasör",

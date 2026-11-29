@@ -1,0 +1,9 @@
+{
+  "games": {
+    "lol": "League of Legends",
+    "lolShort": "LoL"
+  },
+  "hero": {
+    "lol": "Tous les fichiers de chaque patch de League of Legends, extraits, convertis et accessibles par lien direct."
+  }
+}

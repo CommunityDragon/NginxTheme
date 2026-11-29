@@ -2,11 +2,6 @@
   "hero": {
     "headline": "Gromadzimy dane\nRiot\u00a0Games od 2017 roku",
     "hub": "Każdy plik z każdego patcha gier Riot, które potrafimy odczytać. Rozpakowany, przekonwertowany i dostępny pod stałym linkiem.",
-    "lol": "Każdy plik z każdego patcha League of Legends. Rozpakowany, przekonwertowany i dostępny pod stałym linkiem.",
-    "tft": "Każdy plik z własnego klienta TFT. Rozpakowany i dostępny pod stałym linkiem.",
-    "val": "Każdy plik z klienta VALORANT. Rozpakowany i dostępny pod stałym linkiem.",
-    "2xko": "Każdy plik z klienta 2XKO. Rozpakowany i dostępny pod stałym linkiem.",
-    "lor": "Każdy plik z klienta Legends of Runeterra. Rozpakowany i dostępny pod stałym linkiem.",
     "discord": "Dołącz do Discorda"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "Odśwież"
   },
   "games": {
-    "lol": "League of Legends",
-    "tft": "Teamfight Tactics",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "Legends of Runeterra",
     "live": "Aktualny",
     "soon": "Wkrótce",
     "label": "Gry",
     "onPbe": "na pbe",
-    "liveTile": "Aktualny",
-    "tftLol": "W kliencie LoL",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "Aktualny"
   },
   "list": {
     "parent": "Folder nadrzędny",

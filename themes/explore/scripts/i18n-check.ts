@@ -1,8 +1,9 @@
 // Translation check. `npm run i18n:check` prints every problem; `-- --strict` exits 1 when there is
 // one (CI, or before a release); `--summary` prints one line (the build runs it, it never fails it).
 //
-// Dictionaries: src/i18n/locales/<tag>.json (the main one, nested) and an extension's own
-// src/extensions/<id>/i18n/<tag>.json (bin, cdn, docs: flat). English is the source; for every other locale it reports
+// Dictionaries: src/i18n/locales/<tag>.json (the main one, nested, with the games' i18n/<tag>.json
+// merged in as the build does) and an extension's own src/extensions/<id>/i18n/<tag>.json (bin,
+// cdn, docs: flat). English is the source; for every other locale it reports
 //   missing      keys English has and the locale lacks (or leaves empty)
 //   extra        keys the locale has and English lacks (the build drops them)
 //   placeholder  {name} sets that differ from English
@@ -21,6 +22,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readManifests } from "./ext.ts";
+import { expand, gameList, withGames } from "./games.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const SRC = join(root, "src");
@@ -145,7 +148,7 @@ const walk = (dir: string): string[] =>
     return /\.(ts|tsx|html|svg|mjs)$/.test(f) ? [p] : [];
   });
 
-export function check() {
+export async function check() {
   const out = {
     langs: [] as string[],
     badTags: [] as string[],
@@ -156,7 +159,8 @@ export function check() {
       unused: [] as string[],
     },
   };
-  const enMain = flat(read(join(MAIN, "en.json")));
+  const gs = gameList(SRC, await readManifests(SRC));
+  const enMain = flat(withGames(read(join(MAIN, "en.json")), "en", gs));
   const tags = readdirSync(MAIN)
     .filter((f) => f.endsWith(".json"))
     .map((f) => basename(f, ".json"))
@@ -174,7 +178,11 @@ export function check() {
   const ids = readdirSync(EXT).filter((n) =>
     existsSync(join(EXT, n, "manifest.ts")),
   );
-  const exts = ids.filter((n) => existsSync(join(EXT, n, "i18n/en.json")));
+  // a game's strings are part of the main dictionary
+  const exts = ids.filter(
+    (n) =>
+      existsSync(join(EXT, n, "i18n/en.json")) && !gs.some((g) => g.id === n),
+  );
   // command ids ("search.open") look like keys but are not
   const cmds = new Set(
     ids.flatMap((n) =>
@@ -197,7 +205,12 @@ export function check() {
       if (tag === "en") continue;
       const f = join(dir, `${tag}.json`);
       const r: Report = existsSync(f)
-        ? compare(tag, en.d, en.pl, flat(read(f)))
+        ? compare(
+            tag,
+            en.d,
+            en.pl,
+            flat(name === "main" ? withGames(read(f), tag, gs) : read(f)),
+          )
         : {
             missing: [`(no ${relative(root, f)})`],
             extra: [],
@@ -268,7 +281,10 @@ export function check() {
       );
   };
   for (const f of files) {
-    const s = readFileSync(f, "utf8");
+    // the shell as the build writes it: its game lists expanded
+    const s = f.endsWith(".html")
+      ? expand(readFileSync(f, "utf8"), gs)
+      : readFileSync(f, "utf8");
     const rel = relative(root, f);
     // every string literal that looks like a key, and template prefixes such as `games.${g}`
     for (const re of lits)
@@ -424,7 +440,7 @@ export function check() {
   return out;
 }
 
-const tally = (o: ReturnType<typeof check>) => {
+const tally = (o: Awaited<ReturnType<typeof check>>) => {
   const t = { missing: 0, extra: 0, placeholder: 0, plural: 0 };
   for (const r of o.dicts)
     for (const k of Object.keys(t) as (keyof typeof t)[]) t[k] += r[k].length;
@@ -432,7 +448,7 @@ const tally = (o: ReturnType<typeof check>) => {
 };
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const o = check();
+  const o = await check();
   const t = tally(o);
   const s = o.source;
   const n =

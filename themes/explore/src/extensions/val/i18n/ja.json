@@ -1,0 +1,9 @@
+{
+  "games": {
+    "val": "VALORANT",
+    "valShort": "VALORANT"
+  },
+  "hero": {
+    "val": "VALORANTクライアントの全ファイルを、展開してリンクできる形で公開しています。"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "games": {
+    "val": "VALORANT",
+    "valShort": "VALORANT"
+  },
+  "hero": {
+    "val": "Every file from the VALORANT client, unpacked and linkable."
+  }
+}

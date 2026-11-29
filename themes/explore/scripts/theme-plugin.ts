@@ -2,7 +2,7 @@
 // fancyindex output (dist/nginx-before.html, dist/nginx-after.html) plus hashed assets
 // under dist/v5/. Everything here runs at build time only.
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { minify } from "terser";
@@ -17,6 +17,19 @@ import {
   metaModule,
   readManifests,
 } from "./ext";
+import {
+  bootImages,
+  bootSource,
+  expand,
+  type G,
+  GAME_IDS,
+  gameCss,
+  gameList,
+  landModule,
+  seoModule,
+  verModule,
+  withGames,
+} from "./games";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const SRC = join(root, "src");
@@ -71,7 +84,6 @@ const plurals = (o: Json, p = "", out = new Set<string>()) => {
 };
 const readJson = (lang: string): Json =>
   JSON.parse(readFileSync(join(LOCALES, `${lang}.json`), "utf8"));
-export const readLocale = (lang: string): Dict => flat(readJson(lang));
 const noExport = (js: string) => js.replace(/export\s*\{\s*\};?/g, "").trim();
 const hash6 = (s: string | Buffer) =>
   createHash("sha256").update(s).digest("hex").slice(0, 6);
@@ -112,24 +124,46 @@ const squash = (html: string) =>
     .replace(/\n\s*/g, " ")
     .trim();
 
-const VIRTUAL = new Set([EN_ID, ...Object.values(EXT_IDS)]);
+const VIRTUAL = new Set([
+  EN_ID,
+  ...Object.values(EXT_IDS),
+  ...Object.values(GAME_IDS),
+]);
 
-export default function theme(): Plugin {
+type Watch = { addWatchFile(f: string): void };
+
+export default function theme(): Plugin[] {
   let watch = false;
   /** src/extensions/<id>/manifest.ts, read again at the start of every build (scripts/ext.ts) */
   let ms: Manifests = new Map();
-  const watchManifests = (ctx: { addWatchFile(f: string): void }) => {
+  /** the games among them (scripts/games.ts) */
+  let gs: G[] = [];
+  const watchManifests = (ctx: Watch) => {
     ctx.addWatchFile(extDir(SRC));
     for (const id of ms.keys())
       ctx.addWatchFile(join(extDir(SRC), id, "manifest.ts"));
   };
-  return {
+  // a game's folder (its images) and strings
+  const watchGames = (ctx: Watch) => {
+    watchManifests(ctx);
+    for (const g of gs) {
+      ctx.addWatchFile(g.dir);
+      const i = join(g.dir, "i18n");
+      if (existsSync(i))
+        for (const f of readdirSync(i)) ctx.addWatchFile(join(i, f));
+    }
+  };
+  /** a language's main dictionary with the games' strings merged in */
+  const dict = (lang: string) => withGames(readJson(lang), lang, gs);
+  const locale = (lang: string): Dict => flat(dict(lang));
+  const main: Plugin = {
     name: "cd-theme",
     config: (_c, env) => {
       watch = env.mode === "development";
     },
     async buildStart() {
       ms = await readManifests(SRC);
+      gs = gameList(SRC, ms);
       watchManifests(this);
     },
     resolveId: (id) => (VIRTUAL.has(id) ? `\0${id}` : null),
@@ -161,9 +195,9 @@ export default function theme(): Plugin {
         );
       }
       if (id === `\0${EXT_IDS.core}`) {
-        watchManifests(this);
+        watchGames(this);
         this.addWatchFile(join(LOCALES, "en.json"));
-        const en = readLocale("en");
+        const en = locale("en");
         const fail: Record<string, string> = {};
         for (const x of ms.keys())
           if (en[`${x}.loadFail`]) fail[x] = en[`${x}.loadFail`];
@@ -177,11 +211,24 @@ export default function theme(): Plugin {
         watchManifests(this);
         return infoModule(ms);
       }
+      if (id === `\0${GAME_IDS.seo}`) {
+        watchGames(this);
+        return seoModule(gs);
+      }
+      if (id === `\0${GAME_IDS.ver}`) {
+        watchManifests(this);
+        return verModule(gs);
+      }
+      if (id === `\0${GAME_IDS.land}`) {
+        watchGames(this);
+        return landModule(gs);
+      }
       if (id !== `\0${EN_ID}`) return null;
       this.addWatchFile(join(LOCALES, "en.json"));
+      watchGames(this);
       // palette.* (src/extensions/search) and seo.* (src/core/seo.ts) carry their English inline (CD.t)
       const en = Object.fromEntries(
-        Object.entries(readLocale("en")).filter(
+        Object.entries(locale("en")).filter(
           ([k]) => !/^(palette|seo)\./.test(k),
         ),
       );
@@ -198,20 +245,27 @@ export default function theme(): Plugin {
       ];
       for (const f of files) this.addWatchFile(join(SRC, f));
       this.addWatchFile(LANG_CSS);
+      watchGames(this);
 
-      // 1. images: v5/<name>.<hash>.<ext>
+      // 1. images: v5/<name>.<hash>.<ext>; a game's art, badge and tile as art-<id>, badge-<id>, tile-<id>
       const img: Record<string, string> = {};
-      for (const f of readdirSync(IMG_DIR)) {
-        const buf = readFileSync(join(IMG_DIR, f));
-        const name = basename(f, extname(f));
-        const fileName = `v5/${name}.${hash6(buf)}${extname(f)}`;
+      const emit = (name: string, file: string) => {
+        const buf = readFileSync(file);
+        const fileName = `v5/${name}.${hash6(buf)}${extname(file)}`;
         this.emitFile({ type: "asset", fileName, source: buf });
         img[name] = BASE + fileName;
-      }
+      };
+      for (const f of readdirSync(IMG_DIR))
+        emit(basename(f, extname(f)), join(IMG_DIR, f));
+      for (const g of gs)
+        for (const k of ["art", "badge", "tile"]) {
+          const f = join(g.dir, `${k}.webp`);
+          if (existsSync(f)) emit(`${k}-${g.id}`, f);
+        }
 
       // 2. one blocking dictionary script per non-English locale (every src/i18n/locales/*.json:
       // dropping a file in adds the language, boot.ts matches it through __I18N__)
-      const enJson = readJson("en");
+      const enJson = dict("en");
       const en = flat(enJson);
       const pl = plurals(enJson);
       const tr = await transformWithEsbuild(
@@ -229,7 +283,7 @@ export default function theme(): Plugin {
       // SHELL_LAZY, and so do CORE_EXT.
       const isl = new Set([...readdirSync(extDir(SRC)), ...LAZY_NS]);
       const shell = files
-        .map((f) => readFileSync(join(SRC, f), "utf8"))
+        .map((f) => expand(readFileSync(join(SRC, f), "utf8"), gs))
         .join("\n");
       const lazy = (k: string) =>
         SHELL_LAZY.test(k) ||
@@ -249,7 +303,7 @@ export default function theme(): Plugin {
         if (!f.endsWith(".json")) continue;
         const lang = basename(f, ".json");
         if (lang === "en") continue;
-        const d = readLocale(lang);
+        const d = locale(lang);
         const cats = new Intl.PluralRules(lang).resolvedOptions()
           .pluralCategories;
         const keys = [
@@ -314,10 +368,11 @@ export default function theme(): Plugin {
         throw new Error(`expected one CSS file, got ${css.length}`);
 
       // 4. inline boot script (theme, page type, locale) with the asset maps baked in
-      const want = ["hero", "art-tft", "art-val", "art-2xko", "art-lor"];
-      const bootImg = Object.fromEntries(want.map((k) => [k, img[k]]));
+      const bootImg = Object.fromEntries(
+        bootImages(gs).map((k) => [k, img[k]]),
+      );
       const boot = await transformWithEsbuild(
-        readFileSync(join(SRC, "boot/boot.ts"), "utf8"),
+        bootSource(readFileSync(join(SRC, "boot/boot.ts"), "utf8"), gs),
         "boot.ts",
         {
           minify: true,
@@ -345,7 +400,7 @@ export default function theme(): Plugin {
       );
       const nf = squash(readFileSync(join(SRC, "shell/nf.html"), "utf8"));
       const fill = (html: string, nfHtml = "") =>
-        squash(html)
+        squash(expand(html, gs))
           .replace("%NF%", () => nfHtml)
           .replace("%BOOT%", () => bootJs)
           .replace("%SPRITE%", () => sprite)
@@ -439,4 +494,17 @@ export default function theme(): Plugin {
       });
     },
   };
+  // a stylesheet's game tokens (scripts/games.ts gameCss), before Vite's CSS plugin reads it
+  const css: Plugin = {
+    name: "cd-theme-css",
+    enforce: "pre",
+    transform(code, id) {
+      if (!id.split("?")[0].endsWith(".css")) return null;
+      const out = gameCss(code, gs);
+      if (out === null) return null;
+      watchManifests(this);
+      return { code: out, map: null };
+    },
+  };
+  return [main, css];
 }

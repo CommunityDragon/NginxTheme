@@ -6,18 +6,13 @@
 //   /tft/, /val/,    the export folders as tiles; beside them the live card,
 //   /2xko/, /lor/    your pins and recent folders, an index of popular files for that game
 import "./land.css";
+// each game's channel cards and popular files, from its manifest (scripts/games.ts)
+import GAMES from "virtual:cd-games-land";
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { Ctx } from "../../core/ext/api";
 import { t, tn } from "../../core/i18n";
 import { kind } from "../details/rows";
-import xko from "./c-2xko.webp";
-import live from "./c-live.webp";
-import lor from "./c-lor.webp";
-import pbe from "./c-pbe.webp";
-import tft from "./c-tft.webp";
-import tftPbe from "./c-tft-pbe.webp";
-import val from "./c-val.webp";
 import {
   build,
   type Digest,
@@ -298,261 +293,23 @@ function Mine({ CD }: { CD: CDGlobal }) {
   );
 }
 
-/* the files people come for, grouped; paths are under <game>/latest/ unless they start with / */
-const V1 = "plugins/rcp-be-lol-game-data/global/default/v1/";
-const AS = "plugins/rcp-be-lol-game-data/global/default/assets/";
+/* the files people come for, grouped (a game's contributes.game.popular); paths are under
+   <game>/latest/ unless they start with / */
 // [path, label when the file name alone is ambiguous: a land.c.* caption, or a shorter path]
 type Groups = [string, ([string] | [string, string])[]][];
-const INDEX: Groups = [
-  [
-    "land.gChamps",
-    [
-      [`${V1}champion-summary.json`],
-      [`${V1}champions/`],
-      [`${V1}skins.json`],
-      [`${V1}skinlines.json`],
-      [`${V1}champion-icons/`],
-      [`${V1}champion-splashes/`],
-      ["game/data/characters/", "data/characters"],
-      ["game/assets/characters/", "assets/characters"],
-    ],
-  ],
-  [
-    "land.gItems",
-    [
-      [`${V1}items.json`],
-      [`${AS}items/icons2d/`, "land.c.itemIcons"],
-      [`${V1}perks.json`],
-      [`${V1}perkstyles.json`],
-      [`${V1}perk-images/`],
-      [`${V1}summoner-spells.json`],
-    ],
-  ],
-  [
-    "land.gProfile",
-    [
-      [`${V1}profile-icons/`],
-      [`${V1}summoner-icons.json`],
-      [`${V1}summoner-emotes.json`],
-      [`${V1}summoner-banners.json`],
-      [`${V1}ward-skins.json`],
-      [`${V1}challenges.json`],
-      [`${V1}regalia.json`],
-      [`${V1}loot.json`],
-    ],
-  ],
-  [
-    "land.gModes",
-    [
-      [`${V1}queues.json`],
-      [`${V1}maps.json`],
-      [`${V1}cherry-augments.json`, "land.c.augments"],
-      ["cdragon/arena/en_us.json", "arena/en_us.json"],
-    ],
-  ],
-  [
-    "land.gTft",
-    [
-      ["cdragon/tft/en_us.json", "tft/en_us.json"],
-      [`${V1}tftchampions.json`],
-      [`${V1}tfttraits.json`],
-      [`${V1}tftitems.json`],
-      [`${V1}tftsets.json`],
-      [`${V1}companions.json`, "land.c.legends"],
-    ],
-  ],
-  [
-    "land.gText",
-    [
-      ["game/en_us/data/menu/en_us/lol.stringtable.json"],
-      ["game/en_us/data/menu/en_us/tft.stringtable.json"],
-      [`${V1}champion-choose-vo/`],
-      ["cdragon/files.exported.txt"],
-    ],
-  ],
-];
-const SC = "shootergame/content/";
-const UI = `${SC}ui/shared/`;
-const INDEX_VAL: Groups = [
-  [
-    "land.gAgents",
-    [
-      [`${UI}icons/character/full_portraits/`, "land.c.portraits"],
-      [`${UI}icons/character/kilfeed/`, "land.c.killfeed"],
-      [`${UI}icons/character/minimap_thumbnails/`, "land.c.minimap"],
-      [`${SC}characters/`, "land.c.agents"],
-    ],
-  ],
-  [
-    "land.gWeapons",
-    [
-      [`${SC}equippables/guns/`, "land.c.guns"],
-      [`${SC}equippables/melee/`, "land.c.melee"],
-      [`${SC}equippables/buddies/`, "land.c.buddies"],
-      [`${SC}equippables/finishers/`, "land.c.finishers"],
-    ],
-  ],
-  [
-    "land.gProfile",
-    [
-      [`${SC}personalization/playercards/`, "land.c.cards"],
-      [`${SC}personalization/sprays/`, "land.c.sprays"],
-      [`${SC}personalization/levelborders/`, "land.c.borders"],
-      [`${UI}competitive/competitivetiers/large/`, "land.c.ranks"],
-      [`${SC}currencies/`, "land.c.currencies"],
-    ],
-  ],
-  [
-    "land.gModes",
-    [
-      [`${SC}maps/`, "land.c.maps"],
-      [`${SC}gamemodes/`, "land.c.modes"],
-    ],
-  ],
-  [
-    "land.gFiles",
-    [
-      [`${SC}localization/game/en-us/game.json`, "en-us/game.json"],
-      ["cdragon/files.exported.txt"],
-      ["cdragon/export.json"],
-    ],
-  ],
-];
-/** 2XKO's groups: its Unreal project is Lion, every champion and stage is a game feature plugin */
-const LF = "lion/plugins/gamefeatures/";
-const INDEX_2XKO: Groups = [
-  [
-    "land.gFighters",
-    [
-      [`${LF}champions/`, "land.c.champions"],
-      [`${LF}finishers/`, "land.c.finishers"],
-      [`${LF}taunts/`, "land.c.taunts"],
-      [`${LF}expressions/`, "land.c.expressions"],
-    ],
-  ],
-  [
-    "land.gStages",
-    [
-      [`${LF}stages/`, "land.c.stages"],
-      [`${LF}rulesets/`, "land.c.rulesets"],
-      [`${LF}teachingfights/`, "land.c.teaching"],
-    ],
-  ],
-  [
-    "land.gLooks",
-    [
-      [`${LF}avatars/`, "land.c.avatars"],
-      [`${LF}store/`, "land.c.store"],
-      [`${LF}themes/`, "land.c.themes"],
-    ],
-  ],
-  [
-    "land.gFiles",
-    [
-      ["lion/content/localization/", "land.c.localization"],
-      ["cdragon/files.exported.txt"],
-      ["cdragon/export.json"],
-    ],
-  ],
-];
-/** LoR's groups: its Unity asset library, a folder per kind of art */
-const AL = "assets/assetlibrary/";
-const INDEX_LOR: Groups = [
-  [
-    "land.gCards",
-    [
-      [`${AL}illustrations/assigned/`, "land.c.cardArt"],
-      [`${AL}cardartatlas/`, "land.c.atlases"],
-      [`${AL}champmoments/`, "land.c.levelUps"],
-      [`${AL}spells/`, "land.c.spells"],
-    ],
-  ],
-  [
-    "land.gBoards",
-    [
-      [`${AL}playmats/`, "land.c.boards"],
-      [`${AL}cardbacks/`, "land.c.cardBacks"],
-      [`${AL}pets/`, "land.c.guardians"],
-      [`${AL}emotes/`, "land.c.emotes"],
-      [`${AL}playericons/`, "land.c.playerIcons"],
-    ],
-  ],
-  [
-    "land.gWorld",
-    [
-      [`${AL}worldmap/regions/`, "land.c.regions"],
-      [`${AL}comics/`, "land.c.comics"],
-      ["video/", "land.c.videos"],
-    ],
-  ],
-  [
-    "land.gFiles",
-    [
-      ["gameplaydata/localizedtext_en_us.json"],
-      ["cdragon/files.exported.txt"],
-      ["cdragon/export.json"],
-    ],
-  ],
-];
-const GF = "tft/plugins/gamefeatures/";
-/** TFT's groups; the current set's folder (set_18) is read from latest/ */
-const indexTft = (set: string): Groups => [
-  [
-    "land.gSet",
-    [
-      [`${GF}${set}/content/champions/`, "land.c.champions"],
-      [`${GF}${set}/content/traits/`, "land.c.traits"],
-      [`${GF}${set}/content/charms/`, "land.c.charms"],
-      [`${GF}${set}/content/shared/`, "land.c.shared"],
-    ],
-  ],
-  [
-    "land.gCosmetics",
-    [
-      [`${GF}cosmeticloadoutmanifest/content/thumbnails/`, "land.c.thumbnails"],
-      [`${GF}emote_summoner/content/`, "land.c.emotes"],
-      [`${GF}profileicons/content/`, "land.c.profileIcons"],
-      [GF, "land.c.features"],
-    ],
-  ],
-  [
-    "land.gUi",
-    [
-      [`${GF}ui_shared/content/textures/icons/`, "land.c.icons"],
-      [`${GF}ui_shared/content/textures/raritygems/`, "land.c.rarity"],
-    ],
-  ],
-  [
-    "land.gLolTft",
-    [
-      ["/lol/latest/cdragon/tft/en_us.json", "tft/en_us.json"],
-      [`/lol/latest/${V1}tftchampions.json`],
-      [`/lol/latest/${V1}tfttraits.json`],
-      [`/lol/latest/${V1}tftitems.json`],
-    ],
-  ],
-  [
-    "land.gFiles",
-    [
-      ["tft/content/localization/game/en-us/game.json", "en-us/game.json"],
-      ["cdragon/files.exported.txt"],
-      ["cdragon/export.json"],
-    ],
-  ],
-];
 function Index({
   CD,
-  gm = "lol",
-  groups = INDEX,
+  gm,
+  groups,
   vars = {},
   ph,
 }: {
   CD: CDGlobal;
-  gm?: GK;
-  groups?: Groups;
+  gm: GK;
+  groups: Groups;
   /** placeholders in the group headings ("Set {n}") */
   vars?: Record<string, string | number>;
-  /** the first group as bars (TFT's set, before its folder is known) */
+  /** the first group as bars (a {set} group, before the folder is known) */
   ph?: boolean;
 }) {
   return (
@@ -670,8 +427,8 @@ function Side({ g, CD }: { g?: Digest; CD: CDGlobal }) {
   ) => (
     <a
       class="chc"
-      href={`/lol/${c}/`}
-      style={`--art:url(${c === "pbe" ? pbe : live});--ap:50% ${c === "pbe" ? "42%" : "22%"}/cover`}
+      href={`/${CD.g}/${c}/`}
+      style={`--art:url(${GAMES[CD.g].c[c][0]});--ap:${GAMES[CD.g].c[c][1]}/cover`}
     >
       <span class="sc1">
         <span class={c === "pbe" ? "dot pbe" : "dot"} />
@@ -697,7 +454,7 @@ function Side({ g, CD }: { g?: Digest; CD: CDGlobal }) {
       <Mine CD={CD} />
       <section class="s2">
         <h2>{t("land.popular")}</h2>
-        <Index CD={CD} />
+        <Popular CD={CD} gm={CD.g as GK} />
       </section>
     </aside>
   );
@@ -841,14 +598,6 @@ function Versions({ x, gm, CD }: { x?: Game; gm: GK; CD: CDGlobal }) {
     </section>
   );
 }
-// each game's own card art, from its export: a Blood Moon chibi store splash from TFT
-// (t_chibi_bloodmoon_aatrox-2x-pc), the main menu background from VALORANT (ui_homepage_bg),
-// and for TFT's pbe/ the Star Guardian Jinx chibi (t_chibi_starguardian_jinx-2x-pc). VALORANT
-// has no PBE, so it gets no pbe card. 2XKO's ships no card art the exporter converts yet: Ahri
-// from its attract-mode cinematic (2XKO_AttractMode_Cinematic_1080p_30fps_H264.mp4, at 0:41).
-// LoR: the Infernal Pantheon card art (illustrations/assigned/05mt003in_pantheon_infernal); no PBE
-const ART: Record<string, string> = { tft, val, "2xko": xko, lor };
-const ART_PBE: Record<string, string> = { tft: tftPbe };
 /** the game's popular folders: in the sidebar, or under a short row of versions (few) */
 function GamePop({
   x,
@@ -864,15 +613,7 @@ function GamePop({
   return (
     <section class={cls}>
       <h2>{t("land.popular")}</h2>
-      {gm === "val" ? (
-        <Index CD={CD} gm="val" groups={INDEX_VAL} />
-      ) : gm === "2xko" ? (
-        <Index CD={CD} gm="2xko" groups={INDEX_2XKO} />
-      ) : gm === "lor" ? (
-        <Index CD={CD} gm="lor" groups={INDEX_LOR} />
-      ) : (
-        <Tft x={x} CD={CD} />
-      )}
+      <Popular x={x} gm={gm} CD={CD} />
     </section>
   );
 }
@@ -889,12 +630,12 @@ function GameSide({
 }) {
   const card = (c: "latest" | "pbe", e: Export | undefined, ts?: number) => {
     const [v, b] = build(e, (c === "latest" && x && liveDir(x, e)?.[0]) || "");
-    const art = c === "pbe" ? ART_PBE[gm] : ART[gm];
+    const [art, ap] = GAMES[gm].c[c];
     return (
       <a
         class="chc"
         href={`/${gm}/${c}/`}
-        style={`--art:url(${art});--ap:50% 50%/cover`}
+        style={`--art:url(${art});--ap:${ap}/cover`}
       >
         <span class="sc1">
           <span class={c === "pbe" ? "dot pbe" : "dot"} />
@@ -912,8 +653,8 @@ function GameSide({
       </a>
     );
   };
-  // before a first fetch: its pbe card too where it has art for one (TFT)
-  const hasPbe = (x ? !!(x.pt || x.pe) : true) && !!ART_PBE[gm];
+  // before a first fetch: its pbe card too where it has art for one (card-pbe.webp)
+  const hasPbe = (x ? !!(x.pt || x.pe) : true) && !!GAMES[gm].c.pbe;
   return (
     <aside class="ga-a side">
       <h2>{t("home.channels")}</h2>
@@ -927,20 +668,36 @@ function GameSide({
     </aside>
   );
 }
-function Tft({ x, CD }: { x?: Game; CD: CDGlobal }) {
-  // before a first fetch: the set's group as bars (its folder isn't known yet)
-  if (!x) return <Index CD={CD} gm="tft" groups={indexTft("")} ph />;
-  // the newest set folder in latest/ (set_18), or the TFT groups without it
+/** a game's popular files. `{set}` in its first group is the newest set_<n> folder of latest/:
+ *  bars before a first fetch, the group left out when there is none */
+function Popular({ x, gm, CD }: { x?: Game; gm: GK; CD: CDGlobal }) {
+  const groups: Groups = GAMES[gm].p;
+  if (!groups[0]?.[1].some(([p]) => p.includes("{set}")))
+    return <Index CD={CD} gm={gm} groups={groups} />;
+  if (!x) return <Index CD={CD} gm={gm} groups={groups} ph />;
   const set = x.f
     .map((n) => /^set_(\d+)$/.exec(n))
     .filter((m) => m)
     .sort((a, b) => +(b as string[])[1] - +(a as string[])[1])[0];
-  const groups = indexTft(set ? set[0] : "");
   return (
     <Index
       CD={CD}
-      gm="tft"
-      groups={set ? groups : groups.slice(1)}
+      gm={gm}
+      groups={
+        set
+          ? groups.map(
+              ([h, l]) =>
+                [
+                  h,
+                  l.map(([p, n]) =>
+                    n
+                      ? [p.replace("{set}", set[0]), n]
+                      : [p.replace("{set}", set[0])],
+                  ),
+                ] as Groups[number],
+            )
+          : groups.slice(1)
+      }
       vars={{ n: set ? set[1] : "" }}
     />
   );
@@ -984,8 +741,9 @@ function fill(g: Digest) {
 export default async function mount({ CD }: Ctx) {
   const box = d.getElementById("land");
   if (!box) return;
-  const gm = CD.r as GK;
-  if (gm === "tft" || gm === "val" || gm === "2xko" || gm === "lor") {
+  // the root of a game other than the main one
+  const gm = CD.gr as GK;
+  if (gm) {
     // nothing cached: the landing with bars at once (A2-n7), what arrives fading in over them (.fin)
     let fin = false;
     // a short left column: the popular folders go under it (isFew). Before a fetch, as the skeleton

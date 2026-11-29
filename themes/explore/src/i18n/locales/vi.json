@@ -2,11 +2,6 @@
   "hero": {
     "headline": "Tích trữ dữ liệu của\nRiot\u00a0Games từ năm 2017",
     "hub": "Mọi tệp trong mọi phiên bản của các trò chơi Riot mà chúng tôi đọc được, đã giải nén, chuyển đổi và có liên kết trực tiếp.",
-    "lol": "Mọi tệp trong mọi phiên bản Liên Minh Huyền Thoại, đã giải nén, chuyển đổi và có liên kết trực tiếp.",
-    "tft": "Mọi tệp từ client riêng của ĐTCL, đã giải nén và có liên kết trực tiếp.",
-    "val": "Mọi tệp từ client VALORANT, đã giải nén và có liên kết trực tiếp.",
-    "2xko": "Mọi tệp từ client 2XKO, đã giải nén và có liên kết trực tiếp.",
-    "lor": "Mọi tệp từ client Huyền Thoại Runeterra, đã giải nén và có liên kết trực tiếp.",
     "discord": "Tham gia Discord"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "Tải lại"
   },
   "games": {
-    "lol": "Liên Minh Huyền Thoại",
-    "tft": "Đấu Trường Chân Lý",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "Huyền Thoại Runeterra",
     "live": "Chính thức",
     "soon": "Sắp ra mắt",
     "label": "Trò chơi",
     "onPbe": "trên PBE",
-    "liveTile": "Chính thức",
-    "tftLol": "Trong client Liên Minh",
-    "lolShort": "LMHT",
-    "tftShort": "ĐTCL",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "Chính thức"
   },
   "list": {
     "parent": "Thư mục mẹ",

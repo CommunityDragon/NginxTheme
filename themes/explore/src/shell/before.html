@@ -5,6 +5,11 @@
   boot script puts on <html> (pt-home|pt-game|pt-dir, g-<game>, dark, ...) and from tiny
   inline CD.x() calls that run before the next paint. Must end with the open <h1 id=path>.
   Placeholders: %BOOT% %SPRITE% %NF% %CSS% %CORE% %img:<name>% (filled by scripts/theme-plugin.ts).
+  Game lists, from the game extensions (scripts/games.ts expand(), before the rest): %games%…%/games%
+  is written once per game in home order, %games:home%…%/games% once per game with a home tile.
+  In it {g} {name} {short} {abbr} {hero} {color} are the game's (a value after = is quoted when it
+  needs to be), {#versions}…{/versions} is kept for a game whose tile shows its versions and
+  {#tr}…{/tr} for one some language names differently; {^…} is the opposite.
   data-i="key" swaps an element's text, data-ia="attr:key;..." an attribute (see src/boot/i18n.ts).
   .jo = needs JS (hidden when JS is off).
 -->
@@ -43,15 +48,11 @@
 <div id=nx><div id=no><div id=nw><header id=nav><div class=wrap>
   <a class=logo href=/ aria-label=CommunityDragon><img class=w src=%img:logo-sw% width=30 height=30 alt=""><img class=c src=%img:logo-s% width=30 height=30 alt=""></a>
   <nav class=gnav aria-label=Games data-ia="aria-label:games.label">
-    <a class="gico live" href=/lol/latest/ style="--gc:#22c3dd" aria-label="League of Legends" data-ia="aria-label:games.lol"><img class=gi src=%img:badge-lol% width=28 height=28 alt=""><span class="tip lg"><b data-i=games.lol>League of Legends</b><span data-i=games.live>Live</span></span></a>
-    <a class="gico live" href=/tft/latest/ style="--gc:#a17bff" aria-label="Teamfight Tactics" data-ia="aria-label:games.tft"><img class=gi src=%img:badge-tft% width=28 height=28 alt=""><span class="tip lg"><b data-i=games.tft>Teamfight Tactics</b><span data-i=games.live>Live</span></span></a>
-    <a class="gico live" href=/val/latest/ style="--gc:#ff4655" aria-label=VALORANT data-ia="aria-label:games.val"><img class=gi src=%img:badge-val% width=28 height=28 alt=""><span class="tip lg"><b data-i=games.val>VALORANT</b><span data-i=games.live>Live</span></span></a>
-    <a class="gico live" href=/2xko/latest/ style="--gc:#c6f35e" aria-label=2XKO data-ia="aria-label:games.2xko"><img class=gi src=%img:badge-2xko% width=28 height=28 alt=""><span class="tip lg"><b data-i=games.2xko>2XKO</b><span data-i=games.live>Live</span></span></a>
-    <a class="gico live" href=/lor/latest/ style="--gc:#e0ae4f" aria-label="Legends of Runeterra" data-ia="aria-label:games.lor"><img class=gi src=%img:badge-lor% width=28 height=28 alt=""><span class="tip lg"><b data-i=games.lor>Legends of Runeterra</b><span data-i=games.live>Live</span></span></a>
+    %games%<a class="gico live" href=/{g}/latest/ style="--gc:{color}" aria-label={name} data-ia="aria-label:games.{g}"><img class=gi src=%img:badge-{g}% width=28 height=28 alt=""><span class="tip lg"><b data-i=games.{g}>{name}</b><span data-i=games.live>Live</span></span></a>%/games%
     <button class=gsel popovertarget=gpop aria-haspopup=true>
-      <img class=gi data-g=lol src=%img:badge-lol% width=26 height=26 alt=""><img class=gi data-g=tft src=%img:badge-tft% width=26 height=26 alt=""><img class=gi data-g=val src=%img:badge-val% width=26 height=26 alt=""><img class=gi data-g=2xko src=%img:badge-2xko% width=26 height=26 alt=""><img class=gi data-g=lor src=%img:badge-lor% width=26 height=26 alt="">
-      <span class=t><span data-g=lol data-i=games.lol>League of Legends</span><span data-g=tft data-i=games.tft>Teamfight Tactics</span><span data-g=val data-i=games.val>VALORANT</span><span data-g=2xko data-i=games.2xko>2XKO</span><span data-g=lor data-i=games.lor>Legends of Runeterra</span></span>
-      <span class=a><span data-g=lol>LoL</span><span data-g=tft>TFT</span><span data-g=val>VAL</span><span data-g=2xko>2XKO</span><span data-g=lor>LoR</span></span>
+      %games%<img class=gi data-g={g} src=%img:badge-{g}% width=26 height=26 alt="">%/games%
+      <span class=t>%games%<span data-g={g} data-i=games.{g}>{name}</span>%/games%</span>
+      <span class=a>%games%<span data-g={g}>{abbr}</span>%/games%</span>
       <svg class=i><use href=#i-down /></svg>
     </button>
   </nav><span class=nsep></span>
@@ -65,11 +66,7 @@
 </div></header></div></div></div>
 
 <div popover id=gpop class="popv glass">
-  <a href=/lol/latest/ data-g=lol><img class=gi src=%img:badge-lol% alt=""><span class=tx><span data-i=games.lol>League of Legends</span><small data-i=games.live>Live</small></span></a>
-  <a href=/tft/latest/ data-g=tft><img class=gi src=%img:badge-tft% alt=""><span class=tx><span data-i=games.tft>Teamfight Tactics</span><small data-i=games.live>Live</small></span></a>
-  <a href=/val/latest/ data-g=val><img class=gi src=%img:badge-val% alt=""><span class=tx><span>VALORANT</span><small data-i=games.live>Live</small></span></a>
-  <a href=/2xko/latest/ data-g=2xko><img class=gi src=%img:badge-2xko% alt=""><span class=tx><span>2XKO</span><small data-i=games.live>Live</small></span></a>
-  <a href=/lor/latest/ data-g=lor><img class=gi src=%img:badge-lor% alt=""><span class=tx><span data-i=games.lor>Legends of Runeterra</span><small data-i=games.live>Live</small></span></a>
+  %games%<a href=/{g}/latest/ data-g={g}><img class=gi src=%img:badge-{g}% alt=""><span class=tx><span{#tr} data-i=games.{g}{/tr}>{name}</span><small data-i=games.live>Live</small></span></a>%/games%
 </div>
 <div popover id=ppop class="popv glass">
   <a href=/ class=on><svg class=i><use href=#i-layers /></svg><span class=tx><span data-i=navbar.projectsMenu.raw.title>RAW</span><small data-i=navbar.projectsMenu.raw.description>All raw assets extracted from League of Legends LCU and game client</small></span></a>
@@ -100,7 +97,7 @@
   <div class="wrap hero-row">
     <div class=brand>
       <img class=c src=%img:logo-h% width=70 height=63 alt=CommunityDragon loading=lazy><img class=w src=%img:logo-hw% width=70 height=63 alt=CommunityDragon>
-      <div><div id=heroH1 class=ht data-vbin="BIN viewer" data-vcdn=CDN data-vdocs=Docs data-vchampion=Champions data-vrunes=Runes data-vemblem="Ranked emblems" data-vtftplan="Team planner" data-lol="League of Legends" data-tft="Teamfight Tactics" data-val=VALORANT data-2xko=2XKO data-lor="Legends of Runeterra"><span data-i=hero.headline>Hoarding data from<br>Riot Games since 2017</span></div><p id=heroP
+      <div><div id=heroH1 class=ht data-vbin="BIN viewer" data-vcdn=CDN data-vdocs=Docs data-vchampion=Champions data-vrunes=Runes data-vemblem="Ranked emblems" data-vtftplan="Team planner"%games% data-{g}={name}%/games%><span data-i=hero.headline>Hoarding data from<br>Riot Games since 2017</span></div><p id=heroP
         data-vbin="Read League's .bin property files without installing anything."
         data-vcdn="Short, stable URLs for champion art, icons and data."
         data-vdocs="How RAW is organised, and how to link to it."
@@ -108,12 +105,8 @@
         data-vrunes="Every rune path and its runes, read from this patch's game data."
         data-vemblem="The ranked tier emblems in this folder, side by side."
         data-vtftplan="Plan a team from this set's units and see which traits it turns on."
-        data-hub="Every file from every patch of the Riot games we can read, unpacked, converted and linkable."
-        data-lol="Every file from every League patch, unpacked, converted and linkable."
-        data-tft="Every file from TFT's own client, unpacked and linkable."
-        data-val="Every file from the VALORANT client, unpacked and linkable."
-        data-2xko="Every file from the 2XKO client, unpacked and linkable."
-        data-lor="Every file from the Legends of Runeterra client, unpacked and linkable."></p></div>
+        data-hub="Every file from every patch of the Riot games we can read, unpacked, converted and linkable."%games%
+        data-{g}={hero}%/games%></p></div>
     </div>
     <button class="search lg jo" data-search><svg class=i style="width:18px;height:18px"><use href=#i-search /></svg><span id=heroQ></span><kbd class=kk>Ctrl K</kbd></button>
     %NF%
@@ -124,11 +117,7 @@
 <div id=page>
 <div class="wrap home-only">
   <nav class=gamerow aria-label=Games data-ia="aria-label:games.label">
-    <a class=live href=/lol/ style="--gc:#22c3dd"><img class=ga src=%img:tile-lol% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-lol% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.lol>League of Legends</span><span class=sn data-i=games.lolShort>LoL</span></b><small><i class=ld></i><span class=vs><span class=lv><span data-ver=lol/latest></span><span class=vw> <span class=lc data-i=games.liveTile>live</span></span></span><span class=vf data-i=games.live>Live</span><span class=pb><span data-ver=lol/pbe></span><span class=vw> <span data-i=games.onPbe>on PBE</span></span></span></span></small></span></a>
-    <a class=live href=/tft/ style="--gc:#a17bff"><img class=ga src=%img:tile-tft% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-tft% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.tft>Teamfight Tactics</span><span class=sn data-i=games.tftShort>TFT</span></b><small><i class=ld></i><span data-i=games.live>Live</span></small></span></a>
-    <a class=live href=/val/ style="--gc:#ff4655"><img class=ga src=%img:tile-val% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-val% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.val>VALORANT</span><span class=sn data-i=games.valShort>VALORANT</span></b><small><i class=ld></i><span data-i=games.live>Live</span></small></span></a>
-    <a class=live href=/2xko/ style="--gc:#c6f35e"><img class=ga src=%img:tile-2xko% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-2xko% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.2xko>2XKO</span><span class=sn data-i=games.2xkoShort>2XKO</span></b><small><i class=ld></i><span data-i=games.live>Live</span></small></span></a>
-    <a class=live href=/lor/ style="--gc:#e0ae4f"><img class=ga src=%img:tile-lor% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-lor% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.lor>Legends of Runeterra</span><span class=sn data-i=games.lorShort>LoR</span></b><small><i class=ld></i><span data-i=games.live>Live</span></small></span></a>
+    %games:home%<a class=live href=/{g}/ style="--gc:{color}"><img class=ga src=%img:tile-{g}% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-{g}% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.{g}>{name}</span><span class=sn data-i=games.{g}Short>{short}</span></b><small><i class=ld></i>{#versions}<span class=vs><span class=lv><span data-ver={g}/latest></span><span class=vw> <span class=lc data-i=games.liveTile>live</span></span></span><span class=vf data-i=games.live>Live</span><span class=pb><span data-ver={g}/pbe></span><span class=vw> <span data-i=games.onPbe>on PBE</span></span></span></span>{/versions}{^versions}<span data-i=games.live>Live</span>{/versions}</small></span></a>%/games%
   </nav>
   <!-- tile art and badges show (.ok) once loaded; .fd fades them in, only after a network fetch (a
        cached image has no transfer), so a repeat visit paints them at once -->

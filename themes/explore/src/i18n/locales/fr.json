@@ -2,11 +2,6 @@
   "hero": {
     "headline": "Nous amassons les données\nde Riot\u00a0Games depuis 2017",
     "hub": "Tous les fichiers de chaque patch des jeux Riot que nous savons lire, extraits, convertis et accessibles par lien direct.",
-    "lol": "Tous les fichiers de chaque patch de League of Legends, extraits, convertis et accessibles par lien direct.",
-    "tft": "Tous les fichiers du client autonome de TFT, extraits et accessibles par lien direct.",
-    "val": "Tous les fichiers du client VALORANT, extraits et accessibles par lien direct.",
-    "2xko": "Tous les fichiers du client 2XKO, extraits et accessibles par lien direct.",
-    "lor": "Tous les fichiers du client Legends of Runeterra, extraits et accessibles par lien direct.",
     "discord": "Rejoindre le Discord"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "Recharger"
   },
   "games": {
-    "lol": "League of Legends",
-    "tft": "Teamfight Tactics",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "Legends of Runeterra",
     "live": "Actuel",
     "soon": "Prochainement",
     "label": "Jeux",
     "onPbe": "sur le PBE",
-    "liveTile": "Actuel",
-    "tftLol": "Dans le client LoL",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "Actuel"
   },
   "list": {
     "parent": "Dossier parent",

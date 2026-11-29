@@ -1,0 +1,9 @@
+{
+  "games": {
+    "lor": "Legends of Runeterra",
+    "lorShort": "LoR"
+  },
+  "hero": {
+    "lor": "Todos os arquivos do cliente do Legends of Runeterra, descompactados e com link direto."
+  }
+}

@@ -1,5 +1,6 @@
 // Build side of the extension system (src/core/ext/): reads every src/extensions/<id>/manifest.ts,
-// checks it, and turns the set into the tables core, the runtime and the boot script use.
+// checks it, and turns the set into the tables core, the runtime and the boot script use (a game's
+// own tables, contributes.game, are scripts/games.ts's).
 //   virtual:cd-ext       core: the compiled triggers, commands and keys (on every page, keep it small)
 //   virtual:cd-ext-meta  runtime chunk: contributions, hook triggers, defaults
 //   virtual:cd-ext-info  settings: names and descriptions
@@ -8,8 +9,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { transformWithEsbuild } from "vite";
-import type { Condition, Manifest } from "../src/core/ext/api";
-import { compile, KEYS, STATE } from "../src/core/ext/conditions";
+import type { Condition, Game, Manifest } from "../src/core/ext/api";
+import { compile, KEYS, STATE } from "../src/core/ext/conditions.ts";
 
 export const EXT_IDS = {
   core: "virtual:cd-ext",
@@ -25,7 +26,13 @@ const TOP = new Set([
   "required",
   "contributes",
 ]);
-const CONTRIB = new Set(["reserve", "commands", "settings", "fileActions"]);
+const CONTRIB = new Set([
+  "reserve",
+  "commands",
+  "settings",
+  "fileActions",
+  "game",
+]);
 /** trigger kinds in core's table (host.ts); +8: prefetch only */
 const KIND = { now: 0, idle: 1, press: 2, hover: 3, focus: 4 } as const;
 
@@ -43,13 +50,9 @@ export async function readManifests(src: string): Promise<Manifests> {
     const file = join(dir, id, "manifest.ts");
     if (!existsSync(file)) continue;
     const where = `src/extensions/${id}/manifest.ts`;
-    if (!/^[a-z][a-z0-9-]*$/.test(id))
+    // a leading digit too: the folder of a game is its root segment (/2xko/)
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(id))
       throw new Error(`${where}: the folder name is the id: a-z, 0-9 and -`);
-    if (
-      !existsSync(join(dir, id, "index.ts")) &&
-      !existsSync(join(dir, id, "index.tsx"))
-    )
-      throw new Error(`${where}: no index.ts(x) next to it`);
     const { code } = await transformWithEsbuild(
       readFileSync(file, "utf8"),
       file,
@@ -65,6 +68,14 @@ export async function readManifests(src: string): Promise<Manifests> {
       )
     ).default as Manifest;
     check(where, m);
+    // a game is data only (contributes.game); every other extension has code
+    const hasCode =
+      existsSync(join(dir, id, "index.ts")) ||
+      existsSync(join(dir, id, "index.tsx"));
+    if (!m.contributes?.game && !hasCode)
+      throw new Error(`${where}: no index.ts(x) next to it`);
+    if (m.contributes?.game && hasCode)
+      throw new Error(`${where}: a game has no index.ts(x)`);
     out.set(id, m);
   }
   return out;
@@ -92,7 +103,70 @@ function check(where: string, m: Manifest) {
   for (const k of Object.keys(m.contributes || {}))
     if (!CONTRIB.has(k)) bad(`unknown contribution ${k}`);
   for (const a of m.contributes?.fileActions || []) new RegExp(a.match);
+  if (m.contributes?.game) checkGame(bad, m);
   if (m.required && m.default === false) bad("required and off by default");
+}
+
+const GAME = new Set([
+  "color",
+  "shade",
+  "abbr",
+  "main",
+  "art",
+  "channels",
+  "home",
+  "landHeight",
+  "version",
+  "views",
+  "popular",
+  "cards",
+]);
+/** contributes.game (api.ts Game): what the generated tables rely on */
+function checkGame(bad: (msg: string) => never, m: Manifest) {
+  const g = m.contributes?.game as Game;
+  const at = (k: string, msg: string) => bad(`contributes.game.${k}: ${msg}`);
+  for (const k of Object.keys(g)) if (!GAME.has(k)) at(k, "unknown field");
+  for (const k of ["color", "shade"] as const)
+    if (!/^#[0-9a-f]{6}$/.test(g[k])) at(k, "a colour, #rrggbb");
+  if (typeof g.abbr !== "string" || !g.abbr) at("abbr", "a string");
+  if (m.activate.length || m.prefetch?.length)
+    bad("a game has no code: activate [] and no prefetch");
+  if (m.required) bad("a game can be turned off: not required");
+  if (
+    !Array.isArray(g.channels) ||
+    g.channels[0] !== "latest" ||
+    g.channels.some((c) => !/^[a-z]+$/.test(c))
+  )
+    at("channels", 'a list of channel folders, "latest" first');
+  if (g.home !== false && typeof g.home?.order !== "number")
+    at("home", "{order} or false");
+  const lh = g.landHeight;
+  if (
+    !lh ||
+    typeof lh.base !== "number" ||
+    Object.entries(lh).some(
+      ([k, v]) => (k !== "base" && !/^\d+$/.test(k)) || !(v > 0),
+    )
+  )
+    at("landHeight", "{base: px, <max-width>: px, ...}");
+  if (
+    !g.version?.url ||
+    !Array.isArray(g.version.read) ||
+    !g.version.read.length
+  )
+    at("version", "{url, read: [{field, regex?}, ...]}");
+  for (const r of g.version.read) if (r.regex) new RegExp(r.regex);
+  for (const v of g.views || []) {
+    new RegExp(v.path);
+    if (!/^\w+$/.test(v.view)) at("views", "{path, view}");
+  }
+  if (!Array.isArray(g.popular)) at("popular", "a list of groups");
+  g.popular.forEach(([, l], i) => {
+    if (i && l.some(([p]) => p.includes("{set}")))
+      at("popular", "only the first group may use {set}");
+  });
+  if (g.art && typeof g.art.position !== "string")
+    at("art", "{position, phone?}");
 }
 
 const S = JSON.stringify;
@@ -146,7 +220,10 @@ export function metaModule(ms: Manifests) {
     o[id] = {
       d: m.default !== false,
       q: !!m.required,
-      c: m.contributes || {},
+      // a game's data is the build's (scripts/games.ts), not the runtime's
+      c: Object.fromEntries(
+        Object.entries(m.contributes || {}).filter(([k]) => k !== "game"),
+      ),
       h: [...m.activate, ...(m.prefetch || [])]
         .filter((c) => c.hook)
         .map((c) => c.hook),

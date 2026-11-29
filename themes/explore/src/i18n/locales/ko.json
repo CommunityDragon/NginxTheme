@@ -2,11 +2,6 @@
   "hero": {
     "headline": "2017년부터 쌓아 온\nRiot\u00a0Games 데이터",
     "hub": "읽을 수 있는 Riot 게임이라면 모든 패치의 파일을 빠짐없이 추출하고 변환해 링크로 제공합니다.",
-    "lol": "리그 오브 레전드의 모든 패치 파일을 빠짐없이 추출하고 변환해 링크로 제공합니다.",
-    "tft": "TFT 전용 클라이언트의 모든 파일을 추출해 링크로 제공합니다.",
-    "val": "VALORANT 클라이언트의 모든 파일을 추출해 링크로 제공합니다.",
-    "2xko": "2XKO 클라이언트의 모든 파일을 추출해 링크로 제공합니다.",
-    "lor": "레전드 오브 룬테라 클라이언트의 모든 파일을 추출해 링크로 제공합니다.",
     "discord": "Discord 서버 참여"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "새로고침"
   },
   "games": {
-    "lol": "리그 오브 레전드",
-    "tft": "전략적 팀 전투",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "레전드 오브 룬테라",
     "live": "라이브",
     "soon": "출시 예정",
     "label": "게임",
     "onPbe": "PBE",
-    "liveTile": "라이브",
-    "tftLol": "LoL 클라이언트 내",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "라이브"
   },
   "list": {
     "parent": "상위 폴더",

@@ -2,11 +2,6 @@
   "hero": {
     "headline": "Adunăm date de la\nRiot\u00a0Games din 2017",
     "hub": "Toate fișierele din toate patch-urile jocurilor Riot pe care le putem citi, dezarhivate, convertite și accesibile prin link.",
-    "lol": "Toate fișierele din toate patch-urile League, dezarhivate, convertite și accesibile prin link.",
-    "tft": "Toate fișierele din clientul propriu al TFT, dezarhivate și accesibile prin link.",
-    "val": "Toate fișierele din clientul VALORANT, dezarhivate și accesibile prin link.",
-    "2xko": "Toate fișierele din clientul 2XKO, dezarhivate și accesibile prin link.",
-    "lor": "Toate fișierele din clientul Legends of Runeterra, dezarhivate și accesibile prin link.",
     "discord": "Intră pe Discord"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "Reîncarcă"
   },
   "games": {
-    "lol": "League of Legends",
-    "tft": "Teamfight Tactics",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "Legends of Runeterra",
     "live": "Live",
     "soon": "În curând",
     "label": "Jocuri",
     "onPbe": "pe PBE",
-    "liveTile": "Live",
-    "tftLol": "În clientul League",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "Live"
   },
   "list": {
     "parent": "Folderul părinte",

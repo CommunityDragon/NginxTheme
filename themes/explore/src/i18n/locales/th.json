@@ -2,11 +2,6 @@
   "hero": {
     "headline": "ตุนข้อมูลจาก\nRiot\u00a0Games มาตั้งแต่ปี\u00a02017",
     "hub": "ทุกไฟล์จากทุกแพตช์ของเกม Riot ที่เราอ่านได้ แตกไฟล์และแปลงไว้แล้ว ลิงก์ได้ทุกไฟล์",
-    "lol": "ทุกไฟล์จากทุกแพตช์ของ League แตกไฟล์และแปลงไว้แล้ว ลิงก์ได้ทุกไฟล์",
-    "tft": "ทุกไฟล์จากไคลเอนต์เฉพาะของ TFT แตกไฟล์ไว้แล้ว ลิงก์ได้ทุกไฟล์",
-    "val": "ทุกไฟล์จากไคลเอนต์ VALORANT แตกไฟล์ไว้แล้ว ลิงก์ได้ทุกไฟล์",
-    "2xko": "ทุกไฟล์จากไคลเอนต์ 2XKO แตกไฟล์ไว้แล้ว ลิงก์ได้ทุกไฟล์",
-    "lor": "ทุกไฟล์จากไคลเอนต์ Legends of Runeterra แตกไฟล์ไว้แล้ว ลิงก์ได้ทุกไฟล์",
     "discord": "เข้าร่วม Discord"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "โหลดใหม่"
   },
   "games": {
-    "lol": "League of Legends",
-    "tft": "Teamfight Tactics",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "Legends of Runeterra",
     "live": "ใช้งานจริง",
     "soon": "เร็ว ๆ นี้",
     "label": "เกม",
     "onPbe": "บน PBE",
-    "liveTile": "ใช้งานจริง",
-    "tftLol": "ในไคลเอนต์ League",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "ใช้งานจริง"
   },
   "list": {
     "parent": "โฟลเดอร์ระดับบน",

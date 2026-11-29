@@ -2,11 +2,6 @@
   "hero": {
     "headline": "2017 óta gyűjtögetjük\na Riot\u00a0Games adatait",
     "hub": "Minden fájl a Riot általunk olvasható játékainak összes frissítéséből: kicsomagolva, átalakítva, linkelhető formában.",
-    "lol": "Minden fájl a League összes frissítéséből: kicsomagolva, átalakítva, linkelhető formában.",
-    "tft": "Minden fájl a TFT saját klienséből: kicsomagolva, linkelhető formában.",
-    "val": "Minden fájl a VALORANT-kliensből: kicsomagolva, linkelhető formában.",
-    "2xko": "Minden fájl a 2XKO-kliensből: kicsomagolva, linkelhető formában.",
-    "lor": "Minden fájl a Legends of Runeterra-kliensből: kicsomagolva, linkelhető formában.",
     "discord": "Gyere a Discordra"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "Újratöltés"
   },
   "games": {
-    "lol": "League of Legends",
-    "tft": "Teamfight Tactics",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "Legends of Runeterra",
     "live": "Éles",
     "soon": "Hamarosan",
     "label": "Játékok",
     "onPbe": "a PBE-n",
-    "liveTile": "Éles",
-    "tftLol": "A League-kliensben",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "Éles"
   },
   "list": {
     "parent": "Szülőmappa",

@@ -2,11 +2,6 @@
   "hero": {
     "headline": "2017年から\nRiot\u00a0Gamesのデータをため込み中",
     "hub": "読み取れるRiot Gamesタイトルの全パッチ・全ファイルを、展開・変換してリンクできる形で公開しています。",
-    "lol": "LoLの全パッチ・全ファイルを、展開・変換してリンクできる形で公開しています。",
-    "tft": "TFT専用クライアントの全ファイルを、展開してリンクできる形で公開しています。",
-    "val": "VALORANTクライアントの全ファイルを、展開してリンクできる形で公開しています。",
-    "2xko": "2XKOクライアントの全ファイルを、展開してリンクできる形で公開しています。",
-    "lor": "レジェンド・オブ・ルーンテラのクライアントの全ファイルを、展開してリンクできる形で公開しています。",
     "discord": "Discordに参加"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "再読み込み"
   },
   "games": {
-    "lol": "リーグ・オブ・レジェンド",
-    "tft": "チームファイト タクティクス",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "レジェンド・オブ・ルーンテラ",
     "live": "ライブ",
     "soon": "近日公開",
     "label": "ゲーム",
     "onPbe": "PBE",
-    "liveTile": "ライブ",
-    "tftLol": "LoLクライアント内",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "ライブ"
   },
   "list": {
     "parent": "親フォルダー",

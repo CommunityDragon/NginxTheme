@@ -34,11 +34,11 @@ html.js:not(.p-noart).pt-game .homegrid{margin-top:0}
 .tile.nw>span{color:var(--accent);opacity:.75}
 /* other games: their newest folder in the game's own colour, not the site's indigo (par-02); light
    needs darker shades of it for the text to read on the pale tile (each 5:1 or more) */
-.g-tft{--ta:#a17bff}.g-val{--ta:#ff4655}.g-2xko{--ta:#c6f35e}.g-lor{--ta:#e0ae4f}
-html:not(.dark).g-tft{--ta:#5b38c9}html:not(.dark).g-val{--ta:#a8192f}html:not(.dark).g-2xko{--ta:#3f6405}html:not(.dark).g-lor{--ta:#755410}
-:where(.g-tft,.g-val,.g-2xko,.g-lor) .tile.nw{background:color-mix(in srgb,var(--ta) 13%,transparent);color:var(--ta)}
-:where(html:not(.dark):is(.g-tft,.g-val,.g-2xko,.g-lor)) .tile.nw{background:color-mix(in srgb,var(--ta) 10%,transparent)}
-:where(.g-tft,.g-val,.g-2xko,.g-lor) .tile.nw>span{color:var(--ta)}
+.g-__other__{--ta:__color__}
+html:not(.dark).g-__other__{--ta:__shade__}
+:where(.g-__other__) .tile.nw{background:color-mix(in srgb,var(--ta) 13%,transparent);color:var(--ta)}
+:where(html:not(.dark):is(.g-__other__)) .tile.nw{background:color-mix(in srgb,var(--ta) 10%,transparent)}
+:where(.g-__other__) .tile.nw>span{color:var(--ta)}
 .pick h3{margin:40px 0 10px;padding-left:2px;font-size:16px;font-weight:650;letter-spacing:-.01em}
 .tl{list-style:none;margin:0;padding:0}
 .tl li{position:relative;padding-left:26px;margin-right:-14px}
@@ -190,6 +190,6 @@ html:not(.dark) :is(.tile,.cg a):hover{background:#fff;box-shadow:var(--edge)}
 .ig.sk h3 .skl{width:90px}
 .il .ph{display:flex;align-items:center;height:30px;padding:0 8px}
 .il .ph .skl{width:70%}
-.homegrid.fin :is(.in,a.tile,.tl details),.g-tft .homegrid.fin .ig:first-child:not(.sk){animation:rin .25s ease-out both}
+.homegrid.fin :is(.in,a.tile,.tl details),.g-__set__ .homegrid.fin .ig:first-child:not(.sk){animation:rin .25s ease-out both}
 @media (prefers-reduced-motion:reduce){.homegrid .skl,.homegrid.fin :is(.in,a.tile,.tl details,.ig){animation:none}}
 @media (max-width:860px){.tl .ts{gap:12px;padding:0 10px}}

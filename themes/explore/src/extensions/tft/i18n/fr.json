@@ -1,0 +1,10 @@
+{
+  "games": {
+    "tft": "Teamfight Tactics",
+    "tftShort": "TFT",
+    "tftLol": "Dans le client LoL"
+  },
+  "hero": {
+    "tft": "Tous les fichiers du client autonome de TFT, extraits et accessibles par lien direct."
+  }
+}

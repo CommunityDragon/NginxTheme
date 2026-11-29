@@ -1,0 +1,10 @@
+{
+  "games": {
+    "tft": "Teamfight Tactics",
+    "tftShort": "TFT",
+    "tftLol": "ในไคลเอนต์ League"
+  },
+  "hero": {
+    "tft": "ทุกไฟล์จากไคลเอนต์เฉพาะของ TFT แตกไฟล์ไว้แล้ว ลิงก์ได้ทุกไฟล์"
+  }
+}

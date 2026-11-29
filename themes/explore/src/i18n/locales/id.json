@@ -2,11 +2,6 @@
   "hero": {
     "headline": "Menimbun data dari\nRiot\u00a0Games sejak 2017",
     "hub": "Semua file dari setiap patch game Riot yang bisa kami baca, sudah diekstrak, dikonversi, dan punya tautan sendiri.",
-    "lol": "Semua file dari setiap patch League, sudah diekstrak, dikonversi, dan punya tautan sendiri.",
-    "tft": "Semua file dari klien khusus TFT, sudah diekstrak dan punya tautan sendiri.",
-    "val": "Semua file dari klien VALORANT, sudah diekstrak dan punya tautan sendiri.",
-    "2xko": "Semua file dari klien 2XKO, sudah diekstrak dan punya tautan sendiri.",
-    "lor": "Semua file dari klien Legends of Runeterra, sudah diekstrak dan punya tautan sendiri.",
     "discord": "Gabung ke Discord"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "Muat ulang"
   },
   "games": {
-    "lol": "League of Legends",
-    "tft": "Teamfight Tactics",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "Legends of Runeterra",
     "live": "Live",
     "soon": "Segera hadir",
     "label": "Game",
     "onPbe": "di PBE",
-    "liveTile": "Live",
-    "tftLol": "Di klien League",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "Live"
   },
   "list": {
     "parent": "Folder induk",

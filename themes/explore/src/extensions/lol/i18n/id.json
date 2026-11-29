@@ -1,0 +1,9 @@
+{
+  "games": {
+    "lol": "League of Legends",
+    "lolShort": "LoL"
+  },
+  "hero": {
+    "lol": "Semua file dari setiap patch League, sudah diekstrak, dikonversi, dan punya tautan sendiri."
+  }
+}

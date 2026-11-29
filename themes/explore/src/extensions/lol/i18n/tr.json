@@ -1,0 +1,9 @@
+{
+  "games": {
+    "lol": "League of Legends",
+    "lolShort": "LoL"
+  },
+  "hero": {
+    "lol": "Her League yamasındaki tüm dosyalar: paketten çıkarılmış, dönüştürülmüş ve bağlantı verilebilir."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "games": {
+    "tft": "Teamfight Tactics",
+    "tftShort": "TFT",
+    "tftLol": "În clientul League"
+  },
+  "hero": {
+    "tft": "Toate fișierele din clientul propriu al TFT, dezarhivate și accesibile prin link."
+  }
+}

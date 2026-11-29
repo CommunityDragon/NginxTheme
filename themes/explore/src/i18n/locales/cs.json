@@ -2,11 +2,6 @@
   "hero": {
     "headline": "Křečkujeme data z her\nRiot\u00a0Games od roku 2017",
     "hub": "Každý soubor z každého patche her Riot Games, které umíme přečíst – rozbalený, převedený a s vlastním odkazem.",
-    "lol": "Každý soubor z každého patche League of Legends – rozbalený, převedený a s vlastním odkazem.",
-    "tft": "Každý soubor ze samostatného klienta TFT – rozbalený a s vlastním odkazem.",
-    "val": "Každý soubor z klienta hry VALORANT – rozbalený a s vlastním odkazem.",
-    "2xko": "Každý soubor z klienta hry 2XKO – rozbalený a s vlastním odkazem.",
-    "lor": "Každý soubor z klienta hry Legends of Runeterra – rozbalený a s vlastním odkazem.",
     "discord": "Přidej se na Discord"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "Znovu načíst"
   },
   "games": {
-    "lol": "League of Legends",
-    "tft": "Teamfight Tactics",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "Legends of Runeterra",
     "live": "Aktuální",
     "soon": "Již brzy",
     "label": "Hry",
     "onPbe": "na PBE",
-    "liveTile": "Aktuální",
-    "tftLol": "V klientu LoL",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "Aktuální"
   },
   "list": {
     "parent": "Nadřazená složka",

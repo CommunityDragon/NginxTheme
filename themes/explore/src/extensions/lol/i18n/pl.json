@@ -1,0 +1,9 @@
+{
+  "games": {
+    "lol": "League of Legends",
+    "lolShort": "LoL"
+  },
+  "hero": {
+    "lol": "Każdy plik z każdego patcha League of Legends. Rozpakowany, przekonwertowany i dostępny pod stałym linkiem."
+  }
+}

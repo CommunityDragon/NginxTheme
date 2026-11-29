@@ -2,11 +2,6 @@
   "hero": {
     "headline": "Копим данные из игр\nRiot\u00a0Games с 2017 года",
     "hub": "Все файлы всех обновлений тех игр Riot, которые мы умеем читать, — распакованные, сконвертированные и доступные по ссылкам.",
-    "lol": "Все файлы всех обновлений League of Legends — распакованные, сконвертированные и доступные по ссылкам.",
-    "tft": "Все файлы собственного клиента TFT — распакованные и доступные по ссылкам.",
-    "val": "Все файлы клиента VALORANT — распакованные и доступные по ссылкам.",
-    "2xko": "Все файлы клиента 2XKO — распакованные и доступные по ссылкам.",
-    "lor": "Все файлы клиента Legends of Runeterra — распакованные и доступные по ссылкам.",
     "discord": "Вступить в Discord"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "Перезагрузить"
   },
   "games": {
-    "lol": "League of Legends",
-    "tft": "Teamfight Tactics",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "Legends of Runeterra",
     "live": "Live",
     "soon": "Скоро",
     "label": "Игры",
     "onPbe": "на PBE",
-    "liveTile": "Live",
-    "tftLol": "В клиенте Лиги",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "Live"
   },
   "list": {
     "parent": "Родительская папка",

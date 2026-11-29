@@ -2,11 +2,6 @@
   "hero": {
     "headline": "Acumulando dados da\nRiot\u00a0Games desde 2017",
     "hub": "Todos os arquivos de todos os patches dos jogos da Riot que conseguimos ler, descompactados, convertidos e com link direto.",
-    "lol": "Todos os arquivos de todos os patches do League, descompactados, convertidos e com link direto.",
-    "tft": "Todos os arquivos do cliente próprio do TFT, descompactados e com link direto.",
-    "val": "Todos os arquivos do cliente do VALORANT, descompactados e com link direto.",
-    "2xko": "Todos os arquivos do cliente do 2XKO, descompactados e com link direto.",
-    "lor": "Todos os arquivos do cliente do Legends of Runeterra, descompactados e com link direto.",
     "discord": "Entrar no Discord"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "Recarregar"
   },
   "games": {
-    "lol": "League of Legends",
-    "tft": "Teamfight Tactics",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "Legends of Runeterra",
     "live": "Atual",
     "soon": "Em breve",
     "label": "Jogos",
     "onPbe": "no PBE",
-    "liveTile": "Atual",
-    "tftLol": "No cliente do League",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "Atual"
   },
   "list": {
     "parent": "Pasta pai",

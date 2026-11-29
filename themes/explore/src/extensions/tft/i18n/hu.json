@@ -1,0 +1,10 @@
+{
+  "games": {
+    "tft": "Teamfight Tactics",
+    "tftShort": "TFT",
+    "tftLol": "A League-kliensben"
+  },
+  "hero": {
+    "tft": "Minden fájl a TFT saját klienséből: kicsomagolva, linkelhető formában."
+  }
+}

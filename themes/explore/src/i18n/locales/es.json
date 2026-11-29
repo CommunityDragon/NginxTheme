@@ -2,11 +2,6 @@
   "hero": {
     "headline": "Acaparando datos de\nRiot\u00a0Games desde 2017",
     "hub": "Todos los archivos de todos los parches de los juegos de Riot que podemos leer, desempaquetados, convertidos y listos para enlazar.",
-    "lol": "Todos los archivos de todos los parches de League, desempaquetados, convertidos y listos para enlazar.",
-    "tft": "Todos los archivos del propio cliente de TFT, desempaquetados y listos para enlazar.",
-    "val": "Todos los archivos del cliente de VALORANT, desempaquetados y listos para enlazar.",
-    "2xko": "Todos los archivos del cliente de 2XKO, desempaquetados y listos para enlazar.",
-    "lor": "Todos los archivos del cliente de Legends of Runeterra, desempaquetados y listos para enlazar.",
     "discord": "Únete al Discord"
   },
   "navbar": {
@@ -104,22 +99,11 @@
     "reloadNow": "Recargar"
   },
   "games": {
-    "lol": "League of Legends",
-    "tft": "Teamfight Tactics",
-    "val": "VALORANT",
-    "2xko": "2XKO",
-    "lor": "Legends of Runeterra",
     "live": "Disponible",
     "soon": "Próximamente",
     "label": "Juegos",
     "onPbe": "en PBE",
-    "liveTile": "Disponible",
-    "tftLol": "En el cliente de League",
-    "lolShort": "LoL",
-    "tftShort": "TFT",
-    "valShort": "VALORANT",
-    "2xkoShort": "2XKO",
-    "lorShort": "LoR"
+    "liveTile": "Disponible"
   },
   "list": {
     "parent": "Carpeta superior",

@@ -1,0 +1,9 @@
+{
+  "games": {
+    "lol": "League of Legends",
+    "lolShort": "LoL"
+  },
+  "hero": {
+    "lol": "Toate fișierele din toate patch-urile League, dezarhivate, convertite și accesibile prin link."
+  }
+}

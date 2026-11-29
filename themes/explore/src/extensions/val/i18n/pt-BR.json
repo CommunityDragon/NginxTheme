@@ -1,0 +1,9 @@
+{
+  "games": {
+    "val": "VALORANT",
+    "valShort": "VALORANT"
+  },
+  "hero": {
+    "val": "Todos os arquivos do cliente do VALORANT, descompactados e com link direto."
+  }
+}
