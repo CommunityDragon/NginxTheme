@@ -1,0 +1,842 @@
+/* home: recent updates (left) and next patch (right); both columns share a header row and a body row,
+   so the spotlight and the card start on the same line */
+.ru {
+  position: relative;
+  z-index: 3;
+  max-width: 1180px;
+  margin: 56px auto 72px;
+  padding: 0 2px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 0 48px;
+  align-items: start;
+}
+.ru > div,
+.ru > aside {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  align-content: start;
+  min-width: 0;
+}
+/* the card stays in view while the feed scrolls: below the fixed 60px nav when it fits, else with its
+   bottom 16px above the window's (--ch: its height, set by NextPatches) */
+.ru > aside > div:last-child {
+  position: sticky;
+  top: min(76px, calc(100vh - var(--ch, 0px) - 16px));
+  align-self: start;
+}
+.ru .hd {
+  margin-bottom: 20px;
+}
+.ru h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.ru .lead {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  max-width: 64ch;
+}
+/* spotlight: the newest update, on its game's art */
+.ru .sp {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 20px;
+  min-height: 200px;
+  padding: 26px 28px;
+  border-radius: 22px;
+  color: #fff;
+  background: #111;
+  box-shadow: var(--edge);
+  margin-bottom: 18px;
+}
+.ru .sp > img.art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  transform: scale(1.02);
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ru .sp:hover > img.art {
+  transform: scale(1.07);
+}
+.ru .sp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.2)),
+    linear-gradient(0deg, color-mix(in srgb, var(--gc) 38%, transparent), transparent 60%);
+}
+.ru .sp .k {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+.ru .sp .k span {
+  flex: none;
+  white-space: nowrap;
+}
+.ru .sp .k .spotlight__game {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ru .sp .k i {
+  flex: none;
+  margin-right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gc);
+  box-shadow: 0 0 0 0 var(--gc);
+  animation: rup 2s infinite;
+}
+@keyframes rup {
+  70% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ru .sp .k i {
+    animation: none;
+  }
+  .ru .sp > img.art {
+    transition: none;
+  }
+}
+.ru .sp h3 {
+  margin: 10px 0 0;
+  font-size: 34px;
+  line-height: 1.05;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+.ru .sp p {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 14px;
+}
+.ru .sp .spotlight__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 18px;
+}
+.ru .sp .spotlight__stats div {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+.ru .sp .spotlight__stats b {
+  display: block;
+  font-size: 18px;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.ru .sp .go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: #fff;
+  color: #000;
+  font-weight: 650;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+/* the timeline: one rail through every row, a node in the game's colour */
+.ru {
+  --tc: 110px;
+}
+.ru .fi {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--tc) 22px minmax(0, 1fr) auto;
+  gap: 0 14px;
+  align-items: start;
+  padding: 13px 10px;
+  border-radius: 12px;
+}
+.ru a.fi:hover {
+  background: var(--hover);
+}
+.ru .fi time {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+.ru .fi time small {
+  display: block;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+.ru .fi time small span {
+  white-space: nowrap;
+}
+/* .timeline--stacked (set by UpdateFeed): one row's date and time overflow the column, so every row
+   stacks them; flex keeps each part its own width so UpdateFeed can measure again, and the comma
+   stays measurable while out of flow */
+@media (min-width: 641px) {
+  .ru .timeline--stacked .fi time small {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ru .timeline--stacked .fi time small .cs {
+    position: absolute;
+    visibility: hidden;
+    white-space: pre;
+  }
+}
+.ru .timeline__node {
+  position: relative;
+  align-self: stretch;
+  margin: -13px 0;
+}
+.ru .timeline__node::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  margin-left: -0.75px;
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+}
+.ru .timeline__node::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 17px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--gc);
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 0 0 5.5px color-mix(in srgb, var(--gc) 45%, transparent);
+}
+.ru .timeline > .fi:first-child .timeline__node::before {
+  top: 22px;
+}
+.ru .timeline > .fi:last-child .timeline__node::before {
+  bottom: auto;
+  height: 22px;
+}
+.ru .fi.day {
+  padding-top: 16px;
+  padding-bottom: 6px;
+  color: var(--faint);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ru .fi.day .timeline__node {
+  margin: -16px 0 -6px;
+}
+.ru .fi.day .timeline__node::after {
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  top: 21px;
+  background: var(--faint);
+  box-shadow: 0 0 0 4px var(--bg);
+}
+.ru .fi.day > span:last-child {
+  grid-column: 3 / -1;
+}
+.ru .fb {
+  min-width: 0;
+}
+.ru .fb b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.ru .fb em {
+  font-style: normal;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gc) 18%, transparent);
+  color: var(--gc);
+  font-size: 11px;
+  font-weight: 650;
+}
+.ru .fb .update-feed__meta {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ru .new-champions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+.ru .new-champions span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 3px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ru .new-champions img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.ru .new-champions i {
+  font-style: normal;
+  align-self: center;
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 2px 0 4px;
+}
+.ru .sp .new-champions {
+  margin-top: 16px;
+}
+.ru .sp .new-champions span {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.ru .sp .new-champions i {
+  color: rgba(255, 255, 255, 0.6);
+}
+.ru .update-feed__game {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px 3px 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gc) 12%, transparent);
+  color: var(--gc);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.ru .update-feed__game img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+/* light: each game's colour is too pale as text on its tint over white (LoL's cyan 1.9:1, 2XKO's lime
+   1.2:1); the darker shades the game pages' tiles use (land.css --ta), each 5:1 or more on #f3f3f3 */
+html:not(.dark) .ru [data-g] :is(.update-feed__game, .fb em) {
+  color: var(--gd);
+}
+html:not(.dark) .ru {
+  --gd: __shade__;
+}
+html:not(.dark) .ru [data-g="__other__"] {
+  --gd: __shade__;
+}
+.ru .more {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  margin: 10px 0 0 146px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hover-strong);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* next patch: one row per game, soonest first */
+.ru .np {
+  padding: 6px 26px 20px;
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: var(--edge);
+}
+.ru .np:empty {
+  min-height: 420px;
+}
+.np .next-patch-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 16px;
+  padding: 22px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 7%, transparent);
+  color: inherit;
+}
+/* a short window beside the feed: tighter rows, so the whole card fits below the nav on a laptop */
+@media (min-width: 1001px) and (max-height: 880px) {
+  .np .next-patch-row {
+    padding: 16px 0;
+  }
+  .np .track {
+    margin-top: 12px;
+  }
+}
+@media (min-width: 1001px) and (max-height: 800px) {
+  .np .next-patch-row {
+    padding: 12px 0;
+  }
+}
+.np a.next-patch-row:hover .pt b {
+  color: var(--gc);
+}
+.np .next-patch-row > img,
+.np .next-patch-row > em {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.np .next-patch-row > em {
+  background: var(--gc);
+  opacity: 0.85;
+}
+.np .pt {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.np .pt b {
+  font-size: 15.5px;
+  font-weight: 680;
+  letter-spacing: -0.01em;
+}
+.np .cd {
+  font-size: 30px;
+  font-weight: 760;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.np .cd small {
+  font-size: 0.5em;
+  font-weight: 600;
+  color: var(--faint);
+  letter-spacing: 0;
+  margin-left: 2px;
+}
+.np :is(.one, .none) .cd,
+.np.is-placeholder .next-patch-row + .next-patch-row .cd {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--faint);
+  letter-spacing: 0;
+}
+.np .next-patch-row p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.np .v {
+  color: var(--fg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.np .track {
+  position: relative;
+  height: 4px;
+  margin-top: 16px;
+  border-radius: 99px;
+  background: var(--surface-2);
+}
+.np .track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 99px;
+  background: var(--gc);
+}
+.np .track b {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--fg);
+  box-shadow: 0 0 0 3px var(--panel);
+}
+.np :is(.one, .none) .track {
+  height: 0;
+  background: none;
+  border-top: 2px dashed color-mix(in srgb, var(--fg) 13%, transparent);
+}
+.np .one .track b {
+  left: 0;
+  margin-left: 0;
+  top: -1px;
+  background: var(--gc);
+}
+/* late: past the estimate, the countdown counts up and the overrun shows on the track, in grey */
+.ru .np {
+  --late: color-mix(in srgb, var(--fg) 55%, transparent);
+}
+.np .cd small.lt {
+  color: var(--muted);
+  margin-left: 6px;
+  font-size: 0.45em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* a long label (überfällig, καθυστέρηση, opóźniony) did not fit beside the count on a phone and pushed the page sideways;
+   now it drops under the count, right-aligned, only when it has to */
+.np .late .cd {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  row-gap: 4px;
+}
+/* the overrun, from where it was due (a vertical mark) to now */
+.np .late .track i {
+  border-radius: 99px 0 0 99px;
+}
+.np .track s {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  border-radius: 0 99px 99px 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--late) 0 5px,
+    color-mix(in srgb, var(--late) 40%, transparent) 5px 10px
+  );
+}
+.np .track s::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: -6px;
+  width: 2px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--fg);
+}
+.np .late .track b {
+  background: var(--late);
+}
+.np .late .ends {
+  display: grid;
+}
+.np .late .ends > span:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+/* the overrun's label sits under it, right-aligned; when the overrun is narrow it spills left, so
+   on small screens the due date at the mark gives way to it */
+.np .late .ends .lv {
+  display: flex;
+  justify-content: flex-end;
+  color: var(--fg);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.np .ends .lv small {
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  opacity: 1;
+  margin: 0;
+}
+.np .ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 9px;
+  color: var(--faint);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.np .ends > span:last-child {
+  text-align: right;
+}
+.np .how {
+  margin: 16px 0 0;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 1.5;
+}
+/* placeholders while the digest loads: the same boxes as the real feed and card, pulsing; what
+   replaces them fades in (.is-fading-in) instead of popping */
+.ru .placeholder-bar {
+  display: block;
+  height: 11px;
+  max-width: 100%;
+  border-radius: 6px;
+  background: var(--hover-strong);
+  animation: land-placeholder-pulse 1.1s ease-in-out infinite alternate;
+}
+.ru .is-placeholder .sp {
+  background: var(--hover);
+  box-shadow: none;
+  min-height: 208px;
+}
+.ru .is-placeholder .fi {
+  pointer-events: none;
+}
+.ru .is-placeholder .fi time .placeholder-bar {
+  height: 10px;
+  margin: 3px 0 4px;
+}
+.ru .is-placeholder .timeline__node::after {
+  background: var(--hover-strong);
+  box-shadow: 0 0 0 4px var(--bg);
+}
+/* a title (23px) and a subline (3px + 19.5px a line); the bars' margins add up to those */
+.ru .is-placeholder .fb .placeholder-bar {
+  height: 14px;
+  margin: 5px 0 0;
+}
+.ru .is-placeholder .fb .placeholder-bar + .placeholder-bar {
+  height: 11px;
+  margin: 11px 0 4px;
+}
+.ru .is-placeholder .fb .placeholder-bar + .placeholder-bar + .placeholder-bar {
+  display: none;
+  margin-top: 8.5px;
+}
+@media (max-width: 540px) {
+  .ru
+    .is-placeholder
+    .fb
+    .placeholder-bar
+    + .placeholder-bar
+    + .placeholder-bar.placeholder-bar--long {
+    display: block;
+  }
+}
+@media (max-width: 437px) {
+  .ru
+    .is-placeholder
+    .fb
+    .placeholder-bar
+    + .placeholder-bar
+    + .placeholder-bar.placeholder-bar--medium {
+    display: block;
+  }
+}
+@media (min-width: 1001px) {
+  .ru
+    .is-placeholder
+    .fb
+    .placeholder-bar
+    + .placeholder-bar
+    + .placeholder-bar.placeholder-bar--long {
+    display: block;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1189px) {
+  .ru
+    .is-placeholder
+    .fb
+    .placeholder-bar
+    + .placeholder-bar
+    + .placeholder-bar.placeholder-bar--medium {
+    display: block;
+  }
+}
+.ru .is-placeholder .fi.day .placeholder-bar {
+  height: 11px;
+  margin: 3px 0;
+}
+.ru .is-placeholder .more {
+  width: 96px;
+  vertical-align: top;
+  animation: land-placeholder-pulse 1.1s ease-in-out infinite alternate;
+}
+/* the card: the soonest game's row has a countdown (32px) and a track, the others a name (23px)
+   and a dashed line; a row's estimate is a line of 13px text, two where it wraps */
+.np.is-placeholder .next-patch-row > em {
+  background: var(--hover-strong);
+  opacity: 1;
+}
+.np.is-placeholder .next-patch-row:not(:first-child) .track {
+  height: 2px;
+}
+/* the spotlight's stats and kicker wrap on a phone, and in the narrower two columns */
+@media (max-width: 640px) {
+  .ru .is-placeholder .sp {
+    min-height: 254px;
+  }
+}
+@media (max-width: 435px) {
+  .ru .is-placeholder .sp {
+    min-height: 312px;
+  }
+}
+@media (max-width: 415px) {
+  .ru .is-placeholder .sp {
+    min-height: 330px;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1189px) {
+  .ru .is-placeholder .sp {
+    min-height: 293px;
+  }
+}
+@media (min-width: 1190px) and (max-width: 1238px) {
+  .ru .is-placeholder .sp {
+    min-height: 275px;
+  }
+}
+@keyframes land-placeholder-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+/* home's data on its way after the early draw: ghost words where the spotlight's stats and an
+   update's counts go, so their lines wrap as the real ones will */
+.ru .ghost-text *,
+.ru .np .cd .ghost-text small {
+  color: transparent;
+}
+.ru .ghost-text {
+  color: transparent;
+  background: var(--hover-strong);
+  border-radius: 5px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  user-select: none;
+  animation: land-placeholder-pulse 1.1s ease-in-out infinite alternate;
+}
+.ru .sp .ghost-text {
+  background: rgba(255, 255, 255, 0.16);
+}
+/* the card's note was already there (the placeholder has it), so it does not fade */
+.ru.is-fading-in
+  :is(.sp, .timeline > .fi, .np > .next-patch-row, .sp .spotlight__stats:not(.is-pending)):not(
+    .is-placeholder *
+  ) {
+  animation: land-fade-in 0.3s ease-out both;
+}
+@keyframes land-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ru :is(.placeholder-bar, .ghost-text),
+  .ru .is-placeholder .more,
+  .ru.is-fading-in :is(.sp, .timeline > .fi, .np > .next-patch-row, .sp .spotlight__stats) {
+    animation: none;
+  }
+}
+@media (max-width: 1000px) {
+  .ru {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 40px;
+    margin-top: 40px;
+  }
+  .ru > div,
+  .ru > aside {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+}
+@media (max-width: 640px) {
+  .ru .sp {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 22px 20px;
+    min-height: 0;
+  }
+  .ru .sp h3 {
+    font-size: 28px;
+  }
+  .ru .sp .spotlight__stats {
+    gap: 14px 20px;
+  }
+  .ru .fi {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    padding: 12px 6px;
+  }
+  .ru .fi time {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    display: flex;
+    gap: 8px;
+  }
+  .ru .fi time small {
+    display: inline;
+  }
+  .ru .fi .timeline__node {
+    grid-row: 1 / span 2;
+    margin: -12px 0;
+  }
+  .ru .fi.day > span:first-child {
+    display: none;
+  }
+  .ru .fi.day > span:last-child {
+    grid-column: 2 / -1;
+  }
+  .ru .more {
+    margin-left: 34px;
+  }
+  .ru .np {
+    padding: 18px 20px 22px;
+  }
+  .np .late .ends > span:first-child > span + span {
+    display: none;
+  }
+}
+/* the narrowest phones (a 280px fold): the name and the countdown beside it do not fit (the countdown
+   or "No estimate yet" ran out of the card), so the countdown goes under the name in every row; the
+   track keeps its two ends and drops the percentage, which the dot on it already shows */
+@media (max-width: 359px) {
+  .np .pt {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .np .next-patch-row:not(.one, .late) .ends > span:nth-child(2) {
+    display: none;
+  }
+}

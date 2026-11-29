@@ -10,13 +10,13 @@
   grid-template-areas: "b a" "c a";
   gap: 0 64px;
 }
-.ga-a {
+.homegrid__side {
   grid-area: a;
 }
-.ga-b {
+.homegrid__main {
   grid-area: b;
 }
-.ga-c {
+.homegrid__below {
   grid-area: c;
   margin-top: 34px;
 }
@@ -46,7 +46,7 @@
     grid-template-areas: "b" "c" "a";
     margin-top: 0;
   }
-  .ga-a {
+  .homegrid__side {
     margin-top: 34px;
   }
 }
@@ -65,10 +65,10 @@ html.js:not(.p-noart).pt-game .homegrid {
   grid-template-rows: auto 1fr;
   grid-template-areas: "b a" "c a";
 }
-.root.few .ga-c {
+.root.few .homegrid__below {
   margin-top: 38px;
 }
-.root.few .ga-c .idx {
+.root.few .homegrid__below .popular-index {
   grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 18px 40px;
 }
@@ -91,14 +91,14 @@ html.js:not(.p-noart).pt-game .homegrid {
   font-weight: 550;
   letter-spacing: 0;
 }
-.pj {
+.pick__json {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--muted);
   font-size: 13px;
 }
-.pj:hover {
+.pick__json:hover {
   color: var(--accent);
 }
 .tiles {
@@ -128,11 +128,11 @@ html.js:not(.p-noart).pt-game .homegrid {
 .tile:hover {
   background: var(--hover-strong);
 }
-.tile.nw {
+.tile.tile--live {
   background: var(--accent-soft);
   color: var(--accent);
 }
-.tile.nw > span {
+.tile.tile--live > span {
   color: var(--accent);
   opacity: 0.75;
 }
@@ -144,14 +144,14 @@ html.js:not(.p-noart).pt-game .homegrid {
 html:not(.dark).g-__other__ {
   --ta: __shade__;
 }
-:where(.g-__other__) .tile.nw {
+:where(.g-__other__) .tile.tile--live {
   background: color-mix(in srgb, var(--ta) 13%, transparent);
   color: var(--ta);
 }
-:where(html:not(.dark):is(.g-__other__)) .tile.nw {
+:where(html:not(.dark):is(.g-__other__)) .tile.tile--live {
   background: color-mix(in srgb, var(--ta) 10%, transparent);
 }
-:where(.g-__other__) .tile.nw > span {
+:where(.g-__other__) .tile.tile--live > span {
   color: var(--ta);
 }
 .pick h3 {
@@ -161,17 +161,17 @@ html:not(.dark).g-__other__ {
   font-weight: 650;
   letter-spacing: -0.01em;
 }
-.tl {
+.timeline {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.tl li {
+.timeline li {
   position: relative;
   padding-left: 26px;
   margin-right: -14px;
 }
-.tl li::before {
+.timeline li::before {
   content: "";
   position: absolute;
   z-index: 1;
@@ -183,7 +183,7 @@ html:not(.dark).g-__other__ {
   background: var(--bg);
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fg) 22%, transparent);
 }
-.tl li::after {
+.timeline li::after {
   content: "";
   position: absolute;
   left: 5px;
@@ -192,21 +192,21 @@ html:not(.dark).g-__other__ {
   width: 2px;
   background: color-mix(in srgb, var(--fg) 8%, transparent);
 }
-.tl li:first-child::after {
+.timeline li:first-child::after {
   top: 27px;
 }
-.tl li:last-child::after {
+.timeline li:last-child::after {
   bottom: auto;
   height: 27px;
 }
-.tl li:only-child::after {
+.timeline li:only-child::after {
   display: none;
 }
-.tl li:has(details[open])::before {
+.timeline li:has(details[open])::before {
   background: var(--accent);
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
-.tl summary {
+.timeline summary {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -216,23 +216,23 @@ html:not(.dark).g-__other__ {
   cursor: pointer;
   list-style: none;
 }
-.tl summary::-webkit-details-marker {
+.timeline summary::-webkit-details-marker {
   display: none;
 }
-.tl summary:hover {
+.timeline summary:hover {
   background: var(--hover);
 }
-.tl summary b {
+.timeline summary b {
   width: 44px;
   font-size: 16px;
   font-weight: 650;
 }
-.tl .sn {
+.timeline .sn {
   width: 84px;
   color: var(--muted);
   font-size: 13.5px;
 }
-.tl .rg {
+.timeline .timeline__range {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -240,32 +240,32 @@ html:not(.dark).g-__other__ {
   color: var(--muted);
   font-size: 13.5px;
 }
-.tl .nn {
+.timeline .nn {
   white-space: nowrap;
 }
 /* only the range gives way when a row is tight; the rest keep their size, so the columns line up */
-.tl summary > :not(.rg) {
+.timeline summary > :not(.timeline__range) {
   flex: none;
 }
-.tl .nn {
+.timeline .nn {
   margin-left: auto;
   color: var(--faint);
   font-size: 13px;
 }
-.tl .chev {
+.timeline .timeline__chevron {
   color: var(--faint);
   transition: transform 0.2s;
 }
-.tl details[open] .chev {
+.timeline details[open] .timeline__chevron {
   transform: rotate(180deg);
 }
-.cg {
+.timeline__patches {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
   gap: 8px;
   padding: 6px 14px 20px;
 }
-.cg a {
+.timeline__patches a {
   padding: 9px 12px;
   border-radius: 10px;
   background: var(--hover);
@@ -273,7 +273,7 @@ html:not(.dark).g-__other__ {
   font-weight: 650;
   letter-spacing: -0.01em;
 }
-.cg a:hover {
+.timeline__patches a:hover {
   background: var(--hover-strong);
 }
 .root h2,
@@ -282,12 +282,12 @@ html:not(.dark).g-__other__ {
   padding-left: 0;
 }
 /* sidebar */
-.chcs {
+.channel-cards {
   display: grid;
   gap: 10px;
   margin-top: 12px;
 }
-.chc {
+.channel-card {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -301,7 +301,7 @@ html:not(.dark).g-__other__ {
   background: #15161a;
   color: #fff;
 }
-.chc::before {
+.channel-card::before {
   content: "";
   position: absolute;
   top: 0;
@@ -312,7 +312,7 @@ html:not(.dark).g-__other__ {
   background: var(--art) var(--ap, 50% 30% / cover) no-repeat;
   transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.chc::after {
+.channel-card::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -325,31 +325,31 @@ html:not(.dark).g-__other__ {
     rgba(21, 22, 26, 0)
   );
 }
-.chc:hover::before {
+.channel-card:hover::before {
   transform: scale(1.05);
 }
-.chc:focus-visible {
+.channel-card:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.sc1 {
+.channel-card__title {
   display: flex;
   align-items: center;
   gap: 7px;
   font-size: 13.5px;
 }
-.sc1 b {
+.channel-card__title b {
   font-weight: 650;
 }
-.sc1 code {
+.channel-card__title code {
   font-family: var(--mono);
   font-size: 11.5px;
   color: rgba(255, 255, 255, 0.7);
 }
-.chc .dot {
+.channel-card .dot {
   margin: 0;
 }
-.sv {
+.channel-card__version {
   margin-top: auto;
   font-size: 26px;
   font-weight: 750;
@@ -358,17 +358,17 @@ html:not(.dark).g-__other__ {
   white-space: nowrap;
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.4);
 }
-.sv small {
+.channel-card__version small {
   font-size: 12px;
   font-weight: 550;
   letter-spacing: 0;
   color: rgba(255, 255, 255, 0.7);
 }
-.chc .sm {
+.channel-card .sm {
   color: rgba(255, 255, 255, 0.85);
   font-size: 12.5px;
 }
-.chc .br {
+.channel-card .channel-card__branch {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -376,7 +376,7 @@ html:not(.dark).g-__other__ {
   font-size: 11.5px;
   color: rgba(255, 255, 255, 0.62);
 }
-.side .s2 {
+.side .homegrid__section {
   margin-top: 38px;
 }
 /* tabs that read as the section heading (your shortcuts) or sit under it (for scripts) */
@@ -441,22 +441,22 @@ html:not(.dark) .tabs button.on {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
-.tabs .ct {
+.tabs .tab-count {
   color: var(--faint);
   font-size: 12px;
   font-weight: 600;
 }
-.tabs .on .ct {
+.tabs .on .tab-count {
   color: var(--accent);
 }
 /* touch: 44px to tap without moving anything. The JSON link (20px) and the tabs (28px) grow a hit area
    into the space around them, never over a neighbour (the tabs abut, so they only grow up and down) */
 @media (pointer: coarse) {
-  .pj,
+  .pick__json,
   .tabs button {
     position: relative;
   }
-  .pj::after {
+  .pick__json::after {
     content: "";
     position: absolute;
     inset: -12px -6px;
@@ -503,7 +503,7 @@ html:not(.dark) .tabs button.on {
 .own:hover {
   background: var(--hover);
 }
-.ot {
+.own__tile {
   flex: none;
   display: grid;
   place-items: center;
@@ -512,40 +512,40 @@ html:not(.dark) .tabs button.on {
   border-radius: 9px;
   background: var(--hover);
 }
-.ot .mk {
+.own__tile .mask-icon {
   width: 16px;
   height: 16px;
   background: var(--muted);
 }
-.ot.fo {
+.own__tile.fo {
   background: var(--accent-soft);
 }
-.ot.fo .mk {
+.own__tile.fo .mask-icon {
   background: var(--accent);
 }
-.oc {
+.own__text {
   display: grid;
   min-width: 0;
   flex: 1;
 }
-.oc .onm {
+.own__text .own__name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 14px;
   font-weight: 600;
 }
-.oc .op {
+.own__text .own__path {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--faint);
   font-size: 12px;
 }
-.own:hover .onm {
+.own:hover .own__name {
   color: var(--accent);
 }
-.ov {
+.own__version {
   flex: none;
   padding: 2px 8px;
   border-radius: 6px;
@@ -555,7 +555,7 @@ html:not(.dark) .tabs button.on {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.ov.lt {
+.own__version.lt {
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -565,25 +565,25 @@ html:not(.dark) .tabs button.on {
   margin-top: 4px;
 }
 /* popular files: an index grouped by what the files are about */
-.idx {
+.popular-index {
   display: grid;
   gap: 18px;
   margin-top: 12px;
 }
-.ig h3 {
+.popular-index__group h3 {
   margin: 0 0 4px;
   color: var(--muted);
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0;
 }
-.il {
+.popular-index__links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 8px;
   margin: 0 -8px;
 }
-.il a {
+.popular-index__links a {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -594,31 +594,31 @@ html:not(.dark) .tabs button.on {
   font-size: 13.5px;
   container-type: inline-size;
 }
-.il a:hover {
+.popular-index__links a:hover {
   background: var(--hover);
 }
-.il a:hover .qn {
+.popular-index__links a:hover .popular-index__name {
   color: var(--accent);
 }
-.il .mk {
+.popular-index__links .mask-icon {
   flex: none;
   width: 15px;
   height: 15px;
   background: var(--faint);
 }
-.il .mk.fo {
+.popular-index__links .mask-icon.fo {
   background: var(--accent);
   opacity: 0.8;
 }
 /* a long name shrinks to fit its half row (--w: its length in letters, 15px mark + 8px gap) before the ellipsis */
-.il .qn {
+.popular-index__links .popular-index__name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: clamp(10.5px, calc((100cqi - 23px) / (var(--w, 1) * 0.6)), 13.5px);
 }
-html:not(.dark) .il a:hover {
+html:not(.dark) .popular-index__links a:hover {
   background: #fff;
   box-shadow: var(--edge);
 }
@@ -628,12 +628,12 @@ html:not(.dark) .il a:hover {
   font-size: 13px;
   line-height: 1.5;
 }
-.chk {
+.last-check {
   margin: 10px 0 0;
   color: var(--muted);
   font-size: 12.5px;
 }
-html:not(.dark) :is(.tile, .cg a):hover {
+html:not(.dark) :is(.tile, .timeline__patches a):hover {
   background: #fff;
   box-shadow: var(--edge);
 }
@@ -648,17 +648,17 @@ html:not(.dark) :is(.tile, .cg a):hover {
     height: 70px;
     align-content: center;
   }
-  .root .chc {
+  .root .channel-card {
     height: 150px;
     min-height: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tl .chev,
-  .chc::before {
+  .timeline .timeline__chevron,
+  .channel-card::before {
     transition: none;
   }
-  .chc:hover::before {
+  .channel-card:hover::before {
     transform: none;
   }
 }
@@ -669,7 +669,7 @@ html:not(.dark) :is(.tile, .cg a):hover {
   .homegrid.root.few {
     grid-template-areas: "b" "a" "c";
   }
-  .root .ga-a {
+  .root .homegrid__side {
     margin-top: 40px;
   }
   .tiles {
@@ -682,53 +682,53 @@ html:not(.dark) :is(.tile, .cg a):hover {
   .tiles.wide.lean .tile {
     padding-inline: 10px;
   }
-  .tl summary {
+  .timeline summary {
     gap: 12px;
     padding: 0 10px;
   }
-  .tl li {
+  .timeline li {
     margin-right: -10px;
   }
-  .cg {
+  .timeline__patches {
     padding: 6px 10px 20px;
   }
-  .tl .sn {
+  .timeline .sn {
     display: none;
   }
 }
 /* the narrowest phones: LoR's "6.x" label at its own width (LoL's year keeps 44px) and closer columns fit the whole range */
 @media (max-width: 359px) {
-  .tl summary {
+  .timeline summary {
     gap: 8px;
   }
-  .tl summary b.num {
+  .timeline summary b.num {
     width: auto;
   }
 }
 /* narrower still the range whole beats the patch count (opening the season lists them): first for the
    x-labelled games (b.num), whose ranges (LoR's "6.01.16 – 6.12") run wider than League's, then for all */
 @media (max-width: 319px) {
-  .tl summary:has(> b.num) > .nn {
+  .timeline summary:has(> b.num) > .nn {
     display: none;
   }
-  .tl summary:has(> b.num) > .chev {
+  .timeline summary:has(> b.num) > .timeline__chevron {
     margin-left: auto;
   }
 }
 @media (max-width: 299px) {
-  .tl .nn {
+  .timeline .nn {
     display: none;
   }
-  .tl .chev {
+  .timeline .timeline__chevron {
     margin-left: auto;
   }
 }
 /* before a first digest (nothing cached): the blocks drawn with bars where its values go, each in
    a box of the real text's size (so it is as tall as the line it stands for), about as wide (A2-n7);
    what arrives is a new element and fades in (.in, a real tile or season, TFT's set group) instead
-   of popping, only where bars were drawn (.fin); what was there from the start doesn't. skp and rin
-   are home.css's (exd-06), loaded with this extension */
-.homegrid .skl {
+   of popping, only where bars were drawn (.is-fading-in); what was there from the start doesn't.
+   land-placeholder-pulse and land-fade-in are home.css's (exd-06), loaded with this extension */
+.homegrid .placeholder-bar {
   display: inline-block;
   vertical-align: middle;
   width: 120px;
@@ -736,81 +736,81 @@ html:not(.dark) :is(.tile, .cg a):hover {
   height: 0.75em;
   border-radius: 6px;
   background: var(--hover-strong);
-  animation: skp 1.1s ease-in-out infinite alternate;
+  animation: land-placeholder-pulse 1.1s ease-in-out infinite alternate;
 }
-.pick h2 .skl {
+.pick h2 .placeholder-bar {
   width: 190px;
 }
-.tile .skl {
+.tile .placeholder-bar {
   width: 52px;
   background: color-mix(in srgb, var(--fg) 9%, transparent);
 }
-.tile > span .skl {
+.tile > span .placeholder-bar {
   width: 64px;
 }
-.tiles.wide .tile .skl {
+.tiles.wide .tile .placeholder-bar {
   width: 120px;
 }
 @media (max-width: 860px) {
-  .tiles.wide.lean .tile .skl {
+  .tiles.wide.lean .tile .placeholder-bar {
     width: 52px;
   }
 }
-.tl .ts {
+.timeline .timeline__bars {
   display: flex;
   align-items: center;
   gap: 16px;
   height: 54px;
   padding: 0 14px;
 }
-.tl .ts .skl {
+.timeline .timeline__bars .placeholder-bar {
   width: 44px;
   height: 14px;
 }
-.tl .ts .skl + .skl {
+.timeline .timeline__bars .placeholder-bar + .placeholder-bar {
   width: min(150px, 30%);
   height: 11px;
 }
-.tl .ts .skl:last-child {
+.timeline .timeline__bars .placeholder-bar:last-child {
   width: 70px;
   margin-left: auto;
 }
-.chc .skl {
+.channel-card .placeholder-bar {
   background: rgba(255, 255, 255, 0.16);
 }
-.sv .skl {
+.channel-card__version .placeholder-bar {
   width: 110px;
 }
-.chc .br .skl {
+.channel-card .channel-card__branch .placeholder-bar {
   width: 200px;
 }
-.chk .skl {
+.last-check .placeholder-bar {
   width: 86px;
 }
-.ig.sk h3 .skl {
+.popular-index__group.is-placeholder h3 .placeholder-bar {
   width: 90px;
 }
-.il .ph {
+.popular-index__links .popular-index__placeholder {
   display: flex;
   align-items: center;
   height: 30px;
   padding: 0 8px;
 }
-.il .ph .skl {
+.popular-index__links .popular-index__placeholder .placeholder-bar {
   width: 70%;
 }
-.homegrid.fin :is(.in, a.tile, .tl details),
-.g-__set__ .homegrid.fin .ig:first-child:not(.sk) {
-  animation: rin 0.25s ease-out both;
+.homegrid.is-fading-in :is(.in, a.tile, .timeline details),
+.g-__set__ .homegrid.is-fading-in .popular-index__group:first-child:not(.is-placeholder) {
+  animation: land-fade-in 0.25s ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .homegrid .skl,
-  .homegrid.fin :is(.in, a.tile, .tl details, .ig) {
+  .homegrid .placeholder-bar,
+  .homegrid.is-fading-in :is(.in, a.tile, .timeline details, .popular-index__group) {
     animation: none;
   }
 }
 @media (max-width: 860px) {
-  .tl .ts {
+  .timeline .timeline__bars {
     gap: 12px;
     padding: 0 10px;
   }

@@ -28,7 +28,7 @@
   display: block;
 }
 /* the size column fits each row's own size (right-aligned, so the column still reads as one): a short size
-   leaves its room to the name (names.ts counts it) */
+   leaves its room to the name (vlist/state/names.ts counts it) */
 #list tr {
   position: relative;
   display: grid;

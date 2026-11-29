@@ -1,33 +1,25 @@
-// Landing blocks under the hero, drawn from the digest in digest.ts:
-//   home (/)          every game's recent updates and next patch estimates (./home/)
+// Landing blocks under the hero, drawn from the digest in state/digest.ts:
+//   home (/)          every game's recent updates and next patch estimates (components/home)
 //   the main game's   this season's patches as tiles and earlier seasons folded; beside them the
 //   root (/lol/)      channel cards, your pins and recent folders, an index of popular files
 //   another game's    the export folders as tiles; beside them the live card, your pins and
 //   root (/tft/, ...) recent folders, an index of popular files for that game
-// (./game/). What differs between games comes from their manifests (virtual:cd-games-land,
-// tooling/extensions/games.ts)
+// (components/landing, components/game-versions). What differs between games comes from their
+// manifests (virtual:cd-games-land, tooling/extensions/games.ts)
 import "./land.css";
+import "./home.css";
 import GAMES, { MAIN, OTHER } from "virtual:cd-games-land";
 import { render } from "preact";
 import type { Ctx } from "../../core/ext/api";
-import { type Digest, fetchDigest, KEY, read, TTL } from "./digest";
-import { fetchGame, type Game, gkey, readGame } from "./game/data";
-import { Picker } from "./game/picker";
-import { GamePop } from "./game/popular";
-import { GameSide, Side } from "./game/side";
-import { isFew, shape, shapeGuess, Versions } from "./game/versions";
-import { Home } from "./home";
-import { d } from "./util";
-
-function Land({ g, CD, wait, fin }: { g?: Digest; CD: CDGlobal; wait?: boolean; fin?: boolean }) {
-  if (CD.pt === "home") return <Home g={g} CD={CD} wait={wait} fin={fin} />;
-  return (
-    <div class={fin ? "homegrid root fin" : "homegrid root"}>
-      <Picker g={g} CD={CD} />
-      <Side g={g} CD={CD} />
-    </div>
-  );
-}
+import { GameSidebar } from "./components/game-sidebar";
+import { GameVersions } from "./components/game-versions";
+import { Home } from "./components/home";
+import { Landing } from "./components/landing";
+import { PopularSection } from "./components/popular-section";
+import { type Digest, fetchDigest, KEY, read, TTL } from "./state/digest";
+import { fetchGame, type Game, gkey, readGame } from "./state/game";
+import { d } from "./state/util";
+import { isFew, shape, shapeGuess } from "./state/version-shape";
 
 // the game tiles above: their versions while cd.ver has none yet
 function fill(g: Digest) {
@@ -47,7 +39,8 @@ export default async function mount({ CD }: Ctx) {
   // the root of a game other than the main one
   const gm = CD.gr;
   if (gm) {
-    // nothing cached: the landing with bars at once (A2-n7), what arrives fading in over them (.fin)
+    // nothing cached: the landing with bars at once (A2-n7), what arrives fading in over them
+    // (.is-fading-in)
     let fin = false;
     // a short left column: the popular folders go under it (isFew). Before a fetch, as the skeleton
     // draws it, so the arrival moves nothing
@@ -55,10 +48,12 @@ export default async function mount({ CD }: Ctx) {
       const s = x && shape(x);
       const few = isFew(s ? [s.tiles.length, s.by.size] : shapeGuess(CD, gm));
       render(
-        <div class={`homegrid root${few ? " few" : ""}${fin ? " fin" : ""}`}>
-          <Versions x={x} gm={gm} CD={CD} />
-          <GameSide x={x} gm={gm} CD={CD} few={few} />
-          {few && <GamePop x={x} gm={gm} CD={CD} cls="ga-c s2" />}
+        <div class={`homegrid root${few ? " few" : ""}${fin ? " is-fading-in" : ""}`}>
+          <GameVersions data={x} game={gm} CD={CD} />
+          <GameSidebar data={x} game={gm} CD={CD} few={few} />
+          {few && (
+            <PopularSection data={x} game={gm} CD={CD} class="homegrid__below homegrid__section" />
+          )}
         </div>,
         box,
       );
@@ -89,7 +84,7 @@ export default async function mount({ CD }: Ctx) {
   // arrives fades in over them
   let fin = false;
   const draw = (g: Digest, wait = false) => {
-    render(<Land g={g} CD={CD} wait={wait} fin={fin} />, box);
+    render(<Landing digest={g} CD={CD} wait={wait} fadeIn={fin} />, box);
     fill(g);
   };
   // a digest cached on a main game page has no home data: home fetches its own
@@ -98,7 +93,7 @@ export default async function mount({ CD }: Ctx) {
   if (ok) draw(g);
   else {
     fin = true;
-    render(onHome ? <Home CD={CD} /> : <Land CD={CD} fin />, box);
+    render(onHome ? <Home CD={CD} /> : <Landing CD={CD} fadeIn />, box);
   }
   if (ok && Date.now() - g.at < TTL) return;
   try {

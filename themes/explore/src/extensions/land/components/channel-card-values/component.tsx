@@ -1,0 +1,37 @@
+// A channel card's version, build and "updated" line. Each is a new element (its key) once it
+// arrives, so it fades in (.in)
+import type { FunctionComponent } from "preact";
+import { t } from "../../../../core/i18n";
+import { when } from "../../state/util";
+
+export interface Props {
+  CD: CDGlobal;
+  /** the version */
+  version?: string;
+  /** its build */
+  build?: string;
+  /** when the channel last changed */
+  updated?: number;
+  /** what stands in for a missing version */
+  none?: string;
+}
+
+export const ChannelCardValues: FunctionComponent<Props> = ({
+  CD,
+  version,
+  build,
+  updated,
+  none = "…",
+}) => (
+  <>
+    <span class="channel-card__version num in" key={version ? "v" : "e"}>
+      {version || none}
+      {build && <small>.{build}</small>}
+    </span>
+    <span class="sm in" key={updated ? "v" : "e"}>
+      {updated ? CD.f(t("land.updated"), { ago: when(updated, CD.lang) }) : ""}
+    </span>
+  </>
+);
+
+if (import.meta.env.MODE === "development") ChannelCardValues.displayName = "ChannelCardValues";

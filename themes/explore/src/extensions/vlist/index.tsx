@@ -1,12 +1,12 @@
-// Every listing: long file names fitted to the name column (names.ts). Over 3000 rows it is also
-// windowed (profile icons, summoner icons, ...): nginx has already sent every row; this reads them
-// once into arrays, empties the table body and keeps a small pool of <tr> elements positioned over a
-// body of the full height. The markup of each row
-// matches nginx's, so the listing CSS (icons, columns, density) applies unchanged.
+// Every listing: long file names fitted to the name column (state/names.ts). Over 3000 rows it is
+// also windowed (profile icons, summoner icons, ...): nginx has already sent every row; this reads
+// them once into arrays, empties the table body and keeps a small pool of <tr> elements positioned
+// over a body of the full height. The markup of each row matches nginx's, so the listing CSS
+// (icons, columns, density) applies unchanged.
 // Plain DOM on purpose: no framework is needed for a row pool.
 import type { Ctx } from "../../core/ext/api";
 import { onScroll, sy } from "../../core/scroll";
-import { cut, names } from "./names";
+import { cut, names } from "./state/names";
 
 export default function mount({ CD }: Ctx) {
   names();

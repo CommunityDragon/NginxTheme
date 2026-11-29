@@ -171,8 +171,8 @@ refetches. An LRU index in `pv:idx` caps them at 2 MB / 200 entries.
 - **Adding a language.** Drop `src/i18n/locales/<tag>.json` in (a BCP 47 tag: `pt-BR`, `zh-CN`,
   `zh-TW`, otherwise the bare language). Optionally add `src/extensions/{bin,cdn,docs}/i18n/<tag>.json`.
   The build emits its dictionaries, boot accepts it and Settings lists it. Add its endonym to
-  `NAMES` in `src/extensions/settings/index.tsx` (otherwise `Intl.DisplayNames` names it), and its
-  typography to `src/i18n/lang.css` if its script needs any.
+  `NAMES` in `src/extensions/settings/state/languages.ts` (otherwise `Intl.DisplayNames` names
+  it), and its typography to `src/i18n/lang.css` if its script needs any.
 - **Which language.** `cd.lang` (Settings) wins. Otherwise boot takes the first of
   `navigator.languages` that matches:
   - the full tag;

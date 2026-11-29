@@ -1,0 +1,32 @@
+// A row of radio buttons drawn as one control (the shared .seg2): theme, density.
+
+export interface Props<T extends string = string> {
+  /** the picked option's value */
+  value: T;
+  /** each option, as [value, label] */
+  options: [T, string][];
+  /** the group's accessible name */
+  label: string;
+  /** called with an option's value when it is picked */
+  onPick: (value: T) => void;
+}
+
+// a function, not a FunctionComponent const: the value type carries through to onPick
+export function SegmentedControl<T extends string>({ value, options, label, onPick }: Props<T>) {
+  return (
+    <div class="seg2" role="radiogroup" aria-label={label}>
+      {options.map(([k, l]) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={value === k}
+          class={value === k ? "on" : ""}
+          onClick={() => onPick(k)}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+}
+if (import.meta.env.MODE === "development") SegmentedControl.displayName = "SegmentedControl";

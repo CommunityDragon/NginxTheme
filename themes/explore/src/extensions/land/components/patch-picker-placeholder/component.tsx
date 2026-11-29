@@ -1,0 +1,46 @@
+// The main game's patches before a first digest: about this season's tiles and the earlier seasons
+import { MAIN } from "virtual:cd-games-land";
+import type { FunctionComponent } from "preact";
+import { t } from "../../../../core/i18n";
+import { season } from "../../state/placeholders";
+import { bars } from "../../state/util";
+import { PlaceholderBar } from "../placeholder-bar";
+import { SpriteIcon } from "../sprite-icon";
+import { TimelinePlaceholder } from "../timeline-placeholder";
+
+/** none */
+export type Props = Record<string, never>;
+
+export const PatchPickerPlaceholder: FunctionComponent<Props> = () => (
+  <section class="homegrid__main pick is-placeholder" aria-busy="true" aria-labelledby="pk">
+    <header>
+      <h2 id="pk">
+        <span>
+          <PlaceholderBar />
+        </span>
+      </h2>
+      <a class="pick__json" href={`/json/${MAIN}/`}>
+        <SpriteIcon name="json" class="i sm" />
+        JSON
+      </a>
+    </header>
+    <div class="tiles">
+      {bars(season(), (i) => (
+        <span class="tile" key={i}>
+          <b>
+            <PlaceholderBar />
+          </b>
+          <span>
+            <PlaceholderBar />
+          </span>
+        </span>
+      ))}
+    </div>
+    <h3>{t("land.earlier")}</h3>
+    {/* the seasons since 2017's (7.x), the first in League's root */}
+    <TimelinePlaceholder rows={new Date().getFullYear() - 2017} />
+  </section>
+);
+
+if (import.meta.env.MODE === "development")
+  PatchPickerPlaceholder.displayName = "PatchPickerPlaceholder";

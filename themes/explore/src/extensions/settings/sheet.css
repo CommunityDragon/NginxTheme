@@ -1,7 +1,8 @@
 /* settings sheet: ships with the settings extension's chunk, not on the critical path */
-/* it slides in when the extension adds .in (once frames flow after showModal) and out when it drops it;
-   the backdrop fades with it (index.tsx). In: a quick start that settles. Out: a gentle start, so its
-   first frames show, then away. Both layers are promoted up front, so starting a slide repaints nothing */
+/* it slides in when the extension adds .is-shown (once frames flow after showModal) and out when it
+   drops it; the backdrop fades with it (state/slide.ts). In: a quick start that settles. Out: a
+   gentle start, so its first frames show, then away. Both layers are promoted up front, so starting
+   a slide repaints nothing */
 #sheet {
   position: fixed;
   inset: 10px 10px 10px auto;
@@ -25,7 +26,7 @@
 #sheet:not([open]) {
   display: none;
 }
-#sheet.in {
+#sheet.is-shown {
   transform: none;
   transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -35,7 +36,7 @@
   transition: opacity 0.22s ease-in;
   will-change: opacity;
 }
-#sheet.in::backdrop {
+#sheet.is-shown::backdrop {
   opacity: 1;
   transition: opacity 0.3s ease-out;
 }
@@ -45,7 +46,7 @@
 #sheet:focus {
   outline: 0;
 }
-#sheet .shd {
+#sheet .settings-sheet__header {
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -57,12 +58,12 @@
   font-weight: 700;
   letter-spacing: -0.02em;
 }
-#sheet .shd p {
+#sheet .settings-sheet__header p {
   margin: 3px 0 0;
   color: var(--muted);
   font-size: 13px;
 }
-#sheet .shd .iconbtn {
+#sheet .settings-sheet__header .iconbtn {
   margin-left: auto;
 }
 #sbody {
@@ -71,7 +72,7 @@
   padding: 6px 24px 24px;
   scrollbar-width: thin;
 }
-.srow {
+.settings-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -79,11 +80,11 @@
   padding: 11px 0;
   box-shadow: inset 0 -1px 0 var(--hover);
 }
-.srow .sl {
+.settings-row .settings-row__label {
   font-weight: 550;
   font-size: 13.5px;
 }
-.srow .sd {
+.settings-row .settings-row__description {
   color: var(--muted);
   font-size: 12.5px;
   line-height: 1.4;
@@ -109,7 +110,7 @@
 .dark .seg2 button.on {
   background: var(--hover-strong);
 }
-.ssel {
+.language-select {
   height: 32px;
   padding: 0 10px;
   border-radius: 10px;
@@ -119,7 +120,7 @@
   font: inherit;
   font-size: 13px;
 }
-.sw {
+.toggle-switch {
   position: relative;
   width: 34px;
   height: 20px;
@@ -128,7 +129,7 @@
   flex: none;
   transition: background 0.15s;
 }
-.sw::after {
+.toggle-switch::after {
   content: "";
   position: absolute;
   top: 2px;
@@ -140,47 +141,47 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   transition: transform 0.15s;
 }
-.sw[aria-checked="true"] {
+.toggle-switch[aria-checked="true"] {
   background: var(--fg);
 }
-.sw[aria-checked="true"]::after {
+.toggle-switch[aria-checked="true"]::after {
   transform: translateX(14px);
 }
-.sfoot {
+.settings-sheet__footer {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
   margin-top: 26px;
 }
-.sfoot p {
+.settings-sheet__footer p {
   margin: 0;
   color: var(--muted);
   font-size: 12.5px;
   line-height: 1.5;
 }
 /* the extension switches: a section of their own under the sheet's own settings */
-.sext {
+.extension-switches {
   margin-top: 26px;
 }
-.sext h3 {
+.extension-switches h3 {
   margin: 0;
   font-size: 14.5px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-.sext > .sd {
+.extension-switches > .extension-switches__description {
   color: var(--muted);
   font-size: 12.5px;
   line-height: 1.4;
   margin: 3px 0 4px;
 }
-.sext h4 {
+.extension-switches h4 {
   margin: 20px 0 0;
   font-size: 13.5px;
   font-weight: 650;
 }
-.snext {
+.extension-switches__next {
   position: sticky;
   bottom: 0;
   display: flex;
@@ -193,15 +194,16 @@
   box-shadow: var(--edge);
   font-size: 12.5px;
 }
-.snext span {
+.extension-switches__next span {
   flex: 1;
 }
 /* the whole row of a switch is its label */
-.sw-row {
+.settings-row--switch {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* phones: a bottom sheet with a grabber, clear of the home indicator, with controls a thumb can hit */
+/* phones: a bottom sheet with a grabber, clear of the home indicator, with controls a thumb can
+   hit */
 @media (max-width: 640px) {
   /* its shadow falls upward only: the big drop shadow sat off screen and made every frame dearer */
   #sheet {
@@ -219,8 +221,8 @@
       0 -10px 32px -14px rgba(0, 0, 0, 0.7),
       var(--edge);
   }
-  /* the grabber is drawn on the sheet but dragged by the header under it (index.tsx), which takes
-     the whole gesture (no scroll, no text selection) */
+  /* the grabber is drawn on the sheet but dragged by the header under it (state/drag.ts), which
+     takes the whole gesture (no scroll, no text selection) */
   #sheet::before {
     content: "";
     position: absolute;
@@ -233,13 +235,13 @@
     background: var(--hover-strong);
     pointer-events: none;
   }
-  #sheet .shd {
+  #sheet .settings-sheet__header {
     padding: 22px 12px 8px 20px;
     touch-action: none;
     -webkit-user-select: none;
     user-select: none;
   }
-  #sheet .shd .iconbtn {
+  #sheet .settings-sheet__header .iconbtn {
     width: 44px;
     height: 44px;
     margin: -8px -4px 0 auto;
@@ -248,7 +250,7 @@
   #sbody {
     padding: 4px 20px calc(20px + env(safe-area-inset-bottom));
   }
-  .srow {
+  .settings-row {
     min-height: 56px;
     padding: 8px 0;
   }
@@ -257,44 +259,44 @@
     padding: 0 12px;
     font-size: 13px;
   }
-  .ssel {
+  .language-select {
     height: 40px;
     font-size: 16px;
   }
-  .sw {
+  .toggle-switch {
     width: 44px;
     height: 26px;
   }
-  .sw::after {
+  .toggle-switch::after {
     width: 22px;
     height: 22px;
   }
-  .sw[aria-checked="true"]::after {
+  .toggle-switch[aria-checked="true"]::after {
     transform: translateX(18px);
   }
-  .sfoot .btn {
+  .settings-sheet__footer .btn {
     min-height: 44px;
   }
 }
-/* the narrowest phones: beside its label the theme toggle ran past the sheet and over the label ("Тема",
-   "Θέμα" at 280), "Row density" ran under the density toggle, and the language note was squeezed to a
-   word a line beside the picker; so each row stacks its control under the label, full width, the toggle's
-   options sharing it. The switch rows keep their switch at the end */
+/* the narrowest phones: beside its label the theme toggle ran past the sheet and over the label
+   ("Тема", "Θέμα" at 280), "Row density" ran under the density toggle, and the language note was
+   squeezed to a word a line beside the picker; so each row stacks its control under the label, full
+   width, the toggle's options sharing it. The switch rows keep their switch at the end */
 @media (max-width: 359px) {
-  .srow:not(.sw-row) {
+  .settings-row:not(.settings-row--switch) {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding: 10px 0;
   }
-  #sheet .srow .seg2 {
+  #sheet .settings-row .seg2 {
     display: flex;
   }
-  #sheet .srow .seg2 button {
+  #sheet .settings-row .seg2 button {
     flex: 1 1 auto;
     min-width: 0;
     padding: 0 6px;
   }
-  .srow .ssel {
+  .settings-row .language-select {
     width: 100%;
   }
 }
@@ -311,9 +313,10 @@
     inset: -4px -1px;
   }
 }
-/* iPhone Safari 26 (html.edge): the backdrop covers the screen, not the strip behind the status bar,
-   which the nav reaches up into (main.css). The nav's top --over takes the backdrop's dim, with its
-   timing, while the sheet is in; at rest nothing is drawn there (the nav itself stays blur only) */
+/* iPhone Safari 26 (html.edge): the backdrop covers the screen, not the strip behind the status
+   bar, which the nav reaches up into (main.css). The nav's top --over takes the backdrop's dim, with
+   its timing, while the sheet is in; at rest nothing is drawn there (the nav itself stays blur
+   only) */
 html.edge #nav::after {
   content: "";
   position: absolute;
@@ -327,11 +330,11 @@ html.edge #nav::after {
 html.edge.dark #nav::after {
   background: rgba(0, 0, 0, 0.45);
 }
-html.edge:has(#sheet.in) #nav::after {
+html.edge:has(#sheet.is-shown) #nav::after {
   opacity: 1;
   transition: opacity 0.3s ease-out;
 }
-/* reduced motion: the sheet comes and goes at once (index.tsx), and so does its dim */
+/* reduced motion: the sheet comes and goes at once (state/slide.ts), and so does its dim */
 @media (prefers-reduced-motion: reduce) {
   #sheet::backdrop,
   html.edge #nav::after {
