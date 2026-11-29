@@ -1,10 +1,10 @@
 // The planner's data: /<patch>/cdragon/tft/<locale>.json, fetched and trimmed once in a worker
-// (worker.ts), then cached in IndexedDB per patch + locale with its Last-Modified. A numbered patch
-// never changes; latest / pbe are checked with a HEAD request.
+// (workers/tftplan/worker.ts), then cached in IndexedDB per patch + locale with its Last-Modified.
+// A numbered patch never changes; latest / pbe are checked with a HEAD request.
 import { idbGet, idbSet } from "../../../core/store";
 import { P } from "../../../lib/game-data";
 import { HttpErr } from "../../../lib/localized";
-import type { Msg, TD } from "./worker";
+import type { Msg, TD } from "../../../workers/tftplan/protocol";
 
 const SIX_H = 6 * 36e5;
 
@@ -20,7 +20,7 @@ export interface Cached {
 
 const viaWorker = (u: string) =>
   new Promise<Cached>((res, rej) => {
-    const w = new Worker(new URL("./worker.ts", import.meta.url), {
+    const w = new Worker(new URL("../../../workers/tftplan/worker.ts", import.meta.url), {
       type: "module",
     });
     w.onmessage = (e: MessageEvent<Msg>) => {

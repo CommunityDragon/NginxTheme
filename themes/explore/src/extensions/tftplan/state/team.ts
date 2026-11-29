@@ -1,6 +1,6 @@
 // The team: up to MAX unit keys, kept in the hash (#team=Ornn.Xayah: apiName without its TFT18_ /
 // DA_18_ prefix), and the traits it turns on.
-import type { TD, Unit } from "./worker";
+import type { TD, Unit } from "../../../workers/tftplan/protocol";
 
 /** slots on the board */
 export const MAX = 10;

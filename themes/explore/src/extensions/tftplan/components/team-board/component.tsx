@@ -1,7 +1,7 @@
 // The board: MAX slots, the team's units in order and the rest empty.
 import type { FunctionComponent } from "preact";
+import type { Unit } from "../../../../workers/tftplan/protocol";
 import { MAX } from "../../state/team";
-import type { Unit } from "../../state/worker";
 import { UnitTile } from "../unit-tile";
 
 export interface Props {

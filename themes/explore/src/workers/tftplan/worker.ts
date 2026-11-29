@@ -1,14 +1,6 @@
 // TFT planner worker: downloads cdragon/tft/<locale>.json (tens of MB), parses it off the main
 // thread and posts back only what the planner draws: the newest set's units and traits.
-export type Unit = [key: string, name: string, cost: number, traits: string[], icon: string];
-/** trait name -> [icon, breakpoints (minUnits), style per breakpoint] */
-type Traits = Record<string, [string, number[], number[]]>;
-export interface TD {
-  set: string;
-  u: Unit[];
-  t: Traits;
-}
-export type Msg = { lm: string; d: TD } | { err: number };
+import type { Msg, TD, Traits, Unit } from "./protocol.ts";
 
 interface Raw {
   sets: Record<

@@ -14,13 +14,18 @@ there.
 
 ```
 src/extensions/<id>/
-  manifest.ts   data: when to activate, what it contributes
-  index.tsx     the code, a lazy chunk (index.ts without JSX)
-  *.css         optional; imported by index, so it ships with the chunk
-  i18n/<tag>.json   optional, for extensions with a lot of text (see Strings)
+  manifest.ts         data: when to activate, what it contributes
+  index.tsx           the code, a lazy chunk (index.ts without JSX)
+  *.css               optional; imported by index, so it ships with the chunk
+  components/<name>/  optional; its own components, component.tsx + index.ts each
+  state/<name>.ts     optional; its logic: state, parsing, fetching, signals
+  i18n/<tag>.json     optional, for extensions with a lot of text (see Strings)
 ```
 
 - **The id is the folder name**: `a-z`, `0-9` and `-`.
+- **It stands alone.** It may import `src/components/`, `src/lib/`, `src/core/`, `src/styles/` and
+  `src/workers/`, never another extension; `npm run lint` checks it
+  ([layers](../../ARCHITECTURE.md#layers)).
 - **The manifest is data.** It is `export default {...} satisfies Manifest`, with only `import type`
   imports. The build evaluates it, checks it, and compiles its conditions into core, so none of its
   code ships. The build stops on an unknown field or a broken rule, naming the file.

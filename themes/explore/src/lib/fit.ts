@@ -1,12 +1,11 @@
-// Desktop: the sticky cards (aside#side, aside#details; main.css, top 76px) stay below the nav at the
-// foot of the page. A sticky box cannot leave its grid row, so once the footer comes up a card taller
-// than the room left above the row's end is pushed up under the nav; this shortens it to that room
-// instead (it scrolls inside, as it does when taller than the screen). Only while the listing is the
-// row's tallest item: a card that is itself the tallest sets the row, and shortening it would shorten
-// the page under the reader, so that one just scrolls with the page as before. Started by the details
-// extension (folder pages) and the side extension (every folder page and view on a wide screen), whichever
-// comes first.
-import { onScroll } from "../core/scroll";
+// Desktop: the sticky cards (aside#side, aside#details; main.css, top 76px) stay below the nav at
+// the foot of the page. A sticky box cannot leave its grid row, so once the footer comes up a card
+// taller than the room left above the row's end is pushed up under the nav; this shortens it to
+// that room instead (it scrolls inside, as it does when taller than the screen). Only while the
+// listing is the row's tallest item: a card that is itself the tallest sets the row, and shortening
+// it would shorten the page under the reader, so that one just scrolls with the page as before.
+// Started by the details extension (folder pages) and the side extension (every folder page and
+// view on a wide screen), whichever comes first.
 
 const d = document;
 let armed = false;
@@ -38,7 +37,8 @@ export function fit() {
       }
     }
   };
-  onScroll(run);
+  // core/scroll onScroll(), inlined: lib never imports core
+  addEventListener("scroll", run, { passive: true });
   addEventListener("resize", run);
   d.addEventListener("cd:sel", run);
   const ro = new ResizeObserver(run);

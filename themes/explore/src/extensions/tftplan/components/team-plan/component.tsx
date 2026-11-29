@@ -3,8 +3,8 @@
 import type { FunctionComponent } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { t } from "../../../../core/i18n";
+import type { TD } from "../../../../workers/tftplan/protocol";
 import { MAX, readTeam, teamTraits } from "../../state/team";
-import type { TD } from "../../state/worker";
 import { TeamBoard } from "../team-board";
 import { TeamCount } from "../team-count";
 import { TraitRow } from "../trait-row";

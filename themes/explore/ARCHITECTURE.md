@@ -73,22 +73,50 @@ The listing CSS styles nginx's own `<table id=list>`:
 
 ## 2. Source layout
 
-| Path                   | What it holds                                                                                                                                                  |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`           | the pages: the layout, the listing, home and the 404 (§1)                                                                                                      |
-| `src/parts/`           | what the pages include: the SVG sprite, the 404's notice                                                                                                       |
-| `src/boot/`            | the inline boot script; `i18n.ts` is the body of each language's dictionary script                                                                             |
-| `src/core/`            | core's modules; `route.ts` (views), `i18n.ts` (`t`, `tn`, `num` for extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk) |
-| `src/core/ext/`        | the extension host (in core), the runtime chunk, the conditions and the API types                                                                              |
-| `src/extensions/<id>/` | one folder per extension ([guide](src/extensions/README.md)); a game is a folder of `../../shared/games/`                                                      |
-| `src/styles/`          | the core stylesheet and its partials                                                                                                                           |
-| `src/lib/`             | code several extensions share: `rows.ts` (the listing as data), `fit.ts` (sticky cards), `html.ts`, `lists.ts`, `search/` (the search engine)                  |
-| `src/components/`      | components two or more extensions use, a folder each (`icon`, `json-block`, `view-frame`, ...)                                                                 |
-| `src/workers/search/`  | the search worker                                                                                                                                              |
-| `src/i18n/`            | `locales/<tag>.json` and the per-language typography (`lang.css`)                                                                                              |
-| `tooling/plugin/`      | the Vite plugin: `index.ts` composes `shell`, `boot`, `i18n`, `assets`, `virtual`, `css` and `common`                                                          |
-| `tooling/extensions/`  | the extension tables (`manifests.ts`) and the game tables (`games.ts`), from the manifests and the games                                                       |
-| `tooling/`             | besides those: `dev.ts` (dev server), `size.ts` (size report), `i18n-check.ts` (translation check), `tiles.sh` (home tiles)                                    |
+| Path                   | What it holds                                                                                                                                                     |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`           | the pages: the layout, the listing, home and the 404 (§1)                                                                                                         |
+| `src/parts/`           | what the pages include: the SVG sprite, the 404's notice                                                                                                          |
+| `src/boot/`            | the inline boot script; `i18n.ts` is the body of each language's dictionary script                                                                                |
+| `src/core/`            | core's modules; `route.ts` (views), `i18n.ts` (`t`, `tn`, `num` for extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk)    |
+| `src/core/ext/`        | the extension host (in core), the runtime chunk, the conditions and the API types                                                                                 |
+| `src/extensions/<id>/` | one folder per extension ([guide](src/extensions/README.md)); a game is a folder of `../../shared/games/`                                                         |
+| `src/styles/`          | the core stylesheet and its partials                                                                                                                              |
+| `src/lib/`             | helpers with no UI state several extensions share: `rows.ts` (the listing as data), `fit.ts` (sticky cards), `html.ts`, `lists.ts`, `search/` (the search engine) |
+| `src/components/`      | components two or more extensions use, a folder each (`icon`, `json-block`, `view-frame`, ...)                                                                    |
+| `src/workers/`         | the workers, a folder each (`search`, `tftplan`), with the messages they take and send in `protocol.ts`                                                           |
+| `src/i18n/`            | `locales/<tag>.json` and the per-language typography (`lang.css`)                                                                                                 |
+| `tooling/plugin/`      | the Vite plugin: `index.ts` composes `shell`, `boot`, `i18n`, `assets`, `virtual`, `css` and `common`                                                             |
+| `tooling/extensions/`  | the extension tables (`manifests.ts`) and the game tables (`games.ts`), from the manifests and the games                                                          |
+| `tooling/`             | besides those: `dev.ts` (dev server), `size.ts` (size report), `i18n-check.ts` (translation check), `imports.ts` (the layer rules), `tiles.sh` (home tiles)       |
+
+### Layers
+
+Each layer imports only the ones after it; `npm run lint` checks it (`tooling/imports.ts`).
+
+- `src/extensions/<id>/` may import components, lib, core, styles, workers and i18n; never another
+  extension.
+- `src/components/<name>/` may import lib, core and other components; never an extension.
+- `src/core/` never imports components or extensions.
+- `src/lib/` imports only lib and packages, `src/workers/` only workers, lib and packages; both may
+  `import type` from anywhere (core imports lib, so a value import from core would be a cycle).
+- An `index.ts` is an extension's entry or a component folder's exports; no folder re-exports a
+  namespace.
+
+A component is a kebab-case folder: `component.tsx` holds the one component, a
+`FunctionComponent<Props>` with a documented local `Props`, and `index.ts` exports it
+(`export { Name }`, `export type { Props as NameProps }`). Dev builds name it for Preact DevTools
+with `if (import.meta.env.MODE === "development") Name.displayName = "Name";` (`npm run dev` builds
+with NODE_ENV=production, so `import.meta.env.DEV` is false there; a production build drops the
+line). An extension's own components go in `<id>/components/<name>/` and its logic (state,
+parsing, fetching, signals) in `<id>/state/<name>.ts`; a component moves to `src/components/` once
+a second extension uses it.
+
+CSS stays one sheet per extension, imported by its `index.tsx`; the sheets several extensions share
+are in `src/styles/` (`tool-views.css`, `game-views.css`) and come first. An extension's own classes
+are BEM: `block__element`, `block--modifier`, and `is-<state>` for a state set at run time. The
+shell's classes, every class on `<html>` and the shared utilities (`btn`, `iconbtn`, `tabs`, ...)
+keep their names.
 
 ## 3. localStorage and IndexedDB
 

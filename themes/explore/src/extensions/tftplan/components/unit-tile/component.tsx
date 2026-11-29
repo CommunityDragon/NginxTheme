@@ -4,8 +4,8 @@ import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../../core/i18n";
 import { gameUrl } from "../../../../lib/game-data";
 import { shy, wide } from "../../../../lib/view-tile-names";
+import type { Unit } from "../../../../workers/tftplan/protocol";
 import { COST } from "../../state/colors";
-import type { Unit } from "../../state/worker";
 
 // a unit's traits as a list in the UI language ("A, B, C" / "A、B、C"), the formatter made once
 let lf: Intl.ListFormat | undefined;

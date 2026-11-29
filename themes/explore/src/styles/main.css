@@ -1,9 +1,11 @@
 /*
-  CommunityDragon RAW, v5 theme. Ported from cdragon-raw-redesign/v5/template.html; class names
-  are the mock's, so blocks from the mock (including its "mobile:*" blocks) port with few edits.
+  CommunityDragon explore, the core stylesheet. Ported from cdragon-raw-redesign/v5/template.html;
+  class names are the mock's, so blocks from the mock (including its "mobile:*" blocks) port with
+  few edits.
 
-  The page is static HTML (nginx-before + fancyindex + nginx-after), so the mock's :has() checks on
-  rendered page parts become <html> classes that the inline boot script sets before first paint:
+  A listing is static HTML (nginx-before.html + fancyindex + nginx-after.html, both cut from
+  src/pages/_listing.html), so the mock's :has() checks on rendered page parts become <html>
+  classes that the inline boot script sets before first paint:
 
     mock                                     here
     #main:has(.gamerow)                      .pt-home              (/)

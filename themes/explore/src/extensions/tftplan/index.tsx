@@ -1,9 +1,9 @@
 // TFT team planner (?view=tftplan, and the cdragon/tft/ folder): the newest set's units with a cost
 // filter, a 10-slot board and the traits the team turns on, with their breakpoints and tiers.
-// Data: /<patch>/cdragon/tft/<locale>.json, fetched and trimmed once in a worker (state/worker.ts),
-// then cached in IndexedDB per patch + locale with its Last-Modified. A numbered patch never
-// changes; latest / pbe are checked with a HEAD request. The team lives in the hash: #team=Ornn.Xayah
-// (apiName without its TFT18_ / DA_18_ prefix)
+// Data: /<patch>/cdragon/tft/<locale>.json, fetched and trimmed once in a worker
+// (workers/tftplan/), then cached in IndexedDB per patch + locale with its Last-Modified. A
+// numbered patch never changes; latest / pbe are checked with a HEAD request. The team lives in the
+// hash: #team=Ornn.Xayah (apiName without its TFT18_ / DA_18_ prefix)
 import { render } from "preact";
 import type { Ctx } from "../../core/ext/api";
 import { words } from "../../core/view-words";

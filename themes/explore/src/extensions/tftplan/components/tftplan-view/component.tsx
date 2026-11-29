@@ -8,8 +8,8 @@ import { ViewLoading } from "../../../../components/view-loading";
 import { t } from "../../../../core/i18n";
 import { P } from "../../../../lib/game-data";
 import { HttpErr, langOf, riot } from "../../../../lib/localized";
+import type { TD } from "../../../../workers/tftplan/protocol";
 import { type Cached, load } from "../../state/data";
-import type { TD } from "../../state/worker";
 import { CostTabs } from "../cost-tabs";
 import { TeamPlan } from "../team-plan";
 
