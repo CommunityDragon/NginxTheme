@@ -1,5 +1,6 @@
 // Details panel (aside#details) for plain folder pages: "This folder" when nothing is selected, a
-// file's preview, links and facts when one is. Plain DOM + small HTML strings: no framework needed.
+// file's preview, links and facts when one is. The bar and body are Preact markup; selection, keys
+// and the phone sheet are plain DOM.
 //
 // Selection: a plain left click on a file in the list or grid selects it (folders navigate; any
 // modifier or middle click keeps normal link behaviour). It lives in the URL hash (#f=<name>), so
@@ -11,11 +12,11 @@
 //   - #details #dw: an empty slot above the panel body for page widgets; this extension never touches it
 //   - `cd:pins` on document after the pin button changed localStorage cd.pins (pins extension)
 
+import { Fragment, type JSX, render } from "preact";
 import type { Ctx } from "../../core/ext/api";
 import { t, tn } from "../../core/i18n";
 import { onScroll, scroller, sy } from "../../core/scroll";
-import "./details.css";
-import { fit } from "./fit";
+import { fit } from "../../lib/fit";
 import {
   bytes,
   kind,
@@ -26,23 +27,32 @@ import {
   shown,
   size,
   ts,
-} from "./rows";
+} from "../../lib/rows";
+import "./details.css";
 
 const d = document;
 const h = d.documentElement;
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const svg = (inner: string, sm = true) =>
-  `<svg class="i${sm ? " sm" : ""}" viewBox="0 0 24 24" aria-hidden=true>${inner}</svg>`;
-const use = (id: string, sm = true) =>
-  `<svg class="i${sm ? " sm" : ""}" aria-hidden=true><use href="#i-${id}"/></svg>`;
+const svg = (inner: JSX.Element, sm = true) => (
+  <svg class={sm ? "i sm" : "i"} viewBox="0 0 24 24" aria-hidden="true">
+    {inner}
+  </svg>
+);
+const use = (id: string, sm = true) => (
+  <svg class={sm ? "i sm" : "i"} aria-hidden="true">
+    <use href={`#i-${id}`} />
+  </svg>
+);
 const STAR = svg(
-  '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+  <path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" />,
 );
 const COPY = svg(
-  '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  <>
+    <rect x="8" y="8" width="14" height="14" rx="2" />
+    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+  </>,
 );
 const DL = svg(
-  '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />,
 );
 const CDN = "https://cdn.communitydragon.org/";
 
@@ -123,8 +133,17 @@ export default async function mount(ctx: Ctx) {
       return [];
     }
   };
-  const pinBtn = (p: string) =>
-    `<button class="iconbtn pin${pins().includes(p) ? " on" : ""}" data-pin="${esc(p)}" aria-label="${esc(t("details.pin"))}" title="${esc(t("details.pin"))}">${STAR}</button>`;
+  const pinBtn = (p: string) => (
+    <button
+      type="button"
+      class={pins().includes(p) ? "iconbtn pin on" : "iconbtn pin"}
+      data-pin={p}
+      aria-label={t("details.pin")}
+      title={t("details.pin")}
+    >
+      {STAR}
+    </button>
+  );
 
   // ---- shared blocks ---------------------------------------------------------------------------------
   const ver = (() => {
@@ -139,10 +158,26 @@ export default async function mount(ctx: Ctx) {
     }
   })();
   // a URL in a one-line box: cut on the left (CSS), so the file name at the end stays readable
-  const urlText = (u: string, keepHost = false) =>
-    `<span class=u title="${esc(u)}"><bdi>${esc(keepHost ? u.replace(/^https?:\/\//, "") : u.replace(/^https?:\/\/[^/]+/, ""))}</bdi></span>`;
-  const copyBtn = (u: string, label: string) =>
-    `<button class=iconbtn data-cp="${esc(u)}" aria-label="${esc(label)}" title="${esc(label)}">${COPY}</button>`;
+  const urlText = (u: string, keepHost = false) => (
+    <span class="u" title={u}>
+      <bdi>
+        {keepHost
+          ? u.replace(/^https?:\/\//, "")
+          : u.replace(/^https?:\/\/[^/]+/, "")}
+      </bdi>
+    </span>
+  );
+  const copyBtn = (u: string, label: string) => (
+    <button
+      type="button"
+      class="iconbtn"
+      data-cp={u}
+      aria-label={label}
+      title={label}
+    >
+      {COPY}
+    </button>
+  );
   const linkBlock = (u: string) => {
     // latest/pbe (or val/latest) links can be pinned to the version they are on now
     const pin = ver && /^(\w+\/)?(latest|pbe)$/.test(route.patch);
@@ -153,18 +188,54 @@ export default async function mount(ctx: Ctx) {
             `/${route.patch.replace(/[^/]+$/, ver)}/`,
           )
         : u;
-    return `<h4>${esc(t("details.link"))}</h4>${
-      pin
-        ? `<div class=tabs role=group><button data-tab=latest class="${tab !== "patch" ? "on" : ""}">${esc(t("details.latest"))}</button><button data-tab=patch class="${tab === "patch" ? "on" : ""}">${esc(t("details.patch", { v: ver }))}</button></div>`
-        : ""
-    }<div class=urlbox>${urlText(link)}${copyBtn(link, t("list.copy"))}</div>${
-      pin
-        ? `<p class=hint>${esc(t(tab === "patch" ? "details.patchHint" : "details.latestHint"))}</p>`
-        : ""
-    }`;
+    return (
+      <>
+        <h4>{t("details.link")}</h4>
+        {pin ? (
+          <div class="tabs" role="group">
+            <button
+              type="button"
+              data-tab="latest"
+              class={tab !== "patch" ? "on" : ""}
+            >
+              {t("details.latest")}
+            </button>
+            <button
+              type="button"
+              data-tab="patch"
+              class={tab === "patch" ? "on" : ""}
+            >
+              {t("details.patch", { v: ver })}
+            </button>
+          </div>
+        ) : null}
+        <div class="urlbox">
+          {urlText(link)}
+          {copyBtn(link, t("list.copy"))}
+        </div>
+        {pin ? (
+          <p class="hint">
+            {t(tab === "patch" ? "details.patchHint" : "details.latestHint")}
+          </p>
+        ) : null}
+      </>
+    );
   };
-  const head = (title: string, extra: string) =>
-    `<span class=t>${esc(title)}</span>${extra}<button class=iconbtn data-x aria-label="${esc(t("details.close"))}" title="${esc(t("details.close"))}">${use("x", false)}</button>`;
+  const head = (title: string, extra: JSX.Element) => (
+    <>
+      <span class="t">{title}</span>
+      {extra}
+      <button
+        type="button"
+        class="iconbtn"
+        data-x=""
+        aria-label={t("details.close")}
+        title={t("details.close")}
+      >
+        {use("x", false)}
+      </button>
+    </>
+  );
   // CD.dt inside a sentence ("Updated {t}."): relative times ("Vor 9 Stunden") lowercased, dates
   // ("Jan 12") kept; a date that already ends in a period ("19. Nov.") ends the sentence with it
   const when = (k: string, d: string) => {
@@ -174,14 +245,22 @@ export default async function mount(ctx: Ctx) {
     return t(k, { t: s }).replace(/\.\.$/, ".");
   };
 
-  el.innerHTML =
-    "<div class=dbar></div><div class=dbody><div id=dw></div><div class=dmain></div></div>";
+  render(
+    <>
+      <div class="dbar" />
+      <div class="dbody">
+        <div id="dw" />
+        <div class="dmain" />
+      </div>
+    </>,
+    el,
+  );
   el.hidden = false;
   const bar = el.firstElementChild as HTMLElement;
   const main = el.querySelector(".dmain") as HTMLElement;
 
   // ---- "This folder" -----------------------------------------------------------------------------------
-  function folder() {
+  function folder(): [JSX.Element, JSX.Element] {
     const name = CD.seg[CD.seg.length - 1] || "/";
     let dirs = 0;
     let tot = 0;
@@ -216,8 +295,23 @@ export default async function mount(ctx: Ctx) {
       const u = when("details.updated", newest).replace(/ /g, "\u00a0");
       sub = sub ? t("details.sentences", { a: sub, b: u }) : u;
     }
-    bar.innerHTML = head(t("details.folder"), pinBtn(base));
-    main.innerHTML = `<h3>${esc(name)}/</h3><div class="sub num">${esc(sub)}</div><div class=dacts><button class=btn data-cp="${esc(location.origin + base)}">${COPY}${esc(t("list.copy"))}</button></div>${linkBlock(location.origin + base)}<p class=hint style="margin-top:22px">${esc(t("details.hint"))}</p>`;
+    return [
+      head(t("details.folder"), pinBtn(base)),
+      <>
+        <h3>{`${name}/`}</h3>
+        <div class="sub num">{sub}</div>
+        <div class="dacts">
+          <button type="button" class="btn" data-cp={location.origin + base}>
+            {COPY}
+            {t("list.copy")}
+          </button>
+        </div>
+        {linkBlock(location.origin + base)}
+        <p class="hint" style="margin-top:22px">
+          {t("details.hint")}
+        </p>
+      </>,
+    ];
   }
 
   // ---- one file ------------------------------------------------------------------------------------------
@@ -230,77 +324,171 @@ export default async function mount(ctx: Ctx) {
     return x ? t("details.typed", { x }) : t("details.file");
   };
   let token = 0;
-  function file(r: Row) {
+  // the loaded preview of a text file (or its .bin's JSON), once it is in
+  let pvx: JSX.Element | null = null;
+  const binJsonOf = (r: Row) =>
+    kind(r.n) === "bin" ? all.find((x) => x.n === `${r.n}.json`) : undefined;
+  function file(r: Row): [JSX.Element, JSX.Element] {
     const url = abs(r.h);
     const k = kind(r.n);
-    const binJson =
-      k === "bin" ? all.find((x) => x.n === `${r.n}.json`) : undefined;
+    const binJson = binJsonOf(r);
     const act = action(r.n);
     const cdn = cdnFor(route.patch, route.prefix + r.n);
     const pv =
-      k === "image"
-        ? `<img src="${esc(url)}" alt="" decoding=async>`
-        : k === "audio"
-          ? `<audio controls preload=none src="${esc(url)}"></audio>`
-          : k === "video"
-            ? `<video controls preload=metadata src="${esc(url)}"></video>`
-            : k === "text" || binJson
-              ? "<pre class=ld></pre>"
-              : `<div class=box>${esc(t("details.nopv"))}</div>`;
-    bar.innerHTML = head(
-      t("details.file"),
-      `${pinBtn(base + r.h)}<a class=iconbtn href="${esc(url)}" target=_blank rel=noopener aria-label="${esc(t("details.open"))}" title="${esc(t("details.open"))}">${use("ext")}</a>`,
-    );
+      k === "image" ? (
+        <img alt="" decoding="async" src={url} />
+      ) : k === "audio" ? (
+        // biome-ignore lint/a11y/useMediaCaption: a preview of a game file, which has no captions
+        <audio controls preload="none" src={url} />
+      ) : k === "video" ? (
+        // biome-ignore lint/a11y/useMediaCaption: as above
+        <video controls preload="metadata" src={url} />
+      ) : k === "text" || binJson ? (
+        pvx || <pre class="ld" />
+      ) : (
+        <div class="box">{t("details.nopv")}</div>
+      );
     // the name may break before each dot, never inside the extension
-    const nm = esc(r.n).replace(/\./g, "<wbr>.");
-    main.innerHTML = `<div class="pv${k === "image" && /icons/i.test(route.prefix) ? " icon" : ""}">${pv}</div><h3>${nm}</h3><div class="sub num">${esc(
-      t("details.sentences", {
-        a: t("details.fileSum", { type: typeOf(r.n, k), size: CD.sz(r.s) }),
-        b: when("details.modified", r.d),
-      }),
-    )}</div><div class=dacts>${
-      act
-        ? `<a class="btn primary" href="${esc(act.href)}">${use(act.icon)}${esc(ctx.t(act.label, act.en))}</a><a class=btn href="${esc(url)}" download>${DL}${esc(t("details.download"))}</a>`
-        : `<a class="btn primary" href="${esc(url)}" download>${DL}${esc(t("details.download"))}</a><button class=btn data-cp="${esc(url)}">${COPY}${esc(t("list.copy"))}</button>`
-    }</div>${
-      cdn
-        ? `<h4>${esc(t("details.cdn"))}</h4><div class=alsocdn>${use("globe")}${urlText(cdn, true)}${copyBtn(cdn, t("list.copy"))}</div>`
-        : ""
-    }${linkBlock(url)}<h4>${esc(t("details.details"))}</h4><dl class="kv num"><dt>${esc(t("fileExplorer.size"))}</dt><dd>${esc(CD.sz(r.s))}</dd><dt>${esc(t("fileExplorer.modified"))}</dt><dd>${esc(CD.dt(r.d, 1))}</dd></dl>`;
-    const pre = main.querySelector<HTMLElement>("pre.ld");
-    if (!pre) return;
+    const nm = r.n
+      .split(".")
+      .flatMap((x, i) => (i ? [<wbr />, `.${x}`] : x ? [x] : []));
+    return [
+      head(
+        t("details.file"),
+        <>
+          {pinBtn(base + r.h)}
+          <a
+            class="iconbtn"
+            href={url}
+            target="_blank"
+            rel="noopener"
+            aria-label={t("details.open")}
+            title={t("details.open")}
+          >
+            {use("ext")}
+          </a>
+        </>,
+      ),
+      <>
+        <div
+          class={
+            k === "image" && /icons/i.test(route.prefix) ? "pv icon" : "pv"
+          }
+        >
+          {pv}
+        </div>
+        <h3>{nm}</h3>
+        <div class="sub num">
+          {t("details.sentences", {
+            a: t("details.fileSum", { type: typeOf(r.n, k), size: CD.sz(r.s) }),
+            b: when("details.modified", r.d),
+          })}
+        </div>
+        <div class="dacts">
+          {act ? (
+            <>
+              <a class="btn primary" href={act.href}>
+                {use(act.icon)}
+                {ctx.t(act.label, act.en)}
+              </a>
+              <a class="btn" href={url} download="">
+                {DL}
+                {t("details.download")}
+              </a>
+            </>
+          ) : (
+            <>
+              <a class="btn primary" href={url} download="">
+                {DL}
+                {t("details.download")}
+              </a>
+              <button type="button" class="btn" data-cp={url}>
+                {COPY}
+                {t("list.copy")}
+              </button>
+            </>
+          )}
+        </div>
+        {cdn ? (
+          <>
+            <h4>{t("details.cdn")}</h4>
+            <div class="alsocdn">
+              {use("globe")}
+              {urlText(cdn, true)}
+              {copyBtn(cdn, t("list.copy"))}
+            </div>
+          </>
+        ) : null}
+        {linkBlock(url)}
+        <h4>{t("details.details")}</h4>
+        <dl class="kv num">
+          <dt>{t("fileExplorer.size")}</dt>
+          <dd>{CD.sz(r.s)}</dd>
+          <dt>{t("fileExplorer.modified")}</dt>
+          <dd>{CD.dt(r.d, 1)}</dd>
+        </dl>
+      </>,
+    ];
+  }
+  function preview(r: Row) {
+    const binJson = binJsonOf(r);
+    if (kind(r.n) !== "text" && !binJson) return;
     const my = ++token;
     const src = binJson || r;
+    const done = (x: JSX.Element) => {
+      if (my !== token) return;
+      pvx = x;
+      draw();
+    };
     // the fetch, cache and highlighter are a chunk of their own: only text previews need them
     import("./preview")
       .then(({ load, json, text }) =>
         load(abs(src.h), src.d, !!binJson).then((v) => ({ v, json, text })),
       )
       .then(({ v, json, text }) => {
-        if (my !== token) return;
-        if (v.c != null) {
-          pre.outerHTML = `<div class="box tall"><b class=num>${v.c.toLocaleString(CD.lang)}</b>${esc(tn("details.objectsN", v.c))}</div>`;
-          return;
-        }
+        if (v.c != null)
+          return done(
+            <div class="box tall">
+              <b class="num">{v.c.toLocaleString(CD.lang)}</b>
+              {tn("details.objectsN", v.c)}
+            </div>,
+          );
         const s = v.x || "";
-        pre.innerHTML = /^\s*[[{]/.test(s) ? json(s) : text(s);
-        pre.classList.remove("ld");
+        // the highlighter's markup escapes the file's text
+        done(
+          <pre
+            class=""
+            dangerouslySetInnerHTML={{
+              __html: /^\s*[[{]/.test(s) ? json(s) : text(s),
+            }}
+          />,
+        );
       })
-      .catch(() => {
-        if (my === token)
-          pre.outerHTML = `<div class="box tall">${esc(t("details.nopv"))}</div>`;
-      });
+      .catch(() => done(<div class="box tall">{t("details.nopv")}</div>));
   }
+
+  // each selection or tab is a new panel, its elements as fresh as innerHTML made them (focus does
+  // not stay on the last file's buttons); a loaded preview or a pin only updates the one in place
+  let gen = 0;
+  const draw = () => {
+    const [b, m] = sel ? file(sel) : folder();
+    render(<Fragment key={gen}>{b}</Fragment>, bar);
+    render(<Fragment key={gen}>{m}</Fragment>, main);
+  };
+  const show = () => {
+    gen++;
+    draw();
+  };
 
   // ---- selection --------------------------------------------------------------------------------------------
   const st = d.createElement("style");
   d.head.append(st);
-  const render = () => (sel ? file(sel) : folder());
   function select(r: Row | null, how: "click" | "kb" | "pop" = "click") {
     if (r === sel) return;
     const had = !!sel;
     sel = r;
     token++;
+    pvx = null;
     h.classList.toggle("sel", !!r);
     if (r && !h.classList.contains("dp")) panel(true, false);
     if (how !== "pop") {
@@ -325,7 +513,8 @@ export default async function mount(ctx: Ctx) {
     st.textContent = r
       ? `#list tr:has(a[href=${a}]){background:var(--accent-soft)}html:not(.dark) #list tr:has(a[href=${a}]){background:#fff;box-shadow:var(--edge)}#grid .card[href=${a}] .th{outline:2px solid var(--accent);outline-offset:3px}`
       : "";
-    render();
+    show();
+    if (r) preview(r);
     if (r && innerWidth <= 860) panelEl.scrollTop = 0;
     // keyboard moves anywhere; on a phone also taps and Back/Forward, since the sheet opens over
     // the lower part of the list (a #f= link on load is revealed once the page has settled, below)
@@ -449,12 +638,12 @@ export default async function mount(ctx: Ctx) {
           "cd.pins",
           JSON.stringify(on ? [...l, p] : l.filter((x) => x !== p)),
         );
-        b.classList.toggle("on", on);
+        draw();
         d.dispatchEvent(new CustomEvent("cd:pins"));
         toast(t(on ? "pins.on" : "pins.off"));
       } else if (ds.tab) {
         tab = ds.tab;
-        render();
+        show();
       } else if ("x" in ds) {
         if (sel) close();
         else panel(false);
@@ -567,7 +756,7 @@ export default async function mount(ctx: Ctx) {
     // around it is still building (the grid extension brings its own card in)
     select(first, "pop");
     settle(() => sel === first && reveal(first));
-  } else render();
+  } else show();
   // boot.ts held the sheet spacer for a #f= link; html.sel carries it from here (or nothing matched)
   h.classList.remove("fsel");
   fit();

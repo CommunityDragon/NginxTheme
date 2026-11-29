@@ -3,22 +3,24 @@
 // rows are appended a page at a time as you scroll, an object's fields are built when it opens,
 // and nested lists/maps past a small size stay folded until clicked. Search and bulk rendering run
 // in idle-time slices. The parsed file is cached in IndexedDB and revalidated with its ETag.
+import { type ComponentChildren, render } from "preact";
+import {
+  brk,
+  copies,
+  type Dict,
+  dict,
+  fresh,
+  Ic,
+  idle,
+  Json,
+  patchRoot,
+  type Tr,
+  vx,
+} from "../../components/kit";
 import type { Ctx } from "../../core/ext/api";
 import { idbGet, idbSet } from "../../core/store";
 import en from "./i18n/en.json";
 import "./bin.css";
-import {
-  copies,
-  type Dict,
-  dict,
-  esc,
-  ic,
-  idle,
-  jsonHL,
-  patchRoot,
-  type Tr,
-  vx,
-} from "./kit";
 
 const lazy = import.meta.glob<Dict>(["./i18n/*.json", "!./i18n/en.json"], {
   import: "default",
@@ -31,6 +33,16 @@ type Cache = { e: string | null; m: string | null; at: number; d: Data };
 const PAGE = 80; // object rows appended per page
 const KIDS = 200; // children of one list/map rendered per "show more"
 const AUTO = 300; // lines a body may auto-expand before nested containers stay folded
+
+type N = ComponentChildren;
+
+// the tree is built off-page and spliced in by hand (rows a page at a time, a group when it opens,
+// "show more" in place of its button), so no Preact root owns it and nothing is re-rendered in place
+const frag = (v: N) => {
+  const f = document.createDocumentFragment();
+  render(v, f);
+  return f;
+};
 
 const isHash = (s: string) => /^\{[0-9a-f]{8}\}$/.test(s);
 const short = (k: string) => (isHash(k) ? k : k.split("/").pop() || k);
@@ -87,24 +99,64 @@ export default async function mount(ctx: Ctx) {
   // ---- frame: actions in the core pathbar, toolbar + tree in #center, panes in #side/#details
   const pathbar = d.querySelector("#center>.pathbar");
   // the crumbs (file name last) stay on one line by themselves: core folds the middle to fit
-  pathbar?.append(
-    vx(
-      "div",
-      "acts",
-      `<button class="tbtn" data-link>${ic("link", "sm")}${esc(t("copyLink"))}</button><a class="tbtn" href="${esc(jurl.href)}" target="_blank" rel="noopener">${ic("ext", "sm")}${esc(t("openJson"))}</a>`,
-    ),
+  const acts = vx("div", "acts");
+  render(
+    <>
+      <button type="button" class="tbtn" data-link="">
+        <Ic n="link" c="sm" />
+        {t("copyLink")}
+      </button>
+      <a class="tbtn" href={jurl.href} target="_blank" rel="noopener">
+        <Ic n="ext" c="sm" />
+        {t("openJson")}
+      </a>
+    </>,
+    acts,
   );
-  const bar = vx(
-    "div",
-    "toolbar",
-    `<label class="filter lg">${ic("search", "sm")}<input id="binq" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(t("find"))}" aria-label="${esc(t("find"))}"><kbd>/</kbd></label><span class="count num" id="bcnt"></span><div class="right"><div class="seg2" role="group" aria-label="${esc(t("format"))}"><button type="button" class="on" data-tab="tree">${esc(t("tree"))}</button><button type="button" data-tab="json">${esc(t("json"))}</button></div><button type="button" class="tbtn" data-all>${ic("expand", "sm")}<span></span></button></div>`,
+  pathbar?.append(acts);
+  // rendered once: the count, the tab state and the expand label are set on it directly
+  const bar = vx("div", "toolbar");
+  render(
+    <>
+      <label class="filter lg">
+        <Ic n="search" c="sm" />
+        <input
+          id="binq"
+          type="search"
+          autocomplete="off"
+          spellcheck={false}
+          placeholder={t("find")}
+          aria-label={t("find")}
+        />
+        <kbd>/</kbd>
+      </label>
+      <span class="count num" id="bcnt" />
+      <div class="right">
+        <div class="seg2" role="group" aria-label={t("format")}>
+          <button type="button" class="on" data-tab="tree">
+            {t("tree")}
+          </button>
+          <button type="button" data-tab="json">
+            {t("json")}
+          </button>
+        </div>
+        <button type="button" class="tbtn" data-all="">
+          <Ic n="expand" c="sm" />
+          <span />
+        </button>
+      </div>
+    </>,
+    bar,
   );
   const tree = vx("div", "btree");
   tree.id = "btree";
   $("center")?.append(bar, tree);
   const side = vx("div");
   $("side")?.append(side);
+  const toSide = fresh(side);
   const det = $("details") as HTMLElement;
+  det.textContent = "";
+  const toDet = fresh(det);
   copies(ctx, det);
   pathbar?.addEventListener("click", (e) => {
     if ((e.target as Element).closest("[data-link]")) {
@@ -114,7 +166,9 @@ export default async function mount(ctx: Ctx) {
     }
   });
 
-  tree.innerHTML = `<div class="empty">${esc(t("loading", { f: jfile }))}</div>`;
+  tree.replaceChildren(
+    frag(<div class="empty">{t("loading", { f: jfile })}</div>),
+  );
   const res = jurl.origin === location.origin ? await fetchJson(jurl.href) : 0;
   if (typeof res === "number") {
     bar.hidden = true;
@@ -126,9 +180,31 @@ export default async function mount(ctx: Ctx) {
         (r) => r.status === 404,
         () => false,
       ));
-    tree.innerHTML = gone
-      ? `<div class="empty">${esc(t("absent", { f: file }))}<br><a class="btn" style="margin-top:14px" href="${esc(location.pathname)}">${ic("folder", "sm")}${esc(t("openFolder"))}</a></div>`
-      : `<div class="empty">${esc(t(res === 404 ? "missing" : "failed", { f: res === 404 ? file : jfile }))}<br><a class="btn" style="margin-top:14px" href="${esc(burl)}" download>${ic("download", "sm")}${esc(t("download", { f: file }))}</a></div>`;
+    tree.replaceChildren(
+      frag(
+        gone ? (
+          <div class="empty">
+            {t("absent", { f: file })}
+            <br />
+            <a class="btn" style="margin-top:14px" href={location.pathname}>
+              <Ic n="folder" c="sm" />
+              {t("openFolder")}
+            </a>
+          </div>
+        ) : (
+          <div class="empty">
+            {t(res === 404 ? "missing" : "failed", {
+              f: res === 404 ? file : jfile,
+            })}
+            <br />
+            <a class="btn" style="margin-top:14px" href={burl} download="">
+              <Ic n="download" c="sm" />
+              {t("download", { f: file })}
+            </a>
+          </div>
+        ),
+      ),
+    );
     return;
   }
   const D = res;
@@ -161,38 +237,67 @@ export default async function mount(ctx: Ctx) {
   if (S.sel) S.open.add(S.sel);
 
   // ---- tree lines
-  const hl = (s: string) => {
-    const e = esc(s);
-    const q = esc(S.q.trim());
-    if (!q) return e;
-    const i = e.toLowerCase().indexOf(q.toLowerCase());
-    return i < 0
-      ? e
-      : `${e.slice(0, i)}<mark>${e.slice(i, i + q.length)}</mark>${e.slice(i + q.length)}`;
+  // the first match of the query marked; `f` maps each piece of text (fold adds break chances)
+  const hl = (s: string, f: (x: string) => N = (x) => x || null): N => {
+    const q = S.q.trim();
+    const i = q ? s.toLowerCase().indexOf(q.toLowerCase()) : -1;
+    if (i < 0) return f(s);
+    const j = i + q.length;
+    return [f(s.slice(0, i)), <mark>{f(s.slice(i, j))}</mark>, f(s.slice(j))];
   };
-  // a break chance after each "/" and "_" of a string's text (never inside the <mark> tags hl adds), so a
-  // narrow row folds a path between folders rather than inside a name
-  const fold = (h: string) => h.replace(/[/_](?![^<]*>)/g, "$&<wbr>");
+  // a break chance after each "/" and "_" of a string's text (inside the <mark> too), so a narrow
+  // row folds a path between folders rather than inside a name
+  const fold = (s: string) => brk(s, /[/_]/g);
+  // a string in quotes, the quotes joined to its first and last text as in the markup this replaced:
+  // WebKit shapes each text node apart, so a quote in a node of its own kerns differently
+  const quoted = (v: string) => {
+    const a = [hl(v, fold)].flat(2);
+    if (typeof a[0] === "string") a[0] = `"${a[0]}`;
+    else a.unshift('"');
+    const n = a.length - 1;
+    if (typeof a[n] === "string") a[n] = `${a[n]}"`;
+    else a.push('"');
+    return a;
+  };
   const rawOf = (s: string) =>
     `${root}game/${s.toLowerCase().replace(/\.(dds|tex)$/, ".png")}`;
-  const val = (v: unknown): string => {
+  const val = (v: unknown): N => {
     if (isAsset(v)) {
       const r = rawOf(v);
-      return `<a class="bv asset" href="${esc(r)}" target="_blank" rel="noopener" title="${esc(t("opens", { p: r }))}">"${fold(hl(v))}"</a>`;
+      return (
+        <a
+          class="bv asset"
+          href={r}
+          target="_blank"
+          rel="noopener"
+          title={t("opens", { p: r })}
+        >
+          {quoted(v)}
+        </a>
+      );
     }
-    if (typeof v === "string")
-      return `<span class="bv s">"${fold(hl(v))}"</span>`;
+    if (typeof v === "string") return <span class="bv s">{quoted(v)}</span>;
     if (typeof v === "number")
-      return `<span class="bv n">${Number.isInteger(v) ? v : +v.toFixed(4)}</span>`;
-    if (typeof v === "boolean") return `<span class="bv b">${v}</span>`;
-    return `<span class="bv">${esc(String(v))}</span>`;
+      return (
+        <span class="bv n">{Number.isInteger(v) ? v : +v.toFixed(4)}</span>
+      );
+    return (
+      <span class={typeof v === "boolean" ? "bv b" : "bv"}>{String(v)}</span>
+    );
   };
   const key = (k: string) =>
-    isHash(k)
-      ? `<span class="bk h" title="${esc(t("hash"))}">${hl(k)}</span>`
-      : `<span class="bk">${hl(k)}</span>`;
-  const line = (dp: number, h: string) =>
-    `<div class="bl" style="--d:${dp}">${h}</div>`;
+    isHash(k) ? (
+      <span class="bk h" title={t("hash")}>
+        {hl(k)}
+      </span>
+    ) : (
+      <span class="bk">{hl(k)}</span>
+    );
+  const line = (dp: number, h: N) => (
+    <div class="bl" style={`--d:${dp}`}>
+      {h}
+    </div>
+  );
 
   // containers are registered so a click can render their children later
   let reg: [unknown, number][] = [];
@@ -204,48 +309,62 @@ export default async function mount(ctx: Ctx) {
       ? v.length
       : Object.keys(v).length - ("__type" in v ? 1 : 0);
 
-  const kids = (id: number, from: number, c: Ctx): string => {
+  const kids = (id: number, from: number, c: Ctx): N[] => {
     const [v, dp] = reg[id];
     const arr = Array.isArray(v);
     const ents: [string | number, unknown][] = arr
       ? (v as unknown[]).map((x, i) => [i, x])
       : Object.entries(v as Obj).filter(([k]) => k !== "__type");
     const end = Math.min(ents.length, from + KIDS);
-    let h = "";
+    const h: N[] = [];
     for (let i = from; i < end; i++) {
       const [k, x] = ents[i];
-      h += item(
-        arr ? `<span class="idx">${k}</span>` : key(k as string),
-        x,
-        dp + 1,
-        c,
+      h.push(
+        item(
+          arr ? <span class="idx">{k}</span> : key(k as string),
+          x,
+          dp + 1,
+          c,
+        ),
       );
     }
     if (end < ents.length)
-      h += line(
-        dp + 1,
-        `<button type="button" class="more" data-m="${id}" data-s="${end}">${esc(t("more", { n: ents.length - end }))}</button>`,
+      h.push(
+        line(
+          dp + 1,
+          <button type="button" class="more" data-m={id} data-s={end}>
+            {t("more", { n: ents.length - end })}
+          </button>,
+        ),
       );
     return h;
   };
-  const cont = (head: string, v: object, dp: number, c: Ctx) => {
+  const cont = (head: N, v: object, dp: number, c: Ctx): N => {
     const n = size(v);
     if (!n) return line(dp, head);
     const id = reg.push([v, dp]) - 1;
     const open = c.n < AUTO && (c.q ? has(v, c.q) : n <= 40);
     c.n++;
-    return `<div class="bl c${open ? " o" : ""}" style="--d:${dp}" data-n="${id}">${ic("right", "sm cv")}${head}</div>${open ? `<div class="bg">${kids(id, 0, c)}</div>` : ""}`;
+    return [
+      <div class={open ? "bl c o" : "bl c"} style={`--d:${dp}`} data-n={id}>
+        <Ic n="right" c="sm cv" />
+        {head}
+      </div>,
+      open ? <div class="bg">{kids(id, 0, c)}</div> : null,
+    ];
   };
-  const item = (head: string, x: unknown, dp: number, c: Ctx): string => {
+  const item = (head: N, x: unknown, dp: number, c: Ctx): N => {
     c.n++;
     if (Array.isArray(x)) {
       if (x.length && x.length <= 8 && x.every((n) => typeof n === "number"))
-        return line(
-          dp,
-          `${head}<span class="bv">[${x.map(val).join(", ")}]</span>`,
-        );
+        return line(dp, [
+          head,
+          <span class="bv">
+            [{x.map((n, i) => [i ? ", " : null, val(n)])}]
+          </span>,
+        ]);
       return cont(
-        `${head}<span class="bt">${esc(t("list", { n: x.length }))}</span>`,
+        [head, <span class="bt">{t("list", { n: x.length })}</span>],
         x,
         dp,
         c,
@@ -255,18 +374,19 @@ export default async function mount(ctx: Ctx) {
       const o = x as Obj;
       const ks = Object.keys(o);
       if (o.__type && ks.length === 2 && "baseValue" in o)
-        return line(
-          dp,
-          `${head}${val(o.baseValue)}<span class="bt">${hl(o.__type)}</span>`,
-        );
+        return line(dp, [
+          head,
+          val(o.baseValue),
+          <span class="bt">{hl(o.__type)}</span>,
+        ]);
       return cont(
-        `${head}<span class="bt">${o.__type ? hl(o.__type) : esc(t("map"))}</span>`,
+        [head, <span class="bt">{o.__type ? hl(o.__type) : t("map")}</span>],
         o,
         dp,
         c,
       );
     }
-    return line(dp, head + val(x));
+    return line(dp, [head, val(x)]);
   };
   const body = (k: string) => {
     const id = reg.push([BY.get(k), -1]) - 1;
@@ -285,25 +405,38 @@ export default async function mount(ctx: Ctx) {
     rootMargin: "600px",
   });
 
-  const rowHtml = ([k, o]: [string, Obj]) => {
+  const row = ([k, o]: [string, Obj]) => {
     const open = S.open.has(k) || auto.has(k);
     const ty = String(o.__type ?? "");
-    return `<div class="bo${open ? " open" : ""}${S.sel === k ? " sel" : ""}" data-k="${esc(k)}">${ic("right", "sm chev")}<span class="on${isHash(k) ? " hash" : ""}">${hl(short(k))}</span><span class="ty">${hl(ty)}</span>${!isHash(k) && k.includes("/") ? `<span class="op" title="${esc(k)}"><bdi>${esc(k)}</bdi></span>` : ""}</div>${open ? `<div class="bbody" data-b="${esc(k)}"></div>` : ""}`;
+    return [
+      <div
+        class={`bo${open ? " open" : ""}${S.sel === k ? " sel" : ""}`}
+        data-k={k}
+      >
+        <Ic n="right" c="sm chev" />
+        <span class={isHash(k) ? "on hash" : "on"}>{hl(short(k))}</span>
+        <span class="ty">{hl(ty)}</span>
+        {!isHash(k) && k.includes("/") ? (
+          <span class="op" title={k}>
+            <bdi>{k}</bdi>
+          </span>
+        ) : null}
+      </div>,
+      open ? <div class="bbody" data-b={k} /> : null,
+    ];
   };
   const fill = (until: number) => {
     while (fillQ.length && performance.now() < until) {
       const el = fillQ.shift() as HTMLElement;
-      if (el.isConnected) el.innerHTML = body(el.dataset.b || "");
+      // replace, not append: a body still queued from the last page is queued again
+      if (el.isConnected) el.replaceChildren(frag(body(el.dataset.b || "")));
     }
     if (fillQ.length) idle(fill);
   };
   function page() {
     if (S.tab !== "tree" || shown >= rows.length) return;
     const end = Math.min(rows.length, shown + PAGE);
-    sentinel.insertAdjacentHTML(
-      "beforebegin",
-      rows.slice(shown, end).map(rowHtml).join(""),
-    );
+    sentinel.before(frag(rows.slice(shown, end).map(row)));
     shown = end;
     const was = fillQ.length;
     for (const el of tree.querySelectorAll<HTMLElement>(".bbody:empty"))
@@ -325,7 +458,7 @@ export default async function mount(ctx: Ctx) {
     if (a) a.textContent = t(S.open.size > 1 ? "collapse" : "expand");
   };
 
-  function render() {
+  function draw() {
     count();
     fillQ.length = 0;
     reg = [];
@@ -336,11 +469,20 @@ export default async function mount(ctx: Ctx) {
       let s = o ? JSON.stringify(o, null, 2) : "";
       const cut = s.length > 2e5;
       if (cut) s = `${s.slice(0, 2e5)}\n…`;
-      tree.innerHTML = `<pre class="bjson">${jsonHL(s)}</pre>${cut ? `<p class="hint">${esc(t("cut", { n: 200 }))}</p>` : ""}`;
+      tree.replaceChildren(
+        frag(
+          <>
+            <Json src={s} />
+            {cut ? <p class="hint">{t("cut", { n: 200 })}</p> : null}
+          </>,
+        ),
+      );
       return;
     }
     if (!rows.length) {
-      tree.innerHTML = `<div class="empty">${esc(t("none", { q: S.q.trim() }))}</div>`;
+      tree.replaceChildren(
+        frag(<div class="empty">{t("none", { q: S.q.trim() })}</div>),
+      );
       return;
     }
     tree.textContent = "";
@@ -373,7 +515,7 @@ export default async function mount(ctx: Ctx) {
       if (i < ALL.length) return idle(step);
       rows = out;
       auto = new Set(q.length >= 2 ? out.slice(0, 6).map((e) => e[0]) : []);
-      render();
+      draw();
     };
     step(performance.now() + 8);
   }
@@ -385,24 +527,51 @@ export default async function mount(ctx: Ctx) {
       .querySelector(`#list a[href="${CSS.escape(encodeURIComponent(file))}"]`)
       ?.closest("tr")
       ?.querySelector(".size")?.textContent || "";
-  const sideHtml = () => {
+  const drawSide = () => {
     const grp = [...types].sort((a, b) => b[1].length - a[1].length);
-    return `<div class="sh">${esc(t("file"))}</div><a class="si" href="${esc(burl)}" download>${ic("bin")}<span class="t">${esc(file)}</span><span class="v">${esc(fsize)}</span></a><a class="si" href="./">${ic("folder", "fo")}<span class="t">${esc(folder)}</span></a><div class="sh">${esc(t("byType"))}<span class="num">${ALL.length}</span></div><button type="button" class="si${S.type ? "" : " on"}" data-t="">${esc(t("all"))}<span class="v num">${ALL.length}</span></button>${grp
-      .map(
-        ([ty, ks]) =>
-          `<div class="tgroup"><button type="button" class="si${S.type === ty ? " on" : ""}" data-t="${esc(ty)}"><span class="t${isHash(ty) ? " h" : ""}">${esc(ty)}</span><span class="v num">${ks.length}</span></button>${
-            S.type === ty
-              ? `<div class="kids">${ks
-                  .slice(0, 12)
-                  .map(
-                    (k) =>
-                      `<button type="button" class="si" data-k="${esc(k)}"><span class="t">${esc(short(k))}</span></button>`,
-                  )
-                  .join("")}</div>`
-              : ""
-          }</div>`,
-      )
-      .join("")}`;
+    toSide(
+      <>
+        <div class="sh">{t("file")}</div>
+        <a class="si" href={burl} download="">
+          <Ic n="bin" />
+          <span class="t">{file}</span>
+          <span class="v">{fsize || null}</span>
+        </a>
+        <a class="si" href="./">
+          <Ic n="folder" c="fo" />
+          <span class="t">{folder || null}</span>
+        </a>
+        <div class="sh">
+          {t("byType")}
+          <span class="num">{ALL.length}</span>
+        </div>
+        <button type="button" class={S.type ? "si" : "si on"} data-t="">
+          {t("all")}
+          <span class="v num">{ALL.length}</span>
+        </button>
+        {grp.map(([ty, ks]) => (
+          <div class="tgroup">
+            <button
+              type="button"
+              class={S.type === ty ? "si on" : "si"}
+              data-t={ty}
+            >
+              <span class={isHash(ty) ? "t h" : "t"}>{ty || null}</span>
+              <span class="v num">{ks.length}</span>
+            </button>
+            {S.type === ty ? (
+              <div class="kids">
+                {ks.slice(0, 12).map((k) => (
+                  <button type="button" class="si" data-k={k}>
+                    <span class="t">{short(k)}</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ))}
+      </>,
+    );
   };
 
   // ---- details: the selected object
@@ -427,17 +596,72 @@ export default async function mount(ctx: Ctx) {
     const ty = String(o.__type ?? "");
     const sub = ty ? t("fields", { type: ty, n }) : t("fieldsNoType", { n });
     const hashed = ALL.filter(([x]) => isHash(x)).length;
-    const cp = `<button type="button" class="iconbtn" data-copy="${esc(k)}" aria-label="${esc(t("copyPath"))}">${ic("copy", "sm")}</button>`;
-    det.innerHTML = `<div class="dbar"><span class="t">${esc(t("object"))}</span>${cp}</div><div class="dbody"><h3 style="margin-top:6px">${esc(short(k))}</h3><div class="sub">${esc(sub)}</div><h4>${esc(t("path"))}</h4><div class="urlbox"><span class="u" title="${esc(k)}"><bdi>${esc(k)}</bdi></span>${cp}</div>${
-      as.size
-        ? `<h4>${esc(t("assets"))}</h4><div class="assets">${[...as]
-            .map((a) => {
-              const r = rawOf(a);
-              return `<a href="${esc(r)}" target="_blank" rel="noopener" title="${esc(r)}"><img src="${esc(r)}" alt="" loading="lazy"></a>`;
-            })
-            .join("")}</div><p class="hint">${esc(t("hint"))}</p>`
-        : ""
-    }<h4>${esc(t("thisFile"))}</h4><dl class="kv num"><dt>${esc(t("objects"))}</dt><dd>${esc(t("inTypes", { n: ALL.length, t: types.size }, types.size))}</dd><dt>${esc(t("unnamed"))}</dt><dd>${esc(t("hashed", { n: hashed }))}</dd><dt>${esc(t("links"))}</dt><dd>${esc(linked ? t("linksN", { n: linked }) : t("noLinks"))}</dd></dl><div class="dacts" style="margin-top:18px"><a class="btn" href="${esc(burl)}" download>${ic("download", "sm")}${esc(file)}</a><a class="btn" href="${esc(jurl.href)}" download>${ic("download", "sm")}${esc(jfile)}</a></div></div>`;
+    const cp = () => (
+      <button
+        type="button"
+        class="iconbtn"
+        data-copy={k}
+        aria-label={t("copyPath")}
+      >
+        <Ic n="copy" c="sm" />
+      </button>
+    );
+    toDet(
+      <>
+        <div class="dbar">
+          <span class="t">{t("object")}</span>
+          {cp()}
+        </div>
+        <div class="dbody">
+          <h3 style="margin-top:6px">{short(k)}</h3>
+          <div class="sub">{sub}</div>
+          <h4>{t("path")}</h4>
+          <div class="urlbox">
+            <span class="u" title={k}>
+              <bdi>{k}</bdi>
+            </span>
+            {cp()}
+          </div>
+          {as.size ? (
+            <>
+              <h4>{t("assets")}</h4>
+              <div class="assets">
+                {[...as].map((a) => {
+                  const r = rawOf(a);
+                  return (
+                    <a href={r} target="_blank" rel="noopener" title={r}>
+                      <img loading="lazy" src={r} alt="" />
+                    </a>
+                  );
+                })}
+              </div>
+              <p class="hint">{t("hint")}</p>
+            </>
+          ) : null}
+          <h4>{t("thisFile")}</h4>
+          <dl class="kv num">
+            <dt>{t("objects")}</dt>
+            <dd>
+              {t("inTypes", { n: ALL.length, t: types.size }, types.size)}
+            </dd>
+            <dt>{t("unnamed")}</dt>
+            <dd>{t("hashed", { n: hashed })}</dd>
+            <dt>{t("links")}</dt>
+            <dd>{linked ? t("linksN", { n: linked }) : t("noLinks")}</dd>
+          </dl>
+          <div class="dacts" style="margin-top:18px">
+            <a class="btn" href={burl} download="">
+              <Ic n="download" c="sm" />
+              {file}
+            </a>
+            <a class="btn" href={jurl.href} download="">
+              <Ic n="download" c="sm" />
+              {jfile}
+            </a>
+          </div>
+        </div>
+      </>,
+    );
   };
 
   /** select an object; clicking the selected one again folds it, `keep` forces it open */
@@ -449,7 +673,7 @@ export default async function mount(ctx: Ctx) {
     if (!open) auto.delete(k);
     history.replaceState(history.state, "", `#${encodeURIComponent(k)}`);
     details();
-    if (S.tab === "json") return render();
+    if (S.tab === "json") return draw();
     // patch the one row in place instead of re-rendering the list
     const i = rows.findIndex((r) => r[0] === k);
     if (i < 0) return;
@@ -465,9 +689,12 @@ export default async function mount(ctx: Ctx) {
     const had = nx?.classList.contains("bbody");
     if (!open && had) nx?.remove();
     if (open && !had)
-      row.insertAdjacentHTML(
-        "afterend",
-        `<div class="bbody" data-b="${esc(k)}">${body(k)}</div>`,
+      row.after(
+        frag(
+          <div class="bbody" data-b={k}>
+            {body(k)}
+          </div>,
+        ),
       );
     row.classList.toggle("open", open);
     count();
@@ -480,11 +707,11 @@ export default async function mount(ctx: Ctx) {
     if (el.closest("a")) return;
     const m = el.closest<HTMLElement>("button.more");
     if (m) {
-      const html = kids(+(m.dataset.m || 0), +(m.dataset.s || 0), {
+      const more = kids(+(m.dataset.m || 0), +(m.dataset.s || 0), {
         n: 0,
         q: S.q.trim().toLowerCase(),
       });
-      m.parentElement?.insertAdjacentHTML("afterend", html);
+      m.parentElement?.after(frag(more));
       m.parentElement?.remove();
       return;
     }
@@ -492,9 +719,12 @@ export default async function mount(ctx: Ctx) {
     if (c) {
       const open = c.classList.toggle("o");
       if (open) {
-        c.insertAdjacentHTML(
-          "afterend",
-          `<div class="bg">${kids(+(c.dataset.n || 0), 0, { n: AUTO, q: "" })}</div>`,
+        c.after(
+          frag(
+            <div class="bg">
+              {kids(+(c.dataset.n || 0), 0, { n: AUTO, q: "" })}
+            </div>,
+          ),
         );
       } else if (c.nextElementSibling?.classList.contains("bg"))
         c.nextElementSibling.remove();
@@ -512,7 +742,7 @@ export default async function mount(ctx: Ctx) {
       return select(b.dataset.k, true, true);
     }
     S.type = b.dataset.t === S.type ? "" : b.dataset.t || "";
-    side.innerHTML = sideHtml();
+    drawSide();
     search();
   });
   let tm = 0;
@@ -531,11 +761,11 @@ export default async function mount(ctx: Ctx) {
       S.tab = b.dataset.tab;
       for (const x of bar.querySelectorAll("[data-tab]"))
         x.classList.toggle("on", x === b);
-      render();
+      draw();
     } else if (b.hasAttribute("data-all")) {
       S.open = S.open.size > 1 ? new Set() : new Set(rows.map((r) => r[0]));
       auto = new Set();
-      render();
+      draw();
     }
   });
   // "/" jumps to this filter instead of opening site search (Ctrl+K still opens it)
@@ -559,10 +789,10 @@ export default async function mount(ctx: Ctx) {
     true,
   );
 
-  side.innerHTML = sideHtml();
+  drawSide();
   d.getElementById("layout")?.classList.remove("no-details");
   details();
-  render();
+  draw();
   if (hk && BY.has(hk)) {
     const i = rows.findIndex((r) => r[0] === hk);
     showTo(i);

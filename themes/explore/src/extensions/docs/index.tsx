@@ -1,17 +1,19 @@
 // Docs (?view=docs): the "How raw is organised" article, translated, with a side index whose
 // table of contents follows the section in view. Pages that are not written yet stay plain text.
-import type { Ctx } from "../../core/ext/api";
-import { scroller } from "../../core/scroll";
+import { render } from "preact";
 import {
+  brk,
   copies,
   type Dict,
   dict,
-  esc,
-  ic,
+  Ic,
   patchRoot,
+  raw,
   type Tr,
   vx,
-} from "../bin/kit";
+} from "../../components/kit";
+import type { Ctx } from "../../core/ext/api";
+import { scroller } from "../../core/scroll";
 import en from "./i18n/en.json";
 import "./docs.css";
 
@@ -26,6 +28,7 @@ const HASHES = `${GH}Data/tree/master/hashes/lol`;
 const SAMPLE =
   "https://raw.communitydragon.org/16.23/game/data/characters/ahri/ahri.bin.json";
 const TOC = ["channels", "folders", "hashed", "bins"];
+const EXT = { target: "_blank", rel: "noopener" };
 
 let mounted = false;
 export default async function mount(ctx: Ctx) {
@@ -38,52 +41,155 @@ export default async function mount(ctx: Ctx) {
   const ext = ' target="_blank" rel="noopener"';
   // {a}text{/a} -> a link (the strings are ours, so their markup is trusted)
   const ln = (k: string, href: string, x = "") =>
-    t(k)
-      .replace("{a}", `<a class="inl" href="${href}"${x}>`)
-      .replace("{/a}", "</a>");
-  const si = (label: string, href?: string, x = "") =>
-    href
-      ? `<a class="si" href="${href}"${x}><span class="t">${esc(label)}</span></a>`
-      : `<span class="si"><span class="t">${esc(label)}</span></span>`;
+    raw(
+      t(k)
+        .replace("{a}", `<a class="inl" href="${href}"${x}>`)
+        .replace("{/a}", "</a>"),
+    );
+  const si = (label: string, href?: string, x?: typeof EXT) =>
+    href ? (
+      <a class="si" href={href} {...x}>
+        <span class="t">{label}</span>
+      </a>
+    ) : (
+      <span class="si">
+        <span class="t">{label}</span>
+      </span>
+    );
   const toc = (k: string) =>
     k === "bins" ? "bins" : k === "hashed" ? "hashes" : `h_${k}`;
 
   // ---- side index
-  const games = [...d.querySelectorAll<HTMLAnchorElement>("#gpop a[data-g]")]
-    .map((a) => {
-      const img = a.querySelector("img")?.getAttribute("src") || "";
-      const name = a.querySelector(".tx>span")?.textContent || "";
-      const soon = a.querySelector('[data-i="games.soon"]');
-      return `<a class="si" href="${esc(a.getAttribute("href") || "/")}"><img class="gi sm" src="${esc(img)}" alt="" loading="lazy"><span class="t">${esc(name)}</span>${soon ? `<small>${esc(t("soon"))}</small>` : ""}</a>`;
-    })
-    .join("");
-  const side = vx(
-    "div",
-    "",
-    `<div class="sh">${esc(t("start"))}</div><a class="si on" href="#" aria-current="page"><span class="t">${esc(t("layout"))}</span></a><nav class="dtoc" aria-label="${esc(t("toc"))}">${TOC.map(
-      (id, i) =>
-        `<a href="#${id}"${i ? "" : ' class="on"'}>${esc(t(toc(id)))}</a>`,
-    ).join("")}</nav>${si(t("linking"))}
-<div class="sh">${esc(t("formats"))}</div>${si(t("hashes"), HASHES, ext)}${si(t("bins"), "#bins")}${si(t("textures"))}
-<div class="sh">${esc(t("tools"))}</div>${si(t("cdn"), "?view=cdn")}${si(t("binviewer"), binv)}
-${games ? `<div class="sh">${esc(t("games"))}</div>${games}` : ""}`,
+  const games = [
+    ...d.querySelectorAll<HTMLAnchorElement>("#gpop a[data-g]"),
+  ].map((a) => {
+    const img = a.querySelector("img")?.getAttribute("src") || "";
+    const name = a.querySelector(".tx>span")?.textContent || "";
+    const soon = a.querySelector('[data-i="games.soon"]');
+    return (
+      <a class="si" href={a.getAttribute("href") || "/"}>
+        <img loading="lazy" class="gi sm" src={img} alt="" />
+        <span class="t">{name}</span>
+        {soon ? <small>{t("soon")}</small> : null}
+      </a>
+    );
+  });
+  const side = vx("div");
+  render(
+    <>
+      <div class="sh">{t("start")}</div>
+      {/* biome-ignore lint/a11y/useValidAnchor: the page's own entry, a link like its siblings; a click scrolls to the top */}
+      <a class="si on" href="#" aria-current="page">
+        <span class="t">{t("layout")}</span>
+      </a>
+      <nav class="dtoc" aria-label={t("toc")}>
+        {TOC.map((id, i) => (
+          <a href={`#${id}`} class={i ? undefined : "on"}>
+            {t(toc(id))}
+          </a>
+        ))}
+      </nav>
+      {si(t("linking"))}
+      <div class="sh">{t("formats")}</div>
+      {si(t("hashes"), HASHES, EXT)}
+      {si(t("bins"), "#bins")}
+      {si(t("textures"))}
+      <div class="sh">{t("tools")}</div>
+      {si(t("cdn"), "?view=cdn")}
+      {si(t("binviewer"), binv)}
+      {games.length ? (
+        <>
+          <div class="sh">{t("games")}</div>
+          {games}
+        </>
+      ) : null}
+    </>,
+    side,
   );
 
-  // ---- article
-  const art = vx(
-    "article",
-    "doc",
-    `<div class="kicker">${esc(t("start"))}</div><h1>${esc(t("layout"))}</h1><p>${esc(t("lead"))}</p>
-<h2 id="channels">${esc(t("h_channels"))}</h2><p>${esc(t("channels"))}</p>
-<table><thead><tr><th>${esc(t("th_folder"))}</th><th>${esc(t("th_what"))}</th></tr></thead><tbody>
-<tr><td><code>latest/</code></td><td>${esc(t("latest"))}</td></tr><tr><td><code>pbe/</code></td><td>${esc(t("pbe"))}</td></tr><tr><td><code>16.23/</code></td><td>${esc(t("fixed"))}</td></tr></tbody></table>
-<pre><code>${SAMPLE.replace(/\/(?!\/)/g, "/<wbr>")}</code><button class="iconbtn" data-copy="${SAMPLE}" aria-label="${esc(t("copy"))}">${ic("copy", "sm")}</button></pre>
-<h2 id="folders">${esc(t("h_folders"))}</h2><ul><li>${t("game")}</li><li>${t("plugins")}</li><li>${t("cdragon")}</li></ul>
-<h2 id="hashed">${esc(t("hashes"))}</h2><p>${t("hashed")}</p>
-<blockquote><p class="at">${ic("info")}${esc(t("tip"))}</p><p>${ln("tipP", HASHES, ext)}</p></blockquote>
-<h2 id="bins">${esc(t("bins"))}</h2><p>${ln("binsP", binv)}</p>
-<div class="docfoot"><a href="${GH}Docs"${ext}>${ic("ext", "sm")}${esc(t("edit"))}</a></div>
-<nav class="pager" aria-label="${esc(t("pages"))}"><a href="${binv}"><span>${esc(t("prev"))}</span><b>${esc(t("binviewer"))}</b></a><a href="?view=cdn"><span>${esc(t("next"))}</span><b>${esc(t("cdn"))}</b></a></nav>`,
+  // ---- article (rendered once: the table of contents below marks its links in place)
+  const art = vx("article", "doc");
+  render(
+    <>
+      <div class="kicker">{t("start")}</div>
+      <h1>{t("layout")}</h1>
+      <p>{t("lead")}</p>
+      <h2 id="channels">{t("h_channels")}</h2>
+      <p>{t("channels")}</p>
+      <table>
+        <thead>
+          <tr>
+            <th>{t("th_folder")}</th>
+            <th>{t("th_what")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <code>latest/</code>
+            </td>
+            <td>{t("latest")}</td>
+          </tr>
+          <tr>
+            <td>
+              <code>pbe/</code>
+            </td>
+            <td>{t("pbe")}</td>
+          </tr>
+          <tr>
+            <td>
+              <code>16.23/</code>
+            </td>
+            <td>{t("fixed")}</td>
+          </tr>
+        </tbody>
+      </table>
+      <pre>
+        <code>{brk(SAMPLE, /\/(?!\/)/g)}</code>
+        <button
+          type="button"
+          class="iconbtn"
+          data-copy={SAMPLE}
+          aria-label={t("copy")}
+        >
+          <Ic n="copy" c="sm" />
+        </button>
+      </pre>
+      <h2 id="folders">{t("h_folders")}</h2>
+      <ul>
+        <li {...raw(t("game"))} />
+        <li {...raw(t("plugins"))} />
+        <li {...raw(t("cdragon"))} />
+      </ul>
+      <h2 id="hashed">{t("hashes")}</h2>
+      <p {...raw(t("hashed"))} />
+      <blockquote>
+        <p class="at">
+          <Ic n="info" />
+          {t("tip")}
+        </p>
+        <p {...ln("tipP", HASHES, ext)} />
+      </blockquote>
+      <h2 id="bins">{t("bins")}</h2>
+      <p {...ln("binsP", binv)} />
+      <div class="docfoot">
+        <a href={`${GH}Docs`} {...EXT}>
+          <Ic n="ext" c="sm" />
+          {t("edit")}
+        </a>
+      </div>
+      <nav class="pager" aria-label={t("pages")}>
+        <a href={binv}>
+          <span>{t("prev")}</span>
+          <b>{t("binviewer")}</b>
+        </a>
+        <a href="?view=cdn">
+          <span>{t("next")}</span>
+          <b>{t("cdn")}</b>
+        </a>
+      </nav>
+    </>,
+    art,
   );
   d.getElementById("side")?.append(side);
   d.getElementById("center")?.append(art);

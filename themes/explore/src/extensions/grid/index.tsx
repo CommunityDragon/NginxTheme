@@ -14,13 +14,14 @@ import { t } from "../../core/i18n";
 import { onScroll, scroller, sy } from "../../core/scroll";
 import "./grid.css";
 import {
+  icon as ico,
   kind,
   type Row,
   ready,
   settle,
   sheetTop,
   shown,
-} from "../details/rows";
+} from "../../lib/rows";
 
 /** game data's champion folders, inside a LoL patch */
 const GDS = "plugins/rcp-be-lol-game-data/global/default/assets/characters/";
@@ -30,14 +31,6 @@ const h = d.documentElement;
 // characters of a too-long name's stem kept whole at its end with the extension (cut in the
 // middle), unless the stem ends in a number
 const TAIL = 6;
-const IC: Record<string, string> = {
-  image: "image",
-  audio: "audio",
-  video: "video",
-  font: "font",
-  bin: "bin",
-  text: "json",
-};
 
 export default async function mount({ CD, route }: Ctx) {
   let built = false;
@@ -193,7 +186,7 @@ export default async function mount({ CD, route }: Ctx) {
       return bad.has(src) ? "" : src;
     };
     const icon = (th: HTMLElement, r: Row) => {
-      const k = r.dir ? "folder" : IC[kind(r.n)] || "file";
+      const k = r.dir ? "folder" : ico(r.n);
       th.innerHTML = `<span class=gi style="--ic:var(--i-${k})"></span>`;
     };
     const fill = (a: HTMLAnchorElement, r: Row) => {

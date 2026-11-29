@@ -2,17 +2,20 @@
 // parameters from the link itself or the pick strip, preview the result and copy the link.
 // Every pattern here was checked against the live CDN (200 for latest and full versions; pbe is
 // not served). Images load lazily from latest, so browsing the view costs a handful of requests.
-import type { Ctx } from "../../core/ext/api";
+import type { JSX } from "preact";
 import {
+  brk,
   copies,
   type Dict,
   dict,
-  esc,
-  ic,
-  jsonHL,
+  fresh,
+  Ic,
+  Json,
+  raw,
   type Tr,
   vx,
-} from "../bin/kit";
+} from "../../components/kit";
+import type { Ctx } from "../../core/ext/api";
 import en from "./i18n/en.json";
 import "./cdn.css";
 
@@ -155,28 +158,66 @@ export default async function mount(ctx: Ctx) {
   d.getElementById("center")?.append(eps, wrap);
   d.body.append(pop);
   copies(ctx, wrap);
+  const [toSide, toEps, toWrap, toPop] = [side, eps, wrap, pop].map(fresh);
 
   const thumb = (k: string) =>
-    EP[k][2] === "JSON"
-      ? `<span class="ept ico">${ic("json")}</span>`
-      : `<img class="ept" src="${img(k)}" alt="" loading="lazy">`;
-  const renderSide = () => {
-    let h = "";
-    let c = "";
+    EP[k][2] === "JSON" ? (
+      <span class="ept ico">
+        <Ic n="json" />
+      </span>
+    ) : (
+      <img loading="lazy" class="ept" src={img(k)} alt="" />
+    );
+  const drawSide = () => {
+    const h: JSX.Element[] = [];
+    const c: JSX.Element[] = [];
     let g = "";
     for (const [k, e] of Object.entries(EP)) {
       if (e[0] !== g) {
         g = e[0];
-        h += `<div class="sh">${esc(t(g))}</div>`;
+        h.push(<div class="sh">{t(g)}</div>);
       }
-      const on = k === cur ? ' aria-current="true"' : "";
-      h += `<button class="si${on ? " on" : ""}" data-ep="${k}"${on}>${thumb(k)}<span class="t">${esc(t(k))}</span><span class="k">${e[2]}</span></button>`;
-      c += `<button${on ? ' class="on"' : ""} data-ep="${k}"${on}>${thumb(k)}${esc(t(k))}</button>`;
+      const on = k === cur;
+      const cu = on ? "true" : undefined;
+      h.push(
+        <button
+          type="button"
+          class={on ? "si on" : "si"}
+          data-ep={k}
+          aria-current={cu}
+        >
+          {thumb(k)}
+          <span class="t">{t(k)}</span>
+          <span class="k">{e[2]}</span>
+        </button>,
+      );
+      c.push(
+        <button
+          type="button"
+          class={on ? "on" : undefined}
+          data-ep={k}
+          aria-current={cu}
+        >
+          {thumb(k)}
+          {t(k)}
+        </button>,
+      );
     }
-    side.innerHTML = `${h}<div class="sh">${esc(t("reference"))}</div><a class="si" href="?view=docs"><span class="ept ico">${ic("book")}</span><span class="t">${esc(t("docs"))}</span></a>`;
+    toSide(
+      <>
+        {h}
+        <div class="sh">{t("reference")}</div>
+        <a class="si" href="?view=docs">
+          <span class="ept ico">
+            <Ic n="book" />
+          </span>
+          <span class="t">{t("docs")}</span>
+        </a>
+      </>,
+    );
     // keep the row where it was scrolled, and bring the current chip into view when it sits outside
     const x = eps.scrollLeft;
-    eps.innerHTML = c;
+    toEps(c);
     eps.scrollLeft = x;
     const o = eps.querySelector<HTMLElement>(".on");
     if (o && eps.clientWidth) {
@@ -186,37 +227,51 @@ export default async function mount(ctx: Ctx) {
     }
   };
 
-  const renderCenter = () => {
+  const drawCenter = () => {
     const e = EP[cur];
     const ps = params(cur);
     const json = e[2] === "JSON";
     const url = CDN + fill(`{patch}/${e[1]}`, V);
-    const path = `{patch}/${e[1]}`
-      .split("/")
-      .map((p) => {
-        const m = p.match(/^\{(\w+)\}$/);
-        return m
-          ? `<button class="uv" data-fp="${m[1]}" aria-haspopup="true" aria-expanded="false" title="${esc(t("change", { p: t(`p_${m[1]}`) }))}">${esc(V[m[1] as K])}</button>`
-          : p;
-      })
-      .join('<span class="sl">/</span><wbr>');
+    const path = `{patch}/${e[1]}`.split("/").flatMap((p, i) => {
+      const m = p.match(/^\{(\w+)\}$/);
+      const s = m ? (
+        <button
+          type="button"
+          class="uv"
+          data-fp={m[1]}
+          aria-haspopup="true"
+          aria-expanded="false"
+          title={t("change", { p: t(`p_${m[1]}`) })}
+        >
+          {V[m[1] as K]}
+        </button>
+      ) : (
+        p
+      );
+      return i ? [<span class="sl">/</span>, <wbr />, s] : [s];
+    });
     const c = CH[V.champion];
-    const prev = json
-      ? `<pre class="bjson">${jsonHL(
-          `{\n  "id": ${c[0]},\n  "name": "${V.champion}",\n  "alias": "${V.champion}",\n  "title": "${c[1]}",\n  "roles": [${c[2]
-            .split(",")
-            .map((r) => `"${r}"`)
-            .join(", ")}],\n  "spells": [ … ],\n  "skins": [ … ]\n}`,
-        )}</pre>`
-      : `<img src="${img(cur)}" alt="${esc(`${V.champion}, ${t(cur)}`)}"><span class="badge">${esc(
-          [
+    const prev = json ? (
+      <Json
+        src={`{\n  "id": ${c[0]},\n  "name": "${V.champion}",\n  "alias": "${V.champion}",\n  "title": "${c[1]}",\n  "roles": [${c[2]
+          .split(",")
+          .map((r) => `"${r}"`)
+          .join(", ")}],\n  "spells": [ … ],\n  "skins": [ … ]\n}`}
+      />
+    ) : (
+      <>
+        <img src={img(cur)} alt={`${V.champion}, ${t(cur)}`} />
+        <span class="badge">
+          {[
             ps.includes("id") ? t("iconN", { n: V.id }) : V.champion,
             ps.includes("skin") ? t("skinN", { n: V.skin }) : "",
             ps.includes("ability") ? V.ability.toUpperCase() : "",
           ]
             .filter(Boolean)
-            .join(", "),
-        )}</span>`;
+            .join(", ")}
+        </span>
+      </>
+    );
     const pk: K = ps.includes("skin")
       ? "skin"
       : ps.includes("ability")
@@ -234,31 +289,94 @@ export default async function mount(ctx: Ctx) {
                 ? "abilities"
                 : "champions",
           );
-    const raw = e[4] && isDef() ? e[4] : "";
-    wrap.innerHTML = `<div class="cdnhead"><div><h2>${esc(t(cur))}</h2><p>${esc(t(`${cur}D`))}</p></div><span class="kindtag">${e[2]}</span></div>
-<div class="urlbar"><div class="u"><span class="host">https://<wbr>cdn.communitydragon.org</span><span class="sl">/</span>${path}</div><span class="acts"><button class="btn primary" data-copy="${esc(url)}">${ic("copy", "sm")}${esc(t("copy"))}</button><a class="btn" href="${esc(json ? url : img(cur))}" target="_blank" rel="noopener">${ic("ext", "sm")}${esc(t("open"))}</a></span></div>
-<div class="cdnpv ${e[3]}">${prev}</div>
-${
-  json
-    ? ""
-    : `<div class="picks"><div class="lb">${esc(pkl)}<small>${esc(t("pick"))}</small></div><div class="strip">${opts(
-        pk,
-      )
-        .map(
-          (o) =>
-            `<button class="${V[pk] === o ? "on" : ""}" data-set="${pk}=${o}" aria-pressed="${V[pk] === o}" aria-label="${esc(`${t(`p_${pk}`)} ${o}`)}"><img src="${optImg(pk, o)}" alt="" loading="lazy">${lbl(pk, o)}</button>`,
-        )
-        .join("")}</div></div>`
-}
-${raw ? `<div class="samefile">${ic("folder", "sm")}<span>${esc(t("same"))}</span><a href="/lol/${raw}" title="${raw}">${(raw.length > 64 ? `…${raw.slice(-63)}` : raw).replace(/\//g, "/<wbr>")}</a></div>` : ""}
-<section class="cdnref"><h3>${esc(t("pattern"))}</h3><code class="patl">/${`{patch}/${e[1]}`.replace(/\//g, "/<wbr>").replace(/\{(\w+)\}/g, "<b>{$1}</b>")}</code>
-<h3>${esc(t("params"))}</h3><dl>${ps.map((p) => `<dt>${p}</dt><dd>${t(`d_${p}`)}</dd>`).join("")}</dl>
-<p class="hint">${esc(json ? t("json") : t("img", { k: e[2] }))}</p></section>`;
+    const same = e[4] && isDef() ? e[4] : "";
+    // the pattern with a break chance after each "/" and its parameters in bold
+    const pat = `{patch}/${e[1]}`
+      .split(/(\{\w+\})/)
+      .flatMap((x, i) => (i % 2 ? <b>{x}</b> : brk(x, /\//g)));
+    toWrap(
+      <>
+        <div class="cdnhead">
+          <div>
+            <h2>{t(cur)}</h2>
+            <p>{t(`${cur}D`)}</p>
+          </div>
+          <span class="kindtag">{e[2]}</span>
+        </div>
+        <div class="urlbar">
+          <div class="u">
+            <span class="host">
+              {"https://"}
+              <wbr />
+              cdn.communitydragon.org
+            </span>
+            <span class="sl">/</span>
+            {path}
+          </div>
+          <span class="acts">
+            <button type="button" class="btn primary" data-copy={url}>
+              <Ic n="copy" c="sm" />
+              {t("copy")}
+            </button>
+            <a
+              class="btn"
+              href={json ? url : img(cur)}
+              target="_blank"
+              rel="noopener"
+            >
+              <Ic n="ext" c="sm" />
+              {t("open")}
+            </a>
+          </span>
+        </div>
+        <div class={`cdnpv ${e[3]}`}>{prev}</div>
+        {json ? null : (
+          <div class="picks">
+            <div class="lb">
+              {pkl}
+              <small>{t("pick")}</small>
+            </div>
+            <div class="strip">
+              {opts(pk).map((o) => (
+                <button
+                  type="button"
+                  class={V[pk] === o ? "on" : ""}
+                  data-set={`${pk}=${o}`}
+                  aria-pressed={V[pk] === o}
+                  aria-label={`${t(`p_${pk}`)} ${o}`}
+                >
+                  <img loading="lazy" src={optImg(pk, o)} alt="" />
+                  {lbl(pk, o)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {same ? (
+          <div class="samefile">
+            <Ic n="folder" c="sm" />
+            <span>{t("same")}</span>
+            <a href={`/lol/${same}`} title={same}>
+              {brk(same.length > 64 ? `…${same.slice(-63)}` : same, /\//g)}
+            </a>
+          </div>
+        ) : null}
+        <section class="cdnref">
+          <h3>{t("pattern")}</h3>
+          <code class="patl">/{pat}</code>
+          <h3>{t("params")}</h3>
+          <dl>
+            {ps.flatMap((p) => [<dt>{p}</dt>, <dd {...raw(t(`d_${p}`))} />])}
+          </dl>
+          <p class="hint">{json ? t("json") : t("img", { k: e[2] })}</p>
+        </section>
+      </>,
+    );
   };
 
-  const render = () => {
-    renderSide();
-    renderCenter();
+  const draw = () => {
+    drawSide();
+    drawCenter();
   };
 
   // ---- parameter popover (our own [popover], placed under the underlined value)
@@ -266,20 +384,39 @@ ${raw ? `<div class="samefile">${ic("folder", "sm")}<span>${esc(t("same"))}</spa
   let shut: [HTMLElement | null, number] = [null, 0]; // light dismiss fires before the button's click
   const openPop = (b: HTMLElement) => {
     const k = b.dataset.fp as K;
-    pop.innerHTML =
-      k === "patch"
-        ? `<div class="lbl">${esc(t("p_patch"))}</div>${OPTS.patch
-            .map(
-              (o) =>
-                `<a href="#" class="${V.patch === o ? "on" : ""}" data-set="patch=${o}"><span class="tx">${o}<small>${esc(t(o === "latest" ? "latest" : "fixed"))}</small></span></a>`,
-            )
-            .join("")}`
-        : `<div class="lbl">${esc(t(`p_${k}`))}</div><div class="opts">${opts(k)
-            .map(
-              (o) =>
-                `<a href="#" class="${V[k] === o ? "on" : ""}" data-set="${k}=${o}"><img src="${optImg(k, o)}" alt="" loading="lazy">${lbl(k, o)}</a>`,
-            )
-            .join("")}</div>`;
+    toPop(
+      k === "patch" ? (
+        <>
+          <div class="lbl">{t("p_patch")}</div>
+          {OPTS.patch.map((o) => (
+            <a
+              // biome-ignore lint/a11y/useValidAnchor: a menu item in the popover's link style; the click sets the value
+              href="#"
+              class={V.patch === o ? "on" : ""}
+              data-set={`patch=${o}`}
+            >
+              <span class="tx">
+                {o}
+                <small>{t(o === "latest" ? "latest" : "fixed")}</small>
+              </span>
+            </a>
+          ))}
+        </>
+      ) : (
+        <>
+          <div class="lbl">{t(`p_${k}`)}</div>
+          <div class="opts">
+            {opts(k).map((o) => (
+              // biome-ignore lint/a11y/useValidAnchor: as above
+              <a href="#" class={V[k] === o ? "on" : ""} data-set={`${k}=${o}`}>
+                <img loading="lazy" src={optImg(k, o)} alt="" />
+                {lbl(k, o)}
+              </a>
+            ))}
+          </div>
+        </>
+      ),
+    );
     pop.classList.toggle("fp", k !== "patch");
     pb = b;
     pop.showPopover();
@@ -302,7 +439,7 @@ ${raw ? `<div class="samefile">${ic("folder", "sm")}<span>${esc(t("same"))}</spa
     V[k] = v;
     if (k === "champion" && !SK[v].split(" ").includes(V.skin)) V.skin = "0";
     if (pop.matches(":popover-open")) pop.hidePopover();
-    render();
+    draw();
   };
 
   const onClick = (e: Event) => {
@@ -313,11 +450,11 @@ ${raw ? `<div class="samefile">${ic("folder", "sm")}<span>${esc(t("same"))}</spa
     const ds = el.dataset;
     if (ds.ep) {
       // a chip is already at the top of the builder; scrolling to #center would tuck the row under the
-      // header (asked before render, which replaces the chip)
+      // header (asked before draw, which replaces the chip)
       const chip = eps.contains(el);
       cur = ds.ep;
       history.replaceState(null, "", `#${cur}`);
-      render();
+      draw();
       if (!chip)
         d.getElementById("center")?.scrollIntoView({ block: "nearest" });
     } else if (ds.fp) {
@@ -335,8 +472,8 @@ ${raw ? `<div class="samefile">${ic("folder", "sm")}<span>${esc(t("same"))}</spa
     const k = location.hash.slice(1);
     if (k in EP && k !== cur) {
       cur = k;
-      render();
+      draw();
     }
   });
-  render();
+  draw();
 }
