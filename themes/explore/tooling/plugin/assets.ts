@@ -1,7 +1,7 @@
 // The images: v5/<name>.<hash>.<ext>, and the map from name to URL that the shell and boot use.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
-import type { G } from "../games";
+import type { G } from "../extensions/games";
 import { BASE, hash6, SRC } from "./common";
 
 const IMG_DIR = join(SRC, "assets/img");

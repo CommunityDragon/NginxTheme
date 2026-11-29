@@ -151,7 +151,7 @@ extension activates with `activate: [{ view: "<name>" }]`.
 ## Games
 
 A game is an extension with `contributes.game` and no code: `manifest.ts`, its strings and its
-images. The build (`scripts/games.ts`) makes every per-game table from the manifests:
+images. The build (`tooling/extensions/games.ts`) makes every per-game table from the manifests:
 
 - boot's colours, art and path views;
 - the shell's nav badges, picker, home tiles and footer links;
@@ -177,7 +177,7 @@ own pages keep working.
 
 ## How core loads them
 
-`scripts/ext.ts` reads every manifest at build time and writes:
+`tooling/extensions/manifests.ts` reads every manifest at build time and writes:
 
 | Module                | Used by           | Holds                                                                                                                      |
 | --------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -199,4 +199,4 @@ switches apply. They cannot add a game: games are read at build time only.
 
 Core JS is held to 5200 B brotli and everything an extension adds to core counts: one row per
 condition, command and key. Keep manifests lean, and keep the code in the chunk. `npm run build`
-fails when a budget is over (`scripts/size.ts`); never raise one to make room.
+fails when a budget is over (`tooling/size.ts`); never raise one to make room.

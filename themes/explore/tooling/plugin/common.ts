@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { extDir, type Manifests } from "../ext";
-import type { G } from "../games";
+import type { G } from "../extensions/games";
+import { extDir, type Manifests } from "../extensions/manifests";
 
 export const root = fileURLToPath(new URL("../..", import.meta.url));
 export const SRC = join(root, "src");
@@ -13,7 +13,7 @@ export const BASE = "/.theme/";
 export type Dict = Record<string, string>;
 export type Json = Record<string, unknown>;
 
-/** what a build reads once at its start: the manifests and the games among them (scripts/games.ts) */
+/** what a build reads once at its start: the manifests and the games among them (tooling/extensions/games.ts) */
 export interface State {
   watch: boolean;
   ms: Manifests;
@@ -21,7 +21,7 @@ export interface State {
 }
 export type Watch = { addWatchFile(f: string): void };
 
-/** src/extensions/<id>/manifest.ts, read again at the start of every build (scripts/ext.ts) */
+/** src/extensions/<id>/manifest.ts, read again at the start of every build (tooling/extensions/manifests.ts) */
 export const watchManifests = (ctx: Watch, st: State) => {
   ctx.addWatchFile(extDir(SRC));
   for (const id of st.ms.keys()) ctx.addWatchFile(join(extDir(SRC), id, "manifest.ts"));

@@ -1,6 +1,6 @@
 // Build side of the extension system (src/core/ext/): reads every src/extensions/<id>/manifest.ts,
 // checks it, and turns the set into the tables core, the runtime and the boot script use (a game's
-// own tables, contributes.game, are scripts/games.ts's).
+// own tables, contributes.game, are tooling/extensions/games.ts's).
 //   virtual:cd-ext       core: the compiled triggers, commands, keys and chunk loaders (on every page,
 //                        keep it small)
 //   virtual:cd-ext-meta  runtime chunk: contributions, hook triggers, defaults
@@ -10,8 +10,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { transformWithEsbuild } from "vite";
-import type { Condition, Game, Manifest } from "../src/core/ext/api";
-import { compile, KEYS, STATE } from "../src/core/ext/conditions.ts";
+import type { Condition, Game, Manifest } from "../../src/core/ext/api";
+import { compile, KEYS, STATE } from "../../src/core/ext/conditions.ts";
 
 export const EXT_IDS = {
   core: "virtual:cd-ext",
@@ -203,7 +203,7 @@ export function metaModule(ms: Manifests) {
     o[id] = {
       d: m.default !== false,
       q: !!m.required,
-      // a game's data is the build's (scripts/games.ts), not the runtime's
+      // a game's data is the build's (tooling/extensions/games.ts), not the runtime's
       c: Object.fromEntries(Object.entries(m.contributes || {}).filter(([k]) => k !== "game")),
       h: [...m.activate, ...(m.prefetch || [])].filter((c) => c.hook).map((c) => c.hook),
       ...(m.contributes?.game ? { g: 1 } : {}),

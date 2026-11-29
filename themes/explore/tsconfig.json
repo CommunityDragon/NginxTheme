@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["vite.config.ts", "scripts/**/*.ts", "src/types.d.ts"],
+  "include": ["vite.config.ts", "tooling/**/*.ts", "src/types.d.ts"],
   // DOM and src/types.d.ts: the extension compiler reads src/core/ext, whose types name DOM ones
   "compilerOptions": { "lib": ["ES2023", "DOM"], "types": ["node"] }
 }

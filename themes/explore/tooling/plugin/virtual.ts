@@ -2,8 +2,8 @@
 // words, built from the manifests and dictionaries.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { coreModule, EXT_IDS, extDir, infoModule, metaModule } from "../ext";
-import { GAME_IDS, landModule, seoModule, verModule, viewsModule } from "../games";
+import { GAME_IDS, landModule, seoModule, verModule, viewsModule } from "../extensions/games";
+import { coreModule, EXT_IDS, extDir, infoModule, metaModule } from "../extensions/manifests";
 import { SRC, type State, type Watch, watchGames, watchManifests } from "./common";
 import { locale, WORDS } from "./i18n";
 

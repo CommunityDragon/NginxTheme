@@ -1,4 +1,4 @@
-/* Per-language typography. Not part of main.css: the build (scripts/theme-plugin.ts) puts into each
+/* Per-language typography. Not part of main.css: the build (tooling/plugin/index.ts) puts into each
    language's blocking dictionary the rules whose :lang() matches it (rules without :lang() go to every
    language), and boot/i18n.ts adds them as a <style> before <body> is parsed. English pages carry
    none of it. :lang(zh) matches zh-CN and zh-TW. Plain rules only, no at-rules or nesting. */

@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
-import { gameCss } from "../games";
+import { gameCss } from "../extensions/games";
 import { type State, type Watch, watchManifests } from "./common";
 
 /** a sheet's relative `@import "./x.css";` lines replaced by the files' text, so the game tokens in

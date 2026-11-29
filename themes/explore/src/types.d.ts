@@ -66,7 +66,7 @@ declare module "virtual:cd-en" {
   export default en;
 }
 
-/** core/ext/host.ts tables, compiled from the manifests (scripts/ext.ts) */
+/** core/ext/host.ts tables, compiled from the manifests (tooling/extensions/manifests.ts) */
 declare module "virtual:cd-ext" {
   /** [id, kind (0 now, 1 idle, 2 press, 3 hover, 4 focus; +8 prefetch only), state test, delay ms or
    *  selector, command] */
@@ -109,7 +109,7 @@ declare module "virtual:cd-ext-info" {
   export default info;
 }
 
-/** each game's tables, from its manifest's contributes.game (scripts/games.ts) */
+/** each game's tables, from its manifest's contributes.game (tooling/extensions/games.ts) */
 declare module "virtual:cd-games-seo" {
   /** game -> English name */
   const names: Record<string, string>;

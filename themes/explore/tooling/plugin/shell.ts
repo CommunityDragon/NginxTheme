@@ -1,6 +1,6 @@
 // The shell: the two files nginx wraps around a listing (nginx-before.html, nginx-after.html), the
 // names the vhost reads them by (header.html, footer.html), and the standalone home.html and 404.html.
-import { expand, type G } from "../games";
+import { expand, type G } from "../extensions/games";
 import { BASE, readSrc, squash } from "./common";
 
 /** the shell sources, relative to src/ */

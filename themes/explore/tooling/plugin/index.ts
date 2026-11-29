@@ -1,6 +1,6 @@
 // Vite plugin that turns the bundle into the two files nginx concatenates around its
 // fancyindex output (dist/nginx-before.html, dist/nginx-after.html) plus hashed assets
-// under dist/v5/. Everything here runs at build time only. The parts, in scripts/theme/:
+// under dist/v5/. Everything here runs at build time only. The parts, in tooling/plugin/:
 //   common   paths, helpers, the build state (manifests, games)
 //   assets   the images
 //   i18n     the per-language dictionary scripts
@@ -10,17 +10,17 @@
 //   css      a stylesheet's game tokens
 import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
-import { readManifests } from "./ext";
-import { gameList } from "./games";
-import { emitImages } from "./theme/assets";
-import { bootFiles, buildBoot } from "./theme/boot";
-import { SRC, type State, watchGames, watchManifests } from "./theme/common";
-import { cssPlugin } from "./theme/css";
-import { emitDictionaries, LANG_CSS } from "./theme/i18n";
-import { emitShell, SHELL_FILES } from "./theme/shell";
-import { loadVirtual, VIRTUAL } from "./theme/virtual";
+import { gameList } from "../extensions/games";
+import { readManifests } from "../extensions/manifests";
+import { emitImages } from "./assets";
+import { bootFiles, buildBoot } from "./boot";
+import { SRC, type State, watchGames, watchManifests } from "./common";
+import { cssPlugin } from "./css";
+import { emitDictionaries, LANG_CSS } from "./i18n";
+import { emitShell, SHELL_FILES } from "./shell";
+import { loadVirtual, VIRTUAL } from "./virtual";
 
-export { EN_ID } from "./theme/virtual";
+export { EN_ID } from "./virtual";
 
 export default function theme(): Plugin[] {
   /** read again at the start of every build */

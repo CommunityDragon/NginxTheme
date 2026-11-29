@@ -1,15 +1,15 @@
 // Build side of the games: the extensions whose manifest has contributes.game (src/core/ext/api.ts
 // Game). Reads their strings and images and makes every per-game table from them:
 //   expand()        the shell's %games%…%/games% lists (nav, picker, hero, home tiles, footer)
-//   gameCss()       a stylesheet's __game__ tokens, before Vite reads it (scripts/theme/css.ts)
+//   gameCss()       a stylesheet's __game__ tokens, before Vite reads it (tooling/plugin/css.ts)
 //   bootSource()    boot.ts's tables and its game code (__ART__, __GR__, __VIEW__, __CHAN__ …)
 //   seoModule(), verModule(), landModule(), viewsModule()
 //                                           virtual:cd-games-seo, -ver, -land, -views
 //   withGames()     a language's dictionary with the games' i18n/<tag>.json merged in
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Game } from "../src/core/ext/api";
-import { extDir, type Manifests } from "./ext.ts";
+import type { Game } from "../../src/core/ext/api";
+import { extDir, type Manifests } from "./manifests.ts";
 
 export const GAME_IDS = {
   seo: "virtual:cd-games-seo",

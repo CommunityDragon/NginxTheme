@@ -1,5 +1,5 @@
 // Manifest conditions (api.ts Condition), two ways that must agree:
-//   compile()  build time (scripts/ext.ts): the state part as a JS expression over (C = window.CD,
+//   compile()  build time (tooling/extensions/manifests.ts): the state part as a JS expression over (C = window.CD,
 //              r = route), baked into core, so core carries no interpreter
 //   match()    run time (runtime.ts): the same test for manifests that arrive at run time
 import type { Route } from "../route";

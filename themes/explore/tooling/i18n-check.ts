@@ -22,8 +22,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readManifests } from "./ext.ts";
-import { expand, gameList, withGames } from "./games.ts";
+import { expand, gameList, withGames } from "./extensions/games.ts";
+import { readManifests } from "./extensions/manifests.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const SRC = join(root, "src");

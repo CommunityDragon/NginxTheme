@@ -4,8 +4,8 @@
   It is identical for every directory, so per-page differences come from classes the inline
   boot script puts on <html> (pt-home|pt-game|pt-dir, g-<game>, dark, ...) and from tiny
   inline CD.x() calls that run before the next paint. Must end with the open <h1 id=path>.
-  Placeholders: %BOOT% %SPRITE% %NF% %CSS% %CORE% %img:<name>% (filled by scripts/theme-plugin.ts).
-  Game lists, from the game extensions (scripts/games.ts expand(), before the rest): %games%…%/games%
+  Placeholders: %BOOT% %SPRITE% %NF% %CSS% %CORE% %img:<name>% (filled by tooling/plugin/index.ts).
+  Game lists, from the game extensions (tooling/extensions/games.ts expand(), before the rest): %games%…%/games%
   is written once per game in home order, %games:home%…%/games% once per game with a home tile.
   In it {g} {name} {short} {abbr} {hero} {color} are the game's (a value after = is quoted when it
   needs to be), {#versions}…{/versions} is kept for a game whose tile shows its versions and

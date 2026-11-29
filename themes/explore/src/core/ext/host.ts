@@ -1,5 +1,5 @@
 // The extension host: part of core, so on every page, and kept small. It knows the extensions only
-// through the tables the build compiled from their manifests (scripts/ext.ts, virtual:cd-ext): when
+// through the tables the build compiled from their manifests (tooling/extensions/manifests.ts, virtual:cd-ext): when
 // to activate or prefetch each one (T), their commands (K), the keys that run them (Y), their
 // load-failure messages (F) and their chunks (L). Activating one fetches its chunk, the runtime
 // (./runtime.ts: the API behind ctx) and, on a non-English page, the lazy dictionary, then hands
@@ -29,7 +29,7 @@ export interface Host {
 const d = document;
 
 // non-English: the strings only extensions use live in a lazy dictionary (CD.X,
-// scripts/theme/i18n.ts), fetched as soon as core runs and merged into CD.L before any extension
+// tooling/plugin/i18n.ts), fetched as soon as core runs and merged into CD.L before any extension
 // activates. It also holds the menus' descriptions, which the shell keeps hidden (class xl,
 // boot/i18n.ts) until they are here.
 let lx: Promise<unknown> | undefined;

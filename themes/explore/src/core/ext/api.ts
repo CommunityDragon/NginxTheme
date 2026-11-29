@@ -89,7 +89,7 @@ export interface FileAction {
 }
 
 /** a game the site serves from its own root, /<id>/ (/lol/latest/…, /tft/18.7.0/…). The build
- *  (scripts/games.ts) makes every per-game table from these: boot.ts's colours, art and path views,
+ *  (tooling/extensions/games.ts) makes every per-game table from these: boot.ts's colours, art and path views,
  *  the shell's nav badges, picker, home tiles and footer links, the landing block's heights, cards
  *  and popular folders, the version pills. Its folder src/extensions/<id>/ holds, besides manifest.ts:
  *    i18n/<tag>.json  {"games": {"<id>": name, "<id>Short": short name}, "hero": {"<id>": its blurb}},

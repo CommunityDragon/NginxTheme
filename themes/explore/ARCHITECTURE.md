@@ -13,7 +13,7 @@ fancyindex output           /lol/latest/foo/</h1><table id="list"> ... </table>
 /.theme/nginx-after.html    <script>CD.e()</script>, empty state, footer, toast, AdSense
 ```
 
-The sources are `src/shell/before.html` and `src/shell/after.html`. `scripts/theme/shell.ts` builds
+The sources are `src/shell/before.html` and `src/shell/after.html`. `tooling/plugin/shell.ts` builds
 them. It:
 
 - inlines the minified boot script;
@@ -68,21 +68,21 @@ The listing CSS styles nginx's own `<table id=list>`:
 
 ## 2. Source layout
 
-| Path                                         | What it holds                                                                                                                                                  |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/shell/`                                 | the page templates and the SVG sprite                                                                                                                          |
-| `src/boot/`                                  | the inline boot script; `i18n.ts` is the body of each language's dictionary script                                                                             |
-| `src/core/`                                  | core's modules; `route.ts` (views), `i18n.ts` (`t`, `tn`, `num` for extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk) |
-| `src/core/ext/`                              | the extension host (in core), the runtime chunk, the conditions and the API types                                                                              |
-| `src/extensions/<id>/`                       | one folder per extension or game ([guide](src/extensions/README.md))                                                                                           |
-| `src/styles/`                                | the core stylesheet and its partials                                                                                                                           |
-| `src/lib/`                                   | code several extensions share: `rows.ts` (the listing as data), `fit.ts` (sticky cards), `html.ts`, `lists.ts`, `search/` (the search engine)                  |
-| `src/components/`                            | `kit.tsx`, the game-data views' shared parts                                                                                                                   |
-| `src/workers/search/`                        | the search worker                                                                                                                                              |
-| `src/i18n/`                                  | `locales/<tag>.json` and the per-language typography (`lang.css`)                                                                                              |
-| `scripts/theme-plugin.ts`                    | the Vite plugin; its parts are in `scripts/theme/`: `shell`, `boot`, `i18n`, `assets`, `virtual`, `css`, `common`                                              |
-| `scripts/ext.ts`, `scripts/games.ts`         | the extension and game tables, from the manifests                                                                                                              |
-| `scripts/dev.ts`, `size.ts`, `i18n-check.ts` | the dev server, the size budgets, the translation check                                                                                                        |
+| Path                   | What it holds                                                                                                                                                  |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/shell/`           | the page templates and the SVG sprite                                                                                                                          |
+| `src/boot/`            | the inline boot script; `i18n.ts` is the body of each language's dictionary script                                                                             |
+| `src/core/`            | core's modules; `route.ts` (views), `i18n.ts` (`t`, `tn`, `num` for extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk) |
+| `src/core/ext/`        | the extension host (in core), the runtime chunk, the conditions and the API types                                                                              |
+| `src/extensions/<id>/` | one folder per extension or game ([guide](src/extensions/README.md))                                                                                           |
+| `src/styles/`          | the core stylesheet and its partials                                                                                                                           |
+| `src/lib/`             | code several extensions share: `rows.ts` (the listing as data), `fit.ts` (sticky cards), `html.ts`, `lists.ts`, `search/` (the search engine)                  |
+| `src/components/`      | `kit.tsx`, the game-data views' shared parts                                                                                                                   |
+| `src/workers/search/`  | the search worker                                                                                                                                              |
+| `src/i18n/`            | `locales/<tag>.json` and the per-language typography (`lang.css`)                                                                                              |
+| `tooling/plugin/`      | the Vite plugin: `index.ts` composes `shell`, `boot`, `i18n`, `assets`, `virtual`, `css` and `common`                                                          |
+| `tooling/extensions/`  | the extension tables (`manifests.ts`) and the game tables (`games.ts`), from the manifests                                                                     |
+| `tooling/`             | besides those: `dev.ts` (dev server), `size.ts` (size report), `i18n-check.ts` (translation check), `tiles.sh` (home tiles)                                    |
 
 ## 3. localStorage and IndexedDB
 
@@ -136,7 +136,7 @@ refetches. An LRU index in `pv:idx` caps them at 2 MB / 200 entries.
   the 404 page, and game and listing pages while the notice is not dismissed. That keeps the main
   dictionary under its budget.
 - **Lazy strings.** A namespace named after an extension folder goes into `<lang>.x.<hash>.js`
-  instead (rules in `scripts/theme/i18n.ts`). The exceptions are keys the shell or boot sources
+  instead (rules in `tooling/plugin/i18n.ts`). The exceptions are keys the shell or boot sources
   reference, and `<id>.label` / `<id>.loadFail`, which core shows itself. The blocking script sets
   `CD.X` to that file. Core fetches it as soon as it runs and merges it into `CD.L` before any
   extension activates (`src/core/ext/host.ts`).
@@ -208,7 +208,7 @@ npm run i18n:check                            # every missing/extra/drifted stri
 npm run typecheck && npm run lint
 ```
 
-`scripts/dev.ts` serves `/.theme/*` from `dist/` and proxies everything else from UPSTREAM. Listing
+`tooling/dev.ts` serves `/.theme/*` from `dist/` and proxies everything else from UPSTREAM. Listing
 pages get their `<h1>…</table>` cut out and wrapped in `dist/nginx-before.html` and
 `dist/nginx-after.html`, as nginx does. There is no HMR, because production has none; reload after a
 rebuild.
@@ -217,7 +217,7 @@ A push to `master` deploys: see the [root README](../../README.md#deploy).
 
 ## 6. Sizes (brotli 11)
 
-`scripts/size.ts` fails the build when one of these is over. Never raise a budget to make room.
+`tooling/size.ts` fails the build when one of these is over. Never raise a budget to make room.
 
 | What                                                                                  |                                   Now |  Budget |
 | ------------------------------------------------------------------------------------- | ------------------------------------: | ------: |

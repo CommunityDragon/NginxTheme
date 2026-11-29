@@ -5,7 +5,7 @@
 //   another game's    the export folders as tiles; beside them the live card, your pins and
 //   root (/tft/, ...) recent folders, an index of popular files for that game
 // (./game/). What differs between games comes from their manifests (virtual:cd-games-land,
-// scripts/games.ts)
+// tooling/extensions/games.ts)
 import "./land.css";
 import GAMES, { MAIN, OTHER } from "virtual:cd-games-land";
 import { render } from "preact";

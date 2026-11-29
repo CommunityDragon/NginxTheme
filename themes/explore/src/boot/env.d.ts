@@ -1,9 +1,9 @@
-// What the build gives the boot modules (scripts/theme/boot.ts): esbuild defines for the asset maps,
-// and scripts/games.ts bootSource() rewrites the __…__ tokens from each game's manifest
+// What the build gives the boot modules (tooling/plugin/boot.ts): esbuild defines for the asset maps,
+// and tooling/extensions/games.ts bootSource() rewrites the __…__ tokens from each game's manifest
 // (contributes.game) before esbuild sees a module.
 declare const __I18N__: Record<string, string>; // lang -> dictionary file hash
 declare const __IMG__: Record<string, string>;
-/** scripts/ext.ts bootDefine(): extensions off by default (d) and required (q), the <html> classes
+/** tooling/extensions/manifests.ts bootDefine(): extensions off by default (d) and required (q), the <html> classes
  *  (r) and views (v) that belong to one */
 declare const __EXT__: {
   d: string[];

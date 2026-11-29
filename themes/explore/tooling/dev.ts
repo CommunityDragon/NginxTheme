@@ -15,8 +15,8 @@ import { createServer, type ServerResponse } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
-import { readManifests } from "./ext.ts";
-import { gameList } from "./games.ts";
+import { gameList } from "./extensions/games.ts";
+import { readManifests } from "./extensions/manifests.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = join(root, "dist");

@@ -1,5 +1,5 @@
 import { defineConfig, type Plugin } from "vite";
-import theme from "./scripts/theme-plugin";
+import theme from "./tooling/plugin";
 
 // Vite's dynamic-import helper ships CSP nonces, preload-error events and allSettled bookkeeping
 // in core.js, on the critical path. This one keeps what the theme uses: an extension's CSS is in

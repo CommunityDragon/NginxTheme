@@ -3,8 +3,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { transformWithEsbuild } from "vite";
-import { extDir } from "../ext";
-import { expand, type G, withGames } from "../games";
+import { expand, type G, withGames } from "../extensions/games";
+import { extDir } from "../extensions/manifests";
 import { BASE, type Dict, hash6, type Json, noExport, readSrc, SRC } from "./common";
 
 const LOCALES = join(SRC, "i18n/locales");
