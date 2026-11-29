@@ -11,10 +11,11 @@ const CD = window.CD;
 export const $ = (id: string) => document.getElementById(id);
 
 // ---- translations: the view namespaces stay out of the blocking dictionaries and the shared
-// English chunk (theme-plugin WORDS). `<locale>.json?words` is that locale's file trimmed to just
-// those namespaces by theme-plugin, so each language is one small chunk. The current language (into
-// CD.L) and English (t/tn's fallback) are both in before a view's first render, so nothing flashes
-// in another language. Every locale file is a language, with no list to keep here (settings uses the same glob).
+// English chunk (WORDS, scripts/theme/i18n.ts). `<locale>.json?words` is that locale's file trimmed
+// to just those namespaces by the build, so each language is one small chunk. The current language
+// (into CD.L) and English (t/tn's fallback) are both in before a view's first render, so nothing
+// flashes in another language. Every locale file is a language, with no list to keep here (settings
+// uses the same glob).
 const W = import.meta.glob<Dict>("../../i18n/locales/*.json", {
   query: "?words",
   import: "default",

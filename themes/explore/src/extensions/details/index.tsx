@@ -7,7 +7,7 @@
 // Back clears it and a link to it opens with it selected. Arrow keys move it, Enter opens the raw
 // file, Esc closes. At <=860px a selection turns the panel into a bottom sheet (html.sel).
 //
-// For other extensions (documented in V5-NOTES.md):
+// For other extensions (documented in ARCHITECTURE.md):
 //   - `cd:sel` on document, detail {name, href, url, kb} | null, after each selection change
 //   - #details #dw: an empty slot above the panel body for page widgets; this extension never touches it
 //   - `cd:pins` on document after the pin button changed localStorage cd.pins (pins extension)

@@ -7,7 +7,7 @@
 // into placeholders). Crawlers render in English, and the English templates give exactly the text
 // this always wrote (counts unformatted, "5157 files and folders"), so their copy does not change.
 // seo.* ships in the lazy dictionary, so both are set again once that is merged. home.html and
-// 404.html carry their own static English head (scripts/theme-plugin.ts); other languages get
+// 404.html carry their own static English head (scripts/theme/shell.ts); other languages get
 // their title and description from here.
 // game id -> English name, from the game extensions (scripts/games.ts)
 import GAME from "virtual:cd-games-seo";

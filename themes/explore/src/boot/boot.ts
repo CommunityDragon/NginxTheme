@@ -1,4 +1,4 @@
-// Inline in <head> of nginx-before.html (minified at build time, ~2 KB).
+// Inline in <head> of nginx-before.html (bundled and minified at build time, ~4.8 KB brotli).
 // Runs before <body> exists, so everything decided here is in place for the first paint:
 //   - html classes: js, dark, pt-<page type>, g-<game>, p-compact, p-noart, nn (notice hidden)
 //   - the locale; non-English locales document.write() a blocking dictionary script

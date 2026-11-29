@@ -1,0 +1,202 @@
+# Extensions
+
+Every feature beyond the plain listing is an extension: the menus, search, the details panel, the
+landing pages, each game. An extension is one folder here. Core only knows it through tables the
+build compiles from its manifest, and it loads the code only when the manifest says so. A user can
+turn every extension off in Settings except Settings itself.
+
+The types are in [`src/core/ext/api.ts`](../core/ext/api.ts): `Manifest`, `Condition`, `Ctx` and
+`Game`. Each field is documented there.
+
+## A folder
+
+```
+src/extensions/<id>/
+  manifest.ts   data: when to activate, what it contributes
+  index.tsx     the code, a lazy chunk (index.ts without JSX)
+  *.css         optional; imported by index, so it ships with the chunk
+  i18n/<tag>.json   optional, for extensions with a lot of text (see Strings)
+```
+
+- **The id is the folder name**: `a-z`, `0-9` and `-`.
+- **The manifest is data.** It is `export default {...} satisfies Manifest`, with only `import type`
+  imports. The build evaluates it, checks it, and compiles its conditions into core, so none of its
+  code ships. The build stops on an unknown field or a broken rule, naming the file.
+- **The code** exports `activate(ctx)` (or a default function). It may also export `deactivate(ctx)`,
+  which must undo everything `activate` did. Then a switch in Settings applies at once; without it,
+  a switch applies from the next page on.
+
+```ts
+// manifest.ts
+import type { Manifest } from "../../core/ext/api";
+
+export default {
+  name: "Example",
+  description: "One line for the Settings list.",
+  activate: [{ press: "[data-example]" }],
+} satisfies Manifest;
+```
+
+```tsx
+// index.tsx
+import type { Ctx } from "../../core/ext/api";
+import "./example.css";
+
+export function activate(ctx: Ctx) {
+  ctx.toast(ctx.t("example.hello", "Hello"));
+}
+```
+
+## When it loads
+
+`activate` is a list of conditions. The extension activates when any one of them holds, and every
+field in a condition must hold.
+
+- **Page state:** `page`, `view`, `game`, `root`, `minWidth`, `html` (a class boot set), `exists` (a
+  selector), `rows`, and `stale` (a localStorage cache older than some time). These are decided
+  once, when core starts.
+- **Timing:** `at: "idle"` waits for an idle callback; `after` waits so many ms.
+- **Interaction:** `press`, `hover` or `focus` on a selector, or `hook` (another extension emitted
+  it). One per condition. A press is held while the chunk loads and then replayed on the element,
+  so the extension's own listener, or a link's or popover button's native behaviour, still gets it.
+  With `run: "<command>"`, every press runs that command instead.
+- **`prefetch`** takes the same conditions. It fetches the code without running it, so activating
+  later is instant. Hovering the button that opens an extension is the usual one.
+- `activate: []` means it waits for something to ask for it: a hook, a command or a prefetch.
+
+Don't load on every page what one button needs. Load on the press, and prefetch on hover.
+
+| Extension                                                      | Activates on                                                                           |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `settings`                                                     | a press on the gear, or `nav:open`; prefetched on hover and on idle after 2.5 s        |
+| `navmenu`                                                      | a press or hover on a nav menu button                                                  |
+| `search`                                                       | a press on a search button (runs `search.open`), focus, `/`, Ctrl/Cmd+K, or `nav:open` |
+| `sort`                                                         | a press on a column heading; prefetched on hover                                       |
+| `grid`                                                         | a press on the grid toggle, or `html.gv` (grid mode at load)                           |
+| `patch`                                                        | a press on the crumb's patch pill, or on idle where it exists                          |
+| `details`                                                      | folder pages without a view                                                            |
+| `side`, `pins`                                                 | idle, on folder pages at 1241px and wider                                              |
+| `vlist`                                                        | a listing with rows (long names; windowing above 3000 rows)                            |
+| `ver`                                                          | idle, when the cached version numbers are older than 6 h                               |
+| `land`                                                         | home and each game's root                                                              |
+| `nf`                                                           | the 404 page                                                                           |
+| `bin`, `cdn`, `docs`, `champion`, `emblem`, `runes`, `tftplan` | their view (see Views)                                                                 |
+
+## What it gets: `ctx`
+
+|                           |                                                                            |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `ctx.CD`, `ctx.route`     | the boot script's `window.CD` and the route (`patch`, `prefix`, `view`)    |
+| `ctx.el`                  | the element that triggered it (press, hover, focus)                        |
+| `ctx.t(key, en, vars?)`   | a string in the page's language, with English as the fallback              |
+| `ctx.toast(msg)`          | a short status line                                                        |
+| `ctx.hooks`               | `on`, `emit` (events), `provide` and `ask` (answers from every provider)   |
+| `ctx.commands`            | `register(id, fn)`, `run(id)`: commands declared in `contributes.commands` |
+| `ctx.settings`            | `get`, `set` and `signal` for the keys in `contributes.settings`           |
+| `ctx.storage`             | localStorage under `cd.x.<id>.<key>`; never throws                         |
+| `ctx.contributions(kind)` | every enabled extension's contributions of one kind                        |
+| `ctx.extensions`          | the list, the user's switches, and a signal that changes with them         |
+| `ctx.signal`              | aborted on `deactivate`: pass it to `addEventListener`                     |
+
+Hooks core emits: `file:select`, `pins:change`, `theme:change` and `route:change`. Extensions emit
+their own, for example `nav:open` (navmenu) and `notFound:closest` (asked by nf). Add `?ext=debug` to
+a URL to log activations and hooks to the console.
+
+## What it contributes
+
+- **`commands`:** an id and the keys that run it anywhere. Plain keys never fire while typing or
+  inside a dialog; `mod+` keys always do. `input: true` focuses a stand-in field while the chunk
+  loads, so a phone raises its keyboard inside the tap.
+- **`settings`:** key, type, default and English label, read and written through `ctx.settings`.
+  The Settings sheet does not show them yet; no extension declares any so far.
+- **`fileActions`:** a button in the details panel for files whose name matches a regex.
+- **`reserve`:** `<html>` classes boot sets before the first paint to keep the extension's space (a
+  column, a spacer). They are dropped when the extension is off, so nothing is left empty.
+
+## Off
+
+The switches are saved in localStorage as `cd.ext`, `{"<id>": 0 | 1}`, holding only what differs
+from the default. Boot reads it before the first paint:
+
+- An off extension's id is in `CD.xo`, and `<html>` gets `x-<id>`. CSS hides its buttons with that
+  class (`src/styles/toggles.css`).
+- Its reserved classes and its view are never set, so the plain listing shows.
+- Core never loads its code.
+
+`default: false` makes one opt-in. `required: true` makes one impossible to turn off.
+
+## Views
+
+A view is an extension that renders on top of, or instead of, a folder's listing. It is chosen by
+`?view=<name>`, `?bin=<file>` or a game's folder paths (`Game.views`). Boot decides it before the
+first paint and sets `html.vw-<view>`, so the view's CSS can hide `#list` without a flash. The
+extension activates with `activate: [{ view: "<name>" }]`.
+
+## Strings
+
+- **Keys go in `src/i18n/locales/en.json`** under the extension's id (`"example": {...}`). The other
+  languages fall back to English until they are translated; `npm run i18n:check` lists the gaps.
+- **A namespace named after an extension ships lazily** (`<lang>.x.<hash>.js`), merged before any
+  extension activates. Two exceptions stay in the blocking dictionary because core shows them
+  itself: `<id>.label` (the stand-in field's name) and `<id>.loadFail` (the toast when the chunk will
+  not load).
+- **Labels and names:** `<id>.settings.<key>` translates a setting's label; `ext.<id>.name` and
+  `ext.<id>.description` translate the Settings list. None exist yet, so it shows the manifest's
+  English.
+- **A lot of text** (bin, cdn, docs) goes in the folder's own `i18n/<tag>.json`, loaded with
+  `import.meta.glob`.
+- **In code:** `ctx.t`, or `t`, `tn` and `num` from `src/core/i18n.ts`. Counts always go through
+  `tn` (plurals); never build a sentence from pieces.
+
+## Games
+
+A game is an extension with `contributes.game` and no code: `manifest.ts`, its strings and its
+images. The build (`scripts/games.ts`) makes every per-game table from the manifests:
+
+- boot's colours, art and path views;
+- the shell's nav badges, picker, home tiles and footer links;
+- the CSS game tokens;
+- the version pills (`virtual:cd-games-ver`), titles (`-seo`) and landing data (`-land`);
+- search's view folders (`-views`).
+
+Adding a game needs only a new folder; nothing else is edited. The `lol` folder is the main game
+(`main: true`): home and every page outside a game root are its pages. Copy the closest game's
+folder and change:
+
+- `manifest.ts`: colours, channels, home tile order, version source, landing heights, popular files
+  (see `Game` in api.ts);
+- `i18n/<tag>.json`: `{"games": {"<id>": "Name", "<id>Short": "Short"}, "hero": {"<id>": "…"}}`;
+- `badge.webp` (icon), `tile.webp` (home tile), `art.webp` (hero art), `card.webp` (live card).
+
+The landing heights (`landHeight`) are measured: open the game's root in Chromium, in English, at
+each width where the block's height changes, and write them down. They keep the page from moving
+when the landing block arrives.
+
+Turned off, a game's links leave the nav, picker, home tiles and footer from the next page on. Its
+own pages keep working.
+
+## How core loads them
+
+`scripts/ext.ts` reads every manifest at build time and writes:
+
+| Module                | Used by           | Holds                                                                                                                      |
+| --------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `virtual:cd-ext`      | core, every page  | the compiled triggers (`T`), commands (`K`), keys (`Y`), load-failure messages (`F`) and each extension's `import()` (`L`) |
+| `virtual:cd-ext-meta` | the runtime chunk | contributions, hook triggers, defaults                                                                                     |
+| `virtual:cd-ext-info` | settings          | names and descriptions                                                                                                     |
+| `__EXT__`             | the boot script   | which are off by default or required, and the classes and views that belong to one                                         |
+
+Conditions compile to plain expressions (`src/core/ext/conditions.ts`), so core carries no
+interpreter. Activating an extension fetches three things together: its chunk, the runtime chunk
+(`src/core/ext/runtime.ts`, the API behind `ctx`) and, on a non-English page, the lazy dictionary. A
+chunk that fails to load reloads the page once; if it fails again, a toast says so.
+
+Extensions can also arrive at run time: `window.CDE` is a queue of module URLs. Each module exports
+`id`, `manifest` and `activate`. Their state and hook conditions are honoured, and the user's
+switches apply. They cannot add a game: games are read at build time only.
+
+## Budgets
+
+Core JS is held to 5200 B brotli and everything an extension adds to core counts: one row per
+condition, command and key. Keep manifests lean, and keep the code in the chunk. `npm run build`
+fails when a budget is over (`scripts/size.ts`); never raise one to make room.

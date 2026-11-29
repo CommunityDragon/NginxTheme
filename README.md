@@ -14,7 +14,7 @@ plus assets. Neither needs nginx or server changes.
 npm install              # once, at the root: one lock and one node_modules for both
 npm run build            # both: themes/explore/dist and themes/raw/dist, each with its size report
 npm run build:explore    # or one of them (build:raw)
-npm run dev:explore      # http://localhost:5173/latest/
+npm run dev:explore      # http://localhost:5173/lol/latest/
 npm run dev:raw          # http://localhost:8080/
 npm run typecheck
 npm run lint

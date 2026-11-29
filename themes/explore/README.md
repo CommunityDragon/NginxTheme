@@ -6,7 +6,7 @@ It is the `explore` workspace of this repo: run `npm install` once at the repo r
 `themes/explore/` (or from the root, as `npm run <script> -w explore`):
 
 ```sh
-npm run dev        # http://localhost:5173/latest/ : live listings wrapped in the local build
+npm run dev        # http://localhost:5173/lol/latest/ : live listings wrapped in the local build
 npm run build      # dist/ + size report (fails when over budget)
 npm run typecheck
 npm run lint
@@ -20,4 +20,6 @@ npm run lint
 installed, so pages Cloudflare still caches keep working; the pages (`nginx-before.html`,
 `nginx-after.html`, `header.html`, `footer.html`, `home.html`, `404.html`) are swapped last.
 
-Architecture, island API, i18n, sizes and next steps are in [V5-NOTES.md](V5-NOTES.md).
+How a page is built, the source layout, i18n, sizes and known gaps are in
+[ARCHITECTURE.md](ARCHITECTURE.md). Every feature is an extension, and so is every game: the guide
+to writing one is [src/extensions/README.md](src/extensions/README.md).
