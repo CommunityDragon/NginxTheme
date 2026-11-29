@@ -155,6 +155,8 @@ function churn(prev: Hit[], next: Hit[], m: number): number {
 
 /** query, scope and results survive closing the palette (until reload) */
 let keepQ = "";
+/** keepQ is still being typed (core's stand-in field took it while the chunk loaded) */
+let typing = false;
 let keepScope: "dir" | "all" | null = null;
 let keepRes: Res | null = null;
 const RECENT = "cd.search.recent";
@@ -1397,9 +1399,11 @@ function focusInput() {
   const i = m?.el.querySelector<HTMLInputElement>(".cds-in input");
   if (!i) return;
   i.focus({ preventScroll: true });
-  // with a mouse, typing replaces the kept query; on touch the caret goes to its end
-  if (matchMedia("(hover:hover)").matches) i.select();
+  // with a mouse, typing replaces the kept query; on touch, or while it is still being typed, the
+  // caret goes to its end
+  if (!typing && matchMedia("(hover:hover)").matches) i.select();
   else i.setSelectionRange(i.value.length, i.value.length);
+  typing = false;
 }
 
 function show() {
@@ -1503,8 +1507,10 @@ export function mountSearch(
     if (opts.q) keepQ = opts.q;
     // anything typed before the chunk arrived: core's stand-in field, or the page's own box
     const a = document.activeElement;
-    if (a instanceof HTMLInputElement && a.value && !el.contains(a))
+    if (a instanceof HTMLInputElement && a.value && !el.contains(a)) {
       keepQ = a.value;
+      typing = true;
+    }
   }
   if (!m || m.el !== el) {
     if (m) render(null, m.el);
