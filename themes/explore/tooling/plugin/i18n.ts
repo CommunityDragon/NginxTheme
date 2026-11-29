@@ -11,7 +11,7 @@ import { BASE, type Dict, hash6, type Json, noExport, readSrc, SRC } from "./com
 const LOCALES = join(SRC, "i18n/locales");
 export const LANG_CSS = join(SRC, "i18n/lang.css");
 
-/** namespaces the game-data view extensions load themselves (champion/kit.tsx words(), through a
+/** namespaces the game-data view extensions load themselves (core/view-words.ts words(), through a
  *  `<locale>.json?words` import that load() below trims to them), so they stay out of the blocking
  *  dictionaries and the shared English chunk */
 export const WORDS = ["champion", "runes", "emblem", "tftplan"];

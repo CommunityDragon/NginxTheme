@@ -22,8 +22,8 @@
   display: none !important;
 }
 /* game-data views (boot.ts sets vw-<name> before the first paint): the view renders into #vwroot, a
-   placeholder in pages/_layout.html that kit.tsx root() reuses, and the listing under it never
-   paints. html.vf (the view's Files tab, remembered) folds the view to its tabs and shows the
+   placeholder in pages/_layout.html that lib/view-root.ts root() reuses, and the listing under it
+   never paints. html.vf (the view's Files tab, remembered) folds the view to its tabs and shows the
    listing. */
 #vwroot {
   display: none;

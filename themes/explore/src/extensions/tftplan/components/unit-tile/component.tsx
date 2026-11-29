@@ -1,0 +1,53 @@
+// A unit's tile, in the pool or on the board: its portrait in its cost's ring, the name over its foot
+// and its cost and traits in the title. A click adds it to the team or takes it off.
+import type { FunctionComponent } from "preact";
+import { t, tn } from "../../../../core/i18n";
+import { gameUrl } from "../../../../lib/game-data";
+import { shy, wide } from "../../../../lib/view-tile-names";
+import { COST } from "../../state/colors";
+import type { Unit } from "../../state/worker";
+
+// a unit's traits as a list in the UI language ("A, B, C" / "A、B、C"), the formatter made once
+let lf: Intl.ListFormat | undefined;
+const list = (a: string[]) => {
+  try {
+    lf ||= new Intl.ListFormat(window.CD.lang, { type: "unit" });
+    return lf.format(a);
+  } catch {
+    return a.join(", ");
+  }
+};
+
+export interface Props {
+  /** the page's patch ("" outside one) */
+  patch: string;
+  /** the unit */
+  unit: Unit;
+  /** in the pool: the unit is on the team */
+  inTeam?: boolean;
+  /** drawn in a board slot rather than the pool */
+  slot?: boolean;
+  /** adds the unit (by key) to the team or takes it off */
+  onToggle: (key: string) => void;
+}
+
+export const UnitTile: FunctionComponent<Props> = ({ patch, unit: u, inTeam, slot, onToggle }) => (
+  <button
+    type="button"
+    class={`unit-tile${slot ? " unit-tile--slot" : ""}${inTeam ? " is-in-team" : ""}`}
+    style={{ "--cc": COST[u[2]], "--w": wide(u[1]) }}
+    title={t("tftplan.tip", {
+      name: u[1],
+      cost: tn("tftplan.gold", u[2]),
+      traits: list(u[3]),
+    })}
+    aria-label={u[1]}
+    aria-pressed={slot ? undefined : !!inTeam}
+    onClick={() => onToggle(u[0])}
+  >
+    <img loading="lazy" src={gameUrl(patch, u[4])} alt="" />
+    <span>{shy(u[1], 9.5)}</span>
+  </button>
+);
+
+if (import.meta.env.MODE === "development") UnitTile.displayName = "UnitTile";

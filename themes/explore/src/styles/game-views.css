@@ -1,5 +1,6 @@
-/* shared by the game-data views (champion, runes, emblem, tftplan); ships with their chunks only.
-   The view box itself (.vwr, #vwroot) is in main.css: it is drawn before this chunk loads. */
+/* shared by the game-data views (champion, runes, emblem, tftplan): each view's index.tsx imports it
+   ahead of its own sheet, so it ships with their chunks only. The view box itself (.vwr, #vwroot)
+   is in main.css: it is drawn before this chunk loads. */
 .vh {
   display: flex;
   align-items: center;

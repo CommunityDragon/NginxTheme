@@ -12,7 +12,7 @@ import "./sheet.css";
 
 // A language is a src/i18n/locales/<tag>.json file: dropping one in adds it here (and to the build
 // and the boot matcher). Each shows under its own name; DisplayNames names a tag missing from NAMES.
-// Same glob (and so the same chunks, never loaded here) as the view words in champion/kit.tsx.
+// Same glob (and so the same chunks, never loaded here) as the view words in core/view-words.ts.
 const NAMES: Record<string, string> = {
   en: "English",
   de: "Deutsch",

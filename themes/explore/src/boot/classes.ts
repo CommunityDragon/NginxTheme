@@ -7,7 +7,7 @@ import { ag, g, gm, gr, P, ps, pt, rd, vw, xo } from "./route";
 const COLOR: Record<string, string> = __COLOR__;
 export const cls = ["js", `pt-${pt}`, `g-${g}`];
 if (vw) cls.push("vw", `vw-${vw}`);
-// a view folded to its Files tab (champion/kit.tsx Frame) shows the listing under its tabs
+// a view folded to its Files tab (components/view-frame) shows the listing under its tabs
 if (vw && get(`cd.vw.${vw}`) === "files") cls.push("vf");
 if (
   gm === "grid" ||

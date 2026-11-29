@@ -1,17 +1,17 @@
-/* runes view: the mock's rune tree (.rw) with the selected rune's full text beside it */
-.rv {
+/* runes view: the mock's rune tree (.rune-tree) with the selected rune's full text beside it */
+.rune-view {
   display: grid;
   grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
-.rw {
+.rune-tree {
   border-radius: 16px;
   padding: 12px;
   background: var(--glass-in);
   box-shadow: var(--edge);
 }
-.dark .rw {
+.dark .rune-tree {
   background:
     radial-gradient(
       90% 60% at 50% 0%,
@@ -22,12 +22,12 @@
 }
 /* each tab takes its name's width and the room left is shared out (stretched auto tracks), so a short name
    lends its space to a long one instead of five equal cells cutting "Czarnoksięstwo" or "Entschlossenheit" */
-.rst {
+.rune-tree__paths {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, auto));
   gap: 4px;
 }
-.rst button {
+.rune-tree__path {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -41,7 +41,7 @@
 }
 /* a long tree name ("Entschlossenheit", "Доминирование", "Determinazione") breaks at a hyphenation point onto a
    second line; where the browser has no dictionary for the language (pl) it still ends in an ellipsis, never cut */
-.rst button span {
+.rune-tree__path span {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -51,42 +51,42 @@
   line-height: 1.2;
   text-align: center;
 }
-.rst button img {
+.rune-tree__path img {
   width: 26px;
   height: 26px;
   filter: grayscale(1) brightness(1.4);
   opacity: 0.55;
 }
-.rst button:hover {
+.rune-tree__path:hover {
   background: var(--hover);
 }
-.rst button.on {
+.rune-tree__path.is-selected {
   background: color-mix(in srgb, var(--sc) 16%, transparent);
   color: var(--fg);
 }
-.rst button.on img {
+.rune-tree__path.is-selected img {
   filter: none;
   opacity: 1;
 }
-.rtip {
+.rune-tree__tooltip {
   margin: 8px 0 6px;
   text-align: center;
   color: var(--muted);
   font-size: 12.5px;
 }
-.rrow {
+.rune-tree__row {
   display: flex;
   justify-content: center;
   gap: 16px;
   padding: 7px 0;
 }
-.rrow.keys {
+.rune-tree__row--keystones {
   gap: 12px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--hover-strong);
   margin-bottom: 4px;
 }
-.rn {
+.rune-tree__rune {
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -94,13 +94,13 @@
   background: rgba(0, 0, 0, 0.35);
   transition: transform 0.15s;
 }
-.rn.key {
+.rune-tree__rune--keystone {
   width: 54px;
   height: 54px;
   padding: 2px;
   background: none;
 }
-.rn img {
+.rune-tree__rune img {
   width: 100%;
   height: 100%;
   display: block;
@@ -108,23 +108,23 @@
   opacity: 0.45;
   transition: 0.15s;
 }
-.rn:hover img {
+.rune-tree__rune:hover img {
   opacity: 0.8;
 }
-.rn.on {
+.rune-tree__rune.is-selected {
   box-shadow: 0 0 0 2px var(--sc);
 }
-.rn.key.on {
+.rune-tree__rune--keystone.is-selected {
   box-shadow: none;
 }
-.rn.on img {
+.rune-tree__rune.is-selected img {
   filter: none;
   opacity: 1;
 }
-.rn.key.on img {
+.rune-tree__rune--keystone.is-selected img {
   filter: drop-shadow(0 0 10px color-mix(in srgb, var(--sc) 70%, transparent));
 }
-.rsel {
+.rune-detail {
   padding: 12px 14px;
   border-radius: 12px;
   background: var(--hover);
@@ -132,73 +132,73 @@
   line-height: 1.45;
   min-width: 0;
 }
-.rsel .rh {
+.rune-detail__header {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 8px;
 }
-.rsel .rh img {
+.rune-detail__header img {
   width: 48px;
   height: 48px;
   flex: none;
 }
-.rsel .rh b {
+.rune-detail__header b {
   display: block;
   font-size: 15px;
   color: var(--sc);
 }
-.rsel .rh span {
+.rune-detail__header span {
   color: var(--faint);
   font-size: 12px;
 }
-html:not(.dark) .rsel .rh b {
+html:not(.dark) .rune-detail__header b {
   color: color-mix(in srgb, var(--sc) 60%, #000);
 }
-.rsel p {
+.rune-detail p {
   margin: 4px 0 0;
   color: var(--muted);
   white-space: pre-line;
 }
-.rsel .rsd {
+.rune-detail .rune-detail__short {
   color: var(--fg);
 }
-.rsel .lk {
+.rune-detail__links {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 12px;
 }
 @media (max-width: 860px) {
-  .rv {
+  .rune-view {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 640px) {
-  .rw {
+  .rune-tree {
     padding: 10px 8px;
   }
-  .rst button {
+  .rune-tree__path {
     font-size: 10.5px;
     letter-spacing: -0.02em;
   }
 }
 /* the narrowest phones: the tabs reach into the card's padding */
 @media (max-width: 359px) {
-  .rst {
+  .rune-tree__paths {
     margin: 0 -6px;
   }
-  .rst button {
+  .rune-tree__path {
     padding-inline: 0;
     font-size: 10px;
   }
 }
 /* touch: the 36px runes reach 4px further to tap (44px; the rows keep 8px between them) */
 @media (pointer: coarse) {
-  .rn {
+  .rune-tree__rune {
     position: relative;
   }
-  .rn:not(.key)::after {
+  .rune-tree__rune:not(.rune-tree__rune--keystone)::after {
     content: "";
     position: absolute;
     inset: -4px;

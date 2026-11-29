@@ -83,7 +83,7 @@ The listing CSS styles nginx's own `<table id=list>`:
 | `src/extensions/<id>/` | one folder per extension ([guide](src/extensions/README.md)); a game is a folder of `../../shared/games/`                                                      |
 | `src/styles/`          | the core stylesheet and its partials                                                                                                                           |
 | `src/lib/`             | code several extensions share: `rows.ts` (the listing as data), `fit.ts` (sticky cards), `html.ts`, `lists.ts`, `search/` (the search engine)                  |
-| `src/components/`      | `kit.tsx`, the game-data views' shared parts                                                                                                                   |
+| `src/components/`      | components two or more extensions use, a folder each (`icon`, `json-block`, `view-frame`, ...)                                                                 |
 | `src/workers/search/`  | the search worker                                                                                                                                              |
 | `src/i18n/`            | `locales/<tag>.json` and the per-language typography (`lang.css`)                                                                                              |
 | `tooling/plugin/`      | the Vite plugin: `index.ts` composes `shell`, `boot`, `i18n`, `assets`, `virtual`, `css` and `common`                                                          |

@@ -1,8 +1,8 @@
 /* ranked emblem view: the mock's stage and tier ladder, capped so it stays a preview */
-.emw {
+.emblem-view__layout {
   max-width: 560px;
 }
-.ems {
+.emblem-view__stage {
   position: relative;
   border-radius: 14px;
   overflow: hidden;
@@ -18,20 +18,20 @@
   display: grid;
   place-items: center;
 }
-.ems video,
-.ems img {
+.emblem-view__stage video,
+.emblem-view__stage img {
   position: absolute;
   inset: 0;
   margin: auto;
   object-fit: contain;
   display: block;
 }
-.ems img {
+.emblem-view__stage img {
   width: 100%;
   height: 100%;
   transform: translateY(6%) scale(1.85);
 }
-.ems video {
+.emblem-view__stage video {
   height: 128%;
   width: auto;
   top: 0;
@@ -39,7 +39,7 @@
   opacity: 0.95;
   transform: translateY(4%);
 }
-.emt {
+.emblem-view__tier {
   position: absolute;
   z-index: 1;
   left: 12px;
@@ -50,33 +50,33 @@
   letter-spacing: -0.01em;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
 }
-.emt small {
+.emblem-view__tier small {
   display: block;
   font-weight: 500;
   font-size: 11.5px;
   color: rgba(255, 255, 255, 0.6);
 }
-.emlad {
+.emblem-view__ladder {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
   gap: 2px;
   margin-top: 8px;
 }
-.emlad button {
+.emblem-view__rung {
   padding: 4px 0;
   border-radius: 8px;
   opacity: 0.5;
   transition: opacity 0.15s;
 }
-.emlad button:hover {
+.emblem-view__rung:hover {
   opacity: 0.85;
   background: var(--hover);
 }
-.emlad button.on {
+.emblem-view__rung.is-selected {
   opacity: 1;
   background: var(--hover-strong);
 }
-.emlad img {
+.emblem-view__rung img {
   width: 100%;
   max-width: 26px;
   aspect-ratio: 1;
@@ -84,22 +84,22 @@
   display: block;
   margin: 0 auto;
 }
-.emw .lk {
+.emblem-view__links {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 12px;
 }
-.emlad span {
+.emblem-view__rung span {
   display: none;
 }
 /* a wide panel: the ladder (with the tier names) and the links beside the stage, instead of half
    the panel empty and the ladder pushed below the fold */
-.emc {
+.emblem-view {
   container-type: inline-size;
 }
 @container (min-width: 760px) {
-  .emw {
+  .emblem-view__layout {
     max-width: none;
     display: grid;
     grid-template-columns: minmax(0, 560px) minmax(200px, 1fr);
@@ -107,17 +107,17 @@
     gap: 12px 20px;
     align-items: start;
   }
-  .ems {
+  .emblem-view__stage {
     grid-row: 1 / 3;
   }
   /* the ladder reads down each column (Iron … Platinum, then Emerald … Challenger), not across */
-  .emlad {
+  .emblem-view__ladder {
     display: block;
     columns: 150px;
     column-gap: 6px;
     margin-top: 0;
   }
-  .emlad button {
+  .emblem-view__rung {
     display: flex;
     width: 100%;
     break-inside: avoid;
@@ -130,21 +130,21 @@
     text-align: left;
     opacity: 0.6;
   }
-  .emlad img {
+  .emblem-view__rung img {
     max-width: 22px;
     margin: 0;
   }
-  .emlad span {
+  .emblem-view__rung span {
     display: block;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .emw .lk {
+  .emblem-view__links {
     margin-top: 0;
   }
-  .emw .lk .chip {
+  .emblem-view__links .chip {
     max-width: 100%;
     height: auto;
     min-height: 30px;
@@ -156,7 +156,7 @@
 }
 /* touch: 40px tier buttons */
 @media (pointer: coarse) {
-  .emlad button {
+  .emblem-view__rung {
     padding-block: 7px;
   }
 }

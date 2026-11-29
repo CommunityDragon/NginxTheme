@@ -10,7 +10,7 @@ export const t = (k: string, v?: Record<string, string | number>): string => {
 };
 
 /** English fallback for strings that stay out of the shared English chunk (the game-data view
- *  words, champion/kit.tsx). Kept apart from CD.L so an English plural form (`.one`) never wins
+ *  words, core/view-words.ts). Kept apart from CD.L so an English plural form (`.one`) never wins
  *  over the current language's `.other` in tn. */
 export const enFallback = (d: Record<string, string>) => {
   for (const k in d) en[k] ??= d[k];

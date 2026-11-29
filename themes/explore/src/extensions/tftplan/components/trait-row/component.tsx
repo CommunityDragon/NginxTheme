@@ -1,0 +1,43 @@
+// One of the team's traits: its hexagon in the reached tier's colour, the team's count of it, and
+// its breakpoints with the reached one bold. A trait below its first breakpoint is dimmed.
+import type { FunctionComponent } from "preact";
+import { t } from "../../../../core/i18n";
+import { gameUrl } from "../../../../lib/game-data";
+import { STYLE } from "../../state/colors";
+import type { Trait } from "../../state/team";
+
+export interface Props {
+  /** the page's patch ("" outside one) */
+  patch: string;
+  /** the trait, counted over the team */
+  trait: Trait;
+}
+
+export const TraitRow: FunctionComponent<Props> = ({ patch, trait }) => {
+  const on = trait.level >= 0;
+  // tr and tx: mobile.css clips the trait's name on phones (.tr .tx span)
+  return (
+    <div
+      class={`trait-row tr${on ? "" : " is-inactive"}`}
+      style={{
+        "--tc": on ? STYLE[trait.style] || "#888" : "transparent",
+      }}
+      title={on ? (STYLE[trait.style] ? t(`tftplan.style.${trait.style}`) : "") : t("tftplan.off")}
+    >
+      <span class="trait-row__hex">
+        <img src={gameUrl(patch, trait.icon)} alt="" />
+      </span>
+      <b class="num">{trait.count}</b>
+      <div class="trait-row__text tx">
+        <span>{trait.name}</span>
+        <small class="num">
+          {trait.breakpoints.map((m, i) => (
+            <em class={i === trait.level ? "is-reached" : ""}>{m}</em>
+          ))}
+        </small>
+      </div>
+    </div>
+  );
+};
+
+if (import.meta.env.MODE === "development") TraitRow.displayName = "TraitRow";
