@@ -37,7 +37,7 @@
 <!-- the page's own head tags: before the boot script, which reads what they set (CD404) -->
 <slot name="head"></slot>
 <script>%BOOT%</script>
-<link rel=preload as=image href=%img:logo-sw% fetchpriority=high>
+<link rel=preload as=image href=%img:logo-white% fetchpriority=high>
 <link rel=stylesheet href=%CSS%>
 <script type=module src=%CORE%></script>
 <script defer src="https://umami.communitydragon.org/script.js" data-website-id="1d941026-1e41-4f5c-8f01-c6d750b924bb"></script>
@@ -51,7 +51,7 @@
      the game badge drew in after the first paint and the sheet's in after the first open. They are
      the same five badges and two logos, a few KB. -->
 <div id=nx><div id=no><div id=nw><header id=nav><div class=wrap>
-  <a class=logo href=/ aria-label=CommunityDragon><img class=w src=%img:logo-sw% width=30 height=30 alt=""><img class=c src=%img:logo-s% width=30 height=30 alt=""></a>
+  <a class=logo href=/ aria-label=CommunityDragon><img class=w src=%img:logo-white% width=30 height=30 alt=""><img class=c src=%img:logo-color% width=30 height=30 alt=""></a>
   <nav class=gnav aria-label=Games data-ia="aria-label:games.label">
     %games%<a class="gico live" href=/{g}/latest/ style="--gc:{color}" aria-label={name} data-ia="aria-label:games.{g}"><img class=gi src=%img:badge-{g}% width=28 height=28 alt=""><span class="tip lg"><b data-i=games.{g}>{name}</b><span data-i=games.live>Live</span></span></a>%/games%
     <button class=gsel popovertarget=gpop aria-haspopup=true>
@@ -184,7 +184,7 @@
 <footer class=site>
   <div class="wrap fgrid">
     <div class=fbrand>
-      <a href=/ class=flogo><img class=w src=%img:logo-sw% width=28 height=28 alt="" loading=lazy><img class=c src=%img:logo-s% width=28 height=28 alt="" loading=lazy><b>CommunityDragon</b></a>
+      <a href=/ class=flogo><img class=w src=%img:logo-white% width=28 height=28 alt="" loading=lazy><img class=c src=%img:logo-color% width=28 height=28 alt="" loading=lazy><b>CommunityDragon</b></a>
       <p data-i=footer.blurb>Files from Riot's games, unpacked and linkable since 2017. Built and kept running by volunteers.</p>
       <div class=fbtns><a class=support href=https://www.patreon.com/communitydragon target=_blank rel=noopener data-i=navbar.supportUs>Support us</a><a class=btn href=https://discord.gg/rZQwuek data-i=hero.discord>Join the Discord</a></div>
     </div>
