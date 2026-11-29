@@ -161,7 +161,9 @@ function checkGame(bad: (msg: string) => never, m: Manifest) {
   for (const r of g.version.read) if (r.regex) new RegExp(r.regex);
   for (const v of g.views || []) {
     new RegExp(v.path);
-    if (!/^\w+$/.test(v.view)) at("views", "{path, view}");
+    // anchored at both ends: search joins them into one regex (games.ts viewsModule)
+    if (!/^\^.*\/\$$/.test(v.path) || !/^\w+$/.test(v.view))
+      at("views", '{path: "^<folder>/$", view}');
   }
   if (!Array.isArray(g.popular)) at("popular", "a list of groups");
   g.popular.forEach(([, l], i) => {

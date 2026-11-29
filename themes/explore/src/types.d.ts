@@ -118,6 +118,11 @@ declare module "virtual:cd-games-seo" {
   const names: Record<string, string>;
   export default names;
 }
+declare module "virtual:cd-games-views" {
+  /** a folder that opens a path view (Game.views), as its URL path /<game>/<channel>/<path>/ */
+  const views: RegExp;
+  export default views;
+}
 declare module "virtual:cd-games-ver" {
   /** [game, channels, JSON under /<game>/<channel>/, [field, regex][] tried in turn, newest version
    *  folder as the fallback (1)] */

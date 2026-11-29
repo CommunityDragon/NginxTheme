@@ -14,6 +14,7 @@ export const GAME_IDS = {
   seo: "virtual:cd-games-seo",
   ver: "virtual:cd-games-ver",
   land: "virtual:cd-games-land",
+  views: "virtual:cd-games-views",
 };
 
 export interface G extends Game {
@@ -398,6 +399,18 @@ export function bootSource(code: string, gs: G[]) {
             ),
     )
     .join("\n");
+}
+
+/** virtual:cd-games-views: a regex matching a folder that opens a path view, as its URL path
+ *  (/<game>/<channel>/<path>/), for search's file links; never matches when no game has views */
+export function viewsModule(gs: G[]) {
+  const alt = gs
+    .filter((g) => g.views?.length)
+    .map(
+      (g) =>
+        `${esc(g.id)}/[^/]+/(?:${(g.views || []).map((v) => v.path.slice(1, -1)).join("|")})`,
+    );
+  return `export default ${alt.length ? re(`^/(?:${alt.join("|")})$`) : "/$^/"};`;
 }
 
 /** virtual:cd-games-seo: English names, for the tab titles */

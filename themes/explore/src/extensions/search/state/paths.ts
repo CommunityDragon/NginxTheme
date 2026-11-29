@@ -1,4 +1,5 @@
 // Names and URLs: how a path in the list becomes a link, and what to search for a missing name.
+import VDIR from "virtual:cd-games-views";
 
 export const urlOf = (patch: string, p: string) =>
   `/${patch}/${p.split("/").map(encodeURIComponent).join("/")}`;
@@ -36,12 +37,9 @@ export const stemsOf = (name: string) => {
   return out;
 };
 
-// A folder inside a patch is an explore listing with the details panel, except the folders below.
-// VDIR duplicates League's path views (champions, summoner emblems, ranked emblems, TFT): those open as
-// their own page, so a file in them links to the folder itself. Keep it in step with the routes.
+// A folder inside a patch is an explore listing with the details panel, except a folder that opens
+// a path view (the games' manifests, VDIR): that is its own page, so a file in it links to the folder.
 const PDIR = /^\/[^/]+\/(?:latest|pbe|\d+(?:\.\d+)+)\/.+\/$/;
-const VDIR =
-  /^\/lol\/[^/]+\/(?:plugins\/rcp-be-lol-game-data\/global\/[^/]+\/v1\/champions|game\/assets\/loadouts\/summoneremblems|plugins\/rcp-fe-lol-static-assets\/global\/[^/]+\/ranked-emblem|cdragon\/tft)\/$/;
 /** where a row opens: a file opens in its folder's details panel (#f=name), not as the raw file */
 export const viewUrl = (u: string) => {
   const i = u.lastIndexOf("/") + 1;

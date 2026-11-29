@@ -3,7 +3,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { coreModule, EXT_IDS, extDir, infoModule, metaModule } from "../ext";
-import { GAME_IDS, landModule, seoModule, verModule } from "../games";
+import {
+  GAME_IDS,
+  landModule,
+  seoModule,
+  verModule,
+  viewsModule,
+} from "../games";
 import {
   SRC,
   type State,
@@ -61,6 +67,10 @@ export function loadVirtual(ctx: Watch, st: State, id: string) {
   if (id === `\0${GAME_IDS.land}`) {
     watchGames(ctx, st);
     return landModule(st.gs);
+  }
+  if (id === `\0${GAME_IDS.views}`) {
+    watchManifests(ctx, st);
+    return viewsModule(st.gs);
   }
   if (id !== `\0${EN_ID}`) return null;
   ctx.addWatchFile(EN_JSON);

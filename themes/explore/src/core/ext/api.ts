@@ -166,7 +166,8 @@ export interface Game {
     empty?: boolean;
   };
   /** folders that open a view (core/route.ts loads its extension): `path` a regex source tested
-   *  against the path under /<id>/<channel>/, with its closing "/" */
+   *  against the path under /<id>/<channel>/, from ^ to its closing "/$". Search links a file in
+   *  one to the folder, not to its details panel */
   views?: { path: string; view: string }[];
   /** the landing's popular files: [heading, [path, label?][]][]. A heading or label is an i18n key
    *  (land.*), a label may be plain text (else the file name shows). A path is under
