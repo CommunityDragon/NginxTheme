@@ -2,8 +2,9 @@
 import { get } from "./dom";
 import { prefs } from "./prefs";
 
-export const P = location.pathname;
-export const seg = P.split("/")
+export const pathname = location.pathname;
+export const seg = pathname
+  .split("/")
   .filter(Boolean)
   .map((s) => {
     try {
@@ -35,7 +36,7 @@ if (!vw && __VIEW_GAME__(r0) && CH.test(ps[0] || "")) {
   vw = __VIEW__(r0, f);
 }
 if (vw === "files") vw = "";
-// extensions that are off for this page (CD.xo): the user's switches (Settings, cd.ext {"<id>":0|1})
+// extensions that are off for this page (CD.disabledExtensions): the user's switches (Settings, cd.ext {"<id>":0|1})
 // over the defaults; a required one never is. A view whose extension is off is the plain listing,
 // and the classes that reserve an off one's space (classes.ts) are never set.
 export const xo: Record<string, 1> = {};
@@ -56,7 +57,7 @@ export let rd = false;
 if (st) {
   pt = "nf";
   vw = "";
-} else if (P === "/" && !vw) {
+} else if (pathname === "/" && !vw) {
   // a coming-soon link from before the game was exported (/?game=lor): it has its own root now.
   // stop() ends the parse here, so none of the home page's CSS, core, analytics, ads or images
   // load (it also aborts what the preload scanner already asked for). Nothing below may
@@ -71,7 +72,7 @@ if (st) {
 } else if (!vw && r0 && ps.length < 2 && (!ps[0] || CH.test(ps[0]))) pt = "game";
 
 // ?view=grid|list is a display mode of the plain listing, not a view: html.gv (grid extension).
-// No param and no saved pref ("auto"): CD.e() picks grid for all-image folders and skin folders.
+// No param and no saved pref ("auto"): CD.enhanceListing() picks grid for all-image folders and skin folders.
 export const gm =
   vw === "grid" || vw === "list"
     ? vw
@@ -79,8 +80,8 @@ export const gm =
       ? (prefs.view as string)
       : "";
 if (gm) vw = "";
-// auto mode (no ?view=, no saved pref): skin folders, and image folders CD.e found before (cd.gv),
-// start as a grid; CD.e decides a first visit
+// auto mode (no ?view=, no saved pref): skin folders, and image folders CD.enhanceListing found before (cd.gv),
+// start as a grid; CD.enhanceListing decides a first visit
 export const ag = !gm && pt === "dir" && !vw;
 // cd.ver key of a channel: "lol/latest", "val/latest"; the main game's outside a game root
 export const vk = (c: string) => `${r0 || __MAIN__}/${c}`;

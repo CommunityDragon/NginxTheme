@@ -130,9 +130,9 @@ export function mountSearch(
     }
   }
   const opts: SearchOpts = {
-    t: (k) => CD?.L?.[k] || "",
+    t: (k) => CD?.dictionary?.[k] || "",
     lang: CD?.lang,
-    q: CD?.st === 404 ? CD.seg[CD.seg.length - 1] : undefined,
+    q: CD?.status === 404 ? CD.segments[CD.segments.length - 1] : undefined,
     ...o,
     patch: o.patch || o.home || "",
     prefix: o.prefix || "",

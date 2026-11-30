@@ -15,11 +15,11 @@ const setDark = (on: boolean) => {
   requestAnimationFrame(() => requestAnimationFrame(() => cl.remove("notr")));
 };
 mq.addEventListener("change", (e) => {
-  if (!CD.get("cd.theme")) setDark(e.matches);
+  if (!CD.getStored("cd.theme")) setDark(e.matches);
 });
 $("themeBtn")?.addEventListener("click", () => {
   const dark = !has("dark");
   setDark(dark);
-  CD.set("cd.theme", dark === mq.matches ? null : dark ? "dark" : "light");
+  CD.setStored("cd.theme", dark === mq.matches ? null : dark ? "dark" : "light");
   navState();
 });

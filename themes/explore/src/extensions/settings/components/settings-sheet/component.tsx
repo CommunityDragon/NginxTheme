@@ -23,18 +23,18 @@ export const SettingsSheet: FunctionComponent<Props> = ({ ctx, close }) => {
   const h = document.documentElement;
   // read on every open (the sheet is drawn afresh): the nav's toggle or the system may have changed it
   const [theme, setTheme] = useState<"system" | "light" | "dark">(
-    (CD.get("cd.theme") as "light" | "dark") || "system",
+    (CD.getStored("cd.theme") as "light" | "dark") || "system",
   );
   const [prefs, setPrefs] = useState<Prefs>(() => readPrefs(CD));
   const pick = (v: typeof theme) => {
     setTheme(v);
-    CD.set("cd.theme", v === "system" ? null : v);
+    CD.setStored("cd.theme", v === "system" ? null : v);
     dark(v === "dark" || (v === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
   };
   const pref = (k: keyof Prefs, on: boolean) => {
     const p = { ...prefs, [k]: on || undefined };
     setPrefs(p);
-    CD.set("cd.prefs", JSON.stringify(p));
+    CD.setStored("cd.prefs", JSON.stringify(p));
     h.classList.toggle(k === "compact" ? "p-compact" : "p-noart", on);
     // art is set by the boot script; turning it back on needs the image it skipped
     if (k === "noart" && !on) {
@@ -43,11 +43,11 @@ export const SettingsSheet: FunctionComponent<Props> = ({ ctx, close }) => {
     }
   };
   const lang = (l: string) => {
-    CD.set("cd.lang", l);
+    CD.setStored("cd.lang", l);
     location.reload();
   };
   const reset = () => {
-    for (const k of ["cd.theme", "cd.prefs", "cd.lang", "cd.ext"]) CD.set(k, null);
+    for (const k of ["cd.theme", "cd.prefs", "cd.lang", "cd.ext"]) CD.setStored(k, null);
     location.reload();
   };
   return (

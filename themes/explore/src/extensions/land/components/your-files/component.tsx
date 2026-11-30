@@ -27,7 +27,7 @@ export const YourFiles: FunctionComponent<Props> = ({ CD }) => {
   }, []);
   const pins = stored(CD, "cd.pins");
   // this game's folders first, then the rest, newest first within each
-  const top = (p: string) => p.split("/")[1] === CD.g;
+  const top = (p: string) => p.split("/")[1] === CD.game;
   const rest = stored(CD, "cd.recent").filter((p) => p !== location.pathname);
   const rec = [...rest.filter(top), ...rest.filter((p) => !top(p))].slice(0, 5);
   // until the visitor picks a tab: pins when there are any, otherwise what they opened
@@ -48,7 +48,7 @@ export const YourFiles: FunctionComponent<Props> = ({ CD }) => {
       {l.length ? (
         <div class="owns" role="tabpanel">
           {l.map((p) => (
-            <OwnFile path={p} game={CD.g} key={p} />
+            <OwnFile path={p} game={CD.game} key={p} />
           ))}
         </div>
       ) : (

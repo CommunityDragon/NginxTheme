@@ -9,7 +9,7 @@ d.addEventListener("keydown", (e) => {
   if (
     e.key === "/" &&
     !(e.ctrlKey || e.metaKey || e.altKey) &&
-    CD.pt === "dir" &&
+    CD.pageType === "dir" &&
     filt?.offsetParent &&
     !(e.target as Element).closest?.(
       "input,textarea,select,[contenteditable],dialog,[role=dialog],#searchRoot",
@@ -38,7 +38,7 @@ if (filt) {
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
       const q = filt.value.trim().toLowerCase();
-      if (CD.big) {
+      if (CD.isBigListing) {
         d.dispatchEvent(new CustomEvent("cd:filter", { detail: q }));
         anchor();
         return;
@@ -56,9 +56,9 @@ if (filt) {
       if (empty) empty.hidden = shown > 0;
       if (cnt)
         cnt.textContent = q
-          ? CD.f(CD.t("list.of", "{n} of {total}"), {
+          ? CD.format(CD.t("list.of", "{n} of {total}"), {
               n: shown.toLocaleString(CD.lang),
-              total: CD.n.toLocaleString(CD.lang),
+              total: CD.rowCount.toLocaleString(CD.lang),
             })
           : total;
       anchor();

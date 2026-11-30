@@ -100,7 +100,7 @@ const all = (g: string): Promise<Vs> =>
     .catch(() => ({ p: [] }));
 export function read(CD: CDGlobal): Digest | null {
   try {
-    const g = JSON.parse(CD.get(KEY) || "null");
+    const g = JSON.parse(CD.getStored(KEY) || "null");
     return g?.v === 3 && g.p?.length ? g : null;
   } catch {
     return null;

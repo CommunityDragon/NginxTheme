@@ -10,7 +10,7 @@
 //          element once the extension is active (or failed: then the element's native behaviour,
 //          a link or a popover, still happens). With a command (`run`) every click runs it instead.
 //   hover  the pointer over it;  focus  focus inside it
-// An extension the user turned off (CD.xo, decided by the boot script) is never loaded.
+// An extension the user turned off (CD.disabledExtensions, decided by the boot script) is never loaded.
 import { L as chunk, F, K, T, Y } from "virtual:cd-ext";
 import type { Route } from "../route";
 import { lazyDict } from "./lazy-dict";
@@ -38,7 +38,7 @@ export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
   const cmds: Record<string, Cmd> = {};
   const wait: Record<string, 1> = {};
   // interaction rows still waiting for their element
-  let live = T.filter((t) => t[1] & 6 && !CD.xo[t[0]]);
+  let live = T.filter((t) => t[1] & 6 && !CD.disabledExtensions[t[0]]);
   const drop = (id: string, pf: number) => {
     live = live.filter((t) => t[0] !== id || (pf ? !(t[1] & 8) : !!t[4]));
   };
@@ -47,7 +47,7 @@ export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
     chunk[id]?.().catch(() => {});
   };
   const activate = (id: string, el?: Element) => {
-    if (CD.xo[id] || !chunk[id]) return Promise.resolve(false);
+    if (CD.disabledExtensions[id] || !chunk[id]) return Promise.resolve(false);
     act[id] ||= Promise.all([chunk[id](), import("./runtime"), lazyDict(CD)])
       .then(([m, rt]) => rt.run(host, id, m, el))
       .then(
@@ -91,7 +91,7 @@ export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
     const from = el || d.activeElement;
     if (cmds[c]) return cmds[c](e, from);
     const [id, inp] = k;
-    if (wait[c] || CD.xo[id]) return;
+    if (wait[c] || CD.disabledExtensions[id]) return;
     wait[c] = 1;
     // a command that opens a text field: iOS raises the keyboard only for a focus() inside the tap
     // itself, so a stand-in field takes it now and hands it (and anything typed) over once the
@@ -115,7 +115,7 @@ export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
   const host: Host = { CD, r, toast, cmds, activate, run };
 
   for (const [id, k, p, a] of T) {
-    if (k & 6 || CD.xo[id] || (p && !p(CD, r))) continue;
+    if (k & 6 || CD.disabledExtensions[id] || (p && !p(CD, r))) continue;
     const go = () => (k & 8 ? pre(id) : activate(id));
     const later = () => (a ? setTimeout(go, a as number) : go());
     if (k & 1) idle(later);

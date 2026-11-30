@@ -40,7 +40,8 @@ export function sheetMarkup(nav: HTMLElement): SheetMarkup {
   sr.setAttribute("data-search", "");
   sr.innerHTML = `${icon("search")}<span></span>`;
   const games = kids("gpop");
-  for (const a of games) a.classList.toggle("on", CD?.pt !== "home" && a.dataset.g === CD?.g);
+  for (const a of games)
+    a.classList.toggle("on", CD?.pageType !== "home" && a.dataset.g === CD?.game);
   const pn = d.createElement("section");
   pn.className = "phone-menu__pins-section";
   const lk = kids("lpop");
@@ -55,7 +56,7 @@ export function sheetMarkup(nav: HTMLElement): SheetMarkup {
   // this page: only where the listing has its Copy URL / JSON buttons
   const cp = d.getElementById("copyBtn");
   const js = d.getElementById("jsonA") as HTMLAnchorElement | null;
-  if (cp && js && CD?.pt !== "home") {
+  if (cp && js && CD?.pageType !== "home") {
     const pg = d.createElement("div");
     pg.innerHTML = `<button type=button class=phone-menu__copy>${icon("link")}<span>${esc(word("list.copy", "Copy URL"))}</span></button><a class=phone-menu__json href="${esc(js.href)}">${icon("braces")}<span>${esc(word("list.openJson", "Open as JSON"))}</span></a>`;
     (pg.firstChild as HTMLElement).onclick = () => cp.click();
@@ -68,6 +69,6 @@ export function sheetMarkup(nav: HTMLElement): SheetMarkup {
   m.append(box);
   (nav.closest("#no") || nav).after(m);
   for (const el of m.querySelectorAll("[id]")) el.removeAttribute("id");
-  CD?.tr?.(m);
+  CD?.translateTree?.(m);
   return { sheet: m, search: sr, pins: pn };
 }

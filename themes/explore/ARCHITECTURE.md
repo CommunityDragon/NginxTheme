@@ -10,7 +10,7 @@ nginx (fancyindex) writes every directory page in three parts:
 ```
 /.theme/nginx-before.html   <head>, nav, hero, notice, sidebar, pathbar, toolbar ... ends with <h1 id=path>
 fancyindex output           /lol/latest/foo/</h1><table id="list"> ... </table>
-/.theme/nginx-after.html    <script>CD.e()</script>, empty state, footer, toast, AdSense
+/.theme/nginx-after.html    <script>CD.enhanceListing()</script>, empty state, footer, toast, AdSense
 ```
 
 The sources are in `src/pages/`, in the convention both themes share (`shared/tooling/pages.ts`,
@@ -30,7 +30,7 @@ Home is written as `pages/index.html` (and as `home.html`, which the vhost serve
 status pages as `404.html` and `500.html`, and `pages.json` lists every page file for the deploy.
 nginx sends a status page at the address that failed (its `error_page`, see the
 [root README](../../README.md#status-pages)). The page sets `window.CDS` to its status before boot
-runs, so the page type is `nf` on both and `CD.st` says which; the 404 runs the `nf` extension (the
+runs, so the page type is `nf` on both and `CD.status` says which; the 404 runs the `nf` extension (the
 closest folder that exists), the 500 offers a retry of the same address and home.
 
 **What runs, in order**
@@ -43,10 +43,10 @@ closest folder that exists), the 500 offers a retry of the same address and home
      `vw vw-<view>`, `p-compact`, `p-noart`, `nn`, `x-<id>` for each extension that is off), `--g`
      (the game colour) and the hero art preload;
    - `locale`: the language, and on non-English pages the blocking dictionary (§4);
-   - `cd`: `window.CD`, whose helpers the shell's small inline `<script>CD.x()</script>` calls use.
+   - `cd`: `window.CD`, whose helpers the shell's small inline `<script>CD.fillHero()</script>` calls use.
      `h` fills the hero, `s` the search labels, `v` the version pills, `c` the breadcrumbs, `e`
      the listing.
-2. **`CD.e()`** is the first thing in nginx-after.html. It runs once on the finished table. It marks rows
+2. **`CD.enhanceListing()`** is the first thing in nginx-after.html. It runs once on the finished table. It marks rows
    (`up`, `d`), splits extensions into `span.x`, formats dates, counts rows, and sets `big` above
    3000 rows.
 3. **Core** (`src/core/main.ts`, the only module script, deferred) adds behaviour only. Each concern
@@ -147,7 +147,7 @@ refetches. An LRU index in `pv:idx` caps them at 2 MB / 200 entries.
 
 - **Classes on `<html>`:**
   - `dp`: the details column is shown (boot sets it unless `cd.prefs.nodet`);
-  - `gv`: grid mode (boot sets it from `?view=grid` or `cd.prefs.view`; `CD.e()` sets it for
+  - `gv`: grid mode (boot sets it from `?view=grid` or `cd.prefs.view`; `CD.enhanceListing()` sets it for
     all-image and skin folders);
   - `sel`: a file is selected (on a phone it opens the sheet).
 - **Selection** lives in the hash, `#f=<name>`, with one history entry per open panel, so Back
@@ -164,11 +164,11 @@ refetches. An LRU index in `pv:idx` caps them at 2 MB / 200 entries.
 - **Other locales.** The boot script runs
   `document.write("<script src=/.theme/v5/i18n/<lang>.<hash>.js>")` from `<head>`. That is a
   parser-blocking script, so it runs before any `<body>` byte is parsed.
-  - It sets `CD.L` and the `--t-*` CSS variables.
+  - It sets `CD.dictionary` and the `--t-*` CSS variables.
   - It starts a MutationObserver that rewrites `[data-i]` text and `[data-ia]` attributes as the
     parser inserts them. MutationObserver callbacks are microtasks, and a microtask checkpoint
     always runs before the next rendering opportunity, so no English node can be painted.
-  - The observer stops at `<h1 id=path>`, so it never walks the listing. `CD.e()` turns it back on
+  - The observer stops at `<h1 id=path>`, so it never walks the listing. `CD.enhanceListing()` turns it back on
     for nginx-after.html, and `DOMContentLoaded` does a final sweep.
 - **Notice and status page strings** (`notice.*`, `nf.*`, `err.*`) ship in a second blocking file,
   `<lang>.n.<hash>.js`. Boot writes it in the same `document.write`, but only where they can show:
@@ -177,7 +177,7 @@ refetches. An LRU index in `pv:idx` caps them at 2 MB / 200 entries.
 - **Lazy strings.** A namespace named after an extension folder goes into `<lang>.x.<hash>.js`
   instead (rules in `tooling/plugin/i18n.ts`). The exceptions are keys the shell or boot sources
   reference, and `<id>.label` / `<id>.loadFail`, which core shows itself. The blocking script sets
-  `CD.X` to that file. Core fetches it as soon as it runs and merges it into `CD.L` before any
+  `CD.lazyDictionaryUrl` to that file. Core fetches it as soon as it runs and merges it into `CD.dictionary` before any
   extension activates (`src/core/ext/host.ts`).
   - `SHELL_LAZY` moves the menu descriptions, which are only seen once a menu is open, into the lazy
     file too. The dictionary script adds `.xl` to `<html>`, which hides them, and core removes it

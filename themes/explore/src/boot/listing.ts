@@ -1,14 +1,14 @@
-// The listing nginx streams: its rows formatted as they arrive (watchRows) and the rest by CD.e,
-// dates and sizes in the UI language (CD.dt, CD.sz), long file names cut in the middle (CD.nm).
+// The listing nginx streams: its rows formatted as they arrive (watchRows) and the rest by CD.enhanceListing,
+// dates and sizes in the UI language (CD.formatDate, CD.formatSize), long file names cut in the middle (CD.splitFileName).
 import { CD } from "./cd";
 import { $, d, get, h, set } from "./dom";
 import { lang } from "./locale";
-import { ag, P, pt, Q } from "./route";
+import { ag, pathname, pt, Q } from "./route";
 import { f, t, tn } from "./text";
 
 const MON = "JanFebMarAprMayJunJulAugSepOctNovDec";
-// listing dates and sizes (CD.dt, CD.sz): formatters made once, on first use. One per row cost
-// ~0.25 ms each, most of CD.e's time on a 2k-row folder
+// listing dates and sizes (CD.formatDate, CD.formatSize): formatters made once, on first use. One per row cost
+// ~0.25 ms each, most of CD.enhanceListing's time on a 2k-row folder
 let rtf: Intl.RelativeTimeFormat | undefined;
 let DF: Intl.DateTimeFormat | undefined;
 const DS: Intl.DateTimeFormat[] = [];
@@ -33,16 +33,16 @@ export const nm = (a: HTMLElement, n: string) => {
   };
   a.replaceChildren(sp("b", s.slice(0, k)), sp("t", s.slice(k)), sp("x", n.slice(x)));
 };
-// listing rows, formatted in order while nginx streams them (lo, started by CD.c) and the rest by
-// CD.e: ek rows done, dirs and image files among them. A folder over 3000 rows is windowed by the
+// listing rows, formatted in order while nginx streams them (lo, started by CD.fillCrumbs) and the rest by
+// CD.enhanceListing: ek rows done, dirs and image files among them. A folder over 3000 rows is windowed by the
 // vlist extension, which formats its rows itself; only its first 3000 are done here.
-let ek = 0;
+let enhancedRows = 0;
 let dirs = 0;
 let imgs = 0;
 let lo: MutationObserver | undefined;
 const er = (rows: HTMLCollectionOf<HTMLTableRowElement>, end: number) => {
-  for (; ek < end; ek++) {
-    const r = rows[ek];
+  for (; enhancedRows < end; enhancedRows++) {
+    const r = rows[enhancedRows];
     const a = r.cells[0]?.firstElementChild as HTMLAnchorElement | null;
     if (!a) continue;
     // a sorted listing (?C=M&O=A) carries its order into the folder links ("x/?C=M&O=A"):
@@ -60,19 +60,19 @@ const er = (rows: HTMLCollectionOf<HTMLTableRowElement>, end: number) => {
       dirs++;
       r.className = "d";
     } else if (/\.(png|jpe?g|webp|gif|svg)$/i.test(href)) imgs++;
-    if (ek > 3000) continue;
+    if (enhancedRows > 3000) continue;
     // nginx's own size and date text stay in data-s / data-d (lib/rows.ts reads them)
     const sc = r.cells[1];
     if (sc && lang !== "en") {
       sc.dataset.s = sc.textContent || "";
-      sc.textContent = CD.sz(sc.dataset.s);
+      sc.textContent = CD.formatSize(sc.dataset.s);
     }
     const dc = r.cells[2];
     if (dc) {
       const v = dc.textContent || "";
       dc.dataset.d = v;
-      dc.title = CD.dt(v, 1);
-      dc.textContent = CD.dt(v);
+      dc.title = CD.formatDate(v, 1);
+      dc.textContent = CD.formatDate(v);
     }
     // fancyindex truncates long names in the text; the title attribute has the full one
     const name = a.title || a.textContent || "";
@@ -81,7 +81,7 @@ const er = (rows: HTMLCollectionOf<HTMLTableRowElement>, end: number) => {
   }
 };
 // rows are formatted as they arrive, all but the last (it may still be streaming), before the
-// browser paints them: no raw nginx row ever shows. CD.e stops this. Started by CD.c.
+// browser paints them: no raw nginx row ever shows. CD.enhanceListing stops this. Started by CD.fillCrumbs.
 export const watchRows = () => {
   if (!lo && pt === "dir") {
     lo = new MutationObserver(() => {
@@ -141,7 +141,7 @@ export const sz = (s: string) => {
 
 // mark rows, split extensions, count. Inline as the first thing in nginx-after.html.
 export const e = () => {
-  CD.T?.();
+  CD.observeTranslations?.();
   lo?.disconnect();
   const tb = d.querySelector("#list tbody") as HTMLTableSectionElement | null;
   if (!tb) return;
@@ -150,22 +150,25 @@ export const e = () => {
   const big = n > 3000;
   er(rows, n);
   const up = n && rows[0].className === "up" ? 1 : 0;
-  CD.n = n - up;
-  CD.big = big;
+  CD.rowCount = n - up;
+  CD.isBigListing = big;
   if (big) h.classList.add("big");
-  const files = CD.n - dirs;
+  const files = CD.rowCount - dirs;
   // folders alone: phones show their dates in the one value column, not their (blank) sizes
   if (dirs && !files) h.classList.add("od");
   // the all-images verdict is kept per folder (cd.gv, the last 60) so that boot starts the next
   // visit as a grid, rather than switching after the list has painted
   if (ag) {
     const k = (get("cd.gv") || "").split("\n");
-    const was = k.includes(P);
+    const was = k.includes(pathname);
     const g = !!files && imgs === files;
     if (g) h.classList.add("gv");
     else if (was) h.classList.remove("gv");
     if (g !== was)
-      set("cd.gv", (g ? [P, ...k] : k.filter((x) => x !== P)).slice(0, 60).join("\n") || null);
+      set(
+        "cd.gv",
+        (g ? [pathname, ...k] : k.filter((x) => x !== pathname)).slice(0, 60).join("\n") || null,
+      );
   }
   const c = $("cnt");
   if (c) {

@@ -1,7 +1,7 @@
 // seo.ts: the BreadcrumbList, one entry per path segment (the raw, still-encoded ones for URLs)
 import { ORIGIN, SITE } from "./seo-tables";
 
-/** `seg`: the decoded segments (CD.seg); `name`: the game's English name, for the first one */
+/** `seg`: the decoded segments (CD.segments); `name`: the game's English name, for the first one */
 export function breadcrumbs(head: HTMLHeadElement, seg: string[], name: string) {
   const raw = location.pathname.split("/").filter(Boolean);
   if (!raw.length) return;

@@ -3,7 +3,7 @@
 
 export const stored = (CD: CDGlobal, k: string): string[] => {
   try {
-    const l = JSON.parse(CD.get(k) || "[]");
+    const l = JSON.parse(CD.getStored(k) || "[]");
     return Array.isArray(l) ? l : [];
   } catch {
     return [];

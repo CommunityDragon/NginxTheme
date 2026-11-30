@@ -60,7 +60,7 @@ export function sharedPopup(
 /** the current game, as raw marks it (main.css also highlights it from g-<game> on <html>) */
 export function markCurrentGame() {
   const CD = window.CD;
-  if (CD?.pt !== "home")
+  if (CD?.pageType !== "home")
     for (const a of document.querySelectorAll<HTMLElement>("#gpop a[data-g]"))
-      a.classList.toggle("on", a.dataset.g === CD?.g);
+      a.classList.toggle("on", a.dataset.g === CD?.game);
 }

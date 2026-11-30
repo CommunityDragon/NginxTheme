@@ -19,10 +19,10 @@ export interface Props {
 
 export const ViewFrame: FunctionComponent<Props> = ({ name, title, sub, tools, children }) => {
   const k = `cd.vw.${name}`;
-  const [off, setOff] = useState(window.CD.get(k) === "files");
+  const [off, setOff] = useState(window.CD.getStored(k) === "files");
   const pick = (f: boolean) => {
     setOff(f);
-    window.CD.set(k, f ? "files" : null);
+    window.CD.setStored(k, f ? "files" : null);
     // main.css: html.vf shows the listing under the folded view (boot sets it from the same key)
     document.documentElement.classList.toggle("vf", f);
     if (f) document.getElementById("filt")?.focus({ preventScroll: true });

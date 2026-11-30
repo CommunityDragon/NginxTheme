@@ -29,7 +29,7 @@ export const ChannelCardValues: FunctionComponent<Props> = ({
       {build && <small>.{build}</small>}
     </span>
     <span class="sm in" key={updated ? "v" : "e"}>
-      {updated ? CD.f(t("land.updated"), { ago: when(updated, CD.lang) }) : ""}
+      {updated ? CD.format(t("land.updated"), { ago: when(updated, CD.lang) }) : ""}
     </span>
   </>
 );

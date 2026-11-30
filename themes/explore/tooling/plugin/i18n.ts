@@ -108,8 +108,8 @@ export async function emitDictionaries(ctx: Emit, gs: G[], pageFiles: string[]) 
   const codes: Record<string, string> = {};
   const ncodes: Record<string, string> = {};
   // A namespace named after an extension (src/extensions/<id>/, shared/games/<id>/) holds strings
-  // only that lazy extension renders: they go into a second, lazy file (CD.X) that
-  // core/ext/host.ts merges into CD.L before activating one, so the blocking dictionary stays small
+  // only that lazy extension renders: they go into a second, lazy file (CD.lazyDictionaryUrl) that
+  // core/ext/host.ts merges into CD.dictionary before activating one, so the blocking dictionary stays small
   // as extensions add strings.
   // Keys the shell or boot script reference (data-i, data-ia, "key") stay blocking, except
   // SHELL_LAZY, and so do CORE_EXT.
@@ -156,9 +156,9 @@ export async function emitDictionaries(ctx: Emit, gs: G[], pageFiles: string[]) 
     const xName = `v5/i18n/${lang}.x.${hash6(xcode)}.js`;
     ctx.emitFile({ type: "asset", fileName: xName, source: xcode });
     codes[lang] =
-      `(function(L){${noExport(tr.code)}})(${JSON.stringify(L)});CD.X=${JSON.stringify(BASE + xName)};\n`;
+      `(function(L){${noExport(tr.code)}})(${JSON.stringify(L)});CD.lazyDictionaryUrl=${JSON.stringify(BASE + xName)};\n`;
     // runs right after the main file (same document.write), before <body> is parsed
-    ncodes[lang] = `CD.L&&Object.assign(CD.L,${JSON.stringify(N)});\n`;
+    ncodes[lang] = `CD.dictionary&&Object.assign(CD.dictionary,${JSON.stringify(N)});\n`;
   }
   // One hash over all of them: __I18N__ (inline on every page) then repeats a single value,
   // which compresses to almost nothing however many languages there are. A visitor only ever

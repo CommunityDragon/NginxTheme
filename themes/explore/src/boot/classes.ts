@@ -2,7 +2,7 @@
 // before the first paint, plus the hero art's preload.
 import { d, get, h } from "./dom";
 import { dark, prefs } from "./prefs";
-import { ag, g, gm, gr, P, ps, pt, rd, vw, xo } from "./route";
+import { ag, g, gm, gr, pathname, ps, pt, rd, vw, xo } from "./route";
 
 const COLOR: Record<string, string> = __COLOR__;
 export const cls = ["js", `pt-${pt}`, `g-${g}`];
@@ -12,8 +12,8 @@ if (vw && get(`cd.vw.${vw}`) === "files") cls.push("vf");
 if (
   gm === "grid" ||
   (ag &&
-    (/game-data\/global\/[^/]+\/assets\/characters\/[^/]+\/skins\/$/.test(P) ||
-      (get("cd.gv") || "").split("\n").includes(P)))
+    (/game-data\/global\/[^/]+\/assets\/characters\/[^/]+\/skins\/$/.test(pathname) ||
+      (get("cd.gv") || "").split("\n").includes(pathname)))
 )
   cls.push("gv");
 // a game's root (/lol/, /tft/, /val/): the landing block lists every version, so the plain
@@ -49,7 +49,7 @@ h.style.setProperty("--g", COLOR[g]);
     h.classList.add("edge");
 }
 
-// the hero <img> gets its src from CD.h() in <body>; start the download now, from <head>
+// the hero <img> gets its src from CD.fillHero() in <body>; start the download now, from <head>
 export const art = rd || prefs.noart ? "" : gr ? __IMG__[`art-${g}`] : __IMG__.hero;
 if (art) {
   const l = d.createElement("link");

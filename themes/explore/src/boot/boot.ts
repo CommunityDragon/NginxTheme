@@ -2,7 +2,7 @@
 // Runs before <body> exists, so everything decided here is in place for the first paint:
 //   - html classes: js, dark, pt-<page type>, g-<game>, p-compact, p-noart, nn (notice hidden)
 //   - the locale; non-English locales document.write() a blocking dictionary script
-//   - window.CD with small helpers that inline <script>CD.x()</script> calls in the shell use
+//   - window.CD with small helpers that inline <script>CD.fillHero()</script> calls in the shell use
 // Keep it dependency-free and small: every byte here is on every page. The build bundles these
 // modules into one script (tooling/plugin/boot.ts); the order of the imports is the order they run.
 //   dom       document, <html>, storage and escape helpers

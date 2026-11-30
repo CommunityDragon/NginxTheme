@@ -89,7 +89,7 @@ export default async function mount(ctx: Ctx) {
   const S = viewState(bin, hk);
 
   // ---- side: file, then objects grouped by type
-  const folder = CD.seg.slice(-2).join("/");
+  const folder = CD.segments.slice(-2).join("/");
   const fsize =
     d
       .querySelector(`#list a[href="${CSS.escape(encodeURIComponent(file))}"]`)

@@ -1,61 +1,61 @@
 /** Page type: home hub, game landing (/lol/, /lol/latest/, /val/latest/), any
- *  folder, or a status page (404.html, 500.html: nginx's error pages; CD.st says which) */
+ *  folder, or a status page (404.html, 500.html: nginx's error pages; CD.status says which) */
 type PageType = "home" | "game" | "dir" | "nf";
 
 /** Set up synchronously by the inline boot script in <head>; shared by core and extensions. */
 interface CDGlobal {
-  pt: PageType;
+  pageType: PageType;
   /** the status a status page was sent for (404, 500); 0 on every other page */
-  st: number;
+  status: number;
   /** game key: a game extension's id (shared/games/<id>/); the main game's
    *  outside every game root */
-  g: string;
+  game: string;
   /** root of a game other than the main one when the page is under one; "" for the main game */
-  gr: string;
+  otherGameRoot: string;
   /** the page's game root segment (any game's, the main one's too); "" on the home page and outside
    *  a game */
-  r: string;
+  gameRoot: string;
   /** special view requested by the URL (?view=<name>, ?bin=<file> gives "bin"); "" for a plain listing */
-  vw: string;
+  view: string;
   /** extensions off for this page (the user's switches over the defaults, core/ext/) */
-  xo: Record<string, 1>;
+  disabledExtensions: Record<string, 1>;
   lang: string;
   /** decoded path segments of location.pathname */
-  seg: string[];
+  segments: string[];
   /** dictionary for non-English locales (flattened keys), set by the blocking i18n script */
-  L?: Record<string, string>;
+  dictionary?: Record<string, string>;
   /** URL of the lazy dictionary with extension-only strings (non-English), merged into L by core */
-  X?: string;
+  lazyDictionaryUrl?: string;
   /** translate with an English fallback */
   t(k: string, en: string): string;
   /** replace {name} placeholders */
-  f(s: string, v: Record<string, string | number>): string;
+  format(s: string, v: Record<string, string | number>): string;
   /** plural with an English fallback: "{n} files" from k.one / k.few / … / k.other (Intl.PluralRules
    *  of the UI language), {n} formatted in it. Extensions use tn() from core/i18n.ts instead. */
   tn(k: string, n: number, one: string, other: string): string;
   /** number of listing rows; `big` when the virtual list extension takes over */
-  n: number;
-  big: boolean;
+  rowCount: number;
+  isBigListing: boolean;
   /** hero, crumbs, listing enhancers called by inline scripts in the shell */
-  hk(): void;
-  h(): void;
-  c(): void;
+  setHeroClasses(): void;
+  fillHero(): void;
+  fillCrumbs(): void;
   /** fill [data-ver] elements from the cd.ver cache */
-  v(): void;
-  e(): void;
+  fillVersions(): void;
+  enhanceListing(): void;
   /** format an nginx listing date ("2026-Nov-18 07:24", UTC) for display; `full`: date and time, UTC */
-  dt(s: string, full?: 1): string;
+  formatDate(s: string, full?: 1): string;
   /** nginx's size text ("602.3 KiB") in the UI language: decimal sign and unit names (list.units.*) */
-  sz(s: string): string;
+  formatSize(s: string): string;
   /** a listing link's file name: head (.b, cut by its ellipsis), the stem's end (.t) and the extension (.x) */
-  nm(a: HTMLElement, n: string): void;
-  s(): void;
+  splitFileName(a: HTMLElement, n: string): void;
+  fillSearchLabels(): void;
   /** i18n script hooks: re-observe, translate a subtree */
-  T?: () => void;
-  tr?: (root: ParentNode) => void;
+  observeTranslations?: () => void;
+  translateTree?: (root: ParentNode) => void;
   /** localStorage helpers that never throw */
-  get(k: string): string | null;
-  set(k: string, v: string | null): void;
+  getStored(k: string): string | null;
+  setStored(k: string, v: string | null): void;
 }
 interface Window {
   CD: CDGlobal;

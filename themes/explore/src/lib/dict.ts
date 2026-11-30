@@ -34,9 +34,9 @@ export async function dict(en: Src, lazy: Record<string, () => Promise<unknown>>
         E[`${k}.other`];
       const w: Record<string, string | number> = {};
       for (const x in v) w[x] = typeof v[x] === "number" ? v[x].toLocaleString(CD.lang) : v[x];
-      return CD.f(s, w);
+      return CD.format(s, w);
     }
     const s = L[k] || E[k] || k;
-    return v ? CD.f(s, v) : s;
+    return v ? CD.format(s, v) : s;
   };
 }

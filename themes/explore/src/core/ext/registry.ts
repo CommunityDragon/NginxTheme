@@ -30,7 +30,7 @@ export const parse = <T>(s: string | null, v: T): T => {
     return v;
   }
 };
-export const choices = () => parse<Record<string, 0 | 1>>(H.CD.get("cd.ext"), {});
+export const choices = () => parse<Record<string, 0 | 1>>(H.CD.getStored("cd.ext"), {});
 export const rows = () => {
   const o: Record<string, (typeof meta)[string]> = { ...meta };
   for (const [id, m] of Object.entries(extra))
@@ -59,7 +59,7 @@ export function list(): ExtInfo[] {
       id,
       name: H.CD.t(`ext.${id}.name`, name),
       description: H.CD.t(`ext.${id}.description`, description),
-      on: !H.CD.xo[id],
+      on: !H.CD.disabledExtensions[id],
       want: m.q || (u[id] == null ? m.d : u[id] === 1),
       required: m.q,
       live: !!on.get(id)?.m.deactivate,
@@ -73,14 +73,14 @@ export function set(id: string, want: boolean) {
   const u = choices();
   if (want === m.d) delete u[id];
   else u[id] = want ? 1 : 0;
-  H.CD.set("cd.ext", Object.keys(u).length ? JSON.stringify(u) : null);
+  H.CD.setStored("cd.ext", Object.keys(u).length ? JSON.stringify(u) : null);
   // live off: the extension undoes itself; its triggers in core stop, and CSS hides them (x-<id>)
   const a = on.get(id);
   if (!want && a?.m.deactivate) {
     safe(id, () => a.m.deactivate?.(a.ctx));
     a.ac.abort();
     on.delete(id);
-    H.CD.xo[id] = 1;
+    H.CD.disabledExtensions[id] = 1;
     d.documentElement.classList.add(`x-${id}`);
     for (const c in owner) if (owner[c] === id) delete H.cmds[c];
     log("off", id);

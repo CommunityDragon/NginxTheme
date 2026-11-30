@@ -43,7 +43,7 @@ export const PopularIndex: FunctionComponent<Props> = ({
         </div>
       ) : (
         <div class="popular-index__group" key={g}>
-          <h3>{CD.f(t(g), vars)}</h3>
+          <h3>{CD.format(t(g), vars)}</h3>
           <div class="popular-index__links">
             {l.map(([p, label]) => {
               const dir = p.endsWith("/");

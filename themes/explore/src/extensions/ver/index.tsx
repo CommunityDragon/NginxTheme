@@ -31,7 +31,7 @@ const read = (j: unknown, field: string, re?: RegExp) => {
 export default async function mount({ CD }: Ctx) {
   let ver: Record<string, string | number> = {};
   try {
-    ver = JSON.parse(CD.get("cd.ver") || "{}");
+    ver = JSON.parse(CD.getStored("cd.ver") || "{}");
   } catch {}
   const pairs = await Promise.all(
     GAMES.flatMap(([g, chs, url, fields, nw]) =>
@@ -53,9 +53,9 @@ export default async function mount({ CD }: Ctx) {
   );
   const next: Record<string, string | number> = { at: Date.now() };
   for (const [c, v] of pairs) if (v) next[c] = v;
-  CD.set("cd.ver", JSON.stringify(next));
+  CD.setStored("cd.ver", JSON.stringify(next));
   if (pairs.some(([c, v]) => v && v !== ver[c])) {
-    CD.v();
-    if (document.getElementById("crumbs")) CD.c();
+    CD.fillVersions();
+    if (document.getElementById("crumbs")) CD.fillCrumbs();
   }
 }

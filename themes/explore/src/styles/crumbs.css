@@ -66,7 +66,7 @@
     animation: vIn 0.3s;
   }
 }
-/* a last crumb still cut with the middle folded: the version goes, then the game (CD.c in boot.ts) */
+/* a last crumb still cut with the middle folded: the version goes, then the game (CD.fillCrumbs in boot.ts) */
 .crumbs.nv .patch .v,
 .crumbs.ng > :first-child,
 .crumbs.ng > :first-child + .sep {
@@ -86,7 +86,7 @@
   gap: 2px;
   flex: none;
 }
-/* the crumbs fully folded and the last one still cut beside the two actions (boot.ts CD.c sets .wrapped):
+/* the crumbs fully folded and the last one still cut beside the two actions (boot.ts CD.fillCrumbs sets .wrapped):
    the crumbs get the row to themselves and the actions go under them, at the end */
 .pathbar.wrapped {
   flex-wrap: wrap;

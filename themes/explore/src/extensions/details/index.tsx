@@ -78,7 +78,7 @@ export default async function mount(ctx: Ctx) {
   const folder = () => [
     <PanelBar title={t("details.folder")} pin={base} pinned={readPins().includes(base)} />,
     <FolderBody
-      name={CD.seg[CD.seg.length - 1] || "/"}
+      name={CD.segments[CD.segments.length - 1] || "/"}
       summary={folderSummary(CD, all)}
       url={location.origin + base}
       link={link(location.origin + base)}
@@ -99,8 +99,8 @@ export default async function mount(ctx: Ctx) {
         name={r.n}
         url={url}
         summary={fileSummary(CD, r, k)}
-        size={CD.sz(r.s)}
-        modified={CD.dt(r.d, 1)}
+        size={CD.formatSize(r.s)}
+        modified={CD.formatDate(r.d, 1)}
         action={action(r.n)}
         cdn={cdnFor(route.patch, route.prefix + r.n)}
         preview={

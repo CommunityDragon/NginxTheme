@@ -5,7 +5,7 @@ export interface SearchOpts {
   patch: string;
   /** current folder inside the patch, e.g. "game/assets/characters/" ("" = patch root) */
   prefix: string;
-  /** translate a key; "" (or the key) when missing, English is used then. Default: CD.L */
+  /** translate a key; "" (or the key) when missing, English is used then. Default: CD.dictionary */
   t: (k: string) => string;
   /** text to open with. Default: on the 404 page, the missing name */
   q?: string;

@@ -14,7 +14,7 @@ export function makeCtx(id: string, el: Element | undefined, ac: AbortController
   const sig = <T>(k: string) => {
     let s = sigs[k];
     if (!s) {
-      const v = parse<Record<string, unknown>>(CD.get(sk), {})[k];
+      const v = parse<Record<string, unknown>>(CD.getStored(sk), {})[k];
       s = sigs[k] = signal(v === undefined ? def(k) : v);
       let first = 1;
       s.subscribe((x) => {
@@ -22,10 +22,10 @@ export function makeCtx(id: string, el: Element | undefined, ac: AbortController
           first = 0;
           return;
         }
-        const o = parse<Record<string, unknown>>(CD.get(sk), {});
+        const o = parse<Record<string, unknown>>(CD.getStored(sk), {});
         if (x === def(k)) delete o[k];
         else o[k] = x;
-        CD.set(sk, Object.keys(o).length ? JSON.stringify(o) : null);
+        CD.setStored(sk, Object.keys(o).length ? JSON.stringify(o) : null);
       });
     }
     return s as Signal<T>;
@@ -39,7 +39,7 @@ export function makeCtx(id: string, el: Element | undefined, ac: AbortController
     toast: H.toast,
     t: (k, en, v) => {
       const s = CD.t(k, en);
-      return v ? CD.f(s, v) : s;
+      return v ? CD.format(s, v) : s;
     },
     hooks: {
       on: (n, f) => {
@@ -66,14 +66,14 @@ export function makeCtx(id: string, el: Element | undefined, ac: AbortController
       signal: sig,
     },
     storage: {
-      get: (k) => CD.get(`cd.x.${id}.${k}`),
-      set: (k, v) => CD.set(`cd.x.${id}.${k}`, v),
+      get: (k) => CD.getStored(`cd.x.${id}.${k}`),
+      set: (k, v) => CD.setStored(`cd.x.${id}.${k}`, v),
     },
     fetch: (...a) => fetch(...a),
     navigate: (u) => location.assign(u),
     contributions: (kind) =>
       Object.entries(rows())
-        .filter(([x]) => !CD.xo[x])
+        .filter(([x]) => !CD.disabledExtensions[x])
         .flatMap(([x, m]) =>
           ((m.c[kind] || []) as object[]).map((c) => ({ ...c, ext: x })),
         ) as never,

@@ -19,7 +19,7 @@ export const EarlierSeasons: FunctionComponent<Props> = ({ seasons, CD }) => (
           <details>
             <summary>
               <b>{m + 2010}</b>
-              <span class="sn">{CD.f(t("land.season"), { n: m })}</span>
+              <span class="sn">{CD.format(t("land.season"), { n: m })}</span>
               <span class="timeline__range num">
                 {es[es.length - 1][0]} – {es[0][0]}
               </span>

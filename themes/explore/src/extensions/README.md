@@ -125,7 +125,7 @@ a URL to log activations and hooks to the console.
 The switches are saved in localStorage as `cd.ext`, `{"<id>": 0 | 1}`, holding only what differs
 from the default. Boot reads it before the first paint:
 
-- An off extension's id is in `CD.xo`, and `<html>` gets `x-<id>`. CSS hides its buttons with that
+- An off extension's id is in `CD.disabledExtensions`, and `<html>` gets `x-<id>`. CSS hides its buttons with that
   class (`src/styles/toggles.css`).
 - Its reserved classes and its view are never set, so the plain listing shows.
 - Core never loads its code.

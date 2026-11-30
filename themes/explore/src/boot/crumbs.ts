@@ -1,7 +1,7 @@
 // The breadcrumbs, folded to one line, and the JSON link.
 import { $, esc, get } from "./dom";
 import { watchRows } from "./listing";
-import { bin, CH, P, r0, seg, vk } from "./route";
+import { bin, CH, pathname, r0, seg, vk } from "./route";
 import { t } from "./text";
 
 // crumbs: the bar's width at the last fold, and the observer that refolds when it changes
@@ -71,6 +71,6 @@ export const crumbs = () => {
     ro = new ResizeObserver(() => cw !== nav.clientWidth && crumbs());
     ro.observe(nav);
   }
-  ($("jsonA") as HTMLAnchorElement).href = `/json${P}`;
+  ($("jsonA") as HTMLAnchorElement).href = `/json${pathname}`;
   watchRows();
 };

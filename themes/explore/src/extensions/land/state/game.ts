@@ -36,7 +36,7 @@ export const sets = (g: string) => !!GAMES[g].p[0]?.[1].some(([p]) => p.includes
 
 export function readGame(CD: CDGlobal, g: string): Game | null {
   try {
-    const x = JSON.parse(CD.get(gkey(g)) || "null");
+    const x = JSON.parse(CD.getStored(gkey(g)) || "null");
     return x?.v === 1 && x.p?.length ? x : null;
   } catch {
     return null;

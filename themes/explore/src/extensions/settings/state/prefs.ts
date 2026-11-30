@@ -4,7 +4,7 @@ export type Prefs = { compact?: boolean; noart?: boolean };
 
 export function readPrefs(CD: CDGlobal): Prefs {
   try {
-    return JSON.parse(CD.get("cd.prefs") || "{}") || {};
+    return JSON.parse(CD.getStored("cd.prefs") || "{}") || {};
   } catch {
     return {};
   }

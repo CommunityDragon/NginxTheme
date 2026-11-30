@@ -7,7 +7,7 @@ export const nav = $("nav") as HTMLElement; // always in the shell
 export const page = $("page");
 export const hs = $("heroQ")?.parentElement; // the hero search button
 // 404: no sheet (#page is hidden), the footer is the first thing to reach the bar
-export const ft = CD.pt === "nf" ? d.querySelector("footer.site") : null;
+export const ft = CD.pageType === "nf" ? d.querySelector("footer.site") : null;
 // the sheet's --st offset (theme dependent)
 export const st = () =>
   parseFloat(getComputedStyle(page as HTMLElement).getPropertyValue("--st")) || 0;

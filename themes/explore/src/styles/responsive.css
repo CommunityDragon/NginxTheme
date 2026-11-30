@@ -179,7 +179,7 @@
   #list:has(th.on:last-child) th:nth-child(2) {
     order: 0;
   }
-  /* a folder of folders alone has no size to show (html.od, set by CD.e): its dates take the column */
+  /* a folder of folders alone has no size to show (html.od, set by CD.enhanceListing): its dates take the column */
   .od #list td.date {
     display: block;
   }

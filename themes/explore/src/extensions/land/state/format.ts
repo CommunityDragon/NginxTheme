@@ -6,7 +6,7 @@ import { d } from "./util";
 /** the "± n days" form only in a language that has it: one that has "expected {d}" but not yet that
  *  form keeps its own sentence, rather than mixing in the English one (A2-n6) */
 export const pmOk = () => {
-  const L = window.CD.L;
+  const L = window.CD.dictionary;
   return !L?.["land.npExp"] || !!L["land.npExpPm"];
 };
 

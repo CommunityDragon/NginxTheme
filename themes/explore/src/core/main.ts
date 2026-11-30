@@ -28,14 +28,14 @@ $("copyBtn")?.addEventListener("click", () => {
 
 // ---- donation notice: hidden for 14 days (the boot script reads cd.notice before paint) ---------
 $("noticeX")?.addEventListener("click", () => {
-  CD.set("cd.notice", String(Date.now()));
+  CD.setStored("cd.notice", String(Date.now()));
   cl.add("nn");
 });
 
 // ---- recents: the last folders visited, shown by the side extension --------------------------------
-if (CD.pt === "dir" && !CD.vw) {
+if (CD.pageType === "dir" && !CD.view) {
   const p = location.pathname;
-  CD.set(
+  CD.setStored(
     "cd.recent",
     JSON.stringify([p, ...readList("cd.recent").filter((x) => x !== p)].slice(0, 8)),
   );

@@ -7,11 +7,11 @@ import { SidePanel } from "./components/side-panel";
 
 export default function mount({ CD }: Ctx) {
   // under a game root the channel links point into it (/val/latest/, All patches = /val/)
-  if (CD.r)
+  if (CD.gameRoot)
     for (const a of document.querySelectorAll<HTMLAnchorElement>(
       "#side a[data-ch],#side a[data-all]",
     ))
-      a.href = `/${CD.r}/${a.dataset.ch ? `${a.dataset.ch}/` : ""}`;
+      a.href = `/${CD.gameRoot}/${a.dataset.ch ? `${a.dataset.ch}/` : ""}`;
   const el = document.getElementById("sidex");
   if (el) render(<SidePanel CD={CD} />, el);
   fit();

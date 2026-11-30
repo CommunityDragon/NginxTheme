@@ -37,15 +37,15 @@ export function seo(CD: CDGlobal, r: Route) {
   tc();
   new MutationObserver(tc).observe(h, { attributeFilter: ["class"] });
 
-  const pt = CD.pt;
+  const pt = CD.pageType;
   const en = CD.lang === "en";
   /** a whole-sentence template with its placeholders filled */
-  const t = (k: string, e: string, v: Record<string, string>) => CD.f(CD.t(k, e), v);
+  const t = (k: string, e: string, v: Record<string, string>) => CD.format(CD.t(k, e), v);
   const pr = new Intl.PluralRules(CD.lang);
   /** CD.tn with more placeholders than {n}; English writes the count as is (see the top) */
   const tn = (k: string, n: number, one: string, other: string, v: Record<string, string>) => {
-    const L = CD.L || {};
-    return CD.f(L[`${k}.${pr.select(n)}`] || L[`${k}.other`] || (n === 1 ? one : other), {
+    const L = CD.dictionary || {};
+    return CD.format(L[`${k}.${pr.select(n)}`] || L[`${k}.other`] || (n === 1 ? one : other), {
       ...v,
       n: en ? n : n.toLocaleString(CD.lang),
     });
@@ -67,7 +67,7 @@ export function seo(CD: CDGlobal, r: Route) {
     if (!en) {
       title(() =>
         pt === "nf"
-          ? [CD.st === 404 ? CD.t("seo.nf", "Not found") : CD.t("seo.err", "Server error")]
+          ? [CD.status === 404 ? CD.t("seo.nf", "Not found") : CD.t("seo.err", "Server error")]
           : [SITE, CD.t("seo.home", "League of Legends, TFT, VALORANT, 2XKO and LoR files")],
       );
       // the static head's description (pages/_layout.html), for both pages
@@ -81,9 +81,9 @@ export function seo(CD: CDGlobal, r: Route) {
     return;
   }
 
-  const seg = CD.seg;
-  const name = GAME[CD.r] || CD.r.toUpperCase();
-  const gName = () => (CD.r ? CD.t(`games.${CD.r}`, name) : "");
+  const seg = CD.segments;
+  const name = GAME[CD.gameRoot] || CD.gameRoot.toUpperCase();
+  const gName = () => (CD.gameRoot ? CD.t(`games.${CD.gameRoot}`, name) : "");
   const ch = r.patch ? seg[1] : "";
   // the channel as the menus label it: PBE in capitals, patch numbers as is
   const cn = ch === "pbe" ? "PBE" : ch;
@@ -123,7 +123,7 @@ export function seo(CD: CDGlobal, r: Route) {
     // menus' translated games.live as a title part of its own, never the English template
     title(() =>
       ch === "latest"
-        ? CD.L && !CD.L["seo.gameLive"]
+        ? CD.dictionary && !CD.dictionary["seo.gameLive"]
           ? [gName(), CD.t("games.live", "Live")]
           : [t("seo.gameLive", "{g} Live", { g: gName() })]
         : [ch ? t("seo.gameCh", "{g} {ch}", { g: gName(), ch: cn }) : gName()],
@@ -149,7 +149,7 @@ export function seo(CD: CDGlobal, r: Route) {
     ]);
     // inside a game: "game/ in League of Legends (latest): 659 files and folders, …"
     desc(() => {
-      const n = CD.n;
+      const n = CD.rowCount;
       const p = { dir: folder, game: inG() };
       return name
         ? n > 0
@@ -186,8 +186,8 @@ export function seo(CD: CDGlobal, r: Route) {
   const u = new URL(location.pathname, ORIGIN);
   if (bin) u.searchParams.set("bin", bin);
   // a path view (champions/, cdragon/tft/...) is the folder's own page: ?view= only when it is in the URL
-  else if (CD.vw && new URLSearchParams(location.search).get("view") === CD.vw)
-    u.searchParams.set("view", CD.vw);
+  else if (CD.view && new URLSearchParams(location.search).get("view") === CD.view)
+    u.searchParams.set("view", CD.view);
   let c = head.querySelector<HTMLLinkElement>("link[rel=canonical]");
   if (!c) {
     c = head.appendChild(d.createElement("link"));

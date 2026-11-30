@@ -28,7 +28,10 @@ export default async function mount(ctx: Ctx) {
   const binViewer = `${patchRoot(CD)}game/data/characters/ahri/?bin=ahri.bin`;
 
   const side = vx("div");
-  render(<SideIndex t={t} binViewer={binViewer} games={pickerGames(CD.xo)} />, side);
+  render(
+    <SideIndex t={t} binViewer={binViewer} games={pickerGames(CD.disabledExtensions)} />,
+    side,
+  );
   // rendered once: the table of contents marks its links in place
   const art = vx("article", "doc");
   render(<Article t={t} binViewer={binViewer} />, art);

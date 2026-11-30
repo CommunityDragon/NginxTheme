@@ -74,7 +74,7 @@ html:not(.vf) #vwroot:is(:empty, :has(> .vh + .vwait)) {
   visibility: hidden;
 }
 /* what lands after first paint fades in (vIn, with the crumbs): the details panel, the side extension's
-   sections, a channel version fetched on a first visit (CD.v marks it .in); the phone sheet slides up instead */
+   sections, a channel version fetched on a first visit (CD.fillVersions marks it .in); the phone sheet slides up instead */
 @media (prefers-reduced-motion: no-preference) {
   #sidex > *,
   .si .v.in {

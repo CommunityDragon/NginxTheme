@@ -4,7 +4,7 @@
   folder listing (_listing.html, which nginx wraps around fancyindex's table), home (index.html)
   and the status pages (_404.html, _500.html). Every folder gets the same bytes, so what differs
   from page to page comes from the classes the inline boot script puts on <html> (pt-home|pt-game|
-  pt-dir|pt-nf, g-<game>, dark, ...) and from tiny inline CD.x() calls that run before the next
+  pt-dir|pt-nf, g-<game>, dark, ...) and from tiny inline CD.fillHero()-style calls that run before the next
   paint.
   Filled in by the build (tooling/plugin/pages.ts): %BOOT% %CSS% %CORE% %img:<name>%.
   Game lists, from the game extensions (tooling/extensions/games.ts expand(), before the rest): %games%…%/games%
@@ -98,7 +98,7 @@
 
 <div id=sc>
 <main id=main>
-<section class=hero id=hero><script>CD.hk()</script>
+<section class=hero id=hero><script>CD.setHeroClasses()</script>
   <div class=hero-bg><img id=heroImg alt="" fetchpriority=high><noscript><img src=%img:hero% alt=""></noscript></div>
   <div class="wrap hero-row">
     <div class=brand>
@@ -119,7 +119,7 @@
     <slot name="hero"></slot>
   </div>
 </section>
-<script>CD.h()</script>
+<script>CD.fillHero()</script>
 
 <div id=page>
 <div class="wrap home-only">
@@ -128,7 +128,7 @@
   </nav>
   <!-- tile art and badges show (.ok) once loaded; .fd fades them in, only after a network fetch (a
        cached image has no transfer), so a repeat visit paints them at once -->
-  <script>CD.v();document.querySelectorAll(".gamerow img").forEach(i=>{const o=()=>{const r=performance.getEntriesByName(i.currentSrc)[0];i.classList.add("ok");if(r&&r.transferSize)i.classList.add("fd")};i.complete&&i.naturalWidth?o():i.addEventListener("load",o,{once:true})})</script>
+  <script>CD.fillVersions();document.querySelectorAll(".gamerow img").forEach(i=>{const o=()=>{const r=performance.getEntriesByName(i.currentSrc)[0];i.classList.add("ok");if(r&&r.transferSize)i.classList.add("fd")};i.complete&&i.naturalWidth?o():i.addEventListener("load",o,{once:true})})</script>
 </div>
 <div class="wrap land jo" id=land></div>
 <div class="wrap land">
@@ -150,7 +150,7 @@
   <a class=si href=/lol/ data-all><svg class=i><use href=#i-layers /></svg><span data-i=list.root>All patches</span></a>
   <div id=sidex></div>
 </aside>
-<script>CD.v()</script>
+<script>CD.fillVersions()</script>
 <section id=center>
   <aside class=notice id=notice>
     <svg class=i><use href=#i-heart /></svg>
@@ -165,7 +165,7 @@
     <nav class=crumbs id=crumbs aria-label=Path data-ia="aria-label:list.path"></nav>
     <div class="acts jo"><button class=tbtn id=copyBtn><svg class="i sm"><use href=#i-link /></svg><span data-i=list.copy>Copy URL</span></button><a class=tbtn id=jsonA href=/json/lol/><svg class="i sm"><use href=#i-braces /></svg><span>JSON</span></a></div>
   </div>
-  <script>CD.c()</script>
+  <script>CD.fillCrumbs()</script>
   <section class=vwr id=vwroot></section>
   <div class="toolbar jo">
     <label class="filter lg"><svg class="i sm"><use href=#i-search /></svg><input id=filt type=search autocomplete=off spellcheck=false placeholder="Filter this folder" data-ia="placeholder:list.filter;aria-label:list.filter" aria-label="Filter this folder"><kbd class=fk>/</kbd></label>
@@ -173,7 +173,7 @@
     <div class=right><div class=seg2 role=group aria-label=View data-ia="aria-label:grid.view"><button data-view=list aria-label=List data-ia="aria-label:grid.list"><svg class="i sm" viewBox="0 0 24 24"><path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/></svg></button><button data-view=grid aria-label=Grid data-ia="aria-label:grid.grid"><svg class="i sm" viewBox="0 0 24 24"><rect x=3 y=3 width=7 height=7 rx=1 /><rect x=14 y=3 width=7 height=7 rx=1 /><rect x=14 y=14 width=7 height=7 rx=1 /><rect x=3 y=14 width=7 height=7 rx=1 /></svg></button></div><button class="iconbtn panelbtn" aria-label="Toggle details panel" data-ia="aria-label:grid.panel"><svg class=i viewBox="0 0 24 24"><rect x=3 y=3 width=18 height=18 rx=2 /><path d="M15 3v18"/></svg></button></div>
   </div>
   <slot></slot>
-<script>CD.e()</script>
+<script>CD.enhanceListing()</script>
 <p class=empty id=empty hidden data-i=list.empty>Nothing in this folder matches.</p>
 </section>
 <aside id=details aria-label=Details data-ia="aria-label:details.details" hidden></aside>

@@ -37,7 +37,7 @@ export default async function mount({ CD }: Ctx) {
   const box = d.getElementById("land");
   if (!box) return;
   // the root of a game other than the main one
-  const gm = CD.gr;
+  const gm = CD.otherGameRoot;
   if (gm) {
     // nothing cached: the landing with bars at once (A2-n7), what arrives fading in over them
     // (.is-fading-in)
@@ -65,7 +65,7 @@ export default async function mount({ CD }: Ctx) {
     try {
       const next = await fetchGame(gm);
       if (!next.p.length) throw new Error("no export folders");
-      CD.set(gkey(gm), JSON.stringify(next));
+      CD.setStored(gkey(gm), JSON.stringify(next));
       draw(next);
     } catch (e) {
       console.warn("[cd] land", e);
@@ -78,7 +78,7 @@ export default async function mount({ CD }: Ctx) {
     }
     return;
   }
-  const onHome = CD.pt === "home";
+  const onHome = CD.pageType === "home";
   // without a usable cached digest: placeholders shaped like what comes right away (home: the feed
   // and the next-patch card, exd-06; League's pages: their blocks with bars, A2-n7), then what
   // arrives fades in over them
@@ -101,7 +101,7 @@ export default async function mount({ CD }: Ctx) {
       if (!ok && b.p.length) draw(b, true);
     });
     if (!next.p.length) throw new Error("no patch folders");
-    CD.set(KEY, JSON.stringify(next));
+    CD.setStored(KEY, JSON.stringify(next));
     draw(next);
   } catch (e) {
     console.warn("[cd] land", e);

@@ -5,7 +5,7 @@
 // No-flash guarantee: the observer below sees every element the parser inserts. Mutation observer
 // callbacks are microtasks, and a microtask checkpoint always runs before the browser's next
 // rendering opportunity, so English text in [data-i] nodes is swapped before it can be painted.
-// It stops at <h1 id=path> (the start of nginx's listing, which can be huge), CD.e() turns it back
+// It stops at <h1 id=path> (the start of nginx's listing, which can be huge), CD.enhanceListing() turns it back
 // on for nginx-after.html, and DOMContentLoaded does a final sweep and disconnects.
 export {};
 
@@ -14,8 +14,8 @@ declare const L: Record<string, string>;
 const d = document;
 const h = d.documentElement;
 const CD = window.CD;
-CD.L = L;
-// the menus' descriptions are in the lazy dictionary (CD.X): hidden until core merges it (core/ext/host.ts)
+CD.dictionary = L;
+// the menus' descriptions are in the lazy dictionary (CD.lazyDictionaryUrl): hidden until core merges it (core/ext/host.ts)
 h.classList.add("xl");
 // this language's rules from src/i18n/lang.css (fonts, tracking, the .xl rule), the build puts them
 // under "~css"; added before <body> is parsed, so the first paint already has them
@@ -76,8 +76,8 @@ const mo = new MutationObserver((rs) => {
 });
 const on = () => mo.observe(d, { childList: true, subtree: true, characterData: true });
 on();
-CD.T = on;
-CD.tr = sweep;
+CD.observeTranslations = on;
+CD.translateTree = sweep;
 d.addEventListener("DOMContentLoaded", () => {
   mo.disconnect();
   sweep(d);

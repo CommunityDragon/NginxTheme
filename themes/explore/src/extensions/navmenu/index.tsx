@@ -33,7 +33,7 @@ export default function mount(ctx: Ctx) {
   const popup = sharedPopup(nav, pj, phone);
   markCurrentGame();
   addExtraLinks();
-  window.CD?.tr?.(popup.popup);
+  window.CD?.translateTree?.(popup.popup);
 
   const panel = desktopPanel(popup);
   // the sheet's toggle, bound once the menu below exists (popstate only runs it later)

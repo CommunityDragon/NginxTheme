@@ -2,10 +2,10 @@
 import { t, tn } from "../../../core/i18n";
 import { bytes, type Row, size, ts } from "../../../lib/rows";
 
-// CD.dt inside a sentence ("Updated {t}."): relative times ("Vor 9 Stunden") lowercased, dates
+// CD.formatDate inside a sentence ("Updated {t}."): relative times ("Vor 9 Stunden") lowercased, dates
 // ("Jan 12") kept; a date that already ends in a period ("19. Nov.") ends the sentence with it
 function when(CD: CDGlobal, key: string, date: string) {
-  let s = CD.dt(date);
+  let s = CD.formatDate(date);
   const ago = Date.now() - ts(date);
   if (ago >= 0 && ago < 864e5) s = s.charAt(0).toLowerCase() + s.slice(1);
   return t(key, { t: s }).replace(/\.\.$/, ".");
@@ -35,7 +35,7 @@ export function folderSummary(CD: CDGlobal, all: Row[]) {
   let sub = items
     ? t(total ? "details.sumSize" : "details.sum", {
         items,
-        size: CD.sz(size(total)),
+        size: CD.formatSize(size(total)),
       })
     : "";
   if (newest) {
@@ -58,6 +58,6 @@ const typeOf = (name: string, kind: string) => {
 /** "PNG image, 12 KB. Modified 3 days ago." for a file of that kind (lib/rows.ts kind) */
 export const fileSummary = (CD: CDGlobal, r: Row, kind: string) =>
   t("details.sentences", {
-    a: t("details.fileSum", { type: typeOf(r.n, kind), size: CD.sz(r.s) }),
+    a: t("details.fileSum", { type: typeOf(r.n, kind), size: CD.formatSize(r.s) }),
     b: when(CD, "details.modified", r.d),
   });

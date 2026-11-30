@@ -30,7 +30,7 @@ mountSearch(hostEl, {
 });
 ```
 
-- Left out, the host is `#searchRoot` (made when missing), `t` reads `CD.L`, `lang` is `CD.lang`, and `q` is the missing name on the 404 page. `home` (the channel searched outside a patch) stands in for an empty `patch`.
+- Left out, the host is `#searchRoot` (made when missing), `t` reads `CD.dictionary`, `lang` is `CD.lang`, and `q` is the missing name on the 404 page. `home` (the channel searched outside a patch) stands in for an empty `patch`.
 - `prefix` is the folder being viewed, relative to the patch. `""` is the patch root, which hides the scope toggle.
 - `t(key)` returns the translation; `""` or the key itself falls back to the English in `state/strings.ts`. Placeholders are `{n}`, `{pct}` and `{q}`; plurals are `key.one` / `key.other` / ….
 - `from` is what opened it and `kb` says it came from the keyboard: only then does focus go back there on close.

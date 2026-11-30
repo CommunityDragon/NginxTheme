@@ -1,5 +1,5 @@
 // Route table. Page type (home | game | dir) is decided by the inline boot script before
-// first paint (window.CD.pt); this file maps a URL to the *view* whose extension renders on top
+// first paint (window.CD.pageType); this file maps a URL to the *view* whose extension renders on top
 // of, or instead of, the plain listing. Views are always folder URLs (nginx serves files raw, the
 // theme only wraps directory listings), selected by a query parameter or by the folder path.
 //
@@ -13,10 +13,10 @@
 //   /lol/latest/cdragon/tft/ (or ?view=tftplan anywhere)         tftplan
 //
 // An extension renders a view by activating on it: `activate: [{ view: "<name>" }]` in its manifest.ts.
-// The path views are matched in boot.ts (CD.vw), with the query views, before the first paint.
+// The path views are matched in boot.ts (CD.view), with the query views, before the first paint.
 // ?view=grid / ?view=list are not views: boot.ts turns them into the html.gv display mode of the
-// plain listing (CD.vw stays ""), rendered by src/extensions/grid; ?view=files is a path view's plain
-// listing (CD.vw "").
+// plain listing (CD.view stays ""), rendered by src/extensions/grid; ?view=files is a path view's plain
+// listing (CD.view "").
 
 export const PATCH = /^(latest|pbe|\d+(?:\.\d+)+)$/;
 
@@ -32,18 +32,18 @@ export interface Route {
 }
 
 export function route(CD: CDGlobal): Route {
-  const r = CD.r;
-  const [first = "", ...rest] = r ? CD.seg.slice(1) : [];
+  const r = CD.gameRoot;
+  const [first = "", ...rest] = r ? CD.segments.slice(1) : [];
   const patch = PATCH.test(first) ? `${r}/${first}` : "";
   // a missing URL has no folder to scope to: search and tools take the whole patch
-  const prefix = patch && rest.length && CD.pt !== "nf" ? `${rest.join("/")}/` : "";
+  const prefix = patch && rest.length && CD.pageType !== "nf" ? `${rest.join("/")}/` : "";
   return {
     patch,
     home: `${r && r !== "lol" ? r : "lol"}/latest`,
     prefix,
     // ?view=, ?bin= or a path view (League's folders above): boot.ts decides it before the first
     // paint, so html.vw-<view> hides the listing the view replaces
-    view: CD.vw,
+    view: CD.view,
   };
 }
 

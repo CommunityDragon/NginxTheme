@@ -18,11 +18,11 @@ import type { Route } from "../route";
  *  one of its conditions does. Without an interaction field it is decided once, when core starts. */
 export interface Condition {
   // ---- page state
-  /** page type (boot.ts CD.pt) */
+  /** page type (boot.ts CD.pageType) */
   page?: PageType | PageType[];
   /** the route's view (core/route.ts): "" is a plain listing */
   view?: string | string[];
-  /** game key (CD.g) */
+  /** game key (CD.game) */
   game?: string | string[];
   /** a game's own root (/lol/, /val/), not one of its folders */
   root?: boolean;

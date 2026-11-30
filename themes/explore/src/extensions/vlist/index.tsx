@@ -10,7 +10,7 @@ import { cut, names } from "./state/names";
 
 export default function mount({ CD }: Ctx) {
   names();
-  if (!CD.big) return;
+  if (!CD.isBigListing) return;
   const d = document;
   const tb = d.querySelector<HTMLTableSectionElement>("#list tbody");
   if (!tb) return;
@@ -64,16 +64,16 @@ export default function mount({ CD }: Ctx) {
     a.href = href[i];
     a.title = n;
     tr.className = dir ? "d" : "";
-    // named as CD.e names the rows: the stem is cut in the middle, its end and the extension stay
+    // named as CD.enhanceListing names the rows: the stem is cut in the middle, its end and the extension stay
     // the size first: cut() counts it in the name's room
-    tr.cells[1].textContent = CD.sz(size[i]);
+    tr.cells[1].textContent = CD.formatSize(size[i]);
     if (dir) a.textContent = n.replace(/\/$/, "");
     else {
-      CD.nm(a, n);
+      CD.splitFileName(a, n);
       cut(a);
     }
-    tr.cells[2].title = CD.dt(date[i], 1);
-    tr.cells[2].textContent = CD.dt(date[i]);
+    tr.cells[2].title = CD.formatDate(date[i], 1);
+    tr.cells[2].textContent = CD.formatDate(date[i]);
   };
 
   // layout reads happen only here (on start, resize, density change), never per scroll frame
@@ -133,7 +133,7 @@ export default function mount({ CD }: Ctx) {
     if (empty) empty.hidden = idx.length > 0;
     if (cnt)
       cnt.textContent = q
-        ? CD.f(CD.t("list.of", "{n} of {total}"), {
+        ? CD.format(CD.t("list.of", "{n} of {total}"), {
             n: idx.length.toLocaleString(CD.lang),
             total: name.length.toLocaleString(CD.lang),
           })

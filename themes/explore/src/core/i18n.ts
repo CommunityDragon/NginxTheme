@@ -1,16 +1,16 @@
 // Translation for extensions (lazy chunks only; core uses CD.t with inline English so the English
 // dictionary never ships on the critical path). The English strings come from en.json at build
-// time through the virtual module; other locales are in CD.L from the blocking script plus the lazy extension dictionary
-// (CD.X) that core/ext/host.ts merges in before an extension activates.
+// time through the virtual module; other locales are in CD.dictionary from the blocking script plus the lazy extension dictionary
+// (CD.lazyDictionaryUrl) that core/ext/host.ts merges in before an extension activates.
 import en from "virtual:cd-en";
 
 export const t = (k: string, v?: Record<string, string | number>): string => {
-  const s = window.CD.L?.[k] || en[k] || k;
-  return v ? window.CD.f(s, v) : s;
+  const s = window.CD.dictionary?.[k] || en[k] || k;
+  return v ? window.CD.format(s, v) : s;
 };
 
 /** English fallback for strings that stay out of the shared English chunk (the game-data view
- *  words, core/view-words.ts). Kept apart from CD.L so an English plural form (`.one`) never wins
+ *  words, core/view-words.ts). Kept apart from CD.dictionary so an English plural form (`.one`) never wins
  *  over the current language's `.other` in tn. */
 export const enFallback = (d: Record<string, string>) => {
   for (const k in d) en[k] ??= d[k];
@@ -31,12 +31,12 @@ let pr: Intl.PluralRules | undefined;
 export const tn = (k: string, n: number, v?: Record<string, string | number>): string => {
   pr ??= new Intl.PluralRules(window.CD.lang);
   const c = pr.select(n);
-  const L = window.CD.L;
+  const L = window.CD.dictionary;
   const s =
     L?.[`${k}.${c}`] ||
     L?.[`${k}.other`] ||
     en[`${k}.${n === 1 ? "one" : "other"}`] ||
     en[`${k}.other`] ||
     k;
-  return window.CD.f(s, { n: num(n), ...v });
+  return window.CD.format(s, { n: num(n), ...v });
 };

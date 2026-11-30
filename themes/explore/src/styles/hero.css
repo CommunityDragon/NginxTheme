@@ -20,7 +20,7 @@
 .hero-bg img:not([src]) {
   display: none;
 }
-/* the art fades in once it has arrived: CD.h adds .ok on load, or at once when it is cached. Without
+/* the art fades in once it has arrived: CD.fillHero adds .ok on load, or at once when it is cached. Without
    JS (no html.js) nothing hides it; the home art's own heroIn entrance waits for .ok instead */
 html.js #heroImg:not(.ok) {
   opacity: 0;

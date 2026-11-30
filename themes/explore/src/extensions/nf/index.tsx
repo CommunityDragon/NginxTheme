@@ -8,7 +8,7 @@ import type { Ctx } from "../../core/ext/api";
 export default async function mount(ctx: Ctx) {
   const { CD } = ctx;
   const d = document;
-  const seg = CD.seg;
+  const seg = CD.segments;
   const slash = location.pathname.endsWith("/");
   const dir = (n: number) => `/${seg.slice(0, n).map(encodeURIComponent).join("/")}${n ? "/" : ""}`;
   const path = d.getElementById("nfPath");
@@ -31,7 +31,7 @@ export default async function mount(ctx: Ctx) {
       fold(miss, seg.slice(n).join("/") + (slash && seg.length ? "/" : "")),
     );
   };
-  // boot (CD.h) already shows the parent folder and labels the search button, so the first paint is
+  // boot (CD.fillHero) already shows the parent folder and labels the search button, so the first paint is
   // final; only a probe answer that differs from the parent folder changes the address.
   if (up) up.href = dir(Math.max(seg.length - 1, 0));
   const [hint] = (await ctx.hooks.ask("notFound:closest", seg)).filter(

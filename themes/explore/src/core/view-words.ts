@@ -1,7 +1,7 @@
 // The game-data views' strings (champion, emblem, runes, tftplan): those namespaces stay out of the
 // blocking dictionaries and the shared English chunk (WORDS, tooling/plugin/i18n.ts).
 // `<locale>.json?words` is that locale's file trimmed to just those namespaces by the build, so each
-// language is one small chunk. The current language (into CD.L) and English (t/tn's fallback) are
+// language is one small chunk. The current language (into CD.dictionary) and English (t/tn's fallback) are
 // both in before a view's first render, so nothing flashes in another language. Every locale file
 // is a language, with no list to keep here (settings uses the same glob). Only the views import
 // this; core's entry never does, so the glob's chunks load with a view alone.
@@ -29,9 +29,9 @@ export const words = () => {
       (W[`../i18n/locales/${l}.json`] || (() => Promise.resolve(null)))().catch(() => null),
     ),
   ).then((ms) => {
-    CD.L ??= {};
-    const own = CD.L;
-    // the current language into CD.L, English into t/tn's own fallback: kept apart, so a plural
+    CD.dictionary ??= {};
+    const own = CD.dictionary;
+    // the current language into CD.dictionary, English into t/tn's own fallback: kept apart, so a plural
     // the language has only as .other never picks up English's .one
     ms.forEach((m, i) => {
       const L = i || CD.lang === "en" ? {} : own;

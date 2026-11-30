@@ -53,9 +53,9 @@ export function queue(host: Host) {
         if (!id || !mf || meta[id] || extra[id]) return;
         extra[id] = mf;
         if (choices()[id] === 0 || (mf.default === false && choices()[id] !== 1)) {
-          if (!mf.required) H.CD.xo[id] = 1;
+          if (!mf.required) H.CD.disabledExtensions[id] = 1;
         }
-        if (H.CD.xo[id]) return ver.value++;
+        if (H.CD.disabledExtensions[id]) return ver.value++;
         const go = () => run(H, id, x).catch((e) => console.error(`[cd] extension ${id}`, e));
         for (const c of mf.activate)
           if (c.hook) add(hooks, c.hook, [id, () => on.has(id) || go()]);

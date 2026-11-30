@@ -1,5 +1,5 @@
 // Tiny IndexedDB key/value store for heavy caches (file lists, parsed .bin data, previews).
-// Small state goes to localStorage through CD.get/CD.set instead. Every call resolves, never
+// Small state goes to localStorage through CD.getStored/CD.setStored instead. Every call resolves, never
 // rejects: a private-mode browser without IndexedDB just gets cache misses.
 let db: Promise<IDBDatabase | null> | undefined;
 const open = () =>

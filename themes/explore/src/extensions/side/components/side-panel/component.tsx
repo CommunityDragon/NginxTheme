@@ -17,13 +17,13 @@ export interface Props {
 export const SidePanel: FunctionComponent<Props> = ({ CD }) => {
   const here = location.pathname;
   let href = "/";
-  const all = CD.seg.map((s) => {
+  const all = CD.segments.map((s) => {
     href += `${encodeURIComponent(s)}/`;
     return [s, href] as const;
   });
   // the patch, then at most ANC ancestors (the first one prefixed "…/" when some are hidden)
   // under a game root (/val/latest/) the game and its channel both stay
-  const keep = CD.r ? 1 : 0;
+  const keep = CD.gameRoot ? 1 : 0;
   const cut = Math.max(keep, all.length - 1 - ANC);
   const path = all.filter((_, i) => i <= keep || i > cut);
   const sub = childFolders();

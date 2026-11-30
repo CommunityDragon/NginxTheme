@@ -1,9 +1,9 @@
-// What the inline calls in the shell run (CD.hk, CD.h, CD.s, CD.v): the hero, the search labels and
+// What the inline calls in the shell run (CD.setHeroClasses, CD.fillHero, CD.fillSearchLabels, CD.fillVersions): the hero, the search labels and
 // the version pills, each filled before the content under it is parsed.
 import { CD } from "./cd";
 import { art } from "./classes";
 import { $, d, esc, get } from "./dom";
-import { CH, g, gr, P, ps, pt, r0, seg, st, vk, vw } from "./route";
+import { CH, g, gr, pathname, ps, pt, r0, seg, st, vk, vw } from "./route";
 import { f, t } from "./text";
 
 // hero art position per game (art-<game>): every page under a game root other than the main one's
@@ -65,7 +65,7 @@ export const heroFill = () => {
       ok.className = "ok";
       ok.innerHTML = wb(`/${seg.slice(0, n).join("/")}${n ? "/" : ""}`);
       const mk = d.createElement("mark");
-      mk.innerHTML = wb(seg.slice(n).join("/") + (P.endsWith("/") && seg.length ? "/" : ""));
+      mk.innerHTML = wb(seg.slice(n).join("/") + (pathname.endsWith("/") && seg.length ? "/" : ""));
       $("nfPath").replaceChildren(ok, mk);
       $("nfQ").textContent = seg.length
         ? f(t("nf.search", "Search for {name}"), { name: seg[n] })
@@ -77,7 +77,7 @@ export const heroFill = () => {
       h1.textContent = t(`tools.${vw}`, vt);
       p.textContent = t(`views.${vw}`, p.dataset[`v${vw}`] || "");
     }
-    CD.s();
+    CD.fillSearchLabels();
   } finally {
     hero.classList.add("hd");
   }

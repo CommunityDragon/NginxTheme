@@ -6,7 +6,7 @@
 // Mode: the toolbar list/grid toggle switches html.gv in place and writes ?view=grid|list into the
 // URL (replaceState), so reload, Back and shared links keep it for that folder. The default when
 // the URL has none is cd.prefs.view ("grid" | "list"; boot.ts), else auto: grid for all-image
-// folders and skins folders (CD.e in boot.ts). Selection and keyboard moves belong to the details
+// folders and skins folders (CD.enhanceListing in boot.ts). Selection and keyboard moves belong to the details
 // extension; it reads `#grid[data-cols]` for Up/Down and this extension scrolls the selected card
 // in on `cd:sel`. Cards, names and pictures are in state/.
 
@@ -68,7 +68,7 @@ export default async function mount({ CD, route }: Ctx) {
       failed: pictures.failed,
       line: () => pw,
       width: names.width,
-      size: (r) => (r.dir ? t("grid.folder") : CD.sz(r.s)),
+      size: (r) => (r.dir ? t("grid.folder") : CD.formatSize(r.s)),
     });
 
     let raf = 0;

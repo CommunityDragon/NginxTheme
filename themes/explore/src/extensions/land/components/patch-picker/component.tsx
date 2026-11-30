@@ -28,7 +28,7 @@ export const PatchPicker: FunctionComponent<Props> = ({ digest: g, CD }) => {
       <header>
         <h2 id="pk" class="in">
           {cur + 2010}
-          <small>{CD.f(t("land.season"), { n: cur })}</small>
+          <small>{CD.format(t("land.season"), { n: cur })}</small>
         </h2>
         <a class="pick__json" href={`/json/${MAIN}/`}>
           <SpriteIcon name="json" class="i sm" />

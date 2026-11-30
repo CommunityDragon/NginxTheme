@@ -8,7 +8,7 @@ export interface Row {
   h: string;
   /** decoded name, no trailing slash */
   n: string;
-  /** size text from the listing, as nginx wrote it ("115.0 KiB", "-" for folders); CD.sz shows it */
+  /** size text from the listing, as nginx wrote it ("115.0 KiB", "-" for folders); CD.formatSize shows it */
   s: string;
   /** nginx date text, "2026-Nov-18 07:24" (UTC) */
   d: string;
@@ -50,7 +50,7 @@ function rows(): Row[] {
     for (const r of document.querySelectorAll<HTMLTableRowElement>("#list tbody:not(.vl) tr")) {
       const h = r.cells[0]?.firstElementChild?.getAttribute("href");
       if (!h || h.split("?")[0] === "../") continue;
-      // CD.e keeps nginx's own text in data-s / data-d when it shows a localized one
+      // CD.enhanceListing keeps nginx's own text in data-s / data-d when it shows a localized one
       const sc = r.cells[1];
       const dc = r.cells[2];
       out.push(
@@ -79,7 +79,8 @@ export function order(perm: number[], link: (h: string) => string) {
  */
 export function ready(): Promise<Row[]> {
   const list = document.getElementById("list");
-  if (!window.CD.big || !list || list.querySelector("tbody.vl")) return Promise.resolve(rows());
+  if (!window.CD.isBigListing || !list || list.querySelector("tbody.vl"))
+    return Promise.resolve(rows());
   return new Promise((res) => {
     const mo = new MutationObserver(() => {
       if (!list.querySelector("tbody.vl")) return;

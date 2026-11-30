@@ -1,4 +1,4 @@
-// Long file names in the listing. Boot cuts them in the middle (CD.nm: the head .b with a CSS
+// Long file names in the listing. Boot cuts them in the middle (CD.splitFileName: the head .b with a CSS
 // ellipsis, the stem's end .t and the extension .x), but CSS cuts the head at a letter and leaves up
 // to a letter's width blank before the end. Here the head's box is narrowed to the letters that fit
 // plus the ellipsis, so the end follows it with no gap. The text itself stays whole (find in page,
@@ -48,7 +48,7 @@ const tw = (s: string, m: Box) => {
   return w;
 };
 
-/** fit one name link (a row CD.nm named); a no-op until names() measured the list */
+/** fit one name link (a row CD.splitFileName named); a no-op until names() measured the list */
 export function cut(a: HTMLElement) {
   const [b, t, x] = a.children as unknown as HTMLElement[];
   if (!W || !x || b.className !== "b") return;

@@ -19,7 +19,7 @@ export interface Props {
 
 export const MainSidebar: FunctionComponent<Props> = ({ digest: g, CD }) => {
   const card = (c: "latest" | "pbe", v?: string, b?: string, r?: string, ts?: number) => (
-    <ChannelCard game={CD.g} channel={c}>
+    <ChannelCard game={CD.game} channel={c}>
       {g ? (
         <ChannelCardValues CD={CD} version={v} build={b} updated={ts} />
       ) : (
@@ -41,7 +41,7 @@ export const MainSidebar: FunctionComponent<Props> = ({ digest: g, CD }) => {
       </div>
       {(!g || g.c) && <LastCheck checkedAt={g?.c} CD={CD} />}
       <YourFiles CD={CD} />
-      <PopularSection game={CD.g} CD={CD} class="homegrid__section" />
+      <PopularSection game={CD.game} CD={CD} class="homegrid__section" />
     </aside>
   );
 };
