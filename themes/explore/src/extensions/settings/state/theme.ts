@@ -3,7 +3,9 @@
 /** dark on or off at once: no transition may run (the nav's colour fade would trail the page) */
 export const setDark = (enabled: boolean) => {
   const root = document.documentElement;
-  root.classList.add("notr");
+  root.classList.add("is-switching-theme");
   root.classList.toggle("dark", enabled);
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("notr")));
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => root.classList.remove("is-switching-theme")),
+  );
 };

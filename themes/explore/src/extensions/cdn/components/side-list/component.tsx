@@ -21,18 +21,18 @@ export const SideList: FunctionComponent<Props> = ({ t, current, image }) => {
   for (const [endpoint, spec] of Object.entries(ENDPOINTS)) {
     if (spec[0] !== group) {
       group = spec[0];
-      items.push(<div class="sh">{t(group)}</div>);
+      items.push(<div class="side-list__heading">{t(group)}</div>);
     }
     const isCurrent = endpoint === current;
     items.push(
       <button
         type="button"
-        class={isCurrent ? "si on" : "si"}
+        class={isCurrent ? "side-list__item on" : "side-list__item"}
         data-ep={endpoint}
         aria-current={isCurrent ? "true" : undefined}
       >
         <EndpointThumb src={image(endpoint)} icon={spec[2] === "JSON" ? "json" : undefined} />
-        <span class="t">{t(endpoint)}</span>
+        <span class="side-list__text">{t(endpoint)}</span>
         <span class="k">{spec[2]}</span>
       </button>,
     );
@@ -40,10 +40,10 @@ export const SideList: FunctionComponent<Props> = ({ t, current, image }) => {
   return (
     <>
       {items}
-      <div class="sh">{t("reference")}</div>
-      <a class="si" href="?view=docs">
+      <div class="side-list__heading">{t("reference")}</div>
+      <a class="side-list__item" href="?view=docs">
         <EndpointThumb icon="book" />
-        <span class="t">{t("docs")}</span>
+        <span class="side-list__text">{t("docs")}</span>
       </a>
     </>
   );

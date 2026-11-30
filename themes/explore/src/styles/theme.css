@@ -1,7 +1,7 @@
 /* a theme switch lands at once everywhere (core and the settings sheet set this for two frames) */
-.notr *,
-.notr *::before,
-.notr *::after {
+.is-switching-theme *,
+.is-switching-theme *::before,
+.is-switching-theme *::after {
   transition: none !important;
 }
 
@@ -15,18 +15,18 @@
 .p-noart .hero.home {
   height: 440px;
 }
-html.p-noart:not(.dark) #nav#nav:not(.solid) {
+html.p-noart:not(.dark) #nav#nav:not(.is-solid) {
   color: var(--fg);
 }
-html.p-noart:not(.dark) #nav#nav:not(.solid) .logo .w {
+html.p-noart:not(.dark) #nav#nav:not(.is-solid) .logo .logo-white {
   display: none;
 }
-html.p-noart:not(.dark) #nav#nav:not(.solid) .logo .c {
+html.p-noart:not(.dark) #nav#nav:not(.is-solid) .logo .logo-color {
   display: block;
 }
 
 /* ==== light mode: soft grey page, white raised surfaces ==== */
-html:not(.dark) .si.on {
+html:not(.dark) .side-list__item.on {
   background: #fff;
   box-shadow:
     var(--edge),
@@ -42,11 +42,11 @@ html:not(.dark) .filter:focus-within {
     0 0 0 2px var(--accent),
     0 0 0 5px var(--accent-soft);
 }
-html:not(.dark) .seg2 {
+html:not(.dark) .segmented-control {
   background: var(--surface);
 }
-html:not(.dark):not(.gv) .seg2 [data-view="list"],
-html:not(.dark).gv .seg2 [data-view="grid"] {
+html:not(.dark):not(.is-grid-view) .segmented-control [data-view="list"],
+html:not(.dark).is-grid-view .segmented-control [data-view="grid"] {
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.12),
     0 0 0 0.5px rgba(0, 0, 0, 0.06);
@@ -69,7 +69,7 @@ html:not(.dark) #nav .mini-search {
   background: #fff;
   box-shadow: var(--edge);
 }
-html:not(.dark) footer.site {
+html:not(.dark) footer.site-footer {
   background: #e9e9e9;
   box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.06);
 }
@@ -95,13 +95,13 @@ html.js:not(.dark):not(.p-noart) .hero {
 html.js:not(.dark):not(.p-noart) .hero-bg {
   background-color: var(--bg);
 }
-html.js:not(.dark):not(.p-noart) .hero .brand .w {
+html.js:not(.dark):not(.p-noart) .hero .brand .logo-white {
   display: block;
 }
 html.js:not(.dark):not(.p-noart) .hero.home .brand img {
   display: none;
 }
-html.js:not(.dark):not(.p-noart) .hero .brand .c {
+html.js:not(.dark):not(.p-noart) .hero .brand .logo-color {
   display: none;
 }
 html.js:not(.dark):not(.p-noart) .hero .btn:not(.primary) {

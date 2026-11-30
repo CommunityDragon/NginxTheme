@@ -90,7 +90,7 @@
   line-height: 1.4;
   margin-top: 1px;
 }
-.seg2 button {
+.segmented-control button {
   display: grid;
   place-items: center;
   min-width: 30px;
@@ -102,12 +102,12 @@
   font-weight: 550;
   white-space: nowrap;
 }
-.seg2 button.on {
+.segmented-control button.on {
   background: var(--glass-pop);
   color: var(--fg);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
-.dark .seg2 button.on {
+.dark .segmented-control button.on {
   background: var(--hover-strong);
 }
 .language-select {
@@ -254,7 +254,7 @@
     min-height: 56px;
     padding: 8px 0;
   }
-  #sheet .seg2 button {
+  #sheet .segmented-control button {
     height: 36px;
     padding: 0 12px;
     font-size: 13px;
@@ -288,10 +288,10 @@
     gap: 8px;
     padding: 10px 0;
   }
-  #sheet .settings-row .seg2 {
+  #sheet .settings-row .segmented-control {
     display: flex;
   }
-  #sheet .settings-row .seg2 button {
+  #sheet .settings-row .segmented-control button {
     flex: 1 1 auto;
     min-width: 0;
     padding: 0 6px;
@@ -303,11 +303,11 @@
 /* touch: the segmented buttons are 44px targets drawn as before, 36px tall with a hit area 4px past
    each edge (into the control's padding) and 1px into the gap between them; ::after is a tooltip */
 @media (pointer: coarse) {
-  #sheet .seg2 button {
+  #sheet .segmented-control button {
     position: relative;
     height: 36px;
   }
-  #sheet .seg2 button::before {
+  #sheet .segmented-control button::before {
     content: "";
     position: absolute;
     inset: -4px -1px;

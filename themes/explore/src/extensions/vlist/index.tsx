@@ -71,7 +71,7 @@ export default function mount({ CD }: Ctx) {
     const isFolder = href[rowIndex].split("?")[0].endsWith("/");
     link.href = href[rowIndex];
     link.title = fileName;
-    poolRow.className = isFolder ? "d" : "";
+    poolRow.className = isFolder ? "is-folder" : "";
     // named as CD.enhanceListing names the rows: the stem is cut in the middle, its end and the
     // extension stay; the size first: fitName() counts it in the name's room
     poolRow.cells[1].textContent = CD.formatSize(size[rowIndex]);

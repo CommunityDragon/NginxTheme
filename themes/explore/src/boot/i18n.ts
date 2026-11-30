@@ -3,7 +3,7 @@
 // it as a blocking <script> from <head> for non-English visitors, so it runs before a single byte
 // of <body> is parsed.
 //
-// It sets up, in order: 1. CD.dictionary and the .xl class; 2. the language's CSS; 3. the --t-*
+// It sets up, in order: 1. CD.dictionary and the .is-dictionary-loading class; 2. the language's CSS; 3. the --t-*
 // labels for what nginx renders itself; 4. the observer that translates [data-i] / [data-ia]
 // elements as the parser inserts them; 5. the final sweep on DOMContentLoaded.
 //
@@ -23,8 +23,8 @@ const CD = window.CD;
 CD.dictionary = CD.L = L;
 // the menus' descriptions are in the lazy dictionary (CD.lazyDictionaryUrl): hidden until core
 // merges it (core/ext/host.ts)
-html.classList.add("xl");
-// this language's rules from src/i18n/lang.css (fonts, tracking, the .xl rule), the build puts them
+html.classList.add("is-dictionary-loading");
+// this language's rules from src/i18n/lang.css (fonts, tracking, the .is-dictionary-loading rule), the build puts them
 // under "~css"; added before <body> is parsed, so the first paint already has them
 if (L["~css"])
   doc.head.append(Object.assign(doc.createElement("style"), { textContent: L["~css"] }));

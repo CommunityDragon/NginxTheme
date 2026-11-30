@@ -55,7 +55,7 @@ const textWidth = (text: string, fontBox: FontBox) => {
 /** fit one name link (a row CD.splitFileName named); a no-op until fitNames() measured the list */
 export function fitName(link: HTMLElement) {
   const [head, stemEnd, extension] = link.children as unknown as HTMLElement[];
-  if (!nameRoom || !extension || head.className !== "b") return;
+  if (!nameRoom || !extension || head.className !== "file-name__base") return;
   const [headBox, extensionBox, sizeBox] = fontBoxes;
   const headText = head.textContent || "";
   const sizeText = sizeBox && link.parentElement?.nextElementSibling?.textContent;
@@ -87,7 +87,7 @@ export function fitNames() {
   const fit = () => {
     let sampleLink: HTMLElement | undefined;
     for (const link of links())
-      if (link.firstElementChild?.className === "b" && link.offsetWidth) {
+      if (link.firstElementChild?.className === "file-name__base" && link.offsetWidth) {
         sampleLink = link;
         break;
       }

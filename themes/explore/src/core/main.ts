@@ -36,7 +36,7 @@ $("copyBtn")?.addEventListener("click", () => {
 // ---- donation notice: hidden for 14 days (the boot script reads cd.notice before paint) ---------
 $("noticeX")?.addEventListener("click", () => {
   CD.setStored("cd.notice", String(Date.now()));
-  htmlClasses.add("nn");
+  htmlClasses.add("is-notice-hidden");
 });
 
 // ---- recents: the last folders visited, shown by the side extension ----------------------------

@@ -50,7 +50,7 @@ export default function mount({ CD }: Ctx) {
     };
     box.replaceChildren(
       makeElement("div", "gap"),
-      makeElement("div", "lbl", CD.t("land.recent", "Recent updates")),
+      makeElement("div", "popover-menu__label", CD.t("land.recent", "Recent updates")),
       ...recentPatches.slice(0, 4).map(([patch, releasedAt]) => {
         const anchor = makeElement("a", "") as HTMLAnchorElement;
         link(anchor, patch);

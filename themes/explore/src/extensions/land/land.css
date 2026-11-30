@@ -517,10 +517,10 @@ html:not(.dark) .tabs button.on {
   height: 16px;
   background: var(--muted);
 }
-.own__tile.fo {
+.own__tile.folder-icon {
   background: var(--accent-soft);
 }
-.own__tile.fo .mask-icon {
+.own__tile.folder-icon .mask-icon {
   background: var(--accent);
 }
 .own__text {
@@ -606,7 +606,7 @@ html:not(.dark) .tabs button.on {
   height: 15px;
   background: var(--faint);
 }
-.popular-index__links .mask-icon.fo {
+.popular-index__links .mask-icon.folder-icon {
   background: var(--accent);
   opacity: 0.8;
 }

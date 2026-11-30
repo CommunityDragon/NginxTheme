@@ -4,7 +4,7 @@
 export const $ = (id: string) => document.getElementById(id);
 
 /** the view's <section> above the listing (between the path bar and the filter): the layout's
- *  #vwroot placeholder, which main.css already shows and sizes under html.vw-<name> */
+ *  #vwroot placeholder, which main.css already shows and sizes under html.has-view-<name> */
 export function rootSection(name: string): HTMLElement {
   let section = $("vwroot");
   if (!section) {
@@ -13,6 +13,6 @@ export function rootSection(name: string): HTMLElement {
     section.id = "vwroot";
     center.insertBefore(section, center.querySelector(".toolbar"));
   }
-  section.className = `vwr vwr-${name}`;
+  section.className = `view-root view-root--${name}`;
   return section;
 }

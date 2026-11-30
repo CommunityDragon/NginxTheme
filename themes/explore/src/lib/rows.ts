@@ -106,12 +106,12 @@ export function shownRows(): Row[] {
   return query ? readRows().filter((row) => row.name.toLowerCase().includes(query)) : readRows();
 }
 
-/** Top of the phone's details sheet (html.sel at <=860px) in viewport px, innerHeight without one.
+/** Top of the phone's details sheet (html.has-selection at <=860px) in viewport px, innerHeight without one.
  * Read for its full height when a picture or video is still loading into it. On iPhone Safari 26
  * the sheet runs on below innerHeight (details.css, html.edge), which its bottom offset gives. */
 export function sheetTop(): number {
   const panel = document.getElementById("details");
-  if (!panel || innerWidth > 860 || !document.documentElement.classList.contains("sel"))
+  if (!panel || innerWidth > 860 || !document.documentElement.classList.contains("has-selection"))
     return innerHeight;
   const style = getComputedStyle(panel);
   const height = panel.querySelector(".pv :is(img,video)")

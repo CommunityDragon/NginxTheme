@@ -42,7 +42,7 @@ function Pins({ pins }: { pins: string[] }) {
   };
   return (
     <>
-      <div class="sh">{t("pins.title")}</div>
+      <div class="side-list__heading">{t("pins.title")}</div>
       {pins.map((pin) => {
         const dir = pin.endsWith("/");
         const name = segment(pin) || "/";
@@ -51,19 +51,19 @@ function Pins({ pins }: { pins: string[] }) {
         const href = dir ? pin : `${pin.slice(0, nameStart)}#f=${pin.slice(nameStart)}`;
         return (
           <a
-            class={pin === location.pathname ? "si on" : "si"}
+            class={pin === location.pathname ? "side-list__item on" : "side-list__item"}
             href={href}
             title={decodeSafely(pin)}
           >
             {dir ? (
-              <svg class="i fo" aria-hidden="true">
+              <svg class="i folder-icon" aria-hidden="true">
                 <use href="#i-folder" />
               </svg>
             ) : (
               <span class="i" style={mask(iconOf(name))} aria-hidden="true" />
             )}
-            <span class="t">
-              {parentHint ? <span class="fa">{parentHint}</span> : null}
+            <span class="side-list__text">
+              {parentHint ? <span class="side-list__hint">{parentHint}</span> : null}
               {name}
             </span>
           </a>

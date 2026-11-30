@@ -93,16 +93,16 @@ html {
     animation: vIn 0.16s ease-out;
   }
 }
-.pv .k {
+.pv .json-key {
   color: var(--fg);
 }
-.pv .s {
+.pv .json-string {
   color: var(--str);
 }
-.pv .n {
+.pv .json-number {
   color: var(--num);
 }
-.pv .b {
+.pv .json-literal {
   color: var(--bool);
 }
 .pv .box {
@@ -260,19 +260,19 @@ html:not(.dark) #details .tabs button.on {
     white-space: nowrap;
   }
   /* a selected file turns the panel into a bottom sheet */
-  html.sel {
+  html.has-selection {
     scroll-padding: 70px 0 64vh;
   }
-  .sel .layout {
+  .has-selection .layout {
     z-index: 39;
     padding-bottom: 64vh;
   }
-  /* the sheet rides over the footer too: the light theme's #page is z 2 under footer.site's 3 (main.css), so
+  /* the sheet rides over the footer too: the light theme's #page is z 2 under footer.site-footer's 3 (main.css), so
      this matches that selector to win; the nav stays at 40 */
-  html.js:not(.dark):not(.p-noart).sel #page {
+  html.js:not(.dark):not(.p-noart).has-selection #page {
     z-index: 4;
   }
-  .sel #details {
+  .has-selection #details {
     position: fixed;
     z-index: 39;
     inset: auto 0 0;
@@ -285,18 +285,18 @@ html:not(.dark) #details .tabs button.on {
       0 -12px 40px rgba(0, 0, 0, 0.2);
     overscroll-behavior: contain;
   }
-  .sel #details :is(.details-bar, .details-actions) {
+  .has-selection #details :is(.details-bar, .details-actions) {
     position: sticky;
     z-index: 2;
     background: var(--panel);
   }
   /* the bar is the sheet's grab handle: drag it down to close (state/sheet.ts) */
-  .sel #details .details-bar {
+  .has-selection #details .details-bar {
     top: 0;
     padding: 18px 12px 8px 20px;
     touch-action: none;
   }
-  .sel #details .details-bar::before {
+  .has-selection #details .details-bar::before {
     content: "";
     position: absolute;
     top: 6px;
@@ -307,71 +307,71 @@ html:not(.dark) #details .tabs button.on {
     border-radius: 3px;
     background: var(--hover-strong);
   }
-  .sel #details .details-actions {
+  .has-selection #details .details-actions {
     bottom: 0;
     flex-wrap: nowrap;
     margin: 12px -20px 0;
     padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
   }
-  .sel #details .details-actions .btn {
+  .has-selection #details .details-actions .btn {
     flex: 1;
     height: 44px;
   }
   /* in the sheet the name and its facts come first, over a short preview */
-  .sel #details .details-main {
+  .has-selection #details .details-main {
     display: flex;
     flex-direction: column;
   }
-  .sel #details .details-main > h3 {
+  .has-selection #details .details-main > h3 {
     order: -2;
     margin-top: 2px;
   }
-  .sel #details .details-main > .sub {
+  .has-selection #details .details-main > .sub {
     order: -1;
     margin-bottom: 14px;
   }
-  .sel #details .details-main > .pv {
+  .has-selection #details .details-main > .pv {
     min-height: 96px;
   }
-  .sel #details .pv :is(img, video) {
+  .has-selection #details .pv :is(img, video) {
     max-height: 150px;
   }
-  .sel #details .pv.icon img {
+  .has-selection #details .pv.icon img {
     width: 80px;
     height: 80px;
     margin: 16px;
   }
-  .sel #details .pv :is(pre, .box.tall) {
+  .has-selection #details .pv :is(pre, .box.tall) {
     height: 150px;
   }
-  .sel #details .details-main > h4 {
+  .has-selection #details .details-main > h4 {
     margin-top: 20px;
   }
-  .sel #details .details-main > .tabs {
+  .has-selection #details .details-main > .tabs {
     align-self: flex-start;
   }
   /* toasts (pinned, copied) rise above the open sheet */
-  html.sel #toast {
+  html.has-selection #toast {
     bottom: calc(64vh + 12px);
   }
   /* iPhone Safari 26 (html.edge): fixed boxes end at the toolbar's top, so the sheet runs on --over
      below it, under the toolbar to the screen's bottom; the actions and content stay above it */
-  html.edge.sel #details {
+  html.edge.has-selection #details {
     bottom: calc(-1 * var(--bot, var(--over, 0px)));
     max-height: calc(64vh + var(--bot, var(--over, 0px)));
   }
-  html.edge.sel #details .details-actions {
+  html.edge.has-selection #details .details-actions {
     bottom: var(--bot, var(--over, 0px));
     padding-bottom: 10px;
   }
-  html.edge.sel #details .details-body {
+  html.edge.has-selection #details .details-body {
     padding-bottom: calc(24px + var(--bot, var(--over, 0px)));
   }
-  /* past the pathbar the folder toolbar rides under the nav, shown while scrolling back up (html.tbs,
-     .tbv: state/sticky-toolbar.ts); the glass is a ::before, so the row keeps its box and the list
+  /* past the pathbar the folder toolbar rides under the nav, shown while scrolling back up (html.is-toolbar-stuck,
+     .is-toolbar-shown: state/sticky-toolbar.ts); the glass is a ::before, so the row keeps its box and the list
      never moves. html.edge needs no other top: sticky counts from #sc's padding edge, which is
      --over down */
-  html.tbs #center > .toolbar {
+  html.is-toolbar-stuck #center > .toolbar {
     position: sticky;
     top: 60px;
     z-index: 30;
@@ -382,13 +382,13 @@ html:not(.dark) #details .tabs button.on {
       transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
       opacity 0.2s;
   }
-  html.tbs.tbv #center > .toolbar {
+  html.is-toolbar-stuck.is-toolbar-shown #center > .toolbar {
     transform: none;
     opacity: 1;
     pointer-events: auto;
   }
   /* blur only, like the nav above it (no tint); a solid page colour where transparency is reduced */
-  html.tbs #center > .toolbar::before {
+  html.is-toolbar-stuck #center > .toolbar::before {
     content: "";
     position: absolute;
     z-index: -1;
@@ -399,7 +399,7 @@ html:not(.dark) #details .tabs button.on {
   }
 }
 @media (max-width: 860px) and (prefers-reduced-transparency: reduce) {
-  html.tbs #center > .toolbar::before {
+  html.is-toolbar-stuck #center > .toolbar::before {
     background: var(--bg);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -419,7 +419,7 @@ html:not(.dark) #details .tabs button.on {
   }
 }
 @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
-  .sel #details {
+  .has-selection #details {
     animation: mbUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }

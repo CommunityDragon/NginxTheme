@@ -50,7 +50,7 @@ export default async function mount(ctx: Ctx) {
   const chips = viewContainer("nav", "cdn-chips");
   chips.setAttribute("aria-label", t("eps"));
   const builder = viewContainer("div", "cdn-builder");
-  const popover = viewContainer("div", "popv glass cdn-picker");
+  const popover = viewContainer("div", "popover-menu glass cdn-picker");
   popover.setAttribute("popover", "");
   popover.id = "cdnpop";
   doc.getElementById("side")?.append(side);

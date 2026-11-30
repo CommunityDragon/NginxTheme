@@ -37,9 +37,9 @@ export const splitFileName = (link: HTMLElement, name: string) => {
     return el;
   };
   link.replaceChildren(
-    span("b", stem.slice(0, headEnd)),
-    span("t", stem.slice(headEnd)),
-    span("x", name.slice(dot)),
+    span("file-name__base", stem.slice(0, headEnd)),
+    span("file-name__tail", stem.slice(headEnd)),
+    span("file-name__extension", name.slice(dot)),
   );
 };
 // listing rows, formatted in order while nginx streams them (rowObserver, started by
@@ -68,7 +68,7 @@ const enhanceRows = (rows: HTMLCollectionOf<HTMLTableRowElement>, end: number) =
     const isDir = href.endsWith("/");
     if (isDir) {
       dirCount++;
-      row.className = "d";
+      row.className = "is-folder";
     } else if (/\.(png|jpe?g|webp|gif|svg)$/i.test(href)) imageCount++;
     if (enhancedRows > 3000) continue;
     // nginx's own size and date text stay in data-s / data-d (lib/rows.ts reads them)
@@ -171,15 +171,15 @@ export const enhanceListing = () => {
   if (isBig) html.classList.add("big");
   const fileCount = CD.rowCount - dirCount;
   // folders alone: phones show their dates in the one value column, not their (blank) sizes
-  if (dirCount && !fileCount) html.classList.add("od");
+  if (dirCount && !fileCount) html.classList.add("has-only-folders");
   // the all-images verdict is kept per folder (cd.gv, the last 60) so that boot starts the next
   // visit as a grid, rather than switching after the list has painted
   if (autoGrid) {
     const gridFolders = (getStored("cd.gv") || "").split("\n");
     const wasGrid = gridFolders.includes(pathname);
     const isGrid = !!fileCount && imageCount === fileCount;
-    if (isGrid) html.classList.add("gv");
-    else if (wasGrid) html.classList.remove("gv");
+    if (isGrid) html.classList.add("is-grid-view");
+    else if (wasGrid) html.classList.remove("is-grid-view");
     if (isGrid !== wasGrid)
       setStored(
         "cd.gv",
@@ -212,7 +212,7 @@ export const enhanceListing = () => {
     arrowLink.tabIndex = -1;
     if (labelLink.search.includes(`C=${searchParams.get("C") || "N"}`)) {
       headCell.ariaSort = descending ? "descending" : "ascending";
-      headCell.className = descending ? "on dsc" : "on";
+      headCell.className = descending ? "on is-descending" : "on";
       if (descending) arrowLink.href = labelLink.href;
       else labelLink.href = arrowLink.href;
     }

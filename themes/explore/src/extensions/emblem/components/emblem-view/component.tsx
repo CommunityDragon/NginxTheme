@@ -30,9 +30,9 @@ export const EmblemView: FunctionComponent<Props> = ({ patch, emblemUrls }) => {
   }, []);
   if (!tier)
     return (
-      <div class="vfail" role="alert">
+      <div class="view-error" role="alert">
         <b>{t("emblem.none")}</b>
-        <a class="lnk" href={plainListingUrl()}>
+        <a class="text-link" href={plainListingUrl()}>
           {t("champion.plain")}
         </a>
       </div>

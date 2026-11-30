@@ -1,5 +1,5 @@
 /* ==== mobile:chrome ==== */
-.mb {
+.site-nav__burger-icon {
   display: none;
 }
 @media (max-width: 860px) {
@@ -9,10 +9,10 @@
   #nav .wrap > * {
     flex: none;
   }
-  #nav .grow {
+  #nav .site-nav__spacer {
     flex: 1;
   }
-  .gnav {
+  .site-nav__games {
     gap: 0;
   }
   #nav .logo {
@@ -46,11 +46,11 @@
     order: 2;
     opacity: 1;
   }
-  #projBtn .mb {
+  #projBtn .site-nav__burger-icon {
     display: block;
     opacity: 1;
   }
-  #projBtn .mb ~ .i {
+  #projBtn .site-nav__burger-icon ~ .i {
     display: none;
   }
   /* With JS the bar is the same in every state and from the first paint: logo, game, Support us and
@@ -88,7 +88,7 @@
 }
 @media (max-width: 640px) {
   #themeBtn,
-  .pt-home .gnav {
+  .pt-home .site-nav__games {
     display: none !important;
   }
   #nav .support {
@@ -122,7 +122,7 @@
   .crumbs .seg {
     padding: 4px 5px;
   }
-  .pathbar .tbtn {
+  .pathbar .toolbar-button {
     width: 36px;
     height: 36px;
     padding: 0;
@@ -161,15 +161,15 @@
   .crumbs > .patch:last-child::after {
     inset-inline: 0;
   }
-  .tbtn,
-  .pathbar .tbtn {
+  .toolbar-button,
+  .pathbar .toolbar-button {
     position: relative;
     height: 40px;
   }
-  .pathbar .tbtn {
+  .pathbar .toolbar-button {
     min-width: 40px;
   }
-  :is(.tbtn, #details .iconbtn)::after {
+  :is(.toolbar-button, #details .iconbtn)::after {
     content: "";
     position: absolute;
     inset: -2px;
@@ -185,22 +185,22 @@
   .filter {
     height: 40px;
   }
-  .toolbar .seg2 button {
+  .toolbar .segmented-control button {
     position: relative;
     height: 34px;
     min-width: 40px;
   }
   /* 44px to tap: the view buttons reach into the control's padding; a column head is one target
      (its label, which flips the order once active), the small arrow beside it only shows the order */
-  .toolbar .seg2 button::before {
+  .toolbar .segmented-control button::before {
     content: "";
     position: absolute;
     inset: -5px -1px;
   }
-  .toolbar .seg2 button:first-child::before {
+  .toolbar .segmented-control button:first-child::before {
     left: -4px;
   }
-  .toolbar .seg2 button:last-child::before {
+  .toolbar .segmented-control button:last-child::before {
     right: -4px;
   }
   #list thead tr {
@@ -219,7 +219,7 @@
 /* ==== /mobile:browser ==== */
 /* ==== mobile:landing ==== */
 @media (max-width: 860px) {
-  .hero.home .brand .ht {
+  .hero.home .brand .brand__title {
     font-size: min(40px, 10.2vw);
     text-wrap: pretty;
   }
@@ -229,21 +229,21 @@
   html:not(.p-noart).pt-game .hero.home .hero-row {
     padding-bottom: 60px;
   }
-  .fcol a {
+  .site-footer__column a {
     padding: 6px 0;
   }
-  .fcol b {
+  .site-footer__column b {
     margin-bottom: 4px;
   }
-  .fbrand p {
+  .site-footer__brand p {
     max-width: none;
   }
-  .fbtns {
+  .site-footer__buttons {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 20px;
   }
-  .fcol {
+  .site-footer__column {
     align-items: stretch;
   }
   .fgames {
@@ -283,46 +283,46 @@
   textarea {
     font-size: 16px !important;
   }
-  .fcol a {
+  .site-footer__column a {
     min-height: 44px;
     padding: 0;
   }
-  .fcol b {
+  .site-footer__column b {
     margin-bottom: 0;
   }
-  .fbtns :is(.support, .btn) {
+  .site-footer__buttons :is(.support, .btn) {
     height: 44px;
     padding: 0 18px;
   }
   /* the footer logo (28px) reaches 8px up into the grid's padding and down into its blurb's margin;
      a popover's rows abut, so they are 44px tall themselves */
-  .flogo {
+  .site-footer__logo {
     position: relative;
   }
-  .flogo::after {
+  .site-footer__logo::after {
     content: "";
     position: absolute;
     inset: -8px 0;
   }
-  .popv a {
+  .popover-menu a {
     min-height: 44px;
   }
 }
 /* not found stays dark in light mode, so does their solid nav, until the light footer
-   reaches it (ovf, core) */
-html.pt-nf:not(.dark):not(.p-noart) #nav:not(.ovf) {
+   reaches it (is-over-footer, core) */
+html.pt-nf:not(.dark):not(.p-noart) #nav:not(.is-over-footer) {
   --bg: #000;
   --fg: #ededed;
   --muted: #a1a1a1;
   --surface: #1e1e1e;
 }
-html.pt-nf:not(.dark):not(.p-noart) #nav.solid:not(.ovf) .logo .w {
+html.pt-nf:not(.dark):not(.p-noart) #nav.is-solid:not(.is-over-footer) .logo .logo-white {
   display: block;
 }
-html.pt-nf:not(.dark):not(.p-noart) #nav.solid:not(.ovf) .logo .c {
+html.pt-nf:not(.dark):not(.p-noart) #nav.is-solid:not(.is-over-footer) .logo .logo-color {
   display: none;
 }
-html.pt-nf:not(.dark):not(.p-noart) #nav:not(.ovf) .mini-search {
+html.pt-nf:not(.dark):not(.p-noart) #nav:not(.is-over-footer) .mini-search {
   background: var(--surface);
   box-shadow: none;
 }
@@ -349,7 +349,7 @@ html.pt-nf:not(.dark):not(.p-noart) #nav:not(.ovf) .mini-search {
     padding-top: 76px;
     padding-bottom: max(20px, env(safe-area-inset-bottom));
   }
-  .hero.home .brand .ht {
+  .hero.home .brand .brand__title {
     font-size: clamp(28px, 9svh, 40px);
   }
   .hero.home .brand p {
@@ -361,22 +361,22 @@ html.pt-nf:not(.dark):not(.p-noart) #nav:not(.ovf) .mini-search {
 }
 /* a phone folder: the hero only carries the site headline, so it shrinks to an art band around the
    search and the files start on the first screen. A champion's name and art (champion view) bring
-   the full hero back, sliding open. A view (html.vw, set in the head) always gets its own title from
+   the full hero back, sliding open. A view (html.has-view, set in the head) always gets its own title from
    CD.fillHero, so its hero is full from the first paint instead of sliding open on every load. The band keys
-   on .hn (the champion view sets it with a name), not on the headline, so a paint before the hero's
+   on .has-name (the champion view sets it with a name), not on the headline, so a paint before the hero's
    h1 has been parsed already has the band. A phone on its side (~390px tall, up to 860 wide, where the
    search is still the hero's) gets the band too: the 300px hero filled its whole first screen */
 @media (max-width: 640px), (orientation: landscape) and (max-height: 500px) and (max-width: 860px) {
   html.pt-dir .hero {
     transition: height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  html.pt-dir:not(.vw) .hero:not(.hn) {
+  html.pt-dir:not(.has-view) .hero:not(.has-name) {
     height: 150px;
   }
-  html.pt-dir:not(.vw) .hero:not(.hn) .hero-row {
+  html.pt-dir:not(.has-view) .hero:not(.has-name) .hero-row {
     padding-bottom: 14px;
   }
-  html.pt-dir:not(.vw) .hero:not(.hn) .brand {
+  html.pt-dir:not(.has-view) .hero:not(.has-name) .brand {
     position: absolute;
     width: 1px;
     height: 1px;

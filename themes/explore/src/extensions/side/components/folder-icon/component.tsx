@@ -6,7 +6,7 @@ export type Props = Record<string, never>;
 
 /** the folder icon from the page's sprite */
 export const FolderIcon: FunctionComponent<Props> = () => (
-  <svg class="i fo" aria-hidden="true">
+  <svg class="i folder-icon" aria-hidden="true">
     <use href="#i-folder" />
   </svg>
 );

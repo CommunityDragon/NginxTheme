@@ -6,7 +6,7 @@ import { type Row, sheetTop, shownRows } from "../../../lib/rows";
  *  cards on cd:sel); a tap glides there, keys and links jump */
 export function reveal(row: Row, glide = false) {
   const doc = document;
-  if (doc.documentElement.classList.contains("gv")) return;
+  if (doc.documentElement.classList.contains("is-grid-view")) return;
   const virtualBody = doc.querySelector<HTMLElement>("#list tbody.vl");
   let y = 0;
   let rowHeight = 38;

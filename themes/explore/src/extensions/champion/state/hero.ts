@@ -30,27 +30,29 @@ export function heroArt(
   }
   if (art?.heading) headingElement.textContent = art.heading;
   else headingElement.innerHTML = siteHeading;
-  // .hn: the hero carries a name, not the site headline, so a phone folder's band opens (main.css)
-  hero.classList.toggle("hn", !!art?.heading);
+  // .has-name: the hero carries a name, not the site headline, so a phone folder's band opens (main.css)
+  hero.classList.toggle("has-name", !!art?.heading);
   lineElement.textContent = art?.line ?? siteLine ?? "";
   for (const element of [headingElement, lineElement])
     if (art?.lang && (art.heading || art.line)) element.lang = art.lang;
     else element.removeAttribute("lang");
-  const shownImages = [...backdrop.querySelectorAll<HTMLImageElement>("img.wa:not(.out)")];
+  const shownImages = [
+    ...backdrop.querySelectorAll<HTMLImageElement>("img.hero-bg__view-art:not(.is-leaving)"),
+  ];
   const fadeOut = (image: HTMLImageElement) => {
-    image.classList.add("out");
+    image.classList.add("is-leaving");
     image.classList.remove("on");
     setTimeout(() => image.remove(), 800);
   };
   if (!art || document.documentElement.classList.contains("p-noart")) {
-    hero.classList.remove("wart");
+    hero.classList.remove("has-view-art");
     shownImages.forEach(fadeOut);
     return;
   }
   const newest = shownImages[shownImages.length - 1];
   if (newest && newest.dataset.src === art.src) return;
   const image = new Image();
-  image.className = "wa";
+  image.className = "hero-bg__view-art";
   image.alt = "";
   image.decoding = "async";
   image.dataset.src = art.src;
@@ -59,7 +61,7 @@ export function heroArt(
     requestAnimationFrame(() => {
       if (!image.isConnected) return;
       image.classList.add("on");
-      hero.classList.add("wart");
+      hero.classList.add("has-view-art");
       shownImages.forEach(fadeOut);
     });
   image.onerror = () => image.remove();
@@ -77,7 +79,7 @@ export function heroName(name: string, lang?: string) {
     siteLine = $("heroP")?.textContent ?? null;
   }
   headingElement.textContent = name;
-  $("hero")?.classList.add("hn");
+  $("hero")?.classList.add("has-name");
   if (lang) headingElement.lang = lang;
   else headingElement.removeAttribute("lang");
 }

@@ -15,11 +15,11 @@ export interface Props {
  *  JSON */
 export const PathActions: FunctionComponent<Props> = ({ t, jsonUrl }) => (
   <>
-    <button type="button" class="tbtn" data-link="">
+    <button type="button" class="toolbar-button" data-link="">
       <Icon name="link" class="sm" />
       {t("copyLink")}
     </button>
-    <a class="tbtn" href={jsonUrl} target="_blank" rel="noopener">
+    <a class="toolbar-button" href={jsonUrl} target="_blank" rel="noopener">
       <Icon name="ext" class="sm" />
       {t("openJson")}
     </a>

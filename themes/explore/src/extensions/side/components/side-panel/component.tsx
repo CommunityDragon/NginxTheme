@@ -43,31 +43,33 @@ export const SidePanel: FunctionComponent<Props> = ({ CD }) => {
     <>
       {path.length > 0 && (
         <>
-          <div class="sh">{t("side.location")}</div>
+          <div class="side-list__heading">{t("side.location")}</div>
           {path.map(([name, url], i) => (
             <a
-              class={`si${url === here ? " on cur" : ""}`}
+              class={`side-list__item${url === here ? " on cur" : ""}`}
               href={url}
               title={i ? decodeURIComponent(url) : undefined}
               style={indent(i)}
             >
               <FolderIcon />
-              <span class="t">
-                {i === lastKept + 1 && hiddenUpTo > lastKept && <span class="fa">…/</span>}
+              <span class="side-list__text">
+                {i === lastKept + 1 && hiddenUpTo > lastKept && (
+                  <span class="side-list__hint">…/</span>
+                )}
                 {name}
               </span>
             </a>
           ))}
           {subfolders.slice(0, MAX_SUBFOLDERS).map(([name, url]) => (
-            <a class="si" href={url} title={name} style={indent(path.length)}>
+            <a class="side-list__item" href={url} title={name} style={indent(path.length)}>
               <FolderIcon />
-              <span class="t">{name}</span>
+              <span class="side-list__text">{name}</span>
             </a>
           ))}
           {subfolders.length > MAX_SUBFOLDERS && (
             <button
               type="button"
-              class="si more"
+              class="side-list__item more"
               style={{
                 paddingLeft: `${10 + Math.min(path.length, 6) * 12 + 25}px`,
               }}
@@ -82,12 +84,14 @@ export const SidePanel: FunctionComponent<Props> = ({ CD }) => {
       )}
       {recent.length > 0 && (
         <>
-          <div class="sh">{t("side.recent")}</div>
+          <div class="side-list__heading">{t("side.recent")}</div>
           {recent.map((folder) => (
-            <a class="si" href={folder} title={folder}>
+            <a class="side-list__item" href={folder} title={folder}>
               <FolderIcon />
-              <span class="t">
-                {twin(folder, recent) && <span class="fa">{twin(folder, recent)}</span>}
+              <span class="side-list__text">
+                {twin(folder, recent) && (
+                  <span class="side-list__hint">{twin(folder, recent)}</span>
+                )}
                 {segment(folder) || "/"}
               </span>
             </a>

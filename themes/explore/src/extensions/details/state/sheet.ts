@@ -1,4 +1,4 @@
-// The phone's sheet (html.sel at <=860px): slides out on close, and its bar drags down to close it.
+// The phone's sheet (html.has-selection at <=860px): slides out on close, and its bar drags down to close it.
 
 /** the sheet's elements and the selection it closes */
 export interface SheetOptions {
@@ -14,7 +14,8 @@ export interface SheetOptions {
 
 /** wire the bar's drag; returns close(), which slides the sheet out before clearing */
 export function sheet({ panel, bar, selected, clear }: SheetOptions) {
-  const isSheet = () => innerWidth <= 860 && document.documentElement.classList.contains("sel");
+  const isSheet = () =>
+    innerWidth <= 860 && document.documentElement.classList.contains("has-selection");
   const reducedMotion = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
   function close() {
     const selectedAtClose = selected();

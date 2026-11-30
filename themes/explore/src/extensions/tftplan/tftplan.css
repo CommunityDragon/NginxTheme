@@ -1,5 +1,5 @@
 /* TFT team planner: the mock's .tftp block (board + traits on the left, unit pool on the right) */
-.dark .vwr-tftplan {
+.dark .view-root--tftplan {
   background:
     radial-gradient(
       70% 90% at 100% 0%,
@@ -231,20 +231,20 @@
 /* the narrowest phones: "All •1 … •5" ran 8-35px past the card (the last cost hidden under its edge,
    "Wszystkie" worst), so the cost tabs span the card's width and share it, with less side padding */
 @media (max-width: 359px) {
-  .vwr-tftplan .vt {
+  .view-root--tftplan .view-frame__tools {
     flex: 1 1 100%;
     min-width: 0;
   }
-  .vwr-tftplan .vt .tabs {
+  .view-root--tftplan .view-frame__tools .tabs {
     display: flex;
     width: 100%;
   }
-  .vwr-tftplan .vt .tabs button {
+  .view-root--tftplan .view-frame__tools .tabs button {
     flex: 1 0 auto;
     justify-content: center;
     padding-inline: 5px;
   }
-  .vwr-tftplan .cost-dot {
+  .view-root--tftplan .cost-dot {
     margin-right: 4px;
   }
 }

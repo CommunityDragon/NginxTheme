@@ -39,7 +39,7 @@ export function phoneMenu({
 }: MenuDeps): PhoneMenu {
   const doc = document;
   const html = doc.documentElement;
-  const menuIcon = menuButton?.querySelector(".mb");
+  const menuIcon = menuButton?.querySelector(".site-nav__burger-icon");
   // three bars that fold into an X (the sprite's single path cannot); drawn on the sprite's 24 grid
   if (menuIcon) {
     menuIcon.innerHTML = '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>';
@@ -62,8 +62,12 @@ export function phoneMenu({
   const buildSheet = () => phoneSheet({ nav, menuButton, fullScreenSearch, toggle, entry });
 
   // quick: no fade, for a hand-off to what opens on top (search, settings)
-  const toggle: Toggle = (open = !html.classList.contains("mo"), byKeyboard, quick) => {
-    if (!menuButton || open === html.classList.contains("mo")) return;
+  const toggle: Toggle = (
+    open = !html.classList.contains("is-phone-menu-open"),
+    byKeyboard,
+    quick,
+  ) => {
+    if (!menuButton || open === html.classList.contains("is-phone-menu-open")) return;
     if (open) menuSheet ||= buildSheet();
     if (!menuSheet) return;
     clearTimeout(hideTimer);
@@ -81,28 +85,30 @@ export function phoneMenu({
       sheet.hidden = false;
       sheet.scrollTop = 0;
       void sheet.offsetWidth;
-      html.classList.add("mo");
+      html.classList.add("is-phone-menu-open");
       entry.hold();
       if (byKeyboard) sheet.querySelector<HTMLElement>("a[href],button")?.focus();
       // Settings and search are a tap away: the extensions listening for this get ready
       ctx.hooks.emit("nav:open");
     } else {
       if (quick) {
-        html.classList.add("mmq");
+        html.classList.add("is-phone-menu-closing-quickly");
         sheet.hidden = true;
-        requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove("mmq")));
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => html.classList.remove("is-phone-menu-closing-quickly")),
+        );
       } else
         hideTimer = window.setTimeout(() => {
           sheet.hidden = true;
         }, 250);
-      html.classList.remove("mo");
+      html.classList.remove("is-phone-menu-open");
       entry.release();
       if (byKeyboard) menuButton.focus();
     }
     dispatchEvent(new Event("scroll")); // core's nav state: solid and blurred while open
   };
   doc.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && html.classList.contains("mo")) toggle(false, true);
+    if (e.key === "Escape" && html.classList.contains("is-phone-menu-open")) toggle(false, true);
   });
   phone.addEventListener("change", () => {
     updateRole();

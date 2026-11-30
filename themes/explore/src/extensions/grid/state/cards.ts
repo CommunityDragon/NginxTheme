@@ -40,7 +40,7 @@ export function createCards({ box, picture, failed, lineWidth, width, size }: Ca
     if (cardElement.getAttribute("href") === row.href) return;
     cardElement.setAttribute("href", row.href);
     cardElement.title = row.name;
-    cardElement.classList.toggle("d", row.dir);
+    cardElement.classList.toggle("is-folder", row.dir);
     const [pictureBox, nameBox, sizeLine] = cardElement.children as unknown as HTMLElement[];
     const src = picture(row);
     if (src) {

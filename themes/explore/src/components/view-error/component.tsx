@@ -17,14 +17,14 @@ const fileNameOf = (url: string) => decodeURIComponent(url.split("/").pop() || u
 export const ViewError: FunctionComponent<Props> = ({ error }) => {
   const httpError = error instanceof HttpError ? error : null;
   return (
-    <div class="vfail" role="alert">
+    <div class="view-error" role="alert">
       <b>
         {t("champion.err", {
           f: httpError ? fileNameOf(httpError.url) : "?",
           s: httpError && httpError.status > 0 ? httpError.status : "-",
         })}
       </b>
-      <a class="lnk" href={plainListingUrl()}>
+      <a class="text-link" href={plainListingUrl()}>
         {t("champion.plain")}
       </a>
     </div>

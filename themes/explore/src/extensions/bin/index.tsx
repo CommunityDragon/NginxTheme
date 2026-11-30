@@ -60,7 +60,7 @@ export default async function mount(ctx: Ctx) {
   // ---- frame: actions in the core pathbar, toolbar + tree in #center, panes in #side/#details
   const pathbar = doc.querySelector("#center>.pathbar");
   // the crumbs (file name last) stay on one line by themselves: core folds the middle to fit
-  const actions = viewContainer("div", "acts");
+  const actions = viewContainer("div", "pathbar__actions");
   render(<PathActions t={t} jsonUrl={jsonUrl.href} />, actions);
   pathbar?.append(actions);
   const bar = viewContainer("div", "toolbar");

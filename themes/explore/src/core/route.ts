@@ -45,7 +45,7 @@ export function route(CD: CDGlobal): Route {
     home: `${gameRoot && gameRoot !== "lol" ? gameRoot : "lol"}/latest`,
     prefix,
     // ?view=, ?bin= or a path view (League's folders above): boot.ts decides it before the first
-    // paint, so html.vw-<view> hides the listing the view replaces
+    // paint, so html.has-view-<view> hides the listing the view replaces
     view: CD.view,
   };
 }

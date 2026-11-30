@@ -4,16 +4,18 @@ import { $, CD, doc, hasClass, htmlClasses } from "./dom";
 import { navState, watchEdges } from "./nav";
 
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
-// no transition runs across the switch (.notr): the nav's colour fade would trail the page
+// no transition runs across the switch (.is-switching-theme): the nav's colour fade would trail the page
 const setDark = (isDark: boolean) => {
-  htmlClasses.add("notr");
+  htmlClasses.add("is-switching-theme");
   htmlClasses.toggle("dark", isDark);
   watchEdges(); // the sheet's --st is the light theme's
   // the declared scheme follows the page (boot.ts sets it before the first paint; seo.ts keeps
   // theme-color in step with html.dark)
   const schemeMeta = doc.querySelector<HTMLMetaElement>("meta[name=color-scheme]");
   if (schemeMeta) schemeMeta.content = isDark ? "dark" : "light";
-  requestAnimationFrame(() => requestAnimationFrame(() => htmlClasses.remove("notr")));
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => htmlClasses.remove("is-switching-theme")),
+  );
 };
 darkQuery.addEventListener("change", (e) => {
   if (!CD.getStored("cd.theme")) setDark(e.matches);

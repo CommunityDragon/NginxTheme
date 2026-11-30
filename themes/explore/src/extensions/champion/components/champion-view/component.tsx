@@ -121,7 +121,7 @@ export const ChampionView: FunctionComponent<Props> = ({ patch }) => {
       subtitle={champions && tn("champion.sub", champions.length)}
       tools={
         champions && (
-          <label class="vfind">
+          <label class="view-frame__find">
             <Icon name="search" class="sm" />
             <input
               type="search"

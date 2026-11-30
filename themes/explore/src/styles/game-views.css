@@ -1,30 +1,30 @@
 /* shared by the game-data views (champion, runes, emblem, tftplan): each view's index.tsx imports it
-   ahead of its own sheet, so it ships with their chunks only. The view box itself (.vwr, #vwroot)
+   ahead of its own sheet, so it ships with their chunks only. The view box itself (.view-root, #vwroot)
    is in main.css: it is drawn before this chunk loads. */
-.vh {
+.view-frame__header {
   display: flex;
   align-items: center;
   gap: 6px 12px;
   flex-wrap: wrap;
 }
-.vh .tabs {
+.view-frame__header .tabs {
   margin: 0;
 }
-.vsub {
+.view-frame__subtitle {
   color: var(--muted);
   font-size: 12.5px;
   min-width: 0;
 }
-.vt {
+.view-frame__tools {
   margin-left: auto;
   display: flex;
   gap: 6px;
   min-width: 0;
 }
-.vt .tabs {
+.view-frame__tools .tabs {
   margin: 0;
 }
-.vh + * {
+.view-frame__header + * {
   margin-top: 12px;
 }
 .tabs {
@@ -78,15 +78,15 @@ html:not(.dark) .tabs button.on {
   font-size: 12.5px;
   margin: 8px 2px 0;
 }
-.lnk {
+.text-link {
   color: var(--accent);
   font-size: 12px;
   font-weight: 550;
 }
-.lnk:hover {
+.text-link:hover {
   text-decoration: underline;
 }
-.vfail {
+.view-error {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -96,16 +96,16 @@ html:not(.dark) .tabs button.on {
   background: var(--hover);
   font-size: 13px;
 }
-.vfail b {
+.view-error b {
   font-weight: 600;
 }
-.vwait {
+.view-loading {
   margin: 0;
   padding: 12px 2px;
   color: var(--muted);
   font-size: 13px;
 }
-.vfind {
+.view-frame__find {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -116,7 +116,7 @@ html:not(.dark) .tabs button.on {
   color: var(--muted);
   min-width: 0;
 }
-.vfind input {
+.view-frame__find input {
   flex: 1;
   min-width: 0;
   width: 150px;
@@ -128,30 +128,30 @@ html:not(.dark) .tabs button.on {
   outline: none;
   text-overflow: ellipsis;
 }
-.vfind:focus-within {
+.view-frame__find:focus-within {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 /* dynamic hero art: a new image cross-fades in over the default one */
-.hero-bg img.wa {
+.hero-bg img.hero-bg__view-art {
   opacity: 0;
   transition: opacity 0.7s ease;
   -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.7) 34%, #000 60%);
   mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.7) 34%, #000 60%);
 }
-.hero-bg img.wa.on {
+.hero-bg img.hero-bg__view-art.on {
   opacity: 1;
 }
 #heroImg {
   transition: opacity 0.7s ease;
 }
-.hero.wart #heroImg {
+.hero.has-view-art #heroImg {
   opacity: 0;
 }
-.hero.wart .brand h1 {
+.hero.has-view-art .brand h1 {
   text-shadow: 0 2px 20px color-mix(in srgb, var(--bg) 70%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-bg img.wa,
+  .hero-bg img.hero-bg__view-art,
   #heroImg {
     transition: none;
   }
@@ -168,14 +168,14 @@ html:not(.dark) .tabs button.on {
   }
 }
 @media (max-width: 640px) {
-  .vt {
+  .view-frame__tools {
     flex: 1 1 100%;
     margin-left: 0;
   }
-  .vt .vfind {
+  .view-frame__tools .view-frame__find {
     flex: 1;
   }
-  .vfind input {
+  .view-frame__find input {
     width: auto;
   }
 }
@@ -194,10 +194,10 @@ html:not(.dark) .tabs button.on {
   .chip {
     height: 40px;
   }
-  .vfind {
+  .view-frame__find {
     height: 40px;
   }
-  .vfind input {
+  .view-frame__find input {
     font-size: 16px;
   }
 }

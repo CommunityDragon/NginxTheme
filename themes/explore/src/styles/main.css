@@ -19,7 +19,7 @@
 
   Other <html> classes: js (JS ran), dark, g-<game>, p-compact, p-noart, nn (notice hidden), big
   (listing over 3000 rows, the virtual list extension owns it). With JS off none are set: the page is a
-  dark-free, light, plain folder view and everything marked .jo (needs JS) is hidden.
+  dark-free, light, plain folder view and everything marked .js-only (needs JS) is hidden.
 
   Mobile: keep each "==== mobile:<name> ====" block from the mock as one block at the end, with the
   same banner, so later ports are a copy + the selector table above.
@@ -39,5 +39,5 @@
 @import "./theme.css";
 @import "./mobile.css";
 @import "./toggles.css";
-/* per-language typography (and the .xl rule): src/i18n/lang.css, shipped inside each language's
+/* per-language typography (and the .is-dictionary-loading rule): src/i18n/lang.css, shipped inside each language's
    blocking dictionary rather than here, so English pages carry none of it */

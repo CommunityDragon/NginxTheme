@@ -1,9 +1,9 @@
-// Grid view of a plain folder listing (html.gv). Thumbnails are the raw images themselves; a
+// Grid view of a plain folder listing (html.is-grid-view). Thumbnails are the raw images themselves; a
 // champion's skins folder shows each skin's splash tile. The grid is always windowed: only the
 // rows near the viewport exist, reusing a small pool of cards (the vlist approach), so a folder of
 // 30k profile icons costs the same as one of 30.
 //
-// Mode: the toolbar list/grid toggle switches html.gv in place and writes ?view=grid|list into the
+// Mode: the toolbar list/grid toggle switches html.is-grid-view in place and writes ?view=grid|list into the
 // URL (replaceState), so reload, Back and shared links keep it for that folder. The default when
 // the URL has none is cd.prefs.view ("grid" | "list"; boot.ts), else auto: grid for all-image
 // folders and skins folders (CD.enhanceListing in boot.ts). Selection and keyboard moves belong to
@@ -12,7 +12,7 @@
 //
 // mount() sets up, in order:
 // 1. the list/grid toggle's clicks;
-// 2. the grid, now if html.gv is on, else once the toggle turns it on.
+// 2. the grid, now if html.is-grid-view is on, else once the toggle turns it on.
 //
 // build() sets up, in order:
 // 1. #grid after #list, and the card pool;
@@ -33,12 +33,12 @@ import { thumbnails } from "./state/thumbnails";
 const doc = document;
 const html = doc.documentElement;
 
-/** the list/grid toggle, and the grid while html.gv is on */
+/** the list/grid toggle, and the grid while html.is-grid-view is on */
 export default async function mount({ CD, route }: Ctx) {
   let built = false;
   const setMode = (mode: string) => {
     const isGrid = mode === "grid";
-    html.classList.toggle("gv", isGrid);
+    html.classList.toggle("is-grid-view", isGrid);
     const url = new URL(location.href);
     url.searchParams.set("view", mode);
     history.replaceState(history.state, "", url);
@@ -49,7 +49,7 @@ export default async function mount({ CD, route }: Ctx) {
     if (toggle) setMode(toggle.dataset.view || "list");
   });
   // the press on a toggle that activated this is replayed by core (core/ext/host.ts) into the above
-  if (html.classList.contains("gv")) build();
+  if (html.classList.contains("is-grid-view")) build();
 
   async function build() {
     if (built) return;
@@ -103,7 +103,7 @@ export default async function mount({ CD, route }: Ctx) {
     let twoLineWidth = -1;
     // layout reads only on start, resize and filter, never per scroll frame
     const measure = () => {
-      if (!html.classList.contains("gv")) return;
+      if (!html.classList.contains("is-grid-view")) return;
       const cardsStyle = getComputedStyle(cards);
       columns = Math.max(1, cardsStyle.gridTemplateColumns.split(" ").length);
       const probe = pool[0] || card();
@@ -152,7 +152,7 @@ export default async function mount({ CD, route }: Ctx) {
     if (main) resizeObserver.observe(main);
     // density (settings: html.p-compact) and showing the grid again change the card size
     const layoutKey = () =>
-      `${html.classList.contains("gv")}${html.classList.contains("p-compact")}`;
+      `${html.classList.contains("is-grid-view")}${html.classList.contains("p-compact")}`;
     let lastLayout = layoutKey();
     new MutationObserver(() => {
       if (layoutKey() === lastLayout) return;
@@ -199,7 +199,11 @@ export default async function mount({ CD, route }: Ctx) {
         kb: boolean;
       } | null;
       // keyboard moves anywhere; on a phone also taps and links, which open the sheet over the card
-      if (!selection || (!selection.kb && innerWidth > 860) || !html.classList.contains("gv"))
+      if (
+        !selection ||
+        (!selection.kb && innerWidth > 860) ||
+        !html.classList.contains("is-grid-view")
+      )
         return;
       showCard(
         rows.findIndex((row) => row.href === selection.href),
@@ -213,7 +217,7 @@ export default async function mount({ CD, route }: Ctx) {
       try {
         const fileName = decodeURIComponent(encodedName);
         settle(() => {
-          if (html.classList.contains("gv") && location.hash === `#f=${encodedName}`)
+          if (html.classList.contains("is-grid-view") && location.hash === `#f=${encodedName}`)
             showCard(
               rows.findIndex((row) => row.name === fileName),
               false,

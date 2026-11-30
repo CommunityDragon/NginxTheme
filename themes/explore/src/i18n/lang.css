@@ -4,8 +4,8 @@
    none of it. :lang(zh) matches zh-CN and zh-TW. Plain rules only, no at-rules or nesting. */
 
 /* menu descriptions come with the lazy dictionary: hidden until it is merged (boot/i18n.ts adds
-   .xl, core/ext/host.ts drops it), so they never flash in English */
-.xl :is(#ppop, #lpop) small {
+   .is-dictionary-loading, core/ext/host.ts drops it), so they never flash in English */
+.is-dictionary-loading :is(#ppop, #lpop) small {
   visibility: hidden;
 }
 
@@ -15,8 +15,8 @@
    as champion/runes set it) keeps its tracking, as do the Latin-only ones (logo, numbers, file
    names), which are not listed. */
 :is(
-  .brand .ht,
-  .fh,
+  .brand .brand__title,
+  .files-heading,
   .gamerow b,
   #mm h3,
   #sheet h2,
@@ -74,17 +74,19 @@ body:lang(th) {
 }
 
 /* stacked marks above and below (Thai, Vietnamese) need room in the tight display headings */
-:lang(th) :is(.brand .ht, .hero.home .brand .ht, .doc h1, .ru .sp h3, .champ .nm) {
+:lang(th)
+  :is(.brand .brand__title, .hero.home .brand .brand__title, .doc h1, .ru .sp h3, .champ .nm) {
   line-height: 1.35;
 }
-:lang(vi) :is(.brand .ht, .hero.home .brand .ht, .doc h1, .ru .sp h3, .champ .nm) {
+:lang(vi)
+  :is(.brand .brand__title, .hero.home .brand .brand__title, .doc h1, .ru .sp h3, .champ .nm) {
   line-height: 1.2;
 }
 
 /* Cyrillic and Greek are wider and set tighter already: half the display tracking */
-:is(:lang(ru), :lang(el)) :is(.brand .ht, .doc h1, .ru .sp h3) {
+:is(:lang(ru), :lang(el)) :is(.brand .brand__title, .doc h1, .ru .sp h3) {
   letter-spacing: -0.02em;
 }
-:is(:lang(ru), :lang(el)) .hero.home .brand .ht {
+:is(:lang(ru), :lang(el)) .hero.home .brand .brand__title {
   letter-spacing: -0.025em;
 }
