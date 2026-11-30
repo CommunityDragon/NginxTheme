@@ -73,22 +73,22 @@ The listing CSS styles nginx's own `<table id=list>`:
 
 ## 2. Source layout
 
-| Path                   | What it holds                                                                                                                                                     |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`           | the pages: the layout, the listing, home and the 404 (§1)                                                                                                         |
-| `src/parts/`           | what the pages include: the SVG sprite, the 404's notice                                                                                                          |
-| `src/boot/`            | the inline boot script; `i18n.ts` is the body of each language's dictionary script                                                                                |
-| `src/core/`            | core's modules; `route.ts` (views), `i18n.ts` (`t`, `tn`, `num` for extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk)    |
-| `src/core/ext/`        | the extension host (in core), the runtime chunk, the conditions and the API types                                                                                 |
-| `src/extensions/<id>/` | one folder per extension ([guide](src/extensions/README.md)); a game is a folder of `../../shared/games/`                                                         |
-| `src/styles/`          | the core stylesheet and its partials                                                                                                                              |
-| `src/lib/`             | helpers with no UI state several extensions share: `rows.ts` (the listing as data), `fit.ts` (sticky cards), `html.ts`, `lists.ts`, `search/` (the search engine) |
-| `src/components/`      | components two or more extensions use, a folder each (`icon`, `json-block`, `view-frame`, ...)                                                                    |
-| `src/workers/`         | the workers, a folder each (`search`, `tftplan`), with the messages they take and send in `protocol.ts`                                                           |
-| `src/i18n/`            | `locales/<tag>.json` and the per-language typography (`lang.css`)                                                                                                 |
-| `tooling/plugin/`      | the Vite plugin: `index.ts` composes `shell`, `boot`, `i18n`, `assets`, `virtual`, `css` and `common`                                                             |
-| `tooling/extensions/`  | the extension tables (`manifests.ts`) and the game tables (`games.ts`), from the manifests and the games                                                          |
-| `tooling/`             | besides those: `dev.ts` (dev server), `size.ts` (size report), `i18n-check.ts` (translation check), `imports.ts` (the layer rules), `tiles.sh` (home tiles)       |
+| Path                   | What it holds                                                                                                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`           | the pages: the layout, the listing, home and the 404 (§1)                                                                                                                             |
+| `src/parts/`           | what the pages include: the SVG sprite, the 404's notice                                                                                                                              |
+| `src/boot/`            | the inline boot script; `i18n.ts` is the body of each language's dictionary script                                                                                                    |
+| `src/core/`            | core's modules; `route.ts` (views), `i18n.ts` (`t`, `tn`, `num` for extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk; `seo-*.ts` its parts)   |
+| `src/core/ext/`        | the extension host (`host.ts`, in core, with `lazy-dict.ts`), the runtime chunk (`runtime.ts`: `registry.ts`, `hooks.ts`, `context.ts`), the conditions and the API types             |
+| `src/extensions/<id>/` | one folder per extension ([guide](src/extensions/README.md)); a game is a folder of `../../shared/games/`                                                                             |
+| `src/styles/`          | the core stylesheet and its partials                                                                                                                                                  |
+| `src/lib/`             | helpers with no UI state several extensions share: `rows.ts` (the listing as data), `fit.ts` (sticky cards), `html.ts`, `lists.ts`, `search/` (the search engine)                     |
+| `src/components/`      | components two or more extensions use, a folder each (`icon`, `json-block`, `view-frame`, ...)                                                                                        |
+| `src/workers/`         | the workers, a folder each (`search`, `tftplan`), with the messages they take and send in `protocol.ts`                                                                               |
+| `src/i18n/`            | `locales/<tag>.json` and the per-language typography (`lang.css`)                                                                                                                     |
+| `tooling/plugin/`      | the Vite plugin: `index.ts` composes `shell`, `boot`, `i18n`, `assets`, `virtual`, `css` and `common`                                                                                 |
+| `tooling/extensions/`  | the extension tables (`manifests.ts`, checked by `manifest-check.ts`) and the game tables (`games.ts`; `game-css`, `game-boot`, `game-modules`)                                       |
+| `tooling/`             | besides those: `dev.ts` (dev server), `size.ts` (size report), `i18n-check.ts` (translation check, its passes in `i18n/`), `imports.ts` (the layer rules), `tiles.sh` (home tiles)    |
 
 ### Layers
 

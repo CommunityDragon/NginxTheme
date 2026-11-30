@@ -1,9 +1,9 @@
 // The extension host: part of core, so on every page, and kept small. It knows the extensions only
-// through the tables the build compiled from their manifests (tooling/extensions/manifests.ts, virtual:cd-ext): when
-// to activate or prefetch each one (T), their commands (K), the keys that run them (Y), their
-// load-failure messages (F) and their chunks (L). Activating one fetches its chunk, the runtime
-// (./runtime.ts: the API behind ctx) and, on a non-English page, the lazy dictionary, then hands
-// the chunk to the runtime.
+// through the tables the build compiled from their manifests (tooling/extensions/manifests.ts,
+// virtual:cd-ext): when to activate or prefetch each one (T), their commands (K), the keys that run
+// them (Y), their load-failure messages (F) and their chunks (L). Activating one fetches its chunk,
+// the runtime (./runtime.ts: the API behind ctx) and, on a non-English page, the lazy dictionary
+// (./lazy-dict.ts), then hands the chunk to the runtime.
 //
 // Triggers (one delegated listener per event type, for elements added later too):
 //   press  pointerdown, Enter or Space starts activating; the click is held and replayed on the
@@ -13,6 +13,7 @@
 // An extension the user turned off (CD.xo, decided by the boot script) is never loaded.
 import { L as chunk, F, K, T, Y } from "virtual:cd-ext";
 import type { Route } from "../route";
+import { lazyDict } from "./lazy-dict";
 
 type Cmd = (e?: Event, from?: Element | null) => void;
 /** what the runtime gets from core */
@@ -27,26 +28,6 @@ export interface Host {
 }
 
 const d = document;
-
-// non-English: the strings only extensions use live in a lazy dictionary (CD.X,
-// tooling/plugin/i18n.ts), fetched as soon as core runs and merged into CD.L before any extension
-// activates. It also holds the menus' descriptions, which the shell keeps hidden (class xl,
-// boot/i18n.ts) until they are here.
-let lx: Promise<unknown> | undefined;
-export const lazyDict = (CD: CDGlobal) => {
-  if (CD.X && CD.L && !lx)
-    lx = import(/* @vite-ignore */ CD.X)
-      .then((m: { default: Record<string, string> }) => {
-        Object.assign(CD.L as object, m.default);
-        for (const id of ["ppop", "lpop"]) {
-          const e = d.getElementById(id);
-          if (e) CD.tr?.(e);
-        }
-      })
-      .catch(() => {})
-      .finally(() => d.documentElement.classList.remove("xl"));
-  return lx;
-};
 
 const idle = (f: () => void) =>
   "requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 300);

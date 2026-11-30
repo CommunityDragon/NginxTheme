@@ -1,10 +1,12 @@
-// The inline boot script: src/boot/boot.ts and the modules it imports, bundled with the games' tables
-// written in (tooling/extensions/games.ts bootSource) and the asset maps defined, then minified.
+// The inline boot script: src/boot/boot.ts and the modules it imports, bundled with the games'
+// tables written in (tooling/extensions/game-boot.ts bootSource) and the asset maps defined, then
+// minified.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { build } from "esbuild";
 import { minify } from "terser";
-import { bootImages, bootSource, type G } from "../extensions/games";
+import { bootSource } from "../extensions/game-boot";
+import { bootImages, type G } from "../extensions/games";
 import { bootDefine, type Manifests } from "../extensions/manifests";
 import { noExport, root, SRC } from "./common";
 

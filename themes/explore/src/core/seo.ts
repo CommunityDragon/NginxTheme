@@ -11,33 +11,10 @@
 // their title and description from here.
 // game id -> English name, from the game extensions (tooling/extensions/games.ts)
 import GAME from "virtual:cd-games-seo";
-import { lazyDict } from "./ext/host";
+import { lazyDict } from "./ext/lazy-dict";
 import type { Route } from "./route";
-
-const ORIGIN = "https://explore.communitydragon.org";
-const SITE = "CommunityDragon";
-/** the tools are the same for every game; the other views are about one game's data */
-const TOOL = new Set(["bin", "cdn", "docs"]);
-/** view -> [title key, title]; its description is seo.v.<view> (DESC) */
-const VIEW: Record<string, [string, string]> = {
-  bin: ["tools.bin", "BIN viewer"],
-  cdn: ["seo.cdn", "CDN links"],
-  docs: ["tools.docs", "Docs"],
-  champion: ["seo.champion", "Champions"],
-  runes: ["seo.runes", "Runes"],
-  emblem: ["seo.emblem", "Emblems"],
-  tftplan: ["seo.tftplan", "TFT set data"],
-};
-const DESC: Record<string, string> = {
-  "seo.v.bin": "Read League's .bin property files in the browser and jump to the assets they use.",
-  "seo.v.cdn": "Short, stable URLs for champion art, icons and game data.",
-  "seo.v.docs":
-    "How raw game files are organised: folders, patches, hashed names and how to link to them.",
-  "seo.v.champion": "Every champion's abilities, stats and art, read straight from the game data.",
-  "seo.v.runes": "Every rune with its icon and description, read straight from the game data.",
-  "seo.v.emblem": "Every emblem icon in this folder, ready to preview and link.",
-  "seo.v.tftplan": "Teamfight Tactics champions, traits and items from the game data.",
-};
+import { breadcrumbs } from "./seo-breadcrumbs";
+import { DESC, ORIGIN, SITE, TOOL, VIEW } from "./seo-tables";
 
 export function seo(CD: CDGlobal, r: Route) {
   const d = document;
@@ -221,25 +198,5 @@ export function seo(CD: CDGlobal, r: Route) {
   // inside numbered patches every folder repeats latest's tree: crawl them, index latest/pbe
   if (/^\d/.test(ch) && folder) meta("robots", "noindex,follow");
 
-  // breadcrumb trail, one entry per path segment (the raw, still-encoded ones for URLs)
-  const raw = location.pathname.split("/").filter(Boolean);
-  if (!raw.length) return;
-  const items = [{ name: SITE, item: `${ORIGIN}/` }];
-  let p = "/";
-  raw.forEach((s, i) => {
-    p += `${s}/`;
-    items.push({ name: i ? seg[i] : name || seg[i], item: ORIGIN + p });
-  });
-  const ld = d.createElement("script");
-  ld.type = "application/ld+json";
-  ld.text = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: items.map((x, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      ...x,
-    })),
-  });
-  head.appendChild(ld);
+  breadcrumbs(head, seg, name);
 }
