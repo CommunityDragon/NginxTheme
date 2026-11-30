@@ -23,7 +23,7 @@ export default async function mount({ route }: Ctx) {
     <ViewFrame
       name="emblem"
       title={t("emblem.title")}
-      sub={have.size ? tn("emblem.sub", have.size) : undefined}
+      subtitle={have.size ? tn("emblem.sub", have.size) : undefined}
     >
       <EmblemView patch={route.patch} have={have} />
     </ViewFrame>,

@@ -29,10 +29,10 @@ type Trigger = (typeof triggers)[number];
 /** what the runtime gets from core */
 export interface Host {
   CD: CDGlobal;
-  r: Route;
+  route: Route;
   toast(message: string, ms?: number): void;
   /** registered commands */
-  cmds: Record<string, Command>;
+  registeredCommands: Record<string, Command>;
   activate(id: string, el?: Element): Promise<boolean>;
   run(command: string, e?: Event): void;
 }
@@ -46,9 +46,9 @@ const whenIdle = (task: () => void) =>
 const RELOADED_FOR = "cd.rl";
 
 /** sets up the extensions of this page (see the list at the top) */
-export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
+export function start(CD: CDGlobal, route: Route, toast: Host["toast"]): void {
   const activations: Record<string, Promise<boolean>> = {};
-  const cmds: Record<string, Command> = {};
+  const registeredCommands: Record<string, Command> = {};
   const commandsWaiting: Record<string, 1> = {};
   // interaction rows still waiting for their element
   let waitingRows = triggers.filter(
@@ -109,7 +109,7 @@ export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
     if (!owner) return;
     e?.preventDefault();
     const from = el || document.activeElement;
-    if (cmds[command]) return cmds[command](e, from);
+    if (registeredCommands[command]) return registeredCommands[command](e, from);
     const [id, opensTextField] = owner;
     if (commandsWaiting[command] || CD.disabledExtensions[id]) return;
     commandsWaiting[command] = 1;
@@ -127,15 +127,15 @@ export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
     }
     activate(id).then(() => {
       delete commandsWaiting[command];
-      if (cmds[command]) cmds[command](e, from);
+      if (registeredCommands[command]) registeredCommands[command](e, from);
       standIn?.remove();
-      if (!cmds[command]) failToLoad(id, command, from);
+      if (!registeredCommands[command]) failToLoad(id, command, from);
     });
   };
-  const host: Host = { CD, r, toast, cmds, activate, run };
+  const host: Host = { CD, route, toast, registeredCommands, activate, run };
 
   for (const [id, kind, test, delay] of triggers) {
-    if (isInteraction(kind) || CD.disabledExtensions[id] || (test && !test(CD, r))) continue;
+    if (isInteraction(kind) || CD.disabledExtensions[id] || (test && !test(CD, route))) continue;
     const go = () => (kind & PREFETCH_ONLY ? prefetch(id) : activate(id));
     const later = () => (delay ? setTimeout(go, delay as number) : go());
     if (triggerOf(kind) === TriggerKind.idle) whenIdle(later);
@@ -152,7 +152,7 @@ export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
     for (const row of waitingRows)
       if (triggerOf(row[1]) === trigger) {
         const el = target?.closest?.(row[3] as string);
-        if (el && (!row[2] || row[2](CD, r))) hits.push([row, el]);
+        if (el && (!row[2] || row[2](CD, route))) hits.push([row, el]);
       }
     return hits;
   };

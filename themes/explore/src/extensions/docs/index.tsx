@@ -3,7 +3,7 @@
 import { render } from "preact";
 import { patchRoot } from "../../core/route";
 import { connectCopyButtons } from "../../lib/clipboard";
-import { type Dict, dict, type Translate } from "../../lib/dict";
+import { type Dict, loadStrings, type Translate } from "../../lib/dict";
 import { viewContainer } from "../../lib/render";
 import "../../styles/tool-views.css";
 import type { Ctx } from "../../core/ext/api";
@@ -23,7 +23,7 @@ export default async function mount(ctx: Ctx) {
   if (mounted) return;
   mounted = true;
   const { CD } = ctx;
-  const t: Translate = await dict(en, lazy);
+  const t: Translate = await loadStrings(en, lazy);
   const d = document;
   const binViewer = `${patchRoot(CD)}game/data/characters/ahri/?bin=ahri.bin`;
 

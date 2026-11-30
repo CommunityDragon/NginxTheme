@@ -13,7 +13,10 @@ const isDebug = /[?&]ext=debug\b/.test(location.search);
 export const log = (...args: unknown[]) => isDebug && console.debug("[ext]", ...args);
 
 /** active extensions, in activation order */
-export const activeExtensions = new Map<string, { ctx: Ctx; m: Module; ac: AbortController }>();
+export const activeExtensions = new Map<
+  string,
+  { ctx: Ctx; module: Module; abortController: AbortController }
+>();
 /** extensions that came at run time (window.CDE): their manifests */
 export const extraManifests: Record<string, Manifest> = {};
 /** command -> the extension that registered it */
@@ -75,7 +78,7 @@ export function listExtensions(): ExtInfo[] {
       on: !coreHost.CD.disabledExtensions[id],
       want: row.isRequired || (switches[id] == null ? row.isDefault : switches[id] === 1),
       required: row.isRequired,
-      live: !!activeExtensions.get(id)?.m.deactivate,
+      live: !!activeExtensions.get(id)?.module.deactivate,
       game: !!row.isGame,
     };
   });
@@ -90,14 +93,14 @@ export function setEnabled(id: string, want: boolean) {
   coreHost.CD.setStored("cd.ext", Object.keys(switches).length ? JSON.stringify(switches) : null);
   // live off: the extension undoes itself; its triggers in core stop, and CSS hides them (x-<id>)
   const entry = activeExtensions.get(id);
-  if (!want && entry?.m.deactivate) {
-    guarded(id, () => entry.m.deactivate?.(entry.ctx));
-    entry.ac.abort();
+  if (!want && entry?.module.deactivate) {
+    guarded(id, () => entry.module.deactivate?.(entry.ctx));
+    entry.abortController.abort();
     activeExtensions.delete(id);
     coreHost.CD.disabledExtensions[id] = 1;
     doc.documentElement.classList.add(`x-${id}`);
     for (const command in commandOwner)
-      if (commandOwner[command] === id) delete coreHost.cmds[command];
+      if (commandOwner[command] === id) delete coreHost.registeredCommands[command];
     log("off", id);
   }
   extensionsVersion.value++;

@@ -14,7 +14,7 @@ export function reveal(r: Row, glide = false) {
     rh = (vl.querySelector("tr:not([hidden])") as HTMLElement | null)?.offsetHeight || 38;
     y = vl.getBoundingClientRect().top + i * rh;
   } else {
-    const tr = d.querySelector(`#list a[href=${JSON.stringify(r.h)}]`)?.closest("tr");
+    const tr = d.querySelector(`#list a[href=${JSON.stringify(r.href)}]`)?.closest("tr");
     if (!tr) return;
     const b = tr.getBoundingClientRect();
     y = b.top;

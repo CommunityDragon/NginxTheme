@@ -6,7 +6,7 @@
 import { render } from "preact";
 import { patchRoot } from "../../core/route";
 import { connectCopyButtons, copyText } from "../../lib/clipboard";
-import { type Dict, dict, type Translate } from "../../lib/dict";
+import { type Dict, loadStrings, type Translate } from "../../lib/dict";
 import { fragment } from "../../lib/fragment";
 import { freshRenderer, viewContainer } from "../../lib/render";
 import "../../styles/tool-views.css";
@@ -34,7 +34,7 @@ export default async function mount(ctx: Ctx) {
   if (mounted) return;
   mounted = true;
   const { CD } = ctx;
-  const t: Translate = await dict(en, lazy);
+  const t: Translate = await loadStrings(en, lazy);
   const d = document;
   const $ = (id: string) => d.getElementById(id);
 

@@ -4,7 +4,7 @@ import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { Icon } from "../../../../components/icon";
 import { t } from "../../../../core/i18n";
-import { P, plainListingUrl } from "../../../../lib/game-data";
+import { patchOrLatest, plainListingUrl } from "../../../../lib/game-data";
 import { motion, TIERS } from "../../state/tiers";
 
 export interface Props {
@@ -35,7 +35,7 @@ export const EmblemView: FunctionComponent<Props> = ({ patch, have }) => {
         </a>
       </div>
     );
-  const S = `/${P(patch)}/plugins/rcp-fe-lol-static-assets/global/default/`;
+  const S = `/${patchOrLatest(patch)}/plugins/rcp-fe-lol-static-assets/global/default/`;
   const png = have.get(tier) as string;
   const vid = tier !== "iron" ? `${S}videos/ranked/emblem-wings-magic-${tier}.webm` : "";
   const mv = vid && motion();

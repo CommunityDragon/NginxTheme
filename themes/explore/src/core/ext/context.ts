@@ -50,7 +50,7 @@ export function makeContext(
   return {
     id,
     CD,
-    route: coreHost.r,
+    route: coreHost.route,
     el,
     toast: coreHost.toast,
     t: (key, english, values) => {
@@ -70,7 +70,7 @@ export function makeContext(
     commands: {
       register: (command, handler) => {
         commandOwner[command] = id;
-        coreHost.cmds[command] = handler;
+        coreHost.registeredCommands[command] = handler;
       },
       run: (command, e) => coreHost.run(command, e),
     },

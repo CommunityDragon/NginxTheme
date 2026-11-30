@@ -6,7 +6,7 @@ import { ViewError } from "../../../../components/view-error";
 import { ViewFrame } from "../../../../components/view-frame";
 import { ViewLoading } from "../../../../components/view-loading";
 import { t } from "../../../../core/i18n";
-import { P } from "../../../../lib/game-data";
+import { patchOrLatest } from "../../../../lib/game-data";
 import { HttpError, langAttributeOf, riotLocale } from "../../../../lib/localized";
 import type { TD } from "../../../../workers/tftplan/protocol";
 import { type Cached, load } from "../../state/data";
@@ -30,11 +30,11 @@ export const TftplanView: FunctionComponent<Props> = ({ patch, toast }) => {
   const [err, setErr] = useState<unknown>(null);
   const [cost, setCost] = useState(0);
   useEffect(() => {
-    const at = (l: string) => `/${P(patch)}/cdragon/tft/${l}.json`;
+    const at = (l: string) => `/${patchOrLatest(patch)}/cdragon/tft/${l}.json`;
     const show = (c: Cached) => setD(c.d);
     load(patch, at(want), show)
       .catch((e) => {
-        if (want === "en_us" || !(e instanceof HttpError) || e.s !== 404) throw e;
+        if (want === "en_us" || !(e instanceof HttpError) || e.status !== 404) throw e;
         setLoc("en_us");
         return load(patch, at("en_us"), show);
       })
@@ -44,7 +44,7 @@ export const TftplanView: FunctionComponent<Props> = ({ patch, toast }) => {
     <ViewFrame
       name="tftplan"
       title={t("tftplan.title")}
-      sub={d && t("tftplan.sub", { n: d.set, f: `${loc}.json` })}
+      subtitle={d && t("tftplan.sub", { n: d.set, f: `${loc}.json` })}
       tools={d && <CostTabs cost={cost} onChange={setCost} />}
     >
       {d ? (

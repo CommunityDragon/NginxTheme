@@ -108,7 +108,7 @@ export const ChampionView: FunctionComponent<Props> = ({ patch }) => {
     <ViewFrame
       name="champion"
       title={t("champion.title")}
-      sub={list && tn("champion.sub", list.length)}
+      subtitle={list && tn("champion.sub", list.length)}
       tools={
         list && (
           <label class="vfind">

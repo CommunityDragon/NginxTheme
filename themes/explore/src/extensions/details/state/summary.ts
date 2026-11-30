@@ -19,11 +19,11 @@ export function folderSummary(CD: CDGlobal, all: Row[]) {
   let newestTime = 0;
   for (const r of all) {
     if (r.dir) dirs++;
-    else total += bytesOf(r.s);
-    const v = timestamp(r.d);
+    else total += bytesOf(r.size);
+    const v = timestamp(r.date);
     if (v > newestTime) {
       newestTime = v;
-      newest = r.d;
+      newest = r.date;
     }
   }
   const files = all.length - dirs;
@@ -58,6 +58,6 @@ const typeOf = (name: string, kind: string) => {
 /** "PNG image, 12 KB. Modified 3 days ago." for a file of that kind (lib/rows.ts kind) */
 export const fileSummary = (CD: CDGlobal, r: Row, kind: string) =>
   t("details.sentences", {
-    a: t("details.fileSum", { type: typeOf(r.n, kind), size: CD.formatSize(r.s) }),
-    b: when(CD, "details.modified", r.d),
+    a: t("details.fileSum", { type: typeOf(r.name, kind), size: CD.formatSize(r.size) }),
+    b: when(CD, "details.modified", r.date),
   });

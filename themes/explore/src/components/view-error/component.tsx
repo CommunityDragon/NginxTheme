@@ -20,8 +20,8 @@ export const ViewError: FunctionComponent<Props> = ({ error }) => {
     <div class="vfail" role="alert">
       <b>
         {t("champion.err", {
-          f: httpError ? fileNameOf(httpError.u) : "?",
-          s: httpError && httpError.s > 0 ? httpError.s : "-",
+          f: httpError ? fileNameOf(httpError.url) : "?",
+          s: httpError && httpError.status > 0 ? httpError.status : "-",
         })}
       </b>
       <a class="lnk" href={plainListingUrl()}>

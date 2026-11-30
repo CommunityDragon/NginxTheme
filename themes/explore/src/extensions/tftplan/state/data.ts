@@ -2,7 +2,7 @@
 // (workers/tftplan/worker.ts), then cached in IndexedDB per patch + locale with its Last-Modified.
 // A numbered patch never changes; latest / pbe are checked with a HEAD request.
 import { idbGet, idbSet } from "../../../core/store";
-import { P } from "../../../lib/game-data";
+import { patchOrLatest } from "../../../lib/game-data";
 import { HttpError } from "../../../lib/localized";
 import type { Msg, TD } from "../../../workers/tftplan/protocol";
 
@@ -38,7 +38,7 @@ const viaWorker = (u: string) =>
 
 /** cache first; refresh latest / pbe when Last-Modified moved (or after 6 h without one) */
 export async function load(patch: string, u: string, show: (c: Cached) => void) {
-  const k = `tft1:${P(patch)}:${u.split("/").pop()}`;
+  const k = `tft1:${patchOrLatest(patch)}:${u.split("/").pop()}`;
   const c = await idbGet<Cached>(k);
   if (c?.d?.u) {
     show(c);

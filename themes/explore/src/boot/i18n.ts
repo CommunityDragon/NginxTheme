@@ -16,76 +16,84 @@ export {};
 
 declare const L: Record<string, string>;
 
-const d = document;
-const h = d.documentElement;
+const doc = document;
+const html = doc.documentElement;
 const CD = window.CD;
 CD.dictionary = L;
 // the menus' descriptions are in the lazy dictionary (CD.lazyDictionaryUrl): hidden until core
 // merges it (core/ext/host.ts)
-h.classList.add("xl");
+html.classList.add("xl");
 // this language's rules from src/i18n/lang.css (fonts, tracking, the .xl rule), the build puts them
 // under "~css"; added before <body> is parsed, so the first paint already has them
-if (L["~css"]) d.head.append(Object.assign(d.createElement("style"), { textContent: L["~css"] }));
+if (L["~css"])
+  doc.head.append(Object.assign(doc.createElement("style"), { textContent: L["~css"] }));
 
 // labels nginx renders itself (parent row, column heads) are replaced through CSS
 // content: var(--t-*)
-const vars: Record<string, string> = {
+const labelKeys: Record<string, string> = {
   up: "list.parent",
   name: "fileExplorer.name",
   size: "fileExplorer.size",
   date: "fileExplorer.modified",
 };
-for (const k in vars) if (L[vars[k]]) h.style.setProperty(`--t-${k}`, JSON.stringify(L[vars[k]]));
+for (const label in labelKeys)
+  if (L[labelKeys[label]])
+    html.style.setProperty(`--t-${label}`, JSON.stringify(L[labelKeys[label]]));
 
 // A string may hold {name} for a child element marked data-p=name (a link inside a sentence), so
 // the sentence is translated whole and the element moves to wherever the language puts it. A
-// missing child (the parser hasn't reached it yet) is left out until walk() sees it arrive.
-const fix = (el: Element) => {
-  const s = L[el.getAttribute("data-i") as string];
-  if (s) {
-    const w = s
+// missing child (the parser hasn't reached it yet) is left out until translateInserted() sees it arrive.
+const translateElement = (el: Element) => {
+  const translation = L[el.getAttribute("data-i") as string];
+  if (translation) {
+    const parts = translation
       .split(/\{(\w+)\}/)
-      .map((x, i) => (i % 2 ? el.querySelector(`:scope>[data-p=${x}]`) : x))
+      .map((part, i) => (i % 2 ? el.querySelector(`:scope>[data-p=${part}]`) : part))
       .filter(Boolean) as (string | Element)[];
-    const c = el.childNodes;
+    const nodes = el.childNodes;
     if (
-      w.length !== c.length ||
-      w.some((x, i) => (typeof x === "string" ? c[i].nodeValue !== x : c[i] !== x))
+      parts.length !== nodes.length ||
+      parts.some((part, i) =>
+        typeof part === "string" ? nodes[i].nodeValue !== part : nodes[i] !== part,
+      )
     )
-      el.replaceChildren(...w);
+      el.replaceChildren(...parts);
   }
-  const a = el.getAttribute("data-ia");
-  if (a)
-    for (const p of a.split(";")) {
-      const [at, key] = p.split(":");
-      if (L[key] && el.getAttribute(at) !== L[key]) el.setAttribute(at, L[key]);
+  const attributePairs = el.getAttribute("data-ia");
+  if (attributePairs)
+    for (const pair of attributePairs.split(";")) {
+      const [attribute, key] = pair.split(":");
+      if (L[key] && el.getAttribute(attribute) !== L[key]) el.setAttribute(attribute, L[key]);
     }
 };
-const sweep = (r: ParentNode) => r.querySelectorAll("[data-i],[data-ia]").forEach(fix);
-const walk = (n: Node) => {
-  if (n.nodeType === 3) {
-    const p = n.parentElement;
-    if (p?.hasAttribute("data-i")) fix(p);
+const translateTree = (root: ParentNode) =>
+  root.querySelectorAll("[data-i],[data-ia]").forEach(translateElement);
+const translateInserted = (node: Node) => {
+  if (node.nodeType === 3) {
+    const parent = node.parentElement;
+    if (parent?.hasAttribute("data-i")) translateElement(parent);
     return;
   }
-  if (n.nodeType !== 1) return;
-  const e = n as Element;
-  if (e.id === "path") mo.disconnect();
-  if (e.hasAttribute("data-i") || e.hasAttribute("data-ia")) fix(e);
-  if (e.hasAttribute("data-p") && e.parentElement) fix(e.parentElement);
-  if (e.firstElementChild) sweep(e);
+  if (node.nodeType !== 1) return;
+  const element = node as Element;
+  if (element.id === "path") observer.disconnect();
+  if (element.hasAttribute("data-i") || element.hasAttribute("data-ia")) translateElement(element);
+  if (element.hasAttribute("data-p") && element.parentElement)
+    translateElement(element.parentElement);
+  if (element.firstElementChild) translateTree(element);
 };
-const mo = new MutationObserver((rs) => {
-  for (const r of rs) {
-    if (r.type === "characterData") walk(r.target);
-    else r.addedNodes.forEach(walk);
+const observer = new MutationObserver((records) => {
+  for (const record of records) {
+    if (record.type === "characterData") translateInserted(record.target);
+    else record.addedNodes.forEach(translateInserted);
   }
 });
-const on = () => mo.observe(d, { childList: true, subtree: true, characterData: true });
-on();
-CD.observeTranslations = on;
-CD.translateTree = sweep;
-d.addEventListener("DOMContentLoaded", () => {
-  mo.disconnect();
-  sweep(d);
+const observe = () =>
+  observer.observe(doc, { childList: true, subtree: true, characterData: true });
+observe();
+CD.observeTranslations = observe;
+CD.translateTree = translateTree;
+doc.addEventListener("DOMContentLoaded", () => {
+  observer.disconnect();
+  translateTree(doc);
 });

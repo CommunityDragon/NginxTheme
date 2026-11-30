@@ -3,7 +3,7 @@
 // Images load lazily from latest, so browsing the view costs a handful of requests. The endpoints
 // and sample values are in state/endpoints.ts.
 import { connectCopyButtons } from "../../lib/clipboard";
-import { type Dict, dict, type Translate } from "../../lib/dict";
+import { type Dict, loadStrings, type Translate } from "../../lib/dict";
 import { freshRenderer, viewContainer } from "../../lib/render";
 import "../../styles/tool-views.css";
 import type { Ctx } from "../../core/ext/api";
@@ -29,7 +29,7 @@ let mounted = false;
 export default async function mount(ctx: Ctx) {
   if (mounted) return;
   mounted = true;
-  const t: Translate = await dict(en, lazy);
+  const t: Translate = await loadStrings(en, lazy);
   const d = document;
   const V = { ...DEFAULTS };
   let cur = location.hash.slice(1) in ENDPOINTS ? location.hash.slice(1) : "centered";

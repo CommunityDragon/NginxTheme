@@ -7,14 +7,14 @@
 export interface Row {
   /** href as nginx wrote it (relative, URL-encoded); folders end in "/", or in "/?C=M&O=A" on a
    * sorted listing (nginx carries the order into the folder) */
-  h: string;
+  href: string;
   /** decoded name, no trailing slash */
-  n: string;
+  name: string;
   /** size text from the listing, as nginx wrote it ("115.0 KiB", "-" for folders);
    *  CD.formatSize shows it */
-  s: string;
+  size: string;
   /** nginx date text, "2026-Nov-18 07:24" (UTC) */
-  d: string;
+  date: string;
   dir: boolean;
 }
 
@@ -33,10 +33,10 @@ export const decodeSafely = (text: string) => {
 const makeRow = (href: string, size: string, date: string): Row => {
   const path = href.split("?")[0];
   return {
-    h: href,
-    n: decodeSafely(path).replace(/\/$/, ""),
-    s: size.trim(),
-    d: date.trim(),
+    href,
+    name: decodeSafely(path).replace(/\/$/, ""),
+    size: size.trim(),
+    date: date.trim(),
     dir: path.endsWith("/"),
   };
 };
@@ -75,7 +75,7 @@ export function orderRows(permutation: number[], link: (href: string) => string)
   const previous = cachedRows.slice();
   for (let j = 0; j < permutation.length; j++) {
     const row = previous[permutation[j]];
-    row.h = link(row.h);
+    row.href = link(row.href);
     cachedRows[j] = row;
   }
 }
@@ -103,7 +103,7 @@ const filterQuery = () =>
 /** rows that pass the current filter */
 export function shownRows(): Row[] {
   const query = filterQuery();
-  return query ? readRows().filter((row) => row.n.toLowerCase().includes(query)) : readRows();
+  return query ? readRows().filter((row) => row.name.toLowerCase().includes(query)) : readRows();
 }
 
 /** Top of the phone's details sheet (html.sel at <=860px) in viewport px, innerHeight without one.

@@ -185,8 +185,8 @@ refetches. An LRU index in `pv:idx` caps them at 2 MB / 200 entries.
   - The game-data views (champion, runes, emblem, tftplan) import `<locale>.json?words`, trimmed to
     their own namespaces (`WORDS`).
   - Extensions with a lot of text (bin, cdn, docs) keep their own `i18n/<tag>.json`, loaded with an
-    `import.meta.glob`. bin's `dict()` returns `tr(key, vars, count?)`, which handles plurals the
-    same way.
+    `import.meta.glob`. `loadStrings()` (`lib/dict.ts`) returns `tr(key, vars, count?)`, which
+    handles plurals the same way.
 - **A link inside a sentence** is one key with a `{name}` placeholder and a child marked
   `data-p=name`: `<p data-i=footer.legal>… <a data-p=link data-i=footer.legalLink>…</a> …</p>`,
   with `"legal": "… {link} …"`. `boot/i18n.ts` splits the translated sentence on its placeholders

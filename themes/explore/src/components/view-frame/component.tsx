@@ -11,7 +11,7 @@ export interface Props {
   /** the first tab's label */
   title: string;
   /** shown after the tabs while the view is open */
-  sub?: ComponentChildren;
+  subtitle?: ComponentChildren;
   /** on the right of the tabs while the view is open */
   tools?: ComponentChildren;
   /** the view, under the tabs while it is open */
@@ -19,7 +19,7 @@ export interface Props {
 }
 
 /** the tabs and the view; the Files tab hides the view and shows the listing */
-export const ViewFrame: FunctionComponent<Props> = ({ name, title, sub, tools, children }) => {
+export const ViewFrame: FunctionComponent<Props> = ({ name, title, subtitle, tools, children }) => {
   const storageKey = `cd.vw.${name}`;
   const [folded, setFolded] = useState(window.CD.getStored(storageKey) === "files");
   const pickTab = (showFiles: boolean) => {
@@ -52,7 +52,7 @@ export const ViewFrame: FunctionComponent<Props> = ({ name, title, sub, tools, c
             {t("champion.files")}
           </button>
         </div>
-        {!folded && sub && <span class="vsub">{sub}</span>}
+        {!folded && subtitle && <span class="vsub">{subtitle}</span>}
         {!folded && tools && <div class="vt">{tools}</div>}
       </div>
       {!folded && children}

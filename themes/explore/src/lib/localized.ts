@@ -5,12 +5,12 @@ const CD = window.CD;
 
 /** a failed request: its URL and status (0: no response, -1: not JSON) */
 export class HttpError extends Error {
-  declare u: string;
-  declare s: number;
+  declare url: string;
+  declare status: number;
   constructor(url: string, status: number) {
     super(`${status} ${url}`);
-    this.u = url;
-    this.s = status;
+    this.url = url;
+    this.status = status;
   }
 }
 async function fetchJson<T>(url: string): Promise<T> {

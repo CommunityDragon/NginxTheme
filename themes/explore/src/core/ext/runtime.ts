@@ -33,7 +33,7 @@ export async function run(host: Host, id: string, extensionModule: Module, el?: 
   if (activeExtensions.has(id)) return;
   const abortController = new AbortController();
   const ctx = makeContext(id, el, abortController);
-  activeExtensions.set(id, { ctx, m: extensionModule, ac: abortController });
+  activeExtensions.set(id, { ctx, module: extensionModule, abortController });
   log("activate", id, el || "");
   try {
     await (extensionModule.activate || extensionModule.default)?.(ctx);
@@ -77,7 +77,7 @@ export function queue(host: Host) {
             ]);
           else if (
             !(condition.press || condition.hover || condition.focus) &&
-            match(condition, coreHost.CD, coreHost.r)
+            match(condition, coreHost.CD, coreHost.route)
           ) {
             startExtension();
             break;

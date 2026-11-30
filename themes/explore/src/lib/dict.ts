@@ -24,7 +24,7 @@ const flatten = (tree: NestedStrings, prefix = "", target: Dict = {}): Dict => {
  *  A count string is a plural object ({ "one": "{n} object", "other": "{n} objects" }, with the
  *  Intl.PluralRules categories of each language), picked by `count` or else by `values.n`, then
  *  .other, then English; its numbers are formatted in the UI language. */
-export async function dict(
+export async function loadStrings(
   english: NestedStrings,
   localeLoaders: Record<string, () => Promise<unknown>>,
 ): Promise<Translate> {

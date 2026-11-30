@@ -68,7 +68,7 @@ export default async function mount({ CD, route }: Ctx) {
       failed: pictures.failed,
       line: () => pw,
       width: names.width,
-      size: (r) => (r.dir ? t("grid.folder") : CD.formatSize(r.s)),
+      size: (r) => (r.dir ? t("grid.folder") : CD.formatSize(r.size)),
     });
 
     let raf = 0;
@@ -116,7 +116,7 @@ export default async function mount({ CD, route }: Ctx) {
         tp = pw;
         grid.classList.toggle(
           "grid--two-lines",
-          rows.some((r) => names.width(r.n) > pw),
+          rows.some((r) => names.width(r.name) > pw),
         );
       }
       gap = parseFloat(cs.rowGap) || 0;
@@ -183,7 +183,7 @@ export default async function mount({ CD, route }: Ctx) {
       // keyboard moves anywhere; on a phone also taps and links, which open the sheet over the card
       if (!s || (!s.kb && innerWidth > 860) || !h.classList.contains("gv")) return;
       show(
-        rows.findIndex((r) => r.h === s.href),
+        rows.findIndex((r) => r.href === s.href),
         !s.kb,
       );
     });
@@ -196,7 +196,7 @@ export default async function mount({ CD, route }: Ctx) {
         settle(() => {
           if (h.classList.contains("gv") && location.hash === `#f=${f}`)
             show(
-              rows.findIndex((r) => r.n === n),
+              rows.findIndex((r) => r.name === n),
               false,
             );
         });
