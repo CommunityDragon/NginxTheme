@@ -82,7 +82,7 @@ Don't load on every page what one button needs. Load on the press, and prefetch 
 | `navmenu`                                                      | a press or hover on a nav menu button                                                  |
 | `search`                                                       | a press on a search button (runs `search.open`), focus, `/`, Ctrl/Cmd+K, or `nav:open` |
 | `sort`                                                         | a press on a column heading; prefetched on hover                                       |
-| `grid`                                                         | a press on the grid toggle, or `html.gv` (grid mode at load)                           |
+| `grid`                                                         | a press on the grid toggle, or `html.is-grid-view` (grid mode at load)                 |
 | `patch`                                                        | a press on the crumb's patch pill, or on idle where it exists                          |
 | `details`                                                      | folder pages without a view                                                            |
 | `side`, `pins`                                                 | idle, on folder pages at 1241px and wider                                              |
@@ -130,8 +130,8 @@ a URL to log activations and hooks to the console.
 The switches are saved in localStorage as `cd.ext`, `{"<id>": 0 | 1}`, holding only what differs
 from the default. Boot reads it before the first paint:
 
-- An off extension's id is in `CD.disabledExtensions`, and `<html>` gets `x-<id>`. CSS hides its buttons with that
-  class (`src/styles/toggles.css`).
+- An off extension's id is in `CD.disabledExtensions`, and `<html>` gets
+  `is-extension-off-<id>`. CSS hides its buttons with that class (`src/styles/toggles.css`).
 - Its reserved classes and its view are never set, so the plain listing shows.
 - Core never loads its code.
 
@@ -141,8 +141,8 @@ from the default. Boot reads it before the first paint:
 
 A view is an extension that renders on top of, or instead of, a folder's listing. It is chosen by
 `?view=<name>`, `?bin=<file>` or a game's folder paths (`Game.views`). Boot decides it before the
-first paint and sets `html.vw-<view>`, so the view's CSS can hide `#list` without a flash. The
-extension activates with `activate: [{ view: "<name>" }]`.
+first paint and sets `html.has-view-<view>`, so the view's CSS can hide `#list` without a flash.
+The extension activates with `activate: [{ view: "<name>" }]`.
 
 ## Strings
 

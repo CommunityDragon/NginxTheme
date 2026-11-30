@@ -170,7 +170,54 @@ Classes are [BEM](https://getbem.com/naming/): a block (`search-bar`), its eleme
   share are in `src/styles/` and come first. Biome's CSS formatter is off on purpose, to keep the
   one-rule-per-line style.
 
-<!-- CLASS-TABLE -->
+### The classes on `<html>`
+
+Most are set by the boot script (`src/boot/classes.ts`) before the first paint, so CSS can lay the
+page out from them without a flash. The rest are toggled later by the file named.
+
+| Class                           | Means                                                                    | Set by                         |
+| ------------------------------- | ------------------------------------------------------------------------ | ------------------------------ |
+| `js`                            | scripts run                                                              | boot                           |
+| `pt-<type>`                     | the page type: `home`, `game`, `dir` or `nf` (not found)                 | boot                           |
+| `g-<game>`                      | the game the path is under (`--g` holds its colour)                      | boot                           |
+| `has-view`, `has-view-<view>`   | a view (`?view=`) replaces the listing                                   | boot                           |
+| `is-view-folded`                | that view is folded to its Files tab (`cd.vw.<view>`)                    | boot, `components/view-frame`  |
+| `is-grid-view`                  | the listing shows as a grid                                              | boot, `grid`                   |
+| `lroot`                         | a game's root: the landing block replaces the listing                    | boot                           |
+| `dp`                            | the details panel column is open                                         | boot, `details`                |
+| `has-shared-file`               | a `#f=` link: room for the phone sheet from the first paint              | boot, `details`                |
+| `dark`                          | the dark theme                                                           | boot, `settings`               |
+| `p-compact`, `p-noart`          | the compact and no-art display prefs                                     | boot, `settings`               |
+| `is-notice-hidden`              | the notice was dismissed less than 14 days ago                           | boot, `core/main.ts`           |
+| `is-extension-off-<id>`         | an extension is off; CSS hides what would open it                        | boot                           |
+| `edge`                          | iPhone Safari 26+: the nav reaches behind the status bar                 | boot                           |
+| `big`, `has-only-folders`       | the listing is long; it holds only folders                               | boot (`src/boot/listing.ts`)   |
+| `is-dictionary-loading`         | the lazy dictionary is not merged yet (hides the menu descriptions)      | dictionary script, `core/ext/lazy-dict.ts` |
+| `has-selection`                 | a file in the listing is selected                                        | `details`                      |
+| `is-toolbar-stuck`, `is-toolbar-shown` | the path bar's toolbar is stuck to the top, and shown               | `core/filter.ts`, `details`    |
+| `is-phone-menu-open`, `is-phone-menu-closing-quickly` | the phone menu is open; it closes without its animation | `navmenu`               |
+| `is-switching-theme`            | transitions are off while the theme switches                             | `core/theme.ts`, `settings`    |
+
+### Short names kept on purpose
+
+Some short class names stay because scripts outside this repo select them. Renaming one breaks
+those scripts without an error here, so leave them as they are:
+
+- the game switcher in the nav: `gico`, `tip`, `tx`, and `gsel` with `.t` and `.a`;
+- the menus: `nm`, `mgm`, `on`;
+- the home tiles: `gamerow` and the classes inside its links (`ga`, `gi`, `fn`, `sn`, `fd`, `ok`,
+  `ld`, `vs`, `lv`, `lc`, `pb`, `vw`, `vf`);
+- the footer's `fgames`; the hero's `hero`, `gart`, `home`, and `ok` on `#heroImg`;
+- `#side .v` and `#crumbs .seg`;
+- the next-patch block: `np` and the classes inside it (`sk`, `how`, `one`, `late`, `none`, `pt`,
+  `cd`, `lt`, `v`, `track`, `ends`, `lv`);
+- on `<html>`: `g-*`, `pt-*`, `p-*`, `dp`, `lroot`.
+
+The same goes for the ids those scripts read (`#side`, `#crumbs`, `#heroImg`, `#land`, `#gpop`...),
+the CSS variables `--g`, `--gc`, `--ap` and `--landh`, and `CD.L` (the dictionary's old name).
+
+Other short names are words or common shorthand (`on`, `cur`, `num`, `lg`, `sm`), or `i`, the icon
+base class.
 
 ## 5. How it runs
 
@@ -324,7 +371,7 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
   `CD.lazyDictionaryUrl` to that file. The host fetches it as soon as it runs and merges it into
   `CD.dictionary` before any extension activates (`core/ext/lazy-dict.ts`).
   - `SHELL_LAZY` moves the menu descriptions, which are only seen once a menu is open, into the lazy
-    file too. The dictionary script adds `.xl` to `<html>`, which hides them, and core removes it
+    file too. The dictionary script adds `is-dictionary-loading` to `<html>`, which hides them, and core removes it
     once the lazy file is merged.
   - The game-data views (champion, runes, emblem, tftplan) import `<locale>.json?words`, trimmed to
     their own namespaces (`WORDS`).
