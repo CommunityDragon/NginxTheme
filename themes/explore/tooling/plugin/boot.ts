@@ -6,29 +6,32 @@ import { join } from "node:path";
 import { build } from "esbuild";
 import { minify } from "terser";
 import { bootSource } from "../extensions/game-boot";
-import { bootImages, type G } from "../extensions/games";
+import { type BuildGame, bootImages } from "../extensions/games";
 import { bootDefine, type Manifests } from "../extensions/manifests";
-import { noExport, root, SRC } from "./common";
+import { noExport, root, SOURCE_DIR } from "./common";
 
-/** every boot module (src/boot/*.ts, relative to src/); i18n.ts is the dictionary scripts' body, the
- *  rest is the inline script */
+/** every boot module (src/boot/*.ts, relative to src/); i18n.ts is the dictionary scripts' body,
+ *  the rest is the inline script */
 export const bootFiles = () =>
-  readdirSync(join(SRC, "boot"))
-    .filter((f) => f.endsWith(".ts") && !f.endsWith(".d.ts"))
+  readdirSync(join(SOURCE_DIR, "boot"))
+    .filter((name) => name.endsWith(".ts") && !name.endsWith(".d.ts"))
     .sort()
-    .map((f) => `boot/${f}`);
+    .map((name) => `boot/${name}`);
 
+/** the inline boot script, bundled and minified, and the files it was built from */
 export async function buildBoot(
-  gs: G[],
-  ms: Manifests,
+  games: BuildGame[],
+  manifests: Manifests,
   i18n: Record<string, string>,
-  img: Record<string, string>,
+  imageUrls: Record<string, string>,
   watch: boolean,
 ) {
-  const bootImg = Object.fromEntries(bootImages(gs).map((k) => [k, img[k]]));
-  const r = await build({
+  const bootImageUrls = Object.fromEntries(
+    bootImages(games).map((name) => [name, imageUrls[name]]),
+  );
+  const result = await build({
     absWorkingDir: root,
-    entryPoints: [join(SRC, "boot/boot.ts")],
+    entryPoints: [join(SOURCE_DIR, "boot/boot.ts")],
     bundle: true,
     write: false,
     metafile: true,
@@ -38,25 +41,26 @@ export async function buildBoot(
     logLevel: "silent",
     define: {
       __I18N__: JSON.stringify(i18n),
-      __IMG__: JSON.stringify(bootImg),
+      __IMG__: JSON.stringify(bootImageUrls),
       __DEV__: String(watch),
-      __EXT__: bootDefine(ms),
+      __EXT__: bootDefine(manifests),
     },
     plugins: [
       {
         // the games' tables go in before esbuild reads a module, as they did for the one file
         name: "boot-games",
-        setup: (b) =>
-          b.onLoad({ filter: /\.ts$/ }, (a) => ({
-            contents: bootSource(readFileSync(a.path, "utf8"), gs),
+        setup: (pluginBuild) =>
+          pluginBuild.onLoad({ filter: /\.ts$/ }, (args) => ({
+            contents: bootSource(readFileSync(args.path, "utf8"), games),
             loader: "ts",
           })),
       },
     ],
   });
-  // terser squeezes a few dozen more bytes out of esbuild's output; the boot script is on every page
+  // terser squeezes a few dozen more bytes out of esbuild's output; the boot script is on every
+  // page
   const code = (
-    await minify(noExport(r.outputFiles[0].text), {
+    await minify(noExport(result.outputFiles[0].text), {
       ecma: 2020,
       compress: { passes: 3, unsafe_arrows: true },
       format: { comments: false },
@@ -65,6 +69,6 @@ export async function buildBoot(
   return {
     code,
     /** the sources it was made from, for the watcher */
-    inputs: Object.keys(r.metafile.inputs).map((f) => join(root, f)),
+    inputs: Object.keys(result.metafile.inputs).map((input) => join(root, input)),
   };
 }

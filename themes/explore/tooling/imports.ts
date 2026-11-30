@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SRC = fileURLToPath(new URL("../src/", import.meta.url));
+const SOURCE_DIR = fileURLToPath(new URL("../src/", import.meta.url));
 /** an import, export ... from, import() or new URL(..., import.meta.url) and its specifier */
 const IMPORT =
   /(?:^|[\s;])(import|export)\s+(type\s+)?(?:[\w*{}\s,$]+?\s+from\s+)?["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)|new URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url/g;
@@ -19,13 +19,13 @@ interface Edge {
   /** what it names: a file relative to src/ (no extension), or a package or virtual module */
   to: string;
   /** a package (preact, @preact/signals) or a virtual module, not a file */
-  pkg: boolean;
+  isPackage: boolean;
   /** import type / export type: gone after compiling */
-  type: boolean;
+  isTypeOnly: boolean;
 }
 
 /** a rule: undefined when the edge is fine, otherwise why not */
-type Rule = (e: Edge, from: string[], to: string[]) => string | undefined;
+type Rule = (edge: Edge, from: string[], to: string[]) => string | undefined;
 
 const RULES: Rule[] = [
   // extensions/<id>/... may use its own folder and the shared layers, never another extension
@@ -42,12 +42,16 @@ const RULES: Rule[] = [
       ? "core never imports extensions or components"
       : undefined,
   // core imports lib, so a value import from core would be a cycle
-  (e, [layer], [toLayer]) =>
-    layer === "lib" && !e.type && !e.pkg && toLayer !== "lib"
+  (edge, [layer], [toLayer]) =>
+    layer === "lib" && !edge.isTypeOnly && !edge.isPackage && toLayer !== "lib"
       ? "lib imports only lib and packages (and `import type` from anywhere)"
       : undefined,
-  (e, [layer], [toLayer]) =>
-    layer === "workers" && !e.type && !e.pkg && toLayer !== "workers" && toLayer !== "lib"
+  (edge, [layer], [toLayer]) =>
+    layer === "workers" &&
+    !edge.isTypeOnly &&
+    !edge.isPackage &&
+    toLayer !== "workers" &&
+    toLayer !== "lib"
       ? "a worker imports only workers and lib (and `import type` from anywhere)"
       : undefined,
 ];
@@ -62,17 +66,17 @@ function* files(dir: string): Generator<string> {
 
 function edges(file: string): Edge[] {
   const code = readFileSync(file, "utf8");
-  const from = relative(SRC, file);
+  const from = relative(SOURCE_DIR, file);
   const out: Edge[] = [];
-  for (const m of code.matchAll(IMPORT)) {
-    const spec = (m[3] ?? m[4] ?? m[5]).replace(/\?.*$/, "");
-    const line = code.slice(0, m.index).split("\n").length;
+  for (const match of code.matchAll(IMPORT)) {
+    const specifier = (match[3] ?? match[4] ?? match[5]).replace(/\?.*$/, "");
+    const line = code.slice(0, match.index).split("\n").length;
     // ./x and ../x resolve against the file; the rest (preact, virtual:...) are packages
-    const pkg = !spec.startsWith(".");
-    const to = pkg
-      ? spec
-      : relative(SRC, resolve(dirname(file), spec)).replace(/\.(tsx?|css)$/, "");
-    out.push({ from, line, to, pkg, type: !!m[2] });
+    const isPackage = !specifier.startsWith(".");
+    const to = isPackage
+      ? specifier
+      : relative(SOURCE_DIR, resolve(dirname(file), specifier)).replace(/\.(tsx?|css)$/, "");
+    out.push({ from, line, to, isPackage, isTypeOnly: !!match[2] });
   }
   return out;
 }
@@ -80,24 +84,24 @@ function edges(file: string): Edge[] {
 /** an index.ts(x) is an extension's entry or a component folder's exports, nothing else */
 function indexProblem(file: string): string | undefined {
   if (!/^index\.tsx?$/.test(basename(file))) return;
-  const parts = relative(SRC, file).split(sep);
+  const parts = relative(SOURCE_DIR, file).split(sep);
   if (parts[0] === "extensions" && parts.length === 3) return;
   if (existsSync(join(dirname(file), "component.tsx"))) return;
   return "an index.ts is an extension's entry or a component folder's; no namespace re-exports";
 }
 
 const problems: string[] = [];
-for (const file of files(SRC)) {
+for (const file of files(SOURCE_DIR)) {
   const index = indexProblem(file);
-  if (index) problems.push(`src/${relative(SRC, file)}: ${index}`);
-  for (const e of edges(file)) {
+  if (index) problems.push(`src/${relative(SOURCE_DIR, file)}: ${index}`);
+  for (const edge of edges(file)) {
     // outside src/ (the repository's shared/): not ours to layer
-    if (!e.pkg && e.to.startsWith("..")) continue;
-    const from = e.from.split(sep);
-    const to = e.pkg ? [] : e.to.split(sep);
+    if (!edge.isPackage && edge.to.startsWith("..")) continue;
+    const from = edge.from.split(sep);
+    const to = edge.isPackage ? [] : edge.to.split(sep);
     for (const rule of RULES) {
-      const why = rule(e, from, to);
-      if (why) problems.push(`src/${e.from}:${e.line}: ${e.to}: ${why}`);
+      const why = rule(edge, from, to);
+      if (why) problems.push(`src/${edge.from}:${edge.line}: ${edge.to}: ${why}`);
     }
   }
 }

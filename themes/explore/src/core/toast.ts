@@ -1,11 +1,13 @@
+// The toast: a short status line at the bottom (#toast), also ctx.toast for extensions.
 import { $ } from "./dom";
 
-let tt: ReturnType<typeof setTimeout> | number = 0;
-export const toast = (msg: string, ms = 1800) => {
-  const el = $("toast");
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.add("on");
-  clearTimeout(tt);
-  tt = setTimeout(() => el.classList.remove("on"), ms);
+let hideTimer: ReturnType<typeof setTimeout> | number = 0;
+/** shows the message for `ms`, replacing any still showing */
+export const toast = (message: string, ms = 1800) => {
+  const element = $("toast");
+  if (!element) return;
+  element.textContent = message;
+  element.classList.add("on");
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => element.classList.remove("on"), ms);
 };

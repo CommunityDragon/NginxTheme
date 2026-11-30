@@ -2,54 +2,74 @@
 // from core's own events to hooks.
 import meta from "virtual:cd-ext-meta";
 import type { Hook, Provider } from "./api";
-import { d, H, log, on, safe } from "./registry";
+import { activeExtensions, coreHost, doc, guarded, log } from "./registry";
 
+/** hook name -> [extension id, handler] for each ctx.hooks.on */
 export const hooks = new Map<string, [string, Hook][]>();
-export const provs = new Map<string, [string, Provider][]>();
+/** hook name -> [extension id, provider] for each ctx.hooks.provide */
+export const providers = new Map<string, [string, Provider][]>();
 
-export const add = <T>(m: Map<string, [string, T][]>, k: string, v: [string, T]) => {
-  const l = m.get(k) || [];
-  l.push(v);
-  m.set(k, l);
+/** adds the entry to the name's list in the table; returns its removal */
+export const addEntry = <T>(
+  table: Map<string, [string, T][]>,
+  name: string,
+  entry: [string, T],
+) => {
+  const entries = table.get(name) || [];
+  entries.push(entry);
+  table.set(name, entries);
   return () => {
-    const i = l.indexOf(v);
-    if (i >= 0) l.splice(i, 1);
+    const i = entries.indexOf(entry);
+    if (i >= 0) entries.splice(i, 1);
   };
 };
 
 // extensions a hook activates (manifest `hook`), not active yet: activated, then given the hook
-const waiting = (name: string) =>
+const waitingFor = (name: string) =>
   Object.entries(meta)
-    .filter(([x, m]) => m.h.includes(name) && !on.has(x) && !H.CD.xo[x])
-    .map(([x]) => x);
+    .filter(
+      ([id, row]) =>
+        row.hooks.includes(name) &&
+        !activeExtensions.has(id) &&
+        !coreHost.CD.disabledExtensions[id],
+    )
+    .map(([id]) => id);
+/** ctx.hooks.emit: runs the hook's handlers, then those of the extensions it activates */
 export function emit(name: string, detail?: unknown) {
   log("hook", name, detail);
-  for (const [x, f] of [...(hooks.get(name) || [])]) safe(x, () => f(detail));
-  for (const x of waiting(name))
-    H.activate(x).then((ok) => {
-      if (ok) for (const [y, f] of hooks.get(name) || []) if (y === x) safe(y, () => f(detail));
+  for (const [id, handler] of [...(hooks.get(name) || [])]) guarded(id, () => handler(detail));
+  for (const id of waitingFor(name))
+    coreHost.activate(id).then((activated) => {
+      if (activated)
+        for (const [owner, handler] of hooks.get(name) || [])
+          if (owner === id) guarded(owner, () => handler(detail));
     });
 }
+/** ctx.hooks.ask: activates the extensions the hook activates, then collects every provider's
+ *  answer */
 export async function ask(name: string, ...args: unknown[]) {
-  await Promise.all(waiting(name).map((x) => H.activate(x)));
-  const rs = await Promise.allSettled((provs.get(name) || []).map(([, f]) => f(...args)));
-  return rs.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+  await Promise.all(waitingFor(name).map((id) => coreHost.activate(id)));
+  const results = await Promise.allSettled(
+    (providers.get(name) || []).map(([, provider]) => provider(...args)),
+  );
+  return results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
 }
 
 let wired = false;
-export function bridges() {
+/** turns core's own events into hooks (runtime.ts lists them); once */
+export function startBridges() {
   if (wired) return;
   wired = true;
-  d.addEventListener("cd:sel", (e) => emit("file:select", (e as CustomEvent).detail));
-  d.addEventListener("cd:pins", () => emit("pins:change"));
-  const h = d.documentElement;
-  let dark = h.classList.contains("dark");
+  doc.addEventListener("cd:sel", (e) => emit("file:select", (e as CustomEvent).detail));
+  doc.addEventListener("cd:pins", () => emit("pins:change"));
+  const html = doc.documentElement;
+  let isDark = html.classList.contains("dark");
   new MutationObserver(() => {
-    const x = h.classList.contains("dark");
-    if (x === dark) return;
-    dark = x;
-    emit("theme:change", x);
-  }).observe(h, { attributes: true, attributeFilter: ["class"] });
-  for (const ev of ["popstate", "hashchange"])
-    addEventListener(ev, () => emit("route:change", location.href));
+    const nowDark = html.classList.contains("dark");
+    if (nowDark === isDark) return;
+    isDark = nowDark;
+    emit("theme:change", nowDark);
+  }).observe(html, { attributes: true, attributeFilter: ["class"] });
+  for (const eventName of ["popstate", "hashchange"])
+    addEventListener(eventName, () => emit("route:change", location.href));
 }

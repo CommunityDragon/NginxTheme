@@ -4,106 +4,122 @@ import type { RefObject } from "preact";
 import type { Dispatch, StateUpdater } from "preact/hooks";
 import type { Row } from "./types";
 
-/** keep el in view inside the result list box (never scrolls the page) */
+/** keep element in view inside the result list box (never scrolls the page) */
 export function keepInView(
   box: HTMLElement | null,
-  el: HTMLElement | null | undefined,
+  element: HTMLElement | null | undefined,
   top?: boolean,
 ) {
-  if (!box || !el || !box.contains(el)) return;
-  const a = top ? 0 : el.offsetTop - 8;
-  const b = el.offsetTop + el.offsetHeight + 8;
-  if (a < box.scrollTop) box.scrollTop = a;
-  else if (b > box.scrollTop + box.clientHeight) box.scrollTop = b - box.clientHeight;
+  if (!box || !element || !box.contains(element)) return;
+  const start = top ? 0 : element.offsetTop - 8;
+  const end = element.offsetTop + element.offsetHeight + 8;
+  if (start < box.scrollTop) box.scrollTop = start;
+  else if (end > box.scrollTop + box.clientHeight) box.scrollTop = end - box.clientHeight;
 }
 
+/** what the key handler needs from the palette */
 export interface KeyContext {
   /** the dialog: Tab cycles through its field and visible buttons */
   root: RefObject<HTMLDivElement>;
-  inp: RefObject<HTMLInputElement>;
+  /** the search field */
+  input: RefObject<HTMLInputElement>;
   /** the folder searched from ("" at the patch root: Tab only moves focus) */
   prefix: string;
+  /** switches between the folder and the whole patch */
   setScope: Dispatch<StateUpdater<"dir" | "all">>;
+  /** the rows shown */
   rows: Row[];
   /** the chosen row */
-  cur: number;
+  chosen: number;
   /** the field is empty (the rows are recents) */
   empty: boolean;
   /** more results can be asked for (ArrowDown on the last row does) */
-  canMore: boolean;
+  canShowMore: boolean;
+  /** how many results to ask for */
   setLimit: Dispatch<StateUpdater<number>>;
-  setSel: (i: number) => void;
+  /** chooses a row */
+  setSelection: (index: number) => void;
   /** set when keys moved the choice: an effect then keeps the row in view */
-  kbSel: { current: boolean };
-  keep: (el: HTMLElement | null | undefined, top?: boolean) => void;
+  movedByKeys: { current: boolean };
+  /** keeps an element in view inside the list (top: scrolled to the very top) */
+  keep: (element: HTMLElement | null | undefined, top?: boolean) => void;
+  /** puts focus back in the field */
   focusIn: () => void;
+  /** closes the palette */
   onClose: () => void;
-  go: (r: Row, tab: boolean) => void;
-  doCopy: (r: Row) => void;
+  /** opens a row (tab: in a new tab) */
+  go: (row: Row, tab: boolean) => void;
+  /** copies a row's link */
+  doCopy: (row: Row) => void;
 }
 
-export function keyHandler(c: KeyContext) {
-  const { root, inp, prefix, rows, cur, empty, canMore } = c;
-  const n = rows.length;
+/** the palette's keydown handler */
+export function keyHandler(context: KeyContext) {
+  const { root, input, prefix, rows, chosen, empty, canShowMore } = context;
+  const rowCount = rows.length;
   return (e: KeyboardEvent) => {
-    const k = e.key;
-    if (k === "Escape") {
+    const key = e.key;
+    if (key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
-      c.onClose();
+      context.onClose();
       return;
     }
     if (e.isComposing || e.keyCode === 229) return;
-    const tg = e.target as HTMLElement;
-    const inInp = tg === inp.current;
-    if (k === "Tab") {
+    const target = e.target as HTMLElement;
+    const inField = target === input.current;
+    if (key === "Tab") {
       e.preventDefault();
-      if (inInp && prefix && !e.shiftKey) {
-        c.setScope((s) => (s === "dir" ? "all" : "dir"));
+      if (inField && prefix && !e.shiftKey) {
+        context.setScope((scope) => (scope === "dir" ? "all" : "dir"));
         return;
       }
       // focus stays inside: the field and the visible buttons, in order
-      const f = [...(root.current?.querySelectorAll<HTMLElement>("input,button") ?? [])].filter(
-        (x) => x.tabIndex >= 0 && x.getClientRects().length,
-      );
-      const nx = f[(f.indexOf(tg) + (e.shiftKey ? -1 : 1) + f.length) % f.length];
-      nx?.focus({ preventScroll: true });
-      c.keep(nx);
+      const focusables = [
+        ...(root.current?.querySelectorAll<HTMLElement>("input,button") ?? []),
+      ].filter((element) => element.tabIndex >= 0 && element.getClientRects().length);
+      const nextFocus =
+        focusables[
+          (focusables.indexOf(target) + (e.shiftKey ? -1 : 1) + focusables.length) %
+            focusables.length
+        ];
+      nextFocus?.focus({ preventScroll: true });
+      context.keep(nextFocus);
       return;
     }
-    const edge = k === "Home" || k === "End";
+    const edge = key === "Home" || key === "End";
     if (
-      k === "ArrowDown" ||
-      k === "ArrowUp" ||
-      k === "PageDown" ||
-      k === "PageUp" ||
-      (edge && (e.ctrlKey || e.metaKey || !inInp || empty))
+      key === "ArrowDown" ||
+      key === "ArrowUp" ||
+      key === "PageDown" ||
+      key === "PageUp" ||
+      (edge && (e.ctrlKey || e.metaKey || !inField || empty))
     ) {
       e.preventDefault();
-      if (!n) return;
-      let i = 0;
-      if (k === "End") i = n - 1;
-      else if (k === "PageDown") i = Math.min(n - 1, cur + 8);
-      else if (k === "PageUp") i = Math.max(0, cur - 8);
-      else if (k === "ArrowUp") i = cur <= 0 ? n - 1 : cur - 1;
-      else if (k === "ArrowDown") {
-        if (cur < n - 1) i = cur + 1;
-        else if (canMore) {
-          c.setLimit((l) => l + 100);
-          i = n;
+      if (!rowCount) return;
+      let next = 0;
+      if (key === "End") next = rowCount - 1;
+      else if (key === "PageDown") next = Math.min(rowCount - 1, chosen + 8);
+      else if (key === "PageUp") next = Math.max(0, chosen - 8);
+      else if (key === "ArrowUp") next = chosen <= 0 ? rowCount - 1 : chosen - 1;
+      else if (key === "ArrowDown") {
+        if (chosen < rowCount - 1) next = chosen + 1;
+        else if (canShowMore) {
+          context.setLimit((previous) => previous + 100);
+          next = rowCount;
         }
       }
-      c.kbSel.current = true;
-      c.setSel(i);
-      if (!inInp) c.focusIn();
+      context.movedByKeys.current = true;
+      context.setSelection(next);
+      if (!inField) context.focusIn();
       return;
     }
-    if (k === "Enter" && inInp) {
+    if (key === "Enter" && inField) {
       e.preventDefault();
-      const r = rows[cur];
-      if (!r) return;
-      if (e.shiftKey) c.doCopy(r);
-      else c.go(r, e.ctrlKey || e.metaKey);
+      const row = rows[chosen];
+      if (!row) return;
+      if (e.shiftKey) context.doCopy(row);
+      else context.go(row, e.ctrlKey || e.metaKey);
     }
   };
 }

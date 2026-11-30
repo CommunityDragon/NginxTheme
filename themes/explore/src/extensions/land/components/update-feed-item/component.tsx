@@ -1,13 +1,23 @@
 // One update on the feed's timeline: when, what, and its game
 import type { FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
-import { exLine, ghostEx } from "../../state/export-stats";
+import { exportLine, ghostExport } from "../../state/export-stats";
 import type { FeedItem } from "../../state/feed-items";
-import { ago, badge, clock, DAY, date, gc, short, W } from "../../state/format";
-import { cap } from "../../state/util";
+import {
+  ago,
+  capitalize,
+  clock,
+  DAY_MS,
+  date,
+  gameBadge,
+  gameColor,
+  shortGameName,
+  WEEKDAY_DATE,
+} from "../../state/format";
 import { GhostText } from "../ghost-text";
 import { NewChampions } from "../new-champions";
 
+/** UpdateFeedItem's props */
 export interface Props {
   /** the update */
   item: FeedItem;
@@ -17,43 +27,48 @@ export interface Props {
   wait?: boolean;
 }
 
-export const UpdateFeedItem: FunctionComponent<Props> = ({ item: x, lang: l, wait }) => {
-  const sub = [x.s, exLine(x.e)].filter(Boolean).join(" · ");
+/** one update on the timeline: when, what and its game */
+export const UpdateFeedItem: FunctionComponent<Props> = ({ item, lang, wait }) => {
+  const meta = [item.meta, exportLine(item.stats)].filter(Boolean).join(" · ");
   // an update's build and counts to come (the main game's lines have neither)
-  const gx = wait && x.lv ? ghostEx(x.k) : undefined;
-  const src = badge(x.k);
+  const ghost = wait && item.isLive ? ghostExport(item.game) : undefined;
+  const src = gameBadge(item.game);
   return (
-    <a class="fi" href={x.href} style={gc(x.k)} data-g={x.k}>
-      <time dateTime={new Date(x.ts).toISOString()}>
-        {cap(ago(x.ts, l))}
+    <a class="update-feed__item" href={item.href} style={gameColor(item.game)} data-g={item.game}>
+      <time dateTime={new Date(item.time).toISOString()}>
+        {capitalize(ago(item.time, lang))}
         <small>
-          <span>{date(x.ts, l, W)}</span>
-          <span class="cs">, </span>
-          <span>{clock(x.ts, l)}</span>
+          <span>{date(item.time, lang, WEEKDAY_DATE)}</span>
+          <span class="update-feed__comma">, </span>
+          <span>{clock(item.time, lang)}</span>
         </small>
       </time>
       <i class="timeline__node" />
-      <span class="fb">
+      <span class="update-feed__body">
         <b>
-          {x.t}
-          {Date.now() - x.ts < DAY && <em>{t("land.fNew")}</em>}
+          {item.title}
+          {Date.now() - item.time < DAY_MS && <em>{t("land.fNew")}</em>}
         </b>
         <span class="update-feed__meta">
-          {sub}
-          {gx && (
+          {meta}
+          {ghost && (
             <>
               {" · "}
               <GhostText>
-                {[gx.n && t("land.fBuild", { b: gx.n }), exLine(gx)].filter(Boolean).join(" · ")}
+                {[ghost.n && t("land.fBuild", { b: ghost.n }), exportLine(ghost)]
+                  .filter(Boolean)
+                  .join(" · ")}
               </GhostText>
             </>
           )}
         </span>
-        {!!x.hl?.[0].length && <NewChampions champions={x.hl[0]} channel={x.hl[1]} />}
+        {!!item.champions?.[0].length && (
+          <NewChampions champions={item.champions[0]} channel={item.champions[1]} />
+        )}
       </span>
       <span class="update-feed__game">
         {src && <img src={src} alt="" />}
-        {short(x.k)}
+        {shortGameName(item.game)}
       </span>
     </a>
   );

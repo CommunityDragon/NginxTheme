@@ -1,10 +1,12 @@
+// The toolbar above the tree: the filter, the object count, tree/JSON and expand all.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 
+/** Toolbar's props */
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
 }
 
 /** the filter, the object count and the format switch. Rendered once: the count, the tab state and
@@ -25,7 +27,7 @@ export const Toolbar: FunctionComponent<Props> = ({ t }) => (
     </label>
     <span class="count num" id="bcnt" />
     <div class="right">
-      <div class="seg2" role="group" aria-label={t("format")}>
+      <div class="segmented-control" role="group" aria-label={t("format")}>
         <button type="button" class="on" data-tab="tree">
           {t("tree")}
         </button>
@@ -33,7 +35,7 @@ export const Toolbar: FunctionComponent<Props> = ({ t }) => (
           {t("json")}
         </button>
       </div>
-      <button type="button" class="tbtn" data-all="">
+      <button type="button" class="toolbar-button" data-all="">
         <Icon name="expand" class="sm" />
         <span />
       </button>

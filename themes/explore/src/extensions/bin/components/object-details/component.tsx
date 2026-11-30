@@ -1,11 +1,13 @@
+// The details card for the selected object: its path, assets, the file's totals and downloads.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
-import type { Tr } from "../../../../lib/dict";
-import { assetsOf, type BinFile, type BinObject, isHash, short } from "../../state/data";
+import type { Translate } from "../../../../lib/dict";
+import { assetsOf, type BinFile, type BinObject, isHash, shortName } from "../../state/data";
 
+/** ObjectDetails's props */
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the selected object's key */
   name: string;
   /** the selected object */
@@ -23,13 +25,15 @@ export interface Props {
 }
 
 /** the details card: the selected object, the assets it uses, the file's totals and downloads */
-export const ObjectDetails: FunctionComponent<Props> = ({ t, name, object, bin, ...p }) => {
-  const as = assetsOf(object);
-  const n = Object.keys(object).filter((x) => !x.startsWith("__")).length;
+export const ObjectDetails: FunctionComponent<Props> = ({ t, name, object, bin, ...rest }) => {
+  const assets = assetsOf(object);
+  const fieldCount = Object.keys(object).filter((field) => !field.startsWith("__")).length;
   // an object without a type reads as one ("Object with 3 fields."), not " with 3 fields."
-  const ty = String(object.__type ?? "");
-  const sub = ty ? t("fields", { type: ty, n }) : t("fieldsNoType", { n });
-  const hashed = bin.all.filter(([x]) => isHash(x)).length;
+  const type = String(object.__type ?? "");
+  const subtitle = type
+    ? t("fields", { type: type, n: fieldCount })
+    : t("fieldsNoType", { n: fieldCount });
+  const hashed = bin.all.filter(([key]) => isHash(key)).length;
   const copyButton = () => (
     <button type="button" class="iconbtn" data-copy={name} aria-label={t("copyPath")}>
       <Icon name="copy" class="sm" />
@@ -42,8 +46,8 @@ export const ObjectDetails: FunctionComponent<Props> = ({ t, name, object, bin, 
         {copyButton()}
       </div>
       <div class="details-body">
-        <h3 style="margin-top:6px">{short(name)}</h3>
-        <div class="sub">{sub}</div>
+        <h3 style="margin-top:6px">{shortName(name)}</h3>
+        <div class="sub">{subtitle}</div>
         <h4>{t("path")}</h4>
         <div class="details-url">
           <span class="details-url__text" title={name}>
@@ -51,15 +55,15 @@ export const ObjectDetails: FunctionComponent<Props> = ({ t, name, object, bin, 
           </span>
           {copyButton()}
         </div>
-        {as.size ? (
+        {assets.size ? (
           <>
             <h4>{t("assets")}</h4>
             <div class="bin-assets">
-              {[...as].map((a) => {
-                const r = p.rawOf(a);
+              {[...assets].map((asset) => {
+                const url = rest.rawOf(asset);
                 return (
-                  <a href={r} target="_blank" rel="noopener" title={r}>
-                    <img loading="lazy" src={r} alt="" />
+                  <a href={url} target="_blank" rel="noopener" title={url}>
+                    <img loading="lazy" src={url} alt="" />
                   </a>
                 );
               })}
@@ -77,13 +81,13 @@ export const ObjectDetails: FunctionComponent<Props> = ({ t, name, object, bin, 
           <dd>{bin.linked ? t("linksN", { n: bin.linked }) : t("noLinks")}</dd>
         </dl>
         <div class="details-actions" style="margin-top:18px">
-          <a class="btn" href={p.binUrl} download="">
+          <a class="btn" href={rest.binUrl} download="">
             <Icon name="download" class="sm" />
-            {p.file}
+            {rest.file}
           </a>
-          <a class="btn" href={p.jsonUrl} download="">
+          <a class="btn" href={rest.jsonUrl} download="">
             <Icon name="download" class="sm" />
-            {`${p.file}.json`}
+            {`${rest.file}.json`}
           </a>
         </div>
       </div>

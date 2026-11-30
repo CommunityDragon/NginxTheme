@@ -3,21 +3,23 @@ import type { ComponentChildren, FunctionComponent } from "preact";
 import type { PaletteState } from "../../state/use-palette";
 import { ResultList } from "../result-list";
 
+/** ResultsBody's props */
 export interface Props {
   /** the palette's state and handlers (../../state/use-palette.ts) */
   palette: PaletteState;
 }
 
+/** the list, or the one notice that fits */
 export const ResultsBody: FunctionComponent<Props> = ({ palette }) => {
-  const { tr, body } = palette;
+  const { tr: translate, body } = palette;
   switch (body) {
     case "error":
       return (
         <div class="search-results__message">
-          <div>{tr(palette.errK)}</div>
+          <div>{translate(palette.errorKey)}</div>
           {palette.canRetry ? (
             <button class="search-results__button" type="button" onClick={palette.retry}>
-              {tr("palette.retry")}
+              {translate("palette.retry")}
             </button>
           ) : null}
         </div>
@@ -27,17 +29,17 @@ export const ResultsBody: FunctionComponent<Props> = ({ palette }) => {
     case "wait":
       return loading(
         palette,
-        palette.dl ? downloadLine(palette) : tr("palette.prep"),
+        palette.downloading ? downloadLine(palette) : translate("palette.prep"),
         "palette.dlFolder",
       );
     case "none":
       return (
         <div class="search-results__message">
-          <div>{tr("palette.empty", { q: palette.q.trim() })}</div>
+          <div>{translate("palette.empty", { q: palette.query.trim() })}</div>
           {palette.folderFound ? (
             [
               <div class="search-results__hint" key="fh">
-                {tr("palette.folderHint")}
+                {translate("palette.folderHint")}
               </div>,
               <button
                 class="search-results__button"
@@ -45,11 +47,11 @@ export const ResultsBody: FunctionComponent<Props> = ({ palette }) => {
                 key="fb"
                 onClick={() => palette.pickScope("all")}
               >
-                {tr("palette.patch")}
+                {translate("palette.patch")}
               </button>,
             ]
           ) : (
-            <div class="search-results__hint">{tr("palette.emptyHint")}</div>
+            <div class="search-results__hint">{translate("palette.emptyHint")}</div>
           )}
         </div>
       );
@@ -62,11 +64,11 @@ export const ResultsBody: FunctionComponent<Props> = ({ palette }) => {
     case "hint":
       return (
         <div class="search-results__message">
-          <div class="search-results__hint">{tr("palette.emptyHint")}</div>
+          <div class="search-results__hint">{translate("palette.emptyHint")}</div>
         </div>
       );
     case "prep":
-      return loading(palette, tr("palette.prep"));
+      return loading(palette, translate("palette.prep"));
     default:
       return null;
   }
@@ -78,14 +80,14 @@ if (import.meta.env.MODE === "development") ResultsBody.displayName = "ResultsBo
 
 function downloadLine(palette: PaletteState): ComponentChildren {
   // "0%" reads as stuck: the number joins once there is one to show
-  if (palette.pct < 0.01) return palette.tr("palette.dl");
-  const s = palette.tr("palette.dlPct");
-  const i = s.indexOf("{pct}");
-  if (i < 0) return s;
+  if (palette.progress < 0.01) return palette.tr("palette.dl");
+  const text = palette.tr("palette.dlPct");
+  const placeholderAt = text.indexOf("{pct}");
+  if (placeholderAt < 0) return text;
   return [
-    s.slice(0, i),
-    <span class="search-results__percent">{palette.pf.format(palette.pct)}</span>,
-    s.slice(i + 5),
+    text.slice(0, placeholderAt),
+    <span class="search-results__percent">{palette.percentFormat.format(palette.progress)}</span>,
+    text.slice(placeholderAt + 5),
   ];
 }
 

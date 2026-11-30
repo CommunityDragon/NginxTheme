@@ -1,65 +1,72 @@
-// The dictionaries: src/i18n/locales/<tag>.json (plus each game's strings) cut into the blocking file
-// every language's visitors load, its lazy half and the notice / 404 strings.
+// The dictionaries: src/i18n/locales/<tag>.json (plus each game's strings) cut into the blocking
+// file every language's visitors load, its lazy half and the notice / 404 strings.
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { transformWithEsbuild } from "vite";
 import { GAMES } from "../../../../shared/tooling/games.ts";
-import { expand, type G, withGames } from "../extensions/games";
-import { extDir } from "../extensions/manifests";
-import { BASE, type Dict, hash6, type Json, noExport, readSrc, SRC } from "./common";
+import { type BuildGame, expand, withGames } from "../extensions/games";
+import { extensionsDir } from "../extensions/manifests";
+import { BASE, type Dict, hash6, type Json, noExport, readSrc, SOURCE_DIR } from "./common";
 
-const LOCALES = join(SRC, "i18n/locales");
-export const LANG_CSS = join(SRC, "i18n/lang.css");
+const LOCALES = join(SOURCE_DIR, "i18n/locales");
+/** per-language typography: each dictionary script carries its language's rules */
+export const LANG_CSS = join(SOURCE_DIR, "i18n/lang.css");
 
 /** namespaces the game-data view extensions load themselves (core/view-words.ts words(), through a
- *  `<locale>.json?words` import that load() below trims to them), so they stay out of the blocking
- *  dictionaries and the shared English chunk */
+ *  `<locale>.json?words` import that loadVirtual() (virtual.ts) trims to them), so they stay out of
+ *  the blocking dictionaries and the shared English chunk */
 export const WORDS = ["champion", "runes", "emblem", "tftplan"];
-const LAZY = new RegExp(`^(${WORDS.join("|")})\\.`);
+const WORDS_KEY = new RegExp(`^(${WORDS.join("|")})\\.`);
 /** in the shell, but only seen once a menu is open: these ship in the lazy file, and boot/i18n.ts
- *  hides them (class xl) until core/ext/host.ts has merged it, so English never flashes */
+ *  hides them (class is-dictionary-loading) until core/ext/host.ts has merged it, so English never
+ *  flashes */
 const SHELL_LAZY = /^navbar\.(projectsMenu|linksMenu)\.\w+\.description$/;
 /** namespaces only lazily loaded code reads (besides src/extensions/<id>/): the search palette
  *  (src/extensions/search), the translated tab titles (src/core/seo.ts) and the extensions' own
  *  names and descriptions (ext.<id>.name, .description: the settings list, core/ext/runtime.ts) */
-const LAZY_NS = ["palette", "seo", "ext"];
+const LAZY_CODE_NAMESPACES = ["palette", "seo", "ext"];
 /** an extension's strings core shows itself, before (or instead of) loading it: the stand-in
  *  field's name and the load-failure toast (core/ext/host.ts). They block like the shell's. */
-const CORE_EXT = /^[\w-]+\.(label|loadFail)$/;
-/** shell strings only some pages show: the donation notice (listing pages until it is hidden) and
- *  the status pages. They block like the rest, but from a second file (<lang>.n.<hash>.js) that
- *  boot.ts writes only on pages that show them, so the dictionary every page blocks on stays small */
-const COND = /^(notice|nf|err)\./;
+const CORE_EXTENSION_KEY = /^[\w-]+\.(label|loadFail)$/;
+/** shell strings only some pages show: the donation notice (listing pages until it is hidden)
+ *  and the status pages. They block like the rest, but from a second file (<lang>.n.<hash>.js)
+ *  that boot.ts writes only on pages that show them, so the dictionary every page blocks on
+ *  stays small */
+const CONDITIONAL_KEY = /^(notice|nf|err)\./;
+/** the English module's id (virtual.ts's EN_ID is the one in use) */
 export const EN_ID = "virtual:cd-en";
 /** CLDR plural categories. A plural is an object of them with at least "other":
  *  "nFiles": { "one": "{n} file", "other": "{n} files" } -> nFiles.one, nFiles.other */
-const CATS = new Set(["zero", "one", "two", "few", "many", "other"]);
+const PLURAL_CATEGORIES = new Set(["zero", "one", "two", "few", "many", "other"]);
 
-const isPlural = (v: unknown): v is Dict =>
-  !!v &&
-  typeof v === "object" &&
-  "other" in v &&
-  Object.entries(v).every(([c, s]) => CATS.has(c) && typeof s === "string");
-const flat = (o: Json, p = "", out: Dict = {}): Dict => {
-  for (const [k, v] of Object.entries(o)) {
-    if (v && typeof v === "object") flat(v as Json, `${p}${k}.`, out);
-    else if (!LAZY.test(p + k)) out[p + k] = String(v);
+const isPlural = (value: unknown): value is Dict =>
+  !!value &&
+  typeof value === "object" &&
+  "other" in value &&
+  Object.entries(value).every(
+    ([category, text]) => PLURAL_CATEGORIES.has(category) && typeof text === "string",
+  );
+const flatten = (object: Json, prefix = "", out: Dict = {}): Dict => {
+  for (const [key, value] of Object.entries(object)) {
+    if (value && typeof value === "object") flatten(value as Json, `${prefix}${key}.`, out);
+    else if (!WORDS_KEY.test(prefix + key)) out[prefix + key] = String(value);
   }
   return out;
 };
 /** base keys of the plural objects ("list.nFiles") */
-const plurals = (o: Json, p = "", out = new Set<string>()) => {
-  for (const [k, v] of Object.entries(o))
-    if (isPlural(v)) out.add(p + k);
-    else if (v && typeof v === "object") plurals(v as Json, `${p}${k}.`, out);
+const plurals = (object: Json, prefix = "", out = new Set<string>()) => {
+  for (const [key, value] of Object.entries(object))
+    if (isPlural(value)) out.add(prefix + key);
+    else if (value && typeof value === "object") plurals(value as Json, `${prefix}${key}.`, out);
   return out;
 };
+/** a language's src/i18n/locales/<lang>.json, parsed */
 export const readJson = (lang: string): Json =>
   JSON.parse(readFileSync(join(LOCALES, `${lang}.json`), "utf8"));
 /** src/i18n/lang.css, minified, cut to the rules for one language: those whose :lang() matches
  *  it (:lang(zh) matches zh-TW) and those without :lang(). Plain rules only, no at-rules. */
 const langCss = (tag: string) => {
-  const t = tag.toLowerCase();
+  const lowerTag = tag.toLowerCase();
   const rules =
     readFileSync(LANG_CSS, "utf8")
       .replace(/\/\*[\s\S]*?\*\//g, "")
@@ -72,111 +79,127 @@ const langCss = (tag: string) => {
       .trim()
       .match(/[^{}]+\{[^{}]*\}/g) || [];
   return rules
-    .filter((r) => {
-      const ls = [...r.slice(0, r.indexOf("{")).matchAll(/:lang\(([\w-]+)\)/g)];
+    .filter((rule) => {
+      const langs = [...rule.slice(0, rule.indexOf("{")).matchAll(/:lang\(([\w-]+)\)/g)];
       return (
-        !ls.length ||
-        ls.some(([, l]) => t === l.toLowerCase() || t.startsWith(`${l.toLowerCase()}-`))
+        !langs.length ||
+        langs.some(
+          ([, lang]) =>
+            lowerTag === lang.toLowerCase() || lowerTag.startsWith(`${lang.toLowerCase()}-`),
+        )
       );
     })
     .join("");
 };
 
 /** a language's main dictionary with the games' strings merged in */
-export const dict = (lang: string, gs: G[]) => withGames(readJson(lang), lang, gs);
-export const locale = (lang: string, gs: G[]): Dict => flat(dict(lang, gs));
+export const mainDictionary = (lang: string, games: BuildGame[]) =>
+  withGames(readJson(lang), lang, games);
+/** a language's main dictionary flattened to dotted keys, without the WORDS namespaces */
+export const locale = (lang: string, games: BuildGame[]): Dict =>
+  flatten(mainDictionary(lang, games));
 
 type Emit = {
-  emitFile(f: { type: "asset"; fileName: string; source: string }): unknown;
-  warn(m: string): void;
+  emitFile(asset: { type: "asset"; fileName: string; source: string }): unknown;
+  warn(message: string): void;
 };
 
-/** emits v5/i18n/<lang>.<hash>.js (blocking), .n. (notice, 404) and .x. (lazy) for every language but
- *  English; returns lang -> hash for boot's __I18N__. pageFiles: the pages and parts (relative to
- *  src/) whose data-i / data-ia / "key" references keep a string in the blocking file. */
-export async function emitDictionaries(ctx: Emit, gs: G[], pageFiles: string[]) {
+/** emits v5/i18n/<lang>.<hash>.js (blocking), .n. (notice, 404) and .x. (lazy) for every language
+ *  but English; returns lang -> hash for boot's __I18N__. pageFiles: the pages and parts (relative
+ *  to src/) whose data-i / data-ia / "key" references keep a string in the blocking file. */
+export async function emitDictionaries(ctx: Emit, games: BuildGame[], pageFiles: string[]) {
   // one blocking dictionary script per non-English locale (every src/i18n/locales/*.json:
   // dropping a file in adds the language, boot.ts matches it through __I18N__)
-  const enJson = dict("en", gs);
-  const en = flat(enJson);
-  const pl = plurals(enJson);
-  const tr = await transformWithEsbuild(readSrc("boot/i18n.ts"), "i18n.ts", {
+  const englishJson = mainDictionary("en", games);
+  const english = flatten(englishJson);
+  const pluralBases = plurals(englishJson);
+  const dictionaryScript = await transformWithEsbuild(readSrc("boot/i18n.ts"), "i18n.ts", {
     minify: true,
     target: "es2019",
   });
   const i18n: Record<string, string> = {};
-  const codes: Record<string, string> = {};
-  const ncodes: Record<string, string> = {};
+  const scripts: Record<string, string> = {};
+  const noticeScripts: Record<string, string> = {};
   // A namespace named after an extension (src/extensions/<id>/, shared/games/<id>/) holds strings
-  // only that lazy extension renders: they go into a second, lazy file (CD.X) that
-  // core/ext/host.ts merges into CD.L before activating one, so the blocking dictionary stays small
-  // as extensions add strings.
-  // Keys the shell or boot script reference (data-i, data-ia, "key") stay blocking, except
-  // SHELL_LAZY, and so do CORE_EXT.
-  const isl = new Set([...readdirSync(extDir(SRC)), ...readdirSync(GAMES), ...LAZY_NS]);
-  const shell = pageFiles.map((f) => expand(readSrc(f), gs)).join("\n");
-  const lazy = (k: string) =>
-    SHELL_LAZY.test(k) ||
-    (isl.has(k.split(".")[0]) &&
-      !CORE_EXT.test(k) &&
-      !new RegExp(`[=:"']${k.replace(/\./g, "\\.")}(?![\\w.])`).test(shell));
+  // only that lazy extension renders: they go into a second, lazy file (CD.lazyDictionaryUrl) that
+  // core/ext/host.ts merges into CD.dictionary before activating one, so the blocking dictionary
+  // stays small as extensions add strings. Keys the shell or boot script reference (data-i,
+  // data-ia, "key") stay blocking, except SHELL_LAZY, and so do the CORE_EXTENSION_KEY ones.
+  const lazyNamespaces = new Set([
+    ...readdirSync(extensionsDir(SOURCE_DIR)),
+    ...readdirSync(GAMES),
+    ...LAZY_CODE_NAMESPACES,
+  ]);
+  const shell = pageFiles.map((file) => expand(readSrc(file), games)).join("\n");
+  const isLazy = (key: string) =>
+    SHELL_LAZY.test(key) ||
+    (lazyNamespaces.has(key.split(".")[0]) &&
+      !CORE_EXTENSION_KEY.test(key) &&
+      !new RegExp(`[=:"']${key.replace(/\./g, "\\.")}(?![\\w.])`).test(shell));
   // plural keys go by their base ("list.nFiles"), and every category the language uses ships,
   // even one that reads like English (else tn() would fall to the language's .other)
-  const base = (k: string) => {
-    const i = k.lastIndexOf(".");
-    return i > 0 && pl.has(k.slice(0, i)) ? k.slice(0, i) : "";
+  const pluralBase = (key: string) => {
+    const i = key.lastIndexOf(".");
+    return i > 0 && pluralBases.has(key.slice(0, i)) ? key.slice(0, i) : "";
   };
-  const plain = Object.keys(en).filter((k) => !base(k));
-  for (const f of readdirSync(LOCALES).sort()) {
-    if (!f.endsWith(".json")) continue;
-    const lang = basename(f, ".json");
+  const plainKeys = Object.keys(english).filter((key) => !pluralBase(key));
+  for (const file of readdirSync(LOCALES).sort()) {
+    if (!file.endsWith(".json")) continue;
+    const lang = basename(file, ".json");
     if (lang === "en") continue;
-    const d = locale(lang, gs);
-    const cats = new Intl.PluralRules(lang).resolvedOptions().pluralCategories;
-    const keys = [...plain, ...[...pl].flatMap((b) => cats.map((c) => `${b}.${c}`))];
+    const strings = locale(lang, games);
+    const categories = new Intl.PluralRules(lang).resolvedOptions().pluralCategories;
+    const keys = [
+      ...plainKeys,
+      ...[...pluralBases].flatMap((base) => categories.map((category) => `${base}.${category}`)),
+    ];
     // keys English lacks (renamed, misspelt, or a plural form the language has no use for)
     // never ship; npm run i18n:check lists them, the build only counts them
-    const want = new Set(keys);
-    const extra = Object.keys(d).filter((k) => !want.has(k));
+    const wanted = new Set(keys);
+    const extra = Object.keys(strings).filter((key) => !wanted.has(key));
     if (extra.length)
       ctx.warn(
-        `${f}: ${extra.length} key(s) not in en.json, dropped: ${extra.slice(0, 5).join(", ")}${extra.length > 5 ? ", …" : ""}`,
+        `${file}: ${extra.length} key(s) not in en.json, dropped: ${extra.slice(0, 5).join(", ")}${extra.length > 5 ? ", …" : ""}`,
       );
-    const L: Dict = {};
-    const X: Dict = {};
-    const N: Dict = {};
-    for (const k of keys) {
-      const b = base(k);
-      if (d[k] && (b || d[k] !== en[k])) (lazy(b || k) ? X : COND.test(k) ? N : L)[k] = d[k];
+    const blocking: Dict = {};
+    const lazyStrings: Dict = {};
+    const conditional: Dict = {};
+    for (const key of keys) {
+      const base = pluralBase(key);
+      if (strings[key] && (base || strings[key] !== english[key]))
+        (isLazy(base || key) ? lazyStrings : CONDITIONAL_KEY.test(key) ? conditional : blocking)[
+          key
+        ] = strings[key];
     }
     // the language's typography rides along under a key no string uses (boot/i18n.ts)
-    const sty = langCss(lang);
-    if (sty) L["~css"] = sty;
-    const xcode = `export default ${JSON.stringify(X)};\n`;
-    const xName = `v5/i18n/${lang}.x.${hash6(xcode)}.js`;
-    ctx.emitFile({ type: "asset", fileName: xName, source: xcode });
-    codes[lang] =
-      `(function(L){${noExport(tr.code)}})(${JSON.stringify(L)});CD.X=${JSON.stringify(BASE + xName)};\n`;
+    const typography = langCss(lang);
+    if (typography) blocking["~css"] = typography;
+    const lazyScript = `export default ${JSON.stringify(lazyStrings)};\n`;
+    const lazyFile = `v5/i18n/${lang}.x.${hash6(lazyScript)}.js`;
+    ctx.emitFile({ type: "asset", fileName: lazyFile, source: lazyScript });
+    scripts[lang] =
+      `(function(L){${noExport(dictionaryScript.code)}})(${JSON.stringify(blocking)});CD.lazyDictionaryUrl=${JSON.stringify(BASE + lazyFile)};\n`;
     // runs right after the main file (same document.write), before <body> is parsed
-    ncodes[lang] = `CD.L&&Object.assign(CD.L,${JSON.stringify(N)});\n`;
+    noticeScripts[lang] =
+      `CD.dictionary&&Object.assign(CD.dictionary,${JSON.stringify(conditional)});\n`;
   }
   // One hash over all of them: __I18N__ (inline on every page) then repeats a single value,
   // which compresses to almost nothing however many languages there are. A visitor only ever
   // fetches their own language, so a change elsewhere costs them one re-download of ~2 KB.
-  const h = hash6(Object.values(codes).join("") + Object.values(ncodes).join(""));
-  for (const [lang, source] of Object.entries(codes)) {
+  const hash = hash6(Object.values(scripts).join("") + Object.values(noticeScripts).join(""));
+  for (const [lang, source] of Object.entries(scripts)) {
     ctx.emitFile({
       type: "asset",
-      fileName: `v5/i18n/${lang}.${h}.js`,
+      fileName: `v5/i18n/${lang}.${hash}.js`,
       source,
     });
     ctx.emitFile({
       type: "asset",
-      fileName: `v5/i18n/${lang}.n.${h}.js`,
-      source: ncodes[lang],
+      fileName: `v5/i18n/${lang}.n.${hash}.js`,
+      source: noticeScripts[lang],
     });
     // boot builds the URLs: /.theme/v5/i18n/<lang>.<hash>.js and <lang>.n.<hash>.js
-    i18n[lang] = h;
+    i18n[lang] = hash;
   }
   return i18n;
 }

@@ -11,23 +11,34 @@ import { PlaceholderBar } from "../placeholder-bar";
 import { PopularSection } from "../popular-section";
 import { YourFiles } from "../your-files";
 
+/** MainSidebar's props */
 export interface Props {
   /** missing before a first digest: placeholders */
   digest?: Digest;
   CD: CDGlobal;
 }
 
-export const MainSidebar: FunctionComponent<Props> = ({ digest: g, CD }) => {
-  const card = (c: "latest" | "pbe", v?: string, b?: string, r?: string, ts?: number) => (
-    <ChannelCard game={CD.g} channel={c}>
-      {g ? (
-        <ChannelCardValues CD={CD} version={v} build={b} updated={ts} />
+/** the main game's root, right: channel cards, last check, your files and the popular files */
+export const MainSidebar: FunctionComponent<Props> = ({ digest, CD }) => {
+  const card = (
+    channel: "latest" | "pbe",
+    version?: string,
+    build?: string,
+    branch?: string,
+    updatedAt?: number,
+  ) => (
+    <ChannelCard game={CD.game} channel={channel}>
+      {digest ? (
+        <ChannelCardValues CD={CD} version={version} build={build} updated={updatedAt} />
       ) : (
         <ChannelCardValuesPlaceholder />
       )}
-      {(r || !g) && (
-        <code class={r ? "channel-card__branch in" : "channel-card__branch"} key={r ? "v" : "s"}>
-          {r || <PlaceholderBar />}
+      {(branch || !digest) && (
+        <code
+          class={branch ? "channel-card__branch fades-in" : "channel-card__branch"}
+          key={branch ? "v" : "s"}
+        >
+          {branch || <PlaceholderBar />}
         </code>
       )}
     </ChannelCard>
@@ -36,12 +47,12 @@ export const MainSidebar: FunctionComponent<Props> = ({ digest: g, CD }) => {
     <aside class="homegrid__side side">
       <h2>{t("home.channels")}</h2>
       <div class="channel-cards">
-        {card("latest", g?.lv, g?.lb, g?.lr, g?.lt)}
-        {card("pbe", g?.pv, g?.pb, g?.pr, g?.pt)}
+        {card("latest", digest?.lv, digest?.lb, digest?.lr, digest?.lt)}
+        {card("pbe", digest?.pv, digest?.pb, digest?.pr, digest?.pt)}
       </div>
-      {(!g || g.c) && <LastCheck checkedAt={g?.c} CD={CD} />}
+      {(!digest || digest.c) && <LastCheck checkedAt={digest?.c} CD={CD} />}
       <YourFiles CD={CD} />
-      <PopularSection game={CD.g} CD={CD} class="homegrid__section" />
+      <PopularSection game={CD.game} CD={CD} class="homegrid__section" />
     </aside>
   );
 };

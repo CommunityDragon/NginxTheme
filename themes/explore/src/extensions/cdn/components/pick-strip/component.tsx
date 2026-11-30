@@ -1,11 +1,13 @@
+// The strip of pictures to pick the endpoint's main parameter from.
 import type { FunctionComponent } from "preact";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 import type { Param, Values } from "../../state/endpoints";
 import { optionImage, optionLabel, optionsOf } from "../../state/values";
 
+/** PickStrip's props */
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the parameter it picks */
   param: Param;
   /** the values picked */
@@ -22,16 +24,16 @@ export const PickStrip: FunctionComponent<Props> = ({ t, param, values }) => (
       <small>{t("pick")}</small>
     </div>
     <div class="cdn-picks__strip">
-      {optionsOf(values, param).map((o) => (
+      {optionsOf(values, param).map((option) => (
         <button
           type="button"
-          class={values[param] === o ? "on" : ""}
-          data-set={`${param}=${o}`}
-          aria-pressed={values[param] === o}
-          aria-label={`${t(`p_${param}`)} ${o}`}
+          class={values[param] === option ? "on" : ""}
+          data-set={`${param}=${option}`}
+          aria-pressed={values[param] === option}
+          aria-label={`${t(`p_${param}`)} ${option}`}
         >
-          <img loading="lazy" src={optionImage(values, param, o)} alt="" />
-          {optionLabel(param, o)}
+          <img loading="lazy" src={optionImage(values, param, option)} alt="" />
+          {optionLabel(param, option)}
         </button>
       ))}
     </div>

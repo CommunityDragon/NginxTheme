@@ -1,11 +1,13 @@
+// The link being built, its parameters as buttons, with copy and open.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 import type { Param, Values } from "../../state/endpoints";
 
+/** UrlBar's props */
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the URL's pattern after the host, "{patch}/…" */
   pattern: string;
   /** the values picked */
@@ -18,23 +20,23 @@ export interface Props {
 
 /** the link itself, each parameter a button that opens its popover, with copy and open */
 export const UrlBar: FunctionComponent<Props> = ({ t, pattern, values, url, open }) => {
-  const path = pattern.split("/").flatMap((p, i) => {
-    const m = p.match(/^\{(\w+)\}$/);
-    const s = m ? (
+  const path = pattern.split("/").flatMap((part, i) => {
+    const match = part.match(/^\{(\w+)\}$/);
+    const segment = match ? (
       <button
         type="button"
         class="cdn-url__value"
-        data-fp={m[1]}
+        data-fp={match[1]}
         aria-haspopup="true"
         aria-expanded="false"
-        title={t("change", { p: t(`p_${m[1]}`) })}
+        title={t("change", { p: t(`p_${match[1]}`) })}
       >
-        {values[m[1] as Param]}
+        {values[match[1] as Param]}
       </button>
     ) : (
-      p
+      part
     );
-    return i ? [<span class="cdn-url__slash">/</span>, <wbr />, s] : [s];
+    return i ? [<span class="cdn-url__slash">/</span>, <wbr />, segment] : [segment];
   });
   return (
     <div class="cdn-url">
@@ -47,7 +49,7 @@ export const UrlBar: FunctionComponent<Props> = ({ t, pattern, values, url, open
         <span class="cdn-url__slash">/</span>
         {path}
       </div>
-      <span class="acts">
+      <span class="cdn-url__actions">
         <button type="button" class="btn primary" data-copy={url}>
           <Icon name="copy" class="sm" />
           {t("copy")}

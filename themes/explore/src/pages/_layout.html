@@ -4,7 +4,7 @@
   folder listing (_listing.html, which nginx wraps around fancyindex's table), home (index.html)
   and the status pages (_404.html, _500.html). Every folder gets the same bytes, so what differs
   from page to page comes from the classes the inline boot script puts on <html> (pt-home|pt-game|
-  pt-dir|pt-nf, g-<game>, dark, ...) and from tiny inline CD.x() calls that run before the next
+  pt-dir|pt-nf, g-<game>, dark, ...) and from tiny inline CD.fillHero()-style calls that run before the next
   paint.
   Filled in by the build (tooling/plugin/pages.ts): %BOOT% %CSS% %CORE% %img:<name>%.
   Game lists, from the game extensions (tooling/extensions/games.ts expand(), before the rest): %games%…%/games%
@@ -13,7 +13,7 @@
   needs to be), {#versions}…{/versions} is kept for a game whose tile shows its versions and
   {#tr}…{/tr} for one some language names differently; {^…} is the opposite.
   data-i="key" swaps an element's text, data-ia="attr:key;..." an attribute (see src/boot/i18n.ts).
-  .jo = needs JS (hidden when JS is off).
+  .js-only = needs JS (hidden when JS is off).
 -->
 <html lang=en>
 <head>
@@ -52,8 +52,8 @@
      the game badge drew in after the first paint and the sheet's in after the first open. They are
      the same five badges and two logos, a few KB. -->
 <div id=nx><div id=no><div id=nw><header id=nav><div class=wrap>
-  <a class=logo href=/ aria-label=CommunityDragon><img class=w src=%img:logo-white% width=30 height=30 alt=""><img class=c src=%img:logo-color% width=30 height=30 alt=""></a>
-  <nav class=gnav aria-label=Games data-ia="aria-label:games.label">
+  <a class=logo href=/ aria-label=CommunityDragon><img class=logo-white src=%img:logo-white% width=30 height=30 alt=""><img class=logo-color src=%img:logo-color% width=30 height=30 alt=""></a>
+  <nav class=site-nav__games aria-label=Games data-ia="aria-label:games.label">
     %games%<a class="gico live" href=/{g}/latest/ style="--gc:{color}" aria-label={name} data-ia="aria-label:games.{g}"><img class=gi src=%img:badge-{g}% width=28 height=28 alt=""><span class="tip lg"><b data-i=games.{g}>{name}</b><span data-i=games.live>Live</span></span></a>%/games%
     <button class=gsel popovertarget=gpop aria-haspopup=true>
       %games%<img class=gi data-g={g} src=%img:badge-{g}% width=26 height=26 alt="">%/games%
@@ -61,35 +61,35 @@
       <span class=a>%games%<span data-g={g}>{abbr}</span>%/games%</span>
       <svg class=i><use href=#i-down /></svg>
     </button>
-  </nav><span class=nsep></span>
-  <button class=navlink id=projBtn popovertarget=ppop aria-haspopup=true><span data-i=navbar.projects>Projects</span><svg class="i mb"><use href=#i-menu /></svg><svg class=i><use href=#i-down /></svg></button>
+  </nav><span class=site-nav__separator></span>
+  <button class=navlink id=projBtn popovertarget=ppop aria-haspopup=true><span data-i=navbar.projects>Projects</span><svg class="i site-nav__burger-icon"><use href=#i-menu /></svg><svg class=i><use href=#i-down /></svg></button>
   <button class=navlink id=linksBtn popovertarget=lpop aria-haspopup=true><span data-i=navbar.links>Links</span><svg class=i><use href=#i-down /></svg></button>
-  <div class=grow></div>
-  <button class="mini-search lg jo" data-search><svg class="i sm"><use href=#i-search /></svg><span id=miniQ></span><kbd class=kk>Ctrl K</kbd></button>
-  <button class="iconbtn jo" id=themeBtn aria-label="Toggle theme" data-ia="aria-label:theme.toggle"><svg class="i sun"><use href=#i-sun /></svg><svg class="i moon"><use href=#i-moon /></svg></button>
-  <button class="iconbtn jo" id=setBtn aria-label=Settings data-ia="aria-label:settings.title" aria-haspopup=dialog data-set><svg class=i><use href=#i-gear /></svg></button>
+  <div class=site-nav__spacer></div>
+  <button class="mini-search lg js-only" data-search><svg class="i sm"><use href=#i-search /></svg><span id=miniQ></span><kbd class=shortcut-hint>Ctrl K</kbd></button>
+  <button class="iconbtn js-only" id=themeBtn aria-label="Toggle theme" data-ia="aria-label:theme.toggle"><svg class="i sun"><use href=#i-sun /></svg><svg class="i moon"><use href=#i-moon /></svg></button>
+  <button class="iconbtn js-only" id=setBtn aria-label=Settings data-ia="aria-label:settings.title" aria-haspopup=dialog data-set><svg class=i><use href=#i-gear /></svg></button>
   <a class=support href=https://www.patreon.com/communitydragon target=_blank rel=noopener data-i=navbar.supportUs>Support us</a>
 </div></header></div></div></div>
 
-<div popover id=gpop class="popv glass">
+<div popover id=gpop class="popover-menu glass">
   %games%<a href=/{g}/latest/ data-g={g}><img class=gi src=%img:badge-{g}% alt=""><span class=tx><span{#tr} data-i=games.{g}{/tr}>{name}</span><small data-i=games.live>Live</small></span></a>%/games%
 </div>
-<div popover id=ppop class="popv glass">
+<div popover id=ppop class="popover-menu glass">
   <a href=/ class=on><svg class=i><use href=#i-layers /></svg><span class=tx><span data-i=navbar.projectsMenu.raw.title>RAW</span><small data-i=navbar.projectsMenu.raw.description>All raw assets extracted from League of Legends LCU and game client</small></span></a>
   <a href=https://cdn.communitydragon.org><svg class=i><use href=#i-globe /></svg><span class=tx><span data-i=navbar.projectsMenu.cdn.title>CDN</span><small data-i=navbar.projectsMenu.cdn.description>A CDN that serves Riot's static data and assets from short, stable URLs</small></span></a>
   <a href=https://raw.communitydragon.org/binviewer/><svg class=i><use href=#i-braces /></svg><span class=tx><span data-i=navbar.projectsMenu.binViewer.title>.BIN Viewer</span><small data-i=navbar.projectsMenu.binViewer.description>A tool to find, view and read Riot's .bin files</small></span></a>
   <a href=https://github.com/communitydragon/cdtb><svg class=i><use href=#i-bin /></svg><span class=tx><span data-i=navbar.projectsMenu.cdtb.title>CDTB</span><small data-i=navbar.projectsMenu.cdtb.description>A toolbox to work with game files and export files from Riot Games</small></span></a>
   <a href=https://github.com/CommunityDragon/Data><svg class=i><use href=#i-hash /></svg><span class=tx><span data-i=navbar.projectsMenu.hashes.title>Hashes</span><small data-i=navbar.projectsMenu.hashes.description>A repository containing all known file hashes from Riot Games</small></span></a>
 </div>
-<div popover id=lpop class="popv glass">
+<div popover id=lpop class="popover-menu glass">
   <a href=https://github.com/communitydragon/docs/blob/master/assets.md><svg class=i><use href=#i-book /></svg><span class=tx><span data-i=navbar.linksMenu.docs.title>Docs</span><small data-i=navbar.linksMenu.docs.description>Documentation about Riot's game data and related tools</small></span></a>
   <a href=https://github.com/communitydragon><svg class=i><use href=#i-ext /></svg><span class=tx><span data-i=navbar.linksMenu.github.title>GitHub</span><small data-i=navbar.linksMenu.github.description>Our GitHub page with all our repos and tools</small></span></a>
   <a href=https://discord.gg/rZQwuek><svg class=i><use href=#i-link /></svg><span class=tx><span data-i=navbar.linksMenu.discord.title>Discord</span><small data-i=navbar.linksMenu.discord.description>Our Community's Discord group. Feel free to join for discussions and questions</small></span></a>
   <a href=https://github.com/communitydragon/awesome-league><svg class=i><use href=#i-layers /></svg><span class=tx><span data-i=navbar.linksMenu.awesomeList.title>Awesome List</span><small data-i=navbar.linksMenu.awesomeList.description>A list of things that work with the League of Legends APIs</small></span></a>
   <a href=https://www.patreon.com/communitydragon><svg class=i><use href=#i-heart /></svg><span class=tx><span data-i=navbar.linksMenu.patreon.title>Patreon</span><small data-i=navbar.linksMenu.patreon.description>Our Patreon in case you want to support us. Any help is appreciated</small></span></a>
 </div>
-<div popover id=patchpop class="popv glass">
-  <div class=lbl data-i=home.channels>Channels</div>
+<div popover id=patchpop class="popover-menu glass">
+  <div class=popover-menu__label data-i=home.channels>Channels</div>
   <a href=/lol/latest/ data-pc=latest><span class=dot></span><span class=tx>latest</span><span class=v data-ver=latest></span></a>
   <a href=/lol/pbe/ data-pc=pbe><span class="dot pbe"></span><span class=tx>pbe</span><span class=v data-ver=pbe></span></a>
   <div id=ppRecent></div>
@@ -98,12 +98,12 @@
 
 <div id=sc>
 <main id=main>
-<section class=hero id=hero><script>CD.hk()</script>
+<section class=hero id=hero><script>CD.setHeroClasses()</script>
   <div class=hero-bg><img id=heroImg alt="" fetchpriority=high><noscript><img src=%img:hero% alt=""></noscript></div>
   <div class="wrap hero-row">
     <div class=brand>
-      <img class=c src=%img:logo-h% width=70 height=63 alt=CommunityDragon loading=lazy><img class=w src=%img:logo-hw% width=70 height=63 alt=CommunityDragon>
-      <div><div id=heroH1 class=ht data-vbin="BIN viewer" data-vcdn=CDN data-vdocs=Docs data-vchampion=Champions data-vrunes=Runes data-vemblem="Ranked emblems" data-vtftplan="Team planner"%games% data-{g}={name}%/games%><span data-i=hero.headline>Hoarding data from<br>Riot Games since 2017</span></div><p id=heroP
+      <img class=logo-color src=%img:logo-h% width=70 height=63 alt=CommunityDragon loading=lazy><img class=logo-white src=%img:logo-hw% width=70 height=63 alt=CommunityDragon>
+      <div><div id=heroH1 class=brand__title data-vbin="BIN viewer" data-vcdn=CDN data-vdocs=Docs data-vchampion=Champions data-vrunes=Runes data-vemblem="Ranked emblems" data-vtftplan="Team planner"%games% data-{g}={name}%/games%><span data-i=hero.headline>Hoarding data from<br>Riot Games since 2017</span></div><p id=heroP
         data-vbin="Read League's .bin property files without installing anything."
         data-vcdn="Short, stable URLs for champion art, icons and data."
         data-vdocs="How RAW is organised, and how to link to it."
@@ -114,12 +114,12 @@
         data-hub="Every file from every patch of the Riot games we can read, unpacked, converted and linkable."%games%
         data-{g}={hero}%/games%></p></div>
     </div>
-    <button class="search lg jo" data-search><svg class=i style="width:18px;height:18px"><use href=#i-search /></svg><span id=heroQ></span><kbd class=kk>Ctrl K</kbd></button>
+    <button class="search lg js-only" data-search><svg class=i style="width:18px;height:18px"><use href=#i-search /></svg><span id=heroQ></span><kbd class=shortcut-hint>Ctrl K</kbd></button>
     <!-- a status page's notice (_404.html, _500.html) -->
     <slot name="hero"></slot>
   </div>
 </section>
-<script>CD.h()</script>
+<script>CD.fillHero()</script>
 
 <div id=page>
 <div class="wrap home-only">
@@ -128,29 +128,29 @@
   </nav>
   <!-- tile art and badges show (.ok) once loaded; .fd fades them in, only after a network fetch (a
        cached image has no transfer), so a repeat visit paints them at once -->
-  <script>CD.v();document.querySelectorAll(".gamerow img").forEach(i=>{const o=()=>{const r=performance.getEntriesByName(i.currentSrc)[0];i.classList.add("ok");if(r&&r.transferSize)i.classList.add("fd")};i.complete&&i.naturalWidth?o():i.addEventListener("load",o,{once:true})})</script>
+  <script>CD.fillVersions();document.querySelectorAll(".gamerow img").forEach(i=>{const o=()=>{const r=performance.getEntriesByName(i.currentSrc)[0];i.classList.add("ok");if(r&&r.transferSize)i.classList.add("fd")};i.complete&&i.naturalWidth?o():i.addEventListener("load",o,{once:true})})</script>
 </div>
-<div class="wrap land jo" id=land></div>
+<div class="wrap land js-only" id=land></div>
 <div class="wrap land">
   <div class=tools>
-    <a class=tool href="/lol/latest/game/data/characters/ahri/?bin=ahri.bin"><span class=ti><svg class=i><use href=#i-braces /></svg></span><span><b data-i=tools.bin>BIN viewer</b><span data-i=tools.binDesc>Read .bin property files and jump to the assets they use.</span></span></a>
-    <a class=tool href="/lol/latest/?view=cdn"><span class=ti><svg class=i><use href=#i-globe /></svg></span><span><b data-i=tools.cdn>CDN</b><span data-i=tools.cdnDesc>Short URLs for champion art, icons and data.</span></span></a>
-    <a class=tool href="/lol/latest/?view=docs"><span class=ti><svg class=i><use href=#i-book /></svg></span><span><b data-i=tools.docs>Docs</b><span data-i=tools.docsDesc>How folders, patches and hashed names work.</span></span></a>
-    <a class=tool href=https://github.com/CommunityDragon/Data><span class=ti><svg class=i><use href=#i-hash /></svg></span><span><b data-i=tools.hashes>Hashes</b><span data-i=tools.hashesDesc>Help name the files that are still hashes.</span></span></a>
+    <a class=tool href="/lol/latest/game/data/characters/ahri/?bin=ahri.bin"><span class=tool__icon><svg class=i><use href=#i-braces /></svg></span><span><b data-i=tools.bin>BIN viewer</b><span data-i=tools.binDesc>Read .bin property files and jump to the assets they use.</span></span></a>
+    <a class=tool href="/lol/latest/?view=cdn"><span class=tool__icon><svg class=i><use href=#i-globe /></svg></span><span><b data-i=tools.cdn>CDN</b><span data-i=tools.cdnDesc>Short URLs for champion art, icons and data.</span></span></a>
+    <a class=tool href="/lol/latest/?view=docs"><span class=tool__icon><svg class=i><use href=#i-book /></svg></span><span><b data-i=tools.docs>Docs</b><span data-i=tools.docsDesc>How folders, patches and hashed names work.</span></span></a>
+    <a class=tool href=https://github.com/CommunityDragon/Data><span class=tool__icon><svg class=i><use href=#i-hash /></svg></span><span><b data-i=tools.hashes>Hashes</b><span data-i=tools.hashesDesc>Help name the files that are still hashes.</span></span></a>
   </div>
-  <h2 class=fh id=files data-i=home.files>All folders</h2>
+  <h2 class=files-heading id=files data-i=home.files>All folders</h2>
 </div>
 
 <div class=wrap>
 <div class="layout no-details" id=layout>
 <aside id=side aria-label=Navigation data-ia="aria-label:side.label">
-  <div class=sh data-i=home.channels>Channels</div>
-  <a class=si href=/lol/latest/ data-ch=latest><span class=dot></span>latest<span class=v data-ver=latest></span></a>
-  <a class=si href=/lol/pbe/ data-ch=pbe><span class="dot pbe"></span>pbe<span class=v data-ver=pbe></span></a>
-  <a class=si href=/lol/ data-all><svg class=i><use href=#i-layers /></svg><span data-i=list.root>All patches</span></a>
+  <div class=side-list__heading data-i=home.channels>Channels</div>
+  <a class=side-list__item href=/lol/latest/ data-ch=latest><span class=dot></span>latest<span class=v data-ver=latest></span></a>
+  <a class=side-list__item href=/lol/pbe/ data-ch=pbe><span class="dot pbe"></span>pbe<span class=v data-ver=pbe></span></a>
+  <a class=side-list__item href=/lol/ data-all><svg class=i><use href=#i-layers /></svg><span data-i=list.root>All patches</span></a>
   <div id=sidex></div>
 </aside>
-<script>CD.v()</script>
+<script>CD.fillVersions()</script>
 <section id=center>
   <aside class=notice id=notice>
     <svg class=i><use href=#i-heart /></svg>
@@ -158,22 +158,22 @@
       <b data-i=notice.title>Notice</b>
       <p data-i=notice.text>Our current server has been running for a long time and is getting dated. We're noticing that the drives are dying. We're upgrading our server hardware, but this also increases our cost.</p>
       <p data-i=notice.text2>We've mainly been running CommunityDragon at our own expense. We'd appreciate some financial support for the upgrade.</p>
-      <div class=nacts><a class="btn primary" href=https://www.patreon.com/communitydragon target=_blank rel=noopener><svg class="i sm"><use href=#i-heart /></svg><span data-i=notice.cta>Support us on Patreon</span></a><button class="btn jo" id=noticeX data-i=notice.dismiss>Hide for two weeks</button></div>
+      <div class=notice__actions><a class="btn primary" href=https://www.patreon.com/communitydragon target=_blank rel=noopener><svg class="i sm"><use href=#i-heart /></svg><span data-i=notice.cta>Support us on Patreon</span></a><button class="btn js-only" id=noticeX data-i=notice.dismiss>Hide for two weeks</button></div>
     </div>
   </aside>
   <div class=pathbar>
     <nav class=crumbs id=crumbs aria-label=Path data-ia="aria-label:list.path"></nav>
-    <div class="acts jo"><button class=tbtn id=copyBtn><svg class="i sm"><use href=#i-link /></svg><span data-i=list.copy>Copy URL</span></button><a class=tbtn id=jsonA href=/json/lol/><svg class="i sm"><use href=#i-braces /></svg><span>JSON</span></a></div>
+    <div class="pathbar__actions js-only"><button class=toolbar-button id=copyBtn><svg class="i sm"><use href=#i-link /></svg><span data-i=list.copy>Copy URL</span></button><a class=toolbar-button id=jsonA href=/json/lol/><svg class="i sm"><use href=#i-braces /></svg><span>JSON</span></a></div>
   </div>
-  <script>CD.c()</script>
-  <section class=vwr id=vwroot></section>
-  <div class="toolbar jo">
-    <label class="filter lg"><svg class="i sm"><use href=#i-search /></svg><input id=filt type=search autocomplete=off spellcheck=false placeholder="Filter this folder" data-ia="placeholder:list.filter;aria-label:list.filter" aria-label="Filter this folder"><kbd class=fk>/</kbd></label>
+  <script>CD.fillCrumbs()</script>
+  <section class=view-root id=vwroot></section>
+  <div class="toolbar js-only">
+    <label class="filter lg"><svg class="i sm"><use href=#i-search /></svg><input id=filt type=search autocomplete=off spellcheck=false placeholder="Filter this folder" data-ia="placeholder:list.filter;aria-label:list.filter" aria-label="Filter this folder"><kbd class=filter__shortcut-hint>/</kbd></label>
     <span class="count num" id=cnt></span>
-    <div class=right><div class=seg2 role=group aria-label=View data-ia="aria-label:grid.view"><button data-view=list aria-label=List data-ia="aria-label:grid.list"><svg class="i sm" viewBox="0 0 24 24"><path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/></svg></button><button data-view=grid aria-label=Grid data-ia="aria-label:grid.grid"><svg class="i sm" viewBox="0 0 24 24"><rect x=3 y=3 width=7 height=7 rx=1 /><rect x=14 y=3 width=7 height=7 rx=1 /><rect x=14 y=14 width=7 height=7 rx=1 /><rect x=3 y=14 width=7 height=7 rx=1 /></svg></button></div><button class="iconbtn panelbtn" aria-label="Toggle details panel" data-ia="aria-label:grid.panel"><svg class=i viewBox="0 0 24 24"><rect x=3 y=3 width=18 height=18 rx=2 /><path d="M15 3v18"/></svg></button></div>
+    <div class=right><div class=segmented-control role=group aria-label=View data-ia="aria-label:grid.view"><button data-view=list aria-label=List data-ia="aria-label:grid.list"><svg class="i sm" viewBox="0 0 24 24"><path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/></svg></button><button data-view=grid aria-label=Grid data-ia="aria-label:grid.grid"><svg class="i sm" viewBox="0 0 24 24"><rect x=3 y=3 width=7 height=7 rx=1 /><rect x=14 y=3 width=7 height=7 rx=1 /><rect x=14 y=14 width=7 height=7 rx=1 /><rect x=3 y=14 width=7 height=7 rx=1 /></svg></button></div><button class="iconbtn panelbtn" aria-label="Toggle details panel" data-ia="aria-label:grid.panel"><svg class=i viewBox="0 0 24 24"><rect x=3 y=3 width=18 height=18 rx=2 /><path d="M15 3v18"/></svg></button></div>
   </div>
   <slot></slot>
-<script>CD.e()</script>
+<script>CD.enhanceListing()</script>
 <p class=empty id=empty hidden data-i=list.empty>Nothing in this folder matches.</p>
 </section>
 <aside id=details aria-label=Details data-ia="aria-label:details.details" hidden></aside>
@@ -182,30 +182,30 @@
 </div>
 </main>
 
-<footer class=site>
-  <div class="wrap fgrid">
-    <div class=fbrand>
-      <a href=/ class=flogo><img class=w src=%img:logo-white% width=28 height=28 alt="" loading=lazy><img class=c src=%img:logo-color% width=28 height=28 alt="" loading=lazy><b>CommunityDragon</b></a>
+<footer class=site-footer>
+  <div class="wrap site-footer__grid">
+    <div class=site-footer__brand>
+      <a href=/ class=site-footer__logo><img class=logo-white src=%img:logo-white% width=28 height=28 alt="" loading=lazy><img class=logo-color src=%img:logo-color% width=28 height=28 alt="" loading=lazy><b>CommunityDragon</b></a>
       <p data-i=footer.blurb>Files from Riot's games, unpacked and linkable since 2017. Built and kept running by volunteers.</p>
-      <div class=fbtns><a class=support href=https://www.patreon.com/communitydragon target=_blank rel=noopener data-i=navbar.supportUs>Support us</a><a class=btn href=https://discord.gg/rZQwuek data-i=hero.discord>Join the Discord</a></div>
+      <div class=site-footer__buttons><a class=support href=https://www.patreon.com/communitydragon target=_blank rel=noopener data-i=navbar.supportUs>Support us</a><a class=btn href=https://discord.gg/rZQwuek data-i=hero.discord>Join the Discord</a></div>
     </div>
-    <nav class="fcol fgames" aria-label=Games data-ia="aria-label:games.label"><b data-i=games.label>Games</b>
+    <nav class="site-footer__column fgames" aria-label=Games data-ia="aria-label:games.label"><b data-i=games.label>Games</b>
       %games%<a href=/{g}/latest/><img class=gi src=%img:badge-{g}% width=20 height=20 alt="" loading=lazy><span data-i=games.{g}>{name}</span></a>%/games%
     </nav>
-    <nav class=fcol aria-label=Tools data-ia="aria-label:footer.tools"><b data-i=footer.tools>Tools</b>
+    <nav class=site-footer__column aria-label=Tools data-ia="aria-label:footer.tools"><b data-i=footer.tools>Tools</b>
       <a href="/lol/latest/game/data/characters/ahri/?bin=ahri.bin" data-i=tools.bin>BIN viewer</a>
       <a href="/lol/latest/?view=cdn" data-i=tools.cdn>CDN</a>
       <a href="/lol/latest/?view=docs" data-i=tools.docs>Docs</a>
       <a href=https://github.com/CommunityDragon/Data data-i=tools.hashes>Hashes</a>
     </nav>
-    <nav class=fcol aria-label=Community data-ia="aria-label:footer.community"><b data-i=footer.community>Community</b>
+    <nav class=site-footer__column aria-label=Community data-ia="aria-label:footer.community"><b data-i=footer.community>Community</b>
       <a href=https://github.com/communitydragon>GitHub</a>
       <a href=https://discord.gg/rZQwuek>Discord</a>
       <a href=https://www.patreon.com/communitydragon>Patreon</a>
       <a href=https://blog.communitydragon.org data-i=navbar.linksMenu.blog.title>Blog</a>
     </nav>
   </div>
-  <div class="wrap flegal"><p data-i=footer.legal>CommunityDragon was created under Riot Games' <a href=https://www.riotgames.com/en/legal data-p=link data-i=footer.legalLink>"Legal Jibber Jabber"</a> policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p></div>
+  <div class="wrap site-footer__legal"><p data-i=footer.legal>CommunityDragon was created under Riot Games' <a href=https://www.riotgames.com/en/legal data-p=link data-i=footer.legalLink>"Legal Jibber Jabber"</a> policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p></div>
 </footer>
 </div>
 <div id=toast role=status aria-live=polite></div>

@@ -6,6 +6,6 @@ export const folder = location.pathname;
 
 /** the champion and skin ids in the hash, 0 for none */
 export const parseHash = () => {
-  const [c = "", s = ""] = location.hash.slice(1).split("/");
-  return { champion: +c || 0, skin: +s || 0 };
+  const [championId = "", skinId = ""] = location.hash.slice(1).split("/");
+  return { champion: +championId || 0, skin: +skinId || 0 };
 };

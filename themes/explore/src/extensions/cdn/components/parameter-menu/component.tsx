@@ -1,11 +1,13 @@
+// The parameter popover's content: the values a parameter can take.
 import type { FunctionComponent } from "preact";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 import { OPTIONS, type Param, type Values } from "../../state/endpoints";
 import { optionImage, optionLabel, optionsOf } from "../../state/values";
 
+/** ParameterMenu's props */
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the parameter the popover changes */
   param: Param;
   /** the values picked */
@@ -16,30 +18,30 @@ export interface Props {
 export const ParameterMenu: FunctionComponent<Props> = ({ t, param, values }) =>
   param === "patch" ? (
     <>
-      <div class="lbl">{t("p_patch")}</div>
-      {OPTIONS.patch.map((o) => (
+      <div class="popover-menu__label">{t("p_patch")}</div>
+      {OPTIONS.patch.map((option) => (
         <a
           // biome-ignore lint/a11y/useValidAnchor: a menu item in the popover's link style; the click sets the value
           href="#"
-          class={values.patch === o ? "on" : ""}
-          data-set={`patch=${o}`}
+          class={values.patch === option ? "on" : ""}
+          data-set={`patch=${option}`}
         >
           <span class="tx">
-            {o}
-            <small>{t(o === "latest" ? "latest" : "fixed")}</small>
+            {option}
+            <small>{t(option === "latest" ? "latest" : "fixed")}</small>
           </span>
         </a>
       ))}
     </>
   ) : (
     <>
-      <div class="lbl">{t(`p_${param}`)}</div>
+      <div class="popover-menu__label">{t(`p_${param}`)}</div>
       <div class="cdn-picker__options">
-        {optionsOf(values, param).map((o) => (
+        {optionsOf(values, param).map((option) => (
           // biome-ignore lint/a11y/useValidAnchor: as above
-          <a href="#" class={values[param] === o ? "on" : ""} data-set={`${param}=${o}`}>
-            <img loading="lazy" src={optionImage(values, param, o)} alt="" />
-            {optionLabel(param, o)}
+          <a href="#" class={values[param] === option ? "on" : ""} data-set={`${param}=${option}`}>
+            <img loading="lazy" src={optionImage(values, param, option)} alt="" />
+            {optionLabel(param, option)}
           </a>
         ))}
       </div>

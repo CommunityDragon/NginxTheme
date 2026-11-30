@@ -13,11 +13,13 @@
 // The digest is a few KB, so it lives in localStorage (cd.feed; the patch popover reads its patch
 // list). A cached copy renders at once; a stale one is refreshed in the background and re-rendered.
 import { MAIN, OTHER } from "virtual:cd-games-land";
-import { liveDir, type Vs } from "./game";
-import { home } from "./home-data";
-import { hists } from "./patch-history";
-import { cmp, dirs, type Entry, json, versions } from "./util";
+import { type GameFolders, liveDir } from "./game";
+import { fetchHomeData } from "./home-data";
+import { compareVersions, type Entry, fetchJson, listFolders, versionFolders } from "./listing";
+import { patchHistories } from "./patch-history";
 
+/** what the landing blocks show, cached in localStorage cd.feed (its field names are the stored
+ *  format) */
 export interface Digest {
   /** digest format; older ones (2: other games without their patch lists) are refetched */
   v: 3;
@@ -42,29 +44,31 @@ export interface Digest {
   /** other games: the export folder latest/ serves and when it was published */
   x: Partial<Record<string, [string, number]>>;
   /** other games: their patches and pbe/ */
-  y: Partial<Record<string, Hist>>;
+  y: Partial<Record<string, PatchHistory>>;
   /** home only (the feed and the next-patch estimates); a digest fetched elsewhere has none */
   hm?: HomeData;
 }
 
 /** a champion: id, name, square portrait path */
-export type Ch = [number, string, string];
+export type Champion = [number, string, string];
 /** the last export of a game: files, bytes, images written, how long it took, client build */
-export interface Ex {
+export interface ExportStats {
   f?: number;
   b?: number;
   i?: number;
   d?: string;
   n?: string;
 }
-/** a game's patches, newest first, each [patch, shipped at (its first folder's date), that folder] */
-export type Pt = [string, number, string];
-export interface Hist {
+/** a game's patches, newest first, each [patch, shipped at (its first folder's date), that
+ *  folder] */
+export type PatchEntry = [string, number, string];
+/** another game's patch list, as home and its landing read it */
+export interface PatchHistory {
   /** the patches a date can be trusted for */
-  h: Pt[];
+  h: PatchEntry[];
   /** patches exported after a newer one (a backfill): their folders carry the export's date, not
    *  when they shipped (TFT's 18.1.0 to 18.6.0, exported in November 2026) */
-  u: Pt[];
+  u: PatchEntry[];
   /** pbe/, while it serves a folder that is not live: [folder, changed at] */
   pb?: [string, number];
   /** export folders */
@@ -73,35 +77,43 @@ export interface Hist {
    *  earlier major versions, each folded into one row */
   s?: [number, number];
 }
+/** home's own part of the digest */
 export interface HomeData {
-  e: Partial<Record<string, Ex>>;
-  /** the main game's champions new on live (against the patch before) and new on pbe (against live) */
-  nl: Ch[];
-  np: Ch[];
+  /** every other game's last export */
+  e: Partial<Record<string, ExportStats>>;
+  /** the main game's champions new on live (against the patch before) and new on pbe (against
+   *  live) */
+  nl: Champion[];
+  np: Champion[];
 }
 
-export const KEY = "cd.feed";
-export const TTL = 30 * 6e4;
+/** the digest's localStorage key */
+export const STORAGE_KEY = "cd.feed";
+/** a cached digest older than this is refreshed (30 minutes) */
+export const MAX_AGE_MS = 30 * 6e4;
 
-const isPatch = (s: string) => /^\d+\.\d+$/.test(s);
-const meta = (c: string) =>
-  json<{ version?: string }>(`/${MAIN}/${c}/content-metadata.json`)
-    .then((j) => /^(\d+\.\d+)\.(\d+)(?:\+branch\.([^.+]+))?/.exec(j.version || "") || [])
+const isPatch = (name: string) => /^\d+\.\d+$/.test(name);
+const channelVersion = (channel: string) =>
+  fetchJson<{ version?: string }>(`/${MAIN}/${channel}/content-metadata.json`)
+    .then(
+      (metadata) => /^(\d+\.\d+)\.(\d+)(?:\+branch\.([^.+]+))?/.exec(metadata.version || "") || [],
+    )
     .catch(() => [] as string[]);
-const mt = (es: Entry[], n: string) =>
-  Date.parse(es.find((e) => e.name === n)?.mtime || "") || undefined;
-const all = (g: string): Promise<Vs> =>
-  dirs(`/json/${g}/`)
-    .then((es) => ({
-      p: versions(es),
-      lt: mt(es, "latest"),
-      pt: mt(es, "pbe"),
+const folderTime = (entries: Entry[], name: string) =>
+  Date.parse(entries.find((entry) => entry.name === name)?.mtime || "") || undefined;
+const gameFolders = (game: string): Promise<GameFolders> =>
+  listFolders(`/json/${game}/`)
+    .then((entries) => ({
+      p: versionFolders(entries),
+      lt: folderTime(entries, "latest"),
+      pt: folderTime(entries, "pbe"),
     }))
     .catch(() => ({ p: [] }));
-export function read(CD: CDGlobal): Digest | null {
+/** the cached digest, if it is in the current format */
+export function readDigest(CD: CDGlobal): Digest | null {
   try {
-    const g = JSON.parse(CD.get(KEY) || "null");
-    return g?.v === 3 && g.p?.length ? g : null;
+    const cached = JSON.parse(CD.getStored(STORAGE_KEY) || "null");
+    return cached?.v === 3 && cached.p?.length ? cached : null;
   } catch {
     return null;
   }
@@ -109,49 +121,54 @@ export function read(CD: CDGlobal): Digest | null {
 
 /** on home, `early` gets the digest without its home data as soon as the folder lists are in, so
  *  the feed can render while the champion lists and exports (the slow part) still load */
-export async function fetchDigest(onHome = false, early?: (g: Digest) => void): Promise<Digest> {
-  const [root, pbe, lm, pm, st, ...os] = await Promise.all([
-    dirs(`/json/${MAIN}/`),
-    dirs(`/json/${MAIN}/pbe/`).catch(() => [] as Entry[]),
-    meta("latest"),
-    meta("pbe"),
+export async function fetchDigest(
+  onHome = false,
+  early?: (digest: Digest) => void,
+): Promise<Digest> {
+  const [root, pbe, liveVersion, pbeVersion, status, ...others] = await Promise.all([
+    listFolders(`/json/${MAIN}/`),
+    listFolders(`/json/${MAIN}/pbe/`).catch(() => [] as Entry[]),
+    channelVersion("latest"),
+    channelVersion("pbe"),
     fetch(`/${MAIN}/status.live.txt`)
-      .then((r) => (r.ok ? r.text() : ""))
+      .then((response) => (response.ok ? response.text() : ""))
       .catch(() => ""),
-    ...OTHER.map(all),
+    ...OTHER.map(gameFolders),
   ]);
-  const p = root
-    .filter((e) => isPatch(e.name))
-    .map((e) => [e.name, Date.parse(e.mtime)] as [string, number])
-    .sort((a, b) => cmp(b[0], a[0]));
-  const lt = Date.parse(root.find((e) => e.name === "latest")?.mtime || "");
-  const pt = Math.max(0, ...pbe.map((e) => Date.parse(e.mtime) || 0));
-  const c = Date.parse(st.split(/\s/)[0]);
-  const vs: Record<string, Vs> = {};
-  const x: Digest["x"] = {};
-  OTHER.forEach((k, i) => {
-    vs[k] = os[i];
-    x[k] = liveDir(os[i]);
+  const patches = root
+    .filter((entry) => isPatch(entry.name))
+    .map((entry) => [entry.name, Date.parse(entry.mtime)] as [string, number])
+    .sort((a, b) => compareVersions(b[0], a[0]));
+  const liveChanged = Date.parse(root.find((entry) => entry.name === "latest")?.mtime || "");
+  const pbeChanged = Math.max(0, ...pbe.map((entry) => Date.parse(entry.mtime) || 0));
+  const checkedAt = Date.parse(status.split(/\s/)[0]);
+  const folders: Record<string, GameFolders> = {};
+  const liveFolders: Digest["x"] = {};
+  OTHER.forEach((game, i) => {
+    folders[game] = others[i];
+    liveFolders[game] = liveDir(others[i]);
   });
-  const g: Digest = {
+  const digest: Digest = {
     v: 3,
     at: Date.now(),
-    p,
-    f: root.map((e) => e.name).filter((n) => !isPatch(n) && n !== "latest" && n !== "pbe"),
-    lt: Math.max(lt || 0, p[0]?.[1] || 0) || undefined,
-    lv: lm[1],
-    lb: lm[2],
-    lr: lm[3],
-    pt: pt || undefined,
-    pv: pm[1],
-    pb: pm[2],
-    pr: pm[3],
-    c: c || undefined,
-    x,
-    y: hists(vs, x),
+    p: patches,
+    f: root
+      .map((entry) => entry.name)
+      .filter((name) => !isPatch(name) && name !== "latest" && name !== "pbe"),
+    lt: Math.max(liveChanged || 0, patches[0]?.[1] || 0) || undefined,
+    lv: liveVersion[1],
+    lb: liveVersion[2],
+    lr: liveVersion[3],
+    pt: pbeChanged || undefined,
+    pv: pbeVersion[1],
+    pb: pbeVersion[2],
+    pr: pbeVersion[3],
+    c: checkedAt || undefined,
+    x: liveFolders,
+    y: patchHistories(folders, liveFolders),
   };
-  if (!onHome) return g;
-  early?.(g);
-  const [hm, lx, y] = await home(p, vs);
-  return { ...g, x: lx, y, hm };
+  if (!onHome) return digest;
+  early?.(digest);
+  const [homeData, settledLive, histories] = await fetchHomeData(patches, folders);
+  return { ...digest, x: settledLive, y: histories, hm: homeData };
 }

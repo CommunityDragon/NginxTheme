@@ -1,11 +1,13 @@
+// The side list: the endpoints by group, then the docs link.
 import type { FunctionComponent, JSX } from "preact";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 import { ENDPOINTS } from "../../state/endpoints";
 import { EndpointThumb } from "../endpoint-thumb";
 
+/** SideList's props */
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the endpoint shown */
   current: string;
   /** an endpoint's image for the values picked */
@@ -16,32 +18,32 @@ export interface Props {
 export const SideList: FunctionComponent<Props> = ({ t, current, image }) => {
   const items: JSX.Element[] = [];
   let group = "";
-  for (const [k, e] of Object.entries(ENDPOINTS)) {
-    if (e[0] !== group) {
-      group = e[0];
-      items.push(<div class="sh">{t(group)}</div>);
+  for (const [endpoint, spec] of Object.entries(ENDPOINTS)) {
+    if (spec[0] !== group) {
+      group = spec[0];
+      items.push(<div class="side-list__heading">{t(group)}</div>);
     }
-    const on = k === current;
+    const isCurrent = endpoint === current;
     items.push(
       <button
         type="button"
-        class={on ? "si on" : "si"}
-        data-ep={k}
-        aria-current={on ? "true" : undefined}
+        class={isCurrent ? "side-list__item on" : "side-list__item"}
+        data-ep={endpoint}
+        aria-current={isCurrent ? "true" : undefined}
       >
-        <EndpointThumb src={image(k)} icon={e[2] === "JSON" ? "json" : undefined} />
-        <span class="t">{t(k)}</span>
-        <span class="k">{e[2]}</span>
+        <EndpointThumb src={image(endpoint)} icon={spec[2] === "JSON" ? "json" : undefined} />
+        <span class="side-list__text">{t(endpoint)}</span>
+        <span class="side-list__kind">{spec[2]}</span>
       </button>,
     );
   }
   return (
     <>
       {items}
-      <div class="sh">{t("reference")}</div>
-      <a class="si" href="?view=docs">
+      <div class="side-list__heading">{t("reference")}</div>
+      <a class="side-list__item" href="?view=docs">
         <EndpointThumb icon="book" />
-        <span class="t">{t("docs")}</span>
+        <span class="side-list__text">{t("docs")}</span>
       </a>
     </>
   );

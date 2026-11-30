@@ -61,7 +61,7 @@ a {
 [hidden] {
   display: none !important;
 }
-html:not(.js) .jo {
+html:not(.js) .js-only {
   display: none !important;
 }
 .i {
@@ -140,10 +140,10 @@ kbd {
   background: var(--fg);
   color: var(--bg);
 }
-.fo {
+.folder-icon {
   color: var(--accent);
 }
-.fo path {
+.folder-icon path {
   fill: var(--accent-soft);
 }
 .dot {

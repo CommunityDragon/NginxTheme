@@ -4,24 +4,26 @@ import type { ComponentChildren, FunctionComponent } from "preact";
 import type { PaletteState } from "../../state/use-palette";
 import { ResultRow } from "../result-row";
 
+/** ResultList's props */
 export interface Props {
   /** the palette's state and handlers (../../state/use-palette.ts) */
   palette: PaletteState;
 }
 
+/** the listbox (with the field empty, recents in two groups) */
 export const ResultList: FunctionComponent<Props> = ({ palette }) => {
-  const { tr, rows, empty } = palette;
+  const { tr: translate, rows, empty } = palette;
   const options = rows.map((row, index) => (
     <ResultRow key={row.key} palette={palette} row={row} index={index} />
   ));
   // recents: two labelled groups of options inside the listbox
-  const group = (id: string, label: string, kids: ComponentChildren[]) =>
-    kids.length ? (
+  const group = (id: string, label: string, children: ComponentChildren[]) =>
+    children.length ? (
       <div role="group" key={id} aria-labelledby={id}>
         <div class="search-results__heading" id={id} role="presentation">
-          {tr(label)}
+          {translate(label)}
         </div>
-        {kids}
+        {children}
       </div>
     ) : null;
   return (
@@ -29,29 +31,29 @@ export const ResultList: FunctionComponent<Props> = ({ palette }) => {
       {/* the folder is not in the list at all (it is complete, or already past it): whole patch */}
       {palette.noFolder ? (
         <div class="search-results__heading search-results__heading--notice" key="nf">
-          {tr("palette.noFolder")}
+          {translate("palette.noFolder")}
         </div>
       ) : null}
       {palette.near ? (
         <div class="search-results__heading search-results__heading--notice" key="nr">
-          {tr("palette.near", { q: palette.eq })}
+          {translate("palette.near", { q: palette.searchedText })}
         </div>
       ) : null}
-      <div id="cds-list" key="l" role="listbox" aria-label={tr("palette.label")}>
+      <div id="cds-list" key="l" role="listbox" aria-label={translate("palette.label")}>
         {empty
           ? [
-              group("cds-hq", "palette.recent", options.slice(0, palette.nRecentQ)),
-              group("cds-hf", "palette.opened", options.slice(palette.nRecentQ)),
+              group("cds-hq", "palette.recent", options.slice(0, palette.recentSearchCount)),
+              group("cds-hf", "palette.opened", options.slice(palette.recentSearchCount)),
             ]
           : options}
       </div>
-      {palette.canMore ? (
+      {palette.canShowMore ? (
         <button class="search-results__more" type="button" key="more" onClick={palette.more}>
-          {tr("palette.more")}
+          {translate("palette.more")}
         </button>
       ) : empty ? (
         <button class="search-results__more" type="button" key="clr" onClick={palette.clear}>
-          {tr("palette.clear")}
+          {translate("palette.clear")}
         </button>
       ) : null}
     </>

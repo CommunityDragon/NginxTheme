@@ -1,198 +1,250 @@
 // Scanning a query's candidate blocks: per-file name tiers, the full match test and the ranking
 // keys, plus snapshots and the final result. search() in ./query.ts drives it in slices.
 import type { Scope } from "./query-dirs.ts";
-import { globOk, hits } from "./query-hits.ts";
-import { endsOk } from "./scan-blocks.ts";
+import { globsMatch, hits } from "./query-hits.ts";
+import { endsWithAll } from "./scan-blocks.ts";
 import type { Index } from "./search-index.ts";
-import { NONE } from "./signature.ts";
-import { bnd } from "./text.ts";
-import { SH, type Top } from "./top.ts";
-import type { Glob, Result, Snap, Term, U32 } from "./types.ts";
+import { NO_TIER } from "./signature.ts";
+import { isWordBoundary } from "./text.ts";
+import { ID_SPAN, type Top } from "./top.ts";
+import type { Glob, Result, Snap, Term, U32Array } from "./types.ts";
 
+/** The block scan of one query, as closures (V8 optimizes those, not a generator's body). */
 export interface Scanner {
   /** candidate blocks */
-  nc: number;
+  candidateCount: number;
   /** scan candidate j; score: also rank its hits (else only count them) */
   scan: (j: number, score: boolean) => void;
+  /** lower bound on any ranking key in candidate j */
   bound: (j: number) => number;
-  kth: () => number;
+  /** the K-th best key so far (see Top.kthKey()) */
+  kthKey: () => number;
+  /** a snapshot of the current top hits; settled: they are final */
   snap: (settled: boolean) => Snap;
+  /** the final result, also kept in index.lastQuery */
   end: () => Result;
 }
 
-/** what prepare() in ./query.ts worked out for the scan */
+/** What prepare() in ./query.ts worked out for the scan. */
 export interface ScanInput {
-  t: Term[];
+  terms: Term[];
   globs: Glob[];
-  /** query key and scope, kept in ix.last with the result */
+  /** query key and scope, kept in index.last with the result */
   key: string;
   scopeDir: number;
   scope: Scope;
-  /** per block: terms whose name signature passed (+ bit 31: all files match via folders) */
-  nmk: U32;
+  /** per block: bit i = term i's name signature passed; bit 31 = all files match via folders */
+  nameMasks: U32Array;
   /** candidate blocks, best bound first, and their bounds */
-  cand: U32;
-  cv: U32;
-  nc: number;
+  candidates: U32Array;
+  bounds: U32Array;
+  candidateCount: number;
   /** blocks with a hit, for narrowing the next query */
-  hitBlocks: U32;
+  hitBlocks: U32Array;
   top: Top;
   /** folder hits already in top */
   dirs: number;
 }
 
-export function scanner(ix: Index, input: ScanInput): Scanner {
-  const { t, globs, key, scopeDir, nmk, cand, cv, nc, hitBlocks, top, dirs } = input;
-  const { f0, f1, inScope } = input.scope;
-  const T = t.length;
-  const n = ix.n;
-  const B = ix.B;
-  const bs = ix.p.bs;
-  const dm = ix.dm;
-  const dc = ix.dc;
-  const nameOff = ix.nameOff;
-  const fileDir = ix.fileDir;
-  const depth = ix.dirDepth;
-  const nt = new Uint8Array(B * T);
-  const np = new Uint8Array(B);
-  const PF = ix.PF;
+/** Build the Scanner for prepare()'s candidates. */
+export function scanner(index: Index, input: ScanInput): Scanner {
+  const {
+    terms,
+    globs,
+    key,
+    scopeDir,
+    nameMasks,
+    candidates,
+    bounds,
+    candidateCount,
+    hitBlocks,
+    top,
+    dirs,
+  } = input;
+  const { firstFile: scopeFirst, endFile: scopeEnd, inScope } = input.scope;
+  const termCount = terms.length;
+  const fileCount = index.fileCount;
+  const blockSize = index.blockSize;
+  const blockShift = index.params.bs;
+  const dirMatches = index.dirMatches;
+  const headDirBits = index.headDirMatches;
+  const nameOffsets = index.nameOffsets;
+  const fileDir = index.fileDir;
+  const dirDepth = index.dirDepth;
+  // per file of the block being scanned: each term's best tier in the name (NO_TIER = none),
+  // and where the first ranked term matched (63 = no ranked name match; capped at 62)
+  const nameTiers = new Uint8Array(blockSize * termCount);
+  const matchPositions = new Uint8Array(blockSize);
+  const pieceFiles = index.filesPerPiece;
   // end-anchored glob parts without "/" ("*.ogg"): the name itself must end with them
-  const gEnd = globs
-    .filter((g) => g.a1 && !g.parts[g.parts.length - 1].includes("/"))
-    .map((g) => g.parts[g.parts.length - 1]);
+  const nameEndings = globs
+    .filter((glob) => glob.anchoredEnd && !glob.parts[glob.parts.length - 1].includes("/"))
+    .map((glob) => glob.parts[glob.parts.length - 1]);
   let total = 0;
-  let pk = -1;
-  let pc = "";
-  let pBase = 0;
-  const scan = (j: number, score: boolean) => {
-    const b = cand[j];
-    const w = b >> 5;
-    const bm = 1 << (b & 31);
-    const nameMask = nmk[b] & 0x7fffffff;
-    let fa = b << bs;
-    let fe = fa + B;
-    if (fa < f0) fa = f0;
-    if (fe > f1) fe = f1;
-    const bulk = nmk[b] >>> 31 && !globs.length && !inScope;
+  let loadedPiece = -1;
+  let pieceText = "";
+  let pieceBase = 0;
+  const scan = (candidate: number, score: boolean) => {
+    const block = candidates[candidate];
+    const word = block >> 5;
+    const blockBit = 1 << (block & 31);
+    const nameMask = nameMasks[block] & 0x7fffffff;
+    let firstFile = block << blockShift;
+    let endFile = firstFile + blockSize;
+    if (firstFile < scopeFirst) firstFile = scopeFirst;
+    if (endFile > scopeEnd) endFile = scopeEnd;
+    const bulk = nameMasks[block] >>> 31 && !globs.length && !inScope;
     if (bulk) {
       // every file matches only through its folders
-      total += fe - fa;
-      hitBlocks[w] |= bm;
+      total += endFile - firstFile;
+      hitBlocks[word] |= blockBit;
       if (!score) return;
     }
     // per-file name tiers for terms whose signature passed
-    nt.fill(NONE, 0, (fe - fa) * T);
-    np.fill(63);
-    const k0 = (fa / PF) | 0;
-    if (k0 !== pk) {
-      pk = k0;
-      [pc, , pBase] = ix.piece(k0);
+    nameTiers.fill(NO_TIER, 0, (endFile - firstFile) * termCount);
+    matchPositions.fill(63);
+    const pieceId = (firstFile / pieceFiles) | 0;
+    if (pieceId !== loadedPiece) {
+      loadedPiece = pieceId;
+      [pieceText, , pieceBase] = index.piece(pieceId);
     }
-    let blk = "";
-    let bo = 0;
-    if (nameMask || gEnd.length) {
-      bo = nameOff[fa] - pBase;
-      blk = pc.slice(bo, nameOff[fe] - pBase);
+    let blockNames = "";
+    let blockOffset = 0;
+    if (nameMask || nameEndings.length) {
+      blockOffset = nameOffsets[firstFile] - pieceBase;
+      blockNames = pieceText.slice(blockOffset, nameOffsets[endFile] - pieceBase);
     }
-    for (let i = 0; i < T; i++) {
+    for (let i = 0; i < termCount; i++) {
       if (!(nameMask & (1 << i))) continue;
-      const ti = t[i];
-      if (ti.head) {
-        if (!ti.tail) continue;
-        for (let f = fa; f < fe; f++) {
-          if (!(dc[fileDir[f]] & (1 << i))) continue;
-          const s = nameOff[f] - pBase - bo;
-          if (blk.startsWith(ti.tail, s)) {
-            const nl = nameOff[f + 1] - nameOff[f] - 1;
-            nt[(f - fa) * T + i] = ti.tail.length === nl || blk[s + ti.tail.length] === "." ? 0 : 1;
-            if (ti.rank && np[f - fa] === 63) np[f - fa] = 0;
+      const term = terms[i];
+      if (term.head) {
+        if (!term.tail) continue;
+        for (let file = firstFile; file < endFile; file++) {
+          if (!(headDirBits[fileDir[file]] & (1 << i))) continue;
+          const nameStart = nameOffsets[file] - pieceBase - blockOffset;
+          if (blockNames.startsWith(term.tail, nameStart)) {
+            const nameLength = nameOffsets[file + 1] - nameOffsets[file] - 1;
+            nameTiers[(file - firstFile) * termCount + i] =
+              term.tail.length === nameLength || blockNames[nameStart + term.tail.length] === "."
+                ? 0
+                : 1;
+            if (term.rank && matchPositions[file - firstFile] === 63)
+              matchPositions[file - firstFile] = 0;
           }
         }
         continue;
       }
-      const s = ti.s;
-      const sep = bnd(s.charCodeAt(0));
-      let f = fa;
-      for (let x = blk.indexOf(s); x >= 0; x = blk.indexOf(s, x + 1)) {
-        while (nameOff[f + 1] - pBase - bo <= x) f++;
-        const st = nameOff[f] - pBase - bo;
-        const pos = x - st;
-        const nl = nameOff[f + 1] - nameOff[f] - 1;
+      const termText = term.text;
+      const startsWithSeparator = isWordBoundary(termText.charCodeAt(0));
+      let file = firstFile;
+      for (
+        let found = blockNames.indexOf(termText);
+        found >= 0;
+        found = blockNames.indexOf(termText, found + 1)
+      ) {
+        while (nameOffsets[file + 1] - pieceBase - blockOffset <= found) file++;
+        const nameStart = nameOffsets[file] - pieceBase - blockOffset;
+        const position = found - nameStart;
+        const nameLength = nameOffsets[file + 1] - nameOffsets[file] - 1;
         const tier =
-          pos === 0
-            ? s.length === nl || blk.charCodeAt(x + s.length) === 46
+          position === 0
+            ? termText.length === nameLength ||
+              blockNames.charCodeAt(found + termText.length) === 46
               ? 0
               : 1
-            : sep || bnd(blk.charCodeAt(x - 1))
+            : startsWithSeparator || isWordBoundary(blockNames.charCodeAt(found - 1))
               ? 2
               : 3;
-        const o = (f - fa) * T + i;
-        if (tier < nt[o]) nt[o] = tier;
-        if (ti.rank && np[f - fa] === 63) np[f - fa] = Math.min(pos, 62);
-        x = nameOff[f + 1] - pBase - bo - 1; // first hit per name is enough
+        const slot = (file - firstFile) * termCount + i;
+        if (tier < nameTiers[slot]) nameTiers[slot] = tier;
+        if (term.rank && matchPositions[file - firstFile] === 63)
+          matchPositions[file - firstFile] = Math.min(position, 62);
+        found = nameOffsets[file + 1] - pieceBase - blockOffset - 1; // first hit per name is enough
       }
     }
     let hit = false;
-    for (let f = fa; f < fe; f++) {
-      const d = fileDir[f];
-      if (inScope && !inScope[d]) continue;
-      const m = dm[d];
-      const o = (f - fa) * T;
+    for (let file = firstFile; file < endFile; file++) {
+      const dir = fileDir[file];
+      if (inScope && !inScope[dir]) continue;
+      const dirTerms = dirMatches[dir];
+      const row = (file - firstFile) * termCount;
       let tier = 0;
-      let good = true;
-      for (let i = 0; i < T; i++) {
-        const v = nt[o + i];
-        if (v !== NONE) tier += t[i].rank ? v : 0;
-        else if (m & (1 << i)) tier += t[i].rank ? 4 : 0;
+      let matchesAll = true;
+      for (let i = 0; i < termCount; i++) {
+        const nameTier = nameTiers[row + i];
+        if (nameTier !== NO_TIER) tier += terms[i].rank ? nameTier : 0;
+        else if (dirTerms & (1 << i)) tier += terms[i].rank ? 4 : 0;
         else {
-          good = false;
+          matchesAll = false;
           break;
         }
       }
-      if (!good) continue;
+      if (!matchesAll) continue;
       if (
-        gEnd.length &&
-        !endsOk(blk, gEnd, nameOff[f] - pBase - bo, nameOff[f + 1] - pBase - bo - 1)
+        nameEndings.length &&
+        !endsWithAll(
+          blockNames,
+          nameEndings,
+          nameOffsets[file] - pieceBase - blockOffset,
+          nameOffsets[file + 1] - pieceBase - blockOffset - 1,
+        )
       )
         continue;
-      if (globs.length && !globOk(ix, globs, f, d)) continue;
+      if (globs.length && !globsMatch(index, globs, file, dir)) continue;
       hit = true;
       if (!bulk) total++;
       if (!score) continue;
-      const nl = Math.min(nameOff[f + 1] - nameOff[f] - 1, 255);
-      top.put((((tier * 32 + Math.min(depth[d], 31)) * 256 + nl) * 64 + np[f - fa]) * 2 * SH + f);
+      const nameLength = Math.min(nameOffsets[file + 1] - nameOffsets[file] - 1, 255);
+      // key = ((((tier * 32 + depth) * 256 + nameLength) * 64 + position) * 2 + 0) * ID_SPAN
+      // + file: depth 5 bits, length 8, position 6, then the folder bit (0: a file)
+      top.put(
+        (((tier * 32 + Math.min(dirDepth[dir], 31)) * 256 + nameLength) * 64 +
+          matchPositions[file - firstFile]) *
+          2 *
+          ID_SPAN +
+          file,
+      );
     }
-    if (hit) hitBlocks[w] |= bm;
+    if (hit) hitBlocks[word] |= blockBit;
   };
   const snap = (settled: boolean): Snap => {
-    const fn: Snap = () => ({
-      items: hits(ix, top.keys, top.kn, t),
+    const snapshot: Snap = () => ({
+      items: hits(index, top.keys, top.count, terms),
       total: total + dirs,
       dirs,
-      done: ix.done,
+      done: index.done,
       partial: true,
       settled,
     });
-    fn.now = settled;
-    return fn;
+    snapshot.now = settled;
+    return snapshot;
   };
   return {
-    nc,
+    candidateCount,
     scan,
-    // lower bound on any key in candidate j: its (tier, depth, length), position 0 or 63,
-    // and its first file id (ties on everything else go to the lower id)
-    bound: (j) => ((cv[j] >>> 1) * 64 + (cv[j] & 1) * 63) * 2 * SH + cand[j] * B,
-    kth: () => top.kth(),
+    // lower bound on any key in candidate j: its bound packs (tier, depth, length) in the
+    // high 20 bits and, in bit 0, "no ranked name match" (then the position is 63, else 0 at
+    // best); then the block's first file id (ties on everything else go to the lower id)
+    bound: (candidate) =>
+      ((bounds[candidate] >>> 1) * 64 + (bounds[candidate] & 1) * 63) * 2 * ID_SPAN +
+      candidates[candidate] * blockSize,
+    kthKey: () => top.kthKey(),
     snap,
     end: () => {
-      const res: Result = {
-        items: hits(ix, top.keys, top.kn, t),
+      const result: Result = {
+        items: hits(index, top.keys, top.count, terms),
         total: total + dirs,
         dirs,
-        done: ix.done,
+        done: index.done,
       };
-      ix.last = { key, scope: scopeDir, n, blocks: hitBlocks, res };
-      return res;
+      index.lastQuery = {
+        key,
+        scope: scopeDir,
+        fileCount,
+        blocks: hitBlocks,
+        result,
+      };
+      return result;
     },
   };
 }

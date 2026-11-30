@@ -39,10 +39,10 @@
 }
 .nav-menu.is-instant,
 .nav-menu.is-instant .nav-menu__popup,
-.nav-menu.is-instant .popv {
+.nav-menu.is-instant .popover-menu {
   transition: none !important;
 }
-.nav-menu__popup .popv {
+.nav-menu__popup .popover-menu {
   position: absolute;
   top: 0;
   left: 0;
@@ -55,12 +55,12 @@
     opacity 0.35s var(--nav-menu-ease),
     transform 0.35s var(--nav-menu-ease);
 }
-.nav-menu__popup .popv.is-entering,
-.nav-menu__popup .popv.is-leaving {
+.nav-menu__popup .popover-menu.is-entering,
+.nav-menu__popup .popover-menu.is-leaving {
   opacity: 0;
   transform: translateX(var(--nav-menu-slide));
 }
-.nav-menu__popup .popv.is-leaving {
+.nav-menu__popup .popover-menu.is-leaving {
   pointer-events: none;
 }
 /* panel layout after shadcn's navbar: no heading, Projects/Links 400px, two columns of 500px from md,
@@ -73,7 +73,7 @@
   width: 400px;
 }
 /* descriptions: three lines, enough for the longest translations (de, fr, es, nl) */
-.nav-menu__popup .popv small {
+.nav-menu__popup .popover-menu small {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -100,7 +100,7 @@
   background: rgba(255, 255, 255, 0.14);
   opacity: 1;
 }
-#nav.solid [aria-expanded="true"] {
+#nav.is-solid [aria-expanded="true"] {
   background: var(--surface);
 }
 #nav [aria-expanded] > .i:last-child {
@@ -111,22 +111,22 @@
 }
 /* phones (after raw): the menu button opens one full-screen sheet under the nav (#mm); its bars
    fold into an X while it is open. The bar itself is laid out by main.css (mobile:chrome) from the
-   first paint, so nothing moves when this loads. While open, core keeps the nav blurred (.blur): the
+   first paint, so nothing moves when this loads. While open, core keeps the nav blurred (.is-blurred): the
    sheet's rows pass under it like a scrolled page. */
 @media (max-width: 860px) {
-  #projBtn .mb path {
+  #projBtn .site-nav__burger-icon path {
     transform-origin: 12px 12px;
     transition:
       transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.2s;
   }
-  .mo #projBtn .mb path:nth-child(1) {
+  .is-phone-menu-open #projBtn .site-nav__burger-icon path:nth-child(1) {
     transform: rotate(45deg) translateY(6px);
   }
-  .mo #projBtn .mb path:nth-child(2) {
+  .is-phone-menu-open #projBtn .site-nav__burger-icon path:nth-child(2) {
     opacity: 0;
   }
-  .mo #projBtn .mb path:nth-child(3) {
+  .is-phone-menu-open #projBtn .site-nav__burger-icon path:nth-child(3) {
     transform: rotate(-45deg) translateY(-6px);
   }
   /* Support us is in the sheet: the pill fades out in place, so the X does not move */
@@ -135,14 +135,14 @@
       opacity 0.2s,
       visibility 0s;
   }
-  .mo #nav .support {
+  .is-phone-menu-open #nav .support {
     opacity: 0;
     visibility: hidden;
     transition:
       opacity 0.2s,
       visibility 0s 0.2s;
   }
-  html.mo {
+  html.is-phone-menu-open {
     overflow: hidden;
   }
   #mm {
@@ -160,11 +160,11 @@
   #mm[hidden] {
     display: none;
   }
-  .mo #mm {
+  .is-phone-menu-open #mm {
     opacity: 1;
   }
   /* a hand-off (search, settings) closes it at once, under what opens next */
-  .mmq :is(#mm, #projBtn .mb path, #nav .support) {
+  .is-phone-menu-closing-quickly :is(#mm, #projBtn .site-nav__burger-icon path, #nav .support) {
     transition: none !important;
   }
   .phone-menu__inner {
@@ -174,22 +174,22 @@
     min-height: 100%;
     padding: 72px 14px calc(14px + env(safe-area-inset-bottom));
   }
-  .mo .phone-menu__inner > * {
+  .is-phone-menu-open .phone-menu__inner > * {
     animation: phone-menu-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
-  .mo .phone-menu__inner > :nth-child(2) {
+  .is-phone-menu-open .phone-menu__inner > :nth-child(2) {
     animation-delay: 0.03s;
   }
-  .mo .phone-menu__inner > :nth-child(3) {
+  .is-phone-menu-open .phone-menu__inner > :nth-child(3) {
     animation-delay: 0.06s;
   }
-  .mo .phone-menu__inner > :nth-child(4) {
+  .is-phone-menu-open .phone-menu__inner > :nth-child(4) {
     animation-delay: 0.09s;
   }
-  .mo .phone-menu__inner > :nth-child(5) {
+  .is-phone-menu-open .phone-menu__inner > :nth-child(5) {
     animation-delay: 0.12s;
   }
-  .mo .phone-menu__inner > :nth-child(n + 6) {
+  .is-phone-menu-open .phone-menu__inner > :nth-child(n + 6) {
     animation-delay: 0.15s;
   }
   #mm h3 {
@@ -244,7 +244,7 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  .phone-menu__search .scope {
+  .phone-menu__search .search-scope-label {
     color: var(--fg);
     font-weight: 600;
   }
@@ -273,8 +273,8 @@
   }
   /* the games count only those shown: one the user turned off is display:none (main.css) */
   .mgm
-    > :nth-last-child(1 of :not(.x-__game__ [href^="/__game__/"])):nth-child(
-      odd of :not(.x-__game__ [href^="/__game__/"])
+    > :nth-last-child(1 of :not(.is-extension-off-__game__ [href^="/__game__/"])):nth-child(
+      odd of :not(.is-extension-off-__game__ [href^="/__game__/"])
     ) {
     grid-column: 1 / -1;
   }
@@ -416,7 +416,7 @@
 /* iPhone Safari 26 (html.edge): the page keeps its native scroll (html overflow stays visible).
    #mm is mounted inside #nx (main.css), above its curtain and under the bar. */
 @media (max-width: 47.99rem) {
-  html.edge.mo {
+  html.edge.is-phone-menu-open {
     overflow: visible;
   }
   html.edge #mm {
@@ -439,11 +439,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #mm,
-  #projBtn .mb path,
+  #projBtn .site-nav__burger-icon path,
   #nav .support {
     transition: none;
   }
-  .mo .phone-menu__inner > * {
+  .is-phone-menu-open .phone-menu__inner > * {
     animation: none;
   }
 }

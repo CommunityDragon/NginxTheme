@@ -4,6 +4,7 @@ import type { FunctionComponent } from "preact";
 import type { PaletteState } from "../../state/use-palette";
 import { useScopeFit } from "../../state/use-scope-fit";
 
+/** ScopeBar's props */
 export interface Props {
   /** the palette's state and handlers (../../state/use-palette.ts) */
   palette: PaletteState;
@@ -11,11 +12,12 @@ export interface Props {
   patch: string;
 }
 
+/** the patch, and in a folder the folder-or-patch choice */
 export const ScopeBar: FunctionComponent<Props> = ({ palette, patch }) => {
-  const { tr, prefix, sc } = palette;
+  const { tr: translate, prefix, searchedFolder } = palette;
   const { pathRef, pathLabel, patchHidden } = useScopeFit(palette, patch);
   return (
-    <div class="search-scope" role="group" aria-label={tr("search.in", { scope: patch })}>
+    <div class="search-scope" role="group" aria-label={translate("search.in", { scope: patch })}>
       <span
         class={prefix && patchHidden ? "search-scope__patch is-hidden" : "search-scope__patch"}
         aria-hidden="true"
@@ -28,11 +30,11 @@ export const ScopeBar: FunctionComponent<Props> = ({ palette, patch }) => {
               type="button"
               key="d"
               class="search-scope__folder"
-              aria-pressed={!!sc}
+              aria-pressed={!!searchedFolder}
               title={`/${patch}/${prefix}`}
               onClick={() => palette.pickScope("dir")}
             >
-              {tr("palette.folder")}
+              {translate("palette.folder")}
               {/* its path, or as many of its last folders as fit ("…/ahri/"); read out in full */}
               <span
                 ref={pathRef}
@@ -53,10 +55,10 @@ export const ScopeBar: FunctionComponent<Props> = ({ palette, patch }) => {
             <button
               type="button"
               key="a"
-              aria-pressed={!sc}
+              aria-pressed={!searchedFolder}
               onClick={() => palette.pickScope("all")}
             >
-              {tr("palette.patch")}
+              {translate("palette.patch")}
             </button>,
           ]
         : null}

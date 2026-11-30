@@ -1,23 +1,24 @@
-// A unit's tile, in the pool or on the board: its portrait in its cost's ring, the name over its foot
-// and its cost and traits in the title. A click adds it to the team or takes it off.
+// A unit's tile, in the pool or on the board: its portrait in its cost's ring, the name over its
+// foot and its cost and traits in the title. A click adds it to the team or takes it off.
 import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../../core/i18n";
 import { gameUrl } from "../../../../lib/game-data";
-import { shy, wide } from "../../../../lib/view-tile-names";
+import { softHyphenate, widthInLetters } from "../../../../lib/view-tile-names";
 import type { Unit } from "../../../../workers/tftplan/protocol";
-import { COST } from "../../state/colors";
+import { COST_COLORS } from "../../state/colors";
 
 // a unit's traits as a list in the UI language ("A, B, C" / "A、B、C"), the formatter made once
-let lf: Intl.ListFormat | undefined;
-const list = (a: string[]) => {
+let listFormat: Intl.ListFormat | undefined;
+const formatList = (names: string[]) => {
   try {
-    lf ||= new Intl.ListFormat(window.CD.lang, { type: "unit" });
-    return lf.format(a);
+    listFormat ||= new Intl.ListFormat(window.CD.lang, { type: "unit" });
+    return listFormat.format(names);
   } catch {
-    return a.join(", ");
+    return names.join(", ");
   }
 };
 
+/** UnitTile's props */
 export interface Props {
   /** the page's patch ("" outside one) */
   patch: string;
@@ -31,22 +32,23 @@ export interface Props {
   onToggle: (key: string) => void;
 }
 
-export const UnitTile: FunctionComponent<Props> = ({ patch, unit: u, inTeam, slot, onToggle }) => (
+/** a unit's portrait button, in the pool or on the board */
+export const UnitTile: FunctionComponent<Props> = ({ patch, unit, inTeam, slot, onToggle }) => (
   <button
     type="button"
     class={`unit-tile${slot ? " unit-tile--slot" : ""}${inTeam ? " is-in-team" : ""}`}
-    style={{ "--cc": COST[u[2]], "--w": wide(u[1]) }}
+    style={{ "--cc": COST_COLORS[unit[2]], "--w": widthInLetters(unit[1]) }}
     title={t("tftplan.tip", {
-      name: u[1],
-      cost: tn("tftplan.gold", u[2]),
-      traits: list(u[3]),
+      name: unit[1],
+      cost: tn("tftplan.gold", unit[2]),
+      traits: formatList(unit[3]),
     })}
-    aria-label={u[1]}
+    aria-label={unit[1]}
     aria-pressed={slot ? undefined : !!inTeam}
-    onClick={() => onToggle(u[0])}
+    onClick={() => onToggle(unit[0])}
   >
-    <img loading="lazy" src={gameUrl(patch, u[4])} alt="" />
-    <span>{shy(u[1], 9.5)}</span>
+    <img loading="lazy" src={gameUrl(patch, unit[4])} alt="" />
+    <span>{softHyphenate(unit[1], 9.5)}</span>
   </button>
 );
 

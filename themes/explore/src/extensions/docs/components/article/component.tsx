@@ -1,13 +1,15 @@
+// The docs article: "How raw is organised".
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
-import type { Tr } from "../../../../lib/dict";
-import { brk, raw } from "../../../../lib/markup";
+import type { Translate } from "../../../../lib/dict";
+import { breakAfter, rawHtml } from "../../../../lib/markup";
 import { EXTERNAL, HASHES, SAMPLE, SOURCE } from "../../state/links";
 import { ChannelTable } from "../channel-table";
 
+/** Article's props */
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the BIN viewer on a champion's .bin, in the current patch */
   binViewer: string;
 }
@@ -15,7 +17,7 @@ export interface Props {
 const NEW_TAB = ' target="_blank" rel="noopener"';
 // {a}text{/a} -> a link (the strings are ours, so their markup is trusted)
 const linked = (text: string, href: string, attributes = "") =>
-  raw(
+  rawHtml(
     text
       .replace("{a}", `<a class="doc__link" href="${href}"${attributes}>`)
       .replace("{/a}", "</a>"),
@@ -31,19 +33,19 @@ export const Article: FunctionComponent<Props> = ({ t, binViewer }) => (
     <p>{t("channels")}</p>
     <ChannelTable t={t} />
     <pre>
-      <code>{brk(SAMPLE, /\/(?!\/)/g)}</code>
+      <code>{breakAfter(SAMPLE, /\/(?!\/)/g)}</code>
       <button type="button" class="iconbtn" data-copy={SAMPLE} aria-label={t("copy")}>
         <Icon name="copy" class="sm" />
       </button>
     </pre>
     <h2 id="folders">{t("h_folders")}</h2>
     <ul>
-      <li {...raw(t("game"))} />
-      <li {...raw(t("plugins"))} />
-      <li {...raw(t("cdragon"))} />
+      <li {...rawHtml(t("game"))} />
+      <li {...rawHtml(t("plugins"))} />
+      <li {...rawHtml(t("cdragon"))} />
     </ul>
     <h2 id="hashed">{t("hashes")}</h2>
-    <p {...raw(t("hashed"))} />
+    <p {...rawHtml(t("hashed"))} />
     <blockquote>
       <p class="doc__tip">
         <Icon name="info" />

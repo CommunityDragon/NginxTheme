@@ -1,9 +1,11 @@
+// The builder's heading: the endpoint's name, what it serves and its format.
 import type { FunctionComponent } from "preact";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 
+/** EndpointHeader's props */
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the endpoint shown */
   endpoint: string;
   /** its MIME label ("PNG", "JSON", …) */
@@ -12,7 +14,7 @@ export interface Props {
 
 /** the endpoint's name, what it serves and its format */
 export const EndpointHeader: FunctionComponent<Props> = ({ t, endpoint, kind }) => (
-  <div class="cdnhead">
+  <div class="cdn-header">
     <div>
       <h2>{t(endpoint)}</h2>
       <p>{t(`${endpoint}D`)}</p>

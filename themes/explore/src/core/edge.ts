@@ -1,108 +1,122 @@
-import { $, d, has } from "./dom";
-import { onScroll, sy } from "./scroll";
+// The nav bar's place on iPhone Safari 26.0 (html.edge); main.ts imports it for that alone.
+import { $, doc, hasClass } from "./dom";
+import { onScroll, scrollTop } from "./scroll";
 
-// ---- iPhone Safari 26.0 (html.edge): once a keyboard has been up, Safari keeps the visual
-// viewport G px (some 20) shorter than the layout viewport whenever its own bar is small, and then
-// draws everything fixed or sticky too high: by as much as the page has moved down since it last
-// turned, up to that difference, and back again on the way up (WebKit 297779; only restarting
-// Safari clears it). The bar therefore hangs from the bottom of the layout viewport (#no, main.css):
-// as Safari's bar shrinks, that bottom goes down by as much as Safari takes the bar up, with no
-// script in between. What is left to do here is to tell #no how far down that is (--k):
-// min(G, up + e), where e is how far Safari's bar is out (100lvh - innerHeight) and up is how far
-// Safari draws fixed boxes too high, counted from the scroll alone (visualViewport.offsetTop is no
-// measure of it) and led by one step of the scroll once two go the same way (a first step of 3px
-// or more by 1px only), as what is set here reaches the screen a frame or more late. G is read
-// whenever the difference shows (it is 100lvh - visualViewport.height then) and kept in
-// sessionStorage by width, as the stale keyboard outlives the page; a tab that turns out to have
-// none (no difference with Safari's bar further in than G) gives it up. With no G (any healthy
-// Safari), an open keyboard or a zoomed page nothing is set at all. Same as raw's page.js.
-const no = $("no");
-const vv = window.visualViewport;
-if (has("edge") && no && vv) {
-  const F = 1000 / 60; // a frame, ms
-  let L = 0; // 100lvh, read again whenever the looks start: Safari can lay a page out before its own bars are in place
-  let up = 0; // how far Safari draws fixed boxes too high, px
-  let set = 0; // what #no has now
-  let py = sy(); // the frame before: the scroll,
-  let pg = 0; // the difference,
-  let pd = 0; // the scroll's step
-  let pt = 0; // and its time
-  let gw = 0; // the width G belongs to (a turned phone has its own),
-  let G = 0; // and G
-  let run = 0; // frames still to look at
-  let raf = 0; // the next frame's look, once asked for
-  let hold = 0; // the keyboard is still leaving until then
-  const cl = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+// Once a keyboard has been up, Safari keeps the visual viewport `gap` px (some 20) shorter than the
+// layout viewport whenever its own bar is small, and then draws everything fixed or sticky too
+// high: by as much as the page has moved down since it last turned, up to that difference, and back
+// again on the way up (WebKit 297779; only restarting Safari clears it). The bar therefore hangs
+// from the bottom of the layout viewport (#no, main.css): as Safari's bar shrinks, that bottom goes
+// down by as much as Safari takes the bar up, with no script in between. What is left to do here
+// is to tell #no how far down that is (--k): min(gap, lift + barOut), where barOut is how far
+// Safari's bar is out (100lvh - innerHeight) and lift is how far Safari draws fixed boxes too high,
+// counted from the scroll alone (visualViewport.offsetTop is no measure of it) and led by one step
+// of the scroll once two go the same way (a first step of 3px or more by 1px only), as what is set
+// here reaches the screen a frame or more late. `gap` is read whenever the difference shows (it is
+// 100lvh - visualViewport.height then) and kept in sessionStorage by width, as the stale keyboard
+// outlives the page; a tab that turns out to have none (no difference with Safari's bar further in
+// than `gap`) gives it up. With no gap (any healthy Safari), an open keyboard or a zoomed page
+// nothing is set at all. Same as raw's page.js.
+const navHolder = $("no");
+const viewport = window.visualViewport;
+if (hasClass("edge") && navHolder && viewport) {
+  const frameMs = 1000 / 60; // a frame, ms
+  // 100lvh, read again whenever the looks start: Safari can lay a page out before its own bars are
+  // in place
+  let layoutHeight = 0;
+  let lift = 0; // how far Safari draws fixed boxes too high, px
+  let applied = 0; // what #no has now
+  let prevScroll = scrollTop(); // the frame before: the scroll,
+  let prevDiff = 0; // the difference,
+  let prevStep = 0; // the scroll's step
+  let prevTime = 0; // and its time
+  let gapWidth = 0; // the width the gap belongs to (a turned phone has its own),
+  let gap = 0; // and the gap
+  let framesLeft = 0; // frames still to look at
+  let frameRequest = 0; // the next frame's look, once asked for
+  let holdUntil = 0; // the keyboard is still leaving until then
+  const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
   // (by selector rather than raw's tag name test: onKey's below starts the same, so it adds next to
   // nothing to core)
-  const typing = () => {
-    const e = d.activeElement as HTMLElement | null;
-    return !!e && (e.matches("input,textarea,select") || e.isContentEditable);
+  const isTyping = () => {
+    const active = doc.activeElement as HTMLElement | null;
+    return !!active && (active.matches("input,textarea,select") || active.isContentEditable);
   };
-  const keep = (v: number) => {
-    G = v;
+  const keepGap = (value: number) => {
+    gap = value;
     try {
-      sessionStorage[`navg${gw}`] = v;
+      sessionStorage[`navg${gapWidth}`] = value;
     } catch {}
   };
-  const pin = () => {
-    const t = performance.now();
-    const m = (t - pt) / F; // frames since the last look
-    if (m < 0.4) return; // this frame has had its look
-    const n = !run && pt ? 1 : m; // the looks had stopped: what is new came in the frame before
-    const y = sy();
-    const q = Math.abs(vv.scale - 1) > 0.01 || typing() || t < hold; // nothing to go by
-    const g = q ? 0 : innerHeight - vv.height;
-    const dy = y - py;
-    if (!run) L = no.getBoundingClientRect().height + set;
-    if (innerWidth !== gw) {
-      gw = innerWidth;
-      G = 0;
+  const follow = () => {
+    const now = performance.now();
+    const frames = (now - prevTime) / frameMs; // frames since the last look
+    if (frames < 0.4) return; // this frame has had its look
+    // the looks had stopped: what is new came in the frame before
+    const steps = !framesLeft && prevTime ? 1 : frames;
+    const y = scrollTop();
+    // zoomed, typing or the keyboard still leaving: nothing to go by
+    const paused = Math.abs(viewport.scale - 1) > 0.01 || isTyping() || now < holdUntil;
+    const diff = paused ? 0 : innerHeight - viewport.height;
+    const step = y - prevScroll;
+    if (!framesLeft) layoutHeight = navHolder.getBoundingClientRect().height + applied;
+    if (innerWidth !== gapWidth) {
+      gapWidth = innerWidth;
+      gap = 0;
       try {
-        G = +sessionStorage[`navg${gw}`] || 0;
+        gap = +sessionStorage[`navg${gapWidth}`] || 0;
       } catch {}
     }
-    const e = L - innerHeight;
-    let c = 0;
-    if (g > 0.5 && g < 60) {
-      if (Math.abs(g + e - G) > 0.25) keep(g + e);
-      up = cl(up + dy, 0, g);
+    const barOut = layoutHeight - innerHeight;
+    let target = 0;
+    if (diff > 0.5 && diff < 60) {
+      if (Math.abs(diff + barOut - gap) > 0.25) keepGap(diff + barOut);
+      lift = clamp(lift + step, 0, diff);
       // the scroll's step once the one before went the same way; a first one of 3px a frame or
       // more leads by 1px only, all a lead may cost when the finger turns right after it
-      c = cl(
-        up + (n < 4 ? (dy * pd > 0 ? dy / n : Math.abs(dy) >= 3 * n ? Math.sign(dy) : 0) : 0),
+      target = clamp(
+        lift +
+          (steps < 4
+            ? step * prevStep > 0
+              ? step / steps
+              : Math.abs(step) >= 3 * steps
+                ? Math.sign(step)
+                : 0
+            : 0),
         0,
-        g,
+        diff,
       );
     } else {
-      up = 0;
-      if (!q && e < G - 1) keep(Math.max(e, 0));
+      lift = 0;
+      if (!paused && barOut < gap - 1) keepGap(Math.max(barOut, 0));
     }
-    c = q ? 0 : cl(Math.round((c + e) * devicePixelRatio) / devicePixelRatio, 0, G);
-    run = dy || g !== pg ? 3 : run && run - 1;
-    py = y;
-    pg = g;
-    pd = m < 4 ? dy : 0; // in real frames, even when the looks had stopped
-    pt = t;
-    if (c !== set) {
-      set = c;
-      no.style.setProperty("--k", `${c}px`);
+    target = paused
+      ? 0
+      : clamp(Math.round((target + barOut) * devicePixelRatio) / devicePixelRatio, 0, gap);
+    framesLeft = step || diff !== prevDiff ? 3 : framesLeft && framesLeft - 1;
+    prevScroll = y;
+    prevDiff = diff;
+    prevStep = frames < 4 ? step : 0; // in real frames, even when the looks had stopped
+    prevTime = now;
+    if (target !== applied) {
+      applied = target;
+      navHolder.style.setProperty("--k", `${target}px`);
     }
   };
   // looked at on every scroll and resize, and once a frame until three have brought nothing new
   const frame = () => {
-    raf = 0;
-    pin();
-    if (run) raf = requestAnimationFrame(frame);
+    frameRequest = 0;
+    follow();
+    if (framesLeft) frameRequest = requestAnimationFrame(frame);
   };
   const look = () => {
-    pin();
-    if (!raf) raf = requestAnimationFrame(frame);
+    follow();
+    if (!frameRequest) frameRequest = requestAnimationFrame(frame);
   };
   addEventListener(
     "focusout",
     () => {
-      hold = performance.now() + 600;
+      holdUntil = performance.now() + 600;
       look();
     },
     true,
@@ -110,7 +124,7 @@ if (has("edge") && no && vv) {
   onScroll(look);
   // (the window's own resize too: Safari's bar moves innerHeight alone while the difference shows)
   addEventListener("resize", look);
-  vv.addEventListener("resize", look);
-  vv.addEventListener("scroll", look);
+  viewport.addEventListener("resize", look);
+  viewport.addEventListener("scroll", look);
   look();
 }

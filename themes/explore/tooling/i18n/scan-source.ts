@@ -2,22 +2,22 @@
 // (unknown) and keys nothing references (unused).
 import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { expand, type G } from "../extensions/games.ts";
-import type { Dict } from "./compare-locales.ts";
+import { type BuildGame, expand } from "../extensions/games.ts";
+import type { FlatDictionary } from "./compare-locales.ts";
 import { scanShell } from "./scan-shell.ts";
-import { callArgs, str, unq, walk } from "./source-text.ts";
+import { callArguments, literalText, unescapeText, walk } from "./source-text.ts";
 
-/** the main dictionary's keys over `files`. `ids`: the extensions; `cmds`: their command ids, which
- *  look like keys but are not */
+/** the main dictionary's keys over `files`. `extensionIds`: the extensions; `commandIds`: their
+ *  command ids, which look like keys but are not */
 export function scanSource(
   root: string,
   files: string[],
-  gs: G[],
-  enMain: Dict,
-  ids: string[],
-  cmds: Set<string>,
+  games: BuildGame[],
+  mainEnglish: FlatDictionary,
+  extensionIds: string[],
+  commandIds: Set<string>,
 ) {
-  const en = enMain.d;
+  const english = mainEnglish.strings;
   const drift: string[] = [];
   const unknown = new Set<string>();
   const used = new Set<string>();
@@ -25,112 +25,128 @@ export function scanSource(
   // `${id}.loadFail` (core/ext/host.ts): <extension id>.loadFail is used for every extension
   const suffixes = new Set<string>();
   // quoted strings (also inside templates) and template literals, each on their own
-  const lits = [/"((?:\\.|[^"\\\n])*)"/g, /'((?:\\.|[^'\\\n])*)'/g];
-  const tpl = /`((?:\\.|[^`\\])*)`/g;
-  const wantText = (where: string, k: string, got: string) => {
-    if (!(k in en)) unknown.add(`${k} (${where})`);
-    else if (got !== en[k])
-      drift.push(`${where}: ${k} = ${JSON.stringify(got)}, en.json ${JSON.stringify(en[k])}`);
+  const quotedStrings = [/"((?:\\.|[^"\\\n])*)"/g, /'((?:\\.|[^'\\\n])*)'/g];
+  const templateLiteral = /`((?:\\.|[^`\\])*)`/g;
+  const checkText = (where: string, key: string, got: string) => {
+    if (!(key in english)) unknown.add(`${key} (${where})`);
+    else if (got !== english[key])
+      drift.push(
+        `${where}: ${key} = ${JSON.stringify(got)}, en.json ${JSON.stringify(english[key])}`,
+      );
   };
-  for (const f of files) {
+  for (const filePath of files) {
     // the shell as the build writes it: its game lists expanded
-    const s = f.endsWith(".html") ? expand(readFileSync(f, "utf8"), gs) : readFileSync(f, "utf8");
-    const rel = relative(root, f);
+    const source = filePath.endsWith(".html")
+      ? expand(readFileSync(filePath, "utf8"), games)
+      : readFileSync(filePath, "utf8");
+    const relativePath = relative(root, filePath);
     // every string literal that looks like a key, and template prefixes such as `games.${g}`
-    for (const re of lits)
-      for (const m of s.matchAll(re))
+    for (const pattern of quotedStrings)
+      for (const match of source.matchAll(pattern))
         if (
-          /^[\w-]+(\.[\w-]+)+$/.test(m[1]) &&
-          // a selector ("footer.site"), not a key
+          /^[\w-]+(\.[\w-]+)+$/.test(match[1]) &&
+          // a selector ("footer.site-footer"), not a key
           !/(querySelector(All)?|closest|matches)\(\s*$/.test(
-            s.slice(Math.max(0, m.index - 24), m.index),
+            source.slice(Math.max(0, match.index - 24), match.index),
           )
         )
-          used.add(m[1]);
+          used.add(match[1]);
     // t(`list.units.${u}`, …) inside another template, which the backtick pairing below misses
-    for (const m of s.matchAll(/\bt\(\s*`([\w.]+\.)\$\{/g)) prefixes.add(m[1]);
-    for (const m of s.matchAll(tpl)) {
-      if (/^[\w-]+(\.[\w-]+)+$/.test(m[1])) used.add(m[1]);
-      const sx = /^\$\{\w+\}((?:\.[\w-]+)+)$/.exec(m[1]);
-      if (sx) suffixes.add(sx[1]);
+    for (const match of source.matchAll(/\bt\(\s*`([\w.]+\.)\$\{/g)) prefixes.add(match[1]);
+    for (const match of source.matchAll(templateLiteral)) {
+      if (/^[\w-]+(\.[\w-]+)+$/.test(match[1])) used.add(match[1]);
+      const suffix = /^\$\{\w+\}((?:\.[\w-]+)+)$/.exec(match[1]);
+      if (suffix) suffixes.add(suffix[1]);
       // `p.${["a", "b"][i]}` names its keys: p.a and p.b, not the whole p namespace
-      const arr = /^([\w.]+\.)\$\{\[([^\]]*)\]\[\w+\]\}$/.exec(m[1]);
-      if (arr) {
-        for (const w of arr[2].matchAll(/["'](\w+)["']/g)) used.add(arr[1] + w[1]);
+      const keyList = /^([\w.]+\.)\$\{\[([^\]]*)\]\[\w+\]\}$/.exec(match[1]);
+      if (keyList) {
+        for (const word of keyList[2].matchAll(/["'](\w+)["']/g)) used.add(keyList[1] + word[1]);
         continue;
       }
-      for (const p of m[1].matchAll(/(?:^|[^\w.])(\w+(?:\.\w+)*\.?\w*)\$\{/g))
-        if (p[1].includes(".")) prefixes.add(p[1]);
+      for (const prefix of match[1].matchAll(/(?:^|[^\w.])(\w+(?:\.\w+)*\.?\w*)\$\{/g))
+        if (prefix[1].includes(".")) prefixes.add(prefix[1]);
     }
     // English kept in a map next to its code ({"palette.nResults.one": "{n} result"}); a key-like
     // value is a ternary's other branch (c ? "a.b" : "c.d"), not English
-    for (const m of s.matchAll(
+    for (const match of source.matchAll(
       /["']([a-zA-Z]\w*(?:\.[\w-]+)+)["']\s*:\s*(["'])((?:\\.|(?!\2).)*)\2/g,
     ))
-      if (m[1] in en && !/^[\w-]+(\.[\w-]+)+$/.test(m[3])) wantText(`${rel} map`, m[1], unq(m[3]));
-    for (const m of s.matchAll(/data-i=("?)([\w.-]+)\1/g)) used.add(m[2]);
-    for (const m of s.matchAll(/data-ia="([^"]+)"/g))
-      for (const p of m[1].split(";")) used.add(p.split(":")[1]);
+      if (match[1] in english && !/^[\w-]+(\.[\w-]+)+$/.test(match[3]))
+        checkText(`${relativePath} map`, match[1], unescapeText(match[3]));
+    for (const match of source.matchAll(/data-i=("?)([\w.-]+)\1/g)) used.add(match[2]);
+    for (const match of source.matchAll(/data-ia="([^"]+)"/g))
+      for (const pair of match[1].split(";")) used.add(pair.split(":")[1]);
     // CD.t("key", "English") and the navmenu's t("key", "English")
-    for (const m of s.matchAll(/\bt\(\s*(["'])([\w.]+)\1\s*,/g)) {
-      const a = callArgs(s, m.index + m[0].indexOf("(") + 1);
-      const e = str(a[1]);
-      if (e != null) wantText(`${rel} t()`, m[2], e);
+    for (const match of source.matchAll(/\bt\(\s*(["'])([\w.]+)\1\s*,/g)) {
+      const args = callArguments(source, match.index + match[0].indexOf("(") + 1);
+      const inlineEnglish = literalText(args[1]);
+      if (inlineEnglish != null) checkText(`${relativePath} t()`, match[2], inlineEnglish);
     }
     // CD.tn("key", n, "one", "other")
-    for (const m of s.matchAll(/\btn\(\s*(["'])([\w.]+)\1\s*,/g)) {
-      const a = callArgs(s, m.index + m[0].indexOf("(") + 1);
-      if (a.length < 4) continue;
-      for (const [c, x] of [
-        ["one", a[2]],
-        ["other", a[3]],
+    for (const match of source.matchAll(/\btn\(\s*(["'])([\w.]+)\1\s*,/g)) {
+      const args = callArguments(source, match.index + match[0].indexOf("(") + 1);
+      if (args.length < 4) continue;
+      for (const [category, argument] of [
+        ["one", args[2]],
+        ["other", args[3]],
       ]) {
-        const e = str(x);
-        if (e != null) wantText(`${rel} tn()`, `${m[2]}.${c}`, e);
+        const inlineEnglish = literalText(argument);
+        if (inlineEnglish != null)
+          checkText(`${relativePath} tn()`, `${match[2]}.${category}`, inlineEnglish);
       }
-      used.add(m[2]);
+      used.add(match[2]);
     }
-    if (f.endsWith(".html")) scanShell(s, rel, en, wantText);
+    if (filePath.endsWith(".html")) scanShell(source, relativePath, english, checkText);
   }
-  for (const k of used)
-    if (!(k in en) && !cmds.has(k) && /^[a-z]\w*\.[a-z]/i.test(k)) {
+  for (const key of used)
+    if (!(key in english) && !commandIds.has(key) && /^[a-z]\w*\.[a-z]/i.test(key)) {
       const known =
-        Object.keys(en).some((e) => e.startsWith(`${k}.`)) ||
-        enMain.pl.has(k) ||
-        /\.(json|bin|js|ts|tsx|css|html|png|jpg|webp|svg|mjs|txt)$/.test(k);
+        Object.keys(english).some((englishKey) => englishKey.startsWith(`${key}.`)) ||
+        mainEnglish.pluralBases.has(key) ||
+        /\.(json|bin|js|ts|tsx|css|html|png|jpg|webp|svg|mjs|txt)$/.test(key);
       // only report what reads like one of our namespaces
-      const ns = new Set(Object.keys(en).map((e) => e.split(".")[0]));
-      if (!known && ns.has(k.split(".")[0])) unknown.add(k);
+      const namespaces = new Set(
+        Object.keys(english).map((englishKey) => englishKey.split(".")[0]),
+      );
+      if (!known && namespaces.has(key.split(".")[0])) unknown.add(key);
     }
-  const pre = [...prefixes];
-  const unused = Object.keys(en).filter((k) => {
-    const b = enMain.pl.has(k.replace(/\.\w+$/, "")) ? k.replace(/\.\w+$/, "") : k;
-    if (used.has(b) || used.has(k)) return false;
-    const x = b.slice(0, b.indexOf("."));
-    if (ids.includes(x) && suffixes.has(b.slice(x.length))) return false;
-    for (const p of pre) if (b.startsWith(p)) return false;
+  const prefixList = [...prefixes];
+  const unused = Object.keys(english).filter((key) => {
+    const base = mainEnglish.pluralBases.has(key.replace(/\.\w+$/, ""))
+      ? key.replace(/\.\w+$/, "")
+      : key;
+    if (used.has(base) || used.has(key)) return false;
+    const firstSegment = base.slice(0, base.indexOf("."));
+    if (extensionIds.includes(firstSegment) && suffixes.has(base.slice(firstSegment.length)))
+      return false;
+    for (const prefix of prefixList) if (base.startsWith(prefix)) return false;
     // a literal that names a group: "navbar.projectsMenu.universe" + ".title" in a template
-    for (let i = b.lastIndexOf("."); i > 0; i = b.lastIndexOf(".", i - 1))
-      if (used.has(b.slice(0, i)) && b.slice(0, i).includes(".")) return false;
+    for (let i = base.lastIndexOf("."); i > 0; i = base.lastIndexOf(".", i - 1))
+      if (used.has(base.slice(0, i)) && base.slice(0, i).includes(".")) return false;
     return true;
   });
   return { drift, unknown, unused };
 }
 
 /** an extension's own dictionary: its keys are plain words, used as literals inside its folder */
-export function unusedInExtension(name: string, dir: string, e: Dict) {
+export function unusedInExtension(name: string, dir: string, dictionary: FlatDictionary) {
   const unused: string[] = [];
-  const src = walk(join(dir, ".."))
-    .map((f) => readFileSync(f, "utf8"))
+  const code = walk(join(dir, ".."))
+    .map((file) => readFileSync(file, "utf8"))
     .join("\n");
   // template prefixes (`p_${k}`), object keys (square: [...]) and `${k}D` description pairs count
-  const tp = [...src.matchAll(/[`{]\s*(\w+)\$\{|[^\w$](\w+)\$\{/g)].map((m) => m[1] || m[2]);
-  const has = (b: string) =>
-    new RegExp(`["'\`]${b.replace(/\./g, "\\.")}["'\`]|[{,\\s]${b}\\s*:`).test(src) ||
-    tp.some((p) => b.startsWith(p));
-  for (const k of Object.keys(e.d)) {
-    const b = e.pl.has(k.replace(/\.\w+$/, "")) ? k.replace(/\.\w+$/, "") : k;
-    if (!has(b) && !(b.endsWith("D") && has(b.slice(0, -1)))) unused.push(`${name}:${k}`);
+  const templatePrefixes = [...code.matchAll(/[`{]\s*(\w+)\$\{|[^\w$](\w+)\$\{/g)].map(
+    (match) => match[1] || match[2],
+  );
+  const isUsed = (key: string) =>
+    new RegExp(`["'\`]${key.replace(/\./g, "\\.")}["'\`]|[{,\\s]${key}\\s*:`).test(code) ||
+    templatePrefixes.some((prefix) => key.startsWith(prefix));
+  for (const key of Object.keys(dictionary.strings)) {
+    const base = dictionary.pluralBases.has(key.replace(/\.\w+$/, ""))
+      ? key.replace(/\.\w+$/, "")
+      : key;
+    if (!isUsed(base) && !(base.endsWith("D") && isUsed(base.slice(0, -1))))
+      unused.push(`${name}:${key}`);
   }
   return unused;
 }

@@ -79,26 +79,26 @@ const pageJs = await bundle({
     contents: `
       const w = new Worker("/worker.ts", { type: "module" });
       let id = 0, waiters = [], st = null;
-      w.onmessage = (e) => { const m = e.data; if (m.t === "st") st = m.st; for (const f of waiters.slice()) f(m); };
+      w.onmessage = (e) => { const m = e.data; if (m.type === "status") st = m.status; for (const f of waiters.slice()) f(m); };
       const until = (pred) => new Promise((ok) => { const f = (m) => { if (pred(m)) { waiters.splice(waiters.indexOf(f), 1); ok(m); } }; waiters.push(f); });
       window.B = {
         st: () => st,
-        open: (patch) => { w.postMessage({ t: "open", patch, base: location.origin }); },
+        open: (patch) => { w.postMessage({ type: "open", patch, base: location.origin }); },
         until,
         // post a query, resolve with the final result and the main-thread round trips:
         // top = until the top-50 was final (settled snapshot or end), rt = until fully counted
         q: async (q, scope = "", limit = 50) => {
           const my = ++id, t = performance.now();
           let top = -1;
-          w.postMessage({ t: "q", id: my, q, scope, limit });
+          w.postMessage({ type: "query", id: my, text: q, scope, limit });
           const m = await until((m) => {
-            if (m.t !== "r" || m.id !== my) return false;
-            if (top < 0 && (m.res.settled || !m.res.partial)) top = performance.now() - t;
-            return !m.res.partial;
+            if (m.type !== "result" || m.id !== my) return false;
+            if (top < 0 && (m.result.settled || !m.result.partial)) top = performance.now() - t;
+            return !m.result.partial;
           });
-          return { rt: performance.now() - t, top, ms: m.ms, total: m.res.total, n: m.res.items.length, top3: m.res.items.slice(0, 3).map((x) => x.p) };
+          return { rt: performance.now() - t, top, ms: m.ms, total: m.result.total, n: m.result.items.length, top3: m.result.items.slice(0, 3).map((x) => x.path) };
         },
-        send: (q) => { const my = ++id; w.postMessage({ t: "q", id: my, q, scope: "", limit: 50 }); return my; },
+        send: (q) => { const my = ++id; w.postMessage({ type: "query", id: my, text: q, scope: "", limit: 50 }); return my; },
       };`,
   },
 });
@@ -204,29 +204,29 @@ async function fresh(ctx) {
     // a user typing "ahri" while the list downloads: re-send every 50 ms until something shows
     let first = null;
     let firstN = 0;
-    const stop = B.until((m) => m.t === "st" && m.st.phase === "ready");
+    const stop = B.until((m) => m.type === "status" && m.status.phase === "ready");
     let ready = null;
     let searchable = null;
     stop.then(() => (ready = performance.now() - t0));
-    B.until((m) => m.t === "st" && m.st.files > 0).then(
+    B.until((m) => m.type === "status" && m.status.files > 0).then(
       () => (searchable = performance.now() - t0),
     );
     while (!first) {
       const id = B.send("ahri");
-      const m = await B.until((m) => m.t === "r" && m.id === id && !m.res.partial);
-      if (m.res.items.length) {
+      const m = await B.until((m) => m.type === "result" && m.id === id && !m.result.partial);
+      if (m.result.items.length) {
         first = performance.now() - t0;
-        firstN = m.res.total;
+        firstN = m.result.total;
       } else await new Promise((ok) => setTimeout(ok, 50));
     }
     await stop;
-    const saved = await B.until((m) => m.t === "st" && m.st.ms.save != null);
-    return { first, firstN, ready, searchable, st: saved.st };
+    const saved = await B.until((m) => m.type === "status" && m.status.ms.save != null);
+    return { first, firstN, ready, searchable, status: saved.status };
   });
   out.cold = r;
   console.log(
     `cold${mbps ? ` @${mbps} Mbit/s` : " (local, uncapped)"}${cpu > 1 ? ` cpu/${cpu}` : ""}: first files searchable ${f1(r.searchable)} ms, first "ahri" results ${f1(r.first)} ms (${r.firstN} hits so far), ` +
-      `first byte ${f1(r.st.ms.first)} ms, full index ${f1(r.ready)} ms, IDB save ${f1(r.st.ms.save)} ms (src ${r.st.src}), files ${r.st.files}, index ~${(r.st.bytes / 1e6).toFixed(1)} MB`,
+      `first byte ${f1(r.status.ms.first)} ms, full index ${f1(r.ready)} ms, IDB save ${f1(r.status.ms.save)} ms (src ${r.status.source}), files ${r.status.files}, index ~${(r.status.bytes / 1e6).toFixed(1)} MB`,
   );
 
   // ---- 2. warm: reload, index comes from IndexedDB
@@ -237,14 +237,14 @@ async function fresh(ctx) {
     const w = await p2.evaluate(async () => {
       const t0 = performance.now();
       B.open("latest");
-      const m = await B.until((m) => m.t === "st" && m.st.phase === "ready");
+      const m = await B.until((m) => m.type === "status" && m.status.phase === "ready");
       const rt = performance.now() - t0;
       const q = await B.q("ahri");
       return {
         rt,
-        idb: m.st.ms.idb,
-        read: m.st.ms.read,
-        src: m.st.src,
+        idb: m.status.ms.idb,
+        read: m.status.ms.read,
+        src: m.status.source,
         q: q.rt,
         total: q.total,
       };
@@ -311,7 +311,7 @@ async function fresh(ctx) {
   const p3 = await fresh(ctx);
   const lat = await p3.evaluate(async (WORDS) => {
     B.open("latest");
-    await B.until((m) => m.t === "st" && m.st.phase === "ready");
+    await B.until((m) => m.type === "status" && m.status.phase === "ready");
     const cold = [];
     const typing = [];
     const per = {};
@@ -379,18 +379,22 @@ async function fresh(ctx) {
   const miss = await pg.evaluate(async () => {
     B.open("runeterra");
     return (
-      await B.until((m) => m.t === "st" && (m.st.phase === "error" || m.st.phase === "ready"))
-    ).st;
+      await B.until(
+        (m) => m.type === "status" && (m.status.phase === "error" || m.status.phase === "ready"),
+      )
+    ).status;
   });
   await ctx.setOffline(true);
   const off = await pg.evaluate(async () => {
     B.open("latest");
     return (
-      await B.until((m) => m.t === "st" && (m.st.phase === "error" || m.st.phase === "ready"))
-    ).st;
+      await B.until(
+        (m) => m.type === "status" && (m.status.phase === "error" || m.status.phase === "ready"),
+      )
+    ).status;
   });
   console.log(
-    `errors: missing patch -> ${miss.phase}/${miss.err}; offline, no cache -> ${off.phase}/${off.err}`,
+    `errors: missing patch -> ${miss.phase}/${miss.error}; offline, no cache -> ${off.phase}/${off.error}`,
   );
   await ctx.close();
 }
@@ -423,7 +427,9 @@ for (const vp of [
   await pg.waitForFunction(
     () =>
       document.querySelectorAll(".search-result").length > 3 &&
-      !/Indexing|Loading/.test(document.querySelector(".cds")?.textContent ?? ""),
+      !/Indexing|Loading/.test(
+        document.querySelector(".search-palette__dialog")?.textContent ?? "",
+      ),
     null,
     { timeout: 120000 },
   );
@@ -445,7 +451,7 @@ for (const vp of [
     () => document.querySelector(".search-scope [aria-pressed=true]")?.textContent,
   );
   await pg.keyboard.press("Escape");
-  const closed = await pg.evaluate(() => !document.querySelector(".cds"));
+  const closed = await pg.evaluate(() => !document.querySelector(".search-palette__dialog"));
   await pg.keyboard.press("Control+k");
   await pg.waitForTimeout(150);
   const reopened = await pg.evaluate(

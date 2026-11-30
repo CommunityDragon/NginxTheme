@@ -1,7 +1,7 @@
 // The planner's colours: a unit's cost ring and a trait's tier, as the game shows them.
 
 /** a unit's ring and cost dot, by its cost in gold (1-5) */
-export const COST: Record<number, string> = {
+export const COST_COLORS: Record<number, string> = {
   1: "#9aa4af",
   2: "#1bc660",
   3: "#3c8bff",
@@ -10,7 +10,7 @@ export const COST: Record<number, string> = {
 };
 
 /** an active trait's hexagon, by its breakpoint's style (tftplan.style.*: bronze ... prismatic) */
-export const STYLE: Record<number, string> = {
+export const STYLE_COLORS: Record<number, string> = {
   1: "#a0715e",
   3: "#9fb4c0",
   4: "#e2605a",

@@ -2,27 +2,29 @@
 import { MAIN } from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
-import type { Ch } from "../../state/digest";
-import { GD } from "../../state/home-data";
+import type { Champion } from "../../state/digest";
+import { GAME_DATA_DIR } from "../../state/home-data";
 
+/** NewChampions's props */
 export interface Props {
   /** the champions */
-  champions: Ch[];
+  champions: Champion[];
   /** the channel whose game data has their art */
   channel: string;
 }
 
+/** the champions that came with a patch, their portraits from the channel's game data */
 export const NewChampions: FunctionComponent<Props> = ({ champions, channel }) => (
   <span class="new-champions">
     <i>{t("land.newChamps")}</i>
-    {champions.map((c) => (
-      <span key={c[0]}>
+    {champions.map((champion) => (
+      <span key={champion[0]}>
         <img
-          src={`/${MAIN}/${channel}/${GD}/${c[2].replace(/^\/lol-game-data\/assets\//i, "").toLowerCase()}`}
+          src={`/${MAIN}/${channel}/${GAME_DATA_DIR}/${champion[2].replace(/^\/lol-game-data\/assets\//i, "").toLowerCase()}`}
           alt=""
           loading="lazy"
         />
-        {c[1]}
+        {champion[1]}
       </span>
     ))}
   </span>

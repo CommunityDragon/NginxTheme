@@ -4,6 +4,7 @@ import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import { t } from "../../../../core/i18n";
 
+/** TeamCount's props */
 export interface Props {
   /** the team's size */
   count: number;
@@ -11,6 +12,7 @@ export interface Props {
   onClear: () => void;
 }
 
+/** the team's size, with copy-address and clear links */
 export const TeamCount: FunctionComponent<Props> = ({ count, onClear }) => {
   const [copied, setCopied] = useState(false);
   const copy = () =>
@@ -26,10 +28,10 @@ export const TeamCount: FunctionComponent<Props> = ({ count, onClear }) => {
       <span>{t("tftplan.count", { n: count })}</span>
       {count > 0 && (
         <span class="team-count__actions">
-          <button type="button" class="lnk" onClick={copy}>
+          <button type="button" class="text-link" onClick={copy}>
             {t(copied ? "list.copied" : "list.copy")}
           </button>
-          <button type="button" class="lnk" onClick={onClear}>
+          <button type="button" class="text-link" onClick={onClear}>
             {t("tftplan.clear")}
           </button>
         </span>

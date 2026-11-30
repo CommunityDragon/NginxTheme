@@ -1,135 +1,156 @@
 // What the palette shows, worked out from its state. Pure: no hooks, no DOM.
-import type { State } from "../../../workers/search/protocol";
-import { dec, urlOf, viewUrl } from "./paths";
+import type { LoadStatus } from "../../../workers/search/protocol";
+import { decodeSafely, urlOf, viewUrl } from "./paths";
 import type { Recent } from "./recent";
-import type { Tn, Tr } from "./strings";
-import type { Res, Row } from "./types";
+import type { Translate, TranslatePlural } from "./strings";
+import type { Row, ShownResults } from "./types";
 
-/** the rows: results, or recents when the box is empty (nRecentQ of them are searches, the rest files) */
-export function buildRows(patch: string, empty: boolean, recent: Recent, res: Res | null) {
+/** the rows: results, or recents when the box is empty (recentSearchCount of them are searches,
+ *  the rest files) */
+export function buildRows(
+  patch: string,
+  empty: boolean,
+  recent: Recent,
+  results: ShownResults | null,
+) {
   const rows: Row[] = [];
   if (empty) {
-    for (const x of recent.q)
+    for (const query of recent.q)
       rows.push({
-        key: `q${x}`,
+        key: `q${query}`,
         url: "",
         view: "",
         icon: "clock",
-        name: x,
-        sub: null,
-        q: x,
+        name: query,
+        folder: null,
+        query,
       });
-    const nRecentQ = rows.length;
-    for (const u of recent.f) {
-      const dir = u.endsWith("/");
-      const p = dec(dir ? u.slice(1, -1) : u.slice(1));
-      const ix = p.lastIndexOf("/");
-      let sub = p.slice(0, Math.max(ix, 0));
-      if (sub.startsWith(`${patch}/`)) sub = sub.slice(patch.length + 1);
+    const recentSearchCount = rows.length;
+    for (const url of recent.f) {
+      const isFolder = url.endsWith("/");
+      const path = decodeSafely(isFolder ? url.slice(1, -1) : url.slice(1));
+      const slash = path.lastIndexOf("/");
+      let folder = path.slice(0, Math.max(slash, 0));
+      if (folder.startsWith(`${patch}/`)) folder = folder.slice(patch.length + 1);
       rows.push({
-        key: `f${u}`,
-        url: u,
-        view: viewUrl(u),
-        icon: dir ? "dir" : "file",
-        name: p.slice(ix + 1),
-        sub: { text: sub, a: 0, b: sub.length, r: [] },
+        key: `f${url}`,
+        url,
+        view: viewUrl(url),
+        icon: isFolder ? "dir" : "file",
+        name: path.slice(slash + 1),
+        folder: { text: folder, start: 0, end: folder.length, ranges: [] },
       });
     }
-    return { rows, nRecentQ };
+    return { rows, recentSearchCount };
   }
-  if (res)
-    for (const x of res.items) {
-      const end = x.d ? x.p.length - 1 : x.p.length;
-      const url = urlOf(patch, x.p);
+  if (results)
+    for (const hit of results.items) {
+      const end = hit.isFolder ? hit.path.length - 1 : hit.path.length;
+      const url = urlOf(patch, hit.path);
       rows.push({
         // by file: a row that changes place keeps its element, so it can slide there
         key: `r${url}`,
         url,
         view: viewUrl(url),
-        icon: x.d ? "dir" : "file",
-        name: { text: x.p, a: x.n, b: end, r: x.h },
-        sub: x.n ? { text: x.p, a: 0, b: x.n - 1, r: x.h } : patch,
+        icon: hit.isFolder ? "dir" : "file",
+        name: { text: hit.path, start: hit.nameStart, end, ranges: hit.highlights },
+        folder: hit.nameStart
+          ? { text: hit.path, start: 0, end: hit.nameStart - 1, ranges: hit.highlights }
+          : patch,
       });
     }
-  return { rows, nRecentQ: 0 };
+  return { rows, recentSearchCount: 0 };
 }
 
 /** the message key for a load error ("" when there is none) */
-export const errKey = (st: State | null) =>
-  st?.phase !== "error"
+export const errorKeyOf = (loadStatus: LoadStatus | null) =>
+  loadStatus?.phase !== "error"
     ? ""
-    : st.err === "offline"
+    : loadStatus.error === "offline"
       ? "palette.errOffline"
-      : st.err === "missing"
+      : loadStatus.error === "missing"
         ? "palette.errMissing"
         : "palette.errFailed";
 
+/** what fills the result area: an error, the list, or a notice (dl: downloading, prep: reading
+ *  the saved list); null = nothing yet */
 export type Body = "error" | "list" | "wait" | "none" | "dl" | "hint" | "prep" | null;
 
+/** what bodyOf() and status() decide from */
 export interface Facts {
-  errK: string;
+  /** the load error's message key ("" = none) */
+  errorKey: string;
   /** rows shown */
-  n: number;
+  rowCount: number;
   empty: boolean;
   /** the results answer what is in the field (or the shorter form searched for it) */
   now: boolean;
   /** no match, final */
   none: boolean;
   /** a shorter form of a missing name is tried next */
-  nextAlt: string;
+  nextShorterForm: string;
+  /** the whole list is loaded */
   ready: boolean;
-  dl: boolean;
+  /** the list is downloading */
+  downloading: boolean;
   /** reading the saved list, or not started */
   loading: boolean;
   /** ... and it takes a while */
   slow: boolean;
-  res: Res | null;
+  /** the results shown */
+  results: ShownResults | null;
 }
 
 /** what fills the result area, first match wins */
-export function bodyOf(f: Facts): Body {
-  const { res } = f;
-  if (f.errK) return "error";
-  if (f.n) return "list";
+export function bodyOf(facts: Facts): Body {
+  const { results } = facts;
+  if (facts.errorKey) return "error";
+  if (facts.rowCount) return "list";
   // this folder's part of the list is still on its way: results wait for it, not a fallback
-  if (f.now && res?.wait) return "wait";
+  if (facts.now && results?.wait) return "wait";
   // (also while the list downloads, once the folder searched is complete in it)
-  if (f.none && !f.nextAlt && (f.ready || f.dl)) return "none";
+  if (facts.none && !facts.nextShorterForm && (facts.ready || facts.downloading)) return "none";
   // with a query in a folder, what matters is when that folder's results come
-  if (f.dl) return "dl";
+  if (facts.downloading) return "dl";
   // reading the saved list (or not started yet): nothing to say unless it takes a while
-  if (f.empty && f.ready) return "hint";
-  if (!f.empty && f.loading && f.slow) return "prep";
+  if (facts.empty && facts.ready) return "hint";
+  if (!facts.empty && facts.loading && facts.slow) return "prep";
   return null;
 }
 
-/** the footer count (`stat`) and the screen reader line (`live`) */
+/** the footer count (`countText`) and the screen reader line (`announcement`) */
 export function status(
-  f: Facts & { near: boolean; eq: string; q: string; copied: string },
-  tr: Tr,
-  tn: Tn,
+  facts: Facts & { near: boolean; searchedText: string; query: string; copied: string },
+  translate: Translate,
+  tn: TranslatePlural,
 ) {
-  const { res, n } = f;
-  let stat = "";
-  let live = "";
-  if (f.errK) live = tr(f.errK);
+  const { results, rowCount } = facts;
+  let countText = "";
+  let announcement = "";
+  if (facts.errorKey) announcement = translate(facts.errorKey);
   // results final before the list is (a folder already complete in it) count like any others
-  else if (f.dl && !(f.now && res?.fin)) {
-    if (!f.empty && n) stat = tr("palette.partial");
-    else if (n) stat = tr("palette.dl");
-    live = tr("palette.dl");
-  } else if ((f.ready || f.dl) && f.now && res) {
+  else if (facts.downloading && !(facts.now && results?.isFinal)) {
+    if (!facts.empty && rowCount) countText = translate("palette.partial");
+    else if (rowCount) countText = translate("palette.dl");
+    announcement = translate("palette.dl");
+  } else if ((facts.ready || facts.downloading) && facts.now && results) {
     // no match: the body says so, the footer stays quiet (and a shorter form is tried first)
-    if (f.none) live = f.nextAlt ? "" : tr("palette.empty", { q: f.q.trim() });
+    if (facts.none)
+      announcement = facts.nextShorterForm
+        ? ""
+        : translate("palette.empty", { q: facts.query.trim() });
     else {
-      stat = res.cnt
-        ? tn("palette.nResults", res.total)
-        : res.total
-          ? tn("palette.nMore", res.total)
+      countText = results.isExact
+        ? tn("palette.nResults", results.total)
+        : results.total
+          ? tn("palette.nMore", results.total)
           : "";
-      if (res.cnt) live = f.near ? tr("palette.near", { q: f.eq }) : stat;
+      if (results.isExact)
+        announcement = facts.near
+          ? translate("palette.near", { q: facts.searchedText })
+          : countText;
     }
   }
-  if (f.copied) live = tr("palette.copied");
-  return { stat, live };
+  if (facts.copied) announcement = translate("palette.copied");
+  return { countText, announcement };
 }

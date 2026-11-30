@@ -8,6 +8,7 @@ import { Results } from "../results";
 import { ScopeBar } from "../scope-bar";
 import { SearchBar } from "../search-bar";
 
+/** Palette's props */
 export interface Props {
   /** where it searches and how it talks (../../state/mount.tsx fills in the defaults) */
   options: SearchOpts;
@@ -17,27 +18,28 @@ export interface Props {
   onClose: () => void;
 }
 
+/** the search dialog: the field, the scope row, the results and the footer */
 export const Palette: FunctionComponent<Props> = ({ options, closing, onClose }) => {
   const palette = usePalette(options, onClose);
   return (
-    <div class={closing ? "cds-w bye" : "cds-w"}>
+    <div class={closing ? "search-palette is-closing" : "search-palette"}>
       {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: a pointer shortcut; Esc and the Cancel button close it for keyboards */}
       <div class="search-palette__scrim" onClick={onClose} />
       <div
         ref={palette.root}
-        class="cds"
+        class="search-palette__dialog"
         role="dialog"
         aria-modal="true"
         aria-label={palette.tr("palette.label")}
         onKeyDown={palette.onKey}
-        onMouseDown={palette.onDown}
+        onMouseDown={palette.onMouseDown}
       >
         <SearchBar palette={palette} onClose={onClose} />
         <ScopeBar palette={palette} patch={options.patch} />
         <Results palette={palette} />
         <Footer palette={palette} />
         <div class="search-visually-hidden" role="status">
-          {palette.live}
+          {palette.announcement}
         </div>
       </div>
     </div>

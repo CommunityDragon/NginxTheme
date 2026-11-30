@@ -1,195 +1,220 @@
 // The extension host: part of core, so on every page, and kept small. It knows the extensions only
 // through the tables the build compiled from their manifests (tooling/extensions/manifests.ts,
-// virtual:cd-ext): when to activate or prefetch each one (T), their commands (K), the keys that run
-// them (Y), their load-failure messages (F) and their chunks (L). Activating one fetches its chunk,
-// the runtime (./runtime.ts: the API behind ctx) and, on a non-English page, the lazy dictionary
-// (./lazy-dict.ts), then hands the chunk to the runtime.
+// virtual:cd-ext): when to activate or prefetch each one (triggers), their commands, the keys that
+// run them (keyBindings), their load-failure messages and their chunks. Activating one fetches its
+// chunk, the runtime (./runtime.ts: the API behind ctx) and, on a non-English page, the lazy
+// dictionary (./lazy-dict.ts), then hands the chunk to the runtime.
 //
-// Triggers (one delegated listener per event type, for elements added later too):
-//   press  pointerdown, Enter or Space starts activating; the click is held and replayed on the
-//          element once the extension is active (or failed: then the element's native behaviour,
-//          a link or a popover, still happens). With a command (`run`) every click runs it instead.
-//   hover  the pointer over it;  focus  focus inside it
-// An extension the user turned off (CD.xo, decided by the boot script) is never loaded.
-import { L as chunk, F, K, T, Y } from "virtual:cd-ext";
+// start() sets up, in order:
+//   1. activate() and run(), and the host the runtime gets
+//   2. the page-state rows (now, idle): each activates or prefetches its extension, after its delay
+//   3. extensions from outside the bundle (window.CDE), when there are any
+//   4. one delegated listener per interaction for the rows still waiting for their element:
+//        press  pointerdown, Enter or Space starts activating; the click is held and replayed on
+//               the element once the extension is active (or failed: then the element's native
+//               behaviour, a link or a popover, still happens). With a command every click runs it.
+//        hover  the pointer over it;  focus  focus inside it
+//   5. the key bindings
+//   6. the command a reload was for (failToLoad)
+// An extension the user turned off (CD.disabledExtensions, decided by the boot script) is never
+// loaded.
+import { chunks, commands, keyBindings, loadFailMessages, triggers } from "virtual:cd-ext";
 import type { Route } from "../route";
-import { lazyDict } from "./lazy-dict";
+import { loadLazyDictionary } from "./lazy-dict";
+import { isInteraction, PREFETCH_ONLY, TriggerKind, triggerOf } from "./trigger-kind";
 
-type Cmd = (e?: Event, from?: Element | null) => void;
+type Command = (e?: Event, from?: Element | null) => void;
+type Trigger = (typeof triggers)[number];
+
 /** what the runtime gets from core */
 export interface Host {
   CD: CDGlobal;
-  r: Route;
-  toast(msg: string, ms?: number): void;
+  route: Route;
+  toast(message: string, ms?: number): void;
   /** registered commands */
-  cmds: Record<string, Cmd>;
-  activate(id: string, el?: Element): Promise<boolean>;
-  run(c: string, e?: Event): void;
+  registeredCommands: Record<string, Command>;
+  activate(id: string, element?: Element): Promise<boolean>;
+  run(command: string, e?: Event): void;
 }
 
-const d = document;
+const whenIdle = (task: () => void) =>
+  "requestIdleCallback" in window
+    ? requestIdleCallback(task, { timeout: 3000 })
+    : setTimeout(task, 300);
 
-const idle = (f: () => void) =>
-  "requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 300);
-const RL = "cd.rl";
+/** sessionStorage: the command a reload was for (failToLoad), "1" for none; "2" once it ran */
+const RELOADED_FOR = "cd.rl";
 
-export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
-  const act: Record<string, Promise<boolean>> = {};
-  const cmds: Record<string, Cmd> = {};
-  const wait: Record<string, 1> = {};
+/** sets up the extensions of this page (see the list at the top) */
+export function start(CD: CDGlobal, route: Route, toast: Host["toast"]): void {
+  const activations: Record<string, Promise<boolean>> = {};
+  const registeredCommands: Record<string, Command> = {};
+  const commandsWaiting: Record<string, 1> = {};
   // interaction rows still waiting for their element
-  let live = T.filter((t) => t[1] & 6 && !CD.xo[t[0]]);
-  const drop = (id: string, pf: number) => {
-    live = live.filter((t) => t[0] !== id || (pf ? !(t[1] & 8) : !!t[4]));
+  let waitingRows = triggers.filter(
+    ([id, kind]) => isInteraction(kind) && !CD.disabledExtensions[id],
+  );
+  // a prefetched extension keeps only its activating rows, an active one only those running a
+  // command
+  const dropRows = (id: string, prefetched: boolean) => {
+    waitingRows = waitingRows.filter(
+      ([rowId, kind, , , command]) =>
+        rowId !== id || (prefetched ? !(kind & PREFETCH_ONLY) : !!command),
+    );
   };
-  const pre = (id: string) => {
-    drop(id, 8);
-    chunk[id]?.().catch(() => {});
+  const prefetch = (id: string) => {
+    dropRows(id, true);
+    chunks[id]?.().catch(() => {});
   };
-  const activate = (id: string, el?: Element) => {
-    if (CD.xo[id] || !chunk[id]) return Promise.resolve(false);
-    act[id] ||= Promise.all([chunk[id](), import("./runtime"), lazyDict(CD)])
-      .then(([m, rt]) => rt.run(host, id, m, el))
+  const activate = (id: string, element?: Element) => {
+    if (CD.disabledExtensions[id] || !chunks[id]) return Promise.resolve(false);
+    activations[id] ||= Promise.all([chunks[id](), import("./runtime"), loadLazyDictionary(CD)])
+      .then(([module, runtime]) => runtime.run(host, id, module, element))
       .then(
         () => {
-          drop(id, 0);
+          dropRows(id, false);
           return true;
         },
-        (e) => {
-          delete act[id];
-          console.error(`[cd] extension ${id}`, e);
+        (error) => {
+          delete activations[id];
+          console.error(`[cd] extension ${id}`, error);
           return false;
         },
       );
-    return act[id];
+    return activations[id];
   };
   // a press or command whose extension did not load, not even under a fresh URL (vite.config.ts).
   // Server unreachable: say so (the next press tries again; the string is in the blocking
   // dictionary, so it is there offline). Reachable: most likely a deploy replaced this build's
   // files, so reload (once per tab), and run the command again on the fresh page.
-  const fail = (id: string, c: string | 0, el?: Element | null) =>
+  const failToLoad = (id: string, command: string | 0, element?: Element | null) =>
     fetch(import.meta.url, { method: "HEAD", cache: "no-store" })
       .then(() => {
-        if (sessionStorage[RL]) throw 0;
-        sessionStorage[RL] = c || 1;
+        if (sessionStorage[RELOADED_FOR]) throw 0;
+        sessionStorage[RELOADED_FOR] = command || 1;
         location.reload();
       })
       .catch(() => {
-        (el as HTMLElement | null)?.focus?.();
+        (element as HTMLElement | null)?.focus?.();
         toast(
           CD.t(
             `${id}.loadFail`,
-            F[id] || "This could not load. Check your connection and try again.",
+            loadFailMessages[id] || "This could not load. Check your connection and try again.",
           ),
           4e3,
         );
       });
-  const run = (c: string, e?: Event, el?: Element | null) => {
-    const k = K[c];
-    if (!k) return;
+  const run = (command: string, e?: Event, element?: Element | null) => {
+    const owner = commands[command];
+    if (!owner) return;
     e?.preventDefault();
-    const from = el || d.activeElement;
-    if (cmds[c]) return cmds[c](e, from);
-    const [id, inp] = k;
-    if (wait[c] || CD.xo[id]) return;
-    wait[c] = 1;
+    const from = element || document.activeElement;
+    if (registeredCommands[command]) return registeredCommands[command](e, from);
+    const [id, opensTextField] = owner;
+    if (commandsWaiting[command] || CD.disabledExtensions[id]) return;
+    commandsWaiting[command] = 1;
     // a command that opens a text field: iOS raises the keyboard only for a focus() inside the tap
     // itself, so a stand-in field takes it now and hands it (and anything typed) over once the
     // extension is here (main.css makes it 16px on touch screens, so iOS does not zoom). Focused
     // (unseen) meanwhile: named, and busy, for a screen reader.
-    const px = inp ? d.createElement("input") : null;
-    if (px) {
-      px.setAttribute("aria-label", CD.t(`${id}.label`, id));
-      px.setAttribute("aria-busy", "true");
-      px.style.cssText = "position:fixed;top:0;width:1px;opacity:0";
-      d.body.append(px);
-      px.focus({ preventScroll: true });
+    const standIn = opensTextField ? document.createElement("input") : null;
+    if (standIn) {
+      standIn.setAttribute("aria-label", CD.t(`${id}.label`, id));
+      standIn.setAttribute("aria-busy", "true");
+      standIn.style.cssText = "position:fixed;top:0;width:1px;opacity:0";
+      document.body.append(standIn);
+      standIn.focus({ preventScroll: true });
     }
     activate(id).then(() => {
-      delete wait[c];
-      if (cmds[c]) cmds[c](e, from);
-      px?.remove();
-      if (!cmds[c]) fail(id, c, from);
+      delete commandsWaiting[command];
+      if (registeredCommands[command]) registeredCommands[command](e, from);
+      standIn?.remove();
+      if (!registeredCommands[command]) failToLoad(id, command, from);
     });
   };
-  const host: Host = { CD, r, toast, cmds, activate, run };
+  const host: Host = { CD, route, toast, registeredCommands, activate, run };
 
-  for (const [id, k, p, a] of T) {
-    if (k & 6 || CD.xo[id] || (p && !p(CD, r))) continue;
-    const go = () => (k & 8 ? pre(id) : activate(id));
-    const later = () => (a ? setTimeout(go, a as number) : go());
-    if (k & 1) idle(later);
+  for (const [id, kind, test, delay] of triggers) {
+    if (isInteraction(kind) || CD.disabledExtensions[id] || (test && !test(CD, route))) continue;
+    const go = () => (kind & PREFETCH_ONLY ? prefetch(id) : activate(id));
+    const later = () => (delay ? setTimeout(go, delay as number) : go());
+    if (triggerOf(kind) === TriggerKind.idle) whenIdle(later);
     else later();
   }
-  lazyDict(CD);
-  if (window.CDE?.length) import("./runtime").then((rt) => rt.queue(host));
+  loadLazyDictionary(CD);
 
-  // the rows of one trigger kind (2 press, 3 hover, 4 focus) whose element the event is in
-  const hits = (e: Event, kind: number) => {
-    const t = e.target as Element | null;
-    const out: [(typeof T)[number], Element][] = [];
-    for (const w of live)
-      if ((w[1] & 7) === kind) {
-        const el = t?.closest?.(w[3] as string);
-        if (el && (!w[2] || w[2](CD, r))) out.push([w, el]);
+  if (window.CDE?.length) import("./runtime").then((runtime) => runtime.queue(host));
+
+  // the waiting rows of one trigger (press, hover, focus) whose element the event is in
+  const rowsHit = (e: Event, trigger: number) => {
+    const target = e.target as Element | null;
+    const hits: [Trigger, Element][] = [];
+    for (const row of waitingRows)
+      if (triggerOf(row[1]) === trigger) {
+        const element = target?.closest?.(row[3] as string);
+        if (element && (!row[2] || row[2](CD, route))) hits.push([row, element]);
       }
-    return out;
+    return hits;
   };
-  let rp = 0; // replaying a held click
-  const press = (e: Event) => {
-    for (const [[id, k], el] of hits(e, 2)) k & 8 ? pre(id) : activate(id, el);
+  let replaying = false; // dispatching a held click again
+  const onPress = (e: Event) => {
+    for (const [[id, kind], element] of rowsHit(e, TriggerKind.press))
+      kind & PREFETCH_ONLY ? prefetch(id) : activate(id, element);
   };
-  d.addEventListener("pointerdown", press, { passive: true });
-  d.addEventListener("click", (e) => {
+  document.addEventListener("pointerdown", onPress, { passive: true });
+  document.addEventListener("click", (e) => {
     // a click that opens a new tab or window is the browser's
-    if (rp || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    for (const [[id, k, , , c], el] of hits(e, 2)) {
-      if (k & 8) pre(id);
-      else if (c) run(c, e, el);
+    if (replaying || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    for (const [[id, kind, , , command], element] of rowsHit(e, TriggerKind.press)) {
+      if (kind & PREFETCH_ONLY) prefetch(id);
+      else if (command) run(command, e, element);
       else {
         e.preventDefault();
-        activate(id, el).then((ok) => {
-          rp = 1;
-          el.dispatchEvent(new MouseEvent("click", e));
-          rp = 0;
-          if (!ok) fail(id, 0, el);
+        activate(id, element).then((ok) => {
+          replaying = true;
+          element.dispatchEvent(new MouseEvent("click", e));
+          replaying = false;
+          if (!ok) failToLoad(id, 0, element);
         });
       }
     }
   });
-  for (const [ev, kind] of [
-    ["pointerover", 3],
-    ["focusin", 4],
+  for (const [type, trigger] of [
+    ["pointerover", TriggerKind.hover],
+    ["focusin", TriggerKind.focus],
   ] as const)
-    d.addEventListener(
-      ev,
+    document.addEventListener(
+      type,
       (e) => {
-        for (const [[id, k], el] of hits(e, kind)) k & 8 ? pre(id) : activate(id, el);
+        for (const [[id, kind], element] of rowsHit(e, trigger))
+          kind & PREFETCH_ONLY ? prefetch(id) : activate(id, element);
       },
       { passive: true },
     );
-  d.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") press(e);
-    // core's own keys come first (main.ts: "/" filters a folder)
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") onPress(e);
+    // core's own keys come first (filter.ts: "/" filters a folder)
     if (e.defaultPrevented || e.altKey) return;
-    const mod = e.ctrlKey || e.metaKey;
+    const hasModifier = e.ctrlKey || e.metaKey;
     // plain keys never fire while typing, in a dialog or in the search palette; mod+ ones always do
     if (
-      !mod &&
+      !hasModifier &&
       (e.target as Element).closest?.(
         "input,textarea,select,[contenteditable],dialog,[role=dialog],#searchRoot",
       )
     )
       return;
-    const combo = (mod ? "mod+" : "") + e.key.toLowerCase();
-    for (const [y, c] of Y) if (y === combo) return run(c, e);
+    const pressed = (hasModifier ? "mod+" : "") + e.key.toLowerCase();
+    for (const [combo, command] of keyBindings) if (combo === pressed) return run(command, e);
   });
-  // reloaded because a command's extension would not load (fail above): it runs now, once
+
+  // reloaded because a command's extension would not load (failToLoad): it runs now, once
   try {
-    const c = sessionStorage[RL];
-    if (c && c !== "2") {
-      sessionStorage[RL] = 2;
-      if (K[c]) run(c);
+    const command = sessionStorage[RELOADED_FOR];
+    if (command && command !== "2") {
+      sessionStorage[RELOADED_FOR] = 2;
+      if (commands[command]) run(command);
     }
   } catch {}
 }

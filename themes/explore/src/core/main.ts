@@ -3,9 +3,16 @@
 // behaviour only: nav state, theme toggle, popover placement, filter, copy, notice, recents and the
 // extension host (./ext/host.ts). Anything bigger is an extension (src/extensions/*), loaded with
 // import() when its manifest says: on a press, hover or focus, a hook, the page it is on, or idle.
-// Each concern is a module here; the order of the imports is the order they run.
+// Each concern is a module here; the order of the imports is the order they run. It sets up, in
+// order:
+//   1. the iPhone Safari bar fix (edge), the nav's state (nav), the theme toggle (theme), the
+//      popovers' placement (popover) and the filter (filter)
+//   2. the nav's edge observers (trackNav)
+//   3. the copy-URL button, the donation notice's close button and the recents list
+//   4. the extension host (start), with this page's route
+//   5. the per-page search metadata (./seo.ts, a chunk of its own)
 import "../styles/main.css";
-import { $, CD, cl } from "./dom";
+import { $, CD, htmlClasses } from "./dom";
 import "./edge";
 import { trackNav } from "./nav";
 import "./theme";
@@ -18,7 +25,7 @@ import { toast } from "./toast";
 
 trackNav();
 
-// ---- copy URL ------------------------------------------------------------------------------------
+// ---- copy URL -----------------------------------------------------------------------------------
 $("copyBtn")?.addEventListener("click", () => {
   navigator.clipboard?.writeText(location.href).then(
     () => toast(CD.t("list.copied", "Copied")),
@@ -28,21 +35,24 @@ $("copyBtn")?.addEventListener("click", () => {
 
 // ---- donation notice: hidden for 14 days (the boot script reads cd.notice before paint) ---------
 $("noticeX")?.addEventListener("click", () => {
-  CD.set("cd.notice", String(Date.now()));
-  cl.add("nn");
+  CD.setStored("cd.notice", String(Date.now()));
+  htmlClasses.add("is-notice-hidden");
 });
 
-// ---- recents: the last folders visited, shown by the side extension --------------------------------
-if (CD.pt === "dir" && !CD.vw) {
-  const p = location.pathname;
-  CD.set(
+// ---- recents: the last folders visited, shown by the side extension ----------------------------
+if (CD.pageType === "dir" && !CD.view) {
+  const path = location.pathname;
+  CD.setStored(
     "cd.recent",
-    JSON.stringify([p, ...readList("cd.recent").filter((x) => x !== p)].slice(0, 8)),
+    JSON.stringify(
+      [path, ...readList("cd.recent").filter((recent) => recent !== path)].slice(0, 8),
+    ),
   );
 }
 
-// ---- extensions ----------------------------------------------------------------------------------
-const r = route(CD);
-start(CD, r, toast);
-// per-page title, description, canonical and breadcrumbs: its own small chunk, off the critical path
-import("./seo").then((m) => m.seo(CD, r));
+// ---- extensions ---------------------------------------------------------------------------------
+const pageRoute = route(CD);
+start(CD, pageRoute, toast);
+// per-page title, description, canonical and breadcrumbs: its own small chunk, off the critical
+// path
+import("./seo").then((chunk) => chunk.seo(CD, pageRoute));

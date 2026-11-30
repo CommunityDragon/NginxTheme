@@ -1,6 +1,7 @@
 // A row of tabs that reads as the section's heading; each tab can carry a count
 import type { FunctionComponent } from "preact";
 
+/** SectionTabs's props */
 export interface Props {
   /** each tab's name and count (none shown when 0 or missing) */
   tabs: [string, number?][];
@@ -12,9 +13,10 @@ export interface Props {
   label: string;
 }
 
+/** a row of tabs that reads as a section's heading */
 export const SectionTabs: FunctionComponent<Props> = ({ tabs, selected, onSelect, label }) => (
   <div class="tabs" role="tablist" aria-label={label}>
-    {tabs.map(([name, n], i) => (
+    {tabs.map(([name, count], i) => (
       <button
         type="button"
         role="tab"
@@ -24,7 +26,7 @@ export const SectionTabs: FunctionComponent<Props> = ({ tabs, selected, onSelect
         key={name}
       >
         {name}
-        {n ? <span class="tab-count num">{n}</span> : null}
+        {count ? <span class="tab-count num">{count}</span> : null}
       </button>
     ))}
   </div>

@@ -1,10 +1,15 @@
 // Docs (?view=docs): the "How raw is organised" article, translated, with a side index whose
 // table of contents follows the section in view. Pages that are not written yet stay plain text.
+//
+// mount() sets up, in order (once a page):
+// 1. the view's words;
+// 2. the side index in #side and the article in #center, with its copy buttons;
+// 3. the table of contents following the section in view.
 import { render } from "preact";
 import { patchRoot } from "../../core/route";
-import { copies } from "../../lib/clipboard";
-import { type Dict, dict, type Tr } from "../../lib/dict";
-import { vx } from "../../lib/render";
+import { connectCopyButtons } from "../../lib/clipboard";
+import { type Dict, loadStrings, type Translate } from "../../lib/dict";
+import { viewContainer } from "../../lib/render";
 import "../../styles/tool-views.css";
 import type { Ctx } from "../../core/ext/api";
 import { Article } from "./components/article";
@@ -14,26 +19,30 @@ import { followContents } from "./state/contents";
 import { pickerGames } from "./state/games";
 import "./docs.css";
 
-const lazy = import.meta.glob<Dict>(["./i18n/*.json", "!./i18n/en.json"], {
+const lazyDictionaries = import.meta.glob<Dict>(["./i18n/*.json", "!./i18n/en.json"], {
   import: "default",
 });
 
 let mounted = false;
+/** renders the docs article and its side index */
 export default async function mount(ctx: Ctx) {
   if (mounted) return;
   mounted = true;
   const { CD } = ctx;
-  const t: Tr = await dict(en, lazy);
-  const d = document;
+  const t: Translate = await loadStrings(en, lazyDictionaries);
+  const doc = document;
   const binViewer = `${patchRoot(CD)}game/data/characters/ahri/?bin=ahri.bin`;
 
-  const side = vx("div");
-  render(<SideIndex t={t} binViewer={binViewer} games={pickerGames(CD.xo)} />, side);
+  const side = viewContainer("div");
+  render(
+    <SideIndex t={t} binViewer={binViewer} games={pickerGames(CD.disabledExtensions)} />,
+    side,
+  );
   // rendered once: the table of contents marks its links in place
-  const art = vx("article", "doc");
-  render(<Article t={t} binViewer={binViewer} />, art);
-  d.getElementById("side")?.append(side);
-  d.getElementById("center")?.append(art);
-  copies(ctx, art);
+  const article = viewContainer("article", "doc");
+  render(<Article t={t} binViewer={binViewer} />, article);
+  doc.getElementById("side")?.append(side);
+  doc.getElementById("center")?.append(article);
+  connectCopyButtons(ctx, article);
   followContents(side);
 }

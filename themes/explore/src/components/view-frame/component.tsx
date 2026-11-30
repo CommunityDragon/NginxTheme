@@ -4,56 +4,59 @@ import type { ComponentChildren, FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import { t } from "../../core/i18n";
 
+/** ViewFrame's props */
 export interface Props {
   /** the view's id: its cd.vw.<name> key remembers the Files tab */
   name: string;
   /** the first tab's label */
   title: string;
   /** shown after the tabs while the view is open */
-  sub?: ComponentChildren;
+  subtitle?: ComponentChildren;
   /** on the right of the tabs while the view is open */
   tools?: ComponentChildren;
   /** the view, under the tabs while it is open */
   children: ComponentChildren;
 }
 
-export const ViewFrame: FunctionComponent<Props> = ({ name, title, sub, tools, children }) => {
-  const k = `cd.vw.${name}`;
-  const [off, setOff] = useState(window.CD.get(k) === "files");
-  const pick = (f: boolean) => {
-    setOff(f);
-    window.CD.set(k, f ? "files" : null);
-    // main.css: html.vf shows the listing under the folded view (boot sets it from the same key)
-    document.documentElement.classList.toggle("vf", f);
-    if (f) document.getElementById("filt")?.focus({ preventScroll: true });
+/** the tabs and the view; the Files tab hides the view and shows the listing */
+export const ViewFrame: FunctionComponent<Props> = ({ name, title, subtitle, tools, children }) => {
+  const storageKey = `cd.vw.${name}`;
+  const [folded, setFolded] = useState(window.CD.getStored(storageKey) === "files");
+  const pickTab = (showFiles: boolean) => {
+    setFolded(showFiles);
+    window.CD.setStored(storageKey, showFiles ? "files" : null);
+    // main.css: html.is-view-folded shows the listing under the folded view (boot sets it from the
+    // same key)
+    document.documentElement.classList.toggle("is-view-folded", showFiles);
+    if (showFiles) document.getElementById("filt")?.focus({ preventScroll: true });
   };
   return (
     <>
-      <div class="vh">
-        <div class="tabs wtabs" role="tablist">
+      <div class="view-frame__header">
+        <div class="tabs view-frame__tabs" role="tablist">
           <button
             type="button"
             role="tab"
-            aria-selected={!off}
-            class={off ? "" : "on"}
-            onClick={() => pick(false)}
+            aria-selected={!folded}
+            class={folded ? "" : "on"}
+            onClick={() => pickTab(false)}
           >
             {title}
           </button>
           <button
             type="button"
             role="tab"
-            aria-selected={off}
-            class={off ? "on" : ""}
-            onClick={() => pick(true)}
+            aria-selected={folded}
+            class={folded ? "on" : ""}
+            onClick={() => pickTab(true)}
           >
             {t("champion.files")}
           </button>
         </div>
-        {!off && sub && <span class="vsub">{sub}</span>}
-        {!off && tools && <div class="vt">{tools}</div>}
+        {!folded && subtitle && <span class="view-frame__subtitle">{subtitle}</span>}
+        {!folded && tools && <div class="view-frame__tools">{tools}</div>}
       </div>
-      {!off && children}
+      {!folded && children}
     </>
   );
 };

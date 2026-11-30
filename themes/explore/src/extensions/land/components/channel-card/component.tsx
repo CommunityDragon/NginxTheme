@@ -3,6 +3,7 @@ import GAMES from "virtual:cd-games-land";
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
 
+/** ChannelCard's props */
 export interface Props {
   /** the game */
   game: string;
@@ -12,8 +13,9 @@ export interface Props {
   children: ComponentChildren;
 }
 
+/** a channel's card, on its art: name and folder over its values */
 export const ChannelCard: FunctionComponent<Props> = ({ game, channel, children }) => {
-  const [art, position] = GAMES[game].c[channel];
+  const [art, position] = GAMES[game].cards[channel];
   return (
     <a
       class="channel-card"

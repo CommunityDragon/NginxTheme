@@ -1,61 +1,81 @@
-// The <html> classes (js, pt-<page type>, g-<game>, vw-<view>, dark, p-*, nn, x-<id> …) and --g, set
-// before the first paint, plus the hero art's preload.
-import { d, get, h } from "./dom";
+// The <html> classes (js, pt-<page type>, g-<game>, has-view-<view>, dark, p-*, is-notice-hidden,
+// is-extension-off-<id> …) and --g, set before the first paint, plus the hero art's preload.
+import { doc, getStored, html } from "./dom";
 import { dark, prefs } from "./prefs";
-import { ag, g, gm, gr, P, ps, pt, rd, vw, xo } from "./route";
+import {
+  autoGrid,
+  disabledExtensions,
+  displayMode,
+  game,
+  isRedirecting,
+  otherGameRoot,
+  pageType,
+  pathBelowGameRoot,
+  pathname,
+  view,
+} from "./route";
 
-const COLOR: Record<string, string> = __COLOR__;
-export const cls = ["js", `pt-${pt}`, `g-${g}`];
-if (vw) cls.push("vw", `vw-${vw}`);
+const GAME_COLORS: Record<string, string> = __COLOR__;
+/** the classes set on <html>, before an off extension's are dropped (boot.ts reads
+ *  "is-notice-hidden") */
+export const htmlClasses = ["js", `pt-${pageType}`, `g-${game}`];
+if (view) htmlClasses.push("has-view", `has-view-${view}`);
 // a view folded to its Files tab (components/view-frame) shows the listing under its tabs
-if (vw && get(`cd.vw.${vw}`) === "files") cls.push("vf");
+if (view && getStored(`cd.vw.${view}`) === "files") htmlClasses.push("is-view-folded");
 if (
-  gm === "grid" ||
-  (ag &&
-    (/game-data\/global\/[^/]+\/assets\/characters\/[^/]+\/skins\/$/.test(P) ||
-      (get("cd.gv") || "").split("\n").includes(P)))
+  displayMode === "grid" ||
+  (autoGrid &&
+    (/game-data\/global\/[^/]+\/assets\/characters\/[^/]+\/skins\/$/.test(pathname) ||
+      (getStored("cd.gv") || "").split("\n").includes(pathname)))
 )
-  cls.push("gv");
+  htmlClasses.push("is-grid-view");
 // a game's root (/lol/, /tft/, /val/): the landing block lists every version, so the plain
 // listing is hidden
-if (pt === "game" && !ps[0]) cls.push("lroot");
-// details panel column (filled by the details extension); the panel button / x toggles cd.prefs.nodet
-if (pt === "dir" && !vw && !prefs.nodet) cls.push("dp");
-// a shared #f= link opens the phone sheet; its spacer under the list (main.css .fsel) is there from
-// the first paint, so selecting the file later moves nothing. The details extension drops the class
-if (pt === "dir" && !vw && /^#f=./.test(location.hash)) cls.push("fsel");
-if (dark) cls.push("dark");
-if (prefs.compact) cls.push("p-compact");
-if (prefs.noart) cls.push("p-noart");
-if (Date.now() - Number(get("cd.notice") || 0) < 14 * 864e5) cls.push("nn");
-// x-<id>: an extension is off (CSS hides what would open it)
-for (const x in xo) cls.push(`x-${x}`);
-h.className = cls.filter((c) => !xo[__EXT__.r[c]]).join(" ");
-h.style.setProperty("--g", COLOR[g]);
+if (pageType === "game" && !pathBelowGameRoot[0]) htmlClasses.push("lroot");
+// details panel column (filled by the details extension); the panel button / x toggles
+// cd.prefs.nodet
+if (pageType === "dir" && !view && !prefs.nodet) htmlClasses.push("dp");
+// a shared #f= link opens the phone sheet; its spacer under the list (main.css .has-shared-file) is
+// there from the first paint, so selecting the file later moves nothing. The details extension
+// drops the class
+if (pageType === "dir" && !view && /^#f=./.test(location.hash)) htmlClasses.push("has-shared-file");
+if (dark) htmlClasses.push("dark");
+if (prefs.compact) htmlClasses.push("p-compact");
+if (prefs.noart) htmlClasses.push("p-noart");
+if (Date.now() - Number(getStored("cd.notice") || 0) < 14 * 864e5)
+  htmlClasses.push("is-notice-hidden");
+// is-extension-off-<id>: an extension is off (CSS hides what would open it)
+for (const id in disabledExtensions) htmlClasses.push(`is-extension-off-${id}`);
+html.className = htmlClasses
+  .filter((className) => !disabledExtensions[__EXT__.classOwners[className]])
+  .join(" ");
+html.style.setProperty("--g", GAME_COLORS[game]);
 // iPhone Safari 26+, in the browser: main.css (html.edge) keeps the window's scroll native and
 // lays the nav out so its blur reaches behind the status bar (#nx, #no, #nw).
 {
-  const ua = navigator.userAgent;
-  const v = +(/Version\/(\d+)/.exec(ua)?.[1] ?? 0);
+  const userAgent = navigator.userAgent;
+  const safariVersion = +(/Version\/(\d+)/.exec(userAgent)?.[1] ?? 0);
   if (
-    /iPhone|iPod/.test(ua) &&
-    /Safari\//.test(ua) &&
-    v >= 26 &&
+    /iPhone|iPod/.test(userAgent) &&
+    /Safari\//.test(userAgent) &&
+    safariVersion >= 26 &&
     !(
       matchMedia("(display-mode:standalone)").matches ||
       (navigator as { standalone?: boolean }).standalone
     )
   )
-    h.classList.add("edge");
+    html.classList.add("edge");
 }
 
-// the hero <img> gets its src from CD.h() in <body>; start the download now, from <head>
-export const art = rd || prefs.noart ? "" : gr ? __IMG__[`art-${g}`] : __IMG__.hero;
-if (art) {
-  const l = d.createElement("link");
-  l.rel = "preload";
-  l.as = "image";
-  l.href = art;
-  l.setAttribute("fetchpriority", "high");
-  d.head.append(l);
+/** the hero art's URL, "" when none shows. The hero <img> gets it from CD.fillHero() in <body>;
+ *  the download starts now, from <head> */
+export const heroArt =
+  isRedirecting || prefs.noart ? "" : otherGameRoot ? __IMG__[`art-${game}`] : __IMG__.hero;
+if (heroArt) {
+  const link = doc.createElement("link");
+  link.rel = "preload";
+  link.as = "image";
+  link.href = heroArt;
+  link.setAttribute("fetchpriority", "high");
+  doc.head.append(link);
 }

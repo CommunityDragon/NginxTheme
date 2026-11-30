@@ -3,9 +3,10 @@
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { t } from "../../../../core/i18n";
-import { GD, lgd } from "../../../../lib/game-data";
+import { gameDataRoot, lolGameDataUrl } from "../../../../lib/game-data";
 import type { Champion } from "../../state/types";
 
+/** SkinPicker's props */
 export interface Props {
   /** the page's patch ("" outside one) */
   patch: string;
@@ -17,28 +18,38 @@ export interface Props {
   lang?: string;
 }
 
+/** the picked skin's name, gem and number, over the strip of skins */
 export const SkinPicker: FunctionComponent<Props> = ({ patch, champion, skin, lang }) => {
-  const si = Math.max(
+  const selectedIndex = Math.max(
     0,
-    champion.skins.findIndex((s) => s.id === skin),
+    champion.skins.findIndex((candidate) => candidate.id === skin),
   );
-  const sk = champion.skins[si];
+  const selectedSkin = champion.skins[selectedIndex];
   const strip = useRef<HTMLDivElement>(null);
   // the picked skin scrolls into the strip sideways only: scrollIntoView also moved the page to it
   useEffect(() => {
-    const s = strip.current;
-    const o = s?.querySelector(".is-selected")?.getBoundingClientRect();
-    const b = s?.getBoundingClientRect();
-    if (s && o && b && (o.left < b.left || o.right > b.right))
-      s.scrollLeft += o.left - b.left - (b.width - o.width) / 2;
-  }, [si]);
-  const rar = sk?.rarity?.replace(/^k/, "").toLowerCase();
-  const gem = rar && rar !== "norarity" ? `${GD(patch)}v1/rarity-gem-icons/${rar}.png` : "";
+    const stripElement = strip.current;
+    const pickedRect = stripElement?.querySelector(".is-selected")?.getBoundingClientRect();
+    const stripRect = stripElement?.getBoundingClientRect();
+    if (
+      stripElement &&
+      pickedRect &&
+      stripRect &&
+      (pickedRect.left < stripRect.left || pickedRect.right > stripRect.right)
+    )
+      stripElement.scrollLeft +=
+        pickedRect.left - stripRect.left - (stripRect.width - pickedRect.width) / 2;
+  }, [selectedIndex]);
+  const rarity = selectedSkin?.rarity?.replace(/^k/, "").toLowerCase();
+  const gem =
+    rarity && rarity !== "norarity"
+      ? `${gameDataRoot(patch)}v1/rarity-gem-icons/${rarity}.png`
+      : "";
   return (
     <>
       <div class="skin-picker__header">
         <span class="skin-picker__name" lang={lang}>
-          {sk?.name}
+          {selectedSkin?.name}
         </span>
         {gem && (
           <img
@@ -50,24 +61,24 @@ export const SkinPicker: FunctionComponent<Props> = ({ patch, champion, skin, la
           />
         )}
         <span class="skin-picker__count num">
-          {t("champion.skins", { n: si + 1, total: champion.skins.length })}
+          {t("champion.skins", { n: selectedIndex + 1, total: champion.skins.length })}
         </span>
       </div>
       <div class="skin-picker__strip" role="listbox" ref={strip}>
-        {champion.skins.map((s) => (
+        {champion.skins.map((option) => (
           <button
             type="button"
             role="option"
-            aria-selected={s === sk}
-            class={`skin-picker__option${s === sk ? " is-selected" : ""}`}
-            title={s.name}
-            aria-label={s.name}
+            aria-selected={option === selectedSkin}
+            class={`skin-picker__option${option === selectedSkin ? " is-selected" : ""}`}
+            title={option.name}
+            aria-label={option.name}
             onClick={() => {
-              history.replaceState(null, "", `#${champion.id}/${s.id}`);
+              history.replaceState(null, "", `#${champion.id}/${option.id}`);
               dispatchEvent(new HashChangeEvent("hashchange"));
             }}
           >
-            <img loading="lazy" src={lgd(patch, s.tilePath)} alt="" />
+            <img loading="lazy" src={lolGameDataUrl(patch, option.tilePath)} alt="" />
           </button>
         ))}
       </div>

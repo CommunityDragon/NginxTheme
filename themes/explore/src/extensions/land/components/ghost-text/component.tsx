@@ -2,11 +2,13 @@
 // as the real one will
 import type { ComponentChildren, FunctionComponent } from "preact";
 
+/** GhostText's props */
 export interface Props {
   /** the words it stands for */
   children: ComponentChildren;
 }
 
+/** words drawn as a bar their size while they load */
 export const GhostText: FunctionComponent<Props> = ({ children }) => (
   <span class="ghost-text" aria-hidden="true">
     {children}

@@ -1,61 +1,72 @@
+// The page's globals (window.CD, set up by the boot script) and the build's virtual modules
+// (tooling/extensions/), shared by boot, core and the extensions.
+
 /** Page type: home hub, game landing (/lol/, /lol/latest/, /val/latest/), any
- *  folder, or a status page (404.html, 500.html: nginx's error pages; CD.st says which) */
+ *  folder, or a status page (404.html, 500.html: nginx's error pages; CD.status says which) */
 type PageType = "home" | "game" | "dir" | "nf";
 
 /** Set up synchronously by the inline boot script in <head>; shared by core and extensions. */
 interface CDGlobal {
-  pt: PageType;
+  pageType: PageType;
   /** the status a status page was sent for (404, 500); 0 on every other page */
-  st: number;
+  status: number;
   /** game key: a game extension's id (shared/games/<id>/); the main game's
    *  outside every game root */
-  g: string;
+  game: string;
   /** root of a game other than the main one when the page is under one; "" for the main game */
-  gr: string;
+  otherGameRoot: string;
   /** the page's game root segment (any game's, the main one's too); "" on the home page and outside
    *  a game */
-  r: string;
-  /** special view requested by the URL (?view=<name>, ?bin=<file> gives "bin"); "" for a plain listing */
-  vw: string;
+  gameRoot: string;
+  /** special view requested by the URL (?view=<name>, ?bin=<file> gives "bin"); "" for a plain
+   *  listing */
+  view: string;
   /** extensions off for this page (the user's switches over the defaults, core/ext/) */
-  xo: Record<string, 1>;
+  disabledExtensions: Record<string, 1>;
   lang: string;
   /** decoded path segments of location.pathname */
-  seg: string[];
+  segments: string[];
   /** dictionary for non-English locales (flattened keys), set by the blocking i18n script */
+  dictionary?: Record<string, string>;
+  /** @deprecated the dictionary under its old name, for scripts outside this repo; use dictionary */
   L?: Record<string, string>;
-  /** URL of the lazy dictionary with extension-only strings (non-English), merged into L by core */
-  X?: string;
+  /** URL of the lazy dictionary with extension-only strings (non-English), merged into the
+   *  dictionary by core */
+  lazyDictionaryUrl?: string;
   /** translate with an English fallback */
-  t(k: string, en: string): string;
+  t(key: string, english: string): string;
   /** replace {name} placeholders */
-  f(s: string, v: Record<string, string | number>): string;
-  /** plural with an English fallback: "{n} files" from k.one / k.few / … / k.other (Intl.PluralRules
-   *  of the UI language), {n} formatted in it. Extensions use tn() from core/i18n.ts instead. */
-  tn(k: string, n: number, one: string, other: string): string;
+  format(template: string, values: Record<string, string | number>): string;
+  /** plural with an English fallback: "{n} files" from key.one / key.few / … / key.other
+   *  (Intl.PluralRules of the UI language), {n} formatted in it. Extensions use tn() from
+   *  core/i18n.ts instead. */
+  tn(key: string, count: number, one: string, other: string): string;
   /** number of listing rows; `big` when the virtual list extension takes over */
-  n: number;
-  big: boolean;
+  rowCount: number;
+  isBigListing: boolean;
   /** hero, crumbs, listing enhancers called by inline scripts in the shell */
-  hk(): void;
-  h(): void;
-  c(): void;
+  setHeroClasses(): void;
+  fillHero(): void;
+  fillCrumbs(): void;
   /** fill [data-ver] elements from the cd.ver cache */
-  v(): void;
-  e(): void;
-  /** format an nginx listing date ("2026-Nov-18 07:24", UTC) for display; `full`: date and time, UTC */
-  dt(s: string, full?: 1): string;
-  /** nginx's size text ("602.3 KiB") in the UI language: decimal sign and unit names (list.units.*) */
-  sz(s: string): string;
-  /** a listing link's file name: head (.b, cut by its ellipsis), the stem's end (.t) and the extension (.x) */
-  nm(a: HTMLElement, n: string): void;
-  s(): void;
+  fillVersions(): void;
+  enhanceListing(): void;
+  /** format an nginx listing date ("2026-Nov-18 07:24", UTC) for display; `full`: date and time,
+   *  UTC */
+  formatDate(text: string, full?: 1): string;
+  /** nginx's size text ("602.3 KiB") in the UI language: decimal sign and unit names
+   *  (list.units.*) */
+  formatSize(text: string): string;
+  /** a listing link's file name: head (.b, cut by its ellipsis), the stem's end (.t) and the
+   *  extension (.x) */
+  splitFileName(link: HTMLElement, name: string): void;
+  fillSearchLabels(): void;
   /** i18n script hooks: re-observe, translate a subtree */
-  T?: () => void;
-  tr?: (root: ParentNode) => void;
+  observeTranslations?: () => void;
+  translateTree?: (root: ParentNode) => void;
   /** localStorage helpers that never throw */
-  get(k: string): string | null;
-  set(k: string, v: string | null): void;
+  getStored(key: string): string | null;
+  setStored(key: string, value: string | null): void;
 }
 interface Window {
   CD: CDGlobal;
@@ -70,37 +81,40 @@ declare module "virtual:cd-en" {
 
 /** core/ext/host.ts tables, compiled from the manifests (tooling/extensions/manifests.ts) */
 declare module "virtual:cd-ext" {
-  /** [id, kind (0 now, 1 idle, 2 press, 3 hover, 4 focus; +8 prefetch only), state test, delay ms or
-   *  selector, command] */
-  export const T: [
-    string,
-    number,
-    0 | ((C: CDGlobal, r: import("./core/route").Route) => boolean),
-    (string | number)?,
-    string?,
+  /** when to activate or prefetch each extension: a row per manifest condition (except hooks) */
+  export const triggers: [
+    id: string,
+    /** what starts it (core/ext/trigger-kind.ts TriggerKind), + PREFETCH_ONLY */
+    kind: number,
+    /** the condition's page-state test (core/ext/conditions.ts compile()); 0 for none */
+    test: 0 | ((CD: CDGlobal, route: import("./core/route").Route) => boolean),
+    /** ms to wait (now, idle) or the selector of the element (press, hover, focus) */
+    delayOrSelector?: string | number,
+    /** the command a press runs */
+    command?: string,
   ][];
-  /** command -> [extension, opens a text field] */
-  export const K: Record<string, [string, number]>;
-  /** [key combo, command] */
-  export const Y: [string, string][];
-  /** English load-failure message per extension */
-  export const F: Record<string, string>;
+  /** command -> the extension that registers it, and whether it opens a text field (1) */
+  export const commands: Record<string, [extension: string, opensTextField: number]>;
+  /** key combo ("mod+k", "/") -> command, in manifest order */
+  export const keyBindings: [combo: string, command: string][];
+  /** English load-failure message per extension (en.json <id>.loadFail) */
+  export const loadFailMessages: Record<string, string>;
   /** extension -> import() of its chunk (a game has none) */
-  export const L: Record<string, () => Promise<import("./core/ext/api").Module>>;
+  export const chunks: Record<string, () => Promise<import("./core/ext/api").Module>>;
 }
 declare module "virtual:cd-ext-meta" {
   const meta: Record<
     string,
     {
       /** on by default */
-      d: boolean;
+      isDefault: boolean;
       /** required */
-      q: boolean;
-      c: import("./core/ext/api").Listed;
+      isRequired: boolean;
+      contributes: import("./core/ext/api").Listed;
       /** hooks that activate it */
-      h: string[];
+      hooks: string[];
       /** a game (contributes.game) */
-      g?: 1;
+      isGame?: 1;
     }
   >;
   export default meta;
@@ -138,21 +152,21 @@ declare module "virtual:cd-games-land" {
     string,
     {
       /** channel -> [card art URL, object-position] */
-      c: Record<string, [string, string]>;
+      cards: Record<string, [string, string]>;
       /** popular files */
-      p: [string, ([string] | [string, string])[]][];
+      popular: [string, ([string] | [string, string])[]][];
       /** accent colour (color) */
-      a: string;
+      color: string;
       /** version.patch, version.build */
-      n?: RegExp;
-      b?: RegExp;
+      patchPattern?: RegExp;
+      buildPattern?: RegExp;
       /** version.dated, version.shape, version.empty */
-      d?: string;
-      s?: [number, number];
-      e?: 1;
+      dated?: string;
+      shape?: [number, number];
+      empty?: 1;
       /** home.ghost: version, export as {files f, bytes b, images i, took d, build n} */
-      v?: string;
-      x?: { f: number; b: number; i: number; d: string; n?: string };
+      ghostVersion?: string;
+      ghostExport?: { files: number; bytes: number; images: number; took: string; build?: string };
     }
   >;
   export default games;

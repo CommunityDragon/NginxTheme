@@ -5,6 +5,14 @@
 // (mouse) or click, closes on leave, outside press or Esc; arrows and Tab move through it.
 // Plain DOM, no Preact: the panels are already in the page. The CSS is inlined into this chunk
 // (one file fewer in core's preload map, which is on the critical path).
+//
+// mount() sets up, in order (once a page):
+// 1. the CSS;
+// 2. the shared popup, the current game marked in it, and the extra links;
+// 3. the desktop panel, the sheet's history entry and the phone menu;
+// 4. the panel's input: hover, clicks and keys;
+// 5. the first open: the panel a native popover had open, else the phone's sheet built ahead, or
+//    the panel of a trigger already under the pointer.
 import type { Ctx } from "../../core/ext/api";
 import css from "./navmenu.css?inline";
 import { addExtraLinks } from "./state/extra-links";
@@ -14,32 +22,48 @@ import { phoneMenu } from "./state/phone-menu";
 import { markCurrentGame, sharedPopup } from "./state/popup";
 import { sheetHistory } from "./state/sheet-history";
 
+/** turns the nav's menus into one animated panel, and the phone's sheet */
 export default function mount(ctx: Ctx) {
-  const d = document;
-  const nav = d.getElementById("nav");
+  const doc = document;
+  const nav = doc.getElementById("nav");
   if (!nav || nav.dataset.nm) return;
   nav.dataset.nm = "1";
-  const sty = d.createElement("style");
-  sty.textContent = css;
-  d.head.append(sty);
+  const style = doc.createElement("style");
+  style.textContent = css;
+  doc.head.append(style);
 
   const phone = matchMedia("(max-width:860px)");
-  const full = matchMedia("(max-width:640px),(max-height:480px)"); // search's full-screen palette
+  // search's full-screen palette
+  const fullScreenSearch = matchMedia("(max-width:640px),(max-height:480px)");
   // the press that activated this was held by core and is replayed on its button once this returns,
   // so the button's own click handler (state/panel-input) opens the panel (or, on a phone, the
   // sheet)
-  const pj = d.getElementById("projBtn");
+  const menuButton = doc.getElementById("projBtn");
 
-  const popup = sharedPopup(nav, pj, phone);
+  const popup = sharedPopup(nav, menuButton, phone);
   markCurrentGame();
   addExtraLinks();
-  window.CD?.tr?.(popup.popup);
+  window.CD?.translateTree?.(popup.popup);
 
   const panel = desktopPanel(popup);
   // the sheet's toggle, bound once the menu below exists (popstate only runs it later)
-  const entry = sheetHistory(phone, (on) => menu.toggle(on));
-  const menu = phoneMenu({ ctx, nav, pj, phone, full, entry, hidePanel: () => panel.hide() });
-  const openHovered = panelInput({ popup, panel, pj, phone, toggle: menu.toggle });
+  const entry = sheetHistory(phone, (open) => menu.toggle(open));
+  const menu = phoneMenu({
+    ctx,
+    nav,
+    menuButton,
+    phone,
+    fullScreenSearch,
+    entry,
+    hidePanel: () => panel.hide(),
+  });
+  const openHovered = panelInput({
+    popup,
+    panel,
+    menuButton,
+    phone,
+    toggle: menu.toggle,
+  });
 
   if (popup.reopen >= 0) panel.show(popup.reopen);
   // on a phone, build the (hidden) sheet ahead, so the first tap only has to show it

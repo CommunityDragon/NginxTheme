@@ -1,9 +1,11 @@
+// The article's table of patch channels.
 import type { FunctionComponent } from "preact";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 
+/** ChannelTable's props */
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
 }
 
 /** the patch folders at the top of raw: the moving channels and a fixed patch */

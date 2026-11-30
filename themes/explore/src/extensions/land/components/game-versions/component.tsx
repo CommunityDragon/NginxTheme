@@ -2,14 +2,16 @@
 import GAMES from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
+import { when } from "../../state/format";
 import type { Game } from "../../state/game";
-import { bars, when } from "../../state/util";
+import { bars } from "../../state/placeholders";
 import { shape, shapeGuess } from "../../state/version-shape";
 import { EarlierVersions } from "../earlier-versions";
 import { PlaceholderBar } from "../placeholder-bar";
 import { SpriteIcon } from "../sprite-icon";
 import { TimelinePlaceholder } from "../timeline-placeholder";
 
+/** GameVersions's props */
 export interface Props {
   /** the game's root data; missing before a first fetch: placeholders in its last shape */
   data?: Game;
@@ -18,41 +20,50 @@ export interface Props {
   CD: CDGlobal;
 }
 
-export const GameVersions: FunctionComponent<Props> = ({ data: x, game: gm, CD }) => {
-  const [n, g] = x ? [0, 0] : shapeGuess(CD, gm);
-  const s = x && shape(x);
+/** another game's root, left: its export folders as tiles and folded rows */
+export const GameVersions: FunctionComponent<Props> = ({ data, game, CD }) => {
+  const [tileCount, rowCount] = data ? [0, 0] : shapeGuess(CD, game);
+  const layout = data && shape(data);
   return (
-    <section class="homegrid__main pick" aria-busy={!x} aria-labelledby="pk">
+    <section class="homegrid__main pick" aria-busy={!data} aria-labelledby="pk">
       <header>
         <h2 id="pk">{t("land.versions")}</h2>
-        <a class="pick__json" href={`/json/${gm}/`}>
+        <a class="pick__json" href={`/json/${game}/`}>
           <SpriteIcon name="json" class="i sm" />
           JSON
         </a>
       </header>
-      {x && !x.p.length && <p class="last-check">{t("land.noExport")}</p>}
+      {data && !data.p.length && <p class="last-check">{t("land.noExport")}</p>}
       {/* narrow tiles while every name fits; before a fetch, unless its names end in a build */}
       <div
         class={
-          (s ? s.tiles.every(([v]) => v.length <= 7) : !GAMES[gm].b)
+          (
+            layout
+              ? layout.tiles.every(([folder]) => folder.length <= 7)
+              : !GAMES[game].buildPattern
+          )
             ? "tiles wide lean"
             : "tiles wide"
         }
       >
-        {s
-          ? s.tiles.map(([v, ts]) => (
-              <a class={v === s.lv ? "tile tile--live" : "tile"} href={`/${gm}/${v}/`} key={v}>
-                <b class="num">{v}</b>
+        {layout
+          ? layout.tiles.map(([folder, time]) => (
+              <a
+                class={folder === layout.liveFolder ? "tile tile--live" : "tile"}
+                href={`/${game}/${folder}/`}
+                key={folder}
+              >
+                <b class="num">{folder}</b>
                 <span>
-                  {s.nd.has(v)
+                  {layout.undated.has(folder)
                     ? t("land.noDate")
-                    : v === s.pb
-                      ? `PBE · ${when(ts, CD.lang)}`
-                      : when(ts, CD.lang)}
+                    : folder === layout.pbeFolder
+                      ? `PBE · ${when(time, CD.lang)}`
+                      : when(time, CD.lang)}
                 </span>
               </a>
             ))
-          : bars(n, (i) => (
+          : bars(tileCount, (i) => (
               <span class="tile is-placeholder" key={i}>
                 <b>
                   <PlaceholderBar />
@@ -63,12 +74,12 @@ export const GameVersions: FunctionComponent<Props> = ({ data: x, game: gm, CD }
               </span>
             ))}
       </div>
-      {s
-        ? s.by.size > 0 && <EarlierVersions game={gm} majors={s.by} />
-        : g > 0 && (
+      {layout
+        ? layout.folded.size > 0 && <EarlierVersions game={game} majors={layout.folded} />
+        : rowCount > 0 && (
             <>
               <h3>{t("land.earlierV")}</h3>
-              <TimelinePlaceholder rows={g} />
+              <TimelinePlaceholder rows={rowCount} />
             </>
           )}
     </section>

@@ -1,18 +1,20 @@
 // The visitor's own lists: pins (the details panel's Pin, cd.pins) and recently opened folders
 // (cd.recent)
 
-export const stored = (CD: CDGlobal, k: string): string[] => {
+/** a list kept in localStorage, [] when it is missing or broken */
+export const storedList = (CD: CDGlobal, key: string): string[] => {
   try {
-    const l = JSON.parse(CD.get(k) || "[]");
-    return Array.isArray(l) ? l : [];
+    const list = JSON.parse(CD.getStored(key) || "[]");
+    return Array.isArray(list) ? list : [];
   } catch {
     return [];
   }
 };
-export const decode = (s: string) => {
+/** a URL-encoded text decoded, or as it is when it cannot be */
+export const decode = (text: string) => {
   try {
-    return decodeURIComponent(s);
+    return decodeURIComponent(text);
   } catch {
-    return s;
+    return text;
   }
 };

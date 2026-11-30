@@ -1,0 +1,102 @@
+// What the panel shows, as [bar, body]: "This folder", or one file with its preview, links and
+// facts
+
+import { t } from "../../../core/i18n";
+import type { Route } from "../../../core/route";
+import { kindOf, type Row } from "../../../lib/rows";
+import { FileBody } from "../components/file-body";
+import { FilePreview } from "../components/file-preview";
+import { FolderBody } from "../components/folder-body";
+import { LinkBlock } from "../components/link-block";
+import { PanelBar } from "../components/panel-bar";
+import { cdnFor } from "./cdn-link";
+import type { FileActionLink } from "./file-actions";
+import type { Preview } from "./preview";
+import { readPins } from "./storage";
+import { fileSummary, folderSummary } from "./summary";
+
+/** what the panel's content is drawn from */
+export interface ContentOptions {
+  CD: CDGlobal;
+  route: Route;
+  /** the folder's rows */
+  rows: Row[];
+  /** the folder's pathname */
+  base: string;
+  /** a row's href as a full URL */
+  absoluteUrl: (href: string) => string;
+  /** the first other extension's button for a file (state/file-actions.ts) */
+  action: (name: string) => FileActionLink | undefined;
+  /** the version the route's patch is on now, "" when unknown */
+  version: string;
+  /** the link's tab: "latest", or "patch" while it is pinned to that version */
+  tab: () => string;
+  /** the selected text file's preview: undefined while it loads, null when it failed */
+  loaded: () => Preview | null | undefined;
+}
+
+/** the panel's content: folder() and file() are [bar, body]; binJsonOf() finds a .bin's JSON */
+export function panelContent({
+  CD,
+  route,
+  rows,
+  base,
+  absoluteUrl,
+  action,
+  version,
+  tab,
+  loaded,
+}: ContentOptions) {
+  const binJsonOf = (row: Row) =>
+    kindOf(row.name) === "bin"
+      ? rows.find((candidate) => candidate.name === `${row.name}.json`)
+      : undefined;
+  const linkBlock = (url: string) => (
+    <LinkBlock url={url} patch={route.patch} version={version} tab={tab()} />
+  );
+
+  // "This folder": [bar, body]
+  const folder = () => [
+    <PanelBar title={t("details.folder")} pinPath={base} pinned={readPins().includes(base)} />,
+    <FolderBody
+      name={CD.segments[CD.segments.length - 1] || "/"}
+      summary={folderSummary(CD, rows)}
+      url={location.origin + base}
+      link={linkBlock(location.origin + base)}
+    />,
+  ];
+  // one file: [bar, body]
+  const file = (row: Row) => {
+    const url = absoluteUrl(row.href);
+    const kind = kindOf(row.name);
+    return [
+      <PanelBar
+        title={t("details.file")}
+        pinPath={base + row.href}
+        pinned={readPins().includes(base + row.href)}
+        open={url}
+      />,
+      <FileBody
+        name={row.name}
+        url={url}
+        summary={fileSummary(CD, row, kind)}
+        size={CD.formatSize(row.size)}
+        modified={CD.formatDate(row.date, 1)}
+        action={action(row.name)}
+        cdn={cdnFor(route.patch, route.prefix + row.name)}
+        preview={
+          <FilePreview
+            kind={kind}
+            url={url}
+            icons={/icons/i.test(route.prefix)}
+            text={kind === "text" || !!binJsonOf(row)}
+            loaded={loaded()}
+            lang={CD.lang}
+          />
+        }
+        link={linkBlock(url)}
+      />,
+    ];
+  };
+  return { folder, file, binJsonOf };
+}

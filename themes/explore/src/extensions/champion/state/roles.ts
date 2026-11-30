@@ -1,10 +1,12 @@
 // The card's summary line: the champion's title, then its roles.
 import { t } from "../../../core/i18n";
 
-export const capitalize = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
+/** the text with its first letter in capitals */
+export const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
-// roles are ids ("mage") in every locale: the names come from the UI strings, joined per language
-export const roleNames = (r: string[]) =>
+/** the roles' names, joined as a list in the page's language. Roles are ids ("mage") in every
+ *  locale: the names come from the UI strings */
+export const roleNames = (roles: string[]) =>
   new Intl.ListFormat(window.CD.lang, { type: "conjunction" }).format(
-    r.map((x) => t(`champion.role.${x}`).replace(/^champion\.role\./, x)),
+    roles.map((role) => t(`champion.role.${role}`).replace(/^champion\.role\./, role)),
   );

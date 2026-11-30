@@ -2,30 +2,32 @@
 import type { FunctionComponent } from "preact";
 import type { PaletteState } from "../../state/use-palette";
 
+/** Footer's props */
 export interface Props {
   /** the palette's state and handlers (../../state/use-palette.ts) */
   palette: PaletteState;
 }
 
+/** the key hints and the result count */
 export const Footer: FunctionComponent<Props> = ({ palette }) => {
-  const { tr, n, prefix } = palette;
+  const { tr: translate, rowCount, prefix } = palette;
   // keys with nothing to act on (no rows; no link to copy) fade out where they stand: nothing moves
   const hint = (key: string, label: string, unavailable = false) => (
     <span class={unavailable ? "search-footer__key is-unavailable" : "search-footer__key"}>
       <kbd>{key}</kbd>
-      {tr(label)}
+      {translate(label)}
     </span>
   );
   return (
     <div class="search-footer">
       <div class="search-footer__keys">
-        {hint(tr("palette.kEsc"), "palette.kClose")}
-        {prefix ? hint(tr("palette.kTab"), "palette.kScope") : null}
-        {hint("↑↓", "palette.kMove", !n)}
-        {hint("↵", "palette.kOpen", !n)}
+        {hint(translate("palette.kEsc"), "palette.kClose")}
+        {prefix ? hint(translate("palette.kTab"), "palette.kScope") : null}
+        {hint("↑↓", "palette.kMove", !rowCount)}
+        {hint("↵", "palette.kOpen", !rowCount)}
         {hint("⇧↵", "palette.kCopy", !palette.anyUrl)}
       </div>
-      <span class="search-footer__count">{palette.stat}</span>
+      <span class="search-footer__count">{palette.countText}</span>
     </div>
   );
 };

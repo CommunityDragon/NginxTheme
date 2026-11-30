@@ -20,12 +20,12 @@
 .hero-bg img:not([src]) {
   display: none;
 }
-/* the art fades in once it has arrived: CD.h adds .ok on load, or at once when it is cached. Without
+/* the art fades in once it has arrived: CD.fillHero adds .ok on load, or at once when it is cached. Without
    JS (no html.js) nothing hides it; the home art's own heroIn entrance waits for .ok instead */
 html.js #heroImg:not(.ok) {
   opacity: 0;
 }
-html.js .hero:not(.hd) > .hero-row {
+html.js .hero:not(.is-ready) > .hero-row {
   visibility: hidden;
 }
 html.js .hero.home #heroImg:not(.ok) {
@@ -77,16 +77,16 @@ html.js .hero.home #heroImg:not(.ok) {
   width: 70px;
   height: auto;
 }
-.brand .w {
+.brand .logo-white {
   display: none;
 }
-.dark .brand .w {
+.dark .brand .logo-white {
   display: block;
 }
-.dark .brand .c {
+.dark .brand .logo-color {
   display: none;
 }
-.brand .ht {
+.brand .brand__title {
   margin: 0;
   font-size: 30px;
   line-height: 1.06;
@@ -141,12 +141,12 @@ html.js .hero.home #heroImg:not(.ok) {
 .filter kbd {
   margin-left: 6px;
 }
-html:not(.pt-dir) .fk {
+html:not(.pt-dir) .filter__shortcut-hint {
   display: none;
 }
 @media (hover: none) {
-  kbd.kk,
-  kbd.fk {
+  kbd.shortcut-hint,
+  kbd.filter__shortcut-hint {
     display: none;
   }
 }
@@ -188,7 +188,7 @@ html:not(.pt-dir) .fk {
 .hero.home .brand img {
   display: none;
 }
-.hero.home .brand .ht {
+.hero.home .brand .brand__title {
   font-size: 66px;
   line-height: 0.97;
   letter-spacing: -0.05em;
@@ -211,7 +211,7 @@ html:not(.pt-dir) .fk {
     animation: none;
   }
 }
-.sbtns {
+.status-buttons {
   display: flex;
   gap: 8px;
 }

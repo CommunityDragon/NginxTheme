@@ -2,124 +2,128 @@
 
 import GAMES, { MAIN, OTHER } from "virtual:cd-games-land";
 import { t, tn } from "../../../core/i18n";
-import type { Ch, Digest, Ex } from "./digest";
-import { DAY, days } from "./format";
+import type { Champion, Digest, ExportStats } from "./digest";
+import { capitalize, DAY_MS, days } from "./format";
 import { patchOf } from "./patch-history";
-import { cap } from "./util";
 
+/** one update of home's feed */
 export interface FeedItem {
-  ts: number;
-  k: string;
+  time: number;
+  game: string;
   href: string;
-  t: string;
-  s: string;
+  title: string;
+  meta: string;
   /** the main game: champions that came with it, and on which channel their art is */
-  hl?: [Ch[], string];
-  e?: Ex;
+  champions?: [Champion[], string];
+  stats?: ExportStats;
   /** past the first screenful: behind "Show older patches" */
-  old?: boolean;
+  isOld?: boolean;
   /** another game's live folder: its build and counts come with home's data */
-  lv?: boolean;
+  isLive?: boolean;
   /** older patches exported later, with no release date: never the spotlight */
-  bf?: boolean;
+  isBackfill?: boolean;
 }
 
-export function items(g: Digest, l: string): FeedItem[] {
-  const hm = g.hm;
-  const bd = (b?: string) => (b ? t("land.fBuild", { b }) : "");
-  const it: FeedItem[] = [];
-  if (g.pt && g.pv)
-    it.push({
-      ts: g.pt,
-      k: MAIN,
+/** every game's updates from the digest, newest first */
+export function feedItems(digest: Digest, lang: string): FeedItem[] {
+  const homeData = digest.hm;
+  const buildText = (build?: string) => (build ? t("land.fBuild", { b: build }) : "");
+  const feed: FeedItem[] = [];
+  if (digest.pt && digest.pv)
+    feed.push({
+      time: digest.pt,
+      game: MAIN,
       href: `/${MAIN}/pbe/`,
-      t: t("land.fPbe"),
-      s: [`pbe/ → ${g.pv}`, bd(g.pb)].filter(Boolean).join(" · "),
-      hl: hm && [hm.np, "pbe"],
+      title: t("land.fPbe"),
+      meta: [`pbe/ → ${digest.pv}`, buildText(digest.pb)].filter(Boolean).join(" · "),
+      champions: homeData && [homeData.np, "pbe"],
     });
-  g.p.forEach(([v, ts], i) => {
-    const nx = g.p[i - 1];
-    it.push(
-      nx
+  digest.p.forEach(([version, time], i) => {
+    const newer = digest.p[i - 1];
+    feed.push(
+      newer
         ? {
-            ts,
-            k: MAIN,
-            href: `/${MAIN}/${v}/`,
-            t: t("land.fOld", { v }),
-            s: t("land.fOldMeta", {
-              next: nx[0],
-              n: days(Math.round((nx[1] - ts) / DAY), l),
+            time,
+            game: MAIN,
+            href: `/${MAIN}/${version}/`,
+            title: t("land.fOld", { v: version }),
+            meta: t("land.fOldMeta", {
+              next: newer[0],
+              n: days(Math.round((newer[1] - time) / DAY_MS), lang),
             }),
           }
         : {
-            ts,
-            k: MAIN,
+            time,
+            game: MAIN,
             href: `/${MAIN}/latest/`,
-            t: t("land.fLive", { v }),
-            s: [`latest/ → ${v}`, bd(g.lb)].filter(Boolean).join(" · "),
-            hl: hm && [hm.nl, "latest"],
+            title: t("land.fLive", { v: version }),
+            meta: [`latest/ → ${version}`, buildText(digest.lb)].filter(Boolean).join(" · "),
+            champions: homeData && [homeData.nl, "latest"],
           },
     );
   });
-  for (const k of OTHER) {
-    const x = g.x[k];
-    if (!x) continue;
-    const e = hm?.e[k];
+  for (const game of OTHER) {
+    const live = digest.x[game];
+    if (!live) continue;
+    const stats = homeData?.e[game];
     // a folder that ends in its build (version.build): before home's data (or without its
     // export), that is it
-    const b = e?.n || GAMES[k].b?.exec(x[0])?.[1];
-    const lp = patchOf(k, x[0]);
-    it.push({
-      ts: x[1],
-      k,
-      href: `/${k}/latest/`,
-      t: t("land.fUpd", { v: lp }),
+    const build = stats?.n || GAMES[game].buildPattern?.exec(live[0])?.[1];
+    const livePatch = patchOf(game, live[0]);
+    feed.push({
+      time: live[1],
+      game,
+      href: `/${game}/latest/`,
+      title: t("land.fUpd", { v: livePatch }),
       // its folder already ends in its build ("13.10.00.5893614")
-      s:
-        b && x[0].endsWith(b)
-          ? cap(bd(b))
-          : [`latest/ → ${x[0]}`, bd(b)].filter(Boolean).join(" · "),
-      e,
-      lv: true,
+      meta:
+        build && live[0].endsWith(build)
+          ? capitalize(buildText(build))
+          : [`latest/ → ${live[0]}`, buildText(build)].filter(Boolean).join(" · "),
+      stats,
+      isLive: true,
     });
-    const y = g.y?.[k];
-    if (!y) continue;
-    if (y.pb)
-      it.push({
-        ts: y.pb[1],
-        k,
-        href: `/${k}/pbe/`,
-        t: t("land.fPbe"),
-        s: `pbe/ → ${y.pb[0]}`,
+    const history = digest.y?.[game];
+    if (!history) continue;
+    if (history.pb)
+      feed.push({
+        time: history.pb[1],
+        game,
+        href: `/${game}/pbe/`,
+        title: t("land.fPbe"),
+        meta: `pbe/ → ${history.pb[0]}`,
       });
     // its earlier patches, each until the next one came out
-    y.h.forEach(([v, ts, f], i) => {
-      const nx = y.h[i - 1];
-      if (v !== lp && nx)
-        it.push({
-          ts,
-          k,
-          href: `/${k}/${f}/`,
-          t: t("land.fOld", { v }),
-          s: t("land.fOldMeta", {
-            next: nx[0],
-            n: days(Math.round((nx[1] - ts) / DAY), l),
+    history.h.forEach(([version, time, folder], i) => {
+      const newer = history.h[i - 1];
+      if (version !== livePatch && newer)
+        feed.push({
+          time,
+          game,
+          href: `/${game}/${folder}/`,
+          title: t("land.fOld", { v: version }),
+          meta: t("land.fOldMeta", {
+            next: newer[0],
+            n: days(Math.round((newer[1] - time) / DAY_MS), lang),
           }),
         });
     });
     // patches exported after newer ones: one line, when they were added
-    const u = y.u;
-    if (u.length)
-      it.push({
-        ts: Math.max(...u.map((p) => p[1])),
-        k,
-        href: `/${k}/`,
-        t: t("land.fAdded", {
-          v: u.length > 1 ? `${u[u.length - 1][0]} – ${u[0][0]}` : u[0][0],
+    const backfills = history.u;
+    if (backfills.length)
+      feed.push({
+        time: Math.max(...backfills.map((patch) => patch[1])),
+        game,
+        href: `/${game}/`,
+        title: t("land.fAdded", {
+          v:
+            backfills.length > 1
+              ? `${backfills[backfills.length - 1][0]} – ${backfills[0][0]}`
+              : backfills[0][0],
         }),
-        s: tn("land.fAddedN", u.length),
-        bf: true,
+        meta: tn("land.fAddedN", backfills.length),
+        isBackfill: true,
       });
   }
-  return it.sort((a, b) => b.ts - a.ts).map((x, i) => ({ ...x, old: i > 8 }));
+  return feed.sort((a, b) => b.time - a.time).map((item, i) => ({ ...item, isOld: i > 8 }));
 }

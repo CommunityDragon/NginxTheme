@@ -1,36 +1,41 @@
 // Tiny IndexedDB key/value store for heavy caches (file lists, parsed .bin data, previews).
-// Small state goes to localStorage through CD.get/CD.set instead. Every call resolves, never
-// rejects: a private-mode browser without IndexedDB just gets cache misses.
-let db: Promise<IDBDatabase | null> | undefined;
-const open = () =>
-  (db ??= new Promise((res) => {
+// Small state goes to localStorage through CD.getStored/CD.setStored instead. Every call resolves,
+// never rejects: a private-mode browser without IndexedDB just gets cache misses.
+let database: Promise<IDBDatabase | null> | undefined;
+const openDatabase = () =>
+  (database ??= new Promise((resolve) => {
     try {
-      const r = indexedDB.open("cd", 1);
-      r.onupgradeneeded = () => r.result.createObjectStore("kv");
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => res(null);
+      const request = indexedDB.open("cd", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("kv");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => resolve(null);
     } catch {
-      res(null);
+      resolve(null);
     }
   }));
-const req = <T>(
+const withStore = <T>(
   mode: IDBTransactionMode,
-  f: (s: IDBObjectStore) => IDBRequest,
+  run: (store: IDBObjectStore) => IDBRequest,
 ): Promise<T | undefined> =>
-  open().then(
-    (d) =>
-      new Promise((res) => {
-        if (!d) return res(undefined);
+  openDatabase().then(
+    (database) =>
+      new Promise((resolve) => {
+        if (!database) return resolve(undefined);
         try {
-          const r = f(d.transaction("kv", mode).objectStore("kv"));
-          r.onsuccess = () => res(r.result as T);
-          r.onerror = () => res(undefined);
+          const request = run(database.transaction("kv", mode).objectStore("kv"));
+          request.onsuccess = () => resolve(request.result as T);
+          request.onerror = () => resolve(undefined);
         } catch {
-          res(undefined);
+          resolve(undefined);
         }
       }),
   );
 
-export const idbGet = <T>(k: string) => req<T>("readonly", (s) => s.get(k));
-export const idbSet = (k: string, v: unknown) => req<IDBValidKey>("readwrite", (s) => s.put(v, k));
-export const idbDel = (k: string) => req<undefined>("readwrite", (s) => s.delete(k));
+/** the value saved under the key; undefined when there is none or no IndexedDB */
+export const idbGet = <T>(key: string) => withStore<T>("readonly", (store) => store.get(key));
+/** saves the value under the key (structured clone) */
+export const idbSet = (key: string, value: unknown) =>
+  withStore<IDBValidKey>("readwrite", (store) => store.put(value, key));
+/** removes the key */
+export const idbDel = (key: string) =>
+  withStore<undefined>("readwrite", (store) => store.delete(key));

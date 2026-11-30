@@ -1,5 +1,7 @@
+// A row of the sheet: the setting's name and description on the left, its control on the right.
 import type { ComponentChildren, FunctionComponent } from "preact";
 
+/** SettingsRow's props */
 export interface Props {
   /** the setting's name */
   label: string;
@@ -11,21 +13,22 @@ export interface Props {
   children: ComponentChildren;
 }
 
+/** a setting's name and description beside its control */
 export const SettingsRow: FunctionComponent<Props> = ({
   label,
   description,
   toggles,
   children,
 }) => {
-  const R = toggles ? "label" : "div";
+  const RowTag = toggles ? "label" : "div";
   return (
-    <R class={toggles ? "settings-row settings-row--switch" : "settings-row"}>
+    <RowTag class={toggles ? "settings-row settings-row--switch" : "settings-row"}>
       <div>
         <div class="settings-row__label">{label}</div>
         {description && <div class="settings-row__description">{description}</div>}
       </div>
       <div>{children}</div>
-    </R>
+    </RowTag>
   );
 };
 if (import.meta.env.MODE === "development") SettingsRow.displayName = "SettingsRow";

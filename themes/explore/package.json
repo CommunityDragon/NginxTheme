@@ -8,7 +8,7 @@
     "size": "node tooling/size.ts dist",
     "i18n:check": "node tooling/i18n-check.ts",
     "typecheck": "tsc && tsc -p src && tsc -p src/workers",
-    "lint": "biome check && node tooling/imports.ts",
+    "lint": "biome check && node tooling/imports.ts && node tooling/check-names.ts",
     "lint:fix": "biome check --write"
   },
   "dependencies": {

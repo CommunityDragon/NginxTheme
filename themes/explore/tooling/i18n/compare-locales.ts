@@ -1,9 +1,11 @@
 // i18n-check.ts's dictionary half: a locale's dictionary, flattened, against English.
 import { readFileSync } from "node:fs";
 
-const CAT = ["zero", "one", "two", "few", "many", "other"];
+const PLURAL_CATEGORIES = ["zero", "one", "two", "few", "many", "other"];
 
-export type Dict = { d: Record<string, string>; pl: Set<string> };
+/** a dictionary flattened to dotted keys, and the keys of its plural objects */
+export type FlatDictionary = { strings: Record<string, string>; pluralBases: Set<string> };
+/** a locale's problems against English: the keys, by kind (i18n-check.ts's header) */
 export type Report = {
   missing: string[];
   extra: string[];
@@ -11,95 +13,113 @@ export type Report = {
   plural: string[];
 };
 
-export const read = (f: string): Record<string, unknown> => JSON.parse(readFileSync(f, "utf8"));
-const isPlural = (v: unknown) =>
-  v && typeof v === "object" && "other" in v && Object.keys(v).every((k) => CAT.includes(k));
-/** flatten to dotted keys; plural objects become k.one / k.other / …, their bases go into pl */
-export const flat = (
-  o: Record<string, unknown>,
-  p = "",
+/** a JSON file, parsed */
+export const readJson = (file: string): Record<string, unknown> =>
+  JSON.parse(readFileSync(file, "utf8"));
+const isPlural = (value: unknown) =>
+  value &&
+  typeof value === "object" &&
+  "other" in value &&
+  Object.keys(value).every((key) => PLURAL_CATEGORIES.includes(key));
+/** flatten to dotted keys; a plural object becomes <key>.one / <key>.other / …, and its key goes
+ *  into pluralBases */
+export const flatten = (
+  object: Record<string, unknown>,
+  prefix = "",
   out: Record<string, string> = {},
-  pl = new Set<string>(),
-): Dict => {
-  for (const [k, v] of Object.entries(o)) {
-    if (isPlural(v)) pl.add(p + k);
-    if (v && typeof v === "object") flat(v as Record<string, unknown>, `${p + k}.`, out, pl);
-    else out[p + k] = String(v ?? "");
+  pluralBases = new Set<string>(),
+): FlatDictionary => {
+  for (const [key, value] of Object.entries(object)) {
+    if (isPlural(value)) pluralBases.add(prefix + key);
+    if (value && typeof value === "object")
+      flatten(value as Record<string, unknown>, `${prefix + key}.`, out, pluralBases);
+    else out[prefix + key] = String(value ?? "");
   }
-  return { d: out, pl };
+  return { strings: out, pluralBases };
 };
-const ph = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
-const same = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
-const cats = (tag: string): string[] => {
+const placeholders = (text: string) =>
+  [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+const same = (first: string[], second: string[]) =>
+  first.length === second.length && first.every((item, i) => item === second[i]);
+const pluralCategories = (tag: string): string[] => {
   try {
     return new Intl.PluralRules(tag).resolvedOptions().pluralCategories;
   } catch {
     return ["one", "other"];
   }
 };
-/** does category c hold exactly one number in this language? English "one" is just 1, but French
+/** does `category` hold exactly one number in this language? English "one" is just 1, but French
  *  "one" is 0, 1 and 1.5, Russian "one" 1, 21, 101…, Latvian "zero" 0 and 10–20: those need {n} */
-const single = new Map<string, boolean>();
-const onlyOne = (tag: string, c: string) => {
-  const id = `${tag}:${c}`;
-  if (!single.has(id)) {
+const oneNumberCache = new Map<string, boolean>();
+const coversOneNumber = (tag: string, category: string) => {
+  const cacheKey = `${tag}:${category}`;
+  if (!oneNumberCache.has(cacheKey)) {
     let hits = 0;
     try {
-      const pr = new Intl.PluralRules(tag);
-      for (const x of [
+      const rules = new Intl.PluralRules(tag);
+      for (const sample of [
         ...Array.from({ length: 1001 }, (_, i) => i),
         ...[0.1, 0.5, 1.1, 1.5, 2.5, 21.5, 1e5, 1e6, 1e7],
       ])
-        if (pr.select(x) === c && ++hits > 1) break;
+        if (rules.select(sample) === category && ++hits > 1) break;
     } catch {}
-    single.set(id, hits === 1);
+    oneNumberCache.set(cacheKey, hits === 1);
   }
-  return single.get(id) === true;
+  return oneNumberCache.get(cacheKey) === true;
 };
 
 /** compare one locale dictionary with English */
 export function compare(
   tag: string,
-  en: Record<string, string>,
-  enPl: Set<string>,
-  loc: Dict,
+  english: Record<string, string>,
+  englishPlurals: Set<string>,
+  locale: FlatDictionary,
 ): Report {
-  const r: Report = { missing: [], extra: [], placeholder: [], plural: [] };
-  const { d, pl } = loc;
-  const need = cats(tag);
-  const base = (k: string) => {
-    const i = k.lastIndexOf(".");
-    return i > 0 && CAT.includes(k.slice(i + 1)) && enPl.has(k.slice(0, i)) ? k.slice(0, i) : null;
+  const report: Report = { missing: [], extra: [], placeholder: [], plural: [] };
+  const { strings, pluralBases } = locale;
+  const needed = pluralCategories(tag);
+  const pluralBase = (key: string) => {
+    const dot = key.lastIndexOf(".");
+    return dot > 0 &&
+      PLURAL_CATEGORIES.includes(key.slice(dot + 1)) &&
+      englishPlurals.has(key.slice(0, dot))
+      ? key.slice(0, dot)
+      : null;
   };
-  for (const k of Object.keys(en)) {
-    if (base(k)) continue; // plural forms are checked per base below
-    if (!d[k]) r.missing.push(k);
-    else if (!same(ph(d[k]), ph(en[k])))
-      r.placeholder.push(`${k}: {${ph(d[k])}} vs English {${ph(en[k])}}`);
+  for (const key of Object.keys(english)) {
+    if (pluralBase(key)) continue; // plural forms are checked per base below
+    if (!strings[key]) report.missing.push(key);
+    else if (!same(placeholders(strings[key]), placeholders(english[key])))
+      report.placeholder.push(
+        `${key}: {${placeholders(strings[key])}} vs English {${placeholders(english[key])}}`,
+      );
   }
-  for (const b of enPl) {
-    if (!pl.has(b)) {
-      r.missing.push(b);
+  for (const base of englishPlurals) {
+    if (!pluralBases.has(base)) {
+      report.missing.push(base);
       continue;
     }
-    const want = ph(en[`${b}.other`]);
-    for (const c of need) if (!d[`${b}.${c}`]) r.plural.push(`${b}.${c}`);
-    for (const c of CAT) {
-      const s = d[`${b}.${c}`];
-      if (!s) continue;
-      if (!need.includes(c)) r.extra.push(`${b}.${c} (${tag} has no "${c}")`);
+    const wanted = placeholders(english[`${base}.other`]);
+    for (const category of needed)
+      if (!strings[`${base}.${category}`]) report.plural.push(`${base}.${category}`);
+    for (const category of PLURAL_CATEGORIES) {
+      const text = strings[`${base}.${category}`];
+      if (!text) continue;
+      if (!needed.includes(category))
+        report.extra.push(`${base}.${category} (${tag} has no "${category}")`);
       // only a form for exactly one number (German "one" is 1) may spell it out and leave {n} out
-      const got = ph(s);
+      const got = placeholders(text);
       const ok =
-        same(got, want) ||
-        (onlyOne(tag, c) &&
+        same(got, wanted) ||
+        (coversOneNumber(tag, category) &&
           same(
             got,
-            want.filter((x) => x !== "n"),
+            wanted.filter((name) => name !== "n"),
           ));
-      if (!ok) r.placeholder.push(`${b}.${c}: {${got}} vs English {${want}}`);
+      if (!ok) report.placeholder.push(`${base}.${category}: {${got}} vs English {${wanted}}`);
     }
   }
-  for (const k of Object.keys(d)) if (!(k in en) && !base(k)) r.extra.push(k);
-  return r;
+  for (const key of Object.keys(strings))
+    if (!(key in english) && !pluralBase(key)) report.extra.push(key);
+  return report;
 }

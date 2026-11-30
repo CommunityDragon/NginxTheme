@@ -1,83 +1,102 @@
 // An extension's ctx (api.ts Ctx; runtime chunk only): its settings, storage, commands and hooks,
-// scoped to its id; its hooks and providers go when `ac` aborts.
+// scoped to its id; its hooks and providers go when its abortController aborts.
 import { type Signal, signal } from "@preact/signals-core";
 import type { Ctx } from "./api";
-import { add, ask, emit, hooks, provs } from "./hooks";
-import { H, list, owner, parse, rows, set, ver } from "./registry";
+import { addEntry, ask, emit, hooks, providers } from "./hooks";
+import {
+  commandOwner,
+  coreHost,
+  extensionRows,
+  extensionsVersion,
+  listExtensions,
+  parseJson,
+  setEnabled,
+} from "./registry";
 
-export function makeCtx(id: string, el: Element | undefined, ac: AbortController): Ctx {
-  const { CD } = H;
-  const own = () => rows()[id]?.c;
-  const sk = `cd.xs.${id}`;
-  const sigs: Record<string, Signal> = {};
-  const def = (k: string) => own()?.settings?.find((s) => s.key === k)?.default;
-  const sig = <T>(k: string) => {
-    let s = sigs[k];
-    if (!s) {
-      const v = parse<Record<string, unknown>>(CD.get(sk), {})[k];
-      s = sigs[k] = signal(v === undefined ? def(k) : v);
-      let first = 1;
-      s.subscribe((x) => {
-        if (first) {
-          first = 0;
+/** the ctx for extension `id`; `el` is what activated it, for a trigger */
+export function makeContext(
+  id: string,
+  element: Element | undefined,
+  abortController: AbortController,
+): Ctx {
+  const { CD } = coreHost;
+  const ownContributions = () => extensionRows()[id]?.contributes;
+  // its settings, saved together as one JSON object (only those that differ from the default)
+  const settingsKey = `cd.xs.${id}`;
+  const settingSignals: Record<string, Signal> = {};
+  const defaultOf = (key: string) =>
+    ownContributions()?.settings?.find((setting) => setting.key === key)?.default;
+  const settingSignal = <T>(key: string) => {
+    let valueSignal = settingSignals[key];
+    if (!valueSignal) {
+      const saved = parseJson<Record<string, unknown>>(CD.getStored(settingsKey), {})[key];
+      valueSignal = settingSignals[key] = signal(saved === undefined ? defaultOf(key) : saved);
+      let isFirst = 1;
+      valueSignal.subscribe((value) => {
+        if (isFirst) {
+          isFirst = 0;
           return;
         }
-        const o = parse<Record<string, unknown>>(CD.get(sk), {});
-        if (x === def(k)) delete o[k];
-        else o[k] = x;
-        CD.set(sk, Object.keys(o).length ? JSON.stringify(o) : null);
+        const stored = parseJson<Record<string, unknown>>(CD.getStored(settingsKey), {});
+        if (value === defaultOf(key)) delete stored[key];
+        else stored[key] = value;
+        CD.setStored(settingsKey, Object.keys(stored).length ? JSON.stringify(stored) : null);
       });
     }
-    return s as Signal<T>;
+    return valueSignal as Signal<T>;
   };
-  const off = (f: () => void) => ac.signal.addEventListener("abort", f);
+  const onAbort = (callback: () => void) =>
+    abortController.signal.addEventListener("abort", callback);
   return {
     id,
     CD,
-    route: H.r,
-    el,
-    toast: H.toast,
-    t: (k, en, v) => {
-      const s = CD.t(k, en);
-      return v ? CD.f(s, v) : s;
+    route: coreHost.route,
+    el: element,
+    toast: coreHost.toast,
+    t: (key, english, values) => {
+      const text = CD.t(key, english);
+      return values ? CD.format(text, values) : text;
     },
     hooks: {
-      on: (n, f) => {
-        const u = add(hooks, n, [id, f]);
-        off(u);
-        return u;
+      on: (name, handler) => {
+        const unsubscribe = addEntry(hooks, name, [id, handler]);
+        onAbort(unsubscribe);
+        return unsubscribe;
       },
       emit,
-      provide: (n, f) => off(add(provs, n, [id, f])),
+      provide: (name, provider) => onAbort(addEntry(providers, name, [id, provider])),
       ask,
     },
     commands: {
-      register: (c, f) => {
-        owner[c] = id;
-        H.cmds[c] = f;
+      register: (command, handler) => {
+        commandOwner[command] = id;
+        coreHost.registeredCommands[command] = handler;
       },
-      run: (c, e) => H.run(c, e),
+      run: (command, e) => coreHost.run(command, e),
     },
     settings: {
-      get: (k) => sig(k).value as never,
-      set: (k, v) => {
-        sig(k).value = v;
+      get: (key) => settingSignal(key).value as never,
+      set: (key, value) => {
+        settingSignal(key).value = value;
       },
-      signal: sig,
+      signal: settingSignal,
     },
     storage: {
-      get: (k) => CD.get(`cd.x.${id}.${k}`),
-      set: (k, v) => CD.set(`cd.x.${id}.${k}`, v),
+      get: (key) => CD.getStored(`cd.x.${id}.${key}`),
+      set: (key, value) => CD.setStored(`cd.x.${id}.${key}`, value),
     },
-    fetch: (...a) => fetch(...a),
-    navigate: (u) => location.assign(u),
+    fetch: (...args) => fetch(...args),
+    navigate: (url) => location.assign(url),
     contributions: (kind) =>
-      Object.entries(rows())
-        .filter(([x]) => !CD.xo[x])
-        .flatMap(([x, m]) =>
-          ((m.c[kind] || []) as object[]).map((c) => ({ ...c, ext: x })),
+      Object.entries(extensionRows())
+        .filter(([extensionId]) => !CD.disabledExtensions[extensionId])
+        .flatMap(([extensionId, row]) =>
+          ((row.contributes[kind] || []) as object[]).map((item) => ({
+            ...item,
+            ext: extensionId,
+          })),
         ) as never,
-    extensions: { list, set, version: ver },
-    signal: ac.signal,
+    extensions: { list: listExtensions, set: setEnabled, version: extensionsVersion },
+    signal: abortController.signal,
   };
 }

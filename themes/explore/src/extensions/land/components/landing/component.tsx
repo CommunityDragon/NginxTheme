@@ -5,6 +5,7 @@ import { Home } from "../home";
 import { MainSidebar } from "../main-sidebar";
 import { PatchPicker } from "../patch-picker";
 
+/** Landing's props */
 export interface Props {
   /** missing before a first digest: placeholders */
   digest?: Digest;
@@ -15,10 +16,11 @@ export interface Props {
   fadeIn?: boolean;
 }
 
+/** the blocks of the main game's root, or home's */
 export const Landing: FunctionComponent<Props> = ({ digest, CD, wait, fadeIn }) => {
-  if (CD.pt === "home") return <Home digest={digest} CD={CD} wait={wait} fadeIn={fadeIn} />;
+  if (CD.pageType === "home") return <Home digest={digest} CD={CD} wait={wait} fadeIn={fadeIn} />;
   return (
-    <div class={fadeIn ? "homegrid root is-fading-in" : "homegrid root"}>
+    <div class={fadeIn ? "homegrid homegrid--root is-fading-in" : "homegrid homegrid--root"}>
       <PatchPicker digest={digest} CD={CD} />
       <MainSidebar digest={digest} CD={CD} />
     </div>

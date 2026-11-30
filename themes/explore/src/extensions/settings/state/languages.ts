@@ -1,8 +1,10 @@
 // A language is a src/i18n/locales/<tag>.json file: dropping one in adds it here (and to the build
-// and the boot matcher). Each shows under its own name; DisplayNames names a tag missing from NAMES.
-// Same glob (and so the same chunks, never loaded here) as the view words in core/view-words.ts.
+// and the boot matcher). Each shows under its own name; DisplayNames names a tag missing from
+// OWN_NAMES. Same glob (and so the same chunks, never loaded here) as the view words in
+// core/view-words.ts.
 
-const NAMES: Record<string, string> = {
+/** each language's name in itself */
+const OWN_NAMES: Record<string, string> = {
   en: "English",
   de: "Deutsch",
   es: "Español",
@@ -27,11 +29,11 @@ const NAMES: Record<string, string> = {
 };
 
 /** a language's own name for itself */
-export const languageName = (l: string) => {
+export const languageName = (tag: string) => {
   try {
-    return NAMES[l] || new Intl.DisplayNames([l], { type: "language" }).of(l) || l;
+    return OWN_NAMES[tag] || new Intl.DisplayNames([tag], { type: "language" }).of(tag) || tag;
   } catch {
-    return l;
+    return tag;
   }
 };
 
@@ -42,5 +44,5 @@ export const LANGUAGES = Object.keys(
     import: "default",
   }),
 )
-  .map((p) => p.slice(p.lastIndexOf("/") + 1, -5))
+  .map((path) => path.slice(path.lastIndexOf("/") + 1, -5))
   .sort((a, b) => languageName(a).localeCompare(languageName(b), "en"));

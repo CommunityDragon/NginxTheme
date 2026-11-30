@@ -1,9 +1,9 @@
 // manifests.ts's rules for a manifest.ts or game.ts: the fields it may have and what each must be.
 import type { Game } from "../../../../shared/games/types.ts";
 import type { Manifest } from "../../src/core/ext/api";
-import { KEYS, STATE } from "../../src/core/ext/conditions.ts";
+import { CONDITION_KEYS, STATE_FIELDS } from "../../src/core/ext/conditions.ts";
 
-const TOP = new Set([
+const MANIFEST_FIELDS = new Set([
   "name",
   "description",
   "activate",
@@ -12,33 +12,38 @@ const TOP = new Set([
   "required",
   "contributes",
 ]);
-const CONTRIB = new Set(["reserve", "commands", "settings", "fileActions", "game"]);
+const CONTRIBUTION_FIELDS = new Set(["reserve", "commands", "settings", "fileActions", "game"]);
 
 /** throws on a manifest (or a game's, gameManifest) that breaks the rules */
-export function check(where: string, m: Manifest) {
-  const bad = (msg: string) => {
-    throw new Error(`${where}: ${msg}`);
+export function check(where: string, manifest: Manifest) {
+  const bad = (message: string) => {
+    throw new Error(`${where}: ${message}`);
   };
-  if (!m || typeof m !== "object") bad("no default export");
-  for (const k of Object.keys(m)) if (!TOP.has(k)) bad(`unknown field ${k}`);
-  if (typeof m.name !== "string" || !m.name) bad("name: a string");
-  if (typeof m.description !== "string") bad("description: a string");
-  if (!Array.isArray(m.activate)) bad("activate: a list of conditions");
-  for (const c of [...m.activate, ...(m.prefetch || [])]) {
-    for (const k of Object.keys(c)) if (!KEYS.has(k)) bad(`unknown condition field ${k}`);
-    const n = ["press", "hover", "focus", "hook"].filter((k) => k in c).length;
-    if (n > 1) bad("a condition has one interaction (press, hover, focus, hook)");
-    if (c.run && !c.press) bad("run needs press");
-    if (c.hook && STATE.some((k) => k in c)) bad("a hook condition takes no page state");
+  if (!manifest || typeof manifest !== "object") bad("no default export");
+  for (const field of Object.keys(manifest))
+    if (!MANIFEST_FIELDS.has(field)) bad(`unknown field ${field}`);
+  if (typeof manifest.name !== "string" || !manifest.name) bad("name: a string");
+  if (typeof manifest.description !== "string") bad("description: a string");
+  if (!Array.isArray(manifest.activate)) bad("activate: a list of conditions");
+  for (const condition of [...manifest.activate, ...(manifest.prefetch || [])]) {
+    for (const field of Object.keys(condition))
+      if (!CONDITION_KEYS.has(field)) bad(`unknown condition field ${field}`);
+    const interactionCount = ["press", "hover", "focus", "hook"].filter(
+      (field) => field in condition,
+    ).length;
+    if (interactionCount > 1) bad("a condition has one interaction (press, hover, focus, hook)");
+    if (condition.run && !condition.press) bad("run needs press");
+    if (condition.hook && STATE_FIELDS.some((field) => field in condition))
+      bad("a hook condition takes no page state");
   }
-  for (const k of Object.keys(m.contributes || {}))
-    if (!CONTRIB.has(k)) bad(`unknown contribution ${k}`);
-  for (const a of m.contributes?.fileActions || []) new RegExp(a.match);
-  if (m.contributes?.game) checkGame(bad, m.contributes.game);
-  if (m.required && m.default === false) bad("required and off by default");
+  for (const field of Object.keys(manifest.contributes || {}))
+    if (!CONTRIBUTION_FIELDS.has(field)) bad(`unknown contribution ${field}`);
+  for (const action of manifest.contributes?.fileActions || []) new RegExp(action.match);
+  if (manifest.contributes?.game) checkGame(bad, manifest.contributes.game);
+  if (manifest.required && manifest.default === false) bad("required and off by default");
 }
 
-const GAME = new Set([
+const GAME_FIELDS = new Set([
   "color",
   "shade",
   "abbr",
@@ -53,39 +58,43 @@ const GAME = new Set([
   "cards",
 ]);
 /** a game.ts (shared/games/types.ts Game): what the generated tables rely on */
-function checkGame(bad: (msg: string) => never, g: Game) {
-  const at = (k: string, msg: string) => bad(`${k}: ${msg}`);
-  for (const k of Object.keys(g)) if (!GAME.has(k)) at(k, "unknown field");
-  for (const k of ["color", "shade"] as const)
-    if (!/^#[0-9a-f]{6}$/.test(g[k])) at(k, "a colour, #rrggbb");
-  if (typeof g.abbr !== "string" || !g.abbr) at("abbr", "a string");
+function checkGame(bad: (message: string) => never, game: Game) {
+  const badField = (field: string, message: string) => bad(`${field}: ${message}`);
+  for (const field of Object.keys(game))
+    if (!GAME_FIELDS.has(field)) badField(field, "unknown field");
+  for (const field of ["color", "shade"] as const)
+    if (!/^#[0-9a-f]{6}$/.test(game[field])) badField(field, "a colour, #rrggbb");
+  if (typeof game.abbr !== "string" || !game.abbr) badField("abbr", "a string");
   if (
-    !Array.isArray(g.channels) ||
-    g.channels[0] !== "latest" ||
-    g.channels.some((c) => !/^[a-z]+$/.test(c))
+    !Array.isArray(game.channels) ||
+    game.channels[0] !== "latest" ||
+    game.channels.some((channel) => !/^[a-z]+$/.test(channel))
   )
-    at("channels", 'a list of channel folders, "latest" first');
-  if (g.home !== false && typeof g.home?.order !== "number") at("home", "{order} or false");
-  const lh = g.landHeight;
+    badField("channels", 'a list of channel folders, "latest" first');
+  if (game.home !== false && typeof game.home?.order !== "number")
+    badField("home", "{order} or false");
+  const landHeight = game.landHeight;
   if (
-    !lh ||
-    typeof lh.base !== "number" ||
-    Object.entries(lh).some(([k, v]) => (k !== "base" && !/^\d+$/.test(k)) || !(v > 0))
+    !landHeight ||
+    typeof landHeight.base !== "number" ||
+    Object.entries(landHeight).some(
+      ([key, value]) => (key !== "base" && !/^\d+$/.test(key)) || !(value > 0),
+    )
   )
-    at("landHeight", "{base: px, <max-width>: px, ...}");
-  if (!g.version?.url || !Array.isArray(g.version.read) || !g.version.read.length)
-    at("version", "{url, read: [{field, regex?}, ...]}");
-  for (const r of g.version.read) if (r.regex) new RegExp(r.regex);
-  for (const v of g.views || []) {
-    new RegExp(v.path);
+    badField("landHeight", "{base: px, <max-width>: px, ...}");
+  if (!game.version?.url || !Array.isArray(game.version.read) || !game.version.read.length)
+    badField("version", "{url, read: [{field, regex?}, ...]}");
+  for (const readStep of game.version.read) if (readStep.regex) new RegExp(readStep.regex);
+  for (const view of game.views || []) {
+    new RegExp(view.path);
     // anchored at both ends: search joins them into one regex (game-modules.ts viewsModule)
-    if (!/^\^.*\/\$$/.test(v.path) || !/^\w+$/.test(v.view))
-      at("views", '{path: "^<folder>/$", view}');
+    if (!/^\^.*\/\$$/.test(view.path) || !/^\w+$/.test(view.view))
+      badField("views", '{path: "^<folder>/$", view}');
   }
-  if (!Array.isArray(g.popular)) at("popular", "a list of groups");
-  g.popular.forEach(([, l], i) => {
-    if (i && l.some(([p]) => p.includes("{set}")))
-      at("popular", "only the first group may use {set}");
+  if (!Array.isArray(game.popular)) badField("popular", "a list of groups");
+  game.popular.forEach(([, entries], i) => {
+    if (i && entries.some(([path]) => path.includes("{set}")))
+      badField("popular", "only the first group may use {set}");
   });
-  if (g.art && typeof g.art.position !== "string") at("art", "{position, phone?}");
+  if (game.art && typeof game.art.position !== "string") badField("art", "{position, phone?}");
 }

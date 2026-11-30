@@ -128,7 +128,7 @@ html:not(.js) #nav {
       -webkit-backdrop-filter 0.25s ease-out,
       backdrop-filter 0.25s ease-out;
   }
-  html.edge #nw:has(#nav.blur)::before {
+  html.edge #nw:has(#nav.is-blurred)::before {
     -webkit-backdrop-filter: blur(20px) saturate(1.4);
     backdrop-filter: blur(20px) saturate(1.4);
   }
@@ -158,25 +158,26 @@ html:not(.js) #nav {
       --sbc: #000;
     }
   }
-  /* The phone menu (#mm, inside #nx under the bar) and search (.cds, above everything) are the
-     screen's size, and Safari's strip and toolbar lie outside it. #nx::before is their curtain: fixed
-     and not clipped (rule 1), it runs --over above and 120px below the screen in the sheet's colour.
-     With the page at 0 the strip is the body's colour (rule 3), which takes the sheet's too. */
-  html.edge.mo #nx::before,
-  html.edge:has(.cds-w:not(.bye)) #nx::before {
+  /* The phone menu (#mm, inside #nx under the bar) and search (.search-palette__dialog, above
+     everything) are the screen's size, and Safari's strip and toolbar lie outside it. #nx::before is
+     their curtain: fixed and not clipped (rule 1), it runs --over above and 120px below the screen
+     in the sheet's colour. With the page at 0 the strip is the body's colour (rule 3), which takes
+     the sheet's too. */
+  html.edge.is-phone-menu-open #nx::before,
+  html.edge:has(.search-palette:not(.is-closing)) #nx::before {
     content: "";
     position: fixed;
     inset: calc(-1 * var(--over)) 0 -120px;
     background: var(--bg);
   }
-  html.edge:has(.cds-w:not(.bye)) #nx::before {
+  html.edge:has(.search-palette:not(.is-closing)) #nx::before {
     z-index: 3;
     background: var(--elevated);
   }
-  html.edge.mo body {
+  html.edge.is-phone-menu-open body {
     background: var(--bg);
   }
-  html.edge:has(.cds-w:not(.bye)) body {
+  html.edge:has(.search-palette:not(.is-closing)) body {
     background: var(--elevated);
   }
 }
@@ -190,13 +191,13 @@ html:not(.js) #nav {
    ms once the hero search is behind it. The blur sits on #nav itself: Safari (iOS 26 too) drops a
    backdrop-filter that lives on a child layer of a fixed bar, ::before included (WebKit bug 298709),
    so the page showed through sharp. Blur only, no tint. */
-#nav.blur {
+#nav.is-blurred {
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   backdrop-filter: blur(20px) saturate(1.4);
 }
 /* WebKit (the only engine with the prefix): the blur eases in from nothing instead of snapping on */
 @supports (-webkit-backdrop-filter: blur(1px)) {
-  html.js #nav:not(.blur) {
+  html.js #nav:not(.is-blurred) {
     -webkit-backdrop-filter: blur(0) saturate(1);
     backdrop-filter: blur(0) saturate(1);
   }
@@ -212,7 +213,7 @@ html:not(.js) #nav {
    bar stayed legible in it. There the blur is a layer twice the bar's height, cut back to the bar:
    the bar's lower edge is blurred from what is really below it. It fades in. */
 @supports not (-webkit-backdrop-filter: blur(1px)) {
-  #nav.blur {
+  #nav.is-blurred {
     backdrop-filter: none;
   }
   #nav::before {
@@ -227,11 +228,11 @@ html:not(.js) #nav {
     opacity: 0;
     transition: opacity 0.25s ease-out;
   }
-  #nav.blur::before {
+  #nav.is-blurred::before {
     opacity: 1;
   }
 }
-#nav.solid {
+#nav.is-solid {
   color: var(--fg);
 }
 #nav .logo {
@@ -243,16 +244,16 @@ html:not(.js) #nav {
   width: 30px;
   height: 30px;
 }
-#nav .logo .c {
+#nav .logo .logo-color {
   display: none;
 }
-html:not(.dark) #nav.solid .logo .w {
+html:not(.dark) #nav.is-solid .logo .logo-white {
   display: none;
 }
-html:not(.dark) #nav.solid .logo .c {
+html:not(.dark) #nav.is-solid .logo .logo-color {
   display: block;
 }
-.gnav {
+.site-nav__games {
   display: flex;
   gap: 2px;
 }
@@ -354,7 +355,7 @@ html:not(.dark) #nav.solid .logo .c {
 :is(.pt-game, .pt-dir, .pt-nf) .gico {
   display: none;
 }
-.nsep {
+.site-nav__separator {
   width: 1px;
   height: 20px;
   background: currentColor;
@@ -382,7 +383,7 @@ html:not(.dark) #nav.solid .logo .c {
   height: 14px;
   opacity: 0.7;
 }
-.grow {
+.site-nav__spacer {
   flex: 1;
 }
 .mini-search {
@@ -406,7 +407,7 @@ html:not(.dark) #nav.solid .logo .c {
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s 0.35s;
 }
-#nav.ms .mini-search {
+#nav.has-mini-search .mini-search {
   visibility: visible;
   opacity: 1;
   transform: none;
@@ -430,8 +431,8 @@ html:not(.dark) #nav.solid .logo .c {
     display: none;
   }
 }
-.mini-search .scope,
-.search .scope {
+.mini-search .search-scope-label,
+.search .search-scope-label {
   color: var(--fg);
   font-weight: 550;
 }
@@ -448,7 +449,7 @@ html:not(.dark) #nav.solid .logo .c {
   background: rgba(255, 255, 255, 0.14);
 }
 .iconbtn:hover,
-#nav.solid :is(.gsel, .navlink, .iconbtn):hover {
+#nav.is-solid :is(.gsel, .navlink, .iconbtn):hover {
   background: var(--surface);
 }
 .dark #themeBtn .moon,
@@ -474,7 +475,7 @@ html:not(.dark) #themeBtn .sun {
 }
 
 /* ==== popovers (native [popover]: they open without JS; core positions them under their button) ==== */
-.popv {
+.popover-menu {
   z-index: 60;
   min-width: 250px;
   max-width: 340px;
@@ -484,13 +485,13 @@ html:not(.dark) #themeBtn .sun {
   color: var(--fg);
   overflow: auto;
 }
-.js .popv {
+.js .popover-menu {
   inset: auto;
   margin: 0;
 }
 /* fixed in the viewport (.glass's position:relative would make it absolute, off by the scroll);
    core sets top or bottom and max-height from the button. Fades and drops in, fades out */
-.js .popv[popover] {
+.js .popover-menu[popover] {
   position: fixed;
   overscroll-behavior: contain;
   transform-origin: top left;
@@ -500,32 +501,32 @@ html:not(.dark) #themeBtn .sun {
     overlay 0.2s allow-discrete,
     display 0.2s allow-discrete;
 }
-.js .popv.up {
+.js .popover-menu.up {
   transform-origin: bottom left;
 }
-.js .popv[popover]:not(:popover-open) {
+.js .popover-menu[popover]:not(:popover-open) {
   opacity: 0;
   transform: translateY(-6px) scale(0.97);
 }
-.js .popv.up:not(:popover-open) {
+.js .popover-menu.up:not(:popover-open) {
   transform: translateY(6px) scale(0.97);
 }
 @starting-style {
-  .js .popv[popover]:popover-open {
+  .js .popover-menu[popover]:popover-open {
     opacity: 0;
     transform: translateY(-6px) scale(0.97);
   }
-  .js .popv.up:popover-open {
+  .js .popover-menu.up:popover-open {
     transform: translateY(6px) scale(0.97);
   }
 }
-.popv .lbl {
+.popover-menu .popover-menu__label {
   padding: 8px 10px 4px;
   color: var(--faint);
   font-size: 12px;
   font-weight: 500;
 }
-.popv a {
+.popover-menu a {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -533,26 +534,26 @@ html:not(.dark) #themeBtn .sun {
   border-radius: 10px;
   font-weight: 500;
 }
-.popv a:hover,
-.popv a.on {
+.popover-menu a:hover,
+.popover-menu a.on {
   background: var(--hover-strong);
 }
-.popv a .tx {
+.popover-menu a .tx {
   display: flex;
   flex-direction: column;
   line-height: 1.3;
   min-width: 0;
 }
-.popv a .tx small {
+.popover-menu a .tx small {
   color: var(--muted);
   font-size: 12px;
   font-weight: 400;
 }
-.popv a .gi {
+.popover-menu a .gi {
   width: 34px;
   height: 34px;
 }
-.popv a .v {
+.popover-menu a .v {
   margin-left: auto;
   padding-left: 16px;
   color: var(--muted);
@@ -561,10 +562,10 @@ html:not(.dark) #themeBtn .sun {
 }
 /* icon-only buttons name themselves on hover (after a beat) and on keyboard focus. The label is the
    button's own (translated) aria-label, so a text button (none) gets no tip; it hangs from the right edge so it never reaches past the page */
-:is(#themeBtn, #setBtn, .seg2 button[aria-label], .panelbtn) {
+:is(#themeBtn, #setBtn, .segmented-control button[aria-label], .panelbtn) {
   position: relative;
 }
-:is(#themeBtn, #setBtn, .seg2 button[aria-label], .panelbtn)::after {
+:is(#themeBtn, #setBtn, .segmented-control button[aria-label], .panelbtn)::after {
   content: attr(aria-label);
   position: absolute;
   top: calc(100% + 8px);
@@ -587,12 +588,12 @@ html:not(.dark) #themeBtn .sun {
     opacity 0.12s,
     transform 0.12s;
 }
-:is(#themeBtn, #setBtn, .seg2 button[aria-label], .panelbtn):focus-visible::after {
+:is(#themeBtn, #setBtn, .segmented-control button[aria-label], .panelbtn):focus-visible::after {
   opacity: 1;
   transform: none;
 }
 @media (hover: hover) {
-  :is(#themeBtn, #setBtn, .seg2 button[aria-label], .panelbtn):hover::after {
+  :is(#themeBtn, #setBtn, .segmented-control button[aria-label], .panelbtn):hover::after {
     opacity: 1;
     transform: none;
     transition-delay: 0.45s;

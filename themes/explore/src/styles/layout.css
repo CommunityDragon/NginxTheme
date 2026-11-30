@@ -15,28 +15,30 @@
 .layout.no-details #details {
   display: none;
 }
-/* tool views draw their own panes (marked .vx); the listing under them never paints */
-:is(.vw-cdn, .vw-docs) :is(#center, #side) > :not(.vx),
-.vw-bin :is(#center, #side) > :not(.vx, .pathbar),
-.vw-bin .pathbar > .acts:not(.vx) {
+/* tool views draw their own panes (marked .view-box); the listing under them never paints */
+:is(.has-view-cdn, .has-view-docs) :is(#center, #side) > :not(.view-box),
+.has-view-bin :is(#center, #side) > :not(.view-box, .pathbar),
+.has-view-bin .pathbar > .pathbar__actions:not(.view-box) {
   display: none !important;
 }
-/* game-data views (boot.ts sets vw-<name> before the first paint): the view renders into #vwroot, a
+/* game-data views (boot.ts sets has-view-<name> before the first paint): the view renders into #vwroot, a
    placeholder in pages/_layout.html that lib/view-root.ts root() reuses, and the listing under it
-   never paints. html.vf (the view's Files tab, remembered) folds the view to its tabs and shows the
+   never paints. html.is-view-folded (the view's Files tab, remembered) folds the view to its tabs and shows the
    listing. */
 #vwroot {
   display: none;
 }
-.vw:is(.vw-champion, .vw-emblem, .vw-runes, .vw-tftplan) #vwroot {
+.has-view:is(.has-view-champion, .has-view-emblem, .has-view-runes, .has-view-tftplan) #vwroot {
   display: block;
 }
-.vw:is(.vw-champion, .vw-emblem, .vw-runes, .vw-tftplan):not(.vf)
+.has-view:is(.has-view-champion, .has-view-emblem, .has-view-runes, .has-view-tftplan):not(
+    .is-view-folded
+  )
   #center
   > :not(.notice, .pathbar, #vwroot) {
   display: none;
 }
-.vwr {
+.view-root {
   margin: 0 0 16px;
   padding: 14px;
   border-radius: 18px;
@@ -53,17 +55,17 @@
   border-radius: 11px;
   background: var(--hover);
 }
-html:not(.vf) #vwroot:is(:empty, :has(> .vh + .vwait)) {
+html:not(.is-view-folded) #vwroot:is(:empty, :has(> .view-frame__header + .view-loading)) {
   min-height: var(--vmin, 560px);
 }
 @media (max-width: 640px) {
-  .vwr {
+  .view-root {
     padding: 10px;
     border-radius: 16px;
     margin-inline: -4px;
   }
 }
-/* html.dp (boot): the details extension fills #details; html.gv (boot): the grid extension replaces the table */
+/* html.dp (boot): the details extension fills #details; html.is-grid-view (boot): the grid extension replaces the table */
 .dp .layout.no-details {
   grid-template-columns: 248px minmax(0, 1fr) 372px;
 }
@@ -74,10 +76,10 @@ html:not(.vf) #vwroot:is(:empty, :has(> .vh + .vwait)) {
   visibility: hidden;
 }
 /* what lands after first paint fades in (vIn, with the crumbs): the details panel, the side extension's
-   sections, a channel version fetched on a first visit (CD.v marks it .in); the phone sheet slides up instead */
+   sections, a channel version fetched on a first visit (CD.fillVersions marks it .in); the phone sheet slides up instead */
 @media (prefers-reduced-motion: no-preference) {
   #sidex > *,
-  .si .v.in {
+  .side-list__item .v.in {
     animation: vIn 0.16s ease-out;
   }
 }
@@ -86,22 +88,22 @@ html:not(.vf) #vwroot:is(:empty, :has(> .vh + .vwait)) {
     animation: vIn 0.16s ease-out;
   }
 }
-.gv #list {
+.is-grid-view #list {
   display: none;
 }
-/* html.gv hides the table at once, the grid extension draws later: until it has, what follows the empty
+/* html.is-grid-view hides the table at once, the grid extension draws later: until it has, what follows the empty
    listing (the footer, the in-flow details card at <=860) stays unpainted, so it is not seen pushed down */
-html.gv:not(:has(#grid)) footer.site {
+html.is-grid-view:not(:has(#grid)) footer.site-footer {
   visibility: hidden;
 }
 @media (max-width: 860px) {
-  html.gv:not(:has(#grid)) #details {
+  html.is-grid-view:not(:has(#grid)) #details {
     visibility: hidden;
   }
 }
-/* the phone sheet's spacer (details.css .sel .layout), held from the first paint for a #f= link (boot.ts) */
+/* the phone sheet's spacer (details.css .has-selection .layout), held from the first paint for a #f= link (boot.ts) */
 @media (max-width: 860px) {
-  .fsel .layout {
+  .has-shared-file .layout {
     padding-bottom: 64vh;
   }
 }
@@ -132,7 +134,7 @@ html:not(.js) .layout {
 html:not(.js) #side {
   display: none;
 }
-.sh {
+.side-list__heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -142,10 +144,10 @@ html:not(.js) #side {
   font-size: 12px;
   font-weight: 550;
 }
-#side > .sh:first-child {
+#side > .side-list__heading:first-child {
   margin-top: 2px;
 }
-.si {
+.side-list__item {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -157,33 +159,33 @@ html:not(.js) #side {
   font-weight: 500;
   text-align: left;
 }
-.si:hover {
+.side-list__item:hover {
   background: var(--hover);
   color: var(--fg);
 }
-.si.on {
+.side-list__item.on {
   background: var(--surface);
   color: var(--fg);
   font-weight: 600;
 }
-.si .v {
+.side-list__item .v {
   margin-left: auto;
   color: var(--faint);
   font-weight: 450;
   font-size: 12.5px;
 }
-.si .t {
+.side-list__item .side-list__text {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.si.cur .fo path {
+.side-list__item.cur .folder-icon path {
   fill: var(--accent);
 }
-.si.more {
+.side-list__item.more {
   color: var(--faint);
   font-size: 13px;
 }
-.si .fa {
+.side-list__item .side-list__hint {
   color: var(--faint);
 }

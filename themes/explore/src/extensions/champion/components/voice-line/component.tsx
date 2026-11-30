@@ -5,6 +5,7 @@ import { useEffect, useState } from "preact/hooks";
 import { t } from "../../../../core/i18n";
 import { player } from "../../state/audio";
 
+/** VoiceLine's props */
 export interface Props {
   /** the sound file's URL */
   url: string;
@@ -14,18 +15,19 @@ export interface Props {
   file: string;
 }
 
+/** a voice line's play / pause button, name and file */
 export const VoiceLine: FunctionComponent<Props> = ({ url, label, file }) => {
-  const [on, setOn] = useState(false);
+  const [playing, setPlaying] = useState(false);
   useEffect(() => {
-    const f = () => setOn(player.src.endsWith(url) && !player.paused);
-    const ev = ["play", "pause", "ended", "emptied"];
-    for (const e of ev) player.addEventListener(e, f);
+    const sync = () => setPlaying(player.src.endsWith(url) && !player.paused);
+    const events = ["play", "pause", "ended", "emptied"];
+    for (const eventName of events) player.addEventListener(eventName, sync);
     return () => {
-      for (const e of ev) player.removeEventListener(e, f);
+      for (const eventName of events) player.removeEventListener(eventName, sync);
     };
   }, [url]);
-  const go = () => {
-    if (on) return player.pause();
+  const toggle = () => {
+    if (playing) return player.pause();
     if (!player.src.endsWith(url)) player.src = url;
     player.play().catch(() => {});
   };
@@ -35,11 +37,11 @@ export const VoiceLine: FunctionComponent<Props> = ({ url, label, file }) => {
         type="button"
         class="voice-line__play"
         aria-label={`${t("champion.play")}: ${label}`}
-        aria-pressed={on}
-        onClick={go}
+        aria-pressed={playing}
+        onClick={toggle}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d={on ? "M4 3h3v10H4zM9 3h3v10H9z" : "M5 3l8 5-8 5z"} />
+          <path d={playing ? "M4 3h3v10H4zM9 3h3v10H9z" : "M5 3l8 5-8 5z"} />
         </svg>
       </button>
       <div class="voice-line__text">

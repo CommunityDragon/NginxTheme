@@ -1,7 +1,9 @@
+// The selected file's preview: an image, audio, video, text or a .bin's count.
 import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../../core/i18n";
 import type { Preview } from "../../state/preview";
 
+/** FilePreview's props */
 export interface Props {
   /** the file's kind (lib/rows.ts kind) */
   kind: string;
@@ -36,7 +38,7 @@ const textPreview = (loaded: Preview | null | undefined, lang: string) =>
 
 /** the selected file's preview box */
 export const FilePreview: FunctionComponent<Props> = ({ kind, url, icons, text, loaded, lang }) => (
-  <div class={kind === "image" && icons ? "pv icon" : "pv"}>
+  <div class={kind === "image" && icons ? "file-preview file-preview--icon" : "file-preview"}>
     {kind === "image" ? (
       <img alt="" decoding="async" src={url} />
     ) : kind === "audio" ? (

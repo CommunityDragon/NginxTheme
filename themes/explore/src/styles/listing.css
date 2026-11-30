@@ -106,7 +106,7 @@
 #list th a + a:focus-visible {
   opacity: 1;
 }
-#list th.on:not(.dsc) a + a {
+#list th.on:not(.is-descending) a + a {
   transform: scaleY(-1);
 }
 @media (hover: hover) {
@@ -135,10 +135,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#list td.link a:has(.x) {
+#list td.link a:has(.file-name__extension) {
   display: flex;
 }
-#list .b {
+#list .file-name__base {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -157,7 +157,7 @@
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-#list .x {
+#list .file-name__extension {
   flex: none;
   color: var(--faint);
   font-weight: 400;
@@ -250,7 +250,7 @@
   outline: 0;
 }
 #list tr:has(a:is([href$="/"], [href*="/?"])) td.size,
-#list tr.d td.size,
+#list tr.is-folder td.size,
 #list tr.up td:not(.link),
 #list tr:has(a:is([href="../"], [href^="../?"])) td:not(.link) {
   visibility: hidden;
@@ -271,7 +271,7 @@
 .p-compact #list thead tr {
   height: 28px;
 }
-.p-compact .si {
+.p-compact .side-list__item {
   min-height: 28px;
 }
 /* over 3000 rows the vlist extension renders a window of rows; keep the raw table out of layout until then */

@@ -2,57 +2,80 @@
 import type { SegmentMatches } from "./query-dirs.ts";
 import { folderKeys } from "./scan-dirs.ts";
 import type { Index } from "./search-index.ts";
-import { bnd } from "./text.ts";
-import { SH, type Top } from "./top.ts";
-import type { Glob, Term, U32 } from "./types.ts";
+import { isWordBoundary } from "./text.ts";
+import { ID_SPAN, type Top } from "./top.ts";
+import type { Glob, Term, U32Array } from "./types.ts";
 
-/** puts the ranking keys of the folder hits into top; returns how many there are */
+/** Put the ranking keys of the folder hits into top; returns how many there are. */
 export function folderHits(
-  ix: Index,
-  t: Term[],
+  index: Index,
+  terms: Term[],
   globs: Glob[],
-  hitDirs: U32,
-  sm: SegmentMatches,
+  hitDirs: U32Array,
+  segmentMatches: SegmentMatches,
   rankAll: number,
   hitRank: number,
   top: Top,
 ): number {
-  const T = t.length;
-  const { segBits, segTier, segPos } = sm;
-  const dirSeg = ix.dirSeg;
-  const segOff = ix.segOff;
-  const sgs = ix.segStr;
-  const own = ix.own;
+  const termCount = terms.length;
+  const { segmentTerms, segmentTiers, segmentPositions } = segmentMatches;
+  const dirSegment = index.dirSegment;
+  const segmentOffsets = index.segmentOffsets;
+  const segmentText = index.segmentText;
+  const own = index.ownMatches;
   let dirs = 0;
-  if (!globs.length && !t.some((x) => x.head && x.rank)) {
-    folderKeys(hitDirs, dirSeg, segBits, segTier, segPos, segOff, ix.dirDepth, rankAll, T, top);
+  if (!globs.length && !terms.some((term) => term.head && term.rank)) {
+    folderKeys(
+      hitDirs,
+      dirSegment,
+      segmentTerms,
+      segmentTiers,
+      segmentPositions,
+      segmentOffsets,
+      index.dirDepth,
+      rankAll,
+      termCount,
+      top,
+    );
     dirs = hitDirs.length;
   } else if (!globs.length)
-    for (const d of hitDirs) {
-      const g = dirSeg[d];
-      const m = segBits[g] & rankAll;
+    for (const dir of hitDirs) {
+      const segment = dirSegment[dir];
+      const nameTerms = segmentTerms[segment] & rankAll;
       let tier = 0;
-      let pos = 63;
-      for (let i = 0; i < T; i++) {
-        const ti = t[i];
-        if (!ti.rank) continue;
-        if (m & (1 << i)) {
-          tier += segTier[g * T + i];
-          if (pos === 63) pos = segPos[g * T + i];
-        } else if (ti.head && own[d] & hitRank & (1 << i)) {
+      let position = 63; // no ranked name match yet
+      for (let i = 0; i < termCount; i++) {
+        const term = terms[i];
+        if (!term.rank) continue;
+        if (nameTerms & (1 << i)) {
+          tier += segmentTiers[segment * termCount + i];
+          if (position === 63) position = segmentPositions[segment * termCount + i];
+        } else if (term.head && own[dir] & hitRank & (1 << i)) {
           // the dir's own name is the tail (prefix match) or ends the head (suffix match)
-          const sl = segOff[g + 1] - 1 - segOff[g];
-          const x = ti.tail || ti.head.slice(ti.head.lastIndexOf("/", ti.head.length - 2) + 1, -1);
-          const at = ti.tail ? 0 : sl - x.length;
+          const segmentLength = segmentOffsets[segment + 1] - 1 - segmentOffsets[segment];
+          const ownName =
+            term.tail || term.head.slice(term.head.lastIndexOf("/", term.head.length - 2) + 1, -1);
+          const at = term.tail ? 0 : segmentLength - ownName.length;
           tier +=
-            x.length === sl ? 0 : ti.tail ? 1 : bnd(sgs.charCodeAt(segOff[g] + at - 1)) ? 2 : 3;
-          if (pos === 63) pos = Math.min(at, 62);
+            ownName.length === segmentLength
+              ? 0
+              : term.tail
+                ? 1
+                : isWordBoundary(segmentText.charCodeAt(segmentOffsets[segment] + at - 1))
+                  ? 2
+                  : 3;
+          if (position === 63) position = Math.min(at, 62);
         } else tier += 4;
       }
       dirs++;
-      const len = Math.min(segOff[g + 1] - 1 - segOff[g], 255);
+      const nameLength = Math.min(segmentOffsets[segment + 1] - 1 - segmentOffsets[segment], 255);
+      // the file key layout (see scan() in ./query-scan.ts) with the folder bit set
       top.put(
-        ((((tier * 32 + Math.min(ix.dirDepth[d], 31)) * 256 + len) * 64 + pos) * 2 + 1) * SH + d,
+        ((((tier * 32 + Math.min(index.dirDepth[dir], 31)) * 256 + nameLength) * 64 + position) *
+          2 +
+          1) *
+          ID_SPAN +
+          dir,
       );
     }
   return dirs;

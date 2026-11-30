@@ -1,5 +1,7 @@
+// An on/off switch (role=switch); its row's <label> toggles it too.
 import type { FunctionComponent } from "preact";
 
+/** ToggleSwitch's props */
 export interface Props {
   /** on or off */
   checked: boolean;
@@ -9,6 +11,7 @@ export interface Props {
   onToggle: () => void;
 }
 
+/** an on/off switch */
 export const ToggleSwitch: FunctionComponent<Props> = ({ checked, label, onToggle }) => (
   <button
     type="button"

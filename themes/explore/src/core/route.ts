@@ -1,25 +1,27 @@
-// Route table. Page type (home | game | dir) is decided by the inline boot script before
-// first paint (window.CD.pt); this file maps a URL to the *view* whose extension renders on top
-// of, or instead of, the plain listing. Views are always folder URLs (nginx serves files raw, the
-// theme only wraps directory listings), selected by a query parameter or by the folder path.
+// Route table. Page type (home | game | dir) is decided by the inline boot script before first
+// paint (window.CD.pageType); this file maps a URL to the *view* whose extension renders on top of,
+// or instead of, the plain listing. Views are always folder URLs (nginx serves files raw, the theme
+// only wraps directory listings), selected by a query parameter or by the folder path.
 //
 //   URL                                                          view       extension
 //   /lol/latest/game/assets/characters/ahri/?bin=ahri.bin        bin        src/extensions/bin
-//   /lol/latest/?view=cdn , /lol/?view=docs                      cdn, docs  src/extensions/cdn, docs
+//   /lol/latest/?view=cdn, /lol/?view=docs                       cdn, docs  src/extensions/cdn,docs
 //   /lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/champions/  champion
-//   /lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/perks.json lives in .../v1/; ?view=runes
+//   .../v1/?view=runes (perks.json lives in .../v1/)                         runes
 //   /lol/latest/game/assets/loadouts/summoneremblems/            emblem
 //   /lol/latest/plugins/rcp-fe-lol-static-assets/global/default/ranked-emblem/ emblem
 //   /lol/latest/cdragon/tft/ (or ?view=tftplan anywhere)         tftplan
 //
-// An extension renders a view by activating on it: `activate: [{ view: "<name>" }]` in its manifest.ts.
-// The path views are matched in boot.ts (CD.vw), with the query views, before the first paint.
-// ?view=grid / ?view=list are not views: boot.ts turns them into the html.gv display mode of the
-// plain listing (CD.vw stays ""), rendered by src/extensions/grid; ?view=files is a path view's plain
-// listing (CD.vw "").
+// An extension renders a view by activating on it: `activate: [{ view: "<name>" }]` in its
+// manifest.ts. The path views are matched in boot.ts (CD.view), with the query views, before the
+// first paint. ?view=grid / ?view=list are not views: boot.ts turns them into the
+// html.is-grid-view display mode of the plain listing (CD.view stays ""), rendered by
+// src/extensions/grid; ?view=files is a path view's plain listing (CD.view "").
 
-export const PATCH = /^(latest|pbe|\d+(?:\.\d+)+)$/;
+/** a patch segment: latest, pbe or a version number */
+export const PATCH_PATTERN = /^(latest|pbe|\d+(?:\.\d+)+)$/;
 
+/** where the page is within its game: patch, folder and view */
 export interface Route {
   /** "lol/latest", "lol/16.23", "val/latest", "tft/18.7.0"; "" outside a patch */
   patch: string;
@@ -31,24 +33,25 @@ export interface Route {
   view: string;
 }
 
+/** the page's route, from what boot decided (CD) */
 export function route(CD: CDGlobal): Route {
-  const r = CD.r;
-  const [first = "", ...rest] = r ? CD.seg.slice(1) : [];
-  const patch = PATCH.test(first) ? `${r}/${first}` : "";
+  const gameRoot = CD.gameRoot;
+  const [first = "", ...rest] = gameRoot ? CD.segments.slice(1) : [];
+  const patch = PATCH_PATTERN.test(first) ? `${gameRoot}/${first}` : "";
   // a missing URL has no folder to scope to: search and tools take the whole patch
-  const prefix = patch && rest.length && CD.pt !== "nf" ? `${rest.join("/")}/` : "";
+  const prefix = patch && rest.length && CD.pageType !== "nf" ? `${rest.join("/")}/` : "";
   return {
     patch,
-    home: `${r && r !== "lol" ? r : "lol"}/latest`,
+    home: `${gameRoot && gameRoot !== "lol" ? gameRoot : "lol"}/latest`,
     prefix,
     // ?view=, ?bin= or a path view (League's folders above): boot.ts decides it before the first
-    // paint, so html.vw-<view> hides the listing the view replaces
-    view: CD.vw,
+    // paint, so html.has-view-<view> hides the listing the view replaces
+    view: CD.view,
   };
 }
 
 /** "/lol/latest/": the current patch's root, or its game's latest outside one */
 export const patchRoot = (CD: CDGlobal) => {
-  const r = route(CD);
-  return `/${r.patch || r.home}/`;
+  const current = route(CD);
+  return `/${current.patch || current.home}/`;
 };

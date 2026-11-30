@@ -2,7 +2,7 @@
 // Runs before <body> exists, so everything decided here is in place for the first paint:
 //   - html classes: js, dark, pt-<page type>, g-<game>, p-compact, p-noart, nn (notice hidden)
 //   - the locale; non-English locales document.write() a blocking dictionary script
-//   - window.CD with small helpers that inline <script>CD.x()</script> calls in the shell use
+//   - window.CD: the helpers the shell's inline calls (<script>CD.fillHero()</script>) use
 // Keep it dependency-free and small: every byte here is on every page. The build bundles these
 // modules into one script (tooling/plugin/boot.ts); the order of the imports is the order they run.
 //   dom       document, <html>, storage and escape helpers
@@ -17,15 +17,21 @@ import "./dom";
 import "./prefs";
 import "./route";
 import "./classes";
-import { cls } from "./classes";
+import { htmlClasses } from "./classes";
 import { lang } from "./locale";
-import { pt, rd } from "./route";
+import { isRedirecting, pageType } from "./route";
 import "./cd";
 
 // plus the notice / 404 strings (<lang>.n.<hash>.js) where they show: the 404 page, and listing
 // and game pages until the notice is hidden. One write, so both are fetched in parallel.
-if (lang !== "en" && !rd) {
-  const u = `/.theme/v5/i18n/${lang}.`;
-  const s = (f: string) => `<script src="${u}${f}${__I18N__[lang]}.js"></script>`;
-  document.write(s("") + (pt === "nf" || (pt !== "home" && !cls.includes("nn")) ? s("n.") : ""));
+if (lang !== "en" && !isRedirecting) {
+  const dictionaryBase = `/.theme/v5/i18n/${lang}.`;
+  const scriptTag = (variant: string) =>
+    `<script src="${dictionaryBase}${variant}${__I18N__[lang]}.js"></script>`;
+  document.write(
+    scriptTag("") +
+      (pageType === "nf" || (pageType !== "home" && !htmlClasses.includes("is-notice-hidden"))
+        ? scriptTag("n.")
+        : ""),
+  );
 }

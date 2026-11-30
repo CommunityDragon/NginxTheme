@@ -1,16 +1,18 @@
-/* an extension the user turned off (html.x-<id>, boot.ts; runtime.ts for a live switch): the controls
-   only it answers go, so nothing on the page does nothing. The patch crumb stays as a label */
-.x-search [data-search],
-.x-grid .seg2:has(> [data-view]),
-.x-patch #patchpop,
-.x-patch .crumbs .patch > svg {
+/* an extension the user turned off (html.is-extension-off-<id>, boot.ts; runtime.ts for a live
+   switch): the controls only it answers go, so nothing on the page does nothing. The patch crumb
+   stays as a label */
+.is-extension-off-search [data-search],
+.is-extension-off-grid .segmented-control:has(> [data-view]),
+.is-extension-off-patch #patchpop,
+.is-extension-off-patch .crumbs .patch > svg {
   display: none;
 }
-.x-patch .crumbs .patch {
+.is-extension-off-patch .crumbs .patch {
   pointer-events: none;
 }
 /* a game turned off: its links leave the game lists (nav, picker, menu, home tiles, footer) from
    the first paint; its own pages keep working */
-:is(.gnav, #gpop, .mgm, .gamerow, .fgames) :is(.x-__game__ [href^="/__game__/"]) {
+:is(.site-nav__games, #gpop, .mgm, .gamerow, .fgames)
+  :is(.is-extension-off-__game__ [href^="/__game__/"]) {
   display: none;
 }

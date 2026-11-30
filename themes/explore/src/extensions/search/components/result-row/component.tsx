@@ -5,6 +5,7 @@ import type { Row } from "../../state/types";
 import type { PaletteState } from "../../state/use-palette";
 import { PaletteIcon } from "../palette-icon";
 
+/** ResultRow's props */
 export interface Props {
   /** the palette's state and handlers (../../state/use-palette.ts) */
   palette: PaletteState;
@@ -14,8 +15,9 @@ export interface Props {
   index: number;
 }
 
+/** one option of the list */
 export const ResultRow: FunctionComponent<Props> = ({ palette, row, index }) => {
-  const selected = index === palette.cur;
+  const selected = index === palette.chosen;
   return (
     <a
       id={`cds-o${index}`}
@@ -32,7 +34,7 @@ export const ResultRow: FunctionComponent<Props> = ({ palette, row, index }) => 
       <PaletteIcon name={row.icon} />
       <span class="search-result__text">
         <span class="search-result__name">{nameOf(row.name)}</span>
-        {row.sub ? <span class="search-result__folder">{subOf(row.sub)}</span> : null}
+        {row.folder ? <span class="search-result__folder">{subOf(row.folder)}</span> : null}
       </span>
       {row.url ? (
         <span

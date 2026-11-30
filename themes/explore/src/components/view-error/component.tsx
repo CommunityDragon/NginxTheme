@@ -2,27 +2,29 @@
 // folder's plain listing.
 import type { FunctionComponent } from "preact";
 import { t } from "../../core/i18n";
-import { plain } from "../../lib/game-data";
-import { HttpErr } from "../../lib/localized";
+import { plainListingUrl } from "../../lib/game-data";
+import { HttpError } from "../../lib/localized";
 
+/** ViewError's props */
 export interface Props {
-  /** what was thrown: an HttpErr names the file and status, anything else shows "?" */
+  /** what was thrown: an HttpError names the file and status, anything else shows "?" */
   error: unknown;
 }
 
-const base = (u: string) => decodeURIComponent(u.split("/").pop() || u);
+const fileNameOf = (url: string) => decodeURIComponent(url.split("/").pop() || url);
 
+/** the failure line with a link to the plain listing */
 export const ViewError: FunctionComponent<Props> = ({ error }) => {
-  const h = error instanceof HttpErr ? error : null;
+  const httpError = error instanceof HttpError ? error : null;
   return (
-    <div class="vfail" role="alert">
+    <div class="view-error" role="alert">
       <b>
         {t("champion.err", {
-          f: h ? base(h.u) : "?",
-          s: h && h.s > 0 ? h.s : "-",
+          f: httpError ? fileNameOf(httpError.url) : "?",
+          s: httpError && httpError.status > 0 ? httpError.status : "-",
         })}
       </b>
-      <a class="lnk" href={plain()}>
+      <a class="text-link" href={plainListingUrl()}>
         {t("champion.plain")}
       </a>
     </div>

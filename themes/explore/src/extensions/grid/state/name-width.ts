@@ -1,39 +1,39 @@
 // The width of a card name's text: each character's advance, read once from a hidden name box (a
 // canvas does not always pick the page's font). Kerning only makes the real text narrower.
 
-/** measures names in a hidden .cn box appended to `grid` */
+/** measures names in a hidden .card__name box appended to `grid` */
 export function nameWidth(grid: HTMLElement) {
-  const d = document;
+  const doc = document;
   const advances = new Map<string, number>();
-  const box = d.createElement("div");
-  box.className = "cn";
+  const box = doc.createElement("div");
+  box.className = "card__name";
   box.ariaHidden = "true";
   box.style.cssText =
     "position:absolute;top:0;left:0;visibility:hidden;white-space:pre;display:block;height:auto";
   grid.append(box);
-  const learn = (s: string) => {
-    const add = [...new Set(s)].filter((c) => !advances.has(c));
+  const learn = (text: string) => {
+    const unknown = [...new Set(text)].filter((char) => !advances.has(char));
     box.replaceChildren(
-      ...add.map((c) => {
-        const e = d.createElement("span");
-        e.textContent = c;
-        return e;
+      ...unknown.map((char) => {
+        const span = doc.createElement("span");
+        span.textContent = char;
+        return span;
       }),
     );
-    add.forEach((c, i) => {
-      advances.set(c, box.children[i].getBoundingClientRect().width);
+    unknown.forEach((char, i) => {
+      advances.set(char, box.children[i].getBoundingClientRect().width);
     });
   };
   // no allocation once every character is known (measure() runs it over the whole folder)
-  const width = (s: string): number => {
+  const width = (text: string): number => {
     let w = 0;
-    for (const c of s) {
-      const v = advances.get(c);
-      if (v === undefined) {
-        learn(s);
-        return width(s);
+    for (const char of text) {
+      const advance = advances.get(char);
+      if (advance === undefined) {
+        learn(text);
+        return width(text);
       }
-      w += v;
+      w += advance;
     }
     return w;
   };

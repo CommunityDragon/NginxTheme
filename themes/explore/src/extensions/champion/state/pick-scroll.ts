@@ -4,75 +4,75 @@
 // takes the picked name at the tap, in one step, and the scroll takes that growth up in the same
 // frame, so the glide is aimed once and nothing has to move it later: Safari drops a programmatic
 // scroll made while one glides (and applies an instant scrollBy twice, hence scrollTo throughout).
-// Scroll anchoring stays off until the glide is over, else
-// Chromium follows the card's growth with the grid in view and carries the glide past the card.
-// A hero in view slides open with the champion instead, and a second look puts the card right.
+// Scroll anchoring stays off until the glide is over, else Chromium follows the card's growth with
+// the grid in view and carries the glide past the card. A hero in view slides open with the
+// champion instead, and a second look puts the card right.
 import type { RefObject } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import { scroller, sy } from "../../../core/scroll";
+import { scroller, scrollTop } from "../../../core/scroll";
 import { heroName } from "./hero";
 
 /** returns the tiles' click handler (it takes the picked name). side: the card's column;
- * champion: the id of the card shown, once it is in; lang: the names' language */
+ *  championId: the id of the card shown, once it is in; lang: the names' language */
 export function usePickScroll(
   side: RefObject<HTMLElement>,
-  champion: number | undefined,
+  championId: number | undefined,
   lang?: string,
 ) {
-  const tap = useRef(false);
-  const bring = () => {
-    const r = side.current?.getBoundingClientRect();
-    if (!r || (r.top >= 56 && r.top <= innerHeight / 2)) return;
+  const pickedByTap = useRef(false);
+  const scrollToCard = () => {
+    const rect = side.current?.getBoundingClientRect();
+    if (!rect || (rect.top >= 56 && rect.top <= innerHeight / 2)) return;
     scroller().scrollTo({
-      top: sy() + r.top - 72,
+      top: scrollTop() + rect.top - 72,
       behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth",
     });
   };
-  const pick = (name: string) => {
-    tap.current = true;
-    const s = side.current;
+  const onPick = (name: string) => {
+    pickedByTap.current = true;
+    const column = side.current;
     const hero = document.getElementById("hero");
-    const y = s?.getBoundingClientRect().top ?? 0;
-    if (innerWidth > 860 || !s || !hero || (y >= 56 && y <= innerHeight / 2)) return;
-    const sc = scroller();
-    const se = sc instanceof HTMLElement ? sc : document.documentElement;
-    se.style.overflowAnchor = "none";
+    const y = column?.getBoundingClientRect().top ?? 0;
+    if (innerWidth > 860 || !column || !hero || (y >= 56 && y <= innerHeight / 2)) return;
+    const scrollBox = scroller();
+    const anchorElement = scrollBox instanceof HTMLElement ? scrollBox : document.documentElement;
+    anchorElement.style.overflowAnchor = "none";
     if (hero.getBoundingClientRect().bottom <= 0) {
-      tap.current = false;
+      pickedByTap.current = false;
       hero.style.transition = "none";
       heroName(name, lang);
-      const moved = s.getBoundingClientRect().top - y;
-      if (moved) sc.scrollTo({ top: sy() + moved, behavior: "instant" });
+      const moved = column.getBoundingClientRect().top - y;
+      if (moved) scrollBox.scrollTo({ top: scrollTop() + moved, behavior: "instant" });
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           hero.style.transition = "";
         }),
       );
     }
-    const goal = sy() + s.getBoundingClientRect().top - 72;
+    const goal = scrollTop() + column.getBoundingClientRect().top - 72;
     // from far down the picker most of the way is skipped and the last screen glides: a glide
     // over thousands of px shows bare page on a phone wherever it has not painted yet
-    if (sy() - goal > 2 * innerHeight)
-      sc.scrollTo({ top: goal + innerHeight, behavior: "instant" });
-    bring();
-    const over = (e?: Event) => {
-      if (e && Math.abs(sy() - goal) > 2) return;
-      sc.removeEventListener("scrollend", over);
-      se.style.overflowAnchor = "";
+    if (scrollTop() - goal > 2 * innerHeight)
+      scrollBox.scrollTo({ top: goal + innerHeight, behavior: "instant" });
+    scrollToCard();
+    const endGlide = (e?: Event) => {
+      if (e && Math.abs(scrollTop() - goal) > 2) return;
+      scrollBox.removeEventListener("scrollend", endGlide);
+      anchorElement.style.overflowAnchor = "";
     };
-    sc.addEventListener("scrollend", over);
-    setTimeout(over, 3000);
+    scrollBox.addEventListener("scrollend", endGlide);
+    setTimeout(endGlide, 3000);
   };
   useEffect(() => {
-    if (!tap.current || champion === undefined || innerWidth > 860) return;
-    tap.current = false;
+    if (!pickedByTap.current || championId === undefined || innerWidth > 860) return;
+    pickedByTap.current = false;
     const hero = document.getElementById("hero");
-    const frame = () => new Promise((f) => requestAnimationFrame(f));
-    Promise.all((hero?.getAnimations?.() || []).map((x) => x.finished))
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    Promise.all((hero?.getAnimations?.() || []).map((animation) => animation.finished))
       .catch(() => {})
-      .then(frame)
-      .then(frame)
-      .then(bring);
-  }, [champion]);
-  return pick;
+      .then(nextFrame)
+      .then(nextFrame)
+      .then(scrollToCard);
+  }, [championId]);
+  return onPick;
 }

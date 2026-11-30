@@ -4,13 +4,14 @@ import { useState } from "preact/hooks";
 import type { Ctx } from "../../../../core/ext/api";
 import { t } from "../../../../core/i18n";
 import { type Prefs, readPrefs } from "../../state/prefs";
-import { dark } from "../../state/theme";
+import { setDark } from "../../state/theme";
 import { ExtensionSwitches } from "../extension-switches";
 import { LanguageSelect } from "../language-select";
 import { SegmentedControl } from "../segmented-control";
 import { SettingsRow } from "../settings-row";
 import { ToggleSwitch } from "../toggle-switch";
 
+/** SettingsSheet's props */
 export interface Props {
   /** the extension host's context */
   ctx: Ctx;
@@ -18,36 +19,42 @@ export interface Props {
   close: () => void;
 }
 
+/** the sheet's header and every setting, drawn afresh on each open */
 export const SettingsSheet: FunctionComponent<Props> = ({ ctx, close }) => {
   const { CD } = ctx;
-  const h = document.documentElement;
-  // read on every open (the sheet is drawn afresh): the nav's toggle or the system may have changed it
+  const root = document.documentElement;
+  // read on every open (the sheet is drawn afresh): the nav's toggle or the system may have changed
+  // it
   const [theme, setTheme] = useState<"system" | "light" | "dark">(
-    (CD.get("cd.theme") as "light" | "dark") || "system",
+    (CD.getStored("cd.theme") as "light" | "dark") || "system",
   );
   const [prefs, setPrefs] = useState<Prefs>(() => readPrefs(CD));
-  const pick = (v: typeof theme) => {
-    setTheme(v);
-    CD.set("cd.theme", v === "system" ? null : v);
-    dark(v === "dark" || (v === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
+  const pickTheme = (choice: typeof theme) => {
+    setTheme(choice);
+    CD.setStored("cd.theme", choice === "system" ? null : choice);
+    setDark(
+      choice === "dark" ||
+        (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches),
+    );
   };
-  const pref = (k: keyof Prefs, on: boolean) => {
-    const p = { ...prefs, [k]: on || undefined };
-    setPrefs(p);
-    CD.set("cd.prefs", JSON.stringify(p));
-    h.classList.toggle(k === "compact" ? "p-compact" : "p-noart", on);
+  const togglePref = (name: keyof Prefs, enabled: boolean) => {
+    const nextPrefs = { ...prefs, [name]: enabled || undefined };
+    setPrefs(nextPrefs);
+    CD.setStored("cd.prefs", JSON.stringify(nextPrefs));
+    root.classList.toggle(name === "compact" ? "p-compact" : "p-noart", enabled);
     // art is set by the boot script; turning it back on needs the image it skipped
-    if (k === "noart" && !on) {
-      const img = document.getElementById("heroImg") as HTMLImageElement | null;
-      if (img && !img.getAttribute("src")) location.reload();
+    if (name === "noart" && !enabled) {
+      const heroImage = document.getElementById("heroImg") as HTMLImageElement | null;
+      if (heroImage && !heroImage.getAttribute("src")) location.reload();
     }
   };
-  const lang = (l: string) => {
-    CD.set("cd.lang", l);
+  const pickLanguage = (tag: string) => {
+    CD.setStored("cd.lang", tag);
     location.reload();
   };
   const reset = () => {
-    for (const k of ["cd.theme", "cd.prefs", "cd.lang", "cd.ext"]) CD.set(k, null);
+    for (const storageKey of ["cd.theme", "cd.prefs", "cd.lang", "cd.ext"])
+      CD.setStored(storageKey, null);
     location.reload();
   };
   return (
@@ -68,7 +75,7 @@ export const SettingsSheet: FunctionComponent<Props> = ({ ctx, close }) => {
           <SegmentedControl
             value={theme}
             label={t("settings.theme")}
-            onPick={pick}
+            onPick={pickTheme}
             options={[
               ["system", t("theme.system")],
               ["light", t("theme.light")],
@@ -77,13 +84,17 @@ export const SettingsSheet: FunctionComponent<Props> = ({ ctx, close }) => {
           />
         </SettingsRow>
         <SettingsRow label={t("settings.language.title")} description={t("settings.reload")}>
-          <LanguageSelect value={CD.lang} label={t("settings.language.title")} onPick={lang} />
+          <LanguageSelect
+            value={CD.lang}
+            label={t("settings.language.title")}
+            onPick={pickLanguage}
+          />
         </SettingsRow>
         <SettingsRow label={t("settings.density")}>
           <SegmentedControl
             value={prefs.compact ? "compact" : "comfortable"}
             label={t("settings.density")}
-            onPick={(v) => pref("compact", v === "compact")}
+            onPick={(density) => togglePref("compact", density === "compact")}
             options={[
               ["comfortable", t("settings.comfortable")],
               ["compact", t("settings.compact")],
@@ -94,7 +105,7 @@ export const SettingsSheet: FunctionComponent<Props> = ({ ctx, close }) => {
           <ToggleSwitch
             checked={!prefs.noart}
             label={t("settings.art")}
-            onToggle={() => pref("noart", !prefs.noart)}
+            onToggle={() => togglePref("noart", !prefs.noart)}
           />
         </SettingsRow>
         <ExtensionSwitches ctx={ctx} />

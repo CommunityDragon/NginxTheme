@@ -1,10 +1,12 @@
+// The tree's place when the .bin.json did not load: why, and a way on.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 
+/** LoadError's props */
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** why the .bin.json did not load: its HTTP status, 0 offline, -1 unreadable */
   status: number;
   /** the .bin is not in the folder either */

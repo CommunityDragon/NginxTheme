@@ -1,14 +1,17 @@
 // What choosing a row does: put a recent search back in the field, open the file or folder (here,
 // in a new tab, or as another page), or copy its link.
 import { copy } from "./copy";
-import { dec } from "./paths";
+import { decodeSafely } from "./paths";
 import { remember } from "./recent";
 import type { Row } from "./types";
 
+/** what the row actions need from the palette */
 export interface ActionContext {
   /** the field's text: remembered with what it opened */
-  q: string;
-  setQ: (q: string) => void;
+  query: string;
+  /** puts a recent search back in the field */
+  setQuery: (query: string) => void;
+  /** how many results to ask for */
   setLimit: (limit: number) => void;
   /** shows the busy bar while another page loads */
   setGoing: (going: boolean) => void;
@@ -18,53 +21,56 @@ export interface ActionContext {
   copyTimer: { current: number };
   /** puts focus back in the field */
   focusIn: () => void;
+  /** closes the palette */
   onClose: () => void;
 }
 
-const samePath = (u: URL) => dec(u.pathname) === dec(location.pathname);
+const samePath = (target: URL) => decodeSafely(target.pathname) === decodeSafely(location.pathname);
 
-export function rowActions(c: ActionContext) {
-  const go = (r: Row, tab: boolean) => {
-    if (r.q !== undefined) {
-      c.setQ(r.q);
-      c.setLimit(50);
-      c.focusIn();
+/** the row handlers: go (open it, or put a recent search back), doCopy, rowClick (a plain click
+ *  opens here; a modified one is left to the browser) and rowAux (a middle click) */
+export function rowActions(context: ActionContext) {
+  const go = (row: Row, tab: boolean) => {
+    if (row.query !== undefined) {
+      context.setQuery(row.query);
+      context.setLimit(50);
+      context.focusIn();
       return;
     }
-    remember(c.q, r.url);
+    remember(context.query, row.url);
     if (tab) {
-      window.open(r.url, "_blank", "noopener");
+      window.open(row.url, "_blank", "noopener");
       return;
     }
-    const u = new URL(r.view, location.href);
-    if (samePath(u)) {
+    const target = new URL(row.view, location.href);
+    if (samePath(target)) {
       // this folder: the details panel picks the file up from the hash
-      c.onClose();
-      if (u.hash && u.hash !== location.hash) location.hash = u.hash;
-    } else if (r.view === r.url && !r.url.endsWith("/")) {
-      c.onClose();
-      location.assign(r.url);
+      context.onClose();
+      if (target.hash && target.hash !== location.hash) location.hash = target.hash;
+    } else if (row.view === row.url && !row.url.endsWith("/")) {
+      context.onClose();
+      location.assign(row.url);
     } else {
       // another explore page: stay up (with a busy bar) until it replaces this one
-      c.setGoing(true);
-      location.assign(r.view);
+      context.setGoing(true);
+      location.assign(row.view);
     }
   };
-  const doCopy = (r: Row) => {
-    if (!r.url) return;
-    copy(location.origin + r.url);
-    c.setCopied(r.url);
-    clearTimeout(c.copyTimer.current);
-    c.copyTimer.current = window.setTimeout(() => c.setCopied(""), 1600);
+  const doCopy = (row: Row) => {
+    if (!row.url) return;
+    copy(location.origin + row.url);
+    context.setCopied(row.url);
+    clearTimeout(context.copyTimer.current);
+    context.copyTimer.current = window.setTimeout(() => context.setCopied(""), 1600);
   };
-  const rowClick = (r: Row, e: MouseEvent) => {
+  const rowClick = (row: Row, e: MouseEvent) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) {
-      if (r.url) remember(c.q, r.url);
+      if (row.url) remember(context.query, row.url);
       return; // the browser opens it in a new tab or window
     }
     e.preventDefault();
-    go(r, false);
+    go(row, false);
   };
-  const rowAux = (r: Row) => r.url && remember(c.q, r.url);
+  const rowAux = (row: Row) => row.url && remember(context.query, row.url);
   return { go, doCopy, rowClick, rowAux };
 }

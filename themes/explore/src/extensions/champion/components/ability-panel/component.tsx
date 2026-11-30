@@ -1,10 +1,11 @@
 // The card's Abilities tab: the passive and the spells as icon tabs with their keys, then the
 // picked one's name and text.
 import type { FunctionComponent } from "preact";
-import { lgd } from "../../../../lib/game-data";
-import { txt } from "../../../../lib/localized";
+import { lolGameDataUrl } from "../../../../lib/game-data";
+import { textFromHtml } from "../../../../lib/localized";
 import type { Ability, Champion } from "../../state/types";
 
+/** AbilityPanel's props */
 export interface Props {
   /** the page's patch ("" outside one) */
   patch: string;
@@ -18,6 +19,7 @@ export interface Props {
   lang?: string;
 }
 
+/** the passive and the spells as tabs, and the picked one's name and text */
 export const AbilityPanel: FunctionComponent<Props> = ({
   patch,
   champion,
@@ -25,35 +27,35 @@ export const AbilityPanel: FunctionComponent<Props> = ({
   onSelect,
   lang,
 }) => {
-  const abs: [string, Ability][] = [
+  const abilities: [string, Ability][] = [
     ["P", champion.passive],
-    ...champion.spells.map((s, i): [string, Ability] => [
-      (s.spellKey || "qwer"[i] || "").toUpperCase(),
-      s,
+    ...champion.spells.map((spell, i): [string, Ability] => [
+      (spell.spellKey || "qwer"[i] || "").toUpperCase(),
+      spell,
     ]),
   ];
-  const a = abs[selected] || abs[0];
+  const picked = abilities[selected] || abilities[0];
   return (
     <>
       <div class="ability-panel__list" role="tablist">
-        {abs.map(([k, x], i) => (
+        {abilities.map(([keyLabel, ability], i) => (
           <button
             type="button"
             role="tab"
             class={`ability-panel__ability${i === selected ? " is-selected" : ""}`}
             aria-selected={i === selected}
-            aria-label={x.name}
-            title={x.name}
+            aria-label={ability.name}
+            title={ability.name}
             onClick={() => onSelect(i)}
           >
-            <img src={lgd(patch, x.abilityIconPath)} alt="" />
-            <kbd>{k}</kbd>
+            <img src={lolGameDataUrl(patch, ability.abilityIconPath)} alt="" />
+            <kbd>{keyLabel}</kbd>
           </button>
         ))}
       </div>
       <div class="ability-panel__description" lang={lang}>
-        <b>{a[1].name}</b>
-        <p>{txt(a[1].description)}</p>
+        <b>{picked[1].name}</b>
+        <p>{textFromHtml(picked[1].description)}</p>
       </div>
     </>
   );

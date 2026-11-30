@@ -1,5 +1,7 @@
+// A URL shown in one line, cut on the left.
 import type { FunctionComponent } from "preact";
 
+/** UrlText's props */
 export interface Props {
   /** the URL */
   url: string;

@@ -2,7 +2,7 @@
 // src/components/icon/ draws those; the palette's sheet styles this markup).
 import type { FunctionComponent } from "preact";
 
-const PATHS = {
+const ICON_PATHS = {
   search: "M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16m10 18-4.3-4.3",
   file: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zm0 0v5h5",
   dir: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
@@ -11,14 +11,16 @@ const PATHS = {
   clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 4v5l3 2",
 };
 
+/** PaletteIcon's props */
 export interface Props {
   /** which icon */
-  name: keyof typeof PATHS;
+  name: keyof typeof ICON_PATHS;
 }
 
+/** one of the palette's icons, by name */
 export const PaletteIcon: FunctionComponent<Props> = ({ name }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d={PATHS[name]} />
+    <path d={ICON_PATHS[name]} />
   </svg>
 );
 
