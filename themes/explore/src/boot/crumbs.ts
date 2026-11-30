@@ -12,15 +12,15 @@ let resizeObserver: ResizeObserver | undefined;
  *  patch segment opens the patch popover (#patchpop, filled by core). One line always: while the
  *  last crumb would be cut, the middle folds into one "…" link, one more folder at a time (again
  *  whenever the bar's width changes); fully folded and still cut, the patch drops its version
- *  (.nv), then the game crumb goes (.ng) */
+ *  (.is-version-hidden), then the game crumb goes (.is-game-hidden) */
 export const crumbs = () => {
   const nav = $("crumbs");
   const segmentCount = segments.length;
   const emptyVersionSlot = nav.querySelector(".v:empty");
   const maxFold = Math.max(0, segmentCount - 3);
   const draw = (foldCount: number) => {
-    nav.classList.toggle("nv", foldCount > maxFold);
-    nav.classList.toggle("ng", foldCount > maxFold + 1);
+    nav.classList.toggle("is-version-hidden", foldCount > maxFold);
+    nav.classList.toggle("is-game-hidden", foldCount > maxFold + 1);
     foldCount = Math.min(foldCount, maxFold);
     let href = "/";
     let html = segmentCount
@@ -32,10 +32,10 @@ export const crumbs = () => {
       if (i) {
         if (i > 1 && i < foldCount + 2) {
           if (i === foldCount + 1)
-            html += `<span class="sep">/</span><a class="seg" href="${href}" title="${escapeHtml(segments.slice(2, foldCount + 2).join("/"))}">…</a>`;
+            html += `<span class="crumbs__separator">/</span><a class="seg" href="${href}" title="${escapeHtml(segments.slice(2, foldCount + 2).join("/"))}">…</a>`;
           return;
         }
-        html += '<span class="sep">/</span>';
+        html += '<span class="crumbs__separator">/</span>';
       }
       if (i === (gameRoot ? 1 : 0) && CHANNEL_PATTERN.test(segment)) {
         const version = (JSON.parse(getStored("cd.ver") || "{}") as Record<string, string>)[
@@ -50,7 +50,8 @@ export const crumbs = () => {
           : `<a class="seg" href="${href}">${escapeHtml(segment)}</a>`;
     });
     // the BIN viewer is a file inside the folder: one more crumb
-    if (bin) html += `<span class="sep">/</span><span class="seg cur">${escapeHtml(bin)}</span>`;
+    if (bin)
+      html += `<span class="crumbs__separator">/</span><span class="seg cur">${escapeHtml(bin)}</span>`;
     nav.innerHTML = html;
   };
   const isLastCut = () => {

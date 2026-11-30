@@ -1,7 +1,7 @@
 // The listing as data, shared by the details, grid, sort and pins extensions (bundled into a small
 // shared chunk).
 // Rows come from nginx's table, or, once the vlist extension has emptied it (folders over 3000
-// rows), from the arrays vlist keeps on its <tbody class=vl> (`.cd`, see vlist/index.tsx).
+// rows), from the arrays vlist keeps on its <tbody class=is-virtual> (`.cd`, see vlist/index.tsx).
 
 /** one listing row */
 export interface Row {
@@ -45,12 +45,14 @@ let cachedRows: Row[] | undefined;
 function readRows(): Row[] {
   if (cachedRows) return cachedRows;
   const out: Row[] = [];
-  const vlistBody = document.querySelector<VlistBody>("#list tbody.vl");
+  const vlistBody = document.querySelector<VlistBody>("#list tbody.is-virtual");
   if (vlistBody?.cd) {
     const { href, size, date } = vlistBody.cd;
     for (let i = 0; i < href.length; i++) out.push(makeRow(href[i], size[i], date[i]));
   } else
-    for (const row of document.querySelectorAll<HTMLTableRowElement>("#list tbody:not(.vl) tr")) {
+    for (const row of document.querySelectorAll<HTMLTableRowElement>(
+      "#list tbody:not(.is-virtual) tr",
+    )) {
       const href = row.cells[0]?.firstElementChild?.getAttribute("href");
       if (!href || href.split("?")[0] === "../") continue;
       // CD.enhanceListing keeps nginx's own text in data-s / data-d when it shows a localized one
@@ -84,11 +86,11 @@ export function orderRows(permutation: number[], link: (href: string) => string)
  *  to move them into arrays rather than walking thousands of table rows a second time */
 export function readyRows(): Promise<Row[]> {
   const list = document.getElementById("list");
-  if (!window.CD.isBigListing || !list || list.querySelector("tbody.vl"))
+  if (!window.CD.isBigListing || !list || list.querySelector("tbody.is-virtual"))
     return Promise.resolve(readRows());
   return new Promise((resolve) => {
     const observer = new MutationObserver(() => {
-      if (!list.querySelector("tbody.vl")) return;
+      if (!list.querySelector("tbody.is-virtual")) return;
       observer.disconnect();
       resolve(readRows());
     });
@@ -106,15 +108,15 @@ export function shownRows(): Row[] {
   return query ? readRows().filter((row) => row.name.toLowerCase().includes(query)) : readRows();
 }
 
-/** Top of the phone's details sheet (html.sel at <=860px) in viewport px, innerHeight without one.
+/** Top of the phone's details sheet (html.has-selection at <=860px) in viewport px, innerHeight without one.
  * Read for its full height when a picture or video is still loading into it. On iPhone Safari 26
  * the sheet runs on below innerHeight (details.css, html.edge), which its bottom offset gives. */
 export function sheetTop(): number {
   const panel = document.getElementById("details");
-  if (!panel || innerWidth > 860 || !document.documentElement.classList.contains("sel"))
+  if (!panel || innerWidth > 860 || !document.documentElement.classList.contains("has-selection"))
     return innerHeight;
   const style = getComputedStyle(panel);
-  const height = panel.querySelector(".pv :is(img,video)")
+  const height = panel.querySelector(".file-preview :is(img,video)")
     ? Math.max(panel.offsetHeight, parseFloat(style.maxHeight) || 0)
     : panel.offsetHeight;
   return innerHeight - (parseFloat(style.bottom) || 0) - height;

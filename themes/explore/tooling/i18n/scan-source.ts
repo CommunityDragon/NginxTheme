@@ -45,7 +45,7 @@ export function scanSource(
       for (const match of source.matchAll(pattern))
         if (
           /^[\w-]+(\.[\w-]+)+$/.test(match[1]) &&
-          // a selector ("footer.site"), not a key
+          // a selector ("footer.site-footer"), not a key
           !/(querySelector(All)?|closest|matches)\(\s*$/.test(
             source.slice(Math.max(0, match.index - 24), match.index),
           )

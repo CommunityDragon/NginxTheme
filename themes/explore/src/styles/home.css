@@ -319,7 +319,7 @@ html.js:not(.p-noart).pt-game #land:empty {
   text-align: left;
   align-items: flex-start;
 }
-.tool .ti {
+.tool .tool__icon {
   display: grid;
   place-items: center;
   width: 42px;
@@ -342,7 +342,7 @@ html.js:not(.p-noart).pt-game #land:empty {
 .tool:hover b {
   color: var(--accent);
 }
-.fh {
+.files-heading {
   max-width: 1180px;
   margin: 0 auto 4px;
   padding: 0 2px;
@@ -362,7 +362,7 @@ html.js:not(.p-noart).pt-game #land:empty {
   display: none;
 }
 /* the home page (home.html) has no listing of its own */
-.pt-home :is(#layout, #files, .fh) {
+.pt-home :is(#layout, #files, .files-heading) {
   display: none;
 }
 .lroot :is(#layout, .land:not(#land)) {

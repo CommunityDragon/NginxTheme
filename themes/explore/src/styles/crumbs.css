@@ -37,7 +37,7 @@
   color: var(--fg);
   font-weight: 650;
 }
-.crumbs .sep {
+.crumbs .crumbs__separator {
   color: var(--faint);
   padding: 0 1px;
 }
@@ -67,9 +67,9 @@
   }
 }
 /* a last crumb still cut with the middle folded: the version goes, then the game (CD.fillCrumbs in boot.ts) */
-.crumbs.nv .patch .v,
-.crumbs.ng > :first-child,
-.crumbs.ng > :first-child + .sep {
+.crumbs.is-version-hidden .patch .v,
+.crumbs.is-game-hidden > :first-child,
+.crumbs.is-game-hidden > :first-child + .crumbs__separator {
   display: none;
 }
 @keyframes vIn {
@@ -80,7 +80,7 @@
 .crumbs .patch:hover {
   background: var(--hover-strong);
 }
-.pathbar .acts {
+.pathbar .pathbar__actions {
   margin-left: auto;
   display: flex;
   gap: 2px;
@@ -95,7 +95,7 @@
 .pathbar.wrapped > .crumbs {
   flex-basis: 100%;
 }
-.tbtn {
+.toolbar-button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -107,7 +107,7 @@
   font-size: 13.5px;
   white-space: nowrap;
 }
-.tbtn:hover {
+.toolbar-button:hover {
   background: var(--hover);
   color: var(--fg);
 }
@@ -176,15 +176,15 @@
   align-items: center;
   gap: 6px;
 }
-.seg2 {
+.segmented-control {
   display: inline-flex;
   padding: 3px;
   border-radius: 11px;
   background: var(--hover);
   gap: 2px;
 }
-/* .toolbar: the settings sheet styles its own .seg2 (settings/sheet.css), loaded later */
-.toolbar .seg2 button {
+/* .toolbar: the settings sheet styles its own .segmented-control (settings/sheet.css), loaded later */
+.toolbar .segmented-control button {
   display: grid;
   place-items: center;
   min-width: 30px;
@@ -193,14 +193,14 @@
   border-radius: 8px;
   color: var(--muted);
 }
-html:not(.gv) .seg2 [data-view="list"],
-.gv .seg2 [data-view="grid"] {
+html:not(.is-grid-view) .segmented-control [data-view="list"],
+.is-grid-view .segmented-control [data-view="grid"] {
   background: var(--glass-pop);
   color: var(--fg);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
-.dark:not(.gv) .seg2 [data-view="list"],
-.dark.gv .seg2 [data-view="grid"] {
+.dark:not(.is-grid-view) .segmented-control [data-view="list"],
+.dark.is-grid-view .segmented-control [data-view="grid"] {
   background: var(--hover-strong);
 }
 .dp .panelbtn {
@@ -208,7 +208,7 @@ html:not(.gv) .seg2 [data-view="list"],
   background: var(--hover);
 }
 html:not(.js) .toolbar .right,
-.vw .toolbar:not(.vx) .right {
+.has-view .toolbar:not(.view-box) .right {
   display: none;
 }
 @media (max-width: 640px) {

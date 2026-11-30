@@ -64,7 +64,7 @@ export const PopularIndex: FunctionComponent<Props> = ({
                   key={path}
                 >
                   <span
-                    class={isFolder ? "i mask-icon fo" : "i mask-icon"}
+                    class={isFolder ? "i mask-icon folder-icon" : "i mask-icon"}
                     style={`-webkit-mask:${mask};mask:${mask}`}
                     aria-hidden="true"
                   />

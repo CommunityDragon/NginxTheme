@@ -1,4 +1,4 @@
-// The <html> classes (js, pt-<page type>, g-<game>, vw-<view>, dark, p-*, nn, x-<id> …) and --g,
+// The <html> classes (js, pt-<page type>, g-<game>, has-view-<view>, dark, p-*, is-notice-hidden, is-extension-off-<id> …) and --g,
 // set before the first paint, plus the hero art's preload.
 import { doc, getStored, html } from "./dom";
 import { dark, prefs } from "./prefs";
@@ -16,33 +16,34 @@ import {
 } from "./route";
 
 const GAME_COLORS: Record<string, string> = __COLOR__;
-/** the classes set on <html>, before an off extension's are dropped (boot.ts reads "nn") */
+/** the classes set on <html>, before an off extension's are dropped (boot.ts reads "is-notice-hidden") */
 export const htmlClasses = ["js", `pt-${pageType}`, `g-${game}`];
-if (view) htmlClasses.push("vw", `vw-${view}`);
+if (view) htmlClasses.push("has-view", `has-view-${view}`);
 // a view folded to its Files tab (components/view-frame) shows the listing under its tabs
-if (view && getStored(`cd.vw.${view}`) === "files") htmlClasses.push("vf");
+if (view && getStored(`cd.vw.${view}`) === "files") htmlClasses.push("is-view-folded");
 if (
   displayMode === "grid" ||
   (autoGrid &&
     (/game-data\/global\/[^/]+\/assets\/characters\/[^/]+\/skins\/$/.test(pathname) ||
       (getStored("cd.gv") || "").split("\n").includes(pathname)))
 )
-  htmlClasses.push("gv");
+  htmlClasses.push("is-grid-view");
 // a game's root (/lol/, /tft/, /val/): the landing block lists every version, so the plain
 // listing is hidden
 if (pageType === "game" && !pathBelowGameRoot[0]) htmlClasses.push("lroot");
 // details panel column (filled by the details extension); the panel button / x toggles
 // cd.prefs.nodet
 if (pageType === "dir" && !view && !prefs.nodet) htmlClasses.push("dp");
-// a shared #f= link opens the phone sheet; its spacer under the list (main.css .fsel) is there from
+// a shared #f= link opens the phone sheet; its spacer under the list (main.css .has-shared-file) is there from
 // the first paint, so selecting the file later moves nothing. The details extension drops the class
-if (pageType === "dir" && !view && /^#f=./.test(location.hash)) htmlClasses.push("fsel");
+if (pageType === "dir" && !view && /^#f=./.test(location.hash)) htmlClasses.push("has-shared-file");
 if (dark) htmlClasses.push("dark");
 if (prefs.compact) htmlClasses.push("p-compact");
 if (prefs.noart) htmlClasses.push("p-noart");
-if (Date.now() - Number(getStored("cd.notice") || 0) < 14 * 864e5) htmlClasses.push("nn");
-// x-<id>: an extension is off (CSS hides what would open it)
-for (const id in disabledExtensions) htmlClasses.push(`x-${id}`);
+if (Date.now() - Number(getStored("cd.notice") || 0) < 14 * 864e5)
+  htmlClasses.push("is-notice-hidden");
+// is-extension-off-<id>: an extension is off (CSS hides what would open it)
+for (const id in disabledExtensions) htmlClasses.push(`is-extension-off-${id}`);
 html.className = htmlClasses
   .filter((className) => !disabledExtensions[__EXT__.classOwners[className]])
   .join(" ");

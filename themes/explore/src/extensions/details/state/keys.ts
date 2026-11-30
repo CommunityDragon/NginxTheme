@@ -35,7 +35,7 @@ export function listenKeys({ selected, select, close, open }: KeyOptions) {
       open(current);
       return;
     }
-    const isGrid = doc.documentElement.classList.contains("gv");
+    const isGrid = doc.documentElement.classList.contains("is-grid-view");
     const columns = (isGrid && Number(doc.getElementById("grid")?.dataset.cols)) || 1;
     const step =
       e.key === "ArrowDown"

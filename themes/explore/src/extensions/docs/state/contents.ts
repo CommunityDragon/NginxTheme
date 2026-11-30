@@ -25,7 +25,9 @@ export function followContents(side: HTMLElement) {
   );
   for (const heading of headings) observer.observe(heading);
   side.addEventListener("click", (e) => {
-    const link = (e.target as Element).closest<HTMLAnchorElement>('.doc-contents a,a.si[href="#"]');
+    const link = (e.target as Element).closest<HTMLAnchorElement>(
+      '.doc-contents a,a.side-list__item[href="#"]',
+    );
     if (!link) return;
     if (link.hash.length > 1) mark(link.hash.slice(1));
     else {

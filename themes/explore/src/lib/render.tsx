@@ -1,4 +1,4 @@
-// The views are Preact markup plus event delegation, so each owns a few .vx boxes and renders into
+// The views are Preact markup plus event delegation, so each owns a few .view-box boxes and renders into
 // them.
 import { type ComponentChildren, Fragment, render } from "preact";
 
@@ -10,9 +10,9 @@ export const freshRenderer = (box: Element) => {
     render(<Fragment key={++renderCount}>{children}</Fragment>, box);
 };
 
-/** make a box to render into (marked .vx so the hide-the-listing rule leaves it alone) */
+/** make a box to render into (marked .view-box so the hide-the-listing rule leaves it alone) */
 export const viewContainer = (tag: string, extraClass = "") => {
   const box = document.createElement(tag);
-  box.className = `vx ${extraClass}`.trim();
+  box.className = `view-box ${extraClass}`.trim();
   return box;
 };

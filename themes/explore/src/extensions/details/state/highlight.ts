@@ -28,7 +28,7 @@ export function json(src: string, max = 60): string {
       i = j + 1;
       let k = i;
       while (k < length && isSpace(src[k])) k++;
-      out += `<span class=${src[k] === ":" ? "k" : "s"}>${escapeHtml(quoted)}</span>`;
+      out += `<span class=${src[k] === ":" ? "json-key" : "json-string"}>${escapeHtml(quoted)}</span>`;
     } else if (char === "{" || char === "[") {
       let k = i + 1;
       while (k < length && isSpace(src[k])) k++;
@@ -60,9 +60,9 @@ export function json(src: string, max = 60): string {
       const word = src.slice(i, j || i + 1);
       i = Math.max(j, i + 1);
       out += /^(true|false|null)$/.test(word)
-        ? `<span class=b>${word}</span>`
+        ? `<span class=json-literal>${word}</span>`
         : /^-?\d/.test(word)
-          ? `<span class=n>${escapeHtml(word)}</span>`
+          ? `<span class=json-number>${escapeHtml(word)}</span>`
           : escapeHtml(word);
     }
   }

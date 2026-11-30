@@ -1,12 +1,12 @@
 // The width of a card name's text: each character's advance, read once from a hidden name box (a
 // canvas does not always pick the page's font). Kerning only makes the real text narrower.
 
-/** measures names in a hidden .cn box appended to `grid` */
+/** measures names in a hidden .card__name box appended to `grid` */
 export function nameWidth(grid: HTMLElement) {
   const doc = document;
   const advances = new Map<string, number>();
   const box = doc.createElement("div");
-  box.className = "cn";
+  box.className = "card__name";
   box.ariaHidden = "true";
   box.style.cssText =
     "position:absolute;top:0;left:0;visibility:hidden;white-space:pre;display:block;height:auto";

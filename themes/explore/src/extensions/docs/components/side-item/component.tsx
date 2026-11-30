@@ -12,15 +12,15 @@ export interface Props {
   external?: boolean;
 }
 
-/** an entry of the side index (the shell's .si) */
+/** an entry of the side index (the shell's .side-list__item) */
 export const SideItem: FunctionComponent<Props> = ({ label, href, external }) =>
   href ? (
-    <a class="si" href={href} {...(external ? EXTERNAL : undefined)}>
-      <span class="t">{label}</span>
+    <a class="side-list__item" href={href} {...(external ? EXTERNAL : undefined)}>
+      <span class="side-list__text">{label}</span>
     </a>
   ) : (
-    <span class="si">
-      <span class="t">{label}</span>
+    <span class="side-list__item">
+      <span class="side-list__text">{label}</span>
     </span>
   );
 if (import.meta.env.MODE === "development") SideItem.displayName = "SideItem";

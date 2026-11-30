@@ -55,20 +55,20 @@ html.js:not(.p-noart).pt-game .homegrid {
   margin-top: 0;
 }
 /* League's root: the patches on the left (this season as tiles, earlier seasons folded), a sidebar */
-.homegrid.root {
+.homegrid.homegrid--root {
   grid-template-rows: auto;
   grid-template-areas: "b a";
   padding-bottom: 88px;
 }
 /* a game with a few export folders: its popular folders under the one row of tiles, groups side by side */
-.homegrid.root.few {
+.homegrid.homegrid--root.homegrid--few {
   grid-template-rows: auto 1fr;
   grid-template-areas: "b a" "c a";
 }
-.root.few .homegrid__below {
+.homegrid--root.homegrid--few .homegrid__below {
   margin-top: 38px;
 }
-.root.few .homegrid__below .popular-index {
+.homegrid--root.homegrid--few .homegrid__below .popular-index {
   grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 18px 40px;
 }
@@ -227,7 +227,7 @@ html:not(.dark).g-__other__ {
   font-size: 16px;
   font-weight: 650;
 }
-.timeline .sn {
+.timeline .timeline__season {
   width: 84px;
   color: var(--muted);
   font-size: 13.5px;
@@ -240,14 +240,14 @@ html:not(.dark).g-__other__ {
   color: var(--muted);
   font-size: 13.5px;
 }
-.timeline .nn {
+.timeline .timeline__count {
   white-space: nowrap;
 }
 /* only the range gives way when a row is tight; the rest keep their size, so the columns line up */
 .timeline summary > :not(.timeline__range) {
   flex: none;
 }
-.timeline .nn {
+.timeline .timeline__count {
   margin-left: auto;
   color: var(--faint);
   font-size: 13px;
@@ -276,9 +276,9 @@ html:not(.dark).g-__other__ {
 .timeline__patches a:hover {
   background: var(--hover-strong);
 }
-.root h2,
-.root h3,
-.root .lead {
+.homegrid--root h2,
+.homegrid--root h3,
+.homegrid--root .lead {
   padding-left: 0;
 }
 /* sidebar */
@@ -364,7 +364,7 @@ html:not(.dark).g-__other__ {
   letter-spacing: 0;
   color: rgba(255, 255, 255, 0.7);
 }
-.channel-card .sm {
+.channel-card .channel-card__updated {
   color: rgba(255, 255, 255, 0.85);
   font-size: 12.5px;
 }
@@ -517,10 +517,10 @@ html:not(.dark) .tabs button.on {
   height: 16px;
   background: var(--muted);
 }
-.own__tile.fo {
+.own__tile.folder-icon {
   background: var(--accent-soft);
 }
-.own__tile.fo .mask-icon {
+.own__tile.folder-icon .mask-icon {
   background: var(--accent);
 }
 .own__text {
@@ -555,7 +555,7 @@ html:not(.dark) .tabs button.on {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.own__version.lt {
+.own__version.own__version--latest {
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -606,7 +606,7 @@ html:not(.dark) .tabs button.on {
   height: 15px;
   background: var(--faint);
 }
-.popular-index__links .mask-icon.fo {
+.popular-index__links .mask-icon.folder-icon {
   background: var(--accent);
   opacity: 0.8;
 }
@@ -644,11 +644,11 @@ html:not(.dark) :is(.tile, .timeline__patches a):hover {
   grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
 }
 @media (min-width: 861px) {
-  .root .tile {
+  .homegrid--root .tile {
     height: 70px;
     align-content: center;
   }
-  .root .channel-card {
+  .homegrid--root .channel-card {
     height: 150px;
     min-height: 0;
   }
@@ -663,13 +663,13 @@ html:not(.dark) :is(.tile, .timeline__patches a):hover {
   }
 }
 @media (max-width: 860px) {
-  .homegrid.root {
+  .homegrid.homegrid--root {
     grid-template-areas: "b" "a";
   }
-  .homegrid.root.few {
+  .homegrid.homegrid--root.homegrid--few {
     grid-template-areas: "b" "a" "c";
   }
-  .root .homegrid__side {
+  .homegrid--root .homegrid__side {
     margin-top: 40px;
   }
   .tiles {
@@ -692,7 +692,7 @@ html:not(.dark) :is(.tile, .timeline__patches a):hover {
   .timeline__patches {
     padding: 6px 10px 20px;
   }
-  .timeline .sn {
+  .timeline .timeline__season {
     display: none;
   }
 }
@@ -708,7 +708,7 @@ html:not(.dark) :is(.tile, .timeline__patches a):hover {
 /* narrower still the range whole beats the patch count (opening the season lists them): first for the
    x-labelled games (b.num), whose ranges (LoR's "6.01.16 – 6.12") run wider than League's, then for all */
 @media (max-width: 319px) {
-  .timeline summary:has(> b.num) > .nn {
+  .timeline summary:has(> b.num) > .timeline__count {
     display: none;
   }
   .timeline summary:has(> b.num) > .timeline__chevron {
@@ -716,7 +716,7 @@ html:not(.dark) :is(.tile, .timeline__patches a):hover {
   }
 }
 @media (max-width: 299px) {
-  .timeline .nn {
+  .timeline .timeline__count {
     display: none;
   }
   .timeline .timeline__chevron {
@@ -725,7 +725,7 @@ html:not(.dark) :is(.tile, .timeline__patches a):hover {
 }
 /* before a first digest (nothing cached): the blocks drawn with bars where its values go, each in
    a box of the real text's size (so it is as tall as the line it stands for), about as wide (A2-n7);
-   what arrives is a new element and fades in (.in, a real tile or season, TFT's set group) instead
+   what arrives is a new element and fades in (.fades-in, a real tile or season, TFT's set group) instead
    of popping, only where bars were drawn (.is-fading-in); what was there from the start doesn't.
    land-placeholder-pulse and land-fade-in are home.css's (exd-06), loaded with this extension */
 .homegrid .placeholder-bar {
@@ -799,13 +799,13 @@ html:not(.dark) :is(.tile, .timeline__patches a):hover {
 .popular-index__links .popular-index__placeholder .placeholder-bar {
   width: 70%;
 }
-.homegrid.is-fading-in :is(.in, a.tile, .timeline details),
+.homegrid.is-fading-in :is(.fades-in, a.tile, .timeline details),
 .g-__set__ .homegrid.is-fading-in .popular-index__group:first-child:not(.is-placeholder) {
   animation: land-fade-in 0.25s ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
   .homegrid .placeholder-bar,
-  .homegrid.is-fading-in :is(.in, a.tile, .timeline details, .popular-index__group) {
+  .homegrid.is-fading-in :is(.fades-in, a.tile, .timeline details, .popular-index__group) {
     animation: none;
   }
 }

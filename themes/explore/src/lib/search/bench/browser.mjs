@@ -427,7 +427,9 @@ for (const vp of [
   await pg.waitForFunction(
     () =>
       document.querySelectorAll(".search-result").length > 3 &&
-      !/Indexing|Loading/.test(document.querySelector(".cds")?.textContent ?? ""),
+      !/Indexing|Loading/.test(
+        document.querySelector(".search-palette__dialog")?.textContent ?? "",
+      ),
     null,
     { timeout: 120000 },
   );
@@ -449,7 +451,7 @@ for (const vp of [
     () => document.querySelector(".search-scope [aria-pressed=true]")?.textContent,
   );
   await pg.keyboard.press("Escape");
-  const closed = await pg.evaluate(() => !document.querySelector(".cds"));
+  const closed = await pg.evaluate(() => !document.querySelector(".search-palette__dialog"));
   await pg.keyboard.press("Control+k");
   await pg.waitForTimeout(150);
   const reopened = await pg.evaluate(

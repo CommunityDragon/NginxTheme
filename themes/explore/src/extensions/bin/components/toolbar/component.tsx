@@ -27,7 +27,7 @@ export const Toolbar: FunctionComponent<Props> = ({ t }) => (
     </label>
     <span class="count num" id="bcnt" />
     <div class="right">
-      <div class="seg2" role="group" aria-label={t("format")}>
+      <div class="segmented-control" role="group" aria-label={t("format")}>
         <button type="button" class="on" data-tab="tree">
           {t("tree")}
         </button>
@@ -35,7 +35,7 @@ export const Toolbar: FunctionComponent<Props> = ({ t }) => (
           {t("json")}
         </button>
       </div>
-      <button type="button" class="tbtn" data-all="">
+      <button type="button" class="toolbar-button" data-all="">
         <Icon name="expand" class="sm" />
         <span />
       </button>

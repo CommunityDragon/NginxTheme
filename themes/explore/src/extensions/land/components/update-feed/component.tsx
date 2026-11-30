@@ -32,7 +32,7 @@ export const UpdateFeed: FunctionComponent<Props> = ({ digest, lang, wait }) => 
     const day = dayOf(item.time, lang);
     if (day !== last) {
       rows.push(
-        <div class="fi day" key={`d${day}`}>
+        <div class="update-feed__item update-feed__item--day" key={`d${day}`}>
           <span />
           <i class="timeline__node" />
           <span>{day}</span>

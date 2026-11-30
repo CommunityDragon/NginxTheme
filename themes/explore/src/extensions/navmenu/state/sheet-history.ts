@@ -88,7 +88,9 @@ export function sheetHistory(phone: MediaQueryList, toggle: (open: boolean) => v
         // off it to another URL (a result in this folder sets #f=): an ordinary step
         if (location.href !== searchEntryUrl) return;
         e.stopImmediatePropagation();
-        const closeButton = doc.querySelector<HTMLElement>("#searchRoot .cds-w:not(.bye) .cds-x");
+        const closeButton = doc.querySelector<HTMLElement>(
+          "#searchRoot .search-palette:not(.is-closing) .search-bar__close",
+        );
         if (closeButton) closeButton.click();
         else history.back();
       } else if (history.state?.mm) {

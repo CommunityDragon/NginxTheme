@@ -29,8 +29,8 @@ export function sortRows(
 ) {
   const doc = document;
   const query = `?C=${COLUMN_KEYS[column]}&O=${descending ? "D" : "A"}`;
-  const virtualRows = list.querySelector<VirtualBody>("tbody.vl")?.cd;
-  const tableBody = list.querySelector<HTMLTableSectionElement>("tbody:not(.vl)");
+  const virtualRows = list.querySelector<VirtualBody>("tbody.is-virtual")?.cd;
+  const tableBody = list.querySelector<HTMLTableSectionElement>("tbody:not(.is-virtual)");
   // the rows as entries, in their current order (the parent row stays first and out of it)
   const tableRows: HTMLTableRowElement[] = [];
   const entries: SortEntry[] = [];
@@ -119,7 +119,7 @@ export function sortRows(
       "href",
       `?C=${columnKey}&O=${active && !descending ? "D" : active ? "A" : "D"}`,
     );
-    headCell.className = active ? (descending ? "on dsc" : "on") : "";
+    headCell.className = active ? (descending ? "on is-descending" : "on") : "";
     if (active) headCell.ariaSort = descending ? "descending" : "ascending";
     else headCell.removeAttribute("aria-sort");
   });

@@ -5,7 +5,7 @@
 // Selection: a plain left click on a file in the list or grid selects it (folders navigate; any
 // modifier or middle click keeps normal link behaviour). It lives in the URL hash (#f=<name>), so
 // Back clears it and a link to it opens with it selected. Arrow keys move it, Enter opens the raw
-// file, Esc closes. At <=860px a selection turns the panel into a bottom sheet (html.sel).
+// file, Esc closes. At <=860px a selection turns the panel into a bottom sheet (html.has-selection).
 //
 // For other extensions (documented in ARCHITECTURE.md):
 //   - `cd:sel` on document, detail {name, href, url, kb} | null, after each selection change
@@ -122,7 +122,7 @@ export default async function mount(ctx: Ctx) {
     selected = row;
     token++;
     loaded = undefined;
-    html.classList.toggle("sel", !!row);
+    html.classList.toggle("has-selection", !!row);
     if (row && !html.classList.contains("dp")) showPanel(CD, true, false);
     if (cause !== "pop") hash.write(row, hadSelection);
     selectionStyle.textContent = row ? selectedRule(row.href) : "";
@@ -180,8 +180,8 @@ export default async function mount(ctx: Ctx) {
     select(first, "pop");
     settle(() => selected === first && reveal(first));
   } else show();
-  // boot.ts held the sheet spacer for a #f= link; html.sel carries it from here (or nothing
+  // boot.ts held the sheet spacer for a #f= link; html.has-selection carries it from here (or nothing
   // matched)
-  html.classList.remove("fsel");
+  html.classList.remove("has-shared-file");
   fit();
 }

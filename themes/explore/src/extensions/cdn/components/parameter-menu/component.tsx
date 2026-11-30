@@ -18,7 +18,7 @@ export interface Props {
 export const ParameterMenu: FunctionComponent<Props> = ({ t, param, values }) =>
   param === "patch" ? (
     <>
-      <div class="lbl">{t("p_patch")}</div>
+      <div class="popover-menu__label">{t("p_patch")}</div>
       {OPTIONS.patch.map((option) => (
         <a
           // biome-ignore lint/a11y/useValidAnchor: a menu item in the popover's link style; the click sets the value
@@ -35,7 +35,7 @@ export const ParameterMenu: FunctionComponent<Props> = ({ t, param, values }) =>
     </>
   ) : (
     <>
-      <div class="lbl">{t(`p_${param}`)}</div>
+      <div class="popover-menu__label">{t(`p_${param}`)}</div>
       <div class="cdn-picker__options">
         {optionsOf(values, param).map((option) => (
           // biome-ignore lint/a11y/useValidAnchor: as above

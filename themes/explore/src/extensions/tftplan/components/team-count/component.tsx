@@ -28,10 +28,10 @@ export const TeamCount: FunctionComponent<Props> = ({ count, onClear }) => {
       <span>{t("tftplan.count", { n: count })}</span>
       {count > 0 && (
         <span class="team-count__actions">
-          <button type="button" class="lnk" onClick={copy}>
+          <button type="button" class="text-link" onClick={copy}>
             {t(copied ? "list.copied" : "list.copy")}
           </button>
-          <button type="button" class="lnk" onClick={onClear}>
+          <button type="button" class="text-link" onClick={onClear}>
             {t("tftplan.clear")}
           </button>
         </span>

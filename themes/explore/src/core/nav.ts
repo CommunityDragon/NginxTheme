@@ -11,7 +11,7 @@ export const page = $("page");
 /** the hero search button */
 export const heroSearch = $("heroQ")?.parentElement;
 /** on 404 the footer: there is no sheet (#page is hidden), so it is the first to reach the bar */
-export const footer = CD.pageType === "nf" ? doc.querySelector("footer.site") : null;
+export const footer = CD.pageType === "nf" ? doc.querySelector("footer.site-footer") : null;
 /** the sheet's --st offset (theme dependent) */
 export const sheetOffset = () =>
   parseFloat(getComputedStyle(page as HTMLElement).getPropertyValue("--st")) || 0;
@@ -20,14 +20,14 @@ export const sheetOffset = () =>
 export const navState = () => {
   const bar = nav.offsetHeight;
   const classes = nav.classList;
-  const menuOpen = hasClass("mo"); // the phone menu (navmenu extension) is open
+  const menuOpen = hasClass("is-phone-menu-open"); // the phone menu (navmenu extension) is open
   const solid = !page || menuOpen || rectOf(page).top + sheetOffset() <= bar / 2;
   const searchRect = heroSearch && rectOf(heroSearch);
-  classes.toggle("blur", scrollTop() > 0 || menuOpen);
-  classes.toggle("solid", solid);
-  classes.toggle("ms", searchRect?.height ? searchRect.bottom <= bar : solid);
-  // ovf: the footer is under the bar, which then drops its white-on-art colours (main.css)
-  if (footer) classes.toggle("ovf", rectOf(footer).top <= bar);
+  classes.toggle("is-blurred", scrollTop() > 0 || menuOpen);
+  classes.toggle("is-solid", solid);
+  classes.toggle("has-mini-search", searchRect?.height ? searchRect.bottom <= bar : solid);
+  // is-over-footer: the footer is under the bar, which then drops its white-on-art colours (main.css)
+  if (footer) classes.toggle("is-over-footer", rectOf(footer).top <= bar);
 };
 navState();
 onScroll(navState);
@@ -35,8 +35,8 @@ onScroll(navState);
 // ...and whenever the page moves under the bar without a scroll of its own: the hero grows and
 // shrinks while the extensions build (Safari has no scroll anchoring to hide it). Each edge
 // navState measures is an IntersectionObserver edge, so crossing it calls navState: the hero
-// search's bottom at the bar (ms), the hero's bottom where the sheet below it (#page, --st) reaches
-// half the bar (solid), and on 404 the end of <main> where the footer reaches the bar (ovf).
+// search's bottom at the bar (has-mini-search), the hero's bottom where the sheet below it (#page, --st) reaches
+// half the bar (is-solid), and on 404 the end of <main> where the footer reaches the bar (is-over-footer).
 let observers: IntersectionObserver[] = [];
 /** (re)sets the edge observers; again when the bar, the layout or the theme (--st) changes */
 export const watchEdges = () => {

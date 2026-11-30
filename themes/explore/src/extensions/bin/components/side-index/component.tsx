@@ -31,28 +31,34 @@ export const SideIndex: FunctionComponent<Props> = (props) => {
   const groups = [...props.types].sort((a, b) => b[1].length - a[1].length);
   return (
     <>
-      <div class="sh">{t("file")}</div>
-      <a class="si" href={props.bin} download="">
+      <div class="side-list__heading">{t("file")}</div>
+      <a class="side-list__item" href={props.bin} download="">
         <Icon name="bin" />
-        <span class="t">{props.file}</span>
+        <span class="side-list__text">{props.file}</span>
         <span class="v">{props.size || null}</span>
       </a>
-      <a class="si" href="./">
-        <Icon name="folder" class="fo" />
-        <span class="t">{props.folder || null}</span>
+      <a class="side-list__item" href="./">
+        <Icon name="folder" class="folder-icon" />
+        <span class="side-list__text">{props.folder || null}</span>
       </a>
-      <div class="sh">
+      <div class="side-list__heading">
         {t("byType")}
         <span class="num">{props.total}</span>
       </div>
-      <button type="button" class={type ? "si" : "si on"} data-t="">
+      <button type="button" class={type ? "side-list__item" : "side-list__item on"} data-t="">
         {t("all")}
         <span class="v num">{props.total}</span>
       </button>
       {groups.map(([groupType, keys]) => (
         <div class="bin-type-group">
-          <button type="button" class={type === groupType ? "si on" : "si"} data-t={groupType}>
-            <span class={isHash(groupType) ? "t bin-type-group__hash" : "t"}>
+          <button
+            type="button"
+            class={type === groupType ? "side-list__item on" : "side-list__item"}
+            data-t={groupType}
+          >
+            <span
+              class={isHash(groupType) ? "side-list__text bin-type-group__hash" : "side-list__text"}
+            >
               {groupType || null}
             </span>
             <span class="v num">{keys.length}</span>
@@ -60,8 +66,8 @@ export const SideIndex: FunctionComponent<Props> = (props) => {
           {type === groupType ? (
             <div class="bin-type-group__objects">
               {keys.slice(0, 12).map((key) => (
-                <button type="button" class="si" data-k={key}>
-                  <span class="t">{shortName(key)}</span>
+                <button type="button" class="side-list__item" data-k={key}>
+                  <span class="side-list__text">{shortName(key)}</span>
                 </button>
               ))}
             </div>

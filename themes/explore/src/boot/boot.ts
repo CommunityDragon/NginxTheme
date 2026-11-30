@@ -30,7 +30,7 @@ if (lang !== "en" && !isRedirecting) {
     `<script src="${dictionaryBase}${variant}${__I18N__[lang]}.js"></script>`;
   document.write(
     scriptTag("") +
-      (pageType === "nf" || (pageType !== "home" && !htmlClasses.includes("nn"))
+      (pageType === "nf" || (pageType !== "home" && !htmlClasses.includes("is-notice-hidden"))
         ? scriptTag("n.")
         : ""),
   );

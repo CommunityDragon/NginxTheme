@@ -81,7 +81,7 @@ export async function readManifests(src: string): Promise<Manifests> {
     // a leading digit too: the folder of a game is its root segment (/2xko/)
     if (!/^[a-z0-9][a-z0-9-]*$/.test(id))
       throw new Error(`${where}: the folder name is the id: a-z, 0-9 and -`);
-    // the id is the extension's everywhere (its switch, its namespace, html.x-<id>)
+    // the id is the extension's everywhere (its switch, its namespace, html.is-extension-off-<id>)
     if (isGame && existsSync(join(dir, id)))
       throw new Error(`${where}: src/extensions/${id}/ has the same id`);
     const data = await evaluate(where, manifestFile(src, id));

@@ -26,7 +26,8 @@ export function createCards({ box, picture, failed, lineWidth, width, size }: Ca
   const card = () => {
     const cardElement = doc.createElement("a");
     cardElement.className = "card";
-    cardElement.innerHTML = '<div class=th></div><div class=cn></div><div class="cs num"></div>';
+    cardElement.innerHTML =
+      '<div class=card__thumb></div><div class=card__name></div><div class="card__size num"></div>';
     box.append(cardElement);
     pool.push(cardElement);
     return cardElement;
@@ -40,7 +41,7 @@ export function createCards({ box, picture, failed, lineWidth, width, size }: Ca
     if (cardElement.getAttribute("href") === row.href) return;
     cardElement.setAttribute("href", row.href);
     cardElement.title = row.name;
-    cardElement.classList.toggle("d", row.dir);
+    cardElement.classList.toggle("is-folder", row.dir);
     const [pictureBox, nameBox, sizeLine] = cardElement.children as unknown as HTMLElement[];
     const src = picture(row);
     if (src) {

@@ -90,7 +90,7 @@ if (status) {
 )
   pageType = "game";
 
-/** ?view=grid|list is a display mode of the plain listing, not a view: html.gv (grid extension).
+/** ?view=grid|list is a display mode of the plain listing, not a view: html.is-grid-view (grid extension).
  *  No param and no saved pref ("" here, "auto"): CD.enhanceListing() picks grid for all-image
  *  folders and skin folders. */
 export const displayMode =

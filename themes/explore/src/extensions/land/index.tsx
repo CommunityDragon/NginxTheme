@@ -55,7 +55,9 @@ export default async function mount({ CD }: Ctx) {
       const layout = data && shape(data);
       const few = isFew(layout ? [layout.tiles.length, layout.folded.size] : shapeGuess(CD, game));
       render(
-        <div class={`homegrid root${few ? " few" : ""}${fadeIn ? " is-fading-in" : ""}`}>
+        <div
+          class={`homegrid homegrid--root${few ? " homegrid--few" : ""}${fadeIn ? " is-fading-in" : ""}`}
+        >
           <GameVersions data={data} game={game} CD={CD} />
           <GameSidebar data={data} game={game} CD={CD} few={few} />
           {few && (

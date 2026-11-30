@@ -25,7 +25,7 @@ const HERO_ART_POSITIONS: Record<string, string> = __ART__;
 // the search scope as markup: "<root>/<channel>" in a game root, else the first folder
 const scopeMarkup = () =>
   segments[0]
-    ? `<span class="scope">${escapeHtml(gameRoot ? `${gameRoot}/${CHANNEL_PATTERN.test(pathBelowGameRoot[0]) ? pathBelowGameRoot[0] : "latest"}` : segments[0])}</span>`
+    ? `<span class="search-scope-label">${escapeHtml(gameRoot ? `${gameRoot}/${CHANNEL_PATTERN.test(pathBelowGameRoot[0]) ? pathBelowGameRoot[0] : "latest"}` : segments[0])}</span>`
     : "";
 
 /** CD.setHeroClasses: the hero's classes (its height and layout), inline right after <section
@@ -34,7 +34,7 @@ export const setHeroClasses = () => {
   const hero = $("hero");
   hero.classList.toggle("home", pageType !== "dir");
   if (pageType === "nf") hero.classList.add("soon");
-  if (pageType === "nf") hero.classList.add("nf");
+  if (pageType === "nf") hero.classList.add("is-not-found");
   if (otherGameRoot) {
     hero.classList.add("gart");
     hero.style.setProperty("--ap", HERO_ART_POSITIONS[game]);
@@ -42,7 +42,7 @@ export const setHeroClasses = () => {
 };
 
 /** CD.fillHero: the hero's art, heading and blurb, inline right after </section class=hero>.
- *  Until it adds .hd the hero's content stays hidden (main.css): a paint mid-stream never shows
+ *  Until it adds .is-ready the hero's content stays hidden (main.css): a paint mid-stream never shows
  *  the shell's text */
 export const fillHero = () => {
   const hero = $("hero");
@@ -100,7 +100,7 @@ export const fillHero = () => {
     }
     CD.fillSearchLabels();
   } finally {
-    hero.classList.add("hd");
+    hero.classList.add("is-ready");
   }
 };
 
@@ -123,7 +123,7 @@ export const fillSearchLabels = () => {
       pageType === "home" ? escapeHtml(t("search.label", "Search")) : scopedLabel;
   // the shortcut hint: the Command key on Apple keyboards, else Ctrl in this language (Strg K)
   const shortcut = /Mac|iP/.test(navigator.platform) ? "⌘K" : t("search.ctrlK", "Ctrl K");
-  doc.querySelectorAll(".kk").forEach((hint) => {
+  doc.querySelectorAll(".shortcut-hint").forEach((hint) => {
     hint.textContent = shortcut;
   });
 };

@@ -40,5 +40,5 @@ export function selectionHash(rows: Row[]) {
 /** the rules that mark the selected file's row in the list and its card in the grid */
 export const selectedRule = (href: string) => {
   const quotedHref = JSON.stringify(href);
-  return `#list tr:has(a[href=${quotedHref}]){background:var(--accent-soft)}html:not(.dark) #list tr:has(a[href=${quotedHref}]){background:#fff;box-shadow:var(--edge)}#grid .card[href=${quotedHref}] .th{outline:2px solid var(--accent);outline-offset:3px}`;
+  return `#list tr:has(a[href=${quotedHref}]){background:var(--accent-soft)}html:not(.dark) #list tr:has(a[href=${quotedHref}]){background:#fff;box-shadow:var(--edge)}#grid .card[href=${quotedHref}] .card__thumb{outline:2px solid var(--accent);outline-offset:3px}`;
 };

@@ -22,10 +22,10 @@ const heading = (id: string) => (id === "bins" ? "bins" : id === "hashed" ? "has
 /** the side index: this page and its table of contents, the other pages, tools and games */
 export const SideIndex: FunctionComponent<Props> = ({ t, binViewer, games }) => (
   <>
-    <div class="sh">{t("start")}</div>
+    <div class="side-list__heading">{t("start")}</div>
     {/* biome-ignore lint/a11y/useValidAnchor: the page's own entry, a link like its siblings; a click scrolls to the top */}
-    <a class="si on" href="#" aria-current="page">
-      <span class="t">{t("layout")}</span>
+    <a class="side-list__item on" href="#" aria-current="page">
+      <span class="side-list__text">{t("layout")}</span>
     </a>
     <nav class="doc-contents" aria-label={t("toc")}>
       {SECTIONS.map((id, i) => (
@@ -35,20 +35,20 @@ export const SideIndex: FunctionComponent<Props> = ({ t, binViewer, games }) => 
       ))}
     </nav>
     <SideItem label={t("linking")} />
-    <div class="sh">{t("formats")}</div>
+    <div class="side-list__heading">{t("formats")}</div>
     <SideItem label={t("hashes")} href={HASHES} external />
     <SideItem label={t("bins")} href="#bins" />
     <SideItem label={t("textures")} />
-    <div class="sh">{t("tools")}</div>
+    <div class="side-list__heading">{t("tools")}</div>
     <SideItem label={t("cdn")} href="?view=cdn" />
     <SideItem label={t("binviewer")} href={binViewer} />
     {games.length ? (
       <>
-        <div class="sh">{t("games")}</div>
+        <div class="side-list__heading">{t("games")}</div>
         {games.map((game) => (
-          <a class="si" href={game.href}>
+          <a class="side-list__item" href={game.href}>
             <img loading="lazy" class="gi sm" src={game.image} alt="" />
-            <span class="t">{game.name}</span>
+            <span class="side-list__text">{game.name}</span>
             {game.soon ? <small>{t("soon")}</small> : null}
           </a>
         ))}

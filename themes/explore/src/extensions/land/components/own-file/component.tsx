@@ -28,7 +28,7 @@ export const OwnFile: FunctionComponent<Props> = ({ path, game }) => {
     segments.length > 2 ? (pathGame === game ? channel : `${pathGame} ${channel}`) : "";
   return (
     <a class="own" href={openHref(path)} title={decode(path)}>
-      <span class={isFolder ? "own__tile fo" : "own__tile"} aria-hidden="true">
+      <span class={isFolder ? "own__tile folder-icon" : "own__tile"} aria-hidden="true">
         <span class="mask-icon" style={`-webkit-mask:${mask};mask:${mask}`} />
       </span>
       <span class="own__text">
@@ -36,7 +36,7 @@ export const OwnFile: FunctionComponent<Props> = ({ path, game }) => {
         <span class="own__path">{folder || (segments.length > 1 ? pathGame : "")}</span>
       </span>
       {versionLabel && (
-        <span class={channel === "latest" ? "own__version lt" : "own__version"}>
+        <span class={channel === "latest" ? "own__version own__version--latest" : "own__version"}>
           {versionLabel}
         </span>
       )}

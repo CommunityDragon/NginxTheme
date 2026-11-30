@@ -25,11 +25,11 @@ const counter = $("cnt");
 const totalText = counter?.textContent || "";
 if (filterInput) {
   let frameRequest = 0;
-  // typing deep in a long folder (phones: the toolbar rides under the nav, details.css html.tbs)
+  // typing deep in a long folder (phones: the toolbar rides under the nav, details.css html.is-toolbar-stuck)
   // the results start right under the filter; else the page, now shorter, is left at its footer
   const scrollToResults = () => {
     const toolbar = filterInput.closest(".toolbar");
-    const list = $(hasClass("gv") ? "grid" : "list");
+    const list = $(hasClass("is-grid-view") ? "grid" : "list");
     if (!toolbar || !list) return;
     const y = rectOf(list).top - rectOf(toolbar).bottom - 8;
     // scrollTo: iPhone Safari 26 applies an instant scrollBy of #sc a second time, later

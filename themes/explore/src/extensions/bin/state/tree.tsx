@@ -64,13 +64,16 @@ export function createTree({ t, rawOf, query }: TreeOptions) {
         </a>
       );
     }
-    if (typeof value === "string") return <span class="bin-line__value s">{quoted(value)}</span>;
+    if (typeof value === "string")
+      return <span class="bin-line__value json-string">{quoted(value)}</span>;
     if (typeof value === "number")
       return (
-        <span class="bin-line__value n">{Number.isInteger(value) ? value : +value.toFixed(4)}</span>
+        <span class="bin-line__value json-number">
+          {Number.isInteger(value) ? value : +value.toFixed(4)}
+        </span>
       );
     return (
-      <span class={typeof value === "boolean" ? "bin-line__value b" : "bin-line__value"}>
+      <span class={typeof value === "boolean" ? "bin-line__value json-literal" : "bin-line__value"}>
         {String(value)}
       </span>
     );

@@ -38,7 +38,7 @@ const textPreview = (loaded: Preview | null | undefined, lang: string) =>
 
 /** the selected file's preview box */
 export const FilePreview: FunctionComponent<Props> = ({ kind, url, icons, text, loaded, lang }) => (
-  <div class={kind === "image" && icons ? "pv icon" : "pv"}>
+  <div class={kind === "image" && icons ? "file-preview file-preview--icon" : "file-preview"}>
     {kind === "image" ? (
       <img alt="" decoding="async" src={url} />
     ) : kind === "audio" ? (

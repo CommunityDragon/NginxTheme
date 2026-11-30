@@ -11,7 +11,7 @@ export const ChannelCardValuesPlaceholder: FunctionComponent<Props> = () => (
     <span class="channel-card__version num">
       <PlaceholderBar />
     </span>
-    <span class="sm">
+    <span class="channel-card__updated">
       <PlaceholderBar />
     </span>
   </>

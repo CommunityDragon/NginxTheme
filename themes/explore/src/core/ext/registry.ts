@@ -91,14 +91,14 @@ export function setEnabled(id: string, want: boolean) {
   if (want === row.isDefault) delete switches[id];
   else switches[id] = want ? 1 : 0;
   coreHost.CD.setStored("cd.ext", Object.keys(switches).length ? JSON.stringify(switches) : null);
-  // live off: the extension undoes itself; its triggers in core stop, and CSS hides them (x-<id>)
+  // live off: the extension undoes itself; its triggers in core stop, and CSS hides them (is-extension-off-<id>)
   const entry = activeExtensions.get(id);
   if (!want && entry?.module.deactivate) {
     guarded(id, () => entry.module.deactivate?.(entry.ctx));
     entry.abortController.abort();
     activeExtensions.delete(id);
     coreHost.CD.disabledExtensions[id] = 1;
-    doc.documentElement.classList.add(`x-${id}`);
+    doc.documentElement.classList.add(`is-extension-off-${id}`);
     for (const command in commandOwner)
       if (commandOwner[command] === id) delete coreHost.registeredCommands[command];
     log("off", id);

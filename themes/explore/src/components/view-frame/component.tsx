@@ -25,14 +25,14 @@ export const ViewFrame: FunctionComponent<Props> = ({ name, title, subtitle, too
   const pickTab = (showFiles: boolean) => {
     setFolded(showFiles);
     window.CD.setStored(storageKey, showFiles ? "files" : null);
-    // main.css: html.vf shows the listing under the folded view (boot sets it from the same key)
-    document.documentElement.classList.toggle("vf", showFiles);
+    // main.css: html.is-view-folded shows the listing under the folded view (boot sets it from the same key)
+    document.documentElement.classList.toggle("is-view-folded", showFiles);
     if (showFiles) document.getElementById("filt")?.focus({ preventScroll: true });
   };
   return (
     <>
-      <div class="vh">
-        <div class="tabs wtabs" role="tablist">
+      <div class="view-frame__header">
+        <div class="tabs view-frame__tabs" role="tablist">
           <button
             type="button"
             role="tab"
@@ -52,8 +52,8 @@ export const ViewFrame: FunctionComponent<Props> = ({ name, title, subtitle, too
             {t("champion.files")}
           </button>
         </div>
-        {!folded && subtitle && <span class="vsub">{subtitle}</span>}
-        {!folded && tools && <div class="vt">{tools}</div>}
+        {!folded && subtitle && <span class="view-frame__subtitle">{subtitle}</span>}
+        {!folded && tools && <div class="view-frame__tools">{tools}</div>}
       </div>
       {!folded && children}
     </>

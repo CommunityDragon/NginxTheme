@@ -5,7 +5,7 @@ import { doc } from "../dom";
 // non-English: the strings only extensions use live in a lazy dictionary (CD.lazyDictionaryUrl,
 // tooling/plugin/i18n.ts), fetched as soon as core runs and merged into CD.dictionary before any
 // extension activates. It also holds the menus' descriptions, which the shell keeps hidden (class
-// xl, boot/i18n.ts) until they are here.
+// is-dictionary-loading, boot/i18n.ts) until they are here.
 let loading: Promise<unknown> | undefined;
 /** fetches and merges the lazy dictionary, once; undefined on an English page */
 export const loadLazyDictionary = (CD: CDGlobal) => {
@@ -19,6 +19,6 @@ export const loadLazyDictionary = (CD: CDGlobal) => {
         }
       })
       .catch(() => {})
-      .finally(() => doc.documentElement.classList.remove("xl"));
+      .finally(() => doc.documentElement.classList.remove("is-dictionary-loading"));
   return loading;
 };

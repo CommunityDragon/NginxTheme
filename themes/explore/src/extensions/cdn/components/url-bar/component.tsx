@@ -49,7 +49,7 @@ export const UrlBar: FunctionComponent<Props> = ({ t, pattern, values, url, open
         <span class="cdn-url__slash">/</span>
         {path}
       </div>
-      <span class="acts">
+      <span class="cdn-url__actions">
         <button type="button" class="btn primary" data-copy={url}>
           <Icon name="copy" class="sm" />
           {t("copy")}

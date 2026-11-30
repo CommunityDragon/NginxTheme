@@ -25,7 +25,7 @@
   .panelbtn {
     display: none;
   }
-  .toolbar .seg2 button {
+  .toolbar .segmented-control button {
     height: 34px;
     min-width: 36px;
   }
@@ -51,10 +51,10 @@
   .search {
     width: 100%;
   }
-  .brand .ht {
+  .brand .brand__title {
     font-size: 26px;
   }
-  .hero.home .brand .ht {
+  .hero.home .brand .brand__title {
     font-size: 40px;
   }
   .hero.home .hero-bg img {
@@ -68,11 +68,11 @@
   /* the 404 hero is taller than that art box: its fade ends where the art does, not 150px below it.
      On a taller screen (a tablet upright: 1024px of hero, its text from ~660) the art reaches down
      to the text, 150px short of the hero's end, instead of stopping 200px above it (A2-n4) */
-  .hero.nf:not(.gart) .hero-bg {
+  .hero.is-not-found:not(.gart) .hero-bg {
     bottom: auto;
     height: max(clamp(470px, 948px - 111.4vw, 548px), 100% - 150px);
   }
-  .hero.nf:not(.gart) .hero-bg img {
+  .hero.is-not-found:not(.gart) .hero-bg img {
     height: 100%;
   }
   .hero.home .hero-bg::after {
@@ -113,25 +113,25 @@
   }
   /* the tiles in two columns: an odd last one takes the whole row (counting only the games shown) */
   .gamerow
-    a:nth-last-child(1 of :not(.x-__game__ [href^="/__game__/"])):nth-child(
-      odd of :not(.x-__game__ [href^="/__game__/"])
+    a:nth-last-child(1 of :not(.is-extension-off-__game__ [href^="/__game__/"])):nth-child(
+      odd of :not(.is-extension-off-__game__ [href^="/__game__/"])
     ) {
     grid-column: 1 / -1;
   }
-  footer.site .fgrid {
+  footer.site-footer .site-footer__grid {
     grid-template-columns: 1fr 1fr;
     gap: 32px 20px;
     padding-top: 40px;
     padding-bottom: 36px;
   }
-  .fbrand,
+  .site-footer__brand,
   .fgames {
     grid-column: 1 / -1;
   }
   .tools {
     grid-template-columns: 1fr;
   }
-  .nsep {
+  .site-nav__separator {
     display: none;
   }
   .gico {
@@ -179,20 +179,20 @@
   #list:has(th.on:last-child) th:nth-child(2) {
     order: 0;
   }
-  /* a folder of folders alone has no size to show (html.od, set by CD.enhanceListing): its dates take the column */
-  .od #list td.date {
+  /* a folder of folders alone has no size to show (html.has-only-folders, set by CD.enhanceListing): its dates take the column */
+  .has-only-folders #list td.date {
     display: block;
   }
-  .od #list td.size {
+  .has-only-folders #list td.size {
     display: none;
   }
-  .od #list tbody tr {
+  .has-only-folders #list tbody tr {
     grid-template-columns: minmax(0, 1fr) 104px;
   }
-  .od #list thead tr {
+  .has-only-folders #list thead tr {
     grid-template-columns: minmax(0, 1fr) auto 104px;
   }
-  .od #list th:nth-child(2) {
+  .has-only-folders #list th:nth-child(2) {
     order: 0;
   }
 }
