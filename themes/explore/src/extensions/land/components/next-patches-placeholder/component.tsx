@@ -4,31 +4,44 @@
 import { MAIN, OTHER } from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../../core/i18n";
-import { DAY, date, days, name, pmOk, pmx, S, short, span, W } from "../../state/format";
-import { KEEP } from "../../state/next-patch";
+import {
+  DAY_MS,
+  date,
+  days,
+  gameName,
+  hasPlusMinus,
+  keepPlusMinus,
+  SHORT_DATE,
+  shortGameName,
+  span,
+  WEEKDAY_DATE,
+} from "../../state/format";
+import { RECENT_PATCHES } from "../../state/next-patch";
 import { ghostVersion } from "../../state/placeholders";
 import { CountdownPart } from "../countdown-part";
 import { GhostText } from "../ghost-text";
 
+/** NextPatchesPlaceholder's props */
 export interface Props {
   /** the page's language */
   lang: string;
 }
 
-export const NextPatchesPlaceholder: FunctionComponent<Props> = ({ lang: l }) => {
+/** the next-patch rows as the real ones read today, their words as ghosts */
+export const NextPatchesPlaceholder: FunctionComponent<Props> = ({ lang }) => {
   const now = Date.now();
   return (
     <div class="np is-placeholder" aria-hidden="true">
-      {[MAIN, ...OTHER].map((k, i) => {
-        const n = ghostVersion(k);
-        const v = <span class="v">{i ? n : `${n} → ${n}`}</span>;
+      {[MAIN, ...OTHER].map((game, i) => {
+        const version = ghostVersion(game);
+        const versionLine = <span class="v">{i ? version : `${version} → ${version}`}</span>;
         return (
-          <div class="next-patch-row" key={k}>
+          <div class="next-patch-row" key={game}>
             <em />
             <div>
               <div class="pt">
                 <b>
-                  <GhostText>{name(k)}</GhostText>
+                  <GhostText>{gameName(game)}</GhostText>
                 </b>
                 <span class="cd">
                   <GhostText>
@@ -36,8 +49,8 @@ export const NextPatchesPlaceholder: FunctionComponent<Props> = ({ lang: l }) =>
                       t("land.noEst")
                     ) : (
                       <>
-                        <CountdownPart value={88} unit="day" lang={l} />{" "}
-                        <CountdownPart value={88} unit="hour" lang={l} />
+                        <CountdownPart value={88} unit="day" lang={lang} />{" "}
+                        <CountdownPart value={88} unit="hour" lang={lang} />
                       </>
                     )}
                   </GhostText>
@@ -47,22 +60,23 @@ export const NextPatchesPlaceholder: FunctionComponent<Props> = ({ lang: l }) =>
                 <GhostText>
                   {i ? (
                     <>
-                      {v} {t("land.npOne", { t: span(0.9, l), g: short(k) })}
+                      {versionLine}{" "}
+                      {t("land.npOne", { t: span(0.9, lang), g: shortGameName(game) })}
                     </>
                   ) : (
                     <>
-                      {v}{" "}
-                      {pmOk()
-                        ? pmx(
+                      {versionLine}{" "}
+                      {hasPlusMinus()
+                        ? keepPlusMinus(
                             t("land.npExpPm", {
-                              d: date(now + 12 * DAY, l, W),
-                              pm: days(1.2, l),
+                              d: date(now + 12 * DAY_MS, lang, WEEKDAY_DATE),
+                              pm: days(1.2, lang),
                             }),
                           )
                         : t("land.npExp", {
-                            d: date(now + 12 * DAY, l, W),
+                            d: date(now + 12 * DAY_MS, lang, WEEKDAY_DATE),
                           })}{" "}
-                      · {t("land.npEvery", { n: days(14, l) })}
+                      · {t("land.npEvery", { n: days(14, lang) })}
                     </>
                   )}
                 </GhostText>
@@ -70,7 +84,7 @@ export const NextPatchesPlaceholder: FunctionComponent<Props> = ({ lang: l }) =>
               <div class="track" />
               <div class="ends">
                 <span>
-                  <GhostText>{`${n} · ${date(now - 2 * DAY, l, S)}`}</GhostText>
+                  <GhostText>{`${version} · ${date(now - 2 * DAY_MS, lang, SHORT_DATE)}`}</GhostText>
                 </span>
                 {!i && (
                   <span>
@@ -79,7 +93,7 @@ export const NextPatchesPlaceholder: FunctionComponent<Props> = ({ lang: l }) =>
                 )}
                 <span>
                   <GhostText>
-                    {`${n} · ${i ? t("land.npUnknown") : date(now + 12 * DAY, l, S)}`}
+                    {`${version} · ${i ? t("land.npUnknown") : date(now + 12 * DAY_MS, lang, SHORT_DATE)}`}
                   </GhostText>
                 </span>
               </div>
@@ -87,8 +101,8 @@ export const NextPatchesPlaceholder: FunctionComponent<Props> = ({ lang: l }) =>
           </div>
         );
       })}
-      {/* the note is the same sentence either way, so it is there already (and wraps as it will) */}
-      <p class="how">{tn("land.npHow", KEEP)}</p>
+      {/* the same sentence either way, so it is there already (and wraps as it will) */}
+      <p class="how">{tn("land.npHow", RECENT_PATCHES)}</p>
     </div>
   );
 };

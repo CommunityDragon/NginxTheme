@@ -1,16 +1,18 @@
 // When a game should patch next. The estimate only uses that game's own patch history: the gaps
-// between its last KEEP patches, averaged with the newest gap weighing 1, the one before DECAY, then
-// DECAY², ...
+// between its last RECENT_PATCHES patches, averaged with the newest gap weighing 1, the one before
+// DECAY, then DECAY², ...
 import GAMES from "virtual:cd-games-land";
-import { DAY } from "./format";
-import { cmp } from "./util";
+import { DAY_MS } from "./format";
+import { compareVersions } from "./util";
 
 const DECAY = 0.8;
-export const KEEP = 20;
+/** how many recent patches the estimate reads */
+export const RECENT_PATCHES = 20;
 // fewer gaps than this are no pace yet (two gaps put VALORANT at "every ~8 days" and weeks late)
-const MIN = 3;
+const MIN_GAPS = 3;
 
-export interface M {
+/** a game's next-patch estimate */
+export interface PatchEstimate {
   k: string;
   n: number;
   cur?: string;
@@ -24,39 +26,48 @@ export interface M {
   /** dated, but too few gaps yet for a pace */
   few?: boolean;
 }
-/** pb: the version on PBE, which is the next one when it is newer than the live patch */
-export function model(
-  k: string,
-  ps: [string, number, ...unknown[]][],
-  pb?: string,
-  und?: boolean,
-): M {
-  if (!ps.length) return { k, n: 0 };
-  const [cur, since] = ps[0];
-  const m: M = {
-    k,
-    n: ps.length,
-    cur,
+/** pbeVersion: the version on PBE, which is the next one when it is newer than the live patch */
+export function estimateNextPatch(
+  game: string,
+  patches: [string, number, ...unknown[]][],
+  pbeVersion?: string,
+  undated?: boolean,
+): PatchEstimate {
+  if (!patches.length) return { k: game, n: 0 };
+  const [current, since] = patches[0];
+  const base: PatchEstimate = {
+    k: game,
+    n: patches.length,
+    cur: current,
     since,
-    nv: pb && cmp(pb, cur) > 0 ? pb : cur.replace(/\d+$/, (x) => `${+x + 1}`),
-    und,
+    nv:
+      pbeVersion && compareVersions(pbeVersion, current) > 0
+        ? pbeVersion
+        : current.replace(/\d+$/, (last) => `${+last + 1}`),
+    und: undated,
   };
-  const raw = ps
-    .slice(1, KEEP + 1)
-    .map(([, ts], i) => (ps[i][1] - ts) / DAY)
-    .filter((v) => v > 0);
+  const allGaps = patches
+    .slice(1, RECENT_PATCHES + 1)
+    .map(([, time], i) => (patches[i][1] - time) / DAY_MS)
+    .filter((gap) => gap > 0);
   // a gap over three times the usual is a hole in the history (versions not exported), not a pace
-  const med = [...raw].sort((a, b) => a - b)[raw.length >> 1];
-  const gaps = raw.filter((v) => v <= 3 * med).map((v, i) => [v, DECAY ** i] as const);
-  if (gaps.length < MIN) return { ...m, few: gaps.length > 0 };
-  const w = gaps.reduce((s, [, x]) => s + x, 0);
-  const avg = gaps.reduce((s, [v, x]) => s + v * x, 0) / w;
-  const sd = Math.sqrt(gaps.reduce((s, [v, x]) => s + x * (v - avg) ** 2, 0) / w);
-  return { ...m, avg, sd, next: since + avg * DAY };
+  const median = [...allGaps].sort((a, b) => a - b)[allGaps.length >> 1];
+  const gaps = allGaps
+    .filter((gap) => gap <= 3 * median)
+    .map((gap, i) => [gap, DECAY ** i] as const);
+  if (gaps.length < MIN_GAPS) return { ...base, few: gaps.length > 0 };
+  const totalWeight = gaps.reduce((sum, [, weight]) => sum + weight, 0);
+  const average = gaps.reduce((sum, [gap, weight]) => sum + gap * weight, 0) / totalWeight;
+  const spread = Math.sqrt(
+    gaps.reduce((sum, [gap, weight]) => sum + weight * (gap - average) ** 2, 0) / totalWeight,
+  );
+  return { ...base, avg: average, sd: spread, next: since + average * DAY_MS };
 }
 
 /** a game's patches whose dates are when they shipped (version.dated) */
-export const dated = <T extends [string, ...unknown[]]>(k: string, ps: T[]) => {
-  const d = GAMES[k].dated;
-  return d ? ps.filter(([v]) => cmp(v, d) >= 0) : ps;
+export const dated = <T extends [string, ...unknown[]]>(game: string, patches: T[]) => {
+  const firstDated = GAMES[game].dated;
+  return firstDated
+    ? patches.filter(([version]) => compareVersions(version, firstDated) >= 0)
+    : patches;
 };

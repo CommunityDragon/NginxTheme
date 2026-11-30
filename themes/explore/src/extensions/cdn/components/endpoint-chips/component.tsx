@@ -1,8 +1,10 @@
+// The endpoints as a row of chips, for screens too narrow for the side list.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../../lib/dict";
 import { ENDPOINTS } from "../../state/endpoints";
 import { EndpointThumb } from "../endpoint-thumb";
 
+/** EndpointChips's props */
 export interface Props {
   /** the extension's strings */
   t: Translate;
@@ -15,17 +17,17 @@ export interface Props {
 /** the endpoints as a row of chips: the side list's stand-in where #side is hidden */
 export const EndpointChips: FunctionComponent<Props> = ({ t, current, image }) => (
   <>
-    {Object.entries(ENDPOINTS).map(([k, e]) => {
-      const on = k === current;
+    {Object.entries(ENDPOINTS).map(([endpoint, spec]) => {
+      const isCurrent = endpoint === current;
       return (
         <button
           type="button"
-          class={on ? "on" : undefined}
-          data-ep={k}
-          aria-current={on ? "true" : undefined}
+          class={isCurrent ? "on" : undefined}
+          data-ep={endpoint}
+          aria-current={isCurrent ? "true" : undefined}
         >
-          <EndpointThumb src={image(k)} icon={e[2] === "JSON" ? "json" : undefined} />
-          {t(k)}
+          <EndpointThumb src={image(endpoint)} icon={spec[2] === "JSON" ? "json" : undefined} />
+          {t(endpoint)}
         </button>
       );
     })}

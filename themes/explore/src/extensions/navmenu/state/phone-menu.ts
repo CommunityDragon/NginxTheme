@@ -6,12 +6,14 @@ import { type PhoneSheet, phoneSheet, type Toggle } from "./phone-sheet";
 import type { SheetHistory } from "./sheet-history";
 import { word } from "./words";
 
+/** the phone's menu */
 export interface PhoneMenu {
   toggle: Toggle;
   /** build the (hidden) sheet ahead, so the first tap only has to show it */
   prebuild(): void;
 }
 
+/** what the phone's menu works on */
 export interface MenuDeps {
   ctx: Ctx;
   nav: HTMLElement;
@@ -25,83 +27,92 @@ export interface MenuDeps {
   hidePanel: () => void;
 }
 
-export function phoneMenu({ ctx, nav, pj, phone, full, entry, hidePanel }: MenuDeps): PhoneMenu {
-  const d = document;
-  const h = d.documentElement;
-  const mb = pj?.querySelector(".mb");
+/** the menu button's sheet on phones, built on the first open */
+export function phoneMenu({
+  ctx,
+  nav,
+  pj: menuButton,
+  phone,
+  full,
+  entry,
+  hidePanel,
+}: MenuDeps): PhoneMenu {
+  const doc = document;
+  const html = doc.documentElement;
+  const menuIcon = menuButton?.querySelector(".mb");
   // three bars that fold into an X (the sprite's single path cannot); drawn on the sprite's 24 grid
-  if (mb) {
-    mb.innerHTML = '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>';
-    mb.setAttribute("viewBox", "0 0 24 24");
+  if (menuIcon) {
+    menuIcon.innerHTML = '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>';
+    menuIcon.setAttribute("viewBox", "0 0 24 24");
   }
   // on a phone the button is the menu, not Projects
-  const role = () => {
-    if (!pj) return;
+  const updateRole = () => {
+    if (!menuButton) return;
     if (phone.matches) {
-      pj.setAttribute("aria-label", word("navbar.menu", "Menu"));
-      pj.setAttribute("aria-controls", "mm");
+      menuButton.setAttribute("aria-label", word("navbar.menu", "Menu"));
+      menuButton.setAttribute("aria-controls", "mm");
     } else {
-      pj.removeAttribute("aria-label");
-      pj.setAttribute("aria-controls", "ppop");
+      menuButton.removeAttribute("aria-label");
+      menuButton.setAttribute("aria-controls", "ppop");
     }
   };
-  role();
-  let mm: PhoneSheet | undefined;
-  let tMm = 0;
-  const build = () => phoneSheet({ nav, pj, full, toggle, entry });
+  updateRole();
+  let menuSheet: PhoneSheet | undefined;
+  let hideTimer = 0;
+  const buildSheet = () => phoneSheet({ nav, pj: menuButton, full, toggle, entry });
 
   // quick: no fade, for a hand-off to what opens on top (search, settings)
-  const toggle: Toggle = (on = !h.classList.contains("mo"), kb, quick) => {
-    if (!pj || on === h.classList.contains("mo")) return;
-    if (on) mm ||= build();
-    if (!mm) return;
-    clearTimeout(tMm);
+  const toggle: Toggle = (open = !html.classList.contains("mo"), byKeyboard, quick) => {
+    if (!menuButton || open === html.classList.contains("mo")) return;
+    if (open) menuSheet ||= buildSheet();
+    if (!menuSheet) return;
+    clearTimeout(hideTimer);
     // first: hidePanel() resets the expanded state of a desktop trigger, the menu button included
-    if (on) hidePanel();
-    pj.setAttribute("aria-expanded", String(on));
-    pj.setAttribute(
+    if (open) hidePanel();
+    menuButton.setAttribute("aria-expanded", String(open));
+    menuButton.setAttribute(
       "aria-label",
-      on ? word("navbar.closeMenu", "Close menu") : word("navbar.menu", "Menu"),
+      open ? word("navbar.closeMenu", "Close menu") : word("navbar.menu", "Menu"),
     );
-    const m = mm.sheet;
-    if (on) {
-      mm.refresh();
-      (d.activeElement as HTMLElement | null)?.blur?.();
-      m.hidden = false;
-      m.scrollTop = 0;
-      void m.offsetWidth;
-      h.classList.add("mo");
+    const sheet = menuSheet.sheet;
+    if (open) {
+      menuSheet.refresh();
+      (doc.activeElement as HTMLElement | null)?.blur?.();
+      sheet.hidden = false;
+      sheet.scrollTop = 0;
+      void sheet.offsetWidth;
+      html.classList.add("mo");
       entry.hold();
-      if (kb) m.querySelector<HTMLElement>("a[href],button")?.focus();
+      if (byKeyboard) sheet.querySelector<HTMLElement>("a[href],button")?.focus();
       // Settings and search are a tap away: the extensions listening for this get ready
       ctx.hooks.emit("nav:open");
     } else {
       if (quick) {
-        h.classList.add("mmq");
-        m.hidden = true;
-        requestAnimationFrame(() => requestAnimationFrame(() => h.classList.remove("mmq")));
+        html.classList.add("mmq");
+        sheet.hidden = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove("mmq")));
       } else
-        tMm = window.setTimeout(() => {
-          m.hidden = true;
+        hideTimer = window.setTimeout(() => {
+          sheet.hidden = true;
         }, 250);
-      h.classList.remove("mo");
+      html.classList.remove("mo");
       entry.release();
-      if (kb) pj.focus();
+      if (byKeyboard) menuButton.focus();
     }
     dispatchEvent(new Event("scroll")); // core's nav state: solid and blurred while open
   };
-  d.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && h.classList.contains("mo")) toggle(false, true);
+  doc.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && html.classList.contains("mo")) toggle(false, true);
   });
   phone.addEventListener("change", () => {
-    role();
+    updateRole();
     if (!phone.matches) toggle(false);
   });
   return {
     toggle,
     prebuild: () =>
       (window.requestIdleCallback ?? setTimeout)(() => {
-        mm ||= build();
+        menuSheet ||= buildSheet();
       }),
   };
 }

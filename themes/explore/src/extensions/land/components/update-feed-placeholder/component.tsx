@@ -6,21 +6,22 @@ import { PlaceholderBar } from "../placeholder-bar";
 /** none */
 export type Props = Record<string, never>;
 
+/** the feed's boxes before the first digest */
 export const UpdateFeedPlaceholder: FunctionComponent<Props> = () => (
   <div class="is-placeholder" aria-hidden="true">
     <div class="sp" />
     <div class="timeline">
-      {FEED_ROWS.map(([w, wrap], i) =>
-        w ? (
+      {FEED_ROWS.map(([width, wrap], i) =>
+        width ? (
           <div class="fi" key={i}>
             <time>
               <PlaceholderBar width={80} />
             </time>
             <i class="timeline__node" />
             <span class="fb">
-              <PlaceholderBar width={w} />
-              <PlaceholderBar width={w - 18} />
-              {wrap && <PlaceholderBar width={w - 30} wrap={wrap} />}
+              <PlaceholderBar width={width} />
+              <PlaceholderBar width={width - 18} />
+              {wrap && <PlaceholderBar width={width - 30} wrap={wrap} />}
             </span>
           </div>
         ) : (

@@ -1,7 +1,9 @@
+// The BIN viewer's buttons in the core pathbar: copy this view's link, open the JSON.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
 import type { Translate } from "../../../../lib/dict";
 
+/** PathActions's props */
 export interface Props {
   /** the extension's strings */
   t: Translate;

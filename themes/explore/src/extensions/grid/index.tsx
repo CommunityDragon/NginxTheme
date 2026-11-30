@@ -6,9 +6,20 @@
 // Mode: the toolbar list/grid toggle switches html.gv in place and writes ?view=grid|list into the
 // URL (replaceState), so reload, Back and shared links keep it for that folder. The default when
 // the URL has none is cd.prefs.view ("grid" | "list"; boot.ts), else auto: grid for all-image
-// folders and skins folders (CD.enhanceListing in boot.ts). Selection and keyboard moves belong to the details
-// extension; it reads `#grid[data-cols]` for Up/Down and this extension scrolls the selected card
-// in on `cd:sel`. Cards, names and pictures are in state/.
+// folders and skins folders (CD.enhanceListing in boot.ts). Selection and keyboard moves belong to
+// the details extension; it reads `#grid[data-cols]` for Up/Down and this extension scrolls the
+// selected card in on `cd:sel`. Cards, names and pictures are in state/.
+//
+// mount() sets up, in order:
+// 1. the list/grid toggle's clicks;
+// 2. the grid, now if html.gv is on, else once the toggle turns it on.
+//
+// build() sets up, in order:
+// 1. #grid after #list, and the card pool;
+// 2. drawing the cards in the window, and measuring the layout (on start, resize and filter);
+// 3. the events: scroll, the skins' tiles probe, resizes, density and mode changes, the filter
+//    and cd:sort;
+// 4. scrolling the selected card in on cd:sel, and the card a #f= link names.
 
 import type { Ctx } from "../../core/ext/api";
 import { t } from "../../core/i18n";
@@ -19,111 +30,112 @@ import { createCards } from "./state/cards";
 import { nameWidth } from "./state/name-width";
 import { thumbnails } from "./state/thumbnails";
 
-const d = document;
-const h = d.documentElement;
+const doc = document;
+const html = doc.documentElement;
 
+/** the list/grid toggle, and the grid while html.gv is on */
 export default async function mount({ CD, route }: Ctx) {
   let built = false;
-  const set = (m: string) => {
-    const g = m === "grid";
-    h.classList.toggle("gv", g);
-    const u = new URL(location.href);
-    u.searchParams.set("view", m);
-    history.replaceState(history.state, "", u);
-    if (g) build();
+  const setMode = (mode: string) => {
+    const isGrid = mode === "grid";
+    html.classList.toggle("gv", isGrid);
+    const url = new URL(location.href);
+    url.searchParams.set("view", mode);
+    history.replaceState(history.state, "", url);
+    if (isGrid) build();
   };
-  d.addEventListener("click", (e) => {
-    const b = (e.target as Element).closest?.<HTMLElement>(".toolbar [data-view]");
-    if (b) set(b.dataset.view || "list");
+  doc.addEventListener("click", (e) => {
+    const toggle = (e.target as Element).closest?.<HTMLElement>(".toolbar [data-view]");
+    if (toggle) setMode(toggle.dataset.view || "list");
   });
   // the press on a toggle that activated this is replayed by core (core/ext/host.ts) into the above
-  if (h.classList.contains("gv")) build();
+  if (html.classList.contains("gv")) build();
 
   async function build() {
     if (built) return;
     built = true;
     await readyRows();
-    const list = d.getElementById("list");
+    const list = doc.getElementById("list");
     if (!list) return;
     const pictures = thumbnails(route);
-    const grid = d.createElement("div");
+    const grid = doc.createElement("div");
     grid.id = "grid";
     if (/icons/i.test(route.prefix)) grid.className = "grid--icons";
-    const cards = d.createElement("div");
+    const cards = doc.createElement("div");
     cards.className = "grid__cards";
     grid.append(cards);
     list.after(grid);
 
     let rows: Row[] = shownRows();
-    let cols = 1;
-    let rh = 180;
+    let columns = 1;
+    let rowHeight = 180;
     let gap = 0;
     let top = 0;
     // the width of a card name's line (from measure()) and the text's width (state/name-width.ts)
-    let pw = 0;
+    let lineWidth = 0;
     const names = nameWidth(grid);
     const { pool, card, fill, reset } = createCards({
       box: cards,
       picture: pictures.of,
       failed: pictures.failed,
-      line: () => pw,
+      line: () => lineWidth,
       width: names.width,
-      size: (r) => (r.dir ? t("grid.folder") : CD.formatSize(r.size)),
+      size: (row) => (row.dir ? t("grid.folder") : CD.formatSize(row.size)),
     });
 
-    let raf = 0;
+    let frame = 0;
     const draw = () => {
-      raf = 0;
+      frame = 0;
       const y = scrollTop() - top;
-      const r0 = Math.max(0, Math.floor((y - innerHeight / 2) / rh));
-      const r1 = Math.ceil((y + innerHeight * 1.5) / rh);
-      const i0 = Math.min(rows.length, r0 * cols);
-      const i1 = Math.min(rows.length, r1 * cols);
-      cards.style.transform = `translateY(${r0 * rh}px)`;
-      for (let k = 0; k < i1 - i0; k++) fill(pool[k] || card(), rows[i0 + k]);
-      for (let k = i1 - i0; k < pool.length; k++) pool[k].hidden = true;
+      const firstRow = Math.max(0, Math.floor((y - innerHeight / 2) / rowHeight));
+      const endRow = Math.ceil((y + innerHeight * 1.5) / rowHeight);
+      const firstIndex = Math.min(rows.length, firstRow * columns);
+      const endIndex = Math.min(rows.length, endRow * columns);
+      cards.style.transform = `translateY(${firstRow * rowHeight}px)`;
+      for (let k = 0; k < endIndex - firstIndex; k++) fill(pool[k] || card(), rows[firstIndex + k]);
+      for (let k = endIndex - firstIndex; k < pool.length; k++) pool[k].hidden = true;
     };
     const queue = () => {
-      if (!raf) raf = requestAnimationFrame(draw);
+      if (!frame) frame = requestAnimationFrame(draw);
     };
     // the rows and line width the two-line choice was made for
-    let tr: Row[] = [];
-    let tp = -1;
+    let twoLineRows: Row[] = [];
+    let twoLineWidth = -1;
     // layout reads only on start, resize and filter, never per scroll frame
     const measure = () => {
-      if (!h.classList.contains("gv")) return;
-      const cs = getComputedStyle(cards);
-      cols = Math.max(1, cs.gridTemplateColumns.split(" ").length);
+      if (!html.classList.contains("gv")) return;
+      const cardsStyle = getComputedStyle(cards);
+      columns = Math.max(1, cardsStyle.gridTemplateColumns.split(" ").length);
       const probe = pool[0] || card();
       if (rows[0]) fill(probe, rows[0]);
       // the name box's line; a new width re-breaks every name (1px to spare for rounding)
-      const cn = probe.children[1] as HTMLElement;
-      const ns = getComputedStyle(cn);
+      const nameBox = probe.children[1] as HTMLElement;
+      const nameStyle = getComputedStyle(nameBox);
       const w = Math.floor(
-        cn.getBoundingClientRect().width -
-          parseFloat(ns.paddingLeft) -
-          parseFloat(ns.paddingRight) -
+        nameBox.getBoundingClientRect().width -
+          parseFloat(nameStyle.paddingLeft) -
+          parseFloat(nameStyle.paddingRight) -
           1,
       );
-      if (w !== pw) {
-        pw = w;
+      if (w !== lineWidth) {
+        lineWidth = w;
         names.clear();
         reset();
       }
       // two name lines on every card once one name needs them (a folder of short names keeps one)
-      if (rows !== tr || pw !== tp) {
-        tr = rows;
-        tp = pw;
+      if (rows !== twoLineRows || lineWidth !== twoLineWidth) {
+        twoLineRows = rows;
+        twoLineWidth = lineWidth;
         grid.classList.toggle(
           "grid--two-lines",
-          rows.some((r) => names.width(r.name) > pw),
+          rows.some((row) => names.width(row.name) > lineWidth),
         );
       }
-      gap = parseFloat(cs.rowGap) || 0;
-      rh = (probe.offsetHeight || 160) + gap;
+      gap = parseFloat(cardsStyle.rowGap) || 0;
+      rowHeight = (probe.offsetHeight || 160) + gap;
       top = grid.getBoundingClientRect().top + scrollTop();
-      grid.style.height = `${Math.max(0, Math.ceil(rows.length / cols) * rh - (parseFloat(cs.rowGap) || 0))}px`;
-      grid.dataset.cols = String(cols);
+      grid.style.height = `${Math.max(0, Math.ceil(rows.length / columns) * rowHeight - (parseFloat(cardsStyle.rowGap) || 0))}px`;
+      grid.dataset.cols = String(columns);
       draw();
     };
     measure();
@@ -134,69 +146,76 @@ export default async function mount({ CD, route }: Ctx) {
     });
     // the grid's own size, and the page's: anything above it that grows or goes (the champion
     // picker coming in, the notice hidden) moves the grid, and the window of cards with it
-    const ro = new ResizeObserver(measure);
-    ro.observe(grid);
-    const mn = d.getElementById("main");
-    if (mn) ro.observe(mn);
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(grid);
+    const main = doc.getElementById("main");
+    if (main) resizeObserver.observe(main);
     // density (settings: html.p-compact) and showing the grid again change the card size
-    const key = () => `${h.classList.contains("gv")}${h.classList.contains("p-compact")}`;
-    let was = key();
+    const layoutKey = () =>
+      `${html.classList.contains("gv")}${html.classList.contains("p-compact")}`;
+    let lastLayout = layoutKey();
     new MutationObserver(() => {
-      if (key() === was) return;
-      was = key();
+      if (layoutKey() === lastLayout) return;
+      lastLayout = layoutKey();
       measure();
-    }).observe(h, { attributes: true, attributeFilter: ["class"] });
-    const filt = d.getElementById("filt");
-    let fr = 0;
+    }).observe(html, { attributes: true, attributeFilter: ["class"] });
+    const filterInput = doc.getElementById("filt");
+    let rereadFrame = 0;
     const reread = () => {
-      cancelAnimationFrame(fr);
-      fr = requestAnimationFrame(() => {
+      cancelAnimationFrame(rereadFrame);
+      rereadFrame = requestAnimationFrame(() => {
         rows = shownRows();
         reset();
         measure();
       });
     };
-    filt?.addEventListener("input", reread);
+    filterInput?.addEventListener("input", reread);
     // the sort extension reordered the rows
-    d.addEventListener("cd:sort", reread);
+    doc.addEventListener("cd:sort", reread);
     // keep the selection on screen, above the phone's details sheet: a tap glides there. The whole
     // card counts, its name and size lines included. Centred in the room between the bar and the
     // sheet; a card taller than that room (the sheet of an image is most of a phone) keeps its name
     // and size above the sheet and slides the top of its picture under the glass bar.
-    const show = (i: number, glide: boolean) => {
+    const showCard = (i: number, glide: boolean) => {
       if (i < 0) return;
-      const y = grid.getBoundingClientRect().top + Math.floor(i / cols) * rh;
-      const ch = rh - gap;
-      const bot = sheetTop() - 8;
-      if (y >= 80 && y + ch <= bot) return;
+      const y = grid.getBoundingClientRect().top + Math.floor(i / columns) * rowHeight;
+      const cardHeight = rowHeight - gap;
+      const roomBottom = sheetTop() - 8;
+      if (y >= 80 && y + cardHeight <= roomBottom) return;
       scroller().scrollTo({
-        top: scrollTop() + y - (ch <= bot - 80 ? (80 + bot - ch) / 2 : bot - ch),
+        top:
+          scrollTop() +
+          y -
+          (cardHeight <= roomBottom - 80
+            ? (80 + roomBottom - cardHeight) / 2
+            : roomBottom - cardHeight),
         behavior:
           glide && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "instant",
       });
     };
-    d.addEventListener("cd:sel", (e) => {
-      const s = (e as CustomEvent).detail as {
+    doc.addEventListener("cd:sel", (e) => {
+      const selection = (e as CustomEvent).detail as {
         href: string;
         kb: boolean;
       } | null;
       // keyboard moves anywhere; on a phone also taps and links, which open the sheet over the card
-      if (!s || (!s.kb && innerWidth > 860) || !h.classList.contains("gv")) return;
-      show(
-        rows.findIndex((r) => r.href === s.href),
-        !s.kb,
+      if (!selection || (!selection.kb && innerWidth > 860) || !html.classList.contains("gv"))
+        return;
+      showCard(
+        rows.findIndex((row) => row.href === selection.href),
+        !selection.kb,
       );
     });
     // a #f= link selected the file before the grid existed: bring its card in now, and keep it in
     // while the page around it is still building
-    const f = /^#f=(.+)$/.exec(location.hash)?.[1];
-    if (f)
+    const encodedName = /^#f=(.+)$/.exec(location.hash)?.[1];
+    if (encodedName)
       try {
-        const n = decodeURIComponent(f);
+        const fileName = decodeURIComponent(encodedName);
         settle(() => {
-          if (h.classList.contains("gv") && location.hash === `#f=${f}`)
-            show(
-              rows.findIndex((r) => r.name === n),
+          if (html.classList.contains("gv") && location.hash === `#f=${encodedName}`)
+            showCard(
+              rows.findIndex((row) => row.name === fileName),
               false,
             );
         });

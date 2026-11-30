@@ -13,6 +13,7 @@ import { PlaystylePanel } from "../playstyle-panel";
 import { SkinPicker } from "../skin-picker";
 import { VoicePanel } from "../voice-panel";
 
+/** ChampionCard's props */
 export interface Props {
   /** the page's patch ("" outside one) */
   patch: string;
@@ -24,56 +25,63 @@ export interface Props {
   lang?: string;
 }
 
-export const ChampionCard: FunctionComponent<Props> = ({ patch, champion: c, skin, lang }) => {
+/** the champion's card: portrait, name, skins, the three tabs and its files */
+export const ChampionCard: FunctionComponent<Props> = ({ patch, champion, skin, lang }) => {
   const [tab, setTab] = useState("abil");
-  const [ab, setAb] = useState(1);
+  const [ability, setAbility] = useState(1);
   // "{title}. {roles}." with the title (game data) in its own span for its lang
-  const [s0, s1] = t("champion.summary", {
+  const [summaryStart, summaryEnd] = t("champion.summary", {
     title: "\u0001",
-    roles: capitalize(roleNames(c.roles || [])),
+    roles: capitalize(roleNames(champion.roles || [])),
   }).split("\u0001");
-  const alias = c.alias.toLowerCase();
+  const alias = champion.alias.toLowerCase();
   const body =
     tab === "stats" ? (
-      <PlaystylePanel champion={c} />
+      <PlaystylePanel champion={champion} />
     ) : tab === "voice" ? (
-      <VoicePanel patch={patch} champion={c} />
+      <VoicePanel patch={patch} champion={champion} />
     ) : (
-      <AbilityPanel patch={patch} champion={c} selected={ab} onSelect={setAb} lang={lang} />
+      <AbilityPanel
+        patch={patch}
+        champion={champion}
+        selected={ability}
+        onSelect={setAbility}
+        lang={lang}
+      />
     );
   // champ and nm: lang.css sets the name's letter-spacing and line-height for its language
   return (
     <div class="champion-card champ">
       <div class="champion-card__header">
-        <img src={lolGameDataUrl(patch, c.squarePortraitPath)} alt="" />
+        <img src={lolGameDataUrl(patch, champion.squarePortraitPath)} alt="" />
         <div>
           <div class="champion-card__name nm" lang={lang}>
-            {c.name}
+            {champion.name}
           </div>
           <div class="champion-card__summary">
-            {c.roles?.length ? (
+            {champion.roles?.length ? (
               <>
-                {s0}
-                <span lang={lang}>{capitalize(c.title)}</span>
-                {s1}
+                {summaryStart}
+                <span lang={lang}>{capitalize(champion.title)}</span>
+                {summaryEnd}
               </>
             ) : (
-              <span lang={lang}>{capitalize(c.title)}</span>
+              <span lang={lang}>{capitalize(champion.title)}</span>
             )}
           </div>
         </div>
       </div>
-      <SkinPicker patch={patch} champion={c} skin={skin} lang={lang} />
+      <SkinPicker patch={patch} champion={champion} skin={skin} lang={lang} />
       <div class="tabs champion-card__tabs" role="tablist">
-        {(["abil", "stats", "voice"] as const).map((k) => (
+        {(["abil", "stats", "voice"] as const).map((tabKey) => (
           <button
             type="button"
             role="tab"
-            aria-selected={tab === k}
-            class={tab === k ? "on" : ""}
-            onClick={() => setTab(k)}
+            aria-selected={tab === tabKey}
+            class={tab === tabKey ? "on" : ""}
+            onClick={() => setTab(tabKey)}
           >
-            {t(`champion.${k}`)}
+            {t(`champion.${tabKey}`)}
           </button>
         ))}
       </div>
@@ -83,9 +91,9 @@ export const ChampionCard: FunctionComponent<Props> = ({ patch, champion: c, ski
           <Icon name="folder" class="sm" />
           {t("champion.skinsDir")}
         </a>
-        <a class="chip" href={`${folder}${c.id}.json`}>
+        <a class="chip" href={`${folder}${champion.id}.json`}>
           <Icon name="json" class="sm" />
-          {c.id}.json
+          {champion.id}.json
         </a>
         <a
           class="chip"

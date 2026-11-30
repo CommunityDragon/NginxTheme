@@ -5,21 +5,24 @@ import { t } from "../../../../core/i18n";
 import { when } from "../../state/util";
 import { PlaceholderBar } from "../placeholder-bar";
 
+/** LastCheck's props */
 export interface Props {
   /** when it checked; missing before a first digest */
   checkedAt?: number;
   CD: CDGlobal;
 }
 
-export const LastCheck: FunctionComponent<Props> = ({ checkedAt: c, CD }) => {
-  const s = t("land.checkedAgo");
-  const [pre, post] = s.split("{ago}");
-  if (post === undefined) return <p class="last-check">{c ? s : <PlaceholderBar />}</p>;
+/** the updater's last check, its time fading in */
+export const LastCheck: FunctionComponent<Props> = ({ checkedAt, CD }) => {
+  const sentence = t("land.checkedAgo");
+  const [before, after] = sentence.split("{ago}");
+  if (after === undefined)
+    return <p class="last-check">{checkedAt ? sentence : <PlaceholderBar />}</p>;
   return (
     <p class="last-check">
-      {pre}
-      {c ? <span class="in">{when(c, CD.lang)}</span> : <PlaceholderBar />}
-      {post}
+      {before}
+      {checkedAt ? <span class="in">{when(checkedAt, CD.lang)}</span> : <PlaceholderBar />}
+      {after}
     </p>
   );
 };

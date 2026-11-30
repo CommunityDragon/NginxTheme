@@ -12,7 +12,7 @@ import {
 
 /** a pattern with its {param}s replaced by the values */
 export const fill = (pattern: string, values: Record<string, string>) =>
-  pattern.replace(/\{(\w+)\}/g, (_m, k: string) => values[k]);
+  pattern.replace(/\{(\w+)\}/g, (_match, name: string) => values[name]);
 
 /** the choices for a parameter: a champion's skins depend on the champion */
 export const optionsOf = (values: Values, param: Param) =>
@@ -37,12 +37,14 @@ export const optionImage = (values: Values, param: Param, option: string) =>
 export const paramsOf = (endpoint: string) =>
   [
     "patch",
-    ...(ENDPOINTS[endpoint][1].match(/\{\w+\}/g) || []).map((p) => p.slice(1, -1)),
+    ...(ENDPOINTS[endpoint][1].match(/\{\w+\}/g) || []).map((placeholder) =>
+      placeholder.slice(1, -1),
+    ),
   ] as Param[];
 
 /** every value is the default one (the "same file on raw" link holds only for those) */
 export const isDefault = (values: Values) =>
-  (Object.keys(DEFAULTS) as Param[]).every((k) => values[k] === DEFAULTS[k]);
+  (Object.keys(DEFAULTS) as Param[]).every((param) => values[param] === DEFAULTS[param]);
 
 /** a choice as shown: champions by name, the rest in capitals */
 export const optionLabel = (param: Param, option: string) =>
@@ -60,9 +62,9 @@ export const pickedParam = (params: Param[]): Param =>
 
 /** the start of champions/<id>.json for a champion, as the data endpoint's preview */
 export const sampleJson = (champion: string) => {
-  const c = CHAMPIONS[champion];
-  return `{\n  "id": ${c[0]},\n  "name": "${champion}",\n  "alias": "${champion}",\n  "title": "${c[1]}",\n  "roles": [${c[2]
+  const facts = CHAMPIONS[champion];
+  return `{\n  "id": ${facts[0]},\n  "name": "${champion}",\n  "alias": "${champion}",\n  "title": "${facts[1]}",\n  "roles": [${facts[2]
     .split(",")
-    .map((r) => `"${r}"`)
+    .map((role) => `"${role}"`)
     .join(", ")}],\n  "spells": [ … ],\n  "skins": [ … ]\n}`;
 };

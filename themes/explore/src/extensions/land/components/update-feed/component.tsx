@@ -4,11 +4,12 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { t } from "../../../../core/i18n";
 import type { Digest } from "../../state/digest";
 import { dayOf } from "../../state/feed-days";
-import { items } from "../../state/feed-items";
-import { d } from "../../state/util";
+import { feedItems } from "../../state/feed-items";
+import { doc } from "../../state/util";
 import { Spotlight } from "../spotlight";
 import { UpdateFeedItem } from "../update-feed-item";
 
+/** UpdateFeed's props */
 export interface Props {
   /** the digest */
   digest: Digest;
@@ -18,16 +19,17 @@ export interface Props {
   wait?: boolean;
 }
 
-export const UpdateFeed: FunctionComponent<Props> = ({ digest: g, lang: l, wait }) => {
+/** home, left: the spotlight over a timeline of the other updates, by day */
+export const UpdateFeed: FunctionComponent<Props> = ({ digest, lang, wait }) => {
   const [more, setMore] = useState(false);
-  const all = items(g, l);
+  const items = feedItems(digest, lang);
   // the spotlight: the newest update that is not a backfill
-  const top = all.find((x) => !x.bf);
-  const rest = all.filter((x) => x !== top && (more || !x.old));
+  const spotlight = items.find((item) => !item.bf);
+  const rest = items.filter((item) => item !== spotlight && (more || !item.old));
   const rows = [];
   let last = "";
-  for (const x of rest.slice(0, more ? 60 : 8)) {
-    const day = dayOf(x.ts, l);
+  for (const item of rest.slice(0, more ? 60 : 8)) {
+    const day = dayOf(item.ts, lang);
     if (day !== last) {
       rows.push(
         <div class="fi day" key={`d${day}`}>
@@ -38,39 +40,39 @@ export const UpdateFeed: FunctionComponent<Props> = ({ digest: g, lang: l, wait 
       );
       last = day;
     }
-    rows.push(<UpdateFeedItem item={x} lang={l} wait={wait} key={x.href + x.ts} />);
+    rows.push(<UpdateFeedItem item={item} lang={lang} wait={wait} key={item.href + item.ts} />);
   }
   // a row's date and time share a line when every row's fit the column (--tc); when one does not
   // (most dates in some languages, a long weekday and month in others), every row puts the time on
   // a line of its own, so the column reads the same down the list
-  const tl = useRef<HTMLDivElement>(null);
-  const [t2, setT2] = useState(false);
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const [stacked, setStacked] = useState(false);
   useLayoutEffect(() => {
-    const e = tl.current;
-    if (!e) return;
+    const timeline = timelineRef.current;
+    if (!timeline) return;
     const fit = () => {
-      if (!e.isConnected) return;
-      const tc = parseFloat(getComputedStyle(e).getPropertyValue("--tc"));
-      let m = Number.NEGATIVE_INFINITY;
-      for (const s of e.querySelectorAll("time small")) {
-        let w = 0;
-        for (const c of s.children) w += (c as HTMLElement).offsetWidth;
-        m = Math.max(m, w - tc);
+      if (!timeline.isConnected) return;
+      const timeColumn = parseFloat(getComputedStyle(timeline).getPropertyValue("--tc"));
+      let overflow = Number.NEGATIVE_INFINITY;
+      for (const small of timeline.querySelectorAll("time small")) {
+        let width = 0;
+        for (const child of small.children) width += (child as HTMLElement).offsetWidth;
+        overflow = Math.max(overflow, width - timeColumn);
       }
-      // stacked rows measure a pixel or so apart from inline ones: without the margin a date that only just
-      // overflows would flip the layout back and forth on every render
-      setT2((t) => (t ? m > -2 : m > 0));
+      // stacked rows measure a pixel or so apart from inline ones: without the margin a date that
+      // only just overflows would flip the layout back and forth on every render
+      setStacked((wasStacked) => (wasStacked ? overflow > -2 : overflow > 0));
     };
     fit();
-    d.fonts?.ready.then(fit);
+    doc.fonts?.ready.then(fit);
   });
   return (
     <div>
-      {top && <Spotlight item={top} lang={l} wait={wait} />}
-      <div class={t2 ? "timeline timeline--stacked" : "timeline"} ref={tl}>
+      {spotlight && <Spotlight item={spotlight} lang={lang} wait={wait} />}
+      <div class={stacked ? "timeline timeline--stacked" : "timeline"} ref={timelineRef}>
         {rows}
       </div>
-      {all.some((x) => x.old) && (
+      {items.some((item) => item.old) && (
         <button type="button" class="more" onClick={() => setMore(!more)}>
           {t(more ? "land.less" : "land.more")}
         </button>

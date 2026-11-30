@@ -1,5 +1,7 @@
+// The panel's icons.
 import type { FunctionComponent, JSX } from "preact";
 
+/** PanelIcon's props */
 export interface Props {
   /** "star", "copy" or "download" (drawn here), else a sprite symbol's id without "i-" */
   name: string;
@@ -24,13 +26,13 @@ const PATHS: Record<string, JSX.Element> = {
 
 /** an icon of the panel: one of its own glyphs, or the page's sprite symbol */
 export const PanelIcon: FunctionComponent<Props> = ({ name, small = true }) => {
-  const cls = small ? "i sm" : "i";
+  const iconClass = small ? "i sm" : "i";
   return PATHS[name] ? (
-    <svg class={cls} viewBox="0 0 24 24" aria-hidden="true">
+    <svg class={iconClass} viewBox="0 0 24 24" aria-hidden="true">
       {PATHS[name]}
     </svg>
   ) : (
-    <svg class={cls} aria-hidden="true">
+    <svg class={iconClass} aria-hidden="true">
       <use href={`#i-${name}`} />
     </svg>
   );

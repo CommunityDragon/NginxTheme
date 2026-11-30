@@ -1,9 +1,11 @@
+// The builder's preview: the endpoint's image or the start of its JSON.
 import type { FunctionComponent } from "preact";
 import { JsonBlock } from "../../../../components/json-block";
 import type { Translate } from "../../../../lib/dict";
 import type { Param, Values } from "../../state/endpoints";
 import { sampleJson } from "../../state/values";
 
+/** EndpointPreview's props */
 export interface Props {
   /** the extension's strings */
   t: Translate;
@@ -22,25 +24,25 @@ export interface Props {
 }
 
 /** the endpoint's image (with what it shows) or the start of its JSON */
-export const EndpointPreview: FunctionComponent<Props> = (p) => {
-  const { t, values: v } = p;
-  const modifiers = p.shape
+export const EndpointPreview: FunctionComponent<Props> = (props) => {
+  const { t, values } = props;
+  const modifiers = props.shape
     .split(" ")
     .filter(Boolean)
-    .map((w) => ` cdn-preview--${w}`)
+    .map((word) => ` cdn-preview--${word}`)
     .join("");
   return (
     <div class={`cdn-preview${modifiers}`}>
-      {p.json ? (
-        <JsonBlock src={sampleJson(v.champion)} />
+      {props.json ? (
+        <JsonBlock src={sampleJson(values.champion)} />
       ) : (
         <>
-          <img src={p.src} alt={`${v.champion}, ${t(p.endpoint)}`} />
+          <img src={props.src} alt={`${values.champion}, ${t(props.endpoint)}`} />
           <span class="cdn-preview__badge">
             {[
-              p.params.includes("id") ? t("iconN", { n: v.id }) : v.champion,
-              p.params.includes("skin") ? t("skinN", { n: v.skin }) : "",
-              p.params.includes("ability") ? v.ability.toUpperCase() : "",
+              props.params.includes("id") ? t("iconN", { n: values.id }) : values.champion,
+              props.params.includes("skin") ? t("skinN", { n: values.skin }) : "",
+              props.params.includes("ability") ? values.ability.toUpperCase() : "",
             ]
               .filter(Boolean)
               .join(", ")}

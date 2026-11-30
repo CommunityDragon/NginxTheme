@@ -11,6 +11,7 @@ import { TimelinePlaceholder } from "../timeline-placeholder";
 /** none */
 export type Props = Record<string, never>;
 
+/** bars where the main game's patches go */
 export const PatchPickerPlaceholder: FunctionComponent<Props> = () => (
   <section class="homegrid__main pick is-placeholder" aria-busy="true" aria-labelledby="pk">
     <header>

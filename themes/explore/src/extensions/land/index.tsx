@@ -6,6 +6,12 @@
 //   root (/tft/, ...) recent folders, an index of popular files for that game
 // (components/landing, components/game-versions). What differs between games comes from their
 // manifests (virtual:cd-games-land, tooling/extensions/games.ts)
+//
+// mount() sets up, in order:
+// 1. on another game's root: its landing from the cached game (bars when none), then a fresh one
+//    when the cache is old, or the plain listing back when there is nothing to show;
+// 2. on home and the main game's root: the landing (or home) from the cached digest (placeholders
+//    when none), then a fresh digest when it is old, and the game tiles' versions from it.
 import "./land.css";
 import "./home.css";
 import GAMES, { MAIN, OTHER } from "virtual:cd-games-land";
@@ -16,65 +22,71 @@ import { GameVersions } from "./components/game-versions";
 import { Home } from "./components/home";
 import { Landing } from "./components/landing";
 import { PopularSection } from "./components/popular-section";
-import { type Digest, fetchDigest, KEY, read, TTL } from "./state/digest";
-import { fetchGame, type Game, gkey, readGame } from "./state/game";
-import { d } from "./state/util";
+import { type Digest, fetchDigest, MAX_AGE_MS, readDigest, STORAGE_KEY } from "./state/digest";
+import { fetchGame, type Game, gameKey, readGame } from "./state/game";
+import { doc } from "./state/util";
 import { isFew, shape, shapeGuess } from "./state/version-shape";
 
 // the game tiles above: their versions while cd.ver has none yet
-function fill(g: Digest) {
-  const v: Record<string, string | undefined> = {
-    [`${MAIN}/latest`]: g.lv || g.p[0]?.[0],
-    [`${MAIN}/pbe`]: g.pv,
+function fillTileVersions(digest: Digest) {
+  const versions: Record<string, string | undefined> = {
+    [`${MAIN}/latest`]: digest.lv || digest.p[0]?.[0],
+    [`${MAIN}/pbe`]: digest.pv,
   };
-  for (const k of OTHER) v[`${k}/latest`] = g.x[k]?.[0];
-  for (const [k, x] of Object.entries(v))
-    for (const e of d.querySelectorAll<HTMLElement>(`[data-ver="${k}"]`))
-      if (x && !e.textContent) e.textContent = x;
+  for (const game of OTHER) versions[`${game}/latest`] = digest.x[game]?.[0];
+  for (const [key, version] of Object.entries(versions))
+    for (const element of doc.querySelectorAll<HTMLElement>(`[data-ver="${key}"]`))
+      if (version && !element.textContent) element.textContent = version;
 }
 
+/** draws home's or a game root's landing from the digest, and refreshes it */
 export default async function mount({ CD }: Ctx) {
-  const box = d.getElementById("land");
+  const box = doc.getElementById("land");
   if (!box) return;
   // the root of a game other than the main one
-  const gm = CD.otherGameRoot;
-  if (gm) {
+  const game = CD.otherGameRoot;
+  if (game) {
     // nothing cached: the landing with bars at once (A2-n7), what arrives fading in over them
     // (.is-fading-in)
-    let fin = false;
+    let fadeIn = false;
     // a short left column: the popular folders go under it (isFew). Before a fetch, as the skeleton
     // draws it, so the arrival moves nothing
-    const draw = (x?: Game) => {
-      const s = x && shape(x);
-      const few = isFew(s ? [s.tiles.length, s.by.size] : shapeGuess(CD, gm));
+    const draw = (data?: Game) => {
+      const layout = data && shape(data);
+      const few = isFew(layout ? [layout.tiles.length, layout.by.size] : shapeGuess(CD, game));
       render(
-        <div class={`homegrid root${few ? " few" : ""}${fin ? " is-fading-in" : ""}`}>
-          <GameVersions data={x} game={gm} CD={CD} />
-          <GameSidebar data={x} game={gm} CD={CD} few={few} />
+        <div class={`homegrid root${few ? " few" : ""}${fadeIn ? " is-fading-in" : ""}`}>
+          <GameVersions data={data} game={game} CD={CD} />
+          <GameSidebar data={data} game={game} CD={CD} few={few} />
           {few && (
-            <PopularSection data={x} game={gm} CD={CD} class="homegrid__below homegrid__section" />
+            <PopularSection
+              data={data}
+              game={game}
+              CD={CD}
+              class="homegrid__below homegrid__section"
+            />
           )}
         </div>,
         box,
       );
     };
-    const x = readGame(CD, gm);
-    fin = !x;
-    draw(x || undefined);
-    if (x && Date.now() - x.at < TTL) return;
+    const cached = readGame(CD, game);
+    fadeIn = !cached;
+    draw(cached || undefined);
+    if (cached && Date.now() - cached.at < MAX_AGE_MS) return;
     try {
-      const next = await fetchGame(gm);
+      const next = await fetchGame(game);
       if (!next.p.length) throw new Error("no export folders");
-      CD.setStored(gkey(gm), JSON.stringify(next));
+      CD.setStored(gameKey(game), JSON.stringify(next));
       draw(next);
     } catch (e) {
       console.warn("[cd] land", e);
-      if (x) return;
+      if (cached) return;
       // a game before its first export (version.empty): its landing anyway, the Live card waiting
-      if (GAMES[gm].empty) return draw({ v: 1, at: 0, p: [], f: [] });
+      if (GAMES[game].empty) return draw({ v: 1, at: 0, p: [], f: [] });
       // nothing to show: drop the empty block and bring the plain listing back
       box.remove();
-      d.documentElement.classList.remove("lroot");
+      doc.documentElement.classList.remove("lroot");
     }
     return;
   }
@@ -82,36 +94,36 @@ export default async function mount({ CD }: Ctx) {
   // without a usable cached digest: placeholders shaped like what comes right away (home: the feed
   // and the next-patch card, exd-06; League's pages: their blocks with bars, A2-n7), then what
   // arrives fades in over them
-  let fin = false;
-  const draw = (g: Digest, wait = false) => {
-    render(<Landing digest={g} CD={CD} wait={wait} fadeIn={fin} />, box);
-    fill(g);
+  let fadeIn = false;
+  const draw = (digest: Digest, wait = false) => {
+    render(<Landing digest={digest} CD={CD} wait={wait} fadeIn={fadeIn} />, box);
+    fillTileVersions(digest);
   };
   // a digest cached on a main game page has no home data: home fetches its own
-  const g = read(CD);
-  const ok = g && (!onHome || g.hm);
-  if (ok) draw(g);
+  const cached = readDigest(CD);
+  const usable = cached && (!onHome || cached.hm);
+  if (usable) draw(cached);
   else {
-    fin = true;
+    fadeIn = true;
     render(onHome ? <Home CD={CD} /> : <Landing CD={CD} fadeIn />, box);
   }
-  if (ok && Date.now() - g.at < TTL) return;
+  if (usable && Date.now() - cached.at < MAX_AGE_MS) return;
   try {
-    const next = await fetchDigest(onHome, (b) => {
-      if (!ok && b.p.length) draw(b, true);
+    const next = await fetchDigest(onHome, (partial) => {
+      if (!usable && partial.p.length) draw(partial, true);
     });
     if (!next.p.length) throw new Error("no patch folders");
-    CD.setStored(KEY, JSON.stringify(next));
+    CD.setStored(STORAGE_KEY, JSON.stringify(next));
     draw(next);
   } catch (e) {
     console.warn("[cd] land", e);
     // a League page's digest still fills home's feed; with nothing cached and nothing fetched, drop
     // the block (and its placeholders) and bring the plain listing back
-    if (g) {
-      if (!ok) draw(g);
+    if (cached) {
+      if (!usable) draw(cached);
     } else {
       box.remove();
-      d.documentElement.classList.remove("lroot");
+      doc.documentElement.classList.remove("lroot");
     }
   }
 }

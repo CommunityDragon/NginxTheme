@@ -3,11 +3,13 @@ import type { FunctionComponent } from "preact";
 import { bars } from "../../state/util";
 import { PlaceholderBar } from "../placeholder-bar";
 
+/** TimelinePlaceholder's props */
 export interface Props {
   /** how many rows */
   rows: number;
 }
 
+/** a row of bars for each earlier season or major version */
 export const TimelinePlaceholder: FunctionComponent<Props> = ({ rows }) => (
   <ol class="timeline">
     {bars(rows, (i) => (

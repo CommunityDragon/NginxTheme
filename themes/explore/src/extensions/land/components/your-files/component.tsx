@@ -3,36 +3,42 @@
 import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../../../../core/i18n";
-import { stored } from "../../state/own-files";
-import { d } from "../../state/util";
+import { storedList } from "../../state/own-files";
+import { doc } from "../../state/util";
 import { OwnFile } from "../own-file";
 import { SectionTabs } from "../section-tabs";
 
+/** YourFiles's props */
 export interface Props {
   CD: CDGlobal;
 }
 
+/** a root's "yours": the visitor's pins and recently opened folders */
 export const YourFiles: FunctionComponent<Props> = ({ CD }) => {
-  const [, bump] = useState(0);
+  const [, rerender] = useState(0);
   const [tab, setTab] = useState(-1);
   useEffect(() => {
-    const f = () => bump((n) => n + 1);
-    const s = (e: StorageEvent) => (e.key === "cd.pins" || e.key === "cd.recent") && f();
-    d.addEventListener("cd:pins", f);
-    addEventListener("storage", s);
+    const refresh = () => rerender((count) => count + 1);
+    const onStorage = (event: StorageEvent) =>
+      (event.key === "cd.pins" || event.key === "cd.recent") && refresh();
+    doc.addEventListener("cd:pins", refresh);
+    addEventListener("storage", onStorage);
     return () => {
-      d.removeEventListener("cd:pins", f);
-      removeEventListener("storage", s);
+      doc.removeEventListener("cd:pins", refresh);
+      removeEventListener("storage", onStorage);
     };
   }, []);
-  const pins = stored(CD, "cd.pins");
+  const pins = storedList(CD, "cd.pins");
   // this game's folders first, then the rest, newest first within each
-  const top = (p: string) => p.split("/")[1] === CD.game;
-  const rest = stored(CD, "cd.recent").filter((p) => p !== location.pathname);
-  const rec = [...rest.filter(top), ...rest.filter((p) => !top(p))].slice(0, 5);
+  const isThisGame = (path: string) => path.split("/")[1] === CD.game;
+  const rest = storedList(CD, "cd.recent").filter((path) => path !== location.pathname);
+  const recent = [...rest.filter(isThisGame), ...rest.filter((path) => !isThisGame(path))].slice(
+    0,
+    5,
+  );
   // until the visitor picks a tab: pins when there are any, otherwise what they opened
-  const on = tab < 0 ? (pins.length || !rec.length ? 0 : 1) : tab;
-  const l = on ? rec : pins;
+  const shownTab = tab < 0 ? (pins.length || !recent.length ? 0 : 1) : tab;
+  const shown = shownTab ? recent : pins;
   return (
     <section class="homegrid__section mine">
       <h2>{t("land.yours")}</h2>
@@ -40,20 +46,20 @@ export const YourFiles: FunctionComponent<Props> = ({ CD }) => {
         label={t("land.yours")}
         tabs={[
           [t("pins.title"), pins.length],
-          [t("land.opened"), rec.length],
+          [t("land.opened"), recent.length],
         ]}
-        selected={on}
+        selected={shownTab}
         onSelect={setTab}
       />
-      {l.length ? (
+      {shown.length ? (
         <div class="owns" role="tabpanel">
-          {l.map((p) => (
-            <OwnFile path={p} game={CD.game} key={p} />
+          {shown.map((path) => (
+            <OwnFile path={path} game={CD.game} key={path} />
           ))}
         </div>
       ) : (
         <p class="none" role="tabpanel">
-          {t(on ? "land.recentNone" : "land.pinsNone")}
+          {t(shownTab ? "land.recentNone" : "land.pinsNone")}
         </p>
       )}
     </section>

@@ -1,8 +1,10 @@
+// One object row of the tree: its name, type and path, and the box its fields go in.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
 import { highlight } from "../../../../lib/highlight";
-import { isHash, short } from "../../state/data";
+import { isHash, shortName } from "../../state/data";
 
+/** ObjectRow's props */
 export interface Props {
   /** the object's key: a path, or a hash in braces */
   name: string;
@@ -25,7 +27,7 @@ export const ObjectRow: FunctionComponent<Props> = ({ name, type, open, selected
     >
       <Icon name="right" class="sm bin-object__chevron" />
       <span class={isHash(name) ? "bin-object__name bin-object__name--hash" : "bin-object__name"}>
-        {highlight(short(name), query)}
+        {highlight(shortName(name), query)}
       </span>
       <span class="bin-object__type">{highlight(type, query)}</span>
       {!isHash(name) && name.includes("/") ? (

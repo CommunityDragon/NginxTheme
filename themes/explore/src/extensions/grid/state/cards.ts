@@ -3,11 +3,12 @@
 import { iconOf, type Row } from "../../../lib/rows";
 import { nameLabel, type Width } from "./name-label";
 
+/** what the cards are put in and how they read a row */
 export interface CardOptions {
   /** the box the cards are appended to (.grid__cards) */
   box: HTMLElement;
   /** a row's picture, "" for its icon (state/thumbnails.ts) */
-  picture: (r: Row) => string;
+  picture: (row: Row) => string;
   /** a picture failed to load */
   failed: (src: string) => void;
   /** the name box's line width, 0 until measured */
@@ -15,53 +16,54 @@ export interface CardOptions {
   /** a text's width in the name box */
   width: Width;
   /** the size line: the file's size, or what a folder shows instead */
-  size: (r: Row) => string;
+  size: (row: Row) => string;
 }
 
+/** the card pool: card() adds a card, fill() puts a row in one, reset() makes them all refill */
 export function createCards({ box, picture, failed, line, width, size }: CardOptions) {
-  const d = document;
+  const doc = document;
   const pool: HTMLAnchorElement[] = [];
   const card = () => {
-    const a = d.createElement("a");
-    a.className = "card";
-    a.innerHTML = '<div class=th></div><div class=cn></div><div class="cs num"></div>';
-    box.append(a);
-    pool.push(a);
-    return a;
+    const cardElement = doc.createElement("a");
+    cardElement.className = "card";
+    cardElement.innerHTML = '<div class=th></div><div class=cn></div><div class="cs num"></div>';
+    box.append(cardElement);
+    pool.push(cardElement);
+    return cardElement;
   };
-  const icon = (th: HTMLElement, r: Row) => {
-    const k = r.dir ? "folder" : iconOf(r.name);
-    th.innerHTML = `<span class=gi style="--ic:var(--i-${k})"></span>`;
+  const icon = (pictureBox: HTMLElement, row: Row) => {
+    const iconName = row.dir ? "folder" : iconOf(row.name);
+    pictureBox.innerHTML = `<span class=gi style="--ic:var(--i-${iconName})"></span>`;
   };
-  const fill = (a: HTMLAnchorElement, r: Row) => {
-    a.hidden = false;
-    if (a.getAttribute("href") === r.href) return;
-    a.setAttribute("href", r.href);
-    a.title = r.name;
-    a.classList.toggle("d", r.dir);
-    const [th, cn, cs] = a.children as unknown as HTMLElement[];
-    const src = picture(r);
+  const fill = (cardElement: HTMLAnchorElement, row: Row) => {
+    cardElement.hidden = false;
+    if (cardElement.getAttribute("href") === row.href) return;
+    cardElement.setAttribute("href", row.href);
+    cardElement.title = row.name;
+    cardElement.classList.toggle("d", row.dir);
+    const [pictureBox, nameBox, sizeLine] = cardElement.children as unknown as HTMLElement[];
+    const src = picture(row);
     if (src) {
       // a fresh <img> per file: a recycled one keeps painting the previous file's picture until
       // the new one has decoded. It stays transparent over the tile colour, then fades in (.ok).
-      const img = d.createElement("img");
-      img.alt = "";
-      img.loading = "lazy";
-      img.decoding = "async";
-      img.onload = () => {
-        if (a.getAttribute("href") === r.href) img.classList.add("ok");
+      const image = doc.createElement("img");
+      image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.onload = () => {
+        if (cardElement.getAttribute("href") === row.href) image.classList.add("ok");
       };
-      img.onerror = () => {
+      image.onerror = () => {
         failed(src);
-        if (a.getAttribute("href") === r.href) icon(th, r);
+        if (cardElement.getAttribute("href") === row.href) icon(pictureBox, row);
       };
-      img.src = src;
+      image.src = src;
       // already in memory (rows coming back): no fade
-      if (img.complete && img.naturalWidth) img.className = "ok";
-      th.replaceChildren(img);
-    } else icon(th, r);
-    cn.replaceChildren(nameLabel(r.name, r.dir, line(), width));
-    cs.textContent = size(r);
+      if (image.complete && image.naturalWidth) image.className = "ok";
+      pictureBox.replaceChildren(image);
+    } else icon(pictureBox, row);
+    nameBox.replaceChildren(nameLabel(row.name, row.dir, line(), width));
+    sizeLine.textContent = size(row);
   };
   return {
     pool,
@@ -69,7 +71,7 @@ export function createCards({ box, picture, failed, line, width, size }: CardOpt
     fill,
     /** make every card fill again on the next draw (new widths, rows or pictures) */
     reset() {
-      for (const a of pool) a.removeAttribute("href");
+      for (const cardElement of pool) cardElement.removeAttribute("href");
     },
   };
 }

@@ -1,60 +1,70 @@
 // Home's own data, fetched after the patch lists: the main game's new champions and every other
 // game's last export
 import { MAIN, OTHER } from "virtual:cd-games-land";
-import type { Ch, Digest, HomeData } from "./digest";
-import { build, type Export, liveDir, type Vs } from "./game";
-import { hists } from "./patch-history";
-import { json } from "./util";
+import type { Champion, Digest, HomeData } from "./digest";
+import { build, type Export, type GameFolders, liveDir } from "./game";
+import { patchHistories } from "./patch-history";
+import { fetchJson } from "./util";
 
-// League's client data, so new champions stay the main game's alone (no manifest field: no other
-// game has a list like it)
-export const GD = "plugins/rcp-be-lol-game-data/global/default";
-type Champ = { id: number; name: string; squarePortraitPath: string };
-const champs = (c?: string) =>
-  c
-    ? json<Champ[]>(`/${MAIN}/${c}/${GD}/v1/champion-summary.json`).catch(() => [] as Champ[])
-    : Promise.resolve([] as Champ[]);
+/** the main game's client data folder: League's client data, so new champions stay the main game's
+ *  alone (no manifest field: no other game has a list like it) */
+export const GAME_DATA_DIR = "plugins/rcp-be-lol-game-data/global/default";
+type ChampionSummary = { id: number; name: string; squarePortraitPath: string };
+const fetchChampions = (channel?: string) =>
+  channel
+    ? fetchJson<ChampionSummary[]>(
+        `/${MAIN}/${channel}/${GAME_DATA_DIR}/v1/champion-summary.json`,
+      ).catch(() => [] as ChampionSummary[])
+    : Promise.resolve([] as ChampionSummary[]);
 /** in a but not in b; nothing when either list is missing */
-const added = (a: Champ[], b: Champ[]): Ch[] => {
-  if (!a.length || !b.length) return [];
-  const k = new Set(b.map((c) => c.id));
+const added = (list: ChampionSummary[], before: ChampionSummary[]): Champion[] => {
+  if (!list.length || !before.length) return [];
+  const knownIds = new Set(before.map((champion) => champion.id));
   return (
-    a
+    list
       // ids past 10000 are mode variants of existing champions ("Jade_Urgot"): not new champions
-      .filter((c) => c.id > 0 && c.id < 1e4 && !k.has(c.id))
+      .filter((champion) => champion.id > 0 && champion.id < 1e4 && !knownIds.has(champion.id))
       .slice(0, 12)
-      .map((c) => [c.id, c.name, c.squarePortraitPath])
+      .map((champion) => [champion.id, champion.name, champion.squarePortraitPath])
   );
 };
 /** the home data, and each game's live folder settled by its export's version */
-export async function home(
-  p: [string, number][],
-  vs: Record<string, Vs>,
+export async function fetchHomeData(
+  patches: [string, number][],
+  folders: Record<string, GameFolders>,
 ): Promise<[HomeData, Digest["x"], Digest["y"]]> {
-  const [cl, cp, cb, ...es] = await Promise.all([
-    champs("latest"),
-    champs(p[1]?.[0]),
-    champs("pbe"),
-    ...OTHER.map((k) =>
-      vs[k].p.length
-        ? json<Export>(`/${k}/latest/cdragon/export.json`).catch(() => undefined)
+  const [liveChampions, previousChampions, pbeChampions, ...exports] = await Promise.all([
+    fetchChampions("latest"),
+    fetchChampions(patches[1]?.[0]),
+    fetchChampions("pbe"),
+    ...OTHER.map((game) =>
+      folders[game].p.length
+        ? fetchJson<Export>(`/${game}/latest/cdragon/export.json`).catch(() => undefined)
         : Promise.resolve(undefined),
     ),
   ]);
-  const e: HomeData["e"] = {};
-  const lx: Digest["x"] = {};
-  OTHER.forEach((k, i) => {
-    const x = es[i];
-    const lv = liveDir(vs[k], x);
-    lx[k] = lv;
-    if (x && lv)
-      e[k] = {
-        f: x.files,
-        b: x.bytes,
-        i: x.outputs?.[".png"],
-        d: x.duration,
-        n: build(x, lv[0])[1],
+  const stats: HomeData["e"] = {};
+  const settledLive: Digest["x"] = {};
+  OTHER.forEach((game, i) => {
+    const exported = exports[i];
+    const liveFolder = liveDir(folders[game], exported);
+    settledLive[game] = liveFolder;
+    if (exported && liveFolder)
+      stats[game] = {
+        f: exported.files,
+        b: exported.bytes,
+        i: exported.outputs?.[".png"],
+        d: exported.duration,
+        n: build(exported, liveFolder[0])[1],
       };
   });
-  return [{ e, nl: added(cl, cp), np: added(cb, cl) }, lx, hists(vs, lx)];
+  return [
+    {
+      e: stats,
+      nl: added(liveChampions, previousChampions),
+      np: added(pbeChampions, liveChampions),
+    },
+    settledLive,
+    patchHistories(folders, settledLive),
+  ];
 }

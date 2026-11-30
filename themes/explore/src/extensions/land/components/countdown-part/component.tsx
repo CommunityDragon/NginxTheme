@@ -1,7 +1,8 @@
 // A countdown part, its unit small: 3<small>d</small>
 import type { FunctionComponent } from "preact";
-import { unit } from "../../state/format";
+import { unitFormat } from "../../state/format";
 
+/** CountdownPart's props */
 export interface Props {
   /** how many */
   value: number;
@@ -11,11 +12,12 @@ export interface Props {
   lang: string;
 }
 
-export const CountdownPart: FunctionComponent<Props> = ({ value, unit: u, lang }) => (
+/** one part of a countdown: the number, its unit small */
+export const CountdownPart: FunctionComponent<Props> = ({ value, unit: unitName, lang }) => (
   <>
-    {unit(u, lang, "narrow")
+    {unitFormat(unitName, lang, "narrow")
       .formatToParts(value)
-      .map((x, i) => (x.type === "unit" ? <small key={i}>{x.value}</small> : x.value))}
+      .map((part, i) => (part.type === "unit" ? <small key={i}>{part.value}</small> : part.value))}
   </>
 );
 

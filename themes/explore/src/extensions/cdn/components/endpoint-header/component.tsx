@@ -1,6 +1,8 @@
+// The builder's heading: the endpoint's name, what it serves and its format.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../../lib/dict";
 
+/** EndpointHeader's props */
 export interface Props {
   /** the extension's strings */
   t: Translate;

@@ -8,6 +8,7 @@ import { NextPatches } from "../next-patches";
 import { UpdateFeed } from "../update-feed";
 import { UpdateFeedPlaceholder } from "../update-feed-placeholder";
 
+/** Home's props */
 export interface Props {
   /** missing: all placeholders */
   digest?: Digest;
@@ -18,16 +19,21 @@ export interface Props {
   fadeIn?: boolean;
 }
 
-export const Home: FunctionComponent<Props> = ({ digest: g, CD, wait, fadeIn }) => {
-  const l = CD.lang;
+/** home under the game tiles: the update feed and the next patches */
+export const Home: FunctionComponent<Props> = ({ digest, CD, wait, fadeIn }) => {
+  const lang = CD.lang;
   return (
-    <section class={fadeIn ? "ru is-fading-in" : "ru"} aria-busy={!g || !!wait}>
+    <section class={fadeIn ? "ru is-fading-in" : "ru"} aria-busy={!digest || !!wait}>
       <div>
         <div class="hd">
           <h2>{t("land.recent")}</h2>
           <p class="lead">{t("land.recentLead")}</p>
         </div>
-        {g ? <UpdateFeed digest={g} lang={l} wait={wait} /> : <UpdateFeedPlaceholder />}
+        {digest ? (
+          <UpdateFeed digest={digest} lang={lang} wait={wait} />
+        ) : (
+          <UpdateFeedPlaceholder />
+        )}
       </div>
       <aside>
         <div class="hd">
@@ -35,7 +41,7 @@ export const Home: FunctionComponent<Props> = ({ digest: g, CD, wait, fadeIn }) 
           <p class="lead">{t("land.nextLead")}</p>
         </div>
         <div>
-          <NextPatches digest={g} lang={l} wait={wait} />
+          <NextPatches digest={digest} lang={lang} wait={wait} />
         </div>
       </aside>
     </section>

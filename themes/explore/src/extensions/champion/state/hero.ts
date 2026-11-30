@@ -3,10 +3,13 @@
 import { $ } from "../../../lib/view-root";
 
 // the site's own heading and line, put back once no champion is shown
-let h1: string | null = null;
-let hp: string | null = null;
+let siteHeading: string | null = null;
+let siteLine: string | null = null;
+
+/** cross-fades art.src in behind the heading (art.pos: its CSS object-position) and shows art.h
+ *  and art.p as the heading and its line; null fades the art out and puts the site's back */
 export function heroArt(
-  a: {
+  art: {
     src: string;
     pos?: string;
     h?: string;
@@ -16,64 +19,64 @@ export function heroArt(
   } | null,
 ) {
   const hero = $("hero");
-  const bg = hero?.querySelector(".hero-bg");
-  const H = $("heroH1");
-  const Pp = $("heroP");
-  if (!hero || !bg || !H || !Pp) return;
-  if (h1 == null) {
-    h1 = H.innerHTML;
-    hp = Pp.textContent;
+  const backdrop = hero?.querySelector(".hero-bg");
+  const headingElement = $("heroH1");
+  const lineElement = $("heroP");
+  if (!hero || !backdrop || !headingElement || !lineElement) return;
+  if (siteHeading == null) {
+    siteHeading = headingElement.innerHTML;
+    siteLine = lineElement.textContent;
   }
-  if (a?.h) H.textContent = a.h;
-  else H.innerHTML = h1;
+  if (art?.h) headingElement.textContent = art.h;
+  else headingElement.innerHTML = siteHeading;
   // .hn: the hero carries a name, not the site headline, so a phone folder's band opens (main.css)
-  hero.classList.toggle("hn", !!a?.h);
-  Pp.textContent = a?.p ?? hp ?? "";
-  for (const x of [H, Pp])
-    if (a?.lang && (a.h || a.p)) x.lang = a.lang;
-    else x.removeAttribute("lang");
-  const live = [...bg.querySelectorAll<HTMLImageElement>("img.wa:not(.out)")];
-  const drop = (x: HTMLImageElement) => {
-    x.classList.add("out");
-    x.classList.remove("on");
-    setTimeout(() => x.remove(), 800);
+  hero.classList.toggle("hn", !!art?.h);
+  lineElement.textContent = art?.p ?? siteLine ?? "";
+  for (const element of [headingElement, lineElement])
+    if (art?.lang && (art.h || art.p)) element.lang = art.lang;
+    else element.removeAttribute("lang");
+  const shownImages = [...backdrop.querySelectorAll<HTMLImageElement>("img.wa:not(.out)")];
+  const fadeOut = (image: HTMLImageElement) => {
+    image.classList.add("out");
+    image.classList.remove("on");
+    setTimeout(() => image.remove(), 800);
   };
-  if (!a || document.documentElement.classList.contains("p-noart")) {
+  if (!art || document.documentElement.classList.contains("p-noart")) {
     hero.classList.remove("wart");
-    live.forEach(drop);
+    shownImages.forEach(fadeOut);
     return;
   }
-  const top = live[live.length - 1];
-  if (top && top.dataset.src === a.src) return;
-  const im = new Image();
-  im.className = "wa";
-  im.alt = "";
-  im.decoding = "async";
-  im.dataset.src = a.src;
-  im.style.objectPosition = a.pos || "50% 24%";
-  im.onload = () =>
+  const newest = shownImages[shownImages.length - 1];
+  if (newest && newest.dataset.src === art.src) return;
+  const image = new Image();
+  image.className = "wa";
+  image.alt = "";
+  image.decoding = "async";
+  image.dataset.src = art.src;
+  image.style.objectPosition = art.pos || "50% 24%";
+  image.onload = () =>
     requestAnimationFrame(() => {
-      if (!im.isConnected) return;
-      im.classList.add("on");
+      if (!image.isConnected) return;
+      image.classList.add("on");
       hero.classList.add("wart");
-      live.forEach(drop);
+      shownImages.forEach(fadeOut);
     });
-  im.onerror = () => im.remove();
-  bg.append(im);
-  im.src = a.src;
+  image.onerror = () => image.remove();
+  backdrop.append(image);
+  image.src = art.src;
 }
 
 /** the heading alone, ahead of the rest: a pick on a phone opens the hero at the tap
  * (pick-scroll.ts) */
-export function heroName(h: string, lang?: string) {
-  const H = $("heroH1");
-  if (!H) return;
-  if (h1 == null) {
-    h1 = H.innerHTML;
-    hp = $("heroP")?.textContent ?? null;
+export function heroName(name: string, lang?: string) {
+  const headingElement = $("heroH1");
+  if (!headingElement) return;
+  if (siteHeading == null) {
+    siteHeading = headingElement.innerHTML;
+    siteLine = $("heroP")?.textContent ?? null;
   }
-  H.textContent = h;
+  headingElement.textContent = name;
   $("hero")?.classList.add("hn");
-  if (lang) H.lang = lang;
-  else H.removeAttribute("lang");
+  if (lang) headingElement.lang = lang;
+  else headingElement.removeAttribute("lang");
 }

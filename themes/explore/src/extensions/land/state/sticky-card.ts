@@ -5,34 +5,34 @@
 // 76px (below the nav) and its bottom 16px above the window's, so scrolling down shows the bottom
 // and scrolling up the top: the card never stays stuck with its top under the nav
 let card: HTMLElement | undefined;
-let cardH = 0;
+let cardHeight = 0;
 let lastY = 0;
 let cardTop = Number.NaN;
 const move = () => {
-  const s = card?.parentElement;
-  if (!s) return;
-  if (Number.isNaN(cardTop)) cardTop = Number.parseFloat(getComputedStyle(s).top) || 76;
-  const n = Math.min(76, Math.max(innerHeight - cardH - 16, cardTop + lastY - scrollY));
+  const column = card?.parentElement;
+  if (!column) return;
+  if (Number.isNaN(cardTop)) cardTop = Number.parseFloat(getComputedStyle(column).top) || 76;
+  const newTop = Math.min(76, Math.max(innerHeight - cardHeight - 16, cardTop + lastY - scrollY));
   lastY = scrollY;
-  if (n === cardTop) return;
-  cardTop = n;
-  s.style.top = `${n}px`;
+  if (newTop === cardTop) return;
+  cardTop = newTop;
+  column.style.top = `${newTop}px`;
 };
 /** the card's ref: follows it from its first render */
-export const stick = (e: HTMLElement | null) => {
-  const c = e?.parentElement;
-  if (!e || !c || e === card) return;
+export const stick = (element: HTMLElement | null) => {
+  const column = element?.parentElement;
+  if (!element || !column || element === card) return;
   if (!card) {
     lastY = scrollY;
     addEventListener("scroll", move, { passive: true });
     addEventListener("resize", move);
   }
-  card = e;
+  card = element;
   cardTop = Number.NaN;
   new ResizeObserver(() => {
-    if (e !== card) return;
-    cardH = e.offsetHeight;
-    c.style.setProperty("--ch", `${cardH}px`);
+    if (element !== card) return;
+    cardHeight = element.offsetHeight;
+    column.style.setProperty("--ch", `${cardHeight}px`);
     move();
-  }).observe(e);
+  }).observe(element);
 };

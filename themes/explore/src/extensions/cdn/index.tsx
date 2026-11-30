@@ -2,6 +2,14 @@
 // parameters from the link itself or the pick strip, preview the result and copy the link.
 // Images load lazily from latest, so browsing the view costs a handful of requests. The endpoints
 // and sample values are in state/endpoints.ts.
+//
+// mount() sets up, in order:
+// 1. the picked values (the defaults) and the endpoint (from the hash, else "centered");
+// 2. the side list in #side, the chips and the builder in #center, the parameter popover in body;
+// 3. the drawing of the side list, the chips and the builder;
+// 4. the parameter popover, opened under the value pressed;
+// 5. the clicks (endpoint, parameter, picked value) and hashchange;
+// 6. draws it all.
 import { connectCopyButtons } from "../../lib/clipboard";
 import { type Dict, loadStrings, type Translate } from "../../lib/dict";
 import { freshRenderer, viewContainer } from "../../lib/render";
@@ -21,72 +29,81 @@ import { CDN, DEFAULTS, ENDPOINTS, type Param, SKINS } from "./state/endpoints";
 import { fill, imageOf, isDefault, paramsOf, pickedParam } from "./state/values";
 import "./cdn.css";
 
-const lazy = import.meta.glob<Dict>(["./i18n/*.json", "!./i18n/en.json"], {
+const lazyDictionaries = import.meta.glob<Dict>(["./i18n/*.json", "!./i18n/en.json"], {
   import: "default",
 });
 
 let mounted = false;
+/** shows the CDN link builder, once per page load */
 export default async function mount(ctx: Ctx) {
   if (mounted) return;
   mounted = true;
-  const t: Translate = await loadStrings(en, lazy);
-  const d = document;
-  const V = { ...DEFAULTS };
-  let cur = location.hash.slice(1) in ENDPOINTS ? location.hash.slice(1) : "centered";
-  const image = (k: string) => imageOf(V, k);
+  const t: Translate = await loadStrings(en, lazyDictionaries);
+  const doc = document;
+  const selection = { ...DEFAULTS };
+  let current = location.hash.slice(1) in ENDPOINTS ? location.hash.slice(1) : "centered";
+  const image = (name: string) => imageOf(selection, name);
 
   const side = viewContainer("div");
   // below 1240px main.css hides #side, so the same endpoints ride above the builder as a row of
   // chips
-  const eps = viewContainer("nav", "cdn-chips");
-  eps.setAttribute("aria-label", t("eps"));
-  const wrap = viewContainer("div", "cdn-builder");
-  const pop = viewContainer("div", "popv glass cdn-picker");
-  pop.setAttribute("popover", "");
-  pop.id = "cdnpop";
-  d.getElementById("side")?.append(side);
-  d.getElementById("center")?.append(eps, wrap);
-  d.body.append(pop);
-  connectCopyButtons(ctx, wrap);
-  const [toSide, toEps, toWrap, toPop] = [side, eps, wrap, pop].map(freshRenderer);
+  const chips = viewContainer("nav", "cdn-chips");
+  chips.setAttribute("aria-label", t("eps"));
+  const builder = viewContainer("div", "cdn-builder");
+  const popover = viewContainer("div", "popv glass cdn-picker");
+  popover.setAttribute("popover", "");
+  popover.id = "cdnpop";
+  doc.getElementById("side")?.append(side);
+  doc.getElementById("center")?.append(chips, builder);
+  doc.body.append(popover);
+  connectCopyButtons(ctx, builder);
+  const [toSide, toChips, toBuilder, toPopover] = [side, chips, builder, popover].map(
+    freshRenderer,
+  );
 
   const drawSide = () => {
-    toSide(<SideList t={t} current={cur} image={image} />);
+    toSide(<SideList t={t} current={current} image={image} />);
     // keep the row where it was scrolled, and bring the current chip into view when it sits outside
-    const x = eps.scrollLeft;
-    toEps(<EndpointChips t={t} current={cur} image={image} />);
-    eps.scrollLeft = x;
-    const o = eps.querySelector<HTMLElement>(".on");
-    if (o && eps.clientWidth) {
-      const l = o.offsetLeft;
-      if (l < x || l + o.offsetWidth > x + eps.clientWidth)
-        eps.scrollLeft = l - (eps.clientWidth - o.offsetWidth) / 2;
+    const scrolled = chips.scrollLeft;
+    toChips(<EndpointChips t={t} current={current} image={image} />);
+    chips.scrollLeft = scrolled;
+    const currentChip = chips.querySelector<HTMLElement>(".on");
+    if (currentChip && chips.clientWidth) {
+      const chipLeft = currentChip.offsetLeft;
+      if (chipLeft < scrolled || chipLeft + currentChip.offsetWidth > scrolled + chips.clientWidth)
+        chips.scrollLeft = chipLeft - (chips.clientWidth - currentChip.offsetWidth) / 2;
     }
   };
 
   const drawCenter = () => {
-    const e = ENDPOINTS[cur];
-    const params = paramsOf(cur);
-    const json = e[2] === "JSON";
-    const pattern = `{patch}/${e[1]}`;
-    const url = CDN + fill(pattern, V);
-    const same = e[4] && isDefault(V) ? e[4] : "";
-    toWrap(
+    const spec = ENDPOINTS[current];
+    const params = paramsOf(current);
+    const isJson = spec[2] === "JSON";
+    const pattern = `{patch}/${spec[1]}`;
+    const url = CDN + fill(pattern, selection);
+    const rawPath = spec[4] && isDefault(selection) ? spec[4] : "";
+    toBuilder(
       <>
-        <EndpointHeader t={t} endpoint={cur} kind={e[2]} />
-        <UrlBar t={t} pattern={pattern} values={V} url={url} open={json ? url : image(cur)} />
+        <EndpointHeader t={t} endpoint={current} kind={spec[2]} />
+        <UrlBar
+          t={t}
+          pattern={pattern}
+          values={selection}
+          url={url}
+          open={isJson ? url : image(current)}
+        />
         <EndpointPreview
           t={t}
-          endpoint={cur}
-          shape={e[3]}
-          json={json}
-          src={image(cur)}
+          endpoint={current}
+          shape={spec[3]}
+          json={isJson}
+          src={image(current)}
           params={params}
-          values={V}
+          values={selection}
         />
-        {json ? null : <PickStrip t={t} param={pickedParam(params)} values={V} />}
-        {same ? <SameFile t={t} path={same} /> : null}
-        <EndpointReference t={t} pattern={pattern} params={params} kind={e[2]} />
+        {isJson ? null : <PickStrip t={t} param={pickedParam(params)} values={selection} />}
+        {rawPath ? <SameFile t={t} path={rawPath} /> : null}
+        <EndpointReference t={t} pattern={pattern} params={params} kind={spec[2]} />
       </>,
     );
   };
@@ -97,63 +114,67 @@ export default async function mount(ctx: Ctx) {
   };
 
   // ---- parameter popover (our own [popover], placed under the underlined value)
-  let pb: HTMLElement | null = null;
+  let openedBy: HTMLElement | null = null;
   // light dismiss fires before the button's click
-  let shut: [HTMLElement | null, number] = [null, 0];
-  const openPop = (b: HTMLElement) => {
-    const k = b.dataset.fp as Param;
-    toPop(<ParameterMenu t={t} param={k} values={V} />);
-    pop.classList.toggle("cdn-picker", k !== "patch");
-    pb = b;
-    pop.showPopover();
-    const a = b.getBoundingClientRect();
-    const w = pop.offsetWidth;
-    pop.style.top = `${a.bottom + 8}px`;
-    pop.style.left = `${Math.max(8, Math.min(a.left, innerWidth - w - 8))}px`;
-    b.setAttribute("aria-expanded", "true");
+  let lastClosed: [HTMLElement | null, number] = [null, 0];
+  const openPopover = (button: HTMLElement) => {
+    const param = button.dataset.fp as Param;
+    toPopover(<ParameterMenu t={t} param={param} values={selection} />);
+    popover.classList.toggle("cdn-picker", param !== "patch");
+    openedBy = button;
+    popover.showPopover();
+    const rect = button.getBoundingClientRect();
+    const w = popover.offsetWidth;
+    popover.style.top = `${rect.bottom + 8}px`;
+    popover.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - w - 8))}px`;
+    button.setAttribute("aria-expanded", "true");
   };
-  pop.addEventListener("toggle", (e) => {
+  popover.addEventListener("toggle", (e) => {
     if ((e as ToggleEvent).newState === "closed") {
-      pb?.setAttribute("aria-expanded", "false");
-      shut = [pb, performance.now()];
-      pb = null;
+      openedBy?.setAttribute("aria-expanded", "false");
+      lastClosed = [openedBy, performance.now()];
+      openedBy = null;
     }
   });
 
-  const set = (s: string) => {
-    const [k, v] = s.split("=") as [Param, string];
-    V[k] = v;
-    if (k === "champion" && !SKINS[v].split(" ").includes(V.skin)) V.skin = "0";
-    if (pop.matches(":popover-open")) pop.hidePopover();
+  const setValue = (assignment: string) => {
+    const [param, value] = assignment.split("=") as [Param, string];
+    selection[param] = value;
+    if (param === "champion" && !SKINS[value].split(" ").includes(selection.skin))
+      selection.skin = "0";
+    if (popover.matches(":popover-open")) popover.hidePopover();
     draw();
   };
 
   const onClick = (e: Event) => {
-    const el = (e.target as Element).closest<HTMLElement>("[data-ep],[data-fp],[data-set]");
-    if (!el) return;
-    const ds = el.dataset;
-    if (ds.ep) {
+    const target = (e.target as Element).closest<HTMLElement>("[data-ep],[data-fp],[data-set]");
+    if (!target) return;
+    const data = target.dataset;
+    if (data.ep) {
       // a chip is already at the top of the builder; scrolling to #center would tuck the row under
       // the header (asked before draw, which replaces the chip)
-      const chip = eps.contains(el);
-      cur = ds.ep;
-      history.replaceState(null, "", `#${cur}`);
+      const fromChip = chips.contains(target);
+      current = data.ep;
+      history.replaceState(null, "", `#${current}`);
       draw();
-      if (!chip) d.getElementById("center")?.scrollIntoView({ block: "nearest" });
-    } else if (ds.fp) {
-      const same = pb === el || (shut[0] === el && performance.now() - shut[1] < 400);
-      if (pop.matches(":popover-open")) pop.hidePopover();
-      if (!same) openPop(el);
-    } else if (ds.set) {
+      if (!fromChip) doc.getElementById("center")?.scrollIntoView({ block: "nearest" });
+    } else if (data.fp) {
+      const reopened =
+        openedBy === target ||
+        (lastClosed[0] === target && performance.now() - lastClosed[1] < 400);
+      if (popover.matches(":popover-open")) popover.hidePopover();
+      if (!reopened) openPopover(target);
+    } else if (data.set) {
       e.preventDefault();
-      set(ds.set);
+      setValue(data.set);
     }
   };
-  for (const r of [side, eps, wrap, pop]) r.addEventListener("click", onClick);
+  for (const container of [side, chips, builder, popover])
+    container.addEventListener("click", onClick);
   addEventListener("hashchange", () => {
-    const k = location.hash.slice(1);
-    if (k in ENDPOINTS && k !== cur) {
-      cur = k;
+    const endpoint = location.hash.slice(1);
+    if (endpoint in ENDPOINTS && endpoint !== current) {
+      current = endpoint;
       draw();
     }
   });

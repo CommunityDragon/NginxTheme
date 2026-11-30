@@ -4,13 +4,15 @@ import { t } from "../../../../core/i18n";
 import type { Champion } from "../../state/types";
 import { SegmentMeter } from "../segment-meter";
 
+/** PlaystylePanel's props */
 export interface Props {
   /** the champion shown */
   champion: Champion;
 }
 
+/** the playstyle ratings and the difficulty */
 export const PlaystylePanel: FunctionComponent<Props> = ({ champion }) => {
-  const ps = champion.playstyleInfo || {};
+  const ratings = champion.playstyleInfo || {};
   return (
     <>
       <div class="playstyle-panel__meters">
@@ -22,10 +24,10 @@ export const PlaystylePanel: FunctionComponent<Props> = ({ champion }) => {
             ["mobility", "mob"],
             ["utility", "util"],
           ] as const
-        ).map(([k, l]) => (
+        ).map(([field, labelKey]) => (
           <div>
-            <SegmentMeter value={ps[k] || 0} />
-            {t(`champion.${l}`)}
+            <SegmentMeter value={ratings[field] || 0} />
+            {t(`champion.${labelKey}`)}
           </div>
         ))}
       </div>

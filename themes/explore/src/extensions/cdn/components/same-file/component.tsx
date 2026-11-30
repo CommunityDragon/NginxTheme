@@ -1,8 +1,10 @@
+// The "Same file on RAW" link, shown while every value is the default.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
 import type { Translate } from "../../../../lib/dict";
 import { breakAfter } from "../../../../lib/markup";
 
+/** SameFile's props */
 export interface Props {
   /** the extension's strings */
   t: Translate;

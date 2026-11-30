@@ -6,6 +6,7 @@ import { lolGameDataUrl } from "../../../../lib/game-data";
 import type { Champion } from "../../state/types";
 import { VoiceLine } from "../voice-line";
 
+/** VoicePanel's props */
 export interface Props {
   /** the page's patch ("" outside one) */
   patch: string;
@@ -13,6 +14,7 @@ export interface Props {
   champion: Champion;
 }
 
+/** a row for each voice line the champion has */
 export const VoicePanel: FunctionComponent<Props> = ({ patch, champion }) => (
   <div class="voice-panel">
     {(
@@ -22,12 +24,12 @@ export const VoicePanel: FunctionComponent<Props> = ({ patch, champion }) => (
         [champion.stingerSfxPath, "vSfx"],
       ] as const
     )
-      .filter(([u]) => u)
-      .map(([u, l]) => (
+      .filter(([path]) => path)
+      .map(([path, labelKey]) => (
         <VoiceLine
-          url={lolGameDataUrl(patch, u)}
-          label={t(`champion.${l}`)}
-          file={(u || "").split("/").slice(-2).join("/")}
+          url={lolGameDataUrl(patch, path)}
+          label={t(`champion.${labelKey}`)}
+          file={(path || "").split("/").slice(-2).join("/")}
         />
       ))}
   </div>

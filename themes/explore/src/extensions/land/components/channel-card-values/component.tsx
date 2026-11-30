@@ -4,6 +4,7 @@ import type { FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
 import { when } from "../../state/util";
 
+/** ChannelCardValues's props */
 export interface Props {
   CD: CDGlobal;
   /** the version */
@@ -16,6 +17,7 @@ export interface Props {
   none?: string;
 }
 
+/** the channel's version, build and "updated" line, each fading in as it arrives */
 export const ChannelCardValues: FunctionComponent<Props> = ({
   CD,
   version,

@@ -4,32 +4,34 @@ import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../../core/i18n";
 import { SpriteIcon } from "../sprite-icon";
 
+/** EarlierSeasons's props */
 export interface Props {
   /** season (major version) -> its patch folders, newest first: [name, shipped at] */
   seasons: Map<number, [string, number][]>;
   CD: CDGlobal;
 }
 
+/** the main game's earlier seasons, a folded row each */
 export const EarlierSeasons: FunctionComponent<Props> = ({ seasons, CD }) => (
   <>
     <h3>{t("land.earlier")}</h3>
     <ol class="timeline">
-      {[...seasons].map(([m, es]) => (
-        <li key={m}>
+      {[...seasons].map(([season, folders]) => (
+        <li key={season}>
           <details>
             <summary>
-              <b>{m + 2010}</b>
-              <span class="sn">{CD.format(t("land.season"), { n: m })}</span>
+              <b>{season + 2010}</b>
+              <span class="sn">{CD.format(t("land.season"), { n: season })}</span>
               <span class="timeline__range num">
-                {es[es.length - 1][0]} – {es[0][0]}
+                {folders[folders.length - 1][0]} – {folders[0][0]}
               </span>
-              <span class="nn">{tn("land.patches", es.length)}</span>
+              <span class="nn">{tn("land.patches", folders.length)}</span>
               <SpriteIcon name="down" class="i timeline__chevron" />
             </summary>
             <div class="timeline__patches">
-              {es.map(([v]) => (
-                <a class="num" href={`/${MAIN}/${v}/`} key={v}>
-                  {v}
+              {folders.map(([folder]) => (
+                <a class="num" href={`/${MAIN}/${folder}/`} key={folder}>
+                  {folder}
                 </a>
               ))}
             </div>

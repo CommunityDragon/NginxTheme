@@ -1,69 +1,74 @@
 // The network side of a preview: read the start of a file and stop, or count a .bin.json's objects
 // as it streams by.
 
-// read at most `cap` bytes, then cancel (nginx ignores Range on gzipped files)
+/** read at most `maxBytes` bytes, then cancel (nginx ignores Range on gzipped files); `each` gets
+ *  the text as it comes instead of it being kept. s: the text read; full: it is the whole file */
 export async function read(
   url: string,
-  cap: number,
-  each?: (s: string) => void,
+  maxBytes: number,
+  each?: (chunk: string) => void,
 ): Promise<{ s: string; full: boolean }> {
-  const res = await fetch(url, { headers: { Range: `bytes=0-${cap - 1}` } });
-  if (!res.ok || !res.body) throw new Error(String(res.status));
-  const rd = res.body.getReader();
-  const dec = new TextDecoder();
-  let s = "";
-  let n = 0;
+  const response = await fetch(url, { headers: { Range: `bytes=0-${maxBytes - 1}` } });
+  if (!response.ok || !response.body) throw new Error(String(response.status));
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  let bytesRead = 0;
   for (;;) {
-    const { done, value } = await rd.read();
+    const { done, value } = await reader.read();
     if (done) {
-      const rest = dec.decode();
-      s += rest;
+      const rest = decoder.decode();
+      text += rest;
       each?.(rest);
       // 206 means the server cut it at our range: full only if it says the file is that small
-      const tot = /\/(\d+)$/.exec(res.headers.get("content-range") || "")?.[1];
-      return { s, full: res.status !== 206 || (!!tot && +tot <= cap) };
+      const totalBytes = /\/(\d+)$/.exec(response.headers.get("content-range") || "")?.[1];
+      return {
+        s: text,
+        full: response.status !== 206 || (!!totalBytes && +totalBytes <= maxBytes),
+      };
     }
-    n += value.length;
-    const part = dec.decode(value, { stream: true });
+    bytesRead += value.length;
+    const part = decoder.decode(value, { stream: true });
     each?.(part);
-    if (!each) s += part;
-    if (n >= cap) {
-      rd.cancel().catch(() => {});
-      return { s: s.slice(0, cap), full: false };
+    if (!each) text += part;
+    if (bytesRead >= maxBytes) {
+      reader.cancel().catch(() => {});
+      return { s: text.slice(0, maxBytes), full: false };
     }
   }
 }
 
-// counts top-level keys of a JSON object while it streams (skipping "__linked"), O(1) memory
+/** counts top-level keys of a JSON object while it streams (skipping "__linked"), O(1) memory:
+ *  feed() it each chunk, read n */
 export function counter() {
   let depth = 0;
-  let str = false;
-  let esc = false;
+  let inString = false;
+  let escaped = false;
   let key = "";
-  let k = false;
-  let c = 0;
+  let atTopLevel = false;
+  let count = 0;
   return {
-    feed(s: string) {
-      for (let i = 0; i < s.length; i++) {
-        const ch = s.charCodeAt(i);
-        if (str) {
-          if (esc) esc = false;
-          else if (ch === 92) esc = true;
-          else if (ch === 34) str = false;
-          else if (k && key.length < 9) key += s[i];
+    feed(chunk: string) {
+      for (let i = 0; i < chunk.length; i++) {
+        const code = chunk.charCodeAt(i);
+        if (inString) {
+          if (escaped) escaped = false;
+          else if (code === 92) escaped = true;
+          else if (code === 34) inString = false;
+          else if (atTopLevel && key.length < 9) key += chunk[i];
           continue;
         }
-        if (ch === 34) {
-          str = true;
-          k = depth === 1;
+        if (code === 34) {
+          inString = true;
+          atTopLevel = depth === 1;
           key = "";
-        } else if (ch === 123 || ch === 91) depth++;
-        else if (ch === 125 || ch === 93) depth--;
-        else if (ch === 58 && depth === 1 && key !== "__linked") c++;
+        } else if (code === 123 || code === 91) depth++;
+        else if (code === 125 || code === 93) depth--;
+        else if (code === 58 && depth === 1 && key !== "__linked") count++;
       }
     },
     get n() {
-      return c;
+      return count;
     },
   };
 }

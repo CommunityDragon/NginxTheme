@@ -1,7 +1,9 @@
+// The selected file's preview: an image, audio, video, text or a .bin's count.
 import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../../core/i18n";
 import type { Preview } from "../../state/preview";
 
+/** FilePreview's props */
 export interface Props {
   /** the file's kind (lib/rows.ts kind) */
   kind: string;

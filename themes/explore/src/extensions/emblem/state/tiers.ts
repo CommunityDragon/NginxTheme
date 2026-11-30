@@ -14,4 +14,4 @@ export const TIERS = [
   "challenger",
 ];
 /** the wings video plays only where reduced motion is not asked for */
-export const motion = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const allowsMotion = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;

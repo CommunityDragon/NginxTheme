@@ -5,8 +5,9 @@ import { useEffect, useState } from "preact/hooks";
 import { Icon } from "../../../../components/icon";
 import { t } from "../../../../core/i18n";
 import { patchOrLatest, plainListingUrl } from "../../../../lib/game-data";
-import { motion, TIERS } from "../../state/tiers";
+import { allowsMotion, TIERS } from "../../state/tiers";
 
+/** EmblemView's props */
 export interface Props {
   /** the page's patch ("" outside one) */
   patch: string;
@@ -14,17 +15,18 @@ export interface Props {
   have: Map<string, string>;
 }
 
+/** the emblem stage of the tier in the hash, the tier ladder and the files shown */
 export const EmblemView: FunctionComponent<Props> = ({ patch, have }) => {
-  const list = TIERS.filter((x) => have.has(x));
-  const pick = () => {
-    const h = location.hash.slice(1);
-    return list.includes(h) ? h : list[0];
+  const shownTiers = TIERS.filter((candidate) => have.has(candidate));
+  const tierFromHash = () => {
+    const hashTier = location.hash.slice(1);
+    return shownTiers.includes(hashTier) ? hashTier : shownTiers[0];
   };
-  const [tier, setTier] = useState(pick);
+  const [tier, setTier] = useState(tierFromHash);
   useEffect(() => {
-    const f = () => setTier(pick());
-    addEventListener("hashchange", f);
-    return () => removeEventListener("hashchange", f);
+    const onHashChange = () => setTier(tierFromHash());
+    addEventListener("hashchange", onHashChange);
+    return () => removeEventListener("hashchange", onHashChange);
   }, []);
   if (!tier)
     return (
@@ -35,19 +37,20 @@ export const EmblemView: FunctionComponent<Props> = ({ patch, have }) => {
         </a>
       </div>
     );
-  const S = `/${patchOrLatest(patch)}/plugins/rcp-fe-lol-static-assets/global/default/`;
-  const png = have.get(tier) as string;
-  const vid = tier !== "iron" ? `${S}videos/ranked/emblem-wings-magic-${tier}.webm` : "";
-  const mv = vid && motion();
-  const name = (x: string) => t(`emblem.tier.${x}`);
+  const assetRoot = `/${patchOrLatest(patch)}/plugins/rcp-fe-lol-static-assets/global/default/`;
+  const pngUrl = have.get(tier) as string;
+  const videoUrl =
+    tier !== "iron" ? `${assetRoot}videos/ranked/emblem-wings-magic-${tier}.webm` : "";
+  const playsVideo = videoUrl && allowsMotion();
+  const tierName = (tierKey: string) => t(`emblem.tier.${tierKey}`);
   return (
     <div class="emblem-view">
       <div class="emblem-view__layout">
         <div class="emblem-view__stage">
-          {mv && (
+          {playsVideo && (
             <video
-              key={vid}
-              src={vid}
+              key={videoUrl}
+              src={videoUrl}
               autoplay
               loop
               muted
@@ -59,44 +62,44 @@ export const EmblemView: FunctionComponent<Props> = ({ patch, have }) => {
               }}
             />
           )}
-          <img key={png} src={png} alt={name(tier)} />
+          <img key={pngUrl} src={pngUrl} alt={tierName(tier)} />
           {/* emt: lang.css drops the CJK and Thai letter-spacing on the tier name */}
           <span class="emblem-view__tier emt">
-            {name(tier)}
-            {mv && <small>{t("emblem.wings")}</small>}
+            {tierName(tier)}
+            {playsVideo && <small>{t("emblem.wings")}</small>}
           </span>
         </div>
         <div class="emblem-view__ladder" role="listbox" aria-label={t("emblem.title")}>
-          {list.map((x) => (
+          {shownTiers.map((rung) => (
             <button
               type="button"
               role="option"
-              aria-selected={x === tier}
-              class={`emblem-view__rung${x === tier ? " is-selected" : ""}`}
-              title={name(x)}
-              aria-label={name(x)}
+              aria-selected={rung === tier}
+              class={`emblem-view__rung${rung === tier ? " is-selected" : ""}`}
+              title={tierName(rung)}
+              aria-label={tierName(rung)}
               onClick={() => {
-                history.replaceState(null, "", `#${x}`);
-                setTier(x);
+                history.replaceState(null, "", `#${rung}`);
+                setTier(rung);
               }}
             >
-              <img src={`${S}images/ranked-mini-crests/${x}.svg`} alt="" />
-              <span aria-hidden="true">{name(x)}</span>
+              <img src={`${assetRoot}images/ranked-mini-crests/${rung}.svg`} alt="" />
+              <span aria-hidden="true">{tierName(rung)}</span>
             </button>
           ))}
         </div>
         <div class="emblem-view__links">
-          <a class="chip" href={png}>
+          <a class="chip" href={pngUrl}>
             <Icon name="link" class="sm" />
             emblem-{tier}.png
           </a>
-          {vid && (
-            <a class="chip" href={vid}>
+          {videoUrl && (
+            <a class="chip" href={videoUrl}>
               <Icon name="link" class="sm" />
               emblem-wings-magic-{tier}.webm
             </a>
           )}
-          <a class="chip" href={`${S}images/ranked-mini-crests/`}>
+          <a class="chip" href={`${assetRoot}images/ranked-mini-crests/`}>
             <Icon name="folder" class="sm" />
             ranked-mini-crests
           </a>
