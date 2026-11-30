@@ -62,15 +62,17 @@ export function initPhoneMenu() {
     // The links menu ends with the Support us link, which goes to the footer instead.
     const communityLinks = cloneChildren("#nav-links-menu");
     const supportLink = communityLinks.pop() as HTMLAnchorElement;
-    // "This page": the copy-URL and JSON actions, with the icons of the desktop's buttons.
+    // "This page": the copy-URL and JSON actions, with the icons of the desktop's buttons. Only a
+    // listing has them (a status page's path is not a folder).
     const pageActions = document.createElement("div");
-    const copyUrlIcon = $("#listing-copy-url svg").outerHTML;
-    const jsonLinkIcon = $("#listing-json-link svg").outerHTML;
-    pageActions.innerHTML =
-      '<button type="button" class="phone-menu__copy-url">' +
-      `${copyUrlIcon}<span>Copy URL</span>` +
-      "</button>" +
-      `<a href="/json${location.pathname}">${jsonLinkIcon}<span>Open as JSON</span></a>`;
+    const copyUrlButton = document.querySelector("#listing-copy-url svg");
+    const jsonLink = document.querySelector("#listing-json-link svg");
+    if (copyUrlButton && jsonLink)
+      pageActions.innerHTML =
+        '<button type="button" class="phone-menu__copy-url">' +
+        `${copyUrlButton.outerHTML}<span>Copy URL</span>` +
+        "</button>" +
+        `<a href="/json${location.pathname}">${jsonLink.outerHTML}<span>Open as JSON</span></a>`;
     const footer = document.createElement("div");
     footer.className = "phone-menu__footer";
     const sunIcon = $("#nav-theme-toggle .theme-icon-sun").outerHTML;
@@ -103,7 +105,9 @@ export function initPhoneMenu() {
       makeSection("Games", "phone-menu__games", cloneChildren("#nav-games-menu")),
       makeSection("Projects", "phone-menu__projects", cloneChildren("#nav-projects-menu")),
       makeSection("Community", "phone-menu__links", communityLinks),
-      makeSection("This page", "phone-menu__page", [...pageActions.children]),
+      ...(pageActions.children.length
+        ? [makeSection("This page", "phone-menu__page", [...pageActions.children])]
+        : []),
       footer,
     );
     sheet.append(sheetInner);
@@ -148,14 +152,15 @@ export function initPhoneMenu() {
       }
     };
 
-    const copyButton = sheet.querySelector<HTMLElement>(".phone-menu__copy-url")!;
-    copyButton.onclick = () =>
-      navigator.clipboard.writeText(location.href).then(() => {
-        copyButton.lastChild!.textContent = "Copied";
-        setTimeout(() => {
-          copyButton.lastChild!.textContent = "Copy URL";
-        }, 1500);
-      });
+    const copyButton = sheet.querySelector<HTMLElement>(".phone-menu__copy-url");
+    if (copyButton)
+      copyButton.onclick = () =>
+        navigator.clipboard.writeText(location.href).then(() => {
+          copyButton.lastChild!.textContent = "Copied";
+          setTimeout(() => {
+            copyButton.lastChild!.textContent = "Copy URL";
+          }, 1500);
+        });
 
     // Following a link closes the sheet.
     sheet.addEventListener("click", (event) => {

@@ -1,18 +1,17 @@
-// Search metadata and the theme-color meta tag.
+// Search metadata, on a listing (a status page has its own, in its <head>).
 // nginx sends the same <head> for every folder: the site-wide title, description and link preview,
 // which is all that an unfurler sees (they do not run JavaScript). Search engines do render the
 // page, so each folder gets its own title, description, canonical URL, robots rule and breadcrumb
 // trail here. Called by page.ts, with the row count from initListing.
 
-import { pagePatch, pagePath, pathSegments, rootElement } from "../shared/page.ts";
+import { pagePatch, pagePath, pathSegments } from "../shared/page.ts";
 import { isPatchName } from "../shared/patches.ts";
 import { safeDecode } from "../shared/text.ts";
 
 /**
  * Below the root, sets the folder's title and description. Everywhere, sets the canonical URL and
  * the structured data (the trail back to the root, or at the root the site itself). Inside a
- * numbered patch's subfolders, adds a robots noindex. Also keeps the theme-color meta in step with
- * the page's theme.
+ * numbered patch's subfolders, adds a robots noindex.
  *
  * @param count the number of rows in this folder (from initListing), for the description
  */
@@ -42,14 +41,6 @@ export function initSeo(count: number) {
       `meta[name=${name}]`,
       (metaTag) => ((metaTag.name = name), (metaTag.content = content)),
     );
-
-  // The browser's own chrome follows the page's theme, which can differ from the system's.
-  const updateThemeColor = () => {
-    for (const metaTag of head.querySelectorAll<HTMLMetaElement>("meta[name=theme-color]"))
-      metaTag.content = rootElement.classList.contains("is-dark-theme") ? "#000" : "#f3f3f3";
-  };
-  updateThemeColor();
-  new MutationObserver(updateThemeColor).observe(rootElement, { attributeFilter: ["class"] });
 
   const folderNames = pathSegments.map(safeDecode);
   // The patch being browsed ("latest", "pbe" or a version), or '' for a folder outside the patches.

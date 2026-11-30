@@ -1,12 +1,17 @@
 // `vite` and `vite preview` answer folder URLs the way raw's nginx does: the header, the listing
 // table fancyindex would write (rendered from raw's /json/ API by fancyindex.ts), then the footer.
-//   dev      the header and footer are src/pages/_listing.html as Vite serves it, so every edit
-//            shows at once
-//   preview  they are the built nginx-before.html and nginx-after.html, the bytes production serves
-// Everything else outside the base is raw's own: upstreamProxy() passes it through.
+// A folder raw answers with a status page's code (STATUS_PAGES: a 404, a 5xx) gets that page, with
+// that code, as a browser does from the vhost's error_page lines; each is also at its own URL in
+// the base (/.theme/404.html), to look at.
+//   dev      the pages are src/pages/ as Vite serves them, so every edit shows at once
+//   preview  they are the built files (nginx-before.html, nginx-after.html, 404.html, ...), the
+//            bytes production serves
+// Everything else outside the base is raw's own: upstreamProxy() passes it through, a missing
+// file's 404 among them.
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { Connect, Plugin, ProxyOptions, ResolvedConfig } from "vite";
+import { LISTING_PAGE, STATUS_PAGES } from "../../../../shared/tooling/pages.ts";
 import { type Entry, filterEntries, table } from "./fancyindex.ts";
 import { listingHalves } from "./html.ts";
 
@@ -19,8 +24,8 @@ export interface FancyindexDevOptions {
   files?: { header: string; footer: string };
 }
 
-/** the listing page, relative to Vite's root */
-const LISTING_PAGE = "src/pages/_listing.html";
+/** where the pages are, relative to Vite's root */
+const PAGES_DIR = "src/pages";
 // fancyindex reads the folder on every request; /json/ is fetched again after this long
 const LISTING_CACHE_MS = 60_000;
 
@@ -29,52 +34,70 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&
 
 /** Gives the listing's two halves: `before` ends with the <h1> the table continues. */
 type PageHalves = (url: string) => Promise<[before: string, after: string]>;
+/** Gives the status page built as `file` (a key of STATUS_PAGES), served at `url`. */
+type StatusPage = (file: string, url: string) => Promise<string>;
+
+/** The status page nginx sends with `status`, if any. */
+const statusPageFor = (status: number) =>
+  Object.keys(STATUS_PAGES).find((file) => STATUS_PAGES[file].includes(status));
 
 export function fancyindexDev(options: FancyindexDevOptions): Plugin {
   const files = options.files ?? { header: "nginx-before.html", footer: "nginx-after.html" };
   const listingCache = new Map<string, { fetchedAt: number; entries: Entry[] }>();
 
-  // The folder's entries as fancyindex lists them, or null when raw answers the URL with
-  // anything but a listing (a 404, a redirect), which the proxy then passes on as it is.
-  async function listing(pathname: string): Promise<Entry[] | null> {
+  // The folder's entries as fancyindex lists them, or raw's status when it answers the URL with
+  // anything but a listing (a 404, a redirect).
+  async function listing(pathname: string): Promise<Entry[] | number> {
     const cached = listingCache.get(pathname);
     if (cached && Date.now() - cached.fetchedAt < LISTING_CACHE_MS)
       return structuredClone(cached.entries);
     const response = await fetch(`${options.upstream}/json${pathname}`, { redirect: "manual" });
-    if (!response.ok) return null;
+    if (!response.ok) return response.status;
     const entries = filterEntries((await response.json()) as Entry[]);
     listingCache.set(pathname, { fetchedAt: Date.now(), entries });
     return structuredClone(entries);
   }
 
-  // The middleware that answers a folder URL with a listing page; anything else goes on to Vite.
-  const servePageForFolders =
-    (pageHalves: PageHalves): Connect.NextHandleFunction =>
+  // The middleware that answers a folder URL with a listing or a status page, and a status page's
+  // own URL with it; anything else goes on to Vite.
+  const servePages =
+    (pageHalves: PageHalves, statusPage: StatusPage, base: string): Connect.NextHandleFunction =>
     async (request, response, next) => {
       try {
         const url = request.url ?? "/";
         const queryStart = url.indexOf("?");
         const pathname = queryStart < 0 ? url : url.slice(0, queryStart);
         const query = queryStart < 0 ? "" : url.slice(queryStart + 1);
-        const isRead = ["GET", "HEAD"].includes(request.method ?? "");
-        if (!isRead || !pathname.endsWith("/") || options.skip.test(pathname)) return next();
+        if (!["GET", "HEAD"].includes(request.method ?? "")) return next();
+        const send = (status: number, body: string) => {
+          response.writeHead(status, {
+            "content-type": "text/html; charset=utf-8",
+            "cache-control": "no-store",
+          });
+          response.end(request.method === "HEAD" ? undefined : body);
+        };
+
+        const viewed = Object.keys(STATUS_PAGES).find((file) => pathname === base + file);
+        if (viewed) return send(200, await statusPage(viewed, url));
+        if (!pathname.endsWith("/") || options.skip.test(pathname)) return next();
 
         const entries = await listing(pathname);
-        if (!entries) return next();
+        if (typeof entries === "number") {
+          // the vhost sends its status pages to browsers only; the proxy passes on raw's answer
+          const file = statusPageFor(entries);
+          if (!file || !request.headers.accept?.includes("text/html")) return next();
+          return send(entries, await statusPage(file, url));
+        }
         const [before, after] = await pageHalves(url);
         // nginx sorts by the raw query string and shows the decoded path
-        const body = before + table(decodeURIComponent(pathname), entries, query) + after;
-        response.writeHead(200, {
-          "content-type": "text/html; charset=utf-8",
-          "cache-control": "no-store",
-        });
-        response.end(request.method === "HEAD" ? undefined : body);
+        send(200, before + table(decodeURIComponent(pathname), entries, query) + after);
       } catch (error) {
         next(error);
       }
     };
 
-  // After Vite's own URLs (which point at the base, the theme folder), print where the listings are.
+  // After Vite's own URLs (which point at the base, the theme folder), print where the listings and
+  // the status pages are.
   const alsoPrintListingUrls = (server: {
     config: ResolvedConfig;
     resolvedUrls: { local: string[] } | null;
@@ -83,35 +106,42 @@ export function fancyindexDev(options: FancyindexDevOptions): Plugin {
     const printViteUrls = server.printUrls.bind(server);
     server.printUrls = () => {
       printViteUrls();
-      for (const localUrl of server.resolvedUrls?.local ?? [])
+      for (const localUrl of server.resolvedUrls?.local ?? []) {
         server.config.logger.info(
           `  ➜  Listings: ${new URL("/", localUrl).href} (${options.upstream})`,
         );
+        const statusUrls = Object.keys(STATUS_PAGES).map((file) => new URL(file, localUrl).href);
+        server.config.logger.info(`  ➜  Status pages: ${statusUrls.join(", ")}`);
+      }
     };
   };
 
   return {
     name: "fancyindex-dev",
     configureServer(server) {
-      const templateFile = resolve(server.config.root, LISTING_PAGE);
-      // the listing as Vite serves it, cut and collapsed the way the build does
-      const devPageHalves: PageHalves = async (url) => {
-        const template = await readFile(templateFile, "utf8");
-        const html = await server.transformIndexHtml(`/${LISTING_PAGE}`, template, url);
-        return listingHalves(html);
+      // a page as Vite serves it (tooling/vite/pages.ts puts it into the layout)
+      const devPage = async (name: string, url: string) => {
+        const page = `/${PAGES_DIR}/${name}`;
+        const source = await readFile(resolve(server.config.root, page.slice(1)), "utf8");
+        return server.transformIndexHtml(page, source, url);
       };
+      // the listing cut and collapsed the way the build does
+      const devPageHalves: PageHalves = async (url) =>
+        listingHalves(await devPage(LISTING_PAGE, url));
+      const devStatusPage: StatusPage = (file, url) => devPage(`_${file}`, url);
       // used directly, not returned: it runs before Vite's own middlewares and the proxy
-      server.middlewares.use(servePageForFolders(devPageHalves));
+      server.middlewares.use(servePages(devPageHalves, devStatusPage, server.config.base));
       alsoPrintListingUrls(server);
     },
     configurePreviewServer(server) {
       const outDir = resolve(server.config.root, server.config.build.outDir);
-      // the built header and footer, exactly as production serves them
+      // the built pages, exactly as production serves them
       const builtPageHalves: PageHalves = async () => [
         await readFile(resolve(outDir, files.header), "utf8"),
         await readFile(resolve(outDir, files.footer), "utf8"),
       ];
-      server.middlewares.use(servePageForFolders(builtPageHalves));
+      const builtStatusPage: StatusPage = (file) => readFile(resolve(outDir, file), "utf8");
+      server.middlewares.use(servePages(builtPageHalves, builtStatusPage, server.config.base));
       alsoPrintListingUrls(server);
     },
   };

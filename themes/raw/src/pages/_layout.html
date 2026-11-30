@@ -2,14 +2,15 @@
 <!--
   The frame of every page on raw.communitydragon.org (src/pages/; the conventions are in
   shared/tooling/pages.ts): the entries (the boot script, the CSS and the page code), one include
-  per part of the page (src/parts/), and the slot a page goes in. The folder listing is
-  _listing.html.
+  per part of the page (src/parts/), and the slot a page goes in. The pages are the folder listing
+  (_listing.html) and the status pages nginx sends for an error (_404.html, _500.html).
 
-  The build (vite.config.ts, tooling/vite/nginx-pages.ts) inlines the CSS and the page code, then
-  cuts the listing in two at its listing marker: everything up to that <h1> becomes
-  nginx-before.html, everything from #listing-no-matches on becomes nginx-after.html, and nginx's
-  fancyindex writes the folder's path, the </h1> and the file table (#list) in between. Comments
-  and the line breaks between tags do not survive the build (tooling/vite/html.ts: collapse).
+  The build (vite.config.ts, tooling/vite/nginx-pages.ts) puts each page in here and inlines the
+  CSS and the page code. A status page is written whole (404.html, ...). The listing is cut in two
+  at its listing marker: everything up to that <h1> becomes nginx-before.html, everything from
+  #listing-no-matches on becomes nginx-after.html, and nginx's fancyindex writes the folder's path,
+  the </h1> and the file table (#list) in between. Comments and the line breaks between tags do not
+  survive the build (tooling/vite/html.ts: collapse).
 -->
 <html lang="en">
 <head>

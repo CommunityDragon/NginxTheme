@@ -12,7 +12,7 @@
                   shadows and fonts both themes use) and the page-wide rules
      components/  what more than one part uses: the buttons, the dropdown panel, the game icons
      parts/       one file per part of the page, top to bottom, named after the part
-     pages/       what one kind of page changes (the home page)
+     pages/       what one kind of page changes (the home page, the status pages)
      states/      what a state of the whole page changes (the reveal)
    Each file holds its rules for every mode in this order: the base rules, then light mode, phones
    (up to 860px wide), short landscape screens and touch screens. Keep a rule in the file of the
@@ -35,4 +35,5 @@
 @import "./parts/listing-grid.css";
 @import "./parts/footer.css";
 @import "./pages/home.css";
+@import "./pages/status.css";
 @import "./states/reveal.css";

@@ -23,13 +23,16 @@ export interface SearchContext {
 /**
  * This page's search context. Outside a patch, the search defaults to "latest" with no folder.
  *
+ * @param inFolder whether the page's path is a folder; a status page's is not (it is the path that
+ *   failed), so its search has no folder, only the patch
+ *
  * The patch list is raw's (shared/patches.ts loadPatches). When /json/ can't be read, the list
  * cached in the last 30 days is used, or else an empty list.
  */
-export function makeSearchContext(): SearchContext {
+export function makeSearchContext(inFolder = true): SearchContext {
   return {
     patch: isPatchName(pagePatch) ? pagePatch : "latest",
-    dir: isPatchName(pagePatch) ? pathSegments.slice(1).map(safeDecode).join("/") : "",
+    dir: inFolder && isPatchName(pagePatch) ? pathSegments.slice(1).map(safeDecode).join("/") : "",
     patches: () => loadPatches().catch(() => cachedPatches() ?? []),
   };
 }

@@ -1,13 +1,27 @@
-// Turns the built listing page (src/pages/_listing.html in its layout) into the two files nginx's
-// fancyindex wraps around its listing: everything before the listing marker becomes the header,
-// everything after its </h1> the footer. The page's
-// stylesheet and entry chunk are inlined, so a listing needs no request before first paint, and
-// the only chunk left in the output is the one the entry import()s.
+// Turns the built layout (src/pages/_layout.html, the build's one HTML entry) into raw's pages:
+// every page of src/pages/ (shared/tooling/pages.ts) is put into it, with the page's stylesheet and
+// entry chunk inlined, so a page needs no request before first paint, and the only chunk left in
+// the output is the one the entry import()s. Then
+//   the listing (_listing.html)        is cut in the two files nginx's fancyindex wraps around its
+//                                      listing: everything before the listing marker becomes the
+//                                      header, everything after its </h1> the footer;
+//   a status page (_404.html, ...)     is one whole file, which the vhost's error_page sends.
+// pages.json lists what was written, for the deploy (install-theme.sh).
 //
 // Every assumption the inlining relies on is checked, and a build that breaks one fails.
-import { basename } from "node:path";
+import { readFileSync } from "node:fs";
+import { basename, relative, resolve } from "node:path";
 import type { Plugin, Rollup } from "vite";
-import { listingHalves } from "./html.ts";
+import {
+  checkStatusPages,
+  compose,
+  expandIncludes,
+  listPages,
+  MANIFEST,
+  type Page,
+  pagesManifest,
+} from "../../../../shared/tooling/pages.ts";
+import { collapse, listingHalves } from "./html.ts";
 
 export interface NginxPagesOptions {
   /** the header has to end with this, which fancyindex continues */
@@ -20,9 +34,10 @@ export interface NginxPagesOptions {
   origin: string;
   /** the chunk names of the entry that gets inlined and of the one chunk it import()s */
   inline: { entry: string; lazy: string };
-  /** the reference the deploy checks for on the live server, so the build checks it too */
-  mark: { file: string; re: RegExp };
-  /** the built listing page (its path under Vite's root), the header and the footer */
+  /** the reference the deploy checks for in each live page (the listing's footer), so the build
+   *  checks it too */
+  mark: RegExp;
+  /** the built layout (its path under Vite's root), and the listing's header and footer */
   files?: { template: string; header: string; footer: string };
 }
 
@@ -51,12 +66,13 @@ const isAscii = (text: string) => /^[\x20-\x7e\t\n\r]*$/.test(text);
 
 export function nginxPages(options: NginxPagesOptions): Plugin {
   const files = options.files ?? {
-    template: "src/pages/_listing.html",
+    template: "src/pages/_layout.html",
     header: "nginx-before.html",
     footer: "nginx-after.html",
   };
   // `vite build --minify false` keeps helper names in the code; its output is for diffing only
   let unminified = false;
+  let root = "";
 
   return {
     name: "nginx-pages",
@@ -64,6 +80,7 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
     enforce: "post",
     configResolved(config) {
       unminified = config.build.minify === false;
+      root = config.root;
     },
     // post: after Vite has written the template's tags and filled in the import() preload lists
     generateBundle: {
@@ -137,88 +154,121 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
           if (text.toLowerCase().includes(closingTag) || !isAscii(text))
             fail(`the inlined ${label} contains ${closingTag} or non-ASCII`);
 
-        // --- the template, in its two halves: <head> is in the header, </body> in the footer ---
-        let before: string;
-        let after: string;
+        // --- the pages, each in the layout ---
+        let pages: Page[];
         try {
-          [before, after] = listingHalves(String(template.source));
+          pages = listPages(resolve(root, "src/pages"));
+          checkStatusPages(pages);
         } catch (error) {
           return fail((error as Error).message);
         }
-        /** `part` is once in the page, and in `half` */
-        const onceIn = (half: string, part: string) =>
-          occursOnce(before + after, part) && half.includes(part);
+        const layout = String(template.source);
+        /** every file written for a page, by name */
+        const outputs = new Map<string, string>();
+        for (const page of pages) {
+          const where = relative(root, page.file);
+          if (page.kind === "index" || page.kind === "page")
+            return fail(`${where}: raw has no pages of its own, only the listing and status pages`);
+          // the listing in its two halves (<head> is in the header, </body> in the footer), or a
+          // status page whole
+          let parts: string[];
+          try {
+            const source = expandIncludes(readFileSync(page.file, "utf8"), page.file);
+            const html = compose(layout, source, where);
+            parts = page.kind === "listing" ? listingHalves(html) : [collapse(html)];
+          } catch (error) {
+            return fail((error as Error).message);
+          }
+          const names = page.kind === "listing" ? [files.header, files.footer] : [page.out];
+          const last = parts.length - 1;
+          /** `part` is once in the page, and in its part `index` */
+          const onceIn = (index: number, part: string) =>
+            occursOnce(parts.join(""), part) && parts[index].includes(part);
 
-        // og:image must be an absolute URL, so it gets the origin.
-        const ogImageTags = [...before.matchAll(/<meta property="og:image" content="([^"]*)">/g)];
-        if (ogImageTags.length !== 1 || !onceIn(before, '"og:image"'))
-          fail("expected exactly one og:image, in <head>");
-        const [ogImageTag, ogImagePath] = ogImageTags[0];
-        if (
-          !ogImagePath.startsWith(options.base) ||
-          !bundle[ogImagePath.slice(options.base.length)]
-        )
-          fail(`og:image ${ogImagePath} is not a file of this build`);
-        before = before.replace(ogImageTag, () =>
-          ogImageTag.replace(ogImagePath, options.origin + ogImagePath),
-        );
+          // og:image must be an absolute URL, so it gets the origin.
+          const ogImageTags = [
+            ...parts[0].matchAll(/<meta property="og:image" content="([^"]*)">/g),
+          ];
+          if (ogImageTags.length !== 1 || !onceIn(0, '"og:image"'))
+            fail(`${where}: expected exactly one og:image, in <head>`);
+          const [ogImageTag, ogImagePath] = ogImageTags[0];
+          if (
+            !ogImagePath.startsWith(options.base) ||
+            !bundle[ogImagePath.slice(options.base.length)]
+          )
+            fail(`og:image ${ogImagePath} is not a file of this build`);
+          parts[0] = parts[0].replace(ogImageTag, () =>
+            ogImageTag.replace(ogImagePath, options.origin + ogImagePath),
+          );
 
-        // Vite's own tags for the stylesheet and the entry make way for the inlined copies.
-        const stylesheetTag = `<link rel="stylesheet" crossorigin href="${options.base}${stylesheetName}">`;
-        const entryTag = `<script type="module" crossorigin src="${options.base}${pageChunk.fileName}"></script>`;
-        if (!onceIn(before, stylesheetTag))
-          fail(`expected Vite's stylesheet link once, in <head>: ${stylesheetTag}`);
-        if (!onceIn(before, entryTag))
-          fail(`expected Vite's entry script once, in <head>: ${entryTag}`);
-        before = before.replace(stylesheetTag, "").replace(entryTag, "");
+          // Vite's own tags for the stylesheet and the entry make way for the inlined copies.
+          const stylesheetTag = `<link rel="stylesheet" crossorigin href="${options.base}${stylesheetName}">`;
+          const entryTag = `<script type="module" crossorigin src="${options.base}${pageChunk.fileName}"></script>`;
+          if (!onceIn(0, stylesheetTag))
+            fail(`${where}: expected Vite's stylesheet link once, in <head>: ${stylesheetTag}`);
+          if (!onceIn(0, entryTag))
+            fail(`${where}: expected Vite's entry script once, in <head>: ${entryTag}`);
+          parts[0] = parts[0].replace(stylesheetTag, "").replace(entryTag, "");
 
-        // The CSS goes right after the first script, which has to be the inlined one in <head>
-        // that sets the theme before anything is painted.
-        const headEnd = before.indexOf("</head>");
-        const firstScript = before.indexOf("<script");
-        if (
-          headEnd < 0 ||
-          firstScript < 0 ||
-          firstScript > headEnd ||
-          !before.startsWith("<script>", firstScript)
-        )
-          fail("the first tag in <head> that is a <script> must be an inline one (data-inline)");
-        const firstScriptEnd = before.indexOf("</script>", firstScript) + "</script>".length;
-        before = `${before.slice(0, firstScriptEnd)}<style>${cssText}</style>${before.slice(firstScriptEnd)}`;
-        // The page code goes last in <body>.
-        if (!onceIn(after, "</body>")) fail("expected one </body>, in the footer");
-        after = after.replace("</body>", () => `<script>${pageScript}</script></body>`);
+          // The CSS goes right after the first script, which has to be the inlined one in <head>
+          // that sets the theme before anything is painted.
+          const head = parts[0];
+          const headEnd = head.indexOf("</head>");
+          const firstScript = head.indexOf("<script");
+          if (
+            headEnd < 0 ||
+            firstScript < 0 ||
+            firstScript > headEnd ||
+            !head.startsWith("<script>", firstScript)
+          )
+            fail("the first tag in <head> that is a <script> must be an inline one (data-inline)");
+          const firstScriptEnd = head.indexOf("</script>", firstScript) + "</script>".length;
+          parts[0] = `${head.slice(0, firstScriptEnd)}<style>${cssText}</style>${head.slice(firstScriptEnd)}`;
+          // The page code goes last in <body>.
+          if (!onceIn(last, "</body>")) fail(`${where}: expected one </body>, in ${names[last]}`);
+          parts[last] = parts[last].replace(
+            "</body>",
+            () => `<script>${pageScript}</script></body>`,
+          );
+
+          // --- the page's files ---
+          if (!/^<!doctype html>/i.test(parts[0]))
+            fail(`${names[0]} must start with <!doctype html>`);
+          if (page.kind === "listing" && !parts[0].endsWith(options.headerEnd))
+            fail(`${names[0]} must end with ${options.headerEnd}, which fancyindex continues`);
+          if (page.kind === "listing" && !parts[last].startsWith(options.footStart))
+            fail(`${names[last]} must start with ${options.footStart}`);
+          if (!parts[last].endsWith("</html>")) fail(`${names[last]} must end with </html>`);
+          if (!parts[0].slice(0, 1024).includes('<meta charset="utf-8">'))
+            fail(`${names[0]}: <meta charset="utf-8"> must be in the first 1024 bytes`);
+
+          // In <head>: the inline script, then the <style>, then the analytics script, in that
+          // order.
+          const headParts = ["<script>", "<style>", "</style><script defer src=", "</head>"];
+          const positions = headParts.map((part) => parts[0].indexOf(part));
+          const outOfOrder = positions.some(
+            (position, index) => position < 0 || (index > 0 && position <= positions[index - 1]),
+          );
+          if (outOfOrder)
+            fail(
+              `${names[0]}: <head> must hold the inline script, then the <style>, then the ` +
+                "deferred analytics script",
+            );
+          const iconLinks = [...parts[0].matchAll(/<link rel="icon" href="([^"]*)"/g)].map(
+            (match) => match[1],
+          );
+          if (iconLinks.join() !== "/favicon.ico")
+            fail(`${names[0]}: the favicon must stay /favicon.ico, got ${iconLinks}`);
+          if (!options.mark.test(parts[last]))
+            fail(`${names[last]} must contain ${options.mark}, the deploy checks it`);
+          names.forEach((name, index) => outputs.set(name, parts[index]));
+        }
         delete bundle[pageChunk.fileName];
         delete bundle[stylesheetName];
 
-        // --- the two halves ---
-        if (!/^<!doctype html>/i.test(before))
-          fail(`${files.header} must start with <!doctype html>`);
-        if (!before.endsWith(options.headerEnd))
-          fail(`${files.header} must end with ${options.headerEnd}, which fancyindex continues`);
-        if (!after.startsWith(options.footStart))
-          fail(`${files.footer} must start with ${options.footStart}`);
-        if (!after.endsWith("</html>")) fail(`${files.footer} must end with </html>`);
-        if (!before.slice(0, 1024).includes('<meta charset="utf-8">'))
-          fail('<meta charset="utf-8"> must be in the first 1024 bytes');
-
-        // In <head>: the inline script, then the <style>, then the analytics script, in that order.
-        const headParts = ["<script>", "<style>", "</style><script defer src=", "</head>"];
-        const positions = headParts.map((part) => before.indexOf(part));
-        const outOfOrder = positions.some(
-          (position, index) => position < 0 || (index > 0 && position <= positions[index - 1]),
-        );
-        if (outOfOrder)
-          fail(
-            "<head> must hold the inline script, then the <style>, then the deferred analytics script",
-          );
-
-        const pages = { [files.header]: before, [files.footer]: after };
-        for (const [pageName, pageText] of Object.entries(pages))
+        for (const [pageName, pageText] of outputs)
           for (const forbidden of FORBIDDEN)
             if (pageText.includes(forbidden)) fail(`${pageName} still contains ${forbidden}`);
-        if (!options.mark.re.test(pages[options.mark.file] ?? ""))
-          fail(`${options.mark.file} must contain ${options.mark.re}, the deploy checks it`);
 
         // --- references: every file is used, and every file used is in the build ---
         const scriptFiles = Object.values(bundle).filter((output) =>
@@ -236,7 +286,7 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
           `${escapeRegExp(options.base)}((?:[\\w-]+/)*[\\w.-]+)`,
           "g",
         );
-        for (const text of [before, after, ...scriptFiles.map(textOf)])
+        for (const text of [...outputs.values(), ...scriptFiles.map(textOf)])
           for (const match of text.matchAll(referencePattern)) referencedFiles.add(match[1]);
         // the favicon lives at the site's root, not in the build
         referencedFiles.delete("favicon.ico");
@@ -246,14 +296,15 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
         for (const fileName of Object.keys(bundle))
           if (!referencedFiles.has(fileName))
             fail(`${fileName} is in the build but nothing references it`);
-        const iconLinks = [...before.matchAll(/<link rel="icon" href="([^"]*)"/g)].map(
-          (match) => match[1],
-        );
-        if (iconLinks.join() !== "/favicon.ico")
-          fail(`the favicon must stay /favicon.ico, got ${iconLinks}`);
 
-        this.emitFile({ type: "asset", fileName: files.header, source: before });
-        this.emitFile({ type: "asset", fileName: files.footer, source: after });
+        for (const [fileName, source] of outputs)
+          this.emitFile({ type: "asset", fileName, source });
+        const manifest = pagesManifest(pages, { header: files.header, footer: files.footer });
+        this.emitFile({
+          type: "asset",
+          fileName: MANIFEST,
+          source: `${JSON.stringify(manifest, null, 2)}\n`,
+        });
       },
     },
   };

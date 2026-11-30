@@ -3,7 +3,7 @@
 //   _listing.html  the folder listing nginx's fancyindex is wrapped in
 //   index.html     the site's root
 //   <name>.html    a page of its own (a-z, 0-9, -)
-//   _<code>.html   the page for an HTTP status (_404.html, _500.html)
+//   _<code>.html   the page nginx sends for an HTTP status (_404.html, _500.html: STATUS_PAGES)
 // and src/parts/ for the markup a page or the layout includes. Everything here is plain text work on
 // those files; each theme's build decides what to do with the result (minify, inline, cut).
 //
@@ -195,6 +195,69 @@ function mergeHead(
     });
   const lines = rest.split("\n").filter((line) => line.trim());
   return [html, lines.join("\n")];
+}
+
+/** The status pages the vhosts send, by file, with the codes each answers: their error_page lines
+ *  (ARCHITECTURE.md, "Status pages"). A page nginx never sends is a mistake, so a status page
+ *  missing from here fails the build, as does one of these without its page. */
+export const STATUS_PAGES: Readonly<Record<string, readonly number[]>> = {
+  "404.html": [404],
+  "500.html": [500, 502, 503, 504],
+};
+
+/** Throws unless `pages` has exactly the status pages of STATUS_PAGES. */
+export function checkStatusPages(pages: Page[]): void {
+  const have = new Set(pages.flatMap((p) => (p.kind === "status" ? [p.out] : [])));
+  for (const p of pages)
+    if (p.kind === "status" && !STATUS_PAGES[p.out])
+      throw new Error(
+        `${relative(".", p.file)}: no vhost sends ${p.out}; add its error_page line to the ` +
+          "vhosts and to STATUS_PAGES (shared/tooling/pages.ts) first",
+      );
+  for (const out of Object.keys(STATUS_PAGES))
+    if (!have.has(out)) throw new Error(`src/pages/_${out}: missing; the vhosts send ${out}`);
+}
+
+/** The file in dist/ that lists a theme's pages (PagesManifest). */
+export const MANIFEST = "pages.json";
+
+/** dist/pages.json: what a theme's build wrote for its pages, for the deploy (install-theme.sh)
+ *  and for reading. */
+export interface PagesManifest {
+  /** every page file, the deploy checks each is in place and served */
+  files: string[];
+  /** the fancyindex header and footer */
+  listing: { header: string; footer: string };
+  /** the site's root, when the theme has one */
+  index?: string;
+  /** a page of its own, by name (its URL is /<name>/) */
+  pages: Record<string, string>;
+  /** the page nginx sends for each status code */
+  status: Record<string, string>;
+}
+
+/** The manifest for `pages`, whose listing became `listing`. `legacy` are copies under older
+ *  names that a vhost still reads. */
+export function pagesManifest(
+  pages: Page[],
+  listing: PagesManifest["listing"],
+  legacy: string[] = [],
+): PagesManifest {
+  const manifest: PagesManifest = {
+    files: [listing.header, listing.footer],
+    listing,
+    pages: {},
+    status: {},
+  };
+  for (const p of pages) {
+    if (p.kind === "listing") continue;
+    manifest.files.push(p.out);
+    if (p.kind === "index") manifest.index = p.out;
+    else if (p.kind === "page") manifest.pages[p.name] = p.out;
+    else for (const code of STATUS_PAGES[p.out] ?? [p.code]) manifest.status[code] = p.out;
+  }
+  manifest.files.push(...legacy);
+  return manifest;
 }
 
 /** The listing page cut where fancyindex writes: [the header, up to its open <h1>; the footer,

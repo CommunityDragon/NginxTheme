@@ -1,7 +1,11 @@
-// Builds dist/, the contents of raw's /.theme/ folder, from the pages in src/pages/:
-//   nginx-before.html, nginx-after.html  the listing (_listing.html in _layout.html) cut at its
-//                                        marker into the fancyindex header and footer, with the
-//                                        head script, the CSS and the page script inlined
+// Builds dist/, the contents of raw's /.theme/ folder, from the pages in src/pages/, each put into
+// _layout.html with the head script, the CSS and the page script inlined
+// (tooling/vite/nginx-pages.ts):
+//   nginx-before.html, nginx-after.html  the listing (_listing.html) cut at its marker into the
+//                                        fancyindex header and footer
+//   404.html, 500.html                   the status pages (_404.html, _500.html), which the vhost's
+//                                        error_page lines send
+//   pages.json                           what was written, for the deploy (install-theme.sh)
 //   r/search.<hash>.js                   the search dialog, import()ed by the page once it is idle
 //   r/worker.<hash>.js                   its worker (classic, IIFE)
 //   r/<name>.<hash>.<ext>                every file from src/assets/ the HTML or the CSS references
@@ -105,8 +109,8 @@ export default defineConfig({
       base: BASE,
       origin: LIVE_ORIGIN,
       inline: { entry: "page", lazy: "search" },
-      // install-theme.sh checks the live footer for the search chunk it loads
-      mark: { file: "nginx-after.html", re: /r\/search\.[\w-]+\.js/ },
+      // install-theme.sh checks each live page (the listing's footer) for the search chunk it loads
+      mark: /r\/search\.[\w-]+\.js/,
     }),
     // /json/, the thumbnails (/t/) and the theme's own files are passed on, not themed.
     fancyindexDev({ upstream: UPSTREAM, skip: /^\/(json|t|\.theme)\// }),
@@ -142,7 +146,8 @@ export default defineConfig({
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
     rollupOptions: {
-      input: { page: fromHere("src/pages/_listing.html") },
+      // the one HTML entry: every page is put into it once Vite has built it (nginx-pages)
+      input: { page: fromHere("src/pages/_layout.html") },
       output: {
         entryFileNames: HASHED_NAMES.chunk,
         chunkFileNames: HASHED_NAMES.chunk,

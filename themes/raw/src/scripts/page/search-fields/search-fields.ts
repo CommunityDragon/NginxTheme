@@ -11,10 +11,11 @@ import { showScope } from "./show-scope.ts";
 /**
  * Makes the search's context and shows its scope in the search fields.
  *
+ * @param inFolder whether the page is a folder (makeSearchContext)
  * @returns the context, for loadSearchWhenIdle
  */
-export function initSearchFields() {
-  const searchContext = makeSearchContext();
+export function initSearchFields(inFolder = true) {
+  const searchContext = makeSearchContext(inFolder);
   showScope(searchContext);
   return searchContext;
 }

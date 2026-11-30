@@ -1,0 +1,33 @@
+<!--
+  The page nginx sends, at the URL asked for, when nothing is there (the vhost's error_page 404;
+  ARCHITECTURE.md, "Status pages"). scripts/page/status/status.ts names the path and points "Up one
+  folder" at the folder it was in. The search is the hero's, as on every page: a file that moved
+  between patches is found again from here.
+-->
+<head>
+  <title>Not found - RAW - CommunityDragon</title>
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Not found - RAW - CommunityDragon">
+</head>
+<main class="container container--narrow">
+  <section id="search-results" hidden></section>
+  <div class="status-card">
+    <p class="status-card__code">404</p>
+    <h1 class="status-card__title">Nothing here</h1>
+    <p class="status-card__text">
+      This file or folder is not on raw. Files move between patches: search for its name, or go up
+      a folder.
+    </p>
+    <p class="status-card__path" hidden><code></code></p>
+    <div class="status-card__actions">
+      <a id="status-up" class="secondary-button" href="/" hidden>
+        <svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></svg>
+        <span>Up one folder</span>
+      </a>
+      <a class="secondary-button" href="/">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>RAW home</span>
+      </a>
+    </div>
+  </div>
+</main>
