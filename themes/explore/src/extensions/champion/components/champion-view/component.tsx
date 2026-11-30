@@ -7,8 +7,8 @@ import { ViewError } from "../../../../components/view-error";
 import { ViewFrame } from "../../../../components/view-frame";
 import { ViewLoading } from "../../../../components/view-loading";
 import { t, tn } from "../../../../core/i18n";
-import { lgd } from "../../../../lib/game-data";
-import { getLoc, langOf } from "../../../../lib/localized";
+import { lolGameDataUrl } from "../../../../lib/game-data";
+import { getLocalized, langAttributeOf } from "../../../../lib/localized";
 import { heroArt } from "../../state/hero";
 import { usePickScroll } from "../../state/pick-scroll";
 import { watchPortraits } from "../../state/portraits";
@@ -29,7 +29,7 @@ export const ChampionView: FunctionComponent<Props> = ({ patch }) => {
   const [champ, setChamp] = useState<Champion | null>(null);
   // Riot locale the data came from (the UI language's, else default/ = English)
   const [loc, setLoc] = useState("");
-  const lang = loc ? langOf(loc) : undefined;
+  const lang = loc ? langAttributeOf(loc) : undefined;
   const [cerr, setCerr] = useState<unknown>(null);
   const [q, setQ] = useState("");
   const side = useRef<HTMLDivElement>(null);
@@ -39,13 +39,13 @@ export const ChampionView: FunctionComponent<Props> = ({ patch }) => {
   const held = boot.current;
 
   useEffect(() => {
-    getLoc<Summary[]>(`${folder}../champion-summary.json`)
+    getLocalized<Summary[]>(`${folder}../champion-summary.json`)
       .then(([l, at]) => {
         setLoc(at);
         setList(
           l
             .filter((x) => x.id > 0 && !x.alias.includes("_"))
-            .sort((a, b) => a.name.localeCompare(b.name, langOf(at) || window.CD.lang)),
+            .sort((a, b) => a.name.localeCompare(b.name, langAttributeOf(at) || window.CD.lang)),
         );
       })
       .catch(setErr);
@@ -62,7 +62,7 @@ export const ChampionView: FunctionComponent<Props> = ({ patch }) => {
     }
     if (champ?.id === h.champion) return;
     let live = true;
-    getLoc<Champion>(`${folder}${h.champion}.json`)
+    getLocalized<Champion>(`${folder}${h.champion}.json`)
       .then(([c]) => live && setChamp(c))
       .catch((e) => {
         if (!live) return;
@@ -79,7 +79,7 @@ export const ChampionView: FunctionComponent<Props> = ({ patch }) => {
     if (!champ) return heroArt(null);
     const s = champ.skins.find((x) => x.id === h.skin) || champ.skins[0];
     heroArt({
-      src: lgd(patch, s?.splashPath),
+      src: lolGameDataUrl(patch, s?.splashPath),
       h: champ.name,
       p: champ.title,
       lang,

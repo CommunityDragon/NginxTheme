@@ -96,7 +96,7 @@ Don't load on every page what one button needs. Load on the press, and prefetch 
 | `ctx.CD`, `ctx.route`     | the boot script's `window.CD` and the route (`patch`, `prefix`, `view`)    |
 | `ctx.el`                  | the element that triggered it (press, hover, focus)                        |
 | `ctx.t(key, en, vars?)`   | a string in the page's language, with English as the fallback              |
-| `ctx.toast(msg)`          | a short status line                                                        |
+| `ctx.toast(message)`      | a short status line                                                        |
 | `ctx.hooks`               | `on`, `emit` (events), `provide` and `ask` (answers from every provider)   |
 | `ctx.commands`            | `register(id, fn)`, `run(id)`: commands declared in `contributes.commands` |
 | `ctx.settings`            | `get`, `set` and `signal` for the keys in `contributes.settings`           |
@@ -152,7 +152,7 @@ extension activates with `activate: [{ view: "<name>" }]`.
   English.
 - **A lot of text** (bin, cdn, docs) goes in the folder's own `i18n/<tag>.json`, loaded with
   `import.meta.glob`.
-- **In code:** `ctx.t`, or `t`, `tn` and `num` from `src/core/i18n.ts`. Counts always go through
+- **In code:** `ctx.t`, or `t` and `tn` from `src/core/i18n.ts`. Counts always go through
   `tn` (plurals); never build a sentence from pieces.
 
 ## Games

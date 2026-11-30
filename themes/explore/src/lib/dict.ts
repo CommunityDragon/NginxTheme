@@ -1,42 +1,55 @@
 // An extension's own strings (its i18n/<tag>.json), for the extensions with a lot of text.
 
+/** strings by their dotted key */
 export type Dict = Record<string, string>;
-/** t(key, vars, count): `count` picks the plural form when it is not vars.n (e.g. "{n} of {total}") */
-export type Tr = (k: string, v?: Record<string, string | number>, c?: number) => string;
+/** t(key, values, count): `count` picks the plural form when it is not values.n
+ *  (e.g. "{n} of {total}") */
+export type Translate = (
+  key: string,
+  values?: Record<string, string | number>,
+  count?: number,
+) => string;
 
-type Src = { [k: string]: string | Src };
-const flat = (o: Src, p = "", d: Dict = {}): Dict => {
-  for (const k in o) {
-    const v = o[k];
-    if (typeof v === "object") flat(v, `${p}${k}.`, d);
-    else d[p + k] = v;
+type NestedStrings = { [key: string]: string | NestedStrings };
+const flatten = (tree: NestedStrings, prefix = "", target: Dict = {}): Dict => {
+  for (const key in tree) {
+    const value = tree[key];
+    if (typeof value === "object") flatten(value, `${prefix}${key}.`, target);
+    else target[prefix + key] = value;
   }
-  return d;
+  return target;
 };
 
 /** the extension's own strings: English is bundled, other locales load before the first render.
  *  A count string is a plural object ({ "one": "{n} object", "other": "{n} objects" }, with the
- *  Intl.PluralRules categories of each language), picked by `c` or else by `v.n`, then .other,
- *  then English; its numbers are formatted in the UI language. */
-export async function dict(en: Src, lazy: Record<string, () => Promise<unknown>>): Promise<Tr> {
+ *  Intl.PluralRules categories of each language), picked by `count` or else by `values.n`, then
+ *  .other, then English; its numbers are formatted in the UI language. */
+export async function dict(
+  english: NestedStrings,
+  localeLoaders: Record<string, () => Promise<unknown>>,
+): Promise<Translate> {
   const CD = window.CD;
-  const l = lazy[`./i18n/${CD.lang}.json`];
-  const L = flat(l ? ((await l().catch(() => ({}))) as Src) : {});
-  const E = flat(en);
-  const pr = new Intl.PluralRules(CD.lang);
-  return (k, v, c) => {
-    if (v && `${k}.other` in E) {
-      const n = c ?? Number(v.n);
-      const s =
-        L[`${k}.${pr.select(n)}`] ||
-        L[`${k}.other`] ||
-        E[`${k}.${n === 1 ? "one" : "other"}`] ||
-        E[`${k}.other`];
-      const w: Record<string, string | number> = {};
-      for (const x in v) w[x] = typeof v[x] === "number" ? v[x].toLocaleString(CD.lang) : v[x];
-      return CD.format(s, w);
+  const loadLocale = localeLoaders[`./i18n/${CD.lang}.json`];
+  const localStrings = flatten(
+    loadLocale ? ((await loadLocale().catch(() => ({}))) as NestedStrings) : {},
+  );
+  const englishStrings = flatten(english);
+  const pluralRules = new Intl.PluralRules(CD.lang);
+  return (key, values, count) => {
+    if (values && `${key}.other` in englishStrings) {
+      const quantity = count ?? Number(values.n);
+      const template =
+        localStrings[`${key}.${pluralRules.select(quantity)}`] ||
+        localStrings[`${key}.other`] ||
+        englishStrings[`${key}.${quantity === 1 ? "one" : "other"}`] ||
+        englishStrings[`${key}.other`];
+      const formatted: Record<string, string | number> = {};
+      for (const name in values)
+        formatted[name] =
+          typeof values[name] === "number" ? values[name].toLocaleString(CD.lang) : values[name];
+      return CD.format(template, formatted);
     }
-    const s = L[k] || E[k] || k;
-    return v ? CD.format(s, v) : s;
+    const text = localStrings[key] || englishStrings[key] || key;
+    return values ? CD.format(text, values) : text;
   };
 }

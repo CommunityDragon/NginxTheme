@@ -1,7 +1,7 @@
 // manifests.ts's rules for a manifest.ts or game.ts: the fields it may have and what each must be.
 import type { Game } from "../../../../shared/games/types.ts";
 import type { Manifest } from "../../src/core/ext/api";
-import { KEYS, STATE } from "../../src/core/ext/conditions.ts";
+import { CONDITION_KEYS, STATE_FIELDS } from "../../src/core/ext/conditions.ts";
 
 const TOP = new Set([
   "name",
@@ -25,11 +25,11 @@ export function check(where: string, m: Manifest) {
   if (typeof m.description !== "string") bad("description: a string");
   if (!Array.isArray(m.activate)) bad("activate: a list of conditions");
   for (const c of [...m.activate, ...(m.prefetch || [])]) {
-    for (const k of Object.keys(c)) if (!KEYS.has(k)) bad(`unknown condition field ${k}`);
+    for (const k of Object.keys(c)) if (!CONDITION_KEYS.has(k)) bad(`unknown condition field ${k}`);
     const n = ["press", "hover", "focus", "hook"].filter((k) => k in c).length;
     if (n > 1) bad("a condition has one interaction (press, hover, focus, hook)");
     if (c.run && !c.press) bad("run needs press");
-    if (c.hook && STATE.some((k) => k in c)) bad("a hook condition takes no page state");
+    if (c.hook && STATE_FIELDS.some((k) => k in c)) bad("a hook condition takes no page state");
   }
   for (const k of Object.keys(m.contributes || {}))
     if (!CONTRIB.has(k)) bad(`unknown contribution ${k}`);

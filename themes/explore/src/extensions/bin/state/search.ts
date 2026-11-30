@@ -1,4 +1,4 @@
-import { idle } from "../../../lib/idle";
+import { inIdleTime } from "../../../lib/idle";
 import type { Entry } from "./data";
 
 /** search / type filter over a file's objects: matching runs in idle slices, and a newer search
@@ -27,7 +27,7 @@ export function createSearch(all: Entry[]) {
         }
         out.push(e);
       }
-      if (i < all.length) return idle(step);
+      if (i < all.length) return inIdleTime(step);
       done(out, q);
     };
     step(performance.now() + 8);

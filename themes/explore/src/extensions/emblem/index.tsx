@@ -5,8 +5,8 @@ import { render } from "preact";
 import { ViewFrame } from "../../components/view-frame";
 import type { Ctx } from "../../core/ext/api";
 import { t, tn } from "../../core/i18n";
-import { words } from "../../core/view-words";
-import { root } from "../../lib/view-root";
+import { waitForViewWords } from "../../core/view-words";
+import { rootSection } from "../../lib/view-root";
 import { EmblemView } from "./components/emblem-view";
 import "../../styles/game-views.css";
 import "./emblem.css";
@@ -17,8 +17,8 @@ export default async function mount({ route }: Ctx) {
     const m = /(?:^|\/)emblem-(\w+)\.png$/.exec(a.pathname);
     if (m) have.set(m[1].toLowerCase(), a.href);
   }
-  const el = root("emblem");
-  await words();
+  const el = rootSection("emblem");
+  await waitForViewWords();
   render(
     <ViewFrame
       name="emblem"

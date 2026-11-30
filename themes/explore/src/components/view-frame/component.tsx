@@ -4,6 +4,7 @@ import type { ComponentChildren, FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import { t } from "../../core/i18n";
 
+/** ViewFrame's props */
 export interface Props {
   /** the view's id: its cd.vw.<name> key remembers the Files tab */
   name: string;
@@ -17,15 +18,16 @@ export interface Props {
   children: ComponentChildren;
 }
 
+/** the tabs and the view; the Files tab hides the view and shows the listing */
 export const ViewFrame: FunctionComponent<Props> = ({ name, title, sub, tools, children }) => {
-  const k = `cd.vw.${name}`;
-  const [off, setOff] = useState(window.CD.getStored(k) === "files");
-  const pick = (f: boolean) => {
-    setOff(f);
-    window.CD.setStored(k, f ? "files" : null);
+  const storageKey = `cd.vw.${name}`;
+  const [folded, setFolded] = useState(window.CD.getStored(storageKey) === "files");
+  const pickTab = (showFiles: boolean) => {
+    setFolded(showFiles);
+    window.CD.setStored(storageKey, showFiles ? "files" : null);
     // main.css: html.vf shows the listing under the folded view (boot sets it from the same key)
-    document.documentElement.classList.toggle("vf", f);
-    if (f) document.getElementById("filt")?.focus({ preventScroll: true });
+    document.documentElement.classList.toggle("vf", showFiles);
+    if (showFiles) document.getElementById("filt")?.focus({ preventScroll: true });
   };
   return (
     <>
@@ -34,26 +36,26 @@ export const ViewFrame: FunctionComponent<Props> = ({ name, title, sub, tools, c
           <button
             type="button"
             role="tab"
-            aria-selected={!off}
-            class={off ? "" : "on"}
-            onClick={() => pick(false)}
+            aria-selected={!folded}
+            class={folded ? "" : "on"}
+            onClick={() => pickTab(false)}
           >
             {title}
           </button>
           <button
             type="button"
             role="tab"
-            aria-selected={off}
-            class={off ? "on" : ""}
-            onClick={() => pick(true)}
+            aria-selected={folded}
+            class={folded ? "on" : ""}
+            onClick={() => pickTab(true)}
           >
             {t("champion.files")}
           </button>
         </div>
-        {!off && sub && <span class="vsub">{sub}</span>}
-        {!off && tools && <div class="vt">{tools}</div>}
+        {!folded && sub && <span class="vsub">{sub}</span>}
+        {!folded && tools && <div class="vt">{tools}</div>}
       </div>
-      {!off && children}
+      {!folded && children}
     </>
   );
 };

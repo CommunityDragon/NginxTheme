@@ -9,7 +9,7 @@
 // A hero in view slides open with the champion instead, and a second look puts the card right.
 import type { RefObject } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import { scroller, sy } from "../../../core/scroll";
+import { scroller, scrollTop } from "../../../core/scroll";
 import { heroName } from "./hero";
 
 /** returns the tiles' click handler (it takes the picked name). side: the card's column;
@@ -24,7 +24,7 @@ export function usePickScroll(
     const r = side.current?.getBoundingClientRect();
     if (!r || (r.top >= 56 && r.top <= innerHeight / 2)) return;
     scroller().scrollTo({
-      top: sy() + r.top - 72,
+      top: scrollTop() + r.top - 72,
       behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth",
     });
   };
@@ -42,21 +42,21 @@ export function usePickScroll(
       hero.style.transition = "none";
       heroName(name, lang);
       const moved = s.getBoundingClientRect().top - y;
-      if (moved) sc.scrollTo({ top: sy() + moved, behavior: "instant" });
+      if (moved) sc.scrollTo({ top: scrollTop() + moved, behavior: "instant" });
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           hero.style.transition = "";
         }),
       );
     }
-    const goal = sy() + s.getBoundingClientRect().top - 72;
+    const goal = scrollTop() + s.getBoundingClientRect().top - 72;
     // from far down the picker most of the way is skipped and the last screen glides: a glide
     // over thousands of px shows bare page on a phone wherever it has not painted yet
-    if (sy() - goal > 2 * innerHeight)
+    if (scrollTop() - goal > 2 * innerHeight)
       sc.scrollTo({ top: goal + innerHeight, behavior: "instant" });
     bring();
     const over = (e?: Event) => {
-      if (e && Math.abs(sy() - goal) > 2) return;
+      if (e && Math.abs(scrollTop() - goal) > 2) return;
       sc.removeEventListener("scrollend", over);
       se.style.overflowAnchor = "";
     };

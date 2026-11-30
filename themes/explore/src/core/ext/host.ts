@@ -16,10 +16,11 @@
 //        hover  the pointer over it;  focus  focus inside it
 //   5. the key bindings
 //   6. the command a reload was for (failToLoad)
-// An extension the user turned off (CD.disabledExtensions, decided by the boot script) is never loaded.
+// An extension the user turned off (CD.disabledExtensions, decided by the boot script) is never
+// loaded.
 import { chunks, commands, keyBindings, loadFailMessages, triggers } from "virtual:cd-ext";
 import type { Route } from "../route";
-import { lazyDict } from "./lazy-dict";
+import { loadLazyDictionary } from "./lazy-dict";
 import { isInteraction, PREFETCH_ONLY, TriggerKind, triggerOf } from "./trigger-kind";
 
 type Command = (e?: Event, from?: Element | null) => void;
@@ -29,15 +30,17 @@ type Trigger = (typeof triggers)[number];
 export interface Host {
   CD: CDGlobal;
   r: Route;
-  toast(msg: string, ms?: number): void;
+  toast(message: string, ms?: number): void;
   /** registered commands */
   cmds: Record<string, Command>;
   activate(id: string, el?: Element): Promise<boolean>;
   run(command: string, e?: Event): void;
 }
 
-const whenIdle = (f: () => void) =>
-  "requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 300);
+const whenIdle = (task: () => void) =>
+  "requestIdleCallback" in window
+    ? requestIdleCallback(task, { timeout: 3000 })
+    : setTimeout(task, 300);
 
 /** sessionStorage: the command a reload was for (failToLoad), "1" for none; "2" once it ran */
 const RELOADED_FOR = "cd.rl";
@@ -51,7 +54,8 @@ export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
   let waitingRows = triggers.filter(
     ([id, kind]) => isInteraction(kind) && !CD.disabledExtensions[id],
   );
-  // a prefetched extension keeps only its activating rows, an active one only those running a command
+  // a prefetched extension keeps only its activating rows, an active one only those running a
+  // command
   const dropRows = (id: string, prefetched: boolean) => {
     waitingRows = waitingRows.filter(
       ([rowId, kind, , , command]) =>
@@ -64,7 +68,7 @@ export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
   };
   const activate = (id: string, el?: Element) => {
     if (CD.disabledExtensions[id] || !chunks[id]) return Promise.resolve(false);
-    activations[id] ||= Promise.all([chunks[id](), import("./runtime"), lazyDict(CD)])
+    activations[id] ||= Promise.all([chunks[id](), import("./runtime"), loadLazyDictionary(CD)])
       .then(([module, runtime]) => runtime.run(host, id, module, el))
       .then(
         () => {
@@ -137,7 +141,7 @@ export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
     if (triggerOf(kind) === TriggerKind.idle) whenIdle(later);
     else later();
   }
-  lazyDict(CD);
+  loadLazyDictionary(CD);
 
   if (window.CDE?.length) import("./runtime").then((runtime) => runtime.queue(host));
 
@@ -190,18 +194,18 @@ export function start(CD: CDGlobal, r: Route, toast: Host["toast"]): void {
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") onPress(e);
-    // core's own keys come first (main.ts: "/" filters a folder)
+    // core's own keys come first (filter.ts: "/" filters a folder)
     if (e.defaultPrevented || e.altKey) return;
-    const mod = e.ctrlKey || e.metaKey;
+    const hasModifier = e.ctrlKey || e.metaKey;
     // plain keys never fire while typing, in a dialog or in the search palette; mod+ ones always do
     if (
-      !mod &&
+      !hasModifier &&
       (e.target as Element).closest?.(
         "input,textarea,select,[contenteditable],dialog,[role=dialog],#searchRoot",
       )
     )
       return;
-    const pressed = (mod ? "mod+" : "") + e.key.toLowerCase();
+    const pressed = (hasModifier ? "mod+" : "") + e.key.toLowerCase();
     for (const [combo, command] of keyBindings) if (combo === pressed) return run(command, e);
   });
 

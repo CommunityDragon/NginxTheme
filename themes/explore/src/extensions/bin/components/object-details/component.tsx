@@ -1,11 +1,11 @@
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 import { assetsOf, type BinFile, type BinObject, isHash, short } from "../../state/data";
 
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the selected object's key */
   name: string;
   /** the selected object */

@@ -3,9 +3,9 @@
 // drawn so a click can build their children later.
 import type { ComponentChildren } from "preact";
 import { Icon } from "../../../components/icon";
-import type { Tr } from "../../../lib/dict";
+import type { Translate } from "../../../lib/dict";
 import { highlight } from "../../../lib/highlight";
-import { brk } from "../../../lib/markup";
+import { breakAfter } from "../../../lib/markup";
 import { type BinObject, isAsset, isHash } from "./data";
 
 type N = ComponentChildren;
@@ -17,7 +17,7 @@ const AUTO = 300; // lines a body may auto-expand before nested containers stay 
 type Build = { n: number; q: string };
 
 export interface TreeOptions {
-  t: Tr;
+  t: Translate;
   /** the raw URL of an asset path */
   rawOf: (path: string) => string;
   /** the filter's text, trimmed: its first match in each text is marked */
@@ -31,7 +31,7 @@ export function createTree({ t, rawOf, query }: TreeOptions) {
   const hl = (s: string, f?: (x: string) => N) => highlight(s, query(), f);
   // a break chance after each "/" and "_" of a string's text (inside the <mark> too), so a narrow
   // row folds a path between folders rather than inside a name
-  const fold = (s: string) => brk(s, /[/_]/g);
+  const fold = (s: string) => breakAfter(s, /[/_]/g);
   // a string in quotes, the quotes joined to its first and last text as in the markup this replaced:
   // WebKit shapes each text node apart, so a quote in a node of its own kerns differently
   const quoted = (v: string) => {

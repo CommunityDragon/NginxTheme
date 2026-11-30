@@ -16,7 +16,7 @@ import { Fragment, render } from "preact";
 import type { Ctx } from "../../core/ext/api";
 import { t } from "../../core/i18n";
 import { fit } from "../../lib/fit";
-import { kind, type Row, ready, settle } from "../../lib/rows";
+import { kindOf, type Row, readyRows, settle } from "../../lib/rows";
 import { FileBody } from "./components/file-body";
 import { FilePreview } from "./components/file-preview";
 import { FolderBody } from "./components/folder-body";
@@ -45,7 +45,7 @@ export default async function mount(ctx: Ctx) {
   const panelEl = el;
   const base = location.pathname;
   const abs = (h: string) => location.origin + base + h;
-  const all = await ready();
+  const all = await readyRows();
   const hash = selectionHash(all);
   let sel: Row | null = null;
   let tab = "latest";
@@ -69,7 +69,7 @@ export default async function mount(ctx: Ctx) {
   // the loaded preview of a text file (or its .bin's JSON), once it is in; null when it failed
   let loaded: Preview | null | undefined;
   const binJsonOf = (r: Row) =>
-    kind(r.n) === "bin" ? all.find((x) => x.n === `${r.n}.json`) : undefined;
+    kindOf(r.n) === "bin" ? all.find((x) => x.n === `${r.n}.json`) : undefined;
   const link = (url: string) => (
     <LinkBlock url={url} patch={route.patch} version={version} tab={tab} />
   );
@@ -87,7 +87,7 @@ export default async function mount(ctx: Ctx) {
   // one file: [bar, body]
   const file = (r: Row) => {
     const url = abs(r.h);
-    const k = kind(r.n);
+    const k = kindOf(r.n);
     return [
       <PanelBar
         title={t("details.file")}
@@ -119,7 +119,7 @@ export default async function mount(ctx: Ctx) {
   };
   function preview(r: Row) {
     const binJson = binJsonOf(r);
-    if (kind(r.n) !== "text" && !binJson) return;
+    if (kindOf(r.n) !== "text" && !binJson) return;
     const my = ++token;
     const src = binJson || r;
     const done = (v: Preview | null) => {

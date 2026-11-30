@@ -1,12 +1,12 @@
 import type { FunctionComponent } from "preact";
 import { JsonBlock } from "../../../../components/json-block";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 import type { Param, Values } from "../../state/endpoints";
 import { sampleJson } from "../../state/values";
 
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the endpoint shown */
   endpoint: string;
   /** its preview shape: words for cdn-preview--<word> modifiers ("small checkered", "wide", …) */

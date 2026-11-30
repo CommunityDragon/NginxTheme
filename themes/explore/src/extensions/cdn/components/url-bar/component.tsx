@@ -1,11 +1,11 @@
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 import type { Param, Values } from "../../state/endpoints";
 
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the URL's pattern after the host, "{patch}/…" */
   pattern: string;
   /** the values picked */

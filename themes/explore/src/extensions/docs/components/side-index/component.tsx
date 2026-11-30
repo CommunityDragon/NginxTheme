@@ -1,5 +1,5 @@
 import type { FunctionComponent } from "preact";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 import { SECTIONS } from "../../state/contents";
 import type { GameLink } from "../../state/games";
 import { HASHES } from "../../state/links";
@@ -7,7 +7,7 @@ import { SideItem } from "../side-item";
 
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the BIN viewer on a champion's .bin, in the current patch */
   binViewer: string;
   /** the picker's games the user has not turned off */

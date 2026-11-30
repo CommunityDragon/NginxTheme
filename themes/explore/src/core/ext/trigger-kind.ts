@@ -2,7 +2,8 @@
 // (tooling/extensions/manifests.ts), the host reads it (./host.ts); a number, so a row stays small
 // in core, which is on every page.
 
-/** what starts a row: page state (now, idle) or an interaction with its element (press, hover, focus) */
+/** what starts a row: page state (now, idle) or an interaction with its element (press, hover,
+ *  focus) */
 export const TriggerKind = { now: 0, idle: 1, press: 2, hover: 3, focus: 4 } as const;
 
 /** added to a kind: the row only prefetches the extension's chunk */

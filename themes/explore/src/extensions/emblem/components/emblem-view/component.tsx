@@ -4,7 +4,7 @@ import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { Icon } from "../../../../components/icon";
 import { t } from "../../../../core/i18n";
-import { P, plain } from "../../../../lib/game-data";
+import { P, plainListingUrl } from "../../../../lib/game-data";
 import { motion, TIERS } from "../../state/tiers";
 
 export interface Props {
@@ -30,7 +30,7 @@ export const EmblemView: FunctionComponent<Props> = ({ patch, have }) => {
     return (
       <div class="vfail" role="alert">
         <b>{t("emblem.none")}</b>
-        <a class="lnk" href={plain()}>
+        <a class="lnk" href={plainListingUrl()}>
           {t("champion.plain")}
         </a>
       </div>

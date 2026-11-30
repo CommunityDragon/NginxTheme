@@ -7,7 +7,7 @@
 import { render } from "preact";
 import { t } from "../../core/i18n";
 import { readList } from "../../lib/lists";
-import { dec, icon } from "../../lib/rows";
+import { decodeSafely, iconOf } from "../../lib/rows";
 
 // the listing's mask icons (main.css --i-*), inline: not worth a stylesheet for one rule
 const mask = (k: string) => {
@@ -18,7 +18,7 @@ const mask = (k: string) => {
 // the last segment, or with i=2 the one above it
 const seg = (p: string, i = 1) => {
   const a = p.replace(/\/$/, "").split("/");
-  return dec(a[a.length - i] || "");
+  return decodeSafely(a[a.length - i] || "");
 };
 
 function Pins({ l }: { l: string[] }) {
@@ -44,13 +44,13 @@ function Pins({ l }: { l: string[] }) {
         const i = p.lastIndexOf("/") + 1;
         const href = dir ? p : `${p.slice(0, i)}#f=${p.slice(i)}`;
         return (
-          <a class={p === location.pathname ? "si on" : "si"} href={href} title={dec(p)}>
+          <a class={p === location.pathname ? "si on" : "si"} href={href} title={decodeSafely(p)}>
             {dir ? (
               <svg class="i fo" aria-hidden="true">
                 <use href="#i-folder" />
               </svg>
             ) : (
-              <span class="i" style={mask(icon(n))} aria-hidden="true" />
+              <span class="i" style={mask(iconOf(n))} aria-hidden="true" />
             )}
             <span class="t">
               {up ? <span class="fa">{up}</span> : null}

@@ -1,7 +1,7 @@
 // The mock's rune tree: a tab per path, the path's tooltip and its rows of runes, keystones first.
 import type { FunctionComponent } from "preact";
-import { lgd } from "../../../../lib/game-data";
-import { txt } from "../../../../lib/localized";
+import { lolGameDataUrl } from "../../../../lib/game-data";
+import { textFromHtml } from "../../../../lib/localized";
 import { type Perk, type Slot, type Style, TINT } from "../../state/perks";
 
 export interface Props {
@@ -42,7 +42,7 @@ export const RuneTree: FunctionComponent<Props> = ({
           aria-pressed={id === selected}
           onClick={() => onPick(current.id, id)}
         >
-          <img src={lgd(patch, p.iconPath)} alt="" />
+          <img src={lolGameDataUrl(patch, p.iconPath)} alt="" />
         </button>
       )
     );
@@ -61,12 +61,12 @@ export const RuneTree: FunctionComponent<Props> = ({
             title={s.name}
             onClick={() => onPick(s.id)}
           >
-            <img src={lgd(patch, s.iconPath)} alt="" />
+            <img src={lolGameDataUrl(patch, s.iconPath)} alt="" />
             <span>{s.name}</span>
           </button>
         ))}
       </div>
-      <p class="rune-tree__tooltip">{txt(current.tooltip).trim()}</p>
+      <p class="rune-tree__tooltip">{textFromHtml(current.tooltip).trim()}</p>
       {rows.map((r, i) => (
         <div class={`rune-tree__row${i ? "" : " rune-tree__row--keystones"}`}>
           {r.perks.map((id) => rune(id, !i))}

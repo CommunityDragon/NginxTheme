@@ -5,43 +5,48 @@
 // listing is the row's tallest item: a card that is itself the tallest sets the row, and shortening
 // it would shorten the page under the reader, so that one just scrolls with the page as before.
 // Started by the details extension (folder pages) and the side extension (every folder page and
-// view on a wide screen), whichever comes first.
+// view on a wide screen), whichever comes first. fit() sets up, in order:
+//   1. the refit on scroll and resize, and on cd:sel (a selection changes the details card)
+//   2. a ResizeObserver on the layout, the center column and the cards
+//   3. a first refit
 
-const d = document;
+const doc = document;
 let armed = false;
 
+/** keeps the sticky cards above the footer; once per page, later calls do nothing */
 export function fit() {
-  const lay = d.getElementById("layout");
-  const mid = d.getElementById("center");
-  if (armed || !lay || !mid) return;
+  const layout = doc.getElementById("layout");
+  const center = doc.getElementById("center");
+  if (armed || !layout || !center) return;
   armed = true;
-  const wide = matchMedia("(min-width:861px)");
-  const els = [d.getElementById("side"), d.getElementById("details")].filter(
-    (e): e is HTMLElement => !!e,
+  const wideQuery = matchMedia("(min-width:861px)");
+  const cards = [doc.getElementById("side"), doc.getElementById("details")].filter(
+    (card): card is HTMLElement => !!card,
   );
-  const last = new Map<HTMLElement, string>();
-  const run = () => {
-    const pad = parseFloat(getComputedStyle(lay).paddingBottom);
-    const end = lay.getBoundingClientRect().bottom - pad;
+  const lastMax = new Map<HTMLElement, string>();
+  const refit = () => {
+    const padding = parseFloat(getComputedStyle(layout).paddingBottom);
+    const end = layout.getBoundingClientRect().bottom - padding;
     // main.css caps both at 100vh - 92px
     const cap = innerHeight - 92;
-    const nat = (e: HTMLElement) => Math.min(e.scrollHeight, cap);
-    const on = wide.matches && els.every((e) => nat(e) <= mid.offsetHeight + 1);
-    for (const e of els) {
-      const room = Math.floor(end - parseFloat(getComputedStyle(e).top));
+    const naturalHeight = (card: HTMLElement) => Math.min(card.scrollHeight, cap);
+    const canShorten =
+      wideQuery.matches && cards.every((card) => naturalHeight(card) <= center.offsetHeight + 1);
+    for (const card of cards) {
+      const room = Math.floor(end - parseFloat(getComputedStyle(card).top));
       // below 160px it gives up and lets the page take it away
-      const v = on && room < nat(e) ? `${Math.max(room, 160)}px` : "";
-      if (last.get(e) !== v) {
-        last.set(e, v);
-        e.style.maxHeight = v;
+      const maxHeight = canShorten && room < naturalHeight(card) ? `${Math.max(room, 160)}px` : "";
+      if (lastMax.get(card) !== maxHeight) {
+        lastMax.set(card, maxHeight);
+        card.style.maxHeight = maxHeight;
       }
     }
   };
   // core/scroll onScroll(), inlined: lib never imports core
-  addEventListener("scroll", run, { passive: true });
-  addEventListener("resize", run);
-  d.addEventListener("cd:sel", run);
-  const ro = new ResizeObserver(run);
-  for (const e of [lay, mid, ...els]) ro.observe(e);
-  run();
+  addEventListener("scroll", refit, { passive: true });
+  addEventListener("resize", refit);
+  doc.addEventListener("cd:sel", refit);
+  const resizeObserver = new ResizeObserver(refit);
+  for (const box of [layout, center, ...cards]) resizeObserver.observe(box);
+  refit();
 }

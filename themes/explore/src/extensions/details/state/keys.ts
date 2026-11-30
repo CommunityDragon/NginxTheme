@@ -1,4 +1,4 @@
-import { type Row, shown } from "../../../lib/rows";
+import { type Row, shownRows } from "../../../lib/rows";
 
 export interface KeyOptions {
   /** the selected file, if any */
@@ -47,7 +47,7 @@ export function listenKeys({ selected, select, close, open }: KeyOptions) {
               : 0;
     if (!step) return;
     e.preventDefault();
-    const list = shown();
+    const list = shownRows();
     const i = list.indexOf(sel);
     // skip folders: walk in the step's direction until a file
     for (let j = i + step; j >= 0 && j < list.length; j += Math.sign(step))

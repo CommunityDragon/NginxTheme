@@ -83,7 +83,7 @@ The listing CSS styles nginx's own `<table id=list>`:
 | `src/pages/`           | the pages: the layout, the listing, home and the status pages (§1)                                                                                                                   |
 | `src/parts/`           | what the pages include: the SVG sprite, the status pages' cards                                                                                                                      |
 | `src/boot/`            | the inline boot script; `i18n.ts` is the body of each language's dictionary script                                                                                                   |
-| `src/core/`            | core's modules; `route.ts` (views), `i18n.ts` (`t`, `tn`, `num` for extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk; `seo-*.ts` its parts) |
+| `src/core/`            | core's modules; `route.ts` (views), `i18n.ts` (`t` and `tn` for the extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk; `seo-*.ts` its parts) |
 | `src/core/ext/`        | the extension host (`host.ts`, in core, with `lazy-dict.ts`), the runtime chunk (`runtime.ts`: `registry.ts`, `hooks.ts`, `context.ts`), the conditions and the API types            |
 | `src/extensions/<id>/` | one folder per extension ([guide](src/extensions/README.md)); a game is a folder of `../../shared/games/`                                                                            |
 | `src/styles/`          | the core stylesheet and its partials                                                                                                                                                 |

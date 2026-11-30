@@ -1,6 +1,6 @@
 // The phone sheet's behaviour: search and settings hand off to what opens over it, the theme
 // buttons, links that leave, and Tab kept inside.
-import { esc } from "../../../lib/html";
+import { escapeHtml } from "../../../lib/html";
 import type { SheetHistory } from "./sheet-history";
 import { sheetMarkup } from "./sheet-markup";
 import { drawPins } from "./sheet-pins";
@@ -65,7 +65,8 @@ export function phoneSheet({ nav, pj, full, toggle, entry }: SheetDeps): PhoneSh
   });
   const refresh = () => {
     const q = d.getElementById("miniQ")?.innerHTML;
-    (sr.lastElementChild as HTMLElement).innerHTML = q || esc(word("search.label", "Search"));
+    (sr.lastElementChild as HTMLElement).innerHTML =
+      q || escapeHtml(word("search.label", "Search"));
     const js = d.getElementById("jsonA") as HTMLAnchorElement | null;
     const mj = m.querySelector<HTMLAnchorElement>(".phone-menu__json");
     if (js && mj) mj.href = js.href;

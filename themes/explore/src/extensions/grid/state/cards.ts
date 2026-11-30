@@ -1,6 +1,6 @@
 // The card pool: <a class=card> elements with a picture box, a name and a size line, filled in
 // place with whichever rows are in the window (plain DOM: a card is reused, not re-rendered).
-import { icon as iconOf, type Row } from "../../../lib/rows";
+import { iconOf, type Row } from "../../../lib/rows";
 import { nameLabel, type Width } from "./name-label";
 
 export interface CardOptions {

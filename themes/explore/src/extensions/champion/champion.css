@@ -87,11 +87,11 @@
     0 0 0 2px var(--bg),
     0 0 0 4px var(--g);
 }
-/* the name on two lines (smaller for a long word, shy() in lib/view-tile-names.ts): between words,
-   hyphenated in the names' language (.champion-grid[lang]) where the browser can, else at any
-   letter, so no name is cut ("Fiddlesticks" in a phone's 62px tile, a landscape phone's 68px);
-   every tile keeps both lines so the rows line up (full name: the title). No text-wrap:balance:
-   with hyphens:auto in a clamped box it stalls iOS Safari's first paint */
+/* the name on two lines (smaller for a long word, softHyphenate() in lib/view-tile-names.ts):
+   between words, hyphenated in the names' language (.champion-grid[lang]) where the browser can,
+   else at any letter, so no name is cut ("Fiddlesticks" in a phone's 62px tile, a landscape
+   phone's 68px); every tile keeps both lines so the rows line up (full name: the title). No
+   text-wrap:balance: with hyphens:auto in a clamped box it stalls iOS Safari's first paint */
 .champion-grid__tile {
   container-type: inline-size;
 }

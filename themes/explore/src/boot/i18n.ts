@@ -1,12 +1,17 @@
-// Body of /.theme/v5/i18n/<lang>.<hash>.js. The build wraps it as (function(L){ ...this... })(dict).
-// boot.ts document.write()s it as a blocking <script> from <head> for non-English visitors, so it
-// runs before a single byte of <body> is parsed.
+// Body of /.theme/v5/i18n/<lang>.<hash>.js. The build wraps it as
+// (function(L){ ...this... })(dict), so L is the language's dictionary. boot.ts document.write()s
+// it as a blocking <script> from <head> for non-English visitors, so it runs before a single byte
+// of <body> is parsed.
+//
+// It sets up, in order: 1. CD.dictionary and the .xl class; 2. the language's CSS; 3. the --t-*
+// labels for what nginx renders itself; 4. the observer that translates [data-i] / [data-ia]
+// elements as the parser inserts them; 5. the final sweep on DOMContentLoaded.
 //
 // No-flash guarantee: the observer below sees every element the parser inserts. Mutation observer
 // callbacks are microtasks, and a microtask checkpoint always runs before the browser's next
 // rendering opportunity, so English text in [data-i] nodes is swapped before it can be painted.
-// It stops at <h1 id=path> (the start of nginx's listing, which can be huge), CD.enhanceListing() turns it back
-// on for nginx-after.html, and DOMContentLoaded does a final sweep and disconnects.
+// It stops at <h1 id=path> (the start of nginx's listing, which can be huge), CD.enhanceListing()
+// turns it back on for nginx-after.html, and DOMContentLoaded does a final sweep and disconnects.
 export {};
 
 declare const L: Record<string, string>;
@@ -15,13 +20,15 @@ const d = document;
 const h = d.documentElement;
 const CD = window.CD;
 CD.dictionary = L;
-// the menus' descriptions are in the lazy dictionary (CD.lazyDictionaryUrl): hidden until core merges it (core/ext/host.ts)
+// the menus' descriptions are in the lazy dictionary (CD.lazyDictionaryUrl): hidden until core
+// merges it (core/ext/host.ts)
 h.classList.add("xl");
 // this language's rules from src/i18n/lang.css (fonts, tracking, the .xl rule), the build puts them
 // under "~css"; added before <body> is parsed, so the first paint already has them
 if (L["~css"]) d.head.append(Object.assign(d.createElement("style"), { textContent: L["~css"] }));
 
-// labels nginx renders itself (parent row, column heads) are replaced through CSS content: var(--t-*)
+// labels nginx renders itself (parent row, column heads) are replaced through CSS
+// content: var(--t-*)
 const vars: Record<string, string> = {
   up: "list.parent",
   name: "fileExplorer.name",
@@ -30,9 +37,9 @@ const vars: Record<string, string> = {
 };
 for (const k in vars) if (L[vars[k]]) h.style.setProperty(`--t-${k}`, JSON.stringify(L[vars[k]]));
 
-// A string may hold {name} for a child element marked data-p=name (a link inside a sentence), so the
-// sentence is translated whole and the element moves to wherever the language puts it. A missing
-// child (the parser hasn't reached it yet) is left out until walk() sees it arrive.
+// A string may hold {name} for a child element marked data-p=name (a link inside a sentence), so
+// the sentence is translated whole and the element moves to wherever the language puts it. A
+// missing child (the parser hasn't reached it yet) is left out until walk() sees it arrive.
 const fix = (el: Element) => {
   const s = L[el.getAttribute("data-i") as string];
   if (s) {

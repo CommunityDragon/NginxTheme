@@ -6,14 +6,14 @@
 // hash: #team=Ornn.Xayah (apiName without its TFT18_ / DA_18_ prefix)
 import { render } from "preact";
 import type { Ctx } from "../../core/ext/api";
-import { words } from "../../core/view-words";
-import { root } from "../../lib/view-root";
+import { waitForViewWords } from "../../core/view-words";
+import { rootSection } from "../../lib/view-root";
 import { TftplanView } from "./components/tftplan-view";
 import "../../styles/game-views.css";
 import "./tftplan.css";
 
 export default async function mount({ route, toast }: Ctx) {
-  const el = root("tftplan");
-  await words();
+  const el = rootSection("tftplan");
+  await waitForViewWords();
   render(<TftplanView patch={route.patch} toast={toast} />, el);
 }

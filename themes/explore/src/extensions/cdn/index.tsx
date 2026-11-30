@@ -2,9 +2,9 @@
 // parameters from the link itself or the pick strip, preview the result and copy the link.
 // Images load lazily from latest, so browsing the view costs a handful of requests. The endpoints
 // and sample values are in state/endpoints.ts.
-import { copies } from "../../lib/clipboard";
-import { type Dict, dict, type Tr } from "../../lib/dict";
-import { fresh, vx } from "../../lib/render";
+import { connectCopyButtons } from "../../lib/clipboard";
+import { type Dict, dict, type Translate } from "../../lib/dict";
+import { freshRenderer, viewContainer } from "../../lib/render";
 import "../../styles/tool-views.css";
 import type { Ctx } from "../../core/ext/api";
 import { EndpointChips } from "./components/endpoint-chips";
@@ -29,26 +29,26 @@ let mounted = false;
 export default async function mount(ctx: Ctx) {
   if (mounted) return;
   mounted = true;
-  const t: Tr = await dict(en, lazy);
+  const t: Translate = await dict(en, lazy);
   const d = document;
   const V = { ...DEFAULTS };
   let cur = location.hash.slice(1) in ENDPOINTS ? location.hash.slice(1) : "centered";
   const image = (k: string) => imageOf(V, k);
 
-  const side = vx("div");
+  const side = viewContainer("div");
   // below 1240px main.css hides #side, so the same endpoints ride above the builder as a row of
   // chips
-  const eps = vx("nav", "cdn-chips");
+  const eps = viewContainer("nav", "cdn-chips");
   eps.setAttribute("aria-label", t("eps"));
-  const wrap = vx("div", "cdn-builder");
-  const pop = vx("div", "popv glass cdn-picker");
+  const wrap = viewContainer("div", "cdn-builder");
+  const pop = viewContainer("div", "popv glass cdn-picker");
   pop.setAttribute("popover", "");
   pop.id = "cdnpop";
   d.getElementById("side")?.append(side);
   d.getElementById("center")?.append(eps, wrap);
   d.body.append(pop);
-  copies(ctx, wrap);
-  const [toSide, toEps, toWrap, toPop] = [side, eps, wrap, pop].map(fresh);
+  connectCopyButtons(ctx, wrap);
+  const [toSide, toEps, toWrap, toPop] = [side, eps, wrap, pop].map(freshRenderer);
 
   const drawSide = () => {
     toSide(<SideList t={t} current={cur} image={image} />);

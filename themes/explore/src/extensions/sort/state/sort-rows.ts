@@ -1,6 +1,6 @@
 // One sort of the listing: the rows (or vlist's arrays) reordered as nginx orders them, the heads'
 // links flipped, the query written into the URL
-import { bytes, dec, order, ts } from "../../../lib/rows";
+import { bytesOf, decodeSafely, orderRows, timestamp } from "../../../lib/rows";
 
 type VL = HTMLElement & {
   cd?: { href: string[]; name: string[]; size: string[]; date: string[] };
@@ -32,14 +32,14 @@ export function sortRows(
   const add = (href: string, s: string, dt: string) => {
     const path = href.split("?")[0];
     const dir = path.endsWith("/");
-    const n = dec(path).replace(/\/$/, "");
+    const n = decodeSafely(path).replace(/\/$/, "");
     const x = ex?.get(n);
     es.push({
       i: es.length,
       n,
       dir,
-      s: x && x[0] >= 0 ? x[0] : dir ? -1 : bytes(s),
-      m: x?.[1] || ts(dt),
+      s: x && x[0] >= 0 ? x[0] : dir ? -1 : bytesOf(s),
+      m: x?.[1] || timestamp(dt),
     });
   };
   if (vl) for (let i = 0; i < vl.href.length; i++) add(vl.href[i], vl.size[i], vl.date[i]);
@@ -87,7 +87,7 @@ export function sortRows(
     if (up) up.setAttribute("href", `../${q}`);
   }
   // the shared row model (details, grid) in the same order, with the same links
-  order(perm, fold);
+  orderRows(perm, fold);
 
   // heads: the active one marked; its label and arrow both flip the order, the others sort ascending
   // on the label and descending on the arrow (nginx's own links)

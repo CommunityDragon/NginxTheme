@@ -1,11 +1,11 @@
 import type { FunctionComponent } from "preact";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 import { OPTIONS, type Param, type Values } from "../../state/endpoints";
 import { optionImage, optionLabel, optionsOf } from "../../state/values";
 
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the parameter the popover changes */
   param: Param;
   /** the values picked */

@@ -1,6 +1,6 @@
 // The phone sheet's markup: search, games, pins, projects, community links, this page, settings
 // and the theme, with Support us at the bottom, from the desktop menus' links.
-import { esc } from "../../../lib/html";
+import { escapeHtml } from "../../../lib/html";
 import { icon, word } from "./words";
 
 export interface SheetMarkup {
@@ -17,7 +17,7 @@ const kids = (id: string) =>
 
 const section = (title: string, cls: string, els: Node[]) => {
   const x = document.createElement("section");
-  x.innerHTML = `<h3>${esc(title)}</h3><div class="${cls}"></div>`;
+  x.innerHTML = `<h3>${escapeHtml(title)}</h3><div class="${cls}"></div>`;
   (x.lastChild as HTMLElement).append(...els);
   return x;
 };
@@ -58,13 +58,13 @@ export function sheetMarkup(nav: HTMLElement): SheetMarkup {
   const js = d.getElementById("jsonA") as HTMLAnchorElement | null;
   if (cp && js && CD?.pageType !== "home") {
     const pg = d.createElement("div");
-    pg.innerHTML = `<button type=button class=phone-menu__copy>${icon("link")}<span>${esc(word("list.copy", "Copy URL"))}</span></button><a class=phone-menu__json href="${esc(js.href)}">${icon("braces")}<span>${esc(word("list.openJson", "Open as JSON"))}</span></a>`;
+    pg.innerHTML = `<button type=button class=phone-menu__copy>${icon("link")}<span>${escapeHtml(word("list.copy", "Copy URL"))}</span></button><a class=phone-menu__json href="${escapeHtml(js.href)}">${icon("braces")}<span>${escapeHtml(word("list.openJson", "Open as JSON"))}</span></a>`;
     (pg.firstChild as HTMLElement).onclick = () => cp.click();
     box.append(section(word("navbar.thisPage", "This page"), "phone-menu__page", [...pg.children]));
   }
   const ft = d.createElement("div");
   ft.className = "phone-menu__footer";
-  ft.innerHTML = `<button type=button class=phone-menu__settings aria-haspopup=dialog>${icon("gear")}<span data-i=settings.title>Settings</span></button><div class=phone-menu__theme role=group aria-label="${esc(word("settings.theme", "Theme"))}"><button type=button data-t=l>${icon("sun")}<span>${esc(word("theme.light", "Light"))}</span></button><button type=button data-t=d>${icon("moon")}<span>${esc(word("theme.dark", "Dark"))}</span></button></div><a class=support href="${esc(pat.href)}" target=_blank rel=noopener>${icon("heart")}<span data-i=navbar.supportUs>Support us</span></a>`;
+  ft.innerHTML = `<button type=button class=phone-menu__settings aria-haspopup=dialog>${icon("gear")}<span data-i=settings.title>Settings</span></button><div class=phone-menu__theme role=group aria-label="${escapeHtml(word("settings.theme", "Theme"))}"><button type=button data-t=l>${icon("sun")}<span>${escapeHtml(word("theme.light", "Light"))}</span></button><button type=button data-t=d>${icon("moon")}<span>${escapeHtml(word("theme.dark", "Dark"))}</span></button></div><a class=support href="${escapeHtml(pat.href)}" target=_blank rel=noopener>${icon("heart")}<span data-i=navbar.supportUs>Support us</span></a>`;
   box.append(ft);
   m.append(box);
   (nav.closest("#no") || nav).after(m);

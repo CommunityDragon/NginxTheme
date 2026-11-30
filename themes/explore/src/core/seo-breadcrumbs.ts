@@ -1,26 +1,27 @@
 // seo.ts: the BreadcrumbList, one entry per path segment (the raw, still-encoded ones for URLs)
-import { ORIGIN, SITE } from "./seo-tables";
+import { ORIGIN, SITE_NAME } from "./seo-tables";
 
-/** `seg`: the decoded segments (CD.segments); `name`: the game's English name, for the first one */
-export function breadcrumbs(head: HTMLHeadElement, seg: string[], name: string) {
+/** adds the page's BreadcrumbList to <head>. `segments`: the decoded segments (CD.segments);
+ *  `gameName`: the game's English name, for the first one */
+export function breadcrumbs(head: HTMLHeadElement, segments: string[], gameName: string) {
   const raw = location.pathname.split("/").filter(Boolean);
   if (!raw.length) return;
-  const items = [{ name: SITE, item: `${ORIGIN}/` }];
-  let p = "/";
-  raw.forEach((s, i) => {
-    p += `${s}/`;
-    items.push({ name: i ? seg[i] : name || seg[i], item: ORIGIN + p });
+  const items = [{ name: SITE_NAME, item: `${ORIGIN}/` }];
+  let path = "/";
+  raw.forEach((segment, i) => {
+    path += `${segment}/`;
+    items.push({ name: i ? segments[i] : gameName || segments[i], item: ORIGIN + path });
   });
-  const ld = document.createElement("script");
-  ld.type = "application/ld+json";
-  ld.text = JSON.stringify({
+  const jsonLd = document.createElement("script");
+  jsonLd.type = "application/ld+json";
+  jsonLd.text = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: items.map((x, i) => ({
+    itemListElement: items.map((entry, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      ...x,
+      ...entry,
     })),
   });
-  head.appendChild(ld);
+  head.appendChild(jsonLd);
 }

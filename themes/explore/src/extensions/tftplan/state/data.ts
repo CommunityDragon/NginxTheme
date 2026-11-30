@@ -3,7 +3,7 @@
 // A numbered patch never changes; latest / pbe are checked with a HEAD request.
 import { idbGet, idbSet } from "../../../core/store";
 import { P } from "../../../lib/game-data";
-import { HttpErr } from "../../../lib/localized";
+import { HttpError } from "../../../lib/localized";
 import type { Msg, TD } from "../../../workers/tftplan/protocol";
 
 const SIX_H = 6 * 36e5;
@@ -26,12 +26,12 @@ const viaWorker = (u: string) =>
     w.onmessage = (e: MessageEvent<Msg>) => {
       w.terminate();
       const m = e.data;
-      if ("err" in m) rej(new HttpErr(u, m.err));
+      if ("err" in m) rej(new HttpError(u, m.err));
       else res({ lm: m.lm, at: Date.now(), d: m.d });
     };
     w.onerror = () => {
       w.terminate();
-      rej(new HttpErr(u, 0));
+      rej(new HttpError(u, 0));
     };
     w.postMessage(u);
   });

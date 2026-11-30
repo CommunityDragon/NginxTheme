@@ -4,7 +4,7 @@ import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import { Icon } from "../../../../components/icon";
 import { t } from "../../../../core/i18n";
-import { GD, lgd, P } from "../../../../lib/game-data";
+import { GD, lolGameDataUrl, P } from "../../../../lib/game-data";
 import { capitalize, roleNames } from "../../state/roles";
 import { folder } from "../../state/route";
 import type { Champion } from "../../state/types";
@@ -45,7 +45,7 @@ export const ChampionCard: FunctionComponent<Props> = ({ patch, champion: c, ski
   return (
     <div class="champion-card champ">
       <div class="champion-card__header">
-        <img src={lgd(patch, c.squarePortraitPath)} alt="" />
+        <img src={lolGameDataUrl(patch, c.squarePortraitPath)} alt="" />
         <div>
           <div class="champion-card__name nm" lang={lang}>
             {c.name}
