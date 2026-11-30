@@ -100,7 +100,9 @@ export async function check() {
     }
 
   // ---- source: inline English, unknown and unused keys (main dictionary only)
-  const { drift, unknown, unused } = scanSource(root, walk(SRC), gs, enMain, ids, cmds);
+  // the game tables (shared/games/<id>/) name their keys too: the landing's groups and captions
+  const files = [...walk(SRC), ...gs.flatMap((g) => walk(g.dir))];
+  const { drift, unknown, unused } = scanSource(root, files, gs, enMain, ids, cmds);
   for (const { name, dir, en } of dicts.slice(1)) unused.push(...unusedInExtension(name, dir, en));
   out.source = { drift, unknown: [...unknown].sort(), unused };
   return out;
