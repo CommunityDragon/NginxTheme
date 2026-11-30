@@ -8,17 +8,17 @@ export const ID_SPAN = 4194304;
 /** the K smallest keys seen so far, sorted */
 export class Top {
   keys: Float64Array;
-  kn = 0;
-  K: number;
+  count = 0;
+  limit: number;
   constructor(limit: number) {
-    this.K = limit;
+    this.limit = limit;
     this.keys = new Float64Array(limit + 1);
   }
   /** Insert `key` if it is among the smallest K so far. */
   put(key: number): void {
     const keys = this.keys;
-    const limit = this.K;
-    const count = this.kn;
+    const limit = this.limit;
+    const count = this.count;
     if (count === limit && key >= keys[limit - 1]) return;
     let low = 0;
     let high = count;
@@ -29,10 +29,10 @@ export class Top {
     }
     keys.copyWithin(low + 1, low, count);
     keys[low] = key;
-    if (count < limit) this.kn = count + 1;
+    if (count < limit) this.count = count + 1;
   }
   /** The K-th smallest key, the bar a new key must beat; Infinity until K are in. */
-  kth(): number {
-    return this.kn === this.K ? this.keys[this.K - 1] : Number.POSITIVE_INFINITY;
+  kthKey(): number {
+    return this.count === this.limit ? this.keys[this.limit - 1] : Number.POSITIVE_INFINITY;
   }
 }

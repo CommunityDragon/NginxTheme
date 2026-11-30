@@ -27,8 +27,8 @@ export function andColumns(signature: U32Array, groupBase: number, columns: numb
 /**
  * Signature test of blocks [firstBlock, endBlock), 32 at a time: fills passedBlocks with the
  * blocks that may hold a hit and passedBounds with a lower bound on their best key, and returns
- * their count. A bound is 21 bits: (min(tier, 127) * 8192 + bmin) * 2 + (1 when no ranked term
- * can match a name in the block), where bmin = depth * 256 + name length. Per-term rows
+ * their count. A bound is 21 bits: (min(tier, 127) * 8192 + blockMin) * 2 + (1 when no ranked
+ * term can match a name in the block), where blockMin = depth * 256 + name length. Per-term rows
  * (anyDirMatch, allDirMatch, headBlocks) are `rowWords` words of block bits each.
  */
 export function testSignatures(
@@ -42,8 +42,8 @@ export function testSignatures(
   allDirMatch: U32Array,
   headBlocks: U32Array | null,
   rowWords: number,
-  bmin: U16Array,
-  bmin2: U16Array,
+  blockMin: U16Array,
+  blockDeepMin: U16Array,
   nameMasks: U32Array,
   passedBlocks: U32Array,
   passedBounds: U32Array,
@@ -65,7 +65,7 @@ export function testSignatures(
     let allViaDirs = -1;
     for (let i = 0; i < termCount && live; i++) {
       const term = terms[i];
-      let nameMatch = term.nm ? andColumns(signature, groupBase, term.g) : 0;
+      let nameMatch = term.canMatchName ? andColumns(signature, groupBase, term.gramColumns) : 0;
       if (nameMatch && headBlocks && term.head) nameMatch &= headBlocks[i * rowWords + group];
       nameBits[i] = nameMatch;
       live &= nameMatch | anyDirMatch[i * rowWords + group];
@@ -76,17 +76,22 @@ export function testSignatures(
       const term = terms[i];
       if (!term.rank || !nameBits[i]) continue;
       // and the exact (start, first char) bigram, which is just the first char's class
-      const firstCharBits = term.st.length
+      const firstCharBits = term.startColumns.length
         ? signature[groupBase + CHAR_CLASS[term.tail.charCodeAt(0) & 255]]
         : -1;
-      startBits[i] = firstCharBits && andColumns(signature, groupBase, term.st) & firstCharBits;
+      startBits[i] =
+        firstCharBits && andColumns(signature, groupBase, term.startColumns) & firstCharBits;
       deepStartBits[i] =
-        firstCharBits && andColumns(signature, groupBase + START_HALF, term.st) & firstCharBits;
-      stemBits[i] = startBits[i] | deepStartBits[i] && andColumns(signature, groupBase, term.sm);
+        firstCharBits &&
+        andColumns(signature, groupBase + START_HALF, term.startColumns) & firstCharBits;
+      stemBits[i] =
+        startBits[i] | deepStartBits[i] && andColumns(signature, groupBase, term.stemColumns);
       let wordStartBits = 0;
-      const grams = term.wd;
-      if (!grams || term.head) wordStartBits = -1;
-      else for (let k = 0; k < grams.length; k++) wordStartBits |= signature[groupBase + grams[k]];
+      const wordColumns = term.wordColumns;
+      if (!wordColumns || term.head) wordStartBits = -1;
+      else
+        for (let k = 0; k < wordColumns.length; k++)
+          wordStartBits |= signature[groupBase + wordColumns[k]];
       wordBits[i] = wordStartBits;
     }
     while (live) {
@@ -116,8 +121,8 @@ export function testSignatures(
       // bit 31: no name match is needed, every file matches every term through its folders
       nameMasks[block] = nameMask | (allViaDirs & blockBit && !nameMask ? 0x80000000 : 0);
       // + 1 bit: no ranked term can match a name here, so every hit has match position 63
-      let bound = Math.min(tierBound, 127) * 8192 + bmin[block];
-      const deepMin = bmin2[block];
+      let bound = Math.min(tierBound, 127) * 8192 + blockMin[block];
+      const deepMin = blockDeepMin[block];
       // the deeper names' bound counts only if there are any (0xffff = none)
       if (deepMin !== 0xffff)
         bound = Math.min(bound, Math.min(deepTierBound, 127) * 8192 + deepMin);

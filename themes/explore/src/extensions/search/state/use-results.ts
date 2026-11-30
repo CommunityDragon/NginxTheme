@@ -33,8 +33,8 @@ export function useResults(
 
   useEffect(() => {
     const f = (msg: FromWorker) => {
-      if (msg.t === "st") {
-        if (msg.st.patch === o.patch) setSt(msg.st);
+      if (msg.type === "status") {
+        if (msg.status.patch === o.patch) setSt(msg.status);
         return;
       }
       if (msg.id !== qid.current) return;
@@ -63,7 +63,7 @@ export function useResults(
     sent.current = { q: eq, sc, limit };
     session.q = q;
     if (prefix) session.scope = scope;
-    send({ t: "q", id, q: eq, scope: sc, limit });
+    send({ type: "query", id, text: eq, scope: sc, limit });
     if (!eq.trim()) setRes(null);
   }, [q, eq, sc, limit, o.patch]);
 

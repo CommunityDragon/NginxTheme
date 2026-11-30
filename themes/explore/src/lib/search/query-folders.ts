@@ -18,20 +18,20 @@ export function folderHits(
   top: Top,
 ): number {
   const termCount = terms.length;
-  const { segBits: segmentTerms, segTier: segmentTiers, segPos: segmentPositions } = segmentMatches;
-  const dirSeg = index.dirSeg;
-  const segOff = index.segOff;
-  const segmentText = index.segStr;
-  const own = index.own;
+  const { segmentTerms, segmentTiers, segmentPositions } = segmentMatches;
+  const dirSegment = index.dirSegment;
+  const segmentOffsets = index.segmentOffsets;
+  const segmentText = index.segmentText;
+  const own = index.ownMatches;
   let dirs = 0;
   if (!globs.length && !terms.some((term) => term.head && term.rank)) {
     folderKeys(
       hitDirs,
-      dirSeg,
+      dirSegment,
       segmentTerms,
       segmentTiers,
       segmentPositions,
-      segOff,
+      segmentOffsets,
       index.dirDepth,
       rankAll,
       termCount,
@@ -40,7 +40,7 @@ export function folderHits(
     dirs = hitDirs.length;
   } else if (!globs.length)
     for (const dir of hitDirs) {
-      const segment = dirSeg[dir];
+      const segment = dirSegment[dir];
       const nameTerms = segmentTerms[segment] & rankAll;
       let tier = 0;
       let position = 63; // no ranked name match yet
@@ -52,7 +52,7 @@ export function folderHits(
           if (position === 63) position = segmentPositions[segment * termCount + i];
         } else if (term.head && own[dir] & hitRank & (1 << i)) {
           // the dir's own name is the tail (prefix match) or ends the head (suffix match)
-          const segmentLength = segOff[segment + 1] - 1 - segOff[segment];
+          const segmentLength = segmentOffsets[segment + 1] - 1 - segmentOffsets[segment];
           const ownName =
             term.tail || term.head.slice(term.head.lastIndexOf("/", term.head.length - 2) + 1, -1);
           const at = term.tail ? 0 : segmentLength - ownName.length;
@@ -61,14 +61,14 @@ export function folderHits(
               ? 0
               : term.tail
                 ? 1
-                : isWordBoundary(segmentText.charCodeAt(segOff[segment] + at - 1))
+                : isWordBoundary(segmentText.charCodeAt(segmentOffsets[segment] + at - 1))
                   ? 2
                   : 3;
           if (position === 63) position = Math.min(at, 62);
         } else tier += 4;
       }
       dirs++;
-      const nameLength = Math.min(segOff[segment + 1] - 1 - segOff[segment], 255);
+      const nameLength = Math.min(segmentOffsets[segment + 1] - 1 - segmentOffsets[segment], 255);
       // the file key layout (see scan() in ./query-scan.ts) with the folder bit set
       top.put(
         ((((tier * 32 + Math.min(index.dirDepth[dir], 31)) * 256 + nameLength) * 64 + position) *

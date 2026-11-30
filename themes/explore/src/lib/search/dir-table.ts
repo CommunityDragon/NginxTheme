@@ -11,8 +11,8 @@ export function sameDir(
   start: number,
   end: number,
 ): boolean {
-  const dirBytes = index.dirB;
-  const offset = index.dirOff[dir] - start;
+  const dirBytes = index.dirBytes;
+  const offset = index.dirOffsets[dir] - start;
   for (let i = end - 1; i >= start; i--) {
     let byte = bytes[i];
     if (byte > 64 && byte < 91) byte |= 32;
@@ -31,92 +31,94 @@ export function addDir(index: Index, bytes: Uint8Array, start: number, end: numb
     hash = Math.imul(hash ^ byte, 16777619);
   }
   for (
-    let candidate = index.hash.get(hash) ?? -1;
+    let candidate = index.dirByHash.get(hash) ?? -1;
     candidate >= 0;
-    candidate = index.chain[candidate]
+    candidate = index.hashChain[candidate]
   )
     if (
-      index.dirOff[candidate + 1] - 1 - index.dirOff[candidate] === end - start &&
+      index.dirOffsets[candidate + 1] - 1 - index.dirOffsets[candidate] === end - start &&
       sameDir(index, candidate, bytes, start, end)
     )
       return candidate;
   let slash = end - 2;
   while (slash >= start && bytes[slash] !== 47) slash--;
   const parent = slash < start ? 0 : addDir(index, bytes, start, slash + 1);
-  const dir = index.nd++;
+  const dir = index.dirCount++;
   const capacity = dir + 2;
-  if (index.dirOff.length < capacity) {
-    index.dirOff = grow32(index.dirOff, capacity);
-    index.dirPar = grow32(index.dirPar, capacity);
+  if (index.dirOffsets.length < capacity) {
+    index.dirOffsets = grow32(index.dirOffsets, capacity);
+    index.dirParent = grow32(index.dirParent, capacity);
     index.dirFirst = grow32(index.dirFirst, capacity);
     index.dirEnd = grow32(index.dirEnd, capacity);
-    index.dirOwn0 = grow32(index.dirOwn0, capacity);
-    index.dirOwn1 = grow32(index.dirOwn1, capacity);
-    index.dirSeg = grow32(index.dirSeg, capacity);
-    const depths = new Uint8Array(index.dirOff.length);
+    index.dirOwnFirst = grow32(index.dirOwnFirst, capacity);
+    index.dirOwnEnd = grow32(index.dirOwnEnd, capacity);
+    index.dirSegment = grow32(index.dirSegment, capacity);
+    const depths = new Uint8Array(index.dirOffsets.length);
     depths.set(index.dirDepth);
     index.dirDepth = depths;
-    const chain = new Int32Array(index.dirOff.length);
-    chain.set(index.chain);
-    index.chain = chain;
+    const chain = new Int32Array(index.dirOffsets.length);
+    chain.set(index.hashChain);
+    index.hashChain = chain;
   }
   const pathLength = end - start;
-  index.dirB = grow8(index.dirB, index.dirLen + pathLength + 1);
-  index.dirBO = grow8(index.dirBO, index.dirB.length);
-  let writeAt = index.dirLen;
+  index.dirBytes = grow8(index.dirBytes, index.dirBytesLength + pathLength + 1);
+  index.originalDirBytes = grow8(index.originalDirBytes, index.dirBytes.length);
+  let writeAt = index.dirBytesLength;
   for (let i = start; i < end; i++) {
     let byte = bytes[i];
-    index.dirBO[writeAt] = byte;
+    index.originalDirBytes[writeAt] = byte;
     if (byte > 64 && byte < 91) {
       byte |= 32;
-      index.dirUp = true;
+      index.dirsHaveUpper = true;
     }
-    index.dirB[writeAt++] = byte;
+    index.dirBytes[writeAt++] = byte;
   }
-  index.dirB[writeAt] = index.dirBO[writeAt] = 10;
-  index.dirLen = writeAt + 1;
-  index.dirOff[dir + 1] = index.dirLen;
-  index.dirPar[dir] = parent;
+  index.dirBytes[writeAt] = index.originalDirBytes[writeAt] = 10;
+  index.dirBytesLength = writeAt + 1;
+  index.dirOffsets[dir + 1] = index.dirBytesLength;
+  index.dirParent[dir] = parent;
   index.dirDepth[dir] = index.dirDepth[parent] + 1;
   const segment = decodeBytes(
-    index.dirB.subarray(index.dirOff[dir] + slash + 1 - start, writeAt - 1),
+    index.dirBytes.subarray(index.dirOffsets[dir] + slash + 1 - start, writeAt - 1),
   );
-  let segmentId = index.segMap.get(segment);
+  let segmentId = index.segmentIds.get(segment);
   if (segmentId === undefined) {
-    segmentId = index.ns++;
-    index.segMap.set(segment, segmentId);
-    index.segParts.push(segment);
-    index.segOff = grow32(index.segOff, segmentId + 2);
-    index.segOff[segmentId + 1] = index.segOff[segmentId] + segment.length + 1;
+    segmentId = index.segmentCount++;
+    index.segmentIds.set(segment, segmentId);
+    index.newSegments.push(segment);
+    index.segmentOffsets = grow32(index.segmentOffsets, segmentId + 2);
+    index.segmentOffsets[segmentId + 1] = index.segmentOffsets[segmentId] + segment.length + 1;
   }
-  index.dirSeg[dir] = segmentId;
-  index.chain[dir] = index.hash.get(hash) ?? -1;
-  index.hash.set(hash, dir);
+  index.dirSegment[dir] = segmentId;
+  index.hashChain[dir] = index.dirByHash.get(hash) ?? -1;
+  index.dirByHash.set(hash, dir);
   return dir;
 }
 
-/** dirStr + subtree ends, refreshed lazily while streaming. */
+/** dirPaths + subtree ends, refreshed lazily while streaming. */
 export function syncDirs(index: Index): void {
-  if (index.dirN === index.nd) return;
-  const dirCount = index.nd;
+  if (index.syncedDirCount === index.dirCount) return;
+  const dirCount = index.dirCount;
   if (!index.done) {
-    index.dirStr = decodeBytes(index.dirB.subarray(0, index.dirLen));
-    index.dirStrO = index.dirUp ? decodeBytes(index.dirBO.subarray(0, index.dirLen)) : null;
-    if (index.segParts.length) index.segStr += `${index.segParts.join("\n")}\n`;
-    index.segParts = [];
+    index.dirPaths = decodeBytes(index.dirBytes.subarray(0, index.dirBytesLength));
+    index.originalDirPaths = index.dirsHaveUpper
+      ? decodeBytes(index.originalDirBytes.subarray(0, index.dirBytesLength))
+      : null;
+    if (index.newSegments.length) index.segmentText += `${index.newSegments.join("\n")}\n`;
+    index.newSegments = [];
   }
   const subtreeEnd = new Uint32Array(dirCount);
   for (let dir = 0; dir < dirCount; dir++) subtreeEnd[dir] = dir + 1;
   for (let dir = dirCount - 1; dir > 0; dir--)
-    if (subtreeEnd[dir] > subtreeEnd[index.dirPar[dir]])
-      subtreeEnd[index.dirPar[dir]] = subtreeEnd[dir];
-  index.subEnd = subtreeEnd;
-  index.dm = new Uint32Array(dirCount);
-  index.dc = new Uint32Array(dirCount);
-  index.own = new Uint32Array(dirCount);
+    if (subtreeEnd[dir] > subtreeEnd[index.dirParent[dir]])
+      subtreeEnd[index.dirParent[dir]] = subtreeEnd[dir];
+  index.subtreeEndDir = subtreeEnd;
+  index.dirMatches = new Uint32Array(dirCount);
+  index.headDirMatches = new Uint32Array(dirCount);
+  index.ownMatches = new Uint32Array(dirCount);
   // dirs by segment, so a query touches only the dirs whose names match
-  const segmentCount = index.ns;
-  const dirSegment = index.dirSeg;
+  const segmentCount = index.segmentCount;
+  const dirSegment = index.dirSegment;
   const segmentStart = new Uint32Array(segmentCount + 1);
   for (let dir = 0; dir < dirCount; dir++) segmentStart[dirSegment[dir] + 1]++;
   for (let segment = 0; segment < segmentCount; segment++)
@@ -124,23 +126,23 @@ export function syncDirs(index: Index): void {
   const fillAt = segmentStart.slice(0, segmentCount);
   const dirsBySegment = new Uint32Array(dirCount);
   for (let dir = 0; dir < dirCount; dir++) dirsBySegment[fillAt[dirSegment[dir]]++] = dir;
-  index.segDir0 = segmentStart;
-  index.segDirs = dirsBySegment;
-  index.dirN = dirCount;
+  index.segmentDirStart = segmentStart;
+  index.dirsBySegment = dirsBySegment;
+  index.syncedDirCount = dirCount;
 }
 
 /** Dir id of a folder path like "game/assets/" ("" = root), or -1. */
 export function findDir(index: Index, path: string): number {
   syncDirs(index);
   if (!path) return 0;
-  const at = index.dirStr.indexOf(`\n${encode(path)}\n`);
+  const at = index.dirPaths.indexOf(`\n${encode(path)}\n`);
   if (at < 0) return -1;
   // dirs are "\n"-separated, so the match start is the end of the previous dir
   let low = 0;
-  let high = index.nd;
+  let high = index.dirCount;
   while (low < high) {
     const mid = (low + high) >> 1;
-    if (index.dirOff[mid] <= at + 1) low = mid + 1;
+    if (index.dirOffsets[mid] <= at + 1) low = mid + 1;
     else high = mid;
   }
   return low - 1;
@@ -150,13 +152,17 @@ export function findDir(index: Index, path: string): number {
  *  sorted by path and the newest file already sorts past everything under `path`. */
 export function passed(index: Index, path: string): boolean {
   if (index.done) return true;
-  if (!index.sorted || !index.n) return false;
+  if (!index.sorted || !index.fileCount) return false;
   syncDirs(index);
-  const current = index.cur;
-  const currentDir = index.dirStr.slice(index.dirOff[current], index.dirOff[current + 1] - 1);
+  const current = index.currentDir;
+  const currentDir = index.dirPaths.slice(
+    index.dirOffsets[current],
+    index.dirOffsets[current + 1] - 1,
+  );
   // in a sorted list the newest file's dir only steps back to one of its own parents
-  if (currentDir < index.passD && !index.passD.startsWith(currentDir)) index.passOk = false;
-  index.passD = currentDir;
+  if (currentDir < index.lastSeenDir && !index.lastSeenDir.startsWith(currentDir))
+    index.pathOrderHolds = false;
+  index.lastSeenDir = currentDir;
   const target = encode(path);
-  return index.passOk && currentDir > target && !currentDir.startsWith(target);
+  return index.pathOrderHolds && currentDir > target && !currentDir.startsWith(target);
 }

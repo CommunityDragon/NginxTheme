@@ -65,23 +65,23 @@ export function inheritDirMatches(
 /** Folder hits of plain terms: a dir's key only depends on its segment and its depth. */
 export function folderKeys(
   hits: U32Array,
-  dirSeg: U32Array,
+  dirSegment: U32Array,
   segmentTerms: U32Array,
   segmentTiers: U8Array,
   segmentPositions: U8Array,
-  segOff: U32Array,
+  segmentOffsets: U32Array,
   dirDepth: U8Array,
   rankMask: number,
   termCount: number,
   top: Top,
 ): void {
   // per segment (computed on first use): tier, and length * 64 + position
-  const segmentCount = segOff.length - 1;
+  const segmentCount = segmentOffsets.length - 1;
   const tierBySegment = new Int16Array(segmentCount).fill(-1);
   const lengthAndPosition = new Uint16Array(segmentCount);
   for (let hitIndex = 0; hitIndex < hits.length; hitIndex++) {
     const dir = hits[hitIndex];
-    const segment = dirSeg[dir];
+    const segment = dirSegment[dir];
     let tier = tierBySegment[segment];
     if (tier < 0) {
       const nameTerms = segmentTerms[segment] & rankMask;
@@ -97,7 +97,7 @@ export function folderKeys(
       }
       tierBySegment[segment] = tier;
       lengthAndPosition[segment] =
-        Math.min(segOff[segment + 1] - 1 - segOff[segment], 255) * 64 + position;
+        Math.min(segmentOffsets[segment + 1] - 1 - segmentOffsets[segment], 255) * 64 + position;
     }
     // the file key layout (see scan() in ./query-scan.ts): 16384 = 256 * 64 makes room for
     // length * 64 + position, 4194304 is ID_SPAN, + 1 sets the folder bit

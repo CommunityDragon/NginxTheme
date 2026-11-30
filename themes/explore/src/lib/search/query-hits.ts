@@ -20,7 +20,7 @@ export function hits(index: Index, keys: Float64Array, count: number, terms: Ter
 }
 
 /** Whether a file's full path matches every glob: parts in order, anchored ones at a segment
- *  start (a0) or at the end (a1). */
+ *  start (anchoredStart) or at the end (anchoredEnd). */
 export function globsMatch(index: Index, globs: Glob[], file: number, dir: number): boolean {
   const path = dirPath(index, dir, false) + fileName(index, file, false);
   for (const glob of globs) {
@@ -28,14 +28,14 @@ export function globsMatch(index: Index, globs: Glob[], file: number, dir: numbe
     for (let k = 0; k < glob.parts.length; k++) {
       const part = glob.parts[k];
       let found = path.indexOf(part, at);
-      if (k === 0 && glob.a0)
+      if (k === 0 && glob.anchoredStart)
         while (found > 0 && path[found - 1] !== "/") found = path.indexOf(part, found + 1);
-      if (k === glob.parts.length - 1 && glob.a1) {
+      if (k === glob.parts.length - 1 && glob.anchoredEnd) {
         const endAt = path.length - part.length;
         found =
           endAt >= at &&
           path.startsWith(part, endAt) &&
-          (k || !glob.a0 || endAt === 0 || path[endAt - 1] === "/")
+          (k || !glob.anchoredStart || endAt === 0 || path[endAt - 1] === "/")
             ? endAt
             : -1;
       }
@@ -48,26 +48,26 @@ export function globsMatch(index: Index, globs: Glob[], file: number, dir: numbe
 
 /** A dir's path with its trailing "/"; original: as written, else lowercased. */
 export function dirPath(index: Index, dir: number, original: boolean): string {
-  const paths = original && index.dirStrO ? index.dirStrO : index.dirStr;
-  return paths.slice(index.dirOff[dir], index.dirOff[dir + 1] - 1);
+  const paths = original && index.originalDirPaths ? index.originalDirPaths : index.dirPaths;
+  return paths.slice(index.dirOffsets[dir], index.dirOffsets[dir + 1] - 1);
 }
 
 /** A file's name; original: as written, else lowercased. */
 function fileName(index: Index, file: number, original: boolean): string {
-  const [lowerPiece, originalPiece, base] = index.piece((file / index.PF) | 0);
+  const [lowerPiece, originalPiece, base] = index.piece((file / index.filesPerPiece) | 0);
   return (original && originalPiece ? originalPiece : lowerPiece).slice(
-    index.nameOff[file] - base,
-    index.nameOff[file + 1] - base - 1,
+    index.nameOffsets[file] - base,
+    index.nameOffsets[file + 1] - base - 1,
   );
 }
 
 /** [start, end) pairs of each term's first match at or after `from` (else its last one). */
-function highlights(lowerPath: string, from: number, terms: Term[]): number[] {
+function highlightSpans(lowerPath: string, from: number, terms: Term[]): number[] {
   const spans: number[] = [];
   for (const term of terms) {
-    let at = lowerPath.indexOf(term.s, from);
-    if (at < 0) at = lowerPath.lastIndexOf(term.s);
-    if (at >= 0) spans.push(at, at + term.s.length);
+    let at = lowerPath.indexOf(term.text, from);
+    if (at < 0) at = lowerPath.lastIndexOf(term.text);
+    if (at >= 0) spans.push(at, at + term.text.length);
   }
   return spans;
 }
@@ -78,10 +78,10 @@ function fileHit(index: Index, file: number, terms: Term[]): Hit {
   const lowerDir = dirPath(index, dir, false);
   const lowerPath = lowerDir + fileName(index, file, false);
   return {
-    p: decodeOut(dirPath(index, dir, true) + fileName(index, file, true)),
-    n: lowerDir.length,
-    d: 0,
-    h: highlights(lowerPath, lowerDir.length, terms),
+    path: decodeOut(dirPath(index, dir, true) + fileName(index, file, true)),
+    nameStart: lowerDir.length,
+    isFolder: 0,
+    highlights: highlightSpans(lowerPath, lowerDir.length, terms),
   };
 }
 
@@ -90,9 +90,9 @@ function dirHit(index: Index, dir: number, terms: Term[]): Hit {
   const lowerPath = dirPath(index, dir, false);
   const nameStart = lowerPath.lastIndexOf("/", lowerPath.length - 2) + 1;
   return {
-    p: decodeOut(dirPath(index, dir, true)),
-    n: nameStart,
-    d: 1,
-    h: highlights(lowerPath, nameStart, terms),
+    path: decodeOut(dirPath(index, dir, true)),
+    nameStart,
+    isFolder: 1,
+    highlights: highlightSpans(lowerPath, nameStart, terms),
   };
 }

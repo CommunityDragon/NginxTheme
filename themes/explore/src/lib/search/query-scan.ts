@@ -12,33 +12,33 @@ import type { Glob, Result, Snap, Term, U32Array } from "./types.ts";
 /** The block scan of one query, as closures (V8 optimizes those, not a generator's body). */
 export interface Scanner {
   /** candidate blocks */
-  nc: number;
+  candidateCount: number;
   /** scan candidate j; score: also rank its hits (else only count them) */
   scan: (j: number, score: boolean) => void;
   /** lower bound on any ranking key in candidate j */
   bound: (j: number) => number;
-  /** the K-th best key so far (see Top.kth()) */
-  kth: () => number;
+  /** the K-th best key so far (see Top.kthKey()) */
+  kthKey: () => number;
   /** a snapshot of the current top hits; settled: they are final */
   snap: (settled: boolean) => Snap;
-  /** the final result, also kept in index.last */
+  /** the final result, also kept in index.lastQuery */
   end: () => Result;
 }
 
 /** What prepare() in ./query.ts worked out for the scan. */
 export interface ScanInput {
-  t: Term[];
+  terms: Term[];
   globs: Glob[];
   /** query key and scope, kept in index.last with the result */
   key: string;
   scopeDir: number;
   scope: Scope;
   /** per block: bit i = term i's name signature passed; bit 31 = all files match via folders */
-  nmk: U32Array;
+  nameMasks: U32Array;
   /** candidate blocks, best bound first, and their bounds */
-  cand: U32Array;
-  cv: U32Array;
-  nc: number;
+  candidates: U32Array;
+  bounds: U32Array;
+  candidateCount: number;
   /** blocks with a hit, for narrowing the next query */
   hitBlocks: U32Array;
   top: Top;
@@ -49,36 +49,36 @@ export interface ScanInput {
 /** Build the Scanner for prepare()'s candidates. */
 export function scanner(index: Index, input: ScanInput): Scanner {
   const {
-    t: terms,
+    terms,
     globs,
     key,
     scopeDir,
-    nmk: nameMasks,
-    cand: candidates,
-    cv: bounds,
-    nc: candidateCount,
+    nameMasks,
+    candidates,
+    bounds,
+    candidateCount,
     hitBlocks,
     top,
     dirs,
   } = input;
-  const { f0: scopeFirst, f1: scopeEnd, inScope } = input.scope;
+  const { firstFile: scopeFirst, endFile: scopeEnd, inScope } = input.scope;
   const termCount = terms.length;
-  const fileCount = index.n;
-  const blockSize = index.B;
-  const blockShift = index.p.bs;
-  const dirMatches = index.dm;
-  const headDirBits = index.dc;
-  const nameOff = index.nameOff;
+  const fileCount = index.fileCount;
+  const blockSize = index.blockSize;
+  const blockShift = index.params.bs;
+  const dirMatches = index.dirMatches;
+  const headDirBits = index.headDirMatches;
+  const nameOffsets = index.nameOffsets;
   const fileDir = index.fileDir;
   const dirDepth = index.dirDepth;
   // per file of the block being scanned: each term's best tier in the name (NO_TIER = none),
   // and where the first ranked term matched (63 = no ranked name match; capped at 62)
   const nameTiers = new Uint8Array(blockSize * termCount);
   const matchPositions = new Uint8Array(blockSize);
-  const pieceFiles = index.PF;
+  const pieceFiles = index.filesPerPiece;
   // end-anchored glob parts without "/" ("*.ogg"): the name itself must end with them
   const nameEndings = globs
-    .filter((glob) => glob.a1 && !glob.parts[glob.parts.length - 1].includes("/"))
+    .filter((glob) => glob.anchoredEnd && !glob.parts[glob.parts.length - 1].includes("/"))
     .map((glob) => glob.parts[glob.parts.length - 1]);
   let total = 0;
   let loadedPiece = -1;
@@ -111,8 +111,8 @@ export function scanner(index: Index, input: ScanInput): Scanner {
     let blockNames = "";
     let blockOffset = 0;
     if (nameMask || nameEndings.length) {
-      blockOffset = nameOff[firstFile] - pieceBase;
-      blockNames = pieceText.slice(blockOffset, nameOff[endFile] - pieceBase);
+      blockOffset = nameOffsets[firstFile] - pieceBase;
+      blockNames = pieceText.slice(blockOffset, nameOffsets[endFile] - pieceBase);
     }
     for (let i = 0; i < termCount; i++) {
       if (!(nameMask & (1 << i))) continue;
@@ -121,9 +121,9 @@ export function scanner(index: Index, input: ScanInput): Scanner {
         if (!term.tail) continue;
         for (let file = firstFile; file < endFile; file++) {
           if (!(headDirBits[fileDir[file]] & (1 << i))) continue;
-          const nameStart = nameOff[file] - pieceBase - blockOffset;
+          const nameStart = nameOffsets[file] - pieceBase - blockOffset;
           if (blockNames.startsWith(term.tail, nameStart)) {
-            const nameLength = nameOff[file + 1] - nameOff[file] - 1;
+            const nameLength = nameOffsets[file + 1] - nameOffsets[file] - 1;
             nameTiers[(file - firstFile) * termCount + i] =
               term.tail.length === nameLength || blockNames[nameStart + term.tail.length] === "."
                 ? 0
@@ -134,7 +134,7 @@ export function scanner(index: Index, input: ScanInput): Scanner {
         }
         continue;
       }
-      const termText = term.s;
+      const termText = term.text;
       const startsWithSeparator = isWordBoundary(termText.charCodeAt(0));
       let file = firstFile;
       for (
@@ -142,10 +142,10 @@ export function scanner(index: Index, input: ScanInput): Scanner {
         found >= 0;
         found = blockNames.indexOf(termText, found + 1)
       ) {
-        while (nameOff[file + 1] - pieceBase - blockOffset <= found) file++;
-        const nameStart = nameOff[file] - pieceBase - blockOffset;
+        while (nameOffsets[file + 1] - pieceBase - blockOffset <= found) file++;
+        const nameStart = nameOffsets[file] - pieceBase - blockOffset;
         const position = found - nameStart;
-        const nameLength = nameOff[file + 1] - nameOff[file] - 1;
+        const nameLength = nameOffsets[file + 1] - nameOffsets[file] - 1;
         const tier =
           position === 0
             ? termText.length === nameLength ||
@@ -159,7 +159,7 @@ export function scanner(index: Index, input: ScanInput): Scanner {
         if (tier < nameTiers[slot]) nameTiers[slot] = tier;
         if (term.rank && matchPositions[file - firstFile] === 63)
           matchPositions[file - firstFile] = Math.min(position, 62);
-        found = nameOff[file + 1] - pieceBase - blockOffset - 1; // first hit per name is enough
+        found = nameOffsets[file + 1] - pieceBase - blockOffset - 1; // first hit per name is enough
       }
     }
     let hit = false;
@@ -185,8 +185,8 @@ export function scanner(index: Index, input: ScanInput): Scanner {
         !endsWithAll(
           blockNames,
           nameEndings,
-          nameOff[file] - pieceBase - blockOffset,
-          nameOff[file + 1] - pieceBase - blockOffset - 1,
+          nameOffsets[file] - pieceBase - blockOffset,
+          nameOffsets[file + 1] - pieceBase - blockOffset - 1,
         )
       )
         continue;
@@ -194,7 +194,7 @@ export function scanner(index: Index, input: ScanInput): Scanner {
       hit = true;
       if (!bulk) total++;
       if (!score) continue;
-      const nameLength = Math.min(nameOff[file + 1] - nameOff[file] - 1, 255);
+      const nameLength = Math.min(nameOffsets[file + 1] - nameOffsets[file] - 1, 255);
       // key = ((((tier * 32 + depth) * 256 + nameLength) * 64 + position) * 2 + 0) * ID_SPAN
       // + file: depth 5 bits, length 8, position 6, then the folder bit (0: a file)
       top.put(
@@ -209,7 +209,7 @@ export function scanner(index: Index, input: ScanInput): Scanner {
   };
   const snap = (settled: boolean): Snap => {
     const snapshot: Snap = () => ({
-      items: hits(index, top.keys, top.kn, terms),
+      items: hits(index, top.keys, top.count, terms),
       total: total + dirs,
       dirs,
       done: index.done,
@@ -220,7 +220,7 @@ export function scanner(index: Index, input: ScanInput): Scanner {
     return snapshot;
   };
   return {
-    nc: candidateCount,
+    candidateCount,
     scan,
     // lower bound on any key in candidate j: its bound packs (tier, depth, length) in the
     // high 20 bits and, in bit 0, "no ranked name match" (then the position is 63, else 0 at
@@ -228,16 +228,22 @@ export function scanner(index: Index, input: ScanInput): Scanner {
     bound: (candidate) =>
       ((bounds[candidate] >>> 1) * 64 + (bounds[candidate] & 1) * 63) * 2 * ID_SPAN +
       candidates[candidate] * blockSize,
-    kth: () => top.kth(),
+    kthKey: () => top.kthKey(),
     snap,
     end: () => {
       const result: Result = {
-        items: hits(index, top.keys, top.kn, terms),
+        items: hits(index, top.keys, top.count, terms),
         total: total + dirs,
         dirs,
         done: index.done,
       };
-      index.last = { key, scope: scopeDir, n: fileCount, blocks: hitBlocks, res: result };
+      index.lastQuery = {
+        key,
+        scope: scopeDir,
+        fileCount,
+        blocks: hitBlocks,
+        result,
+      };
       return result;
     },
   };

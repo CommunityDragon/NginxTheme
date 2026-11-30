@@ -2,13 +2,14 @@
 // (a block's signature is built by addLine() in ./build.ts and tested by testSignatures() in
 // ./scan-blocks.ts, so both import this)
 //
-// One block's signature is W bits (Index.W), in four tables:
+// One block's signature is Index.signatureBits bits, in four tables (start = startTableOffset,
+// stem = stemTableOffset on Index):
 //   [0, BIGRAM_BITS)            exact bigrams: (previous char class << 6) | char class, where
 //                               class 0 is the start of a name (see CHAR_CLASS in ./text.ts)
-//   [BIGRAM_BITS, S0)           hashed trigrams, 2^tri bits (none when tri is 0)
-//   [S0, S0 + START_BITS)       name prefixes of 1..4 chars, by startHash()
-//   [T0, T0 + STEM_BITS)        stems, two bits each, by stemMix()
-// where S0 = BIGRAM_BITS + 2^tri and T0 = S0 + START_BITS (Index.S0 / Index.T0).
+//   [BIGRAM_BITS, start)        hashed trigrams, 2^tri bits (none when tri is 0)
+//   [start, start + START_BITS) name prefixes of 1..4 chars, by startHash()
+//   [stem, stem + STEM_BITS)    stems, two bits each, by stemMix()
+// where start = BIGRAM_BITS + 2^tri and stem = start + START_BITS.
 import type { Params } from "./types.ts";
 
 /** 64 files per block, 2048 hashed trigram bits, 128 blocks (8192 files) per piece; see README
@@ -19,7 +20,7 @@ export const DEFAULT_PARAMS: Params = { bs: 6, tri: 11, ps: 7 };
 export const BIGRAM_BITS = 4096;
 /** Bits of the name start table. Per block: hashed name prefixes of 1..4 chars ("a name starts
  *  with it"), in two halves: names at the block's smallest depth, and deeper names (whose own
- *  smallest depth * 256 + length is bmin2), so a block that mixes depths still gets a tight
+ *  smallest depth * 256 + length is blockDeepMin), so a block that mixes depths still gets a tight
  *  bound. */
 export const START_BITS = 512;
 /** Bits in each half of the start table. */

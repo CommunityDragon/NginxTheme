@@ -121,12 +121,12 @@ function latency(idx, label) {
 }
 
 function sizes(idx) {
-  return `index ${(idx.bytes() / 1048576).toFixed(1)} MB (sig ${(idx.sig.byteLength / 1048576).toFixed(1)} MB)`;
+  return `index ${(idx.bytes() / 1048576).toFixed(1)} MB (sig ${(idx.signatures.byteLength / 1048576).toFixed(1)} MB)`;
 }
 
 const [idx, bt] = build(DEFAULT_PARAMS);
 console.log(
-  `lines ${idx.n} dirs ${idx.nd} sorted ${idx.sorted} input ${(buf.length / 1048576).toFixed(1)} MB; build ${bt.toFixed(0)} ms; ${sizes(idx)}`,
+  `lines ${idx.fileCount} dirs ${idx.dirCount} sorted ${idx.sorted} input ${(buf.length / 1048576).toFixed(1)} MB; build ${bt.toFixed(0)} ms; ${sizes(idx)}`,
 );
 const per = latency(idx, `default ${JSON.stringify(DEFAULT_PARAMS)}`);
 for (const w of WORDS)

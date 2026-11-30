@@ -10,58 +10,59 @@ export const post = (message: FromWorker) =>
 export const now = () => performance.now();
 
 /** A query message from the palette. */
-export type Query = Extract<ToWorker, { t: "q" }>;
+export type Query = Extract<ToWorker, { type: "query" }>;
 
 /** The query running, in slices (see step() in ./queries.ts). */
 export interface Run {
-  q: Query;
-  it: Generator<Snap | undefined, Result, void>;
-  t: number;
-  shown: number;
+  query: Query;
+  steps: Generator<Snap | undefined, Result, void>;
+  startedAt: number;
+  shownAt: number;
   scope: boolean;
-  /** the folder searched is all there (the rest of the list still downloading): results are final */
-  all: boolean;
+  /** the folder searched is all there (the rest of the list still downloading): results are
+   *  final */
+  folderComplete: boolean;
 }
 
 /** Everything the worker modules share. */
 export interface WorkerState {
   base: string;
-  idx: Index | null;
-  st: LoadStatus;
+  index: Index | null;
+  status: LoadStatus;
   /** load generation; a newer openPatch() abandons older loads */
-  gen: number;
-  t0: number;
+  generation: number;
+  openedAt: number;
   /** a real open (not a peek) asked for this patch */
   full: boolean;
   /** network step a peek put off */
   parked: (() => void) | null;
   /** the query the palette shows */
-  q: Query | null;
+  query: Query | null;
   /** id of the query told its folder is still downloading */
-  pend: number;
+  waitingQueryId: number;
   /** id of the query whose folder was complete: its results are final */
-  over: number;
+  finalQueryId: number;
   run: Run | null;
 }
 
 /** The one shared state object. */
 export const worker: WorkerState = {
   base: "",
-  idx: null,
-  st: { patch: "", phase: "net", pct: 0, files: 0, bytes: 0, ms: {} },
-  gen: 0,
-  t0: 0,
+  index: null,
+  status: { patch: "", phase: "net", progress: 0, files: 0, bytes: 0, ms: {} },
+  generation: 0,
+  openedAt: 0,
   full: false,
   parked: null,
-  q: null,
-  pend: -1,
-  over: -1,
+  query: null,
+  waitingQueryId: -1,
+  finalQueryId: -1,
   run: null,
 };
 
 /** Merge changes into the load state and tell the palette. */
 export const setStatus = (changes: Partial<LoadStatus>) => {
-  const current = worker.st;
-  worker.st = { ...current, ...changes, ms: { ...current.ms, ...changes.ms } };
-  post({ t: "st", st: worker.st });
+  const current = worker.status;
+  worker.status = { ...current, ...changes, ms: { ...current.ms, ...changes.ms } };
+  post({ type: "status", status: worker.status });
 };

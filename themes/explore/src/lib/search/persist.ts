@@ -35,9 +35,9 @@ function dirsFromRuns(runs: U32Array, fileCount: number): U32Array {
  *  Blob). The part order is the stored format, read back in the same order by restore(). */
 export function save(index: Index): Saved {
   if (!index.done) throw new Error("not finished");
-  const total = index.nameOff[index.n];
+  const total = index.nameOffsets[index.fileCount];
   const names = new Uint8Array(total);
-  const hasOriginal = index.piecesO.some((piece) => piece);
+  const hasOriginal = index.originalPieces.some((piece) => piece);
   const originalNames = hasOriginal ? new Uint8Array(total) : null;
   for (let k = 0; k < index.pieces.length; k++) {
     const [lower, original, offset] = index.piece(k);
@@ -49,10 +49,10 @@ export function save(index: Index): Saved {
     encodeBytesInto(text, bytes, 0);
     return bytes;
   };
-  // nameOff and fileDir are stored compactly (they are 4 bytes per file in memory):
+  // nameOffsets and fileDir are stored compactly (they are 4 bytes per file in memory):
   // name lengths as bytes (255 = look in bigLengths), and fileDir as (first file, dir) runs
-  const fileCount = index.n;
-  const nameOffsets = index.nameOff;
+  const fileCount = index.fileCount;
+  const nameOffsets = index.nameOffsets;
   const fileDir = index.fileDir;
   const lengths = new Uint8Array(fileCount);
   const bigLengths: number[] = [];
@@ -69,22 +69,22 @@ export function save(index: Index): Saved {
   const parts: Saved["parts"] = [
     Uint32Array.from(runs),
     Uint32Array.from(bigLengths),
-    ...index.u32s().slice(2),
-    index.bmin,
+    ...index.u32Arrays().slice(2),
+    index.blockMin,
     index.dirDepth,
     lengths,
     names,
-    toBytes(index.dirStr),
-    toBytes(index.segStr),
+    toBytes(index.dirPaths),
+    toBytes(index.segmentText),
   ];
   if (originalNames) parts.push(originalNames);
-  if (index.dirStrO) parts.push(toBytes(index.dirStrO));
+  if (index.originalDirPaths) parts.push(toBytes(index.originalDirPaths));
   return {
     meta: {
-      p: index.p,
-      n: index.n,
-      nd: index.nd,
-      ns: index.ns,
+      p: index.params,
+      n: index.fileCount,
+      nd: index.dirCount,
+      ns: index.segmentCount,
       sorted: index.sorted,
       lens: parts.map((part) => part.length),
     },
@@ -109,61 +109,65 @@ export function restore(index: Index, meta: Saved["meta"], buffer: ArrayBuffer):
     at += lengths[partIndex++];
     return part;
   };
-  index.n = meta.n;
-  index.nd = meta.nd;
-  index.ns = meta.ns;
+  index.fileCount = meta.n;
+  index.dirCount = meta.nd;
+  index.segmentCount = meta.ns;
   index.sorted = meta.sorted;
   const runs = nextU32s();
   const bigLengths = nextU32s();
   [
-    index.sig,
-    index.dirOff,
-    index.dirSeg,
-    index.segOff,
-    index.dirPar,
+    index.signatures,
+    index.dirOffsets,
+    index.dirSegment,
+    index.segmentOffsets,
+    index.dirParent,
     index.dirFirst,
     index.dirEnd,
-  ] = index.u32s().slice(2).map(nextU32s);
-  index.bmin = new Uint16Array(buffer, at, lengths[partIndex]).slice();
+  ] = index.u32Arrays().slice(2).map(nextU32s);
+  index.blockMin = new Uint16Array(buffer, at, lengths[partIndex]).slice();
   at += lengths[partIndex++] * 2;
   index.dirDepth = nextBytes().slice();
-  index.nameOff = offsetsFromLengths(nextBytes(), bigLengths);
-  index.fileDir = dirsFromRuns(runs, index.n);
-  index.nameB = nextBytes();
-  index.dirStr = decodeBytes(nextBytes());
-  index.segStr = decodeBytes(nextBytes());
-  if (partIndex < lengths.length) index.nameBO = nextBytes();
-  if (partIndex < lengths.length) index.dirStrO = decodeBytes(nextBytes());
-  const pieceCount = Math.ceil(index.n / index.PF);
+  index.nameOffsets = offsetsFromLengths(nextBytes(), bigLengths);
+  index.fileDir = dirsFromRuns(runs, index.fileCount);
+  index.nameBytes = nextBytes();
+  index.dirPaths = decodeBytes(nextBytes());
+  index.segmentText = decodeBytes(nextBytes());
+  if (partIndex < lengths.length) index.originalNameBytes = nextBytes();
+  if (partIndex < lengths.length) index.originalDirPaths = decodeBytes(nextBytes());
+  const pieceCount = Math.ceil(index.fileCount / index.filesPerPiece);
   index.pieces = new Array(pieceCount);
-  index.piecesO = new Array(pieceCount).fill(null);
-  index.cold = pieceCount;
+  index.originalPieces = new Array(pieceCount).fill(null);
+  index.coldPieces = pieceCount;
   index.done = true;
-  index.hash.clear();
-  index.dirB = index.dirBO = index.pb = index.pbO = new Uint8Array(0);
-  const ownStart = new Uint32Array(index.nd);
-  const ownEnd = new Uint32Array(index.nd);
+  index.dirByHash.clear();
+  index.dirBytes =
+    index.originalDirBytes =
+    index.pieceBytes =
+    index.originalPieceBytes =
+      new Uint8Array(0);
+  const ownStart = new Uint32Array(index.dirCount);
+  const ownEnd = new Uint32Array(index.dirCount);
   const fileDir = index.fileDir;
-  for (let file = 0; file < index.n; file++) {
+  for (let file = 0; file < index.fileCount; file++) {
     const dir = fileDir[file];
     if (!ownEnd[dir]) ownStart[dir] = file;
     ownEnd[dir] = file + 1;
   }
-  index.dirOwn0 = ownStart;
-  index.dirOwn1 = ownEnd;
-  // bmin2: smallest depth * 256 + length among each block's files below its smallest depth
-  const deeperMins = new Uint16Array(index.bmin.length).fill(0xffff);
-  const nameOffsets = index.nameOff;
+  index.dirOwnFirst = ownStart;
+  index.dirOwnEnd = ownEnd;
+  // blockDeepMin: smallest depth * 256 + length among each block's files below its smallest depth
+  const deeperMins = new Uint16Array(index.blockMin.length).fill(0xffff);
+  const nameOffsets = index.nameOffsets;
   const depths = index.dirDepth;
-  for (let file = 0; file < index.n; file++) {
-    const block = file >> index.p.bs;
+  for (let file = 0; file < index.fileCount; file++) {
+    const block = file >> index.params.bs;
     const depthAndLength =
       Math.min(depths[fileDir[file]], 31) * 256 +
       Math.min(nameOffsets[file + 1] - nameOffsets[file] - 1, 255);
-    if (depthAndLength >> 8 > index.bmin[block] >> 8 && depthAndLength < deeperMins[block])
+    if (depthAndLength >> 8 > index.blockMin[block] >> 8 && depthAndLength < deeperMins[block])
       deeperMins[block] = depthAndLength;
   }
-  index.bmin2 = deeperMins;
+  index.blockDeepMin = deeperMins;
   index.syncDirs();
   return index;
 }

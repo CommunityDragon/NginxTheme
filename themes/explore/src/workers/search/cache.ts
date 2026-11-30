@@ -53,7 +53,7 @@ interface StoredIndex {
 /** The stored index of a patch and the list version it was built from, or null. */
 export async function idbGet(
   patch: string,
-): Promise<{ v: string; meta: Saved["meta"]; buf: ArrayBuffer } | null> {
+): Promise<{ version: string; meta: Saved["meta"]; buffer: ArrayBuffer } | null> {
   try {
     const transaction = await openTransaction("readonly");
     if (!transaction) return null;
@@ -63,7 +63,7 @@ export async function idbGet(
     ])) as [Meta, StoredIndex];
     if (!metaRow || !record || record.V !== V) return null;
     const buffer = record.blob ? await record.blob.arrayBuffer() : record.buf;
-    return buffer ? { v: metaRow.v, meta: record.meta, buf: buffer } : null;
+    return buffer ? { version: metaRow.v, meta: record.meta, buffer } : null;
   } catch {
     return null;
   }
@@ -75,7 +75,8 @@ export async function idbPut(patch: string, version: string, saved: Saved): Prom
     const record: StoredIndex = { V, meta: saved.meta };
     if (asBlob) record.blob = new Blob(saved.parts as BlobPart[]);
     else record.buf = await new Blob(saved.parts as BlobPart[]).arrayBuffer();
-    const transaction = await openTransaction("readwrite"); // (no awaits between here and the puts: the tx would close)
+    // no awaits between here and the puts: the transaction would close
+    const transaction = await openTransaction("readwrite");
     if (!transaction) return false;
     transaction.objectStore("idx").put(record, patch);
     transaction.objectStore("meta").put({ v: version, at: Date.now() } satisfies Meta, patch);

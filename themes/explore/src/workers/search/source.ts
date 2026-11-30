@@ -6,7 +6,7 @@ export const listUrl = (base: string, patch: string) =>
   `${base}/${patch}/cdragon/files.exported.txt`;
 
 /** The list's version (`v`, "none" when the patch has no list) and size; null when unknown. */
-export type ListVersion = { v: string; size: number } | null;
+export type ListVersion = { version: string; size: number } | null;
 
 /** Version + uncompressed size from the nginx JSON listing (HEAD lacks a length when gzipped). */
 export async function fetchListVersion(base: string, patch: string): Promise<ListVersion> {
@@ -22,17 +22,17 @@ export async function fetchListVersion(base: string, patch: string): Promise<Lis
       }[];
       const entry = listing.find((item) => item.name === "files.exported.txt");
       return entry
-        ? { v: `${entry.mtime}|${entry.size}`, size: entry.size }
-        : { v: "none", size: 0 };
+        ? { version: `${entry.mtime}|${entry.size}`, size: entry.size }
+        : { version: "none", size: 0 };
     }
     const head = await fetch(listUrl(base, patch), {
       method: "HEAD",
       cache: "no-cache",
     });
-    if (head.status === 404) return { v: "none", size: 0 };
+    if (head.status === 404) return { version: "none", size: 0 };
     const version = `${head.headers.get("last-modified") ?? ""}|${(head.headers.get("etag") ?? "").replace(/^W\//, "")}`;
     return head.ok && version !== "|"
-      ? { v: version, size: +(head.headers.get("content-length") ?? 0) }
+      ? { version, size: +(head.headers.get("content-length") ?? 0) }
       : null;
   } catch {
     return null;

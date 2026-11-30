@@ -23,11 +23,11 @@ export function connect(patch: string, peek = false) {
       type: "module",
     });
     worker.onmessage = (e: MessageEvent<FromWorker>) => {
-      if (e.data.t === "st") lastSt = e.data.st;
+      if (e.data.type === "status") lastSt = e.data.status;
       for (const f of subs) f(e.data);
     };
   }
-  send({ t: "open", patch, base: location.origin, peek });
+  send({ type: "open", patch, base: location.origin, peek });
 }
 
 /** Get search ready before it opens (the phone menu, a hover or press on a search button): the

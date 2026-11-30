@@ -23,7 +23,7 @@ export function* search(
   // generator's own body
   const prepared = prepare(index, query, scopeDir, limit);
   if ("items" in prepared) return prepared;
-  const { nc: candidateCount, scan, bound, kth: kthKey, snap, end } = prepared;
+  const { candidateCount, scan, bound, kthKey, snap, end } = prepared;
   let sliceStart = performance.now();
   let candidate = 0;
   for (; candidate < candidateCount; candidate++) {
@@ -54,30 +54,30 @@ export function* search(
 function prepare(index: Index, query: string, scopeDir: number, limit: number): Result | Scanner {
   index.syncDirs();
   if (!index.done) index.flushStart(false); // the incomplete last block: bits in both halves
-  const { t: terms, globs } = parseTerms(index, query);
+  const { terms, globs } = parseTerms(index, query);
   const termCount = terms.length;
   if (!termCount) return { items: [], total: 0, dirs: 0, done: index.done };
-  const fileCount = index.n;
-  const blockShift = index.p.bs;
-  const key = `${terms.map((term) => `${term.rank ? "" : "*"}${term.s}`).join(" ")}|${globs.map((glob) => `${glob.a0}${glob.parts}${glob.a1}`)}`;
-  const previous = index.last;
+  const fileCount = index.fileCount;
+  const blockShift = index.params.bs;
+  const key = `${terms.map((term) => `${term.rank ? "" : "*"}${term.text}`).join(" ")}|${globs.map((glob) => `${glob.anchoredStart}${glob.parts}${glob.anchoredEnd}`)}`;
+  const previous = index.lastQuery;
   if (
     previous &&
     previous.key === key &&
     previous.scope === scopeDir &&
-    previous.n === fileCount &&
+    previous.fileCount === fileCount &&
     // a result from before the list finished says done:false; the same files are now final
-    previous.res.done === index.done &&
-    previous.res.items.length >= Math.min(limit, previous.res.total)
+    previous.result.done === index.done &&
+    previous.result.items.length >= Math.min(limit, previous.result.total)
   )
-    return previous.res;
-  index.dm.fill(0);
-  index.dc.fill(0);
+    return previous.result;
+  index.dirMatches.fill(0);
+  index.headDirMatches.fill(0);
   const scope = scopeOf(index, scopeDir);
   const allTerms = (1 << termCount) - 1 || -1;
-  const blockCount = index.blocks();
-  const firstBlock = scope.f0 >> blockShift;
-  const endBlock = scope.f1 ? ((scope.f1 - 1) >> blockShift) + 1 : 0;
+  const blockCount = index.blockCount();
+  const firstBlock = scope.firstFile >> blockShift;
+  const endBlock = scope.endFile ? ((scope.endFile - 1) >> blockShift) + 1 : 0;
   const rowWords = (blockCount + 31) >> 5;
   const anyDirMatch = new Uint32Array(rowWords * termCount);
   const allDirMatch = new Uint32Array(rowWords * termCount);
@@ -124,14 +124,14 @@ function prepare(index: Index, query: string, scopeDir: number, limit: number): 
   const previousBlocks =
     previous &&
     previous.scope === scopeDir &&
-    previous.n === fileCount &&
+    previous.fileCount === fileCount &&
     previous.key.split("|")[1] === "" &&
     !globs.length &&
     !previous.key.includes("*") &&
     previous.key
       .split("|")[0]
       .split(" ")
-      .every((word) => terms.some((term) => term.s.includes(word)))
+      .every((word) => terms.some((term) => term.text.includes(word)))
       ? previous.blocks
       : null;
   const hitBlocks = new Uint32Array(rowWords);
@@ -144,17 +144,17 @@ function prepare(index: Index, query: string, scopeDir: number, limit: number): 
   const nameMasks = new Uint32Array(blockCount ? endBlock : 0);
   const candidateCount = testSignatures(
     terms,
-    index.sig,
-    index.W,
+    index.signatures,
+    index.signatureBits,
     firstBlock,
     endBlock,
     previousBlocks,
     anyDirMatch,
     allDirMatch,
-    segmentMatches.DC,
+    segmentMatches.headBlocks,
     rowWords,
-    index.bmin,
-    index.bmin2,
+    index.blockMin,
+    index.blockDeepMin,
     nameMasks,
     passedBlocks,
     passedBounds,
@@ -163,15 +163,15 @@ function prepare(index: Index, query: string, scopeDir: number, limit: number): 
 
   // 5. scan candidates best-bound first
   return scanner(index, {
-    t: terms,
+    terms,
     globs,
     key,
     scopeDir,
     scope,
-    nmk: nameMasks,
-    cand: candidates,
-    cv: bounds,
-    nc: candidateCount,
+    nameMasks,
+    candidates,
+    bounds,
+    candidateCount,
     hitBlocks,
     top,
     dirs,

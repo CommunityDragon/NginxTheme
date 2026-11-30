@@ -12,7 +12,7 @@ channel.port1.onmessage = () => step();
  * downloads answers `wait`; one missing from a complete list searches the whole patch.
  */
 export function runQuery(query: Query) {
-  const index = worker.idx;
+  const index = worker.index;
   if (!index) return;
   let scopeDir = 0;
   let scope = true;
@@ -22,16 +22,16 @@ export function runQuery(query: Query) {
       if (!index.passed(query.scope)) {
         // the folder may still be on its way: other folders' files would only be noise
         worker.run = null;
-        if (worker.pend !== query.id)
+        if (worker.waitingQueryId !== query.id)
           post({
-            t: "r",
+            type: "result",
             id: query.id,
-            res: { items: [], total: 0, dirs: 0, done: false },
+            result: { items: [], total: 0, dirs: 0, done: false },
             ms: 0,
             scope: false,
             wait: true,
           });
-        worker.pend = query.id;
+        worker.waitingQueryId = query.id;
         return;
       }
       // not in the list at all: search the whole patch and say so
@@ -39,15 +39,15 @@ export function runQuery(query: Query) {
       scopeDir = 0;
     }
   }
-  worker.pend = -1;
+  worker.waitingQueryId = -1;
   const previous = worker.run;
   worker.run = {
-    q: query,
-    it: index.search(query.q, scopeDir, query.limit),
-    t: now(),
-    shown: now(),
+    query,
+    steps: index.search(query.text, scopeDir, query.limit),
+    startedAt: now(),
+    shownAt: now(),
     scope,
-    all: scope && !!query.scope && index.passed(query.scope),
+    folderComplete: scope && !!query.scope && index.passed(query.scope),
   };
   if (!previous) channel.port2.postMessage(0);
 }
@@ -57,31 +57,31 @@ function step() {
   const run = worker.run;
   if (!run) return;
   const end = now() + 8;
-  const finalize = (result: Result) => (run.all ? { ...result, done: true } : result);
+  const finalize = (result: Result) => (run.folderComplete ? { ...result, done: true } : result);
   for (;;) {
-    const next = run.it.next();
+    const next = run.steps.next();
     if (next.done) {
       post({
-        t: "r",
-        id: run.q.id,
-        res: finalize(next.value),
-        ms: now() - run.t,
+        type: "result",
+        id: run.query.id,
+        result: finalize(next.value),
+        ms: now() - run.startedAt,
         scope: run.scope,
       });
-      if (run.all) worker.over = run.q.id;
+      if (run.folderComplete) worker.finalQueryId = run.query.id;
       if (worker.run === run) worker.run = null;
       return;
     }
     const time = now();
     // the top-K just became final: show it now and keep counting; long scans also show
     // what they have every ~100 ms
-    if (next.value && (next.value.now || time - run.shown > 100)) {
-      run.shown = time;
+    if (next.value && (next.value.now || time - run.shownAt > 100)) {
+      run.shownAt = time;
       post({
-        t: "r",
-        id: run.q.id,
-        res: finalize(next.value()),
-        ms: time - run.t,
+        type: "result",
+        id: run.query.id,
+        result: finalize(next.value()),
+        ms: time - run.startedAt,
         scope: run.scope,
       });
     }

@@ -18,10 +18,10 @@ export interface Params {
 
 /** One result row. */
 export interface Hit {
-  p: string;
-  n: number;
-  d: 0 | 1;
-  h: number[];
+  path: string;
+  nameStart: number;
+  isFolder: 0 | 1;
+  highlights: number[];
 }
 /** A query's answer. total/dirs count every match; done: the index was complete when the query
  *  ran; partial: scan not finished yet; settled: items are final, total is still being counted */
@@ -41,15 +41,16 @@ export interface Snap {
 
 /** One whitespace-separated part of a query, with its signature bits (see ./query-terms.ts). */
 export interface Term {
-  s: string; // full term text
+  text: string; // full term text
   head: string; // slash terms: text up to and including the last "/"
   tail: string; // slash terms: text after the last "/"
   rank: boolean; // counts towards ranking (glob parts don't)
-  g: number[]; // signature bits that must all be set
-  st: number[]; // bits for "a name starts with it" (start-of-name grams)
-  sm: number[]; // bits for "a name is it, or starts with it plus a dot"
-  wd: number[] | null; // bits for "it starts a word" (separator + first char), any one; null = always
-  nm: boolean; // can match inside a file name at all
+  gramColumns: number[]; // signature bits that must all be set
+  startColumns: number[]; // bits for "a name starts with it" (start-of-name grams)
+  stemColumns: number[]; // bits for "a name is it, or starts with it plus a dot"
+  /** bits for "it starts a word" (separator + first char), any one; null = always */
+  wordColumns: number[] | null;
+  canMatchName: boolean; // can match inside a file name at all
 }
 /** An index in persistable form (see ./persist.ts). Stored in IndexedDB: keep the keys. */
 export interface Saved {
@@ -66,6 +67,6 @@ export interface Saved {
 /** A term with "*": its literal parts, and whether it is anchored at the start / end. */
 export interface Glob {
   parts: string[];
-  a0: boolean;
-  a1: boolean;
+  anchoredStart: boolean;
+  anchoredEnd: boolean;
 }

@@ -9,9 +9,9 @@ import { post, worker } from "./worker-state.ts";
 
 self.onmessage = (e: MessageEvent<ToWorker>) => {
   const message = e.data;
-  if (message.t === "open") {
+  if (message.type === "open") {
     worker.base = message.base;
-    if (message.patch !== worker.st.patch || worker.st.phase === "error")
+    if (message.patch !== worker.status.patch || worker.status.phase === "error")
       openPatch(message.patch, !!message.peek);
     else {
       if (!message.peek && !worker.full) {
@@ -21,13 +21,13 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
         worker.parked = null;
         resume?.();
       }
-      post({ t: "st", st: worker.st });
+      post({ type: "status", status: worker.status });
     }
-  } else if (message.t === "retry") {
-    if (worker.st.patch) openPatch(worker.st.patch, false);
+  } else if (message.type === "retry") {
+    if (worker.status.patch) openPatch(worker.status.patch, false);
   } else {
-    worker.q = message.q.trim() ? message : null;
-    if (!worker.q) worker.run = null;
-    else if (worker.idx) runQuery(worker.q);
+    worker.query = message.text.trim() ? message : null;
+    if (!worker.query) worker.run = null;
+    else if (worker.index) runQuery(worker.query);
   }
 };
