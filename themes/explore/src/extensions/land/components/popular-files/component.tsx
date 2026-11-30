@@ -2,9 +2,10 @@
 // before a first fetch, the group left out when there is none
 import GAMES from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
-import { type Game, type Groups, sets } from "../../state/game";
+import { type Game, type Groups, usesSets } from "../../state/game";
 import { PopularIndex } from "../popular-index";
 
+/** PopularFiles's props */
 export interface Props {
   /** the game's root data; missing before a first fetch (or on the main game's root) */
   data?: Game;
@@ -13,32 +14,35 @@ export interface Props {
   CD: CDGlobal;
 }
 
-export const PopularFiles: FunctionComponent<Props> = ({ data: x, game: gm, CD }) => {
-  const groups: Groups = GAMES[gm].popular;
-  if (!sets(gm)) return <PopularIndex CD={CD} game={gm} groups={groups} />;
-  if (!x) return <PopularIndex CD={CD} game={gm} groups={groups} firstPending />;
-  const set = x.f
-    .map((n) => /^set_(\d+)$/.exec(n))
-    .filter((m) => m)
+/** a game's popular files, `{set}` read from latest/'s newest set folder */
+export const PopularFiles: FunctionComponent<Props> = ({ data, game, CD }) => {
+  const groups: Groups = GAMES[game].popular;
+  if (!usesSets(game)) return <PopularIndex CD={CD} game={game} groups={groups} />;
+  if (!data) return <PopularIndex CD={CD} game={game} groups={groups} firstPending />;
+  const latestSet = data.f
+    .map((name) => /^set_(\d+)$/.exec(name))
+    .filter((match) => match)
     .sort((a, b) => +(b as string[])[1] - +(a as string[])[1])[0];
   return (
     <PopularIndex
       CD={CD}
-      game={gm}
+      game={game}
       groups={
-        set
+        latestSet
           ? groups.map(
-              ([h, l]) =>
+              ([heading, links]) =>
                 [
-                  h,
-                  l.map(([p, n]) =>
-                    n ? [p.replace("{set}", set[0]), n] : [p.replace("{set}", set[0])],
+                  heading,
+                  links.map(([path, label]) =>
+                    label
+                      ? [path.replace("{set}", latestSet[0]), label]
+                      : [path.replace("{set}", latestSet[0])],
                   ),
                 ] as Groups[number],
             )
           : groups.slice(1)
       }
-      vars={{ n: set ? set[1] : "" }}
+      headingValues={{ n: latestSet ? latestSet[1] : "" }}
     />
   );
 };

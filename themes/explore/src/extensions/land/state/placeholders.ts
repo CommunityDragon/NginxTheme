@@ -3,13 +3,13 @@ import GAMES from "virtual:cd-games-land";
 
 /** about as many patches as this season has had: one every two weeks */
 export const season = () => {
-  const n = new Date();
-  const day = (+n - new Date(n.getFullYear(), 0, 1).getTime()) / 864e5;
-  return Math.min(24, Math.max(1, Math.round(day / 14)));
+  const now = new Date();
+  const dayOfYear = (+now - new Date(now.getFullYear(), 0, 1).getTime()) / 864e5;
+  return Math.min(24, Math.max(1, Math.round(dayOfYear / 14)));
 };
 /** what each game's row says before home's data, as ghost words: today's version lengths
  *  (home.ghost.version) */
-export const ghostVersion = (k: string) => GAMES[k].ghostVersion || "8.8";
+export const ghostVersion = (game: string) => GAMES[game].ghostVersion || "8.8";
 /** the feed's usual shape (what it shows before "more": five days, eight updates): a day line (0)
  *  above one or two updates, each a title bar's width and whether its subline wraps (home.css says
  *  where): an update's with file counts (long) does on a phone and in the two columns, a shipped
@@ -29,3 +29,6 @@ export const FEED_ROWS: [number, ("long" | "medium")?][] = [
   [44, "medium"],
   [58, "medium"],
 ];
+/** n placeholders (a list of bars, A2-n7) */
+export const bars = (count: number, bar: (i: number) => preact.JSX.Element) =>
+  Array.from({ length: count }, (_, i) => bar(i));

@@ -1,6 +1,7 @@
+// The docs' manifest: when its code loads.
 import type { Manifest } from "../../core/ext/api";
 
-// ?view=docs
+/** ?view=docs */
 export default {
   name: "Docs",
   description: "How to use CommunityDragon's files and links.",

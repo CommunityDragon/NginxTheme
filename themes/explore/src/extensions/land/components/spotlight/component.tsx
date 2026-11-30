@@ -1,12 +1,13 @@
 // The newest update as a spotlight on its game's art: its counts as ghost text while they load
 import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../../core/i18n";
-import { ghostEx, size, took } from "../../state/export-stats";
+import { ghostExport, size, took } from "../../state/export-stats";
 import type { FeedItem } from "../../state/feed-items";
-import { ago, art, gc, name, num, short } from "../../state/format";
+import { ago, formatNumber, gameArt, gameColor, gameName, shortGameName } from "../../state/format";
 import { GhostText } from "../ghost-text";
 import { NewChampions } from "../new-champions";
 
+/** Spotlight's props */
 export interface Props {
   /** the update */
   item: FeedItem;
@@ -16,53 +17,56 @@ export interface Props {
   wait?: boolean;
 }
 
-export const Spotlight: FunctionComponent<Props> = ({ item: x, lang: l, wait }) => {
-  const img = art(x.k);
-  const g = !x.e?.f && wait && x.lv;
-  const e = g ? ghostEx(x.k) : x.e;
-  const w = (s: string) => (g ? <GhostText>{s}</GhostText> : s);
+/** the newest update on its game's art */
+export const Spotlight: FunctionComponent<Props> = ({ item, lang, wait }) => {
+  const art = gameArt(item.game);
+  const pending = !item.stats?.f && wait && item.isLive;
+  const stats = pending ? ghostExport(item.game) : item.stats;
+  const ghostly = (text: string) => (pending ? <GhostText>{text}</GhostText> : text);
   return (
-    <a class="sp" href={x.href} style={gc(x.k)} data-g={x.k}>
-      {img && <img class="art" src={img} alt="" />}
+    <a class="sp" href={item.href} style={gameColor(item.game)} data-g={item.game}>
+      {art && <img class="art" src={art} alt="" />}
       <div>
         {/* one line: the game's name (also in the heading) gives way first, with an ellipsis */}
         <div class="k">
           <i />
           <span>{t("land.spLatest")}&nbsp;·&nbsp;</span>
-          <span class="spotlight__game">{name(x.k)}</span>
-          <span>&nbsp;·&nbsp;{ago(x.ts, l)}</span>
+          <span class="spotlight__game">{gameName(item.game)}</span>
+          <span>&nbsp;·&nbsp;{ago(item.time, lang)}</span>
         </div>
-        <h3>{t("land.spHead", { g: short(x.k), t: x.t })}</h3>
-        <p>{x.s}</p>
-        {e?.f ? (
+        <h3>{t("land.spHead", { g: shortGameName(item.game), t: item.title })}</h3>
+        <p>{item.meta}</p>
+        {stats?.f ? (
           // keyed, so the real stats replace the ghost ones (and fade in) rather than fill them
           <div
-            class={g ? "spotlight__stats is-pending" : "spotlight__stats"}
-            key={g ? "pend" : "st"}
+            class={pending ? "spotlight__stats is-pending" : "spotlight__stats"}
+            key={pending ? "pend" : "st"}
           >
             <div>
-              <b>{w(num(e.f, l))}</b>
-              {w(tn("land.spFilesN", e.f))}
+              <b>{ghostly(formatNumber(stats.f, lang))}</b>
+              {ghostly(tn("land.spFilesN", stats.f))}
             </div>
-            {!!e.b && (
+            {!!stats.b && (
               <div>
-                <b>{w(size(e.b, l))}</b>
-                {w(t("land.spBytes"))}
+                <b>{ghostly(size(stats.b, lang))}</b>
+                {ghostly(t("land.spBytes"))}
               </div>
             )}
             <div>
-              <b>{w(num(e.i || 0, l))}</b>
-              {w(tn("land.spImagesN", e.i || 0))}
+              <b>{ghostly(formatNumber(stats.i || 0, lang))}</b>
+              {ghostly(tn("land.spImagesN", stats.i || 0))}
             </div>
-            {e.d && (
+            {stats.d && (
               <div>
-                <b>{w(took(e.d, l))}</b>
-                {w(t("land.spTook"))}
+                <b>{ghostly(took(stats.d, lang))}</b>
+                {ghostly(t("land.spTook"))}
               </div>
             )}
           </div>
         ) : (
-          !!x.hl?.[0].length && <NewChampions champions={x.hl[0]} channel={x.hl[1]} />
+          !!item.champions?.[0].length && (
+            <NewChampions champions={item.champions[0]} channel={item.champions[1]} />
+          )
         )}
       </div>
       <span class="go">{t("land.spOpen")} →</span>

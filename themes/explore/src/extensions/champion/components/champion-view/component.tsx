@@ -17,90 +17,100 @@ import type { Champion, Summary } from "../../state/types";
 import { ChampionCard } from "../champion-card";
 import { ChampionTile } from "../champion-tile";
 
+/** ChampionView's props */
 export interface Props {
   /** the page's patch ("" outside one) */
   patch: string;
 }
 
+/** the picker with its filter, and the card for the champion in the hash */
 export const ChampionView: FunctionComponent<Props> = ({ patch }) => {
-  const [list, setList] = useState<Summary[] | null>(null);
-  const [err, setErr] = useState<unknown>(null);
-  const [h, setH] = useState(parseHash);
-  const [champ, setChamp] = useState<Champion | null>(null);
+  const [champions, setChampions] = useState<Summary[] | null>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const [hash, setHash] = useState(parseHash);
+  const [champion, setChampion] = useState<Champion | null>(null);
   // Riot locale the data came from (the UI language's, else default/ = English)
-  const [loc, setLoc] = useState("");
-  const lang = loc ? langAttributeOf(loc) : undefined;
-  const [cerr, setCerr] = useState<unknown>(null);
-  const [q, setQ] = useState("");
+  const [locale, setLocale] = useState("");
+  const lang = locale ? langAttributeOf(locale) : undefined;
+  const [cardError, setCardError] = useState<unknown>(null);
+  const [filter, setFilter] = useState("");
   const side = useRef<HTMLDivElement>(null);
-  // a deep link holds the grid until its card is in, so the card does not push the grid down as it lands (CLS)
-  const boot = useRef(!!h.champion);
-  if (champ || cerr || !h.champion) boot.current = false;
-  const held = boot.current;
+  // a deep link holds the grid until its card is in, so the card does not push the grid down as
+  // it lands (CLS)
+  const deepLinkPending = useRef(!!hash.champion);
+  if (champion || cardError || !hash.champion) deepLinkPending.current = false;
+  const held = deepLinkPending.current;
 
   useEffect(() => {
     getLocalized<Summary[]>(`${folder}../champion-summary.json`)
-      .then(([l, at]) => {
-        setLoc(at);
-        setList(
-          l
-            .filter((x) => x.id > 0 && !x.alias.includes("_"))
-            .sort((a, b) => a.name.localeCompare(b.name, langAttributeOf(at) || window.CD.lang)),
+      .then(([rows, dataLocale]) => {
+        setLocale(dataLocale);
+        setChampions(
+          rows
+            .filter((row) => row.id > 0 && !row.alias.includes("_"))
+            .sort((a, b) =>
+              a.name.localeCompare(b.name, langAttributeOf(dataLocale) || window.CD.lang),
+            ),
         );
       })
-      .catch(setErr);
-    const f = () => setH(parseHash());
-    addEventListener("hashchange", f);
-    return () => removeEventListener("hashchange", f);
+      .catch(setLoadError);
+    const onHashChange = () => setHash(parseHash());
+    addEventListener("hashchange", onHashChange);
+    return () => removeEventListener("hashchange", onHashChange);
   }, []);
 
   useEffect(() => {
-    setCerr(null);
-    if (!h.champion) {
-      setChamp(null);
+    setCardError(null);
+    if (!hash.champion) {
+      setChampion(null);
       return;
     }
-    if (champ?.id === h.champion) return;
+    if (champion?.id === hash.champion) return;
     let live = true;
-    getLocalized<Champion>(`${folder}${h.champion}.json`)
-      .then(([c]) => live && setChamp(c))
+    getLocalized<Champion>(`${folder}${hash.champion}.json`)
+      .then(([loaded]) => live && setChampion(loaded))
       .catch((e) => {
         if (!live) return;
-        setChamp(null);
-        setCerr(e);
+        setChampion(null);
+        setCardError(e);
       });
     return () => {
       live = false;
     };
-  }, [h.champion]);
+  }, [hash.champion]);
 
   // hero: splash of the selected skin, champion name and title
   useEffect(() => {
-    if (!champ) return heroArt(null);
-    const s = champ.skins.find((x) => x.id === h.skin) || champ.skins[0];
+    if (!champion) return heroArt(null);
+    const skin =
+      champion.skins.find((candidate) => candidate.id === hash.skin) || champion.skins[0];
     heroArt({
-      src: lolGameDataUrl(patch, s?.splashPath),
-      h: champ.name,
-      p: champ.title,
+      src: lolGameDataUrl(patch, skin?.splashPath),
+      heading: champion.name,
+      line: champion.title,
       lang,
     });
     // lang: the champion can load before the summary that tells which locale the data is in
-  }, [champ, h.skin, lang]);
+  }, [champion, hash.skin, lang]);
 
   // here, after the hero's effect: its own (a phone's second look after a pick) runs after it
-  const pick = usePickScroll(side, champ?.id, lang);
+  const onPick = usePickScroll(side, champion?.id, lang);
 
   const shown = useMemo(() => {
-    const n = q.trim().toLowerCase();
-    return !list || !n
-      ? list
-      : list.filter((c) => c.name.toLowerCase().includes(n) || c.alias.toLowerCase().includes(n));
-  }, [list, q]);
+    const needle = filter.trim().toLowerCase();
+    return !champions || !needle
+      ? champions
+      : champions.filter(
+          (summary) =>
+            summary.name.toLowerCase().includes(needle) ||
+            summary.alias.toLowerCase().includes(needle),
+        );
+  }, [champions, filter]);
 
   const grid = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const g = grid.current;
-    return g ? watchPortraits(g) : undefined;
+    const gridElement = grid.current;
+    return gridElement ? watchPortraits(gridElement) : undefined;
     // held: the grid mounts only once a deep link's card is in
   }, [shown, held]);
 
@@ -108,34 +118,34 @@ export const ChampionView: FunctionComponent<Props> = ({ patch }) => {
     <ViewFrame
       name="champion"
       title={t("champion.title")}
-      subtitle={list && tn("champion.sub", list.length)}
+      subtitle={champions && tn("champion.sub", champions.length)}
       tools={
-        list && (
+        champions && (
           <label class="vfind">
             <Icon name="search" class="sm" />
             <input
               type="search"
-              value={q}
+              value={filter}
               placeholder={t("champion.filter")}
               aria-label={t("champion.filter")}
-              onInput={(e) => setQ((e.currentTarget as HTMLInputElement).value)}
+              onInput={(e) => setFilter((e.currentTarget as HTMLInputElement).value)}
             />
           </label>
         )
       }
     >
-      {err ? (
-        <ViewError error={err} />
-      ) : !list || held ? (
+      {loadError ? (
+        <ViewError error={loadError} />
+      ) : !champions || held ? (
         <ViewLoading />
       ) : (
-        <div class={`champion-view${h.champion ? " is-picked" : ""}`}>
+        <div class={`champion-view${hash.champion ? " is-picked" : ""}`}>
           <div class="champion-view__side" ref={side}>
-            {cerr ? (
-              <ViewError error={cerr} />
-            ) : champ && champ.id === h.champion ? (
-              <ChampionCard patch={patch} champion={champ} skin={h.skin} lang={lang} />
-            ) : h.champion ? (
+            {cardError ? (
+              <ViewError error={cardError} />
+            ) : champion && champion.id === hash.champion ? (
+              <ChampionCard patch={patch} champion={champion} skin={hash.skin} lang={lang} />
+            ) : hash.champion ? (
               <ViewLoading />
             ) : (
               <p class="hint champion-view__prompt">{t("champion.pick")}</p>
@@ -143,14 +153,15 @@ export const ChampionView: FunctionComponent<Props> = ({ patch }) => {
           </div>
           <div class="champion-grid" lang={lang} ref={grid}>
             {shown?.length ? (
-              shown.map((c) => (
-                // keyed: a tile keeps its portrait (set by the loader, not rendered) through filtering
+              shown.map((summary) => (
+                // keyed: a tile keeps its portrait (set by the loader, not rendered) through
+                // filtering
                 <ChampionTile
-                  key={c.id}
+                  key={summary.id}
                   patch={patch}
-                  champion={c}
-                  current={c.id === h.champion}
-                  onPick={pick}
+                  champion={summary}
+                  current={summary.id === hash.champion}
+                  onPick={onPick}
                 />
               ))
             ) : (

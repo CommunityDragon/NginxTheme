@@ -3,6 +3,7 @@
 // A2-n7)
 import type { FunctionComponent } from "preact";
 
+/** PlaceholderBar's props */
 export interface Props {
   /** its width, in % of its box (else the sheet's) */
   width?: number;
@@ -10,6 +11,7 @@ export interface Props {
   wrap?: "long" | "medium";
 }
 
+/** a bar where a value goes before the first digest */
 export const PlaceholderBar: FunctionComponent<Props> = ({ width, wrap }) => (
   <span
     class={wrap ? `placeholder-bar placeholder-bar--${wrap}` : "placeholder-bar"}

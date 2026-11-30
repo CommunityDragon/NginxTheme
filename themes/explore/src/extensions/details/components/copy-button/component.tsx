@@ -1,9 +1,11 @@
+// The copy button beside a URL in the panel.
 import type { FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
 import { PanelIcon } from "../panel-icon";
 
+/** CopyButton's props */
 export interface Props {
-  /** the text a click copies (data-cp, handled in index.tsx) */
+  /** the text a click copies (data-cp, handled in state/clicks.ts) */
   url: string;
 }
 

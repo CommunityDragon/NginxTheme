@@ -1,6 +1,8 @@
+// One entry of the docs' side index.
 import type { FunctionComponent } from "preact";
 import { EXTERNAL } from "../../state/links";
 
+/** SideItem's props */
 export interface Props {
   /** the entry's text */
   label: string;

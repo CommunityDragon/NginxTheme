@@ -5,6 +5,7 @@ import { PlaceholderBar } from "../placeholder-bar";
 /** none */
 export type Props = Record<string, never>;
 
+/** bars where a channel card's values go */
 export const ChannelCardValuesPlaceholder: FunctionComponent<Props> = () => (
   <>
     <span class="channel-card__version num">

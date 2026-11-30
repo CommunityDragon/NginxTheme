@@ -1,26 +1,28 @@
+// The panel's bar: its title and buttons.
 import type { FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
 import { PanelIcon } from "../panel-icon";
 
+/** PanelBar's props */
 export interface Props {
   /** "This folder" or "File", in the UI language */
   title: string;
   /** the pathname the pin button pins (folders end in "/") */
-  pin: string;
+  pinPath: string;
   /** whether that pathname is pinned now */
   pinned: boolean;
   /** a file's raw URL, for the button that opens it in a new tab */
   open?: string;
 }
 
-/** the panel's bar: title, pin (and open) buttons, close; index.tsx handles the clicks */
-export const PanelBar: FunctionComponent<Props> = ({ title, pin, pinned, open }) => (
+/** the panel's bar: title, pin (and open) buttons, close; state/clicks.ts handles the clicks */
+export const PanelBar: FunctionComponent<Props> = ({ title, pinPath, pinned, open }) => (
   <>
     <span class="details-bar__title">{title}</span>
     <button
       type="button"
       class={pinned ? "iconbtn details-bar__pin is-on" : "iconbtn details-bar__pin"}
-      data-pin={pin}
+      data-pin={pinPath}
       aria-label={t("details.pin")}
       title={t("details.pin")}
     >

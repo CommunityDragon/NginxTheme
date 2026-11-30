@@ -1,6 +1,8 @@
+// An endpoint's small picture, or its icon when it has none.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
 
+/** EndpointThumb's props */
 export interface Props {
   /** the endpoint's image; unused with an icon */
   src?: string;

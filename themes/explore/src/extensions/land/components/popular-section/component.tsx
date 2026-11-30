@@ -4,6 +4,7 @@ import { t } from "../../../../core/i18n";
 import type { Game } from "../../state/game";
 import { PopularFiles } from "../popular-files";
 
+/** PopularSection's props */
 export interface Props {
   /** the game's root data; missing before a first fetch (or on the main game's root) */
   data?: Game;
@@ -14,6 +15,7 @@ export interface Props {
   class: string;
 }
 
+/** a game's popular folders, in the sidebar or under a short row of versions */
 export const PopularSection: FunctionComponent<Props> = ({ data, game, CD, class: className }) => (
   <section class={className}>
     <h2>{t("land.popular")}</h2>

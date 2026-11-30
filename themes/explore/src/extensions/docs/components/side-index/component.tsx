@@ -1,3 +1,4 @@
+// The docs' side index: the page's contents, the other pages, tools and games.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../../lib/dict";
 import { SECTIONS } from "../../state/contents";
@@ -5,6 +6,7 @@ import type { GameLink } from "../../state/games";
 import { HASHES } from "../../state/links";
 import { SideItem } from "../side-item";
 
+/** SideIndex's props */
 export interface Props {
   /** the extension's strings */
   t: Translate;
@@ -43,11 +45,11 @@ export const SideIndex: FunctionComponent<Props> = ({ t, binViewer, games }) => 
     {games.length ? (
       <>
         <div class="sh">{t("games")}</div>
-        {games.map((g) => (
-          <a class="si" href={g.href}>
-            <img loading="lazy" class="gi sm" src={g.image} alt="" />
-            <span class="t">{g.name}</span>
-            {g.soon ? <small>{t("soon")}</small> : null}
+        {games.map((game) => (
+          <a class="si" href={game.href}>
+            <img loading="lazy" class="gi sm" src={game.image} alt="" />
+            <span class="t">{game.name}</span>
+            {game.soon ? <small>{t("soon")}</small> : null}
           </a>
         ))}
       </>

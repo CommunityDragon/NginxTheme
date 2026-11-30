@@ -5,6 +5,7 @@ import { lolGameDataUrl } from "../../../../lib/game-data";
 import { softHyphenate, widthInLetters } from "../../../../lib/view-tile-names";
 import type { Summary } from "../../state/types";
 
+/** ChampionTile's props */
 export interface Props {
   /** the page's patch ("" outside one) */
   patch: string;
@@ -16,6 +17,7 @@ export interface Props {
   onPick: (name: string) => void;
 }
 
+/** one champion of the picker, linking to its card */
 export const ChampionTile: FunctionComponent<Props> = ({ patch, champion, current, onPick }) => (
   <a
     href={`#${champion.id}`}

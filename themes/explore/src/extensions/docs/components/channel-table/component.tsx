@@ -1,6 +1,8 @@
+// The article's table of patch channels.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../../lib/dict";
 
+/** ChannelTable's props */
 export interface Props {
   /** the extension's strings */
   t: Translate;

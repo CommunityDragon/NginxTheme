@@ -1,32 +1,33 @@
+// The folder toolbar that sticks under the nav on phones.
 import { onScroll, scrollTop } from "../../../core/scroll";
 
-// phones: once the pathbar has gone under the nav, the folder toolbar (filter, list/grid) sticks
-// there (html.tbs, details.css) and slides in while scrolling back up (html.tbv), so the filter is a
-// flick away deep in a long folder; reading on down, it keeps out of the way
+/** phones: once the pathbar has gone under the nav, the folder toolbar (filter, list/grid)
+ *  sticks there (html.tbs, details.css) and slides in while scrolling back up (html.tbv), so the
+ *  filter is a flick away deep in a long folder; reading on down, it keeps out of the way */
 export function stickToolbar() {
-  const d = document;
-  const h = d.documentElement;
-  const pb = d.querySelector("#center > .pathbar");
-  const filt = d.getElementById("filt");
-  if (!pb) return;
-  let y0 = scrollTop();
+  const doc = document;
+  const html = doc.documentElement;
+  const pathbar = doc.querySelector("#center > .pathbar");
+  const filterInput = doc.getElementById("filt");
+  if (!pathbar) return;
+  let lastY = scrollTop();
   new IntersectionObserver(
-    ([e]) => {
-      const on = !e.isIntersecting && e.boundingClientRect.top < 60;
-      h.classList.toggle("tbs", on);
-      if (!on) h.classList.remove("tbv");
+    ([entry]) => {
+      const stuck = !entry.isIntersecting && entry.boundingClientRect.top < 60;
+      html.classList.toggle("tbs", stuck);
+      if (!stuck) html.classList.remove("tbv");
     },
     { rootMargin: "-60px 0px 0px" },
-  ).observe(pb);
+  ).observe(pathbar);
   onScroll(() => {
     const y = scrollTop();
-    if (Math.abs(y - y0) < 12) return;
-    h.classList.toggle(
+    if (Math.abs(y - lastY) < 12) return;
+    html.classList.toggle(
       "tbv",
-      h.classList.contains("tbs") &&
-        !h.classList.contains("sel") &&
-        (y < y0 || d.activeElement === filt),
+      html.classList.contains("tbs") &&
+        !html.classList.contains("sel") &&
+        (y < lastY || doc.activeElement === filterInput),
     );
-    y0 = y;
+    lastY = y;
   });
 }

@@ -1,3 +1,4 @@
+// The docs article: "How raw is organised".
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
 import type { Translate } from "../../../../lib/dict";
@@ -5,6 +6,7 @@ import { breakAfter, rawHtml } from "../../../../lib/markup";
 import { EXTERNAL, HASHES, SAMPLE, SOURCE } from "../../state/links";
 import { ChannelTable } from "../channel-table";
 
+/** Article's props */
 export interface Props {
   /** the extension's strings */
   t: Translate;

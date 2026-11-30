@@ -10,6 +10,7 @@ import { ChannelCardValuesPlaceholder } from "../channel-card-values-placeholder
 import { PopularSection } from "../popular-section";
 import { YourFiles } from "../your-files";
 
+/** GameSidebar's props */
 export interface Props {
   /** the game's root data; missing before a first fetch: placeholders */
   data?: Game;
@@ -20,18 +21,22 @@ export interface Props {
   few: boolean;
 }
 
-export const GameSidebar: FunctionComponent<Props> = ({ data: x, game: gm, CD, few }) => {
-  const card = (c: "latest" | "pbe", e: Export | undefined, ts?: number) => {
-    const [v, b] = build(e, (c === "latest" && x && liveDir(x, e)?.[0]) || "");
+/** another game's root, right: the live (and pbe) card, your files and the popular files */
+export const GameSidebar: FunctionComponent<Props> = ({ data, game, CD, few }) => {
+  const card = (channel: "latest" | "pbe", exported: Export | undefined, updatedAt?: number) => {
+    const [version, buildName] = build(
+      exported,
+      (channel === "latest" && data && liveDir(data, exported)?.[0]) || "",
+    );
     return (
-      <ChannelCard game={gm} channel={c}>
-        {x ? (
+      <ChannelCard game={game} channel={channel}>
+        {data ? (
           <ChannelCardValues
             CD={CD}
-            version={v}
-            build={b}
-            updated={ts}
-            none={x.p.length ? "…" : t("land.notYet")}
+            version={version}
+            build={buildName}
+            updated={updatedAt}
+            none={data.p.length ? "…" : t("land.notYet")}
           />
         ) : (
           <ChannelCardValuesPlaceholder />
@@ -40,17 +45,17 @@ export const GameSidebar: FunctionComponent<Props> = ({ data: x, game: gm, CD, f
     );
   };
   // before a first fetch: its pbe card too where it has art for one (card-pbe.webp)
-  const hasPbe = (x ? !!(x.pt || x.pe) : true) && !!GAMES[gm].cards.pbe;
+  const hasPbe = (data ? !!(data.pt || data.pe) : true) && !!GAMES[game].cards.pbe;
   return (
     <aside class="homegrid__side side">
       <h2>{t("home.channels")}</h2>
       <div class="channel-cards">
-        {card("latest", x?.e, x?.lt)}
-        {hasPbe && card("pbe", x?.pe, x?.pt)}
+        {card("latest", data?.e, data?.lt)}
+        {hasPbe && card("pbe", data?.pe, data?.pt)}
       </div>
       {!hasPbe && <p class="last-check">{t("land.liveOnly")}</p>}
       <YourFiles CD={CD} />
-      {!few && <PopularSection data={x} game={gm} CD={CD} class="homegrid__section" />}
+      {!few && <PopularSection data={data} game={game} CD={CD} class="homegrid__section" />}
     </aside>
   );
 };

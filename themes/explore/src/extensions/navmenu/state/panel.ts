@@ -5,9 +5,10 @@ import type { Popup } from "./popup";
 
 const OPEN_DELAY = 50;
 const CLOSE_DELAY = 50;
-const DUR = 350; // the CSS transition, also how long an old panel stays for its exit
-const OUT = 150;
+const TRANSITION_MS = 350; // the CSS transition, also how long an old panel stays for its exit
+const CLOSE_FADE_MS = 150;
 
+/** the desktop panel: which one is open, and the moves */
 export interface Panel {
   /** the open panel's index, -1 for none */
   readonly current: number;
@@ -16,8 +17,8 @@ export interface Panel {
   hide(focus?: boolean): void;
   /** hide after the close delay (the pointer left) */
   later(): void;
-  /** run fn after the open delay (the pointer arrived) */
-  soon(fn: () => void): void;
+  /** run the callback after the open delay (the pointer arrived) */
+  soon(callback: () => void): void;
   /** drop a pending open or close */
   cancel(): void;
   /** drop a pending close or hide: the pointer is over the popup */
@@ -26,120 +27,116 @@ export interface Panel {
   links(): HTMLElement[];
 }
 
-export function desktopPanel({
-  positioner: pos,
-  popup: pop,
-  triggers: bs,
-  panels: ps,
-}: Popup): Panel {
-  let cur = -1;
-  let tOpen = 0;
-  let tClose = 0;
-  let tHide = 0;
-  const outs = new Map<HTMLElement, number>();
-  const reflow = () => pop.offsetWidth;
+/** the desktop panel's motion over the shared popup */
+export function desktopPanel({ positioner, popup, triggers, panels }: Popup): Panel {
+  let current = -1;
+  let openTimer = 0;
+  let closeTimer = 0;
+  let hideTimer = 0;
+  const leaving = new Map<HTMLElement, number>();
+  const reflow = () => popup.offsetWidth;
 
   const place = (i: number) => {
-    const a = bs[i].getBoundingClientRect();
-    const p = ps[i];
-    const w = p.offsetWidth;
-    const left = Math.max(8, Math.min(a.left, innerWidth - w - 8));
-    pos.style.top = `${a.bottom + 8}px`;
-    pos.style.left = `${left}px`;
-    pop.style.width = `${w}px`;
-    pop.style.height = `${p.offsetHeight}px`;
-    pop.style.transformOrigin = `${a.left + a.width / 2 - left}px 0`;
+    const rect = triggers[i].getBoundingClientRect();
+    const panel = panels[i];
+    const w = panel.offsetWidth;
+    const left = Math.max(8, Math.min(rect.left, innerWidth - w - 8));
+    positioner.style.top = `${rect.bottom + 8}px`;
+    positioner.style.left = `${left}px`;
+    popup.style.width = `${w}px`;
+    popup.style.height = `${panel.offsetHeight}px`;
+    popup.style.transformOrigin = `${rect.left + rect.width / 2 - left}px 0`;
   };
 
   const show = (i: number) => {
-    clearTimeout(tClose);
-    clearTimeout(tHide);
-    if (i === cur) return;
-    const p = ps[i];
-    const t = outs.get(p);
-    if (t) {
-      clearTimeout(t);
-      outs.delete(p);
+    clearTimeout(closeTimer);
+    clearTimeout(hideTimer);
+    if (i === current) return;
+    const panel = panels[i];
+    const timer = leaving.get(panel);
+    if (timer) {
+      clearTimeout(timer);
+      leaving.delete(panel);
     }
-    p.classList.remove("is-leaving");
-    p.hidden = false;
-    if (cur < 0 || pos.hidden || pop.classList.contains("is-closing")) {
+    panel.classList.remove("is-leaving");
+    panel.hidden = false;
+    if (current < 0 || positioner.hidden || popup.classList.contains("is-closing")) {
       // fresh open: jump into place, then scale in
-      for (const q of ps) if (q !== p) q.hidden = true;
-      pos.hidden = false;
-      pos.classList.add("is-instant");
-      pop.classList.remove("is-closing");
-      pop.classList.add("is-opening");
-      p.classList.remove("is-entering");
+      for (const other of panels) if (other !== panel) other.hidden = true;
+      positioner.hidden = false;
+      positioner.classList.add("is-instant");
+      popup.classList.remove("is-closing");
+      popup.classList.add("is-opening");
+      panel.classList.remove("is-entering");
       place(i);
       reflow();
-      pos.classList.remove("is-instant");
-      pop.classList.remove("is-opening");
+      positioner.classList.remove("is-instant");
+      popup.classList.remove("is-opening");
     } else {
       // switch: old panel out one way, new one in from the other, popup morphs between them
-      const old = ps[cur];
-      const fwd = i > cur;
-      p.style.setProperty("--nav-menu-slide", fwd ? "50%" : "-50%");
-      old.style.setProperty("--nav-menu-slide", fwd ? "-50%" : "50%");
-      p.classList.add("is-entering");
+      const old = panels[current];
+      const forward = i > current;
+      panel.style.setProperty("--nav-menu-slide", forward ? "50%" : "-50%");
+      old.style.setProperty("--nav-menu-slide", forward ? "-50%" : "50%");
+      panel.classList.add("is-entering");
       reflow();
       place(i);
-      p.classList.remove("is-entering");
+      panel.classList.remove("is-entering");
       old.classList.add("is-leaving");
-      outs.set(
+      leaving.set(
         old,
         window.setTimeout(() => {
-          outs.delete(old);
+          leaving.delete(old);
           old.classList.remove("is-leaving");
-          if (ps[cur] !== old) old.hidden = true;
-        }, DUR),
+          if (panels[current] !== old) old.hidden = true;
+        }, TRANSITION_MS),
       );
-      bs[cur].setAttribute("aria-expanded", "false");
+      triggers[current].setAttribute("aria-expanded", "false");
     }
-    cur = i;
-    bs[i].setAttribute("aria-expanded", "true");
+    current = i;
+    triggers[i].setAttribute("aria-expanded", "true");
   };
 
   const hide = (focus?: boolean) => {
-    clearTimeout(tOpen);
-    clearTimeout(tClose);
-    if (cur < 0) return;
-    const b = bs[cur];
-    b.setAttribute("aria-expanded", "false");
-    if (focus) b.focus();
-    cur = -1;
-    pop.classList.add("is-closing");
-    tHide = window.setTimeout(() => {
-      pos.hidden = true;
-      pop.classList.remove("is-closing");
-      for (const q of ps) q.hidden = true;
-    }, OUT);
+    clearTimeout(openTimer);
+    clearTimeout(closeTimer);
+    if (current < 0) return;
+    const trigger = triggers[current];
+    trigger.setAttribute("aria-expanded", "false");
+    if (focus) trigger.focus();
+    current = -1;
+    popup.classList.add("is-closing");
+    hideTimer = window.setTimeout(() => {
+      positioner.hidden = true;
+      popup.classList.remove("is-closing");
+      for (const panel of panels) panel.hidden = true;
+    }, CLOSE_FADE_MS);
   };
 
   const later = () => {
-    clearTimeout(tOpen);
-    clearTimeout(tClose);
-    tClose = window.setTimeout(() => hide(), CLOSE_DELAY);
+    clearTimeout(openTimer);
+    clearTimeout(closeTimer);
+    closeTimer = window.setTimeout(() => hide(), CLOSE_DELAY);
   };
 
   return {
     get current() {
-      return cur;
+      return current;
     },
     show,
     hide,
     later,
-    soon: (fn) => {
-      tOpen = window.setTimeout(fn, OPEN_DELAY);
+    soon: (callback) => {
+      openTimer = window.setTimeout(callback, OPEN_DELAY);
     },
     cancel: () => {
-      clearTimeout(tClose);
-      clearTimeout(tOpen);
+      clearTimeout(closeTimer);
+      clearTimeout(openTimer);
     },
     keep: () => {
-      clearTimeout(tClose);
-      clearTimeout(tHide);
+      clearTimeout(closeTimer);
+      clearTimeout(hideTimer);
     },
-    links: () => (cur < 0 ? [] : [...ps[cur].querySelectorAll<HTMLElement>("a[href]")]),
+    links: () => (current < 0 ? [] : [...panels[current].querySelectorAll<HTMLElement>("a[href]")]),
   };
 }

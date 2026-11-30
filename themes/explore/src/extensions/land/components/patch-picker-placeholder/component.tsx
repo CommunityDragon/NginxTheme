@@ -2,8 +2,7 @@
 import { MAIN } from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
-import { season } from "../../state/placeholders";
-import { bars } from "../../state/util";
+import { bars, season } from "../../state/placeholders";
 import { PlaceholderBar } from "../placeholder-bar";
 import { SpriteIcon } from "../sprite-icon";
 import { TimelinePlaceholder } from "../timeline-placeholder";
@@ -11,6 +10,7 @@ import { TimelinePlaceholder } from "../timeline-placeholder";
 /** none */
 export type Props = Record<string, never>;
 
+/** bars where the main game's patches go */
 export const PatchPickerPlaceholder: FunctionComponent<Props> = () => (
   <section class="homegrid__main pick is-placeholder" aria-busy="true" aria-labelledby="pk">
     <header>

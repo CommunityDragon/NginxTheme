@@ -1,3 +1,4 @@
+// The panel's body for a selected file.
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
 import type { FileActionLink } from "../../state/file-actions";
@@ -6,6 +7,7 @@ import { FileActions } from "../file-actions";
 import { PanelIcon } from "../panel-icon";
 import { UrlText } from "../url-text";
 
+/** FileBody's props */
 export interface Props {
   /** the file's name */
   name: string;
@@ -28,32 +30,34 @@ export interface Props {
 }
 
 /** the selected file: preview, name, buttons, links and facts */
-export const FileBody: FunctionComponent<Props> = (p) => {
+export const FileBody: FunctionComponent<Props> = (props) => {
   // the name may break before each dot, never inside the extension
-  const name = p.name.split(".").flatMap((x, i) => (i ? [<wbr />, `.${x}`] : x ? [x] : []));
+  const name = props.name
+    .split(".")
+    .flatMap((part, i) => (i ? [<wbr />, `.${part}`] : part ? [part] : []));
   return (
     <>
-      {p.preview}
+      {props.preview}
       <h3>{name}</h3>
-      <div class="sub num">{p.summary}</div>
-      <FileActions url={p.url} action={p.action} />
-      {p.cdn ? (
+      <div class="sub num">{props.summary}</div>
+      <FileActions url={props.url} action={props.action} />
+      {props.cdn ? (
         <>
           <h4>{t("details.cdn")}</h4>
           <div class="details-cdn">
             <PanelIcon name="globe" />
-            <UrlText url={p.cdn} keepHost />
-            <CopyButton url={p.cdn} />
+            <UrlText url={props.cdn} keepHost />
+            <CopyButton url={props.cdn} />
           </div>
         </>
       ) : null}
-      {p.link}
+      {props.link}
       <h4>{t("details.details")}</h4>
       <dl class="details-facts num">
         <dt>{t("fileExplorer.size")}</dt>
-        <dd>{p.size}</dd>
+        <dd>{props.size}</dd>
         <dt>{t("fileExplorer.modified")}</dt>
-        <dd>{p.modified}</dd>
+        <dd>{props.modified}</dd>
       </dl>
     </>
   );

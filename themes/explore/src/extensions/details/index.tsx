@@ -9,45 +9,49 @@
 //
 // For other extensions (documented in ARCHITECTURE.md):
 //   - `cd:sel` on document, detail {name, href, url, kb} | null, after each selection change
-//   - #details #dw: an empty slot above the panel body for page widgets; this extension never touches it
+//   - #details #dw: an empty slot above the panel body for page widgets; this extension never
+//     touches it
 //   - `cd:pins` on document after the pin button changed localStorage cd.pins (pins extension)
+//
+// mount() sets up, in order:
+// 1. the panel's bar and body in aside#details;
+// 2. drawing: "This folder" or the selected file, and its text preview once it is loaded;
+// 3. selection: the row's highlight, the URL hash, `cd:sel` and the phone's sheet;
+// 4. the events: panel buttons and file links (clicks), Back / Forward, and the keys;
+// 5. the phone's sticky folder toolbar;
+// 6. the first panel: the file a #f= link names, or "This folder".
 
 import { Fragment, render } from "preact";
 import type { Ctx } from "../../core/ext/api";
-import { t } from "../../core/i18n";
 import { fit } from "../../lib/fit";
 import { kindOf, type Row, readyRows, settle } from "../../lib/rows";
-import { FileBody } from "./components/file-body";
-import { FilePreview } from "./components/file-preview";
-import { FolderBody } from "./components/folder-body";
-import { LinkBlock } from "./components/link-block";
-import { PanelBar } from "./components/panel-bar";
-import { cdnFor } from "./state/cdn-link";
+import { listenClicks } from "./state/clicks";
 import { fileActions } from "./state/file-actions";
 import { selectedRule, selectionHash } from "./state/hash";
 import { listenKeys } from "./state/keys";
+import { panelContent } from "./state/panel-content";
 import type { Preview } from "./state/preview";
 import { reveal } from "./state/reveal";
 import { sheet } from "./state/sheet";
 import { stickToolbar } from "./state/sticky-toolbar";
-import { currentVersion, readPins, showPanel, togglePin } from "./state/storage";
-import { fileSummary, folderSummary } from "./state/summary";
+import { currentVersion, showPanel } from "./state/storage";
 import "./details.css";
 
-const d = document;
-const h = d.documentElement;
+const doc = document;
+const html = doc.documentElement;
 
+/** fills the details panel and follows the selection */
 export default async function mount(ctx: Ctx) {
   const { CD, route, toast } = ctx;
   const action = fileActions(ctx);
-  const el = d.getElementById("details");
-  if (!el) return;
-  const panelEl = el;
+  const detailsElement = doc.getElementById("details");
+  if (!detailsElement) return;
+  const panel = detailsElement;
   const base = location.pathname;
-  const abs = (h: string) => location.origin + base + h;
-  const all = await readyRows();
-  const hash = selectionHash(all);
-  let sel: Row | null = null;
+  const absoluteUrl = (href: string) => location.origin + base + href;
+  const rows = await readyRows();
+  const hash = selectionHash(rows);
+  let selected: Row | null = null;
   let tab = "latest";
   const version = currentVersion(CD, route.patch);
 
@@ -59,171 +63,109 @@ export default async function mount(ctx: Ctx) {
         <div class="details-main" />
       </div>
     </>,
-    el,
+    detailsElement,
   );
-  el.hidden = false;
-  const bar = el.firstElementChild as HTMLElement;
-  const main = el.querySelector(".details-main") as HTMLElement;
+  detailsElement.hidden = false;
+  const bar = detailsElement.firstElementChild as HTMLElement;
+  const main = detailsElement.querySelector(".details-main") as HTMLElement;
 
   let token = 0;
   // the loaded preview of a text file (or its .bin's JSON), once it is in; null when it failed
   let loaded: Preview | null | undefined;
-  const binJsonOf = (r: Row) =>
-    kindOf(r.name) === "bin" ? all.find((x) => x.name === `${r.name}.json`) : undefined;
-  const link = (url: string) => (
-    <LinkBlock url={url} patch={route.patch} version={version} tab={tab} />
-  );
-
-  // "This folder": [bar, body]
-  const folder = () => [
-    <PanelBar title={t("details.folder")} pin={base} pinned={readPins().includes(base)} />,
-    <FolderBody
-      name={CD.segments[CD.segments.length - 1] || "/"}
-      summary={folderSummary(CD, all)}
-      url={location.origin + base}
-      link={link(location.origin + base)}
-    />,
-  ];
-  // one file: [bar, body]
-  const file = (r: Row) => {
-    const url = abs(r.href);
-    const k = kindOf(r.name);
-    return [
-      <PanelBar
-        title={t("details.file")}
-        pin={base + r.href}
-        pinned={readPins().includes(base + r.href)}
-        open={url}
-      />,
-      <FileBody
-        name={r.name}
-        url={url}
-        summary={fileSummary(CD, r, k)}
-        size={CD.formatSize(r.size)}
-        modified={CD.formatDate(r.date, 1)}
-        action={action(r.name)}
-        cdn={cdnFor(route.patch, route.prefix + r.name)}
-        preview={
-          <FilePreview
-            kind={k}
-            url={url}
-            icons={/icons/i.test(route.prefix)}
-            text={k === "text" || !!binJsonOf(r)}
-            loaded={loaded}
-            lang={CD.lang}
-          />
-        }
-        link={link(url)}
-      />,
-    ];
-  };
-  function preview(r: Row) {
-    const binJson = binJsonOf(r);
-    if (kindOf(r.name) !== "text" && !binJson) return;
-    const my = ++token;
-    const src = binJson || r;
-    const done = (v: Preview | null) => {
-      if (my !== token) return;
-      loaded = v;
+  const content = panelContent({
+    CD,
+    route,
+    rows,
+    base,
+    absoluteUrl,
+    action,
+    version,
+    tab: () => tab,
+    loaded: () => loaded,
+  });
+  function preview(row: Row) {
+    const binJson = content.binJsonOf(row);
+    if (kindOf(row.name) !== "text" && !binJson) return;
+    const thisToken = ++token;
+    const src = binJson || row;
+    const done = (result: Preview | null) => {
+      if (thisToken !== token) return;
+      loaded = result;
       draw();
     };
     // the fetch, cache and highlighter are a chunk of their own: only text previews need them
     import("./state/preview")
-      .then(({ preview }) => preview(abs(src.href), src.date, !!binJson))
+      .then(({ preview }) => preview(absoluteUrl(src.href), src.date, !!binJson))
       .then(done)
       .catch(() => done(null));
   }
 
   // each selection or tab is a new panel, its elements as fresh as innerHTML made them (focus does
   // not stay on the last file's buttons); a loaded preview or a pin only updates the one in place
-  let gen = 0;
+  let generation = 0;
   const draw = () => {
-    const [b, m] = sel ? file(sel) : folder();
-    render(<Fragment key={gen}>{b}</Fragment>, bar);
-    render(<Fragment key={gen}>{m}</Fragment>, main);
+    const [barContent, bodyContent] = selected ? content.file(selected) : content.folder();
+    render(<Fragment key={generation}>{barContent}</Fragment>, bar);
+    render(<Fragment key={generation}>{bodyContent}</Fragment>, main);
   };
   const show = () => {
-    gen++;
+    generation++;
     draw();
   };
 
   // ---- selection --------------------------------------------------------------------------------
-  const st = d.createElement("style");
-  d.head.append(st);
-  function select(r: Row | null, how: "click" | "kb" | "pop" = "click") {
-    if (r === sel) return;
-    const had = !!sel;
-    sel = r;
+  const selectionStyle = doc.createElement("style");
+  doc.head.append(selectionStyle);
+  function select(row: Row | null, cause: "click" | "kb" | "pop" = "click") {
+    if (row === selected) return;
+    const hadSelection = !!selected;
+    selected = row;
     token++;
     loaded = undefined;
-    h.classList.toggle("sel", !!r);
-    if (r && !h.classList.contains("dp")) showPanel(CD, true, false);
-    if (how !== "pop") hash.write(r, had);
-    st.textContent = r ? selectedRule(r.href) : "";
+    html.classList.toggle("sel", !!row);
+    if (row && !html.classList.contains("dp")) showPanel(CD, true, false);
+    if (cause !== "pop") hash.write(row, hadSelection);
+    selectionStyle.textContent = row ? selectedRule(row.href) : "";
     show();
-    if (r) preview(r);
-    if (r && innerWidth <= 860) panelEl.scrollTop = 0;
+    if (row) preview(row);
+    if (row && innerWidth <= 860) panel.scrollTop = 0;
     // keyboard moves anywhere; on a phone also taps and Back/Forward, since the sheet opens over
     // the lower part of the list (a #f= link on load is revealed once the page has settled, below)
-    if (r && (how === "kb" || innerWidth <= 860)) reveal(r, how === "click");
-    d.dispatchEvent(
+    if (row && (cause === "kb" || innerWidth <= 860)) reveal(row, cause === "click");
+    doc.dispatchEvent(
       new CustomEvent("cd:sel", {
-        detail: r ? { name: r.name, href: r.href, url: abs(r.href), kb: how === "kb" } : null,
+        detail: row
+          ? { name: row.name, href: row.href, url: absoluteUrl(row.href), kb: cause === "kb" }
+          : null,
       }),
     );
   }
-  const close = sheet({ panel: panelEl, bar, selected: () => sel, clear: () => select(null) });
+  const close = sheet({ panel, bar, selected: () => selected, clear: () => select(null) });
 
   // ---- events -----------------------------------------------------------------------------------
-  d.addEventListener("click", (e) => {
-    const tg = e.target as Element;
-    // panel buttons
-    const b = tg.closest?.(
-      "#details [data-cp],#details [data-pin],#details [data-x],#details [data-tab],.panelbtn",
-    );
-    if (b) {
-      const ds = (b as HTMLElement).dataset;
-      if (ds.cp)
-        navigator.clipboard?.writeText(ds.cp).then(
-          () => toast(t("list.copied")),
-          () => {},
-        );
-      else if (ds.pin) {
-        const on = togglePin(CD, ds.pin);
-        draw();
-        d.dispatchEvent(new CustomEvent("cd:pins"));
-        toast(t(on ? "pins.on" : "pins.off"));
-      } else if (ds.tab) {
-        tab = ds.tab;
-        show();
-      } else if ("x" in ds) {
-        if (sel) close();
-        else showPanel(CD, false);
-      } else showPanel(CD, !h.classList.contains("dp"));
-      return;
-    }
-    // file links in the list and grid
-    const me = e as MouseEvent;
-    if (e.defaultPrevented || me.button || me.metaKey || me.ctrlKey || me.shiftKey || me.altKey)
-      return;
-    const a = tg.closest?.("#list tbody a[href],#grid a[href]");
-    const href = a?.getAttribute("href");
-    // folders (also "x/?C=M&O=A" on a sorted listing) navigate
-    const r = href ? all.find((x) => x.href === href) : undefined;
-    if (!r || r.dir) return;
-    e.preventDefault();
-    select(sel === r ? null : r);
+  listenClicks({
+    CD,
+    toast,
+    rows,
+    selected: () => selected,
+    select,
+    pickTab: (picked) => {
+      tab = picked;
+      show();
+    },
+    redraw: draw,
+    close,
   });
   addEventListener("popstate", () => {
     hash.popped();
     select(hash.read(), "pop");
   });
   listenKeys({
-    selected: () => sel,
-    select: (r) => select(r, "kb"),
+    selected: () => selected,
+    select: (row) => select(row, "kb"),
     close,
-    open: (r) => {
-      location.href = abs(r.href);
+    open: (row) => {
+      location.href = absoluteUrl(row.href);
     },
   });
   // a filtered-out selection stays selected (it is still in the URL); nothing to do on cd:filter
@@ -232,13 +174,14 @@ export default async function mount(ctx: Ctx) {
 
   const first = hash.read();
   if (first) {
-    sel = null;
+    selected = null;
     // a shared #f= link: select without a new history entry, and keep it in view while the page
     // around it is still building (the grid extension brings its own card in)
     select(first, "pop");
-    settle(() => sel === first && reveal(first));
+    settle(() => selected === first && reveal(first));
   } else show();
-  // boot.ts held the sheet spacer for a #f= link; html.sel carries it from here (or nothing matched)
-  h.classList.remove("fsel");
+  // boot.ts held the sheet spacer for a #f= link; html.sel carries it from here (or nothing
+  // matched)
+  html.classList.remove("fsel");
   fit();
 }

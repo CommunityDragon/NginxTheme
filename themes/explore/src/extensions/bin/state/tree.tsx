@@ -8,15 +8,17 @@ import { highlight } from "../../../lib/highlight";
 import { breakAfter } from "../../../lib/markup";
 import { type BinObject, isAsset, isHash } from "./data";
 
-type N = ComponentChildren;
+type Children = ComponentChildren;
 
-const KIDS = 200; // children of one list/map rendered per "show more"
-const AUTO = 300; // lines a body may auto-expand before nested containers stay folded
+const CHILDREN_PER_PAGE = 200; // children of one list/map rendered per "show more"
+const AUTO_OPEN_LINES = 300; // lines a body may auto-expand before nested containers stay folded
 
 /** one build: the lines drawn so far, and the lowercased query whose matches open containers */
-type Build = { n: number; q: string };
+type Build = { linesDrawn: number; query: string };
 
+/** what the tree lines need */
 export interface TreeOptions {
+  /** the extension's strings */
   t: Translate;
   /** the raw URL of an asset path */
   rawOf: (path: string) => string;
@@ -24,152 +26,175 @@ export interface TreeOptions {
   query: () => string;
 }
 
+/** an object's tree lines, built on demand */
 export type Tree = ReturnType<typeof createTree>;
 
+/** builds objects' fields as tree lines, and the children of a container when it is clicked */
 export function createTree({ t, rawOf, query }: TreeOptions) {
-  // the first match of the query marked; `f` maps each piece of text (fold adds break chances)
-  const hl = (s: string, f?: (x: string) => N) => highlight(s, query(), f);
+  // the first match of the query marked; mapPiece maps each piece of text (fold adds break
+  // chances)
+  const mark = (text: string, mapPiece?: (piece: string) => Children) =>
+    highlight(text, query(), mapPiece);
   // a break chance after each "/" and "_" of a string's text (inside the <mark> too), so a narrow
   // row folds a path between folders rather than inside a name
-  const fold = (s: string) => breakAfter(s, /[/_]/g);
-  // a string in quotes, the quotes joined to its first and last text as in the markup this replaced:
-  // WebKit shapes each text node apart, so a quote in a node of its own kerns differently
-  const quoted = (v: string) => {
-    const a = [hl(v, fold)].flat(2);
-    if (typeof a[0] === "string") a[0] = `"${a[0]}`;
-    else a.unshift('"');
-    const n = a.length - 1;
-    if (typeof a[n] === "string") a[n] = `${a[n]}"`;
-    else a.push('"');
-    return a;
+  const fold = (text: string) => breakAfter(text, /[/_]/g);
+  // a string in quotes, the quotes joined to its first and last text as in the markup this
+  // replaced: WebKit shapes each text node apart, so a quote in a node of its own kerns differently
+  const quoted = (text: string) => {
+    const pieces = [mark(text, fold)].flat(2);
+    if (typeof pieces[0] === "string") pieces[0] = `"${pieces[0]}`;
+    else pieces.unshift('"');
+    const last = pieces.length - 1;
+    if (typeof pieces[last] === "string") pieces[last] = `${pieces[last]}"`;
+    else pieces.push('"');
+    return pieces;
   };
-  const val = (v: unknown): N => {
-    if (isAsset(v)) {
-      const r = rawOf(v);
+  const valueNode = (value: unknown): Children => {
+    if (isAsset(value)) {
+      const url = rawOf(value);
       return (
         <a
           class="bin-line__value bin-line__value--asset"
-          href={r}
+          href={url}
           target="_blank"
           rel="noopener"
-          title={t("opens", { p: r })}
+          title={t("opens", { p: url })}
         >
-          {quoted(v)}
+          {quoted(value)}
         </a>
       );
     }
-    if (typeof v === "string") return <span class="bin-line__value s">{quoted(v)}</span>;
-    if (typeof v === "number")
-      return <span class="bin-line__value n">{Number.isInteger(v) ? v : +v.toFixed(4)}</span>;
+    if (typeof value === "string") return <span class="bin-line__value s">{quoted(value)}</span>;
+    if (typeof value === "number")
+      return (
+        <span class="bin-line__value n">{Number.isInteger(value) ? value : +value.toFixed(4)}</span>
+      );
     return (
-      <span class={typeof v === "boolean" ? "bin-line__value b" : "bin-line__value"}>
-        {String(v)}
+      <span class={typeof value === "boolean" ? "bin-line__value b" : "bin-line__value"}>
+        {String(value)}
       </span>
     );
   };
-  const key = (k: string) =>
-    isHash(k) ? (
+  const keyNode = (key: string) =>
+    isHash(key) ? (
       <span class="bin-line__key bin-line__key--hash" title={t("hash")}>
-        {hl(k)}
+        {mark(key)}
       </span>
     ) : (
-      <span class="bin-line__key">{hl(k)}</span>
+      <span class="bin-line__key">{mark(key)}</span>
     );
-  const line = (dp: number, h: N) => (
-    <div class="bin-line" style={`--d:${dp}`}>
-      {h}
+  const line = (depth: number, content: Children) => (
+    <div class="bin-line" style={`--d:${depth}`}>
+      {content}
     </div>
   );
 
-  let reg: [unknown, number][] = [];
-  const has = (v: unknown, q: string) => JSON.stringify(v).toLowerCase().includes(q);
-  const size = (v: object) =>
-    Array.isArray(v) ? v.length : Object.keys(v).length - ("__type" in v ? 1 : 0);
+  let containers: [unknown, number][] = [];
+  const holds = (value: unknown, needle: string) =>
+    JSON.stringify(value).toLowerCase().includes(needle);
+  const size = (value: object) =>
+    Array.isArray(value) ? value.length : Object.keys(value).length - ("__type" in value ? 1 : 0);
 
-  const kids = (id: number, from: number, c: Build): N[] => {
-    const [v, dp] = reg[id];
-    const arr = Array.isArray(v);
-    const ents: [string | number, unknown][] = arr
-      ? (v as unknown[]).map((x, i) => [i, x])
-      : Object.entries(v as BinObject).filter(([k]) => k !== "__type");
-    const end = Math.min(ents.length, from + KIDS);
-    const h: N[] = [];
+  const children = (id: number, from: number, build: Build): Children[] => {
+    const [container, depth] = containers[id];
+    const isArray = Array.isArray(container);
+    const entries: [string | number, unknown][] = isArray
+      ? (container as unknown[]).map((child, i) => [i, child])
+      : Object.entries(container as BinObject).filter(([key]) => key !== "__type");
+    const end = Math.min(entries.length, from + CHILDREN_PER_PAGE);
+    const lines: Children[] = [];
     for (let i = from; i < end; i++) {
-      const [k, x] = ents[i];
-      h.push(item(arr ? <span class="bin-line__index">{k}</span> : key(k as string), x, dp + 1, c));
+      const [key, child] = entries[i];
+      lines.push(
+        item(
+          isArray ? <span class="bin-line__index">{key}</span> : keyNode(key as string),
+          child,
+          depth + 1,
+          build,
+        ),
+      );
     }
-    if (end < ents.length)
-      h.push(
+    if (end < entries.length)
+      lines.push(
         line(
-          dp + 1,
+          depth + 1,
           <button type="button" class="bin-line__more" data-m={id} data-s={end}>
-            {t("more", { n: ents.length - end })}
+            {t("more", { n: entries.length - end })}
           </button>,
         ),
       );
-    return h;
+    return lines;
   };
-  const cont = (head: N, v: object, dp: number, c: Build): N => {
-    const n = size(v);
-    if (!n) return line(dp, head);
-    const id = reg.push([v, dp]) - 1;
-    const open = c.n < AUTO && (c.q ? has(v, c.q) : n <= 40);
-    c.n++;
+  const containerNode = (head: Children, value: object, depth: number, build: Build): Children => {
+    const count = size(value);
+    if (!count) return line(depth, head);
+    const id = containers.push([value, depth]) - 1;
+    const open =
+      build.linesDrawn < AUTO_OPEN_LINES && (build.query ? holds(value, build.query) : count <= 40);
+    build.linesDrawn++;
     return [
       <div
         class={open ? "bin-line bin-line--container is-open" : "bin-line bin-line--container"}
-        style={`--d:${dp}`}
+        style={`--d:${depth}`}
         data-n={id}
       >
         <Icon name="right" class="sm bin-line__chevron" />
         {head}
       </div>,
-      open ? <div class="bin-group">{kids(id, 0, c)}</div> : null,
+      open ? <div class="bin-group">{children(id, 0, build)}</div> : null,
     ];
   };
-  const item = (head: N, x: unknown, dp: number, c: Build): N => {
-    c.n++;
-    if (Array.isArray(x)) {
-      if (x.length && x.length <= 8 && x.every((n) => typeof n === "number"))
-        return line(dp, [
+  const item = (head: Children, value: unknown, depth: number, build: Build): Children => {
+    build.linesDrawn++;
+    if (Array.isArray(value)) {
+      if (value.length && value.length <= 8 && value.every((entry) => typeof entry === "number"))
+        return line(depth, [
           head,
-          <span class="bin-line__value">[{x.map((n, i) => [i ? ", " : null, val(n)])}]</span>,
+          <span class="bin-line__value">
+            [{value.map((entry, i) => [i ? ", " : null, valueNode(entry)])}]
+          </span>,
         ]);
-      return cont(
-        [head, <span class="bin-line__type">{t("list", { n: x.length })}</span>],
-        x,
-        dp,
-        c,
+      return containerNode(
+        [head, <span class="bin-line__type">{t("list", { n: value.length })}</span>],
+        value,
+        depth,
+        build,
       );
     }
-    if (x && typeof x === "object") {
-      const o = x as BinObject;
-      const ks = Object.keys(o);
-      if (o.__type && ks.length === 2 && "baseValue" in o)
-        return line(dp, [
+    if (value && typeof value === "object") {
+      const object = value as BinObject;
+      const keys = Object.keys(object);
+      if (object.__type && keys.length === 2 && "baseValue" in object)
+        return line(depth, [
           head,
-          val(o.baseValue),
-          <span class="bin-line__type">{hl(o.__type)}</span>,
+          valueNode(object.baseValue),
+          <span class="bin-line__type">{mark(object.__type)}</span>,
         ]);
-      const ty = o.__type ? hl(o.__type) : t("map");
-      return cont([head, <span class="bin-line__type">{ty}</span>], o, dp, c);
+      const typeLabel = object.__type ? mark(object.__type) : t("map");
+      return containerNode(
+        [head, <span class="bin-line__type">{typeLabel}</span>],
+        object,
+        depth,
+        build,
+      );
     }
-    return line(dp, [head, val(x)]);
+    return line(depth, [head, valueNode(value)]);
   };
 
   return {
     /** forget the registered containers: the tree is about to be drawn again */
     reset: () => {
-      reg = [];
+      containers = [];
     },
     /** an object's fields, the containers holding the query's matches opened */
     body: (object: BinObject | undefined) => {
-      const id = reg.push([object, -1]) - 1;
-      return kids(id, 0, { n: 0, q: query().toLowerCase() });
+      const id = containers.push([object, -1]) - 1;
+      return children(id, 0, { linesDrawn: 0, query: query().toLowerCase() });
     },
     /** a folded container's children, its own nested containers left folded */
-    open: (id: number) => kids(id, 0, { n: AUTO, q: "" }),
+    open: (id: number) => children(id, 0, { linesDrawn: AUTO_OPEN_LINES, query: "" }),
     /** the next children of a container cut at "show more" */
-    more: (id: number, from: number) => kids(id, from, { n: 0, q: query().toLowerCase() }),
+    more: (id: number, from: number) =>
+      children(id, from, { linesDrawn: 0, query: query().toLowerCase() }),
   };
 }

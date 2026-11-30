@@ -1,32 +1,35 @@
+// Fetches a .bin.json, with the parsed copy kept in IndexedDB.
 import { idbGet, idbSet } from "../../../core/store";
 import type { BinData } from "./data";
 
+/** the stored copy, under "bin:<url>". Its short field names are stored, so they stay: e the ETag,
+ *  m the Last-Modified, at when it was stored (ms), d the data */
 type Cache = { e: string | null; m: string | null; at: number; d: BinData };
 
 /** fetch + parse, cached in IndexedDB under the URL and revalidated with ETag / Last-Modified.
  *  A failure is a number: the HTTP status, 0 offline with nothing cached, -1 unreadable JSON */
 export async function fetchJson(url: string): Promise<BinData | number> {
   const key = `bin:${url}`;
-  const c = await idbGet<Cache>(key);
+  const cached = await idbGet<Cache>(key);
   // no validator (the dev proxy drops them): trust the copy for ten minutes
-  if (c && !c.e && !c.m && Date.now() - c.at < 6e5) return c.d;
-  const h: Record<string, string> = {};
-  if (c?.e) h["If-None-Match"] = c.e;
-  else if (c?.m) h["If-Modified-Since"] = c.m;
-  let r: Response;
+  if (cached && !cached.e && !cached.m && Date.now() - cached.at < 6e5) return cached.d;
+  const headers: Record<string, string> = {};
+  if (cached?.e) headers["If-None-Match"] = cached.e;
+  else if (cached?.m) headers["If-Modified-Since"] = cached.m;
+  let response: Response;
   try {
-    r = await fetch(url, { headers: h });
+    response = await fetch(url, { headers: headers });
   } catch {
-    return c ? c.d : 0;
+    return cached ? cached.d : 0;
   }
-  if (r.status === 304 && c) return c.d;
-  if (!r.ok) return r.status;
+  if (response.status === 304 && cached) return cached.d;
+  if (!response.ok) return response.status;
   try {
-    const d = (await r.json()) as BinData;
-    const e = r.headers.get("etag");
-    const m = r.headers.get("last-modified");
-    idbSet(key, { e, m, at: Date.now(), d } satisfies Cache);
-    return d;
+    const data = (await response.json()) as BinData;
+    const etag = response.headers.get("etag");
+    const lastModified = response.headers.get("last-modified");
+    idbSet(key, { e: etag, m: lastModified, at: Date.now(), d: data } satisfies Cache);
+    return data;
   } catch {
     return -1;
   }

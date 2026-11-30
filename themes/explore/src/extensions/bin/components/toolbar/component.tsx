@@ -1,7 +1,9 @@
+// The toolbar above the tree: the filter, the object count, tree/JSON and expand all.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
 import type { Translate } from "../../../../lib/dict";
 
+/** Toolbar's props */
 export interface Props {
   /** the extension's strings */
   t: Translate;

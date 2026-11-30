@@ -3,12 +3,18 @@ import { MAIN, OTHER } from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
 import { tn } from "../../../../core/i18n";
 import type { Digest } from "../../state/digest";
-import { dated, KEEP, type M, model } from "../../state/next-patch";
+import {
+  dated,
+  estimateNextPatch,
+  type PatchEstimate,
+  RECENT_PATCHES,
+} from "../../state/next-patch";
 import { patchOf } from "../../state/patch-history";
 import { stick } from "../../state/sticky-card";
 import { NextPatchRow } from "../next-patch-row";
 import { NextPatchesPlaceholder } from "../next-patches-placeholder";
 
+/** NextPatches's props */
 export interface Props {
   /** missing before a first digest: placeholders */
   digest?: Digest;
@@ -18,26 +24,33 @@ export interface Props {
   wait?: boolean;
 }
 
-export const NextPatches: FunctionComponent<Props> = ({ digest: g, lang: l, wait }) => {
-  const hm = g?.hm;
+/** every game's next-patch row, soonest first, on a sticky card */
+export const NextPatches: FunctionComponent<Props> = ({ digest, lang, wait }) => {
+  const homeData = digest?.hm;
   // home's data comes after the patch lists (fetchDigest's early draw): placeholders until then
-  if (!g || !hm) return !g || wait ? <NextPatchesPlaceholder lang={l} /> : <div class="np" />;
-  const ms = [
-    model(MAIN, dated(MAIN, g.p), g.pv && patchOf(MAIN, g.pv)),
-    ...OTHER.map((k) => {
-      const y = g.y?.[k];
-      return model(k, dated(k, y?.h || []), y?.pb && patchOf(k, y.pb[0]), !!y?.u.length);
+  if (!digest || !homeData)
+    return !digest || wait ? <NextPatchesPlaceholder lang={lang} /> : <div class="np" />;
+  const estimates = [
+    estimateNextPatch(MAIN, dated(MAIN, digest.p), digest.pv && patchOf(MAIN, digest.pv)),
+    ...OTHER.map((game) => {
+      const history = digest.y?.[game];
+      return estimateNextPatch(
+        game,
+        dated(game, history?.h || []),
+        history?.pb && patchOf(game, history.pb[0]),
+        !!history?.u.length,
+      );
     }),
   ];
-  const rank = (m: M) => m.next || (m.n ? 9e15 : 9e16);
+  const rank = (estimate: PatchEstimate) => estimate.next || (estimate.patchCount ? 9e15 : 9e16);
   return (
     <div class="np" ref={stick}>
-      {ms
+      {estimates
         .sort((a, b) => rank(a) - rank(b))
-        .map((m) => (
-          <NextPatchRow estimate={m} lang={l} key={m.k} />
+        .map((estimate) => (
+          <NextPatchRow estimate={estimate} lang={lang} key={estimate.game} />
         ))}
-      <p class="how">{tn("land.npHow", KEEP)}</p>
+      <p class="how">{tn("land.npHow", RECENT_PATCHES)}</p>
     </div>
   );
 };
