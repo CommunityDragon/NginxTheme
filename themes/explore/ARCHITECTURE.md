@@ -1,184 +1,328 @@
 # Explore theme: how it works
 
-Everything is client-side. nginx and the server need no changes. The extension system has a guide
-of its own: [src/extensions/README.md](src/extensions/README.md).
+Where things live, where new code goes, what may import what, how classes are named, and what runs
+when. How to run, build and deploy it is in the [README](README.md). The extension system has a
+guide of its own: [src/extensions/README.md](src/extensions/README.md).
 
-## 1. How a page is built
+Everything is client-side. nginx and the server need no changes.
+
+## 1. Where things live
+
+`src/` and `tooling/` hold everything. Paths below are under `themes/explore/`.
+
+### `src/`
+
+| Folder                   | What it holds                                                                                                                                                                                                                          |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`             | the pages: `_layout.html` (the frame), `_listing.html`, `index.html` (home), `_404.html`, `_500.html`                                                                                                                                  |
+| `src/parts/`             | what the pages include: `sprite.svg`, `err.html` and `nf.html` (the status pages' cards), `status-style.html`                                                                                                                          |
+| `src/boot/`              | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                       |
+| `src/core/`              | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `scroll`, `theme`, `popover`, `filter`, `toast`, `route`, `store`, `i18n`                                                                          |
+| `src/core/ext/`          | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                               |
+| `src/extensions/<id>/`   | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `land`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `tftplan`, `ver`, `vlist`                            |
+| `src/components/<name>/` | components two or more extensions use: `icon`, `json-block`, `view-error`, `view-frame`, `view-loading`                                                                                                                                |
+| `src/lib/`               | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, ... and `lib/search/` (the search engine)                                                            |
+| `src/workers/<name>/`    | the workers, a folder each: `search`, `tftplan`. `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                            |
+| `src/styles/`            | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`) |
+| `src/i18n/`              | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                          |
+| `src/assets/img/`        | the images; the build hashes them                                                                                                                                                                                                      |
+| `src/types.d.ts`         | the `window.CD` type (`CDGlobal`) and the virtual modules' types                                                                                                                                                                       |
+
+The files in `src/core/ext/`:
+
+| File                                                  | What it does                                                                        |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `api.ts`                                              | types only: `Manifest`, `Condition`, `Ctx`                                          |
+| `conditions.ts`                                       | compiles a manifest's conditions into plain expressions                             |
+| `trigger-kind.ts`                                     | the kinds of a row in the `triggers` table                                          |
+| `host.ts`                                             | the host, in core: watches the triggers, binds the keys, loads an extension's chunk |
+| `lazy-dict.ts`                                        | fetches the lazy dictionary before an extension activates                           |
+| `runtime.ts`, `registry.ts`, `hooks.ts`, `context.ts` | the runtime chunk, loaded with the first extension: it builds `ctx`                 |
+
+### An extension's folder
+
+```
+src/extensions/<id>/
+  manifest.ts         data: when to activate, what it contributes
+  index.tsx           the code, a lazy chunk (index.ts without JSX); exports activate(ctx)
+  <id>.css            optional; imported by index, so it ships with the chunk
+  components/<name>/  optional; component.tsx + index.ts each
+  state/<name>.ts     optional; state, parsing, fetching, signals
+  i18n/<tag>.json     optional; for extensions with a lot of text
+```
+
+A game is not a folder here but one of `shared/games/` (at the repo root). The build lists it as an
+extension with no code ([guide](src/extensions/README.md#games)).
+
+### `tooling/`
+
+| Path                     | What it holds                                                                                                                                                           |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tooling/plugin/`        | the Vite plugin: `index.ts` composes `pages`, `boot`, `i18n`, `assets`, `virtual`, `css` and `common`                                                                   |
+| `tooling/extensions/`    | the extension tables (`manifests.ts`, checked by `manifest-check.ts`) and the game tables (`games.ts`, `game-css.ts`, `game-boot.ts`, `game-modules.ts`, `literals.ts`) |
+| `tooling/i18n/`          | the passes of `i18n-check.ts`: `compare-locales.ts`, `scan-shell.ts`, `scan-source.ts`, `source-text.ts`                                                                |
+| `tooling/imports.ts`     | the layer rules ([Imports](#3-imports))                                                                                                                                 |
+| `tooling/check-names.ts` | fails on a cryptic name (the rule is in [section 2](#2-where-new-code-goes))                                                                                            |
+| `tooling/dev.ts`         | the dev server                                                                                                                                                          |
+| `tooling/size.ts`        | the size report                                                                                                                                                         |
+| `tooling/i18n-check.ts`  | the translation check                                                                                                                                                   |
+| `tooling/tiles.sh`       | makes the home tiles' images                                                                                                                                            |
+
+### The pages
 
 nginx (fancyindex) writes every directory page in three parts:
 
 ```
 /.theme/nginx-before.html   <head>, nav, hero, notice, sidebar, pathbar, toolbar ... ends with <h1 id=path>
 fancyindex output           /lol/latest/foo/</h1><table id="list"> ... </table>
-/.theme/nginx-after.html    <script>CD.enhanceListing()</script>, empty state, footer, toast, AdSense
+/.theme/nginx-after.html    the empty state, footer, toast, AdSense
 ```
 
-The sources are in `src/pages/`, in the convention both themes share (`shared/tooling/pages.ts`,
-[root README](../../README.md#pages)): `_layout.html` is the frame every page shares,
-`_listing.html` the listing (cut where its `<!-- listing -->` marker is into the two files above),
-`index.html` home, and `_404.html` and `_500.html` the status pages. What they include (the SVG
-sprite, the status pages' cards and their style) is in `src/parts/`. `tooling/plugin/pages.ts`
+The sources follow the convention both themes share (`shared/tooling/pages.ts`, [root
+README](../../README.md#pages)). `_layout.html` is the frame every page shares. `_listing.html` is
+the listing, cut where its `<!-- listing -->` marker is into the two files above. `tooling/plugin/pages.ts`
 builds them. It:
 
 - puts each page in the layout and each part where its include is;
 - inlines the minified boot script;
 - writes in the hashed CSS and JS URLs and the image URLs (`%img:name%`);
-- expands each `%games%…%/games%` block once per game;
+- expands each `%games%...%/games%` block once per game;
 - removes the whitespace between tags.
 
 Home is written as `pages/index.html` (and as `home.html`, which the vhost serves for now), the
 status pages as `404.html` and `500.html`, and `pages.json` lists every page file for the deploy.
-nginx sends a status page at the address that failed (its `error_page`, see the
-[root README](../../README.md#status-pages)). The page sets `window.CDS` to its status before boot
-runs, so the page type is `nf` on both and `CD.status` says which; the 404 runs the `nf` extension (the
-closest folder that exists), the 500 offers a retry of the same address and home.
+nginx sends a status page at the address that failed (its `error_page`, see the [root
+README](../../README.md#status-pages)). The page sets `window.CDS` to its status before boot runs,
+so the page type is `nf` on both and `CD.status` says which. The 404 runs the `nf` extension (it
+finds the closest folder that exists); the 500 offers a retry of the same address and home.
 
-**What runs, in order**
+## 2. Where new code goes
 
-1. **The boot script** (`src/boot/`, inlined in `<head>`, 4.7 KB brotli) runs before `<body>`
-   exists. It is bundled from small modules, run in import order (`boot.ts` lists them):
-   - `prefs`, `route`: the theme, the saved display prefs, the path, the game root, the page type
-     and view, and the extensions that are off;
-   - `classes`: the `<html>` classes (`js`, `dark`, `pt-home|pt-game|pt-dir|pt-nf`, `g-<game>`,
-     `vw vw-<view>`, `p-compact`, `p-noart`, `nn`, `x-<id>` for each extension that is off), `--g`
-     (the game colour) and the hero art preload;
-   - `locale`: the language, and on non-English pages the blocking dictionary (§4);
-   - `cd`: `window.CD`, whose helpers the shell's small inline `<script>CD.fillHero()</script>` calls use.
-     `h` fills the hero, `s` the search labels, `v` the version pills, `c` the breadcrumbs, `e`
-     the listing.
-2. **`CD.enhanceListing()`** is the first thing in nginx-after.html. It runs once on the finished table. It marks rows
-   (`up`, `d`), splits extensions into `span.x`, formats dates, counts rows, and sets `big` above
-   3000 rows.
-3. **Core** (`src/core/main.ts`, the only module script, deferred) adds behaviour only. Each concern
-   is a module, run in import order:
-   - `edge`, `nav`, `scroll`: the nav's state on scroll and the phone's edge-to-edge strip;
+| I want to...                                      | Put it in...                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| add a feature                                     | a new extension: `src/extensions/<id>/` with a `manifest.ts` and an `index.tsx` ([guide](src/extensions/README.md)). Nothing else is edited; the build finds the folder                                                                                                                                                    |
+| add a game                                        | a folder `shared/games/<id>/` ([guide](src/extensions/README.md#games))                                                                                                                                                                                                                                                    |
+| add a component only one extension uses           | `src/extensions/<id>/components/<name>/` (`component.tsx` and `index.ts`)                                                                                                                                                                                                                                                  |
+| share a component                                 | `src/components/<name>/`, once a second extension needs it                                                                                                                                                                                                                                                                 |
+| add logic with state (signals, fetching, parsing) | `src/extensions/<id>/state/<name>.ts`                                                                                                                                                                                                                                                                                      |
+| add a pure helper                                 | `src/lib/<name>.ts` when two or more extensions use it; otherwise in the extension's `state/`. A helper imports only other lib files and packages                                                                                                                                                                          |
+| add work to a worker                              | the worker's folder, `src/workers/<name>/`; add its messages to that folder's `protocol.ts`. A new worker is a new folder with `worker.ts` and `protocol.ts`                                                                                                                                                               |
+| style something                                   | the extension's own sheet, imported by its `index.tsx`. A rule several extensions share goes in `src/styles/` (`tool-views.css`, `game-views.css`). Core's look is `src/styles/main.css` and its partials                                                                                                                  |
+| add a user-visible string                         | the English text in `src/i18n/locales/en.json`, under the extension's id, and the same text as the fallback in code (`ctx.t(key, "English")`). Other languages may lag; `npm run i18n:check` lists what is missing. For a lot of text, the extension's own `i18n/<tag>.json` ([i18n](#i18n-and-the-theme-without-a-flash)) |
+| translate a string                                | the same key in `src/i18n/locales/<tag>.json`. Renaming a key moves every locale's string with it, in the same change                                                                                                                                                                                                      |
+| add a status page                                 | `src/pages/_<status>.html` and its card in `src/parts/`; `shared/tooling/pages.ts` writes it and lists it in `pages.json`; the vhost's `error_page` sends it ([root README](../../README.md#status-pages))                                                                                                                 |
+| add a key binding or command                      | `contributes.commands` in the extension's manifest (`{id, keys, input?}`), and `ctx.commands.register(id, fn)` in its `activate`                                                                                                                                                                                           |
+| change what loads on a page                       | the extension's `activate` and `prefetch` conditions in its manifest                                                                                                                                                                                                                                                       |
+| add a language                                    | [i18n](#i18n-and-the-theme-without-a-flash)                                                                                                                                                                                                                                                                                |
+
+Two rules hold everywhere:
+
+- Anything bigger than a few lines is an extension, not core. Core is on every page, and each
+  byte of it counts.
+- A name says what the thing is. `npm run lint` runs `tooling/check-names.ts`, which fails on a name
+  of one or two characters, or one with no vowel, except the short list it allows (loop indexes,
+  `x`/`y` geometry, `id`, `ctx`, the translators `t` and `tn`, whole words such as `ok` and `go`, and
+  fields of a stored or wire format that must not change). The list and its reasons are at the top of
+  that file.
+
+## 3. Imports
+
+`npm run lint` runs `tooling/imports.ts`, which fails on an import that breaks these rules. Rows
+are the importing layer; a cell says what it may import by value.
+
+| Importer                 | may import                                                                         | never imports              |
+| ------------------------ | ---------------------------------------------------------------------------------- | -------------------------- |
+| `src/extensions/<id>/`   | its own folder, `components`, `lib`, `core`, `styles`, `workers`, `i18n`, packages | another extension          |
+| `src/components/<name>/` | `lib`, `core`, other components, packages                                          | an extension               |
+| `src/core/`              | `lib`, core, packages                                                              | `components`, an extension |
+| `src/lib/`               | `lib` and packages                                                                 | everything else            |
+| `src/workers/<name>/`    | `workers`, `lib` and packages                                                      | everything else            |
+
+- **`import type` is allowed from anywhere.** It is gone after compiling, so it makes no cycle.
+  `lib` and `workers` use it to reach the shapes that core and extensions own.
+- **No barrels.** No file re-exports others. An `index.ts` is only an extension's entry
+  (`extensions/<id>/index.ts`) or a component folder's export (a folder with a `component.tsx`).
+  Import from the file that declares the thing.
+- **An extension is reached only with `import()`**, from the host (`core/ext/host.ts`), through the
+  `chunks` table the build writes. Nothing imports an extension's `index` by value, so it stays a
+  chunk of its own.
+- **Outside `src/`.** An import of the repo's `shared/` is not layered.
+- **Components.** A component is a kebab-case folder. `component.tsx` holds the one component, a
+  `FunctionComponent<Props>` with a documented local `Props`; `index.ts` exports it
+  (`export { Name }`, `export type { Props as NameProps }`). Dev builds name it for Preact DevTools
+  with `if (import.meta.env.MODE === "development") Name.displayName = "Name";` (`npm run dev` builds
+  with NODE_ENV=production, so `import.meta.env.DEV` is false there; a production build drops the
+  line).
+
+## 4. Class names
+
+Classes are [BEM](https://getbem.com/naming/): a block (`search-bar`), its elements
+(`search-bar__field`) and its modifiers (`search-bar--busy`), always next to the base class.
+
+- **States** set at run time are `is-*` and `has-*` (`is-open`, `has-results`).
+- **Fixed names, never renamed:**
+  - the classes on `<html>`, set by the boot script before the first paint (the table below);
+  - the table fancyindex writes (`#list`, its `link`, `size` and `date` cells, the `?C=&O=` sort
+    links);
+  - the shell's classes in `src/pages/`, and the shared utilities (`btn`, `iconbtn`, `tabs`, ...).
+- **Ids** are what the scripts look elements up by.
+- **CSS** is one sheet per extension, imported by its `index.tsx`. The sheets several extensions
+  share are in `src/styles/` and come first. Biome's CSS formatter is off on purpose, to keep the
+  one-rule-per-line style.
+
+<!-- CLASS-TABLE -->
+
+## 5. How it runs
+
+### A page load, in order
+
+1. **nginx sends `nginx-before.html`**, the page up to the listing's `<h1>`. Its `<head>` holds the
+   core stylesheet and the boot script (`src/boot/`, inlined, about 4.7 KB brotli). The boot script
+   runs before `<body>` exists, so everything it decides is in place for the first paint. Its
+   modules run in the order `boot.ts` imports them:
+   - `dom`: `document`, `<html>`, storage and escape helpers;
+   - `prefs`: the theme and the saved display prefs;
+   - `route`: the path, the game root, the page type and view, and the extensions that are off;
+   - `classes`: the `<html>` classes, `--g` (the game colour) and the hero art preload;
+   - `locale`: the language. On a non-English page `boot.ts` then writes the blocking dictionary
+     script ([i18n](#i18n-and-the-theme-without-a-flash));
+   - `cd`: `window.CD`, built from `text` (strings), `shell` (the hero, the search labels, the
+     version pills), `crumbs` and `listing` (the rows nginx streams). Small inline calls in the page
+     (`<script>CD.fillHero()</script>`) use it.
+2. **fancyindex writes the folder's table** (`#list`). `boot/listing.ts` formats the rows as they
+   arrive.
+3. **`CD.enhanceListing()`**, an inline call in `_layout.html` right after the table, runs once on
+   the finished table. It marks rows, splits extensions into `span.x`, formats dates, counts rows,
+   and sets `isBigListing` above 3000 rows.
+4. **Core**, `src/core/main.ts`, the only module script, deferred. It adds behaviour only. Its
+   concerns run in import order:
+   - `edge`, `nav`: the phone's edge-to-edge strip, and the nav's state on scroll;
    - `theme`: the theme toggle;
    - `popover`: menu placement;
    - `filter`: the toolbar filter;
-   - copy URL, the notice, recent folders;
-   - `ext/host`: the extension host, which loads everything else.
+   - `trackNav`, the copy-URL button, the donation notice's close button, and the recent folders;
+   - `start` (`core/ext/host.ts`): the extension host, which loads everything else;
+   - `seo.ts`, a chunk of its own: the per-page title and metadata.
+5. **The host** (`core/ext/host.ts`) reads the tables the build wrote into `virtual:cd-ext`:
+   `triggers` (when to activate or prefetch each extension), `commands`, `keyBindings`,
+   `loadFailMessages` and `chunks` (each extension's `import()`). It runs the conditions that hold
+   from the page alone, and waits on the rest (a press, hover or focus, a hook, idle).
+6. **An extension activates.** The host fetches three things together: the extension's chunk, the
+   runtime chunk (`core/ext/runtime.ts`) and, on a non-English page, the lazy dictionary
+   (`lazy-dict.ts`). It builds `ctx` for the extension and calls its `activate(ctx)`. A chunk that
+   fails to load reloads the page once; if it fails again, a toast says so.
 
 **JS off.** The page is a plain, light folder view. Nav menus work through the native `[popover]`
 attribute, and the hero art comes from `<noscript>`. Everything marked `.jo` is hidden, and nginx's
 own `<h1>` path and dates show.
 
-**CSS.** `src/styles/main.css` is the core stylesheet. It `@import`s the tokens both themes use
-(`shared/styles/tokens.css`), then its partials in cascade order: base (explore's own tokens), nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile and
-toggles. Its header maps the design mock's `:has()` checks to the `<html>` classes boot sets.
-Extensions import their own CSS. Biome's CSS formatter is off on purpose, to keep the
-one-rule-per-line style.
+### Typing a search, to results on screen
 
-The listing CSS styles nginx's own `<table id=list>`:
+Paths are under `src/`.
 
-- rows are CSS grid;
-- icons are masks chosen by the `href` extension;
-- a row overlay link is drawn through `td a::after`;
-- the parent row label is `content: var(--t-up)`;
-- the column headers are translated through `--t-name`, `--t-size` and `--t-date`.
+1. **Open.** The search extension's manifest (`extensions/search/manifest.ts`) activates it on a
+   press on a `[data-search]` button (which runs `search.open`), on focus, on `nav:open`, or on the
+   keys `/` and Ctrl or Cmd+K. For a key or press, the host focuses a stand-in field first, so a
+   phone raises its keyboard and nothing typed is lost. A hover only prefetches the chunk.
+2. **Activate.** `extensions/search/index.ts` calls `warmSearch(ctx.route)`, which starts the
+   worker, `workers/search/worker.ts`, with `new Worker(new URL(...), {type: "module"})` and sends
+   `{type: "open", patch, base, peek}`. It registers `search.open`, which calls `mountSearch`
+   (`extensions/search/state/mount.tsx`) to render the palette.
+3. **Load the index, in the worker.** `workers/search/cache.ts` reads the saved index from
+   IndexedDB. Otherwise `source.ts` and `load.ts` download `/<patch>/cdragon/files.exported.txt`
+   and index it while it streams. The engine itself is `lib/search/`.
+4. **Input.** Each change of the field text reaches `use-results.ts`
+   (`extensions/search/state/`, the hook behind `use-palette.ts`). It sends
+   `{type: "query", id, text, scope, limit}` with the next `id`.
+5. **The worker.** `worker.ts` keeps only the newest query and calls `runQuery` (`queries.ts`). A
+   query runs in slices of about 8 ms, handed on through a `MessageChannel`, so a newer query can
+   replace the current one between slices. The worker posts
+   `{type: "result", id, result, ms, scope}` about every 100 ms and once more when the query is done.
+6. **Back on the page.** A message whose `id` is not the newest is dropped. Otherwise
+   `extensions/search/state/results.ts` (`nextShownResults`) merges it with the rows already shown,
+   so the list does not jump, and stores them in the session (`session.results`). The palette's
+   components (`components/results`, `result-list`, `result-row`) render them.
 
-## 2. Source layout
+## Appendix
 
-| Path                   | What it holds                                                                                                                                                                        |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/pages/`           | the pages: the layout, the listing, home and the status pages (§1)                                                                                                                   |
-| `src/parts/`           | what the pages include: the SVG sprite, the status pages' cards                                                                                                                      |
-| `src/boot/`            | the inline boot script; `i18n.ts` is the body of each language's dictionary script                                                                                                   |
-| `src/core/`            | core's modules; `route.ts` (views), `i18n.ts` (`t` and `tn` for the extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk; `seo-*.ts` its parts) |
-| `src/core/ext/`        | the extension host (`host.ts`, in core, with `lazy-dict.ts`), the runtime chunk (`runtime.ts`: `registry.ts`, `hooks.ts`, `context.ts`), the conditions and the API types            |
-| `src/extensions/<id>/` | one folder per extension ([guide](src/extensions/README.md)); a game is a folder of `../../shared/games/`                                                                            |
-| `src/styles/`          | the core stylesheet and its partials                                                                                                                                                 |
-| `src/lib/`             | helpers with no UI state several extensions share: `rows.ts` (the listing as data), `fit.ts` (sticky cards), `html.ts`, `lists.ts`, `search/` (the search engine)                    |
-| `src/components/`      | components two or more extensions use, a folder each (`icon`, `json-block`, `view-frame`, ...)                                                                                       |
-| `src/workers/`         | the workers, a folder each (`search`, `tftplan`), with the messages they take and send in `protocol.ts`                                                                              |
-| `src/i18n/`            | `locales/<tag>.json` and the per-language typography (`lang.css`)                                                                                                                    |
-| `tooling/plugin/`      | the Vite plugin: `index.ts` composes `shell`, `boot`, `i18n`, `assets`, `virtual`, `css` and `common`                                                                                |
-| `tooling/extensions/`  | the extension tables (`manifests.ts`, checked by `manifest-check.ts`) and the game tables (`games.ts`; `game-css`, `game-boot`, `game-modules`)                                      |
-| `tooling/`             | besides those: `dev.ts` (dev server), `size.ts` (size report), `i18n-check.ts` (translation check, its passes in `i18n/`), `imports.ts` (the layer rules), `tiles.sh` (home tiles)   |
+### Extensions and the build
 
-### Layers
+`tooling/extensions/manifests.ts` evaluates every `manifest.ts` at build time, and
+`manifest-check.ts` stops the build on an unknown field or a broken rule. It writes:
 
-Each layer imports only the ones after it; `npm run lint` checks it (`tooling/imports.ts`).
+| Module                | Used by           | Holds                                                               |
+| --------------------- | ----------------- | ------------------------------------------------------------------- |
+| `virtual:cd-ext`      | core, every page  | `triggers`, `commands`, `keyBindings`, `loadFailMessages`, `chunks` |
+| `virtual:cd-ext-meta` | the runtime chunk | contributions, hook triggers, defaults                              |
+| `virtual:cd-ext-info` | settings          | names and descriptions                                              |
+| `virtual:cd-en`       | the build         | the English strings                                                 |
+| `virtual:cd-games-*`  | boot, shell, land | the per-game tables (`tooling/extensions/games.ts`)                 |
+| `__EXT__`             | the boot script   | `offByDefault`, `required`, `classOwners`, `viewOwners`             |
 
-- `src/extensions/<id>/` may import components, lib, core, styles, workers and i18n; never another
-  extension.
-- `src/components/<name>/` may import lib, core and other components; never an extension.
-- `src/core/` never imports components or extensions.
-- `src/lib/` imports only lib and packages, `src/workers/` only workers, lib and packages; both may
-  `import type` from anywhere (core imports lib, so a value import from core would be a cycle).
-- An `index.ts` is an extension's entry or a component folder's exports; no folder re-exports a
-  namespace.
+`window.CD` (`CDGlobal`, in `src/types.d.ts`) holds `pageType`, `status`, `game`, `otherGameRoot`,
+`gameRoot`, `view`, `disabledExtensions`, `lang`, `segments`, `rowCount`, `isBigListing`,
+`dictionary` and the helpers (`t`, `tn`, `format`, `getStored`, `setStored`, `splitFileName`,
+`formatDate`, `formatSize`, `fillHero`, `fillSearchLabels`, `fillVersions`, `fillCrumbs`,
+`setHeroClasses`, `enhanceListing`).
 
-A component is a kebab-case folder: `component.tsx` holds the one component, a
-`FunctionComponent<Props>` with a documented local `Props`, and `index.ts` exports it
-(`export { Name }`, `export type { Props as NameProps }`). Dev builds name it for Preact DevTools
-with `if (import.meta.env.MODE === "development") Name.displayName = "Name";` (`npm run dev` builds
-with NODE_ENV=production, so `import.meta.env.DEV` is false there; a production build drops the
-line). An extension's own components go in `<id>/components/<name>/` and its logic (state,
-parsing, fetching, signals) in `<id>/state/<name>.ts`; a component moves to `src/components/` once
-a second extension uses it.
+### localStorage and IndexedDB
 
-CSS stays one sheet per extension, imported by its `index.tsx`; the sheets several extensions share
-are in `src/styles/` (`tool-views.css`, `game-views.css`) and come first. An extension's own classes
-are BEM: `block__element`, `block--modifier`, and `is-<state>` for a state set at run time. The
-shell's classes, every class on `<html>` and the shared utilities (`btn`, `iconbtn`, `tabs`, ...)
-keep their names.
-
-## 3. localStorage and IndexedDB
+The keys and the shapes of what they hold never change: a saved value from an older build must
+still read. Add a key; do not reshape one.
 
 | key                | value                                                                                                |
 | ------------------ | ---------------------------------------------------------------------------------------------------- |
 | `cd.theme`         | `"dark"` or `"light"`; absent means follow the system                                                |
-| `cd.lang`          | language tag (`de`, `pt-BR`, `zh-TW`); absent means `navigator.languages`, then `en` (§4)            |
+| `cd.lang`          | language tag (`de`, `pt-BR`, `zh-TW`); absent means `navigator.languages`, then `en`                 |
 | `cd.prefs`         | `{compact, noart, view, nodet}`: `view` is `auto`, `list` or `grid`; `nodet` hides the details panel |
 | `cd.ext`           | the extension switches, `{"<id>": 0 \| 1}`, only where they differ from the default                  |
-| `cd.x.<id>.<key>`  | an extension's own storage (`ctx.storage`, `ctx.settings`)                                           |
+| `cd.x.<id>.<key>`  | an extension's own storage (`ctx.storage`)                                                           |
+| `cd.xs.<id>`       | an extension's settings (`ctx.settings`)                                                             |
 | `cd.pins`          | pinned paths (folders end in `/`), in pin order; written by the details panel                        |
 | `cd.notice`        | a timestamp; the notice stays hidden for 14 days after it                                            |
 | `cd.ver`           | the latest version numbers and when they were read; the `ver` extension refreshes them after 6 h     |
 | `cd.recent`        | the last folders visited                                                                             |
+| `cd.gv`            | folders (one path per line) the user showed as a grid                                                |
+| `cd.vw.<view>`     | `"files"` when a view is folded to its Files tab                                                     |
+| `cd.feed.<game>`   | another game's landing data, cached by `land`                                                        |
+| `cd.rl`            | set by the host when it reloads the page once for a chunk that failed to load                        |
 | `cd.search.recent` | owned by search                                                                                      |
 
 IndexedDB helpers are in `src/core/store.ts` (`idbGet`, `idbSet`, `idbDel`; db `cd`, store `kv`).
 Calls never reject. Use them for heavy caches such as file indexes and bin JSON. The details panel
-keeps text and JSON previews under `pv:<url>`, keyed on the listing date so a changed file
-refetches. An LRU index in `pv:idx` caps them at 2 MB / 200 entries.
+keeps text and JSON previews under `pv:<url>`, keyed on the listing date so a changed file refetches.
+An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
 
 **Browse events** (details, grid, pins):
 
-- **Classes on `<html>`:**
-  - `dp`: the details column is shown (boot sets it unless `cd.prefs.nodet`);
-  - `gv`: grid mode (boot sets it from `?view=grid` or `cd.prefs.view`; `CD.enhanceListing()` sets it for
-    all-image and skin folders);
-  - `sel`: a file is selected (on a phone it opens the sheet).
 - **Selection** lives in the hash, `#f=<name>`, with one history entry per open panel, so Back
   closes it. A click on a file link in `#list` or `#grid` selects it; modifier and middle clicks
   keep normal link behaviour. Arrows move the selection, Enter opens the file, Esc closes.
 - **Events:** `cd:sel` on `document`, with `detail {name, href, url, kb}` or `null`. `cd:pins` after
-  the pin list changes, including from another tab. The runtime passes both on as the hooks
-  `file:select` and `pins:change`.
+  the pin list changes, including from another tab. `core/ext/hooks.ts` passes them on as the hooks
+  `file:select` and `pins:change`; it also emits `theme:change` and `route:change`.
 - **`#dw`** at the top of the details body is an empty slot, hidden while empty, for a widget.
 
-## 4. i18n and theme without a flash
+### i18n and the theme without a flash
 
 - **English costs zero bytes.** The English strings are the markup itself.
-- **Other locales.** The boot script runs
-  `document.write("<script src=/.theme/v5/i18n/<lang>.<hash>.js>")` from `<head>`. That is a
-  parser-blocking script, so it runs before any `<body>` byte is parsed.
+- **Other locales.** `boot.ts` runs `document.write("<script src=/.theme/v5/i18n/<lang>.<hash>.js>")`
+  from `<head>`. That is a parser-blocking script, so it runs before any `<body>` byte is parsed.
+  Its body is `boot/i18n.ts`.
   - It sets `CD.dictionary` and the `--t-*` CSS variables.
   - It starts a MutationObserver that rewrites `[data-i]` text and `[data-ia]` attributes as the
     parser inserts them. MutationObserver callbacks are microtasks, and a microtask checkpoint
     always runs before the next rendering opportunity, so no English node can be painted.
-  - The observer stops at `<h1 id=path>`, so it never walks the listing. `CD.enhanceListing()` turns it back on
-    for nginx-after.html, and `DOMContentLoaded` does a final sweep.
+  - The observer stops at `<h1 id=path>`, so it never walks the listing. `CD.enhanceListing()` turns
+    it back on, and `DOMContentLoaded` does a final sweep.
 - **Notice and status page strings** (`notice.*`, `nf.*`, `err.*`) ship in a second blocking file,
   `<lang>.n.<hash>.js`. Boot writes it in the same `document.write`, but only where they can show:
-  the status pages, and game and listing pages while the notice is not dismissed. That keeps the
-  main dictionary small.
+  the status pages, and game and listing pages while the notice is not dismissed.
 - **Lazy strings.** A namespace named after an extension folder goes into `<lang>.x.<hash>.js`
   instead (rules in `tooling/plugin/i18n.ts`). The exceptions are keys the shell or boot sources
-  reference, and `<id>.label` / `<id>.loadFail`, which core shows itself. The blocking script sets
-  `CD.lazyDictionaryUrl` to that file. Core fetches it as soon as it runs and merges it into `CD.dictionary` before any
-  extension activates (`src/core/ext/host.ts`).
+  reference, and `<id>.label` and `<id>.loadFail`, which core shows itself. The blocking script sets
+  `CD.lazyDictionaryUrl` to that file. The host fetches it as soon as it runs and merges it into
+  `CD.dictionary` before any extension activates (`core/ext/lazy-dict.ts`).
   - `SHELL_LAZY` moves the menu descriptions, which are only seen once a menu is open, into the lazy
     file too. The dictionary script adds `.xl` to `<html>`, which hides them, and core removes it
     once the lazy file is merged.
@@ -188,10 +332,10 @@ refetches. An LRU index in `pv:idx` caps them at 2 MB / 200 entries.
     `import.meta.glob`. `loadStrings()` (`lib/dict.ts`) returns `tr(key, vars, count?)`, which
     handles plurals the same way.
 - **A link inside a sentence** is one key with a `{name}` placeholder and a child marked
-  `data-p=name`: `<p data-i=footer.legal>… <a data-p=link data-i=footer.legalLink>…</a> …</p>`,
-  with `"legal": "… {link} …"`. `boot/i18n.ts` splits the translated sentence on its placeholders
-  and puts the existing child back in place, so its `href` and listeners survive. Never split such
-  a sentence into separate keys.
+  `data-p=name`: `<p data-i=footer.legal>... <a data-p=link data-i=footer.legalLink>...</a> ...</p>`,
+  with `"legal": "... {link} ..."`. `boot/i18n.ts` splits the translated sentence on its placeholders
+  and puts the existing child back in place, so its `href` and listeners survive. Never split such a
+  sentence into separate keys.
 - **Theme.** The `dark` class is set synchronously in `<head>`, from `cd.theme` or the system
   setting, before the render-blocking stylesheet applies.
 - **Translations.** `src/i18n/locales/en.json` is the source of truth. Add a key there only (and,
@@ -204,8 +348,8 @@ refetches. An LRU index in `pv:idx` caps them at 2 MB / 200 entries.
 - **Adding a language.** Drop `src/i18n/locales/<tag>.json` in (a BCP 47 tag: `pt-BR`, `zh-CN`,
   `zh-TW`, otherwise the bare language). Optionally add `src/extensions/{bin,cdn,docs}/i18n/<tag>.json`.
   The build emits its dictionaries, boot accepts it and Settings lists it. Add its endonym to
-  `NAMES` in `src/extensions/settings/state/languages.ts` (otherwise `Intl.DisplayNames` names
-  it), and its typography to `src/i18n/lang.css` if its script needs any.
+  `OWN_NAMES` in `src/extensions/settings/state/languages.ts` (otherwise `Intl.DisplayNames` names it),
+  and its typography to `src/i18n/lang.css` if its script needs any.
 - **Which language.** `cd.lang` (Settings) wins. Otherwise boot takes the first of
   `navigator.languages` that matches:
   - the full tag;
@@ -227,65 +371,54 @@ refetches. An LRU index in `pv:idx` caps them at 2 MB / 200 entries.
   of it. Plain rules only (no `@media` or nesting).
 - **Checking.** `npm run i18n:check` lists, per language and per extension dictionary: missing keys,
   missing plural categories, extra keys, placeholders that differ from English, and inline English
-  that drifted from en.json. `--strict` exits 1 when anything is listed; `npm run build` runs it
-  as a one-line summary.
+  that drifted from en.json. `--strict` exits 1 when anything is listed; `npm run build` runs it as
+  a one-line summary.
 - **Hashes.** Every blocking dictionary shares one hash, so the `__I18N__` map inlined in
   `nginx-before.html` costs little per language. Lazy files keep their own hashes. Chunks use
   8-character hashes, since Rollup can only give 64 chunks 6-character ones.
 
-## 5. Dev and build
+### Dev and build
 
 Run these in `themes/explore/`, or from the repo root with `-w explore` (`npm install` once, at the
-root).
-
-```sh
-npm run dev                                   # vite build --watch + a server on :5173 (/lol/latest/)
-PORT=5193 npm run dev
-UPSTREAM=http://127.0.0.1:8080 npm run dev    # a local nginx/fancyindex in place of the live site
-npm run build                                 # vite build + i18n summary + size report
-npm run i18n:check                            # every missing/extra/drifted string (--strict: exit 1 if any)
-npm run typecheck && npm run lint
-```
+root). The README lists them.
 
 `tooling/dev.ts` serves `/.theme/*` from `dist/` and proxies everything else from UPSTREAM. Listing
-pages get their `<h1>…</table>` cut out and wrapped in `dist/nginx-before.html` and
+pages get their `<h1>...</table>` cut out and wrapped in `dist/nginx-before.html` and
 `dist/nginx-after.html`, as nginx does. There is no HMR, because production has none; reload after a
 rebuild.
 
-A push to `master` deploys: see the [root README](../../README.md#deploy).
-
-## 6. Sizes (brotli 11)
+### Sizes (brotli 11)
 
 `npm run build` ends with a report of every file's size (`tooling/size.ts`, with
 `shared/tooling/size.ts`). Nothing in it fails the build. To see what a change costs, save a report
 before it and compare after:
 
 ```sh
-node tooling/size.ts dist --json /tmp/before.json   # before the change
-npm run build && node tooling/size.ts dist --compare /tmp/before.json
+node tooling/size.ts dist --json before.json   # before the change
+npm run build && node tooling/size.ts dist --compare before.json
 ```
 
-What the report showed at the end of November 2026:
+What the report showed on 2026-11-30:
 
 | What                                                                                    |                         Size |
 | --------------------------------------------------------------------------------------- | ---------------------------: |
-| **critical path** (the listing page with boot and sprite, the core CSS and the core JS) |                      25.0 KB |
-| core JS (`core.*.js`)                                                                   |                       5251 B |
+| **critical path** (the listing page with boot and sprite, the core CSS and the core JS) |                      25.2 KB |
+| core JS (`core.*.js`)                                                                   |                       5.2 KB |
 | core CSS (`core.*.css`)                                                                 |                       9.8 KB |
-| blocking dictionary, per language                                                       |                  2065–2672 B |
-| notice and status page strings (`.n.`)                                                  |                    465–692 B |
-| lazy dictionary (`.x.`)                                                                 |                  3656–4934 B |
-| largest chunks                                                                          | worker 10.6 KB, land 10.5 KB |
+| blocking dictionary, per language                                                       |                   2.1-2.6 KB |
+| notice and status page strings (`.n.`)                                                  |                   0.5-0.7 KB |
+| lazy dictionary (`.x.`)                                                                 |                   3.6-4.8 KB |
+| largest chunks                                                                          | worker 11.0 KB, land 10.6 KB |
 
 The critical path is on every page, so it is where bytes matter most. Core JS carries the host and
 one row per manifest condition, command and key (`virtual:cd-ext`), plus Vite's list of chunk files
 to preload, so adding a chunk moves it by a few bytes. The images (webp, hashed) load only where
 they show.
 
-## 7. Known gaps
+### Known gaps
 
-- **Game data still in code.** The details, grid, cdn, docs and kit code still name game folders and
-  paths. The landing's League-only parts are gated on the main game (`main`), not on a manifest
+- **Game data still in code.** The details, grid, cdn and docs code still name game folders and
+  paths. The landing's main-game-only parts are gated on the main game (`main`), not on a manifest
   field.
 - **Settings** lists every extension and game with a switch, but not the settings an extension
   declares (`contributes.settings`). The extensions' names and descriptions are not translated yet
