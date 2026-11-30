@@ -39,7 +39,7 @@ export let pageType = "dir" as PageType;
 /** the game key: the other game's root, else the main game */
 export const game = otherGameRoot || __MAIN__;
 // path views: a game's folders that open as a view (core/route.ts loads its extension; the game's
-// manifest lists them), decided here so html.vw-* hides the listing from the first paint.
+// manifest lists them), decided here so html.has-view-* hides the listing from the first paint.
 // ?view=files is a view's plain listing.
 if (!view && __VIEW_GAME__(gameRoot) && CHANNEL_PATTERN.test(pathBelowGameRoot[0] || "")) {
   const folderPath = `${pathBelowGameRoot.slice(1).join("/")}/`;

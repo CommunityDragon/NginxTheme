@@ -14,9 +14,9 @@
 //
 // An extension renders a view by activating on it: `activate: [{ view: "<name>" }]` in its
 // manifest.ts. The path views are matched in boot.ts (CD.view), with the query views, before the
-// first paint. ?view=grid / ?view=list are not views: boot.ts turns them into the html.gv display
-// mode of the plain listing (CD.view stays ""), rendered by src/extensions/grid; ?view=files is a
-// path view's plain listing (CD.view "").
+// first paint. ?view=grid / ?view=list are not views: boot.ts turns them into the
+// html.is-grid-view display mode of the plain listing (CD.view stays ""), rendered by
+// src/extensions/grid; ?view=files is a path view's plain listing (CD.view "").
 
 /** a patch segment: latest, pbe or a version number */
 export const PATCH_PATTERN = /^(latest|pbe|\d+(?:\.\d+)+)$/;

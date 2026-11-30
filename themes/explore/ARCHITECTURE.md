@@ -161,10 +161,10 @@ Classes are [BEM](https://getbem.com/naming/): a block (`search-bar`), its eleme
 
 - **States** set at run time are `is-*` and `has-*` (`is-open`, `has-results`).
 - **Fixed names, never renamed:**
-  - the classes on `<html>`, set by the boot script before the first paint (the table below);
+  - the short names that scripts outside this repo select ([below](#short-names-kept-on-purpose));
   - the table fancyindex writes (`#list`, its `link`, `size` and `date` cells, the `?C=&O=` sort
-    links);
-  - the shell's classes in `src/pages/`, and the shared utilities (`btn`, `iconbtn`, `tabs`, ...).
+    links).
+- **Shared utilities** (`btn`, `iconbtn`, `tabs`, ...) are plain names, without a block.
 - **Ids** are what the scripts look elements up by.
 - **CSS** is one sheet per extension, imported by its `index.tsx`. The sheets several extensions
   share are in `src/styles/` and come first. Biome's CSS formatter is off on purpose, to keep the
@@ -175,28 +175,28 @@ Classes are [BEM](https://getbem.com/naming/): a block (`search-bar`), its eleme
 Most are set by the boot script (`src/boot/classes.ts`) before the first paint, so CSS can lay the
 page out from them without a flash. The rest are toggled later by the file named.
 
-| Class                           | Means                                                                    | Set by                         |
-| ------------------------------- | ------------------------------------------------------------------------ | ------------------------------ |
-| `js`                            | scripts run                                                              | boot                           |
-| `pt-<type>`                     | the page type: `home`, `game`, `dir` or `nf` (not found)                 | boot                           |
-| `g-<game>`                      | the game the path is under (`--g` holds its colour)                      | boot                           |
-| `has-view`, `has-view-<view>`   | a view (`?view=`) replaces the listing                                   | boot                           |
-| `is-view-folded`                | that view is folded to its Files tab (`cd.vw.<view>`)                    | boot, `components/view-frame`  |
-| `is-grid-view`                  | the listing shows as a grid                                              | boot, `grid`                   |
-| `lroot`                         | a game's root: the landing block replaces the listing                    | boot                           |
-| `dp`                            | the details panel column is open                                         | boot, `details`                |
-| `has-shared-file`               | a `#f=` link: room for the phone sheet from the first paint              | boot, `details`                |
-| `dark`                          | the dark theme                                                           | boot, `settings`               |
-| `p-compact`, `p-noart`          | the compact and no-art display prefs                                     | boot, `settings`               |
-| `is-notice-hidden`              | the notice was dismissed less than 14 days ago                           | boot, `core/main.ts`           |
-| `is-extension-off-<id>`         | an extension is off; CSS hides what would open it                        | boot                           |
-| `edge`                          | iPhone Safari 26+: the nav reaches behind the status bar                 | boot                           |
-| `big`, `has-only-folders`       | the listing is long; it holds only folders                               | boot (`src/boot/listing.ts`)   |
-| `is-dictionary-loading`         | the lazy dictionary is not merged yet (hides the menu descriptions)      | dictionary script, `core/ext/lazy-dict.ts` |
-| `has-selection`                 | a file in the listing is selected                                        | `details`                      |
-| `is-toolbar-stuck`, `is-toolbar-shown` | the path bar's toolbar is stuck to the top, and shown               | `core/filter.ts`, `details`    |
-| `is-phone-menu-open`, `is-phone-menu-closing-quickly` | the phone menu is open; it closes without its animation | `navmenu`               |
-| `is-switching-theme`            | transitions are off while the theme switches                             | `core/theme.ts`, `settings`    |
+| Class                                                 | Means                                                               | Set by                                     |
+| ----------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------ |
+| `js`                                                  | scripts run                                                         | boot                                       |
+| `pt-<type>`                                           | the page type: `home`, `game`, `dir` or `nf` (not found)            | boot                                       |
+| `g-<game>`                                            | the game the path is under (`--g` holds its colour)                 | boot                                       |
+| `has-view`, `has-view-<view>`                         | a view (`?view=`) replaces the listing                              | boot                                       |
+| `is-view-folded`                                      | that view is folded to its Files tab (`cd.vw.<view>`)               | boot, `components/view-frame`              |
+| `is-grid-view`                                        | the listing shows as a grid                                         | boot, `grid`                               |
+| `lroot`                                               | a game's root: the landing block replaces the listing               | boot, `land`                               |
+| `dp`                                                  | the details panel column is open                                    | boot, `details`                            |
+| `has-shared-file`                                     | a `#f=` link: room for the phone sheet from the first paint         | boot, `details`                            |
+| `dark`                                                | the dark theme                                                      | boot, `settings`                           |
+| `p-compact`, `p-noart`                                | the compact and no-art display prefs                                | boot, `settings`                           |
+| `is-notice-hidden`                                    | the notice was dismissed less than 14 days ago                      | boot, `core/main.ts`                       |
+| `is-extension-off-<id>`                               | an extension is off; CSS hides what would open it                   | boot, `core/ext/registry.ts`               |
+| `edge`                                                | iPhone Safari 26+: the nav reaches behind the status bar            | boot                                       |
+| `big`, `has-only-folders`                             | the listing is long; it holds only folders                          | boot (`src/boot/listing.ts`)               |
+| `is-dictionary-loading`                               | the lazy dictionary is not merged yet (hides the menu descriptions) | dictionary script, `core/ext/lazy-dict.ts` |
+| `has-selection`                                       | a file in the listing is selected                                   | `details`                                  |
+| `is-toolbar-stuck`, `is-toolbar-shown`                | the path bar's toolbar is stuck to the top, and shown               | `details`                                  |
+| `is-phone-menu-open`, `is-phone-menu-closing-quickly` | the phone menu is open; it closes without its animation             | `navmenu`                                  |
+| `is-switching-theme`                                  | transitions are off while the theme switches                        | `core/theme.ts`, `settings`                |
 
 ### Short names kept on purpose
 
@@ -260,7 +260,7 @@ base class.
    fails to load reloads the page once; if it fails again, a toast says so.
 
 **JS off.** The page is a plain, light folder view. Nav menus work through the native `[popover]`
-attribute, and the hero art comes from `<noscript>`. Everything marked `.jo` is hidden, and nginx's
+attribute, and the hero art comes from `<noscript>`. Everything marked `.js-only` is hidden, and nginx's
 own `<h1>` path and dates show.
 
 ### Typing a search, to results on screen
