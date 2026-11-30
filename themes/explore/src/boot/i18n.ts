@@ -19,7 +19,8 @@ declare const L: Record<string, string>;
 const doc = document;
 const html = doc.documentElement;
 const CD = window.CD;
-CD.dictionary = L;
+// CD.L: the same object under its old name, which scripts outside this repo still read
+CD.dictionary = CD.L = L;
 // the menus' descriptions are in the lazy dictionary (CD.lazyDictionaryUrl): hidden until core
 // merges it (core/ext/host.ts)
 html.classList.add("xl");

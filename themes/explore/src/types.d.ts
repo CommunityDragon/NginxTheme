@@ -28,6 +28,8 @@ interface CDGlobal {
   segments: string[];
   /** dictionary for non-English locales (flattened keys), set by the blocking i18n script */
   dictionary?: Record<string, string>;
+  /** @deprecated the dictionary under its old name, for scripts outside this repo; use dictionary */
+  L?: Record<string, string>;
   /** URL of the lazy dictionary with extension-only strings (non-English), merged into the
    *  dictionary by core */
   lazyDictionaryUrl?: string;
