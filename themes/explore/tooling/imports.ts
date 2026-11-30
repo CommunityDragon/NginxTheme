@@ -19,13 +19,13 @@ interface Edge {
   /** what it names: a file relative to src/ (no extension), or a package or virtual module */
   to: string;
   /** a package (preact, @preact/signals) or a virtual module, not a file */
-  pkg: boolean;
+  isPackage: boolean;
   /** import type / export type: gone after compiling */
-  type: boolean;
+  isTypeOnly: boolean;
 }
 
 /** a rule: undefined when the edge is fine, otherwise why not */
-type Rule = (e: Edge, from: string[], to: string[]) => string | undefined;
+type Rule = (edge: Edge, from: string[], to: string[]) => string | undefined;
 
 const RULES: Rule[] = [
   // extensions/<id>/... may use its own folder and the shared layers, never another extension
@@ -42,12 +42,16 @@ const RULES: Rule[] = [
       ? "core never imports extensions or components"
       : undefined,
   // core imports lib, so a value import from core would be a cycle
-  (e, [layer], [toLayer]) =>
-    layer === "lib" && !e.type && !e.pkg && toLayer !== "lib"
+  (edge, [layer], [toLayer]) =>
+    layer === "lib" && !edge.isTypeOnly && !edge.isPackage && toLayer !== "lib"
       ? "lib imports only lib and packages (and `import type` from anywhere)"
       : undefined,
-  (e, [layer], [toLayer]) =>
-    layer === "workers" && !e.type && !e.pkg && toLayer !== "workers" && toLayer !== "lib"
+  (edge, [layer], [toLayer]) =>
+    layer === "workers" &&
+    !edge.isTypeOnly &&
+    !edge.isPackage &&
+    toLayer !== "workers" &&
+    toLayer !== "lib"
       ? "a worker imports only workers and lib (and `import type` from anywhere)"
       : undefined,
 ];
@@ -64,15 +68,15 @@ function edges(file: string): Edge[] {
   const code = readFileSync(file, "utf8");
   const from = relative(SRC, file);
   const out: Edge[] = [];
-  for (const m of code.matchAll(IMPORT)) {
-    const spec = (m[3] ?? m[4] ?? m[5]).replace(/\?.*$/, "");
-    const line = code.slice(0, m.index).split("\n").length;
+  for (const match of code.matchAll(IMPORT)) {
+    const specifier = (match[3] ?? match[4] ?? match[5]).replace(/\?.*$/, "");
+    const line = code.slice(0, match.index).split("\n").length;
     // ./x and ../x resolve against the file; the rest (preact, virtual:...) are packages
-    const pkg = !spec.startsWith(".");
-    const to = pkg
-      ? spec
-      : relative(SRC, resolve(dirname(file), spec)).replace(/\.(tsx?|css)$/, "");
-    out.push({ from, line, to, pkg, type: !!m[2] });
+    const isPackage = !specifier.startsWith(".");
+    const to = isPackage
+      ? specifier
+      : relative(SRC, resolve(dirname(file), specifier)).replace(/\.(tsx?|css)$/, "");
+    out.push({ from, line, to, isPackage, isTypeOnly: !!match[2] });
   }
   return out;
 }
@@ -90,14 +94,14 @@ const problems: string[] = [];
 for (const file of files(SRC)) {
   const index = indexProblem(file);
   if (index) problems.push(`src/${relative(SRC, file)}: ${index}`);
-  for (const e of edges(file)) {
+  for (const edge of edges(file)) {
     // outside src/ (the repository's shared/): not ours to layer
-    if (!e.pkg && e.to.startsWith("..")) continue;
-    const from = e.from.split(sep);
-    const to = e.pkg ? [] : e.to.split(sep);
+    if (!edge.isPackage && edge.to.startsWith("..")) continue;
+    const from = edge.from.split(sep);
+    const to = edge.isPackage ? [] : edge.to.split(sep);
     for (const rule of RULES) {
-      const why = rule(e, from, to);
-      if (why) problems.push(`src/${e.from}:${e.line}: ${e.to}: ${why}`);
+      const why = rule(edge, from, to);
+      if (why) problems.push(`src/${edge.from}:${edge.line}: ${edge.to}: ${why}`);
     }
   }
 }

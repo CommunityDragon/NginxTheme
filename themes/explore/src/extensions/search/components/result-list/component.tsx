@@ -4,24 +4,26 @@ import type { ComponentChildren, FunctionComponent } from "preact";
 import type { PaletteState } from "../../state/use-palette";
 import { ResultRow } from "../result-row";
 
+/** ResultList's props */
 export interface Props {
   /** the palette's state and handlers (../../state/use-palette.ts) */
   palette: PaletteState;
 }
 
+/** the listbox (with the field empty, recents in two groups) */
 export const ResultList: FunctionComponent<Props> = ({ palette }) => {
   const { tr, rows, empty } = palette;
   const options = rows.map((row, index) => (
     <ResultRow key={row.key} palette={palette} row={row} index={index} />
   ));
   // recents: two labelled groups of options inside the listbox
-  const group = (id: string, label: string, kids: ComponentChildren[]) =>
-    kids.length ? (
+  const group = (id: string, label: string, children: ComponentChildren[]) =>
+    children.length ? (
       <div role="group" key={id} aria-labelledby={id}>
         <div class="search-results__heading" id={id} role="presentation">
           {tr(label)}
         </div>
-        {kids}
+        {children}
       </div>
     ) : null;
   return (

@@ -6,9 +6,9 @@
 set -eu
 cd "$(dirname "$0")/../src/extensions"
 tile() { # game fx fy [zoom: share of the widest 16:9 frame kept, default 1]
-  z=${4:-1}
+  zoom=${4:-1}
   magick "$1/art.webp" \
-    -crop "%[fx:round(min(w,h*16/9)*$z)]x%[fx:round(min(w,h*16/9)*$z*9/16)]+%[fx:round((w-min(w,h*16/9)*$z)*$2)]+%[fx:round((h-min(w,h*16/9)*$z*9/16)*$3)]" \
+    -crop "%[fx:round(min(w,h*16/9)*$zoom)]x%[fx:round(min(w,h*16/9)*$zoom*9/16)]+%[fx:round((w-min(w,h*16/9)*$zoom)*$2)]+%[fx:round((h-min(w,h*16/9)*$zoom*9/16)*$3)]" \
     +repage -resize 480x270 -strip -quality 80 "$1/tile.webp"
   echo "$1/tile.webp <- $1/art.webp ($(magick identify -format '%wx%h' "$1/tile.webp"))"
 }

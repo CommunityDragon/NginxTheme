@@ -1,68 +1,77 @@
+// The hook behind the chosen row and the rows' motion when new results arrive.
 import type { RefObject } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
-import type { Res, Row } from "./types";
+import type { Row, ShownResults } from "./types";
 
 /** Which row is chosen, and how rows move when new results arrive: the chosen row stays chosen
  *  wherever the new order put it (and keeps its place on screen), the others slide to their new
  *  places, and a mostly new list fades in once. Returns the chosen row's index. */
 export function useMotion(
   rows: Row[],
-  res: Res | null,
+  results: ShownResults | null,
   empty: boolean,
-  sel: number,
-  setSel: (i: number) => void,
+  selection: number,
+  setSelection: (index: number) => void,
   list: RefObject<HTMLDivElement>,
 ): number {
-  const n = rows.length;
-  let cur = Math.min(sel, n - 1);
-  const selUrl = useRef("");
-  const re = res?.re || 0;
-  const shownRes = useRef<Res | null>(null);
-  const follow = useRef(-1);
+  const rowCount = rows.length;
+  let chosen = Math.min(selection, rowCount - 1);
+  const chosenUrl = useRef("");
+  const fadeCount = results?.re || 0;
+  const shownResults = useRef<ShownResults | null>(null);
+  const followTo = useRef(-1);
   /** where each row sat (px below the list's top edge) just before new results replaced them */
-  const flip = useRef<Map<string, number> | null>(null);
-  if (res !== shownRes.current) {
-    const old = shownRes.current;
-    shownRes.current = res;
-    flip.current = null;
+  const oldTops = useRef<Map<string, number> | null>(null);
+  if (results !== shownResults.current) {
+    const previous = shownResults.current;
+    shownResults.current = results;
+    oldTops.current = null;
     // the chosen row stays chosen wherever the new order put it
-    if (selUrl.current) {
-      const i = rows.findIndex((r) => r.url === selUrl.current);
-      if (i >= 0 && i !== cur) follow.current = cur = i;
+    if (chosenUrl.current) {
+      const index = rows.findIndex((row) => row.url === chosenUrl.current);
+      if (index >= 0 && index !== chosen) followTo.current = chosen = index;
     }
     // more of the same results: note where the rows are on screen (the DOM still shows the old
     // ones) so the layout effect below can slide them to their new places
     const box = list.current;
-    if (box && res && old && !empty && res.q === old.q && res.sc === old.sc) {
+    if (
+      box &&
+      results &&
+      previous &&
+      !empty &&
+      results.q === previous.q &&
+      results.sc === previous.sc
+    ) {
       const top = box.getBoundingClientRect().top;
-      const at = new Map<string, number>();
-      for (const el of box.querySelectorAll<HTMLElement>(".search-result[data-u]"))
-        at.set(el.dataset.u || "", el.getBoundingClientRect().top - top);
-      flip.current = at;
+      const tops = new Map<string, number>();
+      for (const element of box.querySelectorAll<HTMLElement>(".search-result[data-u]"))
+        tops.set(element.dataset.u || "", element.getBoundingClientRect().top - top);
+      oldTops.current = tops;
     }
   }
-  selUrl.current = cur > 0 ? rows[cur]?.url || "" : "";
-  const reSeen = useRef(re);
+  chosenUrl.current = chosen > 0 ? rows[chosen]?.url || "" : "";
+  const fadeCountSeen = useRef(fadeCount);
   useLayoutEffect(() => {
-    if (follow.current >= 0) setSel(follow.current);
-    follow.current = -1;
-    const at = flip.current;
-    flip.current = null;
-    const faded = re !== reSeen.current;
-    reSeen.current = re;
+    if (followTo.current >= 0) setSelection(followTo.current);
+    followTo.current = -1;
+    const tops = oldTops.current;
+    oldTops.current = null;
+    const faded = fadeCount !== fadeCountSeen.current;
+    fadeCountSeen.current = fadeCount;
     const box = list.current;
-    if (!box || !at) return;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const els = [...box.querySelectorAll<HTMLElement>(".search-result[data-u]")];
-    for (const el of els) for (const a of el.getAnimations?.() ?? []) a.cancel();
+    if (!box || !tops) return;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const elements = [...box.querySelectorAll<HTMLElement>(".search-result[data-u]")];
+    for (const element of elements)
+      for (const animation of element.getAnimations?.() ?? []) animation.cancel();
     const top = box.getBoundingClientRect().top;
-    const y = (el: HTMLElement) => el.getBoundingClientRect().top - top;
+    const offsetOf = (element: HTMLElement) => element.getBoundingClientRect().top - top;
     // the chosen row keeps its place on screen: the list scrolls by as much as it moved
-    const u = selUrl.current;
-    const pin = u ? els.find((e) => e.dataset.u === u) : undefined;
-    const was = at.get(u);
-    if (pin && was !== undefined) box.scrollTop += y(pin) - was;
-    if (still) return;
+    const url = chosenUrl.current;
+    const chosenRow = url ? elements.find((element) => element.dataset.u === url) : undefined;
+    const wasAt = tops.get(url);
+    if (chosenRow && wasAt !== undefined) box.scrollTop += offsetOf(chosenRow) - wasAt;
+    if (reducedMotion) return;
     if (faded) {
       // most rows changed: one soft fade instead of everything sliding
       box.animate?.([{ opacity: 0.4 }, { opacity: 1 }], {
@@ -72,21 +81,21 @@ export function useMotion(
       return;
     }
     const h = box.clientHeight;
-    for (const el of els) {
-      const now = y(el);
-      if (now > h || now + el.offsetHeight < 0) continue; // out of sight
-      const from = at.get(el.dataset.u || "");
+    for (const element of elements) {
+      const now = offsetOf(element);
+      if (now > h || now + element.offsetHeight < 0) continue; // out of sight
+      const from = tops.get(element.dataset.u || "");
       if (from === undefined)
-        el.animate?.([{ opacity: 0 }, { opacity: 1 }], {
+        element.animate?.([{ opacity: 0 }, { opacity: 1 }], {
           duration: 200,
           easing: "ease-out",
         });
       else if (Math.abs(from - now) > 0.5)
-        el.animate?.([{ transform: `translateY(${from - now}px)` }, { transform: "none" }], {
+        element.animate?.([{ transform: `translateY(${from - now}px)` }, { transform: "none" }], {
           duration: 200,
           easing: "ease-out",
         });
     }
-  }, [res]);
-  return cur;
+  }, [results]);
+  return chosen;
 }

@@ -4,45 +4,56 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GAMES } from "../../../../shared/tooling/games.ts";
-import type { G } from "../extensions/games";
-import { extDir, type Manifests, manifestFile } from "../extensions/manifests";
+import type { BuildGame } from "../extensions/games";
+import { extensionsDir, type Manifests, manifestFile } from "../extensions/manifests";
 
+/** themes/explore/ */
 export const root = fileURLToPath(new URL("../..", import.meta.url));
+/** themes/explore/src/ */
 export const SRC = join(root, "src");
+/** the URL path the theme's files are served under */
 export const BASE = "/.theme/";
 
+/** a flat dictionary: key -> string */
 export type Dict = Record<string, string>;
+/** a parsed JSON object */
 export type Json = Record<string, unknown>;
 
-/** what a build reads once at its start: the manifests and the games among them (tooling/extensions/games.ts) */
+/** what a build reads once at its start: the manifests and the games among them
+ *  (tooling/extensions/games.ts) */
 export interface State {
   watch: boolean;
-  ms: Manifests;
-  gs: G[];
+  manifests: Manifests;
+  games: BuildGame[];
 }
-export type Watch = { addWatchFile(f: string): void };
+/** the part of a plugin context that adds a watch file */
+export type Watch = { addWatchFile(file: string): void };
 
 /** src/extensions/<id>/manifest.ts and shared/games/<id>/game.ts, read again at the start of every
  *  build (tooling/extensions/manifests.ts) */
-export const watchManifests = (ctx: Watch, st: State) => {
-  ctx.addWatchFile(extDir(SRC));
+export const watchManifests = (ctx: Watch, state: State) => {
+  ctx.addWatchFile(extensionsDir(SRC));
   ctx.addWatchFile(GAMES);
-  for (const id of st.ms.keys()) ctx.addWatchFile(manifestFile(SRC, id));
+  for (const id of state.manifests.keys()) ctx.addWatchFile(manifestFile(SRC, id));
 };
 /** a game's folder (its images) and strings */
-export const watchGames = (ctx: Watch, st: State) => {
-  watchManifests(ctx, st);
-  for (const g of st.gs) {
-    ctx.addWatchFile(g.dir);
-    const i = join(g.dir, "i18n");
-    if (existsSync(i)) for (const f of readdirSync(i)) ctx.addWatchFile(join(i, f));
+export const watchGames = (ctx: Watch, state: State) => {
+  watchManifests(ctx, state);
+  for (const game of state.games) {
+    ctx.addWatchFile(game.dir);
+    const i18nDir = join(game.dir, "i18n");
+    if (existsSync(i18nDir))
+      for (const name of readdirSync(i18nDir)) ctx.addWatchFile(join(i18nDir, name));
   }
 };
 
-export const readSrc = (f: string) => readFileSync(join(SRC, f), "utf8");
-export const noExport = (js: string) => js.replace(/export\s*\{\s*\};?/g, "").trim();
-export const hash6 = (s: string | Buffer) =>
-  createHash("sha256").update(s).digest("hex").slice(0, 6);
+/** a file under src/, as text */
+export const readSrc = (relativePath: string) => readFileSync(join(SRC, relativePath), "utf8");
+/** `code` without the empty `export {}` a bundle of a module with no exports ends in */
+export const noExport = (code: string) => code.replace(/export\s*\{\s*\};?/g, "").trim();
+/** the first 6 hex digits of `content`'s SHA-256, for file names */
+export const hash6 = (content: string | Buffer) =>
+  createHash("sha256").update(content).digest("hex").slice(0, 6);
 /** whitespace between tags that spans a newline is dropped; same-line spaces are kept */
 export const squash = (html: string) =>
   html

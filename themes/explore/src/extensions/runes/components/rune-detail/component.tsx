@@ -1,10 +1,12 @@
-// The selected rune beside the tree: its name, row, short and long text, and the files it came from.
+// The selected rune beside the tree: its name, row, short and long text, and the files it came
+// from.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
 import { lolGameDataUrl } from "../../../../lib/game-data";
 import { textFromHtml } from "../../../../lib/localized";
 import type { Perk } from "../../state/perks";
 
+/** RuneDetail's props */
 export interface Props {
   /** the page's patch ("" outside one) */
   patch: string;
@@ -16,6 +18,7 @@ export interface Props {
   at: string;
 }
 
+/** the selected rune's name, row, texts and file links */
 export const RuneDetail: FunctionComponent<Props> = ({ patch, perk, label, at }) => (
   <div class="rune-detail">
     <div class="rune-detail__header">

@@ -1,75 +1,82 @@
-// The mock's planner: the board, the team's count and traits on the left, the unit pool (filtered by
-// cost) on the right. The team follows the hash, and a change to it is written back there.
+// The mock's planner: the board, the team's count and traits on the left, the unit pool (filtered
+// by cost) on the right. The team follows the hash, and a change to it is written back there.
 import type { FunctionComponent } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { t } from "../../../../core/i18n";
-import type { TD } from "../../../../workers/tftplan/protocol";
-import { MAX, readTeam, teamTraits } from "../../state/team";
+import type { PlannerData } from "../../../../workers/tftplan/protocol";
+import { readTeam, TEAM_SIZE, teamTraits } from "../../state/team";
 import { TeamBoard } from "../team-board";
 import { TeamCount } from "../team-count";
 import { TraitRow } from "../trait-row";
 import { UnitTile } from "../unit-tile";
 
+/** TeamPlan's props */
 export interface Props {
   /** the page's patch ("" outside one) */
   patch: string;
   /** the set's units and traits */
-  d: TD;
+  d: PlannerData;
   /** the pool's cost filter (0: every cost) */
   cost: number;
   /** shows a short message (the board is full) */
-  toast: (m: string) => void;
+  toast: (message: string) => void;
   /** the data's language (BCP 47) when it differs from the UI's (Dutch UI over English data) */
   lang?: string;
 }
 
-export const TeamPlan: FunctionComponent<Props> = ({ patch, d, cost, toast, lang }) => {
-  const by = useMemo(() => new Map(d.u.map((u) => [u[0], u])), [d]);
+/** the board, the team's count and traits, and the unit pool */
+export const TeamPlan: FunctionComponent<Props> = ({ patch, d: data, cost, toast, lang }) => {
+  const unitsByKey = useMemo(() => new Map(data.u.map((unit) => [unit[0], unit])), [data]);
   const [team, setTeam] = useState(() =>
     readTeam()
-      .filter((k) => by.has(k))
-      .slice(0, MAX),
+      .filter((key) => unitsByKey.has(key))
+      .slice(0, TEAM_SIZE),
   );
   useEffect(() => {
-    const f = () =>
+    const onHashChange = () =>
       setTeam(
         readTeam()
-          .filter((k) => by.has(k))
-          .slice(0, MAX),
+          .filter((key) => unitsByKey.has(key))
+          .slice(0, TEAM_SIZE),
       );
-    addEventListener("hashchange", f);
-    return () => removeEventListener("hashchange", f);
-  }, [by]);
-  const save = (n: string[]) => {
-    setTeam(n);
+    addEventListener("hashchange", onHashChange);
+    return () => removeEventListener("hashchange", onHashChange);
+  }, [unitsByKey]);
+  const save = (newTeam: string[]) => {
+    setTeam(newTeam);
     history.replaceState(
       null,
       "",
-      n.length ? `#team=${n.join(".")}` : location.pathname + location.search,
+      newTeam.length ? `#team=${newTeam.join(".")}` : location.pathname + location.search,
     );
   };
-  const go = (k: string) => {
-    if (team.includes(k)) save(team.filter((x) => x !== k));
-    else if (team.length < MAX) save([...team, k]);
+  const toggleUnit = (key: string) => {
+    if (team.includes(key)) save(team.filter((member) => member !== key));
+    else if (team.length < TEAM_SIZE) save([...team, key]);
     else toast(t("tftplan.full"));
   };
-  const traits = useMemo(() => teamTraits(team, by, d), [team, d]);
+  const traits = useMemo(() => teamTraits(team, unitsByKey, data), [team, data]);
 
-  const pool = cost ? d.u.filter((u) => u[2] === cost) : d.u;
+  const pool = cost ? data.u.filter((unit) => unit[2] === cost) : data.u;
   return (
     <div class="team-plan" lang={lang}>
       <div class="team-plan__side">
-        <TeamBoard patch={patch} team={team} by={by} onToggle={go} />
+        <TeamBoard patch={patch} team={team} by={unitsByKey} onToggle={toggleUnit} />
         <TeamCount count={team.length} onClear={() => save([])} />
         {traits.length ? (
-          traits.map((x) => <TraitRow patch={patch} trait={x} />)
+          traits.map((trait) => <TraitRow patch={patch} trait={trait} />)
         ) : (
           <p class="hint">{t("tftplan.hint")}</p>
         )}
       </div>
       <div class="team-plan__pool">
-        {pool.map((u) => (
-          <UnitTile patch={patch} unit={u} inTeam={team.includes(u[0])} onToggle={go} />
+        {pool.map((unit) => (
+          <UnitTile
+            patch={patch}
+            unit={unit}
+            inTeam={team.includes(unit[0])}
+            onToggle={toggleUnit}
+          />
         ))}
       </div>
     </div>

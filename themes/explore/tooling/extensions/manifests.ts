@@ -2,8 +2,8 @@
 // and every game, shared/games/<id>/game.ts (an extension with contributes.game), checks them
 // (manifest-check.ts), and turns the set into the tables core, the runtime and the boot script use
 // (a game's own tables are tooling/extensions/games.ts's).
-//   virtual:cd-ext       core: the compiled triggers, commands, keys and chunk loaders (on every page,
-//                        keep it small)
+//   virtual:cd-ext       core: the compiled triggers, commands, keys and chunk loaders (on every
+//                        page, keep it small)
 //   virtual:cd-ext-meta  runtime chunk: contributions, hook triggers, defaults
 //   virtual:cd-ext-info  settings: names and descriptions
 //   __EXT__              boot script: which are off by default, which can't be turned off, the
@@ -18,29 +18,32 @@ import { compile } from "../../src/core/ext/conditions.ts";
 import { PREFETCH_ONLY, TriggerKind } from "../../src/core/ext/trigger-kind.ts";
 import { check } from "./manifest-check.ts";
 
+/** the ids of the extension system's virtual modules (see the header) */
 export const EXT_IDS = {
   core: "virtual:cd-ext",
   meta: "virtual:cd-ext-meta",
   info: "virtual:cd-ext-info",
 };
 
+/** every extension's manifest by id, the games' included */
 export type Manifests = Map<string, Manifest>;
 
-export function extDir(src: string) {
+/** src/extensions/, where every extension but a game lives */
+export function extensionsDir(src: string) {
   return join(src, "extensions");
 }
 /** the file an extension is declared in: a game's game.ts or a manifest.ts */
 export const manifestFile = (src: string, id: string) => {
   const game = join(GAMES, id, "game.ts");
-  return existsSync(game) ? game : join(extDir(src), id, "manifest.ts");
+  return existsSync(game) ? game : join(extensionsDir(src), id, "manifest.ts");
 };
 
 // Settings lists a game as an extension: its English name (i18n/en.json) and this
 const GAME_DESCRIPTION = "Its links in the nav, the game picker, the home tiles and the footer.";
 
 /** an extension's code (index.ts or index.tsx), absolute; undefined for a game */
-export const extIndex = (dir: string, id: string) =>
-  ["index.tsx", "index.ts"].map((f) => join(dir, id, f)).find(existsSync);
+export const extensionIndex = (dir: string, id: string) =>
+  ["index.tsx", "index.ts"].map((name) => join(dir, id, name)).find(existsSync);
 
 /** a manifest.ts or game.ts's default export; throws on code in it */
 async function evaluate(where: string, file: string): Promise<unknown> {
@@ -58,8 +61,8 @@ async function evaluate(where: string, file: string): Promise<unknown> {
 function gameManifest(id: string, game: Game): Manifest {
   if (!game || typeof game !== "object")
     throw new Error(`shared/games/${id}/game.ts: no default export`);
-  const en = join(GAMES, id, "i18n/en.json");
-  const name = existsSync(en) && JSON.parse(readFileSync(en, "utf8")).games?.[id];
+  const englishFile = join(GAMES, id, "i18n/en.json");
+  const name = existsSync(englishFile) && JSON.parse(readFileSync(englishFile, "utf8")).games?.[id];
   if (typeof name !== "string" || !name)
     throw new Error(`shared/games/${id}/i18n/en.json: no games.${id}`);
   return { name, description: GAME_DESCRIPTION, activate: [], contributes: { game } };
@@ -68,112 +71,123 @@ function gameManifest(id: string, game: Game): Manifest {
 /** every extension, sorted by id: the folders of src/extensions/ with a manifest and the games;
  *  throws on one that breaks the rules */
 export async function readManifests(src: string): Promise<Manifests> {
-  const dir = extDir(src);
+  const dir = extensionsDir(src);
   const games = readdirSync(GAMES).filter((id) => existsSync(join(GAMES, id, "game.ts")));
-  const exts = readdirSync(dir).filter((id) => existsSync(join(dir, id, "manifest.ts")));
+  const extensionIds = readdirSync(dir).filter((id) => existsSync(join(dir, id, "manifest.ts")));
   const out: Manifests = new Map();
-  for (const id of [...games, ...exts].sort()) {
-    const game = games.includes(id);
-    const where = game ? `shared/games/${id}/game.ts` : `src/extensions/${id}/manifest.ts`;
+  for (const id of [...games, ...extensionIds].sort()) {
+    const isGame = games.includes(id);
+    const where = isGame ? `shared/games/${id}/game.ts` : `src/extensions/${id}/manifest.ts`;
     // a leading digit too: the folder of a game is its root segment (/2xko/)
     if (!/^[a-z0-9][a-z0-9-]*$/.test(id))
       throw new Error(`${where}: the folder name is the id: a-z, 0-9 and -`);
     // the id is the extension's everywhere (its switch, its namespace, html.x-<id>)
-    if (game && existsSync(join(dir, id)))
+    if (isGame && existsSync(join(dir, id)))
       throw new Error(`${where}: src/extensions/${id}/ has the same id`);
     const data = await evaluate(where, manifestFile(src, id));
-    const m = game ? gameManifest(id, data as Game) : (data as Manifest);
-    if (!game && m.contributes?.game)
+    const manifest = isGame ? gameManifest(id, data as Game) : (data as Manifest);
+    if (!isGame && manifest.contributes?.game)
       throw new Error(`${where}: a game is a folder of shared/games/, not an extension`);
-    check(where, m);
-    if (!game && !extIndex(dir, id)) throw new Error(`${where}: no index.ts(x) next to it`);
-    out.set(id, m);
+    check(where, manifest);
+    if (!isGame && !extensionIndex(dir, id)) throw new Error(`${where}: no index.ts(x) next to it`);
+    out.set(id, manifest);
   }
   return out;
 }
 
-const S = JSON.stringify;
+const toSource = JSON.stringify;
 
-/** a condition's row in core's table: [id, kind, pred, arg?, cmd?] */
-function row(id: string, c: Condition, prefetch: boolean) {
-  const p = compile(c);
+/** a condition's row in core's table: [id, kind, predicate, argument?, command?] */
+function row(id: string, condition: Condition, prefetch: boolean) {
+  const testCode = compile(condition);
   // (C) alone when the test never reads the route: a few bytes per row, and core is on every page
-  const pred = p ? `(${/\br\./.test(p) ? "C,r" : "C"})=>${p}` : "0";
+  const predicate = testCode ? `(${/\br\./.test(testCode) ? "C,r" : "C"})=>${testCode}` : "0";
   const kind =
-    (c.press
+    (condition.press
       ? TriggerKind.press
-      : c.hover
+      : condition.hover
         ? TriggerKind.hover
-        : c.focus
+        : condition.focus
           ? TriggerKind.focus
-          : c.at === "idle"
+          : condition.at === "idle"
             ? TriggerKind.idle
             : TriggerKind.now) + (prefetch ? PREFETCH_ONLY : 0);
-  const arg = c.press || c.hover || c.focus || c.after || 0;
+  const argument = condition.press || condition.hover || condition.focus || condition.after || 0;
   // a state row's delay and a row's command are left off when there is none
-  const t = [S(id), String(kind), pred];
-  if (arg || c.run) t.push(S(arg));
-  if (c.run) t.push(S(c.run));
-  return `[${t.join(",")}]`;
+  const cells = [toSource(id), String(kind), predicate];
+  if (argument || condition.run) cells.push(toSource(argument));
+  if (condition.run) cells.push(toSource(condition.run));
+  return `[${cells.join(",")}]`;
 }
 
-/** virtual:cd-ext. `dir`: extDir(); `fail`: English load-failure messages by extension (en.json
- *  <id>.loadFail) */
-export function coreModule(ms: Manifests, dir: string, fail: Record<string, string>) {
-  const T: string[] = [];
+/** virtual:cd-ext. `dir`: extensionsDir(); `loadFailMessages`: English load-failure messages by
+ *  extension (en.json <id>.loadFail) */
+export function coreModule(
+  manifests: Manifests,
+  dir: string,
+  loadFailMessages: Record<string, string>,
+) {
+  const triggerRows: string[] = [];
   // each extension's chunk by id, so core needs no path-to-id map (a game has none)
-  const L: string[] = [];
-  const K: Record<string, [string, number]> = {};
-  const Y: [string, string][] = [];
-  for (const [id, m] of ms) {
-    const f = extIndex(dir, id);
-    if (f) L.push(`${S(id)}:()=>import(${S(f)})`);
-    for (const c of m.activate) if (!c.hook) T.push(row(id, c, false));
-    for (const c of m.prefetch || []) if (!c.hook) T.push(row(id, c, true));
-    for (const c of m.contributes?.commands || []) {
-      K[c.id] = [id, c.input ? 1 : 0];
-      for (const k of c.keys || []) Y.push([k.toLowerCase(), c.id]);
+  const chunkLoaders: string[] = [];
+  const commands: Record<string, [string, number]> = {};
+  const keyBindings: [string, string][] = [];
+  for (const [id, manifest] of manifests) {
+    const indexFile = extensionIndex(dir, id);
+    if (indexFile) chunkLoaders.push(`${toSource(id)}:()=>import(${toSource(indexFile)})`);
+    for (const condition of manifest.activate)
+      if (!condition.hook) triggerRows.push(row(id, condition, false));
+    for (const condition of manifest.prefetch || [])
+      if (!condition.hook) triggerRows.push(row(id, condition, true));
+    for (const command of manifest.contributes?.commands || []) {
+      commands[command.id] = [id, command.input ? 1 : 0];
+      for (const key of command.keys || []) keyBindings.push([key.toLowerCase(), command.id]);
     }
   }
-  const F = Object.fromEntries(Object.entries(fail).filter(([id]) => ms.has(id)));
-  return `export const triggers=[${T.join(",")}];export const commands=${S(K)};export const keyBindings=${S(Y)};export const loadFailMessages=${S(F)};export const chunks={${L.join(",")}};`;
+  const loadFailures = Object.fromEntries(
+    Object.entries(loadFailMessages).filter(([id]) => manifests.has(id)),
+  );
+  return `export const triggers=[${triggerRows.join(",")}];export const commands=${toSource(commands)};export const keyBindings=${toSource(keyBindings)};export const loadFailMessages=${toSource(loadFailures)};export const chunks={${chunkLoaders.join(",")}};`;
 }
 
 /** virtual:cd-ext-meta */
-export function metaModule(ms: Manifests) {
-  const o: Record<string, unknown> = {};
-  for (const [id, m] of ms)
-    o[id] = {
-      isDefault: m.default !== false,
-      isRequired: !!m.required,
+export function metaModule(manifests: Manifests) {
+  const meta: Record<string, unknown> = {};
+  for (const [id, manifest] of manifests)
+    meta[id] = {
+      isDefault: manifest.default !== false,
+      isRequired: !!manifest.required,
       // a game's data is the build's (tooling/extensions/games.ts), not the runtime's
       contributes: Object.fromEntries(
-        Object.entries(m.contributes || {}).filter(([k]) => k !== "game"),
+        Object.entries(manifest.contributes || {}).filter(([key]) => key !== "game"),
       ),
-      hooks: [...m.activate, ...(m.prefetch || [])].filter((c) => c.hook).map((c) => c.hook),
-      ...(m.contributes?.game ? { isGame: 1 } : {}),
+      hooks: [...manifest.activate, ...(manifest.prefetch || [])]
+        .filter((condition) => condition.hook)
+        .map((condition) => condition.hook),
+      ...(manifest.contributes?.game ? { isGame: 1 } : {}),
     };
-  return `export default ${S(o)};`;
+  return `export default ${toSource(meta)};`;
 }
 
 /** virtual:cd-ext-info */
-export function infoModule(ms: Manifests) {
-  const o: Record<string, [string, string]> = {};
-  for (const [id, m] of ms) o[id] = [m.name, m.description];
-  return `export default ${S(o)};`;
+export function infoModule(manifests: Manifests) {
+  const info: Record<string, [string, string]> = {};
+  for (const [id, manifest] of manifests) info[id] = [manifest.name, manifest.description];
+  return `export default ${toSource(info)};`;
 }
 
 /** __EXT__ for boot.ts */
-export function bootDefine(ms: Manifests) {
-  const d: string[] = [];
-  const q: string[] = [];
-  const r: Record<string, string> = {};
-  const v: Record<string, string> = {};
-  for (const [id, m] of ms) {
-    if (m.default === false) d.push(id);
-    if (m.required) q.push(id);
-    for (const c of m.contributes?.reserve || []) r[c] = id;
-    for (const c of m.activate) if (typeof c.view === "string" && c.view) v[c.view] = id;
+export function bootDefine(manifests: Manifests) {
+  const offByDefault: string[] = [];
+  const required: string[] = [];
+  const classOwners: Record<string, string> = {};
+  const viewOwners: Record<string, string> = {};
+  for (const [id, manifest] of manifests) {
+    if (manifest.default === false) offByDefault.push(id);
+    if (manifest.required) required.push(id);
+    for (const className of manifest.contributes?.reserve || []) classOwners[className] = id;
+    for (const condition of manifest.activate)
+      if (typeof condition.view === "string" && condition.view) viewOwners[condition.view] = id;
   }
-  return S({ offByDefault: d, required: q, classOwners: r, viewOwners: v });
+  return toSource({ offByDefault, required, classOwners, viewOwners });
 }

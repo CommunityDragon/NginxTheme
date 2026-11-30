@@ -7,7 +7,7 @@
 // texts' widths, not from the row as drawn, so taking a part away never changes the answer (and
 // layout sizes, not boxes: the opening animation scales the dialog).
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import { canvas, tw } from "./measure";
+import { canvasContext, textWidth } from "./measure";
 import type { PaletteState } from "./use-palette";
 
 /** the folder path's element, the label that fits in it ("" = none) and whether the patch goes */
@@ -17,39 +17,50 @@ export function useScopeFit(palette: PaletteState, patch: string) {
   const [pathLabel, setPathLabel] = useState(prefix);
   const [patchHidden, setPatchHidden] = useState(false);
   useLayoutEffect(() => {
-    const fd = pathRef.current;
-    const sd = fd?.parentElement;
-    const row = sd?.parentElement;
-    const pt = row?.firstElementChild as HTMLElement | null | undefined;
-    const last = row?.lastElementChild as HTMLElement | null | undefined;
-    const cx = canvas();
-    if (!fd || !sd || !row || !pt || !last || !cx) return;
-    const was = cx.font;
-    const px = (v: string) => parseFloat(v) || 0;
+    const pathElement = pathRef.current;
+    const folderButton = pathElement?.parentElement;
+    const row = folderButton?.parentElement;
+    const patchLabel = row?.firstElementChild as HTMLElement | null | undefined;
+    const wholePatchButton = row?.lastElementChild as HTMLElement | null | undefined;
+    const context = canvasContext();
+    if (!pathElement || !folderButton || !row || !patchLabel || !wholePatchButton || !context)
+      return;
+    const previousFont = context.font;
+    const pixels = (value: string) => parseFloat(value) || 0;
     /** a text's width in an element's font, with the element's padding and margins */
-    const wid = (el: HTMLElement, text: string, box = true) => {
-      const s = getComputedStyle(el);
-      cx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
-      const w = Math.ceil(tw(text));
-      return box
-        ? w + px(s.paddingLeft) + px(s.paddingRight) + px(s.marginLeft) + px(s.marginRight)
-        : w;
+    const widthOf = (element: HTMLElement, text: string, withSpacing = true) => {
+      const style = getComputedStyle(element);
+      context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const width = Math.ceil(textWidth(text));
+      return withSpacing
+        ? width +
+            pixels(style.paddingLeft) +
+            pixels(style.paddingRight) +
+            pixels(style.marginLeft) +
+            pixels(style.marginRight)
+        : width;
     };
-    const ss = getComputedStyle(row);
-    const gap = px(ss.columnGap);
-    const free = row.clientWidth - px(ss.paddingLeft) - px(ss.paddingRight);
-    const btns = wid(sd, tr("palette.folder")) + gap + last.offsetWidth;
-    const ptW = wid(pt, patch) + gap;
-    const off = btns + ptW > free;
-    const room = free - btns - (off ? 0 : ptW) - px(getComputedStyle(sd).columnGap) - 1;
-    const segs = prefix.slice(0, -1).split("/");
-    let lab = prefix;
-    for (let k = segs.length - 1; k > 0 && wid(fd, lab, false) > room; k--)
-      lab = `…/${segs.slice(-k).join("/")}/`;
-    if (wid(fd, lab, false) > room) lab = "";
-    cx.font = was;
-    if (lab !== pathLabel) setPathLabel(lab);
-    if (off !== patchHidden) setPatchHidden(off);
+    const rowStyle = getComputedStyle(row);
+    const gap = pixels(rowStyle.columnGap);
+    const free = row.clientWidth - pixels(rowStyle.paddingLeft) - pixels(rowStyle.paddingRight);
+    const buttonsWidth =
+      widthOf(folderButton, tr("palette.folder")) + gap + wholePatchButton.offsetWidth;
+    const patchWidth = widthOf(patchLabel, patch) + gap;
+    const hidePatch = buttonsWidth + patchWidth > free;
+    const room =
+      free -
+      buttonsWidth -
+      (hidePatch ? 0 : patchWidth) -
+      pixels(getComputedStyle(folderButton).columnGap) -
+      1;
+    const folders = prefix.slice(0, -1).split("/");
+    let label = prefix;
+    for (let k = folders.length - 1; k > 0 && widthOf(pathElement, label, false) > room; k--)
+      label = `…/${folders.slice(-k).join("/")}/`;
+    if (widthOf(pathElement, label, false) > room) label = "";
+    context.font = previousFont;
+    if (label !== pathLabel) setPathLabel(label);
+    if (hidePatch !== patchHidden) setPatchHidden(hidePatch);
   });
   return { pathRef, pathLabel, patchHidden };
 }

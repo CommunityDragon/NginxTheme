@@ -5,6 +5,7 @@
 // such a stall: the sheet opens off screen and slides in once frames flow again, and it slides out
 // fully before close(). Opening again mid-slide just turns it around.
 
+/** the sheet's slide, as sheetSlide() returns it */
 export interface Slide {
   /** counts opens and closes, so a stale one's callback can tell */
   readonly count: number;
@@ -20,105 +21,105 @@ export interface Slide {
   leave(drag: boolean): void;
 }
 
-// run go once two frames in a row arrive on time (or after 600ms whatever happens)
-const flowing = (go: () => void) => {
+// run callback once two frames in a row arrive on time (or after 600ms whatever happens)
+const onceFramesFlow = (callback: () => void) => {
   let last = 0;
   let first = 0;
-  const f = (now: number) => {
+  const onFrame = (now: number) => {
     first ||= now;
-    if ((last && now - last < 40) || now - first > 600) return go();
+    if ((last && now - last < 40) || now - first > 600) return callback();
     last = now;
-    requestAnimationFrame(f);
+    requestAnimationFrame(onFrame);
   };
-  requestAnimationFrame(f);
+  requestAnimationFrame(onFrame);
 };
 
 /** registers the key tracking and the dialog's close, cancel and backdrop listeners */
-export function sheetSlide(dlg: HTMLDialogElement): Slide {
-  const d = document;
+export function sheetSlide(dialog: HTMLDialogElement): Slide {
+  const doc = document;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   // was the last input a key? A close by pointer must not leave the gear with a ring (and its tip)
   // when the dialog hands focus back to it: WebKit counts that scripted focus as keyboard focus.
-  let key = false;
-  d.addEventListener("keydown", () => (key = true), true);
-  d.addEventListener("pointerdown", () => (key = false), true);
-  let slide = 0;
+  let usedKeys = false;
+  doc.addEventListener("keydown", () => (usedKeys = true), true);
+  doc.addEventListener("pointerdown", () => (usedKeys = false), true);
+  let slideCount = 0;
   let leaving = 0;
-  const shut = () => {
+  const closeNow = () => {
     leaving = 0;
-    dlg.close();
-    const a = d.activeElement as HTMLElement | null;
-    if (!key && a && a !== d.body && a.matches(":focus-visible")) {
-      a.blur();
-      a.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
-      if (a.matches(":focus-visible")) a.blur();
+    dialog.close();
+    const focused = doc.activeElement as HTMLElement | null;
+    if (!usedKeys && focused && focused !== doc.body && focused.matches(":focus-visible")) {
+      focused.blur();
+      focused.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+      if (focused.matches(":focus-visible")) focused.blur();
     }
   };
-  dlg.addEventListener("close", () => {
+  dialog.addEventListener("close", () => {
     leaving = 0;
-    dlg.style.translate = "";
-    dlg.style.transition = "";
-    dlg.classList.remove("is-shown");
+    dialog.style.translate = "";
+    dialog.style.transition = "";
+    dialog.classList.remove("is-shown");
   });
   // drag: let go of the sheet past a quarter of its height, or flicked down, and it slides on from
   // where the finger left it (frames are flowing already, so no nudge, and it eases out, not in)
   const leave = (drag: boolean) => {
-    if (!dlg.open || leaving) return;
-    const k = ++slide;
-    leaving = k;
-    dlg.style.transition = "";
-    if (still.matches) return shut();
-    const out = () => {
-      if (leaving !== k) return;
-      if (drag) dlg.style.transition = "transform .24s cubic-bezier(.2,.6,.35,1)";
-      else dlg.style.translate = "";
-      dlg.classList.remove("is-shown");
+    if (!dialog.open || leaving) return;
+    const closeNumber = ++slideCount;
+    leaving = closeNumber;
+    dialog.style.transition = "";
+    if (still.matches) return closeNow();
+    const slideOut = () => {
+      if (leaving !== closeNumber) return;
+      if (drag) dialog.style.transition = "transform .24s cubic-bezier(.2,.6,.35,1)";
+      else dialog.style.translate = "";
+      dialog.classList.remove("is-shown");
       // the transition this starts (getAnimations flushes style): its end, not a late transitionend
       // from the slide in, closes the dialog
-      const tr = dlg
+      const transition = dialog
         .getAnimations?.()
-        .find((a) => (a as CSSTransition).transitionProperty === "transform");
-      const end = () => leaving === k && shut();
-      if (tr) tr.finished.then(end, () => {});
+        .find((animation) => (animation as CSSTransition).transitionProperty === "transform");
+      const end = () => leaving === closeNumber && closeNow();
+      if (transition) transition.finished.then(end, () => {});
       else setTimeout(end, 260);
     };
-    if (drag) return out();
+    if (drag) return slideOut();
     // A sheet that has sat still pays that stall again on its first change. So the first change is
     // a 1px nudge, and the slide starts once frames flow again
-    dlg.style.translate = "0 1px";
-    flowing(out);
+    dialog.style.translate = "0 1px";
+    onceFramesFlow(slideOut);
   };
   const close = () => leave(false);
-  dlg.addEventListener("cancel", (e) => {
+  dialog.addEventListener("cancel", (e) => {
     e.preventDefault();
     close();
   });
   // a click on the backdrop lands on the <dialog> itself
-  dlg.addEventListener("click", (e) => e.target === dlg && close());
+  dialog.addEventListener("click", (e) => e.target === dialog && close());
   const open = (draw: () => void) => {
     if (leaving) {
       leaving = 0;
-      dlg.style.translate = "";
-      dlg.style.transition = "";
-      dlg.classList.add("is-shown");
+      dialog.style.translate = "";
+      dialog.style.transition = "";
+      dialog.classList.add("is-shown");
       return;
     }
-    if (dlg.open) return;
+    if (dialog.open) return;
     draw();
-    dlg.showModal();
-    dlg.focus({ preventScroll: true });
-    const s = ++slide;
-    flowing(() => {
-      if (s !== slide || !dlg.open) return;
-      dlg.classList.add("is-shown");
+    dialog.showModal();
+    dialog.focus({ preventScroll: true });
+    const openNumber = ++slideCount;
+    onceFramesFlow(() => {
+      if (openNumber !== slideCount || !dialog.open) return;
+      dialog.classList.add("is-shown");
       // a first open runs inside the gear's pointerdown, and WebKit's mousedown that follows drops
       // focus to <body>: put it back on the sheet
-      if (!dlg.contains(d.activeElement)) dlg.focus({ preventScroll: true });
+      if (!dialog.contains(doc.activeElement)) dialog.focus({ preventScroll: true });
     });
   };
   return {
     get count() {
-      return slide;
+      return slideCount;
     },
     get leaving() {
       return leaving;

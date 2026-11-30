@@ -5,6 +5,7 @@ import type { Row } from "../../state/types";
 import type { PaletteState } from "../../state/use-palette";
 import { PaletteIcon } from "../palette-icon";
 
+/** ResultRow's props */
 export interface Props {
   /** the palette's state and handlers (../../state/use-palette.ts) */
   palette: PaletteState;
@@ -14,6 +15,7 @@ export interface Props {
   index: number;
 }
 
+/** one option of the list */
 export const ResultRow: FunctionComponent<Props> = ({ palette, row, index }) => {
   const selected = index === palette.cur;
   return (

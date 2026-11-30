@@ -3,10 +3,10 @@
 // keys are ./keyboard.ts, what choosing a row does ./actions.ts.
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { rowActions } from "./actions";
-import { type Body, bodyOf, buildRows, errKey, status } from "./derive";
+import { type Body, bodyOf, buildRows, errorKeyOf, status } from "./derive";
 import { keepInView, keyHandler } from "./keyboard";
 import { send } from "./link";
-import { normPrefix } from "./paths";
+import { normalizePrefix } from "./paths";
 import { loadRecent, saveRecent } from "./recent";
 import { session } from "./session";
 import { useText } from "./strings";
@@ -15,103 +15,112 @@ import { useCut } from "./use-cut";
 import { useMotion } from "./use-motion";
 import { useResults } from "./use-results";
 
-export function usePalette(o: SearchOpts, onClose: () => void) {
-  const { tr, tn, pf } = useText(o);
+/** the palette's state and handlers for opts; onClose closes it */
+export function usePalette(opts: SearchOpts, onClose: () => void) {
+  const { tr, tn, pf: percentFormat } = useText(opts);
 
-  const prefix = normPrefix(o.patch, o.prefix);
-  const [q, setQ] = useState(session.q);
+  const prefix = normalizePrefix(opts.patch, opts.prefix);
+  const [query, setQuery] = useState(session.q);
   const [scope, setScope] = useState<"dir" | "all">(session.scope ?? "dir");
   /** the folder searched ("" = the whole patch) */
-  const sc = prefix && scope === "dir" ? prefix : "";
+  const searchedFolder = prefix && scope === "dir" ? prefix : "";
   const [limit, setLimit] = useState(50);
-  const [sel, setSel] = useState(0);
+  const [selection, setSelection] = useState(0);
   const [copied, setCopied] = useState("");
   const [recent, setRecent] = useState(loadRecent);
   const [going, setGoing] = useState(false);
   const [slow, setSlow] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const inp = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const kbSel = useRef(false);
-  const xy = useRef("");
-  const tCopy = useRef(0);
-  const focusIn = () => inp.current?.focus({ preventScroll: true });
+  const movedByKeys = useRef(false);
+  const lastPointer = useRef("");
+  const copyTimer = useRef(0);
+  const focusIn = () => input.current?.focus({ preventScroll: true });
 
-  const { st, res, eq, stems, alt, setAlt, pinP } = useResults(
-    o,
-    { q, scope, sc, prefix, limit },
-    () => clearTimeout(tCopy.current),
+  const {
+    st: loadStatus,
+    res: results,
+    eq: searchedText,
+    stems,
+    alt: shorterForm,
+    setAlt: setShorterForm,
+    pinP: chosenPath,
+  } = useResults(opts, { q: query, scope, sc: searchedFolder, prefix, limit }, () =>
+    clearTimeout(copyTimer.current),
   );
 
   useLayoutEffect(() => {
-    setSel(0);
+    setSelection(0);
     if (list.current) list.current.scrollTop = 0;
-  }, [q, sc]);
+  }, [query, searchedFolder]);
 
   useCut(list);
 
   // reading the saved index takes a moment; say so only when it is not a moment
-  const loading = !st || st.phase === "idb";
+  const loading = !loadStatus || loadStatus.phase === "idb";
   useEffect(() => {
     if (!loading) return;
-    const t = setTimeout(() => setSlow(true), 350);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setSlow(true), 350);
+    return () => clearTimeout(timer);
   }, [loading]);
 
   // ---- rows: results, or recents when the box is empty
-  const empty = !q.trim();
-  const { rows, nRecentQ } = buildRows(o.patch, empty, recent, res);
-  const n = rows.length;
-  const cur = useMotion(rows, res, empty, sel, setSel, list);
-  pinP.current = !empty && res && cur > 0 ? res.items[cur]?.path || "" : "";
+  const empty = !query.trim();
+  const { rows, nRecentQ: recentSearchCount } = buildRows(opts.patch, empty, recent, results);
+  const rowCount = rows.length;
+  const chosen = useMotion(rows, results, empty, selection, setSelection, list);
+  chosenPath.current = !empty && results && chosen > 0 ? results.items[chosen]?.path || "" : "";
 
-  const phase = st?.phase;
+  const phase = loadStatus?.phase;
   const ready = phase === "ready";
-  const dl = phase === "net";
-  const errK = errKey(st);
-  const canMore = !empty && !!res && res.fin && res.total > res.items.length && limit < 1000;
+  const downloading = phase === "net";
+  const errorKey = errorKeyOf(loadStatus);
+  const canShowMore =
+    !empty && !!results && results.fin && results.total > results.items.length && limit < 1000;
   // these results answer what is in the field (or the shorter form searched for it)
-  const now = !empty && res?.q === eq;
-  const none = now && !!res && res.fin && !res.items.length;
+  const now = !empty && results?.q === searchedText;
+  const none = now && !!results && results.fin && !results.items.length;
   // 404: nothing for the missing name yet, a shorter form of it is next
-  const nextAlt = none && o.q && q === o.q ? (stems[stems.indexOf(alt) + 1] ?? "") : "";
+  const nextShorterForm =
+    none && opts.q && query === opts.q ? (stems[stems.indexOf(shorterForm) + 1] ?? "") : "";
   useLayoutEffect(() => {
-    if (nextAlt) setAlt(nextAlt);
-  }, [nextAlt]);
-  const near = eq !== q && now && !!res?.items.length;
+    if (nextShorterForm) setShorterForm(nextShorterForm);
+  }, [nextShorterForm]);
+  const near = searchedText !== query && now && !!results?.items.length;
 
-  /** keep el in view inside the result list (never scrolls the page) */
-  const keep = (el: HTMLElement | null | undefined, top?: boolean) =>
-    keepInView(list.current, el, top);
+  /** keep an element in view inside the result list (never scrolls the page) */
+  const keep = (element: HTMLElement | null | undefined, top?: boolean) =>
+    keepInView(list.current, element, top);
   useLayoutEffect(() => {
-    if (!kbSel.current || cur < 0) return;
-    kbSel.current = false;
-    keep(list.current?.querySelector<HTMLElement>(`#cds-o${cur}`), cur === 0);
-  }, [cur, n]);
+    if (!movedByKeys.current || chosen < 0) return;
+    movedByKeys.current = false;
+    keep(list.current?.querySelector<HTMLElement>(`#cds-o${chosen}`), chosen === 0);
+  }, [chosen, rowCount]);
 
   // ---- actions
   const { go, doCopy, rowClick, rowAux } = rowActions({
-    q,
-    setQ,
+    q: query,
+    setQ: setQuery,
     setLimit,
     setGoing,
     setCopied,
-    copyTimer: tCopy,
+    copyTimer,
     focusIn,
     onClose,
   });
   const onKey = keyHandler({
     root,
-    inp,
+    inp: input,
     prefix,
     setScope,
     rows,
-    cur,
+    cur: chosen,
     empty,
-    canMore,
+    canMore: canShowMore,
     setLimit,
-    setSel,
-    kbSel,
+    setSel: setSelection,
+    kbSel: movedByKeys,
     keep,
     focusIn,
     onClose,
@@ -120,60 +129,76 @@ export function usePalette(o: SearchOpts, onClose: () => void) {
   });
   // presses inside never take focus from the field (taps on rows and buttons still click)
   const onDown = (e: MouseEvent) => {
-    const t = e.target as HTMLElement;
-    if (t === inp.current) return;
-    if (t === list.current && e.offsetX >= t.clientWidth) return; // its scroll bar
+    const target = e.target as HTMLElement;
+    if (target === input.current) return;
+    if (target === list.current && e.offsetX >= target.clientWidth) return; // its scroll bar
     e.preventDefault();
   };
 
-  const facts = { errK, n, empty, now, none, nextAlt, ready, dl, loading, slow, res };
-  const { stat, live } = status({ ...facts, near, eq, q, copied }, tr, tn);
-  const pct = dl && st && st.progress >= 0 ? st.progress : -1;
+  const facts = {
+    errK: errorKey,
+    n: rowCount,
+    empty,
+    now,
+    none,
+    nextAlt: nextShorterForm,
+    ready,
+    dl: downloading,
+    loading,
+    slow,
+    res: results,
+  };
+  const { stat: countText, live: announcement } = status(
+    { ...facts, near, eq: searchedText, q: query, copied },
+    tr,
+    tn,
+  );
+  const progress = downloading && loadStatus && loadStatus.progress >= 0 ? loadStatus.progress : -1;
 
   return {
     tr,
-    pf,
+    pf: percentFormat,
     root,
-    inp,
+    inp: input,
     list,
     onKey,
     onDown,
     // the field
-    q,
-    onType: (v: string) => {
-      setQ(v);
+    q: query,
+    onType: (text: string) => {
+      setQuery(text);
       setLimit(50);
     },
     // the loading bar under it
-    dl,
+    dl: downloading,
     going,
-    pct,
+    pct: progress,
     // the scope row
     prefix,
-    sc,
-    pickScope: (s: "dir" | "all") => {
-      setScope(s);
+    sc: searchedFolder,
+    pickScope: (choice: "dir" | "all") => {
+      setScope(choice);
       focusIn();
     },
     // the list
     body: bodyOf(facts) as Body,
     rows,
-    nRecentQ,
-    cur,
-    n,
+    nRecentQ: recentSearchCount,
+    cur: chosen,
+    n: rowCount,
     copied,
     empty,
-    res,
+    res: results,
     near,
-    eq,
-    canMore,
-    errK,
-    canRetry: st?.error !== "missing",
-    scoped: !!sc && !empty,
-    folderFound: !!sc && !!res?.found,
-    noFolder: !!sc && !!res && !res.found && !res.wait,
+    eq: searchedText,
+    canMore: canShowMore,
+    errK: errorKey,
+    canRetry: loadStatus?.error !== "missing",
+    scoped: !!searchedFolder && !empty,
+    folderFound: !!searchedFolder && !!results?.found,
+    noFolder: !!searchedFolder && !!results && !results.found && !results.wait,
     more: () => {
-      setLimit((l) => l + 100);
+      setLimit((previous) => previous + 100);
       focusIn();
     },
     clear: () => {
@@ -185,22 +210,23 @@ export function usePalette(o: SearchOpts, onClose: () => void) {
       send({ type: "retry" });
       focusIn();
     },
-    rowMove: (i: number, e: MouseEvent) => {
+    rowMove: (index: number, e: MouseEvent) => {
       // only a real move: the list scrolling under a resting pointer is not a choice
-      const p = `${e.screenX},${e.screenY}`;
-      if (p === xy.current) return;
-      xy.current = p;
-      kbSel.current = false;
-      if (i !== cur) setSel(i);
+      const pointer = `${e.screenX},${e.screenY}`;
+      if (pointer === lastPointer.current) return;
+      lastPointer.current = pointer;
+      movedByKeys.current = false;
+      if (index !== chosen) setSelection(index);
     },
     rowClick,
     rowAux,
     rowCopy: doCopy,
     // the footer
-    stat,
-    live,
-    anyUrl: rows.some((x) => x.url),
+    stat: countText,
+    live: announcement,
+    anyUrl: rows.some((row) => row.url),
   };
 }
 
+/** what usePalette returns: everything the palette's components draw from */
 export type PaletteState = ReturnType<typeof usePalette>;

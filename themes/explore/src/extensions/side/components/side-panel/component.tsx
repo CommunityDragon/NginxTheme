@@ -1,5 +1,5 @@
 // Where you are (the patch, the last few ancestor folders, then the folders inside this one) and
-// the folders you opened recently (cd.recent, written by core)
+// the folders you opened recently (cd.recent, written by core).
 import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../../core/i18n";
 import { readList } from "../../../../lib/lists";
@@ -7,58 +7,64 @@ import { childFolders } from "../../state/child-folders";
 import { segment, twin } from "../../state/folder-names";
 import { FolderIcon } from "../folder-icon";
 
-const KIDS = 7;
-const ANC = 4;
+/** subfolders listed before the "n more" button */
+const MAX_SUBFOLDERS = 7;
+/** ancestors listed between the patch and this folder */
+const MAX_ANCESTORS = 4;
 
+/** SidePanel's props */
 export interface Props {
+  /** the page's window.CD */
   CD: CDGlobal;
 }
 
+/** the Location list (patch, ancestors, subfolders) and the Recent list */
 export const SidePanel: FunctionComponent<Props> = ({ CD }) => {
   const here = location.pathname;
   let href = "/";
-  const all = CD.segments.map((s) => {
-    href += `${encodeURIComponent(s)}/`;
-    return [s, href] as const;
+  const crumbs = CD.segments.map((folderName) => {
+    href += `${encodeURIComponent(folderName)}/`;
+    return [folderName, href] as const;
   });
-  // the patch, then at most ANC ancestors (the first one prefixed "…/" when some are hidden)
+  // the patch, then at most MAX_ANCESTORS ancestors (the first one prefixed "…/" when some are
+  // hidden)
   // under a game root (/val/latest/) the game and its channel both stay
-  const keep = CD.gameRoot ? 1 : 0;
-  const cut = Math.max(keep, all.length - 1 - ANC);
-  const path = all.filter((_, i) => i <= keep || i > cut);
-  const sub = childFolders();
+  const lastKept = CD.gameRoot ? 1 : 0;
+  const hiddenUpTo = Math.max(lastKept, crumbs.length - 1 - MAX_ANCESTORS);
+  const path = crumbs.filter((_, i) => i <= lastKept || i > hiddenUpTo);
+  const subfolders = childFolders();
   const indent = (depth: number) => ({
     paddingLeft: `${10 + Math.min(depth, 6) * 12}px`,
   });
-  const rec = readList("cd.recent")
-    .filter((p) => p !== here)
+  const recent = readList("cd.recent")
+    .filter((recentPath) => recentPath !== here)
     .slice(0, 6);
   return (
     <>
       {path.length > 0 && (
         <>
           <div class="sh">{t("side.location")}</div>
-          {path.map(([s, u], i) => (
+          {path.map(([name, url], i) => (
             <a
-              class={`si${u === here ? " on cur" : ""}`}
-              href={u}
-              title={i ? decodeURIComponent(u) : undefined}
+              class={`si${url === here ? " on cur" : ""}`}
+              href={url}
+              title={i ? decodeURIComponent(url) : undefined}
               style={indent(i)}
             >
               <FolderIcon />
               <span class="t">
-                {i === keep + 1 && cut > keep && <span class="fa">…/</span>}
-                {s}
+                {i === lastKept + 1 && hiddenUpTo > lastKept && <span class="fa">…/</span>}
+                {name}
               </span>
             </a>
           ))}
-          {sub.slice(0, KIDS).map(([s, u]) => (
-            <a class="si" href={u} title={s} style={indent(path.length)}>
+          {subfolders.slice(0, MAX_SUBFOLDERS).map(([name, url]) => (
+            <a class="si" href={url} title={name} style={indent(path.length)}>
               <FolderIcon />
-              <span class="t">{s}</span>
+              <span class="t">{name}</span>
             </a>
           ))}
-          {sub.length > KIDS && (
+          {subfolders.length > MAX_SUBFOLDERS && (
             <button
               type="button"
               class="si more"
@@ -69,20 +75,20 @@ export const SidePanel: FunctionComponent<Props> = ({ CD }) => {
                 document.getElementById("list")?.scrollIntoView({ behavior: "smooth" })
               }
             >
-              {tn("side.more", sub.length - KIDS)}
+              {tn("side.more", subfolders.length - MAX_SUBFOLDERS)}
             </button>
           )}
         </>
       )}
-      {rec.length > 0 && (
+      {recent.length > 0 && (
         <>
           <div class="sh">{t("side.recent")}</div>
-          {rec.map((p) => (
-            <a class="si" href={p} title={p}>
+          {recent.map((folder) => (
+            <a class="si" href={folder} title={folder}>
               <FolderIcon />
               <span class="t">
-                {twin(p, rec) && <span class="fa">{twin(p, rec)}</span>}
-                {segment(p) || "/"}
+                {twin(folder, recent) && <span class="fa">{twin(folder, recent)}</span>}
+                {segment(folder) || "/"}
               </span>
             </a>
           ))}

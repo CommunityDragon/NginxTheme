@@ -8,6 +8,7 @@ import { Results } from "../results";
 import { ScopeBar } from "../scope-bar";
 import { SearchBar } from "../search-bar";
 
+/** Palette's props */
 export interface Props {
   /** where it searches and how it talks (../../state/mount.tsx fills in the defaults) */
   options: SearchOpts;
@@ -17,6 +18,7 @@ export interface Props {
   onClose: () => void;
 }
 
+/** the search dialog: the field, the scope row, the results and the footer */
 export const Palette: FunctionComponent<Props> = ({ options, closing, onClose }) => {
   const palette = usePalette(options, onClose);
   return (

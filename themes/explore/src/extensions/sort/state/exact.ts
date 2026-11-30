@@ -6,12 +6,13 @@ export function exactValues() {
   let exact: Promise<Map<string, [number, number]> | null> | undefined;
   return () =>
     (exact ??= fetch(`/json${location.pathname}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((a: { name: string; mtime?: string; size?: number }[] | null) => {
-        if (!Array.isArray(a)) return null;
-        const m = new Map<string, [number, number]>();
-        for (const x of a) m.set(x.name, [x.size ?? -1, Date.parse(x.mtime || "") || 0]);
-        return m;
+      .then((response) => (response.ok ? response.json() : null))
+      .then((entries: { name: string; mtime?: string; size?: number }[] | null) => {
+        if (!Array.isArray(entries)) return null;
+        const byName = new Map<string, [number, number]>();
+        for (const entry of entries)
+          byName.set(entry.name, [entry.size ?? -1, Date.parse(entry.mtime || "") || 0]);
+        return byName;
       })
       .catch(() => null));
 }

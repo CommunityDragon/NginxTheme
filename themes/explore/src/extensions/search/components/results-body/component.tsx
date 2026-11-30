@@ -3,11 +3,13 @@ import type { ComponentChildren, FunctionComponent } from "preact";
 import type { PaletteState } from "../../state/use-palette";
 import { ResultList } from "../result-list";
 
+/** ResultsBody's props */
 export interface Props {
   /** the palette's state and handlers (../../state/use-palette.ts) */
   palette: PaletteState;
 }
 
+/** the list, or the one notice that fits */
 export const ResultsBody: FunctionComponent<Props> = ({ palette }) => {
   const { tr, body } = palette;
   switch (body) {
@@ -79,13 +81,13 @@ if (import.meta.env.MODE === "development") ResultsBody.displayName = "ResultsBo
 function downloadLine(palette: PaletteState): ComponentChildren {
   // "0%" reads as stuck: the number joins once there is one to show
   if (palette.pct < 0.01) return palette.tr("palette.dl");
-  const s = palette.tr("palette.dlPct");
-  const i = s.indexOf("{pct}");
-  if (i < 0) return s;
+  const text = palette.tr("palette.dlPct");
+  const placeholderAt = text.indexOf("{pct}");
+  if (placeholderAt < 0) return text;
   return [
-    s.slice(0, i),
+    text.slice(0, placeholderAt),
     <span class="search-results__percent">{palette.pf.format(palette.pct)}</span>,
-    s.slice(i + 5),
+    text.slice(placeholderAt + 5),
   ];
 }
 

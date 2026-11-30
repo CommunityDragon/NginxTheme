@@ -1,9 +1,9 @@
-// The team: up to MAX unit keys, kept in the hash (#team=Ornn.Xayah: apiName without its TFT18_ /
-// DA_18_ prefix), and the traits it turns on.
-import type { TD, Unit } from "../../../workers/tftplan/protocol";
+// The team: up to TEAM_SIZE unit keys, kept in the hash (#team=Ornn.Xayah: apiName without its
+// TFT18_ / DA_18_ prefix), and the traits it turns on.
+import type { PlannerData, Unit } from "../../../workers/tftplan/protocol";
 
 /** slots on the board */
-export const MAX = 10;
+export const TEAM_SIZE = 10;
 
 /** the hash's unit keys, unchecked */
 export const readTeam = () =>
@@ -26,24 +26,30 @@ export interface Trait {
 }
 
 /** traits over the team: count, highest breakpoint reached, its style; active first */
-export function teamTraits(team: string[], by: Map<string, Unit>, d: TD): Trait[] {
-  const cnt: Record<string, number> = {};
-  for (const k of team) for (const x of by.get(k)?.[3] || []) cnt[x] = (cnt[x] || 0) + 1;
-  return Object.entries(cnt)
-    .filter(([x]) => d.t[x])
-    .map(([x, c]) => {
-      const [icon, mins, styles] = d.t[x];
-      let lvl = -1;
-      mins.forEach((m, i) => {
-        if (c >= m) lvl = i;
+export function teamTraits(
+  team: string[],
+  unitsByKey: Map<string, Unit>,
+  data: PlannerData,
+): Trait[] {
+  const traitCounts: Record<string, number> = {};
+  for (const key of team)
+    for (const traitName of unitsByKey.get(key)?.[3] || [])
+      traitCounts[traitName] = (traitCounts[traitName] || 0) + 1;
+  return Object.entries(traitCounts)
+    .filter(([traitName]) => data.t[traitName])
+    .map(([traitName, count]) => {
+      const [icon, breakpoints, styles] = data.t[traitName];
+      let level = -1;
+      breakpoints.forEach((breakpoint, i) => {
+        if (count >= breakpoint) level = i;
       });
       return {
-        name: x,
-        count: c,
+        name: traitName,
+        count,
         icon,
-        breakpoints: mins,
-        level: lvl,
-        style: lvl >= 0 ? styles[lvl] : 0,
+        breakpoints,
+        level,
+        style: level >= 0 ? styles[level] : 0,
       };
     })
     .sort(

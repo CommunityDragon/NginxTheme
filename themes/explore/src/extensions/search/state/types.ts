@@ -1,12 +1,14 @@
+// The palette's shared types: what it is opened with, the results as shown and a row of the list.
 import type { Hit } from "../../../lib/search/search-index";
 
+/** what the palette is opened with (./mount.tsx fills in the defaults) */
 export interface SearchOpts {
   /** patch folder, e.g. "lol/latest", "lol/pbe", "val/latest" */
   patch: string;
   /** current folder inside the patch, e.g. "game/assets/characters/" ("" = patch root) */
   prefix: string;
   /** translate a key; "" (or the key) when missing, English is used then. Default: CD.dictionary */
-  t: (k: string) => string;
+  t: (key: string) => string;
   /** text to open with. Default: on the 404 page, the missing name */
   q?: string;
   /** UI language: numbers and plural forms. Default: CD.lang */
@@ -19,14 +21,18 @@ export interface SearchOpts {
 
 /** results as shown: in rank order, but while the index is still growing only a few new rows a
  *  time take a place above rows already on screen (the rest join with the next update) */
-export interface Res {
+export interface ShownResults {
+  /** the results, in the order shown */
   items: Hit[];
+  /** matches counted so far */
   total: number;
   /** final: index complete and the ranking settled (no more reordering) */
   fin: boolean;
   /** the total is exact (counting finished) */
   cnt: boolean;
+  /** the text searched */
   q: string;
+  /** the folder searched ("" = the whole patch) */
   sc: string;
   /** the folder scope was found in the list */
   found: boolean;
@@ -36,16 +42,20 @@ export interface Res {
   re?: number;
 }
 
-/** a text with the ranges to highlight: text[a, b) shown, `r` = [start, end, ...] in text coordinates */
+/** a text with the ranges to highlight: text[a, b) is shown */
 export interface Span {
   text: string;
+  /** where the shown part starts */
   a: number;
+  /** where it ends (exclusive) */
   b: number;
+  /** the highlighted ranges, [start, end, start, end, ...] in text coordinates */
   r: number[];
 }
 
 /** one option of the list: a result, or a recent search / opened file when the field is empty */
 export interface Row {
+  /** the list key: a kind letter, then the query or the URL */
   key: string;
   /** the file or folder itself (copy link, new tab) */
   url: string;
@@ -53,6 +63,7 @@ export interface Row {
   view: string;
   /** a folder (else a file); recent searches carry the clock instead */
   icon: "dir" | "file" | "clock";
+  /** the file or folder name (highlights marked), or the recent search */
   name: string | Span;
   /** the folder path (cut in the middle when it is long); a plain string is shown as is */
   sub: string | Span | null;

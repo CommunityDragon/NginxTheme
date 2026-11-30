@@ -1,72 +1,93 @@
 // Mounting the palette: the host element, the visual-viewport tracking and open/close (the page
 // lock is ./page-lock.ts). The palette itself is ../components/palette/; this is what the
 // extension's command calls.
+//
+// mountSearch() sets up, in order:
+//   1. (first call) closing at once on pagehide, and Esc with focus outside the palette
+//   2. (first call) the kept query: the 404 page's missing name, or what was typed before the
+//      chunk arrived
+//   3. the host (#searchRoot, made when missing) and its render root
+//   4. show(): closes open popovers, locks the page, tracks the visual viewport, paints the
+//      palette, focuses its field and dispatches cd:search-open
+//      (already open: it paints again and puts focus back in the field instead)
 import { render } from "preact";
 import { Palette } from "../components/palette";
 import { lockPage } from "./page-lock";
 import { session } from "./session";
 import type { SearchOpts } from "./types";
 
+/** the palette's host and where it stands */
 interface Mounted {
+  /** the host element */
   el: HTMLElement;
+  /** the options it was last opened with */
   o: SearchOpts;
+  /** the palette is up */
   open: boolean;
   /** closing: the palette plays its exit before it goes */
   out: boolean;
+  /** where focus goes back on close (for a keyboard user) */
   ret: Element | null;
+  /** opened from the keyboard */
   kb: boolean;
 }
-let m: Mounted | null = null;
-let tOut = 0;
+let mounted: Mounted | null = null;
+let exitTimer = 0;
 
 // sized to what is visible: the on-screen keyboard never covers the results or the count
-let vvOn = false;
-const vvf = () => {
-  const v = window.visualViewport;
-  if (!v || !m) return;
-  const s = m.el.style;
-  s.setProperty("--vvt", `${v.offsetTop}px`);
-  s.setProperty("--vvh", `${v.height}px`);
-  m.el.classList.toggle("is-keyboard-open", document.documentElement.clientHeight - v.height > 120);
+let tracking = false;
+const fitViewport = () => {
+  const viewport = window.visualViewport;
+  if (!viewport || !mounted) return;
+  const style = mounted.el.style;
+  style.setProperty("--vvt", `${viewport.offsetTop}px`);
+  style.setProperty("--vvh", `${viewport.height}px`);
+  mounted.el.classList.toggle(
+    "is-keyboard-open",
+    document.documentElement.clientHeight - viewport.height > 120,
+  );
 };
-function track(on: boolean) {
-  const v = window.visualViewport;
-  if (!v || on === vvOn) return;
-  vvOn = on;
-  for (const ev of ["resize", "scroll"])
-    if (on) v.addEventListener(ev, vvf);
-    else v.removeEventListener(ev, vvf);
-  if (on) vvf();
+function track(enabled: boolean) {
+  const viewport = window.visualViewport;
+  if (!viewport || enabled === tracking) return;
+  tracking = enabled;
+  for (const eventName of ["resize", "scroll"])
+    if (enabled) viewport.addEventListener(eventName, fitViewport);
+    else viewport.removeEventListener(eventName, fitViewport);
+  if (enabled) fitViewport();
 }
 
 function paint() {
-  if (!m) return;
+  if (!mounted) return;
   render(
-    m.open || m.out ? <Palette options={m.o} closing={m.out} onClose={() => close()} /> : null,
-    m.el,
+    mounted.open || mounted.out ? (
+      <Palette options={mounted.o} closing={mounted.out} onClose={() => close()} />
+    ) : null,
+    mounted.el,
   );
 }
 
 function focusInput() {
-  const i = m?.el.querySelector<HTMLInputElement>(".search-bar input");
-  if (!i) return;
-  i.focus({ preventScroll: true });
+  const input = mounted?.el.querySelector<HTMLInputElement>(".search-bar input");
+  if (!input) return;
+  input.focus({ preventScroll: true });
   // with a mouse, typing replaces the kept query; on touch, or while it is still being typed, the
   // caret goes to its end
-  if (!session.typing && matchMedia("(hover:hover)").matches) i.select();
-  else i.setSelectionRange(i.value.length, i.value.length);
+  if (!session.typing && matchMedia("(hover:hover)").matches) input.select();
+  else input.setSelectionRange(input.value.length, input.value.length);
   session.typing = false;
 }
 
 function show() {
-  if (!m) return;
-  clearTimeout(tOut);
+  if (!mounted) return;
+  clearTimeout(exitTimer);
   // a popover left open would sit above the palette
   try {
-    for (const p of document.querySelectorAll<HTMLElement>(":popover-open")) p.hidePopover();
+    for (const popover of document.querySelectorAll<HTMLElement>(":popover-open"))
+      popover.hidePopover();
   } catch {}
-  m.open = true;
-  m.out = false;
+  mounted.open = true;
+  mounted.out = false;
   lockPage(true);
   track(true);
   paint();
@@ -77,34 +98,36 @@ function show() {
   document.dispatchEvent(new Event("cd:search-open"));
 }
 
-const shown = (x: Element | null): x is HTMLElement =>
-  x instanceof HTMLElement && x.isConnected && x.getClientRects().length > 0;
+const shown = (element: Element | null): element is HTMLElement =>
+  element instanceof HTMLElement && element.isConnected && element.getClientRects().length > 0;
 
 function close(now = false) {
-  if (!m?.open) return;
-  const cur = m;
-  cur.open = false;
+  if (!mounted?.open) return;
+  const current = mounted;
+  current.open = false;
   // a keyboard user gets focus back where it was (or on the menu button, when that was the phone
   // menu's row); after a tap or a click nothing keeps focus: no ring, no keyboard
-  const back = cur.kb ? [cur.ret, document.getElementById("projBtn")].find(shown) : undefined;
-  const a = document.activeElement;
-  if (back && back !== document.body) back.focus({ preventScroll: true });
-  else if (a instanceof HTMLElement && cur.el.contains(a)) a.blur();
-  const fin = () => {
-    clearTimeout(tOut);
-    if (m !== cur || cur.open) return;
-    cur.out = false;
+  const focusBack = current.kb
+    ? [current.ret, document.getElementById("projBtn")].find(shown)
+    : undefined;
+  const active = document.activeElement;
+  if (focusBack && focusBack !== document.body) focusBack.focus({ preventScroll: true });
+  else if (active instanceof HTMLElement && current.el.contains(active)) active.blur();
+  const finish = () => {
+    clearTimeout(exitTimer);
+    if (mounted !== current || current.open) return;
+    current.out = false;
     paint();
     lockPage(false);
     track(false);
   };
-  if (now || matchMedia("(prefers-reduced-motion: reduce)").matches) fin();
+  if (now || matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
   else {
-    cur.out = true;
+    current.out = true;
     paint();
     // phones fade through the opaque scrim: the sheet goes first, then the scrim (CSS)
-    tOut = window.setTimeout(
-      fin,
+    exitTimer = window.setTimeout(
+      finish,
       matchMedia("(max-width:640px),(max-height:480px)").matches ? 210 : 140,
     );
   }
@@ -112,60 +135,60 @@ function close(now = false) {
 
 /** Mount (or re-open) the search palette. Idempotent: later calls update opts and open it, or
  *  (when it is open) put focus back in its field.
- *  `el`: the host; null means #searchRoot (made when missing).
- *  `o`: core hands over its route as is (plus `from` and `kb`), so `home`, the channel searched
+ *  `host`: null means #searchRoot (made when missing).
+ *  `given`: core hands over its route as is (plus `from` and `kb`), so `home`, the channel searched
  *  outside a patch, stands in for an empty `patch`. `t`, `lang` and `q` (the 404 page's missing
  *  name) left out come from window.CD, which core does not pass. */
 export function mountSearch(
-  el: HTMLElement | null,
-  o: Partial<SearchOpts> & { home?: string },
+  host: HTMLElement | null,
+  given: Partial<SearchOpts> & { home?: string },
 ): void {
   const CD = window.CD;
-  if (!el) {
-    el = document.getElementById("searchRoot");
-    if (!el) {
-      el = document.createElement("div");
-      el.id = "searchRoot";
-      document.body.append(el);
+  if (!host) {
+    host = document.getElementById("searchRoot");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "searchRoot";
+      document.body.append(host);
     }
   }
   const opts: SearchOpts = {
-    t: (k) => CD?.dictionary?.[k] || "",
+    t: (key) => CD?.dictionary?.[key] || "",
     lang: CD?.lang,
     q: CD?.status === 404 ? CD.segments[CD.segments.length - 1] : undefined,
-    ...o,
-    patch: o.patch || o.home || "",
-    prefix: o.prefix || "",
+    ...given,
+    patch: given.patch || given.home || "",
+    prefix: given.prefix || "",
   };
-  if (!m) {
+  if (!mounted) {
     // leaving the page: gone at once, so a page restored from the back/forward cache is unlocked
     addEventListener("pagehide", () => close(true));
     // Esc with focus outside the palette (a screen reader can move it there)
     document.addEventListener("keydown", (e) => {
-      if (m?.open && e.key === "Escape" && !e.defaultPrevented) {
+      if (mounted?.open && e.key === "Escape" && !e.defaultPrevented) {
         e.preventDefault();
         close();
       }
     });
     if (opts.q) session.q = opts.q;
     // anything typed before the chunk arrived: core's stand-in field, or the page's own box
-    const a = document.activeElement;
-    if (a instanceof HTMLInputElement && a.value && !el.contains(a)) {
-      session.q = a.value;
+    const active = document.activeElement;
+    if (active instanceof HTMLInputElement && active.value && !host.contains(active)) {
+      session.q = active.value;
       session.typing = true;
     }
   }
-  if (!m || m.el !== el) {
-    if (m) render(null, m.el);
-    m = { el, o: opts, open: false, out: false, ret: null, kb: false };
+  if (!mounted || mounted.el !== host) {
+    if (mounted) render(null, mounted.el);
+    mounted = { el: host, o: opts, open: false, out: false, ret: null, kb: false };
   }
-  m.o = opts;
-  if (m.open) {
+  mounted.o = opts;
+  if (mounted.open) {
     paint();
     focusInput();
     return;
   }
-  m.ret = opts.from ?? document.activeElement;
-  m.kb = !!opts.kb;
+  mounted.ret = opts.from ?? document.activeElement;
+  mounted.kb = !!opts.kb;
   show();
 }
