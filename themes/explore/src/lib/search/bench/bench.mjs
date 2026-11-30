@@ -2,7 +2,7 @@
 //   node src/lib/search/bench/bench.mjs <files.exported.txt> [more.txt ...] [--sweep] [--baseline]
 // Several files are merged as "<i>/<path>" so the result stays sorted (1.5M-line stress test).
 import fs from "node:fs";
-import { DEFAULT, Index } from "../search-index.ts";
+import { DEFAULT_PARAMS, Index } from "../search-index.ts";
 
 const args = process.argv.slice(2);
 const files = args.filter((a) => !a.startsWith("--"));
@@ -124,11 +124,11 @@ function sizes(idx) {
   return `index ${(idx.bytes() / 1048576).toFixed(1)} MB (sig ${(idx.sig.byteLength / 1048576).toFixed(1)} MB)`;
 }
 
-const [idx, bt] = build(DEFAULT);
+const [idx, bt] = build(DEFAULT_PARAMS);
 console.log(
   `lines ${idx.n} dirs ${idx.nd} sorted ${idx.sorted} input ${(buf.length / 1048576).toFixed(1)} MB; build ${bt.toFixed(0)} ms; ${sizes(idx)}`,
 );
-const per = latency(idx, `default ${JSON.stringify(DEFAULT)}`);
+const per = latency(idx, `default ${JSON.stringify(DEFAULT_PARAMS)}`);
 for (const w of WORDS)
   console.log(
     `  ${w.padEnd(18)} ${per[w].toFixed(2).padStart(7)} ms top-50, ${per[`${w} all`].toFixed(2).padStart(7)} ms counted  ${per[`${w} #`]} hits`,

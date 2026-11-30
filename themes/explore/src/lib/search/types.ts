@@ -1,24 +1,30 @@
 // Shapes shared by the engine's modules, the worker protocol and the palette.
 
-export type U32 = Uint32Array<ArrayBuffer>;
-export type U8 = Uint8Array<ArrayBuffer>;
-export type U16 = Uint16Array<ArrayBuffer>;
+// Typed arrays over a plain ArrayBuffer (not a SharedArrayBuffer), as stored and transferred.
+/** Uint32Array over an ArrayBuffer. */
+export type U32Array = Uint32Array<ArrayBuffer>;
+/** Uint8Array over an ArrayBuffer. */
+export type U8Array = Uint8Array<ArrayBuffer>;
+/** Uint16Array over an ArrayBuffer. */
+export type U16Array = Uint16Array<ArrayBuffer>;
 
-/** index layout: 2^bs files per block, tri = hashed trigram bits (log2), 2^ps blocks per piece */
+/** Index layout: 2^bs files per block, tri = hashed trigram bits (log2), 2^ps blocks per piece.
+ *  Persisted with the index (Saved.meta.p): keep the keys. */
 export interface Params {
   bs: number;
   tri: number;
   ps: number;
 }
 
+/** One result row. */
 export interface Hit {
   p: string;
   n: number;
   d: 0 | 1;
   h: number[];
 }
-/** total/dirs count every match; done: the index was complete when the query ran;
- *  partial: scan not finished yet; settled: items are final, total is still being counted */
+/** A query's answer. total/dirs count every match; done: the index was complete when the query
+ *  ran; partial: scan not finished yet; settled: items are final, total is still being counted */
 export interface Result {
   items: Hit[];
   total: number;
@@ -27,12 +33,13 @@ export interface Result {
   partial?: boolean;
   settled?: boolean;
 }
-/** snapshot of a running search; now: worth showing immediately (top-K just became final) */
+/** Snapshot of a running search; now: worth showing immediately (top-K just became final). */
 export interface Snap {
   (): Result;
   now?: boolean;
 }
 
+/** One whitespace-separated part of a query, with its signature bits (see ./query-terms.ts). */
 export interface Term {
   s: string; // full term text
   head: string; // slash terms: text up to and including the last "/"
@@ -44,6 +51,7 @@ export interface Term {
   wd: number[] | null; // bits for "it starts a word" (separator + first char), any one; null = always
   nm: boolean; // can match inside a file name at all
 }
+/** An index in persistable form (see ./persist.ts). Stored in IndexedDB: keep the keys. */
 export interface Saved {
   meta: {
     p: Params;
@@ -55,6 +63,7 @@ export interface Saved {
   };
   parts: (Uint8Array | Uint16Array | Uint32Array)[];
 }
+/** A term with "*": its literal parts, and whether it is anchored at the start / end. */
 export interface Glob {
   parts: string[];
   a0: boolean;

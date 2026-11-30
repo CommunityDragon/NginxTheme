@@ -4,107 +4,134 @@
 // shape deopts one, re-optimizes) each of them quickly and independently.
 
 import type { Top } from "./top.ts";
-import type { U8, U32 } from "./types.ts";
+import type { U8Array, U32Array } from "./types.ts";
 
-/** one preorder pass over the dirs whose own name matches a term (own[d] != 0): every match
- *  is inherited by the whole subtree (a contiguous dir range) and, for the first matching
- *  ancestor, by its contiguous file range -> per term, blocks with a file under a matching
- *  dir (D) / with only such files (F). Returns the dirs that match all terms with their own
- *  name (folder hits). */
-export function dirPass(
-  own: U32,
-  dm: U32,
-  subEnd: U32,
-  dirFirst: U32,
-  dirEnd: U32,
-  lo: number,
-  hi: number,
-  T: number,
-  bs: number,
-  NW: number,
-  D: U32,
-  F: U32,
+/** One preorder pass over the dirs whose own name matches a term (ownMatches[dir] != 0): every
+ *  match is inherited by the whole subtree (a contiguous dir range) and, for the first matching
+ *  ancestor, by its contiguous file range -> per term, blocks with a file under a matching dir
+ *  (anyDirMatch) / with only such files (allDirMatch). Returns the dirs that match all terms
+ *  with their own name (folder hits). */
+export function inheritDirMatches(
+  ownMatches: U32Array,
+  dirMatches: U32Array,
+  subEnd: U32Array,
+  dirFirst: U32Array,
+  dirEnd: U32Array,
+  firstDir: number,
+  endDir: number,
+  termCount: number,
+  blockShift: number,
+  rowWords: number,
+  anyDirMatch: U32Array,
+  allDirMatch: U32Array,
   hitMask: number,
-  all: number,
-): U32 {
-  const B = 1 << bs;
-  const hits = new Uint32Array(Math.max(0, hi - lo));
-  let nh = 0;
-  for (let d = lo; d < hi; d++) {
-    const m = own[d];
-    if (!m) continue;
-    const nw = m & ~dm[d];
-    if (nw) {
-      for (let x = d, e = subEnd[d]; x < e; x++) dm[x] |= nw;
-      const fa = dirFirst[d];
-      const fe = dirEnd[d];
-      if (fe > fa)
-        for (let i = 0; i < T; i++) {
-          if (!(nw & (1 << i))) continue;
-          const o = i * NW;
-          for (let x = fa >> bs, e = ((fe - 1) >> bs) + 1; x < e; x++)
-            D[o + (x >> 5)] |= 1 << (x & 31);
-          for (let x = (fa + B - 1) >> bs, e = fe >> bs; x < e; x++)
-            F[o + (x >> 5)] |= 1 << (x & 31);
+  allTerms: number,
+): U32Array {
+  const blockSize = 1 << blockShift;
+  const hits = new Uint32Array(Math.max(0, endDir - firstDir));
+  let hitCount = 0;
+  for (let dir = firstDir; dir < endDir; dir++) {
+    const ownTerms = ownMatches[dir];
+    if (!ownTerms) continue;
+    const newTerms = ownTerms & ~dirMatches[dir];
+    if (newTerms) {
+      for (let subDir = dir, subtreeEnd = subEnd[dir]; subDir < subtreeEnd; subDir++)
+        dirMatches[subDir] |= newTerms;
+      const firstFile = dirFirst[dir];
+      const endFile = dirEnd[dir];
+      if (endFile > firstFile)
+        for (let i = 0; i < termCount; i++) {
+          if (!(newTerms & (1 << i))) continue;
+          const row = i * rowWords;
+          for (
+            let block = firstFile >> blockShift, blockEnd = ((endFile - 1) >> blockShift) + 1;
+            block < blockEnd;
+            block++
+          )
+            anyDirMatch[row + (block >> 5)] |= 1 << (block & 31);
+          for (
+            let block = (firstFile + blockSize - 1) >> blockShift, blockEnd = endFile >> blockShift;
+            block < blockEnd;
+            block++
+          )
+            allDirMatch[row + (block >> 5)] |= 1 << (block & 31);
         }
     }
-    if (m & hitMask && (dm[d] & all) === all) hits[nh++] = d;
+    if (ownTerms & hitMask && (dirMatches[dir] & allTerms) === allTerms) hits[hitCount++] = dir;
   }
-  return hits.subarray(0, nh);
+  return hits.subarray(0, hitCount);
 }
 
-/** folder hits of plain terms: a dir's key only depends on its segment and its depth */
+/** Folder hits of plain terms: a dir's key only depends on its segment and its depth. */
 export function folderKeys(
-  hits: U32,
-  dirSeg: U32,
-  segBits: U32,
-  segTier: U8,
-  segPos: U8,
-  segOff: U32,
-  depth: U8,
-  rank: number,
-  T: number,
+  hits: U32Array,
+  dirSeg: U32Array,
+  segmentTerms: U32Array,
+  segmentTiers: U8Array,
+  segmentPositions: U8Array,
+  segOff: U32Array,
+  dirDepth: U8Array,
+  rankMask: number,
+  termCount: number,
   top: Top,
 ): void {
   // per segment (computed on first use): tier, and length * 64 + position
-  const ns = segOff.length - 1;
-  const sT = new Int16Array(ns).fill(-1);
-  const sL = new Uint16Array(ns);
-  for (let h = 0; h < hits.length; h++) {
-    const d = hits[h];
-    const g = dirSeg[d];
-    let tier = sT[g];
+  const segmentCount = segOff.length - 1;
+  const tierBySegment = new Int16Array(segmentCount).fill(-1);
+  const lengthAndPosition = new Uint16Array(segmentCount);
+  for (let hitIndex = 0; hitIndex < hits.length; hitIndex++) {
+    const dir = hits[hitIndex];
+    const segment = dirSeg[dir];
+    let tier = tierBySegment[segment];
     if (tier < 0) {
-      const m = segBits[g] & rank;
-      let pos = 63;
+      const nameTerms = segmentTerms[segment] & rankMask;
+      let position = 63; // no ranked name match yet
       tier = 0;
-      for (let i = 0; i < T; i++) {
+      for (let i = 0; i < termCount; i++) {
         const bit = 1 << i;
-        if (!(rank & bit)) continue;
-        if (m & bit) {
-          tier += segTier[g * T + i];
-          if (pos === 63) pos = segPos[g * T + i];
+        if (!(rankMask & bit)) continue;
+        if (nameTerms & bit) {
+          tier += segmentTiers[segment * termCount + i];
+          if (position === 63) position = segmentPositions[segment * termCount + i];
         } else tier += 4;
       }
-      sT[g] = tier;
-      sL[g] = Math.min(segOff[g + 1] - 1 - segOff[g], 255) * 64 + pos;
+      tierBySegment[segment] = tier;
+      lengthAndPosition[segment] =
+        Math.min(segOff[segment + 1] - 1 - segOff[segment], 255) * 64 + position;
     }
-    top.put((((tier * 32 + Math.min(depth[d], 31)) * 16384 + sL[g]) * 2 + 1) * 4194304 + d);
+    // the file key layout (see scan() in ./query-scan.ts): 16384 = 256 * 64 makes room for
+    // length * 64 + position, 4194304 is ID_SPAN, + 1 sets the folder bit
+    top.put(
+      (((tier * 32 + Math.min(dirDepth[dir], 31)) * 16384 + lengthAndPosition[segment]) * 2 + 1) *
+        4194304 +
+        dir,
+    );
   }
 }
 
-/** m[d] |= bit for each d in l */
-export function orBit(m: U8 | U32, l: U32, bit: number) {
-  for (let k = 0; k < l.length; k++) m[l[k]] |= bit;
+/** marks[dir] |= bit for each dir in `dirs`. */
+export function orBit(marks: U8Array | U32Array, dirs: U32Array, bit: number) {
+  for (let k = 0; k < dirs.length; k++) marks[dirs[k]] |= bit;
 }
 
-/** marks, in the bitset row at o, the blocks holding each listed dir's own files */
-export function ownBlocks(DC: U32, o: number, l: U32, own0: U32, own1: U32, bs: number) {
-  for (let k = 0; k < l.length; k++) {
-    const fa = own0[l[k]];
-    const fe = own1[l[k]];
-    if (fe <= fa) continue;
-    for (let x = fa >> bs, xe = ((fe - 1) >> bs) + 1; x < xe; x++)
-      DC[o + (x >> 5)] |= 1 << (x & 31);
+/** Marks, in the bitset row at `rowStart`, the blocks holding each listed dir's own files. */
+export function markOwnBlocks(
+  rows: U32Array,
+  rowStart: number,
+  dirs: U32Array,
+  ownFirst: U32Array,
+  ownEnd: U32Array,
+  blockShift: number,
+) {
+  for (let k = 0; k < dirs.length; k++) {
+    const firstFile = ownFirst[dirs[k]];
+    const endFile = ownEnd[dirs[k]];
+    if (endFile <= firstFile) continue;
+    for (
+      let block = firstFile >> blockShift, blockEnd = ((endFile - 1) >> blockShift) + 1;
+      block < blockEnd;
+      block++
+    )
+      rows[rowStart + (block >> 5)] |= 1 << (block & 31);
   }
 }

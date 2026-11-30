@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { Out, State } from "../../../workers/search/protocol";
+import type { FromWorker, LoadStatus } from "../../../workers/search/protocol";
 import { connect, listen, send, stateOf } from "./link";
 import { stemsOf } from "./paths";
 import { nextRes, type Sent } from "./results";
@@ -22,7 +22,7 @@ export function useResults(
   onStop: () => void,
 ) {
   const { q, scope, sc, prefix, limit } = ask;
-  const [st, setSt] = useState<State | null>(() => stateOf(o.patch));
+  const [st, setSt] = useState<LoadStatus | null>(() => stateOf(o.patch));
   const [res, setRes] = useState<Res | null>(() =>
     session.res && session.res.q === session.q && session.res.sc === sc ? session.res : null,
   );
@@ -32,7 +32,7 @@ export function useResults(
   const pinP = useRef("");
 
   useEffect(() => {
-    const f = (msg: Out) => {
+    const f = (msg: FromWorker) => {
       if (msg.t === "st") {
         if (msg.st.patch === o.patch) setSt(msg.st);
         return;

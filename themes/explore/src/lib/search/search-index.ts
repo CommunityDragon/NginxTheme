@@ -8,21 +8,23 @@
 //   dirStr      every dir path ("a/b/") followed by "\n"; dir 0 is the root ""
 //   dirOff/dirPar/dirDepth/dirFirst/dirEnd   per dir; dirs are created in preorder, so a
 //               dir's subtree is a contiguous dir-id range and a contiguous file range
-//   sig         per block of B files: exact bigram bitmap (4096 bits) + hashed trigram
-//               bitmap (2^tri bits); a block is only scanned if it may contain the term.
-//               Stored bit-sliced: word (g * W + bit) holds that bit for blocks 32g..32g+31,
-//               so testing a term against every block reads a few contiguous columns.
+//   sig         per block of B files: W bits of bigram, trigram, name start and stem tables
+//               (./signature.ts); a block is only scanned if it may contain the term.
+//               Stored bit-sliced: word (group * W + bit) holds that bit for blocks
+//               32 * group .. 32 * group + 31, so testing a term against every block reads a
+//               few contiguous columns.
 import { finishBuild, flushStart, pushBytes } from "./build.ts";
 import { findDir, passed, syncDirs } from "./dir-table.ts";
 import { piece, warm } from "./names.ts";
 import { restore, save } from "./persist.ts";
 import { search } from "./query.ts";
-import { BIG, DEFAULT, SBITS, STBITS } from "./signature.ts";
-import type { Params, Result, Saved, Snap, U16, U32 } from "./types.ts";
+import { BIGRAM_BITS, DEFAULT_PARAMS, START_BITS, STEM_BITS } from "./signature.ts";
+import type { Params, Result, Saved, Snap, U16Array, U32Array } from "./types.ts";
 
-export { DEFAULT } from "./signature.ts";
+export { DEFAULT_PARAMS } from "./signature.ts";
 export type { Hit, Params, Result, Saved, Snap } from "./types.ts";
 
+/** A file-path index: built from the streamed list, saved and restored, and searched. */
 export class Index {
   p: Params;
   W: number;
@@ -31,14 +33,14 @@ export class Index {
   B: number;
   PF: number;
   n = 0;
-  nameOff: U32 = new Uint32Array(1 << 16);
-  fileDir: U32 = new Uint32Array(1 << 16);
-  sig: U32 = new Uint32Array(0);
+  nameOff: U32Array = new Uint32Array(1 << 16);
+  fileDir: U32Array = new Uint32Array(1 << 16);
+  sig: U32Array = new Uint32Array(0);
   /** per block: smallest depth * 256 + name length of its files (bounds the rank key) */
-  bmin: U16 = new Uint16Array(1 << 10);
+  bmin: U16Array = new Uint16Array(1 << 10);
   /** per block: the same over its files deeper than its smallest depth (0xffff = none); not
    *  persisted, rebuilt on load */
-  bmin2: U16 = new Uint16Array(1 << 10);
+  bmin2: U16Array = new Uint16Array(1 << 10);
   /** tests: never stop early (results must be identical either way) */
   exhaustive = false;
   pieces: string[] = [];
@@ -50,20 +52,20 @@ export class Index {
   sorted = true;
   done = false;
   nd = 0;
-  dirOff: U32 = new Uint32Array(1 << 12);
-  dirPar: U32 = new Uint32Array(1 << 12);
-  dirFirst: U32 = new Uint32Array(1 << 12);
-  dirEnd: U32 = new Uint32Array(1 << 12); // exclusive end of the subtree's file range
+  dirOff: U32Array = new Uint32Array(1 << 12);
+  dirPar: U32Array = new Uint32Array(1 << 12);
+  dirFirst: U32Array = new Uint32Array(1 << 12);
+  dirEnd: U32Array = new Uint32Array(1 << 12); // exclusive end of the subtree's file range
   // range from the first to past the last file directly in the dir (end 0 = none); not
   // persisted, rebuilt from fileDir on load
-  dirOwn0: U32 = new Uint32Array(1 << 12);
-  dirOwn1: U32 = new Uint32Array(1 << 12);
+  dirOwn0: U32Array = new Uint32Array(1 << 12);
+  dirOwn1: U32Array = new Uint32Array(1 << 12);
   dirDepth = new Uint8Array(1 << 12);
   dirStr = "";
   dirStrO: string | null = null;
-  dirSeg: U32 = new Uint32Array(1 << 12); // last path segment of each dir, as a segment id
+  dirSeg: U32Array = new Uint32Array(1 << 12); // last path segment of each dir, as a segment id
   segStr = "\n"; // unique segments, "\n"-separated; seg 0 is the root's empty name
-  segOff: U32 = new Uint32Array(1 << 12);
+  segOff: U32Array = new Uint32Array(1 << 12);
   ns = 1;
   // build-only state
   pb = new Uint8Array(1 << 18);
@@ -91,28 +93,28 @@ export class Index {
   pendC = new Uint8Array(1 << 6);
   pendV = new Uint16Array(1 << 6);
   pendDirty = false;
-  subEnd: U32 = new Uint32Array(0);
+  subEnd: U32Array = new Uint32Array(0);
   // query scratch
-  dm: U32 = new Uint32Array(0);
-  dc: U32 = new Uint32Array(0);
-  own: U32 = new Uint32Array(0); // per dir: terms its own segment matches
-  segDir0: U32 = new Uint32Array(1); // dirs grouped by segment (CSR start per segment)
-  segDirs: U32 = new Uint32Array(0);
+  dm: U32Array = new Uint32Array(0);
+  dc: U32Array = new Uint32Array(0);
+  own: U32Array = new Uint32Array(0); // per dir: terms its own segment matches
+  segDir0: U32Array = new Uint32Array(1); // dirs grouped by segment (CSR start per segment)
+  segDirs: U32Array = new Uint32Array(0);
   last: {
     key: string;
     scope: number;
     n: number;
-    blocks: U32;
+    blocks: U32Array;
     res: Result;
   } | null = null;
 
-  constructor(p: Params = DEFAULT) {
-    this.p = p;
-    this.B = 1 << p.bs;
-    this.S0 = BIG + (p.tri ? 1 << p.tri : 0);
-    this.T0 = this.S0 + SBITS;
-    this.W = this.T0 + STBITS; // bits per block = words per 32-block group
-    this.PF = 1 << (p.bs + p.ps);
+  constructor(params: Params = DEFAULT_PARAMS) {
+    this.p = params;
+    this.B = 1 << params.bs;
+    this.S0 = BIGRAM_BITS + (params.tri ? 1 << params.tri : 0);
+    this.T0 = this.S0 + START_BITS;
+    this.W = this.T0 + STEM_BITS; // bits per block = words per 32-block group
+    this.PF = 1 << (params.bs + params.ps);
     this.nd = 1; // root dir ""
     this.dirB[0] = 10;
     this.dirBO[0] = 10;
@@ -130,10 +132,12 @@ export class Index {
     pushBytes(this, chunk);
   }
 
+  /** the list is complete: flush and trim (./build.ts) */
   finish(): void {
     finishBuild(this);
   }
 
+  /** number of blocks (the last one may be partial) */
   blocks(): number {
     return (this.n + this.B - 1) >> this.p.bs;
   }
@@ -149,9 +153,10 @@ export class Index {
     syncDirs(this);
   }
 
-  /** string holding file f's name, and the global offset where that string starts (./names.ts) */
-  piece(k: number): [string, string | null, number] {
-    return piece(this, k);
+  /** a piece's names (lowercased, and as written if different), and the global offset where
+   *  they start (./names.ts) */
+  piece(pieceId: number): [string, string | null, number] {
+    return piece(this, pieceId);
   }
 
   // ---------------------------------------------------------------- persistence (./persist.ts)
@@ -160,7 +165,9 @@ export class Index {
     return save(this);
   }
 
-  u32s(): U32[] {
+  /** the persisted Uint32 arrays; save() stores all but nameOff and fileDir (stored
+   *  compactly) in this order, so the order is part of the stored format */
+  u32s(): U32Array[] {
     return [
       this.nameOff,
       this.fileDir,
@@ -176,8 +183,8 @@ export class Index {
 
   /** inverse of save(). File names are decoded lazily per piece (or ahead of time by warm()),
    *  so this takes a few ms. */
-  static load(meta: Saved["meta"], buf: ArrayBuffer): Index {
-    return restore(new Index(meta.p), meta, buf);
+  static load(meta: Saved["meta"], buffer: ArrayBuffer): Index {
+    return restore(new Index(meta.p), meta, buffer);
   }
 
   /** decode not-yet-decoded name pieces for up to `ms`; true when none are left */
@@ -187,15 +194,15 @@ export class Index {
 
   /** approximate bytes held */
   bytes(): number {
-    let s =
+    let size =
       this.dirStr.length +
       (this.dirStrO?.length ?? 0) +
       (this.nameB?.length ?? 0) +
       (this.nameBO?.length ?? 0);
-    for (const p of this.pieces) s += p?.length ?? 0;
-    for (const p of this.piecesO) s += p?.length ?? 0;
-    s += this.segStr.length;
-    for (const a of [
+    for (const pieceText of this.pieces) size += pieceText?.length ?? 0;
+    for (const pieceText of this.piecesO) size += pieceText?.length ?? 0;
+    size += this.segStr.length;
+    for (const array of [
       ...this.u32s(),
       this.dirOwn0,
       this.dirOwn1,
@@ -206,8 +213,8 @@ export class Index {
       this.dc,
       this.subEnd,
     ])
-      s += a.byteLength;
-    return s + this.pb.length * 2 + this.dirB.length * 2;
+      size += array.byteLength;
+    return size + this.pb.length * 2 + this.dirB.length * 2;
   }
 
   // ---------------------------------------------------------------- folders (./dir-table.ts)
@@ -227,7 +234,7 @@ export class Index {
   // ---------------------------------------------------------------- query (./query.ts)
   /** run a query; a generator so the worker can slice it and drop it when stale.
    *  During the scan it yields functions that snapshot the current top hits. */
-  search(q: string, scopeDir = 0, limit = 50): Generator<Snap | undefined, Result, void> {
-    return search(this, q, scopeDir, limit);
+  search(query: string, scopeDir = 0, limit = 50): Generator<Snap | undefined, Result, void> {
+    return search(this, query, scopeDir, limit);
   }
 }

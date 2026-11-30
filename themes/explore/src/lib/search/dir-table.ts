@@ -1,141 +1,162 @@
 // The dir table: dirs are created in preorder while the list streams in (a dir's subtree is a
 // contiguous dir-id range), found again by path hash, and looked up by path for scoped queries.
 import type { Index } from "./search-index.ts";
-import { dec, encode, grow8, grow32 } from "./text.ts";
+import { decodeBytes, encode, grow8, grow32 } from "./text.ts";
 
-export function sameDir(ix: Index, d: number, buf: Uint8Array, s: number, e: number): boolean {
-  const db = ix.dirB;
-  const o = ix.dirOff[d] - s;
-  for (let i = e - 1; i >= s; i--) {
-    let b = buf[i];
-    if (b > 64 && b < 91) b |= 32;
-    if (db[o + i] !== b) return false;
+/** Is dir `dir` the path bytes[start, end) (compared lowercased)? */
+export function sameDir(
+  index: Index,
+  dir: number,
+  bytes: Uint8Array,
+  start: number,
+  end: number,
+): boolean {
+  const dirBytes = index.dirB;
+  const offset = index.dirOff[dir] - start;
+  for (let i = end - 1; i >= start; i--) {
+    let byte = bytes[i];
+    if (byte > 64 && byte < 91) byte |= 32;
+    if (dirBytes[offset + i] !== byte) return false;
   }
   return true;
 }
 
-/** find or create dir buf[s,e) (ends with "/"), creating ancestors first */
-export function addDir(ix: Index, buf: Uint8Array, s: number, e: number): number {
-  let h = 0x811c9dc5;
-  for (let i = s; i < e; i++) {
-    let b = buf[i];
-    if (b > 64 && b < 91) b |= 32;
-    h = Math.imul(h ^ b, 16777619);
+/** Find or create dir bytes[start, end) (ends with "/"), creating ancestors first. Dirs are
+ *  found by an FNV-1a hash of the lowercased path, collisions chained through `chain`. */
+export function addDir(index: Index, bytes: Uint8Array, start: number, end: number): number {
+  let hash = 0x811c9dc5;
+  for (let i = start; i < end; i++) {
+    let byte = bytes[i];
+    if (byte > 64 && byte < 91) byte |= 32;
+    hash = Math.imul(hash ^ byte, 16777619);
   }
-  for (let d = ix.hash.get(h) ?? -1; d >= 0; d = ix.chain[d])
-    if (ix.dirOff[d + 1] - 1 - ix.dirOff[d] === e - s && sameDir(ix, d, buf, s, e)) return d;
-  let ps = e - 2;
-  while (ps >= s && buf[ps] !== 47) ps--;
-  const par = ps < s ? 0 : addDir(ix, buf, s, ps + 1);
-  const d = ix.nd++;
-  const cap = d + 2;
-  if (ix.dirOff.length < cap) {
-    ix.dirOff = grow32(ix.dirOff, cap);
-    ix.dirPar = grow32(ix.dirPar, cap);
-    ix.dirFirst = grow32(ix.dirFirst, cap);
-    ix.dirEnd = grow32(ix.dirEnd, cap);
-    ix.dirOwn0 = grow32(ix.dirOwn0, cap);
-    ix.dirOwn1 = grow32(ix.dirOwn1, cap);
-    ix.dirSeg = grow32(ix.dirSeg, cap);
-    const dd = new Uint8Array(ix.dirOff.length);
-    dd.set(ix.dirDepth);
-    ix.dirDepth = dd;
-    const ch = new Int32Array(ix.dirOff.length);
-    ch.set(ix.chain);
-    ix.chain = ch;
+  for (
+    let candidate = index.hash.get(hash) ?? -1;
+    candidate >= 0;
+    candidate = index.chain[candidate]
+  )
+    if (
+      index.dirOff[candidate + 1] - 1 - index.dirOff[candidate] === end - start &&
+      sameDir(index, candidate, bytes, start, end)
+    )
+      return candidate;
+  let slash = end - 2;
+  while (slash >= start && bytes[slash] !== 47) slash--;
+  const parent = slash < start ? 0 : addDir(index, bytes, start, slash + 1);
+  const dir = index.nd++;
+  const capacity = dir + 2;
+  if (index.dirOff.length < capacity) {
+    index.dirOff = grow32(index.dirOff, capacity);
+    index.dirPar = grow32(index.dirPar, capacity);
+    index.dirFirst = grow32(index.dirFirst, capacity);
+    index.dirEnd = grow32(index.dirEnd, capacity);
+    index.dirOwn0 = grow32(index.dirOwn0, capacity);
+    index.dirOwn1 = grow32(index.dirOwn1, capacity);
+    index.dirSeg = grow32(index.dirSeg, capacity);
+    const depths = new Uint8Array(index.dirOff.length);
+    depths.set(index.dirDepth);
+    index.dirDepth = depths;
+    const chain = new Int32Array(index.dirOff.length);
+    chain.set(index.chain);
+    index.chain = chain;
   }
-  const len = e - s;
-  ix.dirB = grow8(ix.dirB, ix.dirLen + len + 1);
-  ix.dirBO = grow8(ix.dirBO, ix.dirB.length);
-  let o = ix.dirLen;
-  for (let i = s; i < e; i++) {
-    let b = buf[i];
-    ix.dirBO[o] = b;
-    if (b > 64 && b < 91) {
-      b |= 32;
-      ix.dirUp = true;
+  const pathLength = end - start;
+  index.dirB = grow8(index.dirB, index.dirLen + pathLength + 1);
+  index.dirBO = grow8(index.dirBO, index.dirB.length);
+  let writeAt = index.dirLen;
+  for (let i = start; i < end; i++) {
+    let byte = bytes[i];
+    index.dirBO[writeAt] = byte;
+    if (byte > 64 && byte < 91) {
+      byte |= 32;
+      index.dirUp = true;
     }
-    ix.dirB[o++] = b;
+    index.dirB[writeAt++] = byte;
   }
-  ix.dirB[o] = ix.dirBO[o] = 10;
-  ix.dirLen = o + 1;
-  ix.dirOff[d + 1] = ix.dirLen;
-  ix.dirPar[d] = par;
-  ix.dirDepth[d] = ix.dirDepth[par] + 1;
-  const seg = dec(ix.dirB.subarray(ix.dirOff[d] + ps + 1 - s, o - 1));
-  let g = ix.segMap.get(seg);
-  if (g === undefined) {
-    g = ix.ns++;
-    ix.segMap.set(seg, g);
-    ix.segParts.push(seg);
-    ix.segOff = grow32(ix.segOff, g + 2);
-    ix.segOff[g + 1] = ix.segOff[g] + seg.length + 1;
+  index.dirB[writeAt] = index.dirBO[writeAt] = 10;
+  index.dirLen = writeAt + 1;
+  index.dirOff[dir + 1] = index.dirLen;
+  index.dirPar[dir] = parent;
+  index.dirDepth[dir] = index.dirDepth[parent] + 1;
+  const segment = decodeBytes(
+    index.dirB.subarray(index.dirOff[dir] + slash + 1 - start, writeAt - 1),
+  );
+  let segmentId = index.segMap.get(segment);
+  if (segmentId === undefined) {
+    segmentId = index.ns++;
+    index.segMap.set(segment, segmentId);
+    index.segParts.push(segment);
+    index.segOff = grow32(index.segOff, segmentId + 2);
+    index.segOff[segmentId + 1] = index.segOff[segmentId] + segment.length + 1;
   }
-  ix.dirSeg[d] = g;
-  ix.chain[d] = ix.hash.get(h) ?? -1;
-  ix.hash.set(h, d);
-  return d;
+  index.dirSeg[dir] = segmentId;
+  index.chain[dir] = index.hash.get(hash) ?? -1;
+  index.hash.set(hash, dir);
+  return dir;
 }
 
-/** dirStr + subtree ends, refreshed lazily while streaming */
-export function syncDirs(ix: Index): void {
-  if (ix.dirN === ix.nd) return;
-  const nd = ix.nd;
-  if (!ix.done) {
-    ix.dirStr = dec(ix.dirB.subarray(0, ix.dirLen));
-    ix.dirStrO = ix.dirUp ? dec(ix.dirBO.subarray(0, ix.dirLen)) : null;
-    if (ix.segParts.length) ix.segStr += `${ix.segParts.join("\n")}\n`;
-    ix.segParts = [];
+/** dirStr + subtree ends, refreshed lazily while streaming. */
+export function syncDirs(index: Index): void {
+  if (index.dirN === index.nd) return;
+  const dirCount = index.nd;
+  if (!index.done) {
+    index.dirStr = decodeBytes(index.dirB.subarray(0, index.dirLen));
+    index.dirStrO = index.dirUp ? decodeBytes(index.dirBO.subarray(0, index.dirLen)) : null;
+    if (index.segParts.length) index.segStr += `${index.segParts.join("\n")}\n`;
+    index.segParts = [];
   }
-  const se = new Uint32Array(nd);
-  for (let d = 0; d < nd; d++) se[d] = d + 1;
-  for (let d = nd - 1; d > 0; d--) if (se[d] > se[ix.dirPar[d]]) se[ix.dirPar[d]] = se[d];
-  ix.subEnd = se;
-  ix.dm = new Uint32Array(nd);
-  ix.dc = new Uint32Array(nd);
-  ix.own = new Uint32Array(nd);
+  const subtreeEnd = new Uint32Array(dirCount);
+  for (let dir = 0; dir < dirCount; dir++) subtreeEnd[dir] = dir + 1;
+  for (let dir = dirCount - 1; dir > 0; dir--)
+    if (subtreeEnd[dir] > subtreeEnd[index.dirPar[dir]])
+      subtreeEnd[index.dirPar[dir]] = subtreeEnd[dir];
+  index.subEnd = subtreeEnd;
+  index.dm = new Uint32Array(dirCount);
+  index.dc = new Uint32Array(dirCount);
+  index.own = new Uint32Array(dirCount);
   // dirs by segment, so a query touches only the dirs whose names match
-  const ns = ix.ns;
-  const ds = ix.dirSeg;
-  const s0 = new Uint32Array(ns + 1);
-  for (let d = 0; d < nd; d++) s0[ds[d] + 1]++;
-  for (let g = 0; g < ns; g++) s0[g + 1] += s0[g];
-  const at = s0.slice(0, ns);
-  const sl = new Uint32Array(nd);
-  for (let d = 0; d < nd; d++) sl[at[ds[d]]++] = d;
-  ix.segDir0 = s0;
-  ix.segDirs = sl;
-  ix.dirN = nd;
+  const segmentCount = index.ns;
+  const dirSegment = index.dirSeg;
+  const segmentStart = new Uint32Array(segmentCount + 1);
+  for (let dir = 0; dir < dirCount; dir++) segmentStart[dirSegment[dir] + 1]++;
+  for (let segment = 0; segment < segmentCount; segment++)
+    segmentStart[segment + 1] += segmentStart[segment];
+  const fillAt = segmentStart.slice(0, segmentCount);
+  const dirsBySegment = new Uint32Array(dirCount);
+  for (let dir = 0; dir < dirCount; dir++) dirsBySegment[fillAt[dirSegment[dir]]++] = dir;
+  index.segDir0 = segmentStart;
+  index.segDirs = dirsBySegment;
+  index.dirN = dirCount;
 }
 
-/** dir id of a folder path like "game/assets/" ("" = root), or -1 */
-export function findDir(ix: Index, path: string): number {
-  syncDirs(ix);
+/** Dir id of a folder path like "game/assets/" ("" = root), or -1. */
+export function findDir(index: Index, path: string): number {
+  syncDirs(index);
   if (!path) return 0;
-  const i = ix.dirStr.indexOf(`\n${encode(path)}\n`);
-  if (i < 0) return -1;
+  const at = index.dirStr.indexOf(`\n${encode(path)}\n`);
+  if (at < 0) return -1;
   // dirs are "\n"-separated, so the match start is the end of the previous dir
-  let lo = 0;
-  let hi = ix.nd;
-  while (lo < hi) {
-    const m = (lo + hi) >> 1;
-    if (ix.dirOff[m] <= i + 1) lo = m + 1;
-    else hi = m;
+  let low = 0;
+  let high = index.nd;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (index.dirOff[mid] <= at + 1) low = mid + 1;
+    else high = mid;
   }
-  return lo - 1;
+  return low - 1;
 }
 
-/** true when a folder findDir() can't find yet never will: the list is complete, or it is
- *  sorted by path and the newest file already sorts past everything under `path` */
-export function passed(ix: Index, path: string): boolean {
-  if (ix.done) return true;
-  if (!ix.sorted || !ix.n) return false;
-  syncDirs(ix);
-  const c = ix.cur;
-  const d = ix.dirStr.slice(ix.dirOff[c], ix.dirOff[c + 1] - 1);
+/** True when a folder findDir() can't find yet never will: the list is complete, or it is
+ *  sorted by path and the newest file already sorts past everything under `path`. */
+export function passed(index: Index, path: string): boolean {
+  if (index.done) return true;
+  if (!index.sorted || !index.n) return false;
+  syncDirs(index);
+  const current = index.cur;
+  const currentDir = index.dirStr.slice(index.dirOff[current], index.dirOff[current + 1] - 1);
   // in a sorted list the newest file's dir only steps back to one of its own parents
-  if (d < ix.passD && !ix.passD.startsWith(d)) ix.passOk = false;
-  ix.passD = d;
-  const p = encode(path);
-  return ix.passOk && d > p && !d.startsWith(p);
+  if (currentDir < index.passD && !index.passD.startsWith(currentDir)) index.passOk = false;
+  index.passD = currentDir;
+  const target = encode(path);
+  return index.passOk && currentDir > target && !currentDir.startsWith(target);
 }

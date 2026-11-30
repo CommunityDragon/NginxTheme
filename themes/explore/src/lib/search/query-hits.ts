@@ -2,80 +2,97 @@
 // and the glob test, which needs the full path.
 import type { Index } from "./search-index.ts";
 import { decodeOut } from "./text.ts";
-import { SH } from "./top.ts";
+import { ID_SPAN } from "./top.ts";
 import type { Glob, Hit, Term } from "./types.ts";
 
-export function hits(ix: Index, keys: Float64Array, kn: number, t: Term[]): Hit[] {
+/** Ranking keys (see scan() in ./query-scan.ts) -> result rows. */
+export function hits(index: Index, keys: Float64Array, count: number, terms: Term[]): Hit[] {
   const items: Hit[] = [];
-  for (let k = 0; k < kn; k++) {
-    const v = keys[k];
-    const id = v % SH;
-    items.push(Math.floor(v / SH) % 2 ? dirHit(ix, id, t) : fileHit(ix, id, t));
+  for (let k = 0; k < count; k++) {
+    const key = keys[k];
+    const id = key % ID_SPAN;
+    // the bit above the id says folder (keys are doubles past 2^32, so no bitwise ops)
+    items.push(
+      Math.floor(key / ID_SPAN) % 2 ? dirHit(index, id, terms) : fileHit(index, id, terms),
+    );
   }
   return items;
 }
 
-export function globOk(ix: Index, gl: Glob[], f: number, d: number): boolean {
-  const path = dirPath(ix, d, false) + name(ix, f, false);
-  for (const g of gl) {
+/** Whether a file's full path matches every glob: parts in order, anchored ones at a segment
+ *  start (a0) or at the end (a1). */
+export function globsMatch(index: Index, globs: Glob[], file: number, dir: number): boolean {
+  const path = dirPath(index, dir, false) + fileName(index, file, false);
+  for (const glob of globs) {
     let at = 0;
-    for (let k = 0; k < g.parts.length; k++) {
-      const pt = g.parts[k];
-      let x = path.indexOf(pt, at);
-      if (k === 0 && g.a0) while (x > 0 && path[x - 1] !== "/") x = path.indexOf(pt, x + 1);
-      if (k === g.parts.length - 1 && g.a1) {
-        const y = path.length - pt.length;
-        x =
-          y >= at && path.startsWith(pt, y) && (k || !g.a0 || y === 0 || path[y - 1] === "/")
-            ? y
+    for (let k = 0; k < glob.parts.length; k++) {
+      const part = glob.parts[k];
+      let found = path.indexOf(part, at);
+      if (k === 0 && glob.a0)
+        while (found > 0 && path[found - 1] !== "/") found = path.indexOf(part, found + 1);
+      if (k === glob.parts.length - 1 && glob.a1) {
+        const endAt = path.length - part.length;
+        found =
+          endAt >= at &&
+          path.startsWith(part, endAt) &&
+          (k || !glob.a0 || endAt === 0 || path[endAt - 1] === "/")
+            ? endAt
             : -1;
       }
-      if (x < 0) return false;
-      at = x + pt.length;
+      if (found < 0) return false;
+      at = found + part.length;
     }
   }
   return true;
 }
 
-export function dirPath(ix: Index, d: number, orig: boolean): string {
-  const s = orig && ix.dirStrO ? ix.dirStrO : ix.dirStr;
-  return s.slice(ix.dirOff[d], ix.dirOff[d + 1] - 1);
+/** A dir's path with its trailing "/"; original: as written, else lowercased. */
+export function dirPath(index: Index, dir: number, original: boolean): string {
+  const paths = original && index.dirStrO ? index.dirStrO : index.dirStr;
+  return paths.slice(index.dirOff[dir], index.dirOff[dir + 1] - 1);
 }
 
-function name(ix: Index, f: number, orig: boolean): string {
-  const [p, po, base] = ix.piece((f / ix.PF) | 0);
-  return (orig && po ? po : p).slice(ix.nameOff[f] - base, ix.nameOff[f + 1] - base - 1);
+/** A file's name; original: as written, else lowercased. */
+function fileName(index: Index, file: number, original: boolean): string {
+  const [lowerPiece, originalPiece, base] = index.piece((file / index.PF) | 0);
+  return (original && originalPiece ? originalPiece : lowerPiece).slice(
+    index.nameOff[file] - base,
+    index.nameOff[file + 1] - base - 1,
+  );
 }
 
-function hl(low: string, from: number, t: Term[]): number[] {
-  const r: number[] = [];
-  for (const x of t) {
-    let i = low.indexOf(x.s, from);
-    if (i < 0) i = low.lastIndexOf(x.s);
-    if (i >= 0) r.push(i, i + x.s.length);
+/** [start, end) pairs of each term's first match at or after `from` (else its last one). */
+function highlights(lowerPath: string, from: number, terms: Term[]): number[] {
+  const spans: number[] = [];
+  for (const term of terms) {
+    let at = lowerPath.indexOf(term.s, from);
+    if (at < 0) at = lowerPath.lastIndexOf(term.s);
+    if (at >= 0) spans.push(at, at + term.s.length);
   }
-  return r;
+  return spans;
 }
 
-function fileHit(ix: Index, f: number, t: Term[]): Hit {
-  const d = ix.fileDir[f];
-  const dp = dirPath(ix, d, false);
-  const low = dp + name(ix, f, false);
+/** The result row of a file. */
+function fileHit(index: Index, file: number, terms: Term[]): Hit {
+  const dir = index.fileDir[file];
+  const lowerDir = dirPath(index, dir, false);
+  const lowerPath = lowerDir + fileName(index, file, false);
   return {
-    p: decodeOut(dirPath(ix, d, true) + name(ix, f, true)),
-    n: dp.length,
+    p: decodeOut(dirPath(index, dir, true) + fileName(index, file, true)),
+    n: lowerDir.length,
     d: 0,
-    h: hl(low, dp.length, t),
+    h: highlights(lowerPath, lowerDir.length, terms),
   };
 }
 
-function dirHit(ix: Index, d: number, t: Term[]): Hit {
-  const low = dirPath(ix, d, false);
-  const ns = low.lastIndexOf("/", low.length - 2) + 1;
+/** The result row of a folder. */
+function dirHit(index: Index, dir: number, terms: Term[]): Hit {
+  const lowerPath = dirPath(index, dir, false);
+  const nameStart = lowerPath.lastIndexOf("/", lowerPath.length - 2) + 1;
   return {
-    p: decodeOut(dirPath(ix, d, true)),
-    n: ns,
+    p: decodeOut(dirPath(index, dir, true)),
+    n: nameStart,
     d: 1,
-    h: hl(low, ns, t),
+    h: highlights(lowerPath, nameStart, terms),
   };
 }

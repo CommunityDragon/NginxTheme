@@ -1,93 +1,102 @@
 // The patch cache: IndexedDB holds the persisted index so a repeat visit skips the download.
 import type { Saved } from "../../lib/search/search-index.ts";
 
-const V = 5; // bump when the persisted layout changes
-const KEEP = 3; // patches kept in IndexedDB
+// Format version of the stored records (also their `V` field): bump when the layout changes.
+// Kept as `V`: it names a persisted field.
+const V = 5;
+const KEPT_PATCHES = 3; // patches kept in IndexedDB
 
 // ------------------------------------------------------------------ IndexedDB
 // Two stores: "idx" holds the big records, "meta" the small {patch, v, at} rows used for
 // eviction without reading 40 MB. Every failure (private mode, quota, blocked) -> memory only.
-let dbp: Promise<IDBDatabase | null> | null = null;
-const req = <T>(r: IDBRequest<T>) =>
-  new Promise<T>((ok, no) => {
-    r.onsuccess = () => ok(r.result);
-    r.onerror = () => no(r.error);
+let dbPromise: Promise<IDBDatabase | null> | null = null;
+const requestResult = <T>(request: IDBRequest<T>) =>
+  new Promise<T>((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
   });
-const db = () =>
-  (dbp ??= new Promise<IDBDatabase | null>((ok) => {
+const openDb = () =>
+  (dbPromise ??= new Promise<IDBDatabase | null>((resolve) => {
     try {
-      const r = indexedDB.open("cdragon-search", 1);
-      r.onupgradeneeded = () => {
-        r.result.createObjectStore("idx");
-        r.result.createObjectStore("meta");
+      const request = indexedDB.open("cdragon-search", 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore("idx");
+        request.result.createObjectStore("meta");
       };
-      r.onsuccess = () => ok(r.result);
-      r.onerror = r.onblocked = () => ok(null);
-      setTimeout(() => ok(null), 3000); // some private modes never answer
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = request.onblocked = () => resolve(null);
+      setTimeout(() => resolve(null), 3000); // some private modes never answer
     } catch {
-      ok(null);
+      resolve(null);
     }
   }));
-const tx = async (mode: IDBTransactionMode) => (await db())?.transaction(["idx", "meta"], mode);
+const openTransaction = async (mode: IDBTransactionMode) =>
+  (await openDb())?.transaction(["idx", "meta"], mode);
+/** A "meta" row (persisted: keep the keys). */
 export interface Meta {
+  /** the list version the index was built from (see ./source.ts) */
   v: string;
+  /** last use, Date.now(), for eviction */
   at: number;
 }
 
 // The index is stored as one Blob: reading a 40 MB Blob back is ~3x faster in Chrome than
 // structured-cloning the same bytes as ArrayBuffers or strings (bench/README).
-interface Rec {
+// An "idx" record (persisted: keep the keys). `buf` holds the bytes when Blobs are refused.
+interface StoredIndex {
   V: number;
   meta: Saved["meta"];
   blob?: Blob;
   buf?: ArrayBuffer;
 }
 
+/** The stored index of a patch and the list version it was built from, or null. */
 export async function idbGet(
   patch: string,
 ): Promise<{ v: string; meta: Saved["meta"]; buf: ArrayBuffer } | null> {
   try {
-    const x = await tx("readonly");
-    if (!x) return null;
-    const [m, r] = (await Promise.all([
-      req(x.objectStore("meta").get(patch)),
-      req(x.objectStore("idx").get(patch)),
-    ])) as [Meta, Rec];
-    if (!m || !r || r.V !== V) return null;
-    const buf = r.blob ? await r.blob.arrayBuffer() : r.buf;
-    return buf ? { v: m.v, meta: r.meta, buf } : null;
+    const transaction = await openTransaction("readonly");
+    if (!transaction) return null;
+    const [metaRow, record] = (await Promise.all([
+      requestResult(transaction.objectStore("meta").get(patch)),
+      requestResult(transaction.objectStore("idx").get(patch)),
+    ])) as [Meta, StoredIndex];
+    if (!metaRow || !record || record.V !== V) return null;
+    const buffer = record.blob ? await record.blob.arrayBuffer() : record.buf;
+    return buffer ? { v: metaRow.v, meta: record.meta, buf: buffer } : null;
   } catch {
     return null;
   }
 }
 
-export async function idbPut(patch: string, v: string, sv: Saved): Promise<boolean> {
-  const put = async (asBlob: boolean) => {
-    const rec: Rec = { V, meta: sv.meta };
-    if (asBlob) rec.blob = new Blob(sv.parts as BlobPart[]);
-    else rec.buf = await new Blob(sv.parts as BlobPart[]).arrayBuffer();
-    const x = await tx("readwrite"); // (no awaits between here and the puts: the tx would close)
-    if (!x) return false;
-    x.objectStore("idx").put(rec, patch);
-    x.objectStore("meta").put({ v, at: Date.now() } satisfies Meta, patch);
-    await new Promise<void>((ok, no) => {
-      x.oncomplete = () => ok();
-      x.onerror = x.onabort = () => no(x.error);
+/** Store a patch's index, evicting other patches as needed; false when it could not be stored. */
+export async function idbPut(patch: string, version: string, saved: Saved): Promise<boolean> {
+  const storeIndex = async (asBlob: boolean) => {
+    const record: StoredIndex = { V, meta: saved.meta };
+    if (asBlob) record.blob = new Blob(saved.parts as BlobPart[]);
+    else record.buf = await new Blob(saved.parts as BlobPart[]).arrayBuffer();
+    const transaction = await openTransaction("readwrite"); // (no awaits between here and the puts: the tx would close)
+    if (!transaction) return false;
+    transaction.objectStore("idx").put(record, patch);
+    transaction.objectStore("meta").put({ v: version, at: Date.now() } satisfies Meta, patch);
+    await new Promise<void>((resolve, reject) => {
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = transaction.onabort = () => reject(transaction.error);
     });
     return true;
   };
   try {
-    await evict(patch, KEEP - 1);
-    return await put(true);
+    await evict(patch, KEPT_PATCHES - 1);
+    return await storeIndex(true);
   } catch {
     // most likely QuotaExceededError: drop every other patch and try once more; last, try a
     // plain ArrayBuffer for engines that refuse Blobs in IndexedDB
     try {
       await evict(patch, 0);
-      return await put(true);
+      return await storeIndex(true);
     } catch {
       try {
-        return await put(false);
+        return await storeIndex(false);
       } catch {
         return false;
       }
@@ -95,29 +104,32 @@ export async function idbPut(patch: string, v: string, sv: Saved): Promise<boole
   }
 }
 
-/** keep the `keep` most recently used patches other than `patch` */
+/** Keep the `keep` most recently used patches other than `patch`. */
 async function evict(patch: string, keep: number) {
-  const x = await tx("readwrite");
-  if (!x) return;
-  const ms = x.objectStore("meta");
-  const keys = (await req(ms.getAllKeys())) as string[];
-  const vals = (await req(ms.getAll())) as Meta[];
-  const old = keys
-    .map((k, i) => [k, vals[i].at] as const)
-    .filter(([k]) => k !== patch)
+  const transaction = await openTransaction("readwrite");
+  if (!transaction) return;
+  const metaStore = transaction.objectStore("meta");
+  const keys = (await requestResult(metaStore.getAllKeys())) as string[];
+  const rows = (await requestResult(metaStore.getAll())) as Meta[];
+  const evicted = keys
+    .map((key, i) => [key, rows[i].at] as const)
+    .filter(([key]) => key !== patch)
     .sort((a, b) => b[1] - a[1])
     .slice(keep);
-  for (const [k] of old) {
-    ms.delete(k);
-    x.objectStore("idx").delete(k);
+  for (const [key] of evicted) {
+    metaStore.delete(key);
+    transaction.objectStore("idx").delete(key);
   }
-  await new Promise<void>((ok) => {
-    x.oncomplete = x.onerror = x.onabort = () => ok();
+  await new Promise<void>((resolve) => {
+    transaction.oncomplete = transaction.onerror = transaction.onabort = () => resolve();
   });
 }
 
-export async function touch(patch: string, v: string) {
+/** Mark a patch as just used (and its cached index as still current). */
+export async function touch(patch: string, version: string) {
   try {
-    (await tx("readwrite"))?.objectStore("meta").put({ v, at: Date.now() } satisfies Meta, patch);
+    (await openTransaction("readwrite"))
+      ?.objectStore("meta")
+      .put({ v: version, at: Date.now() } satisfies Meta, patch);
   } catch {}
 }

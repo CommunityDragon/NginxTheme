@@ -1,158 +1,169 @@
-// The persisted form of an index: what the worker stores in IndexedDB (as one Blob) and reads back.
-// Name lengths become bytes and the file -> dir map becomes runs (they are 4 bytes per file in memory).
+// The persisted form of an index: what the worker stores in IndexedDB (as one Blob) and reads
+// back. Name lengths become bytes and the file -> dir map becomes runs (they are 4 bytes per file
+// in memory).
 import type { Index } from "./search-index.ts";
-import { dec, encInto } from "./text.ts";
-import type { Saved, U8, U32 } from "./types.ts";
+import { decodeBytes, encodeBytesInto } from "./text.ts";
+import type { Saved, U8Array, U32Array } from "./types.ts";
 
-/** name offsets from byte lengths (255: the next entry of `big`) */
-function unLens(lens: U8, big: U32): U32 {
-  const n = lens.length;
-  const no = new Uint32Array(n + 1);
-  let s = 0;
-  let b = 0;
-  for (let f = 0; f < n; f++) {
-    no[f] = s;
-    const l = lens[f];
-    s += l === 255 ? big[b++] : l;
+/** Name offsets from byte lengths (255: the next entry of `bigLengths`). */
+function offsetsFromLengths(lengths: U8Array, bigLengths: U32Array): U32Array {
+  const count = lengths.length;
+  const offsets = new Uint32Array(count + 1);
+  let offset = 0;
+  let bigAt = 0;
+  for (let file = 0; file < count; file++) {
+    offsets[file] = offset;
+    const length = lengths[file];
+    offset += length === 255 ? bigLengths[bigAt++] : length;
   }
-  no[n] = s;
-  return no;
+  offsets[count] = offset;
+  return offsets;
 }
 
-/** fileDir from (first file, dir) runs */
-function unRuns(runs: U32, n: number): U32 {
-  const fd = new Uint32Array(n);
-  for (let r = 0; r < runs.length; r += 2) {
-    const e = r + 2 < runs.length ? runs[r + 2] : n;
-    const d = runs[r + 1];
-    for (let f = runs[r]; f < e; f++) fd[f] = d;
+/** fileDir from (first file, dir) runs. */
+function dirsFromRuns(runs: U32Array, fileCount: number): U32Array {
+  const fileDir = new Uint32Array(fileCount);
+  for (let run = 0; run < runs.length; run += 2) {
+    const runEnd = run + 2 < runs.length ? runs[run + 2] : fileCount;
+    const dir = runs[run + 1];
+    for (let file = runs[run]; file < runEnd; file++) fileDir[file] = dir;
   }
-  return fd;
+  return fileDir;
 }
 
-/** persistable form: a few scalars plus one list of typed arrays (the worker stores them as one Blob) */
-export function save(ix: Index): Saved {
-  if (!ix.done) throw new Error("not finished");
-  const total = ix.nameOff[ix.n];
+/** Persistable form: a few scalars plus one list of typed arrays (the worker stores them as one
+ *  Blob). The part order is the stored format, read back in the same order by restore(). */
+export function save(index: Index): Saved {
+  if (!index.done) throw new Error("not finished");
+  const total = index.nameOff[index.n];
   const names = new Uint8Array(total);
-  const hasO = ix.piecesO.some((x) => x);
-  const namesO = hasO ? new Uint8Array(total) : null;
-  for (let k = 0; k < ix.pieces.length; k++) {
-    const [p, po, b] = ix.piece(k);
-    encInto(p, names, b);
-    if (namesO) encInto(po ?? p, namesO, b);
+  const hasOriginal = index.piecesO.some((piece) => piece);
+  const originalNames = hasOriginal ? new Uint8Array(total) : null;
+  for (let k = 0; k < index.pieces.length; k++) {
+    const [lower, original, offset] = index.piece(k);
+    encodeBytesInto(lower, names, offset);
+    if (originalNames) encodeBytesInto(original ?? lower, originalNames, offset);
   }
-  const bin = (x: string) => {
-    const u = new Uint8Array(x.length);
-    encInto(x, u, 0);
-    return u;
+  const toBytes = (text: string) => {
+    const bytes = new Uint8Array(text.length);
+    encodeBytesInto(text, bytes, 0);
+    return bytes;
   };
   // nameOff and fileDir are stored compactly (they are 4 bytes per file in memory):
-  // name lengths as bytes (255 = look in `big`), and fileDir as (first file, dir) runs
-  const n = ix.n;
-  const no = ix.nameOff;
-  const fd = ix.fileDir;
-  const lens = new Uint8Array(n);
-  const big: number[] = [];
+  // name lengths as bytes (255 = look in bigLengths), and fileDir as (first file, dir) runs
+  const fileCount = index.n;
+  const nameOffsets = index.nameOff;
+  const fileDir = index.fileDir;
+  const lengths = new Uint8Array(fileCount);
+  const bigLengths: number[] = [];
   const runs: number[] = [];
-  for (let f = 0; f < n; f++) {
-    const l = no[f + 1] - no[f];
-    if (l < 255) lens[f] = l;
+  for (let file = 0; file < fileCount; file++) {
+    const length = nameOffsets[file + 1] - nameOffsets[file];
+    if (length < 255) lengths[file] = length;
     else {
-      lens[f] = 255;
-      big.push(l);
+      lengths[file] = 255;
+      bigLengths.push(length);
     }
-    if (!f || fd[f] !== fd[f - 1]) runs.push(f, fd[f]);
+    if (!file || fileDir[file] !== fileDir[file - 1]) runs.push(file, fileDir[file]);
   }
   const parts: Saved["parts"] = [
     Uint32Array.from(runs),
-    Uint32Array.from(big),
-    ...ix.u32s().slice(2),
-    ix.bmin,
-    ix.dirDepth,
-    lens,
+    Uint32Array.from(bigLengths),
+    ...index.u32s().slice(2),
+    index.bmin,
+    index.dirDepth,
+    lengths,
     names,
-    bin(ix.dirStr),
-    bin(ix.segStr),
+    toBytes(index.dirStr),
+    toBytes(index.segStr),
   ];
-  if (namesO) parts.push(namesO);
-  if (ix.dirStrO) parts.push(bin(ix.dirStrO));
+  if (originalNames) parts.push(originalNames);
+  if (index.dirStrO) parts.push(toBytes(index.dirStrO));
   return {
     meta: {
-      p: ix.p,
-      n: ix.n,
-      nd: ix.nd,
-      ns: ix.ns,
-      sorted: ix.sorted,
-      lens: parts.map((a) => a.length),
+      p: index.p,
+      n: index.n,
+      nd: index.nd,
+      ns: index.ns,
+      sorted: index.sorted,
+      lens: parts.map((part) => part.length),
     },
     parts,
   };
 }
 
-/** inverse of save(): fills the fresh Index x; `buf` is the concatenation of save().parts. File names are decoded
- *  lazily per piece (or ahead of time by warm()), so this takes a few ms. */
-export function restore(x: Index, meta: Saved["meta"], buf: ArrayBuffer): Index {
+/** Inverse of save(): fills the fresh `index`; `buffer` is the concatenation of save().parts.
+ *  File names are decoded lazily per piece (or ahead of time by warm()), so this takes a few
+ *  ms. */
+export function restore(index: Index, meta: Saved["meta"], buffer: ArrayBuffer): Index {
   let at = 0;
-  let i = 0;
-  const L = meta.lens;
-  const u32 = () => {
-    const a = new Uint32Array(buf, at, L[i]).slice();
-    at += L[i++] * 4;
-    return a;
+  let partIndex = 0;
+  const lengths = meta.lens;
+  const nextU32s = () => {
+    const part = new Uint32Array(buffer, at, lengths[partIndex]).slice();
+    at += lengths[partIndex++] * 4;
+    return part;
   };
-  const u8 = () => {
-    const a = new Uint8Array(buf, at, L[i]);
-    at += L[i++];
-    return a;
+  const nextBytes = () => {
+    const part = new Uint8Array(buffer, at, lengths[partIndex]);
+    at += lengths[partIndex++];
+    return part;
   };
-  x.n = meta.n;
-  x.nd = meta.nd;
-  x.ns = meta.ns;
-  x.sorted = meta.sorted;
-  const runs = u32();
-  const big = u32();
-  [x.sig, x.dirOff, x.dirSeg, x.segOff, x.dirPar, x.dirFirst, x.dirEnd] = x
-    .u32s()
-    .slice(2)
-    .map(u32);
-  x.bmin = new Uint16Array(buf, at, L[i]).slice();
-  at += L[i++] * 2;
-  x.dirDepth = u8().slice();
-  x.nameOff = unLens(u8(), big);
-  x.fileDir = unRuns(runs, x.n);
-  x.nameB = u8();
-  x.dirStr = dec(u8());
-  x.segStr = dec(u8());
-  if (i < L.length) x.nameBO = u8();
-  if (i < L.length) x.dirStrO = dec(u8());
-  const np = Math.ceil(x.n / x.PF);
-  x.pieces = new Array(np);
-  x.piecesO = new Array(np).fill(null);
-  x.cold = np;
-  x.done = true;
-  x.hash.clear();
-  x.dirB = x.dirBO = x.pb = x.pbO = new Uint8Array(0);
-  const o0 = new Uint32Array(x.nd);
-  const o1 = new Uint32Array(x.nd);
-  const fd = x.fileDir;
-  for (let f = 0; f < x.n; f++) {
-    const d = fd[f];
-    if (!o1[d]) o0[d] = f;
-    o1[d] = f + 1;
+  index.n = meta.n;
+  index.nd = meta.nd;
+  index.ns = meta.ns;
+  index.sorted = meta.sorted;
+  const runs = nextU32s();
+  const bigLengths = nextU32s();
+  [
+    index.sig,
+    index.dirOff,
+    index.dirSeg,
+    index.segOff,
+    index.dirPar,
+    index.dirFirst,
+    index.dirEnd,
+  ] = index.u32s().slice(2).map(nextU32s);
+  index.bmin = new Uint16Array(buffer, at, lengths[partIndex]).slice();
+  at += lengths[partIndex++] * 2;
+  index.dirDepth = nextBytes().slice();
+  index.nameOff = offsetsFromLengths(nextBytes(), bigLengths);
+  index.fileDir = dirsFromRuns(runs, index.n);
+  index.nameB = nextBytes();
+  index.dirStr = decodeBytes(nextBytes());
+  index.segStr = decodeBytes(nextBytes());
+  if (partIndex < lengths.length) index.nameBO = nextBytes();
+  if (partIndex < lengths.length) index.dirStrO = decodeBytes(nextBytes());
+  const pieceCount = Math.ceil(index.n / index.PF);
+  index.pieces = new Array(pieceCount);
+  index.piecesO = new Array(pieceCount).fill(null);
+  index.cold = pieceCount;
+  index.done = true;
+  index.hash.clear();
+  index.dirB = index.dirBO = index.pb = index.pbO = new Uint8Array(0);
+  const ownStart = new Uint32Array(index.nd);
+  const ownEnd = new Uint32Array(index.nd);
+  const fileDir = index.fileDir;
+  for (let file = 0; file < index.n; file++) {
+    const dir = fileDir[file];
+    if (!ownEnd[dir]) ownStart[dir] = file;
+    ownEnd[dir] = file + 1;
   }
-  x.dirOwn0 = o0;
-  x.dirOwn1 = o1;
+  index.dirOwn0 = ownStart;
+  index.dirOwn1 = ownEnd;
   // bmin2: smallest depth * 256 + length among each block's files below its smallest depth
-  const b2 = new Uint16Array(x.bmin.length).fill(0xffff);
-  const no = x.nameOff;
-  const dd = x.dirDepth;
-  for (let f = 0; f < x.n; f++) {
-    const b = f >> x.p.bs;
-    const v = Math.min(dd[fd[f]], 31) * 256 + Math.min(no[f + 1] - no[f] - 1, 255);
-    if (v >> 8 > x.bmin[b] >> 8 && v < b2[b]) b2[b] = v;
+  const deeperMins = new Uint16Array(index.bmin.length).fill(0xffff);
+  const nameOffsets = index.nameOff;
+  const depths = index.dirDepth;
+  for (let file = 0; file < index.n; file++) {
+    const block = file >> index.p.bs;
+    const depthAndLength =
+      Math.min(depths[fileDir[file]], 31) * 256 +
+      Math.min(nameOffsets[file + 1] - nameOffsets[file] - 1, 255);
+    if (depthAndLength >> 8 > index.bmin[block] >> 8 && depthAndLength < deeperMins[block])
+      deeperMins[block] = depthAndLength;
   }
-  x.bmin2 = b2;
-  x.syncDirs();
-  return x;
+  index.bmin2 = deeperMins;
+  index.syncDirs();
+  return index;
 }

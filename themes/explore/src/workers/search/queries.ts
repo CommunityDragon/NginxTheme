@@ -1,84 +1,91 @@
 // Queries: one runs at a time, in slices of ~8 ms; a newer query replaces it between slices.
+// Each slice is a MessageChannel message, which yields to incoming messages (unlike a loop) and
+// is not clamped like setTimeout.
 import type { Result } from "../../lib/search/search-index.ts";
-import { now, post, type Query, worker } from "./state.ts";
+import { now, post, type Query, worker } from "./worker-state.ts";
 
-const mc = new MessageChannel();
-mc.port1.onmessage = () => step();
+const channel = new MessageChannel();
+channel.port1.onmessage = () => step();
 
-export function start(nq: Query) {
-  const idx = worker.idx;
-  if (!idx) return;
-  let sd = 0;
+/**
+ * Start (or replace) the running query. A scope folder not seen yet while the list still
+ * downloads answers `wait`; one missing from a complete list searches the whole patch.
+ */
+export function runQuery(query: Query) {
+  const index = worker.idx;
+  if (!index) return;
+  let scopeDir = 0;
   let scope = true;
-  if (nq.scope) {
-    sd = idx.findDir(nq.scope);
-    if (sd < 0) {
-      if (!idx.passed(nq.scope)) {
+  if (query.scope) {
+    scopeDir = index.findDir(query.scope);
+    if (scopeDir < 0) {
+      if (!index.passed(query.scope)) {
         // the folder may still be on its way: other folders' files would only be noise
         worker.run = null;
-        if (worker.pend !== nq.id)
+        if (worker.pend !== query.id)
           post({
             t: "r",
-            id: nq.id,
+            id: query.id,
             res: { items: [], total: 0, dirs: 0, done: false },
             ms: 0,
             scope: false,
             wait: true,
           });
-        worker.pend = nq.id;
+        worker.pend = query.id;
         return;
       }
       // not in the list at all: search the whole patch and say so
       scope = false;
-      sd = 0;
+      scopeDir = 0;
     }
   }
   worker.pend = -1;
-  const was = worker.run;
+  const previous = worker.run;
   worker.run = {
-    q: nq,
-    it: idx.search(nq.q, sd, nq.limit),
+    q: query,
+    it: index.search(query.q, scopeDir, query.limit),
     t: now(),
     shown: now(),
     scope,
-    all: scope && !!nq.scope && idx.passed(nq.scope),
+    all: scope && !!query.scope && index.passed(query.scope),
   };
-  if (!was) mc.port2.postMessage(0);
+  if (!previous) channel.port2.postMessage(0);
 }
 
+/** Run the current query for one slice, posting results when final or every ~100 ms. */
 function step() {
-  const r = worker.run;
-  if (!r) return;
+  const run = worker.run;
+  if (!run) return;
   const end = now() + 8;
-  const fin = (res: Result) => (r.all ? { ...res, done: true } : res);
+  const finalize = (result: Result) => (run.all ? { ...result, done: true } : result);
   for (;;) {
-    const x = r.it.next();
-    if (x.done) {
+    const next = run.it.next();
+    if (next.done) {
       post({
         t: "r",
-        id: r.q.id,
-        res: fin(x.value),
-        ms: now() - r.t,
-        scope: r.scope,
+        id: run.q.id,
+        res: finalize(next.value),
+        ms: now() - run.t,
+        scope: run.scope,
       });
-      if (r.all) worker.over = r.q.id;
-      if (worker.run === r) worker.run = null;
+      if (run.all) worker.over = run.q.id;
+      if (worker.run === run) worker.run = null;
       return;
     }
-    const tn = now();
+    const time = now();
     // the top-K just became final: show it now and keep counting; long scans also show
     // what they have every ~100 ms
-    if (x.value && (x.value.now || tn - r.shown > 100)) {
-      r.shown = tn;
+    if (next.value && (next.value.now || time - run.shown > 100)) {
+      run.shown = time;
       post({
         t: "r",
-        id: r.q.id,
-        res: fin(x.value()),
-        ms: tn - r.t,
-        scope: r.scope,
+        id: run.q.id,
+        res: finalize(next.value()),
+        ms: time - run.t,
+        scope: run.scope,
       });
     }
-    if (tn > end) break;
+    if (time > end) break;
   }
-  mc.port2.postMessage(0);
+  channel.port2.postMessage(0);
 }

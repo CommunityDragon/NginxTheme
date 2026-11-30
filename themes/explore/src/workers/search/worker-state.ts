@@ -1,14 +1,18 @@
 // The worker's shared state, in one object: loading (./load.ts), queries (./queries.ts) and the
 // message handler (./worker.ts) all reassign it, and an imported `let` can't be assigned.
 import type { Index, Result, Snap } from "../../lib/search/search-index.ts";
-import type { In, Out, State } from "./protocol.ts";
+import type { FromWorker, LoadStatus, ToWorker } from "./protocol.ts";
 
-export const post = (m: Out) => (self as unknown as { postMessage(m: Out): void }).postMessage(m);
+/** Send a message to the palette. */
+export const post = (message: FromWorker) =>
+  (self as unknown as { postMessage(message: FromWorker): void }).postMessage(message);
+/** Milliseconds, for the timings in LoadStatus.ms and the query slices. */
 export const now = () => performance.now();
 
-export type Query = Extract<In, { t: "q" }>;
+/** A query message from the palette. */
+export type Query = Extract<ToWorker, { t: "q" }>;
 
-/** the query running, in slices (see step() in ./queries.ts) */
+/** The query running, in slices (see step() in ./queries.ts). */
 export interface Run {
   q: Query;
   it: Generator<Snap | undefined, Result, void>;
@@ -19,11 +23,12 @@ export interface Run {
   all: boolean;
 }
 
+/** Everything the worker modules share. */
 export interface WorkerState {
   base: string;
   idx: Index | null;
-  st: State;
-  /** load generation; a newer open() abandons older loads */
+  st: LoadStatus;
+  /** load generation; a newer openPatch() abandons older loads */
   gen: number;
   t0: number;
   /** a real open (not a peek) asked for this patch */
@@ -39,6 +44,7 @@ export interface WorkerState {
   run: Run | null;
 }
 
+/** The one shared state object. */
 export const worker: WorkerState = {
   base: "",
   idx: null,
@@ -53,9 +59,9 @@ export const worker: WorkerState = {
   run: null,
 };
 
-/** merge p into the load state and tell the palette */
-export const state = (p: Partial<State>) => {
-  const st = worker.st;
-  worker.st = { ...st, ...p, ms: { ...st.ms, ...p.ms } };
+/** Merge changes into the load state and tell the palette. */
+export const setStatus = (changes: Partial<LoadStatus>) => {
+  const current = worker.st;
+  worker.st = { ...current, ...changes, ms: { ...current.ms, ...changes.ms } };
   post({ t: "st", st: worker.st });
 };

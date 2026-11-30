@@ -1,6 +1,6 @@
 // How results from the worker become what is on screen.
 import type { Hit } from "../../../lib/search/search-index";
-import type { Out } from "../../../workers/search/protocol";
+import type { FromWorker } from "../../../workers/search/protocol";
 import type { Res } from "./types";
 
 /** new rows a provisional update may put above rows already shown */
@@ -58,7 +58,12 @@ export interface Sent {
 }
 
 /** the next screen state for a worker result `msg`, given what is shown (`p`) and the row the user chose (`pin`) */
-export function nextRes(p: Res | null, msg: Extract<Out, { t: "r" }>, s: Sent, pin: string): Res {
+export function nextRes(
+  p: Res | null,
+  msg: Extract<FromWorker, { t: "r" }>,
+  s: Sent,
+  pin: string,
+): Res {
   const r = msg.res;
   const fin = r.done && (!r.partial || !!r.settled);
   const cnt = r.done && !r.partial;
