@@ -1,6 +1,6 @@
 // How results from the worker become what is on screen.
 import type { Hit } from "../../../lib/search/search-index";
-import type { Out } from "../../../workers/search/protocol";
+import type { FromWorker } from "../../../workers/search/protocol";
 import type { Res } from "./types";
 
 /** new rows a provisional update may put above rows already shown */
@@ -10,16 +10,16 @@ const MOVES = 3;
  *  results pass no limit: all in rank order, but the chosen row still stays where it is, so the
  *  list never jumps to wherever its real rank put it */
 function settle(prev: Hit[], next: Hit[], pin: string, limit: number, moves = MOVES): Hit[] {
-  const had = new Set(prev.map((x) => x.p));
+  const had = new Set(prev.map((x) => x.path));
   const out: Hit[] = [];
   const later: Hit[] = [];
   let fresh = 0;
   for (const x of next) {
-    if (x.p === pin) continue;
-    if (!had.has(x.p) && out.length < prev.length && fresh++ >= moves) later.push(x);
+    if (x.path === pin) continue;
+    if (!had.has(x.path) && out.length < prev.length && fresh++ >= moves) later.push(x);
     else out.push(x);
   }
-  const at = pin ? prev.findIndex((x) => x.p === pin) : -1;
+  const at = pin ? prev.findIndex((x) => x.path === pin) : -1;
   if (at >= 0) out.splice(Math.min(at, out.length), 0, prev[at]);
   return out.concat(later).slice(0, limit);
 }
@@ -27,11 +27,11 @@ function settle(prev: Hit[], next: Hit[], pin: string, limit: number, moves = MO
 /** how many of the first rows changed place: new ones, plus the fewest that must move for the old
  *  ones to be in the new order (shifting down to make room does not count) */
 function churn(prev: Hit[], next: Hit[], m: number): number {
-  const was = new Map(prev.slice(0, m).map((x, i) => [x.p, i]));
+  const was = new Map(prev.slice(0, m).map((x, i) => [x.path, i]));
   const seq: number[] = [];
   let fresh = 0;
   for (const x of next.slice(0, m)) {
-    const i = was.get(x.p);
+    const i = was.get(x.path);
     if (i === undefined) fresh++;
     else seq.push(i);
   }
@@ -58,8 +58,13 @@ export interface Sent {
 }
 
 /** the next screen state for a worker result `msg`, given what is shown (`p`) and the row the user chose (`pin`) */
-export function nextRes(p: Res | null, msg: Extract<Out, { t: "r" }>, s: Sent, pin: string): Res {
-  const r = msg.res;
+export function nextRes(
+  p: Res | null,
+  msg: Extract<FromWorker, { type: "result" }>,
+  s: Sent,
+  pin: string,
+): Res {
+  const r = msg.result;
   const fin = r.done && (!r.partial || !!r.settled);
   const cnt = r.done && !r.partial;
   // the same question as on screen: same text, scope, and folder found (or not)

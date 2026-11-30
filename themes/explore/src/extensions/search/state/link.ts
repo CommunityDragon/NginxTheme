@@ -1,18 +1,18 @@
 // The link to the search worker. One worker per page, shared by every palette open.
-import type { In, Out, State } from "../../../workers/search/protocol";
+import type { FromWorker, LoadStatus, ToWorker } from "../../../workers/search/protocol";
 
 let worker: Worker | null = null;
-let lastSt: State | null = null;
-const subs = new Set<(m: Out) => void>();
+let lastSt: LoadStatus | null = null;
+const subs = new Set<(m: FromWorker) => void>();
 
 /** listen to the worker; returns the way to stop */
-export function listen(f: (m: Out) => void): () => void {
+export function listen(f: (m: FromWorker) => void): () => void {
   subs.add(f);
   return () => {
     subs.delete(f);
   };
 }
-export const send = (m: In) => worker?.postMessage(m);
+export const send = (m: ToWorker) => worker?.postMessage(m);
 /** the worker's last status, if it was about this patch (so the palette opens knowing it) */
 export const stateOf = (patch: string) => (lastSt?.patch === patch ? lastSt : null);
 
@@ -22,12 +22,12 @@ export function connect(patch: string, peek = false) {
     worker = new Worker(new URL("../../../workers/search/worker.ts", import.meta.url), {
       type: "module",
     });
-    worker.onmessage = (e: MessageEvent<Out>) => {
-      if (e.data.t === "st") lastSt = e.data.st;
+    worker.onmessage = (e: MessageEvent<FromWorker>) => {
+      if (e.data.type === "status") lastSt = e.data.status;
       for (const f of subs) f(e.data);
     };
   }
-  send({ t: "open", patch, base: location.origin, peek });
+  send({ type: "open", patch, base: location.origin, peek });
 }
 
 /** Get search ready before it opens (the phone menu, a hover or press on a search button): the

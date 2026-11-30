@@ -1,34 +1,39 @@
-// File names, stored as pieces of PF names each. A loaded index keeps the raw bytes and decodes
-// a piece on first use; the piece still being built is decoded from the build buffer.
+// File names, stored as pieces of filesPerPiece names each. A loaded index keeps the raw bytes
+// and decodes a piece on first use; the piece still being built is decoded from the build buffer.
 import type { Index } from "./search-index.ts";
-import { dec } from "./text.ts";
+import { decodeBytes } from "./text.ts";
 
-/** string holding file f's name, and the global offset where that string starts */
-export function piece(ix: Index, k: number): [string, string | null, number] {
-  if (k < ix.pieces.length) {
-    const b = ix.nameOff[k * ix.PF];
-    if (ix.pieces[k] === undefined && ix.nameB) {
-      const e = ix.nameOff[Math.min(ix.n, (k + 1) * ix.PF)];
-      ix.pieces[k] = dec(ix.nameB.subarray(b, e));
-      if (ix.nameBO) ix.piecesO[k] = dec(ix.nameBO.subarray(b, e));
-      if (!--ix.cold) ix.nameB = ix.nameBO = null; // let the loaded buffer go
+/** The piece string holding a piece's names (lowercased, then as written when that differs),
+ *  and the global byte offset where it starts. Past the last piece: the one being built. */
+export function piece(index: Index, pieceId: number): [string, string | null, number] {
+  if (pieceId < index.pieces.length) {
+    const start = index.nameOffsets[pieceId * index.filesPerPiece];
+    if (index.pieces[pieceId] === undefined && index.nameBytes) {
+      const end = index.nameOffsets[Math.min(index.fileCount, (pieceId + 1) * index.filesPerPiece)];
+      index.pieces[pieceId] = decodeBytes(index.nameBytes.subarray(start, end));
+      if (index.originalNameBytes)
+        index.originalPieces[pieceId] = decodeBytes(index.originalNameBytes.subarray(start, end));
+      // the last cold piece: let the loaded buffer go
+      if (!--index.coldPieces) index.nameBytes = index.originalNameBytes = null;
     }
-    return [ix.pieces[k], ix.piecesO[k], b];
+    return [index.pieces[pieceId], index.originalPieces[pieceId], start];
   }
-  if (ix.tailN !== ix.n) {
-    ix.tailS = dec(ix.pb.subarray(0, ix.pbLen));
-    ix.tailO = ix.pbUp ? dec(ix.pbO.subarray(0, ix.pbLen)) : null;
-    ix.tailN = ix.n;
+  if (index.tailFileCount !== index.fileCount) {
+    index.tailNames = decodeBytes(index.pieceBytes.subarray(0, index.pieceLength));
+    index.originalTailNames = index.pieceHasUpper
+      ? decodeBytes(index.originalPieceBytes.subarray(0, index.pieceLength))
+      : null;
+    index.tailFileCount = index.fileCount;
   }
-  return [ix.tailS, ix.tailO, ix.gOff];
+  return [index.tailNames, index.originalTailNames, index.pieceStart];
 }
 
-/** decode not-yet-decoded name pieces for up to `ms`; true when none are left */
-export function warm(ix: Index, ms: number): boolean {
+/** Decode not-yet-decoded name pieces for up to `ms`; true when none are left. */
+export function warm(index: Index, ms: number): boolean {
   const end = performance.now() + ms;
-  for (let k = 0; k < ix.pieces.length && ix.cold; k++) {
-    if (ix.pieces[k] === undefined) piece(ix, k);
+  for (let k = 0; k < index.pieces.length && index.coldPieces; k++) {
+    if (index.pieces[k] === undefined) piece(index, k);
     if (performance.now() > end) break;
   }
-  return !ix.cold;
+  return !index.coldPieces;
 }

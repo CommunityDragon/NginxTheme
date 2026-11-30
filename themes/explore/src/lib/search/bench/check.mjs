@@ -10,7 +10,7 @@ const buf = Buffer.from(`${lines.join("\n")}\n`, "latin1");
 const idx = new Index();
 for (let i = 0; i < buf.length; i += 65536) idx.push(buf.subarray(i, i + 65536));
 idx.finish();
-console.log("files", idx.n, "dirs", idx.nd, "sorted", idx.sorted);
+console.log("files", idx.fileCount, "dirs", idx.dirCount, "sorted", idx.sorted);
 
 const globRe = (w) =>
   new RegExp(
@@ -95,16 +95,16 @@ for (const prefix of [
     const got = r.total - r.dirs;
     const okTop = r.items.every(
       (h) =>
-        h.d ||
-        (h.p.startsWith(prefix) &&
-          q.split(/\s+/).every((w) => w.includes("*") || h.p.slice(prefix.length).includes(w))),
+        h.isFolder ||
+        (h.path.startsWith(prefix) &&
+          q.split(/\s+/).every((w) => w.includes("*") || h.path.slice(prefix.length).includes(w))),
     );
     // early termination must give exactly the exhaustive top-K
     idx.exhaustive = true;
-    idx.last = null;
+    idx.lastQuery = null;
     const ex = run(q, sd);
     idx.exhaustive = false;
-    idx.last = null;
+    idx.lastQuery = null;
     const okK = JSON.stringify(ex.items) === JSON.stringify(r.items);
     if (!okK) {
       bad++;
@@ -127,12 +127,12 @@ for (const q of ["a", "ah", "ahr", "ahri", "ahri_", "ahri_s"]) {
 }
 const top = run("ahri", 0)
   .items.slice(0, 12)
-  .map((h) => (h.d ? "[dir] " : "") + h.p);
+  .map((h) => (h.isFolder ? "[dir] " : "") + h.path);
 console.log(top.join("\n"));
 console.log(
   run("champions/ahri", 0)
     .items.slice(0, 5)
-    .map((h) => `${h.p} ${JSON.stringify(h.h)}`)
+    .map((h) => `${h.path} ${JSON.stringify(h.highlights)}`)
     .join("\n"),
 );
 // persistence: save() -> one buffer -> load() must answer identically

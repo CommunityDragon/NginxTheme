@@ -1,5 +1,5 @@
 // What the palette shows, worked out from its state. Pure: no hooks, no DOM.
-import type { State } from "../../../workers/search/protocol";
+import type { LoadStatus } from "../../../workers/search/protocol";
 import { dec, urlOf, viewUrl } from "./paths";
 import type { Recent } from "./recent";
 import type { Tn, Tr } from "./strings";
@@ -39,28 +39,28 @@ export function buildRows(patch: string, empty: boolean, recent: Recent, res: Re
   }
   if (res)
     for (const x of res.items) {
-      const end = x.d ? x.p.length - 1 : x.p.length;
-      const url = urlOf(patch, x.p);
+      const end = x.isFolder ? x.path.length - 1 : x.path.length;
+      const url = urlOf(patch, x.path);
       rows.push({
         // by file: a row that changes place keeps its element, so it can slide there
         key: `r${url}`,
         url,
         view: viewUrl(url),
-        icon: x.d ? "dir" : "file",
-        name: { text: x.p, a: x.n, b: end, r: x.h },
-        sub: x.n ? { text: x.p, a: 0, b: x.n - 1, r: x.h } : patch,
+        icon: x.isFolder ? "dir" : "file",
+        name: { text: x.path, a: x.nameStart, b: end, r: x.highlights },
+        sub: x.nameStart ? { text: x.path, a: 0, b: x.nameStart - 1, r: x.highlights } : patch,
       });
     }
   return { rows, nRecentQ: 0 };
 }
 
 /** the message key for a load error ("" when there is none) */
-export const errKey = (st: State | null) =>
+export const errKey = (st: LoadStatus | null) =>
   st?.phase !== "error"
     ? ""
-    : st.err === "offline"
+    : st.error === "offline"
       ? "palette.errOffline"
-      : st.err === "missing"
+      : st.error === "missing"
         ? "palette.errMissing"
         : "palette.errFailed";
 

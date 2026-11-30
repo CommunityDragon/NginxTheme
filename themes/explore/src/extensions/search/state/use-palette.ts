@@ -63,7 +63,7 @@ export function usePalette(o: SearchOpts, onClose: () => void) {
   const { rows, nRecentQ } = buildRows(o.patch, empty, recent, res);
   const n = rows.length;
   const cur = useMotion(rows, res, empty, sel, setSel, list);
-  pinP.current = !empty && res && cur > 0 ? res.items[cur]?.p || "" : "";
+  pinP.current = !empty && res && cur > 0 ? res.items[cur]?.path || "" : "";
 
   const phase = st?.phase;
   const ready = phase === "ready";
@@ -128,7 +128,7 @@ export function usePalette(o: SearchOpts, onClose: () => void) {
 
   const facts = { errK, n, empty, now, none, nextAlt, ready, dl, loading, slow, res };
   const { stat, live } = status({ ...facts, near, eq, q, copied }, tr, tn);
-  const pct = dl && st && st.pct >= 0 ? st.pct : -1;
+  const pct = dl && st && st.progress >= 0 ? st.progress : -1;
 
   return {
     tr,
@@ -168,7 +168,7 @@ export function usePalette(o: SearchOpts, onClose: () => void) {
     eq,
     canMore,
     errK,
-    canRetry: st?.err !== "missing",
+    canRetry: st?.error !== "missing",
     scoped: !!sc && !empty,
     folderFound: !!sc && !!res?.found,
     noFolder: !!sc && !!res && !res.found && !res.wait,
@@ -182,7 +182,7 @@ export function usePalette(o: SearchOpts, onClose: () => void) {
       focusIn();
     },
     retry: () => {
-      send({ t: "retry" });
+      send({ type: "retry" });
       focusIn();
     },
     rowMove: (i: number, e: MouseEvent) => {
