@@ -9,27 +9,41 @@ and deploy it is in the [README](README.md).
 (the CSS), `scripts/` (the TypeScript) and `assets/` (the images). Each part of the page has a file
 or folder of the same name in `parts/`, `styles/` and `scripts/`:
 
-| Part                                                  | Markup (`src/`)       | Styles (`src/styles/`)                                                                                    | Scripts (`src/scripts/`)                                                                               |
-| ----------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| The `<head>`                                          | `parts/head.html`     |                                                                                                           | `head/head.ts` (inlined, runs before first paint), `page/seo.ts`                                       |
-| The nav bar and its menus                             | `parts/nav.html`      | `parts/nav.css`, `parts/nav-search.css`, `parts/nav-menus.css`, `parts/nav-phone-menu.css`                | `page/nav/` (`nav.ts`: `initNav`)                                                                      |
-| The hero and its search fields                        | `parts/hero.html`     | `parts/hero.css`, `parts/hero-search.css`                                                                 | `page/search-fields/` (`search-fields.ts`: `initSearchFields`; `load-search.ts`: `loadSearchWhenIdle`) |
-| The listing's card: its bar, the crumbs and the table | `pages/_listing.html` | `parts/listing-card.css`, `parts/listing-crumbs.css`, `parts/listing-table.css`, `parts/listing-grid.css` | `page/listing/` (`listing.ts`: `initListing`): `toolbar.ts`, `crumbs/`, `table/`                       |
-| The home page (the listing at `/`)                    |                       | `pages/home.css`                                                                                          | `page/listing/home/`                                                                                   |
-| The search results (in `_listing.html`)               |                       | `search.css` (the search adds it)                                                                         | `search/` (a chunk of its own) and `worker/` (its worker)                                              |
-| The footer                                            | `parts/footer.html`   | `parts/footer.css`                                                                                        |                                                                                                        |
-| The whole page                                        | `pages/_layout.html`  | `page.css` (imports only), `base/`, `components/`, `states/reveal.css`                                    | `page/page.ts`, `page/startup/`, `page/ads.ts`, `shared/`                                              |
+| Part                                                  | Markup (`src/`)                      | Styles (`src/styles/`)                                                                                    | Scripts (`src/scripts/`)                                                                               |
+| ----------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| The `<head>`                                          | `parts/head.html`                    |                                                                                                           | `head/head.ts` (inlined, runs before first paint), `page/seo.ts`                                       |
+| The nav bar and its menus                             | `parts/nav.html`                     | `parts/nav.css`, `parts/nav-search.css`, `parts/nav-menus.css`, `parts/nav-phone-menu.css`                | `page/nav/` (`nav.ts`: `initNav`)                                                                      |
+| The hero and its search fields                        | `parts/hero.html`                    | `parts/hero.css`, `parts/hero-search.css`                                                                 | `page/search-fields/` (`search-fields.ts`: `initSearchFields`; `load-search.ts`: `loadSearchWhenIdle`) |
+| The listing's card: its bar, the crumbs and the table | `pages/_listing.html`                | `parts/listing-card.css`, `parts/listing-crumbs.css`, `parts/listing-table.css`, `parts/listing-grid.css` | `page/listing/` (`listing.ts`: `initListing`): `toolbar.ts`, `crumbs/`, `table/`                       |
+| The home page (the listing at `/`)                    |                                      | `pages/home.css`                                                                                          | `page/listing/home/`                                                                                   |
+| The search results (in `_listing.html`)               |                                      | `search.css` (the search adds it)                                                                         | `search/` (a chunk of its own) and `worker/` (its worker)                                              |
+| The footer                                            | `parts/footer.html`                  | `parts/footer.css`                                                                                        |                                                                                                        |
+| The status pages (404, 500)                           | `pages/_404.html`, `pages/_500.html` | `pages/status.css`                                                                                        | `page/status/` (`status.ts`: `initStatus`)                                                             |
+| The whole page                                        | `pages/_layout.html`                 | `page.css` (imports only), `base/`, `components/`, `states/reveal.css`                                    | `page/page.ts`, `page/startup/`, `page/ads.ts`, `shared/`                                              |
 
-`src/pages/` follows the convention both themes share (`shared/tooling/pages.ts`):
-`_layout.html` is the frame, with the `<html>`, `<head>` and `<body>` tags, the entries (the boot
-script, the stylesheet and the page code), one `<!-- include: ../parts/<part>.html -->` per part
-and a `<slot></slot>` where a page goes. `_listing.html` is the one page raw has: the listing's
-card. The build puts it in the layout and each partial where its include is
-(`tooling/vite/pages.ts`), before anything else reads the HTML, so the result is handled as one
-HTML entry. fancyindex writes the path and the table where `<h1><!-- listing --></h1>` is; the
-build cuts the page there into `nginx-before.html` and `nginx-after.html`. The HTML is laid out by
-hand, one element per line with a comment over each part; the build drops the comments and the
-line breaks between tags.
+`src/pages/` follows the convention both themes share (`shared/tooling/pages.ts`): `_layout.html` is
+the frame, with the `<html>`, `<head>` and `<body>` tags, the entries (the boot script, the
+stylesheet and the page code), one `<!-- include: ../parts/<part>.html -->` per part and a
+`<slot></slot>` where a page goes. `_listing.html` is the listing's card, `_404.html` and
+`_500.html` the status pages (below). The build's one HTML entry is the layout with each part
+written in where its include is (`tooling/vite/pages.ts`, before anything else reads the HTML); once
+Vite has built it, `tooling/vite/nginx-pages.ts` puts each page into it. fancyindex writes the path
+and the table where `<h1><!-- listing --></h1>` is; the build cuts the page there into
+`nginx-before.html` and `nginx-after.html`. The HTML is laid out by hand, one element per line with
+a comment over each part; the build drops the comments and the line breaks between tags.
+
+### Status pages
+
+nginx sends `404.html` for a missing address and `500.html` when raw fails to answer (502, 503
+and 504 too), at the address that failed and with its status (the vhost's `error_page` lines:
+[README.md](../../README.md#status-pages)). Each is a card in place of the listing, under the same
+nav, hero and search, with no ads and no search metadata of its own beyond its `<head>`.
+`page/status/status.ts` reads the address: the 404 names the path and points "Up one folder" at
+the folder it was in, and both show the code the page came with, which the browser gives as the
+navigation's `responseStatus` (Safari doesn't, so there the 500 always says 500). The search
+covers the patch, as a missing path is not a folder. The dev server sends the status page for a
+folder raw answers with a 404 or a 5xx (a missing file gets raw's own answer) and lists the pages'
+own addresses when it starts.
 
 ### Styles
 
@@ -41,7 +55,7 @@ rules of its own. Its comment says what each folder is for:
 | `base/`       | Raw's own tokens (`tokens.css`; the colours, shadows and fonts both themes use are in `../../shared/styles/tokens.css`, which `page.css` imports first); the page-wide rules, the `.container` column and the shared keyframes (`base.css`). |
 | `components/` | What more than one part uses: the buttons (`buttons.css`), the dropdown panel (`dropdown.css`) and the game icons (`game-icon.css`).                                                                                                         |
 | `parts/`      | One file per part of the page, top to bottom, named after the part (`nav-*`, `hero-*`, `listing-*`, `footer`).                                                                                                                               |
-| `pages/`      | What one kind of page changes: the home page (`home.css`).                                                                                                                                                                                   |
+| `pages/`      | What one kind of page changes: the home page (`home.css`) and the status pages (`status.css`).                                                                                                                                               |
 | `states/`     | What a state of the whole page changes: the raw parts stay hidden until the page code has made them (`reveal.css`).                                                                                                                          |
 | `search.css`  | The search's own styles, which the search chunk adds when it loads (imported with `?inline`).                                                                                                                                                |
 

@@ -8,7 +8,8 @@ The themes of two CommunityDragon sites, as npm workspaces under `themes/`:
 | [`themes/raw/`](themes/raw/README.md)         | raw.communitydragon.org     | `/srv/storage/raw/.theme`                  |
 
 Both are client-side only: HTML files that nginx's fancyindex wraps around every directory listing,
-plus assets. Neither needs nginx or server changes.
+plus assets. The one thing a vhost does for them beyond fancyindex is send their status pages
+([Pages](#pages)).
 
 ```sh
 npm install              # once, at the root: one lock and one node_modules for both
@@ -39,6 +40,40 @@ Any workspace script runs from the root as `npm run <script> -w explore` (or `-w
 - `shared/styles/tokens.css`: the colours, shadows and fonts both themes use, light and dark. Each
   theme's stylesheet imports it first; a theme's own tokens follow in its own sheet.
 
+## Pages
+
+Both themes write their pages from `src/pages/`, in the convention of `shared/tooling/pages.ts`
+(what a part of a page includes is in `src/parts/`):
+
+| Source          | Written to `dist/` as                   | What nginx does with it                                   |
+| --------------- | --------------------------------------- | --------------------------------------------------------- |
+| `_layout.html`  | (the frame of every page below)         |                                                           |
+| `_listing.html` | `nginx-before.html`, `nginx-after.html` | fancyindex's header and footer around every listing       |
+| `index.html`    | `pages/index.html`                      | the site's root (explore; raw's root is a listing)        |
+| `<name>.html`   | `pages/<name>.html`                     | a page of its own, at `/<name>/` (none yet)               |
+| `_404.html`     | `404.html`                              | sent for a missing address (`error_page 404`)             |
+| `_500.html`     | `500.html`                              | sent when the server fails (`error_page 500 502 503 504`) |
+
+Each build also writes `dist/pages.json`: every page file (`files`, which the deploy requires,
+checks and asks nginx for), the listing's two, the root, the status page for each code, and
+`legacy`, the copies under the older names explore's vhost still reads (`header.html`,
+`footer.html`, `home.html`). Both dev servers serve the status pages too.
+
+### Status pages
+
+nginx sends a status page at the address that failed, with that status, so everything it loads is
+an absolute `/.theme/` URL and its script reads the address to say what went wrong. The codes each
+page answers are `STATUS_PAGES` in `shared/tooling/pages.ts`; a build fails on a status page no
+vhost sends and on one that is missing. A vhost sends them with
+
+```nginx
+error_page 404 /.theme/404.html;
+error_page 500 502 503 504 /.theme/500.html;
+```
+
+The vhosts are not in this repo. Adding a status page is a line here, its entry in `STATUS_PAGES`
+and its `src/pages/_<code>.html` in both themes.
+
 ## Deploy
 
 `master` is what both sites run. A push to it deploys: the [deploy workflow](.github/workflows/deploy.yml)
@@ -53,7 +88,8 @@ For each theme the script:
 - adds the new files under `v5/` (explore) or `r/` (raw) without deleting old ones, so cached pages
   keep working
 - swaps the pages last
-- checks every file against the build's SHA256SUMS and against what the local nginx serves
+- checks every file against the build's SHA256SUMS and against what the local nginx serves: each
+  page of `pages.json` loads the build's script, and (explore) a missing address gets the 404
 - logs the deploy to `/srv/theme/deploys.log`
 
 Rerun a deploy from the Actions tab (workflow_dispatch). Cloudflare is purged for
