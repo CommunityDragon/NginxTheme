@@ -26,14 +26,14 @@ mountSearch(hostEl, {
   t,
   lang: "en",
   from: btn,
-  kb: false,
+  fromKeyboard: false,
 });
 ```
 
-- Left out, the host is `#searchRoot` (made when missing), `t` reads `CD.dictionary`, `lang` is `CD.lang`, and `q` is the missing name on the 404 page. `home` (the channel searched outside a patch) stands in for an empty `patch`.
+- Left out, the host is `#searchRoot` (made when missing), `t` reads `CD.dictionary`, `lang` is `CD.lang`, and `query` is the missing name on the 404 page. `home` (the channel searched outside a patch) stands in for an empty `patch`.
 - `prefix` is the folder being viewed, relative to the patch. `""` is the patch root, which hides the scope toggle.
 - `t(key)` returns the translation; `""` or the key itself falls back to the English in `state/strings.ts`. Placeholders are `{n}`, `{pct}` and `{q}`; plurals are `key.one` / `key.other` / ….
-- `from` is what opened it and `kb` says it came from the keyboard: only then does focus go back there on close.
+- `from` is what opened it and `fromKeyboard` says it came from the keyboard: only then does focus go back there on close.
 - `mountSearch` is idempotent: later calls update the options and reopen, or (when open) refocus the field. It installs no shortcuts; core owns them.
 - The CSS is one sheet, `search.css`, imported by `index.ts`, so Vite ships it with the chunk and the preload helper loads it before the palette runs. Classes are BEM `search-*`; `.cds`, `.cds-w`, `.cds-x` and `.bye` stay as they are because the shell's nav sheet and navmenu use them. Colours come from the page's template variables, with fallbacks.
 

@@ -1,6 +1,8 @@
+// The language picker: every built language, each under its own name.
 import type { FunctionComponent } from "preact";
 import { LANGUAGES, languageName } from "../../state/languages";
 
+/** LanguageSelect's props */
 export interface Props {
   /** the current language tag */
   value: string;
@@ -10,6 +12,7 @@ export interface Props {
   onPick: (tag: string) => void;
 }
 
+/** a select of every language, each in its own name */
 export const LanguageSelect: FunctionComponent<Props> = ({ value, label, onPick }) => (
   <select
     class="language-select"
@@ -17,9 +20,9 @@ export const LanguageSelect: FunctionComponent<Props> = ({ value, label, onPick 
     value={value}
     onChange={(e) => onPick((e.target as HTMLSelectElement).value)}
   >
-    {LANGUAGES.map((l) => (
-      <option value={l} lang={l}>
-        {languageName(l)}
+    {LANGUAGES.map((tag) => (
+      <option value={tag} lang={tag}>
+        {languageName(tag)}
       </option>
     ))}
   </select>

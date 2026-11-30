@@ -1,30 +1,37 @@
 // Recent searches and opened files, kept in localStorage.
-const KEY = "cd.search.recent";
-const MAX = 6;
+const STORAGE_KEY = "cd.search.recent";
+const MAX_RECENT = 6;
+/** what cd.search.recent holds (stored: keep its fields) */
 export interface Recent {
+  /** recent searches, newest first */
   q: string[];
+  /** recently opened file and folder URLs, newest first */
   f: string[];
 }
+/** the stored recents (none when missing or unreadable) */
 export const loadRecent = (): Recent => {
   try {
-    const r = JSON.parse(localStorage.getItem(KEY) || "{}");
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     return {
-      q: Array.isArray(r.q) ? r.q : [],
-      f: Array.isArray(r.f) ? r.f : [],
+      q: Array.isArray(stored.q) ? stored.q : [],
+      f: Array.isArray(stored.f) ? stored.f : [],
     };
   } catch {
     return { q: [], f: [] };
   }
 };
-export const saveRecent = (r: Recent) => {
+/** stores the recents (skipped when storage is not available) */
+export const saveRecent = (recent: Recent) => {
   try {
-    localStorage.setItem(KEY, JSON.stringify(r));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(recent));
   } catch {}
 };
-export const remember = (q: string, url: string) => {
-  const r = loadRecent();
-  const qs = q.trim();
-  if (qs) r.q = [qs, ...r.q.filter((x) => x !== qs)].slice(0, MAX);
-  r.f = [url, ...r.f.filter((x) => x !== url)].slice(0, MAX);
-  saveRecent(r);
+/** notes a search and the URL it opened, newest first, MAX_RECENT of each */
+export const remember = (query: string, url: string) => {
+  const recent = loadRecent();
+  const trimmed = query.trim();
+  if (trimmed)
+    recent.q = [trimmed, ...recent.q.filter((earlier) => earlier !== trimmed)].slice(0, MAX_RECENT);
+  recent.f = [url, ...recent.f.filter((earlier) => earlier !== url)].slice(0, MAX_RECENT);
+  saveRecent(recent);
 };

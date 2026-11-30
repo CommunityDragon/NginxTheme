@@ -5,10 +5,11 @@ import { useEffect, useState } from "preact/hooks";
 import { ViewError } from "../../../../components/view-error";
 import { ViewLoading } from "../../../../components/view-loading";
 import { getLocalized, langAttributeOf } from "../../../../lib/localized";
-import { ORDER, type Perk, type Style, TINT } from "../../state/perks";
+import { PATH_ORDER, PATH_TINTS, type Perk, type Style } from "../../state/perks";
 import { RuneDetail } from "../rune-detail";
 import { RuneTree } from "../rune-tree";
 
+/** RuneView's props */
 export interface Props {
   /** the page's patch ("" outside one) */
   patch: string;
@@ -16,57 +17,61 @@ export interface Props {
   src: string;
 }
 
-const parse = () => location.hash.slice(1).split("/").map(Number);
+/** [path id, rune id] from the hash (#8100/8112) */
+const readHash = () => location.hash.slice(1).split("/").map(Number);
 
+/** loads the runes and shows the tree beside the selected rune */
 export const RuneView: FunctionComponent<Props> = ({ patch, src }) => {
   const [data, setData] = useState<[Style[], Map<number, Perk>, string] | null>(null);
-  const [err, setErr] = useState<unknown>(null);
-  const [[hs = 0, hp = 0], setSel] = useState(parse);
+  const [error, setError] = useState<unknown>(null);
+  const [[hashPath = 0, hashRune = 0], setSelection] = useState(readHash);
   useEffect(() => {
     Promise.all([
       getLocalized<{ styles: Style[] }>(`${src}perkstyles.json`),
       getLocalized<Perk[]>(`${src}perks.json`),
     ])
-      .then(([[s, loc], [p]]) => {
-        const st = s.styles
-          .filter((x) => x.slots?.length)
-          .sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99));
-        setData([st, new Map(p.map((x) => [x.id, x])), loc]);
+      .then(([[styleData, locale], [perkList]]) => {
+        const paths = styleData.styles
+          .filter((path) => path.slots?.length)
+          .sort(
+            (a, b) => (PATH_ORDER.indexOf(a.id) + 1 || 99) - (PATH_ORDER.indexOf(b.id) + 1 || 99),
+          );
+        setData([paths, new Map(perkList.map((perk) => [perk.id, perk])), locale]);
       })
-      .catch(setErr);
-    const f = () => setSel(parse());
-    addEventListener("hashchange", f);
-    return () => removeEventListener("hashchange", f);
+      .catch(setError);
+    const onHashChange = () => setSelection(readHash());
+    addEventListener("hashchange", onHashChange);
+    return () => removeEventListener("hashchange", onHashChange);
   }, []);
-  const go = (s: number, p = 0) => {
-    history.replaceState(null, "", `#${s}${p ? `/${p}` : ""}`);
-    setSel([s, p]);
+  const pick = (pathId: number, runeId = 0) => {
+    history.replaceState(null, "", `#${pathId}${runeId ? `/${runeId}` : ""}`);
+    setSelection([pathId, runeId]);
   };
-  if (err) return <ViewError error={err} />;
+  if (error) return <ViewError error={error} />;
   if (!data) return <ViewLoading />;
-  const [styles, perks, loc] = data;
+  const [styles, perks, locale] = data;
   // the files actually read (the UI language's folder for default/), and their language
-  const at = src.replace("/global/default/", `/global/${loc}/`);
-  const lang = langAttributeOf(loc);
-  const st = styles.find((s) => s.id === hs) || styles[0];
-  if (!st) return <ViewError error={null} />;
-  const rows = st.slots.filter((s) => s.type !== "kStatMod");
-  const all = rows.flatMap((r) => r.perks);
-  const sel = all.includes(hp) ? hp : all[0];
-  const pk = perks.get(sel);
-  const label = rows.find((r) => r.perks.includes(sel))?.slotLabel;
+  const readFrom = src.replace("/global/default/", `/global/${locale}/`);
+  const lang = langAttributeOf(locale);
+  const current = styles.find((path) => path.id === hashPath) || styles[0];
+  if (!current) return <ViewError error={null} />;
+  const rows = current.slots.filter((slot) => slot.type !== "kStatMod");
+  const all = rows.flatMap((slot) => slot.perks);
+  const selected = all.includes(hashRune) ? hashRune : all[0];
+  const perk = perks.get(selected);
+  const label = rows.find((slot) => slot.perks.includes(selected))?.slotLabel;
   return (
-    <div class="rune-view" lang={lang} style={{ "--sc": TINT[st.id] || "var(--g)" }}>
+    <div class="rune-view" lang={lang} style={{ "--sc": PATH_TINTS[current.id] || "var(--g)" }}>
       <RuneTree
         patch={patch}
         styles={styles}
-        current={st}
+        current={current}
         rows={rows}
         perks={perks}
-        selected={sel}
-        onPick={go}
+        selected={selected}
+        onPick={pick}
       />
-      {pk && <RuneDetail patch={patch} perk={pk} label={label} at={at} />}
+      {perk && <RuneDetail patch={patch} perk={perk} label={label} readFrom={readFrom} />}
     </div>
   );
 };

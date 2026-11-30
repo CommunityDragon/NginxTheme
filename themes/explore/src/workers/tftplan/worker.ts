@@ -1,8 +1,9 @@
 // TFT planner worker: downloads cdragon/tft/<locale>.json (tens of MB), parses it off the main
 // thread and posts back only what the planner draws: the newest set's units and traits.
-import type { Msg, TD, Traits, Unit } from "./protocol.ts";
+import type { PlannerData, Traits, Unit, WorkerReply } from "./protocol.ts";
 
-interface Raw {
+/** the part of cdragon/tft/<locale>.json the planner reads */
+interface RawTftJson {
   sets: Record<
     string,
     {
@@ -23,53 +24,68 @@ interface Raw {
   >;
 }
 
-function trim(j: Raw): TD {
+// the newest numbered set's units (costs 1-5 with traits, no "(" variants) and its traits;
+// a key two units share gets a "_" so the hash tells them apart
+function trimForPlanner(json: RawTftJson): PlannerData {
   const set = String(
     Math.max(
-      ...Object.keys(j.sets)
-        .filter((k) => /^\d+$/.test(k))
+      ...Object.keys(json.sets)
+        .filter((setKey) => /^\d+$/.test(setKey))
         .map(Number),
     ),
   );
-  const s = j.sets[set];
-  const t: Traits = {};
-  for (const x of s.traits) {
-    const e = (x.effects || []).filter((e) => e.minUnits != null);
-    if (e.length)
-      t[x.name] = [x.icon, e.map((e) => e.minUnits as number), e.map((e) => e.style || 0)];
+  const newestSet = json.sets[set];
+  const traits: Traits = {};
+  for (const trait of newestSet.traits) {
+    const effects = (trait.effects || []).filter((effect) => effect.minUnits != null);
+    if (effects.length)
+      traits[trait.name] = [
+        trait.icon,
+        effects.map((effect) => effect.minUnits as number),
+        effects.map((effect) => effect.style || 0),
+      ];
   }
-  const u = s.champions
-    .filter((c) => c.cost >= 1 && c.cost <= 5 && c.traits?.length && !c.name.includes("("))
+  const units = newestSet.champions
+    .filter(
+      (champion) =>
+        champion.cost >= 1 &&
+        champion.cost <= 5 &&
+        champion.traits?.length &&
+        !champion.name.includes("("),
+    )
     .map(
-      (c): Unit => [
-        c.apiName.replace(/^(?:TFT\d*|DA)_(?:\d+_)?/, ""),
-        c.name,
-        c.cost,
-        c.traits as string[],
-        c.squareIcon || c.tileIcon || "",
+      (champion): Unit => [
+        champion.apiName.replace(/^(?:TFT\d*|DA)_(?:\d+_)?/, ""),
+        champion.name,
+        champion.cost,
+        champion.traits as string[],
+        champion.squareIcon || champion.tileIcon || "",
       ],
     )
     .sort((a, b) => a[2] - b[2] || a[1].localeCompare(b[1]));
   const seen = new Set<string>();
-  for (const x of u) {
-    while (seen.has(x[0])) x[0] += "_";
-    seen.add(x[0]);
+  for (const unit of units) {
+    while (seen.has(unit[0])) unit[0] += "_";
+    seen.add(unit[0]);
   }
-  return { set, u, t };
+  return { set, u: units, t: traits };
 }
 
 addEventListener("message", async (e: MessageEvent<string>) => {
-  let r: Response;
+  let response: Response;
   try {
-    r = await fetch(e.data);
+    response = await fetch(e.data);
   } catch {
-    return postMessage({ err: 0 } satisfies Msg);
+    return postMessage({ errorStatus: 0 } satisfies WorkerReply);
   }
-  if (!r.ok) return postMessage({ err: r.status } satisfies Msg);
+  if (!response.ok) return postMessage({ errorStatus: response.status } satisfies WorkerReply);
   try {
-    const d = trim((await r.json()) as Raw);
-    postMessage({ lm: r.headers.get("last-modified") || "", d } satisfies Msg);
+    const data = trimForPlanner((await response.json()) as RawTftJson);
+    postMessage({
+      lastModified: response.headers.get("last-modified") || "",
+      data,
+    } satisfies WorkerReply);
   } catch {
-    postMessage({ err: -1 } satisfies Msg);
+    postMessage({ errorStatus: -1 } satisfies WorkerReply);
   }
 });

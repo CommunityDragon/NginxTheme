@@ -5,28 +5,34 @@ import { t } from "../../../../core/i18n";
 import { SettingsRow } from "../settings-row";
 import { ToggleSwitch } from "../toggle-switch";
 
+/** ExtensionSwitches's props */
 export interface Props {
   /** the extension host's context: its list and switches */
   ctx: Ctx;
 }
 
+/** the switches of every extension that can be turned off */
 export const ExtensionSwitches: FunctionComponent<Props> = ({ ctx }) => {
   void ctx.extensions.version.value; // a toggle draws the list again
-  const l = ctx.extensions
+  const switchable = ctx.extensions
     .list()
-    .filter((x) => !x.required)
+    .filter((extension) => !extension.required)
     .sort((a, b) => a.name.localeCompare(b.name, ctx.CD.lang));
   // switched on or off for the next page (not live): the page still runs it as it loaded
-  const next = l.some((x) => x.want !== x.on);
-  const gs = l.filter((x) => x.game);
+  const pendingReload = switchable.some((extension) => extension.want !== extension.on);
+  const gameExtensions = switchable.filter((extension) => extension.game);
   // the games' description, when they share one, shows once under their heading
-  const gd = gs.every((x) => x.description === gs[0].description) ? gs[0]?.description : "";
-  const row = (x: ExtInfo, d?: string) => (
-    <SettingsRow label={x.name} description={d} toggles>
+  const sharedDescription = gameExtensions.every(
+    (extension) => extension.description === gameExtensions[0].description,
+  )
+    ? gameExtensions[0]?.description
+    : "";
+  const row = (extension: ExtInfo, description?: string) => (
+    <SettingsRow label={extension.name} description={description} toggles>
       <ToggleSwitch
-        checked={x.want}
-        label={x.name}
-        onToggle={() => ctx.extensions.set(x.id, !x.want)}
+        checked={extension.want}
+        label={extension.name}
+        onToggle={() => ctx.extensions.set(extension.id, !extension.want)}
       />
     </SettingsRow>
   );
@@ -34,15 +40,19 @@ export const ExtensionSwitches: FunctionComponent<Props> = ({ ctx }) => {
     <section class="extension-switches" aria-labelledby="sextT">
       <h3 id="sextT">{t("settings.extensions")}</h3>
       <p class="extension-switches__description">{t("settings.extensionsDesc")}</p>
-      {l.filter((x) => !x.game).map((x) => row(x, x.description))}
-      {gs.length > 0 && (
+      {switchable
+        .filter((extension) => !extension.game)
+        .map((extension) => row(extension, extension.description))}
+      {gameExtensions.length > 0 && (
         <>
           <h4>{t("games.label")}</h4>
-          {gd && <p class="extension-switches__description">{gd}</p>}
-          {gs.map((x) => row(x, gd ? undefined : x.description))}
+          {sharedDescription && <p class="extension-switches__description">{sharedDescription}</p>}
+          {gameExtensions.map((extension) =>
+            row(extension, sharedDescription ? undefined : extension.description),
+          )}
         </>
       )}
-      {next && (
+      {pendingReload && (
         <div class="extension-switches__next" role="status">
           <span>{t("settings.extNext")}</span>
           <button type="button" class="btn" onClick={() => location.reload()}>

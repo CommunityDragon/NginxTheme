@@ -1,60 +1,70 @@
 // Sidebar "Pinned" section. Pins are pathnames in localStorage cd.pins (folders end in "/"),
-// toggled by the star in the details panel. Hook with the side extension: this extension owns its own
-// <div id=pins>, appended to aside#side after #sidex (which the side extension renders into with
-// Preact), so neither re-render touches the other. Re-renders on `cd:pins` and when another tab
-// changes the list. A file pin opens its folder with the file selected (#f=<name>).
-
+// toggled by the star in the details panel. Hook with the side extension: this extension owns its
+// own <div id=pins>, appended to aside#side after #sidex (which the side extension renders into
+// with Preact), so neither re-render touches the other. Re-renders on `cd:pins` and when another
+// tab changes the list. A file pin opens its folder with the file selected (#f=<name>).
+//
+// mount() sets up, in order:
+// 1. the #pins box, appended to aside#side;
+// 2. draws it now, on cd:pins and when another tab changes cd.pins;
+// 3. a click on a pin to this same folder only changes the hash.
 import { render } from "preact";
 import { t } from "../../core/i18n";
 import { readList } from "../../lib/lists";
 import { decodeSafely, iconOf } from "../../lib/rows";
 
 // the listing's mask icons (main.css --i-*), inline: not worth a stylesheet for one rule
-const mask = (k: string) => {
-  const m = `var(--i-${k}) center/contain no-repeat`;
-  return `background:currentColor;-webkit-mask:${m};mask:${m}`;
+const mask = (iconName: string) => {
+  const maskValue = `var(--i-${iconName}) center/contain no-repeat`;
+  return `background:currentColor;-webkit-mask:${maskValue};mask:${maskValue}`;
 };
 
 // the last segment, or with i=2 the one above it
-const seg = (p: string, i = 1) => {
-  const a = p.replace(/\/$/, "").split("/");
-  return decodeSafely(a[a.length - i] || "");
+const segment = (path: string, fromEnd = 1) => {
+  const parts = path.replace(/\/$/, "").split("/");
+  return decodeSafely(parts[parts.length - fromEnd] || "");
 };
 
-function Pins({ l }: { l: string[] }) {
-  if (!l.length) return null;
+/** the Pinned heading and one link per pin */
+function Pins({ pins }: { pins: string[] }) {
+  if (!pins.length) return null;
   // two pins of one name are told apart by the nearest folder above that differs, dimmed:
   // /val/latest/ and /lor/latest/ read "val/latest" and "lor/latest"; el_gr.json under
   // /tft/latest/cdragon/tft/ and /lol/pbe/cdragon/tft/ read "latest/…/" and "pbe/…/"
-  const twin = (p: string) => {
-    const o = l.filter((q) => q !== p && seg(q) === seg(p));
-    if (!o.length) return "";
-    const n = p.replace(/\/$/, "").split("/").length;
-    for (let k = 2; k < n; k++)
-      if (o.every((q) => seg(q, k) !== seg(p, k))) return `${seg(p, k)}/${k > 2 ? "…/" : ""}`;
-    return `${seg(p, 2)}/`;
+  const twinLabel = (pin: string) => {
+    const sameName = pins.filter((other) => other !== pin && segment(other) === segment(pin));
+    if (!sameName.length) return "";
+    const depth = pin.replace(/\/$/, "").split("/").length;
+    for (let k = 2; k < depth; k++)
+      if (sameName.every((other) => segment(other, k) !== segment(pin, k)))
+        return `${segment(pin, k)}/${k > 2 ? "…/" : ""}`;
+    return `${segment(pin, 2)}/`;
   };
   return (
     <>
       <div class="sh">{t("pins.title")}</div>
-      {l.map((p) => {
-        const dir = p.endsWith("/");
-        const n = seg(p) || "/";
-        const up = twin(p);
-        const i = p.lastIndexOf("/") + 1;
-        const href = dir ? p : `${p.slice(0, i)}#f=${p.slice(i)}`;
+      {pins.map((pin) => {
+        const dir = pin.endsWith("/");
+        const name = segment(pin) || "/";
+        const parentHint = twinLabel(pin);
+        const nameStart = pin.lastIndexOf("/") + 1;
+        const href = dir ? pin : `${pin.slice(0, nameStart)}#f=${pin.slice(nameStart)}`;
         return (
-          <a class={p === location.pathname ? "si on" : "si"} href={href} title={decodeSafely(p)}>
+          <a
+            class={pin === location.pathname ? "si on" : "si"}
+            href={href}
+            title={decodeSafely(pin)}
+          >
             {dir ? (
               <svg class="i fo" aria-hidden="true">
                 <use href="#i-folder" />
               </svg>
             ) : (
-              <span class="i" style={mask(iconOf(n))} aria-hidden="true" />
+              <span class="i" style={mask(iconOf(name))} aria-hidden="true" />
             )}
             <span class="t">
-              {up ? <span class="fa">{up}</span> : null}
-              {n}
+              {parentHint ? <span class="fa">{parentHint}</span> : null}
+              {name}
             </span>
           </a>
         );
@@ -63,6 +73,7 @@ function Pins({ l }: { l: string[] }) {
   );
 }
 
+/** the sidebar's Pinned section, kept in step with cd.pins */
 export default function mount() {
   const side = document.getElementById("side");
   if (!side) return;
@@ -70,9 +81,9 @@ export default function mount() {
   box.id = "pins";
   side.append(box);
   const draw = () => {
-    const l = readList("cd.pins");
-    box.hidden = !l.length;
-    render(<Pins l={l} />, box);
+    const pins = readList("cd.pins");
+    box.hidden = !pins.length;
+    render(<Pins pins={pins} />, box);
   };
   draw();
   document.addEventListener("cd:pins", draw);
@@ -81,11 +92,11 @@ export default function mount() {
   });
   // a file pin to this same folder: the hash changes but the page does not reload
   box.addEventListener("click", (e) => {
-    const a = (e.target as Element).closest("a");
-    const u = a && new URL(a.href);
-    if (u && u.pathname === location.pathname && u.hash && u.hash !== location.hash) {
+    const link = (e.target as Element).closest("a");
+    const url = link && new URL(link.href);
+    if (url && url.pathname === location.pathname && url.hash && url.hash !== location.hash) {
       e.preventDefault();
-      location.hash = u.hash;
+      location.hash = url.hash;
     }
   });
 }

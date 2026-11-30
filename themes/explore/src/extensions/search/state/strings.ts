@@ -1,10 +1,13 @@
+// The palette's text: its English strings, and the helpers that translate and format numbers.
+//
+// English, inline: the build keeps palette.* out of the shared English dictionary (other languages
+// get them from the lazy dictionary, through opts.t). Same text as the "palette" block of en.json
+// (search.in, which the scope row borrows, normally comes from the shared one).
 import { useMemo } from "preact/hooks";
 import type { SearchOpts } from "./types";
 
-// English, inline: the build keeps palette.* out of the shared English dictionary (other languages
-// get them from the lazy dictionary, through o.t). Same text as the "palette" block of en.json
-// (search.in, which the scope row borrows, normally comes from the shared one).
-export const EN: Record<string, string> = {
+/** the palette's English text: used for a key the page's dictionary does not have */
+export const ENGLISH: Record<string, string> = {
   "palette.label": "Search files",
   "palette.placeholder": "Search files and folders",
   "palette.folder": "This folder",
@@ -46,14 +49,16 @@ export const EN: Record<string, string> = {
   "palette.kEsc": "Esc",
 };
 
-export type Tr = (k: string, v?: Record<string, string | number>) => string;
-export type Tn = (k: string, n: number) => string;
+/** a key's text, its {name} placeholders filled in from values */
+export type Translate = (key: string, values?: Record<string, string | number>) => string;
+/** a plural key's text for count, {n} formatted */
+export type TranslatePlural = (key: string, count: number) => string;
 
 /** the palette's text helpers for the opts' language: tr (a key, {x} filled in), tn (a plural key,
- *  {n} formatted) and pf (percent formatter) */
-export function useText(o: SearchOpts) {
-  const lang = o.lang || window.CD?.lang || document.documentElement.lang || "en";
-  const [nf, pf, pr] = useMemo(() => {
+ *  {n} formatted) and percentFormat */
+export function useText(opts: SearchOpts) {
+  const lang = opts.lang || window.CD?.lang || document.documentElement.lang || "en";
+  const [numberFormat, percentFormat, pluralRules] = useMemo(() => {
     try {
       return [
         new Intl.NumberFormat(lang),
@@ -68,16 +73,18 @@ export function useText(o: SearchOpts) {
       ];
     }
   }, [lang]);
-  const tr: Tr = (k, v) => {
-    let s = o.t(k);
-    if (!s || s === k) s = EN[k] ?? k;
-    return v ? s.replace(/\{(\w+)\}/g, (_, x) => String(v[x] ?? "")) : s;
+  const tr: Translate = (key, values) => {
+    let text = opts.t(key);
+    if (!text || text === key) text = ENGLISH[key] ?? key;
+    return values ? text.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? "")) : text;
   };
-  /** plural: k.one / k.few / … / k.other by the UI language's rules, {n} formatted in it */
-  const tn: Tn = (k, n) => {
-    const s =
-      o.t(`${k}.${pr.select(n)}`) || o.t(`${k}.other`) || EN[`${k}.${n === 1 ? "one" : "other"}`];
-    return s.replace("{n}", nf.format(n));
+  /** plural: key.one / key.few / … / key.other by the UI language's rules, {n} formatted in it */
+  const tn: TranslatePlural = (key, count) => {
+    const text =
+      opts.t(`${key}.${pluralRules.select(count)}`) ||
+      opts.t(`${key}.other`) ||
+      ENGLISH[`${key}.${count === 1 ? "one" : "other"}`];
+    return text.replace("{n}", numberFormat.format(count));
   };
-  return { tr, tn, pf };
+  return { tr, tn, percentFormat };
 }

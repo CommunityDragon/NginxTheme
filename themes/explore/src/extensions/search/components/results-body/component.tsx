@@ -3,18 +3,20 @@ import type { ComponentChildren, FunctionComponent } from "preact";
 import type { PaletteState } from "../../state/use-palette";
 import { ResultList } from "../result-list";
 
+/** ResultsBody's props */
 export interface Props {
   /** the palette's state and handlers (../../state/use-palette.ts) */
   palette: PaletteState;
 }
 
+/** the list, or the one notice that fits */
 export const ResultsBody: FunctionComponent<Props> = ({ palette }) => {
   const { tr, body } = palette;
   switch (body) {
     case "error":
       return (
         <div class="search-results__message">
-          <div>{tr(palette.errK)}</div>
+          <div>{tr(palette.errorKey)}</div>
           {palette.canRetry ? (
             <button class="search-results__button" type="button" onClick={palette.retry}>
               {tr("palette.retry")}
@@ -27,13 +29,13 @@ export const ResultsBody: FunctionComponent<Props> = ({ palette }) => {
     case "wait":
       return loading(
         palette,
-        palette.dl ? downloadLine(palette) : tr("palette.prep"),
+        palette.downloading ? downloadLine(palette) : tr("palette.prep"),
         "palette.dlFolder",
       );
     case "none":
       return (
         <div class="search-results__message">
-          <div>{tr("palette.empty", { q: palette.q.trim() })}</div>
+          <div>{tr("palette.empty", { q: palette.query.trim() })}</div>
           {palette.folderFound ? (
             [
               <div class="search-results__hint" key="fh">
@@ -78,14 +80,14 @@ if (import.meta.env.MODE === "development") ResultsBody.displayName = "ResultsBo
 
 function downloadLine(palette: PaletteState): ComponentChildren {
   // "0%" reads as stuck: the number joins once there is one to show
-  if (palette.pct < 0.01) return palette.tr("palette.dl");
-  const s = palette.tr("palette.dlPct");
-  const i = s.indexOf("{pct}");
-  if (i < 0) return s;
+  if (palette.progress < 0.01) return palette.tr("palette.dl");
+  const text = palette.tr("palette.dlPct");
+  const placeholderAt = text.indexOf("{pct}");
+  if (placeholderAt < 0) return text;
   return [
-    s.slice(0, i),
-    <span class="search-results__percent">{palette.pf.format(palette.pct)}</span>,
-    s.slice(i + 5),
+    text.slice(0, placeholderAt),
+    <span class="search-results__percent">{palette.percentFormat.format(palette.progress)}</span>,
+    text.slice(placeholderAt + 5),
   ];
 }
 

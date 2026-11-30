@@ -7,6 +7,7 @@ import type { Ctx } from "../../core/ext/api";
 import { warmSearch } from "./state/link";
 import { mountSearch } from "./state/mount";
 
+/** reads the patch's saved file list into memory and registers search.open */
 export function activate(ctx: Ctx) {
   warmSearch(ctx.route);
   ctx.commands.register("search.open", (e, from) =>
@@ -14,7 +15,7 @@ export function activate(ctx: Ctx) {
     mountSearch(null, {
       ...ctx.route,
       from,
-      kb: !(e instanceof MouseEvent) || e.detail === 0,
+      fromKeyboard: !(e instanceof MouseEvent) || e.detail === 0,
     }),
   );
 }

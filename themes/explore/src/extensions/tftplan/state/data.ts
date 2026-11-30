@@ -4,54 +4,57 @@
 import { idbGet, idbSet } from "../../../core/store";
 import { patchOrLatest } from "../../../lib/game-data";
 import { HttpError } from "../../../lib/localized";
-import type { Msg, TD } from "../../../workers/tftplan/protocol";
+import type { PlannerData, WorkerReply } from "../../../workers/tftplan/protocol";
 
-const SIX_H = 6 * 36e5;
+/** how long latest / pbe data without a Last-Modified is trusted */
+const SIX_HOURS = 6 * 36e5;
 
-/** a trimmed file as IndexedDB keeps it */
+/** a trimmed file as IndexedDB keeps it (persisted: its keys stay short) */
 export interface Cached {
   /** its Last-Modified ("" when the server sent none) */
   lm: string;
   /** when it was fetched (ms) */
   at: number;
   /** what the planner draws */
-  d: TD;
+  d: PlannerData;
 }
 
-const viaWorker = (u: string) =>
-  new Promise<Cached>((res, rej) => {
-    const w = new Worker(new URL("../../../workers/tftplan/worker.ts", import.meta.url), {
+// fetches and trims the file in a one-off worker, off the main thread
+const viaWorker = (url: string) =>
+  new Promise<Cached>((resolve, reject) => {
+    const worker = new Worker(new URL("../../../workers/tftplan/worker.ts", import.meta.url), {
       type: "module",
     });
-    w.onmessage = (e: MessageEvent<Msg>) => {
-      w.terminate();
-      const m = e.data;
-      if ("err" in m) rej(new HttpError(u, m.err));
-      else res({ lm: m.lm, at: Date.now(), d: m.d });
+    worker.onmessage = (e: MessageEvent<WorkerReply>) => {
+      worker.terminate();
+      const reply = e.data;
+      if ("errorStatus" in reply) reject(new HttpError(url, reply.errorStatus));
+      else resolve({ lm: reply.lastModified, at: Date.now(), d: reply.data });
     };
-    w.onerror = () => {
-      w.terminate();
-      rej(new HttpError(u, 0));
+    worker.onerror = () => {
+      worker.terminate();
+      reject(new HttpError(url, 0));
     };
-    w.postMessage(u);
+    worker.postMessage(url);
   });
 
 /** cache first; refresh latest / pbe when Last-Modified moved (or after 6 h without one) */
-export async function load(patch: string, u: string, show: (c: Cached) => void) {
-  const k = `tft1:${patchOrLatest(patch)}:${u.split("/").pop()}`;
-  const c = await idbGet<Cached>(k);
-  if (c?.d?.u) {
-    show(c);
+export async function loadPlannerData(patch: string, url: string, show: (cached: Cached) => void) {
+  const cacheKey = `tft1:${patchOrLatest(patch)}:${url.split("/").pop()}`;
+  const cached = await idbGet<Cached>(cacheKey);
+  if (cached?.d?.u) {
+    show(cached);
     if (/^\d/.test(patch)) return;
-    let stale = !c.lm && Date.now() - c.at > SIX_H;
-    if (c.lm)
-      stale = await fetch(u, { method: "HEAD" }).then(
-        (r) => r.ok && (r.headers.get("last-modified") || c.lm) !== c.lm,
+    let stale = !cached.lm && Date.now() - cached.at > SIX_HOURS;
+    if (cached.lm)
+      stale = await fetch(url, { method: "HEAD" }).then(
+        (response) =>
+          response.ok && (response.headers.get("last-modified") || cached.lm) !== cached.lm,
         () => false,
       );
     if (!stale) return;
   }
-  const n = await viaWorker(u);
-  idbSet(k, n);
-  show(n);
+  const fresh = await viaWorker(url);
+  idbSet(cacheKey, fresh);
+  show(fresh);
 }

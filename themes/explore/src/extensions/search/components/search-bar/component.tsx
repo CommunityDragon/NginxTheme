@@ -3,6 +3,7 @@ import type { FunctionComponent } from "preact";
 import type { PaletteState } from "../../state/use-palette";
 import { PaletteIcon } from "../palette-icon";
 
+/** SearchBar's props */
 export interface Props {
   /** the palette's state and handlers (../../state/use-palette.ts) */
   palette: PaletteState;
@@ -10,23 +11,24 @@ export interface Props {
   onClose: () => void;
 }
 
+/** the field, the phone's Cancel button and the loading bar */
 export const SearchBar: FunctionComponent<Props> = ({ palette, onClose }) => {
-  const { tr, n, cur, dl, pct } = palette;
-  const bar = dl || palette.going;
-  const ind = palette.going || (dl && pct < 0);
+  const { tr, rowCount, chosen, downloading, progress } = palette;
+  const barVisible = downloading || palette.going;
+  const indeterminate = palette.going || (downloading && progress < 0);
   return (
     <div class="search-bar">
       <PaletteIcon name="search" />
       <input
-        ref={palette.inp}
-        value={palette.q}
+        ref={palette.input}
+        value={palette.query}
         placeholder={tr("palette.placeholder")}
         aria-label={tr("palette.label")}
         role="combobox"
-        aria-expanded={n > 0}
+        aria-expanded={rowCount > 0}
         aria-autocomplete="list"
-        aria-controls={n ? "cds-list" : undefined}
-        aria-activedescendant={cur >= 0 ? `cds-o${cur}` : undefined}
+        aria-controls={rowCount ? "cds-list" : undefined}
+        aria-activedescendant={chosen >= 0 ? `cds-o${chosen}` : undefined}
         // Enter opens, Shift+Enter copies the link (the footer shows both)
         aria-keyshortcuts="Shift+Enter"
         autocomplete="off"
@@ -39,10 +41,16 @@ export const SearchBar: FunctionComponent<Props> = ({ palette, onClose }) => {
         {tr("palette.cancel")}
       </button>
       <div
-        class={`search-bar__progress${bar ? " is-visible" : ""}${ind ? " is-indeterminate" : ""}`}
+        class={`search-bar__progress${barVisible ? " is-visible" : ""}${indeterminate ? " is-indeterminate" : ""}`}
         aria-hidden="true"
       >
-        <i style={ind ? undefined : { transform: `scaleX(${dl ? Math.max(pct, 0.02) : 1})` }} />
+        <i
+          style={
+            indeterminate
+              ? undefined
+              : { transform: `scaleX(${downloading ? Math.max(progress, 0.02) : 1})` }
+          }
+        />
       </div>
     </div>
   );

@@ -1,8 +1,9 @@
 // The pool's cost filter beside the frame's tabs: All, then a tab per cost with its colour's dot.
 import type { FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
-import { COST } from "../../state/colors";
+import { COST_COLORS } from "../../state/colors";
 
+/** CostTabs's props */
 export interface Props {
   /** the chosen cost (0: All) */
   cost: number;
@@ -10,20 +11,21 @@ export interface Props {
   onChange: (cost: number) => void;
 }
 
+/** the pool's cost filter: All, then one tab per cost */
 export const CostTabs: FunctionComponent<Props> = ({ cost, onChange }) => (
   <div class="tabs" role="tablist">
-    {[0, 1, 2, 3, 4, 5].map((c) => (
+    {[0, 1, 2, 3, 4, 5].map((tabCost) => (
       <button
         type="button"
         role="tab"
-        aria-selected={cost === c}
-        class={cost === c ? "on" : ""}
-        onClick={() => onChange(c)}
+        aria-selected={cost === tabCost}
+        class={cost === tabCost ? "on" : ""}
+        onClick={() => onChange(tabCost)}
       >
-        {c ? (
+        {tabCost ? (
           <>
-            <i class="cost-dot" style={{ "--cc": COST[c] }} />
-            {c}
+            <i class="cost-dot" style={{ "--cc": COST_COLORS[tabCost] }} />
+            {tabCost}
           </>
         ) : (
           t("tftplan.all")

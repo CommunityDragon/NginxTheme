@@ -8,6 +8,7 @@ import { Results } from "../results";
 import { ScopeBar } from "../scope-bar";
 import { SearchBar } from "../search-bar";
 
+/** Palette's props */
 export interface Props {
   /** where it searches and how it talks (../../state/mount.tsx fills in the defaults) */
   options: SearchOpts;
@@ -17,6 +18,7 @@ export interface Props {
   onClose: () => void;
 }
 
+/** the search dialog: the field, the scope row, the results and the footer */
 export const Palette: FunctionComponent<Props> = ({ options, closing, onClose }) => {
   const palette = usePalette(options, onClose);
   return (
@@ -30,14 +32,14 @@ export const Palette: FunctionComponent<Props> = ({ options, closing, onClose })
         aria-modal="true"
         aria-label={palette.tr("palette.label")}
         onKeyDown={palette.onKey}
-        onMouseDown={palette.onDown}
+        onMouseDown={palette.onMouseDown}
       >
         <SearchBar palette={palette} onClose={onClose} />
         <ScopeBar palette={palette} patch={options.patch} />
         <Results palette={palette} />
         <Footer palette={palette} />
         <div class="search-visually-hidden" role="status">
-          {palette.live}
+          {palette.announcement}
         </div>
       </div>
     </div>

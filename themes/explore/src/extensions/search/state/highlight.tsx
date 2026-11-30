@@ -4,55 +4,58 @@ import type { ComponentChildren } from "preact";
 import { cutAt } from "./measure";
 import type { Span } from "./types";
 
-/** text[a, b) with the [s, e, s, e, ...] ranges (path coordinates) wrapped in <mark> */
-export function marked(text: string, a: number, b: number, r: number[]) {
-  const out: ComponentChildren[] = [];
-  const rs: [number, number][] = [];
-  for (let i = 0; i < r.length; i += 2) {
-    const s = Math.max(r[i], a);
-    const e = Math.min(r[i + 1], b);
-    if (s < e) rs.push([s, e]);
+/** text[start, end), its parts inside the [from, to, ...] ranges (path coordinates) in <mark> */
+export function marked(text: string, start: number, end: number, ranges: number[]) {
+  const parts: ComponentChildren[] = [];
+  const clipped: [number, number][] = [];
+  for (let i = 0; i < ranges.length; i += 2) {
+    const from = Math.max(ranges[i], start);
+    const to = Math.min(ranges[i + 1], end);
+    if (from < to) clipped.push([from, to]);
   }
-  rs.sort((x, y) => x[0] - y[0]);
-  let at = a;
-  for (const [s, e] of rs) {
-    if (e <= at) continue;
-    const s2 = Math.max(s, at);
-    if (s2 > at) out.push(text.slice(at, s2));
-    out.push(<mark>{text.slice(s2, e)}</mark>);
-    at = e;
+  clipped.sort((a, b) => a[0] - b[0]);
+  let position = start;
+  for (const [from, to] of clipped) {
+    if (to <= position) continue;
+    const markStart = Math.max(from, position);
+    if (markStart > position) parts.push(text.slice(position, markStart));
+    parts.push(<mark>{text.slice(markStart, to)}</mark>);
+    position = to;
   }
-  if (at < b) out.push(text.slice(at, b));
-  return out;
+  if (position < end) parts.push(text.slice(position, end));
+  return parts;
 }
 
 /** a row's file name, highlights marked */
-export const nameOf = (n: string | Span) =>
-  typeof n === "string" ? n : marked(n.text, n.a, n.b, n.r);
+export const nameOf = (name: string | Span) =>
+  typeof name === "string" ? name : marked(name.text, name.start, name.end, name.ranges);
 
 /** a row's folder line */
-export const subOf = (s: string | Span) => (typeof s === "string" ? s : trail(s));
+export const subOf = (folder: string | Span) =>
+  typeof folder === "string" ? folder : trail(folder);
 
-/** a folder path text[a, b): when it is too long the middle gives way, the last two folders stay */
-export function trail({ text, a, b, r }: Span) {
-  let k = text.lastIndexOf("/", b - 1);
-  if (k > a) k = text.lastIndexOf("/", k - 1);
-  if (k <= a) return <span class="search-result__folder-tail">{marked(text, a, b, r)}</span>;
-  const e = cutAt(text, a, k, b);
+/** a folder path text[start, end): when it is too long the middle gives way, the last two
+ *  folders stay */
+export function trail({ text, start, end, ranges }: Span) {
+  let tailStart = text.lastIndexOf("/", end - 1);
+  if (tailStart > start) tailStart = text.lastIndexOf("/", tailStart - 1);
+  if (tailStart <= start)
+    return <span class="search-result__folder-tail">{marked(text, start, end, ranges)}</span>;
+  const cutIndex = cutAt(text, start, tailStart, end);
   // not measured yet (no canvas, or the first frame): CSS cuts it, close enough
   // (the tail does not shrink there: a weighted flex-shrink still clipped both ends in Safari)
-  if (e < 0 || e >= k)
+  if (cutIndex < 0 || cutIndex >= tailStart)
     return [
-      <span class="search-result__folder-head">{marked(text, a, k, r)}</span>,
-      <span class="search-result__folder-tail">{marked(text, k, b, r)}</span>,
+      <span class="search-result__folder-head">{marked(text, start, tailStart, ranges)}</span>,
+      <span class="search-result__folder-tail">{marked(text, tailStart, end, ranges)}</span>,
     ];
   return [
     <span class="search-result__folder-head is-cut">
-      {marked(text, a, e, r)}
+      {marked(text, start, cutIndex, ranges)}
       {/* a screen reader still reads the whole path */}
-      <span class="search-visually-hidden">{text.slice(e, k)}</span>
+      <span class="search-visually-hidden">{text.slice(cutIndex, tailStart)}</span>
       <span aria-hidden="true">…</span>
     </span>,
-    <span class="search-result__folder-tail is-cut">{marked(text, k, b, r)}</span>,
+    <span class="search-result__folder-tail is-cut">{marked(text, tailStart, end, ranges)}</span>,
   ];
 }

@@ -2,112 +2,133 @@
 // links flipped, the query written into the URL
 import { bytesOf, decodeSafely, orderRows, timestamp } from "../../../lib/rows";
 
-type VL = HTMLElement & {
+/** vlist's table body, with the rows it took over as arrays */
+type VirtualBody = HTMLElement & {
   cd?: { href: string[]; name: string[]; size: string[]; date: string[] };
 };
-interface E {
+/** one row as the sort compares it */
+interface SortEntry {
   /** index in the current order */
-  i: number;
-  n: string;
-  dir: boolean;
-  s: number;
-  m: number;
+  index: number;
+  name: string;
+  isFolder: boolean;
+  /** size in bytes (-1 for a folder) */
+  size: number;
+  /** modified, ms since 1970 */
+  modified: number;
 }
 /** nginx's ?C= per column: name, size, date */
-export const KEYS = ["N", "S", "M"];
+export const COLUMN_KEYS = ["N", "S", "M"];
 
+/** sorts the listing by a column (an index in COLUMN_KEYS) as nginx would, in place */
 export function sortRows(
   list: HTMLElement,
-  c: number,
-  desc: boolean,
-  ex: Map<string, [number, number]> | null,
+  column: number,
+  descending: boolean,
+  exact: Map<string, [number, number]> | null,
 ) {
-  const d = document;
-  const q = `?C=${KEYS[c]}&O=${desc ? "D" : "A"}`;
-  const vl = list.querySelector<VL>("tbody.vl")?.cd;
-  const tb = list.querySelector<HTMLTableSectionElement>("tbody:not(.vl)");
+  const doc = document;
+  const query = `?C=${COLUMN_KEYS[column]}&O=${descending ? "D" : "A"}`;
+  const virtualRows = list.querySelector<VirtualBody>("tbody.vl")?.cd;
+  const tableBody = list.querySelector<HTMLTableSectionElement>("tbody:not(.vl)");
   // the rows as entries, in their current order (the parent row stays first and out of it)
-  const trs: HTMLTableRowElement[] = [];
-  const es: E[] = [];
-  const add = (href: string, s: string, dt: string) => {
+  const tableRows: HTMLTableRowElement[] = [];
+  const entries: SortEntry[] = [];
+  const add = (href: string, sizeText: string, dateText: string) => {
     const path = href.split("?")[0];
-    const dir = path.endsWith("/");
-    const n = decodeSafely(path).replace(/\/$/, "");
-    const x = ex?.get(n);
-    es.push({
-      i: es.length,
-      n,
-      dir,
-      s: x && x[0] >= 0 ? x[0] : dir ? -1 : bytesOf(s),
-      m: x?.[1] || timestamp(dt),
+    const isFolder = path.endsWith("/");
+    const name = decodeSafely(path).replace(/\/$/, "");
+    const exactEntry = exact?.get(name);
+    entries.push({
+      index: entries.length,
+      name,
+      isFolder,
+      size: exactEntry && exactEntry[0] >= 0 ? exactEntry[0] : isFolder ? -1 : bytesOf(sizeText),
+      modified: exactEntry?.[1] || timestamp(dateText),
     });
   };
-  if (vl) for (let i = 0; i < vl.href.length; i++) add(vl.href[i], vl.size[i], vl.date[i]);
-  else if (tb)
-    for (const r of tb.rows) {
-      const h = r.cells[0]?.firstElementChild?.getAttribute("href");
-      if (!h || h.split("?")[0] === "../") continue;
-      const [, sc, dc] = r.cells;
-      trs.push(r);
-      add(h, sc?.dataset.s || sc?.textContent || "", dc?.dataset.d || dc?.textContent || "");
+  if (virtualRows)
+    for (let i = 0; i < virtualRows.href.length; i++)
+      add(virtualRows.href[i], virtualRows.size[i], virtualRows.date[i]);
+  else if (tableBody)
+    for (const tableRow of tableBody.rows) {
+      const linkHref = tableRow.cells[0]?.firstElementChild?.getAttribute("href");
+      if (!linkHref || linkHref.split("?")[0] === "../") continue;
+      const [, sizeCell, dateCell] = tableRow.cells;
+      tableRows.push(tableRow);
+      add(
+        linkHref,
+        sizeCell?.dataset.s || sizeCell?.textContent || "",
+        dateCell?.dataset.d || dateCell?.textContent || "",
+      );
     }
-  const by = (x: E, y: E) => (x.n < y.n ? -1 : x.n > y.n ? 1 : 0);
-  const key =
-    c === 1
-      ? (x: E, y: E) => (x.dir ? 0 : x.s - y.s)
-      : c === 2
-        ? (x: E, y: E) => x.m - y.m
+  const byName = (a: SortEntry, b: SortEntry) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+  const byColumn =
+    column === 1
+      ? (a: SortEntry, b: SortEntry) => (a.isFolder ? 0 : a.size - b.size)
+      : column === 2
+        ? (a: SortEntry, b: SortEntry) => a.modified - b.modified
         : () => 0;
-  const sgn = desc ? -1 : 1;
-  es.sort((x, y) => (x.dir !== y.dir ? (x.dir ? -1 : 1) : sgn * (key(x, y) || by(x, y))));
-  const perm = es.map((x) => x.i);
+  const direction = descending ? -1 : 1;
+  entries.sort((a, b) =>
+    a.isFolder !== b.isFolder
+      ? a.isFolder
+        ? -1
+        : 1
+      : direction * (byColumn(a, b) || byName(a, b)),
+  );
+  const newOrder = entries.map((entry) => entry.index);
 
   // folders carry the order into their links, as nginx writes them ("x/?C=S&O=A")
-  const fold = (h: string) => {
-    const path = h.split("?")[0];
-    return path.endsWith("/") ? path + q : h;
+  const carryOrder = (href: string) => {
+    const path = href.split("?")[0];
+    return path.endsWith("/") ? path + query : href;
   };
-  if (vl) {
-    for (const k of ["href", "name", "size", "date"] as const) {
-      const o = vl[k].slice();
-      for (let j = 0; j < perm.length; j++) vl[k][j] = o[perm[j]];
+  if (virtualRows) {
+    for (const field of ["href", "name", "size", "date"] as const) {
+      const previous = virtualRows[field].slice();
+      for (let j = 0; j < newOrder.length; j++) virtualRows[field][j] = previous[newOrder[j]];
     }
-    for (let j = 0; j < vl.href.length; j++) vl.href[j] = fold(vl.href[j]);
-  } else if (tb) {
-    const f = d.createDocumentFragment();
-    for (const j of perm) {
-      const r = trs[j];
-      const l = r.cells[0]?.firstElementChild;
-      const h = l?.getAttribute("href");
-      if (l && h) l.setAttribute("href", fold(h));
-      f.append(r);
+    for (let j = 0; j < virtualRows.href.length; j++)
+      virtualRows.href[j] = carryOrder(virtualRows.href[j]);
+  } else if (tableBody) {
+    const fragment = doc.createDocumentFragment();
+    for (const j of newOrder) {
+      const tableRow = tableRows[j];
+      const link = tableRow.cells[0]?.firstElementChild;
+      const linkHref = link?.getAttribute("href");
+      if (link && linkHref) link.setAttribute("href", carryOrder(linkHref));
+      fragment.append(tableRow);
     }
-    tb.append(f);
-    const up = tb.querySelector("tr.up a");
-    if (up) up.setAttribute("href", `../${q}`);
+    tableBody.append(fragment);
+    const parentLink = tableBody.querySelector("tr.up a");
+    if (parentLink) parentLink.setAttribute("href", `../${query}`);
   }
   // the shared row model (details, grid) in the same order, with the same links
-  orderRows(perm, fold);
+  orderRows(newOrder, carryOrder);
 
-  // heads: the active one marked; its label and arrow both flip the order, the others sort ascending
-  // on the label and descending on the arrow (nginx's own links)
-  list.querySelectorAll<HTMLElement>("thead th").forEach((th, i) => {
-    const [la, ar] = th.querySelectorAll("a");
-    if (!ar) return;
-    const on = i === c;
-    const k = KEYS[i];
-    la.setAttribute("href", `?C=${k}&O=${on && !desc ? "D" : "A"}`);
-    ar.setAttribute("href", `?C=${k}&O=${on && !desc ? "D" : on ? "A" : "D"}`);
-    th.className = on ? (desc ? "on dsc" : "on") : "";
-    if (on) th.ariaSort = desc ? "descending" : "ascending";
-    else th.removeAttribute("aria-sort");
+  // heads: the active one marked; its label and arrow both flip the order, the others sort
+  // ascending on the label and descending on the arrow (nginx's own links)
+  list.querySelectorAll<HTMLElement>("thead th").forEach((headCell, i) => {
+    const [labelLink, arrowLink] = headCell.querySelectorAll("a");
+    if (!arrowLink) return;
+    const active = i === column;
+    const columnKey = COLUMN_KEYS[i];
+    labelLink.setAttribute("href", `?C=${columnKey}&O=${active && !descending ? "D" : "A"}`);
+    arrowLink.setAttribute(
+      "href",
+      `?C=${columnKey}&O=${active && !descending ? "D" : active ? "A" : "D"}`,
+    );
+    headCell.className = active ? (descending ? "on dsc" : "on") : "";
+    if (active) headCell.ariaSort = descending ? "descending" : "ascending";
+    else headCell.removeAttribute("aria-sort");
   });
 
-  const u = new URL(location.href);
-  u.searchParams.set("C", KEYS[c]);
-  u.searchParams.set("O", desc ? "D" : "A");
-  if (u.hash === "#list") u.hash = "";
-  history.replaceState(history.state, "", u);
+  const url = new URL(location.href);
+  url.searchParams.set("C", COLUMN_KEYS[column]);
+  url.searchParams.set("O", descending ? "D" : "A");
+  if (url.hash === "#list") url.hash = "";
+  history.replaceState(history.state, "", url);
   // vlist and the grid repaint from the reordered rows
-  d.dispatchEvent(new CustomEvent("cd:sort"));
+  doc.dispatchEvent(new CustomEvent("cd:sort"));
 }

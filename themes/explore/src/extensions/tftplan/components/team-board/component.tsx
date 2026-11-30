@@ -1,26 +1,28 @@
-// The board: MAX slots, the team's units in order and the rest empty.
+// The board: TEAM_SIZE slots, the team's units in order and the rest empty.
 import type { FunctionComponent } from "preact";
 import type { Unit } from "../../../../workers/tftplan/protocol";
-import { MAX } from "../../state/team";
+import { TEAM_SIZE } from "../../state/team";
 import { UnitTile } from "../unit-tile";
 
+/** TeamBoard's props */
 export interface Props {
   /** the page's patch ("" outside one) */
   patch: string;
   /** the team's unit keys, in order */
   team: string[];
   /** every unit by key */
-  by: Map<string, Unit>;
+  unitsByKey: Map<string, Unit>;
   /** takes a unit (by key) off the team */
   onToggle: (key: string) => void;
 }
 
-export const TeamBoard: FunctionComponent<Props> = ({ patch, team, by, onToggle }) => (
+/** the board's TEAM_SIZE slots */
+export const TeamBoard: FunctionComponent<Props> = ({ patch, team, unitsByKey: by, onToggle }) => (
   <div class="team-board">
-    {Array.from({ length: MAX }, (_, i) => {
-      const u = by.get(team[i]);
-      return u ? (
-        <UnitTile patch={patch} unit={u} slot onToggle={onToggle} />
+    {Array.from({ length: TEAM_SIZE }, (_, i) => {
+      const unit = by.get(team[i]);
+      return unit ? (
+        <UnitTile patch={patch} unit={unit} slot onToggle={onToggle} />
       ) : (
         <span class="team-board__empty-slot" />
       );

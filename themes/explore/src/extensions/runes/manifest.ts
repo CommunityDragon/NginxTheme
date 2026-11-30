@@ -1,6 +1,7 @@
+// The Runes extension's manifest: when its code loads.
 import type { Manifest } from "../../core/ext/api";
 
-// ?view=runes
+/** ?view=runes */
 export default {
   name: "Runes",
   description: "Runes and their trees, from the game data.",

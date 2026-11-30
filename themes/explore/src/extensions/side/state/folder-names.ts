@@ -1,25 +1,26 @@
-// What the Recent list calls a folder: its last segment, and what tells two of one name apart
+// What the Recent list calls a folder: its last segment, and what tells two of one name apart.
 
-/** the last segment, or with i=2 the one above it */
-export const segment = (p: string, i = 1) => {
-  const a = p.replace(/\/$/, "").split("/");
-  const s = a[a.length - i] || "";
+/** the path's last segment, or with fromEnd = 2 the one above it, and so on */
+export const segment = (path: string, fromEnd = 1) => {
+  const parts = path.replace(/\/$/, "").split("/");
+  const part = parts[parts.length - fromEnd] || "";
   try {
-    return decodeURIComponent(s);
+    return decodeURIComponent(part);
   } catch {
-    return s;
+    return part;
   }
 };
 
-// two folders of one name are told apart by the nearest folder above that differs, dimmed:
-// /lor/latest/ and /2xko/latest/ read "lor/latest" and "2xko/latest"; when the parents match too,
-// the first folder up that differs leads: "pbe/…/global" beside "latest/…/global"
-export const twin = (p: string, list: string[]) => {
-  const o = list.filter((q) => q !== p && segment(q) === segment(p));
-  if (!o.length) return "";
-  const n = p.replace(/\/$/, "").split("/").length;
-  for (let k = 2; k < n; k++)
-    if (o.every((q) => segment(q, k) !== segment(p, k)))
-      return `${segment(p, k)}/${k > 2 ? "…/" : ""}`;
-  return `${segment(p, 2)}/`;
+/** what tells two folders of one name apart ("" when the name is unique in the list): the
+ *  nearest folder above that differs, dimmed. /lor/latest/ and /2xko/latest/ read "lor/latest" and
+ *  "2xko/latest"; when the parents match too, the first folder up that differs leads:
+ *  "pbe/…/global" beside "latest/…/global" */
+export const twin = (path: string, list: string[]) => {
+  const sameName = list.filter((other) => other !== path && segment(other) === segment(path));
+  if (!sameName.length) return "";
+  const depth = path.replace(/\/$/, "").split("/").length;
+  for (let k = 2; k < depth; k++)
+    if (sameName.every((other) => segment(other, k) !== segment(path, k)))
+      return `${segment(path, k)}/${k > 2 ? "…/" : ""}`;
+  return `${segment(path, 2)}/`;
 };
