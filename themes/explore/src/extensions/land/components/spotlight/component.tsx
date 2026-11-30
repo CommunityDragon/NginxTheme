@@ -24,11 +24,11 @@ export const Spotlight: FunctionComponent<Props> = ({ item, lang, wait }) => {
   const stats = pending ? ghostExport(item.game) : item.stats;
   const ghostly = (text: string) => (pending ? <GhostText>{text}</GhostText> : text);
   return (
-    <a class="sp" href={item.href} style={gameColor(item.game)} data-g={item.game}>
+    <a class="spotlight" href={item.href} style={gameColor(item.game)} data-g={item.game}>
       {art && <img class="art" src={art} alt="" />}
       <div>
         {/* one line: the game's name (also in the heading) gives way first, with an ellipsis */}
-        <div class="k">
+        <div class="spotlight__label">
           <i />
           <span>{t("land.spLatest")}&nbsp;·&nbsp;</span>
           <span class="spotlight__game">{gameName(item.game)}</span>
@@ -69,7 +69,7 @@ export const Spotlight: FunctionComponent<Props> = ({ item, lang, wait }) => {
           )
         )}
       </div>
-      <span class="go">{t("land.spOpen")} →</span>
+      <span class="spotlight__open">{t("land.spOpen")} →</span>
     </a>
   );
 };

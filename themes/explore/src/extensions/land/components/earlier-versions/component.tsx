@@ -26,7 +26,7 @@ export const EarlierVersions: FunctionComponent<Props> = ({ game, majors }) => (
                   ? `${folders[folders.length - 1][0]} – ${folders[0][0]}`
                   : folders[0][0]}
               </span>
-              <span class="nn">{tn("land.patches", folders.length)}</span>
+              <span class="timeline__count">{tn("land.patches", folders.length)}</span>
               <SpriteIcon name="down" class="i timeline__chevron" />
             </summary>
             <div class="timeline__patches">

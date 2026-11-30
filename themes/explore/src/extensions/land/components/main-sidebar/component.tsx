@@ -35,7 +35,7 @@ export const MainSidebar: FunctionComponent<Props> = ({ digest, CD }) => {
       )}
       {(branch || !digest) && (
         <code
-          class={branch ? "channel-card__branch in" : "channel-card__branch"}
+          class={branch ? "channel-card__branch fades-in" : "channel-card__branch"}
           key={branch ? "v" : "s"}
         >
           {branch || <PlaceholderBar />}

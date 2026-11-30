@@ -20,7 +20,7 @@ export interface Props {
 export const Landing: FunctionComponent<Props> = ({ digest, CD, wait, fadeIn }) => {
   if (CD.pageType === "home") return <Home digest={digest} CD={CD} wait={wait} fadeIn={fadeIn} />;
   return (
-    <div class={fadeIn ? "homegrid root is-fading-in" : "homegrid root"}>
+    <div class={fadeIn ? "homegrid homegrid--root is-fading-in" : "homegrid homegrid--root"}>
       <PatchPicker digest={digest} CD={CD} />
       <MainSidebar digest={digest} CD={CD} />
     </div>

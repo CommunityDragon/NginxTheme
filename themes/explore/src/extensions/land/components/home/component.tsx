@@ -23,9 +23,9 @@ export interface Props {
 export const Home: FunctionComponent<Props> = ({ digest, CD, wait, fadeIn }) => {
   const lang = CD.lang;
   return (
-    <section class={fadeIn ? "ru is-fading-in" : "ru"} aria-busy={!digest || !!wait}>
+    <section class={fadeIn ? "home-feed is-fading-in" : "home-feed"} aria-busy={!digest || !!wait}>
       <div>
-        <div class="hd">
+        <div class="home-feed__header">
           <h2>{t("land.recent")}</h2>
           <p class="lead">{t("land.recentLead")}</p>
         </div>
@@ -36,7 +36,7 @@ export const Home: FunctionComponent<Props> = ({ digest, CD, wait, fadeIn }) => 
         )}
       </div>
       <aside>
-        <div class="hd">
+        <div class="home-feed__header">
           <h2>{t("land.next")}</h2>
           <p class="lead">{t("land.nextLead")}</p>
         </div>

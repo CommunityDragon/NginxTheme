@@ -36,7 +36,7 @@ export const OwnFile: FunctionComponent<Props> = ({ path, game }) => {
         <span class="own__path">{folder || (segments.length > 1 ? pathGame : "")}</span>
       </span>
       {versionLabel && (
-        <span class={channel === "latest" ? "own__version lt" : "own__version"}>
+        <span class={channel === "latest" ? "own__version own__version--latest" : "own__version"}>
           {versionLabel}
         </span>
       )}

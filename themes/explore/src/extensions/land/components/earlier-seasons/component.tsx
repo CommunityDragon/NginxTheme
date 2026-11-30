@@ -21,11 +21,11 @@ export const EarlierSeasons: FunctionComponent<Props> = ({ seasons, CD }) => (
           <details>
             <summary>
               <b>{season + 2010}</b>
-              <span class="sn">{CD.format(t("land.season"), { n: season })}</span>
+              <span class="timeline__season">{CD.format(t("land.season"), { n: season })}</span>
               <span class="timeline__range num">
                 {folders[folders.length - 1][0]} – {folders[0][0]}
               </span>
-              <span class="nn">{tn("land.patches", folders.length)}</span>
+              <span class="timeline__count">{tn("land.patches", folders.length)}</span>
               <SpriteIcon name="down" class="i timeline__chevron" />
             </summary>
             <div class="timeline__patches">

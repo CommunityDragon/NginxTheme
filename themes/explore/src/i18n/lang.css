@@ -23,11 +23,11 @@
   .homegrid h2,
   .pick h3,
   .tile b,
-  .ru h2,
-  .ru .sp .k,
-  .ru .sp h3,
-  .ru .fi.day,
-  .ru .fb b,
+  .home-feed h2,
+  .home-feed .spotlight .spotlight__label,
+  .home-feed .spotlight h3,
+  .home-feed .update-feed__item.update-feed__item--day,
+  .home-feed .update-feed__body b,
   .np .pt b,
   .np .cd small.lt,
   .doc h1,
@@ -75,16 +75,28 @@ body:lang(th) {
 
 /* stacked marks above and below (Thai, Vietnamese) need room in the tight display headings */
 :lang(th)
-  :is(.brand .brand__title, .hero.home .brand .brand__title, .doc h1, .ru .sp h3, .champ .nm) {
+  :is(
+    .brand .brand__title,
+    .hero.home .brand .brand__title,
+    .doc h1,
+    .home-feed .spotlight h3,
+    .champ .nm
+  ) {
   line-height: 1.35;
 }
 :lang(vi)
-  :is(.brand .brand__title, .hero.home .brand .brand__title, .doc h1, .ru .sp h3, .champ .nm) {
+  :is(
+    .brand .brand__title,
+    .hero.home .brand .brand__title,
+    .doc h1,
+    .home-feed .spotlight h3,
+    .champ .nm
+  ) {
   line-height: 1.2;
 }
 
 /* Cyrillic and Greek are wider and set tighter already: half the display tracking */
-:is(:lang(ru), :lang(el)) :is(.brand .brand__title, .doc h1, .ru .sp h3) {
+:is(:lang(ru), :lang(el)) :is(.brand .brand__title, .doc h1, .home-feed .spotlight h3) {
   letter-spacing: -0.02em;
 }
 :is(:lang(ru), :lang(el)) .hero.home .brand .brand__title {

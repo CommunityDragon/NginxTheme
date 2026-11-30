@@ -30,7 +30,7 @@ export const PatchPicker: FunctionComponent<Props> = ({ digest, CD }) => {
   return (
     <section class="homegrid__main pick" aria-labelledby="pk">
       <header>
-        <h2 id="pk" class="in">
+        <h2 id="pk" class="fades-in">
           {season + 2010}
           <small>{CD.format(t("land.season"), { n: season })}</small>
         </h2>

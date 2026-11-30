@@ -34,17 +34,17 @@ export const UpdateFeedItem: FunctionComponent<Props> = ({ item, lang, wait }) =
   const ghost = wait && item.isLive ? ghostExport(item.game) : undefined;
   const src = gameBadge(item.game);
   return (
-    <a class="fi" href={item.href} style={gameColor(item.game)} data-g={item.game}>
+    <a class="update-feed__item" href={item.href} style={gameColor(item.game)} data-g={item.game}>
       <time dateTime={new Date(item.time).toISOString()}>
         {capitalize(ago(item.time, lang))}
         <small>
           <span>{date(item.time, lang, WEEKDAY_DATE)}</span>
-          <span class="cs">, </span>
+          <span class="update-feed__comma">, </span>
           <span>{clock(item.time, lang)}</span>
         </small>
       </time>
       <i class="timeline__node" />
-      <span class="fb">
+      <span class="update-feed__body">
         <b>
           {item.title}
           {Date.now() - item.time < DAY_MS && <em>{t("land.fNew")}</em>}

@@ -1,5 +1,5 @@
 // The updater's last check: its sentence at once (so it wraps as it will), the time in it a bar
-// until the digest is in, then that time fading in (.in)
+// until the digest is in, then that time fading in (.fades-in)
 import type { FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
 import { when } from "../../state/format";
@@ -21,7 +21,7 @@ export const LastCheck: FunctionComponent<Props> = ({ checkedAt, CD }) => {
   return (
     <p class="last-check">
       {before}
-      {checkedAt ? <span class="in">{when(checkedAt, CD.lang)}</span> : <PlaceholderBar />}
+      {checkedAt ? <span class="fades-in">{when(checkedAt, CD.lang)}</span> : <PlaceholderBar />}
       {after}
     </p>
   );
