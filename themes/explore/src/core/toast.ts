@@ -4,10 +4,10 @@ import { $ } from "./dom";
 let hideTimer: ReturnType<typeof setTimeout> | number = 0;
 /** shows the message for `ms`, replacing any still showing */
 export const toast = (message: string, ms = 1800) => {
-  const el = $("toast");
-  if (!el) return;
-  el.textContent = message;
-  el.classList.add("on");
+  const element = $("toast");
+  if (!element) return;
+  element.textContent = message;
+  element.classList.add("on");
   clearTimeout(hideTimer);
-  hideTimer = setTimeout(() => el.classList.remove("on"), ms);
+  hideTimer = setTimeout(() => element.classList.remove("on"), ms);
 };

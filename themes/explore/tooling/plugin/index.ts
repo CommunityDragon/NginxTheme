@@ -15,7 +15,7 @@ import { gameList } from "../extensions/games";
 import { readManifests } from "../extensions/manifests";
 import { emitImages } from "./assets";
 import { bootFiles, buildBoot } from "./boot";
-import { SRC, type State, watchGames, watchManifests } from "./common";
+import { SOURCE_DIR, type State, watchGames, watchManifests } from "./common";
 import { cssPlugin } from "./css";
 import { emitDictionaries, LANG_CSS } from "./i18n";
 import { emitPages, pageSources } from "./pages";
@@ -34,8 +34,8 @@ export default function theme(): Plugin[] {
       state.watch = env.mode === "development";
     },
     async buildStart() {
-      state.manifests = await readManifests(SRC);
-      state.games = gameList(SRC, state.manifests);
+      state.manifests = await readManifests(SOURCE_DIR);
+      state.games = gameList(SOURCE_DIR, state.manifests);
       watchManifests(this, state);
     },
     resolveId: (id) => (VIRTUAL.has(id) ? `\0${id}` : null),
@@ -61,8 +61,8 @@ export default function theme(): Plugin[] {
     },
     async generateBundle(_options, bundle) {
       const sources = [...pageSources(), ...bootFiles()];
-      this.addWatchFile(join(SRC, "pages"));
-      for (const file of sources) this.addWatchFile(join(SRC, file));
+      this.addWatchFile(join(SOURCE_DIR, "pages"));
+      for (const file of sources) this.addWatchFile(join(SOURCE_DIR, file));
       this.addWatchFile(LANG_CSS);
       watchGames(this, state);
 

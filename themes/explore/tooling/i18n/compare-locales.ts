@@ -39,8 +39,8 @@ export const flatten = (
 };
 const placeholders = (text: string) =>
   [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
-const same = (a: string[], b: string[]) =>
-  a.length === b.length && a.every((item, i) => item === b[i]);
+const same = (first: string[], second: string[]) =>
+  first.length === second.length && first.every((item, i) => item === second[i]);
 const pluralCategories = (tag: string): string[] => {
   try {
     return new Intl.PluralRules(tag).resolvedOptions().pluralCategories;

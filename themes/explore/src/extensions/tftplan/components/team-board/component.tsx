@@ -17,10 +17,10 @@ export interface Props {
 }
 
 /** the board's TEAM_SIZE slots */
-export const TeamBoard: FunctionComponent<Props> = ({ patch, team, unitsByKey: by, onToggle }) => (
+export const TeamBoard: FunctionComponent<Props> = ({ patch, team, unitsByKey, onToggle }) => (
   <div class="team-board">
     {Array.from({ length: TEAM_SIZE }, (_, i) => {
-      const unit = by.get(team[i]);
+      const unit = unitsByKey.get(team[i]);
       return unit ? (
         <UnitTile patch={patch} unit={unit} slot onToggle={onToggle} />
       ) : (

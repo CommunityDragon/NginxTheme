@@ -16,7 +16,7 @@ import {
 /** the ctx for extension `id`; `el` is what activated it, for a trigger */
 export function makeContext(
   id: string,
-  el: Element | undefined,
+  element: Element | undefined,
   abortController: AbortController,
 ): Ctx {
   const { CD } = coreHost;
@@ -51,7 +51,7 @@ export function makeContext(
     id,
     CD,
     route: coreHost.route,
-    el,
+    el: element,
     toast: coreHost.toast,
     t: (key, english, values) => {
       const text = CD.t(key, english);

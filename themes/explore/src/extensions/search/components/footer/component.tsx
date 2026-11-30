@@ -10,19 +10,19 @@ export interface Props {
 
 /** the key hints and the result count */
 export const Footer: FunctionComponent<Props> = ({ palette }) => {
-  const { tr, rowCount, prefix } = palette;
+  const { tr: translate, rowCount, prefix } = palette;
   // keys with nothing to act on (no rows; no link to copy) fade out where they stand: nothing moves
   const hint = (key: string, label: string, unavailable = false) => (
     <span class={unavailable ? "search-footer__key is-unavailable" : "search-footer__key"}>
       <kbd>{key}</kbd>
-      {tr(label)}
+      {translate(label)}
     </span>
   );
   return (
     <div class="search-footer">
       <div class="search-footer__keys">
-        {hint(tr("palette.kEsc"), "palette.kClose")}
-        {prefix ? hint(tr("palette.kTab"), "palette.kScope") : null}
+        {hint(translate("palette.kEsc"), "palette.kClose")}
+        {prefix ? hint(translate("palette.kTab"), "palette.kScope") : null}
         {hint("↑↓", "palette.kMove", !rowCount)}
         {hint("↵", "palette.kOpen", !rowCount)}
         {hint("⇧↵", "palette.kCopy", !palette.anyUrl)}

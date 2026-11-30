@@ -22,9 +22,9 @@ export function panelInput({ popup, panel, menuButton, phone, toggle }: InputDep
 
   // the next (or previous) trigger in the bar, its panel open if one is: Left/Right on a trigger,
   // or past a panel's edge column
-  const step = (trigger: HTMLElement, by: number) => {
+  const step = (trigger: HTMLElement, step: number) => {
     const visible = triggers.filter((candidate) => candidate.offsetParent);
-    const next = visible[(visible.indexOf(trigger) + by + visible.length) % visible.length];
+    const next = visible[(visible.indexOf(trigger) + step + visible.length) % visible.length];
     if (!next) return;
     next.focus();
     if (panel.current >= 0) panel.show(triggers.indexOf(next));
@@ -88,10 +88,10 @@ export function panelInput({ popup, panel, menuButton, phone, toggle }: InputDep
     } else if ((key === "ArrowRight" || key === "ArrowLeft") && focused >= 0) {
       e.preventDefault();
       const column = focused % columns;
-      const by = key === "ArrowRight" ? 1 : -1;
-      if (column + by < 0 || column + by >= columns || !links[focused + by])
-        step(triggers[current], by);
-      else links[focused + by].focus();
+      const direction = key === "ArrowRight" ? 1 : -1;
+      if (column + direction < 0 || column + direction >= columns || !links[focused + direction])
+        step(triggers[current], direction);
+      else links[focused + direction].focus();
     } else if (key === "Tab") {
       // the panel lives at the end of <body>: keep Tab order as if it sat after its trigger
       if (e.shiftKey && focused <= 0) {

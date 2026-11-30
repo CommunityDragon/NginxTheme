@@ -6,11 +6,11 @@ import { transformWithEsbuild } from "vite";
 import { GAMES } from "../../../../shared/tooling/games.ts";
 import { type BuildGame, expand, withGames } from "../extensions/games";
 import { extensionsDir } from "../extensions/manifests";
-import { BASE, type Dict, hash6, type Json, noExport, readSrc, SRC } from "./common";
+import { BASE, type Dict, hash6, type Json, noExport, readSrc, SOURCE_DIR } from "./common";
 
-const LOCALES = join(SRC, "i18n/locales");
+const LOCALES = join(SOURCE_DIR, "i18n/locales");
 /** per-language typography: each dictionary script carries its language's rules */
-export const LANG_CSS = join(SRC, "i18n/lang.css");
+export const LANG_CSS = join(SOURCE_DIR, "i18n/lang.css");
 
 /** namespaces the game-data view extensions load themselves (core/view-words.ts words(), through a
  *  `<locale>.json?words` import that loadVirtual() (virtual.ts) trims to them), so they stay out of
@@ -125,7 +125,7 @@ export async function emitDictionaries(ctx: Emit, games: BuildGame[], pageFiles:
   // stays small as extensions add strings. Keys the shell or boot script reference (data-i,
   // data-ia, "key") stay blocking, except SHELL_LAZY, and so do the CORE_EXTENSION_KEY ones.
   const lazyNamespaces = new Set([
-    ...readdirSync(extensionsDir(SRC)),
+    ...readdirSync(extensionsDir(SOURCE_DIR)),
     ...readdirSync(GAMES),
     ...LAZY_CODE_NAMESPACES,
   ]);

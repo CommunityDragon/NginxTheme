@@ -14,8 +14,8 @@ export const loadLazyDictionary = (CD: CDGlobal) => {
       .then((chunk: { default: Record<string, string> }) => {
         Object.assign(CD.dictionary as object, chunk.default);
         for (const id of ["ppop", "lpop"]) {
-          const el = doc.getElementById(id);
-          if (el) CD.translateTree?.(el);
+          const element = doc.getElementById(id);
+          if (element) CD.translateTree?.(element);
         }
       })
       .catch(() => {})

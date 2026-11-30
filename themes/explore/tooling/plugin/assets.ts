@@ -3,9 +3,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import type { BuildGame } from "../extensions/games";
-import { BASE, hash6, SRC } from "./common";
+import { BASE, hash6, SOURCE_DIR } from "./common";
 
-const IMAGE_FOLDERS = [join(SRC, "assets/img"), join(SRC, "../../../shared/brand")];
+const IMAGE_FOLDERS = [join(SOURCE_DIR, "assets/img"), join(SOURCE_DIR, "../../../shared/brand")];
 
 /** a game's art, badge and tile are art-<id>, badge-<id>, tile-<id> */
 export function emitImages(

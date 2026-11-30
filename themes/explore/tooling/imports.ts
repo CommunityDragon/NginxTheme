@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SRC = fileURLToPath(new URL("../src/", import.meta.url));
+const SOURCE_DIR = fileURLToPath(new URL("../src/", import.meta.url));
 /** an import, export ... from, import() or new URL(..., import.meta.url) and its specifier */
 const IMPORT =
   /(?:^|[\s;])(import|export)\s+(type\s+)?(?:[\w*{}\s,$]+?\s+from\s+)?["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)|new URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url/g;
@@ -66,7 +66,7 @@ function* files(dir: string): Generator<string> {
 
 function edges(file: string): Edge[] {
   const code = readFileSync(file, "utf8");
-  const from = relative(SRC, file);
+  const from = relative(SOURCE_DIR, file);
   const out: Edge[] = [];
   for (const match of code.matchAll(IMPORT)) {
     const specifier = (match[3] ?? match[4] ?? match[5]).replace(/\?.*$/, "");
@@ -75,7 +75,7 @@ function edges(file: string): Edge[] {
     const isPackage = !specifier.startsWith(".");
     const to = isPackage
       ? specifier
-      : relative(SRC, resolve(dirname(file), specifier)).replace(/\.(tsx?|css)$/, "");
+      : relative(SOURCE_DIR, resolve(dirname(file), specifier)).replace(/\.(tsx?|css)$/, "");
     out.push({ from, line, to, isPackage, isTypeOnly: !!match[2] });
   }
   return out;
@@ -84,16 +84,16 @@ function edges(file: string): Edge[] {
 /** an index.ts(x) is an extension's entry or a component folder's exports, nothing else */
 function indexProblem(file: string): string | undefined {
   if (!/^index\.tsx?$/.test(basename(file))) return;
-  const parts = relative(SRC, file).split(sep);
+  const parts = relative(SOURCE_DIR, file).split(sep);
   if (parts[0] === "extensions" && parts.length === 3) return;
   if (existsSync(join(dirname(file), "component.tsx"))) return;
   return "an index.ts is an extension's entry or a component folder's; no namespace re-exports";
 }
 
 const problems: string[] = [];
-for (const file of files(SRC)) {
+for (const file of files(SOURCE_DIR)) {
   const index = indexProblem(file);
-  if (index) problems.push(`src/${relative(SRC, file)}: ${index}`);
+  if (index) problems.push(`src/${relative(SOURCE_DIR, file)}: ${index}`);
   for (const edge of edges(file)) {
     // outside src/ (the repository's shared/): not ours to layer
     if (!edge.isPackage && edge.to.startsWith("..")) continue;

@@ -17,7 +17,7 @@ import { useResults } from "./use-results";
 
 /** the palette's state and handlers for opts; onClose closes it */
 export function usePalette(opts: SearchOpts, onClose: () => void) {
-  const { tr, tn, percentFormat } = useText(opts);
+  const { tr: translate, tn, percentFormat } = useText(opts);
 
   const prefix = normalizePrefix(opts.patch, opts.prefix);
   const [query, setQuery] = useState(session.query);
@@ -143,13 +143,13 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
   };
   const { countText, announcement } = status(
     { ...facts, near, searchedText, query, copied },
-    tr,
+    translate,
     tn,
   );
   const progress = downloading && loadStatus && loadStatus.progress >= 0 ? loadStatus.progress : -1;
 
   return {
-    tr,
+    tr: translate,
     percentFormat,
     root,
     input,

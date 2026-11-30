@@ -11,15 +11,15 @@ export interface Props {
 
 /** the list, or the one notice that fits */
 export const ResultsBody: FunctionComponent<Props> = ({ palette }) => {
-  const { tr, body } = palette;
+  const { tr: translate, body } = palette;
   switch (body) {
     case "error":
       return (
         <div class="search-results__message">
-          <div>{tr(palette.errorKey)}</div>
+          <div>{translate(palette.errorKey)}</div>
           {palette.canRetry ? (
             <button class="search-results__button" type="button" onClick={palette.retry}>
-              {tr("palette.retry")}
+              {translate("palette.retry")}
             </button>
           ) : null}
         </div>
@@ -29,17 +29,17 @@ export const ResultsBody: FunctionComponent<Props> = ({ palette }) => {
     case "wait":
       return loading(
         palette,
-        palette.downloading ? downloadLine(palette) : tr("palette.prep"),
+        palette.downloading ? downloadLine(palette) : translate("palette.prep"),
         "palette.dlFolder",
       );
     case "none":
       return (
         <div class="search-results__message">
-          <div>{tr("palette.empty", { q: palette.query.trim() })}</div>
+          <div>{translate("palette.empty", { q: palette.query.trim() })}</div>
           {palette.folderFound ? (
             [
               <div class="search-results__hint" key="fh">
-                {tr("palette.folderHint")}
+                {translate("palette.folderHint")}
               </div>,
               <button
                 class="search-results__button"
@@ -47,11 +47,11 @@ export const ResultsBody: FunctionComponent<Props> = ({ palette }) => {
                 key="fb"
                 onClick={() => palette.pickScope("all")}
               >
-                {tr("palette.patch")}
+                {translate("palette.patch")}
               </button>,
             ]
           ) : (
-            <div class="search-results__hint">{tr("palette.emptyHint")}</div>
+            <div class="search-results__hint">{translate("palette.emptyHint")}</div>
           )}
         </div>
       );
@@ -64,11 +64,11 @@ export const ResultsBody: FunctionComponent<Props> = ({ palette }) => {
     case "hint":
       return (
         <div class="search-results__message">
-          <div class="search-results__hint">{tr("palette.emptyHint")}</div>
+          <div class="search-results__hint">{translate("palette.emptyHint")}</div>
         </div>
       );
     case "prep":
-      return loading(palette, tr("palette.prep"));
+      return loading(palette, translate("palette.prep"));
     default:
       return null;
   }

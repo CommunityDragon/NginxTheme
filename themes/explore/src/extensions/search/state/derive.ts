@@ -121,22 +121,24 @@ export function bodyOf(facts: Facts): Body {
 /** the footer count (`countText`) and the screen reader line (`announcement`) */
 export function status(
   facts: Facts & { near: boolean; searchedText: string; query: string; copied: string },
-  tr: Translate,
+  translate: Translate,
   tn: TranslatePlural,
 ) {
   const { results, rowCount } = facts;
   let countText = "";
   let announcement = "";
-  if (facts.errorKey) announcement = tr(facts.errorKey);
+  if (facts.errorKey) announcement = translate(facts.errorKey);
   // results final before the list is (a folder already complete in it) count like any others
   else if (facts.downloading && !(facts.now && results?.isFinal)) {
-    if (!facts.empty && rowCount) countText = tr("palette.partial");
-    else if (rowCount) countText = tr("palette.dl");
-    announcement = tr("palette.dl");
+    if (!facts.empty && rowCount) countText = translate("palette.partial");
+    else if (rowCount) countText = translate("palette.dl");
+    announcement = translate("palette.dl");
   } else if ((facts.ready || facts.downloading) && facts.now && results) {
     // no match: the body says so, the footer stays quiet (and a shorter form is tried first)
     if (facts.none)
-      announcement = facts.nextShorterForm ? "" : tr("palette.empty", { q: facts.query.trim() });
+      announcement = facts.nextShorterForm
+        ? ""
+        : translate("palette.empty", { q: facts.query.trim() });
     else {
       countText = results.isExact
         ? tn("palette.nResults", results.total)
@@ -144,9 +146,11 @@ export function status(
           ? tn("palette.nMore", results.total)
           : "";
       if (results.isExact)
-        announcement = facts.near ? tr("palette.near", { q: facts.searchedText }) : countText;
+        announcement = facts.near
+          ? translate("palette.near", { q: facts.searchedText })
+          : countText;
     }
   }
-  if (facts.copied) announcement = tr("palette.copied");
+  if (facts.copied) announcement = translate("palette.copied");
   return { countText, announcement };
 }

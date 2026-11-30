@@ -33,8 +33,8 @@ import { scanSource, unusedInExtension } from "./i18n/scan-source.ts";
 import { walk } from "./i18n/source-text.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const SRC = join(root, "src");
-const MAIN = join(SRC, "i18n/locales");
+const SOURCE_DIR = join(root, "src");
+const MAIN = join(SOURCE_DIR, "i18n/locales");
 const args = new Set(process.argv.slice(2));
 
 /** checks the dictionaries and the source and prints the problems (see the header) */
@@ -49,7 +49,7 @@ export async function check() {
       unused: [] as string[],
     },
   };
-  const games = gameList(SRC, await readManifests(SRC));
+  const games = gameList(SOURCE_DIR, await readManifests(SOURCE_DIR));
   const mainEnglish = flatten(withGames(readJson(join(MAIN, "en.json")), "en", games));
   const tags = readdirSync(MAIN)
     .filter((name) => name.endsWith(".json"))
@@ -64,7 +64,7 @@ export async function check() {
     }
   });
   out.badTags = nonCanonical;
-  const extensionsDir = join(SRC, "extensions");
+  const extensionsDir = join(SOURCE_DIR, "extensions");
   const extensionIds = readdirSync(extensionsDir).filter((name) =>
     existsSync(join(extensionsDir, name, "manifest.ts")),
   );
@@ -87,7 +87,7 @@ export async function check() {
   const dictionaries = [
     { name: "main", dir: MAIN, english: mainEnglish },
     ...withOwnDictionary.map((name) => {
-      const dir = join(SRC, "extensions", name, "i18n");
+      const dir = join(SOURCE_DIR, "extensions", name, "i18n");
       return { name, dir, english: flatten(readJson(join(dir, "en.json"))) };
     }),
   ];
@@ -113,7 +113,7 @@ export async function check() {
 
   // ---- source: inline English, unknown and unused keys (main dictionary only)
   // the game tables (shared/games/<id>/) name their keys too: the landing's groups and captions
-  const files = [...walk(SRC), ...games.flatMap((game) => walk(game.dir))];
+  const files = [...walk(SOURCE_DIR), ...games.flatMap((game) => walk(game.dir))];
   const { drift, unknown, unused } = scanSource(
     root,
     files,

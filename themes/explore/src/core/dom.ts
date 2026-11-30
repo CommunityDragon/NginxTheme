@@ -11,4 +11,4 @@ export const hasClass = (className: string) => htmlClasses.contains(className);
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   doc.getElementById(id) as T | null;
 /** the element's viewport rect */
-export const rectOf = (el: Element) => el.getBoundingClientRect();
+export const rectOf = (element: Element) => element.getBoundingClientRect();

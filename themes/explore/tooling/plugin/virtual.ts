@@ -11,14 +11,14 @@ import {
   infoModule,
   metaModule,
 } from "../extensions/manifests";
-import { SRC, type State, type Watch, watchGames, watchManifests } from "./common";
+import { SOURCE_DIR, type State, type Watch, watchGames, watchManifests } from "./common";
 import { locale, WORDS } from "./i18n";
 
 /** English, the strings lazily loaded code falls back to (core/i18n.ts) */
 export const EN_ID = "virtual:cd-en";
 /** every virtual module id the plugin resolves */
 export const VIRTUAL = new Set([EN_ID, ...Object.values(EXT_IDS), ...Object.values(GAME_IDS)]);
-const EN_JSON = join(SRC, "i18n/locales/en.json");
+const EN_JSON = join(SOURCE_DIR, "i18n/locales/en.json");
 
 /** the module for a resolved id (\0 + one of VIRTUAL), the trimmed words file for
  *  `<locale>.json?words` (its namespaces are WORDS), or null */
@@ -42,7 +42,7 @@ export function loadVirtual(ctx: Watch, state: State, id: string) {
     for (const extensionId of state.manifests.keys())
       if (english[`${extensionId}.loadFail`])
         loadFailMessages[extensionId] = english[`${extensionId}.loadFail`];
-    return coreModule(state.manifests, extensionsDir(SRC), loadFailMessages);
+    return coreModule(state.manifests, extensionsDir(SOURCE_DIR), loadFailMessages);
   }
   if (id === `\0${EXT_IDS.meta}`) {
     watchManifests(ctx, state);

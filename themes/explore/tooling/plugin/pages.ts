@@ -12,14 +12,14 @@ import {
   renderPage,
 } from "../../../../shared/tooling/pages.ts";
 import { type BuildGame, expand } from "../extensions/games";
-import { BASE, SRC, squash } from "./common";
+import { BASE, SOURCE_DIR, squash } from "./common";
 
-const PAGES = join(SRC, "pages");
+const PAGES = join(SOURCE_DIR, "pages");
 
 /** every page and part source, relative to src/ (for the watcher and the i18n scan) */
 export const pageSources = () =>
   ["pages", "parts"].flatMap((folder) =>
-    readdirSync(join(SRC, folder)).map((file) => `${folder}/${file}`),
+    readdirSync(join(SOURCE_DIR, folder)).map((file) => `${folder}/${file}`),
   );
 
 /** emits every page (see the header) and dist/pages.json */
@@ -66,7 +66,7 @@ export function emitPages(
       const [header, footer] = cutListing(html).map((half) => fill(squash(half)));
       if (!/<h1 id="?path"?[^>]*>$/.test(header))
         throw new Error(
-          `${relative(SRC, entry.file)}: the header must end with the open <h1 id=path>`,
+          `${relative(SOURCE_DIR, entry.file)}: the header must end with the open <h1 id=path>`,
         );
       emit("nginx-before.html", header);
       emit("nginx-after.html", footer);
@@ -84,7 +84,7 @@ export function emitPages(
         "<h1 id=heroH1 $1</h1><p id=heroP",
       );
     if (page.split("<h1").length !== 2)
-      throw new Error(`${relative(SRC, entry.file)}: needs exactly one <h1>`);
+      throw new Error(`${relative(SOURCE_DIR, entry.file)}: needs exactly one <h1>`);
     page = fill(page);
     emit(entry.out, page);
     // the vhost serves / from home.html until it reads pages/index.html

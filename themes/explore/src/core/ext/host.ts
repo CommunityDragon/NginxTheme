@@ -33,7 +33,7 @@ export interface Host {
   toast(message: string, ms?: number): void;
   /** registered commands */
   registeredCommands: Record<string, Command>;
-  activate(id: string, el?: Element): Promise<boolean>;
+  activate(id: string, element?: Element): Promise<boolean>;
   run(command: string, e?: Event): void;
 }
 
@@ -66,10 +66,10 @@ export function start(CD: CDGlobal, route: Route, toast: Host["toast"]): void {
     dropRows(id, true);
     chunks[id]?.().catch(() => {});
   };
-  const activate = (id: string, el?: Element) => {
+  const activate = (id: string, element?: Element) => {
     if (CD.disabledExtensions[id] || !chunks[id]) return Promise.resolve(false);
     activations[id] ||= Promise.all([chunks[id](), import("./runtime"), loadLazyDictionary(CD)])
-      .then(([module, runtime]) => runtime.run(host, id, module, el))
+      .then(([module, runtime]) => runtime.run(host, id, module, element))
       .then(
         () => {
           dropRows(id, false);
@@ -87,7 +87,7 @@ export function start(CD: CDGlobal, route: Route, toast: Host["toast"]): void {
   // Server unreachable: say so (the next press tries again; the string is in the blocking
   // dictionary, so it is there offline). Reachable: most likely a deploy replaced this build's
   // files, so reload (once per tab), and run the command again on the fresh page.
-  const failToLoad = (id: string, command: string | 0, el?: Element | null) =>
+  const failToLoad = (id: string, command: string | 0, element?: Element | null) =>
     fetch(import.meta.url, { method: "HEAD", cache: "no-store" })
       .then(() => {
         if (sessionStorage[RELOADED_FOR]) throw 0;
@@ -95,7 +95,7 @@ export function start(CD: CDGlobal, route: Route, toast: Host["toast"]): void {
         location.reload();
       })
       .catch(() => {
-        (el as HTMLElement | null)?.focus?.();
+        (element as HTMLElement | null)?.focus?.();
         toast(
           CD.t(
             `${id}.loadFail`,
@@ -104,11 +104,11 @@ export function start(CD: CDGlobal, route: Route, toast: Host["toast"]): void {
           4e3,
         );
       });
-  const run = (command: string, e?: Event, el?: Element | null) => {
+  const run = (command: string, e?: Event, element?: Element | null) => {
     const owner = commands[command];
     if (!owner) return;
     e?.preventDefault();
-    const from = el || document.activeElement;
+    const from = element || document.activeElement;
     if (registeredCommands[command]) return registeredCommands[command](e, from);
     const [id, opensTextField] = owner;
     if (commandsWaiting[command] || CD.disabledExtensions[id]) return;
@@ -151,30 +151,30 @@ export function start(CD: CDGlobal, route: Route, toast: Host["toast"]): void {
     const hits: [Trigger, Element][] = [];
     for (const row of waitingRows)
       if (triggerOf(row[1]) === trigger) {
-        const el = target?.closest?.(row[3] as string);
-        if (el && (!row[2] || row[2](CD, route))) hits.push([row, el]);
+        const element = target?.closest?.(row[3] as string);
+        if (element && (!row[2] || row[2](CD, route))) hits.push([row, element]);
       }
     return hits;
   };
   let replaying = false; // dispatching a held click again
   const onPress = (e: Event) => {
-    for (const [[id, kind], el] of rowsHit(e, TriggerKind.press))
-      kind & PREFETCH_ONLY ? prefetch(id) : activate(id, el);
+    for (const [[id, kind], element] of rowsHit(e, TriggerKind.press))
+      kind & PREFETCH_ONLY ? prefetch(id) : activate(id, element);
   };
   document.addEventListener("pointerdown", onPress, { passive: true });
   document.addEventListener("click", (e) => {
     // a click that opens a new tab or window is the browser's
     if (replaying || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    for (const [[id, kind, , , command], el] of rowsHit(e, TriggerKind.press)) {
+    for (const [[id, kind, , , command], element] of rowsHit(e, TriggerKind.press)) {
       if (kind & PREFETCH_ONLY) prefetch(id);
-      else if (command) run(command, e, el);
+      else if (command) run(command, e, element);
       else {
         e.preventDefault();
-        activate(id, el).then((ok) => {
+        activate(id, element).then((ok) => {
           replaying = true;
-          el.dispatchEvent(new MouseEvent("click", e));
+          element.dispatchEvent(new MouseEvent("click", e));
           replaying = false;
-          if (!ok) failToLoad(id, 0, el);
+          if (!ok) failToLoad(id, 0, element);
         });
       }
     }
@@ -186,8 +186,8 @@ export function start(CD: CDGlobal, route: Route, toast: Host["toast"]): void {
     document.addEventListener(
       type,
       (e) => {
-        for (const [[id, kind], el] of rowsHit(e, trigger))
-          kind & PREFETCH_ONLY ? prefetch(id) : activate(id, el);
+        for (const [[id, kind], element] of rowsHit(e, trigger))
+          kind & PREFETCH_ONLY ? prefetch(id) : activate(id, element);
       },
       { passive: true },
     );

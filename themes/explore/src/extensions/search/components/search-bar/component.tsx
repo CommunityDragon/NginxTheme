@@ -13,7 +13,7 @@ export interface Props {
 
 /** the field, the phone's Cancel button and the loading bar */
 export const SearchBar: FunctionComponent<Props> = ({ palette, onClose }) => {
-  const { tr, rowCount, chosen, downloading, progress } = palette;
+  const { tr: translate, rowCount, chosen, downloading, progress } = palette;
   const barVisible = downloading || palette.going;
   const indeterminate = palette.going || (downloading && progress < 0);
   return (
@@ -22,8 +22,8 @@ export const SearchBar: FunctionComponent<Props> = ({ palette, onClose }) => {
       <input
         ref={palette.input}
         value={palette.query}
-        placeholder={tr("palette.placeholder")}
-        aria-label={tr("palette.label")}
+        placeholder={translate("palette.placeholder")}
+        aria-label={translate("palette.label")}
         role="combobox"
         aria-expanded={rowCount > 0}
         aria-autocomplete="list"
@@ -38,7 +38,7 @@ export const SearchBar: FunctionComponent<Props> = ({ palette, onClose }) => {
         onInput={(e) => palette.onType(e.currentTarget.value)}
       />
       <button class="cds-x" type="button" onClick={onClose}>
-        {tr("palette.cancel")}
+        {translate("palette.cancel")}
       </button>
       <div
         class={`search-bar__progress${barVisible ? " is-visible" : ""}${indeterminate ? " is-indeterminate" : ""}`}

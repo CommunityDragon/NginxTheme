@@ -12,7 +12,7 @@ import type { PaletteState } from "./use-palette";
 
 /** the folder path's element, the label that fits in it ("" = none) and whether the patch goes */
 export function useScopeFit(palette: PaletteState, patch: string) {
-  const { tr, prefix } = palette;
+  const { tr: translate, prefix } = palette;
   const pathRef = useRef<HTMLSpanElement>(null);
   const [pathLabel, setPathLabel] = useState(prefix);
   const [patchHidden, setPatchHidden] = useState(false);
@@ -44,7 +44,7 @@ export function useScopeFit(palette: PaletteState, patch: string) {
     const gap = pixels(rowStyle.columnGap);
     const free = row.clientWidth - pixels(rowStyle.paddingLeft) - pixels(rowStyle.paddingRight);
     const buttonsWidth =
-      widthOf(folderButton, tr("palette.folder")) + gap + wholePatchButton.offsetWidth;
+      widthOf(folderButton, translate("palette.folder")) + gap + wholePatchButton.offsetWidth;
     const patchWidth = widthOf(patchLabel, patch) + gap;
     const hidePatch = buttonsWidth + patchWidth > free;
     const room =

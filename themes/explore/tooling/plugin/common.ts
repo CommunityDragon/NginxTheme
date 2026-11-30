@@ -10,7 +10,7 @@ import { extensionsDir, type Manifests, manifestFile } from "../extensions/manif
 /** themes/explore/ */
 export const root = fileURLToPath(new URL("../..", import.meta.url));
 /** themes/explore/src/ */
-export const SRC = join(root, "src");
+export const SOURCE_DIR = join(root, "src");
 /** the URL path the theme's files are served under */
 export const BASE = "/.theme/";
 
@@ -32,9 +32,9 @@ export type Watch = { addWatchFile(file: string): void };
 /** src/extensions/<id>/manifest.ts and shared/games/<id>/game.ts, read again at the start of every
  *  build (tooling/extensions/manifests.ts) */
 export const watchManifests = (ctx: Watch, state: State) => {
-  ctx.addWatchFile(extensionsDir(SRC));
+  ctx.addWatchFile(extensionsDir(SOURCE_DIR));
   ctx.addWatchFile(GAMES);
-  for (const id of state.manifests.keys()) ctx.addWatchFile(manifestFile(SRC, id));
+  for (const id of state.manifests.keys()) ctx.addWatchFile(manifestFile(SOURCE_DIR, id));
 };
 /** a game's folder (its images) and strings */
 export const watchGames = (ctx: Watch, state: State) => {
@@ -48,7 +48,8 @@ export const watchGames = (ctx: Watch, state: State) => {
 };
 
 /** a file under src/, as text */
-export const readSrc = (relativePath: string) => readFileSync(join(SRC, relativePath), "utf8");
+export const readSrc = (relativePath: string) =>
+  readFileSync(join(SOURCE_DIR, relativePath), "utf8");
 /** `code` without the empty `export {}` a bundle of a module with no exports ends in */
 export const noExport = (code: string) => code.replace(/export\s*\{\s*\};?/g, "").trim();
 /** the first 6 hex digits of `content`'s SHA-256, for file names */

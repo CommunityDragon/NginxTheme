@@ -44,12 +44,12 @@ export const watchEdges = () => {
   observers = [];
   const barHeight = nav.offsetHeight;
   // navState whenever el's bottom passes y px from the top of the screen, either way
-  const watchEdge = (el: Element | null | undefined, y: number) => {
-    if (!el) return;
+  const watchEdge = (element: Element | null | undefined, y: number) => {
+    if (!element) return;
     const observer = new IntersectionObserver(navState, {
       rootMargin: `${-y}px 0px 0px`,
     });
-    observer.observe(el);
+    observer.observe(element);
     observers.push(observer);
   };
   watchEdge(heroSearch, barHeight);

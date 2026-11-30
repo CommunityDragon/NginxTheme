@@ -73,7 +73,7 @@ export function useText(opts: SearchOpts) {
       ];
     }
   }, [lang]);
-  const tr: Translate = (key, values) => {
+  const translate: Translate = (key, values) => {
     let text = opts.t(key);
     if (!text || text === key) text = ENGLISH[key] ?? key;
     return values ? text.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? "")) : text;
@@ -86,5 +86,5 @@ export function useText(opts: SearchOpts) {
       ENGLISH[`${key}.${count === 1 ? "one" : "other"}`];
     return text.replace("{n}", numberFormat.format(count));
   };
-  return { tr, tn, percentFormat };
+  return { tr: translate, tn, percentFormat };
 }

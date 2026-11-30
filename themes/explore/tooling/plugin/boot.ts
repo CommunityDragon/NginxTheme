@@ -8,12 +8,12 @@ import { minify } from "terser";
 import { bootSource } from "../extensions/game-boot";
 import { type BuildGame, bootImages } from "../extensions/games";
 import { bootDefine, type Manifests } from "../extensions/manifests";
-import { noExport, root, SRC } from "./common";
+import { noExport, root, SOURCE_DIR } from "./common";
 
 /** every boot module (src/boot/*.ts, relative to src/); i18n.ts is the dictionary scripts' body,
  *  the rest is the inline script */
 export const bootFiles = () =>
-  readdirSync(join(SRC, "boot"))
+  readdirSync(join(SOURCE_DIR, "boot"))
     .filter((name) => name.endsWith(".ts") && !name.endsWith(".d.ts"))
     .sort()
     .map((name) => `boot/${name}`);
@@ -31,7 +31,7 @@ export async function buildBoot(
   );
   const result = await build({
     absWorkingDir: root,
-    entryPoints: [join(SRC, "boot/boot.ts")],
+    entryPoints: [join(SOURCE_DIR, "boot/boot.ts")],
     bundle: true,
     write: false,
     metafile: true,
