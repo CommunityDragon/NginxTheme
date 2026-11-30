@@ -14,7 +14,7 @@ export interface Props {
   /** its preview shape: words for cdn-preview--<word> modifiers ("small checkered", "wide", …) */
   shape: string;
   /** it serves JSON: the preview is a sample of it */
-  json: boolean;
+  isJson: boolean;
   /** its image on latest */
   src: string;
   /** its parameters */
@@ -33,7 +33,7 @@ export const EndpointPreview: FunctionComponent<Props> = (props) => {
     .join("");
   return (
     <div class={`cdn-preview${modifiers}`}>
-      {props.json ? (
+      {props.isJson ? (
         <JsonBlock src={sampleJson(values.champion)} />
       ) : (
         <>

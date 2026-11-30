@@ -6,15 +6,16 @@ import { $ } from "../../../lib/view-root";
 let siteHeading: string | null = null;
 let siteLine: string | null = null;
 
-/** cross-fades art.src in behind the heading (art.pos: its CSS object-position) and shows art.h
- *  and art.p as the heading and its line; null fades the art out and puts the site's back */
+/** cross-fades art.src in behind the heading (art.position: its CSS object-position) and shows
+ *  art.heading and art.line as the heading and its line; null fades the art out and puts the
+ *  site's back */
 export function heroArt(
   art: {
     src: string;
-    pos?: string;
-    h?: string;
-    p?: string;
-    // language of h/p when it is not the page's (English game data under a Dutch UI)
+    position?: string;
+    heading?: string;
+    line?: string;
+    // language of heading/line when it is not the page's (English game data under a Dutch UI)
     lang?: string;
   } | null,
 ) {
@@ -27,13 +28,13 @@ export function heroArt(
     siteHeading = headingElement.innerHTML;
     siteLine = lineElement.textContent;
   }
-  if (art?.h) headingElement.textContent = art.h;
+  if (art?.heading) headingElement.textContent = art.heading;
   else headingElement.innerHTML = siteHeading;
   // .hn: the hero carries a name, not the site headline, so a phone folder's band opens (main.css)
-  hero.classList.toggle("hn", !!art?.h);
-  lineElement.textContent = art?.p ?? siteLine ?? "";
+  hero.classList.toggle("hn", !!art?.heading);
+  lineElement.textContent = art?.line ?? siteLine ?? "";
   for (const element of [headingElement, lineElement])
-    if (art?.lang && (art.h || art.p)) element.lang = art.lang;
+    if (art?.lang && (art.heading || art.line)) element.lang = art.lang;
     else element.removeAttribute("lang");
   const shownImages = [...backdrop.querySelectorAll<HTMLImageElement>("img.wa:not(.out)")];
   const fadeOut = (image: HTMLImageElement) => {
@@ -53,7 +54,7 @@ export function heroArt(
   image.alt = "";
   image.decoding = "async";
   image.dataset.src = art.src;
-  image.style.objectPosition = art.pos || "50% 24%";
+  image.style.objectPosition = art.position || "50% 24%";
   image.onload = () =>
     requestAnimationFrame(() => {
       if (!image.isConnected) return;

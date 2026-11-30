@@ -13,10 +13,10 @@ export interface FileActionLink {
 export function fileActions(ctx: Ctx) {
   const actions = ctx
     .contributions("fileActions")
-    .map((action) => ({ ...action, re: new RegExp(action.match, "i") }));
+    .map((action) => ({ ...action, pattern: new RegExp(action.match, "i") }));
   return (name: string): FileActionLink | undefined => {
     for (const action of actions) {
-      const match = action.re.exec(name);
+      const match = action.pattern.exec(name);
       if (match)
         return {
           icon: action.icon,

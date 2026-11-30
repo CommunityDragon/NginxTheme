@@ -1,7 +1,7 @@
 // Home's games and its words for dates, durations and sizes, in the UI language
 import GAMES from "virtual:cd-games-land";
 import { t } from "../../../core/i18n";
-import { doc } from "./util";
+import { doc } from "./page";
 
 /** the "± n days" form only in a language that has it: one that has "expected {d}" but not yet that
  *  form keeps its own sentence, rather than mixing in the English one (A2-n6) */
@@ -17,8 +17,8 @@ export const gameColor = (game: string) => `--gc:${GAMES[game].color}`;
 export const gameBadge = (game: string) =>
   doc.querySelector<HTMLImageElement>(`#gpop [data-g="${game}"] img`)?.src;
 /** a game's art, from its game tile */
-export const gameArt = (g: string) =>
-  doc.querySelector<HTMLImageElement>(`.gamerow a[href^="/${g}/"] .ga`)?.src;
+export const gameArt = (game: string) =>
+  doc.querySelector<HTMLImageElement>(`.gamerow a[href^="/${game}/"] .ga`)?.src;
 /** a game's name */
 export const gameName = (game: string) => t(`games.${game}`);
 /** a game's short name */
@@ -92,3 +92,20 @@ export const span = (dayCount: number, lang: string) =>
   dayCount >= 1
     ? days(dayCount, lang)
     : unitFormat("hour", lang).format(Math.max(1, Math.round(dayCount * 24)));
+
+/** "12 minutes ago", "3 hours ago", "Yesterday", then "18 Nov" ("11 Jan 2025" in another year) */
+export function when(time: number, lang: string): string {
+  const ago = Date.now() - time;
+  const relative = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
+  if (ago < 36e5) return relative.format(-Math.max(1, Math.round(ago / 6e4)), "minute");
+  if (ago < 864e5) return relative.format(-Math.round(ago / 36e5), "hour");
+  if (ago < 2 * 864e5) return relative.format(-1, "day");
+  const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
+  if (new Date(time).getFullYear() !== new Date().getFullYear()) options.year = "numeric";
+  // en-GB's September is "Sept", one letter longer than every other month
+  return new Date(time)
+    .toLocaleDateString(lang === "en" ? "en-GB" : lang, options)
+    .replace(/\bSept\b(?!\.)/, "Sep");
+}
+/** the text with its first letter in capitals */
+export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

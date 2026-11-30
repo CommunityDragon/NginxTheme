@@ -61,7 +61,7 @@ export default async function mount(ctx: Ctx) {
   const pathbar = doc.querySelector("#center>.pathbar");
   // the crumbs (file name last) stay on one line by themselves: core folds the middle to fit
   const actions = viewContainer("div", "acts");
-  render(<PathActions t={t} json={jsonUrl.href} />, actions);
+  render(<PathActions t={t} jsonUrl={jsonUrl.href} />, actions);
   pathbar?.append(actions);
   const bar = viewContainer("div", "toolbar");
   render(<Toolbar t={t} />, bar);
@@ -123,7 +123,7 @@ export default async function mount(ctx: Ctx) {
 
   // ---- details: the selected object
   const drawDetails = () => {
-    const object = bin.byKey.get(state.sel);
+    const object = bin.byKey.get(state.selected);
     if (!object) {
       detailsPane.hidden = true;
       return;
@@ -132,7 +132,7 @@ export default async function mount(ctx: Ctx) {
     toDetails(
       <ObjectDetails
         t={t}
-        name={state.sel}
+        name={state.selected}
         object={object}
         bin={bin}
         file={file}
@@ -144,11 +144,11 @@ export default async function mount(ctx: Ctx) {
   };
 
   // ---- the tree
-  const tree = createTree({ t, rawOf, query: () => state.q.trim() });
+  const tree = createTree({ t, rawOf, query: () => state.query.trim() });
   const list = createList({
     t,
     box,
-    state: state,
+    state,
     bin,
     tree,
     onCount: (rows) => {
@@ -156,8 +156,8 @@ export default async function mount(ctx: Ctx) {
       const total = bin.all.length;
       if (counter)
         counter.textContent =
-          state.q.trim() || state.type
-            ? t("of", { n: rows, total: total }, total)
+          state.query.trim() || state.type
+            ? t("of", { n: rows, total }, total)
             : t("obj", { n: total });
       const expandLabel = bar.querySelector("[data-all] span");
       if (expandLabel) expandLabel.textContent = t(state.open.size > 1 ? "collapse" : "expand");
@@ -165,7 +165,7 @@ export default async function mount(ctx: Ctx) {
     onSelect: drawDetails,
   });
   const find = createSearch(bin.all);
-  const search = () => find(state.q, state.type, list.show);
+  const search = () => find(state.query, state.type, list.show);
 
   // ---- events
   side.addEventListener("click", (e) => {
@@ -183,7 +183,7 @@ export default async function mount(ctx: Ctx) {
   filterInput.addEventListener("input", () => {
     clearTimeout(searchTimer);
     searchTimer = window.setTimeout(() => {
-      state.q = filterInput.value;
+      state.query = filterInput.value;
       search();
     }, 120);
   });

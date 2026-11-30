@@ -3,7 +3,7 @@
 import GAMES, { OTHER } from "virtual:cd-games-land";
 import type { Digest, PatchEntry, PatchHistory } from "./digest";
 import type { GameFolders } from "./game";
-import { compareVersions } from "./util";
+import { compareVersions } from "./listing";
 
 /** the patch a folder is a build of (its game's version.patch): "13.10.00.5893614" of 13.10,
  *  "18.7.0" of 18.7, "7.11.16" of 7.11 */

@@ -42,13 +42,13 @@ export const NextPatches: FunctionComponent<Props> = ({ digest, lang, wait }) =>
       );
     }),
   ];
-  const rank = (estimate: PatchEstimate) => estimate.next || (estimate.n ? 9e15 : 9e16);
+  const rank = (estimate: PatchEstimate) => estimate.next || (estimate.patchCount ? 9e15 : 9e16);
   return (
     <div class="np" ref={stick}>
       {estimates
         .sort((a, b) => rank(a) - rank(b))
         .map((estimate) => (
-          <NextPatchRow estimate={estimate} lang={lang} key={estimate.k} />
+          <NextPatchRow estimate={estimate} lang={lang} key={estimate.game} />
         ))}
       <p class="how">{tn("land.npHow", RECENT_PATCHES)}</p>
     </div>

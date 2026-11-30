@@ -3,8 +3,8 @@
 import { MAIN, OTHER } from "virtual:cd-games-land";
 import type { Champion, Digest, HomeData } from "./digest";
 import { build, type Export, type GameFolders, liveDir } from "./game";
+import { fetchJson } from "./listing";
 import { patchHistories } from "./patch-history";
-import { fetchJson } from "./util";
 
 /** the main game's client data folder: League's client data, so new champions stay the main game's
  *  alone (no manifest field: no other game has a list like it) */

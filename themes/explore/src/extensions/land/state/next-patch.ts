@@ -3,7 +3,7 @@
 // DECAY, then DECAY², ...
 import GAMES from "virtual:cd-games-land";
 import { DAY_MS } from "./format";
-import { compareVersions } from "./util";
+import { compareVersions } from "./listing";
 
 const DECAY = 0.8;
 /** how many recent patches the estimate reads */
@@ -13,18 +13,18 @@ const MIN_GAPS = 3;
 
 /** a game's next-patch estimate */
 export interface PatchEstimate {
-  k: string;
-  n: number;
-  cur?: string;
+  game: string;
+  patchCount: number;
+  current?: string;
   since?: number;
-  nv?: string;
-  avg?: number;
-  sd?: number;
+  nextVersion?: string;
+  averageDays?: number;
+  spreadDays?: number;
   next?: number;
   /** older patches without a release date exist: it is not the only one */
-  und?: boolean;
+  hasUndated?: boolean;
   /** dated, but too few gaps yet for a pace */
-  few?: boolean;
+  fewGaps?: boolean;
 }
 /** pbeVersion: the version on PBE, which is the next one when it is newer than the live patch */
 export function estimateNextPatch(
@@ -33,18 +33,18 @@ export function estimateNextPatch(
   pbeVersion?: string,
   undated?: boolean,
 ): PatchEstimate {
-  if (!patches.length) return { k: game, n: 0 };
+  if (!patches.length) return { game, patchCount: 0 };
   const [current, since] = patches[0];
   const base: PatchEstimate = {
-    k: game,
-    n: patches.length,
-    cur: current,
+    game,
+    patchCount: patches.length,
+    current,
     since,
-    nv:
+    nextVersion:
       pbeVersion && compareVersions(pbeVersion, current) > 0
         ? pbeVersion
         : current.replace(/\d+$/, (last) => `${+last + 1}`),
-    und: undated,
+    hasUndated: undated,
   };
   const allGaps = patches
     .slice(1, RECENT_PATCHES + 1)
@@ -55,13 +55,13 @@ export function estimateNextPatch(
   const gaps = allGaps
     .filter((gap) => gap <= 3 * median)
     .map((gap, i) => [gap, DECAY ** i] as const);
-  if (gaps.length < MIN_GAPS) return { ...base, few: gaps.length > 0 };
+  if (gaps.length < MIN_GAPS) return { ...base, fewGaps: gaps.length > 0 };
   const totalWeight = gaps.reduce((sum, [, weight]) => sum + weight, 0);
   const average = gaps.reduce((sum, [gap, weight]) => sum + gap * weight, 0) / totalWeight;
   const spread = Math.sqrt(
     gaps.reduce((sum, [gap, weight]) => sum + weight * (gap - average) ** 2, 0) / totalWeight,
   );
-  return { ...base, avg: average, sd: spread, next: since + average * DAY_MS };
+  return { ...base, averageDays: average, spreadDays: spread, next: since + average * DAY_MS };
 }
 
 /** a game's patches whose dates are when they shipped (version.dated) */

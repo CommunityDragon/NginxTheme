@@ -5,7 +5,7 @@ import { PanelIcon } from "../panel-icon";
 
 /** CopyButton's props */
 export interface Props {
-  /** the text a click copies (data-cp, handled in index.tsx) */
+  /** the text a click copies (data-cp, handled in state/clicks.ts) */
   url: string;
 }
 

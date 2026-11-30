@@ -19,28 +19,28 @@ export interface Props {
 
 /** the newest update on its game's art */
 export const Spotlight: FunctionComponent<Props> = ({ item, lang, wait }) => {
-  const art = gameArt(item.k);
-  const g = !item.e?.f && wait && item.lv;
-  const stats = g ? ghostExport(item.k) : item.e;
-  const ghostly = (text: string) => (g ? <GhostText>{text}</GhostText> : text);
+  const art = gameArt(item.game);
+  const pending = !item.stats?.f && wait && item.isLive;
+  const stats = pending ? ghostExport(item.game) : item.stats;
+  const ghostly = (text: string) => (pending ? <GhostText>{text}</GhostText> : text);
   return (
-    <a class="sp" href={item.href} style={gameColor(item.k)} data-g={item.k}>
+    <a class="sp" href={item.href} style={gameColor(item.game)} data-g={item.game}>
       {art && <img class="art" src={art} alt="" />}
       <div>
         {/* one line: the game's name (also in the heading) gives way first, with an ellipsis */}
         <div class="k">
           <i />
           <span>{t("land.spLatest")}&nbsp;·&nbsp;</span>
-          <span class="spotlight__game">{gameName(item.k)}</span>
-          <span>&nbsp;·&nbsp;{ago(item.ts, lang)}</span>
+          <span class="spotlight__game">{gameName(item.game)}</span>
+          <span>&nbsp;·&nbsp;{ago(item.time, lang)}</span>
         </div>
-        <h3>{t("land.spHead", { g: shortGameName(item.k), t: item.t })}</h3>
-        <p>{item.s}</p>
+        <h3>{t("land.spHead", { g: shortGameName(item.game), t: item.title })}</h3>
+        <p>{item.meta}</p>
         {stats?.f ? (
           // keyed, so the real stats replace the ghost ones (and fade in) rather than fill them
           <div
-            class={g ? "spotlight__stats is-pending" : "spotlight__stats"}
-            key={g ? "pend" : "st"}
+            class={pending ? "spotlight__stats is-pending" : "spotlight__stats"}
+            key={pending ? "pend" : "st"}
           >
             <div>
               <b>{ghostly(formatNumber(stats.f, lang))}</b>
@@ -64,7 +64,9 @@ export const Spotlight: FunctionComponent<Props> = ({ item, lang, wait }) => {
             )}
           </div>
         ) : (
-          !!item.hl?.[0].length && <NewChampions champions={item.hl[0]} channel={item.hl[1]} />
+          !!item.champions?.[0].length && (
+            <NewChampions champions={item.champions[0]} channel={item.champions[1]} />
+          )
         )}
       </div>
       <span class="go">{t("land.spOpen")} →</span>

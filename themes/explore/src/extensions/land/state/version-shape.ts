@@ -3,7 +3,7 @@
 import GAMES from "virtual:cd-games-land";
 import { readDigest } from "./digest";
 import { type Game, liveDir } from "./game";
-import { majorOf } from "./util";
+import { majorOf } from "./listing";
 
 /** a game's folders as its landing draws them: the live folder's major version and newer as tiles
  *  (TFT's pbe/ 19.1.0 above live 18.7.0), each earlier major version folded into one row (LoR's 0.x
@@ -27,11 +27,11 @@ export function shape(game: Game) {
     else if (time <= oldest) oldest = time;
     else undated.add(folder);
   return {
-    lv: liveFolder,
+    liveFolder,
     tiles: game.p.filter(([folder]) => majorOf(folder) >= liveMajor),
-    by: folded,
-    pb: pbeFolder,
-    nd: undated,
+    folded,
+    pbeFolder,
+    undated,
   };
 }
 /** before a first fetch, the shape to draw ([tiles, folded rows]): what home last counted for the

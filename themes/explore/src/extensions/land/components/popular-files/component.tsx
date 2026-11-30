@@ -42,7 +42,7 @@ export const PopularFiles: FunctionComponent<Props> = ({ data, game, CD }) => {
             )
           : groups.slice(1)
       }
-      vars={{ n: latestSet ? latestSet[1] : "" }}
+      headingValues={{ n: latestSet ? latestSet[1] : "" }}
     />
   );
 };

@@ -24,7 +24,7 @@ import { Landing } from "./components/landing";
 import { PopularSection } from "./components/popular-section";
 import { type Digest, fetchDigest, MAX_AGE_MS, readDigest, STORAGE_KEY } from "./state/digest";
 import { fetchGame, type Game, gameKey, readGame } from "./state/game";
-import { doc } from "./state/util";
+import { doc } from "./state/page";
 import { isFew, shape, shapeGuess } from "./state/version-shape";
 
 // the game tiles above: their versions while cd.ver has none yet
@@ -53,7 +53,7 @@ export default async function mount({ CD }: Ctx) {
     // draws it, so the arrival moves nothing
     const draw = (data?: Game) => {
       const layout = data && shape(data);
-      const few = isFew(layout ? [layout.tiles.length, layout.by.size] : shapeGuess(CD, game));
+      const few = isFew(layout ? [layout.tiles.length, layout.folded.size] : shapeGuess(CD, game));
       render(
         <div class={`homegrid root${few ? " few" : ""}${fadeIn ? " is-fading-in" : ""}`}>
           <GameVersions data={data} game={game} CD={CD} />

@@ -8,18 +8,18 @@ export interface Props {
   /** the extension's strings */
   t: Translate;
   /** the .bin.json's URL */
-  json: string;
+  jsonUrl: string;
 }
 
 /** the pathbar's actions: copy this view's link (data-link, handled on the pathbar), open the
  *  JSON */
-export const PathActions: FunctionComponent<Props> = ({ t, json }) => (
+export const PathActions: FunctionComponent<Props> = ({ t, jsonUrl }) => (
   <>
     <button type="button" class="tbtn" data-link="">
       <Icon name="link" class="sm" />
       {t("copyLink")}
     </button>
-    <a class="tbtn" href={json} target="_blank" rel="noopener">
+    <a class="tbtn" href={jsonUrl} target="_blank" rel="noopener">
       <Icon name="ext" class="sm" />
       {t("openJson")}
     </a>

@@ -3,7 +3,7 @@
 import type { FunctionComponent } from "preact";
 import { iconOf } from "../../../../lib/rows";
 import { decode } from "../../state/own-files";
-import { openHref } from "../../state/util";
+import { openHref } from "../../state/page";
 
 /** OwnFile's props */
 export interface Props {

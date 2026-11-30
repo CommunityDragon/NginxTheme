@@ -23,24 +23,18 @@
 
 import { Fragment, render } from "preact";
 import type { Ctx } from "../../core/ext/api";
-import { t } from "../../core/i18n";
 import { fit } from "../../lib/fit";
 import { kindOf, type Row, readyRows, settle } from "../../lib/rows";
-import { FileBody } from "./components/file-body";
-import { FilePreview } from "./components/file-preview";
-import { FolderBody } from "./components/folder-body";
-import { LinkBlock } from "./components/link-block";
-import { PanelBar } from "./components/panel-bar";
-import { cdnFor } from "./state/cdn-link";
+import { listenClicks } from "./state/clicks";
 import { fileActions } from "./state/file-actions";
 import { selectedRule, selectionHash } from "./state/hash";
 import { listenKeys } from "./state/keys";
+import { panelContent } from "./state/panel-content";
 import type { Preview } from "./state/preview";
 import { reveal } from "./state/reveal";
 import { sheet } from "./state/sheet";
 import { stickToolbar } from "./state/sticky-toolbar";
-import { currentVersion, readPins, showPanel, togglePin } from "./state/storage";
-import { fileSummary, folderSummary } from "./state/summary";
+import { currentVersion, showPanel } from "./state/storage";
 import "./details.css";
 
 const doc = document;
@@ -78,59 +72,19 @@ export default async function mount(ctx: Ctx) {
   let token = 0;
   // the loaded preview of a text file (or its .bin's JSON), once it is in; null when it failed
   let loaded: Preview | null | undefined;
-  const binJsonOf = (row: Row) =>
-    kindOf(row.name) === "bin"
-      ? rows.find((candidate) => candidate.name === `${row.name}.json`)
-      : undefined;
-  const linkBlock = (url: string) => (
-    <LinkBlock url={url} patch={route.patch} version={version} tab={tab} />
-  );
-
-  // "This folder": [bar, body]
-  const folder = () => [
-    <PanelBar title={t("details.folder")} pin={base} pinned={readPins().includes(base)} />,
-    <FolderBody
-      name={CD.segments[CD.segments.length - 1] || "/"}
-      summary={folderSummary(CD, rows)}
-      url={location.origin + base}
-      link={linkBlock(location.origin + base)}
-    />,
-  ];
-  // one file: [bar, body]
-  const file = (row: Row) => {
-    const url = absoluteUrl(row.href);
-    const kind = kindOf(row.name);
-    return [
-      <PanelBar
-        title={t("details.file")}
-        pin={base + row.href}
-        pinned={readPins().includes(base + row.href)}
-        open={url}
-      />,
-      <FileBody
-        name={row.name}
-        url={url}
-        summary={fileSummary(CD, row, kind)}
-        size={CD.formatSize(row.size)}
-        modified={CD.formatDate(row.date, 1)}
-        action={action(row.name)}
-        cdn={cdnFor(route.patch, route.prefix + row.name)}
-        preview={
-          <FilePreview
-            kind={kind}
-            url={url}
-            icons={/icons/i.test(route.prefix)}
-            text={kind === "text" || !!binJsonOf(row)}
-            loaded={loaded}
-            lang={CD.lang}
-          />
-        }
-        link={linkBlock(url)}
-      />,
-    ];
-  };
+  const content = panelContent({
+    CD,
+    route,
+    rows,
+    base,
+    absoluteUrl,
+    action,
+    version,
+    tab: () => tab,
+    loaded: () => loaded,
+  });
   function preview(row: Row) {
-    const binJson = binJsonOf(row);
+    const binJson = content.binJsonOf(row);
     if (kindOf(row.name) !== "text" && !binJson) return;
     const thisToken = ++token;
     const src = binJson || row;
@@ -150,7 +104,7 @@ export default async function mount(ctx: Ctx) {
   // not stay on the last file's buttons); a loaded preview or a pin only updates the one in place
   let generation = 0;
   const draw = () => {
-    const [barContent, bodyContent] = selected ? file(selected) : folder();
+    const [barContent, bodyContent] = selected ? content.file(selected) : content.folder();
     render(<Fragment key={generation}>{barContent}</Fragment>, bar);
     render(<Fragment key={generation}>{bodyContent}</Fragment>, main);
   };
@@ -186,54 +140,21 @@ export default async function mount(ctx: Ctx) {
       }),
     );
   }
-  const close = sheet({ panel: panel, bar, selected: () => selected, clear: () => select(null) });
+  const close = sheet({ panel, bar, selected: () => selected, clear: () => select(null) });
 
   // ---- events -----------------------------------------------------------------------------------
-  doc.addEventListener("click", (e) => {
-    const target = e.target as Element;
-    // panel buttons
-    const button = target.closest?.(
-      "#details [data-cp],#details [data-pin],#details [data-x],#details [data-tab],.panelbtn",
-    );
-    if (button) {
-      const data = (button as HTMLElement).dataset;
-      if (data.cp)
-        navigator.clipboard?.writeText(data.cp).then(
-          () => toast(t("list.copied")),
-          () => {},
-        );
-      else if (data.pin) {
-        const pinned = togglePin(CD, data.pin);
-        draw();
-        doc.dispatchEvent(new CustomEvent("cd:pins"));
-        toast(t(pinned ? "pins.on" : "pins.off"));
-      } else if (data.tab) {
-        tab = data.tab;
-        show();
-      } else if ("x" in data) {
-        if (selected) close();
-        else showPanel(CD, false);
-      } else showPanel(CD, !html.classList.contains("dp"));
-      return;
-    }
-    // file links in the list and grid
-    const mouse = e as MouseEvent;
-    if (
-      e.defaultPrevented ||
-      mouse.button ||
-      mouse.metaKey ||
-      mouse.ctrlKey ||
-      mouse.shiftKey ||
-      mouse.altKey
-    )
-      return;
-    const anchor = target.closest?.("#list tbody a[href],#grid a[href]");
-    const href = anchor?.getAttribute("href");
-    // folders (also "x/?C=M&O=A" on a sorted listing) navigate
-    const row = href ? rows.find((candidate) => candidate.href === href) : undefined;
-    if (!row || row.dir) return;
-    e.preventDefault();
-    select(selected === row ? null : row);
+  listenClicks({
+    CD,
+    toast,
+    rows,
+    selected: () => selected,
+    select,
+    pickTab: (picked) => {
+      tab = picked;
+      show();
+    },
+    redraw: draw,
+    close,
   });
   addEventListener("popstate", () => {
     hash.popped();

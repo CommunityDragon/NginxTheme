@@ -51,13 +51,19 @@ export default function mount(ctx: Ctx) {
   const menu = phoneMenu({
     ctx,
     nav,
-    pj: menuButton,
+    menuButton,
     phone,
-    full: fullScreenSearch,
+    fullScreenSearch,
     entry,
     hidePanel: () => panel.hide(),
   });
-  const openHovered = panelInput({ popup, panel, pj: menuButton, phone, toggle: menu.toggle });
+  const openHovered = panelInput({
+    popup,
+    panel,
+    menuButton,
+    phone,
+    toggle: menu.toggle,
+  });
 
   if (popup.reopen >= 0) panel.show(popup.reopen);
   // on a phone, build the (hidden) sheet ahead, so the first tap only has to show it

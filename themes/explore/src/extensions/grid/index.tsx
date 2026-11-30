@@ -78,7 +78,7 @@ export default async function mount({ CD, route }: Ctx) {
       box: cards,
       picture: pictures.of,
       failed: pictures.failed,
-      line: () => lineWidth,
+      lineWidth: () => lineWidth,
       width: names.width,
       size: (row) => (row.dir ? t("grid.folder") : CD.formatSize(row.size)),
     });

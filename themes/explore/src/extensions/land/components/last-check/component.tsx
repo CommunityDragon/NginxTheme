@@ -2,7 +2,7 @@
 // until the digest is in, then that time fading in (.in)
 import type { FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
-import { when } from "../../state/util";
+import { when } from "../../state/format";
 import { PlaceholderBar } from "../placeholder-bar";
 
 /** LastCheck's props */

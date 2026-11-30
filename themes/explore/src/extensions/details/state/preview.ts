@@ -65,8 +65,8 @@ function load(url: string, date: string, bin: boolean): Promise<PreviewRecord> {
         objectCounter.feed(chunk);
         if (head.length < TEXT_CAP_BYTES) head += chunk.slice(0, TEXT_CAP_BYTES - head.length);
       });
-      record = result.full ? { c: objectCounter.n } : { x: head };
-    } else record = { x: (await read(url, TEXT_CAP_BYTES)).s };
+      record = result.full ? { c: objectCounter.count } : { x: head };
+    } else record = { x: (await read(url, TEXT_CAP_BYTES)).text };
     const stored: StoredPreview = { ...record, d: date };
     idbSet(key, stored);
     touch(key, (record.x?.length || 0) + 64);

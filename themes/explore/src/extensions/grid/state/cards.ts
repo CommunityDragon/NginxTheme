@@ -12,7 +12,7 @@ export interface CardOptions {
   /** a picture failed to load */
   failed: (src: string) => void;
   /** the name box's line width, 0 until measured */
-  line: () => number;
+  lineWidth: () => number;
   /** a text's width in the name box */
   width: Width;
   /** the size line: the file's size, or what a folder shows instead */
@@ -20,7 +20,7 @@ export interface CardOptions {
 }
 
 /** the card pool: card() adds a card, fill() puts a row in one, reset() makes them all refill */
-export function createCards({ box, picture, failed, line, width, size }: CardOptions) {
+export function createCards({ box, picture, failed, lineWidth, width, size }: CardOptions) {
   const doc = document;
   const pool: HTMLAnchorElement[] = [];
   const card = () => {
@@ -62,7 +62,7 @@ export function createCards({ box, picture, failed, line, width, size }: CardOpt
       if (image.complete && image.naturalWidth) image.className = "ok";
       pictureBox.replaceChildren(image);
     } else icon(pictureBox, row);
-    nameBox.replaceChildren(nameLabel(row.name, row.dir, line(), width));
+    nameBox.replaceChildren(nameLabel(row.name, row.dir, lineWidth(), width));
     sizeLine.textContent = size(row);
   };
   return {

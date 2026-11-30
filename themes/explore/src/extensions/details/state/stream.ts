@@ -7,7 +7,7 @@ export async function read(
   url: string,
   maxBytes: number,
   each?: (chunk: string) => void,
-): Promise<{ s: string; full: boolean }> {
+): Promise<{ text: string; full: boolean }> {
   const response = await fetch(url, { headers: { Range: `bytes=0-${maxBytes - 1}` } });
   if (!response.ok || !response.body) throw new Error(String(response.status));
   const reader = response.body.getReader();
@@ -23,7 +23,7 @@ export async function read(
       // 206 means the server cut it at our range: full only if it says the file is that small
       const totalBytes = /\/(\d+)$/.exec(response.headers.get("content-range") || "")?.[1];
       return {
-        s: text,
+        text,
         full: response.status !== 206 || (!!totalBytes && +totalBytes <= maxBytes),
       };
     }
@@ -33,7 +33,7 @@ export async function read(
     if (!each) text += part;
     if (bytesRead >= maxBytes) {
       reader.cancel().catch(() => {});
-      return { s: text.slice(0, maxBytes), full: false };
+      return { text: text.slice(0, maxBytes), full: false };
     }
   }
 }
@@ -67,7 +67,7 @@ export function counter() {
         else if (code === 58 && depth === 1 && key !== "__linked") count++;
       }
     },
-    get n() {
+    get count() {
       return count;
     },
   };

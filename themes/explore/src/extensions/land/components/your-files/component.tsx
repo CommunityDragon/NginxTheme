@@ -4,7 +4,7 @@ import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../../../../core/i18n";
 import { storedList } from "../../state/own-files";
-import { doc } from "../../state/util";
+import { doc } from "../../state/page";
 import { OwnFile } from "../own-file";
 import { SectionTabs } from "../section-tabs";
 

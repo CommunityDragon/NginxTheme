@@ -22,16 +22,22 @@ export interface PhoneSheet {
 export interface SheetDeps {
   nav: HTMLElement;
   /** the menu button */
-  pj: HTMLElement | null;
+  menuButton: HTMLElement | null;
   /** search's full-screen palette */
-  full: MediaQueryList;
+  fullScreenSearch: MediaQueryList;
   toggle: Toggle;
   /** the sheet's history entry */
   entry: SheetHistory;
 }
 
 /** builds the sheet and wires its buttons, links and Tab */
-export function phoneSheet({ nav, pj: menuButton, full, toggle, entry }: SheetDeps): PhoneSheet {
+export function phoneSheet({
+  nav,
+  menuButton,
+  fullScreenSearch,
+  toggle,
+  entry,
+}: SheetDeps): PhoneSheet {
   const doc = document;
   const html = doc.documentElement;
   const { sheet, search: searchButton, pins: pinsSection } = sheetMarkup(nav);
@@ -43,7 +49,7 @@ export function phoneSheet({ nav, pj: menuButton, full, toggle, entry }: SheetDe
       doc.removeEventListener("cd:search-open", handOff);
       clearTimeout(fallbackTimer);
       entry.adopt();
-      if (!full.matches) toggle(false);
+      if (!fullScreenSearch.matches) toggle(false);
       else
         setTimeout(
           () => toggle(false, false, true),
@@ -125,5 +131,5 @@ export function phoneSheet({ nav, pj: menuButton, full, toggle, entry }: SheetDe
       focusable[e.shiftKey ? focusable.length - 1 : 0].focus();
     }
   });
-  return { sheet: sheet, refresh };
+  return { sheet, refresh };
 }

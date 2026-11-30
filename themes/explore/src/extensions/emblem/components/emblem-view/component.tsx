@@ -12,12 +12,12 @@ export interface Props {
   /** the page's patch ("" outside one) */
   patch: string;
   /** each tier's emblem PNG in this folder's listing, by tier */
-  have: Map<string, string>;
+  emblemUrls: Map<string, string>;
 }
 
 /** the emblem stage of the tier in the hash, the tier ladder and the files shown */
-export const EmblemView: FunctionComponent<Props> = ({ patch, have }) => {
-  const shownTiers = TIERS.filter((candidate) => have.has(candidate));
+export const EmblemView: FunctionComponent<Props> = ({ patch, emblemUrls }) => {
+  const shownTiers = TIERS.filter((candidate) => emblemUrls.has(candidate));
   const tierFromHash = () => {
     const hashTier = location.hash.slice(1);
     return shownTiers.includes(hashTier) ? hashTier : shownTiers[0];
@@ -38,7 +38,7 @@ export const EmblemView: FunctionComponent<Props> = ({ patch, have }) => {
       </div>
     );
   const assetRoot = `/${patchOrLatest(patch)}/plugins/rcp-fe-lol-static-assets/global/default/`;
-  const pngUrl = have.get(tier) as string;
+  const pngUrl = emblemUrls.get(tier) as string;
   const videoUrl =
     tier !== "iron" ? `${assetRoot}videos/ranked/emblem-wings-magic-${tier}.webm` : "";
   const playsVideo = videoUrl && allowsMotion();

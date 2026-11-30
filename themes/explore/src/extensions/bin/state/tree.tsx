@@ -14,7 +14,7 @@ const CHILDREN_PER_PAGE = 200; // children of one list/map rendered per "show mo
 const AUTO_OPEN_LINES = 300; // lines a body may auto-expand before nested containers stay folded
 
 /** one build: the lines drawn so far, and the lowercased query whose matches open containers */
-type Build = { n: number; q: string };
+type Build = { linesDrawn: number; query: string };
 
 /** what the tree lines need */
 export interface TreeOptions {
@@ -129,8 +129,9 @@ export function createTree({ t, rawOf, query }: TreeOptions) {
     const count = size(value);
     if (!count) return line(depth, head);
     const id = containers.push([value, depth]) - 1;
-    const open = build.n < AUTO_OPEN_LINES && (build.q ? holds(value, build.q) : count <= 40);
-    build.n++;
+    const open =
+      build.linesDrawn < AUTO_OPEN_LINES && (build.query ? holds(value, build.query) : count <= 40);
+    build.linesDrawn++;
     return [
       <div
         class={open ? "bin-line bin-line--container is-open" : "bin-line bin-line--container"}
@@ -144,7 +145,7 @@ export function createTree({ t, rawOf, query }: TreeOptions) {
     ];
   };
   const item = (head: Children, value: unknown, depth: number, build: Build): Children => {
-    build.n++;
+    build.linesDrawn++;
     if (Array.isArray(value)) {
       if (value.length && value.length <= 8 && value.every((entry) => typeof entry === "number"))
         return line(depth, [
@@ -188,11 +189,12 @@ export function createTree({ t, rawOf, query }: TreeOptions) {
     /** an object's fields, the containers holding the query's matches opened */
     body: (object: BinObject | undefined) => {
       const id = containers.push([object, -1]) - 1;
-      return children(id, 0, { n: 0, q: query().toLowerCase() });
+      return children(id, 0, { linesDrawn: 0, query: query().toLowerCase() });
     },
     /** a folded container's children, its own nested containers left folded */
-    open: (id: number) => children(id, 0, { n: AUTO_OPEN_LINES, q: "" }),
+    open: (id: number) => children(id, 0, { linesDrawn: AUTO_OPEN_LINES, query: "" }),
     /** the next children of a container cut at "show more" */
-    more: (id: number, from: number) => children(id, from, { n: 0, q: query().toLowerCase() }),
+    more: (id: number, from: number) =>
+      children(id, from, { linesDrawn: 0, query: query().toLowerCase() }),
   };
 }

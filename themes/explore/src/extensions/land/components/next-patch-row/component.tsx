@@ -29,18 +29,18 @@ export interface Props {
 
 /** one game's next patch: a countdown and a track to the estimate, or why there is none */
 export const NextPatchRow: FunctionComponent<Props> = ({ estimate, lang }) => {
-  const src = gameBadge(estimate.k);
+  const src = gameBadge(estimate.game);
   const icon = src ? <img src={src} alt="" /> : <em />;
-  const colorStyle = gameColor(estimate.k);
+  const colorStyle = gameColor(estimate.game);
   const head = (countdown: ComponentChildren) => (
     <div class="pt">
-      <b>{gameName(estimate.k)}</b>
+      <b>{gameName(estimate.game)}</b>
       <span class="cd">{countdown}</span>
     </div>
   );
-  if (!estimate.n || !estimate.cur || !estimate.since)
+  if (!estimate.patchCount || !estimate.current || !estimate.since)
     return (
-      <div class="next-patch-row none" style={colorStyle} data-g={estimate.k}>
+      <div class="next-patch-row none" style={colorStyle} data-g={estimate.game}>
         {icon}
         <div>
           {head(t("land.noEst"))}
@@ -49,29 +49,36 @@ export const NextPatchRow: FunctionComponent<Props> = ({ estimate, lang }) => {
         </div>
       </div>
     );
-  const href = `/${estimate.k}/latest/`;
-  if (!estimate.next || estimate.avg === undefined)
+  const href = `/${estimate.game}/latest/`;
+  if (!estimate.next || estimate.averageDays === undefined)
     return (
-      <a class="next-patch-row one" href={href} style={colorStyle} data-g={estimate.k}>
+      <a class="next-patch-row one" href={href} style={colorStyle} data-g={estimate.game}>
         {icon}
         <div>
           {head(t("land.noEst"))}
           <p>
-            <span class="v">{estimate.cur}</span>{" "}
-            {t(estimate.und ? "land.npUndated" : estimate.few ? "land.npFew" : "land.npOne", {
-              t: span((Date.now() - estimate.since) / DAY_MS, lang),
-              g: shortGameName(estimate.k),
-            })}
+            <span class="v">{estimate.current}</span>{" "}
+            {t(
+              estimate.hasUndated
+                ? "land.npUndated"
+                : estimate.fewGaps
+                  ? "land.npFew"
+                  : "land.npOne",
+              {
+                t: span((Date.now() - estimate.since) / DAY_MS, lang),
+                g: shortGameName(estimate.game),
+              },
+            )}
           </p>
           <div class="track">
             <b />
           </div>
           <div class="ends">
             <span>
-              {estimate.cur} · {date(estimate.since, lang, SHORT_DATE)}
+              {estimate.current} · {date(estimate.since, lang, SHORT_DATE)}
             </span>
             <span>
-              {estimate.nv} · {t("land.npUnknown")}
+              {estimate.nextVersion} · {t("land.npUnknown")}
             </span>
           </div>
         </div>
@@ -104,7 +111,7 @@ export const NextPatchRow: FunctionComponent<Props> = ({ estimate, lang }) => {
       class={late ? "next-patch-row late" : "next-patch-row"}
       href={href}
       style={colorStyle}
-      data-g={estimate.k}
+      data-g={estimate.game}
     >
       {icon}
       <div>
@@ -116,19 +123,19 @@ export const NextPatchRow: FunctionComponent<Props> = ({ estimate, lang }) => {
         )}
         <p>
           <span class="v">
-            {estimate.cur} → {estimate.nv}
+            {estimate.current} → {estimate.nextVersion}
           </span>{" "}
           {late
             ? t("land.npWas", { d: date(estimate.next, lang, WEEKDAY_DATE) })
-            : (estimate.sd || 0) >= 0.5 && hasPlusMinus()
+            : (estimate.spreadDays || 0) >= 0.5 && hasPlusMinus()
               ? keepPlusMinus(
                   t("land.npExpPm", {
                     d: date(estimate.next, lang, WEEKDAY_DATE),
-                    pm: days(estimate.sd || 0, lang),
+                    pm: days(estimate.spreadDays || 0, lang),
                   }),
                 )
               : t("land.npExp", { d: date(estimate.next, lang, WEEKDAY_DATE) })}{" "}
-          · {t("land.npEvery", { n: days(estimate.avg, lang) })}
+          · {t("land.npEvery", { n: days(estimate.averageDays, lang) })}
         </p>
         <div class="track">
           <i style={`width:${duePercent}%`} />
@@ -139,10 +146,10 @@ export const NextPatchRow: FunctionComponent<Props> = ({ estimate, lang }) => {
           <div class="ends" style={`grid-template-columns:${duePercent}% minmax(0,1fr)`}>
             <span>
               <span>
-                {estimate.cur} · {date(estimate.since, lang, SHORT_DATE)}
+                {estimate.current} · {date(estimate.since, lang, SHORT_DATE)}
               </span>
               <span>
-                {estimate.nv} · {date(estimate.next, lang, SHORT_DATE)}
+                {estimate.nextVersion} · {date(estimate.next, lang, SHORT_DATE)}
               </span>
             </span>
             <span class="lv">
@@ -152,11 +159,11 @@ export const NextPatchRow: FunctionComponent<Props> = ({ estimate, lang }) => {
         ) : (
           <div class="ends">
             <span>
-              {estimate.cur} · {date(estimate.since, lang, SHORT_DATE)}
+              {estimate.current} · {date(estimate.since, lang, SHORT_DATE)}
             </span>
             <span>{Math.round(progress)}%</span>
             <span>
-              {estimate.nv} · {date(estimate.next, lang, SHORT_DATE)}
+              {estimate.nextVersion} · {date(estimate.next, lang, SHORT_DATE)}
             </span>
           </div>
         )}

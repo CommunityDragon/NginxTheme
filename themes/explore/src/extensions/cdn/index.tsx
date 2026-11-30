@@ -96,7 +96,7 @@ export default async function mount(ctx: Ctx) {
           t={t}
           endpoint={current}
           shape={spec[3]}
-          json={isJson}
+          isJson={isJson}
           src={image(current)}
           params={params}
           values={selection}

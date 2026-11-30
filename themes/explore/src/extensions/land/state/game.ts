@@ -1,7 +1,7 @@
 // The root of a game other than the main one (/tft/, /val/, ...): its export folders and the last
 // export, cached per game (cd.feed.<game>)
 import GAMES from "virtual:cd-games-land";
-import { type Entry, fetchJson, listFolders, versionFolders } from "./util";
+import { type Entry, fetchJson, listFolders, versionFolders } from "./listing";
 
 /** a game's export.json: what the exporter wrote */
 export interface Export {

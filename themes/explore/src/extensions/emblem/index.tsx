@@ -31,7 +31,7 @@ export default async function mount({ route }: Ctx) {
       title={t("emblem.title")}
       subtitle={emblemUrls.size ? tn("emblem.sub", emblemUrls.size) : undefined}
     >
-      <EmblemView patch={route.patch} have={emblemUrls} />
+      <EmblemView patch={route.patch} emblemUrls={emblemUrls} />
     </ViewFrame>,
     section,
   );

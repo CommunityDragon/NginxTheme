@@ -18,9 +18,9 @@ export interface MenuDeps {
   ctx: Ctx;
   nav: HTMLElement;
   /** the menu button (Projects on wide screens) */
-  pj: HTMLElement | null;
+  menuButton: HTMLElement | null;
   phone: MediaQueryList;
-  full: MediaQueryList;
+  fullScreenSearch: MediaQueryList;
   /** the sheet's history entry */
   entry: SheetHistory;
   /** closes the desktop panel */
@@ -31,9 +31,9 @@ export interface MenuDeps {
 export function phoneMenu({
   ctx,
   nav,
-  pj: menuButton,
+  menuButton,
   phone,
-  full,
+  fullScreenSearch,
   entry,
   hidePanel,
 }: MenuDeps): PhoneMenu {
@@ -59,7 +59,7 @@ export function phoneMenu({
   updateRole();
   let menuSheet: PhoneSheet | undefined;
   let hideTimer = 0;
-  const buildSheet = () => phoneSheet({ nav, pj: menuButton, full, toggle, entry });
+  const buildSheet = () => phoneSheet({ nav, menuButton, fullScreenSearch, toggle, entry });
 
   // quick: no fade, for a hand-off to what opens on top (search, settings)
   const toggle: Toggle = (open = !html.classList.contains("mo"), byKeyboard, quick) => {

@@ -1,6 +1,6 @@
 // Earlier seasons or major versions before a first fetch: one row of bars each
 import type { FunctionComponent } from "preact";
-import { bars } from "../../state/util";
+import { bars } from "../../state/placeholders";
 import { PlaceholderBar } from "../placeholder-bar";
 
 /** TimelinePlaceholder's props */

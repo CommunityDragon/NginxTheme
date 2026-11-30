@@ -2,8 +2,9 @@
 import GAMES from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
+import { when } from "../../state/format";
 import type { Game } from "../../state/game";
-import { bars, when } from "../../state/util";
+import { bars } from "../../state/placeholders";
 import { shape, shapeGuess } from "../../state/version-shape";
 import { EarlierVersions } from "../earlier-versions";
 import { PlaceholderBar } from "../placeholder-bar";
@@ -48,15 +49,15 @@ export const GameVersions: FunctionComponent<Props> = ({ data, game, CD }) => {
         {layout
           ? layout.tiles.map(([folder, time]) => (
               <a
-                class={folder === layout.lv ? "tile tile--live" : "tile"}
+                class={folder === layout.liveFolder ? "tile tile--live" : "tile"}
                 href={`/${game}/${folder}/`}
                 key={folder}
               >
                 <b class="num">{folder}</b>
                 <span>
-                  {layout.nd.has(folder)
+                  {layout.undated.has(folder)
                     ? t("land.noDate")
-                    : folder === layout.pb
+                    : folder === layout.pbeFolder
                       ? `PBE · ${when(time, CD.lang)}`
                       : when(time, CD.lang)}
                 </span>
@@ -74,7 +75,7 @@ export const GameVersions: FunctionComponent<Props> = ({ data, game, CD }) => {
             ))}
       </div>
       {layout
-        ? layout.by.size > 0 && <EarlierVersions game={game} majors={layout.by} />
+        ? layout.folded.size > 0 && <EarlierVersions game={game} majors={layout.folded} />
         : rowCount > 0 && (
             <>
               <h3>{t("land.earlierV")}</h3>

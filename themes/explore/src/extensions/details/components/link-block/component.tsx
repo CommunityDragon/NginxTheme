@@ -12,7 +12,7 @@ export interface Props {
   patch: string;
   /** the version that patch is on now; "" when unknown */
   version: string;
-  /** "patch" while the link is pinned to that version (data-tab, handled in index.tsx) */
+  /** "patch" while the link is pinned to that version (data-tab, handled in state/clicks.ts) */
   tab: string;
 }
 

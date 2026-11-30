@@ -9,13 +9,13 @@ export interface InputDeps {
   popup: Popup;
   panel: Panel;
   /** the menu button: on a phone it toggles the sheet instead */
-  pj: HTMLElement | null;
+  menuButton: HTMLElement | null;
   phone: MediaQueryList;
   toggle: Toggle;
 }
 
 /** registers the listeners; returns openHovered, for a trigger already under the pointer */
-export function panelInput({ popup, panel, pj: menuButton, phone, toggle }: InputDeps) {
+export function panelInput({ popup, panel, menuButton, phone, toggle }: InputDeps) {
   const doc = document;
   const { positioner, triggers, panels } = popup;
   let hoverOpenedAt = 0;

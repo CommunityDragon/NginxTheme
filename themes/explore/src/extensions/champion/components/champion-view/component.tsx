@@ -86,8 +86,8 @@ export const ChampionView: FunctionComponent<Props> = ({ patch }) => {
       champion.skins.find((candidate) => candidate.id === hash.skin) || champion.skins[0];
     heroArt({
       src: lolGameDataUrl(patch, skin?.splashPath),
-      h: champion.name,
-      p: champion.title,
+      heading: champion.name,
+      line: champion.title,
       lang,
     });
     // lang: the champion can load before the summary that tells which locale the data is in

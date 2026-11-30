@@ -57,7 +57,7 @@ export function createList({ t, box, state, bin, tree, onCount, onSelect }: List
   function page() {
     if (state.tab !== "tree" || shown >= rows.length) return;
     const end = Math.min(rows.length, shown + PAGE_SIZE);
-    const query = state.q.trim();
+    const query = state.query.trim();
     sentinel.before(
       fragment(
         rows
@@ -67,7 +67,7 @@ export function createList({ t, box, state, bin, tree, onCount, onSelect }: List
               name={key}
               type={String(object.__type ?? "")}
               open={state.open.has(key) || autoOpened.has(key)}
-              selected={state.sel === key}
+              selected={state.selected === key}
               query={query}
             />
           )),
@@ -90,7 +90,7 @@ export function createList({ t, box, state, bin, tree, onCount, onSelect }: List
     shown = 0;
     observer.disconnect();
     if (state.tab === "json") {
-      const object = bin.byKey.get(state.sel);
+      const object = bin.byKey.get(state.selected);
       let json = object ? JSON.stringify(object, null, 2) : "";
       const isCut = json.length > 2e5;
       if (isCut) json = `${json.slice(0, 2e5)}\n…`;
@@ -105,7 +105,9 @@ export function createList({ t, box, state, bin, tree, onCount, onSelect }: List
       return;
     }
     if (!rows.length) {
-      box.replaceChildren(fragment(<div class="empty">{t("none", { q: state.q.trim() })}</div>));
+      box.replaceChildren(
+        fragment(<div class="empty">{t("none", { q: state.query.trim() })}</div>),
+      );
       return;
     }
     box.textContent = "";
@@ -117,8 +119,8 @@ export function createList({ t, box, state, bin, tree, onCount, onSelect }: List
   /** select an object; clicking the selected one again folds it, `keep` forces it open */
   const select = (key: string, scroll: boolean, keep = false) => {
     const shownRow = rowOf(key);
-    const open = state.sel !== key || keep || !shownRow?.classList.contains("is-open");
-    state.sel = key;
+    const open = state.selected !== key || keep || !shownRow?.classList.contains("is-open");
+    state.selected = key;
     open ? state.open.add(key) : state.open.delete(key);
     if (!open) autoOpened.delete(key);
     history.replaceState(history.state, "", `#${encodeURIComponent(key)}`);

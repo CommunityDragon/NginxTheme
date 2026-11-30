@@ -5,6 +5,7 @@ import { exportLine, ghostExport } from "../../state/export-stats";
 import type { FeedItem } from "../../state/feed-items";
 import {
   ago,
+  capitalize,
   clock,
   DAY_MS,
   date,
@@ -13,7 +14,6 @@ import {
   shortGameName,
   WEEKDAY_DATE,
 } from "../../state/format";
-import { capitalize } from "../../state/util";
 import { GhostText } from "../ghost-text";
 import { NewChampions } from "../new-champions";
 
@@ -29,25 +29,25 @@ export interface Props {
 
 /** one update on the timeline: when, what and its game */
 export const UpdateFeedItem: FunctionComponent<Props> = ({ item, lang, wait }) => {
-  const meta = [item.s, exportLine(item.e)].filter(Boolean).join(" · ");
+  const meta = [item.meta, exportLine(item.stats)].filter(Boolean).join(" · ");
   // an update's build and counts to come (the main game's lines have neither)
-  const ghost = wait && item.lv ? ghostExport(item.k) : undefined;
-  const src = gameBadge(item.k);
+  const ghost = wait && item.isLive ? ghostExport(item.game) : undefined;
+  const src = gameBadge(item.game);
   return (
-    <a class="fi" href={item.href} style={gameColor(item.k)} data-g={item.k}>
-      <time dateTime={new Date(item.ts).toISOString()}>
-        {capitalize(ago(item.ts, lang))}
+    <a class="fi" href={item.href} style={gameColor(item.game)} data-g={item.game}>
+      <time dateTime={new Date(item.time).toISOString()}>
+        {capitalize(ago(item.time, lang))}
         <small>
-          <span>{date(item.ts, lang, WEEKDAY_DATE)}</span>
+          <span>{date(item.time, lang, WEEKDAY_DATE)}</span>
           <span class="cs">, </span>
-          <span>{clock(item.ts, lang)}</span>
+          <span>{clock(item.time, lang)}</span>
         </small>
       </time>
       <i class="timeline__node" />
       <span class="fb">
         <b>
-          {item.t}
-          {Date.now() - item.ts < DAY_MS && <em>{t("land.fNew")}</em>}
+          {item.title}
+          {Date.now() - item.time < DAY_MS && <em>{t("land.fNew")}</em>}
         </b>
         <span class="update-feed__meta">
           {meta}
@@ -62,11 +62,13 @@ export const UpdateFeedItem: FunctionComponent<Props> = ({ item, lang, wait }) =
             </>
           )}
         </span>
-        {!!item.hl?.[0].length && <NewChampions champions={item.hl[0]} channel={item.hl[1]} />}
+        {!!item.champions?.[0].length && (
+          <NewChampions champions={item.champions[0]} channel={item.champions[1]} />
+        )}
       </span>
       <span class="update-feed__game">
         {src && <img src={src} alt="" />}
-        {shortGameName(item.k)}
+        {shortGameName(item.game)}
       </span>
     </a>
   );

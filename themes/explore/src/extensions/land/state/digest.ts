@@ -15,8 +15,8 @@
 import { MAIN, OTHER } from "virtual:cd-games-land";
 import { type GameFolders, liveDir } from "./game";
 import { fetchHomeData } from "./home-data";
+import { compareVersions, type Entry, fetchJson, listFolders, versionFolders } from "./listing";
 import { patchHistories } from "./patch-history";
-import { compareVersions, type Entry, fetchJson, listFolders, versionFolders } from "./util";
 
 /** what the landing blocks show, cached in localStorage cd.feed (its field names are the stored
  *  format) */

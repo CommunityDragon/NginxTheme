@@ -29,3 +29,6 @@ export const FEED_ROWS: [number, ("long" | "medium")?][] = [
   [44, "medium"],
   [58, "medium"],
 ];
+/** n placeholders (a list of bars, A2-n7) */
+export const bars = (count: number, bar: (i: number) => preact.JSX.Element) =>
+  Array.from({ length: count }, (_, i) => bar(i));
