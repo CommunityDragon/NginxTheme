@@ -35,10 +35,10 @@ export const rows = () => {
   const o: Record<string, (typeof meta)[string]> = { ...meta };
   for (const [id, m] of Object.entries(extra))
     o[id] = {
-      d: m.default !== false,
-      q: !!m.required,
-      c: m.contributes || {},
-      h: [],
+      isDefault: m.default !== false,
+      isRequired: !!m.required,
+      contributes: m.contributes || {},
+      hooks: [],
     };
   return o;
 };
@@ -60,18 +60,18 @@ export function list(): ExtInfo[] {
       name: H.CD.t(`ext.${id}.name`, name),
       description: H.CD.t(`ext.${id}.description`, description),
       on: !H.CD.disabledExtensions[id],
-      want: m.q || (u[id] == null ? m.d : u[id] === 1),
-      required: m.q,
+      want: m.isRequired || (u[id] == null ? m.isDefault : u[id] === 1),
+      required: m.isRequired,
       live: !!on.get(id)?.m.deactivate,
-      game: !!m.g,
+      game: !!m.isGame,
     };
   });
 }
 export function set(id: string, want: boolean) {
   const m = rows()[id];
-  if (!m || m.q) return;
+  if (!m || m.isRequired) return;
   const u = choices();
-  if (want === m.d) delete u[id];
+  if (want === m.isDefault) delete u[id];
   else u[id] = want ? 1 : 0;
   H.CD.setStored("cd.ext", Object.keys(u).length ? JSON.stringify(u) : null);
   // live off: the extension undoes itself; its triggers in core stop, and CSS hides them (x-<id>)

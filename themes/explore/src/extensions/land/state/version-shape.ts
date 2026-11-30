@@ -28,7 +28,7 @@ export function shape(x: Game) {
 /** before a first fetch, the shape to draw ([tiles, folded rows]): what home last counted for the
  *  game, else its manifest's (version.shape), so the arrival moves nothing */
 export const shapeGuess = (CD: CDGlobal, gm: string): [number, number] =>
-  read(CD)?.y?.[gm]?.s || GAMES[gm].s || [1, 0];
+  read(CD)?.y?.[gm]?.s || GAMES[gm].shape || [1, 0];
 /** a short left column (up to four rows of tiles and folded rows): the popular folders go under it
  *  instead of leaving it empty beside a tall sidebar */
 export const isFew = ([n, g]: [number, number]) => Math.ceil(n / 4) + g <= 4;

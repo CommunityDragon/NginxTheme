@@ -67,7 +67,7 @@ export function items(g: Digest, l: string): FeedItem[] {
     const e = hm?.e[k];
     // a folder that ends in its build (version.build): before home's data (or without its
     // export), that is it
-    const b = e?.n || GAMES[k].b?.exec(x[0])?.[1];
+    const b = e?.n || GAMES[k].buildPattern?.exec(x[0])?.[1];
     const lp = patchOf(k, x[0]);
     it.push({
       ts: x[1],

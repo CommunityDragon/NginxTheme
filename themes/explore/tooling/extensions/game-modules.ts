@@ -33,8 +33,8 @@ export function verModule(gs: G[]) {
   return `${rs.map((r, i) => `const r${i}=${r};`).join("")}export default [${rows.join(",")}];`;
 }
 
-/** virtual:cd-games-land: MAIN, OTHER (in home order) and {game: {c: {channel: [card art URL,
- *  position]}, p: popular, ...}}, the landing's per-game data (types.d.ts) */
+/** virtual:cd-games-land: MAIN, OTHER (in home order) and {game: {cards: {channel: [card art URL,
+ *  position]}, popular, ...}}, the landing's per-game data (types.d.ts) */
 export function landModule(gs: G[]) {
   const imp: string[] = [];
   const o = gs.map((g) => {
@@ -51,16 +51,17 @@ export function landModule(gs: G[]) {
     const x = gh?.export;
     // what is left out takes the landing's default (api.ts Game)
     const f = [
-      `c:{${c.join(",")}}`,
-      `p:${S(g.popular)}`,
-      `a:${S(g.color)}`,
-      v.patch && `n:${re(v.patch)}`,
-      v.build && `b:${re(v.build)}`,
-      v.dated && `d:${S(v.dated)}`,
-      v.shape && `s:${S(v.shape)}`,
-      v.empty && "e:1",
-      gh?.version && `v:${S(gh.version)}`,
-      x && `x:${S({ f: x.files, b: x.bytes, i: x.images, d: x.took, n: x.build })}`,
+      `cards:{${c.join(",")}}`,
+      `popular:${S(g.popular)}`,
+      `color:${S(g.color)}`,
+      v.patch && `patchPattern:${re(v.patch)}`,
+      v.build && `buildPattern:${re(v.build)}`,
+      v.dated && `dated:${S(v.dated)}`,
+      v.shape && `shape:${S(v.shape)}`,
+      v.empty && "empty:1",
+      gh?.version && `ghostVersion:${S(gh.version)}`,
+      x &&
+        `ghostExport:${S({ files: x.files, bytes: x.bytes, images: x.images, took: x.took, build: x.build })}`,
     ];
     return `${S(g.id)}:{${f.filter(Boolean).join(",")}}`;
   });

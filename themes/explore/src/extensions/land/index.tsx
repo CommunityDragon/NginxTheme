@@ -71,7 +71,7 @@ export default async function mount({ CD }: Ctx) {
       console.warn("[cd] land", e);
       if (x) return;
       // a game before its first export (version.empty): its landing anyway, the Live card waiting
-      if (GAMES[gm].e) return draw({ v: 1, at: 0, p: [], f: [] });
+      if (GAMES[gm].empty) return draw({ v: 1, at: 0, p: [], f: [] });
       // nothing to show: drop the empty block and bring the plain listing back
       box.remove();
       d.documentElement.classList.remove("lroot");

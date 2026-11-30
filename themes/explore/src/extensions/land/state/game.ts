@@ -32,7 +32,7 @@ export const gkey = (g: string) => `cd.feed.${g}`;
 // [path, label when the file name alone is ambiguous: a land.c.* caption, or a shorter path]
 export type Groups = [string, ([string] | [string, string])[]][];
 /** its popular files use {set} (api.ts Game popular): only those need latest/'s folders */
-export const sets = (g: string) => !!GAMES[g].p[0]?.[1].some(([p]) => p.includes("{set}"));
+export const sets = (g: string) => !!GAMES[g].popular[0]?.[1].some(([p]) => p.includes("{set}"));
 
 export function readGame(CD: CDGlobal, g: string): Game | null {
   try {

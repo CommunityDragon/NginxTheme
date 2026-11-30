@@ -11,7 +11,7 @@ export const pmOk = () => {
 };
 
 /** a game's accent colour as a link's --gc; its names come from games.<k> and games.<k>Short */
-export const gc = (g: string) => `--gc:${GAMES[g].a}`;
+export const gc = (g: string) => `--gc:${GAMES[g].color}`;
 export const badge = (g: string) =>
   d.querySelector<HTMLImageElement>(`#gpop [data-g="${g}"] img`)?.src;
 export const art = (g: string) =>

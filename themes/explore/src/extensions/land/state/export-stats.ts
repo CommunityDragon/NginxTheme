@@ -25,4 +25,8 @@ export const took = (s: string, l: string) => {
 /** what an export adds, as ghost text (a bar the size of the words) while home's data still loads
  *  after the early draw, so the spotlight's stats and an update's counts take their room already:
  *  about the game's export today (home.ghost.export) */
-export const ghostEx = (k: string): Ex | undefined => GAMES[k].x;
+export const ghostEx = (k: string): Ex | undefined => {
+  const x = GAMES[k].ghostExport;
+  // the digest's short keys (Ex): it is cached in localStorage, so its shape stays put
+  return x && { f: x.files, b: x.bytes, i: x.images, d: x.took, n: x.build };
+};

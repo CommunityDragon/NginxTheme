@@ -7,7 +7,8 @@ import { cmp } from "./util";
 
 /** the patch a folder is a build of (its game's version.patch): "13.10.00.5893614" of 13.10, "18.7.0"
  *  of 18.7, "7.11.16" of 7.11 */
-export const patchOf = (k: string, v: string) => (GAMES[k].n || /^\d+\.\d+/).exec(v)?.[0] || v;
+export const patchOf = (k: string, v: string) =>
+  (GAMES[k].patchPattern || /^\d+\.\d+/).exec(v)?.[0] || v;
 /** one entry per patch, at its first build; pbe/'s folder only once it is live too (a test build is
  *  not a patch yet). Going down the versions the dates must go back in time: a folder newer than a
  *  later patch's was exported after it (a backfill), so its date is not when it shipped */

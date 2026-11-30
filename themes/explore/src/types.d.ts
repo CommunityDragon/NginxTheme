@@ -70,37 +70,40 @@ declare module "virtual:cd-en" {
 
 /** core/ext/host.ts tables, compiled from the manifests (tooling/extensions/manifests.ts) */
 declare module "virtual:cd-ext" {
-  /** [id, kind (0 now, 1 idle, 2 press, 3 hover, 4 focus; +8 prefetch only), state test, delay ms or
-   *  selector, command] */
-  export const T: [
-    string,
-    number,
-    0 | ((C: CDGlobal, r: import("./core/route").Route) => boolean),
-    (string | number)?,
-    string?,
+  /** when to activate or prefetch each extension: a row per manifest condition (except hooks) */
+  export const triggers: [
+    id: string,
+    /** what starts it (core/ext/trigger-kind.ts TriggerKind), + PREFETCH_ONLY */
+    kind: number,
+    /** the condition's page-state test (core/ext/conditions.ts compile()); 0 for none */
+    test: 0 | ((C: CDGlobal, r: import("./core/route").Route) => boolean),
+    /** ms to wait (now, idle) or the selector of the element (press, hover, focus) */
+    delayOrSelector?: string | number,
+    /** the command a press runs */
+    command?: string,
   ][];
-  /** command -> [extension, opens a text field] */
-  export const K: Record<string, [string, number]>;
-  /** [key combo, command] */
-  export const Y: [string, string][];
-  /** English load-failure message per extension */
-  export const F: Record<string, string>;
+  /** command -> the extension that registers it, and whether it opens a text field (1) */
+  export const commands: Record<string, [extension: string, opensTextField: number]>;
+  /** key combo ("mod+k", "/") -> command, in manifest order */
+  export const keyBindings: [combo: string, command: string][];
+  /** English load-failure message per extension (en.json <id>.loadFail) */
+  export const loadFailMessages: Record<string, string>;
   /** extension -> import() of its chunk (a game has none) */
-  export const L: Record<string, () => Promise<import("./core/ext/api").Module>>;
+  export const chunks: Record<string, () => Promise<import("./core/ext/api").Module>>;
 }
 declare module "virtual:cd-ext-meta" {
   const meta: Record<
     string,
     {
       /** on by default */
-      d: boolean;
+      isDefault: boolean;
       /** required */
-      q: boolean;
-      c: import("./core/ext/api").Listed;
+      isRequired: boolean;
+      contributes: import("./core/ext/api").Listed;
       /** hooks that activate it */
-      h: string[];
+      hooks: string[];
       /** a game (contributes.game) */
-      g?: 1;
+      isGame?: 1;
     }
   >;
   export default meta;
@@ -138,21 +141,21 @@ declare module "virtual:cd-games-land" {
     string,
     {
       /** channel -> [card art URL, object-position] */
-      c: Record<string, [string, string]>;
+      cards: Record<string, [string, string]>;
       /** popular files */
-      p: [string, ([string] | [string, string])[]][];
+      popular: [string, ([string] | [string, string])[]][];
       /** accent colour (color) */
-      a: string;
+      color: string;
       /** version.patch, version.build */
-      n?: RegExp;
-      b?: RegExp;
+      patchPattern?: RegExp;
+      buildPattern?: RegExp;
       /** version.dated, version.shape, version.empty */
-      d?: string;
-      s?: [number, number];
-      e?: 1;
+      dated?: string;
+      shape?: [number, number];
+      empty?: 1;
       /** home.ghost: version, export as {files f, bytes b, images i, took d, build n} */
-      v?: string;
-      x?: { f: number; b: number; i: number; d: string; n?: string };
+      ghostVersion?: string;
+      ghostExport?: { files: number; bytes: number; images: number; took: string; build?: string };
     }
   >;
   export default games;

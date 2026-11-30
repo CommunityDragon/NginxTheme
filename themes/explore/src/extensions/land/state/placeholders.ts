@@ -9,7 +9,7 @@ export const season = () => {
 };
 /** what each game's row says before home's data, as ghost words: today's version lengths
  *  (home.ghost.version) */
-export const ghostVersion = (k: string) => GAMES[k].v || "8.8";
+export const ghostVersion = (k: string) => GAMES[k].ghostVersion || "8.8";
 /** the feed's usual shape (what it shows before "more": five days, eight updates): a day line (0)
  *  above one or two updates, each a title bar's width and whether its subline wraps (home.css says
  *  where): an update's with file counts (long) does on a phone and in the two columns, a shipped

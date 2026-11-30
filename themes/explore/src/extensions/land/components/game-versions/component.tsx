@@ -34,7 +34,7 @@ export const GameVersions: FunctionComponent<Props> = ({ data: x, game: gm, CD }
       {/* narrow tiles while every name fits; before a fetch, unless its names end in a build */}
       <div
         class={
-          (s ? s.tiles.every(([v]) => v.length <= 7) : !GAMES[gm].b)
+          (s ? s.tiles.every(([v]) => v.length <= 7) : !GAMES[gm].buildPattern)
             ? "tiles wide lean"
             : "tiles wide"
         }

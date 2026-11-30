@@ -15,6 +15,7 @@ import type { Game } from "../../../../shared/games/types.ts";
 import { GAMES } from "../../../../shared/tooling/games.ts";
 import type { Condition, Manifest } from "../../src/core/ext/api";
 import { compile } from "../../src/core/ext/conditions.ts";
+import { PREFETCH_ONLY, TriggerKind } from "../../src/core/ext/trigger-kind.ts";
 import { check } from "./manifest-check.ts";
 
 export const EXT_IDS = {
@@ -22,8 +23,6 @@ export const EXT_IDS = {
   meta: "virtual:cd-ext-meta",
   info: "virtual:cd-ext-info",
 };
-/** trigger kinds in core's table (host.ts); +8: prefetch only */
-const KIND = { now: 0, idle: 1, press: 2, hover: 3, focus: 4 } as const;
 
 export type Manifests = Map<string, Manifest>;
 
@@ -102,14 +101,14 @@ function row(id: string, c: Condition, prefetch: boolean) {
   const pred = p ? `(${/\br\./.test(p) ? "C,r" : "C"})=>${p}` : "0";
   const kind =
     (c.press
-      ? KIND.press
+      ? TriggerKind.press
       : c.hover
-        ? KIND.hover
+        ? TriggerKind.hover
         : c.focus
-          ? KIND.focus
+          ? TriggerKind.focus
           : c.at === "idle"
-            ? KIND.idle
-            : KIND.now) + (prefetch ? 8 : 0);
+            ? TriggerKind.idle
+            : TriggerKind.now) + (prefetch ? PREFETCH_ONLY : 0);
   const arg = c.press || c.hover || c.focus || c.after || 0;
   // a state row's delay and a row's command are left off when there is none
   const t = [S(id), String(kind), pred];
@@ -137,7 +136,7 @@ export function coreModule(ms: Manifests, dir: string, fail: Record<string, stri
     }
   }
   const F = Object.fromEntries(Object.entries(fail).filter(([id]) => ms.has(id)));
-  return `export const T=[${T.join(",")}];export const K=${S(K)};export const Y=${S(Y)};export const F=${S(F)};export const L={${L.join(",")}};`;
+  return `export const triggers=[${T.join(",")}];export const commands=${S(K)};export const keyBindings=${S(Y)};export const loadFailMessages=${S(F)};export const chunks={${L.join(",")}};`;
 }
 
 /** virtual:cd-ext-meta */
@@ -145,12 +144,14 @@ export function metaModule(ms: Manifests) {
   const o: Record<string, unknown> = {};
   for (const [id, m] of ms)
     o[id] = {
-      d: m.default !== false,
-      q: !!m.required,
+      isDefault: m.default !== false,
+      isRequired: !!m.required,
       // a game's data is the build's (tooling/extensions/games.ts), not the runtime's
-      c: Object.fromEntries(Object.entries(m.contributes || {}).filter(([k]) => k !== "game")),
-      h: [...m.activate, ...(m.prefetch || [])].filter((c) => c.hook).map((c) => c.hook),
-      ...(m.contributes?.game ? { g: 1 } : {}),
+      contributes: Object.fromEntries(
+        Object.entries(m.contributes || {}).filter(([k]) => k !== "game"),
+      ),
+      hooks: [...m.activate, ...(m.prefetch || [])].filter((c) => c.hook).map((c) => c.hook),
+      ...(m.contributes?.game ? { isGame: 1 } : {}),
     };
   return `export default ${S(o)};`;
 }
@@ -174,5 +175,5 @@ export function bootDefine(ms: Manifests) {
     for (const c of m.contributes?.reserve || []) r[c] = id;
     for (const c of m.activate) if (typeof c.view === "string" && c.view) v[c.view] = id;
   }
-  return S({ d, q, r, v });
+  return S({ offByDefault: d, required: q, classOwners: r, viewOwners: v });
 }

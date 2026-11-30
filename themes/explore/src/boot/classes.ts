@@ -30,7 +30,7 @@ if (prefs.noart) cls.push("p-noart");
 if (Date.now() - Number(get("cd.notice") || 0) < 14 * 864e5) cls.push("nn");
 // x-<id>: an extension is off (CSS hides what would open it)
 for (const x in xo) cls.push(`x-${x}`);
-h.className = cls.filter((c) => !xo[__EXT__.r[c]]).join(" ");
+h.className = cls.filter((c) => !xo[__EXT__.classOwners[c]]).join(" ");
 h.style.setProperty("--g", COLOR[g]);
 // iPhone Safari 26+, in the browser: main.css (html.edge) keeps the window's scroll native and
 // lays the nav out so its blur reaches behind the status bar (#nx, #no, #nw).

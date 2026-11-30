@@ -57,6 +57,6 @@ export function model(
 
 /** a game's patches whose dates are when they shipped (version.dated) */
 export const dated = <T extends [string, ...unknown[]]>(k: string, ps: T[]) => {
-  const d = GAMES[k].d;
+  const d = GAMES[k].dated;
   return d ? ps.filter(([v]) => cmp(v, d) >= 0) : ps;
 };

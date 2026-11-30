@@ -14,7 +14,7 @@ export interface Props {
 }
 
 export const PopularFiles: FunctionComponent<Props> = ({ data: x, game: gm, CD }) => {
-  const groups: Groups = GAMES[gm].p;
+  const groups: Groups = GAMES[gm].popular;
   if (!sets(gm)) return <PopularIndex CD={CD} game={gm} groups={groups} />;
   if (!x) return <PopularIndex CD={CD} game={gm} groups={groups} firstPending />;
   const set = x.f

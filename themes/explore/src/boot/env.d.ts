@@ -6,10 +6,10 @@ declare const __IMG__: Record<string, string>;
 /** tooling/extensions/manifests.ts bootDefine(): extensions off by default (d) and required (q), the <html> classes
  *  (r) and views (v) that belong to one */
 declare const __EXT__: {
-  d: string[];
-  q: string[];
-  r: Record<string, string>;
-  v: Record<string, string>;
+  offByDefault: string[];
+  required: string[];
+  classOwners: Record<string, string>;
+  viewOwners: Record<string, string>;
 };
 // hero art positions (art-<game>), accent colours, the main game's id, a regex matching a game's root
 // segment, whether game root r has path views, the view a folder f (under <root>/<channel>/, with its

@@ -40,7 +40,7 @@ export const GameSidebar: FunctionComponent<Props> = ({ data: x, game: gm, CD, f
     );
   };
   // before a first fetch: its pbe card too where it has art for one (card-pbe.webp)
-  const hasPbe = (x ? !!(x.pt || x.pe) : true) && !!GAMES[gm].c.pbe;
+  const hasPbe = (x ? !!(x.pt || x.pe) : true) && !!GAMES[gm].cards.pbe;
   return (
     <aside class="homegrid__side side">
       <h2>{t("home.channels")}</h2>

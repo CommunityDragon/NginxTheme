@@ -20,7 +20,7 @@ export const add = <T>(m: Map<string, [string, T][]>, k: string, v: [string, T])
 // extensions a hook activates (manifest `hook`), not active yet: activated, then given the hook
 const waiting = (name: string) =>
   Object.entries(meta)
-    .filter(([x, m]) => m.h.includes(name) && !on.has(x) && !H.CD.disabledExtensions[x])
+    .filter(([x, m]) => m.hooks.includes(name) && !on.has(x) && !H.CD.disabledExtensions[x])
     .map(([x]) => x);
 export function emit(name: string, detail?: unknown) {
   log("hook", name, detail);

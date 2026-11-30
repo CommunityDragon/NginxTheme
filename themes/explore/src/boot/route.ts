@@ -45,10 +45,10 @@ export const xo: Record<string, 1> = {};
   try {
     u = JSON.parse(get("cd.ext") || "{}") || {};
   } catch {}
-  for (const x of __EXT__.d) if (u[x] !== 1) xo[x] = 1;
-  for (const x in u) if (u[x] === 0 && !__EXT__.q.includes(x)) xo[x] = 1;
+  for (const x of __EXT__.offByDefault) if (u[x] !== 1) xo[x] = 1;
+  for (const x in u) if (u[x] === 0 && !__EXT__.required.includes(x)) xo[x] = 1;
 }
-if (xo[__EXT__.v[vw]]) vw = "";
+if (xo[__EXT__.viewOwners[vw]]) vw = "";
 // a tool view (?view=cdn, ?view=docs, ?bin=) is a "dir" page wherever it is opened.
 // st: the status a status page was sent for. 404.html and 500.html (nginx's error_page, served at
 // the URL asked for) set window.CDS before this runs; both are "nf" pages.

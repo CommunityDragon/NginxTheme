@@ -7,7 +7,7 @@ import { H, list, owner, parse, rows, set, ver } from "./registry";
 
 export function makeCtx(id: string, el: Element | undefined, ac: AbortController): Ctx {
   const { CD } = H;
-  const own = () => rows()[id]?.c;
+  const own = () => rows()[id]?.contributes;
   const sk = `cd.xs.${id}`;
   const sigs: Record<string, Signal> = {};
   const def = (k: string) => own()?.settings?.find((s) => s.key === k)?.default;
@@ -75,7 +75,7 @@ export function makeCtx(id: string, el: Element | undefined, ac: AbortController
       Object.entries(rows())
         .filter(([x]) => !CD.disabledExtensions[x])
         .flatMap(([x, m]) =>
-          ((m.c[kind] || []) as object[]).map((c) => ({ ...c, ext: x })),
+          ((m.contributes[kind] || []) as object[]).map((c) => ({ ...c, ext: x })),
         ) as never,
     extensions: { list, set, version: ver },
     signal: ac.signal,

@@ -13,7 +13,7 @@ export interface Props {
 }
 
 export const ChannelCard: FunctionComponent<Props> = ({ game, channel, children }) => {
-  const [art, position] = GAMES[game].c[channel];
+  const [art, position] = GAMES[game].cards[channel];
   return (
     <a
       class="channel-card"
