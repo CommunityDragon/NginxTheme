@@ -17,10 +17,10 @@ import { useResults } from "./use-results";
 
 /** the palette's state and handlers for opts; onClose closes it */
 export function usePalette(opts: SearchOpts, onClose: () => void) {
-  const { tr, tn, pf: percentFormat } = useText(opts);
+  const { tr, tn, percentFormat } = useText(opts);
 
   const prefix = normalizePrefix(opts.patch, opts.prefix);
-  const [query, setQuery] = useState(session.q);
+  const [query, setQuery] = useState(session.query);
   const [scope, setScope] = useState<"dir" | "all">(session.scope ?? "dir");
   /** the folder searched ("" = the whole patch) */
   const searchedFolder = prefix && scope === "dir" ? prefix : "";
@@ -38,17 +38,10 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
   const copyTimer = useRef(0);
   const focusIn = () => input.current?.focus({ preventScroll: true });
 
-  const {
-    st: loadStatus,
-    res: results,
-    eq: searchedText,
-    stems,
-    alt: shorterForm,
-    setAlt: setShorterForm,
-    pinP: chosenPath,
-  } = useResults(opts, { q: query, scope, sc: searchedFolder, prefix, limit }, () =>
-    clearTimeout(copyTimer.current),
-  );
+  const { loadStatus, results, searchedText, stems, shorterForm, setShorterForm, chosenPath } =
+    useResults(opts, { query, scope, folder: searchedFolder, prefix, limit }, () =>
+      clearTimeout(copyTimer.current),
+    );
 
   useLayoutEffect(() => {
     setSelection(0);
@@ -67,7 +60,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
 
   // ---- rows: results, or recents when the box is empty
   const empty = !query.trim();
-  const { rows, nRecentQ: recentSearchCount } = buildRows(opts.patch, empty, recent, results);
+  const { rows, recentSearchCount } = buildRows(opts.patch, empty, recent, results);
   const rowCount = rows.length;
   const chosen = useMotion(rows, results, empty, selection, setSelection, list);
   chosenPath.current = !empty && results && chosen > 0 ? results.items[chosen]?.path || "" : "";
@@ -77,13 +70,13 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
   const downloading = phase === "net";
   const errorKey = errorKeyOf(loadStatus);
   const canShowMore =
-    !empty && !!results && results.fin && results.total > results.items.length && limit < 1000;
+    !empty && !!results && results.isFinal && results.total > results.items.length && limit < 1000;
   // these results answer what is in the field (or the shorter form searched for it)
-  const now = !empty && results?.q === searchedText;
-  const none = now && !!results && results.fin && !results.items.length;
+  const now = !empty && results?.query === searchedText;
+  const none = now && !!results && results.isFinal && !results.items.length;
   // 404: nothing for the missing name yet, a shorter form of it is next
   const nextShorterForm =
-    none && opts.q && query === opts.q ? (stems[stems.indexOf(shorterForm) + 1] ?? "") : "";
+    none && opts.query && query === opts.query ? (stems[stems.indexOf(shorterForm) + 1] ?? "") : "";
   useLayoutEffect(() => {
     if (nextShorterForm) setShorterForm(nextShorterForm);
   }, [nextShorterForm]);
@@ -100,8 +93,8 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
 
   // ---- actions
   const { go, doCopy, rowClick, rowAux } = rowActions({
-    q: query,
-    setQ: setQuery,
+    query,
+    setQuery,
     setLimit,
     setGoing,
     setCopied,
@@ -111,16 +104,16 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
   });
   const onKey = keyHandler({
     root,
-    inp: input,
+    input,
     prefix,
     setScope,
     rows,
-    cur: chosen,
+    chosen,
     empty,
-    canMore: canShowMore,
+    canShowMore,
     setLimit,
-    setSel: setSelection,
-    kbSel: movedByKeys,
+    setSelection,
+    movedByKeys,
     keep,
     focusIn,
     onClose,
@@ -128,7 +121,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     doCopy,
   });
   // presses inside never take focus from the field (taps on rows and buttons still click)
-  const onDown = (e: MouseEvent) => {
+  const onMouseDown = (e: MouseEvent) => {
     const target = e.target as HTMLElement;
     if (target === input.current) return;
     if (target === list.current && e.offsetX >= target.clientWidth) return; // its scroll bar
@@ -136,20 +129,20 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
   };
 
   const facts = {
-    errK: errorKey,
-    n: rowCount,
+    errorKey,
+    rowCount,
     empty,
     now,
     none,
-    nextAlt: nextShorterForm,
+    nextShorterForm,
     ready,
-    dl: downloading,
+    downloading,
     loading,
     slow,
-    res: results,
+    results,
   };
-  const { stat: countText, live: announcement } = status(
-    { ...facts, near, eq: searchedText, q: query, copied },
+  const { countText, announcement } = status(
+    { ...facts, near, searchedText, query, copied },
     tr,
     tn,
   );
@@ -157,25 +150,25 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
 
   return {
     tr,
-    pf: percentFormat,
+    percentFormat,
     root,
-    inp: input,
+    input,
     list,
     onKey,
-    onDown,
+    onMouseDown,
     // the field
-    q: query,
+    query,
     onType: (text: string) => {
       setQuery(text);
       setLimit(50);
     },
     // the loading bar under it
-    dl: downloading,
+    downloading,
     going,
-    pct: progress,
+    progress,
     // the scope row
     prefix,
-    sc: searchedFolder,
+    searchedFolder,
     pickScope: (choice: "dir" | "all") => {
       setScope(choice);
       focusIn();
@@ -183,16 +176,16 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     // the list
     body: bodyOf(facts) as Body,
     rows,
-    nRecentQ: recentSearchCount,
-    cur: chosen,
-    n: rowCount,
+    recentSearchCount,
+    chosen,
+    rowCount,
     copied,
     empty,
-    res: results,
+    results,
     near,
-    eq: searchedText,
-    canMore: canShowMore,
-    errK: errorKey,
+    searchedText,
+    canShowMore,
+    errorKey,
     canRetry: loadStatus?.error !== "missing",
     scoped: !!searchedFolder && !empty,
     folderFound: !!searchedFolder && !!results?.found,
@@ -222,8 +215,8 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     rowAux,
     rowCopy: doCopy,
     // the footer
-    stat: countText,
-    live: announcement,
+    countText,
+    announcement,
     anyUrl: rows.some((row) => row.url),
   };
 }

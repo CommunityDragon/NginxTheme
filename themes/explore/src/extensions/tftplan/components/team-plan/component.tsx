@@ -15,7 +15,7 @@ export interface Props {
   /** the page's patch ("" outside one) */
   patch: string;
   /** the set's units and traits */
-  d: PlannerData;
+  data: PlannerData;
   /** the pool's cost filter (0: every cost) */
   cost: number;
   /** shows a short message (the board is full) */
@@ -25,7 +25,7 @@ export interface Props {
 }
 
 /** the board, the team's count and traits, and the unit pool */
-export const TeamPlan: FunctionComponent<Props> = ({ patch, d: data, cost, toast, lang }) => {
+export const TeamPlan: FunctionComponent<Props> = ({ patch, data, cost, toast, lang }) => {
   const unitsByKey = useMemo(() => new Map(data.u.map((unit) => [unit[0], unit])), [data]);
   const [team, setTeam] = useState(() =>
     readTeam()
@@ -61,7 +61,7 @@ export const TeamPlan: FunctionComponent<Props> = ({ patch, d: data, cost, toast
   return (
     <div class="team-plan" lang={lang}>
       <div class="team-plan__side">
-        <TeamBoard patch={patch} team={team} by={unitsByKey} onToggle={toggleUnit} />
+        <TeamBoard patch={patch} team={team} unitsByKey={unitsByKey} onToggle={toggleUnit} />
         <TeamCount count={team.length} onClear={() => save([])} />
         {traits.length ? (
           traits.map((trait) => <TraitRow patch={patch} trait={trait} />)

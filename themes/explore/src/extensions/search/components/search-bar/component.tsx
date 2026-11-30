@@ -13,15 +13,15 @@ export interface Props {
 
 /** the field, the phone's Cancel button and the loading bar */
 export const SearchBar: FunctionComponent<Props> = ({ palette, onClose }) => {
-  const { tr, n: rowCount, cur: chosen, dl: downloading, pct: progress } = palette;
+  const { tr, rowCount, chosen, downloading, progress } = palette;
   const barVisible = downloading || palette.going;
   const indeterminate = palette.going || (downloading && progress < 0);
   return (
     <div class="search-bar">
       <PaletteIcon name="search" />
       <input
-        ref={palette.inp}
-        value={palette.q}
+        ref={palette.input}
+        value={palette.query}
         placeholder={tr("palette.placeholder")}
         aria-label={tr("palette.label")}
         role="combobox"

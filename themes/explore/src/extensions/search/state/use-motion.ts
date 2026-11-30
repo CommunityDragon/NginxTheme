@@ -17,7 +17,7 @@ export function useMotion(
   const rowCount = rows.length;
   let chosen = Math.min(selection, rowCount - 1);
   const chosenUrl = useRef("");
-  const fadeCount = results?.re || 0;
+  const fadeCount = results?.fadeCount || 0;
   const shownResults = useRef<ShownResults | null>(null);
   const followTo = useRef(-1);
   /** where each row sat (px below the list's top edge) just before new results replaced them */
@@ -39,8 +39,8 @@ export function useMotion(
       results &&
       previous &&
       !empty &&
-      results.q === previous.q &&
-      results.sc === previous.sc
+      results.query === previous.query &&
+      results.folder === previous.folder
     ) {
       const top = box.getBoundingClientRect().top;
       const tops = new Map<string, number>();

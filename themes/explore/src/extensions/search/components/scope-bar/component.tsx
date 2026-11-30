@@ -14,7 +14,7 @@ export interface Props {
 
 /** the patch, and in a folder the folder-or-patch choice */
 export const ScopeBar: FunctionComponent<Props> = ({ palette, patch }) => {
-  const { tr, prefix, sc: searchedFolder } = palette;
+  const { tr, prefix, searchedFolder } = palette;
   const { pathRef, pathLabel, patchHidden } = useScopeFit(palette, patch);
   return (
     <div class="search-scope" role="group" aria-label={tr("search.in", { scope: patch })}>

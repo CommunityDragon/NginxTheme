@@ -11,26 +11,28 @@ import type { ShownResults } from "./types";
  *  sends the query on every change, keeps the results (and the worker's load status) as state.
  *  `onStop` runs when the link is dropped (patch change, close). */
 export function useResults(
-  opts: { patch: string; q?: string },
+  opts: { patch: string; query?: string },
   ask: {
-    q: string;
+    query: string;
     scope: "dir" | "all";
     /** the folder searched ("" = the whole patch) */
-    sc: string;
+    folder: string;
     prefix: string;
     limit: number;
   },
   onStop: () => void,
 ) {
-  const { q: query, scope, sc: searchedFolder, prefix, limit } = ask;
+  const { query, scope, folder: searchedFolder, prefix, limit } = ask;
   const [loadStatus, setLoadStatus] = useState<LoadStatus | null>(() => statusOf(opts.patch));
   const [results, setResults] = useState<ShownResults | null>(() =>
-    session.res && session.res.q === session.q && session.res.sc === searchedFolder
-      ? session.res
+    session.results &&
+    session.results.query === session.query &&
+    session.results.folder === searchedFolder
+      ? session.results
       : null,
   );
   const queryId = useRef(0);
-  const sent = useRef<Sent>({ q: "", sc: "", limit: 0 });
+  const sent = useRef<Sent>({ query: "", folder: "", limit: 0 });
   /** path of the row the user chose (not the first row, which is just the default) */
   const chosenPath = useRef("");
 
@@ -44,7 +46,7 @@ export function useResults(
       const question = sent.current;
       setResults((shown) => {
         const next = nextShownResults(shown, message, question, chosenPath.current);
-        session.res = next;
+        session.results = next;
         return next;
       });
     };
@@ -58,25 +60,25 @@ export function useResults(
 
   // the 404 page's missing name, when it matches nothing: shorter forms of it are searched instead
   // (shorterForm), while the field keeps what was asked
-  const stems = useMemo(() => (opts.q ? stemsOf(opts.q) : []), [opts.q]);
+  const stems = useMemo(() => (opts.query ? stemsOf(opts.query) : []), [opts.query]);
   const [shorterForm, setShorterForm] = useState("");
-  const searchedText = opts.q && query === opts.q && shorterForm ? shorterForm : query;
+  const searchedText = opts.query && query === opts.query && shorterForm ? shorterForm : query;
   useEffect(() => {
     const id = ++queryId.current;
-    sent.current = { q: searchedText, sc: searchedFolder, limit };
-    session.q = query;
+    sent.current = { query: searchedText, folder: searchedFolder, limit };
+    session.query = query;
     if (prefix) session.scope = scope;
     send({ type: "query", id, text: searchedText, scope: searchedFolder, limit });
     if (!searchedText.trim()) setResults(null);
   }, [query, searchedText, searchedFolder, limit, opts.patch]);
 
   return {
-    st: loadStatus,
-    res: results,
-    eq: searchedText,
+    loadStatus,
+    results,
+    searchedText,
     stems,
-    alt: shorterForm,
-    setAlt: setShorterForm,
-    pinP: chosenPath,
+    shorterForm,
+    setShorterForm,
+    chosenPath,
   };
 }

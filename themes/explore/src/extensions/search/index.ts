@@ -15,7 +15,7 @@ export function activate(ctx: Ctx) {
     mountSearch(null, {
       ...ctx.route,
       from,
-      kb: !(e instanceof MouseEvent) || e.detail === 0,
+      fromKeyboard: !(e instanceof MouseEvent) || e.detail === 0,
     }),
   );
 }

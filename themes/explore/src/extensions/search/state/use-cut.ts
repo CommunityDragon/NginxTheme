@@ -15,13 +15,13 @@ export function useCut(list: RefObject<HTMLElement>) {
     const style = getComputedStyle(pathLine);
     const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     const width = pathLine.clientWidth;
-    if (width === measured.w && font === measured.font) return;
+    if (width === measured.width && font === measured.font) return;
     // no canvas (cutAt checks): rows keep the plain CSS ellipsis
     const context = canvasContext();
     if (context) context.font = font;
-    measured.w = width;
+    measured.width = width;
     measured.font = font;
-    measured.m.clear();
+    measured.cuts.clear();
     reCut((count) => count + 1);
   });
   // The width is compared with the one the rows were cut for, not with the observer's first
@@ -32,7 +32,7 @@ export function useCut(list: RefObject<HTMLElement>) {
         ? new ResizeObserver(() => {
             // (no rows: the folder button's label is measured again)
             const pathLine = list.current?.querySelector<HTMLElement>(".search-result__folder");
-            if (!pathLine || pathLine.clientWidth !== measured.w) reCut((count) => count + 1);
+            if (!pathLine || pathLine.clientWidth !== measured.width) reCut((count) => count + 1);
           })
         : null;
     if (list.current) resizeObserver?.observe(list.current);

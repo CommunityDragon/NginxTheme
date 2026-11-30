@@ -32,14 +32,14 @@ export const Palette: FunctionComponent<Props> = ({ options, closing, onClose })
         aria-modal="true"
         aria-label={palette.tr("palette.label")}
         onKeyDown={palette.onKey}
-        onMouseDown={palette.onDown}
+        onMouseDown={palette.onMouseDown}
       >
         <SearchBar palette={palette} onClose={onClose} />
         <ScopeBar palette={palette} patch={options.patch} />
         <Results palette={palette} />
         <Footer palette={palette} />
         <div class="search-visually-hidden" role="status">
-          {palette.live}
+          {palette.announcement}
         </div>
       </div>
     </div>

@@ -36,18 +36,18 @@ export const ResultList: FunctionComponent<Props> = ({ palette }) => {
       ) : null}
       {palette.near ? (
         <div class="search-results__heading search-results__heading--notice" key="nr">
-          {tr("palette.near", { q: palette.eq })}
+          {tr("palette.near", { q: palette.searchedText })}
         </div>
       ) : null}
       <div id="cds-list" key="l" role="listbox" aria-label={tr("palette.label")}>
         {empty
           ? [
-              group("cds-hq", "palette.recent", options.slice(0, palette.nRecentQ)),
-              group("cds-hf", "palette.opened", options.slice(palette.nRecentQ)),
+              group("cds-hq", "palette.recent", options.slice(0, palette.recentSearchCount)),
+              group("cds-hf", "palette.opened", options.slice(palette.recentSearchCount)),
             ]
           : options}
       </div>
-      {palette.canMore ? (
+      {palette.canShowMore ? (
         <button class="search-results__more" type="button" key="more" onClick={palette.more}>
           {tr("palette.more")}
         </button>

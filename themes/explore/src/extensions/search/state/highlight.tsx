@@ -28,7 +28,7 @@ export function marked(text: string, start: number, end: number, ranges: number[
 
 /** a row's file name, highlights marked */
 export const nameOf = (name: string | Span) =>
-  typeof name === "string" ? name : marked(name.text, name.a, name.b, name.r);
+  typeof name === "string" ? name : marked(name.text, name.start, name.end, name.ranges);
 
 /** a row's folder line */
 export const subOf = (folder: string | Span) =>
@@ -36,7 +36,7 @@ export const subOf = (folder: string | Span) =>
 
 /** a folder path text[start, end): when it is too long the middle gives way, the last two
  *  folders stay */
-export function trail({ text, a: start, b: end, r: ranges }: Span) {
+export function trail({ text, start, end, ranges }: Span) {
   let tailStart = text.lastIndexOf("/", end - 1);
   if (tailStart > start) tailStart = text.lastIndexOf("/", tailStart - 1);
   if (tailStart <= start)

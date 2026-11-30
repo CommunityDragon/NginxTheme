@@ -11,13 +11,13 @@ export interface Props {
   /** the team's unit keys, in order */
   team: string[];
   /** every unit by key */
-  by: Map<string, Unit>;
+  unitsByKey: Map<string, Unit>;
   /** takes a unit (by key) off the team */
   onToggle: (key: string) => void;
 }
 
 /** the board's TEAM_SIZE slots */
-export const TeamBoard: FunctionComponent<Props> = ({ patch, team, by, onToggle }) => (
+export const TeamBoard: FunctionComponent<Props> = ({ patch, team, unitsByKey: by, onToggle }) => (
   <div class="team-board">
     {Array.from({ length: TEAM_SIZE }, (_, i) => {
       const unit = by.get(team[i]);

@@ -17,7 +17,7 @@ export interface Props {
 
 /** one option of the list */
 export const ResultRow: FunctionComponent<Props> = ({ palette, row, index }) => {
-  const selected = index === palette.cur;
+  const selected = index === palette.chosen;
   return (
     <a
       id={`cds-o${index}`}
@@ -34,7 +34,7 @@ export const ResultRow: FunctionComponent<Props> = ({ palette, row, index }) => 
       <PaletteIcon name={row.icon} />
       <span class="search-result__text">
         <span class="search-result__name">{nameOf(row.name)}</span>
-        {row.sub ? <span class="search-result__folder">{subOf(row.sub)}</span> : null}
+        {row.folder ? <span class="search-result__folder">{subOf(row.folder)}</span> : null}
       </span>
       {row.url ? (
         <span

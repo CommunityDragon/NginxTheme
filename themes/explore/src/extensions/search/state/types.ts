@@ -10,13 +10,13 @@ export interface SearchOpts {
   /** translate a key; "" (or the key) when missing, English is used then. Default: CD.dictionary */
   t: (key: string) => string;
   /** text to open with. Default: on the 404 page, the missing name */
-  q?: string;
+  query?: string;
   /** UI language: numbers and plural forms. Default: CD.lang */
   lang?: string;
   /** what opened it: a keyboard user gets focus back there on close */
   from?: Element | null;
   /** opened from the keyboard (a shortcut, or Enter/Space on a button) */
-  kb?: boolean;
+  fromKeyboard?: boolean;
 }
 
 /** results as shown: in rank order, but while the index is still growing only a few new rows a
@@ -27,30 +27,30 @@ export interface ShownResults {
   /** matches counted so far */
   total: number;
   /** final: index complete and the ranking settled (no more reordering) */
-  fin: boolean;
+  isFinal: boolean;
   /** the total is exact (counting finished) */
-  cnt: boolean;
+  isExact: boolean;
   /** the text searched */
-  q: string;
+  query: string;
   /** the folder searched ("" = the whole patch) */
-  sc: string;
+  folder: string;
   /** the folder scope was found in the list */
   found: boolean;
   /** the folder scope is not in the part of the list downloaded so far: no results yet */
   wait?: boolean;
   /** bumped when a new order replaced most of the rows on screen (one soft fade, no sliding) */
-  re?: number;
+  fadeCount?: number;
 }
 
-/** a text with the ranges to highlight: text[a, b) is shown */
+/** a text with the ranges to highlight: text[start, end) is shown */
 export interface Span {
   text: string;
   /** where the shown part starts */
-  a: number;
+  start: number;
   /** where it ends (exclusive) */
-  b: number;
+  end: number;
   /** the highlighted ranges, [start, end, start, end, ...] in text coordinates */
-  r: number[];
+  ranges: number[];
 }
 
 /** one option of the list: a result, or a recent search / opened file when the field is empty */
@@ -66,7 +66,7 @@ export interface Row {
   /** the file or folder name (highlights marked), or the recent search */
   name: string | Span;
   /** the folder path (cut in the middle when it is long); a plain string is shown as is */
-  sub: string | Span | null;
+  folder: string | Span | null;
   /** a recent search: choosing it puts this in the field */
-  q?: string;
+  query?: string;
 }

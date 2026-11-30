@@ -22,7 +22,7 @@ export interface KeyContext {
   /** the dialog: Tab cycles through its field and visible buttons */
   root: RefObject<HTMLDivElement>;
   /** the search field */
-  inp: RefObject<HTMLInputElement>;
+  input: RefObject<HTMLInputElement>;
   /** the folder searched from ("" at the patch root: Tab only moves focus) */
   prefix: string;
   /** switches between the folder and the whole patch */
@@ -30,17 +30,17 @@ export interface KeyContext {
   /** the rows shown */
   rows: Row[];
   /** the chosen row */
-  cur: number;
+  chosen: number;
   /** the field is empty (the rows are recents) */
   empty: boolean;
   /** more results can be asked for (ArrowDown on the last row does) */
-  canMore: boolean;
+  canShowMore: boolean;
   /** how many results to ask for */
   setLimit: Dispatch<StateUpdater<number>>;
   /** chooses a row */
-  setSel: (index: number) => void;
+  setSelection: (index: number) => void;
   /** set when keys moved the choice: an effect then keeps the row in view */
-  kbSel: { current: boolean };
+  movedByKeys: { current: boolean };
   /** keeps an element in view inside the list (top: scrolled to the very top) */
   keep: (element: HTMLElement | null | undefined, top?: boolean) => void;
   /** puts focus back in the field */
@@ -55,7 +55,7 @@ export interface KeyContext {
 
 /** the palette's keydown handler */
 export function keyHandler(context: KeyContext) {
-  const { root, inp: input, prefix, rows, cur: chosen, empty, canMore: canShowMore } = context;
+  const { root, input, prefix, rows, chosen, empty, canShowMore } = context;
   const rowCount = rows.length;
   return (e: KeyboardEvent) => {
     const key = e.key;
@@ -109,8 +109,8 @@ export function keyHandler(context: KeyContext) {
           next = rowCount;
         }
       }
-      context.kbSel.current = true;
-      context.setSel(next);
+      context.movedByKeys.current = true;
+      context.setSelection(next);
       if (!inField) context.focusIn();
       return;
     }

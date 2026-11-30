@@ -60,9 +60,9 @@ function churn(before: Hit[], after: Hit[], count: number): number {
 /** the question a result answers (what was sent) */
 export interface Sent {
   /** the text searched */
-  q: string;
+  query: string;
   /** the folder searched ("" = the whole patch) */
-  sc: string;
+  folder: string;
   /** the most rows asked for */
   limit: number;
 }
@@ -81,8 +81,8 @@ export function nextShownResults(
   // the same question as on screen: same text, scope, and folder found (or not)
   const sameQuestion =
     !!shown &&
-    shown.q === sent.q &&
-    shown.sc === sent.sc &&
+    shown.query === sent.query &&
+    shown.folder === sent.folder &&
     shown.found === message.scope &&
     !shown.wait &&
     !message.wait;
@@ -90,13 +90,13 @@ export function nextShownResults(
     items: result.items,
     // still counting: the number only goes up until it is exact
     total: sameQuestion && !isExact && shown ? Math.max(shown.total, result.total) : result.total,
-    fin: isFinal,
-    cnt: isExact,
-    q: sent.q,
-    sc: sent.sc,
+    isFinal,
+    isExact,
+    query: sent.query,
+    folder: sent.folder,
     found: message.scope,
     wait: message.wait,
-    re: shown?.re,
+    fadeCount: shown?.fadeCount,
   };
   if (sameQuestion && shown) {
     // still indexing or ranking: better matches take their place a few at a time
@@ -107,7 +107,7 @@ export function nextShownResults(
     // most of what is on screen changed: one fade reads better than rows sliding everywhere
     const compared = Math.min(shown.items.length, 12);
     if (compared && churn(shown.items, next.items, compared) * 2 > compared)
-      next.re = (shown.re || 0) + 1;
+      next.fadeCount = (shown.fadeCount || 0) + 1;
   }
   return next;
 }

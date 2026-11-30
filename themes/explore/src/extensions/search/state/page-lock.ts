@@ -3,7 +3,7 @@
 // 100dvh behind the URL bar.
 import { overscanTop } from "../../../core/scroll";
 
-let saved: { o: string; g: string; y: number } | null = null;
+let saved: { overflow: string; scrollbarGutter: string; scrollY: number } | null = null;
 
 /** lock the page while the palette is up, or (locked = false) put it back as it was */
 export function lockPage(locked: boolean) {
@@ -11,17 +11,17 @@ export function lockPage(locked: boolean) {
   if (locked) {
     if (saved) return;
     saved = {
-      o: root.style.overflow,
-      g: root.style.scrollbarGutter,
-      y: scrollY,
+      overflow: root.style.overflow,
+      scrollbarGutter: root.style.scrollbarGutter,
+      scrollY,
     };
     if (innerWidth > root.clientWidth) root.style.scrollbarGutter = "stable";
     if (!overscanTop()) root.style.overflow = "hidden";
   } else if (saved) {
     const previous = saved;
     saved = null;
-    root.style.overflow = previous.o;
-    root.style.scrollbarGutter = previous.g;
-    if (Math.abs(scrollY - previous.y) > 1) scrollTo(0, previous.y);
+    root.style.overflow = previous.overflow;
+    root.style.scrollbarGutter = previous.scrollbarGutter;
+    if (Math.abs(scrollY - previous.scrollY) > 1) scrollTo(0, previous.scrollY);
   }
 }

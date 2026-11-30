@@ -15,4 +15,4 @@ export interface PlannerData {
 }
 /** the worker's reply: the data and its Last-Modified, or the HTTP status that failed (0: no
  *  response, -1: unreadable JSON) */
-export type WorkerReply = { lm: string; d: PlannerData } | { err: number };
+export type WorkerReply = { lastModified: string; data: PlannerData } | { errorStatus: number };

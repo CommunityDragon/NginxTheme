@@ -16,7 +16,7 @@ export const ResultsBody: FunctionComponent<Props> = ({ palette }) => {
     case "error":
       return (
         <div class="search-results__message">
-          <div>{tr(palette.errK)}</div>
+          <div>{tr(palette.errorKey)}</div>
           {palette.canRetry ? (
             <button class="search-results__button" type="button" onClick={palette.retry}>
               {tr("palette.retry")}
@@ -29,13 +29,13 @@ export const ResultsBody: FunctionComponent<Props> = ({ palette }) => {
     case "wait":
       return loading(
         palette,
-        palette.dl ? downloadLine(palette) : tr("palette.prep"),
+        palette.downloading ? downloadLine(palette) : tr("palette.prep"),
         "palette.dlFolder",
       );
     case "none":
       return (
         <div class="search-results__message">
-          <div>{tr("palette.empty", { q: palette.q.trim() })}</div>
+          <div>{tr("palette.empty", { q: palette.query.trim() })}</div>
           {palette.folderFound ? (
             [
               <div class="search-results__hint" key="fh">
@@ -80,13 +80,13 @@ if (import.meta.env.MODE === "development") ResultsBody.displayName = "ResultsBo
 
 function downloadLine(palette: PaletteState): ComponentChildren {
   // "0%" reads as stuck: the number joins once there is one to show
-  if (palette.pct < 0.01) return palette.tr("palette.dl");
+  if (palette.progress < 0.01) return palette.tr("palette.dl");
   const text = palette.tr("palette.dlPct");
   const placeholderAt = text.indexOf("{pct}");
   if (placeholderAt < 0) return text;
   return [
     text.slice(0, placeholderAt),
-    <span class="search-results__percent">{palette.pf.format(palette.pct)}</span>,
+    <span class="search-results__percent">{palette.percentFormat.format(palette.progress)}</span>,
     text.slice(placeholderAt + 5),
   ];
 }

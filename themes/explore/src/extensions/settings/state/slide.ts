@@ -12,7 +12,7 @@ export interface Slide {
   /** while sliding out: that close's number, else 0 */
   readonly leaving: number;
   /** prefers-reduced-motion: the sheet comes and goes at once */
-  still: MediaQueryList;
+  reducedMotion: MediaQueryList;
   /** draw fills the dialog afresh; then it opens and slides in */
   open(draw: () => void): void;
   /** slide out, then close */
@@ -37,7 +37,7 @@ const onceFramesFlow = (callback: () => void) => {
 /** registers the key tracking and the dialog's close, cancel and backdrop listeners */
 export function sheetSlide(dialog: HTMLDialogElement): Slide {
   const doc = document;
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   // was the last input a key? A close by pointer must not leave the gear with a ring (and its tip)
   // when the dialog hands focus back to it: WebKit counts that scripted focus as keyboard focus.
   let usedKeys = false;
@@ -68,7 +68,7 @@ export function sheetSlide(dialog: HTMLDialogElement): Slide {
     const closeNumber = ++slideCount;
     leaving = closeNumber;
     dialog.style.transition = "";
-    if (still.matches) return closeNow();
+    if (reducedMotion.matches) return closeNow();
     const slideOut = () => {
       if (leaving !== closeNumber) return;
       if (drag) dialog.style.transition = "transform .24s cubic-bezier(.2,.6,.35,1)";
@@ -124,7 +124,7 @@ export function sheetSlide(dialog: HTMLDialogElement): Slide {
     get leaving() {
       return leaving;
     },
-    still,
+    reducedMotion,
     open,
     close,
     leave,

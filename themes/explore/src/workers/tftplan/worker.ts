@@ -76,13 +76,16 @@ addEventListener("message", async (e: MessageEvent<string>) => {
   try {
     response = await fetch(e.data);
   } catch {
-    return postMessage({ err: 0 } satisfies WorkerReply);
+    return postMessage({ errorStatus: 0 } satisfies WorkerReply);
   }
-  if (!response.ok) return postMessage({ err: response.status } satisfies WorkerReply);
+  if (!response.ok) return postMessage({ errorStatus: response.status } satisfies WorkerReply);
   try {
     const data = trimForPlanner((await response.json()) as RawTftJson);
-    postMessage({ lm: response.headers.get("last-modified") || "", d: data } satisfies WorkerReply);
+    postMessage({
+      lastModified: response.headers.get("last-modified") || "",
+      data,
+    } satisfies WorkerReply);
   } catch {
-    postMessage({ err: -1 } satisfies WorkerReply);
+    postMessage({ errorStatus: -1 } satisfies WorkerReply);
   }
 });

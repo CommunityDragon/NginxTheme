@@ -55,7 +55,7 @@ export type Translate = (key: string, values?: Record<string, string | number>) 
 export type TranslatePlural = (key: string, count: number) => string;
 
 /** the palette's text helpers for the opts' language: tr (a key, {x} filled in), tn (a plural key,
- *  {n} formatted) and pf (percent formatter) */
+ *  {n} formatted) and percentFormat */
 export function useText(opts: SearchOpts) {
   const lang = opts.lang || window.CD?.lang || document.documentElement.lang || "en";
   const [numberFormat, percentFormat, pluralRules] = useMemo(() => {
@@ -86,5 +86,5 @@ export function useText(opts: SearchOpts) {
       ENGLISH[`${key}.${count === 1 ? "one" : "other"}`];
     return text.replace("{n}", numberFormat.format(count));
   };
-  return { tr, tn, pf: percentFormat };
+  return { tr, tn, percentFormat };
 }

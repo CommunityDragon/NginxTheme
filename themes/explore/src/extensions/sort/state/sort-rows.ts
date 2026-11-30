@@ -9,13 +9,13 @@ type VirtualBody = HTMLElement & {
 /** one row as the sort compares it */
 interface SortEntry {
   /** index in the current order */
-  i: number;
-  n: string;
-  dir: boolean;
+  index: number;
+  name: string;
+  isFolder: boolean;
   /** size in bytes (-1 for a folder) */
-  s: number;
+  size: number;
   /** modified, ms since 1970 */
-  m: number;
+  modified: number;
 }
 /** nginx's ?C= per column: name, size, date */
 export const COLUMN_KEYS = ["N", "S", "M"];
@@ -40,11 +40,11 @@ export function sortRows(
     const name = decodeSafely(path).replace(/\/$/, "");
     const exactEntry = exact?.get(name);
     entries.push({
-      i: entries.length,
-      n: name,
-      dir: isFolder,
-      s: exactEntry && exactEntry[0] >= 0 ? exactEntry[0] : isFolder ? -1 : bytesOf(sizeText),
-      m: exactEntry?.[1] || timestamp(dateText),
+      index: entries.length,
+      name,
+      isFolder,
+      size: exactEntry && exactEntry[0] >= 0 ? exactEntry[0] : isFolder ? -1 : bytesOf(sizeText),
+      modified: exactEntry?.[1] || timestamp(dateText),
     });
   };
   if (virtualRows)
@@ -62,18 +62,22 @@ export function sortRows(
         dateCell?.dataset.d || dateCell?.textContent || "",
       );
     }
-  const byName = (a: SortEntry, b: SortEntry) => (a.n < b.n ? -1 : a.n > b.n ? 1 : 0);
+  const byName = (a: SortEntry, b: SortEntry) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
   const byColumn =
     column === 1
-      ? (a: SortEntry, b: SortEntry) => (a.dir ? 0 : a.s - b.s)
+      ? (a: SortEntry, b: SortEntry) => (a.isFolder ? 0 : a.size - b.size)
       : column === 2
-        ? (a: SortEntry, b: SortEntry) => a.m - b.m
+        ? (a: SortEntry, b: SortEntry) => a.modified - b.modified
         : () => 0;
   const direction = descending ? -1 : 1;
   entries.sort((a, b) =>
-    a.dir !== b.dir ? (a.dir ? -1 : 1) : direction * (byColumn(a, b) || byName(a, b)),
+    a.isFolder !== b.isFolder
+      ? a.isFolder
+        ? -1
+        : 1
+      : direction * (byColumn(a, b) || byName(a, b)),
   );
-  const newOrder = entries.map((entry) => entry.i);
+  const newOrder = entries.map((entry) => entry.index);
 
   // folders carry the order into their links, as nginx writes them ("x/?C=S&O=A")
   const carryOrder = (href: string) => {

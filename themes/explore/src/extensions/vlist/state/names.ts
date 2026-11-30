@@ -18,7 +18,7 @@ const FONT_PROPERTIES = [
   "fontVariationSettings",
 ] as const;
 /** a hidden box in one of the name's fonts, and the advance of each letter measured in it */
-type FontBox = { e: HTMLElement; w: Map<string, number> };
+type FontBox = { element: HTMLElement; letterWidths: Map<string, number> };
 /** the name column's width (with the size column's while that shows), 0 until measured */
 let nameRoom = 0;
 let fontBoxes: FontBox[] = [];
@@ -30,13 +30,13 @@ const createFontBox = (style: CSSStyleDeclaration): FontBox => {
     "position:fixed;top:0;left:0;width:0;height:0;overflow:hidden;visibility:hidden;white-space:pre";
   for (const property of FONT_PROPERTIES) element.style[property] = style[property];
   doc.body.append(element);
-  return { e: element, w: new Map() };
+  return { element, letterWidths: new Map() };
 };
 /** a text's width in a box's font, measuring the letters not seen yet */
 const textWidth = (text: string, fontBox: FontBox) => {
-  const unmeasured = [...new Set(text)].filter((letter) => !fontBox.w.has(letter));
+  const unmeasured = [...new Set(text)].filter((letter) => !fontBox.letterWidths.has(letter));
   if (unmeasured.length) {
-    fontBox.e.replaceChildren(
+    fontBox.element.replaceChildren(
       ...unmeasured.map((letter) => {
         const letterSpan = doc.createElement("span");
         letterSpan.textContent = letter;
@@ -44,11 +44,11 @@ const textWidth = (text: string, fontBox: FontBox) => {
       }),
     );
     unmeasured.forEach((letter, i) => {
-      fontBox.w.set(letter, fontBox.e.children[i].getBoundingClientRect().width);
+      fontBox.letterWidths.set(letter, fontBox.element.children[i].getBoundingClientRect().width);
     });
   }
   let width = 0;
-  for (const letter of text) width += fontBox.w.get(letter) || 0;
+  for (const letter of text) width += fontBox.letterWidths.get(letter) || 0;
   return width;
 };
 
@@ -101,7 +101,7 @@ export function fitNames() {
       ) - (sizeShown ? 2 : 1);
     if (room === nameRoom && sizeShown === fontBoxes.length > 2) return;
     nameRoom = room;
-    for (const fontBox of fontBoxes) fontBox.e.remove();
+    for (const fontBox of fontBoxes) fontBox.element.remove();
     fontBoxes = [
       createFontBox(getComputedStyle(sampleLink)),
       createFontBox(getComputedStyle(sampleLink.children[2])),

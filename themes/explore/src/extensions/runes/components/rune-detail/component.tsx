@@ -15,11 +15,11 @@ export interface Props {
   /** its row's name, if the data has one */
   label?: string;
   /** the folder the JSON was actually read from, for the file links */
-  at: string;
+  readFrom: string;
 }
 
 /** the selected rune's name, row, texts and file links */
-export const RuneDetail: FunctionComponent<Props> = ({ patch, perk, label, at }) => (
+export const RuneDetail: FunctionComponent<Props> = ({ patch, perk, label, readFrom: at }) => (
   <div class="rune-detail">
     <div class="rune-detail__header">
       <img src={lolGameDataUrl(patch, perk.iconPath)} alt="" />

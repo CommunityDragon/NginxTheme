@@ -19,17 +19,17 @@ import type { SearchOpts } from "./types";
 /** the palette's host and where it stands */
 interface Mounted {
   /** the host element */
-  el: HTMLElement;
+  host: HTMLElement;
   /** the options it was last opened with */
-  o: SearchOpts;
+  options: SearchOpts;
   /** the palette is up */
   open: boolean;
   /** closing: the palette plays its exit before it goes */
-  out: boolean;
+  closing: boolean;
   /** where focus goes back on close (for a keyboard user) */
-  ret: Element | null;
+  opener: Element | null;
   /** opened from the keyboard */
-  kb: boolean;
+  fromKeyboard: boolean;
 }
 let mounted: Mounted | null = null;
 let exitTimer = 0;
@@ -39,10 +39,10 @@ let tracking = false;
 const fitViewport = () => {
   const viewport = window.visualViewport;
   if (!viewport || !mounted) return;
-  const style = mounted.el.style;
+  const style = mounted.host.style;
   style.setProperty("--vvt", `${viewport.offsetTop}px`);
   style.setProperty("--vvh", `${viewport.height}px`);
-  mounted.el.classList.toggle(
+  mounted.host.classList.toggle(
     "is-keyboard-open",
     document.documentElement.clientHeight - viewport.height > 120,
   );
@@ -60,15 +60,15 @@ function track(enabled: boolean) {
 function paint() {
   if (!mounted) return;
   render(
-    mounted.open || mounted.out ? (
-      <Palette options={mounted.o} closing={mounted.out} onClose={() => close()} />
+    mounted.open || mounted.closing ? (
+      <Palette options={mounted.options} closing={mounted.closing} onClose={() => close()} />
     ) : null,
-    mounted.el,
+    mounted.host,
   );
 }
 
 function focusInput() {
-  const input = mounted?.el.querySelector<HTMLInputElement>(".search-bar input");
+  const input = mounted?.host.querySelector<HTMLInputElement>(".search-bar input");
   if (!input) return;
   input.focus({ preventScroll: true });
   // with a mouse, typing replaces the kept query; on touch, or while it is still being typed, the
@@ -87,7 +87,7 @@ function show() {
       popover.hidePopover();
   } catch {}
   mounted.open = true;
-  mounted.out = false;
+  mounted.closing = false;
   lockPage(true);
   track(true);
   paint();
@@ -107,23 +107,23 @@ function close(now = false) {
   current.open = false;
   // a keyboard user gets focus back where it was (or on the menu button, when that was the phone
   // menu's row); after a tap or a click nothing keeps focus: no ring, no keyboard
-  const focusBack = current.kb
-    ? [current.ret, document.getElementById("projBtn")].find(shown)
+  const focusBack = current.fromKeyboard
+    ? [current.opener, document.getElementById("projBtn")].find(shown)
     : undefined;
   const active = document.activeElement;
   if (focusBack && focusBack !== document.body) focusBack.focus({ preventScroll: true });
-  else if (active instanceof HTMLElement && current.el.contains(active)) active.blur();
+  else if (active instanceof HTMLElement && current.host.contains(active)) active.blur();
   const finish = () => {
     clearTimeout(exitTimer);
     if (mounted !== current || current.open) return;
-    current.out = false;
+    current.closing = false;
     paint();
     lockPage(false);
     track(false);
   };
   if (now || matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
   else {
-    current.out = true;
+    current.closing = true;
     paint();
     // phones fade through the opaque scrim: the sheet goes first, then the scrim (CSS)
     exitTimer = window.setTimeout(
@@ -136,9 +136,9 @@ function close(now = false) {
 /** Mount (or re-open) the search palette. Idempotent: later calls update opts and open it, or
  *  (when it is open) put focus back in its field.
  *  `host`: null means #searchRoot (made when missing).
- *  `given`: core hands over its route as is (plus `from` and `kb`), so `home`, the channel searched
- *  outside a patch, stands in for an empty `patch`. `t`, `lang` and `q` (the 404 page's missing
- *  name) left out come from window.CD, which core does not pass. */
+ *  `given`: core hands over its route as is (plus `from` and `fromKeyboard`), so `home`, the
+ *  channel searched outside a patch, stands in for an empty `patch`. `t`, `lang` and `query` (the
+ *  404 page's missing name) left out come from window.CD, which core does not pass. */
 export function mountSearch(
   host: HTMLElement | null,
   given: Partial<SearchOpts> & { home?: string },
@@ -155,7 +155,7 @@ export function mountSearch(
   const opts: SearchOpts = {
     t: (key) => CD?.dictionary?.[key] || "",
     lang: CD?.lang,
-    q: CD?.status === 404 ? CD.segments[CD.segments.length - 1] : undefined,
+    query: CD?.status === 404 ? CD.segments[CD.segments.length - 1] : undefined,
     ...given,
     patch: given.patch || given.home || "",
     prefix: given.prefix || "",
@@ -170,25 +170,32 @@ export function mountSearch(
         close();
       }
     });
-    if (opts.q) session.q = opts.q;
+    if (opts.query) session.query = opts.query;
     // anything typed before the chunk arrived: core's stand-in field, or the page's own box
     const active = document.activeElement;
     if (active instanceof HTMLInputElement && active.value && !host.contains(active)) {
-      session.q = active.value;
+      session.query = active.value;
       session.typing = true;
     }
   }
-  if (!mounted || mounted.el !== host) {
-    if (mounted) render(null, mounted.el);
-    mounted = { el: host, o: opts, open: false, out: false, ret: null, kb: false };
+  if (!mounted || mounted.host !== host) {
+    if (mounted) render(null, mounted.host);
+    mounted = {
+      host,
+      options: opts,
+      open: false,
+      closing: false,
+      opener: null,
+      fromKeyboard: false,
+    };
   }
-  mounted.o = opts;
+  mounted.options = opts;
   if (mounted.open) {
     paint();
     focusInput();
     return;
   }
-  mounted.ret = opts.from ?? document.activeElement;
-  mounted.kb = !!opts.kb;
+  mounted.opener = opts.from ?? document.activeElement;
+  mounted.fromKeyboard = !!opts.fromKeyboard;
   show();
 }

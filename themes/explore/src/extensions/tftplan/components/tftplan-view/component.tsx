@@ -51,7 +51,13 @@ export const TftplanView: FunctionComponent<Props> = ({ patch, toast }) => {
       tools={data && <CostTabs cost={cost} onChange={setCost} />}
     >
       {data ? (
-        <TeamPlan patch={patch} d={data} cost={cost} toast={toast} lang={langAttributeOf(locale)} />
+        <TeamPlan
+          patch={patch}
+          data={data}
+          cost={cost}
+          toast={toast}
+          lang={langAttributeOf(locale)}
+        />
       ) : error ? (
         <ViewError error={error} />
       ) : (

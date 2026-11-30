@@ -8,9 +8,9 @@ import type { Row } from "./types";
 /** what the row actions need from the palette */
 export interface ActionContext {
   /** the field's text: remembered with what it opened */
-  q: string;
+  query: string;
   /** puts a recent search back in the field */
-  setQ: (query: string) => void;
+  setQuery: (query: string) => void;
   /** how many results to ask for */
   setLimit: (limit: number) => void;
   /** shows the busy bar while another page loads */
@@ -31,13 +31,13 @@ const samePath = (target: URL) => decodeSafely(target.pathname) === decodeSafely
  *  opens here; a modified one is left to the browser) and rowAux (a middle click) */
 export function rowActions(context: ActionContext) {
   const go = (row: Row, tab: boolean) => {
-    if (row.q !== undefined) {
-      context.setQ(row.q);
+    if (row.query !== undefined) {
+      context.setQuery(row.query);
       context.setLimit(50);
       context.focusIn();
       return;
     }
-    remember(context.q, row.url);
+    remember(context.query, row.url);
     if (tab) {
       window.open(row.url, "_blank", "noopener");
       return;
@@ -65,12 +65,12 @@ export function rowActions(context: ActionContext) {
   };
   const rowClick = (row: Row, e: MouseEvent) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) {
-      if (row.url) remember(context.q, row.url);
+      if (row.url) remember(context.query, row.url);
       return; // the browser opens it in a new tab or window
     }
     e.preventDefault();
     go(row, false);
   };
-  const rowAux = (row: Row) => row.url && remember(context.q, row.url);
+  const rowAux = (row: Row) => row.url && remember(context.query, row.url);
   return { go, doCopy, rowClick, rowAux };
 }

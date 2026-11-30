@@ -28,8 +28,8 @@ const viaWorker = (url: string) =>
     worker.onmessage = (e: MessageEvent<WorkerReply>) => {
       worker.terminate();
       const reply = e.data;
-      if ("err" in reply) reject(new HttpError(url, reply.err));
-      else resolve({ lm: reply.lm, at: Date.now(), d: reply.d });
+      if ("errorStatus" in reply) reject(new HttpError(url, reply.errorStatus));
+      else resolve({ lm: reply.lastModified, at: Date.now(), d: reply.data });
     };
     worker.onerror = () => {
       worker.terminate();

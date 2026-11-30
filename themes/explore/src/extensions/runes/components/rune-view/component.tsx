@@ -71,7 +71,7 @@ export const RuneView: FunctionComponent<Props> = ({ patch, src }) => {
         selected={selected}
         onPick={pick}
       />
-      {perk && <RuneDetail patch={patch} perk={perk} label={label} at={readFrom} />}
+      {perk && <RuneDetail patch={patch} perk={perk} label={label} readFrom={readFrom} />}
     </div>
   );
 };

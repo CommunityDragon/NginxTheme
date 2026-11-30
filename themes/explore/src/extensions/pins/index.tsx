@@ -26,7 +26,7 @@ const segment = (path: string, fromEnd = 1) => {
 };
 
 /** the Pinned heading and one link per pin */
-function Pins({ l: pins }: { l: string[] }) {
+function Pins({ pins }: { pins: string[] }) {
   if (!pins.length) return null;
   // two pins of one name are told apart by the nearest folder above that differs, dimmed:
   // /val/latest/ and /lor/latest/ read "val/latest" and "lor/latest"; el_gr.json under
@@ -83,7 +83,7 @@ export default function mount() {
   const draw = () => {
     const pins = readList("cd.pins");
     box.hidden = !pins.length;
-    render(<Pins l={pins} />, box);
+    render(<Pins pins={pins} />, box);
   };
   draw();
   document.addEventListener("cd:pins", draw);
