@@ -6,9 +6,9 @@
 // below, English inline, the same text as en.json; game names, folders, PBE and patch numbers go
 // into placeholders). Crawlers render in English, and the English templates give exactly the text
 // this always wrote (counts unformatted, "5157 files and folders"), so their copy does not change.
-// seo.* ships in the lazy dictionary, so both are set again once that is merged. Home and the 404
-// carry their own static English head (pages/index.html, pages/_404.html); other languages get
-// their title and description from here.
+// seo.* ships in the lazy dictionary, so both are set again once that is merged. Home and the status
+// pages carry their own static English head (pages/index.html, _404.html, _500.html); other
+// languages get their title and description from here.
 // game id -> English name, from the game extensions (tooling/extensions/games.ts)
 import GAME from "virtual:cd-games-seo";
 import { lazyDict } from "./ext/lazy-dict";
@@ -67,7 +67,7 @@ export function seo(CD: CDGlobal, r: Route) {
     if (!en) {
       title(() =>
         pt === "nf"
-          ? [CD.t("seo.nf", "Not found")]
+          ? [CD.st === 404 ? CD.t("seo.nf", "Not found") : CD.t("seo.err", "Server error")]
           : [SITE, CD.t("seo.home", "League of Legends, TFT, VALORANT, 2XKO and LoR files")],
       );
       // the static head's description (pages/_layout.html), for both pages

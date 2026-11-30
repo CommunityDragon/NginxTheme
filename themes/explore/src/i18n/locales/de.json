@@ -515,9 +515,15 @@
     "search": "Nach {name} suchen",
     "address": "Angeforderte Adresse"
   },
+  "err": {
+    "title": "Etwas ist schiefgelaufen",
+    "text": "Der Server konnte diesmal nicht antworten. Meist ist er innerhalb einer Minute wieder da.",
+    "retry": "Erneut versuchen"
+  },
   "seo": {
     "home": "Dateien aus League of Legends, TFT, VALORANT, 2XKO und LoR",
     "nf": "Nicht gefunden",
+    "err": "Serverfehler",
     "cdn": "CDN-Links",
     "champion": "Champions",
     "runes": "Runen",

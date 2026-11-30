@@ -5,12 +5,13 @@ import { crumbs } from "./crumbs";
 import { get, set } from "./dom";
 import { dt, e, nm, sz } from "./listing";
 import { lang } from "./locale";
-import { g, gr, pt, r0, seg, vw, xo } from "./route";
+import { g, gr, pt, r0, seg, st, vw, xo } from "./route";
 import { heroFill, hk, searchLabels, versions } from "./shell";
 import { f, t, tn } from "./text";
 
 export const CD: CDGlobal = {
   pt,
+  st,
   g,
   gr,
   r: r0,

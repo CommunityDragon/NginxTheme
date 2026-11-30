@@ -515,9 +515,15 @@
     "search": "Zoeken naar {name}",
     "address": "Opgevraagd adres"
   },
+  "err": {
+    "title": "Er ging iets mis",
+    "text": "De server kon deze keer niet antwoorden. Meestal is hij binnen een minuut terug.",
+    "retry": "Opnieuw proberen"
+  },
   "seo": {
     "home": "Bestanden van League of Legends, TFT, VALORANT, 2XKO en LoR",
     "nf": "Niet gevonden",
+    "err": "Serverfout",
     "cdn": "CDN-links",
     "champion": "Champions",
     "runes": "Runen",

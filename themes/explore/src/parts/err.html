@@ -1,0 +1,9 @@
+<!--
+  The 500's notice (pages/_500.html, also sent for 502, 503 and 504): the boot script reads its
+  English title and text from data-title / data-text. "Try again" is the address asked for, as nginx
+  serves the page there.
+-->
+<!-- include: status-style.html -->
+<div class=nfacts id=erracts data-title="Something went wrong" data-text="The server could not answer this time. It is usually back within a minute.">
+  <div class=sbtns><a class="btn primary" href=""><span data-i=err.retry>Try again</span></a><a class=btn href=/><span data-i=navbar.home>Home</span></a></div>
+</div>

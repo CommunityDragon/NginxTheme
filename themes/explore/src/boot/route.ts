@@ -49,9 +49,11 @@ export const xo: Record<string, 1> = {};
 }
 if (xo[__EXT__.v[vw]]) vw = "";
 // a tool view (?view=cdn, ?view=docs, ?bin=) is a "dir" page wherever it is opened.
-// 404.html (nginx error_page, served at the missing URL) sets window.CD404 before this runs.
+// st: the status a status page was sent for. 404.html and 500.html (nginx's error_page, served at
+// the URL asked for) set window.CDS before this runs; both are "nf" pages.
+export const st = (window as { CDS?: number }).CDS || 0;
 export let rd = false;
-if ((window as { CD404?: number }).CD404) {
+if (st) {
   pt = "nf";
   vw = "";
 } else if (P === "/" && !vw) {

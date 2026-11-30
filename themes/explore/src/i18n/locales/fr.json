@@ -530,9 +530,15 @@
     "search": "Rechercher {name}",
     "address": "Adresse demandée"
   },
+  "err": {
+    "title": "Un problème est survenu",
+    "text": "Le serveur n’a pas pu répondre cette fois-ci. Il revient généralement en moins d’une minute.",
+    "retry": "Réessayer"
+  },
   "seo": {
     "home": "Fichiers de League of Legends, TFT, VALORANT, 2XKO et LoR",
     "nf": "Introuvable",
+    "err": "Erreur du serveur",
     "cdn": "Liens CDN",
     "champion": "Champions",
     "runes": "Runes",

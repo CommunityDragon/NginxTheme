@@ -2,9 +2,10 @@
 <!--
   The frame of every explore page (src/pages/; the conventions are in shared/tooling/pages.ts): the
   folder listing (_listing.html, which nginx wraps around fancyindex's table), home (index.html)
-  and the 404 (_404.html). Every folder gets the same bytes, so what differs from page to page
-  comes from the classes the inline boot script puts on <html> (pt-home|pt-game|pt-dir, g-<game>,
-  dark, ...) and from tiny inline CD.x() calls that run before the next paint.
+  and the status pages (_404.html, _500.html). Every folder gets the same bytes, so what differs
+  from page to page comes from the classes the inline boot script puts on <html> (pt-home|pt-game|
+  pt-dir|pt-nf, g-<game>, dark, ...) and from tiny inline CD.x() calls that run before the next
+  paint.
   Filled in by the build (tooling/plugin/pages.ts): %BOOT% %CSS% %CORE% %img:<name>%.
   Game lists, from the game extensions (tooling/extensions/games.ts expand(), before the rest): %games%…%/games%
   is written once per game in home order, %games:home%…%/games% once per game with a home tile.
@@ -34,7 +35,7 @@
 <meta property=og:image:height content=630>
 <meta property=og:image:alt content=CommunityDragon>
 <meta name=twitter:card content=summary_large_image>
-<!-- the page's own head tags: before the boot script, which reads what they set (CD404) -->
+<!-- the page's own head tags: before the boot script, which reads what they set (CDS) -->
 <slot name="head"></slot>
 <script>%BOOT%</script>
 <link rel=preload as=image href=%img:logo-white% fetchpriority=high>
@@ -114,7 +115,7 @@
         data-{g}={hero}%/games%></p></div>
     </div>
     <button class="search lg jo" data-search><svg class=i style="width:18px;height:18px"><use href=#i-search /></svg><span id=heroQ></span><kbd class=kk>Ctrl K</kbd></button>
-    <!-- the 404's notice (_404.html) -->
+    <!-- a status page's notice (_404.html, _500.html) -->
     <slot name="hero"></slot>
   </div>
 </section>

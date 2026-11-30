@@ -545,9 +545,15 @@
     "search": "Hledat {name}",
     "address": "Požadovaná adresa"
   },
+  "err": {
+    "title": "Něco se pokazilo",
+    "text": "Server tentokrát neodpověděl. Obvykle je zpět do minuty.",
+    "retry": "Zkusit znovu"
+  },
   "seo": {
     "home": "Soubory League of Legends, TFT, VALORANT, 2XKO a LoR",
     "nf": "Nenalezeno",
+    "err": "Chyba serveru",
     "cdn": "Odkazy CDN",
     "champion": "Šampioni",
     "runes": "Runy",

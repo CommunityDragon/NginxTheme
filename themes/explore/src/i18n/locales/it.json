@@ -530,9 +530,15 @@
     "search": "Cerca {name}",
     "address": "Indirizzo richiesto"
   },
+  "err": {
+    "title": "Qualcosa è andato storto",
+    "text": "Il server non è riuscito a rispondere questa volta. Di solito torna disponibile entro un minuto.",
+    "retry": "Riprova"
+  },
   "seo": {
     "home": "File di League of Legends, TFT, VALORANT, 2XKO e LoR",
     "nf": "Non trovato",
+    "err": "Errore del server",
     "cdn": "Link CDN",
     "champion": "Campioni",
     "runes": "Rune",

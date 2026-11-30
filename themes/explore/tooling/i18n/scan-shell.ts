@@ -37,8 +37,8 @@ export function scanShell(
         ? (n: string) => (g(n) ? `games.${n}` : `tools.${n.slice(1)}`)
         : id === "heroP"
           ? (n: string) => (g(n) || n === "hub" ? `hero.${n}` : `views.${n.slice(1)}`)
-          : id === "nfacts"
-            ? (n: string) => `nf.${n}`
+          : id === "nfacts" || id === "erracts"
+            ? (n: string) => `${id === "nfacts" ? "nf" : "err"}.${n}`
             : null;
     if (map)
       for (const a of tag.matchAll(/\sdata-([\w-]+)=(?:"([^"]*)"|([^\s>]+))/g))

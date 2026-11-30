@@ -1,9 +1,16 @@
 // The pages (src/pages/, see shared/tooling/pages.ts): each one put into _layout.html, its game
 // lists written out, minified and filled in. The listing becomes the two halves nginx wraps around
-// fancyindex's table; every other page is a whole file.
+// fancyindex's table; every other page is a whole file. dist/pages.json lists what was written.
 import { readdirSync } from "node:fs";
 import { join, relative } from "node:path";
-import { cutListing, listPages, renderPage } from "../../../../shared/tooling/pages.ts";
+import {
+  checkStatusPages,
+  cutListing,
+  listPages,
+  MANIFEST,
+  pagesManifest,
+  renderPage,
+} from "../../../../shared/tooling/pages.ts";
 import { expand, type G } from "../extensions/games";
 import { BASE, SRC, squash } from "./common";
 
@@ -44,7 +51,9 @@ export function emitPages(
 
   const files = new Set<string>();
   // a page of its own would shadow a game's root or /json/
-  for (const p of listPages(PAGES, [...gs.map((g) => g.id), "json"])) {
+  const pages = listPages(PAGES, [...gs.map((g) => g.id), "json"]);
+  checkStatusPages(pages);
+  for (const p of pages) {
     const html = expand(renderPage(p.file, files), gs).replace(
       /(<script type=application\/ld\+json>)([\s\S]*?)(<\/script>)/g,
       (_m, open: string, json: string, close: string) =>
@@ -76,5 +85,13 @@ export function emitPages(
     // the vhost serves / from home.html until it reads pages/index.html
     if (p.kind === "index") emit("home.html", page);
   }
+  const listing = { header: "nginx-before.html", footer: "nginx-after.html" };
+  const index = pages.find((p) => p.kind === "index");
+  const legacy: Record<string, string> = {
+    "header.html": listing.header,
+    "footer.html": listing.footer,
+  };
+  if (index) legacy["home.html"] = index.out;
+  emit(MANIFEST, `${JSON.stringify(pagesManifest(pages, listing, legacy), null, 2)}\n`);
   for (const f of files) ctx.addWatchFile(f);
 }

@@ -27,9 +27,9 @@ const LAZY_NS = ["palette", "seo", "ext"];
  *  field's name and the load-failure toast (core/ext/host.ts). They block like the shell's. */
 const CORE_EXT = /^[\w-]+\.(label|loadFail)$/;
 /** shell strings only some pages show: the donation notice (listing pages until it is hidden) and
- *  the 404 page. They block like the rest, but from a second file (<lang>.n.<hash>.js) that boot.ts
- *  writes only on pages that show them, so the dictionary every page blocks on stays small */
-const COND = /^(notice|nf)\./;
+ *  the status pages. They block like the rest, but from a second file (<lang>.n.<hash>.js) that
+ *  boot.ts writes only on pages that show them, so the dictionary every page blocks on stays small */
+const COND = /^(notice|nf|err)\./;
 export const EN_ID = "virtual:cd-en";
 /** CLDR plural categories. A plural is an object of them with at least "other":
  *  "nFiles": { "one": "{n} file", "other": "{n} files" } -> nFiles.one, nFiles.other */

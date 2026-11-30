@@ -500,9 +500,15 @@
     "search": "{name} 검색",
     "address": "요청한 주소"
   },
+  "err": {
+    "title": "문제가 발생했습니다",
+    "text": "이번에는 서버가 응답하지 못했습니다. 보통 1분 안에 복구됩니다.",
+    "retry": "다시 시도"
+  },
   "seo": {
     "home": "리그 오브 레전드, TFT, VALORANT, 2XKO, LoR 파일",
     "nf": "찾을 수 없음",
+    "err": "서버 오류",
     "cdn": "CDN 링크",
     "champion": "챔피언",
     "runes": "룬",

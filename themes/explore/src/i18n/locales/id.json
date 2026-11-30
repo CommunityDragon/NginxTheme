@@ -500,9 +500,15 @@
     "search": "Cari {name}",
     "address": "Alamat yang diminta"
   },
+  "err": {
+    "title": "Terjadi kesalahan",
+    "text": "Server tidak dapat merespons kali ini. Biasanya kembali dalam satu menit.",
+    "retry": "Coba lagi"
+  },
   "seo": {
     "home": "File League of Legends, TFT, VALORANT, 2XKO, dan LoR",
     "nf": "Tidak ditemukan",
+    "err": "Kesalahan server",
     "cdn": "Tautan CDN",
     "champion": "Champion",
     "runes": "Rune",

@@ -530,9 +530,15 @@
     "search": "Caută {name}",
     "address": "Adresa solicitată"
   },
+  "err": {
+    "title": "Ceva nu a mers bine",
+    "text": "Serverul nu a putut răspunde de data aceasta. De obicei revine în mai puțin de un minut.",
+    "retry": "Încearcă din nou"
+  },
   "seo": {
     "home": "Fișiere League of Legends, TFT, VALORANT, 2XKO și LoR",
     "nf": "Pagină negăsită",
+    "err": "Eroare de server",
     "cdn": "Linkuri CDN",
     "champion": "Campioni",
     "runes": "Rune",

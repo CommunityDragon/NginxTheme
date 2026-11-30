@@ -198,7 +198,7 @@ function mergeHead(
 }
 
 /** The status pages the vhosts send, by file, with the codes each answers: their error_page lines
- *  (ARCHITECTURE.md, "Status pages"). A page nginx never sends is a mistake, so a status page
+ *  (README.md, "Status pages"). A page nginx never sends is a mistake, so a status page
  *  missing from here fails the build, as does one of these without its page. */
 export const STATUS_PAGES: Readonly<Record<string, readonly number[]>> = {
   "404.html": [404],
@@ -234,14 +234,16 @@ export interface PagesManifest {
   pages: Record<string, string>;
   /** the page nginx sends for each status code */
   status: Record<string, string>;
+  /** copies under older names that a vhost still reads: old name -> the file it copies */
+  legacy?: Record<string, string>;
 }
 
-/** The manifest for `pages`, whose listing became `listing`. `legacy` are copies under older
- *  names that a vhost still reads. */
+/** The manifest for `pages`, whose listing became `listing`. `legacy`: copies under older names
+ *  that a vhost still reads (old name -> the file it copies). */
 export function pagesManifest(
   pages: Page[],
   listing: PagesManifest["listing"],
-  legacy: string[] = [],
+  legacy: Record<string, string> = {},
 ): PagesManifest {
   const manifest: PagesManifest = {
     files: [listing.header, listing.footer],
@@ -256,7 +258,10 @@ export function pagesManifest(
     else if (p.kind === "page") manifest.pages[p.name] = p.out;
     else for (const code of STATUS_PAGES[p.out] ?? [p.code]) manifest.status[code] = p.out;
   }
-  manifest.files.push(...legacy);
+  if (Object.keys(legacy).length) {
+    manifest.files.push(...Object.keys(legacy));
+    manifest.legacy = legacy;
+  }
   return manifest;
 }
 

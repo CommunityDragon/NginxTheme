@@ -7,14 +7,16 @@
 // out and wrapped in our dist/nginx-before.html + dist/nginx-after.html, exactly as nginx would.
 // Everything else (files, /json/, content-metadata.json, files.exported.txt) is proxied untouched.
 // Like explore's vhost: / is dist/home.html, League is under /lol/ (and /json/lol/), which map to
-// the upstream's root, legacy top-level League paths redirect there, and a missing page gets
-// dist/404.html with status 404.
+// the upstream's root, legacy top-level League paths redirect there, and a page the upstream answers
+// with a status page's code (STATUS_PAGES: a 404, a 5xx) gets that page (dist/404.html,
+// dist/500.html) with the code.
 // Reload the browser after a rebuild; there is no HMR because production has none either.
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
+import { STATUS_PAGES } from "../../../shared/tooling/pages.ts";
 import { gameList } from "./extensions/games.ts";
 import { readManifests } from "./extensions/manifests.ts";
 
@@ -115,8 +117,8 @@ createServer(async (req, res) => {
     const up = await upstream(
       url.replace(/^\/lol(?=\/|$)/, "").replace(/^\/json\/lol(?=\/|$)/, "/json") || "/",
     );
-    if (up.status === 404 && !/\/json\/|\.\w+$/.test(url.split("?")[0]))
-      return page(res, 404, "404.html");
+    const status = Object.keys(STATUS_PAGES).find((f) => STATUS_PAGES[f].includes(up.status));
+    if (status && !/\/json\/|\.\w+$/.test(url.split("?")[0])) return page(res, up.status, status);
     if (up.status >= 300 && up.status < 400 && up.location) {
       const loc = up.location.replace(UP, "").replace(GAMES, "");
       const lol = url.startsWith("/lol/") && loc.startsWith("/") ? "/lol" : "";

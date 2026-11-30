@@ -515,9 +515,15 @@
     "search": "{name} için ara",
     "address": "İstenen adres"
   },
+  "err": {
+    "title": "Bir şeyler ters gitti",
+    "text": "Sunucu bu sefer yanıt veremedi. Genellikle bir dakika içinde geri gelir.",
+    "retry": "Tekrar dene"
+  },
   "seo": {
     "home": "League of Legends, TFT, VALORANT, 2XKO ve LoR dosyaları",
     "nf": "Bulunamadı",
+    "err": "Sunucu hatası",
     "cdn": "CDN bağlantıları",
     "champion": "Şampiyonlar",
     "runes": "Rünler",

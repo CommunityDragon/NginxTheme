@@ -515,9 +515,15 @@
     "search": "Search for {name}",
     "address": "Requested address"
   },
+  "err": {
+    "title": "Something went wrong",
+    "text": "The server could not answer this time. It is usually back within a minute.",
+    "retry": "Try again"
+  },
   "seo": {
     "home": "League of Legends, TFT, VALORANT, 2XKO and LoR files",
     "nf": "Not found",
+    "err": "Server error",
     "cdn": "CDN links",
     "champion": "Champions",
     "runes": "Runes",

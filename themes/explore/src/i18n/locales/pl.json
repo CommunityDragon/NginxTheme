@@ -545,9 +545,15 @@
     "search": "Szukaj „{name}”",
     "address": "Żądany adres"
   },
+  "err": {
+    "title": "Coś poszło nie tak",
+    "text": "Serwer tym razem nie odpowiedział. Zwykle wraca w ciągu minuty.",
+    "retry": "Spróbuj ponownie"
+  },
   "seo": {
     "home": "Pliki League of Legends, TFT, VALORANT, 2XKO i LoR",
     "nf": "Nie znaleziono",
+    "err": "Błąd serwera",
     "cdn": "Linki CDN",
     "champion": "Bohaterowie",
     "runes": "Runy",

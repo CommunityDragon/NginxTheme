@@ -500,9 +500,15 @@
     "search": "Tìm {name}",
     "address": "Địa chỉ được yêu cầu"
   },
+  "err": {
+    "title": "Đã xảy ra lỗi",
+    "text": "Máy chủ không thể phản hồi lần này. Thường sẽ hoạt động lại trong vòng một phút.",
+    "retry": "Thử lại"
+  },
   "seo": {
     "home": "Tệp Liên Minh Huyền Thoại, ĐTCL, VALORANT, 2XKO và LoR",
     "nf": "Không tìm thấy",
+    "err": "Lỗi máy chủ",
     "cdn": "Liên kết CDN",
     "champion": "Tướng",
     "runes": "Ngọc Bổ Trợ",

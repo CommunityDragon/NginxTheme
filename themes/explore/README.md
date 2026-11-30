@@ -17,8 +17,8 @@ npm run lint
 
 `master` is what explore.communitydragon.org runs; a push to it deploys `dist/` to
 `/srv/theme/client` (see the [root README](../../README.md#deploy)). Every hashed file under `v5/` stays
-installed, so pages Cloudflare still caches keep working; the pages (`nginx-before.html`,
-`nginx-after.html`, `header.html`, `footer.html`, `home.html`, `404.html`) are swapped last.
+installed, so pages Cloudflare still caches keep working; the pages, the files `dist/pages.json`
+lists, are swapped last.
 
 How a page is built, the source layout, i18n, sizes and known gaps are in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every feature is an extension, and so is every game: the guide

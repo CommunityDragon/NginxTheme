@@ -3,7 +3,7 @@
 import { CD } from "./cd";
 import { art } from "./classes";
 import { $, d, esc, get } from "./dom";
-import { CH, g, gr, P, ps, pt, r0, seg, vk, vw } from "./route";
+import { CH, g, gr, P, ps, pt, r0, seg, st, vk, vw } from "./route";
 import { f, t } from "./text";
 
 // hero art position per game (art-<game>): every page under a game root other than the main one's
@@ -47,7 +47,12 @@ export const heroFill = () => {
     const p = $("heroP");
     const pk = pt === "home" ? "hub" : pt === "game" ? g : "";
     p.textContent = pk ? t(`hero.${pk}`, p.dataset[pk] || "") : "";
-    if (pt === "nf") {
+    if (pt === "nf" && st !== 404) {
+      // the 500's notice (parts/err.html)
+      const ea = $("erracts").dataset;
+      h1.textContent = t("err.title", ea.title || "");
+      p.textContent = t("err.text", ea.text || "");
+    } else if (pt === "nf") {
       const nfa = $("nfacts").dataset;
       h1.textContent = t("nf.title", nfa.title || "");
       p.textContent = t("nf.text", nfa.text || "");

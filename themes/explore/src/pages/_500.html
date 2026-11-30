@@ -1,0 +1,14 @@
+<!--
+  The error_page for 500, 502, 503 and 504 (STATUS_PAGES, shared/tooling/pages.ts). Its notice
+  (parts/err.html) and the CDS flag the boot script reads are only here.
+-->
+<head>
+<title>Server error - CommunityDragon</title>
+<meta property=og:title content="Server error - CommunityDragon">
+<meta name=robots content=noindex>
+<script>window.CDS=500</script>
+</head>
+<template slot=hero>
+<!-- include: ../parts/err.html -->
+</template>
+<div id=path></div>

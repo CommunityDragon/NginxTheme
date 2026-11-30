@@ -16,7 +16,7 @@
 //   drift        inline English that differs from en.json: CD.t("key", "English"), CD.tn("key", n,
 //                "one", "other"), a shell [data-i] element's text (a [data-p=name] child inside it
 //                counts as {name}), [data-ia] attribute values, and the hero's data-* copies
-//                (#heroH1 / #heroP / #nfacts)
+//                (#heroH1 / #heroP / #nfacts / #erracts)
 //   unknown      keys the source uses that en.json does not have
 //   unused       en.json keys nothing references (literal "key", data-i, or a `prefix.${…}` template)
 // Its parts are in tooling/i18n/: compare-locales.ts the dictionaries, scan-source.ts and

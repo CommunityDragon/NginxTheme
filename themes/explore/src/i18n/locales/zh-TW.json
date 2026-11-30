@@ -500,9 +500,15 @@
     "search": "搜尋 {name}",
     "address": "要求的網址"
   },
+  "err": {
+    "title": "發生錯誤",
+    "text": "伺服器這次無法回應，通常一分鐘內就會恢復。",
+    "retry": "重試"
+  },
   "seo": {
     "home": "英雄聯盟、聯盟戰棋、VALORANT、2XKO 和符文大地檔案",
     "nf": "找不到頁面",
+    "err": "伺服器錯誤",
     "cdn": "CDN 連結",
     "champion": "英雄",
     "runes": "符文",

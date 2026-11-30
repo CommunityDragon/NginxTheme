@@ -1,10 +1,12 @@
 /** Page type: home hub, game landing (/lol/, /lol/latest/, /val/latest/), any
- *  folder, or not found (404.html, nginx's error page) */
+ *  folder, or a status page (404.html, 500.html: nginx's error pages; CD.st says which) */
 type PageType = "home" | "game" | "dir" | "nf";
 
 /** Set up synchronously by the inline boot script in <head>; shared by core and extensions. */
 interface CDGlobal {
   pt: PageType;
+  /** the status a status page was sent for (404, 500); 0 on every other page */
+  st: number;
   /** game key: a game extension's id (shared/games/<id>/); the main game's
    *  outside every game root */
   g: string;

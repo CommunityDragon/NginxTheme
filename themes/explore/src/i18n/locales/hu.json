@@ -515,9 +515,15 @@
     "search": "Keresés: {name}",
     "address": "Kért cím"
   },
+  "err": {
+    "title": "Valami hiba történt",
+    "text": "A szerver ezúttal nem tudott válaszolni. Általában egy percen belül újra elérhető.",
+    "retry": "Újrapróbálás"
+  },
   "seo": {
     "home": "League of Legends-, TFT-, VALORANT-, 2XKO- és LoR-fájlok",
     "nf": "Nem található",
+    "err": "Szerverhiba",
     "cdn": "CDN-linkek",
     "champion": "Hősök",
     "runes": "Rúnák",

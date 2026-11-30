@@ -13,10 +13,11 @@ fancyindex output           /lol/latest/foo/</h1><table id="list"> ... </table>
 /.theme/nginx-after.html    <script>CD.e()</script>, empty state, footer, toast, AdSense
 ```
 
-The sources are in `src/pages/`, in the convention both themes share (`shared/tooling/pages.ts`):
-`_layout.html` is the frame every page shares, `_listing.html` the listing (cut where its
-`<!-- listing -->` marker is into the two files above), `index.html` home and `_404.html` the 404.
-What they include (the SVG sprite, the 404's notice) is in `src/parts/`. `tooling/plugin/pages.ts`
+The sources are in `src/pages/`, in the convention both themes share (`shared/tooling/pages.ts`,
+[root README](../../README.md#pages)): `_layout.html` is the frame every page shares,
+`_listing.html` the listing (cut where its `<!-- listing -->` marker is into the two files above),
+`index.html` home, and `_404.html` and `_500.html` the status pages. What they include (the SVG
+sprite, the status pages' cards and their style) is in `src/parts/`. `tooling/plugin/pages.ts`
 builds them. It:
 
 - puts each page in the layout and each part where its include is;
@@ -25,12 +26,16 @@ builds them. It:
 - expands each `%games%…%/games%` block once per game;
 - removes the whitespace between tags.
 
-Home is written as `pages/index.html` (and as `home.html`, which the vhost serves for now), the 404
-as `404.html`.
+Home is written as `pages/index.html` (and as `home.html`, which the vhost serves for now), the
+status pages as `404.html` and `500.html`, and `pages.json` lists every page file for the deploy.
+nginx sends a status page at the address that failed (its `error_page`, see the
+[root README](../../README.md#status-pages)). The page sets `window.CDS` to its status before boot
+runs, so the page type is `nf` on both and `CD.st` says which; the 404 runs the `nf` extension (the
+closest folder that exists), the 500 offers a retry of the same address and home.
 
 **What runs, in order**
 
-1. **The boot script** (`src/boot/`, inlined in `<head>`, 4.8 KB brotli) runs before `<body>`
+1. **The boot script** (`src/boot/`, inlined in `<head>`, 4.7 KB brotli) runs before `<body>`
    exists. It is bundled from small modules, run in import order (`boot.ts` lists them):
    - `prefs`, `route`: the theme, the saved display prefs, the path, the game root, the page type
      and view, and the extensions that are off;
@@ -73,22 +78,22 @@ The listing CSS styles nginx's own `<table id=list>`:
 
 ## 2. Source layout
 
-| Path                   | What it holds                                                                                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`           | the pages: the layout, the listing, home and the 404 (§1)                                                                                                                             |
-| `src/parts/`           | what the pages include: the SVG sprite, the 404's notice                                                                                                                              |
-| `src/boot/`            | the inline boot script; `i18n.ts` is the body of each language's dictionary script                                                                                                    |
-| `src/core/`            | core's modules; `route.ts` (views), `i18n.ts` (`t`, `tn`, `num` for extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk; `seo-*.ts` its parts)   |
-| `src/core/ext/`        | the extension host (`host.ts`, in core, with `lazy-dict.ts`), the runtime chunk (`runtime.ts`: `registry.ts`, `hooks.ts`, `context.ts`), the conditions and the API types             |
-| `src/extensions/<id>/` | one folder per extension ([guide](src/extensions/README.md)); a game is a folder of `../../shared/games/`                                                                             |
-| `src/styles/`          | the core stylesheet and its partials                                                                                                                                                  |
-| `src/lib/`             | helpers with no UI state several extensions share: `rows.ts` (the listing as data), `fit.ts` (sticky cards), `html.ts`, `lists.ts`, `search/` (the search engine)                     |
-| `src/components/`      | components two or more extensions use, a folder each (`icon`, `json-block`, `view-frame`, ...)                                                                                        |
-| `src/workers/`         | the workers, a folder each (`search`, `tftplan`), with the messages they take and send in `protocol.ts`                                                                               |
-| `src/i18n/`            | `locales/<tag>.json` and the per-language typography (`lang.css`)                                                                                                                     |
-| `tooling/plugin/`      | the Vite plugin: `index.ts` composes `shell`, `boot`, `i18n`, `assets`, `virtual`, `css` and `common`                                                                                 |
-| `tooling/extensions/`  | the extension tables (`manifests.ts`, checked by `manifest-check.ts`) and the game tables (`games.ts`; `game-css`, `game-boot`, `game-modules`)                                       |
-| `tooling/`             | besides those: `dev.ts` (dev server), `size.ts` (size report), `i18n-check.ts` (translation check, its passes in `i18n/`), `imports.ts` (the layer rules), `tiles.sh` (home tiles)    |
+| Path                   | What it holds                                                                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/pages/`           | the pages: the layout, the listing, home and the status pages (§1)                                                                                                                   |
+| `src/parts/`           | what the pages include: the SVG sprite, the status pages' cards                                                                                                                      |
+| `src/boot/`            | the inline boot script; `i18n.ts` is the body of each language's dictionary script                                                                                                   |
+| `src/core/`            | core's modules; `route.ts` (views), `i18n.ts` (`t`, `tn`, `num` for extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk; `seo-*.ts` its parts) |
+| `src/core/ext/`        | the extension host (`host.ts`, in core, with `lazy-dict.ts`), the runtime chunk (`runtime.ts`: `registry.ts`, `hooks.ts`, `context.ts`), the conditions and the API types            |
+| `src/extensions/<id>/` | one folder per extension ([guide](src/extensions/README.md)); a game is a folder of `../../shared/games/`                                                                            |
+| `src/styles/`          | the core stylesheet and its partials                                                                                                                                                 |
+| `src/lib/`             | helpers with no UI state several extensions share: `rows.ts` (the listing as data), `fit.ts` (sticky cards), `html.ts`, `lists.ts`, `search/` (the search engine)                    |
+| `src/components/`      | components two or more extensions use, a folder each (`icon`, `json-block`, `view-frame`, ...)                                                                                       |
+| `src/workers/`         | the workers, a folder each (`search`, `tftplan`), with the messages they take and send in `protocol.ts`                                                                              |
+| `src/i18n/`            | `locales/<tag>.json` and the per-language typography (`lang.css`)                                                                                                                    |
+| `tooling/plugin/`      | the Vite plugin: `index.ts` composes `shell`, `boot`, `i18n`, `assets`, `virtual`, `css` and `common`                                                                                |
+| `tooling/extensions/`  | the extension tables (`manifests.ts`, checked by `manifest-check.ts`) and the game tables (`games.ts`; `game-css`, `game-boot`, `game-modules`)                                      |
+| `tooling/`             | besides those: `dev.ts` (dev server), `size.ts` (size report), `i18n-check.ts` (translation check, its passes in `i18n/`), `imports.ts` (the layer rules), `tiles.sh` (home tiles)   |
 
 ### Layers
 
@@ -165,10 +170,10 @@ refetches. An LRU index in `pv:idx` caps them at 2 MB / 200 entries.
     always runs before the next rendering opportunity, so no English node can be painted.
   - The observer stops at `<h1 id=path>`, so it never walks the listing. `CD.e()` turns it back on
     for nginx-after.html, and `DOMContentLoaded` does a final sweep.
-- **Notice and 404 strings** (`notice.*`, `nf.*`) ship in a second blocking file,
+- **Notice and status page strings** (`notice.*`, `nf.*`, `err.*`) ship in a second blocking file,
   `<lang>.n.<hash>.js`. Boot writes it in the same `document.write`, but only where they can show:
-  the 404 page, and game and listing pages while the notice is not dismissed. That keeps the main
-  dictionary small.
+  the status pages, and game and listing pages while the notice is not dismissed. That keeps the
+  main dictionary small.
 - **Lazy strings.** A namespace named after an extension folder goes into `<lang>.x.<hash>.js`
   instead (rules in `tooling/plugin/i18n.ts`). The exceptions are keys the shell or boot sources
   reference, and `<id>.label` / `<id>.loadFail`, which core shows itself. The blocking script sets
@@ -264,13 +269,13 @@ What the report showed at the end of November 2026:
 
 | What                                                                                    |                         Size |
 | --------------------------------------------------------------------------------------- | ---------------------------: |
-| **critical path** (the listing page with boot and sprite, the core CSS and the core JS) |                      24.9 KB |
-| core JS (`core.*.js`)                                                                   |                       5140 B |
+| **critical path** (the listing page with boot and sprite, the core CSS and the core JS) |                      25.0 KB |
+| core JS (`core.*.js`)                                                                   |                       5251 B |
 | core CSS (`core.*.css`)                                                                 |                       9.8 KB |
-| blocking dictionary, per language                                                       |                  2067–2674 B |
-| notice and 404 strings (`.n.`)                                                          |                    406–600 B |
-| lazy dictionary (`.x.`)                                                                 |                  3651–4925 B |
-| largest chunks                                                                          | worker 10.3 KB, land 10.2 KB |
+| blocking dictionary, per language                                                       |                  2065–2672 B |
+| notice and status page strings (`.n.`)                                                  |                    465–692 B |
+| lazy dictionary (`.x.`)                                                                 |                  3656–4934 B |
+| largest chunks                                                                          | worker 10.6 KB, land 10.5 KB |
 
 The critical path is on every page, so it is where bytes matter most. Core JS carries the host and
 one row per manifest condition, command and key (`virtual:cd-ext`), plus Vite's list of chunk files

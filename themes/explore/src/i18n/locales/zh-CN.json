@@ -500,9 +500,15 @@
     "search": "搜索 {name}",
     "address": "请求的地址"
   },
+  "err": {
+    "title": "出错了",
+    "text": "服务器这次未能响应，通常一分钟内即可恢复。",
+    "retry": "重试"
+  },
   "seo": {
     "home": "英雄联盟、云顶之弈、VALORANT、2XKO 和符文之地文件",
     "nf": "未找到",
+    "err": "服务器错误",
     "cdn": "CDN 链接",
     "champion": "英雄",
     "runes": "符文",
