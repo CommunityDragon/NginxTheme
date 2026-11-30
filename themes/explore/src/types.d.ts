@@ -1,3 +1,6 @@
+// The page's globals (window.CD, set up by the boot script) and the build's virtual modules
+// (tooling/extensions/), shared by boot, core and the extensions.
+
 /** Page type: home hub, game landing (/lol/, /lol/latest/, /val/latest/), any
  *  folder, or a status page (404.html, 500.html: nginx's error pages; CD.status says which) */
 type PageType = "home" | "game" | "dir" | "nf";
@@ -15,7 +18,8 @@ interface CDGlobal {
   /** the page's game root segment (any game's, the main one's too); "" on the home page and outside
    *  a game */
   gameRoot: string;
-  /** special view requested by the URL (?view=<name>, ?bin=<file> gives "bin"); "" for a plain listing */
+  /** special view requested by the URL (?view=<name>, ?bin=<file> gives "bin"); "" for a plain
+   *  listing */
   view: string;
   /** extensions off for this page (the user's switches over the defaults, core/ext/) */
   disabledExtensions: Record<string, 1>;
@@ -24,15 +28,17 @@ interface CDGlobal {
   segments: string[];
   /** dictionary for non-English locales (flattened keys), set by the blocking i18n script */
   dictionary?: Record<string, string>;
-  /** URL of the lazy dictionary with extension-only strings (non-English), merged into L by core */
+  /** URL of the lazy dictionary with extension-only strings (non-English), merged into the
+   *  dictionary by core */
   lazyDictionaryUrl?: string;
   /** translate with an English fallback */
-  t(k: string, en: string): string;
+  t(key: string, english: string): string;
   /** replace {name} placeholders */
-  format(s: string, v: Record<string, string | number>): string;
-  /** plural with an English fallback: "{n} files" from k.one / k.few / … / k.other (Intl.PluralRules
-   *  of the UI language), {n} formatted in it. Extensions use tn() from core/i18n.ts instead. */
-  tn(k: string, n: number, one: string, other: string): string;
+  format(template: string, values: Record<string, string | number>): string;
+  /** plural with an English fallback: "{n} files" from key.one / key.few / … / key.other
+   *  (Intl.PluralRules of the UI language), {n} formatted in it. Extensions use tn() from
+   *  core/i18n.ts instead. */
+  tn(key: string, count: number, one: string, other: string): string;
   /** number of listing rows; `big` when the virtual list extension takes over */
   rowCount: number;
   isBigListing: boolean;
@@ -43,19 +49,22 @@ interface CDGlobal {
   /** fill [data-ver] elements from the cd.ver cache */
   fillVersions(): void;
   enhanceListing(): void;
-  /** format an nginx listing date ("2026-Nov-18 07:24", UTC) for display; `full`: date and time, UTC */
-  formatDate(s: string, full?: 1): string;
-  /** nginx's size text ("602.3 KiB") in the UI language: decimal sign and unit names (list.units.*) */
-  formatSize(s: string): string;
-  /** a listing link's file name: head (.b, cut by its ellipsis), the stem's end (.t) and the extension (.x) */
-  splitFileName(a: HTMLElement, n: string): void;
+  /** format an nginx listing date ("2026-Nov-18 07:24", UTC) for display; `full`: date and time,
+   *  UTC */
+  formatDate(text: string, full?: 1): string;
+  /** nginx's size text ("602.3 KiB") in the UI language: decimal sign and unit names
+   *  (list.units.*) */
+  formatSize(text: string): string;
+  /** a listing link's file name: head (.b, cut by its ellipsis), the stem's end (.t) and the
+   *  extension (.x) */
+  splitFileName(link: HTMLElement, name: string): void;
   fillSearchLabels(): void;
   /** i18n script hooks: re-observe, translate a subtree */
   observeTranslations?: () => void;
   translateTree?: (root: ParentNode) => void;
   /** localStorage helpers that never throw */
-  getStored(k: string): string | null;
-  setStored(k: string, v: string | null): void;
+  getStored(key: string): string | null;
+  setStored(key: string, value: string | null): void;
 }
 interface Window {
   CD: CDGlobal;
@@ -76,7 +85,7 @@ declare module "virtual:cd-ext" {
     /** what starts it (core/ext/trigger-kind.ts TriggerKind), + PREFETCH_ONLY */
     kind: number,
     /** the condition's page-state test (core/ext/conditions.ts compile()); 0 for none */
-    test: 0 | ((C: CDGlobal, r: import("./core/route").Route) => boolean),
+    test: 0 | ((CD: CDGlobal, route: import("./core/route").Route) => boolean),
     /** ms to wait (now, idle) or the selector of the element (press, hover, focus) */
     delayOrSelector?: string | number,
     /** the command a press runs */

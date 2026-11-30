@@ -1,10 +1,10 @@
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../../components/icon";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
 }
 
 /** the filter, the object count and the format switch. Rendered once: the count, the tab state and

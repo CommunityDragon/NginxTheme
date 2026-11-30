@@ -3,7 +3,7 @@
 import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../../core/i18n";
 import { gameUrl } from "../../../../lib/game-data";
-import { shy, wide } from "../../../../lib/view-tile-names";
+import { softHyphenate, widthInLetters } from "../../../../lib/view-tile-names";
 import type { Unit } from "../../../../workers/tftplan/protocol";
 import { COST } from "../../state/colors";
 
@@ -35,7 +35,7 @@ export const UnitTile: FunctionComponent<Props> = ({ patch, unit: u, inTeam, slo
   <button
     type="button"
     class={`unit-tile${slot ? " unit-tile--slot" : ""}${inTeam ? " is-in-team" : ""}`}
-    style={{ "--cc": COST[u[2]], "--w": wide(u[1]) }}
+    style={{ "--cc": COST[u[2]], "--w": widthInLetters(u[1]) }}
     title={t("tftplan.tip", {
       name: u[1],
       cost: tn("tftplan.gold", u[2]),
@@ -46,7 +46,7 @@ export const UnitTile: FunctionComponent<Props> = ({ patch, unit: u, inTeam, slo
     onClick={() => onToggle(u[0])}
   >
     <img loading="lazy" src={gameUrl(patch, u[4])} alt="" />
-    <span>{shy(u[1], 9.5)}</span>
+    <span>{softHyphenate(u[1], 9.5)}</span>
   </button>
 );
 

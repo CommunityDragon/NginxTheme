@@ -1,7 +1,7 @@
 // Card pictures: an image file is its own thumbnail; a champion's skins folder shows each skin's
 // splash tile.
 import type { Route } from "../../../core/route";
-import { kind, type Row } from "../../../lib/rows";
+import { kindOf, type Row } from "../../../lib/rows";
 
 /** game data's champion folders, inside a LoL patch */
 const GDS = "plugins/rcp-be-lol-game-data/global/default/assets/characters/";
@@ -20,9 +20,9 @@ export function thumbnails(route: Route) {
     of(r: Row) {
       let src = "";
       if (tiles && r.dir) {
-        const m = /^(base|skin(\d+))$/.exec(r.n);
-        if (m) src = `${sk}${r.n}/images/${skins}_splash_tile_${m[2] ? +m[2] : 0}.jpg`;
-      } else if (!r.dir && kind(r.n) === "image") src = r.h;
+        const m = /^(base|skin(\d+))$/.exec(r.name);
+        if (m) src = `${sk}${r.name}/images/${skins}_splash_tile_${m[2] ? +m[2] : 0}.jpg`;
+      } else if (!r.dir && kindOf(r.name) === "image") src = r.href;
       return bad.has(src) ? "" : src;
     },
     /** a picture failed to load */

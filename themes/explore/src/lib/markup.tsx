@@ -1,17 +1,18 @@
+// Small markup helpers for our own strings and for long names.
 import type { JSX } from "preact";
 
-/** our own strings' markup (<code>, a link), so it is trusted */
-export const raw = (s: string) => ({ dangerouslySetInnerHTML: { __html: s } });
+/** props that render our own strings' markup (<code>, a link); it is ours, so it is trusted */
+export const rawHtml = (html: string) => ({ dangerouslySetInnerHTML: { __html: html } });
 
-/** s with a break chance (<wbr>) after each match of the global `re` */
-export const brk = (s: string, re: RegExp) => {
+/** the text with a break chance (<wbr>) after each match of the global `pattern` */
+export const breakAfter = (text: string, pattern: RegExp) => {
   const out: (string | JSX.Element)[] = [];
-  let i = 0;
-  for (const m of s.matchAll(re)) {
-    const j = (m.index || 0) + m[0].length;
-    out.push(s.slice(i, j), <wbr />);
-    i = j;
+  let start = 0;
+  for (const match of text.matchAll(pattern)) {
+    const end = (match.index || 0) + match[0].length;
+    out.push(text.slice(start, end), <wbr />);
+    start = end;
   }
-  if (i < s.length) out.push(s.slice(i));
+  if (start < text.length) out.push(text.slice(start));
   return out;
 };

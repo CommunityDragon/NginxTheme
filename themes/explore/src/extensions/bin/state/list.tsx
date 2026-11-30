@@ -1,9 +1,9 @@
 // The object rows: paged in as a sentinel scrolls into view, their bodies filled in idle time. Only
 // what is expanded is in the DOM, and a selection patches its row in place.
 import { JsonBlock } from "../../../components/json-block";
-import type { Tr } from "../../../lib/dict";
+import type { Translate } from "../../../lib/dict";
 import { fragment } from "../../../lib/fragment";
-import { idle } from "../../../lib/idle";
+import { inIdleTime } from "../../../lib/idle";
 import { ObjectRow } from "../components/object-row";
 import type { BinFile, Entry } from "./data";
 import type { Tree } from "./tree";
@@ -12,7 +12,7 @@ import type { ViewState } from "./view";
 const PAGE = 80; // object rows appended per page
 
 export interface ListOptions {
-  t: Tr;
+  t: Translate;
   /** the tree's box (#btree) */
   box: HTMLElement;
   state: ViewState;
@@ -45,7 +45,7 @@ export function createList({ t, box, state: S, bin, tree, onCount, onSelect }: L
       // replace, not append: a body still queued from the last page is queued again
       if (el.isConnected) el.replaceChildren(fragment(body(el.dataset.b || "")));
     }
-    if (fillQ.length) idle(fill);
+    if (fillQ.length) inIdleTime(fill);
   };
   function page() {
     if (S.tab !== "tree" || shown >= rows.length) return;

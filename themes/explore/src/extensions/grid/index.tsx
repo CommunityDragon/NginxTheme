@@ -12,9 +12,9 @@
 
 import type { Ctx } from "../../core/ext/api";
 import { t } from "../../core/i18n";
-import { onScroll, scroller, sy } from "../../core/scroll";
+import { onScroll, scroller, scrollTop } from "../../core/scroll";
 import "./grid.css";
-import { type Row, ready, settle, sheetTop, shown } from "../../lib/rows";
+import { type Row, readyRows, settle, sheetTop, shownRows } from "../../lib/rows";
 import { createCards } from "./state/cards";
 import { nameWidth } from "./state/name-width";
 import { thumbnails } from "./state/thumbnails";
@@ -42,7 +42,7 @@ export default async function mount({ CD, route }: Ctx) {
   async function build() {
     if (built) return;
     built = true;
-    await ready();
+    await readyRows();
     const list = d.getElementById("list");
     if (!list) return;
     const pictures = thumbnails(route);
@@ -54,7 +54,7 @@ export default async function mount({ CD, route }: Ctx) {
     grid.append(cards);
     list.after(grid);
 
-    let rows: Row[] = shown();
+    let rows: Row[] = shownRows();
     let cols = 1;
     let rh = 180;
     let gap = 0;
@@ -68,13 +68,13 @@ export default async function mount({ CD, route }: Ctx) {
       failed: pictures.failed,
       line: () => pw,
       width: names.width,
-      size: (r) => (r.dir ? t("grid.folder") : CD.formatSize(r.s)),
+      size: (r) => (r.dir ? t("grid.folder") : CD.formatSize(r.size)),
     });
 
     let raf = 0;
     const draw = () => {
       raf = 0;
-      const y = sy() - top;
+      const y = scrollTop() - top;
       const r0 = Math.max(0, Math.floor((y - innerHeight / 2) / rh));
       const r1 = Math.ceil((y + innerHeight * 1.5) / rh);
       const i0 = Math.min(rows.length, r0 * cols);
@@ -116,12 +116,12 @@ export default async function mount({ CD, route }: Ctx) {
         tp = pw;
         grid.classList.toggle(
           "grid--two-lines",
-          rows.some((r) => names.width(r.n) > pw),
+          rows.some((r) => names.width(r.name) > pw),
         );
       }
       gap = parseFloat(cs.rowGap) || 0;
       rh = (probe.offsetHeight || 160) + gap;
-      top = grid.getBoundingClientRect().top + sy();
+      top = grid.getBoundingClientRect().top + scrollTop();
       grid.style.height = `${Math.max(0, Math.ceil(rows.length / cols) * rh - (parseFloat(cs.rowGap) || 0))}px`;
       grid.dataset.cols = String(cols);
       draw();
@@ -151,7 +151,7 @@ export default async function mount({ CD, route }: Ctx) {
     const reread = () => {
       cancelAnimationFrame(fr);
       fr = requestAnimationFrame(() => {
-        rows = shown();
+        rows = shownRows();
         reset();
         measure();
       });
@@ -170,7 +170,7 @@ export default async function mount({ CD, route }: Ctx) {
       const bot = sheetTop() - 8;
       if (y >= 80 && y + ch <= bot) return;
       scroller().scrollTo({
-        top: sy() + y - (ch <= bot - 80 ? (80 + bot - ch) / 2 : bot - ch),
+        top: scrollTop() + y - (ch <= bot - 80 ? (80 + bot - ch) / 2 : bot - ch),
         behavior:
           glide && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "instant",
       });
@@ -183,7 +183,7 @@ export default async function mount({ CD, route }: Ctx) {
       // keyboard moves anywhere; on a phone also taps and links, which open the sheet over the card
       if (!s || (!s.kb && innerWidth > 860) || !h.classList.contains("gv")) return;
       show(
-        rows.findIndex((r) => r.h === s.href),
+        rows.findIndex((r) => r.href === s.href),
         !s.kb,
       );
     });
@@ -196,7 +196,7 @@ export default async function mount({ CD, route }: Ctx) {
         settle(() => {
           if (h.classList.contains("gv") && location.hash === `#f=${f}`)
             show(
-              rows.findIndex((r) => r.n === n),
+              rows.findIndex((r) => r.name === n),
               false,
             );
         });

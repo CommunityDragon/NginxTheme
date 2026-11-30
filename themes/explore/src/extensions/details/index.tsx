@@ -16,7 +16,7 @@ import { Fragment, render } from "preact";
 import type { Ctx } from "../../core/ext/api";
 import { t } from "../../core/i18n";
 import { fit } from "../../lib/fit";
-import { kind, type Row, ready, settle } from "../../lib/rows";
+import { kindOf, type Row, readyRows, settle } from "../../lib/rows";
 import { FileBody } from "./components/file-body";
 import { FilePreview } from "./components/file-preview";
 import { FolderBody } from "./components/folder-body";
@@ -45,7 +45,7 @@ export default async function mount(ctx: Ctx) {
   const panelEl = el;
   const base = location.pathname;
   const abs = (h: string) => location.origin + base + h;
-  const all = await ready();
+  const all = await readyRows();
   const hash = selectionHash(all);
   let sel: Row | null = null;
   let tab = "latest";
@@ -69,7 +69,7 @@ export default async function mount(ctx: Ctx) {
   // the loaded preview of a text file (or its .bin's JSON), once it is in; null when it failed
   let loaded: Preview | null | undefined;
   const binJsonOf = (r: Row) =>
-    kind(r.n) === "bin" ? all.find((x) => x.n === `${r.n}.json`) : undefined;
+    kindOf(r.name) === "bin" ? all.find((x) => x.name === `${r.name}.json`) : undefined;
   const link = (url: string) => (
     <LinkBlock url={url} patch={route.patch} version={version} tab={tab} />
   );
@@ -86,23 +86,23 @@ export default async function mount(ctx: Ctx) {
   ];
   // one file: [bar, body]
   const file = (r: Row) => {
-    const url = abs(r.h);
-    const k = kind(r.n);
+    const url = abs(r.href);
+    const k = kindOf(r.name);
     return [
       <PanelBar
         title={t("details.file")}
-        pin={base + r.h}
-        pinned={readPins().includes(base + r.h)}
+        pin={base + r.href}
+        pinned={readPins().includes(base + r.href)}
         open={url}
       />,
       <FileBody
-        name={r.n}
+        name={r.name}
         url={url}
         summary={fileSummary(CD, r, k)}
-        size={CD.formatSize(r.s)}
-        modified={CD.formatDate(r.d, 1)}
-        action={action(r.n)}
-        cdn={cdnFor(route.patch, route.prefix + r.n)}
+        size={CD.formatSize(r.size)}
+        modified={CD.formatDate(r.date, 1)}
+        action={action(r.name)}
+        cdn={cdnFor(route.patch, route.prefix + r.name)}
         preview={
           <FilePreview
             kind={k}
@@ -119,7 +119,7 @@ export default async function mount(ctx: Ctx) {
   };
   function preview(r: Row) {
     const binJson = binJsonOf(r);
-    if (kind(r.n) !== "text" && !binJson) return;
+    if (kindOf(r.name) !== "text" && !binJson) return;
     const my = ++token;
     const src = binJson || r;
     const done = (v: Preview | null) => {
@@ -129,7 +129,7 @@ export default async function mount(ctx: Ctx) {
     };
     // the fetch, cache and highlighter are a chunk of their own: only text previews need them
     import("./state/preview")
-      .then(({ preview }) => preview(abs(src.h), src.d, !!binJson))
+      .then(({ preview }) => preview(abs(src.href), src.date, !!binJson))
       .then(done)
       .catch(() => done(null));
   }
@@ -159,7 +159,7 @@ export default async function mount(ctx: Ctx) {
     h.classList.toggle("sel", !!r);
     if (r && !h.classList.contains("dp")) showPanel(CD, true, false);
     if (how !== "pop") hash.write(r, had);
-    st.textContent = r ? selectedRule(r.h) : "";
+    st.textContent = r ? selectedRule(r.href) : "";
     show();
     if (r) preview(r);
     if (r && innerWidth <= 860) panelEl.scrollTop = 0;
@@ -168,7 +168,7 @@ export default async function mount(ctx: Ctx) {
     if (r && (how === "kb" || innerWidth <= 860)) reveal(r, how === "click");
     d.dispatchEvent(
       new CustomEvent("cd:sel", {
-        detail: r ? { name: r.n, href: r.h, url: abs(r.h), kb: how === "kb" } : null,
+        detail: r ? { name: r.name, href: r.href, url: abs(r.href), kb: how === "kb" } : null,
       }),
     );
   }
@@ -209,7 +209,7 @@ export default async function mount(ctx: Ctx) {
     const a = tg.closest?.("#list tbody a[href],#grid a[href]");
     const href = a?.getAttribute("href");
     // folders (also "x/?C=M&O=A" on a sorted listing) navigate
-    const r = href ? all.find((x) => x.h === href) : undefined;
+    const r = href ? all.find((x) => x.href === href) : undefined;
     if (!r || r.dir) return;
     e.preventDefault();
     select(sel === r ? null : r);
@@ -223,7 +223,7 @@ export default async function mount(ctx: Ctx) {
     select: (r) => select(r, "kb"),
     close,
     open: (r) => {
-      location.href = abs(r.h);
+      location.href = abs(r.href);
     },
   });
   // a filtered-out selection stays selected (it is still in the URL); nothing to do on cd:filter

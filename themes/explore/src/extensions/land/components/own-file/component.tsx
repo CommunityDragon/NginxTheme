@@ -1,7 +1,7 @@
 // One of the visitor's own files: icon tile, name over its folder, and the patch it is in (the
 // game's name too when it is not this page's game)
 import type { FunctionComponent } from "preact";
-import { icon } from "../../../../lib/rows";
+import { iconOf } from "../../../../lib/rows";
 import { decode } from "../../state/own-files";
 import { open } from "../../state/util";
 
@@ -20,7 +20,7 @@ export const OwnFile: FunctionComponent<Props> = ({ path: p, game: g }) => {
   const [gm, ch] = seg;
   const n = seg.length > 1 ? seg[seg.length - 1] : seg[0] || "/";
   const at = seg.slice(2, -1).join("/");
-  const k = dir ? "folder" : icon(n);
+  const k = dir ? "folder" : iconOf(n);
   const m = `var(--i-${k}) center/contain no-repeat`;
   const v = seg.length > 2 ? (gm === g ? ch : `${gm} ${ch}`) : "";
   return (

@@ -1,9 +1,9 @@
 import type { FunctionComponent } from "preact";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the endpoint shown */
   endpoint: string;
   /** its MIME label ("PNG", "JSON", …) */

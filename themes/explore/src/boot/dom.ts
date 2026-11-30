@@ -1,23 +1,28 @@
 // The document and the helpers every boot module shares.
-import { esc } from "../lib/html";
+import { escapeHtml } from "../lib/html";
 
-export { esc };
-export const d = document;
-export const h = d.documentElement;
-export const get = (k: string) => {
+export { escapeHtml };
+/** the document, short for the many lookups below */
+export const doc = document;
+/** the <html> element: its classes and lang are boot's main output */
+export const html = doc.documentElement;
+/** localStorage.getItem that never throws (storage off or blocked): null then */
+export const getStored = (key: string) => {
   try {
-    return localStorage.getItem(k);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 };
-export const set = (k: string, v: string | null) => {
+/** localStorage.setItem, or removeItem for null; never throws */
+export const setStored = (key: string, value: string | null) => {
   try {
-    v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+    value == null ? localStorage.removeItem(key) : localStorage.setItem(key, value);
   } catch {}
 };
-export const $ = (id: string) => d.getElementById(id) as HTMLElement;
+/** the element with this id, typed as present: boot only asks for the shell's own elements */
+export const $ = (id: string) => doc.getElementById(id) as HTMLElement;
 
 // iOS Safari ignores user-scalable=no; turning down its own pinch gesture is what stops the zoom.
-for (const t of ["gesturestart", "gesturechange", "gestureend"])
-  d.addEventListener(t, (e) => e.preventDefault(), { passive: false });
+for (const gesture of ["gesturestart", "gesturechange", "gestureend"])
+  doc.addEventListener(gesture, (e) => e.preventDefault(), { passive: false });

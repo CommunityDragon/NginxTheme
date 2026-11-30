@@ -2,9 +2,9 @@
 // table of contents follows the section in view. Pages that are not written yet stay plain text.
 import { render } from "preact";
 import { patchRoot } from "../../core/route";
-import { copies } from "../../lib/clipboard";
-import { type Dict, dict, type Tr } from "../../lib/dict";
-import { vx } from "../../lib/render";
+import { connectCopyButtons } from "../../lib/clipboard";
+import { type Dict, loadStrings, type Translate } from "../../lib/dict";
+import { viewContainer } from "../../lib/render";
 import "../../styles/tool-views.css";
 import type { Ctx } from "../../core/ext/api";
 import { Article } from "./components/article";
@@ -23,20 +23,20 @@ export default async function mount(ctx: Ctx) {
   if (mounted) return;
   mounted = true;
   const { CD } = ctx;
-  const t: Tr = await dict(en, lazy);
+  const t: Translate = await loadStrings(en, lazy);
   const d = document;
   const binViewer = `${patchRoot(CD)}game/data/characters/ahri/?bin=ahri.bin`;
 
-  const side = vx("div");
+  const side = viewContainer("div");
   render(
     <SideIndex t={t} binViewer={binViewer} games={pickerGames(CD.disabledExtensions)} />,
     side,
   );
   // rendered once: the table of contents marks its links in place
-  const art = vx("article", "doc");
+  const art = viewContainer("article", "doc");
   render(<Article t={t} binViewer={binViewer} />, art);
   d.getElementById("side")?.append(side);
   d.getElementById("center")?.append(art);
-  copies(ctx, art);
+  connectCopyButtons(ctx, art);
   followContents(side);
 }

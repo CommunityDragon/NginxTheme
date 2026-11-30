@@ -1,11 +1,11 @@
 import type { FunctionComponent, JSX } from "preact";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 import { ENDPOINTS } from "../../state/endpoints";
 import { EndpointThumb } from "../endpoint-thumb";
 
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the endpoint shown */
   current: string;
   /** an endpoint's image for the values picked */

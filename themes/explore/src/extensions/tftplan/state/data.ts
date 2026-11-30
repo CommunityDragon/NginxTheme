@@ -2,8 +2,8 @@
 // (workers/tftplan/worker.ts), then cached in IndexedDB per patch + locale with its Last-Modified.
 // A numbered patch never changes; latest / pbe are checked with a HEAD request.
 import { idbGet, idbSet } from "../../../core/store";
-import { P } from "../../../lib/game-data";
-import { HttpErr } from "../../../lib/localized";
+import { patchOrLatest } from "../../../lib/game-data";
+import { HttpError } from "../../../lib/localized";
 import type { Msg, TD } from "../../../workers/tftplan/protocol";
 
 const SIX_H = 6 * 36e5;
@@ -26,19 +26,19 @@ const viaWorker = (u: string) =>
     w.onmessage = (e: MessageEvent<Msg>) => {
       w.terminate();
       const m = e.data;
-      if ("err" in m) rej(new HttpErr(u, m.err));
+      if ("err" in m) rej(new HttpError(u, m.err));
       else res({ lm: m.lm, at: Date.now(), d: m.d });
     };
     w.onerror = () => {
       w.terminate();
-      rej(new HttpErr(u, 0));
+      rej(new HttpError(u, 0));
     };
     w.postMessage(u);
   });
 
 /** cache first; refresh latest / pbe when Last-Modified moved (or after 6 h without one) */
 export async function load(patch: string, u: string, show: (c: Cached) => void) {
-  const k = `tft1:${P(patch)}:${u.split("/").pop()}`;
+  const k = `tft1:${patchOrLatest(patch)}:${u.split("/").pop()}`;
   const c = await idbGet<Cached>(k);
   if (c?.d?.u) {
     show(c);

@@ -4,7 +4,7 @@ import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { ViewError } from "../../../../components/view-error";
 import { ViewLoading } from "../../../../components/view-loading";
-import { getLoc, langOf } from "../../../../lib/localized";
+import { getLocalized, langAttributeOf } from "../../../../lib/localized";
 import { ORDER, type Perk, type Style, TINT } from "../../state/perks";
 import { RuneDetail } from "../rune-detail";
 import { RuneTree } from "../rune-tree";
@@ -24,8 +24,8 @@ export const RuneView: FunctionComponent<Props> = ({ patch, src }) => {
   const [[hs = 0, hp = 0], setSel] = useState(parse);
   useEffect(() => {
     Promise.all([
-      getLoc<{ styles: Style[] }>(`${src}perkstyles.json`),
-      getLoc<Perk[]>(`${src}perks.json`),
+      getLocalized<{ styles: Style[] }>(`${src}perkstyles.json`),
+      getLocalized<Perk[]>(`${src}perks.json`),
     ])
       .then(([[s, loc], [p]]) => {
         const st = s.styles
@@ -47,7 +47,7 @@ export const RuneView: FunctionComponent<Props> = ({ patch, src }) => {
   const [styles, perks, loc] = data;
   // the files actually read (the UI language's folder for default/), and their language
   const at = src.replace("/global/default/", `/global/${loc}/`);
-  const lang = langOf(loc);
+  const lang = langAttributeOf(loc);
   const st = styles.find((s) => s.id === hs) || styles[0];
   if (!st) return <ViewError error={null} />;
   const rows = st.slots.filter((s) => s.type !== "kStatMod");

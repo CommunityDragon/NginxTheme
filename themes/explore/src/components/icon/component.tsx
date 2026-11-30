@@ -2,6 +2,7 @@
 // inline lucide path on the 24px grid.
 import type { FunctionComponent, JSX } from "preact";
 
+/** Icon's props */
 export interface Props {
   /** a sprite symbol's id without "i-", or one of PATHS below */
   name: string;
@@ -38,13 +39,14 @@ const PATHS: Record<string, JSX.Element> = {
   ),
 };
 
-export const Icon: FunctionComponent<Props> = ({ name, class: cls = "" }) =>
+/** an <svg class="i"> icon, aria-hidden: the label is the control's */
+export const Icon: FunctionComponent<Props> = ({ name, class: extraClass = "" }) =>
   PATHS[name] ? (
-    <svg class={`i ${cls}`} viewBox="0 0 24 24" aria-hidden="true">
+    <svg class={`i ${extraClass}`} viewBox="0 0 24 24" aria-hidden="true">
       {PATHS[name]}
     </svg>
   ) : (
-    <svg class={`i ${cls}`} aria-hidden="true">
+    <svg class={`i ${extraClass}`} aria-hidden="true">
       <use href={`#i-${name}`} />
     </svg>
   );

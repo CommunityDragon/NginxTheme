@@ -1,6 +1,6 @@
 // The card pool: <a class=card> elements with a picture box, a name and a size line, filled in
 // place with whichever rows are in the window (plain DOM: a card is reused, not re-rendered).
-import { icon as iconOf, type Row } from "../../../lib/rows";
+import { iconOf, type Row } from "../../../lib/rows";
 import { nameLabel, type Width } from "./name-label";
 
 export interface CardOptions {
@@ -30,14 +30,14 @@ export function createCards({ box, picture, failed, line, width, size }: CardOpt
     return a;
   };
   const icon = (th: HTMLElement, r: Row) => {
-    const k = r.dir ? "folder" : iconOf(r.n);
+    const k = r.dir ? "folder" : iconOf(r.name);
     th.innerHTML = `<span class=gi style="--ic:var(--i-${k})"></span>`;
   };
   const fill = (a: HTMLAnchorElement, r: Row) => {
     a.hidden = false;
-    if (a.getAttribute("href") === r.h) return;
-    a.setAttribute("href", r.h);
-    a.title = r.n;
+    if (a.getAttribute("href") === r.href) return;
+    a.setAttribute("href", r.href);
+    a.title = r.name;
     a.classList.toggle("d", r.dir);
     const [th, cn, cs] = a.children as unknown as HTMLElement[];
     const src = picture(r);
@@ -49,18 +49,18 @@ export function createCards({ box, picture, failed, line, width, size }: CardOpt
       img.loading = "lazy";
       img.decoding = "async";
       img.onload = () => {
-        if (a.getAttribute("href") === r.h) img.classList.add("ok");
+        if (a.getAttribute("href") === r.href) img.classList.add("ok");
       };
       img.onerror = () => {
         failed(src);
-        if (a.getAttribute("href") === r.h) icon(th, r);
+        if (a.getAttribute("href") === r.href) icon(th, r);
       };
       img.src = src;
       // already in memory (rows coming back): no fade
       if (img.complete && img.naturalWidth) img.className = "ok";
       th.replaceChildren(img);
     } else icon(th, r);
-    cn.replaceChildren(nameLabel(r.n, r.dir, line(), width));
+    cn.replaceChildren(nameLabel(r.name, r.dir, line(), width));
     cs.textContent = size(r);
   };
   return {

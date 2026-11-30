@@ -83,7 +83,7 @@ The listing CSS styles nginx's own `<table id=list>`:
 | `src/pages/`           | the pages: the layout, the listing, home and the status pages (§1)                                                                                                                   |
 | `src/parts/`           | what the pages include: the SVG sprite, the status pages' cards                                                                                                                      |
 | `src/boot/`            | the inline boot script; `i18n.ts` is the body of each language's dictionary script                                                                                                   |
-| `src/core/`            | core's modules; `route.ts` (views), `i18n.ts` (`t`, `tn`, `num` for extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk; `seo-*.ts` its parts) |
+| `src/core/`            | core's modules; `route.ts` (views), `i18n.ts` (`t` and `tn` for the extensions), `store.ts` (IndexedDB), `seo.ts` (per-page titles and metadata, a lazy chunk; `seo-*.ts` its parts) |
 | `src/core/ext/`        | the extension host (`host.ts`, in core, with `lazy-dict.ts`), the runtime chunk (`runtime.ts`: `registry.ts`, `hooks.ts`, `context.ts`), the conditions and the API types            |
 | `src/extensions/<id>/` | one folder per extension ([guide](src/extensions/README.md)); a game is a folder of `../../shared/games/`                                                                            |
 | `src/styles/`          | the core stylesheet and its partials                                                                                                                                                 |
@@ -185,8 +185,8 @@ refetches. An LRU index in `pv:idx` caps them at 2 MB / 200 entries.
   - The game-data views (champion, runes, emblem, tftplan) import `<locale>.json?words`, trimmed to
     their own namespaces (`WORDS`).
   - Extensions with a lot of text (bin, cdn, docs) keep their own `i18n/<tag>.json`, loaded with an
-    `import.meta.glob`. bin's `dict()` returns `tr(key, vars, count?)`, which handles plurals the
-    same way.
+    `import.meta.glob`. `loadStrings()` (`lib/dict.ts`) returns `tr(key, vars, count?)`, which
+    handles plurals the same way.
 - **A link inside a sentence** is one key with a `{name}` placeholder and a child marked
   `data-p=name`: `<p data-i=footer.legal>… <a data-p=link data-i=footer.legalLink>…</a> …</p>`,
   with `"legal": "… {link} …"`. `boot/i18n.ts` splits the translated sentence on its placeholders

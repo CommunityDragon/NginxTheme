@@ -4,33 +4,33 @@
 const CD = window.CD;
 
 /** a failed request: its URL and status (0: no response, -1: not JSON) */
-export class HttpErr extends Error {
-  declare u: string;
-  declare s: number;
-  constructor(u: string, s: number) {
-    super(`${s} ${u}`);
-    this.u = u;
-    this.s = s;
+export class HttpError extends Error {
+  declare url: string;
+  declare status: number;
+  constructor(url: string, status: number) {
+    super(`${status} ${url}`);
+    this.url = url;
+    this.status = status;
   }
 }
-async function getJSON<T>(u: string): Promise<T> {
-  let r: Response;
+async function fetchJson<T>(url: string): Promise<T> {
+  let response: Response;
   try {
-    r = await fetch(u);
+    response = await fetch(url);
   } catch {
-    throw new HttpErr(u, 0);
+    throw new HttpError(url, 0);
   }
-  if (!r.ok) throw new HttpErr(u, r.status);
+  if (!response.ok) throw new HttpError(url, response.status);
   try {
-    return (await r.json()) as T;
+    return (await response.json()) as T;
   } catch {
-    throw new HttpErr(u, -1);
+    throw new HttpError(url, -1);
   }
 }
 
 // UI language -> Riot's locale: the folders under game data global/ and cdragon/tft/<locale>.json.
 // Riot has no Dutch: nl reads the default (English) data, as English does.
-const LOC: Record<string, string> = {
+const RIOT_LOCALES: Record<string, string> = {
   de: "de_de",
   es: "es_es",
   "es-MX": "es_mx",
@@ -55,31 +55,32 @@ const LOC: Record<string, string> = {
   ar: "ar_ae",
 };
 /** Riot's locale for the UI language, "" when Riot has none (the data is English then) */
-export const riot = (l = CD.lang) => LOC[l] || LOC[l.split("-")[0]] || "";
+export const riotLocale = (lang = CD.lang) =>
+  RIOT_LOCALES[lang] || RIOT_LOCALES[lang.split("-")[0]] || "";
 /** a lang attribute for game data in Riot locale `loc` ("default" / "en_us" are English), or
  * undefined when it is the page's language anyway */
-export const langOf = (loc: string) => {
-  const m = /^([a-z]{2})_([a-z]{2})$/.exec(loc);
-  const l = !m || m[1] === "en" ? "en" : `${m[1]}-${m[2].toUpperCase()}`;
-  return l.split("-")[0] === CD.lang.split("-")[0] ? undefined : l;
+export const langAttributeOf = (locale: string) => {
+  const match = /^([a-z]{2})_([a-z]{2})$/.exec(locale);
+  const lang = !match || match[1] === "en" ? "en" : `${match[1]}-${match[2].toUpperCase()}`;
+  return lang.split("-")[0] === CD.lang.split("-")[0] ? undefined : lang;
 };
 /** a game-data JSON in the UI language: a URL under global/default/ is read from the language's
  * folder first, then (missing there) from default/. Resolves to the data and its Riot locale. */
-export async function getLoc<T>(u: string): Promise<[T, string]> {
-  const l = riot();
-  const lu = u.replace("/global/default/", `/global/${l}/`);
-  if (l && lu !== u)
+export async function getLocalized<T>(url: string): Promise<[T, string]> {
+  const locale = riotLocale();
+  const localizedUrl = url.replace("/global/default/", `/global/${locale}/`);
+  if (locale && localizedUrl !== url)
     try {
-      return [await getJSON<T>(lu), l];
+      return [await fetchJson<T>(localizedUrl), locale];
     } catch {}
-  return [await getJSON<T>(u), /\/global\/([a-z]{2}_[a-z]{2})\//.exec(u)?.[1] || "default"];
+  return [await fetchJson<T>(url), /\/global\/([a-z]{2}_[a-z]{2})\//.exec(url)?.[1] || "default"];
 }
 
 /** HTML from the game data (descriptions, tooltips) as plain text with its line breaks */
-export const txt = (s?: string | null) =>
-  s
+export const textFromHtml = (html?: string | null) =>
+  html
     ? (
-        new DOMParser().parseFromString(s.replace(/<br\s*\/?>|<hr\s*\/?>/gi, "\n"), "text/html")
+        new DOMParser().parseFromString(html.replace(/<br\s*\/?>|<hr\s*\/?>/gi, "\n"), "text/html")
           .body.textContent || ""
       )
         .replace(/[ \t]+\n/g, "\n")

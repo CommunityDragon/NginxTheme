@@ -3,14 +3,14 @@
 // <id>.json: skins strip (sets the hero art), abilities, playstyle, voice lines and file links.
 import { render } from "preact";
 import type { Ctx } from "../../core/ext/api";
-import { words } from "../../core/view-words";
-import { root } from "../../lib/view-root";
+import { waitForViewWords } from "../../core/view-words";
+import { rootSection } from "../../lib/view-root";
 import { ChampionView } from "./components/champion-view";
 import "../../styles/game-views.css";
 import "./champion.css";
 
 export default async function mount({ route }: Ctx) {
-  const el = root("champion");
-  await words();
+  const el = rootSection("champion");
+  await waitForViewWords();
   render(<ChampionView patch={route.patch} />, el);
 }

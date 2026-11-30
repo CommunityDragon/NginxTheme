@@ -1,11 +1,11 @@
 import type { FunctionComponent } from "preact";
-import type { Tr } from "../../../../lib/dict";
-import { brk, raw } from "../../../../lib/markup";
+import type { Translate } from "../../../../lib/dict";
+import { breakAfter, rawHtml } from "../../../../lib/markup";
 import type { Param } from "../../state/endpoints";
 
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
   /** the URL's pattern after the host, "{patch}/…" */
   pattern: string;
   /** its parameters */
@@ -17,13 +17,15 @@ export interface Props {
 /** the pattern, what each parameter takes, and a note on the format */
 export const EndpointReference: FunctionComponent<Props> = ({ t, pattern, params, kind }) => {
   // the pattern with a break chance after each "/" and its parameters in bold
-  const parts = pattern.split(/(\{\w+\})/).flatMap((x, i) => (i % 2 ? <b>{x}</b> : brk(x, /\//g)));
+  const parts = pattern
+    .split(/(\{\w+\})/)
+    .flatMap((x, i) => (i % 2 ? <b>{x}</b> : breakAfter(x, /\//g)));
   return (
     <section class="cdn-reference">
       <h3>{t("pattern")}</h3>
       <code class="cdn-reference__pattern">/{parts}</code>
       <h3>{t("params")}</h3>
-      <dl>{params.flatMap((p) => [<dt>{p}</dt>, <dd {...raw(t(`d_${p}`))} />])}</dl>
+      <dl>{params.flatMap((p) => [<dt>{p}</dt>, <dd {...rawHtml(t(`d_${p}`))} />])}</dl>
       <p class="hint">{kind === "JSON" ? t("json") : t("img", { k: kind })}</p>
     </section>
   );

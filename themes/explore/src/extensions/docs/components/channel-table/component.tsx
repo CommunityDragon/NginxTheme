@@ -1,9 +1,9 @@
 import type { FunctionComponent } from "preact";
-import type { Tr } from "../../../../lib/dict";
+import type { Translate } from "../../../../lib/dict";
 
 export interface Props {
   /** the extension's strings */
-  t: Tr;
+  t: Translate;
 }
 
 /** the patch folders at the top of raw: the moving channels and a fixed patch */

@@ -5,7 +5,7 @@
 // (icons, columns, density) applies unchanged.
 // Plain DOM on purpose: no framework is needed for a row pool.
 import type { Ctx } from "../../core/ext/api";
-import { onScroll, sy } from "../../core/scroll";
+import { onScroll, scrollTop } from "../../core/scroll";
 import { cut, names } from "./state/names";
 
 export default function mount({ CD }: Ctx) {
@@ -82,13 +82,13 @@ export default function mount({ CD }: Ctx) {
     probe.style.visibility = "hidden";
     rh = probe.offsetHeight || 38;
     probe.style.visibility = "";
-    top = body.getBoundingClientRect().top + sy();
+    top = body.getBoundingClientRect().top + scrollTop();
     body.style.height = `${idx.length * rh}px`;
   };
   let queued = false;
   const paint = () => {
     queued = false;
-    const first = Math.max(0, Math.floor((sy() - top) / rh) - 10);
+    const first = Math.max(0, Math.floor((scrollTop() - top) / rh) - 10);
     const count = Math.min(idx.length - first, Math.ceil(innerHeight / rh) + 20);
     while (pool.length < count) row();
     for (let k = 0; k < pool.length; k++) {

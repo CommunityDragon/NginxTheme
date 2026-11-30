@@ -2,7 +2,7 @@
 // <game>/latest/ unless they start with /
 import type { FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
-import { icon } from "../../../../lib/rows";
+import { iconOf } from "../../../../lib/rows";
 import type { Groups } from "../../state/game";
 import { bars, open } from "../../state/util";
 import { PlaceholderBar } from "../placeholder-bar";
@@ -51,7 +51,7 @@ export const PopularIndex: FunctionComponent<Props> = ({
                 (label?.startsWith("land.") ? t(label) : label) ||
                 p.replace(/\/$/, "").split("/").pop() ||
                 p;
-              const k = dir ? "folder" : icon(p);
+              const k = dir ? "folder" : iconOf(p);
               const m = `var(--i-${k}) center/contain no-repeat`;
               const q = n.replace(/\.json$/, "");
               return (

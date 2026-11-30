@@ -3,7 +3,7 @@
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { t } from "../../../../core/i18n";
-import { GD, lgd } from "../../../../lib/game-data";
+import { gameDataRoot, lolGameDataUrl } from "../../../../lib/game-data";
 import type { Champion } from "../../state/types";
 
 export interface Props {
@@ -33,7 +33,8 @@ export const SkinPicker: FunctionComponent<Props> = ({ patch, champion, skin, la
       s.scrollLeft += o.left - b.left - (b.width - o.width) / 2;
   }, [si]);
   const rar = sk?.rarity?.replace(/^k/, "").toLowerCase();
-  const gem = rar && rar !== "norarity" ? `${GD(patch)}v1/rarity-gem-icons/${rar}.png` : "";
+  const gem =
+    rar && rar !== "norarity" ? `${gameDataRoot(patch)}v1/rarity-gem-icons/${rar}.png` : "";
   return (
     <>
       <div class="skin-picker__header">
@@ -67,7 +68,7 @@ export const SkinPicker: FunctionComponent<Props> = ({ patch, champion, skin, la
               dispatchEvent(new HashChangeEvent("hashchange"));
             }}
           >
-            <img loading="lazy" src={lgd(patch, s.tilePath)} alt="" />
+            <img loading="lazy" src={lolGameDataUrl(patch, s.tilePath)} alt="" />
           </button>
         ))}
       </div>

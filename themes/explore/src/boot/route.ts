@@ -1,87 +1,107 @@
 // Where the page is: path, game root, page type and view. Everything below reads these.
-import { get } from "./dom";
+import { getStored } from "./dom";
 import { prefs } from "./prefs";
 
+/** location.pathname, still encoded */
 export const pathname = location.pathname;
-export const seg = pathname
+/** the decoded path segments (a malformed escape stays as it is) */
+export const segments = pathname
   .split("/")
   .filter(Boolean)
-  .map((s) => {
+  .map((segment) => {
     try {
-      return decodeURIComponent(s);
+      return decodeURIComponent(segment);
     } catch {
-      return s;
+      return segment;
     }
   });
-export const Q = new URLSearchParams(location.search);
-const q = Q.get("game") || "";
-// special views on a folder URL (?view=cdn, ?bin=ahri.bin); the extension for it is chosen in core/route.ts
-export const bin = Q.get("bin") || "";
-export let vw = (Q.get("view") || (bin ? "bin" : "")).replace(/\W/g, "");
+/** the page's query parameters */
+export const searchParams = new URLSearchParams(location.search);
+const gameParam = searchParams.get("game") || "";
+/** the file the BIN viewer opens (?bin=ahri.bin), "" for none */
+export const bin = searchParams.get("bin") || "";
+/** the special view on a folder URL (?view=cdn, ?bin= gives "bin", or a path view), "" for the
+ *  plain listing; core/route.ts picks the extension for it */
+export let view = (searchParams.get("view") || (bin ? "bin" : "")).replace(/\W/g, "");
 // every game is served from its own root: /lol/latest/…, /val/latest/…, /tft/18.7.0/…
-const GR = __GR__;
-export const r0 = GR.test(seg[0]) ? seg[0] : "";
-// gr: the root of a game other than the main one (its own art and export versions, no League blocks)
-export const gr = r0 === __MAIN__ ? "" : r0;
-// segments below the game root: [channel, ...folders]
-export const ps = r0 ? seg.slice(1) : seg;
-export const CH = /^(latest|pbe|\d+(?:\.\d+)+)$/;
-export let pt = "dir" as PageType;
-export const g = gr || __MAIN__;
+const GAME_ROOT_PATTERN = __GR__;
+/** the page's game root segment ("lol", "val"…), "" outside every game root */
+export const gameRoot = GAME_ROOT_PATTERN.test(segments[0]) ? segments[0] : "";
+/** the root of a game other than the main one (its own art and export versions, no League
+ *  blocks); "" for the main game */
+export const otherGameRoot = gameRoot === __MAIN__ ? "" : gameRoot;
+/** the segments below the game root: [channel, ...folders] */
+export const pathBelowGameRoot = gameRoot ? segments.slice(1) : segments;
+/** a channel segment: latest, pbe or a version number */
+export const CHANNEL_PATTERN = /^(latest|pbe|\d+(?:\.\d+)+)$/;
+/** the page type (types.d.ts PageType), settled below */
+export let pageType = "dir" as PageType;
+/** the game key: the other game's root, else the main game */
+export const game = otherGameRoot || __MAIN__;
 // path views: a game's folders that open as a view (core/route.ts loads its extension; the game's
 // manifest lists them), decided here so html.vw-* hides the listing from the first paint.
 // ?view=files is a view's plain listing.
-if (!vw && __VIEW_GAME__(r0) && CH.test(ps[0] || "")) {
-  const f = `${ps.slice(1).join("/")}/`;
-  vw = __VIEW__(r0, f);
+if (!view && __VIEW_GAME__(gameRoot) && CHANNEL_PATTERN.test(pathBelowGameRoot[0] || "")) {
+  const folderPath = `${pathBelowGameRoot.slice(1).join("/")}/`;
+  view = __VIEW__(gameRoot, folderPath);
 }
-if (vw === "files") vw = "";
-// extensions that are off for this page (CD.disabledExtensions): the user's switches (Settings, cd.ext {"<id>":0|1})
-// over the defaults; a required one never is. A view whose extension is off is the plain listing,
-// and the classes that reserve an off one's space (classes.ts) are never set.
-export const xo: Record<string, 1> = {};
+if (view === "files") view = "";
+/** the extensions off for this page (CD.disabledExtensions): the user's switches (Settings, cd.ext
+ *  {"<id>":0|1}) over the defaults; a required one never is. A view whose extension is off is the
+ *  plain listing, and the classes that reserve an off one's space (classes.ts) are never set. */
+export const disabledExtensions: Record<string, 1> = {};
 {
-  let u: Record<string, number> = {};
+  let switches: Record<string, number> = {};
   try {
-    u = JSON.parse(get("cd.ext") || "{}") || {};
+    switches = JSON.parse(getStored("cd.ext") || "{}") || {};
   } catch {}
-  for (const x of __EXT__.offByDefault) if (u[x] !== 1) xo[x] = 1;
-  for (const x in u) if (u[x] === 0 && !__EXT__.required.includes(x)) xo[x] = 1;
+  for (const id of __EXT__.offByDefault) if (switches[id] !== 1) disabledExtensions[id] = 1;
+  for (const id in switches)
+    if (switches[id] === 0 && !__EXT__.required.includes(id)) disabledExtensions[id] = 1;
 }
-if (xo[__EXT__.viewOwners[vw]]) vw = "";
+if (disabledExtensions[__EXT__.viewOwners[view]]) view = "";
 // a tool view (?view=cdn, ?view=docs, ?bin=) is a "dir" page wherever it is opened.
-// st: the status a status page was sent for. 404.html and 500.html (nginx's error_page, served at
-// the URL asked for) set window.CDS before this runs; both are "nf" pages.
-export const st = (window as { CDS?: number }).CDS || 0;
-export let rd = false;
-if (st) {
-  pt = "nf";
-  vw = "";
-} else if (pathname === "/" && !vw) {
+/** the status a status page was sent for, 0 on any other. 404.html and 500.html (nginx's
+ *  error_page, served at the URL asked for) set window.CDS before this runs; both are "nf"
+ *  pages. */
+export const status = (window as { CDS?: number }).CDS || 0;
+/** an old /?game=<root> link is being sent on to its root; nothing else may run */
+export let isRedirecting = false;
+if (status) {
+  pageType = "nf";
+  view = "";
+} else if (pathname === "/" && !view) {
   // a coming-soon link from before the game was exported (/?game=lor): it has its own root now.
   // stop() ends the parse here, so none of the home page's CSS, core, analytics, ads or images
   // load (it also aborts what the preload scanner already asked for). Nothing below may
   // document.write: that would open a new document and cancel the redirect.
-  rd = GR.test(q);
-  if (rd) {
+  isRedirecting = GAME_ROOT_PATTERN.test(gameParam);
+  if (isRedirecting) {
     // biome-ignore lint/style/noRestrictedGlobals: window.stop(), as said above
     stop();
-    location.replace(`/${q}/`);
+    location.replace(`/${gameParam}/`);
   }
-  pt = "home";
-} else if (!vw && r0 && ps.length < 2 && (!ps[0] || CH.test(ps[0]))) pt = "game";
+  pageType = "home";
+} else if (
+  !view &&
+  gameRoot &&
+  pathBelowGameRoot.length < 2 &&
+  (!pathBelowGameRoot[0] || CHANNEL_PATTERN.test(pathBelowGameRoot[0]))
+)
+  pageType = "game";
 
-// ?view=grid|list is a display mode of the plain listing, not a view: html.gv (grid extension).
-// No param and no saved pref ("auto"): CD.enhanceListing() picks grid for all-image folders and skin folders.
-export const gm =
-  vw === "grid" || vw === "list"
-    ? vw
-    : !vw && /^(grid|list)$/.test(prefs.view || "")
+/** ?view=grid|list is a display mode of the plain listing, not a view: html.gv (grid extension).
+ *  No param and no saved pref ("" here, "auto"): CD.enhanceListing() picks grid for all-image
+ *  folders and skin folders. */
+export const displayMode =
+  view === "grid" || view === "list"
+    ? view
+    : !view && /^(grid|list)$/.test(prefs.view || "")
       ? (prefs.view as string)
       : "";
-if (gm) vw = "";
-// auto mode (no ?view=, no saved pref): skin folders, and image folders CD.enhanceListing found before (cd.gv),
-// start as a grid; CD.enhanceListing decides a first visit
-export const ag = !gm && pt === "dir" && !vw;
-// cd.ver key of a channel: "lol/latest", "val/latest"; the main game's outside a game root
-export const vk = (c: string) => `${r0 || __MAIN__}/${c}`;
+if (displayMode) view = "";
+/** auto mode (no ?view=, no saved pref): skin folders, and image folders CD.enhanceListing found
+ *  before (cd.gv), start as a grid; CD.enhanceListing decides a first visit */
+export const autoGrid = !displayMode && pageType === "dir" && !view;
+/** the cd.ver key of a channel: "lol/latest", "val/latest"; the main game's outside a game root */
+export const versionKey = (channel: string) => `${gameRoot || __MAIN__}/${channel}`;

@@ -11,7 +11,7 @@ export function scanShell(
 ) {
   // shell: <el data-i=key>English</el> (text-only elements), data-ia attributes, hero copies
   // and a sentence around an element, <p data-i=k>… <a data-p=link …>…</a> …</p>, whose
-  // en.json string has {link} where the element goes (boot/i18n.ts fix())
+  // en.json string has {link} where the element goes (boot/i18n.ts translateElement())
   const pEl = /<(\w+)\b[^>]*\bdata-p=("?)(\w+)\2[^>]*>[^<]*<\/\1>/g;
   for (const m of s.matchAll(
     /<(\w+)\b([^>]*)>((?:[^<]*<(\w+)\b[^>]*\bdata-p=[^>]*>[^<]*<\/\4>)*[^<]*)<\/\1>/g,

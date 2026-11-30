@@ -5,10 +5,10 @@
 // in idle-time slices. The parsed file is cached in IndexedDB and revalidated with its ETag.
 import { render } from "preact";
 import { patchRoot } from "../../core/route";
-import { copies, copy } from "../../lib/clipboard";
-import { type Dict, dict, type Tr } from "../../lib/dict";
+import { connectCopyButtons, copyText } from "../../lib/clipboard";
+import { type Dict, loadStrings, type Translate } from "../../lib/dict";
 import { fragment } from "../../lib/fragment";
-import { fresh, vx } from "../../lib/render";
+import { freshRenderer, viewContainer } from "../../lib/render";
 import "../../styles/tool-views.css";
 import type { Ctx } from "../../core/ext/api";
 import { LoadError } from "./components/load-error";
@@ -34,7 +34,7 @@ export default async function mount(ctx: Ctx) {
   if (mounted) return;
   mounted = true;
   const { CD } = ctx;
-  const t: Tr = await dict(en, lazy);
+  const t: Translate = await loadStrings(en, lazy);
   const d = document;
   const $ = (id: string) => d.getElementById(id);
 
@@ -48,24 +48,24 @@ export default async function mount(ctx: Ctx) {
   // ---- frame: actions in the core pathbar, toolbar + tree in #center, panes in #side/#details
   const pathbar = d.querySelector("#center>.pathbar");
   // the crumbs (file name last) stay on one line by themselves: core folds the middle to fit
-  const acts = vx("div", "acts");
+  const acts = viewContainer("div", "acts");
   render(<PathActions t={t} json={jurl.href} />, acts);
   pathbar?.append(acts);
-  const bar = vx("div", "toolbar");
+  const bar = viewContainer("div", "toolbar");
   render(<Toolbar t={t} />, bar);
-  const box = vx("div", "bin-tree");
+  const box = viewContainer("div", "bin-tree");
   box.id = "btree";
   $("center")?.append(bar, box);
-  const side = vx("div");
+  const side = viewContainer("div");
   $("side")?.append(side);
-  const toSide = fresh(side);
+  const toSide = freshRenderer(side);
   const det = $("details") as HTMLElement;
   det.textContent = "";
-  const toDet = fresh(det);
-  copies(ctx, det);
+  const toDet = freshRenderer(det);
+  connectCopyButtons(ctx, det);
   pathbar?.addEventListener("click", (e) => {
     if ((e.target as Element).closest("[data-link]")) {
-      copy(ctx, location.href);
+      copyText(ctx, location.href);
     }
   });
 

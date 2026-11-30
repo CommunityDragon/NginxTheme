@@ -2,7 +2,7 @@
 // champion has.
 import type { FunctionComponent } from "preact";
 import { t } from "../../../../core/i18n";
-import { lgd } from "../../../../lib/game-data";
+import { lolGameDataUrl } from "../../../../lib/game-data";
 import type { Champion } from "../../state/types";
 import { VoiceLine } from "../voice-line";
 
@@ -25,7 +25,7 @@ export const VoicePanel: FunctionComponent<Props> = ({ patch, champion }) => (
       .filter(([u]) => u)
       .map(([u, l]) => (
         <VoiceLine
-          url={lgd(patch, u)}
+          url={lolGameDataUrl(patch, u)}
           label={t(`champion.${l}`)}
           file={(u || "").split("/").slice(-2).join("/")}
         />

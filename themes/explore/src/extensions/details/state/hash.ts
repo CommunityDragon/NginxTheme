@@ -13,12 +13,12 @@ export function selectionHash(all: Row[]) {
       try {
         n = decodeURIComponent(n);
       } catch {}
-      return all.find((r) => !r.dir && r.n === n) || null;
+      return all.find((r) => !r.dir && r.name === n) || null;
     },
     /** put the selection in the URL; `had` when a file was selected before */
     write(r: Row | null, had: boolean) {
       if (r) {
-        const u = `${location.pathname}${location.search}#f=${encodeURIComponent(r.n)}`;
+        const u = `${location.pathname}${location.search}#f=${encodeURIComponent(r.name)}`;
         if (had) history.replaceState(history.state, "", u);
         else {
           history.pushState(history.state, "", u);

@@ -6,84 +6,102 @@ import { signal } from "@preact/signals-core";
 import type { Ctx, ExtInfo, Manifest, Module } from "./api";
 import type { Host } from "./host";
 
-export const d = document;
-const dbg = /[?&]ext=debug\b/.test(location.search);
-export const log = (...a: unknown[]) => dbg && console.debug("[ext]", ...a);
+/** document, as a short name the minifier can shorten */
+export const doc = document;
+const isDebug = /[?&]ext=debug\b/.test(location.search);
+/** console.debug with ?ext=debug in the URL, else nothing */
+export const log = (...args: unknown[]) => isDebug && console.debug("[ext]", ...args);
 
 /** active extensions, in activation order */
-export const on = new Map<string, { ctx: Ctx; m: Module; ac: AbortController }>();
+export const activeExtensions = new Map<
+  string,
+  { ctx: Ctx; module: Module; abortController: AbortController }
+>();
 /** extensions that came at run time (window.CDE): their manifests */
-export const extra: Record<string, Manifest> = {};
+export const extraManifests: Record<string, Manifest> = {};
 /** command -> the extension that registered it */
-export const owner: Record<string, string> = {};
-export const ver = signal(0);
-export let H: Host;
+export const commandOwner: Record<string, string> = {};
+/** bumped whenever the list of extensions or their state changes (ctx.extensions.version) */
+export const extensionsVersion = signal(0);
+/** core's host (host.ts), once run() or queue() has set it */
+export let coreHost: Host;
 /** run() and queue() hand over core's host before anything else */
 export const setHost = (host: Host) => {
-  H = host;
+  coreHost = host;
 };
 
-export const parse = <T>(s: string | null, v: T): T => {
+/** JSON.parse that gives the fallback for null or broken text */
+export const parseJson = <T>(text: string | null, fallback: T): T => {
   try {
-    return s ? JSON.parse(s) : v;
+    return text ? JSON.parse(text) : fallback;
   } catch {
-    return v;
+    return fallback;
   }
 };
-export const choices = () => parse<Record<string, 0 | 1>>(H.CD.getStored("cd.ext"), {});
-export const rows = () => {
-  const o: Record<string, (typeof meta)[string]> = { ...meta };
-  for (const [id, m] of Object.entries(extra))
-    o[id] = {
-      isDefault: m.default !== false,
-      isRequired: !!m.required,
-      contributes: m.contributes || {},
+/** the user's on/off switches (cd.ext {"<id>":0|1}); a missing id is its default */
+export const savedSwitches = () =>
+  parseJson<Record<string, 0 | 1>>(coreHost.CD.getStored("cd.ext"), {});
+/** every extension's row: the built-in ones (virtual:cd-ext-meta) and those that came later */
+export const extensionRows = () => {
+  const all: Record<string, (typeof meta)[string]> = { ...meta };
+  for (const [id, manifest] of Object.entries(extraManifests))
+    all[id] = {
+      isDefault: manifest.default !== false,
+      isRequired: !!manifest.required,
+      contributes: manifest.contributes || {},
       hooks: [],
     };
-  return o;
+  return all;
 };
 
-export const safe = (id: string, f: () => unknown) => {
+/** runs the callback; an error is logged under the extension's id, not thrown */
+export const guarded = (id: string, callback: () => unknown) => {
   try {
-    return f();
+    return callback();
   } catch (e) {
     console.error(`[cd] extension ${id}`, e);
   }
 };
 
-export function list(): ExtInfo[] {
-  const u = choices();
-  return Object.entries(rows()).map(([id, m]) => {
-    const [name, description] = info[id] || [extra[id]?.name || id, extra[id]?.description || ""];
+/** ctx.extensions.list(): every extension as Settings shows it */
+export function listExtensions(): ExtInfo[] {
+  const switches = savedSwitches();
+  return Object.entries(extensionRows()).map(([id, row]) => {
+    const [name, description] = info[id] || [
+      extraManifests[id]?.name || id,
+      extraManifests[id]?.description || "",
+    ];
     return {
       id,
-      name: H.CD.t(`ext.${id}.name`, name),
-      description: H.CD.t(`ext.${id}.description`, description),
-      on: !H.CD.disabledExtensions[id],
-      want: m.isRequired || (u[id] == null ? m.isDefault : u[id] === 1),
-      required: m.isRequired,
-      live: !!on.get(id)?.m.deactivate,
-      game: !!m.isGame,
+      name: coreHost.CD.t(`ext.${id}.name`, name),
+      description: coreHost.CD.t(`ext.${id}.description`, description),
+      on: !coreHost.CD.disabledExtensions[id],
+      want: row.isRequired || (switches[id] == null ? row.isDefault : switches[id] === 1),
+      required: row.isRequired,
+      live: !!activeExtensions.get(id)?.module.deactivate,
+      game: !!row.isGame,
     };
   });
 }
-export function set(id: string, want: boolean) {
-  const m = rows()[id];
-  if (!m || m.isRequired) return;
-  const u = choices();
-  if (want === m.isDefault) delete u[id];
-  else u[id] = want ? 1 : 0;
-  H.CD.setStored("cd.ext", Object.keys(u).length ? JSON.stringify(u) : null);
+/** ctx.extensions.set(): saves the user's choice; turns one with deactivate() off at once */
+export function setEnabled(id: string, want: boolean) {
+  const row = extensionRows()[id];
+  if (!row || row.isRequired) return;
+  const switches = savedSwitches();
+  if (want === row.isDefault) delete switches[id];
+  else switches[id] = want ? 1 : 0;
+  coreHost.CD.setStored("cd.ext", Object.keys(switches).length ? JSON.stringify(switches) : null);
   // live off: the extension undoes itself; its triggers in core stop, and CSS hides them (x-<id>)
-  const a = on.get(id);
-  if (!want && a?.m.deactivate) {
-    safe(id, () => a.m.deactivate?.(a.ctx));
-    a.ac.abort();
-    on.delete(id);
-    H.CD.disabledExtensions[id] = 1;
-    d.documentElement.classList.add(`x-${id}`);
-    for (const c in owner) if (owner[c] === id) delete H.cmds[c];
+  const entry = activeExtensions.get(id);
+  if (!want && entry?.module.deactivate) {
+    guarded(id, () => entry.module.deactivate?.(entry.ctx));
+    entry.abortController.abort();
+    activeExtensions.delete(id);
+    coreHost.CD.disabledExtensions[id] = 1;
+    doc.documentElement.classList.add(`x-${id}`);
+    for (const command in commandOwner)
+      if (commandOwner[command] === id) delete coreHost.registeredCommands[command];
     log("off", id);
   }
-  ver.value++;
+  extensionsVersion.value++;
 }

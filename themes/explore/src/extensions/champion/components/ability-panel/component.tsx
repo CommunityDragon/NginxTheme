@@ -1,8 +1,8 @@
 // The card's Abilities tab: the passive and the spells as icon tabs with their keys, then the
 // picked one's name and text.
 import type { FunctionComponent } from "preact";
-import { lgd } from "../../../../lib/game-data";
-import { txt } from "../../../../lib/localized";
+import { lolGameDataUrl } from "../../../../lib/game-data";
+import { textFromHtml } from "../../../../lib/localized";
 import type { Ability, Champion } from "../../state/types";
 
 export interface Props {
@@ -46,14 +46,14 @@ export const AbilityPanel: FunctionComponent<Props> = ({
             title={x.name}
             onClick={() => onSelect(i)}
           >
-            <img src={lgd(patch, x.abilityIconPath)} alt="" />
+            <img src={lolGameDataUrl(patch, x.abilityIconPath)} alt="" />
             <kbd>{k}</kbd>
           </button>
         ))}
       </div>
       <div class="ability-panel__description" lang={lang}>
         <b>{a[1].name}</b>
-        <p>{txt(a[1].description)}</p>
+        <p>{textFromHtml(a[1].description)}</p>
       </div>
     </>
   );

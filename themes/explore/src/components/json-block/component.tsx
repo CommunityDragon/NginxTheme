@@ -3,11 +3,13 @@
 import type { FunctionComponent } from "preact";
 import { highlightJson } from "../../lib/json-highlight";
 
+/** JsonBlock's props */
 export interface Props {
   /** the JSON text */
   src: string;
 }
 
+/** a <pre class="bjson"> of highlighted JSON */
 export const JsonBlock: FunctionComponent<Props> = ({ src }) => (
   <pre class="bjson" dangerouslySetInnerHTML={{ __html: highlightJson(src) }} />
 );

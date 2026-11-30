@@ -1,8 +1,14 @@
 // Shared handles for the core modules (bundled into the one core chunk).
+/** the page's window.CD (boot) */
 export const CD = window.CD;
-export const d = document;
-export const cl = d.documentElement.classList;
-export const has = (c: string) => cl.contains(c);
+/** document, as a short name the minifier can shorten */
+export const doc = document;
+/** the <html> element's classes, where boot keeps the page's state */
+export const htmlClasses = doc.documentElement.classList;
+/** whether <html> has the class */
+export const hasClass = (className: string) => htmlClasses.contains(className);
+/** the element with this id, or null */
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
-  d.getElementById(id) as T | null;
-export const br = (el: Element) => el.getBoundingClientRect();
+  doc.getElementById(id) as T | null;
+/** the element's viewport rect */
+export const rectOf = (el: Element) => el.getBoundingClientRect();
