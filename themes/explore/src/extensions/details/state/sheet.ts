@@ -1,4 +1,5 @@
-// The phone's sheet (html.has-selection at <=860px): slides out on close, and its bar drags down to close it.
+// The phone's sheet (html.has-selection at <=860px): slides out on close, and its bar drags down to
+// close it.
 
 /** the sheet's elements and the selection it closes */
 export interface SheetOptions {

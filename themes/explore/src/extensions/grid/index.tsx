@@ -1,14 +1,14 @@
-// Grid view of a plain folder listing (html.is-grid-view). Thumbnails are the raw images themselves; a
-// champion's skins folder shows each skin's splash tile. The grid is always windowed: only the
-// rows near the viewport exist, reusing a small pool of cards (the vlist approach), so a folder of
-// 30k profile icons costs the same as one of 30.
+// Grid view of a plain folder listing (html.is-grid-view). Thumbnails are the raw images
+// themselves; a champion's skins folder shows each skin's splash tile. The grid is always windowed:
+// only the rows near the viewport exist, reusing a small pool of cards (the vlist approach), so a
+// folder of 30k profile icons costs the same as one of 30.
 //
-// Mode: the toolbar list/grid toggle switches html.is-grid-view in place and writes ?view=grid|list into the
-// URL (replaceState), so reload, Back and shared links keep it for that folder. The default when
-// the URL has none is cd.prefs.view ("grid" | "list"; boot.ts), else auto: grid for all-image
-// folders and skins folders (CD.enhanceListing in boot.ts). Selection and keyboard moves belong to
-// the details extension; it reads `#grid[data-cols]` for Up/Down and this extension scrolls the
-// selected card in on `cd:sel`. Cards, names and pictures are in state/.
+// Mode: the toolbar list/grid toggle switches html.is-grid-view in place and writes ?view=grid|list
+// into the URL (replaceState), so reload, Back and shared links keep it for that folder. The
+// default when the URL has none is cd.prefs.view ("grid" | "list"; boot.ts), else auto: grid for
+// all-image folders and skins folders (CD.enhanceListing in boot.ts). Selection and keyboard moves
+// belong to the details extension; it reads `#grid[data-cols]` for Up/Down and this extension
+// scrolls the selected card in on `cd:sel`. Cards, names and pictures are in state/.
 //
 // mount() sets up, in order:
 // 1. the list/grid toggle's clicks;

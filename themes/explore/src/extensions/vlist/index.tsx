@@ -7,7 +7,8 @@
 //
 // mount() sets up, in order:
 // 1. fits the long names (every listing; the rest is for big ones);
-// 2. reads the rows into arrays, empties the table body and exposes the arrays on tbody.is-virtual (cd);
+// 2. reads the rows into arrays, empties the table body and exposes the arrays on
+//    tbody.is-virtual (cd);
 // 3. the row pool, measured and painted, repainted on scroll;
 // 4. measures again on a resize or a density change (html class);
 // 5. the toolbar filter (cd:filter) and the sort extension's reorder (cd:sort).

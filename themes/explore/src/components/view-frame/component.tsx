@@ -25,7 +25,8 @@ export const ViewFrame: FunctionComponent<Props> = ({ name, title, subtitle, too
   const pickTab = (showFiles: boolean) => {
     setFolded(showFiles);
     window.CD.setStored(storageKey, showFiles ? "files" : null);
-    // main.css: html.is-view-folded shows the listing under the folded view (boot sets it from the same key)
+    // main.css: html.is-view-folded shows the listing under the folded view (boot sets it from the
+    // same key)
     document.documentElement.classList.toggle("is-view-folded", showFiles);
     if (showFiles) document.getElementById("filt")?.focus({ preventScroll: true });
   };

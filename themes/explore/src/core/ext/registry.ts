@@ -91,7 +91,8 @@ export function setEnabled(id: string, want: boolean) {
   if (want === row.isDefault) delete switches[id];
   else switches[id] = want ? 1 : 0;
   coreHost.CD.setStored("cd.ext", Object.keys(switches).length ? JSON.stringify(switches) : null);
-  // live off: the extension undoes itself; its triggers in core stop, and CSS hides them (is-extension-off-<id>)
+  // live off: the extension undoes itself; its triggers in core stop, and CSS hides them
+  // (is-extension-off-<id>)
   const entry = activeExtensions.get(id);
   if (!want && entry?.module.deactivate) {
     guarded(id, () => entry.module.deactivate?.(entry.ctx));

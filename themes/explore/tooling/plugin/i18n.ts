@@ -18,7 +18,8 @@ export const LANG_CSS = join(SOURCE_DIR, "i18n/lang.css");
 export const WORDS = ["champion", "runes", "emblem", "tftplan"];
 const WORDS_KEY = new RegExp(`^(${WORDS.join("|")})\\.`);
 /** in the shell, but only seen once a menu is open: these ship in the lazy file, and boot/i18n.ts
- *  hides them (class is-dictionary-loading) until core/ext/host.ts has merged it, so English never flashes */
+ *  hides them (class is-dictionary-loading) until core/ext/host.ts has merged it, so English never
+ *  flashes */
 const SHELL_LAZY = /^navbar\.(projectsMenu|linksMenu)\.\w+\.description$/;
 /** namespaces only lazily loaded code reads (besides src/extensions/<id>/): the search palette
  *  (src/extensions/search), the translated tab titles (src/core/seo.ts) and the extensions' own

@@ -1,5 +1,5 @@
-// The views are Preact markup plus event delegation, so each owns a few .view-box boxes and renders into
-// them.
+// The views are Preact markup plus event delegation, so each owns a few .view-box boxes and renders
+// into them.
 import { type ComponentChildren, Fragment, render } from "preact";
 
 /** render into box as a new tree each time, as the innerHTML it replaces did: focus, a half-loaded

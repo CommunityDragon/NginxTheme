@@ -4,7 +4,8 @@ import { $, CD, doc, hasClass, htmlClasses } from "./dom";
 import { navState, watchEdges } from "./nav";
 
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
-// no transition runs across the switch (.is-switching-theme): the nav's colour fade would trail the page
+// no transition runs across the switch (.is-switching-theme): the nav's colour fade would trail the
+// page
 const setDark = (isDark: boolean) => {
   htmlClasses.add("is-switching-theme");
   htmlClasses.toggle("dark", isDark);

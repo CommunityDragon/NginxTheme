@@ -3,9 +3,9 @@
 // it as a blocking <script> from <head> for non-English visitors, so it runs before a single byte
 // of <body> is parsed.
 //
-// It sets up, in order: 1. CD.dictionary and the .is-dictionary-loading class; 2. the language's CSS; 3. the --t-*
-// labels for what nginx renders itself; 4. the observer that translates [data-i] / [data-ia]
-// elements as the parser inserts them; 5. the final sweep on DOMContentLoaded.
+// It sets up, in order: 1. CD.dictionary and the .is-dictionary-loading class; 2. the language's
+// CSS; 3. the --t-* labels for what nginx renders itself; 4. the observer that translates [data-i]
+// / [data-ia] elements as the parser inserts them; 5. the final sweep on DOMContentLoaded.
 //
 // No-flash guarantee: the observer below sees every element the parser inserts. Mutation observer
 // callbacks are microtasks, and a microtask checkpoint always runs before the browser's next
@@ -24,8 +24,9 @@ CD.dictionary = CD.L = L;
 // the menus' descriptions are in the lazy dictionary (CD.lazyDictionaryUrl): hidden until core
 // merges it (core/ext/host.ts)
 html.classList.add("is-dictionary-loading");
-// this language's rules from src/i18n/lang.css (fonts, tracking, the .is-dictionary-loading rule), the build puts them
-// under "~css"; added before <body> is parsed, so the first paint already has them
+// this language's rules from src/i18n/lang.css (fonts, tracking, the .is-dictionary-loading rule),
+// the build puts them under "~css"; added before <body> is parsed, so the first paint already has
+// them
 if (L["~css"])
   doc.head.append(Object.assign(doc.createElement("style"), { textContent: L["~css"] }));
 
@@ -43,7 +44,8 @@ for (const label in labelKeys)
 
 // A string may hold {name} for a child element marked data-p=name (a link inside a sentence), so
 // the sentence is translated whole and the element moves to wherever the language puts it. A
-// missing child (the parser hasn't reached it yet) is left out until translateInserted() sees it arrive.
+// missing child (the parser hasn't reached it yet) is left out until translateInserted() sees it
+// arrive.
 const translateElement = (el: Element) => {
   const translation = L[el.getAttribute("data-i") as string];
   if (translation) {

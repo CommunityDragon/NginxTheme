@@ -30,7 +30,8 @@ export function heroArt(
   }
   if (art?.heading) headingElement.textContent = art.heading;
   else headingElement.innerHTML = siteHeading;
-  // .has-name: the hero carries a name, not the site headline, so a phone folder's band opens (main.css)
+  // .has-name: the hero carries a name, not the site headline, so a phone folder's band opens
+  // (main.css)
   hero.classList.toggle("has-name", !!art?.heading);
   lineElement.textContent = art?.line ?? siteLine ?? "";
   for (const element of [headingElement, lineElement])

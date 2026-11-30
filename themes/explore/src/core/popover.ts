@@ -3,14 +3,14 @@
 import { doc, rectOf } from "./dom";
 import { onScroll, scrollTop } from "./scroll";
 
-// .popover-menu[popover] is fixed (main.css), so the button's viewport rect is all it takes, whatever the
-// page has scrolled (and wherever it scrolls: html.edge). Too little room below and more above: it
-// opens upwards instead (by its bottom). Its height isn't known before it opens (and the patch
-// extension fills it in its own beforetoggle, or later on a first press), so it is placed with the
-// height it had last time, then again from its real one: a ResizeObserver on its children fires
-// once they lay out (and when one is filled later), before that frame paints. Not on the popover
-// itself: placing it sets its max-height, which would resize it again within the same frame (a
-// "ResizeObserver loop" error). A scroll closes it.
+// .popover-menu[popover] is fixed (main.css), so the button's viewport rect is all it takes,
+// whatever the page has scrolled (and wherever it scrolls: html.edge). Too little room below and
+// more above: it opens upwards instead (by its bottom). Its height isn't known before it opens (and
+// the patch extension fills it in its own beforetoggle, or later on a first press), so it is placed
+// with the height it had last time, then again from its real one: a ResizeObserver on its children
+// fires once they lay out (and when one is filled later), before that frame paints. Not on the
+// popover itself: placing it sets its max-height, which would resize it again within the same frame
+// (a "ResizeObserver loop" error). A scroll closes it.
 const popovers = doc.querySelectorAll<HTMLElement>(".popover-menu[popover]");
 let openScrollY = 0;
 const place = (popover: HTMLElement, button: Element, height: number) => {

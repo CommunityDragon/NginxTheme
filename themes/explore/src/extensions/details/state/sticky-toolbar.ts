@@ -2,8 +2,9 @@
 import { onScroll, scrollTop } from "../../../core/scroll";
 
 /** phones: once the pathbar has gone under the nav, the folder toolbar (filter, list/grid)
- *  sticks there (html.is-toolbar-stuck, details.css) and slides in while scrolling back up (html.is-toolbar-shown), so the
- *  filter is a flick away deep in a long folder; reading on down, it keeps out of the way */
+ *  sticks there (html.is-toolbar-stuck, details.css) and slides in while scrolling back up
+ *  (html.is-toolbar-shown), so the filter is a flick away deep in a long folder; reading on down,
+ *  it keeps out of the way */
 export function stickToolbar() {
   const doc = document;
   const html = doc.documentElement;

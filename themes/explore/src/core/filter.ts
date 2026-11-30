@@ -25,8 +25,9 @@ const counter = $("cnt");
 const totalText = counter?.textContent || "";
 if (filterInput) {
   let frameRequest = 0;
-  // typing deep in a long folder (phones: the toolbar rides under the nav, details.css html.is-toolbar-stuck)
-  // the results start right under the filter; else the page, now shorter, is left at its footer
+  // typing deep in a long folder (phones: the toolbar rides under the nav, details.css
+  // html.is-toolbar-stuck) the results start right under the filter; else the page, now shorter, is
+  // left at its footer
   const scrollToResults = () => {
     const toolbar = filterInput.closest(".toolbar");
     const list = $(hasClass("is-grid-view") ? "grid" : "list");

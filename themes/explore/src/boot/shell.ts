@@ -42,8 +42,8 @@ export const setHeroClasses = () => {
 };
 
 /** CD.fillHero: the hero's art, heading and blurb, inline right after </section class=hero>.
- *  Until it adds .is-ready the hero's content stays hidden (main.css): a paint mid-stream never shows
- *  the shell's text */
+ *  Until it adds .is-ready the hero's content stays hidden (main.css): a paint mid-stream never
+ *  shows the shell's text */
 export const fillHero = () => {
   const hero = $("hero");
   try {
