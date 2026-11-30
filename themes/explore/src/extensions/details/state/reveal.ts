@@ -7,7 +7,7 @@ import { type Row, sheetTop, shownRows } from "../../../lib/rows";
 export function reveal(row: Row, glide = false) {
   const doc = document;
   if (doc.documentElement.classList.contains("is-grid-view")) return;
-  const virtualBody = doc.querySelector<HTMLElement>("#list tbody.vl");
+  const virtualBody = doc.querySelector<HTMLElement>("#list tbody.is-virtual");
   let y = 0;
   let rowHeight = 38;
   if (virtualBody) {

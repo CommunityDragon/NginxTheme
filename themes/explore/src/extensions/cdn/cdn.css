@@ -20,7 +20,7 @@
   width: 14px;
   height: 14px;
 }
-.side-list__item .k {
+.side-list__item .side-list__kind {
   margin-left: auto;
   font: 500 10.5px var(--mono);
   color: var(--faint);
@@ -81,20 +81,20 @@
   max-width: 1000px;
   margin: 0 auto;
 }
-.cdnhead {
+.cdn-header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
   padding: 8px 4px 0;
 }
-.cdnhead h2 {
+.cdn-header h2 {
   margin: 4px 0;
   font-size: 26px;
   font-weight: 750;
   letter-spacing: -0.03em;
 }
-.cdnhead p {
+.cdn-header p {
   margin: 0;
   color: var(--muted);
   max-width: 64ch;
@@ -146,12 +146,12 @@
   background: var(--accent-soft);
   text-decoration-style: solid;
 }
-.cdn-url .acts {
+.cdn-url .cdn-url__actions {
   display: flex;
   gap: 8px;
   flex: none;
 }
-.cdn-url .acts .btn {
+.cdn-url .cdn-url__actions .btn {
   height: 32px;
   padding: 0 12px;
   border-radius: 8px;
@@ -405,7 +405,7 @@
   }
   /* "Αντιγραφή συνδέσμου" + "Άνοιγμα" (el, ru) ran 37px past a 280px phone: the second button
      takes the next line */
-  .cdn-url .acts {
+  .cdn-url .cdn-url__actions {
     flex-wrap: wrap;
   }
   .cdn-reference dl {
@@ -424,7 +424,7 @@
   }
 }
 @media (max-width: 640px) {
-  .cdnhead h2 {
+  .cdn-header h2 {
     font-size: 22px;
   }
   .cdn-picks .cdn-picks__label {
@@ -452,7 +452,7 @@
     position: absolute;
     inset: -6px -4px;
   }
-  .cdn-url .acts .btn {
+  .cdn-url .cdn-url__actions .btn {
     height: 44px;
   }
 }

@@ -17,10 +17,10 @@ export interface Props {
 /** one of the team's traits with its breakpoints */
 export const TraitRow: FunctionComponent<Props> = ({ patch, trait }) => {
   const isActive = trait.level >= 0;
-  // tr and tx: mobile.css clips the trait's name on phones (.tr .tx span)
+  // mobile.css clips the trait's name on phones (.trait-row .trait-row__text span)
   return (
     <div
-      class={`trait-row tr${isActive ? "" : " is-inactive"}`}
+      class={`trait-row${isActive ? "" : " is-inactive"}`}
       style={{
         "--tc": isActive ? STYLE_COLORS[trait.style] || "#888" : "transparent",
       }}
@@ -36,7 +36,7 @@ export const TraitRow: FunctionComponent<Props> = ({ patch, trait }) => {
         <img src={gameUrl(patch, trait.icon)} alt="" />
       </span>
       <b class="num">{trait.count}</b>
-      <div class="trait-row__text tx">
+      <div class="trait-row__text">
         <span>{trait.name}</span>
         <small class="num">
           {trait.breakpoints.map((breakpoint, i) => (

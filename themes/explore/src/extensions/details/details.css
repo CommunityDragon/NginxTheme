@@ -33,7 +33,7 @@ html {
 #dw:empty {
   display: none;
 }
-.pv {
+.file-preview {
   border-radius: 14px;
   overflow: hidden;
   background: var(--glass-in);
@@ -42,27 +42,27 @@ html {
   place-items: center;
   min-height: 170px;
 }
-.pv img {
+.file-preview img {
   display: block;
   max-width: 100%;
   max-height: 260px;
 }
-.pv.icon img {
+.file-preview.file-preview--icon img {
   width: 96px;
   height: 96px;
   margin: 30px;
   border-radius: 14px;
 }
-.pv audio {
+.file-preview audio {
   width: 100%;
   margin: 0 14px;
 }
-.pv video {
+.file-preview video {
   display: block;
   max-width: 100%;
   max-height: 260px;
 }
-.pv pre {
+.file-preview pre {
   margin: 0;
   width: 100%;
   height: 230px;
@@ -78,40 +78,40 @@ html {
 }
 /* a text preview keeps one height from the empty box to the text (and a count or "no preview" that
    replaces it, .tall): skeleton lines while it loads, then the text fades in */
-.pv pre.is-loading {
+.file-preview pre.is-loading {
   background:
     repeating-linear-gradient(var(--hover) 0 8px, transparent 8px 19px) 16px 19px / 58%
     calc(100% - 38px) no-repeat;
 }
-.pv .box.tall {
+.file-preview .box.tall {
   height: 230px;
   display: grid;
   place-content: center;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pv :is(pre:not(.is-loading), .box.tall) {
+  .file-preview :is(pre:not(.is-loading), .box.tall) {
     animation: vIn 0.16s ease-out;
   }
 }
-.pv .json-key {
+.file-preview .json-key {
   color: var(--fg);
 }
-.pv .json-string {
+.file-preview .json-string {
   color: var(--str);
 }
-.pv .json-number {
+.file-preview .json-number {
   color: var(--num);
 }
-.pv .json-literal {
+.file-preview .json-literal {
   color: var(--bool);
 }
-.pv .box {
+.file-preview .box {
   padding: 26px;
   text-align: center;
   color: var(--muted);
   font-size: 13.5px;
 }
-.pv .box b {
+.file-preview .box b {
   display: block;
   color: var(--fg);
   font-size: 28px;
@@ -247,7 +247,7 @@ html:not(.dark) #details .tabs button.on {
     0 0 0 0.5px rgba(0, 0, 0, 0.06);
 }
 @media (max-width: 860px) {
-  .pv {
+  .file-preview {
     min-height: 120px;
   }
   #details .tabs {
@@ -330,18 +330,18 @@ html:not(.dark) #details .tabs button.on {
     order: -1;
     margin-bottom: 14px;
   }
-  .has-selection #details .details-main > .pv {
+  .has-selection #details .details-main > .file-preview {
     min-height: 96px;
   }
-  .has-selection #details .pv :is(img, video) {
+  .has-selection #details .file-preview :is(img, video) {
     max-height: 150px;
   }
-  .has-selection #details .pv.icon img {
+  .has-selection #details .file-preview.file-preview--icon img {
     width: 80px;
     height: 80px;
     margin: 16px;
   }
-  .has-selection #details .pv :is(pre, .box.tall) {
+  .has-selection #details .file-preview :is(pre, .box.tall) {
     height: 150px;
   }
   .has-selection #details .details-main > h4 {

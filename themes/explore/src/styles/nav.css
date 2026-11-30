@@ -158,25 +158,26 @@ html:not(.js) #nav {
       --sbc: #000;
     }
   }
-  /* The phone menu (#mm, inside #nx under the bar) and search (.cds, above everything) are the
-     screen's size, and Safari's strip and toolbar lie outside it. #nx::before is their curtain: fixed
-     and not clipped (rule 1), it runs --over above and 120px below the screen in the sheet's colour.
-     With the page at 0 the strip is the body's colour (rule 3), which takes the sheet's too. */
+  /* The phone menu (#mm, inside #nx under the bar) and search (.search-palette__dialog, above
+     everything) are the screen's size, and Safari's strip and toolbar lie outside it. #nx::before is
+     their curtain: fixed and not clipped (rule 1), it runs --over above and 120px below the screen
+     in the sheet's colour. With the page at 0 the strip is the body's colour (rule 3), which takes
+     the sheet's too. */
   html.edge.is-phone-menu-open #nx::before,
-  html.edge:has(.cds-w:not(.bye)) #nx::before {
+  html.edge:has(.search-palette:not(.is-closing)) #nx::before {
     content: "";
     position: fixed;
     inset: calc(-1 * var(--over)) 0 -120px;
     background: var(--bg);
   }
-  html.edge:has(.cds-w:not(.bye)) #nx::before {
+  html.edge:has(.search-palette:not(.is-closing)) #nx::before {
     z-index: 3;
     background: var(--elevated);
   }
   html.edge.is-phone-menu-open body {
     background: var(--bg);
   }
-  html.edge:has(.cds-w:not(.bye)) body {
+  html.edge:has(.search-palette:not(.is-closing)) body {
     background: var(--elevated);
   }
 }

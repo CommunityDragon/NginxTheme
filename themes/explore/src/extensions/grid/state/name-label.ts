@@ -1,7 +1,7 @@
-// A card's name label (span.t). A name longer than a line breaks where a reader would (wrapPoint),
-// not wherever the line ends ("announcement" + "s"), before the extension when it fits; one longer
-// than two lines is cut in its second line (cutLines). Unmeasured (lineWidth 0), the browser wraps
-// it.
+// A card's name label (span.card__label). A name longer than a line breaks where a reader would
+// (wrapPoint), not wherever the line ends ("announcement" + "s"), before the extension when it
+// fits; one longer than two lines is cut in its second line (cutLines). Unmeasured (lineWidth 0),
+// the browser wraps it.
 
 /** a text's width in the name box (state/name-width.ts) */
 export type Width = (text: string) => number;
@@ -83,12 +83,12 @@ export function nameLabel(name: string, folder: boolean, lineWidth: number, widt
   const stem = dot > 0 ? name.slice(0, dot) : name;
   const extension = dot > 0 ? name.slice(dot) : "";
   const label = doc.createElement("span");
-  label.className = "t";
+  label.className = "card__label";
   const cut =
     lineWidth && width(name) > 2 * lineWidth ? cutLines(stem, extension, lineWidth, width) : null;
   if (cut) {
     const tailSpan = doc.createElement("span");
-    tailSpan.className = "r";
+    tailSpan.className = "card__tail";
     tailSpan.textContent = cut[1];
     label.append(cut[0], doc.createElement("wbr"), tailSpan);
   } else {
@@ -97,7 +97,7 @@ export function nameLabel(name: string, folder: boolean, lineWidth: number, widt
     if (breakAt) label.append(doc.createElement("wbr"), stem.slice(breakAt));
     if (extension) {
       const extensionSpan = doc.createElement("span");
-      extensionSpan.className = "x";
+      extensionSpan.className = "card__extension";
       extensionSpan.textContent = extension;
       label.append(doc.createElement("wbr"), extensionSpan);
     }

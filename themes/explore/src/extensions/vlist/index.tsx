@@ -7,7 +7,7 @@
 //
 // mount() sets up, in order:
 // 1. fits the long names (every listing; the rest is for big ones);
-// 2. reads the rows into arrays, empties the table body and exposes the arrays on tbody.vl (cd);
+// 2. reads the rows into arrays, empties the table body and exposes the arrays on tbody.is-virtual (cd);
 // 3. the row pool, measured and painted, repainted on scroll;
 // 4. measures again on a resize or a density change (html class);
 // 5. the toolbar filter (cd:filter) and the sort extension's reorder (cd:sort).
@@ -44,7 +44,7 @@ export default function mount({ CD }: Ctx) {
   }
   tableBody.replaceChildren(...(parentRow ? [parentRow] : []));
   const body = doc.createElement("tbody");
-  body.className = "vl";
+  body.className = "is-virtual";
   body.style.position = "relative";
   tableBody.after(body);
   // hook for the grid and details extensions: the rows live here once the table body is emptied

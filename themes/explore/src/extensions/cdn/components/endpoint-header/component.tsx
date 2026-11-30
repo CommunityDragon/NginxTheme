@@ -14,7 +14,7 @@ export interface Props {
 
 /** the endpoint's name, what it serves and its format */
 export const EndpointHeader: FunctionComponent<Props> = ({ t, endpoint, kind }) => (
-  <div class="cdnhead">
+  <div class="cdn-header">
     <div>
       <h2>{t(endpoint)}</h2>
       <p>{t(`${endpoint}D`)}</p>

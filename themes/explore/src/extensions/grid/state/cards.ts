@@ -26,7 +26,8 @@ export function createCards({ box, picture, failed, lineWidth, width, size }: Ca
   const card = () => {
     const cardElement = doc.createElement("a");
     cardElement.className = "card";
-    cardElement.innerHTML = '<div class=th></div><div class=cn></div><div class="cs num"></div>';
+    cardElement.innerHTML =
+      '<div class=card__thumb></div><div class=card__name></div><div class="card__size num"></div>';
     box.append(cardElement);
     pool.push(cardElement);
     return cardElement;

@@ -22,12 +22,12 @@ export interface Props {
 export const Palette: FunctionComponent<Props> = ({ options, closing, onClose }) => {
   const palette = usePalette(options, onClose);
   return (
-    <div class={closing ? "cds-w bye" : "cds-w"}>
+    <div class={closing ? "search-palette is-closing" : "search-palette"}>
       {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: a pointer shortcut; Esc and the Cancel button close it for keyboards */}
       <div class="search-palette__scrim" onClick={onClose} />
       <div
         ref={palette.root}
-        class="cds"
+        class="search-palette__dialog"
         role="dialog"
         aria-modal="true"
         aria-label={palette.tr("palette.label")}

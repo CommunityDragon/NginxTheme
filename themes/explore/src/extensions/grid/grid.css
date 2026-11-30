@@ -29,11 +29,11 @@ html:not(.is-grid-view) #grid {
 #grid .card:focus-visible {
   outline: 0;
 }
-#grid .card:focus-visible .th {
+#grid .card:focus-visible .card__thumb {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-#grid .th {
+#grid .card__thumb {
   position: relative;
   aspect-ratio: 1;
   border-radius: 16px;
@@ -42,7 +42,7 @@ html:not(.is-grid-view) #grid {
   display: grid;
   place-items: center;
 }
-#grid .th img {
+#grid .card__thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -52,16 +52,16 @@ html:not(.is-grid-view) #grid {
     opacity 0.2s ease-out,
     transform 0.35s ease;
 }
-#grid .th img.ok {
+#grid .card__thumb img.ok {
   opacity: 1;
 }
-#grid.grid--icons .th img {
+#grid.grid--icons .card__thumb img {
   width: 62%;
   height: 62%;
   object-fit: contain;
   border-radius: 10px;
 }
-#grid .card:hover .th img {
+#grid .card:hover .card__thumb img {
   transform: scale(1.04);
 }
 #grid .gi {
@@ -78,7 +78,7 @@ html:not(.is-grid-view) #grid {
    set by the extension), so all rows keep one height (the grid is windowed). A name breaks where a
    reader would; one longer than two lines is cut inside its second line (.r), keeping the stem's
    tail and the extension whole (the full name is the card's title) */
-#grid .cn {
+#grid .card__name {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -89,16 +89,16 @@ html:not(.is-grid-view) #grid {
   line-height: 18px;
   padding: 0 2px;
 }
-#grid.grid--two-lines .cn {
+#grid.grid--two-lines .card__name {
   height: 36px;
 }
-#grid .cn .t {
+#grid .card__name .card__label {
   overflow-wrap: anywhere;
 }
-#grid .cn :is(.x, .r) {
+#grid .card__name :is(.card__extension, .card__tail) {
   white-space: nowrap;
 }
-#grid .cs {
+#grid .card__size {
   color: var(--muted);
   font-size: 12px;
   line-height: 16px;
@@ -108,12 +108,12 @@ html:not(.is-grid-view) #grid {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-html:not(.dark) #grid .th {
+html:not(.dark) #grid .card__thumb {
   background: #fff;
   box-shadow: var(--edge);
 }
 @media (prefers-reduced-motion: reduce) {
-  #grid .th img {
+  #grid .card__thumb img {
     transition: none;
   }
 }
@@ -122,7 +122,7 @@ html:not(.dark) #grid .th {
     grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
     gap: 16px 10px;
   }
-  #grid .th {
+  #grid .card__thumb {
     border-radius: 12px;
   }
 }

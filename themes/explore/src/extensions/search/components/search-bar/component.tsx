@@ -37,7 +37,7 @@ export const SearchBar: FunctionComponent<Props> = ({ palette, onClose }) => {
         enterKeyHint="go"
         onInput={(e) => palette.onType(e.currentTarget.value)}
       />
-      <button class="cds-x" type="button" onClick={onClose}>
+      <button class="search-bar__close" type="button" onClick={onClose}>
         {tr("palette.cancel")}
       </button>
       <div

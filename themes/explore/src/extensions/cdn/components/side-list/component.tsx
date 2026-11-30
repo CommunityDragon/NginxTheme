@@ -33,7 +33,7 @@ export const SideList: FunctionComponent<Props> = ({ t, current, image }) => {
       >
         <EndpointThumb src={image(endpoint)} icon={spec[2] === "JSON" ? "json" : undefined} />
         <span class="side-list__text">{t(endpoint)}</span>
-        <span class="k">{spec[2]}</span>
+        <span class="side-list__kind">{spec[2]}</span>
       </button>,
     );
   }
