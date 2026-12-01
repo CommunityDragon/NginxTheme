@@ -44,8 +44,8 @@ import { initToolbar } from "./toolbar.ts";
  */
 export function initListing() {
   initToolbar();
-  // h1: the page's heading (the breadcrumbs); refit: fits the breadcrumbs again after a change.
-  const { h1, refit } = initCrumbs();
+  // heading: the page's h1 (the breadcrumbs); refit: fits the breadcrumbs again after a change.
+  const { heading, refit } = initCrumbs();
   initAliasPill(refit);
   initPatchSwitcher();
 
@@ -55,7 +55,7 @@ export function initListing() {
     bindTable(table);
     initHeaders();
     count = initRead();
-    initHome(h1);
+    initHome(heading);
     initUp();
     initArrange();
     initNames();

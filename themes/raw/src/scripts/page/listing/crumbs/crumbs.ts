@@ -54,7 +54,7 @@ let forcePending = false;
 /**
  * Writes the crumbs into the card's heading (h1) and keeps them to one line.
  *
- * @returns `h1`, the heading, and `refit`, which fits the crumbs again on the next frame.
+ * @returns `heading`, the h1, and `refit`, which fits the crumbs again on the next frame.
  *   `refit(true)` does so even when the width is unchanged, for when the text in them changed.
  */
 export function initCrumbs() {
@@ -65,7 +65,7 @@ export function initCrumbs() {
 
   if (foldMenu) wireFoldMenu(foldMenu);
   refit();
-  return { h1: heading, refit };
+  return { heading, refit };
 }
 
 /** The crumbs: on the root just "All patches"; elsewhere one crumb per folder. */
