@@ -43,58 +43,61 @@ const enhanceRows = (from: number, to: number) => {
   for (let i = from; i < to; i++) {
     const row = listedRows[i];
     // A row that already has its role was enhanced early, to be measured (see measureTileHeight).
-    if (row.hasAttribute("role")) {
-      continue;
-    }
-
-    const [nameCell, sizeCell, modifiedCell] = row.cells;
-    row.setAttribute("role", "row");
-    nameCell.setAttribute("role", "cell");
-    sizeCell.setAttribute("role", "cell");
-    modifiedCell.setAttribute("role", "cell");
-
-    // The name cell's link: put the icon and the styled name in it.
-    const link = nameCell.firstChild;
-    const name = link.textContent;
-    const size = sizeCell.textContent;
-    const showFullSize = parseSize(size) < FULL_SIZE_LIMIT_BYTES;
-    link.innerHTML =
-      iconHtml(name, pagePath + link.getAttribute("href"), showFullSize) + nameHtml(name);
-    // Names with an extension come as a ".file-name" label, which is cut to fit its cell
-    // (name-fit.ts).
-    if ((link.lastChild as Element).className === "file-name") {
-      fitNameToCell(nameCell);
-    }
-
-    // A thumbnail's tile shows its empty square until the image is in
-    // (parts/listing-grid.css: a.thumbnail-link::before).
-    if (THUMBNAIL_FILE.test(name)) {
-      link.className = "thumbnail-link";
-      if (isGridShowing()) {
-        loadFullImage(link.firstChild as HTMLImageElement);
-      }
-    }
-
-    // The size: nginx's text moves to the title (the sort reads it from there), and the cell
-    // shows it as formatSize writes it. A folder has "-", which shows as nothing.
-    if (size === "-") {
-      sizeCell.textContent = "";
-    } else {
-      sizeCell.title = size;
-      sizeCell.textContent = formatSize(parseSize(size));
-    }
-
-    // The time: the full time goes to the title (with " UTC", which the sort strips again), and
-    // the cell shows it relative to now.
-    const modifiedText = modifiedCell.textContent;
-    if (modifiedText === "-") {
-      modifiedCell.textContent = "";
-    } else {
-      modifiedCell.title = `${modifiedText} UTC`;
-      modifiedCell.textContent = nginxTimeAgo(modifiedText);
+    if (!row.hasAttribute("role")) {
+      enhanceRow(row);
     }
   }
 };
+
+/** Gives `row` its roles, its icon and styled name, and its size and time as people read them. */
+function enhanceRow(row: Row) {
+  const [nameCell, sizeCell, modifiedCell] = row.cells;
+  row.setAttribute("role", "row");
+  nameCell.setAttribute("role", "cell");
+  sizeCell.setAttribute("role", "cell");
+  modifiedCell.setAttribute("role", "cell");
+
+  // The name cell's link: put the icon and the styled name in it.
+  const link = nameCell.firstChild;
+  const name = link.textContent;
+  const size = sizeCell.textContent;
+  const showFullSize = parseSize(size) < FULL_SIZE_LIMIT_BYTES;
+  link.innerHTML =
+    iconHtml(name, pagePath + link.getAttribute("href"), showFullSize) + nameHtml(name);
+  // Names with an extension come as a ".file-name" label, which is cut to fit its cell
+  // (name-fit.ts).
+  if ((link.lastChild as Element).className === "file-name") {
+    fitNameToCell(nameCell);
+  }
+
+  // A thumbnail's tile shows its empty square until the image is in
+  // (parts/listing-grid.css: a.thumbnail-link::before).
+  if (THUMBNAIL_FILE.test(name)) {
+    link.className = "thumbnail-link";
+    if (isGridShowing()) {
+      loadFullImage(link.firstChild as HTMLImageElement);
+    }
+  }
+
+  // The size: nginx's text moves to the title (the sort reads it from there), and the cell
+  // shows it as formatSize writes it. A folder has "-", which shows as nothing.
+  if (size === "-") {
+    sizeCell.textContent = "";
+  } else {
+    sizeCell.title = size;
+    sizeCell.textContent = formatSize(parseSize(size));
+  }
+
+  // The time: the full time goes to the title (with " UTC", which the sort strips again), and
+  // the cell shows it relative to now.
+  const modifiedText = modifiedCell.textContent;
+  if (modifiedText === "-") {
+    modifiedCell.textContent = "";
+  } else {
+    modifiedCell.title = `${modifiedText} UTC`;
+    modifiedCell.textContent = nginxTimeAgo(modifiedText);
+  }
+}
 
 /**
  * Enhances `row` now, if it is one of the listed rows: view-switch.ts measures the grid's rows on
@@ -125,9 +128,12 @@ const enhanceRemaining = (start: number) => {
  * Fades a thumbnail in (the class "is-loaded") once it has loaded or failed
  * (parts/listing-grid.css: #list img.file-icon.is-loaded).
  */
-const markImageLoaded = (event: Event) =>
-  (event.target as Element).localName === "img" &&
-  (event.target as Element).classList.add("is-loaded");
+function markImageLoaded(event: Event) {
+  const target = event.target as Element;
+  if (target.localName === "img") {
+    target.classList.add("is-loaded");
+  }
+}
 
 /**
  * Enhances the first rows now and the rest in chunks, and gives the table and its rows their roles.
