@@ -18,9 +18,7 @@ export interface PickStripProps {
 export const PickStrip: FunctionComponent<PickStripProps> = ({ t, param, values }) => (
   <div class="cdn-picks">
     <div class="cdn-picks__label">
-      {param === "skin"
-        ? t("skins", { c: values.champion })
-        : t(param === "id" ? "icons" : param === "ability" ? "abilities" : "champions")}
+      {stripLabel(t, param, values.champion)}
       <small>{t("pick")}</small>
     </div>
     <div class="cdn-picks__strip">
@@ -41,3 +39,17 @@ export const PickStrip: FunctionComponent<PickStripProps> = ({ t, param, values 
 );
 
 if (import.meta.env.MODE === "development") PickStrip.displayName = "PickStrip";
+
+/** the strip's heading: whose skins, or which pictures */
+function stripLabel(t: Translate, param: Param, champion: string) {
+  if (param === "skin") {
+    return t("skins", { c: champion });
+  }
+  if (param === "id") {
+    return t("icons");
+  }
+  if (param === "ability") {
+    return t("abilities");
+  }
+  return t("champions");
+}
