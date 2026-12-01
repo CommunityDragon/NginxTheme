@@ -154,6 +154,7 @@ function loadIndex(patch: string) {
   if (pendingLoads.has(patch)) {
     return pendingLoads.get(patch);
   }
+
   const loading = (async () => {
     const meta = await readMeta();
     const entry = meta[patch];
@@ -169,6 +170,7 @@ function loadIndex(patch: string) {
       }
       return index;
     }
+
     const downloaded = await downloadIndex(patch);
     const index = open(downloaded.stored);
     keepLoaded(patch, index);
@@ -176,6 +178,7 @@ function loadIndex(patch: string) {
     return index;
   })();
   pendingLoads.set(patch, loading);
+
   loading
     .catch((error) => {
       const message = error.message || String(error);
@@ -205,11 +208,13 @@ function runNextQuery() {
   if (!pending) {
     return;
   }
+
   const index = loadedIndexes.get(pending.patch);
   const loadError = loadErrors.get(pending.patch);
   if (!index && !loadError) {
     return void loadIndex(pending.patch);
   }
+
   nextQuery = null;
   let result: QueryResult | PathQueryResult;
   try {
@@ -220,6 +225,7 @@ function runNextQuery() {
   } catch (error) {
     result = { total: 0, paths: [], durationMs: 0, error: (error as Error).message };
   }
+
   // One string clones far faster than hundreds of thousands of small ones.
   postToPage({
     type: "result",
