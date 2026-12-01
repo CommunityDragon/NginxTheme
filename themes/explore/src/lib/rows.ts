@@ -41,39 +41,56 @@ const makeRow = (href: string, size: string, date: string): Row => {
   };
 };
 
+/** the rows once read: the listing does not change under a page */
 let cachedRows: Row[] | undefined;
+
 function readRows(): Row[] {
-  if (cachedRows) return cachedRows;
-  const out: Row[] = [];
-  const vlistBody = document.querySelector<VlistBody>("#list tbody.is-virtual");
-  if (vlistBody?.cd) {
-    const { href, size, date } = vlistBody.cd;
-    for (let i = 0; i < href.length; i++) out.push(makeRow(href[i], size[i], date[i]));
-  } else
-    for (const row of document.querySelectorAll<HTMLTableRowElement>(
-      "#list tbody:not(.is-virtual) tr",
-    )) {
-      const href = row.cells[0]?.firstElementChild?.getAttribute("href");
-      if (!href || href.split("?")[0] === "../") continue;
-      // CD.enhanceListing keeps nginx's own text in data-s / data-d when it shows a localized one
-      const sizeCell = row.cells[1];
-      const dateCell = row.cells[2];
-      out.push(
-        makeRow(
-          href,
-          sizeCell?.dataset.s || sizeCell?.textContent || "",
-          dateCell?.dataset.d || dateCell?.textContent || "",
-        ),
-      );
+  if (cachedRows === undefined) {
+    const vlistBody = document.querySelector<VlistBody>("#list tbody.is-virtual");
+    cachedRows = vlistBody?.cd ? vlistRows(vlistBody.cd) : tableRows();
+  }
+  return cachedRows;
+}
+
+/** the rows from the arrays vlist keeps */
+function vlistRows({ href, size, date }: NonNullable<VlistBody["cd"]>): Row[] {
+  const rows: Row[] = [];
+  for (let i = 0; i < href.length; i++) {
+    rows.push(makeRow(href[i], size[i], date[i]));
+  }
+  return rows;
+}
+
+/** the rows from nginx's table, without the parent folder's */
+function tableRows(): Row[] {
+  const rows: Row[] = [];
+  for (const row of document.querySelectorAll<HTMLTableRowElement>(
+    "#list tbody:not(.is-virtual) tr",
+  )) {
+    const href = row.cells[0]?.firstElementChild?.getAttribute("href");
+    if (!href || href.split("?")[0] === "../") {
+      continue;
     }
-  cachedRows = out;
-  return out;
+    // CD.enhanceListing keeps nginx's own text in data-s / data-d when it shows a localized one
+    const sizeCell = row.cells[1];
+    const dateCell = row.cells[2];
+    rows.push(
+      makeRow(
+        href,
+        sizeCell?.dataset.s || sizeCell?.textContent || "",
+        dateCell?.dataset.d || dateCell?.textContent || "",
+      ),
+    );
+  }
+  return rows;
 }
 
 /** The sort extension reordered the listing: apply the same permutation (new index -> old index) to
  * the rows in place, as the details extension holds them by identity, and update their links. */
 export function orderRows(permutation: number[], link: (href: string) => string) {
-  if (!cachedRows || cachedRows.length !== permutation.length) return;
+  if (cachedRows === undefined || cachedRows.length !== permutation.length) {
+    return;
+  }
   const previous = cachedRows.slice();
   for (let j = 0; j < permutation.length; j++) {
     const row = previous[permutation[j]];
@@ -86,11 +103,14 @@ export function orderRows(permutation: number[], link: (href: string) => string)
  *  to move them into arrays rather than walking thousands of table rows a second time */
 export function readyRows(): Promise<Row[]> {
   const list = document.getElementById("list");
-  if (!window.CD.isBigListing || !list || list.querySelector("tbody.is-virtual"))
+  if (!window.CD.isBigListing || !list || list.querySelector("tbody.is-virtual")) {
     return Promise.resolve(readRows());
+  }
   return new Promise((resolve) => {
     const observer = new MutationObserver(() => {
-      if (!list.querySelector("tbody.is-virtual")) return;
+      if (!list.querySelector("tbody.is-virtual")) {
+        return;
+      }
       observer.disconnect();
       resolve(readRows());
     });
@@ -98,15 +118,23 @@ export function readyRows(): Promise<Row[]> {
   });
 }
 
-/** the toolbar filter's query, as core and vlist apply it */
-const filterQuery = () =>
-  (document.getElementById("filt") as HTMLInputElement | null)?.value.trim().toLowerCase() || "";
-
 /** rows that pass the current filter */
 export function shownRows(): Row[] {
   const query = filterQuery();
-  return query ? readRows().filter((row) => row.name.toLowerCase().includes(query)) : readRows();
+  if (query === "") {
+    return readRows();
+  }
+  return readRows().filter((row) => row.name.toLowerCase().includes(query));
 }
+
+/** the toolbar filter's query, as core and vlist apply it */
+function filterQuery() {
+  const filter = document.getElementById("filt") as HTMLInputElement | null;
+  return filter?.value.trim().toLowerCase() ?? "";
+}
+
+/** the widest viewport that shows the details as a sheet (details.css) */
+const PHONE_WIDTH = 860;
 
 /** Top of the phone's details sheet (html.has-selection at <=860px) in viewport px, innerHeight
  *  without one.
@@ -114,8 +142,13 @@ export function shownRows(): Row[] {
  * the sheet runs on below innerHeight (details.css, html.edge), which its bottom offset gives. */
 export function sheetTop(): number {
   const panel = document.getElementById("details");
-  if (!panel || innerWidth > 860 || !document.documentElement.classList.contains("has-selection"))
+  const hasSheet =
+    panel !== null &&
+    innerWidth <= PHONE_WIDTH &&
+    document.documentElement.classList.contains("has-selection");
+  if (!hasSheet) {
     return innerHeight;
+  }
   const style = getComputedStyle(panel);
   const height = panel.querySelector(".file-preview :is(img,video)")
     ? Math.max(panel.offsetHeight, parseFloat(style.maxHeight) || 0)
@@ -134,68 +167,85 @@ export function settle(apply: () => void, done?: () => void, cap = 6000) {
   const stop = () => {
     resizeObserver.disconnect();
     clearTimeout(timer);
-    for (const eventName of readerEvents) removeEventListener(eventName, stop, true);
+    for (const eventName of readerEvents) {
+      removeEventListener(eventName, stop, true);
+    }
     done?.();
   };
   const resizeObserver = new ResizeObserver(() => apply());
   const timer = setTimeout(stop, cap);
-  for (const eventName of readerEvents)
+  for (const eventName of readerEvents) {
     addEventListener(eventName, stop, { capture: true, passive: true });
-  if (main) resizeObserver.observe(main);
+  }
+  if (main) {
+    resizeObserver.observe(main);
+  }
   apply();
 }
 
 const MONTHS = "JanFebMarAprMayJunJulAugSepOctNovDec";
+/** each month's name is three letters long in MONTHS */
+const MONTH_LENGTH = 3;
+
 /** nginx date text -> epoch ms (UTC), 0 when it doesn't parse */
-export const timestamp = (dateText: string) => {
+export function timestamp(dateText: string) {
   const match = /^(\d{4})-(\w{3})-(\d\d) (\d\d):(\d\d)$/.exec(dateText);
-  return match
-    ? Date.UTC(+match[1], MONTHS.indexOf(match[2]) / 3, +match[3], +match[4], +match[5])
-    : 0;
-};
+  if (match === null) {
+    return 0;
+  }
+  const [, year, month, day, hour, minute] = match;
+  return Date.UTC(
+    Number(year),
+    MONTHS.indexOf(month) / MONTH_LENGTH,
+    Number(day),
+    Number(hour),
+    Number(minute),
+  );
+}
 
 const UNITS = ["B", "KiB", "MiB", "GiB", "TiB"];
+const BYTES_PER_UNIT = 1024;
+
 /** "115.0 KiB" -> bytes (approximate, as listed) */
-export const bytesOf = (text: string) => {
+export function bytesOf(text: string) {
   const match = /^([\d.]+)\s*([KMGT]?)i?B?$/i.exec(text);
-  return match
-    ? +match[1] *
-        1024 **
-          Math.max(
-            0,
-            UNITS.findIndex((unit) => unit[0] === (match[2] || "B").toUpperCase()),
-          )
-    : 0;
-};
-/** bytes -> "11.9 MiB", the listing's own style */
-export const sizeText = (byteCount: number) => {
-  let i = 0;
-  while (byteCount >= 1024 && i < UNITS.length - 1) {
-    byteCount /= 1024;
-    i++;
+  if (match === null) {
+    return 0;
   }
-  return i ? `${byteCount.toFixed(1)} ${UNITS[i]}` : `${byteCount} B`;
-};
+  const unitLetter = (match[2] || "B").toUpperCase();
+  const unit = Math.max(
+    0,
+    UNITS.findIndex((name) => name[0] === unitLetter),
+  );
+  return Number(match[1]) * BYTES_PER_UNIT ** unit;
+}
+
+/** bytes -> "11.9 MiB", the listing's own style */
+export function sizeText(byteCount: number) {
+  let size = byteCount;
+  let unit = 0;
+  while (size >= BYTES_PER_UNIT && unit < UNITS.length - 1) {
+    size /= BYTES_PER_UNIT;
+    unit++;
+  }
+  return unit > 0 ? `${size.toFixed(1)} ${UNITS[unit]}` : `${size} B`;
+}
+
+/** each kind and the extensions that have it; the first that matches counts */
+const KINDS = [
+  ["image", /^(png|jpe?g|webp|gif|svg|avif)$/],
+  ["audio", /^(ogg|mp3|wav|opus)$/],
+  ["video", /^(webm|mp4)$/],
+  ["text", /^(json|txt|js|css|html?|xml|csv|md|ya?ml|ini|cfg|lua|py|log|stringtable)$/],
+  ["bin", /^bin$/],
+  ["font", /^(ttf|otf|woff2?)$/],
+] as const;
 
 /** a file's kind by its extension: image, audio, video, text, bin, font, or "" */
-export const kindOf = (name: string) => {
-  const extension = /\.(\w+)$/.exec(name.toLowerCase())?.[1] || "";
-  return /^(png|jpe?g|webp|gif|svg|avif)$/.test(extension)
-    ? "image"
-    : /^(ogg|mp3|wav|opus)$/.test(extension)
-      ? "audio"
-      : /^(webm|mp4)$/.test(extension)
-        ? "video"
-        : /^(json|txt|js|css|html?|xml|csv|md|ya?ml|ini|cfg|lua|py|log|stringtable)$/.test(
-              extension,
-            )
-          ? "text"
-          : extension === "bin"
-            ? "bin"
-            : /^(ttf|otf|woff2?)$/.test(extension)
-              ? "font"
-              : "";
-};
+export function kindOf(name: string) {
+  const extension = /\.(\w+)$/.exec(name.toLowerCase())?.[1] ?? "";
+  return KINDS.find(([, extensions]) => extensions.test(extension))?.[0] ?? "";
+}
 
 // the listing's mask icons (main.css --i-*) by kind
 const KIND_ICONS: Record<string, string> = {
@@ -206,5 +256,8 @@ const KIND_ICONS: Record<string, string> = {
   bin: "bin",
   text: "json",
 };
+
 /** a file's icon name in the listing's set */
-export const iconOf = (name: string) => KIND_ICONS[kindOf(name)] || "file";
+export function iconOf(name: string) {
+  return KIND_ICONS[kindOf(name)] ?? "file";
+}

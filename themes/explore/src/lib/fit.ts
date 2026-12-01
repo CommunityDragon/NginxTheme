@@ -20,9 +20,10 @@ export function fit() {
   const center = doc.getElementById("center");
   if (armed || !layout || !center) return;
   armed = true;
+
   const wideQuery = matchMedia("(min-width:861px)");
   const cards = [doc.getElementById("side"), doc.getElementById("details")].filter(
-    (card): card is HTMLElement => !!card,
+    (card): card is HTMLElement => card !== null,
   );
   const lastMax = new Map<HTMLElement, string>();
   const refit = () => {
@@ -33,6 +34,7 @@ export function fit() {
     const naturalHeight = (card: HTMLElement) => Math.min(card.scrollHeight, cap);
     const canShorten =
       wideQuery.matches && cards.every((card) => naturalHeight(card) <= center.offsetHeight + 1);
+
     for (const card of cards) {
       const room = Math.floor(end - parseFloat(getComputedStyle(card).top));
       // below 160px it gives up and lets the page take it away
@@ -43,6 +45,7 @@ export function fit() {
       }
     }
   };
+
   // core/scroll onScroll(), inlined: lib never imports core
   addEventListener("scroll", refit, { passive: true });
   addEventListener("resize", refit);

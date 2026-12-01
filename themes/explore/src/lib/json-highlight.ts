@@ -9,12 +9,25 @@ const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${cha
 export const highlightJson = (src: string) =>
   escapeHtml(src).replace(
     /(&#34;(?:\\&#34;|\\[^&]|[^&\\]|&(?!#34;))*?&#34;)(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:e[-+]?\d+)?)/g,
-    (_match, quoted, colon, literal, numeral) =>
-      quoted
-        ? colon
-          ? `<span class="json-key">${quoted}</span>${colon}`
-          : `<span class="json-string">${quoted}</span>`
-        : literal
-          ? `<span class="json-literal">${literal}</span>`
-          : `<span class="json-number">${numeral}</span>`,
+    tokenMarkup,
   );
+
+/** one match's span: a key (a string before a colon), a string, a literal or a number */
+function tokenMarkup(
+  _match: string,
+  quoted: string | undefined,
+  colon: string | undefined,
+  literal: string | undefined,
+  numeral: string,
+) {
+  if (quoted !== undefined && colon !== undefined) {
+    return `<span class="json-key">${quoted}</span>${colon}`;
+  }
+  if (quoted !== undefined) {
+    return `<span class="json-string">${quoted}</span>`;
+  }
+  if (literal !== undefined) {
+    return `<span class="json-literal">${literal}</span>`;
+  }
+  return `<span class="json-number">${numeral}</span>`;
+}

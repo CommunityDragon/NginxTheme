@@ -6,8 +6,10 @@ import { type ComponentChildren, Fragment, render } from "preact";
  *  image or a clicked button never carry over to the next render */
 export const freshRenderer = (box: Element) => {
   let renderCount = 0;
-  return (children: ComponentChildren) =>
-    render(<Fragment key={++renderCount}>{children}</Fragment>, box);
+  return (children: ComponentChildren) => {
+    renderCount += 1;
+    render(<Fragment key={renderCount}>{children}</Fragment>, box);
+  };
 };
 
 /** make a box to render into (marked .view-box so the hide-the-listing rule leaves it alone) */
