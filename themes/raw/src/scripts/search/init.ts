@@ -406,7 +406,7 @@ function restoreSearch(context: SearchContext) {
     if (savedSearch.s === "folder" || savedSearch.s === "patch") {
       startScope = savedSearch.s;
     }
-    startRegex = savedSearch.rx === true;
+    startRegex = Boolean(savedSearch.rx);
   }
 
   setPatch(startPatch);
