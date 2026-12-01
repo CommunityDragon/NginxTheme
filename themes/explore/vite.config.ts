@@ -52,6 +52,10 @@ export default defineConfig(({ mode }) => ({
         // language adds four (its view words and the bin, cdn and docs extension dictionaries)
         chunkFileNames: "v5/[name].[hash:8].js",
         assetFileNames: "v5/[name].[hash:6][extname]",
+        // preact in one file with its JSX runtime: the extension runtime imports preact without
+        // JSX, which would otherwise split preact into a file of its own (a request more per page)
+        manualChunks: (id) =>
+          /\/node_modules\/preact\/(dist|jsx-runtime)\//.test(id) ? "preact" : undefined,
       },
       // a cycle between modules can run one before its dependencies are initialized
       onwarn(warning, warn) {
