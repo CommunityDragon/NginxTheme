@@ -1,7 +1,6 @@
 // window.CD: what boot publishes for the inline calls in the shell and for core and extensions
-// (CDGlobal, types.d.ts). The modules it is made of import it back for CD.dictionary,
-// CD.formatSize and the like, which they only read once they run; so this one is the single place
-// that wires them together.
+// (CDGlobal, types.d.ts). Nothing in boot imports this file back: a module that needs a value only
+// set later (CD.dictionary, from the language's script) reads window.CD when it runs.
 import { crumbs } from "./crumbs";
 import { getStored, setStored } from "./dom";
 import { enhanceListing, formatDate, formatSize, splitFileName } from "./listing";

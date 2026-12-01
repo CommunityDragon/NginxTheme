@@ -137,6 +137,8 @@ are the importing layer; a cell says what it may import by value.
 | `src/lib/`             | `lib` and packages                                                                 | everything else            |
 | `src/workers/<name>/`  | `workers`, `lib` and packages                                                      | everything else            |
 
+- **No circles.** `npm run build` fails when modules import each other in a circle
+  (`vite.config.ts`; `tooling/plugin/boot.ts` for the boot script). Imports go one way.
 - **`import type` is allowed from anywhere.** It is gone after compiling, so it makes no cycle.
   `lib` and `workers` use it to reach the shapes that core and extensions own.
 - **No barrels.** No file re-exports others. An `index.ts` is only an extension's entry

@@ -3,7 +3,7 @@
 // minified.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { build } from "esbuild";
+import { build, type Metafile } from "esbuild";
 import { minify } from "terser";
 import { bootSource } from "../extensions/game-boot";
 import { type BuildGame, bootImages } from "../extensions/games";
@@ -57,6 +57,8 @@ export async function buildBoot(
       },
     ],
   });
+  const cycle = findCycle(result.metafile.inputs);
+  if (cycle) throw new Error(`boot modules import each other in a circle: ${cycle.join(" -> ")}`);
   // terser squeezes a few dozen more bytes out of esbuild's output; the boot script is on every
   // page
   const code = (
@@ -71,4 +73,28 @@ export async function buildBoot(
     /** the sources it was made from, for the watcher */
     inputs: Object.keys(result.metafile.inputs).map((input) => join(root, input)),
   };
+}
+
+/** the first import cycle among the bundled modules, as a list of paths, or undefined. esbuild
+ *  bundles a cycle without a word, and one can run a module before what it imports is set up,
+ *  so the build fails on it (vite.config.ts does the same for the rest of the theme). */
+function findCycle(inputs: Metafile["inputs"]): string[] | undefined {
+  const done = new Set<string>();
+  const path: string[] = [];
+  const visit = (file: string): string[] | undefined => {
+    if (path.includes(file)) return [...path.slice(path.indexOf(file)), file];
+    if (done.has(file)) return;
+    path.push(file);
+    for (const { path: next, kind } of inputs[file]?.imports ?? []) {
+      if (kind !== "import-statement") continue;
+      const cycle = visit(next);
+      if (cycle) return cycle;
+    }
+    path.pop();
+    done.add(file);
+  };
+  for (const file of Object.keys(inputs)) {
+    const cycle = visit(file);
+    if (cycle) return cycle;
+  }
 }

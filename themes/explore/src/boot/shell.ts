@@ -1,7 +1,6 @@
 // What the inline calls in the shell run (CD.setHeroClasses, CD.fillHero, CD.fillSearchLabels,
 // CD.fillVersions): the hero, the search labels and the version pills, each filled before the
 // content under it is parsed.
-import { CD } from "./cd";
 import { heroArt } from "./classes";
 import { $, doc, escapeHtml, getStored } from "./dom";
 import {
@@ -98,7 +97,7 @@ export const fillHero = () => {
       heading.textContent = t(`tools.${view}`, viewTitle);
       blurb.textContent = t(`views.${view}`, blurb.dataset[`v${view}`] || "");
     }
-    CD.fillSearchLabels();
+    fillSearchLabels();
   } finally {
     hero.classList.add("is-ready");
   }

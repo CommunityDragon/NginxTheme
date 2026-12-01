@@ -51,6 +51,11 @@ export default defineConfig(({ mode }) => ({
         chunkFileNames: "v5/[name].[hash:8].js",
         assetFileNames: "v5/[name].[hash:6][extname]",
       },
+      // a cycle between modules can run one before its dependencies are initialized
+      onwarn(warning, warn) {
+        if (warning.code === "CIRCULAR_DEPENDENCY") throw new Error(warning.message);
+        warn(warning);
+      },
     },
   },
 }));

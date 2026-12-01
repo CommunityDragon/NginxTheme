@@ -1,7 +1,6 @@
 // The listing nginx streams: its rows formatted as they arrive (watchRows) and the rest by
 // CD.enhanceListing, dates and sizes in the UI language (CD.formatDate, CD.formatSize), long file
 // names cut in the middle (CD.splitFileName).
-import { CD } from "./cd";
 import { $, doc, getStored, html, setStored } from "./dom";
 import { lang } from "./locale";
 import { autoGrid, pageType, pathname, searchParams } from "./route";
@@ -75,14 +74,14 @@ const enhanceRows = (rows: HTMLCollectionOf<HTMLTableRowElement>, end: number) =
     const sizeCell = row.cells[1];
     if (sizeCell && lang !== "en") {
       sizeCell.dataset.s = sizeCell.textContent || "";
-      sizeCell.textContent = CD.formatSize(sizeCell.dataset.s);
+      sizeCell.textContent = formatSize(sizeCell.dataset.s);
     }
     const dateCell = row.cells[2];
     if (dateCell) {
       const dateText = dateCell.textContent || "";
       dateCell.dataset.d = dateText;
-      dateCell.title = CD.formatDate(dateText, 1);
-      dateCell.textContent = CD.formatDate(dateText);
+      dateCell.title = formatDate(dateText, 1);
+      dateCell.textContent = formatDate(dateText);
     }
     // fancyindex truncates long names in the text; the title attribute has the full one
     const name = link.title || link.textContent || "";
@@ -157,7 +156,7 @@ export const formatSize = (text: string) => {
 /** CD.enhanceListing: marks the rows, splits extensions and counts, then settles grid or list.
  *  Inline as the first thing in nginx-after.html. */
 export const enhanceListing = () => {
-  CD.observeTranslations?.();
+  window.CD.observeTranslations?.();
   rowObserver?.disconnect();
   const tbody = doc.querySelector("#list tbody") as HTMLTableSectionElement | null;
   if (!tbody) return;
@@ -166,10 +165,11 @@ export const enhanceListing = () => {
   const isBig = rowCount > 3000;
   enhanceRows(rows, rowCount);
   const upRowCount = rowCount && rows[0].className === "up" ? 1 : 0;
-  CD.rowCount = rowCount - upRowCount;
-  CD.isBigListing = isBig;
+  const shownRowCount = rowCount - upRowCount;
+  window.CD.rowCount = shownRowCount;
+  window.CD.isBigListing = isBig;
   if (isBig) html.classList.add("big");
-  const fileCount = CD.rowCount - dirCount;
+  const fileCount = shownRowCount - dirCount;
   // folders alone: phones show their dates in the one value column, not their (blank) sizes
   if (dirCount && !fileCount) html.classList.add("has-only-folders");
   // the all-images verdict is kept per folder (cd.gv, the last 60) so that boot starts the next
