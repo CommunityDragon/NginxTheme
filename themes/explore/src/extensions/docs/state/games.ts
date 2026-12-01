@@ -20,6 +20,6 @@ export function pickerGames(disabled: Ctx["CD"]["disabledExtensions"]): GameLink
       href: link.getAttribute("href") || "/",
       image: link.querySelector("img")?.getAttribute("src") || "",
       name: link.querySelector(".tx>span")?.textContent || "",
-      soon: !!link.querySelector('[data-i="games.soon"]'),
+      soon: link.querySelector('[data-i="games.soon"]') !== null,
     }));
 }

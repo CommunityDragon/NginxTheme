@@ -16,8 +16,13 @@ export interface SideIndexProps {
   games: GameLink[];
 }
 
-// a section's entry in the table of contents: its heading's string
-const heading = (id: string) => (id === "bins" ? "bins" : id === "hashed" ? "hashes" : `h_${id}`);
+/** sections whose contents entry reuses the string of their side item, not their own h_<id> */
+const SIDE_ITEM_STRINGS: Record<string, string> = { bins: "bins", hashed: "hashes" };
+
+/** a section's entry in the table of contents: its heading's string */
+function heading(id: string) {
+  return SIDE_ITEM_STRINGS[id] ?? `h_${id}`;
+}
 
 /** the side index: this page and its table of contents, the other pages, tools and games */
 export const SideIndex: FunctionComponent<SideIndexProps> = ({ t, binViewer, games }) => (
