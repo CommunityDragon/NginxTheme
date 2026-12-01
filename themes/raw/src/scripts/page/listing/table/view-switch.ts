@@ -4,7 +4,7 @@
 // calls into it.
 import { $ } from "../../../shared/dom.ts";
 import { pagePath, pathSegments } from "../../../shared/page.ts";
-import { listingState } from "./listing-state.ts";
+import { isGridShowing, listingTable, setGridShowing } from "./listing-state.ts";
 import { fileCount, folderRows, imageCount, tableBody } from "./read-rows.ts";
 import { enhanceRowNow, loadFullImage } from "./row-details.ts";
 import { markRowsAfterLayout } from "./rows-near-screen.ts";
@@ -15,7 +15,7 @@ export let viewSwitch: HTMLElement;
 
 /** Makes every thumbnail that has a full-size image show it (the grid view does this). */
 const loadAllFullImages = () => {
-  for (const image of listingState.table.querySelectorAll<HTMLImageElement>("img[data-full-src]"))
+  for (const image of listingTable().querySelectorAll<HTMLImageElement>("img[data-full-src]"))
     loadFullImage(image);
 };
 
@@ -49,7 +49,7 @@ const setTileHeight = (height: number) => {
 export const measureTileHeight = () => {
   // Only the grid needs a measuring tile, and not on the home page (there are only tiles there).
   let tileRow: Row | null = null;
-  if (listingState.isGrid && pathSegments.length) {
+  if (isGridShowing() && pathSegments.length) {
     // Prefer a shown file (a folder's link ends in "/", possibly followed by a query); a shown
     // folder will do when there is no file.
     const isFolderRow = (row: Row) =>
@@ -74,8 +74,8 @@ export const measureTileHeight = () => {
 
 /** Shows the list or the grid. */
 export const showView = (viewName: ListingView) => {
-  listingState.isGrid = viewName === "grid";
-  listingState.table.classList.toggle("is-grid", listingState.isGrid);
+  setGridShowing(viewName === "grid");
+  listingTable().classList.toggle("is-grid", isGridShowing());
 
   // highlight the switch's active button
   for (const button of viewSwitch.children as HTMLCollectionOf<HTMLElement>) {
@@ -85,7 +85,7 @@ export const showView = (viewName: ListingView) => {
   }
 
   measureTileHeight();
-  if (listingState.isGrid) loadAllFullImages();
+  if (isGridShowing()) loadAllFullImages();
 };
 
 // The observer first reports after a layout in which the rows still have a guessed height, and

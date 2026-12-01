@@ -4,7 +4,7 @@
 
 import { parseNginxTime, parseSize } from "../../../shared/format.ts";
 import { pathSegments } from "../../../shared/page.ts";
-import { listingState } from "./listing-state.ts";
+import { listingTable } from "./listing-state.ts";
 import { folderRows, reorderRows, tableBody } from "./read-rows.ts";
 import { currentSortColumn, currentSortOrder } from "./sort-headers.ts";
 import type { Key, Row, SortColumn, SortOrder } from "./types.ts";
@@ -82,9 +82,9 @@ export const arrangeRows = (column: SortColumn, order: SortOrder) => {
   const fragment = document.createDocumentFragment();
   for (const row of folderRows()) fragment.append(row);
   // Rows are not scroll anchors while they move, or the page would follow one of them.
-  listingState.table.style.overflowAnchor = "none";
+  listingTable().style.overflowAnchor = "none";
   tableBody().append(fragment);
-  requestAnimationFrame(() => listingState.table.style.removeProperty("overflow-anchor"));
+  requestAnimationFrame(() => listingTable().style.removeProperty("overflow-anchor"));
 };
 
 /**

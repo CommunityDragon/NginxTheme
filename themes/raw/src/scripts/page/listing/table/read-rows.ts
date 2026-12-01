@@ -8,7 +8,7 @@ import { $ } from "../../../shared/dom.ts";
 import { formatSize, parseSize } from "../../../shared/format.ts";
 import { THUMBNAIL_FILE } from "../../../shared/icons.ts";
 import { plural } from "../../../shared/text.ts";
-import { listingState } from "./listing-state.ts";
+import { listingTable } from "./listing-state.ts";
 import type { Row } from "./types.ts";
 
 /** The table's body, which holds the rows. Set by initRead. */
@@ -68,7 +68,7 @@ export const parentRow = () => parentLinkRow;
  * Returns how many rows there are in this folder, not counting the parent link.
  */
 export function initRead() {
-  tableBodyElement = listingState.table.tBodies[0];
+  tableBodyElement = listingTable().tBodies[0];
   rows = [...tableBodyElement.rows] as Row[];
 
   // The parent link keeps the sort too ("../?C=S&O=D"), and nginx always lists it first. Take it
@@ -143,7 +143,7 @@ export function showFolderSummary() {
  */
 export function initUp() {
   showFolderSummary();
-  parentLinkRow = listingState.table.querySelector(".parent-row") as Row | null;
+  parentLinkRow = listingTable().querySelector(".parent-row") as Row | null;
   if (parentLinkRow) {
     parentLinkRow.cells[0].firstChild.innerHTML =
       '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span>Parent folder</span>';

@@ -3,7 +3,7 @@
 // (the parent link and the folders) are updated too, so a reload or a shared link lists the same
 // order. Called by initListing (page/listing/listing.ts) last.
 import { pathSegments } from "../../../shared/page.ts";
-import { listingState } from "./listing-state.ts";
+import { listingTable } from "./listing-state.ts";
 import { arrangeRows, isSortedAsFolder } from "./nginx-order.ts";
 import { folderRows, parentRow } from "./read-rows.ts";
 import { forgetShownRows, markRowsAfterLayout } from "./rows-near-screen.ts";
@@ -42,7 +42,7 @@ const sortBy = (column: SortColumn, order: SortOrder) => {
  * follows the link to nginx's own sort instead. The home page is not sortable.
  */
 export function initSort() {
-  listingState.table.tHead!.onclick = (event) => {
+  listingTable().tHead!.onclick = (event) => {
     const link = (event.target as Element).closest("a");
     if (
       !link ||

@@ -13,7 +13,7 @@
 //
 // Only the rows that join or leave the band change class, so the rows that stay are not restyled.
 // Called by initListing (page/listing/listing.ts), after initView.
-import { listingState } from "./listing-state.ts";
+import { listingTable } from "./listing-state.ts";
 import { folderRows } from "./read-rows.ts";
 import type { Row } from "./types.ts";
 
@@ -80,7 +80,7 @@ export function initBand() {
   layoutMarker = document.createElement("i");
   layoutMarker.style.cssText =
     "position:absolute;top:0;left:0;width:1px;height:1px;visibility:hidden;pointer-events:none";
-  listingState.table.after(layoutMarker);
+  listingTable().after(layoutMarker);
 
   // This must run after initView, so that the grid's rows already have their height by then.
   new ResizeObserver(() => markRowsNearView()).observe(layoutMarker);

@@ -10,7 +10,7 @@ import { pathSegments } from "../../../shared/page.ts";
 import { sortPatches } from "../../../shared/patches.ts";
 import { escapeHtml } from "../../../shared/text.ts";
 import { type Meta, shortVersion, versionOf } from "../../../shared/versions.ts";
-import { listingState } from "../table/listing-state.ts";
+import { listingTable } from "../table/listing-state.ts";
 import { folderRows, keepOnlyRows, tableBody } from "../table/read-rows.ts";
 import { urlHasSort } from "../table/sort-headers.ts";
 import type { Row } from "../table/types.ts";
@@ -75,7 +75,7 @@ function keepSeasonTiles(rowByName: Map<string, Row>, versionPatches: string[], 
 
   // The state follows the table: only these rows are left, and their names are read again.
   keepOnlyRows(seasonRows);
-  listingState.table.classList.add("home-tiles");
+  listingTable().classList.add("home-tiles");
 }
 
 /**

@@ -22,7 +22,7 @@
 //
 // initNames() sets up the observer, whose fitNames() lists its steps; each step is a function
 // below its caller, in the order it is called.
-import { listingState } from "./listing-state.ts";
+import { listingTable } from "./listing-state.ts";
 
 /**
  * Watches the name cells whose names are cut to fit (enhanceRows hands each one to
@@ -225,7 +225,7 @@ function measureTexts(firstPart: Element, textLists: string[][]) {
  */
 function refitAllNames() {
   fittedWidths = new WeakMap();
-  for (const label of listingState.table.querySelectorAll("td>a>.file-name")) {
+  for (const label of listingTable().querySelectorAll("td>a>.file-name")) {
     const cell = label.parentNode!.parentNode as Element;
     nameFitObserver.unobserve(cell);
     nameFitObserver.observe(cell);

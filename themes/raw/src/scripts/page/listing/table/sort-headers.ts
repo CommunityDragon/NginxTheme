@@ -2,7 +2,7 @@
 // new tab, a reload or a shared link lists the same order. A plain click sorts the rows that are
 // already on the page instead (see sort-rows.ts). Called by initListing (page/listing/listing.ts)
 // first of all.
-import { listingState } from "./listing-state.ts";
+import { listingTable } from "./listing-state.ts";
 import type { SortColumn, SortOrder } from "./types.ts";
 
 /**
@@ -42,7 +42,7 @@ export function showSort(column: SortColumn, order: SortOrder) {
  * clicked keeps keyboard focus.
  */
 const updateHeaders = () => {
-  for (const headerCell of listingState.table.tHead!.rows[0].cells) {
+  for (const headerCell of listingTable().tHead!.rows[0].cells) {
     const isSorted = headerCell.dataset.column === sortColumn;
 
     // A click on the sorted column reverses it; a click on any other column starts ascending.
@@ -68,7 +68,7 @@ export function initHeaders() {
   sortOrder = (pageQuery.get("O") || "A") as SortOrder;
 
   // One header per column: [sort column letter, label]. The empty span holds the sort arrow.
-  listingState.table.tHead!.innerHTML = `<tr>${[
+  listingTable().tHead!.innerHTML = `<tr>${[
     ["N", "Name"],
     ["S", "Size"],
     ["M", "Modified"],

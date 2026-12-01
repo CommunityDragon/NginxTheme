@@ -8,7 +8,7 @@
 import { formatSize, nginxTimeAgo, parseSize } from "../../../shared/format.ts";
 import { iconHtml, nameHtml, THUMBNAIL_FILE } from "../../../shared/icons.ts";
 import { pagePath } from "../../../shared/page.ts";
-import { listingState } from "./listing-state.ts";
+import { isGridShowing, listingTable } from "./listing-state.ts";
 import { fitNameToCell } from "./name-fit.ts";
 import { folderRows, parentRow } from "./read-rows.ts";
 import type { Row } from "./types.ts";
@@ -61,7 +61,7 @@ const enhanceRows = (from: number, to: number) => {
     // (parts/listing-grid.css: a.thumbnail-link::before).
     if (THUMBNAIL_FILE.test(name)) {
       link.className = "thumbnail-link";
-      if (listingState.isGrid) loadFullImage(link.firstChild as HTMLImageElement);
+      if (isGridShowing()) loadFullImage(link.firstChild as HTMLImageElement);
     }
 
     // The size: nginx's text moves to the title (the sort reads it from there), and the cell
@@ -119,7 +119,7 @@ export function initEnhance() {
 
   // Table roles for the parts of the table: the table, its header and body, the header cells, and
   // the parent link's row.
-  const table = listingState.table;
+  const table = listingTable();
   for (const element of [table, table.tHead!, table.tBodies[0]])
     element.setAttribute("role", element === table ? "table" : "rowgroup");
   for (const cell of table.tHead!.rows[0].cells) cell.setAttribute("role", "columnheader");
