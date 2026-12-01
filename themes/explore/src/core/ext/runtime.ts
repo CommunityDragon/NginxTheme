@@ -49,41 +49,61 @@ export function queue(host: Host) {
   startBridges();
   window.CDE ||= [];
   const pending = window.CDE;
-  const load = (url: string) =>
-    import(/* @vite-ignore */ url)
-      .then((loaded: Module & { id?: string; manifest?: Manifest }) => {
-        const id = loaded.id;
-        const manifest = loaded.manifest;
-        if (!id || !manifest || extensionRows()[id]) return;
-        extraManifests[id] = manifest;
-        if (
-          savedSwitches()[id] === 0 ||
-          (manifest.default === false && savedSwitches()[id] !== 1)
-        ) {
-          if (!manifest.required) coreHost.CD.disabledExtensions[id] = 1;
-        }
-        if (coreHost.CD.disabledExtensions[id]) return extensionsVersion.value++;
-        const startExtension = () =>
-          run(coreHost, id, loaded).catch((e) => console.error(`[cd] extension ${id}`, e));
-        for (const condition of manifest.activate)
-          if (condition.hook)
-            addEntry(hooks, condition.hook, [
-              id,
-              () => activeExtensions.has(id) || startExtension(),
-            ]);
-          else if (
-            !(condition.press || condition.hover || condition.focus) &&
-            match(condition, coreHost.CD, coreHost.route)
-          ) {
-            startExtension();
-            break;
-          }
-        extensionsVersion.value++;
-      })
-      .catch((e) => console.error("[cd] extension", url, e));
-  for (const url of pending.splice(0)) load(url);
+  for (const url of pending.splice(0)) {
+    loadExtension(url);
+  }
   pending.push = (...urls: string[]) => {
-    for (const url of urls) load(url);
+    for (const url of urls) {
+      loadExtension(url);
+    }
     return 0;
   };
+}
+
+type RunTimeModule = Module & { id?: string; manifest?: Manifest };
+
+function loadExtension(url: string) {
+  import(/* @vite-ignore */ url)
+    .then((loaded: RunTimeModule) => addExtension(loaded))
+    .catch((e) => console.error("[cd] extension", url, e));
+}
+
+/** lists a run-time extension, then leaves it off, or arms its conditions */
+function addExtension(loaded: RunTimeModule) {
+  const { id, manifest } = loaded;
+  if (!id || !manifest || extensionRows()[id] !== undefined) {
+    return;
+  }
+  extraManifests[id] = manifest;
+  if (isSwitchedOff(id, manifest) && !manifest.required) {
+    coreHost().CD.disabledExtensions[id] = 1;
+  }
+  if (coreHost().CD.disabledExtensions[id] !== 1) {
+    armConditions(id, loaded, manifest);
+  }
+  extensionsVersion.value++;
+}
+
+/** off by the visitor's switch, or by the manifest's default when there is none */
+function isSwitchedOff(id: string, manifest: Manifest) {
+  const saved = savedSwitches()[id];
+  return saved === 0 || (manifest.default === false && saved !== 1);
+}
+
+/** hook conditions wait for their hook; the first load condition that matches starts it now
+ *  (press, hover and focus conditions are core's to watch) */
+function armConditions(id: string, loaded: RunTimeModule, manifest: Manifest) {
+  const start = () =>
+    run(coreHost(), id, loaded).catch((e) => console.error(`[cd] extension ${id}`, e));
+  for (const condition of manifest.activate) {
+    if (condition.hook) {
+      addEntry(hooks, condition.hook, [id, () => activeExtensions.has(id) || start()]);
+      continue;
+    }
+    const waitsForInput = Boolean(condition.press || condition.hover || condition.focus);
+    if (!waitsForInput && match(condition, coreHost().CD, coreHost().route)) {
+      start();
+      break;
+    }
+  }
 }

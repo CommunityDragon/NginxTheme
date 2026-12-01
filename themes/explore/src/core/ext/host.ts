@@ -162,17 +162,22 @@ function listenForPresses(host: PageHost) {
         run(host, condition.run, e, element);
       } else {
         e.preventDefault();
-        activate(host, id, element).then((ok) => {
-          replaying = true;
-          element.dispatchEvent(new MouseEvent("click", e));
-          replaying = false;
-          if (!ok) {
-            failToLoad(host, id, 0, element);
-          }
-        });
+        holdClick(id, element, e);
       }
     }
   });
+
+  /** replays the click once the extension is active, or failed */
+  function holdClick(id: string, element: Element, e: MouseEvent) {
+    activate(host, id, element).then((ok) => {
+      replaying = true;
+      element.dispatchEvent(new MouseEvent("click", e));
+      replaying = false;
+      if (!ok) {
+        failToLoad(host, id, 0, element);
+      }
+    });
+  }
 }
 
 /** hover and focus conditions: the pointer over their element, or focus inside it */

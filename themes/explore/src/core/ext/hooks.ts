@@ -43,24 +43,38 @@ const waitingFor = (name: string) =>
           (condition) => condition.hook === name,
         ) &&
         !activeExtensions.has(id) &&
-        !coreHost.CD.disabledExtensions[id],
+        !coreHost().CD.disabledExtensions[id],
     )
     .map(([id]) => id);
 /** ctx.hooks.emit: runs the hook's handlers, then those of the extensions it activates */
 export function emit(name: string, detail?: unknown) {
   log("hook", name, detail);
-  for (const [id, handler] of [...(hooks.get(name) || [])]) guarded(id, () => handler(detail));
-  for (const id of waitingFor(name))
-    coreHost.activate(id).then((activated) => {
-      if (activated)
-        for (const [owner, handler] of hooks.get(name) || [])
-          if (owner === id) guarded(owner, () => handler(detail));
-    });
+  for (const [id, handler] of [...(hooks.get(name) || [])]) {
+    guarded(id, () => handler(detail));
+  }
+  for (const id of waitingFor(name)) {
+    coreHost()
+      .activate(id)
+      .then((activated) => {
+        if (activated) {
+          runOwnHandlers(name, id, detail);
+        }
+      });
+  }
+}
+
+/** the hook's handlers that one extension registered */
+function runOwnHandlers(name: string, id: string, detail: unknown) {
+  for (const [owner, handler] of hooks.get(name) || []) {
+    if (owner === id) {
+      guarded(owner, () => handler(detail));
+    }
+  }
 }
 /** ctx.hooks.ask: activates the extensions the hook activates, then collects every provider's
  *  answer */
 export async function ask(name: string, ...args: unknown[]) {
-  await Promise.all(waitingFor(name).map((id) => coreHost.activate(id)));
+  await Promise.all(waitingFor(name).map((id) => coreHost().activate(id)));
   const results = await Promise.allSettled(
     (providers.get(name) || []).map(([, provider]) => provider(...args)),
   );

@@ -1,7 +1,7 @@
 // An extension's ctx (api.ts Ctx; runtime chunk only): its settings, storage, commands and hooks,
 // scoped to its id; its hooks and providers go when its abortController aborts.
 import { type Signal, signal } from "@preact/signals-core";
-import type { Ctx } from "./api";
+import type { Ctx, Listed } from "./api";
 import { addEntry, ask, emit, hooks, providers } from "./hooks";
 import {
   commandOwner,
@@ -19,84 +19,123 @@ export function makeContext(
   element: Element | undefined,
   abortController: AbortController,
 ): Ctx {
-  const { CD } = coreHost;
-  const ownContributions = () => extensionRows()[id]?.contributes;
-  // its settings, saved together as one JSON object (only those that differ from the default)
-  const settingsKey = `cd.xs.${id}`;
-  const settingSignals: Record<string, Signal> = {};
-  const defaultOf = (key: string) =>
-    ownContributions()?.settings?.find((setting) => setting.key === key)?.default;
-  const settingSignal = <T>(key: string) => {
-    let valueSignal = settingSignals[key];
-    if (!valueSignal) {
-      const saved = parseJson<Record<string, unknown>>(CD.getStored(settingsKey), {})[key];
-      valueSignal = settingSignals[key] = signal(saved === undefined ? defaultOf(key) : saved);
-      let isFirst = 1;
-      valueSignal.subscribe((value) => {
-        if (isFirst) {
-          isFirst = 0;
-          return;
-        }
-        const stored = parseJson<Record<string, unknown>>(CD.getStored(settingsKey), {});
-        if (value === defaultOf(key)) delete stored[key];
-        else stored[key] = value;
-        CD.setStored(settingsKey, Object.keys(stored).length ? JSON.stringify(stored) : null);
-      });
-    }
-    return valueSignal as Signal<T>;
-  };
-  const onAbort = (callback: () => void) =>
-    abortController.signal.addEventListener("abort", callback);
+  const host = coreHost();
+  const CD = host.CD;
   return {
     id,
     CD,
-    route: coreHost.route,
+    route: host.route,
     el: element,
-    toast: coreHost.toast,
+    toast: host.toast,
     t: (key, english, values) => {
       const text = CD.t(key, english);
       return values ? CD.format(text, values) : text;
     },
-    hooks: {
-      on: (name, handler) => {
-        const unsubscribe = addEntry(hooks, name, [id, handler]);
-        onAbort(unsubscribe);
-        return unsubscribe;
-      },
-      emit,
-      provide: (name, provider) => onAbort(addEntry(providers, name, [id, provider])),
-      ask,
-    },
-    commands: {
-      register: (command, handler) => {
-        commandOwner[command] = id;
-        coreHost.registeredCommands[command] = handler;
-      },
-      run: (command, e) => coreHost.run(command, e),
-    },
-    settings: {
-      get: (key) => settingSignal(key).value as never,
-      set: (key, value) => {
-        settingSignal(key).value = value;
-      },
-      signal: settingSignal,
-    },
+    hooks: hookApi(id, abortController.signal),
+    commands: commandApi(id),
+    settings: settingsApi(id),
     storage: {
       get: (key) => CD.getStored(`cd.x.${id}.${key}`),
       set: (key, value) => CD.setStored(`cd.x.${id}.${key}`, value),
     },
     fetch: (...args) => fetch(...args),
     navigate: (url) => location.assign(url),
-    contributions: (kind) =>
-      Object.entries(extensionRows())
-        .filter(([extensionId]) => !CD.disabledExtensions[extensionId])
-        .flatMap(([extensionId, row]) =>
-          ((row.contributes[kind] || []) as object[]).map((item) => ({
-            ...item,
-            ext: extensionId,
-          })),
-        ) as never,
+    contributions: (kind) => enabledContributions(kind) as never,
     extensions: { list: listExtensions, set: setEnabled, version: extensionsVersion },
     signal: abortController.signal,
   };
+}
+
+/** ctx.hooks: what it subscribes or provides goes when the extension's signal aborts */
+function hookApi(id: string, abortSignal: AbortSignal): Ctx["hooks"] {
+  const onAbort = (callback: () => void) => abortSignal.addEventListener("abort", callback);
+  return {
+    on: (name, handler) => {
+      const unsubscribe = addEntry(hooks, name, [id, handler]);
+      onAbort(unsubscribe);
+      return unsubscribe;
+    },
+    emit,
+    provide: (name, provider) => onAbort(addEntry(providers, name, [id, provider])),
+    ask,
+  };
+}
+
+function commandApi(id: string): Ctx["commands"] {
+  return {
+    register: (command, handler) => {
+      commandOwner[command] = id;
+      coreHost().registeredCommands[command] = handler;
+    },
+    run: (command, e) => coreHost().run(command, e),
+  };
+}
+
+/** ctx.settings: one signal per setting, made on first use */
+function settingsApi(id: string): Ctx["settings"] {
+  const settingSignals: Record<string, Signal> = {};
+  const settingSignal = <T>(key: string) => {
+    settingSignals[key] ??= savedSignal(id, key);
+    return settingSignals[key] as Signal<T>;
+  };
+  return {
+    get: (key) => settingSignal(key).value as never,
+    set: (key, value) => {
+      settingSignal(key).value = value;
+    },
+    signal: settingSignal,
+  };
+}
+
+/** a setting's signal: its saved value or its default; each change after that is saved */
+function savedSignal(id: string, key: string): Signal {
+  const saved = storedSettings(id)[key];
+  const valueSignal = signal(saved === undefined ? defaultOf(id, key) : saved);
+  let isFirst = true;
+  valueSignal.subscribe((value) => {
+    if (isFirst) {
+      isFirst = false;
+      return;
+    }
+    saveSetting(id, key, value);
+  });
+  return valueSignal;
+}
+
+/**
+ * An extension's settings are saved together as one JSON object, cd.xs.<id>, holding only those
+ * that differ from the default.
+ */
+function saveSetting(id: string, key: string, value: unknown) {
+  const stored = storedSettings(id);
+  if (value === defaultOf(id, key)) {
+    delete stored[key];
+  } else {
+    stored[key] = value;
+  }
+  const hasAny = Object.keys(stored).length > 0;
+  coreHost().CD.setStored(settingsKey(id), hasAny ? JSON.stringify(stored) : null);
+}
+
+function storedSettings(id: string) {
+  return parseJson<Record<string, unknown>>(coreHost().CD.getStored(settingsKey(id)), {});
+}
+
+function settingsKey(id: string) {
+  return `cd.xs.${id}`;
+}
+
+function defaultOf(id: string, key: string) {
+  const settings = extensionRows()[id]?.contributes?.settings;
+  return settings?.find((setting) => setting.key === key)?.default;
+}
+
+/** every enabled extension's contributions of one kind, each marked with its extension */
+function enabledContributions(kind: keyof Listed) {
+  const { CD } = coreHost();
+  return Object.entries(extensionRows())
+    .filter(([extensionId]) => !CD.disabledExtensions[extensionId])
+    .flatMap(([extensionId, row]) =>
+      ((row.contributes[kind] || []) as object[]).map((item) => ({ ...item, ext: extensionId })),
+    );
 }

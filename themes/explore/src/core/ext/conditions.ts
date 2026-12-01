@@ -28,32 +28,65 @@ export const CONDITION_KEYS = new Set<string>([
   "run",
 ]);
 
-// a field's value as a list: most take one value or several
-const asList = (value: string | string[]) => (Array.isArray(value) ? value : [value]);
-const listHas = (values: string | string[], value: string) => asList(values).includes(value);
 /** whether the page is in the state the condition asks for (its other fields are ignored) */
 export function match(condition: Condition, CD: CDGlobal, route: Route): boolean {
-  if (condition.page != null && !listHas(condition.page, CD.pageType)) return false;
-  if (condition.view != null && !listHas(condition.view, route.view)) return false;
-  if (condition.game != null && !listHas(condition.game, CD.game)) return false;
-  if (condition.root != null && condition.root !== (CD.pageType === "game" && !CD.segments[1]))
+  if (!isOnPage(condition, CD, route) || !showsState(condition, CD)) {
     return false;
-  if (condition.minWidth != null && !matchMedia(`(min-width:${condition.minWidth}px)`).matches)
-    return false;
-  if (condition.html != null && !document.documentElement.classList.contains(condition.html))
-    return false;
-  if (condition.exists != null && !document.querySelector(condition.exists)) return false;
-  if (condition.rows != null && condition.rows !== CD.rowCount > 0) return false;
-  if (condition.stale) {
-    const stored = CD.getStored(condition.stale.key) || "";
-    const savedAt = Number(/"at":(\d+)/.exec(stored)?.[1] || 0);
-    if (
-      !(
-        Date.now() - savedAt > condition.stale.ms ||
-        (condition.stale.root && !!CD.gameRoot && !stored.includes(`"${CD.gameRoot}/`))
-      )
-    )
-      return false;
   }
-  return true;
+  return !isSet(condition.stale) || isStale(condition.stale, CD);
+}
+
+/** page, view, game and root: where the visitor is */
+function isOnPage(condition: Condition, CD: CDGlobal, route: Route): boolean {
+  if (isSet(condition.page) && !listHas(condition.page, CD.pageType)) {
+    return false;
+  }
+  if (isSet(condition.view) && !listHas(condition.view, route.view)) {
+    return false;
+  }
+  if (isSet(condition.game) && !listHas(condition.game, CD.game)) {
+    return false;
+  }
+  const isGameRoot = CD.pageType === "game" && !CD.segments[1];
+  return !isSet(condition.root) || condition.root === isGameRoot;
+}
+
+/** minWidth, html, exists and rows: what the document shows */
+function showsState(condition: Condition, CD: CDGlobal): boolean {
+  const { minWidth, html, exists, rows } = condition;
+  if (isSet(minWidth) && !matchMedia(`(min-width:${minWidth}px)`).matches) {
+    return false;
+  }
+  if (isSet(html) && !document.documentElement.classList.contains(html)) {
+    return false;
+  }
+  if (isSet(exists) && document.querySelector(exists) === null) {
+    return false;
+  }
+  return !isSet(rows) || rows === CD.rowCount > 0;
+}
+
+/** stale: the stored copy is older than `ms` (its "at"), or (root) does not hold this game root */
+function isStale(stale: NonNullable<Condition["stale"]>, CD: CDGlobal): boolean {
+  const stored = CD.getStored(stale.key) ?? "";
+  const savedAt = Number(/"at":(\d+)/.exec(stored)?.[1] ?? 0);
+  if (Date.now() - savedAt > stale.ms) {
+    return true;
+  }
+  const hasThisRoot = stored.includes(`"${CD.gameRoot}/`);
+  return stale.root === true && CD.gameRoot !== "" && !hasThisRoot;
+}
+
+/** a field the condition has (a manifest may also write null for "not set") */
+function isSet<T>(value: T | null | undefined): value is T {
+  return value !== undefined && value !== null;
+}
+
+function listHas(values: string | string[], value: string): boolean {
+  return asList(values).includes(value);
+}
+
+/** a field's value as a list: most take one value or several */
+function asList(value: string | string[]): string[] {
+  return Array.isArray(value) ? value : [value];
 }
