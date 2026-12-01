@@ -14,7 +14,11 @@ export function piece(index: Index, pieceId: number): [string, string | null, nu
       if (index.originalNameBytes)
         index.originalPieces[pieceId] = decodeBytes(index.originalNameBytes.subarray(start, end));
       // the last cold piece: let the loaded buffer go
-      if (!--index.coldPieces) index.nameBytes = index.originalNameBytes = null;
+      index.coldPieces--;
+      if (index.coldPieces === 0) {
+        index.nameBytes = null;
+        index.originalNameBytes = null;
+      }
     }
     return [index.pieces[pieceId], index.originalPieces[pieceId], start];
   }

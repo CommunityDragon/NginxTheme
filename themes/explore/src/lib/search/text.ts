@@ -27,21 +27,31 @@ export const encodeBytesInto = (text: string, out: Uint8Array, at: number) => {
  * lowercased first, so A-Z never get here.
  */
 export const CHAR_CLASS = new Uint8Array(256);
-for (let byte = 0; byte < 256; byte++)
-  CHAR_CLASS[byte] =
-    byte > 96 && byte < 123
-      ? byte - 96
-      : byte > 47 && byte < 58
-        ? byte - 21
-        : byte === 95
-          ? 37
-          : byte === 45
-            ? 38
-            : byte === 46
-              ? 39
-              : byte === 32
-                ? 40
-                : 41 + (byte % 23);
+for (let byte = 0; byte < 256; byte++) {
+  CHAR_CLASS[byte] = charClassOf(byte);
+}
+
+function charClassOf(byte: number) {
+  if (byte > 96 && byte < 123) {
+    return byte - 96;
+  }
+  if (byte > 47 && byte < 58) {
+    return byte - 21;
+  }
+  if (byte === 95) {
+    return 37;
+  }
+  if (byte === 45) {
+    return 38;
+  }
+  if (byte === 46) {
+    return 39;
+  }
+  if (byte === 32) {
+    return 40;
+  }
+  return 41 + (byte % 23);
+}
 
 /** True for the bytes that end a word: "_", "-", "." and space. */
 export const isWordBoundary = (byte: number) =>
@@ -66,12 +76,22 @@ export const grow8 = (array: U8Array, need: number): U8Array => {
 export const encode = (text: string): string => {
   const bytes = new TextEncoder().encode(text);
   let result = "";
-  for (const byte of bytes)
-    result += String.fromCharCode(
-      byte > 127 ? 0xf700 + byte : byte > 64 && byte < 91 ? byte | 32 : byte,
-    );
+  for (const byte of bytes) {
+    result += String.fromCharCode(indexCharCode(byte));
+  }
   return result;
 };
+
+/** a query byte in the index's char space: lowercase, and >= 0x80 at U+F700 + byte */
+function indexCharCode(byte: number) {
+  if (byte > 127) {
+    return 0xf700 + byte;
+  }
+  if (byte > 64 && byte < 91) {
+    return byte | 32;
+  }
+  return byte;
+}
 /** Index-space string (x-user-defined) -> real Unicode string. */
 export const decodeOut = (text: string): string => {
   if (!/[-]/.test(text)) return text;

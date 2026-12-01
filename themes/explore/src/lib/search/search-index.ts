@@ -225,9 +225,11 @@ export class Index {
       (this.originalDirPaths?.length ?? 0) +
       (this.nameBytes?.length ?? 0) +
       (this.originalNameBytes?.length ?? 0);
+
     for (const pieceText of this.pieces) size += pieceText?.length ?? 0;
     for (const pieceText of this.originalPieces) size += pieceText?.length ?? 0;
     size += this.segmentText.length;
+
     for (const array of [
       ...this.u32Arrays(),
       this.dirOwnFirst,
@@ -240,6 +242,7 @@ export class Index {
       this.subtreeEndDir,
     ])
       size += array.byteLength;
+
     return size + this.pieceBytes.length * 2 + this.dirBytes.length * 2;
   }
 

@@ -40,3 +40,11 @@ export const STEM_BITS = 1024;
 export const stemMix = (hash: number) => Math.imul(hash ^ (hash >>> 15), 0x2c1b3c6d);
 /** Tier of a name that matches no ranked term (tiers are 0..4, see prepare() in ./query.ts). */
 export const NO_TIER = 255;
+
+/** name tiers, best first, summed over the ranked terms into a key's tier: the whole name (or
+ *  its stem), the name's start, a word start, inside a word, and only through a folder */
+export const TIER_WHOLE = 0;
+export const TIER_START = 1;
+export const TIER_WORD = 2;
+export const TIER_INSIDE = 3;
+export const TIER_FOLDER = 4;

@@ -12,9 +12,8 @@ export function hits(index: Index, keys: Float64Array, count: number, terms: Ter
     const key = keys[k];
     const id = key % ID_SPAN;
     // the bit above the id says folder (keys are doubles past 2^32, so no bitwise ops)
-    items.push(
-      Math.floor(key / ID_SPAN) % 2 ? dirHit(index, id, terms) : fileHit(index, id, terms),
-    );
+    const isFolder = Math.floor(key / ID_SPAN) % 2 === 1;
+    items.push(isFolder ? dirHit(index, id, terms) : fileHit(index, id, terms));
   }
   return items;
 }
@@ -23,27 +22,53 @@ export function hits(index: Index, keys: Float64Array, count: number, terms: Ter
  *  start (anchoredStart) or at the end (anchoredEnd). */
 export function globsMatch(index: Index, globs: Glob[], file: number, dir: number): boolean {
   const path = dirPath(index, dir, false) + fileName(index, file, false);
-  for (const glob of globs) {
-    let at = 0;
-    for (let k = 0; k < glob.parts.length; k++) {
-      const part = glob.parts[k];
-      let found = path.indexOf(part, at);
-      if (k === 0 && glob.anchoredStart)
-        while (found > 0 && path[found - 1] !== "/") found = path.indexOf(part, found + 1);
-      if (k === glob.parts.length - 1 && glob.anchoredEnd) {
-        const endAt = path.length - part.length;
-        found =
-          endAt >= at &&
-          path.startsWith(part, endAt) &&
-          (k || !glob.anchoredStart || endAt === 0 || path[endAt - 1] === "/")
-            ? endAt
-            : -1;
-      }
-      if (found < 0) return false;
-      at = found + part.length;
+  return globs.every((glob) => globMatches(path, glob));
+}
+
+/** whether the path holds the glob's parts in order */
+function globMatches(path: string, glob: Glob): boolean {
+  const last = glob.parts.length - 1;
+  let at = 0;
+  for (let k = 0; k <= last; k++) {
+    const part = glob.parts[k];
+    let found = path.indexOf(part, at);
+    if (k === 0 && glob.anchoredStart) {
+      found = segmentStart(path, part, found);
     }
+    if (k === last && glob.anchoredEnd) {
+      found = endMatch(path, part, at);
+      // a lone part anchored at both ends is the whole name
+      const isWholeName = k === 0 && glob.anchoredStart;
+      if (isWholeName && !startsSegment(path, found)) {
+        found = -1;
+      }
+    }
+    if (found < 0) {
+      return false;
+    }
+    at = found + part.length;
   }
   return true;
+}
+
+/** the first match from `found` on that starts a segment, -1 for none */
+function segmentStart(path: string, part: string, found: number): number {
+  let start = found;
+  while (start > 0 && !startsSegment(path, start)) {
+    start = path.indexOf(part, start + 1);
+  }
+  return start;
+}
+
+/** where the part ends the path (at `at` or after), -1 if it does not */
+function endMatch(path: string, part: string, at: number): number {
+  const endAt = path.length - part.length;
+  const isMatch = endAt >= at && path.startsWith(part, endAt);
+  return isMatch ? endAt : -1;
+}
+
+function startsSegment(path: string, start: number): boolean {
+  return start === 0 || path[start - 1] === "/";
 }
 
 /** A dir's path with its trailing "/"; original: as written, else lowercased. */
@@ -66,8 +91,12 @@ function highlightSpans(lowerPath: string, from: number, terms: Term[]): number[
   const spans: number[] = [];
   for (const term of terms) {
     let at = lowerPath.indexOf(term.text, from);
-    if (at < 0) at = lowerPath.lastIndexOf(term.text);
-    if (at >= 0) spans.push(at, at + term.text.length);
+    if (at < 0) {
+      at = lowerPath.lastIndexOf(term.text);
+    }
+    if (at >= 0) {
+      spans.push(at, at + term.text.length);
+    }
   }
   return spans;
 }

@@ -9,7 +9,7 @@ import { parseTerms } from "./query-terms.ts";
 import { sortByBound, testSignatures } from "./scan-blocks.ts";
 import type { Index } from "./search-index.ts";
 import { Top } from "./top.ts";
-import type { Result, Snap } from "./types.ts";
+import type { Glob, Result, Snap, Term } from "./types.ts";
 
 /** Run a query; a generator so the worker can slice it and drop it when stale.
  *  During the scan it yields functions that snapshot the current top hits. */
@@ -24,6 +24,7 @@ export function* search(
   const prepared = prepare(index, query, scopeDir, limit);
   if ("items" in prepared) return prepared;
   const { candidateCount, scan, bound, kthKey, snap, end } = prepared;
+
   let sliceStart = performance.now();
   let candidate = 0;
   for (; candidate < candidateCount; candidate++) {
@@ -34,6 +35,7 @@ export function* search(
       sliceStart = performance.now();
     }
   }
+
   if (candidate < candidateCount) {
     // top-K is final; count the remaining matches
     yield snap(true);
@@ -46,6 +48,7 @@ export function* search(
       }
     }
   }
+
   return end();
 }
 
@@ -53,24 +56,22 @@ export function* search(
  *  sorted candidate blocks and a Scanner over them. */
 function prepare(index: Index, query: string, scopeDir: number, limit: number): Result | Scanner {
   index.syncDirs();
-  if (!index.done) index.flushStart(false); // the incomplete last block: bits in both halves
+  if (!index.done) {
+    index.flushStart(false); // the incomplete last block: bits in both halves
+  }
   const { terms, globs } = parseTerms(index, query);
   const termCount = terms.length;
-  if (!termCount) return { items: [], total: 0, dirs: 0, done: index.done };
-  const fileCount = index.fileCount;
+  if (termCount === 0) {
+    return { items: [], total: 0, dirs: 0, done: index.done };
+  }
   const blockShift = index.params.bs;
-  const key = `${terms.map((term) => `${term.rank ? "" : "*"}${term.text}`).join(" ")}|${globs.map((glob) => `${glob.anchoredStart}${glob.parts}${glob.anchoredEnd}`)}`;
+  const key = queryKey(terms, globs);
   const previous = index.lastQuery;
-  if (
-    previous &&
-    previous.key === key &&
-    previous.scope === scopeDir &&
-    previous.fileCount === fileCount &&
-    // a result from before the list finished says done:false; the same files are now final
-    previous.result.done === index.done &&
-    previous.result.items.length >= Math.min(limit, previous.result.total)
-  )
+  const isSameFiles =
+    previous !== null && previous.scope === scopeDir && previous.fileCount === index.fileCount;
+  if (isSameFiles && previous.key === key && isReusable(previous.result, index.done, limit)) {
     return previous.result;
+  }
   index.dirMatches.fill(0);
   index.headDirMatches.fill(0);
   const scope = scopeOf(index, scopeDir);
@@ -96,44 +97,25 @@ function prepare(index: Index, query: string, scopeDir: number, limit: number): 
   // top-K is final as soon as the next bound can't beat the K-th key. Counting the rest of
   // the matches continues afterwards (cheaper, and cancellable).
   const top = new Top(limit);
-  const rankAll = terms.reduce((mask, term, i) => (term.rank ? mask | (1 << i) : mask), 0);
-  // terms that make a folder a hit with its own name: plain terms, and "/" terms whose
-  // tail (or, without a tail, last head part) names it
-  const hitRank = terms.reduce(
-    (mask, term, i) =>
-      term.rank && (!term.head || term.tail || term.head.length > 1) ? mask | (1 << i) : mask,
-    0,
-  );
+  const rankAll = termMask(terms, (term) => term.rank);
+  const hitRank = termMask(terms, namesFolder);
 
   // 2. inherit matches down the tree; per term, candidate blocks from folders:
   //    anyDirMatch = a file's dir contains term i, allDirMatch = every file's dir does
-  const hitDirs = inheritDirs(
-    index,
+  const hitDirs = inheritDirs(index, scope, {
     termCount,
-    scope,
     rowWords,
     anyDirMatch,
     allDirMatch,
     hitRank,
     allTerms,
-  );
+  });
 
   // 3. folders whose own name matches
-  const dirs = folderHits(index, terms, globs, hitDirs, segmentMatches, rankAll, hitRank, top);
+  const dirs = folderHits(index, { terms, globs, hitDirs, segmentMatches, rankAll, hitRank }, top);
 
   const previousBlocks =
-    previous &&
-    previous.scope === scopeDir &&
-    previous.fileCount === fileCount &&
-    previous.key.split("|")[1] === "" &&
-    !globs.length &&
-    !previous.key.includes("*") &&
-    previous.key
-      .split("|")[0]
-      .split(" ")
-      .every((word) => terms.some((term) => term.text.includes(word)))
-      ? previous.blocks
-      : null;
+    isSameFiles && narrowsPrevious(previous.key, terms, globs) ? previous.blocks : null;
   const hitBlocks = new Uint32Array(rowWords);
 
   // 4. signature test of every block in scope -> candidates with a lower bound on their key
@@ -142,23 +124,18 @@ function prepare(index: Index, query: string, scopeDir: number, limit: number): 
   // per block: bit i = term i's name signature passed; bit 31 = every term matches every file
   // through its folders (so the block needs no name match at all)
   const nameMasks = new Uint32Array(blockCount ? endBlock : 0);
-  const candidateCount = testSignatures(
-    terms,
-    index.signatures,
-    index.signatureBits,
+  const candidateCount = testSignatures(terms, index, {
     firstBlock,
     endBlock,
     previousBlocks,
+    rowWords,
     anyDirMatch,
     allDirMatch,
-    segmentMatches.headBlocks,
-    rowWords,
-    index.blockMin,
-    index.blockDeepMin,
+    headBlocks: segmentMatches.headBlocks,
     nameMasks,
     passedBlocks,
     passedBounds,
-  );
+  });
   const [candidates, bounds] = sortByBound(passedBlocks, passedBounds, candidateCount);
 
   // 5. scan candidates best-bound first
@@ -176,4 +153,47 @@ function prepare(index: Index, query: string, scopeDir: number, limit: number): 
     top,
     dirs,
   });
+}
+
+/** the query as the key its result is kept under: unranked terms marked "*", then "|" and the
+ *  globs */
+function queryKey(terms: Term[], globs: Glob[]) {
+  const termKeys = terms.map((term) => `${term.rank ? "" : "*"}${term.text}`).join(" ");
+  const globKeys = globs.map((glob) => `${glob.anchoredStart}${glob.parts}${glob.anchoredEnd}`);
+  return `${termKeys}|${globKeys}`;
+}
+
+/** a result from before the list finished says done:false; the same files are now final */
+function isReusable(result: Result, isDone: boolean, limit: number) {
+  return result.done === isDone && result.items.length >= Math.min(limit, result.total);
+}
+
+/** bit i set for each term i that passes the test */
+function termMask(terms: Term[], test: (term: Term) => boolean) {
+  let mask = 0;
+  for (let i = 0; i < terms.length; i++) {
+    if (test(terms[i])) {
+      mask |= 1 << i;
+    }
+  }
+  return mask;
+}
+
+/** a term that makes a folder a hit with its own name: a plain term, or a "/" term whose tail
+ *  (or, without a tail, last head part) names it */
+function namesFolder(term: Term) {
+  return term.rank && (term.head === "" || term.tail !== "" || term.head.length > 1);
+}
+
+/**
+ * Whether the previous query's candidate blocks hold every candidate of this one: both plain (no
+ * globs, no unranked terms) and each previous word inside one of these terms.
+ */
+function narrowsPrevious(previousKey: string, terms: Term[], globs: Glob[]) {
+  const [previousWords, previousGlobs] = previousKey.split("|");
+  const isPlain = previousGlobs === "" && globs.length === 0 && !previousKey.includes("*");
+  return (
+    isPlain &&
+    previousWords.split(" ").every((word) => terms.some((term) => term.text.includes(word)))
+  );
 }

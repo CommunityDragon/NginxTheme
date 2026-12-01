@@ -40,10 +40,12 @@ export function addDir(index: Index, bytes: Uint8Array, start: number, end: numb
       sameDir(index, candidate, bytes, start, end)
     )
       return candidate;
+
   let slash = end - 2;
   while (slash >= start && bytes[slash] !== 47) slash--;
   const parent = slash < start ? 0 : addDir(index, bytes, start, slash + 1);
-  const dir = index.dirCount++;
+  const dir = index.dirCount;
+  index.dirCount++;
   const capacity = dir + 2;
   if (index.dirOffsets.length < capacity) {
     index.dirOffsets = grow32(index.dirOffsets, capacity);
@@ -60,6 +62,7 @@ export function addDir(index: Index, bytes: Uint8Array, start: number, end: numb
     chain.set(index.hashChain);
     index.hashChain = chain;
   }
+
   const pathLength = end - start;
   index.dirBytes = grow8(index.dirBytes, index.dirBytesLength + pathLength + 1);
   index.originalDirBytes = grow8(index.originalDirBytes, index.dirBytes.length);
@@ -71,24 +74,29 @@ export function addDir(index: Index, bytes: Uint8Array, start: number, end: numb
       byte |= 32;
       index.dirsHaveUpper = true;
     }
-    index.dirBytes[writeAt++] = byte;
+    index.dirBytes[writeAt] = byte;
+    writeAt++;
   }
+
   index.dirBytes[writeAt] = index.originalDirBytes[writeAt] = 10;
   index.dirBytesLength = writeAt + 1;
   index.dirOffsets[dir + 1] = index.dirBytesLength;
   index.dirParent[dir] = parent;
   index.dirDepth[dir] = index.dirDepth[parent] + 1;
+
   const segment = decodeBytes(
     index.dirBytes.subarray(index.dirOffsets[dir] + slash + 1 - start, writeAt - 1),
   );
   let segmentId = index.segmentIds.get(segment);
   if (segmentId === undefined) {
-    segmentId = index.segmentCount++;
+    segmentId = index.segmentCount;
+    index.segmentCount++;
     index.segmentIds.set(segment, segmentId);
     index.newSegments.push(segment);
     index.segmentOffsets = grow32(index.segmentOffsets, segmentId + 2);
     index.segmentOffsets[segmentId + 1] = index.segmentOffsets[segmentId] + segment.length + 1;
   }
+
   index.dirSegment[dir] = segmentId;
   index.hashChain[dir] = index.dirByHash.get(hash) ?? -1;
   index.dirByHash.set(hash, dir);
@@ -107,15 +115,18 @@ export function syncDirs(index: Index): void {
     if (index.newSegments.length) index.segmentText += `${index.newSegments.join("\n")}\n`;
     index.newSegments = [];
   }
+
   const subtreeEnd = new Uint32Array(dirCount);
   for (let dir = 0; dir < dirCount; dir++) subtreeEnd[dir] = dir + 1;
   for (let dir = dirCount - 1; dir > 0; dir--)
     if (subtreeEnd[dir] > subtreeEnd[index.dirParent[dir]])
       subtreeEnd[index.dirParent[dir]] = subtreeEnd[dir];
+
   index.subtreeEndDir = subtreeEnd;
   index.dirMatches = new Uint32Array(dirCount);
   index.headDirMatches = new Uint32Array(dirCount);
   index.ownMatches = new Uint32Array(dirCount);
+
   // dirs by segment, so a query touches only the dirs whose names match
   const segmentCount = index.segmentCount;
   const dirSegment = index.dirSegment;
@@ -125,7 +136,12 @@ export function syncDirs(index: Index): void {
     segmentStart[segment + 1] += segmentStart[segment];
   const fillAt = segmentStart.slice(0, segmentCount);
   const dirsBySegment = new Uint32Array(dirCount);
-  for (let dir = 0; dir < dirCount; dir++) dirsBySegment[fillAt[dirSegment[dir]]++] = dir;
+  for (let dir = 0; dir < dirCount; dir++) {
+    const segment = dirSegment[dir];
+    dirsBySegment[fillAt[segment]] = dir;
+    fillAt[segment]++;
+  }
+
   index.segmentDirStart = segmentStart;
   index.dirsBySegment = dirsBySegment;
   index.syncedDirCount = dirCount;
