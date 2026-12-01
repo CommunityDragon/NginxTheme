@@ -56,9 +56,11 @@ export function trail({ text, start, end, ranges }: Span) {
   if (tailStart <= start) {
     return <span class="search-result__folder-tail">{marked({ text, start, end, ranges })}</span>;
   }
+
   const head = { text, start, end: tailStart, ranges };
   const tail = { text, start: tailStart, end, ranges };
   const cutIndex = cutAt({ text, start, keepFrom: tailStart, end });
+
   // not measured yet (no canvas, or the first frame): CSS cuts it, close enough
   // (the tail does not shrink there: a weighted flex-shrink still clipped both ends in Safari)
   const isUncut = cutIndex < 0 || cutIndex >= tailStart;
@@ -68,6 +70,7 @@ export function trail({ text, start, end, ranges }: Span) {
       <span class="search-result__folder-tail">{marked(tail)}</span>,
     ];
   }
+
   return [
     <span class="search-result__folder-head is-cut">
       {marked({ ...head, end: cutIndex })}

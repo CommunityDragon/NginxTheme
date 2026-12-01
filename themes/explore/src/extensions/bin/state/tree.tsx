@@ -90,6 +90,7 @@ function children(id: number, from: number, build: Build): Children[] {
   const isArray = Array.isArray(container);
   const entries = childEntries(container);
   const end = Math.min(entries.length, from + CHILDREN_PER_PAGE);
+
   const lines: Children[] = [];
   for (let i = from; i < end; i++) {
     const [key, child] = entries[i];
@@ -100,6 +101,7 @@ function children(id: number, from: number, build: Build): Children[] {
     );
     lines.push(item({ head, value: child, depth: depth + 1 }, build));
   }
+
   if (end < entries.length) {
     lines.push(
       line(

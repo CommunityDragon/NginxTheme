@@ -5,12 +5,14 @@
 export function nameWidth(grid: HTMLElement) {
   const doc = document;
   const advances = new Map<string, number>();
+
   const box = doc.createElement("div");
   box.className = "card__name";
   box.ariaHidden = "true";
   box.style.cssText =
     "position:absolute;top:0;left:0;visibility:hidden;white-space:pre;display:block;height:auto";
   grid.append(box);
+
   const learn = (text: string) => {
     const unknown = [...new Set(text)].filter((char) => !advances.has(char));
     box.replaceChildren(
@@ -24,6 +26,7 @@ export function nameWidth(grid: HTMLElement) {
       advances.set(char, box.children[i].getBoundingClientRect().width);
     });
   };
+
   // no allocation once every character is known (measure() runs it over the whole folder)
   const width = (text: string): number => {
     let w = 0;
@@ -37,6 +40,7 @@ export function nameWidth(grid: HTMLElement) {
     }
     return w;
   };
+
   return {
     width,
     /** forget the advances: the name box changed width (density, a new font size) */

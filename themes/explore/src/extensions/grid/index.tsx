@@ -186,12 +186,14 @@ function createCardWindow({
     if (!isGridView()) {
       return;
     }
+
     const cardsStyle = getComputedStyle(cards);
     columns = Math.max(1, cardsStyle.gridTemplateColumns.split(" ").length);
     const probe = pool[0] || card();
     if (rows[0]) {
       fill(probe, rows[0]);
     }
+
     // a new width re-breaks every name
     const probeLineWidth = nameLineWidth(probe);
     if (probeLineWidth !== lineWidth) {
@@ -200,6 +202,7 @@ function createCardWindow({
       reset();
     }
     chooseNameLines(rows, lineWidth);
+
     gap = parseFloat(cardsStyle.rowGap) || 0;
     rowHeight = (probe.offsetHeight || UNMEASURED_CARD_HEIGHT) + gap;
     top = grid.getBoundingClientRect().top + scrollTop();
@@ -331,11 +334,14 @@ function showLinkedCard(cardWindow: CardWindow) {
   if (fileName === null) {
     return;
   }
-  settle(() => {
-    if (isGridView() && location.hash === linkedHash) {
-      cardWindow.showCard((row) => row.name === fileName, false);
-    }
-  });
+  // a card that fails to show must not stop the rest of mount
+  try {
+    settle(() => {
+      if (isGridView() && location.hash === linkedHash) {
+        cardWindow.showCard((row) => row.name === fileName, false);
+      }
+    });
+  } catch {}
 }
 
 /** the file name a #f= hash names, null for none (or one that does not decode) */

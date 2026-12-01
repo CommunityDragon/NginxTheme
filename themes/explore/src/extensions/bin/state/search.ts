@@ -23,6 +23,7 @@ export function createSearch(all: Entry[]) {
     const filter: Filter = { type, needle: query.trim().toLowerCase() };
     const matches: Entry[] = [];
     let i = 0;
+
     const step = (until: number) => {
       if (thisSearch !== generation) {
         return;
@@ -40,6 +41,7 @@ export function createSearch(all: Entry[]) {
       }
       done(matches, filter.needle);
     };
+
     step(performance.now() + FIRST_SLICE_MS);
   };
 }

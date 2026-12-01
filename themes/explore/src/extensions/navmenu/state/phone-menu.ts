@@ -46,17 +46,20 @@ export function phoneMenu(deps: MenuDeps): PhoneMenu {
     if (!menuButton || open === isMenuOpen()) {
       return;
     }
+
     if (open) {
       menuSheet ||= buildSheet();
     }
     if (!menuSheet) {
       return;
     }
+
     clearTimeout(hideTimer);
     // first: hidePanel() resets the expanded state of a desktop trigger, the menu button included
     if (open) {
       hidePanel();
     }
+
     labelMenuButton(menuButton, open);
     if (open) {
       openSheet(menuSheet, byKeyboard, deps);

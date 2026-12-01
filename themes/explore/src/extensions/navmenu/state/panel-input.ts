@@ -92,11 +92,13 @@ function listenTrigger(trigger: HTMLElement, i: number, deps: TriggerDeps) {
       hoverTrigger(i, panel, hover);
     }
   });
+
   trigger.addEventListener("pointerleave", (e) => {
     if (e.pointerType === "mouse") {
       panel.later();
     }
   });
+
   trigger.addEventListener("click", (e) => {
     if (deps.isSheetButton(trigger)) {
       // a keyboard press (no pointer) moves focus into the sheet, and back to the button on close
@@ -105,6 +107,7 @@ function listenTrigger(trigger: HTMLElement, i: number, deps: TriggerDeps) {
       clickTrigger(i, panel, hover);
     }
   });
+
   trigger.addEventListener("keydown", (e) => {
     // the sheet's button, not a menubar trigger
     if (!deps.isSheetButton(trigger)) {
@@ -253,6 +256,7 @@ function listenClosers(popup: Popup, panel: Panel) {
       panel.hide(true);
     }
   });
+
   doc.addEventListener(
     "pointerdown",
     (e) => {
@@ -262,6 +266,7 @@ function listenClosers(popup: Popup, panel: Panel) {
     },
     { passive: true },
   );
+
   addEventListener("resize", () => panel.hide(), { passive: true });
   popup.positioner.addEventListener("click", (e) => {
     if ((e.target as Element).closest("a")) {

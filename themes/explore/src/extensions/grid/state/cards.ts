@@ -76,10 +76,12 @@ interface PictureTarget {
 function showPicture(src: string, target: PictureTarget, failed: (src: string) => void) {
   const { cardElement, pictureBox, row } = target;
   const stillShowsRow = () => cardElement.getAttribute("href") === row.href;
+
   const image = doc.createElement("img");
   image.alt = "";
   image.loading = "lazy";
   image.decoding = "async";
+
   image.onload = () => {
     if (stillShowsRow()) {
       image.classList.add("ok");
@@ -91,6 +93,7 @@ function showPicture(src: string, target: PictureTarget, failed: (src: string) =
       showIcon(pictureBox, row);
     }
   };
+
   image.src = src;
   // already in memory (rows coming back): no fade
   if (image.complete && image.naturalWidth > 0) {

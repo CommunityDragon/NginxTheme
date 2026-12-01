@@ -119,6 +119,7 @@ function fitList(list: HTMLElement) {
   if (!sampleLink) {
     return;
   }
+
   const sizeCell = sampleLink.parentElement?.nextElementSibling as HTMLElement | null;
   const shownSizeCell = sizeCell?.offsetWidth ? sizeCell : null;
   const room = roomOf(sampleLink, shownSizeCell);
@@ -126,6 +127,7 @@ function fitList(list: HTMLElement) {
   if (room === nameRoom && (shownSizeCell !== null) === isSizeMeasured) {
     return;
   }
+
   nameRoom = room;
   for (const fontBox of fontBoxes) {
     fontBox.element.remove();
@@ -137,6 +139,7 @@ function fitList(list: HTMLElement) {
   if (shownSizeCell) {
     fontBoxes.push(createFontBox(getComputedStyle(shownSizeCell)));
   }
+
   for (const link of nameLinks(list)) {
     fitName(link);
   }

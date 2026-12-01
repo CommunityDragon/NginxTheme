@@ -51,6 +51,7 @@ function load(url: string, date: string, bin: boolean): Promise<PreviewRecord> {
   const key = `pv:${url}`;
   let pending = inflight.get(key);
   if (pending) return pending;
+
   pending = (async () => {
     const hit = await idbGet<StoredPreview>(key);
     if (hit && hit.d === date) {
@@ -72,6 +73,7 @@ function load(url: string, date: string, bin: boolean): Promise<PreviewRecord> {
     touch(key, (record.x?.length || 0) + 64);
     return stored;
   })();
+
   pending.finally(() => inflight.delete(key));
   inflight.set(key, pending);
   return pending;

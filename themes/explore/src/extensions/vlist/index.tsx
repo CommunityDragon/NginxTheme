@@ -119,6 +119,7 @@ export default function mount({ CD }: Ctx) {
 function takeOverRows(tableBody: HTMLTableSectionElement): VirtualRows {
   const rows: VirtualRows = { href: [], name: [], size: [], date: [] };
   let parentRow: HTMLTableRowElement | null = null;
+
   for (const sourceRow of tableBody.rows) {
     const link = sourceRow.cells[0]?.firstElementChild as HTMLAnchorElement | null;
     const linkHref = link?.getAttribute("href");
@@ -136,6 +137,7 @@ function takeOverRows(tableBody: HTMLTableSectionElement): VirtualRows {
     rows.size.push(sizeCell?.dataset.s || sizeCell?.textContent || "");
     rows.date.push(dateCell?.dataset.d || dateCell?.textContent || "");
   }
+
   tableBody.replaceChildren(...(parentRow ? [parentRow] : []));
   return rows;
 }
@@ -176,6 +178,7 @@ function fillRow(
   if (poolRow.dataset.i === String(rowIndex)) {
     return;
   }
+
   poolRow.dataset.i = String(rowIndex);
   const link = poolRow.cells[0].firstElementChild as HTMLAnchorElement;
   const fileName = rows.name[rowIndex];
@@ -184,6 +187,7 @@ function fillRow(
   link.href = rows.href[rowIndex];
   link.title = fileName;
   poolRow.className = isFolder ? "is-folder" : "";
+
   // named as CD.enhanceListing names the rows: the stem is cut in the middle, its end and the
   // extension stay; the size first: fitName() counts it in the name's room
   poolRow.cells[1].textContent = CD.formatSize(rows.size[rowIndex]);
@@ -193,6 +197,7 @@ function fillRow(
     CD.splitFileName(link, fileName);
     fitName(link);
   }
+
   poolRow.cells[2].title = CD.formatDate(rows.date[rowIndex], 1);
   poolRow.cells[2].textContent = CD.formatDate(rows.date[rowIndex]);
 }

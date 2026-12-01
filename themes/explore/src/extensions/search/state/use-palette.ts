@@ -130,6 +130,7 @@ function paletteState(palette: Composed) {
   const { translation, elements, question, answer, copyFeedback, rows, chosen, facts } = palette;
   const { focusIn } = elements;
   const isFolderSearch = palette.searchedFolder !== "";
+
   const actions = rowActions({
     query: question.query,
     askFor: question.askFor,
@@ -138,6 +139,7 @@ function paletteState(palette: Composed) {
     focusIn,
     onClose: palette.onClose,
   });
+
   const { countText, announcement } = status(
     {
       ...facts,
@@ -148,6 +150,7 @@ function paletteState(palette: Composed) {
     translation.tr,
     translation.tn,
   );
+
   return {
     tr: translation.tr,
     percentFormat: translation.percentFormat,

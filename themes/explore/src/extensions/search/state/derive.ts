@@ -132,10 +132,12 @@ export function paletteFacts(input: FactsInput): PaletteFacts {
   const { loadStatus, results, empty } = input;
   const phase = loadStatus?.phase;
   const downloading = phase === "net";
+
   // these results answer what is in the field (or the shorter form searched for it)
   const now = !empty && results?.query === input.searchedText;
   const hasItems = results !== null && results.items.length > 0;
   const none = now && results?.isFinal === true && !hasItems;
+
   return {
     errorKey: errorKeyOf(loadStatus),
     rowCount: input.rowCount,
@@ -251,15 +253,18 @@ function statusBeforeCopy(facts: StatusFacts, translate: Translate, tn: Translat
   if (facts.errorKey) {
     return { countText: "", announcement: translate(facts.errorKey) };
   }
+
   // results final before the list is (a folder already complete in it) count like any others
   const isFinalAlready = facts.now && results?.isFinal;
   if (facts.downloading && !isFinalAlready) {
     return downloadStatus(facts, translate);
   }
+
   const isAnswered = (facts.ready || facts.downloading) && facts.now && results !== null;
   if (!isAnswered) {
     return { countText: "", announcement: "" };
   }
+
   if (facts.none) {
     // no match: the body says so, the footer stays quiet (and a shorter form is tried first)
     const announcement = facts.nextShorterForm
@@ -267,6 +272,7 @@ function statusBeforeCopy(facts: StatusFacts, translate: Translate, tn: Translat
       : translate("palette.empty", { q: facts.query.trim() });
     return { countText: "", announcement };
   }
+
   const countText = countOf(results, tn);
   if (!results.isExact) {
     return { countText, announcement: "" };

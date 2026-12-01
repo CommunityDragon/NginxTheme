@@ -29,12 +29,14 @@ const section = (title: string, className: string, children: Node[]) => {
 export function sheetMarkup(nav: HTMLElement): SheetMarkup {
   const doc = document;
   const CD = window.CD;
+
   const sheet = doc.createElement("div");
   sheet.id = "mm";
   sheet.hidden = true;
   sheet.setAttribute("role", "dialog");
   sheet.setAttribute("aria-modal", "true");
   sheet.setAttribute("aria-label", word("navbar.menu", "Menu"));
+
   const box = doc.createElement("div");
   box.className = "phone-menu__inner";
   // search first: a [data-search] button, so core opens the palette from it like any other
@@ -43,6 +45,7 @@ export function sheetMarkup(nav: HTMLElement): SheetMarkup {
   searchButton.className = "phone-menu__search";
   searchButton.setAttribute("data-search", "");
   searchButton.innerHTML = `${icon("search")}<span></span>`;
+
   const games = cloneChildren("gpop");
   for (const link of games)
     link.classList.toggle("on", CD?.pageType !== "home" && link.dataset.g === CD?.game);
@@ -50,6 +53,7 @@ export function sheetMarkup(nav: HTMLElement): SheetMarkup {
   pinsSection.className = "phone-menu__pins-section";
   const communityLinks = cloneChildren("lpop");
   const supportLink = communityLinks.pop() as HTMLAnchorElement;
+
   box.append(
     searchButton,
     section(word("games.label", "Games"), "mgm", games),
@@ -57,6 +61,7 @@ export function sheetMarkup(nav: HTMLElement): SheetMarkup {
     section(word("navbar.projects", "Projects"), "phone-menu__projects", cloneChildren("ppop")),
     section(word("footer.community", "Community"), "phone-menu__links", communityLinks),
   );
+
   // this page: only where the listing has its Copy URL / JSON buttons
   const copyButton = doc.getElementById("copyBtn");
   const jsonLink = doc.getElementById("jsonA") as HTMLAnchorElement | null;
@@ -68,10 +73,12 @@ export function sheetMarkup(nav: HTMLElement): SheetMarkup {
       section(word("navbar.thisPage", "This page"), "phone-menu__page", [...pageButtons.children]),
     );
   }
+
   const footer = doc.createElement("div");
   footer.className = "phone-menu__footer";
   footer.innerHTML = `<button type=button class=phone-menu__settings aria-haspopup=dialog>${icon("gear")}<span data-i=settings.title>Settings</span></button><div class=phone-menu__theme role=group aria-label="${escapeHtml(word("settings.theme", "Theme"))}"><button type=button data-t=l>${icon("sun")}<span>${escapeHtml(word("theme.light", "Light"))}</span></button><button type=button data-t=d>${icon("moon")}<span>${escapeHtml(word("theme.dark", "Dark"))}</span></button></div><a class=support href="${escapeHtml(supportLink.href)}" target=_blank rel=noopener>${icon("heart")}<span data-i=navbar.supportUs>Support us</span></a>`;
   box.append(footer);
+
   sheet.append(box);
   (nav.closest("#no") || nav).after(sheet);
   for (const element of sheet.querySelectorAll("[id]")) element.removeAttribute("id");

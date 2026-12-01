@@ -7,6 +7,7 @@ import { type Row, sheetTop, shownRows } from "../../../lib/rows";
 export function reveal(row: Row, glide = false) {
   const doc = document;
   if (doc.documentElement.classList.contains("is-grid-view")) return;
+
   const virtualBody = doc.querySelector<HTMLElement>("#list tbody.is-virtual");
   let y = 0;
   let rowHeight = 38;
@@ -22,6 +23,7 @@ export function reveal(row: Row, glide = false) {
     y = rect.top;
     rowHeight = rect.height;
   }
+
   const roomBottom = sheetTop() - 8;
   // scrollTo, not scrollBy: iPhone Safari 26 applies an instant scrollBy of #sc twice
   if (y < 80 || y + rowHeight > roomBottom)

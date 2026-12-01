@@ -74,10 +74,12 @@ export function keyHandler(context: KeyContext) {
       context.onClose();
       return;
     }
+
     const isInputMethodKey = e.isComposing || e.keyCode === INPUT_METHOD_KEY_CODE;
     if (isInputMethodKey) {
       return;
     }
+
     const inField = e.target === context.input.current;
     if (e.key === "Tab") {
       e.preventDefault();

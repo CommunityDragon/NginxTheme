@@ -16,8 +16,10 @@ export function thumbnails(route: Route) {
     ? { folder: `/${route.patch}/${CHARACTERS_DIR}${champion}/skins/`, champion }
     : null;
   let showTiles = tiles !== null && route.prefix.startsWith(CHARACTERS_DIR);
+
   // thumbnails that failed (chroma-only skin folders have no splash tile): icon from then on
   const failedPictures = new Set<string>();
+
   return {
     /** a row's picture, "" for its icon */
     of(row: Row) {

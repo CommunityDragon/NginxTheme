@@ -104,6 +104,7 @@ function settle(shown: Hit[], ranked: Hit[], { chosenPath, limit, maxNewAbove }:
   const placed: Hit[] = [];
   const deferred: Hit[] = [];
   let newCount = 0;
+
   for (const hit of ranked) {
     if (hit.path === chosenPath) {
       continue;
@@ -118,6 +119,7 @@ function settle(shown: Hit[], ranked: Hit[], { chosenPath, limit, maxNewAbove }:
       placed.push(hit);
     }
   }
+
   const pinIndex = chosenPath ? shown.findIndex((hit) => hit.path === chosenPath) : -1;
   if (pinIndex >= 0) {
     placed.splice(Math.min(pinIndex, placed.length), 0, shown[pinIndex]);
