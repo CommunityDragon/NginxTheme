@@ -105,7 +105,9 @@ export function placesApi({
   signal.addEventListener(
     "abort",
     () => {
-      for (const step of undo.reverse()) {
+      // what it did, last first; then any tree still up (one rendered outside its places, which
+      // production only logs)
+      for (const step of [...undo.reverse(), () => unrender()]) {
         try {
           step();
         } catch (e) {
@@ -252,13 +254,13 @@ export function placesApi({
       : mount(place as StackPlace, options);
   }
 
-  /** takes down what render() put in the element */
-  function unrender(element: Element) {
-    for (const each of rendered) {
-      if (element.contains(each)) {
-        preactRender(null, each);
-        rendered.delete(each);
-      }
+  /** takes down the trees render() put in the element (all of them, without one), inner trees
+   *  first: unmounting an outer tree takes an inner one out of the page without its cleanups */
+  function unrender(element?: Element) {
+    const trees = [...rendered].filter((each) => !element || element.contains(each));
+    for (const each of trees.sort((a, b) => depth(b) - depth(a))) {
+      preactRender(null, each);
+      rendered.delete(each);
     }
   }
 
@@ -295,6 +297,15 @@ export function placesApi({
   }
 
   return { render, mount, claim, move, style };
+}
+
+/** how many ancestors the element has: an inner tree's element has more */
+function depth(element: Element) {
+  let count = 0;
+  for (let node = element.parentNode; node; node = node.parentNode) {
+    count += 1;
+  }
+  return count;
 }
 
 /** the extension activates on the route's view: one of its manifest's `view` conditions names it */

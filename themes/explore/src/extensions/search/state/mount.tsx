@@ -245,6 +245,10 @@ export function unmountSearch(): void {
     return;
   }
   close(true);
+  // turned off while its exit still played: finish() then finds nothing mounted, so unlock here
+  clearTimeout(exitTimer);
+  lockPage(false);
+  track(false);
   render(null, mounted.host);
   mounted = null;
 }

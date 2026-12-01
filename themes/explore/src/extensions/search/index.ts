@@ -5,7 +5,7 @@
 // closes it at once, so turning it off in Settings applies without a reload.
 import "./search.css";
 import type { Ctx } from "../../core/ext/api";
-import { warmSearch } from "./state/link";
+import { disconnect, warmSearch } from "./state/link";
 import { mountSearch, unmountSearch } from "./state/mount";
 
 /** reads the patch's saved file list into memory and registers search.open */
@@ -26,7 +26,9 @@ export function activate(ctx: Ctx) {
   );
 }
 
-/** turned off: the palette closes and its tree goes (the overlay box goes with ctx.signal) */
+/** turned off: the palette closes, its tree goes and the worker stops (the overlay box goes with
+ *  ctx.signal) */
 export function deactivate() {
   unmountSearch();
+  disconnect();
 }

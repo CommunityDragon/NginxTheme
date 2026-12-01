@@ -461,7 +461,8 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
   `contributes.fileActions` only adds a link button to the panel; it runs no code.
 - **A big listing's rows** (`CD.isBigListing`) are not all in `#list`: the vlist extension keeps
   them as arrays and draws the visible ones. `ctx.hooks.ask("list:rows")` (`LIST_ROWS_HOOK`)
-  returns them (`ListRows`, `src/lib/rows.ts`; sort uses it). `readyRows(ctx)`, in the same file,
+  resolves to one answer per provider, so `const [rows] = await …` gets them (`ListRows`,
+  `src/lib/rows.ts`; sort uses it). `readyRows(ctx)`, in the same file,
   gives every row of any listing, from those arrays or from the table.
 
 ### i18n and the theme without a flash

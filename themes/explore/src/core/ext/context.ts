@@ -35,7 +35,7 @@ export function makeContext(
       return values ? CD.format(text, values) : text;
     },
     hooks: hookApi(id, abortController.signal),
-    commands: commandApi(id),
+    commands: commandApi(id, abortController.signal),
     settings: settingsApi(id),
     storage: {
       get: (key) => CD.getStored(`cd.x.${id}.${key}`),
@@ -55,9 +55,16 @@ export function makeContext(
   };
 }
 
-/** ctx.hooks: what it subscribes or provides goes when the extension's signal aborts */
+/** ctx.hooks: what it subscribes or provides goes when the extension's signal aborts (at once
+ *  when it is off already: an await that came back late) */
 function hookApi(id: string, abortSignal: AbortSignal): Ctx["hooks"] {
-  const onAbort = (callback: () => void) => abortSignal.addEventListener("abort", callback);
+  const onAbort = (callback: () => void) => {
+    if (abortSignal.aborted) {
+      callback();
+    } else {
+      abortSignal.addEventListener("abort", callback);
+    }
+  };
   return {
     on: (name, handler) => {
       const unsubscribe = addEntry(hooks, name, [id, handler]);
@@ -70,9 +77,13 @@ function hookApi(id: string, abortSignal: AbortSignal): Ctx["hooks"] {
   };
 }
 
-function commandApi(id: string): Ctx["commands"] {
+/** ctx.commands: none registered once the extension is off */
+function commandApi(id: string, abortSignal: AbortSignal): Ctx["commands"] {
   return {
     register: (command, handler) => {
+      if (abortSignal.aborted) {
+        return;
+      }
       commandOwner[command] = id;
       coreHost().registeredCommands[command] = handler;
     },

@@ -37,6 +37,13 @@ export function connect(patch: string, peek = false) {
   send({ type: "open", patch, base: location.origin, peek });
 }
 
+/** stops the worker (search turned off): the file list it holds goes with it */
+export function disconnect() {
+  worker?.terminate();
+  worker = null;
+  lastStatus = null;
+}
+
 /** Get search ready before it opens (the phone menu, a hover or press on a search button): the
  *  worker starts and reads the saved list, so the first key finds it in memory. Same route as
  *  mountSearch. */

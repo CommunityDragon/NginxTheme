@@ -26,7 +26,8 @@ import {
 export async function run(host: Host, id: string, extensionModule: Module, element?: Element) {
   setHost(host);
   startBridges();
-  if (activeExtensions.has(id)) {
+  // turned off while its chunk loaded (a live one), or a hook it waits for came after that
+  if (activeExtensions.has(id) || host.CD.disabledExtensions[id]) {
     return;
   }
   const abortController = new AbortController();
