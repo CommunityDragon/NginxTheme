@@ -6,6 +6,7 @@ import { parseNginxTime, parseSize } from "../../../shared/format.ts";
 import { pathSegments } from "../../../shared/page.ts";
 import { listingState } from "./listing-state.ts";
 import { rowNames, tableBody } from "./read-rows.ts";
+import { currentSortColumn, currentSortOrder } from "./sort-headers.ts";
 import type { Key, Row, SortColumn, SortOrder } from "./types.ts";
 
 /**
@@ -98,6 +99,7 @@ export const arrangeRows = (column: SortColumn, order: SortOrder) => {
  * had put in place.
  */
 export function initArrange() {
-  if (pathSegments.length && (listingState.sortColumn === "S" || listingState.sortColumn === "M"))
-    arrangeRows(listingState.sortColumn, listingState.sortOrder);
+  const column = currentSortColumn();
+  if (pathSegments.length && (column === "S" || column === "M"))
+    arrangeRows(column, currentSortOrder());
 }

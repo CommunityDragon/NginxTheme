@@ -12,7 +12,7 @@ import { escapeHtml } from "../../../shared/text.ts";
 import { type Meta, shortVersion, versionOf } from "../../../shared/versions.ts";
 import { listingState } from "../table/listing-state.ts";
 import { rowNames, tableBody } from "../table/read-rows.ts";
-import { pageQuery } from "../table/sort-headers.ts";
+import { urlHasSort } from "../table/sort-headers.ts";
 import type { Row } from "../table/types.ts";
 
 /** The arrow at the end of a card's title. */
@@ -65,7 +65,7 @@ function seasonYear(season: number) {
  */
 function keepSeasonTiles(rowByName: Map<string, Row>, versionPatches: string[], season: number) {
   const isInSeason = (name: string) => parseInt(name) === season && isPatchNumber(name);
-  const seasonRows = pageQuery.has("C")
+  const seasonRows = urlHasSort()
     ? listingState.rows.filter((row) => isInSeason(folderName(row)))
     : versionPatches.filter(isInSeason).map((patch) => rowByName.get(patch)!);
   for (const row of listingState.rows) if (!seasonRows.includes(row)) row.remove();

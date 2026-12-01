@@ -7,7 +7,7 @@ import { listingState } from "./listing-state.ts";
 import { arrangeRows, isSortedAsFolder } from "./nginx-order.ts";
 import { parentRow } from "./read-rows.ts";
 import { markRowsAfterLayout } from "./rows-near-screen.ts";
-import { updateHeaders } from "./sort-headers.ts";
+import { currentSortColumn, currentSortOrder, showSort } from "./sort-headers.ts";
 import type { SortColumn, SortOrder } from "./types.ts";
 
 /**
@@ -18,9 +18,7 @@ const sortBy = (column: SortColumn, order: SortOrder) => {
   // the list of shown rows is out of date now
   listingState.shownRows = null;
   markRowsAfterLayout();
-  listingState.sortColumn = column;
-  listingState.sortOrder = order;
-  updateHeaders();
+  showSort(column, order);
 
   // put the sort into the address bar without adding a history entry
   const query = new URLSearchParams(location.search);
@@ -58,9 +56,6 @@ export function initSort() {
     event.preventDefault();
     const column = (link.parentNode as HTMLElement).dataset.column as SortColumn;
     // clicking the sorted column reverses it, any other starts ascending
-    sortBy(
-      column,
-      column === listingState.sortColumn && listingState.sortOrder === "A" ? "D" : "A",
-    );
+    sortBy(column, column === currentSortColumn() && currentSortOrder() === "A" ? "D" : "A");
   };
 }
