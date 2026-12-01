@@ -16,7 +16,9 @@
     "lint": "npm run lint:raw; r=$?; npm run lint:shared || r=1; npm run lint -w explore && exit $r",
     "typecheck:raw": "npm run typecheck -w raw",
     "lint:raw": "npm run lint -w raw",
-    "lint:shared": "biome check shared"
+    "lint:shared": "biome check shared tooling",
+    "graph": "node tooling/metrics/graph.mjs raw && node tooling/metrics/graph.mjs explore",
+    "readability": "for t in raw explore; do node tooling/metrics/readability.mjs $t && node tooling/metrics/spacing.mjs $t; done"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.6",
