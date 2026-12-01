@@ -35,7 +35,7 @@
                 "patterns": [
                   {
                     "group": ["**/page/**", "**/search/**", "**/worker/**"],
-                    "message": "scripts/head/ imports from its own folder and shared/ only. See \"Where things live\" in README.md."
+                    "message": "scripts/head/ imports from its own folder and shared/ only. See \"Where things live\" in ARCHITECTURE.md."
                   }
                 ]
               }
@@ -61,7 +61,7 @@
                       "!**/search/search.ts",
                       "!**/search/search-context.ts"
                     ],
-                    "message": "scripts/page/ imports from its own folder and shared/, and from search/ only search.ts (the import()) and search-context.ts. See \"Where things live\" in README.md."
+                    "message": "scripts/page/ imports from its own folder and shared/, and from search/ only search.ts (the import()) and search-context.ts. See \"Where things live\" in ARCHITECTURE.md."
                   }
                 ]
               }
@@ -87,11 +87,11 @@
                       "!**/search/search.ts",
                       "!**/search/search-context.ts"
                     ],
-                    "message": "scripts/page/ imports from its own folder and shared/, and from search/ only search.ts (the import()) and search-context.ts. See \"Where things live\" in README.md."
+                    "message": "scripts/page/ imports from its own folder and shared/, and from search/ only search.ts (the import()) and search-context.ts. See \"Where things live\" in ARCHITECTURE.md."
                   },
                   {
                     "group": ["**/search-fields/**", "**/listing/**"],
-                    "message": "page/nav/ is one part of the page; it doesn't import from search-fields/ or listing/. See \"Where things live\" in README.md."
+                    "message": "page/nav/ is one part of the page; it doesn't import from search-fields/ or listing/. See \"Where things live\" in ARCHITECTURE.md."
                   }
                 ]
               }
@@ -117,11 +117,11 @@
                       "!**/search/search.ts",
                       "!**/search/search-context.ts"
                     ],
-                    "message": "scripts/page/ imports from its own folder and shared/, and from search/ only search.ts (the import()) and search-context.ts. See \"Where things live\" in README.md."
+                    "message": "scripts/page/ imports from its own folder and shared/, and from search/ only search.ts (the import()) and search-context.ts. See \"Where things live\" in ARCHITECTURE.md."
                   },
                   {
                     "group": ["**/nav/**", "**/listing/**"],
-                    "message": "page/search-fields/ is one part of the page; it doesn't import from nav/ or listing/. See \"Where things live\" in README.md."
+                    "message": "page/search-fields/ is one part of the page; it doesn't import from nav/ or listing/. See \"Where things live\" in ARCHITECTURE.md."
                   }
                 ]
               }
@@ -147,11 +147,11 @@
                       "!**/search/search.ts",
                       "!**/search/search-context.ts"
                     ],
-                    "message": "scripts/page/ imports from its own folder and shared/, and from search/ only search.ts (the import()) and search-context.ts. See \"Where things live\" in README.md."
+                    "message": "scripts/page/ imports from its own folder and shared/, and from search/ only search.ts (the import()) and search-context.ts. See \"Where things live\" in ARCHITECTURE.md."
                   },
                   {
                     "group": ["**/nav/**", "**/search-fields/**"],
-                    "message": "page/listing/ is one part of the page; it doesn't import from nav/ or search-fields/. See \"Where things live\" in README.md."
+                    "message": "page/listing/ is one part of the page; it doesn't import from nav/ or search-fields/. See \"Where things live\" in ARCHITECTURE.md."
                   }
                 ]
               }
@@ -177,7 +177,7 @@
                       "!**/worker/worker.ts\\?worker",
                       "!**/worker/protocol.ts"
                     ],
-                    "message": "scripts/search/ imports from its own folder and shared/, and from worker/ only worker.ts?worker and protocol.ts (types). See \"Where things live\" in README.md."
+                    "message": "scripts/search/ imports from its own folder and shared/, and from worker/ only worker.ts?worker and protocol.ts (types). See \"Where things live\" in ARCHITECTURE.md."
                   }
                 ]
               }
@@ -197,7 +197,7 @@
                 "patterns": [
                   {
                     "group": ["**/head/**", "**/page/**", "**/search/**"],
-                    "message": "scripts/worker/ imports from its own folder and shared/ only. See \"Where things live\" in README.md."
+                    "message": "scripts/worker/ imports from its own folder and shared/ only. See \"Where things live\" in ARCHITECTURE.md."
                   }
                 ]
               }
@@ -217,7 +217,7 @@
                 "patterns": [
                   {
                     "group": ["**/head/**", "**/page/**", "**/search/**", "**/worker/**"],
-                    "message": "scripts/shared/ is used by every program and imports only from its own folder. See \"Where things live\" in README.md."
+                    "message": "scripts/shared/ is used by every program and imports only from its own folder. See \"Where things live\" in ARCHITECTURE.md."
                   }
                 ]
               }
