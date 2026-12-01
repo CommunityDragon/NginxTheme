@@ -217,6 +217,7 @@ export interface Ctx {
 
 /** an extension's activate(); the runtime awaits it */
 export type Activate = (ctx: Ctx) => void | Promise<void>;
+
 /** an extension's chunk: activate (or a default export) and an optional deactivate */
 export interface Module {
   activate?: Activate;

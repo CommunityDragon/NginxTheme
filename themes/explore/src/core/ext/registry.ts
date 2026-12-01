@@ -17,6 +17,7 @@ export const activeExtensions = new Map<
   string,
   { ctx: Ctx; module: Module; abortController: AbortController }
 >();
+
 /** extensions that came at run time (window.CDE): their manifests */
 export const extraManifests: Record<string, Manifest> = {};
 /** command -> the extension that registered it */
@@ -26,6 +27,7 @@ export const extensionsVersion = signal(0);
 let currentHost: Host;
 /** core's host (host.ts), once run() or queue() has set it */
 export const coreHost = () => currentHost;
+
 /** run() and queue() hand over core's host before anything else */
 export const setHost = (host: Host) => {
   currentHost = host;
@@ -39,9 +41,11 @@ export const parseJson = <T>(text: string | null, fallback: T): T => {
     return fallback;
   }
 };
+
 /** the user's on/off switches (cd.ext {"<id>":0|1}); a missing id is its default */
 export const savedSwitches = () =>
   parseJson<Record<string, 0 | 1>>(currentHost.CD.getStored("cd.ext"), {});
+
 /** an extension as Settings and ctx.contributions() see it */
 interface Row {
   /** English */
@@ -116,6 +120,7 @@ export function listExtensions(): ExtInfo[] {
     };
   });
 }
+
 /** ctx.extensions.set(): saves the user's choice; turns one with deactivate() off at once */
 export function setEnabled(id: string, want: boolean) {
   const row = extensionRows()[id];

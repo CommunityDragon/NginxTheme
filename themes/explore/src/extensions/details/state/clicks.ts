@@ -11,6 +11,7 @@ const doc = document;
 
 const PANEL_BUTTONS =
   "#details [data-cp],#details [data-pin],#details [data-x],#details [data-tab],.panelbtn";
+
 const FILE_LINKS = "#list tbody a[href],#grid a[href]";
 
 /** what the clicks work on */

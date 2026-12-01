@@ -16,10 +16,12 @@ export const STATE_FIELDS = [
   "rows",
   "stale",
 ] as const;
+
 /** the fields that say when, once the state holds */
 export const TIMING_FIELDS = ["at", "after"] as const;
 /** the fields that make a condition wait for an interaction or a hook */
 export const TRIGGER_FIELDS = ["press", "hover", "focus", "hook"] as const;
+
 /** every field a condition may have (the build rejects others) */
 export const CONDITION_KEYS = new Set<string>([
   ...STATE_FIELDS,

@@ -23,6 +23,7 @@ export interface BinFile {
 export const isHash = (key: string) => /^\{[0-9a-f]{8}\}$/.test(key);
 /** a path's last part, or the hash */
 export const shortName = (key: string) => (isHash(key) ? key : key.split("/").pop() || key);
+
 /** the value is a path to a picture under assets/ */
 export const isAsset = (value: unknown): value is string =>
   typeof value === "string" && /^assets\/.+\.(dds|tex|png)$/i.test(value);

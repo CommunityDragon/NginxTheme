@@ -46,6 +46,7 @@ interface Trigger {
 const commands: Record<string, { id: string; opensTextField: boolean }> = {};
 /** key combo ("mod+k", "/") -> command, in manifest order */
 const keyBindings: [combo: string, command: string][] = [];
+
 for (const [id, { manifest }] of Object.entries(extensions)) {
   for (const command of manifest.contributes?.commands || []) {
     commands[command.id] = { id, opensTextField: command.input === true };

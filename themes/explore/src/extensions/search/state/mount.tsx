@@ -33,11 +33,13 @@ interface Mounted {
   /** opened from the keyboard */
   fromKeyboard: boolean;
 }
+
 let mounted: Mounted | null = null;
 let exitTimer = 0;
 
 // sized to what is visible: the on-screen keyboard never covers the results or the count
 let tracking = false;
+
 const fitViewport = () => {
   const viewport = window.visualViewport;
   if (!viewport || !mounted) return;
@@ -49,6 +51,7 @@ const fitViewport = () => {
     document.documentElement.clientHeight - viewport.height > 120,
   );
 };
+
 function track(enabled: boolean) {
   const viewport = window.visualViewport;
   if (!viewport || enabled === tracking) return;

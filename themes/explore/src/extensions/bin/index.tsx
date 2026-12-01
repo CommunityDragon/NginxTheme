@@ -79,6 +79,7 @@ interface Viewer {
 }
 
 let mounted = false;
+
 /** shows the .bin named by ?bin= as a tree, once per page load */
 export default async function mount(ctx: Ctx) {
   if (mounted) {

@@ -8,6 +8,7 @@
 // The size column fits each row's size (main.css), so a row's room is the name and size columns'
 // together less its own size text; while the size is hidden (dates on a phone) it is the name's.
 const doc = document;
+
 const FONT_PROPERTIES = [
   "fontFamily",
   "fontSize",
@@ -17,6 +18,7 @@ const FONT_PROPERTIES = [
   "fontFeatureSettings",
   "fontVariationSettings",
 ] as const;
+
 /** a hidden box in one of the name's fonts, and the advance of each letter measured in it */
 type FontBox = { element: HTMLElement; letterWidths: Map<string, number> };
 /** the name column's width (with the size column's while that shows), 0 until measured */
@@ -37,6 +39,7 @@ const createFontBox = (style: CSSStyleDeclaration): FontBox => {
   doc.body.append(element);
   return { element, letterWidths: new Map() };
 };
+
 /** a text's width in a box's font, measuring the letters not seen yet */
 const textWidth = (text: string, fontBox: FontBox) => {
   const unmeasured = [...new Set(text)].filter((letter) => !fontBox.letterWidths.has(letter));

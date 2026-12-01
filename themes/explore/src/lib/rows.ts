@@ -30,6 +30,7 @@ export const decodeSafely = (text: string) => {
     return text;
   }
 };
+
 const makeRow = (href: string, size: string, date: string): Row => {
   const path = href.split("?")[0];
   return {

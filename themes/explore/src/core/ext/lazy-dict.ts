@@ -7,6 +7,7 @@ import { doc } from "../dom";
 // extension activates. It also holds the menus' descriptions, which the shell keeps hidden (class
 // is-dictionary-loading, boot/i18n.ts) until they are here.
 let loading: Promise<unknown> | undefined;
+
 /** fetches and merges the lazy dictionary, once; undefined on an English page */
 export const loadLazyDictionary = (CD: CDGlobal) => {
   if (CD.lazyDictionaryUrl && CD.dictionary && !loading)

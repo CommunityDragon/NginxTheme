@@ -5,6 +5,7 @@
 
 /** a text's width in the name box (state/name-width.ts) */
 export type Width = (text: string) => number;
+
 /** the name box: its line's width (0 until measured) and a text's width in it */
 export interface NameBox {
   lineWidth: number;

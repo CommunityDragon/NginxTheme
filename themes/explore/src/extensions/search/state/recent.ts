@@ -1,6 +1,7 @@
 // Recent searches and opened files, kept in localStorage.
 const STORAGE_KEY = "cd.search.recent";
 const MAX_RECENT = 6;
+
 /** what cd.search.recent holds (stored: keep its fields) */
 export interface Recent {
   /** recent searches, newest first */
@@ -8,6 +9,7 @@ export interface Recent {
   /** recently opened file and folder URLs, newest first */
   f: string[];
 }
+
 /** the stored recents (none when missing or unreadable) */
 export const loadRecent = (): Recent => {
   try {
@@ -20,12 +22,14 @@ export const loadRecent = (): Recent => {
     return { q: [], f: [] };
   }
 };
+
 /** stores the recents (skipped when storage is not available) */
 export const saveRecent = (recent: Recent) => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(recent));
   } catch {}
 };
+
 /** notes a search and the URL it opened, newest first, MAX_RECENT of each */
 export const remember = (query: string, url: string) => {
   const recent = loadRecent();

@@ -18,6 +18,7 @@ interface PreviewRecord {
   /** number of objects in a .bin (from its .bin.json) */
   c?: number;
 }
+
 interface StoredPreview extends PreviewRecord {
   /** the file's date when it was read: a newer file is read again */
   d: string;
@@ -30,6 +31,7 @@ export type Preview = { count: number } | { html: string };
 type LruIndex = [string, number, number][];
 let lruIndex: Promise<LruIndex> | undefined;
 const loadLruIndex = () => (lruIndex ??= idbGet<LruIndex>("pv:idx").then((stored) => stored || []));
+
 const touch = async (key: string, bytes?: number) => {
   const entries = await loadLruIndex();
   const i = entries.findIndex((entry) => entry[0] === key);
@@ -46,6 +48,7 @@ const touch = async (key: string, bytes?: number) => {
 };
 
 const inflight = new Map<string, Promise<PreviewRecord>>();
+
 /** text snippet for a text file, or the object count of a .bin through its .bin.json sibling */
 function load(url: string, date: string, bin: boolean): Promise<PreviewRecord> {
   const key = `pv:${url}`;

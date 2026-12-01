@@ -12,6 +12,7 @@ export function listen(listener: (message: FromWorker) => void): () => void {
     listeners.delete(listener);
   };
 }
+
 /** a message to the worker (dropped before connect() started it) */
 export const send = (message: ToWorker) => worker?.postMessage(message);
 /** the worker's last status, if it was about this patch (so the palette opens knowing it) */

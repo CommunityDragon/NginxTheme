@@ -2,6 +2,7 @@
 const CDN = "https://cdn.communitydragon.org/";
 
 const capital = (word: string) => word[0].toUpperCase() + word.slice(1);
+
 const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
   [/v1\/champion-icons\/(\d+)\.png$/, (match) => `champion/${match[1]}/square`],
   [/v1\/champions\/(\d+)\.json$/, (match) => `champion/${match[1]}/data`],

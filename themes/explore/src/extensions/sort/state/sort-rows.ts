@@ -8,6 +8,7 @@ import type { ExactValues } from "./exact";
 type VirtualBody = HTMLElement & {
   cd?: VirtualRows;
 };
+
 /** the rows vlist took over, one array per field */
 interface VirtualRows {
   href: string[];
@@ -15,6 +16,7 @@ interface VirtualRows {
   size: string[];
   date: string[];
 }
+
 /** one row as the sort compares it */
 interface SortEntry {
   /** index in the current order */
@@ -26,11 +28,13 @@ interface SortEntry {
   /** modified, ms since 1970 */
   modified: number;
 }
+
 /** a sort: the column (an index in COLUMN_KEYS) and its direction */
 export interface SortOrder {
   column: number;
   descending: boolean;
 }
+
 /** nginx's ?C= per column: name, size, date */
 export const COLUMN_KEYS = ["N", "S", "M"];
 

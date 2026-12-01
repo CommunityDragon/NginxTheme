@@ -46,6 +46,7 @@ const waitingFor = (name: string) =>
         !coreHost().CD.disabledExtensions[id],
     )
     .map(([id]) => id);
+
 /** ctx.hooks.emit: runs the hook's handlers, then those of the extensions it activates */
 export function emit(name: string, detail?: unknown) {
   log("hook", name, detail);
@@ -71,6 +72,7 @@ function runOwnHandlers(name: string, id: string, detail: unknown) {
     }
   }
 }
+
 /** ctx.hooks.ask: activates the extensions the hook activates, then collects every provider's
  *  answer */
 export async function ask(name: string, ...args: unknown[]) {
@@ -82,6 +84,7 @@ export async function ask(name: string, ...args: unknown[]) {
 }
 
 let wired = false;
+
 /** turns core's own events into hooks (runtime.ts lists them); once */
 export function startBridges() {
   if (wired) return;
