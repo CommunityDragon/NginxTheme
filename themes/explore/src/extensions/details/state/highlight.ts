@@ -1,72 +1,133 @@
 // A preview's text as markup: possibly truncated JSON highlighted, or plain text escaped.
 
-const escapeHtml = (raw: string) =>
-  raw.replace(/[&<>]/g, (char) => (char === "&" ? "&amp;" : char === "<" ? "&lt;" : "&gt;"));
+const HTML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
+const escapeHtml = (raw: string) => raw.replace(/[&<>]/g, (char) => HTML_ESCAPES[char]);
+
+/** where a word (a number, true/false/null, or anything unquoted) ends */
+const WORD_END = /[\s,\]}:]/;
+const LITERAL = /^(true|false|null)$/;
+const NUMBER_START = /^-?\d/;
+
+/** the highlighter's place in the source, and the markup so far */
+interface Cursor {
+  src: string;
+  /** the next character's index */
+  at: number;
+  out: string;
+  indent: number;
+  lines: number;
+}
 
 /**
  * Pretty-prints and highlights possibly truncated JSON, one character at a time (no JSON.parse,
- * so a cut-off file still shows), stopping after `max` lines. Classes: k key, s string, n number,
- * b true/false/null.
+ * so a cut-off file still shows), stopping after `max` lines. Classes: json-key, json-string,
+ * json-number, json-literal (true/false/null).
  */
 export function json(src: string, max = 60): string {
-  let out = "";
-  let indent = 0;
-  let lines = 0;
-  let i = 0;
-  const length = src.length;
-  const isSpace = (char: string) => char === " " || char === "\n" || char === "\r" || char === "\t";
-  const newLine = () => {
-    out += `\n${"  ".repeat(indent)}`;
-    lines++;
-  };
-  while (i < length && lines < max) {
-    const char = src[i];
-    if (char === '"') {
-      let j = i + 1;
-      while (j < length && src[j] !== '"') j += src[j] === "\\" ? 2 : 1;
-      const quoted = src.slice(i, j + 1);
-      i = j + 1;
-      let k = i;
-      while (k < length && isSpace(src[k])) k++;
-      out += `<span class=${src[k] === ":" ? "json-key" : "json-string"}>${escapeHtml(quoted)}</span>`;
-    } else if (char === "{" || char === "[") {
-      let k = i + 1;
-      while (k < length && isSpace(src[k])) k++;
-      if (src[k] === (char === "{" ? "}" : "]")) {
-        out += char + src[k];
-        i = k + 1;
-      } else {
-        out += char;
-        indent++;
-        i++;
-        newLine();
-      }
-    } else if (char === "}" || char === "]") {
-      indent = Math.max(0, indent - 1);
-      newLine();
-      out += char;
-      i++;
-    } else if (char === ",") {
-      out += ",";
-      i++;
-      newLine();
-    } else if (char === ":") {
-      out += ": ";
-      i++;
-    } else if (isSpace(char)) i++;
-    else {
-      let j = i;
-      while (j < length && !/[\s,\]}:]/.test(src[j])) j++;
-      const word = src.slice(i, j || i + 1);
-      i = Math.max(j, i + 1);
-      out += /^(true|false|null)$/.test(word)
-        ? `<span class=json-literal>${word}</span>`
-        : /^-?\d/.test(word)
-          ? `<span class=json-number>${escapeHtml(word)}</span>`
-          : escapeHtml(word);
-    }
+  const cursor: Cursor = { src, at: 0, out: "", indent: 0, lines: 0 };
+  while (cursor.at < src.length && cursor.lines < max) {
+    takeToken(cursor);
   }
-  return out;
+  return cursor.out;
+}
+
+/** the token at the cursor, as markup */
+function takeToken(cursor: Cursor) {
+  const char = cursor.src[cursor.at];
+  if (char === '"') {
+    takeString(cursor);
+  } else if (char === "{" || char === "[") {
+    openBracket(cursor, char);
+  } else if (char === "}" || char === "]") {
+    closeBracket(cursor, char);
+  } else if (char === ",") {
+    cursor.out += ",";
+    cursor.at += 1;
+    newLine(cursor);
+  } else if (char === ":") {
+    cursor.out += ": ";
+    cursor.at += 1;
+  } else if (isSpace(char)) {
+    cursor.at += 1;
+  } else {
+    takeWord(cursor);
+  }
+}
+
+/** a quoted string (to its closing quote, or the end): a key when a colon follows it */
+function takeString(cursor: Cursor) {
+  const { src, at: start } = cursor;
+  let end = start + 1;
+  while (end < src.length && src[end] !== '"') {
+    end += src[end] === "\\" ? 2 : 1;
+  }
+  const quoted = src.slice(start, end + 1);
+  cursor.at = end + 1;
+  const className = src[skipSpaces(src, cursor.at)] === ":" ? "json-key" : "json-string";
+  cursor.out += `<span class=${className}>${escapeHtml(quoted)}</span>`;
+}
+
+/** an empty object or array stays on one line; any other opens an indented line */
+function openBracket(cursor: Cursor, char: string) {
+  const next = skipSpaces(cursor.src, cursor.at + 1);
+  const closing = char === "{" ? "}" : "]";
+  if (cursor.src[next] === closing) {
+    cursor.out += char + closing;
+    cursor.at = next + 1;
+  } else {
+    cursor.out += char;
+    cursor.indent += 1;
+    cursor.at += 1;
+    newLine(cursor);
+  }
+}
+
+/** a closing bracket goes on a line of its own, one level out */
+function closeBracket(cursor: Cursor, char: string) {
+  cursor.indent = Math.max(0, cursor.indent - 1);
+  newLine(cursor);
+  cursor.out += char;
+  cursor.at += 1;
+}
+
+/** a number, true/false/null, or whatever else runs up to the next delimiter */
+function takeWord(cursor: Cursor) {
+  const { src, at: start } = cursor;
+  let end = start;
+  while (end < src.length && !WORD_END.test(src[end])) {
+    end += 1;
+  }
+  const word = src.slice(start, end || start + 1);
+  cursor.at = Math.max(end, start + 1);
+  cursor.out += wordMarkup(word);
+}
+
+function wordMarkup(word: string) {
+  if (LITERAL.test(word)) {
+    return `<span class=json-literal>${word}</span>`;
+  }
+  if (NUMBER_START.test(word)) {
+    return `<span class=json-number>${escapeHtml(word)}</span>`;
+  }
+  return escapeHtml(word);
+}
+
+function newLine(cursor: Cursor) {
+  cursor.out += `\n${"  ".repeat(cursor.indent)}`;
+  cursor.lines += 1;
+}
+
+/** the index of the first character at or after `from` that is no space */
+function skipSpaces(src: string, from: number) {
+  let index = from;
+  while (index < src.length && isSpace(src[index])) {
+    index += 1;
+  }
+  return index;
+}
+
+function isSpace(char: string) {
+  return char === " " || char === "\n" || char === "\r" || char === "\t";
 }
 
 /** first `max` lines of plain text, escaped */

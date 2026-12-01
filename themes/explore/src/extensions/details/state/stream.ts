@@ -24,7 +24,7 @@ export async function read(
       const totalBytes = /\/(\d+)$/.exec(response.headers.get("content-range") || "")?.[1];
       return {
         text,
-        full: response.status !== 206 || (!!totalBytes && +totalBytes <= maxBytes),
+        full: response.status !== 206 || (totalBytes !== undefined && +totalBytes <= maxBytes),
       };
     }
     bytesRead += value.length;

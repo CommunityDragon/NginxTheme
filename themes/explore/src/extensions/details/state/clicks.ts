@@ -9,6 +9,10 @@ import { showPanel, togglePin } from "./storage";
 
 const doc = document;
 
+const PANEL_BUTTONS =
+  "#details [data-cp],#details [data-pin],#details [data-x],#details [data-tab],.panelbtn";
+const FILE_LINKS = "#list tbody a[href],#grid a[href]";
+
 /** what the clicks work on */
 export interface ClickOptions {
   CD: CDGlobal;
@@ -29,59 +33,69 @@ export interface ClickOptions {
 
 /** listens to the page's clicks: the panel's buttons, and the files in the list and grid (folders,
  *  modified and middle clicks keep normal link behaviour) */
-export function listenClicks({
-  CD,
-  toast,
-  rows,
-  selected,
-  select,
-  pickTab,
-  redraw,
-  close,
-}: ClickOptions) {
-  const html = doc.documentElement;
+export function listenClicks(options: ClickOptions) {
   doc.addEventListener("click", (e) => {
     const target = e.target as Element;
-    // panel buttons
-    const button = target.closest?.(
-      "#details [data-cp],#details [data-pin],#details [data-x],#details [data-tab],.panelbtn",
-    );
+    const button = target.closest?.(PANEL_BUTTONS);
     if (button) {
-      const data = (button as HTMLElement).dataset;
-      if (data.cp)
-        navigator.clipboard?.writeText(data.cp).then(
-          () => toast(t("list.copied")),
-          () => {},
-        );
-      else if (data.pin) {
-        const pinned = togglePin(CD, data.pin);
-        redraw();
-        sendEvent(PINS_EVENT);
-        toast(t(pinned ? "pins.on" : "pins.off"));
-      } else if (data.tab) pickTab(data.tab);
-      else if ("x" in data) {
-        if (selected()) close();
-        else showPanel(CD, false);
-      } else showPanel(CD, !html.classList.contains("dp"));
-      return;
+      pressButton((button as HTMLElement).dataset, options);
+    } else {
+      clickFile(e, target, options);
     }
-    // file links in the list and grid
-    const mouse = e as MouseEvent;
-    if (
-      e.defaultPrevented ||
-      mouse.button ||
-      mouse.metaKey ||
-      mouse.ctrlKey ||
-      mouse.shiftKey ||
-      mouse.altKey
-    )
-      return;
-    const anchor = target.closest?.("#list tbody a[href],#grid a[href]");
-    const href = anchor?.getAttribute("href");
-    // folders (also "x/?C=M&O=A" on a sorted listing) navigate
-    const row = href ? rows.find((candidate) => candidate.href === href) : undefined;
-    if (!row || row.dir) return;
-    e.preventDefault();
-    select(selected() === row ? null : row);
   });
+}
+
+/** a panel button: copy, pin, a tab, close, or else the panel's toggle (.panelbtn) */
+function pressButton(data: DOMStringMap, options: ClickOptions) {
+  const { CD, selected, close } = options;
+  if (data.cp) {
+    copy(data.cp, options.toast);
+  } else if (data.pin) {
+    pin(data.pin, options);
+  } else if (data.tab) {
+    options.pickTab(data.tab);
+  } else if ("x" in data) {
+    if (selected()) {
+      close();
+    } else {
+      showPanel(CD, false);
+    }
+  } else {
+    showPanel(CD, !doc.documentElement.classList.contains("dp"));
+  }
+}
+
+function copy(text: string, toast: Ctx["toast"]) {
+  navigator.clipboard?.writeText(text).then(
+    () => toast(t("list.copied")),
+    () => {},
+  );
+}
+
+/** pins or unpins a path; the panel's pin button is drawn again in place */
+function pin(path: string, { CD, toast, redraw }: ClickOptions) {
+  const pinned = togglePin(CD, path);
+  redraw();
+  sendEvent(PINS_EVENT);
+  toast(t(pinned ? "pins.on" : "pins.off"));
+}
+
+/** a plain left click on a file selects it, or clears it when it was the selected one */
+function clickFile(e: MouseEvent, target: Element, { rows, selected, select }: ClickOptions) {
+  if (e.defaultPrevented || !isPlainLeftClick(e)) {
+    return;
+  }
+  const href = target.closest?.(FILE_LINKS)?.getAttribute("href");
+  // folders (also "x/?C=M&O=A" on a sorted listing) navigate
+  const row = href ? rows.find((candidate) => candidate.href === href) : undefined;
+  if (!row || row.dir) {
+    return;
+  }
+  e.preventDefault();
+  select(selected() === row ? null : row);
+}
+
+function isPlainLeftClick(mouse: MouseEvent) {
+  const isModified = mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.altKey;
+  return mouse.button === 0 && !isModified;
 }

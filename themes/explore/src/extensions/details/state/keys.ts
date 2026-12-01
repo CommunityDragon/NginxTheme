@@ -15,47 +15,103 @@ export interface KeyOptions {
 
 /** arrow keys move the selection (by a row of cards in the grid), Enter opens the raw file, Esc
  *  closes it or leaves a field */
-export function listenKeys({ selected, select, close, open }: KeyOptions) {
-  const doc = document;
-  doc.addEventListener("keydown", (e) => {
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
-    const target = e.target as Element;
-    const typing = target.closest?.("input,textarea,select,[contenteditable]");
-    if (doc.querySelector("dialog[open]") || doc.getElementById("searchRoot")?.childElementCount)
-      return;
-    const current = selected();
-    if (e.key === "Escape") {
-      if (typing) (typing as HTMLElement).blur();
-      else if (current) close();
-      return;
-    }
-    if (!current || typing) return;
-    if (e.key === "Enter") {
-      if (target.closest("a,button")) return;
-      open(current);
-      return;
-    }
-    const isGrid = doc.documentElement.classList.contains("is-grid-view");
-    const columns = (isGrid && Number(doc.getElementById("grid")?.dataset.cols)) || 1;
-    const step =
-      e.key === "ArrowDown"
-        ? columns
-        : e.key === "ArrowUp"
-          ? -columns
-          : e.key === "ArrowRight"
-            ? 1
-            : e.key === "ArrowLeft"
-              ? -1
-              : 0;
-    if (!step) return;
-    e.preventDefault();
-    const rows = shownRows();
-    const i = rows.indexOf(current);
-    // skip folders: walk in the step's direction until a file
-    for (let j = i + step; j >= 0 && j < rows.length; j += Math.sign(step))
-      if (!rows[j].dir && (Math.abs(step) === 1 || (j - i) % columns === 0 || j === i + step)) {
-        select(rows[j]);
-        return;
-      }
+export function listenKeys(options: KeyOptions) {
+  document.addEventListener("keydown", (e) => {
+    onKey(e, options);
   });
+}
+
+function onKey(e: KeyboardEvent, { selected, select, close, open }: KeyOptions) {
+  if (isTakenElsewhere(e)) {
+    return;
+  }
+  const target = e.target as Element;
+  const typing = target.closest?.("input,textarea,select,[contenteditable]");
+  const current = selected();
+  if (e.key === "Escape") {
+    escapeKey(typing, current, close);
+    return;
+  }
+  if (!current || typing) {
+    return;
+  }
+  if (e.key === "Enter") {
+    // a focused link or button takes its own Enter
+    if (!target.closest("a,button")) {
+      open(current);
+    }
+    return;
+  }
+  moveSelection(e, current, select);
+}
+
+/** a modified key, one a handler before took, or one for an open dialog or the search */
+function isTakenElsewhere(e: KeyboardEvent) {
+  const isModified = e.metaKey || e.ctrlKey || e.altKey;
+  if (e.defaultPrevented || isModified) {
+    return true;
+  }
+  const doc = document;
+  return Boolean(
+    doc.querySelector("dialog[open]") || doc.getElementById("searchRoot")?.childElementCount,
+  );
+}
+
+/** Esc leaves a field, or else closes the selection */
+function escapeKey(typing: Element | null | undefined, current: Row | null, close: () => void) {
+  if (typing) {
+    (typing as HTMLElement).blur();
+  } else if (current) {
+    close();
+  }
+}
+
+/** an arrow selects the next file that way: in the grid, Up and Down go by a row of cards */
+function moveSelection(e: KeyboardEvent, current: Row, select: (row: Row) => void) {
+  const columns = gridColumns();
+  const step = arrowStep(e.key, columns);
+  if (!step) {
+    return;
+  }
+  e.preventDefault();
+  const rows = shownRows();
+  const next = nextFile(rows, rows.indexOf(current), step, columns);
+  if (next) {
+    select(next);
+  }
+}
+
+/** the grid's cards per row; 1 in the list */
+function gridColumns() {
+  const isGrid = document.documentElement.classList.contains("is-grid-view");
+  return (isGrid && Number(document.getElementById("grid")?.dataset.cols)) || 1;
+}
+
+/** how far an arrow moves in the shown rows; 0 for any other key */
+function arrowStep(key: string, columns: number) {
+  switch (key) {
+    case "ArrowDown":
+      return columns;
+    case "ArrowUp":
+      return -columns;
+    case "ArrowRight":
+      return 1;
+    case "ArrowLeft":
+      return -1;
+    default:
+      return 0;
+  }
+}
+
+/** the first file from `from` by `step`, skipping folders: walks the step's way until a file in
+ *  the same column, or on the very next spot */
+function nextFile(rows: Row[], from: number, step: number, columns: number) {
+  const isSideStep = Math.abs(step) === 1;
+  for (let j = from + step; j >= 0 && j < rows.length; j += Math.sign(step)) {
+    const isInColumn = isSideStep || (j - from) % columns === 0 || j === from + step;
+    if (!rows[j].dir && isInColumn) {
+      return rows[j];
+    }
+  }
+  return undefined;
 }
