@@ -9,10 +9,13 @@ import { rowNames, tableBody } from "./read-rows.ts";
 import type { Key, Row, SortColumn, SortOrder } from "./types.ts";
 
 /**
- * Each row's sort key. The first arrangeRows call makes it, and sort-rows.ts reads it afterwards to
- * tell which rows are folders. Set by arrangeRows.
+ * Each row's sort key. The first arrangeRows call makes it, and isSortedAsFolder() reads it
+ * afterwards to tell which rows are folders. Set by arrangeRows.
  */
-export let sortKeys: Map<Row, Key>;
+let sortKeys: Map<Row, Key>;
+
+/** Whether `row` is a folder, by its sort key (the first key is the folder flag). */
+export const isSortedAsFolder = (row: Row) => sortKeys.get(row)![0] === 1;
 
 /** Three-way comparison for a sort: negative, zero or positive. Works for strings and numbers. */
 const compareValues = (left: string | number, right: string | number) => {

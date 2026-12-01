@@ -4,7 +4,7 @@
 // order. Called by initListing (page/listing/listing.ts) last.
 import { pathSegments } from "../../../shared/page.ts";
 import { listingState } from "./listing-state.ts";
-import { arrangeRows, sortKeys } from "./nginx-order.ts";
+import { arrangeRows, isSortedAsFolder } from "./nginx-order.ts";
 import { parentRow } from "./read-rows.ts";
 import { markRowsAfterLayout } from "./rows-near-screen.ts";
 import { updateHeaders } from "./sort-headers.ts";
@@ -33,8 +33,7 @@ const sortBy = (column: SortColumn, order: SortOrder) => {
   if (parentRow) parentRow.cells[0].firstChild.setAttribute("href", `../${sortQuery}`);
   for (const row of listingState.rows) {
     const link = row.cells[0].firstChild;
-    // the first key is the folder flag
-    if (sortKeys.get(row)![0])
+    if (isSortedAsFolder(row))
       link.setAttribute("href", link.getAttribute("href")!.replace(/\?.*$/, "") + sortQuery);
   }
 };
