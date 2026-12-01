@@ -16,217 +16,323 @@ import type { Route } from "./route";
 import { breadcrumbs } from "./seo-breadcrumbs";
 import { ORIGIN, SITE_NAME, TOOL_VIEWS, VIEW_DESCRIPTIONS, VIEW_TITLES } from "./seo-tables";
 
+/** what a folder's title, description and canonical URL are made from */
+interface Page {
+  CD: CDGlobal;
+  /** the game's English name, "" outside a game */
+  gameName: string;
+  /** inside a game: "latest", "pbe" or a patch number; "" at the game's root */
+  channel: string;
+  /** the channel as the menus label it: PBE in capitals, patch numbers as is */
+  channelLabel: string;
+  /** the folder's path with a trailing slash, "" at the root */
+  folder: string;
+  view: string;
+  /** the file the BIN viewer shows */
+  bin: string | null;
+}
+
+/** the browser chrome's color for each in-page theme */
+const THEME_COLOR = { dark: "#000", light: "#f3f3f3" };
+
 /** sets this page's title, description, canonical URL, robots and breadcrumbs (and keeps
  *  theme-color in step with the theme) */
 export function seo(CD: CDGlobal, route: Route) {
-  const doc = document;
-  const html = doc.documentElement;
-  const head = doc.head;
-  const setMeta = (name: string, content: string) => {
-    let tag = head.querySelector<HTMLMetaElement>(`meta[name=${name}]`);
-    if (!tag) {
-      tag = head.appendChild(doc.createElement("meta"));
-      tag.name = name;
-    }
-    tag.content = content;
-  };
-
-  // browser chrome follows the in-page theme, which can differ from the system one
-  const syncThemeColor = () => {
-    const color = html.classList.contains("dark") ? "#000" : "#f3f3f3";
-    for (const tag of head.querySelectorAll<HTMLMetaElement>("meta[name=theme-color]"))
-      tag.content = color;
-  };
-  syncThemeColor();
-  new MutationObserver(syncThemeColor).observe(html, { attributeFilter: ["class"] });
+  followThemeColor();
 
   const pageType = CD.pageType;
-  const isEnglish = CD.lang === "en";
-  /** a whole-sentence template with its placeholders filled */
-  const phrase = (key: string, english: string, values: Record<string, string>) =>
-    CD.format(CD.t(key, english), values);
-  const pluralRules = new Intl.PluralRules(CD.lang);
-  /** CD.tn with more placeholders than {n}; English writes the count as is (see the top) */
-  const phrasePlural = (
-    key: string,
-    count: number,
-    one: string,
-    other: string,
-    values: Record<string, string>,
-  ) => {
-    const dictionary = CD.dictionary || {};
-    return CD.format(
-      dictionary[`${key}.${pluralRules.select(count)}`] ||
-        dictionary[`${key}.other`] ||
-        (count === 1 ? one : other),
-      {
-        ...values,
-        n: isEnglish ? count : count.toLocaleString(CD.lang),
-      },
-    );
-  };
-  /** run now, and again once the lazy dictionary (seo.*) is merged */
-  const nowAndOnMerge = (apply: () => void) => {
-    apply();
-    loadLazyDictionary(CD)?.then(apply);
-  };
-  // tab title "a - b - CommunityDragon" from parts in the UI language (home puts the site name
-  // first)
-  const setTitle = (parts: () => string[]) =>
-    nowAndOnMerge(() => {
-      const titleParts = parts();
-      doc.title = (titleParts[0] === SITE_NAME ? titleParts : [...titleParts, SITE_NAME])
-        .filter(Boolean)
-        .join(" - ");
-    });
-  const setDescription = (getText: () => string) =>
-    nowAndOnMerge(() => setMeta("description", getText()));
-
   if (pageType === "home" || pageType === "nf") {
-    if (!isEnglish) {
-      setTitle(() =>
-        pageType === "nf"
-          ? [CD.status === 404 ? CD.t("seo.nf", "Not found") : CD.t("seo.err", "Server error")]
-          : [SITE_NAME, CD.t("seo.home", "League of Legends, TFT, VALORANT, 2XKO and LoR files")],
-      );
-      // the static head's description (pages/_layout.html), for both pages
-      setDescription(() =>
-        CD.t(
-          "seo.dHome",
-          "Every file from every patch of League of Legends, Teamfight Tactics, VALORANT, 2XKO and Legends of Runeterra, unpacked from the game clients, converted to open formats and linkable.",
-        ),
-      );
+    if (CD.lang !== "en") {
+      titleStaticPage(CD, pageType);
     }
     return;
   }
 
-  const segments = CD.segments;
-  const gameName = GAME_NAMES[CD.gameRoot] || CD.gameRoot.toUpperCase();
-  const translatedGame = () => (CD.gameRoot ? CD.t(`games.${CD.gameRoot}`, gameName) : "");
-  const channel = route.patch ? segments[1] : "";
-  // the channel as the menus label it: PBE in capitals, patch numbers as is
-  const channelLabel = channel === "pbe" ? "PBE" : channel;
-  // the game and its channel, for descriptions: "League of Legends (patch 14.10)"
-  const gameAndChannel = () => {
-    const values = { g: translatedGame(), v: channel };
-    return channel === "pbe"
-      ? phrase("seo.inPbe", "{g} (PBE)", values)
-      : channel === "latest"
-        ? phrase("seo.inLatest", "{g} (latest)", values)
-        : channel
-          ? phrase("seo.inPatch", "{g} (patch {v})", values)
-          : values.g;
-  };
-  const folder = route.patch ? route.prefix : segments.length ? `${segments.join("/")}/` : "";
-  const view = route.view;
-  const bin = view === "bin" ? new URLSearchParams(location.search).get("bin") : "";
-  const viewTitle = VIEW_TITLES[view];
-  // Titles name the page, not the path: "ahri - League of Legends - CommunityDragon". The
-  // folder path is in the description and the breadcrumbs. latest is the default channel, so
-  // only PBE and past patches are marked: "ahri (PBE)", "ahri (14.10)".
-  if (viewTitle) {
-    setTitle(() => [
-      bin?.split("/").pop() || "",
-      CD.t(viewTitle[0], viewTitle[1]),
-      TOOL_VIEWS.has(view) ? "" : translatedGame(),
-    ]);
-    // a file in the BIN viewer: its name and game, then seo.v.bin's sentence (one key)
-    setDescription(() =>
-      bin
-        ? phrase(
-            "seo.dBin",
-            "{file} in {game}. Read League's .bin property files in the browser and jump to the assets they use.",
-            { file: bin, game: gameAndChannel() },
-          )
-        : CD.t(`seo.v.${view}`, VIEW_DESCRIPTIONS[`seo.v.${view}`]),
-    );
+  const page = readPage(CD, route);
+  if (VIEW_TITLES[page.view]) {
+    titleView(page);
   } else if (pageType === "game") {
-    // the channel as the menus label it: latest is "Live", PBE and patch numbers as is. A
-    // language without seo.gameLive (before the lazy merge, or not translated yet) keeps the
-    // menus' translated games.live as a title part of its own, never the English template
-    setTitle(() =>
-      channel === "latest"
-        ? CD.dictionary && !CD.dictionary["seo.gameLive"]
-          ? [translatedGame(), CD.t("games.live", "Live")]
-          : [phrase("seo.gameLive", "{g} Live", { g: translatedGame() })]
-        : [
-            channel
-              ? phrase("seo.gameCh", "{g} {ch}", { g: translatedGame(), ch: channelLabel })
-              : translatedGame(),
-          ],
-    );
-    setDescription(() =>
-      channel
-        ? phrase(
-            "seo.dGame",
-            "Every file in {game}, unpacked from the game client, converted to open formats and linkable.",
-            { game: gameAndChannel() },
-          )
-        : phrase(
-            "seo.dRoot",
-            "Every {g} file from every patch, unpacked from the game client, converted to open formats and linkable. Browse latest, PBE or any past patch.",
-            { g: translatedGame() },
-          ),
-    );
+    titleGame(page);
   } else {
-    const lastFolder = folder.split("/").filter(Boolean).pop() || "";
-    setTitle(() => [
-      channel && channel !== "latest"
-        ? phrase("seo.dirCh", "{dir} ({ch})", { dir: lastFolder, ch: channelLabel })
-        : lastFolder,
-      translatedGame(),
-    ]);
-    // inside a game: "game/ in League of Legends (latest): 659 files and folders, …"
-    setDescription(() => {
-      const count = CD.rowCount;
-      const values = { dir: folder, game: gameAndChannel() };
-      return gameName
-        ? count > 0
-          ? phrasePlural(
-              "seo.dDir",
-              count,
-              "{dir} in {game}: {n} file or folder, unpacked from the game client, converted to open formats and linkable.",
-              "{dir} in {game}: {n} files and folders, unpacked from the game client, converted to open formats and linkable.",
-              values,
-            )
-          : phrase(
-              "seo.dDir0",
-              "{dir} in {game}: unpacked from the game client, converted to open formats and linkable.",
-              values,
-            )
-        : count > 0
-          ? phrasePlural(
-              "seo.dPath",
-              count,
-              "{dir}: {n} file or folder, unpacked from the game client, converted to open formats and linkable.",
-              "{dir}: {n} files and folders, unpacked from the game client, converted to open formats and linkable.",
-              values,
-            )
-          : phrase(
-              "seo.dPath0",
-              "{dir}: unpacked from the game client, converted to open formats and linkable.",
-              values,
-            );
+    titleFolder(page);
+  }
+  setCanonical(page);
+  // inside numbered patches every folder repeats latest's tree: crawl them, index latest/pbe
+  if (/^\d/.test(page.channel) && page.folder) {
+    setMeta("robots", "noindex,follow");
+  }
+  breadcrumbs(document.head, CD.segments, page.gameName);
+}
+
+// browser chrome follows the in-page theme, which can differ from the system one
+function followThemeColor() {
+  const html = document.documentElement;
+  const syncThemeColor = () => {
+    const color = html.classList.contains("dark") ? THEME_COLOR.dark : THEME_COLOR.light;
+    for (const tag of document.head.querySelectorAll<HTMLMetaElement>("meta[name=theme-color]")) {
+      tag.content = color;
+    }
+  };
+  syncThemeColor();
+  new MutationObserver(syncThemeColor).observe(html, { attributeFilter: ["class"] });
+}
+
+/** home and the status pages, in a language other than their static head's English */
+function titleStaticPage(CD: CDGlobal, pageType: "home" | "nf") {
+  setTitle(CD, () => {
+    if (pageType === "home") {
+      return [SITE_NAME, CD.t("seo.home", "League of Legends, TFT, VALORANT, 2XKO and LoR files")];
+    }
+    return [CD.status === 404 ? CD.t("seo.nf", "Not found") : CD.t("seo.err", "Server error")];
+  });
+  // the static head's description (pages/_layout.html), for both pages
+  setDescription(CD, () =>
+    CD.t(
+      "seo.dHome",
+      "Every file from every patch of League of Legends, Teamfight Tactics, VALORANT, 2XKO and Legends of Runeterra, unpacked from the game clients, converted to open formats and linkable.",
+    ),
+  );
+}
+
+function readPage(CD: CDGlobal, route: Route): Page {
+  const segments = CD.segments;
+  const channel = route.patch ? segments[1] : "";
+  const view = route.view;
+  let folder = "";
+  if (route.patch) {
+    folder = route.prefix;
+  } else if (segments.length > 0) {
+    folder = `${segments.join("/")}/`;
+  }
+  return {
+    CD,
+    gameName: GAME_NAMES[CD.gameRoot] || CD.gameRoot.toUpperCase(),
+    channel,
+    channelLabel: channel === "pbe" ? "PBE" : channel,
+    folder,
+    view,
+    bin: view === "bin" ? new URLSearchParams(location.search).get("bin") : "",
+  };
+}
+
+// Titles name the page, not the path: "ahri - League of Legends - CommunityDragon". The folder
+// path is in the description and the breadcrumbs. latest is the default channel, so only PBE and
+// past patches are marked: "ahri (PBE)", "ahri (14.10)".
+
+/** a view (?view=, ?bin= or a path view): the file, the view's name and the game */
+function titleView(page: Page) {
+  const { CD, view, bin } = page;
+  const [titleKey, englishTitle] = VIEW_TITLES[view];
+  setTitle(CD, () => [
+    bin?.split("/").pop() || "",
+    CD.t(titleKey, englishTitle),
+    TOOL_VIEWS.has(view) ? "" : translatedGame(page),
+  ]);
+  setDescription(CD, () => {
+    // a file in the BIN viewer: its name and game, then seo.v.bin's sentence (one key)
+    if (bin) {
+      return phrase(
+        CD,
+        "seo.dBin",
+        "{file} in {game}. Read League's .bin property files in the browser and jump to the assets they use.",
+        { file: bin, game: gameAndChannel(page) },
+      );
+    }
+    return CD.t(`seo.v.${view}`, VIEW_DESCRIPTIONS[`seo.v.${view}`]);
+  });
+}
+
+/** a game's root or one of its channels */
+function titleGame(page: Page) {
+  const { CD, channel } = page;
+  setTitle(CD, () => gameTitle(page));
+  setDescription(CD, () => {
+    if (channel) {
+      return phrase(
+        CD,
+        "seo.dGame",
+        "Every file in {game}, unpacked from the game client, converted to open formats and linkable.",
+        { game: gameAndChannel(page) },
+      );
+    }
+    return phrase(
+      CD,
+      "seo.dRoot",
+      "Every {g} file from every patch, unpacked from the game client, converted to open formats and linkable. Browse latest, PBE or any past patch.",
+      { g: translatedGame(page) },
+    );
+  });
+}
+
+/** The channel as the menus label it: latest is "Live", PBE and patch numbers as is. A language
+ *  without seo.gameLive (before the lazy merge, or not translated yet) keeps the menus' translated
+ *  games.live as a title part of its own, never the English template. */
+function gameTitle(page: Page): string[] {
+  const { CD, channel } = page;
+  const game = translatedGame(page);
+  if (channel === "latest") {
+    if (CD.dictionary && !CD.dictionary["seo.gameLive"]) {
+      return [game, CD.t("games.live", "Live")];
+    }
+    return [phrase(CD, "seo.gameLive", "{g} Live", { g: game })];
+  }
+  if (channel) {
+    return [phrase(CD, "seo.gameCh", "{g} {ch}", { g: game, ch: page.channelLabel })];
+  }
+  return [game];
+}
+
+/** a folder: its name, marked with the channel unless latest, and the game */
+function titleFolder(page: Page) {
+  const { CD, channel } = page;
+  const lastFolder = page.folder.split("/").filter(Boolean).pop() || "";
+  setTitle(CD, () => {
+    if (channel && channel !== "latest") {
+      return [
+        phrase(CD, "seo.dirCh", "{dir} ({ch})", { dir: lastFolder, ch: page.channelLabel }),
+        translatedGame(page),
+      ];
+    }
+    return [lastFolder, translatedGame(page)];
+  });
+  setDescription(CD, () => folderDescription(page));
+}
+
+/** inside a game: "game/ in League of Legends (latest): 659 files and folders, …"; outside one
+ *  the same without the game */
+function folderDescription(page: Page): string {
+  const { CD } = page;
+  const count = CD.rowCount;
+  const values = { dir: page.folder, game: gameAndChannel(page) };
+  if (page.gameName) {
+    if (count > 0) {
+      return phrasePlural(CD, {
+        key: "seo.dDir",
+        count,
+        one: "{dir} in {game}: {n} file or folder, unpacked from the game client, converted to open formats and linkable.",
+        other:
+          "{dir} in {game}: {n} files and folders, unpacked from the game client, converted to open formats and linkable.",
+        values,
+      });
+    }
+    return phrase(
+      CD,
+      "seo.dDir0",
+      "{dir} in {game}: unpacked from the game client, converted to open formats and linkable.",
+      values,
+    );
+  }
+  if (count > 0) {
+    return phrasePlural(CD, {
+      key: "seo.dPath",
+      count,
+      one: "{dir}: {n} file or folder, unpacked from the game client, converted to open formats and linkable.",
+      other:
+        "{dir}: {n} files and folders, unpacked from the game client, converted to open formats and linkable.",
+      values,
     });
   }
+  return phrase(
+    CD,
+    "seo.dPath0",
+    "{dir}: unpacked from the game client, converted to open formats and linkable.",
+    values,
+  );
+}
 
-  // one URL per page: sort links (?C=N&O=A), ?view=grid|list and the #f= file selection are
-  // display state, not pages
+/** One URL per page: sort links (?C=N&O=A), ?view=grid|list and the #f= file selection are
+ *  display state, not pages. */
+function setCanonical(page: Page) {
+  const { CD, bin } = page;
   const canonicalUrl = new URL(location.pathname, ORIGIN);
-  if (bin) canonicalUrl.searchParams.set("bin", bin);
-  // a path view (champions/, cdragon/tft/...) is the folder's own page: ?view= only when it is in
-  // the URL
-  else if (CD.view && new URLSearchParams(location.search).get("view") === CD.view)
+  if (bin) {
+    canonicalUrl.searchParams.set("bin", bin);
+  } else if (CD.view && new URLSearchParams(location.search).get("view") === CD.view) {
+    // a path view (champions/, cdragon/tft/...) is the folder's own page: ?view= only when it is
+    // in the URL
     canonicalUrl.searchParams.set("view", CD.view);
-  let canonical = head.querySelector<HTMLLinkElement>("link[rel=canonical]");
+  }
+  let canonical = document.head.querySelector<HTMLLinkElement>("link[rel=canonical]");
   if (!canonical) {
-    canonical = head.appendChild(doc.createElement("link"));
+    canonical = document.head.appendChild(document.createElement("link"));
     canonical.rel = "canonical";
   }
   canonical.href = canonicalUrl.href;
+}
 
-  // inside numbered patches every folder repeats latest's tree: crawl them, index latest/pbe
-  if (/^\d/.test(channel) && folder) setMeta("robots", "noindex,follow");
+/** the game in the UI language, "" outside a game */
+function translatedGame(page: Page): string {
+  const { CD } = page;
+  return CD.gameRoot ? CD.t(`games.${CD.gameRoot}`, page.gameName) : "";
+}
 
-  breadcrumbs(head, segments, gameName);
+/** the game and its channel, for descriptions: "League of Legends (patch 14.10)" */
+function gameAndChannel(page: Page): string {
+  const { CD, channel } = page;
+  const values = { g: translatedGame(page), v: channel };
+  if (channel === "pbe") {
+    return phrase(CD, "seo.inPbe", "{g} (PBE)", values);
+  }
+  if (channel === "latest") {
+    return phrase(CD, "seo.inLatest", "{g} (latest)", values);
+  }
+  if (channel) {
+    return phrase(CD, "seo.inPatch", "{g} (patch {v})", values);
+  }
+  return values.g;
+}
+
+/** tab title "a - b - CommunityDragon" from parts in the UI language (home puts the site name
+ *  first) */
+function setTitle(CD: CDGlobal, parts: () => string[]) {
+  nowAndOnMerge(CD, () => {
+    const titleParts = parts();
+    const withSiteName = titleParts[0] === SITE_NAME ? titleParts : [...titleParts, SITE_NAME];
+    document.title = withSiteName.filter(Boolean).join(" - ");
+  });
+}
+
+function setDescription(CD: CDGlobal, getText: () => string) {
+  nowAndOnMerge(CD, () => setMeta("description", getText()));
+}
+
+/** runs now, and again once the lazy dictionary (seo.*) is merged */
+function nowAndOnMerge(CD: CDGlobal, apply: () => void) {
+  apply();
+  loadLazyDictionary(CD)?.then(apply);
+}
+
+function setMeta(name: string, content: string) {
+  let tag = document.head.querySelector<HTMLMetaElement>(`meta[name=${name}]`);
+  if (!tag) {
+    tag = document.head.appendChild(document.createElement("meta"));
+    tag.name = name;
+  }
+  tag.content = content;
+}
+
+/** a whole-sentence template with its placeholders filled */
+function phrase(CD: CDGlobal, key: string, english: string, values: Record<string, string>) {
+  return CD.format(CD.t(key, english), values);
+}
+
+interface PluralPhrase {
+  key: string;
+  count: number;
+  /** the English for one and for any other count */
+  one: string;
+  other: string;
+  values: Record<string, string>;
+}
+
+/** CD.tn with more placeholders than {n}; English writes the count as is (see the top) */
+function phrasePlural(CD: CDGlobal, { key, count, one, other, values }: PluralPhrase) {
+  const dictionary = CD.dictionary || {};
+  const pluralRule = new Intl.PluralRules(CD.lang).select(count);
+  const template =
+    dictionary[`${key}.${pluralRule}`] || dictionary[`${key}.other`] || (count === 1 ? one : other);
+  return CD.format(template, {
+    ...values,
+    n: CD.lang === "en" ? count : count.toLocaleString(CD.lang),
+  });
 }
