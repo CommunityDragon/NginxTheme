@@ -43,7 +43,8 @@ export function useResults(
       }
       const question = sent.current;
       setResults((shown) => {
-        const next = nextShownResults(shown, message, question, chosenPath.current);
+        const placing = { sent: question, chosenPath: chosenPath.current };
+        const next = nextShownResults(shown, message, placing);
         session.results = next;
         return next;
       });

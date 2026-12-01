@@ -30,7 +30,7 @@ export const ScopeBar: FunctionComponent<ScopeBarProps> = ({ palette, patch }) =
               type="button"
               key="d"
               class="search-scope__folder"
-              aria-pressed={!!searchedFolder}
+              aria-pressed={searchedFolder !== ""}
               title={`/${patch}/${prefix}`}
               onClick={() => palette.pickScope("dir")}
             >

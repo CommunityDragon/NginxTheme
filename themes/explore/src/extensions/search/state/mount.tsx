@@ -198,6 +198,6 @@ export function mountSearch(
     return;
   }
   mounted.opener = opts.from ?? document.activeElement;
-  mounted.fromKeyboard = !!opts.fromKeyboard;
+  mounted.fromKeyboard = Boolean(opts.fromKeyboard);
   show();
 }
