@@ -17,9 +17,6 @@
       },
       "correctness": {
         "useParseIntRadix": "off"
-      },
-      "performance": {
-        "noBarrelFile": "error"
       }
     }
   },

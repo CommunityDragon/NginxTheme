@@ -27,6 +27,9 @@
     "rules": {
       "preset": "recommended",
       "style": {
+        "noNestedTernary": "error",
+        "useBlockStatements": "error",
+        "noParameterAssign": "error",
         "noRestrictedGlobals": {
           "level": "error",
           "options": {
@@ -47,6 +50,17 @@
               "focus": "declare a local",
               "blur": "declare a local"
             }
+          }
+        }
+      },
+      "performance": {
+        "noBarrelFile": "error"
+      },
+      "complexity": {
+        "noExcessiveCognitiveComplexity": {
+          "level": "warn",
+          "options": {
+            "maxAllowedComplexity": 25
           }
         }
       }
