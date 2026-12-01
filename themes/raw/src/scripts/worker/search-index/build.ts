@@ -129,7 +129,7 @@ export function builder() {
       const subtreeEnd = findSubtreeEnds(folders);
       const items = makeItems(folders.count + fileFolders.length);
       nameFolders(items, folders, names);
-      const fileStart = placeFiles(items, folders, fileFolders, fileNames);
+      const fileStart = placeFiles(items, folders, { fileFolders, fileNames });
 
       return {
         v: FORMAT,
@@ -172,6 +172,12 @@ interface SortedFolders {
 interface Items {
   itemParent: Uint32Array;
   itemName: Uint32Array;
+}
+
+/** The files as the scan listed them: per file, the old id of its folder and the id of its name. */
+interface ScannedFiles {
+  fileFolders: Uint32List;
+  fileNames: Uint32List;
 }
 
 /**
@@ -248,8 +254,7 @@ function nameFolders(
 function placeFiles(
   { itemParent, itemName }: Items,
   { count: folderCount, oldToSorted }: SortedFolders,
-  fileFolders: Uint32List,
-  fileNames: Uint32List,
+  { fileFolders, fileNames }: ScannedFiles,
 ) {
   const fileCount = fileFolders.length;
   const fileStart = new Uint32Array(folderCount + 1);

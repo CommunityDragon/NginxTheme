@@ -131,7 +131,7 @@ function updateOffset() {
 
   let offset = 0;
   if (gap > 0.5 && gap < 60) {
-    offset = followScroll(gap, toolbarExtent, scrollStep, stepFrames);
+    offset = followScroll({ gap, toolbarExtent, scrollStep, stepFrames });
   } else {
     onNoGap(unmeasurable, toolbarExtent);
   }
@@ -177,11 +177,22 @@ function readStaleGap() {
   } catch {}
 }
 
+/** What a look found while the gap shows (see updateOffset). */
+interface GapLook {
+  /** The gap between the layout and the visual viewport, px. */
+  gap: number;
+  /** How far Safari's toolbar is out (100lvh - innerHeight), px. */
+  toolbarExtent: number;
+  /** How far the page scrolled since the last look, and over how many frames. */
+  scrollStep: number;
+  stepFrames: number;
+}
+
 /**
  * The bug shows: measures G, and follows the scroll. Returns how far Safari draws fixed boxes too
  * high, with the lead (scrollLead()), between 0 and the gap.
  */
-function followScroll(gap: number, toolbarExtent: number, scrollStep: number, stepFrames: number) {
+function followScroll({ gap, toolbarExtent, scrollStep, stepFrames }: GapLook) {
   if (Math.abs(gap + toolbarExtent - staleGap) > 0.25) {
     rememberStaleGap(gap + toolbarExtent);
   }
