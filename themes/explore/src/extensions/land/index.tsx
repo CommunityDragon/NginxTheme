@@ -22,18 +22,19 @@ import { GameVersions } from "./components/GameVersions";
 import { Home } from "./components/Home";
 import { Landing } from "./components/Landing";
 import { PopularSection } from "./components/PopularSection";
-import { type Digest, fetchDigest, MAX_AGE_MS, readDigest, STORAGE_KEY } from "./state/digest";
+import { type Digest, fetchDigest, MAX_AGE_MS } from "./state/digest";
 import { fetchGame, type Game, gameKey, readGame } from "./state/game";
 import { doc } from "./state/page";
+import { readDigest, saveDigest } from "./state/stored-digest";
 import { isFew, shape, shapeGuess } from "./state/version-shape";
 
 // the game tiles above: their versions while cd.ver has none yet
 function fillTileVersions(digest: Digest) {
   const versions: Record<string, string | undefined> = {
-    [`${MAIN}/latest`]: digest.lv || digest.p[0]?.[0],
-    [`${MAIN}/pbe`]: digest.pv,
+    [`${MAIN}/latest`]: digest.live.version || digest.patches[0]?.[0],
+    [`${MAIN}/pbe`]: digest.pbe.version,
   };
-  for (const game of OTHER) versions[`${game}/latest`] = digest.x[game]?.[0];
+  for (const game of OTHER) versions[`${game}/latest`] = digest.liveFolders[game]?.[0];
   for (const [key, version] of Object.entries(versions))
     for (const element of doc.querySelectorAll<HTMLElement>(`[data-ver="${key}"]`))
       if (version && !element.textContent) element.textContent = version;
@@ -103,19 +104,19 @@ export default async function mount({ CD }: Ctx) {
   };
   // a digest cached on a main game page has no home data: home fetches its own
   const cached = readDigest(CD);
-  const usable = cached && (!onHome || cached.hm);
+  const usable = cached && (!onHome || cached.home);
   if (usable) draw(cached);
   else {
     fadeIn = true;
     render(onHome ? <Home CD={CD} /> : <Landing CD={CD} fadeIn />, box);
   }
-  if (usable && Date.now() - cached.at < MAX_AGE_MS) return;
+  if (usable && Date.now() - cached.fetchedAt < MAX_AGE_MS) return;
   try {
     const next = await fetchDigest(onHome, (partial) => {
-      if (!usable && partial.p.length) draw(partial, true);
+      if (!usable && partial.patches.length) draw(partial, true);
     });
-    if (!next.p.length) throw new Error("no patch folders");
-    CD.setStored(STORAGE_KEY, JSON.stringify(next));
+    if (!next.patches.length) throw new Error("no patch folders");
+    saveDigest(CD, next);
     draw(next);
   } catch (e) {
     console.warn("[cd] land", e);

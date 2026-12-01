@@ -55,7 +55,7 @@ export const UpdateFeedItem: FunctionComponent<UpdateFeedItemProps> = ({ item, l
             <>
               {" · "}
               <GhostText>
-                {[ghost.n && t("land.fBuild", { b: ghost.n }), exportLine(ghost)]
+                {[ghost.build && t("land.fBuild", { b: ghost.build }), exportLine(ghost)]
                   .filter(Boolean)
                   .join(" · ")}
               </GhostText>

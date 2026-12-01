@@ -14,7 +14,7 @@ export const patchOf = (game: string, folder: string) =>
  *  later patch's was exported after it (a backfill), so its date is not when it shipped */
 function patchHistory(game: string, folders: GameFolders, liveFolder?: string): PatchHistory {
   const firstBuilds = new Map<string, PatchEntry>();
-  let pbeFolder: PatchHistory["pb"];
+  let pbeFolder: PatchHistory["pbeFolder"];
   for (const [folder, time] of folders.p) {
     if (folders.pt && time === folders.pt && folder !== liveFolder) {
       pbeFolder ??= [folder, time];
@@ -37,19 +37,22 @@ function patchHistory(game: string, folders: GameFolders, liveFolder?: string): 
     folders.p.map(([folder]) => +folder.split(".")[0]).filter((major) => major < liveMajor),
   );
   return {
-    h: dated,
-    u: backfilled,
-    pb: pbeFolder,
-    n: folders.p.length,
-    s: [
+    dated,
+    backfilled,
+    pbeFolder,
+    folderCount: folders.p.length,
+    shape: [
       folders.p.length - folders.p.filter(([folder]) => +folder.split(".")[0] < liveMajor).length,
       olderMajors.size,
     ],
   };
 }
 /** every other game's patch list, from its folders and its live folder */
-export const patchHistories = (folders: Record<string, GameFolders>, live: Digest["x"]) => {
-  const histories: Digest["y"] = {};
+export const patchHistories = (
+  folders: Record<string, GameFolders>,
+  live: Digest["liveFolders"],
+) => {
+  const histories: Digest["histories"] = {};
   for (const game of OTHER)
     if (folders[game].p.length)
       histories[game] = patchHistory(game, folders[game], live[game]?.[0]);

@@ -18,13 +18,13 @@ export const NewChampions: FunctionComponent<NewChampionsProps> = ({ champions, 
   <span class="new-champions">
     <i>{t("land.newChamps")}</i>
     {champions.map((champion) => (
-      <span key={champion[0]}>
+      <span key={champion.id}>
         <img
-          src={`/${MAIN}/${channel}/${GAME_DATA_DIR}/${champion[2].replace(/^\/lol-game-data\/assets\//i, "").toLowerCase()}`}
+          src={`/${MAIN}/${channel}/${GAME_DATA_DIR}/${champion.portrait.replace(/^\/lol-game-data\/assets\//i, "").toLowerCase()}`}
           alt=""
           loading="lazy"
         />
-        {champion[1]}
+        {champion.name}
       </span>
     ))}
   </span>

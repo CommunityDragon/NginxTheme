@@ -25,14 +25,18 @@ const added = (list: ChampionSummary[], before: ChampionSummary[]): Champion[] =
       // ids past 10000 are mode variants of existing champions ("Jade_Urgot"): not new champions
       .filter((champion) => champion.id > 0 && champion.id < 1e4 && !knownIds.has(champion.id))
       .slice(0, 12)
-      .map((champion) => [champion.id, champion.name, champion.squarePortraitPath])
+      .map((champion) => ({
+        id: champion.id,
+        name: champion.name,
+        portrait: champion.squarePortraitPath,
+      }))
   );
 };
 /** the home data, and each game's live folder settled by its export's version */
 export async function fetchHomeData(
   patches: [string, number][],
   folders: Record<string, GameFolders>,
-): Promise<[HomeData, Digest["x"], Digest["y"]]> {
+): Promise<[HomeData, Digest["liveFolders"], Digest["histories"]]> {
   const [liveChampions, previousChampions, pbeChampions, ...exports] = await Promise.all([
     fetchChampions("latest"),
     fetchChampions(patches[1]?.[0]),
@@ -43,26 +47,26 @@ export async function fetchHomeData(
         : Promise.resolve(undefined),
     ),
   ]);
-  const stats: HomeData["e"] = {};
-  const settledLive: Digest["x"] = {};
+  const stats: HomeData["exports"] = {};
+  const settledLive: Digest["liveFolders"] = {};
   OTHER.forEach((game, i) => {
     const exported = exports[i];
     const liveFolder = liveDir(folders[game], exported);
     settledLive[game] = liveFolder;
     if (exported && liveFolder)
       stats[game] = {
-        f: exported.files,
-        b: exported.bytes,
-        i: exported.outputs?.[".png"],
-        d: exported.duration,
-        n: build(exported, liveFolder[0])[1],
+        files: exported.files,
+        bytes: exported.bytes,
+        images: exported.outputs?.[".png"],
+        took: exported.duration,
+        build: build(exported, liveFolder[0])[1],
       };
   });
   return [
     {
-      e: stats,
-      nl: added(liveChampions, previousChampions),
-      np: added(pbeChampions, liveChampions),
+      exports: stats,
+      newOnLive: added(liveChampions, previousChampions),
+      newOnPbe: added(pbeChampions, liveChampions),
     },
     settledLive,
     patchHistories(folders, settledLive),

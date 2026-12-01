@@ -21,19 +21,23 @@ export interface NextPatchesProps {
 
 /** every game's next-patch row, soonest first, on a sticky card */
 export const NextPatches: FunctionComponent<NextPatchesProps> = ({ digest, lang, wait }) => {
-  const homeData = digest?.hm;
+  const home = digest?.home;
   // home's data comes after the patch lists (fetchDigest's early draw): placeholders until then
-  if (!digest || !homeData)
+  if (!digest || !home)
     return !digest || wait ? <NextPatchesPlaceholder lang={lang} /> : <div class="np" />;
   const estimates = [
-    estimateNextPatch(MAIN, dated(MAIN, digest.p), digest.pv && patchOf(MAIN, digest.pv)),
+    estimateNextPatch(
+      MAIN,
+      dated(MAIN, digest.patches),
+      digest.pbe.version && patchOf(MAIN, digest.pbe.version),
+    ),
     ...OTHER.map((game) => {
-      const history = digest.y?.[game];
+      const history = digest.histories[game];
       return estimateNextPatch(
         game,
-        dated(game, history?.h || []),
-        history?.pb && patchOf(game, history.pb[0]),
-        !!history?.u.length,
+        dated(game, history?.dated || []),
+        history?.pbeFolder && patchOf(game, history.pbeFolder[0]),
+        !!history?.backfilled.length,
       );
     }),
   ];

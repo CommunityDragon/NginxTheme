@@ -2,7 +2,7 @@
 // files and the popular files
 import type { FunctionComponent } from "preact";
 import { t } from "../../../core/i18n";
-import type { Digest } from "../state/digest";
+import type { Channel, Digest } from "../state/digest";
 import { ChannelCard } from "./ChannelCard";
 import { ChannelCardValues } from "./ChannelCardValues";
 import { ChannelCardValuesPlaceholder } from "./ChannelCardValuesPlaceholder";
@@ -20,16 +20,10 @@ export interface MainSidebarProps {
 
 /** the main game's root, right: channel cards, last check, your files and the popular files */
 export const MainSidebar: FunctionComponent<MainSidebarProps> = ({ digest, CD }) => {
-  const card = (
-    channel: "latest" | "pbe",
-    version?: string,
-    build?: string,
-    branch?: string,
-    updatedAt?: number,
-  ) => (
+  const card = (channel: "latest" | "pbe", { version, build, branch, changedAt }: Channel = {}) => (
     <ChannelCard game={CD.game} channel={channel}>
       {digest ? (
-        <ChannelCardValues CD={CD} version={version} build={build} updated={updatedAt} />
+        <ChannelCardValues CD={CD} version={version} build={build} updated={changedAt} />
       ) : (
         <ChannelCardValuesPlaceholder />
       )}
@@ -47,10 +41,10 @@ export const MainSidebar: FunctionComponent<MainSidebarProps> = ({ digest, CD })
     <aside class="homegrid__side side">
       <h2>{t("home.channels")}</h2>
       <div class="channel-cards">
-        {card("latest", digest?.lv, digest?.lb, digest?.lr, digest?.lt)}
-        {card("pbe", digest?.pv, digest?.pb, digest?.pr, digest?.pt)}
+        {card("latest", digest?.live)}
+        {card("pbe", digest?.pbe)}
       </div>
-      {(!digest || digest.c) && <LastCheck checkedAt={digest?.c} CD={CD} />}
+      {(!digest || digest.checkedAt) && <LastCheck checkedAt={digest?.checkedAt} CD={CD} />}
       <YourFiles CD={CD} />
       <PopularSection game={CD.game} CD={CD} class="homegrid__section" />
     </aside>

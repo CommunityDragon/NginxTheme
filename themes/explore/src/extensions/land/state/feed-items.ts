@@ -26,20 +26,20 @@ export interface FeedItem {
 
 /** every game's updates from the digest, newest first */
 export function feedItems(digest: Digest, lang: string): FeedItem[] {
-  const homeData = digest.hm;
+  const { live, pbe, home } = digest;
   const buildText = (build?: string) => (build ? t("land.fBuild", { b: build }) : "");
   const feed: FeedItem[] = [];
-  if (digest.pt && digest.pv)
+  if (pbe.changedAt && pbe.version)
     feed.push({
-      time: digest.pt,
+      time: pbe.changedAt,
       game: MAIN,
       href: `/${MAIN}/pbe/`,
       title: t("land.fPbe"),
-      meta: [`pbe/ → ${digest.pv}`, buildText(digest.pb)].filter(Boolean).join(" · "),
-      champions: homeData && [homeData.np, "pbe"],
+      meta: [`pbe/ → ${pbe.version}`, buildText(pbe.build)].filter(Boolean).join(" · "),
+      champions: home && [home.newOnPbe, "pbe"],
     });
-  digest.p.forEach(([version, time], i) => {
-    const newer = digest.p[i - 1];
+  digest.patches.forEach(([version, time], i) => {
+    const newer = digest.patches[i - 1];
     feed.push(
       newer
         ? {
@@ -57,45 +57,48 @@ export function feedItems(digest: Digest, lang: string): FeedItem[] {
             game: MAIN,
             href: `/${MAIN}/latest/`,
             title: t("land.fLive", { v: version }),
-            meta: [`latest/ → ${version}`, buildText(digest.lb)].filter(Boolean).join(" · "),
-            champions: homeData && [homeData.nl, "latest"],
+            meta: [`latest/ → ${version}`, buildText(live.build)].filter(Boolean).join(" · "),
+            champions: home && [home.newOnLive, "latest"],
           },
     );
   });
   for (const game of OTHER) {
-    const live = digest.x[game];
-    if (!live) continue;
-    const stats = homeData?.e[game];
+    const liveFolder = digest.liveFolders[game];
+    if (!liveFolder) continue;
+    const [folderName, publishedAt] = liveFolder;
+    const stats = home?.exports[game];
     // a folder that ends in its build (version.build): before home's data (or without its
     // export), that is it
-    const build = stats?.n || GAMES[game].buildPattern?.exec(live[0])?.[1];
-    const livePatch = patchOf(game, live[0]);
+    const build = stats?.build || GAMES[game].buildPattern?.exec(folderName)?.[1];
+    const livePatch = patchOf(game, folderName);
     feed.push({
-      time: live[1],
+      time: publishedAt,
       game,
       href: `/${game}/latest/`,
       title: t("land.fUpd", { v: livePatch }),
       // its folder already ends in its build ("13.10.00.5893614")
       meta:
-        build && live[0].endsWith(build)
+        build && folderName.endsWith(build)
           ? capitalize(buildText(build))
-          : [`latest/ → ${live[0]}`, buildText(build)].filter(Boolean).join(" · "),
+          : [`latest/ → ${folderName}`, buildText(build)].filter(Boolean).join(" · "),
       stats,
       isLive: true,
     });
-    const history = digest.y?.[game];
+    const history = digest.histories[game];
     if (!history) continue;
-    if (history.pb)
+    if (history.pbeFolder) {
+      const [pbeFolder, changedAt] = history.pbeFolder;
       feed.push({
-        time: history.pb[1],
+        time: changedAt,
         game,
         href: `/${game}/pbe/`,
         title: t("land.fPbe"),
-        meta: `pbe/ → ${history.pb[0]}`,
+        meta: `pbe/ → ${pbeFolder}`,
       });
+    }
     // its earlier patches, each until the next one came out
-    history.h.forEach(([version, time, folder], i) => {
-      const newer = history.h[i - 1];
+    history.dated.forEach(([version, time, folder], i) => {
+      const newer = history.dated[i - 1];
       if (version !== livePatch && newer)
         feed.push({
           time,
@@ -109,21 +112,21 @@ export function feedItems(digest: Digest, lang: string): FeedItem[] {
         });
     });
     // patches exported after newer ones: one line, when they were added
-    const backfills = history.u;
-    if (backfills.length)
+    const backfills = history.backfilled;
+    if (backfills.length) {
+      const [newestPatch] = backfills[0];
+      const [oldestPatch] = backfills[backfills.length - 1];
       feed.push({
-        time: Math.max(...backfills.map((patch) => patch[1])),
+        time: Math.max(...backfills.map(([, shippedAt]) => shippedAt)),
         game,
         href: `/${game}/`,
         title: t("land.fAdded", {
-          v:
-            backfills.length > 1
-              ? `${backfills[backfills.length - 1][0]} – ${backfills[0][0]}`
-              : backfills[0][0],
+          v: backfills.length > 1 ? `${oldestPatch} – ${newestPatch}` : newestPatch,
         }),
         meta: tn("land.fAddedN", backfills.length),
         isBackfill: true,
       });
+    }
   }
   return feed.sort((a, b) => b.time - a.time).map((item, i) => ({ ...item, isOld: i > 8 }));
 }

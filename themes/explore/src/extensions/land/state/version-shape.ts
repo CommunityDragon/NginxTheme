@@ -1,9 +1,9 @@
 // How a game's root lays out its export folders: which are tiles, which fold into a row, and
 // whether the column is short enough for the popular folders to go under it
 import GAMES from "virtual:cd-games-land";
-import { readDigest } from "./digest";
 import { type Game, liveDir } from "./game";
 import { majorOf } from "./listing";
+import { readDigest } from "./stored-digest";
 
 /** a game's folders as its landing draws them: the live folder's major version and newer as tiles
  *  (TFT's pbe/ 19.1.0 above live 18.7.0), each earlier major version folded into one row (LoR's 0.x
@@ -37,7 +37,7 @@ export function shape(game: Game) {
 /** before a first fetch, the shape to draw ([tiles, folded rows]): what home last counted for the
  *  game, else its manifest's (version.shape), so the arrival moves nothing */
 export const shapeGuess = (CD: CDGlobal, game: string): [number, number] =>
-  readDigest(CD)?.y?.[game]?.s || GAMES[game].shape || [1, 0];
+  readDigest(CD)?.histories[game]?.shape || GAMES[game].shape || [1, 0];
 /** a short left column (up to four rows of tiles and folded rows): the popular folders go under it
  *  instead of leaving it empty beside a tall sidebar */
 export const isFew = ([tiles, rows]: [number, number]) => Math.ceil(tiles / 4) + rows <= 4;

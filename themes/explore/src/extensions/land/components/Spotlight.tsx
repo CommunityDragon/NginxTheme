@@ -20,7 +20,7 @@ export interface SpotlightProps {
 /** the newest update on its game's art */
 export const Spotlight: FunctionComponent<SpotlightProps> = ({ item, lang, wait }) => {
   const art = gameArt(item.game);
-  const pending = !item.stats?.f && wait && item.isLive;
+  const pending = !item.stats?.files && wait && item.isLive;
   const stats = pending ? ghostExport(item.game) : item.stats;
   const ghostly = (text: string) => (pending ? <GhostText>{text}</GhostText> : text);
   return (
@@ -36,29 +36,29 @@ export const Spotlight: FunctionComponent<SpotlightProps> = ({ item, lang, wait 
         </div>
         <h3>{t("land.spHead", { g: shortGameName(item.game), t: item.title })}</h3>
         <p>{item.meta}</p>
-        {stats?.f ? (
+        {stats?.files ? (
           // keyed, so the real stats replace the ghost ones (and fade in) rather than fill them
           <div
             class={pending ? "spotlight__stats is-pending" : "spotlight__stats"}
             key={pending ? "pend" : "st"}
           >
             <div>
-              <b>{ghostly(formatNumber(stats.f, lang))}</b>
-              {ghostly(tn("land.spFilesN", stats.f))}
+              <b>{ghostly(formatNumber(stats.files, lang))}</b>
+              {ghostly(tn("land.spFilesN", stats.files))}
             </div>
-            {!!stats.b && (
+            {!!stats.bytes && (
               <div>
-                <b>{ghostly(size(stats.b, lang))}</b>
+                <b>{ghostly(size(stats.bytes, lang))}</b>
                 {ghostly(t("land.spBytes"))}
               </div>
             )}
             <div>
-              <b>{ghostly(formatNumber(stats.i || 0, lang))}</b>
-              {ghostly(tn("land.spImagesN", stats.i || 0))}
+              <b>{ghostly(formatNumber(stats.images || 0, lang))}</b>
+              {ghostly(tn("land.spImagesN", stats.images || 0))}
             </div>
-            {stats.d && (
+            {stats.took && (
               <div>
-                <b>{ghostly(took(stats.d, lang))}</b>
+                <b>{ghostly(took(stats.took, lang))}</b>
                 {ghostly(t("land.spTook"))}
               </div>
             )}

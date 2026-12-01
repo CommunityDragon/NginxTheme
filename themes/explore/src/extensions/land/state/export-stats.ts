@@ -6,10 +6,10 @@ import { unitFormat } from "./format";
 
 /** "123 files, 45 images" for an export, "" without counts */
 export const exportLine = (stats: ExportStats | undefined) =>
-  stats?.f
+  stats?.files
     ? t("land.fCount", {
-        f: tn("list.nFiles", stats.f),
-        i: tn("land.nImages", stats.i || 0),
+        f: tn("list.nFiles", stats.files),
+        i: tn("land.nImages", stats.images || 0),
       })
     : "";
 /** bytes in MB, or GB past a gigabyte */
@@ -30,10 +30,4 @@ export const took = (duration: string, lang: string) => {
 /** what an export adds, as ghost text (a bar the size of the words) while home's data still loads
  *  after the early draw, so the spotlight's stats and an update's counts take their room already:
  *  about the game's export today (home.ghost.export) */
-export const ghostExport = (game: string): ExportStats | undefined => {
-  const ghost = GAMES[game].ghostExport;
-  // the digest's short keys (Ex): it is cached in localStorage, so its shape stays put
-  return (
-    ghost && { f: ghost.files, b: ghost.bytes, i: ghost.images, d: ghost.took, n: ghost.build }
-  );
-};
+export const ghostExport = (game: string): ExportStats | undefined => GAMES[game].ghostExport;
