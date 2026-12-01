@@ -1,8 +1,9 @@
 // The structure rules of a theme's src/ that tsc and Biome can't check (ARCHITECTURE.md, "Reading
 // and writing a file"): no import cycles, no `export let`, no `&&` or `||` as a statement, no `++`
 // or `--` inside another expression, an extension list that names every extension folder, a blank
-// line around each top-level declaration that spans several lines, and no new long function
-// without a blank line in it. Each theme's `npm run lint` runs it; it prints every break and exits 1.
+// line around each top-level declaration that spans several lines, no new long function without
+// a blank line in it, and no extension that puts things in the page by hand (the places, below).
+// Each theme's `npm run lint` runs it; it prints every break and exits 1.
 //
 //   node ../../tooling/check-structure.ts            (from themes/<theme>/)
 //   node ../../tooling/check-structure.ts --fix      (also adds the missing top-level blank lines)
@@ -30,6 +31,34 @@ const LOGICAL_OPERATORS = new Set([
  */
 const KNOWN_WALLS: Record<string, string> = {};
 
+/**
+ * The ids of the elements an extension's things go into through ctx.render, mount and claim (the
+ * `at` selectors of src/core/ext/places.ts). An extension that looks one up and puts something in
+ * it, or puts something in the page's body or head, goes around those places.
+ */
+const PLACE_IDS = placeIds();
+
+/** the DOM calls that put a node into (or next to) the element they are called on */
+const INSERTIONS = new Set([
+  "after",
+  "append",
+  "appendChild",
+  "before",
+  "insertAdjacentElement",
+  "insertAdjacentHTML",
+  "insertBefore",
+  "prepend",
+  "replaceChildren",
+  "replaceWith",
+]);
+
+/** extension files that put something in the page's body themselves, each with its reason */
+const OWN_MOUNTS: Record<string, string> = {
+  "extensions/search/state/copy.ts":
+    "the copy fallback's hidden textarea, removed in the same task",
+  "extensions/vlist/state/names.ts": "the hidden boxes that measure a font's letter widths",
+};
+
 interface SourceFile {
   /** relative to src/ */
   name: string;
@@ -45,6 +74,9 @@ for (const source of sources) {
   checkStatements(source);
   checkTopLevelGaps(source);
   checkWalls(source);
+  if (source.name.startsWith("extensions/") && !OWN_MOUNTS[source.name]) {
+    checkMounts(source);
+  }
 }
 checkExtensionList();
 
@@ -53,7 +85,9 @@ if (problems.length > 0) {
   console.error(`\n${problems.length} structure rule(s) broken (tooling/check-structure.ts)`);
   process.exit(1);
 }
-console.log("structure: no cycles, no export let, no statement-&&, no ++ in expressions, no walls");
+console.log(
+  "structure: no cycles, no export let, no statement-&&, no ++ in expressions, no walls, no hand mounts",
+);
 
 function* files(dir: string): Generator<string> {
   for (const name of readdirSync(dir)) {
@@ -336,6 +370,110 @@ function functionName(node: typescript.Node) {
     return parent.name.text;
   }
   return "(anonymous)";
+}
+
+function placeIds() {
+  const path = join(SOURCE_DIR, "core", "ext", "places.ts");
+  if (!existsSync(path)) {
+    return new Set<string>();
+  }
+  const selectors = [...readFileSync(path, "utf8").matchAll(/\bat: "([^"]+)"/g)];
+  return new Set(
+    selectors.flatMap((match) => [...match[1].matchAll(/#([\w-]+)/g)].map((id) => id[1])),
+  );
+}
+
+/**
+ * An extension puts its things in the page through its ctx (src/extensions/README.md, "Where an
+ * extension can put things"): no DOM insertion into a place's element looked up by id, or into the
+ * page's body or head, and no <style> of its own (ctx.style). Each is undone when it turns off.
+ */
+function checkMounts(source: SourceFile) {
+  const tree = source.tree;
+  // the names a lookup of a place's element, or the body or head, is kept in
+  const pageNames = new Set<string>();
+  visit(tree);
+
+  function visit(node: typescript.Node) {
+    const isPageName =
+      typescript.isVariableDeclaration(node) &&
+      typescript.isIdentifier(node.name) &&
+      node.initializer !== undefined &&
+      isPageElement(node.initializer);
+    if (isPageName) {
+      pageNames.add((node.name as typescript.Identifier).text);
+    }
+    if (typescript.isCallExpression(node)) {
+      checkCall(node);
+    }
+    typescript.forEachChild(node, visit);
+  }
+
+  function checkCall(call: typescript.CallExpression) {
+    const callee = unwrap(call.expression);
+    if (!typescript.isPropertyAccessExpression(callee)) {
+      return;
+    }
+    const method = callee.name.text;
+    const receiver = unwrap(callee.expression);
+    const isPageReceiver =
+      isPageElement(receiver) ||
+      (typescript.isIdentifier(receiver) && pageNames.has(receiver.text));
+    if (INSERTIONS.has(method) && isPageReceiver) {
+      report(
+        source,
+        call,
+        `${method}() into the page: mount or render into a place (ctx.mount, ctx.render)`,
+      );
+    }
+    const isStyleElement =
+      method === "createElement" && stringArgument(call)?.toLowerCase() === "style";
+    if (isStyleElement) {
+      report(source, call, "a <style> of its own: use ctx.style, which goes when it turns off");
+    }
+  }
+}
+
+/** `document.body`, `document.head`, or a lookup of a place's element (`getElementById("side")`,
+ *  `querySelector("#center>.pathbar")`, `$("nav")`) */
+function isPageElement(expression: typescript.Expression): boolean {
+  const node = unwrap(expression);
+  if (typescript.isPropertyAccessExpression(node)) {
+    const isBodyOrHead = node.name.text === "body" || node.name.text === "head";
+    const owner = unwrap(node.expression);
+    return isBodyOrHead && typescript.isIdentifier(owner) && /^doc(ument)?$/.test(owner.text);
+  }
+  if (!typescript.isCallExpression(node)) {
+    return false;
+  }
+  const callee = unwrap(node.expression);
+  const name = typescript.isPropertyAccessExpression(callee)
+    ? callee.name.text
+    : typescript.isIdentifier(callee) && callee.text;
+  const argument = stringArgument(node);
+  if (argument === undefined) {
+    return false;
+  }
+  if (name === "getElementById" || name === "$") {
+    return PLACE_IDS.has(argument);
+  }
+  const isQuery = name === "querySelector" || name === "querySelectorAll";
+  return isQuery && [...argument.matchAll(/#([\w-]+)/g)].some((id) => PLACE_IDS.has(id[1]));
+}
+
+/** the expression under `( )`, `!`, `as` and `satisfies` */
+function unwrap(expression: typescript.Expression): typescript.Expression {
+  const isWrapper =
+    typescript.isParenthesizedExpression(expression) ||
+    typescript.isNonNullExpression(expression) ||
+    typescript.isAsExpression(expression) ||
+    typescript.isSatisfiesExpression(expression);
+  return isWrapper ? unwrap(expression.expression) : expression;
+}
+
+function stringArgument(call: typescript.CallExpression) {
+  const first = call.arguments[0];
+  return first && typescript.isStringLiteralLike(first) ? first.text : undefined;
 }
 
 /** every extension folder (one with a manifest.ts) is in src/extensions/index.ts, and only those */
