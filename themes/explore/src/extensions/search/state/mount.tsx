@@ -6,7 +6,7 @@
 //   1. (first call) closing at once on pagehide, and Esc with focus outside the palette
 //   2. (first call) the kept query: the 404 page's missing name, or what was typed before the
 //      chunk arrived
-//   3. the host (#searchRoot, made when missing) and its render root
+//   3. the host (the extension's #searchRoot overlay box) and its render root
 //   4. show(): closes open popovers, locks the page, tracks the visual viewport, paints the
 //      palette, focuses its field and dispatches cd:search-open
 //      (already open: it paints again and puts focus back in the field instead)
@@ -170,18 +170,16 @@ function close(now = false) {
   }
 }
 
-/** Mount (or re-open) the search palette. Idempotent: later calls update opts and open it, or
- *  (when it is open) put focus back in its field.
- *  `givenHost`: null means #searchRoot (made when missing).
+/** Mount (or re-open) the search palette in `host`. Idempotent: later calls update opts and open
+ *  it, or (when it is open) put focus back in its field.
  *  `given`: core hands over its route as is (plus `from` and `fromKeyboard`), so `home`, the
  *  channel searched outside a patch, stands in for an empty `patch`. `t`, `lang` and `query` (the
  *  404 page's missing name) left out come from window.CD, which core does not pass. */
 export function mountSearch(
-  givenHost: HTMLElement | null,
+  host: HTMLElement,
   given: Partial<SearchOpts> & { home?: string },
 ): void {
   const CD = window.CD;
-  const host = givenHost ?? searchRoot();
 
   const opts: SearchOpts = {
     t: (key) => CD?.dictionary?.[key] || "",
@@ -237,16 +235,4 @@ export function mountSearch(
   mounted.opener = opts.from ?? document.activeElement;
   mounted.fromKeyboard = Boolean(opts.fromKeyboard);
   show();
-}
-
-/** #searchRoot, made at the end of the body when missing */
-function searchRoot() {
-  const existing = document.getElementById("searchRoot");
-  if (existing) {
-    return existing;
-  }
-  const root = document.createElement("div");
-  root.id = "searchRoot";
-  document.body.append(root);
-  return root;
 }

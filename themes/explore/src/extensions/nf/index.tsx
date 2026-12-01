@@ -21,8 +21,8 @@ interface Address {
   segments: string[];
   /** whether the address ends with "/" */
   endsWithSlash: boolean;
-  /** the address as shown, missing part marked (#nfPath) */
-  addressBox: HTMLElement | null;
+  /** the address as shown, missing part marked (the nf.path place, #nfPath) */
+  addressBox: HTMLElement;
   /** "Closest folder" (#nfUp) */
   upLink: HTMLAnchorElement | null;
 }
@@ -33,7 +33,7 @@ export default async function mount(ctx: Ctx) {
   const address: Address = {
     segments,
     endsWithSlash: location.pathname.endsWith("/"),
-    addressBox: document.getElementById("nfPath"),
+    addressBox: ctx.claim("nf.path"),
     upLink: document.getElementById("nfUp") as HTMLAnchorElement | null,
   };
   // boot (CD.fillHero) already shows the parent folder and labels the search button, so the first
@@ -120,10 +120,6 @@ async function deepestParent(segments: string[]) {
 function show(address: Address, depth: number) {
   const { segments, endsWithSlash, addressBox } = address;
   pointUpLink(address, folderUrl(segments, depth));
-  if (!addressBox) {
-    return;
-  }
-
   const foundPart = document.createElement("span");
   foundPart.className = "ok";
   const missingPart = document.createElement("mark");

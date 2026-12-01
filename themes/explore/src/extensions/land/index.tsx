@@ -15,7 +15,7 @@
 import "./land.css";
 import "./home.css";
 import GAMES, { MAIN, OTHER } from "virtual:cd-games-land";
-import { render } from "preact";
+import type { ComponentChildren } from "preact";
 import type { Ctx } from "../../core/ext/api";
 import { GameSidebar } from "./components/GameSidebar";
 import { GameVersions } from "./components/GameVersions";
@@ -28,30 +28,31 @@ import { doc } from "./state/page";
 import { readDigest, saveDigest } from "./state/stored-digest";
 import { isFew, shape, shapeGuess } from "./state/version-shape";
 
+/** what the landing shows, rendered into the land place (#land): a new draw updates the last */
+type Paint = (children: ComponentChildren) => void;
+
 /** draws home's or a game root's landing from the digest, and refreshes it */
-export default async function mount({ CD }: Ctx) {
-  const box = doc.getElementById("land");
-  if (!box) {
-    return;
-  }
+export default async function mount({ CD, claim, render }: Ctx) {
+  const box = claim("land");
+  const paint: Paint = (children) => render(box, children);
   // the root of a game other than the main one
   const game = CD.otherGameRoot;
   if (game) {
-    await showGameRoot(CD, box, game);
+    await showGameRoot(CD, box, paint, game);
   } else {
-    await showMainLanding(CD, box);
+    await showMainLanding(CD, box, paint);
   }
 }
 
 /** another game's root: its landing from the cached game (bars when none), then a fresh one when
  *  the cache is old, or the plain listing back when there is nothing to show */
-async function showGameRoot(CD: CDGlobal, box: HTMLElement, game: string) {
+async function showGameRoot(CD: CDGlobal, box: HTMLElement, paint: Paint, game: string) {
   const cached = readGame(CD, game);
   // nothing cached: the landing with bars at once (A2-n7), what arrives fading in over them
   // (.is-fading-in)
   const fadeIn = !cached;
   const draw = (data?: Game) => {
-    render(<GameRoot data={data} game={game} CD={CD} fadeIn={fadeIn} />, box);
+    paint(<GameRoot data={data} game={game} CD={CD} fadeIn={fadeIn} />);
   };
   draw(cached || undefined);
   if (cached && Date.now() - cached.at < MAX_AGE_MS) {
@@ -112,7 +113,7 @@ function GameRoot({ data, game, CD, fadeIn }: GameRootProps) {
 
 /** home and the main game's root: the landing (or home) from the cached digest (placeholders when
  *  none), then a fresh digest when it is old, and the game tiles' versions from it */
-async function showMainLanding(CD: CDGlobal, box: HTMLElement) {
+async function showMainLanding(CD: CDGlobal, box: HTMLElement, paint: Paint) {
   const onHome = CD.pageType === "home";
   // a digest cached on a main game page has no home data: home fetches its own
   const cached = readDigest(CD);
@@ -122,13 +123,13 @@ async function showMainLanding(CD: CDGlobal, box: HTMLElement) {
   // arrives fades in over them
   const fadeIn = !usable;
   const draw = (digest: Digest, wait = false) => {
-    render(<Landing digest={digest} CD={CD} wait={wait} fadeIn={fadeIn} />, box);
+    paint(<Landing digest={digest} CD={CD} wait={wait} fadeIn={fadeIn} />);
     fillTileVersions(digest);
   };
   if (usable) {
     draw(cached);
   } else {
-    render(onHome ? <Home CD={CD} /> : <Landing CD={CD} fadeIn />, box);
+    paint(onHome ? <Home CD={CD} /> : <Landing CD={CD} fadeIn />);
   }
   if (usable && Date.now() - cached.fetchedAt < MAX_AGE_MS) {
     return;

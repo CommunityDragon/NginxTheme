@@ -26,6 +26,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PLACES } from "../src/core/ext/places.ts";
 import { gameList, withGames } from "./extensions/games.ts";
 import { readManifests } from "./extensions/manifests.ts";
 import { compare, flatten, type Report, readJson } from "./i18n/compare-locales.ts";
@@ -74,16 +75,17 @@ export async function check() {
       existsSync(join(extensionsDir, name, "i18n/en.json")) &&
       !games.some((game) => game.id === name),
   );
-  // command ids ("search.open") look like keys but are not
-  const commandIds = new Set(
-    extensionIds.flatMap((name) =>
+  // command ids ("search.open") and place names ("view.center") look like keys but are not
+  const notKeys = new Set([
+    ...Object.keys(PLACES),
+    ...extensionIds.flatMap((name) =>
       [
         ...readFileSync(join(extensionsDir, name, "manifest.ts"), "utf8").matchAll(
           /\{\s*id:\s*["']([\w.-]+)["']/g,
         ),
       ].map((match) => match[1]),
     ),
-  );
+  ]);
   const dictionaries = [
     { name: "main", dir: MAIN, english: mainEnglish },
     ...withOwnDictionary.map((name) => {
@@ -123,7 +125,7 @@ export async function check() {
     games,
     mainEnglish,
     extensionIds,
-    commandIds,
+    notKeys,
   );
   for (const { name, dir, english } of dictionaries.slice(1)) {
     unused.push(...unusedInExtension(name, dir, english));

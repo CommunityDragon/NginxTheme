@@ -6,4 +6,5 @@ export default {
   name: "Emblems",
   description: "Summoner and ranked emblems as a gallery.",
   activate: [{ view: "emblem" }],
+  contributes: { places: { "view.root": 0 } },
 } satisfies Manifest;

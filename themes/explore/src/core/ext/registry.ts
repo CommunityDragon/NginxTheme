@@ -93,6 +93,15 @@ function gameRow(id: string): Row {
   };
 }
 
+/** an extension's manifest, built-in or added at run time */
+export const manifestOf = (id: string): Manifest | undefined =>
+  extensions[id]?.manifest || extraManifests[id];
+
+/** turning it off applies at once: its manifest says `live`, or it has deactivate() */
+const isLive = (id: string) =>
+  manifestOf(id)?.live === true ||
+  typeof activeExtensions.get(id)?.module.deactivate === "function";
+
 /** runs the callback; an error is logged under the extension's id, not thrown */
 export const guarded = (id: string, callback: () => unknown) => {
   try {
@@ -115,21 +124,20 @@ export function listExtensions(): ExtInfo[] {
       on: !currentHost.CD.disabledExtensions[id],
       want: row.isRequired || (hasSaved ? saved === 1 : row.isDefault),
       required: row.isRequired,
-      live: typeof activeExtensions.get(id)?.module.deactivate === "function",
+      live: isLive(id),
       game: row.isGame === true,
     };
   });
 }
 
-/** ctx.extensions.set(): saves the user's choice; turns one with deactivate() off at once */
+/** ctx.extensions.set(): saves the user's choice; turns a live one off at once */
 export function setEnabled(id: string, want: boolean) {
   const row = extensionRows()[id];
   if (!row || row.isRequired) {
     return;
   }
   saveSwitch(id, want === row.isDefault ? null : want);
-  const entry = activeExtensions.get(id);
-  if (!want && entry?.module.deactivate) {
+  if (!want && isLive(id)) {
     switchOffNow(id);
   }
   extensionsVersion.value++;
@@ -150,17 +158,16 @@ function saveSwitch(id: string, want: boolean | null) {
 }
 
 /**
- * Live off: the extension undoes itself; its triggers in core stop, and CSS hides them
- * (is-extension-off-<id>).
+ * Live off: the extension undoes itself (deactivate(), then its signal aborts, which takes down
+ * what it put in places); its triggers in core stop, and CSS hides them (is-extension-off-<id>).
  */
 function switchOffNow(id: string) {
   const entry = activeExtensions.get(id);
-  if (!entry) {
-    return;
+  if (entry) {
+    guarded(id, () => entry.module.deactivate?.(entry.ctx));
+    entry.abortController.abort();
+    activeExtensions.delete(id);
   }
-  guarded(id, () => entry.module.deactivate?.(entry.ctx));
-  entry.abortController.abort();
-  activeExtensions.delete(id);
   currentHost.CD.disabledExtensions[id] = 1;
   doc.documentElement.classList.add(`is-extension-off-${id}`);
   for (const command in commandOwner) {

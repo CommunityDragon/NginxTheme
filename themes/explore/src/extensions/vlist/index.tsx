@@ -7,15 +7,16 @@
 //
 // mount() sets up, in order:
 // 1. fits the long names (every listing; the rest is for big ones);
-// 2. reads the rows into arrays, empties the table body and exposes the arrays on
-//    tbody.is-virtual (cd);
+// 2. reads the rows into arrays, empties the table body (the list place) and answers the list:rows
+//    hook with the arrays (details, grid and sort read them);
 // 3. the row pool, measured and painted, repainted on scroll;
 // 4. measures again on a resize or a density change (html class);
 // 5. the toolbar filter (cd:filter) and the sort extension's reorder (cd:sort).
 
 import type { Ctx } from "../../core/ext/api";
 import { onScroll, scrollTop } from "../../core/scroll";
-import { FILTER_EVENT, onEvent, SORT_EVENT } from "../../lib/events";
+import { FILTER_EVENT, LIST_ROWS_HOOK, onEvent, SORT_EVENT } from "../../lib/events";
+import type { ListRows } from "../../lib/rows";
 import { fitName, fitNames } from "./state/names";
 
 /** a row's height until one is measured (and when one measures 0) */
@@ -23,27 +24,17 @@ const DEFAULT_ROW_HEIGHT = 38;
 /** rows painted above and below the screen, so a fast scroll shows no gap */
 const OVERSCAN_ROWS = 10;
 
-/** the rows taken over from the table, one array per field; the sort extension reorders them */
-interface VirtualRows {
-  href: string[];
-  name: string[];
-  size: string[];
-  date: string[];
-}
-
 /** fits the listing's names and, for a big listing, windows its rows */
-export default function mount({ CD }: Ctx) {
+export default function mount({ CD, claim, hooks, mount: mountBox }: Ctx) {
   fitNames();
-  if (!CD.isBigListing) {
-    return;
-  }
-  const tableBody = document.querySelector<HTMLTableSectionElement>("#list tbody");
-  if (!tableBody) {
+  if (!CD.isBigListing || !document.querySelector("#list>tbody")) {
     return;
   }
 
-  const rows = takeOverRows(tableBody);
-  const body = createVirtualBody(tableBody, rows);
+  const rows = takeOverRows(claim("list") as HTMLTableSectionElement);
+  hooks.provide(LIST_ROWS_HOOK, () => rows);
+  const body = mountBox("list.body", { tag: "tbody", class: "is-virtual" });
+  body.style.position = "relative";
   const listing = { rows, CD };
 
   let shownRows = rows.href.map((_, i) => i);
@@ -116,8 +107,8 @@ export default function mount({ CD }: Ctx) {
 }
 
 /** reads the table's rows into arrays and empties the table body, all but the parent row */
-function takeOverRows(tableBody: HTMLTableSectionElement): VirtualRows {
-  const rows: VirtualRows = { href: [], name: [], size: [], date: [] };
+function takeOverRows(tableBody: HTMLTableSectionElement): ListRows {
+  const rows: ListRows = { href: [], name: [], size: [], date: [] };
   let parentRow: HTMLTableRowElement | null = null;
 
   for (const sourceRow of tableBody.rows) {
@@ -142,17 +133,6 @@ function takeOverRows(tableBody: HTMLTableSectionElement): VirtualRows {
   return rows;
 }
 
-/** the body the pool rows are placed in, of the full height, after the emptied table body */
-function createVirtualBody(tableBody: HTMLTableSectionElement, rows: VirtualRows) {
-  const body = document.createElement("tbody");
-  body.className = "is-virtual";
-  body.style.position = "relative";
-  tableBody.after(body);
-  // hook for the grid and details extensions: the rows live here once the table body is emptied
-  Object.assign(body, { cd: rows });
-  return body;
-}
-
 function addPoolRow(body: HTMLElement, pool: HTMLTableRowElement[]) {
   const poolRow = document.createElement("tr");
   poolRow.style.cssText = "position:absolute;left:0;right:0;top:0;content-visibility:visible";
@@ -173,7 +153,7 @@ function measureRowHeight(probe: HTMLTableRowElement) {
 function fillRow(
   poolRow: HTMLTableRowElement,
   rowIndex: number,
-  { rows, CD }: { rows: VirtualRows; CD: CDGlobal },
+  { rows, CD }: { rows: ListRows; CD: CDGlobal },
 ) {
   if (poolRow.dataset.i === String(rowIndex)) {
     return;

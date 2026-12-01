@@ -6,4 +6,5 @@ export default {
   name: "Champions",
   description: "Champions with their skins and abilities, on the champions folder.",
   activate: [{ view: "champion" }],
+  contributes: { places: { "view.root": 0 } },
 } satisfies Manifest;

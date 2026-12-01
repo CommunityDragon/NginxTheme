@@ -3,8 +3,8 @@
 // opened it before this chunk arrived, it is filled at mount.
 //
 // mount() sets up, in order:
-// 1. marks the popover (data-m), so a second mount does nothing;
-// 2. fills it on every open (beforetoggle);
+// 1. claims the recent patches' box (the patch.recent place, #ppRecent);
+// 2. fills the popover on every open (beforetoggle);
 // 3. fills it now when it is already open.
 import type { Ctx } from "../../core/ext/api";
 
@@ -25,25 +25,29 @@ interface LinkBase {
 }
 
 /** fills the patch popover, now and on every open */
-export default function mount({ CD }: Ctx) {
+export default function mount({ CD, claim, signal }: Ctx) {
   const popover = document.getElementById("patchpop");
-  if (!popover || popover.dataset.m) {
+  if (!popover) {
     return;
   }
 
-  popover.dataset.m = "1";
-  popover.addEventListener("beforetoggle", (e) => {
-    if ((e as ToggleEvent).newState === "open") {
-      fillPopover(CD, popover);
-    }
-  });
+  const recentBox = claim("patch.recent");
+  popover.addEventListener(
+    "beforetoggle",
+    (e) => {
+      if ((e as ToggleEvent).newState === "open") {
+        fillPopover(CD, popover, recentBox);
+      }
+    },
+    { signal },
+  );
   if (popover.matches(":popover-open")) {
-    fillPopover(CD, popover);
+    fillPopover(CD, popover, recentBox);
   }
 }
 
 /** points the channel links and All patches at this folder, and lists the recent patches */
-function fillPopover(CD: CDGlobal, popover: HTMLElement) {
+function fillPopover(CD: CDGlobal, popover: HTMLElement, box: HTMLElement) {
   const base = linkBaseOf(CD);
   for (const anchor of popover.querySelectorAll<HTMLAnchorElement>("[data-pc]")) {
     pointAt(base, anchor, anchor.dataset.pc as string);
@@ -54,9 +58,8 @@ function fillPopover(CD: CDGlobal, popover: HTMLElement) {
   }
 
   const recentPatches = storedRecentPatches(CD);
-  const box = document.getElementById("ppRecent");
   // the feed's patches are League's
-  if (!box || recentPatches.length === 0 || CD.game !== "lol") {
+  if (recentPatches.length === 0 || CD.game !== "lol") {
     return;
   }
   box.replaceChildren(

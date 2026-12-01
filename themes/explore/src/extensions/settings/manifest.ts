@@ -12,4 +12,5 @@ export default {
   activate: [{ press: '[data-set=""]' }, { hook: "nav:open" /* NAV_OPEN_HOOK, lib/events.ts */ }],
   prefetch: [{ hover: '[data-set=""]' }, { at: "idle", after: 2500 }],
   required: true,
+  contributes: { places: { overlay: 0 } },
 } satisfies Manifest;

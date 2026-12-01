@@ -2,6 +2,7 @@
 import type { Game } from "../../../../shared/games/types.ts";
 import type { Manifest } from "../../src/core/ext/api";
 import { CONDITION_KEYS, STATE_FIELDS } from "../../src/core/ext/conditions.ts";
+import { PLACES } from "../../src/core/ext/places.ts";
 
 const MANIFEST_FIELDS = new Set([
   "name",
@@ -12,8 +13,19 @@ const MANIFEST_FIELDS = new Set([
   "required",
   "loadFail",
   "contributes",
+  "api",
+  "live",
 ]);
-const CONTRIBUTION_FIELDS = new Set(["reserve", "commands", "settings", "fileActions", "game"]);
+const CONTRIBUTION_FIELDS = new Set([
+  "reserve",
+  "commands",
+  "settings",
+  "fileActions",
+  "game",
+  "places",
+]);
+/** a built-in extension's ranks (run-time extensions take 500-899, store ones 900 and up) */
+const BUILT_IN_RANKS = [0, 499];
 
 /** throws on a manifest (or a game's, gameManifest) that breaks the rules */
 export function check(where: string, manifest: Manifest) {
@@ -23,6 +35,7 @@ export function check(where: string, manifest: Manifest) {
   if (!manifest || typeof manifest !== "object") {
     bad("no default export");
   }
+  checkPlainData(bad, manifest, "manifest");
   for (const field of Object.keys(manifest)) {
     if (!MANIFEST_FIELDS.has(field)) {
       bad(`unknown field ${field}`);
@@ -37,9 +50,24 @@ export function check(where: string, manifest: Manifest) {
   if (manifest.loadFail != null && typeof manifest.loadFail !== "string") {
     bad("loadFail: a string");
   }
+  if (manifest.api !== undefined && manifest.api !== 1) {
+    bad("api: 1");
+  }
+  if (manifest.live !== undefined && typeof manifest.live !== "boolean") {
+    bad("live: a boolean");
+  }
   if (!Array.isArray(manifest.activate)) {
     bad("activate: a list of conditions");
   }
+  checkConditions(bad, manifest);
+  checkContributions(bad, manifest);
+  if (manifest.required && manifest.default === false) {
+    bad("required and off by default");
+  }
+}
+
+/** activate's and prefetch's conditions */
+function checkConditions(bad: (message: string) => never, manifest: Manifest) {
   for (const condition of [...manifest.activate, ...(manifest.prefetch || [])]) {
     for (const field of Object.keys(condition)) {
       if (!CONDITION_KEYS.has(field)) {
@@ -59,9 +87,22 @@ export function check(where: string, manifest: Manifest) {
       bad("a hook condition takes no page state");
     }
   }
+}
+
+/** contributes: known fields, places that exist with a built-in rank, file actions' regexes, the
+ *  game */
+function checkContributions(bad: (message: string) => never, manifest: Manifest) {
   for (const field of Object.keys(manifest.contributes || {})) {
     if (!CONTRIBUTION_FIELDS.has(field)) {
       bad(`unknown contribution ${field}`);
+    }
+  }
+  for (const [place, rank] of Object.entries(manifest.contributes?.places || {})) {
+    if (!Object.hasOwn(PLACES, place)) {
+      bad(`places: no place ${place} (src/core/ext/places.ts)`);
+    }
+    if (!Number.isInteger(rank) || rank < BUILT_IN_RANKS[0] || rank > BUILT_IN_RANKS[1]) {
+      bad(`places.${place}: a whole rank, ${BUILT_IN_RANKS.join("-")}`);
     }
   }
   for (const action of manifest.contributes?.fileActions || []) {
@@ -70,8 +111,22 @@ export function check(where: string, manifest: Manifest) {
   if (manifest.contributes?.game) {
     checkGame(bad, manifest.contributes.game);
   }
-  if (manifest.required && manifest.default === false) {
-    bad("required and off by default");
+}
+
+/** a manifest is JSON-like data (strings, numbers, booleans, lists, plain objects), so a store
+ *  extension's can be read without running it one day */
+function checkPlainData(bad: (message: string) => never, value: unknown, path: string) {
+  if (value === null || ["string", "number", "boolean"].includes(typeof value)) {
+    return;
+  }
+  const isList = Array.isArray(value);
+  if (!isList && Object.getPrototypeOf(value) !== Object.prototype) {
+    bad(`${path}: not plain data`);
+  }
+  for (const [key, item] of Object.entries(value as object)) {
+    if (item !== undefined) {
+      checkPlainData(bad, item, isList ? `${path}[${key}]` : `${path}.${key}`);
+    }
   }
 }
 

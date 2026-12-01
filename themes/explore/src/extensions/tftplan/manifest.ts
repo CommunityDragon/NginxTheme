@@ -6,4 +6,5 @@ export default {
   name: "TFT planner",
   description: "TFT sets, units and traits.",
   activate: [{ view: "tftplan" }],
+  contributes: { places: { "view.root": 0 } },
 } satisfies Manifest;

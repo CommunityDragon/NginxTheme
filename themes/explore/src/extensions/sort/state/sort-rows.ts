@@ -1,21 +1,8 @@
 // One sort of the listing: the rows (or vlist's arrays) reordered as nginx orders them, the heads'
 // links flipped, the query written into the URL
 import { SORT_EVENT, sendEvent } from "../../../lib/events";
-import { bytesOf, decodeSafely, orderRows, timestamp } from "../../../lib/rows";
+import { bytesOf, decodeSafely, type ListRows, orderRows, timestamp } from "../../../lib/rows";
 import type { ExactValues } from "./exact";
-
-/** vlist's table body, with the rows it took over as arrays */
-type VirtualBody = HTMLElement & {
-  cd?: VirtualRows;
-};
-
-/** the rows vlist took over, one array per field */
-interface VirtualRows {
-  href: string[];
-  name: string[];
-  size: string[];
-  date: string[];
-}
 
 /** one row as the sort compares it */
 interface SortEntry {
@@ -38,21 +25,26 @@ export interface SortOrder {
 /** nginx's ?C= per column: name, size, date */
 export const COLUMN_KEYS = ["N", "S", "M"];
 
-/** sorts the listing by a column as nginx would, in place */
-export function sortRows(list: HTMLElement, order: SortOrder, exact: ExactValues | null) {
+/** sorts the listing by a column as nginx would, in place: the table's rows, or on a big listing
+ *  the vlist extension's (virtualRows, its list:rows answer) */
+export function sortRows(
+  list: HTMLElement,
+  order: SortOrder,
+  exact: ExactValues | null,
+  virtualRows: ListRows | undefined,
+) {
   const query = `?C=${COLUMN_KEYS[order.column]}&O=${directionKey(order.descending)}`;
   // folders carry the order into their links, as nginx writes them ("x/?C=S&O=A")
   const carryOrder = (href: string) => {
     const path = href.split("?")[0];
     return path.endsWith("/") ? path + query : href;
   };
-  const virtualRows = list.querySelector<VirtualBody>("tbody.is-virtual")?.cd;
   const tableBody = list.querySelector<HTMLTableSectionElement>("tbody:not(.is-virtual)");
 
   let newOrder: number[] = [];
   if (virtualRows) {
     newOrder = sortedOrder(virtualEntries(virtualRows, exact), order);
-    reorderVirtualRows(virtualRows, newOrder, carryOrder);
+    reorderListRows(virtualRows, newOrder, carryOrder);
   } else if (tableBody) {
     const tableRows = sortableRows(tableBody);
     newOrder = sortedOrder(tableEntries(tableRows, exact), order);
@@ -75,7 +67,7 @@ function directionKey(descending: boolean) {
 }
 
 /** vlist's rows as entries, in their current order */
-function virtualEntries(virtualRows: VirtualRows, exact: ExactValues | null) {
+function virtualEntries(virtualRows: ListRows, exact: ExactValues | null) {
   return virtualRows.href.map((href, i) =>
     sortEntry(
       { index: i, href, sizeText: virtualRows.size[i], dateText: virtualRows.date[i] },
@@ -171,8 +163,8 @@ const byName = (a: SortEntry, b: SortEntry) => {
 };
 
 /** puts vlist's arrays in the new order, with the order carried into the folders' links */
-function reorderVirtualRows(
-  virtualRows: VirtualRows,
+function reorderListRows(
+  virtualRows: ListRows,
   newOrder: number[],
   carryOrder: (href: string) => string,
 ) {

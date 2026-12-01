@@ -45,7 +45,7 @@ export async function run(host: Host, id: string, extensionModule: Module, eleme
 
 /** Extensions that arrive at run time: window.CDE lists module URLs (pushed before or after
  *  core). Each module exports `id`, `manifest` (a Manifest; its state and hook conditions are
- *  honoured) and `activate(ctx)`, like a built-in one. */
+ *  honoured; its places rank 500-899) and `activate(ctx)`, like a built-in one. */
 export function queue(host: Host) {
   setHost(host);
   startBridges();
@@ -74,6 +74,11 @@ function loadExtension(url: string) {
 function addExtension(loaded: RunTimeModule) {
   const { id, manifest } = loaded;
   if (!id || !manifest || extensionRows()[id] !== undefined) {
+    return;
+  }
+  // written for another version of the API (api.ts): its ctx would not be what it expects
+  if (manifest.api !== undefined && manifest.api !== 1) {
+    console.error(`[cd] extension ${id}: api ${manifest.api}, this page has 1`);
     return;
   }
   extraManifests[id] = manifest;

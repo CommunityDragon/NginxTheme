@@ -1,5 +1,6 @@
 // The phone sheet's markup: search, games, pins, projects, community links, this page, settings
 // and the theme, with Support us at the bottom, from the desktop menus' links.
+import type { Ctx } from "../../../core/ext/api";
 import { escapeHtml } from "../../../lib/html";
 import { icon, word } from "./words";
 
@@ -25,13 +26,12 @@ const section = (title: string, className: string, children: Node[]) => {
   return element;
 };
 
-/** builds the sheet (hidden) after the nav, from the desktop menus' links */
-export function sheetMarkup(nav: HTMLElement): SheetMarkup {
+/** builds the sheet (hidden) after the nav (the nav.after place), from the desktop menus' links */
+export function sheetMarkup(mount: Ctx["mount"]): SheetMarkup {
   const doc = document;
   const CD = window.CD;
 
-  const sheet = doc.createElement("div");
-  sheet.id = "mm";
+  const sheet = mount("nav.after", { id: "mm" });
   sheet.hidden = true;
   sheet.setAttribute("role", "dialog");
   sheet.setAttribute("aria-modal", "true");
@@ -80,11 +80,10 @@ export function sheetMarkup(nav: HTMLElement): SheetMarkup {
   footer.innerHTML = `<button type=button class=phone-menu__settings aria-haspopup=dialog>${icon("gear")}<span data-i=settings.title>Settings</span></button><div class=phone-menu__theme role=group aria-label="${escapeHtml(word("settings.theme", "Theme"))}"><button type=button data-t=l>${icon("sun")}<span>${escapeHtml(word("theme.light", "Light"))}</span></button><button type=button data-t=d>${icon("moon")}<span>${escapeHtml(word("theme.dark", "Dark"))}</span></button></div><a class=support href="${escapeHtml(supportLink.href)}" target=_blank rel=noopener>${icon("heart")}<span data-i=navbar.supportUs>Support us</span></a>`;
   box.append(footer);
 
-  sheet.append(box);
-  (nav.closest("#no") || nav).after(sheet);
-  for (const element of sheet.querySelectorAll("[id]")) {
+  for (const element of box.querySelectorAll("[id]")) {
     element.removeAttribute("id");
   }
+  sheet.append(box);
   CD?.translateTree?.(sheet);
   return { sheet: sheet, search: searchButton, pins: pinsSection };
 }

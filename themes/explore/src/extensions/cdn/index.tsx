@@ -4,14 +4,14 @@
 // and sample values are in state/endpoints.ts.
 //
 // mount() sets up, in order:
-// 1. the side list in #side, the chips and the builder in #center, the parameter popover in body;
+// 1. the side list in #side (view.side), the chips and the builder in #center (view.center), the
+//    parameter popover in body (overlay);
 // 2. the picked values (the defaults) and the endpoint (from the hash, else "centered");
 // 3. the parameter popover's closing, the clicks (endpoint, parameter, picked value) and
 //    hashchange;
 // 4. draws it all.
 import { connectCopyButtons } from "../../lib/clipboard";
 import { type Dict, loadStrings, type Translate } from "../../lib/dict";
-import { freshRenderer, viewContainer } from "../../lib/render";
 import "../../styles/tool-views.css";
 import type { Ctx } from "../../core/ext/api";
 import { EndpointChips } from "./components/EndpointChips";
@@ -38,9 +38,7 @@ const POPOVER_GAP = 8;
  *  dismiss fires before the button's click), so it does not reopen it */
 const SAME_PRESS_MS = 400;
 
-type Renderer = ReturnType<typeof freshRenderer>;
-
-/** where the builder draws */
+/** where the builder draws: each is drawn as a new tree (render's fresh) */
 interface Frame {
   /** the endpoints, in #side */
   side: HTMLElement;
@@ -50,10 +48,7 @@ interface Frame {
   builder: HTMLElement;
   /** the parameter popover (#cdnpop), in body */
   popover: HTMLElement;
-  toSide: Renderer;
-  toChips: Renderer;
-  toBuilder: Renderer;
-  toPopover: Renderer;
+  render: Ctx["render"];
 }
 
 /** the builder's strings, its boxes and what is picked */
@@ -70,16 +65,10 @@ interface Builder {
   lastClosed: [HTMLElement | null, number];
 }
 
-let mounted = false;
-
-/** shows the CDN link builder, once per page load */
+/** shows the CDN link builder */
 export default async function mount(ctx: Ctx) {
-  if (mounted) {
-    return;
-  }
-  mounted = true;
   const t: Translate = await loadStrings(en, lazyDictionaries);
-  const frame = buildFrame(t);
+  const frame = buildFrame(ctx, t);
   connectCopyButtons(ctx, frame.builder);
   const view: Builder = {
     t,
@@ -95,29 +84,24 @@ export default async function mount(ctx: Ctx) {
   for (const container of [frame.side, frame.chips, frame.builder, frame.popover]) {
     container.addEventListener("click", onClick);
   }
-  addEventListener("hashchange", () => followHash(view));
+  addEventListener("hashchange", () => followHash(view), { signal: ctx.signal });
   draw(view);
 }
 
-/** the builder's boxes, put in place, with a renderer for each */
-function buildFrame(t: Translate): Frame {
-  const side = viewContainer("div");
+/** the builder's boxes, in their places */
+function buildFrame({ mount: mountBox, render }: Ctx, t: Translate): Frame {
+  const side = mountBox("view.side");
   // below 1240px main.css hides #side, so the same endpoints ride above the builder as a row of
   // chips
-  const chips = viewContainer("nav", "cdn-chips");
+  const chips = mountBox("view.center", { tag: "nav", class: "cdn-chips" });
   chips.setAttribute("aria-label", t("eps"));
-  const builder = viewContainer("div", "cdn-builder");
-  const popover = viewContainer("div", "popover-menu glass cdn-picker");
+  const builder = mountBox("view.center", { class: "cdn-builder" });
+  const popover = mountBox("overlay", {
+    id: "cdnpop",
+    class: "view-box popover-menu glass cdn-picker",
+  });
   popover.setAttribute("popover", "");
-  popover.id = "cdnpop";
-
-  document.getElementById("side")?.append(side);
-  document.getElementById("center")?.append(chips, builder);
-  document.body.append(popover);
-  const [toSide, toChips, toBuilder, toPopover] = [side, chips, builder, popover].map(
-    freshRenderer,
-  );
-  return { side, chips, builder, popover, toSide, toChips, toBuilder, toPopover };
+  return { side, chips, builder, popover, render };
 }
 
 /** the endpoint the hash names, if it names one */
@@ -188,9 +172,11 @@ function closePopover(popover: HTMLElement) {
 
 /** our own [popover], placed under the underlined value */
 function openPopover(view: Builder, value: HTMLElement) {
-  const { popover, toPopover } = view.frame;
+  const { popover, render } = view.frame;
   const param = value.dataset.fp as Param;
-  toPopover(<ParameterMenu t={view.t} param={param} values={view.selection} />);
+  render(popover, <ParameterMenu t={view.t} param={param} values={view.selection} />, {
+    fresh: true,
+  });
   popover.classList.toggle("cdn-picker", param !== "patch");
   view.openedBy = value;
   popover.showPopover();
@@ -231,10 +217,12 @@ function draw(view: Builder) {
 /** the endpoints in #side and as chips */
 function drawSide({ t, frame, selection, current }: Builder) {
   const image = (endpoint: string) => imageOf(selection, endpoint);
-  frame.toSide(<SideList t={t} current={current} image={image} />);
+  frame.render(frame.side, <SideList t={t} current={current} image={image} />, { fresh: true });
   // keep the row where it was scrolled, and bring the current chip into view when it sits outside
   const scrolled = frame.chips.scrollLeft;
-  frame.toChips(<EndpointChips t={t} current={current} image={image} />);
+  frame.render(frame.chips, <EndpointChips t={t} current={current} image={image} />, {
+    fresh: true,
+  });
   frame.chips.scrollLeft = scrolled;
   centerCurrentChip(frame.chips, scrolled);
 }
@@ -263,7 +251,8 @@ function drawCenter({ t, frame, selection, current }: Builder) {
   // the "same file on raw" link holds only for the default values
   const sameFile = rawPath && isDefault(selection) ? rawPath : "";
 
-  frame.toBuilder(
+  frame.render(
+    frame.builder,
     <>
       <EndpointHeader t={t} endpoint={current} kind={kind} />
       <UrlBar t={t} pattern={pattern} values={selection} url={url} open={isJson ? url : image} />
@@ -280,5 +269,6 @@ function drawCenter({ t, frame, selection, current }: Builder) {
       {sameFile ? <SameFile t={t} path={sameFile} /> : null}
       <EndpointReference t={t} pattern={pattern} params={params} kind={kind} />
     </>,
+    { fresh: true },
   );
 }

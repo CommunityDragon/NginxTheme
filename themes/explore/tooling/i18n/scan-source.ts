@@ -7,15 +7,15 @@ import type { FlatDictionary } from "./compare-locales.ts";
 import { scanShell } from "./scan-shell.ts";
 import { callArguments, literalText, unescapeText, walk } from "./source-text.ts";
 
-/** the main dictionary's keys over `files`. `extensionIds`: the extensions; `commandIds`: their
- *  command ids, which look like keys but are not */
+/** the main dictionary's keys over `files`. `extensionIds`: the extensions; `notKeys`: their
+ *  command ids and the place names, which look like keys but are not */
 export function scanSource(
   root: string,
   files: string[],
   games: BuildGame[],
   mainEnglish: FlatDictionary,
   extensionIds: string[],
-  commandIds: Set<string>,
+  notKeys: Set<string>,
 ) {
   const english = mainEnglish.strings;
   const drift: string[] = [];
@@ -129,7 +129,7 @@ export function scanSource(
     }
   }
   for (const key of used) {
-    if (!(key in english) && !commandIds.has(key) && /^[a-z]\w*\.[a-z]/i.test(key)) {
+    if (!(key in english) && !notKeys.has(key) && /^[a-z]\w*\.[a-z]/i.test(key)) {
       const known =
         Object.keys(english).some((englishKey) => englishKey.startsWith(`${key}.`)) ||
         mainEnglish.pluralBases.has(key) ||

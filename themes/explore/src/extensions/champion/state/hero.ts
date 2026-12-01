@@ -1,6 +1,7 @@
 // The page's hero for a champion: cross-fade the selected skin's splash in behind the heading and
 // swap the heading text for the champion's name and title.
-import { $ } from "../../../lib/view-root";
+/** document.getElementById */
+const $ = (id: string) => document.getElementById(id);
 
 /** how long a replaced splash takes to fade out before it is removed */
 const FADE_OUT_MS = 800;

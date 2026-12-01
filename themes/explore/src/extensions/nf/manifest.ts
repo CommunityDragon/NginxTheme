@@ -7,4 +7,5 @@ export default {
   name: "Not found page",
   description: "On a missing address, finds the closest folder that exists.",
   activate: [{ page: "nf", exists: "#nfPath" }],
+  contributes: { places: { "nf.path": 0 } },
 } satisfies Manifest;

@@ -10,19 +10,18 @@
 //
 // For other extensions (documented in ARCHITECTURE.md):
 //   - `cd:sel` on document, detail {name, href, url, kb} | null, after each selection change
-//   - #details #dw: an empty slot above the panel body for page widgets; this extension never
-//     touches it
+//   - the details.top place (#dw): an empty slot above the panel body for other extensions' boxes;
+//     this extension never touches it
 //   - `cd:pins` on document after the pin button changed localStorage cd.pins (pins extension)
 //
 // mount() sets up, in order:
-// 1. the panel's bar and body in aside#details;
+// 1. the panel's bar and body in aside#details (the details place);
 // 2. drawing: "This folder" or the selected file, and its text preview once it is loaded;
 // 3. selection: the row's highlight, the URL hash, `cd:sel` and the phone's sheet;
 // 4. the events: panel buttons and file links (clicks), Back / Forward, and the keys;
 // 5. the phone's sticky folder toolbar;
 // 6. the first panel: the file a #f= link names, or "This folder".
 
-import { Fragment, render } from "preact";
 import type { Ctx } from "../../core/ext/api";
 import { SELECTION_EVENT, sendEvent } from "../../lib/events";
 import { fit } from "../../lib/fit";
@@ -50,30 +49,26 @@ type Cause = "click" | "kb" | "pop";
 
 /** fills the details panel and follows the selection */
 export default async function mount(ctx: Ctx) {
-  const { CD, route, toast } = ctx;
+  const { CD, route, toast, render, signal } = ctx;
   const action = fileActions(ctx);
-  const detailsElement = doc.getElementById("details");
-  if (!detailsElement) {
-    return;
-  }
-  const panel = detailsElement;
   const base = location.pathname;
   const absoluteUrl = (href: string) => location.origin + base + href;
-  const rows = await readyRows();
+  const rows = await readyRows(ctx);
   const hash = selectionHash(rows);
   let selected: Row | null = null;
   const version = currentVersion(CD, route.patch);
-  const { bar, main } = renderFrame(panel);
+  const panel = ctx.claim("details");
+  const { bar, main } = renderFrame(panel, render);
 
   const view = panelView({
     content: { CD, route, rows, base, absoluteUrl, action, version },
     bar,
     main,
+    render,
     selected: () => selected,
   });
 
-  const selectionStyle = doc.createElement("style");
-  doc.head.append(selectionStyle);
+  const selectionStyle = ctx.style();
   const close = sheet({ panel, bar, selected: () => selected, clear: () => select(null) });
 
   listenClicks({
@@ -86,10 +81,14 @@ export default async function mount(ctx: Ctx) {
     redraw: view.draw,
     close,
   });
-  addEventListener("popstate", () => {
-    hash.popped();
-    select(hash.read(), "pop");
-  });
+  addEventListener(
+    "popstate",
+    () => {
+      hash.popped();
+      select(hash.read(), "pop");
+    },
+    { signal },
+  );
   listenKeys({
     selected: () => selected,
     select: (row) => select(row, "kb"),
@@ -121,7 +120,7 @@ export default async function mount(ctx: Ctx) {
     if (cause !== "pop") {
       hash.write(row, hadSelection);
     }
-    selectionStyle.textContent = row ? selectedRule(row.href) : "";
+    selectionStyle.set(row ? selectedRule(row.href) : "");
 
     view.show();
     if (row) {
@@ -149,9 +148,11 @@ export default async function mount(ctx: Ctx) {
   }
 }
 
-/** the panel's frame: its bar, and its body with an empty slot (#dw) above the main part */
-function renderFrame(panel: HTMLElement) {
+/** the panel's frame: its bar, and its body with an empty slot (#dw, the details.top place)
+ *  above the main part */
+function renderFrame(panel: HTMLElement, render: Ctx["render"]) {
   render(
+    panel,
     <>
       <div class="details-bar" />
       <div class="details-body">
@@ -159,7 +160,6 @@ function renderFrame(panel: HTMLElement) {
         <div class="details-main" />
       </div>
     </>,
-    panel,
   );
   panel.hidden = false;
   return {
@@ -174,36 +174,35 @@ interface ViewOptions {
   content: Omit<ContentOptions, "tab" | "loaded">;
   bar: HTMLElement;
   main: HTMLElement;
+  render: Ctx["render"];
   /** the selected file, null for "This folder" */
   selected: () => Row | null;
 }
 
 /** draws the panel: "This folder" or the selected file, on the tab picked, with its text preview
  *  once it is loaded */
-function panelView({ content: contentOptions, bar, main, selected }: ViewOptions) {
+function panelView({ content: contentOptions, bar, main, render, selected }: ViewOptions) {
   let tab = "latest";
   // the loaded preview of a text file (or its .bin's JSON), once it is in; null when it failed
   let loaded: Preview | null | undefined;
   // counts the previews asked for: one that comes in after a newer selection is dropped
   let token = 0;
-  // each selection or tab is a new panel, its elements as fresh as innerHTML made them (focus does
-  // not stay on the last file's buttons); a loaded preview or a pin only updates the one in place
-  let generation = 0;
   const content = panelContent({ ...contentOptions, tab: () => tab, loaded: () => loaded });
 
-  return { draw, show, pickTab, forgetPreview, preview };
+  return { draw: () => draw(), show, pickTab, forgetPreview, preview };
 
-  function draw() {
+  /** fresh: a new panel, its elements as fresh as innerHTML made them (focus does not stay on the
+   *  last file's buttons); else (a loaded preview, a pin) the one in place is updated */
+  function draw(fresh = false) {
     const row = selected();
     const [barContent, bodyContent] = row ? content.file(row) : content.folder();
-    render(<Fragment key={generation}>{barContent}</Fragment>, bar);
-    render(<Fragment key={generation}>{bodyContent}</Fragment>, main);
+    render(bar, barContent, { fresh });
+    render(main, bodyContent, { fresh });
   }
 
-  /** a new panel */
+  /** each selection or tab is a new panel */
   function show() {
-    generation += 1;
-    draw();
+    draw(true);
   }
 
   function pickTab(picked: string) {

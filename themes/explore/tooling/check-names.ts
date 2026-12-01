@@ -48,7 +48,7 @@ const ALLOWED: Record<string, string> = {
   en: "English: the manifest's `en` label and the `virtual:cd-en` module",
   ctx: "the extension context; the guide and every manifest example call it `ctx`",
   Ctx: "the type of `ctx` (src/core/ext/api.ts)",
-  $: "the id lookup helper (boot/dom.ts, core/dom.ts, lib/view-root.ts)",
+  $: "the id lookup helper (boot/dom.ts, core/dom.ts, the champion view's state/hero.ts)",
 };
 
 /** Single capital letters are type parameters (T, K, V). */
@@ -126,16 +126,6 @@ const FIXED: { file: string; names: string[]; why: string }[] = [
     file: "src/boot/i18n.ts",
     names: ["el"],
     why: "boot code: the minifier picks its letters from the characters the source uses, so a longer name changes the inlined boot script's bytes",
-  },
-  {
-    file: "src/lib/rows.ts",
-    names: ["cd"],
-    why: "the row data boot/listing.ts hangs on the listing as `.cd`",
-  },
-  {
-    file: "src/extensions/sort/state/sort-rows.ts",
-    names: ["cd"],
-    why: "the row data boot/listing.ts hangs on the listing as `.cd`",
   },
   {
     file: "src/lib/events.ts",

@@ -13,6 +13,9 @@
 // mount() sets up, in order:
 // 1. the exact values' fetch, started by the first hover or focus on a head;
 // 2. a click on a head's link sorts in place (sortRows) instead of following it.
+import type { Ctx } from "../../core/ext/api";
+import { LIST_ROWS_HOOK } from "../../lib/events";
+import type { ListRows } from "../../lib/rows";
 import { exactValues } from "./state/exact";
 import { COLUMN_KEYS, sortRows } from "./state/sort-rows";
 
@@ -20,7 +23,7 @@ import { COLUMN_KEYS, sortRows } from "./state/sort-rows";
 const EXACT_WAIT_MS = 1500;
 
 /** sorts the listing in place on a click on its column heads */
-export default function mount() {
+export default function mount({ CD, hooks }: Ctx) {
   const doc = document;
   const list = doc.getElementById("list");
   const head = list?.querySelector("thead");
@@ -35,6 +38,7 @@ export default function mount() {
   head.addEventListener("focusin", warmUp, { once: true });
 
   head.addEventListener("click", async (e) => {
+    // 1. the column head's link, from a plain click
     const link = (e.target as Element).closest?.<HTMLAnchorElement>("th a");
     if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
       return;
@@ -46,13 +50,19 @@ export default function mount() {
     }
     e.preventDefault();
     const descending = params.get("O") === "D";
-    // a size or date sort waits (briefly) for the exact values; names need none
+
+    // 2. a size or date sort waits (briefly) for the exact values; names need none
     const exact = column
       ? await Promise.race([
           loadExact(),
           new Promise<null>((resolve) => setTimeout(() => resolve(null), EXACT_WAIT_MS)),
         ])
       : null;
-    sortRows(list, { column, descending }, exact);
+
+    // 3. a big listing's rows are the vlist extension's arrays
+    const [virtualRows] = CD.isBigListing
+      ? ((await hooks.ask(LIST_ROWS_HOOK)) as (ListRows | undefined)[])
+      : [];
+    sortRows(list, { column, descending }, exact, virtualRows);
   });
 }

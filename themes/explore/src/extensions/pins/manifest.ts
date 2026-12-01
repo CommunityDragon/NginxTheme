@@ -6,4 +6,5 @@ export default {
   name: "Pinned",
   description: "Folders and files you pinned, in the sidebar.",
   activate: [{ page: "dir", minWidth: 1241, at: "idle" }],
+  contributes: { places: { side: 50 } },
 } satisfies Manifest;

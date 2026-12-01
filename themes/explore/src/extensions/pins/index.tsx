@@ -1,46 +1,38 @@
 // Sidebar "Pinned" section. Pins are pathnames in localStorage cd.pins (folders end in "/"),
-// toggled by the star in the details panel. Hook with the side extension: this extension owns its
-// own <div id=pins>, appended to aside#side after #sidex (which the side extension renders into
-// with Preact), so neither re-render touches the other. Re-renders on `cd:pins` and when another
-// tab changes the list. A file pin opens its folder with the file selected (#f=<name>).
+// toggled by the star in the details panel. Its own <div id=pins> box in the side place (aside#side,
+// after the side extension's #sidex). Re-renders on `cd:pins` and when another tab changes the
+// list. A file pin opens its folder with the file selected (#f=<name>).
 //
 // mount() sets up, in order:
-// 1. the #pins box, appended to aside#side;
+// 1. the #pins box in the side place;
 // 2. draws it now, on cd:pins and when another tab changes cd.pins;
 // 3. a click on a pin to this same folder only changes the hash.
-
-import { render } from "preact";
+import type { Ctx } from "../../core/ext/api";
 import { t } from "../../core/i18n";
 import { onEvent, PINS_EVENT } from "../../lib/events";
 import { readList } from "../../lib/lists";
 import { decodeSafely, iconOf } from "../../lib/rows";
 
 /** the sidebar's Pinned section, kept in step with cd.pins */
-export default function mount() {
-  const side = document.getElementById("side");
-  if (!side) {
-    return;
-  }
-
-  const box = document.createElement("div");
-  box.id = "pins";
-  side.append(box);
-  const draw = () => drawPins(box);
+export default function mount({ mount: mountBox, render, signal }: Ctx) {
+  const box = mountBox("side", { id: "pins" });
+  const draw = () => {
+    const pins = readList("cd.pins");
+    box.hidden = pins.length === 0;
+    render(box, <Pins pins={pins} />);
+  };
   draw();
-  onEvent(PINS_EVENT, draw);
-  addEventListener("storage", (e) => {
-    if (e.key === "cd.pins") {
-      draw();
-    }
-  });
+  signal.addEventListener("abort", onEvent(PINS_EVENT, draw));
+  addEventListener(
+    "storage",
+    (e) => {
+      if (e.key === "cd.pins") {
+        draw();
+      }
+    },
+    { signal },
+  );
   box.addEventListener("click", followPinInFolder);
-}
-
-/** renders the pins into the box, hidden when there are none */
-function drawPins(box: HTMLElement) {
-  const pins = readList("cd.pins");
-  box.hidden = pins.length === 0;
-  render(<Pins pins={pins} />, box);
 }
 
 /** the Pinned heading and one link per pin */

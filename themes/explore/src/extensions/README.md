@@ -34,11 +34,11 @@ src/extensions/<id>/
 - **The manifest is data.** It is `export default {...} satisfies Manifest`, with only `import type`
   imports. The build evaluates it and checks it (`tooling/extensions/manifest-check.ts`); core
   reads it as data. The fields are `name`, `description`,
-  `activate`, `prefetch`, `default`, `required` and `contributes`; the build stops on any other, or
-  on a broken rule, naming the file.
+  `activate`, `prefetch`, `default`, `required`, `live`, `api` and `contributes`; the build stops on
+  any other, or on a broken rule, naming the file.
 - **The code** default-exports `mount(ctx)` (`export function activate(ctx)` works too). It may
-  also export `deactivate(ctx)`, which must undo everything `mount` did. Then a switch in Settings
-  applies at once; without it, a switch applies from the next page on.
+  also export `deactivate(ctx)`, for anything its places and `ctx.signal` don't undo. With one, or
+  with `live: true`, a switch in Settings turns it off at once; otherwise from the next page on.
 
 ```ts
 // manifest.ts
@@ -112,11 +112,58 @@ Don't load on every page what one button needs. Load on the press, and prefetch 
 | `ctx.storage`                    | `get` and `set` on localStorage under `cd.x.<id>.<key>`; never throws                           |
 | `ctx.contributions(kind)`        | every enabled extension's contributions of one kind                                             |
 | `ctx.extensions`                 | `list()`, `set(id, on)` for the user's switches, and `version`, a signal that changes with them |
-| `ctx.signal`                     | aborted on `deactivate`: pass it to `addEventListener`                                          |
+| `ctx.signal`                     | aborted when it turns off: pass it to `addEventListener`                                        |
+| `ctx.render`, `mount`, `claim`   | put things in the page's places (below); undone when it turns off                               |
+| `ctx.move`, `ctx.style`          | move one of the page's elements, add a stylesheet; both undone when it turns off                |
 
 Hooks core emits: `file:select`, `pins:change`, `theme:change` and `route:change`. Extensions emit
 their own, for example `nav:open` (navmenu) and `notFound:closest` (asked by nf). Add `?ext=debug` to
 a URL to log activations and hooks to the console.
+
+## Where an extension can put things
+
+An extension never looks up the page's elements to put things in them. It names a **place**, and
+core finds the element, puts its things there in order, and takes them out again when the
+extension turns off. `src/core/ext/places.ts` has the table; the structure check
+(`tooling/check-structure.ts`) fails on an extension that appends to a place's element, to
+`document.body` or `document.head` itself, or makes its own `<style>`.
+
+- **Stack place:** any number of extensions each add boxes. `ctx.mount(place, {tag, id, class})`
+  returns an empty box; `ctx.render(place, <Thing />)` makes a box and renders into it. Boxes go
+  in rank order, the rank from `contributes.places`.
+- **Owned place:** one element that one extension takes over. `ctx.claim(place)` returns it;
+  `ctx.render(place, …)` claims and renders into it. What core had there comes back when the
+  extension turns off. A second extension claiming it is an error.
+- **`ctx.render(element, …)`** renders into an element inside one of its places, as preact's
+  `render()` does: again into the same element updates it, `{fresh: true}` draws a new tree.
+
+Every place it uses must be in its manifest's `contributes.places`, with a rank: 0-499 for the
+extensions here, 500-899 for ones added at run time, 900 and up for store extensions (not built
+yet). Breaking a rule throws in development and is logged in production. The `view.*` places are
+only for the extension whose view the route shows.
+
+| Place          | Kind  | Element            | For                                                     | Used by                          |
+| -------------- | ----- | ------------------ | ------------------------------------------------------- | -------------------------------- |
+| `land`         | owned | `#land`            | the home page and a game root's landing                 | land                             |
+| `side.panel`   | owned | `#sidex`           | the side column's extras: where you are, recent folders | side                             |
+| `side`         | stack | `#side`            | blocks in the side column                               | pins                             |
+| `view.root`    | owned | `#vwroot`          | a view that draws the whole area                        | champion, emblem, runes, tftplan |
+| `view.center`  | stack | `#center`          | a view's main column, under the path bar                | bin, cdn, docs                   |
+| `view.side`    | stack | `#side`            | a view's side column                                    | bin, cdn, docs                   |
+| `view.actions` | stack | `#center>.pathbar` | buttons on the path bar                                 | bin                              |
+| `details`      | owned | `#details`         | the details panel                                       | details, bin                     |
+| `details.top`  | stack | `#dw`              | a widget at the top of the details panel                | (none yet)                       |
+| `list`         | owned | `#list>tbody`      | the listing's rows (core's rows are not put back)       | vlist                            |
+| `list.body`    | stack | `#list>tbody`      | a second `<tbody>` after the listing's own              | vlist                            |
+| `list.after`   | stack | `#list`            | after the listing                                       | grid                             |
+| `nav`          | owned | `#nav`             | the top bar's menu                                      | navmenu                          |
+| `nav.after`    | stack | `#no`              | after the top bar                                       | navmenu                          |
+| `patch.recent` | owned | `#ppRecent`        | the patch popover's recent list                         | patch                            |
+| `nf.path`      | owned | `#nfPath`          | the 404 page's path                                     | nf                               |
+| `overlay`      | stack | `body`             | dialogs, popovers and palettes over the page            | cdn, navmenu, search, settings   |
+
+`side`, `view.actions` and `details.top` name nothing of the page's own markup, so a store
+extension (not built yet) could be given them.
 
 ## What it contributes
 
@@ -141,12 +188,21 @@ from the default. Boot reads it before the first paint:
 
 `default: false` makes one opt-in. `required: true` makes one impossible to turn off.
 
+Turned off on a page where it already runs, an extension goes at once when its manifest says
+`live: true` or it has a `deactivate(ctx)`; any other one goes on the next page. Going at once, its
+`deactivate(ctx)` runs first, for anything the places don't undo, then its `ctx.signal` aborts,
+which takes out everything it put in places and every listener added with that signal. Set `live`
+only after checking that turning it off in the page leaves the page as it is when it is off from
+the start. Turning one on always waits for the next page.
+
 ## Views
 
 A view is an extension that renders on top of, or instead of, a folder's listing. It is chosen by
 `?view=<name>`, `?bin=<file>` or a game's folder paths (`Game.views`). Boot decides it before the
 first paint and sets `html.has-view-<view>`, so the view's CSS can hide `#list` without a flash.
-The extension activates with `activate: [{ view: "<name>" }]`.
+The extension activates with `activate: [{ view: "<name>" }]`. It draws in `view.root`, the whole
+area, or in boxes of `view.center` and `view.side` under the path bar; these places are only for
+the extension whose view the route shows.
 
 ## Strings
 

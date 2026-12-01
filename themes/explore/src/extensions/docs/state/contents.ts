@@ -8,19 +8,21 @@ export const SECTIONS = ["channels", "folders", "hashed", "bins"];
 /** a heading counts as in view from 90px below the top down to 45% of the screen */
 const IN_VIEW_BAND = "-90px 0px -55% 0px";
 
-/** `side` holds the rendered side index; run once the article is in the page */
-export function followContents(side: HTMLElement) {
+/** `side` holds the rendered side index; run once the article is in the page. It stops when
+ *  signal aborts */
+export function followContents(side: HTMLElement, signal: AbortSignal) {
   const links = [...side.querySelectorAll<HTMLAnchorElement>(".doc-contents a")];
-  watchSections(links);
+  watchSections(links, signal);
   side.addEventListener("click", (e) => onIndexClick(links, e));
 }
 
 /** marks the first section in view as the headings come and go */
-function watchSections(links: HTMLAnchorElement[]) {
+function watchSections(links: HTMLAnchorElement[], signal: AbortSignal) {
   const seen = new Set<string>();
   const observer = new IntersectionObserver((entries) => markFirstSeen(links, seen, entries), {
     rootMargin: IN_VIEW_BAND,
   });
+  signal.addEventListener("abort", () => observer.disconnect());
   for (const id of SECTIONS) {
     const heading = document.getElementById(id);
     if (heading) {

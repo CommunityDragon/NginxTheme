@@ -1,5 +1,6 @@
-// The shared popup under the nav: the three panels (#gpop, #ppop, #lpop) move into it, each with
-// its trigger, and leave the native popover behind.
+// The shared popup under the nav (an overlay box): the three panels (#gpop, #ppop, #lpop) move
+// into it (ctx.move), each with its trigger, and leave the native popover behind.
+import type { Ctx } from "../../../core/ext/api";
 
 /** the shared popup and the panels in it */
 export interface Popup {
@@ -18,18 +19,17 @@ export interface Popup {
 /** builds the shared popup and moves the panels into it; menuButton is the Projects (phone menu)
  *  button */
 export function sharedPopup(
+  { mount, move }: Pick<Ctx, "mount" | "move">,
   nav: HTMLElement,
   menuButton: HTMLElement | null,
   phone: MediaQueryList,
 ): Popup {
   const doc = document;
-  const positioner = doc.createElement("div");
-  positioner.className = "nav-menu";
+  const positioner = mount("overlay", { class: "nav-menu" });
   positioner.hidden = true;
   const popup = doc.createElement("div");
   popup.className = "nav-menu__popup glass";
   positioner.append(popup);
-  doc.body.append(positioner);
 
   const triggers: HTMLElement[] = [];
   const panels: HTMLElement[] = [];
@@ -53,7 +53,7 @@ export function sharedPopup(
     panel.removeAttribute("style");
     panel.classList.remove("glass", "up");
     panel.hidden = true;
-    popup.append(panel);
+    move(panel, popup);
     trigger.removeAttribute("popovertarget");
     trigger.setAttribute("aria-expanded", "false");
     trigger.setAttribute("aria-controls", id);

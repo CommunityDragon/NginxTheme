@@ -1,14 +1,17 @@
 // An extension's ctx (api.ts Ctx; runtime chunk only): its settings, storage, commands and hooks,
-// scoped to its id; its hooks and providers go when its abortController aborts.
+// scoped to its id, and its places (places.ts); its hooks, providers and what it put in places go
+// when its abortController aborts.
 import { type Signal, signal } from "@preact/signals-core";
 import type { Ctx, Listed } from "./api";
 import { addEntry, ask, emit, hooks, providers } from "./hooks";
+import { placesApi } from "./places";
 import {
   commandOwner,
   coreHost,
   extensionRows,
   extensionsVersion,
   listExtensions,
+  manifestOf,
   parseJson,
   setEnabled,
 } from "./registry";
@@ -43,6 +46,12 @@ export function makeContext(
     contributions: (kind) => enabledContributions(kind) as never,
     extensions: { list: listExtensions, set: setEnabled, version: extensionsVersion },
     signal: abortController.signal,
+    ...placesApi({
+      id,
+      manifest: manifestOf(id),
+      view: host.route.view,
+      signal: abortController.signal,
+    }),
   };
 }
 

@@ -1,7 +1,9 @@
-// The listing as data, shared by the details, grid, sort and pins extensions (bundled into a small
+// The listing as data, shared by the details, grid and sort extensions (bundled into a small
 // shared chunk).
-// Rows come from nginx's table, or, once the vlist extension has emptied it (folders over 3000
-// rows), from the arrays vlist keeps on its <tbody class=is-virtual> (`.cd`, see vlist/index.tsx).
+// Rows come from nginx's table, or, on a big listing (folders over 3000 rows) whose table the vlist
+// extension empties, from the arrays vlist answers the list:rows hook with.
+import type { PublicCtx } from "../core/ext/api";
+import { LIST_ROWS_HOOK } from "./events";
 
 /** one listing row */
 export interface Row {
@@ -18,9 +20,14 @@ export interface Row {
   dir: boolean;
 }
 
-type VlistBody = HTMLElement & {
-  cd?: { href: string[]; name: string[]; size: string[]; date: string[] };
-};
+/** the rows vlist took over from a big listing's table, one array per field, in the listing's
+ *  order (the sort extension reorders them in place); the list:rows hook's answer */
+export interface ListRows {
+  href: string[];
+  name: string[];
+  size: string[];
+  date: string[];
+}
 
 /** decodeURIComponent that keeps a malformed escape as it is */
 export const decodeSafely = (text: string) => {
@@ -42,19 +49,16 @@ const makeRow = (href: string, size: string, date: string): Row => {
   };
 };
 
-/** the rows once read: the listing does not change under a page */
+/** the rows once read (readyRows): the listing does not change under a page */
 let cachedRows: Row[] | undefined;
 
 function readRows(): Row[] {
-  if (cachedRows === undefined) {
-    const vlistBody = document.querySelector<VlistBody>("#list tbody.is-virtual");
-    cachedRows = vlistBody?.cd ? vlistRows(vlistBody.cd) : tableRows();
-  }
+  cachedRows ??= tableRows();
   return cachedRows;
 }
 
 /** the rows from the arrays vlist keeps */
-function vlistRows({ href, size, date }: NonNullable<VlistBody["cd"]>): Row[] {
+function vlistRows({ href, size, date }: ListRows): Row[] {
   const rows: Row[] = [];
   for (let i = 0; i < href.length; i++) {
     rows.push(makeRow(href[i], size[i], date[i]));
@@ -100,23 +104,14 @@ export function orderRows(permutation: number[], link: (href: string) => string)
   }
 }
 
-/** rows once they can be read cheaply: on big folders (html.big) waits for the vlist extension
- *  to move them into arrays rather than walking thousands of table rows a second time */
-export function readyRows(): Promise<Row[]> {
-  const list = document.getElementById("list");
-  if (!window.CD.isBigListing || !list || list.querySelector("tbody.is-virtual")) {
-    return Promise.resolve(readRows());
+/** the listing's rows: on a big listing (html.big) the vlist extension's (it empties the table),
+ *  else the table's */
+export async function readyRows({ hooks }: Pick<PublicCtx, "hooks">): Promise<Row[]> {
+  if (cachedRows === undefined && window.CD.isBigListing) {
+    const [lists] = (await hooks.ask(LIST_ROWS_HOOK)) as (ListRows | undefined)[];
+    cachedRows ??= lists ? vlistRows(lists) : undefined;
   }
-  return new Promise((resolve) => {
-    const observer = new MutationObserver(() => {
-      if (!list.querySelector("tbody.is-virtual")) {
-        return;
-      }
-      observer.disconnect();
-      resolve(readRows());
-    });
-    observer.observe(list, { childList: true, subtree: true });
-  });
+  return readRows();
 }
 
 /** rows that pass the current filter */

@@ -1,5 +1,6 @@
 // The phone sheet's behaviour: search and settings hand off to what opens over it, the theme
 // buttons, links that leave, and Tab kept inside.
+import type { Ctx } from "../../../core/ext/api";
 import { onEvent, SEARCH_OPEN_EVENT } from "../../../lib/events";
 import { escapeHtml } from "../../../lib/html";
 import type { SheetHistory } from "./sheet-history";
@@ -21,7 +22,8 @@ export interface PhoneSheet {
 
 /** what the phone's sheet works on */
 export interface SheetDeps {
-  nav: HTMLElement;
+  /** ctx.mount: the sheet goes after the nav (nav.after) */
+  mount: Ctx["mount"];
   /** the menu button */
   menuButton: HTMLElement | null;
   /** search's full-screen palette */
@@ -40,7 +42,7 @@ const SETTINGS_WAIT_FRAMES = 180;
 
 /** builds the sheet and wires its buttons, links and Tab */
 export function phoneSheet(deps: SheetDeps): PhoneSheet {
-  const markup = sheetMarkup(deps.nav);
+  const markup = sheetMarkup(deps.mount);
   const { sheet, search: searchButton } = markup;
   searchButton.addEventListener("click", () => handOffToSearch(deps));
 

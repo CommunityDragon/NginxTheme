@@ -6,9 +6,10 @@
 // Plain DOM, no Preact: the panels are already in the page. The CSS is inlined into this chunk
 // (one file fewer in core's preload map, which is on the critical path).
 //
-// mount() sets up, in order (once a page):
-// 1. the CSS;
-// 2. the shared popup, the current game marked in it, and the extra links;
+// mount() sets up, in order:
+// 1. the CSS (ctx.style) and the nav (claimed: this owns it while on);
+// 2. the shared popup (overlay) with the panels moved into it, the current game marked in it, and
+//    the extra links;
 // 3. the desktop panel, the sheet's history entry and the phone menu;
 // 4. the panel's input: hover, clicks and keys;
 // 5. the first open: the panel a native popover had open, else the phone's sheet built ahead, or
@@ -25,14 +26,8 @@ import { sheetHistory } from "./state/sheet-history";
 /** turns the nav's menus into one animated panel, and the phone's sheet */
 export default function mount(ctx: Ctx) {
   const doc = document;
-  const nav = doc.getElementById("nav");
-  if (!nav || nav.dataset.nm) {
-    return;
-  }
-  nav.dataset.nm = "1";
-  const style = doc.createElement("style");
-  style.textContent = css;
-  doc.head.append(style);
+  ctx.style(css);
+  const nav = ctx.claim("nav");
 
   const phone = matchMedia("(max-width:860px)");
   // search's full-screen palette
@@ -42,7 +37,7 @@ export default function mount(ctx: Ctx) {
   // sheet)
   const menuButton = doc.getElementById("projBtn");
 
-  const popup = sharedPopup(nav, menuButton, phone);
+  const popup = sharedPopup(ctx, nav, menuButton, phone);
   markCurrentGame();
   addExtraLinks();
   window.CD?.translateTree?.(popup.popup);
@@ -52,7 +47,6 @@ export default function mount(ctx: Ctx) {
   const entry = sheetHistory(phone, (open) => menu.toggle(open));
   const menu = phoneMenu({
     ctx,
-    nav,
     menuButton,
     phone,
     fullScreenSearch,

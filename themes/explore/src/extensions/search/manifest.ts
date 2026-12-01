@@ -16,5 +16,6 @@ export default {
   prefetch: [{ hover: "[data-search]" }],
   contributes: {
     commands: [{ id: "search.open", keys: ["/", "mod+k"], input: true }],
+    places: { overlay: 0 },
   },
 } satisfies Manifest;

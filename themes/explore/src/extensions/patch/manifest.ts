@@ -7,4 +7,5 @@ export default {
   name: "Patch picker",
   description: "Switches the folder you are in to another patch.",
   activate: [{ press: ".crumbs .patch" }, { exists: ".crumbs .patch", at: "idle" }],
+  contributes: { places: { "patch.recent": 0 } },
 } satisfies Manifest;

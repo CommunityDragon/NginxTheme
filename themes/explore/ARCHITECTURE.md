@@ -18,18 +18,19 @@ Everything is client-side. nginx and the server need no changes.
 4. An extension's `index.tsx` default-exports `mount(ctx)`, which draws its part of the page.
    (Search names it `activate(ctx)` instead; the host calls either.)
 
-**Eight words to know.** Everything else is ordinary TypeScript and Preact.
+**Nine words to know.** Everything else is ordinary TypeScript and Preact.
 
-| Word          | What it is                                                                                              | Where                                     |
-| ------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| boot script   | the code that runs before the first paint: classes on `<html>`, `window.CD`, the listing's rows         | `src/boot/boot.ts`                        |
-| `window.CD`   | what the boot script found out (page type, game, view, language) and its helpers (`CD.t`, ...)          | `src/boot/cd.ts`, typed in `types.d.ts`   |
-| core          | the one module script on every page: the boot wiring, the host and every manifest; no extension code    | `src/core/main.ts`                        |
-| extension     | a feature in a folder of its own, loaded only when needed and switchable off in Settings                | `src/extensions/<id>/`                    |
-| manifest      | an extension's data: when to load it (conditions) and what it adds (commands, keys)                     | `src/extensions/<id>/manifest.ts`         |
-| condition     | one rule in a manifest: a page state (`page`, `view`, `game`), a press, a hook or idle                  | `match()` in `src/core/ext/conditions.ts` |
-| `ctx`         | what `mount(ctx)` gets:    `CD`, `route`, `t`, `toast`, `hooks`, `commands`, `settings`, `storage`, ... | `src/core/ext/api.ts`                     |
-| events, hooks | the names that join extensions which never import each other (`cd:sel`, `nav:open`, ...)                | `src/lib/events.ts`                       |
+| Word          | What it is                                                                                             | Where                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| boot script   | the code that runs before the first paint: classes on `<html>`, `window.CD`, the listing's rows        | `src/boot/boot.ts`                        |
+| `window.CD`   | what the boot script found out (page type, game, view, language) and its helpers (`CD.t`, ...)         | `src/boot/cd.ts`, typed in `types.d.ts`   |
+| core          | the one module script on every page: the boot wiring, the host and every manifest; no extension code   | `src/core/main.ts`                        |
+| extension     | a feature in a folder of its own, loaded only when needed and switchable off in Settings               | `src/extensions/<id>/`                    |
+| manifest      | an extension's data: when to load it (conditions) and what it adds (commands, keys)                    | `src/extensions/<id>/manifest.ts`         |
+| condition     | one rule in a manifest: a page state (`page`, `view`, `game`), a press, a hook or idle                 | `match()` in `src/core/ext/conditions.ts` |
+| `ctx`         | what `mount(ctx)` gets: `CD`, `route`, `t`, `toast`, `hooks`, `commands`, `render`, `mount`, ...       | `src/core/ext/api.ts`                     |
+| place         | a named spot core's markup keeps for extensions (`view.center`, `overlay`, ...); `ctx.render` fills it | `src/core/ext/places.ts`                  |
+| events, hooks | the names that join extensions which never import each other (`cd:sel`, `nav:open`, ...)               | `src/lib/events.ts`                       |
 
 **How an extension loads.** The host checks each manifest's `activate` conditions. A page-state
 condition is checked at once; a press, hover or focus waits for that element; idle waits for the
@@ -316,7 +317,8 @@ Paths are under `src/`.
 2. **Activate.** `extensions/search/index.ts` calls `warmSearch(ctx.route)`, which starts the
    worker, `workers/search/worker.ts`, with `new Worker(new URL(...), {type: "module"})` and sends
    `{type: "open", patch, base, peek}`. It registers `search.open`, which calls `mountSearch`
-   (`extensions/search/state/mount.tsx`) to render the palette.
+   (`extensions/search/state/mount.tsx`) to render the palette in `#searchRoot`, the extension's
+   `overlay` box, made on the first open.
 3. **Load the index, in the worker.** `workers/search/cache.ts` reads the saved index from
    IndexedDB. Otherwise `source.ts` and `load.ts` download `/<patch>/cdragon/files.exported.txt`
    and index it while it streams. The engine itself is `lib/search/`.
@@ -452,11 +454,15 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
   `pins:change`; it also emits `theme:change` and `route:change`. Every event and hook name is
   declared once in `src/lib/events.ts`: send with `sendEvent`, listen with `onEvent`, and use
   "find all references" on a name to see who sends and who hears it.
-- **`#dw`** at the top of the details body is an empty slot, hidden while empty, for a widget.
-  It exists only while the details extension is on.
+- **`#dw`** at the top of the details body is the `details.top` place, hidden while empty, for a
+  widget. It exists only while the details extension is on.
 - **Reacting to the selected file** (a preview, a widget): listen to the hook `file:select` (or
-  `onEvent` the `cd:sel` event: the same thing) and draw into `#dw`. `contributes.fileActions`
-  only adds a link button to the panel; it runs no code.
+  `onEvent` the `cd:sel` event: the same thing) and `ctx.render("details.top", …)`.
+  `contributes.fileActions` only adds a link button to the panel; it runs no code.
+- **A big listing's rows** (`CD.isBigListing`) are not all in `#list`: the vlist extension keeps
+  them as arrays and draws the visible ones. `ctx.hooks.ask("list:rows")` (`LIST_ROWS_HOOK`)
+  returns them (`ListRows`, `src/lib/rows.ts`; sort uses it). `readyRows(ctx)`, in the same file,
+  gives every row of any listing, from those arrays or from the table.
 
 ### i18n and the theme without a flash
 

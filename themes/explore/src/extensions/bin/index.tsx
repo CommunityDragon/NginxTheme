@@ -5,20 +5,19 @@
 // in idle-time slices. The parsed file is cached in IndexedDB and revalidated with its ETag.
 //
 // mount() sets up, in order:
-// 1. the frame: copy-link and open-JSON in the core pathbar, the toolbar and the tree in #center,
-//    the side index in #side, the details card in #details;
+// 1. the frame, in its places: copy-link and open-JSON in the pathbar (view.actions), the toolbar
+//    and the tree in #center (view.center), the side index in #side (view.side), the details card
+//    in #details (details);
 // 2. loads the .bin.json (cached) and, when it fails, says why and stops;
 // 3. the view state, from the object in the URL's hash;
 // 4. the side index, the details card, the tree, the object list and the search;
 // 5. the events: side index clicks, the filter, the toolbar's tabs and expand button, and "/";
 // 6. draws the side index, the details card and the first page of objects, and scrolls to the
 //    object in the hash.
-import { render } from "preact";
 import { patchRoot } from "../../core/route";
 import { connectCopyButtons, copyText } from "../../lib/clipboard";
 import { type Dict, loadStrings, type Translate } from "../../lib/dict";
 import { fragment } from "../../lib/fragment";
-import { freshRenderer, viewContainer } from "../../lib/render";
 import "../../styles/tool-views.css";
 import type { Ctx } from "../../core/ext/api";
 import { LoadError } from "./components/LoadError";
@@ -44,7 +43,6 @@ const FILTER_PAUSE_MS = 120;
 /** the status a missing file answers with */
 const NOT_FOUND = 404;
 
-type Renderer = ReturnType<typeof freshRenderer>;
 type ObjectList = ReturnType<typeof createList>;
 
 /** the file ?bin= names, and the .bin.json the exporter wrote next to it */
@@ -63,10 +61,9 @@ interface Frame {
   box: HTMLElement;
   /** the side index's box in #side */
   side: HTMLElement;
-  toSide: Renderer;
   /** #details, the selected object's card */
   detailsPane: HTMLElement;
-  toDetails: Renderer;
+  render: Ctx["render"];
 }
 
 /** the loaded file and what its panes are drawn with */
@@ -78,14 +75,8 @@ interface Viewer {
   state: ViewState;
 }
 
-let mounted = false;
-
-/** shows the .bin named by ?bin= as a tree, once per page load */
+/** shows the .bin named by ?bin= as a tree */
 export default async function mount(ctx: Ctx) {
-  if (mounted) {
-    return;
-  }
-  mounted = true;
   const t: Translate = await loadStrings(en, lazyDictionaries);
   const source = binSource();
   const rawOf = rawUrlOf(ctx.CD);
@@ -103,7 +94,7 @@ export default async function mount(ctx: Ctx) {
   const state = viewState(bin, hashKey);
   const viewer: Viewer = { t, source, rawOf, bin, state };
 
-  const drawSide = sideDrawer(ctx.CD, frame.toSide, viewer);
+  const drawSide = sideDrawer(ctx.CD, frame, viewer);
   const drawDetails = () => drawDetailsCard(frame, viewer);
   const tree = createTree({ t, rawOf, query: () => state.query.trim() });
   const list = createList({
@@ -119,9 +110,9 @@ export default async function mount(ctx: Ctx) {
   const search = () => find(state.query, state.type, list.show);
 
   listenSideIndex(frame.side, state, { select: list.select, drawSide, search });
-  const filterInput = listenFilter(state, search);
+  const filterInput = listenFilter(frame.bar, state, search);
   listenToolbar(frame.bar, state, list);
-  focusFilterOnSlash(filterInput);
+  focusFilterOnSlash(filterInput, ctx.signal);
 
   drawSide();
   document.getElementById("layout")?.classList.remove("no-details");
@@ -146,32 +137,23 @@ function rawUrlOf(CD: Ctx["CD"]) {
   return (path: string) => `${root}game/${path.toLowerCase().replace(/\.(dds|tex)$/, ".png")}`;
 }
 
-/** copy-link and open-JSON in the core pathbar, the toolbar and the tree in #center, the side
- *  index in #side, the details card in #details */
+/** copy-link and open-JSON in the pathbar, the toolbar and the tree in #center, the side index
+ *  in #side, the details card in #details */
 function buildFrame(ctx: Ctx, t: Translate, jsonUrl: string): Frame {
+  const { render, mount: mountBox } = ctx;
   addPathActions(ctx, t, jsonUrl);
-  const bar = viewContainer("div", "toolbar");
-  render(<Toolbar t={t} />, bar);
-  const box = viewContainer("div", "bin-tree");
-  box.id = "btree";
-  document.getElementById("center")?.append(bar, box);
-  const side = viewContainer("div");
-  document.getElementById("side")?.append(side);
-  const toSide = freshRenderer(side);
-  const detailsPane = document.getElementById("details") as HTMLElement;
-  detailsPane.textContent = "";
-  const toDetails = freshRenderer(detailsPane);
+  const bar = render("view.center", <Toolbar t={t} />, { class: "toolbar" });
+  const box = mountBox("view.center", { class: "bin-tree", id: "btree" });
+  const side = mountBox("view.side");
+  const detailsPane = ctx.claim("details");
   connectCopyButtons(ctx, detailsPane);
-  return { bar, box, side, toSide, detailsPane, toDetails };
+  return { bar, box, side, detailsPane, render };
 }
 
 function addPathActions(ctx: Ctx, t: Translate, jsonUrl: string) {
-  const pathbar = document.querySelector("#center>.pathbar");
   // the crumbs (file name last) stay on one line by themselves: core folds the middle to fit
-  const actions = viewContainer("div", "pathbar__actions");
-  render(<PathActions t={t} jsonUrl={jsonUrl} />, actions);
-  pathbar?.append(actions);
-  pathbar?.addEventListener("click", (e) => {
+  const actions = ctx.render("view.actions", <PathActions t={t} jsonUrl={jsonUrl} />);
+  actions.addEventListener("click", (e) => {
     if ((e.target as Element).closest("[data-link]")) {
       copyText(ctx, location.href);
     }
@@ -214,11 +196,12 @@ function isMissing(url: string) {
 }
 
 /** draws the side index: the file, then its objects grouped by type */
-function sideDrawer(CD: Ctx["CD"], toSide: Renderer, { t, source, bin, state }: Viewer) {
+function sideDrawer(CD: Ctx["CD"], { side, render }: Frame, { t, source, bin, state }: Viewer) {
   const folder = CD.segments.slice(-2).join("/");
   const size = listedSize(source.file);
   return () =>
-    toSide(
+    render(
+      side,
       <SideIndex
         t={t}
         file={source.file}
@@ -229,6 +212,7 @@ function sideDrawer(CD: Ctx["CD"], toSide: Renderer, { t, source, bin, state }: 
         types={bin.types}
         type={state.type}
       />,
+      { fresh: true },
     );
 }
 
@@ -243,15 +227,18 @@ function listedSize(file: string) {
 }
 
 /** the details card: the selected object, hidden when none is */
-function drawDetailsCard({ detailsPane, toDetails }: Frame, viewer: Viewer) {
+function drawDetailsCard({ detailsPane, render }: Frame, viewer: Viewer) {
   const { t, source, rawOf, bin, state } = viewer;
   const object = bin.byKey.get(state.selected);
   if (!object) {
     detailsPane.hidden = true;
     return;
   }
+
+  // a new tree for each object: its sections start folded as the object's own
   detailsPane.hidden = false;
-  toDetails(
+  render(
+    detailsPane,
     <ObjectDetails
       t={t}
       name={state.selected}
@@ -262,12 +249,13 @@ function drawDetailsCard({ detailsPane, toDetails }: Frame, viewer: Viewer) {
       jsonUrl={source.jsonUrl.href}
       rawOf={rawOf}
     />,
+    { fresh: true },
   );
 }
 
 /** the toolbar's count ("12 of 340" while filtered) and its expand / collapse label */
 function showCount(bar: HTMLElement, { t, bin, state }: Viewer, rows: number) {
-  const counter = document.getElementById("bcnt");
+  const counter = bar.querySelector("#bcnt");
   const total = bin.all.length;
   if (counter) {
     const isFiltered = state.query.trim() !== "" || state.type !== "";
@@ -304,10 +292,10 @@ function listenSideIndex(side: HTMLElement, state: ViewState, actions: SideActio
   });
 }
 
-/** the filter searches once typing pauses; returns its input */
-function listenFilter(state: ViewState, search: () => void) {
+/** the toolbar's filter searches once typing pauses; returns its input */
+function listenFilter(bar: HTMLElement, state: ViewState, search: () => void) {
   let searchTimer = 0;
-  const filterInput = document.getElementById("binq") as HTMLInputElement;
+  const filterInput = bar.querySelector("#binq") as HTMLInputElement;
   filterInput.addEventListener("input", () => {
     clearTimeout(searchTimer);
     searchTimer = window.setTimeout(() => {
@@ -338,7 +326,7 @@ function listenToolbar(bar: HTMLElement, state: ViewState, list: ObjectList) {
 }
 
 // "/" jumps to this filter instead of opening site search (Ctrl+K still opens it)
-function focusFilterOnSlash(filterInput: HTMLInputElement) {
+function focusFilterOnSlash(filterInput: HTMLInputElement, signal: AbortSignal) {
   addEventListener(
     "keydown",
     (e) => {
@@ -349,7 +337,7 @@ function focusFilterOnSlash(filterInput: HTMLInputElement) {
       e.stopPropagation();
       filterInput.focus();
     },
-    true,
+    { capture: true, signal },
   );
 }
 

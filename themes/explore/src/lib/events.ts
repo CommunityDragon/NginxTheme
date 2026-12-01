@@ -66,3 +66,6 @@ export const ROUTE_CHANGE_HOOK = "route:change";
 export const NAV_OPEN_HOOK = "nav:open";
 /** asked by nf on a missing page with the path's segments; answered with the closest address */
 export const NOT_FOUND_CLOSEST_HOOK = "notFound:closest";
+/** asked by details, grid and sort on a big listing (html.big); answered by vlist with the rows it
+ *  took over from the table: ListRows (lib/rows.ts). Sort reorders them in place. */
+export const LIST_ROWS_HOOK = "list:rows";

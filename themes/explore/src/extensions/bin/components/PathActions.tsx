@@ -11,7 +11,7 @@ export interface PathActionsProps {
   jsonUrl: string;
 }
 
-/** the pathbar's actions: copy this view's link (data-link, handled on the pathbar), open the
+/** the pathbar's actions: copy this view's link (data-link, handled on its box), open the
  *  JSON */
 export const PathActions: FunctionComponent<PathActionsProps> = ({ t, jsonUrl }) => (
   <>

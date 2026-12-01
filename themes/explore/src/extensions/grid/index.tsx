@@ -15,7 +15,7 @@
 // 2. the grid, now if html.is-grid-view is on, else once the toggle turns it on.
 //
 // buildGrid() sets up, in order:
-// 1. #grid after #list, and the window of cards (createCardWindow: the card pool, drawing the cards
+// 1. #grid after #list (the list.after place), and the window of cards (createCardWindow: the card pool, drawing the cards
 //    in the window, and measuring the layout on start, resize and filter);
 // 2. the events: scroll, the skins' tiles probe, resizes, density and mode changes, the filter
 //    and cd:sort;
@@ -54,12 +54,12 @@ const PHONE_MAX_WIDTH = 860;
 type CardWindow = ReturnType<typeof createCardWindow>;
 
 /** the list/grid toggle, and the grid while html.is-grid-view is on */
-export default async function mount({ CD, route }: Ctx) {
+export default async function mount(ctx: Ctx) {
   let isBuilt = false;
   const buildOnce = () => {
     if (!isBuilt) {
       isBuilt = true;
-      buildGrid(CD, route);
+      buildGrid(ctx);
     }
   };
   doc.addEventListener("click", (event) => {
@@ -91,14 +91,14 @@ function setMode(mode: string, buildOnce: () => void) {
 }
 
 /** the grid after the list, once the rows are in, kept drawn and measured */
-async function buildGrid(CD: CDGlobal, route: Route) {
-  await readyRows();
-  const list = doc.getElementById("list");
-  if (!list) {
+async function buildGrid(ctx: Ctx) {
+  const { CD, route } = ctx;
+  await readyRows(ctx);
+  if (!doc.getElementById("list")) {
     return;
   }
   const pictures = thumbnails(route);
-  const { grid, cards } = createGridBox(list, route);
+  const { grid, cards } = createGridBox(ctx.mount, route);
   const cardWindow = createCardWindow({ grid, cards, pictures, CD });
 
   cardWindow.measure();
@@ -113,17 +113,15 @@ async function buildGrid(CD: CDGlobal, route: Route) {
   showLinkedCard(cardWindow);
 }
 
-/** #grid after #list, with the box the cards go in */
-function createGridBox(list: HTMLElement, route: Route) {
-  const grid = doc.createElement("div");
-  grid.id = "grid";
-  if (/icons/i.test(route.prefix)) {
-    grid.className = "grid--icons";
-  }
+/** #grid after #list (the list.after place), with the box the cards go in */
+function createGridBox(mount: Ctx["mount"], route: Route) {
+  const grid = mount("list.after", {
+    id: "grid",
+    class: /icons/i.test(route.prefix) ? "grid--icons" : "",
+  });
   const cards = doc.createElement("div");
   cards.className = "grid__cards";
   grid.append(cards);
-  list.after(grid);
   return { grid, cards };
 }
 

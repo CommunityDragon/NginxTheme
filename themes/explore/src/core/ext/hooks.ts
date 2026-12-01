@@ -35,27 +35,26 @@ export const addEntry = <T>(
   };
 };
 
-// extensions a hook activates (a manifest's `hook` condition), not active yet: activated, then
-// given the hook
-const waitingFor = (name: string) =>
+/** the built-in extensions a hook activates (a manifest's `hook` condition) that are not off */
+const hookedBy = (name: string) =>
   Object.entries(extensions)
     .filter(
       ([id, { manifest }]) =>
         [...manifest.activate, ...(manifest.prefetch || [])].some(
           (condition) => condition.hook === name,
-        ) &&
-        !activeExtensions.has(id) &&
-        !coreHost().CD.disabledExtensions[id],
+        ) && !coreHost().CD.disabledExtensions[id],
     )
     .map(([id]) => id);
 
 /** ctx.hooks.emit: runs the hook's handlers, then those of the extensions it activates */
 export function emit(name: string, detail?: unknown) {
   log("hook", name, detail);
+  checkPlain(`the detail of hook ${name}`, detail);
   for (const [id, handler] of [...(hooks.get(name) || [])]) {
     guarded(id, () => handler(detail));
   }
-  for (const id of waitingFor(name)) {
+  // not active yet: activated, then given the hook
+  for (const id of hookedBy(name).filter((id) => !activeExtensions.has(id))) {
     coreHost()
       .activate(id)
       .then((activated) => {
@@ -75,14 +74,32 @@ function runOwnHandlers(name: string, id: string, detail: unknown) {
   }
 }
 
-/** ctx.hooks.ask: activates the extensions the hook activates, then collects every provider's
- *  answer */
+/** ctx.hooks.ask: waits for the extensions the hook activates (those still activating too: their
+ *  activation is shared), then collects every provider's answer */
 export async function ask(name: string, ...args: unknown[]) {
-  await Promise.all(waitingFor(name).map((id) => coreHost().activate(id)));
+  checkPlain(`what ask(${name}) passes`, args);
+  await Promise.all(hookedBy(name).map((id) => coreHost().activate(id)));
   const results = await Promise.allSettled(
     (providers.get(name) || []).map(([, provider]) => provider(...args)),
   );
-  return results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+  const answers = results.flatMap((result) =>
+    result.status === "fulfilled" ? [result.value] : [],
+  );
+  checkPlain(`the answers to ask(${name})`, answers);
+  return answers;
+}
+
+/** in development: throws unless the value is plain data, which a hook must carry so it can cross
+ *  into a sandbox one day (a store extension's; api.ts PublicCtx) */
+function checkPlain(what: string, value: unknown) {
+  if (import.meta.env.MODE !== "development" || value === undefined) {
+    return;
+  }
+  try {
+    structuredClone(value);
+  } catch {
+    throw new Error(`[cd] ${what} is not plain data (structuredClone can't copy it)`);
+  }
 }
 
 let wired = false;

@@ -6,17 +6,15 @@
 // 1. the view's section;
 // 2. waits for the view's words;
 // 3. renders the champion view into it.
-import { render } from "preact";
 import type { Ctx } from "../../core/ext/api";
 import { waitForViewWords } from "../../core/view-words";
-import { rootSection } from "../../lib/view-root";
 import { ChampionView } from "./components/ChampionView";
 import "../../styles/game-views.css";
 import "./champion.css";
 
 /** renders the champion view */
-export default async function mount({ route }: Ctx) {
-  const section = rootSection("champion");
+export default async function mount({ route, claim, render }: Ctx) {
+  const section = claim("view.root", { class: "view-root--champion" });
   await waitForViewWords();
-  render(<ChampionView patch={route.patch} />, section);
+  render(section, <ChampionView patch={route.patch} />);
 }

@@ -18,7 +18,6 @@ export interface PhoneMenu {
 /** what the phone's menu works on */
 export interface MenuDeps {
   ctx: Ctx;
-  nav: HTMLElement;
   /** the menu button (Projects on wide screens) */
   menuButton: HTMLElement | null;
   phone: MediaQueryList;
@@ -34,12 +33,13 @@ const SHEET_FADE_MS = 250;
 
 /** the menu button's sheet on phones, built on the first open */
 export function phoneMenu(deps: MenuDeps): PhoneMenu {
-  const { nav, menuButton, phone, fullScreenSearch, entry, hidePanel } = deps;
+  const { ctx, menuButton, phone, fullScreenSearch, entry, hidePanel } = deps;
   drawFoldingIcon(menuButton);
   updateRole(menuButton, phone);
   let menuSheet: PhoneSheet | undefined;
   let hideTimer = 0;
-  const buildSheet = () => phoneSheet({ nav, menuButton, fullScreenSearch, toggle, entry });
+  const buildSheet = () =>
+    phoneSheet({ mount: ctx.mount, menuButton, fullScreenSearch, toggle, entry });
 
   // quick: no fade, for a hand-off to what opens on top (search, settings)
   const toggle: Toggle = (open = !isMenuOpen(), byKeyboard, quick) => {

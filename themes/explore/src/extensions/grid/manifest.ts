@@ -7,5 +7,5 @@ export default {
   name: "Grid view",
   description: "Shows a folder's images as a grid of thumbnails.",
   activate: [{ press: "[data-view]" }, { html: "is-grid-view" }],
-  contributes: { reserve: ["is-grid-view"] },
+  contributes: { reserve: ["is-grid-view"], places: { "list.after": 0 } },
 } satisfies Manifest;

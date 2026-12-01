@@ -6,4 +6,5 @@ export default {
   name: "Runes",
   description: "Runes and their trees, from the game data.",
   activate: [{ view: "runes" }],
+  contributes: { places: { "view.root": 0 } },
 } satisfies Manifest;

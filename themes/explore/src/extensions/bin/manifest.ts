@@ -7,6 +7,7 @@ export default {
   description: "Reads League's .bin property files in the browser.",
   activate: [{ view: "bin" }],
   contributes: {
+    places: { "view.center": 0, "view.side": 0, "view.actions": 0, details: 0 },
     fileActions: [
       {
         match: "^(.+\\.bin)(?:\\.json)?$",

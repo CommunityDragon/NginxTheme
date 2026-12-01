@@ -8,5 +8,5 @@ export default {
   name: "Landing pages",
   description: "The home page's games and each game's versions.",
   activate: [{ page: "home" }, { root: true }],
-  contributes: { reserve: ["lroot"] },
+  contributes: { reserve: ["lroot"], places: { land: 0 } },
 } satisfies Manifest;

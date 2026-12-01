@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "include": ["vite.config.ts", "tooling/**/*.ts", "src/types.d.ts", "../../shared/**/*.ts"],
-  // DOM and src/types.d.ts: the extension compiler reads src/core/ext, whose types name DOM ones
-  "compilerOptions": { "lib": ["ES2023", "DOM"], "types": ["node"] }
+  // DOM, vite/client and src/types.d.ts: the extension compiler reads src/core/ext (places.ts's
+  // PLACES among it), whose code names DOM types and import.meta.env
+  "compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": ["node", "vite/client"] }
 }
