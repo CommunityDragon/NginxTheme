@@ -135,9 +135,10 @@ What gets stored in the browser:
   thing. The search's entry, `search/search.ts`, is the one exception.
 - **No `util`, `utils`, `constants` or `state` file without a prefix** that says whose it
   is (`listing-state.ts`). A constant lives next to the code that uses it.
-- **Each module owns its variables.** Only the file that declares a variable changes it; other
-  files read it (`export let`) or call the file's functions (`setPatch()`, `clearSearch()`).
-  There is no shared bag of state that several files write to.
+- **Each module owns its variables.** A module-level `let` is never exported. Other files read it
+  through a function (`currentPatch()`, `folderRows()`) and change it by calling one
+  (`setPatch()`, `keepOnlyRows()`), so only the file that declares a variable writes it. There
+  is no shared bag of state that several files write to.
 
 ## 4. Class names
 
