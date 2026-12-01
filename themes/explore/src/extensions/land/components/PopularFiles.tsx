@@ -17,34 +17,43 @@ export interface PopularFilesProps {
 /** a game's popular files, `{set}` read from latest/'s newest set folder */
 export const PopularFiles: FunctionComponent<PopularFilesProps> = ({ data, game, CD }) => {
   const groups: Groups = GAMES[game].popular;
-  if (!usesSets(game)) return <PopularIndex CD={CD} game={game} groups={groups} />;
-  if (!data) return <PopularIndex CD={CD} game={game} groups={groups} firstPending />;
-  const latestSet = data.f
-    .map((name) => /^set_(\d+)$/.exec(name))
-    .filter((match) => match)
-    .sort((a, b) => +(b as string[])[1] - +(a as string[])[1])[0];
+  if (!usesSets(game)) {
+    return <PopularIndex CD={CD} game={game} groups={groups} />;
+  }
+  if (!data) {
+    return <PopularIndex CD={CD} game={game} groups={groups} firstPending />;
+  }
+
+  const latestSet = newestSet(data.f);
   return (
     <PopularIndex
       CD={CD}
       game={game}
-      groups={
-        latestSet
-          ? groups.map(
-              ([heading, links]) =>
-                [
-                  heading,
-                  links.map(([path, label]) =>
-                    label
-                      ? [path.replace("{set}", latestSet[0]), label]
-                      : [path.replace("{set}", latestSet[0])],
-                  ),
-                ] as Groups[number],
-            )
-          : groups.slice(1)
-      }
+      groups={latestSet ? withSet(groups, latestSet[0]) : groups.slice(1)}
       headingValues={{ n: latestSet ? latestSet[1] : "" }}
     />
   );
 };
 
 if (import.meta.env.MODE === "development") PopularFiles.displayName = "PopularFiles";
+
+/** the newest set_<n> folder among these names: its match ([name, n]), if any */
+function newestSet(folderNames: string[]): RegExpExecArray | undefined {
+  const sets = folderNames
+    .map((name) => /^set_(\d+)$/.exec(name))
+    .filter((match): match is RegExpExecArray => match !== null);
+  return sets.sort((set, other) => Number(other[1]) - Number(set[1]))[0];
+}
+
+/** the groups with `{set}` in their paths filled in */
+function withSet(groups: Groups, setName: string) {
+  return groups.map(
+    ([heading, links]) =>
+      [
+        heading,
+        links.map(([path, label]) =>
+          label ? [path.replace("{set}", setName), label] : [path.replace("{set}", setName)],
+        ),
+      ] as Groups[number],
+  );
+}

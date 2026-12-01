@@ -17,22 +17,27 @@ export interface PatchPickerProps {
   CD: CDGlobal;
 }
 
+/** a season's year is its major version plus this */
+const SEASON_YEAR_OFFSET = 2010;
+
 /** the main game's root, left: this season's patches as tiles, earlier seasons folded */
 export const PatchPicker: FunctionComponent<PatchPickerProps> = ({ digest, CD }) => {
-  if (!digest) return <PatchPickerPlaceholder />;
+  if (!digest) {
+    return <PatchPickerPlaceholder />;
+  }
+
   const [newestPatch] = digest.patches[0];
   const season = majorOf(newestPatch);
   const live = digest.live.version || newestPatch;
-  const earlier = new Map<number, Folder[]>();
-  for (const entry of digest.patches)
-    earlier.set(majorOf(entry[0]), [...(earlier.get(majorOf(entry[0])) || []), entry]);
+  const earlier = patchesBySeason(digest.patches);
   const current = earlier.get(season) || [];
   earlier.delete(season);
+
   return (
     <section class="homegrid__main pick" aria-labelledby="pk">
       <header>
         <h2 id="pk" class="fades-in">
-          {season + 2010}
+          {season + SEASON_YEAR_OFFSET}
           <small>{CD.format(t("land.season"), { n: season })}</small>
         </h2>
         <a class="pick__json" href={`/json/${MAIN}/`}>
@@ -58,3 +63,13 @@ export const PatchPicker: FunctionComponent<PatchPickerProps> = ({ digest, CD })
 };
 
 if (import.meta.env.MODE === "development") PatchPicker.displayName = "PatchPicker";
+
+/** the patches grouped by season (major version), newest first as they come */
+function patchesBySeason(patches: Folder[]) {
+  const seasons = new Map<number, Folder[]>();
+  for (const entry of patches) {
+    const major = majorOf(entry[0]);
+    seasons.set(major, [...(seasons.get(major) || []), entry]);
+  }
+  return seasons;
+}
