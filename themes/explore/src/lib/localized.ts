@@ -13,6 +13,7 @@ export class HttpError extends Error {
     this.status = status;
   }
 }
+
 async function fetchJson<T>(url: string): Promise<T> {
   let response: Response;
   try {
@@ -54,9 +55,11 @@ const RIOT_LOCALES: Record<string, string> = {
   id: "id_id",
   ar: "ar_ae",
 };
+
 /** Riot's locale for the UI language, "" when Riot has none (the data is English then) */
 export const riotLocale = (lang = CD.lang) =>
   RIOT_LOCALES[lang] || RIOT_LOCALES[lang.split("-")[0]] || "";
+
 /** a lang attribute for game data in Riot locale `loc` ("default" / "en_us" are English), or
  * undefined when it is the page's language anyway */
 export const langAttributeOf = (locale: string) => {
@@ -64,6 +67,7 @@ export const langAttributeOf = (locale: string) => {
   const lang = !match || match[1] === "en" ? "en" : `${match[1]}-${match[2].toUpperCase()}`;
   return lang.split("-")[0] === CD.lang.split("-")[0] ? undefined : lang;
 };
+
 /** a game-data JSON in the UI language: a URL under global/default/ is read from the language's
  * folder first, then (missing there) from default/. Resolves to the data and its Riot locale. */
 export async function getLocalized<T>(url: string): Promise<[T, string]> {

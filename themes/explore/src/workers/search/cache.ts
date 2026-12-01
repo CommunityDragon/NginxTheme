@@ -10,11 +10,13 @@ const KEPT_PATCHES = 3; // patches kept in IndexedDB
 // Two stores: "idx" holds the big records, "meta" the small {patch, v, at} rows used for
 // eviction without reading 40 MB. Every failure (private mode, quota, blocked) -> memory only.
 let dbPromise: Promise<IDBDatabase | null> | null = null;
+
 const requestResult = <T>(request: IDBRequest<T>) =>
   new Promise<T>((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
+
 const openDb = () =>
   (dbPromise ??= new Promise<IDBDatabase | null>((resolve) => {
     try {
@@ -30,8 +32,10 @@ const openDb = () =>
       resolve(null);
     }
   }));
+
 const openTransaction = async (mode: IDBTransactionMode) =>
   (await openDb())?.transaction(["idx", "meta"], mode);
+
 /** A "meta" row (persisted: keep the keys). */
 export interface Meta {
   /** the list version the index was built from (see ./source.ts) */

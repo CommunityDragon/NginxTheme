@@ -10,10 +10,12 @@
 // a vowel by its base letter (ą, ę, ő, ё and ά count), save the Cyrillic short й
 const VOWEL = /[aeiouyæøœıаеиоуыэюяіїєαεηιουω]/i;
 const SHORT_I = /[йЙ]/;
+
 // what a syllable can start with: one consonant, a stop before l / r (bl, kr, тр, πλ), a digraph
 // (ch, ck, sch, th, dz, rz, sz, μπ, ντ, γκ), any of those after an s (st, str, ст, στ)
 const ONSET =
   /^(?:[sсσ]?(?:[bcdfgkptvбвгдкптфβγδθκπτφχ][lrлрλρ]|c[hkz]|[pstgwkz]h|[sdr][zżź]|[cz]s|μπ|ντ|γκ|τ[σζ]|[κπφχ][τθ]|\p{L})|sch[lmnrw]?)$/iu;
+
 /** no part shorter than four letters (Heimer-dinger, not Heimerdin-ger) */
 const MIN_PART = 4;
 const SOFT_HYPHEN = "­";
@@ -32,6 +34,7 @@ const LETTER_BANDS: [letters: RegExp, width: number][] = [
   [/[frг-]/, 0.8],
   [/\p{Lu}/u, 1.25],
 ];
+
 /** any other letter */
 const LETTER_WIDTH = 1.05;
 /** a space between two words on one line: about half a letter */

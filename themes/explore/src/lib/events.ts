@@ -33,6 +33,7 @@ interface DocumentEvents {
   [FILTER_EVENT]: string;
   [SEARCH_OPEN_EVENT]: undefined;
 }
+
 type EventName = keyof DocumentEvents;
 
 /** dispatches the event on `document` */

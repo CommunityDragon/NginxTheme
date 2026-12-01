@@ -23,6 +23,7 @@ export interface Hit {
   isFolder: 0 | 1;
   highlights: number[];
 }
+
 /** A query's answer. total/dirs count every match; done: the index was complete when the query
  *  ran; partial: scan not finished yet; settled: items are final, total is still being counted */
 export interface Result {
@@ -33,6 +34,7 @@ export interface Result {
   partial?: boolean;
   settled?: boolean;
 }
+
 /** Snapshot of a running search; now: worth showing immediately (top-K just became final). */
 export interface Snap {
   (): Result;
@@ -52,6 +54,7 @@ export interface Term {
   wordColumns: number[] | null;
   canMatchName: boolean; // can match inside a file name at all
 }
+
 /** An index in persistable form (see ./persist.ts). Stored in IndexedDB: keep the keys. */
 export interface Saved {
   meta: {
@@ -64,6 +67,7 @@ export interface Saved {
   };
   parts: (Uint8Array | Uint16Array | Uint32Array)[];
 }
+
 /** A term with "*": its literal parts, and whether it is anchored at the start / end. */
 export interface Glob {
   parts: string[];

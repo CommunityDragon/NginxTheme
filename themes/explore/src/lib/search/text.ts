@@ -8,25 +8,30 @@ export const BYTE_DECODER = new TextDecoder("x-user-defined");
 export const UTF8_DECODER = new TextDecoder();
 /** Matches any char outside ASCII. */
 export const NON_ASCII = /[^\0-\x7f]/;
+
 /** bytes -> string with string index == byte offset. x-user-defined is ~20x slower than the
  *  UTF-8 ASCII fast path in Chrome, so use it only when a byte >= 0x80 is present. */
 export const decodeBytes = (bytes: Uint8Array): string => {
   const text = UTF8_DECODER.decode(bytes);
   return text.length === bytes.length && !NON_ASCII.test(text) ? text : BYTE_DECODER.decode(bytes);
 };
+
 /** Encodes ASCII-only index strings back to bytes. */
 export const UTF8_ENCODER = new TextEncoder();
+
 /** Inverse of decodeBytes(): write `text` as bytes into `out` at `at`. */
 export const encodeBytesInto = (text: string, out: Uint8Array, at: number) => {
   if (!NON_ASCII.test(text)) UTF8_ENCODER.encodeInto(text, out.subarray(at, at + text.length));
   else for (let i = 0; i < text.length; i++) out[at + i] = text.charCodeAt(i) & 255;
 };
+
 /**
  * Byte -> char class (6 bits) for the signature grams: a-z 1..26, 0-9 27..36, "_" 37, "-" 38,
  * "." 39, space 40, anything else 41..63 by byte % 23. Class 0 means "start of name". Names are
  * lowercased first, so A-Z never get here.
  */
 export const CHAR_CLASS = new Uint8Array(256);
+
 for (let byte = 0; byte < 256; byte++) {
   CHAR_CLASS[byte] = charClassOf(byte);
 }
@@ -56,6 +61,7 @@ function charClassOf(byte: number) {
 /** True for the bytes that end a word: "_", "-", "." and space. */
 export const isWordBoundary = (byte: number) =>
   byte === 95 || byte === 45 || byte === 46 || byte === 32;
+
 /** `array`, or a copy at least twice as long when it is shorter than `need`. */
 export const grow32 = (array: U32Array, need: number): U32Array => {
   if (need <= array.length) return array;
@@ -63,6 +69,7 @@ export const grow32 = (array: U32Array, need: number): U32Array => {
   grown.set(array);
   return grown;
 };
+
 /** grow32() for bytes. */
 export const grow8 = (array: U8Array, need: number): U8Array => {
   if (need <= array.length) return array;
@@ -92,6 +99,7 @@ function indexCharCode(byte: number) {
   }
   return byte;
 }
+
 /** Index-space string (x-user-defined) -> real Unicode string. */
 export const decodeOut = (text: string): string => {
   if (!/[-]/.test(text)) return text;

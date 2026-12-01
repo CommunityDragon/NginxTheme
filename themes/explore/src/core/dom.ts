@@ -7,8 +7,10 @@ export const doc = document;
 export const htmlClasses = doc.documentElement.classList;
 /** whether <html> has the class */
 export const hasClass = (className: string) => htmlClasses.contains(className);
+
 /** the element with this id, or null */
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   doc.getElementById(id) as T | null;
+
 /** the element's viewport rect */
 export const rectOf = (element: Element) => element.getBoundingClientRect();

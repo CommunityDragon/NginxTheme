@@ -4,6 +4,7 @@ import { prefs } from "./prefs";
 
 /** location.pathname, still encoded */
 export const pathname = location.pathname;
+
 /** the decoded path segments (a malformed escape stays as it is) */
 export const segments = pathname
   .split("/")
@@ -15,6 +16,7 @@ export const segments = pathname
       return segment;
     }
   });
+
 /** the page's query parameters */
 export const searchParams = new URLSearchParams(location.search);
 const gameParam = searchParams.get("game") || "";
@@ -47,6 +49,7 @@ const askedView = status ? "" : urlView();
 export const pageType = pickPageType();
 /** an old /?game=<root> link is being sent on to its root; nothing else may run */
 export const isRedirecting = pageType === "home" && GAME_ROOT_PATTERN.test(gameParam);
+
 if (isRedirecting) {
   // a coming-soon link from before the game was exported (/?game=lor): it has its own root now.
   // stop() ends the parse here, so none of the home page's CSS, core, analytics, ads or images
@@ -56,6 +59,7 @@ if (isRedirecting) {
   stop();
   location.replace(`/${gameParam}/`);
 }
+
 /** ?view=grid|list is a display mode of the plain listing, not a view: html.is-grid-view (grid
  *  extension). No param and no saved pref ("" here, "auto"): CD.enhanceListing() picks grid for
  *  all-image folders and skin folders. */

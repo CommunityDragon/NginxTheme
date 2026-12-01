@@ -2,6 +2,7 @@
 
 /** strings by their dotted key */
 export type Dict = Record<string, string>;
+
 /** t(key, values, count): `count` picks the plural form when it is not values.n
  *  (e.g. "{n} of {total}") */
 export type Translate = (

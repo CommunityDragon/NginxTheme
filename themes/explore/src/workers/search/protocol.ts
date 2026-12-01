@@ -20,6 +20,7 @@ import type { Result } from "../../lib/search/search-index.ts";
 export type Phase = "idb" | "net" | "ready" | "error";
 /** Why a load failed. */
 export type LoadError = "offline" | "missing" | "failed";
+
 /** The worker's load state, sent whole on every change. */
 export interface LoadStatus {
   patch: string;
@@ -43,11 +44,13 @@ export interface LoadStatus {
     save?: number;
   };
 }
+
 /** Messages the palette sends the worker. */
 export type ToWorker =
   | { type: "open"; patch: string; base: string; peek?: boolean }
   | { type: "query"; id: number; text: string; scope: string; limit: number }
   | { type: "retry" };
+
 /** Messages the worker sends the palette. */
 export type FromWorker =
   | { type: "status"; status: LoadStatus }

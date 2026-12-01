@@ -15,6 +15,7 @@ const totalText = counter?.textContent || "";
 // On a folder page "/" goes to the filter (its hint says so); elsewhere it opens search. Registered
 // before the extension host's keys, which skip a key taken here.
 doc.addEventListener("keydown", focusOnSlash);
+
 if (filterInput) {
   let frameRequest = 0;
   filterInput.addEventListener("input", () => {

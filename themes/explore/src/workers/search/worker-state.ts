@@ -6,6 +6,7 @@ import type { FromWorker, LoadStatus, ToWorker } from "./protocol.ts";
 /** Send a message to the palette. */
 export const post = (message: FromWorker) =>
   (self as unknown as { postMessage(message: FromWorker): void }).postMessage(message);
+
 /** Milliseconds, for the timings in LoadStatus.ms and the query slices. */
 export const now = () => performance.now();
 

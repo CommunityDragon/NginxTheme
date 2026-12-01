@@ -23,6 +23,7 @@ const formatCount = (count: number, options?: Intl.NumberFormatOptions): string 
   count.toLocaleString(window.CD.lang, options);
 
 let pluralRules: Intl.PluralRules | undefined;
+
 /**
  * Plural-aware translation. Plural strings are nested objects in the locale JSON:
  *   "nFiles": { "one": "{n} file", "other": "{n} files" }

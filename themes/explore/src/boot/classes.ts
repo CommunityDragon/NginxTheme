@@ -22,6 +22,7 @@ export const htmlClasses = ["js", `pt-${pageType}`, `g-${game}`];
 if (view) htmlClasses.push("has-view", `has-view-${view}`);
 // a view folded to its Files tab (components/ViewFrame.tsx) shows the listing under its tabs
 if (view && getStored(`cd.vw.${view}`) === "files") htmlClasses.push("is-view-folded");
+
 if (
   displayMode === "grid" ||
   (autoGrid &&
@@ -29,6 +30,7 @@ if (
       (getStored("cd.gv") || "").split("\n").includes(pathname)))
 )
   htmlClasses.push("is-grid-view");
+
 // a game's root (/lol/, /tft/, /val/): the landing block lists every version, so the plain
 // listing is hidden
 if (pageType === "game" && !pathBelowGameRoot[0]) htmlClasses.push("lroot");
@@ -42,14 +44,19 @@ if (pageType === "dir" && !view && /^#f=./.test(location.hash)) htmlClasses.push
 if (dark) htmlClasses.push("dark");
 if (prefs.compact) htmlClasses.push("p-compact");
 if (prefs.noart) htmlClasses.push("p-noart");
+
 if (Date.now() - Number(getStored("cd.notice") || 0) < 14 * 864e5)
   htmlClasses.push("is-notice-hidden");
+
 // is-extension-off-<id>: an extension is off (CSS hides what would open it)
 for (const id in disabledExtensions) htmlClasses.push(`is-extension-off-${id}`);
+
 html.className = htmlClasses
   .filter((className) => !disabledExtensions[__EXT__.classOwners[className]])
   .join(" ");
+
 html.style.setProperty("--g", GAME_COLORS[game]);
+
 // iPhone Safari 26+, in the browser: main.css (html.edge) keeps the window's scroll native and
 // lays the nav out so its blur reaches behind the status bar (#nx, #no, #nw).
 {
@@ -70,6 +77,7 @@ html.style.setProperty("--g", GAME_COLORS[game]);
 /** the hero art's URL, "" when none shows. The hero <img> gets it from CD.fillHero() in <body>;
  *  the download starts now, from <head> */
 export const heroArt = pickHeroArt();
+
 if (heroArt) {
   const link = doc.createElement("link");
   link.rel = "preload";

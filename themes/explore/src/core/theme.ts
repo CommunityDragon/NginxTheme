@@ -4,6 +4,7 @@ import { $, CD, doc, hasClass, htmlClasses } from "./dom";
 import { navState, watchEdges } from "./nav";
 
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+
 // no transition runs across the switch (.is-switching-theme): the nav's colour fade would trail the
 // page
 const setDark = (isDark: boolean) => {
@@ -18,9 +19,11 @@ const setDark = (isDark: boolean) => {
     requestAnimationFrame(() => htmlClasses.remove("is-switching-theme")),
   );
 };
+
 darkQuery.addEventListener("change", (e) => {
   if (!CD.getStored("cd.theme")) setDark(e.matches);
 });
+
 $("themeBtn")?.addEventListener("click", () => {
   const dark = !hasClass("dark");
   setDark(dark);

@@ -31,6 +31,7 @@ const listed = {
   /** images among them */
   images: 0,
 };
+
 let rowObserver: MutationObserver | undefined;
 
 // listing dates and sizes (CD.formatDate, CD.formatSize): formatters made once, on first use. One

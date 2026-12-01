@@ -46,4 +46,5 @@ export const CD: CDGlobal = {
   enhanceListing,
   formatSize,
 };
+
 window.CD = CD;

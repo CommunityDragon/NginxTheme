@@ -31,6 +31,7 @@ const FIRST_LEAD_STEP = 3;
 
 const navHolder = $("no");
 const viewport = window.visualViewport;
+
 if (hasClass("edge") && navHolder && viewport) {
   // 100lvh, read again whenever the looks start: Safari can lay a page out before its own bars are
   // in place

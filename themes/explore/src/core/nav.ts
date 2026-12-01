@@ -12,9 +12,11 @@ export const page = $("page");
 export const heroSearch = $("heroQ")?.parentElement;
 /** on 404 the footer: there is no sheet (#page is hidden), so it is the first to reach the bar */
 export const footer = CD.pageType === "nf" ? doc.querySelector("footer.site-footer") : null;
+
 /** the sheet's --st offset (theme dependent) */
 export const sheetOffset = () =>
   parseFloat(getComputedStyle(page as HTMLElement).getPropertyValue("--st")) || 0;
+
 /** sets the nav's classes from where things are now. Scroll events already come at most once a
  *  frame, so no rAF throttle */
 export const navState = () => {
@@ -30,6 +32,7 @@ export const navState = () => {
   // (main.css)
   if (footer) classes.toggle("is-over-footer", rectOf(footer).top <= bar);
 };
+
 navState();
 onScroll(navState);
 
@@ -40,6 +43,7 @@ onScroll(navState);
 // --st) reaches half the bar (is-solid), and on 404 the end of <main> where the footer reaches the
 // bar (is-over-footer).
 let observers: IntersectionObserver[] = [];
+
 /** (re)sets the edge observers; again when the bar, the layout or the theme (--st) changes */
 export const watchEdges = () => {
   for (const observer of observers) observer.disconnect();

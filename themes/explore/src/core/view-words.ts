@@ -14,6 +14,7 @@ const localeWordFiles = import.meta.glob<Dict>("../i18n/locales/*.json", {
   query: "?words",
   import: "default",
 });
+
 const VIEW_NAMESPACES = ["champion", "emblem", "runes", "tftplan"];
 let loading: Promise<void> | undefined;
 

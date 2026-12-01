@@ -24,6 +24,7 @@ CD.dictionary = CD.L = L;
 // the menus' descriptions are in the lazy dictionary (CD.lazyDictionaryUrl): hidden until core
 // merges it (core/ext/host.ts)
 html.classList.add("is-dictionary-loading");
+
 // this language's rules from src/i18n/lang.css (fonts, tracking, the .is-dictionary-loading rule),
 // the build puts them under "~css"; added before <body> is parsed, so the first paint already has
 // them
@@ -38,6 +39,7 @@ const labelKeys: Record<string, string> = {
   size: "fileExplorer.size",
   date: "fileExplorer.modified",
 };
+
 for (const label in labelKeys)
   if (L[labelKeys[label]])
     html.style.setProperty(`--t-${label}`, JSON.stringify(L[labelKeys[label]]));
@@ -89,8 +91,10 @@ function translateAttributes(el: Element) {
     }
   }
 }
+
 const translateTree = (root: ParentNode) =>
   root.querySelectorAll("[data-i],[data-ia]").forEach(translateElement);
+
 const translateInserted = (node: Node) => {
   if (node.nodeType === 3) {
     const parent = node.parentElement;
@@ -105,17 +109,21 @@ const translateInserted = (node: Node) => {
     translateElement(element.parentElement);
   if (element.firstElementChild) translateTree(element);
 };
+
 const observer = new MutationObserver((records) => {
   for (const record of records) {
     if (record.type === "characterData") translateInserted(record.target);
     else record.addedNodes.forEach(translateInserted);
   }
 });
+
 const observe = () =>
   observer.observe(doc, { childList: true, subtree: true, characterData: true });
+
 observe();
 CD.observeTranslations = observe;
 CD.translateTree = translateTree;
+
 doc.addEventListener("DOMContentLoaded", () => {
   observer.disconnect();
   translateTree(doc);

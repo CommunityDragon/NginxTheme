@@ -5,6 +5,7 @@ export const ORIGIN = "https://explore.communitydragon.org";
 export const SITE_NAME = "CommunityDragon";
 /** the tools are the same for every game; the other views are about one game's data */
 export const TOOL_VIEWS = new Set(["bin", "cdn", "docs"]);
+
 /** view -> [title key, title]; its description is seo.v.<view> (VIEW_DESCRIPTIONS) */
 export const VIEW_TITLES: Record<string, [string, string]> = {
   bin: ["tools.bin", "BIN viewer"],
@@ -15,6 +16,7 @@ export const VIEW_TITLES: Record<string, [string, string]> = {
   emblem: ["seo.emblem", "Emblems"],
   tftplan: ["seo.tftplan", "TFT set data"],
 };
+
 /** seo.v.<view> -> the view's English description */
 export const VIEW_DESCRIPTIONS: Record<string, string> = {
   "seo.v.bin": "Read League's .bin property files in the browser and jump to the assets they use.",

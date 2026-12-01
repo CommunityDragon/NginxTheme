@@ -25,6 +25,7 @@ export const BIGRAM_BITS = 4096;
 export const START_BITS = 512;
 /** Bits in each half of the start table. */
 export const START_HALF = 256;
+
 /**
  * Slot (0..255) of a name prefix in one half of the start table. `prefixKey` packs the prefix's
  * char classes, 6 bits each (last char in the low bits); `lastIndex` (0..3) is its length - 1.
@@ -32,6 +33,7 @@ export const START_HALF = 256;
  */
 export const startHash = (prefixKey: number, lastIndex: number) =>
   Math.imul(prefixKey + (lastIndex << 24), 0x9e3779b1) >>> 24;
+
 /** Bits of the stem table. Per block: hashed "stems" (the whole name and every prefix ending
  *  before a "."), two bits each, so a block's best tier can be told apart: 0 exact/stem vs 1
  *  plain prefix. */

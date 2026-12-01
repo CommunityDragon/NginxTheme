@@ -4,6 +4,7 @@
 export type Unit = [key: string, name: string, cost: number, traits: string[], icon: string];
 /** trait name -> [icon, breakpoints (minUnits), style per breakpoint] */
 export type Traits = Record<string, [string, number[], number[]]>;
+
 /** what the planner draws. Kept in IndexedDB as is (data.ts), so its keys stay short */
 export interface PlannerData {
   /** the newest set's number */
@@ -13,6 +14,7 @@ export interface PlannerData {
   /** its traits that have breakpoints */
   t: Traits;
 }
+
 /** the worker's reply: the data and its Last-Modified, or the HTTP status that failed (0: no
  *  response, -1: unreadable JSON) */
 export type WorkerReply = { lastModified: string; data: PlannerData } | { errorStatus: number };

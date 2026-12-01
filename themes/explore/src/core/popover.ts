@@ -13,6 +13,7 @@ import { onScroll, scrollTop } from "./scroll";
 // (a "ResizeObserver loop" error). A scroll closes it.
 const popovers = doc.querySelectorAll<HTMLElement>(".popover-menu[popover]");
 let openScrollY = 0;
+
 const place = (popover: HTMLElement, button: Element, height: number) => {
   const rect = rectOf(button);
   const w = Math.min(340, innerWidth - 16);
@@ -25,6 +26,7 @@ const place = (popover: HTMLElement, button: Element, height: number) => {
   style.maxHeight = `${Math.max(160, opensUp ? rect.top - 16 : below)}px`;
   popover.classList.toggle("up", opensUp);
 };
+
 for (const popover of popovers) {
   let lastHeight = 0; // its content's height the last time it was open (0: not yet, so below)
   let opener: Element | null = null; // the button that opened it
@@ -60,8 +62,10 @@ for (const popover of popovers) {
     openScrollY = scrollTop();
   });
 }
+
 const closePopovers = () => {
   for (const popover of popovers) if (popover.matches(":popover-open")) popover.hidePopover();
 };
+
 onScroll(() => Math.abs(scrollTop() - openScrollY) > 8 && closePopovers());
 addEventListener("resize", closePopovers, { passive: true });

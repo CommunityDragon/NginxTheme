@@ -6,6 +6,7 @@ export { escapeHtml };
 export const doc = document;
 /** the <html> element: its classes and lang are boot's main output */
 export const html = doc.documentElement;
+
 /** localStorage.getItem that never throws (storage off or blocked): null then */
 export const getStored = (key: string) => {
   try {
@@ -14,6 +15,7 @@ export const getStored = (key: string) => {
     return null;
   }
 };
+
 /** localStorage.setItem, or removeItem for null; never throws */
 export const setStored = (key: string, value: string | null) => {
   const isCleared = value === null || value === undefined;
@@ -25,6 +27,7 @@ export const setStored = (key: string, value: string | null) => {
     }
   } catch {}
 };
+
 /** the element with this id, typed as present: boot only asks for the shell's own elements */
 export const $ = (id: string) => doc.getElementById(id) as HTMLElement;
 
