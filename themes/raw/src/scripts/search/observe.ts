@@ -38,6 +38,12 @@ let rowObserver: IntersectionObserver;
 const dwellTimers = new Map<Element, number>();
 
 /**
+ * Rows that come on screen within this many ms of the results starting to draw are part of the
+ * first screenful, so they are dressed at once instead of after DWELL_MS.
+ */
+const FIRST_SCREENFUL_MS = 300;
+
+/**
  * Starts watching a new result list, the rows of `answer`, with new observers. draw.ts calls it
  * whenever it starts a list.
  *
@@ -48,71 +54,13 @@ const dwellTimers = new Map<Element, number>();
 export function watchNewList(answer: ShownAnswer) {
   stopWatching();
   const listStartTime = performance.now();
-
-  /** Cancels a row's dwell timer, when it leaves the screen before the timer fires. */
-  const cancelDwell = (row: Element) => {
-    clearTimeout(dwellTimers.get(row));
-    dwellTimers.delete(row);
-  };
-
-  rowObserver = new IntersectionObserver((entries) => {
-    // Rows that come on screen within 300 ms of the results starting to draw are part of the
-    // first screenful, so they are dressed at once instead of after the dwell time.
-    const isFirstScreenful = performance.now() - listStartTime < 300;
-
-    for (const { target: row, isIntersecting: isOnScreen } of entries as ResultPartEntry[]) {
-      if (!isOnScreen) cancelDwell(row);
-      else if (isFirstScreenful) rowObserver.unobserve(row), dressRow(row, answer);
-      else if (!dwellTimers.has(row))
-        dwellTimers.set(
-          row,
-          setTimeout(() => {
-            dwellTimers.delete(row);
-            rowObserver.unobserve(row);
-            dressRow(row, answer, true);
-          }, DWELL_MS),
-        );
-    }
-  });
-
-  /**
-   * Makes the callback for an observer of containers (block sets or blocks). When a container
-   * comes on screen, its children that aren't dressed yet start being watched by
-   * `childObserver`. When it leaves, they stop being watched, and `onChildLeave` runs for each.
-   */
-  const watchChildrenWhileOnScreen =
-    (childObserver: IntersectionObserver, onChildLeave?: (child: ResultPart) => void) =>
-    (entries: IntersectionObserverEntry[]) => {
-      for (const {
-        target: container,
-        isIntersecting: isOnScreen,
-      } of entries as ResultPartEntry[]) {
-        // Nothing changed for this container.
-        if (!isOnScreen === !container.isOnScreen) continue;
-
-        container.isOnScreen = isOnScreen;
-        for (const child of container.children as HTMLCollectionOf<ResultPart>) {
-          if (child.isDressed) continue;
-          if (isOnScreen) childObserver.observe(child);
-          else {
-            childObserver.unobserve(child);
-            onChildLeave?.(child);
-          }
-        }
-      }
-    };
-
+  rowObserver = new IntersectionObserver(dressRowsOnScreen(answer, listStartTime));
   // A block that leaves the screen cancels its rows' dwell timers.
   blockObserver = new IntersectionObserver(watchChildrenWhileOnScreen(rowObserver, cancelDwell));
-
   // A block set that leaves the screen also stops watching the rows of its blocks that were on
   // screen, since the block observer won't report those blocks leaving any more.
   blockSetObserver = new IntersectionObserver(
-    watchChildrenWhileOnScreen(blockObserver, (block) => {
-      if (!block.isOnScreen) return;
-      block.isOnScreen = false;
-      for (const row of block.children) rowObserver.unobserve(row), cancelDwell(row);
-    }),
+    watchChildrenWhileOnScreen(blockObserver, stopWatchingBlockRows),
   );
 }
 
@@ -121,6 +69,84 @@ export function stopWatching() {
   for (const timer of dwellTimers.values()) clearTimeout(timer);
   dwellTimers.clear();
   for (const observer of [blockSetObserver, blockObserver, rowObserver]) observer?.disconnect();
+}
+
+/**
+ * Makes the row observer's callback for the list of `answer`, started at `listStartTime`. A row
+ * that comes on screen is dressed once it has stayed there for DWELL_MS, or at once in the first
+ * screenful. A row that leaves the screen before that cancels its timer.
+ */
+function dressRowsOnScreen(answer: ShownAnswer, listStartTime: number) {
+  return (entries: IntersectionObserverEntry[]) => {
+    const isFirstScreenful = performance.now() - listStartTime < FIRST_SCREENFUL_MS;
+    for (const { target: row, isIntersecting: isOnScreen } of entries as ResultPartEntry[]) {
+      if (!isOnScreen) {
+        cancelDwell(row);
+      } else if (isFirstScreenful) {
+        rowObserver.unobserve(row);
+        dressRow(row, answer);
+      } else if (!dwellTimers.has(row)) {
+        dwellTimers.set(
+          row,
+          setTimeout(() => dressAfterDwell(row, answer), DWELL_MS),
+        );
+      }
+    }
+  };
+}
+
+/** Dresses a row that has stayed on screen for DWELL_MS, fading its icon in. */
+function dressAfterDwell(row: ResultPart, answer: ShownAnswer) {
+  dwellTimers.delete(row);
+  rowObserver.unobserve(row);
+  dressRow(row, answer, true);
+}
+
+/** Cancels a row's dwell timer, when it leaves the screen before the timer fires. */
+function cancelDwell(row: Element) {
+  clearTimeout(dwellTimers.get(row));
+  dwellTimers.delete(row);
+}
+
+/**
+ * Makes the callback for an observer of containers (block sets or blocks). When a container
+ * comes on screen, its children that aren't dressed yet start being watched by
+ * `childObserver`. When it leaves, they stop being watched, and `onChildLeave` runs for each.
+ */
+function watchChildrenWhileOnScreen(
+  childObserver: IntersectionObserver,
+  onChildLeave: (child: ResultPart) => void,
+) {
+  return (entries: IntersectionObserverEntry[]) => {
+    for (const { target: container, isIntersecting: isOnScreen } of entries as ResultPartEntry[]) {
+      // Nothing changed for this container.
+      if (!isOnScreen === !container.isOnScreen) continue;
+
+      container.isOnScreen = isOnScreen;
+      for (const child of container.children as HTMLCollectionOf<ResultPart>) {
+        if (child.isDressed) continue;
+        if (isOnScreen) {
+          childObserver.observe(child);
+        } else {
+          childObserver.unobserve(child);
+          onChildLeave(child);
+        }
+      }
+    }
+  };
+}
+
+/**
+ * For a block whose block set left the screen: if the block was on screen, stops watching its rows
+ * and cancels their dwell timers.
+ */
+function stopWatchingBlockRows(block: ResultPart) {
+  if (!block.isOnScreen) return;
+  block.isOnScreen = false;
+  for (const row of block.children) {
+    rowObserver.unobserve(row);
+    cancelDwell(row);
+  }
 }
 
 /**
