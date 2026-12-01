@@ -1,6 +1,6 @@
 // Search as an extension: activating reads the saved file list into memory (a press, focus, or the
 // phone menu opening; a hover only fetches the code), and registers search.open, which the search
-// buttons, "/" and Ctrl/Cmd+K run (core/ext/host.ts). The palette is ./components/palette/,
+// buttons, "/" and Ctrl/Cmd+K run (core/ext/host.ts). The palette is ./components/Palette.tsx,
 // mounted by ./state/mount.tsx.
 import "./search.css";
 import type { Ctx } from "../../core/ext/api";

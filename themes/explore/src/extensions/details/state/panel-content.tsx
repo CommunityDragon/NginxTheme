@@ -4,11 +4,11 @@
 import { t } from "../../../core/i18n";
 import type { Route } from "../../../core/route";
 import { kindOf, type Row } from "../../../lib/rows";
-import { FileBody } from "../components/file-body";
-import { FilePreview } from "../components/file-preview";
-import { FolderBody } from "../components/folder-body";
-import { LinkBlock } from "../components/link-block";
-import { PanelBar } from "../components/panel-bar";
+import { FileBody } from "../components/FileBody";
+import { FilePreview } from "../components/FilePreview";
+import { FolderBody } from "../components/FolderBody";
+import { LinkBlock } from "../components/LinkBlock";
+import { PanelBar } from "../components/PanelBar";
 import { cdnFor } from "./cdn-link";
 import type { FileActionLink } from "./file-actions";
 import type { Preview } from "./preview";

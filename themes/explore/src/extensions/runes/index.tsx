@@ -4,13 +4,13 @@
 // rune live in the hash (#8100/8112) so a link opens on the same rune.
 // mount() takes the view's section, waits for the view words and renders the view into it.
 import { render } from "preact";
-import { ViewFrame } from "../../components/view-frame";
+import { ViewFrame } from "../../components/ViewFrame";
 import type { Ctx } from "../../core/ext/api";
 import { t } from "../../core/i18n";
 import { waitForViewWords } from "../../core/view-words";
 import { gameDataRoot } from "../../lib/game-data";
 import { rootSection } from "../../lib/view-root";
-import { RuneView } from "./components/rune-view";
+import { RuneView } from "./components/RuneView";
 import "../../styles/game-views.css";
 import "./runes.css";
 

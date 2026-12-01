@@ -9,7 +9,7 @@ import { render } from "preact";
 import type { Ctx } from "../../core/ext/api";
 import { waitForViewWords } from "../../core/view-words";
 import { rootSection } from "../../lib/view-root";
-import { TftplanView } from "./components/tftplan-view";
+import { TftplanView } from "./components/TftplanView";
 import "../../styles/game-views.css";
 import "./tftplan.css";
 

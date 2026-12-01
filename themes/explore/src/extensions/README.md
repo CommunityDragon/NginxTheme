@@ -2,9 +2,9 @@
 
 Every feature beyond the plain listing is an extension: the menus, search, the details panel, the
 landing pages, each game. An extension is one folder here; a game is one folder of
-[`shared/games/`](../../../../shared/games/), which raw lists too. Core only knows an extension
-through tables the build compiles from its manifest, and it loads the code only when the manifest
-says so. A user can turn every extension off in Settings except Settings itself.
+[`shared/games/`](../../../../shared/games/), which raw lists too. Core knows an extension through
+its line in [`index.ts`](index.ts): its manifest and its `import()`. It loads the code only when the
+manifest says so. A user can turn every extension off in Settings except Settings itself.
 
 The types are in [`src/core/ext/api.ts`](../core/ext/api.ts): `Manifest`, `Condition`, `Command`,
 `Setting`, `FileAction` and `Ctx`;
@@ -18,18 +18,20 @@ src/extensions/<id>/
   manifest.ts         data: when to activate, what it contributes
   index.tsx           the code, a lazy chunk (index.ts without JSX)
   <id>.css            optional; imported by index, so it ships with the chunk
-  components/<name>/  optional; its own components, component.tsx + index.ts each
+  components/<Name>.tsx  optional; its own components, one per file, named after it
   state/<name>.ts     optional; its logic: state, parsing, fetching, signals
   i18n/<tag>.json     optional, for extensions with a lot of text (see Strings)
 ```
 
 - **The id is the folder name**: `a-z`, `0-9` and `-`.
+- **List it** in [`index.ts`](index.ts): `<id>: { manifest, load: () => import("./<id>") }`, in
+  alphabetical order. The build fails on a folder missing from the list.
 - **It stands alone.** It may import `src/components/`, `src/lib/`, `src/core/`, `src/styles/` and
   `src/workers/`, never another extension; `npm run lint` checks it
   ([imports](../../ARCHITECTURE.md#3-imports)).
 - **The manifest is data.** It is `export default {...} satisfies Manifest`, with only `import type`
-  imports. The build evaluates it, checks it (`tooling/extensions/manifest-check.ts`), and compiles
-  its conditions into core, so none of its code ships. The fields are `name`, `description`,
+  imports. The build evaluates it and checks it (`tooling/extensions/manifest-check.ts`); core
+  reads it as data. The fields are `name`, `description`,
   `activate`, `prefetch`, `default`, `required` and `contributes`; the build stops on any other, or
   on a broken rule, naming the file.
 - **The code** exports `activate(ctx)` (or a default function). It may also export `deactivate(ctx)`,
@@ -169,7 +171,7 @@ every per-game table from them (`tooling/extensions/games.ts`):
 - boot's colours, art and path views;
 - the shell's nav badges, picker, home tiles and footer links;
 - the CSS game tokens;
-- the version pills (`virtual:cd-games-ver`), titles (`-seo`) and landing data (`-land`);
+- the version pills (`virtual:cd-games-ver`), names (`-names`) and landing data (`-land`);
 - search's view folders (`-views`).
 
 Adding a game needs only a new folder; nothing else is edited. The `lol` folder is the main game
@@ -190,17 +192,16 @@ own pages keep working.
 
 ## How core loads them
 
-`tooling/extensions/manifests.ts` reads every manifest at build time and writes:
+[`index.ts`](index.ts) lists every extension: its manifest and its `import()`. The host in core
+(`src/core/ext/host.ts`) reads the manifests as they are. At build time
+`tooling/extensions/manifests.ts` checks every manifest, and that every folder is in the list. The
+build also writes:
 
-| Module                | Used by           | Holds                                                                                                   |
-| --------------------- | ----------------- | ------------------------------------------------------------------------------------------------------- |
-| `virtual:cd-ext`      | core, every page  | `triggers`, `commands`, `keyBindings`, `loadFailMessages` and `chunks` (each extension's `import()`)    |
-| `virtual:cd-ext-meta` | the runtime chunk | contributions, hook triggers, defaults                                                                  |
-| `virtual:cd-ext-info` | settings          | names and descriptions                                                                                  |
-| `__EXT__`             | the boot script   | `offByDefault`, `required`, and the classes (`classOwners`) and views (`viewOwners`) that belong to one |
+| Module    | Used by         | Holds                                                                                                   |
+| --------- | --------------- | ------------------------------------------------------------------------------------------------------- |
+| `__EXT__` | the boot script | `offByDefault`, `required`, and the classes (`classOwners`) and views (`viewOwners`) that belong to one |
 
-Conditions compile to plain expressions (`src/core/ext/conditions.ts`), so core carries no
-interpreter. Activating an extension fetches three things together: its chunk, the runtime chunk
+A condition is checked by `match()` (`src/core/ext/conditions.ts`). Activating an extension fetches three things together: its chunk, the runtime chunk
 (`src/core/ext/runtime.ts`, the API behind `ctx`) and, on a non-English page, the lazy dictionary. A
 chunk that fails to load reloads the page once; if it fails again, a toast says so.
 
@@ -210,6 +211,5 @@ switches apply. They cannot add a game: games are read at build time only.
 
 ## Size
 
-Core JS is on every page, and everything an extension adds to core counts: one row per condition,
-command and key. Keep manifests lean, and keep the code in the chunk. `npm run build` prints every
+Core JS is on every page, and every manifest is part of it. Keep manifests lean, and keep the code in the chunk. `npm run build` prints every
 file's size; `--compare` shows what a change costs ([ARCHITECTURE.md](../../ARCHITECTURE.md#sizes-brotli-11)).

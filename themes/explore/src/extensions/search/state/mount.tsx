@@ -1,5 +1,5 @@
 // Mounting the palette: the host element, the visual-viewport tracking and open/close (the page
-// lock is ./page-lock.ts). The palette itself is ../components/palette/; this is what the
+// lock is ./page-lock.ts). The palette itself is ../components/Palette.tsx; this is what the
 // extension's command calls.
 //
 // mountSearch() sets up, in order:
@@ -11,7 +11,7 @@
 //      palette, focuses its field and dispatches cd:search-open
 //      (already open: it paints again and puts focus back in the field instead)
 import { render } from "preact";
-import { Palette } from "../components/palette";
+import { Palette } from "../components/Palette";
 import { lockPage } from "./page-lock";
 import { session } from "./session";
 import type { SearchOpts } from "./types";

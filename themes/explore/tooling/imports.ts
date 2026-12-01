@@ -3,7 +3,7 @@
 // that breaks one and exits 1.
 //
 //   node tooling/imports.ts
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -88,14 +88,12 @@ function edges(file: string): Edge[] {
   return out;
 }
 
-/** an index.ts(x) is the extension list, an extension's entry or a component folder's exports,
- *  nothing else */
+/** an index.ts(x) is the extension list or an extension's entry, nothing else */
 function indexProblem(file: string): string | undefined {
   if (!/^index\.tsx?$/.test(basename(file))) return;
   const parts = relative(SOURCE_DIR, file).split(sep);
   if (parts[0] === "extensions" && parts.length <= 3) return;
-  if (existsSync(join(dirname(file), "component.tsx"))) return;
-  return "an index.ts is an extension's entry or a component folder's; no namespace re-exports";
+  return "an index.ts is the extension list or an extension's entry; a component is <Name>.tsx";
 }
 
 const problems: string[] = [];

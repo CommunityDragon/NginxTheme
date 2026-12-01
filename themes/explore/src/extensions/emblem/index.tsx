@@ -7,12 +7,12 @@
 // 2. the view's section, once the view's words are in;
 // 3. renders the emblem view into it.
 import { render } from "preact";
-import { ViewFrame } from "../../components/view-frame";
+import { ViewFrame } from "../../components/ViewFrame";
 import type { Ctx } from "../../core/ext/api";
 import { t, tn } from "../../core/i18n";
 import { waitForViewWords } from "../../core/view-words";
 import { rootSection } from "../../lib/view-root";
-import { EmblemView } from "./components/emblem-view";
+import { EmblemView } from "./components/EmblemView";
 import "../../styles/game-views.css";
 import "./emblem.css";
 

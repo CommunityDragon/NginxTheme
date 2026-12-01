@@ -12,7 +12,7 @@
 import "@preact/signals";
 import { render } from "preact";
 import type { Ctx } from "../../core/ext/api";
-import { SettingsSheet } from "./components/settings-sheet";
+import { SettingsSheet } from "./components/SettingsSheet";
 import "./sheet.css";
 import { sheetDrag } from "./state/drag";
 import { sheetSlide } from "./state/slide";

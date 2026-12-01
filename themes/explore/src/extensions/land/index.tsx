@@ -1,10 +1,10 @@
 // Landing blocks under the hero, drawn from the digest in state/digest.ts:
-//   home (/)          every game's recent updates and next patch estimates (components/home)
+//   home (/)          every game's recent updates and next patch estimates (components/Home.tsx)
 //   the main game's   this season's patches as tiles and earlier seasons folded; beside them the
 //   root (/lol/)      channel cards, your pins and recent folders, an index of popular files
 //   another game's    the export folders as tiles; beside them the live card, your pins and
 //   root (/tft/, ...) recent folders, an index of popular files for that game
-// (components/landing, components/game-versions). What differs between games comes from their
+// (components/Landing.tsx, components/GameVersions.tsx). What differs between games comes from their
 // manifests (virtual:cd-games-land, tooling/extensions/games.ts)
 //
 // mount() sets up, in order:
@@ -17,11 +17,11 @@ import "./home.css";
 import GAMES, { MAIN, OTHER } from "virtual:cd-games-land";
 import { render } from "preact";
 import type { Ctx } from "../../core/ext/api";
-import { GameSidebar } from "./components/game-sidebar";
-import { GameVersions } from "./components/game-versions";
-import { Home } from "./components/home";
-import { Landing } from "./components/landing";
-import { PopularSection } from "./components/popular-section";
+import { GameSidebar } from "./components/GameSidebar";
+import { GameVersions } from "./components/GameVersions";
+import { Home } from "./components/Home";
+import { Landing } from "./components/Landing";
+import { PopularSection } from "./components/PopularSection";
 import { type Digest, fetchDigest, MAX_AGE_MS, readDigest, STORAGE_KEY } from "./state/digest";
 import { fetchGame, type Game, gameKey, readGame } from "./state/game";
 import { doc } from "./state/page";

@@ -1,4 +1,4 @@
-// What of the scope row fits (../components/scope-bar/ draws it).
+// What of the scope row fits (../components/ScopeBar.tsx draws it).
 //
 // The row: the patch, "This folder" with its path, "Whole patch". The path shows the most last
 // folders that fit with "…/" before them, never part of a name, and goes when not even "…/ahri/"

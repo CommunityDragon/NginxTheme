@@ -1,10 +1,10 @@
 // The object rows: paged in as a sentinel scrolls into view, their bodies filled in idle time. Only
 // what is expanded is in the DOM, and a selection patches its row in place.
-import { JsonBlock } from "../../../components/json-block";
+import { JsonBlock } from "../../../components/JsonBlock";
 import type { Translate } from "../../../lib/dict";
 import { fragment } from "../../../lib/fragment";
 import { inIdleTime } from "../../../lib/idle";
-import { ObjectRow } from "../components/object-row";
+import { ObjectRow } from "../components/ObjectRow";
 import type { BinFile, Entry } from "./data";
 import type { Tree } from "./tree";
 import type { ViewState } from "./view";

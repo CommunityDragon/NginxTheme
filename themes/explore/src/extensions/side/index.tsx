@@ -9,7 +9,7 @@
 import { render } from "preact";
 import type { Ctx } from "../../core/ext/api";
 import { fit } from "../../lib/fit";
-import { SidePanel } from "./components/side-panel";
+import { SidePanel } from "./components/SidePanel";
 
 /** the sidebar's Location and Recent lists */
 export default function mount({ CD }: Ctx) {

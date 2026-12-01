@@ -20,7 +20,7 @@ const GAME_COLORS: Record<string, string> = __COLOR__;
  *  "is-notice-hidden") */
 export const htmlClasses = ["js", `pt-${pageType}`, `g-${game}`];
 if (view) htmlClasses.push("has-view", `has-view-${view}`);
-// a view folded to its Files tab (components/view-frame) shows the listing under its tabs
+// a view folded to its Files tab (components/ViewFrame.tsx) shows the listing under its tabs
 if (view && getStored(`cd.vw.${view}`) === "files") htmlClasses.push("is-view-folded");
 if (
   displayMode === "grid" ||

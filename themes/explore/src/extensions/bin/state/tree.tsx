@@ -2,7 +2,7 @@
 // can hold thousands of lines and is filled in idle time. Containers are registered as they are
 // drawn so a click can build their children later.
 import type { ComponentChildren } from "preact";
-import { Icon } from "../../../components/icon";
+import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import { highlight } from "../../../lib/highlight";
 import { breakAfter } from "../../../lib/markup";
