@@ -11,7 +11,7 @@ import { markRowsAfterLayout } from "./rows-near-screen.ts";
 import type { ListingView, Row } from "./types.ts";
 
 /** The list / grid switch (#listing-view-switch). Set by initView. */
-export let viewSwitch: HTMLElement;
+let viewSwitch: HTMLElement;
 
 /** Makes every thumbnail that has a full-size image show it (the grid view does this). */
 const loadAllFullImages = () => {
