@@ -6,12 +6,14 @@ import { ORIGIN, SITE_NAME } from "./seo-tables";
 export function breadcrumbs(head: HTMLHeadElement, segments: string[], gameName: string) {
   const raw = location.pathname.split("/").filter(Boolean);
   if (!raw.length) return;
+
   const items = [{ name: SITE_NAME, item: `${ORIGIN}/` }];
   let path = "/";
   raw.forEach((segment, i) => {
     path += `${segment}/`;
     items.push({ name: i ? segments[i] : gameName || segments[i], item: ORIGIN + path });
   });
+
   const jsonLd = document.createElement("script");
   jsonLd.type = "application/ld+json";
   jsonLd.text = JSON.stringify({

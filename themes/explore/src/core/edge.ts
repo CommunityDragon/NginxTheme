@@ -17,10 +17,21 @@ import { onScroll, scrollTop } from "./scroll";
 // outlives the page; a tab that turns out to have none (no difference with Safari's bar further in
 // than `gap`) gives it up. With no gap (any healthy Safari), an open keyboard or a zoomed page
 // nothing is set at all. Same as raw's page.js.
+const FRAME_MS = 1000 / 60;
+/** a difference this large is an open keyboard, not a stale one */
+const MAX_GAP = 60;
+/** how long the keyboard takes to leave after a field loses focus, ms */
+const KEYBOARD_LEAVE_MS = 600;
+/** frames still looked at after the last one that brought something new */
+const FRAMES_TO_WATCH = 3;
+/** looks further apart than this many frames come from events, not from the frame loop */
+const MAX_LEAD_FRAMES = 4;
+/** a first step of this many px a frame or more leads by 1px */
+const FIRST_LEAD_STEP = 3;
+
 const navHolder = $("no");
 const viewport = window.visualViewport;
 if (hasClass("edge") && navHolder && viewport) {
-  const frameMs = 1000 / 60; // a frame, ms
   // 100lvh, read again whenever the looks start: Safari can lay a page out before its own bars are
   // in place
   let layoutHeight = 0;
@@ -40,7 +51,7 @@ if (hasClass("edge") && navHolder && viewport) {
   // nothing to core)
   const isTyping = () => {
     const active = doc.activeElement as HTMLElement | null;
-    return !!active && (active.matches("input,textarea,select") || active.isContentEditable);
+    return active !== null && (active.matches("input,textarea,select") || active.isContentEditable);
   };
   const keepGap = (value: number) => {
     gap = value;
@@ -50,73 +61,83 @@ if (hasClass("edge") && navHolder && viewport) {
   };
   const follow = () => {
     const now = performance.now();
-    const frames = (now - prevTime) / frameMs; // frames since the last look
-    if (frames < 0.4) return; // this frame has had its look
+    const frames = (now - prevTime) / FRAME_MS; // frames since the last look
+    if (frames < 0.4) {
+      return; // this frame has had its look
+    }
+
     // the looks had stopped: what is new came in the frame before
-    const steps = !framesLeft && prevTime ? 1 : frames;
+    const hadStopped = framesLeft === 0 && prevTime > 0;
+    const steps = hadStopped ? 1 : frames;
     const y = scrollTop();
     // zoomed, typing or the keyboard still leaving: nothing to go by
     const paused = Math.abs(viewport.scale - 1) > 0.01 || isTyping() || now < holdUntil;
     const diff = paused ? 0 : innerHeight - viewport.height;
     const step = y - prevScroll;
-    if (!framesLeft) layoutHeight = navHolder.getBoundingClientRect().height + applied;
+
+    if (framesLeft === 0) {
+      layoutHeight = navHolder.getBoundingClientRect().height + applied;
+    }
     if (innerWidth !== gapWidth) {
       gapWidth = innerWidth;
-      gap = 0;
-      try {
-        gap = +sessionStorage[`navg${gapWidth}`] || 0;
-      } catch {}
+      gap = storedGap(gapWidth);
     }
+
     const barOut = layoutHeight - innerHeight;
     let target = 0;
-    if (diff > 0.5 && diff < 60) {
-      if (Math.abs(diff + barOut - gap) > 0.25) keepGap(diff + barOut);
+    const isStaleKeyboard = diff > 0.5 && diff < MAX_GAP;
+    if (isStaleKeyboard) {
+      if (Math.abs(diff + barOut - gap) > 0.25) {
+        keepGap(diff + barOut);
+      }
       lift = clamp(lift + step, 0, diff);
-      // the scroll's step once the one before went the same way; a first one of 3px a frame or
-      // more leads by 1px only, all a lead may cost when the finger turns right after it
-      target = clamp(
-        lift +
-          (steps < 4
-            ? step * prevStep > 0
-              ? step / steps
-              : Math.abs(step) >= 3 * steps
-                ? Math.sign(step)
-                : 0
-            : 0),
-        0,
-        diff,
-      );
+      target = clamp(lift + lead(step, prevStep, steps), 0, diff);
     } else {
       lift = 0;
-      if (!paused && barOut < gap - 1) keepGap(Math.max(barOut, 0));
+      if (!paused && barOut < gap - 1) {
+        keepGap(Math.max(barOut, 0));
+      }
     }
-    target = paused
-      ? 0
-      : clamp(Math.round((target + barOut) * devicePixelRatio) / devicePixelRatio, 0, gap);
-    framesLeft = step || diff !== prevDiff ? 3 : framesLeft && framesLeft - 1;
+
+    if (paused) {
+      target = 0;
+    } else {
+      const onPixel = Math.round((target + barOut) * devicePixelRatio) / devicePixelRatio;
+      target = clamp(onPixel, 0, gap);
+    }
+
+    const hasNews = step !== 0 || diff !== prevDiff;
+    framesLeft = hasNews ? FRAMES_TO_WATCH : Math.max(framesLeft - 1, 0);
     prevScroll = y;
     prevDiff = diff;
-    prevStep = frames < 4 ? step : 0; // in real frames, even when the looks had stopped
+    prevStep = frames < MAX_LEAD_FRAMES ? step : 0; // in real frames, even when the looks had stopped
     prevTime = now;
+
     if (target !== applied) {
       applied = target;
       navHolder.style.setProperty("--k", `${target}px`);
     }
   };
+
   // looked at on every scroll and resize, and once a frame until three have brought nothing new
   const frame = () => {
     frameRequest = 0;
     follow();
-    if (framesLeft) frameRequest = requestAnimationFrame(frame);
+    if (framesLeft > 0) {
+      frameRequest = requestAnimationFrame(frame);
+    }
   };
   const look = () => {
     follow();
-    if (!frameRequest) frameRequest = requestAnimationFrame(frame);
+    if (frameRequest === 0) {
+      frameRequest = requestAnimationFrame(frame);
+    }
   };
+
   addEventListener(
     "focusout",
     () => {
-      holdUntil = performance.now() + 600;
+      holdUntil = performance.now() + KEYBOARD_LEAVE_MS;
       look();
     },
     true,
@@ -127,4 +148,31 @@ if (hasClass("edge") && navHolder && viewport) {
   viewport.addEventListener("resize", look);
   viewport.addEventListener("scroll", look);
   look();
+}
+
+/** the gap kept for this width, 0 when none is */
+function storedGap(width: number): number {
+  try {
+    return Number(sessionStorage[`navg${width}`]) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * How far the bar leads the scroll: the scroll's step once the one before went the same way; a
+ * first one of FIRST_LEAD_STEP px a frame or more leads by 1px only, all a lead may cost when the
+ * finger turns right after it. None when the looks came too far apart to tell.
+ */
+function lead(step: number, prevStep: number, steps: number): number {
+  if (steps >= MAX_LEAD_FRAMES) {
+    return 0;
+  }
+  if (step * prevStep > 0) {
+    return step / steps;
+  }
+  if (Math.abs(step) >= FIRST_LEAD_STEP * steps) {
+    return Math.sign(step);
+  }
+  return 0;
 }

@@ -204,6 +204,7 @@ function folderDescription(page: Page): string {
   const { CD } = page;
   const count = CD.rowCount;
   const values = { dir: page.folder, game: gameAndChannel(page) };
+
   if (page.gameName) {
     if (count > 0) {
       return phrasePlural(CD, {
@@ -222,6 +223,7 @@ function folderDescription(page: Page): string {
       values,
     );
   }
+
   if (count > 0) {
     return phrasePlural(CD, {
       key: "seo.dPath",

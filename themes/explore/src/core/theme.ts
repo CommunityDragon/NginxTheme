@@ -24,6 +24,14 @@ darkQuery.addEventListener("change", (e) => {
 $("themeBtn")?.addEventListener("click", () => {
   const dark = !hasClass("dark");
   setDark(dark);
-  CD.setStored("cd.theme", dark === darkQuery.matches ? null : dark ? "dark" : "light");
+  CD.setStored("cd.theme", themeToSave(dark));
   navState();
 });
+
+/** the cd.theme to keep: none when the choice matches the system's, else "dark" or "light" */
+function themeToSave(dark: boolean) {
+  if (dark === darkQuery.matches) {
+    return null;
+  }
+  return dark ? "dark" : "light";
+}
