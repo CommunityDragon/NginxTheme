@@ -79,6 +79,28 @@ const whenIdle = (task: () => void) =>
 
 /** sessionStorage: the command a reload was for (failToLoad), "1" for none; "2" once it ran */
 const RELOADED_FOR = "cd.rl";
+/** how long the "could not load" toast stays */
+const LOAD_FAIL_TOAST_MS = 4000;
+
+/** whether the server answers at all, with any status (a network error or offline: no) */
+const serverIsReachable = () =>
+  fetch(import.meta.url, { method: "HEAD", cache: "no-store" }).then(
+    () => true,
+    () => false,
+  );
+
+/** reloads the page to run `command` on it (0: none), unless this tab already reloaded for one;
+ *  false when it does not reload */
+function reloadOnce(command: string | 0): boolean {
+  try {
+    if (sessionStorage[RELOADED_FOR]) return false;
+    sessionStorage[RELOADED_FOR] = command || 1;
+  } catch {
+    return false; // no sessionStorage: a reload could not remember it already happened
+  }
+  location.reload();
+  return true;
+}
 
 /** sets up the extensions of this page (see the list at the top) */
 export function start(CD: CDGlobal, route: Route, toast: Host["toast"]): void {
@@ -127,24 +149,18 @@ export function start(CD: CDGlobal, route: Route, toast: Host["toast"]): void {
   // Server unreachable: say so (the next press tries again; the string is in the blocking
   // dictionary, so it is there offline). Reachable: most likely a deploy replaced this build's
   // files, so reload (once per tab), and run the command again on the fresh page.
-  const failToLoad = (id: string, command: string | 0, element?: Element | null) =>
-    fetch(import.meta.url, { method: "HEAD", cache: "no-store" })
-      .then(() => {
-        if (sessionStorage[RELOADED_FOR]) throw 0;
-        sessionStorage[RELOADED_FOR] = command || 1;
-        location.reload();
-      })
-      .catch(() => {
-        (element as HTMLElement | null)?.focus?.();
-        toast(
-          CD.t(
-            `${id}.loadFail`,
-            extensions[id]?.manifest.loadFail ||
-              "This could not load. Check your connection and try again.",
-          ),
-          4e3,
-        );
-      });
+  const failToLoad = async (id: string, command: string | 0, element?: Element | null) => {
+    if ((await serverIsReachable()) && reloadOnce(command)) return;
+    (element as HTMLElement | null)?.focus?.();
+    toast(
+      CD.t(
+        `${id}.loadFail`,
+        extensions[id]?.manifest.loadFail ||
+          "This could not load. Check your connection and try again.",
+      ),
+      LOAD_FAIL_TOAST_MS,
+    );
+  };
   const run = (command: string, e?: Event, element?: Element | null) => {
     const owner = commands[command];
     if (!owner) return;
