@@ -20,17 +20,16 @@ export interface MotionInput {
   results: ShownResults | null;
   /** the field is empty (the rows are recents) */
   empty: boolean;
-  /** the row the keys or the pointer chose */
-  selection: number;
-  setSelection: (index: number) => void;
+  /** the row the keys or the pointer chose (an index), and how to choose another */
+  selection: { index: number; choose: (index: number) => void };
   list: RefObject<HTMLDivElement>;
 }
 
 /** Which row is chosen, and how rows move when new results arrive: the chosen row stays chosen
  *  wherever the new order put it (and keeps its place on screen), the others slide to their new
  *  places, and a mostly new list fades in once. Returns the chosen row's index. */
-export function useMotion({ rows, results, empty, selection, setSelection, list }: MotionInput) {
-  let chosen = Math.min(selection, rows.length - 1);
+export function useMotion({ rows, results, empty, selection, list }: MotionInput) {
+  let chosen = Math.min(selection.index, rows.length - 1);
   const chosenUrl = useRef("");
   const fadeCount = results?.fadeCount || 0;
   const shownResults = useRef<ShownResults | null>(null);
@@ -56,7 +55,7 @@ export function useMotion({ rows, results, empty, selection, setSelection, list 
   const fadeCountSeen = useRef(fadeCount);
   useLayoutEffect(() => {
     if (followTo.current >= 0) {
-      setSelection(followTo.current);
+      selection.choose(followTo.current);
     }
     followTo.current = -1;
     const tops = oldTops.current;

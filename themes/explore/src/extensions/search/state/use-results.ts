@@ -24,13 +24,7 @@ export function useResults(
 ) {
   const { query, scope, folder: searchedFolder, prefix, limit } = ask;
   const [loadStatus, setLoadStatus] = useState<LoadStatus | null>(() => statusOf(opts.patch));
-  const [results, setResults] = useState<ShownResults | null>(() =>
-    session.results &&
-    session.results.query === session.query &&
-    session.results.folder === searchedFolder
-      ? session.results
-      : null,
-  );
+  const [results, setResults] = useState(() => keptResults(searchedFolder));
   const queryId = useRef(0);
   const sent = useRef<Sent>({ query: "", folder: "", limit: 0 });
   /** path of the row the user chose (not the first row, which is just the default) */
@@ -39,10 +33,14 @@ export function useResults(
   useEffect(() => {
     const onMessage = (message: FromWorker) => {
       if (message.type === "status") {
-        if (message.status.patch === opts.patch) setLoadStatus(message.status);
+        if (message.status.patch === opts.patch) {
+          setLoadStatus(message.status);
+        }
         return;
       }
-      if (message.id !== queryId.current) return;
+      if (message.id !== queryId.current) {
+        return;
+      }
       const question = sent.current;
       setResults((shown) => {
         const next = nextShownResults(shown, message, question, chosenPath.current);
@@ -62,23 +60,37 @@ export function useResults(
   // (shorterForm), while the field keeps what was asked
   const stems = useMemo(() => (opts.query ? stemsOf(opts.query) : []), [opts.query]);
   const [shorterForm, setShorterForm] = useState("");
-  const searchedText = opts.query && query === opts.query && shorterForm ? shorterForm : query;
+  const isMissingName = query !== "" && query === opts.query;
+  const searchedText = isMissingName && shorterForm !== "" ? shorterForm : query;
   useEffect(() => {
-    const id = ++queryId.current;
+    queryId.current += 1;
+    const id = queryId.current;
     sent.current = { query: searchedText, folder: searchedFolder, limit };
     session.query = query;
-    if (prefix) session.scope = scope;
+    if (prefix !== "") {
+      session.scope = scope;
+    }
     send({ type: "query", id, text: searchedText, scope: searchedFolder, limit });
-    if (!searchedText.trim()) setResults(null);
+    if (searchedText.trim() === "") {
+      setResults(null);
+    }
   }, [query, searchedText, searchedFolder, limit, opts.patch]);
 
   return {
     loadStatus,
     results,
     searchedText,
-    stems,
-    shorterForm,
+    /** the shorter form of the missing name to try after the one searched ("" for none) */
+    shorterFormAfter: isMissingName ? (stems[stems.indexOf(shorterForm) + 1] ?? "") : "",
     setShorterForm,
     chosenPath,
   };
+}
+
+/** the results the last open left, when they answer the same text in the same folder */
+function keptResults(searchedFolder: string): ShownResults | null {
+  const kept = session.results;
+  const isSameSearch =
+    kept !== null && kept.query === session.query && kept.folder === searchedFolder;
+  return isSameSearch ? kept : null;
 }

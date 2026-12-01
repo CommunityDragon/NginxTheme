@@ -51,10 +51,8 @@ export interface KeyContext {
   canShowMore: boolean;
   /** asks for more results */
   askMore: () => void;
-  /** chooses a row */
-  setSelection: (index: number) => void;
-  /** set when keys moved the choice: an effect then keeps the row in view */
-  movedByKeys: { current: boolean };
+  /** chooses a row by keys (it is then kept in view) */
+  chooseByKeys: (index: number) => void;
   /** keeps an element in view inside the list (top: scrolled to the very top) */
   keep: (element: HTMLElement | null | undefined, top?: boolean) => void;
   /** puts focus back in the field */
@@ -133,9 +131,7 @@ function moveChoice(key: string, inField: boolean, context: KeyContext) {
   if (context.rows.length === 0) {
     return;
   }
-  const next = movedTo(key, context);
-  context.movedByKeys.current = true;
-  context.setSelection(next);
+  context.chooseByKeys(movedTo(key, context));
   if (!inField) {
     context.focusIn();
   }

@@ -83,6 +83,93 @@ export function errorKeyOf(loadStatus: LoadStatus | null) {
   return "palette.errFailed";
 }
 
+/** the path of the row the user chose ("" for the first row, which is only the default, and for
+ *  the recents) */
+export function chosenPathOf(results: ShownResults | null, chosen: number, empty: boolean) {
+  if (empty || results === null || chosen <= 0) {
+    return "";
+  }
+  return results.items[chosen]?.path ?? "";
+}
+
+/** reading the saved list, or not started */
+export function isLoading(loadStatus: LoadStatus | null) {
+  return loadStatus === null || loadStatus.phase === "idb";
+}
+
+/** what the palette's facts are worked out from */
+export interface FactsInput {
+  loadStatus: LoadStatus | null;
+  results: ShownResults | null;
+  /** the field's text */
+  query: string;
+  /** what was searched: the field's text, or a shorter form of the 404 page's missing name */
+  searchedText: string;
+  /** the shorter form of the missing name tried after the one searched ("" for none) */
+  shorterFormAfter: string;
+  empty: boolean;
+  rowCount: number;
+  /** loading takes a while */
+  slow: boolean;
+  /** more results may still be asked for */
+  canAskMore: boolean;
+}
+
+/** what the palette shows from: the facts bodyOf() and status() decide from, and the rest */
+export interface PaletteFacts extends Facts {
+  /** the results are for a shorter form of the text, not the text itself */
+  near: boolean;
+  /** more results can be asked for */
+  canShowMore: boolean;
+  /** the download's progress, 0..1 (-1: unknown, or not downloading) */
+  progress: number;
+  /** the load error can be retried */
+  canRetry: boolean;
+}
+
+/** the palette's facts, from its state and the worker's answer */
+export function paletteFacts(input: FactsInput): PaletteFacts {
+  const { loadStatus, results, empty } = input;
+  const phase = loadStatus?.phase;
+  const downloading = phase === "net";
+  // these results answer what is in the field (or the shorter form searched for it)
+  const now = !empty && results?.query === input.searchedText;
+  const hasItems = results !== null && results.items.length > 0;
+  const none = now && results?.isFinal === true && !hasItems;
+  return {
+    errorKey: errorKeyOf(loadStatus),
+    rowCount: input.rowCount,
+    empty,
+    now,
+    none,
+    // 404: nothing for the missing name yet, a shorter form of it is next
+    nextShorterForm: none ? input.shorterFormAfter : "",
+    ready: phase === "ready",
+    downloading,
+    loading: isLoading(loadStatus),
+    slow: input.slow,
+    results,
+    near: input.searchedText !== input.query && now && hasItems,
+    canShowMore: canShowMoreOf(input),
+    progress: downloading ? progressOf(loadStatus) : -1,
+    canRetry: loadStatus?.error !== "missing",
+  };
+}
+
+/** the final results count more matches than they show, and more may be asked for */
+function canShowMoreOf({ empty, results, canAskMore }: FactsInput) {
+  if (empty || results === null) {
+    return false;
+  }
+  return results.isFinal && results.total > results.items.length && canAskMore;
+}
+
+/** the download's progress (-1 when the size is unknown) */
+function progressOf(loadStatus: LoadStatus | null) {
+  const isKnown = loadStatus !== null && loadStatus.progress >= 0;
+  return isKnown ? loadStatus.progress : -1;
+}
+
 /** what fills the result area: an error, the list, or a notice (dl: downloading, prep: reading
  *  the saved list); null = nothing yet */
 export type Body = "error" | "list" | "wait" | "none" | "dl" | "hint" | "prep" | null;
