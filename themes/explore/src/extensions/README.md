@@ -80,21 +80,21 @@ field in a condition must hold.
 
 Don't load on every page what one button needs. Load on the press, and prefetch on hover.
 
-| Extension                                                      | Activates on                                                                           |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `settings`                                                     | a press on the gear, or `nav:open`; prefetched on hover and on idle after 2.5 s        |
-| `navmenu`                                                      | a press or hover on a nav menu button                                                  |
-| `search`                                                       | a press on a search button (runs `search.open`), focus, `/`, Ctrl/Cmd+K, or `nav:open` |
-| `sort`                                                         | a press on a column heading; prefetched on hover                                       |
-| `grid`                                                         | a press on the grid toggle, or `html.is-grid-view` (grid mode at load)                 |
-| `patch`                                                        | a press on the crumb's patch pill, or on idle where it exists                          |
-| `details`                                                      | folder pages without a view                                                            |
-| `side`, `pins`                                                 | idle, on folder pages at 1241px and wider                                              |
-| `vlist`                                                        | a listing with rows (long names; windowing above 3000 rows)                            |
-| `ver`                                                          | idle, when the cached version numbers are older than 6 h                               |
-| `land`                                                         | home and each game's root                                                              |
-| `nf`                                                           | the 404 page                                                                           |
-| `bin`, `cdn`, `docs`, `champion`, `emblem`, `runes`, `tftplan` | their view (see Views)                                                                 |
+| Extension                                                      | Activates on                                                                                                                      |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `settings`                                                     | a press on the gear, or `nav:open`; prefetched on hover and on idle after 2.5 s                                                   |
+| `navmenu`                                                      | a press or hover on a nav menu button                                                                                             |
+| `search`                                                       | a press on a search button (runs `search.open`), focus, `/` (not on folder pages: the filter takes it), Ctrl/Cmd+K, or `nav:open` |
+| `sort`                                                         | a press on a column heading; prefetched on hover                                                                                  |
+| `grid`                                                         | a press on the grid toggle, or `html.is-grid-view` (grid mode at load)                                                            |
+| `patch`                                                        | a press on the crumb's patch pill, or on idle where it exists                                                                     |
+| `details`                                                      | folder pages without a view                                                                                                       |
+| `side`, `pins`                                                 | idle, on folder pages at 1241px and wider                                                                                         |
+| `vlist`                                                        | a listing with rows (long names; windowing above 3000 rows)                                                                       |
+| `ver`                                                          | idle, when the cached version numbers are older than 6 h                                                                          |
+| `land`                                                         | home and each game's root                                                                                                         |
+| `nf`                                                           | the 404 page                                                                                                                      |
+| `bin`, `cdn`, `docs`, `champion`, `emblem`, `runes`, `tftplan` | their view (see Views)                                                                                                            |
 
 ## What it gets: `ctx`
 

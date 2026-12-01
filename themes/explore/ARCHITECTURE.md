@@ -16,6 +16,7 @@ Everything is client-side. nginx and the server need no changes.
 3. The host reads `src/extensions/index.ts`, the list of every extension, and loads each one's
    `index.tsx` when its manifest's conditions hold.
 4. An extension's `index.tsx` default-exports `mount(ctx)`, which draws its part of the page.
+   (Search names it `activate(ctx)` instead; the host calls either.)
 
 **Eight words to know.** Everything else is ordinary TypeScript and Preact.
 
@@ -65,6 +66,9 @@ importing each other. How to write a function and space it:
 | `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                     |
 | `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                 |
 | `src/types.d.ts`       | the `window.CD` type (`CDGlobal`) and the virtual modules' types                                                                                                                                                                                  |
+
+Two that the names don't give away: the home's next-patch block is part of `land` (class `np`,
+styles in `extensions/land/home.css`), and `patch` is the crumb's patch picker.
 
 The files in `src/core/ext/`:
 
@@ -293,7 +297,7 @@ base class.
    the rest (a press, hover or focus, a hook, idle).
 6. **An extension activates.** The host fetches three things together: the extension's chunk, the
    runtime chunk (`core/ext/runtime.ts`) and, on a non-English page, the lazy dictionary
-   (`lazy-dict.ts`). It builds `ctx` for the extension and calls its `activate(ctx)`. A chunk that
+   (`lazy-dict.ts`). It builds `ctx` for the extension and calls its `mount(ctx)` (search's `activate(ctx)`). A chunk that
    fails to load reloads the page once; if it fails again, a toast says so.
 
 **JS off.** The page is a plain, light folder view. Nav menus work through the native `[popover]`
@@ -306,7 +310,8 @@ Paths are under `src/`.
 
 1. **Open.** The search extension's manifest (`extensions/search/manifest.ts`) activates it on a
    press on a `[data-search]` button (which runs `search.open`), on focus, on `nav:open`, or on the
-   keys `/` and Ctrl or Cmd+K. For a key or press, the host focuses a stand-in field first, so a
+   keys `/` and Ctrl or Cmd+K. On a folder page `/` goes to the folder filter instead
+   (`core/filter.ts` takes it first, and the bin view's own filter takes it in `extensions/bin/`). For a key or press, the host focuses a stand-in field first, so a
    phone raises its keyboard and nothing typed is lost. A hover only prefetches the chunk.
 2. **Activate.** `extensions/search/index.ts` calls `warmSearch(ctx.route)`, which starts the
    worker, `workers/search/worker.ts`, with `new Worker(new URL(...), {type: "module"})` and sends
@@ -448,6 +453,10 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
   declared once in `src/lib/events.ts`: send with `sendEvent`, listen with `onEvent`, and use
   "find all references" on a name to see who sends and who hears it.
 - **`#dw`** at the top of the details body is an empty slot, hidden while empty, for a widget.
+  It exists only while the details extension is on.
+- **Reacting to the selected file** (a preview, a widget): listen to the hook `file:select` (or
+  `onEvent` the `cd:sel` event: the same thing) and draw into `#dw`. `contributes.fileActions`
+  only adds a link button to the panel; it runs no code.
 
 ### i18n and the theme without a flash
 
@@ -492,7 +501,8 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
     locales move with it. In the same change, move each locale's existing string to the new key,
     keep the key order, then delete the old key. `npm run i18n:check` must then show `0 extra`.
 - **Adding a language.** Drop `src/i18n/locales/<tag>.json` in (a BCP 47 tag: `pt-BR`, `zh-CN`,
-  `zh-TW`, otherwise the bare language). Optionally add `src/extensions/{bin,cdn,docs}/i18n/<tag>.json`.
+  `zh-TW`, otherwise the bare language). Optionally add `src/extensions/{bin,cdn,docs}/i18n/<tag>.json`
+  and `shared/games/*/i18n/<tag>.json`.
   The build emits its dictionaries, boot accepts it and Settings lists it. Add its endonym to
   `OWN_NAMES` in `src/extensions/settings/state/languages.ts` (otherwise `Intl.DisplayNames` names it),
   and its typography to `src/i18n/lang.css` if its script needs any.

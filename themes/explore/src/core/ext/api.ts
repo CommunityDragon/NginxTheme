@@ -70,7 +70,8 @@ export interface Command {
   input?: boolean;
 }
 
-/** a setting an extension contributes; Settings shows it, ctx.settings reads and writes it */
+/** a setting an extension contributes; ctx.settings reads and writes it (the Settings sheet
+ *  does not show these yet) */
 export interface Setting {
   /** its key in ctx.settings */
   key: string;

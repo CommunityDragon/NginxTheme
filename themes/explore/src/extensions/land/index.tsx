@@ -118,7 +118,7 @@ async function showMainLanding(CD: CDGlobal, box: HTMLElement) {
   const cached = readDigest(CD);
   const usable = cached && (!onHome || cached.home);
   // without a usable cached digest: placeholders shaped like what comes right away (home: the feed
-  // and the next-patch card, exd-06; League's pages: their blocks with bars, A2-n7), then what
+  // and the next-patch card; League's pages: their blocks with bars), then what
   // arrives fades in over them
   const fadeIn = !usable;
   const draw = (digest: Digest, wait = false) => {

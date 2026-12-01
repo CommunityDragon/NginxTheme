@@ -1,5 +1,5 @@
 /*
-  CommunityDragon explore, the core stylesheet. Ported from cdragon-raw-redesign/v5/template.html;
+  CommunityDragon explore, the core stylesheet. Ported from the v5 design mock (not in this repo);
   class names are the mock's, so blocks from the mock (including its "mobile:*" blocks) port with
   few edits.
 
@@ -17,7 +17,7 @@
     #nav:has(.gico)                          .pt-home
     .row / .lh (mock list)                   #list tbody tr / #list thead tr (nginx's table)
 
-  Other <html> classes: js (JS ran), dark, g-<game>, p-compact, p-noart, nn (notice hidden), big
+  Other <html> classes: js (JS ran), dark, g-<game>, p-compact, p-noart, is-notice-hidden, big
   (listing over 3000 rows, the virtual list extension owns it). With JS off none are set: the page is a
   dark-free, light, plain folder view and everything marked .js-only (needs JS) is hidden.
 

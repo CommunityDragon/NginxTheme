@@ -173,7 +173,9 @@ Paths below are under `src/scripts/` unless they start with `styles/`.
    - `page/startup/ready-fallback.ts`: a timer that shows the listing even if the code below
      fails;
    - `initNav` (`page/nav/nav.ts`): the looks as the page scrolls, the iPhone Safari fix, the
-     phone menu, the dropdowns, the theme button and the games menu's LoL versions;
+     phone menu, the dropdowns, the theme button and the games menu's LoL versions. The phone
+     menu takes the last item of the Links menu (`#nav-links-menu`) as its Support us link, so keep
+     that link last;
    - `initListing` (`page/listing/listing.ts`): the bar, the crumbs with the version pill and the
      patch switcher, then, on a page with a table, the headers, the rows, the home page, the
      order, the names, the icons and dates, the view, the rows near the screen, the filter and
@@ -181,7 +183,8 @@ Paths below are under `src/scripts/` unless they start with `styles/`.
    - `initSearchFields` (`page/search-fields/search-fields.ts`): what the search will be handed
      (`search/search-context.ts`) and its scope in the fields and pills (`show-scope.ts`);
    - `page/startup/reveal.ts`, which adds `is-ready`: the listing shows;
-   - `loadSearchWhenIdle` (`page/search-fields/load-search.ts`), `page/seo.ts`, `page/ads.ts`.
+   - `loadSearchWhenIdle` (`page/search-fields/load-search.ts`), `page/theme-color.ts` (the
+     `theme-color` tags), then on a listing `page/seo.ts` and `page/ads.ts`.
 4. **The search**: once the browser is idle, or on the first hover or focus of a search field,
    `load-search.ts` imports `search/search.ts` (`r/search.<hash>.js`). `search/init.ts` adds
    `styles/search.css`, finds the elements, copies the option pills into the nav's panel, wires
