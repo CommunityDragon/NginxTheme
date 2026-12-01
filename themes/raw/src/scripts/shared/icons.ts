@@ -55,11 +55,9 @@ export function iconHtml(name: string, url: string, showFullSize?: boolean) {
  * @param highlights sorted, non-overlapping [start, end) character ranges to wrap in <mark>
  *   (the parts of the name a search matched)
  */
-export function nameHtml(name: string, highlights: [number, number][] = []) {
-  const isFolder = name.endsWith("/");
-  if (isFolder) {
-    name = name.slice(0, -1);
-  }
+export function nameHtml(listedName: string, highlights: [number, number][] = []) {
+  const isFolder = listedName.endsWith("/");
+  const name = isFolder ? listedName.slice(0, -1) : listedName;
 
   /** name[from, to) as escaped HTML, with the highlighted parts in <mark>. */
   const markedText = (from: number, to: number) => {

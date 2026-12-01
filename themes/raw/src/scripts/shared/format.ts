@@ -24,12 +24,13 @@ export const parseSize = (sizeText: string) => {
  */
 export const formatSize = (bytes: number) => {
   const units = ["B", "KiB", "MiB", "GiB", "TiB"];
+  let size = bytes;
   let unitIndex = 0;
-  while (bytes >= 1024 && unitIndex < 4) {
-    bytes /= 1024;
+  while (size >= 1024 && unitIndex < 4) {
+    size /= 1024;
     unitIndex++;
   }
-  return unitIndex ? `${bytes.toFixed(1)} ${units[unitIndex]}` : `${bytes} B`;
+  return unitIndex ? `${size.toFixed(1)} ${units[unitIndex]}` : `${size} B`;
 };
 
 /** When the page code started (epoch ms). Relative times are measured from this moment. */

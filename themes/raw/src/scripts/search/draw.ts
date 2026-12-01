@@ -225,11 +225,13 @@ class ResultDraw {
   }
 
   /**
-   * How many lines from offset `from` on are files directly in `folder` (not in its subfolders).
+   * How many lines from offset `lineStart` on are files directly in `folder` (not in its
+   * subfolders).
    */
-  countFilesInFolder(folder: string, from: number) {
+  countFilesInFolder(folder: string, lineStart: number) {
     const { resultText, textLength } = this;
     let count = 0;
+    let from = lineStart;
     while (from < textLength && resultText.startsWith(folder, from)) {
       const newline = resultText.indexOf("\n", from);
       const lineEnd = newline < 0 ? textLength : newline;

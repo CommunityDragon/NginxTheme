@@ -218,7 +218,12 @@ function compareRows(key: Sort["key"], desc: boolean): (a: Row, b: Row) => numbe
   } else if (key === "S") {
     ascending = (a, b) => Math.sign(a.size - b.size);
   } else {
-    ascending = (a, b) => (a.nameBytes < b.nameBytes ? -1 : a.nameBytes > b.nameBytes ? 1 : 0);
+    ascending = (a, b) => {
+      if (a.nameBytes === b.nameBytes) {
+        return 0;
+      }
+      return a.nameBytes < b.nameBytes ? -1 : 1;
+    };
   }
   return desc ? (a, b) => ascending(b, a) : ascending;
 }

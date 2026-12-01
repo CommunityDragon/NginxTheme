@@ -61,11 +61,11 @@ export function builder() {
     return id;
   };
 
-  /** Adds the file on the line bytes[lineStart .. lineEnd), which has no '\n'. */
-  const addLine = (bytes: Uint8Array, lineStart: number, lineEnd: number) => {
-    if (lineEnd > lineStart && bytes[lineEnd - 1] === 13) {
-      lineEnd--; // drop a '\r' (CRLF lists)
-    }
+  /** Adds the file on the line bytes[lineStart .. rawEnd), which has no '\n'. */
+  const addLine = (bytes: Uint8Array, lineStart: number, rawEnd: number) => {
+    // drop a '\r' (CRLF lists)
+    const hasReturn = rawEnd > lineStart && bytes[rawEnd - 1] === 13;
+    const lineEnd = hasReturn ? rawEnd - 1 : rawEnd;
     if (lineEnd <= lineStart) {
       return; // skip empty lines
     }

@@ -48,8 +48,8 @@ export function pathQuery(
   const { dirs: folderPaths, nDirs: folderCount, dirEnd: subtreeEnd, fileStart } = index;
   const scopeFolder = scope ? findFolder(folderPaths, scope) : 0;
   const result: PathQueryResult = { total: 0, paths: [], durationMs: 0, capped: false };
-  queryText = queryText.trim();
-  if (scopeFolder < 0 || !queryText) {
+  const query = queryText.trim();
+  if (scopeFolder < 0 || !query) {
     return result;
   }
 
@@ -63,9 +63,9 @@ export function pathQuery(
     result,
   };
   if (regex) {
-    searchByExpression(search, queryText);
+    searchByExpression(search, query);
   } else {
-    searchByTerms(search, queryText);
+    searchByTerms(search, query);
   }
 
   result.durationMs = performance.now() - startTime;
