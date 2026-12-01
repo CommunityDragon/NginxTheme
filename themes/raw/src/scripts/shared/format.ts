@@ -3,6 +3,7 @@
 import { plural } from "./text.ts";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 const BYTES_PER_UNIT: Record<string, number> = {
   B: 1,
   KiB: 1024,
@@ -14,8 +15,8 @@ const BYTES_PER_UNIT: Record<string, number> = {
 /** Parses a size as nginx lists it ("25.9 KiB") into bytes. Anything else (such as "-") gives 0. */
 export const parseSize = (sizeText: string) => {
   const [amount, unit] = sizeText.split(" ");
-  // Multiplying coerces the number string; NaN (not a size) falls through to 0.
-  return (amount as unknown as number) * (BYTES_PER_UNIT[unit] || 0) || 0;
+  // NaN (not a size) falls through to 0.
+  return Number(amount) * (BYTES_PER_UNIT[unit] || 0) || 0;
 };
 
 /**
@@ -32,17 +33,20 @@ export const formatSize = (bytes: number) => {
 };
 
 /** When the page code started (epoch ms). Relative times are measured from this moment. */
+const MINUTE_MS = 60 * 1000;
+const MINUTES_PER_DAY = 24 * 60;
+const MINUTES_PER_WEEK = 7 * MINUTES_PER_DAY;
 const pageLoadTime = Date.now();
 const thisYear = new Date().getUTCFullYear();
 
 /** Parses a time as nginx lists it, "2026-Jun-06 04:10" (UTC), into epoch ms. */
 export function parseNginxTime(nginxTime: string) {
   return Date.UTC(
-    +nginxTime.slice(0, 4), // year
+    Number(nginxTime.slice(0, 4)), // year
     MONTHS.indexOf(nginxTime.slice(5, 8)), // month
-    +nginxTime.slice(9, 11), // day
-    +nginxTime.slice(12, 14), // hours
-    +nginxTime.slice(15, 17), // minutes
+    Number(nginxTime.slice(9, 11)), // day
+    Number(nginxTime.slice(12, 14)), // hours
+    Number(nginxTime.slice(15, 17)), // minutes
   );
 }
 
@@ -56,13 +60,16 @@ export function nginxTimeAgo(nginxTime: string) {
  * then the date ("6 Jun", with the year when it is not this year).
  */
 export function timeAgo(epochMs: number) {
-  const minutesAgo = (pageLoadTime - epochMs) / 6e4;
-  if (minutesAgo >= 0 && minutesAgo < 60)
+  const minutesAgo = (pageLoadTime - epochMs) / MINUTE_MS;
+  if (minutesAgo >= 0 && minutesAgo < 60) {
     return minutesAgo < 1 ? "just now" : `${Math.floor(minutesAgo)} min ago`;
-  if (minutesAgo >= 0 && minutesAgo < 1440)
+  }
+  if (minutesAgo >= 0 && minutesAgo < MINUTES_PER_DAY) {
     return plural(Math.floor(minutesAgo / 60), "hour") + " ago";
-  if (minutesAgo >= 0 && minutesAgo < 10080)
-    return plural(Math.floor(minutesAgo / 1440), "day") + " ago";
+  }
+  if (minutesAgo >= 0 && minutesAgo < MINUTES_PER_WEEK) {
+    return plural(Math.floor(minutesAgo / MINUTES_PER_DAY), "day") + " ago";
+  }
 
   const date = new Date(epochMs);
   const year = date.getUTCFullYear();

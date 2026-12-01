@@ -8,12 +8,12 @@
 import { $ } from "../shared/dom.ts";
 import type { FromWorker, ToWorker } from "../worker/protocol.ts";
 import SearchWorker from "../worker/worker.ts?worker";
-import { resultLimit } from "./display-settings.ts";
+import { currentResultLimit } from "./display-settings.ts";
 import { stopDrawing } from "./draw.ts";
 import { heroInput, navInput, queryText, searchContext } from "./page-elements.ts";
 import { forgetAnswer, showAnswer } from "./results.ts";
 import { hideResultsCard } from "./results-head.ts";
-import { isFolderScope, patch, regex, scope } from "./search-options.ts";
+import { currentPatch, currentScope, isFolderScope, isRegexOn } from "./search-options.ts";
 import { setAnswerPending, showPatchProgress, updateStatus } from "./status.ts";
 
 let worker: Worker;
@@ -39,7 +39,7 @@ let showAllKey = "";
  */
 export function preloadPatch() {
   worker ||= startWorker();
-  worker.postMessage({ type: "load", patch } satisfies ToWorker);
+  worker.postMessage({ type: "load", patch: currentPatch() } satisfies ToWorker);
 }
 
 /** Creates the worker and handles its messages. */
@@ -48,7 +48,9 @@ function startWorker() {
   newWorker.onmessage = ({ data: message }: MessageEvent<FromWorker>) => {
     // An answer: show it only if it answers the newest query.
     if (message.type === "result") {
-      if (message.id !== queryId) return;
+      if (message.id !== queryId) {
+        return;
+      }
       setAnswerPending(false);
       showAnswer(message);
       return;
@@ -76,20 +78,27 @@ function startWorker() {
  * @param delayMs how long to wait first: longer for regexes, which are slower to run; 0 to search
  *   at once (Enter, or a changed option)
  */
-export function scheduleSearch(delayMs = regex ? 300 : 120) {
+export function scheduleSearch(delayMs = isRegexOn() ? 300 : 120) {
   clearTimeout(debounceTimer);
-  $("#hero-search-clear").hidden = !heroInput.value;
+  $("#hero-search-clear").hidden = heroInput().value === "";
 
   // Keep the search in the history entry, so coming back to this page restores it (init.ts).
-  history.replaceState({ ...history.state, q: queryText(), p: patch, s: scope, rx: regex }, "");
-  if (!queryText()) return void clearSearch(false);
+  history.replaceState(
+    { ...history.state, q: queryText(), p: currentPatch(), s: currentScope(), rx: isRegexOn() },
+    "",
+  );
+  if (!queryText()) {
+    return void clearSearch(false);
+  }
   preloadPatch();
 
   /** Identifies the request: the search, plus how many results it asks for. */
   const requestKey = () => JSON.stringify([searchKey(), limitForThisSearch()]);
 
   // The same request again (Enter after typing, or an added trailing space): keep what is shown.
-  if (requestKey() === lastRequestKey) return;
+  if (requestKey() === lastRequestKey) {
+    return;
+  }
 
   debounceTimer = setTimeout(() => {
     queryId++;
@@ -97,10 +106,10 @@ export function scheduleSearch(delayMs = regex ? 300 : 120) {
     worker.postMessage({
       type: "query",
       id: queryId,
-      patch,
+      patch: currentPatch(),
       query: queryText(),
-      scope: isFolderScope() ? `/${searchContext.dir}` : "",
-      regex,
+      scope: isFolderScope() ? `/${searchContext().dir}` : "",
+      regex: isRegexOn(),
       limit: limitForThisSearch() || Infinity,
     } satisfies ToWorker);
 
@@ -135,9 +144,12 @@ export function clearSearch(clearFields = true) {
   showAllKey = "";
   setAnswerPending(false);
 
-  if (clearFields) heroInput.value = navInput.value = "";
+  if (clearFields) {
+    navInput().value = "";
+    heroInput().value = "";
+  }
   // The hero field's clear button (#hero-search-clear) only shows while there is text to clear.
-  $("#hero-search-clear").hidden = !heroInput.value;
+  $("#hero-search-clear").hidden = heroInput().value === "";
 
   forgetAnswer();
   stopDrawing();
@@ -150,10 +162,15 @@ export function clearSearch(clearFields = true) {
 
 /** Identifies a search: the same text, options and place give the same key. */
 function searchKey() {
-  return JSON.stringify([queryText(), regex, patch, isFolderScope() && searchContext.dir]);
+  return JSON.stringify([
+    queryText(),
+    isRegexOn(),
+    currentPatch(),
+    isFolderScope() && searchContext().dir,
+  ]);
 }
 
 /** How many results to ask for: the Display menu's limit, or 0 (all) after "Show all". */
 function limitForThisSearch() {
-  return showAllKey === searchKey() ? 0 : resultLimit;
+  return showAllKey === searchKey() ? 0 : currentResultLimit();
 }

@@ -5,7 +5,7 @@ import type { FromWorker } from "../worker/protocol.ts";
 import { drawResults } from "./draw.ts";
 import { activeInput, queryText, resultsCard } from "./page-elements.ts";
 import { showEmptyMessage, showResultsHeader } from "./results-head.ts";
-import { isFolderScope, patch, regex, scopePath } from "./search-options.ts";
+import { currentPatch, isFolderScope, isRegexOn, scopePath } from "./search-options.ts";
 import { updateStatus } from "./status.ts";
 
 /** The worker's answer to a query (see worker/protocol.ts). */
@@ -18,7 +18,7 @@ type SearchAnswer = Extract<FromWorker, { type: "result" }>;
 export type ShownAnswer = SearchAnswer & { query: string; regex: boolean; patch: string };
 
 /** The answer shown now. null while no results are shown. */
-export let shownAnswer: ShownAnswer | null = null;
+let shownAnswer: ShownAnswer | null = null;
 
 /**
  * "Search the whole patch" or "Show all" was pressed with the keyboard. That button disappears
@@ -26,12 +26,19 @@ export let shownAnswer: ShownAnswer | null = null;
  */
 let refocusOnAnswer = false;
 
+/** Draws the answer shown now again, if there is one: the path view changed. */
+export function redrawShownAnswer() {
+  if (shownAnswer) {
+    drawResults(shownAnswer);
+  }
+}
+
 /** Shows the worker's answer, and keeps it in shownAnswer along with the query it answers. */
 export function showAnswer(answer: SearchAnswer) {
   // answer.paths holds the paths, one per line; answer.pathCount is how many there are.
   answer.pathCount ??= answer.paths.length;
   const query = queryText();
-  const shown: ShownAnswer = { ...answer, query, regex, patch };
+  const shown: ShownAnswer = { ...answer, query, regex: isRegexOn(), patch: currentPatch() };
   shownAnswer = shown;
 
   const totalText = answer.total.toLocaleString();
@@ -84,7 +91,7 @@ export function showAnswer(answer: SearchAnswer) {
     const focused = document.activeElement;
     if (!focused || focused === document.body || !focused.isConnected) {
       const refocusTarget =
-        resultsCard.querySelector<HTMLElement>(
+        resultsCard().querySelector<HTMLElement>(
           ".results-header .results-header__show-all," +
             ".result-list .result-list__search-global," +
             ".result-list .result-list__row",

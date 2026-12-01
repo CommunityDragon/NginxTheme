@@ -8,7 +8,9 @@ const CODE = /(<(script|style)\b[^>]*>)([\s\S]*?)(<\/\2>)/gi;
  * Applies `edit` to the HTML outside every <script> and <style> body, which it leaves untouched.
  */
 export function outsideCode(html: string, edit: (html: string) => string): string {
-  if (html.includes("\0")) throw new Error("the HTML holds a NUL character");
+  if (html.includes("\0")) {
+    throw new Error("the HTML holds a NUL character");
+  }
   const bodies: string[] = [];
   const masked = html.replace(CODE, (_, open: string, _tag, body: string, close: string) => {
     bodies.push(body);

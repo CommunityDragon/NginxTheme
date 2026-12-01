@@ -3,11 +3,11 @@
 // (the parent link and the folders) are updated too, so a reload or a shared link lists the same
 // order. Called by initListing (page/listing/listing.ts) last.
 import { pathSegments } from "../../../shared/page.ts";
-import { listingState } from "./listing-state.ts";
-import { arrangeRows, sortKeys } from "./nginx-order.ts";
-import { parentRow } from "./read-rows.ts";
-import { markRowsAfterLayout } from "./rows-near-screen.ts";
-import { updateHeaders } from "./sort-headers.ts";
+import { listingTable } from "./listing-state.ts";
+import { arrangeRows, isSortedAsFolder } from "./nginx-order.ts";
+import { folderRows, parentRow } from "./read-rows.ts";
+import { forgetShownRows, markRowsAfterLayout } from "./rows-near-screen.ts";
+import { currentSortColumn, currentSortOrder, showSort } from "./sort-headers.ts";
 import type { SortColumn, SortOrder } from "./types.ts";
 
 /**
@@ -16,11 +16,9 @@ import type { SortColumn, SortOrder } from "./types.ts";
 const sortBy = (column: SortColumn, order: SortOrder) => {
   arrangeRows(column, order);
   // the list of shown rows is out of date now
-  listingState.shownRows = null;
+  forgetShownRows();
   markRowsAfterLayout();
-  listingState.sortColumn = column;
-  listingState.sortOrder = order;
-  updateHeaders();
+  showSort(column, order);
 
   // put the sort into the address bar without adding a history entry
   const query = new URLSearchParams(location.search);
@@ -30,12 +28,15 @@ const sortBy = (column: SortColumn, order: SortOrder) => {
 
   // Links to folders (and the parent link) carry the sort on, so it follows as you go deeper.
   const sortQuery = `?C=${column}&O=${order}`;
-  if (parentRow) parentRow.cells[0].firstChild.setAttribute("href", `../${sortQuery}`);
-  for (const row of listingState.rows) {
+  const parent = parentRow();
+  if (parent) {
+    parent.cells[0].firstChild.setAttribute("href", `../${sortQuery}`);
+  }
+  for (const row of folderRows()) {
     const link = row.cells[0].firstChild;
-    // the first key is the folder flag
-    if (sortKeys.get(row)![0])
+    if (isSortedAsFolder(row)) {
       link.setAttribute("href", link.getAttribute("href")!.replace(/\?.*$/, "") + sortQuery);
+    }
   }
 };
 
@@ -44,7 +45,7 @@ const sortBy = (column: SortColumn, order: SortOrder) => {
  * follows the link to nginx's own sort instead. The home page is not sortable.
  */
 export function initSort() {
-  listingState.table.tHead!.onclick = (event) => {
+  listingTable().tHead!.onclick = (event) => {
     const link = (event.target as Element).closest("a");
     if (
       !link ||
@@ -54,14 +55,12 @@ export function initSort() {
       event.ctrlKey ||
       event.shiftKey ||
       event.altKey
-    )
+    ) {
       return;
+    }
     event.preventDefault();
     const column = (link.parentNode as HTMLElement).dataset.column as SortColumn;
     // clicking the sorted column reverses it, any other starts ascending
-    sortBy(
-      column,
-      column === listingState.sortColumn && listingState.sortOrder === "A" ? "D" : "A",
-    );
+    sortBy(column, column === currentSortColumn() && currentSortOrder() === "A" ? "D" : "A");
   };
 }

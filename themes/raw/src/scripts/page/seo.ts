@@ -8,6 +8,37 @@ import { pagePatch, pagePath, pathSegments } from "../shared/page.ts";
 import { isPatchName } from "../shared/patches.ts";
 import { safeDecode } from "../shared/text.ts";
 
+const ORIGIN = "https://raw.communitydragon.org";
+const SITE_NAME = "CommunityDragon RAW";
+const TITLE_END = " - RAW - CommunityDragon";
+const DESCRIPTION_END = "unpacked from the game client, converted to open formats and linkable.";
+
+/** The structured data at the root: the site itself. */
+const SITE_DATA = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  alternateName: "CDragon RAW",
+  url: `${ORIGIN}/`,
+  publisher: {
+    "@type": "Organization",
+    name: "CommunityDragon",
+    url: "https://explore.communitydragon.org/",
+  },
+};
+
+/** Where the page is, in the words the metadata uses. */
+interface Place {
+  /** The folders in the path, decoded. */
+  folderNames: string[];
+  /** The patch being browsed ("latest", "pbe" or a version), or "" for a folder outside the patches. */
+  patch: string;
+  /** How the patch reads in a sentence: "PBE", "latest" or "patch 14.10" ("" outside the patches). */
+  channelName: string;
+  /** The folders below the patch. */
+  subfolders: string[];
+}
+
 /**
  * Below the root, sets the folder's title and description. Everywhere, sets the canonical URL and
  * the structured data (the trail back to the root, or at the root the site itself). Inside a
@@ -16,67 +47,11 @@ import { safeDecode } from "../shared/text.ts";
  * @param count the number of rows in this folder (from initListing), for the description
  */
 export function initSeo(count: number) {
-  const ORIGIN = "https://raw.communitydragon.org";
-  const SITE_NAME = "CommunityDragon RAW";
-  const head = document.head;
+  const place = findPlace();
+  const isRoot = pathSegments.length === 0;
 
-  /**
-   * Finds the element in <head> that matches the selector, or creates one with the tag name and
-   * adds it. Then calls `configure` on it.
-   */
-  const ensureHeadElement = <K extends keyof HTMLElementTagNameMap>(
-    tagName: K,
-    selector: string,
-    configure: (element: HTMLElementTagNameMap[K]) => void,
-  ) => {
-    let element = head.querySelector<HTMLElementTagNameMap[K]>(selector);
-    if (!element) element = head.appendChild(document.createElement(tagName));
-    configure(element);
-  };
-
-  /** Sets a <meta name="..."> tag, creating it when the head does not have it. */
-  const setMeta = (name: string, content: string) =>
-    ensureHeadElement(
-      "meta",
-      `meta[name=${name}]`,
-      (metaTag) => ((metaTag.name = name), (metaTag.content = content)),
-    );
-
-  const folderNames = pathSegments.map(safeDecode);
-  // The patch being browsed ("latest", "pbe" or a version), or '' for a folder outside the patches.
-  const patch = isPatchName(pagePatch) ? pagePatch : "";
-  // How the patch reads in a sentence: "PBE", "latest" or "patch 14.10".
-  let channelName = patch && `patch ${patch}`;
-  if (patch === "pbe") channelName = "PBE";
-  else if (patch === "latest") channelName = "latest";
-  // the folders below the patch
-  const subfolders = folderNames.slice(patch ? 1 : 0);
-
-  if (pathSegments.length) {
-    // Titles name the page, not the path: "ahri - RAW - CommunityDragon". The folder path is in
-    // the description and the breadcrumbs. latest is the default channel, so only PBE and past
-    // patches are marked: "ahri (PBE)", "ahri (14.10)".
-    const DESCRIPTION_END =
-      "unpacked from the game client, converted to open formats and linkable.";
-    const countText = count ? `${count.toLocaleString("en")} files and folders, ` : "";
-    const patchTitle = patch === "pbe" ? "PBE" : patch;
-    const patchSuffix = patch && patch !== "latest" ? ` (${patchTitle})` : "";
-    if (patch && !subfolders.length) {
-      // the patch's own folder
-      document.title = `${patchTitle} - RAW - CommunityDragon`;
-      setMeta(
-        "description",
-        `Every file in League of Legends (${channelName}): ${countText}${DESCRIPTION_END}`,
-      );
-    } else {
-      document.title = `${subfolders[subfolders.length - 1]}${patchSuffix} - RAW - CommunityDragon`;
-      const channelSuffix = patch ? ` (${channelName})` : "";
-      setMeta(
-        "description",
-        `${subfolders.join("/")}/ in League of Legends${channelSuffix}: ` +
-          `${countText}${DESCRIPTION_END}`,
-      );
-    }
+  if (!isRoot) {
+    setTitleAndDescription(place, count);
   }
 
   // One URL per folder: the sort links (?C=N&O=A) are display state, not other pages.
@@ -87,46 +62,123 @@ export function initSeo(count: number) {
 
   // Inside the numbered patches every folder repeats latest's tree: let crawlers follow the links
   // there, but index only latest and pbe.
-  if (/^\d/.test(patch) && subfolders.length) setMeta("robots", "noindex,follow");
-
-  // The trail for the structured data: the site first, then one entry per folder, each with its
-  // full address. (trailPath grows as the entries are built, one segment at a time.)
-  let trailPath = "/";
-  const trail = [
-    { name: SITE_NAME, item: `${ORIGIN}/` },
-    ...pathSegments.map((segment, index) => ({
-      name: !index && patch ? `LoL ${channelName}` : folderNames[index],
-      item: ORIGIN + (trailPath += `${segment}/`),
-    })),
-  ];
+  const isNumberedPatch = /^\d/.test(place.patch);
+  if (isNumberedPatch && place.subfolders.length > 0) {
+    setMeta("robots", "noindex,follow");
+  }
 
   // Structured data (JSON-LD, schema.org): the breadcrumb trail on a folder, the site itself at
   // the root.
   const structuredData = document.createElement("script");
   structuredData.type = "application/ld+json";
-  structuredData.text = JSON.stringify(
-    pathSegments.length
-      ? {
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: trail.map((entry, index) => ({
-            "@type": "ListItem",
-            position: index + 1,
-            ...entry,
-          })),
-        }
-      : {
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: SITE_NAME,
-          alternateName: "CDragon RAW",
-          url: `${ORIGIN}/`,
-          publisher: {
-            "@type": "Organization",
-            name: "CommunityDragon",
-            url: "https://explore.communitydragon.org/",
-          },
-        },
+  structuredData.text = JSON.stringify(isRoot ? SITE_DATA : breadcrumbData(place));
+  document.head.append(structuredData);
+}
+
+/** Reads the folder names and the patch from the page's path. */
+function findPlace(): Place {
+  const folderNames = pathSegments.map(safeDecode);
+  const patch = isPatchName(pagePatch) ? pagePatch : "";
+  // A patch is the path's first folder.
+  const patchFolderCount = patch === "" ? 0 : 1;
+  return {
+    folderNames,
+    patch,
+    channelName: channelNameOf(patch),
+    subfolders: folderNames.slice(patchFolderCount),
+  };
+}
+
+/** How a patch reads in a sentence: "PBE", "latest" or "patch 14.10" ("" for no patch). */
+function channelNameOf(patch: string) {
+  if (patch === "pbe") {
+    return "PBE";
+  }
+  if (patch === "latest") {
+    return "latest";
+  }
+  if (patch === "") {
+    return "";
+  }
+  return `patch ${patch}`;
+}
+
+/**
+ * Titles name the page, not the path: "ahri - RAW - CommunityDragon". The folder path is in the
+ * description and the breadcrumbs. latest is the default channel, so only PBE and past patches
+ * are marked: "ahri (PBE)", "ahri (14.10)".
+ */
+function setTitleAndDescription({ patch, channelName, subfolders }: Place, count: number) {
+  const countText = count > 0 ? `${count.toLocaleString("en")} files and folders, ` : "";
+  const patchTitle = patch === "pbe" ? "PBE" : patch;
+
+  // the patch's own folder
+  if (patch !== "" && subfolders.length === 0) {
+    document.title = `${patchTitle}${TITLE_END}`;
+    setMeta(
+      "description",
+      `Every file in League of Legends (${channelName}): ${countText}${DESCRIPTION_END}`,
+    );
+    return;
+  }
+
+  const isMarkedPatch = patch !== "" && patch !== "latest";
+  const patchSuffix = isMarkedPatch ? ` (${patchTitle})` : "";
+  const channelSuffix = patch === "" ? "" : ` (${channelName})`;
+  document.title = `${subfolders[subfolders.length - 1]}${patchSuffix}${TITLE_END}`;
+  setMeta(
+    "description",
+    `${subfolders.join("/")}/ in League of Legends${channelSuffix}: ${countText}${DESCRIPTION_END}`,
   );
-  head.append(structuredData);
+}
+
+/**
+ * The structured data on a folder: the breadcrumb trail, the site first, then one entry per
+ * folder, each with its full address.
+ */
+function breadcrumbData({ folderNames, patch, channelName }: Place) {
+  const trail = [{ name: SITE_NAME, item: `${ORIGIN}/` }];
+  let trailPath = "/";
+  for (const [index, segment] of pathSegments.entries()) {
+    trailPath += `${segment}/`;
+    const isPatchEntry = index === 0 && patch !== "";
+    trail.push({
+      name: isPatchEntry ? `LoL ${channelName}` : folderNames[index],
+      item: ORIGIN + trailPath,
+    });
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map((entry, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      ...entry,
+    })),
+  };
+}
+
+/** Sets a <meta name="..."> tag, creating it when the head does not have it. */
+function setMeta(name: string, content: string) {
+  ensureHeadElement("meta", `meta[name=${name}]`, (metaTag) => {
+    metaTag.name = name;
+    metaTag.content = content;
+  });
+}
+
+/**
+ * Finds the element in <head> that matches the selector, or creates one with the tag name and
+ * adds it. Then calls `configure` on it.
+ */
+function ensureHeadElement<K extends keyof HTMLElementTagNameMap>(
+  tagName: K,
+  selector: string,
+  configure: (element: HTMLElementTagNameMap[K]) => void,
+) {
+  let element = document.head.querySelector<HTMLElementTagNameMap[K]>(selector);
+  if (!element) {
+    element = document.head.appendChild(document.createElement(tagName));
+  }
+  configure(element);
 }

@@ -17,14 +17,15 @@
 //      h. the list or grid view (view-switch.ts)
 //      i. marking the rows near the screen (rows-near-screen.ts)
 //      j. the filter (filter-box.ts) and the sort (sort-rows.ts)
-// What more than one table module changes is kept in listingState (listing-state.ts, in table/).
+// The table and the current view are kept in table/listing-state.ts; every other value belongs to
+// one module, which the others read through functions.
 import { $ } from "../../shared/dom.ts";
 import { initAliasPill } from "./crumbs/alias-pill.ts";
 import { initCrumbs } from "./crumbs/crumbs.ts";
 import { initPatchSwitcher } from "./crumbs/patch-switcher.ts";
 import { initHome } from "./home/home.ts";
 import { initFilter } from "./table/filter-box.ts";
-import { listingState } from "./table/listing-state.ts";
+import { bindTable } from "./table/listing-state.ts";
 import { initNames } from "./table/name-fit.ts";
 import { initArrange } from "./table/nginx-order.ts";
 import { initRead, initUp } from "./table/read-rows.ts";
@@ -43,18 +44,18 @@ import { initToolbar } from "./toolbar.ts";
  */
 export function initListing() {
   initToolbar();
-  // h1: the page's heading (the breadcrumbs); refit: fits the breadcrumbs again after a change.
-  const { h1, refit } = initCrumbs();
+  // heading: the page's h1 (the breadcrumbs); refit: fits the breadcrumbs again after a change.
+  const { heading, refit } = initCrumbs();
   initAliasPill(refit);
   initPatchSwitcher();
 
   let count = 0;
   const table = $("#list") as HTMLTableElement | null;
   if (table) {
-    listingState.table = table;
+    bindTable(table);
     initHeaders();
     count = initRead();
-    initHome(h1);
+    initHome(heading);
     initUp();
     initArrange();
     initNames();

@@ -4,19 +4,20 @@
 // calls into it.
 import { $ } from "../../../shared/dom.ts";
 import { pagePath, pathSegments } from "../../../shared/page.ts";
-import { listingState } from "./listing-state.ts";
-import { fileCount, imageCount, tableBody } from "./read-rows.ts";
-import { enhanceRows, listedRows, loadFullImage } from "./row-details.ts";
+import { isGridShowing, listingTable, setGridShowing } from "./listing-state.ts";
+import { fileCount, folderRows, imageCount, tableBody } from "./read-rows.ts";
+import { enhanceRowNow, loadFullImage } from "./row-details.ts";
 import { markRowsAfterLayout } from "./rows-near-screen.ts";
 import type { ListingView, Row } from "./types.ts";
 
 /** The list / grid switch (#listing-view-switch). Set by initView. */
-export let viewSwitch: HTMLElement;
+let viewSwitch: HTMLElement;
 
 /** Makes every thumbnail that has a full-size image show it (the grid view does this). */
 const loadAllFullImages = () => {
-  for (const image of listingState.table.querySelectorAll<HTMLImageElement>("img[data-full-src]"))
+  for (const image of listingTable().querySelectorAll<HTMLImageElement>("img[data-full-src]")) {
     loadFullImage(image);
+  }
 };
 
 // Tiles off screen are not laid out (parts/listing-grid.css: content-visibility), so the grid's
@@ -38,8 +39,10 @@ let tileHeightObserver: ResizeObserver;
  * A height of 0 is ignored.
  */
 const setTileHeight = (height: number) => {
-  if (!height) return;
-  tableBody.style.setProperty("--tile-height", `${Math.round(height * 100) / 100}px`);
+  if (!height) {
+    return;
+  }
+  tableBody().style.setProperty("--tile-height", `${Math.round(height * 100) / 100}px`);
 };
 
 /**
@@ -49,34 +52,39 @@ const setTileHeight = (height: number) => {
 export const measureTileHeight = () => {
   // Only the grid needs a measuring tile, and not on the home page (there are only tiles there).
   let tileRow: Row | null = null;
-  if (listingState.isGrid && pathSegments.length) {
+  if (isGridShowing() && pathSegments.length) {
     // Prefer a shown file (a folder's link ends in "/", possibly followed by a query); a shown
     // folder will do when there is no file.
     const isFolderRow = (row: Row) =>
       /\/(\?|$)/.test(row.cells[0].firstChild.getAttribute("href")!);
     tileRow =
-      listingState.rows.find((row) => !row.hidden && !isFolderRow(row)) ||
-      listingState.rows.find((row) => !row.hidden) ||
+      folderRows().find((row) => !row.hidden && !isFolderRow(row)) ||
+      folderRows().find((row) => !row.hidden) ||
       null;
   }
-  if (tileRow === measuredRow) return;
+  if (tileRow === measuredRow) {
+    return;
+  }
 
   tileHeightObserver.disconnect();
   measuredRow?.classList.remove("is-measured-row");
   measuredRow = tileRow;
-  if (!tileRow) return;
+  if (!tileRow) {
+    return;
+  }
 
   // enhance it now if it has not been yet, or it would be measured as a bare table row
-  if (!tileRow.hasAttribute("role") && listedRows.includes(tileRow))
-    enhanceRows(listedRows.indexOf(tileRow), listedRows.indexOf(tileRow) + 1);
+  if (!tileRow.hasAttribute("role")) {
+    enhanceRowNow(tileRow);
+  }
   tileRow.classList.add("is-measured-row");
   tileHeightObserver.observe(tileRow);
 };
 
 /** Shows the list or the grid. */
 export const showView = (viewName: ListingView) => {
-  listingState.isGrid = viewName === "grid";
-  listingState.table.classList.toggle("is-grid", listingState.isGrid);
+  setGridShowing(viewName === "grid");
+  listingTable().classList.toggle("is-grid", isGridShowing());
 
   // highlight the switch's active button
   for (const button of viewSwitch.children as HTMLCollectionOf<HTMLElement>) {
@@ -86,14 +94,18 @@ export const showView = (viewName: ListingView) => {
   }
 
   measureTileHeight();
-  if (listingState.isGrid) loadAllFullImages();
+  if (isGridShowing()) {
+    loadAllFullImages();
+  }
 };
 
 // The observer first reports after a layout in which the rows still have a guessed height, and
 // Chrome counts their move to the right height as a layout shift, though only the second layout
 // is painted. Measuring once right away means the first layout already has the right height.
 const measureNow = () => {
-  if (!measuredRow) return;
+  if (!measuredRow) {
+    return;
+  }
   // the content box, which is what the observer reports as well
   const style = getComputedStyle(measuredRow);
   setTileHeight(
@@ -118,10 +130,13 @@ export function initView() {
   // pages/home.css). Otherwise: the choice made earlier this session, or the grid when
   // there are at least 8 images and they make up at least 60% of the files.
   const savedView = sessionStorage[`v:${pagePath}`];
-  const isMostlyImages = imageCount >= 8 && imageCount >= fileCount * 0.6;
+  const isMostlyImages = imageCount() >= 8 && imageCount() >= fileCount() * 0.6;
   let viewName: ListingView = isMostlyImages ? "grid" : "list";
-  if (!pathSegments.length) viewName = "grid";
-  else if (savedView === "list" || savedView === "grid") viewName = savedView;
+  if (!pathSegments.length) {
+    viewName = "grid";
+  } else if (savedView === "list" || savedView === "grid") {
+    viewName = savedView;
+  }
   showView(viewName);
   measureNow();
 
@@ -129,7 +144,9 @@ export function initView() {
     const viewName = (event.target as Element).closest("button")?.dataset.view as
       | ListingView
       | undefined;
-    if (!viewName) return;
+    if (!viewName) {
+      return;
+    }
 
     // Remember the choice for this folder for the rest of the session (read above, on the next
     // page).

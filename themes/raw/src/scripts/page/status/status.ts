@@ -12,7 +12,9 @@ export function initStatus() {
     | PerformanceNavigationTiming
     | undefined;
   const status = navigation?.responseStatus ?? 0;
-  if (status >= 400) $(".status-card__code").textContent = String(status);
+  if (status >= 400) {
+    $(".status-card__code").textContent = String(status);
+  }
 
   const path = document.querySelector<HTMLElement>(".status-card__path");
   if (path) {

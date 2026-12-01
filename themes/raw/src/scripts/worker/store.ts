@@ -5,6 +5,7 @@ import type { IndexMeta } from "./search-index/types.ts";
 
 /** The database, opened (and created on first use) once and shared by every transaction. */
 let databasePromise: Promise<IDBDatabase> | undefined;
+
 const openDatabase = () =>
   (databasePromise ||= new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open("raw-search", 1);

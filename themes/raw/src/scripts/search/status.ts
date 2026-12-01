@@ -7,7 +7,7 @@
 // updateStatus() redraws the bar from them.
 import { $$ } from "../shared/dom.ts";
 import { mainElement, queryText, resultsCard } from "./page-elements.ts";
-import { patch } from "./search-options.ts";
+import { currentPatch } from "./search-options.ts";
 
 /**
  * How far along a patch's file list is, as the worker reports it. First the download
@@ -19,6 +19,7 @@ export type PatchProgress =
   | { phase: "build" | "ready" | "error"; error?: string };
 
 /** Each patch's progress, by patch name. The bar shows the current patch's. */
+const BYTES_PER_MEGABYTE = 1000 * 1000;
 const patchProgress: Record<string, PatchProgress> = {};
 
 /** A query has been sent and its answer hasn't arrived yet. */
@@ -30,7 +31,9 @@ let drawnFraction = 1;
 /** Keeps a patch's progress, and shows it if that is the patch being searched. */
 export function showPatchProgress(patchName: string, progress: PatchProgress) {
   patchProgress[patchName] = progress;
-  if (patchName === patch) updateStatus();
+  if (patchName === currentPatch()) {
+    updateStatus();
+  }
 }
 
 /**
@@ -40,7 +43,7 @@ export function showPatchProgress(patchName: string, progress: PatchProgress) {
  */
 export function setAnswerPending(isPending: boolean) {
   isAnswerPending = isPending;
-  mainElement.classList.toggle("is-search-pending", isPending);
+  mainElement().classList.toggle("is-search-pending", isPending);
 }
 
 /**
@@ -50,7 +53,9 @@ export function setAnswerPending(isPending: boolean) {
 export function showDrawProgress(fraction: number) {
   const wasDrawing = drawnFraction < 1;
   drawnFraction = fraction;
-  if (fraction < 1 || wasDrawing) updateStatus();
+  if (fraction < 1 || wasDrawing) {
+    updateStatus();
+  }
 }
 
 /**
@@ -64,13 +69,13 @@ export function showDrawProgress(fraction: number) {
  * results.ts shows.
  */
 export function updateStatus() {
-  const progress: PatchProgress | { phase?: never } = patchProgress[patch] || {};
-  const toMegabytes = (bytes: number) => (bytes / 1e6).toFixed(0);
+  const progress: PatchProgress | { phase?: never } = patchProgress[currentPatch()] || {};
+  const toMegabytes = (bytes: number) => (bytes / BYTES_PER_MEGABYTE).toFixed(0);
 
   const isDownloading = progress.phase === "download";
   // Indexing, or waiting for an answer: the bar sweeps, since there is no amount to show.
   const isSweeping =
-    !isDownloading && (progress.phase === "build" || (isAnswerPending && !!queryText()));
+    !isDownloading && (progress.phase === "build" || (isAnswerPending && queryText() !== ""));
   const isBusy = isDownloading || isSweeping || drawnFraction < 1;
 
   // How full the bar is, from 0 to 1. A download of unknown size shows a sliver (0.04).
@@ -87,9 +92,13 @@ export function updateStatus() {
 
   // What the bar shows: the download, a sweep, or the drawing of the results.
   let mode = "";
-  if (isDownloading) mode = "download";
-  else if (isSweeping) mode = "sweep";
-  else if (isBusy) mode = "draw";
+  if (isDownloading) {
+    mode = "download";
+  } else if (isSweeping) {
+    mode = "sweep";
+  } else if (isBusy) {
+    mode = "draw";
+  }
 
   for (const bar of $$(".search-progress")) {
     if (isBusy && bar.dataset.mode !== mode) {
@@ -100,7 +109,9 @@ export function updateStatus() {
       bar.style.transform = `scaleX(${fraction})`;
       void bar.offsetWidth;
       bar.style.transition = "";
-    } else if (isBusy) bar.style.transform = `scaleX(${fraction})`;
+    } else if (isBusy) {
+      bar.style.transform = `scaleX(${fraction})`;
+    }
 
     bar.dataset.mode = mode;
     bar.classList.toggle("is-busy", isBusy);
@@ -116,8 +127,10 @@ export function updateStatus() {
   }
   for (const label of $$(".search-status")) {
     label.textContent = statusText;
-    label.title = isDownloading ? `Downloading the ${patch} file list, once per patch` : "";
+    label.title = isDownloading
+      ? `Downloading the ${currentPatch()} file list, once per patch`
+      : "";
   }
 
-  resultsCard.setAttribute("aria-busy", isBusy);
+  resultsCard().setAttribute("aria-busy", isBusy);
 }

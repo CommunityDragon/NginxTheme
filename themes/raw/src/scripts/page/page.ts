@@ -27,16 +27,21 @@ import { initThemeColor } from "./theme-color.ts";
 
 armRevealFallback();
 initNav();
-const isListing = !!document.getElementById("listing-card");
+const isListing = document.getElementById("listing-card") !== null;
 // table: the listing's table (null when the page has none); count: the rows in this folder (not
 // the parent link).
 const { table, count } = isListing ? initListing() : { table: null, count: 0 };
-if (!isListing) initStatus();
+
+if (!isListing) {
+  initStatus();
+}
+
 // A status page's path is not a folder, so its search covers the patch.
 const searchContext = initSearchFields(isListing);
 reveal();
 loadSearchWhenIdle(searchContext, table);
 initThemeColor();
+
 if (isListing) {
   initSeo(count);
   initAds();

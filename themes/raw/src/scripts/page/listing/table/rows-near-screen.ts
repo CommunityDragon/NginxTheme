@@ -13,8 +13,15 @@
 //
 // Only the rows that join or leave the band change class, so the rows that stay are not restyled.
 // Called by initListing (page/listing/listing.ts), after initView.
-import { listingState } from "./listing-state.ts";
+import { listingTable } from "./listing-state.ts";
+import { folderRows } from "./read-rows.ts";
 import type { Row } from "./types.ts";
+
+/**
+ * The rows that are not hidden by the filter, in order. Null means "not worked out yet": the
+ * filter or a sort changed the rows (forgetShownRows()), so markRowsNearView works it out again.
+ */
+let cachedShownRows: Row[] | null = null;
 
 /** The rows that currently carry the class "is-near-view". */
 let rowsNearView = new Set<Row>();
@@ -30,7 +37,7 @@ let layoutMarker: HTMLElement;
  */
 export const markRowsNearView = () => {
   // the rows the filter leaves showing, rebuilt if a filter or sort cleared the list
-  const shownRows = (listingState.shownRows ||= listingState.rows.filter((row) => !row.hidden));
+  const shownRows = (cachedShownRows ||= folderRows().filter((row) => !row.hidden));
   const rowsNowNear = new Set<Row>();
   const viewportHeight = innerHeight;
 
@@ -39,21 +46,39 @@ export const markRowsNearView = () => {
   let high = shownRows.length;
   while (low < high) {
     const middle = (low + high) >> 1;
-    if (shownRows[middle].getBoundingClientRect().bottom < -viewportHeight) low = middle + 1;
-    else high = middle;
+    if (shownRows[middle].getBoundingClientRect().bottom < -viewportHeight) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
   }
 
   // From there, take rows until one starts more than one screen below the bottom of the view.
   for (let rowIndex = low; rowIndex < shownRows.length; rowIndex++) {
     const row = shownRows[rowIndex];
-    if (row.getBoundingClientRect().top >= 2 * viewportHeight) break;
+    if (row.getBoundingClientRect().top >= 2 * viewportHeight) {
+      break;
+    }
     rowsNowNear.add(row);
   }
 
-  for (const row of rowsNearView) if (!rowsNowNear.has(row)) row.classList.remove("is-near-view");
-  for (const row of rowsNowNear) if (!rowsNearView.has(row)) row.classList.add("is-near-view");
+  for (const row of rowsNearView) {
+    if (!rowsNowNear.has(row)) {
+      row.classList.remove("is-near-view");
+    }
+  }
+  for (const row of rowsNowNear) {
+    if (!rowsNearView.has(row)) {
+      row.classList.add("is-near-view");
+    }
+  }
   rowsNearView = rowsNowNear;
 };
+
+/** Forgets which rows are shown: the filter or a sort changed them. */
+export function forgetShownRows() {
+  cachedShownRows = null;
+}
 
 /**
  * Asks for the rows to be marked again once the page has been laid out after a change, before it
@@ -68,7 +93,7 @@ export function initBand() {
   layoutMarker = document.createElement("i");
   layoutMarker.style.cssText =
     "position:absolute;top:0;left:0;width:1px;height:1px;visibility:hidden;pointer-events:none";
-  listingState.table.after(layoutMarker);
+  listingTable().after(layoutMarker);
 
   // This must run after initView, so that the grid's rows already have their height by then.
   new ResizeObserver(() => markRowsNearView()).observe(layoutMarker);

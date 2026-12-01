@@ -49,10 +49,13 @@ export function fancyindexDev(options: FancyindexDevOptions): Plugin {
   // anything but a listing (a 404, a redirect).
   async function listing(pathname: string): Promise<Entry[] | number> {
     const cached = listingCache.get(pathname);
-    if (cached && Date.now() - cached.fetchedAt < LISTING_CACHE_MS)
+    if (cached && Date.now() - cached.fetchedAt < LISTING_CACHE_MS) {
       return structuredClone(cached.entries);
+    }
     const response = await fetch(`${options.upstream}/json${pathname}`, { redirect: "manual" });
-    if (!response.ok) return response.status;
+    if (!response.ok) {
+      return response.status;
+    }
     const entries = filterEntries((await response.json()) as Entry[]);
     listingCache.set(pathname, { fetchedAt: Date.now(), entries });
     return structuredClone(entries);
@@ -68,7 +71,9 @@ export function fancyindexDev(options: FancyindexDevOptions): Plugin {
         const queryStart = url.indexOf("?");
         const pathname = queryStart < 0 ? url : url.slice(0, queryStart);
         const query = queryStart < 0 ? "" : url.slice(queryStart + 1);
-        if (!["GET", "HEAD"].includes(request.method ?? "")) return next();
+        if (!["GET", "HEAD"].includes(request.method ?? "")) {
+          return next();
+        }
         const send = (status: number, body: string) => {
           response.writeHead(status, {
             "content-type": "text/html; charset=utf-8",
@@ -78,14 +83,20 @@ export function fancyindexDev(options: FancyindexDevOptions): Plugin {
         };
 
         const viewed = Object.keys(STATUS_PAGES).find((file) => pathname === base + file);
-        if (viewed) return send(200, await statusPage(viewed, url));
-        if (!pathname.endsWith("/") || options.skip.test(pathname)) return next();
+        if (viewed) {
+          return send(200, await statusPage(viewed, url));
+        }
+        if (!pathname.endsWith("/") || options.skip.test(pathname)) {
+          return next();
+        }
 
         const entries = await listing(pathname);
         if (typeof entries === "number") {
           // the vhost sends its status pages to browsers only; the proxy passes on raw's answer
           const file = statusPageFor(entries);
-          if (!file || !request.headers.accept?.includes("text/html")) return next();
+          if (!file || !request.headers.accept?.includes("text/html")) {
+            return next();
+          }
           return send(entries, await statusPage(file, url));
         }
         const [before, after] = await pageHalves(url);
@@ -164,8 +175,9 @@ export function upstreamProxy(upstream: string, base: string): Record<string, Pr
       configure: (proxy) =>
         proxy.on("proxyRes", (upstreamResponse) => {
           const { location } = upstreamResponse.headers;
-          if (location)
+          if (location) {
             upstreamResponse.headers.location = location.replace(upstreamOrigin, "") || "/";
+          }
         }),
     },
   };

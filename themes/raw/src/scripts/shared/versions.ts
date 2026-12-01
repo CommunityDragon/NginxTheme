@@ -28,7 +28,9 @@ const inFlightRequests: Record<string, Promise<Meta | null>> = {};
 export const versionOf = (patch: string): Promise<Meta | null> => {
   // readCache gives undefined for a miss, so a cached null (could not be read) counts as a hit
   const cached = readCache(`m:${patch}`, HOUR_MS);
-  if (cached !== undefined) return Promise.resolve(cached);
+  if (cached !== undefined) {
+    return Promise.resolve(cached);
+  }
 
   return (inFlightRequests[patch] ??= fetch(`/${patch}/content-metadata.json`)
     .then((response) =>

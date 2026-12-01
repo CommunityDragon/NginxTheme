@@ -1,7 +1,8 @@
 // The search options: the patch, the scope (this folder or the whole patch) and regex.
 //
 // They change only through setPatch(), setScope() and setRegex() below, which also update the
-// option pills. The pills appear twice: under the hero search, and in the nav search's panel,
+// option pills, and the other files read them through currentPatch(), currentScope() and
+// isRegexOn(). The pills appear twice: under the hero search, and in the nav search's panel,
 // which holds a copy (init.ts). In the patch and scope groups, a sliding highlight sits under the
 // selected pill. Changing an option doesn't search again by itself: the caller (init.ts) does.
 import { $$ } from "../shared/dom.ts";
@@ -10,26 +11,31 @@ import { heroInput, navInput, searchContext } from "./page-elements.ts";
 /** Where the search looks: this folder and its subfolders, or the whole patch. */
 export type SearchScope = "folder" | "patch";
 
+let patch = "";
+let scope: SearchScope = "folder";
+let regex = false;
+
 /** The patch being searched. */
-export let patch = "";
+export const currentPatch = () => patch;
 
 /** Where the search looks. */
-export let scope: SearchScope = "folder";
+export const currentScope = () => scope;
 
 /** Whether the query is a regular expression. */
-export let regex = false;
+export const isRegexOn = () => regex;
 
 /** Whether the search is limited to the current folder (and the page is inside one). */
-export const isFolderScope = () => scope === "folder" && !!searchContext.dir;
+export const isFolderScope = () => scope === "folder" && searchContext().dir !== "";
 
 /** Where the search looks, as text: "patch/folder" or just "patch". */
-export const scopePath = () => (isFolderScope() ? `${patch}/${searchContext.dir}` : patch);
+export const scopePath = () => (isFolderScope() ? `${patch}/${searchContext().dir}` : patch);
 
 /** Picks the patch to search. */
 export function setPatch(newPatch: string) {
   patch = newPatch;
-  for (const button of $$(".search-options__patch [data-patch]"))
+  for (const button of $$(".search-options__patch [data-patch]")) {
     button.classList.toggle("is-selected", button.dataset.patch === newPatch);
+  }
   moveSlidingHighlights();
   updatePlaceholders();
 }
@@ -40,8 +46,9 @@ export function setPatch(newPatch: string) {
  */
 export function setScope(newScope: SearchScope) {
   scope = newScope;
-  for (const button of $$(".search-options__scope [data-scope]"))
+  for (const button of $$(".search-options__scope [data-scope]")) {
     button.classList.toggle("is-selected", button.dataset.scope === newScope);
+  }
   moveSlidingHighlights();
   updatePlaceholders();
 }
@@ -64,7 +71,9 @@ export function setRegex(enabled: boolean) {
 export function moveSlidingHighlights() {
   for (const group of $$(".search-options__scope,.search-options__patch")) {
     const selected = group.querySelector<HTMLElement>(".is-selected");
-    if (!selected?.offsetWidth) continue;
+    if (!selected?.offsetWidth) {
+      continue;
+    }
     group.style.setProperty("--pill-left", `${selected.offsetLeft}px`);
     group.style.setProperty("--pill-width", `${selected.offsetWidth}px`);
     group.classList.add("has-sliding-pill");
@@ -73,8 +82,8 @@ export function moveSlidingHighlights() {
 
 /** Puts the scope in both fields' placeholders: "Search in <folder>" or "Search in <patch>". */
 function updatePlaceholders() {
-  const scopeName = isFolderScope() ? searchContext.dir.split("/").pop() : patch;
+  const scopeName = isFolderScope() ? searchContext().dir.split("/").pop() : patch;
   const placeholder = `Search in ${scopeName}`;
-  heroInput.placeholder = placeholder;
-  navInput.placeholder = placeholder;
+  heroInput().placeholder = placeholder;
+  navInput().placeholder = placeholder;
 }

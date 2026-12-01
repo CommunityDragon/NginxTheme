@@ -95,16 +95,18 @@ export function toBytes(text: string): string {
   // String.fromCharCode takes the bytes as arguments, so they go in slices that fit the stack
   const SLICE = 0x2000;
   let byteString = "";
-  for (let offset = 0; offset < utf8.length; offset += SLICE)
+  for (let offset = 0; offset < utf8.length; offset += SLICE) {
     byteString += String.fromCharCode(...utf8.subarray(offset, offset + SLICE));
+  }
   return byteString;
 }
 
 /** Byte string -> Uint8Array. */
 export function bytesToArray(byteString: string): Uint8Array {
   const bytes = new Uint8Array(byteString.length);
-  for (let index = 0; index < byteString.length; index++)
+  for (let index = 0; index < byteString.length; index++) {
     bytes[index] = byteString.charCodeAt(index);
+  }
   return bytes;
 }
 
@@ -140,7 +142,9 @@ export function formatSize(size: number): string {
     unitIndex++;
   }
   const unit = UNITS[unitIndex];
-  if (unit === "B") return `${size} B`;
+  if (unit === "B") {
+    return `${size} B`;
+  }
 
   // "%.1f" of (float) length / multiplier, with nginx's ngx_sprintf %f (fraction rounded half up).
   const quotient = Math.fround(Math.fround(size) / Math.fround(multiplier));
@@ -180,12 +184,17 @@ export function parseSort(search: URLSearchParams | string): Sort {
   // only exactly "C=x" or "C=x&O=y" counts
   const isSortQuery =
     (args.length === 3 || (args.length === 7 && args[3] === "&")) && args.startsWith("C=");
-  if (!isSortQuery) return { key: "N", desc: false, carry: "" };
+  if (!isSortQuery) {
+    return { key: "N", desc: false, carry: "" };
+  }
 
   const desc = args.length === 7 && args.slice(4) === "O=D";
   let key: Sort["key"] = "N";
-  if (args[2] === "M") key = "M";
-  else if (args[2] === "S") key = "S";
+  if (args[2] === "M") {
+    key = "M";
+  } else if (args[2] === "S") {
+    key = "S";
+  }
   const isDefaultOrder = key === "N" && !desc;
   const carry = isDefaultOrder ? "" : `?C=${key}&amp;O=${desc ? "D" : "A"}`;
   return { key, desc, carry };
@@ -204,16 +213,21 @@ type Row = { entry: Entry; nameBytes: string; isDirectory: boolean; mtime: numbe
 /** The comparator for a sort key: numeric for size and mtime, strcmp over the bytes for names. */
 function compareRows(key: Sort["key"], desc: boolean): (a: Row, b: Row) => number {
   let ascending: (a: Row, b: Row) => number;
-  if (key === "M") ascending = (a, b) => a.mtime - b.mtime;
-  else if (key === "S") ascending = (a, b) => Math.sign(a.size - b.size);
-  else ascending = (a, b) => (a.nameBytes < b.nameBytes ? -1 : a.nameBytes > b.nameBytes ? 1 : 0);
+  if (key === "M") {
+    ascending = (a, b) => a.mtime - b.mtime;
+  } else if (key === "S") {
+    ascending = (a, b) => Math.sign(a.size - b.size);
+  } else {
+    ascending = (a, b) => (a.nameBytes < b.nameBytes ? -1 : a.nameBytes > b.nameBytes ? 1 : 0);
+  }
   return desc ? (a, b) => ascending(b, a) : ascending;
 }
 
 /** Link text: name_length truncation and the directory slash, on the byte string. */
 function linkText(nameBytes: string, isDirectory: boolean): string {
-  if (nameBytes.length > NAME_LENGTH)
+  if (nameBytes.length > NAME_LENGTH) {
     return `${escapeHtml(nameBytes.slice(0, NAME_LENGTH + 1)).slice(0, -3)}..&gt;`;
+  }
   const slash = isDirectory && nameBytes.length !== NAME_LENGTH ? "/" : "";
   return escapeHtml(nameBytes) + slash;
 }

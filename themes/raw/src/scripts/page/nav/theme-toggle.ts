@@ -18,8 +18,11 @@ export const setTheme = (dark: boolean) => {
     localStorage.t = dark ? "d" : "l";
   } catch {}
   updateNavLooks();
-  for (const animation of document.getAnimations?.() ?? [])
-    if ("transitionProperty" in animation && !runningBefore.has(animation)) animation.finish();
+  for (const animation of document.getAnimations?.() ?? []) {
+    if ("transitionProperty" in animation && !runningBefore.has(animation)) {
+      animation.finish();
+    }
+  }
 };
 
 /** Sets up the nav's theme button (#nav-theme-toggle). */

@@ -13,8 +13,12 @@ export const isPatchName = (folderName: string) => /^(latest|pbe|\d+\.\d+)$/.tes
 export function sortPatches(patches: string[]) {
   // The two aliases sort before every version; versions all share rank 0.
   const aliasRank = (patch: string) => {
-    if (patch === "latest") return -2;
-    if (patch === "pbe") return -1;
+    if (patch === "latest") {
+      return -2;
+    }
+    if (patch === "pbe") {
+      return -1;
+    }
     return 0;
   };
   // "14.12" -> [14, 12], so versions compare as numbers, not text.
@@ -22,7 +26,9 @@ export function sortPatches(patches: string[]) {
 
   return patches.sort((left, right) => {
     const rankDifference = aliasRank(left) - aliasRank(right);
-    if (rankDifference || aliasRank(left)) return rankDifference;
+    if (rankDifference || aliasRank(left)) {
+      return rankDifference;
+    }
     const [leftVersion, rightVersion] = [versionParts(left), versionParts(right)];
     return rightVersion[0] - leftVersion[0] || rightVersion[1] - leftVersion[1];
   });
@@ -42,7 +48,9 @@ export const cachedPatches = (maxAgeMs = 30 * 24 * HOUR_MS): string[] | undefine
  */
 export function loadPatches(): Promise<string[]> {
   const freshPatches = cachedPatches(HOUR_MS);
-  if (freshPatches) return Promise.resolve(freshPatches);
+  if (freshPatches) {
+    return Promise.resolve(freshPatches);
+  }
 
   return fetchJson("/json/").then((listing: Listing) => {
     const patches = sortPatches(
