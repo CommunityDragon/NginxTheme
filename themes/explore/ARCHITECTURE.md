@@ -6,6 +6,42 @@ guide of its own: [src/extensions/README.md](src/extensions/README.md).
 
 Everything is client-side. nginx and the server need no changes.
 
+## Start here
+
+**Follow the code from the page.** Every step below is a path you can open, then Ctrl-click on:
+
+1. `src/pages/_layout.html` names the two scripts: `src/boot/boot.ts` (inlined in `<head>`, runs
+   before the first paint) and `src/core/main.ts` (the one module script).
+2. `src/core/main.ts` wires core's small concerns, then calls `start()` in `src/core/ext/host.ts`.
+3. The host reads `src/extensions/index.ts`, the list of every extension, and loads each one's
+   `index.tsx` when its manifest's conditions hold.
+4. An extension's `activate(ctx)` (in `src/extensions/<id>/index.tsx`) draws its part of the page.
+
+**Eight words to know.** Everything else is ordinary TypeScript and Preact.
+
+| Word          | What it is                                                                                              | Where                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| boot script   | the code that runs before the first paint: classes on `<html>`, `window.CD`, the listing's rows         | `src/boot/boot.ts`                        |
+| `window.CD`   | what the boot script found out (page type, game, view, language) and its helpers (`CD.t`, ...)          | `src/boot/cd.ts`, typed in `types.d.ts`   |
+| core          | the one module script on every page; small on purpose                                                   | `src/core/main.ts`                        |
+| extension     | a feature in a folder of its own, loaded only when needed and switchable off in Settings                | `src/extensions/<id>/`                    |
+| manifest      | an extension's data: when to load it (conditions) and what it adds (commands, keys)                     | `src/extensions/<id>/manifest.ts`         |
+| condition     | one rule in a manifest: a page state (`page`, `view`, `game`), a press, a hook or idle                  | `match()` in `src/core/ext/conditions.ts` |
+| `ctx`         | what `activate(ctx)` gets: `CD`, `route`, `t`, `toast`, `hooks`, `commands`, `settings`, `storage`, ... | `src/core/ext/api.ts`                     |
+| events, hooks | the names that join extensions which never import each other (`cd:sel`, `nav:open`, ...)                | `src/lib/events.ts`                       |
+
+**How an extension loads.** The host checks each manifest's `activate` conditions. A page-state
+condition is checked at once; a press, hover or focus waits for that element; a hook waits for an
+`emit`; idle waits for the browser to be idle. When one holds, the host fetches the extension's
+chunk and the runtime chunk together, builds its `ctx` and calls `activate(ctx)`. `prefetch`
+conditions only fetch. Details: [A page load, in order](#a-page-load-in-order) and the
+[extension guide](src/extensions/README.md).
+
+**Rules that keep it navigable.** Each file is named after what it exports. Imports go one way
+([Imports](#3-imports)) and the build fails on a circle. A module's `let` is written only in that
+file; other files call its functions. Extensions talk through `src/lib/events.ts`, never by
+importing each other.
+
 ## 1. Where things live
 
 `src/` and `tooling/` hold everything. Paths below are under `themes/explore/`.
