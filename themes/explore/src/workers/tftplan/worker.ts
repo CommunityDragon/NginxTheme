@@ -34,10 +34,13 @@ function trimForPlanner(json: RawTftJson): PlannerData {
         .map(Number),
     ),
   );
+
   const newestSet = json.sets[set];
   const traits: Traits = {};
   for (const trait of newestSet.traits) {
-    const effects = (trait.effects || []).filter((effect) => effect.minUnits != null);
+    const effects = (trait.effects || []).filter(
+      (effect) => effect.minUnits !== undefined && effect.minUnits !== null,
+    );
     if (effects.length)
       traits[trait.name] = [
         trait.icon,
@@ -45,6 +48,7 @@ function trimForPlanner(json: RawTftJson): PlannerData {
         effects.map((effect) => effect.style || 0),
       ];
   }
+
   const units = newestSet.champions
     .filter(
       (champion) =>
@@ -63,11 +67,13 @@ function trimForPlanner(json: RawTftJson): PlannerData {
       ],
     )
     .sort((a, b) => a[2] - b[2] || a[1].localeCompare(b[1]));
+
   const seen = new Set<string>();
   for (const unit of units) {
     while (seen.has(unit[0])) unit[0] += "_";
     seen.add(unit[0]);
   }
+
   return { set, u: units, t: traits };
 }
 
