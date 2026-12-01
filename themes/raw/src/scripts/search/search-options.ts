@@ -25,7 +25,7 @@ export const currentScope = () => scope;
 export const isRegexOn = () => regex;
 
 /** Whether the search is limited to the current folder (and the page is inside one). */
-export const isFolderScope = () => scope === "folder" && !!searchContext().dir;
+export const isFolderScope = () => scope === "folder" && searchContext().dir !== "";
 
 /** Where the search looks, as text: "patch/folder" or just "patch". */
 export const scopePath = () => (isFolderScope() ? `${patch}/${searchContext().dir}` : patch);

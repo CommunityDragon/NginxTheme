@@ -33,7 +33,7 @@ for (const eventName of ["gesturestart", "gesturechange", "gestureend"])
 // page/nav/iphone-keyboard-fix.ts works around a bug of that Safari on the same pages.
 {
   const userAgent = navigator.userAgent;
-  const safariVersion = +(/Version\/(\d+)/.exec(userAgent)?.[1] ?? 0);
+  const safariVersion = Number(/Version\/(\d+)/.exec(userAgent)?.[1] ?? 0);
   if (
     /iPhone|iPod/.test(userAgent) &&
     /Safari\//.test(userAgent) &&

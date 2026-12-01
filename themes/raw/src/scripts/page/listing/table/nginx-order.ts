@@ -47,7 +47,7 @@ export const arrangeRows = (column: SortColumn, order: SortOrder) => {
         row,
         [
           // a folder's link ends in "/", possibly followed by a query
-          +/\/(\?|$)/.test(link.getAttribute("href")!),
+          /\/(\?|$)/.test(link.getAttribute("href")!) ? 1 : 0,
           // the link's title wins over its text, if it has one
           (link.title || link.textContent).replace(/\/$/, ""),
           parseSize(sizeCell.title || sizeCell.textContent),

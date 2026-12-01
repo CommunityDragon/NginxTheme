@@ -27,7 +27,7 @@ import { initThemeColor } from "./theme-color.ts";
 
 armRevealFallback();
 initNav();
-const isListing = !!document.getElementById("listing-card");
+const isListing = document.getElementById("listing-card") !== null;
 // table: the listing's table (null when the page has none); count: the rows in this folder (not
 // the parent link).
 const { table, count } = isListing ? initListing() : { table: null, count: 0 };

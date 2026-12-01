@@ -70,7 +70,7 @@ export function updateStatus() {
   const isDownloading = progress.phase === "download";
   // Indexing, or waiting for an answer: the bar sweeps, since there is no amount to show.
   const isSweeping =
-    !isDownloading && (progress.phase === "build" || (isAnswerPending && !!queryText()));
+    !isDownloading && (progress.phase === "build" || (isAnswerPending && queryText() !== ""));
   const isBusy = isDownloading || isSweeping || drawnFraction < 1;
 
   // How full the bar is, from 0 to 1. A download of unknown size shows a sliver (0.04).

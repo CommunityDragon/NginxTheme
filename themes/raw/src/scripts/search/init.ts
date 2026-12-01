@@ -315,7 +315,7 @@ function onResultsCardClick(event: MouseEvent) {
     redrawShownAnswer();
   } else if (button.dataset.limit) {
     // A result limit in the Display menu: remember it and search again.
-    chooseResultLimit(+button.dataset.limit);
+    chooseResultLimit(Number(button.dataset.limit));
     updateDisplayMenu();
     scheduleSearch(0);
   }
@@ -363,7 +363,7 @@ function restoreSearch(context: SearchContext) {
     heroInput().value = navInput().value = savedSearch.q;
     if (savedSearch.p) startPatch = savedSearch.p;
     if (savedSearch.s === "folder" || savedSearch.s === "patch") startScope = savedSearch.s;
-    startRegex = !!savedSearch.rx;
+    startRegex = savedSearch.rx === true;
   }
 
   setPatch(startPatch);

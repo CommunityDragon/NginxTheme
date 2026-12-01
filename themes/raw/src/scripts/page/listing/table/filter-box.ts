@@ -81,7 +81,7 @@ function hideUnmatchedRows(filter: string) {
 /** Shows how many rows are left in the summary, or the "nothing matches" message for none. */
 function showCount(filter: string, shownCount: number) {
   const rowCount = folderRows().length;
-  noMatchesMessage.hidden = shownCount > 0 || !rowCount;
+  noMatchesMessage.hidden = shownCount > 0 || rowCount === 0;
   if (filter) showInSummary(`${shownCount.toLocaleString()} of ${plural(rowCount, "item")}`);
   else showFolderSummary();
 }

@@ -188,7 +188,7 @@ export function updateDisplayMenu() {
   for (const item of menuElement.querySelectorAll<HTMLElement>("[data-path-view],[data-limit]")) {
     const isChosen = item.dataset.pathView
       ? item.dataset.pathView === currentPathView()
-      : +item.dataset.limit! === currentResultLimit();
+      : Number(item.dataset.limit) === currentResultLimit();
     item.classList.toggle("is-selected", isChosen);
     item.setAttribute("aria-checked", isChosen);
   }

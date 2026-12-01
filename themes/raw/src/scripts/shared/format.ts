@@ -14,8 +14,8 @@ const BYTES_PER_UNIT: Record<string, number> = {
 /** Parses a size as nginx lists it ("25.9 KiB") into bytes. Anything else (such as "-") gives 0. */
 export const parseSize = (sizeText: string) => {
   const [amount, unit] = sizeText.split(" ");
-  // Multiplying coerces the number string; NaN (not a size) falls through to 0.
-  return (amount as unknown as number) * (BYTES_PER_UNIT[unit] || 0) || 0;
+  // NaN (not a size) falls through to 0.
+  return Number(amount) * (BYTES_PER_UNIT[unit] || 0) || 0;
 };
 
 /**
@@ -38,11 +38,11 @@ const thisYear = new Date().getUTCFullYear();
 /** Parses a time as nginx lists it, "2026-Jun-06 04:10" (UTC), into epoch ms. */
 export function parseNginxTime(nginxTime: string) {
   return Date.UTC(
-    +nginxTime.slice(0, 4), // year
+    Number(nginxTime.slice(0, 4)), // year
     MONTHS.indexOf(nginxTime.slice(5, 8)), // month
-    +nginxTime.slice(9, 11), // day
-    +nginxTime.slice(12, 14), // hours
-    +nginxTime.slice(15, 17), // minutes
+    Number(nginxTime.slice(9, 11)), // day
+    Number(nginxTime.slice(12, 14)), // hours
+    Number(nginxTime.slice(15, 17)), // minutes
   );
 }
 

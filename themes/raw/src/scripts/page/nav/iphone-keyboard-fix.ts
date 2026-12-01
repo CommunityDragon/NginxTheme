@@ -147,7 +147,7 @@ function updateOffset() {
 function isTyping() {
   const focused = document.activeElement;
   return (
-    !!focused &&
+    focused !== null &&
     (/^(INPUT|TEXTAREA|SELECT)$/.test(focused.tagName) ||
       (focused as HTMLElement).isContentEditable)
   );

@@ -71,9 +71,11 @@ async function downloadIndex(patch: string) {
   // weak ETag is "<mtime hex>-<size hex>", which carries the real size; failing that,
   // Content-Length is used when the body is not compressed, else the size is unknown (0).
   const sizeFromEtag = parseInt(/-([0-9a-f]+)"$/.exec(etag)?.[1] as string, 16);
-  const isCompressed = !!response.headers.get("content-encoding");
-  const contentLength = +response.headers.get("content-length")!; // +null is 0
-  const totalBytes = sizeFromEtag || (!isCompressed && contentLength) || 0;
+  const contentEncoding = response.headers.get("content-encoding");
+  const isCompressed = contentEncoding !== null && contentEncoding !== "";
+  const contentLength = Number(response.headers.get("content-length")); // Number(null) is 0
+  const uncompressedLength = isCompressed ? 0 : contentLength;
+  const totalBytes = sizeFromEtag || uncompressedLength || 0;
 
   const indexBuilder = builder();
   const reader = response.body!.getReader();
