@@ -8,8 +8,8 @@
 // fades it in), and "is-phone-menu-instant-close" for the two frames of an instant close, which
 // turns that fade off.
 //
-// initPhoneMenu() wires up the menu button and makes toggleSheet() the toggleMenuSheet() others
-// call. toggleSheet() builds the sheet on the first open (buildSheet()), then shows or hides it.
+// initPhoneMenu() wires up the menu button. toggleMenuSheet(), which menus.ts calls too, builds the
+// sheet on the first open (buildSheet()), then shows or hides it.
 // Each step is a function below its caller, in the order it is called.
 
 import { $ } from "../../shared/dom.ts";
@@ -18,14 +18,6 @@ import { escapeHtml } from "../../shared/text.ts";
 import { phoneLayout } from "./phone-breakpoint.ts";
 import { updateNavLooks } from "./scroll-look.ts";
 import { setTheme } from "./theme-toggle.ts";
-
-/**
- * Opens the sheet (`open` true), closes it (false), or with no `open` switches it. `fromKeyboard`:
- * the keyboard asked, so the focus moves into the sheet, or back to the button on closing.
- * `instant`: closes it at once, with no fade. Does nothing before initPhoneMenu() has run.
- */
-export let toggleMenuSheet: (open?: boolean, fromKeyboard?: boolean, instant?: boolean) => void =
-  () => {};
 
 /** Closes the nav's dropdowns as the sheet opens; menus.ts provides it with setCloseDropdowns(). */
 let closeDropdowns = () => {};
@@ -47,7 +39,6 @@ let hideTimer = 0;
 /** Sets up the menu button's sheet; the sheet itself is built on the first open. */
 export function initPhoneMenu() {
   menuButton = $("#nav-projects-button");
-  toggleMenuSheet = toggleSheet;
 
   updateButtonName();
   addEventListener("keydown", closeOnEscape);
@@ -55,13 +46,18 @@ export function initPhoneMenu() {
   phoneLayout.addEventListener("change", onLayoutChange);
 }
 
-/** The sheet's toggleMenuSheet(), once initPhoneMenu() has run. */
-function toggleSheet(
+/**
+ * Opens the sheet (`open` true), closes it (false), or with no `open` switches it. `fromKeyboard`:
+ * the keyboard asked, so the focus moves into the sheet, or back to the button on closing.
+ * `instant`: closes it at once, with no fade. Does nothing before initPhoneMenu() has run.
+ */
+export function toggleMenuSheet(
   open = !rootElement.classList.contains("is-phone-menu-open"),
   fromKeyboard?: boolean,
   instant?: boolean,
 ) {
-  if (open === rootElement.classList.contains("is-phone-menu-open")) return;
+  const isMenuReady = menuButton !== undefined;
+  if (!isMenuReady || open === rootElement.classList.contains("is-phone-menu-open")) return;
   if (open && !sheet) buildSheet();
 
   clearTimeout(hideTimer);
