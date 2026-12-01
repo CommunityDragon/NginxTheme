@@ -34,6 +34,7 @@ export const stemsOf = (name: string) => {
       stems.push(candidate);
     }
   };
+
   const dotAt = stem.lastIndexOf(".");
   if (dotAt > 0) {
     add(stem.slice(0, dotAt));

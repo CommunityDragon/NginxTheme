@@ -38,7 +38,9 @@ export const PickStrip: FunctionComponent<PickStripProps> = ({ t, param, values 
   </div>
 );
 
-if (import.meta.env.MODE === "development") PickStrip.displayName = "PickStrip";
+if (import.meta.env.MODE === "development") {
+  PickStrip.displayName = "PickStrip";
+}
 
 /** the strip's heading: whose skins, or which pictures */
 function stripLabel(t: Translate, param: Param, champion: string) {

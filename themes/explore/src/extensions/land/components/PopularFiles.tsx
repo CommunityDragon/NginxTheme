@@ -35,7 +35,9 @@ export const PopularFiles: FunctionComponent<PopularFilesProps> = ({ data, game,
   );
 };
 
-if (import.meta.env.MODE === "development") PopularFiles.displayName = "PopularFiles";
+if (import.meta.env.MODE === "development") {
+  PopularFiles.displayName = "PopularFiles";
+}
 
 /** the newest set_<n> folder among these names: its match ([name, n]), if any */
 function newestSet(folderNames: string[]): RegExpExecArray | undefined {

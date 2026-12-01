@@ -71,6 +71,7 @@ interface Builder {
 }
 
 let mounted = false;
+
 /** shows the CDN link builder, once per page load */
 export default async function mount(ctx: Ctx) {
   if (mounted) {

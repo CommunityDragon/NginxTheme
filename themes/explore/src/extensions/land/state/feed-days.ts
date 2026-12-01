@@ -3,6 +3,7 @@ import { t } from "../../../core/i18n";
 import { DAY_MS, localeOf } from "./format";
 
 type WeekInfo = { firstDay: number };
+
 /** days since this week began, from the language's first weekday (1 Monday … 7 Sunday; Monday where
  *  the browser cannot tell) */
 function weekDay(day: Date, lang: string) {
@@ -26,9 +27,15 @@ export function dayOf(time: number, lang: string) {
   const daysAgo = Math.round(
     (new Date(now.toDateString()).getTime() - new Date(then.toDateString()).getTime()) / DAY_MS,
   );
-  if (daysAgo <= 0) return t("land.today");
-  if (daysAgo === 1) return t("land.yesterday");
-  if (daysAgo <= weekDay(now, lang)) return t("land.thisWeek");
+  if (daysAgo <= 0) {
+    return t("land.today");
+  }
+  if (daysAgo === 1) {
+    return t("land.yesterday");
+  }
+  if (daysAgo <= weekDay(now, lang)) {
+    return t("land.thisWeek");
+  }
   return then.toLocaleDateString(localeOf(lang), {
     month: "long",
     year: then.getFullYear() === now.getFullYear() ? undefined : "numeric",

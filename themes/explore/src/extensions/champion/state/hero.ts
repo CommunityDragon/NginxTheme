@@ -33,7 +33,9 @@ let siteText: { heading: string; line: string | null } | null = null;
  *  site's back */
 export function heroArt(art: HeroArt | null) {
   const parts = heroParts();
-  if (!parts) return;
+  if (!parts) {
+    return;
+  }
   showText(parts, art);
   showArt(parts, art);
 }
@@ -42,12 +44,17 @@ export function heroArt(art: HeroArt | null) {
  * (pick-scroll.ts) */
 export function heroName(name: string, lang?: string) {
   const headingElement = $("heroH1");
-  if (!headingElement) return;
+  if (!headingElement) {
+    return;
+  }
   rememberSiteText(headingElement, $("heroP"));
   headingElement.textContent = name;
   $("hero")?.classList.add("has-name");
-  if (lang) headingElement.lang = lang;
-  else headingElement.removeAttribute("lang");
+  if (lang) {
+    headingElement.lang = lang;
+  } else {
+    headingElement.removeAttribute("lang");
+  }
 }
 
 function heroParts(): HeroParts | null {
@@ -55,22 +62,30 @@ function heroParts(): HeroParts | null {
   const backdrop = hero?.querySelector(".hero-bg");
   const heading = $("heroH1");
   const line = $("heroP");
-  if (!hero || !backdrop || !heading || !line) return null;
+  if (!hero || !backdrop || !heading || !line) {
+    return null;
+  }
   return { hero, backdrop, heading, line };
 }
 
 /** the champion's name and title in the heading and its line, or the site's own */
 function showText({ hero, heading, line }: HeroParts, art: HeroArt | null) {
   const site = rememberSiteText(heading, line);
-  if (art?.heading) heading.textContent = art.heading;
-  else heading.innerHTML = site.heading;
+  if (art?.heading) {
+    heading.textContent = art.heading;
+  } else {
+    heading.innerHTML = site.heading;
+  }
   // .has-name: the hero carries a name, not the site headline, so a phone folder's band opens
   // (main.css)
   hero.classList.toggle("has-name", (art?.heading ?? "") !== "");
   line.textContent = art?.line ?? site.line ?? "";
   for (const element of [heading, line]) {
-    if (art?.lang && (art.heading || art.line)) element.lang = art.lang;
-    else element.removeAttribute("lang");
+    if (art?.lang && (art.heading || art.line)) {
+      element.lang = art.lang;
+    } else {
+      element.removeAttribute("lang");
+    }
   }
 }
 
@@ -93,12 +108,16 @@ function showArt({ hero, backdrop }: HeroParts, art: HeroArt | null) {
     return;
   }
   const newest = shownImages[shownImages.length - 1];
-  if (newest && newest.dataset.src === art.src) return;
+  if (newest && newest.dataset.src === art.src) {
+    return;
+  }
 
   const image = splashImage(art);
   image.onload = () =>
     requestAnimationFrame(() => {
-      if (!image.isConnected) return;
+      if (!image.isConnected) {
+        return;
+      }
       image.classList.add("on");
       hero.classList.add("has-view-art");
       shownImages.forEach(fadeOut);

@@ -52,7 +52,9 @@ export const Spotlight: FunctionComponent<SpotlightProps> = ({ item, lang, wait 
   );
 };
 
-if (import.meta.env.MODE === "development") Spotlight.displayName = "Spotlight";
+if (import.meta.env.MODE === "development") {
+  Spotlight.displayName = "Spotlight";
+}
 
 /** SpotlightLabel's props */
 interface SpotlightLabelProps {

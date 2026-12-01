@@ -109,6 +109,7 @@ const translateInserted = (node: Node) => {
   if (node.nodeType !== 1) {
     return;
   }
+
   const element = node as Element;
   if (element.id === "path") {
     observer.disconnect();

@@ -38,6 +38,7 @@ for (const popover of popovers) {
     lastHeight = h;
     const wasUp = popover.classList.contains("up");
     place(popover, opener, h);
+
     // turned round while coming in: come in from the new side (its own duration and easing)
     const transition =
       wasUp !== popover.classList.contains("up") &&

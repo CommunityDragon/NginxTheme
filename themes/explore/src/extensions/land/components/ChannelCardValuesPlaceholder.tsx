@@ -19,5 +19,6 @@ export const ChannelCardValuesPlaceholder: FunctionComponent<
   </>
 );
 
-if (import.meta.env.MODE === "development")
+if (import.meta.env.MODE === "development") {
   ChannelCardValuesPlaceholder.displayName = "ChannelCardValuesPlaceholder";
+}

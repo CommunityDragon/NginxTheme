@@ -39,6 +39,7 @@ export interface Digest {
 
 /** a folder and its date */
 export type Folder = [name: string, time: number];
+
 /** one of the main game's channels: latest/ (live) or pbe/ */
 export interface Channel {
   /** its folder last changed at */
@@ -47,6 +48,7 @@ export interface Channel {
   build?: string;
   branch?: string;
 }
+
 /** a champion of the main game */
 export interface Champion {
   id: number;
@@ -54,6 +56,7 @@ export interface Champion {
   /** its square portrait's path in the game data */
   portrait: string;
 }
+
 /** the last export of a game (the names of a manifest's version.ghostExport) */
 export interface ExportStats {
   files?: number;
@@ -65,8 +68,10 @@ export interface ExportStats {
   /** the client build */
   build?: string;
 }
+
 /** a patch, dated by its first folder */
 export type PatchEntry = [patch: string, shippedAt: number, folder: string];
+
 /** another game's patch list, as home and its landing read it */
 export interface PatchHistory {
   /** the patches a date can be trusted for, newest first */
@@ -81,6 +86,7 @@ export interface PatchHistory {
    *  earlier major versions, each folded into one row */
   shape?: [tiles: number, foldedRows: number];
 }
+
 /** home's own part of the digest */
 export interface HomeData {
   /** every other game's last export */
@@ -95,14 +101,17 @@ export interface HomeData {
 export const MAX_AGE_MS = 30 * 6e4;
 
 const isPatch = (name: string) => /^\d+\.\d+$/.test(name);
+
 const channelVersion = (channel: string) =>
   fetchJson<{ version?: string }>(`/${MAIN}/${channel}/content-metadata.json`)
     .then(
       (metadata) => /^(\d+\.\d+)\.(\d+)(?:\+branch\.([^.+]+))?/.exec(metadata.version || "") || [],
     )
     .catch(() => [] as string[]);
+
 const folderTime = (entries: Entry[], name: string) =>
   Date.parse(entries.find((entry) => entry.name === name)?.mtime || "") || undefined;
+
 const gameFolders = (game: string): Promise<GameFolders> =>
   listFolders(`/json/${game}/`)
     .then((entries) => ({
@@ -111,6 +120,7 @@ const gameFolders = (game: string): Promise<GameFolders> =>
       pt: folderTime(entries, "pbe"),
     }))
     .catch(() => ({ p: [] }));
+
 /** on home, `early` gets the digest without its home data as soon as the folder lists are in, so
  *  the feed can render while the champion lists and exports (the slow part) still load */
 export async function fetchDigest(

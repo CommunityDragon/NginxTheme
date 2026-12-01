@@ -16,8 +16,9 @@ export interface LastCheckProps {
 export const LastCheck: FunctionComponent<LastCheckProps> = ({ checkedAt, CD }) => {
   const sentence = t("land.checkedAgo");
   const [before, after] = sentence.split("{ago}");
-  if (after === undefined)
+  if (after === undefined) {
     return <p class="last-check">{checkedAt ? sentence : <PlaceholderBar />}</p>;
+  }
   return (
     <p class="last-check">
       {before}
@@ -27,4 +28,6 @@ export const LastCheck: FunctionComponent<LastCheckProps> = ({ checkedAt, CD }) 
   );
 };
 
-if (import.meta.env.MODE === "development") LastCheck.displayName = "LastCheck";
+if (import.meta.env.MODE === "development") {
+  LastCheck.displayName = "LastCheck";
+}

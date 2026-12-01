@@ -62,7 +62,9 @@ export const PatchPicker: FunctionComponent<PatchPickerProps> = ({ digest, CD })
   );
 };
 
-if (import.meta.env.MODE === "development") PatchPicker.displayName = "PatchPicker";
+if (import.meta.env.MODE === "development") {
+  PatchPicker.displayName = "PatchPicker";
+}
 
 /** the patches grouped by season (major version), newest first as they come */
 function patchesBySeason(patches: Folder[]) {

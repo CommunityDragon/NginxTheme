@@ -70,7 +70,9 @@ export const ChampionView: FunctionComponent<ChampionViewProps> = ({ patch }) =>
   );
 };
 
-if (import.meta.env.MODE === "development") ChampionView.displayName = "ChampionView";
+if (import.meta.env.MODE === "development") {
+  ChampionView.displayName = "ChampionView";
+}
 
 /** the picker's rows from champion-summary.json, sorted by name, and the Riot locale they came
  *  from (the UI language's, else default/ = English) */
@@ -118,15 +120,21 @@ function useChampionCard(championId: number) {
       setChampion(null);
       return;
     }
-    if (champion?.id === championId) return;
+    if (champion?.id === championId) {
+      return;
+    }
 
     let live = true;
     getLocalized<Champion>(`${folder}${championId}.json`)
       .then(([loaded]) => {
-        if (live) setChampion(loaded);
+        if (live) {
+          setChampion(loaded);
+        }
       })
       .catch((e) => {
-        if (!live) return;
+        if (!live) {
+          return;
+        }
         setChampion(null);
         setCardError(e);
       });
@@ -141,7 +149,9 @@ function useChampionCard(championId: number) {
  *  it lands (CLS); returns whether it still holds */
 function useDeepLinkHold(championId: number, champion: Champion | null, cardError: unknown) {
   const deepLinkPending = useRef(championId !== 0);
-  if (champion || cardError || championId === 0) deepLinkPending.current = false;
+  if (champion || cardError || championId === 0) {
+    deepLinkPending.current = false;
+  }
   return deepLinkPending.current;
 }
 
@@ -160,7 +170,9 @@ interface HeroChoice {
 /** hero: splash of the selected skin, champion name and title */
 function useChampionHero({ patch, champion, skin, lang }: HeroChoice) {
   useEffect(() => {
-    if (!champion) return heroArt(null);
+    if (!champion) {
+      return heroArt(null);
+    }
     const selected = champion.skins.find((candidate) => candidate.id === skin) || champion.skins[0];
     heroArt({
       src: lolGameDataUrl(patch, selected?.splashPath),
@@ -175,7 +187,9 @@ function useChampionHero({ patch, champion, skin, lang }: HeroChoice) {
 /** the champions whose name or alias holds the filter; all of them for an empty filter */
 function matchingChampions(champions: Summary[] | null, filter: string) {
   const needle = filter.trim().toLowerCase();
-  if (!champions || !needle) return champions;
+  if (!champions || !needle) {
+    return champions;
+  }
   return champions.filter(
     (summary) =>
       summary.name.toLowerCase().includes(needle) || summary.alias.toLowerCase().includes(needle),
@@ -237,7 +251,9 @@ function ChampionPicker({
   grid,
   onPick,
 }: ChampionPickerProps) {
-  if (isLoading) return <ViewLoading />;
+  if (isLoading) {
+    return <ViewLoading />;
+  }
   return (
     <div class={`champion-view${hash.champion ? " is-picked" : ""}`}>
       <div class="champion-view__side" ref={side}>
@@ -281,10 +297,14 @@ interface CardColumnProps {
 
 /** the hash's champion's card, its error, its loading, or a prompt to pick one */
 function CardColumn({ patch, hash, champion, cardError, lang }: CardColumnProps) {
-  if (cardError) return <ViewError error={cardError} />;
+  if (cardError) {
+    return <ViewError error={cardError} />;
+  }
   if (champion && champion.id === hash.champion) {
     return <ChampionCard patch={patch} champion={champion} skin={hash.skin} lang={lang} />;
   }
-  if (hash.champion) return <ViewLoading />;
+  if (hash.champion) {
+    return <ViewLoading />;
+  }
   return <p class="hint champion-view__prompt">{t("champion.pick")}</p>;
 }

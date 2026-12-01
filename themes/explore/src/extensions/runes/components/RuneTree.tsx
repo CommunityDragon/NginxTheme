@@ -78,4 +78,6 @@ export const RuneTree: FunctionComponent<RuneTreeProps> = ({
   );
 };
 
-if (import.meta.env.MODE === "development") RuneTree.displayName = "RuneTree";
+if (import.meta.env.MODE === "development") {
+  RuneTree.displayName = "RuneTree";
+}

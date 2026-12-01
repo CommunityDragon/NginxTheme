@@ -109,5 +109,6 @@ export const NextPatchesPlaceholder: FunctionComponent<NextPatchesPlaceholderPro
   );
 };
 
-if (import.meta.env.MODE === "development")
+if (import.meta.env.MODE === "development") {
   NextPatchesPlaceholder.displayName = "NextPatchesPlaceholder";
+}

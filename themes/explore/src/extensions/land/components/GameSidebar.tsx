@@ -60,7 +60,9 @@ export const GameSidebar: FunctionComponent<GameSidebarProps> = ({ data, game, C
   );
 };
 
-if (import.meta.env.MODE === "development") GameSidebar.displayName = "GameSidebar";
+if (import.meta.env.MODE === "development") {
+  GameSidebar.displayName = "GameSidebar";
+}
 
 /** a pbe card where the game has art for one (card-pbe.webp), once its pbe/ is known (fetchGame
  *  stores no 0 or NaN dates), and before a first fetch */

@@ -30,4 +30,6 @@ export const NewChampions: FunctionComponent<NewChampionsProps> = ({ champions, 
   </span>
 );
 
-if (import.meta.env.MODE === "development") NewChampions.displayName = "NewChampions";
+if (import.meta.env.MODE === "development") {
+  NewChampions.displayName = "NewChampions";
+}

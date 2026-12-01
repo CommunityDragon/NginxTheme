@@ -23,4 +23,6 @@ export const SameFile: FunctionComponent<SameFileProps> = ({ t, path }) => (
   </div>
 );
 
-if (import.meta.env.MODE === "development") SameFile.displayName = "SameFile";
+if (import.meta.env.MODE === "development") {
+  SameFile.displayName = "SameFile";
+}

@@ -77,7 +77,10 @@ export const SettingsSheet: FunctionComponent<SettingsSheetProps> = ({ ctx, clos
     </>
   );
 };
-if (import.meta.env.MODE === "development") SettingsSheet.displayName = "SettingsSheet";
+
+if (import.meta.env.MODE === "development") {
+  SettingsSheet.displayName = "SettingsSheet";
+}
 
 /** the theme and its picker. Read on every open (the sheet is drawn afresh): the nav's toggle or
  *  the system may have changed it */

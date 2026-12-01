@@ -35,4 +35,6 @@ export const TeamBoard: FunctionComponent<TeamBoardProps> = ({
   </div>
 );
 
-if (import.meta.env.MODE === "development") TeamBoard.displayName = "TeamBoard";
+if (import.meta.env.MODE === "development") {
+  TeamBoard.displayName = "TeamBoard";
+}

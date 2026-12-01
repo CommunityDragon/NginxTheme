@@ -20,4 +20,6 @@ export const SpriteIcon: FunctionComponent<SpriteIconProps> = ({
   </svg>
 );
 
-if (import.meta.env.MODE === "development") SpriteIcon.displayName = "SpriteIcon";
+if (import.meta.env.MODE === "development") {
+  SpriteIcon.displayName = "SpriteIcon";
+}

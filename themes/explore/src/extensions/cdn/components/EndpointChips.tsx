@@ -34,4 +34,6 @@ export const EndpointChips: FunctionComponent<EndpointChipsProps> = ({ t, curren
   </>
 );
 
-if (import.meta.env.MODE === "development") EndpointChips.displayName = "EndpointChips";
+if (import.meta.env.MODE === "development") {
+  EndpointChips.displayName = "EndpointChips";
+}

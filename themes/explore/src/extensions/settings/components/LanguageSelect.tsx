@@ -31,4 +31,7 @@ export const LanguageSelect: FunctionComponent<LanguageSelectProps> = ({
     ))}
   </select>
 );
-if (import.meta.env.MODE === "development") LanguageSelect.displayName = "LanguageSelect";
+
+if (import.meta.env.MODE === "development") {
+  LanguageSelect.displayName = "LanguageSelect";
+}

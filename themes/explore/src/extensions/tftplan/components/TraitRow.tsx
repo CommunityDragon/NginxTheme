@@ -42,7 +42,9 @@ export const TraitRow: FunctionComponent<TraitRowProps> = ({ patch, trait }) => 
   );
 };
 
-if (import.meta.env.MODE === "development") TraitRow.displayName = "TraitRow";
+if (import.meta.env.MODE === "development") {
+  TraitRow.displayName = "TraitRow";
+}
 
 /** the reached tier's name ("" for a style without a colour); "not active" below the first
  *  breakpoint */

@@ -74,4 +74,6 @@ export const UpdateFeedItem: FunctionComponent<UpdateFeedItemProps> = ({ item, l
   );
 };
 
-if (import.meta.env.MODE === "development") UpdateFeedItem.displayName = "UpdateFeedItem";
+if (import.meta.env.MODE === "development") {
+  UpdateFeedItem.displayName = "UpdateFeedItem";
+}

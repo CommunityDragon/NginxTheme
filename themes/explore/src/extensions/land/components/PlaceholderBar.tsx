@@ -19,4 +19,6 @@ export const PlaceholderBar: FunctionComponent<PlaceholderBarProps> = ({ width, 
   />
 );
 
-if (import.meta.env.MODE === "development") PlaceholderBar.displayName = "PlaceholderBar";
+if (import.meta.env.MODE === "development") {
+  PlaceholderBar.displayName = "PlaceholderBar";
+}

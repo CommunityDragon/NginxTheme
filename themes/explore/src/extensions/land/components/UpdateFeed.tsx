@@ -51,7 +51,9 @@ export const UpdateFeed: FunctionComponent<UpdateFeedProps> = ({ digest, lang, w
   );
 };
 
-if (import.meta.env.MODE === "development") UpdateFeed.displayName = "UpdateFeed";
+if (import.meta.env.MODE === "development") {
+  UpdateFeed.displayName = "UpdateFeed";
+}
 
 /** the updates, each new day under a row of its own */
 function timelineRows(items: FeedItem[], lang: string, wait: boolean | undefined) {

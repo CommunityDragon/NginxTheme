@@ -21,7 +21,9 @@ export default async function mount({ route }: Ctx) {
   const emblemUrls = new Map<string, string>();
   for (const link of document.querySelectorAll<HTMLAnchorElement>("#list a[href]")) {
     const match = /(?:^|\/)emblem-(\w+)\.png$/.exec(link.pathname);
-    if (match) emblemUrls.set(match[1].toLowerCase(), link.href);
+    if (match) {
+      emblemUrls.set(match[1].toLowerCase(), link.href);
+    }
   }
   const section = rootSection("emblem");
   await waitForViewWords();

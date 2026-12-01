@@ -45,7 +45,9 @@ export const PopularIndex: FunctionComponent<PopularIndexProps> = ({
   </div>
 );
 
-if (import.meta.env.MODE === "development") PopularIndex.displayName = "PopularIndex";
+if (import.meta.env.MODE === "development") {
+  PopularIndex.displayName = "PopularIndex";
+}
 
 /** a group whose folder is not known yet: bars for its heading and links */
 function PendingGroup({ linkCount }: { linkCount: number }) {

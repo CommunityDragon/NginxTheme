@@ -45,7 +45,9 @@ export const SidePanel: FunctionComponent<SidePanelProps> = ({ CD }) => {
   );
 };
 
-if (import.meta.env.MODE === "development") SidePanel.displayName = "SidePanel";
+if (import.meta.env.MODE === "development") {
+  SidePanel.displayName = "SidePanel";
+}
 
 /** the folders down to this one that the Location list shows */
 interface Trail {

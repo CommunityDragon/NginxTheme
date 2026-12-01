@@ -37,4 +37,6 @@ export const SectionTabs: FunctionComponent<SectionTabsProps> = ({
   </div>
 );
 
-if (import.meta.env.MODE === "development") SectionTabs.displayName = "SectionTabs";
+if (import.meta.env.MODE === "development") {
+  SectionTabs.displayName = "SectionTabs";
+}

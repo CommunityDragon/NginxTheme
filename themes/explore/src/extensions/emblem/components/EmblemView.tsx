@@ -39,7 +39,9 @@ export const EmblemView: FunctionComponent<EmblemViewProps> = ({ patch, emblemUr
   );
 };
 
-if (import.meta.env.MODE === "development") EmblemView.displayName = "EmblemView";
+if (import.meta.env.MODE === "development") {
+  EmblemView.displayName = "EmblemView";
+}
 
 /** the tier in the hash, following its changes, and a pick that puts a tier there */
 function useHashTier(shownTiers: string[]) {

@@ -17,10 +17,14 @@ export const segment = (path: string, fromEnd = 1) => {
  *  "pbe/…/global" beside "latest/…/global" */
 export const twin = (path: string, list: string[]) => {
   const sameName = list.filter((other) => other !== path && segment(other) === segment(path));
-  if (!sameName.length) return "";
+  if (!sameName.length) {
+    return "";
+  }
   const depth = path.replace(/\/$/, "").split("/").length;
-  for (let k = 2; k < depth; k++)
-    if (sameName.every((other) => segment(other, k) !== segment(path, k)))
+  for (let k = 2; k < depth; k++) {
+    if (sameName.every((other) => segment(other, k) !== segment(path, k))) {
       return `${segment(path, k)}/${k > 2 ? "…/" : ""}`;
+    }
+  }
   return `${segment(path, 2)}/`;
 };

@@ -32,16 +32,20 @@ export function teamTraits(
   data: PlannerData,
 ): Trait[] {
   const traitCounts: Record<string, number> = {};
-  for (const key of team)
-    for (const traitName of unitsByKey.get(key)?.[3] || [])
+  for (const key of team) {
+    for (const traitName of unitsByKey.get(key)?.[3] || []) {
       traitCounts[traitName] = (traitCounts[traitName] || 0) + 1;
+    }
+  }
   return Object.entries(traitCounts)
     .filter(([traitName]) => data.t[traitName])
     .map(([traitName, count]) => {
       const [icon, breakpoints, styles] = data.t[traitName];
       let level = -1;
       breakpoints.forEach((breakpoint, i) => {
-        if (count >= breakpoint) level = i;
+        if (count >= breakpoint) {
+          level = i;
+        }
       });
       return {
         name: traitName,

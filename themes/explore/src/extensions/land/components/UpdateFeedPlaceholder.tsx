@@ -39,5 +39,6 @@ export const UpdateFeedPlaceholder: FunctionComponent<UpdateFeedPlaceholderProps
   </div>
 );
 
-if (import.meta.env.MODE === "development")
+if (import.meta.env.MODE === "development") {
   UpdateFeedPlaceholder.displayName = "UpdateFeedPlaceholder";
+}

@@ -43,7 +43,10 @@ export const ExtensionSwitches: FunctionComponent<ExtensionSwitchesProps> = ({ c
     </section>
   );
 };
-if (import.meta.env.MODE === "development") ExtensionSwitches.displayName = "ExtensionSwitches";
+
+if (import.meta.env.MODE === "development") {
+  ExtensionSwitches.displayName = "ExtensionSwitches";
+}
 
 /** the games' description, when they share one, shows once under their heading ("" when not) */
 function sharedDescriptionOf(gameExtensions: ExtInfo[]) {

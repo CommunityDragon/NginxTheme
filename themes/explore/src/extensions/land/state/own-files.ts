@@ -10,6 +10,7 @@ export const storedList = (CD: CDGlobal, key: string): string[] => {
     return [];
   }
 };
+
 /** a URL-encoded text decoded, or as it is when it cannot be */
 export const decode = (text: string) => {
   try {

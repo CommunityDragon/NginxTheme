@@ -52,7 +52,9 @@ export const ChampionCard: FunctionComponent<ChampionCardProps> = ({
   );
 };
 
-if (import.meta.env.MODE === "development") ChampionCard.displayName = "ChampionCard";
+if (import.meta.env.MODE === "development") {
+  ChampionCard.displayName = "ChampionCard";
+}
 
 /** the card's tabs */
 type Tab = "abil" | "stats" | "voice";
@@ -135,8 +137,12 @@ interface TabPanelProps {
 
 /** the open tab's panel */
 function TabPanel({ tab, patch, champion, ability, onAbility, lang }: TabPanelProps) {
-  if (tab === "stats") return <PlaystylePanel champion={champion} />;
-  if (tab === "voice") return <VoicePanel patch={patch} champion={champion} />;
+  if (tab === "stats") {
+    return <PlaystylePanel champion={champion} />;
+  }
+  if (tab === "voice") {
+    return <VoicePanel patch={patch} champion={champion} />;
+  }
   return (
     <AbilityPanel
       patch={patch}

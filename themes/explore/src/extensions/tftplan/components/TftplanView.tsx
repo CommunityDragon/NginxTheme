@@ -45,7 +45,9 @@ export const TftplanView: FunctionComponent<TftplanViewProps> = ({ patch, toast 
   );
 };
 
-if (import.meta.env.MODE === "development") TftplanView.displayName = "TftplanView";
+if (import.meta.env.MODE === "development") {
+  TftplanView.displayName = "TftplanView";
+}
 
 /** the set's data, the locale of the file it came from, or the error loading it */
 function usePlannerData(patch: string) {

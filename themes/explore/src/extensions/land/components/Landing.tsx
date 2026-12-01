@@ -18,7 +18,9 @@ export interface LandingProps {
 
 /** the blocks of the main game's root, or home's */
 export const Landing: FunctionComponent<LandingProps> = ({ digest, CD, wait, fadeIn }) => {
-  if (CD.pageType === "home") return <Home digest={digest} CD={CD} wait={wait} fadeIn={fadeIn} />;
+  if (CD.pageType === "home") {
+    return <Home digest={digest} CD={CD} wait={wait} fadeIn={fadeIn} />;
+  }
   return (
     <div class={fadeIn ? "homegrid homegrid--root is-fading-in" : "homegrid homegrid--root"}>
       <PatchPicker digest={digest} CD={CD} />
@@ -27,4 +29,6 @@ export const Landing: FunctionComponent<LandingProps> = ({ digest, CD, wait, fad
   );
 };
 
-if (import.meta.env.MODE === "development") Landing.displayName = "Landing";
+if (import.meta.env.MODE === "development") {
+  Landing.displayName = "Landing";
+}

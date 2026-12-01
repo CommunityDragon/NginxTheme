@@ -47,7 +47,9 @@ export const UnitTile: FunctionComponent<UnitTileProps> = ({
   </button>
 );
 
-if (import.meta.env.MODE === "development") UnitTile.displayName = "UnitTile";
+if (import.meta.env.MODE === "development") {
+  UnitTile.displayName = "UnitTile";
+}
 
 /** the traits' formatter, made on first use */
 let listFormat: Intl.ListFormat | undefined;

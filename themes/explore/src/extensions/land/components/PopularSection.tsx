@@ -28,4 +28,6 @@ export const PopularSection: FunctionComponent<PopularSectionProps> = ({
   </section>
 );
 
-if (import.meta.env.MODE === "development") PopularSection.displayName = "PopularSection";
+if (import.meta.env.MODE === "development") {
+  PopularSection.displayName = "PopularSection";
+}

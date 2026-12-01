@@ -48,4 +48,6 @@ export const RuneDetail: FunctionComponent<RuneDetailProps> = ({
   </div>
 );
 
-if (import.meta.env.MODE === "development") RuneDetail.displayName = "RuneDetail";
+if (import.meta.env.MODE === "development") {
+  RuneDetail.displayName = "RuneDetail";
+}

@@ -31,4 +31,7 @@ export const SettingsRow: FunctionComponent<SettingsRowProps> = ({
     </RowTag>
   );
 };
-if (import.meta.env.MODE === "development") SettingsRow.displayName = "SettingsRow";
+
+if (import.meta.env.MODE === "development") {
+  SettingsRow.displayName = "SettingsRow";
+}

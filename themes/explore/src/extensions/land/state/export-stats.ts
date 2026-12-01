@@ -12,11 +12,13 @@ export const exportLine = (stats: ExportStats | undefined) =>
         i: tn("land.nImages", stats.images || 0),
       })
     : "";
+
 /** bytes in MB, or GB past a gigabyte */
 export const size = (bytes: number, lang: string) =>
   bytes > 1e9
     ? unitFormat("gigabyte", lang, { display: "short", digits: 1 }).format(bytes / 1e9)
     : unitFormat("megabyte", lang, { display: "short", digits: 1 }).format(bytes / 1e6);
+
 /** an export's duration in minutes: "21m53s" -> "22 min", "1h4m2s" -> "64 min" */
 export const took = (duration: string, lang: string) => {
   const match = /(?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?/.exec(duration) || [];

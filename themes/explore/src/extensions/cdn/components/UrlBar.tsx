@@ -63,4 +63,6 @@ export const UrlBar: FunctionComponent<UrlBarProps> = ({ t, pattern, values, url
   );
 };
 
-if (import.meta.env.MODE === "development") UrlBar.displayName = "UrlBar";
+if (import.meta.env.MODE === "development") {
+  UrlBar.displayName = "UrlBar";
+}

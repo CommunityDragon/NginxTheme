@@ -43,4 +43,6 @@ export const EarlierVersions: FunctionComponent<EarlierVersionsProps> = ({ game,
   </>
 );
 
-if (import.meta.env.MODE === "development") EarlierVersions.displayName = "EarlierVersions";
+if (import.meta.env.MODE === "development") {
+  EarlierVersions.displayName = "EarlierVersions";
+}

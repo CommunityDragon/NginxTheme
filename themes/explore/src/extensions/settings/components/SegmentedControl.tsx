@@ -36,4 +36,7 @@ export function SegmentedControl<T extends string>({
     </div>
   );
 }
-if (import.meta.env.MODE === "development") SegmentedControl.displayName = "SegmentedControl";
+
+if (import.meta.env.MODE === "development") {
+  SegmentedControl.displayName = "SegmentedControl";
+}

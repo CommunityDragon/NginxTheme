@@ -2,11 +2,13 @@
 
 /** an entry of nginx's JSON listing */
 export type Entry = { name: string; type: string; mtime: string };
+
 /** a URL's JSON; a failed response rejects with it */
 export const fetchJson = <T>(url: string) =>
   fetch(url).then((response) =>
     response.ok ? (response.json() as Promise<T>) : Promise.reject(response),
   );
+
 /** the folders of nginx's JSON listing at a URL */
 export const listFolders = (url: string) =>
   fetchJson<Entry[]>(url).then((entries) => entries.filter((entry) => entry.type === "directory"));
@@ -17,12 +19,16 @@ export const compareVersions = (a: string, b: string) => {
   const bParts = b.split(".").map(Number);
   for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {
     const diff = (aParts[i] || 0) - (bParts[i] || 0);
-    if (diff) return diff;
+    if (diff) {
+      return diff;
+    }
   }
   return 0;
 };
+
 /** a version's major number */
 export const majorOf = (version: string) => +version.split(".")[0];
+
 /** a game's export folders, newest first */
 export const versionFolders = (entries: Entry[]) =>
   entries

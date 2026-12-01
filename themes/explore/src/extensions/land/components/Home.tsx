@@ -51,4 +51,6 @@ export const Home: FunctionComponent<HomeProps> = ({ digest, CD, wait, fadeIn })
   );
 };
 
-if (import.meta.env.MODE === "development") Home.displayName = "Home";
+if (import.meta.env.MODE === "development") {
+  Home.displayName = "Home";
+}

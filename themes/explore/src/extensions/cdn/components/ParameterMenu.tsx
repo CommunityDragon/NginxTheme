@@ -48,4 +48,6 @@ export const ParameterMenu: FunctionComponent<ParameterMenuProps> = ({ t, param,
     </>
   );
 
-if (import.meta.env.MODE === "development") ParameterMenu.displayName = "ParameterMenu";
+if (import.meta.env.MODE === "development") {
+  ParameterMenu.displayName = "ParameterMenu";
+}

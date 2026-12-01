@@ -62,13 +62,17 @@ export const SkinPicker: FunctionComponent<SkinPickerProps> = ({ patch, champion
   );
 };
 
-if (import.meta.env.MODE === "development") SkinPicker.displayName = "SkinPicker";
+if (import.meta.env.MODE === "development") {
+  SkinPicker.displayName = "SkinPicker";
+}
 
 /** scrolls the strip sideways to center its picked skin, when that is not fully in view */
 function centerPicked(stripElement: HTMLDivElement | null) {
   const pickedRect = stripElement?.querySelector(".is-selected")?.getBoundingClientRect();
   const stripRect = stripElement?.getBoundingClientRect();
-  if (!stripElement || !pickedRect || !stripRect) return;
+  if (!stripElement || !pickedRect || !stripRect) {
+    return;
+  }
   const isCutOff = pickedRect.left < stripRect.left || pickedRect.right > stripRect.right;
   if (isCutOff) {
     stripElement.scrollLeft +=

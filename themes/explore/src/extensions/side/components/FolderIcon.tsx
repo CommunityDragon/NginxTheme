@@ -11,4 +11,6 @@ export const FolderIcon: FunctionComponent<FolderIconProps> = () => (
   </svg>
 );
 
-if (import.meta.env.MODE === "development") FolderIcon.displayName = "FolderIcon";
+if (import.meta.env.MODE === "development") {
+  FolderIcon.displayName = "FolderIcon";
+}

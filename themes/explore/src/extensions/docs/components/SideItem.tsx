@@ -23,4 +23,7 @@ export const SideItem: FunctionComponent<SideItemProps> = ({ label, href, extern
       <span class="side-list__text">{label}</span>
     </span>
   );
-if (import.meta.env.MODE === "development") SideItem.displayName = "SideItem";
+
+if (import.meta.env.MODE === "development") {
+  SideItem.displayName = "SideItem";
+}

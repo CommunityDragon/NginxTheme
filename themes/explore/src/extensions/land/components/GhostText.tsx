@@ -15,4 +15,6 @@ export const GhostText: FunctionComponent<GhostTextProps> = ({ children }) => (
   </span>
 );
 
-if (import.meta.env.MODE === "development") GhostText.displayName = "GhostText";
+if (import.meta.env.MODE === "development") {
+  GhostText.displayName = "GhostText";
+}

@@ -24,4 +24,6 @@ export const TimelinePlaceholder: FunctionComponent<TimelinePlaceholderProps> = 
   </ol>
 );
 
-if (import.meta.env.MODE === "development") TimelinePlaceholder.displayName = "TimelinePlaceholder";
+if (import.meta.env.MODE === "development") {
+  TimelinePlaceholder.displayName = "TimelinePlaceholder";
+}

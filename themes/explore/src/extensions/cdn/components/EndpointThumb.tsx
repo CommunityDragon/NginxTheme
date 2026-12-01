@@ -20,4 +20,6 @@ export const EndpointThumb: FunctionComponent<EndpointThumbProps> = ({ src, icon
     <img loading="lazy" class="cdn-thumb" src={src} alt="" />
   );
 
-if (import.meta.env.MODE === "development") EndpointThumb.displayName = "EndpointThumb";
+if (import.meta.env.MODE === "development") {
+  EndpointThumb.displayName = "EndpointThumb";
+}

@@ -53,4 +53,6 @@ export const EndpointPreview: FunctionComponent<EndpointPreviewProps> = (props) 
   );
 };
 
-if (import.meta.env.MODE === "development") EndpointPreview.displayName = "EndpointPreview";
+if (import.meta.env.MODE === "development") {
+  EndpointPreview.displayName = "EndpointPreview";
+}

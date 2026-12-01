@@ -9,6 +9,7 @@ import { compareVersions, majorOf } from "./listing";
  *  "18.7.0" of 18.7, "7.11.16" of 7.11 */
 export const patchOf = (game: string, folder: string) =>
   (GAMES[game].patchPattern || /^\d+\.\d+/).exec(folder)?.[0] || folder;
+
 /** one entry per patch, at its first build; pbe/'s folder only once it is live too (a test build is
  *  not a patch yet). Going down the versions the dates must go back in time: a folder newer than a
  *  later patch's was exported after it (a backfill), so its date is not when it shipped */

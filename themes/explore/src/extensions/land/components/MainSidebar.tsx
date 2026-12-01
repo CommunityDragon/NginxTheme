@@ -51,4 +51,6 @@ export const MainSidebar: FunctionComponent<MainSidebarProps> = ({ digest, CD })
   );
 };
 
-if (import.meta.env.MODE === "development") MainSidebar.displayName = "MainSidebar";
+if (import.meta.env.MODE === "development") {
+  MainSidebar.displayName = "MainSidebar";
+}

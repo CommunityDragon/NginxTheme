@@ -26,4 +26,7 @@ export const ToggleSwitch: FunctionComponent<ToggleSwitchProps> = ({
     onClick={onToggle}
   />
 );
-if (import.meta.env.MODE === "development") ToggleSwitch.displayName = "ToggleSwitch";
+
+if (import.meta.env.MODE === "development") {
+  ToggleSwitch.displayName = "ToggleSwitch";
+}

@@ -28,8 +28,11 @@ const viaWorker = (url: string) =>
     worker.onmessage = (e: MessageEvent<WorkerReply>) => {
       worker.terminate();
       const reply = e.data;
-      if ("errorStatus" in reply) reject(new HttpError(url, reply.errorStatus));
-      else resolve({ lm: reply.lastModified, at: Date.now(), d: reply.data });
+      if ("errorStatus" in reply) {
+        reject(new HttpError(url, reply.errorStatus));
+      } else {
+        resolve({ lm: reply.lastModified, at: Date.now(), d: reply.data });
+      }
     };
     worker.onerror = () => {
       worker.terminate();
@@ -44,16 +47,22 @@ export async function loadPlannerData(patch: string, url: string, show: (cached:
   const cached = await idbGet<Cached>(cacheKey);
   if (cached?.d?.u) {
     show(cached);
-    if (/^\d/.test(patch)) return;
+    if (/^\d/.test(patch)) {
+      return;
+    }
     let stale = !cached.lm && Date.now() - cached.at > SIX_HOURS;
-    if (cached.lm)
+    if (cached.lm) {
       stale = await fetch(url, { method: "HEAD" }).then(
         (response) =>
           response.ok && (response.headers.get("last-modified") || cached.lm) !== cached.lm,
         () => false,
       );
-    if (!stale) return;
+    }
+    if (!stale) {
+      return;
+    }
   }
+
   const fresh = await viaWorker(url);
   idbSet(cacheKey, fresh);
   show(fresh);

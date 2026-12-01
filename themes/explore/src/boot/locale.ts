@@ -28,6 +28,7 @@ function mappedLanguage(tag: string) {
 
 const saved = getStored("cd.lang");
 let chosen = saved ? matchLanguage(saved) : "";
+
 if (chosen && chosen !== saved) {
   setStored("cd.lang", chosen);
 }

@@ -55,6 +55,7 @@ export const optionLabel = (param: Param, option: string) =>
 
 /** the parameters the pick strip offers first, most specific first */
 const PICK_ORDER: Param[] = ["skin", "ability", "id"];
+
 /** the parameter the pick strip offers: the most specific one of the endpoint, else the champion */
 export const pickedParam = (params: Param[]): Param =>
   PICK_ORDER.find((param) => params.includes(param)) ?? "champion";

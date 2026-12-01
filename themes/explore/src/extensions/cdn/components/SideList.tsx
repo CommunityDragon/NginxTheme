@@ -49,4 +49,6 @@ export const SideList: FunctionComponent<SideListProps> = ({ t, current, image }
   );
 };
 
-if (import.meta.env.MODE === "development") SideList.displayName = "SideList";
+if (import.meta.env.MODE === "development") {
+  SideList.displayName = "SideList";
+}

@@ -61,4 +61,7 @@ export const SideIndex: FunctionComponent<SideIndexProps> = ({ t, binViewer, gam
     ) : null}
   </>
 );
-if (import.meta.env.MODE === "development") SideIndex.displayName = "SideIndex";
+
+if (import.meta.env.MODE === "development") {
+  SideIndex.displayName = "SideIndex";
+}

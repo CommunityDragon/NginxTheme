@@ -35,4 +35,6 @@ export const VoicePanel: FunctionComponent<VoicePanelProps> = ({ patch, champion
   </div>
 );
 
-if (import.meta.env.MODE === "development") VoicePanel.displayName = "VoicePanel";
+if (import.meta.env.MODE === "development") {
+  VoicePanel.displayName = "VoicePanel";
+}

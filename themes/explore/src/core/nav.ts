@@ -52,6 +52,7 @@ export const watchEdges = () => {
     observer.disconnect();
   }
   observers = [];
+
   const barHeight = nav.offsetHeight;
   // navState whenever el's bottom passes y px from the top of the screen, either way
   const watchEdge = (element: Element | null | undefined, y: number) => {
@@ -64,6 +65,7 @@ export const watchEdges = () => {
     observer.observe(element);
     observers.push(observer);
   };
+
   watchEdge(heroSearch, barHeight);
   const hero = $("hero");
   if (page && hero && !footer) {

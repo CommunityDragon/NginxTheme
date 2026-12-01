@@ -53,7 +53,9 @@ export const YourFiles: FunctionComponent<YourFilesProps> = ({ CD }) => {
   );
 };
 
-if (import.meta.env.MODE === "development") YourFiles.displayName = "YourFiles";
+if (import.meta.env.MODE === "development") {
+  YourFiles.displayName = "YourFiles";
+}
 
 /** renders again when the pins or recent folders change, here (PINS_EVENT) or in another tab */
 function useStoredListsRefresh() {

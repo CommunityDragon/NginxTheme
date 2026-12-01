@@ -40,6 +40,7 @@ interface StoredDigest {
     np: StoredChampion[];
   };
 }
+
 /** PatchHistory: dated, backfilled, pbeFolder, folderCount, shape */
 interface StoredHistory {
   h: PatchEntry[];
@@ -48,6 +49,7 @@ interface StoredHistory {
   n: number;
   s?: [number, number];
 }
+
 /** ExportStats: files, bytes, images, took, build */
 interface StoredExport {
   f?: number;
@@ -56,6 +58,7 @@ interface StoredExport {
   d?: string;
   n?: string;
 }
+
 /** Champion: id, name, portrait */
 type StoredChampion = [number, string, string];
 
@@ -157,7 +160,10 @@ function mapValues<Value, Converted>(
   convert: (value: Value) => Converted,
 ): Partial<Record<string, Converted>> {
   const converted: Partial<Record<string, Converted>> = {};
-  for (const [key, value] of Object.entries(record))
-    if (value !== undefined) converted[key] = convert(value);
+  for (const [key, value] of Object.entries(record)) {
+    if (value !== undefined) {
+      converted[key] = convert(value);
+    }
+  }
   return converted;
 }

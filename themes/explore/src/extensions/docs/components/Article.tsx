@@ -15,6 +15,7 @@ export interface ArticleProps {
 }
 
 const NEW_TAB = ' target="_blank" rel="noopener"';
+
 // {a}text{/a} -> a link (the strings are ours, so their markup is trusted)
 const linked = (text: string, href: string, attributes = "") =>
   rawHtml(
@@ -73,4 +74,7 @@ export const Article: FunctionComponent<ArticleProps> = ({ t, binViewer }) => (
     </nav>
   </>
 );
-if (import.meta.env.MODE === "development") Article.displayName = "Article";
+
+if (import.meta.env.MODE === "development") {
+  Article.displayName = "Article";
+}

@@ -111,6 +111,7 @@ function show() {
       popover.hidePopover();
     }
   } catch {}
+
   mounted.open = true;
   mounted.closing = false;
   lockPage(true);

@@ -52,7 +52,9 @@ export const NextPatchRow: FunctionComponent<NextPatchRowProps> = ({ estimate, l
   return <CountdownRow estimate={estimate} lang={lang} />;
 };
 
-if (import.meta.env.MODE === "development") NextPatchRow.displayName = "NextPatchRow";
+if (import.meta.env.MODE === "development") {
+  NextPatchRow.displayName = "NextPatchRow";
+}
 
 /** whether the estimate counts from a patch (not: no patch, no version or no date) */
 function isDated(estimate: PatchEstimate): estimate is DatedEstimate {

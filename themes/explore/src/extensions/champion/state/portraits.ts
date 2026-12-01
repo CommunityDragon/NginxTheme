@@ -18,10 +18,14 @@ export function watchPortraits(grid: HTMLElement) {
   // scroll with the picker on screen asks for the rest at once
   const scrollTarget = root || window;
   const loadAll = () => {
-    if (!isOnScreen(grid)) return;
+    if (!isOnScreen(grid)) {
+      return;
+    }
     scrollTarget.removeEventListener("scroll", loadAll);
     observer.disconnect();
-    for (const tile of grid.querySelectorAll("a[data-src]")) loadPortrait(tile);
+    for (const tile of grid.querySelectorAll("a[data-src]")) {
+      loadPortrait(tile);
+    }
   };
   scrollTarget.addEventListener("scroll", loadAll, { passive: true });
 
@@ -34,7 +38,9 @@ export function watchPortraits(grid: HTMLElement) {
 /** the picker where it scrolls itself, else the page's scroller, else null: the viewport */
 function scrollRoot(grid: HTMLElement) {
   const scrollBox = scroller();
-  if (getComputedStyle(grid).overflowY !== "visible") return grid;
+  if (getComputedStyle(grid).overflowY !== "visible") {
+    return grid;
+  }
   return scrollBox instanceof HTMLElement ? scrollBox : null;
 }
 
@@ -52,7 +58,9 @@ function observeTiles(grid: HTMLElement, root: HTMLElement | null) {
     { root, rootMargin: LOAD_AHEAD },
   );
   for (const tile of grid.querySelectorAll<HTMLElement>("a[data-src]")) {
-    if (!tile.querySelector("img[src]")) observer.observe(tile);
+    if (!tile.querySelector("img[src]")) {
+      observer.observe(tile);
+    }
   }
   return observer;
 }
@@ -67,7 +75,9 @@ function isOnScreen(grid: HTMLElement) {
 function loadPortrait(tile: Element) {
   const image = tile.querySelector("img");
   const url = (tile as HTMLElement).dataset.src;
-  if (!image || !url || image.src) return;
+  if (!image || !url || image.src) {
+    return;
+  }
   image.src = url;
   image.decode().then(
     () => image.classList.add("is-loaded"),

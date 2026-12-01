@@ -39,4 +39,6 @@ export const ChampionTile: FunctionComponent<ChampionTileProps> = ({
   </a>
 );
 
-if (import.meta.env.MODE === "development") ChampionTile.displayName = "ChampionTile";
+if (import.meta.env.MODE === "development") {
+  ChampionTile.displayName = "ChampionTile";
+}

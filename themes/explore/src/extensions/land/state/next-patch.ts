@@ -26,6 +26,7 @@ export interface PatchEstimate {
   /** dated, but too few gaps yet for a pace */
   fewGaps?: boolean;
 }
+
 /** a gap over this many times the median is a hole in the history (versions not exported), not
  *  a pace */
 const HOLE_FACTOR = 3;

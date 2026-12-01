@@ -41,7 +41,9 @@ export const NextPatches: FunctionComponent<NextPatchesProps> = ({ digest, lang,
   );
 };
 
-if (import.meta.env.MODE === "development") NextPatches.displayName = "NextPatches";
+if (import.meta.env.MODE === "development") {
+  NextPatches.displayName = "NextPatches";
+}
 
 /** the main game's estimate: its pbe/ may already name the next patch */
 function mainEstimate(digest: Digest) {

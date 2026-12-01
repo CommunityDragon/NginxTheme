@@ -23,4 +23,6 @@ export const EndpointHeader: FunctionComponent<EndpointHeaderProps> = ({ t, endp
   </div>
 );
 
-if (import.meta.env.MODE === "development") EndpointHeader.displayName = "EndpointHeader";
+if (import.meta.env.MODE === "development") {
+  EndpointHeader.displayName = "EndpointHeader";
+}

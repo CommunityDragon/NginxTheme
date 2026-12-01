@@ -42,7 +42,9 @@ export const GameVersions: FunctionComponent<GameVersionsProps> = ({ data, game,
   </section>
 );
 
-if (import.meta.env.MODE === "development") GameVersions.displayName = "GameVersions";
+if (import.meta.env.MODE === "development") {
+  GameVersions.displayName = "GameVersions";
+}
 
 /** Versions's props */
 interface VersionsProps {

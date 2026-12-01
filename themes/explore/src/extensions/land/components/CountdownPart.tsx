@@ -25,4 +25,6 @@ export const CountdownPart: FunctionComponent<CountdownPartProps> = ({
   </>
 );
 
-if (import.meta.env.MODE === "development") CountdownPart.displayName = "CountdownPart";
+if (import.meta.env.MODE === "development") {
+  CountdownPart.displayName = "CountdownPart";
+}

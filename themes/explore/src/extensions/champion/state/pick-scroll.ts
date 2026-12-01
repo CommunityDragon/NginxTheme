@@ -37,7 +37,9 @@ export function usePickScroll(
     const column = side.current;
     const hero = document.getElementById("hero");
     const columnTop = column?.getBoundingClientRect().top ?? 0;
-    if (innerWidth > PHONE_MAX_WIDTH || !column || !hero || isInPlace(columnTop)) return;
+    if (innerWidth > PHONE_MAX_WIDTH || !column || !hero || isInPlace(columnTop)) {
+      return;
+    }
 
     const scrollBox = scroller();
     const anchorElement = scrollBox instanceof HTMLElement ? scrollBox : document.documentElement;
@@ -51,7 +53,9 @@ export function usePickScroll(
   }
 
   useEffect(() => {
-    if (!pickedByTap.current || championId === undefined || innerWidth > PHONE_MAX_WIDTH) return;
+    if (!pickedByTap.current || championId === undefined || innerWidth > PHONE_MAX_WIDTH) {
+      return;
+    }
     pickedByTap.current = false;
     afterHeroMoves().then(() => scrollToCard(side.current));
   }, [championId]);
@@ -78,7 +82,9 @@ function openHeroAtTap(hero: HTMLElement, name: string, lang: string | undefined
 /** scrolls by what the hero's growth moved the card's column, in the same frame */
 function takeUpGrowth(column: HTMLElement, columnTop: number, scrollBox: HTMLElement | Window) {
   const moved = column.getBoundingClientRect().top - columnTop;
-  if (moved) scrollBox.scrollTo({ top: scrollTop() + moved, behavior: "instant" });
+  if (moved) {
+    scrollBox.scrollTo({ top: scrollTop() + moved, behavior: "instant" });
+  }
 }
 
 /** glides to the card, then turns scroll anchoring back on */
@@ -92,7 +98,9 @@ function glideToCard(column: HTMLElement, scrollBox: HTMLElement | Window, ancho
   scrollToCard(column);
 
   const endGlide = (e?: Event) => {
-    if (e && Math.abs(scrollTop() - goal) > GLIDE_SLACK) return;
+    if (e && Math.abs(scrollTop() - goal) > GLIDE_SLACK) {
+      return;
+    }
     scrollBox.removeEventListener("scrollend", endGlide);
     anchor.style.overflowAnchor = "";
   };
@@ -103,7 +111,9 @@ function glideToCard(column: HTMLElement, scrollBox: HTMLElement | Window, ancho
 /** scrolls the card's column into place, unless it is there already */
 function scrollToCard(column: HTMLElement | null) {
   const rect = column?.getBoundingClientRect();
-  if (!rect || isInPlace(rect.top)) return;
+  if (!rect || isInPlace(rect.top)) {
+    return;
+  }
   scroller().scrollTo({
     top: scrollTop() + rect.top - CARD_TOP,
     behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth",

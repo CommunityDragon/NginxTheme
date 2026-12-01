@@ -24,14 +24,22 @@ export const VoiceLine: FunctionComponent<VoiceLineProps> = ({ url, label, file 
   useEffect(() => {
     const sync = () => setPlaying(player.src.endsWith(url) && !player.paused);
     const events = ["play", "pause", "ended", "emptied"];
-    for (const eventName of events) player.addEventListener(eventName, sync);
+    for (const eventName of events) {
+      player.addEventListener(eventName, sync);
+    }
     return () => {
-      for (const eventName of events) player.removeEventListener(eventName, sync);
+      for (const eventName of events) {
+        player.removeEventListener(eventName, sync);
+      }
     };
   }, [url]);
   const toggle = () => {
-    if (playing) return player.pause();
-    if (!player.src.endsWith(url)) player.src = url;
+    if (playing) {
+      return player.pause();
+    }
+    if (!player.src.endsWith(url)) {
+      player.src = url;
+    }
     player.play().catch(() => {});
   };
   return (
@@ -55,4 +63,6 @@ export const VoiceLine: FunctionComponent<VoiceLineProps> = ({ url, label, file 
   );
 };
 
-if (import.meta.env.MODE === "development") VoiceLine.displayName = "VoiceLine";
+if (import.meta.env.MODE === "development") {
+  VoiceLine.displayName = "VoiceLine";
+}

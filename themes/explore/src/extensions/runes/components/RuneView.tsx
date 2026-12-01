@@ -61,7 +61,9 @@ export const RuneView: FunctionComponent<RuneViewProps> = ({ patch, src }) => {
   );
 };
 
-if (import.meta.env.MODE === "development") RuneView.displayName = "RuneView";
+if (import.meta.env.MODE === "development") {
+  RuneView.displayName = "RuneView";
+}
 
 /** the paths and runes read from src, or the error reading them */
 function useRuneData(src: string) {

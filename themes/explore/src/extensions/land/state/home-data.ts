@@ -10,12 +10,14 @@ import { patchHistories } from "./patch-history";
  *  alone (no manifest field: no other game has a list like it) */
 export const GAME_DATA_DIR = "plugins/rcp-be-lol-game-data/global/default";
 type ChampionSummary = { id: number; name: string; squarePortraitPath: string };
+
 const fetchChampions = (channel?: string) =>
   channel
     ? fetchJson<ChampionSummary[]>(
         `/${MAIN}/${channel}/${GAME_DATA_DIR}/v1/champion-summary.json`,
       ).catch(() => [] as ChampionSummary[])
     : Promise.resolve([] as ChampionSummary[]);
+
 /** ids from here on are mode variants of existing champions ("Jade_Urgot"): not new champions */
 const VARIANT_ID_MIN = 1e4;
 /** at most this many new champions are shown */
@@ -39,6 +41,7 @@ const added = (list: ChampionSummary[], before: ChampionSummary[]): Champion[] =
       portrait: champion.squarePortraitPath,
     }));
 };
+
 /** the home data, and each game's live folder settled by its export's version */
 export async function fetchHomeData(
   patches: [string, number][],

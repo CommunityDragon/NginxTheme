@@ -43,7 +43,9 @@ export const OwnFile: FunctionComponent<OwnFileProps> = ({ path, game }) => {
   );
 };
 
-if (import.meta.env.MODE === "development") OwnFile.displayName = "OwnFile";
+if (import.meta.env.MODE === "development") {
+  OwnFile.displayName = "OwnFile";
+}
 
 /** the path's last segment ("/" for the root) */
 function fileNameOf(segments: string[]) {

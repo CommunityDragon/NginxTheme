@@ -36,4 +36,6 @@ export const ChannelCardValues: FunctionComponent<ChannelCardValuesProps> = ({
   </>
 );
 
-if (import.meta.env.MODE === "development") ChannelCardValues.displayName = "ChannelCardValues";
+if (import.meta.env.MODE === "development") {
+  ChannelCardValues.displayName = "ChannelCardValues";
+}

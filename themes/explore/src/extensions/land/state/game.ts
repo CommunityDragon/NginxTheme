@@ -13,6 +13,7 @@ export interface Export {
   /** files written, by extension: {".png": 123437, ...} */
   outputs?: Record<string, number>;
 }
+
 /** another game's root, cached in localStorage cd.feed.<game> (its field names are the stored
  *  format) */
 export interface Game {
@@ -33,6 +34,7 @@ export interface Game {
   pt?: number;
   pe?: Export;
 }
+
 /** a game's export folders and when latest/ and pbe/ changed (each a symlink: its folder's
  *  mtime) */
 export type GameFolders = Pick<Game, "p" | "lt" | "pt">;
@@ -41,6 +43,7 @@ export const gameKey = (game: string) => `cd.feed.${game}`;
 /** popular files, grouped: [path, label when the file name alone is ambiguous: a land.c.* caption,
  *  or a shorter path] */
 export type Groups = [string, ([string] | [string, string])[]][];
+
 /** its popular files use {set} (api.ts Game popular): only those need latest/'s folders */
 export const usesSets = (game: string) =>
   GAMES[game].popular[0]?.[1].some(([path]) => path.includes("{set}")) === true;
@@ -104,7 +107,9 @@ export function liveDir(folders: GameFolders, exported?: Export): [string, numbe
  *  name ("7.11.16") */
 export function build(exported: Export | undefined, folder: string): [string, string?] {
   const pinMatch = /-(?:patch-)?(\d+(?:[.-]\d+)+?)-(\d{5,})-/.exec(exported?.meta?.pin || "");
-  if (pinMatch) return [pinMatch[1].replace(/-/g, "."), pinMatch[2]];
+  if (pinMatch) {
+    return [pinMatch[1].replace(/-/g, "."), pinMatch[2]];
+  }
   const match = /^(\d+(?:\.\d+)+)\.(\d{5,})$/.exec(exported?.meta?.version || folder);
   return match ? [match[1], match[2]] : [exported?.meta?.version || folder];
 }

@@ -42,5 +42,6 @@ export const PatchPickerPlaceholder: FunctionComponent<PatchPickerPlaceholderPro
   </section>
 );
 
-if (import.meta.env.MODE === "development")
+if (import.meta.env.MODE === "development") {
   PatchPickerPlaceholder.displayName = "PatchPickerPlaceholder";
+}

@@ -16,4 +16,6 @@ export const SegmentMeter: FunctionComponent<SegmentMeterProps> = ({ value }) =>
   </span>
 );
 
-if (import.meta.env.MODE === "development") SegmentMeter.displayName = "SegmentMeter";
+if (import.meta.env.MODE === "development") {
+  SegmentMeter.displayName = "SegmentMeter";
+}

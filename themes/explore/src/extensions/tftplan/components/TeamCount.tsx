@@ -40,4 +40,6 @@ export const TeamCount: FunctionComponent<TeamCountProps> = ({ count, onClear })
   );
 };
 
-if (import.meta.env.MODE === "development") TeamCount.displayName = "TeamCount";
+if (import.meta.env.MODE === "development") {
+  TeamCount.displayName = "TeamCount";
+}

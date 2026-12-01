@@ -43,4 +43,6 @@ export const PlaystylePanel: FunctionComponent<PlaystylePanelProps> = ({ champio
   );
 };
 
-if (import.meta.env.MODE === "development") PlaystylePanel.displayName = "PlaystylePanel";
+if (import.meta.env.MODE === "development") {
+  PlaystylePanel.displayName = "PlaystylePanel";
+}

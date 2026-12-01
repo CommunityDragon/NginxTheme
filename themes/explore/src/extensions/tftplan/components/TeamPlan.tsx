@@ -51,9 +51,13 @@ export const TeamPlan: FunctionComponent<TeamPlanProps> = ({ patch, data, cost, 
     );
   };
   const toggleUnit = (key: string) => {
-    if (team.includes(key)) save(team.filter((member) => member !== key));
-    else if (team.length < TEAM_SIZE) save([...team, key]);
-    else toast(t("tftplan.full"));
+    if (team.includes(key)) {
+      save(team.filter((member) => member !== key));
+    } else if (team.length < TEAM_SIZE) {
+      save([...team, key]);
+    } else {
+      toast(t("tftplan.full"));
+    }
   };
   const traits = useMemo(() => teamTraits(team, unitsByKey, data), [team, data]);
 
@@ -83,4 +87,6 @@ export const TeamPlan: FunctionComponent<TeamPlanProps> = ({ patch, data, cost, 
   );
 };
 
-if (import.meta.env.MODE === "development") TeamPlan.displayName = "TeamPlan";
+if (import.meta.env.MODE === "development") {
+  TeamPlan.displayName = "TeamPlan";
+}

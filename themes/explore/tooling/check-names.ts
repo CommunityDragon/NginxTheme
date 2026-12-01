@@ -146,10 +146,15 @@ const FIXED: { file: string; names: string[]; why: string }[] = [
 
 function* files(dir: string): Generator<string> {
   for (const name of readdirSync(dir)) {
-    if (name === "node_modules") continue;
+    if (name === "node_modules") {
+      continue;
+    }
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) yield* files(path);
-    else if (/\.tsx?$/.test(name)) yield path;
+    if (statSync(path).isDirectory()) {
+      yield* files(path);
+    } else if (/\.tsx?$/.test(name)) {
+      yield path;
+    }
   }
 }
 
@@ -160,7 +165,9 @@ const isCryptic = (name: string): boolean => name.length <= 2 || !/[aeiouy]/i.te
  * parameters inside a `.sort(...)` call, or inside a declaration named `compare...` or `by...`.
  */
 function isCompare(candidate: typescript.Node): boolean {
-  if (!typescript.isFunctionLike(candidate) || candidate.parameters.length !== 2) return false;
+  if (!typescript.isFunctionLike(candidate) || candidate.parameters.length !== 2) {
+    return false;
+  }
   for (let node: typescript.Node | undefined = candidate.parent; node; node = node.parent) {
     if (
       typescript.isCallExpression(node) &&
@@ -176,7 +183,9 @@ function isCompare(candidate: typescript.Node): boolean {
     ) {
       return true;
     }
-    if (typescript.isBlock(node) || typescript.isSourceFile(node)) return false;
+    if (typescript.isBlock(node) || typescript.isSourceFile(node)) {
+      return false;
+    }
   }
   return false;
 }
@@ -198,9 +207,15 @@ function check(file: string, relativeFile: string): void {
   );
 
   function report(identifier: typescript.Node, name: string, isCompareParameter = false): void {
-    if (!isCryptic(name)) return;
-    if (name in ALLOWED || TYPE_PARAMETER.test(name) || UNDERSCORE.test(name)) return;
-    if (isCompareParameter && (name === "a" || name === "b")) return;
+    if (!isCryptic(name)) {
+      return;
+    }
+    if (name in ALLOWED || TYPE_PARAMETER.test(name) || UNDERSCORE.test(name)) {
+      return;
+    }
+    if (isCompareParameter && (name === "a" || name === "b")) {
+      return;
+    }
     if (fixed.has(name)) {
       used.add(`${relativeFile} ${name}`);
       return;
@@ -216,15 +231,19 @@ function check(file: string, relativeFile: string): void {
       report(name, name.text, isCompareParameter);
     } else if (typescript.isObjectBindingPattern(name) || typescript.isArrayBindingPattern(name)) {
       for (const element of name.elements) {
-        if (!typescript.isOmittedExpression(element)) declared(element.name, isCompareParameter);
+        if (!typescript.isOmittedExpression(element)) {
+          declared(element.name, isCompareParameter);
+        }
       }
     }
   }
 
   function visit(node: typescript.Node): void {
-    if (typescript.isVariableDeclaration(node)) declared(node.name);
-    else if (typescript.isParameter(node)) declared(node.name, isCompare(node.parent));
-    else if (
+    if (typescript.isVariableDeclaration(node)) {
+      declared(node.name);
+    } else if (typescript.isParameter(node)) {
+      declared(node.name, isCompare(node.parent));
+    } else if (
       typescript.isFunctionDeclaration(node) ||
       typescript.isFunctionExpression(node) ||
       typescript.isClassDeclaration(node) ||
@@ -235,7 +254,9 @@ function check(file: string, relativeFile: string): void {
       typescript.isEnumMember(node) ||
       typescript.isTypeParameterDeclaration(node)
     ) {
-      if (node.name) declared(node.name);
+      if (node.name) {
+        declared(node.name);
+      }
     } else if (
       typescript.isMethodDeclaration(node) ||
       typescript.isPropertyDeclaration(node) ||
@@ -247,7 +268,9 @@ function check(file: string, relativeFile: string): void {
       declared(node.name);
     } else if (typescript.isImportSpecifier(node) || typescript.isNamespaceImport(node)) {
       // an alias names a new binding; an unaliased import names the declaration's own name
-      if (typescript.isNamespaceImport(node) || node.propertyName) declared(node.name);
+      if (typescript.isNamespaceImport(node) || node.propertyName) {
+        declared(node.name);
+      }
     } else if (typescript.isImportClause(node) && node.name) {
       declared(node.name);
     }
@@ -257,7 +280,9 @@ function check(file: string, relativeFile: string): void {
 }
 
 for (const dir of ["src", "tooling"]) {
-  for (const file of files(join(ROOT, dir))) check(file, relative(ROOT, file));
+  for (const file of files(join(ROOT, dir))) {
+    check(file, relative(ROOT, file));
+  }
 }
 for (const entry of FIXED) {
   for (const name of entry.names) {

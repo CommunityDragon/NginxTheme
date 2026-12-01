@@ -22,6 +22,7 @@ export class Top {
     if (count === limit && key >= keys[limit - 1]) {
       return;
     }
+
     let low = 0;
     let high = count;
     while (low < high) {
@@ -32,6 +33,7 @@ export class Top {
         high = mid;
       }
     }
+
     keys.copyWithin(low + 1, low, count);
     keys[low] = key;
     if (count < limit) {

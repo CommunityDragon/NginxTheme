@@ -8,12 +8,14 @@ export interface Perk {
   shortDesc: string;
   longDesc: string;
 }
+
 /** a row of runes in a path */
 export interface Slot {
   type: string;
   slotLabel: string;
   perks: number[];
 }
+
 /** a path (Precision, Domination...), as perkstyles.json has it */
 export interface Style {
   id: number;
@@ -25,6 +27,7 @@ export interface Style {
 
 /** the paths in the client's order; any other path goes last */
 export const PATH_ORDER = [8000, 8100, 8200, 8400, 8300];
+
 /** each path's colour (--sc); var(--g) for one not listed */
 export const PATH_TINTS: Record<number, string> = {
   8000: "#c8aa6e",

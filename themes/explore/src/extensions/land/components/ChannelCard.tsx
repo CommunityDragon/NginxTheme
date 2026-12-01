@@ -32,4 +32,6 @@ export const ChannelCard: FunctionComponent<ChannelCardProps> = ({ game, channel
   );
 };
 
-if (import.meta.env.MODE === "development") ChannelCard.displayName = "ChannelCard";
+if (import.meta.env.MODE === "development") {
+  ChannelCard.displayName = "ChannelCard";
+}

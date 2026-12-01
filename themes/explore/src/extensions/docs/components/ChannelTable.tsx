@@ -39,4 +39,7 @@ export const ChannelTable: FunctionComponent<ChannelTableProps> = ({ t }) => (
     </tbody>
   </table>
 );
-if (import.meta.env.MODE === "development") ChannelTable.displayName = "ChannelTable";
+
+if (import.meta.env.MODE === "development") {
+  ChannelTable.displayName = "ChannelTable";
+}

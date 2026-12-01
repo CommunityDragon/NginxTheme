@@ -42,4 +42,6 @@ export const EarlierSeasons: FunctionComponent<EarlierSeasonsProps> = ({ seasons
   </>
 );
 
-if (import.meta.env.MODE === "development") EarlierSeasons.displayName = "EarlierSeasons";
+if (import.meta.env.MODE === "development") {
+  EarlierSeasons.displayName = "EarlierSeasons";
+}

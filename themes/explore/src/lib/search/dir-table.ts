@@ -178,6 +178,7 @@ export function findDir(index: Index, path: string): number {
   if (at < 0) {
     return -1;
   }
+
   // dirs are "\n"-separated, so the match start is the end of the previous dir
   let low = 0;
   let high = index.dirCount;

@@ -62,6 +62,7 @@ function undatedFolders(folders: Game["p"], pbeFolder: string | undefined) {
  *  game, else its manifest's (version.shape), so the arrival moves nothing */
 export const shapeGuess = (CD: CDGlobal, game: string): [number, number] =>
   readDigest(CD)?.histories[game]?.shape || GAMES[game].shape || [1, 0];
+
 /** a short left column (up to four rows of tiles and folded rows): the popular folders go under it
  *  instead of leaving it empty beside a tall sidebar */
 export const isFew = ([tiles, rows]: [number, number]) => Math.ceil(tiles / 4) + rows <= 4;

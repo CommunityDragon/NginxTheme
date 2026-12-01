@@ -38,4 +38,6 @@ export const EndpointReference: FunctionComponent<EndpointReferenceProps> = ({
   );
 };
 
-if (import.meta.env.MODE === "development") EndpointReference.displayName = "EndpointReference";
+if (import.meta.env.MODE === "development") {
+  EndpointReference.displayName = "EndpointReference";
+}

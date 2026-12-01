@@ -65,6 +65,7 @@ function load(url: string, date: string, bin: boolean): Promise<PreviewRecord> {
       touch(key);
       return hit;
     }
+
     let record: PreviewRecord;
     if (bin) {
       const objectCounter = counter();
@@ -79,6 +80,7 @@ function load(url: string, date: string, bin: boolean): Promise<PreviewRecord> {
     } else {
       record = { x: (await read(url, TEXT_CAP_BYTES)).text };
     }
+
     const stored: StoredPreview = { ...record, d: date };
     idbSet(key, stored);
     touch(key, (record.x?.length || 0) + 64);

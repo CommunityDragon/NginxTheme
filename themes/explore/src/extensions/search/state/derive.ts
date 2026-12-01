@@ -210,6 +210,7 @@ export function bodyOf(facts: Facts): Body {
   if (facts.rowCount) {
     return "list";
   }
+
   // this folder's part of the list is still on its way: results wait for it, not a fallback
   if (facts.now && results?.wait) {
     return "wait";
@@ -222,6 +223,7 @@ export function bodyOf(facts: Facts): Body {
   if (facts.downloading) {
     return "dl";
   }
+
   // reading the saved list (or not started yet): nothing to say unless it takes a while
   if (facts.empty && facts.ready) {
     return "hint";

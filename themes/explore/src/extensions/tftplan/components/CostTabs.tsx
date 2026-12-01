@@ -35,4 +35,6 @@ export const CostTabs: FunctionComponent<CostTabsProps> = ({ cost, onChange }) =
   </div>
 );
 
-if (import.meta.env.MODE === "development") CostTabs.displayName = "CostTabs";
+if (import.meta.env.MODE === "development") {
+  CostTabs.displayName = "CostTabs";
+}

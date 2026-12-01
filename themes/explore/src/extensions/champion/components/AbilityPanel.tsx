@@ -61,4 +61,6 @@ export const AbilityPanel: FunctionComponent<AbilityPanelProps> = ({
   );
 };
 
-if (import.meta.env.MODE === "development") AbilityPanel.displayName = "AbilityPanel";
+if (import.meta.env.MODE === "development") {
+  AbilityPanel.displayName = "AbilityPanel";
+}
