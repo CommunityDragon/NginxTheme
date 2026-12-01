@@ -4,7 +4,12 @@
 // back to the folder. When there is nothing to list, the card shows a single message instead of
 // rows. results.ts decides which of these to show for each answer.
 import { $ } from "../shared/dom.ts";
-import { PATH_VIEWS, pathView, RESULT_LIMITS, resultLimit } from "./display-settings.ts";
+import {
+  currentPathView,
+  currentResultLimit,
+  PATH_VIEWS,
+  RESULT_LIMITS,
+} from "./display-settings.ts";
 import { newResultList, stopDrawing } from "./draw.ts";
 import { mainElement, navInput, navSearch, resultsCard } from "./page-elements.ts";
 
@@ -182,8 +187,8 @@ export function updateDisplayMenu() {
 
   for (const item of menuElement.querySelectorAll<HTMLElement>("[data-path-view],[data-limit]")) {
     const isChosen = item.dataset.pathView
-      ? item.dataset.pathView === pathView
-      : +item.dataset.limit! === resultLimit;
+      ? item.dataset.pathView === currentPathView()
+      : +item.dataset.limit! === currentResultLimit();
     item.classList.toggle("is-selected", isChosen);
     item.setAttribute("aria-checked", isChosen);
   }

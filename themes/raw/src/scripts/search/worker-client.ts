@@ -8,7 +8,7 @@
 import { $ } from "../shared/dom.ts";
 import type { FromWorker, ToWorker } from "../worker/protocol.ts";
 import SearchWorker from "../worker/worker.ts?worker";
-import { resultLimit } from "./display-settings.ts";
+import { currentResultLimit } from "./display-settings.ts";
 import { stopDrawing } from "./draw.ts";
 import { heroInput, navInput, queryText, searchContext } from "./page-elements.ts";
 import { forgetAnswer, showAnswer } from "./results.ts";
@@ -163,5 +163,5 @@ function searchKey() {
 
 /** How many results to ask for: the Display menu's limit, or 0 (all) after "Show all". */
 function limitForThisSearch() {
-  return showAllKey === searchKey() ? 0 : resultLimit;
+  return showAllKey === searchKey() ? 0 : currentResultLimit();
 }

@@ -7,7 +7,7 @@
 // the rows inside the blocks on screen.
 import { iconHtml, nameHtml } from "../shared/icons.ts";
 import { escapeHtml } from "../shared/text.ts";
-import { pathView } from "./display-settings.ts";
+import { currentPathView } from "./display-settings.ts";
 import type { ShownAnswer } from "./results.ts";
 
 /**
@@ -192,9 +192,9 @@ export function dressRow(row: ResultPart, answer: ShownAnswer, fadeIn?: boolean)
   // left-to-right marks (U+200E), so the right-to-left trick CSS uses to cut off its start
   // doesn't move the slashes.
   row.innerHTML =
-    pathView === "full"
+    currentPathView() === "full"
       ? `${iconMarkup}<span class="result-list__path">${folderMarkup}<wbr>${nameMarkup}</span>`
-      : pathView === "grouped"
+      : currentPathView() === "grouped"
         ? iconMarkup + nameMarkup
         : `${iconMarkup}${nameMarkup}<span class="result-list__folder">\u200e${folderMarkup}\u200e</span>`;
 }

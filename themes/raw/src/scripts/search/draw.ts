@@ -13,7 +13,7 @@
 //
 // drawResults() starts a draw; a ResultDraw, below it, does the drawing, one time slice at a time.
 import { escapeHtml } from "../shared/text.ts";
-import { pathView } from "./display-settings.ts";
+import { currentPathView } from "./display-settings.ts";
 import {
   blockObserver,
   blockSetObserver,
@@ -83,7 +83,7 @@ const runInNewTask = (callback: () => void) => {
 export function drawResults(answer: ShownAnswer) {
   drawId += 1;
   const thisDraw = drawId;
-  const resultList = newResultList(`result-list result-list--paths-${pathView}`);
+  const resultList = newResultList(`result-list result-list--paths-${currentPathView()}`);
   watchNewList(answer);
   if (!answer.pathCount) return;
 
@@ -133,7 +133,7 @@ class ResultDraw {
     this.resultText = answer.paths;
     this.textLength = answer.paths.length;
     this.patchPrefix = `/${answer.patch}/`;
-    const pathsWrap = pathView === "full" || matchMedia("(max-width:640px)").matches;
+    const pathsWrap = currentPathView() === "full" || matchMedia("(max-width:640px)").matches;
     this.rowHeight = pathsWrap ? WRAPPING_ROW_PX : ROW_PX;
 
     this.position = 0;
@@ -183,7 +183,7 @@ class ResultDraw {
       const folder = path.slice(0, nameStart);
       if (folder !== this.lastFolder) {
         this.enterFolder(folder);
-        if (pathView === "grouped") {
+        if (currentPathView() === "grouped") {
           html += this.groupHeading(folder, lineStart);
           heightPx += GROUP_HEADING_PX;
         }
@@ -246,8 +246,8 @@ class ResultDraw {
     const name = escapeIfNeeded(path.slice(nameStart));
     const url = this.folderHref + pathToHref(path.slice(nameStart));
     const rowStart = `<a class="result-list__row" href="${url}">`;
-    if (pathView === "grouped") return `${rowStart}<span>${name}</span></a>`;
-    if (pathView === "full")
+    if (currentPathView() === "grouped") return `${rowStart}<span>${name}</span></a>`;
+    if (currentPathView() === "full")
       return `${rowStart}<span class="result-list__path">${this.folderHtml}<span>${name}</span></span></a>`;
     return (
       `${rowStart}<span>${name}</span>` +
