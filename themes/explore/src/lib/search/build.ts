@@ -75,9 +75,10 @@ export function finishBuild(index: Index): void {
   index.done = true;
 }
 
-/** Add one path (bytes[start, end), no newline) to the index. */
-function addLine(index: Index, bytes: Uint8Array, start: number, end: number): void {
-  if (end > start && bytes[end - 1] === 13) end--;
+/** Add one path (bytes[start, lineEnd), no newline) to the index. */
+function addLine(index: Index, bytes: Uint8Array, start: number, lineEnd: number): void {
+  const endsWithReturn = lineEnd > start && bytes[lineEnd - 1] === 13;
+  const end = endsWithReturn ? lineEnd - 1 : lineEnd;
   let slash = end - 1;
   while (slash >= start && bytes[slash] !== 47) slash--;
   const nameStart = slash + 1;
