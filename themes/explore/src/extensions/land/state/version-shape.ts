@@ -13,27 +13,51 @@ import { readDigest } from "./stored-digest";
 export function shape(game: Game) {
   const liveFolder = liveDir(game, game.e)?.[0] || game.p[0]?.[0];
   const liveMajor = liveFolder ? majorOf(liveFolder) : 0;
-  const folded = new Map<number, [string, number][]>();
-  for (const entry of game.p)
-    if (majorOf(entry[0]) < liveMajor)
-      folded.set(majorOf(entry[0]), [...(folded.get(majorOf(entry[0])) || []), entry]);
   const pbeFolder = game.pt
     ? game.p.find(([folder, time]) => time === game.pt && folder !== liveFolder)?.[0]
     : undefined;
-  const undated = new Set<string>();
-  let oldest = Number.POSITIVE_INFINITY;
-  for (const [folder, time] of game.p)
-    if (folder === pbeFolder) continue;
-    else if (time <= oldest) oldest = time;
-    else undated.add(folder);
   return {
     liveFolder,
     tiles: game.p.filter(([folder]) => majorOf(folder) >= liveMajor),
-    folded,
+    folded: foldedMajors(game.p, liveMajor),
     pbeFolder,
-    undated,
+    undated: undatedFolders(game.p, pbeFolder),
   };
 }
+
+/** how a game's landing draws its folders (shape) */
+export type Layout = ReturnType<typeof shape>;
+
+/** the folders of each major version before the live one's */
+function foldedMajors(folders: Game["p"], liveMajor: number) {
+  const folded = new Map<number, [string, number][]>();
+  for (const entry of folders) {
+    const major = majorOf(entry[0]);
+    if (major < liveMajor) {
+      folded.set(major, [...(folded.get(major) || []), entry]);
+    }
+  }
+  return folded;
+}
+
+/** the backfills: going down the versions the dates must go back in time, so a folder dated after
+ *  a newer version's was exported later (pbe/'s folder aside) */
+function undatedFolders(folders: Game["p"], pbeFolder: string | undefined) {
+  const undated = new Set<string>();
+  let oldest = Number.POSITIVE_INFINITY;
+  for (const [folder, time] of folders) {
+    if (folder === pbeFolder) {
+      continue;
+    }
+    if (time <= oldest) {
+      oldest = time;
+    } else {
+      undated.add(folder);
+    }
+  }
+  return undated;
+}
+
 /** before a first fetch, the shape to draw ([tiles, folded rows]): what home last counted for the
  *  game, else its manifest's (version.shape), so the arrival moves nothing */
 export const shapeGuess = (CD: CDGlobal, game: string): [number, number] =>
