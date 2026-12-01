@@ -196,10 +196,11 @@ function textStarts(text: string) {
  * widths of those texts in the same shape.
  */
 function measureTexts(firstPart: Element, textLists: string[][]) {
-  // use the same font as the first part
+  // Use the same font as the first part. A property this browser doesn't know reads as undefined.
   const computedStyle = getComputedStyle(firstPart);
   for (const property of FONT_PROPERTIES)
-    if (computedStyle[property] != null) measuringBox.style[property] = computedStyle[property];
+    if (computedStyle[property] !== undefined)
+      measuringBox.style[property] = computedStyle[property];
 
   // Add all the texts to the box at once, so that the browser lays it out only once.
   const fragment = document.createDocumentFragment();

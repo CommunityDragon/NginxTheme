@@ -67,7 +67,10 @@ const enhanceRows = (from: number, to: number) => {
     // The size: nginx's text moves to the title (the sort reads it from there), and the cell
     // shows it as formatSize writes it. A folder has "-", which shows as nothing.
     if (size === "-") sizeCell.textContent = "";
-    else (sizeCell.title = size), (sizeCell.textContent = formatSize(parseSize(size)));
+    else {
+      sizeCell.title = size;
+      sizeCell.textContent = formatSize(parseSize(size));
+    }
 
     // The time: the full time goes to the title (with " UTC", which the sort strips again), and
     // the cell shows it relative to now.

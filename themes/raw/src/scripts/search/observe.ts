@@ -204,12 +204,12 @@ export function dressRow(row: ResultPart, answer: ShownAnswer, fadeIn?: boolean)
   // The same layout as draw.ts gives each view. In the default view the folder is wrapped in
   // left-to-right marks (U+200E), so the right-to-left trick CSS uses to cut off its start
   // doesn't move the slashes.
-  row.innerHTML =
-    currentPathView() === "full"
-      ? `${iconMarkup}<span class="result-list__path">${folderMarkup}<wbr>${nameMarkup}</span>`
-      : currentPathView() === "grouped"
-        ? iconMarkup + nameMarkup
-        : `${iconMarkup}${nameMarkup}<span class="result-list__folder">\u200e${folderMarkup}\u200e</span>`;
+  const pathView = currentPathView();
+  if (pathView === "full")
+    row.innerHTML = `${iconMarkup}<span class="result-list__path">${folderMarkup}<wbr>${nameMarkup}</span>`;
+  else if (pathView === "grouped") row.innerHTML = iconMarkup + nameMarkup;
+  else
+    row.innerHTML = `${iconMarkup}${nameMarkup}<span class="result-list__folder">\u200e${folderMarkup}\u200e</span>`;
 }
 
 /**
@@ -225,9 +225,12 @@ export function adjacentRow(row: Element, downward: boolean): HTMLElement | null
     // the parent's sibling instead. Reaching the list itself (.result-list) means there is no next
     // row.
     let sibling = current[siblingKey];
-    for (let ancestor = current; !sibling; sibling = ancestor[siblingKey])
-      if ((ancestor = ancestor.parentNode as Element).classList.contains("result-list"))
-        return null;
+    let ancestor = current;
+    while (!sibling) {
+      ancestor = ancestor.parentNode as Element;
+      if (ancestor.classList.contains("result-list")) return null;
+      sibling = ancestor[siblingKey];
+    }
 
     // Climb down into blocks and block sets until a row or folder heading is reached.
     while (!sibling.matches(".result-list__row,.result-list__group-heading"))

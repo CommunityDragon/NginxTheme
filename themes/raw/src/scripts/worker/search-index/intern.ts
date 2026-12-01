@@ -72,7 +72,8 @@ export class Interner {
     }
 
     // Not found: the empty slot the probe stopped at takes the new string.
-    const newId = this.count++;
+    const newId = this.count;
+    this.count += 1;
     slots[slot] = newId + 1;
     this.hashes.push(hash);
     const newLength = this.byteLength + (end - start) + 1;

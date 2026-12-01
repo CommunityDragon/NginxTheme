@@ -21,7 +21,8 @@ export class Uint32List {
       grown.set(this.array);
       this.array = grown;
     }
-    this.array[this.length++] = value;
+    this.array[this.length] = value;
+    this.length += 1;
   }
 
   /** A copy of the values pushed so far, exactly `length` long. */
