@@ -16,7 +16,9 @@ const root = theme === "shared" ? join(repo, "shared") : join(repo, "themes", th
 const walk = (d) =>
   readdirSync(d).flatMap((f) => {
     const p = join(d, f);
-    if (f === "node_modules" || f.startsWith(".")) return [];
+    if (f === "node_modules" || f.startsWith(".")) {
+      return [];
+    }
     if (statSync(p).isDirectory()) {
       return walk(p);
     }
@@ -80,12 +82,19 @@ for (const path of walk(root)) {
   };
   const fnStack = [];
   const fnName = (n) => {
-    if (n.name && ts.isIdentifier(n.name)) return n.name.text;
+    if (n.name && ts.isIdentifier(n.name)) {
+      return n.name.text;
+    }
     const p = n.parent;
-    if (p && ts.isVariableDeclaration(p) && ts.isIdentifier(p.name)) return p.name.text;
-    if (p && ts.isPropertyAssignment(p) && p.name) return p.name.getText(sf);
-    if (p && ts.isCallExpression(p))
+    if (p && ts.isVariableDeclaration(p) && ts.isIdentifier(p.name)) {
+      return p.name.text;
+    }
+    if (p && ts.isPropertyAssignment(p) && p.name) {
+      return p.name.getText(sf);
+    }
+    if (p && ts.isCallExpression(p)) {
       return `(callback in ${p.expression.getText(sf).slice(0, 30)})`;
+    }
     return "(anonymous)";
   };
   const isFn = (n) =>
@@ -111,9 +120,13 @@ for (const path of walk(root)) {
   const visit = (n, nesting) => {
     const fn = fnStack[fnStack.length - 1];
     const add = (inc) => {
-      if (fn) fn.cc += inc;
+      if (fn) {
+        fn.cc += inc;
+      }
     };
-    if (n.kind === K.ImportDeclaration) file.imports++;
+    if (n.kind === K.ImportDeclaration) {
+      file.imports++;
+    }
     // short declared names
     if (
       (ts.isVariableDeclaration(n) || ts.isParameter(n) || ts.isFunctionDeclaration(n)) &&
@@ -121,7 +134,9 @@ for (const path of walk(root)) {
       ts.isIdentifier(n.name)
     ) {
       const nm = n.name.text;
-      if (nm.length <= 2 && !LOOP_OK.has(nm)) file.shortNames.push(nm);
+      if (nm.length <= 2 && !LOOP_OK.has(nm)) {
+        file.shortNames.push(nm);
+      }
     }
     // module-level let
     if (
@@ -129,38 +144,60 @@ for (const path of walk(root)) {
       n.parent === sf &&
       n.declarationList.flags & ts.NodeFlags.Let
     ) {
-      for (const d of n.declarationList.declarations) file.moduleLets.push(d.name.getText(sf));
+      for (const d of n.declarationList.declarations) {
+        file.moduleLets.push(d.name.getText(sf));
+      }
     }
     if (ts.isBinaryExpression(n)) {
       const op = n.operatorToken.kind;
-      if (bitOps.has(op)) file.bitOps++;
-      if (op === K.EqualsEqualsToken || op === K.ExclamationEqualsToken) file.looseEq++;
-      if (op === K.CommaToken) file.comma++;
+      if (bitOps.has(op)) {
+        file.bitOps++;
+      }
+      if (op === K.EqualsEqualsToken || op === K.ExclamationEqualsToken) {
+        file.looseEq++;
+      }
+      if (op === K.CommaToken) {
+        file.comma++;
+      }
       if (logicalOps.has(op)) {
         // +1 per sequence of the same operator (SonarSource)
         const p = n.parent;
-        if (!(p && ts.isBinaryExpression(p) && p.operatorToken.kind === op)) add(1);
-        if (ts.isExpressionStatement(n.parent)) file.shortCircuitStmt++;
+        if (!(p && ts.isBinaryExpression(p) && p.operatorToken.kind === op)) {
+          add(1);
+        }
+        if (ts.isExpressionStatement(n.parent)) {
+          file.shortCircuitStmt++;
+        }
       }
     }
-    if (n.kind === K.TildeToken || (ts.isPrefixUnaryExpression(n) && n.operator === K.TildeToken))
+    if (n.kind === K.TildeToken || (ts.isPrefixUnaryExpression(n) && n.operator === K.TildeToken)) {
       file.bitOps++;
+    }
     if (
       ts.isPrefixUnaryExpression(n) &&
       n.operator === K.ExclamationToken &&
       ts.isPrefixUnaryExpression(n.operand) &&
       n.operand.operator === K.ExclamationToken
-    )
+    ) {
       file.doubleBang++;
+    }
     if (
       (ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) &&
       (n.operator === K.PlusPlusToken || n.operator === K.MinusMinusToken)
     ) {
-      if (!ts.isExpressionStatement(n.parent) && !ts.isForStatement(n.parent)) file.incInExpr++;
+      if (!ts.isExpressionStatement(n.parent) && !ts.isForStatement(n.parent)) {
+        file.incInExpr++;
+      }
     }
-    if (ts.isNonNullExpression(n)) file.nonNull++;
-    if (n.kind === K.AnyKeyword) file.anyType++;
-    if (ts.isStringLiteral(n) && /^cd:/.test(n.text)) file.cdEvents++;
+    if (ts.isNonNullExpression(n)) {
+      file.nonNull++;
+    }
+    if (n.kind === K.AnyKeyword) {
+      file.anyType++;
+    }
+    if (ts.isStringLiteral(n) && /^cd:/.test(n.text)) {
+      file.cdEvents++;
+    }
     const cond = conditionOf(n);
     if (cond) {
       let found = false;
@@ -169,18 +206,24 @@ for (const path of walk(root)) {
           ts.isBinaryExpression(c) &&
           c.operatorToken.kind >= K.FirstAssignment &&
           c.operatorToken.kind <= K.LastAssignment
-        )
+        ) {
           found = true;
-        if (!isFn(c)) ts.forEachChild(c, scan);
+        }
+        if (!isFn(c)) {
+          ts.forEachChild(c, scan);
+        }
       };
       scan(cond);
-      if (found) file.assignInCond++;
+      if (found) {
+        file.assignInCond++;
+      }
     }
     if (
       ts.isConditionalExpression(n) &&
       (ts.isConditionalExpression(n.whenTrue) || ts.isConditionalExpression(n.whenFalse))
-    )
+    ) {
       file.nestedTernary++;
+    }
 
     if (isFn(n)) {
       const start = lineOf(n.getStart(sf)),
@@ -203,7 +246,9 @@ for (const path of walk(root)) {
       if (parent) {
         parent.cc += rec.cc;
         parent.maxNest = Math.max(parent.maxNest, rec.maxNest);
-      } else file.functions.push(rec);
+      } else {
+        file.functions.push(rec);
+      }
       return;
     }
     const structural =
@@ -223,13 +268,16 @@ for (const path of walk(root)) {
         ts.isIfStatement(n.parent) &&
         n.parent.elseStatement === n;
       add(isElseIf ? 1 : 1 + nesting);
-      if (fn) fn.maxNest = Math.max(fn.maxNest, nesting + 1);
+      if (fn) {
+        fn.maxNest = Math.max(fn.maxNest, nesting + 1);
+      }
       if (ts.isIfStatement(n)) {
         visit(n.expression, nesting);
         visit(n.thenStatement, nesting + 1);
         if (n.elseStatement) {
-          if (ts.isIfStatement(n.elseStatement)) visit(n.elseStatement, nesting);
-          else {
+          if (ts.isIfStatement(n.elseStatement)) {
+            visit(n.elseStatement, nesting);
+          } else {
             add(1);
             visit(n.elseStatement, nesting + 1);
           }
@@ -239,7 +287,9 @@ for (const path of walk(root)) {
       ts.forEachChild(n, (c) => visit(c, nesting + 1));
       return;
     }
-    if ((ts.isBreakStatement(n) || ts.isContinueStatement(n)) && n.label) add(1);
+    if ((ts.isBreakStatement(n) || ts.isContinueStatement(n)) && n.label) {
+      add(1);
+    }
     ts.forEachChild(n, (c) => visit(c, nesting));
   };
   visit(sf, 0);
@@ -309,7 +359,11 @@ const summary = {
 };
 const top = (arr, k, n = 12) => [...arr].sort((a, b) => b[k] - a[k]).slice(0, n);
 const short = {};
-for (const f of files) for (const s of f.shortNames) short[s] = (short[s] || 0) + 1;
+for (const f of files) {
+  for (const s of f.shortNames) {
+    short[s] = (short[s] || 0) + 1;
+  }
+}
 const report = {
   summary,
   worstCC: top(fns, "cc").map(

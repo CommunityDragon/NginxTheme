@@ -58,7 +58,9 @@ export async function buildBoot(
     ],
   });
   const cycle = findCycle(result.metafile.inputs);
-  if (cycle) throw new Error(`boot modules import each other in a circle: ${cycle.join(" -> ")}`);
+  if (cycle) {
+    throw new Error(`boot modules import each other in a circle: ${cycle.join(" -> ")}`);
+  }
   // terser squeezes a few dozen more bytes out of esbuild's output; the boot script is on every
   // page
   const code = (
@@ -82,19 +84,29 @@ function findCycle(inputs: Metafile["inputs"]): string[] | undefined {
   const done = new Set<string>();
   const path: string[] = [];
   const visit = (file: string): string[] | undefined => {
-    if (path.includes(file)) return [...path.slice(path.indexOf(file)), file];
-    if (done.has(file)) return;
+    if (path.includes(file)) {
+      return [...path.slice(path.indexOf(file)), file];
+    }
+    if (done.has(file)) {
+      return;
+    }
     path.push(file);
     for (const { path: next, kind } of inputs[file]?.imports ?? []) {
-      if (kind !== "import-statement") continue;
+      if (kind !== "import-statement") {
+        continue;
+      }
       const cycle = visit(next);
-      if (cycle) return cycle;
+      if (cycle) {
+        return cycle;
+      }
     }
     path.pop();
     done.add(file);
   };
   for (const file of Object.keys(inputs)) {
     const cycle = visit(file);
-    if (cycle) return cycle;
+    if (cycle) {
+      return cycle;
+    }
   }
 }

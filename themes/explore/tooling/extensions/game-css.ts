@@ -28,12 +28,18 @@ function listItems(selector: string, from: number, to: number) {
   for (let i = from; i < to; i++) {
     const char = selector[i];
     if (quote) {
-      if (char === "\\") i++;
-      else if (char === quote) quote = "";
-    } else if (char === '"' || char === "'") quote = char;
-    else if (char === "(" || char === "[") depth++;
-    else if (char === ")" || char === "]") depth--;
-    else if (char === "," && !depth) {
+      if (char === "\\") {
+        i++;
+      } else if (char === quote) {
+        quote = "";
+      }
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === "(" || char === "[") {
+      depth++;
+    } else if (char === ")" || char === "]") {
+      depth--;
+    } else if (char === "," && !depth) {
       out.push([start, i]);
       start = i + 1;
     }
@@ -45,16 +51,22 @@ function listItems(selector: string, from: number, to: number) {
 function enclosingGroup(selector: string, position: number): [number, number] {
   let depth = 0;
   let start = 0;
-  for (let i = position - 1; i >= 0; i--)
-    if (selector[i] === ")") depth++;
-    else if (selector[i] === "(" && !depth--) {
+  for (let i = position - 1; i >= 0; i--) {
+    if (selector[i] === ")") {
+      depth++;
+    } else if (selector[i] === "(" && !depth--) {
       start = i + 1;
       break;
     }
+  }
   depth = 0;
-  for (let i = position; i < selector.length; i++)
-    if (selector[i] === "(") depth++;
-    else if (selector[i] === ")" && !depth--) return [start, i];
+  for (let i = position; i < selector.length; i++) {
+    if (selector[i] === "(") {
+      depth++;
+    } else if (selector[i] === ")" && !depth--) {
+      return [start, i];
+    }
+  }
   return [start, selector.length];
 }
 /** `selector` with each of its set tokens (__game__, __other__ …) replaced by the game's id */
@@ -76,11 +88,16 @@ function spread(source: string, games: BuildGame[]): string | null {
     const tokenGames = games.filter(SELECTOR_TOKENS[match[1]]);
     let replacement = tokenGames.map((game) => withGameId(item, game)).join(",");
     if (!tokenGames.length) {
-      if (itemRanges.length === 1) return null;
+      if (itemRanges.length === 1) {
+        return null;
+      }
       // and the comma next to it
       replacement = "";
-      if (end < groupEnd) selector = selector.slice(0, start) + selector.slice(end + 1);
-      else selector = selector.slice(0, start - 1) + selector.slice(end);
+      if (end < groupEnd) {
+        selector = selector.slice(0, start) + selector.slice(end + 1);
+      } else {
+        selector = selector.slice(0, start - 1) + selector.slice(end);
+      }
       continue;
     }
     selector = selector.slice(0, start) + replacement + selector.slice(end);
@@ -93,23 +110,30 @@ function spread(source: string, games: BuildGame[]): string | null {
  *  one rule per game that has the value; "" when no game is left */
 function rule(selector: string, body: string, games: BuildGame[]) {
   const tokens = [...`${selector}{${body}}`.matchAll(TOKEN)].map((match) => match[1]);
-  for (const token of tokens)
-    if (!(token in SELECTOR_TOKENS) && !(token in VALUE_TOKENS))
+  for (const token of tokens) {
+    if (!(token in SELECTOR_TOKENS) && !(token in VALUE_TOKENS)) {
       throw new Error(`CSS: unknown __${token}__`);
+    }
+  }
   const valueTokens = tokens.filter((token) => token in VALUE_TOKENS);
   if (!valueTokens.length) {
     const spreadSelector = spread(selector, games);
     return spreadSelector === null ? "" : `${spreadSelector}{${body}}`;
   }
   // a value: one rule per game
-  if (listItems(selector, 0, selector.length).length > 1)
+  if (listItems(selector, 0, selector.length).length > 1) {
     throw new Error(`CSS: a rule with a value token has one selector: ${selector}`);
+  }
   const setToken = tokens.find((token) => token in SELECTOR_TOKENS);
   const tokenGames = games.filter(setToken ? SELECTOR_TOKENS[setToken] : SELECTOR_TOKENS.main);
   const ruleFor = (game: BuildGame, height?: number) => {
     const filledBody = body.replace(TOKEN, (match, token: string) => {
-      if (token === "landh" && height) return `${height}px`;
-      if (token in VALUE_TOKENS) return VALUE_TOKENS[token](game) as string;
+      if (token === "landh" && height) {
+        return `${height}px`;
+      }
+      if (token in VALUE_TOKENS) {
+        return VALUE_TOKENS[token](game) as string;
+      }
       return match;
     });
     return `${withGameId(selector, game)}{${filledBody}}`;
@@ -129,11 +153,12 @@ function rule(selector: string, body: string, games: BuildGame[]) {
         ),
       ),
     ].sort((a, b) => b - a);
-    for (const w of widths)
+    for (const w of widths) {
       out += `@media (max-width:${w}px){${withValues
         .filter((game) => game.landHeight[w])
         .map((game) => ruleFor(game, game.landHeight[w]))
         .join("")}}`;
+    }
   }
   return out;
 }
@@ -147,11 +172,15 @@ function rule(selector: string, body: string, games: BuildGame[]) {
  *  names none) that has the value; __landh__ adds the max-width steps as @media rules right after
  *  them. */
 export function gameCss(css: string, games: BuildGame[]): string | null {
-  if (!/__[a-z]+__/.test(css)) return null;
+  if (!/__[a-z]+__/.test(css)) {
+    return null;
+  }
   return css
     .replace(/\/\*(?!!)[\s\S]*?\*\//g, "")
     .replace(/([^{}]*)\{([^{}]*)\}/g, (match, before: string, body: string) => {
-      if (!/__[a-z]+__/.test(match)) return match;
+      if (!/__[a-z]+__/.test(match)) {
+        return match;
+      }
       // the selector: after an at-statement (@import …;) or a kept comment
       const commentEnd = before.lastIndexOf("*/");
       const cut = Math.max(before.lastIndexOf(";") + 1, commentEnd < 0 ? 0 : commentEnd + 2);

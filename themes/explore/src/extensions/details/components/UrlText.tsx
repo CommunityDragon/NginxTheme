@@ -16,4 +16,6 @@ export const UrlText: FunctionComponent<UrlTextProps> = ({ url, keepHost = false
   </span>
 );
 
-if (import.meta.env.MODE === "development") UrlText.displayName = "UrlText";
+if (import.meta.env.MODE === "development") {
+  UrlText.displayName = "UrlText";
+}

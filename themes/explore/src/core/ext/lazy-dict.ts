@@ -10,16 +10,19 @@ let loading: Promise<unknown> | undefined;
 
 /** fetches and merges the lazy dictionary, once; undefined on an English page */
 export const loadLazyDictionary = (CD: CDGlobal) => {
-  if (CD.lazyDictionaryUrl && CD.dictionary && !loading)
+  if (CD.lazyDictionaryUrl && CD.dictionary && !loading) {
     loading = import(/* @vite-ignore */ CD.lazyDictionaryUrl)
       .then((chunk: { default: Record<string, string> }) => {
         Object.assign(CD.dictionary as object, chunk.default);
         for (const id of ["ppop", "lpop"]) {
           const element = doc.getElementById(id);
-          if (element) CD.translateTree?.(element);
+          if (element) {
+            CD.translateTree?.(element);
+          }
         }
       })
       .catch(() => {})
       .finally(() => doc.documentElement.classList.remove("is-dictionary-loading"));
+  }
   return loading;
 };

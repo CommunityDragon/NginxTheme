@@ -19,7 +19,9 @@ import type { Term, U32Array } from "./types.ts";
 export function endsWithAll(names: string, endings: string[], start: number, end: number): boolean {
   for (let k = 0; k < endings.length; k++) {
     const ending = endings[k];
-    if (end - ending.length < start || !names.startsWith(ending, end - ending.length)) return false;
+    if (end - ending.length < start || !names.startsWith(ending, end - ending.length)) {
+      return false;
+    }
   }
   return true;
 }
@@ -28,7 +30,9 @@ export function endsWithAll(names: string, endings: string[], start: number, end
  *  them all (all ones when `columns` is empty). */
 export function andColumns(signature: U32Array, groupBase: number, columns: number[]): number {
   let mask = -1;
-  for (let k = 0; k < columns.length && mask; k++) mask &= signature[groupBase + columns[k]];
+  for (let k = 0; k < columns.length && mask; k++) {
+    mask &= signature[groupBase + columns[k]];
+  }
   return mask;
 }
 
@@ -214,8 +218,12 @@ export function sortByBound(
   const tempBounds = new Uint32Array(count);
 
   const counts = new Uint32Array(2049);
-  for (let i = 0; i < count; i++) counts[(bounds[i] & 2047) + 1]++;
-  for (let i = 1; i < 2049; i++) counts[i] += counts[i - 1];
+  for (let i = 0; i < count; i++) {
+    counts[(bounds[i] & 2047) + 1]++;
+  }
+  for (let i = 1; i < 2049; i++) {
+    counts[i] += counts[i - 1];
+  }
   for (let i = 0; i < count; i++) {
     const key = bounds[i] & 2047;
     const slot = counts[key];
@@ -225,8 +233,12 @@ export function sortByBound(
   }
 
   counts.fill(0);
-  for (let i = 0; i < count; i++) counts[(tempBounds[i] >>> 11) + 1]++;
-  for (let i = 1; i < 2049; i++) counts[i] += counts[i - 1];
+  for (let i = 0; i < count; i++) {
+    counts[(tempBounds[i] >>> 11) + 1]++;
+  }
+  for (let i = 1; i < 2049; i++) {
+    counts[i] += counts[i - 1];
+  }
   for (let i = 0; i < count; i++) {
     const key = tempBounds[i] >>> 11;
     const slot = counts[key];

@@ -5,7 +5,9 @@ import { ORIGIN, SITE_NAME } from "./seo-tables";
  *  `gameName`: the game's English name, for the first one */
 export function breadcrumbs(head: HTMLHeadElement, segments: string[], gameName: string) {
   const raw = location.pathname.split("/").filter(Boolean);
-  if (!raw.length) return;
+  if (!raw.length) {
+    return;
+  }
 
   const items = [{ name: SITE_NAME, item: `${ORIGIN}/` }];
   let path = "/";

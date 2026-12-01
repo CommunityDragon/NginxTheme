@@ -22,4 +22,6 @@ export const CopyButton: FunctionComponent<CopyButtonProps> = ({ url }) => (
   </button>
 );
 
-if (import.meta.env.MODE === "development") CopyButton.displayName = "CopyButton";
+if (import.meta.env.MODE === "development") {
+  CopyButton.displayName = "CopyButton";
+}

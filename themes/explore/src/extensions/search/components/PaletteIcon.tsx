@@ -24,4 +24,6 @@ export const PaletteIcon: FunctionComponent<PaletteIconProps> = ({ name }) => (
   </svg>
 );
 
-if (import.meta.env.MODE === "development") PaletteIcon.displayName = "PaletteIcon";
+if (import.meta.env.MODE === "development") {
+  PaletteIcon.displayName = "PaletteIcon";
+}

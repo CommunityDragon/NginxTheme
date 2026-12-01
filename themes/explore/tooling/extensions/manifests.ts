@@ -35,20 +35,23 @@ async function evaluate(where: string, file: string): Promise<unknown> {
     loader: "ts",
     format: "esm",
   });
-  if (/^\s*import\s/m.test(code))
+  if (/^\s*import\s/m.test(code)) {
     throw new Error(`${where}: a manifest is data; only \`import type\` is allowed`);
+  }
   return (await import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`))
     .default;
 }
 
 /** a game as an extension: data only, no code, on by default */
 function gameManifest(id: string, game: Game): Manifest {
-  if (!game || typeof game !== "object")
+  if (!game || typeof game !== "object") {
     throw new Error(`shared/games/${id}/game.ts: no default export`);
+  }
   const englishFile = join(GAMES, id, "i18n/en.json");
   const name = existsSync(englishFile) && JSON.parse(readFileSync(englishFile, "utf8")).games?.[id];
-  if (typeof name !== "string" || !name)
+  if (typeof name !== "string" || !name) {
     throw new Error(`shared/games/${id}/i18n/en.json: no games.${id}`);
+  }
   // Settings describes a game itself (src/core/ext/registry.ts)
   return { name, description: "", activate: [], contributes: { game } };
 }
@@ -65,19 +68,25 @@ export async function readManifests(src: string): Promise<Manifests> {
     const isGame = games.includes(id);
     const where = isGame ? `shared/games/${id}/game.ts` : `src/extensions/${id}/manifest.ts`;
     // a leading digit too: the folder of a game is its root segment (/2xko/)
-    if (!/^[a-z0-9][a-z0-9-]*$/.test(id))
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) {
       throw new Error(`${where}: the folder name is the id: a-z, 0-9 and -`);
+    }
     // the id is the extension's everywhere (its switch, its namespace, html.is-extension-off-<id>)
-    if (isGame && existsSync(join(dir, id)))
+    if (isGame && existsSync(join(dir, id))) {
       throw new Error(`${where}: src/extensions/${id}/ has the same id`);
+    }
     const data = await evaluate(where, manifestFile(src, id));
     const manifest = isGame ? gameManifest(id, data as Game) : (data as Manifest);
-    if (!isGame && manifest.contributes?.game)
+    if (!isGame && manifest.contributes?.game) {
       throw new Error(`${where}: a game is a folder of shared/games/, not an extension`);
+    }
     check(where, manifest);
-    if (!isGame && !extensionIndex(dir, id)) throw new Error(`${where}: no index.ts(x) next to it`);
-    if (!isGame && manifest.loadFail !== english[id]?.loadFail)
+    if (!isGame && !extensionIndex(dir, id)) {
+      throw new Error(`${where}: no index.ts(x) next to it`);
+    }
+    if (!isGame && manifest.loadFail !== english[id]?.loadFail) {
       throw new Error(`${where}: loadFail must be en.json's ${id}.loadFail`);
+    }
     out.set(id, manifest);
   }
   checkList(readFileSync(join(dir, "index.ts"), "utf8"), extensionIds);
@@ -97,14 +106,18 @@ function checkList(index: string, extensionIds: string[]) {
   const where = "src/extensions/index.ts";
   const folderOf = new Map([...index.matchAll(MANIFEST_IMPORT)].map(([, name, id]) => [name, id]));
   const listed = [...index.matchAll(LISTED)].map(([, id, name]) => {
-    if (folderOf.get(name) !== id)
+    if (folderOf.get(name) !== id) {
       throw new Error(`${where}: ${id}'s manifest is not ./${id}/manifest`);
+    }
     return id;
   });
   const missing = extensionIds.filter((id) => !listed.includes(id));
-  if (missing.length) throw new Error(`${where}: not listed: ${missing.join(", ")}`);
-  if (listed.join() !== [...listed].sort().join())
+  if (missing.length) {
+    throw new Error(`${where}: not listed: ${missing.join(", ")}`);
+  }
+  if (listed.join() !== [...listed].sort().join()) {
     throw new Error(`${where}: list them in id order`);
+  }
 }
 
 const toSource = JSON.stringify;
@@ -116,11 +129,20 @@ export function bootDefine(manifests: Manifests) {
   const classOwners: Record<string, string> = {};
   const viewOwners: Record<string, string> = {};
   for (const [id, manifest] of manifests) {
-    if (manifest.default === false) offByDefault.push(id);
-    if (manifest.required) required.push(id);
-    for (const className of manifest.contributes?.reserve || []) classOwners[className] = id;
-    for (const condition of manifest.activate)
-      if (typeof condition.view === "string" && condition.view) viewOwners[condition.view] = id;
+    if (manifest.default === false) {
+      offByDefault.push(id);
+    }
+    if (manifest.required) {
+      required.push(id);
+    }
+    for (const className of manifest.contributes?.reserve || []) {
+      classOwners[className] = id;
+    }
+    for (const condition of manifest.activate) {
+      if (typeof condition.view === "string" && condition.view) {
+        viewOwners[condition.view] = id;
+      }
+    }
   }
   return toSource({ offByDefault, required, classOwners, viewOwners });
 }

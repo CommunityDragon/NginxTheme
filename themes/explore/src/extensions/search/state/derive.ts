@@ -204,17 +204,31 @@ export interface Facts {
 /** what fills the result area, first match wins */
 export function bodyOf(facts: Facts): Body {
   const { results } = facts;
-  if (facts.errorKey) return "error";
-  if (facts.rowCount) return "list";
+  if (facts.errorKey) {
+    return "error";
+  }
+  if (facts.rowCount) {
+    return "list";
+  }
   // this folder's part of the list is still on its way: results wait for it, not a fallback
-  if (facts.now && results?.wait) return "wait";
+  if (facts.now && results?.wait) {
+    return "wait";
+  }
   // (also while the list downloads, once the folder searched is complete in it)
-  if (facts.none && !facts.nextShorterForm && (facts.ready || facts.downloading)) return "none";
+  if (facts.none && !facts.nextShorterForm && (facts.ready || facts.downloading)) {
+    return "none";
+  }
   // with a query in a folder, what matters is when that folder's results come
-  if (facts.downloading) return "dl";
+  if (facts.downloading) {
+    return "dl";
+  }
   // reading the saved list (or not started yet): nothing to say unless it takes a while
-  if (facts.empty && facts.ready) return "hint";
-  if (!facts.empty && facts.loading && facts.slow) return "prep";
+  if (facts.empty && facts.ready) {
+    return "hint";
+  }
+  if (!facts.empty && facts.loading && facts.slow) {
+    return "prep";
+  }
   return null;
 }
 

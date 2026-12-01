@@ -26,8 +26,12 @@ export function connect(patch: string, peek = false) {
       type: "module",
     });
     worker.onmessage = (e: MessageEvent<FromWorker>) => {
-      if (e.data.type === "status") lastStatus = e.data.status;
-      for (const listener of listeners) listener(e.data);
+      if (e.data.type === "status") {
+        lastStatus = e.data.status;
+      }
+      for (const listener of listeners) {
+        listener(e.data);
+      }
     };
   }
   send({ type: "open", patch, base: location.origin, peek });
@@ -38,5 +42,7 @@ export function connect(patch: string, peek = false) {
  *  mountSearch. */
 export function warmSearch(route: { patch?: string; home?: string }): void {
   const patch = route.patch || route.home || "";
-  if (patch) connect(patch, true);
+  if (patch) {
+    connect(patch, true);
+  }
 }

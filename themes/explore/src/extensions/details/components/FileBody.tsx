@@ -69,4 +69,6 @@ function breakableName(name: string) {
   });
 }
 
-if (import.meta.env.MODE === "development") FileBody.displayName = "FileBody";
+if (import.meta.env.MODE === "development") {
+  FileBody.displayName = "FileBody";
+}

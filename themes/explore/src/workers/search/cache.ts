@@ -60,12 +60,16 @@ export async function idbGet(
 ): Promise<{ version: string; meta: Saved["meta"]; buffer: ArrayBuffer } | null> {
   try {
     const transaction = await openTransaction("readonly");
-    if (!transaction) return null;
+    if (!transaction) {
+      return null;
+    }
     const [metaRow, record] = (await Promise.all([
       requestResult(transaction.objectStore("meta").get(patch)),
       requestResult(transaction.objectStore("idx").get(patch)),
     ])) as [Meta, StoredIndex];
-    if (!metaRow || !record || record.V !== V) return null;
+    if (!metaRow || !record || record.V !== V) {
+      return null;
+    }
     const buffer = record.blob ? await record.blob.arrayBuffer() : record.buf;
     return buffer ? { version: metaRow.v, meta: record.meta, buffer } : null;
   } catch {
@@ -77,11 +81,16 @@ export async function idbGet(
 export async function idbPut(patch: string, version: string, saved: Saved): Promise<boolean> {
   const storeIndex = async (asBlob: boolean) => {
     const record: StoredIndex = { V, meta: saved.meta };
-    if (asBlob) record.blob = new Blob(saved.parts as BlobPart[]);
-    else record.buf = await new Blob(saved.parts as BlobPart[]).arrayBuffer();
+    if (asBlob) {
+      record.blob = new Blob(saved.parts as BlobPart[]);
+    } else {
+      record.buf = await new Blob(saved.parts as BlobPart[]).arrayBuffer();
+    }
     // no awaits between here and the puts: the transaction would close
     const transaction = await openTransaction("readwrite");
-    if (!transaction) return false;
+    if (!transaction) {
+      return false;
+    }
     transaction.objectStore("idx").put(record, patch);
     transaction.objectStore("meta").put({ v: version, at: Date.now() } satisfies Meta, patch);
     await new Promise<void>((resolve, reject) => {
@@ -112,7 +121,9 @@ export async function idbPut(patch: string, version: string, saved: Saved): Prom
 /** Keep the `keep` most recently used patches other than `patch`. */
 async function evict(patch: string, keep: number) {
   const transaction = await openTransaction("readwrite");
-  if (!transaction) return;
+  if (!transaction) {
+    return;
+  }
   const metaStore = transaction.objectStore("meta");
   const keys = (await requestResult(metaStore.getAllKeys())) as string[];
   const rows = (await requestResult(metaStore.getAll())) as Meta[];

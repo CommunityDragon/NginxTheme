@@ -21,7 +21,9 @@ async function fetchJson<T>(url: string): Promise<T> {
   } catch {
     throw new HttpError(url, 0);
   }
-  if (!response.ok) throw new HttpError(url, response.status);
+  if (!response.ok) {
+    throw new HttpError(url, response.status);
+  }
   try {
     return (await response.json()) as T;
   } catch {
@@ -73,10 +75,11 @@ export const langAttributeOf = (locale: string) => {
 export async function getLocalized<T>(url: string): Promise<[T, string]> {
   const locale = riotLocale();
   const localizedUrl = url.replace("/global/default/", `/global/${locale}/`);
-  if (locale && localizedUrl !== url)
+  if (locale && localizedUrl !== url) {
     try {
       return [await fetchJson<T>(localizedUrl), locale];
     } catch {}
+  }
   return [await fetchJson<T>(url), /\/global\/([a-z]{2}_[a-z]{2})\//.exec(url)?.[1] || "default"];
 }
 

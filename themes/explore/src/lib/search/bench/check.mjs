@@ -5,10 +5,14 @@ import { Index } from "../search-index.ts";
 
 const raw = fs.readFileSync(process.argv[2]);
 let lines = raw.toString("latin1").split("\n").filter(Boolean);
-if (process.argv[3]) lines = lines.slice(0, +process.argv[3]);
+if (process.argv[3]) {
+  lines = lines.slice(0, +process.argv[3]);
+}
 const buf = Buffer.from(`${lines.join("\n")}\n`, "latin1");
 const idx = new Index();
-for (let i = 0; i < buf.length; i += 65536) idx.push(buf.subarray(i, i + 65536));
+for (let i = 0; i < buf.length; i += 65536) {
+  idx.push(buf.subarray(i, i + 65536));
+}
 idx.finish();
 console.log("files", idx.fileCount, "dirs", idx.dirCount, "sorted", idx.sorted);
 
@@ -25,7 +29,9 @@ function brute(q, prefix) {
   const ws = q.toLowerCase().split(/\s+/).filter(Boolean);
   let c = 0;
   for (const p of lines) {
-    if (!p.startsWith(prefix)) continue;
+    if (!p.startsWith(prefix)) {
+      continue;
+    }
     const r = p.slice(prefix.length);
     if (
       ws.every((w) =>
@@ -37,8 +43,9 @@ function brute(q, prefix) {
               .every((x) => r.includes(x))
           : r.includes(w),
       )
-    )
+    ) {
       c++;
+    }
   }
   return c;
 }
@@ -46,7 +53,9 @@ const run = (q, sd) => {
   const g = idx.search(q, sd);
   for (;;) {
     const r = g.next();
-    if (r.done) return r.value;
+    if (r.done) {
+      return r.value;
+    }
   }
 };
 let bad = 0;
@@ -146,7 +155,9 @@ console.log(
     let r;
     for (;;) {
       r = g.next();
-      if (r.done) break;
+      if (r.done) {
+        break;
+      }
     }
     if (a !== JSON.stringify(r.value.items)) {
       bad++;

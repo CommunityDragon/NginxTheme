@@ -9,7 +9,9 @@ export const highlight = (
   map: (piece: string) => ComponentChildren = (piece) => piece || null,
 ): ComponentChildren => {
   const start = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1;
-  if (start < 0) return map(text);
+  if (start < 0) {
+    return map(text);
+  }
   const end = start + query.length;
   return [
     map(text.slice(0, start)),

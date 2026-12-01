@@ -28,19 +28,27 @@ export function pushBytes(index: Index, chunk: Uint8Array): void {
 
   for (;;) {
     const newline = bytes.indexOf(10, lineStart);
-    if (newline < 0) break;
+    if (newline < 0) {
+      break;
+    }
     addLine(index, bytes, lineStart, newline);
     lineStart = newline + 1;
   }
 
-  if (lineStart < bytes.length) index.carry = bytes.slice(lineStart);
+  if (lineStart < bytes.length) {
+    index.carry = bytes.slice(lineStart);
+  }
 }
 
 /** Add the last line, flush the open piece and block, and trim every array to its size. */
 export function finishBuild(index: Index): void {
-  if (index.carry) addLine(index, index.carry, 0, index.carry.length);
+  if (index.carry) {
+    addLine(index, index.carry, 0, index.carry.length);
+  }
   index.carry = null;
-  if (index.pieceLength) flushPiece(index);
+  if (index.pieceLength) {
+    flushPiece(index);
+  }
   flushStart(index);
 
   index.nameOffsets = index.nameOffsets.slice(0, index.fileCount + 1);
@@ -80,28 +88,41 @@ function addLine(index: Index, bytes: Uint8Array, start: number, lineEnd: number
   const endsWithReturn = lineEnd > start && bytes[lineEnd - 1] === 13;
   const end = endsWithReturn ? lineEnd - 1 : lineEnd;
   let slash = end - 1;
-  while (slash >= start && bytes[slash] !== 47) slash--;
+  while (slash >= start && bytes[slash] !== 47) {
+    slash--;
+  }
   const nameStart = slash + 1;
-  if (nameStart === end) return; // empty name / directory entry
+  if (nameStart === end) {
+    return; // empty name / directory entry
+  }
 
   let dir = index.currentDir;
   if (
     nameStart - start !== index.dirOffsets[dir + 1] - 1 - index.dirOffsets[dir] ||
     !sameDir(index, dir, bytes, start, nameStart)
-  )
+  ) {
     dir = index.currentDir = addDir(index, bytes, start, nameStart);
+  }
 
   const file = index.fileCount;
   // subtree contiguity (== input sorted by path): every ancestor's last file must be file - 1
   for (let ancestor = dir; ; ancestor = index.dirParent[ancestor]) {
     const subtreeEnd = index.dirEnd[ancestor];
-    if (subtreeEnd !== file && subtreeEnd !== 0) index.sorted = false;
-    if (subtreeEnd === 0) index.dirFirst[ancestor] = file;
+    if (subtreeEnd !== file && subtreeEnd !== 0) {
+      index.sorted = false;
+    }
+    if (subtreeEnd === 0) {
+      index.dirFirst[ancestor] = file;
+    }
     index.dirEnd[ancestor] = file + 1;
-    if (ancestor === 0) break;
+    if (ancestor === 0) {
+      break;
+    }
   }
 
-  if (!index.dirOwnEnd[dir]) index.dirOwnFirst[dir] = file;
+  if (!index.dirOwnEnd[dir]) {
+    index.dirOwnFirst[dir] = file;
+  }
   index.dirOwnEnd[dir] = file + 1;
 
   const nameLength = end - nameStart;
@@ -112,8 +133,9 @@ function addLine(index: Index, bytes: Uint8Array, start: number, lineEnd: number
 
   const block = file >> index.params.bs;
   const groupWords = index.signatureBits;
-  if (index.signatures.length < ((block >> 5) + 1) * groupWords)
+  if (index.signatures.length < ((block >> 5) + 1) * groupWords) {
     index.signatures = grow32(index.signatures, ((block >> 5) + 1) * groupWords);
+  }
   if (index.blockMin.length <= block) {
     const grown = new Uint16Array(index.blockMin.length * 2);
     grown.set(index.blockMin);
@@ -125,8 +147,9 @@ function addLine(index: Index, bytes: Uint8Array, start: number, lineEnd: number
 
   // packed as depth (5 bits) * 256 + name length (8 bits): smaller ranks first (see blockMin)
   const depthAndLength = Math.min(index.dirDepth[dir], 31) * 256 + Math.min(nameLength, 255);
-  if (!(file & (index.blockSize - 1)) || depthAndLength < index.blockMin[block])
+  if (!(file & (index.blockSize - 1)) || depthAndLength < index.blockMin[block]) {
     index.blockMin[block] = depthAndLength;
+  }
 
   const signature = index.signatures;
   const groupBase = (block >> 5) * groupWords;
@@ -171,12 +194,13 @@ function addLine(index: Index, bytes: Uint8Array, start: number, lineEnd: number
     }
 
     // trigram (class, class, class) as 18 bits, Fibonacci-hashed to its top `tri` bits
-    if (trigramBits && charIndex > 1)
+    if (trigramBits && charIndex > 1) {
       signature[
         groupBase +
           BIGRAM_BITS +
           (Math.imul((classBeforePrev << 12) | bigram, 0x9e3779b1) >>> trigramShift)
       ] |= blockBit;
+    }
     classBeforePrev = prevClass;
     prevClass = charClass;
   }
@@ -201,8 +225,12 @@ function addLine(index: Index, bytes: Uint8Array, start: number, lineEnd: number
   index.pendingDepthLengths[index.pendingCount] = depthAndLength;
   index.pendingCount++;
   index.fileCount = file + 1;
-  if (!(index.fileCount & (index.blockSize - 1))) flushStart(index);
-  if ((index.fileCount & (index.filesPerPiece - 1)) === 0) flushPiece(index);
+  if (!(index.fileCount & (index.blockSize - 1))) {
+    flushStart(index);
+  }
+  if ((index.fileCount & (index.filesPerPiece - 1)) === 0) {
+    flushPiece(index);
+  }
 }
 
 /** Write the pending start-table bits of the current block: names at its smallest depth in
@@ -210,15 +238,20 @@ function addLine(index: Index, bytes: Uint8Array, start: number, lineEnd: number
  *  queries on the partial index miss nothing. */
 export function flushStart(index: Index, final = true): void {
   const pendingCount = index.pendingCount;
-  if (!pendingCount) return;
+  if (!pendingCount) {
+    return;
+  }
 
   const block = (index.fileCount - 1) >> index.params.bs;
   const startTable = (block >> 5) * index.signatureBits + index.startTableOffset;
   const blockBit = 1 << (block & 31);
   const signature = index.signatures;
 
-  if (index.startBitsProvisional)
-    for (let i = 0; i < START_BITS; i++) signature[startTable + i] &= ~blockBit;
+  if (index.startBitsProvisional) {
+    for (let i = 0; i < START_BITS; i++) {
+      signature[startTable + i] &= ~blockBit;
+    }
+  }
   index.startBitsProvisional = !final;
 
   const minDepth = index.blockMin[block] >> 8;
@@ -226,16 +259,24 @@ export function flushStart(index: Index, final = true): void {
   for (let j = 0; j < pendingCount; j++) {
     const depthAndLength = index.pendingDepthLengths[j];
     const deep = depthAndLength >> 8 > minDepth;
-    if (deep && depthAndLength < deeperMin) deeperMin = depthAndLength;
+    if (deep && depthAndLength < deeperMin) {
+      deeperMin = depthAndLength;
+    }
     for (let k = 0; k < index.pendingPrefixCounts[j]; k++) {
       const startBit = index.pendingStartSlots[j * 4 + k];
-      if (!final || !deep) signature[startTable + startBit] |= blockBit;
-      if (!final || deep) signature[startTable + START_HALF + startBit] |= blockBit;
+      if (!final || !deep) {
+        signature[startTable + startBit] |= blockBit;
+      }
+      if (!final || deep) {
+        signature[startTable + START_HALF + startBit] |= blockBit;
+      }
     }
   }
 
   index.blockDeepMin[block] = deeperMin;
-  if (final) index.pendingCount = 0;
+  if (final) {
+    index.pendingCount = 0;
+  }
 }
 
 /** Close the current piece of names: decode it once, keep the string. */

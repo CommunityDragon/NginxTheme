@@ -47,8 +47,9 @@ export function sheetMarkup(nav: HTMLElement): SheetMarkup {
   searchButton.innerHTML = `${icon("search")}<span></span>`;
 
   const games = cloneChildren("gpop");
-  for (const link of games)
+  for (const link of games) {
     link.classList.toggle("on", CD?.pageType !== "home" && link.dataset.g === CD?.game);
+  }
   const pinsSection = doc.createElement("section");
   pinsSection.className = "phone-menu__pins-section";
   const communityLinks = cloneChildren("lpop");
@@ -81,7 +82,9 @@ export function sheetMarkup(nav: HTMLElement): SheetMarkup {
 
   sheet.append(box);
   (nav.closest("#no") || nav).after(sheet);
-  for (const element of sheet.querySelectorAll("[id]")) element.removeAttribute("id");
+  for (const element of sheet.querySelectorAll("[id]")) {
+    element.removeAttribute("id");
+  }
   CD?.translateTree?.(sheet);
   return { sheet: sheet, search: searchButton, pins: pinsSection };
 }

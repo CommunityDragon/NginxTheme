@@ -48,4 +48,6 @@ export const LinkBlock: FunctionComponent<LinkBlockProps> = ({ url, patch, versi
   );
 };
 
-if (import.meta.env.MODE === "development") LinkBlock.displayName = "LinkBlock";
+if (import.meta.env.MODE === "development") {
+  LinkBlock.displayName = "LinkBlock";
+}

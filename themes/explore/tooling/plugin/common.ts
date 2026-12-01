@@ -37,7 +37,9 @@ export type Watch = { addWatchFile(file: string): void };
 export const watchManifests = (ctx: Watch, state: State) => {
   ctx.addWatchFile(extensionsDir(SOURCE_DIR));
   ctx.addWatchFile(GAMES);
-  for (const id of state.manifests.keys()) ctx.addWatchFile(manifestFile(SOURCE_DIR, id));
+  for (const id of state.manifests.keys()) {
+    ctx.addWatchFile(manifestFile(SOURCE_DIR, id));
+  }
 };
 /** a game's folder (its images) and strings */
 export const watchGames = (ctx: Watch, state: State) => {
@@ -45,8 +47,11 @@ export const watchGames = (ctx: Watch, state: State) => {
   for (const game of state.games) {
     ctx.addWatchFile(game.dir);
     const i18nDir = join(game.dir, "i18n");
-    if (existsSync(i18nDir))
-      for (const name of readdirSync(i18nDir)) ctx.addWatchFile(join(i18nDir, name));
+    if (existsSync(i18nDir)) {
+      for (const name of readdirSync(i18nDir)) {
+        ctx.addWatchFile(join(i18nDir, name));
+      }
+    }
   }
 };
 

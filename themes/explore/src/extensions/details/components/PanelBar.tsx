@@ -52,4 +52,6 @@ export const PanelBar: FunctionComponent<PanelBarProps> = ({ title, pinPath, pin
   </>
 );
 
-if (import.meta.env.MODE === "development") PanelBar.displayName = "PanelBar";
+if (import.meta.env.MODE === "development") {
+  PanelBar.displayName = "PanelBar";
+}

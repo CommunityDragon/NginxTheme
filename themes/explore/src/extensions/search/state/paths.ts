@@ -8,7 +8,9 @@ export const urlOf = (patch: string, path: string) =>
 /** the folder searched from, relative to the patch and ending in "/" ("" at its root) */
 export const normalizePrefix = (patch: string, prefix: string) => {
   let folder = prefix.replace(/^\/+/, "");
-  if (folder === patch || folder.startsWith(`${patch}/`)) folder = folder.slice(patch.length + 1);
+  if (folder === patch || folder.startsWith(`${patch}/`)) {
+    folder = folder.slice(patch.length + 1);
+  }
   return folder && !folder.endsWith("/") ? `${folder}/` : folder;
 };
 
@@ -28,8 +30,9 @@ export const stemsOf = (name: string) => {
   const stems: string[] = [];
   let stem = name.trim().toLowerCase();
   const add = (candidate: string) => {
-    if (candidate.length >= 3 && candidate !== stem && !stems.includes(candidate))
+    if (candidate.length >= 3 && candidate !== stem && !stems.includes(candidate)) {
       stems.push(candidate);
+    }
   };
   const dotAt = stem.lastIndexOf(".");
   if (dotAt > 0) {
@@ -40,7 +43,9 @@ export const stemsOf = (name: string) => {
     add(stem.slice(0, i));
     stem = stem.slice(0, i);
   }
-  for (let k = 1; k <= 2; k++) add(stem.slice(0, -k));
+  for (let k = 1; k <= 2; k++) {
+    add(stem.slice(0, -k));
+  }
   return stems;
 };
 

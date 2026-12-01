@@ -8,7 +8,9 @@ import { bytesOf, type Row, sizeText, timestamp } from "../../../lib/rows";
 function when(CD: CDGlobal, key: string, date: string) {
   let text = CD.formatDate(date);
   const ago = Date.now() - timestamp(date);
-  if (ago >= 0 && ago < 864e5) text = text.charAt(0).toLowerCase() + text.slice(1);
+  if (ago >= 0 && ago < 864e5) {
+    text = text.charAt(0).toLowerCase() + text.slice(1);
+  }
   return t(key, { t: text }).replace(/\.\.$/, ".");
 }
 
@@ -20,8 +22,11 @@ export function folderSummary(CD: CDGlobal, rows: Row[]) {
   let newestTime = 0;
 
   for (const row of rows) {
-    if (row.dir) folders++;
-    else total += bytesOf(row.size);
+    if (row.dir) {
+      folders++;
+    } else {
+      total += bytesOf(row.size);
+    }
     const time = timestamp(row.date);
     if (time > newestTime) {
       newestTime = time;
@@ -52,10 +57,15 @@ export function folderSummary(CD: CDGlobal, rows: Row[]) {
 
 const typeOf = (name: string, kind: string) => {
   const extension = (/\.(\w+)$/.exec(name)?.[1] || "").toUpperCase();
-  if (extension === "JSON") return "JSON";
-  if (kind === "bin") return t("details.prop");
-  if (kind === "image" || kind === "audio" || kind === "video" || kind === "font")
+  if (extension === "JSON") {
+    return "JSON";
+  }
+  if (kind === "bin") {
+    return t("details.prop");
+  }
+  if (kind === "image" || kind === "audio" || kind === "video" || kind === "font") {
     return t(`details.${kind}`, { x: extension === "JPG" ? "JPEG" : extension });
+  }
   return extension ? t("details.typed", { x: extension }) : t("details.file");
 };
 

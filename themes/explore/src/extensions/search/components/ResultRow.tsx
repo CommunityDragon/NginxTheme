@@ -58,4 +58,6 @@ export const ResultRow: FunctionComponent<ResultRowProps> = ({ palette, row, ind
   );
 };
 
-if (import.meta.env.MODE === "development") ResultRow.displayName = "ResultRow";
+if (import.meta.env.MODE === "development") {
+  ResultRow.displayName = "ResultRow";
+}

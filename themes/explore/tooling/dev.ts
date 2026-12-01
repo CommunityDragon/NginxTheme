@@ -66,7 +66,9 @@ interface UpstreamPage {
 const cache = new Map<string, UpstreamPage>();
 async function upstream(url: string): Promise<UpstreamPage> {
   const hit = cache.get(url);
-  if (hit && Date.now() - hit.fetchedAt < 5 * 60e3) return hit;
+  if (hit && Date.now() - hit.fetchedAt < 5 * 60e3) {
+    return hit;
+  }
   const response = await fetch((OTHER_GAME_PATH.test(url) ? GAMES_UPSTREAM : UPSTREAM) + url, {
     headers: {
       "accept-encoding": "identity",
@@ -81,7 +83,9 @@ async function upstream(url: string): Promise<UpstreamPage> {
     location: response.headers.get("location"),
     body: Buffer.from(await response.arrayBuffer()),
   };
-  if (response.ok && entry.body.length < 20e6) cache.set(url, entry);
+  if (response.ok && entry.body.length < 20e6) {
+    cache.set(url, entry);
+  }
   return entry;
 }
 
@@ -100,8 +104,9 @@ createServer(async (request, response) => {
   try {
     if (url.startsWith("/.theme/")) {
       const filePath = normalize(join(dist, decodeURIComponent(url.slice(8).split("?")[0])));
-      if (!filePath.startsWith(dist) || !existsSync(filePath) || statSync(filePath).isDirectory())
+      if (!filePath.startsWith(dist) || !existsSync(filePath) || statSync(filePath).isDirectory()) {
         return response.writeHead(404).end("not built yet");
+      }
       response.writeHead(200, {
         "content-type": CONTENT_TYPES[extname(filePath)] || "application/octet-stream",
         "cache-control": "no-store",
@@ -110,17 +115,21 @@ createServer(async (request, response) => {
         .on("error", () => response.destroy())
         .pipe(response);
     }
-    if (url === "/" || url.startsWith("/?")) return page(response, 200, "home.html");
-    if (/^\/(latest|pbe|\d+\.\d+)(\/|$)/.test(url))
+    if (url === "/" || url.startsWith("/?")) {
+      return page(response, 200, "home.html");
+    }
+    if (/^\/(latest|pbe|\d+\.\d+)(\/|$)/.test(url)) {
       return response.writeHead(301, { location: `/lol${url}` }).end();
+    }
     const fromUpstream = await upstream(
       url.replace(/^\/lol(?=\/|$)/, "").replace(/^\/json\/lol(?=\/|$)/, "/json") || "/",
     );
     const statusPage = Object.keys(STATUS_PAGES).find((file) =>
       STATUS_PAGES[file].includes(fromUpstream.status),
     );
-    if (statusPage && !/\/json\/|\.\w+$/.test(url.split("?")[0]))
+    if (statusPage && !/\/json\/|\.\w+$/.test(url.split("?")[0])) {
       return page(response, fromUpstream.status, statusPage);
+    }
     if (fromUpstream.status >= 300 && fromUpstream.status < 400 && fromUpstream.location) {
       const target = fromUpstream.location.replace(UPSTREAM, "").replace(GAMES_UPSTREAM, "");
       const lolPrefix = url.startsWith("/lol/") && target.startsWith("/") ? "/lol" : "";
@@ -142,7 +151,9 @@ createServer(async (request, response) => {
     });
     response.end(fromUpstream.body);
   } catch (e) {
-    if (response.headersSent) return response.destroy();
+    if (response.headersSent) {
+      return response.destroy();
+    }
     response.writeHead(502, { "content-type": "text/plain" }).end(String(e));
   }
 }).listen(PORT, () =>

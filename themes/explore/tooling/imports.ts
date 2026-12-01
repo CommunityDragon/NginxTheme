@@ -66,8 +66,11 @@ const RULES: Rule[] = [
 function* files(dir: string): Generator<string> {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) yield* files(path);
-    else if (/\.tsx?$/.test(name) && !name.endsWith(".d.ts")) yield path;
+    if (statSync(path).isDirectory()) {
+      yield* files(path);
+    } else if (/\.tsx?$/.test(name) && !name.endsWith(".d.ts")) {
+      yield path;
+    }
   }
 }
 
@@ -90,24 +93,34 @@ function edges(file: string): Edge[] {
 
 /** an index.ts(x) is the extension list or an extension's entry, nothing else */
 function indexProblem(file: string): string | undefined {
-  if (!/^index\.tsx?$/.test(basename(file))) return;
+  if (!/^index\.tsx?$/.test(basename(file))) {
+    return;
+  }
   const parts = relative(SOURCE_DIR, file).split(sep);
-  if (parts[0] === "extensions" && parts.length <= 3) return;
+  if (parts[0] === "extensions" && parts.length <= 3) {
+    return;
+  }
   return "an index.ts is the extension list or an extension's entry; a component is <Name>.tsx";
 }
 
 const problems: string[] = [];
 for (const file of files(SOURCE_DIR)) {
   const index = indexProblem(file);
-  if (index) problems.push(`src/${relative(SOURCE_DIR, file)}: ${index}`);
+  if (index) {
+    problems.push(`src/${relative(SOURCE_DIR, file)}: ${index}`);
+  }
   for (const edge of edges(file)) {
     // outside src/ (the repository's shared/): not ours to layer
-    if (!edge.isPackage && edge.to.startsWith("..")) continue;
+    if (!edge.isPackage && edge.to.startsWith("..")) {
+      continue;
+    }
     const from = edge.from.split(sep);
     const to = edge.isPackage ? [] : edge.to.split(sep);
     for (const rule of RULES) {
       const why = rule(edge, from, to);
-      if (why) problems.push(`src/${edge.from}:${edge.line}: ${edge.to}: ${why}`);
+      if (why) {
+        problems.push(`src/${edge.from}:${edge.line}: ${edge.to}: ${why}`);
+      }
     }
   }
 }

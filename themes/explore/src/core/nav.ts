@@ -30,7 +30,9 @@ export const navState = () => {
   classes.toggle("has-mini-search", searchRect?.height ? searchRect.bottom <= bar : solid);
   // is-over-footer: the footer is under the bar, which then drops its white-on-art colours
   // (main.css)
-  if (footer) classes.toggle("is-over-footer", rectOf(footer).top <= bar);
+  if (footer) {
+    classes.toggle("is-over-footer", rectOf(footer).top <= bar);
+  }
 };
 
 navState();
@@ -46,12 +48,16 @@ let observers: IntersectionObserver[] = [];
 
 /** (re)sets the edge observers; again when the bar, the layout or the theme (--st) changes */
 export const watchEdges = () => {
-  for (const observer of observers) observer.disconnect();
+  for (const observer of observers) {
+    observer.disconnect();
+  }
   observers = [];
   const barHeight = nav.offsetHeight;
   // navState whenever el's bottom passes y px from the top of the screen, either way
   const watchEdge = (element: Element | null | undefined, y: number) => {
-    if (!element) return;
+    if (!element) {
+      return;
+    }
     const observer = new IntersectionObserver(navState, {
       rootMargin: `${-y}px 0px 0px`,
     });
@@ -60,10 +66,13 @@ export const watchEdges = () => {
   };
   watchEdge(heroSearch, barHeight);
   const hero = $("hero");
-  if (page && hero && !footer)
+  if (page && hero && !footer) {
     watchEdge(hero, barHeight / 2 - sheetOffset() - (rectOf(page).top - rectOf(hero).bottom));
+  }
   const main = $("main");
-  if (footer && main) watchEdge(main, barHeight - (rectOf(footer).top - rectOf(main).bottom));
+  if (footer && main) {
+    watchEdge(main, barHeight - (rectOf(footer).top - rectOf(main).bottom));
+  }
 };
 
 /** keeps the nav's classes in step: the edges now, both again on every resize */

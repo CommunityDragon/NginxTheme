@@ -21,16 +21,22 @@ export function emitImages(
     ctx.emitFile({ type: "asset", fileName, source: bytes });
     imageUrls[name] = BASE + fileName;
   };
-  for (const dir of IMAGE_FOLDERS)
+  for (const dir of IMAGE_FOLDERS) {
     for (const entry of readdirSync(dir)) {
       const name = basename(entry, extname(entry));
-      if (imageUrls[name]) throw new Error(`two images called ${name}: ${entry} in ${dir}`);
+      if (imageUrls[name]) {
+        throw new Error(`two images called ${name}: ${entry} in ${dir}`);
+      }
       emit(name, join(dir, entry));
     }
-  for (const game of games)
+  }
+  for (const game of games) {
     for (const kind of ["art", "badge", "tile"]) {
       const file = join(game.dir, `${kind}.webp`);
-      if (existsSync(file)) emit(`${kind}-${game.id}`, file);
+      if (existsSync(file)) {
+        emit(`${kind}-${game.id}`, file);
+      }
     }
+  }
   return imageUrls;
 }

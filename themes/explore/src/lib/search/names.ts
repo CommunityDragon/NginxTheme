@@ -11,8 +11,9 @@ export function piece(index: Index, pieceId: number): [string, string | null, nu
     if (index.pieces[pieceId] === undefined && index.nameBytes) {
       const end = index.nameOffsets[Math.min(index.fileCount, (pieceId + 1) * index.filesPerPiece)];
       index.pieces[pieceId] = decodeBytes(index.nameBytes.subarray(start, end));
-      if (index.originalNameBytes)
+      if (index.originalNameBytes) {
         index.originalPieces[pieceId] = decodeBytes(index.originalNameBytes.subarray(start, end));
+      }
       // the last cold piece: let the loaded buffer go
       index.coldPieces--;
       if (index.coldPieces === 0) {
@@ -36,8 +37,12 @@ export function piece(index: Index, pieceId: number): [string, string | null, nu
 export function warm(index: Index, ms: number): boolean {
   const end = performance.now() + ms;
   for (let k = 0; k < index.pieces.length && index.coldPieces; k++) {
-    if (index.pieces[k] === undefined) piece(index, k);
-    if (performance.now() > end) break;
+    if (index.pieces[k] === undefined) {
+      piece(index, k);
+    }
+    if (performance.now() > end) {
+      break;
+    }
   }
   return !index.coldPieces;
 }

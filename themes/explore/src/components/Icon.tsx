@@ -51,4 +51,6 @@ export const Icon: FunctionComponent<IconProps> = ({ name, class: extraClass = "
     </svg>
   );
 
-if (import.meta.env.MODE === "development") Icon.displayName = "Icon";
+if (import.meta.env.MODE === "development") {
+  Icon.displayName = "Icon";
+}

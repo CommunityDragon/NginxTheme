@@ -14,14 +14,18 @@ const setDark = (isDark: boolean) => {
   // the declared scheme follows the page (boot.ts sets it before the first paint; seo.ts keeps
   // theme-color in step with html.dark)
   const schemeMeta = doc.querySelector<HTMLMetaElement>("meta[name=color-scheme]");
-  if (schemeMeta) schemeMeta.content = isDark ? "dark" : "light";
+  if (schemeMeta) {
+    schemeMeta.content = isDark ? "dark" : "light";
+  }
   requestAnimationFrame(() =>
     requestAnimationFrame(() => htmlClasses.remove("is-switching-theme")),
   );
 };
 
 darkQuery.addEventListener("change", (e) => {
-  if (!CD.getStored("cd.theme")) setDark(e.matches);
+  if (!CD.getStored("cd.theme")) {
+    setDark(e.matches);
+  }
 });
 
 $("themeBtn")?.addEventListener("click", () => {

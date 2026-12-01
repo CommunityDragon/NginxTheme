@@ -21,8 +21,13 @@ export const UTF8_ENCODER = new TextEncoder();
 
 /** Inverse of decodeBytes(): write `text` as bytes into `out` at `at`. */
 export const encodeBytesInto = (text: string, out: Uint8Array, at: number) => {
-  if (!NON_ASCII.test(text)) UTF8_ENCODER.encodeInto(text, out.subarray(at, at + text.length));
-  else for (let i = 0; i < text.length; i++) out[at + i] = text.charCodeAt(i) & 255;
+  if (!NON_ASCII.test(text)) {
+    UTF8_ENCODER.encodeInto(text, out.subarray(at, at + text.length));
+  } else {
+    for (let i = 0; i < text.length; i++) {
+      out[at + i] = text.charCodeAt(i) & 255;
+    }
+  }
 };
 
 /**
@@ -64,7 +69,9 @@ export const isWordBoundary = (byte: number) =>
 
 /** `array`, or a copy at least twice as long when it is shorter than `need`. */
 export const grow32 = (array: U32Array, need: number): U32Array => {
-  if (need <= array.length) return array;
+  if (need <= array.length) {
+    return array;
+  }
   const grown = new Uint32Array(Math.max(need, array.length * 2));
   grown.set(array);
   return grown;
@@ -72,7 +79,9 @@ export const grow32 = (array: U32Array, need: number): U32Array => {
 
 /** grow32() for bytes. */
 export const grow8 = (array: U8Array, need: number): U8Array => {
-  if (need <= array.length) return array;
+  if (need <= array.length) {
+    return array;
+  }
   const grown = new Uint8Array(Math.max(need, array.length * 2));
   grown.set(array);
   return grown;
@@ -102,8 +111,12 @@ function indexCharCode(byte: number) {
 
 /** Index-space string (x-user-defined) -> real Unicode string. */
 export const decodeOut = (text: string): string => {
-  if (!/[-]/.test(text)) return text;
+  if (!/[-]/.test(text)) {
+    return text;
+  }
   const bytes = new Uint8Array(text.length);
-  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i) & 255;
+  for (let i = 0; i < text.length; i++) {
+    bytes[i] = text.charCodeAt(i) & 255;
+  }
   return new TextDecoder().decode(bytes);
 };

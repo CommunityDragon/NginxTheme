@@ -76,7 +76,9 @@ export function useText(opts: SearchOpts) {
 
   const translate: Translate = (key, values) => {
     let text = opts.t(key);
-    if (!text || text === key) text = ENGLISH[key] ?? key;
+    if (!text || text === key) {
+      text = ENGLISH[key] ?? key;
+    }
     return values ? text.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? "")) : text;
   };
 

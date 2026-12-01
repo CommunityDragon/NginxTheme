@@ -4,8 +4,12 @@ import { escapeRegex, regexLiteral, toSource } from "./literals.ts";
 
 /** `expression` is one of `values`, as code */
 function oneOf(expression: string, values: string[]) {
-  if (!values.length) return "false";
-  if (values.length === 1) return `(${expression} === ${toSource(values[0])})`;
+  if (!values.length) {
+    return "false";
+  }
+  if (values.length === 1) {
+    return `(${expression} === ${toSource(values[0])})`;
+  }
   return `/^(${values.map(escapeRegex).join("|")})$/.test(${expression})`;
 }
 

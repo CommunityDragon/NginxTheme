@@ -18,7 +18,9 @@ let armed = false;
 export function fit() {
   const layout = doc.getElementById("layout");
   const center = doc.getElementById("center");
-  if (armed || !layout || !center) return;
+  if (armed || !layout || !center) {
+    return;
+  }
   armed = true;
 
   const wideQuery = matchMedia("(min-width:861px)");
@@ -51,6 +53,8 @@ export function fit() {
   addEventListener("resize", refit);
   onEvent(SELECTION_EVENT, refit);
   const resizeObserver = new ResizeObserver(refit);
-  for (const box of [layout, center, ...cards]) resizeObserver.observe(box);
+  for (const box of [layout, center, ...cards]) {
+    resizeObserver.observe(box);
+  }
   refit();
 }

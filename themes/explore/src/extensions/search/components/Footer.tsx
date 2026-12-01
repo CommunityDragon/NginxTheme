@@ -32,4 +32,6 @@ export const Footer: FunctionComponent<FooterProps> = ({ palette }) => {
   );
 };
 
-if (import.meta.env.MODE === "development") Footer.displayName = "Footer";
+if (import.meta.env.MODE === "development") {
+  Footer.displayName = "Footer";
+}

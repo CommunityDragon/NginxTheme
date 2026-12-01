@@ -13,6 +13,8 @@ export const breakAfter = (text: string, pattern: RegExp) => {
     out.push(text.slice(start, end), <wbr />);
     start = end;
   }
-  if (start < text.length) out.push(text.slice(start));
+  if (start < text.length) {
+    out.push(text.slice(start));
+  }
   return out;
 };

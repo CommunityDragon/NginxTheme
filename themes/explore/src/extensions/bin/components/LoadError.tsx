@@ -42,4 +42,6 @@ export const LoadError: FunctionComponent<LoadErrorProps> = ({ t, status, gone, 
     </div>
   );
 
-if (import.meta.env.MODE === "development") LoadError.displayName = "LoadError";
+if (import.meta.env.MODE === "development") {
+  LoadError.displayName = "LoadError";
+}

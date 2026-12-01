@@ -28,13 +28,18 @@ function mappedLanguage(tag: string) {
 
 const saved = getStored("cd.lang");
 let chosen = saved ? matchLanguage(saved) : "";
-if (chosen && chosen !== saved) setStored("cd.lang", chosen);
+if (chosen && chosen !== saved) {
+  setStored("cd.lang", chosen);
+}
 
-if (!chosen)
+if (!chosen) {
   for (const browserTag of navigator.languages || [navigator.language]) {
     chosen = matchLanguage(browserTag);
-    if (chosen) break;
+    if (chosen) {
+      break;
+    }
   }
+}
 
 /** the page's language tag ("en", "pt-BR", "zh-TW"…), also set as <html lang> */
 export const lang = chosen || "en";

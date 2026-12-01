@@ -37,17 +37,21 @@ export async function readGames(): Promise<GameFolder[]> {
       // the modification time in the URL: a rebuild in the same process reads an edited file anew
       const url = `${pathToFileURL(file).href}?${statSync(file).mtimeMs}`;
       const game: Game = (await import(url)).default;
-      if (!game || typeof game !== "object")
+      if (!game || typeof game !== "object") {
         throw new Error(`shared/games/${id}/game.ts: no default export`);
+      }
       const en = JSON.parse(readFileSync(join(dir, "i18n/en.json"), "utf8")).games ?? {};
       const text = (key: string) => {
-        if (typeof en[key] === "string" && en[key]) return en[key] as string;
+        if (typeof en[key] === "string" && en[key]) {
+          return en[key] as string;
+        }
         throw new Error(`shared/games/${id}/i18n/en.json: no games.${key}`);
       };
       return { id, dir, game, name: text(id), short: text(`${id}Short`) };
     }),
   );
-  if (games.filter((g) => g.game.main).length !== 1)
+  if (games.filter((g) => g.game.main).length !== 1) {
     throw new Error("shared/games: exactly one game is the main one");
+  }
   return inListOrder(games, (folder) => folder.game);
 }

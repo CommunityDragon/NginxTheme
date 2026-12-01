@@ -24,8 +24,9 @@ export function useScopeFit(palette: PaletteState, patch: string) {
     const patchLabel = row?.firstElementChild as HTMLElement | null | undefined;
     const wholePatchButton = row?.lastElementChild as HTMLElement | null | undefined;
     const context = canvasContext();
-    if (!pathElement || !folderButton || !row || !patchLabel || !wholePatchButton || !context)
+    if (!pathElement || !folderButton || !row || !patchLabel || !wholePatchButton || !context) {
       return;
+    }
 
     const previousFont = context.font;
     const pixels = (value: string) => parseFloat(value) || 0;
@@ -59,13 +60,20 @@ export function useScopeFit(palette: PaletteState, patch: string) {
 
     const folders = prefix.slice(0, -1).split("/");
     let label = prefix;
-    for (let k = folders.length - 1; k > 0 && widthOf(pathElement, label, false) > room; k--)
+    for (let k = folders.length - 1; k > 0 && widthOf(pathElement, label, false) > room; k--) {
       label = `…/${folders.slice(-k).join("/")}/`;
-    if (widthOf(pathElement, label, false) > room) label = "";
+    }
+    if (widthOf(pathElement, label, false) > room) {
+      label = "";
+    }
 
     context.font = previousFont;
-    if (label !== pathLabel) setPathLabel(label);
-    if (hidePatch !== patchHidden) setPatchHidden(hidePatch);
+    if (label !== pathLabel) {
+      setPathLabel(label);
+    }
+    if (hidePatch !== patchHidden) {
+      setPatchHidden(hidePatch);
+    }
   });
 
   return { pathRef, pathLabel, patchHidden };

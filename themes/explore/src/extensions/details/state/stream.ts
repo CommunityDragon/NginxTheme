@@ -9,7 +9,9 @@ export async function read(
   each?: (chunk: string) => void,
 ): Promise<{ text: string; full: boolean }> {
   const response = await fetch(url, { headers: { Range: `bytes=0-${maxBytes - 1}` } });
-  if (!response.ok || !response.body) throw new Error(String(response.status));
+  if (!response.ok || !response.body) {
+    throw new Error(String(response.status));
+  }
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -32,7 +34,9 @@ export async function read(
     bytesRead += value.length;
     const part = decoder.decode(value, { stream: true });
     each?.(part);
-    if (!each) text += part;
+    if (!each) {
+      text += part;
+    }
     if (bytesRead >= maxBytes) {
       reader.cancel().catch(() => {});
       return { text: text.slice(0, maxBytes), full: false };
@@ -55,19 +59,28 @@ export function counter() {
       for (let i = 0; i < chunk.length; i++) {
         const code = chunk.charCodeAt(i);
         if (inString) {
-          if (escaped) escaped = false;
-          else if (code === 92) escaped = true;
-          else if (code === 34) inString = false;
-          else if (atTopLevel && key.length < 9) key += chunk[i];
+          if (escaped) {
+            escaped = false;
+          } else if (code === 92) {
+            escaped = true;
+          } else if (code === 34) {
+            inString = false;
+          } else if (atTopLevel && key.length < 9) {
+            key += chunk[i];
+          }
           continue;
         }
         if (code === 34) {
           inString = true;
           atTopLevel = depth === 1;
           key = "";
-        } else if (code === 123 || code === 91) depth++;
-        else if (code === 125 || code === 93) depth--;
-        else if (code === 58 && depth === 1 && key !== "__linked") count++;
+        } else if (code === 123 || code === 91) {
+          depth++;
+        } else if (code === 125 || code === 93) {
+          depth--;
+        } else if (code === 58 && depth === 1 && key !== "__linked") {
+          count++;
+        }
       }
     },
     get count() {

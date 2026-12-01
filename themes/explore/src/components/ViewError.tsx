@@ -31,4 +31,6 @@ export const ViewError: FunctionComponent<ViewErrorProps> = ({ error }) => {
   );
 };
 
-if (import.meta.env.MODE === "development") ViewError.displayName = "ViewError";
+if (import.meta.env.MODE === "development") {
+  ViewError.displayName = "ViewError";
+}

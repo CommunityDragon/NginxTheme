@@ -16,4 +16,6 @@ export const Results: FunctionComponent<ResultsProps> = ({ palette }) => (
   </div>
 );
 
-if (import.meta.env.MODE === "development") Results.displayName = "Results";
+if (import.meta.env.MODE === "development") {
+  Results.displayName = "Results";
+}

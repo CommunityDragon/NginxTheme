@@ -12,7 +12,9 @@ const preload = (): Plugin => ({
   enforce: "pre",
   apply: "build",
   load(id) {
-    if (id !== "\0vite/preload-helper.js") return;
+    if (id !== "\0vite/preload-helper.js") {
+      return;
+    }
     return {
       code: `const s={};export const __vitePreload=(f,d)=>Promise.all((d||[]).map(h=>{if(s[h=${JSON.stringify("/.theme/")}+h])return;s[h]=1;const l=document.createElement("link"),c=h.endsWith(".css");l.rel=c?"stylesheet":"modulepreload";l.href=h;document.head.appendChild(l);if(c)return new Promise(r=>{l.onload=l.onerror=r})})).then(f).catch(e=>{const m=/import\\(["'\`]([^"'\`]+)/.exec(String(f));if(!m)throw e;return import(/* @vite-ignore */new URL(m[1],import.meta.url)+"?"+Date.now())})`,
       moduleSideEffects: false,
@@ -53,7 +55,9 @@ export default defineConfig(({ mode }) => ({
       },
       // a cycle between modules can run one before its dependencies are initialized
       onwarn(warning, warn) {
-        if (warning.code === "CIRCULAR_DEPENDENCY") throw new Error(warning.message);
+        if (warning.code === "CIRCULAR_DEPENDENCY") {
+          throw new Error(warning.message);
+        }
         warn(warning);
       },
     },

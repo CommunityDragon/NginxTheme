@@ -33,4 +33,6 @@ export const FolderBody: FunctionComponent<FolderBodyProps> = ({ name, summary, 
   </>
 );
 
-if (import.meta.env.MODE === "development") FolderBody.displayName = "FolderBody";
+if (import.meta.env.MODE === "development") {
+  FolderBody.displayName = "FolderBody";
+}

@@ -46,4 +46,6 @@ export const ObjectRow: FunctionComponent<ObjectRowProps> = ({
   </>
 );
 
-if (import.meta.env.MODE === "development") ObjectRow.displayName = "ObjectRow";
+if (import.meta.env.MODE === "development") {
+  ObjectRow.displayName = "ObjectRow";
+}

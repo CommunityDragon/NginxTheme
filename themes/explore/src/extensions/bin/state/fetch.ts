@@ -12,11 +12,16 @@ export async function fetchJson(url: string): Promise<BinData | number> {
   const key = `bin:${url}`;
   const cached = await idbGet<Cache>(key);
   // no validator (the dev proxy drops them): trust the copy for ten minutes
-  if (cached && !cached.e && !cached.m && Date.now() - cached.at < 6e5) return cached.d;
+  if (cached && !cached.e && !cached.m && Date.now() - cached.at < 6e5) {
+    return cached.d;
+  }
 
   const headers: Record<string, string> = {};
-  if (cached?.e) headers["If-None-Match"] = cached.e;
-  else if (cached?.m) headers["If-Modified-Since"] = cached.m;
+  if (cached?.e) {
+    headers["If-None-Match"] = cached.e;
+  } else if (cached?.m) {
+    headers["If-Modified-Since"] = cached.m;
+  }
 
   let response: Response;
   try {
@@ -25,8 +30,12 @@ export async function fetchJson(url: string): Promise<BinData | number> {
     return cached ? cached.d : 0;
   }
 
-  if (response.status === 304 && cached) return cached.d;
-  if (!response.ok) return response.status;
+  if (response.status === 304 && cached) {
+    return cached.d;
+  }
+  if (!response.ok) {
+    return response.status;
+  }
   try {
     const data = (await response.json()) as BinData;
     const etag = response.headers.get("etag");

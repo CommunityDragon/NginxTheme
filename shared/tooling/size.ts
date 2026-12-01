@@ -40,16 +40,24 @@ function printUsageAndExit(): never {
 
 function readOptions() {
   const [dist, ...flags] = argv.slice(2);
-  if (!dist || dist.startsWith("--")) printUsageAndExit();
+  if (!dist || dist.startsWith("--")) {
+    printUsageAndExit();
+  }
 
   const options: { dist: string; json?: string; compare?: string } = { dist };
   for (let index = 0; index < flags.length; index += 2) {
     const flag = flags[index];
     const value = flags[index + 1];
-    if (value === undefined) printUsageAndExit();
-    if (flag === "--json") options.json = value;
-    else if (flag === "--compare") options.compare = value;
-    else printUsageAndExit();
+    if (value === undefined) {
+      printUsageAndExit();
+    }
+    if (flag === "--json") {
+      options.json = value;
+    } else if (flag === "--compare") {
+      options.compare = value;
+    } else {
+      printUsageAndExit();
+    }
   }
   return options;
 }
@@ -58,13 +66,17 @@ function readOptions() {
 function listFiles(root: string, directory = root): string[] {
   return readdirSync(directory).flatMap((name) => {
     const path = join(directory, name);
-    if (statSync(path).isDirectory()) return listFiles(root, path);
+    if (statSync(path).isDirectory()) {
+      return listFiles(root, path);
+    }
     return [relative(root, path).split(sep).join("/")];
   });
 }
 
 function measure(bytes: Buffer, alreadyCompressed: boolean): Size {
-  if (alreadyCompressed) return { raw: bytes.length };
+  if (alreadyCompressed) {
+    return { raw: bytes.length };
+  }
   return {
     raw: bytes.length,
     gz: gzipSync(bytes, { level: 9 }).length,
@@ -87,8 +99,12 @@ function formatKilobytes(bytes?: number) {
 
 /** A signed change in bytes: small changes are the point of a comparison. */
 function formatChange(now?: number, before?: number) {
-  if (now === undefined || before === undefined) return "".padStart(10);
-  if (now === before) return "0 B".padStart(10);
+  if (now === undefined || before === undefined) {
+    return "".padStart(10);
+  }
+  if (now === before) {
+    return "0 B".padStart(10);
+  }
   const sign = now > before ? "+" : "-";
   return `${sign}${Math.abs(now - before)} B`.padStart(10);
 }
@@ -97,17 +113,31 @@ function formatChange(now?: number, before?: number) {
 // everything else; alphabetical within each group.
 function fileGroup(file: string) {
   const listing = LISTING_PAGE.indexOf(file);
-  if (listing >= 0) return listing;
-  if (file.endsWith(".html")) return 2;
-  if (file.endsWith(".css")) return 3;
-  if (file.endsWith(".js")) return 4;
+  if (listing >= 0) {
+    return listing;
+  }
+  if (file.endsWith(".html")) {
+    return 2;
+  }
+  if (file.endsWith(".css")) {
+    return 3;
+  }
+  if (file.endsWith(".js")) {
+    return 4;
+  }
   return 5;
 }
 function byGroupThenName(left: string, right: string) {
   const groupDifference = fileGroup(left) - fileGroup(right);
-  if (groupDifference) return groupDifference;
-  if (left < right) return -1;
-  if (left > right) return 1;
+  if (groupDifference) {
+    return groupDifference;
+  }
+  if (left < right) {
+    return -1;
+  }
+  if (left > right) {
+    return 1;
+  }
   return 0;
 }
 
@@ -138,7 +168,9 @@ export function runSizeReport(totals: (dist: string) => Total[] = () => []): Rep
     { name: "listing page", responses: [LISTING_PAGE] },
     ...totals(options.dist),
   ]) {
-    if (!total.responses.flat().every((file) => existsSync(join(options.dist, file)))) continue;
+    if (!total.responses.flat().every((file) => existsSync(join(options.dist, file)))) {
+      continue;
+    }
     report.totals[total.name] = add(
       total.responses.map((response) => measure(Buffer.concat(response.map(readBuildFile)), false)),
     );
@@ -164,19 +196,31 @@ export function runSizeReport(totals: (dist: string) => Total[] = () => []): Rep
       line += `   ${changes}`;
     }
     console.log(line.trimEnd());
-    if (detail) console.log(`    ${detail}`);
+    if (detail) {
+      console.log(`    ${detail}`);
+    }
   };
 
-  for (const row of rows) printRow(row);
-  if (totalRows.length) console.log("");
-  for (const row of totalRows) printRow(row);
+  for (const row of rows) {
+    printRow(row);
+  }
+  if (totalRows.length) {
+    console.log("");
+  }
+  for (const row of totalRows) {
+    printRow(row);
+  }
 
   if (baseline) {
     for (const file of Object.keys(baseline.files)) {
-      if (!report.files[file]) console.log(`  ${file.padEnd(nameWidth)}  gone`);
+      if (!report.files[file]) {
+        console.log(`  ${file.padEnd(nameWidth)}  gone`);
+      }
     }
   }
 
-  if (options.json) writeFileSync(options.json, `${JSON.stringify(report, null, 2)}\n`);
+  if (options.json) {
+    writeFileSync(options.json, `${JSON.stringify(report, null, 2)}\n`);
+  }
   return report;
 }

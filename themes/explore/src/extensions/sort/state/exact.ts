@@ -11,7 +11,9 @@ export function exactValues() {
     (exact ??= fetch(`/json${location.pathname}`)
       .then((response) => (response.ok ? response.json() : null))
       .then((entries: { name: string; mtime?: string; size?: number }[] | null) => {
-        if (!Array.isArray(entries)) return null;
+        if (!Array.isArray(entries)) {
+          return null;
+        }
         const byName: ExactValues = new Map();
         for (const entry of entries) {
           byName.set(entry.name, [entry.size ?? -1, Date.parse(entry.mtime || "") || 0]);

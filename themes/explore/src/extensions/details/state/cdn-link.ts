@@ -22,7 +22,9 @@ const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
 export function cdnFor(patch: string, path: string): string {
   for (const [pattern, build] of RULES) {
     const match = pattern.exec(path);
-    if (match) return `${CDN + patch.replace(/^lol\//, "")}/${build(match)}`;
+    if (match) {
+      return `${CDN + patch.replace(/^lol\//, "")}/${build(match)}`;
+    }
   }
   return "";
 }

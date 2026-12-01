@@ -41,17 +41,21 @@ export default function theme(): Plugin[] {
     // import.meta.glob would never see a language file added (or renamed) after the start. Each
     // glob's directory becomes a transform dependency: a file appearing or going there re-runs it.
     transform(code, id) {
-      if (!state.watch || !code.includes("import.meta.glob")) return null;
+      if (!state.watch || !code.includes("import.meta.glob")) {
+        return null;
+      }
       for (const globCall of code.matchAll(
         /import\.meta\.glob(?:<[^>]*>)?\(\s*(\[[^\]]*\]|"[^"]*"|'[^']*')/g,
-      ))
-        for (const [, pattern] of globCall[1].matchAll(/["'](\.\.?\/[^"']*\*[^"']*)["']/g))
+      )) {
+        for (const [, pattern] of globCall[1].matchAll(/["'](\.\.?\/[^"']*\*[^"']*)["']/g)) {
           this.addWatchFile(
             join(
               dirname(id.split("?")[0]),
               pattern.slice(0, pattern.lastIndexOf("/", pattern.indexOf("*"))),
             ),
           );
+        }
+      }
       return null;
     },
     load(id) {
@@ -60,7 +64,9 @@ export default function theme(): Plugin[] {
     async generateBundle(_options, bundle) {
       const sources = [...pageSources(), ...bootFiles()];
       this.addWatchFile(join(SOURCE_DIR, "pages"));
-      for (const file of sources) this.addWatchFile(join(SOURCE_DIR, file));
+      for (const file of sources) {
+        this.addWatchFile(join(SOURCE_DIR, file));
+      }
       this.addWatchFile(LANG_CSS);
       watchGames(this, state);
 
@@ -71,13 +77,19 @@ export default function theme(): Plugin[] {
       const core = Object.values(bundle).find(
         (chunk) => chunk.type === "chunk" && chunk.isEntry && chunk.name === "core",
       );
-      if (core?.type !== "chunk") throw new Error("core entry missing");
+      if (core?.type !== "chunk") {
+        throw new Error("core entry missing");
+      }
       const css = [...(core.viteMetadata?.importedCss ?? [])];
-      if (css.length !== 1) throw new Error(`expected one CSS file, got ${css.length}`);
+      if (css.length !== 1) {
+        throw new Error(`expected one CSS file, got ${css.length}`);
+      }
 
       // the inline boot script (theme, page type, locale) with the asset maps baked in
       const boot = await buildBoot(state.games, state.manifests, i18n, imageUrls, state.watch);
-      for (const input of boot.inputs) this.addWatchFile(input);
+      for (const input of boot.inputs) {
+        this.addWatchFile(input);
+      }
 
       emitPages(this, {
         games: state.games,

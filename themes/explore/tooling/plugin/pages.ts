@@ -49,7 +49,9 @@ export function emitPages(
       .replace(coreSource, `src=${BASE}${coreFile}`)
       .replaceAll("%CSS%", BASE + cssFile)
       .replace(/%img:([\w-]+)%/g, (_m, name: string) => {
-        if (!imageUrls[name]) throw new Error(`unknown image ${name}`);
+        if (!imageUrls[name]) {
+          throw new Error(`unknown image ${name}`);
+        }
         return imageUrls[name];
       });
   const emit = (fileName: string, source: string) =>
@@ -65,16 +67,18 @@ export function emitPages(
       (_m, open: string, json: string, close: string) =>
         open + JSON.stringify(JSON.parse(json)) + close,
     );
-    if (!bootTag.test(html) || !coreSource.test(html))
+    if (!bootTag.test(html) || !coreSource.test(html)) {
       throw new Error(
         `${relative(SOURCE_DIR, entry.file)}: _layout.html must name ${BOOT_ENTRY} and /${CORE_ENTRY}`,
       );
+    }
     if (entry.kind === "listing") {
       const [header, footer] = cutListing(html).map((half) => fill(squash(half)));
-      if (!/<h1 id="?path"?[^>]*>$/.test(header))
+      if (!/<h1 id="?path"?[^>]*>$/.test(header)) {
         throw new Error(
           `${relative(SOURCE_DIR, entry.file)}: the header must end with the open <h1 id=path>`,
         );
+      }
       emit("nginx-before.html", header);
       emit("nginx-after.html", footer);
       // the explore vhost's fancyindex_header / fancyindex_footer read these names; same bytes
@@ -85,17 +89,21 @@ export function emitPages(
     // A folder's one heading is its path (src/core/seo.ts); a page without an <h1> of its own
     // gets the hero title as its heading.
     let page = squash(html);
-    if (!page.includes("<h1"))
+    if (!page.includes("<h1")) {
       page = page.replace(
         /<div id=heroH1 ([^>]*>[\s\S]*?)<\/div><p id=heroP/,
         "<h1 id=heroH1 $1</h1><p id=heroP",
       );
-    if (page.split("<h1").length !== 2)
+    }
+    if (page.split("<h1").length !== 2) {
       throw new Error(`${relative(SOURCE_DIR, entry.file)}: needs exactly one <h1>`);
+    }
     page = fill(page);
     emit(entry.out, page);
     // the vhost serves / from home.html until it reads pages/index.html
-    if (entry.kind === "index") emit("home.html", page);
+    if (entry.kind === "index") {
+      emit("home.html", page);
+    }
   }
   const listing = { header: "nginx-before.html", footer: "nginx-after.html" };
   const index = pages.find((entry) => entry.kind === "index");
@@ -103,7 +111,11 @@ export function emitPages(
     "header.html": listing.header,
     "footer.html": listing.footer,
   };
-  if (index) legacy["home.html"] = index.out;
+  if (index) {
+    legacy["home.html"] = index.out;
+  }
   emit(MANIFEST, `${JSON.stringify(pagesManifest(pages, listing, legacy), null, 2)}\n`);
-  for (const file of files) ctx.addWatchFile(file);
+  for (const file of files) {
+    ctx.addWatchFile(file);
+  }
 }

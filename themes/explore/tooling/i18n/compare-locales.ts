@@ -30,10 +30,14 @@ export const flatten = (
   pluralBases = new Set<string>(),
 ): FlatDictionary => {
   for (const [key, value] of Object.entries(object)) {
-    if (isPlural(value)) pluralBases.add(prefix + key);
-    if (value && typeof value === "object")
+    if (isPlural(value)) {
+      pluralBases.add(prefix + key);
+    }
+    if (value && typeof value === "object") {
       flatten(value as Record<string, unknown>, `${prefix + key}.`, out, pluralBases);
-    else out[prefix + key] = String(value ?? "");
+    } else {
+      out[prefix + key] = String(value ?? "");
+    }
   }
   return { strings: out, pluralBases };
 };
@@ -60,8 +64,11 @@ const coversOneNumber = (tag: string, category: string) => {
       for (const sample of [
         ...Array.from({ length: 1001 }, (_, i) => i),
         ...[0.1, 0.5, 1.1, 1.5, 2.5, 21.5, 1e5, 1e6, 1e7],
-      ])
-        if (rules.select(sample) === category && ++hits > 1) break;
+      ]) {
+        if (rules.select(sample) === category && ++hits > 1) {
+          break;
+        }
+      }
     } catch {}
     oneNumberCache.set(cacheKey, hits === 1);
   }
@@ -87,12 +94,16 @@ export function compare(
       : null;
   };
   for (const key of Object.keys(english)) {
-    if (pluralBase(key)) continue; // plural forms are checked per base below
-    if (!strings[key]) report.missing.push(key);
-    else if (!same(placeholders(strings[key]), placeholders(english[key])))
+    if (pluralBase(key)) {
+      continue; // plural forms are checked per base below
+    }
+    if (!strings[key]) {
+      report.missing.push(key);
+    } else if (!same(placeholders(strings[key]), placeholders(english[key]))) {
       report.placeholder.push(
         `${key}: {${placeholders(strings[key])}} vs English {${placeholders(english[key])}}`,
       );
+    }
   }
   for (const base of englishPlurals) {
     if (!pluralBases.has(base)) {
@@ -100,13 +111,19 @@ export function compare(
       continue;
     }
     const wanted = placeholders(english[`${base}.other`]);
-    for (const category of needed)
-      if (!strings[`${base}.${category}`]) report.plural.push(`${base}.${category}`);
+    for (const category of needed) {
+      if (!strings[`${base}.${category}`]) {
+        report.plural.push(`${base}.${category}`);
+      }
+    }
     for (const category of PLURAL_CATEGORIES) {
       const text = strings[`${base}.${category}`];
-      if (!text) continue;
-      if (!needed.includes(category))
+      if (!text) {
+        continue;
+      }
+      if (!needed.includes(category)) {
         report.extra.push(`${base}.${category} (${tag} has no "${category}")`);
+      }
       // only a form for exactly one number (German "one" is 1) may spell it out and leave {n} out
       const got = placeholders(text);
       const ok =
@@ -116,10 +133,15 @@ export function compare(
             got,
             wanted.filter((name) => name !== "n"),
           ));
-      if (!ok) report.placeholder.push(`${base}.${category}: {${got}} vs English {${wanted}}`);
+      if (!ok) {
+        report.placeholder.push(`${base}.${category}: {${got}} vs English {${wanted}}`);
+      }
     }
   }
-  for (const key of Object.keys(strings))
-    if (!(key in english) && !pluralBase(key)) report.extra.push(key);
+  for (const key of Object.keys(strings)) {
+    if (!(key in english) && !pluralBase(key)) {
+      report.extra.push(key);
+    }
+  }
   return report;
 }

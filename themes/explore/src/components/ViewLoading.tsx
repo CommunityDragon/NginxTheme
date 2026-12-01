@@ -13,4 +13,6 @@ export const ViewLoading: FunctionComponent<ViewLoadingProps> = () => (
   </p>
 );
 
-if (import.meta.env.MODE === "development") ViewLoading.displayName = "ViewLoading";
+if (import.meta.env.MODE === "development") {
+  ViewLoading.displayName = "ViewLoading";
+}

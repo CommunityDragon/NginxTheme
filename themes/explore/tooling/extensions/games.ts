@@ -43,9 +43,13 @@ type Json = Record<string, unknown>;
 const readJson = (file: string): Json => JSON.parse(readFileSync(file, "utf8"));
 /** a nested object's leaves, under dotted keys ("a.b.c") */
 const leaves = (object: Json, prefix = "", out: Json = {}) => {
-  for (const [key, value] of Object.entries(object))
-    if (value && typeof value === "object") leaves(value as Json, `${prefix}${key}.`, out);
-    else out[prefix + key] = value;
+  for (const [key, value] of Object.entries(object)) {
+    if (value && typeof value === "object") {
+      leaves(value as Json, `${prefix}${key}.`, out);
+    } else {
+      out[prefix + key] = value;
+    }
+  }
   return out;
 };
 
@@ -57,7 +61,9 @@ export function gameList(src: string, manifests: Manifests): BuildGame[] {
   const games: BuildGame[] = [];
   for (const [id, manifest] of manifests) {
     const game = manifest.contributes?.game;
-    if (!game) continue;
+    if (!game) {
+      continue;
+    }
     const dir = join(GAMES, id);
     const bad = (message: string): never => {
       throw new Error(`shared/games/${id}/${message}`);
@@ -70,32 +76,43 @@ export function gameList(src: string, manifests: Manifests): BuildGame[] {
     const i18n = join(dir, "i18n");
     for (const fileName of existsSync(i18n) ? readdirSync(i18n) : []) {
       const tag = fileName.replace(/\.json$/, "");
-      if (!fileName.endsWith(".json") || !tags.includes(tag))
+      if (!fileName.endsWith(".json") || !tags.includes(tag)) {
         bad(`i18n/${fileName}: not one of explore's languages (src/i18n/locales)`);
+      }
       dictionaries[tag] = leaves(readJson(join(i18n, fileName)));
-      for (const key of Object.keys(dictionaries[tag]))
-        if (!ownKey.test(key))
+      for (const key of Object.keys(dictionaries[tag])) {
+        if (!ownKey.test(key)) {
           bad(`i18n/${fileName}: ${key}: a game has games.${id}* and hero.${id}`);
+        }
+      }
     }
     const englishString = (key: string) => {
       const value = dictionaries.en?.[key];
       return typeof value === "string" && value ? value : bad(`i18n/en.json: no ${key}`);
     };
-    if (game.main && game.art)
+    if (game.main && game.art) {
       bad("game.ts: the main game's pages have the site's hero art: no art");
-    if (!game.main && !game.art) bad("game.ts: art is needed");
+    }
+    if (!game.main && !game.art) {
+      bad("game.ts: art is needed");
+    }
     const { build, shape } = game.version || {};
-    if (build && !/\((?!\?)/.test(build))
+    if (build && !/\((?!\?)/.test(build)) {
       bad("game.ts: version.build: a regex source, its group 1 the build");
-    if (shape && !(shape.length === 2 && shape.every(Number.isInteger)))
+    }
+    if (shape && !(shape.length === 2 && shape.every(Number.isInteger))) {
       bad("game.ts: version.shape: [tiles, folded major versions]");
+    }
     for (const file of [
       "badge.webp",
       "card.webp",
       ...(game.home ? ["tile.webp"] : []),
       ...(game.art ? ["art.webp"] : []),
-    ])
-      if (!existsSync(join(dir, file))) bad(`${file}: missing`);
+    ]) {
+      if (!existsSync(join(dir, file))) {
+        bad(`${file}: missing`);
+      }
+    }
     const name = englishString(`games.${id}`);
     games.push({
       ...game,
@@ -109,27 +126,37 @@ export function gameList(src: string, manifests: Manifests): BuildGame[] {
       ),
     });
   }
-  if (games.filter((game) => game.main).length !== 1)
+  if (games.filter((game) => game.main).length !== 1) {
     throw new Error("shared/games: exactly one game is the main one");
+  }
   return inListOrder(games, (game) => game);
 }
 
 const merge = (to: Json, from: Json, file: string, prefix = "") => {
-  for (const [key, value] of Object.entries(from))
+  for (const [key, value] of Object.entries(from)) {
     if (value && typeof value === "object") {
-      if (!(key in to)) to[key] = {};
-      if (!to[key] || typeof to[key] !== "object")
+      if (!(key in to)) {
+        to[key] = {};
+      }
+      if (!to[key] || typeof to[key] !== "object") {
         throw new Error(`${file}: ${prefix}${key} is a string in the main dictionary`);
+      }
       merge(to[key] as Json, value as Json, file, `${prefix}${key}.`);
-    } else if (key in to) throw new Error(`${file}: ${prefix}${key} is already defined`);
-    else to[key] = value;
+    } else if (key in to) {
+      throw new Error(`${file}: ${prefix}${key} is already defined`);
+    } else {
+      to[key] = value;
+    }
+  }
 };
 /** a language's dictionary (src/i18n/locales/<tag>.json, parsed) with each game's i18n/<tag>.json
  *  merged in: the shell shows their names, so they block like the rest */
 export function withGames(json: Json, tag: string, games: BuildGame[]): Json {
   for (const game of games) {
     const file = join(game.dir, "i18n", `${tag}.json`);
-    if (existsSync(file)) merge(json, readJson(file), file);
+    if (existsSync(file)) {
+      merge(json, readJson(file), file);
+    }
   }
   return json;
 }
@@ -160,12 +187,16 @@ export function expand(html: string, games: BuildGame[]) {
             .replace(
               /\{([#^])(\w+)\}([\s\S]*?)\{\/\2\}/g,
               (_match, sign: string, flag: string, body: string) => {
-                if (!(flag in flags)) throw new Error(`shell: unknown {${sign}${flag}}`);
+                if (!(flag in flags)) {
+                  throw new Error(`shell: unknown {${sign}${flag}}`);
+                }
                 return flags[flag] === (sign === "#") ? body : "";
               },
             )
             .replace(/(=?)\{(\w+)\}/g, (_match, equals: string, name: string) => {
-              if (!(name in values)) throw new Error(`shell: unknown {${name}}`);
+              if (!(name in values)) {
+                throw new Error(`shell: unknown {${name}}`);
+              }
               const escaped = escapeAttribute(values[name]);
               // an attribute value is quoted only when it has to be, as the shell writes them
               return equals && (!escaped || /[\s"'=<>`]/.test(escaped))

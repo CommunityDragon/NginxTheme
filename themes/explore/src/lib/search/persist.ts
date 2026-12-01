@@ -34,7 +34,9 @@ function dirsFromRuns(runs: U32Array, fileCount: number): U32Array {
   for (let run = 0; run < runs.length; run += 2) {
     const runEnd = run + 2 < runs.length ? runs[run + 2] : fileCount;
     const dir = runs[run + 1];
-    for (let file = runs[run]; file < runEnd; file++) fileDir[file] = dir;
+    for (let file = runs[run]; file < runEnd; file++) {
+      fileDir[file] = dir;
+    }
   }
   return fileDir;
 }
@@ -42,7 +44,9 @@ function dirsFromRuns(runs: U32Array, fileCount: number): U32Array {
 /** Persistable form: a few scalars plus one list of typed arrays (the worker stores them as one
  *  Blob). The part order is the stored format, read back in the same order by restore(). */
 export function save(index: Index): Saved {
-  if (!index.done) throw new Error("not finished");
+  if (!index.done) {
+    throw new Error("not finished");
+  }
 
   const total = index.nameOffsets[index.fileCount];
   const names = new Uint8Array(total);
@@ -51,7 +55,9 @@ export function save(index: Index): Saved {
   for (let k = 0; k < index.pieces.length; k++) {
     const [lower, original, offset] = index.piece(k);
     encodeBytesInto(lower, names, offset);
-    if (originalNames) encodeBytesInto(original ?? lower, originalNames, offset);
+    if (originalNames) {
+      encodeBytesInto(original ?? lower, originalNames, offset);
+    }
   }
 
   const toBytes = (text: string) => {
@@ -70,12 +76,15 @@ export function save(index: Index): Saved {
   const runs: number[] = [];
   for (let file = 0; file < fileCount; file++) {
     const length = nameOffsets[file + 1] - nameOffsets[file];
-    if (length < BIG_LENGTH) lengths[file] = length;
-    else {
+    if (length < BIG_LENGTH) {
+      lengths[file] = length;
+    } else {
       lengths[file] = BIG_LENGTH;
       bigLengths.push(length);
     }
-    if (!file || fileDir[file] !== fileDir[file - 1]) runs.push(file, fileDir[file]);
+    if (!file || fileDir[file] !== fileDir[file - 1]) {
+      runs.push(file, fileDir[file]);
+    }
   }
 
   const parts: Saved["parts"] = [
@@ -89,8 +98,12 @@ export function save(index: Index): Saved {
     toBytes(index.dirPaths),
     toBytes(index.segmentText),
   ];
-  if (originalNames) parts.push(originalNames);
-  if (index.originalDirPaths) parts.push(toBytes(index.originalDirPaths));
+  if (originalNames) {
+    parts.push(originalNames);
+  }
+  if (index.originalDirPaths) {
+    parts.push(toBytes(index.originalDirPaths));
+  }
 
   return {
     meta: {

@@ -41,4 +41,6 @@ export const FileActions: FunctionComponent<FileActionsProps> = ({ url, action }
   </div>
 );
 
-if (import.meta.env.MODE === "development") FileActions.displayName = "FileActions";
+if (import.meta.env.MODE === "development") {
+  FileActions.displayName = "FileActions";
+}

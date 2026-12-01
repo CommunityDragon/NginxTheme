@@ -19,17 +19,24 @@ export class Top {
     const keys = this.keys;
     const limit = this.limit;
     const count = this.count;
-    if (count === limit && key >= keys[limit - 1]) return;
+    if (count === limit && key >= keys[limit - 1]) {
+      return;
+    }
     let low = 0;
     let high = count;
     while (low < high) {
       const mid = (low + high) >> 1;
-      if (keys[mid] < key) low = mid + 1;
-      else high = mid;
+      if (keys[mid] < key) {
+        low = mid + 1;
+      } else {
+        high = mid;
+      }
     }
     keys.copyWithin(low + 1, low, count);
     keys[low] = key;
-    if (count < limit) this.count = count + 1;
+    if (count < limit) {
+      this.count = count + 1;
+    }
   }
   /** The K-th smallest key, the bar a new key must beat; Infinity until K are in. */
   kthKey(): number {

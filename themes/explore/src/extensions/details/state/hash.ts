@@ -9,7 +9,9 @@ export function selectionHash(rows: Row[]) {
     /** the file a #f= hash names, if it is in this folder */
     read(): Row | null {
       const match = /^#f=(.+)$/.exec(location.hash);
-      if (!match) return null;
+      if (!match) {
+        return null;
+      }
       let name = match[1];
       try {
         name = decodeURIComponent(name);
@@ -20,15 +22,18 @@ export function selectionHash(rows: Row[]) {
     write(row: Row | null, hadSelection: boolean) {
       if (row) {
         const url = `${location.pathname}${location.search}#f=${encodeURIComponent(row.name)}`;
-        if (hadSelection) history.replaceState(history.state, "", url);
-        else {
+        if (hadSelection) {
+          history.replaceState(history.state, "", url);
+        } else {
           history.pushState(history.state, "", url);
           pushed = true;
         }
       } else if (pushed) {
         pushed = false;
         history.back();
-      } else history.replaceState(history.state, "", location.pathname + location.search);
+      } else {
+        history.replaceState(history.state, "", location.pathname + location.search);
+      }
     },
     /** Back or Forward moved off the entry this pushed */
     popped() {

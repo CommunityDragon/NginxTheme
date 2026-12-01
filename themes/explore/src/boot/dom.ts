@@ -32,5 +32,6 @@ export const setStored = (key: string, value: string | null) => {
 export const $ = (id: string) => doc.getElementById(id) as HTMLElement;
 
 // iOS Safari ignores user-scalable=no; turning down its own pinch gesture is what stops the zoom.
-for (const gesture of ["gesturestart", "gesturechange", "gestureend"])
+for (const gesture of ["gesturestart", "gesturechange", "gestureend"]) {
   doc.addEventListener(gesture, (e) => e.preventDefault(), { passive: false });
+}

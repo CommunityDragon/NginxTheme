@@ -46,4 +46,6 @@ export const Palette: FunctionComponent<PaletteProps> = ({ options, closing, onC
   );
 };
 
-if (import.meta.env.MODE === "development") Palette.displayName = "Palette";
+if (import.meta.env.MODE === "development") {
+  Palette.displayName = "Palette";
+}

@@ -70,4 +70,6 @@ function textPreview(loaded: Preview | null | undefined, lang: string) {
   return <pre class="" dangerouslySetInnerHTML={{ __html: loaded.html }} />;
 }
 
-if (import.meta.env.MODE === "development") FilePreview.displayName = "FilePreview";
+if (import.meta.env.MODE === "development") {
+  FilePreview.displayName = "FilePreview";
+}

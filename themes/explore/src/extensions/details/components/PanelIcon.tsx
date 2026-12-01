@@ -38,4 +38,6 @@ export const PanelIcon: FunctionComponent<PanelIconProps> = ({ name, small = tru
   );
 };
 
-if (import.meta.env.MODE === "development") PanelIcon.displayName = "PanelIcon";
+if (import.meta.env.MODE === "development") {
+  PanelIcon.displayName = "PanelIcon";
+}

@@ -21,13 +21,19 @@ export function sheet({ panel, bar, selected, clear }: SheetOptions) {
 
   function close() {
     const selectedAtClose = selected();
-    if (!selectedAtClose) return;
-    if (!isSheet() || reducedMotion()) return clear();
+    if (!selectedAtClose) {
+      return;
+    }
+    if (!isSheet() || reducedMotion()) {
+      return clear();
+    }
     panel.style.transition = "transform .22s cubic-bezier(.4,0,1,1)";
     panel.style.transform = "translateY(100%)";
     setTimeout(() => {
       panel.style.transition = panel.style.transform = "";
-      if (selected() === selectedAtClose) clear();
+      if (selected() === selectedAtClose) {
+        clear();
+      }
     }, 220);
   }
 
@@ -36,7 +42,9 @@ export function sheet({ panel, bar, selected, clear }: SheetOptions) {
   bar.addEventListener(
     "touchstart",
     (e) => {
-      if (!isSheet() || e.touches.length > 1) return;
+      if (!isSheet() || e.touches.length > 1) {
+        return;
+      }
       touchStartY = e.touches[0].clientY;
       dragY = 0;
       panel.style.transition = "none";
@@ -46,7 +54,9 @@ export function sheet({ panel, bar, selected, clear }: SheetOptions) {
   bar.addEventListener(
     "touchmove",
     (e) => {
-      if (touchStartY < 0) return;
+      if (touchStartY < 0) {
+        return;
+      }
       dragY = Math.max(0, e.touches[0].clientY - touchStartY);
       panel.style.transform = dragY ? `translateY(${dragY}px)` : "";
     },
@@ -54,9 +64,13 @@ export function sheet({ panel, bar, selected, clear }: SheetOptions) {
   );
 
   const release = () => {
-    if (touchStartY < 0) return;
+    if (touchStartY < 0) {
+      return;
+    }
     touchStartY = -1;
-    if (dragY > 80) return close();
+    if (dragY > 80) {
+      return close();
+    }
     // not far enough: back up
     panel.style.transition = "transform .2s ease-out";
     panel.style.transform = "";

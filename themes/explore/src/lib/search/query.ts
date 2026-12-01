@@ -22,13 +22,17 @@ export function* search(
   // the loops live in scanner()'s closures (./query-scan.ts): V8 optimizes those, not a
   // generator's own body
   const prepared = prepare(index, query, scopeDir, limit);
-  if ("items" in prepared) return prepared;
+  if ("items" in prepared) {
+    return prepared;
+  }
   const { candidateCount, scan, bound, kthKey, snap, end } = prepared;
 
   let sliceStart = performance.now();
   let candidate = 0;
   for (; candidate < candidateCount; candidate++) {
-    if (!index.exhaustive && bound(candidate) >= kthKey()) break;
+    if (!index.exhaustive && bound(candidate) >= kthKey()) {
+      break;
+    }
     scan(candidate, true);
     if ((candidate & 31) === 31 && performance.now() - sliceStart > 4) {
       yield snap(false);

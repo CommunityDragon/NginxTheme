@@ -37,11 +37,15 @@ export function sharedPopup(
   for (const id of ["gpop", "ppop", "lpop"]) {
     const panel = doc.getElementById(id);
     const trigger = nav.querySelector<HTMLElement>(`[popovertarget="${id}"]`);
-    if (!panel || !trigger) continue;
+    if (!panel || !trigger) {
+      continue;
+    }
     // the native popover is open (it was used before this extension was on): reopen it here
     if (panel.matches(":popover-open")) {
       panel.hidePopover();
-      if (!(trigger === menuButton && phone.matches)) reopen = triggers.length;
+      if (!(trigger === menuButton && phone.matches)) {
+        reopen = triggers.length;
+      }
     }
     panel.removeAttribute("popover");
     // and drop the fixed-popover geometry core placed it with then (main.ts), or the panel keeps
@@ -62,7 +66,9 @@ export function sharedPopup(
 /** the current game, as raw marks it (main.css also highlights it from g-<game> on <html>) */
 export function markCurrentGame() {
   const CD = window.CD;
-  if (CD?.pageType !== "home")
-    for (const link of document.querySelectorAll<HTMLElement>("#gpop a[data-g]"))
+  if (CD?.pageType !== "home") {
+    for (const link of document.querySelectorAll<HTMLElement>("#gpop a[data-g]")) {
       link.classList.toggle("on", link.dataset.g === CD?.game);
+    }
+  }
 }

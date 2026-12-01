@@ -43,7 +43,9 @@ export function loadVirtual(ctx: Watch, state: State, id: string) {
     watchManifests(ctx, state);
     return viewsModule(state.games);
   }
-  if (id !== `\0${EN_ID}`) return null;
+  if (id !== `\0${EN_ID}`) {
+    return null;
+  }
   ctx.addWatchFile(EN_JSON);
   watchGames(ctx, state);
   // palette.* (src/extensions/search) and seo.* (src/core/seo.ts) carry their English inline (CD.t)

@@ -34,7 +34,9 @@ export const ViewFrame: FunctionComponent<ViewFrameProps> = ({
     // main.css: html.is-view-folded shows the listing under the folded view (boot sets it from the
     // same key)
     document.documentElement.classList.toggle("is-view-folded", showFiles);
-    if (showFiles) document.getElementById("filt")?.focus({ preventScroll: true });
+    if (showFiles) {
+      document.getElementById("filt")?.focus({ preventScroll: true });
+    }
   };
   return (
     <>
@@ -67,4 +69,6 @@ export const ViewFrame: FunctionComponent<ViewFrameProps> = ({
   );
 };
 
-if (import.meta.env.MODE === "development") ViewFrame.displayName = "ViewFrame";
+if (import.meta.env.MODE === "development") {
+  ViewFrame.displayName = "ViewFrame";
+}

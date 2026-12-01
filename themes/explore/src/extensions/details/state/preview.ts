@@ -36,7 +36,9 @@ const touch = async (key: string, bytes?: number) => {
   const entries = await loadLruIndex();
   const i = entries.findIndex((entry) => entry[0] === key);
   const record: [string, number, number] = [key, bytes ?? (i < 0 ? 0 : entries[i][1]), Date.now()];
-  if (i >= 0) entries.splice(i, 1);
+  if (i >= 0) {
+    entries.splice(i, 1);
+  }
   entries.push(record);
   let totalBytes = entries.reduce((sum, entry) => sum + entry[1], 0);
   while (entries.length > LRU_MAX_ENTRIES || (totalBytes > LRU_MAX_BYTES && entries.length > 1)) {
@@ -53,7 +55,9 @@ const inflight = new Map<string, Promise<PreviewRecord>>();
 function load(url: string, date: string, bin: boolean): Promise<PreviewRecord> {
   const key = `pv:${url}`;
   let pending = inflight.get(key);
-  if (pending) return pending;
+  if (pending) {
+    return pending;
+  }
 
   pending = (async () => {
     const hit = await idbGet<StoredPreview>(key);
@@ -67,10 +71,14 @@ function load(url: string, date: string, bin: boolean): Promise<PreviewRecord> {
       let head = "";
       const result = await read(url, BIN_CAP_BYTES, (chunk) => {
         objectCounter.feed(chunk);
-        if (head.length < TEXT_CAP_BYTES) head += chunk.slice(0, TEXT_CAP_BYTES - head.length);
+        if (head.length < TEXT_CAP_BYTES) {
+          head += chunk.slice(0, TEXT_CAP_BYTES - head.length);
+        }
       });
       record = result.full ? { c: objectCounter.count } : { x: head };
-    } else record = { x: (await read(url, TEXT_CAP_BYTES)).text };
+    } else {
+      record = { x: (await read(url, TEXT_CAP_BYTES)).text };
+    }
     const stored: StoredPreview = { ...record, d: date };
     idbSet(key, stored);
     touch(key, (record.x?.length || 0) + 64);
@@ -85,7 +93,9 @@ function load(url: string, date: string, bin: boolean): Promise<PreviewRecord> {
 /** the preview of the file at `url` (modified `date`); `bin` reads it as a .bin's .bin.json */
 export const preview = (url: string, date: string, bin: boolean): Promise<Preview> =>
   load(url, date, bin).then((record) => {
-    if (record.c != null) return { count: record.c };
+    if (record.c != null) {
+      return { count: record.c };
+    }
     const snippet = record.x || "";
     // the highlighter's markup escapes the file's text
     return { html: /^\s*[[{]/.test(snippet) ? json(snippet) : text(snippet) };

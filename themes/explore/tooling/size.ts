@@ -16,6 +16,8 @@ runSizeReport((dist) => {
   const header = readFileSync(join(dist, LISTING_PAGE[0]), "utf8");
   const core = /src=["']?\/\.theme\/(v5\/core\.[\w-]+\.js)/.exec(header)?.[1];
   const css = /href=["']?\/\.theme\/(v5\/[\w.-]+\.css)/.exec(header)?.[1];
-  if (!core || !css) throw new Error(`${LISTING_PAGE[0]}: no core script or stylesheet in it`);
+  if (!core || !css) {
+    throw new Error(`${LISTING_PAGE[0]}: no core script or stylesheet in it`);
+  }
   return [{ name: "critical path", responses: [LISTING_PAGE, [core], [css]] }];
 });

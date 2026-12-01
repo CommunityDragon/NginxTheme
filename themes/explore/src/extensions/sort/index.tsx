@@ -24,7 +24,9 @@ export default function mount() {
   const doc = document;
   const list = doc.getElementById("list");
   const head = list?.querySelector("thead");
-  if (!list || !head) return;
+  if (!list || !head) {
+    return;
+  }
 
   // exact sizes and dates by name, from the folder's JSON listing
   const loadExact = exactValues();
@@ -34,10 +36,14 @@ export default function mount() {
 
   head.addEventListener("click", async (e) => {
     const link = (e.target as Element).closest?.<HTMLAnchorElement>("th a");
-    if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      return;
+    }
     const params = new URLSearchParams(link.search);
     const column = COLUMN_KEYS.indexOf(params.get("C") || "N");
-    if (column < 0) return;
+    if (column < 0) {
+      return;
+    }
     e.preventDefault();
     const descending = params.get("O") === "D";
     // a size or date sort waits (briefly) for the exact values; names need none

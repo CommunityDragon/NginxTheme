@@ -26,4 +26,6 @@ export const PathActions: FunctionComponent<PathActionsProps> = ({ t, jsonUrl })
   </>
 );
 
-if (import.meta.env.MODE === "development") PathActions.displayName = "PathActions";
+if (import.meta.env.MODE === "development") {
+  PathActions.displayName = "PathActions";
+}

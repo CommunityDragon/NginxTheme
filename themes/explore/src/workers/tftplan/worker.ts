@@ -41,12 +41,13 @@ function trimForPlanner(json: RawTftJson): PlannerData {
     const effects = (trait.effects || []).filter(
       (effect) => effect.minUnits !== undefined && effect.minUnits !== null,
     );
-    if (effects.length)
+    if (effects.length) {
       traits[trait.name] = [
         trait.icon,
         effects.map((effect) => effect.minUnits as number),
         effects.map((effect) => effect.style || 0),
       ];
+    }
   }
 
   const units = newestSet.champions
@@ -70,7 +71,9 @@ function trimForPlanner(json: RawTftJson): PlannerData {
 
   const seen = new Set<string>();
   for (const unit of units) {
-    while (seen.has(unit[0])) unit[0] += "_";
+    while (seen.has(unit[0])) {
+      unit[0] += "_";
+    }
     seen.add(unit[0]);
   }
 
@@ -84,7 +87,9 @@ addEventListener("message", async (e: MessageEvent<string>) => {
   } catch {
     return postMessage({ errorStatus: 0 } satisfies WorkerReply);
   }
-  if (!response.ok) return postMessage({ errorStatus: response.status } satisfies WorkerReply);
+  if (!response.ok) {
+    return postMessage({ errorStatus: response.status } satisfies WorkerReply);
+  }
   try {
     const data = trimForPlanner((await response.json()) as RawTftJson);
     postMessage({

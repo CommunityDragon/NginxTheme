@@ -22,7 +22,9 @@ const withStore = <T>(
   openDatabase().then(
     (database) =>
       new Promise((resolve) => {
-        if (!database) return resolve(undefined);
+        if (!database) {
+          return resolve(undefined);
+        }
         try {
           const request = run(database.transaction("kv", mode).objectStore("kv"));
           request.onsuccess = () => resolve(request.result as T);

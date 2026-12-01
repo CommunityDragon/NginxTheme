@@ -26,7 +26,9 @@ import {
 export async function run(host: Host, id: string, extensionModule: Module, element?: Element) {
   setHost(host);
   startBridges();
-  if (activeExtensions.has(id)) return;
+  if (activeExtensions.has(id)) {
+    return;
+  }
   const abortController = new AbortController();
   const ctx = makeContext(id, element, abortController);
   activeExtensions.set(id, { ctx, module: extensionModule, abortController });

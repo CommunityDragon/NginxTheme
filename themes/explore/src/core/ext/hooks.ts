@@ -29,7 +29,9 @@ export const addEntry = <T>(
   table.set(name, entries);
   return () => {
     const i = entries.indexOf(entry);
-    if (i >= 0) entries.splice(i, 1);
+    if (i >= 0) {
+      entries.splice(i, 1);
+    }
   };
 };
 
@@ -87,7 +89,9 @@ let wired = false;
 
 /** turns core's own events into hooks (runtime.ts lists them); once */
 export function startBridges() {
-  if (wired) return;
+  if (wired) {
+    return;
+  }
   wired = true;
   onEvent(SELECTION_EVENT, (selection) => emit(FILE_SELECT_HOOK, selection));
   onEvent(PINS_EVENT, () => emit(PINS_CHANGE_HOOK));
@@ -95,10 +99,13 @@ export function startBridges() {
   let isDark = html.classList.contains("dark");
   new MutationObserver(() => {
     const nowDark = html.classList.contains("dark");
-    if (nowDark === isDark) return;
+    if (nowDark === isDark) {
+      return;
+    }
     isDark = nowDark;
     emit(THEME_CHANGE_HOOK, nowDark);
   }).observe(html, { attributes: true, attributeFilter: ["class"] });
-  for (const eventName of ["popstate", "hashchange"])
+  for (const eventName of ["popstate", "hashchange"]) {
     addEventListener(eventName, () => emit(ROUTE_CHANGE_HOOK, location.href));
+  }
 }

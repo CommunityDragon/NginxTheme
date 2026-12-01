@@ -223,8 +223,12 @@ export class Index {
       (this.nameBytes?.length ?? 0) +
       (this.originalNameBytes?.length ?? 0);
 
-    for (const pieceText of this.pieces) size += pieceText?.length ?? 0;
-    for (const pieceText of this.originalPieces) size += pieceText?.length ?? 0;
+    for (const pieceText of this.pieces) {
+      size += pieceText?.length ?? 0;
+    }
+    for (const pieceText of this.originalPieces) {
+      size += pieceText?.length ?? 0;
+    }
     size += this.segmentText.length;
 
     for (const array of [
@@ -237,8 +241,9 @@ export class Index {
       this.dirMatches,
       this.headDirMatches,
       this.subtreeEndDir,
-    ])
+    ]) {
       size += array.byteLength;
+    }
 
     return size + this.pieceBytes.length * 2 + this.dirBytes.length * 2;
   }

@@ -124,18 +124,25 @@ export function listExtensions(): ExtInfo[] {
 /** ctx.extensions.set(): saves the user's choice; turns one with deactivate() off at once */
 export function setEnabled(id: string, want: boolean) {
   const row = extensionRows()[id];
-  if (!row || row.isRequired) return;
+  if (!row || row.isRequired) {
+    return;
+  }
   saveSwitch(id, want === row.isDefault ? null : want);
   const entry = activeExtensions.get(id);
-  if (!want && entry?.module.deactivate) switchOffNow(id);
+  if (!want && entry?.module.deactivate) {
+    switchOffNow(id);
+  }
   extensionsVersion.value++;
 }
 
 /** stores the user's choice in cd.ext; null drops it (back to the default) */
 function saveSwitch(id: string, want: boolean | null) {
   const switches = savedSwitches();
-  if (want === null) delete switches[id];
-  else switches[id] = want ? 1 : 0;
+  if (want === null) {
+    delete switches[id];
+  } else {
+    switches[id] = want ? 1 : 0;
+  }
   currentHost.CD.setStored(
     "cd.ext",
     Object.keys(switches).length ? JSON.stringify(switches) : null,
@@ -148,13 +155,18 @@ function saveSwitch(id: string, want: boolean | null) {
  */
 function switchOffNow(id: string) {
   const entry = activeExtensions.get(id);
-  if (!entry) return;
+  if (!entry) {
+    return;
+  }
   guarded(id, () => entry.module.deactivate?.(entry.ctx));
   entry.abortController.abort();
   activeExtensions.delete(id);
   currentHost.CD.disabledExtensions[id] = 1;
   doc.documentElement.classList.add(`is-extension-off-${id}`);
-  for (const command in commandOwner)
-    if (commandOwner[command] === id) delete currentHost.registeredCommands[command];
+  for (const command in commandOwner) {
+    if (commandOwner[command] === id) {
+      delete currentHost.registeredCommands[command];
+    }
+  }
   log("off", id);
 }

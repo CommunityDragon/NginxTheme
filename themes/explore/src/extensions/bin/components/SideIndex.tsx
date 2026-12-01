@@ -78,4 +78,6 @@ export const SideIndex: FunctionComponent<SideIndexProps> = (props) => {
   );
 };
 
-if (import.meta.env.MODE === "development") SideIndex.displayName = "SideIndex";
+if (import.meta.env.MODE === "development") {
+  SideIndex.displayName = "SideIndex";
+}

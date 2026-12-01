@@ -56,4 +56,6 @@ export const SearchBar: FunctionComponent<SearchBarProps> = ({ palette, onClose 
   );
 };
 
-if (import.meta.env.MODE === "development") SearchBar.displayName = "SearchBar";
+if (import.meta.env.MODE === "development") {
+  SearchBar.displayName = "SearchBar";
+}

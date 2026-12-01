@@ -42,7 +42,9 @@ let tracking = false;
 
 const fitViewport = () => {
   const viewport = window.visualViewport;
-  if (!viewport || !mounted) return;
+  if (!viewport || !mounted) {
+    return;
+  }
   const style = mounted.host.style;
   style.setProperty("--vvt", `${viewport.offsetTop}px`);
   style.setProperty("--vvh", `${viewport.height}px`);
@@ -54,16 +56,26 @@ const fitViewport = () => {
 
 function track(enabled: boolean) {
   const viewport = window.visualViewport;
-  if (!viewport || enabled === tracking) return;
+  if (!viewport || enabled === tracking) {
+    return;
+  }
   tracking = enabled;
-  for (const eventName of ["resize", "scroll"])
-    if (enabled) viewport.addEventListener(eventName, fitViewport);
-    else viewport.removeEventListener(eventName, fitViewport);
-  if (enabled) fitViewport();
+  for (const eventName of ["resize", "scroll"]) {
+    if (enabled) {
+      viewport.addEventListener(eventName, fitViewport);
+    } else {
+      viewport.removeEventListener(eventName, fitViewport);
+    }
+  }
+  if (enabled) {
+    fitViewport();
+  }
 }
 
 function paint() {
-  if (!mounted) return;
+  if (!mounted) {
+    return;
+  }
   render(
     mounted.open || mounted.closing ? (
       <Palette options={mounted.options} closing={mounted.closing} onClose={() => close()} />
@@ -74,22 +86,30 @@ function paint() {
 
 function focusInput() {
   const input = mounted?.host.querySelector<HTMLInputElement>(".search-bar input");
-  if (!input) return;
+  if (!input) {
+    return;
+  }
   input.focus({ preventScroll: true });
   // with a mouse, typing replaces the kept query; on touch, or while it is still being typed, the
   // caret goes to its end
-  if (!session.typing && matchMedia("(hover:hover)").matches) input.select();
-  else input.setSelectionRange(input.value.length, input.value.length);
+  if (!session.typing && matchMedia("(hover:hover)").matches) {
+    input.select();
+  } else {
+    input.setSelectionRange(input.value.length, input.value.length);
+  }
   session.typing = false;
 }
 
 function show() {
-  if (!mounted) return;
+  if (!mounted) {
+    return;
+  }
   clearTimeout(exitTimer);
   // a popover left open would sit above the palette
   try {
-    for (const popover of document.querySelectorAll<HTMLElement>(":popover-open"))
+    for (const popover of document.querySelectorAll<HTMLElement>(":popover-open")) {
       popover.hidePopover();
+    }
   } catch {}
   mounted.open = true;
   mounted.closing = false;
@@ -107,7 +127,9 @@ const shown = (element: Element | null): element is HTMLElement =>
   element instanceof HTMLElement && element.isConnected && element.getClientRects().length > 0;
 
 function close(now = false) {
-  if (!mounted?.open) return;
+  if (!mounted?.open) {
+    return;
+  }
   const current = mounted;
   current.open = false;
 
@@ -117,20 +139,26 @@ function close(now = false) {
     ? [current.opener, document.getElementById("projBtn")].find(shown)
     : undefined;
   const active = document.activeElement;
-  if (focusBack && focusBack !== document.body) focusBack.focus({ preventScroll: true });
-  else if (active instanceof HTMLElement && current.host.contains(active)) active.blur();
+  if (focusBack && focusBack !== document.body) {
+    focusBack.focus({ preventScroll: true });
+  } else if (active instanceof HTMLElement && current.host.contains(active)) {
+    active.blur();
+  }
 
   const finish = () => {
     clearTimeout(exitTimer);
-    if (mounted !== current || current.open) return;
+    if (mounted !== current || current.open) {
+      return;
+    }
     current.closing = false;
     paint();
     lockPage(false);
     track(false);
   };
 
-  if (now || matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
-  else {
+  if (now || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    finish();
+  } else {
     current.closing = true;
     paint();
     // phones fade through the opaque scrim: the sheet goes first, then the scrim (CSS)
@@ -173,7 +201,9 @@ export function mountSearch(
         close();
       }
     });
-    if (opts.query) session.query = opts.query;
+    if (opts.query) {
+      session.query = opts.query;
+    }
     // anything typed before the chunk arrived: core's stand-in field, or the page's own box
     const active = document.activeElement;
     if (active instanceof HTMLInputElement && active.value && !host.contains(active)) {
@@ -183,7 +213,9 @@ export function mountSearch(
   }
 
   if (!mounted || mounted.host !== host) {
-    if (mounted) render(null, mounted.host);
+    if (mounted) {
+      render(null, mounted.host);
+    }
     mounted = {
       host,
       options: opts,

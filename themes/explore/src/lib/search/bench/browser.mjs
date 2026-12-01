@@ -21,10 +21,11 @@ const opt = (k, d) => {
   return i >= 0 ? args[i + 1] : d;
 };
 const file = args.find((a, i) => !a.startsWith("--") && !(i && args[i - 1].startsWith("--")));
-if (!file)
+if (!file) {
   throw new Error(
     "usage: browser.mjs <files.exported.txt> [--mbps n] [--cpu n] [--chrome path] [--shots dir]",
   );
+}
 const mbps = +opt("--mbps", 0);
 const cpu = +opt("--cpu", 1);
 const shots = opt("--shots", "");
@@ -122,11 +123,12 @@ const srv = http.createServer(async (rq, rs) => {
     "cache-control": "no-cache",
   };
   const js = (b) => rs.writeHead(200, { ...h, "content-type": "text/javascript" }).end(b);
-  if (u.pathname === "/")
+  if (u.pathname === "/") {
     return rs
       .writeHead(200, { ...h, "content-type": "text/html" })
       .end(page('<script type="module" src="/page.js"></script>'));
-  if (u.pathname === "/ui")
+  }
+  if (u.pathname === "/ui") {
     return rs
       .writeHead(200, { ...h, "content-type": "text/html" })
       .end(
@@ -134,16 +136,25 @@ const srv = http.createServer(async (rq, rs) => {
           '<link rel="stylesheet" href="/index.css"><script type="module">import{mountSearch}from"/index.js";window.mountSearch=mountSearch</script>',
         ),
       );
-  if (u.pathname === "/page.js") return js(pageJs);
-  if (u.pathname === "/index.js") return js(paletteJs);
+  }
+  if (u.pathname === "/page.js") {
+    return js(pageJs);
+  }
+  if (u.pathname === "/index.js") {
+    return js(paletteJs);
+  }
   // the palette's own worker URL (new URL(..., import.meta.url)) lands on a deeper path
-  if (u.pathname === "/worker.ts" || u.pathname.endsWith("/worker.ts")) return js(workerJs);
-  if (u.pathname === "/index.css")
+  if (u.pathname === "/worker.ts" || u.pathname.endsWith("/worker.ts")) {
+    return js(workerJs);
+  }
+  if (u.pathname === "/index.css") {
     return rs.writeHead(200, { ...h, "content-type": "text/css" }).end(paletteCss ?? "");
-  if (u.pathname === "/json/latest/cdragon/")
+  }
+  if (u.pathname === "/json/latest/cdragon/") {
     return rs
       .writeHead(200, { ...h, "content-type": "application/json" })
       .end(JSON.stringify([{ name: "files.exported.txt", type: "file", mtime, size: raw.length }]));
+  }
   if (u.pathname === "/latest/cdragon/files.exported.txt") {
     const hd = {
       ...h,
@@ -152,19 +163,29 @@ const srv = http.createServer(async (rq, rs) => {
       etag: `W/${etag}`,
       "last-modified": mtime,
     };
-    if (rq.headers["if-none-match"]?.includes(etag)) return rs.writeHead(304, hd).end();
+    if (rq.headers["if-none-match"]?.includes(etag)) {
+      return rs.writeHead(304, hd).end();
+    }
     rs.writeHead(200, hd);
-    if (rq.method === "HEAD") return rs.end();
+    if (rq.method === "HEAD") {
+      return rs.end();
+    }
     gets++;
-    if (!mbps) return rs.end(gz);
+    if (!mbps) {
+      return rs.end(gz);
+    }
     // bandwidth cap: 16 KB writes paced to `mbps`
     const per = 16384;
     const t0 = performance.now();
     for (let o = 0; o < gz.length; o += per) {
-      if (!rs.write(gz.subarray(o, o + per))) await new Promise((ok) => rs.once("drain", ok));
+      if (!rs.write(gz.subarray(o, o + per))) {
+        await new Promise((ok) => rs.once("drain", ok));
+      }
       const due = ((o + per) * 8) / (mbps * 1000);
       const wait = due - (performance.now() - t0);
-      if (wait > 1) await new Promise((ok) => setTimeout(ok, wait));
+      if (wait > 1) {
+        await new Promise((ok) => setTimeout(ok, wait));
+      }
     }
     return rs.end();
   }
@@ -185,10 +206,11 @@ const out = {};
 
 async function fresh(ctx) {
   const pg = await ctx.newPage();
-  if (cpu > 1)
+  if (cpu > 1) {
     await (await ctx.newCDPSession(pg)).send("Emulation.setCPUThrottlingRate", {
       rate: cpu,
     });
+  }
   await pg.goto(`${origin}/`);
   await pg.waitForFunction(() => window.B);
   return pg;
@@ -217,7 +239,9 @@ async function fresh(ctx) {
       if (m.result.items.length) {
         first = performance.now() - t0;
         firstN = m.result.total;
-      } else await new Promise((ok) => setTimeout(ok, 50));
+      } else {
+        await new Promise((ok) => setTimeout(ok, 50));
+      }
     }
     await stop;
     const saved = await B.until((m) => m.type === "status" && m.status.ms.save != null);
@@ -316,11 +340,13 @@ async function fresh(ctx) {
     const typing = [];
     const per = {};
     const foc = {};
-    for (let rep = 0; rep < 11; rep++)
+    for (let rep = 0; rep < 11; rep++) {
       for (const w of WORDS) {
         await B.q("~reset~");
         const r = await B.q(w);
-        if (rep) cold.push(r.top);
+        if (rep) {
+          cold.push(r.top);
+        }
         if (rep) {
           foc[w] ??= [];
           foc[w].push(r.top);
@@ -328,15 +354,20 @@ async function fresh(ctx) {
         per[w] = Math.min(per[w] ?? 1e9, r.rt);
         per[`${w} #`] = r.total;
       }
-    for (let rep = 0; rep < 2; rep++)
+    }
+    for (let rep = 0; rep < 2; rep++) {
       for (const w of WORDS) {
         await B.q("~reset~");
-        for (let i = 1; i <= w.length; i++) typing.push((await B.q(w.slice(0, i))).top);
+        for (let i = 1; i <= w.length; i++) {
+          typing.push((await B.q(w.slice(0, i))).top);
+        }
       }
+    }
     const scope = await B.q("ahri", "game/assets/characters/");
     let mem = null;
-    if (crossOriginIsolated && performance.measureUserAgentSpecificMemory)
+    if (crossOriginIsolated && performance.measureUserAgentSpecificMemory) {
       mem = await performance.measureUserAgentSpecificMemory().catch(() => null);
+    }
     return {
       cold,
       typing,
@@ -352,23 +383,26 @@ async function fresh(ctx) {
     };
   }, WORDS);
   out.lat = lat;
-  for (const w of FOCUS)
+  for (const w of FOCUS) {
     console.log(
       `  focus ${w.padEnd(12)} top-50 round trip p50 ${pct(lat.foc[w], 0.5).toFixed(2)} p95 ${pct(lat.foc[w], 0.95).toFixed(2)} ms`,
     );
+  }
   console.log(
     `query round trip to the final top-50 (main thread, warm): cold p50 ${f1(pct(lat.cold, 0.5))} p95 ${f1(pct(lat.cold, 0.95))} max ${f1(Math.max(...lat.cold))} ms | typing p50 ${f1(pct(lat.typing, 0.5))} p95 ${f1(pct(lat.typing, 0.95))} max ${f1(Math.max(...lat.typing))} ms`,
   );
-  for (const w of WORDS)
+  for (const w of WORDS) {
     console.log(`  ${w.padEnd(20)} ${f1(lat.per[w]).padStart(7)} ms  ${lat.per[`${w} #`]} hits`);
+  }
   console.log(
     `  scoped "ahri" in game/assets/characters/: ${f1(lat.scope.rt)} ms, ${lat.scope.total} hits`,
   );
-  if (lat.mem)
+  if (lat.mem) {
     console.log(
       `memory (measureUserAgentSpecificMemory): total ${(lat.mem.bytes / 1e6).toFixed(1)} MB`,
       JSON.stringify(lat.mem.parts),
     );
+  }
   await ctx.close();
 }
 
@@ -464,6 +498,8 @@ for (const vp of [
   await ctx.close();
 }
 
-if (opt("--json", "")) fs.writeFileSync(opt("--json", ""), JSON.stringify(out, null, 1));
+if (opt("--json", "")) {
+  fs.writeFileSync(opt("--json", ""), JSON.stringify(out, null, 1));
+}
 await browser.close();
 srv.close();

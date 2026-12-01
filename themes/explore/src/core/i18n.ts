@@ -15,7 +15,9 @@ export const t = (key: string, values?: Record<string, string | number>): string
  *  words, core/view-words.ts). Kept apart from CD.dictionary so an English plural form (`.one`)
  *  never wins over the current language's `.other` in tn. */
 export const enFallback = (strings: Record<string, string>) => {
-  for (const key in strings) english[key] ??= strings[key];
+  for (const key in strings) {
+    english[key] ??= strings[key];
+  }
 };
 
 /** a number in the UI language (not the browser's), e.g. 12 345 / 12.345 / 12,345 */

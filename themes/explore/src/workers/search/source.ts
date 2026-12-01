@@ -29,7 +29,9 @@ export async function fetchListVersion(base: string, patch: string): Promise<Lis
       method: "HEAD",
       cache: "no-cache",
     });
-    if (head.status === 404) return { version: "none", size: 0 };
+    if (head.status === 404) {
+      return { version: "none", size: 0 };
+    }
     const version = `${head.headers.get("last-modified") ?? ""}|${(head.headers.get("etag") ?? "").replace(/^W\//, "")}`;
     return head.ok && version !== "|"
       ? { version, size: +(head.headers.get("content-length") ?? 0) }

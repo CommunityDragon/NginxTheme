@@ -74,16 +74,22 @@ export const ResultsBody: FunctionComponent<ResultsBodyProps> = ({ palette }) =>
   }
 };
 
-if (import.meta.env.MODE === "development") ResultsBody.displayName = "ResultsBody";
+if (import.meta.env.MODE === "development") {
+  ResultsBody.displayName = "ResultsBody";
+}
 
 // plain functions, not components: the notices stay the same elements across updates
 
 function downloadLine(palette: PaletteState): ComponentChildren {
   // "0%" reads as stuck: the number joins once there is one to show
-  if (palette.progress < 0.01) return palette.tr("palette.dl");
+  if (palette.progress < 0.01) {
+    return palette.tr("palette.dl");
+  }
   const text = palette.tr("palette.dlPct");
   const placeholderAt = text.indexOf("{pct}");
-  if (placeholderAt < 0) return text;
+  if (placeholderAt < 0) {
+    return text;
+  }
   return [
     text.slice(0, placeholderAt),
     <span class="search-results__percent">{palette.percentFormat.format(palette.progress)}</span>,

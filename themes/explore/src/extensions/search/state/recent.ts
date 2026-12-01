@@ -34,8 +34,9 @@ export const saveRecent = (recent: Recent) => {
 export const remember = (query: string, url: string) => {
   const recent = loadRecent();
   const trimmed = query.trim();
-  if (trimmed)
+  if (trimmed) {
     recent.q = [trimmed, ...recent.q.filter((earlier) => earlier !== trimmed)].slice(0, MAX_RECENT);
+  }
   recent.f = [url, ...recent.f.filter((earlier) => earlier !== url)].slice(0, MAX_RECENT);
   saveRecent(recent);
 };

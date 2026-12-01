@@ -9,19 +9,27 @@ let saved: { overflow: string; scrollbarGutter: string; scrollY: number } | null
 export function lockPage(locked: boolean) {
   const root = document.documentElement;
   if (locked) {
-    if (saved) return;
+    if (saved) {
+      return;
+    }
     saved = {
       overflow: root.style.overflow,
       scrollbarGutter: root.style.scrollbarGutter,
       scrollY,
     };
-    if (innerWidth > root.clientWidth) root.style.scrollbarGutter = "stable";
-    if (!overscanTop()) root.style.overflow = "hidden";
+    if (innerWidth > root.clientWidth) {
+      root.style.scrollbarGutter = "stable";
+    }
+    if (!overscanTop()) {
+      root.style.overflow = "hidden";
+    }
   } else if (saved) {
     const previous = saved;
     saved = null;
     root.style.overflow = previous.overflow;
     root.style.scrollbarGutter = previous.scrollbarGutter;
-    if (Math.abs(scrollY - previous.scrollY) > 1) scrollTo(0, previous.scrollY);
+    if (Math.abs(scrollY - previous.scrollY) > 1) {
+      scrollTo(0, previous.scrollY);
+    }
   }
 }

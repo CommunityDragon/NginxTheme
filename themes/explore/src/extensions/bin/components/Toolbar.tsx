@@ -43,4 +43,6 @@ export const Toolbar: FunctionComponent<ToolbarProps> = ({ t }) => (
   </>
 );
 
-if (import.meta.env.MODE === "development") Toolbar.displayName = "Toolbar";
+if (import.meta.env.MODE === "development") {
+  Toolbar.displayName = "Toolbar";
+}

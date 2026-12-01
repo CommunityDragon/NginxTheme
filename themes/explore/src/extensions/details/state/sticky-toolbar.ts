@@ -10,21 +10,27 @@ export function stickToolbar() {
   const html = doc.documentElement;
   const pathbar = doc.querySelector("#center > .pathbar");
   const filterInput = doc.getElementById("filt");
-  if (!pathbar) return;
+  if (!pathbar) {
+    return;
+  }
 
   let lastY = scrollTop();
   new IntersectionObserver(
     ([entry]) => {
       const stuck = !entry.isIntersecting && entry.boundingClientRect.top < 60;
       html.classList.toggle("is-toolbar-stuck", stuck);
-      if (!stuck) html.classList.remove("is-toolbar-shown");
+      if (!stuck) {
+        html.classList.remove("is-toolbar-shown");
+      }
     },
     { rootMargin: "-60px 0px 0px" },
   ).observe(pathbar);
 
   onScroll(() => {
     const y = scrollTop();
-    if (Math.abs(y - lastY) < 12) return;
+    if (Math.abs(y - lastY) < 12) {
+      return;
+    }
     html.classList.toggle(
       "is-toolbar-shown",
       html.classList.contains("is-toolbar-stuck") &&

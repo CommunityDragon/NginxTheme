@@ -17,19 +17,20 @@ export function scanShell(
     /<(\w+)\b([^>]*)>((?:[^<]*<(\w+)\b[^>]*\bdata-p=[^>]*>[^<]*<\/\4>)*[^<]*)<\/\1>/g,
   )) {
     const key = /\bdata-i=("?)([\w.-]+)\1/.exec(match[2])?.[2];
-    if (key)
+    if (key) {
       report(
         `${file} data-i`,
         key,
         decodeEntities(match[3].replace(placeholderElement, "{$3}").replace(/\s+/g, " ").trim()),
       );
+    }
   }
   for (const match of html.matchAll(/<\w+\b[^>]*>/g)) {
     const tag = match[0];
     const attributeValue = (name: string) =>
       new RegExp(`\\s${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`).exec(tag);
     const translatedAttributes = attributeValue("data-ia");
-    if (translatedAttributes)
+    if (translatedAttributes) {
       for (const pair of (
         translatedAttributes[1] ??
         translatedAttributes[2] ??
@@ -37,20 +38,26 @@ export function scanShell(
       ).split(";")) {
         const [attributeName, key] = pair.split(":");
         const value = attributeValue(attributeName);
-        if (value) report(`${file} data-ia`, key, decodeEntities(value[1] ?? value[2] ?? value[3]));
+        if (value) {
+          report(`${file} data-ia`, key, decodeEntities(value[1] ?? value[2] ?? value[3]));
+        }
       }
+    }
     const id = attributeValue("id")?.slice(1).find(Boolean);
     // data-<game> is the game's copy, data-v<view> a tool view's (vbin, vcdn, vdocs)
     const isGame = (name: string) => `games.${name}` in english;
     const keyFor = dataKeyFor(id, isGame);
-    if (keyFor)
-      for (const dataAttribute of tag.matchAll(/\sdata-([\w-]+)=(?:"([^"]*)"|([^\s>]+))/g))
-        if (!/^(i|ia)$/.test(dataAttribute[1]))
+    if (keyFor) {
+      for (const dataAttribute of tag.matchAll(/\sdata-([\w-]+)=(?:"([^"]*)"|([^\s>]+))/g)) {
+        if (!/^(i|ia)$/.test(dataAttribute[1])) {
           report(
             `${file} #${id} data-${dataAttribute[1]}`,
             keyFor(dataAttribute[1]),
             decodeEntities(dataAttribute[2] ?? dataAttribute[3]),
           );
+        }
+      }
+    }
   }
 }
 

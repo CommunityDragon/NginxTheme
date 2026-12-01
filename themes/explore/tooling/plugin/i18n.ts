@@ -46,16 +46,23 @@ const isPlural = (value: unknown): value is Dict =>
   );
 const flatten = (object: Json, prefix = "", out: Dict = {}): Dict => {
   for (const [key, value] of Object.entries(object)) {
-    if (value && typeof value === "object") flatten(value as Json, `${prefix}${key}.`, out);
-    else if (!WORDS_KEY.test(prefix + key)) out[prefix + key] = String(value);
+    if (value && typeof value === "object") {
+      flatten(value as Json, `${prefix}${key}.`, out);
+    } else if (!WORDS_KEY.test(prefix + key)) {
+      out[prefix + key] = String(value);
+    }
   }
   return out;
 };
 /** base keys of the plural objects ("list.nFiles") */
 const plurals = (object: Json, prefix = "", out = new Set<string>()) => {
-  for (const [key, value] of Object.entries(object))
-    if (isPlural(value)) out.add(prefix + key);
-    else if (value && typeof value === "object") plurals(value as Json, `${prefix}${key}.`, out);
+  for (const [key, value] of Object.entries(object)) {
+    if (isPlural(value)) {
+      out.add(prefix + key);
+    } else if (value && typeof value === "object") {
+      plurals(value as Json, `${prefix}${key}.`, out);
+    }
+  }
   return out;
 };
 /** a language's src/i18n/locales/<lang>.json, parsed */
@@ -142,9 +149,13 @@ export async function emitDictionaries(ctx: Emit, games: BuildGame[], pageFiles:
   };
   const plainKeys = Object.keys(english).filter((key) => !pluralBase(key));
   for (const file of readdirSync(LOCALES).sort()) {
-    if (!file.endsWith(".json")) continue;
+    if (!file.endsWith(".json")) {
+      continue;
+    }
     const lang = basename(file, ".json");
-    if (lang === "en") continue;
+    if (lang === "en") {
+      continue;
+    }
     const strings = locale(lang, games);
     const categories = new Intl.PluralRules(lang).resolvedOptions().pluralCategories;
     const keys = [
@@ -155,27 +166,33 @@ export async function emitDictionaries(ctx: Emit, games: BuildGame[], pageFiles:
     // never ship; npm run i18n:check lists them, the build only counts them
     const wanted = new Set(keys);
     const extra = Object.keys(strings).filter((key) => !wanted.has(key));
-    if (extra.length)
+    if (extra.length) {
       ctx.warn(
         `${file}: ${extra.length} key(s) not in en.json, dropped: ${extra.slice(0, 5).join(", ")}${extra.length > 5 ? ", …" : ""}`,
       );
+    }
     const blocking: Dict = {};
     const lazyStrings: Dict = {};
     const conditional: Dict = {};
     /** the file a string ships in: the lazy one, the conditional one, or the one every page
      *  blocks on */
     const dictionaryFor = (key: string, base: string) => {
-      if (isLazy(base || key)) return lazyStrings;
+      if (isLazy(base || key)) {
+        return lazyStrings;
+      }
       return CONDITIONAL_KEY.test(key) ? conditional : blocking;
     };
     for (const key of keys) {
       const base = pluralBase(key);
-      if (strings[key] && (base || strings[key] !== english[key]))
+      if (strings[key] && (base || strings[key] !== english[key])) {
         dictionaryFor(key, base)[key] = strings[key];
+      }
     }
     // the language's typography rides along under a key no string uses (boot/i18n.ts)
     const typography = langCss(lang);
-    if (typography) blocking["~css"] = typography;
+    if (typography) {
+      blocking["~css"] = typography;
+    }
     const lazyScript = `export default ${JSON.stringify(lazyStrings)};\n`;
     const lazyFile = `v5/i18n/${lang}.x.${hash6(lazyScript)}.js`;
     ctx.emitFile({ type: "asset", fileName: lazyFile, source: lazyScript });

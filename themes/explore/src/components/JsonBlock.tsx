@@ -14,4 +14,6 @@ export const JsonBlock: FunctionComponent<JsonBlockProps> = ({ src }) => (
   <pre class="json-block" dangerouslySetInnerHTML={{ __html: highlightJson(src) }} />
 );
 
-if (import.meta.env.MODE === "development") JsonBlock.displayName = "JsonBlock";
+if (import.meta.env.MODE === "development") {
+  JsonBlock.displayName = "JsonBlock";
+}

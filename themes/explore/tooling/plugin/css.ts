@@ -22,9 +22,13 @@ export const cssPlugin = (state: State): Plugin => ({
   enforce: "pre",
   transform(code, id) {
     const file = id.split("?")[0];
-    if (!file.endsWith(".css")) return null;
+    if (!file.endsWith(".css")) {
+      return null;
+    }
     const css = gameCss(inlineImports(code, file, this), state.games);
-    if (css === null) return null;
+    if (css === null) {
+      return null;
+    }
     watchManifests(this, state);
     return { code: css, map: null };
   },

@@ -26,7 +26,9 @@ import { sheetHistory } from "./state/sheet-history";
 export default function mount(ctx: Ctx) {
   const doc = document;
   const nav = doc.getElementById("nav");
-  if (!nav || nav.dataset.nm) return;
+  if (!nav || nav.dataset.nm) {
+    return;
+  }
   nav.dataset.nm = "1";
   const style = doc.createElement("style");
   style.textContent = css;
@@ -65,8 +67,13 @@ export default function mount(ctx: Ctx) {
     toggle: menu.toggle,
   });
 
-  if (popup.reopen >= 0) panel.show(popup.reopen);
+  if (popup.reopen >= 0) {
+    panel.show(popup.reopen);
+  }
   // on a phone, build the (hidden) sheet ahead, so the first tap only has to show it
-  else if (phone.matches) menu.prebuild();
-  else if (matchMedia("(hover:hover)").matches) openHovered();
+  else if (phone.matches) {
+    menu.prebuild();
+  } else if (matchMedia("(hover:hover)").matches) {
+    openHovered();
+  }
 }

@@ -66,4 +66,6 @@ export const ScopeBar: FunctionComponent<ScopeBarProps> = ({ palette, patch }) =
   );
 };
 
-if (import.meta.env.MODE === "development") ScopeBar.displayName = "ScopeBar";
+if (import.meta.env.MODE === "development") {
+  ScopeBar.displayName = "ScopeBar";
+}

@@ -32,7 +32,9 @@ for (const popover of popovers) {
   let opener: Element | null = null; // the button that opened it
   const resizeObserver = new ResizeObserver(() => {
     const h = popover.scrollHeight;
-    if (!opener || !h || h === lastHeight || !popover.matches(":popover-open")) return;
+    if (!opener || !h || h === lastHeight || !popover.matches(":popover-open")) {
+      return;
+    }
     lastHeight = h;
     const wasUp = popover.classList.contains("up");
     place(popover, opener, h);
@@ -51,20 +53,30 @@ for (const popover of popovers) {
       );
     }
   });
-  for (const child of popover.children) resizeObserver.observe(child);
+  for (const child of popover.children) {
+    resizeObserver.observe(child);
+  }
   popover.addEventListener("beforetoggle", (e) => {
-    if ((e as ToggleEvent).newState !== "open") return;
+    if ((e as ToggleEvent).newState !== "open") {
+      return;
+    }
     opener =
       (e as ToggleEvent & { source?: Element | null }).source ||
       doc.querySelector(`[popovertarget="${popover.id}"]`);
-    if (!opener) return;
+    if (!opener) {
+      return;
+    }
     place(popover, opener, lastHeight);
     openScrollY = scrollTop();
   });
 }
 
 const closePopovers = () => {
-  for (const popover of popovers) if (popover.matches(":popover-open")) popover.hidePopover();
+  for (const popover of popovers) {
+    if (popover.matches(":popover-open")) {
+      popover.hidePopover();
+    }
+  }
 };
 
 onScroll(() => Math.abs(scrollTop() - openScrollY) > 8 && closePopovers());

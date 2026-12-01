@@ -28,8 +28,9 @@ html.classList.add("is-dictionary-loading");
 // this language's rules from src/i18n/lang.css (fonts, tracking, the .is-dictionary-loading rule),
 // the build puts them under "~css"; added before <body> is parsed, so the first paint already has
 // them
-if (L["~css"])
+if (L["~css"]) {
   doc.head.append(Object.assign(doc.createElement("style"), { textContent: L["~css"] }));
+}
 
 // labels nginx renders itself (parent row, column heads) are replaced through CSS
 // content: var(--t-*)
@@ -40,9 +41,11 @@ const labelKeys: Record<string, string> = {
   date: "fileExplorer.modified",
 };
 
-for (const label in labelKeys)
-  if (L[labelKeys[label]])
+for (const label in labelKeys) {
+  if (L[labelKeys[label]]) {
     html.style.setProperty(`--t-${label}`, JSON.stringify(L[labelKeys[label]]));
+  }
+}
 
 // A string may hold {name} for a child element marked data-p=name (a link inside a sentence), so
 // the sentence is translated whole and the element moves to wherever the language puts it. A
@@ -98,22 +101,36 @@ const translateTree = (root: ParentNode) =>
 const translateInserted = (node: Node) => {
   if (node.nodeType === 3) {
     const parent = node.parentElement;
-    if (parent?.hasAttribute("data-i")) translateElement(parent);
+    if (parent?.hasAttribute("data-i")) {
+      translateElement(parent);
+    }
     return;
   }
-  if (node.nodeType !== 1) return;
+  if (node.nodeType !== 1) {
+    return;
+  }
   const element = node as Element;
-  if (element.id === "path") observer.disconnect();
-  if (element.hasAttribute("data-i") || element.hasAttribute("data-ia")) translateElement(element);
-  if (element.hasAttribute("data-p") && element.parentElement)
+  if (element.id === "path") {
+    observer.disconnect();
+  }
+  if (element.hasAttribute("data-i") || element.hasAttribute("data-ia")) {
+    translateElement(element);
+  }
+  if (element.hasAttribute("data-p") && element.parentElement) {
     translateElement(element.parentElement);
-  if (element.firstElementChild) translateTree(element);
+  }
+  if (element.firstElementChild) {
+    translateTree(element);
+  }
 };
 
 const observer = new MutationObserver((records) => {
   for (const record of records) {
-    if (record.type === "characterData") translateInserted(record.target);
-    else record.addedNodes.forEach(translateInserted);
+    if (record.type === "characterData") {
+      translateInserted(record.target);
+    } else {
+      record.addedNodes.forEach(translateInserted);
+    }
   }
 });
 

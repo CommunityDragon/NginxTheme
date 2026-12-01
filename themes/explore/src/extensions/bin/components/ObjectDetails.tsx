@@ -103,4 +103,6 @@ export const ObjectDetails: FunctionComponent<ObjectDetailsProps> = ({
   );
 };
 
-if (import.meta.env.MODE === "development") ObjectDetails.displayName = "ObjectDetails";
+if (import.meta.env.MODE === "development") {
+  ObjectDetails.displayName = "ObjectDetails";
+}

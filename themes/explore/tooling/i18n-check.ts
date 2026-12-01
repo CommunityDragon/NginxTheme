@@ -91,9 +91,11 @@ export async function check() {
       return { name, dir, english: flatten(readJson(join(dir, "en.json"))) };
     }),
   ];
-  for (const { name, dir, english } of dictionaries)
+  for (const { name, dir, english } of dictionaries) {
     for (const tag of tags) {
-      if (tag === "en") continue;
+      if (tag === "en") {
+        continue;
+      }
       const file = join(dir, `${tag}.json`);
       const report: Report = existsSync(file)
         ? compare(
@@ -110,6 +112,7 @@ export async function check() {
           };
       out.dictionaryReports.push({ dictionary: name, tag, ...report });
     }
+  }
 
   // ---- source: inline English, unknown and unused keys (main dictionary only)
   // the game tables (shared/games/<id>/) name their keys too: the landing's groups and captions
@@ -122,17 +125,20 @@ export async function check() {
     extensionIds,
     commandIds,
   );
-  for (const { name, dir, english } of dictionaries.slice(1))
+  for (const { name, dir, english } of dictionaries.slice(1)) {
     unused.push(...unusedInExtension(name, dir, english));
+  }
   out.source = { drift, unknown: [...unknown].sort(), unused };
   return out;
 }
 
 const tally = (result: Awaited<ReturnType<typeof check>>) => {
   const totals = { missing: 0, extra: 0, placeholder: 0, plural: 0 };
-  for (const report of result.dictionaryReports)
-    for (const field of Object.keys(totals) as (keyof typeof totals)[])
+  for (const report of result.dictionaryReports) {
+    for (const field of Object.keys(totals) as (keyof typeof totals)[]) {
       totals[field] += report[field].length;
+    }
+  }
   return totals;
 };
 
@@ -162,23 +168,31 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(
       `\ni18n: ${result.langs.length} languages · ${totals.missing} missing · ${totals.plural} plural forms missing · ${totals.extra} extra · ${totals.placeholder} placeholder · ${source.drift.length} drift · ${source.unknown.length} unknown · ${source.unused.length} unused${problems ? "  (npm run i18n:check)" : ""}`,
     );
-    if (untranslatedLangs.length) console.log(`  untranslated: ${untranslatedLangs.join(", ")}`);
+    if (untranslatedLangs.length) {
+      console.log(`  untranslated: ${untranslatedLangs.join(", ")}`);
+    }
   } else {
     const list = (title: string, items: string[]) => {
-      if (!items.length) return;
+      if (!items.length) {
+        return;
+      }
       console.log(`  ${title} (${items.length})`);
-      for (const item of items) console.log(`    ${item}`);
+      for (const item of items) {
+        console.log(`    ${item}`);
+      }
     };
-    if (result.badTags.length)
+    if (result.badTags.length) {
       console.log(`locale tags that are not canonical BCP 47: ${result.badTags.join(", ")}`);
+    }
     for (const report of result.dictionaryReports) {
       if (
         !report.missing.length &&
         !report.extra.length &&
         !report.placeholder.length &&
         !report.plural.length
-      )
+      ) {
         continue;
+      }
       console.log(`${report.dictionary} ${report.tag}`);
       list("missing", report.missing);
       list("plural forms missing", report.plural);
@@ -193,5 +207,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       `\n${result.langs.length} languages (${result.langs.join(", ")}): ${totals.missing} missing, ${totals.plural} plural forms missing, ${totals.extra} extra, ${totals.placeholder} placeholder, ${source.drift.length} drift, ${source.unknown.length} unknown, ${source.unused.length} unused`,
     );
   }
-  if (args.has("--strict") && problems) process.exit(1);
+  if (args.has("--strict") && problems) {
+    process.exit(1);
+  }
 }

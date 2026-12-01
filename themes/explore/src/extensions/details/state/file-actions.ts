@@ -17,7 +17,7 @@ export function fileActions(ctx: Ctx) {
   return (name: string): FileActionLink | undefined => {
     for (const action of actions) {
       const match = action.pattern.exec(name);
-      if (match)
+      if (match) {
         return {
           icon: action.icon,
           label: ctx.t(action.label, action.en),
@@ -25,6 +25,7 @@ export function fileActions(ctx: Ctx) {
             encodeURIComponent(group === "name" ? name : match[+group] || ""),
           ),
         };
+      }
     }
   };
 }

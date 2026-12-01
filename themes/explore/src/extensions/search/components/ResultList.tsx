@@ -52,7 +52,9 @@ export const ResultList: FunctionComponent<ResultListProps> = ({ palette }) => {
   );
 };
 
-if (import.meta.env.MODE === "development") ResultList.displayName = "ResultList";
+if (import.meta.env.MODE === "development") {
+  ResultList.displayName = "ResultList";
+}
 
 /** under the list: "Show more" while there are more results, "Clear" under the recents */
 function buttonUnder(palette: PaletteState) {

@@ -9,5 +9,7 @@ export const copyText = (ctx: Ctx, text: string) =>
 export const connectCopyButtons = (ctx: Ctx, root: Element) =>
   root.addEventListener("click", (e) => {
     const button = (e.target as Element).closest<HTMLElement>("[data-copy]");
-    if (button) copyText(ctx, button.dataset.copy || "");
+    if (button) {
+      copyText(ctx, button.dataset.copy || "");
+    }
   });

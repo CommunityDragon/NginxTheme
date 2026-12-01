@@ -7,8 +7,9 @@ import { join } from "node:path";
 export const walk = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
-    if (statSync(path).isDirectory())
+    if (statSync(path).isDirectory()) {
       return /^(i18n|bench|node_modules)$/.test(name) ? [] : walk(path);
+    }
     return /\.(ts|tsx|html|svg|mjs)$/.test(name) ? [path] : [];
   });
 
@@ -32,14 +33,21 @@ export const callArguments = (source: string, start: number) => {
     const char = source[i];
     if (quote) {
       current += char;
-      if (char === "\\") current += source[++i];
-      else if (char === quote) quote = "";
+      if (char === "\\") {
+        current += source[++i];
+      } else if (char === quote) {
+        quote = "";
+      }
       continue;
     }
-    if (char === '"' || char === "'" || char === "`") quote = char;
-    else if ("([{".includes(char)) depth++;
-    else if (")]}".includes(char)) {
-      if (!depth) break;
+    if (char === '"' || char === "'" || char === "`") {
+      quote = char;
+    } else if ("([{".includes(char)) {
+      depth++;
+    } else if (")]}".includes(char)) {
+      if (!depth) {
+        break;
+      }
       depth--;
     } else if (char === "," && !depth) {
       args.push(current.trim());
@@ -48,13 +56,17 @@ export const callArguments = (source: string, start: number) => {
     }
     current += char;
   }
-  if (current.trim()) args.push(current.trim());
+  if (current.trim()) {
+    args.push(current.trim());
+  }
   return args;
 };
 /** the text of a string-literal argument ('…', "…" or a `…` without ${}), else null */
 export const literalText = (argument: string | undefined) => {
   const match = argument && /^(["'])((?:\\.|(?!\1).)*)\1$/s.exec(argument);
-  if (match) return unescapeText(match[2]);
+  if (match) {
+    return unescapeText(match[2]);
+  }
   const isPlainTemplate = argument !== undefined && /^`[^`$]*`$/.test(argument);
   return isPlainTemplate ? argument.slice(1, -1) : null;
 };

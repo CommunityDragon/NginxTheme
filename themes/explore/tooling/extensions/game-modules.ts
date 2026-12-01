@@ -31,7 +31,9 @@ export function verModule(games: BuildGame[]) {
           `[${toSource(entry.field)}${entry.regex ? `,${regexLiteral(entry.regex)}` : ""}]`,
       )
       .join(",")}]`;
-    if (!readLists.includes(readList)) readLists.push(readList);
+    if (!readLists.includes(readList)) {
+      readLists.push(readList);
+    }
     return `[${toSource(game.id)},${toSource(game.channels)},${toSource(game.version.url)},r${readLists.indexOf(readList)},${game.version.newest ? 1 : 0}]`;
   });
   return `${readLists.map((list, i) => `const r${i}=${list};`).join("")}export default [${rows.join(",")}];`;
@@ -45,7 +47,9 @@ export function landModule(games: BuildGame[]) {
     const cards: string[] = [];
     for (const file of readdirSync(game.dir).sort()) {
       const match = /^card(?:-([a-z]+))?\.webp$/.exec(file);
-      if (!match) continue;
+      if (!match) {
+        continue;
+      }
       const channel = match[1] || "latest";
       imports.push(`import c${imports.length} from ${toSource(join(game.dir, file))};`);
       cards.push(
