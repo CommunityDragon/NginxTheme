@@ -334,11 +334,14 @@ function showLinkedCard(cardWindow: CardWindow) {
   if (fileName === null) {
     return;
   }
-  settle(() => {
-    if (isGridView() && location.hash === linkedHash) {
-      cardWindow.showCard((row) => row.name === fileName, false);
-    }
-  });
+  // a card that fails to show must not stop the rest of mount
+  try {
+    settle(() => {
+      if (isGridView() && location.hash === linkedHash) {
+        cardWindow.showCard((row) => row.name === fileName, false);
+      }
+    });
+  } catch {}
 }
 
 /** the file name a #f= hash names, null for none (or one that does not decode) */
