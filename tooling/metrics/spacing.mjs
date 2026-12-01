@@ -18,11 +18,11 @@ const walk = (d) =>
   readdirSync(d).flatMap((f) => {
     const p = join(d, f);
     if (f === "node_modules" || f.startsWith(".")) return [];
-    return statSync(p).isDirectory()
-      ? walk(p)
-      : /\.(ts|tsx)$/.test(f) && !f.endsWith(".d.ts")
-        ? [p]
-        : [];
+    if (statSync(p).isDirectory()) {
+      return walk(p);
+    }
+    const isSource = /\.(ts|tsx)$/.test(f) && !f.endsWith(".d.ts");
+    return isSource ? [p] : [];
   });
 const isFn = (n) =>
   ts.isFunctionDeclaration(n) ||
@@ -84,12 +84,7 @@ for (const path of walk(root)) {
           declLine.set(d.name.text, lineOf(s.getStart(sf)));
   }
   for (const s of tops) {
-    const own =
-      ts.isFunctionDeclaration(s) && s.name
-        ? s.name.text
-        : ts.isVariableStatement(s) && ts.isIdentifier(s.declarationList.declarations[0]?.name)
-          ? s.declarationList.declarations[0].name.text
-          : null;
+    const own = declaredName(s);
     if (!own || !declLine.has(own)) continue;
     const seen = new Set();
     const scan = (n) => {
@@ -124,12 +119,7 @@ for (const path of walk(root)) {
           longest = Math.max(longest, run);
         }
         const blanks = inner.filter(Boolean).length;
-        const name =
-          n.name && ts.isIdentifier(n.name)
-            ? n.name.text
-            : ts.isVariableDeclaration(n.parent) && ts.isIdentifier(n.parent.name)
-              ? n.parent.name.text
-              : "(anonymous)";
+        const name = functionName(n);
         fns.push({
           file: rel,
           line: open + 1,
@@ -215,3 +205,26 @@ if (out) {
   writeFileSync(out, JSON.stringify({ report, fns, files }, null, 1));
 }
 console.log(JSON.stringify(showLists ? report : report.summary, null, 1));
+
+/** the name a top-level function or variable statement declares; null for anything else */
+function declaredName(s) {
+  if (ts.isFunctionDeclaration(s) && s.name) {
+    return s.name.text;
+  }
+  const first = ts.isVariableStatement(s) ? s.declarationList.declarations[0] : undefined;
+  if (first && ts.isIdentifier(first.name)) {
+    return first.name.text;
+  }
+  return null;
+}
+
+/** a function's own name, else the variable it is assigned to, else "(anonymous)" */
+function functionName(n) {
+  if (n.name && ts.isIdentifier(n.name)) {
+    return n.name.text;
+  }
+  if (ts.isVariableDeclaration(n.parent) && ts.isIdentifier(n.parent.name)) {
+    return n.parent.name.text;
+  }
+  return "(anonymous)";
+}

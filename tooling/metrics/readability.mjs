@@ -17,11 +17,11 @@ const walk = (d) =>
   readdirSync(d).flatMap((f) => {
     const p = join(d, f);
     if (f === "node_modules" || f.startsWith(".")) return [];
-    return statSync(p).isDirectory()
-      ? walk(p)
-      : /\.(ts|tsx)$/.test(f) && !f.endsWith(".d.ts")
-        ? [p]
-        : [];
+    if (statSync(p).isDirectory()) {
+      return walk(p);
+    }
+    const isSource = /\.(ts|tsx)$/.test(f) && !f.endsWith(".d.ts");
+    return isSource ? [p] : [];
   });
 const LOOP_OK = new Set([
   "i",
@@ -161,12 +161,7 @@ for (const path of walk(root)) {
     if (ts.isNonNullExpression(n)) file.nonNull++;
     if (n.kind === K.AnyKeyword) file.anyType++;
     if (ts.isStringLiteral(n) && /^cd:/.test(n.text)) file.cdEvents++;
-    const cond =
-      ts.isIfStatement(n) || ts.isWhileStatement(n) || ts.isDoStatement(n)
-        ? n.expression
-        : ts.isConditionalExpression(n)
-          ? n.condition
-          : null;
+    const cond = conditionOf(n);
     if (cond) {
       let found = false;
       const scan = (c) => {
@@ -358,3 +353,14 @@ if (out) {
   writeFileSync(out, JSON.stringify({ report, files }, null, 1));
 }
 console.log(JSON.stringify(showLists ? report : report.summary, null, 1));
+
+/** the condition an if, while, do or ?: tests; null for any other node */
+function conditionOf(n) {
+  if (ts.isIfStatement(n) || ts.isWhileStatement(n) || ts.isDoStatement(n)) {
+    return n.expression;
+  }
+  if (ts.isConditionalExpression(n)) {
+    return n.condition;
+  }
+  return null;
+}
