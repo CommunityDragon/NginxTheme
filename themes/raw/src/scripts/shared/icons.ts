@@ -11,6 +11,7 @@ import { escapeHtml } from "./text.ts";
 export const THUMBNAIL_FILE = /\.(png|jpe?g|webp)$/i;
 const IMAGE_FILE = /\.(tex|dds|svg|gif|tga|bmp|ico|atlas)$/i;
 const AUDIO_FILE = /\.(wem|bnk|ogg|wav|mp3|webm|mp4)$/i;
+
 const CODE_FILE =
   /\.(json|js|css|html?|xml|txt|lua|py|ini|cfg|yaml|stringtable|csv|md|preload|luabin|bin)$/i;
 

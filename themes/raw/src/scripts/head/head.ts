@@ -7,6 +7,7 @@ const root = document.documentElement;
 // The theme chosen with the theme button (page/nav/theme-toggle.ts): 'd' dark, 'l' light, unset to
 // follow the system.
 let savedTheme: string | undefined;
+
 try {
   savedTheme = localStorage.t;
 } catch {}
@@ -15,9 +16,11 @@ try {
 if (/Mac|iP/.test(navigator.platform)) {
   root.classList.add("is-mac");
 }
+
 if (savedTheme ? savedTheme === "d" : !matchMedia("(prefers-color-scheme:light)").matches) {
   root.classList.add("is-dark-theme");
 }
+
 if (location.pathname === "/") {
   root.classList.add("is-home-page");
 }
