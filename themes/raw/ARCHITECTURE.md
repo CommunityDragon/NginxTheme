@@ -220,3 +220,58 @@ Paths below are under `src/scripts/` unless they start with `styles/`.
    screenful at once).
 8. **Clearing** (the X, Esc, an empty field, "Back to folder"): `clearSearch()` drops the pending
    query, stops the drawing, hides the card and brings the listing back.
+
+## 6. Reading and writing a file
+
+The same rules as explore, with the same numbers; the studies and guides behind each are listed in
+[explore's ARCHITECTURE.md](../explore/ARCHITECTURE.md#6-reading-and-writing-a-file). "Checked"
+means `npm run lint` fails on it (`tooling/check-structure.ts` at the repo root, shared with
+explore; it also fails on an import cycle).
+
+**Names and parameters**
+
+- R1: a name that lies about the type or role is a bug. Fix wrong names before short ones.
+- R2: name length follows scope: `i` or `e` in a few lines, full words for anything module-level
+  or exported.
+- R3: at most three positional parameters; more become one object with named fields.
+
+**Functions**
+
+- R4: a long function reads like a table of contents: it calls named steps, and the steps sit
+  below it in the same file. No tiny files for them.
+- R5: no `a && doThing()` or `a || doThing()` as a statement; write `if`. Checked.
+- R6: braces on every `if`, `for` and `while` (Biome `useBlockStatements`).
+- R7: no `++` or `--` inside another expression. Checked.
+- R8: no implicit coercion (`!!x`, `x == y`); write the comparison.
+- R9: outside hot code, `for…of`, array methods and named predicates instead of index loops. Hot
+  code (`src/scripts/worker/search-index/`, the drawing loops in `search/draw.ts`) keeps index
+  loops and may reuse its locals, with a comment on why.
+- R10: a complex condition gets a name (`const isPlainSlash = …`). Avoid double negatives.
+- R11: no nested ternaries: `if`/`else`, or a lookup table (Biome `noNestedTernary`).
+- R12: numbers get a name. Hash and bit-mixing constants stay literal.
+- R13: each mutable variable has one owner: a module `let` is written only in its own file, other
+  files call its functions. No `export let`. Checked.
+- R14: flags are named fields, not bits; hot code may keep bits behind named helpers and a layout
+  comment.
+- R15: a comment says why. A comment that says what the code does becomes a function name.
+- R16–R18: cognitive complexity is a list to work down (Biome warns above 25), line counts and
+  nesting depth are not goals, and a formatter-only change is not readability work.
+
+**Spacing and order**
+
+- R19: inside a function, one blank line where the step changes; never two in a row. Checked: a
+  body of 20 lines or more with no blank line fails.
+- R20: a function that needs three or more paragraphs, or a heading comment over each, becomes a
+  table of contents (R4).
+- R21: keep together what belongs together: related `let`s as one group, a value declared just
+  before its first use, a guard and its `return` with no blank line between.
+- R22: one blank line between top-level declarations when either spans more than one line.
+  Checked.
+- R23: stepdown order: the exported entry first, its helpers below it in the order it calls them,
+  as `function` declarations.
+- R24: order by meaning, never by date added: a new helper goes under its first caller.
+- R25: before wrapping a long condition or chain, pull out named consts; otherwise accept Biome's
+  wrapping.
+
+**Before you send a change**: could someone new find the code for this change from its name
+alone; is each long function a table of contents; do `npm run typecheck` and `npm run lint` pass?

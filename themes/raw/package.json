@@ -8,7 +8,8 @@
     "preview": "vite build && vite preview",
     "build": "vite build && node tooling/size.ts dist",
     "typecheck": "tsc && tsc -p src/scripts && tsc -p src/scripts/worker",
-    "lint": "biome check",
+    "lint": "biome check && npm run -s check:structure",
+    "check:structure": "node ../../tooling/check-structure.ts",
     "lint:fix": "biome check --write"
   },
   "devDependencies": {
