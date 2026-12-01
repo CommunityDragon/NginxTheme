@@ -7,7 +7,7 @@
 // updateStatus() redraws the bar from them.
 import { $$ } from "../shared/dom.ts";
 import { mainElement, queryText, resultsCard } from "./page-elements.ts";
-import { patch } from "./search-options.ts";
+import { currentPatch } from "./search-options.ts";
 
 /**
  * How far along a patch's file list is, as the worker reports it. First the download
@@ -30,7 +30,7 @@ let drawnFraction = 1;
 /** Keeps a patch's progress, and shows it if that is the patch being searched. */
 export function showPatchProgress(patchName: string, progress: PatchProgress) {
   patchProgress[patchName] = progress;
-  if (patchName === patch) updateStatus();
+  if (patchName === currentPatch()) updateStatus();
 }
 
 /**
@@ -64,7 +64,7 @@ export function showDrawProgress(fraction: number) {
  * results.ts shows.
  */
 export function updateStatus() {
-  const progress: PatchProgress | { phase?: never } = patchProgress[patch] || {};
+  const progress: PatchProgress | { phase?: never } = patchProgress[currentPatch()] || {};
   const toMegabytes = (bytes: number) => (bytes / 1e6).toFixed(0);
 
   const isDownloading = progress.phase === "download";
@@ -116,7 +116,9 @@ export function updateStatus() {
   }
   for (const label of $$(".search-status")) {
     label.textContent = statusText;
-    label.title = isDownloading ? `Downloading the ${patch} file list, once per patch` : "";
+    label.title = isDownloading
+      ? `Downloading the ${currentPatch()} file list, once per patch`
+      : "";
   }
 
   resultsCard().setAttribute("aria-busy", isBusy);

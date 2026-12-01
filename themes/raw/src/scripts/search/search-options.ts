@@ -1,7 +1,8 @@
 // The search options: the patch, the scope (this folder or the whole patch) and regex.
 //
 // They change only through setPatch(), setScope() and setRegex() below, which also update the
-// option pills. The pills appear twice: under the hero search, and in the nav search's panel,
+// option pills, and the other files read them through currentPatch(), currentScope() and
+// isRegexOn(). The pills appear twice: under the hero search, and in the nav search's panel,
 // which holds a copy (init.ts). In the patch and scope groups, a sliding highlight sits under the
 // selected pill. Changing an option doesn't search again by itself: the caller (init.ts) does.
 import { $$ } from "../shared/dom.ts";
@@ -10,14 +11,18 @@ import { heroInput, navInput, searchContext } from "./page-elements.ts";
 /** Where the search looks: this folder and its subfolders, or the whole patch. */
 export type SearchScope = "folder" | "patch";
 
+let patch = "";
+let scope: SearchScope = "folder";
+let regex = false;
+
 /** The patch being searched. */
-export let patch = "";
+export const currentPatch = () => patch;
 
 /** Where the search looks. */
-export let scope: SearchScope = "folder";
+export const currentScope = () => scope;
 
 /** Whether the query is a regular expression. */
-export let regex = false;
+export const isRegexOn = () => regex;
 
 /** Whether the search is limited to the current folder (and the page is inside one). */
 export const isFolderScope = () => scope === "folder" && !!searchContext().dir;

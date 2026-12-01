@@ -5,7 +5,7 @@ import type { FromWorker } from "../worker/protocol.ts";
 import { drawResults } from "./draw.ts";
 import { activeInput, queryText, resultsCard } from "./page-elements.ts";
 import { showEmptyMessage, showResultsHeader } from "./results-head.ts";
-import { isFolderScope, patch, regex, scopePath } from "./search-options.ts";
+import { currentPatch, isFolderScope, isRegexOn, scopePath } from "./search-options.ts";
 import { updateStatus } from "./status.ts";
 
 /** The worker's answer to a query (see worker/protocol.ts). */
@@ -31,7 +31,7 @@ export function showAnswer(answer: SearchAnswer) {
   // answer.paths holds the paths, one per line; answer.pathCount is how many there are.
   answer.pathCount ??= answer.paths.length;
   const query = queryText();
-  const shown: ShownAnswer = { ...answer, query, regex, patch };
+  const shown: ShownAnswer = { ...answer, query, regex: isRegexOn(), patch: currentPatch() };
   shownAnswer = shown;
 
   const totalText = answer.total.toLocaleString();

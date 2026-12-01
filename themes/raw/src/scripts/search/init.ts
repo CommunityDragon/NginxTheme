@@ -23,10 +23,10 @@ import { refocusOnNextAnswer, shownAnswer } from "./results.ts";
 import { toggleDisplayMenu, updateDisplayMenu } from "./results-head.ts";
 import type { SearchContext } from "./search-context.ts";
 import {
+  currentScope,
+  isRegexOn,
   moveSlidingHighlights,
-  regex,
   type SearchScope,
-  scope,
   setPatch,
   setRegex,
   setScope,
@@ -125,7 +125,7 @@ function onOptionPillClick(event: MouseEvent, field: HTMLInputElement) {
   else if (button.dataset.patch) {
     setPatch(button.dataset.patch);
     preloadPatch();
-  } else setRegex(!regex);
+  } else setRegex(!isRegexOn());
   scheduleSearch(0);
 
   // Put focus back in the field the options belong to. Not on a phone: there a tap leaves the
@@ -202,12 +202,12 @@ function onFieldKey(event: KeyboardEvent, field: HTMLInputElement) {
   } else if (event.altKey && event.code === "KeyR") {
     // Alt+R: regex on or off. event.code, since Alt changes the typed character on a Mac.
     event.preventDefault();
-    setRegex(!regex);
+    setRegex(!isRegexOn());
     scheduleSearch(0);
   } else if (event.altKey && event.code === "KeyL" && searchContext().dir) {
     // Alt+L: this folder or the whole patch (only inside a folder).
     event.preventDefault();
-    setScope(scope === "folder" ? "patch" : "folder");
+    setScope(currentScope() === "folder" ? "patch" : "folder");
     scheduleSearch(0);
   }
 }
