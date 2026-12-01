@@ -41,7 +41,8 @@ conditions only fetch. Details: [A page load, in order](#a-page-load-in-order) a
 **Rules that keep it navigable.** Each file is named after what it exports. Imports go one way
 ([Imports](#3-imports)) and the build fails on a circle. A module's `let` is written only in that
 file; other files call its functions. Extensions talk through `src/lib/events.ts`, never by
-importing each other.
+importing each other. How to write a function and space it:
+[Reading and writing a file](#6-reading-and-writing-a-file).
 
 ## 1. Where things live
 
@@ -325,6 +326,67 @@ Paths are under `src/`.
    `extensions/search/state/results.ts` (`nextShownResults`) merges it with the rows already shown,
    so the list does not jump, and stores them in the session (`session.results`). The palette's
    components (`components/Results.tsx`, `result-list`, `result-row`) render them.
+
+## 6. Reading and writing a file
+
+These rules are about finding your way: a reader should get from a name to what it does in as few
+files and jumps as possible. Each rule notes where it comes from: **[T]** a controlled study,
+**[M]** a measurement study, **[O]** a style guide or book, **[J]** our own judgement. "Checked"
+means `npm run lint` fails on it: `tooling/check-structure.ts` at the repo root (shared with raw)
+also fails on an import cycle and on an extension folder missing from `src/extensions/index.ts`.
+
+### Names and parameters
+
+| #  | Rule                                                                                                                                        | From                        |
+| -- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| R1 | A name that lies about the type or role is a bug. Fix wrong names before short ones.                                                        | [T] Avidan & Feitelson 2017 |
+| R2 | Name length follows scope: `i` or `e` in a few lines, full words for anything module-level or exported. `tooling/check-names.ts` checks it. | [O] Google TS guide         |
+| R3 | At most three positional parameters. More become one object with named fields.                                                              | [T] Avidan & Feitelson 2017 |
+
+### Functions
+
+| #   | Rule                                                                                                                                                                              | From                                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| R4  | A long function reads like a table of contents: it calls named steps, and the steps sit below it **in the same file**. No tiny files for them.                                    | [O] Google, Ousterhout                |
+| R5  | No `a && doThing()` or `a \|\| doThing()` as a statement. Write `if`. Checked.                                                                                                    | [T] Langhout & Aniche 2021            |
+| R6  | Braces on every `if`, `for` and `while` (Biome `useBlockStatements`).                                                                                                             | [T] Langhout & Aniche 2021            |
+| R7  | No `++` or `--` inside another expression. Checked.                                                                                                                               | [T] Langhout & Aniche 2021            |
+| R8  | No implicit coercion (`!!x`, `x == y`, `x \|\| 1` across types). Write the comparison.                                                                                            | [T] Langhout & Aniche 2021            |
+| R9  | Outside hot code, `for…of`, array methods and named predicates instead of index loops. Hot code (`src/lib/search/`, the workers' loops) keeps index loops, with a comment on why. | [T] Ajami et al. 2019                 |
+| R10 | A complex condition gets a name (`const isPrefetchOnly = …`). Avoid double negatives.                                                                                             | [T] Ajami et al. 2019                 |
+| R11 | No nested ternaries: `if`/`else`, or a lookup table (Biome `noNestedTernary`).                                                                                                    | [O] Biome, Google                     |
+| R12 | Numbers get a name (`SLICE_MS = 8`). Hash and bit-mixing constants stay literal.                                                                                                  | [T] Langhout & Aniche 2021 (indirect) |
+| R13 | Each mutable variable has one owner: a module `let` is written only in its own file, other files call its functions. No `export let`. Checked.                                    | [O] Google                            |
+| R14 | Flags are named fields, not bits. Hot code may keep bits behind named helpers and a layout comment.                                                                               | [J]                                   |
+| R15 | A comment says why. A comment that says what the code does becomes a function name.                                                                                               | [O] Google eng-practices              |
+| R16 | Cognitive complexity is a list to work down, not a gate: Biome warns above 25.                                                                                                    | [M] Muñoz Barón et al. 2020           |
+| R17 | Line counts and nesting depth are not goals in themselves.                                                                                                                        | [T] Ajami et al. 2019                 |
+| R18 | A formatter-only change is not readability work.                                                                                                                                  | [M] Oliveira et al. 2020              |
+
+### Spacing and order
+
+Biome removes blank lines at the start and end of a block and collapses runs of them. It never adds
+one; the structure check covers R19 and R22, the rest is review.
+
+| #   | Rule                                                                                                                                                                                                                                                 | From                                   |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| R19 | Inside a function, one blank line where the step changes; never two in a row. Checked: a body of 20 lines or more with no blank line fails.                                                                                                          | [O] Google TS; [M] Buse 2010           |
+| R20 | A function that needs three or more paragraphs, or a heading comment over each, becomes a table of contents (R4).                                                                                                                                    | [O] Google TS                          |
+| R21 | Keep together what belongs together: related `let`s as one group, a value declared just before its first use, a guard and its `return` with no blank line between.                                                                                   | [O] Clean Code                         |
+| R22 | One blank line between top-level declarations when either spans more than one line. Related one-line constants stay together. Checked; `--fix` adds them.                                                                                            | [O] Google TS                          |
+| R23 | Stepdown order: the exported entry first, its helpers below it in the order it calls them, as `function` declarations. A `const` arrow cannot run before its own line, so a helper called while the module is still setting up must be a `function`. | [O] Clean Code; [T] Peitek 2020 (gaze) |
+| R24 | Order by meaning, never by date added: a new helper goes under its first caller, not at the bottom.                                                                                                                                                  | [O] Google Java                        |
+| R25 | Before wrapping a long condition or chain, pull out named consts; otherwise accept Biome's wrapping.                                                                                                                                                 | [O] Google Java; [M] Buse 2010         |
+
+### Before you send a change
+
+- Could someone new find the code for this change from its name alone?
+- Do the names say what the things are, and do they still after this change?
+- Is each long function a table of contents, with its steps below it in call order?
+- Is any new complexity needed?
+- The build's `__VIEW__(gameRoot, path)` and `__VIEW_GAME__(id)` are replaced line by line: keep
+  each call on one line, with plain identifiers as its arguments.
+- `npm run typecheck`, `npm run lint` and `npm run i18n:check` pass.
 
 ## Appendix
 
