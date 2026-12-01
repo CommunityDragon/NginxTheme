@@ -6,7 +6,7 @@ import { pathSegments } from "../../../shared/page.ts";
 import { listingState } from "./listing-state.ts";
 import { arrangeRows, isSortedAsFolder } from "./nginx-order.ts";
 import { folderRows, parentRow } from "./read-rows.ts";
-import { markRowsAfterLayout } from "./rows-near-screen.ts";
+import { forgetShownRows, markRowsAfterLayout } from "./rows-near-screen.ts";
 import { currentSortColumn, currentSortOrder, showSort } from "./sort-headers.ts";
 import type { SortColumn, SortOrder } from "./types.ts";
 
@@ -16,7 +16,7 @@ import type { SortColumn, SortOrder } from "./types.ts";
 const sortBy = (column: SortColumn, order: SortOrder) => {
   arrangeRows(column, order);
   // the list of shown rows is out of date now
-  listingState.shownRows = null;
+  forgetShownRows();
   markRowsAfterLayout();
   showSort(column, order);
 

@@ -17,6 +17,12 @@ import { listingState } from "./listing-state.ts";
 import { folderRows } from "./read-rows.ts";
 import type { Row } from "./types.ts";
 
+/**
+ * The rows that are not hidden by the filter, in order. Null means "not worked out yet": the
+ * filter or a sort changed the rows (forgetShownRows()), so markRowsNearView works it out again.
+ */
+let cachedShownRows: Row[] | null = null;
+
 /** The rows that currently carry the class "is-near-view". */
 let rowsNearView = new Set<Row>();
 
@@ -31,7 +37,7 @@ let layoutMarker: HTMLElement;
  */
 export const markRowsNearView = () => {
   // the rows the filter leaves showing, rebuilt if a filter or sort cleared the list
-  const shownRows = (listingState.shownRows ||= folderRows().filter((row) => !row.hidden));
+  const shownRows = (cachedShownRows ||= folderRows().filter((row) => !row.hidden));
   const rowsNowNear = new Set<Row>();
   const viewportHeight = innerHeight;
 
@@ -55,6 +61,11 @@ export const markRowsNearView = () => {
   for (const row of rowsNowNear) if (!rowsNearView.has(row)) row.classList.add("is-near-view");
   rowsNearView = rowsNowNear;
 };
+
+/** Forgets which rows are shown: the filter or a sort changed them. */
+export function forgetShownRows() {
+  cachedShownRows = null;
+}
 
 /**
  * Asks for the rows to be marked again once the page has been laid out after a change, before it

@@ -3,9 +3,8 @@
 // the first row that is still shown. Called by initListing (page/listing/listing.ts).
 import { $ } from "../../../shared/dom.ts";
 import { plural } from "../../../shared/text.ts";
-import { listingState } from "./listing-state.ts";
 import { folderRows, parentRow, rowNames, showFolderSummary, showInSummary } from "./read-rows.ts";
-import { markRowsAfterLayout } from "./rows-near-screen.ts";
+import { forgetShownRows, markRowsAfterLayout } from "./rows-near-screen.ts";
 import { measureTileHeight } from "./view-switch.ts";
 
 /** The filter box (#listing-filter-input). */
@@ -46,7 +45,7 @@ function applyFilter() {
   measureTileHeight();
   // The cached list of shown rows is out of date, and the rows near the view need marking again.
   if (rowsChanged) {
-    listingState.shownRows = null;
+    forgetShownRows();
     markRowsAfterLayout();
   }
   showCount(filter, shownCount);
