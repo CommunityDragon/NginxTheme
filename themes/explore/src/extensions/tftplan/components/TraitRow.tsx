@@ -24,13 +24,7 @@ export const TraitRow: FunctionComponent<TraitRowProps> = ({ patch, trait }) => 
       style={{
         "--tc": isActive ? STYLE_COLORS[trait.style] || "#888" : "transparent",
       }}
-      title={
-        isActive
-          ? STYLE_COLORS[trait.style]
-            ? t(`tftplan.style.${trait.style}`)
-            : ""
-          : t("tftplan.off")
-      }
+      title={tierTitle(trait)}
     >
       <span class="trait-row__hex">
         <img src={gameUrl(patch, trait.icon)} alt="" />
@@ -49,3 +43,12 @@ export const TraitRow: FunctionComponent<TraitRowProps> = ({ patch, trait }) => 
 };
 
 if (import.meta.env.MODE === "development") TraitRow.displayName = "TraitRow";
+
+/** the reached tier's name ("" for a style without a colour); "not active" below the first
+ *  breakpoint */
+function tierTitle(trait: Trait) {
+  if (trait.level < 0) {
+    return t("tftplan.off");
+  }
+  return STYLE_COLORS[trait.style] ? t(`tftplan.style.${trait.style}`) : "";
+}
