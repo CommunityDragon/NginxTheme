@@ -16,6 +16,9 @@
 import { exactValues } from "./state/exact";
 import { COLUMN_KEYS, sortRows } from "./state/sort-rows";
 
+/** how long a size or date sort waits for the exact values before it sorts by the shown ones */
+const EXACT_WAIT_MS = 1500;
+
 /** sorts the listing in place on a click on its column heads */
 export default function mount() {
   const doc = document;
@@ -41,9 +44,9 @@ export default function mount() {
     const exact = column
       ? await Promise.race([
           loadExact(),
-          new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), EXACT_WAIT_MS)),
         ])
       : null;
-    sortRows(list, column, descending, exact);
+    sortRows(list, { column, descending }, exact);
   });
 }
