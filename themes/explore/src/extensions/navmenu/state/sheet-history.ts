@@ -22,92 +22,122 @@ export interface SheetHistory {
   forget(): void;
 }
 
+/** how long our own Back may take to arrive before its popstate counts as someone else's */
+const OWN_BACK_MS = 1000;
+
 /** registers the capture-phase popstate listener; toggle opens or closes the sheet */
 export function sheetHistory(phone: MediaQueryList, toggle: (open: boolean) => void): SheetHistory {
-  const doc = document;
+  // the sheet's own entry
   let held = false;
-  let skipTimer = 0;
   let heldUrl = "";
-  let restore: ScrollRestoration = "auto";
-  const onSearchEntry = () => history.state?.ms === location.href;
+
+  // search's entry, taken over from the sheet
   let ownsSearchEntry = onSearchEntry();
   let searchEntryUrl = location.href;
-  const otherState = () => {
-    const state = history.state;
-    const { mm, ms, ...rest } = state && typeof state === "object" ? state : ({} as never);
-    return rest;
-  };
-  const hold = () => {
-    if (held) return;
-    if (onSearchEntry()) history.replaceState({ ...otherState(), mm: 1 }, "");
-    else history.pushState({ ...otherState(), mm: 1 }, "");
+
+  // a Back of our own, that nothing else should see
+  let skipTimer = 0;
+  let restore: ScrollRestoration = "auto";
+
+  function hold() {
+    if (held) {
+      return;
+    }
+    pushSheetEntry();
     ownsSearchEntry = false;
-    held = true;
-    heldUrl = location.href;
-  };
-  const adopt = () => {
-    if (!held || !history.state?.mm) return;
+    markHeld();
+  }
+
+  function adopt() {
+    if (!held || !history.state?.mm) {
+      return;
+    }
     history.replaceState({ ...otherState(), ms: location.href }, "");
     held = false;
+    takeSearchEntry();
+  }
+
+  function release() {
+    if (!held) {
+      return;
+    }
+    held = false;
+    if (history.state?.mm) {
+      back();
+    }
+  }
+
+  function onPopState(e: PopStateEvent) {
+    if (skipTimer) {
+      endSkip();
+      e.stopImmediatePropagation();
+    } else if (held) {
+      closeByBack(e);
+    } else if (onSearchEntry()) {
+      // onto search's entry again (Back from a later one): the page as it stands
+      takeSearchEntry();
+    } else if (ownsSearchEntry) {
+      leaveSearchEntry(e);
+    } else if (history.state?.mm) {
+      reopenByForward(e);
+    }
+  }
+
+  function closeByBack(e: PopStateEvent) {
+    held = false;
+    if (location.href === heldUrl) {
+      e.stopImmediatePropagation();
+    }
+    toggle(false);
+  }
+
+  function leaveSearchEntry(e: PopStateEvent) {
+    ownsSearchEntry = false;
+    // off it to another URL (a result in this folder sets #f=): an ordinary step
+    if (location.href !== searchEntryUrl) {
+      return;
+    }
+    e.stopImmediatePropagation();
+    closeSearch();
+  }
+
+  // Forward onto the entry a closed menu left behind: the menu again, as Back took it away. With a
+  // dialog up (Settings, opened from the menu) or on a wide screen it is skipped instead.
+  function reopenByForward(e: PopStateEvent) {
+    e.stopImmediatePropagation();
+    if (!phone.matches || document.querySelector("dialog[open]")) {
+      back();
+    } else {
+      markHeld();
+      toggle(true);
+    }
+  }
+
+  function markHeld() {
+    held = true;
+    heldUrl = location.href;
+  }
+
+  function takeSearchEntry() {
     ownsSearchEntry = true;
     searchEntryUrl = location.href;
-  };
-  const back = () => {
+  }
+
+  function back() {
     restore = history.scrollRestoration;
     history.scrollRestoration = "manual";
     clearTimeout(skipTimer);
-    skipTimer = window.setTimeout(() => {
-      skipTimer = 0;
-      history.scrollRestoration = restore;
-    }, 1000);
+    skipTimer = window.setTimeout(endSkip, OWN_BACK_MS);
     history.back();
-  };
-  const release = () => {
-    if (!held) return;
-    held = false;
-    if (history.state?.mm) back();
-  };
-  addEventListener(
-    "popstate",
-    (e) => {
-      if (skipTimer) {
-        clearTimeout(skipTimer);
-        skipTimer = 0;
-        history.scrollRestoration = restore;
-        e.stopImmediatePropagation();
-      } else if (held) {
-        held = false;
-        if (location.href === heldUrl) e.stopImmediatePropagation();
-        toggle(false);
-      } else if (onSearchEntry()) {
-        // onto search's entry again (Back from a later one): the page as it stands
-        ownsSearchEntry = true;
-        searchEntryUrl = location.href;
-      } else if (ownsSearchEntry) {
-        ownsSearchEntry = false;
-        // off it to another URL (a result in this folder sets #f=): an ordinary step
-        if (location.href !== searchEntryUrl) return;
-        e.stopImmediatePropagation();
-        const closeButton = doc.querySelector<HTMLElement>(
-          "#searchRoot .search-palette:not(.is-closing) .search-bar__close",
-        );
-        if (closeButton) closeButton.click();
-        else history.back();
-      } else if (history.state?.mm) {
-        // Forward onto the entry a closed menu left behind: the menu again, as Back took it away.
-        // With a dialog up (Settings, opened from the menu) or on a wide screen it is skipped
-        // instead.
-        e.stopImmediatePropagation();
-        if (!phone.matches || doc.querySelector("dialog[open]")) back();
-        else {
-          held = true;
-          heldUrl = location.href;
-          toggle(true);
-        }
-      }
-    },
-    true,
-  );
+  }
+
+  function endSkip() {
+    clearTimeout(skipTimer);
+    skipTimer = 0;
+    history.scrollRestoration = restore;
+  }
+
+  addEventListener("popstate", onPopState, true);
   return {
     get held() {
       return held;
@@ -119,4 +149,36 @@ export function sheetHistory(phone: MediaQueryList, toggle: (open: boolean) => v
       held = false;
     },
   };
+}
+
+function onSearchEntry() {
+  return history.state?.ms === location.href;
+}
+
+/** the history.state keys of others (search's ms, the sheet's mm left out) */
+function otherState() {
+  const state = history.state;
+  const { mm, ms, ...rest } = state && typeof state === "object" ? state : ({} as never);
+  return rest;
+}
+
+/** the sheet's entry: search's entry taken over, else a new one */
+function pushSheetEntry() {
+  if (onSearchEntry()) {
+    history.replaceState({ ...otherState(), mm: 1 }, "");
+  } else {
+    history.pushState({ ...otherState(), mm: 1 }, "");
+  }
+}
+
+/** search closes the way its own close button does; without its palette open, Back goes on */
+function closeSearch() {
+  const closeButton = document.querySelector<HTMLElement>(
+    "#searchRoot .search-palette:not(.is-closing) .search-bar__close",
+  );
+  if (closeButton) {
+    closeButton.click();
+  } else {
+    history.back();
+  }
 }

@@ -3,7 +3,7 @@
 import { onEvent, SEARCH_OPEN_EVENT } from "../../../lib/events";
 import { escapeHtml } from "../../../lib/html";
 import type { SheetHistory } from "./sheet-history";
-import { sheetMarkup } from "./sheet-markup";
+import { type SheetMarkup, sheetMarkup } from "./sheet-markup";
 import { drawPins } from "./sheet-pins";
 import { word } from "./words";
 
@@ -31,106 +31,159 @@ export interface SheetDeps {
   entry: SheetHistory;
 }
 
+/** the most the sheet waits for search to open over it before it goes anyway */
+const SEARCH_WAIT_MS = 1500;
+/** under a full-screen palette: until its backdrop is opaque */
+const BACKDROP_MS = 120;
+/** the most frames the menu waits for the settings sheet before it goes anyway */
+const SETTINGS_WAIT_FRAMES = 180;
+
 /** builds the sheet and wires its buttons, links and Tab */
-export function phoneSheet({
-  nav,
-  menuButton,
-  fullScreenSearch,
-  toggle,
-  entry,
-}: SheetDeps): PhoneSheet {
-  const doc = document;
-  const html = doc.documentElement;
-  const { sheet, search: searchButton, pins: pinsSection } = sheetMarkup(nav);
-  // The sheet stays until the palette is up over it (search says so), then goes: at once under a
-  // full-screen palette once its backdrop is opaque, with its own fade under a card. Never stuck:
-  // it goes after 1.5 s whatever happened.
-  searchButton.addEventListener("click", () => {
-    const handOff = () => {
-      stopListening();
-      clearTimeout(fallbackTimer);
-      entry.adopt();
-      if (!fullScreenSearch.matches) toggle(false);
-      else
-        setTimeout(
-          () => toggle(false, false, true),
-          matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 120,
-        );
-    };
-    const stopListening = onEvent(SEARCH_OPEN_EVENT, handOff);
-    const fallbackTimer = setTimeout(handOff, 1500);
-  });
-  const themeButtons = sheet.querySelectorAll<HTMLElement>(".phone-menu__theme button");
-  const markTheme = () => {
-    for (const button of themeButtons)
-      button.setAttribute(
-        "aria-pressed",
-        String((button.dataset.t === "d") === html.classList.contains("dark")),
-      );
-  };
+export function phoneSheet(deps: SheetDeps): PhoneSheet {
+  const markup = sheetMarkup(deps.nav);
+  const { sheet, search: searchButton } = markup;
+  searchButton.addEventListener("click", () => handOffToSearch(deps));
+  const markTheme = themeMarker(sheet);
   // the theme can change elsewhere too (the settings sheet, the system, another tab)
-  new MutationObserver(markTheme).observe(html, {
+  new MutationObserver(markTheme).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["class"],
   });
   const refresh = () => {
-    const scopeLabel = doc.getElementById("miniQ")?.innerHTML;
-    (searchButton.lastElementChild as HTMLElement).innerHTML =
-      scopeLabel || escapeHtml(word("search.label", "Search"));
-    const jsonLink = doc.getElementById("jsonA") as HTMLAnchorElement | null;
-    const sheetJsonLink = sheet.querySelector<HTMLAnchorElement>(".phone-menu__json");
-    if (jsonLink && sheetJsonLink) sheetJsonLink.href = jsonLink.href;
-    drawPins(pinsSection);
+    refreshSheet(markup);
     markTheme();
   };
-  // the gear leaves the nav on phones; this opens the same settings sheet (loading it the first
-  // time). The menu stays until the sheet is up, then goes at once under it: no gap, no flash.
   (sheet.querySelector(".phone-menu__settings") as HTMLElement).onclick = () => {
-    // the dialog gives focus back on close to what had it when it opened: the menu button, not
-    // this row (hidden by then, so focus would fall to <body>)
-    menuButton?.focus({ preventScroll: true });
-    doc.getElementById("setBtn")?.click();
-    let frames = 0;
-    const settings = () => doc.getElementById("sheet") as HTMLDialogElement | null;
-    const waitForSettings = () =>
-      settings()?.open || ++frames > 180
-        ? toggle(false, false, true)
-        : requestAnimationFrame(waitForSettings);
-    waitForSettings();
+    openSettings(deps);
   };
   (sheet.querySelector(".phone-menu__theme") as HTMLElement).onclick = (e) => {
-    const button = (e.target as Element).closest<HTMLElement>("button");
-    if (button && (button.dataset.t === "d") !== html.classList.contains("dark"))
-      doc.getElementById("themeBtn")?.click(); // core: switches and stores the choice
+    pickTheme(e.target as Element);
     markTheme();
   };
-  sheet.addEventListener("click", (e) => {
-    const link = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
-    if (!link) return;
-    // a plain click that leaves in this tab takes the menu's history entry with it (replace), so
-    // Back from the next page comes straight back here, menu closed
-    if (
-      entry.held &&
-      !e.defaultPrevented &&
-      e.button === 0 &&
-      !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) &&
-      !link.target &&
-      !link.hasAttribute("download")
-    ) {
-      e.preventDefault();
-      entry.forget();
-      toggle(false);
-      location.replace(link.href);
-    } else toggle(false);
-  });
-  sheet.addEventListener("keydown", (e) => {
-    if (e.key !== "Tab" || !menuButton) return;
-    const focusable = [menuButton, ...sheet.querySelectorAll<HTMLElement>("a[href],button")];
-    const position = focusable.indexOf(doc.activeElement as HTMLElement);
-    if (e.shiftKey ? position <= 0 : position === focusable.length - 1) {
-      e.preventDefault();
-      focusable[e.shiftKey ? focusable.length - 1 : 0].focus();
-    }
-  });
+  sheet.addEventListener("click", (e) => followLink(e, deps));
+  sheet.addEventListener("keydown", (e) => keepTabInside(e, sheet, deps.menuButton));
   return { sheet, refresh };
+}
+
+// The sheet stays until the palette is up over it (search says so), then goes: at once under a
+// full-screen palette once its backdrop is opaque, with its own fade under a card. Never stuck: it
+// goes after 1.5 s whatever happened.
+function handOffToSearch({ fullScreenSearch, toggle, entry }: SheetDeps) {
+  const handOff = () => {
+    stopListening();
+    clearTimeout(fallbackTimer);
+    entry.adopt();
+    if (fullScreenSearch.matches) {
+      setTimeout(() => toggle(false, false, true), backdropDelay());
+    } else {
+      toggle(false);
+    }
+  };
+  const stopListening = onEvent(SEARCH_OPEN_EVENT, handOff);
+  const fallbackTimer = setTimeout(handOff, SEARCH_WAIT_MS);
+}
+
+function backdropDelay() {
+  return matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : BACKDROP_MS;
+}
+
+/** returns markTheme: the theme button of the page's theme marked pressed */
+function themeMarker(sheet: HTMLElement) {
+  const html = document.documentElement;
+  const themeButtons = sheet.querySelectorAll<HTMLElement>(".phone-menu__theme button");
+  return () => {
+    for (const button of themeButtons) {
+      const isPageTheme = (button.dataset.t === "d") === html.classList.contains("dark");
+      button.setAttribute("aria-pressed", String(isPageTheme));
+    }
+  };
+}
+
+/** what may have changed since the last open (but the theme): the scope (search label), pins, and
+ *  the page itself (the JSON link) */
+function refreshSheet({ sheet, search: searchButton, pins: pinsSection }: SheetMarkup) {
+  const doc = document;
+  const scopeLabel = doc.getElementById("miniQ")?.innerHTML;
+  (searchButton.lastElementChild as HTMLElement).innerHTML =
+    scopeLabel || escapeHtml(word("search.label", "Search"));
+  const jsonLink = doc.getElementById("jsonA") as HTMLAnchorElement | null;
+  const sheetJsonLink = sheet.querySelector<HTMLAnchorElement>(".phone-menu__json");
+  if (jsonLink && sheetJsonLink) {
+    sheetJsonLink.href = jsonLink.href;
+  }
+  drawPins(pinsSection);
+}
+
+// the gear leaves the nav on phones; this opens the same settings sheet (loading it the first
+// time). The menu stays until the sheet is up, then goes at once under it: no gap, no flash.
+function openSettings({ menuButton, toggle }: SheetDeps) {
+  // the dialog gives focus back on close to what had it when it opened: the menu button, not
+  // this row (hidden by then, so focus would fall to <body>)
+  menuButton?.focus({ preventScroll: true });
+  document.getElementById("setBtn")?.click();
+  closeUnderSettings(toggle, SETTINGS_WAIT_FRAMES);
+}
+
+/** closes the menu once the settings sheet is open, checking each frame for framesLeft more */
+function closeUnderSettings(toggle: Toggle, framesLeft: number) {
+  const settings = document.getElementById("sheet") as HTMLDialogElement | null;
+  if (settings?.open || framesLeft === 0) {
+    toggle(false, false, true);
+  } else {
+    requestAnimationFrame(() => closeUnderSettings(toggle, framesLeft - 1));
+  }
+}
+
+/** a press on the other theme's button: core's own button switches it (and stores the choice) */
+function pickTheme(target: Element) {
+  const button = target.closest<HTMLElement>("button");
+  const isDark = document.documentElement.classList.contains("dark");
+  if (button && (button.dataset.t === "d") !== isDark) {
+    document.getElementById("themeBtn")?.click();
+  }
+}
+
+/** a link in the sheet closes it */
+function followLink(e: MouseEvent, { entry, toggle }: SheetDeps) {
+  const link = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
+  if (!link) {
+    return;
+  }
+  // a plain click that leaves in this tab takes the menu's history entry with it (replace), so
+  // Back from the next page comes straight back here, menu closed
+  if (entry.held && isPlainClickHere(e, link)) {
+    e.preventDefault();
+    entry.forget();
+    toggle(false);
+    location.replace(link.href);
+  } else {
+    toggle(false);
+  }
+}
+
+/** a left click, no modifier, on a link that opens in this tab */
+function isPlainClickHere(e: MouseEvent, link: HTMLAnchorElement) {
+  const hasModifier = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+  return (
+    !e.defaultPrevented &&
+    e.button === 0 &&
+    !hasModifier &&
+    !link.target &&
+    !link.hasAttribute("download")
+  );
+}
+
+/** Tab stays inside: past the last item back to the menu button, Shift+Tab the other way */
+function keepTabInside(e: KeyboardEvent, sheet: HTMLElement, menuButton: HTMLElement | null) {
+  if (e.key !== "Tab" || !menuButton) {
+    return;
+  }
+  const focusable = [menuButton, ...sheet.querySelectorAll<HTMLElement>("a[href],button")];
+  const position = focusable.indexOf(document.activeElement as HTMLElement);
+  const last = focusable.length - 1;
+  const isAtEnd = e.shiftKey ? position <= 0 : position === last;
+  if (isAtEnd) {
+    e.preventDefault();
+    focusable[e.shiftKey ? last : 0].focus();
+  }
 }

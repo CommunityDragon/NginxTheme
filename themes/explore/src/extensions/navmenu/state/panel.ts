@@ -7,6 +7,10 @@ const OPEN_DELAY = 50;
 const CLOSE_DELAY = 50;
 const TRANSITION_MS = 350; // the CSS transition, also how long an old panel stays for its exit
 const CLOSE_FADE_MS = 150;
+/** the popup's least distance from the window's edges */
+const WINDOW_MARGIN = 8;
+/** between the trigger's bottom and the popup */
+const TRIGGER_GAP = 8;
 
 /** the desktop panel: which one is open, and the moves */
 export interface Panel {
@@ -28,96 +32,68 @@ export interface Panel {
 }
 
 /** the desktop panel's motion over the shared popup */
-export function desktopPanel({ positioner, popup, triggers, panels }: Popup): Panel {
+export function desktopPanel(shared: Popup): Panel {
+  const { positioner, popup, triggers, panels } = shared;
   let current = -1;
   let openTimer = 0;
   let closeTimer = 0;
   let hideTimer = 0;
+  // old panels still sliding out, each with the timer that hides it after
   const leaving = new Map<HTMLElement, number>();
-  const reflow = () => popup.offsetWidth;
 
-  const place = (i: number) => {
-    const rect = triggers[i].getBoundingClientRect();
-    const panel = panels[i];
-    const w = panel.offsetWidth;
-    const left = Math.max(8, Math.min(rect.left, innerWidth - w - 8));
-    positioner.style.top = `${rect.bottom + 8}px`;
-    positioner.style.left = `${left}px`;
-    popup.style.width = `${w}px`;
-    popup.style.height = `${panel.offsetHeight}px`;
-    popup.style.transformOrigin = `${rect.left + rect.width / 2 - left}px 0`;
-  };
-
-  const show = (i: number) => {
+  function show(i: number) {
     clearTimeout(closeTimer);
     clearTimeout(hideTimer);
-    if (i === current) return;
-    const panel = panels[i];
-    const timer = leaving.get(panel);
-    if (timer) {
-      clearTimeout(timer);
-      leaving.delete(panel);
+    if (i === current) {
+      return;
     }
-    panel.classList.remove("is-leaving");
-    panel.hidden = false;
-    if (current < 0 || positioner.hidden || popup.classList.contains("is-closing")) {
-      // fresh open: jump into place, then scale in
-      for (const other of panels) if (other !== panel) other.hidden = true;
-      positioner.hidden = false;
-      positioner.classList.add("is-instant");
-      popup.classList.remove("is-closing");
-      popup.classList.add("is-opening");
-      panel.classList.remove("is-entering");
-      place(i);
-      reflow();
-      positioner.classList.remove("is-instant");
-      popup.classList.remove("is-opening");
+    revealPanel(panels[i], leaving);
+    const isClosed = current < 0 || positioner.hidden || popup.classList.contains("is-closing");
+    if (isClosed) {
+      openFresh(shared, i);
     } else {
-      // switch: old panel out one way, new one in from the other, popup morphs between them
-      const old = panels[current];
-      const forward = i > current;
-      panel.style.setProperty("--nav-menu-slide", forward ? "50%" : "-50%");
-      old.style.setProperty("--nav-menu-slide", forward ? "-50%" : "50%");
-      panel.classList.add("is-entering");
-      reflow();
-      place(i);
-      panel.classList.remove("is-entering");
-      old.classList.add("is-leaving");
-      leaving.set(
-        old,
-        window.setTimeout(() => {
-          leaving.delete(old);
-          old.classList.remove("is-leaving");
-          if (panels[current] !== old) old.hidden = true;
-        }, TRANSITION_MS),
-      );
+      slideIn(shared, current, i);
+      slideOut(panels[current]);
       triggers[current].setAttribute("aria-expanded", "false");
     }
     current = i;
     triggers[i].setAttribute("aria-expanded", "true");
-  };
+  }
 
-  const hide = (focus?: boolean) => {
+  // the old panel slides out, then hides, unless it is the open one again by then
+  function slideOut(old: HTMLElement) {
+    old.classList.add("is-leaving");
+    const timer = window.setTimeout(() => {
+      leaving.delete(old);
+      old.classList.remove("is-leaving");
+      if (panels[current] !== old) {
+        old.hidden = true;
+      }
+    }, TRANSITION_MS);
+    leaving.set(old, timer);
+  }
+
+  function hide(focus?: boolean) {
     clearTimeout(openTimer);
     clearTimeout(closeTimer);
-    if (current < 0) return;
+    if (current < 0) {
+      return;
+    }
     const trigger = triggers[current];
     trigger.setAttribute("aria-expanded", "false");
-    if (focus) trigger.focus();
+    if (focus) {
+      trigger.focus();
+    }
     current = -1;
     popup.classList.add("is-closing");
-    hideTimer = window.setTimeout(() => {
-      positioner.hidden = true;
-      popup.classList.remove("is-closing");
-      for (const panel of panels) panel.hidden = true;
-    }, CLOSE_FADE_MS);
-  };
+    hideTimer = window.setTimeout(() => hideAll(shared), CLOSE_FADE_MS);
+  }
 
-  const later = () => {
+  function later() {
     clearTimeout(openTimer);
     clearTimeout(closeTimer);
     closeTimer = window.setTimeout(() => hide(), CLOSE_DELAY);
-  };
+  }
 
   return {
     get current() {
@@ -139,4 +115,74 @@ export function desktopPanel({ positioner, popup, triggers, panels }: Popup): Pa
     },
     links: () => (current < 0 ? [] : [...panels[current].querySelectorAll<HTMLElement>("a[href]")]),
   };
+}
+
+/** the panel shown, and back from sliding out if it was */
+function revealPanel(panel: HTMLElement, leaving: Map<HTMLElement, number>) {
+  const timer = leaving.get(panel);
+  if (timer) {
+    clearTimeout(timer);
+    leaving.delete(panel);
+  }
+  panel.classList.remove("is-leaving");
+  panel.hidden = false;
+}
+
+/** a fresh open: the popup jumps into place under trigger i, then scales in */
+function openFresh(shared: Popup, i: number) {
+  const { positioner, popup, panels } = shared;
+  const panel = panels[i];
+  for (const other of panels) {
+    if (other !== panel) {
+      other.hidden = true;
+    }
+  }
+  positioner.hidden = false;
+  positioner.classList.add("is-instant");
+  popup.classList.remove("is-closing");
+  popup.classList.add("is-opening");
+  panel.classList.remove("is-entering");
+  place(shared, i);
+  reflow(popup);
+  positioner.classList.remove("is-instant");
+  popup.classList.remove("is-opening");
+}
+
+/** a switch: the new panel slides in from the side of its trigger, the popup morphs over to it */
+function slideIn(shared: Popup, from: number, to: number) {
+  const panel = shared.panels[to];
+  const forward = to > from;
+  panel.style.setProperty("--nav-menu-slide", forward ? "50%" : "-50%");
+  shared.panels[from].style.setProperty("--nav-menu-slide", forward ? "-50%" : "50%");
+  panel.classList.add("is-entering");
+  reflow(shared.popup);
+  place(shared, to);
+  panel.classList.remove("is-entering");
+}
+
+/** puts the popup under trigger i, sized to its panel, inside the window */
+function place({ positioner, popup, triggers, panels }: Popup, i: number) {
+  const rect = triggers[i].getBoundingClientRect();
+  const panel = panels[i];
+  const width = panel.offsetWidth;
+  const left = Math.max(WINDOW_MARGIN, Math.min(rect.left, innerWidth - width - WINDOW_MARGIN));
+  positioner.style.top = `${rect.bottom + TRIGGER_GAP}px`;
+  positioner.style.left = `${left}px`;
+  popup.style.width = `${width}px`;
+  popup.style.height = `${panel.offsetHeight}px`;
+  popup.style.transformOrigin = `${rect.left + rect.width / 2 - left}px 0`;
+}
+
+/** applies the styles set so far, so the next change transitions from them */
+function reflow(popup: HTMLElement) {
+  return popup.offsetWidth;
+}
+
+/** once the close has faded: the popup and its panels hidden */
+function hideAll({ positioner, popup, panels }: Popup) {
+  positioner.hidden = true;
+  popup.classList.remove("is-closing");
+  for (const panel of panels) {
+    panel.hidden = true;
+  }
 }
