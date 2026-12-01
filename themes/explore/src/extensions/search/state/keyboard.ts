@@ -4,17 +4,31 @@ import type { RefObject } from "preact";
 import type { Dispatch, StateUpdater } from "preact/hooks";
 import type { Row } from "./types";
 
+/** room kept above and below an element scrolled into view, in px */
+const VIEW_MARGIN = 8;
+/** rows Page Up and Page Down move by */
+const PAGE_ROWS = 8;
+/** the keyCode of a key an input method takes (some browsers send it without isComposing) */
+const INPUT_METHOD_KEY_CODE = 229;
+/** the keys that always move the choice (Home and End only when they would not move the caret) */
+const MOVE_KEYS = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp"]);
+
 /** keep element in view inside the result list box (never scrolls the page) */
 export function keepInView(
   box: HTMLElement | null,
   element: HTMLElement | null | undefined,
   top?: boolean,
 ) {
-  if (!box || !element || !box.contains(element)) return;
-  const start = top ? 0 : element.offsetTop - 8;
-  const end = element.offsetTop + element.offsetHeight + 8;
-  if (start < box.scrollTop) box.scrollTop = start;
-  else if (end > box.scrollTop + box.clientHeight) box.scrollTop = end - box.clientHeight;
+  if (!box || !element || !box.contains(element)) {
+    return;
+  }
+  const start = top ? 0 : element.offsetTop - VIEW_MARGIN;
+  const end = element.offsetTop + element.offsetHeight + VIEW_MARGIN;
+  if (start < box.scrollTop) {
+    box.scrollTop = start;
+  } else if (end > box.scrollTop + box.clientHeight) {
+    box.scrollTop = end - box.clientHeight;
+  }
 }
 
 /** what the key handler needs from the palette */
@@ -35,8 +49,8 @@ export interface KeyContext {
   empty: boolean;
   /** more results can be asked for (ArrowDown on the last row does) */
   canShowMore: boolean;
-  /** how many results to ask for */
-  setLimit: Dispatch<StateUpdater<number>>;
+  /** asks for more results */
+  askMore: () => void;
   /** chooses a row */
   setSelection: (index: number) => void;
   /** set when keys moved the choice: an effect then keeps the row in view */
@@ -55,71 +69,122 @@ export interface KeyContext {
 
 /** the palette's keydown handler */
 export function keyHandler(context: KeyContext) {
-  const { root, input, prefix, rows, chosen, empty, canShowMore } = context;
-  const rowCount = rows.length;
   return (e: KeyboardEvent) => {
-    const key = e.key;
-    if (key === "Escape") {
+    if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
       context.onClose();
       return;
     }
-    if (e.isComposing || e.keyCode === 229) return;
-    const target = e.target as HTMLElement;
-    const inField = target === input.current;
-    if (key === "Tab") {
-      e.preventDefault();
-      if (inField && prefix && !e.shiftKey) {
-        context.setScope((scope) => (scope === "dir" ? "all" : "dir"));
-        return;
-      }
-      // focus stays inside: the field and the visible buttons, in order
-      const focusables = [
-        ...(root.current?.querySelectorAll<HTMLElement>("input,button") ?? []),
-      ].filter((element) => element.tabIndex >= 0 && element.getClientRects().length);
-      const nextFocus =
-        focusables[
-          (focusables.indexOf(target) + (e.shiftKey ? -1 : 1) + focusables.length) %
-            focusables.length
-        ];
-      nextFocus?.focus({ preventScroll: true });
-      context.keep(nextFocus);
+    const isInputMethodKey = e.isComposing || e.keyCode === INPUT_METHOD_KEY_CODE;
+    if (isInputMethodKey) {
       return;
     }
-    const edge = key === "Home" || key === "End";
-    if (
-      key === "ArrowDown" ||
-      key === "ArrowUp" ||
-      key === "PageDown" ||
-      key === "PageUp" ||
-      (edge && (e.ctrlKey || e.metaKey || !inField || empty))
-    ) {
+    const inField = e.target === context.input.current;
+    if (e.key === "Tab") {
       e.preventDefault();
-      if (!rowCount) return;
-      let next = 0;
-      if (key === "End") next = rowCount - 1;
-      else if (key === "PageDown") next = Math.min(rowCount - 1, chosen + 8);
-      else if (key === "PageUp") next = Math.max(0, chosen - 8);
-      else if (key === "ArrowUp") next = chosen <= 0 ? rowCount - 1 : chosen - 1;
-      else if (key === "ArrowDown") {
-        if (chosen < rowCount - 1) next = chosen + 1;
-        else if (canShowMore) {
-          context.setLimit((previous) => previous + 100);
-          next = rowCount;
-        }
-      }
-      context.movedByKeys.current = true;
-      context.setSelection(next);
-      if (!inField) context.focusIn();
-      return;
-    }
-    if (key === "Enter" && inField) {
+      pressTab(e, inField, context);
+    } else if (isMoveKey(e, inField, context.empty)) {
       e.preventDefault();
-      const row = rows[chosen];
-      if (!row) return;
-      if (e.shiftKey) context.doCopy(row);
-      else context.go(row, e.ctrlKey || e.metaKey);
+      moveChoice(e.key, inField, context);
+    } else if (e.key === "Enter" && inField) {
+      e.preventDefault();
+      openChosen(e, context);
     }
   };
+}
+
+/** Tab in the field of a folder search switches the scope; otherwise (and with Shift) it moves
+ *  focus, kept inside the dialog */
+function pressTab(e: KeyboardEvent, inField: boolean, context: KeyContext) {
+  if (inField && context.prefix !== "" && !e.shiftKey) {
+    context.setScope((scope) => (scope === "dir" ? "all" : "dir"));
+    return;
+  }
+  const direction = e.shiftKey ? -1 : 1;
+  const nextFocus = nextFocusable(context.root.current, e.target as HTMLElement, direction);
+  nextFocus?.focus({ preventScroll: true });
+  context.keep(nextFocus);
+}
+
+/** the field and the visible buttons, in order: the next one from `from` (direction 1) or the
+ *  previous one (-1), wrapping around */
+function nextFocusable(root: HTMLDivElement | null, from: HTMLElement, direction: number) {
+  const focusables = [...(root?.querySelectorAll<HTMLElement>("input,button") ?? [])].filter(
+    (element) => element.tabIndex >= 0 && element.getClientRects().length > 0,
+  );
+  const count = focusables.length;
+  return focusables[(focusables.indexOf(from) + direction + count) % count];
+}
+
+/** the arrows and Page Up/Down always move the choice; Home and End do unless they would move the
+ *  caret in the query typed (Ctrl or Cmd with them always moves) */
+function isMoveKey(e: KeyboardEvent, inField: boolean, empty: boolean) {
+  if (MOVE_KEYS.has(e.key)) {
+    return true;
+  }
+  const isEdgeKey = e.key === "Home" || e.key === "End";
+  const movesCaret = inField && !empty && !e.ctrlKey && !e.metaKey;
+  return isEdgeKey && !movesCaret;
+}
+
+/** chooses the row the key moves to; from a button, focus goes back to the field */
+function moveChoice(key: string, inField: boolean, context: KeyContext) {
+  if (context.rows.length === 0) {
+    return;
+  }
+  const next = movedTo(key, context);
+  context.movedByKeys.current = true;
+  context.setSelection(next);
+  if (!inField) {
+    context.focusIn();
+  }
+}
+
+/** the row a key moves to: End the last, Page Up/Down a page, Up one (from the first: the last),
+ *  Down one (see rowBelow), Home the first */
+function movedTo(key: string, context: KeyContext) {
+  const { rows, chosen } = context;
+  const last = rows.length - 1;
+  switch (key) {
+    case "End":
+      return last;
+    case "PageDown":
+      return Math.min(last, chosen + PAGE_ROWS);
+    case "PageUp":
+      return Math.max(0, chosen - PAGE_ROWS);
+    case "ArrowUp":
+      return chosen <= 0 ? last : chosen - 1;
+    case "ArrowDown":
+      return rowBelow(context);
+    default:
+      return 0;
+  }
+}
+
+/** one row down; from the last, the first of the results asked for next when there are more, else
+ *  back to the first */
+function rowBelow(context: KeyContext) {
+  const { rows, chosen } = context;
+  if (chosen < rows.length - 1) {
+    return chosen + 1;
+  }
+  if (context.canShowMore) {
+    context.askMore();
+    return rows.length;
+  }
+  return 0;
+}
+
+/** Enter opens the chosen row (with Ctrl or Cmd: in a new tab); Shift+Enter copies its link */
+function openChosen(e: KeyboardEvent, context: KeyContext) {
+  const row = context.rows[context.chosen];
+  if (!row) {
+    return;
+  }
+  if (e.shiftKey) {
+    context.doCopy(row);
+  } else {
+    context.go(row, e.ctrlKey || e.metaKey);
+  }
 }

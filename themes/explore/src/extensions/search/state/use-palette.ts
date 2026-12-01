@@ -111,7 +111,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     chosen,
     empty,
     canShowMore,
-    setLimit,
+    askMore: () => setLimit((previous) => previous + 100),
     setSelection,
     movedByKeys,
     keep,
