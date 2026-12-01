@@ -204,13 +204,15 @@ function markTheme() {
   );
 }
 
+const COPIED_LABEL_MS = 1500;
+
 /** Copies the page's address, and says so on the button for a moment. */
 function copyUrl(copyButton: HTMLElement) {
   return navigator.clipboard.writeText(location.href).then(() => {
     copyButton.lastChild!.textContent = "Copied";
     setTimeout(() => {
       copyButton.lastChild!.textContent = "Copy URL";
-    }, 1500);
+    }, COPIED_LABEL_MS);
   });
 }
 

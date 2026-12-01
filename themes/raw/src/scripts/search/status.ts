@@ -19,6 +19,7 @@ export type PatchProgress =
   | { phase: "build" | "ready" | "error"; error?: string };
 
 /** Each patch's progress, by patch name. The bar shows the current patch's. */
+const BYTES_PER_MEGABYTE = 1000 * 1000;
 const patchProgress: Record<string, PatchProgress> = {};
 
 /** A query has been sent and its answer hasn't arrived yet. */
@@ -65,7 +66,7 @@ export function showDrawProgress(fraction: number) {
  */
 export function updateStatus() {
   const progress: PatchProgress | { phase?: never } = patchProgress[currentPatch()] || {};
-  const toMegabytes = (bytes: number) => (bytes / 1e6).toFixed(0);
+  const toMegabytes = (bytes: number) => (bytes / BYTES_PER_MEGABYTE).toFixed(0);
 
   const isDownloading = progress.phase === "download";
   // Indexing, or waiting for an answer: the bar sweeps, since there is no amount to show.

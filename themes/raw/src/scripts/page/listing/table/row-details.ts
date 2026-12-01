@@ -33,6 +33,9 @@ export const loadFullImage = (image: HTMLImageElement) => {
   image.removeAttribute("data-full-src");
 };
 
+/** Images smaller than this are shown at full size in the grid view, instead of as thumbnails. */
+const FULL_SIZE_LIMIT_BYTES = 300 * 1024;
+
 /** Enhances the rows listedRows[from] up to listedRows[to - 1], skipping the ones done already. */
 const enhanceRows = (from: number, to: number) => {
   for (let i = from; i < to; i++) {
@@ -50,9 +53,9 @@ const enhanceRows = (from: number, to: number) => {
     const link = nameCell.firstChild;
     const name = link.textContent;
     const size = sizeCell.textContent;
+    const showFullSize = parseSize(size) < FULL_SIZE_LIMIT_BYTES;
     link.innerHTML =
-      iconHtml(name, pagePath + link.getAttribute("href"), parseSize(size) < 300 * 1024) +
-      nameHtml(name);
+      iconHtml(name, pagePath + link.getAttribute("href"), showFullSize) + nameHtml(name);
     // Names with an extension come as a ".file-name" label, which is cut to fit its cell
     // (name-fit.ts).
     if ((link.lastChild as Element).className === "file-name") fitNameToCell(nameCell);

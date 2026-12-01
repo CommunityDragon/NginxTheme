@@ -16,7 +16,7 @@ import { pathQuery } from "./search-index/path-query.ts";
 import type { Built, Index, PathQueryResult, QueryResult } from "./search-index/types.ts";
 import { readMeta, readStored, withStore } from "./store.ts";
 
-const HOUR_MS = 36e5;
+const HOUR_MS = 60 * 60 * 1000;
 const STORED_PATCH_LIMIT = 3; // how many patches' indexes are kept in IndexedDB
 const MEMORY_PATCH_LIMIT = 2; // how many are kept in memory
 const indexUrl = (patch: string) => `/${patch}/cdragon/files.exported.txt`;

@@ -32,6 +32,9 @@ export const formatSize = (bytes: number) => {
 };
 
 /** When the page code started (epoch ms). Relative times are measured from this moment. */
+const MINUTE_MS = 60 * 1000;
+const MINUTES_PER_DAY = 24 * 60;
+const MINUTES_PER_WEEK = 7 * MINUTES_PER_DAY;
 const pageLoadTime = Date.now();
 const thisYear = new Date().getUTCFullYear();
 
@@ -56,13 +59,13 @@ export function nginxTimeAgo(nginxTime: string) {
  * then the date ("6 Jun", with the year when it is not this year).
  */
 export function timeAgo(epochMs: number) {
-  const minutesAgo = (pageLoadTime - epochMs) / 6e4;
+  const minutesAgo = (pageLoadTime - epochMs) / MINUTE_MS;
   if (minutesAgo >= 0 && minutesAgo < 60)
     return minutesAgo < 1 ? "just now" : `${Math.floor(minutesAgo)} min ago`;
-  if (minutesAgo >= 0 && minutesAgo < 1440)
+  if (minutesAgo >= 0 && minutesAgo < MINUTES_PER_DAY)
     return plural(Math.floor(minutesAgo / 60), "hour") + " ago";
-  if (minutesAgo >= 0 && minutesAgo < 10080)
-    return plural(Math.floor(minutesAgo / 1440), "day") + " ago";
+  if (minutesAgo >= 0 && minutesAgo < MINUTES_PER_WEEK)
+    return plural(Math.floor(minutesAgo / MINUTES_PER_DAY), "day") + " ago";
 
   const date = new Date(epochMs);
   const year = date.getUTCFullYear();

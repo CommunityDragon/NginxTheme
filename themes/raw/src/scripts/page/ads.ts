@@ -4,6 +4,10 @@
 // the start of several, so a fixed delay after it put the task in the middle of them. (Auto ads
 // place themselves: there are no slots to watch for.)
 
+const PAUSE_MS = 2500;
+const FIRST_PAUSE_MS = 8000; // before the visitor has done anything
+const IDLE_TIMEOUT_MS = 2000; // the longest the script waits for an idle moment after the pause
+
 /** Loads the ad script once the page has loaded and the visitor pauses. */
 export function initAds() {
   const loadAdScript = () => {
@@ -26,19 +30,19 @@ export function initAds() {
     // Not every browser has requestIdleCallback; without it the script loads right away.
     for (const eventName of activityEvents) removeEventListener(eventName, onActivity, true);
     const idleCallback = window.requestIdleCallback as typeof requestIdleCallback | undefined;
-    if (idleCallback) requestIdleCallback(loadAdScript, { timeout: 2000 });
+    if (idleCallback) requestIdleCallback(loadAdScript, { timeout: IDLE_TIMEOUT_MS });
     else loadAdScript();
   };
 
   /** Any activity starts the 2.5 s pause over. */
   const onActivity = () => {
     clearTimeout(pauseTimer);
-    pauseTimer = setTimeout(startWhenIdle, 2500);
+    pauseTimer = setTimeout(startWhenIdle, PAUSE_MS);
   };
 
   addEventListener("load", () => {
     for (const eventName of activityEvents)
       addEventListener(eventName, onActivity, { capture: true, passive: true });
-    pauseTimer = setTimeout(startWhenIdle, 8000);
+    pauseTimer = setTimeout(startWhenIdle, FIRST_PAUSE_MS);
   });
 }

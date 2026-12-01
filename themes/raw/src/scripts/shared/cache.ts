@@ -5,7 +5,7 @@
 // access is wrapped in try/catch: a failed read behaves like a cache miss, a failed write is
 // ignored.
 
-export const HOUR_MS = 36e5;
+export const HOUR_MS = 60 * 60 * 1000;
 
 /**
  * The value cached under `key`, or undefined if it is missing, unreadable or older than `maxAgeMs`.

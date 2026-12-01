@@ -17,6 +17,7 @@ export type PathView = keyof typeof PATH_VIEWS;
 
 /** The result limits the menu offers. */
 export const RESULT_LIMITS = [1000, 10000, 50000];
+const DEFAULT_RESULT_LIMIT = 10000;
 
 /** One-letter path views that earlier builds stored, and what they are called now. */
 const OLD_PATH_VIEW_CODES: Record<string, PathView> = { s: "name", f: "full", g: "grouped" };
@@ -59,7 +60,7 @@ function readPathView(): PathView {
 /** The stored result limit, or 10,000 if none is stored (or it isn't one of RESULT_LIMITS). */
 function readResultLimit() {
   const stored = Number(readStored("sn"));
-  return RESULT_LIMITS.includes(stored) ? stored : 10000;
+  return RESULT_LIMITS.includes(stored) ? stored : DEFAULT_RESULT_LIMIT;
 }
 
 /** Reads localStorage[key]; undefined when it isn't set or storage is blocked. */
