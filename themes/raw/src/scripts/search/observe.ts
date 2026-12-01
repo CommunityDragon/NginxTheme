@@ -7,8 +7,19 @@
 // the rows inside the blocks on screen.
 import { iconHtml, nameHtml } from "../shared/icons.ts";
 import { escapeHtml } from "../shared/text.ts";
-import type { ResultPart, ResultPartEntry } from "./search-state.ts";
-import { state } from "./search-state.ts";
+import { pathView } from "./display-settings.ts";
+import type { ShownAnswer } from "./results.ts";
+
+/**
+ * An element of the result list (a block set, a block, a row or a folder heading), with two flags
+ * that this file sets on it:
+ * - isOnScreen: this block set or block is on screen, so its children are being watched;
+ * - isDressed: this row or folder heading already has its icon and match highlights.
+ */
+export type ResultPart = HTMLElement & { isOnScreen?: boolean; isDressed?: boolean };
+
+/** An IntersectionObserver entry for one of the result list's parts. */
+type ResultPartEntry = IntersectionObserverEntry & { target: ResultPart };
 
 /**
  * How long, in ms, a row must stay on screen before it gets its icon and match highlights, so
@@ -27,17 +38,16 @@ let rowObserver: IntersectionObserver;
 const dwellTimers = new Map<Element, number>();
 
 /**
- * Throws away the old observers and dwell timers, and makes new observers for a new result list.
- * Called whenever the list is replaced or emptied.
+ * Starts watching a new result list, the rows of `answer`, with new observers. draw.ts calls it
+ * whenever it starts a list.
  *
  * A row counts as seen only once it has stayed on screen for DWELL_MS, so scrolling past draws
  * nothing extra. Only block sets are always watched. Their blocks are watched only while the block
  * set is on screen, and a block's rows only while the block is.
  */
-export function resetObservers() {
-  for (const timer of dwellTimers.values()) clearTimeout(timer);
-  dwellTimers.clear();
-  for (const observer of [blockSetObserver, blockObserver, rowObserver]) observer?.disconnect();
+export function watchNewList(answer: ShownAnswer) {
+  stopWatching();
+  const listStartTime = performance.now();
 
   /** Cancels a row's dwell timer, when it leaves the screen before the timer fires. */
   const cancelDwell = (row: Element) => {
@@ -48,18 +58,18 @@ export function resetObservers() {
   rowObserver = new IntersectionObserver((entries) => {
     // Rows that come on screen within 300 ms of the results starting to draw are part of the
     // first screenful, so they are dressed at once instead of after the dwell time.
-    const isFirstScreenful = performance.now() - state.drawStartTime < 300;
+    const isFirstScreenful = performance.now() - listStartTime < 300;
 
     for (const { target: row, isIntersecting: isOnScreen } of entries as ResultPartEntry[]) {
       if (!isOnScreen) cancelDwell(row);
-      else if (isFirstScreenful) rowObserver.unobserve(row), dressRow(row);
+      else if (isFirstScreenful) rowObserver.unobserve(row), dressRow(row, answer);
       else if (!dwellTimers.has(row))
         dwellTimers.set(
           row,
           setTimeout(() => {
             dwellTimers.delete(row);
             rowObserver.unobserve(row);
-            dressRow(row, true);
+            dressRow(row, answer, true);
           }, DWELL_MS),
         );
     }
@@ -106,21 +116,29 @@ export function resetObservers() {
   );
 }
 
+/** Stops watching the result list: the observers, and the rows waiting to be dressed. */
+export function stopWatching() {
+  for (const timer of dwellTimers.values()) clearTimeout(timer);
+  dwellTimers.clear();
+  for (const observer of [blockSetObserver, blockObserver, rowObserver]) observer?.disconnect();
+}
+
 /**
  * Gives a row (or a folder heading) its icon, thumbnail and match highlights, once.
  *
+ * @param answer the answer the row is part of: its patch, and the query to highlight
  * @param fadeIn fade the icon in (class "is-fading-in"); rows of the first screenful show theirs at
  * once
  */
-export function dressRow(row: ResultPart, fadeIn?: boolean) {
-  if (row.isDressed || !state.answer) return;
+export function dressRow(row: ResultPart, answer: ShownAnswer, fadeIn?: boolean) {
+  if (row.isDressed) return;
   row.isDressed = true;
   row.classList.add("is-dressed");
   if (fadeIn) row.classList.add("is-fading-in");
 
   // The row's href is "/<patch>/<path>". Cut off "/<patch>/" to get the path inside the patch.
-  const path = decodeURIComponent(row.getAttribute("href")!.slice(state.answer.patch.length + 2));
-  const ranges = matchRanges(path);
+  const path = decodeURIComponent(row.getAttribute("href")!.slice(answer.patch.length + 2));
+  const ranges = matchRanges(path, answer.query, answer.regex);
 
   // Where the name starts. A folder path ends in "/", so that one is skipped.
   const nameStart = path.lastIndexOf("/", path.length - 2) + 1;
@@ -148,9 +166,9 @@ export function dressRow(row: ResultPart, fadeIn?: boolean) {
   // left-to-right marks (U+200E), so the right-to-left trick CSS uses to cut off its start
   // doesn't move the slashes.
   row.innerHTML =
-    state.pathView === "full"
+    pathView === "full"
       ? `${iconMarkup}<span class="result-list__path">${folderMarkup}<wbr>${nameMarkup}</span>`
-      : state.pathView === "grouped"
+      : pathView === "grouped"
         ? iconMarkup + nameMarkup
         : `${iconMarkup}${nameMarkup}<span class="result-list__folder">\u200e${folderMarkup}\u200e</span>`;
 }
@@ -183,13 +201,13 @@ export function adjacentRow(row: Element, downward: boolean): HTMLElement | null
   }
 }
 
-/** The [start, end) ranges of `path` that the shown query matched, sorted by start. */
-function matchRanges(path: string) {
+/** The [start, end) ranges of `path` that `query` matches, sorted by start. */
+function matchRanges(path: string, query: string, isRegex: boolean) {
   const ranges: [number, number][] = [];
 
-  if (state.answer!.regex) {
+  if (isRegex) {
     try {
-      const pattern = new RegExp(state.answer!.query, "gi");
+      const pattern = new RegExp(query, "gi");
       // At most 20 matches per path.
       for (
         let match: RegExpExecArray | null, count = 0;
@@ -209,7 +227,7 @@ function matchRanges(path: string) {
   // A plain query: each word (split on spaces and "*") is matched case-insensitively, everywhere
   // it occurs.
   const lowerPath = path.toLowerCase();
-  for (const term of state.answer!.query.toLowerCase().split(/[\s*]+/))
+  for (const term of query.toLowerCase().split(/[\s*]+/))
     if (term)
       for (
         let index = lowerPath.indexOf(term);

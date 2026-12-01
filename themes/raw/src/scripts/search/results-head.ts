@@ -4,10 +4,9 @@
 // back to the folder. When there is nothing to list, the card shows a single message instead of
 // rows. results.ts decides which of these to show for each answer.
 import { $ } from "../shared/dom.ts";
-import { newResultList } from "./draw.ts";
-import { resetObservers } from "./observe.ts";
+import { PATH_VIEWS, pathView, RESULT_LIMITS, resultLimit } from "./display-settings.ts";
+import { newResultList, stopDrawing } from "./draw.ts";
 import { mainElement, navInput, navSearch, resultsCard } from "./page-elements.ts";
-import { PATH_VIEWS, RESULT_LIMITS, state } from "./search-state.ts";
 
 /** The icon on the Display button: three sliders. */
 const SLIDERS_ICON =
@@ -20,6 +19,9 @@ const SLIDERS_ICON =
 
 /** The icon on the close ("Back to folder") button: an X. */
 const CLOSE_ICON = '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+/** The timer that ends the results card's slide-in animation. */
+let slideInTimer = 0;
 
 /**
  * Sets the results header, and makes the results card take the folder listing's place the first
@@ -35,8 +37,8 @@ export function showResultsHeader(html: string, kind = "") {
   const isFirstShow = resultsCard.hidden;
   if (isFirstShow) {
     resultsCard.classList.add("is-entering");
-    clearTimeout(state.slideInTimer);
-    state.slideInTimer = setTimeout(() => resultsCard.classList.remove("is-entering"), 250);
+    clearTimeout(slideInTimer);
+    slideInTimer = setTimeout(() => resultsCard.classList.remove("is-entering"), 250);
   }
   mainElement.classList.add("is-showing-results");
   document.documentElement.classList.add("is-search-active");
@@ -96,6 +98,27 @@ export function showResultsHeader(html: string, kind = "") {
 }
 
 /**
+ * Hides the results card and empties it, bringing the folder listing back with its entrance
+ * animation (main.is-returning).
+ */
+export function hideResultsCard() {
+  if (mainElement.classList.contains("is-showing-results")) {
+    mainElement.classList.add("is-returning");
+    setTimeout(() => mainElement.classList.remove("is-returning"), 250);
+  }
+
+  // Stop the slide-in, if it is still running.
+  clearTimeout(slideInTimer);
+  slideInTimer = 0;
+  resultsCard.classList.remove("is-entering");
+
+  resultsCard.hidden = true;
+  resultsCard.innerHTML = "";
+  mainElement.classList.remove("is-showing-results");
+  document.documentElement.classList.remove("is-search-active");
+}
+
+/**
  * Shows one message in place of the results: no match, or an error. It goes on the same card as
  * the results.
  *
@@ -104,10 +127,7 @@ export function showResultsHeader(html: string, kind = "") {
  * @param isError style the message as an error
  */
 export function showEmptyMessage(message: string, detail = "", isError = false) {
-  // Stop a draw in progress, and mark the drawing as done for the progress bar.
-  state.drawId++;
-  state.drawnFraction = 1;
-  resetObservers();
+  stopDrawing();
   newResultList(isError ? "result-list result-list--error" : "result-list").innerHTML =
     `<div class="result-list__empty"><p>${message}</p>${detail && `<p>${detail}</p>`}</div>`;
 }
@@ -162,8 +182,8 @@ export function updateDisplayMenu() {
 
   for (const item of menuElement.querySelectorAll<HTMLElement>("[data-path-view],[data-limit]")) {
     const isChosen = item.dataset.pathView
-      ? item.dataset.pathView === state.pathView
-      : +item.dataset.limit! === state.resultLimit;
+      ? item.dataset.pathView === pathView
+      : +item.dataset.limit! === resultLimit;
     item.classList.toggle("is-selected", isChosen);
     item.setAttribute("aria-checked", isChosen);
   }

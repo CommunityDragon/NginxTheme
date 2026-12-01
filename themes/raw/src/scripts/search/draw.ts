@@ -11,11 +11,18 @@
 //         a.result-list__row    a result row (a.result-list__group-heading is a folder's
 //                               heading, in the "Grouped by folder" view)
 import { escapeHtml } from "../shared/text.ts";
-import { blockObserver, blockSetObserver, dressRow, resetObservers } from "./observe.ts";
+import { pathView } from "./display-settings.ts";
+import {
+  blockObserver,
+  blockSetObserver,
+  dressRow,
+  type ResultPart,
+  stopWatching,
+  watchNewList,
+} from "./observe.ts";
 import { resultsCard } from "./page-elements.ts";
-import type { ResultPart } from "./search-state.ts";
-import { state } from "./search-state.ts";
-import { updateStatus } from "./status.ts";
+import type { ShownAnswer } from "./results.ts";
+import { showDrawProgress } from "./status.ts";
 
 /**
  * Rows per block. Each block is a div with content-visibility, so off-screen blocks skip layout.
@@ -30,6 +37,12 @@ const BLOCKS_PER_SET = 20;
 
 /** How long, in ms, one task may spend drawing results before it yields to the browser. */
 const DRAW_SLICE_MS = 12;
+
+/**
+ * The id of the current draw. Starting a new draw, or stopping (stopDrawing()), increments it,
+ * which stops the old one.
+ */
+let drawId = 0;
 
 /** Escapes text for HTML only when it contains a special character. Most paths contain none. */
 const escapeIfNeeded = (text: string) => (/[&<"]/.test(text) ? escapeHtml(text) : text);
@@ -52,26 +65,26 @@ const runInNewTask = (callback: () => void) => {
 };
 
 /**
- * Draws the shown answer (state.answer) into a fresh result list.
+ * Draws an answer's paths into a fresh result list.
  *
  * The rows go in one time slice (DRAW_SLICE_MS) per task, so even hundreds of thousands of rows
  * never freeze typing or scrolling, and find in page sees each block as soon as it is in. Starting
  * another draw (or clearing the search) stops this one.
  */
-export function drawResults() {
-  const drawId = ++state.drawId;
+export function drawResults(answer: ShownAnswer) {
+  const thisDraw = ++drawId;
 
   // The answer's paths, relative to the patch, one per line.
-  const resultText = state.answer!.paths;
-  const resultList = newResultList(`result-list result-list--paths-${state.pathView}`);
-  resetObservers();
-  if (!state.answer!.pathCount) return;
+  const resultText = answer.paths;
+  const resultList = newResultList(`result-list result-list--paths-${pathView}`);
+  watchNewList(answer);
+  if (!answer.pathCount) return;
 
   // The expected height of one row in px: 38 in search.css, more where paths wrap (the "Full path"
   // view and phones). A block reserves this much per row while the browser skips it
   // (contain-intrinsic-size), so the scrollbar stays about right.
-  const rowHeight = state.pathView === "full" || matchMedia("(max-width:640px)").matches ? 52 : 38;
-  const patchPrefix = `/${state.answer!.patch}/`;
+  const rowHeight = pathView === "full" || matchMedia("(max-width:640px)").matches ? 52 : 38;
+  const patchPrefix = `/${answer.patch}/`;
   const textLength = resultText.length;
 
   /** Where the next line of resultText starts. */
@@ -135,8 +148,8 @@ export function drawResults() {
 
         // "Grouped by folder": a heading with the folder (the patch name at the top level) and
         // how many of the results are directly in it.
-        if (state.pathView === "grouped") {
-          const headingName = folder ? folderHtml : escapeHtml(state.answer!.patch);
+        if (pathView === "grouped") {
+          const headingName = folder ? folderHtml : escapeHtml(answer.patch);
           const fileCount = countFilesInFolder(folder, lineStart).toLocaleString();
           html +=
             `<a class="result-list__group-heading" href="${folderHref}">` +
@@ -153,9 +166,9 @@ export function drawResults() {
       // the name with its folder dimmed on the right ("Name and folder"; the U+200E marks are
       // explained in observe.ts dressRow).
       const rowStart = `<a class="result-list__row" href="${url}">`;
-      if (state.pathView === "grouped") {
+      if (pathView === "grouped") {
         html += `${rowStart}<span>${name}</span></a>`;
-      } else if (state.pathView === "full") {
+      } else if (pathView === "full") {
         html += `${rowStart}<span class="result-list__path">${folderHtml}<span>${name}</span></span></a>`;
       } else {
         html +=
@@ -197,8 +210,8 @@ export function drawResults() {
 
   /** Draws blocks for one time slice, then schedules the next slice until every row is in. */
   const drawSlice = () => {
-    // A newer draw has started: stop.
-    if (drawId !== state.drawId) return;
+    // A newer draw has started, or the drawing was stopped: stop.
+    if (thisDraw !== drawId) return;
 
     const sliceStart = performance.now();
     do drawBlock();
@@ -206,14 +219,11 @@ export function drawResults() {
 
     // Show how far the drawing is on the bar along the search field. The bar only appears when
     // drawing takes more than one slice.
-    const drawnBefore = state.drawnFraction;
-    state.drawnFraction = position < textLength ? rowsDrawn / state.answer!.pathCount : 1;
-    if (state.drawnFraction < 1 || drawnBefore < 1) updateStatus();
+    showDrawProgress(position < textLength ? rowsDrawn / answer.pathCount : 1);
 
     if (position < textLength) runInNewTask(drawSlice);
   };
 
-  state.drawStartTime = performance.now();
   drawSlice();
 
   // The first screenful is dressed at once (icons, thumbnails, highlights), so nothing on it
@@ -223,8 +233,18 @@ export function drawResults() {
   let rowsToDress = Math.min(ROWS_PER_BLOCK, Math.ceil((innerHeight || 900) / 34) + 4);
   for (const row of firstBlock ? (firstBlock.children as HTMLCollectionOf<ResultPart>) : []) {
     if (rowsToDress-- <= 0) break;
-    dressRow(row);
+    dressRow(row, answer);
   }
+}
+
+/**
+ * Stops a draw in progress and the watching of its rows. The progress bar counts the drawing as
+ * done.
+ */
+export function stopDrawing() {
+  drawId++;
+  showDrawProgress(1);
+  stopWatching();
 }
 
 /**

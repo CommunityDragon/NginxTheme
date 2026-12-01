@@ -1,60 +1,56 @@
-// Clearing the search, and showing its progress.
+// The search's progress: the thin bar along both search fields (.search-progress), the text beside
+// it (.search-status), and the results' aria-busy.
 //
-// clearSearch() puts the folder listing back in place of the results. updateStatus() keeps the thin
-// progress bar along both search fields (.search-progress), the text beside it (.search-status) and
-// the results' aria-busy in step with what the search is doing. Other modules call updateStatus()
-// whenever the download, the pending query or the drawing moves on.
-import { $, $$ } from "../shared/dom.ts";
-import { resetObservers } from "./observe.ts";
-import { heroInput, mainElement, navInput, resultsCard } from "./page-elements.ts";
-import type { PatchProgress } from "./search-state.ts";
-import { patchProgress, queryText, state } from "./search-state.ts";
+// The bar shows three things, which this file keeps: the download and indexing of each patch's
+// file list, whether a query is waiting for its answer, and how much of the results is drawn. The
+// other modules report them (showPatchProgress(), setAnswerPending(), showDrawProgress()), and
+// updateStatus() redraws the bar from them.
+import { $$ } from "../shared/dom.ts";
+import { mainElement, queryText, resultsCard } from "./page-elements.ts";
+import { patch } from "./search-options.ts";
 
 /**
- * Ends the search: forgets the query and its results, drops any answer still on its way, and
- * shows the folder listing again.
- *
- * @param clearFields also empty both search fields. worker-client.ts passes false when the
- *   field has been emptied or holds only spaces, so what was typed stays.
+ * How far along a patch's file list is, as the worker reports it. First the download
+ * (receivedBytes so far, out of totalBytes, which is 0 when the server doesn't say), then the
+ * index: being built, ready, or failed (with the reason in `error`).
  */
-export function clearSearch(clearFields = true) {
-  // Cancel the query waiting to be sent, and make the one already sent (if any) stale.
-  clearTimeout(state.debounceTimer);
-  state.queryId++;
-  state.lastRequestKey = "";
-  state.isAnswerPending = false;
-  state.drawnFraction = 1;
-  mainElement.classList.remove("is-search-pending");
+export type PatchProgress =
+  | { phase: "download"; receivedBytes: number; totalBytes: number }
+  | { phase: "build" | "ready" | "error"; error?: string };
 
-  if (clearFields) heroInput.value = navInput.value = "";
+/** Each patch's progress, by patch name. The bar shows the current patch's. */
+const patchProgress: Record<string, PatchProgress> = {};
 
-  // Results were showing: play the folder card's entrance animation (main.is-returning) as it returns.
-  if (mainElement.classList.contains("is-showing-results")) {
-    mainElement.classList.add("is-returning");
-    setTimeout(() => mainElement.classList.remove("is-returning"), 250);
-  }
+/** A query has been sent and its answer hasn't arrived yet. */
+let isAnswerPending = false;
 
-  // Stop the results card's slide-in, if it is still running.
-  clearTimeout(state.slideInTimer);
-  state.slideInTimer = 0;
-  resultsCard.classList.remove("is-entering");
+/** How much of the results is drawn, from 0 to 1. */
+let drawnFraction = 1;
 
-  // The hero field's clear button (#hero-search-clear) only shows while there is text to clear.
-  $("#hero-search-clear").hidden = !heroInput.value;
+/** Keeps a patch's progress, and shows it if that is the patch being searched. */
+export function showPatchProgress(patchName: string, progress: PatchProgress) {
+  patchProgress[patchName] = progress;
+  if (patchName === patch) updateStatus();
+}
 
-  // Forget the results, stop a draw in progress, and empty the results card.
-  state.answer = null;
-  state.showAllKey = "";
-  state.drawId++;
-  resetObservers();
-  resultsCard.hidden = true;
-  resultsCard.innerHTML = "";
-  mainElement.classList.remove("is-showing-results");
-  document.documentElement.classList.remove("is-search-active");
+/**
+ * Keeps whether a query is waiting for its answer. While one is, CSS (main.is-search-pending)
+ * dims the folder listing, or the results already shown, if the answer takes more than a moment.
+ * The bar follows on the next updateStatus().
+ */
+export function setAnswerPending(isPending: boolean) {
+  isAnswerPending = isPending;
+  mainElement.classList.toggle("is-search-pending", isPending);
+}
 
-  // Coming back to this page (from a result) should not bring the search back.
-  history.replaceState({ ...history.state, q: "" }, "");
-  updateStatus();
+/**
+ * Keeps how much of the results is drawn, from 0 to 1, and shows it. The bar only changes while
+ * drawing, and once when it ends.
+ */
+export function showDrawProgress(fraction: number) {
+  const wasDrawing = drawnFraction < 1;
+  drawnFraction = fraction;
+  if (fraction < 1 || wasDrawing) updateStatus();
 }
 
 /**
@@ -68,14 +64,14 @@ export function clearSearch(clearFields = true) {
  * results.ts shows.
  */
 export function updateStatus() {
-  const progress: PatchProgress | { phase?: never } = patchProgress[state.patch] || {};
+  const progress: PatchProgress | { phase?: never } = patchProgress[patch] || {};
   const toMegabytes = (bytes: number) => (bytes / 1e6).toFixed(0);
 
   const isDownloading = progress.phase === "download";
   // Indexing, or waiting for an answer: the bar sweeps, since there is no amount to show.
   const isSweeping =
-    !isDownloading && (progress.phase === "build" || (state.isAnswerPending && !!queryText()));
-  const isBusy = isDownloading || isSweeping || state.drawnFraction < 1;
+    !isDownloading && (progress.phase === "build" || (isAnswerPending && !!queryText()));
+  const isBusy = isDownloading || isSweeping || drawnFraction < 1;
 
   // How full the bar is, from 0 to 1. A download of unknown size shows a sliver (0.04).
   let fraction: number;
@@ -86,7 +82,7 @@ export function updateStatus() {
   } else if (isSweeping) {
     fraction = 1;
   } else {
-    fraction = state.drawnFraction;
+    fraction = drawnFraction;
   }
 
   // What the bar shows: the download, a sweep, or the drawing of the results.
@@ -120,7 +116,7 @@ export function updateStatus() {
   }
   for (const label of $$(".search-status")) {
     label.textContent = statusText;
-    label.title = isDownloading ? `Downloading the ${state.patch} file list, once per patch` : "";
+    label.title = isDownloading ? `Downloading the ${patch} file list, once per patch` : "";
   }
 
   resultsCard.setAttribute("aria-busy", isBusy);

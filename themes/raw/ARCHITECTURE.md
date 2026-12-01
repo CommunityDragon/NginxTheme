@@ -134,7 +134,10 @@ What gets stored in the browser:
 - **No barrel files**, modules that only re-export others: import from the file that declares the
   thing. The search's entry, `search/search.ts`, is the one exception.
 - **No `util`, `utils`, `constants` or `state` file without a prefix** that says whose it
-  is (`search-state.ts`, `listing-state.ts`). A constant lives next to the code that uses it.
+  is (`listing-state.ts`). A constant lives next to the code that uses it.
+- **Each module owns its variables.** Only the file that declares a variable changes it; other
+  files read it (`export let`) or call the file's functions (`setPatch()`, `clearSearch()`).
+  There is no shared bag of state that several files write to.
 
 ## 4. Class names
 
@@ -192,17 +195,17 @@ Paths below are under `src/scripts/` unless they start with `styles/`.
 1. **Input** (`search/init.ts`): a key in `#hero-search-input` or `#nav-search-input` copies the
    text to the other field and calls `scheduleSearch()` in `search/worker-client.ts`.
 2. **Wait** (`worker-client.ts`): it keeps the query in the history entry (`q`, `p`, `s`, `rx`).
-   An empty field clears the search (`search/status.ts`, `clearSearch()`); the same query as last
+   An empty field clears the search (`clearSearch()`, in the same file); the same query as last
    time does nothing; anything else is sent after 120 ms (300 ms for a regular expression).
-3. **Send**: the query gets the next `state.queryId` (`search/search-state.ts`) and goes to the
+3. **Send**: the query gets the next query id (`worker-client.ts`) and goes to the
    worker as `{type: 'query', id, patch, query, scope, regex, limit}` (`worker/protocol.ts`);
    `status.ts` (`updateStatus()`) starts the progress bar.
 4. **The worker** (`worker/worker.ts`) keeps only the newest query and runs it on the next tick,
    so a burst of keys costs one search. A patch's index comes from memory, else IndexedDB
    (`worker/store.ts`), else a download of `/<patch>/cdragon/files.exported.txt`, built while it
    streams in (`worker/search-index/build.ts`). Meanwhile it sends `progress` (`receivedBytes`,
-   `totalBytes`) and `status` (`build`, `ready` or `error`), which `worker-client.ts` shows as the
-   bar and its "12 / 40 MB" or "Indexing…" text.
+   `totalBytes`) and `status` (`build`, `ready` or `error`), which `worker-client.ts` hands to
+   `status.ts` for the bar and its "12 / 40 MB" or "Indexing…" text.
 5. **The answer**: `worker/search-index/path-query.ts` matches the paths, and the worker replies
    with `{type: 'result', id, total, paths, pathCount, durationMs, capped?, error?}`, every path
    in one `\n`-joined string.

@@ -6,7 +6,7 @@
 
 import css from "../../styles/search.css?inline";
 import { $ } from "../shared/dom.ts";
-import { moveSlidingHighlights, setPatch, setRegex, setScope } from "./controls.ts";
+import { choosePathView, chooseResultLimit, type PathView } from "./display-settings.ts";
 import { drawResults } from "./draw.ts";
 import { adjacentRow } from "./observe.ts";
 import {
@@ -18,11 +18,19 @@ import {
   resultsCard,
   searchContext,
 } from "./page-elements.ts";
+import { refocusOnNextAnswer, shownAnswer } from "./results.ts";
 import { toggleDisplayMenu, updateDisplayMenu } from "./results-head.ts";
 import type { SearchContext } from "./search-context.ts";
-import { type PathView, type SearchScope, searchKey, state } from "./search-state.ts";
-import { clearSearch } from "./status.ts";
-import { preloadPatch, scheduleSearch } from "./worker-client.ts";
+import {
+  moveSlidingHighlights,
+  regex,
+  type SearchScope,
+  scope,
+  setPatch,
+  setRegex,
+  setScope,
+} from "./search-options.ts";
+import { clearSearch, preloadPatch, scheduleSearch, showAllResults } from "./worker-client.ts";
 
 /**
  * Whether this is a touch screen (no hover). Focusing a field there brings up the on-screen
@@ -37,9 +45,6 @@ const isTouchScreen = () => matchMedia("(hover:none)").matches;
  */
 export function init(context: SearchContext) {
   bindElements(context);
-  state.patch = context.patch;
-  // At the top of a patch, or outside one, there is no folder to search in.
-  if (!context.dir) state.scope = "patch";
 
   const styleElement = document.createElement("style");
   styleElement.textContent = css;
@@ -73,8 +78,11 @@ export function init(context: SearchContext) {
       if (!button) return;
 
       if (button.dataset.scope) setScope(button.dataset.scope as SearchScope);
-      else if (button.dataset.patch) setPatch(button.dataset.patch);
-      else setRegex(!state.regex);
+      else if (button.dataset.patch) {
+        setPatch(button.dataset.patch);
+        preloadPatch();
+      } else setRegex(!regex);
+      scheduleSearch(0);
 
       // Put focus back in the field the options belong to. Not on a phone: there a tap leaves
       // the keyboard as it was (open while typing, closed while reading results).
@@ -131,11 +139,13 @@ export function init(context: SearchContext) {
       } else if (event.altKey && event.code === "KeyR") {
         // Alt+R: regex on or off. event.code, since Alt changes the typed character on a Mac.
         event.preventDefault();
-        setRegex(!state.regex);
+        setRegex(!regex);
+        scheduleSearch(0);
       } else if (event.altKey && event.code === "KeyL" && searchContext.dir) {
         // Alt+L: this folder or the whole patch (only inside a folder).
         event.preventDefault();
-        setScope(state.scope === "folder" ? "patch" : "folder");
+        setScope(scope === "folder" ? "patch" : "folder");
+        scheduleSearch(0);
       }
     };
   }
@@ -212,13 +222,14 @@ export function init(context: SearchContext) {
       clearSearch();
       if (!isTouchScreen()) activeInput().focus();
     } else if (button.matches(".result-list__search-global,.results-header__show-all")) {
-      // "Search the whole patch" (.result-list__search-global) and "Show all" (.results-header__show-all). Both
-      // buttons disappear when the answer they ask for arrives; when pressed with the keyboard,
-      // showAnswer() then moves focus on.
-      state.refocusOnAnswer = !event.detail;
-      if (button.matches(".result-list__search-global")) return setScope("patch");
-      state.showAllKey = searchKey();
-      scheduleSearch(0);
+      // "Search the whole patch" (.result-list__search-global) and "Show all"
+      // (.results-header__show-all). Both buttons disappear when the answer they ask for arrives;
+      // when pressed with the keyboard, showAnswer() then moves focus on.
+      refocusOnNextAnswer(!event.detail);
+      if (button.matches(".result-list__search-global")) {
+        setScope("patch");
+        scheduleSearch(0);
+      } else showAllResults();
     } else if (button.matches("#search-display>.toolbar-button")) {
       // The Display button. From the keyboard, focus goes into the menu.
       toggleDisplayMenu(
@@ -227,18 +238,12 @@ export function init(context: SearchContext) {
       );
     } else if (button.dataset.pathView) {
       // A path view in the Display menu: remember it and redraw the results.
-      state.pathView = button.dataset.pathView as PathView;
-      try {
-        localStorage.sv = state.pathView;
-      } catch {}
+      choosePathView(button.dataset.pathView as PathView);
       updateDisplayMenu();
-      if (state.answer) drawResults();
+      if (shownAnswer) drawResults(shownAnswer);
     } else if (button.dataset.limit) {
       // A result limit in the Display menu: remember it and search again.
-      state.resultLimit = +button.dataset.limit;
-      try {
-        localStorage.sn = state.resultLimit;
-      } catch {}
+      chooseResultLimit(+button.dataset.limit);
       updateDisplayMenu();
       scheduleSearch(0);
     }
@@ -259,16 +264,23 @@ export function init(context: SearchContext) {
       toggleDisplayMenu(false),
   );
 
+  // The options the search starts with: this page's patch, this folder (at the top of a patch, or
+  // outside one, there is no folder to search in) and no regex.
+  let startPatch = context.patch;
+  let startScope: SearchScope = context.dir ? "folder" : "patch";
+  let startRegex = false;
+
   // Back from a result: restore the search from the history entry (see scheduleSearch()).
   const savedSearch = history.state;
   if (savedSearch?.q) {
     heroInput.value = navInput.value = savedSearch.q;
-    if (savedSearch.p) setPatch(savedSearch.p, false);
-    if (savedSearch.s === "folder" || savedSearch.s === "patch") state.scope = savedSearch.s;
-    state.regex = !!savedSearch.rx;
+    if (savedSearch.p) startPatch = savedSearch.p;
+    if (savedSearch.s === "folder" || savedSearch.s === "patch") startScope = savedSearch.s;
+    startRegex = !!savedSearch.rx;
   }
-  setScope(state.scope, false);
-  setRegex(state.regex, false);
+  setPatch(startPatch);
+  setScope(startScope);
+  setRegex(startRegex);
 
   // Search for what is in the field, or start loading the file list if a field already has focus.
   if (heroInput.value.trim()) scheduleSearch(0);

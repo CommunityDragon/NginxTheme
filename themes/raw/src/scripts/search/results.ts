@@ -1,20 +1,38 @@
 // Showing the worker's answer to a query: an error, a "nothing found" message, or the count and
 // the results. worker-client.ts calls showAnswer() for the newest query's answer only.
 import { escapeHtml } from "../shared/text.ts";
+import type { FromWorker } from "../worker/protocol.ts";
 import { drawResults } from "./draw.ts";
-import { activeInput, mainElement, resultsCard } from "./page-elements.ts";
+import { activeInput, queryText, resultsCard } from "./page-elements.ts";
 import { showEmptyMessage, showResultsHeader } from "./results-head.ts";
-import type { SearchAnswer } from "./search-state.ts";
-import { isFolderScope, queryText, scopePath, state } from "./search-state.ts";
+import { isFolderScope, patch, regex, scopePath } from "./search-options.ts";
 import { updateStatus } from "./status.ts";
 
-/** Shows the worker's answer, and keeps it in state.answer along with the query it answers. */
+/** The worker's answer to a query (see worker/protocol.ts). */
+type SearchAnswer = Extract<FromWorker, { type: "result" }>;
+
+/**
+ * An answer being shown, with the query text, regex flag and patch it answers (the fields and
+ * options may change while it is shown).
+ */
+export type ShownAnswer = SearchAnswer & { query: string; regex: boolean; patch: string };
+
+/** The answer shown now. null while no results are shown. */
+export let shownAnswer: ShownAnswer | null = null;
+
+/**
+ * "Search the whole patch" or "Show all" was pressed with the keyboard. That button disappears
+ * when the answer arrives, so showAnswer() then moves focus to what replaced it.
+ */
+let refocusOnAnswer = false;
+
+/** Shows the worker's answer, and keeps it in shownAnswer along with the query it answers. */
 export function showAnswer(answer: SearchAnswer) {
   // answer.paths holds the paths, one per line; answer.pathCount is how many there are.
   answer.pathCount ??= answer.paths.length;
-  state.answer = { ...answer, query: queryText(), regex: state.regex, patch: state.patch };
-  state.isAnswerPending = false;
-  mainElement.classList.remove("is-search-pending");
+  const query = queryText();
+  const shown: ShownAnswer = { ...answer, query, regex, patch };
+  shownAnswer = shown;
 
   const totalText = answer.total.toLocaleString();
   const scopeHtml = escapeHtml(scopePath());
@@ -25,14 +43,14 @@ export function showAnswer(answer: SearchAnswer) {
   } else if (!answer.total) {
     // One message on the card. The header says the same, for screen readers only. In a folder,
     // the message offers to search the whole patch instead.
-    showResultsHeader(`No files in ${scopeHtml} match “${escapeHtml(state.answer.query)}”`, "none");
+    showResultsHeader(`No files in ${scopeHtml} match “${escapeHtml(query)}”`, "none");
     const wrappableScope = scopeHtml.replace(/\//g, "/<wbr>");
     const searchWholePatchButton =
       '<button type="button" class="secondary-button result-list__search-global">' +
       "Search the whole patch" +
       "</button>";
     showEmptyMessage(
-      `Nothing in <b>${wrappableScope}</b> matches <code>${escapeHtml(state.answer.query)}</code>.`,
+      `Nothing in <b>${wrappableScope}</b> matches <code>${escapeHtml(query)}</code>.`,
       isFolderScope() ? searchWholePatchButton : "",
     );
   } else {
@@ -53,7 +71,7 @@ export function showAnswer(answer: SearchAnswer) {
     showResultsHeader(
       `<b>${countText}</b> ${fileWord} in <b>${scopeHtml.replace(/\//g, "/<wbr>")}</b>${capNote}`,
     );
-    drawResults();
+    drawResults(shown);
   }
   updateStatus();
 
@@ -61,8 +79,8 @@ export function showAnswer(answer: SearchAnswer) {
   // header or card. Rather than letting focus drop to the page, move it on to what the button
   // asked for: the same button if it is back, the first result, or the search field. Scrolling
   // is left alone, and so is focus if it is still somewhere (the user may have typed meanwhile).
-  if (state.refocusOnAnswer) {
-    state.refocusOnAnswer = false;
+  if (refocusOnAnswer) {
+    refocusOnAnswer = false;
     const focused = document.activeElement;
     if (!focused || focused === document.body || !focused.isConnected) {
       const refocusTarget =
@@ -74,4 +92,17 @@ export function showAnswer(answer: SearchAnswer) {
       refocusTarget.focus({ preventScroll: true });
     }
   }
+}
+
+/** Forgets the shown answer, when the search is cleared. */
+export function forgetAnswer() {
+  shownAnswer = null;
+}
+
+/**
+ * Whether the next answer should move focus on. init.ts sets it when "Search the whole patch" or
+ * "Show all" is pressed: true from the keyboard, false from a click.
+ */
+export function refocusOnNextAnswer(enabled: boolean) {
+  refocusOnAnswer = enabled;
 }

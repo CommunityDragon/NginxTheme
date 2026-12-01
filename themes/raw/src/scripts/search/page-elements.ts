@@ -31,6 +31,9 @@ export function bindElements(context: SearchContext) {
   ].map($) as [HTMLInputElement, HTMLInputElement, HTMLElement, HTMLElement, HTMLElement];
 }
 
+/** The query as typed in the hero field, trimmed. Both fields always hold the same text. */
+export const queryText = () => heroInput.value.trim();
+
 /**
  * The search field in use: the nav one once the hero has scrolled away (nav class
  * 'has-mini-search').

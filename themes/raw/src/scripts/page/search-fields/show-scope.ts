@@ -2,7 +2,8 @@
 //
 // That means the search fields' placeholders ("Search in <folder>"), the nav field's placeholder
 // overlay with the folder in bold, and the scope and patch pills. Once loaded,
-// search/controls.ts keeps all of these up to date. Called by initSearchFields (search-fields.ts).
+// search/search-options.ts keeps all of these up to date. Called by initSearchFields
+// (search-fields.ts).
 
 import type { SearchContext } from "../../search/search-context.ts";
 import { $ } from "../../shared/dom.ts";
@@ -10,7 +11,7 @@ import { escapeHtml } from "../../shared/text.ts";
 
 /**
  * Shows `context`'s scope in the search fields and the option pills, the way
- * search/controls.ts will.
+ * search/search-options.ts will.
  */
 export function showScope(context: SearchContext) {
   // The placeholder names the folder searched (its last part), or the patch at its top.
@@ -22,7 +23,7 @@ export function showScope(context: SearchContext) {
   // The nav search shows its placeholder with the scope in bold, as the phone menu's Search row and
   // the explore theme do. The field keeps its own placeholder (for screen readers and
   // :placeholder-shown), painted invisible. The .mini-search__placeholder overlay draws it over the
-  // field instead, and follows every change to it (search/controls.ts changes it when the
+  // field instead, and follows every change to it (search/search-options.ts changes it when the
   // scope changes).
   {
     const navInput = $<HTMLInputElement>("#nav-search-input");
