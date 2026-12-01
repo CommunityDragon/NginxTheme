@@ -21,8 +21,6 @@ import { emitDictionaries, LANG_CSS } from "./i18n";
 import { emitPages, pageSources } from "./pages";
 import { loadVirtual, VIRTUAL } from "./virtual";
 
-export { EN_ID } from "./virtual";
-
 /** the theme's Vite plugins: the main one (virtual modules, then the pages, dictionaries, images
  *  and boot script) and the stylesheets' (css.ts) */
 export default function theme(): Plugin[] {

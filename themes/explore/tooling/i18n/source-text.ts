@@ -23,12 +23,12 @@ export const decodeEntities = (html: string) =>
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
 /** split a call's argument list at top-level commas, from just after "(" */
-export const callArguments = (source: string, i: number) => {
+export const callArguments = (source: string, start: number) => {
   const args: string[] = [];
   let depth = 0;
   let quote = "";
   let current = "";
-  for (; i < source.length; i++) {
+  for (let i = start; i < source.length; i++) {
     const char = source[i];
     if (quote) {
       current += char;
@@ -54,9 +54,7 @@ export const callArguments = (source: string, i: number) => {
 /** the text of a string-literal argument ('…', "…" or a `…` without ${}), else null */
 export const literalText = (argument: string | undefined) => {
   const match = argument && /^(["'])((?:\\.|(?!\1).)*)\1$/s.exec(argument);
-  return match
-    ? unescapeText(match[2])
-    : argument && /^`[^`$]*`$/.test(argument)
-      ? argument.slice(1, -1)
-      : null;
+  if (match) return unescapeText(match[2]);
+  const isPlainTemplate = argument !== undefined && /^`[^`$]*`$/.test(argument);
+  return isPlainTemplate ? argument.slice(1, -1) : null;
 };

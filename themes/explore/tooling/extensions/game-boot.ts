@@ -3,12 +3,11 @@ import type { BuildGame } from "./games.ts";
 import { escapeRegex, regexLiteral, toSource } from "./literals.ts";
 
 /** `expression` is one of `values`, as code */
-const oneOf = (expression: string, values: string[]) =>
-  !values.length
-    ? "false"
-    : values.length === 1
-      ? `(${expression} === ${toSource(values[0])})`
-      : `/^(${values.map(escapeRegex).join("|")})$/.test(${expression})`;
+function oneOf(expression: string, values: string[]) {
+  if (!values.length) return "false";
+  if (values.length === 1) return `(${expression} === ${toSource(values[0])})`;
+  return `/^(${values.map(escapeRegex).join("|")})$/.test(${expression})`;
+}
 
 /** boot.ts with its game code written out (declare lines are left alone), in place so the
  *  minifier treats the tables as it would hand-written ones:

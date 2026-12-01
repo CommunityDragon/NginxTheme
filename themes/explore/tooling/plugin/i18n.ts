@@ -33,8 +33,6 @@ const CORE_EXTENSION_KEY = /^[\w-]+\.(label|loadFail)$/;
  *  that boot.ts writes only on pages that show them, so the dictionary every page blocks on
  *  stays small */
 const CONDITIONAL_KEY = /^(notice|nf|err)\./;
-/** the English module's id (virtual.ts's EN_ID is the one in use) */
-export const EN_ID = "virtual:cd-en";
 /** CLDR plural categories. A plural is an object of them with at least "other":
  *  "nFiles": { "one": "{n} file", "other": "{n} files" } -> nFiles.one, nFiles.other */
 const PLURAL_CATEGORIES = new Set(["zero", "one", "two", "few", "many", "other"]);
@@ -164,12 +162,16 @@ export async function emitDictionaries(ctx: Emit, games: BuildGame[], pageFiles:
     const blocking: Dict = {};
     const lazyStrings: Dict = {};
     const conditional: Dict = {};
+    /** the file a string ships in: the lazy one, the conditional one, or the one every page
+     *  blocks on */
+    const dictionaryFor = (key: string, base: string) => {
+      if (isLazy(base || key)) return lazyStrings;
+      return CONDITIONAL_KEY.test(key) ? conditional : blocking;
+    };
     for (const key of keys) {
       const base = pluralBase(key);
       if (strings[key] && (base || strings[key] !== english[key]))
-        (isLazy(base || key) ? lazyStrings : CONDITIONAL_KEY.test(key) ? conditional : blocking)[
-          key
-        ] = strings[key];
+        dictionaryFor(key, base)[key] = strings[key];
     }
     // the language's typography rides along under a key no string uses (boot/i18n.ts)
     const typography = langCss(lang);

@@ -63,7 +63,8 @@ const withGameId = (selector: string, game: BuildGame) =>
 
 /** a selector's set tokens: the list item around each, once per game of its set; null when a set
  *  is empty and its item was the only one */
-function spread(selector: string, games: BuildGame[]): string | null {
+function spread(source: string, games: BuildGame[]): string | null {
+  let selector = source;
   for (let match = TOKEN.exec(selector); match; match = TOKEN.exec(selector)) {
     TOKEN.lastIndex = 0;
     const [groupStart, groupEnd] = enclosingGroup(selector, match.index);
@@ -106,13 +107,11 @@ function rule(selector: string, body: string, games: BuildGame[]) {
   const setToken = tokens.find((token) => token in SELECTOR_TOKENS);
   const tokenGames = games.filter(setToken ? SELECTOR_TOKENS[setToken] : SELECTOR_TOKENS.main);
   const ruleFor = (game: BuildGame, height?: number) => {
-    const filledBody = body.replace(TOKEN, (match, token: string) =>
-      token === "landh" && height
-        ? `${height}px`
-        : token in VALUE_TOKENS
-          ? (VALUE_TOKENS[token](game) as string)
-          : match,
-    );
+    const filledBody = body.replace(TOKEN, (match, token: string) => {
+      if (token === "landh" && height) return `${height}px`;
+      if (token in VALUE_TOKENS) return VALUE_TOKENS[token](game) as string;
+      return match;
+    });
     return `${withGameId(selector, game)}{${filledBody}}`;
   };
   const withValues = tokenGames.filter((game) =>
