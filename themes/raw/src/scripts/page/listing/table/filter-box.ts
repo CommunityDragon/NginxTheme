@@ -64,6 +64,7 @@ function hideUnmatchedRows(filter: string) {
   let shownCount = 0;
   let rowsChanged = false;
   const names = rowNames();
+
   folderRows().forEach((row, index) => {
     const hide = isFiltering && !names[index].includes(filter);
     if (row.hidden !== hide) {
@@ -74,6 +75,7 @@ function hideUnmatchedRows(filter: string) {
       shownCount++;
     }
   });
+
   const parent = parentRow();
   if (parent && parent.hidden !== isFiltering) {
     parent.hidden = isFiltering;
