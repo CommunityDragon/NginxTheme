@@ -15,8 +15,8 @@ export const exportLine = (stats: ExportStats | undefined) =>
 /** bytes in MB, or GB past a gigabyte */
 export const size = (bytes: number, lang: string) =>
   bytes > 1e9
-    ? unitFormat("gigabyte", lang, "short", 1).format(bytes / 1e9)
-    : unitFormat("megabyte", lang, "short", 1).format(bytes / 1e6);
+    ? unitFormat("gigabyte", lang, { display: "short", digits: 1 }).format(bytes / 1e9)
+    : unitFormat("megabyte", lang, { display: "short", digits: 1 }).format(bytes / 1e6);
 /** an export's duration in minutes: "21m53s" -> "22 min", "1h4m2s" -> "64 min" */
 export const took = (duration: string, lang: string) => {
   const match = /(?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?/.exec(duration) || [];
@@ -24,7 +24,7 @@ export const took = (duration: string, lang: string) => {
     1,
     Math.round((+(match[1] || 0) * 3600 + +(match[2] || 0) * 60 + +(match[3] || 0)) / 60),
   );
-  return unitFormat("minute", lang, "short").format(minutes);
+  return unitFormat("minute", lang, { display: "short" }).format(minutes);
 };
 
 /** what an export adds, as ghost text (a bar the size of the words) while home's data still loads

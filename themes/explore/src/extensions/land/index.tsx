@@ -28,105 +28,155 @@ import { doc } from "./state/page";
 import { readDigest, saveDigest } from "./state/stored-digest";
 import { isFew, shape, shapeGuess } from "./state/version-shape";
 
-// the game tiles above: their versions while cd.ver has none yet
-function fillTileVersions(digest: Digest) {
-  const versions: Record<string, string | undefined> = {
-    [`${MAIN}/latest`]: digest.live.version || digest.patches[0]?.[0],
-    [`${MAIN}/pbe`]: digest.pbe.version,
-  };
-  for (const game of OTHER) versions[`${game}/latest`] = digest.liveFolders[game]?.[0];
-  for (const [key, version] of Object.entries(versions))
-    for (const element of doc.querySelectorAll<HTMLElement>(`[data-ver="${key}"]`))
-      if (version && !element.textContent) element.textContent = version;
-}
-
 /** draws home's or a game root's landing from the digest, and refreshes it */
 export default async function mount({ CD }: Ctx) {
   const box = doc.getElementById("land");
-  if (!box) return;
+  if (!box) {
+    return;
+  }
   // the root of a game other than the main one
   const game = CD.otherGameRoot;
   if (game) {
-    // nothing cached: the landing with bars at once (A2-n7), what arrives fading in over them
-    // (.is-fading-in)
-    let fadeIn = false;
-    // a short left column: the popular folders go under it (isFew). Before a fetch, as the skeleton
-    // draws it, so the arrival moves nothing
-    const draw = (data?: Game) => {
-      const layout = data && shape(data);
-      const few = isFew(layout ? [layout.tiles.length, layout.folded.size] : shapeGuess(CD, game));
-      render(
-        <div
-          class={`homegrid homegrid--root${few ? " homegrid--few" : ""}${fadeIn ? " is-fading-in" : ""}`}
-        >
-          <GameVersions data={data} game={game} CD={CD} />
-          <GameSidebar data={data} game={game} CD={CD} few={few} />
-          {few && (
-            <PopularSection
-              data={data}
-              game={game}
-              CD={CD}
-              class="homegrid__below homegrid__section"
-            />
-          )}
-        </div>,
-        box,
-      );
-    };
-    const cached = readGame(CD, game);
-    fadeIn = !cached;
-    draw(cached || undefined);
-    if (cached && Date.now() - cached.at < MAX_AGE_MS) return;
-    try {
-      const next = await fetchGame(game);
-      if (!next.p.length) throw new Error("no export folders");
-      CD.setStored(gameKey(game), JSON.stringify(next));
-      draw(next);
-    } catch (e) {
-      console.warn("[cd] land", e);
-      if (cached) return;
-      // a game before its first export (version.empty): its landing anyway, the Live card waiting
-      if (GAMES[game].empty) return draw({ v: 1, at: 0, p: [], f: [] });
-      // nothing to show: drop the empty block and bring the plain listing back
-      box.remove();
-      doc.documentElement.classList.remove("lroot");
-    }
+    await showGameRoot(CD, box, game);
+  } else {
+    await showMainLanding(CD, box);
+  }
+}
+
+/** another game's root: its landing from the cached game (bars when none), then a fresh one when
+ *  the cache is old, or the plain listing back when there is nothing to show */
+async function showGameRoot(CD: CDGlobal, box: HTMLElement, game: string) {
+  const cached = readGame(CD, game);
+  // nothing cached: the landing with bars at once (A2-n7), what arrives fading in over them
+  // (.is-fading-in)
+  const fadeIn = !cached;
+  const draw = (data?: Game) => {
+    render(<GameRoot data={data} game={game} CD={CD} fadeIn={fadeIn} />, box);
+  };
+  draw(cached || undefined);
+  if (cached && Date.now() - cached.at < MAX_AGE_MS) {
     return;
   }
+
+  try {
+    const next = await fetchGame(game);
+    if (!next.p.length) {
+      throw new Error("no export folders");
+    }
+    CD.setStored(gameKey(game), JSON.stringify(next));
+    draw(next);
+  } catch (e) {
+    console.warn("[cd] land", e);
+    if (cached) {
+      return;
+    }
+    // a game before its first export (version.empty): its landing anyway, the Live card waiting
+    if (GAMES[game].empty) {
+      draw({ v: 1, at: 0, p: [], f: [] });
+      return;
+    }
+    // nothing to show: drop the empty block and bring the plain listing back
+    dropLanding(box);
+  }
+}
+
+/** GameRoot's props */
+interface GameRootProps {
+  /** the game's export folders; none yet: bars */
+  data?: Game;
+  game: string;
+  CD: CDGlobal;
+  /** what arrives fades in over the bars */
+  fadeIn: boolean;
+}
+
+/** another game's landing: its folders as tiles, the sidebar, and the popular folders under a
+ *  short left column */
+function GameRoot({ data, game, CD, fadeIn }: GameRootProps) {
+  // a short left column: the popular folders go under it (isFew). Before a fetch, as the skeleton
+  // draws it, so the arrival moves nothing
+  const layout = data && shape(data);
+  const few = isFew(layout ? [layout.tiles.length, layout.folded.size] : shapeGuess(CD, game));
+  return (
+    <div
+      class={`homegrid homegrid--root${few ? " homegrid--few" : ""}${fadeIn ? " is-fading-in" : ""}`}
+    >
+      <GameVersions data={data} game={game} CD={CD} />
+      <GameSidebar data={data} game={game} CD={CD} few={few} />
+      {few && (
+        <PopularSection data={data} game={game} CD={CD} class="homegrid__below homegrid__section" />
+      )}
+    </div>
+  );
+}
+
+/** home and the main game's root: the landing (or home) from the cached digest (placeholders when
+ *  none), then a fresh digest when it is old, and the game tiles' versions from it */
+async function showMainLanding(CD: CDGlobal, box: HTMLElement) {
   const onHome = CD.pageType === "home";
+  // a digest cached on a main game page has no home data: home fetches its own
+  const cached = readDigest(CD);
+  const usable = cached && (!onHome || cached.home);
   // without a usable cached digest: placeholders shaped like what comes right away (home: the feed
   // and the next-patch card, exd-06; League's pages: their blocks with bars, A2-n7), then what
   // arrives fades in over them
-  let fadeIn = false;
+  const fadeIn = !usable;
   const draw = (digest: Digest, wait = false) => {
     render(<Landing digest={digest} CD={CD} wait={wait} fadeIn={fadeIn} />, box);
     fillTileVersions(digest);
   };
-  // a digest cached on a main game page has no home data: home fetches its own
-  const cached = readDigest(CD);
-  const usable = cached && (!onHome || cached.home);
-  if (usable) draw(cached);
-  else {
-    fadeIn = true;
+  if (usable) {
+    draw(cached);
+  } else {
     render(onHome ? <Home CD={CD} /> : <Landing CD={CD} fadeIn />, box);
   }
-  if (usable && Date.now() - cached.fetchedAt < MAX_AGE_MS) return;
+  if (usable && Date.now() - cached.fetchedAt < MAX_AGE_MS) {
+    return;
+  }
+
   try {
     const next = await fetchDigest(onHome, (partial) => {
-      if (!usable && partial.patches.length) draw(partial, true);
+      if (!usable && partial.patches.length) {
+        draw(partial, true);
+      }
     });
-    if (!next.patches.length) throw new Error("no patch folders");
+    if (!next.patches.length) {
+      throw new Error("no patch folders");
+    }
     saveDigest(CD, next);
     draw(next);
   } catch (e) {
     console.warn("[cd] land", e);
     // a League page's digest still fills home's feed; with nothing cached and nothing fetched, drop
     // the block (and its placeholders) and bring the plain listing back
-    if (cached) {
-      if (!usable) draw(cached);
-    } else {
-      box.remove();
-      doc.documentElement.classList.remove("lroot");
+    if (!cached) {
+      dropLanding(box);
+    } else if (!usable) {
+      draw(cached);
     }
   }
+}
+
+/** the game tiles above: their versions while cd.ver has none yet */
+function fillTileVersions(digest: Digest) {
+  const versions: Record<string, string | undefined> = {
+    [`${MAIN}/latest`]: digest.live.version || digest.patches[0]?.[0],
+    [`${MAIN}/pbe`]: digest.pbe.version,
+  };
+  for (const game of OTHER) {
+    versions[`${game}/latest`] = digest.liveFolders[game]?.[0];
+  }
+  for (const [key, version] of Object.entries(versions)) {
+    for (const element of doc.querySelectorAll<HTMLElement>(`[data-ver="${key}"]`)) {
+      if (version && !element.textContent) {
+        element.textContent = version;
+      }
+    }
+  }
+}
+
+/** nothing to show: drops the block (and its placeholders) and brings the plain listing back */
+function dropLanding(box: HTMLElement) {
+  box.remove();
+  doc.documentElement.classList.remove("lroot");
 }

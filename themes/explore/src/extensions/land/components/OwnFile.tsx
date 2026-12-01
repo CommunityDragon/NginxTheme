@@ -19,13 +19,12 @@ export const OwnFile: FunctionComponent<OwnFileProps> = ({ path, game }) => {
   const segments = decode(path)
     .replace(/^\/|\/$/g, "")
     .split("/");
-  const [pathGame, channel] = segments;
-  const fileName = segments.length > 1 ? segments[segments.length - 1] : segments[0] || "/";
-  const folder = segments.slice(2, -1).join("/");
+  const channel = segments[1];
+  const fileName = fileNameOf(segments);
   const iconName = isFolder ? "folder" : iconOf(fileName);
   const mask = `var(--i-${iconName}) center/contain no-repeat`;
-  const versionLabel =
-    segments.length > 2 ? (pathGame === game ? channel : `${pathGame} ${channel}`) : "";
+  const versionLabel = versionLabelOf(segments, game);
+
   return (
     <a class="own" href={openHref(path)} title={decode(path)}>
       <span class={isFolder ? "own__tile folder-icon" : "own__tile"} aria-hidden="true">
@@ -33,7 +32,7 @@ export const OwnFile: FunctionComponent<OwnFileProps> = ({ path, game }) => {
       </span>
       <span class="own__text">
         <span class="own__name">{fileName}</span>
-        <span class="own__path">{folder || (segments.length > 1 ? pathGame : "")}</span>
+        <span class="own__path">{folderLine(segments)}</span>
       </span>
       {versionLabel && (
         <span class={channel === "latest" ? "own__version own__version--latest" : "own__version"}>
@@ -45,3 +44,30 @@ export const OwnFile: FunctionComponent<OwnFileProps> = ({ path, game }) => {
 };
 
 if (import.meta.env.MODE === "development") OwnFile.displayName = "OwnFile";
+
+/** the path's last segment ("/" for the root) */
+function fileNameOf(segments: string[]) {
+  if (segments.length > 1) {
+    return segments[segments.length - 1];
+  }
+  return segments[0] || "/";
+}
+
+/** the patch it is in, after its game's name when that is not this page's game ("" above a
+ *  patch) */
+function versionLabelOf(segments: string[], game: string) {
+  const [pathGame, channel] = segments;
+  if (segments.length <= 2) {
+    return "";
+  }
+  return pathGame === game ? channel : `${pathGame} ${channel}`;
+}
+
+/** the line under the name: its folder inside the patch, else its game ("" for the root) */
+function folderLine(segments: string[]) {
+  const folder = segments.slice(2, -1).join("/");
+  if (folder) {
+    return folder;
+  }
+  return segments.length > 1 ? segments[0] : "";
+}

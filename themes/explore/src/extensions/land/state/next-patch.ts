@@ -26,42 +26,77 @@ export interface PatchEstimate {
   /** dated, but too few gaps yet for a pace */
   fewGaps?: boolean;
 }
-/** pbeVersion: the version on PBE, which is the next one when it is newer than the live patch */
+/** a gap over this many times the median is a hole in the history (versions not exported), not
+ *  a pace */
+const HOLE_FACTOR = 3;
+
+/** a gap between two patches (days) and its weight in the average */
+type WeightedGap = readonly [gap: number, weight: number];
+
+/** what else tells a game's next patch */
+export interface EstimateHints {
+  /** the version on PBE, which is the next one when it is newer than the live patch */
+  pbeVersion?: string;
+  /** older patches without a release date exist */
+  undated?: boolean;
+}
+
+/** when the game's next patch should come, from the gaps between its recent patches */
 export function estimateNextPatch(
   game: string,
   patches: [string, number, ...unknown[]][],
-  pbeVersion?: string,
-  undated?: boolean,
+  { pbeVersion, undated }: EstimateHints = {},
 ): PatchEstimate {
-  if (!patches.length) return { game, patchCount: 0 };
+  if (!patches.length) {
+    return { game, patchCount: 0 };
+  }
+
   const [current, since] = patches[0];
   const base: PatchEstimate = {
     game,
     patchCount: patches.length,
     current,
     since,
-    nextVersion:
-      pbeVersion && compareVersions(pbeVersion, current) > 0
-        ? pbeVersion
-        : current.replace(/\d+$/, (last) => `${+last + 1}`),
+    nextVersion: nextVersionOf(current, pbeVersion),
     hasUndated: undated,
   };
+  const gaps = weightedGaps(patches);
+  if (gaps.length < MIN_GAPS) {
+    return { ...base, fewGaps: gaps.length > 0 };
+  }
+
+  const { average, spread } = paceOf(gaps);
+  return { ...base, averageDays: average, spreadDays: spread, next: since + average * DAY_MS };
+}
+
+/** PBE's version when it is newer than the live patch, else the live patch's last number plus 1 */
+function nextVersionOf(current: string, pbeVersion: string | undefined) {
+  if (pbeVersion && compareVersions(pbeVersion, current) > 0) {
+    return pbeVersion;
+  }
+  return current.replace(/\d+$/, (last) => `${Number(last) + 1}`);
+}
+
+/** the gaps between the recent patches, newest first, without the holes; weights by DECAY */
+function weightedGaps(patches: [string, number, ...unknown[]][]): WeightedGap[] {
   const allGaps = patches
     .slice(1, RECENT_PATCHES + 1)
     .map(([, time], i) => (patches[i][1] - time) / DAY_MS)
     .filter((gap) => gap > 0);
-  // a gap over three times the usual is a hole in the history (versions not exported), not a pace
-  const median = [...allGaps].sort((a, b) => a - b)[allGaps.length >> 1];
-  const gaps = allGaps
-    .filter((gap) => gap <= 3 * median)
+  const median = [...allGaps].sort((a, b) => a - b)[Math.floor(allGaps.length / 2)];
+  return allGaps
+    .filter((gap) => gap <= HOLE_FACTOR * median)
     .map((gap, i) => [gap, DECAY ** i] as const);
-  if (gaps.length < MIN_GAPS) return { ...base, fewGaps: gaps.length > 0 };
+}
+
+/** the gaps' weighted average and spread (days) */
+function paceOf(gaps: WeightedGap[]) {
   const totalWeight = gaps.reduce((sum, [, weight]) => sum + weight, 0);
   const average = gaps.reduce((sum, [gap, weight]) => sum + gap * weight, 0) / totalWeight;
   const spread = Math.sqrt(
     gaps.reduce((sum, [gap, weight]) => sum + weight * (gap - average) ** 2, 0) / totalWeight,
   );
-  return { ...base, averageDays: average, spreadDays: spread, next: since + average * DAY_MS };
+  return { average, spread };
 }
 
 /** a game's patches whose dates are when they shipped (version.dated) */

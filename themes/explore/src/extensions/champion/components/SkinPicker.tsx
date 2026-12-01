@@ -4,7 +4,7 @@ import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { t } from "../../../core/i18n";
 import { gameDataRoot, lolGameDataUrl } from "../../../lib/game-data";
-import type { Champion } from "../state/types";
+import type { Champion, Skin } from "../state/types";
 
 /** SkinPicker's props */
 export interface SkinPickerProps {
@@ -28,42 +28,18 @@ export const SkinPicker: FunctionComponent<SkinPickerProps> = ({ patch, champion
   const strip = useRef<HTMLDivElement>(null);
   // the picked skin scrolls into the strip sideways only: scrollIntoView also moved the page to it
   useEffect(() => {
-    const stripElement = strip.current;
-    const pickedRect = stripElement?.querySelector(".is-selected")?.getBoundingClientRect();
-    const stripRect = stripElement?.getBoundingClientRect();
-    if (
-      stripElement &&
-      pickedRect &&
-      stripRect &&
-      (pickedRect.left < stripRect.left || pickedRect.right > stripRect.right)
-    )
-      stripElement.scrollLeft +=
-        pickedRect.left - stripRect.left - (stripRect.width - pickedRect.width) / 2;
+    centerPicked(strip.current);
   }, [selectedIndex]);
-  const rarity = selectedSkin?.rarity?.replace(/^k/, "").toLowerCase();
-  const gem =
-    rarity && rarity !== "norarity"
-      ? `${gameDataRoot(patch)}v1/rarity-gem-icons/${rarity}.png`
-      : "";
+
   return (
     <>
-      <div class="skin-picker__header">
-        <span class="skin-picker__name" lang={lang}>
-          {selectedSkin?.name}
-        </span>
-        {gem && (
-          <img
-            src={gem}
-            alt=""
-            onError={(e) => {
-              (e.currentTarget as HTMLElement).hidden = true;
-            }}
-          />
-        )}
-        <span class="skin-picker__count num">
-          {t("champion.skins", { n: selectedIndex + 1, total: champion.skins.length })}
-        </span>
-      </div>
+      <SkinHeader
+        patch={patch}
+        skin={selectedSkin}
+        number={selectedIndex + 1}
+        total={champion.skins.length}
+        lang={lang}
+      />
       <div class="skin-picker__strip" role="listbox" ref={strip}>
         {champion.skins.map((option) => (
           <button
@@ -87,3 +63,53 @@ export const SkinPicker: FunctionComponent<SkinPickerProps> = ({ patch, champion
 };
 
 if (import.meta.env.MODE === "development") SkinPicker.displayName = "SkinPicker";
+
+/** scrolls the strip sideways to center its picked skin, when that is not fully in view */
+function centerPicked(stripElement: HTMLDivElement | null) {
+  const pickedRect = stripElement?.querySelector(".is-selected")?.getBoundingClientRect();
+  const stripRect = stripElement?.getBoundingClientRect();
+  if (!stripElement || !pickedRect || !stripRect) return;
+  const isCutOff = pickedRect.left < stripRect.left || pickedRect.right > stripRect.right;
+  if (isCutOff) {
+    stripElement.scrollLeft +=
+      pickedRect.left - stripRect.left - (stripRect.width - pickedRect.width) / 2;
+  }
+}
+
+/** SkinHeader's props */
+interface SkinHeaderProps {
+  patch: string;
+  /** the picked skin (none for a champion without skins) */
+  skin: Skin | undefined;
+  /** its place in the strip, from 1 */
+  number: number;
+  /** how many skins the strip holds */
+  total: number;
+  lang?: string;
+}
+
+/** the picked skin's name, rarity gem and "n of total" */
+function SkinHeader({ patch, skin, number, total, lang }: SkinHeaderProps) {
+  const rarity = skin?.rarity?.replace(/^k/, "").toLowerCase();
+  const gem =
+    rarity && rarity !== "norarity"
+      ? `${gameDataRoot(patch)}v1/rarity-gem-icons/${rarity}.png`
+      : "";
+  return (
+    <div class="skin-picker__header">
+      <span class="skin-picker__name" lang={lang}>
+        {skin?.name}
+      </span>
+      {gem && (
+        <img
+          src={gem}
+          alt=""
+          onError={(e) => {
+            (e.currentTarget as HTMLElement).hidden = true;
+          }}
+        />
+      )}
+      <span class="skin-picker__count num">{t("champion.skins", { n: number, total })}</span>
+    </div>
+  );
+}

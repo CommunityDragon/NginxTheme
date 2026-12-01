@@ -31,87 +31,64 @@ export const ChampionCard: FunctionComponent<ChampionCardProps> = ({
   skin,
   lang,
 }) => {
-  const [tab, setTab] = useState("abil");
+  const [tab, setTab] = useState<Tab>("abil");
   const [ability, setAbility] = useState(1);
-  // "{title}. {roles}." with the title (game data) in its own span for its lang
-  const [summaryStart, summaryEnd] = t("champion.summary", {
-    title: "\u0001",
-    roles: capitalize(roleNames(champion.roles || [])),
-  }).split("\u0001");
-  const alias = champion.alias.toLowerCase();
-  const body =
-    tab === "stats" ? (
-      <PlaystylePanel champion={champion} />
-    ) : tab === "voice" ? (
-      <VoicePanel patch={patch} champion={champion} />
-    ) : (
-      <AbilityPanel
-        patch={patch}
-        champion={champion}
-        selected={ability}
-        onSelect={setAbility}
-        lang={lang}
-      />
-    );
   // champ and nm: lang.css sets the name's letter-spacing and line-height for its language
   return (
     <div class="champion-card champ">
-      <div class="champion-card__header">
-        <img src={lolGameDataUrl(patch, champion.squarePortraitPath)} alt="" />
-        <div>
-          <div class="champion-card__name nm" lang={lang}>
-            {champion.name}
-          </div>
-          <div class="champion-card__summary">
-            {champion.roles?.length ? (
-              <>
-                {summaryStart}
-                <span lang={lang}>{capitalize(champion.title)}</span>
-                {summaryEnd}
-              </>
-            ) : (
-              <span lang={lang}>{capitalize(champion.title)}</span>
-            )}
-          </div>
-        </div>
-      </div>
+      <CardHeader patch={patch} champion={champion} lang={lang} />
       <SkinPicker patch={patch} champion={champion} skin={skin} lang={lang} />
-      <div class="tabs champion-card__tabs" role="tablist">
-        {(["abil", "stats", "voice"] as const).map((tabKey) => (
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === tabKey}
-            class={tab === tabKey ? "on" : ""}
-            onClick={() => setTab(tabKey)}
-          >
-            {t(`champion.${tabKey}`)}
-          </button>
-        ))}
-      </div>
-      {body}
-      <div class="champion-card__links">
-        <a class="chip" href={`${gameDataRoot(patch)}assets/characters/${alias}/skins/`}>
-          <Icon name="folder" class="sm" />
-          {t("champion.skinsDir")}
-        </a>
-        <a class="chip" href={`${folder}${champion.id}.json`}>
-          <Icon name="json" class="sm" />
-          {champion.id}.json
-        </a>
-        <a
-          class="chip"
-          href={`/${patchOrLatest(patch)}/game/data/characters/${alias}/?bin=${alias}.bin`}
-        >
-          <Icon name="bin" class="sm" />
-          {alias}.bin
-        </a>
-      </div>
+      <CardTabs tab={tab} onTab={setTab} />
+      <TabPanel
+        tab={tab}
+        patch={patch}
+        champion={champion}
+        ability={ability}
+        onAbility={setAbility}
+        lang={lang}
+      />
+      <CardLinks patch={patch} champion={champion} />
     </div>
   );
 };
 
 if (import.meta.env.MODE === "development") ChampionCard.displayName = "ChampionCard";
+
+/** the card's tabs */
+type Tab = "abil" | "stats" | "voice";
+
+/** the card's tabs, in order */
+const TABS: Tab[] = ["abil", "stats", "voice"];
+
+/** the champion's portrait, name and summary */
+function CardHeader({ patch, champion, lang }: Omit<ChampionCardProps, "skin">) {
+  // "{title}. {roles}." with the title (game data) in its own span for its lang
+  const [summaryStart, summaryEnd] = t("champion.summary", {
+    title: "\u0001",
+    roles: capitalize(roleNames(champion.roles || [])),
+  }).split("\u0001");
+  return (
+    <div class="champion-card__header">
+      <img src={lolGameDataUrl(patch, champion.squarePortraitPath)} alt="" />
+      <div>
+        <div class="champion-card__name nm" lang={lang}>
+          {champion.name}
+        </div>
+        <div class="champion-card__summary">
+          {champion.roles?.length ? (
+            <>
+              {summaryStart}
+              <span lang={lang}>{capitalize(champion.title)}</span>
+              {summaryEnd}
+            </>
+          ) : (
+            <span lang={lang}>{capitalize(champion.title)}</span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** the text with its first letter in capitals */
 function capitalize(text: string) {
@@ -123,5 +100,74 @@ function capitalize(text: string) {
 function roleNames(roles: string[]) {
   return new Intl.ListFormat(window.CD.lang, { type: "conjunction" }).format(
     roles.map((role) => t(`champion.role.${role}`).replace(/^champion\.role\./, role)),
+  );
+}
+
+/** the Abilities / Stats / Voice tab buttons */
+function CardTabs({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
+  return (
+    <div class="tabs champion-card__tabs" role="tablist">
+      {TABS.map((tabKey) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === tabKey}
+          class={tab === tabKey ? "on" : ""}
+          onClick={() => onTab(tabKey)}
+        >
+          {t(`champion.${tabKey}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** TabPanel's props */
+interface TabPanelProps {
+  tab: Tab;
+  patch: string;
+  champion: Champion;
+  /** the ability picked on the Abilities tab */
+  ability: number;
+  onAbility: (ability: number) => void;
+  lang?: string;
+}
+
+/** the open tab's panel */
+function TabPanel({ tab, patch, champion, ability, onAbility, lang }: TabPanelProps) {
+  if (tab === "stats") return <PlaystylePanel champion={champion} />;
+  if (tab === "voice") return <VoicePanel patch={patch} champion={champion} />;
+  return (
+    <AbilityPanel
+      patch={patch}
+      champion={champion}
+      selected={ability}
+      onSelect={onAbility}
+      lang={lang}
+    />
+  );
+}
+
+/** chips to the champion's skins folder, its <id>.json and its .bin */
+function CardLinks({ patch, champion }: { patch: string; champion: Champion }) {
+  const alias = champion.alias.toLowerCase();
+  return (
+    <div class="champion-card__links">
+      <a class="chip" href={`${gameDataRoot(patch)}assets/characters/${alias}/skins/`}>
+        <Icon name="folder" class="sm" />
+        {t("champion.skinsDir")}
+      </a>
+      <a class="chip" href={`${folder}${champion.id}.json`}>
+        <Icon name="json" class="sm" />
+        {champion.id}.json
+      </a>
+      <a
+        class="chip"
+        href={`/${patchOrLatest(patch)}/game/data/characters/${alias}/?bin=${alias}.bin`}
+      >
+        <Icon name="bin" class="sm" />
+        {alias}.bin
+      </a>
+    </div>
   );
 }

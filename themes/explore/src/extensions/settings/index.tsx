@@ -27,15 +27,19 @@ export default function mount(ctx: Ctx) {
   dialog.tabIndex = -1;
   dialog.setAttribute("aria-labelledby", "sheetT");
   doc.body.append(dialog);
+
   const slide = sheetSlide(dialog);
   sheetDrag(dialog, slide);
+
   let drawCount = 0;
   // drawn afresh each time, from what is stored now
   const open = () =>
-    slide.open(() =>
-      render(<SettingsSheet key={++drawCount} ctx={ctx} close={slide.close} />, dialog),
-    );
+    slide.open(() => {
+      drawCount += 1;
+      render(<SettingsSheet key={drawCount} ctx={ctx} close={slide.close} />, dialog);
+    });
   // the press that activated this is replayed on its button (core/ext/host.ts) and opens it
-  for (const button of doc.querySelectorAll('[data-set=""]'))
+  for (const button of doc.querySelectorAll('[data-set=""]')) {
     button.addEventListener("click", open);
+  }
 }

@@ -43,7 +43,7 @@ export const gameKey = (game: string) => `cd.feed.${game}`;
 export type Groups = [string, ([string] | [string, string])[]][];
 /** its popular files use {set} (api.ts Game popular): only those need latest/'s folders */
 export const usesSets = (game: string) =>
-  !!GAMES[game].popular[0]?.[1].some(([path]) => path.includes("{set}"));
+  GAMES[game].popular[0]?.[1].some(([path]) => path.includes("{set}")) === true;
 
 /** the cached game, if it is in the current format */
 export function readGame(CD: CDGlobal, game: string): Game | null {
@@ -65,11 +65,13 @@ export async function fetchGame(game: string): Promise<Game> {
       : ([] as Entry[]),
     fetchJson<Export>(`/${game}/latest/cdragon/export.json`).catch(() => undefined),
   ]);
+
   const liveChanged = Date.parse(root.find((entry) => entry.name === "latest")?.mtime || "");
   const pbeFolder = root.find((entry) => entry.name === "pbe");
   const pbeExport = pbeFolder
     ? await fetchJson<Export>(`/${game}/pbe/cdragon/export.json`).catch(() => ({}))
     : undefined;
+
   return {
     v: 1,
     at: Date.now(),

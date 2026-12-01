@@ -13,13 +13,23 @@ import { SidePanel } from "./components/SidePanel";
 
 /** the sidebar's Location and Recent lists */
 export default function mount({ CD }: Ctx) {
-  // under a game root the channel links point into it (/val/latest/, All patches = /val/)
-  if (CD.gameRoot)
-    for (const link of document.querySelectorAll<HTMLAnchorElement>(
-      "#side a[data-ch],#side a[data-all]",
-    ))
-      link.href = `/${CD.gameRoot}/${link.dataset.ch ? `${link.dataset.ch}/` : ""}`;
+  if (CD.gameRoot) {
+    pointChannelsInto(CD.gameRoot);
+  }
+
   const panelHost = document.getElementById("sidex");
-  if (panelHost) render(<SidePanel CD={CD} />, panelHost);
+  if (panelHost) {
+    render(<SidePanel CD={CD} />, panelHost);
+  }
+
   fit();
+}
+
+/** under a game root the channel links point into it (/val/latest/, All patches = /val/) */
+function pointChannelsInto(gameRoot: string) {
+  const links = document.querySelectorAll<HTMLAnchorElement>("#side a[data-ch],#side a[data-all]");
+  for (const link of links) {
+    const channelFolder = link.dataset.ch ? `${link.dataset.ch}/` : "";
+    link.href = `/${gameRoot}/${channelFolder}`;
+  }
 }

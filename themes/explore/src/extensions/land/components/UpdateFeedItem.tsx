@@ -62,7 +62,7 @@ export const UpdateFeedItem: FunctionComponent<UpdateFeedItemProps> = ({ item, l
             </>
           )}
         </span>
-        {!!item.champions?.[0].length && (
+        {item.champions !== undefined && item.champions[0].length > 0 && (
           <NewChampions champions={item.champions[0]} channel={item.champions[1]} />
         )}
       </span>

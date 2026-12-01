@@ -23,15 +23,18 @@ export const imageOf = (values: Values, endpoint: string) =>
   CDN_LATEST + fill(ENDPOINTS[endpoint][1], values);
 
 /** the picture of one choice: a champion's square, a skin's tile, an ability or a profile icon */
-export const optionImage = (values: Values, param: Param, option: string) =>
-  CDN_LATEST +
-  (param === "champion"
-    ? `champion/${option}/square`
-    : param === "skin"
-      ? `champion/${values.champion}/tile/skin/${option}`
-      : param === "ability"
-        ? `champion/${values.champion}/ability-icon/${option}`
-        : `profile-icon/${option}`);
+export function optionImage(values: Values, param: Param, option: string) {
+  if (param === "champion") {
+    return `${CDN_LATEST}champion/${option}/square`;
+  }
+  if (param === "skin") {
+    return `${CDN_LATEST}champion/${values.champion}/tile/skin/${option}`;
+  }
+  if (param === "ability") {
+    return `${CDN_LATEST}champion/${values.champion}/ability-icon/${option}`;
+  }
+  return `${CDN_LATEST}profile-icon/${option}`;
+}
 
 /** an endpoint's parameters, patch first */
 export const paramsOf = (endpoint: string) =>
@@ -50,15 +53,11 @@ export const isDefault = (values: Values) =>
 export const optionLabel = (param: Param, option: string) =>
   param === "champion" ? option : option.toUpperCase();
 
-/** the parameter the pick strip offers: the most specific one of the endpoint */
+/** the parameters the pick strip offers first, most specific first */
+const PICK_ORDER: Param[] = ["skin", "ability", "id"];
+/** the parameter the pick strip offers: the most specific one of the endpoint, else the champion */
 export const pickedParam = (params: Param[]): Param =>
-  params.includes("skin")
-    ? "skin"
-    : params.includes("ability")
-      ? "ability"
-      : params.includes("id")
-        ? "id"
-        : "champion";
+  PICK_ORDER.find((param) => params.includes(param)) ?? "champion";
 
 /** the start of champions/<id>.json for a champion, as the data endpoint's preview */
 export const sampleJson = (champion: string) => {

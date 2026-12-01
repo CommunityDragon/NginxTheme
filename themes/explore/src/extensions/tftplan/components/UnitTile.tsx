@@ -7,17 +7,6 @@ import { softHyphenate, widthInLetters } from "../../../lib/view-tile-names";
 import type { Unit } from "../../../workers/tftplan/protocol";
 import { COST_COLORS } from "../state/colors";
 
-// a unit's traits as a list in the UI language ("A, B, C" / "A、B、C"), the formatter made once
-let listFormat: Intl.ListFormat | undefined;
-const formatList = (names: string[]) => {
-  try {
-    listFormat ||= new Intl.ListFormat(window.CD.lang, { type: "unit" });
-    return listFormat.format(names);
-  } catch {
-    return names.join(", ");
-  }
-};
-
 /** UnitTile's props */
 export interface UnitTileProps {
   /** the page's patch ("" outside one) */
@@ -50,7 +39,7 @@ export const UnitTile: FunctionComponent<UnitTileProps> = ({
       traits: formatList(unit[3]),
     })}
     aria-label={unit[1]}
-    aria-pressed={slot ? undefined : !!inTeam}
+    aria-pressed={slot ? undefined : inTeam === true}
     onClick={() => onToggle(unit[0])}
   >
     <img loading="lazy" src={gameUrl(patch, unit[4])} alt="" />
@@ -59,3 +48,17 @@ export const UnitTile: FunctionComponent<UnitTileProps> = ({
 );
 
 if (import.meta.env.MODE === "development") UnitTile.displayName = "UnitTile";
+
+/** the traits' formatter, made on first use */
+let listFormat: Intl.ListFormat | undefined;
+
+/** a unit's traits as a list in the UI language ("A, B, C" / "A、B、C"); joined by commas where
+ *  the browser cannot format the language */
+function formatList(names: string[]) {
+  try {
+    listFormat ||= new Intl.ListFormat(window.CD.lang, { type: "unit" });
+    return listFormat.format(names);
+  } catch {
+    return names.join(", ");
+  }
+}

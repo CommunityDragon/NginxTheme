@@ -7,7 +7,11 @@ import { doc } from "./page";
  *  form keeps its own sentence, rather than mixing in the English one (A2-n6) */
 export const hasPlusMinus = () => {
   const dictionary = window.CD.dictionary;
-  return !dictionary?.["land.npExp"] || !!dictionary["land.npExpPm"];
+  if (!dictionary?.["land.npExp"]) {
+    return true;
+  }
+  const plusMinus = dictionary["land.npExpPm"];
+  return plusMinus !== undefined && plusMinus !== "";
 };
 
 /** a game's accent colour as a link's --gc; its names come from games.<game> and
@@ -26,6 +30,8 @@ export const shortGameName = (game: string) => t(`games.${game}Short`);
 
 /** a day in milliseconds */
 export const DAY_MS = 864e5;
+/** an hour in milliseconds */
+export const HOUR_MS = 36e5;
 
 type DateOptions = Intl.DateTimeFormatOptions;
 /** "18 Nov" */
@@ -64,14 +70,17 @@ export function ago(time: number, lang: string) {
 /** a number in the UI language, at most `digits` decimals */
 export const formatNumber = (value: number, lang: string, digits = 0) =>
   value.toLocaleString(lang, { maximumFractionDigits: digits });
-type UnitDisplay = "long" | "short" | "narrow";
+/** how unitFormat writes its unit, and at most how many decimals */
+interface UnitOptions {
+  display?: "long" | "short" | "narrow";
+  digits?: number;
+}
 /** durations and sizes in the UI language, plural and word order included: "3 days", "3 Tage",
  *  "3 jours", "3일", "3天"; narrow for the countdown ("3d", "3 T.", "3j") */
 export const unitFormat = (
   unitName: string,
   lang: string,
-  display: UnitDisplay = "long",
-  digits = 0,
+  { display = "long", digits = 0 }: UnitOptions = {},
 ) =>
   new Intl.NumberFormat(lang, {
     style: "unit",
@@ -82,7 +91,7 @@ export const unitFormat = (
 /** a number of days; number and unit never split across lines ("~14 / Tage"), nor "±" from its
  *  figure */
 export const days = (count: number, lang: string) =>
-  unitFormat("day", lang, "long", count < 10 ? 1 : 0)
+  unitFormat("day", lang, { digits: count < 10 ? 1 : 0 })
     .format(count)
     .replace(/ /g, " ");
 /** "±" kept with its figure */

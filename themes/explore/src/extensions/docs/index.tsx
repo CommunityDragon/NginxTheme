@@ -23,14 +23,18 @@ const lazyDictionaries = import.meta.glob<Dict>(["./i18n/*.json", "!./i18n/en.js
   import: "default",
 });
 
+/** set by the first mount: the docs render once a page */
 let mounted = false;
+
 /** renders the docs article and its side index */
 export default async function mount(ctx: Ctx) {
-  if (mounted) return;
+  if (mounted) {
+    return;
+  }
+
   mounted = true;
   const { CD } = ctx;
   const t: Translate = await loadStrings(en, lazyDictionaries);
-  const doc = document;
   const binViewer = `${patchRoot(CD)}game/data/characters/ahri/?bin=ahri.bin`;
 
   const side = viewContainer("div");
@@ -41,8 +45,8 @@ export default async function mount(ctx: Ctx) {
   // rendered once: the table of contents marks its links in place
   const article = viewContainer("article", "doc");
   render(<Article t={t} binViewer={binViewer} />, article);
-  doc.getElementById("side")?.append(side);
-  doc.getElementById("center")?.append(article);
+  document.getElementById("side")?.append(side);
+  document.getElementById("center")?.append(article);
   connectCopyButtons(ctx, article);
   followContents(side);
 }
