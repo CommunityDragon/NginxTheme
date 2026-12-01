@@ -20,24 +20,7 @@ export interface UrlBarProps {
 
 /** the link itself, each parameter a button that opens its popover, with copy and open */
 export const UrlBar: FunctionComponent<UrlBarProps> = ({ t, pattern, values, url, open }) => {
-  const path = pattern.split("/").flatMap((part, i) => {
-    const match = part.match(/^\{(\w+)\}$/);
-    const segment = match ? (
-      <button
-        type="button"
-        class="cdn-url__value"
-        data-fp={match[1]}
-        aria-haspopup="true"
-        aria-expanded="false"
-        title={t("change", { p: t(`p_${match[1]}`) })}
-      >
-        {values[match[1] as Param]}
-      </button>
-    ) : (
-      part
-    );
-    return i ? [<span class="cdn-url__slash">/</span>, <wbr />, segment] : [segment];
-  });
+  const path = urlPath(pattern, values, t);
   return (
     <div class="cdn-url">
       <div class="cdn-url__text">
@@ -65,4 +48,26 @@ export const UrlBar: FunctionComponent<UrlBarProps> = ({ t, pattern, values, url
 
 if (import.meta.env.MODE === "development") {
   UrlBar.displayName = "UrlBar";
+}
+
+/** the pattern's parts with a slash (and a line-break chance) between them, each {param} a button */
+function urlPath(pattern: string, values: Values, t: Translate) {
+  return pattern.split("/").flatMap((part, i) => {
+    const match = part.match(/^\{(\w+)\}$/);
+    const segment = match ? (
+      <button
+        type="button"
+        class="cdn-url__value"
+        data-fp={match[1]}
+        aria-haspopup="true"
+        aria-expanded="false"
+        title={t("change", { p: t(`p_${match[1]}`) })}
+      >
+        {values[match[1] as Param]}
+      </button>
+    ) : (
+      part
+    );
+    return i ? [<span class="cdn-url__slash">/</span>, <wbr />, segment] : [segment];
+  });
 }

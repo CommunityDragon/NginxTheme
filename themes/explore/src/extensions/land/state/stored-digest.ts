@@ -125,30 +125,32 @@ function toStored(digest: Digest): StoredDigest {
     pr: pbe.branch,
     c: digest.checkedAt,
     x: digest.liveFolders,
-    y: mapValues(
-      digest.histories,
-      (history: PatchHistory): StoredHistory => ({
-        h: history.dated,
-        u: history.backfilled,
-        pb: history.pbeFolder,
-        n: history.folderCount,
-        s: history.shape,
-      }),
-    ),
+    y: mapValues(digest.histories, storedHistory),
     hm: home && {
-      e: mapValues(
-        home.exports,
-        (stats: ExportStats): StoredExport => ({
-          f: stats.files,
-          b: stats.bytes,
-          i: stats.images,
-          d: stats.took,
-          n: stats.build,
-        }),
-      ),
+      e: mapValues(home.exports, storedExport),
       nl: home.newOnLive.map(storedChampion),
       np: home.newOnPbe.map(storedChampion),
     },
+  };
+}
+
+function storedHistory(history: PatchHistory): StoredHistory {
+  return {
+    h: history.dated,
+    u: history.backfilled,
+    pb: history.pbeFolder,
+    n: history.folderCount,
+    s: history.shape,
+  };
+}
+
+function storedExport(stats: ExportStats): StoredExport {
+  return {
+    f: stats.files,
+    b: stats.bytes,
+    i: stats.images,
+    d: stats.took,
+    n: stats.build,
   };
 }
 

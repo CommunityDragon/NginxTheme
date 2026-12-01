@@ -14,16 +14,7 @@ export const ResultsBody: FunctionComponent<ResultsBodyProps> = ({ palette }) =>
   const { tr: translate, body } = palette;
   switch (body) {
     case "error":
-      return (
-        <div class="search-results__message">
-          <div>{translate(palette.errorKey)}</div>
-          {palette.canRetry ? (
-            <button class="search-results__button" type="button" onClick={palette.retry}>
-              {translate("palette.retry")}
-            </button>
-          ) : null}
-        </div>
-      );
+      return errorNotice(palette);
     case "list":
       return <ResultList palette={palette} />;
     case "wait":
@@ -33,28 +24,7 @@ export const ResultsBody: FunctionComponent<ResultsBodyProps> = ({ palette }) =>
         "palette.dlFolder",
       );
     case "none":
-      return (
-        <div class="search-results__message">
-          <div>{translate("palette.empty", { q: palette.query.trim() })}</div>
-          {palette.folderFound ? (
-            [
-              <div class="search-results__hint" key="fh">
-                {translate("palette.folderHint")}
-              </div>,
-              <button
-                class="search-results__button"
-                type="button"
-                key="fb"
-                onClick={() => palette.pickScope("all")}
-              >
-                {translate("palette.patch")}
-              </button>,
-            ]
-          ) : (
-            <div class="search-results__hint">{translate("palette.emptyHint")}</div>
-          )}
-        </div>
-      );
+      return emptyNotice(palette);
     case "dl":
       return loading(
         palette,
@@ -79,6 +49,45 @@ if (import.meta.env.MODE === "development") {
 }
 
 // plain functions, not components: the notices stay the same elements across updates
+
+function errorNotice(palette: PaletteState) {
+  return (
+    <div class="search-results__message">
+      <div>{palette.tr(palette.errorKey)}</div>
+      {palette.canRetry ? (
+        <button class="search-results__button" type="button" onClick={palette.retry}>
+          {palette.tr("palette.retry")}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function emptyNotice(palette: PaletteState) {
+  const translate = palette.tr;
+  return (
+    <div class="search-results__message">
+      <div>{translate("palette.empty", { q: palette.query.trim() })}</div>
+      {palette.folderFound ? (
+        [
+          <div class="search-results__hint" key="fh">
+            {translate("palette.folderHint")}
+          </div>,
+          <button
+            class="search-results__button"
+            type="button"
+            key="fb"
+            onClick={() => palette.pickScope("all")}
+          >
+            {translate("palette.patch")}
+          </button>,
+        ]
+      ) : (
+        <div class="search-results__hint">{translate("palette.emptyHint")}</div>
+      )}
+    </div>
+  );
+}
 
 function downloadLine(palette: PaletteState): ComponentChildren {
   // "0%" reads as stuck: the number joins once there is one to show

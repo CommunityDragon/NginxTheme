@@ -23,55 +23,18 @@ export interface RuneTreeProps {
 }
 
 /** the path tabs and the shown path's rows of runes */
-export const RuneTree: FunctionComponent<RuneTreeProps> = ({
-  patch,
-  styles,
-  current,
-  rows,
-  perks,
-  selected,
-  onPick,
-}) => {
-  const runeButton = (id: number, keystone?: boolean) => {
-    const perk = perks.get(id);
-    return (
-      perk && (
-        <button
-          type="button"
-          class={`rune-tree__rune${keystone ? " rune-tree__rune--keystone" : ""}${id === selected ? " is-selected" : ""}`}
-          title={perk.name}
-          aria-label={perk.name}
-          aria-pressed={id === selected}
-          onClick={() => onPick(current.id, id)}
-        >
-          <img src={lolGameDataUrl(patch, perk.iconPath)} alt="" />
-        </button>
-      )
-    );
-  };
+export const RuneTree: FunctionComponent<RuneTreeProps> = (props) => {
+  const { styles, current, rows } = props;
   return (
     <div class="rune-tree">
       {/* rst: lang.css drops the CJK and Thai letter-spacing on the path names */}
       <div class="rune-tree__paths rst" role="tablist">
-        {styles.map((runePath) => (
-          <button
-            type="button"
-            role="tab"
-            aria-selected={runePath === current}
-            class={`rune-tree__path${runePath === current ? " is-selected" : ""}`}
-            style={{ "--sc": PATH_TINTS[runePath.id] || "var(--g)" }}
-            title={runePath.name}
-            onClick={() => onPick(runePath.id)}
-          >
-            <img src={lolGameDataUrl(patch, runePath.iconPath)} alt="" />
-            <span>{runePath.name}</span>
-          </button>
-        ))}
+        {styles.map((runePath) => pathTab(runePath, props))}
       </div>
       <p class="rune-tree__tooltip">{textFromHtml(current.tooltip).trim()}</p>
       {rows.map((slot, i) => (
         <div class={`rune-tree__row${i ? "" : " rune-tree__row--keystones"}`}>
-          {slot.perks.map((id) => runeButton(id, !i))}
+          {slot.perks.map((id) => runeButton(id, i === 0, props))}
         </div>
       ))}
     </div>
@@ -80,4 +43,45 @@ export const RuneTree: FunctionComponent<RuneTreeProps> = ({
 
 if (import.meta.env.MODE === "development") {
   RuneTree.displayName = "RuneTree";
+}
+
+// plain functions, not components: the same elements as when they were written inline
+
+function pathTab(runePath: Style, { patch, current, onPick }: RuneTreeProps) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={runePath === current}
+      class={`rune-tree__path${runePath === current ? " is-selected" : ""}`}
+      style={{ "--sc": PATH_TINTS[runePath.id] || "var(--g)" }}
+      title={runePath.name}
+      onClick={() => onPick(runePath.id)}
+    >
+      <img src={lolGameDataUrl(patch, runePath.iconPath)} alt="" />
+      <span>{runePath.name}</span>
+    </button>
+  );
+}
+
+function runeButton(
+  id: number,
+  keystone: boolean,
+  { patch, current, perks, selected, onPick }: RuneTreeProps,
+) {
+  const perk = perks.get(id);
+  return (
+    perk && (
+      <button
+        type="button"
+        class={`rune-tree__rune${keystone ? " rune-tree__rune--keystone" : ""}${id === selected ? " is-selected" : ""}`}
+        title={perk.name}
+        aria-label={perk.name}
+        aria-pressed={id === selected}
+        onClick={() => onPick(current.id, id)}
+      >
+        <img src={lolGameDataUrl(patch, perk.iconPath)} alt="" />
+      </button>
+    )
+  );
 }
