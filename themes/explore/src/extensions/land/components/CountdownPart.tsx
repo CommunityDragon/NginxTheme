@@ -19,7 +19,7 @@ export const CountdownPart: FunctionComponent<CountdownPartProps> = ({
   lang,
 }) => (
   <>
-    {unitFormat(unitName, lang, "narrow")
+    {unitFormat(unitName, lang, { display: "narrow" })
       .formatToParts(value)
       .map((part, i) => (part.type === "unit" ? <small key={i}>{part.value}</small> : part.value))}
   </>
