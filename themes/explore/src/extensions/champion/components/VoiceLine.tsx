@@ -3,7 +3,10 @@
 import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../../../core/i18n";
-import { player } from "../state/audio";
+
+/** one Audio for every play button, so starting one line stops the others */
+const player = new Audio();
+player.preload = "none";
 
 /** VoiceLine's props */
 export interface VoiceLineProps {

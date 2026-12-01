@@ -5,7 +5,6 @@ import { useState } from "preact/hooks";
 import { Icon } from "../../../components/Icon";
 import { t } from "../../../core/i18n";
 import { gameDataRoot, lolGameDataUrl, patchOrLatest } from "../../../lib/game-data";
-import { capitalize, roleNames } from "../state/roles";
 import { folder } from "../state/route";
 import type { Champion } from "../state/types";
 import { AbilityPanel } from "./AbilityPanel";
@@ -113,3 +112,16 @@ export const ChampionCard: FunctionComponent<ChampionCardProps> = ({
 };
 
 if (import.meta.env.MODE === "development") ChampionCard.displayName = "ChampionCard";
+
+/** the text with its first letter in capitals */
+function capitalize(text: string) {
+  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
+}
+
+/** the roles' names, joined as a list in the page's language. Roles are ids ("mage") in every
+ *  locale: the names come from the UI strings */
+function roleNames(roles: string[]) {
+  return new Intl.ListFormat(window.CD.lang, { type: "conjunction" }).format(
+    roles.map((role) => t(`champion.role.${role}`).replace(/^champion\.role\./, role)),
+  );
+}

@@ -3,8 +3,6 @@ import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import type { Ctx } from "../../../core/ext/api";
 import { t } from "../../../core/i18n";
-import { type Prefs, readPrefs } from "../state/prefs";
-import { setDark } from "../state/theme";
 import { ExtensionSwitches } from "./ExtensionSwitches";
 import { LanguageSelect } from "./LanguageSelect";
 import { SegmentedControl } from "./SegmentedControl";
@@ -119,3 +117,26 @@ export const SettingsSheet: FunctionComponent<SettingsSheetProps> = ({ ctx, clos
   );
 };
 if (import.meta.env.MODE === "development") SettingsSheet.displayName = "SettingsSheet";
+
+/** the stored switches (persisted in cd.prefs, as the boot script reads them: keep the keys); a
+ *  switch that is off is left out */
+type Prefs = { compact?: boolean; noart?: boolean };
+
+/** cd.prefs, or no switches when it is missing or unreadable */
+function readPrefs(CD: CDGlobal): Prefs {
+  try {
+    return JSON.parse(CD.getStored("cd.prefs") || "{}") || {};
+  } catch {
+    return {};
+  }
+}
+
+/** dark on or off at once: no transition may run (the nav's colour fade would trail the page) */
+function setDark(enabled: boolean) {
+  const root = document.documentElement;
+  root.classList.add("is-switching-theme");
+  root.classList.toggle("dark", enabled);
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => root.classList.remove("is-switching-theme")),
+  );
+}

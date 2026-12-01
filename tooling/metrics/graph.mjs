@@ -225,4 +225,8 @@ if (showLists) {
   for (const file of barrels) {
     console.log(`  barrel: ${short(file)}`);
   }
+  for (const file of smallOneImporter) {
+    const [importer] = importers.get(file);
+    console.log(`  small: ${short(file)} (${files.get(file).lines} lines) <- ${short(importer)}`);
+  }
 }
