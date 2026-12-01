@@ -17,49 +17,34 @@ export interface RuneViewProps {
   src: string;
 }
 
-/** [path id, rune id] from the hash (#8100/8112) */
-const readHash = () => location.hash.slice(1).split("/").map(Number);
+/** the paths, sorted; the runes by id; and the Riot locale they were read in */
+type RuneData = [Style[], Map<number, Perk>, string];
+
+/** a path missing from PATH_ORDER sorts after the listed ones */
+const UNLISTED_PATH_RANK = 99;
 
 /** loads the runes and shows the tree beside the selected rune */
 export const RuneView: FunctionComponent<RuneViewProps> = ({ patch, src }) => {
-  const [data, setData] = useState<[Style[], Map<number, Perk>, string] | null>(null);
-  const [error, setError] = useState<unknown>(null);
-  const [[hashPath = 0, hashRune = 0], setSelection] = useState(readHash);
-  useEffect(() => {
-    Promise.all([
-      getLocalized<{ styles: Style[] }>(`${src}perkstyles.json`),
-      getLocalized<Perk[]>(`${src}perks.json`),
-    ])
-      .then(([[styleData, locale], [perkList]]) => {
-        const paths = styleData.styles
-          .filter((path) => path.slots?.length)
-          .sort(
-            (a, b) => (PATH_ORDER.indexOf(a.id) + 1 || 99) - (PATH_ORDER.indexOf(b.id) + 1 || 99),
-          );
-        setData([paths, new Map(perkList.map((perk) => [perk.id, perk])), locale]);
-      })
-      .catch(setError);
-    const onHashChange = () => setSelection(readHash());
-    addEventListener("hashchange", onHashChange);
-    return () => removeEventListener("hashchange", onHashChange);
-  }, []);
-  const pick = (pathId: number, runeId = 0) => {
-    history.replaceState(null, "", `#${pathId}${runeId ? `/${runeId}` : ""}`);
-    setSelection([pathId, runeId]);
-  };
-  if (error) return <ViewError error={error} />;
-  if (!data) return <ViewLoading />;
+  const { data, error } = useRuneData(src);
+  const [[hashPath = 0, hashRune = 0], pick] = useHashSelection();
+  if (error) {
+    return <ViewError error={error} />;
+  }
+  if (!data) {
+    return <ViewLoading />;
+  }
+
   const [styles, perks, locale] = data;
+  const current = styles.find((path) => path.id === hashPath) || styles[0];
+  if (!current) {
+    return <ViewError error={null} />;
+  }
+
+  const { rows, selected, label } = runeSelection(current, hashRune);
+  const perk = perks.get(selected);
   // the files actually read (the UI language's folder for default/), and their language
   const readFrom = src.replace("/global/default/", `/global/${locale}/`);
   const lang = langAttributeOf(locale);
-  const current = styles.find((path) => path.id === hashPath) || styles[0];
-  if (!current) return <ViewError error={null} />;
-  const rows = current.slots.filter((slot) => slot.type !== "kStatMod");
-  const all = rows.flatMap((slot) => slot.perks);
-  const selected = all.includes(hashRune) ? hashRune : all[0];
-  const perk = perks.get(selected);
-  const label = rows.find((slot) => slot.perks.includes(selected))?.slotLabel;
   return (
     <div class="rune-view" lang={lang} style={{ "--sc": PATH_TINTS[current.id] || "var(--g)" }}>
       <RuneTree
@@ -77,3 +62,64 @@ export const RuneView: FunctionComponent<RuneViewProps> = ({ patch, src }) => {
 };
 
 if (import.meta.env.MODE === "development") RuneView.displayName = "RuneView";
+
+/** the paths and runes read from src, or the error reading them */
+function useRuneData(src: string) {
+  const [data, setData] = useState<RuneData | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  useEffect(() => {
+    Promise.all([
+      getLocalized<{ styles: Style[] }>(`${src}perkstyles.json`),
+      getLocalized<Perk[]>(`${src}perks.json`),
+    ])
+      .then(([[styleData, locale], [perkList]]) => {
+        const runesById = new Map(perkList.map((perk) => [perk.id, perk]));
+        setData([orderedPaths(styleData.styles), runesById, locale]);
+      })
+      .catch(setError);
+  }, []);
+  return { data, error };
+}
+
+/** the paths that have rune slots, in PATH_ORDER */
+function orderedPaths(styles: Style[]) {
+  return styles.filter((path) => path.slots?.length).sort((a, b) => pathRank(a) - pathRank(b));
+}
+
+/** a path's place in PATH_ORDER, from 1 */
+function pathRank(path: Style) {
+  const index = PATH_ORDER.indexOf(path.id);
+  return index === -1 ? UNLISTED_PATH_RANK : index + 1;
+}
+
+/** the [path id, rune id] in the hash, following its changes, and a pick that puts them there */
+function useHashSelection() {
+  const [selection, setSelection] = useState(readHash);
+  useEffect(() => {
+    const onHashChange = () => setSelection(readHash());
+    addEventListener("hashchange", onHashChange);
+    return () => removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  const pick = (pathId: number, runeId = 0) => {
+    const runePart = runeId ? `/${runeId}` : "";
+    history.replaceState(null, "", `#${pathId}${runePart}`);
+    setSelection([pathId, runeId]);
+  };
+  return [selection, pick] as const;
+}
+
+/** [path id, rune id] from the hash (#8100/8112) */
+function readHash() {
+  return location.hash.slice(1).split("/").map(Number);
+}
+
+/** the path's rune rows (stat shards left out), the selected rune (the hash's when the path has
+ *  it, else its first) and the label of the row it is in */
+function runeSelection(current: Style, hashRune: number) {
+  const rows = current.slots.filter((slot) => slot.type !== "kStatMod");
+  const runeIds = rows.flatMap((slot) => slot.perks);
+  const selected = runeIds.includes(hashRune) ? hashRune : runeIds[0];
+  const label = rows.find((slot) => slot.perks.includes(selected))?.slotLabel;
+  return { rows, selected, label };
+}
