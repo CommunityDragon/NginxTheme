@@ -13,13 +13,21 @@ if (dark)
     "meta[name=color-scheme],meta[name=theme-color]",
   ))
     meta.content = meta.name === "color-scheme" ? "dark" : "#000";
-/** the saved display prefs (cd.prefs, set in Settings); {} when absent or broken */
-export let prefs: {
+/** the saved display prefs (cd.prefs, set in Settings) */
+interface Prefs {
   compact?: boolean;
   noart?: boolean;
   view?: string;
   nodet?: boolean;
-} = {};
-try {
-  prefs = JSON.parse(getStored("cd.prefs") || "{}") || {};
-} catch {}
+}
+
+/** the saved display prefs; {} when absent or broken */
+export const prefs = readPrefs();
+
+function readPrefs(): Prefs {
+  try {
+    return JSON.parse(getStored("cd.prefs") || "{}") || {};
+  } catch {
+    return {};
+  }
+}

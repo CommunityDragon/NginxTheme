@@ -69,8 +69,7 @@ html.style.setProperty("--g", GAME_COLORS[game]);
 
 /** the hero art's URL, "" when none shows. The hero <img> gets it from CD.fillHero() in <body>;
  *  the download starts now, from <head> */
-export const heroArt =
-  isRedirecting || prefs.noart ? "" : otherGameRoot ? __IMG__[`art-${game}`] : __IMG__.hero;
+export const heroArt = pickHeroArt();
 if (heroArt) {
   const link = doc.createElement("link");
   link.rel = "preload";
@@ -78,4 +77,11 @@ if (heroArt) {
   link.href = heroArt;
   link.setAttribute("fetchpriority", "high");
   doc.head.append(link);
+}
+
+function pickHeroArt(): string {
+  if (isRedirecting || prefs.noart) {
+    return "";
+  }
+  return otherGameRoot ? __IMG__[`art-${game}`] : __IMG__.hero;
 }

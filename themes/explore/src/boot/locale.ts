@@ -4,20 +4,26 @@
 // an old "zh" maps on.
 import { getStored, html, setStored } from "./dom";
 
-const isSupported = (tag: string) => tag === "en" || !!__I18N__[tag];
+const isSupported = (tag: string) => tag === "en" || __I18N__[tag] !== undefined;
 const matchLanguage = (tag: string) => {
-  if (isSupported(tag)) return tag;
-  const base = tag.split(/[-_]/)[0].toLowerCase();
-  const mapped =
-    base === "zh"
-      ? /^zh[-_](hant|tw|hk|mo)/i.test(tag)
-        ? "zh-TW"
-        : "zh-CN"
-      : base === "pt"
-        ? "pt-BR"
-        : base;
+  if (isSupported(tag)) {
+    return tag;
+  }
+  const mapped = mappedLanguage(tag);
   return isSupported(mapped) ? mapped : "";
 };
+
+/** the language a tag maps to: Chinese by script/region, Portuguese to pt-BR, else its base */
+function mappedLanguage(tag: string) {
+  const base = tag.split(/[-_]/)[0].toLowerCase();
+  if (base === "zh") {
+    return /^zh[-_](hant|tw|hk|mo)/i.test(tag) ? "zh-TW" : "zh-CN";
+  }
+  if (base === "pt") {
+    return "pt-BR";
+  }
+  return base;
+}
 const saved = getStored("cd.lang");
 let chosen = saved ? matchLanguage(saved) : "";
 if (chosen && chosen !== saved) setStored("cd.lang", chosen);

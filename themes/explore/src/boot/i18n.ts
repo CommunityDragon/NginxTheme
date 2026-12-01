@@ -46,29 +46,49 @@ for (const label in labelKeys)
 // the sentence is translated whole and the element moves to wherever the language puts it. A
 // missing child (the parser hasn't reached it yet) is left out until translateInserted() sees it
 // arrive.
-const translateElement = (el: Element) => {
+function translateElement(el: Element) {
+  translateText(el);
+  translateAttributes(el);
+}
+
+/** the sentence in data-i, its {name} parts replaced by their data-p children */
+function translateText(el: Element) {
   const translation = L[el.getAttribute("data-i") as string];
-  if (translation) {
-    const parts = translation
-      .split(/\{(\w+)\}/)
-      .map((part, i) => (i % 2 ? el.querySelector(`:scope>[data-p=${part}]`) : part))
-      .filter(Boolean) as (string | Element)[];
-    const nodes = el.childNodes;
-    if (
-      parts.length !== nodes.length ||
-      parts.some((part, i) =>
-        typeof part === "string" ? nodes[i].nodeValue !== part : nodes[i] !== part,
-      )
-    )
-      el.replaceChildren(...parts);
+  if (!translation) {
+    return;
   }
+  const parts = translation
+    .split(/\{(\w+)\}/)
+    .map((part, i) => (i % 2 ? el.querySelector(`:scope>[data-p=${part}]`) : part))
+    .filter(Boolean) as (string | Element)[];
+  if (!hasParts(el.childNodes, parts)) {
+    el.replaceChildren(...parts);
+  }
+}
+
+/** whether the nodes already are those parts, so an unchanged element is left alone */
+function hasParts(nodes: NodeListOf<ChildNode>, parts: (string | Element)[]) {
+  return (
+    parts.length === nodes.length &&
+    parts.every((part, i) =>
+      typeof part === "string" ? nodes[i].nodeValue === part : nodes[i] === part,
+    )
+  );
+}
+
+/** data-ia="attribute:key;...": each attribute set to its key's translation */
+function translateAttributes(el: Element) {
   const attributePairs = el.getAttribute("data-ia");
-  if (attributePairs)
-    for (const pair of attributePairs.split(";")) {
-      const [attribute, key] = pair.split(":");
-      if (L[key] && el.getAttribute(attribute) !== L[key]) el.setAttribute(attribute, L[key]);
+  if (!attributePairs) {
+    return;
+  }
+  for (const pair of attributePairs.split(";")) {
+    const [attribute, key] = pair.split(":");
+    if (L[key] && el.getAttribute(attribute) !== L[key]) {
+      el.setAttribute(attribute, L[key]);
     }
-};
+  }
+}
 const translateTree = (root: ParentNode) =>
   root.querySelectorAll("[data-i],[data-ia]").forEach(translateElement);
 const translateInserted = (node: Node) => {

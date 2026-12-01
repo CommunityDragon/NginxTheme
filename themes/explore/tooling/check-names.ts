@@ -128,11 +128,6 @@ const FIXED: { file: string; names: string[]; why: string }[] = [
     why: "boot code: the minifier picks its letters from the characters the source uses, so a longer name changes the inlined boot script's bytes",
   },
   {
-    file: "src/boot/listing.ts",
-    names: ["el"],
-    why: "boot code: the minifier picks its letters from the characters the source uses, so a longer name changes the inlined boot script's bytes",
-  },
-  {
     file: "src/lib/rows.ts",
     names: ["cd"],
     why: "the row data boot/listing.ts hangs on the listing as `.cd`",

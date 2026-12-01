@@ -4,6 +4,8 @@ import { watchRows } from "./listing";
 import { bin, CHANNEL_PATTERN, gameRoot, pathname, segments, versionKey } from "./route";
 import { t } from "./text";
 
+const SEPARATOR = '<span class="crumbs__separator">/</span>';
+
 // the bar's width at the last fold, and the observer that refolds when it changes
 let foldedWidth = 0;
 let resizeObserver: ResizeObserver | undefined;
@@ -13,72 +15,121 @@ let resizeObserver: ResizeObserver | undefined;
  *  last crumb would be cut, the middle folds into one "…" link, one more folder at a time (again
  *  whenever the bar's width changes); fully folded and still cut, the patch drops its version
  *  (.is-version-hidden), then the game crumb goes (.is-game-hidden) */
-export const crumbs = () => {
+export function crumbs() {
   const nav = $("crumbs");
-  const segmentCount = segments.length;
-  const emptyVersionSlot = nav.querySelector(".v:empty");
-  const maxFold = Math.max(0, segmentCount - 3);
-  const draw = (foldCount: number) => {
-    nav.classList.toggle("is-version-hidden", foldCount > maxFold);
-    nav.classList.toggle("is-game-hidden", foldCount > maxFold + 1);
-    foldCount = Math.min(foldCount, maxFold);
-    let href = "/";
-    let html = segmentCount
-      ? ""
-      : `<span class="seg cur">${escapeHtml(t("list.root", "All patches"))}</span>`;
-    segments.forEach((segment, i) => {
-      href += `${encodeURIComponent(segment)}/`;
-      const last = i === segmentCount - 1 && !bin;
-      if (i) {
-        if (i > 1 && i < foldCount + 2) {
-          if (i === foldCount + 1)
-            html += `<span class="crumbs__separator">/</span><a class="seg" href="${href}" title="${escapeHtml(segments.slice(2, foldCount + 2).join("/"))}">…</a>`;
-          return;
-        }
-        html += '<span class="crumbs__separator">/</span>';
-      }
-      if (i === (gameRoot ? 1 : 0) && CHANNEL_PATTERN.test(segment)) {
-        const version = (JSON.parse(getStored("cd.ver") || "{}") as Record<string, string>)[
-          versionKey(segment)
-        ];
-        // a channel's version arrives after a first visit: its slot is held (a skeleton) and fades
-        // in
-        html += `<button class="patch${last ? " cur" : ""}" popovertarget="patchpop" aria-haspopup="true">${escapeHtml(segment)}${version || segment === "latest" || __CHAN__(versionKey(segment)) ? `<span class="v${version && emptyVersionSlot ? " in" : ""}">${escapeHtml(version || "")}</span>` : ""}<svg class="i sm"><use href="#i-down"/></svg></button>`;
-      } else
-        html += last
-          ? `<span class="seg cur">${escapeHtml(segment)}</span>`
-          : `<a class="seg" href="${href}">${escapeHtml(segment)}</a>`;
-    });
-    // the BIN viewer is a file inside the folder: one more crumb
-    if (bin)
-      html += `<span class="crumbs__separator">/</span><span class="seg cur">${escapeHtml(bin)}</span>`;
-    nav.innerHTML = html;
-  };
-  const isLastCut = () => {
-    const lastCrumb = nav.lastElementChild as HTMLElement;
-    return lastCrumb && lastCrumb.scrollWidth > lastCrumb.clientWidth;
-  };
-  const fold = () => {
-    let foldCount = 0;
-    draw(foldCount);
-    while (isLastCut() && foldCount < maxFold + (gameRoot && segmentCount > 1 ? 2 : 1))
-      draw(++foldCount);
-    return isLastCut();
-  };
-  // fully folded and still cut (the two actions beside it: a 280px phone, or the BIN viewer in the
-  // column beside the details card), the actions go under the crumbs (main.css .wrapped), which
-  // fold again for the row they now have to themselves: the folder or file it is on reads whole
+  // a channel's version slot held empty (a skeleton) fades the version in once it is known
+  const hasEmptyVersionSlot = nav.querySelector(".v:empty") !== null;
+  // fully folded and still cut (the two actions beside it: a 280px phone, or the BIN viewer in
+  // the column beside the details card), the actions go under the crumbs (main.css .wrapped),
+  // which fold again for the row they now have to themselves: the folder or file it is on reads
+  // whole
   const bar = nav.parentElement as HTMLElement;
   bar.classList.remove("wrapped");
-  if (fold()) {
+  if (fold(nav, hasEmptyVersionSlot)) {
     bar.classList.add("wrapped");
-    fold();
+    fold(nav, hasEmptyVersionSlot);
   }
   foldedWidth = nav.clientWidth;
-  if (!resizeObserver) {
-    resizeObserver = new ResizeObserver(() => foldedWidth !== nav.clientWidth && crumbs());
-    resizeObserver.observe(nav);
-  }
+  refoldOnResize(nav);
   ($("jsonA") as HTMLAnchorElement).href = `/json${pathname}`;
   watchRows();
-};
+}
+
+/** Draws the crumbs with one more folder folded while the last crumb is cut; returns whether it
+ *  still is. Past the folders, the patch's version hides, then the game crumb. */
+function fold(nav: HTMLElement, hasEmptyVersionSlot: boolean): boolean {
+  const canHideGame = gameRoot !== "" && segments.length > 1;
+  const mostFolds = maxFold() + (canHideGame ? 2 : 1);
+  let foldCount = 0;
+  draw(nav, foldCount, hasEmptyVersionSlot);
+  while (isLastCut(nav) && foldCount < mostFolds) {
+    foldCount += 1;
+    draw(nav, foldCount, hasEmptyVersionSlot);
+  }
+  return isLastCut(nav);
+}
+
+/** the folders the "…" link can stand for: all but the game, the channel and the last */
+function maxFold(): number {
+  return Math.max(0, segments.length - 3);
+}
+
+function draw(nav: HTMLElement, foldCount: number, hasEmptyVersionSlot: boolean) {
+  nav.classList.toggle("is-version-hidden", foldCount > maxFold());
+  nav.classList.toggle("is-game-hidden", foldCount > maxFold() + 1);
+  nav.innerHTML = crumbsHtml(Math.min(foldCount, maxFold()), hasEmptyVersionSlot);
+}
+
+function isLastCut(nav: HTMLElement): boolean {
+  const lastCrumb = nav.lastElementChild as HTMLElement | null;
+  return lastCrumb !== null && lastCrumb.scrollWidth > lastCrumb.clientWidth;
+}
+
+/** a crumb per segment, the folded ones (from the third on) as one "…" link to the last of them,
+ *  and the BIN viewer's file */
+function crumbsHtml(foldCount: number, hasEmptyVersionSlot: boolean): string {
+  const segmentCount = segments.length;
+  const channelIndex = gameRoot ? 1 : 0;
+  let html = "";
+  if (!segmentCount) {
+    html = `<span class="seg cur">${escapeHtml(t("list.root", "All patches"))}</span>`;
+  }
+
+  let href = "/";
+  for (let i = 0; i < segmentCount; i++) {
+    const segment = segments[i];
+    href += `${encodeURIComponent(segment)}/`;
+    const isFolded = i > 1 && i < foldCount + 2;
+    if (isFolded) {
+      if (i === foldCount + 1) {
+        const foldedPath = escapeHtml(segments.slice(2, foldCount + 2).join("/"));
+        html += `${SEPARATOR}<a class="seg" href="${href}" title="${foldedPath}">…</a>`;
+      }
+      continue;
+    }
+    if (i > 0) {
+      html += SEPARATOR;
+    }
+    // the BIN viewer is a file inside the folder: the folder isn't the last crumb then
+    const isLast = i === segmentCount - 1 && !bin;
+    if (i === channelIndex && CHANNEL_PATTERN.test(segment)) {
+      html += patchButton(segment, isLast, hasEmptyVersionSlot);
+    } else if (isLast) {
+      html += `<span class="seg cur">${escapeHtml(segment)}</span>`;
+    } else {
+      html += `<a class="seg" href="${href}">${escapeHtml(segment)}</a>`;
+    }
+  }
+
+  if (bin) {
+    html += `${SEPARATOR}<span class="seg cur">${escapeHtml(bin)}</span>`;
+  }
+  return html;
+}
+
+/** the channel crumb: opens the patch popover, with the channel's version once a visit stored
+ *  it (latest and known channels hold the slot until then) */
+function patchButton(segment: string, isLast: boolean, hasEmptyVersionSlot: boolean): string {
+  const key = versionKey(segment);
+  const versions = JSON.parse(getStored("cd.ver") || "{}") as Record<string, string>;
+  const version = versions[key] || "";
+  let versionSlot = "";
+  if (version || segment === "latest" || __CHAN__(key)) {
+    const fadeIn = version && hasEmptyVersionSlot ? " in" : "";
+    versionSlot = `<span class="v${fadeIn}">${escapeHtml(version)}</span>`;
+  }
+  const current = isLast ? " cur" : "";
+  return `<button class="patch${current}" popovertarget="patchpop" aria-haspopup="true">${escapeHtml(segment)}${versionSlot}<svg class="i sm"><use href="#i-down"/></svg></button>`;
+}
+
+function refoldOnResize(nav: HTMLElement) {
+  if (resizeObserver) {
+    return;
+  }
+  resizeObserver = new ResizeObserver(() => {
+    if (foldedWidth !== nav.clientWidth) {
+      crumbs();
+    }
+  });
+  resizeObserver.observe(nav);
+}

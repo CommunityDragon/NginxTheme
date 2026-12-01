@@ -16,8 +16,13 @@ export const getStored = (key: string) => {
 };
 /** localStorage.setItem, or removeItem for null; never throws */
 export const setStored = (key: string, value: string | null) => {
+  const isCleared = value === null || value === undefined;
   try {
-    value == null ? localStorage.removeItem(key) : localStorage.setItem(key, value);
+    if (isCleared) {
+      localStorage.removeItem(key);
+    } else {
+      localStorage.setItem(key, value);
+    }
   } catch {}
 };
 /** the element with this id, typed as present: boot only asks for the shell's own elements */
