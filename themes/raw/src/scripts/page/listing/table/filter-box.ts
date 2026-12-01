@@ -4,7 +4,7 @@
 import { $ } from "../../../shared/dom.ts";
 import { plural } from "../../../shared/text.ts";
 import { listingState } from "./listing-state.ts";
-import { folderSummary, parentRow, rowNames, summaryElement } from "./read-rows.ts";
+import { folderRows, parentRow, rowNames, showFolderSummary, showInSummary } from "./read-rows.ts";
 import { markRowsAfterLayout } from "./rows-near-screen.ts";
 import { measureTileHeight } from "./view-switch.ts";
 
@@ -62,16 +62,18 @@ function hideUnmatchedRows(filter: string) {
   const isFiltering = filter !== "";
   let shownCount = 0;
   let rowsChanged = false;
-  listingState.rows.forEach((row, index) => {
-    const hide = isFiltering && !rowNames[index].includes(filter);
+  const names = rowNames();
+  folderRows().forEach((row, index) => {
+    const hide = isFiltering && !names[index].includes(filter);
     if (row.hidden !== hide) {
       row.hidden = hide;
       rowsChanged = true;
     }
     if (!hide) shownCount++;
   });
-  if (parentRow && parentRow.hidden !== isFiltering) {
-    parentRow.hidden = isFiltering;
+  const parent = parentRow();
+  if (parent && parent.hidden !== isFiltering) {
+    parent.hidden = isFiltering;
     rowsChanged = true;
   }
   return { shownCount, rowsChanged };
@@ -79,10 +81,10 @@ function hideUnmatchedRows(filter: string) {
 
 /** Shows how many rows are left in the summary, or the "nothing matches" message for none. */
 function showCount(filter: string, shownCount: number) {
-  noMatchesMessage.hidden = shownCount > 0 || !listingState.rows.length;
-  summaryElement.textContent = filter
-    ? `${shownCount.toLocaleString()} of ${plural(listingState.rows.length, "item")}`
-    : folderSummary;
+  const rowCount = folderRows().length;
+  noMatchesMessage.hidden = shownCount > 0 || !rowCount;
+  if (filter) showInSummary(`${shownCount.toLocaleString()} of ${plural(rowCount, "item")}`);
+  else showFolderSummary();
 }
 
 /** Escape clears the box, and a second Escape leaves it. Enter opens the first row still shown. */
@@ -95,7 +97,7 @@ function onFilterKey(event: KeyboardEvent) {
   } else if (event.key === "Escape") {
     filterInput.blur();
   } else if (event.key === "Enter") {
-    const firstShownRow = listingState.rows.find((row) => !row.hidden);
+    const firstShownRow = folderRows().find((row) => !row.hidden);
     if (firstShownRow) location.href = firstShownRow.cells[0].firstChild.href;
   }
 }

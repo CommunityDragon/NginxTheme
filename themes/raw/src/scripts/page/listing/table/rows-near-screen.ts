@@ -14,6 +14,7 @@
 // Only the rows that join or leave the band change class, so the rows that stay are not restyled.
 // Called by initListing (page/listing/listing.ts), after initView.
 import { listingState } from "./listing-state.ts";
+import { folderRows } from "./read-rows.ts";
 import type { Row } from "./types.ts";
 
 /** The rows that currently carry the class "is-near-view". */
@@ -30,7 +31,7 @@ let layoutMarker: HTMLElement;
  */
 export const markRowsNearView = () => {
   // the rows the filter leaves showing, rebuilt if a filter or sort cleared the list
-  const shownRows = (listingState.shownRows ||= listingState.rows.filter((row) => !row.hidden));
+  const shownRows = (listingState.shownRows ||= folderRows().filter((row) => !row.hidden));
   const rowsNowNear = new Set<Row>();
   const viewportHeight = innerHeight;
 

@@ -10,12 +10,13 @@ import { iconHtml, nameHtml, THUMBNAIL_FILE } from "../../../shared/icons.ts";
 import { pagePath } from "../../../shared/page.ts";
 import { listingState } from "./listing-state.ts";
 import { fitNameToCell } from "./name-fit.ts";
-import { parentRow } from "./read-rows.ts";
+import { folderRows, parentRow } from "./read-rows.ts";
 import type { Row } from "./types.ts";
 
 /**
- * The rows in the order nginx listed them, as enhanceRows indexes them. A sort may reorder
- * listingState.rows while chunks are still to come, so the chunks walk this fixed copy instead.
+ * The rows in the order nginx listed them, as enhanceRows indexes them. A sort may reorder the
+ * folder's rows (folderRows()) while chunks are still to come, so the chunks walk this fixed copy
+ * instead.
  * Set by initEnhance.
  */
 export let listedRows: Row[];
@@ -103,7 +104,7 @@ const markImageLoaded = (event: Event) =>
  * Enhances the first rows now and the rest in chunks, and gives the table and its rows their roles.
  */
 export function initEnhance() {
-  listedRows = [...listingState.rows];
+  listedRows = [...folderRows()];
   enhanceRows(0, Math.min(listedRows.length, FIRST_BATCH_SIZE));
   setTimeout(enhanceRemaining, 0, FIRST_BATCH_SIZE);
 
@@ -114,9 +115,10 @@ export function initEnhance() {
     element.setAttribute("role", element === table ? "table" : "rowgroup");
   for (const cell of table.tHead!.rows[0].cells) cell.setAttribute("role", "columnheader");
   table.tHead!.rows[0].setAttribute("role", "row");
-  if (parentRow)
-    for (const element of [parentRow, ...parentRow.cells])
-      element.setAttribute("role", element === parentRow ? "row" : "cell");
+  const parent = parentRow();
+  if (parent)
+    for (const element of [parent, ...parent.cells])
+      element.setAttribute("role", element === parent ? "row" : "cell");
 
   // load and error do not bubble, so listen while they travel down (the capture phase).
   table.addEventListener("load", markImageLoaded, true);

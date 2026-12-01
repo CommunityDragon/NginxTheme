@@ -5,7 +5,7 @@
 import { pathSegments } from "../../../shared/page.ts";
 import { listingState } from "./listing-state.ts";
 import { arrangeRows, isSortedAsFolder } from "./nginx-order.ts";
-import { parentRow } from "./read-rows.ts";
+import { folderRows, parentRow } from "./read-rows.ts";
 import { markRowsAfterLayout } from "./rows-near-screen.ts";
 import { currentSortColumn, currentSortOrder, showSort } from "./sort-headers.ts";
 import type { SortColumn, SortOrder } from "./types.ts";
@@ -28,8 +28,9 @@ const sortBy = (column: SortColumn, order: SortOrder) => {
 
   // Links to folders (and the parent link) carry the sort on, so it follows as you go deeper.
   const sortQuery = `?C=${column}&O=${order}`;
-  if (parentRow) parentRow.cells[0].firstChild.setAttribute("href", `../${sortQuery}`);
-  for (const row of listingState.rows) {
+  const parent = parentRow();
+  if (parent) parent.cells[0].firstChild.setAttribute("href", `../${sortQuery}`);
+  for (const row of folderRows()) {
     const link = row.cells[0].firstChild;
     if (isSortedAsFolder(row))
       link.setAttribute("href", link.getAttribute("href")!.replace(/\?.*$/, "") + sortQuery);

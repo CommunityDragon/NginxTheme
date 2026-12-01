@@ -5,7 +5,7 @@
 import { parseNginxTime, parseSize } from "../../../shared/format.ts";
 import { pathSegments } from "../../../shared/page.ts";
 import { listingState } from "./listing-state.ts";
-import { rowNames, tableBody } from "./read-rows.ts";
+import { folderRows, reorderRows, tableBody } from "./read-rows.ts";
 import { currentSortColumn, currentSortOrder } from "./sort-headers.ts";
 import type { Key, Row, SortColumn, SortOrder } from "./types.ts";
 
@@ -26,8 +26,8 @@ const compareValues = (left: string | number, right: string | number) => {
 };
 
 /**
- * Puts listingState.rows in that order, reordering rowNames with them and moving the rows in the
- * table as well.
+ * Puts the folder's rows in that order (reorderRows() reorders their names with them), and moves
+ * the rows in the table as well.
  *
  * @param column 'N' (name), 'S' (size) or 'M' (modified)
  * @param order 'A' (ascending) or 'D' (descending)
@@ -36,7 +36,7 @@ export const arrangeRows = (column: SortColumn, order: SortOrder) => {
   // The first call builds each row's key [folder, name, bytes, time] from the cells as nginx wrote
   // them. Once a row is enhanced, the original size and time text are kept in the cells' titles.
   sortKeys ??= new Map<Row, Key>(
-    listingState.rows.map((row) => {
+    folderRows().map((row) => {
       const [nameCell, sizeCell, modifiedCell] = row.cells;
       const link = nameCell.firstChild;
       // An enhanced time cell holds the original text plus " UTC" in its title; strip that again.
@@ -61,7 +61,7 @@ export const arrangeRows = (column: SortColumn, order: SortOrder) => {
   // the position in the key to sort by: 1 name, 2 size, 3 modified time
   const keyIndex = ({ N: 1, S: 2, M: 3 } as Record<string, number>)[column];
   const direction = order === "D" ? -1 : 1;
-  const rowKeys = listingState.rows.map((row) => sortKeys.get(row)!);
+  const rowKeys = folderRows().map((row) => sortKeys.get(row)!);
 
   // Sort the row positions rather than the rows. Folders always come first (their flag is 1);
   // then the chosen column in the chosen direction; remaining ties are broken by name, always
@@ -76,18 +76,14 @@ export const arrangeRows = (column: SortColumn, order: SortOrder) => {
     );
 
   // Apply the new order to the rows and to the names that go with them.
-  const previousNames = rowNames.slice();
-  listingState.rows = sortedIndexes.map((index) => listingState.rows[index]);
-  sortedIndexes.forEach((oldIndex, newIndex) => {
-    rowNames[newIndex] = previousNames[oldIndex];
-  });
+  reorderRows(sortedIndexes);
 
   // Appending the rows to a fragment and then to the body moves them in one go.
   const fragment = document.createDocumentFragment();
-  for (const row of listingState.rows) fragment.append(row);
+  for (const row of folderRows()) fragment.append(row);
   // Rows are not scroll anchors while they move, or the page would follow one of them.
   listingState.table.style.overflowAnchor = "none";
-  tableBody.append(fragment);
+  tableBody().append(fragment);
   requestAnimationFrame(() => listingState.table.style.removeProperty("overflow-anchor"));
 };
 

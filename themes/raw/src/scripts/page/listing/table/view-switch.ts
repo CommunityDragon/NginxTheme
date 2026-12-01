@@ -5,7 +5,7 @@
 import { $ } from "../../../shared/dom.ts";
 import { pagePath, pathSegments } from "../../../shared/page.ts";
 import { listingState } from "./listing-state.ts";
-import { fileCount, imageCount, tableBody } from "./read-rows.ts";
+import { fileCount, folderRows, imageCount, tableBody } from "./read-rows.ts";
 import { enhanceRows, listedRows, loadFullImage } from "./row-details.ts";
 import { markRowsAfterLayout } from "./rows-near-screen.ts";
 import type { ListingView, Row } from "./types.ts";
@@ -39,7 +39,7 @@ let tileHeightObserver: ResizeObserver;
  */
 const setTileHeight = (height: number) => {
   if (!height) return;
-  tableBody.style.setProperty("--tile-height", `${Math.round(height * 100) / 100}px`);
+  tableBody().style.setProperty("--tile-height", `${Math.round(height * 100) / 100}px`);
 };
 
 /**
@@ -55,8 +55,8 @@ export const measureTileHeight = () => {
     const isFolderRow = (row: Row) =>
       /\/(\?|$)/.test(row.cells[0].firstChild.getAttribute("href")!);
     tileRow =
-      listingState.rows.find((row) => !row.hidden && !isFolderRow(row)) ||
-      listingState.rows.find((row) => !row.hidden) ||
+      folderRows().find((row) => !row.hidden && !isFolderRow(row)) ||
+      folderRows().find((row) => !row.hidden) ||
       null;
   }
   if (tileRow === measuredRow) return;
@@ -118,7 +118,7 @@ export function initView() {
   // pages/home.css). Otherwise: the choice made earlier this session, or the grid when
   // there are at least 8 images and they make up at least 60% of the files.
   const savedView = sessionStorage[`v:${pagePath}`];
-  const isMostlyImages = imageCount >= 8 && imageCount >= fileCount * 0.6;
+  const isMostlyImages = imageCount() >= 8 && imageCount() >= fileCount() * 0.6;
   let viewName: ListingView = isMostlyImages ? "grid" : "list";
   if (!pathSegments.length) viewName = "grid";
   else if (savedView === "list" || savedView === "grid") viewName = savedView;

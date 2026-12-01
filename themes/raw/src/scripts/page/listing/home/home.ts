@@ -11,7 +11,7 @@ import { sortPatches } from "../../../shared/patches.ts";
 import { escapeHtml } from "../../../shared/text.ts";
 import { type Meta, shortVersion, versionOf } from "../../../shared/versions.ts";
 import { listingState } from "../table/listing-state.ts";
-import { rowNames, tableBody } from "../table/read-rows.ts";
+import { folderRows, keepOnlyRows, tableBody } from "../table/read-rows.ts";
 import { urlHasSort } from "../table/sort-headers.ts";
 import type { Row } from "../table/types.ts";
 
@@ -30,7 +30,7 @@ export function initHome(heading: HTMLElement) {
   if (pathSegments.length) return;
 
   // every row by its folder name, without the trailing slash: "latest", "pbe", "16.23", "hashes"
-  const rowByName = new Map<string, Row>(listingState.rows.map((row) => [folderName(row), row]));
+  const rowByName = new Map<string, Row>(folderRows().map((row) => [folderName(row), row]));
   // The patch numbers ("16.23"), newest first. The newest one gives the current season, its major
   // version ("16").
   const versionPatches = sortPatches([...rowByName.keys()].filter(isPatchNumber));
@@ -66,18 +66,15 @@ function seasonYear(season: number) {
 function keepSeasonTiles(rowByName: Map<string, Row>, versionPatches: string[], season: number) {
   const isInSeason = (name: string) => parseInt(name) === season && isPatchNumber(name);
   const seasonRows = urlHasSort()
-    ? listingState.rows.filter((row) => isInSeason(folderName(row)))
+    ? folderRows().filter((row) => isInSeason(folderName(row)))
     : versionPatches.filter(isInSeason).map((patch) => rowByName.get(patch)!);
-  for (const row of listingState.rows) if (!seasonRows.includes(row)) row.remove();
-  tableBody.append(...seasonRows);
+  for (const row of folderRows()) if (!seasonRows.includes(row)) row.remove();
+  tableBody().append(...seasonRows);
   // the newest patch gets the class "is-newest", which highlights its tile
   rowByName.get(versionPatches[0])?.classList.add("is-newest");
 
   // The state follows the table: only these rows are left, and their names are read again.
-  listingState.rows = seasonRows;
-  rowNames.length = 0;
-  for (const row of listingState.rows)
-    rowNames.push(row.cells[0].firstChild.textContent.toLowerCase());
+  keepOnlyRows(seasonRows);
   listingState.table.classList.add("home-tiles");
 }
 
