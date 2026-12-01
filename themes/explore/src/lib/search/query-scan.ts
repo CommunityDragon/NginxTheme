@@ -236,7 +236,23 @@ export function scanner(index: Index, input: ScanInput): Scanner {
       if (inScope && !inScope[dir]) {
         continue;
       }
-      const tier = fileTier(file - firstFile, dirMatches[dir]);
+
+      // the summed tier of the ranked terms, or -1 when a term matches neither the name nor the
+      // folders. Inline, not a function: a call per file made exact counts about 20% slower
+      const dirTerms = dirMatches[dir];
+      const row = (file - firstFile) * termCount;
+      let tier = 0;
+      for (let i = 0; i < termCount; i++) {
+        const nameTier = nameTiers[row + i];
+        if (nameTier !== NO_TIER) {
+          tier += terms[i].rank ? nameTier : 0;
+        } else if (dirTerms & (1 << i)) {
+          tier += terms[i].rank ? TIER_FOLDER : 0;
+        } else {
+          tier = -1;
+          break;
+        }
+      }
       if (tier < 0) {
         continue;
       }
@@ -259,25 +275,6 @@ export function scanner(index: Index, input: ScanInput): Scanner {
       top.put(rank * ID_SPAN + file);
     }
     return hit;
-  }
-
-  // the summed tier of the ranked terms for the file at `offset` in the block, or -1 when a term
-  // matches neither its name nor its folders
-  function fileTier(offset: number, dirTerms: number): number {
-    const row = offset * termCount;
-    let tier = 0;
-    for (let i = 0; i < termCount; i++) {
-      const nameTier = nameTiers[row + i];
-      const isRanked = terms[i].rank;
-      if (nameTier !== NO_TIER) {
-        tier += isRanked ? nameTier : 0;
-      } else if (dirTerms & (1 << i)) {
-        tier += isRanked ? TIER_FOLDER : 0;
-      } else {
-        return -1;
-      }
-    }
-    return tier;
   }
 
   function fileMatchesGlobs(file: number, dir: number): boolean {
