@@ -6,7 +6,7 @@ import { $ } from "../../../shared/dom.ts";
 import { pagePath, pathSegments } from "../../../shared/page.ts";
 import { listingState } from "./listing-state.ts";
 import { fileCount, folderRows, imageCount, tableBody } from "./read-rows.ts";
-import { enhanceRows, listedRows, loadFullImage } from "./row-details.ts";
+import { enhanceRowNow, loadFullImage } from "./row-details.ts";
 import { markRowsAfterLayout } from "./rows-near-screen.ts";
 import type { ListingView, Row } from "./types.ts";
 
@@ -67,8 +67,7 @@ export const measureTileHeight = () => {
   if (!tileRow) return;
 
   // enhance it now if it has not been yet, or it would be measured as a bare table row
-  if (!tileRow.hasAttribute("role") && listedRows.includes(tileRow))
-    enhanceRows(listedRows.indexOf(tileRow), listedRows.indexOf(tileRow) + 1);
+  if (!tileRow.hasAttribute("role")) enhanceRowNow(tileRow);
   tileRow.classList.add("is-measured-row");
   tileHeightObserver.observe(tileRow);
 };

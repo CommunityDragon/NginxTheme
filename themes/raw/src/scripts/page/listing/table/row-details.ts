@@ -19,7 +19,7 @@ import type { Row } from "./types.ts";
  * instead.
  * Set by initEnhance.
  */
-export let listedRows: Row[];
+let listedRows: Row[];
 
 /**
  * Makes a thumbnail show its full-size image. A grid shows a small image at full size (iconHtml
@@ -34,7 +34,7 @@ export const loadFullImage = (image: HTMLImageElement) => {
 };
 
 /** Enhances the rows listedRows[from] up to listedRows[to - 1], skipping the ones done already. */
-export const enhanceRows = (from: number, to: number) => {
+const enhanceRows = (from: number, to: number) => {
   for (let i = from; i < to; i++) {
     const row = listedRows[i];
     // A row that already has its role was enhanced early, to be measured (see measureTileHeight).
@@ -79,6 +79,15 @@ export const enhanceRows = (from: number, to: number) => {
     }
   }
 };
+
+/**
+ * Enhances `row` now, if it is one of the listed rows: view-switch.ts measures the grid's rows on
+ * a tile that the chunks may not have reached yet.
+ */
+export function enhanceRowNow(row: Row) {
+  const index = listedRows.indexOf(row);
+  if (index >= 0) enhanceRows(index, index + 1);
+}
 
 // The first screenful (a grid shows more per screen than a list) is enhanced before the first
 // paint, the rest in chunks so that taps and scrolls get in between.
