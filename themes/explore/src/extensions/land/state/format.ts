@@ -26,6 +26,8 @@ export const shortGameName = (game: string) => t(`games.${game}Short`);
 
 /** a day in milliseconds */
 export const DAY_MS = 864e5;
+/** an hour in milliseconds */
+export const HOUR_MS = 36e5;
 
 type DateOptions = Intl.DateTimeFormatOptions;
 /** "18 Nov" */
