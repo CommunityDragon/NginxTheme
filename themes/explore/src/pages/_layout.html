@@ -6,7 +6,8 @@
   from page to page comes from the classes the inline boot script puts on <html> (pt-home|pt-game|
   pt-dir|pt-nf, g-<game>, dark, ...) and from tiny inline CD.fillHero()-style calls that run before the next
   paint.
-  Filled in by the build (tooling/plugin/pages.ts): %BOOT% %CSS% %CORE% %img:<name>%.
+  The build (tooling/plugin/pages.ts) inlines the boot script (src/boot/boot.ts), points the module
+  script at the built src/core/main.ts and fills in %CSS% (its stylesheet) and %img:<name>%.
   Game lists, from the game extensions (tooling/extensions/games.ts expand(), before the rest): %games%…%/games%
   is written once per game in home order, %games:home%…%/games% once per game with a home tile.
   In it {g} {name} {short} {abbr} {hero} {color} are the game's (a value after = is quoted when it
@@ -37,10 +38,10 @@
 <meta name=twitter:card content=summary_large_image>
 <!-- the page's own head tags: before the boot script, which reads what they set (CDS) -->
 <slot name="head"></slot>
-<script>%BOOT%</script>
+<script data-inline=src/boot/boot.ts></script>
 <link rel=preload as=image href=%img:logo-white% fetchpriority=high>
 <link rel=stylesheet href=%CSS%>
-<script type=module src=%CORE%></script>
+<script type=module src=/src/core/main.ts></script>
 <script defer src="https://umami.communitydragon.org/script.js" data-website-id="1d941026-1e41-4f5c-8f01-c6d750b924bb"></script>
 </head>
 <body>

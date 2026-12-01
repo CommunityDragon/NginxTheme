@@ -12,7 +12,7 @@ import {
   renderPage,
 } from "../../../../shared/tooling/pages.ts";
 import { type BuildGame, expand } from "../extensions/games";
-import { BASE, SOURCE_DIR, squash } from "./common";
+import { BASE, BOOT_ENTRY, CORE_ENTRY, SOURCE_DIR, squash } from "./common";
 
 const PAGES = join(SOURCE_DIR, "pages");
 
@@ -40,11 +40,14 @@ export function emitPages(
   },
 ) {
   const { games, imageUrls, bootJs, coreFile, cssFile } = options;
+  // _layout.html names the source files; the page gets the built ones
+  const bootTag = new RegExp(`<script data-inline="?${BOOT_ENTRY}"?></script>`);
+  const coreSource = new RegExp(`src="?/${CORE_ENTRY}"?`);
   const fill = (html: string) =>
     html
-      .replace("%BOOT%", () => bootJs)
+      .replace(bootTag, () => `<script>${bootJs}</script>`)
+      .replace(coreSource, `src=${BASE}${coreFile}`)
       .replaceAll("%CSS%", BASE + cssFile)
-      .replaceAll("%CORE%", BASE + coreFile)
       .replace(/%img:([\w-]+)%/g, (_m, name: string) => {
         if (!imageUrls[name]) throw new Error(`unknown image ${name}`);
         return imageUrls[name];
@@ -62,6 +65,10 @@ export function emitPages(
       (_m, open: string, json: string, close: string) =>
         open + JSON.stringify(JSON.parse(json)) + close,
     );
+    if (!bootTag.test(html) || !coreSource.test(html))
+      throw new Error(
+        `${relative(SOURCE_DIR, entry.file)}: _layout.html must name ${BOOT_ENTRY} and /${CORE_ENTRY}`,
+      );
     if (entry.kind === "listing") {
       const [header, footer] = cutListing(html).map((half) => fill(squash(half)));
       if (!/<h1 id="?path"?[^>]*>$/.test(header))

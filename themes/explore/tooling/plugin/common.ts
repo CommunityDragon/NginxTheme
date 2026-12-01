@@ -13,6 +13,9 @@ export const root = fileURLToPath(new URL("../..", import.meta.url));
 export const SOURCE_DIR = join(root, "src");
 /** the URL path the theme's files are served under */
 export const BASE = "/.theme/";
+/** the two scripts _layout.html names: the inline boot script and the deferred module (core) */
+export const BOOT_ENTRY = "src/boot/boot.ts";
+export const CORE_ENTRY = "src/core/main.ts";
 
 /** a flat dictionary: key -> string */
 export type Dict = Record<string, string>;

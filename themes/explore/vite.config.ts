@@ -1,6 +1,7 @@
 import { basename, dirname } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import theme from "./tooling/plugin";
+import { CORE_ENTRY } from "./tooling/plugin/common";
 
 // Vite's dynamic-import helper ships CSP nonces, preload-error events and allSettled bookkeeping
 // in core.js, on the critical path. This one keeps what the theme uses: an extension's CSS is in
@@ -43,7 +44,7 @@ export default defineConfig(({ mode }) => ({
     terserOptions: { compress: { passes: 2 }, format: { comments: false } },
     sourcemap: mode === "development",
     rollupOptions: {
-      input: { core: "src/core/main.ts" },
+      input: { core: CORE_ENTRY },
       output: {
         entryFileNames: "v5/[name].[hash:6].js",
         // 8, not 6: Rollup's hash placeholders cap 6-character hashes at 64 chunks, and every
