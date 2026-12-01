@@ -337,11 +337,11 @@ also fails on an import cycle and on an extension folder missing from `src/exten
 
 ### Names and parameters
 
-| #  | Rule                                                                                                                                        | From                        |
-| -- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| R1 | A name that lies about the type or role is a bug. Fix wrong names before short ones.                                                        | [T] Avidan & Feitelson 2017 |
-| R2 | Name length follows scope: `i` or `e` in a few lines, full words for anything module-level or exported. `tooling/check-names.ts` checks it. | [O] Google TS guide         |
-| R3 | At most three positional parameters. More become one object with named fields.                                                              | [T] Avidan & Feitelson 2017 |
+| #   | Rule                                                                                                                                        | From                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| R1  | A name that lies about the type or role is a bug. Fix wrong names before short ones.                                                        | [T] Avidan & Feitelson 2017 |
+| R2  | Name length follows scope: `i` or `e` in a few lines, full words for anything module-level or exported. `tooling/check-names.ts` checks it. | [O] Google TS guide         |
+| R3  | At most three positional parameters. More become one object with named fields.                                                              | [T] Avidan & Feitelson 2017 |
 
 ### Functions
 
