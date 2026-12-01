@@ -127,13 +127,8 @@ export async function fetchDigest(
       .catch(() => ""),
     ...OTHER.map(gameFolders),
   ]);
-  const patches = root
-    .filter((entry) => isPatch(entry.name))
-    .map((entry): Folder => [entry.name, Date.parse(entry.mtime)])
-    .sort((a, b) => compareVersions(b[0], a[0]));
-  const liveChanged = Date.parse(root.find((entry) => entry.name === "latest")?.mtime || "");
-  const pbeChanged = Math.max(0, ...pbe.map((entry) => Date.parse(entry.mtime) || 0));
-  const checkedAt = Date.parse(status.split(/\s/)[0]);
+
+  const patches = mainPatches(root);
   const folders: Record<string, GameFolders> = {};
   const liveFolders: Digest["liveFolders"] = {};
   OTHER.forEach((game, i) => {
@@ -143,27 +138,49 @@ export async function fetchDigest(
   const digest: Digest = {
     fetchedAt: Date.now(),
     patches,
-    otherFolders: root
-      .map((entry) => entry.name)
-      .filter((name) => !isPatch(name) && name !== "latest" && name !== "pbe"),
-    live: {
-      changedAt: Math.max(liveChanged || 0, patches[0]?.[1] || 0) || undefined,
-      version: liveVersion[1],
-      build: liveVersion[2],
-      branch: liveVersion[3],
-    },
-    pbe: {
-      changedAt: pbeChanged || undefined,
-      version: pbeVersion[1],
-      build: pbeVersion[2],
-      branch: pbeVersion[3],
-    },
-    checkedAt: checkedAt || undefined,
+    otherFolders: otherFolderNames(root),
+    live: channelOf(liveChangedAt(root, patches), liveVersion),
+    pbe: channelOf(pbeChangedAt(pbe), pbeVersion),
+    checkedAt: Date.parse(status.split(/\s/)[0]) || undefined,
     liveFolders,
     histories: patchHistories(folders, liveFolders),
   };
-  if (!onHome) return digest;
+  if (!onHome) {
+    return digest;
+  }
+
   early?.(digest);
   const [home, settledLive, histories] = await fetchHomeData(patches, folders);
   return { ...digest, liveFolders: settledLive, histories, home };
+}
+
+/** the main game's patch folders, newest first, each with its folder's date */
+function mainPatches(root: Entry[]) {
+  return root
+    .filter((entry) => isPatch(entry.name))
+    .map((entry): Folder => [entry.name, Date.parse(entry.mtime)])
+    .sort((a, b) => compareVersions(b[0], a[0]));
+}
+
+/** the main game's folders that are neither a patch nor latest/ or pbe/ */
+function otherFolderNames(root: Entry[]) {
+  return root
+    .map((entry) => entry.name)
+    .filter((name) => !isPatch(name) && name !== "latest" && name !== "pbe");
+}
+
+/** when live changed: latest/'s date, or the newest patch's when that is later */
+function liveChangedAt(root: Entry[], patches: Folder[]) {
+  const liveChanged = Date.parse(root.find((entry) => entry.name === "latest")?.mtime || "");
+  return Math.max(liveChanged || 0, patches[0]?.[1] || 0) || undefined;
+}
+
+/** a channel: when it changed, and the version, build and branch in its content metadata */
+function channelOf(changedAt: number | undefined, version: string[]): Channel {
+  return { changedAt, version: version[1], build: version[2], branch: version[3] };
+}
+
+/** when pbe changed: its newest folder's date */
+function pbeChangedAt(pbe: Entry[]) {
+  return Math.max(0, ...pbe.map((entry) => Date.parse(entry.mtime) || 0)) || undefined;
 }
