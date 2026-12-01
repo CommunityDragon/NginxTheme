@@ -23,7 +23,10 @@ export interface HomeProps {
 export const Home: FunctionComponent<HomeProps> = ({ digest, CD, wait, fadeIn }) => {
   const lang = CD.lang;
   return (
-    <section class={fadeIn ? "home-feed is-fading-in" : "home-feed"} aria-busy={!digest || !!wait}>
+    <section
+      class={fadeIn ? "home-feed is-fading-in" : "home-feed"}
+      aria-busy={!digest || wait === true}
+    >
       <div>
         <div class="home-feed__header">
           <h2>{t("land.recent")}</h2>

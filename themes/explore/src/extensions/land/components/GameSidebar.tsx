@@ -44,8 +44,8 @@ export const GameSidebar: FunctionComponent<GameSidebarProps> = ({ data, game, C
       </ChannelCard>
     );
   };
-  // before a first fetch: its pbe card too where it has art for one (card-pbe.webp)
-  const hasPbe = (data ? !!(data.pt || data.pe) : true) && !!GAMES[game].cards.pbe;
+  const hasPbe = hasPbeCard(data, game);
+
   return (
     <aside class="homegrid__side side">
       <h2>{t("home.channels")}</h2>
@@ -61,3 +61,15 @@ export const GameSidebar: FunctionComponent<GameSidebarProps> = ({ data, game, C
 };
 
 if (import.meta.env.MODE === "development") GameSidebar.displayName = "GameSidebar";
+
+/** a pbe card where the game has art for one (card-pbe.webp), once its pbe/ is known (fetchGame
+ *  stores no 0 or NaN dates), and before a first fetch */
+function hasPbeCard(data: Game | undefined, game: string) {
+  if (GAMES[game].cards.pbe === undefined) {
+    return false;
+  }
+  if (!data) {
+    return true;
+  }
+  return data.pt !== undefined || data.pe !== undefined;
+}
