@@ -247,7 +247,7 @@ function fitCrumbs(force?: boolean) {
  */
 function foldUntilItFits(menu: HTMLElement, folders: NodeListOf<HTMLElement>) {
   // Start from everything showing, and the menu hidden.
-  folders.forEach((folder) => (folder.hidden = false));
+  for (const folder of folders) folder.hidden = false;
   menu.hidden = true;
   // while measuring, the current folder must not shrink (parts/listing-crumbs.css:
   // h1.is-measuring .crumbs__current-group)

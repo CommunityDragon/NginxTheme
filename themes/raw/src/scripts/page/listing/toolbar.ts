@@ -14,7 +14,9 @@ export function initToolbar() {
     navigator.clipboard.writeText(location.href).then(() => {
       // The button's last child is its text. Show "Copied" for a moment.
       copyButton.lastChild!.textContent = "Copied";
-      setTimeout(() => (copyButton.lastChild!.textContent = "Copy URL"), COPIED_LABEL_MS);
+      setTimeout(() => {
+        copyButton.lastChild!.textContent = "Copy URL";
+      }, COPIED_LABEL_MS);
     });
   $<HTMLAnchorElement>("#listing-json-link").href = `/json${pagePath}`;
 }

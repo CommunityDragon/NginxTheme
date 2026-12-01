@@ -148,6 +148,7 @@ export function initUp() {
     parentLinkRow.cells[0].firstChild.innerHTML =
       '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span>Parent folder</span>';
     // empty size and modified cells
-    parentLinkRow.cells[2].textContent = parentLinkRow.cells[1].textContent = "";
+    parentLinkRow.cells[1].textContent = "";
+    parentLinkRow.cells[2].textContent = "";
   }
 }

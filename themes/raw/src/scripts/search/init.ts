@@ -360,7 +360,8 @@ function restoreSearch(context: SearchContext) {
 
   const savedSearch = history.state;
   if (savedSearch?.q) {
-    heroInput().value = navInput().value = savedSearch.q;
+    navInput().value = savedSearch.q;
+    heroInput().value = savedSearch.q;
     if (savedSearch.p) startPatch = savedSearch.p;
     if (savedSearch.s === "folder" || savedSearch.s === "patch") startScope = savedSearch.s;
     startRegex = savedSearch.rx === true;

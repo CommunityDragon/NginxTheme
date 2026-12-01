@@ -23,7 +23,9 @@ import { setTheme } from "./theme-toggle.ts";
 let closeDropdowns = () => {};
 
 /** Lets menus.ts hand over the function that closes its dropdowns. */
-export const setCloseDropdowns = (close: () => void) => (closeDropdowns = close);
+export const setCloseDropdowns = (close: () => void) => {
+  closeDropdowns = close;
+};
 
 // The menu button, which initPhoneMenu() finds, and the sheet, which its first open builds.
 let menuButton: HTMLElement;

@@ -78,7 +78,7 @@ function startWorker() {
  */
 export function scheduleSearch(delayMs = isRegexOn() ? 300 : 120) {
   clearTimeout(debounceTimer);
-  $("#hero-search-clear").hidden = !heroInput().value;
+  $("#hero-search-clear").hidden = heroInput().value === "";
 
   // Keep the search in the history entry, so coming back to this page restores it (init.ts).
   history.replaceState(
@@ -138,9 +138,12 @@ export function clearSearch(clearFields = true) {
   showAllKey = "";
   setAnswerPending(false);
 
-  if (clearFields) heroInput().value = navInput().value = "";
+  if (clearFields) {
+    navInput().value = "";
+    heroInput().value = "";
+  }
   // The hero field's clear button (#hero-search-clear) only shows while there is text to clear.
-  $("#hero-search-clear").hidden = !heroInput().value;
+  $("#hero-search-clear").hidden = heroInput().value === "";
 
   forgetAnswer();
   stopDrawing();
