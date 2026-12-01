@@ -41,15 +41,19 @@ type DatedEstimate = PatchEstimate & { current: string; since: number };
 /** one with a pace too: a day the next patch is due */
 type PacedEstimate = DatedEstimate & { next: number; averageDays: number };
 
-/** one game's next patch: a countdown and a track to the estimate, or why there is none */
+/**
+ * one game's next patch: a countdown and a track to the estimate, or why there is none.
+ * The rows are plain functions, not components: a row that gains or loses its pace keeps
+ * the same link element (focus stays on it, the home fade-in doesn't replay on it).
+ */
 export const NextPatchRow: FunctionComponent<NextPatchRowProps> = ({ estimate, lang }) => {
   if (!isDated(estimate)) {
-    return <NoEstimateRow game={estimate.game} />;
+    return noEstimateRow(estimate.game);
   }
   if (!isPaced(estimate)) {
-    return <NoPaceRow estimate={estimate} lang={lang} />;
+    return noPaceRow(estimate, lang);
   }
-  return <CountdownRow estimate={estimate} lang={lang} />;
+  return countdownRow(estimate, lang);
 };
 
 if (import.meta.env.MODE === "development") {
@@ -72,7 +76,7 @@ interface GameProps {
 }
 
 /** a game without a dated patch: no estimate */
-function NoEstimateRow({ game }: GameProps) {
+function noEstimateRow(game: string) {
   return (
     <div class="next-patch-row none" style={gameColor(game)} data-g={game}>
       <GameIcon game={game} />
@@ -107,15 +111,8 @@ function RowHead({ game, children }: RowHeadProps) {
   );
 }
 
-/** a row's props */
-interface RowProps<Estimate extends PatchEstimate> {
-  estimate: Estimate;
-  /** the page's language */
-  lang: string;
-}
-
 /** a game with patches but no pace yet: its patch, since when, and why there is no estimate */
-function NoPaceRow({ estimate, lang }: RowProps<DatedEstimate>) {
+function noPaceRow(estimate: DatedEstimate, lang: string) {
   return (
     <a
       class="next-patch-row one"
@@ -161,7 +158,7 @@ function noPaceText(estimate: DatedEstimate, lang: string) {
 }
 
 /** a countdown to the estimate (past it: how late it is) over a track from the patch to it */
-function CountdownRow({ estimate, lang }: RowProps<PacedEstimate>) {
+function countdownRow(estimate: PacedEstimate, lang: string) {
   const track = trackOf(estimate);
   return (
     <a
@@ -190,11 +187,7 @@ function CountdownRow({ estimate, lang }: RowProps<PacedEstimate>) {
           {track.late && <s style={`left:${track.duePercent}%`} />}
           <b style={`left:${track.progress}%`} />
         </div>
-        {track.late ? (
-          <LateEnds estimate={estimate} track={track} lang={lang} />
-        ) : (
-          <DueEnds estimate={estimate} track={track} lang={lang} />
-        )}
+        {track.late ? lateEnds(estimate, track, lang) : dueEnds(estimate, track, lang)}
       </div>
     </a>
   );
@@ -263,13 +256,8 @@ function dueText(estimate: PacedEstimate, late: boolean, lang: string) {
   return t("land.npExp", { d: dueDate });
 }
 
-/** the ends' props */
-interface EndsProps extends RowProps<PacedEstimate> {
-  track: Track;
-}
-
 /** under a late track: the patch and the estimate up to the due mark, then how late it is */
-function LateEnds({ estimate, track, lang }: EndsProps) {
+function lateEnds(estimate: PacedEstimate, track: Track, lang: string) {
   return (
     <div class="ends" style={`grid-template-columns:${track.duePercent}% minmax(0,1fr)`}>
       <span>
@@ -290,7 +278,7 @@ function LateEnds({ estimate, track, lang }: EndsProps) {
 }
 
 /** under the track: the patch, how far along it is, and the estimate */
-function DueEnds({ estimate, track, lang }: EndsProps) {
+function dueEnds(estimate: PacedEstimate, track: Track, lang: string) {
   return (
     <div class="ends">
       <span>
