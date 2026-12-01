@@ -75,7 +75,7 @@ function moveSelection(e: KeyboardEvent, current: Row, select: (row: Row) => voi
   }
   e.preventDefault();
   const rows = shownRows();
-  const next = nextFile(rows, rows.indexOf(current), step, columns);
+  const next = nextFile(rows, rows.indexOf(current), { step, columns });
   if (next) {
     select(next);
   }
@@ -103,9 +103,15 @@ function arrowStep(key: string, columns: number) {
   }
 }
 
-/** the first file from `from` by `step`, skipping folders: walks the step's way until a file in
- *  the same column, or on the very next spot */
-function nextFile(rows: Row[], from: number, step: number, columns: number) {
+/** an arrow's move through the shown rows: by `step` rows, with `columns` cards per row */
+interface ArrowMove {
+  step: number;
+  columns: number;
+}
+
+/** the first file from `from` by the move's step, skipping folders: walks the step's way until a
+ *  file in the same column, or on the very next spot */
+function nextFile(rows: Row[], from: number, { step, columns }: ArrowMove) {
   const isSideStep = Math.abs(step) === 1;
   for (let j = from + step; j >= 0 && j < rows.length; j += Math.sign(step)) {
     const isInColumn = isSideStep || (j - from) % columns === 0 || j === from + step;
