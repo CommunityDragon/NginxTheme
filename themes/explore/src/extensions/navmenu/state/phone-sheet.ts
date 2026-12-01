@@ -1,5 +1,6 @@
 // The phone sheet's behaviour: search and settings hand off to what opens over it, the theme
 // buttons, links that leave, and Tab kept inside.
+import { onEvent, SEARCH_OPEN_EVENT } from "../../../lib/events";
 import { escapeHtml } from "../../../lib/html";
 import type { SheetHistory } from "./sheet-history";
 import { sheetMarkup } from "./sheet-markup";
@@ -46,7 +47,7 @@ export function phoneSheet({
   // it goes after 1.5 s whatever happened.
   searchButton.addEventListener("click", () => {
     const handOff = () => {
-      doc.removeEventListener("cd:search-open", handOff);
+      stopListening();
       clearTimeout(fallbackTimer);
       entry.adopt();
       if (!fullScreenSearch.matches) toggle(false);
@@ -56,7 +57,7 @@ export function phoneSheet({
           matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 120,
         );
     };
-    doc.addEventListener("cd:search-open", handOff);
+    const stopListening = onEvent(SEARCH_OPEN_EVENT, handOff);
     const fallbackTimer = setTimeout(handOff, 1500);
   });
   const themeButtons = sheet.querySelectorAll<HTMLElement>(".phone-menu__theme button");

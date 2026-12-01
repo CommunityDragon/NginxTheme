@@ -9,6 +9,7 @@
 //   1. the refit on scroll and resize, and on cd:sel (a selection changes the details card)
 //   2. a ResizeObserver on the layout, the center column and the cards
 //   3. a first refit
+import { onEvent, SELECTION_EVENT } from "./events";
 
 const doc = document;
 let armed = false;
@@ -45,7 +46,7 @@ export function fit() {
   // core/scroll onScroll(), inlined: lib never imports core
   addEventListener("scroll", refit, { passive: true });
   addEventListener("resize", refit);
-  doc.addEventListener("cd:sel", refit);
+  onEvent(SELECTION_EVENT, refit);
   const resizeObserver = new ResizeObserver(refit);
   for (const box of [layout, center, ...cards]) resizeObserver.observe(box);
   refit();

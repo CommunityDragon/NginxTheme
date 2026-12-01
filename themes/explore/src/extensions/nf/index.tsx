@@ -8,7 +8,9 @@
 // 1. the parent folder as "Closest folder" (boot already shows it);
 // 2. a hook provider's answer, if any;
 // 3. else a probe of the address's parents, deepest first, marking what is missing.
+
 import type { Ctx } from "../../core/ext/api";
+import { NOT_FOUND_CLOSEST_HOOK } from "../../lib/events";
 
 /** points "Closest folder" at the deepest parent that exists */
 export default async function mount(ctx: Ctx) {
@@ -44,7 +46,7 @@ export default async function mount(ctx: Ctx) {
   // boot (CD.fillHero) already shows the parent folder and labels the search button, so the first
   // paint is final; only a probe answer that differs from the parent folder changes the address.
   if (upLink) upLink.href = folderUrl(Math.max(segments.length - 1, 0));
-  const [hint] = (await ctx.hooks.ask("notFound:closest", segments)).filter(
+  const [hint] = (await ctx.hooks.ask(NOT_FOUND_CLOSEST_HOOK, segments)).filter(
     (answer): answer is string => typeof answer === "string" && answer.startsWith("/"),
   );
   if (hint) {

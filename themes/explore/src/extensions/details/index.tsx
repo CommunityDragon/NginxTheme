@@ -24,6 +24,7 @@
 
 import { Fragment, render } from "preact";
 import type { Ctx } from "../../core/ext/api";
+import { SELECTION_EVENT, sendEvent } from "../../lib/events";
 import { fit } from "../../lib/fit";
 import { kindOf, type Row, readyRows, settle } from "../../lib/rows";
 import { listenClicks } from "./state/clicks";
@@ -133,12 +134,11 @@ export default async function mount(ctx: Ctx) {
     // keyboard moves anywhere; on a phone also taps and Back/Forward, since the sheet opens over
     // the lower part of the list (a #f= link on load is revealed once the page has settled, below)
     if (row && (cause === "kb" || innerWidth <= 860)) reveal(row, cause === "click");
-    doc.dispatchEvent(
-      new CustomEvent("cd:sel", {
-        detail: row
-          ? { name: row.name, href: row.href, url: absoluteUrl(row.href), kb: cause === "kb" }
-          : null,
-      }),
+    sendEvent(
+      SELECTION_EVENT,
+      row
+        ? { name: row.name, href: row.href, url: absoluteUrl(row.href), kb: cause === "kb" }
+        : null,
     );
   }
   const close = sheet({ panel, bar, selected: () => selected, clear: () => select(null) });

@@ -12,8 +12,10 @@
 // 3. the row pool, measured and painted, repainted on scroll;
 // 4. measures again on a resize or a density change (html class);
 // 5. the toolbar filter (cd:filter) and the sort extension's reorder (cd:sort).
+
 import type { Ctx } from "../../core/ext/api";
 import { onScroll, scrollTop } from "../../core/scroll";
+import { FILTER_EVENT, onEvent, SORT_EVENT } from "../../lib/events";
 import { fitName, fitNames } from "./state/names";
 
 /** fits the listing's names and, for a big listing, windows its rows */
@@ -150,7 +152,7 @@ export default function mount({ CD }: Ctx) {
         : totalText;
     paint();
   };
-  doc.addEventListener("cd:filter", (e) => applyFilter(String((e as CustomEvent).detail || "")));
+  onEvent(FILTER_EVENT, (query) => applyFilter(query || ""));
   // the sort extension reordered the arrays in place
-  doc.addEventListener("cd:sort", () => applyFilter(filterInput?.value.trim().toLowerCase() || ""));
+  onEvent(SORT_EVENT, () => applyFilter(filterInput?.value.trim().toLowerCase() || ""));
 }

@@ -10,7 +10,9 @@
 //   4. show(): closes open popovers, locks the page, tracks the visual viewport, paints the
 //      palette, focuses its field and dispatches cd:search-open
 //      (already open: it paints again and puts focus back in the field instead)
+
 import { render } from "preact";
+import { SEARCH_OPEN_EVENT, sendEvent } from "../../../lib/events";
 import { Palette } from "../components/Palette";
 import { lockPage } from "./page-lock";
 import { session } from "./session";
@@ -95,7 +97,7 @@ function show() {
   // stand-in field when the chunk was still loading)
   focusInput();
   // the palette is up: the phone menu sheet (navmenu) closes behind it
-  document.dispatchEvent(new Event("cd:search-open"));
+  sendEvent(SEARCH_OPEN_EVENT);
 }
 
 const shown = (element: Element | null): element is HTMLElement =>

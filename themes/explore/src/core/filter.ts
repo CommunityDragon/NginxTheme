@@ -1,5 +1,6 @@
 // The listing's filter field: hides rows in place; a huge listing hands the query to the vlist
 // extension (cd:filter). main.ts imports it for that alone.
+import { FILTER_EVENT, sendEvent } from "../lib/events";
 import { $, CD, doc, hasClass, rectOf } from "./dom";
 import { scroller, scrollTop } from "./scroll";
 
@@ -41,7 +42,7 @@ if (filterInput) {
     frameRequest = requestAnimationFrame(() => {
       const query = filterInput.value.trim().toLowerCase();
       if (CD.isBigListing) {
-        doc.dispatchEvent(new CustomEvent("cd:filter", { detail: query }));
+        sendEvent(FILTER_EVENT, query);
         scrollToResults();
         return;
       }

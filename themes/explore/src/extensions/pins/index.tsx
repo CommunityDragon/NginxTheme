@@ -8,8 +8,10 @@
 // 1. the #pins box, appended to aside#side;
 // 2. draws it now, on cd:pins and when another tab changes cd.pins;
 // 3. a click on a pin to this same folder only changes the hash.
+
 import { render } from "preact";
 import { t } from "../../core/i18n";
+import { onEvent, PINS_EVENT } from "../../lib/events";
 import { readList } from "../../lib/lists";
 import { decodeSafely, iconOf } from "../../lib/rows";
 
@@ -86,7 +88,7 @@ export default function mount() {
     render(<Pins pins={pins} />, box);
   };
   draw();
-  document.addEventListener("cd:pins", draw);
+  onEvent(PINS_EVENT, draw);
   addEventListener("storage", (e) => {
     if (e.key === "cd.pins") draw();
   });

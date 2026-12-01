@@ -1,7 +1,9 @@
 // The clicks the panel takes: its own buttons (copy, pin, the latest/patch tabs, close, the panel
 // toggle), and a plain left click on a file in the list or grid, which selects it
+
 import type { Ctx } from "../../../core/ext/api";
 import { t } from "../../../core/i18n";
+import { PINS_EVENT, sendEvent } from "../../../lib/events";
 import type { Row } from "../../../lib/rows";
 import { showPanel, togglePin } from "./storage";
 
@@ -54,7 +56,7 @@ export function listenClicks({
       else if (data.pin) {
         const pinned = togglePin(CD, data.pin);
         redraw();
-        doc.dispatchEvent(new CustomEvent("cd:pins"));
+        sendEvent(PINS_EVENT);
         toast(t(pinned ? "pins.on" : "pins.off"));
       } else if (data.tab) pickTab(data.tab);
       else if ("x" in data) {

@@ -1,7 +1,9 @@
 // Phones (after raw): the menu button opens a full-screen sheet under the nav instead of the
 // Projects dropdown. Built on the first open. The bar's phone layout is in main.css
 // (mobile:chrome), there from the first paint.
+
 import type { Ctx } from "../../../core/ext/api";
+import { NAV_OPEN_HOOK } from "../../../lib/events";
 import { type PhoneSheet, phoneSheet, type Toggle } from "./phone-sheet";
 import type { SheetHistory } from "./sheet-history";
 import { word } from "./words";
@@ -89,7 +91,7 @@ export function phoneMenu({
       entry.hold();
       if (byKeyboard) sheet.querySelector<HTMLElement>("a[href],button")?.focus();
       // Settings and search are a tap away: the extensions listening for this get ready
-      ctx.hooks.emit("nav:open");
+      ctx.hooks.emit(NAV_OPEN_HOOK);
     } else {
       if (quick) {
         html.classList.add("is-phone-menu-closing-quickly");

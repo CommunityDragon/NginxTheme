@@ -344,8 +344,10 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
   closes it. A click on a file link in `#list` or `#grid` selects it; modifier and middle clicks
   keep normal link behaviour. Arrows move the selection, Enter opens the file, Esc closes.
 - **Events:** `cd:sel` on `document`, with `detail {name, href, url, kb}` or `null`. `cd:pins` after
-  the pin list changes, including from another tab. `core/ext/hooks.ts` passes them on as the hooks
-  `file:select` and `pins:change`; it also emits `theme:change` and `route:change`.
+  the pin list changes. `core/ext/hooks.ts` passes them on as the hooks `file:select` and
+  `pins:change`; it also emits `theme:change` and `route:change`. Every event and hook name is
+  declared once in `src/lib/events.ts`: send with `sendEvent`, listen with `onEvent`, and use
+  "find all references" on a name to see who sends and who hears it.
 - **`#dw`** at the top of the details body is an empty slot, hidden while empty, for a widget.
 
 ### i18n and the theme without a flash

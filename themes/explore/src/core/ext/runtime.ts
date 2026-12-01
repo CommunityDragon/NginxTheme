@@ -3,11 +3,7 @@
 // bus and the bridges from core's own events to hooks (hooks.ts), the commands (registered into
 // core's table, host.ts), per-extension settings and storage (context.ts) and the on/off switches
 // (registry.ts). This file activates extensions: built-in ones (run) and run-time ones (queue).
-//
-// Hooks core emits:  file:select  a listing's file is selected (detail: {name, href, url} | null)
-//                    pins:change  the pinned list changed
-//                    theme:change dark on or off (detail: boolean)
-//                    route:change history moved (popstate, hashchange)
+// The hooks core emits, and every other hook and document event, are declared in lib/events.ts.
 // `?ext=debug` in the URL logs activations and hooks to the console.
 
 import type { Manifest, Module } from "./api";

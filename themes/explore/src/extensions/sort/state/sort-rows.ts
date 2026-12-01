@@ -1,5 +1,6 @@
 // One sort of the listing: the rows (or vlist's arrays) reordered as nginx orders them, the heads'
 // links flipped, the query written into the URL
+import { SORT_EVENT, sendEvent } from "../../../lib/events";
 import { bytesOf, decodeSafely, orderRows, timestamp } from "../../../lib/rows";
 
 /** vlist's table body, with the rows it took over as arrays */
@@ -130,5 +131,5 @@ export function sortRows(
   if (url.hash === "#list") url.hash = "";
   history.replaceState(history.state, "", url);
   // vlist and the grid repaint from the reordered rows
-  doc.dispatchEvent(new CustomEvent("cd:sort"));
+  sendEvent(SORT_EVENT);
 }

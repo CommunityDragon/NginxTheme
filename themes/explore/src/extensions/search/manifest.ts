@@ -1,4 +1,5 @@
 // The Search extension's manifest: when its code loads.
+
 import type { Manifest } from "../../core/ext/api";
 
 /** the search palette: the search buttons (hero, nav, 404 page), "/" and Ctrl+K. Fetched when the
@@ -10,7 +11,7 @@ export default {
   activate: [
     { press: "[data-search]", run: "search.open" },
     { focus: "[data-search]" },
-    { hook: "nav:open" },
+    { hook: "nav:open" /* NAV_OPEN_HOOK, lib/events.ts */ },
   ],
   prefetch: [{ hover: "[data-search]" }],
   contributes: {

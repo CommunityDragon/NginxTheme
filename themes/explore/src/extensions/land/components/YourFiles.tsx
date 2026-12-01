@@ -1,10 +1,11 @@
 // A root's "yours": the visitor's own pins (the details panel's Pin, cd.pins) and recently opened
 // folders (cd.recent)
+
 import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../../../core/i18n";
+import { onEvent, PINS_EVENT } from "../../../lib/events";
 import { storedList } from "../state/own-files";
-import { doc } from "../state/page";
 import { OwnFile } from "./OwnFile";
 import { SectionTabs } from "./SectionTabs";
 
@@ -21,10 +22,10 @@ export const YourFiles: FunctionComponent<YourFilesProps> = ({ CD }) => {
     const refresh = () => rerender((count) => count + 1);
     const onStorage = (event: StorageEvent) =>
       (event.key === "cd.pins" || event.key === "cd.recent") && refresh();
-    doc.addEventListener("cd:pins", refresh);
+    const stopListening = onEvent(PINS_EVENT, refresh);
     addEventListener("storage", onStorage);
     return () => {
-      doc.removeEventListener("cd:pins", refresh);
+      stopListening();
       removeEventListener("storage", onStorage);
     };
   }, []);

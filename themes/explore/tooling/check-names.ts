@@ -143,7 +143,7 @@ const FIXED: { file: string; names: string[]; why: string }[] = [
     why: "the row data boot/listing.ts hangs on the listing as `.cd`",
   },
   {
-    file: "src/extensions/grid/index.tsx",
+    file: "src/lib/events.ts",
     names: ["kb"],
     why: "the cd:sel event's detail (`kb`: chosen with the keyboard), documented for extensions",
   },

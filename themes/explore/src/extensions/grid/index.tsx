@@ -24,6 +24,7 @@
 import type { Ctx } from "../../core/ext/api";
 import { t } from "../../core/i18n";
 import { onScroll, scroller, scrollTop } from "../../core/scroll";
+import { onEvent, SELECTION_EVENT, SORT_EVENT } from "../../lib/events";
 import "./grid.css";
 import { type Row, readyRows, settle, sheetTop, shownRows } from "../../lib/rows";
 import { createCards } from "./state/cards";
@@ -171,7 +172,7 @@ export default async function mount({ CD, route }: Ctx) {
     };
     filterInput?.addEventListener("input", reread);
     // the sort extension reordered the rows
-    doc.addEventListener("cd:sort", reread);
+    onEvent(SORT_EVENT, reread);
     // keep the selection on screen, above the phone's details sheet: a tap glides there. The whole
     // card counts, its name and size lines included. Centred in the room between the bar and the
     // sheet; a card taller than that room (the sheet of an image is most of a phone) keeps its name
@@ -193,11 +194,7 @@ export default async function mount({ CD, route }: Ctx) {
           glide && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "instant",
       });
     };
-    doc.addEventListener("cd:sel", (e) => {
-      const selection = (e as CustomEvent).detail as {
-        href: string;
-        kb: boolean;
-      } | null;
+    onEvent(SELECTION_EVENT, (selection) => {
       // keyboard moves anywhere; on a phone also taps and links, which open the sheet over the card
       if (
         !selection ||

@@ -1,6 +1,15 @@
 // The hook bus (runtime chunk only): ctx.hooks, the extensions a hook activates, and the bridges
 // from core's own events to hooks.
 import { extensions } from "../../extensions";
+import {
+  FILE_SELECT_HOOK,
+  onEvent,
+  PINS_CHANGE_HOOK,
+  PINS_EVENT,
+  ROUTE_CHANGE_HOOK,
+  SELECTION_EVENT,
+  THEME_CHANGE_HOOK,
+} from "../../lib/events";
 import type { Hook, Provider } from "./api";
 import { activeExtensions, coreHost, doc, guarded, log } from "./registry";
 
@@ -63,16 +72,16 @@ let wired = false;
 export function startBridges() {
   if (wired) return;
   wired = true;
-  doc.addEventListener("cd:sel", (e) => emit("file:select", (e as CustomEvent).detail));
-  doc.addEventListener("cd:pins", () => emit("pins:change"));
+  onEvent(SELECTION_EVENT, (selection) => emit(FILE_SELECT_HOOK, selection));
+  onEvent(PINS_EVENT, () => emit(PINS_CHANGE_HOOK));
   const html = doc.documentElement;
   let isDark = html.classList.contains("dark");
   new MutationObserver(() => {
     const nowDark = html.classList.contains("dark");
     if (nowDark === isDark) return;
     isDark = nowDark;
-    emit("theme:change", nowDark);
+    emit(THEME_CHANGE_HOOK, nowDark);
   }).observe(html, { attributes: true, attributeFilter: ["class"] });
   for (const eventName of ["popstate", "hashchange"])
-    addEventListener(eventName, () => emit("route:change", location.href));
+    addEventListener(eventName, () => emit(ROUTE_CHANGE_HOOK, location.href));
 }
