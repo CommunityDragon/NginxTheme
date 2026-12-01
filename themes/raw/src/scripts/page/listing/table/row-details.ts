@@ -9,7 +9,7 @@ import { formatSize, nginxTimeAgo, parseSize } from "../../../shared/format.ts";
 import { iconHtml, nameHtml, THUMBNAIL_FILE } from "../../../shared/icons.ts";
 import { pagePath } from "../../../shared/page.ts";
 import { listingState } from "./listing-state.ts";
-import { nameFitObserver } from "./name-fit.ts";
+import { fitNameToCell } from "./name-fit.ts";
 import { parentRow } from "./read-rows.ts";
 import type { Row } from "./types.ts";
 
@@ -54,7 +54,7 @@ export const enhanceRows = (from: number, to: number) => {
       nameHtml(name);
     // Names with an extension come as a ".file-name" label, which is cut to fit its cell
     // (name-fit.ts).
-    if ((link.lastChild as Element).className === "file-name") nameFitObserver.observe(nameCell);
+    if ((link.lastChild as Element).className === "file-name") fitNameToCell(nameCell);
 
     // A thumbnail's tile shows its empty square until the image is in
     // (parts/listing-grid.css: a.thumbnail-link::before).

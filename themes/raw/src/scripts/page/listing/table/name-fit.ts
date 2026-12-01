@@ -11,7 +11,7 @@
 // what it shows. That is done when its cell is first laid out (near the screen, because of
 // content-visibility, see parts/listing-grid.css) and whenever the cell changes width, before
 // either is painted. Called by initListing (page/listing/listing.ts); row-details.ts hands each
-// cell to the observer.
+// cell to fitNameToCell().
 //
 // Texts are measured in a box of their own beside the listing, set in the names' font. Measuring
 // there lays out that box alone, whereas measuring inside a name laid out the whole listing again
@@ -25,10 +25,10 @@
 import { listingState } from "./listing-state.ts";
 
 /**
- * Watches the name cells whose names are cut to fit (enhanceRows observes each one) and fits
- * them. Set by initNames.
+ * Watches the name cells whose names are cut to fit (enhanceRows hands each one to
+ * fitNameToCell()) and fits them. Set by initNames.
  */
-export let nameFitObserver: ResizeObserver;
+let nameFitObserver: ResizeObserver;
 
 /** The style properties that decide how wide a text is, copied from a name to the measuring box. */
 const FONT_PROPERTIES = [
@@ -60,6 +60,11 @@ let measuringBox: HTMLDivElement;
 
 /** For each cell, the width its name was last fitted for, so an unchanged cell is skipped. */
 let fittedWidths = new WeakMap<Element, number>();
+
+/** Cuts the name in `nameCell` to fit, now and whenever the cell changes width. */
+export function fitNameToCell(nameCell: Element) {
+  nameFitObserver.observe(nameCell);
+}
 
 /** Makes nameFitObserver, and fits every name again once a font has loaded. */
 export function initNames() {
