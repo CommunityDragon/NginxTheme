@@ -385,41 +385,68 @@ function placeIds() {
 
 /**
  * An extension puts its things in the page through its ctx (src/extensions/README.md, "Where an
- * extension can put things"): no DOM insertion into a place's element looked up by id, or into the
- * page's body or head, and no <style> of its own (ctx.style). Each is undone when it turns off.
+ * extension can put things"): no DOM insertion into, and no preact render() into, a place's element
+ * it looked up itself, or the page's body or head; and no <style> of its own (ctx.style). Each is
+ * undone when it turns off. A lookup counts directly, through closest(), a child query, `a || b`,
+ * or a name that holds one (the name's nearest declaration: a parameter is not a lookup).
  */
 function checkMounts(source: SourceFile) {
-  const tree = source.tree;
-  // the names a lookup of a place's element, or the body or head, is kept in
-  const pageNames = new Set<string>();
-  visit(tree);
-
-  function visit(node: typescript.Node) {
-    const isPageName =
-      typescript.isVariableDeclaration(node) &&
-      typescript.isIdentifier(node.name) &&
-      node.initializer !== undefined &&
-      isPageElement(node.initializer);
-    if (isPageName) {
-      pageNames.add((node.name as typescript.Identifier).text);
+  // each scope's names: true for one that holds a place's element, or the body or head
+  const scopes = new Map<typescript.Node, Map<string, boolean>>();
+  const holds = (name: typescript.Identifier) => {
+    for (let scope = scopeOf(name); scope; scope = scopeOf(scope)) {
+      const isPage = scopes.get(scope)?.get(name.text);
+      if (isPage !== undefined) {
+        return isPage;
+      }
     }
+    return false;
+  };
+
+  // 1. the names, in source order (a name may hold a child query of one declared before it)
+  const declare = (node: typescript.Node) => {
+    const isNamed =
+      (typescript.isVariableDeclaration(node) || typescript.isParameter(node)) &&
+      typescript.isIdentifier(node.name);
+    if (isNamed) {
+      const scope = scopeOf(node) as typescript.Node;
+      const names = scopes.get(scope) || new Map<string, boolean>();
+      const isPage =
+        typescript.isVariableDeclaration(node) &&
+        node.initializer !== undefined &&
+        isPageElement(node.initializer, holds);
+      names.set((node.name as typescript.Identifier).text, isPage);
+      scopes.set(scope, names);
+    }
+    typescript.forEachChild(node, declare);
+  };
+  declare(source.tree);
+
+  // 2. the calls
+  const check = (node: typescript.Node) => {
     if (typescript.isCallExpression(node)) {
       checkCall(node);
     }
-    typescript.forEachChild(node, visit);
-  }
+    typescript.forEachChild(node, check);
+  };
+  check(source.tree);
 
   function checkCall(call: typescript.CallExpression) {
     const callee = unwrap(call.expression);
+    const target = call.arguments[1];
+    const isRenderIntoPage =
+      typescript.isIdentifier(callee) &&
+      callee.text === "render" &&
+      target !== undefined &&
+      isPageElement(target, holds);
+    if (isRenderIntoPage) {
+      report(source, call, "render() into the page: use ctx.render into a place");
+    }
     if (!typescript.isPropertyAccessExpression(callee)) {
       return;
     }
     const method = callee.name.text;
-    const receiver = unwrap(callee.expression);
-    const isPageReceiver =
-      isPageElement(receiver) ||
-      (typescript.isIdentifier(receiver) && pageNames.has(receiver.text));
-    if (INSERTIONS.has(method) && isPageReceiver) {
+    if (INSERTIONS.has(method) && isPageElement(callee.expression, holds)) {
       report(
         source,
         call,
@@ -434,10 +461,45 @@ function checkMounts(source: SourceFile) {
   }
 }
 
-/** `document.body`, `document.head`, or a lookup of a place's element (`getElementById("side")`,
- *  `querySelector("#center>.pathbar")`, `$("nav")`) */
-function isPageElement(expression: typescript.Expression): boolean {
+/** the node a declaration's name belongs to: its block, function (a parameter) or file */
+function scopeOf(node: typescript.Node): typescript.Node | undefined {
+  let scope = node.parent;
+  while (scope && !isScope(scope)) {
+    scope = scope.parent;
+  }
+  return scope;
+}
+
+function isScope(node: typescript.Node) {
+  return (
+    typescript.isSourceFile(node) ||
+    typescript.isBlock(node) ||
+    typescript.isFunctionLike(node) ||
+    typescript.isForStatement(node) ||
+    typescript.isForOfStatement(node) ||
+    typescript.isForInStatement(node) ||
+    typescript.isCaseBlock(node)
+  );
+}
+
+/** `document.body`, `document.head`, a lookup of a place's element (`getElementById("side")`,
+ *  `querySelector("#center>.pathbar")`, `$("nav")`, `x.closest("#no")`), a child query of one,
+ *  `a || b` with either one, or a name that `holds` one */
+function isPageElement(
+  expression: typescript.Expression,
+  holds: (name: typescript.Identifier) => boolean,
+): boolean {
   const node = unwrap(expression);
+  if (typescript.isIdentifier(node)) {
+    return holds(node);
+  }
+  if (typescript.isBinaryExpression(node)) {
+    const kind = node.operatorToken.kind;
+    const isEither =
+      kind === typescript.SyntaxKind.BarBarToken ||
+      kind === typescript.SyntaxKind.QuestionQuestionToken;
+    return isEither && (isPageElement(node.left, holds) || isPageElement(node.right, holds));
+  }
   if (typescript.isPropertyAccessExpression(node)) {
     const isBodyOrHead = node.name.text === "body" || node.name.text === "head";
     const owner = unwrap(node.expression);
@@ -457,8 +519,14 @@ function isPageElement(expression: typescript.Expression): boolean {
   if (name === "getElementById" || name === "$") {
     return PLACE_IDS.has(argument);
   }
-  const isQuery = name === "querySelector" || name === "querySelectorAll";
-  return isQuery && [...argument.matchAll(/#([\w-]+)/g)].some((id) => PLACE_IDS.has(id[1]));
+  const isQuery = name === "querySelector" || name === "closest";
+  const isChildQuery =
+    isQuery &&
+    typescript.isPropertyAccessExpression(callee) &&
+    isPageElement(callee.expression, holds);
+  // ids outside attribute selectors (a[href="#land"] names no element)
+  const ids = [...argument.replace(/\[[^\]]*\]/g, "").matchAll(/#([\w-]+)/g)];
+  return isChildQuery || (isQuery && ids.some((id) => PLACE_IDS.has(id[1])));
 }
 
 /** the expression under `( )`, `!`, `as` and `satisfies` */

@@ -124,9 +124,12 @@ a URL to log activations and hooks to the console.
 
 An extension never looks up the page's elements to put things in them. It names a **place**, and
 core finds the element, puts its things there in order, and takes them out again when the
-extension turns off. `src/core/ext/places.ts` has the table; the structure check
-(`tooling/check-structure.ts`) fails on an extension that appends to a place's element, to
-`document.body` or `document.head` itself, or makes its own `<style>`.
+extension turns off. `src/core/ext/places.ts` has the table. The structure check
+(`tooling/check-structure.ts` at the repo root) fails on an extension that inserts into, or
+preact-renders into, a place's element it looked up itself (by id or selector, through
+`closest()`, a child query, or a name holding one) or `document.body` / `document.head`, and on
+one that makes its own `<style>`. An element it got another way (a parameter, say) it can't
+follow, so that is still on you.
 
 - **Stack place:** any number of extensions each add boxes. `ctx.mount(place, {tag, id, class})`
   returns an empty box; `ctx.render(place, <Thing />)` makes a box and renders into it. Boxes go
@@ -139,8 +142,9 @@ extension turns off. `src/core/ext/places.ts` has the table; the structure check
 
 Every place it uses must be in its manifest's `contributes.places`, with a rank: 0-499 for the
 extensions here, 500-899 for ones added at run time, 900 and up for store extensions (not built
-yet). Breaking a rule throws in development and is logged in production. The `view.*` places are
-only for the extension whose view the route shows.
+yet). Breaking a rule throws in development and is logged in production. `view.root`,
+`view.center` and `view.side` are only for the extension whose view the route shows;
+`view.actions` is for any extension.
 
 | Place          | Kind  | Element            | For                                                     | Used by                          |
 | -------------- | ----- | ------------------ | ------------------------------------------------------- | -------------------------------- |
