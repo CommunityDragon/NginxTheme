@@ -14,7 +14,7 @@
 //                                                      is; wait: the folder hasn't downloaded yet)
 // In memory only: change both ends together, and src/lib/search/bench/browser.mjs, which speaks
 // it untyped.
-import type { Result } from "../../lib/search/search-index.ts";
+import type { Result } from "../../lib/search/types.ts";
 
 /** Where a load is: reading IndexedDB, downloading, ready, or failed. */
 export type Phase = "idb" | "net" | "ready" | "error";

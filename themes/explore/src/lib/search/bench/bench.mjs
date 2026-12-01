@@ -2,7 +2,8 @@
 //   node src/lib/search/bench/bench.mjs <files.exported.txt> [more.txt ...] [--sweep] [--baseline]
 // Several files are merged as "<i>/<path>" so the result stays sorted (1.5M-line stress test).
 import fs from "node:fs";
-import { DEFAULT_PARAMS, Index } from "../search-index.ts";
+import { Index } from "../search-index.ts";
+import { DEFAULT_PARAMS } from "../signature.ts";
 
 const args = process.argv.slice(2);
 const files = args.filter((a) => !a.startsWith("--"));

@@ -1,7 +1,7 @@
 // Queries: one runs at a time, in slices of ~8 ms; a newer query replaces it between slices.
 // Each slice is a MessageChannel message, which yields to incoming messages (unlike a loop) and
 // is not clamped like setTimeout.
-import type { Result } from "../../lib/search/search-index.ts";
+import type { Result } from "../../lib/search/types.ts";
 import { now, post, type Query, type Run, worker } from "./worker-state.ts";
 
 const channel = new MessageChannel();

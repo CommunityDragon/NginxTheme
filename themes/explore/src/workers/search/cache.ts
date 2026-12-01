@@ -1,5 +1,5 @@
 // The patch cache: IndexedDB holds the persisted index so a repeat visit skips the download.
-import type { Saved } from "../../lib/search/search-index.ts";
+import type { Saved } from "../../lib/search/types.ts";
 
 // Format version of the stored records (also their `V` field): bump when the layout changes.
 // Kept as `V`: it names a persisted field.

@@ -1,6 +1,7 @@
 // The worker's shared state, in one object: loading (./load.ts), queries (./queries.ts) and the
 // message handler (./worker.ts) all reassign it, and an imported `let` can't be assigned.
-import type { Index, Result, Snap } from "../../lib/search/search-index.ts";
+import type { Index } from "../../lib/search/search-index.ts";
+import type { Result, Snap } from "../../lib/search/types.ts";
 import type { FromWorker, LoadStatus, ToWorker } from "./protocol.ts";
 
 /** Send a message to the palette. */
