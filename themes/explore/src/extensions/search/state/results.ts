@@ -1,5 +1,5 @@
 // How results from the worker become what is on screen.
-import type { Hit } from "../../../lib/search/search-index";
+import type { Hit } from "../../../lib/search/types";
 import type { FromWorker } from "../../../workers/search/protocol";
 import type { ShownResults } from "./types";
 

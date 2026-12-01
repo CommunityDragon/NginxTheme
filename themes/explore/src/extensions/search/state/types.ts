@@ -1,5 +1,5 @@
 // The palette's shared types: what it is opened with, the results as shown and a row of the list.
-import type { Hit } from "../../../lib/search/search-index";
+import type { Hit } from "../../../lib/search/types";
 
 /** what the palette is opened with (./mount.tsx fills in the defaults) */
 export interface SearchOpts {

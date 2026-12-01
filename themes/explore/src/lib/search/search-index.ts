@@ -22,9 +22,6 @@ import { search } from "./query.ts";
 import { BIGRAM_BITS, DEFAULT_PARAMS, START_BITS, STEM_BITS } from "./signature.ts";
 import type { Params, Result, Saved, Snap, U16Array, U32Array } from "./types.ts";
 
-export { DEFAULT_PARAMS } from "./signature.ts";
-export type { Hit, Params, Result, Saved, Snap } from "./types.ts";
-
 /** A file-path index: built from the streamed list, saved and restored, and searched. */
 export class Index {
   /** block size, trigram table size and piece size, as powers of two (persisted as is) */
