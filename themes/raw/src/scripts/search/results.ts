@@ -84,7 +84,7 @@ export function showAnswer(answer: SearchAnswer) {
     const focused = document.activeElement;
     if (!focused || focused === document.body || !focused.isConnected) {
       const refocusTarget =
-        resultsCard.querySelector<HTMLElement>(
+        resultsCard().querySelector<HTMLElement>(
           ".results-header .results-header__show-all," +
             ".result-list .result-list__search-global," +
             ".result-list .result-list__row",

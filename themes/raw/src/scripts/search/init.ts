@@ -56,11 +56,11 @@ export function init(context: SearchContext) {
   placeSlidingHighlightsWhenShown();
   keepNavPanelOpenWhileFocused();
 
-  for (const field of [heroInput, navInput]) wireSearchField(field);
+  for (const field of [heroInput(), navInput()]) wireSearchField(field);
   wireClearButton();
 
-  resultsCard.onkeydown = onResultsCardKey;
-  resultsCard.onclick = onResultsCardClick;
+  resultsCard().onkeydown = onResultsCardKey;
+  resultsCard().onclick = onResultsCardClick;
   closeDisplayMenuWhenLeft();
 
   restoreSearch(context);
@@ -76,7 +76,7 @@ function addSearchStyles() {
 
 /** Beside the progress bar along each field: the download or indexing progress, in words. */
 function addStatusLabels() {
-  for (const field of [heroInput, navInput])
+  for (const field of [heroInput(), navInput()])
     field.insertAdjacentHTML("afterend", '<span class="search-status" aria-hidden="true"></span>');
 }
 
@@ -86,7 +86,7 @@ function addStatusLabels() {
  */
 function fadeInThumbnails() {
   for (const eventType of ["load", "error"])
-    resultsCard.addEventListener(eventType, markThumbnailLoaded, true);
+    resultsCard().addEventListener(eventType, markThumbnailLoaded, true);
 }
 
 function markThumbnailLoaded(event: Event) {
@@ -106,8 +106,8 @@ function copyOptionPillsToNavPanel() {
 
 /** The option pills under each field. The hero's are wired first, then the nav panel's. */
 function wireOptionPills(navPanel: HTMLElement) {
-  $("#hero-search").addEventListener("click", (event) => onOptionPillClick(event, heroInput));
-  navPanel.addEventListener("click", (event) => onOptionPillClick(event, navInput));
+  $("#hero-search").addEventListener("click", (event) => onOptionPillClick(event, heroInput()));
+  navPanel.addEventListener("click", (event) => onOptionPillClick(event, navInput()));
 }
 
 /**
@@ -152,26 +152,26 @@ function keepFocusOnButtonPress(event: PointerEvent) {
  * highlights are placed then (and again once the web fonts have loaded and widths changed).
  */
 function placeSlidingHighlightsWhenShown() {
-  navSearch.addEventListener("pointerenter", moveSlidingHighlights);
-  navSearch.addEventListener("focusin", moveSlidingHighlights);
+  navSearch().addEventListener("pointerenter", moveSlidingHighlights);
+  navSearch().addEventListener("focusin", moveSlidingHighlights);
   document.fonts?.ready.then(moveSlidingHighlights);
 }
 
 /** The nav search's panel is open (class "is-open") while focus is anywhere inside the nav search. */
 function keepNavPanelOpenWhileFocused() {
-  navSearch.addEventListener("focusin", () => navSearch.classList.add("is-open"));
-  navSearch.addEventListener("focusout", (event) => {
-    if (!navSearch.contains(event.relatedTarget as Node | null))
-      navSearch.classList.remove("is-open");
+  navSearch().addEventListener("focusin", () => navSearch().classList.add("is-open"));
+  navSearch().addEventListener("focusout", (event) => {
+    if (!navSearch().contains(event.relatedTarget as Node | null))
+      navSearch().classList.remove("is-open");
   });
-  if (navSearch.contains(document.activeElement)) navSearch.classList.add("is-open");
+  if (navSearch().contains(document.activeElement)) navSearch().classList.add("is-open");
 }
 
 /** Typing, focus and keys in one of the two search fields. */
 function wireSearchField(field: HTMLInputElement) {
   // The two fields always hold the same text: typing in one copies it to the other.
   field.oninput = () => {
-    const otherField = field === heroInput ? navInput : heroInput;
+    const otherField = field === heroInput() ? navInput() : heroInput();
     otherField.value = field.value;
     scheduleSearch();
   };
@@ -191,10 +191,10 @@ function onFieldKey(event: KeyboardEvent, field: HTMLInputElement) {
     // On a phone, Enter (the keyboard's Search key) closes the keyboard so the results get the
     // screen.
     if (isTouchScreen()) field.blur();
-  } else if (event.key === "ArrowDown" && resultsCard.querySelector(".result-list__row")) {
+  } else if (event.key === "ArrowDown" && resultsCard().querySelector(".result-list__row")) {
     // Down arrow: into the results.
     event.preventDefault();
-    resultsCard.querySelector<HTMLElement>(".result-list__row")!.focus();
+    resultsCard().querySelector<HTMLElement>(".result-list__row")!.focus();
   } else if (event.key === "Escape") {
     // Escape clears the search; in an empty field it leaves the field.
     if (field.value) clearSearch();
@@ -204,7 +204,7 @@ function onFieldKey(event: KeyboardEvent, field: HTMLInputElement) {
     event.preventDefault();
     setRegex(!regex);
     scheduleSearch(0);
-  } else if (event.altKey && event.code === "KeyL" && searchContext.dir) {
+  } else if (event.altKey && event.code === "KeyL" && searchContext().dir) {
     // Alt+L: this folder or the whole patch (only inside a folder).
     event.preventDefault();
     setScope(scope === "folder" ? "patch" : "folder");
@@ -216,7 +216,7 @@ function onFieldKey(event: KeyboardEvent, field: HTMLInputElement) {
 function wireClearButton() {
   $("#hero-search-clear").onclick = () => {
     clearSearch();
-    heroInput.focus();
+    heroInput().focus();
   };
 }
 
@@ -343,7 +343,7 @@ function closeDisplayMenuWhenLeft() {
   addEventListener("pointerdown", (event) => {
     if (!(event.target as Element).closest?.("#search-display")) toggleDisplayMenu(false);
   });
-  resultsCard.addEventListener("focusout", (event) => {
+  resultsCard().addEventListener("focusout", (event) => {
     const focusTarget = event.relatedTarget as Element | null;
     if (focusTarget && !focusTarget.closest("#search-display")) toggleDisplayMenu(false);
   });
@@ -361,7 +361,7 @@ function restoreSearch(context: SearchContext) {
 
   const savedSearch = history.state;
   if (savedSearch?.q) {
-    heroInput.value = navInput.value = savedSearch.q;
+    heroInput().value = navInput().value = savedSearch.q;
     if (savedSearch.p) startPatch = savedSearch.p;
     if (savedSearch.s === "folder" || savedSearch.s === "patch") startScope = savedSearch.s;
     startRegex = !!savedSearch.rx;
@@ -374,7 +374,7 @@ function restoreSearch(context: SearchContext) {
 
 /** Search for what is in the field, or start loading the file list if a field already has focus. */
 function startSearchOrPreload() {
-  if (heroInput.value.trim()) scheduleSearch(0);
-  else if (document.activeElement === heroInput || document.activeElement === navInput)
+  if (heroInput().value.trim()) scheduleSearch(0);
+  else if (document.activeElement === heroInput() || document.activeElement === navInput())
     preloadPatch();
 }

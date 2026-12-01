@@ -40,7 +40,7 @@ export function showPatchProgress(patchName: string, progress: PatchProgress) {
  */
 export function setAnswerPending(isPending: boolean) {
   isAnswerPending = isPending;
-  mainElement.classList.toggle("is-search-pending", isPending);
+  mainElement().classList.toggle("is-search-pending", isPending);
 }
 
 /**
@@ -119,5 +119,5 @@ export function updateStatus() {
     label.title = isDownloading ? `Downloading the ${patch} file list, once per patch` : "";
   }
 
-  resultsCard.setAttribute("aria-busy", isBusy);
+  resultsCard().setAttribute("aria-busy", isBusy);
 }

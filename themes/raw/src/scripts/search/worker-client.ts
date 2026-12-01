@@ -78,7 +78,7 @@ function startWorker() {
  */
 export function scheduleSearch(delayMs = regex ? 300 : 120) {
   clearTimeout(debounceTimer);
-  $("#hero-search-clear").hidden = !heroInput.value;
+  $("#hero-search-clear").hidden = !heroInput().value;
 
   // Keep the search in the history entry, so coming back to this page restores it (init.ts).
   history.replaceState({ ...history.state, q: queryText(), p: patch, s: scope, rx: regex }, "");
@@ -99,7 +99,7 @@ export function scheduleSearch(delayMs = regex ? 300 : 120) {
       id: queryId,
       patch,
       query: queryText(),
-      scope: isFolderScope() ? `/${searchContext.dir}` : "",
+      scope: isFolderScope() ? `/${searchContext().dir}` : "",
       regex,
       limit: limitForThisSearch() || Infinity,
     } satisfies ToWorker);
@@ -135,9 +135,9 @@ export function clearSearch(clearFields = true) {
   showAllKey = "";
   setAnswerPending(false);
 
-  if (clearFields) heroInput.value = navInput.value = "";
+  if (clearFields) heroInput().value = navInput().value = "";
   // The hero field's clear button (#hero-search-clear) only shows while there is text to clear.
-  $("#hero-search-clear").hidden = !heroInput.value;
+  $("#hero-search-clear").hidden = !heroInput().value;
 
   forgetAnswer();
   stopDrawing();
@@ -150,7 +150,7 @@ export function clearSearch(clearFields = true) {
 
 /** Identifies a search: the same text, options and place give the same key. */
 function searchKey() {
-  return JSON.stringify([queryText(), regex, patch, isFolderScope() && searchContext.dir]);
+  return JSON.stringify([queryText(), regex, patch, isFolderScope() && searchContext().dir]);
 }
 
 /** How many results to ask for: the Display menu's limit, or 0 (all) after "Show all". */

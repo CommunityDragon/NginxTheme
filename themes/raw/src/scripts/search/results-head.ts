@@ -34,21 +34,21 @@ let slideInTimer = 0;
 export function showResultsHeader(html: string, kind = "") {
   // The card is hidden until the first answer of a search. Then it slides in (class "is-entering",
   // 250 ms).
-  const isFirstShow = resultsCard.hidden;
+  const isFirstShow = resultsCard().hidden;
   if (isFirstShow) {
-    resultsCard.classList.add("is-entering");
+    resultsCard().classList.add("is-entering");
     clearTimeout(slideInTimer);
-    slideInTimer = setTimeout(() => resultsCard.classList.remove("is-entering"), 250);
+    slideInTimer = setTimeout(() => resultsCard().classList.remove("is-entering"), 250);
   }
-  mainElement.classList.add("is-showing-results");
+  mainElement().classList.add("is-showing-results");
   document.documentElement.classList.add("is-search-active");
-  resultsCard.hidden = false;
+  resultsCard().hidden = false;
 
   // The header and an empty result list are built once per search, so the Display menu stays
   // open while the results change under it.
-  if (!resultsCard.firstChild) {
+  if (!resultsCard().firstChild) {
     const backLabel = location.pathname === "/" ? "Back to home" : "Back to folder";
-    resultsCard.innerHTML =
+    resultsCard().innerHTML =
       '<div class="results-header">' +
       '<h1 aria-live="polite"></h1>' +
       '<span class="results-header__actions">' +
@@ -67,7 +67,7 @@ export function showResultsHeader(html: string, kind = "") {
     updateDisplayMenu();
   }
 
-  const header = resultsCard.firstChild as Element;
+  const header = resultsCard().firstChild as Element;
   header.classList.toggle("is-error", kind === "err");
   header.classList.toggle("is-no-match", kind === "none" || kind === "err");
   const headerTitle = header.firstChild as Element;
@@ -75,19 +75,19 @@ export function showResultsHeader(html: string, kind = "") {
 
   // Searching from the nav field: scroll so the results start at the top, below the nav bar and
   // below the nav's options panel when it is open.
-  if (isFirstShow && document.activeElement === navInput) {
+  if (isFirstShow && document.activeElement === navInput()) {
     const scrollTop = scrollY;
     const navPanel = $("#nav-search-options");
 
     // The bottom of the open options panel, relative to the viewport (0 when it is closed).
     const panelBottom =
-      navSearch.classList.contains("is-open") && navPanel.offsetHeight
-        ? navSearch.getBoundingClientRect().top + navPanel.offsetTop + navPanel.offsetHeight
+      navSearch().classList.contains("is-open") && navPanel.offsetHeight
+        ? navSearch().getBoundingClientRect().top + navPanel.offsetTop + navPanel.offsetHeight
         : 0;
 
     // The scroll position that puts the results card 8 px below the nav bar, or the panel.
     const top =
-      resultsCard.getBoundingClientRect().top +
+      resultsCard().getBoundingClientRect().top +
       scrollTop -
       Math.max($("#nav>.container").getBoundingClientRect().bottom, panelBottom) -
       8;
@@ -102,19 +102,19 @@ export function showResultsHeader(html: string, kind = "") {
  * animation (main.is-returning).
  */
 export function hideResultsCard() {
-  if (mainElement.classList.contains("is-showing-results")) {
-    mainElement.classList.add("is-returning");
-    setTimeout(() => mainElement.classList.remove("is-returning"), 250);
+  if (mainElement().classList.contains("is-showing-results")) {
+    mainElement().classList.add("is-returning");
+    setTimeout(() => mainElement().classList.remove("is-returning"), 250);
   }
 
   // Stop the slide-in, if it is still running.
   clearTimeout(slideInTimer);
   slideInTimer = 0;
-  resultsCard.classList.remove("is-entering");
+  resultsCard().classList.remove("is-entering");
 
-  resultsCard.hidden = true;
-  resultsCard.innerHTML = "";
-  mainElement.classList.remove("is-showing-results");
+  resultsCard().hidden = true;
+  resultsCard().innerHTML = "";
+  mainElement().classList.remove("is-showing-results");
   document.documentElement.classList.remove("is-search-active");
 }
 

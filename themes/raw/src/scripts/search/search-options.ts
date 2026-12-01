@@ -20,10 +20,10 @@ export let scope: SearchScope = "folder";
 export let regex = false;
 
 /** Whether the search is limited to the current folder (and the page is inside one). */
-export const isFolderScope = () => scope === "folder" && !!searchContext.dir;
+export const isFolderScope = () => scope === "folder" && !!searchContext().dir;
 
 /** Where the search looks, as text: "patch/folder" or just "patch". */
-export const scopePath = () => (isFolderScope() ? `${patch}/${searchContext.dir}` : patch);
+export const scopePath = () => (isFolderScope() ? `${patch}/${searchContext().dir}` : patch);
 
 /** Picks the patch to search. */
 export function setPatch(newPatch: string) {
@@ -73,8 +73,8 @@ export function moveSlidingHighlights() {
 
 /** Puts the scope in both fields' placeholders: "Search in <folder>" or "Search in <patch>". */
 function updatePlaceholders() {
-  const scopeName = isFolderScope() ? searchContext.dir.split("/").pop() : patch;
+  const scopeName = isFolderScope() ? searchContext().dir.split("/").pop() : patch;
   const placeholder = `Search in ${scopeName}`;
-  heroInput.placeholder = placeholder;
-  navInput.placeholder = placeholder;
+  heroInput().placeholder = placeholder;
+  navInput().placeholder = placeholder;
 }

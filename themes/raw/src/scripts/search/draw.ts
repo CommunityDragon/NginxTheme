@@ -341,6 +341,6 @@ export function stopDrawing() {
 export function newResultList(className = "result-list") {
   const resultList = document.createElement("div");
   resultList.className = className;
-  resultsCard.lastChild!.replaceWith(resultList);
+  resultsCard().lastChild!.replaceWith(resultList);
   return resultList;
 }
