@@ -109,6 +109,8 @@ export interface Manifest {
   default?: boolean;
   /** cannot be turned off (settings: the switches live there) */
   required?: boolean;
+  /** English message when its code can't load for a press or command (`<id>.loadFail`) */
+  loadFail?: string;
   contributes?: {
     /** an <html> class boot.ts sets before the first paint to reserve this extension's space (a
      *  column, a spacer); dropped when it is off, so nothing is left empty */

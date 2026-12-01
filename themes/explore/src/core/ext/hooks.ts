@@ -1,6 +1,6 @@
 // The hook bus (runtime chunk only): ctx.hooks, the extensions a hook activates, and the bridges
 // from core's own events to hooks.
-import meta from "virtual:cd-ext-meta";
+import { extensions } from "../../extensions";
 import type { Hook, Provider } from "./api";
 import { activeExtensions, coreHost, doc, guarded, log } from "./registry";
 
@@ -24,12 +24,15 @@ export const addEntry = <T>(
   };
 };
 
-// extensions a hook activates (manifest `hook`), not active yet: activated, then given the hook
+// extensions a hook activates (a manifest's `hook` condition), not active yet: activated, then
+// given the hook
 const waitingFor = (name: string) =>
-  Object.entries(meta)
+  Object.entries(extensions)
     .filter(
-      ([id, row]) =>
-        row.hooks.includes(name) &&
+      ([id, { manifest }]) =>
+        [...manifest.activate, ...(manifest.prefetch || [])].some(
+          (condition) => condition.hook === name,
+        ) &&
         !activeExtensions.has(id) &&
         !coreHost.CD.disabledExtensions[id],
     )

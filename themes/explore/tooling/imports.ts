@@ -27,19 +27,26 @@ interface Edge {
 /** a rule: undefined when the edge is fine, otherwise why not */
 type Rule = (edge: Edge, from: string[], to: string[]) => string | undefined;
 
+/** src/extensions/index.ts: the list of extensions, the one file core reads them through */
+const EXTENSION_LIST = ["extensions", "extensions/index"];
+
 const RULES: Rule[] = [
   // extensions/<id>/... may use its own folder and the shared layers, never another extension
-  (_, [layer, id], [toLayer, toId]) =>
-    layer === "extensions" && toLayer === "extensions" && toId !== id
+  (edge, [layer, id], [toLayer, toId]) =>
+    layer === "extensions" &&
+    toLayer === "extensions" &&
+    toId !== id &&
+    edge.from !== "extensions/index.ts"
       ? "an extension never imports another extension"
       : undefined,
   (_, [layer], [toLayer]) =>
     layer === "components" && toLayer === "extensions"
       ? "a shared component never imports an extension"
       : undefined,
-  (_, [layer], [toLayer]) =>
-    layer === "core" && (toLayer === "extensions" || toLayer === "components")
-      ? "core never imports extensions or components"
+  (edge, [layer], [toLayer]) =>
+    layer === "core" &&
+    ((toLayer === "extensions" && !EXTENSION_LIST.includes(edge.to)) || toLayer === "components")
+      ? "core never imports extensions (only their list, extensions/index.ts) or components"
       : undefined,
   // core imports lib, so a value import from core would be a cycle
   (edge, [layer], [toLayer]) =>
@@ -81,11 +88,12 @@ function edges(file: string): Edge[] {
   return out;
 }
 
-/** an index.ts(x) is an extension's entry or a component folder's exports, nothing else */
+/** an index.ts(x) is the extension list, an extension's entry or a component folder's exports,
+ *  nothing else */
 function indexProblem(file: string): string | undefined {
   if (!/^index\.tsx?$/.test(basename(file))) return;
   const parts = relative(SOURCE_DIR, file).split(sep);
-  if (parts[0] === "extensions" && parts.length === 3) return;
+  if (parts[0] === "extensions" && parts.length <= 3) return;
   if (existsSync(join(dirname(file), "component.tsx"))) return;
   return "an index.ts is an extension's entry or a component folder's; no namespace re-exports";
 }

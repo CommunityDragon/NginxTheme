@@ -6,8 +6,8 @@
 //                   game-css.ts)
 //   bootSource()    boot.ts's tables and its game code (__ART__, __GR__, __VIEW__, __CHAN__ …;
 //                   game-boot.ts)
-//   seoModule(), verModule(), landModule(), viewsModule()
-//                                           virtual:cd-games-seo, -ver, -land, -views
+//   namesModule(), verModule(), landModule(), viewsModule()
+//                                           virtual:cd-games-names, -ver, -land, -views
 //                                           (game-modules.ts)
 //   withGames()     a language's dictionary with the games' i18n/<tag>.json merged in
 // gameList() reads the games (BuildGame[]) every one of them takes.
@@ -20,7 +20,7 @@ import type { Manifests } from "./manifests.ts";
 
 /** the ids of the per-game virtual modules (game-modules.ts writes them) */
 export const GAME_IDS = {
-  seo: "virtual:cd-games-seo",
+  names: "virtual:cd-games-names",
   ver: "virtual:cd-games-ver",
   land: "virtual:cd-games-land",
   views: "virtual:cd-games-views",

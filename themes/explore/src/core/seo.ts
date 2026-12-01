@@ -10,7 +10,7 @@
 // the status pages carry their own static English head (pages/index.html, _404.html, _500.html);
 // other languages get their title and description from here.
 // game id -> English name, from the game extensions (tooling/extensions/games.ts)
-import GAME_NAMES from "virtual:cd-games-seo";
+import GAME_NAMES from "virtual:cd-games-names";
 import { loadLazyDictionary } from "./ext/lazy-dict";
 import type { Route } from "./route";
 import { breadcrumbs } from "./seo-breadcrumbs";

@@ -16,8 +16,8 @@ export function viewsModule(games: BuildGame[]) {
   return `export default ${gamePatterns.length ? regexLiteral(`^/(?:${gamePatterns.join("|")})$`) : "/$^/"};`;
 }
 
-/** virtual:cd-games-seo: English names, for the tab titles */
-export const seoModule = (games: BuildGame[]) =>
+/** virtual:cd-games-names: English names, for the tab titles and Settings */
+export const namesModule = (games: BuildGame[]) =>
   `export default ${toSource(Object.fromEntries(games.map((game) => [game.id, game.name])))};`;
 
 /** virtual:cd-games-ver: [game, channels, url, [field, regex?][], newest (0|1)][] */

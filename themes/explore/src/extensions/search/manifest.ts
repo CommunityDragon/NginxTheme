@@ -6,6 +6,7 @@ import type { Manifest } from "../../core/ext/api";
 export default {
   name: "Search",
   description: "Searches every file of a patch by name.",
+  loadFail: "Search could not load. Check your connection and try again.",
   activate: [
     { press: "[data-search]", run: "search.open" },
     { focus: "[data-search]" },

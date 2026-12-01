@@ -1,23 +1,16 @@
-// The virtual modules (virtual:cd-ext-*, virtual:cd-games-*, virtual:cd-en) and the per-locale view
-// words, built from the manifests and dictionaries.
+// The virtual modules (virtual:cd-games-*, virtual:cd-en) and the per-locale view words, built from
+// the games and dictionaries.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { landModule, seoModule, verModule, viewsModule } from "../extensions/game-modules";
+import { landModule, namesModule, verModule, viewsModule } from "../extensions/game-modules";
 import { GAME_IDS } from "../extensions/games";
-import {
-  coreModule,
-  EXT_IDS,
-  extensionsDir,
-  infoModule,
-  metaModule,
-} from "../extensions/manifests";
 import { SOURCE_DIR, type State, type Watch, watchGames, watchManifests } from "./common";
 import { locale, WORDS } from "./i18n";
 
 /** English, the strings lazily loaded code falls back to (core/i18n.ts) */
 export const EN_ID = "virtual:cd-en";
 /** every virtual module id the plugin resolves */
-export const VIRTUAL = new Set([EN_ID, ...Object.values(EXT_IDS), ...Object.values(GAME_IDS)]);
+export const VIRTUAL = new Set([EN_ID, ...Object.values(GAME_IDS)]);
 const EN_JSON = join(SOURCE_DIR, "i18n/locales/en.json");
 
 /** the module for a resolved id (\0 + one of VIRTUAL), the trimmed words file for
@@ -34,27 +27,9 @@ export function loadVirtual(ctx: Watch, state: State, id: string) {
       ),
     );
   }
-  if (id === `\0${EXT_IDS.core}`) {
+  if (id === `\0${GAME_IDS.names}`) {
     watchGames(ctx, state);
-    ctx.addWatchFile(EN_JSON);
-    const english = locale("en", state.games);
-    const loadFailMessages: Record<string, string> = {};
-    for (const extensionId of state.manifests.keys())
-      if (english[`${extensionId}.loadFail`])
-        loadFailMessages[extensionId] = english[`${extensionId}.loadFail`];
-    return coreModule(state.manifests, extensionsDir(SOURCE_DIR), loadFailMessages);
-  }
-  if (id === `\0${EXT_IDS.meta}`) {
-    watchManifests(ctx, state);
-    return metaModule(state.manifests);
-  }
-  if (id === `\0${EXT_IDS.info}`) {
-    watchManifests(ctx, state);
-    return infoModule(state.manifests);
-  }
-  if (id === `\0${GAME_IDS.seo}`) {
-    watchGames(ctx, state);
-    return seoModule(state.games);
+    return namesModule(state.games);
   }
   if (id === `\0${GAME_IDS.ver}`) {
     watchManifests(ctx, state);

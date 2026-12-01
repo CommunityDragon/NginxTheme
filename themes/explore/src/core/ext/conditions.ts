@@ -1,9 +1,6 @@
-// Manifest conditions (api.ts Condition), two ways that must agree:
-//   compile()  build time (tooling/extensions/manifests.ts): the state part as a JS expression,
-//              baked into core, so core carries no interpreter. The expression's names are those
-//              of the generated test(C, r): C = window.CD, r = the route (host.ts passes both);
-//              `v` is the stored cache a `stale` test reads.
-//   match()    run time (runtime.ts): the same test for manifests that arrive at run time
+// Manifest conditions (api.ts Condition): which fields there are, and match(), whether the page
+// state a condition asks for holds (host.ts for the built-in extensions, runtime.ts for those that
+// arrive at run time).
 import type { Route } from "../route";
 import type { Condition } from "./api";
 
@@ -33,41 +30,8 @@ export const CONDITION_KEYS = new Set<string>([
 
 // a field's value as a list: most take one value or several
 const asList = (value: string | string[]) => (Array.isArray(value) ? value : [value]);
-const stringify = JSON.stringify;
-// an expression testing that `expression` equals one of the values
-const oneOf = (expression: string, values: string | string[]) => {
-  const options = asList(values);
-  return options.length === 1
-    ? `${expression}===${stringify(options[0])}`
-    : `${stringify(options)}.includes(${expression})`;
-};
-
-/** the state part of a condition as an expression, "" when it has none (always true) */
-export function compile(condition: Condition): string {
-  const terms: string[] = [];
-  if (condition.page != null) terms.push(oneOf("C.pageType", condition.page));
-  if (condition.view != null) terms.push(oneOf("r.view", condition.view));
-  if (condition.game != null) terms.push(oneOf("C.game", condition.game));
-  if (condition.root != null)
-    terms.push(`${condition.root ? "" : "!"}(C.pageType==="game"&&!C.segments[1])`);
-  if (condition.minWidth != null)
-    terms.push(`matchMedia(${stringify(`(min-width:${condition.minWidth}px)`)}).matches`);
-  if (condition.html != null)
-    terms.push(`document.documentElement.classList.contains(${stringify(condition.html)})`);
-  if (condition.exists != null)
-    terms.push(`!!document.querySelector(${stringify(condition.exists)})`);
-  if (condition.rows != null) terms.push(condition.rows ? "C.rowCount>0" : "!C.rowCount");
-  if (condition.stale)
-    terms.push(
-      `(v=>Date.now()-+(/"at":(\\d+)/.exec(v)||[0,0])[1]>${condition.stale.ms}${
-        condition.stale.root ? `||!!C.gameRoot&&!v.includes('"'+C.gameRoot+"/")` : ""
-      })(C.getStored(${stringify(condition.stale.key)})||"")`,
-    );
-  return terms.join("&&");
-}
-
 const listHas = (values: string | string[], value: string) => asList(values).includes(value);
-/** compile(), interpreted */
+/** whether the page is in the state the condition asks for (its other fields are ignored) */
 export function match(condition: Condition, CD: CDGlobal, route: Route): boolean {
   if (condition.page != null && !listHas(condition.page, CD.pageType)) return false;
   if (condition.view != null && !listHas(condition.view, route.view)) return false;

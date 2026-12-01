@@ -10,7 +10,6 @@
 //                    route:change history moved (popstate, hashchange)
 // `?ext=debug` in the URL logs activations and hooks to the console.
 
-import meta from "virtual:cd-ext-meta";
 import type { Manifest, Module } from "./api";
 import { match } from "./conditions";
 import { makeContext } from "./context";
@@ -19,6 +18,7 @@ import type { Host } from "./host";
 import {
   activeExtensions,
   coreHost,
+  extensionRows,
   extensionsVersion,
   extraManifests,
   log,
@@ -58,7 +58,7 @@ export function queue(host: Host) {
       .then((loaded: Module & { id?: string; manifest?: Manifest }) => {
         const id = loaded.id;
         const manifest = loaded.manifest;
-        if (!id || !manifest || meta[id] || extraManifests[id]) return;
+        if (!id || !manifest || extensionRows()[id]) return;
         extraManifests[id] = manifest;
         if (
           savedSwitches()[id] === 0 ||

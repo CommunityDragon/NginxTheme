@@ -1,9 +1,9 @@
 // The runtime's state (runtime chunk only, one instance): the active extensions, the ones that came
 // at run time, who registered each command, core's host, and the on/off switches settings shows.
-import info from "virtual:cd-ext-info";
-import meta from "virtual:cd-ext-meta";
+import GAME_NAMES from "virtual:cd-games-names";
 import { signal } from "@preact/signals-core";
-import type { Ctx, ExtInfo, Manifest, Module } from "./api";
+import { extensions } from "../../extensions";
+import type { Ctx, ExtInfo, Listed, Manifest, Module } from "./api";
 import type { Host } from "./host";
 
 /** document, as a short name the minifier can shorten */
@@ -41,16 +41,45 @@ export const parseJson = <T>(text: string | null, fallback: T): T => {
 /** the user's on/off switches (cd.ext {"<id>":0|1}); a missing id is its default */
 export const savedSwitches = () =>
   parseJson<Record<string, 0 | 1>>(coreHost.CD.getStored("cd.ext"), {});
-/** every extension's row: the built-in ones (virtual:cd-ext-meta) and those that came later */
+/** an extension as Settings and ctx.contributions() see it */
+interface Row {
+  /** English */
+  name: string;
+  /** English */
+  description: string;
+  isDefault: boolean;
+  isRequired: boolean;
+  contributes: Listed;
+  isGame?: boolean;
+}
+
+// Settings lists a game as an extension: its English name and this
+const GAME_DESCRIPTION = "Its links in the nav, the game picker, the home tiles and the footer.";
+
+const rowOf = (manifest: Manifest): Row => ({
+  name: manifest.name,
+  description: manifest.description,
+  isDefault: manifest.default !== false,
+  isRequired: !!manifest.required,
+  contributes: manifest.contributes || {},
+});
+
+/** every extension's row: the built-in ones and the games, in id order, then those that came at
+ *  run time */
 export const extensionRows = () => {
-  const all: Record<string, (typeof meta)[string]> = { ...meta };
-  for (const [id, manifest] of Object.entries(extraManifests))
-    all[id] = {
-      isDefault: manifest.default !== false,
-      isRequired: !!manifest.required,
-      contributes: manifest.contributes || {},
-      hooks: [],
-    };
+  const all: Record<string, Row> = {};
+  for (const id of [...Object.keys(extensions), ...Object.keys(GAME_NAMES)].sort())
+    all[id] = extensions[id]
+      ? rowOf(extensions[id].manifest)
+      : {
+          name: GAME_NAMES[id],
+          description: GAME_DESCRIPTION,
+          isDefault: true,
+          isRequired: false,
+          contributes: {},
+          isGame: true,
+        };
+  for (const [id, manifest] of Object.entries(extraManifests)) all[id] = rowOf(manifest);
   return all;
 };
 
@@ -67,14 +96,10 @@ export const guarded = (id: string, callback: () => unknown) => {
 export function listExtensions(): ExtInfo[] {
   const switches = savedSwitches();
   return Object.entries(extensionRows()).map(([id, row]) => {
-    const [name, description] = info[id] || [
-      extraManifests[id]?.name || id,
-      extraManifests[id]?.description || "",
-    ];
     return {
       id,
-      name: coreHost.CD.t(`ext.${id}.name`, name),
-      description: coreHost.CD.t(`ext.${id}.description`, description),
+      name: coreHost.CD.t(`ext.${id}.name`, row.name || id),
+      description: coreHost.CD.t(`ext.${id}.description`, row.description || ""),
       on: !coreHost.CD.disabledExtensions[id],
       want: row.isRequired || (switches[id] == null ? row.isDefault : switches[id] === 1),
       required: row.isRequired,

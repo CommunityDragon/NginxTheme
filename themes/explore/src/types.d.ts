@@ -79,54 +79,8 @@ declare module "virtual:cd-en" {
   export default en;
 }
 
-/** core/ext/host.ts tables, compiled from the manifests (tooling/extensions/manifests.ts) */
-declare module "virtual:cd-ext" {
-  /** when to activate or prefetch each extension: a row per manifest condition (except hooks) */
-  export const triggers: [
-    id: string,
-    /** what starts it (core/ext/trigger-kind.ts TriggerKind), + PREFETCH_ONLY */
-    kind: number,
-    /** the condition's page-state test (core/ext/conditions.ts compile()); 0 for none */
-    test: 0 | ((CD: CDGlobal, route: import("./core/route").Route) => boolean),
-    /** ms to wait (now, idle) or the selector of the element (press, hover, focus) */
-    delayOrSelector?: string | number,
-    /** the command a press runs */
-    command?: string,
-  ][];
-  /** command -> the extension that registers it, and whether it opens a text field (1) */
-  export const commands: Record<string, [extension: string, opensTextField: number]>;
-  /** key combo ("mod+k", "/") -> command, in manifest order */
-  export const keyBindings: [combo: string, command: string][];
-  /** English load-failure message per extension (en.json <id>.loadFail) */
-  export const loadFailMessages: Record<string, string>;
-  /** extension -> import() of its chunk (a game has none) */
-  export const chunks: Record<string, () => Promise<import("./core/ext/api").Module>>;
-}
-declare module "virtual:cd-ext-meta" {
-  const meta: Record<
-    string,
-    {
-      /** on by default */
-      isDefault: boolean;
-      /** required */
-      isRequired: boolean;
-      contributes: import("./core/ext/api").Listed;
-      /** hooks that activate it */
-      hooks: string[];
-      /** a game (contributes.game) */
-      isGame?: 1;
-    }
-  >;
-  export default meta;
-}
-declare module "virtual:cd-ext-info" {
-  /** id -> [name, description] (English) */
-  const info: Record<string, [string, string]>;
-  export default info;
-}
-
 /** each game's tables, from its manifest's contributes.game (tooling/extensions/games.ts) */
-declare module "virtual:cd-games-seo" {
+declare module "virtual:cd-games-names" {
   /** game -> English name */
   const names: Record<string, string>;
   export default names;

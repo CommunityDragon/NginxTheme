@@ -10,6 +10,7 @@ const MANIFEST_FIELDS = new Set([
   "prefetch",
   "default",
   "required",
+  "loadFail",
   "contributes",
 ]);
 const CONTRIBUTION_FIELDS = new Set(["reserve", "commands", "settings", "fileActions", "game"]);
@@ -24,6 +25,7 @@ export function check(where: string, manifest: Manifest) {
     if (!MANIFEST_FIELDS.has(field)) bad(`unknown field ${field}`);
   if (typeof manifest.name !== "string" || !manifest.name) bad("name: a string");
   if (typeof manifest.description !== "string") bad("description: a string");
+  if (manifest.loadFail != null && typeof manifest.loadFail !== "string") bad("loadFail: a string");
   if (!Array.isArray(manifest.activate)) bad("activate: a list of conditions");
   for (const condition of [...manifest.activate, ...(manifest.prefetch || [])]) {
     for (const field of Object.keys(condition))
