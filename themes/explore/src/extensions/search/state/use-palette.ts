@@ -60,7 +60,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
 
   // ---- rows: results, or recents when the box is empty
   const empty = !query.trim();
-  const { rows, recentSearchCount } = buildRows(opts.patch, empty, recent, results);
+  const { rows, recentSearchCount } = buildRows(opts.patch, { empty, recent, results });
   const rowCount = rows.length;
   const chosen = useMotion({ rows, results, empty, selection, setSelection, list });
   chosenPath.current = !empty && results && chosen > 0 ? results.items[chosen]?.path || "" : "";
