@@ -8,7 +8,6 @@
 import css from "../../styles/search.css?inline";
 import { $ } from "../shared/dom.ts";
 import { choosePathView, chooseResultLimit, type PathView } from "./display-settings.ts";
-import { drawResults } from "./draw.ts";
 import { adjacentRow } from "./observe.ts";
 import {
   activeInput,
@@ -19,7 +18,7 @@ import {
   resultsCard,
   searchContext,
 } from "./page-elements.ts";
-import { refocusOnNextAnswer, shownAnswer } from "./results.ts";
+import { redrawShownAnswer, refocusOnNextAnswer } from "./results.ts";
 import { toggleDisplayMenu, updateDisplayMenu } from "./results-head.ts";
 import type { SearchContext } from "./search-context.ts";
 import {
@@ -313,7 +312,7 @@ function onResultsCardClick(event: MouseEvent) {
     // A path view in the Display menu: remember it and redraw the results.
     choosePathView(button.dataset.pathView as PathView);
     updateDisplayMenu();
-    if (shownAnswer) drawResults(shownAnswer);
+    redrawShownAnswer();
   } else if (button.dataset.limit) {
     // A result limit in the Display menu: remember it and search again.
     chooseResultLimit(+button.dataset.limit);

@@ -18,13 +18,18 @@ type SearchAnswer = Extract<FromWorker, { type: "result" }>;
 export type ShownAnswer = SearchAnswer & { query: string; regex: boolean; patch: string };
 
 /** The answer shown now. null while no results are shown. */
-export let shownAnswer: ShownAnswer | null = null;
+let shownAnswer: ShownAnswer | null = null;
 
 /**
  * "Search the whole patch" or "Show all" was pressed with the keyboard. That button disappears
  * when the answer arrives, so showAnswer() then moves focus to what replaced it.
  */
 let refocusOnAnswer = false;
+
+/** Draws the answer shown now again, if there is one: the path view changed. */
+export function redrawShownAnswer() {
+  if (shownAnswer) drawResults(shownAnswer);
+}
 
 /** Shows the worker's answer, and keeps it in shownAnswer along with the query it answers. */
 export function showAnswer(answer: SearchAnswer) {
