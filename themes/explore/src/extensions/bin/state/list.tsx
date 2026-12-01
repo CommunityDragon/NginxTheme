@@ -139,12 +139,14 @@ export function createList({ t, box, state, bin, tree, onCount, onSelect }: List
       state.open.delete(key);
       autoOpened.delete(key);
     }
+
     history.replaceState(history.state, "", `#${encodeURIComponent(key)}`);
     onSelect();
     if (state.tab === "json") {
       draw();
       return;
     }
+
     // patch the one row in place instead of re-rendering the list
     const i = rows.findIndex((entry) => entry[0] === key);
     if (i < 0) {
@@ -155,6 +157,7 @@ export function createList({ t, box, state, bin, tree, onCount, onSelect }: List
     if (!row) {
       return;
     }
+
     count();
     if (scroll) {
       row.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -245,11 +248,13 @@ function patchSelectedRow(box: HTMLElement, { key, open }: Selection, bodyOf: Bo
   for (const selectedRow of box.querySelectorAll(".bin-object.is-selected")) {
     selectedRow.classList.remove("is-selected");
   }
+
   const row = rowOf(box, key);
   if (!row) {
     return null;
   }
   row.classList.add("is-selected");
+
   const nextElement = row.nextElementSibling;
   const hadFields = nextElement?.classList.contains("bin-fields");
   if (!open && hadFields) {
@@ -264,6 +269,7 @@ function patchSelectedRow(box: HTMLElement, { key, open }: Selection, bodyOf: Bo
       ),
     );
   }
+
   row.classList.toggle("is-open", open);
   return row;
 }

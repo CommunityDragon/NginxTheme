@@ -54,12 +54,14 @@ function watchPathLine(list: RefObject<HTMLElement>, cutAgain: () => void) {
   if (list.current) {
     resizeObserver?.observe(list.current);
   }
+
   const fonts = document.fonts;
   const remeasure = () => {
     forgetFont();
     cutAgain();
   };
   fonts?.addEventListener?.("loadingdone", remeasure);
+
   return () => {
     resizeObserver?.disconnect();
     fonts?.removeEventListener?.("loadingdone", remeasure);

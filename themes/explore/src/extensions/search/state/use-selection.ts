@@ -15,15 +15,18 @@ export function useSelection(
   const movedByKeys = useRef(false);
   /** where the pointer was last (screen x,y): the list scrolling under it is no move */
   const lastPointer = useRef("");
+
   useLayoutEffect(() => {
     setIndex(0);
     if (list.current) {
       list.current.scrollTop = 0;
     }
   }, [query, searchedFolder]);
+
   /** keeps an element in view inside the list (top: scrolled to the very top) */
   const keep = (element: HTMLElement | null | undefined, top?: boolean) =>
     keepInView(list.current, element, top);
+
   return {
     index,
     choose: setIndex,

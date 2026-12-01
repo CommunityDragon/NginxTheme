@@ -18,6 +18,7 @@ export function sheet({ panel, bar, selected, clear }: SheetOptions) {
   const isSheet = () =>
     innerWidth <= 860 && document.documentElement.classList.contains("has-selection");
   const reducedMotion = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+
   function close() {
     const selectedAtClose = selected();
     if (!selectedAtClose) return;
@@ -29,6 +30,7 @@ export function sheet({ panel, bar, selected, clear }: SheetOptions) {
       if (selected() === selectedAtClose) clear();
     }, 220);
   }
+
   let touchStartY = -1;
   let dragY = 0;
   bar.addEventListener(
@@ -50,6 +52,7 @@ export function sheet({ panel, bar, selected, clear }: SheetOptions) {
     },
     { passive: true },
   );
+
   const release = () => {
     if (touchStartY < 0) return;
     touchStartY = -1;

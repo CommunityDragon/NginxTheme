@@ -25,9 +25,11 @@ function onKey(e: KeyboardEvent, { selected, select, close, open }: KeyOptions) 
   if (isTakenElsewhere(e)) {
     return;
   }
+
   const target = e.target as Element;
   const typing = target.closest?.("input,textarea,select,[contenteditable]");
   const current = selected();
+
   if (e.key === "Escape") {
     escapeKey(typing, current, close);
     return;
@@ -35,6 +37,7 @@ function onKey(e: KeyboardEvent, { selected, select, close, open }: KeyOptions) 
   if (!current || typing) {
     return;
   }
+
   if (e.key === "Enter") {
     // a focused link or button takes its own Enter
     if (!target.closest("a,button")) {

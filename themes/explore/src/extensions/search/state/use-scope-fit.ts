@@ -16,6 +16,7 @@ export function useScopeFit(palette: PaletteState, patch: string) {
   const pathRef = useRef<HTMLSpanElement>(null);
   const [pathLabel, setPathLabel] = useState(prefix);
   const [patchHidden, setPatchHidden] = useState(false);
+
   useLayoutEffect(() => {
     const pathElement = pathRef.current;
     const folderButton = pathElement?.parentElement;
@@ -25,6 +26,7 @@ export function useScopeFit(palette: PaletteState, patch: string) {
     const context = canvasContext();
     if (!pathElement || !folderButton || !row || !patchLabel || !wholePatchButton || !context)
       return;
+
     const previousFont = context.font;
     const pixels = (value: string) => parseFloat(value) || 0;
     /** a text's width in an element's font, with the element's padding and margins */
@@ -40,6 +42,7 @@ export function useScopeFit(palette: PaletteState, patch: string) {
             pixels(style.marginRight)
         : width;
     };
+
     const rowStyle = getComputedStyle(row);
     const gap = pixels(rowStyle.columnGap);
     const free = row.clientWidth - pixels(rowStyle.paddingLeft) - pixels(rowStyle.paddingRight);
@@ -53,14 +56,17 @@ export function useScopeFit(palette: PaletteState, patch: string) {
       (hidePatch ? 0 : patchWidth) -
       pixels(getComputedStyle(folderButton).columnGap) -
       1;
+
     const folders = prefix.slice(0, -1).split("/");
     let label = prefix;
     for (let k = folders.length - 1; k > 0 && widthOf(pathElement, label, false) > room; k--)
       label = `…/${folders.slice(-k).join("/")}/`;
     if (widthOf(pathElement, label, false) > room) label = "";
+
     context.font = previousFont;
     if (label !== pathLabel) setPathLabel(label);
     if (hidePatch !== patchHidden) setPatchHidden(hidePatch);
   });
+
   return { pathRef, pathLabel, patchHidden };
 }

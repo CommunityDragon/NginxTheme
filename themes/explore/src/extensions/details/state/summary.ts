@@ -18,6 +18,7 @@ export function folderSummary(CD: CDGlobal, rows: Row[]) {
   let total = 0;
   let newest = "";
   let newestTime = 0;
+
   for (const row of rows) {
     if (row.dir) folders++;
     else total += bytesOf(row.size);
@@ -27,6 +28,7 @@ export function folderSummary(CD: CDGlobal, rows: Row[]) {
       newest = row.date;
     }
   }
+
   const files = rows.length - folders;
   const parts = [folders && tn("list.nFolders", folders), files && tn("list.nFiles", files)].filter(
     Boolean,
@@ -39,6 +41,7 @@ export function folderSummary(CD: CDGlobal, rows: Row[]) {
         size: CD.formatSize(sizeText(total)),
       })
     : "";
+
   if (newest) {
     // that short sentence moves to a new line as one, rather than leaving its date there alone
     const updated = when(CD, "details.updated", newest).replace(/ /g, " ");

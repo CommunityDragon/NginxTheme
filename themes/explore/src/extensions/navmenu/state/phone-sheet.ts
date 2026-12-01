@@ -43,12 +43,14 @@ export function phoneSheet(deps: SheetDeps): PhoneSheet {
   const markup = sheetMarkup(deps.nav);
   const { sheet, search: searchButton } = markup;
   searchButton.addEventListener("click", () => handOffToSearch(deps));
+
   const markTheme = themeMarker(sheet);
   // the theme can change elsewhere too (the settings sheet, the system, another tab)
   new MutationObserver(markTheme).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["class"],
   });
+
   const refresh = () => {
     refreshSheet(markup);
     markTheme();
@@ -60,6 +62,7 @@ export function phoneSheet(deps: SheetDeps): PhoneSheet {
     pickTheme(e.target as Element);
     markTheme();
   };
+
   sheet.addEventListener("click", (e) => followLink(e, deps));
   sheet.addEventListener("keydown", (e) => keepTabInside(e, sheet, deps.menuButton));
   return { sheet, refresh };

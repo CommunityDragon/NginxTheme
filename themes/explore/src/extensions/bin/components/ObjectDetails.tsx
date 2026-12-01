@@ -40,11 +40,13 @@ export const ObjectDetails: FunctionComponent<ObjectDetailsProps> = ({
     ? t("fields", { type: type, n: fieldCount })
     : t("fieldsNoType", { n: fieldCount });
   const hashed = bin.all.filter(([key]) => isHash(key)).length;
+
   const copyButton = () => (
     <button type="button" class="iconbtn" data-copy={name} aria-label={t("copyPath")}>
       <Icon name="copy" class="sm" />
     </button>
   );
+
   return (
     <>
       <div class="details-bar">

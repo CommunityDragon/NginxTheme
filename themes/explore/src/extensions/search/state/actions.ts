@@ -28,6 +28,7 @@ const samePath = (target: URL) => decodeSafely(target.pathname) === decodeSafely
 export function rowActions(context: ActionContext) {
   const go = (row: Row, tab: boolean) => goTo(row, tab, context);
   const doCopy = (row: Row) => copyLink(row, context);
+
   const rowClick = (row: Row, e: MouseEvent) => {
     const isLeftToBrowser = e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0;
     if (isLeftToBrowser) {
@@ -40,11 +41,13 @@ export function rowActions(context: ActionContext) {
     e.preventDefault();
     go(row, false);
   };
+
   const rowAux = (row: Row) => {
     if (row.url) {
       remember(context.query, row.url);
     }
   };
+
   return { go, doCopy, rowClick, rowAux };
 }
 

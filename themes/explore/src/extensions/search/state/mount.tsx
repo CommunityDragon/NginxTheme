@@ -107,6 +107,7 @@ function close(now = false) {
   if (!mounted?.open) return;
   const current = mounted;
   current.open = false;
+
   // a keyboard user gets focus back where it was (or on the menu button, when that was the phone
   // menu's row); after a tap or a click nothing keeps focus: no ring, no keyboard
   const focusBack = current.fromKeyboard
@@ -115,6 +116,7 @@ function close(now = false) {
   const active = document.activeElement;
   if (focusBack && focusBack !== document.body) focusBack.focus({ preventScroll: true });
   else if (active instanceof HTMLElement && current.host.contains(active)) active.blur();
+
   const finish = () => {
     clearTimeout(exitTimer);
     if (mounted !== current || current.open) return;
@@ -123,6 +125,7 @@ function close(now = false) {
     lockPage(false);
     track(false);
   };
+
   if (now || matchMedia("(prefers-reduced-motion: reduce)").matches) finish();
   else {
     current.closing = true;
@@ -137,23 +140,17 @@ function close(now = false) {
 
 /** Mount (or re-open) the search palette. Idempotent: later calls update opts and open it, or
  *  (when it is open) put focus back in its field.
- *  `host`: null means #searchRoot (made when missing).
+ *  `givenHost`: null means #searchRoot (made when missing).
  *  `given`: core hands over its route as is (plus `from` and `fromKeyboard`), so `home`, the
  *  channel searched outside a patch, stands in for an empty `patch`. `t`, `lang` and `query` (the
  *  404 page's missing name) left out come from window.CD, which core does not pass. */
 export function mountSearch(
-  host: HTMLElement | null,
+  givenHost: HTMLElement | null,
   given: Partial<SearchOpts> & { home?: string },
 ): void {
   const CD = window.CD;
-  if (!host) {
-    host = document.getElementById("searchRoot");
-    if (!host) {
-      host = document.createElement("div");
-      host.id = "searchRoot";
-      document.body.append(host);
-    }
-  }
+  const host = givenHost ?? searchRoot();
+
   const opts: SearchOpts = {
     t: (key) => CD?.dictionary?.[key] || "",
     lang: CD?.lang,
@@ -162,6 +159,7 @@ export function mountSearch(
     patch: given.patch || given.home || "",
     prefix: given.prefix || "",
   };
+
   if (!mounted) {
     // leaving the page: gone at once, so a page restored from the back/forward cache is unlocked
     addEventListener("pagehide", () => close(true));
@@ -180,6 +178,7 @@ export function mountSearch(
       session.typing = true;
     }
   }
+
   if (!mounted || mounted.host !== host) {
     if (mounted) render(null, mounted.host);
     mounted = {
@@ -191,13 +190,27 @@ export function mountSearch(
       fromKeyboard: false,
     };
   }
+
   mounted.options = opts;
   if (mounted.open) {
     paint();
     focusInput();
     return;
   }
+
   mounted.opener = opts.from ?? document.activeElement;
   mounted.fromKeyboard = Boolean(opts.fromKeyboard);
   show();
+}
+
+/** #searchRoot, made at the end of the body when missing */
+function searchRoot() {
+  const existing = document.getElementById("searchRoot");
+  if (existing) {
+    return existing;
+  }
+  const root = document.createElement("div");
+  root.id = "searchRoot";
+  document.body.append(root);
+  return root;
 }

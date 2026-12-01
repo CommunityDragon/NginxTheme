@@ -73,11 +73,13 @@ export function useText(opts: SearchOpts) {
       ];
     }
   }, [lang]);
+
   const translate: Translate = (key, values) => {
     let text = opts.t(key);
     if (!text || text === key) text = ENGLISH[key] ?? key;
     return values ? text.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? "")) : text;
   };
+
   /** plural: key.one / key.few / … / key.other by the UI language's rules, {n} formatted in it */
   const tn: TranslatePlural = (key, count) => {
     const text =
@@ -86,5 +88,6 @@ export function useText(opts: SearchOpts) {
       ENGLISH[`${key}.${count === 1 ? "one" : "other"}`];
     return text.replace("{n}", numberFormat.format(count));
   };
+
   return { tr: translate, tn, percentFormat };
 }

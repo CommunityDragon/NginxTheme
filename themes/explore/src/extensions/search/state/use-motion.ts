@@ -36,6 +36,7 @@ export function useMotion({ rows, results, empty, selection, list }: MotionInput
   const followTo = useRef(-1);
   /** where each row sat (px below the list's top edge) just before new results replaced them */
   const oldTops = useRef<Map<string, number> | null>(null);
+
   if (results !== shownResults.current) {
     const previous = shownResults.current;
     shownResults.current = results;
@@ -51,6 +52,7 @@ export function useMotion({ rows, results, empty, selection, list }: MotionInput
     const isMoreOfSame = !empty && isSameSearch(results, previous);
     oldTops.current = box && isMoreOfSame ? rowTops(box) : null;
   }
+
   chosenUrl.current = chosen > 0 ? rows[chosen]?.url || "" : "";
   const fadeCountSeen = useRef(fadeCount);
   useLayoutEffect(() => {
@@ -67,6 +69,7 @@ export function useMotion({ rows, results, empty, selection, list }: MotionInput
       moveRows(box, { oldTops: tops, chosenUrl: chosenUrl.current, faded });
     }
   }, [results]);
+
   return chosen;
 }
 
@@ -124,6 +127,7 @@ function moveRows(box: HTMLElement, change: Change) {
       animation.cancel();
     }
   }
+
   const top = box.getBoundingClientRect().top;
   const placed: Placed = {
     box,
@@ -131,6 +135,7 @@ function moveRows(box: HTMLElement, change: Change) {
     offsetOf: (element) => element.getBoundingClientRect().top - top,
   };
   keepChosenPlace(placed, change);
+
   if (reducedMotion) {
     return;
   }

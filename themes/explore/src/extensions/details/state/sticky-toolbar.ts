@@ -11,6 +11,7 @@ export function stickToolbar() {
   const pathbar = doc.querySelector("#center > .pathbar");
   const filterInput = doc.getElementById("filt");
   if (!pathbar) return;
+
   let lastY = scrollTop();
   new IntersectionObserver(
     ([entry]) => {
@@ -20,6 +21,7 @@ export function stickToolbar() {
     },
     { rootMargin: "-60px 0px 0px" },
   ).observe(pathbar);
+
   onScroll(() => {
     const y = scrollTop();
     if (Math.abs(y - lastY) < 12) return;

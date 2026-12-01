@@ -10,10 +10,12 @@ export async function read(
 ): Promise<{ text: string; full: boolean }> {
   const response = await fetch(url, { headers: { Range: `bytes=0-${maxBytes - 1}` } });
   if (!response.ok || !response.body) throw new Error(String(response.status));
+
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let text = "";
   let bytesRead = 0;
+
   for (;;) {
     const { done, value } = await reader.read();
     if (done) {
@@ -47,6 +49,7 @@ export function counter() {
   let key = "";
   let atTopLevel = false;
   let count = 0;
+
   return {
     feed(chunk: string) {
       for (let i = 0; i < chunk.length; i++) {

@@ -186,12 +186,14 @@ function createCardWindow({
     if (!isGridView()) {
       return;
     }
+
     const cardsStyle = getComputedStyle(cards);
     columns = Math.max(1, cardsStyle.gridTemplateColumns.split(" ").length);
     const probe = pool[0] || card();
     if (rows[0]) {
       fill(probe, rows[0]);
     }
+
     // a new width re-breaks every name
     const probeLineWidth = nameLineWidth(probe);
     if (probeLineWidth !== lineWidth) {
@@ -200,6 +202,7 @@ function createCardWindow({
       reset();
     }
     chooseNameLines(rows, lineWidth);
+
     gap = parseFloat(cardsStyle.rowGap) || 0;
     rowHeight = (probe.offsetHeight || UNMEASURED_CARD_HEIGHT) + gap;
     top = grid.getBoundingClientRect().top + scrollTop();
