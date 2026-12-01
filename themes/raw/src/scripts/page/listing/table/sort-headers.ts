@@ -53,11 +53,16 @@ const updateHeaders = () => {
 
     // The arrow lives in the link's trailing <span>.
     let arrow = "";
-    if (isSorted) arrow = isAscending ? "↑" : "↓";
+    if (isSorted) {
+      arrow = isAscending ? "↑" : "↓";
+    }
     headerLink.lastChild!.textContent = arrow;
 
-    if (isSorted) headerCell.setAttribute("aria-sort", isAscending ? "ascending" : "descending");
-    else headerCell.removeAttribute("aria-sort");
+    if (isSorted) {
+      headerCell.setAttribute("aria-sort", isAscending ? "ascending" : "descending");
+    } else {
+      headerCell.removeAttribute("aria-sort");
+    }
   }
 };
 

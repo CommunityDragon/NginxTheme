@@ -13,7 +13,9 @@ import { Uint32List } from "./u32.ts";
  */
 export const hashBackwards = (source: Uint8Array, start: number, end: number) => {
   let hash = 0x811c9dc5; // FNV-1a offset basis
-  for (let i = end - 1; i >= start; i--) hash = Math.imul(hash ^ source[i], 0x01000193); // FNV prime
+  for (let i = end - 1; i >= start; i--) {
+    hash = Math.imul(hash ^ source[i], 0x01000193); // FNV prime
+  }
   return hash >>> 0;
 };
 
@@ -63,12 +65,20 @@ export class Interner {
     // hash and length match is compared byte by byte.
     for (let slotValue: number; (slotValue = slots[slot]); slot = (slot + 1) & mask) {
       const candidate = slotValue - 1;
-      if (hashes[candidate] !== hash) continue;
+      if (hashes[candidate] !== hash) {
+        continue;
+      }
       const candidateStart = offsets[candidate];
-      if (offsets[candidate + 1] - 1 - candidateStart !== end - start) continue;
+      if (offsets[candidate + 1] - 1 - candidateStart !== end - start) {
+        continue;
+      }
       let i = 0;
-      while (i < end - start && bytes[candidateStart + i] === source[start + i]) i++;
-      if (i === end - start) return candidate;
+      while (i < end - start && bytes[candidateStart + i] === source[start + i]) {
+        i++;
+      }
+      if (i === end - start) {
+        return candidate;
+      }
     }
 
     // Not found: the empty slot the probe stopped at takes the new string.
@@ -88,7 +98,9 @@ export class Interner {
     this.offsets.push(newLength);
 
     // Keep the table at most half full, so probe runs stay short.
-    if (this.count * 2 > slots.length) this.grow();
+    if (this.count * 2 > slots.length) {
+      this.grow();
+    }
     return newId;
   }
 
@@ -99,7 +111,9 @@ export class Interner {
     const hashes = this.hashes.array;
     for (let id = 0; id < this.count; id++) {
       let slot = hashes[id] & mask;
-      while (slots[slot]) slot = (slot + 1) & mask;
+      while (slots[slot]) {
+        slot = (slot + 1) & mask;
+      }
       slots[slot] = id + 1;
     }
     this.slots = slots;

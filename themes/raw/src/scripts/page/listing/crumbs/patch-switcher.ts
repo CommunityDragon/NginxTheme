@@ -24,7 +24,9 @@ export function initPatchSwitcher() {
     // Show a cached list right away, however old (up to 30 days); the hover or focus below
     // refreshes it once it is more than an hour old.
     const oldPatches = cachedPatches();
-    if (oldPatches) fillOptions(oldPatches);
+    if (oldPatches) {
+      fillOptions(oldPatches);
+    }
 
     patchSelect.parentNode!.addEventListener("pointerenter", refreshOptions, { once: true });
     patchSelect.addEventListener("focus", refreshOptions, { once: true });
@@ -38,7 +40,9 @@ export function initPatchSwitcher() {
         const response = await fetch(`/json/${patchSelect.value}/${remainingPath.join("/")}/`, {
           method: "HEAD",
         }).catch(() => ({}) as Partial<Response>);
-        if (response.ok) break;
+        if (response.ok) {
+          break;
+        }
         remainingPath.pop();
       }
       // keep the query string, which carries the sort

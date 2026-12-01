@@ -85,7 +85,9 @@ export function drawResults(answer: ShownAnswer) {
   const thisDraw = drawId;
   const resultList = newResultList(`result-list result-list--paths-${currentPathView()}`);
   watchNewList(answer);
-  if (!answer.pathCount) return;
+  if (!answer.pathCount) {
+    return;
+  }
 
   new ResultDraw(answer, resultList, thisDraw).drawSlice();
   dressFirstScreen(resultList, answer);
@@ -151,17 +153,22 @@ class ResultDraw {
   /** Draws blocks for one time slice, then schedules the next slice until every row is in. */
   drawSlice() {
     // A newer draw has started, or the drawing was stopped: stop.
-    if (this.id !== drawId) return;
+    if (this.id !== drawId) {
+      return;
+    }
 
     const sliceStart = performance.now();
-    do this.drawBlock();
-    while (this.position < this.textLength && performance.now() - sliceStart < DRAW_SLICE_MS);
+    do {
+      this.drawBlock();
+    } while (this.position < this.textLength && performance.now() - sliceStart < DRAW_SLICE_MS);
 
     // Show how far the drawing is on the bar along the search field. The bar only appears when
     // drawing takes more than one slice.
     const isDone = this.position >= this.textLength;
     showDrawProgress(isDone ? 1 : this.rowsDrawn / this.answer.pathCount);
-    if (!isDone) runInNewTask(() => this.drawSlice());
+    if (!isDone) {
+      runInNewTask(() => this.drawSlice());
+    }
   }
 
   /** Draws the next ROWS_PER_BLOCK lines as one block, into the current block set. */
@@ -229,7 +236,9 @@ class ResultDraw {
 
       // A "/" after the folder means this line is in a subfolder.
       const slash = resultText.indexOf("/", from + folder.length);
-      if (slash >= 0 && slash < lineEnd) break;
+      if (slash >= 0 && slash < lineEnd) {
+        break;
+      }
 
       count++;
       from = lineEnd + 1;
@@ -246,9 +255,12 @@ class ResultDraw {
     const name = escapeIfNeeded(path.slice(nameStart));
     const url = this.folderHref + pathToHref(path.slice(nameStart));
     const rowStart = `<a class="result-list__row" href="${url}">`;
-    if (currentPathView() === "grouped") return `${rowStart}<span>${name}</span></a>`;
-    if (currentPathView() === "full")
+    if (currentPathView() === "grouped") {
+      return `${rowStart}<span>${name}</span></a>`;
+    }
+    if (currentPathView() === "full") {
       return `${rowStart}<span class="result-list__path">${this.folderHtml}<span>${name}</span></span></a>`;
+    }
     return (
       `${rowStart}<span>${name}</span>` +
       `<span class="result-list__folder">\u200e${this.folderHtml}\u200e</span></a>`
@@ -257,7 +269,9 @@ class ResultDraw {
 
   /** Adds a block of rows, `html`, `heightPx` tall, to the block set being filled. */
   addBlock(html: string, heightPx: number) {
-    if (!this.blockSet || this.blocksInSet === BLOCKS_PER_SET) this.startBlockSet();
+    if (!this.blockSet || this.blocksInSet === BLOCKS_PER_SET) {
+      this.startBlockSet();
+    }
     const blockSet = this.blockSet!;
 
     // The block, and the block set, reserve their height while they are skipped.
@@ -287,7 +301,9 @@ class ResultDraw {
     this.blockSet.className = "result-list__block-set";
     this.blocksInSet = 0;
     this.setHeightPx = 0;
-    if (!this.resultList.firstChild) this.attachBlockSet();
+    if (!this.resultList.firstChild) {
+      this.attachBlockSet();
+    }
   }
 
   /**
@@ -314,7 +330,9 @@ function dressFirstScreen(resultList: HTMLElement, answer: ShownAnswer) {
   const firstBlock = resultList.querySelector(".result-list__block");
   let rowsToDress = Math.min(ROWS_PER_BLOCK, Math.ceil((innerHeight || 900) / 34) + 4);
   for (const row of firstBlock ? (firstBlock.children as HTMLCollectionOf<ResultPart>) : []) {
-    if (rowsToDress <= 0) break;
+    if (rowsToDress <= 0) {
+      break;
+    }
     rowsToDress -= 1;
     dressRow(row, answer);
   }

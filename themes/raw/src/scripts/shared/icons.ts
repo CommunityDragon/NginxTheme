@@ -23,7 +23,9 @@ const CODE_FILE =
  *   full-size URL is kept in data-full-src for the grid to swap in
  */
 export function iconHtml(name: string, url: string, showFullSize?: boolean) {
-  if (name.endsWith("/")) return '<i class="file-icon file-icon--folder"></i>';
+  if (name.endsWith("/")) {
+    return '<i class="file-icon file-icon--folder"></i>';
+  }
 
   if (THUMBNAIL_FILE.test(name)) {
     const fullSizeAttribute = showFullSize ? ` data-full-src="${escapeHtml(url)}"` : "";
@@ -35,9 +37,13 @@ export function iconHtml(name: string, url: string, showFullSize?: boolean) {
 
   // Any other file: a mask icon whose class picks the glyph.
   let glyphClass = "file-icon--file";
-  if (IMAGE_FILE.test(name)) glyphClass = "file-icon--image";
-  else if (AUDIO_FILE.test(name)) glyphClass = "file-icon--audio";
-  else if (CODE_FILE.test(name)) glyphClass = "file-icon--code";
+  if (IMAGE_FILE.test(name)) {
+    glyphClass = "file-icon--image";
+  } else if (AUDIO_FILE.test(name)) {
+    glyphClass = "file-icon--audio";
+  } else if (CODE_FILE.test(name)) {
+    glyphClass = "file-icon--code";
+  }
   return `<i class="file-icon ${glyphClass}"></i>`;
 }
 
@@ -50,7 +56,9 @@ export function iconHtml(name: string, url: string, showFullSize?: boolean) {
  */
 export function nameHtml(name: string, highlights: [number, number][] = []) {
   const isFolder = name.endsWith("/");
-  if (isFolder) name = name.slice(0, -1);
+  if (isFolder) {
+    name = name.slice(0, -1);
+  }
 
   /** name[from, to) as escaped HTML, with the highlighted parts in <mark>. */
   const markedText = (from: number, to: number) => {
@@ -71,7 +79,9 @@ export function nameHtml(name: string, highlights: [number, number][] = []) {
 
   // No extension: a folder, a name without a dot, or a dotfile such as ".gitignore".
   const dotIndex = isFolder ? -1 : name.lastIndexOf(".");
-  if (dotIndex <= 0) return `<span>${markedText(0, name.length)}</span>`;
+  if (dotIndex <= 0) {
+    return `<span>${markedText(0, name.length)}</span>`;
+  }
 
   // A narrow grid tile truncates the base name in the middle ("profileic…1000.png"). The last four
   // characters before the extension (.file-name__tail) and the extension itself (.file-name__extension) always stay

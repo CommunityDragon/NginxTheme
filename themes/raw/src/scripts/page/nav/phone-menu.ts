@@ -59,14 +59,21 @@ export function toggleMenuSheet(
   instant?: boolean,
 ) {
   const isMenuReady = menuButton !== undefined;
-  if (!isMenuReady || open === rootElement.classList.contains("is-phone-menu-open")) return;
-  if (open && !sheet) buildSheet();
+  if (!isMenuReady || open === rootElement.classList.contains("is-phone-menu-open")) {
+    return;
+  }
+  if (open && !sheet) {
+    buildSheet();
+  }
 
   clearTimeout(hideTimer);
   menuButton.setAttribute("aria-expanded", String(open));
   menuButton.setAttribute("aria-label", open ? "Close menu" : "Menu");
-  if (open) showSheet(fromKeyboard);
-  else hideSheet(fromKeyboard, instant);
+  if (open) {
+    showSheet(fromKeyboard);
+  } else {
+    hideSheet(fromKeyboard, instant);
+  }
   updateNavLooks();
 }
 
@@ -102,7 +109,9 @@ function buildSheet() {
   const sheetAnchor = navBar.closest("#nav-edge-sticky") || navBar;
   sheetAnchor.after(sheet);
   // The clones would duplicate the desktop menus' ids.
-  for (const element of sheet.querySelectorAll("[id]")) element.removeAttribute("id");
+  for (const element of sheet.querySelectorAll("[id]")) {
+    element.removeAttribute("id");
+  }
 
   wireSheet();
 }
@@ -120,12 +129,13 @@ function makePageActions() {
   const pageActions = document.createElement("div");
   const copyUrlButton = document.querySelector("#listing-copy-url svg");
   const jsonLink = document.querySelector("#listing-json-link svg");
-  if (copyUrlButton && jsonLink)
+  if (copyUrlButton && jsonLink) {
     pageActions.innerHTML =
       '<button type="button" class="phone-menu__copy-url">' +
       `${copyUrlButton.outerHTML}<span>Copy URL</span>` +
       "</button>" +
       `<a href="/json${location.pathname}">${jsonLink.outerHTML}<span>Open as JSON</span></a>`;
+  }
   return pageActions;
 }
 
@@ -162,8 +172,11 @@ function makeSearchRow() {
 /** Closes the sheet and focuses the search inside this same tap, so iOS raises the keyboard. */
 function openSearch() {
   toggleMenuSheet(false, false, true);
-  if (typeof window.openRawSearch === "function") window.openRawSearch();
-  else $("#hero-search-input").focus({ preventScroll: true });
+  if (typeof window.openRawSearch === "function") {
+    window.openRawSearch();
+  } else {
+    $("#hero-search-input").focus({ preventScroll: true });
+  }
 }
 
 /** A titled section of the sheet: `title` over a div of class `className` holding `items`. */
@@ -181,7 +194,9 @@ function wireSheet() {
   sheet.querySelector<HTMLElement>(".phone-menu__theme")!.onclick = onThemeClick;
 
   const copyButton = sheet.querySelector<HTMLElement>(".phone-menu__copy-url");
-  if (copyButton) copyButton.onclick = () => copyUrl(copyButton);
+  if (copyButton) {
+    copyButton.onclick = () => copyUrl(copyButton);
+  }
 
   sheet.addEventListener("click", closeOnLinkClick);
   sheet.addEventListener("keydown", keepTabInSheet);
@@ -220,12 +235,16 @@ function copyUrl(copyButton: HTMLElement) {
 
 /** Following a link closes the sheet. */
 function closeOnLinkClick(event: MouseEvent) {
-  if ((event.target as Element).closest("a[href]")) toggleMenuSheet(false);
+  if ((event.target as Element).closest("a[href]")) {
+    toggleMenuSheet(false);
+  }
 }
 
 /** Tab keeps the focus inside the sheet and its button, wrapping around at either end. */
 function keepTabInSheet(event: KeyboardEvent) {
-  if (event.key !== "Tab") return;
+  if (event.key !== "Tab") {
+    return;
+  }
 
   const focusables = [menuButton, ...sheet.querySelectorAll<HTMLElement>("a[href],button")];
   const focusedIndex = focusables.indexOf(document.activeElement as HTMLElement);
@@ -251,7 +270,9 @@ function showSheet(fromKeyboard?: boolean) {
   sheet.scrollTop = 0;
   void sheet.offsetWidth; // force a layout, so the fade-in starts from the hidden state
   rootElement.classList.add("is-phone-menu-open");
-  if (fromKeyboard) sheet.querySelector<HTMLElement>("a[href],button")?.focus();
+  if (fromKeyboard) {
+    sheet.querySelector<HTMLElement>("a[href],button")?.focus();
+  }
 }
 
 /** Marks the current theme, and labels the search row from the search's placeholder. */
@@ -288,7 +309,9 @@ function hideSheet(fromKeyboard?: boolean, instant?: boolean) {
   }
 
   rootElement.classList.remove("is-phone-menu-open");
-  if (fromKeyboard) menuButton.focus();
+  if (fromKeyboard) {
+    menuButton.focus();
+  }
 }
 
 /** Only the phone's icon-only button needs a name of its own; on desktop it reads "Projects". */
@@ -303,12 +326,15 @@ function updateButtonName() {
 
 /** Escape closes the sheet, and puts the focus back on the menu button. */
 function closeOnEscape(event: KeyboardEvent) {
-  if (event.key === "Escape" && rootElement.classList.contains("is-phone-menu-open"))
+  if (event.key === "Escape" && rootElement.classList.contains("is-phone-menu-open")) {
     toggleMenuSheet(false, true);
+  }
 }
 
 /** Leaving the phone layout closes the sheet; the button's name follows the layout. */
 function onLayoutChange() {
-  if (!phoneLayout.matches) toggleMenuSheet(false);
+  if (!phoneLayout.matches) {
+    toggleMenuSheet(false);
+  }
   updateButtonName();
 }

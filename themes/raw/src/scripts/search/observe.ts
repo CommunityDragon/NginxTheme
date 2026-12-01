@@ -79,9 +79,13 @@ export function watchBlock(block: Element) {
 
 /** Stops watching the result list: the observers, and the rows waiting to be dressed. */
 export function stopWatching() {
-  for (const timer of dwellTimers.values()) clearTimeout(timer);
+  for (const timer of dwellTimers.values()) {
+    clearTimeout(timer);
+  }
   dwellTimers.clear();
-  for (const observer of [blockSetObserver, blockObserver, rowObserver]) observer?.disconnect();
+  for (const observer of [blockSetObserver, blockObserver, rowObserver]) {
+    observer?.disconnect();
+  }
 }
 
 /**
@@ -133,11 +137,15 @@ function watchChildrenWhileOnScreen(
   return (entries: IntersectionObserverEntry[]) => {
     for (const { target: container, isIntersecting: isOnScreen } of entries as ResultPartEntry[]) {
       // Nothing changed for this container.
-      if (!isOnScreen === !container.isOnScreen) continue;
+      if (!isOnScreen === !container.isOnScreen) {
+        continue;
+      }
 
       container.isOnScreen = isOnScreen;
       for (const child of container.children as HTMLCollectionOf<ResultPart>) {
-        if (child.isDressed) continue;
+        if (child.isDressed) {
+          continue;
+        }
         if (isOnScreen) {
           childObserver.observe(child);
         } else {
@@ -154,7 +162,9 @@ function watchChildrenWhileOnScreen(
  * and cancels their dwell timers.
  */
 function stopWatchingBlockRows(block: ResultPart) {
-  if (!block.isOnScreen) return;
+  if (!block.isOnScreen) {
+    return;
+  }
   block.isOnScreen = false;
   for (const row of block.children) {
     rowObserver.unobserve(row);
@@ -170,10 +180,14 @@ function stopWatchingBlockRows(block: ResultPart) {
  * once
  */
 export function dressRow(row: ResultPart, answer: ShownAnswer, fadeIn?: boolean) {
-  if (row.isDressed) return;
+  if (row.isDressed) {
+    return;
+  }
   row.isDressed = true;
   row.classList.add("is-dressed");
-  if (fadeIn) row.classList.add("is-fading-in");
+  if (fadeIn) {
+    row.classList.add("is-fading-in");
+  }
 
   // The row's href is "/<patch>/<path>". Cut off "/<patch>/" to get the path inside the patch.
   const path = decodeURIComponent(row.getAttribute("href")!.slice(answer.patch.length + 2));
@@ -191,8 +205,9 @@ export function dressRow(row: ResultPart, answer: ShownAnswer, fadeIn?: boolean)
   // A folder heading (the "Grouped by folder" view): highlight the whole folder path, add the
   // folder icon, and stop.
   if (row.classList.contains("result-list__group-heading")) {
-    if (path)
+    if (path) {
       (row.firstChild as Element).innerHTML = highlightHtml(path, rangesWithin(0, path.length));
+    }
     return row.insertAdjacentHTML("afterbegin", '<i class="file-icon file-icon--folder"></i>');
   }
 
@@ -205,11 +220,13 @@ export function dressRow(row: ResultPart, answer: ShownAnswer, fadeIn?: boolean)
   // left-to-right marks (U+200E), so the right-to-left trick CSS uses to cut off its start
   // doesn't move the slashes.
   const pathView = currentPathView();
-  if (pathView === "full")
+  if (pathView === "full") {
     row.innerHTML = `${iconMarkup}<span class="result-list__path">${folderMarkup}<wbr>${nameMarkup}</span>`;
-  else if (pathView === "grouped") row.innerHTML = iconMarkup + nameMarkup;
-  else
+  } else if (pathView === "grouped") {
+    row.innerHTML = iconMarkup + nameMarkup;
+  } else {
     row.innerHTML = `${iconMarkup}${nameMarkup}<span class="result-list__folder">\u200e${folderMarkup}\u200e</span>`;
+  }
 }
 
 /**
@@ -228,15 +245,20 @@ export function adjacentRow(row: Element, downward: boolean): HTMLElement | null
     let ancestor = current;
     while (!sibling) {
       ancestor = ancestor.parentNode as Element;
-      if (ancestor.classList.contains("result-list")) return null;
+      if (ancestor.classList.contains("result-list")) {
+        return null;
+      }
       sibling = ancestor[siblingKey];
     }
 
     // Climb down into blocks and block sets until a row or folder heading is reached.
-    while (!sibling.matches(".result-list__row,.result-list__group-heading"))
+    while (!sibling.matches(".result-list__row,.result-list__group-heading")) {
       sibling = sibling[childKey]!;
+    }
 
-    if (sibling.classList.contains("result-list__row")) return sibling as HTMLElement;
+    if (sibling.classList.contains("result-list__row")) {
+      return sibling as HTMLElement;
+    }
 
     // A folder heading isn't a row: keep going past it.
     current = sibling;
@@ -257,10 +279,16 @@ function matchRanges(path: string, query: string, isRegex: boolean) {
         count++
       ) {
         // A match of the whole path is nothing worth pointing at.
-        if (match[0].length === path.length) break;
-        if (match[0]) ranges.push([match.index, match.index + match[0].length]);
+        if (match[0].length === path.length) {
+          break;
+        }
+        if (match[0]) {
+          ranges.push([match.index, match.index + match[0].length]);
+        }
         // An empty match doesn't move lastIndex, so move it by hand to avoid looping forever.
-        else pattern.lastIndex++;
+        else {
+          pattern.lastIndex++;
+        }
       }
     } catch {}
     return ranges;
@@ -269,14 +297,17 @@ function matchRanges(path: string, query: string, isRegex: boolean) {
   // A plain query: each word (split on spaces and "*") is matched case-insensitively, everywhere
   // it occurs.
   const lowerPath = path.toLowerCase();
-  for (const term of query.toLowerCase().split(/[\s*]+/))
-    if (term)
+  for (const term of query.toLowerCase().split(/[\s*]+/)) {
+    if (term) {
       for (
         let index = lowerPath.indexOf(term);
         index >= 0;
         index = lowerPath.indexOf(term, index + term.length)
-      )
+      ) {
         ranges.push([index, index + term.length]);
+      }
+    }
+  }
   return ranges.sort((left, right) => left[0] - right[0]);
 }
 
@@ -290,7 +321,9 @@ function highlightHtml(text: string, ranges: [number, number][]) {
   let html = "";
   let position = 0;
   for (const [start, end] of ranges) {
-    if (start < position) continue;
+    if (start < position) {
+      continue;
+    }
     const textBefore = escapeHtml(text.slice(position, start));
     const markedPart = escapeHtml(text.slice(start, end));
     html += `${textBefore}<mark>${markedPart}</mark>`;

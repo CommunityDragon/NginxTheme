@@ -12,20 +12,29 @@ try {
 } catch {}
 
 // The search shortcut as this keyboard writes it (parts/nav-search.css: kbd.shortcut-hint).
-if (/Mac|iP/.test(navigator.platform)) root.classList.add("is-mac");
-if (savedTheme ? savedTheme === "d" : !matchMedia("(prefers-color-scheme:light)").matches)
+if (/Mac|iP/.test(navigator.platform)) {
+  root.classList.add("is-mac");
+}
+if (savedTheme ? savedTheme === "d" : !matchMedia("(prefers-color-scheme:light)").matches) {
   root.classList.add("is-dark-theme");
-if (location.pathname === "/") root.classList.add("is-home-page");
+}
+if (location.pathname === "/") {
+  root.classList.add("is-home-page");
+}
 
 // The hero fades in once per tab: on later trips back home it is just there, no flash of black.
 try {
-  if (sessionStorage.hi) root.classList.add("is-hero-seen");
-  else sessionStorage.hi = 1;
+  if (sessionStorage.hi) {
+    root.classList.add("is-hero-seen");
+  } else {
+    sessionStorage.hi = 1;
+  }
 } catch {}
 
 // iOS Safari ignores user-scalable=no; turning down its own pinch gesture is what stops the zoom.
-for (const eventName of ["gesturestart", "gesturechange", "gestureend"])
+for (const eventName of ["gesturestart", "gesturechange", "gestureend"]) {
   document.addEventListener(eventName, (event) => event.preventDefault(), { passive: false });
+}
 
 // iPhone Safari 26+, in the browser (not as a home-screen app): parts/nav.css
 // (html.is-iphone-safari) keeps the window's scroll native and lays the nav out so its blur reaches

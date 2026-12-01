@@ -48,7 +48,9 @@ function startWorker() {
   newWorker.onmessage = ({ data: message }: MessageEvent<FromWorker>) => {
     // An answer: show it only if it answers the newest query.
     if (message.type === "result") {
-      if (message.id !== queryId) return;
+      if (message.id !== queryId) {
+        return;
+      }
       setAnswerPending(false);
       showAnswer(message);
       return;
@@ -85,14 +87,18 @@ export function scheduleSearch(delayMs = isRegexOn() ? 300 : 120) {
     { ...history.state, q: queryText(), p: currentPatch(), s: currentScope(), rx: isRegexOn() },
     "",
   );
-  if (!queryText()) return void clearSearch(false);
+  if (!queryText()) {
+    return void clearSearch(false);
+  }
   preloadPatch();
 
   /** Identifies the request: the search, plus how many results it asks for. */
   const requestKey = () => JSON.stringify([searchKey(), limitForThisSearch()]);
 
   // The same request again (Enter after typing, or an added trailing space): keep what is shown.
-  if (requestKey() === lastRequestKey) return;
+  if (requestKey() === lastRequestKey) {
+    return;
+  }
 
   debounceTimer = setTimeout(() => {
     queryId++;

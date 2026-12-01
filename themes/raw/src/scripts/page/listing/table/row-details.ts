@@ -27,7 +27,9 @@ let listedRows: Row[];
  * loaded stays until the full image replaces it. Does nothing for an image without data-full-src.
  */
 export const loadFullImage = (image: HTMLImageElement) => {
-  if (!image.dataset.fullSrc) return;
+  if (!image.dataset.fullSrc) {
+    return;
+  }
   image.src = image.dataset.fullSrc;
   image.classList.add("is-full-size");
   image.removeAttribute("data-full-src");
@@ -41,7 +43,9 @@ const enhanceRows = (from: number, to: number) => {
   for (let i = from; i < to; i++) {
     const row = listedRows[i];
     // A row that already has its role was enhanced early, to be measured (see measureTileHeight).
-    if (row.hasAttribute("role")) continue;
+    if (row.hasAttribute("role")) {
+      continue;
+    }
 
     const [nameCell, sizeCell, modifiedCell] = row.cells;
     row.setAttribute("role", "row");
@@ -58,19 +62,24 @@ const enhanceRows = (from: number, to: number) => {
       iconHtml(name, pagePath + link.getAttribute("href"), showFullSize) + nameHtml(name);
     // Names with an extension come as a ".file-name" label, which is cut to fit its cell
     // (name-fit.ts).
-    if ((link.lastChild as Element).className === "file-name") fitNameToCell(nameCell);
+    if ((link.lastChild as Element).className === "file-name") {
+      fitNameToCell(nameCell);
+    }
 
     // A thumbnail's tile shows its empty square until the image is in
     // (parts/listing-grid.css: a.thumbnail-link::before).
     if (THUMBNAIL_FILE.test(name)) {
       link.className = "thumbnail-link";
-      if (isGridShowing()) loadFullImage(link.firstChild as HTMLImageElement);
+      if (isGridShowing()) {
+        loadFullImage(link.firstChild as HTMLImageElement);
+      }
     }
 
     // The size: nginx's text moves to the title (the sort reads it from there), and the cell
     // shows it as formatSize writes it. A folder has "-", which shows as nothing.
-    if (size === "-") sizeCell.textContent = "";
-    else {
+    if (size === "-") {
+      sizeCell.textContent = "";
+    } else {
       sizeCell.title = size;
       sizeCell.textContent = formatSize(parseSize(size));
     }
@@ -78,8 +87,9 @@ const enhanceRows = (from: number, to: number) => {
     // The time: the full time goes to the title (with " UTC", which the sort strips again), and
     // the cell shows it relative to now.
     const modifiedText = modifiedCell.textContent;
-    if (modifiedText === "-") modifiedCell.textContent = "";
-    else {
+    if (modifiedText === "-") {
+      modifiedCell.textContent = "";
+    } else {
       modifiedCell.title = `${modifiedText} UTC`;
       modifiedCell.textContent = nginxTimeAgo(modifiedText);
     }
@@ -92,7 +102,9 @@ const enhanceRows = (from: number, to: number) => {
  */
 export function enhanceRowNow(row: Row) {
   const index = listedRows.indexOf(row);
-  if (index >= 0) enhanceRows(index, index + 1);
+  if (index >= 0) {
+    enhanceRows(index, index + 1);
+  }
 }
 
 // The first screenful (a grid shows more per screen than a list) is enhanced before the first
@@ -102,7 +114,9 @@ const FIRST_BATCH_SIZE = 60;
 
 /** Enhances one chunk starting at `start`, then schedules the next one. */
 const enhanceRemaining = (start: number) => {
-  if (start >= listedRows.length) return;
+  if (start >= listedRows.length) {
+    return;
+  }
   enhanceRows(start, Math.min(listedRows.length, start + CHUNK_SIZE));
   setTimeout(enhanceRemaining, 0, start + CHUNK_SIZE);
 };
@@ -126,14 +140,19 @@ export function initEnhance() {
   // Table roles for the parts of the table: the table, its header and body, the header cells, and
   // the parent link's row.
   const table = listingTable();
-  for (const element of [table, table.tHead!, table.tBodies[0]])
+  for (const element of [table, table.tHead!, table.tBodies[0]]) {
     element.setAttribute("role", element === table ? "table" : "rowgroup");
-  for (const cell of table.tHead!.rows[0].cells) cell.setAttribute("role", "columnheader");
+  }
+  for (const cell of table.tHead!.rows[0].cells) {
+    cell.setAttribute("role", "columnheader");
+  }
   table.tHead!.rows[0].setAttribute("role", "row");
   const parent = parentRow();
-  if (parent)
-    for (const element of [parent, ...parent.cells])
+  if (parent) {
+    for (const element of [parent, ...parent.cells]) {
       element.setAttribute("role", element === parent ? "row" : "cell");
+    }
+  }
 
   // load and error do not bubble, so listen while they travel down (the capture phase).
   table.addEventListener("load", markImageLoaded, true);

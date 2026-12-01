@@ -29,11 +29,14 @@ const sortBy = (column: SortColumn, order: SortOrder) => {
   // Links to folders (and the parent link) carry the sort on, so it follows as you go deeper.
   const sortQuery = `?C=${column}&O=${order}`;
   const parent = parentRow();
-  if (parent) parent.cells[0].firstChild.setAttribute("href", `../${sortQuery}`);
+  if (parent) {
+    parent.cells[0].firstChild.setAttribute("href", `../${sortQuery}`);
+  }
   for (const row of folderRows()) {
     const link = row.cells[0].firstChild;
-    if (isSortedAsFolder(row))
+    if (isSortedAsFolder(row)) {
       link.setAttribute("href", link.getAttribute("href")!.replace(/\?.*$/, "") + sortQuery);
+    }
   }
 };
 
@@ -52,8 +55,9 @@ export function initSort() {
       event.ctrlKey ||
       event.shiftKey ||
       event.altKey
-    )
+    ) {
       return;
+    }
     event.preventDefault();
     const column = (link.parentNode as HTMLElement).dataset.column as SortColumn;
     // clicking the sorted column reverses it, any other starts ascending

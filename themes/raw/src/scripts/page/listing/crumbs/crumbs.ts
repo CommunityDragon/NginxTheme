@@ -63,15 +63,18 @@ export function initCrumbs() {
   foldMenu = $("#crumbs-fold-menu") as HTMLElement | null;
   currentFolder = heading.querySelector(".crumbs__segment--current");
 
-  if (foldMenu) wireFoldMenu(foldMenu);
+  if (foldMenu) {
+    wireFoldMenu(foldMenu);
+  }
   refit();
   return { heading, refit };
 }
 
 /** The crumbs: on the root just "All patches"; elsewhere one crumb per folder. */
 function crumbsHtml() {
-  if (!pathSegments.length)
+  if (!pathSegments.length) {
     return '<span class="crumbs__segment crumbs__segment--current">All patches</span>';
+  }
 
   let html = "";
   pathSegments.forEach((segment, index) => {
@@ -89,12 +92,19 @@ function segmentHtml(segment: string, index: number) {
   const isPatchCrumb = index === 0 && isPatchName(segment);
 
   let html = "";
-  if (isPatchCrumb) html += patchCrumbHtml(segment, href);
-  else if (index === 0) html += '<a class="crumbs__segment" href="/">RAW</a>';
-  if (index === 0 && pathSegments.length > 1) html += FOLD_MENU_HTML;
+  if (isPatchCrumb) {
+    html += patchCrumbHtml(segment, href);
+  } else if (index === 0) {
+    html += '<a class="crumbs__segment" href="/">RAW</a>';
+  }
+  if (index === 0 && pathSegments.length > 1) {
+    html += FOLD_MENU_HTML;
+  }
 
   // The patch crumb already covers the first folder.
-  if (isPatchCrumb) return html;
+  if (isPatchCrumb) {
+    return html;
+  }
   return html + folderCrumbHtml(segment, href, index === pathSegments.length - 1);
 }
 
@@ -104,8 +114,11 @@ function segmentHtml(segment: string, index: number) {
  */
 function patchCrumbHtml(patch: string, href: string) {
   let dot = "";
-  if (patch === "latest") dot = '<span class="channel-dot"></span>';
-  else if (patch === "pbe") dot = '<span class="channel-dot is-pbe"></span>';
+  if (patch === "latest") {
+    dot = '<span class="channel-dot"></span>';
+  } else if (patch === "pbe") {
+    dot = '<span class="channel-dot is-pbe"></span>';
+  }
 
   const versionPill = versionPillHtml(patch);
   const patchName = escapeHtml(patch);
@@ -137,7 +150,9 @@ function versionPillHtml(patch: string) {
   }
   // A placeholder as wide as a version, kept invisible (parts/listing-crumbs.css:
   // .is-version-pending).
-  if (isAlias) return '<i id="version-menu-version" class="is-version-pending">00.00</i>';
+  if (isAlias) {
+    return '<i id="version-menu-version" class="is-version-pending">00.00</i>';
+  }
   return '<i id="version-menu-version"></i>';
 }
 
@@ -174,7 +189,9 @@ function wireFoldMenu(menu: HTMLElement) {
   // Fit again whenever the heading changes size, and once the fonts have loaded (they change
   // the text's width even if the heading's size does not).
   new ResizeObserver(() => refit()).observe(heading);
-  if (document.fonts?.status === "loading") document.fonts.ready.then(() => refit(true));
+  if (document.fonts?.status === "loading") {
+    document.fonts.ready.then(() => refit(true));
+  }
 }
 
 /** The "…" button opens the menu under it, kept inside the column, or closes it. */
@@ -193,7 +210,9 @@ function toggleFoldMenu() {
 
 /** A press outside the "…" menu closes it. */
 function closeOnPressOutside(event: PointerEvent) {
-  if (!foldMenu!.contains(event.target as Node)) closeMenu();
+  if (!foldMenu!.contains(event.target as Node)) {
+    closeMenu();
+  }
 }
 
 /** Escape closes the "…" menu, and puts the focus back on its button. */
@@ -230,9 +249,13 @@ function fitOnFrame() {
  * nothing on a path with a single folder (there is no menu then).
  */
 function fitCrumbs(force?: boolean) {
-  if (!foldMenu) return;
+  if (!foldMenu) {
+    return;
+  }
   // The same width with the same text fits the same: nothing to undo and redo.
-  if (heading.clientWidth === fittedWidth && force !== true) return;
+  if (heading.clientWidth === fittedWidth && force !== true) {
+    return;
+  }
   fittedWidth = heading.clientWidth;
 
   const folders = heading.querySelectorAll<HTMLElement>(".crumbs__foldable");
@@ -247,7 +270,9 @@ function fitCrumbs(force?: boolean) {
  */
 function foldUntilItFits(menu: HTMLElement, folders: NodeListOf<HTMLElement>) {
   // Start from everything showing, and the menu hidden.
-  for (const folder of folders) folder.hidden = false;
+  for (const folder of folders) {
+    folder.hidden = false;
+  }
   menu.hidden = true;
   // while measuring, the current folder must not shrink (parts/listing-crumbs.css:
   // h1.is-measuring .crumbs__current-group)
@@ -299,7 +324,9 @@ function fillFoldMenu(folders: NodeListOf<HTMLElement>, hiddenCount: number) {
 
 /** Closes the "…" menu. */
 function closeMenu() {
-  if (!foldMenu) return;
+  if (!foldMenu) {
+    return;
+  }
   foldMenu.classList.remove("is-open");
   foldButton.setAttribute("aria-expanded", "false");
 }

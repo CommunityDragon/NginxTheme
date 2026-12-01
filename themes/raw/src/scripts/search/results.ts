@@ -28,7 +28,9 @@ let refocusOnAnswer = false;
 
 /** Draws the answer shown now again, if there is one: the path view changed. */
 export function redrawShownAnswer() {
-  if (shownAnswer) drawResults(shownAnswer);
+  if (shownAnswer) {
+    drawResults(shownAnswer);
+  }
 }
 
 /** Shows the worker's answer, and keeps it in shownAnswer along with the query it answers. */

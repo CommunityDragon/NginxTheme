@@ -73,8 +73,9 @@ export function initRead() {
 
   // The parent link keeps the sort too ("../?C=S&O=D"), and nginx always lists it first. Take it
   // out of the rows and mark it with the class "parent-row".
-  if (/^\.\.\/(\?|$)/.test(rows[0]?.cells[0].firstChild.getAttribute("href") || ""))
+  if (/^\.\.\/(\?|$)/.test(rows[0]?.cells[0].firstChild.getAttribute("href") || "")) {
     rows.shift()!.className = "parent-row";
+  }
 
   // One cheap pass over the rows: the names for the filter and the totals for the summary.
   names = [];
@@ -85,10 +86,13 @@ export function initRead() {
     const name = row.cells[0].firstChild.textContent;
     names.push(name.toLowerCase());
     // nginx lists a folder's name with a trailing slash
-    if (name.endsWith("/")) folderCount++;
-    else {
+    if (name.endsWith("/")) {
+      folderCount++;
+    } else {
       totalBytes += parseSize(row.cells[1].textContent);
-      if (THUMBNAIL_FILE.test(name)) imagesInFolder++;
+      if (THUMBNAIL_FILE.test(name)) {
+        imagesInFolder++;
+      }
     }
   }
   filesInFolder = rows.length - folderCount;
@@ -112,7 +116,9 @@ export function initRead() {
 export function keepOnlyRows(keptRows: Row[]) {
   rows = keptRows;
   names.length = 0;
-  for (const row of rows) names.push(row.cells[0].firstChild.textContent.toLowerCase());
+  for (const row of rows) {
+    names.push(row.cells[0].firstChild.textContent.toLowerCase());
+  }
 }
 
 /**

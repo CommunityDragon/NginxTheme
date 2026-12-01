@@ -61,7 +61,9 @@ const assetName = ({ originalFileNames }: { originalFileNames: readonly string[]
 const noPreloadHelper: Plugin = {
   name: "raw:no-preload-helper",
   load(id) {
-    if (id !== "\0vite/preload-helper.js") return null;
+    if (id !== "\0vite/preload-helper.js") {
+      return null;
+    }
     return "export const __vitePreload = importChunk => importChunk()";
   },
 };
@@ -79,7 +81,9 @@ const ownSearchCopies: Plugin = {
   async resolveId(source, importer, options) {
     // Only imports made by search.ts or by a module already marked as its copy.
     const importedBySearch = importer === SEARCH_ENTRY || importer?.endsWith(SEARCH_COPY);
-    if (!importer || source.includes("?") || !importedBySearch) return null;
+    if (!importer || source.includes("?") || !importedBySearch) {
+      return null;
+    }
 
     const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
     // A plain module file gets the mark; anything else (external, virtual, already queried) is
@@ -155,7 +159,9 @@ export default defineConfig({
       },
       // a cycle between modules can run one before its dependencies are initialized
       onwarn(warning, warn) {
-        if (warning.code === "CIRCULAR_DEPENDENCY") throw new Error(warning.message);
+        if (warning.code === "CIRCULAR_DEPENDENCY") {
+          throw new Error(warning.message);
+        }
         warn(warning);
       },
     },

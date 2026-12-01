@@ -50,7 +50,9 @@ export function initSeo(count: number) {
   const place = findPlace();
   const isRoot = pathSegments.length === 0;
 
-  if (!isRoot) setTitleAndDescription(place, count);
+  if (!isRoot) {
+    setTitleAndDescription(place, count);
+  }
 
   // One URL per folder: the sort links (?C=N&O=A) are display state, not other pages.
   ensureHeadElement("link", "link[rel=canonical]", (link) => {
@@ -61,7 +63,9 @@ export function initSeo(count: number) {
   // Inside the numbered patches every folder repeats latest's tree: let crawlers follow the links
   // there, but index only latest and pbe.
   const isNumberedPatch = /^\d/.test(place.patch);
-  if (isNumberedPatch && place.subfolders.length > 0) setMeta("robots", "noindex,follow");
+  if (isNumberedPatch && place.subfolders.length > 0) {
+    setMeta("robots", "noindex,follow");
+  }
 
   // Structured data (JSON-LD, schema.org): the breadcrumb trail on a folder, the site itself at
   // the root.
@@ -87,9 +91,15 @@ function findPlace(): Place {
 
 /** How a patch reads in a sentence: "PBE", "latest" or "patch 14.10" ("" for no patch). */
 function channelNameOf(patch: string) {
-  if (patch === "pbe") return "PBE";
-  if (patch === "latest") return "latest";
-  if (patch === "") return "";
+  if (patch === "pbe") {
+    return "PBE";
+  }
+  if (patch === "latest") {
+    return "latest";
+  }
+  if (patch === "") {
+    return "";
+  }
   return `patch ${patch}`;
 }
 
@@ -167,6 +177,8 @@ function ensureHeadElement<K extends keyof HTMLElementTagNameMap>(
   configure: (element: HTMLElementTagNameMap[K]) => void,
 ) {
   let element = document.head.querySelector<HTMLElementTagNameMap[K]>(selector);
-  if (!element) element = document.head.appendChild(document.createElement(tagName));
+  if (!element) {
+    element = document.head.appendChild(document.createElement(tagName));
+  }
   configure(element);
 }

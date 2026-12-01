@@ -33,8 +33,9 @@ export const scopePath = () => (isFolderScope() ? `${patch}/${searchContext().di
 /** Picks the patch to search. */
 export function setPatch(newPatch: string) {
   patch = newPatch;
-  for (const button of $$(".search-options__patch [data-patch]"))
+  for (const button of $$(".search-options__patch [data-patch]")) {
     button.classList.toggle("is-selected", button.dataset.patch === newPatch);
+  }
   moveSlidingHighlights();
   updatePlaceholders();
 }
@@ -45,8 +46,9 @@ export function setPatch(newPatch: string) {
  */
 export function setScope(newScope: SearchScope) {
   scope = newScope;
-  for (const button of $$(".search-options__scope [data-scope]"))
+  for (const button of $$(".search-options__scope [data-scope]")) {
     button.classList.toggle("is-selected", button.dataset.scope === newScope);
+  }
   moveSlidingHighlights();
   updatePlaceholders();
 }
@@ -69,7 +71,9 @@ export function setRegex(enabled: boolean) {
 export function moveSlidingHighlights() {
   for (const group of $$(".search-options__scope,.search-options__patch")) {
     const selected = group.querySelector<HTMLElement>(".is-selected");
-    if (!selected?.offsetWidth) continue;
+    if (!selected?.offsetWidth) {
+      continue;
+    }
     group.style.setProperty("--pill-left", `${selected.offsetLeft}px`);
     group.style.setProperty("--pill-width", `${selected.offsetWidth}px`);
     group.classList.add("has-sliding-pill");

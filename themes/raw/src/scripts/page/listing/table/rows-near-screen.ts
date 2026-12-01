@@ -46,19 +46,32 @@ export const markRowsNearView = () => {
   let high = shownRows.length;
   while (low < high) {
     const middle = (low + high) >> 1;
-    if (shownRows[middle].getBoundingClientRect().bottom < -viewportHeight) low = middle + 1;
-    else high = middle;
+    if (shownRows[middle].getBoundingClientRect().bottom < -viewportHeight) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
   }
 
   // From there, take rows until one starts more than one screen below the bottom of the view.
   for (let rowIndex = low; rowIndex < shownRows.length; rowIndex++) {
     const row = shownRows[rowIndex];
-    if (row.getBoundingClientRect().top >= 2 * viewportHeight) break;
+    if (row.getBoundingClientRect().top >= 2 * viewportHeight) {
+      break;
+    }
     rowsNowNear.add(row);
   }
 
-  for (const row of rowsNearView) if (!rowsNowNear.has(row)) row.classList.remove("is-near-view");
-  for (const row of rowsNowNear) if (!rowsNearView.has(row)) row.classList.add("is-near-view");
+  for (const row of rowsNearView) {
+    if (!rowsNowNear.has(row)) {
+      row.classList.remove("is-near-view");
+    }
+  }
+  for (const row of rowsNowNear) {
+    if (!rowsNearView.has(row)) {
+      row.classList.add("is-near-view");
+    }
+  }
   rowsNearView = rowsNowNear;
 };
 

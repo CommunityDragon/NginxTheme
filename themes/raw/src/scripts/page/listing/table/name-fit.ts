@@ -90,7 +90,9 @@ function makeMeasuringBox() {
 /** Fits the names of the cells in `entries` that are laid out at a width not fitted for yet. */
 function fitNames(entries: ResizeObserverEntry[]) {
   const { firstParts, cutBefore } = collectFirstParts(entries);
-  if (!firstParts.length) return;
+  if (!firstParts.length) {
+    return;
+  }
 
   const rooms = readRooms(firstParts, cutBefore);
   const tooLong = findTooLong(firstParts, rooms);
@@ -109,15 +111,21 @@ function collectFirstParts(entries: ResizeObserverEntry[]) {
     contentRect: { width },
   } of entries) {
     // skip a cell with no width (not laid out) or the same width it was fitted for
-    if (!width || fittedWidths.get(cell) === width) continue;
+    if (!width || fittedWidths.get(cell) === width) {
+      continue;
+    }
     fittedWidths.set(cell, width);
 
     // cell > link > ".file-name" label > first part
     const firstPart = cell.firstChild!.lastChild!.firstChild as HTMLElement;
     // a first part split into several nodes (a highlighted match) is left alone
-    if (firstPart.childNodes.length !== 1) continue;
+    if (firstPart.childNodes.length !== 1) {
+      continue;
+    }
     firstParts.push(firstPart);
-    if (firstPart.style.maxWidth) cutBefore.push(firstPart);
+    if (firstPart.style.maxWidth) {
+      cutBefore.push(firstPart);
+    }
   }
   return { firstParts, cutBefore };
 }
@@ -130,10 +138,17 @@ function collectFirstParts(entries: ResizeObserverEntry[]) {
  */
 function readRooms(firstParts: HTMLElement[], cutBefore: HTMLElement[]) {
   const roomOf = new Map<HTMLElement, number>();
-  for (const firstPart of firstParts)
-    if (!firstPart.style.maxWidth) roomOf.set(firstPart, firstPart.getBoundingClientRect().width);
-  for (const firstPart of cutBefore) firstPart.style.maxWidth = "";
-  for (const firstPart of cutBefore) roomOf.set(firstPart, firstPart.getBoundingClientRect().width);
+  for (const firstPart of firstParts) {
+    if (!firstPart.style.maxWidth) {
+      roomOf.set(firstPart, firstPart.getBoundingClientRect().width);
+    }
+  }
+  for (const firstPart of cutBefore) {
+    firstPart.style.maxWidth = "";
+  }
+  for (const firstPart of cutBefore) {
+    roomOf.set(firstPart, firstPart.getBoundingClientRect().width);
+  }
   return firstParts.map((firstPart) => roomOf.get(firstPart)!);
 }
 
@@ -160,7 +175,9 @@ function findTooLong(firstParts: HTMLElement[], rooms: number[]) {
  * to be too wide).
  */
 function cutToFit(tooLong: TooLongPart[]) {
-  if (!tooLong.length) return;
+  if (!tooLong.length) {
+    return;
+  }
   const startWidths = measureTexts(
     tooLong[0][0],
     tooLong.map(([firstPart]) => textStarts(firstPart.textContent)),
@@ -170,7 +187,9 @@ function cutToFit(tooLong: TooLongPart[]) {
     // the most characters that fit together with the "…"
     const widthsOfStarts = startWidths[index];
     let fitCount = widthsOfStarts.length;
-    while (fitCount && widthsOfStarts[fitCount - 1] + ellipsisWidth > room) fitCount--;
+    while (fitCount && widthsOfStarts[fitCount - 1] + ellipsisWidth > room) {
+      fitCount--;
+    }
 
     // The width of what shows, with 0.25 px so that the last character is not clipped by
     // rounding.
@@ -198,9 +217,11 @@ function textStarts(text: string) {
 function measureTexts(firstPart: Element, textLists: string[][]) {
   // Use the same font as the first part. A property this browser doesn't know reads as undefined.
   const computedStyle = getComputedStyle(firstPart);
-  for (const property of FONT_PROPERTIES)
-    if (computedStyle[property] !== undefined)
+  for (const property of FONT_PROPERTIES) {
+    if (computedStyle[property] !== undefined) {
       measuringBox.style[property] = computedStyle[property];
+    }
+  }
 
   // Add all the texts to the box at once, so that the browser lays it out only once.
   const fragment = document.createDocumentFragment();
@@ -212,7 +233,9 @@ function measureTexts(firstPart: Element, textLists: string[][]) {
     }),
   );
   measuringBox.append(fragment);
-  if (!measuringBox.isConnected) document.body.append(measuringBox);
+  if (!measuringBox.isConnected) {
+    document.body.append(measuringBox);
+  }
   const widthLists = spanLists.map((spans) =>
     spans.map((span) => span.getBoundingClientRect().width),
   );

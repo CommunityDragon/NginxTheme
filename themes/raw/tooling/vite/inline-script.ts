@@ -18,8 +18,9 @@ export function inlineScript({ target }: { target: string[] }): Plugin {
     const file = resolve(root, relativePath);
     inlinedFiles.add(file);
     const source = readFileSync(file, "utf8");
-    if (/^\s*(import|export)\b/m.test(source))
+    if (/^\s*(import|export)\b/m.test(source)) {
       throw new Error(`${relativePath}: an inlined script can't import or export`);
+    }
     const { code } = await transformWithEsbuild(source, file, {
       minify: true,
       format: "iife",
@@ -30,10 +31,12 @@ export function inlineScript({ target }: { target: string[] }): Plugin {
       tsconfigRaw: { compilerOptions: { alwaysStrict: false } },
     });
     const minified = code.trim();
-    if (/<\/script/i.test(minified))
+    if (/<\/script/i.test(minified)) {
       throw new Error(`${relativePath}: the minified code contains </script`);
-    if (!/^[\x20-\x7e\t\n]*$/.test(minified))
+    }
+    if (!/^[\x20-\x7e\t\n]*$/.test(minified)) {
       throw new Error(`${relativePath}: the minified code is not plain ASCII`);
+    }
     return minified;
   };
 
@@ -54,11 +57,15 @@ export function inlineScript({ target }: { target: string[] }): Plugin {
     },
     // a build in watch mode rebuilds when an inlined file changes
     buildEnd() {
-      for (const file of inlinedFiles) this.addWatchFile(file);
+      for (const file of inlinedFiles) {
+        this.addWatchFile(file);
+      }
     },
     // the dev server reloads the page, as nothing else picks the file up
     handleHotUpdate({ file, server }) {
-      if (!inlinedFiles.has(file)) return;
+      if (!inlinedFiles.has(file)) {
+        return;
+      }
       server.ws.send({ type: "full-reload" });
       return [];
     },

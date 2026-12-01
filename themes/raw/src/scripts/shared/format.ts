@@ -60,12 +60,15 @@ export function nginxTimeAgo(nginxTime: string) {
  */
 export function timeAgo(epochMs: number) {
   const minutesAgo = (pageLoadTime - epochMs) / MINUTE_MS;
-  if (minutesAgo >= 0 && minutesAgo < 60)
+  if (minutesAgo >= 0 && minutesAgo < 60) {
     return minutesAgo < 1 ? "just now" : `${Math.floor(minutesAgo)} min ago`;
-  if (minutesAgo >= 0 && minutesAgo < MINUTES_PER_DAY)
+  }
+  if (minutesAgo >= 0 && minutesAgo < MINUTES_PER_DAY) {
     return plural(Math.floor(minutesAgo / 60), "hour") + " ago";
-  if (minutesAgo >= 0 && minutesAgo < MINUTES_PER_WEEK)
+  }
+  if (minutesAgo >= 0 && minutesAgo < MINUTES_PER_WEEK) {
     return plural(Math.floor(minutesAgo / MINUTES_PER_DAY), "day") + " ago";
+  }
 
   const date = new Date(epochMs);
   const year = date.getUTCFullYear();

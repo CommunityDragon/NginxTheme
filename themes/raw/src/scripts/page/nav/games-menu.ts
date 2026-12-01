@@ -29,19 +29,24 @@ export function initGamesMenu() {
    */
   const showLine = (line: string) => {
     for (const element of document.querySelectorAll(".game-versions")) {
-      if (element.textContent === line) continue;
+      if (element.textContent === line) {
+        continue;
+      }
       setLine(element, line);
-      if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
+      if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
         element.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
+      }
     }
   };
 
   // The last line that was fetched (localStorage.gv). Storage can be unavailable or full, so every
   // access is guarded.
   try {
-    if (localStorage.gv)
-      for (const element of document.querySelectorAll(".game-versions"))
+    if (localStorage.gv) {
+      for (const element of document.querySelectorAll(".game-versions")) {
         setLine(element, localStorage.gv);
+      }
+    }
   } catch {}
 
   // The versions are fetched at most once, whichever trigger comes first.
@@ -49,7 +54,9 @@ export function initGamesMenu() {
   const loadVersions = () =>
     (started ??= Promise.all(["latest", "pbe"].map(versionOf)).then(([latest, pbe]) => {
       // if either could not be read, keep what is shown
-      if (!latest || !pbe) return;
+      if (!latest || !pbe) {
+        return;
+      }
       const line = `Latest ${shortVersion(latest.v)} · PBE ${shortVersion(pbe.v)}`;
       try {
         localStorage.gv = line;
@@ -61,6 +68,7 @@ export function initGamesMenu() {
   const scheduleLoad = window.requestIdleCallback || setTimeout;
   scheduleLoad(loadVersions);
   // ...or at once when a finger or pointer goes down on the buttons that open the menu.
-  for (const button of document.querySelectorAll("#nav-games-button,#nav-projects-button"))
+  for (const button of document.querySelectorAll("#nav-games-button,#nav-projects-button")) {
     button.addEventListener("pointerdown", loadVersions, { once: true, passive: true });
+  }
 }

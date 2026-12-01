@@ -13,7 +13,7 @@ import { shortVersion, versionOf } from "../../../shared/versions.ts";
  * @param refit the crumbs' refit function (initCrumbs), called when the pill's text has changed
  */
 export function initAliasPill(refit: (force?: boolean) => void) {
-  if (pagePatch === "latest" || pagePatch === "pbe")
+  if (pagePatch === "latest" || pagePatch === "pbe") {
     versionOf(pagePatch).then((meta) => {
       const pill = $("#version-menu-version");
       // still only the room that was kept (the crumbs wrote an invisible placeholder text, "00.00")
@@ -22,12 +22,18 @@ export function initAliasPill(refit: (force?: boolean) => void) {
       // The version to show: the new one; with none, nothing (the room is given up) or what is
       // already there.
       let version: string | null;
-      if (meta) version = shortVersion(meta.v);
-      else version = holdsRoom ? "" : pill.textContent;
-      if (version === pill.textContent && !holdsRoom) return;
+      if (meta) {
+        version = shortVersion(meta.v);
+      } else {
+        version = holdsRoom ? "" : pill.textContent;
+      }
+      if (version === pill.textContent && !holdsRoom) {
+        return;
+      }
 
       pill.textContent = version;
       pill.classList.remove("is-version-pending"); // fades in (parts/listing-crumbs.css)
       refit(true); // the text changed, so the crumbs have to fit again even at the same width
     });
+  }
 }

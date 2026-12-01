@@ -63,24 +63,32 @@ export function builder() {
 
   /** Adds the file on the line bytes[lineStart .. lineEnd), which has no '\n'. */
   const addLine = (bytes: Uint8Array, lineStart: number, lineEnd: number) => {
-    if (lineEnd > lineStart && bytes[lineEnd - 1] === 13) lineEnd--; // drop a '\r' (CRLF lists)
-    if (lineEnd <= lineStart) return; // skip empty lines
+    if (lineEnd > lineStart && bytes[lineEnd - 1] === 13) {
+      lineEnd--; // drop a '\r' (CRLF lists)
+    }
+    if (lineEnd <= lineStart) {
+      return; // skip empty lines
+    }
 
     // Walk back from the end to the last "/" (47), hashing the name on the way (FNV-1a, as
     // hashBackwards() does). Afterwards `slash` is at that "/", or before the line for a file in
     // the patch root.
     let slash = lineEnd - 1;
     let nameHash = 0x811c9dc5;
-    for (let byte: number; slash >= lineStart && (byte = bytes[slash]) !== 47; slash--)
+    for (let byte: number; slash >= lineStart && (byte = bytes[slash]) !== 47; slash--) {
       nameHash = Math.imul(nameHash ^ byte, 0x01000193);
+    }
     const folderLength = slash < lineStart ? 0 : slash - lineStart;
 
     // Look the folder up only when it differs from the previous line's.
     let sameFolder = folderLength === lastFolderLength;
-    for (let i = 0; sameFolder && i < folderLength; i++)
+    for (let i = 0; sameFolder && i < folderLength; i++) {
       sameFolder = lastFolderBytes[i] === bytes[lineStart + i];
+    }
     if (!sameFolder) {
-      if (folderLength > lastFolderBytes.length) lastFolderBytes = new Uint8Array(folderLength * 2);
+      if (folderLength > lastFolderBytes.length) {
+        lastFolderBytes = new Uint8Array(folderLength * 2);
+      }
       lastFolderBytes.set(bytes.subarray(lineStart, lineStart + folderLength));
       lastFolderLength = folderLength;
       lastFolderId = folderId(
@@ -113,7 +121,9 @@ export function builder() {
 
     /** Adds a last line without '\n', if any, and lays out the finished index. */
     finish(): Built {
-      if (leftover.length) addLine(leftover, 0, leftover.length);
+      if (leftover.length) {
+        addLine(leftover, 0, leftover.length);
+      }
 
       const folders = sortFolders(folderPaths, folderParents);
       const subtreeEnd = findSubtreeEnds(folders);
@@ -175,7 +185,9 @@ function sortFolders(folderPaths: string[], folderParents: number[]): SortedFold
     .sort()
     .map((key) => Number(key.slice(key.lastIndexOf("\0") + 1)));
   const oldToSorted = new Uint32Array(count);
-  for (let i = 0; i < count; i++) oldToSorted[sortedToOld[i]] = i;
+  for (let i = 0; i < count; i++) {
+    oldToSorted[sortedToOld[i]] = i;
+  }
   const paths = sortedToOld.map((oldId) => folderPaths[oldId]);
   return { count, paths, sortedToOld, oldToSorted, oldParents: folderParents };
 }
@@ -187,10 +199,14 @@ function sortFolders(folderPaths: string[], folderParents: number[]): SortedFold
  */
 function findSubtreeEnds({ count, sortedToOld, oldToSorted, oldParents }: SortedFolders) {
   const subtreeEnd = new Uint32Array(count);
-  for (let folder = 0; folder < count; folder++) subtreeEnd[folder] = folder + 1;
+  for (let folder = 0; folder < count; folder++) {
+    subtreeEnd[folder] = folder + 1;
+  }
   for (let folder = count - 1; folder > 0; folder--) {
     const parent = oldToSorted[oldParents[sortedToOld[folder]]];
-    if (subtreeEnd[folder] > subtreeEnd[parent]) subtreeEnd[parent] = subtreeEnd[folder];
+    if (subtreeEnd[folder] > subtreeEnd[parent]) {
+      subtreeEnd[parent] = subtreeEnd[folder];
+    }
   }
   return subtreeEnd;
 }
@@ -239,8 +255,12 @@ function placeFiles(
   const fileStart = new Uint32Array(folderCount + 1);
   const fileFolderIds = fileFolders.array;
   const fileNameIds = fileNames.array;
-  for (let file = 0; file < fileCount; file++) fileStart[oldToSorted[fileFolderIds[file]] + 1]++;
-  for (let folder = 0; folder < folderCount; folder++) fileStart[folder + 1] += fileStart[folder];
+  for (let file = 0; file < fileCount; file++) {
+    fileStart[oldToSorted[fileFolderIds[file]] + 1]++;
+  }
+  for (let folder = 0; folder < folderCount; folder++) {
+    fileStart[folder + 1] += fileStart[folder];
+  }
 
   const nextFileSlot = fileStart.slice(0, folderCount);
   for (let file = 0; file < fileCount; file++) {

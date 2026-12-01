@@ -98,7 +98,9 @@ export function showResultsHeader(html: string, kind = "") {
       8;
 
     // Only scroll up to it, never down.
-    if (scrollTop > top) scrollTo({ top });
+    if (scrollTop > top) {
+      scrollTo({ top });
+    }
   }
 }
 
@@ -143,7 +145,9 @@ export function showEmptyMessage(message: string, detail = "", isError = false) 
  */
 export function updateDisplayMenu() {
   const menuElement = $("#search-display .dropdown") as HTMLElement | null;
-  if (!menuElement) return;
+  if (!menuElement) {
+    return;
+  }
 
   // The items are built once and afterwards only marked, so focus stays on the item you picked.
   // The arrow keys move between items (resultsCard.onkeydown in init.ts), so the items are left
@@ -203,13 +207,16 @@ export function updateDisplayMenu() {
  */
 export function toggleDisplayMenu(open: boolean, focusChosen?: boolean) {
   const displayMenu = $("#search-display") as HTMLElement | null;
-  if (!displayMenu) return false;
+  if (!displayMenu) {
+    return false;
+  }
 
   const wasOpen = displayMenu.classList.contains("is-open");
   displayMenu.classList.toggle("is-open", open);
   const displayButton = displayMenu.firstChild as Element;
   displayButton.setAttribute("aria-expanded", open);
-  if (open && focusChosen)
+  if (open && focusChosen) {
     displayMenu.querySelector<HTMLElement>(".dropdown .is-selected")?.focus();
+  }
   return wasOpen && !open;
 }

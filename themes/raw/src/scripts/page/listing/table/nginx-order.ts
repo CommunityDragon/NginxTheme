@@ -20,8 +20,12 @@ export const isSortedAsFolder = (row: Row) => sortKeys.get(row)![0] === 1;
 
 /** Three-way comparison for a sort: negative, zero or positive. Works for strings and numbers. */
 const compareValues = (left: string | number, right: string | number) => {
-  if (left < right) return -1;
-  if (left > right) return 1;
+  if (left < right) {
+    return -1;
+  }
+  if (left > right) {
+    return 1;
+  }
   return 0;
 };
 
@@ -80,7 +84,9 @@ export const arrangeRows = (column: SortColumn, order: SortOrder) => {
 
   // Appending the rows to a fragment and then to the body moves them in one go.
   const fragment = document.createDocumentFragment();
-  for (const row of folderRows()) fragment.append(row);
+  for (const row of folderRows()) {
+    fragment.append(row);
+  }
   // Rows are not scroll anchors while they move, or the page would follow one of them.
   listingTable().style.overflowAnchor = "none";
   tableBody().append(fragment);
@@ -96,6 +102,7 @@ export const arrangeRows = (column: SortColumn, order: SortOrder) => {
  */
 export function initArrange() {
   const column = currentSortColumn();
-  if (pathSegments.length && (column === "S" || column === "M"))
+  if (pathSegments.length && (column === "S" || column === "M")) {
     arrangeRows(column, currentSortOrder());
+  }
 }

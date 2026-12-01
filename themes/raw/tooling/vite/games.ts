@@ -61,11 +61,15 @@ export function games(): Plugin {
     transformIndexHtml: {
       order: "pre",
       async handler(html, { filename }) {
-        if (!html.includes("<!-- games:")) return html;
+        if (!html.includes("<!-- games:")) {
+          return html;
+        }
         const list = await readGames();
         return html.replace(MARKER, (_line, indent: string, name: string) => {
           const lines = LISTS[name];
-          if (!lines) throw new Error(`${filename}: no list of games called "${name}"`);
+          if (!lines) {
+            throw new Error(`${filename}: no list of games called "${name}"`);
+          }
           return lines(list)
             .map((line) => indent + line)
             .join("\n");

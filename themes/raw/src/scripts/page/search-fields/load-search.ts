@@ -62,7 +62,9 @@ function openSearchFromMenu() {
     navInput.focus();
     return;
   }
-  if (scrollY > 0) scrollTo({ top: 0 });
+  if (scrollY > 0) {
+    scrollTo({ top: 0 });
+  }
   $("#hero-search-input").focus({ preventScroll: true });
 }
 
@@ -82,12 +84,16 @@ function onNavSearchClick(event: MouseEvent) {
   }
 
   // Already open, or the hero is still in view (no nav search yet): nothing to do.
-  if (navSearch.classList.contains("is-open") || !navBar.classList.contains("has-mini-search"))
+  if (navSearch.classList.contains("is-open") || !navBar.classList.contains("has-mini-search")) {
     return;
+  }
 
   navSearch.classList.add("is-open");
-  if ($("#nav-search-input").offsetParent) $("#nav-search-input").focus();
-  else focusSearch();
+  if ($("#nav-search-input").offsetParent) {
+    $("#nav-search-input").focus();
+  } else {
+    focusSearch();
+  }
 }
 
 /**
@@ -101,7 +107,9 @@ function focusSearch() {
     navInput.focus();
     return;
   }
-  if (navBar.classList.contains("has-mini-search")) scrollTo({ top: 0 });
+  if (navBar.classList.contains("has-mini-search")) {
+    scrollTo({ top: 0 });
+  }
   $("#hero-search-input").focus();
 }
 

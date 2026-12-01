@@ -37,7 +37,9 @@ function scheduleFilter() {
 /** Hides the rows that do not match the filter and updates the count, unless it is unchanged. */
 function applyFilter() {
   const filter = filterInput.value.trim().toLowerCase();
-  if (filter === lastFilter) return;
+  if (filter === lastFilter) {
+    return;
+  }
   lastFilter = filter;
 
   const { shownCount, rowsChanged } = hideUnmatchedRows(filter);
@@ -68,7 +70,9 @@ function hideUnmatchedRows(filter: string) {
       row.hidden = hide;
       rowsChanged = true;
     }
-    if (!hide) shownCount++;
+    if (!hide) {
+      shownCount++;
+    }
   });
   const parent = parentRow();
   if (parent && parent.hidden !== isFiltering) {
@@ -82,8 +86,11 @@ function hideUnmatchedRows(filter: string) {
 function showCount(filter: string, shownCount: number) {
   const rowCount = folderRows().length;
   noMatchesMessage.hidden = shownCount > 0 || rowCount === 0;
-  if (filter) showInSummary(`${shownCount.toLocaleString()} of ${plural(rowCount, "item")}`);
-  else showFolderSummary();
+  if (filter) {
+    showInSummary(`${shownCount.toLocaleString()} of ${plural(rowCount, "item")}`);
+  } else {
+    showFolderSummary();
+  }
 }
 
 /** Escape clears the box, and a second Escape leaves it. Enter opens the first row still shown. */
@@ -97,6 +104,8 @@ function onFilterKey(event: KeyboardEvent) {
     filterInput.blur();
   } else if (event.key === "Enter") {
     const firstShownRow = folderRows().find((row) => !row.hidden);
-    if (firstShownRow) location.href = firstShownRow.cells[0].firstChild.href;
+    if (firstShownRow) {
+      location.href = firstShownRow.cells[0].firstChild.href;
+    }
   }
 }

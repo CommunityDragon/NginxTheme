@@ -65,12 +65,16 @@ function wireButton(button: HTMLElement, index: number) {
  * short delay, so a pointer just passing over the nav opens nothing.
  */
 function openOnHover(event: PointerEvent, index: number) {
-  if (event.pointerType !== "mouse" || phoneLayout.matches) return;
+  if (event.pointerType !== "mouse" || phoneLayout.matches) {
+    return;
+  }
 
   clearTimeout(closeTimer);
   clearTimeout(openTimer);
   if (openIndex >= 0) {
-    if (openIndex !== index) openedAt = Date.now();
+    if (openIndex !== index) {
+      openedAt = Date.now();
+    }
     openMenu(index);
   } else {
     openTimer = setTimeout(() => {
@@ -82,7 +86,9 @@ function openOnHover(event: PointerEvent, index: number) {
 
 /** The mouse leaving a button or the panel closes the menus soon (closeSoon()). */
 function closeSoonWhenMouseLeaves(event: PointerEvent) {
-  if (event.pointerType === "mouse") closeSoon();
+  if (event.pointerType === "mouse") {
+    closeSoon();
+  }
 }
 
 /**
@@ -97,9 +103,14 @@ function onButtonClick(event: MouseEvent, button: HTMLElement, index: number) {
     return;
   }
 
-  if (phoneLayout.matches) toggleMenuSheet(false);
-  if (openIndex === index && Date.now() - openedAt > 400) closeMenus();
-  else openMenu(index);
+  if (phoneLayout.matches) {
+    toggleMenuSheet(false);
+  }
+  if (openIndex === index && Date.now() - openedAt > 400) {
+    closeMenus();
+  } else {
+    openMenu(index);
+  }
 }
 
 /**
@@ -108,7 +119,9 @@ function onButtonClick(event: MouseEvent, button: HTMLElement, index: number) {
  */
 function onButtonKey(event: KeyboardEvent, button: HTMLElement, index: number) {
   const key = event.key;
-  if (phoneLayout.matches && button === buttons[1]) return;
+  if (phoneLayout.matches && button === buttons[1]) {
+    return;
+  }
 
   if (key === "ArrowDown" || (key === "Tab" && !event.shiftKey && openIndex === index)) {
     // Into the menu, on its first link.
@@ -127,11 +140,15 @@ function focusNextButton(event: KeyboardEvent, button: HTMLElement) {
   const nextIndex =
     (visibleButtons.indexOf(button) + step + visibleButtons.length) % visibleButtons.length;
   const nextButton = visibleButtons[nextIndex];
-  if (!nextButton) return;
+  if (!nextButton) {
+    return;
+  }
 
   event.preventDefault();
   nextButton.focus();
-  if (openIndex >= 0) openMenu(buttons.indexOf(nextButton));
+  if (openIndex >= 0) {
+    openMenu(buttons.indexOf(nextButton));
+  }
 }
 
 /** The panel: the pointer over it keeps it open, the keyboard moves in it, a link closes it. */
@@ -160,8 +177,11 @@ function onMenuKey(event: KeyboardEvent) {
   if (key === "ArrowDown" || key === "ArrowUp") {
     event.preventDefault();
     const targetIndex = focusedIndex + (key === "ArrowDown" ? 1 : -1);
-    if (targetIndex < 0) buttons[openIndex]?.focus();
-    else links[Math.min(targetIndex, links.length - 1)]?.focus();
+    if (targetIndex < 0) {
+      buttons[openIndex]?.focus();
+    } else {
+      links[Math.min(targetIndex, links.length - 1)]?.focus();
+    }
   } else if (key === "Tab") {
     if (event.shiftKey && focusedIndex <= 0) {
       event.preventDefault();
@@ -185,12 +205,16 @@ function focusPastMenu() {
 
 /** Following a link in a menu closes the menus. */
 function closeOnLinkClick(event: MouseEvent) {
-  if ((event.target as Element).closest("a")) closeMenus();
+  if ((event.target as Element).closest("a")) {
+    closeMenus();
+  }
 }
 
 /** Escape closes the open menu and puts the focus back on its button. */
 function closeOnEscape(event: KeyboardEvent) {
-  if (event.key === "Escape" && openIndex >= 0) closeMenus(true);
+  if (event.key === "Escape" && openIndex >= 0) {
+    closeMenus(true);
+  }
 }
 
 /** A press anywhere outside the menus and their buttons closes them. */
@@ -200,8 +224,9 @@ function closeOnPressOutside(event: PointerEvent) {
     openIndex >= 0 &&
     !panelBox.contains(target) &&
     !buttons.some((button) => button.contains(target))
-  )
+  ) {
     closeMenus();
+  }
 }
 
 /**
@@ -213,7 +238,9 @@ function closeOnNewWidth() {
   addEventListener(
     "resize",
     () => {
-      if (innerWidth === lastWidth) return;
+      if (innerWidth === lastWidth) {
+        return;
+      }
       lastWidth = innerWidth;
       closeMenus();
     },
@@ -225,7 +252,9 @@ function closeOnNewWidth() {
 function openMenu(index: number) {
   clearTimeout(closeTimer);
   clearTimeout(hideTimer);
-  if (index === openIndex) return;
+  if (index === openIndex) {
+    return;
+  }
 
   const menu = menuPanels[index];
   clearTimeout(slideOutTimers.get(menu));
@@ -245,7 +274,11 @@ function openMenu(index: number) {
 
 /** The first open: no slide, the panel scales in from the button. */
 function growOutOfButton(menu: HTMLElement, index: number) {
-  for (const other of menuPanels) if (other !== menu) other.hidden = true;
+  for (const other of menuPanels) {
+    if (other !== menu) {
+      other.hidden = true;
+    }
+  }
   panelBox.hidden = false;
   panelBox.classList.add("is-menu-first-open");
   panel.classList.remove("is-menu-closing");
@@ -279,7 +312,9 @@ function slideOverFromOpenMenu(menu: HTMLElement, index: number) {
     setTimeout(() => {
       slideOutTimers.delete(previousMenu);
       previousMenu.classList.remove("is-menu-slide-out");
-      if (menuPanels[openIndex] !== previousMenu) previousMenu.hidden = true;
+      if (menuPanels[openIndex] !== previousMenu) {
+        previousMenu.hidden = true;
+      }
     }, 350),
   );
   buttons[openIndex].setAttribute("aria-expanded", "false");
@@ -305,16 +340,22 @@ function positionPanel(index: number) {
 function closeMenus(refocus?: boolean) {
   clearTimeout(openTimer);
   clearTimeout(closeTimer);
-  if (openIndex < 0) return;
+  if (openIndex < 0) {
+    return;
+  }
 
   buttons[openIndex].setAttribute("aria-expanded", "false");
-  if (refocus) buttons[openIndex].focus();
+  if (refocus) {
+    buttons[openIndex].focus();
+  }
   openIndex = -1;
   panel.classList.add("is-menu-closing");
   hideTimer = setTimeout(() => {
     panelBox.hidden = true;
     panel.classList.remove("is-menu-closing");
-    for (const menu of menuPanels) menu.hidden = true;
+    for (const menu of menuPanels) {
+      menu.hidden = true;
+    }
   }, 150);
 }
 
@@ -327,6 +368,8 @@ function closeSoon() {
 
 /** The links in the open menu. */
 function menuLinks() {
-  if (openIndex < 0) return [];
+  if (openIndex < 0) {
+    return [];
+  }
   return [...menuPanels[openIndex].querySelectorAll<HTMLElement>("a[href]")];
 }

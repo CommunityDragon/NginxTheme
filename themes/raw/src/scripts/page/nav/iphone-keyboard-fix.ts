@@ -58,7 +58,9 @@ let keyboardLeavingUntil = 0; // the keyboard is still going away until this tim
 export function initSafariFix() {
   const edgeSticky = $("#nav-edge-sticky") as HTMLElement | null;
   const viewport = window.visualViewport;
-  if (!rootElement.classList.contains("is-iphone-safari") || !edgeSticky || !viewport) return;
+  if (!rootElement.classList.contains("is-iphone-safari") || !edgeSticky || !viewport) {
+    return;
+  }
 
   navOuter = edgeSticky;
   visualViewport = viewport;
@@ -84,13 +86,17 @@ function onFocusOut() {
 /** Looks now, and then once a frame (onFrame()) for as long as framesToWatch says. */
 function look() {
   updateOffset();
-  if (!frameRequest) frameRequest = requestAnimationFrame(onFrame);
+  if (!frameRequest) {
+    frameRequest = requestAnimationFrame(onFrame);
+  }
 }
 
 function onFrame() {
   frameRequest = 0;
   updateOffset();
-  if (framesToWatch) frameRequest = requestAnimationFrame(onFrame);
+  if (framesToWatch) {
+    frameRequest = requestAnimationFrame(onFrame);
+  }
 }
 
 /**
@@ -100,7 +106,9 @@ function onFrame() {
 function updateOffset() {
   const now = performance.now();
   const framesSinceLook = (now - lastLookTime) / FRAME_MS;
-  if (framesSinceLook < 0.4) return; // this frame has had its look already
+  if (framesSinceLook < 0.4) {
+    return; // this frame has had its look already
+  }
 
   // When the looks had stopped, whatever changed came in during the frame just before.
   const stepFrames = !framesToWatch && lastLookTime ? 1 : framesSinceLook;
@@ -113,13 +121,20 @@ function updateOffset() {
 
   // Safari can lay a page out before its own toolbars are in place, so 100lvh is read again
   // whenever a run of looks starts.
-  if (!framesToWatch) largeViewportHeight = navOuter.getBoundingClientRect().height + appliedOffset;
-  if (innerWidth !== staleGapWidth) readStaleGap();
+  if (!framesToWatch) {
+    largeViewportHeight = navOuter.getBoundingClientRect().height + appliedOffset;
+  }
+  if (innerWidth !== staleGapWidth) {
+    readStaleGap();
+  }
   const toolbarExtent = largeViewportHeight - innerHeight;
 
   let offset = 0;
-  if (gap > 0.5 && gap < 60) offset = followScroll(gap, toolbarExtent, scrollStep, stepFrames);
-  else onNoGap(unmeasurable, toolbarExtent);
+  if (gap > 0.5 && gap < 60) {
+    offset = followScroll(gap, toolbarExtent, scrollStep, stepFrames);
+  } else {
+    onNoGap(unmeasurable, toolbarExtent);
+  }
   // Add the toolbar's extent, round to whole device pixels, and keep it between 0 and G.
   offset = unmeasurable
     ? 0
@@ -167,7 +182,9 @@ function readStaleGap() {
  * high, with the lead (scrollLead()), between 0 and the gap.
  */
 function followScroll(gap: number, toolbarExtent: number, scrollStep: number, stepFrames: number) {
-  if (Math.abs(gap + toolbarExtent - staleGap) > 0.25) rememberStaleGap(gap + toolbarExtent);
+  if (Math.abs(gap + toolbarExtent - staleGap) > 0.25) {
+    rememberStaleGap(gap + toolbarExtent);
+  }
   drawnTooHighBy = clamp(drawnTooHighBy + scrollStep, 0, gap);
   return clamp(drawnTooHighBy + scrollLead(scrollStep, stepFrames), 0, gap);
 }
@@ -178,9 +195,15 @@ function followScroll(gap: number, toolbarExtent: number, scrollStep: number, st
  * after it. No lead after a pause of 4 frames or more.
  */
 function scrollLead(scrollStep: number, stepFrames: number) {
-  if (stepFrames >= 4) return 0;
-  if (scrollStep * lastScrollStep > 0) return scrollStep / stepFrames;
-  if (Math.abs(scrollStep) >= 3 * stepFrames) return Math.sign(scrollStep);
+  if (stepFrames >= 4) {
+    return 0;
+  }
+  if (scrollStep * lastScrollStep > 0) {
+    return scrollStep / stepFrames;
+  }
+  if (Math.abs(scrollStep) >= 3 * stepFrames) {
+    return Math.sign(scrollStep);
+  }
   return 0;
 }
 
@@ -190,7 +213,9 @@ function scrollLead(scrollStep: number, stepFrames: number) {
  */
 function onNoGap(unmeasurable: boolean, toolbarExtent: number) {
   drawnTooHighBy = 0;
-  if (!unmeasurable && toolbarExtent < staleGap - 1) rememberStaleGap(Math.max(toolbarExtent, 0));
+  if (!unmeasurable && toolbarExtent < staleGap - 1) {
+    rememberStaleGap(Math.max(toolbarExtent, 0));
+  }
 }
 
 /** Keeps G, in sessionStorage too (per window width), since the stale keyboard outlives the page. */

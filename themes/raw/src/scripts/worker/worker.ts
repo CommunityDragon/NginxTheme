@@ -42,9 +42,13 @@ async function saveIndex(patch: string, stored: Built, etag: string) {
     .slice(STORED_PATCH_LIMIT - 1);
   for (let tries = 0; tries < 2; tries++) {
     try {
-      for (const other of evicted) delete meta[other];
+      for (const other of evicted) {
+        delete meta[other];
+      }
       await withStore("readwrite", (store): undefined => {
-        for (const other of evicted) store.delete(`d:${other}`);
+        for (const other of evicted) {
+          store.delete(`d:${other}`);
+        }
         store.put(stored, `d:${patch}`);
         store.put(meta, "m");
       });
@@ -59,12 +63,13 @@ async function saveIndex(patch: string, stored: Built, etag: string) {
 /** Downloads `patch`'s file list and builds its index while it streams in, reporting progress. */
 async function downloadIndex(patch: string) {
   const response = await fetch(indexUrl(patch), { cache: "no-cache" });
-  if (!response.ok)
+  if (!response.ok) {
     throw new Error(
       response.status === 404
         ? "No search index for this patch"
         : `Index download failed (${response.status})`,
     );
+  }
   const etag = response.headers.get("etag") || response.headers.get("last-modified") || "";
 
   // The body is compressed in transit, so Content-Length is not the size that arrives. nginx's
@@ -83,7 +88,9 @@ async function downloadIndex(patch: string) {
   let lastReport = 0;
   for (;;) {
     const { done, value } = await reader.read();
-    if (done) break;
+    if (done) {
+      break;
+    }
     indexBuilder.push(value);
     receivedBytes += value.length;
     // Report progress at most every 80 ms, not for every chunk.
@@ -106,8 +113,9 @@ function keepLoaded(patch: string, index: Index) {
   // Deleting first moves the patch to the end of the Map's order, the newest place.
   loadedIndexes.delete(patch);
   loadedIndexes.set(patch, index);
-  while (loadedIndexes.size > MEMORY_PATCH_LIMIT)
+  while (loadedIndexes.size > MEMORY_PATCH_LIMIT) {
     loadedIndexes.delete(loadedIndexes.keys().next().value!);
+  }
   postToPage({ type: "status", patch, status: "ready" });
   runNextQuery();
 }
@@ -127,7 +135,9 @@ async function refreshIfChanged(patch: string, etag: string) {
       await saveIndex(patch, downloaded.stored, downloaded.etag);
     } else {
       const meta = await readMeta();
-      if (meta[patch]) meta[patch].checked = Date.now();
+      if (meta[patch]) {
+        meta[patch].checked = Date.now();
+      }
       await withStore("readwrite", (store) => store.put(meta, "m"));
     }
   } catch {}
@@ -138,8 +148,12 @@ async function refreshIfChanged(patch: string, etag: string) {
  * failure is remembered in loadErrors and reported to the page as an 'error' state.
  */
 function loadIndex(patch: string) {
-  if (loadedIndexes.has(patch)) return Promise.resolve(loadedIndexes.get(patch));
-  if (pendingLoads.has(patch)) return pendingLoads.get(patch);
+  if (loadedIndexes.has(patch)) {
+    return Promise.resolve(loadedIndexes.get(patch));
+  }
+  if (pendingLoads.has(patch)) {
+    return pendingLoads.get(patch);
+  }
   const loading = (async () => {
     const meta = await readMeta();
     const entry = meta[patch];
@@ -150,7 +164,9 @@ function loadIndex(patch: string) {
       keepLoaded(patch, index);
       entry.used = Date.now();
       withStore("readwrite", (store) => store.put(meta, "m")).catch(() => {});
-      if (Date.now() - entry.checked > HOUR_MS) refreshIfChanged(patch, entry.etag);
+      if (Date.now() - entry.checked > HOUR_MS) {
+        refreshIfChanged(patch, entry.etag);
+      }
       return index;
     }
     const downloaded = await downloadIndex(patch);
@@ -166,7 +182,9 @@ function loadIndex(patch: string) {
       loadErrors.set(patch, message);
       postToPage({ type: "status", patch, status: "error", error: message });
       // A query waiting for this patch gets the error as its answer.
-      if (nextQuery?.patch === patch) runNextQuery();
+      if (nextQuery?.patch === patch) {
+        runNextQuery();
+      }
     })
     .finally(() => pendingLoads.delete(patch));
   return loading;
@@ -184,14 +202,20 @@ let runScheduled = false;
 function runNextQuery() {
   runScheduled = false;
   const pending = nextQuery;
-  if (!pending) return;
+  if (!pending) {
+    return;
+  }
   const index = loadedIndexes.get(pending.patch);
   const loadError = loadErrors.get(pending.patch);
-  if (!index && !loadError) return void loadIndex(pending.patch);
+  if (!index && !loadError) {
+    return void loadIndex(pending.patch);
+  }
   nextQuery = null;
   let result: QueryResult | PathQueryResult;
   try {
-    if (loadError) throw new Error(loadError);
+    if (loadError) {
+      throw new Error(loadError);
+    }
     result = pathQuery(index!, pending.query, pending.scope, pending.limit, pending.regex);
   } catch (error) {
     result = { total: 0, paths: [], durationMs: 0, error: (error as Error).message };
@@ -210,8 +234,9 @@ function runNextQuery() {
 // messages (one per key typed) collapses into a run of the newest one.
 // biome-ignore lint/suspicious/noGlobalAssign: the worker's message handler
 onmessage = ({ data: message }: MessageEvent<ToWorker>) => {
-  if (message.type === "load") loadIndex(message.patch);
-  else if (message.type === "query") {
+  if (message.type === "load") {
+    loadIndex(message.patch);
+  } else if (message.type === "query") {
     nextQuery = message;
     if (!runScheduled) {
       runScheduled = true;

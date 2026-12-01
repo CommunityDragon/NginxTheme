@@ -29,8 +29,12 @@ export function pages(): Plugin {
       order: "pre",
       handler(html, { filename }) {
         const file = resolve(filename);
-        if (dirname(file) !== dir) return html;
-        if (basename(file) !== LAYOUT) return renderPage(file, sourceFiles, html);
+        if (dirname(file) !== dir) {
+          return html;
+        }
+        if (basename(file) !== LAYOUT) {
+          return renderPage(file, sourceFiles, html);
+        }
         sourceFiles.add(file);
         return expandIncludes(html, file, sourceFiles);
       },
@@ -38,13 +42,17 @@ export function pages(): Plugin {
     // a build in watch mode rebuilds when one changes: all of them, as nginx-pages reads the pages
     // only once the bundle is made, where it can't add a watch file
     buildStart() {
-      for (const sourceDir of SOURCE_DIRS)
-        for (const name of readdirSync(resolve(root, sourceDir)))
+      for (const sourceDir of SOURCE_DIRS) {
+        for (const name of readdirSync(resolve(root, sourceDir))) {
           this.addWatchFile(join(root, sourceDir, name));
+        }
+      }
     },
     // the dev server reloads the page, as nothing else picks the file up
     handleHotUpdate({ file, server }) {
-      if (!sourceFiles.has(file)) return;
+      if (!sourceFiles.has(file)) {
+        return;
+      }
       server.ws.send({ type: "full-reload" });
       return [];
     },

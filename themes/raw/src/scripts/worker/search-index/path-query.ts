@@ -49,7 +49,9 @@ export function pathQuery(
   const scopeFolder = scope ? findFolder(folderPaths, scope) : 0;
   const result: PathQueryResult = { total: 0, paths: [], durationMs: 0, capped: false };
   queryText = queryText.trim();
-  if (scopeFolder < 0 || !queryText) return result;
+  if (scopeFolder < 0 || !queryText) {
+    return result;
+  }
 
   // The files of the scope's whole subtree are one contiguous item range.
   const search: Search = {
@@ -60,8 +62,11 @@ export function pathQuery(
     fullPath: pathMaker(index),
     result,
   };
-  if (regex) searchByExpression(search, queryText);
-  else searchByTerms(search, queryText);
+  if (regex) {
+    searchByExpression(search, queryText);
+  } else {
+    searchByTerms(search, queryText);
+  }
 
   result.durationMs = performance.now() - startTime;
   return result;
@@ -103,13 +108,17 @@ function searchByExpression(search: Search, queryText: string) {
   }
 
   for (let item = firstFile; item < endFile; item++) {
-    if (!expression.test(fullPath(item))) continue;
+    if (!expression.test(fullPath(item))) {
+      continue;
+    }
     if (result.total === limit) {
       result.capped = true;
       return;
     }
     result.total++;
-    if (result.paths.length < limit) result.paths.push(fullPath(item));
+    if (result.paths.length < limit) {
+      result.paths.push(fullPath(item));
+    }
   }
 }
 
@@ -132,15 +141,24 @@ function searchByTerms(search: Search, queryText: string) {
   } = search;
   for (let item = firstFile; item < endFile; item++) {
     let matchesAll = true;
-    for (const [folderMarks, nameMarks] of termMarks)
-      if (!folderMarks[itemParent[item]] && !nameMarks[itemName[item]]) matchesAll = false;
-    if (!matchesAll) continue;
+    for (const [folderMarks, nameMarks] of termMarks) {
+      if (!folderMarks[itemParent[item]] && !nameMarks[itemName[item]]) {
+        matchesAll = false;
+      }
+    }
+    if (!matchesAll) {
+      continue;
+    }
     if (patternTerms.length) {
       const filePath = fullPath(item);
-      if (!patternTerms.every((pattern) => pattern.test(filePath))) continue;
+      if (!patternTerms.every((pattern) => pattern.test(filePath))) {
+        continue;
+      }
     }
     result.total++;
-    if (result.paths.length < limit) result.paths.push(fullPath(item));
+    if (result.paths.length < limit) {
+      result.paths.push(fullPath(item));
+    }
   }
 }
 
@@ -156,11 +174,19 @@ function parseTerms(queryText: string) {
     // Strip "*" at either end: a substring match is unanchored anyway, and a leading ".*" would
     // backtrack badly.
     term = term.replace(/^\*+|\*+$/g, "");
-    if (!term) continue;
-    for (const piece of term.split(/[/*]/)) if (piece && piece !== term) plainTerms.push(piece);
-    if (/[/*]/.test(term))
+    if (!term) {
+      continue;
+    }
+    for (const piece of term.split(/[/*]/)) {
+      if (piece && piece !== term) {
+        plainTerms.push(piece);
+      }
+    }
+    if (/[/*]/.test(term)) {
       patternTerms.push(new RegExp(term.split(/\*+/).map(escapeRegExp).join(".*?")));
-    else plainTerms.push(term);
+    } else {
+      plainTerms.push(term);
+    }
   }
   return { plainTerms, patternTerms };
 }
@@ -169,8 +195,11 @@ function parseTerms(queryText: string) {
 function markTerm(index: Index, term: string) {
   const { dirs: folderPaths, names: namesText, nameOff: nameOffsets, nDirs: folderCount } = index;
   const folderMarks = new Uint8Array(folderCount);
-  for (let folder = 0; folder < folderCount; folder++)
-    if (folderPaths[folder].includes(term)) folderMarks[folder] = 1;
+  for (let folder = 0; folder < folderCount; folder++) {
+    if (folderPaths[folder].includes(term)) {
+      folderMarks[folder] = 1;
+    }
+  }
 
   const nameMarks = new Uint8Array(nameOffsets.length - 1);
   for (let position = namesText.indexOf(term); position >= 0; ) {

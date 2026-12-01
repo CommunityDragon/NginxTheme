@@ -55,7 +55,9 @@ export function init(context: SearchContext) {
   placeSlidingHighlightsWhenShown();
   keepNavPanelOpenWhileFocused();
 
-  for (const field of [heroInput(), navInput()]) wireSearchField(field);
+  for (const field of [heroInput(), navInput()]) {
+    wireSearchField(field);
+  }
   wireClearButton();
 
   resultsCard().onkeydown = onResultsCardKey;
@@ -75,8 +77,9 @@ function addSearchStyles() {
 
 /** Beside the progress bar along each field: the download or indexing progress, in words. */
 function addStatusLabels() {
-  for (const field of [heroInput(), navInput()])
+  for (const field of [heroInput(), navInput()]) {
     field.insertAdjacentHTML("afterend", '<span class="search-status" aria-hidden="true"></span>');
+  }
 }
 
 /**
@@ -84,13 +87,16 @@ function addStatusLabels() {
  * events don't bubble, so they are caught on the way down (capture: true).
  */
 function fadeInThumbnails() {
-  for (const eventType of ["load", "error"])
+  for (const eventType of ["load", "error"]) {
     resultsCard().addEventListener(eventType, markThumbnailLoaded, true);
+  }
 }
 
 function markThumbnailLoaded(event: Event) {
   const target = event.target as Element;
-  if (target.matches?.("img.file-icon")) target.classList.add("is-loaded");
+  if (target.matches?.("img.file-icon")) {
+    target.classList.add("is-loaded");
+  }
 }
 
 /**
@@ -118,18 +124,25 @@ function onOptionPillClick(event: MouseEvent, field: HTMLInputElement) {
   const button = (event.target as Element).closest<HTMLElement>(
     "button[data-scope],button[data-patch],.search-options__regex",
   );
-  if (!button) return;
+  if (!button) {
+    return;
+  }
 
-  if (button.dataset.scope) setScope(button.dataset.scope as SearchScope);
-  else if (button.dataset.patch) {
+  if (button.dataset.scope) {
+    setScope(button.dataset.scope as SearchScope);
+  } else if (button.dataset.patch) {
     setPatch(button.dataset.patch);
     preloadPatch();
-  } else setRegex(!isRegexOn());
+  } else {
+    setRegex(!isRegexOn());
+  }
   scheduleSearch(0);
 
   // Put focus back in the field the options belong to. Not on a phone: there a tap leaves the
   // keyboard as it was (open while typing, closed while reading results).
-  if (!isTouchScreen()) field.focus();
+  if (!isTouchScreen()) {
+    field.focus();
+  }
 }
 
 /**
@@ -143,7 +156,9 @@ function keepFieldFocusedOnPillPress(navPanel: HTMLElement) {
 }
 
 function keepFocusOnButtonPress(event: PointerEvent) {
-  if ((event.target as Element).closest("button")) event.preventDefault();
+  if ((event.target as Element).closest("button")) {
+    event.preventDefault();
+  }
 }
 
 /**
@@ -160,10 +175,13 @@ function placeSlidingHighlightsWhenShown() {
 function keepNavPanelOpenWhileFocused() {
   navSearch().addEventListener("focusin", () => navSearch().classList.add("is-open"));
   navSearch().addEventListener("focusout", (event) => {
-    if (!navSearch().contains(event.relatedTarget as Node | null))
+    if (!navSearch().contains(event.relatedTarget as Node | null)) {
       navSearch().classList.remove("is-open");
+    }
   });
-  if (navSearch().contains(document.activeElement)) navSearch().classList.add("is-open");
+  if (navSearch().contains(document.activeElement)) {
+    navSearch().classList.add("is-open");
+  }
 }
 
 /** Typing, focus and keys in one of the two search fields. */
@@ -189,15 +207,20 @@ function onFieldKey(event: KeyboardEvent, field: HTMLInputElement) {
     scheduleSearch(0);
     // On a phone, Enter (the keyboard's Search key) closes the keyboard so the results get the
     // screen.
-    if (isTouchScreen()) field.blur();
+    if (isTouchScreen()) {
+      field.blur();
+    }
   } else if (event.key === "ArrowDown" && resultsCard().querySelector(".result-list__row")) {
     // Down arrow: into the results.
     event.preventDefault();
     resultsCard().querySelector<HTMLElement>(".result-list__row")!.focus();
   } else if (event.key === "Escape") {
     // Escape clears the search; in an empty field it leaves the field.
-    if (field.value) clearSearch();
-    else field.blur();
+    if (field.value) {
+      clearSearch();
+    } else {
+      field.blur();
+    }
   } else if (event.altKey && event.code === "KeyR") {
     // Alt+R: regex on or off. event.code, since Alt changes the typed character on a Mac.
     event.preventDefault();
@@ -272,9 +295,11 @@ function moveInDisplayMenu(openMenu: Element, focused: Element | null, key: stri
   const lastIndex = menuItems.length - 1;
 
   let nextIndex: number;
-  if (key === "Home") nextIndex = 0;
-  else if (key === "End") nextIndex = lastIndex;
-  else {
+  if (key === "Home") {
+    nextIndex = 0;
+  } else if (key === "End") {
+    nextIndex = lastIndex;
+  } else {
     // Adding the length minus one steps back one place without going below zero.
     const step = key === "ArrowDown" ? 1 : menuItems.length - 1;
     nextIndex = (focusedIndex + step) % menuItems.length;
@@ -285,8 +310,11 @@ function moveInDisplayMenu(openMenu: Element, focused: Element | null, key: stri
 /** Up and down move between result rows. Up from the first row goes back to the field. */
 function moveBetweenRows(focused: Element, downward: boolean) {
   const nextRow = adjacentRow(focused, downward);
-  if (nextRow) nextRow.focus();
-  else if (!downward) activeInput().focus();
+  if (nextRow) {
+    nextRow.focus();
+  } else if (!downward) {
+    activeInput().focus();
+  }
 }
 
 /**
@@ -295,14 +323,18 @@ function moveBetweenRows(focused: Element, downward: boolean) {
  */
 function onResultsCardClick(event: MouseEvent) {
   const button = (event.target as Element).closest("button");
-  if (!button) return;
+  if (!button) {
+    return;
+  }
 
   const fromKeyboard = !event.detail;
   if (button.matches(".results-header__back")) {
     // "Back to folder": clear the search. Focus goes to the field, except on a phone, where that
     // would raise the keyboard.
     clearSearch();
-    if (!isTouchScreen()) activeInput().focus();
+    if (!isTouchScreen()) {
+      activeInput().focus();
+    }
   } else if (button.matches(".result-list__search-global,.results-header__show-all")) {
     searchForMore(button, fromKeyboard);
   } else if (button.matches("#search-display>.toolbar-button")) {
@@ -331,7 +363,9 @@ function searchForMore(button: HTMLButtonElement, fromKeyboard: boolean) {
   if (button.matches(".result-list__search-global")) {
     setScope("patch");
     scheduleSearch(0);
-  } else showAllResults();
+  } else {
+    showAllResults();
+  }
 }
 
 /**
@@ -340,11 +374,15 @@ function searchForMore(button: HTMLButtonElement, fromKeyboard: boolean) {
  */
 function closeDisplayMenuWhenLeft() {
   addEventListener("pointerdown", (event) => {
-    if (!(event.target as Element).closest?.("#search-display")) toggleDisplayMenu(false);
+    if (!(event.target as Element).closest?.("#search-display")) {
+      toggleDisplayMenu(false);
+    }
   });
   resultsCard().addEventListener("focusout", (event) => {
     const focusTarget = event.relatedTarget as Element | null;
-    if (focusTarget && !focusTarget.closest("#search-display")) toggleDisplayMenu(false);
+    if (focusTarget && !focusTarget.closest("#search-display")) {
+      toggleDisplayMenu(false);
+    }
   });
 }
 
@@ -362,8 +400,12 @@ function restoreSearch(context: SearchContext) {
   if (savedSearch?.q) {
     navInput().value = savedSearch.q;
     heroInput().value = savedSearch.q;
-    if (savedSearch.p) startPatch = savedSearch.p;
-    if (savedSearch.s === "folder" || savedSearch.s === "patch") startScope = savedSearch.s;
+    if (savedSearch.p) {
+      startPatch = savedSearch.p;
+    }
+    if (savedSearch.s === "folder" || savedSearch.s === "patch") {
+      startScope = savedSearch.s;
+    }
     startRegex = savedSearch.rx === true;
   }
 
@@ -374,7 +416,9 @@ function restoreSearch(context: SearchContext) {
 
 /** Search for what is in the field, or start loading the file list if a field already has focus. */
 function startSearchOrPreload() {
-  if (heroInput().value.trim()) scheduleSearch(0);
-  else if (document.activeElement === heroInput() || document.activeElement === navInput())
+  if (heroInput().value.trim()) {
+    scheduleSearch(0);
+  } else if (document.activeElement === heroInput() || document.activeElement === navInput()) {
     preloadPatch();
+  }
 }

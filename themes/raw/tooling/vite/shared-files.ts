@@ -21,7 +21,9 @@ export function sharedFiles(): Plugin {
     transformIndexHtml: {
       order: "pre",
       handler(html, { filename, server }) {
-        if (!html.includes("/shared/")) return html;
+        if (!html.includes("/shared/")) {
+          return html;
+        }
         return outsideCode(html, (outside) =>
           outside.replace(SHARED_URL, (_url, quote: string, path: string) => {
             const file = SHARED + path;

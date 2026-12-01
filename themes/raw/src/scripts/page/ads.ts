@@ -28,10 +28,15 @@ export function initAds() {
   /** The pause has come: stop listening and load the script when the browser is idle. */
   const startWhenIdle = () => {
     // Not every browser has requestIdleCallback; without it the script loads right away.
-    for (const eventName of activityEvents) removeEventListener(eventName, onActivity, true);
+    for (const eventName of activityEvents) {
+      removeEventListener(eventName, onActivity, true);
+    }
     const idleCallback = window.requestIdleCallback as typeof requestIdleCallback | undefined;
-    if (idleCallback) requestIdleCallback(loadAdScript, { timeout: IDLE_TIMEOUT_MS });
-    else loadAdScript();
+    if (idleCallback) {
+      requestIdleCallback(loadAdScript, { timeout: IDLE_TIMEOUT_MS });
+    } else {
+      loadAdScript();
+    }
   };
 
   /** Any activity starts the 2.5 s pause over. */
@@ -41,8 +46,9 @@ export function initAds() {
   };
 
   addEventListener("load", () => {
-    for (const eventName of activityEvents)
+    for (const eventName of activityEvents) {
       addEventListener(eventName, onActivity, { capture: true, passive: true });
+    }
     pauseTimer = setTimeout(startWhenIdle, FIRST_PAUSE_MS);
   });
 }

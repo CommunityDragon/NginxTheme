@@ -31,7 +31,9 @@ let drawnFraction = 1;
 /** Keeps a patch's progress, and shows it if that is the patch being searched. */
 export function showPatchProgress(patchName: string, progress: PatchProgress) {
   patchProgress[patchName] = progress;
-  if (patchName === currentPatch()) updateStatus();
+  if (patchName === currentPatch()) {
+    updateStatus();
+  }
 }
 
 /**
@@ -51,7 +53,9 @@ export function setAnswerPending(isPending: boolean) {
 export function showDrawProgress(fraction: number) {
   const wasDrawing = drawnFraction < 1;
   drawnFraction = fraction;
-  if (fraction < 1 || wasDrawing) updateStatus();
+  if (fraction < 1 || wasDrawing) {
+    updateStatus();
+  }
 }
 
 /**
@@ -88,9 +92,13 @@ export function updateStatus() {
 
   // What the bar shows: the download, a sweep, or the drawing of the results.
   let mode = "";
-  if (isDownloading) mode = "download";
-  else if (isSweeping) mode = "sweep";
-  else if (isBusy) mode = "draw";
+  if (isDownloading) {
+    mode = "download";
+  } else if (isSweeping) {
+    mode = "sweep";
+  } else if (isBusy) {
+    mode = "draw";
+  }
 
   for (const bar of $$(".search-progress")) {
     if (isBusy && bar.dataset.mode !== mode) {
@@ -101,7 +109,9 @@ export function updateStatus() {
       bar.style.transform = `scaleX(${fraction})`;
       void bar.offsetWidth;
       bar.style.transition = "";
-    } else if (isBusy) bar.style.transform = `scaleX(${fraction})`;
+    } else if (isBusy) {
+      bar.style.transform = `scaleX(${fraction})`;
+    }
 
     bar.dataset.mode = mode;
     bar.classList.toggle("is-busy", isBusy);

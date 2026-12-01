@@ -27,7 +27,9 @@ const CHEVRON_ICON = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
  * @param heading the crumbs' heading (initCrumbs), which the home page retitles with the season
  */
 export function initHome(heading: HTMLElement) {
-  if (pathSegments.length) return;
+  if (pathSegments.length) {
+    return;
+  }
 
   // every row by its folder name, without the trailing slash: "latest", "pbe", "16.23", "hashes"
   const rowByName = new Map<string, Row>(folderRows().map((row) => [folderName(row), row]));
@@ -68,7 +70,11 @@ function keepSeasonTiles(rowByName: Map<string, Row>, versionPatches: string[], 
   const seasonRows = urlHasSort()
     ? folderRows().filter((row) => isInSeason(folderName(row)))
     : versionPatches.filter(isInSeason).map((patch) => rowByName.get(patch)!);
-  for (const row of folderRows()) if (!seasonRows.includes(row)) row.remove();
+  for (const row of folderRows()) {
+    if (!seasonRows.includes(row)) {
+      row.remove();
+    }
+  }
   tableBody().append(...seasonRows);
   // the newest patch gets the class "is-newest", which highlights its tile
   rowByName.get(versionPatches[0])?.classList.add("is-newest");
@@ -92,8 +98,9 @@ function addChannelCards(rowByName: Map<string, Row>) {
     .join("");
   $("#listing-card").before(cards);
 
-  for (const card of cards.children as HTMLCollectionOf<HTMLAnchorElement>)
+  for (const card of cards.children as HTMLCollectionOf<HTMLAnchorElement>) {
     versionOf(card.pathname.slice(1, -1)).then((meta) => fillCardLines(card, meta));
+  }
 }
 
 /**
@@ -119,7 +126,9 @@ function channelCardHtml(patch: string) {
 
 /** Fills in a card's lines from the version it points at, when that is known. */
 function fillCardLines(card: HTMLAnchorElement, meta: Meta | null) {
-  if (!meta) return;
+  if (!meta) {
+    return;
+  }
   // "16.23.8418428+branch.releases-16-23..." gives the version, the build and the branch;
   // anything else shows its short version alone.
   const [, version, build, branch] =
@@ -130,8 +139,12 @@ function fillCardLines(card: HTMLAnchorElement, meta: Meta | null) {
 
   // The second line holds whichever of "Updated …" and the branch are known.
   const metaParts: string[] = [];
-  if (meta.t) metaParts.push(`Updated ${timeAgo(meta.t)}`);
-  if (branch) metaParts.push(`<code>${escapeHtml(branch)}</code>`);
+  if (meta.t) {
+    metaParts.push(`Updated ${timeAgo(meta.t)}`);
+  }
+  if (branch) {
+    metaParts.push(`<code>${escapeHtml(branch)}</code>`);
+  }
   card.children[2].innerHTML = metaParts.join(" · ") || "&nbsp;";
 }
 
@@ -157,7 +170,9 @@ function patchesBySeason(versionPatches: string[], season: number) {
   const bySeason = new Map<number, string[]>();
   for (const patch of versionPatches) {
     const patchSeason = parseInt(patch);
-    if (patchSeason === season) continue;
+    if (patchSeason === season) {
+      continue;
+    }
     bySeason.set(patchSeason, [...(bySeason.get(patchSeason) || []), patch]);
   }
   return bySeason;

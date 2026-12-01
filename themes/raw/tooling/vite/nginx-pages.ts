@@ -90,7 +90,9 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
         const { entry: entryName, lazy: lazyName } = options.inline;
 
         const template = bundle[files.template];
-        if (template?.type !== "asset") return fail(`no ${files.template} in the bundle`);
+        if (template?.type !== "asset") {
+          return fail(`no ${files.template} in the bundle`);
+        }
         delete bundle[files.template];
 
         // --- chunks: the entry, inlined, and the one chunk it loads with import() ---
@@ -105,40 +107,51 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
           const chunkNames = chunks.map((chunk) => chunk.fileName);
           return fail(`expected the chunks ${entryName} and ${lazyName}, got ${chunkNames}`);
         }
-        if (pageChunk.imports.length || lazyChunk.imports.length)
+        if (pageChunk.imports.length || lazyChunk.imports.length) {
           fail(
             `a shared chunk would load from the inlined page: ${[...pageChunk.imports, ...lazyChunk.imports]}`,
           );
-        if (pageChunk.dynamicImports.join() !== lazyChunk.fileName)
+        }
+        if (pageChunk.dynamicImports.join() !== lazyChunk.fileName) {
           fail(
             `${entryName} must import() only ${lazyChunk.fileName}, not ${pageChunk.dynamicImports}`,
           );
-        if (lazyChunk.viteMetadata?.importedCss.size)
+        }
+        if (lazyChunk.viteMetadata?.importedCss.size) {
           fail(`${lazyName} imports CSS; import it with ?inline`);
+        }
         const stylesheets = [...(pageChunk.viteMetadata?.importedCss ?? [])];
-        if (stylesheets.length !== 1)
+        if (stylesheets.length !== 1) {
           fail(`expected one stylesheet for the page, got ${stylesheets.length}`);
+        }
         const stylesheetName = stylesheets[0];
         const stylesheet = bundle[stylesheetName];
-        if (stylesheet?.type !== "asset") return fail(`${stylesheetName} is not in the bundle`);
+        if (stylesheet?.type !== "asset") {
+          return fail(`${stylesheetName} is not in the bundle`);
+        }
 
         // Inlined code runs with the listing's URL as its base, so the chunk Rollup imports by a
         // path relative to its own folder is imported by its absolute URL instead.
         let pageScript = pageChunk.code.trim();
         const relativeImport = JSON.stringify(`./${basename(lazyChunk.fileName)}`);
-        if (!occursOnce(pageScript, relativeImport))
+        if (!occursOnce(pageScript, relativeImport)) {
           fail(`${entryName} must name ${lazyChunk.fileName} once, as ${relativeImport}`);
+        }
         pageScript = pageScript.replace(relativeImport, () =>
           JSON.stringify(options.base + lazyChunk.fileName),
         );
-        if (/\bimport\.meta\b/.test(pageScript))
+        if (/\bimport\.meta\b/.test(pageScript)) {
           fail(`${entryName} uses import.meta, which an inline classic script can't`);
-        if (!unminified && /__vite/i.test(pageScript))
+        }
+        if (!unminified && /__vite/i.test(pageScript)) {
           fail(`${entryName} still holds a Vite marker or helper`);
+        }
         const moduleSyntax = this.parse(pageScript).body.find((node) =>
           /^(Import|Export)/.test(node.type),
         );
-        if (moduleSyntax) fail(`${entryName} has a top-level ${moduleSyntax.type}`);
+        if (moduleSyntax) {
+          fail(`${entryName} has a top-level ${moduleSyntax.type}`);
+        }
         // the inline <script> is classic, not a module: keep its top-level names out of the global
         // scope
         pageScript = `(()=>{${pageScript}})();`;
@@ -150,9 +163,11 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
           { label: "code", text: pageScript, closingTag: "</script" },
           { label: "CSS", text: cssText, closingTag: "</style" },
         ];
-        for (const { label, text, closingTag } of inlined)
-          if (text.toLowerCase().includes(closingTag) || !isAscii(text))
+        for (const { label, text, closingTag } of inlined) {
+          if (text.toLowerCase().includes(closingTag) || !isAscii(text)) {
             fail(`the inlined ${label} contains ${closingTag} or non-ASCII`);
+          }
+        }
 
         // --- the pages, each in the layout ---
         let pages: Page[];
@@ -167,8 +182,9 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
         const outputs = new Map<string, string>();
         for (const page of pages) {
           const where = relative(root, page.file);
-          if (page.kind === "index" || page.kind === "page")
+          if (page.kind === "index" || page.kind === "page") {
             return fail(`${where}: raw has no pages of its own, only the listing and status pages`);
+          }
           // the listing in its two halves (<head> is in the header, </body> in the footer), or a
           // status page whole
           let parts: string[];
@@ -189,14 +205,16 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
           const ogImageTags = [
             ...parts[0].matchAll(/<meta property="og:image" content="([^"]*)">/g),
           ];
-          if (ogImageTags.length !== 1 || !onceIn(0, '"og:image"'))
+          if (ogImageTags.length !== 1 || !onceIn(0, '"og:image"')) {
             fail(`${where}: expected exactly one og:image, in <head>`);
+          }
           const [ogImageTag, ogImagePath] = ogImageTags[0];
           if (
             !ogImagePath.startsWith(options.base) ||
             !bundle[ogImagePath.slice(options.base.length)]
-          )
+          ) {
             fail(`og:image ${ogImagePath} is not a file of this build`);
+          }
           parts[0] = parts[0].replace(ogImageTag, () =>
             ogImageTag.replace(ogImagePath, options.origin + ogImagePath),
           );
@@ -204,10 +222,12 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
           // Vite's own tags for the stylesheet and the entry make way for the inlined copies.
           const stylesheetTag = `<link rel="stylesheet" crossorigin href="${options.base}${stylesheetName}">`;
           const entryTag = `<script type="module" crossorigin src="${options.base}${pageChunk.fileName}"></script>`;
-          if (!onceIn(0, stylesheetTag))
+          if (!onceIn(0, stylesheetTag)) {
             fail(`${where}: expected Vite's stylesheet link once, in <head>: ${stylesheetTag}`);
-          if (!onceIn(0, entryTag))
+          }
+          if (!onceIn(0, entryTag)) {
             fail(`${where}: expected Vite's entry script once, in <head>: ${entryTag}`);
+          }
           parts[0] = parts[0].replace(stylesheetTag, "").replace(entryTag, "");
 
           // The CSS goes right after the first script, which has to be the inlined one in <head>
@@ -220,27 +240,36 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
             firstScript < 0 ||
             firstScript > headEnd ||
             !head.startsWith("<script>", firstScript)
-          )
+          ) {
             fail("the first tag in <head> that is a <script> must be an inline one (data-inline)");
+          }
           const firstScriptEnd = head.indexOf("</script>", firstScript) + "</script>".length;
           parts[0] = `${head.slice(0, firstScriptEnd)}<style>${cssText}</style>${head.slice(firstScriptEnd)}`;
           // The page code goes last in <body>.
-          if (!onceIn(last, "</body>")) fail(`${where}: expected one </body>, in ${names[last]}`);
+          if (!onceIn(last, "</body>")) {
+            fail(`${where}: expected one </body>, in ${names[last]}`);
+          }
           parts[last] = parts[last].replace(
             "</body>",
             () => `<script>${pageScript}</script></body>`,
           );
 
           // --- the page's files ---
-          if (!/^<!doctype html>/i.test(parts[0]))
+          if (!/^<!doctype html>/i.test(parts[0])) {
             fail(`${names[0]} must start with <!doctype html>`);
-          if (page.kind === "listing" && !parts[0].endsWith(options.headerEnd))
+          }
+          if (page.kind === "listing" && !parts[0].endsWith(options.headerEnd)) {
             fail(`${names[0]} must end with ${options.headerEnd}, which fancyindex continues`);
-          if (page.kind === "listing" && !parts[last].startsWith(options.footStart))
+          }
+          if (page.kind === "listing" && !parts[last].startsWith(options.footStart)) {
             fail(`${names[last]} must start with ${options.footStart}`);
-          if (!parts[last].endsWith("</html>")) fail(`${names[last]} must end with </html>`);
-          if (!parts[0].slice(0, 1024).includes('<meta charset="utf-8">'))
+          }
+          if (!parts[last].endsWith("</html>")) {
+            fail(`${names[last]} must end with </html>`);
+          }
+          if (!parts[0].slice(0, 1024).includes('<meta charset="utf-8">')) {
             fail(`${names[0]}: <meta charset="utf-8"> must be in the first 1024 bytes`);
+          }
 
           // In <head>: the inline script, then the <style>, then the analytics script, in that
           // order.
@@ -249,26 +278,33 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
           const outOfOrder = positions.some(
             (position, index) => position < 0 || (index > 0 && position <= positions[index - 1]),
           );
-          if (outOfOrder)
+          if (outOfOrder) {
             fail(
               `${names[0]}: <head> must hold the inline script, then the <style>, then the ` +
                 "deferred analytics script",
             );
+          }
           const iconLinks = [...parts[0].matchAll(/<link rel="icon" href="([^"]*)"/g)].map(
             (match) => match[1],
           );
-          if (iconLinks.join() !== "/favicon.ico")
+          if (iconLinks.join() !== "/favicon.ico") {
             fail(`${names[0]}: the favicon must stay /favicon.ico, got ${iconLinks}`);
-          if (!options.mark.test(parts[last]))
+          }
+          if (!options.mark.test(parts[last])) {
             fail(`${names[last]} must contain ${options.mark}, the deploy checks it`);
+          }
           names.forEach((name, index) => outputs.set(name, parts[index]));
         }
         delete bundle[pageChunk.fileName];
         delete bundle[stylesheetName];
 
-        for (const [pageName, pageText] of outputs)
-          for (const forbidden of FORBIDDEN)
-            if (pageText.includes(forbidden)) fail(`${pageName} still contains ${forbidden}`);
+        for (const [pageName, pageText] of outputs) {
+          for (const forbidden of FORBIDDEN) {
+            if (pageText.includes(forbidden)) {
+              fail(`${pageName} still contains ${forbidden}`);
+            }
+          }
+        }
 
         // --- references: every file is used, and every file used is in the build ---
         const scriptFiles = Object.values(bundle).filter((output) =>
@@ -276,9 +312,11 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
         );
         const textOf = (output: Rollup.OutputChunk | Rollup.OutputAsset) =>
           output.type === "chunk" ? output.code : String(output.source);
-        for (const scriptFile of scriptFiles)
-          if (/["'`]\.\.?\//.test(textOf(scriptFile)))
+        for (const scriptFile of scriptFiles) {
+          if (/["'`]\.\.?\//.test(textOf(scriptFile))) {
             fail(`${scriptFile.fileName} has a relative URL; the pages only load absolute ones`);
+          }
+        }
 
         // Every "<base>path/to/file" in the pages and the scripts names a file of the build.
         const referencedFiles = new Set<string>();
@@ -286,19 +324,27 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
           `${escapeRegExp(options.base)}((?:[\\w-]+/)*[\\w.-]+)`,
           "g",
         );
-        for (const text of [...outputs.values(), ...scriptFiles.map(textOf)])
-          for (const match of text.matchAll(referencePattern)) referencedFiles.add(match[1]);
+        for (const text of [...outputs.values(), ...scriptFiles.map(textOf)]) {
+          for (const match of text.matchAll(referencePattern)) {
+            referencedFiles.add(match[1]);
+          }
+        }
         // the favicon lives at the site's root, not in the build
         referencedFiles.delete("favicon.ico");
-        for (const fileName of referencedFiles)
-          if (!bundle[fileName])
+        for (const fileName of referencedFiles) {
+          if (!bundle[fileName]) {
             fail(`${options.base}${fileName} is referenced but not in the build`);
-        for (const fileName of Object.keys(bundle))
-          if (!referencedFiles.has(fileName))
+          }
+        }
+        for (const fileName of Object.keys(bundle)) {
+          if (!referencedFiles.has(fileName)) {
             fail(`${fileName} is in the build but nothing references it`);
+          }
+        }
 
-        for (const [fileName, source] of outputs)
+        for (const [fileName, source] of outputs) {
           this.emitFile({ type: "asset", fileName, source });
+        }
         const manifest = pagesManifest(pages, { header: files.header, footer: files.footer });
         this.emitFile({
           type: "asset",

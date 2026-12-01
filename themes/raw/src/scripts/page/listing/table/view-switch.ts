@@ -15,8 +15,9 @@ let viewSwitch: HTMLElement;
 
 /** Makes every thumbnail that has a full-size image show it (the grid view does this). */
 const loadAllFullImages = () => {
-  for (const image of listingTable().querySelectorAll<HTMLImageElement>("img[data-full-src]"))
+  for (const image of listingTable().querySelectorAll<HTMLImageElement>("img[data-full-src]")) {
     loadFullImage(image);
+  }
 };
 
 // Tiles off screen are not laid out (parts/listing-grid.css: content-visibility), so the grid's
@@ -38,7 +39,9 @@ let tileHeightObserver: ResizeObserver;
  * A height of 0 is ignored.
  */
 const setTileHeight = (height: number) => {
-  if (!height) return;
+  if (!height) {
+    return;
+  }
   tableBody().style.setProperty("--tile-height", `${Math.round(height * 100) / 100}px`);
 };
 
@@ -59,15 +62,21 @@ export const measureTileHeight = () => {
       folderRows().find((row) => !row.hidden) ||
       null;
   }
-  if (tileRow === measuredRow) return;
+  if (tileRow === measuredRow) {
+    return;
+  }
 
   tileHeightObserver.disconnect();
   measuredRow?.classList.remove("is-measured-row");
   measuredRow = tileRow;
-  if (!tileRow) return;
+  if (!tileRow) {
+    return;
+  }
 
   // enhance it now if it has not been yet, or it would be measured as a bare table row
-  if (!tileRow.hasAttribute("role")) enhanceRowNow(tileRow);
+  if (!tileRow.hasAttribute("role")) {
+    enhanceRowNow(tileRow);
+  }
   tileRow.classList.add("is-measured-row");
   tileHeightObserver.observe(tileRow);
 };
@@ -85,14 +94,18 @@ export const showView = (viewName: ListingView) => {
   }
 
   measureTileHeight();
-  if (isGridShowing()) loadAllFullImages();
+  if (isGridShowing()) {
+    loadAllFullImages();
+  }
 };
 
 // The observer first reports after a layout in which the rows still have a guessed height, and
 // Chrome counts their move to the right height as a layout shift, though only the second layout
 // is painted. Measuring once right away means the first layout already has the right height.
 const measureNow = () => {
-  if (!measuredRow) return;
+  if (!measuredRow) {
+    return;
+  }
   // the content box, which is what the observer reports as well
   const style = getComputedStyle(measuredRow);
   setTileHeight(
@@ -119,8 +132,11 @@ export function initView() {
   const savedView = sessionStorage[`v:${pagePath}`];
   const isMostlyImages = imageCount() >= 8 && imageCount() >= fileCount() * 0.6;
   let viewName: ListingView = isMostlyImages ? "grid" : "list";
-  if (!pathSegments.length) viewName = "grid";
-  else if (savedView === "list" || savedView === "grid") viewName = savedView;
+  if (!pathSegments.length) {
+    viewName = "grid";
+  } else if (savedView === "list" || savedView === "grid") {
+    viewName = savedView;
+  }
   showView(viewName);
   measureNow();
 
@@ -128,7 +144,9 @@ export function initView() {
     const viewName = (event.target as Element).closest("button")?.dataset.view as
       | ListingView
       | undefined;
-    if (!viewName) return;
+    if (!viewName) {
+      return;
+    }
 
     // Remember the choice for this folder for the rest of the session (read above, on the next
     // page).

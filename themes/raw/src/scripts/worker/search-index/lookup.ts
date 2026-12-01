@@ -12,8 +12,11 @@ export function findFolder(folderPaths: string[], folderPath: string) {
   const key = folderSortKey(folderPath);
   while (low < high) {
     const middle = (low + high) >> 1;
-    if (folderSortKey(folderPaths[middle]) < key) low = middle + 1;
-    else high = middle;
+    if (folderSortKey(folderPaths[middle]) < key) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
   }
   return folderPaths[low] === folderPath ? low : -1;
 }
@@ -28,8 +31,11 @@ export function entryAt(offsets: Uint32Array, position: number) {
   let high = offsets.length - 2;
   while (low < high) {
     const middle = (low + high + 1) >> 1;
-    if (offsets[middle] <= position) low = middle;
-    else high = middle - 1;
+    if (offsets[middle] <= position) {
+      low = middle;
+    } else {
+      high = middle - 1;
+    }
   }
   return low;
 }
