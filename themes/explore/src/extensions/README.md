@@ -24,8 +24,10 @@ src/extensions/<id>/
 ```
 
 - **The id is the folder name**: `a-z`, `0-9` and `-`.
-- **List it** in [`index.ts`](index.ts): `<id>: { manifest, load: () => import("./<id>") }`, in
-  alphabetical order. The build fails on a folder missing from the list.
+- **List it** in [`index.ts`](index.ts): `import <name> from "./<id>/manifest"` and
+  `<id>: { manifest: <name>, load: () => import("./<id>") },` (an id with a `-` in quotes), in id
+  order. The build fails on a folder missing from the list, a manifest of another folder, or the
+  wrong order.
 - **It stands alone.** It may import `src/components/`, `src/lib/`, `src/core/`, `src/styles/` and
   `src/workers/`, never another extension; `npm run lint` checks it
   ([imports](../../ARCHITECTURE.md#3-imports)).
@@ -34,9 +36,9 @@ src/extensions/<id>/
   reads it as data. The fields are `name`, `description`,
   `activate`, `prefetch`, `default`, `required` and `contributes`; the build stops on any other, or
   on a broken rule, naming the file.
-- **The code** exports `activate(ctx)` (or a default function). It may also export `deactivate(ctx)`,
-  which must undo everything `activate` did. Then a switch in Settings applies at once; without it,
-  a switch applies from the next page on.
+- **The code** default-exports `mount(ctx)` (`export function activate(ctx)` works too). It may
+  also export `deactivate(ctx)`, which must undo everything `mount` did. Then a switch in Settings
+  applies at once; without it, a switch applies from the next page on.
 
 ```ts
 // manifest.ts
@@ -197,17 +199,19 @@ own pages keep working.
 `tooling/extensions/manifests.ts` checks every manifest, and that every folder is in the list. The
 build also writes:
 
-| Module    | Used by         | Holds                                                                                                   |
-| --------- | --------------- | ------------------------------------------------------------------------------------------------------- |
-| `__EXT__` | the boot script | `offByDefault`, `required`, and the classes (`classOwners`) and views (`viewOwners`) that belong to one |
+| Module               | Used by                                         | Holds                                                                                                   |
+| -------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `__EXT__`            | the boot script                                 | `offByDefault`, `required`, and the classes (`classOwners`) and views (`viewOwners`) that belong to one |
+| `virtual:cd-games-*` | core, the runtime and the game-aware extensions | the games' tables ([Games](#games))                                                                     |
+| `virtual:cd-en`      | core's `t()`                                    | the English dictionary                                                                                  |
 
 A condition is checked by `match()` (`src/core/ext/conditions.ts`). Activating an extension fetches three things together: its chunk, the runtime chunk
 (`src/core/ext/runtime.ts`, the API behind `ctx`) and, on a non-English page, the lazy dictionary. A
 chunk that fails to load reloads the page once; if it fails again, a toast says so.
 
 Extensions can also arrive at run time: `window.CDE` is a queue of module URLs. Each module exports
-`id`, `manifest` and `activate`. Their state and hook conditions are honoured, and the user's
-switches apply. They cannot add a game: games are read at build time only.
+`id`, `manifest` and `activate` (or a default export). Their state and hook conditions are
+honoured, and the user's switches apply. They cannot add a game: games are read at build time only.
 
 ## Size
 

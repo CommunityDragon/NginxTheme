@@ -80,16 +80,32 @@ export async function readManifests(src: string): Promise<Manifests> {
       throw new Error(`${where}: loadFail must be en.json's ${id}.loadFail`);
     out.set(id, manifest);
   }
-  const listed = [...readFileSync(join(dir, "index.ts"), "utf8").matchAll(LISTED)].map(
-    (match) => match[1],
-  );
-  const missing = extensionIds.filter((id) => !listed.includes(id));
-  if (missing.length) throw new Error(`src/extensions/index.ts: not listed: ${missing.join(", ")}`);
+  checkList(readFileSync(join(dir, "index.ts"), "utf8"), extensionIds);
   return out;
 }
 
-/** an extension's line in src/extensions/index.ts */
-const LISTED = /^\s+([a-z][\w]*): \{ manifest: \w+, load: \(\) => import\("\.\/\1"\) \},$/gm;
+/** an extension's line in src/extensions/index.ts: `id: { manifest: <name>, load: () =>
+ *  import("./id") },` (an id with a "-" in quotes) */
+const LISTED =
+  /^\s+"?([a-z0-9][a-z0-9-]*)"?: \{ manifest: (\w+), load: \(\) => import\("\.\/\1"\) \},$/gm;
+/** a manifest's import there: import <name> from "./<id>/manifest"; */
+const MANIFEST_IMPORT = /^import (\w+) from "\.\/([a-z0-9][a-z0-9-]*)\/manifest";$/gm;
+
+/** throws unless src/extensions/index.ts lists every extension folder once, in id order, each
+ *  with its own manifest */
+function checkList(index: string, extensionIds: string[]) {
+  const where = "src/extensions/index.ts";
+  const folderOf = new Map([...index.matchAll(MANIFEST_IMPORT)].map(([, name, id]) => [name, id]));
+  const listed = [...index.matchAll(LISTED)].map(([, id, name]) => {
+    if (folderOf.get(name) !== id)
+      throw new Error(`${where}: ${id}'s manifest is not ./${id}/manifest`);
+    return id;
+  });
+  const missing = extensionIds.filter((id) => !listed.includes(id));
+  if (missing.length) throw new Error(`${where}: not listed: ${missing.join(", ")}`);
+  if (listed.join() !== [...listed].sort().join())
+    throw new Error(`${where}: list them in id order`);
+}
 
 const toSource = JSON.stringify;
 
