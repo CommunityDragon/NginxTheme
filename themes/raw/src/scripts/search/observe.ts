@@ -27,10 +27,13 @@ type ResultPartEntry = IntersectionObserverEntry & { target: ResultPart };
  */
 const DWELL_MS = 150;
 
-/** Watches every block set (.result-list__block-set). draw.ts adds each new block set to it. */
-export let blockSetObserver: IntersectionObserver;
-/** Watches the blocks (.result-list__block) of the block sets that are on screen. */
-export let blockObserver: IntersectionObserver;
+/** Watches every block set (.result-list__block-set). draw.ts adds each one (watchBlockSet()). */
+let blockSetObserver: IntersectionObserver;
+/**
+ * Watches the blocks (.result-list__block) of the block sets that are on screen. draw.ts adds a
+ * new block of a block set that is on screen (watchBlock()).
+ */
+let blockObserver: IntersectionObserver;
 /** Watches the rows of the blocks that are on screen. */
 let rowObserver: IntersectionObserver;
 
@@ -62,6 +65,16 @@ export function watchNewList(answer: ShownAnswer) {
   blockSetObserver = new IntersectionObserver(
     watchChildrenWhileOnScreen(blockObserver, stopWatchingBlockRows),
   );
+}
+
+/** Starts watching a new block set of the result list. */
+export function watchBlockSet(blockSet: Element) {
+  blockSetObserver.observe(blockSet);
+}
+
+/** Starts watching a new block of a block set that is on screen. */
+export function watchBlock(block: Element) {
+  blockObserver.observe(block);
 }
 
 /** Stops watching the result list: the observers, and the rows waiting to be dressed. */

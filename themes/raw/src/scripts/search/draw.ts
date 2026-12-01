@@ -15,11 +15,11 @@
 import { escapeHtml } from "../shared/text.ts";
 import { currentPathView } from "./display-settings.ts";
 import {
-  blockObserver,
-  blockSetObserver,
   dressRow,
   type ResultPart,
   stopWatching,
+  watchBlock,
+  watchBlockSet,
   watchNewList,
 } from "./observe.ts";
 import { resultsCard } from "./page-elements.ts";
@@ -273,7 +273,7 @@ class ResultDraw {
       this.attachBlockSet();
     } else if (blockSet.isOnScreen) {
       // The first block set is already in the page; if it is on screen, watch its new block.
-      blockObserver.observe(blockSet.lastChild as Element);
+      watchBlock(blockSet.lastChild as Element);
     }
   }
 
@@ -298,9 +298,9 @@ class ResultDraw {
     const blockSet = this.blockSet!;
     if (!blockSet.isConnected) {
       this.resultList.append(blockSet);
-      blockSetObserver.observe(blockSet);
+      watchBlockSet(blockSet);
     } else if (blockSet.isOnScreen) {
-      blockObserver.observe(blockSet.lastChild as Element);
+      watchBlock(blockSet.lastChild as Element);
     }
   }
 }
