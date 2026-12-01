@@ -47,17 +47,29 @@ export const ResultList: FunctionComponent<ResultListProps> = ({ palette }) => {
             ]
           : options}
       </div>
-      {palette.canShowMore ? (
-        <button class="search-results__more" type="button" key="more" onClick={palette.more}>
-          {translate("palette.more")}
-        </button>
-      ) : empty ? (
-        <button class="search-results__more" type="button" key="clr" onClick={palette.clear}>
-          {translate("palette.clear")}
-        </button>
-      ) : null}
+      {buttonUnder(palette)}
     </>
   );
 };
 
 if (import.meta.env.MODE === "development") ResultList.displayName = "ResultList";
+
+/** under the list: "Show more" while there are more results, "Clear" under the recents */
+function buttonUnder(palette: PaletteState) {
+  const translate = palette.tr;
+  if (palette.canShowMore) {
+    return (
+      <button class="search-results__more" type="button" key="more" onClick={palette.more}>
+        {translate("palette.more")}
+      </button>
+    );
+  }
+  if (palette.empty) {
+    return (
+      <button class="search-results__more" type="button" key="clr" onClick={palette.clear}>
+        {translate("palette.clear")}
+      </button>
+    );
+  }
+  return null;
+}

@@ -89,7 +89,7 @@ export function panelContent({
             kind={kind}
             url={url}
             icons={/icons/i.test(route.prefix)}
-            text={kind === "text" || !!binJsonOf(row)}
+            text={kind === "text" || binJsonOf(row) !== undefined}
             loaded={loaded()}
             lang={CD.lang}
           />

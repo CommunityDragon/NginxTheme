@@ -19,47 +19,55 @@ export interface FilePreviewProps {
   lang: string;
 }
 
-// a text preview keeps one box from the empty <pre> to the text, which replaces it in place (its
-// class cleared, so it fades in: details.css)
-const textPreview = (loaded: Preview | null | undefined, lang: string) =>
-  loaded === undefined ? (
-    <pre class="is-loading" />
-  ) : loaded === null ? (
-    <div class="box tall">{t("details.nopv")}</div>
-  ) : "count" in loaded ? (
-    <div class="box tall">
-      <b class="num">{loaded.count.toLocaleString(lang)}</b>
-      {tn("details.objectsN", loaded.count)}
-    </div>
-  ) : (
-    // the highlighter's markup escapes the file's text
-    <pre class="" dangerouslySetInnerHTML={{ __html: loaded.html }} />
-  );
-
 /** the selected file's preview box */
-export const FilePreview: FunctionComponent<FilePreviewProps> = ({
-  kind,
-  url,
-  icons,
-  text,
-  loaded,
-  lang,
-}) => (
-  <div class={kind === "image" && icons ? "file-preview file-preview--icon" : "file-preview"}>
-    {kind === "image" ? (
-      <img alt="" decoding="async" src={url} />
-    ) : kind === "audio" ? (
-      // biome-ignore lint/a11y/useMediaCaption: a preview of a game file, which has no captions
-      <audio controls preload="none" src={url} />
-    ) : kind === "video" ? (
-      // biome-ignore lint/a11y/useMediaCaption: as above
-      <video controls preload="metadata" src={url} />
-    ) : text ? (
-      textPreview(loaded, lang)
-    ) : (
-      <div class="box">{t("details.nopv")}</div>
-    )}
+export const FilePreview: FunctionComponent<FilePreviewProps> = (props) => (
+  <div
+    class={
+      props.kind === "image" && props.icons ? "file-preview file-preview--icon" : "file-preview"
+    }
+  >
+    {previewContent(props)}
   </div>
 );
+
+/** what the box shows for the file's kind */
+function previewContent({ kind, url, text, loaded, lang }: FilePreviewProps) {
+  if (kind === "image") {
+    return <img alt="" decoding="async" src={url} />;
+  }
+  if (kind === "audio") {
+    // biome-ignore lint/a11y/useMediaCaption: a preview of a game file, which has no captions
+    return <audio controls preload="none" src={url} />;
+  }
+  if (kind === "video") {
+    // biome-ignore lint/a11y/useMediaCaption: as above
+    return <video controls preload="metadata" src={url} />;
+  }
+  if (text) {
+    return textPreview(loaded, lang);
+  }
+  return <div class="box">{t("details.nopv")}</div>;
+}
+
+// a text preview keeps one box from the empty <pre> to the text, which replaces it in place (its
+// class cleared, so it fades in: details.css)
+function textPreview(loaded: Preview | null | undefined, lang: string) {
+  if (loaded === undefined) {
+    return <pre class="is-loading" />;
+  }
+  if (loaded === null) {
+    return <div class="box tall">{t("details.nopv")}</div>;
+  }
+  if ("count" in loaded) {
+    return (
+      <div class="box tall">
+        <b class="num">{loaded.count.toLocaleString(lang)}</b>
+        {tn("details.objectsN", loaded.count)}
+      </div>
+    );
+  }
+  // the highlighter's markup escapes the file's text
+  return <pre class="" dangerouslySetInnerHTML={{ __html: loaded.html }} />;
+}
 
 if (import.meta.env.MODE === "development") FilePreview.displayName = "FilePreview";

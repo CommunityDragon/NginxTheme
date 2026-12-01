@@ -23,12 +23,17 @@ type FontBox = { element: HTMLElement; letterWidths: Map<string, number> };
 let nameRoom = 0;
 let fontBoxes: FontBox[] = [];
 
+/** a pixel kept free per measured column (the name's, and the size's while shown), for rounding */
+const SLACK_PER_COLUMN = 1;
+
 const createFontBox = (style: CSSStyleDeclaration): FontBox => {
   const element = doc.createElement("span");
   element.ariaHidden = "true";
   element.style.cssText =
     "position:fixed;top:0;left:0;width:0;height:0;overflow:hidden;visibility:hidden;white-space:pre";
-  for (const property of FONT_PROPERTIES) element.style[property] = style[property];
+  for (const property of FONT_PROPERTIES) {
+    element.style[property] = style[property];
+  }
   doc.body.append(element);
   return { element, letterWidths: new Map() };
 };
@@ -48,14 +53,19 @@ const textWidth = (text: string, fontBox: FontBox) => {
     });
   }
   let width = 0;
-  for (const letter of text) width += fontBox.letterWidths.get(letter) || 0;
+  for (const letter of text) {
+    width += fontBox.letterWidths.get(letter) || 0;
+  }
   return width;
 };
 
 /** fit one name link (a row CD.splitFileName named); a no-op until fitNames() measured the list */
 export function fitName(link: HTMLElement) {
   const [head, stemEnd, extension] = link.children as unknown as HTMLElement[];
-  if (!nameRoom || !extension || head.className !== "file-name__base") return;
+  const isSplitName = extension !== undefined && head.className === "file-name__base";
+  if (nameRoom === 0 || !isSplitName) {
+    return;
+  }
   const [headBox, extensionBox, sizeBox] = fontBoxes;
   const headText = head.textContent || "";
   const sizeText = sizeBox && link.parentElement?.nextElementSibling?.textContent;
@@ -64,50 +74,94 @@ export function fitName(link: HTMLElement) {
     textWidth(stemEnd.textContent || "", headBox) -
     textWidth(extension.textContent || "", extensionBox) -
     (sizeText ? textWidth(sizeText, sizeBox) : 0);
-  let maxWidth = "";
-  if (headText && textWidth(headText, headBox) > headRoom) {
-    const textRoom = headRoom - textWidth("…", headBox);
-    let low = 0;
-    let high = headText.length;
-    while (low < high) {
-      const middle = (low + high + 1) >> 1;
-      if (textWidth(headText.slice(0, middle), headBox) <= textRoom) low = middle;
-      else high = middle - 1;
-    }
-    maxWidth = `${(textWidth(headText.slice(0, low), headBox) + textWidth("…", headBox) + 0.5).toFixed(2)}px`;
+  const isTooLong = headText !== "" && textWidth(headText, headBox) > headRoom;
+  const maxWidth = isTooLong ? cutHeadWidth(headText, headRoom, headBox) : "";
+  if (head.style.maxWidth !== maxWidth) {
+    head.style.maxWidth = maxWidth;
   }
-  if (head.style.maxWidth !== maxWidth) head.style.maxWidth = maxWidth;
+}
+
+/** the head's box when cut: the letters that fit before the ellipsis, and the ellipsis */
+function cutHeadWidth(headText: string, headRoom: number, headBox: FontBox) {
+  const ellipsisWidth = textWidth("…", headBox);
+  const fitting = fittingLength(headText, headRoom - ellipsisWidth, headBox);
+  const width = textWidth(headText.slice(0, fitting), headBox) + ellipsisWidth + 0.5;
+  return `${width.toFixed(2)}px`;
+}
+
+/** the length of the text's longest start that fits the room (a binary search) */
+function fittingLength(text: string, room: number, fontBox: FontBox) {
+  let low = 0;
+  let high = text.length;
+  while (low < high) {
+    const middle = (low + high + 1) >> 1;
+    if (textWidth(text.slice(0, middle), fontBox) <= room) {
+      low = middle;
+    } else {
+      high = middle - 1;
+    }
+  }
+  return low;
 }
 
 /** measure the listing's name column (once the fonts are in) and keep every name fitted to it */
 export function fitNames() {
   const list = doc.getElementById("list");
-  if (!list) return;
-  const links = () => list.querySelectorAll<HTMLElement>("td.link a");
-  const fit = () => {
-    let sampleLink: HTMLElement | undefined;
-    for (const link of links())
-      if (link.firstElementChild?.className === "file-name__base" && link.offsetWidth) {
-        sampleLink = link;
-        break;
-      }
-    if (!sampleLink) return;
-    const sizeCell = sampleLink.parentElement?.nextElementSibling as HTMLElement | null;
-    const sizeShown = !!sizeCell?.offsetWidth;
-    const room =
-      Math.floor(
-        sampleLink.getBoundingClientRect().width +
-          (sizeShown && sizeCell ? sizeCell.getBoundingClientRect().width : 0),
-      ) - (sizeShown ? 2 : 1);
-    if (room === nameRoom && sizeShown === fontBoxes.length > 2) return;
-    nameRoom = room;
-    for (const fontBox of fontBoxes) fontBox.element.remove();
-    fontBoxes = [
-      createFontBox(getComputedStyle(sampleLink)),
-      createFontBox(getComputedStyle(sampleLink.children[2])),
-    ];
-    if (sizeShown && sizeCell) fontBoxes.push(createFontBox(getComputedStyle(sizeCell)));
-    for (const link of links()) fitName(link);
-  };
-  doc.fonts.ready.then(() => new ResizeObserver(fit).observe(list));
+  if (!list) {
+    return;
+  }
+  doc.fonts.ready.then(() => new ResizeObserver(() => fitList(list)).observe(list));
+}
+
+/** measures the room on the first cut name and, when it changed, re-cuts every name */
+function fitList(list: HTMLElement) {
+  const sampleLink = firstCutLink(list);
+  if (!sampleLink) {
+    return;
+  }
+  const sizeCell = sampleLink.parentElement?.nextElementSibling as HTMLElement | null;
+  const shownSizeCell = sizeCell?.offsetWidth ? sizeCell : null;
+  const room = roomOf(sampleLink, shownSizeCell);
+  const isSizeMeasured = fontBoxes.length > 2;
+  if (room === nameRoom && (shownSizeCell !== null) === isSizeMeasured) {
+    return;
+  }
+  nameRoom = room;
+  for (const fontBox of fontBoxes) {
+    fontBox.element.remove();
+  }
+  fontBoxes = [
+    createFontBox(getComputedStyle(sampleLink)),
+    createFontBox(getComputedStyle(sampleLink.children[2])),
+  ];
+  if (shownSizeCell) {
+    fontBoxes.push(createFontBox(getComputedStyle(shownSizeCell)));
+  }
+  for (const link of nameLinks(list)) {
+    fitName(link);
+  }
+}
+
+/** the first shown name that CD.splitFileName cut */
+function firstCutLink(list: HTMLElement) {
+  for (const link of nameLinks(list)) {
+    if (link.firstElementChild?.className === "file-name__base" && link.offsetWidth) {
+      return link;
+    }
+  }
+  return undefined;
+}
+
+function nameLinks(list: HTMLElement) {
+  return list.querySelectorAll<HTMLElement>("td.link a");
+}
+
+/** the name's room: the name column, with the size column while that shows */
+function roomOf(sampleLink: HTMLElement, shownSizeCell: HTMLElement | null) {
+  const nameWidth = sampleLink.getBoundingClientRect().width;
+  if (!shownSizeCell) {
+    return Math.floor(nameWidth) - SLACK_PER_COLUMN;
+  }
+  const bothWidths = nameWidth + shownSizeCell.getBoundingClientRect().width;
+  return Math.floor(bothWidths) - 2 * SLACK_PER_COLUMN;
 }

@@ -31,14 +31,10 @@ export interface FileBodyProps {
 
 /** the selected file: preview, name, buttons, links and facts */
 export const FileBody: FunctionComponent<FileBodyProps> = (props) => {
-  // the name may break before each dot, never inside the extension
-  const name = props.name
-    .split(".")
-    .flatMap((part, i) => (i ? [<wbr />, `.${part}`] : part ? [part] : []));
   return (
     <>
       {props.preview}
-      <h3>{name}</h3>
+      <h3>{breakableName(props.name)}</h3>
       <div class="sub num">{props.summary}</div>
       <FileActions url={props.url} action={props.action} />
       {props.cdn ? (
@@ -62,5 +58,15 @@ export const FileBody: FunctionComponent<FileBodyProps> = (props) => {
     </>
   );
 };
+
+// the name may break before each dot, never inside the extension
+function breakableName(name: string) {
+  return name.split(".").flatMap((part, i) => {
+    if (i > 0) {
+      return [<wbr />, `.${part}`];
+    }
+    return part ? [part] : [];
+  });
+}
 
 if (import.meta.env.MODE === "development") FileBody.displayName = "FileBody";

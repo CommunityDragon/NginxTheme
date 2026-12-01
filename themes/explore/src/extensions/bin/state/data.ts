@@ -31,25 +31,49 @@ export const isAsset = (value: unknown): value is string =>
 export function readFile(data: BinData): BinFile {
   const all = Object.entries(data)
     .filter(([key, value]) => key !== "__linked" && value && typeof value === "object")
-    .sort(([a], [b]) => +isHash(a) - +isHash(b) || (a < b ? -1 : a > b ? 1 : 0)) as Entry[];
+    .sort(([a], [b]) => +isHash(a) - +isHash(b) || compareKeys(a, b)) as Entry[];
   const types = new Map<string, string[]>();
   for (const [key, object] of all) {
     const type = String(object.__type ?? "");
     const keys = types.get(type);
-    keys ? keys.push(key) : types.set(type, [key]);
+    if (keys) {
+      keys.push(key);
+    } else {
+      types.set(type, [key]);
+    }
   }
   const linked = Array.isArray(data.__linked) ? data.__linked.length : 0;
   return { all, byKey: new Map(all), types, linked };
 }
 
+/** keys compared code unit by code unit */
+function compareKeys(left: string, right: string) {
+  if (left < right) {
+    return -1;
+  }
+  if (left > right) {
+    return 1;
+  }
+  return 0;
+}
+
+/** how many of an object's asset paths assetsOf lists */
+const ASSETS_LISTED = 8;
+
 /** the first eight asset paths an object refers to, at any depth */
 export function assetsOf(object: BinObject) {
   const assets = new Set<string>();
   const walk = (value: unknown) => {
-    if (assets.size >= 8) return;
-    if (isAsset(value)) assets.add(value);
-    else if (value && typeof value === "object")
-      for (const child of Object.values(value)) walk(child);
+    if (assets.size >= ASSETS_LISTED) {
+      return;
+    }
+    if (isAsset(value)) {
+      assets.add(value);
+    } else if (value && typeof value === "object") {
+      for (const child of Object.values(value)) {
+        walk(child);
+      }
+    }
   };
   walk(object);
   return assets;
