@@ -35,6 +35,7 @@ mountSearch(hostEl, {
 - `t(key)` returns the translation; `""` or the key itself falls back to the English in `state/strings.ts`. Placeholders are `{n}`, `{pct}` and `{q}`; plurals are `key.one` / `key.other` / ….
 - `from` is what opened it and `fromKeyboard` says it came from the keyboard: only then does focus go back there on close.
 - `mountSearch` is idempotent: later calls update the options and reopen, or (when open) refocus the field. It installs no shortcuts; core owns them.
+- `unmountSearch()` is the extension's `deactivate()`: turned off in Settings, the palette closes at once (the page unlocks) and its tree goes.
 - The CSS is one sheet, `search.css`, imported by `index.ts`, so Vite ships it with the chunk and the preload helper loads it before the palette runs. Classes are BEM `search-*`. The shell's nav styles and navmenu also use `search-palette`, `search-palette__dialog` and `is-closing`, so a rename there reaches them too. Colours come from the page's template variables, with fallbacks.
 
 ## Bench

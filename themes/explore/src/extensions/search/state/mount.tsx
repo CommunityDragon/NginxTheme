@@ -10,6 +10,7 @@
 //   4. show(): closes open popovers, locks the page, tracks the visual viewport, paints the
 //      palette, focuses its field and dispatches cd:search-open
 //      (already open: it paints again and puts focus back in the field instead)
+// unmountSearch() (the extension turned off) closes it at once and takes the tree down.
 
 import { render } from "preact";
 import { SEARCH_OPEN_EVENT, sendEvent } from "../../../lib/events";
@@ -235,4 +236,15 @@ export function mountSearch(
   mounted.opener = opts.from ?? document.activeElement;
   mounted.fromKeyboard = Boolean(opts.fromKeyboard);
   show();
+}
+
+/** Turned off: closes it at once (the page unlocks) and takes its tree down; the page listeners
+ *  of step 1 then find nothing mounted. */
+export function unmountSearch(): void {
+  if (!mounted) {
+    return;
+  }
+  close(true);
+  render(null, mounted.host);
+  mounted = null;
 }

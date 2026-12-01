@@ -7,5 +7,6 @@ export default {
   name: "Sidebar",
   description: "Location and recently visited folders, on wide screens.",
   activate: [{ page: "dir", minWidth: 1241, at: "idle" }],
+  live: true,
   contributes: { places: { "side.panel": 0 } },
 } satisfies Manifest;
