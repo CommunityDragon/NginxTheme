@@ -1,7 +1,7 @@
 // The updater's last check: its sentence at once (so it wraps as it will), the time in it a bar
 // until the digest is in, then that time fading in (.fades-in)
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { when } from "../state/format";
 import { PlaceholderBar } from "./PlaceholderBar";
 

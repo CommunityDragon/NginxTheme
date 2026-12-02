@@ -1,7 +1,7 @@
 // A channel's card in a root's sidebar, on that channel's art: its name and folder, then its values
 import GAMES from "virtual:cd-games-land";
 import type { ComponentChildren, FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 
 /** ChannelCard's props */
 export interface ChannelCardProps {

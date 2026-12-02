@@ -1,5 +1,5 @@
 // The sentences under the panel's title: a folder's contents and age, a file's type, size and age.
-import { t, tn } from "../../../core/i18n";
+import { t, tn } from "../../../api";
 import { bytesOf, type Row, sizeText, timestamp } from "../../../lib/rows";
 
 // CD.formatDate inside a sentence ("Updated {t}."): relative times ("Vor 9 Stunden") lowercased,

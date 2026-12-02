@@ -1,6 +1,6 @@
 // The panel's body for a selected file.
 import type { ComponentChildren, FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import type { FileActionLink } from "../state/file-actions";
 import { CopyButton } from "./CopyButton";
 import { FileActions } from "./FileActions";

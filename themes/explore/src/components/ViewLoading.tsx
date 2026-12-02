@@ -1,7 +1,7 @@
 // A game-data view's loading line. layout.css keeps the view box's placeholder height while this
 // is all it holds (#vwroot:has(> .view-frame__header + .view-loading)).
 import type { FunctionComponent } from "preact";
-import { t } from "../core/i18n";
+import { t } from "../api";
 
 /** ViewLoading takes no props */
 export type ViewLoadingProps = Record<string, never>;

@@ -1,7 +1,7 @@
 // Home, left: the spotlight over a timeline of the other updates, by day
 import type { FunctionComponent } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import type { Digest } from "../state/digest";
 import { dayOf } from "../state/feed-days";
 import { type FeedItem, feedItems } from "../state/feed-items";

@@ -1,11 +1,10 @@
-// The Pinned extension's manifest: when its code loads.
-import type { Manifest } from "../../core/ext/api";
+// The Pinned extension's manifest: its place, which says when it starts.
+import type { Manifest } from "../../api";
 
 /** the sidebar's "Pinned" list: wide screens only, like the side extension */
 export default {
   name: "Pinned",
   description: "Folders and files you pinned, in the sidebar.",
-  activate: [{ page: "dir", minWidth: 1241, at: "idle" }],
-  live: true,
-  contributes: { places: { side: 50 } },
+  page: true,
+  contributes: { places: { side: true } },
 } satisfies Manifest;

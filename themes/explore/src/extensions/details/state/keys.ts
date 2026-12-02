@@ -3,6 +3,8 @@ import { type Row, shownRows } from "../../../lib/rows";
 
 /** what the keys read and do */
 export interface KeyOptions {
+  /** aborted when the extension turns off */
+  signal: AbortSignal;
   /** the selected file, if any */
   selected: () => Row | null;
   /** select a file from the keyboard */
@@ -16,9 +18,13 @@ export interface KeyOptions {
 /** arrow keys move the selection (by a row of cards in the grid), Enter opens the raw file, Esc
  *  closes it or leaves a field */
 export function listenKeys(options: KeyOptions) {
-  document.addEventListener("keydown", (e) => {
-    onKey(e, options);
-  });
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      onKey(e, options);
+    },
+    { signal: options.signal },
+  );
 }
 
 function onKey(e: KeyboardEvent, { selected, select, close, open }: KeyOptions) {

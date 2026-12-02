@@ -1,6 +1,6 @@
 // The newest update as a spotlight on its game's art: its counts as ghost text while they load
 import type { FunctionComponent } from "preact";
-import { t, tn } from "../../../core/i18n";
+import { t, tn } from "../../../api";
 import type { ExportStats } from "../state/digest";
 import { ghostExport, size, took } from "../state/export-stats";
 import type { FeedItem } from "../state/feed-items";

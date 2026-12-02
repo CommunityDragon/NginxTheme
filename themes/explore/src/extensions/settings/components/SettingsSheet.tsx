@@ -1,8 +1,8 @@
 // The sheet's content: theme, language, row density, header art, the extension switches, reset.
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
-import type { Ctx } from "../../../core/ext/api";
-import { t } from "../../../core/i18n";
+import type { PageExt } from "../../../api";
+import { t } from "../../../api";
 import { ExtensionSwitches } from "./ExtensionSwitches";
 import { LanguageSelect } from "./LanguageSelect";
 import { SegmentedControl } from "./SegmentedControl";
@@ -11,8 +11,8 @@ import { ToggleSwitch } from "./ToggleSwitch";
 
 /** SettingsSheet's props */
 export interface SettingsSheetProps {
-  /** the extension host's context */
-  ctx: Ctx;
+  /** the Settings extension's ext */
+  ext: PageExt;
   /** slides the sheet out */
   close: () => void;
 }
@@ -21,8 +21,8 @@ export interface SettingsSheetProps {
 type Theme = "system" | "light" | "dark";
 
 /** the sheet's header and every setting, drawn afresh on each open */
-export const SettingsSheet: FunctionComponent<SettingsSheetProps> = ({ ctx, close }) => {
-  const { CD } = ctx;
+export const SettingsSheet: FunctionComponent<SettingsSheetProps> = ({ ext, close }) => {
+  const { CD } = ext;
   const [theme, pickTheme] = useTheme(CD);
   const [prefs, togglePref] = usePrefs(CD);
 
@@ -67,7 +67,7 @@ export const SettingsSheet: FunctionComponent<SettingsSheetProps> = ({ ctx, clos
             onToggle={() => togglePref("noart", !prefs.noart)}
           />
         </SettingsRow>
-        <ExtensionSwitches ctx={ctx} />
+        <ExtensionSwitches ext={ext} />
         <div class="settings-sheet__footer">
           <button type="button" class="btn" onClick={() => resetSettings(CD)}>
             {t("settings.reset")}

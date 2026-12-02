@@ -7,21 +7,24 @@
 // (components/Landing.tsx, components/GameVersions.tsx). What differs between games comes from their
 // manifests (virtual:cd-games-land, tooling/extensions/games.ts)
 //
-// mount() sets up, in order:
+// The setup does, in order:
 // 1. on another game's root: its landing from the cached game (bars when none), then a fresh one
 //    when the cache is old, or the plain listing back when there is nothing to show;
 // 2. on home and the main game's root: the landing (or home) from the cached digest (placeholders
 //    when none), then a fresh digest when it is old, and the game tiles' versions from it.
+// Turned off, the tiles' versions it filled are emptied again and a dropped block is back in
+// the page (the place gives core's own content back). What arrives after that is not drawn.
 import "./land.css";
 import "./home.css";
 import GAMES, { MAIN, OTHER } from "virtual:cd-games-land";
 import type { ComponentChildren } from "preact";
-import type { Ctx } from "../../core/ext/api";
+import { defineExtension, type PageExt } from "../../api";
 import { GameSidebar } from "./components/GameSidebar";
 import { GameVersions } from "./components/GameVersions";
 import { Home } from "./components/Home";
 import { Landing } from "./components/Landing";
 import { PopularSection } from "./components/PopularSection";
+import type manifest from "./manifest";
 import { type Digest, fetchDigest, MAX_AGE_MS } from "./state/digest";
 import { fetchGame, type Game, gameKey, readGame } from "./state/game";
 import { doc } from "./state/page";
@@ -31,22 +34,43 @@ import { isFew, shape, shapeGuess } from "./state/version-shape";
 /** what the landing shows, rendered into the land place (#land): a new draw updates the last */
 type Paint = (children: ComponentChildren) => void;
 
+/** what the landing needs from the extension */
+type LandExt = Pick<PageExt, "CD" | "signal">;
+
 /** draws home's or a game root's landing from the digest, and refreshes it */
-export default async function mount({ CD, claim, render }: Ctx) {
-  const box = claim("land");
-  const paint: Paint = (children) => render(box, children);
+export default defineExtension<typeof manifest>(async (ext) => {
+  const box = ext.page.claim("land");
+  const paint: Paint = (children) => {
+    if (!ext.signal.aborted) {
+      ext.page.render(box, children);
+    }
+  };
+
+  // a dropped block comes back, so the place can give core's own content back into it
+  const parent = box.parentNode;
+  const next = box.nextSibling;
+  ext.signal.addEventListener(
+    "abort",
+    () => {
+      if (!box.isConnected) {
+        parent?.insertBefore(box, next);
+      }
+    },
+    { once: true },
+  );
+
   // the root of a game other than the main one
-  const game = CD.otherGameRoot;
+  const game = ext.CD.otherGameRoot;
   if (game) {
-    await showGameRoot(CD, box, paint, game);
+    await showGameRoot(ext, box, paint, game);
   } else {
-    await showMainLanding(CD, box, paint);
+    await showMainLanding(ext, box, paint);
   }
-}
+});
 
 /** another game's root: its landing from the cached game (bars when none), then a fresh one when
  *  the cache is old, or the plain listing back when there is nothing to show */
-async function showGameRoot(CD: CDGlobal, box: HTMLElement, paint: Paint, game: string) {
+async function showGameRoot({ CD, signal }: LandExt, box: HTMLElement, paint: Paint, game: string) {
   const cached = readGame(CD, game);
   // nothing cached: the landing with bars at once (A2-n7), what arrives fading in over them
   // (.is-fading-in)
@@ -61,12 +85,18 @@ async function showGameRoot(CD: CDGlobal, box: HTMLElement, paint: Paint, game: 
 
   try {
     const next = await fetchGame(game);
+    if (signal.aborted) {
+      return;
+    }
     if (!next.p.length) {
       throw new Error("no export folders");
     }
     CD.setStored(gameKey(game), JSON.stringify(next));
     draw(next);
   } catch (e) {
+    if (signal.aborted) {
+      return;
+    }
     console.warn("[cd] land", e);
     if (cached) {
       return;
@@ -113,7 +143,7 @@ function GameRoot({ data, game, CD, fadeIn }: GameRootProps) {
 
 /** home and the main game's root: the landing (or home) from the cached digest (placeholders when
  *  none), then a fresh digest when it is old, and the game tiles' versions from it */
-async function showMainLanding(CD: CDGlobal, box: HTMLElement, paint: Paint) {
+async function showMainLanding({ CD, signal }: LandExt, box: HTMLElement, paint: Paint) {
   const onHome = CD.pageType === "home";
   // a digest cached on a main game page has no home data: home fetches its own
   const cached = readDigest(CD);
@@ -124,7 +154,7 @@ async function showMainLanding(CD: CDGlobal, box: HTMLElement, paint: Paint) {
   const fadeIn = !usable;
   const draw = (digest: Digest, wait = false) => {
     paint(<Landing digest={digest} CD={CD} wait={wait} fadeIn={fadeIn} />);
-    fillTileVersions(digest);
+    fillTileVersions(CD, digest, signal);
   };
   if (usable) {
     draw(cached);
@@ -141,12 +171,18 @@ async function showMainLanding(CD: CDGlobal, box: HTMLElement, paint: Paint) {
         draw(partial, true);
       }
     });
+    if (signal.aborted) {
+      return;
+    }
     if (!next.patches.length) {
       throw new Error("no patch folders");
     }
     saveDigest(CD, next);
     draw(next);
   } catch (e) {
+    if (signal.aborted) {
+      return;
+    }
     console.warn("[cd] land", e);
     // a League page's digest still fills home's feed; with nothing cached and nothing fetched, drop
     // the block (and its placeholders) and bring the plain listing back
@@ -159,7 +195,10 @@ async function showMainLanding(CD: CDGlobal, box: HTMLElement, paint: Paint) {
 }
 
 /** the game tiles above: their versions while cd.ver has none yet */
-function fillTileVersions(digest: Digest) {
+function fillTileVersions(CD: LandExt["CD"], digest: Digest, signal: AbortSignal) {
+  if (signal.aborted) {
+    return;
+  }
   const versions: Record<string, string | undefined> = {
     [`${MAIN}/latest`]: digest.live.version || digest.patches[0]?.[0],
     [`${MAIN}/pbe`]: digest.pbe.version,
@@ -167,12 +206,20 @@ function fillTileVersions(digest: Digest) {
   for (const game of OTHER) {
     versions[`${game}/latest`] = digest.liveFolders[game]?.[0];
   }
+
+  // only the empty ones: a version cd.ver already gave stays
+  let filled = false;
   for (const [key, version] of Object.entries(versions)) {
     for (const element of doc.querySelectorAll<HTMLElement>(`[data-ver="${key}"]`)) {
       if (version && !element.textContent) {
         element.textContent = version;
+        filled = true;
       }
     }
+  }
+  // turned off: the tiles show what core fills from cd.ver, as on a page loaded with this off
+  if (filled) {
+    signal.addEventListener("abort", () => CD.fillVersions(), { once: true });
   }
 }
 

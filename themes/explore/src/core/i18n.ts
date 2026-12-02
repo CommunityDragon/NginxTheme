@@ -1,8 +1,8 @@
 // Translation for extensions (lazy chunks only; core uses CD.t with inline English so the English
 // dictionary never ships on the critical path). The English strings come from en.json at build
 // time through the virtual module; other locales are in CD.dictionary from the blocking script plus
-// the lazy extension dictionary (CD.lazyDictionaryUrl) that core/ext/host.ts merges in before an
-// extension activates.
+// the lazy extension dictionary (CD.lazyDictionaryUrl) that core/ext/lazy-dict.ts merges in before
+// an extension starts.
 import english from "virtual:cd-en";
 
 /** the key's string in the UI language, else English, else the key; {name} placeholders filled */
@@ -12,7 +12,7 @@ export const t = (key: string, values?: Record<string, string | number>): string
 };
 
 /** English fallback for strings that stay out of the shared English chunk (the game-data view
- *  words, core/view-words.ts). Kept apart from CD.dictionary so an English plural form (`.one`)
+ *  words, core/ext/words.ts). Kept apart from CD.dictionary so an English plural form (`.one`)
  *  never wins over the current language's `.other` in tn. */
 export const enFallback = (strings: Record<string, string>) => {
   for (const key in strings) {

@@ -1,6 +1,6 @@
 // The phone sheet's markup: search, games, pins, projects, community links, this page, settings
 // and the theme, with Support us at the bottom, from the desktop menus' links.
-import type { Ctx } from "../../../core/ext/api";
+import type { PageExt } from "../../../api";
 import { escapeHtml } from "../../../lib/html";
 import { icon, word } from "./words";
 
@@ -27,7 +27,7 @@ const section = (title: string, className: string, children: Node[]) => {
 };
 
 /** builds the sheet (hidden) after the nav (the nav.after place), from the desktop menus' links */
-export function sheetMarkup(mount: Ctx["mount"]): SheetMarkup {
+export function sheetMarkup(mount: PageExt["page"]["mount"]): SheetMarkup {
   const doc = document;
   const CD = window.CD;
 

@@ -2,7 +2,7 @@
 // pick goes into the hash (#103/103009), which sets the hero art.
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { gameDataRoot, lolGameDataUrl } from "../../../lib/game-data";
 import type { Champion, Skin } from "../state/types";
 

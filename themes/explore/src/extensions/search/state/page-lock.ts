@@ -1,7 +1,7 @@
 // The page under the palette stays still without a scroll bar jump; on iPhone Safari 26
 // (overscanTop() > 0) html overflow stays normal so WebKit paints .search-palette__scrim past
 // 100dvh behind the URL bar.
-import { overscanTop } from "../../../core/scroll";
+import { overscanTop } from "../../../lib/scroll";
 
 let saved: { overflow: string; scrollbarGutter: string; scrollY: number } | null = null;
 

@@ -1,10 +1,10 @@
-// The emblem view's manifest: when its code loads.
-import type { Manifest } from "../../core/ext/api";
+// The emblem view's manifest: its view.
+import type { Manifest } from "../../api";
 
 /** the summoner and ranked emblem folders (path views, boot.ts) */
 export default {
   name: "Emblems",
   description: "Summoner and ranked emblems as a gallery.",
-  activate: [{ view: "emblem" }],
-  contributes: { places: { "view.root": 0 } },
+  page: true,
+  contributes: { view: true, places: { "view.root": true } },
 } satisfies Manifest;

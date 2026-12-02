@@ -1,7 +1,14 @@
 // One sort of the listing: the rows (or vlist's arrays) reordered as nginx orders them, the heads'
 // links flipped, the query written into the URL
 import { SORT_EVENT, sendEvent } from "../../../lib/events";
-import { bytesOf, decodeSafely, type ListRows, orderRows, timestamp } from "../../../lib/rows";
+import {
+  bytesOf,
+  decodeSafely,
+  type ListRows,
+  orderRows,
+  type Row,
+  timestamp,
+} from "../../../lib/rows";
 import type { ExactValues } from "./exact";
 
 /** one row as the sort compares it */
@@ -59,6 +66,101 @@ export function sortRows(
   writeOrderIntoUrl(order);
   // vlist and the grid repaint from the reordered rows
   sendEvent(SORT_EVENT);
+}
+
+/** What the listing looked like before the first sort: restore() puts it back (the order of the
+ *  table's rows or vlist's arrays, the links, the heads, the URL's C and O) */
+export function captureOrder(list: HTMLElement, virtualRows: ListRows | undefined, rows: Row[]) {
+  const tableBody = list.querySelector<HTMLTableSectionElement>("tbody:not(.is-virtual)");
+  const tableRows = tableBody ? [...tableBody.rows] : [];
+  const rowHrefs = tableRows.map((tableRow) => rowLink(tableRow)?.getAttribute("href") ?? null);
+  const upLink = tableBody?.querySelector("tr.up a");
+  const upHref = upLink?.getAttribute("href") ?? null;
+  const virtual = virtualRows && {
+    href: virtualRows.href.slice(),
+    name: virtualRows.name.slice(),
+    size: virtualRows.size.slice(),
+    date: virtualRows.date.slice(),
+  };
+  const modelRows = rows.map((row) => ({ row, href: row.href }));
+  const heads = [...list.querySelectorAll<HTMLElement>("thead th")].map((headCell) => ({
+    headCell,
+    className: headCell.className,
+    ariaSort: headCell.getAttribute("aria-sort"),
+    hrefs: [...headCell.querySelectorAll("a")].map(
+      (anchor) => [anchor, anchor.getAttribute("href")] as const,
+    ),
+  }));
+  const params = new URL(location.href).searchParams;
+  const urlC = params.get("C");
+  const urlO = params.get("O");
+
+  const restoreTable = () => {
+    if (!tableBody) {
+      return;
+    }
+    const fragment = document.createDocumentFragment();
+    tableRows.forEach((tableRow, i) => {
+      const href = rowHrefs[i];
+      const link = rowLink(tableRow);
+      if (link && href !== null) {
+        link.setAttribute("href", href);
+      }
+      fragment.append(tableRow);
+    });
+    tableBody.append(fragment);
+    if (upLink && upHref !== null) {
+      upLink.setAttribute("href", upHref);
+    }
+  };
+  const restoreRowArrays = () => {
+    if (virtual && virtualRows) {
+      for (const field of ["href", "name", "size", "date"] as const) {
+        virtualRows[field].splice(0, virtualRows[field].length, ...virtual[field]);
+      }
+    }
+    rows.splice(0, rows.length, ...modelRows.map((entry) => entry.row));
+    for (const { row, href } of modelRows) {
+      row.href = href;
+    }
+  };
+  const restoreHeads = () => {
+    for (const { headCell, className, ariaSort, hrefs } of heads) {
+      headCell.className = className;
+      if (ariaSort === null) {
+        headCell.removeAttribute("aria-sort");
+      } else {
+        headCell.setAttribute("aria-sort", ariaSort);
+      }
+      for (const [link, href] of hrefs) {
+        if (href !== null) {
+          link.setAttribute("href", href);
+        }
+      }
+    }
+  };
+  const restoreUrl = () => {
+    const url = new URL(location.href);
+    for (const [key, value] of [
+      ["C", urlC],
+      ["O", urlO],
+    ] as const) {
+      if (value === null) {
+        url.searchParams.delete(key);
+      } else {
+        url.searchParams.set(key, value);
+      }
+    }
+    history.replaceState(history.state, "", url);
+  };
+
+  return function restore() {
+    restoreTable();
+    restoreRowArrays();
+    restoreHeads();
+    restoreUrl();
+    sendEvent(SORT_EVENT);
+  };
 }
 
 /** nginx's ?O= for a direction */

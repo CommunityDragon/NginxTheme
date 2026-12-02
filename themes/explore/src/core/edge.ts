@@ -1,6 +1,7 @@
 // The nav bar's place on iPhone Safari 26.0 (html.edge); main.ts imports it for that alone.
+
+import { onScroll, scrollTop } from "../lib/scroll";
 import { $, doc, hasClass } from "./dom";
-import { onScroll, scrollTop } from "./scroll";
 
 // Once a keyboard has been up, Safari keeps the visual viewport `gap` px (some 20) shorter than the
 // layout viewport whenever its own bar is small, and then draws everything fixed or sticky too

@@ -1,24 +1,24 @@
 // The extension switches; every extension but this one (required) can be turned off.
 import type { FunctionComponent } from "preact";
-import type { Ctx, ExtInfo } from "../../../core/ext/api";
-import { t } from "../../../core/i18n";
+import type { ExtInfo, PageExt } from "../../../api";
+import { t } from "../../../api";
 import { SettingsRow } from "./SettingsRow";
 import { ToggleSwitch } from "./ToggleSwitch";
 
 /** ExtensionSwitches's props */
 export interface ExtensionSwitchesProps {
-  /** the extension host's context: its list and switches */
-  ctx: Ctx;
+  /** the Settings extension's ext: the extension list and switches */
+  ext: Pick<PageExt, "CD" | "extensions">;
 }
 
 /** the switches of every extension that can be turned off */
-export const ExtensionSwitches: FunctionComponent<ExtensionSwitchesProps> = ({ ctx }) => {
-  void ctx.extensions.version.value; // a toggle draws the list again
-  const switchable = ctx.extensions
+export const ExtensionSwitches: FunctionComponent<ExtensionSwitchesProps> = ({ ext }) => {
+  void ext.extensions.version.value; // a toggle draws the list again
+  const switchable = ext.extensions
     .list()
     .filter((extension) => !extension.required)
-    .sort((a, b) => a.name.localeCompare(b.name, ctx.CD.lang));
-  // switched on or off for the next page (not live): the page still runs it as it loaded
+    .sort((a, b) => a.name.localeCompare(b.name, ext.CD.lang));
+  // a switch turned on waits for the next page (turning one off applies at once)
   const pendingReload = switchable.some((extension) => extension.want !== extension.on);
   const gameExtensions = switchable.filter((extension) => extension.game);
   const sharedDescription = sharedDescriptionOf(gameExtensions);
@@ -29,13 +29,13 @@ export const ExtensionSwitches: FunctionComponent<ExtensionSwitchesProps> = ({ c
       <p class="extension-switches__description">{t("settings.extensionsDesc")}</p>
       {switchable
         .filter((extension) => !extension.game)
-        .map((extension) => switchRow(ctx, extension, extension.description))}
+        .map((extension) => switchRow(ext, extension, extension.description))}
       {gameExtensions.length > 0 && (
         <>
           <h4>{t("games.label")}</h4>
           {sharedDescription && <p class="extension-switches__description">{sharedDescription}</p>}
           {gameExtensions.map((extension) =>
-            switchRow(ctx, extension, sharedDescription ? undefined : extension.description),
+            switchRow(ext, extension, sharedDescription ? undefined : extension.description),
           )}
         </>
       )}
@@ -57,13 +57,13 @@ function sharedDescriptionOf(gameExtensions: ExtInfo[]) {
 }
 
 /** an extension's row with its switch */
-function switchRow(ctx: Ctx, extension: ExtInfo, description?: string) {
+function switchRow(ext: Pick<PageExt, "extensions">, extension: ExtInfo, description?: string) {
   return (
     <SettingsRow label={extension.name} description={description} toggles>
       <ToggleSwitch
         checked={extension.want}
         label={extension.name}
-        onToggle={() => ctx.extensions.set(extension.id, !extension.want)}
+        onToggle={() => ext.extensions.set(extension.id, !extension.want)}
       />
     </SettingsRow>
   );

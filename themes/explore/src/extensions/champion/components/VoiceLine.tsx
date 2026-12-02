@@ -2,7 +2,7 @@
 // one shared Audio, so starting one stops the others.
 import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 
 /** one Audio for every play button, so starting one line stops the others */
 const player = new Audio();

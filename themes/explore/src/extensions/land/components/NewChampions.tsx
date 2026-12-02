@@ -1,7 +1,7 @@
 // "New  Ambessa  Mel": the champions that came with a patch of the main game
 import { MAIN } from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import type { Champion } from "../state/digest";
 import { GAME_DATA_DIR } from "../state/home-data";
 

@@ -29,6 +29,8 @@ export interface Panel {
   keep(): void;
   /** the open panel's links */
   links(): HTMLElement[];
+  /** drops every pending timer (the extension turns off) */
+  dispose(): void;
 }
 
 /** the desktop panel's motion over the shared popup */
@@ -114,6 +116,15 @@ export function desktopPanel(shared: Popup): Panel {
       clearTimeout(hideTimer);
     },
     links: () => (current < 0 ? [] : [...panels[current].querySelectorAll<HTMLElement>("a[href]")]),
+    dispose: () => {
+      clearTimeout(openTimer);
+      clearTimeout(closeTimer);
+      clearTimeout(hideTimer);
+      for (const timer of leaving.values()) {
+        clearTimeout(timer);
+      }
+      leaving.clear();
+    },
   };
 }
 

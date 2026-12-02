@@ -1,6 +1,7 @@
 // The shared popup under the nav (an overlay box): the three panels (#gpop, #ppop, #lpop) move
-// into it (ctx.move), each with its trigger, and leave the native popover behind.
-import type { Ctx } from "../../../core/ext/api";
+// into it (ext.page.move), each with its trigger, and leave the native popover behind.
+import type { PageExt } from "../../../api";
+import { onAbort, restoreAttributes } from "./restore";
 
 /** the shared popup and the panels in it */
 export interface Popup {
@@ -19,13 +20,13 @@ export interface Popup {
 /** builds the shared popup and moves the panels into it; menuButton is the Projects (phone menu)
  *  button */
 export function sharedPopup(
-  { mount, move }: Pick<Ctx, "mount" | "move">,
+  { page, signal }: Pick<PageExt, "page" | "signal">,
   nav: HTMLElement,
   menuButton: HTMLElement | null,
   phone: MediaQueryList,
 ): Popup {
   const doc = document;
-  const positioner = mount("overlay", { class: "nav-menu" });
+  const positioner = page.mount("overlay", { class: "nav-menu" });
   positioner.hidden = true;
   const popup = doc.createElement("div");
   popup.className = "nav-menu__popup glass";
@@ -47,13 +48,17 @@ export function sharedPopup(
         reopen = triggers.length;
       }
     }
+    // turned off: the panel is a native popover again, as core's markup had it, and its trigger
+    // opens it
+    restoreAttributes(signal, panel, ["popover", "style", "class", "hidden"]);
+    restoreAttributes(signal, trigger, ["popovertarget", "aria-expanded", "aria-controls"]);
     panel.removeAttribute("popover");
     // and drop the fixed-popover geometry core placed it with then (main.ts), or the panel keeps
     // that left/top inside the shared popup
     panel.removeAttribute("style");
     panel.classList.remove("glass", "up");
     panel.hidden = true;
-    move(panel, popup);
+    page.move(panel, popup);
     trigger.removeAttribute("popovertarget");
     trigger.setAttribute("aria-expanded", "false");
     trigger.setAttribute("aria-controls", id);
@@ -64,11 +69,18 @@ export function sharedPopup(
 }
 
 /** the current game, as raw marks it (main.css also highlights it from g-<game> on <html>) */
-export function markCurrentGame() {
+export function markCurrentGame(signal: AbortSignal) {
   const CD = window.CD;
   if (CD?.pageType !== "home") {
-    for (const link of document.querySelectorAll<HTMLElement>("#gpop a[data-g]")) {
+    const links = [...document.querySelectorAll<HTMLElement>("#gpop a[data-g]")];
+    const wasOn = links.map((link) => link.classList.contains("on"));
+    for (const link of links) {
       link.classList.toggle("on", link.dataset.g === CD?.game);
     }
+    onAbort(signal, () => {
+      for (const [index, link] of links.entries()) {
+        link.classList.toggle("on", wasOn[index]);
+      }
+    });
   }
 }

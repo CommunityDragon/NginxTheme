@@ -1,7 +1,7 @@
 // A channel card's version, build and "updated" line. Each is a new element (its key) once it
 // arrives, so it fades in (.fades-in)
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { when } from "../state/format";
 
 /** ChannelCardValues's props */

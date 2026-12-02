@@ -1,5 +1,5 @@
 // The buttons other extensions add for a file (contributes.fileActions).
-import type { Ctx } from "../../../core/ext/api";
+import type { PageExt } from "../../../api";
 
 /** a file action's link, its label translated */
 export interface FileActionLink {
@@ -10,8 +10,8 @@ export interface FileActionLink {
 
 /** other extensions' buttons for a file (contributes.fileActions): the first that matches is
  *  primary */
-export function fileActions(ctx: Ctx) {
-  const actions = ctx
+export function fileActions(ext: Pick<PageExt, "contributions" | "CD">) {
+  const actions = ext
     .contributions("fileActions")
     .map((action) => ({ ...action, pattern: new RegExp(action.match, "i") }));
   return (name: string): FileActionLink | undefined => {
@@ -20,7 +20,7 @@ export function fileActions(ctx: Ctx) {
       if (match) {
         return {
           icon: action.icon,
-          label: ctx.t(action.label, action.en),
+          label: ext.CD.t(action.label, action.en),
           href: action.href.replace(/\{(name|\d+)\}/g, (_, group) =>
             encodeURIComponent(group === "name" ? name : match[+group] || ""),
           ),

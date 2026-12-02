@@ -1,7 +1,7 @@
 // Build side of the extension system (src/core/ext/): reads every src/extensions/<id>/manifest.ts
 // and every game, shared/games/<id>/game.ts (an extension with contributes.game), and checks them
-// (manifest-check.ts) and that src/extensions/index.ts lists every extension folder. Core reads the
-// manifests itself, through that list; the build only hands the boot script what it needs before
+// (manifest-check.ts). Core gets the extensions compiled (src/core/ext/compile.ts) as the module
+// virtual:cd-extensions, each with a loader for its code; the boot script gets what it needs before
 // core runs (__EXT__: which are off by default, which can't be turned off, the <html> classes and
 // views that belong to one, dropped when it is off). A game's own tables are games.ts's.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -9,7 +9,8 @@ import { join } from "node:path";
 import { transformWithEsbuild } from "vite";
 import type { Game } from "../../../../shared/games/types.ts";
 import { GAMES } from "../../../../shared/tooling/games.ts";
-import type { Manifest } from "../../src/core/ext/api";
+import type { Manifest } from "../../src/api/types.ts";
+import { compile } from "../../src/core/ext/compile.ts";
 import { check } from "./manifest-check.ts";
 
 /** every extension's manifest by id, the games' included */
@@ -53,7 +54,7 @@ function gameManifest(id: string, game: Game): Manifest {
     throw new Error(`shared/games/${id}/i18n/en.json: no games.${id}`);
   }
   // Settings describes a game itself (src/core/ext/registry.ts)
-  return { name, description: "", activate: [], contributes: { game } };
+  return { name, description: "", contributes: { game } };
 }
 
 /** every extension, sorted by id: the folders of src/extensions/ with a manifest and the games;
@@ -62,7 +63,6 @@ export async function readManifests(src: string): Promise<Manifests> {
   const dir = extensionsDir(src);
   const games = readdirSync(GAMES).filter((id) => existsSync(join(GAMES, id, "game.ts")));
   const extensionIds = readdirSync(dir).filter((id) => existsSync(join(dir, id, "manifest.ts")));
-  const english = JSON.parse(readFileSync(join(src, "i18n/locales/en.json"), "utf8"));
   const out: Manifests = new Map();
   for (const id of [...games, ...extensionIds].sort()) {
     const isGame = games.includes(id);
@@ -84,40 +84,11 @@ export async function readManifests(src: string): Promise<Manifests> {
     if (!isGame && !extensionIndex(dir, id)) {
       throw new Error(`${where}: no index.ts(x) next to it`);
     }
-    if (!isGame && manifest.loadFail !== english[id]?.loadFail) {
-      throw new Error(`${where}: loadFail must be en.json's ${id}.loadFail`);
-    }
     out.set(id, manifest);
   }
-  checkList(readFileSync(join(dir, "index.ts"), "utf8"), extensionIds);
+  // an order cycle among the places' after/before throws here, not in the page
+  compile(Object.fromEntries([...out].filter(([, manifest]) => !manifest.contributes?.game)));
   return out;
-}
-
-/** an extension's line in src/extensions/index.ts: `id: { manifest: <name>, load: () =>
- *  import("./id") },` (an id with a "-" in quotes) */
-const LISTED =
-  /^\s+"?([a-z0-9][a-z0-9-]*)"?: \{ manifest: (\w+), load: \(\) => import\("\.\/\1"\) \},$/gm;
-/** a manifest's import there: import <name> from "./<id>/manifest"; */
-const MANIFEST_IMPORT = /^import (\w+) from "\.\/([a-z0-9][a-z0-9-]*)\/manifest";$/gm;
-
-/** throws unless src/extensions/index.ts lists every extension folder once, in id order, each
- *  with its own manifest */
-function checkList(index: string, extensionIds: string[]) {
-  const where = "src/extensions/index.ts";
-  const folderOf = new Map([...index.matchAll(MANIFEST_IMPORT)].map(([, name, id]) => [name, id]));
-  const listed = [...index.matchAll(LISTED)].map(([, id, name]) => {
-    if (folderOf.get(name) !== id) {
-      throw new Error(`${where}: ${id}'s manifest is not ./${id}/manifest`);
-    }
-    return id;
-  });
-  const missing = extensionIds.filter((id) => !listed.includes(id));
-  if (missing.length) {
-    throw new Error(`${where}: not listed: ${missing.join(", ")}`);
-  }
-  if (listed.join() !== [...listed].sort().join()) {
-    throw new Error(`${where}: list them in id order`);
-  }
 }
 
 const toSource = JSON.stringify;
@@ -138,11 +109,26 @@ export function bootDefine(manifests: Manifests) {
     for (const className of manifest.contributes?.reserve || []) {
       classOwners[className] = id;
     }
-    for (const condition of manifest.activate) {
-      if (typeof condition.view === "string" && condition.view) {
-        viewOwners[condition.view] = id;
-      }
+    if (manifest.contributes?.view) {
+      viewOwners[id] = id;
     }
   }
   return toSource({ offByDefault, required, classOwners, viewOwners });
+}
+
+/** virtual:cd-extensions: every built-in extension but the games, compiled, with its English
+ *  loadFail (en.json's `<id>.loadFail`) and a loader for its code (one chunk each) */
+export function extensionsModule(src: string, manifests: Manifests) {
+  const builtIn = Object.fromEntries(
+    [...manifests].filter(([, manifest]) => !manifest.contributes?.game),
+  );
+  const english = JSON.parse(readFileSync(join(src, "i18n/locales/en.json"), "utf8"));
+  const entries = compile(builtIn);
+  const lines = Object.entries(entries).map(([id, entry]) => {
+    const loadFail = english[id]?.loadFail;
+    const data = toSource(typeof loadFail === "string" ? { ...entry, loadFail } : entry);
+    const index = extensionIndex(extensionsDir(src), id);
+    return `  ${toSource(id)}: ${data.slice(0, -1)}, load: () => import(${toSource(index)}) },`;
+  });
+  return `export default {\n${lines.join("\n")}\n};\n`;
 }

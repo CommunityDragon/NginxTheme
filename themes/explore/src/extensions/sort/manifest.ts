@@ -1,11 +1,11 @@
-// The Sorting extension's manifest: when its code loads.
-import type { Manifest } from "../../core/ext/api";
+// The Sorting extension's manifest: its trigger.
+import type { Manifest } from "../../api";
 
-/** the listing's column heads sort in place; until this activates (or when it is off) they are
- *  nginx's plain sort links */
+/** the listing's column heads (the list.sort trigger) sort in place; until this starts (or when it
+ *  is off) they are nginx's plain sort links */
 export default {
   name: "Sorting",
   description: "Sorts a folder by name, size or date without reloading.",
-  activate: [{ press: "#list thead a" }],
-  prefetch: [{ hover: "#list thead a" }],
+  page: true,
+  contributes: { triggers: { "list.sort": true } },
 } satisfies Manifest;

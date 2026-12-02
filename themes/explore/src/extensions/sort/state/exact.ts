@@ -5,10 +5,10 @@
 export type ExactValues = Map<string, [number, number]>;
 
 /** a getter that fetches them once, on its first call */
-export function exactValues() {
+export function exactValues(signal?: AbortSignal) {
   let exact: Promise<ExactValues | null> | undefined;
   return () =>
-    (exact ??= fetch(`/json${location.pathname}`)
+    (exact ??= fetch(`/json${location.pathname}`, { signal })
       .then((response) => (response.ok ? response.json() : null))
       .then((entries: { name: string; mtime?: string; size?: number }[] | null) => {
         if (!Array.isArray(entries)) {

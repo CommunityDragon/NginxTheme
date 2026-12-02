@@ -32,8 +32,8 @@ const LOGICAL_OPERATORS = new Set([
 const KNOWN_WALLS: Record<string, string> = {};
 
 /**
- * The ids of the elements an extension's things go into through ctx.render, mount and claim (the
- * `at` selectors of src/core/ext/places.ts). An extension that looks one up and puts something in
+ * The ids of the elements an extension's things go into through ext.page.render, mount and claim
+ * (the `at` selectors of src/core/ext/tables.ts). An extension that looks one up and puts something in
  * it, or puts something in the page's body or head, goes around those places.
  */
 const PLACE_IDS = placeIds();
@@ -78,7 +78,6 @@ for (const source of sources) {
     checkMounts(source);
   }
 }
-checkExtensionList();
 
 if (problems.length > 0) {
   console.error(problems.join("\n"));
@@ -373,7 +372,7 @@ function functionName(node: typescript.Node) {
 }
 
 function placeIds() {
-  const path = join(SOURCE_DIR, "core", "ext", "places.ts");
+  const path = join(SOURCE_DIR, "core", "ext", "tables.ts");
   if (!existsSync(path)) {
     return new Set<string>();
   }
@@ -384,9 +383,9 @@ function placeIds() {
 }
 
 /**
- * An extension puts its things in the page through its ctx (src/extensions/README.md, "Where an
+ * An extension puts its things in the page through ext.page (src/extensions/README.md, "Where an
  * extension can put things"): no DOM insertion into, and no preact render() into, a place's element
- * it looked up itself, or the page's body or head; and no <style> of its own (ctx.style). Each is
+ * it looked up itself, or the page's body or head; and no <style> of its own (ext.page.style). Each is
  * undone when it turns off. A lookup counts directly, through closest(), a child query, `a || b`,
  * or a name that holds one (the name's nearest declaration: a parameter is not a lookup).
  */
@@ -440,7 +439,7 @@ function checkMounts(source: SourceFile) {
       target !== undefined &&
       isPageElement(target, holds);
     if (isRenderIntoPage) {
-      report(source, call, "render() into the page: use ctx.render into a place");
+      report(source, call, "render() into the page: use ext.page.render into a place");
     }
     if (!typescript.isPropertyAccessExpression(callee)) {
       return;
@@ -450,13 +449,13 @@ function checkMounts(source: SourceFile) {
       report(
         source,
         call,
-        `${method}() into the page: mount or render into a place (ctx.mount, ctx.render)`,
+        `${method}() into the page: mount or render into a place (ext.page.mount, ext.page.render)`,
       );
     }
     const isStyleElement =
       method === "createElement" && stringArgument(call)?.toLowerCase() === "style";
     if (isStyleElement) {
-      report(source, call, "a <style> of its own: use ctx.style, which goes when it turns off");
+      report(source, call, "a <style> of its own: use ext.page.style, which goes when it turns off");
     }
   }
 }
@@ -542,29 +541,4 @@ function unwrap(expression: typescript.Expression): typescript.Expression {
 function stringArgument(call: typescript.CallExpression) {
   const first = call.arguments[0];
   return first && typescript.isStringLiteralLike(first) ? first.text : undefined;
-}
-
-/** every extension folder (one with a manifest.ts) is in src/extensions/index.ts, and only those */
-function checkExtensionList() {
-  const listPath = join(SOURCE_DIR, "extensions", "index.ts");
-  if (!existsSync(listPath)) {
-    return;
-  }
-  const list = readFileSync(listPath, "utf8");
-  const listed = new Set(
-    [...list.matchAll(/from "\.\/([^/"]+)\/manifest"/g)].map((match) => match[1]),
-  );
-  const folders = readdirSync(join(SOURCE_DIR, "extensions")).filter((name) =>
-    existsSync(join(SOURCE_DIR, "extensions", name, "manifest.ts")),
-  );
-  for (const folder of folders) {
-    if (!listed.has(folder)) {
-      problems.push(`src/extensions/index.ts: the ${folder} extension is missing from the list`);
-    }
-  }
-  for (const name of listed) {
-    if (!folders.includes(name)) {
-      problems.push(`src/extensions/index.ts: ${name} is listed but has no ${name}/manifest.ts`);
-    }
-  }
 }

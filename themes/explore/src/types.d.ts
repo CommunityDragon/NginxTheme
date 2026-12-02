@@ -74,6 +74,17 @@ interface Window {
    *  (core/ext/runtime.ts) */
   CDE?: string[];
 }
+/** every extension of src/extensions/, by id: its compiled manifest and its code
+ *  (tooling/plugin/virtual.ts) */
+declare module "virtual:cd-extensions" {
+  const entries: Record<
+    string,
+    import("./core/ext/compile").Entry & {
+      load(): Promise<import("./api/types").ExtensionModule>;
+    }
+  >;
+  export default entries;
+}
 declare module "virtual:cd-en" {
   const en: Record<string, string>;
   export default en;
@@ -101,7 +112,7 @@ declare module "virtual:cd-games-land" {
   export const MAIN: string;
   /** the other games, in home order */
   export const OTHER: string[];
-  /** game -> its landing data (api.ts Game; left out: the default there) */
+  /** game -> its landing data (shared/games/types.ts Game; left out: the default there) */
   const games: Record<
     string,
     {

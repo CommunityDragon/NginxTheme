@@ -4,7 +4,7 @@
 // and nested lists/maps past a small size stay folded until clicked. Search and bulk rendering run
 // in idle-time slices. The parsed file is cached in IndexedDB and revalidated with its ETag.
 //
-// mount() sets up, in order:
+// The setup does, in order:
 // 1. the frame, in its places: copy-link and open-JSON in the pathbar (view.actions), the toolbar
 //    and the tree in #center (view.center), the side index in #side (view.side), the details card
 //    in #details (details);
@@ -14,18 +14,21 @@
 // 5. the events: side index clicks, the filter, the toolbar's tabs and expand button, and "/";
 // 6. draws the side index, the details card and the first page of objects, and scrolls to the
 //    object in the hash.
-import { patchRoot } from "../../core/route";
+// Turned off, it hides nothing it showed: the details panel's core content comes back, and the
+// layout's no-details class too.
+
+import type { PageExt } from "../../api";
+import { defineExtension, patchRoot } from "../../api";
 import { connectCopyButtons, copyText } from "../../lib/clipboard";
-import { type Dict, loadStrings, type Translate } from "../../lib/dict";
+import type { Translate } from "../../lib/dict";
 import { fragment } from "../../lib/fragment";
 import "../../styles/tool-views.css";
-import type { Ctx } from "../../core/ext/api";
 import { LoadError } from "./components/LoadError";
 import { ObjectDetails } from "./components/ObjectDetails";
 import { PathActions } from "./components/PathActions";
 import { SideIndex } from "./components/SideIndex";
 import { Toolbar } from "./components/Toolbar";
-import en from "./i18n/en.json";
+import type manifest from "./manifest";
 import { type BinFile, readFile } from "./state/data";
 import { fetchJson } from "./state/fetch";
 import { createList } from "./state/list";
@@ -33,10 +36,6 @@ import { createSearch } from "./state/search";
 import { createTree } from "./state/tree";
 import { type ViewState, viewState } from "./state/view";
 import "./bin.css";
-
-const lazyDictionaries = import.meta.glob<Dict>(["./i18n/*.json", "!./i18n/en.json"], {
-  import: "default",
-});
 
 /** how long typing in the filter pauses before it searches */
 const FILTER_PAUSE_MS = 120;
@@ -63,7 +62,7 @@ interface Frame {
   side: HTMLElement;
   /** #details, the selected object's card */
   detailsPane: HTMLElement;
-  render: Ctx["render"];
+  render: PageExt["page"]["render"];
 }
 
 /** the loaded file and what its panes are drawn with */
@@ -76,14 +75,17 @@ interface Viewer {
 }
 
 /** shows the .bin named by ?bin= as a tree */
-export default async function mount(ctx: Ctx) {
-  const t: Translate = await loadStrings(en, lazyDictionaries);
+export default defineExtension<typeof manifest>(async (ext) => {
+  const { t } = ext;
   const source = binSource();
-  const rawOf = rawUrlOf(ctx.CD);
-  const frame = buildFrame(ctx, t, source.jsonUrl.href);
+  const rawOf = rawUrlOf(ext.CD);
+  const frame = buildFrame(ext, t, source.jsonUrl.href);
 
   showLoading(frame.box, t, source.file);
   const result = await fetchBinJson(source.jsonUrl);
+  if (ext.signal.aborted) {
+    return;
+  }
   if (typeof result === "number") {
     frame.bar.hidden = true;
     await showLoadError(frame.box, t, { status: result, file: source.file, binUrl: source.binUrl });
@@ -94,11 +96,12 @@ export default async function mount(ctx: Ctx) {
   const state = viewState(bin, hashKey);
   const viewer: Viewer = { t, source, rawOf, bin, state };
 
-  const drawSide = sideDrawer(ctx.CD, frame, viewer);
+  const drawSide = sideDrawer(ext.CD, frame, viewer);
   const drawDetails = () => drawDetailsCard(frame, viewer);
   const tree = createTree({ t, rawOf, query: () => state.query.trim() });
   const list = createList({
     t,
+    signal: ext.signal,
     box: frame.box,
     state,
     bin,
@@ -106,20 +109,29 @@ export default async function mount(ctx: Ctx) {
     onCount: (rows) => showCount(frame.bar, viewer, rows),
     onSelect: drawDetails,
   });
-  const find = createSearch(bin.all);
+  const find = createSearch(bin.all, ext.signal);
   const search = () => find(state.query, state.type, list.show);
 
   listenSideIndex(frame.side, state, { select: list.select, drawSide, search });
-  const filterInput = listenFilter(frame.bar, state, search);
+  const filterInput = listenFilter(frame.bar, state, search, ext.signal);
   listenToolbar(frame.bar, state, list);
-  focusFilterOnSlash(filterInput, ctx.signal);
+  focusFilterOnSlash(filterInput, ext.signal);
 
   drawSide();
-  document.getElementById("layout")?.classList.remove("no-details");
+  showDetailsColumn(ext.signal);
   drawDetails();
   list.draw();
   if (hashKey && bin.byKey.has(hashKey)) {
     list.reveal(hashKey)?.scrollIntoView({ block: "start" });
+  }
+});
+
+/** the layout has room for the details card; as it was when turned off */
+function showDetailsColumn(signal: AbortSignal) {
+  const layout = document.getElementById("layout");
+  if (layout?.classList.contains("no-details")) {
+    layout.classList.remove("no-details");
+    signal.addEventListener("abort", () => layout.classList.add("no-details"), { once: true });
   }
 }
 
@@ -132,30 +144,32 @@ function binSource(): BinSource {
 }
 
 /** an asset path's raw URL, a texture's as the PNG it was exported to */
-function rawUrlOf(CD: Ctx["CD"]) {
+function rawUrlOf(CD: PageExt["CD"]) {
   const root = patchRoot(CD);
   return (path: string) => `${root}game/${path.toLowerCase().replace(/\.(dds|tex)$/, ".png")}`;
 }
 
 /** copy-link and open-JSON in the pathbar, the toolbar and the tree in #center, the side index
  *  in #side, the details card in #details */
-function buildFrame(ctx: Ctx, t: Translate, jsonUrl: string): Frame {
-  const { render, mount: mountBox } = ctx;
-  addPathActions(ctx, t, jsonUrl);
+function buildFrame(ext: PageExt, t: Translate, jsonUrl: string): Frame {
+  const { render, mount: mountBox } = ext.page;
+  addPathActions(ext, t, jsonUrl);
   const bar = render("view.center", <Toolbar t={t} />, { class: "toolbar" });
   const box = mountBox("view.center", { class: "bin-tree", id: "btree" });
   const side = mountBox("view.side");
-  const detailsPane = ctx.claim("details");
-  connectCopyButtons(ctx, detailsPane);
+  const detailsPane = ext.page.claim("details");
+  const wasHidden = detailsPane.hidden;
+  ext.signal.addEventListener("abort", () => (detailsPane.hidden = wasHidden), { once: true });
+  connectCopyButtons(ext, detailsPane);
   return { bar, box, side, detailsPane, render };
 }
 
-function addPathActions(ctx: Ctx, t: Translate, jsonUrl: string) {
+function addPathActions(ext: PageExt, t: Translate, jsonUrl: string) {
   // the crumbs (file name last) stay on one line by themselves: core folds the middle to fit
-  const actions = ctx.render("view.actions", <PathActions t={t} jsonUrl={jsonUrl} />);
+  const actions = ext.page.render("view.actions", <PathActions t={t} jsonUrl={jsonUrl} />);
   actions.addEventListener("click", (e) => {
     if ((e.target as Element).closest("[data-link]")) {
-      copyText(ctx, location.href);
+      copyText(ext, location.href);
     }
   });
 }
@@ -196,7 +210,7 @@ function isMissing(url: string) {
 }
 
 /** draws the side index: the file, then its objects grouped by type */
-function sideDrawer(CD: Ctx["CD"], { side, render }: Frame, { t, source, bin, state }: Viewer) {
+function sideDrawer(CD: PageExt["CD"], { side, render }: Frame, { t, source, bin, state }: Viewer) {
   const folder = CD.segments.slice(-2).join("/");
   const size = listedSize(source.file);
   return () =>
@@ -293,8 +307,9 @@ function listenSideIndex(side: HTMLElement, state: ViewState, actions: SideActio
 }
 
 /** the toolbar's filter searches once typing pauses; returns its input */
-function listenFilter(bar: HTMLElement, state: ViewState, search: () => void) {
+function listenFilter(bar: HTMLElement, state: ViewState, search: () => void, signal: AbortSignal) {
   let searchTimer = 0;
+  signal.addEventListener("abort", () => clearTimeout(searchTimer), { once: true });
   const filterInput = bar.querySelector("#binq") as HTMLInputElement;
   filterInput.addEventListener("input", () => {
     clearTimeout(searchTimer);

@@ -2,11 +2,11 @@
 // card from <id>.json beside it (above it on a phone).
 import type { FunctionComponent, RefObject } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { t, tn } from "../../../api";
 import { Icon } from "../../../components/Icon";
 import { ViewError } from "../../../components/ViewError";
 import { ViewFrame } from "../../../components/ViewFrame";
 import { ViewLoading } from "../../../components/ViewLoading";
-import { t, tn } from "../../../core/i18n";
 import { lolGameDataUrl } from "../../../lib/game-data";
 import { getLocalized, langAttributeOf } from "../../../lib/localized";
 import { heroArt } from "../state/hero";

@@ -1,6 +1,6 @@
 // The copy button beside a URL in the panel.
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { PanelIcon } from "./PanelIcon";
 
 /** CopyButton's props */

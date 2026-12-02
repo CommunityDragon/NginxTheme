@@ -2,7 +2,7 @@
 // tall column of versions, the popular files
 import GAMES from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { build, type Export, type Game, liveDir } from "../state/game";
 import { ChannelCard } from "./ChannelCard";
 import { ChannelCardValues } from "./ChannelCardValues";

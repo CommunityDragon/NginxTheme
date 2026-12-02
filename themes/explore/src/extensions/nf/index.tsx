@@ -1,16 +1,17 @@
 // Not found page (404.html, nginx's error_page for every missing URL). Shows the requested address
 // with the missing part marked, and points "Closest folder" at the deepest parent that exists.
 //
-// Hook: before probing, it asks `notFound:closest` (detail: the decoded path segments). A provider
-// that knows better answers with a folder path ("/a/b/"); the first answer is used as it is.
+// Service: before probing, it uses `notFound:closest` (NOT_FOUND_CLOSEST), a function from the
+// decoded path segments to an answer. A provider that knows better answers with a folder path
+// ("/a/b/"); the first answer is used as it is.
 //
-// mount() sets up, in order:
+// The setup does, in order:
 // 1. the parent folder as "Closest folder" (boot already shows it);
-// 2. a hook provider's answer, if any;
+// 2. a provider's answer, if any;
 // 3. else a probe of the address's parents, deepest first, marking what is missing.
 
-import type { Ctx } from "../../core/ext/api";
-import { NOT_FOUND_CLOSEST_HOOK } from "../../lib/events";
+import { defineExtension, NOT_FOUND_CLOSEST, type PageExt } from "../../api";
+import type manifest from "./manifest";
 
 /** the most parents probed: a typo is usually in the last segment */
 const MAX_PROBES = 8;
@@ -28,29 +29,45 @@ interface Address {
 }
 
 /** points "Closest folder" at the deepest parent that exists */
-export default async function mount(ctx: Ctx) {
-  const segments = ctx.CD.segments;
+export default defineExtension<typeof manifest>(async (ext) => {
+  const segments = ext.CD.segments;
   const address: Address = {
     segments,
     endsWithSlash: location.pathname.endsWith("/"),
-    addressBox: ctx.claim("nf.path"),
+    addressBox: ext.page.claim("nf.path"),
     upLink: document.getElementById("nfUp") as HTMLAnchorElement | null,
   };
+  // turned off: the link goes back to where boot pointed it
+  const bootHref = address.upLink?.getAttribute("href");
+  ext.signal.addEventListener(
+    "abort",
+    () => {
+      if (bootHref === null || bootHref === undefined) {
+        address.upLink?.removeAttribute("href");
+      } else {
+        address.upLink?.setAttribute("href", bootHref);
+      }
+    },
+    { once: true },
+  );
   // boot (CD.fillHero) already shows the parent folder and labels the search button, so the first
   // paint is final; only a probe answer that differs from the parent folder changes the address.
   pointUpLink(address, folderUrl(segments, Math.max(segments.length - 1, 0)));
 
-  const hint = await askClosest(ctx, segments);
+  const hint = await askClosest(ext, segments);
+  if (ext.signal.aborted) {
+    return;
+  }
   if (hint !== undefined) {
     followHint(address, hint);
     return;
   }
 
-  const depth = await deepestParent(segments);
-  if (depth !== null) {
+  const depth = await deepestParent(segments, ext.signal);
+  if (depth !== null && !ext.signal.aborted) {
     show(address, depth);
   }
-}
+});
 
 /** "Closest folder" goes to href */
 function pointUpLink({ upLink }: Address, href: string) {
@@ -66,8 +83,13 @@ function folderUrl(segments: string[], depth: number) {
 }
 
 /** the first hook provider's answer that is a folder path */
-async function askClosest(ctx: Ctx, segments: string[]) {
-  const answers = await ctx.hooks.ask(NOT_FOUND_CLOSEST_HOOK, segments);
+async function askClosest(ext: Pick<PageExt, "use">, segments: string[]) {
+  const finders = await ext.use(NOT_FOUND_CLOSEST);
+  // a provider that throws or rejects is dropped
+  const settled = await Promise.allSettled(finders.map(async (find) => find(segments)));
+  const answers = settled.flatMap((result) =>
+    result.status === "fulfilled" ? [result.value] : [],
+  );
   const [hint] = answers.filter(
     (answer): answer is string => typeof answer === "string" && answer.startsWith("/"),
   );
@@ -100,11 +122,11 @@ function sharedDepth(segments: string[], hintSegments: string[]) {
 
 /** the deepest parent that answers, probed deepest first, at most MAX_PROBES of them; 0 when
  *  none does, null when offline (the parent folder stays) */
-async function deepestParent(segments: string[]) {
+async function deepestParent(segments: string[], signal: AbortSignal) {
   const lowestProbed = Math.max(1, segments.length - MAX_PROBES);
   for (let depth = segments.length - 1; depth >= lowestProbed; depth -= 1) {
     try {
-      const response = await fetch(folderUrl(segments, depth), { method: "HEAD" });
+      const response = await fetch(folderUrl(segments, depth), { method: "HEAD", signal });
       if (response.ok) {
         return depth;
       }

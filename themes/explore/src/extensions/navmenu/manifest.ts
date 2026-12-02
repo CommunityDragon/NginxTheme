@@ -1,13 +1,16 @@
-// The menus' manifest: when their code loads.
-import type { Manifest } from "../../core/ext/api";
+// The menus' manifest: their trigger and where they put things.
+import type { Manifest } from "../../api";
 
 /** Games / Projects / Links menus: one shared animated panel (the shadcn / Base UI NavigationMenu
- *  behaviour), and on phones the menu button's full-screen sheet. Activates on the first press of,
- *  or the pointer over, a menu button; until then (or when it is off) the menus are plain native
- *  popovers, so a click always works */
+ *  behaviour), and on phones the menu button's full-screen sheet. Starts on the first press of, or
+ *  the pointer over, a menu button (the nav.menu trigger); until then (or when it is off) the
+ *  menus are plain native popovers, so a click always works */
 export default {
   name: "Menus",
   description: "The animated Games, Projects and Links menus, and the phone menu.",
-  activate: [{ press: "#nav [popovertarget]" }, { hover: "#nav [popovertarget]" }],
-  contributes: { places: { nav: 0, overlay: 0, "nav.after": 0 } },
+  page: true,
+  contributes: {
+    triggers: { "nav.menu": true },
+    places: { nav: true, overlay: true, "nav.after": true },
+  },
 } satisfies Manifest;

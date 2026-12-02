@@ -1,21 +1,16 @@
 // Ranked emblem view: the mock's emblem stage (PNG with the animated wings video behind it) and a
 // tier ladder of mini crests. Tiers come from the emblem-<tier>.png rows of this folder's listing,
 // so it works on any patch that has them; the chosen tier lives in the hash (#gold).
-//
-// mount() sets up, in order:
-// 1. each tier's emblem URL, from the folder's listing;
-// 2. the view's section, once the view's words are in;
-// 3. renders the emblem view into it.
+// The setup reads each tier's emblem URL from the folder's listing, then renders the emblem view
+// into the view's section (the build waits for the view's words first).
+import { defineExtension, t, tn } from "../../api";
 import { ViewFrame } from "../../components/ViewFrame";
-import type { Ctx } from "../../core/ext/api";
-import { t, tn } from "../../core/i18n";
-import { waitForViewWords } from "../../core/view-words";
 import { EmblemView } from "./components/EmblemView";
+import type manifest from "./manifest";
 import "../../styles/game-views.css";
 import "./emblem.css";
 
-/** renders the emblem view */
-export default async function mount({ route, claim, render }: Ctx) {
+export default defineExtension<typeof manifest>(({ route, page }) => {
   const emblemUrls = new Map<string, string>();
   for (const link of document.querySelectorAll<HTMLAnchorElement>("#list a[href]")) {
     const match = /(?:^|\/)emblem-(\w+)\.png$/.exec(link.pathname);
@@ -23,10 +18,8 @@ export default async function mount({ route, claim, render }: Ctx) {
       emblemUrls.set(match[1].toLowerCase(), link.href);
     }
   }
-  const section = claim("view.root", { class: "view-root--emblem" });
-  await waitForViewWords();
-  render(
-    section,
+  page.render(
+    "view.root",
     <ViewFrame
       name="emblem"
       title={t("emblem.title")}
@@ -34,5 +27,6 @@ export default async function mount({ route, claim, render }: Ctx) {
     >
       <EmblemView patch={route.patch} emblemUrls={emblemUrls} />
     </ViewFrame>,
+    { class: "view-root--emblem" },
   );
-}
+});

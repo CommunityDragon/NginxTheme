@@ -22,7 +22,7 @@ const CD = window.CD;
 // CD.L: the same object under its old name, which scripts outside this repo still read
 CD.dictionary = CD.L = L;
 // the menus' descriptions are in the lazy dictionary (CD.lazyDictionaryUrl): hidden until core
-// merges it (core/ext/host.ts)
+// merges it (core/ext/lazy-dict.ts)
 html.classList.add("is-dictionary-loading");
 
 // this language's rules from src/i18n/lang.css (fonts, tracking, the .is-dictionary-loading rule),

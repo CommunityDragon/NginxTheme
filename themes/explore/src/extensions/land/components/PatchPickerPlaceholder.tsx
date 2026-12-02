@@ -1,7 +1,7 @@
 // The main game's patches before a first digest: about this season's tiles and the earlier seasons
 import { MAIN } from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { bars, season } from "../state/placeholders";
 import { PlaceholderBar } from "./PlaceholderBar";
 import { SpriteIcon } from "./SpriteIcon";

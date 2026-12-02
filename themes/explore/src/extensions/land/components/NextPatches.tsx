@@ -1,7 +1,7 @@
 // Home, right: every game's next-patch row, soonest first, on a card that sticks beside the feed
 import { MAIN, OTHER } from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
-import { tn } from "../../../core/i18n";
+import { tn } from "../../../api";
 import type { Digest } from "../state/digest";
 import { dated, estimateNextPatch, type PatchEstimate, RECENT_PATCHES } from "../state/next-patch";
 import { patchOf } from "../state/patch-history";

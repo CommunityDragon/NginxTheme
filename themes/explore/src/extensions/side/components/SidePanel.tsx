@@ -1,7 +1,7 @@
 // Where you are (the patch, the last few ancestor folders, then the folders inside this one) and
 // the folders you opened recently (cd.recent, written by core).
 import type { FunctionComponent } from "preact";
-import { t, tn } from "../../../core/i18n";
+import { t, tn } from "../../../api";
 import { readList } from "../../../lib/lists";
 import { childFolders } from "../state/child-folders";
 import { segment, twin } from "../state/folder-names";

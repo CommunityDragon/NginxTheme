@@ -22,7 +22,7 @@
   display: none !important;
 }
 /* game-data views (boot.ts sets has-view-<name> before the first paint): the view renders into #vwroot, a
-   placeholder in pages/_layout.html (the view.root place, src/core/ext/places.ts), and the listing under it
+   placeholder in pages/_layout.html (the view.root place, src/core/ext/tables.ts), and the listing under it
    never paints. html.is-view-folded (the view's Files tab, remembered) folds the view to its tabs and shows the
    listing. */
 #vwroot {

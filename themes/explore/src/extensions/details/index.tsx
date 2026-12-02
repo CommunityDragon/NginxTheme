@@ -22,10 +22,12 @@
 // 5. the phone's sticky folder toolbar;
 // 6. the first panel: the file a #f= link names, or "This folder".
 
-import type { Ctx } from "../../core/ext/api";
+import type { PageExt } from "../../api";
+import { defineExtension } from "../../api";
 import { SELECTION_EVENT, sendEvent } from "../../lib/events";
 import { fit } from "../../lib/fit";
 import { kindOf, type Row, readyRows, settle } from "../../lib/rows";
+import type manifest from "./manifest";
 import { listenClicks } from "./state/clicks";
 import { fileActions } from "./state/file-actions";
 import { selectedRule, selectionHash } from "./state/hash";
@@ -48,16 +50,21 @@ const SHEET_MAX_WIDTH = 860;
 type Cause = "click" | "kb" | "pop";
 
 /** fills the details panel and follows the selection */
-export default async function mount(ctx: Ctx) {
-  const { CD, route, toast, render, signal } = ctx;
-  const action = fileActions(ctx);
+export default defineExtension<typeof manifest>(async (ext) => {
+  const { CD, route, toast, signal } = ext;
+  const { render } = ext.page;
+  const action = fileActions(ext);
   const base = location.pathname;
   const absoluteUrl = (href: string) => location.origin + base + href;
-  const rows = await readyRows(ctx);
+  const rows = await readyRows(ext);
+  if (signal.aborted) {
+    return;
+  }
   const hash = selectionHash(rows);
   let selected: Row | null = null;
   const version = currentVersion(CD, route.patch);
-  const panel = ctx.claim("details");
+  const panel = ext.page.claim("details");
+  const wasHidden = panel.hidden;
   const { bar, main } = renderFrame(panel, render);
 
   const view = panelView({
@@ -66,12 +73,14 @@ export default async function mount(ctx: Ctx) {
     main,
     render,
     selected: () => selected,
+    signal,
   });
 
-  const selectionStyle = ctx.style();
-  const close = sheet({ panel, bar, selected: () => selected, clear: () => select(null) });
+  const selectionStyle = ext.page.style();
+  const close = sheet({ panel, bar, signal, selected: () => selected, clear: () => select(null) });
 
   listenClicks({
+    signal,
     CD,
     toast,
     rows,
@@ -90,6 +99,7 @@ export default async function mount(ctx: Ctx) {
     { signal },
   );
   listenKeys({
+    signal,
     selected: () => selected,
     select: (row) => select(row, "kb"),
     close,
@@ -99,13 +109,28 @@ export default async function mount(ctx: Ctx) {
   });
   // a filtered-out selection stays selected (it is still in the URL); nothing to do on cd:filter
 
-  stickToolbar();
+  stickToolbar(signal);
 
   showFirst();
   // boot.ts held the sheet spacer for a #f= link; html.has-selection carries it from here (or
   // nothing matched)
   html.classList.remove("has-shared-file");
   fit();
+
+  // turned off: the page as it is without this extension (the panel's own elements go with the
+  // claimed place)
+  signal.addEventListener(
+    "abort",
+    () => {
+      html.classList.remove("has-selection", "has-shared-file", "dp");
+      if (selected) {
+        history.replaceState(history.state, "", location.pathname + location.search);
+      }
+      panel.hidden = wasHidden;
+      panel.style.transition = panel.style.transform = "";
+    },
+    { once: true },
+  );
 
   /** selects a file, or "This folder" for null: the page marks it and the panel draws it */
   function select(row: Row | null, cause: Cause = "click") {
@@ -141,16 +166,16 @@ export default async function mount(ctx: Ctx) {
     // around it is still building (the grid extension brings its own card in)
     select(first, "pop");
     settle(() => {
-      if (selected === first) {
+      if (selected === first && !signal.aborted) {
         reveal(first);
       }
     });
   }
-}
+});
 
 /** the panel's frame: its bar, and its body with an empty slot (#dw, the details.top place)
  *  above the main part */
-function renderFrame(panel: HTMLElement, render: Ctx["render"]) {
+function renderFrame(panel: HTMLElement, render: PageExt["page"]["render"]) {
   render(
     panel,
     <>
@@ -174,14 +199,15 @@ interface ViewOptions {
   content: Omit<ContentOptions, "tab" | "loaded">;
   bar: HTMLElement;
   main: HTMLElement;
-  render: Ctx["render"];
+  render: PageExt["page"]["render"];
   /** the selected file, null for "This folder" */
   selected: () => Row | null;
+  signal: AbortSignal;
 }
 
 /** draws the panel: "This folder" or the selected file, on the tab picked, with its text preview
  *  once it is loaded */
-function panelView({ content: contentOptions, bar, main, render, selected }: ViewOptions) {
+function panelView({ content: contentOptions, bar, main, render, selected, signal }: ViewOptions) {
   let tab = "latest";
   // the loaded preview of a text file (or its .bin's JSON), once it is in; null when it failed
   let loaded: Preview | null | undefined;
@@ -225,7 +251,7 @@ function panelView({ content: contentOptions, bar, main, render, selected }: Vie
     token += 1;
     const thisToken = token;
     const done = (result: Preview | null) => {
-      if (thisToken !== token) {
+      if (thisToken !== token || signal.aborted) {
         return;
       }
       loaded = result;

@@ -2,7 +2,7 @@
 // in IndexedDB with a small LRU index so a revisit costs no request. Images, audio and video are
 // plain elements and need nothing from here. A chunk of its own (index.tsx imports it on demand):
 // only text previews need the fetch, cache and highlighter.
-import { idbDel, idbGet, idbSet } from "../../../core/store";
+import { idbDel, idbGet, idbSet } from "../../../lib/store";
 import { json, text } from "./highlight";
 import { counter, read } from "./stream";
 

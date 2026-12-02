@@ -13,10 +13,11 @@
 // 4. measures again on a resize or a density change (html class);
 // 5. the toolbar filter (cd:filter) and the sort extension's reorder (cd:sort).
 
-import type { Ctx } from "../../core/ext/api";
-import { onScroll, scrollTop } from "../../core/scroll";
-import { FILTER_EVENT, LIST_ROWS_HOOK, onEvent, SORT_EVENT } from "../../lib/events";
+import { defineExtension, LIST_ROWS } from "../../api";
+import { FILTER_EVENT, onEvent, SORT_EVENT } from "../../lib/events";
 import type { ListRows } from "../../lib/rows";
+import { scrollTop } from "../../lib/scroll";
+import type manifest from "./manifest";
 import { fitName, fitNames } from "./state/names";
 
 /** a row's height until one is measured (and when one measures 0) */
@@ -25,15 +26,16 @@ const DEFAULT_ROW_HEIGHT = 38;
 const OVERSCAN_ROWS = 10;
 
 /** fits the listing's names and, for a big listing, windows its rows */
-export default function mount({ CD, claim, hooks, mount: mountBox }: Ctx) {
-  fitNames();
+export default defineExtension<typeof manifest>((ext) => {
+  const { CD, signal } = ext;
+  fitNames(signal);
   if (!CD.isBigListing || !document.querySelector("#list>tbody")) {
     return;
   }
 
-  const rows = takeOverRows(claim("list") as HTMLTableSectionElement);
-  hooks.provide(LIST_ROWS_HOOK, () => rows);
-  const body = mountBox("list.body", { tag: "tbody", class: "is-virtual" });
+  const rows = takeOverRows(ext.page.claim("list") as HTMLTableSectionElement);
+  ext.provide(LIST_ROWS, rows);
+  const body = ext.page.mount("list.body", { tag: "tbody", class: "is-virtual" });
   body.style.position = "relative";
   const listing = { rows, CD };
 
@@ -41,6 +43,7 @@ export default function mount({ CD, claim, hooks, mount: mountBox }: Ctx) {
   let rowHeight = DEFAULT_ROW_HEIGHT;
   let bodyTop = 0;
   let isPaintQueued = false;
+  let paintFrame = 0;
   const pool: HTMLTableRowElement[] = [];
 
   // layout reads happen only here (on start, resize, density change), never per scroll frame
@@ -71,7 +74,7 @@ export default function mount({ CD, claim, hooks, mount: mountBox }: Ctx) {
   function schedulePaint() {
     if (!isPaintQueued) {
       isPaintQueued = true;
-      requestAnimationFrame(paint);
+      paintFrame = requestAnimationFrame(paint);
     }
   }
 
@@ -82,7 +85,7 @@ export default function mount({ CD, claim, hooks, mount: mountBox }: Ctx) {
 
   // the toolbar filter (core sends cd:filter for big listings); the sort extension reorders the
   // arrays in place, which also needs a fresh filter
-  const showFilterCount = filterCounter(CD, rows.name.length);
+  const { showFilterCount, restoreFilterCount } = filterCounter(CD, rows.name.length);
   const filterInput = document.getElementById("filt") as HTMLInputElement | null;
   function applyFilter(query: string) {
     shownRows = matchingRows(rows.name, query);
@@ -96,15 +99,29 @@ export default function mount({ CD, claim, hooks, mount: mountBox }: Ctx) {
 
   measure();
   paint();
-  onScroll(schedulePaint);
-  addEventListener("resize", remeasure, { passive: true });
-  new MutationObserver(remeasure).observe(document.documentElement, {
+  addEventListener("scroll", schedulePaint, { passive: true, signal });
+  addEventListener("resize", remeasure, { passive: true, signal });
+  const classObserver = new MutationObserver(remeasure);
+  classObserver.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["class"],
   });
-  onEvent(FILTER_EVENT, (query) => applyFilter(query || ""));
-  onEvent(SORT_EVENT, () => applyFilter(filterInput?.value.trim().toLowerCase() || ""));
-}
+  const offFilter = onEvent(FILTER_EVENT, (query) => applyFilter(query || ""));
+  const offSort = onEvent(SORT_EVENT, () =>
+    applyFilter(filterInput?.value.trim().toLowerCase() || ""),
+  );
+  signal.addEventListener(
+    "abort",
+    () => {
+      classObserver.disconnect();
+      offFilter();
+      offSort();
+      cancelAnimationFrame(paintFrame);
+      restoreFilterCount();
+    },
+    { once: true },
+  );
+});
 
 /** reads the table's rows into arrays and empties the table body, all but the parent row */
 function takeOverRows(tableBody: HTMLTableSectionElement): ListRows {
@@ -187,7 +204,9 @@ function filterCounter(CD: CDGlobal, total: number) {
   const emptyNotice = document.getElementById("empty");
   const countLabel = document.getElementById("cnt");
   const totalText = countLabel?.textContent || "";
-  return (query: string, shown: number) => {
+  const wasEmptyHidden = emptyNotice?.hidden;
+
+  const showFilterCount = (query: string, shown: number) => {
     if (emptyNotice) {
       emptyNotice.hidden = shown > 0;
     }
@@ -201,6 +220,17 @@ function filterCounter(CD: CDGlobal, total: number) {
         })
       : totalText;
   };
+
+  /** the notice and count as the page had them */
+  const restoreFilterCount = () => {
+    if (emptyNotice && wasEmptyHidden !== undefined) {
+      emptyNotice.hidden = wasEmptyHidden;
+    }
+    if (countLabel) {
+      countLabel.textContent = totalText;
+    }
+  };
+  return { showFilterCount, restoreFilterCount };
 }
 
 /** the indexes of the names that contain the query (every one for an empty query) */

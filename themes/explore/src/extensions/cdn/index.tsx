@@ -3,17 +3,18 @@
 // Images load lazily from latest, so browsing the view costs a handful of requests. The endpoints
 // and sample values are in state/endpoints.ts.
 //
-// mount() sets up, in order:
+// The setup does, in order:
 // 1. the side list in #side (view.side), the chips and the builder in #center (view.center), the
 //    parameter popover in body (overlay);
 // 2. the picked values (the defaults) and the endpoint (from the hash, else "centered");
 // 3. the parameter popover's closing, the clicks (endpoint, parameter, picked value) and
 //    hashchange;
 // 4. draws it all.
+// Turned off, the address goes back to the hash it came with (the endpoint presses rewrite it).
 import { connectCopyButtons } from "../../lib/clipboard";
-import { type Dict, loadStrings, type Translate } from "../../lib/dict";
+import type { Translate } from "../../lib/dict";
 import "../../styles/tool-views.css";
-import type { Ctx } from "../../core/ext/api";
+import { defineExtension, type PageExt } from "../../api";
 import { EndpointChips } from "./components/EndpointChips";
 import { EndpointHeader } from "./components/EndpointHeader";
 import { EndpointPreview } from "./components/EndpointPreview";
@@ -23,14 +24,10 @@ import { PickStrip } from "./components/PickStrip";
 import { SameFile } from "./components/SameFile";
 import { SideList } from "./components/SideList";
 import { UrlBar } from "./components/UrlBar";
-import en from "./i18n/en.json";
+import type manifest from "./manifest";
 import { CDN, DEFAULTS, ENDPOINTS, type Param, SKINS, type Values } from "./state/endpoints";
 import { fill, imageOf, isDefault, paramsOf, pickedParam } from "./state/values";
 import "./cdn.css";
-
-const lazyDictionaries = import.meta.glob<Dict>(["./i18n/*.json", "!./i18n/en.json"], {
-  import: "default",
-});
 
 /** the popover's gap under the value pressed, and its least distance from the window's edges */
 const POPOVER_GAP = 8;
@@ -48,7 +45,7 @@ interface Frame {
   builder: HTMLElement;
   /** the parameter popover (#cdnpop), in body */
   popover: HTMLElement;
-  render: Ctx["render"];
+  render: PageExt["page"]["render"];
 }
 
 /** the builder's strings, its boxes and what is picked */
@@ -66,10 +63,12 @@ interface Builder {
 }
 
 /** shows the CDN link builder */
-export default async function mount(ctx: Ctx) {
-  const t: Translate = await loadStrings(en, lazyDictionaries);
-  const frame = buildFrame(ctx, t);
-  connectCopyButtons(ctx, frame.builder);
+export default defineExtension<typeof manifest>((ext) => {
+  const { t } = ext;
+  const frame = buildFrame(ext, t);
+  connectCopyButtons(ext, frame.builder);
+  const hashAtStart = location.hash;
+  const urlAtStart = location.href;
   const view: Builder = {
     t,
     frame,
@@ -84,12 +83,24 @@ export default async function mount(ctx: Ctx) {
   for (const container of [frame.side, frame.chips, frame.builder, frame.popover]) {
     container.addEventListener("click", onClick);
   }
-  addEventListener("hashchange", () => followHash(view), { signal: ctx.signal });
+  addEventListener("hashchange", () => followHash(view), { signal: ext.signal });
+  ext.signal.addEventListener(
+    "abort",
+    () => {
+      if (
+        location.hash !== hashAtStart &&
+        location.href.split("#")[0] === urlAtStart.split("#")[0]
+      ) {
+        history.replaceState(history.state, "", urlAtStart);
+      }
+    },
+    { once: true },
+  );
   draw(view);
-}
+});
 
 /** the builder's boxes, in their places */
-function buildFrame({ mount: mountBox, render }: Ctx, t: Translate): Frame {
+function buildFrame({ page: { mount: mountBox, render } }: PageExt, t: Translate): Frame {
   const side = mountBox("view.side");
   // below 1240px main.css hides #side, so the same endpoints ride above the builder as a row of
   // chips

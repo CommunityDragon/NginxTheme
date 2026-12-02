@@ -26,6 +26,8 @@ const AUTO_OPEN_ROWS = 6;
 export interface ListOptions {
   /** the extension's strings */
   t: Translate;
+  /** aborted when the extension turns off */
+  signal: AbortSignal;
   /** the tree's box (#btree) */
   box: HTMLElement;
   /** the view state it reads and changes */
@@ -50,7 +52,7 @@ interface Selection {
 }
 
 /** the object rows in the tree's box: draw, page, select, open and close */
-export function createList({ t, box, state, bin, tree, onCount, onSelect }: ListOptions) {
+export function createList({ t, signal, box, state, bin, tree, onCount, onSelect }: ListOptions) {
   let rows: Entry[] = bin.all;
   let shown = 0;
   let autoOpened = new Set<string>();
@@ -58,6 +60,7 @@ export function createList({ t, box, state, bin, tree, onCount, onSelect }: List
   const sentinel = document.createElement("div");
   sentinel.className = "bin-tree__sentinel";
   const observer = new IntersectionObserver(pageWhenNear, { rootMargin: SENTINEL_MARGIN });
+  signal.addEventListener("abort", () => observer.disconnect(), { once: true });
   const bodyOf = (key: string) => tree.body(bin.byKey.get(key));
   const count = () => onCount(rows.length);
   listenClicks(box, tree, select);

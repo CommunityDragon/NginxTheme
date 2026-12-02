@@ -2,8 +2,8 @@
 // tabs and links to the champion's files.
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
+import { t } from "../../../api";
 import { Icon } from "../../../components/Icon";
-import { t } from "../../../core/i18n";
 import { gameDataRoot, lolGameDataUrl, patchOrLatest } from "../../../lib/game-data";
 import { folder } from "../state/route";
 import type { Champion } from "../state/types";

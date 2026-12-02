@@ -1,7 +1,7 @@
 // A game-data view's failure: a missing file or a failed request. Says what failed and links the
 // folder's plain listing.
 import type { FunctionComponent } from "preact";
-import { t } from "../core/i18n";
+import { t } from "../api";
 import { plainListingUrl } from "../lib/game-data";
 import { HttpError } from "../lib/localized";
 

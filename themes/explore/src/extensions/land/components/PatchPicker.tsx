@@ -2,7 +2,7 @@
 // alone (the main game's): a season is a major version, its year the major + 2010
 import { MAIN } from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import type { Digest, Folder } from "../state/digest";
 import { when } from "../state/format";
 import { majorOf } from "../state/listing";

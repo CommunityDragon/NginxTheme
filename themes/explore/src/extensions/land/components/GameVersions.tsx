@@ -1,7 +1,7 @@
 // The root of a game other than the main one (/tft/, /val/, ...), left: its export folders
 import GAMES from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import type { Folder } from "../state/digest";
 import { when } from "../state/format";
 import type { Game } from "../state/game";

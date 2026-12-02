@@ -1,8 +1,8 @@
 // The listing's filter field: hides rows in place; a huge listing hands the query to the vlist
 // extension (cd:filter). main.ts imports it for that alone.
 import { FILTER_EVENT, sendEvent } from "../lib/events";
+import { scroller, scrollTop } from "../lib/scroll";
 import { $, CD, doc, hasClass, rectOf } from "./dom";
-import { scroller, scrollTop } from "./scroll";
 
 /** the gap kept between the toolbar and the results, in px */
 const RESULTS_GAP = 8;

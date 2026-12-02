@@ -1,7 +1,7 @@
 // The main game's root, right: its channel cards, the updater's last check, the visitor's own
 // files and the popular files
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import type { Channel, Digest } from "../state/digest";
 import { ChannelCard } from "./ChannelCard";
 import { ChannelCardValues } from "./ChannelCardValues";

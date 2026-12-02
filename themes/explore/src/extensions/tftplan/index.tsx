@@ -4,16 +4,16 @@
 // (workers/tftplan/), then cached in IndexedDB per patch + locale with its Last-Modified. A
 // numbered patch never changes; latest / pbe are checked with a HEAD request. The team lives in the
 // hash: #team=Ornn.Xayah (apiName without its TFT18_ / DA_18_ prefix).
-// mount() takes the view's section, waits for the view words and renders the planner into it.
-import type { Ctx } from "../../core/ext/api";
-import { waitForViewWords } from "../../core/view-words";
+// The setup renders the planner into the view's section (the build waits for the view's words
+// first).
+import { defineExtension } from "../../api";
 import { TftplanView } from "./components/TftplanView";
+import type manifest from "./manifest";
 import "../../styles/game-views.css";
 import "./tftplan.css";
 
-/** renders the TFT planner for the route's patch */
-export default async function mount({ route, toast, claim, render }: Ctx) {
-  const section = claim("view.root", { class: "view-root--tftplan" });
-  await waitForViewWords();
-  render(section, <TftplanView patch={route.patch} toast={toast} />);
-}
+export default defineExtension<typeof manifest>(({ route, toast, page }) => {
+  page.render("view.root", <TftplanView patch={route.patch} toast={toast} />, {
+    class: "view-root--tftplan",
+  });
+});

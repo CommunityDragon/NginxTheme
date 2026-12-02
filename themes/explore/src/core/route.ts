@@ -12,11 +12,11 @@
 //   /lol/latest/plugins/rcp-fe-lol-static-assets/global/default/ranked-emblem/ emblem
 //   /lol/latest/cdragon/tft/ (or ?view=tftplan anywhere)         tftplan
 //
-// An extension renders a view by activating on it: `activate: [{ view: "<name>" }]` in its
-// manifest.ts. The path views are matched in boot.ts (CD.view), with the query views, before the
-// first paint. ?view=grid / ?view=list are not views: boot.ts turns them into the
-// html.is-grid-view display mode of the plain listing (CD.view stays ""), rendered by
-// src/extensions/grid; ?view=files is a path view's plain listing (CD.view "").
+// An extension renders a view by declaring it: `contributes: { view: true }` in its manifest.ts
+// (the view's name is the extension's id). The path views are matched in boot.ts (CD.view), with
+// the query views, before the first paint. ?view=grid / ?view=list are not views: boot.ts turns
+// them into the html.is-grid-view display mode of the plain listing (CD.view stays ""), rendered
+// by src/extensions/grid; ?view=files is a path view's plain listing (CD.view "").
 
 /** a patch segment: latest, pbe or a version number */
 export const PATCH_PATTERN = /^(latest|pbe|\d+(?:\.\d+)+)$/;
@@ -29,7 +29,7 @@ export interface Route {
   home: string;
   /** folder inside the patch, "" or ending in "/" */
   prefix: string;
-  /** the view (an extension activates on it), "" for the plain listing */
+  /** the view (the extension of that id renders it), "" for the plain listing */
   view: string;
 }
 

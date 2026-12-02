@@ -10,6 +10,7 @@
 //   2. a ResizeObserver on the layout, the center column and the cards
 //   3. a first refit
 import { onEvent, SELECTION_EVENT } from "./events";
+import { onScroll } from "./scroll";
 
 const doc = document;
 let armed = false;
@@ -48,8 +49,7 @@ export function fit() {
     }
   };
 
-  // core/scroll onScroll(), inlined: lib never imports core
-  addEventListener("scroll", refit, { passive: true });
+  onScroll(refit);
   addEventListener("resize", refit);
   onEvent(SELECTION_EVENT, refit);
   const resizeObserver = new ResizeObserver(refit);

@@ -1,35 +1,41 @@
 // manifests.ts's rules for a manifest.ts or game.ts: the fields it may have and what each must be.
 import type { Game } from "../../../../shared/games/types.ts";
-import type { Manifest } from "../../src/core/ext/api";
-import { CONDITION_KEYS, STATE_FIELDS } from "../../src/core/ext/conditions.ts";
-import { PLACES } from "../../src/core/ext/places.ts";
+import type { Manifest, PlaceUse, Start } from "../../src/api/types.ts";
+import { STATE_FIELDS } from "../../src/core/ext/conditions.ts";
+import { PLACES, TRIGGERS } from "../../src/core/ext/tables.ts";
+
+type Bad = (message: string) => never;
 
 const MANIFEST_FIELDS = new Set([
   "name",
   "description",
-  "activate",
-  "prefetch",
   "default",
   "required",
-  "loadFail",
-  "contributes",
+  "page",
+  "start",
+  "prefetch",
   "api",
-  "live",
+  "contributes",
 ]);
 const CONTRIBUTION_FIELDS = new Set([
-  "reserve",
+  "places",
+  "triggers",
+  "view",
   "commands",
   "settings",
   "fileActions",
+  "reserve",
+  "provides",
   "game",
-  "places",
 ]);
-/** a built-in extension's ranks (run-time extensions take 500-899, store ones 900 and up) */
-const BUILT_IN_RANKS = [0, 499];
+const START_FIELDS = new Set(["when", "at", "after", "on"]);
+const PLACE_USE_FIELDS = new Set(["after", "before", "stage", "class", "id", "tag"]);
+/** the page state a Start's `when` may ask for; html and exists name the page's markup */
+const MARKUP_FIELDS = ["html", "exists"];
 
 /** throws on a manifest (or a game's, gameManifest) that breaks the rules */
 export function check(where: string, manifest: Manifest) {
-  const bad = (message: string) => {
+  const bad: Bad = (message) => {
     throw new Error(`${where}: ${message}`);
   };
   if (!manifest || typeof manifest !== "object") {
@@ -47,75 +53,183 @@ export function check(where: string, manifest: Manifest) {
   if (typeof manifest.description !== "string") {
     bad("description: a string");
   }
-  if (manifest.loadFail != null && typeof manifest.loadFail !== "string") {
-    bad("loadFail: a string");
+  for (const field of ["default", "required"] as const) {
+    if (manifest[field] !== undefined && typeof manifest[field] !== "boolean") {
+      bad(`${field}: a boolean`);
+    }
+  }
+  if (manifest.page !== undefined && manifest.page !== true) {
+    bad("page: true, or left out");
   }
   if (manifest.api !== undefined && manifest.api !== 1) {
     bad("api: 1");
   }
-  if (manifest.live !== undefined && typeof manifest.live !== "boolean") {
-    bad("live: a boolean");
-  }
-  if (!Array.isArray(manifest.activate)) {
-    bad("activate: a list of conditions");
-  }
-  checkConditions(bad, manifest);
-  checkContributions(bad, manifest);
   if (manifest.required && manifest.default === false) {
     bad("required and off by default");
   }
+  // what names the page's own markup is for extensions that reach into it (page: true)
+  const needsPage = (what: string) => {
+    if (!manifest.page) {
+      bad(`${what} names the page's markup: it needs page: true`);
+    }
+  };
+  for (const field of ["start", "prefetch"] as const) {
+    for (const start of ([] as Start[]).concat(manifest[field] ?? [])) {
+      checkStart(bad, `${field}`, start, needsPage);
+    }
+  }
+  checkContributions(bad, manifest, needsPage);
 }
 
-/** activate's and prefetch's conditions */
-function checkConditions(bad: (message: string) => never, manifest: Manifest) {
-  for (const condition of [...manifest.activate, ...(manifest.prefetch || [])]) {
-    for (const field of Object.keys(condition)) {
-      if (!CONDITION_KEYS.has(field)) {
-        bad(`unknown condition field ${field}`);
-      }
+/** one Start: its fields, and its `when`'s */
+function checkStart(bad: Bad, where: string, start: Start, needsPage: (what: string) => void) {
+  if (!start || typeof start !== "object") {
+    bad(`${where}: {when, at, after, on}`);
+  }
+  for (const field of Object.keys(start)) {
+    if (!START_FIELDS.has(field)) {
+      bad(`${where}: unknown field ${field}`);
     }
-    const interactionCount = ["press", "hover", "focus", "hook"].filter(
-      (field) => field in condition,
-    ).length;
-    if (interactionCount > 1) {
-      bad("a condition has one interaction (press, hover, focus, hook)");
+  }
+  if (start.at !== undefined && start.at !== "now" && start.at !== "idle") {
+    bad(`${where}.at: "now" or "idle"`);
+  }
+  if (start.after !== undefined && !(start.after >= 0)) {
+    bad(`${where}.after: ms`);
+  }
+  if (start.on !== undefined && typeof start.on !== "string") {
+    bad(`${where}.on: a hook's name`);
+  }
+  if (start.on !== undefined && start.when) {
+    bad(`${where}: a start on a hook takes no when`);
+  }
+  for (const field of Object.keys(start.when || {})) {
+    if (!(STATE_FIELDS as readonly string[]).includes(field)) {
+      bad(`${where}.when: unknown field ${field}`);
     }
-    if (condition.run && !condition.press) {
-      bad("run needs press");
-    }
-    if (condition.hook && STATE_FIELDS.some((field) => field in condition)) {
-      bad("a hook condition takes no page state");
+    if (MARKUP_FIELDS.includes(field)) {
+      needsPage(`${where}.when.${field}`);
     }
   }
 }
 
-/** contributes: known fields, places that exist with a built-in rank, file actions' regexes, the
- *  game */
-function checkContributions(bad: (message: string) => never, manifest: Manifest) {
-  for (const field of Object.keys(manifest.contributes || {})) {
+/** contributes: known fields, places and triggers that exist, commands, the game */
+function checkContributions(bad: Bad, manifest: Manifest, needsPage: (what: string) => void) {
+  const contributes = manifest.contributes || {};
+  for (const field of Object.keys(contributes)) {
     if (!CONTRIBUTION_FIELDS.has(field)) {
       bad(`unknown contribution ${field}`);
     }
   }
-  for (const [place, rank] of Object.entries(manifest.contributes?.places || {})) {
-    if (!Object.hasOwn(PLACES, place)) {
-      bad(`places: no place ${place} (src/core/ext/places.ts)`);
+  for (const [place, use] of Object.entries(contributes.places || {})) {
+    checkPlace(bad, place, use, contributes, needsPage);
+  }
+  checkTriggersAndCommands(bad, contributes, needsPage);
+  checkData(bad, contributes);
+  if (contributes.reserve) {
+    needsPage("reserve");
+  }
+  if (contributes.game) {
+    checkGame(bad, contributes.game);
+  }
+}
+
+/** contributes.triggers, view and commands: triggers that exist, each running one of its commands */
+function checkTriggersAndCommands(
+  bad: Bad,
+  contributes: NonNullable<Manifest["contributes"]>,
+  needsPage: (what: string) => void,
+) {
+  for (const [name, use] of Object.entries(contributes.triggers || {})) {
+    if (!Object.hasOwn(TRIGGERS, name)) {
+      bad(`triggers: no trigger ${name} (src/core/ext/tables.ts)`);
     }
-    if (!Number.isInteger(rank) || rank < BUILT_IN_RANKS[0] || rank > BUILT_IN_RANKS[1]) {
-      bad(`places.${place}: a whole rank, ${BUILT_IN_RANKS.join("-")}`);
+    needsPage(`triggers.${name}`);
+    if (use !== true && !contributes.commands?.[use?.run]) {
+      bad(`triggers.${name}: true, or {run} with one of its own commands`);
     }
   }
-  for (const action of manifest.contributes?.fileActions || []) {
+  if (contributes.view !== undefined && contributes.view !== true) {
+    bad("view: true, or left out");
+  }
+  for (const [command, spec] of Object.entries(contributes.commands || {})) {
+    const keys = spec.keys;
+    if (
+      keys !== undefined &&
+      (!Array.isArray(keys) || keys.some((key) => typeof key !== "string"))
+    ) {
+      bad(`commands.${command}.keys: a list of keys`);
+    }
+    if (spec.input !== undefined && spec.input !== true) {
+      bad(`commands.${command}.input: true, or left out`);
+    }
+  }
+}
+
+/** contributes.settings, fileActions, reserve and provides: plain values of the right types */
+function checkData(bad: Bad, contributes: NonNullable<Manifest["contributes"]>) {
+  for (const [key, setting] of Object.entries(contributes.settings || {})) {
+    if (!["boolean", "string", "number"].includes(setting.type)) {
+      bad(`settings.${key}.type: boolean, string or number`);
+    }
+    if (typeof setting.default !== setting.type || typeof setting.label !== "string") {
+      bad(`settings.${key}: {type, default of that type, label}`);
+    }
+  }
+  for (const action of contributes.fileActions || []) {
     new RegExp(action.match);
   }
-  if (manifest.contributes?.game) {
-    checkGame(bad, manifest.contributes.game);
+  for (const field of ["reserve", "provides"] as const) {
+    const names = contributes[field];
+    if (
+      names !== undefined &&
+      (!Array.isArray(names) || names.some((name) => typeof name !== "string"))
+    ) {
+      bad(`${field}: a list of names`);
+    }
+  }
+}
+
+/** one of contributes.places: a place that exists, one the extension may use, and its options */
+function checkPlace(
+  bad: Bad,
+  place: string,
+  use: true | PlaceUse,
+  contributes: NonNullable<Manifest["contributes"]>,
+  needsPage: (what: string) => void,
+) {
+  const spec = PLACES[place as keyof typeof PLACES];
+  if (!spec || !Object.hasOwn(PLACES, place)) {
+    bad(`places: no place ${place} (src/core/ext/tables.ts)`);
+  }
+  if (!spec.public) {
+    needsPage(`places.${place}`);
+  }
+  if (spec.view && !contributes.view) {
+    bad(`places.${place}: a view place, for an extension with contributes.view`);
+  }
+  if (use === true) {
+    return;
+  }
+  if (!use || typeof use !== "object") {
+    bad(`places.${place}: true or {after, before, stage, class, id, tag}`);
+  }
+  for (const field of Object.keys(use)) {
+    if (!PLACE_USE_FIELDS.has(field)) {
+      bad(`places.${place}: unknown field ${field}`);
+    }
+  }
+  if (use.stage !== undefined && use.stage !== "first" && use.stage !== "last") {
+    bad(`places.${place}.stage: "first" or "last"`);
+  }
+  if (spec.kind === "owned" && (use.after || use.before || use.stage || use.id || use.tag)) {
+    bad(`places.${place}: an owned place takes only a class`);
   }
 }
 
 /** a manifest is JSON-like data (strings, numbers, booleans, lists, plain objects), so a store
  *  extension's can be read without running it one day */
-function checkPlainData(bad: (message: string) => never, value: unknown, path: string) {
+function checkPlainData(bad: Bad, value: unknown, path: string) {
   if (value === null || ["string", "number", "boolean"].includes(typeof value)) {
     return;
   }
@@ -145,7 +259,7 @@ const GAME_FIELDS = new Set([
   "cards",
 ]);
 /** a game.ts (shared/games/types.ts Game): what the generated tables rely on */
-function checkGame(bad: (message: string) => never, game: Game) {
+function checkGame(bad: Bad, game: Game) {
   const badField = (field: string, message: string) => bad(`${field}: ${message}`);
   for (const field of Object.keys(game)) {
     if (!GAME_FIELDS.has(field)) {

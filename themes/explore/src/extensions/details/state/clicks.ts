@@ -1,8 +1,8 @@
 // The clicks the panel takes: its own buttons (copy, pin, the latest/patch tabs, close, the panel
 // toggle), and a plain left click on a file in the list or grid, which selects it
 
-import type { Ctx } from "../../../core/ext/api";
-import { t } from "../../../core/i18n";
+import type { PageExt } from "../../../api";
+import { t } from "../../../api";
 import { PINS_EVENT, sendEvent } from "../../../lib/events";
 import type { Row } from "../../../lib/rows";
 import { showPanel, togglePin } from "./storage";
@@ -16,8 +16,10 @@ const FILE_LINKS = "#list tbody a[href],#grid a[href]";
 
 /** what the clicks work on */
 export interface ClickOptions {
+  /** aborted when the extension turns off */
+  signal: AbortSignal;
   CD: CDGlobal;
-  toast: Ctx["toast"];
+  toast: PageExt["toast"];
   /** the folder's rows */
   rows: Row[];
   /** the selected file, null for "This folder" */
@@ -35,15 +37,19 @@ export interface ClickOptions {
 /** listens to the page's clicks: the panel's buttons, and the files in the list and grid (folders,
  *  modified and middle clicks keep normal link behaviour) */
 export function listenClicks(options: ClickOptions) {
-  doc.addEventListener("click", (e) => {
-    const target = e.target as Element;
-    const button = target.closest?.(PANEL_BUTTONS);
-    if (button) {
-      pressButton((button as HTMLElement).dataset, options);
-    } else {
-      clickFile(e, target, options);
-    }
-  });
+  doc.addEventListener(
+    "click",
+    (e) => {
+      const target = e.target as Element;
+      const button = target.closest?.(PANEL_BUTTONS);
+      if (button) {
+        pressButton((button as HTMLElement).dataset, options);
+      } else {
+        clickFile(e, target, options);
+      }
+    },
+    { signal: options.signal },
+  );
 }
 
 /** a panel button: copy, pin, a tab, close, or else the panel's toggle (.panelbtn) */
@@ -66,7 +72,7 @@ function pressButton(data: DOMStringMap, options: ClickOptions) {
   }
 }
 
-function copy(text: string, toast: Ctx["toast"]) {
+function copy(text: string, toast: PageExt["toast"]) {
   navigator.clipboard?.writeText(text).then(
     () => toast(t("list.copied")),
     () => {},

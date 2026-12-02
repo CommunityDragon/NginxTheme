@@ -12,6 +12,8 @@ const BOTTOM_ROOM = 16;
 /** the card followed and where its column was at the last move */
 interface Followed {
   card?: HTMLElement;
+  /** watches the card's size */
+  observer?: ResizeObserver;
   /** the card's height (px) */
   height: number;
   /** scrollY at the last move */
@@ -22,12 +24,26 @@ interface Followed {
 
 const followed: Followed = { height: 0, lastY: 0, top: Number.NaN };
 
-/** the card's ref: follows it from its first render */
+/** stops following: the card left the page (it unmounted, or the extension turned off) */
+function release() {
+  removeEventListener("scroll", move);
+  removeEventListener("resize", move);
+  followed.observer?.disconnect();
+  followed.card = undefined;
+  followed.observer = undefined;
+}
+
+/** the card's ref: follows it from its first render, and stops when it goes */
 export const stick = (element: HTMLElement | null) => {
-  const column = element?.parentElement;
-  if (!element || !column || element === followed.card) {
+  if (!element) {
+    release();
     return;
   }
+  const column = element.parentElement;
+  if (!column || element === followed.card) {
+    return;
+  }
+  followed.observer?.disconnect();
 
   if (!followed.card) {
     followed.lastY = scrollY;
@@ -36,7 +52,8 @@ export const stick = (element: HTMLElement | null) => {
   }
   followed.card = element;
   followed.top = Number.NaN;
-  new ResizeObserver(() => fitColumn(element, column)).observe(element);
+  followed.observer = new ResizeObserver(() => fitColumn(element, column));
+  followed.observer.observe(element);
 };
 
 /** the column takes the followed card's height (--ch) */

@@ -1,7 +1,7 @@
 // The card's Voice tab: a row for the pick line, the ban line and the music sting, those the
 // champion has.
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { lolGameDataUrl } from "../../../lib/game-data";
 import type { Champion } from "../state/types";
 import { VoiceLine } from "./VoiceLine";

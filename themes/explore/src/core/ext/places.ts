@@ -1,99 +1,43 @@
-// The places (runtime chunk only): where an extension's ctx.render, mount, claim, move and style
-// put things in the page, each undone when the extension's signal aborts (it is turned off, or its
-// activate() threw). PLACES is the table; the build checks every manifest's contributes.places
-// against it (tooling/extensions/manifest-check.ts), so this file imports nothing but preact.
+// The places (runtime chunk only): where an extension's ext.page.render, mount, claim, move and
+// style put things in the page, each undone when the extension's signal aborts (it is turned off,
+// or its setup threw). tables.ts has the places; the build checks every manifest's
+// contributes.places against it (tooling/extensions/manifest-check.ts).
 // src/extensions/README.md#where-an-extension-can-put-things says what each place is for.
 import { Component, type ComponentChildren, h, render as preactRender } from "preact";
 import type {
   BoxOptions,
-  Manifest,
   OwnedPlace,
-  PageCtx,
+  PageApi,
   Place,
   RenderOptions,
   StackPlace,
-} from "./api";
+} from "../../api/types";
+import type { Entry } from "./compile";
+import { fail, switchOffNow } from "./registry";
+import { PLACES, type PlaceSpec } from "./tables";
 
-/** one place: its element and the rules for what goes there */
-interface Spec<Kind> {
-  /** the element, a selector: a stack place's boxes go into it (or after it, `after`); an owned
-   *  place is the element itself */
-  at: string;
-  /** "stack": boxes from any number of extensions, in rank order; "owned": one extension's */
-  kind: Kind;
-  /** the boxes go after the element, as its next siblings */
-  after?: true;
-  /** the classes every box gets */
-  box?: string;
-  /** only for the extension whose view the route shows (a manifest `view` condition) */
-  view?: true;
-  /** what core put in an owned place is not put back when its owner turns off */
-  keep?: false;
-  /** names nothing of the page's own markup, so a store extension (not built yet) may use it */
-  public?: true;
-}
-
-export const PLACES: { [P in StackPlace]: Spec<"stack"> } & { [P in OwnedPlace]: Spec<"owned"> } = {
-  land: { at: "#land", kind: "owned" },
-  "side.panel": { at: "#sidex", kind: "owned" },
-  side: { at: "#side", kind: "stack", public: true },
-  "view.root": { at: "#vwroot", kind: "owned", view: true },
-  "view.center": { at: "#center", kind: "stack", box: "view-box", view: true },
-  "view.side": { at: "#side", kind: "stack", box: "view-box", view: true },
-  "view.actions": {
-    at: "#center>.pathbar",
-    kind: "stack",
-    box: "view-box pathbar__actions",
-    public: true,
-  },
-  details: { at: "#details", kind: "owned" },
-  "details.top": { at: "#dw", kind: "stack", public: true },
-  list: { at: "#list>tbody", kind: "owned", keep: false },
-  "list.body": { at: "#list>tbody", kind: "stack", after: true },
-  "list.after": { at: "#list", kind: "stack", after: true },
-  nav: { at: "#nav", kind: "owned" },
-  "nav.after": { at: "#no", kind: "stack", after: true },
-  "patch.recent": { at: "#ppRecent", kind: "owned" },
-  "nf.path": { at: "#nfPath", kind: "owned" },
-  overlay: { at: "body", kind: "stack" },
-};
-
-/** the rank of a place nobody declared (an error in development) */
-const UNDECLARED_RANK = 500;
+/** the order of a place nobody declared (an error in development) */
+const UNDECLARED_ORDER = 500;
 
 /** owned place -> the extension that claimed it */
 const owners = new Map<OwnedPlace, string>();
-/** a box -> its place and rank, for putting the next box of that place in order */
-const ranks = new WeakMap<Node, [StackPlace, number]>();
+/** a box -> its place and order, for putting the next box of that place in order */
+const orders = new WeakMap<Node, [StackPlace, number]>();
 /** how many fresh trees an element has had: each gets its own key */
 const freshCounts = new WeakMap<Element, number>();
 
-/** a broken rule: thrown in development, so it is seen; logged in production */
-function fail(id: string, message: string) {
-  const text = `[cd] extension ${id}: ${message}`;
-  if (import.meta.env.MODE === "development") {
-    throw new Error(text);
-  }
-  console.error(text);
-}
-
-/** what ctx's place methods need to know about the extension */
+/** what ext.page needs to know about the extension */
 interface Owner {
   id: string;
-  manifest: Manifest | undefined;
+  entry: Entry | undefined;
   /** the route's view, "" for the plain listing */
   view: string;
   signal: AbortSignal;
 }
 
-/** ctx.render, mount, claim, move and style for one extension: whatever they do is undone, last
- *  first, when its signal aborts; after that (an await that comes back late) they do nothing */
-export function placesApi({
-  id,
-  manifest,
-  view,
-  signal,
-}: Owner): Omit<PageCtx, "CD" | "el" | "fetch"> {
+/** ext.page for one extension: whatever it does is undone, last first, when its signal aborts;
+ *  after that (an await that comes back late) it does nothing */
+export function placesApi({ id, entry, view, signal }: Owner): PageApi {
   const undo: (() => void)[] = [];
   const claimed = new Map<OwnedPlace, HTMLElement>();
   /** what it mounted or claimed: it renders only into these */
@@ -126,10 +70,10 @@ export function placesApi({
       fail(id, `no place ${place}`);
       return null;
     }
-    if (manifest?.contributes?.places?.[place] === undefined) {
+    if (entry?.places?.[place] === undefined) {
       fail(id, `place ${place} is not in its manifest's contributes.places`);
     }
-    if (spec.view && !ownsView(manifest, view)) {
+    if (spec.view && !(entry?.view && view === id)) {
       fail(id, `place ${place} is for the extension of the route's view`);
     }
     const element = document.querySelector<HTMLElement>(spec.at);
@@ -154,13 +98,13 @@ export function placesApi({
       box.id = options.id;
     }
 
-    // 2. into the place, in rank order (unless it is off already); out again when it turns off
+    // 2. into the place, in order (unless it is off already); out again when it turns off
     if (signal.aborted) {
       return box;
     }
     const anchor = placeElement(place);
     if (anchor && spec) {
-      insert(box, place, manifest?.contributes?.places?.[place] ?? UNDECLARED_RANK, anchor, spec);
+      insert(box, place, entry?.places?.[place]?.order ?? UNDECLARED_ORDER, anchor, spec);
     }
     roots.add(box);
     undo.push(() => {
@@ -230,7 +174,7 @@ export function placesApi({
       return element;
     }
     if (![...roots].some((root) => root.contains(element))) {
-      fail(id, "ctx.render into an element that is not in one of its places");
+      fail(id, "ext.page.render into an element that is not in one of its places");
     }
 
     // 2. the tree, in place of core's nodes on the first render; a fresh one gets a new key
@@ -308,35 +252,17 @@ function depth(element: Element) {
   return count;
 }
 
-/** the extension activates on the route's view: one of its manifest's `view` conditions names it */
-function ownsView(manifest: Manifest | undefined, view: string) {
-  return (
-    view !== "" &&
-    Boolean(
-      manifest?.activate.some((condition) =>
-        ([] as string[]).concat(condition.view ?? []).includes(view),
-      ),
-    )
-  );
-}
-
 /**
- * Puts a box of a stack place in rank order among that place's boxes, after those of the same
- * rank; the first goes at the end of the place's element (or right after it, `after`).
+ * Puts a box of a stack place in order among that place's boxes, after those of the same order;
+ * the first goes at the end of the place's element (or right after it, `after`).
  */
-function insert(
-  box: Element,
-  place: StackPlace,
-  rank: number,
-  anchor: Element,
-  spec: Spec<"stack" | "owned">,
-) {
-  ranks.set(box, [place, rank]);
+function insert(box: Element, place: StackPlace, order: number, anchor: Element, spec: PlaceSpec) {
+  orders.set(box, [place, order]);
   let last: Node | null = null;
   for (let node = spec.after ? anchor.nextSibling : anchor.firstChild; node; ) {
-    const [nodePlace, nodeRank] = ranks.get(node) || [];
-    if (nodePlace === place && nodeRank !== undefined) {
-      if (nodeRank > rank) {
+    const [nodePlace, nodeOrder] = orders.get(node) || [];
+    if (nodePlace === place && nodeOrder !== undefined) {
+      if (nodeOrder > order) {
         node.parentNode?.insertBefore(box, node);
         return;
       }
@@ -354,14 +280,16 @@ function insert(
 }
 
 /** what an extension renders: an error in it is logged and shows nothing, instead of taking the
- *  page's other trees down with it */
+ *  page's other trees down with it, and then turns the extension off (once preact is done) */
 class Boundary extends Component<
   { id: string; children?: ComponentChildren },
   { failed?: boolean }
 > {
   componentDidCatch(error: unknown) {
-    console.error(`[cd] extension ${this.props.id}`, error);
+    const { id } = this.props;
+    console.error(`[cd] extension ${id}`, error);
     this.setState({ failed: true });
+    setTimeout(() => switchOffNow(id));
   }
 
   render() {

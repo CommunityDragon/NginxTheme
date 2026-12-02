@@ -9,6 +9,7 @@
 //   pages    the pages: the listing's halves, home and the status pages
 //   virtual  the virtual:cd-* modules
 //   css      a stylesheet's game tokens
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
 import { gameList } from "../extensions/games";
@@ -17,7 +18,7 @@ import { emitImages } from "./assets";
 import { bootFiles, buildBoot } from "./boot";
 import { SOURCE_DIR, type State, watchGames, watchManifests } from "./common";
 import { cssPlugin } from "./css";
-import { emitDictionaries, LANG_CSS } from "./i18n";
+import { emitDictionaries, LANG_CSS, WORDS } from "./i18n";
 import { emitPages, pageSources } from "./pages";
 import { loadVirtual, VIRTUAL } from "./virtual";
 
@@ -37,26 +38,12 @@ export default function theme(): Plugin[] {
       watchManifests(this, state);
     },
     resolveId: (id) => (VIRTUAL.has(id) ? `\0${id}` : null),
-    // `vite build --watch` keeps a module's transform while its source is unchanged, so its
-    // import.meta.glob would never see a language file added (or renamed) after the start. Each
-    // glob's directory becomes a transform dependency: a file appearing or going there re-runs it.
     transform(code, id) {
-      if (!state.watch || !code.includes("import.meta.glob")) {
-        return null;
+      const full = code + extensionCode(id);
+      if (state.watch && full.includes("import.meta.glob")) {
+        watchGlobs(this, full, id);
       }
-      for (const globCall of code.matchAll(
-        /import\.meta\.glob(?:<[^>]*>)?\(\s*(\[[^\]]*\]|"[^"]*"|'[^']*')/g,
-      )) {
-        for (const [, pattern] of globCall[1].matchAll(/["'](\.\.?\/[^"']*\*[^"']*)["']/g)) {
-          this.addWatchFile(
-            join(
-              dirname(id.split("?")[0]),
-              pattern.slice(0, pattern.lastIndexOf("/", pattern.indexOf("*"))),
-            ),
-          );
-        }
-      }
-      return null;
+      return full !== code ? { code: full, map: null } : null;
     },
     load(id) {
       return loadVirtual(this, state, id);
@@ -101,4 +88,49 @@ export default function theme(): Plugin[] {
     },
   };
   return [main, cssPlugin(state)];
+}
+
+/** an extension's index.ts(x) */
+const EXTENSION_INDEX = /\/src\/extensions\/([a-z0-9-]+)\/index\.tsx?$/;
+
+/**
+ * What the build adds to an extension's code for the runtime (core/ext/runtime.ts), which awaits
+ * both before its setup: its English strings and a loader for each other language's (__en,
+ * __strings: ext.t), when it has an i18n/ folder; the view words, for those of WORDS (__words).
+ * Plain JS: esbuild has run already, Vite's import.meta.glob plugin runs after this.
+ */
+function extensionCode(id: string) {
+  const [, name] = id.split("?")[0].match(EXTENSION_INDEX) || [];
+  if (!name) {
+    return "";
+  }
+  let code = "";
+  if (existsSync(join(dirname(id.split("?")[0]), "i18n/en.json"))) {
+    code += `
+export { default as __en } from "./i18n/en.json";
+export const __strings = import.meta.glob(["./i18n/*.json", "!./i18n/en.json"], { import: "default" });`;
+  }
+  if (WORDS.includes(name)) {
+    code += `
+export { waitForViewWords as __words } from "../../core/ext/words.ts";`;
+  }
+  return code;
+}
+
+/** `vite build --watch` keeps a module's transform while its source is unchanged, so its
+ *  import.meta.glob would never see a language file added (or renamed) after the start. Each glob's
+ *  directory becomes a transform dependency: a file appearing or going there re-runs it */
+function watchGlobs(ctx: { addWatchFile(file: string): void }, code: string, id: string) {
+  for (const globCall of code.matchAll(
+    /import\.meta\.glob(?:<[^>]*>)?\(\s*(\[[^\]]*\]|"[^"]*"|'[^']*')/g,
+  )) {
+    for (const [, pattern] of globCall[1].matchAll(/["'](\.\.?\/[^"']*\*[^"']*)["']/g)) {
+      ctx.addWatchFile(
+        join(
+          dirname(id.split("?")[0]),
+          pattern.slice(0, pattern.lastIndexOf("/", pattern.indexOf("*"))),
+        ),
+      );
+    }
+  }
 }

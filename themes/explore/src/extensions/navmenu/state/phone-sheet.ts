@@ -1,6 +1,6 @@
 // The phone sheet's behaviour: search and settings hand off to what opens over it, the theme
 // buttons, links that leave, and Tab kept inside.
-import type { Ctx } from "../../../core/ext/api";
+import type { PageExt } from "../../../api";
 import { onEvent, SEARCH_OPEN_EVENT } from "../../../lib/events";
 import { escapeHtml } from "../../../lib/html";
 import type { SheetHistory } from "./sheet-history";
@@ -22,8 +22,10 @@ export interface PhoneSheet {
 
 /** what the phone's sheet works on */
 export interface SheetDeps {
-  /** ctx.mount: the sheet goes after the nav (nav.after) */
-  mount: Ctx["mount"];
+  /** the page's places: the sheet goes after the nav (nav.after) */
+  page: PageExt["page"];
+  /** aborted when the extension turns off */
+  signal: AbortSignal;
   /** the menu button */
   menuButton: HTMLElement | null;
   /** search's full-screen palette */
@@ -42,16 +44,18 @@ const SETTINGS_WAIT_FRAMES = 180;
 
 /** builds the sheet and wires its buttons, links and Tab */
 export function phoneSheet(deps: SheetDeps): PhoneSheet {
-  const markup = sheetMarkup(deps.mount);
+  const markup = sheetMarkup(deps.page.mount);
   const { sheet, search: searchButton } = markup;
   searchButton.addEventListener("click", () => handOffToSearch(deps));
 
   const markTheme = themeMarker(sheet);
   // the theme can change elsewhere too (the settings sheet, the system, another tab)
-  new MutationObserver(markTheme).observe(document.documentElement, {
+  const themeObserver = new MutationObserver(markTheme);
+  themeObserver.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["class"],
   });
+  deps.signal.addEventListener("abort", () => themeObserver.disconnect(), { once: true });
 
   const refresh = () => {
     refreshSheet(markup);
@@ -73,10 +77,11 @@ export function phoneSheet(deps: SheetDeps): PhoneSheet {
 // The sheet stays until the palette is up over it (search says so), then goes: at once under a
 // full-screen palette once its backdrop is opaque, with its own fade under a card. Never stuck: it
 // goes after 1.5 s whatever happened.
-function handOffToSearch({ fullScreenSearch, toggle, entry }: SheetDeps) {
+function handOffToSearch({ fullScreenSearch, toggle, entry, signal }: SheetDeps) {
   const handOff = () => {
     stopListening();
     clearTimeout(fallbackTimer);
+    signal.removeEventListener("abort", stopWaiting);
     entry.adopt();
     if (fullScreenSearch.matches) {
       setTimeout(() => toggle(false, false, true), backdropDelay());
@@ -86,6 +91,12 @@ function handOffToSearch({ fullScreenSearch, toggle, entry }: SheetDeps) {
   };
   const stopListening = onEvent(SEARCH_OPEN_EVENT, handOff);
   const fallbackTimer = setTimeout(handOff, SEARCH_WAIT_MS);
+  // turned off meanwhile: nothing to hand off
+  const stopWaiting = () => {
+    stopListening();
+    clearTimeout(fallbackTimer);
+  };
+  signal.addEventListener("abort", stopWaiting, { once: true });
 }
 
 function backdropDelay() {

@@ -1,6 +1,6 @@
 // The panel's "Link" block: the URL to copy, and a version-pinned one.
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { CopyButton } from "./CopyButton";
 import { UrlText } from "./UrlText";
 

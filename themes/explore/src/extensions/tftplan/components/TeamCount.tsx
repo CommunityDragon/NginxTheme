@@ -2,7 +2,7 @@
 // address and to clear it.
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 
 /** TeamCount's props */
 export interface TeamCountProps {

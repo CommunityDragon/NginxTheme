@@ -1,7 +1,9 @@
 // The names that join files which never import each other: the events on `document` and the hooks
-// on ctx.hooks. Each name is declared once, here, so "find all references" on it lists every file
-// that sends or hears it. The strings are public, since run-time extensions listen for them too:
-// never change them.
+// and services of extensions (ext.emit, ext.on; ext.provide, ext.use). Each name is declared once,
+// here, so "find all references" on it lists every file that sends or hears it. The strings are
+// public, since run-time extensions listen for them too: never change them.
+
+import type { ListRows } from "./rows";
 
 /** what SELECTION_EVENT carries: the selected file, or null when nothing is selected */
 export interface SelectedFile {
@@ -51,21 +53,26 @@ export function onEvent<Name extends EventName>(
   return () => document.removeEventListener(name, listener);
 }
 
-// Hooks (ctx.hooks.emit, ctx.hooks.ask). A manifest's `{ hook }` condition activates its extension
-// on the first one. core/ext/hooks.ts emits the first four from core's own events.
+// Hooks (ext.emit, ext.on): a manifest's `start: { on }` starts its extension on the first one.
 
-/** a listing's file is selected; detail: SelectedFile | null */
-export const FILE_SELECT_HOOK = "file:select";
-/** the pin list changed */
-export const PINS_CHANGE_HOOK = "pins:change";
-/** dark mode went on or off; detail: boolean */
-export const THEME_CHANGE_HOOK = "theme:change";
-/** history moved (popstate, hashchange); detail: the address */
-export const ROUTE_CHANGE_HOOK = "route:change";
 /** the phone menu opened. Emitted by navmenu; settings and search get ready. */
 export const NAV_OPEN_HOOK = "nav:open";
-/** asked by nf on a missing page with the path's segments; answered with the closest address */
-export const NOT_FOUND_CLOSEST_HOOK = "notFound:closest";
-/** asked by details, grid and sort on a big listing (html.big); answered by vlist with the rows it
- *  took over from the table: ListRows (lib/rows.ts). Sort reorders them in place. */
-export const LIST_ROWS_HOOK = "list:rows";
+
+/** A service: a value one extension provides (ext.provide) and others use (ext.use). Only the
+ *  provider's manifest names it (contributes.provides), so using it starts the provider first.
+ *  The type parameter is the value's type; the string is the name. */
+export type Service<T> = string & { readonly service?: T };
+
+/** a service's name, typed with its value */
+export const defineService = <T>(name: string) => name as Service<T>;
+
+/** On a missing page: given the path's segments, the closest address that exists (a folder path,
+ *  "/…/"), or nothing. Used by nf; provided by none of the extensions here yet. */
+export const NOT_FOUND_CLOSEST =
+  defineService<(segments: string[]) => string | undefined | Promise<string | undefined>>(
+    "notFound:closest",
+  );
+
+/** Used by details, grid and sort on a big listing (html.big); provided by vlist: the rows it took
+ *  over from the table, ListRows (lib/rows.ts). Sort reorders them in place. */
+export const LIST_ROWS = defineService<ListRows>("list:rows");

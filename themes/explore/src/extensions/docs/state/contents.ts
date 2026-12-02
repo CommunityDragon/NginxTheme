@@ -1,6 +1,6 @@
 // The side index's table of contents follows the section nearest the top of the viewport; the
 // page's own entry scrolls back to the top.
-import { scroller } from "../../../core/scroll";
+import { scroller } from "../../../lib/scroll";
 
 /** the article's sections (h2 ids), in order */
 export const SECTIONS = ["channels", "folders", "hashed", "bins"];

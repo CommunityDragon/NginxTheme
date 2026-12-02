@@ -1,8 +1,9 @@
 // The nav bar's state classes: blur once scrolled, solid (page text colour) once the page sheet
 // reaches it, ms (mini search) once the hero search is behind it. The sheet's top edge is #page +
 // its --st offset. trackNav() (main.ts) keeps them in step with scrolls, resizes and the edges.
+
+import { onScroll, scrollTop } from "../lib/scroll";
 import { $, CD, doc, hasClass, rectOf } from "./dom";
-import { onScroll, scrollTop } from "./scroll";
 
 /** the nav bar; always in the shell */
 export const nav = $("nav") as HTMLElement;

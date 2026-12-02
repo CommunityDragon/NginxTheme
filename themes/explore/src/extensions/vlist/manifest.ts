@@ -1,11 +1,12 @@
-// The Long folders extension's manifest: when its code loads.
-import type { Manifest } from "../../core/ext/api";
+// The Long folders extension's manifest: its places (which say when it starts) and the rows it
+// provides.
+import type { Manifest } from "../../api";
 
 /** any listing: long file names are fitted (state/names.ts); over 3000 rows (html.big, set by
- *  CD.enhanceListing) it is also windowed, and answers list:rows with the rows (lib/rows.ts) */
+ *  CD.enhanceListing) it is also windowed, and provides the rows (LIST_ROWS, lib/rows.ts) */
 export default {
   name: "Long folders",
   description: "Fits long file names, and keeps folders with thousands of files fast.",
-  activate: [{ rows: true }, { hook: "list:rows" }],
-  contributes: { places: { list: 0, "list.body": 0 } },
+  page: true,
+  contributes: { provides: ["list:rows"], places: { list: true, "list.body": true } },
 } satisfies Manifest;

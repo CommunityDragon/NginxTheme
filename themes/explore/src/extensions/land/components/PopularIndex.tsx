@@ -1,7 +1,7 @@
 // The files people come for, grouped (a game's contributes.game.popular); paths are under
 // <game>/latest/ unless they start with /
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { iconOf } from "../../../lib/rows";
 import type { Groups } from "../state/game";
 import { openHref } from "../state/page";

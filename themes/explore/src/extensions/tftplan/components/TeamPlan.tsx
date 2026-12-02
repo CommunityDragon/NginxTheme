@@ -2,7 +2,7 @@
 // by cost) on the right. The team follows the hash, and a change to it is written back there.
 import type { FunctionComponent } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import type { PlannerData } from "../../../workers/tftplan/protocol";
 import { readTeam, TEAM_SIZE, teamTraits } from "../state/team";
 import { TeamBoard } from "./TeamBoard";

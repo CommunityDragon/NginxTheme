@@ -2,10 +2,10 @@
 // the frame's tools, and the planner once the data is in.
 import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import { t } from "../../../api";
 import { ViewError } from "../../../components/ViewError";
 import { ViewFrame } from "../../../components/ViewFrame";
 import { ViewLoading } from "../../../components/ViewLoading";
-import { t } from "../../../core/i18n";
 import { patchOrLatest } from "../../../lib/game-data";
 import { HttpError, langAttributeOf, riotLocale } from "../../../lib/localized";
 import type { PlannerData } from "../../../workers/tftplan/protocol";

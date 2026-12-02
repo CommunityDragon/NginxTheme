@@ -1,6 +1,6 @@
 // Card pictures: an image file is its own thumbnail; a champion's skins folder shows each skin's
 // splash tile.
-import type { Route } from "../../../core/route";
+import type { Route } from "../../../api";
 import { kindOf, type Row } from "../../../lib/rows";
 
 /** game data's champion folders, inside a LoL patch */

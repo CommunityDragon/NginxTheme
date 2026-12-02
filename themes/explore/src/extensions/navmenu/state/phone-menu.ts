@@ -2,9 +2,10 @@
 // Projects dropdown. Built on the first open. The bar's phone layout is in main.css
 // (mobile:chrome), there from the first paint.
 
-import type { Ctx } from "../../../core/ext/api";
+import type { PageExt } from "../../../api";
 import { NAV_OPEN_HOOK } from "../../../lib/events";
 import { type PhoneSheet, phoneSheet, type Toggle } from "./phone-sheet";
+import { onAbort, restoreAttributes } from "./restore";
 import type { SheetHistory } from "./sheet-history";
 import { word } from "./words";
 
@@ -17,7 +18,7 @@ export interface PhoneMenu {
 
 /** what the phone's menu works on */
 export interface MenuDeps {
-  ctx: Ctx;
+  ext: Pick<PageExt, "page" | "emit" | "signal">;
   /** the menu button (Projects on wide screens) */
   menuButton: HTMLElement | null;
   phone: MediaQueryList;
@@ -33,17 +34,20 @@ const SHEET_FADE_MS = 250;
 
 /** the menu button's sheet on phones, built on the first open */
 export function phoneMenu(deps: MenuDeps): PhoneMenu {
-  const { ctx, menuButton, phone, fullScreenSearch, entry, hidePanel } = deps;
-  drawFoldingIcon(menuButton);
+  const { ext, menuButton, phone, fullScreenSearch, entry, hidePanel } = deps;
+  const { signal } = ext;
+  const html = document.documentElement;
+  restoreAttributes(signal, menuButton, ["aria-label", "aria-controls", "aria-expanded"]);
+  drawFoldingIcon(menuButton, signal);
   updateRole(menuButton, phone);
   let menuSheet: PhoneSheet | undefined;
   let hideTimer = 0;
   const buildSheet = () =>
-    phoneSheet({ mount: ctx.mount, menuButton, fullScreenSearch, toggle, entry });
+    phoneSheet({ page: ext.page, signal, menuButton, fullScreenSearch, toggle, entry });
 
   // quick: no fade, for a hand-off to what opens on top (search, settings)
   const toggle: Toggle = (open = !isMenuOpen(), byKeyboard, quick) => {
-    if (!menuButton || open === isMenuOpen()) {
+    if (signal.aborted || !menuButton || open === isMenuOpen()) {
       return;
     }
 
@@ -69,30 +73,55 @@ export function phoneMenu(deps: MenuDeps): PhoneMenu {
     dispatchEvent(new Event("scroll")); // core's nav state: solid and blurred while open
   };
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && isMenuOpen()) {
-      toggle(false, true);
-    }
-  });
-  phone.addEventListener("change", () => {
-    updateRole(menuButton, phone);
-    if (!phone.matches) {
-      toggle(false);
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && isMenuOpen()) {
+        toggle(false, true);
+      }
+    },
+    { signal },
+  );
+  phone.addEventListener(
+    "change",
+    () => {
+      updateRole(menuButton, phone);
+      if (!phone.matches) {
+        toggle(false);
+      }
+    },
+    { signal },
+  );
+  // turned off: the page has no menu state left (the sheet itself is a box, which goes by itself)
+  onAbort(signal, () => {
+    const wasOpen = isMenuOpen();
+    clearTimeout(hideTimer);
+    html.classList.remove("is-phone-menu-open", "is-phone-menu-closing-quickly");
+    if (wasOpen) {
+      // core's nav state: solid and blurred while the menu is open
+      dispatchEvent(new Event("scroll"));
     }
   });
   return {
     toggle,
     prebuild: () =>
       (window.requestIdleCallback ?? setTimeout)(() => {
-        menuSheet ||= buildSheet();
+        if (!signal.aborted) {
+          menuSheet ||= buildSheet();
+        }
       }),
   };
 }
 
 // three bars that fold into an X (the sprite's single path cannot); drawn on the sprite's 24 grid
-function drawFoldingIcon(menuButton: HTMLElement | null) {
+function drawFoldingIcon(menuButton: HTMLElement | null, signal: AbortSignal) {
   const menuIcon = menuButton?.querySelector(".site-nav__burger-icon");
   if (menuIcon) {
+    const markup = menuIcon.innerHTML;
+    onAbort(signal, () => {
+      menuIcon.innerHTML = markup;
+    });
+    restoreAttributes(signal, menuIcon, ["viewBox"]);
     menuIcon.innerHTML = '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>';
     menuIcon.setAttribute("viewBox", "0 0 24 24");
   }
@@ -128,7 +157,7 @@ function labelMenuButton(menuButton: HTMLElement, open: boolean) {
 function openSheet(
   menuSheet: PhoneSheet,
   byKeyboard: boolean | undefined,
-  { ctx, entry }: MenuDeps,
+  { ext, entry }: MenuDeps,
 ) {
   const sheet = menuSheet.sheet;
   menuSheet.refresh();
@@ -142,7 +171,7 @@ function openSheet(
     sheet.querySelector<HTMLElement>("a[href],button")?.focus();
   }
   // Settings and search are a tap away: the extensions listening for this get ready
-  ctx.hooks.emit(NAV_OPEN_HOOK);
+  ext.emit(NAV_OPEN_HOOK);
 }
 
 /** fades the sheet out (or hides it at once, quick); by keyboard, focus goes back to the button.

@@ -8,61 +8,76 @@
 // they go by name here, and so do folders under a size sort (nginx sorts them by an inode size it
 // never shows).
 // Plain DOM: rows move as nodes (one fragment), or as vlist's arrays when that extension holds
-// them.
+// them. Turned off, the listing goes back to the order it had (state/sort-rows.ts captureOrder).
 //
-// mount() sets up, in order:
+// The setup, in order:
 // 1. the exact values' fetch, started by the first hover or focus on a head;
-// 2. a click on a head's link sorts in place (sortRows) instead of following it.
-import type { Ctx } from "../../core/ext/api";
-import { LIST_ROWS_HOOK } from "../../lib/events";
-import type { ListRows } from "../../lib/rows";
+// 2. the list.sort trigger: a click on a head's link sorts in place (sortRows) instead of
+//    following it.
+import { defineExtension, LIST_ROWS } from "../../api";
+import { readyRows } from "../../lib/rows";
+import type manifest from "./manifest";
 import { exactValues } from "./state/exact";
-import { COLUMN_KEYS, sortRows } from "./state/sort-rows";
+import { COLUMN_KEYS, captureOrder, sortRows } from "./state/sort-rows";
 
 /** how long a size or date sort waits for the exact values before it sorts by the shown ones */
 const EXACT_WAIT_MS = 1500;
 
 /** sorts the listing in place on a click on its column heads */
-export default function mount({ CD, hooks }: Ctx) {
-  const doc = document;
-  const list = doc.getElementById("list");
+export default defineExtension<typeof manifest>((ext) => {
+  const { CD, signal } = ext;
+  const list = document.getElementById("list");
   const head = list?.querySelector("thead");
   if (!list || !head) {
     return;
   }
 
   // exact sizes and dates by name, from the folder's JSON listing
-  const loadExact = exactValues();
+  const loadExact = exactValues(signal);
   const warmUp = () => void loadExact();
-  head.addEventListener("pointerover", warmUp, { once: true });
-  head.addEventListener("focusin", warmUp, { once: true });
+  head.addEventListener("pointerover", warmUp, { once: true, signal });
+  head.addEventListener("focusin", warmUp, { once: true, signal });
 
-  head.addEventListener("click", async (e) => {
-    // 1. the column head's link, from a plain click
-    const link = (e.target as Element).closest?.<HTMLAnchorElement>("th a");
-    if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
-      return;
-    }
-    const params = new URLSearchParams(link.search);
-    const column = COLUMN_KEYS.indexOf(params.get("C") || "N");
-    if (column < 0) {
-      return;
-    }
-    e.preventDefault();
-    const descending = params.get("O") === "D";
+  // the order the listing had before the first sort, put back when this turns off
+  let restore: (() => void) | undefined;
+  signal.addEventListener("abort", () => restore?.(), { once: true });
 
-    // 2. a size or date sort waits (briefly) for the exact values; names need none
-    const exact = column
-      ? await Promise.race([
-          loadExact(),
-          new Promise<null>((resolve) => setTimeout(() => resolve(null), EXACT_WAIT_MS)),
-        ])
-      : null;
+  return {
+    triggers: {
+      "list.sort": async (element, e) => {
+        // 1. the column head's link, from a plain click
+        const link = element as HTMLAnchorElement;
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+          return;
+        }
+        const params = new URLSearchParams(link.search);
+        const column = COLUMN_KEYS.indexOf(params.get("C") || "N");
+        if (column < 0) {
+          return;
+        }
+        e.preventDefault();
+        const descending = params.get("O") === "D";
 
-    // 3. a big listing's rows are the vlist extension's arrays
-    const [virtualRows] = CD.isBigListing
-      ? ((await hooks.ask(LIST_ROWS_HOOK)) as (ListRows | undefined)[])
-      : [];
-    sortRows(list, { column, descending }, exact, virtualRows);
-  });
-}
+        // 2. a size or date sort waits (briefly) for the exact values; names need none
+        const exact = column
+          ? await Promise.race([
+              loadExact(),
+              new Promise<null>((resolve) => setTimeout(() => resolve(null), EXACT_WAIT_MS)),
+            ])
+          : null;
+
+        // 3. a big listing's rows are the vlist extension's arrays
+        const [virtualRows] = CD.isBigListing ? await ext.use(LIST_ROWS) : [];
+        if (signal.aborted) {
+          return;
+        }
+        const rows = await readyRows(ext);
+        if (signal.aborted) {
+          return;
+        }
+        restore ??= captureOrder(list, virtualRows, rows);
+        sortRows(list, { column, descending }, exact, virtualRows);
+      },
+    },
+  };
+});

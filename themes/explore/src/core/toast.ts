@@ -1,4 +1,4 @@
-// The toast: a short status line at the bottom (#toast), also ctx.toast for extensions.
+// The toast: a short status line at the bottom (#toast), also ext.toast for extensions.
 import { $ } from "./dom";
 
 let hideTimer: ReturnType<typeof setTimeout> | number = 0;

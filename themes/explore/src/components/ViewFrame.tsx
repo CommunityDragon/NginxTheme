@@ -2,7 +2,7 @@
 // the view away, remembered per view.
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
-import { t } from "../core/i18n";
+import { t } from "../api";
 
 /** ViewFrame's props */
 export interface ViewFrameProps {

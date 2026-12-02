@@ -1,9 +1,11 @@
 // The runtime's state (runtime chunk only, one instance): the active extensions, the ones that came
 // at run time, who registered each command, core's host, and the on/off switches settings shows.
+
+import entries from "virtual:cd-extensions";
 import GAME_NAMES from "virtual:cd-games-names";
 import { signal } from "@preact/signals-core";
-import { extensions } from "../../extensions";
-import type { Ctx, ExtInfo, Listed, Manifest, Module } from "./api";
+import type { ExtInfo, FileAction } from "../../api/types";
+import type { Entry } from "./compile";
 import type { Host } from "./host";
 
 /** document, as a short name the minifier can shorten */
@@ -12,17 +14,14 @@ const isDebug = /[?&]ext=debug\b/.test(location.search);
 /** console.debug with ?ext=debug in the URL, else nothing */
 export const log = (...args: unknown[]) => isDebug && console.debug("[ext]", ...args);
 
-/** active extensions, in activation order */
-export const activeExtensions = new Map<
-  string,
-  { ctx: Ctx; module: Module; abortController: AbortController }
->();
+/** active extensions, in activation order: aborting one's controller undoes all it did */
+export const activeExtensions = new Map<string, AbortController>();
 
-/** extensions that came at run time (window.CDE): their manifests */
-export const extraManifests: Record<string, Manifest> = {};
+/** extensions that came at run time (window.CDE), compiled */
+export const extraEntries: Record<string, Entry> = {};
 /** command -> the extension that registered it */
 export const commandOwner: Record<string, string> = {};
-/** bumped whenever the list of extensions or their state changes (ctx.extensions.version) */
+/** bumped whenever the list of extensions or their state changes (ext.extensions.version) */
 export const extensionsVersion = signal(0);
 let currentHost: Host;
 /** core's host (host.ts), once run() or queue() has set it */
@@ -46,7 +45,10 @@ export const parseJson = <T>(text: string | null, fallback: T): T => {
 export const savedSwitches = () =>
   parseJson<Record<string, 0 | 1>>(currentHost.CD.getStored("cd.ext"), {});
 
-/** an extension as Settings and ctx.contributions() see it */
+/** an extension, built-in or added at run time */
+export const entryOf = (id: string): Entry | undefined => entries[id] || extraEntries[id];
+
+/** an extension as Settings and ext.contributions() see it */
 interface Row {
   /** English */
   name: string;
@@ -54,30 +56,30 @@ interface Row {
   description: string;
   isDefault: boolean;
   isRequired: boolean;
-  contributes: Listed;
+  fileActions?: FileAction[];
   isGame?: boolean;
 }
 
 // Settings lists a game as an extension: its English name and this
 const GAME_DESCRIPTION = "Its links in the nav, the game picker, the home tiles and the footer.";
 
-const rowOf = (manifest: Manifest): Row => ({
-  name: manifest.name,
-  description: manifest.description,
-  isDefault: manifest.default !== false,
-  isRequired: manifest.required === true,
-  contributes: manifest.contributes || {},
+const rowOf = (entry: Entry): Row => ({
+  name: entry.name,
+  description: entry.description,
+  isDefault: entry.default !== false,
+  isRequired: entry.required === true,
+  fileActions: entry.fileActions,
 });
 
 /** every extension's row: the built-in ones and the games, in id order, then those that came at
  *  run time */
 export const extensionRows = () => {
   const all: Record<string, Row> = {};
-  for (const id of [...Object.keys(extensions), ...Object.keys(GAME_NAMES)].sort()) {
-    all[id] = extensions[id] ? rowOf(extensions[id].manifest) : gameRow(id);
+  for (const id of [...Object.keys(entries), ...Object.keys(GAME_NAMES)].sort()) {
+    all[id] = entries[id] ? rowOf(entries[id]) : gameRow(id);
   }
-  for (const [id, manifest] of Object.entries(extraManifests)) {
-    all[id] = rowOf(manifest);
+  for (const [id, entry] of Object.entries(extraEntries)) {
+    all[id] = rowOf(entry);
   }
   return all;
 };
@@ -88,19 +90,18 @@ function gameRow(id: string): Row {
     description: GAME_DESCRIPTION,
     isDefault: true,
     isRequired: false,
-    contributes: {},
     isGame: true,
   };
 }
 
-/** an extension's manifest, built-in or added at run time */
-export const manifestOf = (id: string): Manifest | undefined =>
-  extensions[id]?.manifest || extraManifests[id];
-
-/** turning it off applies at once: its manifest says `live`, or it has deactivate() */
-const isLive = (id: string) =>
-  manifestOf(id)?.live === true ||
-  typeof activeExtensions.get(id)?.module.deactivate === "function";
+/** a broken rule: thrown in development, so it is seen; logged in production */
+export function fail(id: string, message: string) {
+  const text = `[cd] extension ${id}: ${message}`;
+  if (import.meta.env.MODE === "development") {
+    throw new Error(text);
+  }
+  console.error(text);
+}
 
 /** runs the callback; an error is logged under the extension's id, not thrown */
 export const guarded = (id: string, callback: () => unknown) => {
@@ -111,7 +112,7 @@ export const guarded = (id: string, callback: () => unknown) => {
   }
 };
 
-/** ctx.extensions.list(): every extension as Settings shows it */
+/** ext.extensions.list(): every extension as Settings shows it */
 export function listExtensions(): ExtInfo[] {
   const switches = savedSwitches();
   return Object.entries(extensionRows()).map(([id, row]) => {
@@ -124,20 +125,19 @@ export function listExtensions(): ExtInfo[] {
       on: !currentHost.CD.disabledExtensions[id],
       want: row.isRequired || (hasSaved ? saved === 1 : row.isDefault),
       required: row.isRequired,
-      live: isLive(id),
       game: row.isGame === true,
     };
   });
 }
 
-/** ctx.extensions.set(): saves the user's choice; turns a live one off at once */
+/** ext.extensions.set(): saves the user's choice; turning one off applies at once */
 export function setEnabled(id: string, want: boolean) {
   const row = extensionRows()[id];
   if (!row || row.isRequired) {
     return;
   }
   saveSwitch(id, want === row.isDefault ? null : want);
-  if (!want && isLive(id)) {
+  if (!want) {
     switchOffNow(id);
   }
   extensionsVersion.value++;
@@ -158,21 +158,20 @@ function saveSwitch(id: string, want: boolean | null) {
 }
 
 /**
- * Live off: the extension undoes itself (deactivate(), then its signal aborts, which takes down
- * what it put in places); its triggers in core stop, and CSS hides them (is-extension-off-<id>).
+ * Turns an extension off now: its signal aborts, which undoes what it put in places, its
+ * listeners, hooks, services and commands; its triggers in core stop, and CSS hides what it
+ * reserved (is-extension-off-<id>). Also for one whose render threw (places.ts).
  */
-function switchOffNow(id: string) {
-  const entry = activeExtensions.get(id);
-  if (entry) {
-    guarded(id, () => entry.module.deactivate?.(entry.ctx));
-    entry.abortController.abort();
-    activeExtensions.delete(id);
-  }
+export function switchOffNow(id: string) {
+  const abortController = activeExtensions.get(id);
+  activeExtensions.delete(id);
+  abortController?.abort();
   currentHost.CD.disabledExtensions[id] = 1;
   doc.documentElement.classList.add(`is-extension-off-${id}`);
   for (const command in commandOwner) {
     if (commandOwner[command] === id) {
       delete currentHost.registeredCommands[command];
+      delete commandOwner[command];
     }
   }
   log("off", id);

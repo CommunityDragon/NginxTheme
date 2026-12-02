@@ -10,9 +10,10 @@
 // belong to the details extension; it reads `#grid[data-cols]` for Up/Down and this extension
 // scrolls the selected card in on `cd:sel`. Cards, names and pictures are in state/.
 //
-// mount() sets up, in order:
-// 1. the list/grid toggle's clicks;
+// The setup, in order:
+// 1. the list/grid toggle (the list.view trigger);
 // 2. the grid, now if html.is-grid-view is on, else once the toggle turns it on.
+// Turned off, html.is-grid-view and the ?view= it wrote go, so the listing is the plain table.
 //
 // buildGrid() sets up, in order:
 // 1. #grid after #list (the list.after place), and the window of cards (createCardWindow: the card pool, drawing the cards
@@ -21,13 +22,13 @@
 //    and cd:sort;
 // 3. scrolling the selected card in on cd:sel, and the card a #f= link names.
 
-import type { Ctx } from "../../core/ext/api";
-import { t } from "../../core/i18n";
-import type { Route } from "../../core/route";
-import { onScroll, scroller, scrollTop } from "../../core/scroll";
+import type { PageExt, Route } from "../../api";
+import { defineExtension, t } from "../../api";
 import { onEvent, SELECTION_EVENT, SORT_EVENT } from "../../lib/events";
+import { scroller, scrollTop } from "../../lib/scroll";
 import "./grid.css";
 import { type Row, readyRows, settle, sheetTop, shownRows } from "../../lib/rows";
+import type manifest from "./manifest";
 import { createCards } from "./state/cards";
 import { nameWidth } from "./state/name-width";
 import { thumbnails } from "./state/thumbnails";
@@ -54,25 +55,48 @@ const PHONE_MAX_WIDTH = 860;
 type CardWindow = ReturnType<typeof createCardWindow>;
 
 /** the list/grid toggle, and the grid while html.is-grid-view is on */
-export default async function mount(ctx: Ctx) {
+export default defineExtension<typeof manifest>((ext) => {
   let isBuilt = false;
   const buildOnce = () => {
     if (!isBuilt) {
       isBuilt = true;
-      buildGrid(ctx);
+      buildGrid(ext);
     }
   };
-  doc.addEventListener("click", (event) => {
-    const toggle = (event.target as Element).closest?.<HTMLElement>(".toolbar [data-view]");
-    if (toggle) {
-      setMode(toggle.dataset.view || "list", buildOnce);
-    }
-  });
-  // the press on a toggle that activated this is replayed by core (core/ext/host.ts) into the above
+
+  // turned off: the plain table, and the URL as it was before the toggle wrote ?view=
+  const originalView = new URL(location.href).searchParams.get("view");
+  let wroteView = false;
+  ext.signal.addEventListener(
+    "abort",
+    () => {
+      html.classList.remove("is-grid-view");
+      if (wroteView) {
+        const url = new URL(location.href);
+        if (originalView === null) {
+          url.searchParams.delete("view");
+        } else {
+          url.searchParams.set("view", originalView);
+        }
+        history.replaceState(history.state, "", url);
+      }
+    },
+    { once: true },
+  );
+
+  // a press on the toggle, the first one (which started this) replayed by core
   if (isGridView()) {
     buildOnce();
   }
-}
+  return {
+    triggers: {
+      "list.view": (element) => {
+        wroteView = true;
+        setMode((element as HTMLElement).dataset.view || "list", buildOnce);
+      },
+    },
+  };
+});
 
 function isGridView() {
   return html.classList.contains("is-grid-view");
@@ -91,30 +115,42 @@ function setMode(mode: string, buildOnce: () => void) {
 }
 
 /** the grid after the list, once the rows are in, kept drawn and measured */
-async function buildGrid(ctx: Ctx) {
-  const { CD, route } = ctx;
-  await readyRows(ctx);
-  if (!doc.getElementById("list")) {
+async function buildGrid(ext: PageExt) {
+  const { CD, route, signal } = ext;
+  await readyRows(ext);
+  if (signal.aborted || !doc.getElementById("list")) {
     return;
   }
   const pictures = thumbnails(route);
-  const { grid, cards } = createGridBox(ctx.mount, route);
+  const { grid, cards } = createGridBox(ext.page.mount, route);
   const cardWindow = createCardWindow({ grid, cards, pictures, CD });
 
   cardWindow.measure();
-  onScroll(cardWindow.queueDraw);
-  pictures.probe(cardWindow.redrawAll);
-  remeasureOnLayoutChange(grid, cardWindow.measure);
+  addEventListener("scroll", cardWindow.queueDraw, { passive: true, signal });
+  pictures.probe(() => {
+    if (!signal.aborted) {
+      cardWindow.redrawAll();
+    }
+  });
+  remeasureOnLayoutChange(grid, cardWindow.measure, signal);
   const filterInput = doc.getElementById("filt");
-  filterInput?.addEventListener("input", cardWindow.reread);
+  filterInput?.addEventListener("input", cardWindow.reread, { signal });
   // the sort extension reordered the rows
-  onEvent(SORT_EVENT, cardWindow.reread);
-  keepSelectionShown(cardWindow);
-  showLinkedCard(cardWindow);
+  const offSort = onEvent(SORT_EVENT, cardWindow.reread);
+  keepSelectionShown(cardWindow, signal);
+  showLinkedCard(cardWindow, signal);
+  signal.addEventListener(
+    "abort",
+    () => {
+      offSort();
+      cardWindow.stop();
+    },
+    { once: true },
+  );
 }
 
 /** #grid after #list (the list.after place), with the box the cards go in */
-function createGridBox(mount: Ctx["mount"], route: Route) {
+function createGridBox(mount: PageExt["page"]["mount"], route: Route) {
   const grid = mount("list.after", {
     id: "grid",
     class: /icons/i.test(route.prefix) ? "grid--icons" : "",
@@ -212,6 +248,11 @@ function createCardWindow({
   return {
     measure,
     queueDraw,
+    /** cancels the frames still queued */
+    stop() {
+      cancelAnimationFrame(drawFrame);
+      cancelAnimationFrame(rereadFrame);
+    },
     /** every card fills again on the next frame (the skins' tiles were found) */
     redrawAll() {
       reset();
@@ -288,7 +329,7 @@ function scrollCardIntoRoom(cardTop: number, cardHeight: number, glide: boolean)
 }
 
 /** measures again when the grid or the page around it resizes, or the density or mode changes */
-function remeasureOnLayoutChange(grid: HTMLElement, measure: () => void) {
+function remeasureOnLayoutChange(grid: HTMLElement, measure: () => void, signal: AbortSignal) {
   // the grid's own size, and the page's: anything above it that grows or goes (the champion
   // picker coming in, the notice hidden) moves the grid, and the window of cards with it
   const resizeObserver = new ResizeObserver(measure);
@@ -297,21 +338,32 @@ function remeasureOnLayoutChange(grid: HTMLElement, measure: () => void) {
   if (main) {
     resizeObserver.observe(main);
   }
+
   // density (settings: html.p-compact) and showing the grid again change the card size
   const layoutKey = () => `${isGridView()}${html.classList.contains("p-compact")}`;
   let lastLayout = layoutKey();
-  new MutationObserver(() => {
+  const classObserver = new MutationObserver(() => {
     if (layoutKey() === lastLayout) {
       return;
     }
     lastLayout = layoutKey();
     measure();
-  }).observe(html, { attributes: true, attributeFilter: ["class"] });
+  });
+  classObserver.observe(html, { attributes: true, attributeFilter: ["class"] });
+
+  signal.addEventListener(
+    "abort",
+    () => {
+      resizeObserver.disconnect();
+      classObserver.disconnect();
+    },
+    { once: true },
+  );
 }
 
 /** scrolls the selected card in */
-function keepSelectionShown(cardWindow: CardWindow) {
-  onEvent(SELECTION_EVENT, (selection) => {
+function keepSelectionShown(cardWindow: CardWindow, signal: AbortSignal) {
+  const off = onEvent(SELECTION_EVENT, (selection) => {
     if (!selection || !isGridView()) {
       return;
     }
@@ -322,11 +374,12 @@ function keepSelectionShown(cardWindow: CardWindow) {
     }
     cardWindow.showCard((row) => row.href === selection.href, !selection.kb);
   });
+  signal.addEventListener("abort", off, { once: true });
 }
 
 // a #f= link selected the file before the grid existed: bring its card in now, and keep it in
 // while the page around it is still building
-function showLinkedCard(cardWindow: CardWindow) {
+function showLinkedCard(cardWindow: CardWindow, signal: AbortSignal) {
   const linkedHash = location.hash;
   const fileName = linkedFileName(linkedHash);
   if (fileName === null) {
@@ -335,7 +388,7 @@ function showLinkedCard(cardWindow: CardWindow) {
   // a card that fails to show must not stop the rest of mount
   try {
     settle(() => {
-      if (isGridView() && location.hash === linkedHash) {
+      if (!signal.aborted && isGridView() && location.hash === linkedHash) {
         cardWindow.showCard((row) => row.name === fileName, false);
       }
     });

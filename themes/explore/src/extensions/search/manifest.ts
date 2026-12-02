@@ -1,21 +1,17 @@
-// The Search extension's manifest: when its code loads.
+// The Search extension's manifest: its trigger, command and place.
+import type { Manifest } from "../../api";
 
-import type { Manifest } from "../../core/ext/api";
-
-/** the search palette: the search buttons (hero, nav, 404 page), "/" and Ctrl+K. Fetched when the
- *  pointer reaches a search button and when a menu opens, so the first open is usually instant */
+/** the search palette: the search buttons (hero, nav, 404 page: the search.button trigger), "/"
+ *  and Ctrl+K. Fetched when the pointer reaches a search button, and started when a menu opens
+ *  (NAV_OPEN_HOOK, lib/events.ts), so the first open is usually instant */
 export default {
   name: "Search",
   description: "Searches every file of a patch by name.",
-  loadFail: "Search could not load. Check your connection and try again.",
-  activate: [
-    { press: "[data-search]", run: "search.open" },
-    { focus: "[data-search]" },
-    { hook: "nav:open" /* NAV_OPEN_HOOK, lib/events.ts */ },
-  ],
-  prefetch: [{ hover: "[data-search]" }],
+  page: true,
+  start: { on: "nav:open" },
   contributes: {
-    commands: [{ id: "search.open", keys: ["/", "mod+k"], input: true }],
-    places: { overlay: 0 },
+    triggers: { "search.button": { run: "search.open" } },
+    commands: { "search.open": { keys: ["/", "mod+k"], input: true } },
+    places: { overlay: true },
   },
 } satisfies Manifest;

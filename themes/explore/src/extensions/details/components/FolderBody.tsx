@@ -1,6 +1,6 @@
 // The panel's body while no file is selected: "This folder".
 import type { ComponentChildren, FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { PanelIcon } from "./PanelIcon";
 
 /** FolderBody's props */

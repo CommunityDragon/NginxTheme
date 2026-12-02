@@ -1,7 +1,7 @@
 // The main game's earlier seasons, each folded into one row that opens on its patches
 import { MAIN } from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
-import { t, tn } from "../../../core/i18n";
+import { t, tn } from "../../../api";
 import { SpriteIcon } from "./SpriteIcon";
 
 /** EarlierSeasons's props */

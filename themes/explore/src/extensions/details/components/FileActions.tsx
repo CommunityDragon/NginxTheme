@@ -1,6 +1,6 @@
 // The selected file's buttons: open it in a viewer, download it, copy it.
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import type { FileActionLink } from "../state/file-actions";
 import { PanelIcon } from "./PanelIcon";
 

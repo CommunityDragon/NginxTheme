@@ -1,5 +1,5 @@
 // The feed's day lines
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { DAY_MS, localeOf } from "./format";
 
 type WeekInfo = { firstDay: number };

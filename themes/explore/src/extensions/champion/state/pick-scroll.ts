@@ -9,7 +9,7 @@
 // champion instead, and a second look puts the card right.
 import type { RefObject } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import { scroller, scrollTop } from "../../../core/scroll";
+import { scroller, scrollTop } from "../../../lib/scroll";
 import { heroName } from "./hero";
 
 /** wider than this, the picker scrolls itself beside the card: no glide */

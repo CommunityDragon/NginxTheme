@@ -1,7 +1,7 @@
 // One of the team's traits: its hexagon in the reached tier's colour, the team's count of it, and
 // its breakpoints with the reached one bold. A trait below its first breakpoint is dimmed.
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { gameUrl } from "../../../lib/game-data";
 import { STYLE_COLORS } from "../state/colors";
 import type { Trait } from "../state/team";

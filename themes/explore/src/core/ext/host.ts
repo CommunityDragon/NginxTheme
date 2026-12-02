@@ -1,12 +1,14 @@
 // The extension host: part of core, so on every page. It knows the extensions through their
-// manifests (src/extensions/index.ts lists them): when to activate or prefetch each one, their
-// commands and the keys that run them. Activating one fetches its code, the runtime (./runtime.ts:
-// the API behind ctx) and, on a non-English page, the lazy dictionary (./lazy-dict.ts), then hands
-// the code to the runtime. An extension the user turned off (CD.disabledExtensions, decided by the
-// boot script) is never loaded.
-import { extensions } from "../../extensions";
+// compiled manifests (virtual:cd-extensions: the build reads every src/extensions/<id>/manifest.ts,
+// tooling/plugin): when to start or prefetch each one, their commands and the keys that run them.
+// Starting one fetches its code, the runtime (./runtime.ts: the API behind ext) and, on a
+// non-English page, the lazy dictionary (./lazy-dict.ts), then hands the code to the runtime. An
+// extension the user turned off (CD.disabledExtensions, decided by the boot script) is never loaded.
+// Run-time extensions (window.CDE, runtime.ts) join through add, and start the same way.
+import entries from "virtual:cd-extensions";
+import type { ExtensionModule } from "../../api/types";
 import type { Route } from "../route";
-import type { Condition } from "./api";
+import type { Condition, Entry } from "./compile";
 import { match } from "./conditions";
 import { loadLazyDictionary } from "./lazy-dict";
 
@@ -22,6 +24,8 @@ export interface Host {
   registeredCommands: Record<string, Command>;
   activate(id: string, element?: Element): Promise<boolean>;
   run(command: string, e?: Event): void;
+  /** a run-time extension: started, prefetched and run like a built-in one from now on */
+  add(id: string, entry: Entry, load: () => Promise<ExtensionModule>): void;
 }
 
 /** the host with what only this file keeps */
@@ -34,7 +38,7 @@ interface PageHost extends Host {
   waiting: Trigger[];
 }
 
-/** one activate or prefetch condition of a manifest (hooks are the runtime's, hooks.ts) */
+/** one start or prefetch condition of an extension (hooks are the runtime's, hooks.ts) */
 interface Trigger {
   id: string;
   condition: Condition;
@@ -46,15 +50,24 @@ interface Trigger {
 const commands: Record<string, { id: string; opensTextField: boolean }> = {};
 /** key combo ("mod+k", "/") -> command, in manifest order */
 const keyBindings: [combo: string, command: string][] = [];
+/** the code of the run-time extensions (add) */
+const addedLoaders: Record<string, () => Promise<ExtensionModule>> = {};
 
-for (const [id, { manifest }] of Object.entries(extensions)) {
-  for (const command of manifest.contributes?.commands || []) {
-    commands[command.id] = { id, opensTextField: command.input === true };
-    for (const key of command.keys || []) {
-      keyBindings.push([key.toLowerCase(), command.id]);
+for (const [id, entry] of Object.entries(entries)) {
+  addCommands(id, entry);
+}
+
+function addCommands(id: string, entry: Entry) {
+  for (const [command, spec] of Object.entries(entry.commands || {})) {
+    commands[command] = { id, opensTextField: spec.input === true };
+    for (const key of spec.keys || []) {
+      keyBindings.push([key.toLowerCase(), command]);
     }
   }
 }
+
+/** an extension's code, built-in or run-time */
+const loaderOf = (id: string) => entries[id]?.load || addedLoaders[id];
 
 /** sessionStorage: the command a reload was for (failToLoad), "1" for none; "2" once it ran */
 const RELOADED_FOR = "cd.rl";
@@ -81,22 +94,31 @@ export function start(CD: CDGlobal, route: Route, toast: Host["toast"]): void {
   runCommandReloadedFor(host);
 }
 
-/** every extension's activate and prefetch conditions, in id order */
+/** every extension's start and prefetch conditions, in id order */
 function allTriggers(): Trigger[] {
-  const triggers: Trigger[] = [];
-  for (const [id, { manifest }] of Object.entries(extensions)) {
-    for (const condition of manifest.activate) {
-      if (!condition.hook) {
-        triggers.push({ id, condition, prefetchOnly: false });
-      }
-    }
-    for (const condition of manifest.prefetch || []) {
-      if (!condition.hook) {
-        triggers.push({ id, condition, prefetchOnly: true });
-      }
-    }
+  return Object.entries(entries).flatMap(([id, entry]) => triggersOf(id, entry));
+}
+
+/** an extension's start and prefetch conditions; its hooks start it from hooks.ts */
+function triggersOf(id: string, entry: Entry): Trigger[] {
+  return [
+    ...entry.activate.map((condition) => ({ id, condition, prefetchOnly: false })),
+    ...(entry.prefetch || []).map((condition) => ({ id, condition, prefetchOnly: true })),
+  ].filter((trigger) => !trigger.condition.hook);
+}
+
+/** a run-time extension joins: its commands and keys, and its conditions from now on */
+function add(host: PageHost, id: string, entry: Entry, load: () => Promise<ExtensionModule>) {
+  if (loaderOf(id)) {
+    return;
   }
-  return triggers;
+  addedLoaders[id] = load;
+  addCommands(id, entry);
+  const triggers = triggersOf(id, entry);
+  if (!host.CD.disabledExtensions[id]) {
+    host.waiting.push(...triggers.filter((trigger) => interactionOf(trigger.condition)));
+  }
+  activateOnPageState(host, triggers);
 }
 
 function createHost(
@@ -112,6 +134,7 @@ function createHost(
     registeredCommands: {},
     activate: (id, element) => activate(host, id, element),
     run: (command, e) => run(host, command, e),
+    add: (id, entry, load) => add(host, id, entry, load),
     activations: {},
     commandsWaiting: {},
     waiting: triggers.filter(
@@ -234,14 +257,11 @@ function runCommandReloadedFor(host: PageHost) {
  *  is off, unknown or failed */
 function activate(host: PageHost, id: string, element?: Element): Promise<boolean> {
   const { CD, activations } = host;
-  if (CD.disabledExtensions[id] || !extensions[id]) {
+  const load = loaderOf(id);
+  if (CD.disabledExtensions[id] || !load) {
     return Promise.resolve(false);
   }
-  activations[id] ||= Promise.all([
-    extensions[id].load(),
-    import("./runtime"),
-    loadLazyDictionary(CD),
-  ])
+  activations[id] ||= Promise.all([load(), import("./runtime"), loadLazyDictionary(CD)])
     .then(([module, runtime]) => runtime.run(host, id, module, element))
     .then(
       () => {
@@ -260,7 +280,7 @@ function activate(host: PageHost, id: string, element?: Element): Promise<boolea
 /** fetches the extension's code only */
 function prefetch(host: PageHost, id: string) {
   stopWaiting(host, id, true);
-  extensions[id]?.load().catch(() => {});
+  loaderOf(id)?.().catch(() => {});
 }
 
 /** activates the trigger's extension, or for a prefetch condition only fetches its code */
@@ -377,8 +397,7 @@ async function failToLoad(
   }
   (element as HTMLElement | null)?.focus?.();
   const english =
-    extensions[id]?.manifest.loadFail ||
-    "This could not load. Check your connection and try again.";
+    entries[id]?.loadFail || "This could not load. Check your connection and try again.";
   host.toast(host.CD.t(`${id}.loadFail`, english), LOAD_FAIL_TOAST_MS);
 }
 

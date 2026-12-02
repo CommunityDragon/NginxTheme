@@ -15,6 +15,8 @@ export interface InputDeps {
   menuButton: HTMLElement | null;
   phone: MediaQueryList;
   toggle: Toggle;
+  /** aborted when the extension turns off: every listener goes with it */
+  signal: AbortSignal;
 }
 
 /** moves focus from trigger `from` (an index) to the next one in the bar (direction 1) or the
@@ -27,23 +29,24 @@ interface TriggerDeps {
   hover: HoverOpening;
   step: Step;
   toggle: Toggle;
+  signal: AbortSignal;
   /** on a phone the menu button opens the sheet: it is no menubar trigger then */
   isSheetButton: (trigger: HTMLElement) => boolean;
 }
 
 /** registers the listeners; returns openHovered, for a trigger already under the pointer */
-export function panelInput({ popup, panel, menuButton, phone, toggle }: InputDeps) {
+export function panelInput({ popup, panel, menuButton, phone, toggle, signal }: InputDeps) {
   const hover = hoverOpening(panel);
   const step = stepper(popup.triggers, panel);
   const isSheetButton = (trigger: HTMLElement) => trigger === menuButton && phone.matches;
-  const triggerDeps: TriggerDeps = { panel, hover, step, toggle, isSheetButton };
+  const triggerDeps: TriggerDeps = { panel, hover, step, toggle, signal, isSheetButton };
   popup.triggers.forEach((trigger, i) => {
     listenTrigger(trigger, i, triggerDeps);
   });
 
   listenPopupPointer(popup.positioner, panel);
   listenPanelKeys(popup, panel, step);
-  listenClosers(popup, panel);
+  listenClosers(popup, panel, signal);
 
   return () => openHovered(popup.triggers, panel, hover);
 }
@@ -86,34 +89,50 @@ function stepper(triggers: HTMLElement[], panel: Panel): Step {
 
 /** a trigger's hover, click and keys */
 function listenTrigger(trigger: HTMLElement, i: number, deps: TriggerDeps) {
-  const { panel, hover } = deps;
-  trigger.addEventListener("pointerenter", (e) => {
-    if (e.pointerType === "mouse") {
-      hoverTrigger(i, panel, hover);
-    }
-  });
+  const { panel, hover, signal } = deps;
+  trigger.addEventListener(
+    "pointerenter",
+    (e) => {
+      if (e.pointerType === "mouse") {
+        hoverTrigger(i, panel, hover);
+      }
+    },
+    { signal },
+  );
 
-  trigger.addEventListener("pointerleave", (e) => {
-    if (e.pointerType === "mouse") {
-      panel.later();
-    }
-  });
+  trigger.addEventListener(
+    "pointerleave",
+    (e) => {
+      if (e.pointerType === "mouse") {
+        panel.later();
+      }
+    },
+    { signal },
+  );
 
-  trigger.addEventListener("click", (e) => {
-    if (deps.isSheetButton(trigger)) {
-      // a keyboard press (no pointer) moves focus into the sheet, and back to the button on close
-      deps.toggle(undefined, e.detail === 0);
-    } else {
-      clickTrigger(i, panel, hover);
-    }
-  });
+  trigger.addEventListener(
+    "click",
+    (e) => {
+      if (deps.isSheetButton(trigger)) {
+        // a keyboard press (no pointer) moves focus into the sheet, and back to the button on close
+        deps.toggle(undefined, e.detail === 0);
+      } else {
+        clickTrigger(i, panel, hover);
+      }
+    },
+    { signal },
+  );
 
-  trigger.addEventListener("keydown", (e) => {
-    // the sheet's button, not a menubar trigger
-    if (!deps.isSheetButton(trigger)) {
-      keyOnTrigger(e, i, deps);
-    }
-  });
+  trigger.addEventListener(
+    "keydown",
+    (e) => {
+      // the sheet's button, not a menubar trigger
+      if (!deps.isSheetButton(trigger)) {
+        keyOnTrigger(e, i, deps);
+      }
+    },
+    { signal },
+  );
 }
 
 /** the pointer onto trigger i: another panel open moves over at once, none opens after a delay */
@@ -160,7 +179,8 @@ function arrowDirection(key: string) {
   return key === "ArrowRight" ? 1 : -1;
 }
 
-/** the pointer over the popup keeps it; leaving it closes it after the delay */
+/** the pointer over the popup keeps it; leaving it closes it after the delay (the popup is the
+ *  extension's own box: it goes with it) */
 function listenPopupPointer(positioner: HTMLElement, panel: Panel) {
   positioner.addEventListener("pointerenter", () => panel.keep());
   positioner.addEventListener("pointerleave", (e) => {
@@ -249,13 +269,17 @@ function tabAcrossPanel(e: KeyboardEvent, { trigger, links, focused }: OpenPanel
 }
 
 /** Esc, a press outside, a resize or a followed link closes the panel */
-function listenClosers(popup: Popup, panel: Panel) {
+function listenClosers(popup: Popup, panel: Panel, signal: AbortSignal) {
   const doc = document;
-  doc.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && panel.current >= 0) {
-      panel.hide(true);
-    }
-  });
+  doc.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && panel.current >= 0) {
+        panel.hide(true);
+      }
+    },
+    { signal },
+  );
 
   doc.addEventListener(
     "pointerdown",
@@ -264,10 +288,10 @@ function listenClosers(popup: Popup, panel: Panel) {
         panel.hide();
       }
     },
-    { passive: true },
+    { passive: true, signal },
   );
 
-  addEventListener("resize", () => panel.hide(), { passive: true });
+  addEventListener("resize", () => panel.hide(), { passive: true, signal });
   popup.positioner.addEventListener("click", (e) => {
     if ((e.target as Element).closest("a")) {
       panel.hide();

@@ -1,6 +1,6 @@
 // The pool's cost filter beside the frame's tabs: All, then a tab per cost with its colour's dot.
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { COST_COLORS } from "../state/colors";
 
 /** CostTabs's props */

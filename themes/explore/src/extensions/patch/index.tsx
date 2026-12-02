@@ -2,11 +2,13 @@
 // extension's cache, cd.feed) and All patches. Filled on every open; if the first press already
 // opened it before this chunk arrived, it is filled at mount.
 //
-// mount() sets up, in order:
+// The setup does, in order:
 // 1. claims the recent patches' box (the patch.recent place, #ppRecent);
 // 2. fills the popover on every open (beforetoggle);
 // 3. fills it now when it is already open.
-import type { Ctx } from "../../core/ext/api";
+// Turned off, the links it rewrote point where core's markup had them.
+import { defineExtension } from "../../api";
+import type manifest from "./manifest";
 
 /** the most recent patches listed */
 const RECENT_SHOWN = 4;
@@ -25,13 +27,14 @@ interface LinkBase {
 }
 
 /** fills the patch popover, now and on every open */
-export default function mount({ CD, claim, signal }: Ctx) {
+export default defineExtension<typeof manifest>(({ CD, page, signal }) => {
   const popover = document.getElementById("patchpop");
   if (!popover) {
     return;
   }
 
-  const recentBox = claim("patch.recent");
+  restoreLinksOnAbort(popover, signal);
+  const recentBox = page.claim("patch.recent");
   popover.addEventListener(
     "beforetoggle",
     (e) => {
@@ -44,6 +47,30 @@ export default function mount({ CD, claim, signal }: Ctx) {
   if (popover.matches(":popover-open")) {
     fillPopover(CD, popover, recentBox);
   }
+});
+
+/** puts the links and marks it rewrites back as the page had them, when the extension turns off */
+function restoreLinksOnAbort(popover: HTMLElement, signal: AbortSignal) {
+  const anchors = [...popover.querySelectorAll<HTMLAnchorElement>("[data-pc], [data-all]")];
+  const saved = anchors.map((anchor) => ({
+    anchor,
+    href: anchor.getAttribute("href"),
+    on: anchor.classList.contains("on"),
+  }));
+  signal.addEventListener(
+    "abort",
+    () => {
+      for (const { anchor, href, on } of saved) {
+        if (href === null) {
+          anchor.removeAttribute("href");
+        } else {
+          anchor.setAttribute("href", href);
+        }
+        anchor.classList.toggle("on", on);
+      }
+    },
+    { once: true },
+  );
 }
 
 /** points the channel links and All patches at this folder, and lists the recent patches */

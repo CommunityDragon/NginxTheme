@@ -2,22 +2,22 @@
 // then the folders inside this one) and the folders you opened recently (cd.recent, written by
 // core).
 //
-// mount() sets up, in order:
+// The setup, in order:
 // 1. under a game root, points the channel links into it (back when it turns off);
 // 2. renders the side panel into its place (side.panel, #sidex);
 // 3. fits the page (lib/fit) to the taller sidebar.
-import type { Ctx } from "../../core/ext/api";
+import { defineExtension } from "../../api";
 import { fit } from "../../lib/fit";
 import { SidePanel } from "./components/SidePanel";
+import type manifest from "./manifest";
 
-/** the sidebar's Location and Recent lists */
-export default function mount({ CD, render, signal }: Ctx) {
+export default defineExtension<typeof manifest>(({ CD, page, signal }) => {
   if (CD.gameRoot) {
     pointChannelsInto(CD.gameRoot, signal);
   }
-  render("side.panel", <SidePanel CD={CD} />);
+  page.render("side.panel", <SidePanel CD={CD} />);
   fit();
-}
+});
 
 /** under a game root the channel links point into it (/val/latest/, All patches = /val/); they
  *  point back when it turns off */

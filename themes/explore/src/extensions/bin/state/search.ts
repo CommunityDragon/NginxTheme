@@ -12,8 +12,8 @@ interface Filter {
 }
 
 /** search / type filter over a file's objects: matching runs in idle slices, and a newer search
- *  drops the one still running */
-export function createSearch(all: Entry[]) {
+ *  drops the one still running, and so does turning the extension off (signal) */
+export function createSearch(all: Entry[], signal: AbortSignal) {
   const lowercased = new Map<string, string>(); // lowercased JSON per object, built on first search
   let generation = 0;
   /** `done` gets the objects of `type` ("" for any) whose key or JSON holds the query */
@@ -25,7 +25,7 @@ export function createSearch(all: Entry[]) {
     let i = 0;
 
     const step = (until: number) => {
-      if (thisSearch !== generation) {
+      if (thisSearch !== generation || signal.aborted) {
         return;
       }
       while (i < all.length && performance.now() < until) {

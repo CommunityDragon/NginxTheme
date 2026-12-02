@@ -1,6 +1,6 @@
 // The selected file's preview: an image, audio, video, text or a .bin's count.
 import type { FunctionComponent } from "preact";
-import { t, tn } from "../../../core/i18n";
+import { t, tn } from "../../../api";
 import type { Preview } from "../state/preview";
 
 /** FilePreview's props */

@@ -1,8 +1,8 @@
 // What the panel shows, as [bar, body]: "This folder", or one file with its preview, links and
 // facts
 
-import { t } from "../../../core/i18n";
-import type { Route } from "../../../core/route";
+import type { Route } from "../../../api";
+import { t } from "../../../api";
 import { kindOf, type Row } from "../../../lib/rows";
 import { FileBody } from "../components/FileBody";
 import { FilePreview } from "../components/FilePreview";

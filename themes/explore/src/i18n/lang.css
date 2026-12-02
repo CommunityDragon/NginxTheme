@@ -4,7 +4,7 @@
    none of it. :lang(zh) matches zh-CN and zh-TW. Plain rules only, no at-rules or nesting. */
 
 /* menu descriptions come with the lazy dictionary: hidden until it is merged (boot/i18n.ts adds
-   .is-dictionary-loading, core/ext/host.ts drops it), so they never flash in English */
+   .is-dictionary-loading, core/ext/lazy-dict.ts drops it), so they never flash in English */
 .is-dictionary-loading :is(#ppop, #lpop) small {
   visibility: hidden;
 }

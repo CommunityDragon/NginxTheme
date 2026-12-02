@@ -1,16 +1,19 @@
-// The virtual modules (virtual:cd-games-*, virtual:cd-en) and the per-locale view words, built from
-// the games and dictionaries.
+// The virtual modules (virtual:cd-extensions, virtual:cd-games-*, virtual:cd-en) and the per-locale
+// view words, built from the manifests, games and dictionaries.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { landModule, namesModule, verModule, viewsModule } from "../extensions/game-modules";
 import { GAME_IDS } from "../extensions/games";
+import { extensionsModule } from "../extensions/manifests";
 import { SOURCE_DIR, type State, type Watch, watchGames, watchManifests } from "./common";
 import { locale, WORDS } from "./i18n";
 
 /** English, the strings lazily loaded code falls back to (core/i18n.ts) */
 export const EN_ID = "virtual:cd-en";
+/** the built-in extensions, compiled, each with a loader for its code (core/ext/registry.ts) */
+const EXTENSIONS_ID = "virtual:cd-extensions";
 /** every virtual module id the plugin resolves */
-export const VIRTUAL = new Set([EN_ID, ...Object.values(GAME_IDS)]);
+export const VIRTUAL = new Set([EN_ID, EXTENSIONS_ID, ...Object.values(GAME_IDS)]);
 const EN_JSON = join(SOURCE_DIR, "i18n/locales/en.json");
 
 /** the module for a resolved id (\0 + one of VIRTUAL), the trimmed words file for
@@ -26,6 +29,11 @@ export function loadVirtual(ctx: Watch, state: State, id: string) {
         WORDS.filter((name) => name in dictionary).map((name) => [name, dictionary[name]]),
       ),
     );
+  }
+  if (id === `\0${EXTENSIONS_ID}`) {
+    watchManifests(ctx, state);
+    ctx.addWatchFile(EN_JSON);
+    return extensionsModule(SOURCE_DIR, state.manifests);
   }
   if (id === `\0${GAME_IDS.names}`) {
     watchGames(ctx, state);

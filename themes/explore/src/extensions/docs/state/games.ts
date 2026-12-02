@@ -1,6 +1,6 @@
 // The side index lists the game picker's games (#gpop), less those the user turned off
 // (CD.disabledExtensions).
-import type { Ctx } from "../../../core/ext/api";
+import type { PageExt } from "../../../api";
 
 /** a game of the side index */
 export interface GameLink {
@@ -13,7 +13,7 @@ export interface GameLink {
 }
 
 /** the game picker's games, less the turned-off ones */
-export function pickerGames(disabled: Ctx["CD"]["disabledExtensions"]): GameLink[] {
+export function pickerGames(disabled: PageExt["CD"]["disabledExtensions"]): GameLink[] {
   return [...document.querySelectorAll<HTMLAnchorElement>("#gpop a[data-g]")]
     .filter((link) => !disabled[link.dataset.g || ""])
     .map((link) => ({

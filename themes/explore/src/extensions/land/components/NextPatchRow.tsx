@@ -1,7 +1,7 @@
 // One game's next-patch row: a countdown and a track from its patch to the estimate, or why there
 // is no estimate yet
 import type { ComponentChildren, FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import {
   DAY_MS,
   date,

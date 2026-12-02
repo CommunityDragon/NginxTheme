@@ -1,9 +1,10 @@
 // The planner's data: /<patch>/cdragon/tft/<locale>.json, fetched and trimmed once in a worker
 // (workers/tftplan/worker.ts), then cached in IndexedDB per patch + locale with its Last-Modified.
 // A numbered patch never changes; latest / pbe are checked with a HEAD request.
-import { idbGet, idbSet } from "../../../core/store";
+
 import { patchOrLatest } from "../../../lib/game-data";
 import { HttpError } from "../../../lib/localized";
+import { idbGet, idbSet } from "../../../lib/store";
 import type { PlannerData, WorkerReply } from "../../../workers/tftplan/protocol";
 
 /** how long latest / pbe data without a Last-Modified is trusted */

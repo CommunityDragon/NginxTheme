@@ -1,6 +1,6 @@
 // One update on the feed's timeline: when, what, and its game
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { exportLine, ghostExport } from "../state/export-stats";
 import type { FeedItem } from "../state/feed-items";
 import {

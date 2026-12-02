@@ -1,5 +1,5 @@
 // Fetches a .bin.json, with the parsed copy kept in IndexedDB.
-import { idbGet, idbSet } from "../../../core/store";
+import { idbGet, idbSet } from "../../../lib/store";
 import type { BinData } from "./data";
 
 /** the stored copy, under "bin:<url>". Its short field names are stored, so they stay: e the ETag,

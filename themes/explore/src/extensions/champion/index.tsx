@@ -1,20 +1,16 @@
 // Champion view on .../global/<locale>/v1/champions/: a picker from ../champion-summary.json and,
 // for the champion in the hash (#103, #103/103009 for a skin), the mock's champion card from
 // <id>.json: skins strip (sets the hero art), abilities, playstyle, voice lines and file links.
-//
-// mount() sets up, in order:
-// 1. the view's section;
-// 2. waits for the view's words;
-// 3. renders the champion view into it.
-import type { Ctx } from "../../core/ext/api";
-import { waitForViewWords } from "../../core/view-words";
+// The setup renders the champion view into the view's section (the build waits for the view's
+// words first).
+import { defineExtension } from "../../api";
 import { ChampionView } from "./components/ChampionView";
+import type manifest from "./manifest";
 import "../../styles/game-views.css";
 import "./champion.css";
 
-/** renders the champion view */
-export default async function mount({ route, claim, render }: Ctx) {
-  const section = claim("view.root", { class: "view-root--champion" });
-  await waitForViewWords();
-  render(section, <ChampionView patch={route.patch} />);
-}
+export default defineExtension<typeof manifest>((ext) => {
+  ext.page.render("view.root", <ChampionView patch={ext.route.patch} />, {
+    class: "view-root--champion",
+  });
+});

@@ -3,7 +3,7 @@
 // will
 import { MAIN, OTHER } from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
-import { t, tn } from "../../../core/i18n";
+import { t, tn } from "../../../api";
 import {
   DAY_MS,
   date,

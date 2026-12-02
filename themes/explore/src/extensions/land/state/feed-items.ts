@@ -1,7 +1,7 @@
 // Home's recent updates: every game's patches, channel changes and backfills, newest first
 
 import GAMES, { MAIN, OTHER } from "virtual:cd-games-land";
-import { t, tn } from "../../../core/i18n";
+import { t, tn } from "../../../api";
 import type { Champion, Digest, ExportStats, Folder, PatchEntry, PatchHistory } from "./digest";
 import { capitalize, DAY_MS, days } from "./format";
 import { patchOf } from "./patch-history";

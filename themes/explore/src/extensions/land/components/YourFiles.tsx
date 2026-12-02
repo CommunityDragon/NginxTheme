@@ -3,7 +3,7 @@
 
 import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { onEvent, PINS_EVENT } from "../../../lib/events";
 import { storedList } from "../state/own-files";
 import { OwnFile } from "./OwnFile";

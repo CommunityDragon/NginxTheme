@@ -25,8 +25,13 @@ export interface SheetHistory {
 /** how long our own Back may take to arrive before its popstate counts as someone else's */
 const OWN_BACK_MS = 1000;
 
-/** registers the capture-phase popstate listener; toggle opens or closes the sheet */
-export function sheetHistory(phone: MediaQueryList, toggle: (open: boolean) => void): SheetHistory {
+/** registers the capture-phase popstate listener; toggle opens or closes the sheet. Turned off
+ *  (signal), an open sheet drops its entry and the listener goes (after the entry's own Back) */
+export function sheetHistory(
+  phone: MediaQueryList,
+  toggle: (open: boolean) => void,
+  signal: AbortSignal,
+): SheetHistory {
   // the sheet's own entry
   let held = false;
   let heldUrl = "";
@@ -38,6 +43,7 @@ export function sheetHistory(phone: MediaQueryList, toggle: (open: boolean) => v
   // a Back of our own, that nothing else should see
   let skipTimer = 0;
   let restore: ScrollRestoration = "auto";
+  let stopped = false;
 
   function hold() {
     if (held) {
@@ -135,9 +141,24 @@ export function sheetHistory(phone: MediaQueryList, toggle: (open: boolean) => v
     clearTimeout(skipTimer);
     skipTimer = 0;
     history.scrollRestoration = restore;
+    if (stopped) {
+      removeEventListener("popstate", onPopState, true);
+    }
   }
 
   addEventListener("popstate", onPopState, true);
+  signal.addEventListener(
+    "abort",
+    () => {
+      stopped = true;
+      release();
+      // our own Back is still on its way: its popstate must not reach anyone else
+      if (!skipTimer) {
+        removeEventListener("popstate", onPopState, true);
+      }
+    },
+    { once: true },
+  );
   return {
     get held() {
       return held;

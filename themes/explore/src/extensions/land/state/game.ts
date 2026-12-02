@@ -44,7 +44,8 @@ export const gameKey = (game: string) => `cd.feed.${game}`;
  *  or a shorter path] */
 export type Groups = [string, ([string] | [string, string])[]][];
 
-/** its popular files use {set} (api.ts Game popular): only those need latest/'s folders */
+/** its popular files use {set} (shared/games/types.ts Game popular): only those need latest/'s
+ *  folders */
 export const usesSets = (game: string) =>
   GAMES[game].popular[0]?.[1].some(([path]) => path.includes("{set}")) === true;
 

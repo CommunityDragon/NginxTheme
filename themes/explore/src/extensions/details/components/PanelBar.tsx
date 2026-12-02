@@ -1,6 +1,6 @@
 // The panel's bar: its title and buttons.
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { PanelIcon } from "./PanelIcon";
 
 /** PanelBar's props */

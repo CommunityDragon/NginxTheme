@@ -1,6 +1,6 @@
 // The card's Stats tab: the champion's playstyle ratings, and its difficulty on a row of its own.
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import type { Champion } from "../state/types";
 import { SegmentMeter } from "./SegmentMeter";
 

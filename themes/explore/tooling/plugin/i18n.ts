@@ -12,7 +12,7 @@ const LOCALES = join(SOURCE_DIR, "i18n/locales");
 /** per-language typography: each dictionary script carries its language's rules */
 export const LANG_CSS = join(SOURCE_DIR, "i18n/lang.css");
 
-/** namespaces the game-data view extensions load themselves (core/view-words.ts words(), through a
+/** namespaces the game-data view extensions load themselves (core/ext/words.ts, through a
  *  `<locale>.json?words` import that loadVirtual() (virtual.ts) trims to them), so they stay out of
  *  the blocking dictionaries and the shared English chunk */
 export const WORDS = ["champion", "runes", "emblem", "tftplan"];
@@ -23,7 +23,7 @@ const WORDS_KEY = new RegExp(`^(${WORDS.join("|")})\\.`);
 const SHELL_LAZY = /^navbar\.(projectsMenu|linksMenu)\.\w+\.description$/;
 /** namespaces only lazily loaded code reads (besides src/extensions/<id>/): the search palette
  *  (src/extensions/search), the translated tab titles (src/core/seo.ts) and the extensions' own
- *  names and descriptions (ext.<id>.name, .description: the settings list, core/ext/runtime.ts) */
+ *  names and descriptions (ext.<id>.name, .description: the settings list, core/ext/registry.ts) */
 const LAZY_CODE_NAMESPACES = ["palette", "seo", "ext"];
 /** an extension's strings core shows itself, before (or instead of) loading it: the stand-in
  *  field's name and the load-failure toast (core/ext/host.ts). They block like the shell's. */

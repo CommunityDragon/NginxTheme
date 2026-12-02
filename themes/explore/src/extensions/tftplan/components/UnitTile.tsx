@@ -1,7 +1,7 @@
 // A unit's tile, in the pool or on the board: its portrait in its cost's ring, the name over its
 // foot and its cost and traits in the title. A click adds it to the team or takes it off.
 import type { FunctionComponent } from "preact";
-import { t, tn } from "../../../core/i18n";
+import { t, tn } from "../../../api";
 import { gameUrl } from "../../../lib/game-data";
 import { softHyphenate, widthInLetters } from "../../../lib/view-tile-names";
 import type { Unit } from "../../../workers/tftplan/protocol";

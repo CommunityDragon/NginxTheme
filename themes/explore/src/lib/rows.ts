@@ -1,9 +1,9 @@
 // The listing as data, shared by the details, grid and sort extensions (bundled into a small
 // shared chunk).
 // Rows come from nginx's table, or, on a big listing (folders over 3000 rows) whose table the vlist
-// extension empties, from the arrays vlist answers the list:rows hook with.
-import type { PublicCtx } from "../core/ext/api";
-import { LIST_ROWS_HOOK } from "./events";
+// extension empties, from the arrays vlist provides as the list:rows service.
+import type { PublicExt } from "../api";
+import { LIST_ROWS } from "./events";
 
 /** one listing row */
 export interface Row {
@@ -21,7 +21,7 @@ export interface Row {
 }
 
 /** the rows vlist took over from a big listing's table, one array per field, in the listing's
- *  order (the sort extension reorders them in place); the list:rows hook's answer */
+ *  order (the sort extension reorders them in place); the list:rows service's value */
 export interface ListRows {
   href: string[];
   name: string[];
@@ -106,9 +106,9 @@ export function orderRows(permutation: number[], link: (href: string) => string)
 
 /** the listing's rows: on a big listing (html.big) the vlist extension's (it empties the table),
  *  else the table's */
-export async function readyRows({ hooks }: Pick<PublicCtx, "hooks">): Promise<Row[]> {
+export async function readyRows(ext: Pick<PublicExt, "use">): Promise<Row[]> {
   if (cachedRows === undefined && window.CD.isBigListing) {
-    const [lists] = (await hooks.ask(LIST_ROWS_HOOK)) as (ListRows | undefined)[];
+    const [lists] = await ext.use(LIST_ROWS);
     cachedRows ??= lists ? vlistRows(lists) : undefined;
   }
   return readRows();

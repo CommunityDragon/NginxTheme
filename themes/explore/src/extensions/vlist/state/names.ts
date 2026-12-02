@@ -108,12 +108,36 @@ function fittingLength(text: string, room: number, fontBox: FontBox) {
 }
 
 /** measure the listing's name column (once the fonts are in) and keep every name fitted to it */
-export function fitNames() {
+export function fitNames(signal: AbortSignal) {
   const list = doc.getElementById("list");
   if (!list) {
     return;
   }
-  doc.fonts.ready.then(() => new ResizeObserver(() => fitList(list)).observe(list));
+
+  let observer: ResizeObserver | undefined;
+  doc.fonts.ready.then(() => {
+    if (!signal.aborted) {
+      observer = new ResizeObserver(() => fitList(list));
+      observer.observe(list);
+    }
+  });
+
+  // turned off: the names are whole again (CSS cuts them), the measuring boxes are gone
+  signal.addEventListener(
+    "abort",
+    () => {
+      observer?.disconnect();
+      for (const fontBox of fontBoxes) {
+        fontBox.element.remove();
+      }
+      fontBoxes = [];
+      nameRoom = 0;
+      for (const head of list.querySelectorAll<HTMLElement>("td.link a .file-name__base")) {
+        head.style.maxWidth = "";
+      }
+    },
+    { once: true },
+  );
 }
 
 /** measures the room on the first cut name and, when it changed, re-cuts every name */

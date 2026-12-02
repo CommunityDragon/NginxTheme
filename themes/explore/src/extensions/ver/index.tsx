@@ -2,10 +2,11 @@
 // the version, read as each game's manifest says (contributes.game.version: a JSON file under the
 // channel, its fields tried in turn, else the newest version folder of /json/<game>/).
 // Loaded on idle only when the cache is older than 6 hours or lacks the page's game (see meta.ts).
-// mount() reads every channel's version at once, writes the cache and, when a version changed,
+// The setup reads every channel's version at once, writes the cache and, when a version changed,
 // fills the pills and the crumbs again.
 import GAMES from "virtual:cd-games-ver";
-import type { Ctx } from "../../core/ext/api";
+import { defineExtension } from "../../api";
+import type manifest from "./manifest";
 
 /** a version folder's name ("7.11.16") */
 const VERSION_FOLDER = /^\d+(\.\d+)+$/;
@@ -17,7 +18,7 @@ type GameRow = (typeof GAMES)[number];
 type VersionCache = Record<string, string | number>;
 
 /** refreshes cd.ver from every game's channels */
-export default async function mount({ CD }: Ctx) {
+export default defineExtension<typeof manifest>(async ({ CD, signal }) => {
   const cached = storedVersions(CD);
   const pairs = await Promise.all(
     GAMES.flatMap((row) => row[1].map((channel) => channelVersion(row, channel, cached))),
@@ -25,13 +26,13 @@ export default async function mount({ CD }: Ctx) {
 
   CD.setStored("cd.ver", JSON.stringify(versionCache(pairs)));
   const hasChanged = pairs.some(([cacheKey, version]) => version && version !== cached[cacheKey]);
-  if (hasChanged) {
+  if (hasChanged && !signal.aborted) {
     CD.fillVersions();
     if (document.getElementById("crumbs")) {
       CD.fillCrumbs();
     }
   }
-}
+});
 
 /** the cache as stored; empty when it is missing or unreadable */
 function storedVersions(CD: CDGlobal): VersionCache {

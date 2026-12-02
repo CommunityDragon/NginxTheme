@@ -1,6 +1,6 @@
 // Home's games and its words for dates, durations and sizes, in the UI language
 import GAMES from "virtual:cd-games-land";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import { doc } from "./page";
 
 /** the "± n days" form only in a language that has it: one that has "expected {d}" but not yet that

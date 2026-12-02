@@ -1,6 +1,6 @@
 // What an update's line and the spotlight say about an export: its counts, size and duration
 import GAMES from "virtual:cd-games-land";
-import { t, tn } from "../../../core/i18n";
+import { t, tn } from "../../../api";
 import type { ExportStats } from "./digest";
 import { unitFormat } from "./format";
 

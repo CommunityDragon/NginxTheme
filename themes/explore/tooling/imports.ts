@@ -27,26 +27,36 @@ interface Edge {
 /** a rule: undefined when the edge is fine, otherwise why not */
 type Rule = (edge: Edge, from: string[], to: string[]) => string | undefined;
 
-/** src/extensions/index.ts: the list of extensions, the one file core reads them through */
-const EXTENSION_LIST = ["extensions", "extensions/index"];
+/** what an extension's code may import besides its own folder and packages: the site's API
+ *  (src/api/index.ts), the shared code and stylesheets, and its workers */
+const EXTENSION_MAY_USE = ["api", "lib", "components", "styles", "workers"];
 
 const RULES: Rule[] = [
-  // extensions/<id>/... may use its own folder and the shared layers, never another extension
+  // extensions/<id>/... uses the API, the shared layers and its own folder: nothing of core, never
+  // another extension, the same as one that is not in this repository
   (edge, [layer, id], [toLayer, toId]) =>
     layer === "extensions" &&
-    toLayer === "extensions" &&
-    toId !== id &&
-    edge.from !== "extensions/index.ts"
-      ? "an extension never imports another extension"
-      : undefined,
-  (_, [layer], [toLayer]) =>
-    layer === "components" && toLayer === "extensions"
-      ? "a shared component never imports an extension"
+    !edge.isPackage &&
+    !(toLayer === "extensions" && toId === id) &&
+    !EXTENSION_MAY_USE.includes(toLayer)
+      ? "an extension imports only src/api, lib, components, styles, workers and its own folder"
       : undefined,
   (edge, [layer], [toLayer]) =>
-    layer === "core" &&
-    ((toLayer === "extensions" && !EXTENSION_LIST.includes(edge.to)) || toLayer === "components")
-      ? "core never imports extensions (only their list, extensions/index.ts) or components"
+    layer === "components" && !edge.isPackage && !["api", "lib", "components"].includes(toLayer)
+      ? "a shared component imports only src/api, lib and components"
+      : undefined,
+  (_, [layer], [toLayer]) =>
+    layer === "core" && (toLayer === "extensions" || toLayer === "components")
+      ? "core never imports extensions (virtual:cd-extensions lists them) or components"
+      : undefined,
+  // src/api/index.ts re-exports core, so a value import of it from core would be a cycle
+  (edge, [layer], [toLayer]) =>
+    layer === "core" && toLayer === "api" && !edge.isTypeOnly
+      ? "core imports only types from src/api (api/types.ts)"
+      : undefined,
+  (edge, [layer], [toLayer]) =>
+    layer === "api" && !edge.isPackage && !["api", "core", "lib"].includes(toLayer)
+      ? "src/api imports only core and lib"
       : undefined,
   // core imports lib, so a value import from core would be a cycle
   (edge, [layer], [toLayer]) =>
@@ -91,16 +101,16 @@ function edges(file: string): Edge[] {
   return out;
 }
 
-/** an index.ts(x) is the extension list or an extension's entry, nothing else */
+/** an index.ts(x) is an extension's entry or the API's (src/api/index.ts), nothing else */
 function indexProblem(file: string): string | undefined {
   if (!/^index\.tsx?$/.test(basename(file))) {
     return;
   }
   const parts = relative(SOURCE_DIR, file).split(sep);
-  if (parts[0] === "extensions" && parts.length <= 3) {
+  if ((parts[0] === "extensions" && parts.length === 3) || parts.join("/") === "api/index.ts") {
     return;
   }
-  return "an index.ts is the extension list or an extension's entry; a component is <Name>.tsx";
+  return "an index.ts is an extension's entry or src/api's; a component is <Name>.tsx";
 }
 
 const problems: string[] = [];

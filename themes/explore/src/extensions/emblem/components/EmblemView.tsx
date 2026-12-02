@@ -2,8 +2,8 @@
 // tier ladder of mini crests and the files shown. The chosen tier lives in the hash (#gold).
 import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import { t } from "../../../api";
 import { Icon } from "../../../components/Icon";
-import { t } from "../../../core/i18n";
 import { patchOrLatest, plainListingUrl } from "../../../lib/game-data";
 import { allowsMotion, TIERS } from "../state/tiers";
 

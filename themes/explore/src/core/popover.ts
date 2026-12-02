@@ -1,7 +1,8 @@
 // Popover placement: native [popover] elements (they work without JS) open under their button here.
 // main.ts imports it for that alone.
+
+import { onScroll, scrollTop } from "../lib/scroll";
 import { doc, rectOf } from "./dom";
-import { onScroll, scrollTop } from "./scroll";
 
 // .popover-menu[popover] is fixed (main.css), so the button's viewport rect is all it takes,
 // whatever the page has scrolled (and wherever it scrolls: html.edge). Too little room below and

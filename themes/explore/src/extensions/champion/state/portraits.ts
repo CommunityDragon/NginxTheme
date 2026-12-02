@@ -3,7 +3,7 @@
 // fast fling met empty tiles. The tiles are watched, not the images: a skipped tile's image has
 // no layout to intersect. Root: the picker where it scrolls itself (desktop), else the page's
 // scroller (#sc on iPhone Safari 26, whose clip would cut the margin short), else the viewport.
-import { scroller } from "../../../core/scroll";
+import { scroller } from "../../../lib/scroll";
 
 /** how far beyond the root's edges a tile's portrait starts loading */
 const LOAD_AHEAD = "1500px 0px";

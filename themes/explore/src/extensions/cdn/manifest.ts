@@ -1,10 +1,10 @@
-// The CDN link builder's manifest: when its code loads.
-import type { Manifest } from "../../core/ext/api";
+// The CDN link builder's manifest: its view and where it puts things.
+import type { Manifest } from "../../api";
 
 /** ?view=cdn */
 export default {
   name: "CDN links",
   description: "Finds a file's address on Riot's own servers.",
-  activate: [{ view: "cdn" }],
-  contributes: { places: { "view.center": 0, "view.side": 0, overlay: 0 } },
+  page: true,
+  contributes: { view: true, places: { "view.center": true, "view.side": true, overlay: true } },
 } satisfies Manifest;

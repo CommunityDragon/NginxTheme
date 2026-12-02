@@ -3,23 +3,23 @@
 // after the side extension's #sidex). Re-renders on `cd:pins` and when another tab changes the
 // list. A file pin opens its folder with the file selected (#f=<name>).
 //
-// mount() sets up, in order:
+// The setup, in order:
 // 1. the #pins box in the side place;
 // 2. draws it now, on cd:pins and when another tab changes cd.pins;
 // 3. a click on a pin to this same folder only changes the hash.
-import type { Ctx } from "../../core/ext/api";
-import { t } from "../../core/i18n";
+import { defineExtension, t } from "../../api";
 import { onEvent, PINS_EVENT } from "../../lib/events";
 import { readList } from "../../lib/lists";
 import { decodeSafely, iconOf } from "../../lib/rows";
+import type manifest from "./manifest";
 
 /** the sidebar's Pinned section, kept in step with cd.pins */
-export default function mount({ mount: mountBox, render, signal }: Ctx) {
-  const box = mountBox("side", { id: "pins" });
+export default defineExtension<typeof manifest>(({ page, signal }) => {
+  const box = page.mount("side", { id: "pins" });
   const draw = () => {
     const pins = readList("cd.pins");
     box.hidden = pins.length === 0;
-    render(box, <Pins pins={pins} />);
+    page.render(box, <Pins pins={pins} />);
   };
   draw();
   signal.addEventListener("abort", onEvent(PINS_EVENT, draw));
@@ -33,7 +33,7 @@ export default function mount({ mount: mountBox, render, signal }: Ctx) {
     { signal },
   );
   box.addEventListener("click", followPinInFolder);
-}
+});
 
 /** the Pinned heading and one link per pin */
 function Pins({ pins }: { pins: string[] }) {

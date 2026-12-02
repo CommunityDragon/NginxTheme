@@ -1,9 +1,9 @@
-// An extension's own strings (its i18n/<tag>.json), for the extensions with a lot of text.
+// An extension's own strings (its i18n/<tag>.json): ext.t (core/ext/runtime.ts loads them).
 
 /** strings by their dotted key */
 export type Dict = Record<string, string>;
 
-/** t(key, values, count): `count` picks the plural form when it is not values.n
+/** t(key, values, count): `count` picks the plural form (and fills {n}) when it is not values.n
  *  (e.g. "{n} of {total}") */
 export type Translate = (
   key: string,
@@ -17,10 +17,11 @@ type Values = Record<string, string | number>;
 /** the extension's own strings: English is bundled, other locales load before the first render.
  *  A count string is a plural object ({ "one": "{n} object", "other": "{n} objects" }, with the
  *  Intl.PluralRules categories of each language), picked by `count` or else by `values.n`, then
- *  .other, then English; its numbers are formatted in the UI language. */
+ *  .other, then English; its numbers are formatted in the UI language. A key in neither comes back
+ *  as it is. */
 export async function loadStrings(
   english: NestedStrings,
-  localeLoaders: Record<string, () => Promise<unknown>>,
+  localeLoaders: Record<string, () => Promise<unknown>> = {},
 ): Promise<Translate> {
   const CD = window.CD;
   const localStrings = flatten(await loadLocale(localeLoaders[`./i18n/${CD.lang}.json`]));
@@ -37,10 +38,12 @@ export async function loadStrings(
   }
 
   return (key, values, count) => {
-    const isPlural = values !== undefined && `${key}.other` in englishStrings;
+    const isPlural =
+      (values !== undefined || count !== undefined) && `${key}.other` in englishStrings;
     if (isPlural) {
-      const template = pluralTemplate(key, count ?? Number(values.n));
-      return CD.format(template, formatNumbers(values));
+      const template = pluralTemplate(key, count ?? Number(values?.n));
+      const filled = count === undefined ? values : { n: count, ...values };
+      return CD.format(template, formatNumbers(filled || {}));
     }
     const text = localStrings[key] || englishStrings[key] || key;
     return values ? CD.format(text, values) : text;

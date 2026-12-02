@@ -2,7 +2,7 @@
 // spotlight on its game's art, UpdateFeed) and, beside it, when each game should patch next
 // (NextPatches, state/next-patch.ts)
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import type { Digest } from "../state/digest";
 import { NextPatches } from "./NextPatches";
 import { UpdateFeed } from "./UpdateFeed";

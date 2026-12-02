@@ -3,14 +3,15 @@
 // `<locale>.json?words` is that locale's file trimmed to just those namespaces by the build, so
 // each language is one small chunk. The current language (into CD.dictionary) and English (t/tn's
 // fallback) are both in before a view's first render, so nothing flashes in another language. Every
-// locale file is a language, with no list to keep here (settings uses the same glob). Only the
-// views import this; core's entry never does, so the glob's chunks load with a view alone.
-import { enFallback } from "./i18n";
+// locale file is a language, with no list to keep here (settings uses the same glob). The build
+// re-exports waitForViewWords from those four extensions' code as __words (tooling/plugin), and the
+// runtime awaits it before their setup, so the glob's chunks load with a view alone.
+import { enFallback } from "../i18n";
 
 type Dict = Record<string, unknown>;
 const CD = window.CD;
 
-const localeWordFiles = import.meta.glob<Dict>("../i18n/locales/*.json", {
+const localeWordFiles = import.meta.glob<Dict>("../../i18n/locales/*.json", {
   query: "?words",
   import: "default",
 });
@@ -26,7 +27,7 @@ export function waitForViewWords() {
 
 /** a locale's view words, null when it has none or the chunk fails */
 function loadLocaleWords(lang: string): Promise<Dict | null> {
-  const load = localeWordFiles[`../i18n/locales/${lang}.json`];
+  const load = localeWordFiles[`../../i18n/locales/${lang}.json`];
   if (!load) {
     return Promise.resolve(null);
   }

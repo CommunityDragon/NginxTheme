@@ -7,6 +7,8 @@ export interface SheetOptions {
   panel: HTMLElement;
   /** the panel's bar, the sheet's grab handle */
   bar: HTMLElement;
+  /** aborted when the extension turns off */
+  signal: AbortSignal;
   /** the selected file, if any */
   selected: () => unknown;
   /** clear the selection */
@@ -14,7 +16,7 @@ export interface SheetOptions {
 }
 
 /** wire the bar's drag; returns close(), which slides the sheet out before clearing */
-export function sheet({ panel, bar, selected, clear }: SheetOptions) {
+export function sheet({ panel, bar, signal, selected, clear }: SheetOptions) {
   const isSheet = () =>
     innerWidth <= 860 && document.documentElement.classList.contains("has-selection");
   const reducedMotion = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -30,6 +32,9 @@ export function sheet({ panel, bar, selected, clear }: SheetOptions) {
     panel.style.transition = "transform .22s cubic-bezier(.4,0,1,1)";
     panel.style.transform = "translateY(100%)";
     setTimeout(() => {
+      if (signal.aborted) {
+        return;
+      }
       panel.style.transition = panel.style.transform = "";
       if (selected() === selectedAtClose) {
         clear();
@@ -49,7 +54,7 @@ export function sheet({ panel, bar, selected, clear }: SheetOptions) {
       dragY = 0;
       panel.style.transition = "none";
     },
-    { passive: true },
+    { passive: true, signal },
   );
   bar.addEventListener(
     "touchmove",
@@ -60,7 +65,7 @@ export function sheet({ panel, bar, selected, clear }: SheetOptions) {
       dragY = Math.max(0, e.touches[0].clientY - touchStartY);
       panel.style.transform = dragY ? `translateY(${dragY}px)` : "";
     },
-    { passive: true },
+    { passive: true, signal },
   );
 
   const release = () => {
@@ -75,7 +80,7 @@ export function sheet({ panel, bar, selected, clear }: SheetOptions) {
     panel.style.transition = "transform .2s ease-out";
     panel.style.transform = "";
   };
-  bar.addEventListener("touchend", release);
-  bar.addEventListener("touchcancel", release);
+  bar.addEventListener("touchend", release, { signal });
+  bar.addEventListener("touchcancel", release, { signal });
   return close;
 }

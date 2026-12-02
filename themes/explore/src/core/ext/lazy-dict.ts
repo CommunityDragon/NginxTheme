@@ -1,10 +1,10 @@
-// The lazy dictionary, in core: host.ts fetches it at start and before an extension activates;
+// The lazy dictionary, in core: host.ts fetches it at start and before an extension starts;
 // seo.ts waits for it.
 import { doc } from "../dom";
 
 // non-English: the strings only extensions use live in a lazy dictionary (CD.lazyDictionaryUrl,
 // tooling/plugin/i18n.ts), fetched as soon as core runs and merged into CD.dictionary before any
-// extension activates. It also holds the menus' descriptions, which the shell keeps hidden (class
+// extension starts. It also holds the menus' descriptions, which the shell keeps hidden (class
 // is-dictionary-loading, boot/i18n.ts) until they are here.
 let loading: Promise<unknown> | undefined;
 

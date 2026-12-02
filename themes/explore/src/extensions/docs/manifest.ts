@@ -1,10 +1,10 @@
-// The docs' manifest: when its code loads.
-import type { Manifest } from "../../core/ext/api";
+// The docs' manifest: its view and where it puts things.
+import type { Manifest } from "../../api";
 
 /** ?view=docs */
 export default {
   name: "Docs",
   description: "How to use CommunityDragon's files and links.",
-  activate: [{ view: "docs" }],
-  contributes: { places: { "view.center": 0, "view.side": 0 } },
+  page: true,
+  contributes: { view: true, places: { "view.center": true, "view.side": true } },
 } satisfies Manifest;

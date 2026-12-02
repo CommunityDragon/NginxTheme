@@ -1,6 +1,6 @@
 // Another game's earlier major versions, each folded into one row that opens on its folders
 import type { FunctionComponent } from "preact";
-import { t, tn } from "../../../core/i18n";
+import { t, tn } from "../../../api";
 import { SpriteIcon } from "./SpriteIcon";
 
 /** EarlierVersions's props */

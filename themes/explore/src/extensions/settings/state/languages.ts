@@ -1,7 +1,7 @@
 // A language is a src/i18n/locales/<tag>.json file: dropping one in adds it here (and to the build
 // and the boot matcher). Each shows under its own name; DisplayNames names a tag missing from
 // OWN_NAMES. Same glob (and so the same chunks, never loaded here) as the view words in
-// core/view-words.ts.
+// core/ext/words.ts.
 
 /** each language's name in itself */
 const OWN_NAMES: Record<string, string> = {

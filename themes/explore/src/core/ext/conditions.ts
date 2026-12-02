@@ -1,8 +1,8 @@
-// Manifest conditions (api.ts Condition): which fields there are, and match(), whether the page
+// Compiled conditions (compile.ts Condition): which fields there are, and match(), whether the page
 // state a condition asks for holds (host.ts for the built-in extensions, runtime.ts for those that
 // arrive at run time).
 import type { Route } from "../route";
-import type { Condition } from "./api";
+import type { Condition } from "./compile.ts";
 
 /** the fields that describe page state (everything else is timing or interaction) */
 export const STATE_FIELDS = [

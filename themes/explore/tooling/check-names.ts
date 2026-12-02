@@ -46,8 +46,7 @@ const ALLOWED: Record<string, string> = {
   CDN: "the content network's name; the cdn extension's id",
   cdn: "the content network's name; the cdn extension's id",
   en: "English: the manifest's `en` label and the `virtual:cd-en` module",
-  ctx: "the extension context; the guide and every manifest example call it `ctx`",
-  Ctx: "the type of `ctx` (src/core/ext/api.ts)",
+  ctx: "the Vite plugin context in tooling/plugin/ (Vite's own name for it)",
   $: "the id lookup helper (boot/dom.ts, core/dom.ts, the champion view's state/hero.ts)",
 };
 
@@ -116,11 +115,6 @@ const FIXED: { file: string; names: string[]; why: string }[] = [
     file: "src/boot/route.ts",
     names: ["CDS"],
     why: "window.CDS: the status pages (pages/_404.html, _500.html) set it before boot runs",
-  },
-  {
-    file: "src/core/ext/api.ts",
-    names: ["el"],
-    why: "ctx.el: the extension API's member, the element that activated an extension",
   },
   {
     file: "src/boot/i18n.ts",

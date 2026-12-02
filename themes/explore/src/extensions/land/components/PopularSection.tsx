@@ -1,6 +1,6 @@
 // A game's popular folders: in the sidebar, or under a short row of versions (few)
 import type { FunctionComponent } from "preact";
-import { t } from "../../../core/i18n";
+import { t } from "../../../api";
 import type { Game } from "../state/game";
 import { PopularFiles } from "./PopularFiles";
 
