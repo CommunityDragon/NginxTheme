@@ -37,6 +37,9 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const SOURCE_DIR = join(root, "src");
 const MAIN = join(SOURCE_DIR, "i18n/locales");
 const args = new Set(process.argv.slice(2));
+/** keys the run-time extensions read (window.CDE: the tag script nginx adds, not in this repo), so
+ *  nothing here references them: Support us */
+const RUN_TIME_KEYS = new Set(["navbar.supportUs"]);
 
 /** checks the dictionaries and the source and prints the problems (see the header) */
 export async function check() {
@@ -132,7 +135,11 @@ export async function check() {
   for (const { name, dir, english } of dictionaries.slice(1)) {
     unused.push(...unusedInExtension(name, dir, english));
   }
-  out.source = { drift, unknown: [...unknown].sort(), unused };
+  out.source = {
+    drift,
+    unknown: [...unknown].sort(),
+    unused: unused.filter((key) => !RUN_TIME_KEYS.has(key)),
+  };
   return out;
 }
 

@@ -129,19 +129,6 @@
   .is-phone-menu-open #projBtn .site-nav__burger-icon path:nth-child(3) {
     transform: rotate(-45deg) translateY(-6px);
   }
-  /* Support us is in the sheet: the pill fades out in place, so the X does not move */
-  #nav .support {
-    transition:
-      opacity 0.2s,
-      visibility 0s;
-  }
-  .is-phone-menu-open #nav .support {
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      opacity 0.2s,
-      visibility 0s 0.2s;
-  }
   html.is-phone-menu-open {
     overflow: hidden;
   }
@@ -164,7 +151,7 @@
     opacity: 1;
   }
   /* a hand-off (search, settings) closes it at once, under what opens next */
-  .is-phone-menu-closing-quickly :is(#mm, #projBtn .site-nav__burger-icon path, #nav .support) {
+  .is-phone-menu-closing-quickly :is(#mm, #projBtn .site-nav__burger-icon path) {
     transition: none !important;
   }
   .phone-menu__inner {
@@ -389,18 +376,6 @@
     position: absolute;
     inset: -4px 0;
   }
-  .phone-menu__footer .support {
-    justify-content: center;
-    gap: 8px;
-    height: 50px;
-    margin: 0;
-    border-radius: 14px;
-    font-size: 15px;
-  }
-  .phone-menu__footer .support .i {
-    width: 17px;
-    height: 17px;
-  }
   :is(
     .phone-menu__search,
     .phone-menu__projects a,
@@ -439,8 +414,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #mm,
-  #projBtn .site-nav__burger-icon path,
-  #nav .support {
+  #projBtn .site-nav__burger-icon path {
     transition: none;
   }
   .is-phone-menu-open .phone-menu__inner > * {

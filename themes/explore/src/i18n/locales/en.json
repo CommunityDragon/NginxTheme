@@ -54,10 +54,6 @@
       "discord": {
         "title": "Discord",
         "description": "Our Community's Discord group. Feel free to join for discussions and questions"
-      },
-      "patreon": {
-        "title": "Patreon",
-        "description": "Our Patreon in case you want to support us. Any help is appreciated"
       }
     },
     "supportUs": "Support us",
@@ -306,7 +302,6 @@
     "title": "Notice",
     "text": "Our current server has been running for a long time and is getting dated. We're noticing that the drives are dying. We're upgrading our server hardware, but this also increases our cost.",
     "text2": "We've mainly been running CommunityDragon at our own expense. We'd appreciate some financial support for the upgrade.",
-    "cta": "Support us on Patreon",
     "dismiss": "Hide for two weeks"
   },
   "theme": {

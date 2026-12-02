@@ -54,10 +54,6 @@
       "discord": {
         "title": "Discord",
         "description": "Közösségünk Discord-szervere. Csatlakozz nyugodtan, ha beszélgetnél, vagy kérdésed van"
-      },
-      "patreon": {
-        "title": "Patreon",
-        "description": "A Patreonunk, ha támogatnál minket. Minden segítséget nagyra értékelünk"
       }
     },
     "supportUs": "Támogass minket",
@@ -306,7 +302,6 @@
     "title": "Közlemény",
     "text": "Jelenlegi szerverünk már régóta üzemel, és elavulóban van. Azt látjuk, hogy a meghajtók kezdenek tönkremenni. Korszerűsítjük a szerverhardvert, de ez a költségeinket is növeli.",
     "text2": "A CommunityDragont eddig főleg saját költségünkön működtettük. Hálásak lennénk némi anyagi támogatásért a korszerűsítéshez.",
-    "cta": "Támogass minket a Patreonon",
     "dismiss": "Elrejtés két hétre"
   },
   "theme": {

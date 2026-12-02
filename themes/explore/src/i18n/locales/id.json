@@ -54,10 +54,6 @@
       "discord": {
         "title": "Discord",
         "description": "Server Discord komunitas kami. Silakan bergabung untuk berdiskusi dan bertanya"
-      },
-      "patreon": {
-        "title": "Patreon",
-        "description": "Patreon kami, kalau kamu ingin mendukung kami. Bantuan sekecil apa pun sangat berarti"
       }
     },
     "supportUs": "Dukung kami",
@@ -298,7 +294,6 @@
     "title": "Pemberitahuan",
     "text": "Server kami sudah beroperasi sangat lama dan mulai usang. Kami mendapati drive-nya mulai rusak. Kami sedang meng-upgrade hardware server, tapi ini juga menambah biaya kami.",
     "text2": "Selama ini CommunityDragon sebagian besar kami jalankan dengan biaya sendiri. Kami akan sangat berterima kasih atas dukungan dana untuk upgrade ini.",
-    "cta": "Dukung kami di Patreon",
     "dismiss": "Sembunyikan 2 minggu"
   },
   "theme": {

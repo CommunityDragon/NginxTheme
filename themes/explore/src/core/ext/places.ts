@@ -254,7 +254,8 @@ function depth(element: Element) {
 
 /**
  * Puts a box of a stack place in order among that place's boxes, after those of the same order;
- * the first goes at the end of the place's element (or right after it, `after`).
+ * the first goes at the end of the place's element (at its start, `first`; right after it,
+ * `after`).
  */
 function insert(box: Element, place: StackPlace, order: number, anchor: Element, spec: PlaceSpec) {
   orders.set(box, [place, order]);
@@ -274,6 +275,8 @@ function insert(box: Element, place: StackPlace, order: number, anchor: Element,
     last.parentNode?.insertBefore(box, last.nextSibling);
   } else if (spec.after) {
     anchor.after(box);
+  } else if (spec.first) {
+    anchor.prepend(box);
   } else {
     anchor.append(box);
   }

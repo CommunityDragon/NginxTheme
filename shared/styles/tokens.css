@@ -10,6 +10,9 @@
   --elevated: #fff;
   --accent: #3d3fbf;
   --accent-soft: rgba(61, 63, 191, 0.09);
+  /* the primary blue: the buttons that ask for something (Support us), white text on it */
+  --primary: #3d3fbf;
+  --primary-hover: #3436a8;
   --hover: rgba(0, 0, 0, 0.045);
   --hover-strong: rgba(0, 0, 0, 0.075);
   --shadow:
@@ -33,6 +36,8 @@
   --elevated: #0f0f0f;
   --accent: #9a9cff;
   --accent-soft: rgba(154, 156, 255, 0.13);
+  --primary: #5457e3;
+  --primary-hover: #6366ea;
   --hover: rgba(255, 255, 255, 0.055);
   --hover-strong: rgba(255, 255, 255, 0.09);
   --shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.9);

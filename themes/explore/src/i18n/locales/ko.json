@@ -54,10 +54,6 @@
       "discord": {
         "title": "Discord",
         "description": "CommunityDragon 커뮤니티의 Discord 서버입니다. 질문이나 토론이 있다면 편하게 참여하세요"
-      },
-      "patreon": {
-        "title": "Patreon",
-        "description": "후원을 원하시면 Patreon을 이용해 주세요. 작은 도움도 큰 힘이 됩니다"
       }
     },
     "supportUs": "후원하기",
@@ -298,7 +294,6 @@
     "title": "공지",
     "text": "현재 서버는 오랫동안 운영되어 노후화되었고, 드라이브가 하나둘 고장 나고 있습니다. 서버 하드웨어를 업그레이드하고 있지만 그만큼 비용도 늘어납니다.",
     "text2": "CommunityDragon은 지금까지 주로 저희 사비로 운영해 왔습니다. 업그레이드 비용을 후원해 주시면 큰 힘이 됩니다.",
-    "cta": "Patreon에서 후원하기",
     "dismiss": "2주 동안 숨기기"
   },
   "theme": {

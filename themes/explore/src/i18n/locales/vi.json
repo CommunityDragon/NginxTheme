@@ -54,10 +54,6 @@
       "discord": {
         "title": "Discord",
         "description": "Máy chủ Discord của cộng đồng. Hãy tham gia để thảo luận và đặt câu hỏi"
-      },
-      "patreon": {
-        "title": "Patreon",
-        "description": "Trang Patreon nếu bạn muốn ủng hộ chúng tôi. Mọi sự giúp đỡ đều rất đáng quý"
       }
     },
     "supportUs": "Ủng hộ chúng tôi",
@@ -298,7 +294,6 @@
     "title": "Thông báo",
     "text": "Máy chủ hiện tại của chúng tôi đã chạy rất lâu và đang dần lỗi thời. Chúng tôi nhận thấy các ổ đĩa đang hỏng dần. Chúng tôi đang nâng cấp phần cứng máy chủ, nhưng việc này cũng làm tăng chi phí.",
     "text2": "Lâu nay chúng tôi chủ yếu tự bỏ tiền vận hành CommunityDragon. Chúng tôi rất mong nhận được hỗ trợ tài chính cho đợt nâng cấp này.",
-    "cta": "Ủng hộ chúng tôi trên Patreon",
     "dismiss": "Ẩn trong hai tuần"
   },
   "theme": {

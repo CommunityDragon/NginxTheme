@@ -185,6 +185,9 @@ export type StackPlace =
   | "list.body"
   | "list.after"
   | "nav.after"
+  | "nav.actions"
+  | "footer.actions"
+  | "notice.actions"
   | "overlay";
 
 export type OwnedPlace =
@@ -367,6 +370,14 @@ export type Setup<M = Manifest> = (
 
 /** an extension's chunk. The build adds its own strings (i18n/) as __en and __strings, and to a
  *  view that shows game data the loader of the view words (core/ext/words.ts) as __words */
+/** An extension from outside the bundle, pushed to window.CDE as itself (or as its module's URL):
+ *  what a built-in one's folder gives, in one object */
+export interface RunTimeExtension {
+  id: string;
+  manifest: Manifest;
+  default: (ext: PageExt) => unknown;
+}
+
 export interface ExtensionModule {
   default: (ext: PageExt) => unknown;
   __en?: Record<string, unknown>;

@@ -54,10 +54,6 @@
       "discord": {
         "title": "Discord",
         "description": "Topluluğumuzun Discord sunucusu. Sohbet etmek ve soru sormak için katılmaktan çekinme"
-      },
-      "patreon": {
-        "title": "Patreon",
-        "description": "Bizi desteklemek istersen Patreon sayfamız. Her türlü yardıma minnettarız"
       }
     },
     "supportUs": "Bizi destekle",
@@ -306,7 +302,6 @@
     "title": "Duyuru",
     "text": "Mevcut sunucumuz uzun süredir çalışıyor ve eskimeye başladı. Disklerin ömrünü doldurduğunu fark ediyoruz. Sunucu donanımımızı yeniliyoruz ama bu da maliyetimizi artırıyor.",
     "text2": "CommunityDragon'u şimdiye kadar çoğunlukla kendi cebimizden yürüttük. Yükseltmeye maddi destek verirsen çok seviniriz.",
-    "cta": "Patreon'da bizi destekle",
     "dismiss": "İki haftalığına gizle"
   },
   "theme": {

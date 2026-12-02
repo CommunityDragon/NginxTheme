@@ -54,10 +54,6 @@
       "discord": {
         "title": "Discord",
         "description": "Serverul de Discord al comunității noastre. Intră oricând pentru discuții și întrebări"
-      },
-      "patreon": {
-        "title": "Patreon",
-        "description": "Pagina noastră de Patreon, dacă vrei să ne susții. Orice ajutor contează"
       }
     },
     "supportUs": "Susține-ne",
@@ -314,7 +310,6 @@
     "title": "Anunț",
     "text": "Serverul nostru actual funcționează de mult timp și a început să se învechească. Observăm că discurile cedează. Ne modernizăm hardware-ul serverului, dar asta ne crește și costurile.",
     "text2": "Până acum am întreținut CommunityDragon mai ales din banii noștri. Am aprecia un sprijin financiar pentru această modernizare.",
-    "cta": "Susține-ne pe Patreon",
     "dismiss": "Ascunde timp de două săptămâni"
   },
   "theme": {

@@ -53,7 +53,6 @@ export function sheetMarkup(mount: PageExt["page"]["mount"]): SheetMarkup {
   const pinsSection = doc.createElement("section");
   pinsSection.className = "phone-menu__pins-section";
   const communityLinks = cloneChildren("lpop");
-  const supportLink = communityLinks.pop() as HTMLAnchorElement;
 
   box.append(
     searchButton,
@@ -77,7 +76,7 @@ export function sheetMarkup(mount: PageExt["page"]["mount"]): SheetMarkup {
 
   const footer = doc.createElement("div");
   footer.className = "phone-menu__footer";
-  footer.innerHTML = `<button type=button class=phone-menu__settings aria-haspopup=dialog>${icon("gear")}<span data-i=settings.title>Settings</span></button><div class=phone-menu__theme role=group aria-label="${escapeHtml(word("settings.theme", "Theme"))}"><button type=button data-t=l>${icon("sun")}<span>${escapeHtml(word("theme.light", "Light"))}</span></button><button type=button data-t=d>${icon("moon")}<span>${escapeHtml(word("theme.dark", "Dark"))}</span></button></div><a class=support href="${escapeHtml(supportLink.href)}" target=_blank rel=noopener>${icon("heart")}<span data-i=navbar.supportUs>Support us</span></a>`;
+  footer.innerHTML = `<button type=button class=phone-menu__settings aria-haspopup=dialog>${icon("gear")}<span data-i=settings.title>Settings</span></button><div class=phone-menu__theme role=group aria-label="${escapeHtml(word("settings.theme", "Theme"))}"><button type=button data-t=l>${icon("sun")}<span>${escapeHtml(word("theme.light", "Light"))}</span></button><button type=button data-t=d>${icon("moon")}<span>${escapeHtml(word("theme.dark", "Dark"))}</span></button></div>`;
   box.append(footer);
 
   for (const element of box.querySelectorAll("[id]")) {

@@ -271,18 +271,15 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
             fail(`${names[0]}: <meta charset="utf-8"> must be in the first 1024 bytes`);
           }
 
-          // In <head>: the inline script, then the <style>, then the analytics script, in that
-          // order.
-          const headParts = ["<script>", "<style>", "</style><script defer src=", "</head>"];
+          // In <head>: the inline script, then the <style>, in that order (nginx adds the tag
+          // script before </head>).
+          const headParts = ["<script>", "<style>", "</style>", "</head>"];
           const positions = headParts.map((part) => parts[0].indexOf(part));
           const outOfOrder = positions.some(
             (position, index) => position < 0 || (index > 0 && position <= positions[index - 1]),
           );
           if (outOfOrder) {
-            fail(
-              `${names[0]}: <head> must hold the inline script, then the <style>, then the ` +
-                "deferred analytics script",
-            );
+            fail(`${names[0]}: <head> must hold the inline script, then the <style>`);
           }
           const iconLinks = [...parts[0].matchAll(/<link rel="icon" href="([^"]*)"/g)].map(
             (match) => match[1],

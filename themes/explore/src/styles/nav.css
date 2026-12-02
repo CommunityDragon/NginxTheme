@@ -456,6 +456,7 @@ html:not(.dark) #nav.is-solid .logo .logo-color {
 html:not(.dark) #themeBtn .sun {
   display: none;
 }
+/* Support us: the donate extension's buttons (it is not in this repo; nav, footer and notice) */
 .support {
   white-space: nowrap;
   display: inline-flex;
@@ -465,13 +466,13 @@ html:not(.dark) #themeBtn .sun {
   padding: 0 14px;
   margin-left: 6px;
   border-radius: 999px;
-  background: #e11d48;
+  background: var(--primary);
   color: #fff;
   font-weight: 600;
   font-size: 13.5px;
 }
 .support:hover {
-  background: #be123c;
+  background: var(--primary-hover);
 }
 
 /* ==== popovers (native [popover]: they open without JS; core positions them under their button) ==== */

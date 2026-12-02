@@ -86,11 +86,9 @@ function buildSheet() {
   sheet.setAttribute("aria-modal", "true");
   sheet.setAttribute("aria-label", "Menu");
 
-  // The links menu ends with the Support us link, which goes to the footer instead.
   const communityLinks = cloneChildren("#nav-links-menu");
-  const supportLink = communityLinks.pop() as HTMLAnchorElement;
   const pageActions = makePageActions();
-  const footer = makeFooter(supportLink);
+  const footer = makeFooter();
   searchRow = makeSearchRow();
 
   const sheetInner = document.createElement("div");
@@ -139,20 +137,17 @@ function makePageActions() {
   return pageActions;
 }
 
-/** The sheet's footer: the theme switch, and the Support us link (`supportLink`, restyled). */
-function makeFooter(supportLink: HTMLAnchorElement) {
+/** The sheet's footer: the theme switch. */
+function makeFooter() {
   const footer = document.createElement("div");
   footer.className = "phone-menu__footer";
   const sunIcon = $("#nav-theme-toggle .theme-icon-sun").outerHTML;
   const moonIcon = $("#nav-theme-toggle .theme-icon-moon").outerHTML;
-  const supportIcon = supportLink.querySelector("svg")!.outerHTML;
   footer.innerHTML =
     '<div class="phone-menu__theme" role="group" aria-label="Theme">' +
     `<button type="button" data-theme="light">${sunIcon}Light</button>` +
     `<button type="button" data-theme="dark">${moonIcon}Dark</button>` +
-    "</div>" +
-    `<a class="support-button" href="${supportLink.href}" target="_blank" rel="noopener">` +
-    `${supportIcon}Support us</a>`;
+    "</div>";
   return footer;
 }
 

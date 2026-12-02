@@ -54,10 +54,6 @@
       "discord": {
         "title": "Discord",
         "description": "Discord server naší komunity. Přidej se, když chceš diskutovat nebo se na něco zeptat"
-      },
-      "patreon": {
-        "title": "Patreon",
-        "description": "Náš Patreon, pokud nás chceš podpořit. Vážíme si jakékoli pomoci"
       }
     },
     "supportUs": "Podpoř nás",
@@ -322,7 +318,6 @@
     "title": "Upozornění",
     "text": "Náš současný server běží už dlouho a zastarává. Začínají nám odcházet disky. Proto přecházíme na nový hardware, čímž nám ale rostou náklady.",
     "text2": "CommunityDragon jsme dosud provozovali převážně z vlastní kapsy. Budeme rádi za jakoukoli finanční podporu na nový hardware.",
-    "cta": "Podpoř nás na Patreonu",
     "dismiss": "Skrýt na dva týdny"
   },
   "theme": {

@@ -23,22 +23,8 @@
   .is-phone-menu-open #nav #nav-search {
     display: none;
   }
-  /* Support us fades out in place while the sheet (which has its own) is open */
-  #nav .support-button {
-    transition:
-      opacity 0.2s,
-      visibility 0s;
-  }
-  .is-phone-menu-open #nav .support-button {
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      opacity 0.2s,
-      visibility 0s 0.2s;
-  }
   /* the Search row hands over to the keyboard at once: no fade on the way out */
-  .is-phone-menu-instant-close
-    :is(#phone-menu, #nav-projects-button .site-nav__burger-icon path, #nav .support-button) {
+  .is-phone-menu-instant-close :is(#phone-menu, #nav-projects-button .site-nav__burger-icon path) {
     transition: none !important;
   }
   html.is-phone-menu-open {
@@ -254,18 +240,6 @@
     background: var(--hover-strong);
     color: var(--fg);
   }
-  .phone-menu__footer .support-button {
-    justify-content: center;
-    gap: 8px;
-    height: 50px;
-    margin: 0;
-    border-radius: 14px;
-    font-size: 15px;
-  }
-  .phone-menu__footer .support-button svg {
-    width: 17px;
-    height: 17px;
-  }
   :is(
     .phone-menu__search,
     .phone-menu__projects a,
@@ -305,8 +279,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #phone-menu,
-  #nav-projects-button .site-nav__burger-icon path,
-  :root #nav .support-button {
+  #nav-projects-button .site-nav__burger-icon path {
     transition: none !important;
   }
   .is-phone-menu-open .phone-menu__inner > * {

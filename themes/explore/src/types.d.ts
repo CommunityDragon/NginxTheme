@@ -70,9 +70,9 @@ interface CDGlobal {
 }
 interface Window {
   CD: CDGlobal;
-  /** extensions loaded from outside the bundle, queued before core starts: each a module URL
-   *  (core/ext/runtime.ts) */
-  CDE?: string[];
+  /** extensions from outside the bundle, pushed before or after core starts: each a module URL
+   *  or the extension itself (core/ext/runtime.ts) */
+  CDE?: (string | import("./api/types").RunTimeExtension)[];
 }
 /** every extension of src/extensions/, by id: its compiled manifest and its code
  *  (tooling/plugin/virtual.ts) */

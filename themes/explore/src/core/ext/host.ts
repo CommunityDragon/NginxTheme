@@ -85,13 +85,29 @@ export function start(CD: CDGlobal, route: Route, toast: Host["toast"]): void {
 
   activateOnPageState(host, triggers);
   loadLazyDictionary(CD);
-  if (window.CDE?.length) {
-    import("./runtime").then((runtime) => runtime.queue(host));
-  }
+  takeRunTimeExtensions(host);
   listenForPresses(host);
   listenForHoverAndFocus(host);
   listenForKeys(host);
   runCommandReloadedFor(host);
+}
+
+/** Extensions from outside the bundle (window.CDE): the runtime, a chunk of its own, is fetched
+ *  for the first one, whether it was pushed before core started or later (a tag script) */
+function takeRunTimeExtensions(host: Host) {
+  window.CDE ||= [];
+  const pending = window.CDE;
+  const load = () => import("./runtime").then((runtime) => runtime.queue(host));
+  if (pending.length) {
+    load();
+    return;
+  }
+  pending.push = (...items) => {
+    pending.push = Array.prototype.push;
+    pending.push(...items);
+    load();
+    return pending.length;
+  };
 }
 
 /** every extension's start and prefetch conditions, in id order */

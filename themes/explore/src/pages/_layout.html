@@ -42,7 +42,6 @@
 <link rel=preload as=image href=%img:logo-white% fetchpriority=high>
 <link rel=stylesheet href=%CSS%>
 <script type=module src=/src/core/main.ts></script>
-<script defer src="https://umami.communitydragon.org/script.js" data-website-id="1d941026-1e41-4f5c-8f01-c6d750b924bb"></script>
 </head>
 <body>
 <svg width=0 height=0 style="position:absolute" aria-hidden=true>
@@ -69,7 +68,6 @@
   <button class="mini-search lg js-only" data-search><svg class="i sm"><use href=#i-search /></svg><span id=miniQ></span><kbd class=shortcut-hint>Ctrl K</kbd></button>
   <button class="iconbtn js-only" id=themeBtn aria-label="Toggle theme" data-ia="aria-label:theme.toggle"><svg class="i sun"><use href=#i-sun /></svg><svg class="i moon"><use href=#i-moon /></svg></button>
   <button class="iconbtn js-only" id=setBtn aria-label=Settings data-ia="aria-label:settings.title" aria-haspopup=dialog data-set><svg class=i><use href=#i-gear /></svg></button>
-  <a class=support href=https://www.patreon.com/communitydragon target=_blank rel=noopener data-i=navbar.supportUs>Support us</a>
 </div></header></div></div></div>
 
 <div popover id=gpop class="popover-menu glass">
@@ -87,7 +85,6 @@
   <a href=https://github.com/communitydragon><svg class=i><use href=#i-ext /></svg><span class=tx><span data-i=navbar.linksMenu.github.title>GitHub</span><small data-i=navbar.linksMenu.github.description>Our GitHub page with all our repos and tools</small></span></a>
   <a href=https://discord.gg/rZQwuek><svg class=i><use href=#i-link /></svg><span class=tx><span data-i=navbar.linksMenu.discord.title>Discord</span><small data-i=navbar.linksMenu.discord.description>Our Community's Discord group. Feel free to join for discussions and questions</small></span></a>
   <a href=https://github.com/communitydragon/awesome-league><svg class=i><use href=#i-layers /></svg><span class=tx><span data-i=navbar.linksMenu.awesomeList.title>Awesome List</span><small data-i=navbar.linksMenu.awesomeList.description>A list of things that work with the League of Legends APIs</small></span></a>
-  <a href=https://www.patreon.com/communitydragon><svg class=i><use href=#i-heart /></svg><span class=tx><span data-i=navbar.linksMenu.patreon.title>Patreon</span><small data-i=navbar.linksMenu.patreon.description>Our Patreon in case you want to support us. Any help is appreciated</small></span></a>
 </div>
 <div popover id=patchpop class="popover-menu glass">
   <div class=popover-menu__label data-i=home.channels>Channels</div>
@@ -159,7 +156,7 @@
       <b data-i=notice.title>Notice</b>
       <p data-i=notice.text>Our current server has been running for a long time and is getting dated. We're noticing that the drives are dying. We're upgrading our server hardware, but this also increases our cost.</p>
       <p data-i=notice.text2>We've mainly been running CommunityDragon at our own expense. We'd appreciate some financial support for the upgrade.</p>
-      <div class=notice__actions><a class="btn primary" href=https://www.patreon.com/communitydragon target=_blank rel=noopener><svg class="i sm"><use href=#i-heart /></svg><span data-i=notice.cta>Support us on Patreon</span></a><button class="btn js-only" id=noticeX data-i=notice.dismiss>Hide for two weeks</button></div>
+      <div class=notice__actions><button class="btn js-only" id=noticeX data-i=notice.dismiss>Hide for two weeks</button></div>
     </div>
   </aside>
   <div class=pathbar>
@@ -188,7 +185,7 @@
     <div class=site-footer__brand>
       <a href=/ class=site-footer__logo><img class=logo-white src=%img:logo-white% width=28 height=28 alt="" loading=lazy><img class=logo-color src=%img:logo-color% width=28 height=28 alt="" loading=lazy><b>CommunityDragon</b></a>
       <p data-i=footer.blurb>Files from Riot's games, unpacked and linkable since 2017. Built and kept running by volunteers.</p>
-      <div class=site-footer__buttons><a class=support href=https://www.patreon.com/communitydragon target=_blank rel=noopener data-i=navbar.supportUs>Support us</a><a class=btn href=https://discord.gg/rZQwuek data-i=hero.discord>Join the Discord</a></div>
+      <div class=site-footer__buttons><a class=btn href=https://discord.gg/rZQwuek data-i=hero.discord>Join the Discord</a></div>
     </div>
     <nav class="site-footer__column fgames" aria-label=Games data-ia="aria-label:games.label"><b data-i=games.label>Games</b>
       %games%<a href=/{g}/latest/><img class=gi src=%img:badge-{g}% width=20 height=20 alt="" loading=lazy><span data-i=games.{g}>{name}</span></a>%/games%
@@ -202,7 +199,6 @@
     <nav class=site-footer__column aria-label=Community data-ia="aria-label:footer.community"><b data-i=footer.community>Community</b>
       <a href=https://github.com/communitydragon>GitHub</a>
       <a href=https://discord.gg/rZQwuek>Discord</a>
-      <a href=https://www.patreon.com/communitydragon>Patreon</a>
       <a href=https://blog.communitydragon.org data-i=navbar.linksMenu.blog.title>Blog</a>
     </nav>
   </div>
@@ -210,6 +206,5 @@
 </footer>
 </div>
 <div id=toast role=status aria-live=polite></div>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9244612115606151" crossorigin=anonymous></script>
 </body>
 </html>

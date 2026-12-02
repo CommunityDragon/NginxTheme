@@ -10,11 +10,9 @@
 // 4. the search fields: the search's context and its scope (page/search-fields/search-fields.ts);
 // 5. showing the page (page/startup/reveal.ts), once everything visible at first has been made;
 // 6. loading the search (page/search-fields/load-search.ts) and the theme-color tags
-//    (theme-color.ts), then on a listing the folder's search metadata (seo.ts) and the ads
-//    (ads.ts), which can all come after the page shows. A status page has neither: it is not a
-//    page to index, and ads may not go on one.
+//    (theme-color.ts), then on a listing the folder's search metadata (seo.ts), which can all come
+//    after the page shows. A status page has none: it is not a page to index.
 
-import { initAds } from "./ads.ts";
 import { initListing } from "./listing/listing.ts";
 import { initNav } from "./nav/nav.ts";
 import { loadSearchWhenIdle } from "./search-fields/load-search.ts";
@@ -44,5 +42,4 @@ initThemeColor();
 
 if (isListing) {
   initSeo(count);
-  initAds();
 }

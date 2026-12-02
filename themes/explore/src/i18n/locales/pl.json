@@ -54,10 +54,6 @@
       "discord": {
         "title": "Discord",
         "description": "Serwer Discord naszej społeczności. Wpadnij porozmawiać albo zadać pytanie"
-      },
-      "patreon": {
-        "title": "Patreon",
-        "description": "Nasz Patreon, jeśli chcesz nas wesprzeć. Każda pomoc się liczy"
       }
     },
     "supportUs": "Wesprzyj nas",
@@ -322,7 +318,6 @@
     "title": "Ogłoszenie",
     "text": "Nasz obecny serwer działa od bardzo dawna i jest już przestarzały. Zauważamy, że dyski zaczynają się psuć. Modernizujemy sprzęt serwerowy, ale to zwiększa też nasze koszty.",
     "text2": "CommunityDragon utrzymujemy głównie z własnej kieszeni. Będziemy wdzięczni za wsparcie finansowe modernizacji.",
-    "cta": "Wesprzyj nas na Patreonie",
     "dismiss": "Ukryj na dwa tygodnie"
   },
   "theme": {

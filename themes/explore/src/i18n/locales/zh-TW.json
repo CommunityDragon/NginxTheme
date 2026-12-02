@@ -54,10 +54,6 @@
       "discord": {
         "title": "Discord",
         "description": "我們社群的 Discord 伺服器，歡迎加入一起討論或提問"
-      },
-      "patreon": {
-        "title": "Patreon",
-        "description": "如果你想支持我們，歡迎前往我們的 Patreon。任何幫助我們都非常感謝"
       }
     },
     "supportUs": "支持我們",
@@ -298,7 +294,6 @@
     "title": "公告",
     "text": "我們目前的伺服器已運作很長一段時間，設備逐漸老舊，硬碟也開始故障。我們正在升級伺服器硬體，但這也會增加我們的成本。",
     "text2": "CommunityDragon 一直以來主要由我們自掏腰包營運。如果你能為這次升級提供一些資金支持，我們將不勝感激。",
-    "cta": "在 Patreon 上支持我們",
     "dismiss": "兩週內不再顯示"
   },
   "theme": {

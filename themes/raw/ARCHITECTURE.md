@@ -19,7 +19,7 @@ or folder of the same name in `parts/`, `styles/` and `scripts/`:
 | The search results (in `_listing.html`)               |                                      | `search.css` (the search adds it)                                                                         | `search/` (a chunk of its own) and `worker/` (its worker)                                              |
 | The footer                                            | `parts/footer.html`                  | `parts/footer.css`                                                                                        |                                                                                                        |
 | The status pages (404, 500)                           | `pages/_404.html`, `pages/_500.html` | `pages/status.css`                                                                                        | `page/status/` (`status.ts`: `initStatus`)                                                             |
-| The whole page                                        | `pages/_layout.html`                 | `page.css` (imports only), `base/`, `components/`, `states/reveal.css`                                    | `page/page.ts`, `page/startup/`, `page/ads.ts`, `shared/`                                              |
+| The whole page                                        | `pages/_layout.html`                 | `page.css` (imports only), `base/`, `components/`, `states/reveal.css`                                    | `page/page.ts`, `page/startup/`, `shared/`                                                             |
 
 `src/pages/` follows the convention both themes share (`shared/tooling/pages.ts`): `_layout.html` is
 the frame, with the `<html>`, `<head>` and `<body>` tags, the entries (the boot script, the
@@ -37,7 +37,7 @@ a comment over each part; the build drops the comments and the line breaks betwe
 nginx sends `404.html` for a missing address and `500.html` when raw fails to answer (502, 503
 and 504 too), at the address that failed and with its status (the vhost's `error_page` lines:
 [README.md](../../README.md#status-pages)). Each is a card in place of the listing, under the same
-nav, hero and search, with no ads and no search metadata of its own beyond its `<head>`.
+nav, hero and search, with no search metadata of its own beyond its `<head>`.
 `page/status/status.ts` reads the address: the 404 names the path and points "Up one folder" at
 the folder it was in, and both show the code the page came with, which the browser gives as the
 navigation's `responseStatus` (Safari doesn't, so there the 500 always says 500). The search
@@ -71,7 +71,7 @@ so the page looks right before the code runs. There are no cascade layers (`@lay
 | Folder    | The program                                                                                                                                                                                                                                                                                                                                                                                                                        | Imports from outside its folder                                                                                       |
 | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `head/`   | The boot script, inlined into the `<head>`: theme, page kind and the iPhone Safari layout as `<html>` classes, so nothing flashes.                                                                                                                                                                                                                                                                                                 | `shared/`                                                                                                             |
-| `page/`   | The page code, inlined at the end of the page. `page.ts` calls one init function per part (`initNav`, `initListing`, `initSearchFields`), in the order its comment lists. `startup/` is the fallback and the reveal, `seo.ts` each folder's title, description and canonical URL, `ads.ts` the ad script.                                                                                                                          | `shared/`; from `search/`, only `search.ts` (the `import()`) and `search-context.ts` (what the page hands the search) |
+| `page/`   | The page code, inlined at the end of the page. `page.ts` calls one init function per part (`initNav`, `initListing`, `initSearchFields`), in the order its comment lists. `startup/` is the fallback and the reveal, `seo.ts` each folder's title, description and canonical URL.                                                                                                                                                  | `shared/`; from `search/`, only `search.ts` (the `import()`) and `search-context.ts` (what the page hands the search) |
 | `search/` | The search, `r/search.<hash>.js`, `import()`ed by `page/search-fields/load-search.ts`. `search.ts` is the chunk's entry and lists its modules.                                                                                                                                                                                                                                                                                     | `shared/`; from `worker/`, only `worker.ts?worker` and `protocol.ts` (the messages' types)                            |
 | `worker/` | The search's web worker, `r/worker.<hash>.js`: it downloads `/<patch>/cdragon/files.exported.txt` once, keeps the index in IndexedDB (`store.ts`, ETag-revalidated) and answers queries off the main thread. `search-index/` builds, stores and queries the index.                                                                                                                                                                 | `shared/`                                                                                                             |
 | `shared/` | Helpers every program can use: finding elements (`dom.ts`), text (`text.ts`), the localStorage cache (`cache.ts`), `/json/` requests (`net.ts`), where the page is (`page.ts`), sizes and dates (`format.ts`), the patch order (`patches.ts`), what latest and pbe point at (`versions.ts`), the row icons (`icons.ts`), and the globals the DOM types lack (`globals.d.ts`). The search bundles its own copy of the ones it uses. | nothing                                                                                                               |
@@ -173,9 +173,7 @@ Paths below are under `src/scripts/` unless they start with `styles/`.
    - `page/startup/ready-fallback.ts`: a timer that shows the listing even if the code below
      fails;
    - `initNav` (`page/nav/nav.ts`): the looks as the page scrolls, the iPhone Safari fix, the
-     phone menu, the dropdowns, the theme button and the games menu's LoL versions. The phone
-     menu takes the last item of the Links menu (`#nav-links-menu`) as its Support us link, so keep
-     that link last;
+     phone menu, the dropdowns, the theme button and the games menu's LoL versions;
    - `initListing` (`page/listing/listing.ts`): the bar, the crumbs with the version pill and the
      patch switcher, then, on a page with a table, the headers, the rows, the home page, the
      order, the names, the icons and dates, the view, the rows near the screen, the filter and
@@ -184,7 +182,7 @@ Paths below are under `src/scripts/` unless they start with `styles/`.
      (`search/search-context.ts`) and its scope in the fields and pills (`show-scope.ts`);
    - `page/startup/reveal.ts`, which adds `is-ready`: the listing shows;
    - `loadSearchWhenIdle` (`page/search-fields/load-search.ts`), `page/theme-color.ts` (the
-     `theme-color` tags), then on a listing `page/seo.ts` and `page/ads.ts`.
+     `theme-color` tags), then on a listing `page/seo.ts`.
 4. **The search**: once the browser is idle, or on the first hover or focus of a search field,
    `load-search.ts` imports `search/search.ts` (`r/search.<hash>.js`). `search/init.ts` adds
    `styles/search.css`, finds the elements, copies the option pills into the nav's panel, wires

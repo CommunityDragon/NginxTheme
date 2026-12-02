@@ -15,6 +15,8 @@ export interface PlaceSpec<Kind extends "stack" | "owned" = "stack" | "owned"> {
   kind: Kind;
   /** the boxes go after the element, as its next siblings */
   after?: true;
+  /** the boxes go at the start of the element, before core's own nodes in it */
+  first?: true;
   /** the classes every box gets */
   box?: string;
   /** only for the extension whose view the route shows (contributes.view) */
@@ -59,6 +61,10 @@ export const PLACES: { [P in StackPlace]: PlaceSpec<"stack"> } & {
   "list.after": { at: "#list", kind: "stack", after: true },
   nav: { at: "#nav", kind: "owned" },
   "nav.after": { at: "#no", kind: "stack", after: true },
+  // the buttons of the nav's right end, the footer's brand column and the donation notice
+  "nav.actions": { at: "#nav>.wrap", kind: "stack", public: true },
+  "footer.actions": { at: ".site-footer__buttons", kind: "stack", public: true, first: true },
+  "notice.actions": { at: ".notice__actions", kind: "stack", public: true, first: true },
   "patch.recent": { at: "#ppRecent", kind: "owned" },
   "nf.path": {
     at: "#nfPath",

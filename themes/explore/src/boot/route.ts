@@ -52,9 +52,9 @@ export const isRedirecting = pageType === "home" && GAME_ROOT_PATTERN.test(gameP
 
 if (isRedirecting) {
   // a coming-soon link from before the game was exported (/?game=lor): it has its own root now.
-  // stop() ends the parse here, so none of the home page's CSS, core, analytics, ads or images
-  // load (it also aborts what the preload scanner already asked for). Nothing below may
-  // document.write: that would open a new document and cancel the redirect.
+  // stop() ends the parse here, so none of the home page's CSS, core, tags or images load (it
+  // also aborts what the preload scanner already asked for). Nothing below may document.write:
+  // that would open a new document and cancel the redirect.
   // biome-ignore lint/style/noRestrictedGlobals: window.stop(), as said above
   stop();
   location.replace(`/${gameParam}/`);

@@ -180,28 +180,31 @@ before or after every other, and boxes of the same order go in the order they ca
 `view.center` and `view.side` are only for the extension whose view the route shows. Breaking a
 rule throws in development and is logged in production.
 
-| Place          | Kind  | Element            | For                                                     | Starts an extension               | Used by                          |
-| -------------- | ----- | ------------------ | ------------------------------------------------------- | --------------------------------- | -------------------------------- |
-| `land`         | owned | `#land`            | the home page and a game root's landing                 | home, a game's root               | land                             |
-| `side.panel`   | owned | `#sidex`           | the side column's extras: where you are, recent folders | folder pages, 1241px and up, idle | side                             |
-| `side`         | stack | `#side`            | blocks in the side column                               | folder pages, 1241px and up, idle | pins                             |
-| `view.root`    | owned | `#vwroot`          | a view that draws the whole area                        | (its view)                        | champion, emblem, runes, tftplan |
-| `view.center`  | stack | `#center`          | a view's main column, under the path bar                | (its view)                        | bin, cdn, docs                   |
-| `view.side`    | stack | `#side`            | a view's side column                                    | (its view)                        | bin, cdn, docs                   |
-| `view.actions` | stack | `#center>.pathbar` | buttons on the path bar                                 |                                   | bin                              |
-| `details`      | owned | `#details`         | the details panel                                       | folder pages without a view       | details, bin                     |
-| `details.top`  | stack | `#dw`              | a widget at the top of the details panel                |                                   | (none yet)                       |
-| `list`         | owned | `#list>tbody`      | the listing's rows (core's rows are not put back)       | a listing with rows               | vlist                            |
-| `list.body`    | stack | `#list>tbody`      | a second `<tbody>` after the listing's own              | a listing with rows               | vlist                            |
-| `list.after`   | stack | `#list`            | after the listing                                       |                                   | grid                             |
-| `nav`          | owned | `#nav`             | the top bar's menu                                      |                                   | navmenu                          |
-| `nav.after`    | stack | `#no`              | after the top bar                                       |                                   | navmenu                          |
-| `patch.recent` | owned | `#ppRecent`        | the patch popover's recent list                         |                                   | patch                            |
-| `nf.path`      | owned | `#nfPath`          | the 404 page's path                                     | the 404 page                      | nf                               |
-| `overlay`      | stack | `body`             | dialogs, popovers and palettes over the page            |                                   | cdn, navmenu, search, settings   |
+| Place            | Kind  | Element                 | For                                                     | Starts an extension               | Used by                          |
+| ---------------- | ----- | ----------------------- | ------------------------------------------------------- | --------------------------------- | -------------------------------- |
+| `land`           | owned | `#land`                 | the home page and a game root's landing                 | home, a game's root               | land                             |
+| `side.panel`     | owned | `#sidex`                | the side column's extras: where you are, recent folders | folder pages, 1241px and up, idle | side                             |
+| `side`           | stack | `#side`                 | blocks in the side column                               | folder pages, 1241px and up, idle | pins                             |
+| `view.root`      | owned | `#vwroot`               | a view that draws the whole area                        | (its view)                        | champion, emblem, runes, tftplan |
+| `view.center`    | stack | `#center`               | a view's main column, under the path bar                | (its view)                        | bin, cdn, docs                   |
+| `view.side`      | stack | `#side`                 | a view's side column                                    | (its view)                        | bin, cdn, docs                   |
+| `view.actions`   | stack | `#center>.pathbar`      | buttons on the path bar                                 |                                   | bin                              |
+| `details`        | owned | `#details`              | the details panel                                       | folder pages without a view       | details, bin                     |
+| `details.top`    | stack | `#dw`                   | a widget at the top of the details panel                |                                   | (none yet)                       |
+| `list`           | owned | `#list>tbody`           | the listing's rows (core's rows are not put back)       | a listing with rows               | vlist                            |
+| `list.body`      | stack | `#list>tbody`           | a second `<tbody>` after the listing's own              | a listing with rows               | vlist                            |
+| `list.after`     | stack | `#list`                 | after the listing                                       |                                   | grid                             |
+| `nav`            | owned | `#nav`                  | the top bar's menu                                      |                                   | navmenu                          |
+| `nav.after`      | stack | `#no`                   | after the top bar                                       |                                   | navmenu                          |
+| `nav.actions`    | stack | `#nav>.wrap`            | buttons at the top bar's right end                      |                                   | (run-time ones)                  |
+| `footer.actions` | stack | `.site-footer__buttons` | buttons in the footer's first column, before Discord    |                                   | (run-time ones)                  |
+| `notice.actions` | stack | `.notice__actions`      | buttons in the notice, before Hide                      |                                   | (run-time ones)                  |
+| `patch.recent`   | owned | `#ppRecent`             | the patch popover's recent list                         |                                   | patch                            |
+| `nf.path`        | owned | `#nfPath`               | the 404 page's path                                     | the 404 page                      | nf                               |
+| `overlay`        | stack | `body`                  | dialogs, popovers and palettes over the page            |                                   | cdn, navmenu, search, settings   |
 
-`side`, `view.actions` and `details.top` name nothing of the page's own markup, so a store
-extension (not built yet) could be given them.
+`side`, `view.actions`, `details.top` and the three `.actions` places name nothing of the page's
+own markup, so a store extension (not built yet) could be given them.
 
 ## Triggers
 
@@ -357,12 +360,14 @@ lazy dictionary. The runtime loads the extension's own strings, calls its setup 
 contributions in the page. A chunk that fails to load reloads the page once; if it fails again, a
 toast says so.
 
-Extensions can also arrive at run time: `window.CDE` is a queue of module URLs. Each module exports
+Extensions can also arrive at run time: `window.CDE` is a queue, pushed to before or after core
+starts, of module URLs or the modules themselves (`{ id, manifest, default }`). A module exports
 `id`, `manifest` and its setup as the default, as one here does (`defineExtension` only types the
 setup, so a module built elsewhere can export the function as it is). Its manifest says `api: 1`
 or nothing; one written for another version is not loaded. It is compiled in the page, its places
-order among the ones here by `after` and `before`, and the user's switches apply. It cannot add a
-game: games are read at build time only.
+order among the ones here by `after` and `before`, and the user's switches apply: it is listed in
+Settings like any other. It cannot add a game: games are read at build time only. The tag script
+the server adds to every page (ARCHITECTURE.md) pushes the site's own: Support us is one.
 
 ## Size
 

@@ -11,6 +11,7 @@ import type {
   Manifest,
   PageExt,
   Place,
+  RunTimeExtension,
   Setup,
   TriggerName,
 } from "../../api/types";
@@ -132,19 +133,20 @@ function contribute(id: string, ext: PageExt, contributions: Returned) {
   }
 }
 
-/** Extensions that arrive at run time: window.CDE lists module URLs (pushed before or after
- *  core). Each module exports `id`, `manifest` (a Manifest) and its setup as the default, like a
- *  built-in one; its manifest's places order among the built-in ones by after/before. */
+/** Extensions that arrive at run time: window.CDE lists them, pushed before or after core
+ *  starts. Each is a module URL or the module itself: `id`, `manifest` (a Manifest) and its setup
+ *  as `default`, like a built-in one; its manifest's places order among the built-in ones by
+ *  after/before. */
 export function queue(host: Host) {
   setHost(host);
   window.CDE ||= [];
   const pending = window.CDE;
-  for (const url of pending.splice(0)) {
-    loadExtension(url);
+  for (const item of pending.splice(0)) {
+    take(item);
   }
-  pending.push = (...urls: string[]) => {
-    for (const url of urls) {
-      loadExtension(url);
+  pending.push = (...items) => {
+    for (const item of items) {
+      take(item);
     }
     return 0;
   };
@@ -152,10 +154,14 @@ export function queue(host: Host) {
 
 type RunTimeModule = ExtensionModule & { id?: string; manifest?: Manifest };
 
-function loadExtension(url: string) {
-  import(/* @vite-ignore */ url)
+function take(item: string | RunTimeExtension) {
+  if (typeof item !== "string") {
+    addExtension(item as RunTimeModule);
+    return;
+  }
+  import(/* @vite-ignore */ item)
     .then((loaded: RunTimeModule) => addExtension(loaded))
-    .catch((e) => console.error("[cd] extension", url, e));
+    .catch((e) => console.error("[cd] extension", item, e));
 }
 
 /** lists a run-time extension; core then starts it as it does a built-in one, unless it is off */

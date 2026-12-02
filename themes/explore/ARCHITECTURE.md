@@ -128,7 +128,7 @@ nginx (fancyindex) writes every directory page in three parts:
 ```
 /.theme/nginx-before.html   <head>, nav, hero, notice, sidebar, pathbar, toolbar ... ends with <h1 id=path>
 fancyindex output           /lol/latest/foo/</h1><table id="list"> ... </table>
-/.theme/nginx-after.html    the empty state, footer, toast, AdSense
+/.theme/nginx-after.html    the empty state, footer, toast
 ```
 
 The sources follow the convention both themes share (`shared/tooling/pages.ts`, [root
@@ -599,13 +599,13 @@ they show.
 - **Settings** lists every extension and game with a switch, but not the settings an extension
   declares (`contributes.settings`). The extensions' names and descriptions are not translated yet
   (`ext.<id>.*`), so they show in English.
-- **Run-time extensions** (`window.CDE`) are honoured, but nothing on the site adds any. They run
+- **Run-time extensions** (`window.CDE`) come from the tag script nginx adds before `</head>` on
+  every page (`https://s.communitydragon.org/l.js`, not in this repo; Support us is one). They run
   with the page's full rights; a sandbox would come first before third-party code.
 - **Search** still finds files only. Other sources (a hook that lets extensions add results) are
   not wired.
 - **Sort and the virtual list** are plain DOM code, not Preact.
 - **Deploy** never deletes old hashed assets (the install adds `v5/` first, then swaps the pages),
   so `/srv/theme/client/v5` grows with each deploy's changed files.
-- **AdSense:** only the auto-ads script; a slot needs an ad unit id.
 - **JS off is light only.** A `prefers-color-scheme` copy of the dark tokens would cost about
   0.3 KB brotli.

@@ -43,6 +43,14 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+/* Support us (the donate extension's, in the notice.actions place): shaped like the Hide button */
+.notice__actions .support {
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  margin: 0;
+  border-radius: 11px;
+}
 /* by the card's own width, not the screen's: with both side panes open (or long translated buttons)
    the text keeps a readable measure and the buttons go under it; on a phone each takes a full row */
 @container (max-width: 900px) {
@@ -61,8 +69,8 @@
   }
 }
 /* a phone: about 150px instead of 280. The first paragraph keeps three lines, the second goes, "Hide for
-   two weeks" becomes a 44px close button in the corner (its text stays its name) and the Patreon
-   button takes the row */
+   two weeks" becomes a 44px close button in the corner (its text stays its name) and the Support
+   us button takes the row */
 @media (max-width: 640px) {
   .notice {
     position: relative;
@@ -85,9 +93,9 @@
   .notice .notice__actions {
     margin-top: 8px;
   }
-  /* a long label ("Támogass minket a Patreonon", "Ủng hộ chúng tôi trên Patreon") ran past the card on a 280-320px phone:
-     it now wraps to a second line inside the button instead */
-  .notice .notice__actions .btn {
+  /* a long translated label ran past the card on a 280-320px phone: it wraps to a second line
+     inside the button instead */
+  .notice .notice__actions :is(.btn, .support) {
     height: auto;
     min-height: 44px;
     min-width: 0;
@@ -96,7 +104,7 @@
     line-height: 1.25;
     text-align: center;
   }
-  .notice .notice__actions .btn > svg {
+  .notice .notice__actions :is(.btn, .support) > svg {
     flex: none;
   }
   #noticeX {

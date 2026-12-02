@@ -54,10 +54,6 @@
       "discord": {
         "title": "Discord",
         "description": "De Discord-server van onze community. Word gerust lid voor vragen en discussies"
-      },
-      "patreon": {
-        "title": "Patreon",
-        "description": "Onze Patreon, als je ons wilt steunen. Alle hulp is welkom"
       }
     },
     "supportUs": "Steun ons",
@@ -306,7 +302,6 @@
     "title": "Mededeling",
     "text": "Onze huidige server draait al lang en raakt verouderd. We merken dat de schijven het beginnen te begeven. We vernieuwen onze serverhardware, maar daardoor stijgen ook onze kosten.",
     "text2": "We betalen CommunityDragon grotendeels uit eigen zak. Een financiële bijdrage aan de upgrade stellen we erg op prijs.",
-    "cta": "Steun ons op Patreon",
     "dismiss": "Twee weken verbergen"
   },
   "theme": {
