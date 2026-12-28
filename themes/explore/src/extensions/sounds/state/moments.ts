@@ -3,7 +3,7 @@
 // in the group of abilities as "Q · cast". The names themselves are English in every language.
 import type { SoundEvent } from "./service";
 
-/** the groups, in the order of the page */
+/** the groups, in the order of the page; "any" is for sounds that are no champion's */
 export const MOMENTS = [
   "move",
   "attack",
@@ -14,6 +14,7 @@ export const MOMENTS = [
   "life",
   "item",
   "team",
+  "any",
   "other",
 ] as const;
 
@@ -58,6 +59,12 @@ export function named(event: SoundEvent, champion: string, names: Names): NamedE
       ? "other"
       : (STARTS.find(([start]) => start.test(own))?.[1] ?? fallback(isOwn));
   return { ...event, moment, title: titleOf(own, names) };
+}
+
+/** an event of an announcer, of music and so on, as the page shows it: "OnAce" is "Ace" */
+export function namedShared(event: SoundEvent, names: Names): NamedEvent {
+  const title = titleOf(event.label.replace(/^On(?=[A-Z])/, ""), names);
+  return { ...event, moment: event.name === "" ? "other" : "any", title };
 }
 
 /** without the events that have exactly the recordings of one before them: the game has two names for
@@ -110,7 +117,7 @@ function whom(target: string, names: Names) {
 }
 
 /** "RRecastMissile" is "R Recast Missile" */
-const spaced = (words: string) =>
+export const spaced = (words: string) =>
   words
     .replace(/([a-z])([A-Z\d])/g, "$1 $2")
     .replace(/([A-Z\d])([A-Z][a-z])/g, "$1 $2")

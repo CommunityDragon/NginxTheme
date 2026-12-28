@@ -24,12 +24,14 @@ export const SoundsView: FunctionComponent<SoundsViewProps> = ({ t, sounds }) =>
   return (
     <>
       <SoundsHeader t={t} sounds={sounds} />
-      <SkinStrip
-        skins={skins?.skins ?? []}
-        picked={findOption(skins, sounds.picks.value.skin)}
-        numbered={(number) => t("skin", { n: number })}
-        onPick={(skin) => sounds.pick({ skin })}
-      />
+      {sounds.picks.value.bank === "" && (
+        <SkinStrip
+          skins={skins?.skins ?? []}
+          picked={findOption(skins, sounds.picks.value.skin)}
+          numbered={(number) => t("skin", { n: number })}
+          onPick={(skin) => sounds.pick({ skin })}
+        />
+      )}
       <SoundsToolbar t={t} sounds={sounds} />
       <EventGroups t={t} sounds={sounds} />
       <PlayerBar t={t} player={sounds.player} />

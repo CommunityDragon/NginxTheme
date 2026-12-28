@@ -6,6 +6,7 @@ import {
   type NamedEvent,
   type Names,
   named,
+  namedShared,
   withoutTwins,
 } from "../../src/extensions/sounds/state/moments.ts";
 
@@ -81,4 +82,17 @@ test("abilities are in the order of the ability bar", () => {
     inOrder(labels.map((label) => event(label))).map(({ title }) => title),
     ["Passive · hit", "Q · cast", "E · cast", "R · cast", "Spell · Basic"],
   );
+});
+
+test("an announcer's events are one group, without the On of their names", () => {
+  const shared = (name: string, label: string) => {
+    const { moment, title } = namedShared({ name, label, sounds: [] }, NAMES);
+    return [moment, title];
+  };
+  assert.deepEqual(shared("Play_vo_Announcer_Global_Pyke_OnAce", "OnAce"), ["any", "Ace"]);
+  assert.deepEqual(shared("Play_mus_map11_location_baron", "location_baron"), [
+    "any",
+    "location · baron",
+  ]);
+  assert.deepEqual(shared("", "Other"), ["other", "Other"]);
 });

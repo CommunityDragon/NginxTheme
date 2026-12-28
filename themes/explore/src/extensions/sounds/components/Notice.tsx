@@ -35,16 +35,15 @@ if (import.meta.env.MODE === "development") {
 }
 
 /** the key of the text that fits */
-function textOf({ status, picks, counts }: Sounds) {
+function textOf({ status, kind, counts }: Sounds) {
   if (status.value === "waiting") {
     return "loading";
   }
   if (status.value !== "done") {
     return status.value;
   }
-  const { kind } = picks.value;
-  if (counts.value[kind] > 0) {
+  if (counts.value[kind.value] > 0) {
     return "noMatch";
   }
-  return kind === "voice" ? "noVoice" : "noEffects";
+  return kind.value === "voice" ? "noVoice" : "noEffects";
 }

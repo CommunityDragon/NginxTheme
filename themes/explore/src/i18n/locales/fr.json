@@ -338,7 +338,7 @@
     "cdn": "Des URL courtes et stables pour les illustrations de champions, les icônes et les données.",
     "docs": "Comment RAW est organisé, et comment créer des liens vers ses fichiers.",
     "inside": "Trouvez un texte dans tous les fichiers JSON, texte et script d’un patch à la fois.",
-    "sounds": "Les répliques et effets sonores de chaque champion, à écouter et à télécharger.",
+    "sounds": "Les répliques et effets de chaque champion, les annonceurs et la musique, à écouter et à télécharger.",
     "model": "Faites tourner les champions et leurs skins, et regardez-les bouger.",
     "champion": "Les skins, compétences et répliques de chaque champion, tirés des données de jeu de ce patch.",
     "runes": "Chaque voie de runes et ses runes, tirées des données de jeu de ce patch.",

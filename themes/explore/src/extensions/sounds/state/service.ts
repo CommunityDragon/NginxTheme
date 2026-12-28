@@ -1,5 +1,6 @@
 // The sounds service, on this site under /sounds/.
 import { askService } from "../../../lib/service";
+import type { Picks } from "./address";
 
 /** a patch that has sounds */
 export interface PatchName {
@@ -17,6 +18,18 @@ export interface PatchSounds {
   languages: string[];
   /** the champions' names in the files: ahri */
   champions: string[];
+  /** the banks that are no champion's */
+  game: SharedBank[];
+}
+
+/** a bank of an announcer, a monster, a map, music and so on */
+export interface SharedBank {
+  /** its name in the address: npc_map11_atakhan_vo */
+  id: string;
+  /** its name in the files: NPC_Map11_Atakhan_VO */
+  name: string;
+  group: string;
+  kind: Kind;
 }
 
 /** a recording; its file is next to the skin's address */
@@ -45,8 +58,9 @@ export interface Bank {
   events: SoundEvent[];
 }
 
-/** a skin's sounds in one language */
+/** the sounds of a skin or of a shared bank, in one language */
 export interface SkinSounds {
+  /** "" for a shared bank */
   champion: string;
   /** the address its files are under, ending in "/" */
   root: string;
@@ -65,12 +79,13 @@ export const patchSounds = (patch: string, signal: AbortSignal) =>
 
 export async function skinSounds(
   patch: string,
-  { language, champion, skin }: { language: string; champion: string; skin: number },
+  { language, champion, skin, bank }: Picks,
   signal: AbortSignal,
 ): Promise<SkinSounds> {
-  const address = `${patchRoot(patch)}${language}/${champion}/${skin}`;
+  const whose = bank ? `game/${bank}` : `${champion}/${skin}`;
+  const address = `${patchRoot(patch)}${language}/${whose}`;
   const { banks } = await askService<{ banks: Bank[] }>(address, signal);
-  return { champion, root: `${address}/`, banks };
+  return { champion: bank ? "" : champion, root: `${address}/`, banks };
 }
 
 /** how many recordings the events have; one that is in several counts once */

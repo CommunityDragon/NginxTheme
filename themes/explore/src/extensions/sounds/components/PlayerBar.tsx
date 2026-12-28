@@ -3,6 +3,7 @@
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
+import { clock } from "../state/clock";
 import type { Player } from "../state/player";
 
 /** PlayerBar's props */
@@ -111,8 +112,7 @@ function Control({ label, path, onClick, isMain }: ControlProps) {
 function Position({ t, player }: PlayerBarProps) {
   const time = player.time.value;
   const duration = player.duration.value;
-  const seconds = (value: number) =>
-    value.toLocaleString(window.CD.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const at = `${clock(time, duration)} / ${clock(duration)}`;
   return (
     <>
       <input
@@ -124,12 +124,12 @@ function Position({ t, player }: PlayerBarProps) {
         value={time}
         disabled={duration === 0}
         aria-label={t("position")}
-        aria-valuetext={`${seconds(time)} / ${seconds(duration)}`}
+        aria-valuetext={at}
         style={{ "--done": `${duration ? (time / duration) * 100 : 0}%` }}
         onInput={(e) => player.seek(Number(e.currentTarget.value))}
       />
       <span class="sounds-player__time num" aria-hidden="true">
-        {`${seconds(time)} / ${seconds(duration)}`}
+        {at}
       </span>
     </>
   );

@@ -15,6 +15,46 @@
   flex: none;
   height: 36px;
 }
+.sounds-side__tabs {
+  flex: none;
+  margin: 0;
+}
+.sounds-side__tabs button {
+  flex: 1;
+}
+.sounds-side__group summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.sounds-side__group summary::-webkit-details-marker {
+  display: none;
+}
+.sounds-side__group summary:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.sounds-side__group summary .num {
+  color: var(--faint);
+  font-weight: 450;
+}
+.sounds-side__group[open] {
+  margin-bottom: 8px;
+}
+.sounds-side__note {
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
 .sounds-side__list {
   position: relative;
   flex: 1;
@@ -51,6 +91,11 @@
   border-radius: 16px;
   overflow: hidden;
   background: var(--hover-strong);
+}
+.sounds-header__portrait:has(.i) {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
 }
 .sounds-header__portrait img {
   display: block;
@@ -400,6 +445,9 @@
   }
 }
 @media (pointer: coarse) {
+  .sounds-side__group summary {
+    min-height: 44px;
+  }
   .sounds-side__list .side-list__item {
     min-height: 44px;
   }

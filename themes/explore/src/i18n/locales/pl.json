@@ -347,7 +347,7 @@
     "cdn": "Krótkie, stałe adresy URL do grafik bohaterów, ikon i danych.",
     "docs": "Jak zorganizowany jest RAW i jak do niego linkować.",
     "inside": "Znajdź tekst we wszystkich plikach JSON, tekstowych i skryptach patcha naraz.",
-    "sounds": "Kwestie i efekty dźwiękowe każdego bohatera do odsłuchania i pobrania.",
+    "sounds": "Kwestie i efekty każdego bohatera, spikerzy i muzyka do odsłuchania i pobrania.",
     "model": "Obracaj bohaterów i ich skórki i zobacz, jak się poruszają.",
     "champion": "Skórki, umiejętności i kwestie każdego bohatera, odczytane z danych gry tego patcha.",
     "runes": "Każda ścieżka run i jej runy, odczytane z danych gry tego patcha.",

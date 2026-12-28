@@ -3,6 +3,7 @@
 import { useComputed } from "@preact/signals";
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
+import { clock, isLong } from "../state/clock";
 import type { NamedEvent } from "../state/moments";
 import type { Player, Track } from "../state/player";
 import { recordingsIn } from "../state/service";
@@ -88,7 +89,9 @@ function TakeButton({ t, player, track }: { t: Translate; player: Player; track:
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d={isPlaying ? "M4 3h3v10H4zM9 3h3v10H9z" : "M5 3l8 5-8 5z"} />
       </svg>
-      <span class="num">{secondsShort.format(track.seconds)}</span>
+      <span class="num">
+        {isLong(track.seconds) ? clock(track.seconds) : secondsShort.format(track.seconds)}
+      </span>
     </button>
   );
 }

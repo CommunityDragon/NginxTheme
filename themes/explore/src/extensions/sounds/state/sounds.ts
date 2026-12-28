@@ -7,7 +7,7 @@ import { riotLocale } from "../../../lib/localized";
 import { ServiceError } from "../../../lib/service";
 import { addressOf, type Picks, picksInAddress } from "./address";
 import { type ChampionList, loadChampions } from "./champions";
-import { inOrder, MOMENTS, type NamedEvent, named, withoutTwins } from "./moments";
+import { inOrder, MOMENTS, type NamedEvent, named, namedShared, withoutTwins } from "./moments";
 import { createPlayer, type Track } from "./player";
 import {
   type Kind,
@@ -19,6 +19,7 @@ import {
   type SkinSounds,
   skinSounds,
 } from "./service";
+import { banksByGroup } from "./shared";
 
 const ENGLISH = "en_us";
 const FIRST_CHAMPION = "ahri";
@@ -54,6 +55,20 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     championList.value.champions.find(({ key }) => key === picks.value.champion),
   );
   const skin = computed(() => findSkin(skins.value, picks.value.skin));
+  /** the banks that are no champion's, by group */
+  const bankGroups = computed(() => banksByGroup(patchInfo.value?.game ?? []));
+  /** the picked one of them; undefined while a champion is picked */
+  const bank = computed(() =>
+    bankGroups.value.flatMap(({ banks }) => banks).find(({ id }) => id === picks.value.bank),
+  );
+  /** the picked kind; a shared bank has only one, which its name says before the list is there */
+  const kind = computed<Kind>(() => {
+    const { bank: id, kind: picked } = picks.value;
+    if (id === "") {
+      return picked;
+    }
+    return bank.value?.kind ?? (id.endsWith("_vo") ? "voice" : "effects");
+  });
 
   /** the events of the picked kind, with their titles */
   const events = computed(() => {
@@ -66,8 +81,9 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     const { champion: owner = "", banks = [] } = sounds.value ?? {};
     return withoutTwins(
       banks
-        .filter(({ kind }) => kind === picks.value.kind)
-        .flatMap((bank) => bank.events.map((event) => named(event, owner, style))),
+        .filter((part) => part.kind === kind.value)
+        .flatMap((part) => part.events)
+        .map((event) => (owner ? named(event, owner, style) : namedShared(event, style))),
     );
   });
 
@@ -105,15 +121,21 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
   /** how many recordings each kind has */
   const counts = computed(() => {
     const banks = sounds.value?.banks ?? [];
-    const countOf = (kind: Kind) =>
-      recordingsIn(banks.filter((bank) => bank.kind === kind).flatMap((bank) => bank.events));
+    const countOf = (wanted: Kind) =>
+      recordingsIn(banks.filter((part) => part.kind === wanted).flatMap((part) => part.events));
     return { voice: countOf("voice"), effects: countOf("effects") };
   });
 
   function pick(change: Partial<Picks>) {
     const before = picks.value;
     const isNewChampion = Boolean(change.champion) && change.champion !== before.champion;
-    picks.value = { ...before, ...(isNewChampion ? { skin: 0 } : {}), ...change };
+    // a champion takes the place of a shared bank
+    const others = change.champion ? { bank: "", ...(isNewChampion ? { skin: 0 } : {}) } : {};
+    picks.value = { ...before, ...others, ...change };
+    if (picks.value.bank !== before.bank) {
+      filter.value = "";
+    }
+
     history.replaceState(history.state, "", addressOf(picks.value));
     if (change.language) {
       window.CD.setStored(LANGUAGE_KEY, change.language);
@@ -174,6 +196,7 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
         champion: info.champions.includes(picks.value.champion)
           ? picks.value.champion
           : FIRST_CHAMPION,
+        bank: info.game?.some(({ id }) => id === picks.value.bank) ? picks.value.bank : "",
         language: firstOf(info.languages, [
           picks.value.language,
           window.CD.getStored(LANGUAGE_KEY) || "",
@@ -203,6 +226,9 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     champion,
     skins,
     skin,
+    bankGroups,
+    bank,
+    kind,
     sounds,
     status,
     filter,

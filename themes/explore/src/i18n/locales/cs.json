@@ -347,7 +347,7 @@
     "cdn": "Krátké a stálé URL adresy pro ilustrace šampionů, ikony a data.",
     "docs": "Jak je RAW uspořádaný a jak na něj odkazovat.",
     "inside": "Najdi text ve všech souborech JSON, textech a skriptech jednoho patche najednou.",
-    "sounds": "Hlášky a zvukové efekty každého šampiona k poslechu a stažení.",
+    "sounds": "Hlášky a efekty každého šampiona, hlasatelé a hudba k poslechu a stažení.",
     "model": "Otáčejte šampiony a jejich skiny a sledujte, jak se hýbou.",
     "champion": "Skiny, schopnosti a hlasové repliky všech šampionů, načtené z herních dat tohoto patche.",
     "runes": "Všechny runové cesty a jejich runy, načtené z herních dat tohoto patche.",
