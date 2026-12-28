@@ -292,6 +292,8 @@
     "insideDesc": "Keress szöveget egy patch összes JSON-fájljában egyszerre.",
     "sounds": "Hősök hangjai",
     "soundsDesc": "Hallgasd meg és töltsd le minden hős szövegeit és hangjait.",
+    "changes": "Mi változott",
+    "changesDesc": "Nézd meg, mit változtatott egy League-frissítés a hősökön, tárgyakon és fájlokon.",
     "model": "3D-nézegető",
     "modelDesc": "Forgasd körbe a hősöket és kinézeteiket, és nézd, hogyan mozognak.",
     "map": "3D térképek",
@@ -338,6 +340,7 @@
     "docs": "Hogyan épül fel a RAW, és hogyan linkelhetsz rá.",
     "inside": "Keress szöveget egy patch összes JSON-, szöveg- és szkriptfájljában egyszerre.",
     "sounds": "Minden hős szövegei és effektjei, a bemondók és a zene, meghallgatásra és letöltésre.",
+    "changes": "Mit változtatott az egyes League-frissítés: hősök, tárgyak, új kinézetek és fájlok.",
     "model": "Forgasd körbe a hősöket és kinézeteiket, és nézd, hogyan mozognak.",
     "map": "Repülj át az Idézők szurdoka, az összes TFT-aréna és a többi térkép fölött.",
     "extensions": "Apró kiegészítések ehhez az oldalhoz. Egy kattintással hozzáadhatók.",
@@ -575,6 +578,7 @@
       "docs": "Hogyan épülnek fel a nyers játékfájlok: mappák, frissítések, hash-elt nevek, és hogyan linkelhetsz rájuk.",
       "inside": "Keress szöveget egy League of Legends-patch összes JSON-, szöveg- és szkriptfájljában egyszerre.",
       "sounds": "Hallgasd meg és töltsd le a League of Legends összes hősének szövegeit és hangeffektjeit.",
+      "changes": "Nézd meg, mit változtattak a League of Legends frissítései: hősök és tárgyak értékei, új kinézetek és játékfájlok az előző frissítéshez képest.",
       "model": "Forgasd körbe 3D-ben a League of Legends hőseit és kinézeteiket, nézd meg az animációikat, és töltsd le a modelleket.",
       "map": "Repülj át 3D-ben a League of Legends térképei fölött: az Idézők szurdoka minden sárkánnyal, az Ordító szakadék és a Teamfight Tactics összes arénája.",
       "extensions": "Apró bővítmények a fájlböngészőhöz. Egy kattintással hozzáadhatók.",
@@ -586,6 +590,7 @@
     },
     "s": {
       "sounds": "{name} ({g}): minden szöveg és hangeffekt, meghallgatható és letölthető.",
+      "changes": "{name} – {g}: minden szám és szöveg, amelyet egy frissítés módosított, előtte és utána.",
       "model": "{name} ({g}): minden kinézet 3D-ben, körbeforgatható, animációkkal és letölthető modellel."
     }
   }

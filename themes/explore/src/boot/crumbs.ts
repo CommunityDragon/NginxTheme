@@ -57,7 +57,7 @@ export function crumbs() {
 /** the extensions' buttons for this folder ("View in 3D"), before the page's own; once */
 function addFolderActions() {
   const copyButton = $("copyBtn");
-  if (pageType !== "dir" || view || copyButton.previousElementSibling) {
+  if (pageType === "home" || view || copyButton.previousElementSibling) {
     return;
   }
   const folder = `${segments.join("/")}/`;

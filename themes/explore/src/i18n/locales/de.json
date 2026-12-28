@@ -292,6 +292,8 @@
     "insideDesc": "Finde Text in allen JSON-Dateien eines Patches auf einmal.",
     "sounds": "Sprachausgabe",
     "soundsDesc": "Sprüche und Sounds aller Champions anhören und herunterladen.",
+    "changes": "Was sich geändert hat",
+    "changesDesc": "Sieh, was ein League-Patch an Champions, Gegenständen und Dateien geändert hat.",
     "model": "3D-Ansicht",
     "modelDesc": "Drehe Champions und ihre Skins und sieh ihnen beim Bewegen zu.",
     "map": "3D-Karten",
@@ -338,6 +340,7 @@
     "docs": "Wie RAW aufgebaut ist und wie du darauf verlinkst.",
     "inside": "Finde Text in allen JSON-, Text- und Skriptdateien eines Patches auf einmal.",
     "sounds": "Sprüche und Effekte aller Champions, Ansager und Musik zum Anhören und Herunterladen.",
+    "changes": "Was jeder League-Patch geändert hat: Champions, Gegenstände, neue Skins und Dateien.",
     "model": "Drehe Champions und ihre Skins und sieh ihnen beim Bewegen zu.",
     "map": "Flieg über die Kluft der Beschwörer, alle TFT-Arenen und die anderen Karten.",
     "extensions": "Kleine Zusätze für diese Seite. Ein Klick fügt sie hinzu.",
@@ -575,6 +578,7 @@
       "docs": "Wie die Rohdateien des Spiels organisiert sind: Ordner, Patches, gehashte Namen und wie man sie verlinkt.",
       "inside": "Finde Text in allen JSON-, Text- und Skriptdateien eines League-of-Legends-Patches auf einmal.",
       "sounds": "Höre dir die Sprüche und Soundeffekte aller Champions aus League of Legends an und lade sie herunter.",
+      "changes": "Sieh, was jeder Patch von League of Legends geändert hat: Werte von Champions und Gegenständen, neue Skins und Spieldateien im Vergleich zum Patch davor.",
       "model": "Drehe Champions aus League of Legends und ihre Skins in 3D, sieh dir ihre Animationen an und lade die Modelle herunter.",
       "map": "Flieg in 3D über die Karten von League of Legends: die Kluft der Beschwörer mit jedem Drachen, die Heulende Schlucht und alle Arenen von Teamfight Tactics.",
       "extensions": "Kleine Erweiterungen für den Datei-Explorer. Ein Klick fügt sie hinzu.",
@@ -586,6 +590,7 @@
     },
     "s": {
       "sounds": "{name} in {g}: alle Sprüche und Soundeffekte zum Anhören und Herunterladen.",
+      "changes": "{name} in {g}: jeder Wert und jeder Text, den ein Patch geändert hat, vorher und nachher.",
       "model": "{name} in {g}: alle Skins in 3D zum Drehen, mit ihren Animationen und dem Modell zum Herunterladen."
     }
   }

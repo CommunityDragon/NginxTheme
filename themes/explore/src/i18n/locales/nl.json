@@ -292,6 +292,8 @@
     "insideDesc": "Vind tekst in alle JSON-bestanden van een patch tegelijk.",
     "sounds": "Voicelines",
     "soundsDesc": "Speel en download de voicelines en geluiden van elke champion.",
+    "changes": "Wat er veranderde",
+    "changesDesc": "Bekijk wat een League-patch deed met champions, items en bestanden.",
     "model": "3D-viewer",
     "modelDesc": "Draai champions en hun skins rond en zie ze bewegen.",
     "map": "3D-kaarten",
@@ -338,6 +340,7 @@
     "docs": "Hoe RAW is ingedeeld en hoe je ernaar linkt.",
     "inside": "Vind tekst in alle JSON-, tekst- en scriptbestanden van een patch tegelijk.",
     "sounds": "De voicelines en effecten van elke champion, de omroepers en de muziek, om af te spelen en te downloaden.",
+    "changes": "Wat elke League-patch veranderde: champions, items, nieuwe skins en bestanden.",
     "model": "Draai champions en hun skins rond en zie ze bewegen.",
     "map": "Vlieg over Summoner's Rift, alle TFT-arena's en de andere kaarten.",
     "extensions": "Kleine extra’s voor deze site. Met één klik voeg je er een toe.",
@@ -575,6 +578,7 @@
       "docs": "Hoe de ruwe gamebestanden zijn ingedeeld: mappen, patches, gehashte namen en hoe je ernaar linkt.",
       "inside": "Vind tekst in alle JSON-, tekst- en scriptbestanden van een League of Legends-patch tegelijk.",
       "sounds": "Luister naar de voicelines en geluidseffecten van elke champion uit League of Legends, en download ze.",
+      "changes": "Bekijk wat elke patch van League of Legends veranderde: waarden van champions en items, nieuwe skins en spelbestanden, vergeleken met de patch ervoor.",
       "model": "Draai champions uit League of Legends en hun skins rond in 3D, bekijk hun animaties en download de modellen.",
       "map": "Vlieg in 3D over de kaarten van League of Legends: Summoner's Rift met elke draak, de Howling Abyss en alle arena's van Teamfight Tactics.",
       "extensions": "Kleine extensies voor de bestandsverkenner. Met één klik voeg je er een toe.",
@@ -586,6 +590,7 @@
     },
     "s": {
       "sounds": "{name} in {g}: alle voicelines en geluidseffecten, om af te spelen en te downloaden.",
+      "changes": "{name} in {g}: elk getal en elke tekst die een patch veranderde, ervoor en erna.",
       "model": "{name} in {g}: alle skins in 3D om rond te draaien, met hun animaties en het model om te downloaden."
     }
   }

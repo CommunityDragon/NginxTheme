@@ -1,0 +1,56 @@
+// What is different between two versions of a sentence, word by word.
+
+/** a piece of the sentence: in both, only in the old one or only in the new one */
+export interface Piece {
+  kind: "same" | "old" | "new";
+  text: string;
+}
+
+/** words with the space behind them; Chinese has no spaces, so each character counts */
+const PIECES =
+  /@[^@\s]+@|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|\n|[^\s@\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+|[^\S\n]+|@/gu;
+
+/** the pieces of both sentences in reading order, neighbours of a kind joined */
+export function wordDiff(before: string, after: string): Piece[] {
+  const old = before.match(PIECES) ?? [];
+  const now = after.match(PIECES) ?? [];
+  const common = commonLengths(old, now);
+  const pieces: Piece[] = [];
+  const add = (kind: Piece["kind"], text: string) => {
+    const last = pieces.at(-1);
+    if (last?.kind === kind) {
+      last.text += text;
+    } else {
+      pieces.push({ kind, text });
+    }
+  };
+
+  let i = 0;
+  let j = 0;
+  while (i < old.length || j < now.length) {
+    if (i < old.length && j < now.length && old[i] === now[j]) {
+      add("same", now[j]);
+      i += 1;
+      j += 1;
+    } else if (j >= now.length || (i < old.length && common[i + 1][j] >= common[i][j + 1])) {
+      add("old", old[i]);
+      i += 1;
+    } else {
+      add("new", now[j]);
+      j += 1;
+    }
+  }
+  return pieces;
+}
+
+/** common[i][j]: how many pieces old[i..] and now[j..] share, in order */
+function commonLengths(old: string[], now: string[]) {
+  const common = Array.from({ length: old.length + 1 }, () => new Uint16Array(now.length + 1));
+  for (let i = old.length - 1; i >= 0; i -= 1) {
+    for (let j = now.length - 1; j >= 0; j -= 1) {
+      common[i][j] =
+        old[i] === now[j] ? common[i + 1][j + 1] + 1 : Math.max(common[i + 1][j], common[i][j + 1]);
+    }
+  }
+  return common;
+}

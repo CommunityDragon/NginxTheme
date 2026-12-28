@@ -40,7 +40,7 @@ const ON_EXPLORE_ONLY = new RegExp(
   `^/((json/)?(${gameList(src, await readManifests(src))
     .filter((game) => !game.main)
     .map((game) => game.id)
-    .join("|")})(/|$)|(inside|sounds|zip|thumb)/)`,
+    .join("|")})(/|$)|(inside|sounds|changes|zip|thumb)/)`,
 );
 const PORT = Number(process.env.PORT || 5173);
 const CONTENT_TYPES: Record<string, string> = {

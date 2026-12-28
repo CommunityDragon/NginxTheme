@@ -292,6 +292,8 @@
     "insideDesc": "Bir yamanın bütün JSON dosyalarında aynı anda metin ara.",
     "sounds": "Replikler",
     "soundsDesc": "Her şampiyonun repliklerini ve seslerini dinle ve indir.",
+    "changes": "Neler değişti",
+    "changesDesc": "Bir League yamasının şampiyonlarda, eşyalarda ve dosyalarda neyi değiştirdiğini gör.",
     "model": "3D görüntüleyici",
     "modelDesc": "Şampiyonları ve kostümlerini döndür, hareketlerini izle.",
     "map": "3D haritalar",
@@ -338,6 +340,7 @@
     "docs": "RAW klasörlerinin düzeni ve bunlara nasıl bağlantı verileceği.",
     "inside": "Bir yamanın bütün JSON, metin ve betik dosyalarında aynı anda metin ara.",
     "sounds": "Her şampiyonun replikleri ve efektleri, sunucular ve müzik, dinlemek ve indirmek için.",
+    "changes": "Her League yamasının değiştirdikleri: şampiyonlar, eşyalar, yeni kostümler ve dosyalar.",
     "model": "Şampiyonları ve kostümlerini döndür, hareketlerini izle.",
     "map": "Sihirdar Vadisi'nin, tüm TFT arenalarının ve diğer haritaların üzerinde uç.",
     "extensions": "Bu site için küçük eklentiler. Tek tıkla ekleyebilirsin.",
@@ -575,6 +578,7 @@
       "docs": "Ham oyun dosyalarının düzeni: klasörler, yamalar, hash'li adlar ve bunlara nasıl bağlantı verileceği.",
       "inside": "Bir League of Legends yamasının bütün JSON, metin ve betik dosyalarında aynı anda metin ara.",
       "sounds": "League of Legends’taki her şampiyonun repliklerini ve ses efektlerini dinle ve indir.",
+      "changes": "Her League of Legends yamasının neyi değiştirdiğini gör: şampiyon ve eşya değerleri, yeni kostümler ve oyun dosyaları, önceki yamayla karşılaştırmalı.",
       "model": "League of Legends şampiyonlarını ve kostümlerini 3D olarak döndür, animasyonlarını izle ve modelleri indir.",
       "map": "League of Legends haritalarının üzerinde 3D uç: her ejderhayla değişen Sihirdar Vadisi, Sonsuz Uçurum ve tüm Teamfight Tactics arenaları.",
       "extensions": "Dosya gezgini için küçük uzantılar. Tek tıkla ekleyebilirsin.",
@@ -586,6 +590,7 @@
     },
     "s": {
       "sounds": "{name} ({g}): tüm replikler ve ses efektleri, dinlemek ve indirmek için.",
+      "changes": "{g} içinde {name}: bir yamanın değiştirdiği her sayı ve metin, öncesi ve sonrası.",
       "model": "{name} ({g}): tüm kostümler 3D olarak, animasyonları ve indirilebilir modeliyle."
     }
   }

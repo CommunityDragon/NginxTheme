@@ -300,6 +300,8 @@
     "insideDesc": "Encuentra texto en todos los archivos JSON de un parche a la vez.",
     "sounds": "Voces",
     "soundsDesc": "Escucha y descarga las frases y los sonidos de cada campeón.",
+    "changes": "Qué ha cambiado",
+    "changesDesc": "Mira qué hizo un parche de League a campeones, objetos y archivos.",
     "model": "Visor 3D",
     "modelDesc": "Gira a los campeones y sus aspectos y míralos moverse.",
     "map": "Mapas 3D",
@@ -347,6 +349,7 @@
     "docs": "Cómo se organiza RAW y cómo enlazar a sus archivos.",
     "inside": "Encuentra texto en todos los archivos JSON, de texto y de script de un parche a la vez.",
     "sounds": "Las frases y los efectos de cada campeón, los presentadores y la música, para escuchar y descargar.",
+    "changes": "Lo que cambió cada parche de League: campeones, objetos, aspectos nuevos y archivos.",
     "model": "Gira a los campeones y sus aspectos y míralos moverse.",
     "map": "Sobrevuela la Grieta del Invocador, todas las arenas de TFT y los demás mapas.",
     "extensions": "Pequeños añadidos para este sitio. Se añaden con un clic.",
@@ -592,6 +595,7 @@
       "docs": "Cómo se organizan los archivos del juego sin procesar: carpetas, parches, nombres con hash y cómo enlazarlos.",
       "inside": "Encuentra texto en todos los archivos JSON, de texto y de script de un parche de League of Legends a la vez.",
       "sounds": "Escucha y descarga las frases y los efectos de sonido de cada campeón de League of Legends.",
+      "changes": "Mira qué cambió cada parche de League of Legends: valores de campeones y objetos, aspectos nuevos y archivos del juego, comparados con el parche anterior.",
       "model": "Gira en 3D a los campeones de League of Legends y sus aspectos, mira sus animaciones y descarga los modelos.",
       "map": "Sobrevuela en 3D los mapas de League of Legends: la Grieta del Invocador con cada dragón, el Abismo de los Lamentos y todas las arenas de Teamfight Tactics.",
       "extensions": "Pequeñas extensiones para el explorador de archivos. Se añaden con un clic.",
@@ -603,6 +607,7 @@
     },
     "s": {
       "sounds": "{name} en {g}: todas las frases y todos los efectos de sonido, para escuchar y descargar.",
+      "changes": "{name} en {g}: cada valor y cada texto que cambió un parche, antes y después.",
       "model": "{name} en {g}: todos los aspectos en 3D para girarlos, con sus animaciones y el modelo para descargar."
     }
   }

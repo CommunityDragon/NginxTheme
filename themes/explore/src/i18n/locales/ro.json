@@ -300,6 +300,8 @@
     "insideDesc": "Găsește un text în toate fișierele JSON ale unui patch deodată.",
     "sounds": "Replici",
     "soundsDesc": "Ascultă și descarcă replicile și sunetele fiecărui campion.",
+    "changes": "Ce s-a schimbat",
+    "changesDesc": "Vezi ce a făcut un patch League campionilor, obiectelor și fișierelor.",
     "model": "Vizualizator 3D",
     "modelDesc": "Rotește campionii și skinurile lor și privește-i cum se mișcă.",
     "map": "Hărți 3D",
@@ -347,6 +349,7 @@
     "docs": "Cum e organizat RAW și cum să faci linkuri către el.",
     "inside": "Găsește un text în toate fișierele JSON, text și script ale unui patch deodată.",
     "sounds": "Replicile și efectele fiecărui campion, crainicii și muzica, de ascultat și descărcat.",
+    "changes": "Ce a schimbat fiecare patch League: campioni, obiecte, skinuri noi și fișiere.",
     "model": "Rotește campionii și skinurile lor și privește-i cum se mișcă.",
     "map": "Zboară peste Riftul Invocatorului, toate arenele TFT și celelalte hărți.",
     "extensions": "Mici adaosuri pentru acest site. Le adaugi cu un clic.",
@@ -592,6 +595,7 @@
       "docs": "Cum sunt organizate fișierele brute ale jocului: foldere, patch-uri, nume hash-uite și cum faci linkuri către ele.",
       "inside": "Găsește un text în toate fișierele JSON, text și script ale unui patch League of Legends deodată.",
       "sounds": "Ascultă și descarcă replicile și efectele sonore ale fiecărui campion din League of Legends.",
+      "changes": "Vezi ce a schimbat fiecare patch League of Legends: valorile campionilor și obiectelor, skinuri noi și fișiere de joc, față de patch-ul anterior.",
       "model": "Rotește în 3D campionii din League of Legends și skinurile lor, urmărește animațiile și descarcă modelele.",
       "map": "Zboară în 3D peste hărțile din League of Legends: Riftul Invocatorului cu fiecare dragon, Abisul Urletelor și toate arenele din Teamfight Tactics.",
       "extensions": "Mici extensii pentru exploratorul de fișiere. Le adaugi cu un clic.",
@@ -603,6 +607,7 @@
     },
     "s": {
       "sounds": "{name} în {g}: toate replicile și efectele sonore, de ascultat și descărcat.",
+      "changes": "{name} în {g}: fiecare număr și text schimbat de un patch, înainte și după.",
       "model": "{name} în {g}: toate skinurile în 3D, de rotit, cu animațiile lor și modelul de descărcat."
     }
   }

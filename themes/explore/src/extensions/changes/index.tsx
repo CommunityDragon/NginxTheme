@@ -1,0 +1,24 @@
+// What a patch changed (?view=changes, see state/address.ts). A program on the server compares each
+// patch with the one before it and writes the result down (state/files.ts, served under /changes/).
+//
+// The setup makes the state (state/changes.ts, signals) and renders its two parts: the patches and the
+// champions in #side (view.side), and what changed in #center (view.center).
+import { defineExtension } from "../../api";
+import { focusOnSlash } from "../../lib/focus-on-slash";
+import "../../styles/game-views.css";
+import "../../styles/tool-views.css";
+import "./changes.css";
+import { ChangesSide } from "./components/ChangesSide";
+import { ChangesView } from "./components/ChangesView";
+import type manifest from "./manifest";
+import { createChanges } from "./state/changes";
+
+export default defineExtension<typeof manifest>((ext) => {
+  const { page, route, signal, t } = ext;
+  const changes = createChanges(route.patch || route.home, t, signal);
+  page.render("view.side", <ChangesSide t={t} changes={changes} />);
+  const center = page.render("view.center", <ChangesView t={t} changes={changes} />, {
+    class: "changes",
+  });
+  focusOnSlash(center, signal);
+});

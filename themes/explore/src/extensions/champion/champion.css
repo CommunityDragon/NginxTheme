@@ -273,6 +273,9 @@
   color: var(--muted);
   white-space: pre-line;
 }
+.ability-panel__changes {
+  margin-top: 12px;
+}
 /* fixed columns: a long one-word label (hu Tömegirányítás, pl Wytrzymałość) used to widen its track past the card and
    scroll a phone sideways; now it hyphenates or breaks inside its own column. Narrow phones get three columns */
 .playstyle-panel__meters {
