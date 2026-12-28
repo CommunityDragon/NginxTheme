@@ -358,6 +358,9 @@
     "cdn": "Also on the CDN",
     "details": "Details",
     "download": "Download",
+    "folderZip": "Download folder",
+    "folderTooLarge": "Too many files for one download. Open a folder inside this one.",
+    "folderFailed": "The download did not start. Try again in a moment.",
     "bin": "Open in BIN viewer",
     "model": "View in 3D",
     "objectsN": {

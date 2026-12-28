@@ -657,3 +657,10 @@ they show.
   so `/srv/theme/client/v5` grows with each deploy's changed files.
 - **JS off is light only.** A `prefers-color-scheme` copy of the dark tokens would cost about
   0.3 KB brotli.
+
+### A folder as one zip (`details`)
+
+"Download folder" in the details panel fetches `/zip/<folder>.zip`, which a service of ours makes
+while it is sent. The button first asks for `/zip/<folder>.json` (how many files and bytes), so a
+folder over the service's limits (10,000 files, 2 GB) gets a sentence instead of a failed download.
+See `src/extensions/details/state/folder-zip.ts` and `src/lib/zip-url.ts`.

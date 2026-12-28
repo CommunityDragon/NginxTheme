@@ -349,6 +349,9 @@
     "cdn": "Juga ada di CDN",
     "details": "Detail",
     "download": "Unduh",
+    "folderZip": "Unduh folder",
+    "folderTooLarge": "Terlalu banyak file untuk satu unduhan. Buka salah satu folder di dalamnya.",
+    "folderFailed": "Unduhan tidak dimulai. Coba lagi sebentar lagi.",
     "bin": "Buka di BIN Viewer",
     "model": "Lihat dalam 3D",
     "objectsN": {

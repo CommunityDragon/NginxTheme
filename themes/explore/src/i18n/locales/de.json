@@ -358,6 +358,9 @@
     "cdn": "Auch im CDN",
     "details": "Details",
     "download": "Herunterladen",
+    "folderZip": "Ordner herunterladen",
+    "folderTooLarge": "Zu viele Dateien für einen Download. Öffne einen Ordner darin.",
+    "folderFailed": "Der Download hat nicht begonnen. Versuch es gleich noch einmal.",
     "bin": "Im BIN-Viewer öffnen",
     "model": "In 3D ansehen",
     "objectsN": {

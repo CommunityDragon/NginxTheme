@@ -349,6 +349,9 @@
     "cdn": "CDN에서도 제공",
     "details": "세부 정보",
     "download": "다운로드",
+    "folderZip": "폴더 다운로드",
+    "folderTooLarge": "한 번에 내려받기에는 파일이 너무 많습니다. 안에 있는 폴더를 여세요.",
+    "folderFailed": "다운로드가 시작되지 않았습니다. 잠시 후 다시 시도하세요.",
     "bin": "BIN 뷰어에서 열기",
     "model": "3D로 보기",
     "objectsN": {

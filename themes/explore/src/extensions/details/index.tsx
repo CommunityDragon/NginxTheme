@@ -69,7 +69,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
   const { bar, main } = renderFrame(panel, render);
 
   const view = panelView({
-    content: { CD, route, rows, base, absoluteUrl, actions, version },
+    content: { CD, route, rows, base, absoluteUrl, toast, signal, actions, version },
     bar,
     main,
     render,

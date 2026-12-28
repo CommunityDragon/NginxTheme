@@ -367,6 +367,9 @@
     "cdn": "Anche sulla CDN",
     "details": "Dettagli",
     "download": "Scarica",
+    "folderZip": "Scarica cartella",
+    "folderTooLarge": "Troppi file per un solo download. Apri una cartella al suo interno.",
+    "folderFailed": "Il download non è partito. Riprova tra un momento.",
     "bin": "Apri nel BIN viewer",
     "model": "Vedi in 3D",
     "objectsN": {

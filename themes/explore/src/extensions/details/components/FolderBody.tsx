@@ -14,6 +14,8 @@ export interface FolderBodyProps {
   url: string;
   /** another extension's action for the files in it */
   action?: FileActionLink;
+  /** the button that downloads it (FolderDownload), where the server can */
+  download?: ComponentChildren;
   /** its link block (LinkBlock) */
   link: ComponentChildren;
 }
@@ -24,6 +26,7 @@ export const FolderBody: FunctionComponent<FolderBodyProps> = ({
   summary,
   url,
   action,
+  download,
   link,
 }) => (
   <>
@@ -36,6 +39,7 @@ export const FolderBody: FunctionComponent<FolderBodyProps> = ({
           {action.label}
         </a>
       )}
+      {download}
       <button type="button" class="btn" data-cp={url}>
         <PanelIcon name="copy" />
         {t("list.copy")}

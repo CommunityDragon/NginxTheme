@@ -358,6 +358,9 @@
     "cdn": "CDN'de de var",
     "details": "Ayrıntılar",
     "download": "İndir",
+    "folderZip": "Klasörü indir",
+    "folderTooLarge": "Tek indirme için çok fazla dosya var. İçindeki bir klasörü aç.",
+    "folderFailed": "İndirme başlamadı. Biraz sonra yeniden dene.",
     "bin": "BIN görüntüleyicide aç",
     "model": "3D görüntüle",
     "objectsN": {

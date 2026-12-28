@@ -367,6 +367,9 @@
     "cdn": "Disponibil și pe CDN",
     "details": "Detalii",
     "download": "Descarcă",
+    "folderZip": "Descarcă dosarul",
+    "folderTooLarge": "Prea multe fișiere pentru o singură descărcare. Deschide un dosar din interior.",
+    "folderFailed": "Descărcarea nu a pornit. Încearcă din nou peste puțin timp.",
     "bin": "Deschide în BIN Viewer",
     "model": "Vezi în 3D",
     "objectsN": {

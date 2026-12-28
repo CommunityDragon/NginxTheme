@@ -31,12 +31,13 @@ const GAMES_UPSTREAM = (
   process.env.GAMES_UPSTREAM || "https://explore.communitydragon.org"
 ).replace(/\/$/, "");
 const src = join(root, "src");
-// ... and so do the search inside files (/inside/) and the voice lines (/sounds/)
+// ... and so do the search inside files (/inside/), the voice lines (/sounds/) and the folders as
+// zip files (/zip/)
 const ON_EXPLORE_ONLY = new RegExp(
   `^/((json/)?(${gameList(src, await readManifests(src))
     .filter((game) => !game.main)
     .map((game) => game.id)
-    .join("|")})(/|$)|(inside|sounds)/)`,
+    .join("|")})(/|$)|(inside|sounds|zip)/)`,
 );
 const PORT = Number(process.env.PORT || 5173);
 const CONTENT_TYPES: Record<string, string> = {

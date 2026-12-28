@@ -367,6 +367,9 @@
     "cdn": "Également sur le CDN",
     "details": "Détails",
     "download": "Télécharger",
+    "folderZip": "Télécharger le dossier",
+    "folderTooLarge": "Trop de fichiers pour un seul téléchargement. Ouvrez un dossier à l’intérieur.",
+    "folderFailed": "Le téléchargement n’a pas démarré. Réessayez dans un instant.",
     "bin": "Visionneuse BIN",
     "model": "Voir en 3D",
     "objectsN": {

@@ -349,6 +349,9 @@
     "cdn": "Cũng có trên CDN",
     "details": "Chi tiết",
     "download": "Tải xuống",
+    "folderZip": "Tải thư mục",
+    "folderTooLarge": "Quá nhiều tệp cho một lần tải. Hãy mở một thư mục bên trong.",
+    "folderFailed": "Chưa tải được. Hãy thử lại sau giây lát.",
     "bin": "Mở trong trình xem BIN",
     "model": "Xem 3D",
     "objectsN": {

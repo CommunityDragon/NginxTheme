@@ -349,6 +349,9 @@
     "cdn": "CDN 上也有",
     "details": "详细信息",
     "download": "下载",
+    "folderZip": "下载文件夹",
+    "folderTooLarge": "文件太多，无法一次下载。请打开里面的某个文件夹。",
+    "folderFailed": "下载没有开始，请稍后再试。",
     "bin": "在 BIN 查看器中打开",
     "model": "3D 查看",
     "objectsN": {

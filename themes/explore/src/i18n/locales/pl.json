@@ -376,6 +376,9 @@
     "cdn": "Również w CDN",
     "details": "Szczegóły",
     "download": "Pobierz",
+    "folderZip": "Pobierz folder",
+    "folderTooLarge": "Za dużo plików na jedno pobranie. Otwórz folder w środku.",
+    "folderFailed": "Pobieranie się nie rozpoczęło. Spróbuj za chwilę.",
     "bin": "Otwórz w przeglądarce BIN",
     "model": "Zobacz w 3D",
     "objectsN": {

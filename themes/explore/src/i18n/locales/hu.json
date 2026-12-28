@@ -358,6 +358,9 @@
     "cdn": "A CDN-en is elérhető",
     "details": "Részletek",
     "download": "Letöltés",
+    "folderZip": "Mappa letöltése",
+    "folderTooLarge": "Túl sok fájl egy letöltéshez. Nyiss meg egy benne lévő mappát.",
+    "folderFailed": "A letöltés nem indult el. Próbáld újra kicsit később.",
     "bin": "BIN megnyitása",
     "model": "Megnézés 3D-ben",
     "objectsN": {

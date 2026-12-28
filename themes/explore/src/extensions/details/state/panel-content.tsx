@@ -1,13 +1,15 @@
 // What the panel shows, as [bar, body]: "This folder", or one file with its preview, links and
 // facts
 
-import type { Route } from "../../../api";
+import type { PageExt, Route } from "../../../api";
 import { t } from "../../../api";
 import { pageUrl } from "../../../lib/page-url";
 import { kindOf, type Row } from "../../../lib/rows";
+import { zipUrl } from "../../../lib/zip-url";
 import { FileBody } from "../components/FileBody";
 import { FilePreview } from "../components/FilePreview";
 import { FolderBody } from "../components/FolderBody";
+import { FolderDownload } from "../components/FolderDownload";
 import { LinkBlock } from "../components/LinkBlock";
 import { PanelBar } from "../components/PanelBar";
 import { cdnFor } from "./cdn-link";
@@ -26,6 +28,9 @@ export interface ContentOptions {
   base: string;
   /** a row's href as a full URL */
   absoluteUrl: (href: string) => string;
+  toast: PageExt["toast"];
+  /** aborted when the extension turns off */
+  signal: AbortSignal;
   /** other extensions' buttons (state/file-actions.ts) */
   actions: FileActions;
   /** the version the route's patch is on now, "" when unknown */
@@ -43,6 +48,8 @@ export function panelContent({
   rows,
   base,
   absoluteUrl,
+  toast,
+  signal,
   actions,
   version,
   tab,
@@ -64,6 +71,10 @@ export function panelContent({
       summary={folderSummary(CD, rows)}
       url={location.origin + pageUrl(base)}
       action={actions.forFolder(rows.map((row) => row.name))}
+      download={
+        rows.length > 0 &&
+        zipUrl(base) && <FolderDownload folder={base} toast={toast} signal={signal} />
+      }
       link={linkBlock(location.origin + pageUrl(base))}
     />,
   ];

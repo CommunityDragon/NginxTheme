@@ -376,6 +376,9 @@
     "cdn": "Také na CDN",
     "details": "Podrobnosti",
     "download": "Stáhnout",
+    "folderZip": "Stáhnout složku",
+    "folderTooLarge": "Na jedno stažení je souborů moc. Otevři některou složku uvnitř.",
+    "folderFailed": "Stahování nezačalo. Zkus to za chvíli znovu.",
     "bin": "Otevřít v prohlížeči BIN",
     "model": "Zobrazit ve 3D",
     "objectsN": {

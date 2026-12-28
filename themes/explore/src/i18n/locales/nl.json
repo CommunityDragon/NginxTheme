@@ -358,6 +358,9 @@
     "cdn": "Ook op het CDN",
     "details": "Details",
     "download": "Downloaden",
+    "folderZip": "Map downloaden",
+    "folderTooLarge": "Te veel bestanden voor één download. Open een map hierbinnen.",
+    "folderFailed": "De download is niet gestart. Probeer het zo nog eens.",
     "bin": "Openen in BIN-viewer",
     "model": "In 3D bekijken",
     "objectsN": {
