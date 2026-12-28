@@ -54,7 +54,7 @@ type Cause = "click" | "kb" | "pop";
 export default defineExtension<typeof manifest>(async (ext) => {
   const { CD, route, toast, signal } = ext;
   const { render } = ext.page;
-  const action = fileActions(ext);
+  const actions = fileActions(ext);
   const base = CD.pathname;
   const absoluteUrl = (href: string) => location.origin + base + href;
   const rows = await readyRows(ext);
@@ -69,7 +69,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
   const { bar, main } = renderFrame(panel, render);
 
   const view = panelView({
-    content: { CD, route, rows, base, absoluteUrl, action, version },
+    content: { CD, route, rows, base, absoluteUrl, actions, version },
     bar,
     main,
     render,

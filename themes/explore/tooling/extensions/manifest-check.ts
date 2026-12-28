@@ -178,6 +178,9 @@ function checkData(bad: Bad, contributes: NonNullable<Manifest["contributes"]>) 
   }
   for (const action of contributes.fileActions || []) {
     new RegExp(action.match);
+    if (action.folder !== undefined && action.folder !== true) {
+      bad(`fileActions ${action.label}.folder: true, or left out`);
+    }
   }
   for (const field of ["reserve", "provides"] as const) {
     const names = contributes[field];

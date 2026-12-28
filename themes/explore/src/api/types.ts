@@ -164,6 +164,8 @@ export interface FileAction {
   icon: string;
   /** link: {name} is the file name, {1}, {2}… the match's groups; each URL-encoded */
   href: string;
+  /** also in the panel of a folder that holds such a file, for the first one */
+  folder?: true;
 }
 
 /**

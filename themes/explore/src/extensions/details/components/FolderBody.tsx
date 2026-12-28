@@ -1,6 +1,7 @@
 // The panel's body while no file is selected: "This folder".
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { t } from "../../../api";
+import type { FileActionLink } from "../state/file-actions";
 import { PanelIcon } from "./PanelIcon";
 
 /** FolderBody's props */
@@ -11,16 +12,30 @@ export interface FolderBodyProps {
   summary: string;
   /** its URL */
   url: string;
+  /** another extension's action for the files in it */
+  action?: FileActionLink;
   /** its link block (LinkBlock) */
   link: ComponentChildren;
 }
 
 /** "This folder": shown while no file is selected */
-export const FolderBody: FunctionComponent<FolderBodyProps> = ({ name, summary, url, link }) => (
+export const FolderBody: FunctionComponent<FolderBodyProps> = ({
+  name,
+  summary,
+  url,
+  action,
+  link,
+}) => (
   <>
     <h3>{`${name}/`}</h3>
     <div class="sub num">{summary}</div>
     <div class="details-actions">
+      {action && (
+        <a class="btn primary" href={action.href}>
+          <PanelIcon name={action.icon} />
+          {action.label}
+        </a>
+      )}
       <button type="button" class="btn" data-cp={url}>
         <PanelIcon name="copy" />
         {t("list.copy")}

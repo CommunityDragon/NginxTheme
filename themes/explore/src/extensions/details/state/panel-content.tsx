@@ -11,7 +11,7 @@ import { FolderBody } from "../components/FolderBody";
 import { LinkBlock } from "../components/LinkBlock";
 import { PanelBar } from "../components/PanelBar";
 import { cdnFor } from "./cdn-link";
-import type { FileActionLink } from "./file-actions";
+import type { FileActions } from "./file-actions";
 import type { Preview } from "./preview";
 import { readPins } from "./storage";
 import { fileSummary, folderSummary } from "./summary";
@@ -26,8 +26,8 @@ export interface ContentOptions {
   base: string;
   /** a row's href as a full URL */
   absoluteUrl: (href: string) => string;
-  /** the first other extension's button for a file (state/file-actions.ts) */
-  action: (name: string) => FileActionLink | undefined;
+  /** other extensions' buttons (state/file-actions.ts) */
+  actions: FileActions;
   /** the version the route's patch is on now, "" when unknown */
   version: string;
   /** the link's tab: "latest", or "patch" while it is pinned to that version */
@@ -43,7 +43,7 @@ export function panelContent({
   rows,
   base,
   absoluteUrl,
-  action,
+  actions,
   version,
   tab,
   loaded,
@@ -63,6 +63,7 @@ export function panelContent({
       name={CD.segments[CD.segments.length - 1] || "/"}
       summary={folderSummary(CD, rows)}
       url={location.origin + pageUrl(base)}
+      action={actions.forFolder(rows.map((row) => row.name))}
       link={linkBlock(location.origin + pageUrl(base))}
     />,
   ];
@@ -83,7 +84,7 @@ export function panelContent({
         summary={fileSummary(CD, row, kind)}
         size={CD.formatSize(row.size)}
         modified={CD.formatDate(row.date, 1)}
-        action={action(row.name)}
+        action={actions.forFile(row.name)}
         cdn={cdnFor(route.patch, route.prefix + row.name)}
         preview={
           <FilePreview
