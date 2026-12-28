@@ -74,14 +74,7 @@ export default {
         [`${GF}ui_shared/content/textures/raritygems/`, "land.c.rarity"],
       ],
     ],
-    [
-      "land.gLolTft",
-      [
-        [`${V1}tftchampions.json`],
-        [`${V1}tfttraits.json`],
-        [`${V1}tftitems.json`],
-      ],
-    ],
+    ["land.gLolTft", [[`${V1}tftchampions.json`], [`${V1}tfttraits.json`], [`${V1}tftitems.json`]]],
     [
       "land.gFiles",
       [
