@@ -71,7 +71,7 @@ build writes the Chinese pages to `dist/cn/` from the same sources (`shared/tool
 nginx strips `/cn` and serves the folder below it with the pages of `/.theme/cn/`:
 
 ```nginx
-map $request_uri $edition { default ""; "~^/cn(/|$)" "/cn"; }
+map $request_uri $edition { default ""; "~^/cn(?:/|$)" "/cn"; }
 
 location = /cn { return 301 /cn/; }
 location ^~ /cn/ { rewrite ^/cn(/.*)$ $1 last; }
