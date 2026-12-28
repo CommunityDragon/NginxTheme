@@ -1,6 +1,6 @@
 /* grid view: the same table as tiles */
 #list.is-grid thead,
-#list.is-grid .parent-row {
+#list#list.is-grid .parent-row {
   display: none;
 }
 #list.is-grid tbody {
