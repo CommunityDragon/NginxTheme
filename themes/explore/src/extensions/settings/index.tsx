@@ -13,6 +13,7 @@ import "@preact/signals";
 import { defineExtension } from "../../api";
 import { SettingsSheet } from "./components/SettingsSheet";
 import type manifest from "./manifest";
+import "../../styles/toggle-switch.css";
 import "./sheet.css";
 import { sheetDrag } from "./state/drag";
 import { sheetSlide } from "./state/slide";

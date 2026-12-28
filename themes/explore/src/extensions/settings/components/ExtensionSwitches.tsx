@@ -2,8 +2,8 @@
 import type { FunctionComponent } from "preact";
 import type { ExtInfo, PageExt } from "../../../api";
 import { t } from "../../../api";
+import { ToggleSwitch } from "../../../components/ToggleSwitch";
 import { SettingsRow } from "./SettingsRow";
-import { ToggleSwitch } from "./ToggleSwitch";
 
 /** ExtensionSwitches's props */
 export interface ExtensionSwitchesProps {
