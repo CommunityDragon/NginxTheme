@@ -50,6 +50,9 @@ jobs:
           npm run typecheck -w explore || echo "::warning::explore typecheck"
           npm run lint -w explore || echo "::warning::explore lint"
 
+      - name: Test
+        run: npm run test -w explore
+
       - name: Build
         run: npm run build
 
