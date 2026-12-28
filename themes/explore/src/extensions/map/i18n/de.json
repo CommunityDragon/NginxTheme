@@ -1,6 +1,13 @@
 {
   "title": "3D-Karten",
   "files": "Dateien",
+  "download": ".glb herunterladen",
+  "saving": "{done} von {total}",
+  "partial": {
+    "one": "{n} Textur konnte nicht geladen werden und fehlt in der Datei.",
+    "other": "{n} Texturen konnten nicht geladen werden und fehlen in der Datei."
+  },
+  "saveFailed": "Die .glb-Datei konnte nicht erstellt werden.",
   "filter": "Karten filtern",
   "noMatch": "Kein Treffer.",
   "howlingAbyss": "Heulende Schlucht",

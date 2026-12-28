@@ -16,7 +16,7 @@ import { readStates, type SkinState } from "./states.ts";
 
 /** a texture as the file the .glb gets and the picture the viewer draws */
 export interface Texture {
-  png: Uint8Array;
+  png: Uint8Array<ArrayBuffer>;
   image: ImageBitmap | undefined;
 }
 

@@ -1,6 +1,14 @@
 {
   "title": "Cartes 3D",
   "files": "Fichiers",
+  "download": "Télécharger .glb",
+  "saving": "{done} sur {total}",
+  "partial": {
+    "one": "{n} texture n'a pas pu être chargée et manque dans le fichier.",
+    "many": "{n} de textures n'ont pas pu être chargées et manquent dans le fichier.",
+    "other": "{n} textures n'ont pas pu être chargées et manquent dans le fichier."
+  },
+  "saveFailed": "Le fichier .glb n'a pas pu être créé.",
   "filter": "Filtrer les cartes",
   "noMatch": "Aucun résultat.",
   "howlingAbyss": "Abîme hurlant",

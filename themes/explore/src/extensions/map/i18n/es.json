@@ -1,6 +1,14 @@
 {
   "title": "Mapas 3D",
   "files": "Archivos",
+  "download": "Descargar .glb",
+  "saving": "{done} de {total}",
+  "partial": {
+    "one": "{n} textura no se pudo cargar y no está en el archivo.",
+    "many": "{n} de texturas no se pudieron cargar y no están en el archivo.",
+    "other": "{n} texturas no se pudieron cargar y no están en el archivo."
+  },
+  "saveFailed": "No se pudo crear el archivo .glb.",
   "filter": "Filtrar mapas",
   "noMatch": "Sin resultados.",
   "howlingAbyss": "Abismo de los Lamentos",

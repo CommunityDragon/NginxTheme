@@ -16,11 +16,11 @@ const OLD_NAME_SIZE = 32;
 /** one joint's poses, a frame after another */
 export interface Track {
   /** three a frame */
-  translations: Float32Array;
+  translations: Float32Array<ArrayBuffer>;
   /** four a frame: a quaternion x, y, z, w */
-  rotations: Float32Array;
+  rotations: Float32Array<ArrayBuffer>;
   /** three a frame */
-  scales: Float32Array;
+  scales: Float32Array<ArrayBuffer>;
 }
 
 /** an animation, right-handed (bytes.ts) */

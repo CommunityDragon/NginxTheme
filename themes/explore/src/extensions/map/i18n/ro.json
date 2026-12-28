@@ -1,6 +1,14 @@
 {
   "title": "Hărți 3D",
   "files": "Fișiere",
+  "download": "Descarcă .glb",
+  "saving": "{done} din {total}",
+  "partial": {
+    "one": "{n} textură nu a putut fi încărcată și lipsește din fișier.",
+    "few": "{n} texturi nu au putut fi încărcate și lipsesc din fișier.",
+    "other": "{n} de texturi nu au putut fi încărcate și lipsesc din fișier."
+  },
+  "saveFailed": "Fișierul .glb nu a putut fi creat.",
   "filter": "Filtrează hărțile",
   "noMatch": "Niciun rezultat.",
   "howlingAbyss": "Abisul Urletelor",

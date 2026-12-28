@@ -1,6 +1,15 @@
 {
   "title": "Mapy 3D",
   "files": "Pliki",
+  "download": "Pobierz .glb",
+  "saving": "{done} z {total}",
+  "partial": {
+    "one": "Nie udało się wczytać {n} tekstury i nie ma jej w pliku.",
+    "few": "Nie udało się wczytać {n} tekstur i nie ma ich w pliku.",
+    "many": "Nie udało się wczytać {n} tekstur i nie ma ich w pliku.",
+    "other": "Nie udało się wczytać {n} tekstury i nie ma ich w pliku."
+  },
+  "saveFailed": "Nie udało się utworzyć pliku .glb.",
   "filter": "Filtruj mapy",
   "noMatch": "Brak wyników.",
   "howlingAbyss": "Howling Abyss",

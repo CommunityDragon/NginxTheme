@@ -78,7 +78,7 @@ test("vertices are read from the file's bytes", () => {
     [0, 1].map((part) => picture?.(2, part)),
     [3, 3],
   );
-  assert.equal(valueReader(geometry, mesh, "lightUv"), undefined);
+  assert.equal(valueReader(geometry, mesh, "color"), undefined);
 });
 
 test("a picture that ends at a tile's edges does not repeat, so no line shows between two tiles", () => {

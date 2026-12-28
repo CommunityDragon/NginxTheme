@@ -7,6 +7,7 @@ import { patchRoot } from "../../../api";
 import { loadSkins, type SkinList } from "../../../lib/champion-skins";
 import { HttpError } from "../../../lib/localized";
 import { type Downloads, startDownloads } from "../../../lib/scene/downloads.ts";
+import { offerGlb } from "../../../lib/scene/glb-file.ts";
 import { nameHash } from "../../../lib/scene/name-hash.ts";
 import { showSubject } from "../../../lib/view-subject";
 import { type Picks, picksHash, readPicks, subjectOf } from "./address.ts";
@@ -22,7 +23,7 @@ import { isMoving } from "./materials/shader.ts";
 import { loadModel, loadMotion, type Model } from "./model.ts";
 import { durationOf, type Motion, skinMatrices, worldsAt } from "./motion.ts";
 import { createRenderer, type Renderer } from "./renderer.ts";
-import { makeGlb, offerFile } from "./save.ts";
+import { makeGlb } from "./save.ts";
 import type { MeshPart } from "./skn.ts";
 import { isShownIn } from "./states.ts";
 
@@ -402,7 +403,7 @@ export function createViewer(ext: PageExt) {
 
     onProgress(0);
     try {
-      const { bytes, missing } = await makeGlb({
+      const { file, missing } = await makeGlb({
         name,
         model: shown,
         parts: partsNow(),
@@ -411,7 +412,7 @@ export function createViewer(ext: PageExt) {
         onProgress,
         signal: stopped,
       });
-      offerFile(bytes, `${name}${suffix}.glb`.replace(/[^\w.-]+/g, "_"));
+      offerGlb(file, name + suffix);
       if (missing > 0) {
         ext.toast(ext.t("partial", { n: missing }));
       }

@@ -5,6 +5,7 @@ import { ByteWriter } from "../byte-writer.ts";
 const POSITION = [0, 2];
 const NORMAL = [2, 2];
 const PICTURE_PLACE = [7, 7];
+const LIGHT_PLACE = [14, 7];
 /** a layout has room for this many values */
 const LAYOUT_ROOM = 15;
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -40,12 +41,12 @@ export function mapFile(tiles: Tile[], version = 17): ArrayBuffer {
     text("");
   }
 
-  const values = [POSITION, NORMAL, PICTURE_PLACE];
+  const values = [POSITION, NORMAL, PICTURE_PLACE, LIGHT_PLACE];
   const room = Array.from({ length: LAYOUT_ROOM - values.length }, () => [0, 3]);
   file.words(1, 0, values.length, ...[...values, ...room].flat());
   file.words(tiles.length);
   for (const { at: [x, z] = [0, 0], side = 100, times = 1 } of tiles) {
-    file.bytes(255).words(4 * 28);
+    file.bytes(255).words(4 * 32);
     for (const [across, up] of [
       [0, 0],
       [1, 0],
@@ -53,7 +54,7 @@ export function mapFile(tiles: Tile[], version = 17): ArrayBuffer {
       [0, 1],
     ]) {
       file.floats(x + across * side, 10, z + up * side, 0, 1, 0);
-      file.shorts(HALVES[across * times], HALVES[up * times]);
+      file.shorts(HALVES[across * times], HALVES[up * times], HALVES[across], HALVES[up]);
     }
   }
   file.words(tiles.length);

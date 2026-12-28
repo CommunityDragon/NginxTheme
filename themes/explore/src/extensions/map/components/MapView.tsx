@@ -1,6 +1,7 @@
 // The viewer's frame: the stage with its bar, and the list of maps beside it. Every box has its final size
 // from the start, so nothing moves while a map loads.
 import type { FunctionComponent } from "preact";
+import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import type { MapViewer } from "../state/viewer";
 import { MapList } from "./MapList";
@@ -23,6 +24,7 @@ export const MapView: FunctionComponent<MapViewProps> = ({ t, viewer, files }) =
         {viewer.name.value}
       </span>
       <div class="view-frame__tools">
+        <SaveButton t={t} viewer={viewer} />
         <a class="chip" href={files}>
           {t("files")}
         </a>
@@ -35,6 +37,23 @@ export const MapView: FunctionComponent<MapViewProps> = ({ t, viewer, files }) =
   </div>
 );
 
+/** saves what shows as a .glb, and says how far that is */
+const SaveButton: FunctionComponent<Omit<MapViewProps, "files">> = ({ t, viewer }) => {
+  const saving = viewer.saving.value;
+  return (
+    <button
+      type="button"
+      class="btn map-view__save num"
+      disabled={viewer.status.value !== "ready" || saving !== undefined}
+      onClick={viewer.save}
+    >
+      <Icon name="download" class="sm" />
+      {saving && saving.total > 0 ? t("saving", { ...saving }) : t("download")}
+    </button>
+  );
+};
+
 if (import.meta.env.MODE === "development") {
   MapView.displayName = "MapView";
+  SaveButton.displayName = "SaveButton";
 }

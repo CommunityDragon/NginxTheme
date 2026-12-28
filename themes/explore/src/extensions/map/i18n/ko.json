@@ -1,6 +1,12 @@
 {
   "title": "3D 맵",
   "files": "파일",
+  "download": ".glb 다운로드",
+  "saving": "{done} / {total}",
+  "partial": {
+    "other": "텍스처 {n}개를 불러오지 못해 파일에 없습니다."
+  },
+  "saveFailed": ".glb 파일을 만들지 못했습니다.",
   "filter": "맵 필터",
   "noMatch": "일치하는 항목이 없습니다.",
   "howlingAbyss": "칼바람 나락",

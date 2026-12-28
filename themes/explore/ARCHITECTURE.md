@@ -640,7 +640,7 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
 
 What this viewer and the next one share is in `src/lib/scene/`: reading bytes (`bytes`), sums with places
 and turns (`matrix`), the numbers Riot has for names (`name-hash`), fetching with progress (`downloads`),
-WebGL (`graphics`) and the camera's projection (`view`).
+WebGL (`graphics`), the camera's projection (`view`) and putting a `.glb` together (`glb-file`).
 
 ### The map viewer (`map`)
 
@@ -658,6 +658,7 @@ map, and the hash what was picked since: another map, its version, where the cam
 | `files`, `pictures`              | `loadMap`: all of the above for one map; then the pictures its meshes wear                   |
 | `ground`, `flight`               | where the game is played, and the camera over it: drag, wheel, two fingers, keys             |
 | `renderer`                       | draws it with WebGL 2                                                                        |
+| `glb`, `colors`, `save`          | write what shows as a `.glb`, with the light in the vertices                                 |
 | `names`                          | the maps of the patch and what they are called                                               |
 | `viewer`                         | the state the components read                                                                |
 
@@ -678,10 +679,14 @@ map, and the hash what was picked since: another map, its version, where the cam
   up to 300 pictures. What shows now comes first, the largest before the rest. A mesh is grey until its
   picture is there. When raw does not have it a wall stays grey, and what the picture gives its shape
   (leaves, shadows) is left out.
+- **`Download .glb`** saves what shows, with every picture in its full size: 10 MB for a TFT arena,
+  42 for the Howling Abyss, 246 for the Rift. glTF has no second picture for light, so the light and the
+  bushes' colour go into the vertices, which is coarser than the shader. Glows, shadows laid over the ground
+  and tinted skies are left out.
 - **Not drawn:** effects, animals and other moving things, towers, water that flows, meshes that bend what
   is behind them.
 - `.mapgeo` files are online for the newest live patch and PBE only. Versions 13 to 18 of the format are read.
-- **Tests.** `tooling/map/map.test.ts`, on a map of a few square tiles that it makes itself.
+- **Tests.** `tooling/map/*.test.ts`, on a map of a few square tiles that they make themselves.
 
 ### Voice lines (`sounds`)
 

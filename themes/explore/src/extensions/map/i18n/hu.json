@@ -1,6 +1,13 @@
 {
   "title": "3D térképek",
   "files": "Fájlok",
+  "download": ".glb letöltése",
+  "saving": "{done} / {total}",
+  "partial": {
+    "one": "{n} textúrát nem sikerült betölteni, ezért hiányzik a fájlból.",
+    "other": "{n} textúrát nem sikerült betölteni, ezért hiányoznak a fájlból."
+  },
+  "saveFailed": "Nem sikerült elkészíteni a .glb fájlt.",
   "filter": "Térképek szűrése",
   "noMatch": "Nincs találat.",
   "howlingAbyss": "Ordító szakadék",

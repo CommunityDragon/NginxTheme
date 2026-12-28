@@ -1,6 +1,13 @@
 {
   "title": "3D-kaarten",
   "files": "Bestanden",
+  "download": ".glb downloaden",
+  "saving": "{done} van {total}",
+  "partial": {
+    "one": "{n} textuur kon niet worden geladen en zit niet in het bestand.",
+    "other": "{n} texturen konden niet worden geladen en zitten niet in het bestand."
+  },
+  "saveFailed": "Het .glb-bestand kon niet worden gemaakt.",
   "filter": "Kaarten filteren",
   "noMatch": "Niets gevonden.",
   "howlingAbyss": "Howling Abyss",

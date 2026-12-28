@@ -8,6 +8,7 @@
 //   state/files       fetches all that for one map, state/ground where the game is played on it
 //   state/pictures    fetches the pictures its meshes wear
 //   state/renderer    draws it (WebGL 2), state/flight is the camera over it
+//   state/glb         writes what shows as a .glb, state/save fetches what goes into it
 //   state/names       the maps of the patch and what they are called
 //   state/viewer      ties them together for the components
 import { defineExtension } from "../../api";

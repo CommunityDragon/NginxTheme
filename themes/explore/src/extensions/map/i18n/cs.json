@@ -1,6 +1,15 @@
 {
   "title": "3D mapy",
   "files": "Soubory",
+  "download": "Stáhnout .glb",
+  "saving": "{done} z {total}",
+  "partial": {
+    "one": "{n} texturu se nepodařilo načíst a v souboru není.",
+    "few": "{n} textury se nepodařilo načíst a v souboru nejsou.",
+    "many": "{n} textury se nepodařilo načíst a v souboru není.",
+    "other": "{n} textur se nepodařilo načíst a v souboru nejsou."
+  },
+  "saveFailed": "Soubor .glb se nepodařilo vytvořit.",
   "filter": "Filtrovat mapy",
   "noMatch": "Nic neodpovídá.",
   "howlingAbyss": "Kvílející propast",

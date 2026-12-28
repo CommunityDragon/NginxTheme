@@ -1,6 +1,13 @@
 {
   "title": "3D haritalar",
   "files": "Dosyalar",
+  "download": ".glb indir",
+  "saving": "{done} / {total}",
+  "partial": {
+    "one": "{n} doku yüklenemedi ve dosyada yok.",
+    "other": "{n} doku yüklenemedi ve dosyada yok."
+  },
+  "saveFailed": ".glb dosyası oluşturulamadı.",
   "filter": "Haritaları filtrele",
   "noMatch": "Eşleşen yok.",
   "howlingAbyss": "Sonsuz Uçurum",

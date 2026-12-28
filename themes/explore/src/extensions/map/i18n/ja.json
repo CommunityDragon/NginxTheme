@@ -1,6 +1,12 @@
 {
   "title": "3Dマップ",
   "files": "ファイル",
+  "download": ".glb をダウンロード",
+  "saving": "{done} / {total}",
+  "partial": {
+    "other": "{n} 件のテクスチャを読み込めず、ファイルに入っていません。"
+  },
+  "saveFailed": ".glb ファイルを作成できませんでした。",
   "filter": "マップを絞り込み",
   "noMatch": "一致するものがありません。",
   "howlingAbyss": "ハウリングアビス",

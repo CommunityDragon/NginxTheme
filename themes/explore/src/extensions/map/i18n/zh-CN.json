@@ -1,6 +1,12 @@
 {
   "title": "3D 地图",
   "files": "文件",
+  "download": "下载 .glb",
+  "saving": "{done} / {total}",
+  "partial": {
+    "other": "有 {n} 张贴图未能加载,文件中不包含它们。"
+  },
+  "saveFailed": "无法生成 .glb 文件。",
   "filter": "筛选地图",
   "noMatch": "没有匹配的内容。",
   "howlingAbyss": "嚎哭深渊",

@@ -1,6 +1,12 @@
 {
   "title": "Peta 3D",
   "files": "File",
+  "download": "Unduh .glb",
+  "saving": "{done} dari {total}",
+  "partial": {
+    "other": "{n} tekstur gagal dimuat dan tidak ada di dalam file."
+  },
+  "saveFailed": "File .glb gagal dibuat.",
   "filter": "Saring peta",
   "noMatch": "Tidak ada yang cocok.",
   "howlingAbyss": "Howling Abyss",

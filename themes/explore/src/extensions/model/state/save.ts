@@ -1,5 +1,4 @@
-// Puts a .glb together from a loaded model, and hands it to the visitor as a file.
-
+// Puts a .glb together from a loaded model.
 import { inTurns } from "../../../lib/scene/downloads.ts";
 import type { Clip } from "./clips.ts";
 import { writeGlb } from "./glb.ts";
@@ -37,7 +36,7 @@ export async function makeGlb({ name, model, parts, clips, ...request }: SaveReq
   });
   request.signal.throwIfAborted();
 
-  const bytes = writeGlb({
+  const file = writeGlb({
     name,
     mesh: model.mesh,
     parts,
@@ -50,16 +49,5 @@ export async function makeGlb({ name, model, parts, clips, ...request }: SaveReq
       return motion ? [{ name: clip.name, motion }] : [];
     }),
   });
-  return { bytes, missing: clips.length - motions.size };
-}
-
-/** the browser saves the bytes as a file */
-export function offerFile(bytes: Uint8Array<ArrayBuffer>, name: string) {
-  const url = URL.createObjectURL(new Blob([bytes], { type: "model/gltf-binary" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  // the browser reads it after the click
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  return { file, missing: clips.length - motions.size };
 }

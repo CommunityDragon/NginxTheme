@@ -13,6 +13,11 @@
 .map-view .view-frame__tools .chip {
   height: 32px;
 }
+/* as wide while it counts the pictures */
+.map-view__save {
+  min-width: 156px;
+  font-size: 12.5px;
+}
 .map-view__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px;
@@ -273,6 +278,10 @@
   .map-view .view-frame__tools {
     flex: none;
     margin-left: auto;
+  }
+  /* a map is a file for a computer */
+  .map-view__save {
+    display: none;
   }
 }
 @media (pointer: coarse) {

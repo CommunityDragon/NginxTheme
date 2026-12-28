@@ -19,7 +19,7 @@ import type { Bounds, Light } from "./settings.ts";
 import { valueReader, vertexCount } from "./vertices.ts";
 
 /** a mesh's flags: a decal lies on another mesh; the last one shows only with fewer effects on */
-const Flag = { decal: 1, distortion: 2, plain: 8 };
+export const Flag = { decal: 1, distortion: 2, plain: 8 };
 /** the bit of the best graphics setting */
 const BEST_QUALITY = 16;
 /** canvas pixels for a CSS pixel, at most: more costs time and shows little */

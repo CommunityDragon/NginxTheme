@@ -1,6 +1,12 @@
 {
   "title": "Bản đồ 3D",
   "files": "Tệp",
+  "download": "Tải .glb",
+  "saving": "{done} / {total}",
+  "partial": {
+    "other": "Không tải được {n} họa tiết nên chúng không có trong tệp."
+  },
+  "saveFailed": "Không tạo được tệp .glb.",
   "filter": "Lọc bản đồ",
   "noMatch": "Không có kết quả.",
   "howlingAbyss": "Vực Gió Hú",

@@ -2,21 +2,13 @@
 // own validator.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { validateBytes } from "gltf-validator";
 import { parseAnm } from "../../src/extensions/model/state/anm.ts";
 import { type GlbSource, writeGlb } from "../../src/extensions/model/state/glb.ts";
 import { fitMotion } from "../../src/extensions/model/state/motion.ts";
 import { parseSkl } from "../../src/extensions/model/state/skl.ts";
 import { parseSkn } from "../../src/extensions/model/state/skn.ts";
+import { assertValid, bytesOf, jsonOf, PIXEL } from "../glb-checks.ts";
 import { anmWithCurves, anmWithLists, currentSkl, JOINTS, meshFile } from "./game-files.ts";
-
-/** a picture of one pixel */
-const PIXEL = new Uint8Array(
-  Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-    "base64",
-  ),
-);
 
 const wholeClip = {
   name: "",
@@ -46,20 +38,8 @@ function stick(): GlbSource {
   };
 }
 
-/** the JSON inside a .glb */
-function jsonOf(bytes: Uint8Array) {
-  const size = new DataView(bytes.buffer, bytes.byteOffset).getUint32(12, true);
-  return JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + size)));
-}
-
-async function assertValid(bytes: Uint8Array) {
-  const { issues, info } = await validateBytes(bytes);
-  assert.equal(issues.numErrors + issues.numWarnings, 0, JSON.stringify(issues.messages, null, 2));
-  return info;
-}
-
 test("mesh, skeleton, texture and animations are valid glTF", async () => {
-  const bytes = writeGlb(stick());
+  const bytes = await bytesOf(writeGlb(stick()));
   const info = await assertValid(bytes);
   assert.equal(info.animationCount, 2);
 
@@ -80,13 +60,15 @@ test("mesh, skeleton, texture and animations are valid glTF", async () => {
 
 test("a mesh without skeleton or textures is valid glTF", async () => {
   const source = stick();
-  const bytes = writeGlb({
-    ...source,
-    skeleton: undefined,
-    animations: [],
-    textureOf: () => undefined,
-    solid: new Set(),
-  });
+  const bytes = await bytesOf(
+    writeGlb({
+      ...source,
+      skeleton: undefined,
+      animations: [],
+      textureOf: () => undefined,
+      solid: new Set(),
+    }),
+  );
   const info = await assertValid(bytes);
   assert.equal(info.animationCount, 0);
 });
@@ -94,7 +76,7 @@ test("a mesh without skeleton or textures is valid glTF", async () => {
 test("only the parts it is given are saved, an empty one is not", async () => {
   const source = stick();
   const empty = { name: "Empty", firstIndex: 6, indexCount: 0 };
-  const bytes = writeGlb({ ...source, parts: [source.mesh.parts[1], empty] });
+  const bytes = await bytesOf(writeGlb({ ...source, parts: [source.mesh.parts[1], empty] }));
   const info = await assertValid(bytes);
   assert.equal(info.materialCount, 1);
   assert.equal(info.totalVertexCount, 3);
@@ -102,7 +84,7 @@ test("only the parts it is given are saved, an empty one is not", async () => {
 
 test("a part whose texture's alpha is a mask is solid", async () => {
   const source = stick();
-  const bytes = writeGlb({ ...source, solid: new Set([source.mesh.parts[0]]) });
+  const bytes = await bytesOf(writeGlb({ ...source, solid: new Set([source.mesh.parts[0]]) }));
   await assertValid(bytes);
   const { materials, meshes } = jsonOf(bytes);
   assert.deepEqual(

@@ -1,22 +1,20 @@
-// Writes a model as one .glb file (glTF 2.0, binary): the mesh's parts, the skeleton, the textures and
-// the animations. In metres, where League counts in centimetres. A clip that shows and hides parts
-// can't say so in glTF: the file holds the parts it is given.
+// Writes a model as one .glb file: the mesh's parts, the skeleton, the textures and the animations. A clip
+// that shows and hides parts can't say so in glTF: the file holds the parts it is given.
+import {
+  addValues,
+  addView,
+  type Draft,
+  INDEX_DATA,
+  type Json,
+  METRES,
+  newDraft,
+  packGlb,
+  VERTEX_DATA,
+} from "../../../lib/scene/glb-file.ts";
 import type { Motion } from "./motion.ts";
 import type { Skeleton } from "./skl.ts";
 import type { Mesh, MeshPart } from "./skn.ts";
 
-const METRES = 0.01;
-const MAGIC = 0x46546c67;
-const JSON_CHUNK = 0x4e4f534a;
-const BINARY_CHUNK = 0x004e4942;
-/** glTF's numbers for what a value is stored as */
-const FLOAT = 5126;
-const UINT16 = 5123;
-const UINT32 = 5125;
-const INT16 = 5122;
-/** glTF's numbers for what a run of bytes is for */
-const VERTEX_DATA = 34962;
-const INDEX_DATA = 34963;
 const INT16_MAX = 32767;
 /** see-through texture spots below this are cut out, as in the viewer */
 const ALPHA_CUTOFF = 0.3;
@@ -30,7 +28,7 @@ export interface GlbSource {
   /** the parts to save */
   parts: MeshPart[];
   /** a part's texture, a PNG; the same PNG is stored once */
-  textureOf: (part: MeshPart) => Uint8Array | undefined;
+  textureOf: (part: MeshPart) => Uint8Array<ArrayBuffer> | undefined;
   /** the parts whose texture has something else in its alpha */
   solid: Set<MeshPart>;
   /** none for a mesh in its bind pose */
@@ -38,20 +36,10 @@ export interface GlbSource {
   animations: { name: string; motion: Motion }[];
 }
 
-type Json = Record<string, unknown>;
-
-/** the file as it grows: the lists of its JSON, and its binary part */
-interface Draft {
-  bytes: Uint8Array[];
-  size: number;
-  bufferViews: Json[];
-  accessors: Json[];
-}
-
-export function writeGlb(wanted: GlbSource): Uint8Array<ArrayBuffer> {
+export function writeGlb(wanted: GlbSource): Blob {
   // glTF has no empty lists, and some meshes have a part without triangles
   const source = { ...wanted, parts: wanted.parts.filter(({ indexCount }) => indexCount > 0) };
-  const draft: Draft = { bytes: [], size: 0, bufferViews: [], accessors: [] };
+  const draft = newDraft();
   const looks = writeMaterials(draft, source);
   const rig = source.skeleton && jointsOf(source.mesh, source.skeleton);
   const primitives = source.parts.map((part, material) => ({
@@ -61,7 +49,6 @@ export function writeGlb(wanted: GlbSource): Uint8Array<ArrayBuffer> {
   const meshNode: Json = { name: source.name, mesh: 0 };
   const nodes: Json[] = [meshNode];
   const file: Json = {
-    asset: { version: "2.0", generator: "CommunityDragon", copyright: "Riot Games" },
     scene: 0,
     scenes: [{ nodes: [0] }],
     nodes,
@@ -89,77 +76,11 @@ export function writeGlb(wanted: GlbSource): Uint8Array<ArrayBuffer> {
     }
   }
 
-  file.accessors = draft.accessors;
-  file.bufferViews = draft.bufferViews;
-  file.buffers = [{ byteLength: draft.size }];
-  return pack(file, draft);
+  return packGlb(file, draft);
 }
 
 /** the joints' nodes come after the mesh's node and the skeleton's own */
 const jointNode = (joint: number) => joint + 2;
-
-// ---- the binary part ----
-
-type Values = Float32Array | Uint32Array | Uint16Array | Int16Array;
-
-/** adds a run of bytes, at a multiple of 4; returns its number */
-function addView(draft: Draft, values: Values | Uint8Array, target?: number) {
-  const bytes = new Uint8Array(values.buffer, values.byteOffset, values.byteLength);
-  draft.bufferViews.push({
-    buffer: 0,
-    byteOffset: draft.size,
-    byteLength: bytes.length,
-    ...(target && { target }),
-  });
-  const padding = (4 - (bytes.length % 4)) % 4;
-  draft.bytes.push(bytes, new Uint8Array(padding));
-  draft.size += bytes.length + padding;
-  return draft.bufferViews.length - 1;
-}
-
-/** how the numbers of a list are to be read */
-interface Layout {
-  type: "SCALAR" | "VEC2" | "VEC3" | "VEC4" | "MAT4";
-  target?: number;
-  /** whole numbers that stand for -1 to 1 */
-  normalized?: true;
-  /** glTF asks for the smallest and largest values of positions and times */
-  bounds?: true;
-}
-
-const SIZES = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
-
-/** adds a list of values; returns its number */
-function addValues(draft: Draft, values: Values, { type, target, normalized, bounds }: Layout) {
-  const size = SIZES[type];
-  let componentType = FLOAT;
-  if (values instanceof Uint16Array) {
-    componentType = UINT16;
-  } else if (values instanceof Uint32Array) {
-    componentType = UINT32;
-  } else if (values instanceof Int16Array) {
-    componentType = INT16;
-  }
-  draft.accessors.push({
-    bufferView: addView(draft, values, target),
-    componentType,
-    count: values.length / size,
-    type,
-    ...(normalized && { normalized }),
-    ...(bounds && boundsOf(values, size)),
-  });
-  return draft.accessors.length - 1;
-}
-
-function boundsOf(values: Values, size: number) {
-  const min = Array.from(values.subarray(0, size));
-  const max = [...min];
-  values.forEach((value, i) => {
-    min[i % size] = Math.min(min[i % size], value);
-    max[i % size] = Math.max(max[i % size], value);
-  });
-  return { min, max };
-}
 
 // ---- the mesh ----
 
@@ -319,30 +240,3 @@ function writeAnimation(
 /** every frame is the rest pose */
 const keepsStill = (values: Float32Array, rest: number[]) =>
   values.every((value, i) => Math.abs(value - rest[i % rest.length]) < STILL);
-
-// ---- the file ----
-
-function pack(file: Json, draft: Draft): Uint8Array<ArrayBuffer> {
-  const text = new TextEncoder().encode(JSON.stringify(file));
-  const textSize = Math.ceil(text.length / 4) * 4;
-  const total = 12 + 8 + textSize + 8 + draft.size;
-  const bytes = new Uint8Array(total);
-  const view = new DataView(bytes.buffer);
-  const words = (at: number, ...values: number[]) => {
-    for (const [i, value] of values.entries()) {
-      view.setUint32(at + i * 4, value, true);
-    }
-  };
-
-  words(0, MAGIC, 2, total, textSize, JSON_CHUNK);
-  // spaces fill the JSON up to a multiple of 4
-  bytes.fill(0x20, 20, 20 + textSize);
-  bytes.set(text, 20);
-  words(20 + textSize, draft.size, BINARY_CHUNK);
-  let at = 28 + textSize;
-  for (const run of draft.bytes) {
-    bytes.set(run, at);
-    at += run.length;
-  }
-  return bytes;
-}

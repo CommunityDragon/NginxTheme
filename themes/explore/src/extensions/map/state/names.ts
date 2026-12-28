@@ -145,9 +145,10 @@ const lettersOf = (text: string) => text.toLowerCase().replace(/[^a-z\d]/g, "");
 const pictureName = ({ loadoutsIcon = "" }: ArenaJson) =>
   lettersOf(/Battlefield_Lg_(.+)\.png$/i.exec(loadoutsIcon)?.[1] ?? "");
 
-/** "sr_seasonal_map" as "Sr seasonal map": a file's name to read */
+/** "sr_seasonal_map" as "Sr seasonal map" and "arenab" as "Arena B": a file's name to read */
 export function wordsOf(file: string) {
   const words = file
+    .replace(/^arena([a-z]+)$/, (_, rest) => `arena ${rest.length > 1 ? rest : rest.toUpperCase()}`)
     .split("_")
     .filter(Boolean)
     .join(" ")

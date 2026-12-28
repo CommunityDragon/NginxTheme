@@ -105,7 +105,7 @@ const Compare = {
 /** the game's number for a picture that ends at its edges */
 const CLAMP = 1;
 
-const NO_OVERLAY = [0.5, 0.5, 0.5];
+export const NO_OVERLAY = [0.5, 0.5, 0.5];
 
 const MARKER: MapMaterial = {
   picture: "",

@@ -1,6 +1,12 @@
 {
   "title": "แผนที่ 3D",
   "files": "ไฟล์",
+  "download": "ดาวน์โหลด .glb",
+  "saving": "{done} จาก {total}",
+  "partial": {
+    "other": "โหลดเท็กซ์เจอร์ {n} รายการไม่ได้ จึงไม่มีอยู่ในไฟล์"
+  },
+  "saveFailed": "สร้างไฟล์ .glb ไม่ได้",
   "filter": "กรองแผนที่",
   "noMatch": "ไม่พบรายการที่ตรงกัน",
   "howlingAbyss": "Howling Abyss",

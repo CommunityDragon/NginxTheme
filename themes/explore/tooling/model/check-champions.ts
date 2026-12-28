@@ -165,7 +165,7 @@ async function checkModel(name: string, { look, skeleton, clips, animations }: C
   });
   checkMotions(name, motions, skeleton);
 
-  const bytes = writeGlb({
+  const file = writeGlb({
     name,
     mesh,
     parts: mesh.parts.filter((part) => !look.hidden.has(part.name.toLowerCase())),
@@ -174,6 +174,7 @@ async function checkModel(name: string, { look, skeleton, clips, animations }: C
     skeleton,
     animations: motions,
   });
+  const bytes = new Uint8Array(await file.arrayBuffer());
   const { issues } = await validateBytes(bytes);
   if (issues.numErrors > 0) {
     // the report's first messages may be hints: 0 is an error

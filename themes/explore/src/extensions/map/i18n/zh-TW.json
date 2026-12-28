@@ -1,6 +1,12 @@
 {
   "title": "3D 地圖",
   "files": "檔案",
+  "download": "下載 .glb",
+  "saving": "{done} / {total}",
+  "partial": {
+    "other": "有 {n} 張貼圖無法載入,檔案中不含這些貼圖。"
+  },
+  "saveFailed": "無法建立 .glb 檔案。",
   "filter": "篩選地圖",
   "noMatch": "沒有符合的內容。",
   "howlingAbyss": "咆嘯深淵",

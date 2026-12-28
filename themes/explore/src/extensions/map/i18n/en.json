@@ -1,6 +1,13 @@
 {
   "title": "3D maps",
   "files": "Files",
+  "download": "Download .glb",
+  "saving": "{done} of {total}",
+  "partial": {
+    "one": "{n} texture could not be loaded and is not in the file.",
+    "other": "{n} textures could not be loaded and are not in the file."
+  },
+  "saveFailed": "The .glb file could not be made.",
   "filter": "Filter maps",
   "noMatch": "Nothing matches.",
   "howlingAbyss": "Howling Abyss",

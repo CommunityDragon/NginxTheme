@@ -1,6 +1,14 @@
 {
   "title": "Mappe 3D",
   "files": "File",
+  "download": "Scarica .glb",
+  "saving": "{done} di {total}",
+  "partial": {
+    "one": "{n} texture non è stata caricata e manca nel file.",
+    "many": "{n} di texture non sono state caricate e mancano nel file.",
+    "other": "{n} texture non sono state caricate e mancano nel file."
+  },
+  "saveFailed": "Impossibile creare il file .glb.",
   "filter": "Filtra le mappe",
   "noMatch": "Nessun risultato.",
   "howlingAbyss": "Abisso ululante",

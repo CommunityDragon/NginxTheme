@@ -3,6 +3,7 @@
 import { batch, computed, signal } from "@preact/signals";
 import { type PageExt, patchRoot } from "../../../api";
 import { isMissing, startDownloads } from "../../../lib/scene/downloads.ts";
+import { offerGlb } from "../../../lib/scene/glb-file.ts";
 import { mapOf, type Picks, picksHash, readPicks } from "./address.ts";
 import { grassIn, type LoadedMap, loadMap } from "./files.ts";
 import { createFlight, type Flight } from "./flight.ts";
@@ -10,6 +11,7 @@ import { type Layers, whatShows } from "./layers.ts";
 import { loadMaps, type MapList, wordsOf } from "./names.ts";
 import { loadPictures } from "./pictures.ts";
 import { createMapRenderer, type MapRenderer, type Piece } from "./renderer.ts";
+import { makeMapGlb } from "./save.ts";
 
 /** "empty" is a map whose file has nothing to draw */
 export type Status = "loading" | "ready" | "empty" | "missing" | "failed";
@@ -40,6 +42,8 @@ export function createMapViewer(ext: PageExt) {
   const canDraw = signal(true);
   /** whether the camera has left the view the map opened with */
   const isMoved = signal(false);
+  /** how many pictures of the file that is being saved are in */
+  const saving = signal<{ done: number; total: number } | undefined>(undefined);
 
   const entry = computed(() =>
     list.value?.groups.flatMap(({ maps }) => maps).find((candidate) => candidate.id === id.value),
@@ -49,6 +53,8 @@ export function createMapViewer(ext: PageExt) {
   // ---- loading ----
 
   let load = new AbortController();
+  /** settles when the map's pictures are in, as far as they come */
+  let pictured: Promise<void> = Promise.resolve();
   ext.signal.addEventListener("abort", () => load.abort(), { once: true });
   const listed = loadMaps(patch, ext.t("howlingAbyss")).then((maps) => {
     list.value = maps;
@@ -73,13 +79,14 @@ export function createMapViewer(ext: PageExt) {
       stopped.throwIfAborted();
       show(loaded, picks);
       const isShown = (piece: Piece) => shows.value(piece);
-      await loadPictures(root, loaded, isShown, downloads, (path, image) => {
+      pictured = loadPictures(root, loaded, isShown, downloads, (path, image) => {
         if (image) {
           images.set(path, image);
         }
         renderer?.setPicture(path, image);
         redrawSoon();
       });
+      await pictured;
     } catch (error) {
       if (!stopped.aborted) {
         console.error(error);
@@ -120,6 +127,50 @@ export function createMapViewer(ext: PageExt) {
       stand: flight?.stand(),
     });
     history.replaceState(history.state, "", hash || location.pathname + location.search);
+  }
+
+  // ---- saving ----
+
+  /** hands the visitor what shows now as a .glb */
+  async function save() {
+    const saved = map.value;
+    if (!saved || saving.value) {
+      return;
+    }
+    const { signal: stopped } = load;
+    const pieces = saved.pieces.filter(shows.value);
+    const { layers: versions, start } = saved.choices;
+    const { layer } = layers.value;
+    const version = layer === start.layer ? undefined : versions.find(({ bit }) => bit === layer);
+    saving.value = { done: 0, total: 0 };
+
+    try {
+      const { file, missing } = await makeMapGlb({
+        root,
+        name: name.value,
+        map: saved,
+        pieces,
+        layer,
+        images,
+        pictured,
+        onProgress: (done, total) => {
+          saving.value = { done, total };
+        },
+        signal: stopped,
+      });
+
+      offerGlb(file, [saved.id.replace("/", "_"), version?.text].filter(Boolean).join("_"));
+      if (missing > 0) {
+        ext.toast(ext.t("partial", { n: missing }));
+      }
+    } catch (error) {
+      if (!stopped.aborted) {
+        console.error(error);
+        ext.toast(ext.t("saveFailed"));
+      }
+    } finally {
+      saving.value = undefined;
+    }
   }
 
   // ---- drawing ----
@@ -218,6 +269,8 @@ export function createMapViewer(ext: PageExt) {
     list,
     canDraw,
     isMoved,
+    saving,
+    save,
     attach,
     pick(wanted: string) {
       id.value = wanted;
