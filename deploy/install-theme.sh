@@ -7,7 +7,7 @@
 # The tarball is the contents of the theme's dist/ plus a SHA256SUMS manifest at its root. Its
 # pages.json (written by the build, shared/tooling/pages.ts) names the page files: the listing's
 # fancyindex header and footer, the whole pages (the root, the status pages nginx's error_page
-# sends), each also under cn/, the Chinese edition.
+# sends), each also under cn/, the Chinese edition on communitydragon.cn.
 #   explore  /srv/theme/client, served as /.theme/ on explore.communitydragon.org
 #   raw      /srv/storage/raw/.theme, the /.theme/ folder of raw.communitydragon.org itself
 # The order matters:
@@ -31,27 +31,29 @@ sha=${3:?commit sha missing}
 dry=${4:-}
 die() { echo "install-theme[$name]: $*" >&2; exit 1; }
 
-# per theme: live tree, vhost, assets folder, files besides the pages, the URLs to fetch from nginx,
+# per theme: live tree, vhost, assets folder, files besides the pages, the URLs to fetch from nginx
+# (under its .org and its .cn name),
 # a URL that must be its themed 404 (empty: the vhost doesn't send one yet), and the script
 # reference that identifies a build (each build names it differently)
 case $name in
   explore)
     LIVE=$THEME/client HOST=explore.communitydragon.org ASSETS=v5 PREFIX=client-ci
     EXTRA=favicon.ico
-    SERVED="/ /cn/ /lol/latest/ /cn/lol/latest/"
+    SERVED="/ /lol/latest/"
     MISSING=/lol/latest/install-check/missing/
     MARK_RE='v5/core\.[A-Za-z0-9_-]+\.js'
     ;;
   raw)
     LIVE=/srv/storage/raw/.theme HOST=raw.communitydragon.org ASSETS=r PREFIX=raw-ci
     EXTRA=
-    SERVED="/ /latest/ /cn/ /cn/latest/"
+    SERVED="/ /latest/"
     MISSING=
     MARK_RE='r/search\.[A-Za-z0-9_-]+\.js'
     ;;
   *) die "$usage" ;;
 esac
 
+CN_HOST=${HOST%.org}.cn
 short=${sha:0:12}
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 stage=$THEME/incoming/$name-$short
@@ -144,12 +146,16 @@ fi
 # ask the local nginx. The vhosts' sub_filter rewrites the analytics tag in HTML responses, so
 # pages are checked for the build's script reference, and that (unfiltered) script by its hash.
 origin() { curl -fsS -H "Host: $HOST" "http://127.0.0.1$1" || die "nginx did not serve $1"; }
-loads() {
-  body=$(origin "$1") # whole body first: grep -q closing the pipe early would fail curl
-  [[ $body == *"/.theme/$mark"* ]] || die "$1 at the origin does not load /.theme/$mark"
+# the same path on the Chinese domain, which nginx has only with TLS
+origin_cn() {
+  curl -fsS --resolve "$CN_HOST:443:127.0.0.1" "https://$CN_HOST$1" || die "nginx did not serve $CN_HOST$1"
 }
-for u in $SERVED; do loads "$u"; done
-for p in $WHOLE; do loads "/.theme/$p"; done
+loads() { # <origin|origin_cn> <path>
+  body=$("$1" "$2") # whole body first: grep -q closing the pipe early would fail curl
+  [[ $body == *"/.theme/$mark"* ]] || die "$2 ($1) does not load /.theme/$mark"
+}
+for u in $SERVED; do loads origin "$u"; loads origin_cn "$u"; done
+for p in $WHOLE; do loads origin "/.theme/$p"; done
 for p in $PAGES; do origin "/.theme/$p" > /dev/null; done
 if [ -n "$MISSING" ]; then
   code=$(curl -sS -o missing.html -w '%{http_code}' -H "Host: $HOST" "http://127.0.0.1$MISSING") ||
