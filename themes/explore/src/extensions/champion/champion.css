@@ -309,6 +309,10 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
+.voice-panel__all {
+  justify-self: start;
+  margin-top: 4px;
+}
 .voice-line {
   display: flex;
   align-items: center;

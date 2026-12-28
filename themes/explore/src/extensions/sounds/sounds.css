@@ -1,0 +1,449 @@
+/* Voice lines (?view=sounds) */
+.sounds {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* ---- the champions in the side column: the filter stays, the list scrolls ---- */
+.sounds-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: calc(100vh - 116px);
+}
+.sounds-side .view-frame__find {
+  flex: none;
+  height: 36px;
+}
+.sounds-side__list {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.sounds-side__list img {
+  border-radius: 8px;
+  background: var(--hover-strong);
+}
+.sounds-side__list .side-list__item {
+  min-height: 38px;
+}
+.sounds-side__empty::before {
+  content: "";
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--hover);
+}
+
+/* ---- whose sounds ---- */
+.sounds-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  margin-bottom: 12px;
+}
+.sounds-header__portrait {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--hover-strong);
+}
+.sounds-header__portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sounds-header__names {
+  flex: 1;
+  min-width: 0;
+}
+.sounds-header__champion {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 90px;
+  height: 32px;
+  border-radius: 8px;
+}
+.sounds-header__champion h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 32px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sounds-header__champion .i {
+  flex: none;
+  color: var(--faint);
+}
+.sounds-header__champion:hover .i {
+  color: var(--fg);
+}
+.sounds-header__champion:has(select:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* the browser's own list opens from anywhere on the name */
+.sounds-header__champion select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.sounds-header__skin {
+  display: block;
+  height: 20px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sounds-header__tools {
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+/* as wide before their lists are there */
+.sounds-header__patch {
+  width: 126px;
+}
+.sounds-header__patch select {
+  width: 100%;
+}
+.sounds-header__language {
+  width: 176px;
+}
+.sounds-header__language select {
+  flex: 1;
+  min-width: 0;
+}
+.sounds-header__patch,
+.sounds-header__language {
+  height: 36px;
+  border-radius: 11px;
+}
+.sounds-header__tools select {
+  max-width: 150px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  outline: none;
+  cursor: pointer;
+}
+.sounds-header__tools .chip:has(select:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sounds option {
+  background: var(--panel);
+  color: var(--fg);
+}
+.sounds a[aria-disabled="true"] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* ---- which sounds ---- */
+.sounds-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+.sounds-toolbar .tabs {
+  margin: 0;
+}
+.sounds-toolbar .tabs .num {
+  color: var(--faint);
+  font-weight: 450;
+}
+.sounds-toolbar .view-frame__find {
+  height: 34px;
+  width: 260px;
+}
+
+/* ---- the sounds, by moment ---- */
+.sounds-groups {
+  min-height: 60vh;
+  transition: opacity 0.15s;
+}
+.sounds-groups.is-waiting {
+  opacity: 0.5;
+}
+.sounds-group {
+  margin-bottom: 12px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+.sounds-group--empty {
+  height: 236px;
+}
+.sounds-group h3 {
+  margin: 0;
+  padding: 7px 10px 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.sounds-group h3 .num {
+  margin-left: 3px;
+  color: var(--faint);
+  font-weight: 450;
+}
+.sound-event {
+  display: grid;
+  grid-template-columns: minmax(0, 230px) minmax(0, 1fr);
+  gap: 4px 14px;
+  padding: 6px 10px;
+  border-radius: 11px;
+}
+.sound-event:hover {
+  background: var(--hover);
+}
+.sound-event__title {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 20px;
+  padding: 5px 0;
+  overflow-wrap: anywhere;
+}
+.sound-event:hover .sound-event__title {
+  color: var(--fg);
+}
+.sound-event__takes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sound-event__take {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 66px;
+  height: 30px;
+  padding: 0 10px 0 8px;
+  border-radius: 9px;
+  background: var(--hover-strong);
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.sound-event__take svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+.sound-event__take:hover {
+  color: var(--fg);
+}
+.sound-event__take.is-current {
+  background: var(--fg);
+  color: var(--bg);
+}
+.sounds-notice p {
+  margin: 0 0 14px;
+}
+
+/* ---- the player, in reach wherever the page is scrolled to ---- */
+.sounds-player {
+  position: sticky;
+  bottom: 14px;
+  z-index: 5;
+  display: grid;
+  grid-template: "buttons track slider time continuous download" 40px / auto minmax(0, 240px) minmax(
+      80px,
+      1fr
+    ) auto auto auto;
+  align-items: center;
+  gap: 0 12px;
+  margin-top: 16px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow:
+    var(--edge),
+    0 12px 36px -12px rgba(0, 0, 0, 0.35);
+}
+.sounds-player__buttons {
+  grid-area: buttons;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.sounds-player__control,
+.sounds-player__option {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: var(--muted);
+}
+:is(.sounds-player__control, .sounds-player__option):hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.sounds-player__control path {
+  fill: currentColor;
+}
+.sounds-player__control--main,
+.sounds-player__control--main:hover {
+  width: 40px;
+  height: 40px;
+  background: var(--fg);
+  color: var(--bg);
+}
+.sounds-player__option[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+.sounds-player__track {
+  grid-area: track;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.sounds-player__track > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sounds-player__track > span:only-child {
+  white-space: normal;
+}
+.sounds-player__track b {
+  color: var(--fg);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.sounds-player .position-slider {
+  grid-area: slider;
+  width: 100%;
+}
+.sounds-player__time {
+  grid-area: time;
+  min-width: 72px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+@media (max-width: 860px) {
+  .sounds-player {
+    grid-template:
+      "buttons track continuous download" 40px
+      "slider slider time time" 28px / auto minmax(0, 1fr) auto auto;
+    padding: 8px 12px 4px 8px;
+  }
+  .sounds-player .position-slider {
+    height: 28px;
+    margin-left: 6px;
+  }
+}
+@media (max-width: 640px) {
+  .sounds-header {
+    flex-wrap: wrap;
+  }
+  .sounds-header__tools {
+    flex: 1 1 100%;
+  }
+  .sounds-header__language {
+    flex: 1;
+    min-width: 0;
+  }
+  .sounds-header__language select {
+    flex: 1;
+    max-width: none;
+    min-width: 0;
+  }
+  /* its icon says it; the label is still read out */
+  .sounds-header .btn span {
+    display: none;
+  }
+  .sounds-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sounds-toolbar .view-frame__find {
+    width: auto;
+  }
+  .sounds-toolbar .tabs button {
+    flex: 1;
+  }
+  .sound-event {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sound-event__title {
+    padding: 2px 0 0;
+  }
+}
+@media (pointer: coarse) {
+  .sounds-side__list .side-list__item {
+    min-height: 44px;
+  }
+  .sounds-header__champion {
+    height: 40px;
+  }
+  .sounds-header__patch,
+  .sounds-header__language,
+  .sounds-header .btn {
+    height: 44px;
+  }
+  .sounds-header__patch {
+    width: 152px;
+  }
+  .sounds-toolbar kbd {
+    display: none;
+  }
+  .sounds-header__tools select {
+    height: 44px;
+    font-size: 16px;
+  }
+  .sounds-toolbar .view-frame__find {
+    height: 44px;
+  }
+  .sound-event__take {
+    min-width: 76px;
+    height: 40px;
+  }
+  .sounds-player__control,
+  .sounds-player__option,
+  .sounds-player__control--main,
+  .sounds-player__control--main:hover {
+    width: 42px;
+    height: 42px;
+  }
+  .sounds-player {
+    grid-template-rows: 44px 34px;
+  }
+  .sounds-player .position-slider {
+    height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sounds-groups {
+    transition: none;
+  }
+}

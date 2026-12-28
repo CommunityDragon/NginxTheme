@@ -4,7 +4,7 @@ export const ORIGIN = "https://explore.communitydragon.org";
 /** the site's name in titles and structured data */
 export const SITE_NAME = "CommunityDragon";
 /** the tools are the same for every game; the other views are about one game's data */
-export const TOOL_VIEWS = new Set(["bin", "cdn", "docs", "inside"]);
+export const TOOL_VIEWS = new Set(["bin", "cdn", "docs", "inside", "sounds"]);
 
 /** view -> [title key, title]; its description is seo.v.<view> (VIEW_DESCRIPTIONS) */
 export const VIEW_TITLES: Record<string, [string, string]> = {
@@ -12,6 +12,7 @@ export const VIEW_TITLES: Record<string, [string, string]> = {
   cdn: ["seo.cdn", "CDN links"],
   docs: ["tools.docs", "Docs"],
   inside: ["tools.inside", "Search inside files"],
+  sounds: ["tools.sounds", "Voice lines"],
   champion: ["seo.champion", "Champions"],
   runes: ["seo.runes", "Runes"],
   emblem: ["seo.emblem", "Emblems"],
@@ -26,6 +27,8 @@ export const VIEW_DESCRIPTIONS: Record<string, string> = {
     "How raw game files are organised: folders, patches, hashed names and how to link to them.",
   "seo.v.inside":
     "Find text in every JSON, text and script file of a League of Legends patch at once.",
+  "seo.v.sounds":
+    "Listen to every League of Legends champion's voice lines and sound effects, and download them.",
   "seo.v.champion": "Every champion's abilities, stats and art, read straight from the game data.",
   "seo.v.runes": "Every rune with its icon and description, read straight from the game data.",
   "seo.v.emblem": "Every emblem icon in this folder, ready to preview and link.",

@@ -1,0 +1,117 @@
+// Turns the game's names for its events into something to read: the moment they belong to (a group on
+// the page) and a title. "Kill3DYasuo" is in the group of takedowns as "Yasuo", and "AhriQ_cast3D" is
+// in the group of abilities as "Q · cast". The names themselves are English in every language.
+import type { SoundEvent } from "./service";
+
+/** the groups, in the order of the page */
+export const MOMENTS = [
+  "move",
+  "attack",
+  "ability",
+  "meet",
+  "kill",
+  "emote",
+  "life",
+  "item",
+  "team",
+  "other",
+] as const;
+
+export type Moment = (typeof MOMENTS)[number];
+
+/** how the names of a moment's events start; the first that fits counts */
+const STARTS: [RegExp, Moment][] = [
+  [/^(?:first)?move|^idle|^run|^homeguard/i, "move"],
+  [/^attack|^(?:basic|crit)\w*attack/i, "attack"],
+  [/^firstencounter|^nearby|^unique/i, "meet"],
+  [/^kill|^assist|^ace/i, "kill"],
+  [/^(?:joke|taunt|laugh|dance)/i, "emote"],
+  [/^(?:death|respawn|recall|levelup|lowhealth|revive)/i, "life"],
+  [/^(?:buyitem|useitem|shop|item)/i, "item"],
+  [/^(?:chat|ping|rallyteam|receive)/i, "team"],
+  [/^spell|^passive|^[pqwer](?![a-z])/i, "ability"],
+];
+
+/** groups in which every event has the same first word, so the title leaves it out */
+const ONE_KIND = /^(?:firstencounter|kill|attack|move)(?=[23]d)/i;
+
+/** an event with what the page says about it */
+export interface NamedEvent extends SoundEvent {
+  moment: Moment;
+  title: string;
+}
+
+/** how names are written: a champion's by its key, and "General" and "skin 14" in the page's words */
+export interface Names {
+  champion: (key: string) => string | undefined;
+  general: string;
+  skin: (number: number) => string;
+}
+
+/** the event as the page shows it; `champion` is whose event it is ("ahri") */
+export function named(event: SoundEvent, champion: string, names: Names): NamedEvent {
+  const { label } = event;
+  const isOwn = label.toLowerCase().startsWith(champion);
+  const own = isOwn ? label.slice(champion.length) : label;
+  const moment =
+    event.name === ""
+      ? "other"
+      : (STARTS.find(([start]) => start.test(own))?.[1] ?? fallback(isOwn));
+  return { ...event, moment, title: titleOf(own, names) };
+}
+
+/** without the events that have exactly the recordings of one before them: the game has two names for
+ *  many abilities. The filter still finds the other name */
+export function withoutTwins(events: NamedEvent[]): NamedEvent[] {
+  const byRecordings = new Map<string, NamedEvent>();
+  for (const event of events) {
+    const recordings = event.sounds.map(({ id }) => id).sort((a, b) => a - b);
+    const key = `${event.moment}/${recordings}`;
+    const first = byRecordings.get(key);
+    byRecordings.set(key, first ? { ...first, label: `${first.label} ${event.label}` } : event);
+  }
+  return [...byRecordings.values()];
+}
+
+/** the order of the keys on the ability bar, P for the passive */
+const KEYS = "PQWER";
+
+/** abilities by their key, then everything else as the game has it */
+export function inOrder(events: NamedEvent[]): NamedEvent[] {
+  const placeOf = ({ title, moment }: NamedEvent) => {
+    const key = /^(?:Spell · )?(P(?=assive)|[PQWER](?![a-z]))/.exec(title)?.[1];
+    return moment === "ability" && key ? KEYS.indexOf(key) : KEYS.length;
+  };
+  return [...events].sort((a, b) => placeOf(a) - placeOf(b));
+}
+
+/** an event named after the champion is about an ability of theirs */
+const fallback = (isOwn: boolean): Moment => (isOwn ? "ability" : "other");
+
+function titleOf(own: string, names: Names) {
+  const parts = own
+    .replace(ONE_KIND, "")
+    .split("_")
+    .flatMap((part) => describe(part, names));
+  return parts.filter(Boolean).join(" · ") || names.general;
+}
+
+/** a part of a name: what happens, then to whom ("cast3DAmumu"). 2D and 3D only say how it sounds */
+function describe(part: string, names: Names): string[] {
+  const [, action, target] = /^(.*?)(?:[2345][Dd])(.*)$/.exec(part) ?? [undefined, part, ""];
+  return [spaced(action), /^general$/i.test(target) ? "" : whom(target, names)];
+}
+
+/** "YasuoSkin18" is a champion's skin, "Yasuo" a champion and "StarGuardian" words */
+function whom(target: string, names: Names) {
+  const [, key, skin] = /^(.*?)(?:Skin(\d+))?$/i.exec(target) ?? [];
+  const name = names.champion((key ?? "").toLowerCase()) ?? spaced(key ?? "");
+  return skin ? `${name}, ${names.skin(Number(skin))}` : name;
+}
+
+/** "RRecastMissile" is "R Recast Missile" */
+const spaced = (words: string) =>
+  words
+    .replace(/([a-z])([A-Z\d])/g, "$1 $2")
+    .replace(/([A-Z\d])([A-Z][a-z])/g, "$1 $2")
+    .trim();

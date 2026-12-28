@@ -43,6 +43,7 @@ export const ChampionCard: FunctionComponent<ChampionCardProps> = ({
         tab={tab}
         patch={patch}
         champion={champion}
+        skin={skin}
         ability={ability}
         onAbility={setAbility}
         lang={lang}
@@ -129,6 +130,8 @@ interface TabPanelProps {
   tab: Tab;
   patch: string;
   champion: Champion;
+  /** the skin id in the hash */
+  skin: number;
   /** the ability picked on the Abilities tab */
   ability: number;
   onAbility: (ability: number) => void;
@@ -136,12 +139,12 @@ interface TabPanelProps {
 }
 
 /** the open tab's panel */
-function TabPanel({ tab, patch, champion, ability, onAbility, lang }: TabPanelProps) {
+function TabPanel({ tab, patch, champion, skin, ability, onAbility, lang }: TabPanelProps) {
   if (tab === "stats") {
     return <PlaystylePanel champion={champion} />;
   }
   if (tab === "voice") {
-    return <VoicePanel patch={patch} champion={champion} />;
+    return <VoicePanel patch={patch} champion={champion} skin={skin} />;
   }
   return (
     <AbilityPanel

@@ -1,0 +1,228 @@
+// The page's state as signals: the picks, the champions and skins to pick from, and the sounds. What was
+// there stays up until the next is in, so the page does not jump.
+import { computed, signal } from "@preact/signals";
+import { findSkin, loadSkins, type SkinList } from "../../../lib/champion-skins";
+import type { Translate } from "../../../lib/dict";
+import { riotLocale } from "../../../lib/localized";
+import { ServiceError } from "../../../lib/service";
+import { addressOf, type Picks, picksInAddress } from "./address";
+import { type ChampionList, loadChampions } from "./champions";
+import { inOrder, MOMENTS, type NamedEvent, named, withoutTwins } from "./moments";
+import { createPlayer, type Track } from "./player";
+import {
+  type Kind,
+  type PatchName,
+  type PatchSounds,
+  patchNames,
+  patchSounds,
+  recordingsIn,
+  type SkinSounds,
+  skinSounds,
+} from "./service";
+
+const ENGLISH = "en_us";
+const FIRST_CHAMPION = "ahri";
+/** the language picked last, for the next visit */
+const LANGUAGE_KEY = "cd.sounds.lang";
+const NOT_FOUND = 404;
+const TOO_MANY = 429;
+
+/** how the sounds stand: `noPatch` when this patch has none at all, `none` for this skin */
+export type Status = "waiting" | "done" | "none" | "noPatch" | "crowded" | "failed";
+
+/** a group of events on the page */
+export interface Group {
+  moment: (typeof MOMENTS)[number];
+  events: NamedEvent[];
+}
+
+export type Sounds = ReturnType<typeof createSounds>;
+
+/** the sounds of one patch ("lol/latest"), starting with the picks in the address */
+export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
+  const picks = signal<Picks>(picksInAddress());
+  const patches = signal<PatchName[]>([]);
+  const patchInfo = signal<PatchSounds | null>(null);
+  const championList = signal<ChampionList>({ champions: [] });
+  const skins = signal<SkinList | undefined>(undefined);
+  const sounds = signal<SkinSounds | null>(null);
+  const status = signal<Status>("waiting");
+  const filter = signal("");
+  let running: AbortController | undefined;
+
+  const champion = computed(() =>
+    championList.value.champions.find(({ key }) => key === picks.value.champion),
+  );
+  const skin = computed(() => findSkin(skins.value, picks.value.skin));
+
+  /** the events of the picked kind, with their titles */
+  const events = computed(() => {
+    const names = new Map(championList.value.champions.map(({ key, name }) => [key, name]));
+    const style = {
+      champion: (key: string) => names.get(key),
+      general: t("general"),
+      skin: (number: number) => t("skin", { n: number }),
+    };
+    const { champion: owner = "", banks = [] } = sounds.value ?? {};
+    return withoutTwins(
+      banks
+        .filter(({ kind }) => kind === picks.value.kind)
+        .flatMap((bank) => bank.events.map((event) => named(event, owner, style))),
+    );
+  });
+
+  /** the events that fit the filter, by moment */
+  const groups = computed<Group[]>(() => {
+    const words = filter.value.toLowerCase().split(/\s+/);
+    const shown = events.value.filter(({ title, label }) => {
+      const text = `${title} ${label}`.toLowerCase();
+      return words.every((word) => text.includes(word));
+    });
+    return MOMENTS.map((moment) => ({
+      moment,
+      events: inOrder(shown.filter((event) => event.moment === moment)),
+    })).filter((group) => group.events.length > 0);
+  });
+
+  const tracks = computed(() =>
+    groups.value.flatMap((group) => group.events.flatMap((event) => tracksOf(event))),
+  );
+  const player = createPlayer(() => tracks.value, ended);
+
+  /** an event's recordings, ready to play */
+  function tracksOf({ name, title, moment, sounds: recordings }: NamedEvent): Track[] {
+    return recordings.map(({ id, seconds, file }, index) => ({
+      key: `${name}/${id}`,
+      seconds,
+      title,
+      moment,
+      take: index + 1,
+      takes: recordings.length,
+      url: `${sounds.value?.root ?? ""}${file}`,
+    }));
+  }
+
+  /** how many recordings each kind has */
+  const counts = computed(() => {
+    const banks = sounds.value?.banks ?? [];
+    const countOf = (kind: Kind) =>
+      recordingsIn(banks.filter((bank) => bank.kind === kind).flatMap((bank) => bank.events));
+    return { voice: countOf("voice"), effects: countOf("effects") };
+  });
+
+  function pick(change: Partial<Picks>) {
+    const before = picks.value;
+    const isNewChampion = Boolean(change.champion) && change.champion !== before.champion;
+    picks.value = { ...before, ...(isNewChampion ? { skin: 0 } : {}), ...change };
+    history.replaceState(history.state, "", addressOf(picks.value));
+    if (change.language) {
+      window.CD.setStored(LANGUAGE_KEY, change.language);
+    }
+    if (isNewChampion) {
+      skins.value = undefined;
+      loadPickedSkins();
+    }
+    if (change.kind && Object.keys(change).length === 1) {
+      return; // both kinds are there already
+    }
+    load();
+  }
+
+  async function loadPickedSkins() {
+    const { champion: asked } = picks.value;
+    const list = await loadSkins(patch, asked);
+    if (picks.value.champion === asked) {
+      skins.value = list;
+    }
+  }
+
+  async function load() {
+    running?.abort();
+    running = new AbortController();
+    const { signal: stopped } = running;
+    status.value = "waiting";
+    try {
+      const found = await skinSounds(patch, picks.value, stopped);
+      if (stopped.aborted) {
+        return;
+      }
+      player.clear();
+      sounds.value = found;
+      status.value = "done";
+    } catch (error) {
+      if (!stopped.aborted) {
+        player.clear();
+        sounds.value = null;
+        status.value = statusOf(error, "none");
+      }
+    }
+  }
+
+  /** the patches to change to; without them the page has only its own */
+  async function loadPatches() {
+    patches.value = await patchNames(ended).catch(() => []);
+  }
+
+  /** what the patch has, then the picks that fit it, then their sounds */
+  async function start() {
+    status.value = "waiting";
+    try {
+      const info = await patchSounds(patch, ended);
+      patchInfo.value = info;
+      picks.value = {
+        ...picks.value,
+        champion: info.champions.includes(picks.value.champion)
+          ? picks.value.champion
+          : FIRST_CHAMPION,
+        language: firstOf(info.languages, [
+          picks.value.language,
+          window.CD.getStored(LANGUAGE_KEY) || "",
+          riotLocale(),
+          ENGLISH,
+        ]),
+      };
+      loadPickedSkins();
+      load();
+      championList.value = await loadChampions(patch, info.champions);
+    } catch (error) {
+      if (!ended.aborted && !patchInfo.value) {
+        status.value = statusOf(error, "noPatch");
+      }
+    }
+  }
+
+  ended.addEventListener("abort", () => running?.abort(), { once: true });
+  loadPatches();
+  start();
+  return {
+    patch,
+    patches,
+    picks,
+    patchInfo,
+    championList,
+    champion,
+    skins,
+    skin,
+    sounds,
+    status,
+    filter,
+    groups,
+    counts,
+    player,
+    tracksOf,
+    pick,
+    again: () => (patchInfo.value ? load() : start()),
+  };
+}
+
+/** the first wish that is there, else the first there is */
+const firstOf = (there: string[], wishes: string[]) =>
+  wishes.find((wish) => there.includes(wish)) ?? there[0] ?? ENGLISH;
+
+function statusOf(error: unknown, missing: Status): Status {
+  const code = error instanceof ServiceError ? error.status : 0;
+  if (code === NOT_FOUND) {
+    return missing;
+  }
+  return code === TOO_MANY ? "crowded" : "failed";
+}

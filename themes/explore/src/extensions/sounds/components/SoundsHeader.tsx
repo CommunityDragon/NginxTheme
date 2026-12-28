@@ -1,0 +1,143 @@
+// Whose sounds these are: the champion's portrait and name, which open the list of champions, the
+// skin's name, the patch, the language of the voices and the download of everything.
+import type { FunctionComponent } from "preact";
+import { Icon } from "../../../components/Icon";
+import type { Translate } from "../../../lib/dict";
+import { langAttributeOf } from "../../../lib/localized";
+import { pageUrl } from "../../../lib/page-url";
+import { addressOf } from "../state/address";
+import type { Sounds } from "../state/sounds";
+
+/** SoundsHeader's props */
+export interface SoundsHeaderProps {
+  t: Translate;
+  sounds: Sounds;
+}
+
+/** portrait, names, language and download; each is as high before its data is there */
+export const SoundsHeader: FunctionComponent<SoundsHeaderProps> = ({ t, sounds }) => {
+  const { kind, skin: number } = sounds.picks.value;
+  const { lang } = sounds.championList.value;
+  const skins = sounds.skins.value;
+  const skin = sounds.skin.value;
+  const root = sounds.sounds.value?.root;
+  const hasSounds = sounds.counts.value[kind] > 0;
+
+  return (
+    <div class="sounds-header">
+      <span class="sounds-header__portrait">
+        {sounds.champion.value && <img src={sounds.champion.value.icon} alt="" />}
+      </span>
+      <div class="sounds-header__names">
+        <ChampionSelect t={t} sounds={sounds} lang={lang} />
+        <span class="sounds-header__skin" lang={skins?.locale && langAttributeOf(skins.locale)}>
+          {number === 0
+            ? sounds.champion.value?.title
+            : skins && (skin?.name || t("skin", { n: number }))}
+        </span>
+      </div>
+      <div class="sounds-header__tools">
+        <PatchSelect t={t} sounds={sounds} />
+        <LanguageSelect t={t} sounds={sounds} />
+        <a
+          class="btn"
+          href={root && hasSounds ? `${root}${kind}.zip` : undefined}
+          aria-disabled={!hasSounds}
+          aria-label={t("downloadAll")}
+          download=""
+        >
+          <Icon name="download" class="sm" />
+          <span>{t("downloadAll")}</span>
+        </a>
+      </div>
+    </div>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  SoundsHeader.displayName = "SoundsHeader";
+}
+
+/** the champion's name, with the browser's own list of champions over it */
+function ChampionSelect({ t, sounds, lang }: SoundsHeaderProps & { lang?: string }) {
+  return (
+    <span class="sounds-header__champion" lang={lang}>
+      <h2>{sounds.champion.value?.name}</h2>
+      <Icon name="down" class="sm" />
+      <select
+        aria-label={t("champion")}
+        value={sounds.picks.value.champion}
+        onChange={(e) => sounds.pick({ champion: e.currentTarget.value })}
+      >
+        {sounds.championList.value.champions.map(({ key, name }) => (
+          <option key={key} value={key}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </span>
+  );
+}
+
+/** the patches with sounds; another one is another page */
+function PatchSelect({ t, sounds }: SoundsHeaderProps) {
+  const [game, current] = sounds.patch.split("/");
+  const [latest, ...others] = sounds.patches.value;
+  // latest is there under its number too
+  const patches = latest
+    ? [latest, ...others.filter(({ name }) => name !== latest.version || name === current)]
+    : [{ name: current, version: current }];
+  return (
+    <span class="chip sounds-header__patch">
+      <select
+        aria-label={t("patch")}
+        title={t("patch")}
+        value={current}
+        onChange={(e) =>
+          location.assign(
+            pageUrl(`/${game}/${e.currentTarget.value}/${addressOf(sounds.picks.value)}`),
+          )
+        }
+      >
+        {patches.map(({ name, version }) => (
+          <option key={name} value={name}>
+            {name === version ? name : `${name} · ${version}`}
+          </option>
+        ))}
+      </select>
+    </span>
+  );
+}
+
+/** the languages by their own names: "日本語", "Español (España)" */
+function LanguageSelect({ t, sounds }: SoundsHeaderProps) {
+  const languages = sounds.patchInfo.value?.languages ?? [];
+  return (
+    <span class="chip sounds-header__language">
+      <Icon name="globe" class="sm" />
+      <select
+        aria-label={t("language")}
+        title={t("language")}
+        value={sounds.picks.value.language}
+        disabled={languages.length === 0}
+        onChange={(e) => sounds.pick({ language: e.currentTarget.value })}
+      >
+        {languages.map((language) => (
+          <option key={language} value={language}>
+            {nameOf(language)}
+          </option>
+        ))}
+      </select>
+    </span>
+  );
+}
+
+/** languages the game has more than one of, so the country tells them apart */
+const WITH_COUNTRY = new Set(["es", "zh"]);
+
+function nameOf(locale: string) {
+  const [language, country] = locale.split("_");
+  const tag = WITH_COUNTRY.has(language) ? `${language}-${country.toUpperCase()}` : language;
+  const name = new Intl.DisplayNames([tag], { type: "language" }).of(tag) ?? locale;
+  return name.charAt(0).toLocaleUpperCase(tag) + name.slice(1);
+}

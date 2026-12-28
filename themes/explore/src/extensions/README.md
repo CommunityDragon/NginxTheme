@@ -99,21 +99,21 @@ is instant.
 Don't load on every page what one button needs: handle the button as a trigger, which starts on the
 press and prefetches on hover.
 
-| Extension                                                                         | Starts on                                                                                                                                |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `settings`                                                                        | a press on the gear (prefetched on hover), or `nav:open`; prefetched on idle after 2.5 s                                                 |
-| `navmenu`                                                                         | a press or hover on a nav menu button                                                                                                    |
-| `search`                                                                          | a press on a search button (runs `search.open`), focus in one, `/` (not on folder pages: the filter takes it), Ctrl/Cmd+K, or `nav:open` |
-| `sort`                                                                            | a press on a column head; prefetched on hover                                                                                            |
-| `grid`                                                                            | a press on the list/grid toggle, or `html.is-grid-view` (grid mode at load)                                                              |
-| `patch`                                                                           | a press on the crumb's patch pill, or on idle where it exists                                                                            |
-| `details`                                                                         | folder pages without a view (its place)                                                                                                  |
-| `side`, `pins`                                                                    | idle, on folder pages at 1241px and wider (their places)                                                                                 |
-| `vlist`                                                                           | a listing with rows (its places), or another extension using `list:rows`                                                                 |
-| `ver`                                                                             | idle, when the cached version numbers are older than 6 h                                                                                 |
-| `land`                                                                            | home and each game's root (its place)                                                                                                    |
-| `nf`                                                                              | the 404 page (its place)                                                                                                                 |
-| `bin`, `cdn`, `docs`, `inside`, `champion`, `emblem`, `model`, `runes`, `tftplan` | their view                                                                                                                               |
+| Extension                                                                                   | Starts on                                                                                                                                |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `settings`                                                                                  | a press on the gear (prefetched on hover), or `nav:open`; prefetched on idle after 2.5 s                                                 |
+| `navmenu`                                                                                   | a press or hover on a nav menu button                                                                                                    |
+| `search`                                                                                    | a press on a search button (runs `search.open`), focus in one, `/` (not on folder pages: the filter takes it), Ctrl/Cmd+K, or `nav:open` |
+| `sort`                                                                                      | a press on a column head; prefetched on hover                                                                                            |
+| `grid`                                                                                      | a press on the list/grid toggle, or `html.is-grid-view` (grid mode at load)                                                              |
+| `patch`                                                                                     | a press on the crumb's patch pill, or on idle where it exists                                                                            |
+| `details`                                                                                   | folder pages without a view (its place)                                                                                                  |
+| `side`, `pins`                                                                              | idle, on folder pages at 1241px and wider (their places)                                                                                 |
+| `vlist`                                                                                     | a listing with rows (its places), or another extension using `list:rows`                                                                 |
+| `ver`                                                                                       | idle, when the cached version numbers are older than 6 h                                                                                 |
+| `land`                                                                                      | home and each game's root (its place)                                                                                                    |
+| `nf`                                                                                        | the 404 page (its place)                                                                                                                 |
+| `bin`, `cdn`, `docs`, `inside`, `sounds`, `champion`, `emblem`, `model`, `runes`, `tftplan` | their view                                                                                                                               |
 
 ## What it gets: `ext`
 
@@ -186,8 +186,8 @@ rule throws in development and is logged in production.
 | `side.panel`     | owned | `#sidex`                | the side column's extras: where you are, recent folders | folder pages, 1241px and up, idle | side                                    |
 | `side`           | stack | `#side`                 | blocks in the side column                               | folder pages, 1241px and up, idle | pins                                    |
 | `view.root`      | owned | `#vwroot`               | a view that draws the whole area                        | (its view)                        | champion, emblem, model, runes, tftplan |
-| `view.center`    | stack | `#center`               | a view's main column, under the path bar                | (its view)                        | bin, cdn, docs, inside                  |
-| `view.side`      | stack | `#side`                 | a view's side column                                    | (its view)                        | bin, cdn, docs, inside                  |
+| `view.center`    | stack | `#center`               | a view's main column, under the path bar                | (its view)                        | bin, cdn, docs, inside, sounds          |
+| `view.side`      | stack | `#side`                 | a view's side column                                    | (its view)                        | bin, cdn, docs, inside, sounds          |
 | `view.actions`   | stack | `#center>.pathbar`      | buttons on the path bar                                 |                                   | bin                                     |
 | `details`        | owned | `#details`              | the details panel                                       | folder pages without a view       | details, bin                            |
 | `details.top`    | stack | `#dw`                   | a widget at the top of the details panel                |                                   | (none yet)                              |
@@ -297,7 +297,7 @@ shows.
   reads them: the page's language, else English, else the key, with `{name}` placeholders filled. A
   plural (`{"one": …, "other": …}`) is picked by `count`, or else by `values.n`. The build bundles
   the English with the chunk and loads the page's language before the setup runs
-  (`tooling/plugin/index.ts`). bin, cdn, docs and inside do this. Without an `i18n/` folder, `ext.t`
+  (`tooling/plugin/index.ts`). bin, cdn, docs, inside and sounds do this. Without an `i18n/` folder, `ext.t`
   returns the key.
 - **The site's strings** are in `src/i18n/locales/en.json`, read with `t` and `tn` from
   `src/api/`. An extension that has no folder of its own keeps its strings there under its id

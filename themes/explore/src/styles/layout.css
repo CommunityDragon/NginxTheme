@@ -16,7 +16,9 @@
   display: none;
 }
 /* tool views draw their own panes (marked .view-box); the listing under them never paints */
-:is(.has-view-cdn, .has-view-docs, .has-view-inside) :is(#center, #side) > :not(.view-box),
+:is(.has-view-cdn, .has-view-docs, .has-view-inside, .has-view-sounds)
+  :is(#center, #side)
+  > :not(.view-box),
 .has-view-bin :is(#center, #side) > :not(.view-box, .pathbar),
 .has-view-bin .pathbar > .pathbar__actions:not(.view-box) {
   display: none !important;

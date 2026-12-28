@@ -1,8 +1,10 @@
 // The card's Voice tab: a row for the pick line, the ban line and the music sting, those the
-// champion has.
+// champion has, and the way to all of the picked skin's sounds (extensions/sounds).
 import type { FunctionComponent } from "preact";
 import { t } from "../../../api";
+import { Icon } from "../../../components/Icon";
 import { lolGameDataUrl } from "../../../lib/game-data";
+import { soundsUrl } from "../../../lib/sounds-url";
 import type { Champion } from "../state/types";
 import { VoiceLine } from "./VoiceLine";
 
@@ -12,10 +14,12 @@ export interface VoicePanelProps {
   patch: string;
   /** the champion shown */
   champion: Champion;
+  /** the picked skin's id */
+  skin: number;
 }
 
 /** a row for each voice line the champion has */
-export const VoicePanel: FunctionComponent<VoicePanelProps> = ({ patch, champion }) => (
+export const VoicePanel: FunctionComponent<VoicePanelProps> = ({ patch, champion, skin }) => (
   <div class="voice-panel">
     {(
       [
@@ -32,6 +36,10 @@ export const VoicePanel: FunctionComponent<VoicePanelProps> = ({ patch, champion
           file={(path || "").split("/").slice(-2).join("/")}
         />
       ))}
+    <a class="chip voice-panel__all" href={soundsUrl(patch, champion.alias, skin)}>
+      <Icon name="voice" class="sm" />
+      {t("champion.vAll")}
+    </a>
   </div>
 );
 
