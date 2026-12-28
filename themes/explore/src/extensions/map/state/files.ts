@@ -7,6 +7,7 @@ import { boardOf, boxOf, groundOf } from "./ground.ts";
 import { type Choices, choicesOf, isArena, type Rule, readRules } from "./layers.ts";
 import { type MapGeometry, parseMapGeometry } from "./mapgeo.ts";
 import { readMaterials } from "./materials.ts";
+import { type Placement, readPlacements } from "./placements.ts";
 import { type Piece, piecesOf } from "./renderer.ts";
 import { type Bounds, type Light, readSettings } from "./settings.ts";
 
@@ -14,6 +15,8 @@ export interface LoadedMap {
   id: string;
   geometry: MapGeometry;
   pieces: Piece[];
+  /** what stands on it (figures.ts) */
+  placements: Placement[];
   rules: Map<number, Rule>;
   choices: Choices;
   ground: Ground;
@@ -45,6 +48,7 @@ export async function loadMap(
     id,
     geometry,
     pieces,
+    placements: readPlacements(bin),
     rules,
     choices: choicesOf(geometry, pieces, rules, id),
     ground: isArena(id) ? boardOf(pieces, bounds) : groundOf(geometry, pieces, bounds),

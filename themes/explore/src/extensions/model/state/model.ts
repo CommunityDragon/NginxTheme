@@ -55,6 +55,7 @@ const bareLook = (file: string): SkinModel => ({
   textures: new Map(),
   materials: new Map(),
   hidden: new Set(),
+  scale: 1,
   order: [],
 });
 

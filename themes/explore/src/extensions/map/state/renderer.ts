@@ -10,12 +10,15 @@ import {
   type MeshBuffers,
   type Shader,
 } from "../../../lib/scene/graphics.ts";
-import { type Matrix, MIRROR, multiply } from "../../../lib/scene/matrix.ts";
+import { MIRROR, multiply } from "../../../lib/scene/matrix.ts";
 import { nameHash } from "../../../lib/scene/name-hash.ts";
 import type { View } from "../../../lib/scene/view.ts";
+import { type Attendance, createCrowd } from "./crowd.ts";
+import type { Group } from "./figures.ts";
 import type { MapGeometry, MapMesh, Use, VertexInput } from "./mapgeo.ts";
 import { type MapMaterial, picturePath } from "./materials.ts";
 import type { Bounds, Light } from "./settings.ts";
+import { sightOf } from "./sight.ts";
 import { valueReader, vertexCount } from "./vertices.ts";
 
 /** a mesh's flags: a decal lies on another mesh; the last one shows only with fewer effects on */
@@ -119,6 +122,8 @@ export interface Scene {
   bounds: Bounds;
   /** the path of that picture, undefined for a map without */
   grass: string | undefined;
+  /** who stands on it, undefined to leave them all out */
+  figures: Attendance | undefined;
 }
 
 export type MapRenderer = NonNullable<ReturnType<typeof createMapRenderer>>;
@@ -176,6 +181,7 @@ export function createMapRenderer(canvas: HTMLCanvasElement) {
   /** pictures that are not there: what wears one is left out, as nobody knows how it looks */
   const missing = new Set<string>();
 
+  const crowd = createCrowd(gl);
   let meshes = new Map<MapMesh, MeshBuffers>();
   let buffers: WebGLBuffer[] = [];
   let solid: Piece[] = [];
@@ -222,6 +228,7 @@ export function createMapRenderer(canvas: HTMLCanvasElement) {
     for (const texture of pictures.values()) {
       gl.deleteTexture(texture);
     }
+    crowd.clear();
     meshes = new Map();
     buffers = [];
     pictures.clear();
@@ -259,7 +266,13 @@ export function createMapRenderer(canvas: HTMLCanvasElement) {
     return sampler;
   }
 
-  function draw({ view, isShown, light, bounds, grass }: Scene) {
+  function bindGrass(picture: WebGLTexture | undefined) {
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, picture ?? white);
+    gl.bindSampler(2, samplerOf([false, false]));
+  }
+
+  function draw({ view, isShown, light, bounds, grass, figures }: Scene) {
     const matrix = multiply(view.viewProjection, MIRROR);
     const isSeen = sightOf(matrix);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -282,9 +295,7 @@ export function createMapRenderer(canvas: HTMLCanvasElement) {
     gl.vertexAttrib3f(PLACES.normal ?? 1, 0, 1, 0);
     gl.uniform4fv(shader.uniform("bounds"), [...bounds.low, ...bounds.high]);
     const grassMap = grass === undefined ? undefined : pictures.get(grass);
-    gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D, grassMap ?? white);
-    gl.bindSampler(2, samplerOf([false, false]));
+    bindGrass(grassMap);
 
     const drawPiece = drawer(gl, shader, {
       buffersOf: (mesh) => meshes.get(mesh),
@@ -300,6 +311,18 @@ export function createMapRenderer(canvas: HTMLCanvasElement) {
     gl.disable(gl.BLEND);
     for (const piece of solid.filter((one) => shown(one) && !isSquare(one))) {
       drawPiece(piece);
+    }
+
+    if (figures) {
+      // their pictures say themselves how they go on past their edges
+      for (const unit of [0, 1, 2]) {
+        gl.bindSampler(unit, null);
+      }
+      crowd.draw(view, isSeen, figures);
+      gl.useProgram(shader.program);
+      gl.depthFunc(gl.LEQUAL);
+      gl.frontFace(gl.CW);
+      bindGrass(grassMap);
     }
 
     // laid over what is there, so it hides nothing; without its picture it would be a grey sheet
@@ -320,6 +343,9 @@ export function createMapRenderer(canvas: HTMLCanvasElement) {
   return {
     setMap,
     setPicture,
+    addFigures: (group: Group) => crowd.add(group),
+    /** whether any of the figures moves */
+    isLively: () => crowd.isMoving(),
     draw,
     /** fits the canvas to its box; how wide it is for its height */
     resize() {
@@ -418,19 +444,4 @@ function rankOf({ mesh: { low, high, flags } }: Piece, eye: number[]) {
   const place = low.map((value, k) => (value + high[k]) / 2);
   const away = Math.hypot(place[0] + eye[0], place[1] - eye[1], place[2] - eye[2]);
   return (flags & Flag.decal) !== 0 ? away + 1e9 : away;
-}
-
-/** says whether a mesh's box is in front of the camera: outside one of the picture's edges it is not */
-function sightOf(matrix: Matrix) {
-  const row = (place: number) => [0, 4, 8, 12].map((column) => matrix[column + place]);
-  const last = row(3);
-  const edges = [0, 1, 2].flatMap((place) => {
-    const line = row(place);
-    return [last.map((value, k) => value + line[k]), last.map((value, k) => value - line[k])];
-  });
-  return ({ low, high }: MapMesh) =>
-    edges.every((edge) => {
-      const nearest = low.map((value, k) => (edge[k] > 0 ? high[k] : value));
-      return edge[0] * nearest[0] + edge[1] * nearest[1] + edge[2] * nearest[2] + edge[3] >= 0;
-    });
 }

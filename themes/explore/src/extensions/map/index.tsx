@@ -7,7 +7,9 @@
 //                     tells whether one is whole)
 //   state/files       fetches all that for one map, state/ground where the game is played on it
 //   state/pictures    fetches the pictures its meshes wear
-//   state/renderer    draws it (WebGL 2), state/flight is the camera over it
+//   state/placements  finds who stands on it, state/figures fetches them: turrets, monsters, animals
+//   state/renderer    draws it (WebGL 2), with the figures in state/crowd; state/flight is the camera over
+//                     it, state/sight says what that sees, state/clock when the next picture is due
 //   state/glb         writes what shows as a .glb, state/save fetches what goes into it
 //   state/names       the maps of the patch and what they are called
 //   state/viewer      ties them together for the components
@@ -16,6 +18,7 @@ import { MapView } from "./components/MapView";
 import type manifest from "./manifest";
 import { createMapViewer } from "./state/viewer";
 import "../../styles/game-views.css";
+import "../../styles/toggle-switch.css";
 import "./map.css";
 
 export default defineExtension<typeof manifest>((ext) => {

@@ -80,7 +80,7 @@ function picturesOf(pieces: Piece[]): Wanted[] {
 }
 
 /** the small copy, or the original when that does not come; undefined when neither does */
-async function loadPicture(url: string, side: 512 | 1024, { signal }: Downloads) {
+export async function loadPicture(url: string, side: 512 | 1024, { signal }: Downloads) {
   for (const address of [smallPicture(url, side), url]) {
     const response = address ? await fetch(address, { signal }).catch(() => undefined) : undefined;
     signal.throwIfAborted();

@@ -59,6 +59,21 @@ test("every version of the file reads the same", () => {
   }
 });
 
+test("a mesh whose end is missing does not take the next one with it", () => {
+  const tiles = [
+    { material: "Glass", isCutShort: true },
+    { material: "Ground", at: [100, 0] as [number, number], light: "ASSETS/Lightmaps/0.tex" },
+  ];
+  const { meshes } = parseMapGeometry(mapFile(tiles, 17));
+  assert.deepEqual(
+    meshes.map(({ draws, light }) => [draws[0].material, light?.file]),
+    [
+      ["Glass", undefined],
+      ["Ground", "ASSETS/Lightmaps/0.tex"],
+    ],
+  );
+});
+
 test("a file that is no map says so", () => {
   assert.throws(() => parseMapGeometry(mapFile([], 19)), /version 19/);
   assert.throws(() => parseMapGeometry(new TextEncoder().encode("nothing of it").buffer), /not a/);
@@ -140,6 +155,7 @@ test("materials say how their picture is laid over what is behind", () => {
     Leaves: material("leaves.tex", {}, "DefaultEnv_Flat_AlphaTest"),
     Mirror: material("mirror.tex", {}, "PlanarReflection"),
     Sky: material("sky.tex", { shaderMacros: { NO_BAKED_LIGHTING: "1" } }),
+    Bush: material("bush.tex", { shaderMacros: { FEATURE_MASKED: "1" } }),
     "{0000002a}": { __type: "VfxSystemDefinitionData" },
   });
   const named = (name: string) => materials.get(nameHash(name));
@@ -148,12 +164,14 @@ test("materials say how their picture is laid over what is behind", () => {
   assert.equal(named("Glow")?.blend, "add");
   assert.equal(named("Shadow")?.blend, "multiply");
   assert.equal(named("Wall")?.blend, "solid");
+  assert.ok(named("Bush")?.cut);
+  assert.equal(named("Rock")?.cut, 0);
   assert.deepEqual([named("Writer")?.blend, named("Writer")?.marks], ["none", 7]);
   assert.equal(named("Leaves")?.cut, 0.3);
   assert.equal(named("Rock")?.isLit, true);
   assert.equal(named("Sky")?.isLit, false);
   assert.equal(named("Mirror"), undefined);
-  assert.equal(materials.size, 8);
+  assert.equal(materials.size, 9);
 });
 
 test("a sky's colour lies over its picture when the switch for it is on", () => {
@@ -379,6 +397,8 @@ test("what a visitor picked survives in the address", () => {
     map: undefined,
     layers: { layer: undefined, pit: undefined },
     stand: undefined,
+    isBare: false,
   });
-  assert.equal(picksHash({ layers: {} }), "");
+  assert.equal(picksHash({ layers: {}, isBare: false }), "");
+  assert.equal(readPicks(picksHash({ layers: {}, isBare: true })).isBare, true);
 });

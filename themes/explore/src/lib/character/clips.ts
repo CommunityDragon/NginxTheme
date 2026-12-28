@@ -86,6 +86,8 @@ interface GraphEvent {
   mEndFrame?: number;
   mShowSubmeshList?: string[];
   mHideSubmeshList?: string[];
+  /** only for the portrait that the game draws beside the health bar */
+  ApplyOnlyToAvatarMeshes?: boolean;
   mJointNameToOverride?: string;
   mJointNameToSnapTo?: string;
   mEffectKey?: string;
@@ -264,7 +266,9 @@ function readClip(key: string, data: GraphClip, character: string): Clip | undef
     to: data.EndFrame ?? Number.POSITIVE_INFINITY,
     frameTime: data.mTickDuration ?? 0,
     along: [],
-    partChanges: eventsOf("SubmeshVisibilityEventData").map(partChange),
+    partChanges: eventsOf("SubmeshVisibilityEventData")
+      .filter((event) => !event.ApplyOnlyToAvatarMeshes)
+      .map(partChange),
     snaps: eventsOf("JointSnapEventData").map(jointSnap),
     effects: eventsOf("ParticleEventData").map(clipEffect),
     idleSwitches: eventsOf("IdleParticlesVisibilityEventData")

@@ -78,6 +78,9 @@ const CUTS: [RegExp, number][] = [
   [/AlphaTest$|TFT_Wind_Simple$|_Island$|TreeCanopy/, 0.3],
 ];
 
+/** how solid that is for any other shader that is told to do so */
+const MASKED_CUT = 0.3;
+
 /** the names of a picture's own colours among a material's pictures, the likeliest first */
 const PICTURES = [/^diffuse_?texture$/i, /diffuse/i, /_MainTex|Top_Texture|ColorTexture/i];
 /** the tints and what they count for: the game's 0.5 leaves a colour as it is */
@@ -154,15 +157,17 @@ function readMaterial(json: MaterialJson): MapMaterial | undefined {
   }
 
   const params = new Map((json.paramValues ?? []).map((param) => [param?.name, param?.value]));
-  const isTested = CUTS.find(([name]) => name.test(shader));
-  const cut = params.get("AlphaTestValue") ?? params.get("Opacity_Clip");
   const macros = { ...json.shaderMacros, ...pass.shaderMacros };
+  const [, usualCut] =
+    CUTS.find(([name]) => name.test(shader)) ??
+    (macros.FEATURE_MASKED === "1" ? [shader, MASKED_CUT] : []);
+  const cut = params.get("AlphaTestValue") ?? params.get("Opacity_Clip");
   return {
     picture: picturePath(sampler.texturePath ?? ""),
     tint: tintOf(params, shader),
     overlay:
       (isOn(json, "USE_COLOR_BLEND") && params.get("Color_Blend")?.slice(0, 3)) || NO_OVERLAY,
-    cut: isTested ? (cut?.[0] ?? isTested[1]) : 0,
+    cut: usualCut === undefined ? 0 : (cut?.[0] ?? usualCut),
     blend: blendOf(pass),
     mask: pass.stencilEnable
       ? { compare: pass.stencilCompareFunc ?? Compare.always, number: numberOf(pass) }

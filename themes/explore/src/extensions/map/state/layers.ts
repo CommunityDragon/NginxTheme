@@ -5,6 +5,7 @@ import { nameHash } from "../../../lib/scene/name-hash.ts";
 import { type ArenaVersion, arenaVersions, isInArena } from "./arena.ts";
 import type { MapGeometry, MapMesh } from "./mapgeo.ts";
 import { passes } from "./materials.ts";
+import type { Placement } from "./placements.ts";
 import type { Piece } from "./renderer.ts";
 
 /** the versions that show now */
@@ -176,11 +177,17 @@ export function whatShows({ arena }: Choices, rules: Map<number, Rule>, now: Lay
     isInArena(mesh, bits) && passes(material.mask, written) && isRuled(mesh, rules, now);
 }
 
+/** says which of the things on the map stand there in these layers */
+export const whoStands =
+  (rules: Map<number, Rule>, now: Layers) =>
+  ({ layers, rule }: Placement) =>
+    (layers & now.layer) !== 0 && isRuled({ rule }, rules, now);
+
 function isMeshShown(mesh: MapMesh, rules: Map<number, Rule>, now: Layers) {
   // the ground of the first layer stays under every dragon's version, unless a rule takes it away
   const isAlways = mesh.change === Change.stays && (mesh.layers & FIRST_LAYER) !== 0;
   return (isAlways || (mesh.layers & now.layer) !== 0) && isRuled(mesh, rules, now);
 }
 
-const isRuled = ({ rule }: MapMesh, rules: Map<number, Rule>, now: Layers) =>
+const isRuled = ({ rule }: Pick<MapMesh, "rule">, rules: Map<number, Rule>, now: Layers) =>
   rules.get(rule)?.(now) ?? true;

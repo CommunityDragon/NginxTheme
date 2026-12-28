@@ -2,7 +2,8 @@
 // is made of, which texture each part of the mesh wears, and which parts the game hides at first.
 // Field names changed with the patches (material, Material), so they are read in any case.
 
-import { field, listField, textField } from "./fields.ts";
+import { nameHash } from "../scene/name-hash.ts";
+import { field, listField, numberField, textField } from "./fields.ts";
 import { filePath, type Material, mainTexture, readMaterial } from "./material.ts";
 
 /** a .bin.json: its objects by path */
@@ -24,6 +25,8 @@ export interface SkinModel {
   materials: Map<string, Material>;
   /** the parts the game hides until something shows them, in small letters */
   hidden: Set<string>;
+  /** how much larger the game shows it than its mesh is, 0 for something nobody should see */
+  scale: number;
   /** the parts in the order the game draws them, in small letters; the others come first */
   order: string[];
 }
@@ -36,8 +39,20 @@ export interface Skin {
   animations: string;
 }
 
-/** the file a link to another .bin's object is in: "Characters/Ahri/Animations/Skin0" */
-export const linkedBin = (link: string) => (link ? `data/${link.toLowerCase()}.bin.json` : "");
+/** a character has fewer skins than this, the animals and turrets included */
+const MOST_SKINS = 400;
+
+/** the file with the animations a skin links to: "Characters/Ahri/Animations/Skin0". Some files have the
+ *  link's number instead ("{1cc9362b}"): then it is one of the lists of the character whose mesh it is */
+function animationsFile(link: string, mesh: string) {
+  const folder = `characters/${mesh.split("/")[2]}/animations`;
+  const path = link.startsWith("{")
+    ? Array.from({ length: MOST_SKINS }, (_, skin) => `${folder}/skin${skin}`).find(
+        (candidate) => nameHash(candidate) === nameHash(link),
+      )
+    : link.toLowerCase();
+  return path ? `data/${path}.bin.json` : "";
+}
 
 /** the skin the file is about; undefined when it names no mesh. `elsewhere` finds a material that is not
  *  in the file */
@@ -63,7 +78,10 @@ export function readSkin(
     .filter((form) => form.mesh !== own.mesh);
   return {
     models: nameModels([own, ...forms]),
-    animations: linkedBin(textField(field(main, "skinAnimationProperties"), "animationGraphData")),
+    animations: animationsFile(
+      textField(field(main, "skinAnimationProperties"), "animationGraphData"),
+      own.mesh,
+    ),
   };
 }
 
@@ -102,6 +120,7 @@ function readModel(mesh: unknown, materialAt: (link: string) => Material | undef
     textures,
     materials,
     hidden: new Set(partNames(textField(mesh, "initialSubmeshToHide"))),
+    scale: numberField(mesh, "skinScale", 1),
     order: partNames(textField(mesh, "submeshRenderOrder")),
   };
 }

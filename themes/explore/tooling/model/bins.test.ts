@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { picksHash, readPicks, subjectOf } from "../../src/extensions/model/state/address.ts";
 import { labelOf, readClips } from "../../src/lib/character/clips.ts";
 import { hasMaterialsElsewhere, readSkin } from "../../src/lib/character/skin.ts";
+import { nameHash } from "../../src/lib/scene/name-hash.ts";
 
 const material = (path: string, label = "Diffuse_Texture") => ({
   samplerValues: [
@@ -72,6 +73,22 @@ test("a material for the whole skin, some of it in the file its skins share", ()
   assert.ok(skin?.models[0].material);
 });
 
+test("a list of animations that is named by a number is found by its skin", () => {
+  const { skinMeshProperties: mesh } = SKIN["Characters/Lux/Skins/Skin7"];
+  const withList = (name: string) =>
+    readSkin({
+      Skin: {
+        skinMeshProperties: { ...mesh, skinScale: 1.5 },
+        skinAnimationProperties: { animationGraphData: `{${numberOf(name)}}` },
+      },
+    });
+  const numberOf = (name: string) => nameHash(name).toString(16).padStart(8, "0");
+  const skin = withList("Characters/Lux/Animations/Skin7");
+  assert.equal(skin?.animations, "data/characters/lux/animations/skin7.bin.json");
+  assert.equal(skin?.models[0].scale, 1.5);
+  assert.equal(withList("Somewhere/Else")?.animations ?? "", "");
+});
+
 test("a .bin.json without a mesh is no skin", () => {
   assert.equal(readSkin({ __linked: [], Other: { name: "x" } }), undefined);
 });
@@ -92,6 +109,11 @@ const GRAPH = {
             mStartFrame: 4,
             mEndFrame: 9,
             mShowSubmeshList: ["Orb"],
+          },
+          Portrait: {
+            __type: "SubmeshVisibilityEventData",
+            mHideSubmeshList: ["Body"],
+            ApplyOnlyToAvatarMeshes: true,
           },
           Hand: {
             __type: "JointSnapEventData",
@@ -125,6 +147,9 @@ test("a graph's clips, idle and run first, each file once", () => {
   );
   // a sequence ends in its last clip, a draw in the likeliest one
   assert.equal(idle?.name, "Idle_Often");
+  const { named } = readClips(GRAPH, "ahri");
+  assert.equal(named("idle1")?.name, "Idle_Often");
+  assert.equal(named("Dance"), undefined);
 
   const spell = clips[4];
   assert.deepEqual([spell.from, spell.label], [3, "Spell 1 (Q)"]);

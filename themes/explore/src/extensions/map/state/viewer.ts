@@ -1,15 +1,18 @@
 // The map viewer: which map shows and which version of it, as signals the components read, and the actions
-// behind their buttons. It draws only when something changed.
+// behind their buttons. It draws only when something changed (clock.ts).
 import { batch, computed, signal } from "@preact/signals";
 import { type PageExt, patchRoot } from "../../../api";
-import { isMissing, startDownloads } from "../../../lib/scene/downloads.ts";
+import { type Downloads, isMissing, startDownloads } from "../../../lib/scene/downloads.ts";
 import { offerGlb } from "../../../lib/scene/glb-file.ts";
 import { mapOf, type Picks, picksHash, readPicks } from "./address.ts";
+import { createClock } from "./clock.ts";
+import { type Group, loadFigures } from "./figures.ts";
 import { grassIn, type LoadedMap, loadMap } from "./files.ts";
 import { createFlight, type Flight } from "./flight.ts";
-import { type Layers, whatShows } from "./layers.ts";
+import { type Layers, whatShows, whoStands } from "./layers.ts";
 import { loadMaps, type MapList, wordsOf } from "./names.ts";
 import { loadPictures } from "./pictures.ts";
+import type { Placement } from "./placements.ts";
 import { createMapRenderer, type MapRenderer, type Piece } from "./renderer.ts";
 import { makeMapGlb } from "./save.ts";
 
@@ -19,8 +22,6 @@ export type MapViewer = ReturnType<typeof createMapViewer>;
 
 /** hundreds of pictures come in one by one: the map is drawn with the new ones this often, in ms */
 const PICTURE_PAUSE = 150;
-/** the longest step of the camera, in seconds: a page from the background goes on where it was */
-const LONGEST_STEP = 0.1;
 
 export function createMapViewer(ext: PageExt) {
   const patch = ext.route.patch || ext.route.home;
@@ -39,6 +40,12 @@ export function createMapViewer(ext: PageExt) {
     map.value ? whatShows(map.value.choices, map.value.rules, layers.value) : () => false,
   );
   const list = signal<MapList | undefined>(undefined);
+  /** whether what stands on the map shows: turrets, monsters, animals */
+  const hasFigures = signal(!first.isBare);
+  /** says which of them stand there */
+  const stands = computed(() =>
+    map.value ? whoStands(map.value.rules, layers.value) : () => false,
+  );
   const canDraw = signal(true);
   /** whether the camera has left the view the map opened with */
   const isMoved = signal(false);
@@ -53,6 +60,7 @@ export function createMapViewer(ext: PageExt) {
   // ---- loading ----
 
   let load = new AbortController();
+  let current = startDownloads(load.signal, () => {});
   /** settles when the map's pictures are in, as far as they come */
   let pictured: Promise<void> = Promise.resolve();
   ext.signal.addEventListener("abort", () => load.abort(), { once: true });
@@ -67,6 +75,7 @@ export function createMapViewer(ext: PageExt) {
     const downloads = startDownloads(stopped, (share) => {
       progress.value = share;
     });
+    current = downloads;
     batch(() => {
       status.value = "loading";
       progress.value = 0;
@@ -79,6 +88,7 @@ export function createMapViewer(ext: PageExt) {
       stopped.throwIfAborted();
       show(loaded, picks);
       const isShown = (piece: Piece) => shows.value(piece);
+      fetchFigures(downloads);
       pictured = loadPictures(root, loaded, isShown, downloads, (path, image) => {
         if (image) {
           images.set(path, image);
@@ -95,6 +105,25 @@ export function createMapViewer(ext: PageExt) {
     }
   }
 
+  /** the map's figures, once: they are not asked for while the visitor wants none */
+  function fetchFigures(downloads: Downloads) {
+    const { value: shown } = map;
+    if (!shown || !hasFigures.value || shown === peopled) {
+      return;
+    }
+    peopled = shown;
+    const isShown = (placement: Placement) => stands.value(placement);
+    loadFigures(root, shown.placements, isShown, downloads, (group) => {
+      groups.push(group);
+      renderer?.addFigures(group);
+      redrawSoon();
+    }).catch((error) => {
+      if (!downloads.signal.aborted) {
+        console.error(error);
+      }
+    });
+  }
+
   function show(loaded: LoadedMap, { layers: picked, stand }: Picks) {
     const { layers: versions, pits, start } = loaded.choices;
     batch(() => {
@@ -106,6 +135,7 @@ export function createMapViewer(ext: PageExt) {
       };
     });
     images.clear();
+    groups = [];
     upload();
     flight?.land(loaded.ground, stand);
     isMoved.value = flight?.stand() !== undefined;
@@ -125,6 +155,7 @@ export function createMapViewer(ext: PageExt) {
         pit: pit === start.pit ? undefined : pit,
       },
       stand: flight?.stand(),
+      isBare: !hasFigures.value,
     });
     history.replaceState(history.state, "", hash || location.pathname + location.search);
   }
@@ -177,10 +208,20 @@ export function createMapViewer(ext: PageExt) {
 
   let renderer: MapRenderer | undefined;
   let flight: Flight | undefined;
-  let nextFrame = 0;
-  let lastTick = 0;
-  /** the map's pictures, for a card that comes back empty */
+  /** the map's pictures and its figures, for a card that comes back empty */
   const images = new Map<string, ImageBitmap>();
+  let groups: Group[] = [];
+  /** the map whose figures are here or on their way */
+  let peopled: LoadedMap | undefined;
+  /** a small screen gets tired of it, and some visitors do too */
+  const isStill =
+    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    matchMedia("(pointer: coarse)").matches;
+  const clock = createClock({
+    draw,
+    isLively: () => !isStill && hasFigures.value && renderer?.isLively() === true,
+  });
+  const { redraw } = clock;
 
   /** draws on the canvas until `gone` */
   function attach(canvas: HTMLCanvasElement, gone: AbortSignal) {
@@ -204,8 +245,7 @@ export function createMapViewer(ext: PageExt) {
     watch.observe(canvas);
     gone.addEventListener("abort", () => {
       watch.disconnect();
-      cancelAnimationFrame(nextFrame);
-      nextFrame = 0;
+      clock.stop();
       renderer?.dispose();
       renderer = undefined;
       flight = undefined;
@@ -218,12 +258,9 @@ export function createMapViewer(ext: PageExt) {
       for (const [path, image] of images) {
         renderer.setPicture(path, image);
       }
-    }
-  }
-
-  function redraw() {
-    if (nextFrame === 0) {
-      nextFrame = requestAnimationFrame(tick);
+      for (const group of groups) {
+        renderer.addFigures(group);
+      }
     }
   }
 
@@ -238,11 +275,8 @@ export function createMapViewer(ext: PageExt) {
     }
   }
 
-  function tick(now: number) {
-    nextFrame = 0;
-    const passed = lastTick > 0 ? Math.min(LONGEST_STEP, (now - lastTick) / 1000) : 1 / 60;
-    const isMoving = flight?.move(passed) === true;
-    lastTick = isMoving ? now : 0;
+  function draw(passed: number) {
+    const isFlying = flight?.move(passed) === true;
     if (renderer && flight && map.value) {
       renderer.draw({
         view: flight.look(renderer.resize()),
@@ -250,11 +284,10 @@ export function createMapViewer(ext: PageExt) {
         light: map.value.light,
         bounds: map.value.bounds,
         grass: grassIn(map.value, layers.value.layer),
+        figures: hasFigures.value ? { stands: stands.value, seconds: clock.seconds() } : undefined,
       });
     }
-    if (isMoving) {
-      redraw();
-    }
+    return isFlying;
   }
 
   open(first);
@@ -268,6 +301,7 @@ export function createMapViewer(ext: PageExt) {
     layers,
     list,
     canDraw,
+    hasFigures,
     isMoved,
     saving,
     save,
@@ -278,6 +312,12 @@ export function createMapViewer(ext: PageExt) {
     },
     setLayers(wanted: Partial<Layers>) {
       layers.value = { ...layers.value, ...wanted };
+      writeAddress();
+      redraw();
+    },
+    toggleFigures() {
+      hasFigures.value = !hasFigures.value;
+      fetchFigures(current);
       writeAddress();
       redraw();
     },

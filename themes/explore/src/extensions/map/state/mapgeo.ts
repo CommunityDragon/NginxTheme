@@ -7,6 +7,8 @@ import { ByteReader, FormatError } from "../../../lib/scene/bytes.ts";
 import type { Matrix } from "../../../lib/scene/matrix.ts";
 
 const MAGIC = "OEGM";
+/** how the path of a picture starts */
+const PICTURES = "ASSETS/";
 const [OLDEST, NEWEST] = [13, 18];
 /** a vertex layout has room for this many values, used or not */
 const LAYOUT_ROOM = 15;
@@ -163,6 +165,15 @@ class MapReader extends ByteReader {
   cover(): Cover {
     return { file: this.string(), scale: this.floats(2), shift: this.floats(2) };
   }
+
+  /** whether a cover can start here: with no picture, or with the path of one */
+  isAtCover() {
+    const start = this.at;
+    const size = this.uint32();
+    const isCover = size === 0 || this.text(PICTURES.length) === PICTURES;
+    this.at = start;
+    return isCover;
+  }
 }
 
 function readLayout(reader: MapReader): Layout {
@@ -215,14 +226,9 @@ function readMesh(reader: MapReader, version: number, layouts: Layout[]): MapMes
   const flags = version >= 16 ? reader.uint16() : reader.uint8();
 
   const light = reader.cover();
-  // light that does not change with the time of day
-  reader.cover();
-  if (version >= 17) {
-    // pictures of its own instead of its material's, and where they go
-    reader.list(() => [reader.uint32(), reader.string()]);
-    reader.floats(4);
-  } else {
-    reader.cover();
+  // the carousel of TFT's set 16 has a mesh that stops here, the only one in all maps
+  if (light.file || reader.isAtCover()) {
+    skipOtherCovers(reader, version);
   }
   return {
     inputs,
@@ -239,6 +245,18 @@ function readMesh(reader: MapReader, version: number, layouts: Layout[]): MapMes
     isTwoSided,
     light: light.file ? light : undefined,
   };
+}
+
+function skipOtherCovers(reader: MapReader, version: number) {
+  // light that does not change with the time of day
+  reader.cover();
+  if (version >= 17) {
+    // pictures of its own instead of its material's, and where they go
+    reader.list(() => [reader.uint32(), reader.string()]);
+    reader.floats(4);
+  } else {
+    reader.cover();
+  }
 }
 
 function readDraw(reader: MapReader): MapDraw {

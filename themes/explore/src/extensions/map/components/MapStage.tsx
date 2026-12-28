@@ -1,6 +1,7 @@
 // The stage: the canvas the map is drawn on, its versions on top of it, and under it how to move about.
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
+import { ToggleSwitch } from "../../../components/ToggleSwitch";
 import type { Translate } from "../../../lib/dict";
 import type { Option } from "../state/layers";
 import type { MapViewer } from "../state/viewer";
@@ -143,6 +144,14 @@ function StageBar({ t, viewer, onFull }: MapStageProps & { onFull(): void }) {
   return (
     <div class="map-bar">
       <p class="map-bar__hint">{t(isTouched ? "hintTouch" : "hint")}</p>
+      <label class="map-bar__switch">
+        {t("figures")}
+        <ToggleSwitch
+          checked={viewer.hasFigures.value}
+          label={t("figures")}
+          onToggle={viewer.toggleFigures}
+        />
+      </label>
       <button
         type="button"
         class="chip"

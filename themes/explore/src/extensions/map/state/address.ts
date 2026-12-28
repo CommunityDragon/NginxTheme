@@ -13,6 +13,8 @@ export interface Picks {
   map?: string;
   layers: Partial<Layers>;
   stand?: Stand;
+  /** without what stands on the map */
+  isBare?: boolean;
 }
 
 /** the map of each folder the game is mostly played on: a page opens with it when its address names none */
@@ -50,6 +52,7 @@ export function readPicks(hash: string): Picks {
     map: /^\w+\/[\w-]+$/.test(map) ? map : undefined,
     layers: { layer: number("layer"), pit: number("pit") },
     stand: readStand(values.get("at") ?? ""),
+    isBare: values.get("figures") === "0",
   };
 }
 
@@ -70,11 +73,12 @@ const standText = ({ x, z, distance, turn, tilt }: Stand) => {
 };
 
 /** the hash for the picks, "" for none */
-export function picksHash({ map, layers, stand }: Picks) {
+export function picksHash({ map, layers, stand, isBare }: Picks) {
   const parts = [
     map && `map=${map}`,
     layers.layer && `layer=${layers.layer}`,
     layers.pit && `pit=${layers.pit}`,
+    isBare && "figures=0",
     stand && `at=${standText(stand)}`,
   ].filter(Boolean);
   return parts.length > 0 ? `#${parts.join("&")}` : "";

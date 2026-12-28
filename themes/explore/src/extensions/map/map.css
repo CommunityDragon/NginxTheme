@@ -159,6 +159,16 @@
   flex: none;
   height: 36px;
 }
+.map-bar__switch {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin-right: 4px;
+  font-size: 13px;
+  cursor: pointer;
+}
 .map-bar__button {
   justify-content: center;
   width: 40px;
@@ -291,7 +301,8 @@
   .map-bar {
     height: 52px;
   }
-  .map-bar .chip {
+  .map-bar .chip,
+  .map-bar__switch {
     height: 44px;
   }
   .map-bar__button {
@@ -303,13 +314,20 @@
   .map-bar {
     flex-wrap: wrap;
     row-gap: 4px;
-    height: 88px;
+    height: 100px;
+  }
+  /* what the second row takes, the list gives: the page keeps the room it had */
+  .map-list {
+    height: 348px;
   }
   .map-bar__hint {
-    flex: 1 0 100%;
+    flex: 1 0 50%;
     height: 32px;
     line-height: 16px;
     white-space: normal;
+  }
+  .map-bar__switch {
+    margin-right: 0;
   }
   .map-bar .chip:first-of-type {
     margin-right: auto;

@@ -25,6 +25,8 @@ export interface Tile {
   flags?: number;
   /** the picture with its light */
   light?: string;
+  /** without light, and what comes after that is missing, as in one file of Riot's */
+  isCutShort?: boolean;
 }
 
 /** a number as the 16 bits the file has for it */
@@ -90,6 +92,9 @@ export function mapFile(tiles: Tile[], version = 17): ArrayBuffer {
       file.bytes(flags);
     }
     addCover(tile.light);
+    if (tile.isCutShort) {
+      return;
+    }
     addCover();
     if (version >= 17) {
       file.words(0).floats(1, 1, 0, 0);

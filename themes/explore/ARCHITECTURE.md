@@ -62,7 +62,7 @@ importing each other. How to write a function and space it:
 | `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                                 |
 | `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
 | `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                  |
-| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/` (what the 3D viewers share) and `lib/search/` (the search engine)                                                  |
+| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/` and `lib/character/` (what the 3D viewers share) and `lib/search/` (the search engine)                             |
 | `src/workers/<name>/`  | the workers, a folder each: `search`, `tftplan`. `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                                              |
 | `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `toggle-switch.css`)                              |
 | `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                            |
@@ -571,20 +571,30 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
 happens in the visitor's browser, from the files Riot ships. `Download .glb` saves a standard
 glTF file for Blender and others. Under `src/extensions/model/state/`:
 
-| Files                                    | What they do                                                                              |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `address`                                | the shareable address: skin, form and animation in the hash                               |
-| `skn`, `skl`, `anm` (with `joint-hash`)  | read Riot's mesh, skeleton and animation files, one function each                         |
-| `skin`, `clips`, `files`                 | which files a skin uses (from its `.bin.json`), and the animations' names                 |
-| `model`                                  | `loadModel`: all of the above for one skin                                                |
-| `motion`, `bounds`, `camera`, `renderer` | the pose at a moment, the space it takes, where to look from, and drawing it with WebGL 2 |
-| `graphics`                               | the bits of WebGL that only a model and its effects need                                  |
-| `materials/`                             | how the parts that are more than a texture look, see below                                |
-| `drivers`, `states`                      | what a skin shows only while something is so: effects, parts and colours, see below       |
-| `fields`                                 | reads a `.bin.json`, where Riot writes a field's name in any case                         |
-| `effects.ts`, `effects/`                 | the game's effects on the model, see below                                                |
-| `glb`, `save`                            | write the `.glb` and hand it to the browser                                               |
-| `viewer`                                 | the state the components read, and the one place that changes it                          |
+| Files                    | What they do                                                           |
+| ------------------------ | ---------------------------------------------------------------------- |
+| `address`                | the shareable address: skin, form and animation in the hash            |
+| `model`                  | `loadModel`: the body of one skin, with everything the page says of it |
+| `bounds`, `camera`       | the space an animation takes, and where to look from                   |
+| `renderer`               | draws the model, its floor and its effects                             |
+| `effects.ts`, `effects/` | the game's effects on the model, see below                             |
+| `glb`, `save`            | write the `.glb` and hand it to the browser                            |
+| `viewer`                 | the state the components read, and the one place that changes it       |
+
+Reading a character and drawing its body is in `src/lib/character/`, because the map viewer has
+characters too:
+
+| Files                                   | What they do                                                                        |
+| --------------------------------------- | ----------------------------------------------------------------------------------- |
+| `skn`, `skl`, `anm` (with `joint-hash`) | read Riot's mesh, skeleton and animation files, one function each                   |
+| `skin`, `clips`                         | which files a skin uses (from its `.bin.json`), and the animations' names           |
+| `figure`                                | `loadFigure` and `loadMotion`: all of the above for one skin, ready to draw         |
+| `motion`, `rig`                         | the pose at a moment                                                                |
+| `moment`                                | what the figure does right now: the parts that show, the state its materials read   |
+| `body`                                  | draws figures with WebGL 2, each in its place in the world                          |
+| `material`, `materials/`                | how the parts that are more than a texture look, see below                          |
+| `drivers`, `states`                     | what a skin shows only while something is so: effects, parts and colours, see below |
+| `fields`, `objects`, `definitions`      | find things in a `.bin.json`, where Riot writes a field's name in any case          |
 
 - **No 3D library.** Drawing one skinned model takes a shader and about 300 lines. The whole
   extension is a few dozen KB gzipped, loaded only by its view; three.js alone is several times that.
@@ -604,7 +614,7 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
 - **Solid and see-through.** Riot's files say "may be see-through" about every material, so what a texture's
   alpha means depends on the shader. Without a shader, and with most, it is how solid the skin is: below
   0.3 nothing is drawn, as in the game. For the ones in `SOLID_SHADERS` (`looks`) it is a mask for something
-  else and the part is whole. `renderer` draws everything solid first and what one can look through after it.
+  else and the part is whole. `body` draws everything solid first and what one can look through after it.
 - **The floor.** An animation keeps what it does not need yet below the ground (Lissandra's second ring of
   ice). A floor nobody sees hides it, as the map does in the game; seen from below there is none.
 - **Effects.** The orb in Ahri's hand and everything her spells send out are effects: a definition in
@@ -633,6 +643,8 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
 
   Not drawn: effects that bend what is behind them, ones with a material of their own, and shadows and
   lights they throw on the model.
+- **The portrait.** The game also draws a champion's face live beside their health bar, from the same mesh with
+  other parts of it. What is only for that picture (`ApplyOnlyToAvatarMeshes`) is left out.
 - **Tests.** `tooling/model/*.test.ts` build small files in each format themselves: Riot's files
   don't go in this repo. The real ones are checked with
   `node tooling/model/check-champions.ts [name ...]`, which reads every file of about 45 champions
@@ -658,7 +670,11 @@ map, and the hash what was picked since: another map, its version, where the cam
 | `layers`, `arena`, `board`       | which meshes show: the dragons' versions and the baron's pit; the versions of a TFT arena    |
 | `files`, `pictures`              | `loadMap`: all of the above for one map; then the pictures its meshes wear                   |
 | `ground`, `flight`               | where the game is played, and the camera over it: drag, wheel, two fingers, keys             |
-| `renderer`                       | draws it with WebGL 2                                                                        |
+| `placements`                     | who stands on the map and where: turrets, monsters, animals, props                           |
+| `figures`                        | `loadFigures`: loads them, each skin once                                                    |
+| `crowd`, `sight`                 | draw them, and only the ones in view                                                         |
+| `clock`                          | when the next picture is due: all of them while the camera moves, 30 a second for figures    |
+| `renderer`                       | draws it all with WebGL 2                                                                    |
 | `glb`, `colors`, `save`          | write what shows as a `.glb`, with the light in the vertices                                 |
 | `names`                          | the maps of the patch and what they are called                                               |
 | `viewer`                         | the state the components read                                                                |
@@ -680,12 +696,17 @@ map, and the hash what was picked since: another map, its version, where the cam
   up to 300 pictures. What shows now comes first, the largest before the rest. A mesh is grey until its
   picture is there. When raw does not have it a wall stays grey, and what the picture gives its shape
   (leaves, shadows) is left out.
+- **Figures.** The `.materials.bin.json` also lists what stands on the map, each with a character, a skin and a
+  place. They come after the map itself and in small pictures (512), and play the animation they have at rest.
+  Every place of the same skin shows the same moment of it, so a pose is worked out once per picture. The dragon
+  pit has one dragon, that of the version on screen; Baron has the other pit to himself. The switch
+  `Characters` takes them all away. They stand still on a touch screen, for who asked for less motion, and
+  when the computer can't keep up.
 - **`Download .glb`** saves what shows, with every picture in its full size: 10 MB for a TFT arena,
   42 for the Howling Abyss, 246 for the Rift. glTF has no second picture for light, so the light and the
   bushes' colour go into the vertices, which is coarser than the shader. Glows, shadows laid over the ground
   and tinted skies are left out.
-- **Not drawn:** effects, animals and other moving things, towers, water that flows, meshes that bend what
-  is behind them.
+- **Not drawn:** effects, water that flows, meshes that bend what is behind them. The `.glb` has no figures yet.
 - `.mapgeo` files are online for the newest live patch and PBE only. Versions 13 to 18 of the format are read.
 - **Tests.** `tooling/map/*.test.ts`, on a map of a few square tiles that they make themselves.
 
