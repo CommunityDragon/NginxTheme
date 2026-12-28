@@ -4,9 +4,8 @@ import { type Animation, parseAnm } from "./anm.ts";
 import { type Clip, type ClipList, readClips } from "./clips.ts";
 import { objectNamed } from "./effects/objects.ts";
 import { type Downloads, ifPresent, loadDefinitions } from "./files.ts";
-import { SOLID_SHADERS } from "./materials/looks.ts";
 import type { Dress } from "./materials/painter.ts";
-import { lookOf, picturesOf } from "./materials/shader.ts";
+import { isWhole, lookOf, picturesOf } from "./materials/shader.ts";
 import { fitMotion, type Motion } from "./motion.ts";
 import { type BinJson, hasMaterialsElsewhere, readSkin, type SkinModel } from "./skin.ts";
 import { parseSkl, type Skeleton } from "./skl.ts";
@@ -88,7 +87,10 @@ export async function loadModel(
     skeleton,
     textures,
     solid: new Set(
-      mesh.parts.filter((part) => SOLID_SHADERS.has(materialOf(look, part)?.shader ?? "")),
+      mesh.parts.filter((part) => {
+        const material = materialOf(look, part);
+        return material && isWhole(material);
+      }),
     ),
     dresses,
     states: readStates(bin ?? {}, character),

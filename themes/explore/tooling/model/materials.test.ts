@@ -13,6 +13,7 @@ import {
 import {
   fragmentOf,
   isMoving,
+  isWhole,
   lookOf,
   picturesOf,
   valuesOf,
@@ -91,10 +92,25 @@ test("every look has each texture, number and switch it names", () => {
     for (const name of used.filter((word) => !word.startsWith("gl_"))) {
       assert.ok(declared.has(name), `${shader}: ${name}`);
     }
+    const { alphaSwitch } = look;
+    assert.ok(!alphaSwitch || look.code.includes(alphaSwitch), `${shader}: ${alphaSwitch}`);
     for (const name of [...Object.keys(look.textures), ...Object.keys(look.values)]) {
       assert.ok(new RegExp(`\\b${name}\\b`).test(look.code), `${shader}: ${name} is not used`);
     }
   }
+});
+
+test("a picture's alpha counts only where the shader takes it for how solid the part is", () => {
+  const wears = (shader: string, switches: object[] = []) =>
+    isWhole(
+      read({ switches, techniques: [{ passes: [{ shader: `Shaders/SkinnedMesh/${shader}` }] }] }),
+    );
+  assert.equal(wears(PACKED), false);
+  assert.equal(wears("Unheard_Of"), false);
+  assert.equal(wears("ScrollingUVs_Evelynn"), true);
+  assert.equal(wears("HKG_Diff_Flowmap_Bloom"), true);
+  assert.equal(wears("Diffuse_Bloom"), true);
+  assert.equal(wears("Diffuse_Bloom", [{ name: "USE_ALPHA" }]), false);
 });
 
 test("fire moves on its own, a plain skin does not", () => {

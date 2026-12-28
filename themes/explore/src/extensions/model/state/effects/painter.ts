@@ -283,6 +283,8 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
   /** the emitter's textures on the card; undefined while one is on its way */
   function texturesOf({ base, mult, ramp, erosion, palette }: Emitter, assets: Assets) {
     const files = [base.file, mult.file, erosion?.map.file ?? ramp.file, palette?.file ?? ""];
+    // a new texture goes in the unit that is active: not in the one that holds the pose
+    gl.activeTexture(gl.TEXTURE0 + UNITS.base);
     const textures = files.map((file) => {
       const image = file ? assets.image(file) : undefined;
       return image ? card.texture(image) : undefined;

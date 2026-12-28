@@ -20,6 +20,8 @@ export interface Look {
   values: Record<string, number[]>;
   /** its switches that are on when a material does not say */
   switches?: string[];
+  /** when the skin's own picture says how solid it is only with this switch on, "" when it never does */
+  alphaSwitch?: string;
   code: string;
 }
 
@@ -374,6 +376,7 @@ vec4 look() {
 const matcapMasked: Look = {
   textures: { Diffuse_Texture: "", MatCap_Tex: "", Mask: "" },
   values: { TintColor: ONE, Intensity: [1], Alpha: [1], BlendMod: NONE },
+  alphaSwitch: "USE_TEX_ALPHA",
   code: `
 vec4 look() {
   vec4 base = texture(Diffuse_Texture, uv);
@@ -424,6 +427,7 @@ const flowing: Look = {
     MaxSpec: [64],
   },
   switches: ["APPLY_FLOWMAP_TO_ALPHA"],
+  alphaSwitch: "",
   code: `
 vec4 look() {
   vec2 way = (texture(FlowMap, uv).rg * 2.0 - 1.0) * FlowIntensity.x;
@@ -626,6 +630,7 @@ vec4 look() {
 const diffuseBloom: Look = {
   textures: { Diffuse_Texture: "", Mask_Texture_red: "" },
   values: { Bloom_Color: NONE, Bloom_Intensity: [1] },
+  alphaSwitch: "USE_ALPHA",
   code: `
 vec4 look() {
   vec4 base = texture(Diffuse_Texture, uv);
@@ -845,6 +850,7 @@ vec4 look() {
 const outlineHull: Look = {
   textures: { Diffuse_Texture: "USE_GRADIENT_COLOR" },
   values: { Outline_Color: NONE },
+  alphaSwitch: "USE_ALPHA_CHANNEL",
   code: `
 vec4 look() {
   vec4 base = texture(Diffuse_Texture, uv);
@@ -892,6 +898,7 @@ const jelly: Look = {
   white: ["Diffuse_Texture", "Mask"],
   values: { Trans_Color: ONE, Alpha_Control: NONE },
   switches: ["BLEND_DIFFUSE"],
+  alphaSwitch: "USE_DIFFUSE_ALPHA",
   code: `
 vec4 look() {
   vec3 shine = texture(MatCap_03, ball).rgb;
@@ -909,6 +916,7 @@ const clearShine: Look = {
   textures: { Diffuse_Texture: "", MatCap_Tex: "", Mask_Texture: "MASK_MATCAP" },
   white: ["Mask_Texture"],
   values: { Alpha: [1], BlendMod: NONE },
+  alphaSwitch: "USE_TEX_ALPHA",
   code: `
 vec4 look() {
   vec4 base = texture(Diffuse_Texture, uv);
@@ -934,6 +942,7 @@ const spirit: Look = {
     Y_Speed: NONE,
     Color1: ONE,
   },
+  alphaSwitch: "",
   code: `
 vec4 look() {
   vec4 base = texture(Diffuse_Texture, uv);

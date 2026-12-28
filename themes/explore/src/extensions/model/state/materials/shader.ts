@@ -2,7 +2,7 @@
 // the textures it needs.
 
 import { always, type Condition, type Situation } from "../drivers.ts";
-import { LOOKS, type Look } from "./looks.ts";
+import { LOOKS, type Look, SOLID_SHADERS } from "./looks.ts";
 import { isPlain, type Material, type Swap } from "./material.ts";
 
 /** the game writes its switches in capitals, and nothing else in the looks is */
@@ -83,6 +83,15 @@ type Switches = Pick<Material, "switches">;
 
 const isOn = (look: Look, { switches }: Switches, name: string) =>
   switches.get(name) ?? look.switches?.includes(name) ?? false;
+
+/** whether a part is solid whatever the alpha of its picture says */
+export function isWhole(material: Material) {
+  const look = lookOf(material);
+  const needs = look?.alphaSwitch;
+  return look && needs !== undefined
+    ? needs === "" || !isOn(look, material, needs)
+    : SOLID_SHADERS.has(material.shader);
+}
 
 /** a texture of a look, and what it can be: the first one whose condition holds */
 export interface Picture {
