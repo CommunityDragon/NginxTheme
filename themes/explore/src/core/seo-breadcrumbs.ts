@@ -4,13 +4,13 @@ import { ORIGIN, SITE_NAME } from "./seo-tables";
 /** adds the page's BreadcrumbList to <head>. `segments`: the decoded segments (CD.segments);
  *  `gameName`: the game's English name, for the first one */
 export function breadcrumbs(head: HTMLHeadElement, segments: string[], gameName: string) {
-  const raw = location.pathname.split("/").filter(Boolean);
+  const raw = window.CD.pathname.split("/").filter(Boolean);
   if (!raw.length) {
     return;
   }
 
-  const items = [{ name: SITE_NAME, item: `${ORIGIN}/` }];
-  let path = "/";
+  const items = [{ name: SITE_NAME, item: `${ORIGIN}${window.CD.base}/` }];
+  let path = `${window.CD.base}/`;
   raw.forEach((segment, i) => {
     path += `${segment}/`;
     items.push({ name: i ? segments[i] : gameName || segments[i], item: ORIGIN + path });

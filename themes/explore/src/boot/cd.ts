@@ -3,6 +3,7 @@
 // set later (CD.dictionary, from the language's script) reads window.CD when it runs.
 import { crumbs } from "./crumbs";
 import { getStored, setStored } from "./dom";
+import { base, edition, pathname } from "./edition";
 import { enhanceListing, formatDate, formatSize, splitFileName } from "./listing";
 import { lang } from "./locale";
 import {
@@ -20,6 +21,9 @@ import { format, t, tn } from "./text";
 
 /** the page's window.CD; the language's dictionary script adds CD.dictionary to it */
 export const CD: CDGlobal = {
+  edition,
+  base,
+  pathname,
   pageType,
   status,
   game,

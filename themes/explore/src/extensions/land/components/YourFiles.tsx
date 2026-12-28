@@ -80,7 +80,7 @@ function useStoredListsRefresh() {
  *  within each */
 function recentFolders(CD: CDGlobal) {
   const isThisGame = (path: string) => path.split("/")[1] === CD.game;
-  const rest = storedList(CD, "cd.recent").filter((path) => path !== location.pathname);
+  const rest = storedList(CD, "cd.recent").filter((path) => path !== CD.pathname);
   const thisGameFirst = [...rest.filter(isThisGame), ...rest.filter((path) => !isThisGame(path))];
   return thisGameFirst.slice(0, RECENT_SHOWN);
 }

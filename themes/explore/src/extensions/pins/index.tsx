@@ -58,7 +58,7 @@ function pinLink(pin: string, pins: string[]) {
 
   return (
     <a
-      class={pin === location.pathname ? "side-list__item on" : "side-list__item"}
+      class={pin === window.CD.pathname ? "side-list__item on" : "side-list__item"}
       href={href}
       title={decodeSafely(pin)}
     >

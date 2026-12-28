@@ -2,7 +2,7 @@
 // for one of its skins.
 
 /** the champions folder the page lists (.../v1/champions/) */
-export const folder = location.pathname;
+export const folder = window.CD.pathname;
 
 /** the champion and skin ids in the hash, 0 for none */
 export const parseHash = () => {

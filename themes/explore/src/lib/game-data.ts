@@ -27,4 +27,4 @@ export const gameUrl = (patch: string, path: string) =>
   `/${patchOrLatest(patch)}/game/${path.toLowerCase().replace(/\.(tex|dds)$/, ".png")}`;
 
 /** the folder's plain listing, without any view */
-export const plainListingUrl = () => `${location.pathname}?view=files`;
+export const plainListingUrl = () => `${window.CD.pathname}?view=files`;

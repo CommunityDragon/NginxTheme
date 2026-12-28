@@ -2,8 +2,9 @@
 // CD.enhanceListing, dates and sizes in the UI language (CD.formatDate, CD.formatSize), long file
 // names cut in the middle (CD.splitFileName).
 import { $, doc, getStored, html, setStored } from "./dom";
+import { pathname } from "./edition";
 import { lang } from "./locale";
-import { autoGrid, pageType, pathname, searchParams } from "./route";
+import { autoGrid, pageType, searchParams } from "./route";
 import { format, t, tn } from "./text";
 
 /** a folder over this many rows is windowed by the vlist extension, which formats its rows itself */

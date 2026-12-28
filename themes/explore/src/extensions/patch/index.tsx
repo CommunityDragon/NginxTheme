@@ -8,6 +8,7 @@
 // 3. fills it now when it is already open.
 // Turned off, the links it rewrote point where core's markup had them.
 import { defineExtension } from "../../api";
+import { pageUrl } from "../../lib/page-url";
 import type manifest from "./manifest";
 
 /** the most recent patches listed */
@@ -81,7 +82,7 @@ function fillPopover(CD: CDGlobal, popover: HTMLElement, box: HTMLElement) {
   }
   const all = popover.querySelector<HTMLAnchorElement>("[data-all]");
   if (all) {
-    all.href = `${base.root}/`;
+    all.href = pageUrl(`${base.root}/`);
   }
 
   const recentPatches = storedRecentPatches(CD);
@@ -116,7 +117,7 @@ function linkBaseOf(CD: CDGlobal): LinkBase {
 
 /** the anchor goes to this folder in channel (a patch is one too), marked when it is the one shown */
 function pointAt(base: LinkBase, anchor: HTMLAnchorElement, channel: string) {
-  anchor.href = `${base.root}/${channel}/${base.subPath}`;
+  anchor.href = pageUrl(`${base.root}/${channel}/${base.subPath}`);
   anchor.classList.toggle("on", channel === base.CD.segments[base.channelIndex]);
 }
 

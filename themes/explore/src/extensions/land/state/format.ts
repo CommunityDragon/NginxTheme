@@ -24,7 +24,7 @@ export const gameBadge = (game: string) =>
 
 /** a game's art, from its game tile */
 export const gameArt = (game: string) =>
-  doc.querySelector<HTMLImageElement>(`.gamerow a[href^="/${game}/"] .ga`)?.src;
+  doc.querySelector<HTMLImageElement>(`.gamerow a[href^="${window.CD.base}/${game}/"] .ga`)?.src;
 
 /** a game's name */
 export const gameName = (game: string) => t(`games.${game}`);

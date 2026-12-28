@@ -7,6 +7,12 @@ type PageType = "home" | "game" | "dir" | "nf";
 
 /** Set up synchronously by the inline boot script in <head>; shared by core and extensions. */
 interface CDGlobal {
+  /** "cn" on the Chinese site (boot/edition.ts), else "global" */
+  edition: "cn" | "global";
+  /** what every page's address starts with here: "/cn" under /cn/, else ""; lib/page-url.ts adds it */
+  base: string;
+  /** location.pathname without the base, still encoded */
+  pathname: string;
   pageType: PageType;
   /** the status a status page was sent for (404, 500); 0 on every other page */
   status: number;
@@ -24,7 +30,7 @@ interface CDGlobal {
   /** extensions off for this page (the user's switches over the defaults, core/ext/) */
   disabledExtensions: Record<string, 1>;
   lang: string;
-  /** decoded path segments of location.pathname */
+  /** decoded path segments of pathname */
   segments: string[];
   /** dictionary for non-English locales (flattened keys), set by the blocking i18n script */
   dictionary?: Record<string, string>;

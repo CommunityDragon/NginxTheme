@@ -32,7 +32,7 @@ type Crumb = readonly [name: string, href: string];
 
 /** the Location list (patch, ancestors, subfolders) and the Recent list */
 export const SidePanel: FunctionComponent<SidePanelProps> = ({ CD }) => {
-  const here = location.pathname;
+  const here = CD.pathname;
   const trail = keptTrail(CD);
   const recent = readList("cd.recent")
     .filter((recentPath) => recentPath !== here)

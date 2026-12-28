@@ -24,7 +24,7 @@ export const LoadError: FunctionComponent<LoadErrorProps> = ({ t, status, gone, 
     <div class="empty">
       {t("absent", { f: file })}
       <br />
-      <a class="btn" style="margin-top:14px" href={location.pathname}>
+      <a class="btn" style="margin-top:14px" href={window.CD.pathname}>
         <Icon name="folder" class="sm" />
         {t("openFolder")}
       </a>

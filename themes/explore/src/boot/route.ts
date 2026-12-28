@@ -1,9 +1,7 @@
 // Where the page is: path, game root, page type and view. Everything below reads these.
 import { getStored } from "./dom";
+import { base, pathname } from "./edition";
 import { prefs } from "./prefs";
-
-/** location.pathname, still encoded */
-export const pathname = location.pathname;
 
 /** the decoded path segments (a malformed escape stays as it is) */
 export const segments = pathname
@@ -57,7 +55,7 @@ if (isRedirecting) {
   // that would open a new document and cancel the redirect.
   // biome-ignore lint/style/noRestrictedGlobals: window.stop(), as said above
   stop();
-  location.replace(`/${gameParam}/`);
+  location.replace(`${base}/${gameParam}/`);
 }
 
 /** ?view=grid|list is a display mode of the plain listing, not a view: html.is-grid-view (grid

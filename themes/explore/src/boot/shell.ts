@@ -3,6 +3,7 @@
 // content under it is parsed.
 import { heroArt } from "./classes";
 import { $, doc, escapeHtml, getStored } from "./dom";
+import { pathname } from "./edition";
 import {
   CHANNEL_PATTERN,
   game,
@@ -10,7 +11,6 @@ import {
   otherGameRoot,
   pageType,
   pathBelowGameRoot,
-  pathname,
   segments,
   status,
   versionKey,

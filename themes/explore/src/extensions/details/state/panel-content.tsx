@@ -3,6 +3,7 @@
 
 import type { Route } from "../../../api";
 import { t } from "../../../api";
+import { pageUrl } from "../../../lib/page-url";
 import { kindOf, type Row } from "../../../lib/rows";
 import { FileBody } from "../components/FileBody";
 import { FilePreview } from "../components/FilePreview";
@@ -21,7 +22,7 @@ export interface ContentOptions {
   route: Route;
   /** the folder's rows */
   rows: Row[];
-  /** the folder's pathname */
+  /** the folder's address (CD.pathname) */
   base: string;
   /** a row's href as a full URL */
   absoluteUrl: (href: string) => string;
@@ -61,8 +62,8 @@ export function panelContent({
     <FolderBody
       name={CD.segments[CD.segments.length - 1] || "/"}
       summary={folderSummary(CD, rows)}
-      url={location.origin + base}
-      link={linkBlock(location.origin + base)}
+      url={location.origin + pageUrl(base)}
+      link={linkBlock(location.origin + pageUrl(base))}
     />,
   ];
   // one file: [bar, body]

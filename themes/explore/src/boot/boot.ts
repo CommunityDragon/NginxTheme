@@ -6,6 +6,7 @@
 // Keep it dependency-free and small: every byte here is on every page. The build bundles these
 // modules into one script (tooling/plugin/boot.ts); the order of the imports is the order they run.
 //   dom       document, <html>, storage and escape helpers
+//   edition   global or Chinese (/cn/), and the address without its base
 //   prefs     theme and saved display prefs
 //   route     path, game root, page type, view, extensions that are off
 //   classes   the <html> classes, --g, the hero art preload
@@ -14,6 +15,7 @@
 //             crumbs and listing (the rows nginx streams)
 // i18n.ts is not one of them: it is the body of each language's dictionary script.
 import "./dom";
+import "./edition";
 import "./prefs";
 import "./route";
 import "./classes";

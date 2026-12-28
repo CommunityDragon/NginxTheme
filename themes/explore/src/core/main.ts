@@ -41,7 +41,7 @@ $("noticeX")?.addEventListener("click", () => {
 
 // ---- recents: the last folders visited, shown by the side extension ----------------------------
 if (CD.pageType === "dir" && !CD.view) {
-  const path = location.pathname;
+  const path = CD.pathname;
   CD.setStored(
     "cd.recent",
     JSON.stringify(

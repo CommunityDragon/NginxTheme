@@ -142,7 +142,7 @@ builds them. It:
 - expands each `%games%...%/games%` block once per game;
 - removes the whitespace between tags.
 
-Home is written as `pages/index.html` (and as `home.html`, which the vhost serves for now), the
+Home is written as `pages/index.html`, the
 status pages as `404.html` and `500.html`, and `pages.json` lists every page file for the deploy.
 nginx sends a status page at the address that failed (its `error_page`, see the [root
 README](../../README.md#status-pages)). The page sets `window.CDS` to its status before boot runs,
@@ -526,6 +526,11 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
   The build emits its dictionaries, boot accepts it and Settings lists it. Add its endonym to
   `OWN_NAMES` in `src/extensions/settings/state/languages.ts` (otherwise `Intl.DisplayNames` names it),
   and its typography to `src/i18n/lang.css` if its script needs any.
+- **The Chinese edition** (`/cn/`, [root README](../../README.md#editions)) is always zh-CN: boot skips
+  the choice below, Settings has no language picker, and its pages leave the build translated.
+  `boot/edition.ts` decides the edition. Read `CD.pathname`, never `location.pathname`, to know which
+  folder the page shows. A link in JSX gets `/cn` on its own (`core/ext/runtime.ts`); one set by hand
+  goes through `pageUrl()` (`lib/page-url.ts`).
 - **Which language.** `cd.lang` (Settings) wins. Otherwise boot takes the first of
   `navigator.languages` that matches:
   - the full tag;

@@ -455,7 +455,11 @@ function checkMounts(source: SourceFile) {
     const isStyleElement =
       method === "createElement" && stringArgument(call)?.toLowerCase() === "style";
     if (isStyleElement) {
-      report(source, call, "a <style> of its own: use ext.page.style, which goes when it turns off");
+      report(
+        source,
+        call,
+        "a <style> of its own: use ext.page.style, which goes when it turns off",
+      );
     }
   }
 }

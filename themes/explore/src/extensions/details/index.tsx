@@ -26,6 +26,7 @@ import type { PageExt } from "../../api";
 import { defineExtension } from "../../api";
 import { SELECTION_EVENT, sendEvent } from "../../lib/events";
 import { fit } from "../../lib/fit";
+import { pageUrl } from "../../lib/page-url";
 import { kindOf, type Row, readyRows, settle } from "../../lib/rows";
 import type manifest from "./manifest";
 import { listenClicks } from "./state/clicks";
@@ -54,7 +55,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
   const { CD, route, toast, signal } = ext;
   const { render } = ext.page;
   const action = fileActions(ext);
-  const base = location.pathname;
+  const base = CD.pathname;
   const absoluteUrl = (href: string) => location.origin + base + href;
   const rows = await readyRows(ext);
   if (signal.aborted) {
@@ -104,7 +105,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
     select: (row) => select(row, "kb"),
     close,
     open: (row) => {
-      location.href = absoluteUrl(row.href);
+      location.href = row.dir ? pageUrl(base + row.href) : absoluteUrl(row.href);
     },
   });
   // a filtered-out selection stays selected (it is still in the URL); nothing to do on cd:filter

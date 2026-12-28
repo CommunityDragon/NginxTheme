@@ -5,7 +5,7 @@
 // places places.ts; the on/off switches registry.ts. Every document event, hook and service is
 // declared in lib/events.ts. `?ext=debug` in the URL logs starts and hooks to the console.
 import entries from "virtual:cd-extensions";
-import { type ComponentType, h } from "preact";
+import { type ComponentType, h, options, type VNode } from "preact";
 import type {
   ExtensionModule,
   Manifest,
@@ -16,6 +16,7 @@ import type {
   TriggerName,
 } from "../../api/types";
 import { loadStrings, type Translate } from "../../lib/dict";
+import { pageUrl } from "../../lib/page-url";
 import { compile } from "./compile";
 import { makeExt } from "./ext";
 import type { Host } from "./host";
@@ -44,6 +45,19 @@ interface Returned {
   places?: Record<string, ComponentType | undefined>;
   triggers?: Record<string, ((element: Element, e: MouseEvent) => void) | undefined>;
   commands?: Record<string, ((e?: Event, from?: Element | null) => void) | undefined>;
+}
+
+// Under /cn/ every link an extension renders keeps to the Chinese edition: components write the
+// address as the global site has it, and it gets the base here, before the link is drawn.
+if (window.CD.base) {
+  const before = options.vnode;
+  options.vnode = (vnode: VNode) => {
+    const props = vnode.props as { href?: unknown };
+    if (vnode.type === "a" && typeof props.href === "string") {
+      props.href = pageUrl(props.href);
+    }
+    before?.(vnode);
+  };
 }
 
 /** ext.t of an extension without strings of its own: the key, placeholders filled */

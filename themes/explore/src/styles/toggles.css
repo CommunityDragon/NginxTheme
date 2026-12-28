@@ -13,6 +13,6 @@
 /* a game turned off: its links leave the game lists (nav, picker, menu, home tiles, footer) from
    the first paint; its own pages keep working */
 :is(.site-nav__games, #gpop, .mgm, .gamerow, .fgames)
-  :is(.is-extension-off-__game__ [href^="/__game__/"]) {
+  :is(.is-extension-off-__game__ :is([href^="/__game__/"], [href^="/cn/__game__/"])) {
   display: none;
 }

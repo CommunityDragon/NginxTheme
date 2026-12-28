@@ -8,7 +8,7 @@ export type ExactValues = Map<string, [number, number]>;
 export function exactValues(signal?: AbortSignal) {
   let exact: Promise<ExactValues | null> | undefined;
   return () =>
-    (exact ??= fetch(`/json${location.pathname}`, { signal })
+    (exact ??= fetch(`/json${window.CD.pathname}`, { signal })
       .then((response) => (response.ok ? response.json() : null))
       .then((entries: { name: string; mtime?: string; size?: number }[] | null) => {
         if (!Array.isArray(entries)) {

@@ -55,9 +55,35 @@ Both themes write their pages from `src/pages/`, in the convention of `shared/to
 | `_500.html`     | `500.html`                              | sent when the server fails (`error_page 500 502 503 504`) |
 
 Each build also writes `dist/pages.json`: every page file (`files`, which the deploy requires,
-checks and asks nginx for), the listing's two, the root, the status page for each code, and
-`legacy`, the copies under the older names explore's vhost still reads (`header.html`,
-`footer.html`, `home.html`). Both dev servers serve the status pages too.
+checks and asks nginx for), the listing's two (and the Chinese ones, `cn`), the root and the status
+page for each code. Both dev servers serve the status pages too.
+
+### Editions
+
+Every page exists twice: the global edition, and the Chinese one under `/cn/`
+(`/cn/lol/latest/` is `/lol/latest/` in Chinese). The files are the same; only the pages differ. The
+build writes the Chinese pages to `dist/cn/` from the same sources (`shared/tooling/editions.ts`):
+
+- `%global%…%/global%` and `%cn%…%/cn%` in a page hold what only one edition has: the Discord links
+  in one, the KOOK ones in the other. The Chinese pages load and link nothing that China blocks.
+- The text is translated at build time, and links to the site's own pages start with `/cn/`.
+
+nginx strips `/cn` and serves the folder below it with the pages of `/.theme/cn/`:
+
+```nginx
+map $request_uri $edition { default ""; "~^/cn(/|$)" "/cn"; }
+
+location = /cn { return 301 /cn/; }
+location ^~ /cn/ { rewrite ^/cn(/.*)$ $1 last; }
+location ~ ^/\.theme/(?<page>nginx-before|nginx-after|404|500)\.html$ {
+    alias /srv/theme/client$edition/$page.html;
+}
+```
+
+In code, `CD.edition` (explore) says which edition the page is, `CD.pathname` is the address without
+`/cn`, and `pageUrl()` puts it back in a link set by hand. A host of its own later
+(`communitydragon.cn`) needs no `/cn/`: boot knows the host, and its vhost serves `/.theme/cn/` with
+`/cn/` taken out of the pages' links.
 
 ### Status pages
 

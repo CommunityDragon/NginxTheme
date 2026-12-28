@@ -113,8 +113,10 @@
   }
   /* the tiles in two columns: an odd last one takes the whole row (counting only the games shown) */
   .gamerow
-    a:nth-last-child(1 of :not(.is-extension-off-__game__ [href^="/__game__/"])):nth-child(
-      odd of :not(.is-extension-off-__game__ [href^="/__game__/"])
+    a:nth-last-child(
+      1 of :not(.is-extension-off-__game__ :is([href^="/__game__/"], [href^="/cn/__game__/"]))
+    ):nth-child(
+      odd of :not(.is-extension-off-__game__ :is([href^="/__game__/"], [href^="/cn/__game__/"]))
     ) {
     grid-column: 1 / -1;
   }

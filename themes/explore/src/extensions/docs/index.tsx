@@ -7,6 +7,7 @@
 // 2. the table of contents following the section in view.
 import { defineExtension, patchRoot } from "../../api";
 import { connectCopyButtons } from "../../lib/clipboard";
+import { pageUrl } from "../../lib/page-url";
 import "../../styles/tool-views.css";
 import { Article } from "./components/Article";
 import { SideIndex } from "./components/SideIndex";
@@ -17,7 +18,7 @@ import "./docs.css";
 
 export default defineExtension<typeof manifest>((ext) => {
   const { CD, page, t } = ext;
-  const binViewer = `${patchRoot(CD)}game/data/characters/ahri/?bin=ahri.bin`;
+  const binViewer = pageUrl(`${patchRoot(CD)}game/data/characters/ahri/?bin=ahri.bin`);
 
   const side = page.render(
     "view.side",

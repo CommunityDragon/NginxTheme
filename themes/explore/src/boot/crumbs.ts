@@ -1,7 +1,8 @@
 // The breadcrumbs, folded to one line, and the JSON link.
 import { $, escapeHtml, getStored } from "./dom";
+import { base, pathname } from "./edition";
 import { watchRows } from "./listing";
-import { bin, CHANNEL_PATTERN, gameRoot, pathname, segments, versionKey } from "./route";
+import { bin, CHANNEL_PATTERN, gameRoot, segments, versionKey } from "./route";
 import { t } from "./text";
 
 const SEPARATOR = '<span class="crumbs__separator">/</span>';
@@ -75,7 +76,7 @@ function crumbsHtml(foldCount: number, hasEmptyVersionSlot: boolean): string {
     html = `<span class="seg cur">${escapeHtml(t("list.root", "All patches"))}</span>`;
   }
 
-  let href = "/";
+  let href = `${base}/`;
   for (let i = 0; i < segmentCount; i++) {
     const segment = segments[i];
     href += `${encodeURIComponent(segment)}/`;

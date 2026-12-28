@@ -260,6 +260,28 @@ function setCanonical(page: Page) {
     canonical.rel = "canonical";
   }
   canonical.href = canonicalUrl.href;
+  setAlternates(page.CD, canonicalUrl.search);
+}
+
+/** the same page in the other edition: the global one speaks the visitor's language, the Chinese
+ *  one is under /cn/ */
+function setAlternates(CD: CDGlobal, search: string) {
+  if (CD.pageType === "nf") {
+    return;
+  }
+  const globalUrl = ORIGIN + CD.pathname + search;
+  const alternates = {
+    "x-default": globalUrl,
+    en: globalUrl,
+    "zh-CN": `${ORIGIN}/cn${CD.pathname}${search}`,
+  };
+  for (const [hreflang, href] of Object.entries(alternates)) {
+    const link = document.createElement("link");
+    link.rel = "alternate";
+    link.hreflang = hreflang;
+    link.href = href;
+    document.head.append(link);
+  }
 }
 
 /** the game in the UI language, "" outside a game */

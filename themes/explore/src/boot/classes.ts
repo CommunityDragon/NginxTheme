@@ -1,6 +1,7 @@
 // The <html> classes (js, pt-<page type>, g-<game>, has-view-<view>, dark, p-*, is-notice-hidden,
 // is-extension-off-<id> …) and --g, set before the first paint, plus the hero art's preload.
 import { doc, getStored, html } from "./dom";
+import { pathname } from "./edition";
 import { dark, prefs } from "./prefs";
 import {
   autoGrid,
@@ -11,7 +12,6 @@ import {
   otherGameRoot,
   pageType,
   pathBelowGameRoot,
-  pathname,
   view,
 } from "./route";
 

@@ -4,6 +4,7 @@
 import { type Signal, signal } from "@preact/signals-core";
 import type { FileAction, PageExt } from "../../api/types";
 import type { Translate } from "../../lib/dict";
+import { pageUrl } from "../../lib/page-url";
 import { addEntry, emit, hooks, provide, use } from "./hooks";
 import { placesApi } from "./places";
 import {
@@ -61,7 +62,7 @@ export function makeExt(
     use,
     extensions: { list: listExtensions, set: setEnabled, version: extensionsVersion },
     contributions: () => enabledFileActions(),
-    navigate: (url) => location.assign(url),
+    navigate: (url) => location.assign(pageUrl(url)),
     fetch: (...args) => fetch(...args),
     page: placesApi({ id, entry: entryOf(id), view: host.route.view, signal: abortSignal }),
   };

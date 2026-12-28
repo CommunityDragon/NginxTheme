@@ -1,8 +1,9 @@
 // The page's language. A language is any src/i18n/locales/<tag>.json (__I18N__ has every one
 // but en). A browser tag matches in full first, then Chinese by script/region (Hant, TW, HK, MO ->
 // zh-TW, the rest -> zh-CN), Portuguese -> pt-BR, else its base language. cd.lang (Settings) wins;
-// an old "zh" maps on.
+// an old "zh" maps on. The Chinese edition is always zh-CN and leaves cd.lang alone.
 import { getStored, html, setStored } from "./dom";
+import { edition } from "./edition";
 
 const isSupported = (tag: string) => tag === "en" || __I18N__[tag] !== undefined;
 
@@ -43,5 +44,5 @@ if (!chosen) {
 }
 
 /** the page's language tag ("en", "pt-BR", "zh-TW"…), also set as <html lang> */
-export const lang = chosen || "en";
+export const lang = edition === "cn" ? "zh-CN" : chosen || "en";
 html.lang = lang;

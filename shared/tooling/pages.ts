@@ -15,8 +15,10 @@
 //   <head>…</head>                     in a page: merged into the layout's head (see mergeHead)
 //   <!-- listing -->                   in _listing.html, right before </h1>: fancyindex writes the
 //                                      path, the </h1> and the table there
+//   %global%…%/global%, %cn%…%/cn%     only in that edition of the page (see editions.ts)
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import { CN, type Edition, onlyEdition } from "./editions.ts";
 
 export const LAYOUT = "_layout.html";
 export const LISTING_PAGE = "_listing.html";
@@ -99,17 +101,19 @@ export function expandIncludes(html: string, file: string, files = new Set<strin
 }
 
 /** The page in `file` (its text `html`, read from it by default) put into its folder's
- *  _layout.html. `files` collects every file read. */
+ *  _layout.html, as `edition` has it. `files` collects every file read. */
 export function renderPage(
   file: string,
   files = new Set<string>(),
   html = readFileSync(file, "utf8"),
+  edition: Edition = "global",
 ): string {
   const layoutFile = join(dirname(file), LAYOUT);
   files.add(resolve(layoutFile));
   files.add(resolve(file));
   const layout = expandIncludes(readFileSync(layoutFile, "utf8"), layoutFile, files);
-  return compose(layout, expandIncludes(html, file, files), relative(".", file));
+  const page = expandIncludes(html, file, files);
+  return compose(onlyEdition(layout, edition), onlyEdition(page, edition), relative(".", file));
 }
 
 const SLOT = /<slot(?: name=("?)([\w-]+)\1)?><\/slot>/g;
@@ -276,20 +280,18 @@ export interface PagesManifest {
   pages: Record<string, string>;
   /** the page nginx sends for each status code */
   status: Record<string, string>;
-  /** copies under older names that a vhost still reads: old name -> the file it copies */
-  legacy?: Record<string, string>;
+  /** the Chinese edition's fancyindex header and footer. Its other pages are the ones above, by the
+   *  same names under cn/ */
+  cn: { header: string; footer: string };
 }
 
-/** The manifest for `pages`, whose listing became `listing`. `legacy`: copies under older names
- *  that a vhost still reads (old name -> the file it copies). */
-export function pagesManifest(
-  pages: Page[],
-  listing: PagesManifest["listing"],
-  legacy: Record<string, string> = {},
-): PagesManifest {
+/** The manifest for `pages`, whose listing became `listing`. */
+export function pagesManifest(pages: Page[], listing: PagesManifest["listing"]): PagesManifest {
+  const cn = { header: CN.folder + listing.header, footer: CN.folder + listing.footer };
   const manifest: PagesManifest = {
-    files: [listing.header, listing.footer],
+    files: [listing.header, listing.footer, cn.header, cn.footer],
     listing,
+    cn,
     pages: {},
     status: {},
   };
@@ -297,7 +299,7 @@ export function pagesManifest(
     if (p.kind === "listing") {
       continue;
     }
-    manifest.files.push(p.out);
+    manifest.files.push(p.out, CN.folder + p.out);
     if (p.kind === "index") {
       manifest.index = p.out;
     } else if (p.kind === "page") {
@@ -307,10 +309,6 @@ export function pagesManifest(
         manifest.status[code] = p.out;
       }
     }
-  }
-  if (Object.keys(legacy).length) {
-    manifest.files.push(...Object.keys(legacy));
-    manifest.legacy = legacy;
   }
   return manifest;
 }

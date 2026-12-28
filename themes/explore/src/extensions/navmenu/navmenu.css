@@ -260,8 +260,10 @@
   }
   /* the games count only those shown: one the user turned off is display:none (main.css) */
   .mgm
-    > :nth-last-child(1 of :not(.is-extension-off-__game__ [href^="/__game__/"])):nth-child(
-      odd of :not(.is-extension-off-__game__ [href^="/__game__/"])
+    > :nth-last-child(
+      1 of :not(.is-extension-off-__game__ :is([href^="/__game__/"], [href^="/cn/__game__/"]))
+    ):nth-child(
+      odd of :not(.is-extension-off-__game__ :is([href^="/__game__/"], [href^="/cn/__game__/"]))
     ) {
     grid-column: 1 / -1;
   }

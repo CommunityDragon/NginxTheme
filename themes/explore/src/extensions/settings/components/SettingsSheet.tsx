@@ -42,13 +42,15 @@ export const SettingsSheet: FunctionComponent<SettingsSheetProps> = ({ ext, clos
             ]}
           />
         </SettingsRow>
-        <SettingsRow label={t("settings.language.title")} description={t("settings.reload")}>
-          <LanguageSelect
-            value={CD.lang}
-            label={t("settings.language.title")}
-            onPick={(tag) => pickLanguage(CD, tag)}
-          />
-        </SettingsRow>
+        {CD.edition === "global" && (
+          <SettingsRow label={t("settings.language.title")} description={t("settings.reload")}>
+            <LanguageSelect
+              value={CD.lang}
+              label={t("settings.language.title")}
+              onPick={(tag) => pickLanguage(CD, tag)}
+            />
+          </SettingsRow>
+        )}
         <SettingsRow label={t("settings.density")}>
           <SegmentedControl
             value={prefs.compact ? "compact" : "comfortable"}

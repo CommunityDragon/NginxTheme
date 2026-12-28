@@ -6,16 +6,18 @@
 // every other URL fetches the page from UPSTREAM. Listing pages get their <h1>..</table> part cut
 // out and wrapped in our dist/nginx-before.html + dist/nginx-after.html, exactly as nginx would.
 // Everything else (files, /json/, content-metadata.json, files.exported.txt) is proxied untouched.
-// Like explore's vhost: / is dist/home.html, League is under /lol/ (and /json/lol/), which map to
+// Like explore's vhost: / is dist/pages/index.html, League is under /lol/ (and /json/lol/), which map to
 // the upstream's root, legacy top-level League paths redirect there, and a page the upstream
 // answers with a status page's code (STATUS_PAGES: a 404, a 5xx) gets that page (dist/404.html,
 // dist/500.html) with the code.
+// Under /cn/ it is the same with the Chinese pages (dist/cn/), as the vhost has it.
 // Reload the browser after a rebuild; there is no HMR because production has none either.
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
+import { CN } from "../../../shared/tooling/editions.ts";
 import { STATUS_PAGES } from "../../../shared/tooling/pages.ts";
 import { gameList } from "./extensions/games.ts";
 import { readManifests } from "./extensions/manifests.ts";
@@ -100,7 +102,14 @@ const page = (response: ServerResponse, status: number, file: string) => {
 };
 
 createServer(async (request, response) => {
-  const url = request.url || "/";
+  const asked = request.url || "/";
+  const isChinese = /^\/cn(?=[/?]|$)/.test(asked);
+  if (isChinese && !asked.startsWith(`${CN.base}/`)) {
+    return response.writeHead(301, { location: `${CN.base}/` }).end();
+  }
+  const url = isChinese ? asked.slice(CN.base.length) : asked;
+  const base = isChinese ? CN.base : "";
+  const folder = isChinese ? CN.folder : "";
   try {
     if (url.startsWith("/.theme/")) {
       const filePath = normalize(join(dist, decodeURIComponent(url.slice(8).split("?")[0])));
@@ -116,10 +125,10 @@ createServer(async (request, response) => {
         .pipe(response);
     }
     if (url === "/" || url.startsWith("/?")) {
-      return page(response, 200, "home.html");
+      return page(response, 200, `${folder}pages/index.html`);
     }
     if (/^\/(latest|pbe|\d+\.\d+)(\/|$)/.test(url)) {
-      return response.writeHead(301, { location: `/lol${url}` }).end();
+      return response.writeHead(301, { location: `${base}/lol${url}` }).end();
     }
     const fromUpstream = await upstream(
       url.replace(/^\/lol(?=\/|$)/, "").replace(/^\/json\/lol(?=\/|$)/, "/json") || "/",
@@ -128,18 +137,18 @@ createServer(async (request, response) => {
       STATUS_PAGES[file].includes(fromUpstream.status),
     );
     if (statusPage && !/\/json\/|\.\w+$/.test(url.split("?")[0])) {
-      return page(response, fromUpstream.status, statusPage);
+      return page(response, fromUpstream.status, folder + statusPage);
     }
     if (fromUpstream.status >= 300 && fromUpstream.status < 400 && fromUpstream.location) {
       const target = fromUpstream.location.replace(UPSTREAM, "").replace(GAMES_UPSTREAM, "");
       const lolPrefix = url.startsWith("/lol/") && target.startsWith("/") ? "/lol" : "";
-      return response.writeHead(fromUpstream.status, { location: lolPrefix + target }).end();
+      return response.writeHead(fromUpstream.status, { location: base + lolPrefix + target }).end();
     }
     const listing =
       fromUpstream.type.includes("text/html") && LISTING.exec(fromUpstream.body.toString("utf8"));
     if (listing) {
-      const before = readFileSync(join(dist, "nginx-before.html"), "utf8");
-      const after = readFileSync(join(dist, "nginx-after.html"), "utf8");
+      const before = readFileSync(join(dist, folder, "nginx-before.html"), "utf8");
+      const after = readFileSync(join(dist, folder, "nginx-after.html"), "utf8");
       response.writeHead(fromUpstream.status, {
         "content-type": CONTENT_TYPES[".html"],
         "cache-control": "no-store",

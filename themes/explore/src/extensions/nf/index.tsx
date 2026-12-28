@@ -11,6 +11,7 @@
 // 3. else a probe of the address's parents, deepest first, marking what is missing.
 
 import { defineExtension, NOT_FOUND_CLOSEST, type PageExt } from "../../api";
+import { pageUrl } from "../../lib/page-url";
 import type manifest from "./manifest";
 
 /** the most parents probed: a typo is usually in the last segment */
@@ -33,7 +34,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
   const segments = ext.CD.segments;
   const address: Address = {
     segments,
-    endsWithSlash: location.pathname.endsWith("/"),
+    endsWithSlash: ext.CD.pathname.endsWith("/"),
     addressBox: ext.page.claim("nf.path"),
     upLink: document.getElementById("nfUp") as HTMLAnchorElement | null,
   };
@@ -72,7 +73,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
 /** "Closest folder" goes to href */
 function pointUpLink({ upLink }: Address, href: string) {
   if (upLink) {
-    upLink.href = href;
+    upLink.href = pageUrl(href);
   }
 }
 

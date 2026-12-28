@@ -11,9 +11,9 @@ import type manifest from "./manifest";
 import "../../styles/game-views.css";
 import "./runes.css";
 
-export default defineExtension<typeof manifest>(({ route, page }) => {
+export default defineExtension<typeof manifest>(({ CD, route, page }) => {
   const inLocaleFolder = /^plugins\/rcp-be-lol-game-data\/global\/[^/]+\/v1\/$/.test(route.prefix);
-  const src = inLocaleFolder ? location.pathname : `${gameDataRoot(route.patch)}v1/`;
+  const src = inLocaleFolder ? CD.pathname : `${gameDataRoot(route.patch)}v1/`;
   page.render(
     "view.root",
     <ViewFrame name="runes" title={t("runes.title")} subtitle={t("runes.sub")}>

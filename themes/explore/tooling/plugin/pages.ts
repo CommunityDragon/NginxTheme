@@ -4,15 +4,23 @@
 import { readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import {
+  CN,
+  type Edition,
+  linksUnder,
+  translateMarkup,
+} from "../../../../shared/tooling/editions.ts";
+import {
   checkStatusPages,
   cutListing,
   listPages,
   MANIFEST,
+  type Page,
   pagesManifest,
   renderPage,
 } from "../../../../shared/tooling/pages.ts";
 import { type BuildGame, expand } from "../extensions/games";
 import { BASE, BOOT_ENTRY, CORE_ENTRY, SOURCE_DIR, squash } from "./common";
+import { locale } from "./i18n";
 
 const PAGES = join(SOURCE_DIR, "pages");
 
@@ -58,64 +66,63 @@ export function emitPages(
     ctx.emitFile({ type: "asset", fileName, source });
 
   const files = new Set<string>();
-  // a page of its own would shadow a game's root or /json/
-  const pages = listPages(PAGES, [...games.map((game) => game.id), "json"]);
+  // a page of its own would shadow a game's root or /json/, and /cn/ is the Chinese edition
+  const pages = listPages(PAGES, [...games.map((game) => game.id), "json", "cn"]);
   checkStatusPages(pages);
+  const chinese = locale(CN.lang, games);
   for (const entry of pages) {
-    const html = expand(renderPage(entry.file, files), games).replace(
+    emitPage(entry, "global", "");
+    emitPage(entry, "cn", CN.folder);
+  }
+
+  /** one page of one edition, written under `folder` */
+  function emitPage(entry: Page, edition: Edition, folder: string) {
+    const source = relative(SOURCE_DIR, entry.file);
+    const html = pageIn(edition, expand(renderPage(entry.file, files, undefined, edition), games));
+    if (!bootTag.test(html) || !coreSource.test(html)) {
+      throw new Error(`${source}: _layout.html must name ${BOOT_ENTRY} and /${CORE_ENTRY}`);
+    }
+
+    if (entry.kind === "listing") {
+      const [header, footer] = cutListing(html).map((half) => fill(squash(half)));
+      if (!/<h1 id="?path"?[^>]*>$/.test(header)) {
+        throw new Error(`${source}: the header must end with the open <h1 id=path>`);
+      }
+      emit(`${folder}nginx-before.html`, header);
+      emit(`${folder}nginx-after.html`, footer);
+      return;
+    }
+    emit(folder + entry.out, fill(withHeading(squash(html), source)));
+  }
+
+  /** the page as the edition has it: the Chinese one translated and with its links under /cn/ */
+  function pageIn(edition: Edition, html: string) {
+    const page = edition === "cn" ? linksUnder(translateMarkup(html, chinese), CN.base) : html;
+    return page.replace(
       /(<script type=application\/ld\+json>)([\s\S]*?)(<\/script>)/g,
       (_m, open: string, json: string, close: string) =>
         open + JSON.stringify(JSON.parse(json)) + close,
     );
-    if (!bootTag.test(html) || !coreSource.test(html)) {
-      throw new Error(
-        `${relative(SOURCE_DIR, entry.file)}: _layout.html must name ${BOOT_ENTRY} and /${CORE_ENTRY}`,
-      );
-    }
-    if (entry.kind === "listing") {
-      const [header, footer] = cutListing(html).map((half) => fill(squash(half)));
-      if (!/<h1 id="?path"?[^>]*>$/.test(header)) {
-        throw new Error(
-          `${relative(SOURCE_DIR, entry.file)}: the header must end with the open <h1 id=path>`,
-        );
-      }
-      emit("nginx-before.html", header);
-      emit("nginx-after.html", footer);
-      // the explore vhost's fancyindex_header / fancyindex_footer read these names; same bytes
-      emit("header.html", header);
-      emit("footer.html", footer);
-      continue;
-    }
-    // A folder's one heading is its path (src/core/seo.ts); a page without an <h1> of its own
-    // gets the hero title as its heading.
-    let page = squash(html);
-    if (!page.includes("<h1")) {
-      page = page.replace(
-        /<div id=heroH1 ([^>]*>[\s\S]*?)<\/div><p id=heroP/,
-        "<h1 id=heroH1 $1</h1><p id=heroP",
-      );
-    }
-    if (page.split("<h1").length !== 2) {
-      throw new Error(`${relative(SOURCE_DIR, entry.file)}: needs exactly one <h1>`);
-    }
-    page = fill(page);
-    emit(entry.out, page);
-    // the vhost serves / from home.html until it reads pages/index.html
-    if (entry.kind === "index") {
-      emit("home.html", page);
-    }
   }
+
   const listing = { header: "nginx-before.html", footer: "nginx-after.html" };
-  const index = pages.find((entry) => entry.kind === "index");
-  const legacy: Record<string, string> = {
-    "header.html": listing.header,
-    "footer.html": listing.footer,
-  };
-  if (index) {
-    legacy["home.html"] = index.out;
-  }
-  emit(MANIFEST, `${JSON.stringify(pagesManifest(pages, listing, legacy), null, 2)}\n`);
+  emit(MANIFEST, `${JSON.stringify(pagesManifest(pages, listing), null, 2)}\n`);
   for (const file of files) {
     ctx.addWatchFile(file);
   }
+}
+
+/** A folder's one heading is its path (src/core/seo.ts); a page without an <h1> of its own gets the
+ *  hero title as its heading. */
+function withHeading(page: string, source: string) {
+  const html = page.includes("<h1")
+    ? page
+    : page.replace(
+        /<div id=heroH1 ([^>]*>[\s\S]*?)<\/div><p id=heroP/,
+        "<h1 id=heroH1 $1</h1><p id=heroP",
+      );
+  if (html.split("<h1").length !== 2) {
+    throw new Error(`${source}: needs exactly one <h1>`);
+  }
+  return html;
 }

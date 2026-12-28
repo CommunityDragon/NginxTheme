@@ -14,14 +14,16 @@
   needs to be), {#versions}…{/versions} is kept for a game whose tile shows its versions and
   {#tr}…{/tr} for one some language names differently; {^…} is the opposite.
   data-i="key" swaps an element's text, data-ia="attr:key;..." an attribute (see src/boot/i18n.ts).
+  %global%…%/global% and %cn%…%/cn% are only in that edition of the page (shared/tooling/editions.ts);
+  the Chinese one (/cn/) is written in Chinese here, and loads and links nothing China blocks.
   .js-only = needs JS (hidden when JS is off).
 -->
-<html lang=en>
+%global%<html lang=en>%/global%%cn%<html lang=zh-CN>%/cn%
 <head>
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>CommunityDragon - League of Legends, TFT, VALORANT, 2XKO and LoR files</title>
-<meta name=description content="Every file from every patch of League of Legends, Teamfight Tactics, VALORANT, 2XKO and Legends of Runeterra, unpacked from the game clients, converted to open formats and linkable.">
+<title>%global%CommunityDragon - League of Legends, TFT, VALORANT, 2XKO and LoR files%/global%%cn%CommunityDragon - 英雄联盟、云顶之弈、无畏契约、2XKO 和符文大地传说的游戏文件%/cn%</title>
+<meta name=description content="%global%Every file from every patch of League of Legends, Teamfight Tactics, VALORANT, 2XKO and Legends of Runeterra, unpacked from the game clients, converted to open formats and linkable.%/global%%cn%英雄联盟、云顶之弈、无畏契约、2XKO 和符文大地传说每个版本的全部文件：从游戏客户端解包，转换成通用格式，可以直接打开、下载和引用。%/cn%">
 <meta name=robots content="max-image-preview:large">
 <meta name=color-scheme content=light>
 <meta name=theme-color content=#f3f3f3>
@@ -29,8 +31,9 @@
 <link rel=apple-touch-icon href=%img:touch-icon%>
 <meta property=og:site_name content=CommunityDragon>
 <meta property=og:type content=website>
-<meta property=og:title content="CommunityDragon - League of Legends, TFT, VALORANT, 2XKO and LoR files">
-<meta property=og:description content="Every file from every patch of League of Legends, Teamfight Tactics, VALORANT, 2XKO and Legends of Runeterra, unpacked from the game clients, converted to open formats and linkable.">
+%cn%<meta property=og:locale content=zh_CN>%/cn%
+<meta property=og:title content="%global%CommunityDragon - League of Legends, TFT, VALORANT, 2XKO and LoR files%/global%%cn%CommunityDragon - 英雄联盟、云顶之弈、无畏契约、2XKO 和符文大地传说的游戏文件%/cn%">
+<meta property=og:description content="%global%Every file from every patch of League of Legends, Teamfight Tactics, VALORANT, 2XKO and Legends of Runeterra, unpacked from the game clients, converted to open formats and linkable.%/global%%cn%英雄联盟、云顶之弈、无畏契约、2XKO 和符文大地传说每个版本的全部文件：从游戏客户端解包，转换成通用格式，可以直接打开、下载和引用。%/cn%">
 <meta property=og:image content=https://explore.communitydragon.org%img:og%>
 <meta property=og:image:width content=1200>
 <meta property=og:image:height content=630>
@@ -83,7 +86,12 @@
 <div popover id=lpop class="popover-menu glass">
   <a href=https://github.com/communitydragon/docs/blob/master/assets.md><svg class=i><use href=#i-book /></svg><span class=tx><span data-i=navbar.linksMenu.docs.title>Docs</span><small data-i=navbar.linksMenu.docs.description>Documentation about Riot's game data and related tools</small></span></a>
   <a href=https://github.com/communitydragon><svg class=i><use href=#i-ext /></svg><span class=tx><span data-i=navbar.linksMenu.github.title>GitHub</span><small data-i=navbar.linksMenu.github.description>Our GitHub page with all our repos and tools</small></span></a>
+  %global%
   <a href=https://discord.gg/rZQwuek><svg class=i><use href=#i-link /></svg><span class=tx><span data-i=navbar.linksMenu.discord.title>Discord</span><small data-i=navbar.linksMenu.discord.description>Our Community's Discord group. Feel free to join for discussions and questions</small></span></a>
+  %/global%
+  %cn%
+  <a href=https://kook.vip/fCmYxX><svg class=i><use href=#i-link /></svg><span class=tx><span>KOOK</span><small>中文社区，欢迎来提问、交流</small></span></a>
+  %/cn%
   <a href=https://github.com/communitydragon/awesome-league><svg class=i><use href=#i-layers /></svg><span class=tx><span data-i=navbar.linksMenu.awesomeList.title>Awesome List</span><small data-i=navbar.linksMenu.awesomeList.description>A list of things that work with the League of Legends APIs</small></span></a>
 </div>
 <div popover id=patchpop class="popover-menu glass">
@@ -150,6 +158,7 @@
 </aside>
 <script>CD.fillVersions()</script>
 <section id=center>
+  %global%
   <aside class=notice id=notice>
     <svg class=i><use href=#i-heart /></svg>
     <div>
@@ -159,6 +168,7 @@
       <div class=notice__actions><button class="btn js-only" id=noticeX data-i=notice.dismiss>Hide for two weeks</button></div>
     </div>
   </aside>
+  %/global%
   <div class=pathbar>
     <nav class=crumbs id=crumbs aria-label=Path data-ia="aria-label:list.path"></nav>
     <div class="pathbar__actions js-only"><button class=toolbar-button id=copyBtn><svg class="i sm"><use href=#i-link /></svg><span data-i=list.copy>Copy URL</span></button><a class=toolbar-button id=jsonA href=/json/lol/><svg class="i sm"><use href=#i-braces /></svg><span>JSON</span></a></div>
@@ -185,7 +195,12 @@
     <div class=site-footer__brand>
       <a href=/ class=site-footer__logo><img class=logo-white src=%img:logo-white% width=28 height=28 alt="" loading=lazy><img class=logo-color src=%img:logo-color% width=28 height=28 alt="" loading=lazy><b>CommunityDragon</b></a>
       <p data-i=footer.blurb>Files from Riot's games, unpacked and linkable since 2017. Built and kept running by volunteers.</p>
+      %global%
       <div class=site-footer__buttons><a class=btn href=https://discord.gg/rZQwuek data-i=hero.discord>Join the Discord</a></div>
+      %/global%
+      %cn%
+      <div class=site-footer__buttons><a class=btn href=https://kook.vip/fCmYxX>加入 KOOK 社区</a></div>
+      %/cn%
     </div>
     <nav class="site-footer__column fgames" aria-label=Games data-ia="aria-label:games.label"><b data-i=games.label>Games</b>
       %games%<a href=/{g}/latest/><img class=gi src=%img:badge-{g}% width=20 height=20 alt="" loading=lazy><span data-i=games.{g}>{name}</span></a>%/games%
@@ -198,8 +213,11 @@
     </nav>
     <nav class=site-footer__column aria-label=Community data-ia="aria-label:footer.community"><b data-i=footer.community>Community</b>
       <a href=https://github.com/communitydragon>GitHub</a>
+      %global%
       <a href=https://discord.gg/rZQwuek>Discord</a>
       <a href=https://blog.communitydragon.org data-i=navbar.linksMenu.blog.title>Blog</a>
+      %/global%
+      %cn%<a href=https://kook.vip/fCmYxX>KOOK</a>%/cn%
     </nav>
   </div>
   <div class="wrap site-footer__legal"><p data-i=footer.legal>CommunityDragon was created under Riot Games' <a href=https://www.riotgames.com/en/legal data-p=link data-i=footer.legalLink>"Legal Jibber Jabber"</a> policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p></div>

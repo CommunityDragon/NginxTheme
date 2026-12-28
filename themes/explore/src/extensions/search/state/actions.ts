@@ -1,5 +1,6 @@
 // What choosing a row does: put a recent search back in the field, open the file or folder (here,
 // in a new tab, or as another page), or copy its link.
+import { pageUrl } from "../../../lib/page-url";
 import { copy } from "./copy";
 import { decodeSafely } from "./paths";
 import { remember } from "./recent";
@@ -21,7 +22,8 @@ export interface ActionContext {
   onClose: () => void;
 }
 
-const samePath = (target: URL) => decodeSafely(target.pathname) === decodeSafely(location.pathname);
+const samePath = (target: URL) =>
+  decodeSafely(target.pathname) === decodeSafely(window.CD.pathname);
 
 /** the row handlers: go (open it, or put a recent search back), doCopy, rowClick (a plain click
  *  opens here; a modified one is left to the browser) and rowAux (a middle click) */
@@ -60,7 +62,7 @@ function goTo(row: Row, tab: boolean, context: ActionContext) {
   }
   remember(context.query, row.url);
   if (tab) {
-    window.open(row.url, "_blank", "noopener");
+    window.open(pageUrl(row.url), "_blank", "noopener");
     return;
   }
   openHere(row, context);
@@ -83,7 +85,7 @@ function openHere(row: Row, context: ActionContext) {
   } else {
     // another explore page: stay up (with a busy bar) until it replaces this one
     context.setGoing(true);
-    location.assign(row.view);
+    location.assign(pageUrl(row.view));
   }
 }
 
@@ -92,6 +94,6 @@ function copyLink(row: Row, context: ActionContext) {
   if (!row.url) {
     return;
   }
-  copy(location.origin + row.url);
+  copy(location.origin + pageUrl(row.url));
   context.markCopied(row.url);
 }

@@ -7,7 +7,7 @@
 # The tarball is the contents of the theme's dist/ plus a SHA256SUMS manifest at its root. Its
 # pages.json (written by the build, shared/tooling/pages.ts) names the page files: the listing's
 # fancyindex header and footer, the whole pages (the root, the status pages nginx's error_page
-# sends) and copies under older names a vhost still reads.
+# sends), each also under cn/, the Chinese edition.
 #   explore  /srv/theme/client, served as /.theme/ on explore.communitydragon.org
 #   raw      /srv/storage/raw/.theme, the /.theme/ folder of raw.communitydragon.org itself
 # The order matters:
@@ -38,14 +38,14 @@ case $name in
   explore)
     LIVE=$THEME/client HOST=explore.communitydragon.org ASSETS=v5 PREFIX=client-ci
     EXTRA=favicon.ico
-    SERVED="/"
+    SERVED="/ /cn/ /lol/latest/ /cn/lol/latest/"
     MISSING=/lol/latest/install-check/missing/
     MARK_RE='v5/core\.[A-Za-z0-9_-]+\.js'
     ;;
   raw)
     LIVE=/srv/storage/raw/.theme HOST=raw.communitydragon.org ASSETS=r PREFIX=raw-ci
     EXTRA=
-    SERVED="/ /latest/"
+    SERVED="/ /latest/ /cn/ /cn/latest/"
     MISSING=
     MARK_RE='r/search\.[A-Za-z0-9_-]+\.js'
     ;;
@@ -69,19 +69,20 @@ for f in pages.json SHA256SUMS; do
 done
 sha256sum --quiet --strict -c SHA256SUMS || die "tarball does not match its manifest"
 # FILES: every page file; HEADER, FOOTER: the listing's; WHOLE: the pages served as they are;
-# LEGACY: "<old name>:<the file it copies>"
+# CN_HEADER, CN_FOOTER: the listing's on /cn/
 vars=$(python3 - <<'PY'
 import json, re, shlex, sys
 m = json.load(open("pages.json"))
-files, listing, legacy = m["files"], m["listing"], m.get("legacy", {})
+files, listing, cn = m["files"], m["listing"], m["cn"]
+halves = [listing["header"], listing["footer"], cn["header"], cn["footer"]]
 bad = [f for f in files if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._/-]*", f) or ".." in f]
-if bad or listing["header"] not in files or listing["footer"] not in files or set(legacy) - set(files):
+if bad or set(halves) - set(files):
     sys.exit(f"pages.json: bad file names or a page it doesn't list: {bad or m}")
-whole = [f for f in files if f not in (listing["header"], listing["footer"]) and f not in legacy]
+whole = [f for f in files if f not in halves]
 print("FILES=" + shlex.quote(" ".join(files)))
 print("HEADER=" + shlex.quote(listing["header"]), "FOOTER=" + shlex.quote(listing["footer"]))
+print("CN_HEADER=" + shlex.quote(cn["header"]), "CN_FOOTER=" + shlex.quote(cn["footer"]))
 print("WHOLE=" + shlex.quote(" ".join(whole)))
-print("LEGACY=" + shlex.quote(" ".join(f"{k}:{v}" for k, v in legacy.items())))
 PY
 ) || die "pages.json is not a valid page list"
 eval "$vars"
@@ -95,15 +96,12 @@ done
 for ref in $(grep -ohE "/\\.theme/$ASSETS/[A-Za-z0-9._/-]+" $FILES "$ASSETS"/*.js | sort -u); do
   [ -e ".${ref#/.theme}" ] || die "the build references ${ref}, which is not in it"
 done
-# the build's mark: the one script reference the listing has; every whole page loads it too, and a
-# legacy copy is its file's bytes
+# the build's mark: the one script reference the listing has; every whole page loads it too
 mark=$(cat "$HEADER" "$FOOTER" | grep -oE "$MARK_RE" | sort -u)
 [ -n "$mark" ] && [ "$(wc -l <<< "$mark")" -eq 1 ] || die "not one $MARK_RE in $HEADER, $FOOTER: $mark"
+cat "$CN_HEADER" "$CN_FOOTER" | grep -qF "/.theme/$mark" || die "the Chinese listing does not load /.theme/$mark"
 for f in $WHOLE; do
   grep -qF "/.theme/$mark" "$f" || die "$f does not load /.theme/$mark"
-done
-for l in $LEGACY; do
-  cmp -s "${l%%:*}" "${l#*:}" || die "${l%%:*} is not a copy of ${l#*:}"
 done
 echo "$name build $short: $(grep -c . SHA256SUMS) files, $mark"
 

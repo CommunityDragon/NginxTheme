@@ -8,6 +8,7 @@
 // 3. fits the page (lib/fit) to the taller sidebar.
 import { defineExtension } from "../../api";
 import { fit } from "../../lib/fit";
+import { pageUrl } from "../../lib/page-url";
 import { SidePanel } from "./components/SidePanel";
 import type manifest from "./manifest";
 
@@ -26,7 +27,7 @@ function pointChannelsInto(gameRoot: string, signal: AbortSignal) {
   for (const link of links) {
     const before = link.getAttribute("href") || "";
     const channelFolder = link.dataset.ch ? `${link.dataset.ch}/` : "";
-    link.href = `/${gameRoot}/${channelFolder}`;
+    link.href = pageUrl(`/${gameRoot}/${channelFolder}`);
     signal.addEventListener("abort", () => link.setAttribute("href", before));
   }
 }
