@@ -14,7 +14,7 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
 import { gameList } from "../extensions/games";
-import { readManifests } from "../extensions/manifests";
+import { folderActionsOf, readManifests } from "../extensions/manifests";
 import { emitImages } from "./assets";
 import { bootFiles, buildBoot } from "./boot";
 import { SOURCE_DIR, type State, watchGames, watchManifests } from "./common";
@@ -60,7 +60,10 @@ export default function theme(): Plugin[] {
       watchGames(this, state);
 
       const imageUrls = emitImages(this, state.games);
-      const i18n = await emitDictionaries(this, state.games, sources);
+      const i18n = await emitDictionaries(this, state.games, {
+        pageFiles: sources,
+        bootKeys: new Set(folderActionsOf(state.manifests).map(({ label }) => label)),
+      });
 
       // the entry chunk + its CSS
       const core = Object.values(bundle).find(

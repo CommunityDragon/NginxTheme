@@ -238,6 +238,9 @@ Besides `places`, `triggers` and `view: true` (above):
   The Settings sheet does not show them yet; no extension declares any so far.
 - **`fileActions`:** a button in the details panel for files whose name matches a regex. With
   `folder: true` the panel of a folder that holds such a file has the button too.
+- **`folderActions`:** a button in the bar above the list, before "Copy URL", in the folders whose path
+  matches a regex. The boot script draws it, so it is there from the first paint, also when the
+  details panel is closed.
 - **`reserve`:** `<html>` classes boot sets before the first paint to keep the extension's space (a
   column, a spacer). They are dropped when the extension is off, so nothing is left empty.
 - **`provides`:** the services it provides ([below](#hooks-and-services)).

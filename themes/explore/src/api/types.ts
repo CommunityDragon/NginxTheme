@@ -108,6 +108,7 @@ export interface Contributes {
   /** settings, by key (ext.settings); the Settings sheet does not show these yet */
   settings?: Record<string, Setting>;
   fileActions?: FileAction[];
+  folderActions?: FolderAction[];
   /** an <html> class boot.ts sets before the first paint to reserve this extension's space (a
    *  column, a spacer); dropped when it is off, so nothing is left empty */
   reserve?: string[];
@@ -167,6 +168,21 @@ export interface FileAction {
   href: string;
   /** also in the panel of a folder that holds such a file, for the first one */
   folder?: true;
+}
+
+/** a button in the bar above the list, before "Copy URL", in the folders whose path matches. The boot
+ *  script draws it, so it is there from the first paint and whether the details panel is open or not.
+ *  For the extensions of this repo only: one added at run time comes after that */
+export interface FolderAction {
+  /** regular expression source, tested against the folder's path: "lol/latest/game/" */
+  match: string;
+  /** i18n key of its label; `en` is the English one */
+  label: string;
+  en: string;
+  /** sprite icon id (parts/sprite.svg, without "i-") */
+  icon: string;
+  /** link, relative to the folder */
+  href: string;
 }
 
 /**

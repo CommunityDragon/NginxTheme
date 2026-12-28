@@ -1,4 +1,5 @@
-// The model viewer's manifest: its view and the button it adds to .skn files and their folders.
+// The model viewer's manifest: its view, and the buttons to it for .skn files and for the folders of a
+// character.
 import type { Manifest } from "../../api";
 
 /** ?view=model on a character's folder; the details panel offers it for .skn files */
@@ -18,6 +19,17 @@ export default {
         icon: "cube",
         href: "?view=model&file={name}",
         folder: true,
+      },
+    ],
+    folderActions: [
+      {
+        // the patches before 11 have no meshes
+        match:
+          "^lol/(?:latest|pbe|1[1-9]\\.\\d+|[2-9]\\d\\.\\d+)/game/(?:assets|data)/characters/[^/]+/",
+        label: "details.model",
+        en: "View in 3D",
+        icon: "cube",
+        href: "?view=model",
       },
     ],
   },

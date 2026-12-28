@@ -111,8 +111,13 @@ type Emit = {
 
 /** emits v5/i18n/<lang>.<hash>.js (blocking), .n. (notice, 404) and .x. (lazy) for every language
  *  but English; returns lang -> hash for boot's __I18N__. pageFiles: the pages and parts (relative
- *  to src/) whose data-i / data-ia / "key" references keep a string in the blocking file. */
-export async function emitDictionaries(ctx: Emit, games: BuildGame[], pageFiles: string[]) {
+ *  to src/) whose data-i / data-ia / "key" references keep a string in the blocking file;
+ *  bootKeys: the strings of extensions that the boot script draws, which block too. */
+export async function emitDictionaries(
+  ctx: Emit,
+  games: BuildGame[],
+  { pageFiles, bootKeys }: { pageFiles: string[]; bootKeys: Set<string> },
+) {
   // one blocking dictionary script per non-English locale (every src/i18n/locales/*.json:
   // dropping a file in adds the language, boot.ts matches it through __I18N__)
   const englishJson = mainDictionary("en", games);
@@ -140,6 +145,7 @@ export async function emitDictionaries(ctx: Emit, games: BuildGame[], pageFiles:
     SHELL_LAZY.test(key) ||
     (lazyNamespaces.has(key.split(".")[0]) &&
       !CORE_EXTENSION_KEY.test(key) &&
+      !bootKeys.has(key) &&
       !new RegExp(`[=:"']${key.replace(/\./g, "\\.")}(?![\\w.])`).test(shell));
   // plural keys go by their base ("list.nFiles"), and every category the language uses ships,
   // even one that reads like English (else tn() would fall to the language's .other)

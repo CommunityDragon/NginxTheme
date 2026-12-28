@@ -6,12 +6,13 @@ declare const __I18N__: Record<string, string>;
 /** image name (hero, art-<game>) -> its hashed URL */
 declare const __IMG__: Record<string, string>;
 /** tooling/extensions/manifests.ts bootDefine(): the extensions off by default and the required
- *  ones, and the extension each <html> class and each view belongs to */
+ *  ones, the extension each <html> class and each view belongs to, and the buttons for folders */
 declare const __EXT__: {
   offByDefault: string[];
   required: string[];
   classOwners: Record<string, string>;
   viewOwners: Record<string, string>;
+  folderActions: (import("../api/types").FolderAction & { owner: string })[];
 };
 // From each game's manifest, in order: hero art positions (art-<game>), accent colours, the main
 // game's id, a regex matching a game's root segment, whether a game root has path views, the view a

@@ -93,6 +93,12 @@ export async function readManifests(src: string): Promise<Manifests> {
 
 const toSource = JSON.stringify;
 
+/** every extension's buttons for folders, with the extension each is of */
+export const folderActionsOf = (manifests: Manifests) =>
+  [...manifests].flatMap(([owner, { contributes }]) =>
+    (contributes?.folderActions || []).map((action) => ({ owner, ...action })),
+  );
+
 /** __EXT__ for boot.ts */
 export function bootDefine(manifests: Manifests) {
   const offByDefault: string[] = [];
@@ -113,7 +119,8 @@ export function bootDefine(manifests: Manifests) {
       viewOwners[view] = id;
     }
   }
-  return toSource({ offByDefault, required, classOwners, viewOwners });
+  const folderActions = folderActionsOf(manifests);
+  return toSource({ offByDefault, required, classOwners, viewOwners, folderActions });
 }
 
 /** virtual:cd-extensions: every built-in extension but the games, compiled, with its English

@@ -477,7 +477,8 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
 - **Reacting to the selected file** (a preview, a widget): `onEvent` the `cd:sel` event and
   render into `details.top` (return a component for it, or `ext.page.render("details.top", …)`).
   `contributes.fileActions` only adds a link button to the panel (`folder: true`: to the panel of
-  the folder the file is in too); it runs no code.
+  the folder the file is in too), and `contributes.folderActions` one to the bar above the list, for
+  who closed the panel: `cd.prefs` keeps it closed on every page. They run no code.
 - **A big listing's rows** (`CD.isBigListing`) are not all in `#list`: the vlist extension keeps
   them as arrays and draws the visible ones. `ext.use(LIST_ROWS)` starts vlist if it has not
   started and resolves to one value per provider, so `const [rows] = await …` gets them

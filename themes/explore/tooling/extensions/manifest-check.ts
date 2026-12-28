@@ -24,6 +24,7 @@ const CONTRIBUTION_FIELDS = new Set([
   "commands",
   "settings",
   "fileActions",
+  "folderActions",
   "reserve",
   "provides",
   "game",
@@ -169,7 +170,8 @@ function checkTriggersAndCommands(
   }
 }
 
-/** contributes.settings, fileActions, reserve and provides: plain values of the right types */
+/** contributes.settings, fileActions, folderActions, reserve and provides: plain values of the right
+ *  types */
 function checkData(bad: Bad, contributes: NonNullable<Manifest["contributes"]>) {
   for (const [key, setting] of Object.entries(contributes.settings || {})) {
     if (!["boolean", "string", "number"].includes(setting.type)) {
@@ -183,6 +185,14 @@ function checkData(bad: Bad, contributes: NonNullable<Manifest["contributes"]>) 
     new RegExp(action.match);
     if (action.folder !== undefined && action.folder !== true) {
       bad(`fileActions ${action.label}.folder: true, or left out`);
+    }
+  }
+  for (const { match, ...texts } of contributes.folderActions || []) {
+    new RegExp(match);
+    for (const field of ["label", "en", "icon", "href"] as const) {
+      if (typeof texts[field] !== "string") {
+        bad(`folderActions ${match}.${field}: a string`);
+      }
     }
   }
   for (const field of ["reserve", "provides"] as const) {

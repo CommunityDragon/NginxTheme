@@ -1,9 +1,19 @@
-// The breadcrumbs, folded to one line, and the JSON link.
+// The bar above the list: the breadcrumbs, folded to one line, the buttons of extensions for this
+// folder, and the JSON link.
 import { addedRoomKey } from "../lib/added-room";
 import { $, escapeHtml, getStored } from "./dom";
 import { base, pathname } from "./edition";
 import { watchRows } from "./listing";
-import { bin, CHANNEL_PATTERN, disabledExtensions, gameRoot, segments, versionKey } from "./route";
+import {
+  bin,
+  CHANNEL_PATTERN,
+  disabledExtensions,
+  gameRoot,
+  pageType,
+  segments,
+  versionKey,
+  view,
+} from "./route";
 import { t } from "./text";
 
 const SEPARATOR = '<span class="crumbs__separator">/</span>';
@@ -19,6 +29,7 @@ let resizeObserver: ResizeObserver | undefined;
  *  (.is-version-hidden), then the game crumb goes (.is-game-hidden) */
 export function crumbs() {
   const nav = $("crumbs");
+  addFolderActions();
   // a channel's version slot held empty (a skeleton) fades the version in once it is known
   const hasEmptyVersionSlot = nav.querySelector(".v:empty") !== null;
   // fully folded and still cut (the two actions beside it: a 280px phone, or the BIN viewer in
@@ -41,6 +52,22 @@ export function crumbs() {
   refoldOnResize(nav);
   ($("jsonA") as HTMLAnchorElement).href = `/json${pathname}`;
   watchRows();
+}
+
+/** the extensions' buttons for this folder ("View in 3D"), before the page's own; once */
+function addFolderActions() {
+  const copyButton = $("copyBtn");
+  if (pageType !== "dir" || view || copyButton.previousElementSibling) {
+    return;
+  }
+  const folder = `${segments.join("/")}/`;
+  const html = __EXT__.folderActions
+    .filter(({ owner, match }) => !disabledExtensions[owner] && new RegExp(match).test(folder))
+    .map(
+      ({ label, en, icon, href }) =>
+        `<a class="toolbar-button is-offer" href="${href}"><svg class="i sm"><use href="#i-${icon}"/></svg><span>${escapeHtml(t(label, en))}</span></a>`,
+    );
+  copyButton.insertAdjacentHTML("beforebegin", html.join(""));
 }
 
 /** Draws the crumbs with one more folder folded while the last crumb is cut; returns whether it
