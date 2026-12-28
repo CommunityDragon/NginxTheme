@@ -3,6 +3,7 @@
 // here, so "find all references" on it lists every file that sends or hears it. The strings are
 // public, since run-time extensions listen for them too: never change them.
 
+import type { FileAction } from "../api/types";
 import type { ListRows } from "./rows";
 
 /** what SELECTION_EVENT carries: the selected file, or null when nothing is selected */
@@ -28,6 +29,10 @@ export const SEARCH_OPEN_EVENT = "cd:search-open";
 /** the view shows another subject, CD.subject (lib/view-subject.ts). Sent by sounds and model. */
 export const SUBJECT_EVENT = "cd:subject";
 
+/** the file buttons of the extensions a visitor added changed (all of them, each time). Sent by
+ *  store; the details panel draws them beside the built-in ones. */
+export const ADDED_FILE_ACTIONS_EVENT = "cd:added-file-actions";
+
 /** each event and the `detail` it carries */
 interface DocumentEvents {
   [SELECTION_EVENT]: SelectedFile | null;
@@ -37,6 +42,7 @@ interface DocumentEvents {
   [FILTER_EVENT]: string;
   [SEARCH_OPEN_EVENT]: undefined;
   [SUBJECT_EVENT]: undefined;
+  [ADDED_FILE_ACTIONS_EVENT]: FileAction[];
 }
 
 type EventName = keyof DocumentEvents;
@@ -75,6 +81,10 @@ export const NOT_FOUND_CLOSEST =
   defineService<(segments: string[]) => string | undefined | Promise<string | undefined>>(
     "notFound:closest",
   );
+
+/** Used by store; provided by details once its panel is in the page, with the details.top place in
+ *  it: true. */
+export const DETAILS_PANEL = defineService<true>("details:panel");
 
 /** Used by details, grid and sort on a big listing (html.big); provided by vlist: the rows it took
  *  over from the table, ListRows (lib/rows.ts). Sort reorders them in place. */

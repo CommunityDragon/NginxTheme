@@ -24,7 +24,14 @@
 
 import type { PageExt } from "../../api";
 import { defineExtension } from "../../api";
-import { SELECTION_EVENT, sendEvent } from "../../lib/events";
+import { ADDED_HEIGHT_KEYS, type AddedHeightKind } from "../../lib/added-height";
+import {
+  ADDED_FILE_ACTIONS_EVENT,
+  DETAILS_PANEL,
+  onEvent,
+  SELECTION_EVENT,
+  sendEvent,
+} from "../../lib/events";
 import { fit } from "../../lib/fit";
 import { pageUrl } from "../../lib/page-url";
 import { kindOf, type Row, readyRows, settle } from "../../lib/rows";
@@ -67,6 +74,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
   const panel = ext.page.claim("details");
   const wasHidden = panel.hidden;
   const { bar, main } = renderFrame(panel, render);
+  ext.provide(DETAILS_PANEL, true);
 
   const view = panelView({
     content: { CD, route, rows, base, absoluteUrl, toast, signal, actions, version },
@@ -109,6 +117,14 @@ export default defineExtension<typeof manifest>(async (ext) => {
     },
   });
   // a filtered-out selection stays selected (it is still in the URL); nothing to do on cd:filter
+
+  signal.addEventListener(
+    "abort",
+    onEvent(ADDED_FILE_ACTIONS_EVENT, (added) => {
+      actions.setAdded(added);
+      view.draw();
+    }),
+  );
 
   stickToolbar(signal);
 
@@ -182,7 +198,7 @@ function renderFrame(panel: HTMLElement, render: PageExt["page"]["render"]) {
     <>
       <div class="details-bar" />
       <div class="details-body">
-        <div id="dw" />
+        <div id="dw" style={reservedRoom()} />
         <div class="details-main" />
       </div>
     </>,
@@ -192,6 +208,15 @@ function renderFrame(panel: HTMLElement, render: PageExt["page"]["render"]) {
     bar: panel.firstElementChild as HTMLElement,
     main: panel.querySelector(".details-main") as HTMLElement,
   };
+}
+
+/** The room the extensions a visitor added took last time in the details.top place (store), kept
+ *  free until they are there (details.css #dw:empty), so the panel does not move under the reader */
+function reservedRoom() {
+  const { CD } = window;
+  const kind: AddedHeightKind = /^#f=./.test(location.hash) ? "file" : "folder";
+  const height = CD.disabledExtensions.store ? null : CD.getStored(ADDED_HEIGHT_KEYS[kind]);
+  return height ? { "--reserved": `${Number(height)}px` } : undefined;
 }
 
 /** what the panel is drawn from and into */

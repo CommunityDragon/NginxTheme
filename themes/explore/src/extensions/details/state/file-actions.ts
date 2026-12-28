@@ -1,5 +1,5 @@
 // The buttons other extensions add for a file (contributes.fileActions).
-import type { PageExt } from "../../../api";
+import type { FileAction, PageExt } from "../../../api";
 
 /** a file action's link, its label translated */
 export interface FileActionLink {
@@ -11,11 +11,15 @@ export interface FileActionLink {
 export type FileActions = ReturnType<typeof fileActions>;
 
 /** other extensions' buttons (contributes.fileActions), the first that matches: forFile() a file's,
- *  forFolder() the one a folder shows for the files in it */
+ *  forFolder() the one a folder shows for the files in it. The built-in ones come first; setAdded()
+ *  gives those of the extensions the visitor added */
 export function fileActions(ext: Pick<PageExt, "contributions" | "CD">) {
-  const actions = ext
-    .contributions("fileActions")
-    .map((action) => ({ ...action, pattern: new RegExp(action.match, "i") }));
+  const withPattern = (action: FileAction) => ({
+    ...action,
+    pattern: new RegExp(action.match, "i"),
+  });
+  const builtIn = ext.contributions("fileActions").map(withPattern);
+  let actions = builtIn;
 
   function find(names: string[], candidates: typeof actions): FileActionLink | undefined {
     for (const action of candidates) {
@@ -33,6 +37,9 @@ export function fileActions(ext: Pick<PageExt, "contributions" | "CD">) {
   }
 
   return {
+    setAdded(added: FileAction[]) {
+      actions = [...builtIn, ...added.map(withPattern)];
+    },
     forFile: (name: string) => find([name], actions),
     forFolder: (names: string[]) =>
       find(

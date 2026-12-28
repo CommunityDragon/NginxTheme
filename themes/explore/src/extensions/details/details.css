@@ -30,8 +30,9 @@ html {
 .details-body {
   padding: 12px 20px 24px;
 }
+/* the extensions a visitor added show here (the details.top place): the room they took last time */
 #dw:empty {
-  display: none;
+  min-height: var(--reserved, 0);
 }
 .file-preview {
   border-radius: 14px;

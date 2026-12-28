@@ -9,5 +9,9 @@ export default {
   name: "Details panel",
   description: "The panel beside a folder: its links, or the selected file's preview and facts.",
   page: true,
-  contributes: { reserve: ["dp", "has-shared-file"], places: { details: true } },
+  contributes: {
+    reserve: ["dp", "has-shared-file"],
+    places: { details: true },
+    provides: ["details:panel"],
+  },
 } satisfies Manifest;
