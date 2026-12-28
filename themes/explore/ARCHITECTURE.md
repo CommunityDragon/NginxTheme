@@ -578,7 +578,8 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
 | `motion`, `matrix`, `bounds`, `camera`, `renderer` | the pose at a moment, the space it takes, where to look from, and drawing it with WebGL 2 |
 | `graphics`                                         | the bits of WebGL that the model and its effects share                                    |
 | `materials/`                                       | how the parts that are more than a texture look, see below                                |
-| `states`                                           | what a skin shows only while something is so: effects and parts, see below                |
+| `drivers`, `states`                                | what a skin shows only while something is so: effects, parts and colours, see below       |
+| `fields`                                           | reads a `.bin.json`, where Riot writes a field's name in any case                         |
 | `effects.ts`, `effects/`                           | the game's effects on the model, see below                                                |
 | `glb`, `save`                                      | write the `.glb` and hand it to the browser                                               |
 | `viewer`                                           | the state the components read, and the one place that changes it                          |
@@ -594,7 +595,9 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
   such a part, `looks` has a shader of ours for each of the game's most used ones, `shader` puts the
   part's numbers and switches into it, and `painter` draws. The game's shaders are not public: a look does
   what the names of its settings say, and leaves out glow around bright spots and moving vertices. A
-  shader without a look is drawn with its main texture. `node tooling/model/looks.ts` lists what the
+  shader without a look is drawn with its main texture. Some numbers and textures change with what the
+  champion does (a sword that lights up while it is drawn): `material` keeps them as functions of the
+  moment, from `drivers`, and `painter` asks them for every picture. `node tooling/model/looks.ts` lists what the
   newest skins use and what has no look yet, and with `--page` writes a page that compiles them all.
 - **Effects.** The orb in Ahri's hand and everything her spells send out are effects: a definition in
   a `.bin.json` lists _emitters_, each of which sends out particles. The viewer plays them as the
@@ -615,9 +618,10 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
   | `space`                       | turns and places. **This folder stays left-handed**; the painter mirrors at the end |
 
   Many effects and parts belong to a state: the glow of a blade that is drawn, wings that open when the
-  champion walks. The game writes each state as a tree of conditions. `states` turns it into a function
+  champion walks. The game writes each state as a tree of conditions. `drivers` turns it into a function
   of the viewer's moment: which animation plays, how far it is, which parts are on. The champion there
   stands on their own, has learned every spell and casts nothing; a condition nobody knows does not hold.
+  `states` is the list of them for one skin.
 
   Not drawn: effects that bend what is behind them, ones with a material of their own, and shadows and
   lights they throw on the model.

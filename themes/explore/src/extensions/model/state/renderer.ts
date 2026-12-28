@@ -1,12 +1,14 @@
 // Draws a model with WebGL 2: one shader for the mesh, one for the soft spot under its feet, and the
 // effects round it, when there are any, in the places the game draws them.
 import type { View } from "./camera.ts";
+import type { Situation } from "./drivers.ts";
 import {
   colorTexture,
   createPose,
   createShader,
   createVertices,
   dropMesh,
+  FLOOR_HEIGHT,
   INPUTS,
   imageTexture,
   type MeshBuffers,
@@ -75,9 +77,8 @@ void main() {
 
 /** the grey of a part whose texture is missing or still loading */
 const PLAIN = [140, 140, 146, 255];
-/** the floor effects do not shine through: how wide, and how far under the feet, as many of them lie
- *  flat on the ground */
-const FLOOR = { wide: 20000, height: -4 };
+/** how wide the floor is that effects do not shine through */
+const FLOOR_WIDTH = 20000;
 /** sharper than this costs a lot of drawing for little to see */
 const MAX_PIXEL_RATIO = 2;
 
@@ -90,8 +91,8 @@ export interface Frame {
   matrices: Float32Array;
   view: View;
   effects: EffectLayers | undefined;
-  /** the time by which flames and running patterns move */
-  seconds: number;
+  /** what the champion does; flames and running patterns move by its clock */
+  now: Situation;
   /** the spot on the ground: where (x, z), how wide, and its colour (red, green, blue, strength) */
   ground: { place: number[]; tint: number[] };
 }
@@ -173,7 +174,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
   /** a floor nobody sees: it only keeps effects from showing through the ground */
   const drawFloor = (frame: Frame) => {
     gl.colorMask(false, false, false, false);
-    drawSquare(frame, [0, 0, FLOOR.wide, FLOOR.height], [0, 0, 0, 0]);
+    drawSquare(frame, [0, 0, FLOOR_WIDTH, FLOOR_HEIGHT], [0, 0, 0, 0]);
     gl.colorMask(true, true, true, true);
   };
 
@@ -235,7 +236,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
       }
       if (effects) {
         // from below there is no floor in the way
-        if (view.eye[1] > FLOOR.height) {
+        if (view.eye[1] > FLOOR_HEIGHT) {
           drawFloor(frame);
         }
         effects.drawAir(picture);

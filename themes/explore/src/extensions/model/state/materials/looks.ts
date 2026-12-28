@@ -373,11 +373,13 @@ vec4 look() {
 /** glass and metal: the picture of a shiny ball where the mask is */
 const matcapMasked: Look = {
   textures: { Diffuse_Texture: "", MatCap_Tex: "", Mask: "" },
-  values: { TintColor: ONE, Intensity: [1], Alpha: [1] },
+  values: { TintColor: ONE, Intensity: [1], Alpha: [1], BlendMod: NONE },
   code: `
 vec4 look() {
   vec4 base = texture(Diffuse_Texture, uv);
   vec3 shine = texture(MatCap_Tex, ball).rgb * TintColor.rgb * Intensity.x;
+  // the higher the number, the more the shine keeps to where the skin itself is bright
+  shine *= pow(base.rgb, vec3(max(BlendMod.x, 0.0)));
   float strength = texture(Mask, uv).r;
   vec3 color = base.rgb * light + shine * strength;
   float solid = USE_TEX_ALPHA ? base.a : 1.0;
@@ -802,6 +804,7 @@ const emission: Look = {
     VFX_ScrollTex_G_UV_Scroll_Speed: NONE,
     VFX_ScrollTex_B_UV_Tile: [1, 1],
     VFX_ScrollTex_B_UV_Scroll_Speed: NONE,
+    VFX_MaskStrength: [1],
     FresnelOutlineOnly_Color: ONE,
     FresnelOutlineOnly_BaseColor: [0, 0, 0, 1],
     FresnelOutlineOnly_Control: [0.1, 1],
@@ -810,24 +813,20 @@ const emission: Look = {
   code: `
 vec4 look() {
   vec4 packed = texture(EmissionR_DistortionG_Texture, uv);
+  // blue is where the patterns run on an ordinary part; one that is an effect as a whole has them all over
+  float area = ALL_ADDITIVE_ON ? clamp(packed.b * VFX_MaskStrength.x, 0.0, 1.0) : 1.0;
   vec2 at = vec2(0.0);
   if (DISTORTION_ON) {
-    float bump = moving(Scroll_Texture, VFX_ScrollTex_B_UV_Tile, VFX_ScrollTex_B_UV_Scroll_Speed).b - 0.5;
-    at = vec2(bump * DistortionStrength.x * packed.g);
+    float bump = moving(EmissionR_DistortionG_Texture, vec4(1.0), VFX_ScrollTex_G_UV_Scroll_Speed).g - 0.5;
+    at = vec2(bump * DistortionStrength.x * area);
   }
   vec4 base = texture(Diffuse_Texture, uv + at) * TintColor;
   vec3 color = base.rgb * light + EmissionColor.rgb * packed.r;
   float red = moving(Scroll_Texture, VFX_ScrollTex_R_UV_Tile, VFX_ScrollTex_R_UV_Scroll_Speed).r;
   float green = moving(Scroll_Texture, VFX_ScrollTex_G_UV_Tile, VFX_ScrollTex_G_UV_Scroll_Speed).g;
-  float glow = 0.0;
-  if (VFX_SCROLLTEX_R_ADDITIVE_ON) {
-    color += red * max(VFX_ScrollTex_R_Tint.rgb, 0.0);
-    glow = max(glow, red);
-  }
-  if (VFX_SCROLLTEX_G_ADDITIVE_ON) {
-    color += green * max(VFX_ScrollTex_G_Tint.rgb, 0.0);
-    glow = max(glow, green);
-  }
+  float whole = moving(Scroll_Texture, VFX_ScrollTex_B_UV_Tile, VFX_ScrollTex_B_UV_Scroll_Speed).b;
+  if (VFX_SCROLLTEX_R_ADDITIVE_ON) color += area * red * max(VFX_ScrollTex_R_Tint.rgb, 0.0);
+  if (VFX_SCROLLTEX_G_ADDITIVE_ON) color += area * green * max(VFX_ScrollTex_G_Tint.rgb, 0.0);
   if (OUTLINE_ON) {
     float rim = edge(Outline_Control.x, Outline_Control.y);
     color = mix(color, Outline_Color.rgb, rim * OutlineBlendValue.x);
@@ -836,7 +835,7 @@ vec4 look() {
     float rim = edge(FresnelOutlineOnly_Control.x, FresnelOutlineOnly_Control.y);
     color = mix(FresnelOutlineOnly_BaseColor.rgb, FresnelOutlineOnly_Color.rgb, rim);
   }
-  return vec4(color, VFX_ALPHA_ON ? base.a * max(glow, red) : base.a);
+  return vec4(color, VFX_ALPHA_ON ? base.a * whole : base.a);
 }`,
 };
 

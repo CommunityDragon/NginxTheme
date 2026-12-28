@@ -173,11 +173,12 @@ async function loadDresses(look: SkinModel, parts: MeshPart[], load: LoadTexture
       return;
     }
     const images = new Map<string, ImageBitmap>();
-    const pictures = picturesOf(shown, material).filter(({ path }) => path !== "");
-    const loading = pictures.map(async (picture) => {
-      const image = (await load(picture.path))?.image;
+    const sources = picturesOf(shown, material).flatMap((picture) => picture.sources);
+    const paths = new Set(sources.map(({ path }) => path).filter(Boolean));
+    const loading = [...paths].map(async (path) => {
+      const image = (await load(path))?.image;
       if (image) {
-        images.set(picture.name, image);
+        images.set(path, image);
       }
     });
     await Promise.all(loading);

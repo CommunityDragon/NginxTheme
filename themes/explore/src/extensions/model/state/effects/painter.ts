@@ -7,6 +7,7 @@ import {
   createPose,
   createShader,
   createVertices,
+  FLOOR_HEIGHT,
   INPUTS,
   imageTexture,
   type MeshBuffers,
@@ -18,7 +19,7 @@ import {
 import { type Matrix, multiply } from "../matrix.ts";
 import type { Skeleton } from "../skl.ts";
 import type { Mesh, MeshPart } from "../skn.ts";
-import type { Emitter, Layer } from "./definition.ts";
+import { type Emitter, isSeen, type Layer } from "./definition.ts";
 import {
   addParticles,
   beamEnds,
@@ -83,7 +84,8 @@ VARYING vec2 multAt;
 VARYING vec2 spotAt;
 VARYING vec2 swatchAt;
 VARYING vec4 shadeAt;
-VARYING float glowAt;`;
+VARYING float glowAt;
+VARYING vec3 placeAt;`;
 
 /** particles that come as finished triangles */
 const FLAT_VERTEX = `
@@ -104,6 +106,7 @@ void main() {
   swatchAt = swatch;
   shadeAt = tint;
   glowAt = 0.0;
+  placeAt = position;
   gl_Position = view * vec4(position, 1.0);
 }`;
 
@@ -139,6 +142,7 @@ void main() {
   float front = abs(dot(facing, normalize(eye - where.xyz)));
   // a small number is a thin line around the shape, a large one covers nearly all of it
   glowAt = glow > 0.0 ? 1.0 - pow(front, glow) : 0.0;
+  placeAt = where.xyz;
   gl_Position = view * where;
 }`;
 
@@ -159,7 +163,21 @@ uniform vec4 colorMixer;
 uniform vec3 rim;
 uniform float cutoff;
 uniform bool isSolid;
+uniform vec3 eye;
+/** the floor's height, how close to it a particle starts to fade, and over how long a way */
+uniform vec3 floorFade;
+/** its colours are mixed in as they are, whatever its strength */
+uniform bool isMixed;
 out vec4 color;
+
+/** how much is left of what the floor behind it is about to cut off */
+float nearFloor() {
+  vec3 ray = placeAt - eye;
+  if (floorFade.z <= 0.0 || ray.y >= 0.0) return 1.0;
+  float gap = (floorFade.x - placeAt.y) / ray.y * length(ray);
+  return clamp((gap - floorFade.y) / floorFade.z, 0.0, 1.0);
+}
+
 void main() {
   vec4 texel = vec4(texture(base, baseAt).rgb, texture(base, stillAt).a);
   if (hasColors) {
@@ -178,6 +196,8 @@ void main() {
     look.a *= smoothstep(start, start + fadeIn, height) * (1.0 - smoothstep(end, end + fadeOut, height));
   }
   look.rgb += rim * glowAt;
+  float left = nearFloor();
+  look *= vec4(vec3(isMixed ? left : 1.0), left);
   if (look.a < cutoff) discard;
   color = isSolid ? vec4(look.rgb, 1.0) : look;
 }`;
@@ -187,6 +207,9 @@ void main() {
 /** the game's numbers for the ways a particle mixes with what is behind it. Not listed: 0 and 4, which
  *  add their light to it */
 const Blend = { alpha: 1, subtract: 2, solid: 3, premultiplied: 5, min: 6, max: 7 };
+
+/** the ways that do not weigh the colours by the particle's strength */
+const MIXED = new Set([Blend.subtract, Blend.premultiplied]);
 
 /** which of two emitters of the same pass comes first */
 const BLEND_ORDER = [1, 2, 1, 0, 2, 2, 2, 2];
@@ -269,12 +292,12 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
   }
 
   /** gives a shader the emitter's look; false while its textures are not here */
-  function setLook({ uniform }: Shader, emitter: Emitter, assets: Assets) {
+  function setLook({ uniform }: Shader, emitter: Emitter, { assets, view }: Scene) {
     const textures = texturesOf(emitter, assets);
     if (!textures) {
       return false;
     }
-    const { base, mult, ramp, erosion, palette, rim, blend } = emitter;
+    const { base, mult, ramp, erosion, palette, rim, blend, floorFade } = emitter;
     bind(UNITS.base, textures[0], base.edge);
     bind(UNITS.mult, textures[1], mult.edge);
     bind(UNITS.spare, textures[2], erosion?.map.edge ?? "clamp");
@@ -300,6 +323,9 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
     gl.uniform3fv(uniform("rim"), rim?.color ?? [0, 0, 0]);
     gl.uniform1f(uniform("cutoff"), emitter.cutoff);
     gl.uniform1i(uniform("isSolid"), Number(blend === Blend.solid));
+    gl.uniform3fv(uniform("eye"), view.eye);
+    gl.uniform3f(uniform("floorFade"), FLOOR_HEIGHT, floorFade.begin, floorFade.length);
+    gl.uniform1i(uniform("isMixed"), Number(MIXED.has(blend)));
     return true;
   }
 
@@ -331,10 +357,10 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
     return ranges;
   }
 
-  function drawFlat(emitter: Emitter, { view, assets }: Scene, range: Range) {
+  function drawFlat(emitter: Emitter, scene: Scene, range: Range) {
     gl.useProgram(flat.program);
-    if (setLook(flat, emitter, assets)) {
-      gl.uniformMatrix4fv(flat.uniform("view"), false, view.viewProjection);
+    if (setLook(flat, emitter, scene)) {
+      gl.uniformMatrix4fv(flat.uniform("view"), false, scene.view.viewProjection);
       gl.disable(gl.CULL_FACE);
       gl.bindVertexArray(vertices);
       gl.drawArrays(gl.TRIANGLES, range.first, range.count);
@@ -411,14 +437,13 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
     }
     const { shader, buffers, isPlain, draw } = figure;
     gl.useProgram(shader.program);
-    if (!setLook(shader, emitter, scene.assets)) {
+    if (!setLook(shader, emitter, scene)) {
       return;
     }
 
     // the pose is written to the unit that is active
     gl.activeTexture(gl.TEXTURE0 + UNITS.pose);
     gl.uniformMatrix4fv(shader.uniform("view"), false, scene.view.viewProjection);
-    gl.uniform3fv(shader.uniform("eye"), scene.view.eye);
     gl.uniform1f(shader.uniform("glow"), emitter.rim?.width ?? 0);
     setCulling(emitter, isPlain);
     gl.bindVertexArray(buffers.vertices);
@@ -513,7 +538,7 @@ function groupsOf(runs: EffectRun[], isOnGround: boolean): Group[] {
   const collect = (run: EffectRun) => {
     for (const source of run.emitters) {
       const { emitter, particles } = source;
-      if (particles.length > 0 && emitter.shape !== "none" && emitter.isOnGround === isOnGround) {
+      if (particles.length > 0 && isSeen(emitter) && emitter.isOnGround === isOnGround) {
         const group = groups.get(emitter) ?? { emitter, sources: [] };
         group.sources.push({ run, source });
         groups.set(emitter, group);

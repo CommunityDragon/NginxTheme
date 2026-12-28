@@ -1,7 +1,9 @@
 // Puts a look (looks.ts) and a material's own numbers and switches together: the code of its shader, and
 // the textures it needs.
+
+import { always, type Condition, type Situation } from "../drivers.ts";
 import { LOOKS, type Look } from "./looks.ts";
-import { isPlain, type Material } from "./material.ts";
+import { isPlain, type Material, type Swap } from "./material.ts";
 
 /** the game writes its switches in capitals, and nothing else in the looks is */
 const SWITCH = /\b[A-Z][A-Z0-9_]{4,}\b/g;
@@ -73,15 +75,24 @@ void main() {
 
 export const lookOf = ({ shader }: Material): Look | undefined => LOOKS[shader];
 
-/** whether a look changes on its own */
-export const isMoving = ({ code }: Look) => /\bseconds\b|\bmoving\(/.test(code);
+/** whether a material changes on its own as it is drawn here */
+export const isMoving = ({ code }: Look, { isTimed }: Material) =>
+  isTimed || /\bseconds\b|\bmoving\(/.test(code);
 
-const isOn = (look: Look, { switches }: Material, name: string) =>
+type Switches = Pick<Material, "switches">;
+
+const isOn = (look: Look, { switches }: Switches, name: string) =>
   switches.get(name) ?? look.switches?.includes(name) ?? false;
 
-/** a texture of a look: its file, or the colour it has when the material does not use it */
+/** a texture of a look, and what it can be: the first one whose condition holds */
 export interface Picture {
   name: string;
+  sources: Source[];
+}
+
+/** a file, or a colour when the path is "" */
+export interface Source {
+  holds: Condition;
   path: string;
   isWhite: boolean;
 }
@@ -90,21 +101,47 @@ export function picturesOf(look: Look, material: Material): Picture[] {
   return Object.entries(look.textures).map(([name, needs]) => {
     const isWanted = needs === "" || isOn(look, material, needs);
     const path = isWanted ? (material.textures.get(name) ?? "") : "";
-    const plain = isPlain(path) ? path : "";
-    const isWhite = plain ? plain.endsWith("white.png") : (look.white?.includes(name) ?? false);
-    // "blank" is see-through, so it is a file like any other
-    return { name, path: plain && !plain.endsWith("blank.png") ? "" : path, isWhite };
+    const swaps = isWanted ? (material.swaps.get(name) ?? []) : [];
+    const isWhite = look.white?.includes(name) ?? false;
+    return {
+      name,
+      sources: [...swaps, { holds: always, path }].map((source) => sourceOf(source, isWhite)),
+    };
   });
 }
 
-/** the numbers of a look, four each */
-export const valuesOf = (look: Look, { values }: Material) =>
+/** `isWhite` is the colour of a texture the material does not have */
+function sourceOf({ holds, path }: Swap, isWhite: boolean): Source {
+  // "blank" is see-through, so it is a file like any other
+  const isColor = isPlain(path) && !path.endsWith("blank.png");
+  return isColor
+    ? { holds, path: "", isWhite: path.endsWith("white.png") }
+    : { holds, path, isWhite };
+}
+
+/** a look's number, four in one, now */
+export interface Value {
+  name: string;
+  at(now: Situation): number[];
+}
+
+export const valuesOf = (look: Look, { values, changes }: Material): Value[] =>
   Object.entries(look.values).map(([name, usual]) => {
-    const given = values.get(name) ?? usual;
-    return { name, value: [0, 1, 2, 3].map((i) => given[i] ?? 0) };
+    const still = fourOf(values.get(name) ?? usual);
+    const change = changes.get(name);
+    return {
+      name,
+      at(now) {
+        const changed = change?.(now);
+        // what the viewer cannot know stays as the material has it
+        return changed && !changed.some(Number.isNaN) ? fourOf(changed) : still;
+      },
+    };
   });
 
-export function fragmentOf(look: Look, material: Material): string {
+const fourOf = (numbers: number[]) => [0, 1, 2, 3].map((i) => numbers[i] ?? 0);
+
+export function fragmentOf(look: Look, material: Switches): string {
   const switches = [...new Set(look.code.match(SWITCH) ?? [])];
   return [
     START,

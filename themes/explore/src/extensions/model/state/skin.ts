@@ -2,15 +2,8 @@
 // is made of, which texture each part of the mesh wears, and which parts the game hides at first.
 // Field names changed with the patches (material, Material), so they are read in any case.
 
-import {
-  field,
-  filePath,
-  listField,
-  type Material,
-  mainTexture,
-  readMaterial,
-  textField,
-} from "./materials/material.ts";
+import { field, listField, textField } from "./fields.ts";
+import { filePath, type Material, mainTexture, readMaterial } from "./materials/material.ts";
 
 /** a .bin.json: its objects by path */
 export type BinJson = Record<string, unknown>;

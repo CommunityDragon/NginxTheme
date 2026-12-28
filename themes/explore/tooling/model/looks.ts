@@ -76,13 +76,7 @@ function compilePage() {
   const shaders = Object.entries(LOOKS).flatMap(([shader, look]) =>
     [true, false].map((isOn) => {
       const names = [...(look.switches ?? []), ...Object.values(look.textures)];
-      const code = fragmentOf(look, {
-        shader,
-        textures: new Map(Object.keys(look.textures).map((name) => [name, "picture.png"])),
-        values: new Map(),
-        switches: new Map(names.map((name) => [name, isOn])),
-        isTwoSided: false,
-      });
+      const code = fragmentOf(look, { switches: new Map(names.map((name) => [name, isOn])) });
       return { name: `${shader}, ${isOn ? "on" : "off"}`, code };
     }),
   );

@@ -11,6 +11,7 @@ import { type Picks, picksHash, readPicks, subjectOf } from "./address.ts";
 import { boundsOf } from "./bounds.ts";
 import { type Camera, createCamera } from "./camera.ts";
 import type { Clip } from "./clips.ts";
+import type { Situation } from "./drivers.ts";
 import type { EffectEntry } from "./effects/library.ts";
 import { nameHash } from "./effects/names.ts";
 import type { Moment } from "./effects/player.ts";
@@ -22,7 +23,7 @@ import { durationOf, type Motion, skinMatrices, worldsAt } from "./motion.ts";
 import { createRenderer, type Renderer } from "./renderer.ts";
 import { makeGlb, offerFile } from "./save.ts";
 import type { MeshPart } from "./skn.ts";
-import { isShownIn, type Situation } from "./states.ts";
+import { isShownIn } from "./states.ts";
 
 /** a mesh without a skeleton stays where it is */
 const STANDING_STILL = Float32Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
@@ -74,19 +75,26 @@ export function createViewer(ext: PageExt) {
     });
   }
 
-  /** the skin's states that hold at a time of the animation */
-  function statesAt(seconds: number) {
-    const { states = [], mesh } = model.value ?? {};
+  /** what the champion does at a time of the animation */
+  function situationAt(seconds: number): Situation {
     const shown = new Set(
-      mesh?.parts.filter((part) => isShownAt(part, seconds)).map(({ name }) => nameHash(name)),
+      model.value?.mesh.parts
+        .filter((part) => isShownAt(part, seconds))
+        .map(({ name }) => nameHash(name)),
     );
-    const situation: Situation = {
+    return {
       clip: clip.value?.name ?? "",
       time: seconds,
       duration: duration.value,
+      clock,
       isShown: (part) => shown.has(part),
     };
-    return states.filter(({ holds }) => holds(situation));
+  }
+
+  /** the skin's states that hold at a time of the animation */
+  function statesAt(seconds: number) {
+    const now = situationAt(seconds);
+    return (model.value?.states ?? []).filter(({ holds }) => holds(now));
   }
 
   /** a part as the visitor, the skin and the clip have it */
@@ -320,7 +328,9 @@ export function createViewer(ext: PageExt) {
   const isAnythingMoving = () =>
     duration.value > 0 ||
     effects.player()?.isBusy() === true ||
-    [...(model.value?.dresses.values() ?? [])].some(({ look }) => isMoving(look));
+    [...(model.value?.dresses.values() ?? [])].some(({ look, material }) =>
+      isMoving(look, material),
+    );
 
   function moveOn(seconds: number) {
     clock += seconds;
@@ -340,7 +350,7 @@ export function createViewer(ext: PageExt) {
       matrices: matricesAt(time.value),
       view: camera.look(renderer.resize()),
       effects: effects.layers(),
-      seconds: clock,
+      now: situationAt(time.value),
       ground: { place: ground, tint: [0.1, 0.1, 0.11, 0.1] },
     });
   }

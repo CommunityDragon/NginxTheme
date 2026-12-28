@@ -1,8 +1,9 @@
 // What a skin shows only while something is so (src/extensions/model/state/states.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Situation } from "../../src/extensions/model/state/drivers.ts";
 import { nameHash } from "../../src/extensions/model/state/effects/names.ts";
-import { isShownIn, readStates, type Situation } from "../../src/extensions/model/state/states.ts";
+import { isShownIn, readStates } from "../../src/extensions/model/state/states.ts";
 
 const effect = (effectKey: string) => ({ effectKey, boneName: "Hand" });
 const buff = (Spell: string) => ({ __type: "HasBuffDynamicMaterialBoolDriver", Spell });
@@ -14,7 +15,7 @@ const not = (mDriver: unknown) => ({ __type: "NotMaterialDriver", mDriver });
 const both = (...mDrivers: unknown[]) => ({ __type: "AllTrueMaterialDriver", mDrivers });
 const either = (...mDrivers: unknown[]) => ({ __type: "OneTrueMaterialDriver", mDrivers });
 
-const standing: Situation = { clip: "Idle1", time: 1, duration: 2, isShown: () => false };
+const standing: Situation = { clip: "Idle1", time: 1, duration: 2, clock: 1, isShown: () => false };
 
 /** whether a condition holds */
 function holds(OwnerCondition: unknown, now: Partial<Situation> = {}) {

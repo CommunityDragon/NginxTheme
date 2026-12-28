@@ -1,6 +1,7 @@
 // Draws the parts that have a material: first what is solid of each, then what shines through, in the
 // order the game draws them.
 import type { View } from "../camera.ts";
+import type { Condition, Situation } from "../drivers.ts";
 import {
   colorTexture,
   createShader,
@@ -12,7 +13,7 @@ import {
 import type { MeshPart } from "../skn.ts";
 import type { Look } from "./looks.ts";
 import type { Material } from "./material.ts";
-import { fragmentOf, picturesOf, valuesOf } from "./shader.ts";
+import { fragmentOf, picturesOf, type Value, valuesOf } from "./shader.ts";
 
 const VERTEX = `
 in vec3 position;
@@ -35,7 +36,7 @@ void main() {
 export interface Dress {
   material: Material;
   look: Look;
-  /** by the names the look has for them; one that is missing is left out */
+  /** by their paths; one that is missing is left out */
   images: Map<string, ImageBitmap>;
   /** its turn among the parts that shine through */
   turn: number;
@@ -45,16 +46,17 @@ export interface Dress {
 interface Coat extends Pick<Dress, "turn"> {
   shader: Shader;
   isTwoSided: boolean;
-  textures: { name: string; texture: WebGLTexture }[];
-  values: { name: string; value: number[] }[];
+  isInsideOut: boolean;
+  textures: { name: string; sources: { holds: Condition; texture: WebGLTexture }[] }[];
+  values: Value[];
 }
 
 /** what the coats need to know of the picture */
 export interface Scene {
   parts: MeshPart[];
   view: View;
-  /** the time the looks move by */
-  seconds: number;
+  /** what the champion does; the looks move by its clock */
+  now: Situation;
 }
 
 export function createDresser(gl: WebGL2RenderingContext) {
@@ -75,27 +77,29 @@ export function createDresser(gl: WebGL2RenderingContext) {
     return texture;
   };
 
-  const wear = ({ shader, isTwoSided, textures, values }: Coat, { view, seconds }: Scene) => {
+  const wear = (coat: Coat, { view, now }: Scene) => {
+    const { shader, textures, values } = coat;
     gl.useProgram(shader.program);
     gl.uniformMatrix4fv(shader.uniform("view"), false, view.viewProjection);
     gl.uniform3fv(shader.uniform("eye"), view.eye);
     gl.uniform3fv(shader.uniform("right"), view.right);
     gl.uniform3fv(shader.uniform("up"), view.up);
     gl.uniform2f(shader.uniform("canvas"), gl.canvas.width, gl.canvas.height);
-    gl.uniform1f(shader.uniform("seconds"), seconds);
+    gl.uniform1f(shader.uniform("seconds"), now.clock);
     // the joints' matrices are where the renderer put them
     gl.uniform1i(shader.uniform("pose"), 1);
-    for (const { name, value } of values) {
-      gl.uniform4fv(shader.uniform(name), value);
+    for (const { name, at } of values) {
+      gl.uniform4fv(shader.uniform(name), at(now));
     }
-    textures.forEach(({ name, texture }, i) => {
+    textures.forEach(({ name, sources }, i) => {
       const unit = i === 0 ? 0 : i + 1;
       gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.bindTexture(gl.TEXTURE_2D, sources.find(({ holds }) => holds(now))?.texture ?? black);
       gl.uniform1i(shader.uniform(name), unit);
     });
 
-    if (isTwoSided) {
+    gl.cullFace(coat.isInsideOut ? gl.FRONT : gl.BACK);
+    if (coat.isTwoSided) {
       gl.disable(gl.CULL_FACE);
     } else {
       gl.enable(gl.CULL_FACE);
@@ -110,12 +114,16 @@ export function createDresser(gl: WebGL2RenderingContext) {
         turn,
         shader: shaderOf(fragmentOf(look, material)),
         isTwoSided: material.isTwoSided,
+        isInsideOut: material.isInsideOut,
         values: valuesOf(look, material),
-        textures: picturesOf(look, material).map(({ name, isWhite }) => {
-          const image = loaded.get(name);
-          const spare = isWhite ? white : black;
-          return { name, texture: image ? textureOf(image) : spare };
-        }),
+        textures: picturesOf(look, material).map(({ name, sources }) => ({
+          name,
+          sources: sources.map(({ holds, path, isWhite }) => {
+            const image = loaded.get(path);
+            const spare = isWhite ? white : black;
+            return { holds, texture: image ? textureOf(image) : spare };
+          }),
+        })),
       });
     },
 
@@ -144,6 +152,7 @@ export function createDresser(gl: WebGL2RenderingContext) {
       gl.disable(gl.BLEND);
       gl.depthMask(true);
       gl.disable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
       gl.activeTexture(gl.TEXTURE0);
     },
 

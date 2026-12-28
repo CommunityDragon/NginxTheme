@@ -21,6 +21,10 @@ export const INPUTS = {
   tint: 10,
 };
 
+/** the floor effects do not shine through is this far under the feet, as many of them lie flat on the
+ *  ground */
+export const FLOOR_HEIGHT = -4;
+
 /** the shader code that moves a vertex along with its joints. Their matrices are in a texture, as some
  *  skeletons have more joints than a shader may have plain inputs */
 export const SKINNING = `

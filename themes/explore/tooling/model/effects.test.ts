@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readClips } from "../../src/extensions/model/state/clips.ts";
-import { readEffect } from "../../src/extensions/model/state/effects/definition.ts";
+import { isSeen, readEffect } from "../../src/extensions/model/state/effects/definition.ts";
 import {
   addParticles,
   beamEnds,
@@ -104,11 +104,6 @@ test("emitters the game never starts are left out", () => {
       { emitterName: "Empty", particleLinger: 13 },
       { emitterName: "Off", rate: value(5), disabled: true },
       { emitterName: "LowOnly", rate: value(5), importance: 4 },
-      {
-        emitterName: "OwnMaterial",
-        rate: value(5),
-        customMaterial: { material: "Characters/A/B" },
-      },
       { emitterName: "Kept", rate: value(5) },
       { emitterName: "Flash", isSingleParticle: true },
     ],
@@ -117,6 +112,51 @@ test("emitters the game never starts are left out", () => {
     emitters.map(({ name }) => name),
     ["Kept", "Flash"],
   );
+});
+
+test("an emitter without a picture only carries others along", () => {
+  const { emitters } = readEffect({
+    complexEmitterDefinitionData: [
+      { emitterName: "Holder", rate: value(5), childParticleSetDefinition: {} },
+      { emitterName: "OwnMaterial", rate: value(5), customMaterial: { material: "A/B" } },
+      { emitterName: "Glow", rate: value(5), texture: "ASSETS/Glow.tex" },
+    ],
+  });
+  assert.deepEqual(emitters.map(isSeen), [false, false, true]);
+});
+
+test("an effect with a mesh of its own is not the model once more", () => {
+  const worn = (mMesh: unknown) => ({
+    rate: value(5),
+    primitive: { __type: "VfxPrimitiveAttachedMesh", mMesh },
+  });
+  const { emitters } = readEffect({
+    complexEmitterDefinitionData: [
+      worn({ mSubmeshesToDraw: ["Shoulder"] }),
+      worn({ mSimpleMeshName: "ASSETS/Turbine.scb" }),
+    ],
+  });
+  assert.deepEqual(
+    emitters.map(({ shape }) => shape),
+    ["overlay", "mesh"],
+  );
+});
+
+test("particles that face the camera always fade towards the floor", () => {
+  const fades = readEffect({
+    complexEmitterDefinitionData: [
+      { rate: value(5) },
+      { rate: value(5), softParticleParams: { beginIn: 2, deltaIn: 50 } },
+      { rate: value(5), primitive: { __type: "VfxPrimitiveArbitraryQuad" } },
+      { rate: value(5), isGroundLayer: true, softParticleParams: { deltaIn: 50 } },
+    ],
+  }).emitters.map(({ floorFade }) => [floorFade.begin, floorFade.length]);
+  assert.deepEqual(fades, [
+    [0, 20],
+    [2, 50],
+    [0, 0],
+    [0, 0],
+  ]);
 });
 
 test("field names may start with either letter case", () => {

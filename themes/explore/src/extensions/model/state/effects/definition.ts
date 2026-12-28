@@ -180,6 +180,8 @@ export interface Emitter {
   pass: number;
   isOnGround: boolean;
   isSeenThrough: boolean;
+  /** it fades where it comes near the floor: from how close on, and over how long a way */
+  floorFade: { begin: number; length: number };
   isTwoSided: boolean;
   bias: number[];
   /** the bits that decide which of two equal emitters is drawn first */
@@ -228,6 +230,8 @@ const NO_DEPTH = 0x1;
 const LOW_QUALITY_ONLY = 4;
 /** the game's cap on a linger that is not set: this much past the particle's life */
 const LINGER_CAP = 10;
+/** the least way over which a particle that faces the camera fades towards the floor */
+const SPRITE_FADE = 20;
 
 const SHAPES: Record<string, Shape> = {
   VfxPrimitiveCameraQuad: "sprite",
@@ -301,11 +305,13 @@ function isUsed(fields: Fields) {
     numberOf(fields.importance, 2) !== LOW_QUALITY_ONLY &&
     numberOf(fields.colorblindvisibility) < 2 &&
     // bending what is behind it is all it does, and that takes a picture of the scene
-    fields.distortiondefinition === undefined &&
-    // a material of its own, which particles are not drawn with: it would be a plain white shape
-    (fields.custommaterial === undefined || fields.texture !== undefined)
+    fields.distortiondefinition === undefined
   );
 }
+
+/** many emitters only carry other effects along: they have no picture, and would be plain white
+ *  shapes. So would the ones with a material of their own, which particles are not drawn with */
+export const isSeen = ({ shape, base }: Emitter) => shape !== "none" && base.file !== "";
 
 function readEmitter(fields: Fields): Emitter {
   const isBurst = flagOf(fields.issingleparticle);
@@ -485,10 +491,10 @@ function readShape(fields: Fields) {
   const mesh = fieldsOf(primitive.mmesh);
   const ribbon = fieldsOf(primitive.mtrail ?? primitive.mbeam);
   const variants = listOf(mesh.manimationvariants) as string[];
-  const shape = SHAPES[type] ?? "none";
+  const shape = shapeOf(SHAPES[type] ?? "none", mesh.msimplemeshname !== undefined);
 
   return {
-    shape: shape === "beam" && mesh.msimplemeshname ? ("beamMesh" as const) : shape,
+    shape,
     mesh: {
       plain: fileOf(mesh.msimplemeshname, "scb"),
       skinned: fileOf(mesh.mmeshname, "skn"),
@@ -515,7 +521,25 @@ function readShape(fields: Fields) {
         rowOf(ribbon.mlocalspacetargetoffset, [0, 0, 0]),
       ],
     },
+    floorFade: readFloorFade(fields, shape),
   };
+}
+
+/** a beam and a look the model wears may have a mesh of their own, which is drawn instead */
+function shapeOf(shape: Shape, hasOwnMesh: boolean): Shape {
+  const own: Partial<Record<Shape, Shape>> = { beam: "beamMesh", overlay: "mesh" };
+  return (hasOwnMesh && own[shape]) || shape;
+}
+
+function readFloorFade(fields: Fields, shape: Shape): Emitter["floorFade"] {
+  const soft = fieldsOf(fields.softparticleparams);
+  if (flagOf(fields.isgroundlayer)) {
+    return { begin: 0, length: 0 };
+  }
+  // the game looks down on its particles. Seen from the side, the floor cuts the ones that face the
+  // camera in a hard line, so these fade here even when the game lets them be
+  const least = shape === "sprite" ? SPRITE_FADE : 0;
+  return { begin: numberOf(soft.beginin), length: Math.max(least, numberOf(soft.deltain)) };
 }
 
 function readLook(fields: Fields) {
