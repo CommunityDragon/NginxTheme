@@ -291,10 +291,10 @@ export function createViewer(ext: PageExt) {
     if (!renderer || !model.value) {
       return;
     }
-    const { mesh, skeleton, textures, dresses } = model.value;
+    const { mesh, skeleton, textures, solid, dresses } = model.value;
     renderer.setMesh(mesh, skeleton);
     for (const [part, { image }] of textures) {
-      renderer.setTexture(part, image);
+      renderer.setTexture(part, { image, isSolid: solid.has(part) });
     }
     for (const [part, dress] of dresses) {
       renderer.setDress(part, dress);

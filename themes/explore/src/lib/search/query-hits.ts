@@ -7,15 +7,27 @@ import type { Glob, Hit, Term } from "./types.ts";
 
 /** Ranking keys (see scan() in ./query-scan.ts) -> result rows. */
 export function hits(index: Index, keys: Float64Array, count: number, terms: Term[]): Hit[] {
-  const items: Hit[] = [];
+  const items: { hit: Hit; rank: number; copy: number }[] = [];
   for (let k = 0; k < count; k++) {
     const key = keys[k];
     const id = key % ID_SPAN;
+    const rank = Math.floor(key / ID_SPAN);
     // the bit above the id says folder (keys are doubles past 2^32, so no bitwise ops)
-    const isFolder = Math.floor(key / ID_SPAN) % 2 === 1;
-    items.push(isFolder ? dirHit(index, id, terms) : fileHit(index, id, terms));
+    const hit = rank % 2 === 1 ? dirHit(index, id, terms) : fileHit(index, id, terms);
+    items.push({ hit, rank, copy: copyOf(hit.path) });
   }
-  return items;
+  // equal ranks are in the list's order, which has Brazil's and Arabic's copies first
+  return items.sort((a, b) => a.rank - b.rank || a.copy - b.copy).map(({ hit }) => hit);
+}
+
+/** The client has most files once more for each language and region: 0 for the file everybody means,
+ *  1 for a language's, 2 for a region's. */
+function copyOf(path: string): number {
+  const match = /^plugins\/[^/]+\/([^/]+)\/([^/]+)/.exec(path);
+  if (match === null || (match[1] === "global" && match[2] === "default")) {
+    return 0;
+  }
+  return match[1] === "global" ? 1 : 2;
 }
 
 /** Whether a file's full path matches every glob: parts in order, anchored ones at a segment

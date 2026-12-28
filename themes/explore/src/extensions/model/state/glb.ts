@@ -19,7 +19,7 @@ const VERTEX_DATA = 34962;
 const INDEX_DATA = 34963;
 const INT16_MAX = 32767;
 /** see-through texture spots below this are cut out, as in the viewer */
-const ALPHA_CUTOFF = 0.5;
+const ALPHA_CUTOFF = 0.3;
 /** two values nearer than this are the same: a joint that keeps still needs no keys */
 const STILL = 1e-5;
 
@@ -31,6 +31,8 @@ export interface GlbSource {
   parts: MeshPart[];
   /** a part's texture, a PNG; the same PNG is stored once */
   textureOf: (part: MeshPart) => Uint8Array | undefined;
+  /** the parts whose texture has something else in its alpha */
+  solid: Set<MeshPart>;
   /** none for a mesh in its bind pose */
   skeleton: Skeleton | undefined;
   animations: { name: string; motion: Motion }[];
@@ -161,7 +163,7 @@ function boundsOf(values: Values, size: number) {
 
 // ---- the mesh ----
 
-function writeMaterials(draft: Draft, { parts, textureOf }: GlbSource) {
+function writeMaterials(draft: Draft, { parts, textureOf, solid }: GlbSource) {
   const images: Json[] = [];
   const imageOf = new Map<Uint8Array, number>();
   const materials = parts.map((part) => {
@@ -177,8 +179,9 @@ function writeMaterials(draft: Draft, { parts, textureOf }: GlbSource) {
         metallicFactor: 0,
         roughnessFactor: 1,
       },
-      alphaMode: "MASK",
-      alphaCutoff: ALPHA_CUTOFF,
+      ...(solid.has(part)
+        ? { alphaMode: "OPAQUE" }
+        : { alphaMode: "MASK", alphaCutoff: ALPHA_CUTOFF }),
       doubleSided: true,
     };
   });

@@ -9,6 +9,7 @@ import {
   addParticles,
   beamEnds,
   createVertexList,
+  lookOf,
   VERTEX_SIZE,
 } from "../../src/extensions/model/state/effects/geometry.ts";
 import { byLabel, effectLabel, nameHash } from "../../src/extensions/model/state/effects/names.ts";
@@ -261,6 +262,26 @@ test("a beam without a target goes ahead of the champion", () => {
 });
 
 // ---- files ----
+
+test("a decal lies on the floor below its particle, weaker the higher that is", () => {
+  const decal = {
+    rate: value(1),
+    blendMode: 1,
+    particleLifetime: value(10),
+    primitive: {
+      __type: "VfxPrimitivePlanarProjection",
+      mProjection: { mYRange: 10, mFading: 100, colorModulate: value([1, 1, 1, 0.8]) },
+    },
+  };
+  assert.ok(cornersOf(decal, 0.5, at(30, 60, 0)).every(([, height]) => height === 0));
+
+  const strengthAt = (height: number) => {
+    const { run: started, source } = run(decal, 0.5, at(30, height, 0));
+    const { color } = lookOf(started, source.emitter, source.particles[0]);
+    return Math.round(color[3] * 100) / 100;
+  };
+  assert.deepEqual([5, 60, 200].map(strengthAt), [0.8, 0.4, 0]);
+});
 
 test("a .scb's triangles, with their colours and how deep the mesh is", () => {
   const mesh = parseScb(squareScb());

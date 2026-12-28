@@ -41,6 +41,7 @@ export async function makeGlb({ name, model, parts, clips, ...request }: SaveReq
     mesh: model.mesh,
     parts,
     textureOf: (part) => model.textures.get(part)?.png,
+    solid: model.solid,
     skeleton: model.skeleton,
     // in the list's order, not in the order the files came
     animations: clips.flatMap((clip) => {

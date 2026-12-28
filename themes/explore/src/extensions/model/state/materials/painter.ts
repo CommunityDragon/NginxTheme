@@ -1,5 +1,5 @@
-// Draws the parts that have a material: first what is solid of each, then what shines through, in the
-// order the game draws them.
+// Draws the parts that have a material: what is solid of each, and what shines through, which comes after
+// all that is solid. Both in the order the game draws them.
 import type { View } from "../camera.ts";
 import type { Condition, Situation } from "../drivers.ts";
 import {
@@ -106,6 +106,24 @@ export function createDresser(gl: WebGL2RenderingContext) {
     }
   };
 
+  const drawAll = (scene: Scene, { vertices }: MeshBuffers, isSolid: number) => {
+    const worn = scene.parts
+      .flatMap((part) => {
+        const coat = coats.get(part);
+        return coat ? [{ part, coat }] : [];
+      })
+      .sort((a, b) => a.coat.turn - b.coat.turn);
+    gl.bindVertexArray(vertices);
+    for (const { part, coat } of worn) {
+      wear(coat, scene);
+      gl.uniform1f(coat.shader.uniform("isSolid"), isSolid);
+      gl.drawElements(gl.TRIANGLES, part.indexCount, gl.UNSIGNED_INT, part.firstIndex * 4);
+    }
+    gl.disable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
+    gl.activeTexture(gl.TEXTURE0);
+  };
+
   return {
     has: (part: MeshPart) => coats.has(part),
 
@@ -127,33 +145,16 @@ export function createDresser(gl: WebGL2RenderingContext) {
       });
     },
 
-    draw(scene: Scene, { vertices }: MeshBuffers) {
-      const worn = scene.parts
-        .flatMap((part) => {
-          const coat = coats.get(part);
-          return coat ? [{ part, coat }] : [];
-        })
-        .sort((a, b) => a.coat.turn - b.coat.turn);
-      const drawAll = (isSolid: number) => {
-        for (const { part, coat } of worn) {
-          wear(coat, scene);
-          gl.uniform1f(coat.shader.uniform("isSolid"), isSolid);
-          gl.drawElements(gl.TRIANGLES, part.indexCount, gl.UNSIGNED_INT, part.firstIndex * 4);
-        }
-      };
+    drawSolid(scene: Scene, model: MeshBuffers) {
+      drawAll(scene, model, 1);
+    },
 
-      gl.bindVertexArray(vertices);
-      drawAll(1);
+    /** blending is the caller's to turn on */
+    drawClear(scene: Scene, model: MeshBuffers) {
       // what shines through hides nothing that comes later
       gl.depthMask(false);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      drawAll(0);
-      gl.disable(gl.BLEND);
+      drawAll(scene, model, 0);
       gl.depthMask(true);
-      gl.disable(gl.CULL_FACE);
-      gl.cullFace(gl.BACK);
-      gl.activeTexture(gl.TEXTURE0);
     },
 
     clear() {

@@ -4,6 +4,7 @@ import { type Animation, parseAnm } from "./anm.ts";
 import { type Clip, type ClipList, readClips } from "./clips.ts";
 import { objectNamed } from "./effects/objects.ts";
 import { type Downloads, ifPresent, loadDefinitions } from "./files.ts";
+import { SOLID_SHADERS } from "./materials/looks.ts";
 import type { Dress } from "./materials/painter.ts";
 import { lookOf, picturesOf } from "./materials/shader.ts";
 import { fitMotion, type Motion } from "./motion.ts";
@@ -28,6 +29,8 @@ export interface Model {
   /** none on the patches that don't have the skeletons */
   skeleton: Skeleton | undefined;
   textures: Map<MeshPart, Texture>;
+  /** the parts with a texture whose alpha does not say how see-through they are */
+  solid: Set<MeshPart>;
   /** the parts that are drawn with more than a texture */
   dresses: Map<MeshPart, Dress>;
   /** what it shows only while something is so */
@@ -84,6 +87,9 @@ export async function loadModel(
     mesh,
     skeleton,
     textures,
+    solid: new Set(
+      mesh.parts.filter((part) => SOLID_SHADERS.has(materialOf(look, part)?.shader ?? "")),
+    ),
     dresses,
     states: readStates(bin ?? {}, character),
     clips: skeleton ? clips : { clips: [], idle: undefined },
@@ -161,13 +167,17 @@ async function loadTextures({ root, look, parts, downloads }: TextureRequest, lo
   return textures;
 }
 
+/** a part's own material, or the whole mesh's for a part that has nothing of its own */
+function materialOf(look: SkinModel, part: MeshPart) {
+  const name = part.name.toLowerCase();
+  return look.materials.get(name) ?? (look.textures.has(name) ? undefined : look.material);
+}
+
 /** the parts whose material the viewer can draw, with the pictures it takes */
 async function loadDresses(look: SkinModel, parts: MeshPart[], load: LoadTexture) {
   const dresses = new Map<MeshPart, Dress>();
   const work = parts.map(async (part, i) => {
-    const name = part.name.toLowerCase();
-    const rest = look.textures.has(name) ? undefined : look.material;
-    const material = look.materials.get(name) ?? rest;
+    const material = materialOf(look, part);
     const shown = material && lookOf(material);
     if (!shown) {
       return;
@@ -184,7 +194,7 @@ async function loadDresses(look: SkinModel, parts: MeshPart[], load: LoadTexture
     await Promise.all(loading);
 
     // a part the game's order does not name comes before the ones it does
-    const place = look.order.indexOf(name);
+    const place = look.order.indexOf(part.name.toLowerCase());
     const turn = place < 0 ? i - parts.length : place;
     dresses.set(part, { material, look: shown, images, turn });
   });

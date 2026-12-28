@@ -436,9 +436,11 @@ vec4 look() {
   if (!APPLY_FLOWMAP_TO_ALPHA) mask = texture(Mask, uv);
 
   vec3 color = base.rgb * light;
-  color += Fresnel_Color.rgb * Fresnel_Color_Intensity.x * mask.g * pow(1.0 - front, max(Fresnel.x, 0.1));
+  // in the texture's own colours: a dark body keeps dark, and only what is bright on it glows
+  color += base.rgb * Fresnel_Color.rgb * Fresnel_Color_Intensity.x * mask.g * pow(1.0 - front, max(Fresnel.x, 0.1));
   if (SPECULAR) color += SpecularColor.rgb * texture(Specular_Mask, uv).r * highlight(MaxSpec.x);
-  return vec4(color, ALPHA ? base.a * mask.r * mask.a : base.a);
+  // the texture's own alpha is empty in most of these
+  return vec4(color, ALPHA ? mask.a : 1.0);
 }`,
 };
 
@@ -883,19 +885,87 @@ vec4 look() {
 }`,
 };
 
-/** clear glass: a shiny ball's picture, denser towards the edge */
-const glass: Look = {
+/** plastic and jelly, or clear glass when the skin's own picture is left out: a shiny ball's picture whose
+ *  middle grey changes nothing, and on glass the denser towards the edge */
+const jelly: Look = {
   textures: { Diffuse_Texture: "BLEND_DIFFUSE", MatCap_03: "", Mask: "" },
   white: ["Diffuse_Texture", "Mask"],
-  values: { Trans_Color: ONE, Alpha_Control: [0.15] },
+  values: { Trans_Color: ONE, Alpha_Control: NONE },
+  switches: ["BLEND_DIFFUSE"],
   code: `
 vec4 look() {
   vec3 shine = texture(MatCap_03, ball).rgb;
-  vec3 color = shine * Trans_Color.rgb * (BLEND_DIFFUSE ? texture(Diffuse_Texture, uv).rgb : vec3(1.0));
+  if (BLEND_DIFFUSE) {
+    vec4 base = texture(Diffuse_Texture, uv);
+    return vec4(base.rgb * light * shine * 2.0, USE_DIFFUSE_ALPHA ? base.a : 1.0);
+  }
   float solid = Alpha_Control.x + strongest(shine) * 0.35 + edge(0.1, 0.6) * 0.5;
-  return vec4(color, clamp(solid, 0.0, 0.95) * texture(Mask, uv).r);
+  return vec4(shine * Trans_Color.rgb, clamp(solid, 0.0, 0.95) * texture(Mask, uv).r);
 }`,
 };
+
+/** something to look through with a shine on it: the shine stays when the rest is nearly clear */
+const clearShine: Look = {
+  textures: { Diffuse_Texture: "", MatCap_Tex: "", Mask_Texture: "MASK_MATCAP" },
+  white: ["Mask_Texture"],
+  values: { Alpha: [1], BlendMod: NONE },
+  code: `
+vec4 look() {
+  vec4 base = texture(Diffuse_Texture, uv);
+  vec3 shine = texture(MatCap_Tex, ball).rgb * BlendMod.x;
+  if (MASK_MATCAP) shine *= texture(Mask_Texture, uv).r;
+  float solid = (USE_TEX_ALPHA ? base.a : 1.0) * Alpha.x;
+  if (BLEND_ALPHA) solid = max(solid, strongest(shine));
+  return vec4(base.rgb * light + shine, solid);
+}`,
+};
+
+/** a body with flames or a spirit on it, whose edges are soft. The mask: red is where, green how solid the
+ *  part is, and its alpha a pattern that runs over it */
+const spirit: Look = {
+  textures: { Diffuse_Texture: "", Mask_Texture: "", Additive_Mask_Texture: "USE_ADDITIVE_PANNER" },
+  white: ["Mask_Texture"],
+  values: {
+    AlphaFresnel_Size: [1],
+    AlphaFresnel_Bias: [1],
+    X_Scale: [1],
+    Y_Scale: [1],
+    X_Speed: NONE,
+    Y_Speed: NONE,
+    Color1: ONE,
+  },
+  code: `
+vec4 look() {
+  vec4 base = texture(Diffuse_Texture, uv);
+  vec4 mask = texture(Mask_Texture, uv);
+  vec3 color = base.rgb * light;
+  if (USE_ADDITIVE_PANNER) {
+    vec2 at = uv * vec2(X_Scale.x, Y_Scale.x) + seconds * vec2(X_Speed.x, Y_Speed.x);
+    color += Color1.rgb * texture(Mask_Texture, at).a * texture(Additive_Mask_Texture, uv).r;
+  }
+  float soft = clamp(pow(max(front, 0.001), AlphaFresnel_Size.x) * AlphaFresnel_Bias.x, 0.0, 1.0);
+  return vec4(color, mask.g * mix(1.0, soft, mask.r));
+}`,
+};
+
+/** shaders without a look here that keep something else in the alpha of their texture, such as where a
+ *  pattern shows: their parts are solid whatever it says */
+export const SOLID_SHADERS = new Set([
+  "Ahri_Popstar_Crystal_Twinkly",
+  "AnodizedMetal",
+  "Dissolve_Diffuse_Maps_Iridescence",
+  "HKG_Malphite_Arm",
+  "Kayle_Body",
+  "Kayle_Wings_Skins",
+  "LLM_BASE",
+  "Rakan_Skin03_Cloak",
+  "ScreenSpacePan_Masked_ColourFresnel",
+  "ScrollingUVs_Evelynn",
+  "ScrollingUVs_Masked_ColorDodge",
+  "ScrollingUVs_MultiLayer",
+  "Shen_Skin16_Flamebody",
+  "TailMaterialShiny",
+]);
 
 /** by the name of the game's shader */
 export const LOOKS: Record<string, Look> = {
@@ -909,9 +979,11 @@ export const LOOKS: Record<string, Look> = {
   Flipbook_Outline_blend: flipbook,
   Fresnel_Basic: colouredEdge,
   Fresnel_Bloom_Basic: colouredEdge,
+  Harrowing_Base: spirit,
   HKG_Diff_Flowmap_Bloom: flowing,
+  HKG_MatCap_Diff_Alpha: clearShine,
   HKG_MatCap_Diff_Mask_Alpha: matcapMasked,
-  HKG_MatCap_LuLu_Skin26: glass,
+  HKG_MatCap_LuLu_Skin26: jelly,
   HKG_Outline: outlineHull,
   LLM_Prestige_Gold: prestige,
   Matcap_Iridescent_Holographic: holographic,

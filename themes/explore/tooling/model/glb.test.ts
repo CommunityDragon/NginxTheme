@@ -37,6 +37,7 @@ function stick(): GlbSource {
     mesh,
     parts: mesh.parts,
     textureOf: () => PIXEL,
+    solid: new Set(),
     skeleton,
     animations: [
       { name: "Idle1", motion: fitMotion(parseAnm(anmWithLists(5)), wholeClip, skeleton) },
@@ -84,6 +85,7 @@ test("a mesh without skeleton or textures is valid glTF", async () => {
     skeleton: undefined,
     animations: [],
     textureOf: () => undefined,
+    solid: new Set(),
   });
   const info = await assertValid(bytes);
   assert.equal(info.animationCount, 0);
@@ -96,4 +98,17 @@ test("only the parts it is given are saved, an empty one is not", async () => {
   const info = await assertValid(bytes);
   assert.equal(info.materialCount, 1);
   assert.equal(info.totalVertexCount, 3);
+});
+
+test("a part whose texture's alpha is a mask is solid", async () => {
+  const source = stick();
+  const bytes = writeGlb({ ...source, solid: new Set([source.mesh.parts[0]]) });
+  await assertValid(bytes);
+  const { materials, meshes } = jsonOf(bytes);
+  assert.deepEqual(
+    meshes[0].primitives.map(
+      ({ material }: { material: number }) => materials[material].alphaMode ?? "OPAQUE",
+    ),
+    ["OPAQUE", "MASK"],
+  );
 });

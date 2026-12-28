@@ -23,6 +23,8 @@ export type Shape =
   | "beam"
   /** a plain mesh stretched from one end of a beam to the other */
   | "beamMesh"
+  /** a picture thrown on the floor below the particle */
+  | "decal"
   | "none";
 
 /** how a layer of texture moves over a particle */
@@ -156,6 +158,9 @@ export interface Emitter {
     /** how far a beam's two ends are from the effect and from its target */
     ends: number[][];
   };
+  /** a decal's: its colour over its life, how far above the floor it is at its strongest, and over how
+   *  long a way it fades from there on */
+  decal: { color: Curve; range: number; fading: number };
   birthColor: Curve;
   color: Curve;
   tint: number[];
@@ -237,7 +242,7 @@ const SHAPES: Record<string, Shape> = {
   VfxPrimitiveCameraQuad: "sprite",
   VfxPrimitiveCameraUnitQuad: "sprite",
   VfxPrimitiveArbitraryQuad: "quad",
-  VfxPrimitivePlanarProjection: "quad",
+  VfxPrimitivePlanarProjection: "decal",
   VfxPrimitiveRay: "ray",
   VfxPrimitiveMesh: "mesh",
   VfxPrimitiveAttachedMesh: "overlay",
@@ -490,6 +495,7 @@ function readShape(fields: Fields) {
   const type = String(primitive.__type ?? "VfxPrimitiveCameraQuad");
   const mesh = fieldsOf(primitive.mmesh);
   const ribbon = fieldsOf(primitive.mtrail ?? primitive.mbeam);
+  const projection = fieldsOf(primitive.mprojection);
   const variants = listOf(mesh.manimationvariants) as string[];
   const shape = shapeOf(SHAPES[type] ?? "none", mesh.msimplemeshname !== undefined);
 
@@ -522,6 +528,11 @@ function readShape(fields: Fields) {
       ],
     },
     floorFade: readFloorFade(fields, shape),
+    decal: {
+      color: readCurve(projection.colormodulate, [1, 1, 1, 1]),
+      range: numberOf(projection.myrange, 5),
+      fading: numberOf(projection.mfading, 200),
+    },
   };
 }
 
@@ -533,7 +544,7 @@ function shapeOf(shape: Shape, hasOwnMesh: boolean): Shape {
 
 function readFloorFade(fields: Fields, shape: Shape): Emitter["floorFade"] {
   const soft = fieldsOf(fields.softparticleparams);
-  if (flagOf(fields.isgroundlayer)) {
+  if (flagOf(fields.isgroundlayer) || shape === "decal") {
     return { begin: 0, length: 0 };
   }
   // the game looks down on its particles. Seen from the side, the floor cuts the ones that face the

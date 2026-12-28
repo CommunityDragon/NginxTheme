@@ -170,6 +170,7 @@ async function checkModel(name: string, { look, skeleton, clips, animations }: C
     mesh,
     parts: mesh.parts.filter((part) => !look.hidden.has(part.name.toLowerCase())),
     textureOf: () => undefined,
+    solid: new Set(),
     skeleton,
     animations: motions,
   });

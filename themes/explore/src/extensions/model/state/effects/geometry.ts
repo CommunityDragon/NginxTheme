@@ -47,6 +47,13 @@ export function lookOf(run: EffectRun, emitter: Emitter, particle: Particle): Lo
   const { ramp, erosion, tint, blend } = emitter;
   const life = sampleRandom(emitter.color, fraction, () => particle.random);
   const color = life.map((value, k) => value * particle.color[k] * tint[k]);
+  if (emitter.shape === "decal") {
+    const seen = sampleRandom(emitter.decal.color, fraction, () => particle.random);
+    seen[3] *= nearFloor(emitter, particle);
+    seen.forEach((value, k) => {
+      color[k] *= value;
+    });
+  }
   if (blend === 0 || blend === 2) {
     // these two take the colour times its strength
     for (let k = 0; k < 3; k += 1) {
@@ -99,6 +106,8 @@ function cornersOf(
   switch (emitter.shape) {
     case "quad":
       return standingQuad(particle, size[0] * stretch, size[1]);
+    case "decal":
+      return lyingQuad(particle, size[0], size[2]);
     case "ray":
       return ray(particle, size, view);
     case "beam":
@@ -166,6 +175,25 @@ function standingQuad({ world }: Particle, wide: number, high: number): Corner[]
   const over = Array.from(world.subarray(4, 7));
   const corner = (x: number, y: number, ...spot: number[]) => [
     ...add(add(middle, across, x * wide), over, y * high),
+    ...spot,
+  ];
+  return [corner(1, -1, 0, 0), corner(1, 1, 1, 0), corner(-1, -1, 0, 1), corner(-1, 1, 1, 1)];
+}
+
+/** how strong a decal is, from how high above the floor its particle is */
+function nearFloor({ decal }: Emitter, { world }: Particle) {
+  const above = Math.max(0, Math.abs(world[13]) - decal.range);
+  return Math.max(0, 1 - above / Math.max(decal.fading, 1));
+}
+
+/** on the floor below the particle, turned as its x is seen from above */
+function lyingQuad({ world }: Particle, wide: number, long: number): Corner[] {
+  const size = Math.hypot(world[0], world[2]);
+  const [x, z] = size > 0.01 ? [world[0] / size, world[2] / size] : [1, 0];
+  const corner = (over: number, along: number, ...spot: number[]) => [
+    world[12] + x * over * wide - z * along * long,
+    0,
+    world[14] + z * over * wide + x * along * long,
     ...spot,
   ];
   return [corner(1, -1, 0, 0), corner(1, 1, 1, 0), corner(-1, -1, 0, 1), corner(-1, 1, 1, 1)];
