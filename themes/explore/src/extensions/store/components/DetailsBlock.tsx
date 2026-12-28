@@ -29,7 +29,7 @@ export const DetailsBlock: FunctionComponent<DetailsBlockProps> = ({ ext, facts 
   const isWaiting = useWait(PLACE);
   const shown = sessions.value.filter((session) => session.treeOf(PLACE).value?.length);
   const open = shown.find((session) => session.entry.id === openTab) ?? shown[0];
-  const kind = facts.selection.value ? "file" : "folder";
+  const kind = facts.hasSelection.value ? "file" : "folder";
 
   const pick = (id: string) => {
     setOpenTab(id);

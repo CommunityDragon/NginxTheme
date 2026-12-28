@@ -19,28 +19,33 @@ export const SmoothHeight: FunctionComponent<SmoothHeightProps> = ({
 }) => {
   const box = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  const latest = useRef(onHeight);
-  latest.current = onHeight;
-
-  useLayoutEffect(() => {
+  /** the box's height as it was last seen */
+  const before = useRef<number>();
+  const slide = () => {
     const outer = box.current as HTMLDivElement;
-    const inner = content.current as HTMLDivElement;
-    let before = Math.max(reserved, inner.offsetHeight);
-    const observer = new ResizeObserver(() => {
-      const height = inner.offsetHeight;
-      latest.current?.(height);
-      const now = Math.max(outer.offsetHeight, height);
-      const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!isStill && Math.abs(now - before) > 1) {
-        const keyframes = [
-          { height: `${before}px`, overflow: "clip" },
-          { height: `${now}px`, overflow: "clip" },
-        ];
-        outer.animate(keyframes, { duration: DURATION_MS, easing: "ease-out" });
-      }
-      before = now;
-    });
-    observer.observe(inner);
+    const height = (content.current as HTMLDivElement).offsetHeight;
+    const now = Math.max(reserved, height);
+    const from = before.current ?? now;
+    before.current = now;
+    const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!isStill && Math.abs(now - from) > 1) {
+      const keyframes = [
+        { height: `${from}px`, overflow: "clip" },
+        { height: `${now}px`, overflow: "clip" },
+      ];
+      outer.animate(keyframes, { duration: DURATION_MS, easing: "ease-out" });
+    }
+    onHeight?.(height);
+  };
+  const latest = useRef(slide);
+  latest.current = slide;
+
+  // after each drawing, before it is on the screen: the new height is never seen without the slide
+  useLayoutEffect(slide);
+  // and for what changes by itself, such as a picture that came in
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(() => latest.current());
+    observer.observe(content.current as HTMLDivElement);
     return () => observer.disconnect();
   }, []);
 

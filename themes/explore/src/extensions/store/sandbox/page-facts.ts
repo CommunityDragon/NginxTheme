@@ -15,6 +15,10 @@ export interface PageFacts {
   rows: () => Promise<PageFile[]>;
   /** the chosen file */
   selection: Signal<PageFile | null>;
+  /** a file is chosen: known at once, the file itself only when the rows were read */
+  hasSelection: Signal<boolean>;
+  /** the file in the page's address was looked up */
+  ready: Promise<void>;
 }
 
 /** the side column is there from this width on (core/ext/tables.ts) */
@@ -31,12 +35,14 @@ export function pageFacts(ext: PageExt, ownView: string): PageFacts {
   const { CD, route, signal: signalOff } = ext;
   let rows: Promise<PageFile[]> | undefined;
   const selection = signal<PageFile | null>(null);
+  const hasSelection = signal(false);
   const readRows = () => {
     rows ??= readyRows(ext).then((all) => all.map((row) => pageFile(CD, row)));
     return rows;
   };
 
   const choose = async (name: string | undefined) => {
+    hasSelection.value = name !== undefined;
     const all = name === undefined ? [] : await readRows();
     selection.value = all.find((file) => !file.isFolder && file.name === name) ?? null;
   };
@@ -46,9 +52,7 @@ export function pageFacts(ext: PageExt, ownView: string): PageFacts {
   );
   // chosen before this started: it is in the address (details)
   const chosen = /^#f=(.+)$/.exec(location.hash)?.[1];
-  if (chosen && CD.view === "") {
-    choose(decodeSafely(chosen));
-  }
+  const ready = choose(chosen && CD.view === "" ? decodeSafely(chosen) : undefined);
 
   const isListing = CD.pageType === "dir" && CD.view === "";
   const everywhere: PlaceName[] = ["nav.actions", "footer.actions", "notice.actions"];
@@ -65,6 +69,8 @@ export function pageFacts(ext: PageExt, ownView: string): PageFacts {
     placesFor: (id) => [...everywhere, ...inFolder, ...(id === ownView ? ["view" as const] : [])],
     rows: readRows,
     selection,
+    hasSelection,
+    ready,
   };
 }
 

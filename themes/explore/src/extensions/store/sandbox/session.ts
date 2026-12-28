@@ -126,10 +126,14 @@ export function createSession(options: SessionOptions): Session {
       return;
     }
     connection = connect(frame, { onMessage: receive, onBroken: stop });
-    start();
+    // it starts with the chosen file, so its first drawing is the right one
+    facts.ready.then(start);
   }
 
   function start() {
+    if (ended.signal.aborted) {
+      return;
+    }
     connection?.send({
       type: "start",
       api: API_VERSION,
