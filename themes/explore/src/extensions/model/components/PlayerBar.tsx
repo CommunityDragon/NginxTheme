@@ -65,7 +65,7 @@ function Position({ t, viewer }: PlayerBarProps) {
     <>
       <input
         type="range"
-        class="model-player__position"
+        class="position-slider"
         min={0}
         max={duration || 1}
         step="any"

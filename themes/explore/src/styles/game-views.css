@@ -131,6 +131,71 @@ html:not(.dark) .tabs button.on {
 .view-frame__find:focus-within {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
 }
+/* the skins of a character, as pictures (components/SkinStrip) */
+.skin-strip {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  height: 66px;
+  margin: 0 -4px;
+  padding: 4px 4px 8px;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+}
+.skin-strip__option {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--hover-strong);
+  color: var(--muted);
+  font-weight: 600;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+.skin-strip__option:is(:hover, .is-selected) {
+  opacity: 1;
+}
+.skin-strip__option.is-selected {
+  box-shadow:
+    0 0 0 2px var(--glass-in),
+    0 0 0 4px var(--g);
+}
+.skin-strip__option img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* where a player is; --done is how much of it has played */
+.position-slider {
+  --size: 14px;
+  appearance: none;
+  flex: 1;
+  min-width: 60px;
+  height: 32px;
+  cursor: pointer;
+  background:
+    linear-gradient(90deg, var(--fg) var(--done, 0%), var(--hover-strong) var(--done, 0%)) center /
+    100% 4px no-repeat;
+}
+.position-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--fg);
+}
+.position-slider::-moz-range-thumb {
+  width: var(--size);
+  height: var(--size);
+  border: 0;
+  border-radius: 50%;
+  background: var(--fg);
+}
 /* dynamic hero art: a new image cross-fades in over the default one */
 .hero-bg img.hero-bg__view-art {
   opacity: 0;
@@ -152,7 +217,8 @@ html:not(.dark) .tabs button.on {
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-bg img.hero-bg__view-art,
-  #heroImg {
+  #heroImg,
+  .skin-strip__option {
     transition: none;
   }
 }
@@ -193,6 +259,10 @@ html:not(.dark) .tabs button.on {
   }
   .chip {
     height: 40px;
+  }
+  .position-slider {
+    --size: 20px;
+    height: 44px;
   }
   .view-frame__find {
     height: 40px;

@@ -4,6 +4,7 @@
 import { batch, computed, signal } from "@preact/signals";
 import type { PageExt } from "../../../api";
 import { patchRoot } from "../../../api";
+import { loadSkins, type SkinList } from "../../../lib/champion-skins";
 import { HttpError } from "../../../lib/localized";
 import { type Picks, picksHash, readPicks, subjectOf } from "./address.ts";
 import { boundsOf } from "./bounds.ts";
@@ -14,7 +15,6 @@ import { loadModel, loadMotion, type Model } from "./model.ts";
 import { durationOf, type Motion, skinMatrices, worldsAt } from "./motion.ts";
 import { createRenderer, type Renderer } from "./renderer.ts";
 import { makeGlb, offerFile } from "./save.ts";
-import { loadSkins, type SkinList } from "./skins.ts";
 import type { MeshPart } from "./skn.ts";
 
 /** a mesh without a skeleton stays where it is */

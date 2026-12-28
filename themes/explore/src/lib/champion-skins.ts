@@ -1,7 +1,7 @@
-// The character's skins for the picker: a champion's with their names, tiles and chromas from the
-// client's data, any other character's by number from the listing of its skins folder.
-import { gameDataRoot, lolGameDataUrl } from "../../../lib/game-data";
-import { getLocalized } from "../../../lib/localized";
+// A character's skins for a picker (components/SkinStrip): a champion's with their names, tiles and
+// chromas from the client's data, any other character's by number from the listing of its skins folder.
+import { gameDataRoot, lolGameDataUrl } from "./game-data";
+import { getLocalized } from "./localized";
 
 /** a skin's recolour */
 export interface Chroma {
