@@ -6,7 +6,7 @@ import type { GameFolders } from "./game";
 import { compareVersions, majorOf } from "./listing";
 
 /** the patch a folder is a build of (its game's version.patch): "13.10.00.5893614" of 13.10,
- *  "18.7.0" of 18.7, "7.11.16" of 7.11 */
+ *  "7.11.16" of 7.11 */
 export const patchOf = (game: string, folder: string) =>
   (GAMES[game].patchPattern || /^\d+\.\d+/).exec(folder)?.[0] || folder;
 

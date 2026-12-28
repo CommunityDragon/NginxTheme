@@ -68,7 +68,7 @@ export interface Game {
     read: { field: string; regex?: string }[];
     newest?: boolean;
     /** the patch a version folder is a build of: a regex source, its match (default "^\\d+\\.\\d+":
-     *  13.10 of "13.10.00.5893614", 18.7 of "18.7.0") */
+     *  13.10 of "13.10.00.5893614", 1.3 of "1.3.3") */
     patch?: string;
     /** the client build its folders' names end in: a regex source, its group 1 (default none: the
      *  build comes with its export, and the names are short enough for the narrow tiles) */

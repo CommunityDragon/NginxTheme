@@ -20,7 +20,7 @@ export const searchParams = new URLSearchParams(location.search);
 const gameParam = searchParams.get("game") || "";
 /** the file the BIN viewer opens (?bin=ahri.bin), "" for none */
 export const bin = searchParams.get("bin") || "";
-// every game is served from its own root: /lol/latest/…, /val/latest/…, /tft/18.7.0/…
+// every game is served from its own root: /lol/latest/…, /val/latest/…, /tft/18.7/…
 const GAME_ROOT_PATTERN = __GR__;
 /** the page's game root segment ("lol", "val"…), "" outside every game root */
 export const gameRoot = GAME_ROOT_PATTERN.test(segments[0]) ? segments[0] : "";

@@ -6,9 +6,9 @@ import { majorOf } from "./listing";
 import { readDigest } from "./stored-digest";
 
 /** a game's folders as its landing draws them: the live folder's major version and newer as tiles
- *  (TFT's pbe/ 19.1.0 above live 18.7.0), each earlier major version folded into one row (LoR's 0.x
+ *  (TFT's pbe/ 19.1 above live 18.7), each earlier major version folded into one row (LoR's 0.x
  *  to 6.x, ~90 folders). pbe/'s folder is marked while it is not live, and a folder exported after
- *  a newer one (a backfill: TFT's 18.1.0 to 18.6.0, exported in November 2026) carries the export's
+ *  a newer one (a backfill: TFT's 18.1 to 18.6, exported in November 2026) carries the export's
  *  date, not when it shipped: no date for it */
 export function shape(game: Game) {
   const liveFolder = liveDir(game, game.e)?.[0] || game.p[0]?.[0];

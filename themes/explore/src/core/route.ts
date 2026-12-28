@@ -23,7 +23,7 @@ export const PATCH_PATTERN = /^(latest|pbe|\d+(?:\.\d+)+)$/;
 
 /** where the page is within its game: patch, folder and view */
 export interface Route {
-  /** "lol/latest", "lol/16.23", "val/latest", "tft/18.7.0"; "" outside a patch */
+  /** "lol/latest", "lol/16.23", "val/latest", "tft/18.7"; "" outside a patch */
   patch: string;
   /** the channel search and tools fall back to outside a patch: "lol/latest" or "val/latest" */
   home: string;

@@ -36,14 +36,15 @@ export default {
     364: 1725,
     360: 1742,
   },
-  // its export carries the version only in the pin id (tft-live-windows-rls-18.7.0-…)
+  // its export carries the version only in the pin id (tft-live-windows-rls-18.7.0-…), whose folder is
+  // 18.7
   version: {
     url: "cdragon/export.json",
     read: [
       { field: "meta.version" },
       {
         field: "meta.pin",
-        regex: "-rls-(?:patch-)?(\\d+(?:[.-]\\d+)+?)-\\d{5,}-",
+        regex: "-rls-(\\d+\\.\\d+(?:\\.\\d+)??)(?:\\.0)?-\\d{5,}-",
       },
     ],
     newest: true,

@@ -88,9 +88,9 @@ export async function fetchGame(game: string): Promise<Game> {
   };
 }
 
-/** the folder latest/ serves, which need not be the newest (TFT's pbe/ export, 19.1.0, is newer
- *  than live's 18.7.0): the one named for the version its export was built from, else the one
- *  published with latest/ (same mtime), else the newest that is not pbe/'s */
+/** the folder latest/ serves, which need not be the newest (TFT's pbe/ export, 19.1, is newer than
+ *  live's 18.7): the one named for the version its export was built from, else the one published
+ *  with latest/ (same mtime), else the newest that is not pbe/'s */
 export function liveDir(folders: GameFolders, exported?: Export): [string, number] | undefined {
   const version = exported && build(exported, "")[0];
   return (
@@ -101,7 +101,10 @@ export function liveDir(folders: GameFolders, exported?: Export): [string, numbe
   );
 }
 
-/** the client version and build of an export: "18.7.0" + "5964148" from TFT's pin
+/** the last number of a build of a patch as it shipped, which its folder leaves out: 19.1.0 is 19.1 */
+const PATCH_ZERO = /^(\d+\.\d+)\.0$/;
+
+/** the client version and build of an export: "18.7" + "5964148" from TFT's pin
  *  (tft-live-windows-rls-18.7.0-5964148-…), "1.3.3" + "5920664" from 2XKO's, which dashes its
  *  version (2xko-live-windows-rls-patch-1-3-3-5920664-…), "13.10.00" + "5893614" from VALORANT's
  *  version; LoR's pin (lor-live-windows-AFA47ECCE73C3171) and export carry no version: the folder's
@@ -109,8 +112,10 @@ export function liveDir(folders: GameFolders, exported?: Export): [string, numbe
 export function build(exported: Export | undefined, folder: string): [string, string?] {
   const pinMatch = /-(?:patch-)?(\d+(?:[.-]\d+)+?)-(\d{5,})-/.exec(exported?.meta?.pin || "");
   if (pinMatch) {
-    return [pinMatch[1].replace(/-/g, "."), pinMatch[2]];
+    return [pinMatch[1].replace(/-/g, ".").replace(PATCH_ZERO, "$1"), pinMatch[2]];
   }
   const match = /^(\d+(?:\.\d+)+)\.(\d{5,})$/.exec(exported?.meta?.version || folder);
-  return match ? [match[1], match[2]] : [exported?.meta?.version || folder];
+  return match
+    ? [match[1], match[2]]
+    : [(exported?.meta?.version || folder).replace(PATCH_ZERO, "$1")];
 }

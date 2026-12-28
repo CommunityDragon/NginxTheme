@@ -9,7 +9,7 @@
 
     mock                                     here
     #main:has(.gamerow)                      .pt-home              (/)
-    #main:has(.hero.home:not(.soon))         .pt-game              (/lol/latest/, /val/latest/, /tft/18.7.0/)
+    #main:has(.hero.home:not(.soon))         .pt-game              (/lol/latest/, /val/latest/, /tft/18.7/)
       :not(:has(.gamerow))
     (no mock)                                .pt-nf                (404.html, any missing URL)
     #main:not(:has(.gamerow))                html:not(.pt-home)

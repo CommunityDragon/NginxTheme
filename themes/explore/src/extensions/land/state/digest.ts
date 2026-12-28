@@ -8,7 +8,7 @@
 //   /<main>/<channel>/plugins/rcp-be-lol-game-data/global/default/v1/champion-summary.json  (home
 //                       only, ~16 KB each: champions new on live and on pbe)
 // Every other game's (virtual:cd-games-land OTHER) is its export folders:
-//   /json/<game>/       one per exported version ("18.7.0", "13.10.00.5893614", "7.11.16")
+//   /json/<game>/       one per exported version ("18.7", "13.10.00.5893614", "7.11.16")
 //   /<game>/latest/cdragon/export.json  what the exporter wrote: client pin, file counts by type
 // The digest is a few KB, so it lives in localStorage (stored-digest.ts). A cached copy renders at
 // once; a stale one is refreshed in the background and re-rendered.
