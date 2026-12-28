@@ -249,6 +249,9 @@
   font-weight: 600;
   box-shadow: var(--shadow-sm);
 }
+.dark .model-clips__row.is-current {
+  background: var(--hover-strong);
+}
 .model-clips__row.is-waiting {
   background: var(--hover-strong);
 }

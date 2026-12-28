@@ -19,6 +19,8 @@ import type { MeshPart } from "./skn.ts";
 
 /** a mesh without a skeleton stays where it is */
 const STANDING_STILL = Float32Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+/** the moments of an animation the camera makes room for, from 0 to 1 */
+const MOMENTS = [0, 0.25, 0.5, 0.75];
 /** the game counts a clip's frames at this rate */
 const FRAMES_PER_SECOND = 30;
 
@@ -221,8 +223,12 @@ export function createViewer(ext: PageExt) {
     canvas.addEventListener("webglcontextrestored", start, { signal: gone });
     const watch = new ResizeObserver(redraw);
     watch.observe(canvas);
+    // the spot on the ground has a colour for each theme
+    const themeWatch = new MutationObserver(redraw);
+    themeWatch.observe(document.documentElement, { attributeFilter: ["class"] });
     gone.addEventListener("abort", () => {
       watch.disconnect();
+      themeWatch.disconnect();
       cancelAnimationFrame(nextFrame);
       renderer?.dispose();
       renderer = undefined;
@@ -270,23 +276,24 @@ export function createViewer(ext: PageExt) {
     const isDark = document.documentElement.classList.contains("dark");
     renderer.draw({
       parts: partsNow(),
-      matrices: matricesNow(),
+      matrices: matricesAt(time.value),
       viewProjection,
       ground: { place: ground, tint: isDark ? [0.1, 0.1, 0.11, 0.1] : [0, 0, 0, 0.16] },
     });
   }
 
-  function matricesNow() {
+  function matricesAt(seconds: number) {
     const skeleton = model.value?.skeleton;
     return skeleton
-      ? skinMatrices(skeleton, worldsAt(skeleton, motion.value, time.value))
+      ? skinMatrices(skeleton, worldsAt(skeleton, motion.value, seconds))
       : STANDING_STILL;
   }
 
-  /** looks at the whole of the model as it stands now, and puts the spot under it */
+  /** looks at the whole of the model as the animation moves it, and puts the spot under it */
   function frame() {
     if (model.value) {
-      const bounds = boundsOf(model.value, partsNow(), matricesNow());
+      const poses = MOMENTS.map((moment) => matricesAt(moment * duration.value));
+      const bounds = boundsOf(model.value, partsNow(), poses);
       const { low, high } = bounds;
       const wide = Math.max(high[0] - low[0], high[2] - low[2]);
       ground = [(low[0] + high[0]) / 2, (low[2] + high[2]) / 2, wide * 0.7];

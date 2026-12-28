@@ -1,4 +1,4 @@
-// The box around a model as it stands: what the camera looks at, and where the spot under it goes.
+// The box around a model as it moves: what the camera looks at, and where the spot under it goes.
 import type { Skeleton } from "./skl.ts";
 import type { Mesh, MeshPart } from "./skn.ts";
 
@@ -10,35 +10,44 @@ export interface Bounds {
 
 /** about a champion's size, for when no part shows */
 const EMPTY: Bounds = { low: [-100, 0, -100], high: [100, 200, 100] };
+/** this many vertices say well enough where a model is */
+const ENOUGH_VERTICES = 2000;
+/** the share of the vertices left out on each side: the tip of a tail or a blade should not decide
+ *  where the middle is */
+const OUTLIERS = 0.02;
 
-/** the box around the parts, with a matrix a joint (motion.ts skinMatrices) */
+/** the box around the parts in all of the poses, each a matrix a joint (motion.ts skinMatrices) */
 export function boundsOf(
   { mesh, skeleton }: { mesh: Mesh; skeleton: Skeleton | undefined },
   parts: MeshPart[],
-  matrices: Float32Array,
+  poses: Float32Array[],
 ): Bounds {
-  const low = [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY];
-  const high = low.map((value) => -value);
+  const vertices = parts.flatMap(({ firstIndex, indexCount }) => [
+    ...new Set(mesh.indices.subarray(firstIndex, firstIndex + indexCount)),
+  ]);
+  const step = Math.ceil(vertices.length / ENOUGH_VERTICES);
+  const sample = vertices.filter((_, i) => i % step === 0);
+  if (sample.length === 0) {
+    return EMPTY;
+  }
 
   /** where a vertex is by the joint it follows most, which is close enough for a box */
-  const placeOf = (vertex: number) => {
+  const placeOf = (vertex: number, pose: Float32Array) => {
     const [x, y, z] = mesh.positions.subarray(vertex * 3, vertex * 3 + 3);
     const weights = mesh.weights.subarray(vertex * 4, vertex * 4 + 4);
     const heaviest = weights.indexOf(Math.max(...weights));
     const joint = skeleton?.influences[mesh.influences[vertex * 4 + heaviest]] ?? 0;
-    const matrix = matrices.subarray(joint * 16, joint * 16 + 16);
+    const matrix = pose.subarray(joint * 16, joint * 16 + 16);
     return [0, 1, 2].map(
       (k) => matrix[k] * x + matrix[k + 4] * y + matrix[k + 8] * z + matrix[k + 12],
     );
   };
 
-  for (const { firstIndex, indexCount } of parts) {
-    for (const vertex of new Set(mesh.indices.subarray(firstIndex, firstIndex + indexCount))) {
-      placeOf(vertex).forEach((value, k) => {
-        low[k] = Math.min(low[k], value);
-        high[k] = Math.max(high[k], value);
-      });
-    }
-  }
-  return low[0] > high[0] ? EMPTY : { low, high };
+  const places = poses.flatMap((pose) => sample.map((vertex) => placeOf(vertex, pose)));
+  const last = places.length - 1;
+  const sorted = [0, 1, 2].map((k) => Float32Array.from(places, (place) => place[k]).sort());
+  return {
+    low: sorted.map((values) => values[Math.round(last * OUTLIERS)]),
+    high: sorted.map((values) => values[Math.round(last * (1 - OUTLIERS))]),
+  };
 }

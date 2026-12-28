@@ -6,7 +6,7 @@ import { type Matrix, multiply, perspective } from "./matrix.ts";
 /** the height of what the camera sees, in radians */
 const ANGLE = 0.6;
 /** how much larger than the model the view is */
-const MARGIN = 1.12;
+const MARGIN = 1.2;
 /** radians a pixel of drag turns */
 const TURN_SPEED = 0.008;
 const KEY_STEP = 0.15;
@@ -15,7 +15,7 @@ const KEY_ZOOM = 1.15;
 /** straight up or down flips the view over: it stops just before */
 const MAX_TILT = 1.45;
 /** the view a model opens with: a little from its side and from above */
-const START = { turn: 0.35, tilt: 0.12 };
+const START = { turn: 0.4, tilt: 0.12 };
 
 export interface Camera {
   /** looks at the whole of the model, from the front */
@@ -31,8 +31,6 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
   let framed = 5;
   let target = [0, 0, 0];
   let home = target;
-  /** half the model's size */
-  let size = { x: 1, y: 1 };
 
   /** the fingers (or the mouse) on the canvas */
   const pointers = new Map<number, { x: number; y: number }>();
@@ -116,12 +114,8 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
   return {
     frame({ low, high }) {
       home = low.map((value, k) => (value + high[k]) / 2);
-      // it turns, so its depth counts as width
-      size = {
-        x: Math.hypot(high[0] - low[0], high[2] - low[2]) / 2,
-        y: (high[1] - low[1]) / 2,
-      };
-      framed = fitDistance(size, canvas.clientWidth / Math.max(1, canvas.clientHeight));
+      const half = low.map((value, k) => (high[k] - value) / 2);
+      framed = fitDistance(half, canvas.clientWidth / Math.max(1, canvas.clientHeight));
       reset();
     },
     viewProjection(aspect) {
@@ -140,10 +134,13 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
   };
 }
 
-/** how far away the whole model fits, in height and in width */
-function fitDistance(size: { x: number; y: number }, aspect: number) {
-  const half = Math.max(size.y, (size.x * 0.8) / aspect) * MARGIN;
-  return half / Math.tan(ANGLE / 2) + size.x / 2;
+/** how far away a box fits, in height and in width, as the view opens; `half` is half its size */
+function fitDistance([x, y, z]: number[], aspect: number) {
+  const [sin, cos] = [Math.sin(START.turn), Math.cos(START.turn)];
+  const wide = x * cos + z * sin;
+  const deep = x * sin + z * cos;
+  // what is nearer than the middle looks larger: the distance counts from the front of the box
+  return (Math.max(y, wide / aspect) * MARGIN) / Math.tan(ANGLE / 2) + deep;
 }
 
 const distanceOf = (from: { x: number; y: number }, to: { x: number; y: number }) =>

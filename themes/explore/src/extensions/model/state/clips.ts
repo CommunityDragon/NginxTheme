@@ -211,8 +211,13 @@ function numberTwins(clips: Clip[]) {
   }
 }
 
-/** the clip that plays while the champion stands still */
+/** the clip that plays while the champion stands still: the one named so, else the one the graph
+ *  plays for it */
 function findIdle(graph: Graph, byKey: Map<string, Clip>, clips: Clip[]) {
+  const named = clips.find((clip) => /^idle_?1?(_base)?$/i.test(clip.name));
+  if (named !== undefined) {
+    return named;
+  }
   for (const name of IDLE_NAMES) {
     const clip = resolve(graph, byKey, name);
     if (clip !== undefined) {
