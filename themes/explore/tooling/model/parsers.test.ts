@@ -2,17 +2,12 @@
 // game-files.ts. Everything read is mirrored: x of a place, y and z of a turn.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Animation, parseAnm } from "../../src/extensions/model/state/anm.ts";
-import type { Clip } from "../../src/extensions/model/state/clips.ts";
-import { jointHash } from "../../src/extensions/model/state/joint-hash.ts";
-import {
-  durationOf,
-  fitMotion,
-  skinMatrices,
-  worldsAt,
-} from "../../src/extensions/model/state/motion.ts";
-import { parseSkl } from "../../src/extensions/model/state/skl.ts";
-import { parseSkn } from "../../src/extensions/model/state/skn.ts";
+import { type Animation, parseAnm } from "../../src/lib/character/anm.ts";
+import type { Clip } from "../../src/lib/character/clips.ts";
+import { jointHash } from "../../src/lib/character/joint-hash.ts";
+import { durationOf, fitMotion, skinMatrices, worldsAt } from "../../src/lib/character/motion.ts";
+import { parseSkl } from "../../src/lib/character/skl.ts";
+import { parseSkn } from "../../src/lib/character/skn.ts";
 import { ByteReader } from "../../src/lib/scene/bytes.ts";
 import {
   anmVersion3,

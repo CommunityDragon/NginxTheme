@@ -2,11 +2,11 @@
 // own validator.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseAnm } from "../../src/extensions/model/state/anm.ts";
 import { type GlbSource, writeGlb } from "../../src/extensions/model/state/glb.ts";
-import { fitMotion } from "../../src/extensions/model/state/motion.ts";
-import { parseSkl } from "../../src/extensions/model/state/skl.ts";
-import { parseSkn } from "../../src/extensions/model/state/skn.ts";
+import { parseAnm } from "../../src/lib/character/anm.ts";
+import { fitMotion } from "../../src/lib/character/motion.ts";
+import { parseSkl } from "../../src/lib/character/skl.ts";
+import { parseSkn } from "../../src/lib/character/skn.ts";
 import { assertValid, bytesOf, jsonOf, PIXEL } from "../glb-checks.ts";
 import { anmWithCurves, anmWithLists, currentSkl, JOINTS, meshFile } from "./game-files.ts";
 

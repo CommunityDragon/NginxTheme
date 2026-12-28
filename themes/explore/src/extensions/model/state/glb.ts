@@ -1,5 +1,10 @@
 // Writes a model as one .glb file: the mesh's parts, the skeleton, the textures and the animations. A clip
 // that shows and hides parts can't say so in glTF: the file holds the parts it is given.
+
+import type { Motion } from "../../../lib/character/motion.ts";
+import { jointsOf, type Rig } from "../../../lib/character/rig.ts";
+import type { Skeleton } from "../../../lib/character/skl.ts";
+import type { Mesh, MeshPart } from "../../../lib/character/skn.ts";
 import {
   addValues,
   addView,
@@ -11,9 +16,6 @@ import {
   packGlb,
   VERTEX_DATA,
 } from "../../../lib/scene/glb-file.ts";
-import type { Motion } from "./motion.ts";
-import type { Skeleton } from "./skl.ts";
-import type { Mesh, MeshPart } from "./skn.ts";
 
 const INT16_MAX = 32767;
 /** see-through texture spots below this are cut out, as in the viewer */
@@ -135,32 +137,6 @@ function writePart(draft: Draft, mesh: Mesh, part: MeshPart, rig: Rig | undefine
     attributes,
     indices: addValues(draft, indices, { type: "SCALAR", target: INDEX_DATA }),
   };
-}
-
-/** what ties a mesh to its skeleton: four joints and their weights for each vertex */
-export interface Rig {
-  joints: Uint16Array;
-  weights: Float32Array;
-}
-
-/** each vertex's joints by their place in the skeleton. glTF wants 0 where the weight is 0, and a
- *  joint only once a vertex */
-export function jointsOf({ influences, weights }: Mesh, skeleton: Skeleton): Rig {
-  const joints = new Uint16Array(influences.length);
-  const merged = new Float32Array(weights);
-  for (let i = 0; i < influences.length; i += 1) {
-    const start = i - (i % 4);
-    const joint = weights[i] > 0 ? (skeleton.influences[influences[i]] ?? 0) : 0;
-    joints[i] = joint;
-    for (let earlier = start; earlier < i && merged[i] > 0; earlier += 1) {
-      if (joints[earlier] === joint && merged[earlier] > 0) {
-        merged[earlier] += merged[i];
-        merged[i] = 0;
-        joints[i] = 0;
-      }
-    }
-  }
-  return { joints, weights: merged };
 }
 
 // ---- the skeleton ----

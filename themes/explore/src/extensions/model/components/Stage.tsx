@@ -2,8 +2,8 @@
 // either theme, as most effects are light and would not show on white.
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
+import { labelOf } from "../../../lib/character/clips";
 import type { Translate } from "../../../lib/dict";
-import { labelOf } from "../state/clips";
 import type { Viewer } from "../state/viewer";
 
 /** Stage's props */

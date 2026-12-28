@@ -1,6 +1,6 @@
 // Reads a .skl, League's skeleton: the joints with their rest pose, and the influences, the list of
 // joints a mesh's vertices point into.
-import { ByteReader, FormatError } from "../../../lib/scene/bytes.ts";
+import { ByteReader, FormatError } from "../scene/bytes.ts";
 import {
   compose,
   decompose,
@@ -8,7 +8,7 @@ import {
   type Matrix,
   multiply,
   type Transform,
-} from "../../../lib/scene/matrix.ts";
+} from "../scene/matrix.ts";
 
 /** the second word of a current .skl; an old one starts with the text below */
 const FORMAT_TOKEN = 0x22fd4fc3;

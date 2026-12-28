@@ -1,6 +1,6 @@
 // Reads a skin's animation graph (game/data/characters/<name>/animations/skin<n>.bin.json): its clips,
 // each a name for an .anm file, and what else the game does while one plays.
-import { filePath } from "./materials/material.ts";
+import { filePath } from "./material.ts";
 import type { BinJson } from "./skin.ts";
 
 /** a part of the mesh shown or hidden for some frames of a clip */

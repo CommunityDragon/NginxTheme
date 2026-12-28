@@ -2,12 +2,12 @@
 // at some of its frames, and one the visitor picked. Time only passes when the viewer says so, so
 // effects stop, slow down and go back together with the animation.
 
+import type { Clip, ClipEffect } from "../../../../lib/character/clips.ts";
+import type { MeshPart } from "../../../../lib/character/skn.ts";
 import type { Matrix } from "../../../../lib/scene/matrix.ts";
 import { nameHash } from "../../../../lib/scene/name-hash.ts";
-import type { Clip, ClipEffect } from "../clips.ts";
 import type { Model } from "../model.ts";
 import type { Picture } from "../renderer.ts";
-import type { MeshPart } from "../skn.ts";
 import type { SkinState } from "../states.ts";
 import type { Effect, Emitter } from "./definition.ts";
 import type { EffectEntry, Library } from "./library.ts";

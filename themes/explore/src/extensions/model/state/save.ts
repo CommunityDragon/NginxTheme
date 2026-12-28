@@ -1,10 +1,11 @@
 // Puts a .glb together from a loaded model.
+
+import type { Clip } from "../../../lib/character/clips.ts";
+import type { Motion } from "../../../lib/character/motion.ts";
+import type { MeshPart } from "../../../lib/character/skn.ts";
 import { inTurns } from "../../../lib/scene/downloads.ts";
-import type { Clip } from "./clips.ts";
 import { writeGlb } from "./glb.ts";
 import type { Model } from "./model.ts";
-import type { Motion } from "./motion.ts";
-import type { MeshPart } from "./skn.ts";
 
 /** how many animations are fetched at the same time */
 const FILES_AT_ONCE = 6;

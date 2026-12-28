@@ -1,7 +1,7 @@
 // Makes small .skn, .skl and .anm files for the tests, byte for byte as the game stores them: a stick
 // of three joints, each a bend further than the last. Riot's own files don't belong in this
 // repository; tooling/model/check-champions.ts reads those from the site.
-import { jointHash } from "../../src/extensions/model/state/joint-hash.ts";
+import { jointHash } from "../../src/lib/character/joint-hash.ts";
 import type { Transform } from "../../src/lib/scene/matrix.ts";
 import { compose, decompose, invert, type Matrix, multiply } from "../../src/lib/scene/matrix.ts";
 import { ByteWriter } from "../byte-writer.ts";

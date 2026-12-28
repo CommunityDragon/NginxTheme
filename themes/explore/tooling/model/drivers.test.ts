@@ -9,7 +9,7 @@ import {
   isTimed,
   never,
   type Situation,
-} from "../../src/extensions/model/state/drivers.ts";
+} from "../../src/lib/character/drivers.ts";
 
 const buff = { __type: "HasBuffDynamicMaterialBoolDriver", mScriptName: "ShyvanaW" };
 const playing = (name: string) => ({

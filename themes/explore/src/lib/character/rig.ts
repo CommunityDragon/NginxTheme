@@ -1,12 +1,34 @@
-// What a mesh with joints needs on the graphics card, for the model (renderer.ts) and the effects
-// (effects/painter.ts).
-import { createVertices, INPUTS, type MeshBuffers } from "../../../lib/scene/graphics.ts";
-import { jointsOf } from "./glb.ts";
+// A mesh tied to its skeleton: which joints move each vertex, and the buffers and shader code that do so on
+// the graphics card.
+import { createVertices, INPUTS, type MeshBuffers } from "../scene/graphics.ts";
 import type { Skeleton } from "./skl.ts";
 import type { Mesh } from "./skn.ts";
 
-/** the floor that nothing shows through is this far under the feet, as many effects lie flat on the ground */
-export const FLOOR_HEIGHT = -4;
+/** what ties a mesh to its skeleton: four joints and their weights for each vertex */
+export interface Rig {
+  joints: Uint16Array;
+  weights: Float32Array;
+}
+
+/** each vertex's joints by their place in the skeleton. glTF wants 0 where the weight is 0, and a
+ *  joint only once a vertex */
+export function jointsOf({ influences, weights }: Mesh, skeleton: Skeleton): Rig {
+  const joints = new Uint16Array(influences.length);
+  const merged = new Float32Array(weights);
+  for (let i = 0; i < influences.length; i += 1) {
+    const start = i - (i % 4);
+    const joint = weights[i] > 0 ? (skeleton.influences[influences[i]] ?? 0) : 0;
+    joints[i] = joint;
+    for (let earlier = start; earlier < i && merged[i] > 0; earlier += 1) {
+      if (joints[earlier] === joint && merged[earlier] > 0) {
+        merged[earlier] += merged[i];
+        merged[i] = 0;
+        joints[i] = 0;
+      }
+    }
+  }
+  return { joints, weights: merged };
+}
 
 /** the shader code that moves a vertex along with its joints. Their matrices are in a texture, as some
  *  skeletons have more joints than a shader may have plain inputs */

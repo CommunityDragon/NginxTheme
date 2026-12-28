@@ -1,12 +1,15 @@
 // The box around a model as it moves: what the camera looks at, and where the spot under it goes.
-import type { Skeleton } from "./skl.ts";
-import type { Mesh, MeshPart } from "./skn.ts";
+import type { Skeleton } from "../../../lib/character/skl.ts";
+import type { Mesh, MeshPart } from "../../../lib/character/skn.ts";
 
 /** a box: its lowest and its highest corner */
 export interface Bounds {
   low: number[];
   high: number[];
 }
+
+/** the floor that nothing shows through is this far under the feet, as many effects lie flat on the ground */
+export const FLOOR_HEIGHT = -4;
 
 /** about a champion's size, for when no part shows */
 const EMPTY: Bounds = { low: [-100, 0, -100], high: [100, 200, 100] };

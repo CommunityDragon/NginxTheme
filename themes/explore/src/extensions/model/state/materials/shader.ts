@@ -1,9 +1,9 @@
 // Puts a look (looks.ts) and a material's own numbers and switches together: the code of its shader, and
 // the textures it needs.
 
-import { always, type Condition, type Situation } from "../drivers.ts";
+import { always, type Condition, type Situation } from "../../../../lib/character/drivers.ts";
+import { isPlain, type Material, type Swap } from "../../../../lib/character/material.ts";
 import { LOOKS, type Look, SOLID_SHADERS } from "./looks.ts";
-import { isPlain, type Material, type Swap } from "./material.ts";
 
 /** the game writes its switches in capitals, and nothing else in the looks is */
 const SWITCH = /\b[A-Z][A-Z0-9_]{4,}\b/g;

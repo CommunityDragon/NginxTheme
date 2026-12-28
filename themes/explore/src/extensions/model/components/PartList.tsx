@@ -1,8 +1,8 @@
 // The parts of the model, each with a switch, and one for the whole model, to look at its effects alone.
 // The parts the skin hides are off at the start.
 import type { FunctionComponent } from "preact";
+import { labelOf } from "../../../lib/character/clips";
 import type { Translate } from "../../../lib/dict";
-import { labelOf } from "../state/clips";
 import type { Viewer } from "../state/viewer";
 
 /** PartList's props */

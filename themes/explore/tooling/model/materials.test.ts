@@ -2,14 +2,7 @@
 // can tell: "node tooling/model/looks.ts --page out.html" writes a page for that.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AT_REST } from "../../src/extensions/model/state/drivers.ts";
 import { LOOKS } from "../../src/extensions/model/state/materials/looks.ts";
-import {
-  filePath,
-  type Material,
-  mainTexture,
-  readMaterial,
-} from "../../src/extensions/model/state/materials/material.ts";
 import {
   fragmentOf,
   isMoving,
@@ -18,6 +11,13 @@ import {
   picturesOf,
   valuesOf,
 } from "../../src/extensions/model/state/materials/shader.ts";
+import { AT_REST } from "../../src/lib/character/drivers.ts";
+import {
+  filePath,
+  type Material,
+  mainTexture,
+  readMaterial,
+} from "../../src/lib/character/material.ts";
 
 const PACKED = "AlphaBlend_Additive_Scroll_Packed";
 

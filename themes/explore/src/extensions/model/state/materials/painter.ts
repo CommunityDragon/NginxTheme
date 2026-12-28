@@ -1,6 +1,10 @@
 // Draws the parts that have a material: what is solid of each, and what shines through, which comes after
 // all that is solid. Both in the order the game draws them.
 
+import type { Condition, Situation } from "../../../../lib/character/drivers.ts";
+import type { Material } from "../../../../lib/character/material.ts";
+import { SKINNING } from "../../../../lib/character/rig.ts";
+import type { MeshPart } from "../../../../lib/character/skn.ts";
 import {
   colorTexture,
   createShader,
@@ -9,11 +13,7 @@ import {
   type Shader,
 } from "../../../../lib/scene/graphics.ts";
 import type { View } from "../../../../lib/scene/view.ts";
-import type { Condition, Situation } from "../drivers.ts";
-import { SKINNING } from "../graphics.ts";
-import type { MeshPart } from "../skn.ts";
 import type { Look } from "./looks.ts";
-import type { Material } from "./material.ts";
 import { fragmentOf, picturesOf, type Value, valuesOf } from "./shader.ts";
 
 const VERTEX = `

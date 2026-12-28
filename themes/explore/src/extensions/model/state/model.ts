@@ -1,17 +1,22 @@
 // Loads one model of a skin: its .bin.json, then the mesh, the skeleton, the textures and the list of
 // animations it names.
 
+import { type Animation, parseAnm } from "../../../lib/character/anm.ts";
+import { type Clip, type ClipList, readClips } from "../../../lib/character/clips.ts";
+import { fitMotion, type Motion } from "../../../lib/character/motion.ts";
+import {
+  type BinJson,
+  hasMaterialsElsewhere,
+  readSkin,
+  type SkinModel,
+} from "../../../lib/character/skin.ts";
+import { parseSkl, type Skeleton } from "../../../lib/character/skl.ts";
+import { type Mesh, type MeshPart, parseSkn } from "../../../lib/character/skn.ts";
 import { type Downloads, ifPresent } from "../../../lib/scene/downloads.ts";
-import { type Animation, parseAnm } from "./anm.ts";
-import { type Clip, type ClipList, readClips } from "./clips.ts";
 import { objectNamed } from "./effects/objects.ts";
 import { loadDefinitions } from "./files.ts";
 import type { Dress } from "./materials/painter.ts";
 import { isWhole, lookOf, picturesOf } from "./materials/shader.ts";
-import { fitMotion, type Motion } from "./motion.ts";
-import { type BinJson, hasMaterialsElsewhere, readSkin, type SkinModel } from "./skin.ts";
-import { parseSkl, type Skeleton } from "./skl.ts";
-import { type Mesh, type MeshPart, parseSkn } from "./skn.ts";
 import { readStates, type SkinState } from "./states.ts";
 
 /** a texture as the file the .glb gets and the picture the viewer draws */

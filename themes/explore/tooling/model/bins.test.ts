@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { picksHash, readPicks, subjectOf } from "../../src/extensions/model/state/address.ts";
-import { labelOf, readClips } from "../../src/extensions/model/state/clips.ts";
-import { hasMaterialsElsewhere, readSkin } from "../../src/extensions/model/state/skin.ts";
+import { labelOf, readClips } from "../../src/lib/character/clips.ts";
+import { hasMaterialsElsewhere, readSkin } from "../../src/lib/character/skin.ts";
 
 const material = (path: string, label = "Diffuse_Texture") => ({
   samplerValues: [

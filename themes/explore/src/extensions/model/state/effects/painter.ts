@@ -2,6 +2,9 @@
 // one by one. Everything about an effect is in the game's left-handed space; the picture is mirrored
 // on its way to the screen, as the model's files are when they are read (bytes.ts).
 
+import { createPose, SKINNING, setPose, uploadMesh } from "../../../../lib/character/rig.ts";
+import type { Skeleton } from "../../../../lib/character/skl.ts";
+import type { Mesh, MeshPart } from "../../../../lib/character/skn.ts";
 import {
   colorTexture,
   createShader,
@@ -13,9 +16,7 @@ import {
 } from "../../../../lib/scene/graphics.ts";
 import { type Matrix, MIRROR, multiply } from "../../../../lib/scene/matrix.ts";
 import type { View } from "../../../../lib/scene/view.ts";
-import { createPose, FLOOR_HEIGHT, SKINNING, setPose, uploadMesh } from "../graphics.ts";
-import type { Skeleton } from "../skl.ts";
-import type { Mesh, MeshPart } from "../skn.ts";
+import { FLOOR_HEIGHT } from "../bounds.ts";
 import { type Emitter, isSeen, type Layer } from "./definition.ts";
 import {
   addParticles,

@@ -3,7 +3,6 @@
 // definitions here are made up.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readClips } from "../../src/extensions/model/state/clips.ts";
 import { isSeen, readEffect } from "../../src/extensions/model/state/effects/definition.ts";
 import {
   addParticles,
@@ -32,6 +31,7 @@ import {
   sampleRandom,
   sumUp,
 } from "../../src/extensions/model/state/effects/values.ts";
+import { readClips } from "../../src/lib/character/clips.ts";
 import { nameHash } from "../../src/lib/scene/name-hash.ts";
 import { squareScb } from "./game-files.ts";
 

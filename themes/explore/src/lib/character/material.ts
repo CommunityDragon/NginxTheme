@@ -9,8 +9,8 @@ import {
   conditionOf,
   isTimed,
   never,
-} from "../drivers.ts";
-import { field, listField, textField } from "../fields.ts";
+} from "./drivers.ts";
+import { field, listField, textField } from "./fields.ts";
 
 export interface Material {
   /** the shader's name, without folders: "Outline_Iridescent_Add_Scroll" */

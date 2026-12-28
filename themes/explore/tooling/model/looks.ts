@@ -9,7 +9,7 @@ import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { LOOKS } from "../../src/extensions/model/state/materials/looks.ts";
 import { fragmentOf } from "../../src/extensions/model/state/materials/shader.ts";
-import { type BinJson, readSkin } from "../../src/extensions/model/state/skin.ts";
+import { type BinJson, readSkin } from "../../src/lib/character/skin.ts";
 
 const SITE = "https://raw.communitydragon.org";
 const MILLISECONDS_A_REQUEST = 210;
