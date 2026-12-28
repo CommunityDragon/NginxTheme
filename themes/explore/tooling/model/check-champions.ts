@@ -50,7 +50,7 @@ async function fetchFile(path: string): Promise<ArrayBuffer | undefined> {
   for (let attempt = 1; ; attempt += 1) {
     const start = Math.max(Date.now(), nextRequest);
     nextRequest = start + MILLISECONDS_A_REQUEST;
-    await new Promise((resolve) => setTimeout(resolve, start - Date.now()));
+    await new Promise((resolve) => setTimeout(resolve, Math.max(0, start - Date.now())));
     try {
       const response = await fetch(`${SITE}/${options.patch}/game/${path}`, {
         headers: { "user-agent": "cdragon-dev" },
