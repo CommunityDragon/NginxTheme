@@ -1,18 +1,19 @@
 // Draws the parts that have a material: what is solid of each, and what shines through, which comes after
 // all that is solid. Both in the order the game draws them.
 
-import type { Condition, Situation } from "../../../../lib/character/drivers.ts";
-import type { Material } from "../../../../lib/character/material.ts";
-import { SKINNING } from "../../../../lib/character/rig.ts";
-import type { MeshPart } from "../../../../lib/character/skn.ts";
 import {
   colorTexture,
   createShader,
   imageTexture,
   type MeshBuffers,
   type Shader,
-} from "../../../../lib/scene/graphics.ts";
-import type { View } from "../../../../lib/scene/view.ts";
+} from "../../scene/graphics.ts";
+import type { Matrix } from "../../scene/matrix.ts";
+import type { View } from "../../scene/view.ts";
+import type { Condition, Situation } from "../drivers.ts";
+import type { Material } from "../material.ts";
+import { SKINNING } from "../rig.ts";
+import type { MeshPart } from "../skn.ts";
 import type { Look } from "./looks.ts";
 import { fragmentOf, picturesOf, type Value, valuesOf } from "./shader.ts";
 
@@ -21,12 +22,13 @@ in vec3 position;
 in vec3 normal;
 in vec2 uv;
 uniform mat4 view;
+uniform mat4 world;
 out vec3 facing;
 out vec3 place;
 out vec2 spot;
 ${SKINNING}
 void main() {
-  mat4 skin = skinning();
+  mat4 skin = world * skinning();
   facing = mat3(skin) * normal;
   place = (skin * vec4(position, 1.0)).xyz;
   spot = uv;
@@ -56,6 +58,8 @@ interface Coat extends Pick<Dress, "turn"> {
 export interface Scene {
   parts: MeshPart[];
   view: View;
+  /** where the figure stands */
+  world: Matrix;
   /** what the champion does; the looks move by its clock */
   now: Situation;
 }
@@ -78,10 +82,11 @@ export function createDresser(gl: WebGL2RenderingContext) {
     return texture;
   };
 
-  const wear = (coat: Coat, { view, now }: Scene) => {
+  const wear = (coat: Coat, { view, world, now }: Scene) => {
     const { shader, textures, values } = coat;
     gl.useProgram(shader.program);
     gl.uniformMatrix4fv(shader.uniform("view"), false, view.viewProjection);
+    gl.uniformMatrix4fv(shader.uniform("world"), false, world);
     gl.uniform3fv(shader.uniform("eye"), view.eye);
     gl.uniform3fv(shader.uniform("right"), view.right);
     gl.uniform3fv(shader.uniform("up"), view.up);

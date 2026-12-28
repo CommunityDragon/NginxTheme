@@ -6,32 +6,31 @@ import type { PageExt } from "../../../api";
 import { patchRoot } from "../../../api";
 import { loadSkins, type SkinList } from "../../../lib/champion-skins";
 import type { Clip } from "../../../lib/character/clips.ts";
-import type { Situation } from "../../../lib/character/drivers.ts";
+import { AT_REST } from "../../../lib/character/drivers.ts";
+import { loadMotion } from "../../../lib/character/figure.ts";
+import { isMoving } from "../../../lib/character/materials/shader.ts";
+import { type Moment, momentOf } from "../../../lib/character/moment.ts";
 import { durationOf, type Motion, skinMatrices, worldsAt } from "../../../lib/character/motion.ts";
 import type { MeshPart } from "../../../lib/character/skn.ts";
 import { HttpError } from "../../../lib/localized";
 import { type Downloads, startDownloads } from "../../../lib/scene/downloads.ts";
 import { offerGlb } from "../../../lib/scene/glb-file.ts";
-import { nameHash } from "../../../lib/scene/name-hash.ts";
+import { IDENTITY } from "../../../lib/scene/matrix.ts";
 import { showSubject } from "../../../lib/view-subject";
 import { type Picks, picksHash, readPicks, subjectOf } from "./address.ts";
 import { boundsOf, FLOOR_HEIGHT } from "./bounds.ts";
 import { type Camera, createCamera } from "./camera.ts";
 import type { EffectEntry } from "./effects/library.ts";
-import type { Moment } from "./effects/player.ts";
+import type { Moment as Stage } from "./effects/player.ts";
 import { createEffects } from "./effects.ts";
-import { isMoving } from "./materials/shader.ts";
-import { loadModel, loadMotion, type Model } from "./model.ts";
+import { loadModel, type Model } from "./model.ts";
 import { createRenderer, type Renderer } from "./renderer.ts";
 import { makeGlb } from "./save.ts";
-import { isShownIn } from "./states.ts";
 
-/** a mesh without a skeleton stays where it is */
-const STANDING_STILL = Float32Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
 /** the moments of an animation the camera makes room for, from 0 to 1 */
 const MOMENTS = [0, 0.25, 0.5, 0.75];
-/** the game counts a clip's frames at this rate */
-const FRAMES_PER_SECOND = 30;
+/** before there is a model */
+const EMPTY: Moment = { parts: [], now: AT_REST, states: [] };
 
 export type Status = "loading" | "ready" | "missing" | "failed";
 export type Viewer = ReturnType<typeof createViewer>;
@@ -67,50 +66,11 @@ export function createViewer(ext: PageExt) {
   const duration = computed(() => (motion.value ? durationOf(motion.value) : 0));
   const isOn = (part: MeshPart) =>
     switched.value.get(part.name) ?? !model.value?.look.hidden.has(part.name.toLowerCase());
-  /** the parts to draw now */
-  function partsNow() {
-    const states = statesAt(time.value);
-    return (model.value?.mesh.parts ?? []).filter((part) => {
-      const shown = isShownAt(part, time.value);
-      return switched.value.has(part.name) ? shown : isShownIn(states, nameHash(part.name), shown);
-    });
-  }
 
-  /** what the champion does at a time of the animation */
-  function situationAt(seconds: number): Situation {
-    const shown = new Set(
-      model.value?.mesh.parts
-        .filter((part) => isShownAt(part, seconds))
-        .map(({ name }) => nameHash(name)),
-    );
-    return {
-      clip: clip.value?.name ?? "",
-      time: seconds,
-      duration: duration.value,
-      clock,
-      isShown: (part) => shown.has(part),
-    };
-  }
-
-  /** the skin's states that hold at a time of the animation */
-  function statesAt(seconds: number) {
-    const now = situationAt(seconds);
-    return (model.value?.states ?? []).filter(({ holds }) => holds(now));
-  }
-
-  /** a part as the visitor, the skin and the clip have it */
-  function isShownAt(part: MeshPart, seconds: number) {
-    const name = part.name.toLowerCase();
-    const frame = (seconds * FRAMES_PER_SECOND) | 0;
-    let shown = isOn(part);
-    if (!switched.value.has(part.name) && motion.value) {
-      for (const change of clip.value?.partChanges ?? []) {
-        if (frame >= change.from && frame <= change.to) {
-          shown = (shown || change.shown.includes(name)) && !change.hidden.includes(name);
-        }
-      }
-    }
-    return shown;
+  /** what the champion does at a time of the animation, and what shows of it */
+  function momentAt(seconds: number): Moment {
+    const act = { clip: clip.value, time: seconds, duration: duration.value, clock };
+    return model.value ? momentOf(model.value, act, switched.value) : EMPTY;
   }
 
   const effects = createEffects({
@@ -118,7 +78,7 @@ export function createViewer(ext: PageExt) {
     character: subject.character,
     signal: ext.signal,
     redraw,
-    now: () => momentAt(time.value),
+    now: () => stageAt(time.value),
   });
 
   // ---- loading ----
@@ -289,16 +249,8 @@ export function createViewer(ext: PageExt) {
   }
 
   function upload() {
-    if (!renderer || !model.value) {
-      return;
-    }
-    const { mesh, skeleton, textures, solid, dresses } = model.value;
-    renderer.setMesh(mesh, skeleton);
-    for (const [part, { image }] of textures) {
-      renderer.setTexture(part, { image, isSolid: solid.has(part) });
-    }
-    for (const [part, dress] of dresses) {
-      renderer.setDress(part, dress);
+    if (renderer && model.value) {
+      renderer.setModel(model.value);
     }
   }
 
@@ -316,7 +268,7 @@ export function createViewer(ext: PageExt) {
       const passed = lastTick > 0 ? Math.min(0.1, (now - lastTick) / 1000) : 0;
       moveOn(passed * speed.value);
     } else if (hasJumped) {
-      effects.player()?.replay(time.value, momentAt);
+      effects.player()?.replay(time.value, stageAt);
     }
     hasJumped = false;
     lastTick = isRunning ? now : 0;
@@ -338,37 +290,36 @@ export function createViewer(ext: PageExt) {
     const next = time.value + seconds;
     const isAgain = duration.value > 0 && next >= duration.value;
     time.value = duration.value > 0 ? next % duration.value : 0;
-    effects.player()?.move(seconds, momentAt(time.value), isAgain);
+    effects.player()?.move(seconds, stageAt(time.value), isAgain);
   }
 
   function draw() {
     if (!renderer || !camera) {
       return;
     }
+    const { parts, now } = momentAt(time.value);
     renderer.draw({
-      parts: partsNow(),
+      parts,
       isModelShown: isModelShown.value,
       isGrounded: motion.value !== undefined,
       matrices: matricesAt(time.value),
       view: camera.look(renderer.resize()),
       effects: effects.layers(),
-      now: situationAt(time.value),
+      now,
       ground: { place: ground, tint: [0.1, 0.1, 0.11, 0.1] },
     });
   }
 
-  /** the model at a time of its animation */
-  function momentAt(seconds: number): Moment {
+  /** what the effects go by at a time of the animation */
+  function stageAt(seconds: number): Stage {
     const skeleton = model.value?.skeleton;
     const worlds = skeleton ? worldsAt(skeleton, motion.value, seconds) : [];
-    return { clip: clip.value, time: seconds, worlds, states: statesAt(seconds) };
+    return { clip: clip.value, time: seconds, worlds, states: momentAt(seconds).states };
   }
 
   function matricesAt(seconds: number) {
     const skeleton = model.value?.skeleton;
-    return skeleton
-      ? skinMatrices(skeleton, worldsAt(skeleton, motion.value, seconds))
-      : STANDING_STILL;
+    return skeleton ? skinMatrices(skeleton, worldsAt(skeleton, motion.value, seconds)) : IDENTITY;
   }
 
   /** looks at the whole of the model as the animation moves it, and puts the spot under it */
@@ -376,7 +327,7 @@ export function createViewer(ext: PageExt) {
     if (model.value) {
       const poses = MOMENTS.map((moment) => matricesAt(moment * duration.value));
       const floor = motion.value ? FLOOR_HEIGHT : undefined;
-      const bounds = boundsOf(model.value, partsNow(), poses, floor);
+      const bounds = boundsOf(model.value, momentAt(time.value).parts, poses, floor);
       const { low, high } = bounds;
       const wide = Math.max(high[0] - low[0], high[2] - low[2]);
       ground = [(low[0] + high[0]) / 2, (low[2] + high[2]) / 2, wide * 0.7];
@@ -405,7 +356,7 @@ export function createViewer(ext: PageExt) {
       const { file, missing } = await makeGlb({
         name,
         model: shown,
-        parts: partsNow(),
+        parts: momentAt(time.value).parts,
         clips: wanted,
         motionOf,
         onProgress,

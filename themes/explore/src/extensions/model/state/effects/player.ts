@@ -4,11 +4,11 @@
 
 import type { Clip, ClipEffect } from "../../../../lib/character/clips.ts";
 import type { MeshPart } from "../../../../lib/character/skn.ts";
+import type { SkinState } from "../../../../lib/character/states.ts";
 import type { Matrix } from "../../../../lib/scene/matrix.ts";
 import { nameHash } from "../../../../lib/scene/name-hash.ts";
 import type { Model } from "../model.ts";
 import type { Picture } from "../renderer.ts";
-import type { SkinState } from "../states.ts";
 import type { Effect, Emitter } from "./definition.ts";
 import type { EffectEntry, Library } from "./library.ts";
 import { isNamed } from "./names.ts";

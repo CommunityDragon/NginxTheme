@@ -1,8 +1,8 @@
 // What a skin shows only while something is so (src/extensions/model/state/states.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isShownIn, readStates } from "../../src/extensions/model/state/states.ts";
 import type { Situation } from "../../src/lib/character/drivers.ts";
+import { isShownIn, readStates } from "../../src/lib/character/states.ts";
 import { nameHash } from "../../src/lib/scene/name-hash.ts";
 
 const effect = (effectKey: string) => ({ effectKey, boneName: "Hand" });

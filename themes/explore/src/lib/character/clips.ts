@@ -1,5 +1,6 @@
 // Reads a skin's animation graph (game/data/characters/<name>/animations/skin<n>.bin.json): its clips,
 // each a name for an .anm file, and what else the game does while one plays.
+import { nameHash } from "../scene/name-hash.ts";
 import { filePath } from "./material.ts";
 import type { BinJson } from "./skin.ts";
 
@@ -72,7 +73,11 @@ export interface ClipList {
   clips: Clip[];
   /** the one to play first */
   idle: Clip | undefined;
+  /** the clip the game means by a name, in any case: a name may stand for others */
+  named(name: string): Clip | undefined;
 }
+
+export const NO_CLIPS: ClipList = { clips: [], idle: undefined, named: () => undefined };
 
 /** the fields of the graph this reads; everything is optional, as the game leaves out defaults */
 interface GraphEvent {
@@ -150,7 +155,7 @@ export function readClips(bin: BinJson, character: string): ClipList {
     .find((object) => object?.mClipDataMap !== undefined);
   const graph = data?.mClipDataMap;
   if (graph === undefined) {
-    return { clips: [], idle: undefined };
+    return NO_CLIPS;
   }
 
   const byKey = new Map<string, Clip>();
@@ -171,7 +176,19 @@ export function readClips(bin: BinJson, character: string): ClipList {
   const parts = joinParts(data ?? {}, byKey);
   const clips = [...bySource.values()].filter((clip) => !parts.has(clip)).sort(byOrder);
   numberTwins(clips);
-  return { clips, idle: findIdle(graph, byKey, clips) };
+  return {
+    clips,
+    idle: findIdle(graph, byKey, clips),
+    named(name) {
+      const wanted = name.toLowerCase();
+      const key = Object.keys(graph).find(
+        (candidate) =>
+          candidate.toLowerCase() === wanted ||
+          (isHash(candidate) && Number.parseInt(candidate.slice(1), 16) === nameHash(name)),
+      );
+      return key === undefined ? undefined : resolve(graph, byKey, key);
+    },
+  };
 }
 
 /** adds the clips that move some joints only to the ones they play along with, and says which they are:

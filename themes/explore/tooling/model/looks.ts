@@ -1,5 +1,5 @@
 // Which of the game's shaders the newest skin of every champion uses, how many parts wear each, and which
-// of them the viewer has no look for (src/extensions/model/state/materials/looks.ts). Run it when the game
+// of them the viewer has no look for (src/lib/character/materials/looks.ts). Run it when the game
 // has new skins, to see what is worth adding.
 //
 //   node tooling/model/looks.ts                 asks the live site, at most five files a second
@@ -7,8 +7,8 @@
 //   node tooling/model/looks.ts --page out.html writes a page that compiles every look, to open in a browser
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { LOOKS } from "../../src/extensions/model/state/materials/looks.ts";
-import { fragmentOf } from "../../src/extensions/model/state/materials/shader.ts";
+import { LOOKS } from "../../src/lib/character/materials/looks.ts";
+import { fragmentOf } from "../../src/lib/character/materials/shader.ts";
 import { type BinJson, readSkin } from "../../src/lib/character/skin.ts";
 
 const SITE = "https://raw.communitydragon.org";

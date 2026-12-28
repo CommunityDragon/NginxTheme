@@ -1,8 +1,8 @@
 // Puts a look (looks.ts) and a material's own numbers and switches together: the code of its shader, and
 // the textures it needs.
 
-import { always, type Condition, type Situation } from "../../../../lib/character/drivers.ts";
-import { isPlain, type Material, type Swap } from "../../../../lib/character/material.ts";
+import { always, type Condition, type Situation } from "../drivers.ts";
+import { isPlain, type Material, type Swap } from "../material.ts";
 import { LOOKS, type Look, SOLID_SHADERS } from "./looks.ts";
 
 /** the game writes its switches in capitals, and nothing else in the looks is */

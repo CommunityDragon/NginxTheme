@@ -12,7 +12,6 @@ import {
   VERTEX_SIZE,
 } from "../../src/extensions/model/state/effects/geometry.ts";
 import { byLabel, effectLabel } from "../../src/extensions/model/state/effects/names.ts";
-import { objectNamed } from "../../src/extensions/model/state/effects/objects.ts";
 import { parseScb } from "../../src/extensions/model/state/effects/scb.ts";
 import {
   advance,
@@ -32,6 +31,7 @@ import {
   sumUp,
 } from "../../src/extensions/model/state/effects/values.ts";
 import { readClips } from "../../src/lib/character/clips.ts";
+import { objectNamed } from "../../src/lib/character/objects.ts";
 import { nameHash } from "../../src/lib/scene/name-hash.ts";
 import { squareScb } from "./game-files.ts";
 

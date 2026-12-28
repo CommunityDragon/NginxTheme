@@ -32,6 +32,9 @@ export function compose({ translation, rotation, scale }: Transform, out = new F
   return out;
 }
 
+/** changes nothing */
+export const IDENTITY: Matrix = Float32Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+
 /** between the game's left-handed space and the viewer's right-handed one (bytes.ts), either way */
 export const MIRROR: Matrix = Float32Array.of(-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
 

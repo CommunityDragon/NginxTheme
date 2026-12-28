@@ -1,14 +1,8 @@
 // What a skin shows only while something is so: Ahri's orb while she holds it, a glow that goes out when
 // she goes home. The game writes each of these states as a tree of conditions (drivers.ts).
-import {
-  all,
-  always,
-  conditionOf,
-  numbersOf,
-  type Situation,
-} from "../../../lib/character/drivers.ts";
-import { field, listField, numberField, textField } from "../../../lib/character/fields.ts";
-import type { BinJson } from "../../../lib/character/skin.ts";
+import { all, always, conditionOf, numbersOf, type Situation } from "./drivers.ts";
+import { field, listField, numberField, textField } from "./fields.ts";
+import type { BinJson } from "./skin.ts";
 
 /** an effect, the joint it is on, "" for the model itself, and the joint its beams go to */
 export interface StateEffect {
