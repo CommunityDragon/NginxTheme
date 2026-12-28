@@ -1,4 +1,4 @@
-// Builds the search index from files.exported.txt, the list of every file path in a patch, one per
+// Builds the search index from files.all.txt, the list of every file path in a patch, one per
 // line ("game/assets/characters/ahri/ahri.bin"). The worker streams the download into builder()
 // chunk by chunk, so the list is never held as one string, and finish() returns the Built index
 // that the worker stores in IndexedDB and open() makes queryable. The layout of what it returns is
@@ -24,7 +24,7 @@ import { Uint32List } from "./u32.ts";
 export const folderSortKey = (path: string) => path.replaceAll("/", "\x01");
 
 /**
- * A streaming index builder: call push() with each downloaded chunk of files.exported.txt (as
+ * A streaming index builder: call push() with each downloaded chunk of files.all.txt (as
  * bytes, split anywhere), then finish() once to get the Built index.
  */
 export function builder() {

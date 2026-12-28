@@ -5,7 +5,7 @@ import type { Index } from "./search-index.ts";
 import { BIGRAM_BITS, START_BITS, START_HALF, startHash, stemMix } from "./signature.ts";
 import { CHAR_CLASS, decodeBytes, grow8, grow32 } from "./text.ts";
 
-/** Feed raw bytes of files.exported.txt; chunks may split lines anywhere. */
+/** Feed raw bytes of a file list; chunks may split lines anywhere. */
 export function pushBytes(index: Index, chunk: Uint8Array): void {
   const bytes = chunk;
   let lineStart = 0;

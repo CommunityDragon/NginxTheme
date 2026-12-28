@@ -149,7 +149,7 @@ export class Index {
   }
 
   // ---------------------------------------------------------------- build (./build.ts)
-  /** feed raw bytes of files.exported.txt; may split lines anywhere */
+  /** feed raw bytes of a file list; may split lines anywhere */
   push(chunk: Uint8Array): void {
     pushBytes(this, chunk);
   }

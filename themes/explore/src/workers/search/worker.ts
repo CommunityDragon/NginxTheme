@@ -1,4 +1,4 @@
-// Search worker: download, index, persist and query files.exported.txt off the main thread.
+// Search worker: download, index, persist and query a patch's file list off the main thread.
 // Message shapes live in ./protocol.ts, the IndexedDB cache in ./cache.ts, the source URLs in
 // ./source.ts; loading is ./load.ts, queries ./queries.ts, the state they share ./worker-state.ts.
 

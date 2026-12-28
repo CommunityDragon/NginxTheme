@@ -334,7 +334,7 @@ Paths are under `src/`.
    `mountSearch` (`extensions/search/state/mount.tsx`) to render the palette in `#searchRoot`, the
    extension's `overlay` box, made on the first open.
 3. **Load the index, in the worker.** `workers/search/cache.ts` reads the saved index from
-   IndexedDB. Otherwise `source.ts` and `load.ts` download `/<patch>/cdragon/files.exported.txt`
+   IndexedDB. Otherwise `source.ts` and `load.ts` download the patch's file list
    and index it while it streams. The engine itself is `lib/search/`.
 4. **Input.** Each change of the field text reaches `use-results.ts`
    (`extensions/search/state/`, the hook behind `use-palette.ts`). It sends

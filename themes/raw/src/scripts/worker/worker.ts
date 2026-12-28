@@ -4,7 +4,7 @@
 // out.
 //
 // Where a patch's index comes from, fastest first: memory, then IndexedDB (instant), then a
-// download of /<patch>/cdragon/files.exported.txt, built while it streams in (about 1-5 s). A
+// download of /<patch>/cdragon/files.all.txt, built while it streams in (about 1-5 s). A
 // stored index is served at once; at most once an hour a HEAD request then compares the ETag, and
 // the index is downloaded and rebuilt in the background if the patch has changed.
 
@@ -19,7 +19,8 @@ import { readMeta, readStored, withStore } from "./store.ts";
 const HOUR_MS = 60 * 60 * 1000;
 const STORED_PATCH_LIMIT = 3; // how many patches' indexes are kept in IndexedDB
 const MEMORY_PATCH_LIMIT = 2; // how many are kept in memory
-const indexUrl = (patch: string) => `/${patch}/cdragon/files.exported.txt`;
+// every file of the patch: raw answers with the exporter's own list for patches without other files
+const indexUrl = (patch: string) => `/${patch}/cdragon/files.all.txt`;
 
 const postToPage = (message: FromWorker) => postMessage(message);
 /** patch -> its open index, in the order they were loaded (oldest first) */

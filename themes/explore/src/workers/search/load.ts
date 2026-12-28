@@ -10,7 +10,7 @@
 import { Index } from "../../lib/search/search-index.ts";
 import { idbGet, idbPut, touch } from "./cache.ts";
 import { runQuery } from "./queries.ts";
-import { fetchListVersion, type ListVersion, listUrl } from "./source.ts";
+import { fetchListVersion, type ListVersion, listUrls } from "./source.ts";
 import { now, setStatus, worker } from "./worker-state.ts";
 
 /** name pieces one warm-up step decodes */
@@ -183,9 +183,10 @@ async function requestList(
 ): Promise<{ body: ReadableStream<Uint8Array>; headerVersion: string } | null> {
   let response: Response;
   try {
-    response = await fetch(listUrl(worker.base, stream.load.patch), {
-      cache: hasCache ? "no-cache" : "default",
-    });
+    response = await fetchFirst(
+      listUrls(worker.base, stream.load.patch),
+      hasCache ? "no-cache" : "default",
+    );
   } catch {
     failDownload(stream, networkError());
     return null;
@@ -198,6 +199,14 @@ async function requestList(
     return null;
   }
   return { body: response.body, headerVersion: headerVersion(response.headers) };
+}
+
+/** the first of the addresses that exists, or the last one's 404 */
+async function fetchFirst([url, ...others]: string[], cache: RequestCache): Promise<Response> {
+  const response = await fetch(url, { cache });
+  return response.status === HTTP_NOT_FOUND && others.length > 0
+    ? fetchFirst(others, cache)
+    : response;
 }
 
 /** the version the response's headers give, for a list without one of its own */

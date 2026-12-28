@@ -2,7 +2,7 @@
 // (worker.ts), which also stores it in IndexedDB. This file holds its types. Type-only: nothing
 // here is emitted.
 //
-// Every path in files.exported.txt becomes an "item": every folder (each ancestor of a file
+// Every path in files.all.txt becomes an "item": every folder (each ancestor of a file
 // included) and every file, each with a parent folder and a name. A file's full path is its
 // folder's path plus its name, so each folder path and each distinct name is stored only once.
 //
@@ -19,7 +19,7 @@
 //   text.ts        the Latin-1 decoder
 //   u32.ts         Uint32List, a growable Uint32Array
 //   intern.ts      Interner, which stores each name once
-//   build.ts       folderSortKey, the folder order; builder(): files.exported.txt -> Built
+//   build.ts       folderSortKey, the folder order; builder(): files.all.txt -> Built
 //   open.ts        open(): Built -> Index
 //   lookup.ts      the folder and offset lookups the search uses
 //   path-query.ts  pathQuery(): the full-path search the worker answers with
@@ -114,7 +114,7 @@ export type IndexMeta = Record<
   {
     /** v: the FORMAT the stored index was built with */
     v: number;
-    /** etag: the ETag (or else Last-Modified) of the files.exported.txt it was built from */
+    /** etag: the ETag (or else Last-Modified) of the files.all.txt it was built from */
     etag: string;
     /** checked: when that ETag was last compared with the server's, in epoch ms */
     checked: number;
