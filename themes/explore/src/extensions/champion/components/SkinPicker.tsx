@@ -3,7 +3,8 @@
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { t } from "../../../api";
-import { gameDataRoot, lolGameDataUrl } from "../../../lib/game-data";
+import { Icon } from "../../../components/Icon";
+import { gameDataRoot, lolGameDataUrl, patchOrLatest } from "../../../lib/game-data";
 import type { Champion, Skin } from "../state/types";
 
 /** SkinPicker's props */
@@ -35,6 +36,7 @@ export const SkinPicker: FunctionComponent<SkinPickerProps> = ({ patch, champion
     <>
       <SkinHeader
         patch={patch}
+        champion={champion}
         skin={selectedSkin}
         number={selectedIndex + 1}
         total={champion.skins.length}
@@ -83,6 +85,7 @@ function centerPicked(stripElement: HTMLDivElement | null) {
 /** SkinHeader's props */
 interface SkinHeaderProps {
   patch: string;
+  champion: Champion;
   /** the picked skin (none for a champion without skins) */
   skin: Skin | undefined;
   /** its place in the strip, from 1 */
@@ -92,8 +95,12 @@ interface SkinHeaderProps {
   lang?: string;
 }
 
-/** the picked skin's name, rarity gem and "n of total" */
-function SkinHeader({ patch, skin, number, total, lang }: SkinHeaderProps) {
+/** the page with the skin in 3D (extensions/model) */
+const modelUrl = (patch: string, { alias }: Champion, skin: Skin) =>
+  `/${patchOrLatest(patch)}/game/data/characters/${alias.toLowerCase()}/?view=model#skin=${skin.id % 1000}`;
+
+/** the picked skin's name, rarity gem, "n of total" and its 3D model */
+function SkinHeader({ patch, champion, skin, number, total, lang }: SkinHeaderProps) {
   const rarity = skin?.rarity?.replace(/^k/, "").toLowerCase();
   const gem =
     rarity && rarity !== "norarity"
@@ -114,6 +121,16 @@ function SkinHeader({ patch, skin, number, total, lang }: SkinHeaderProps) {
         />
       )}
       <span class="skin-picker__count num">{t("champion.skins", { n: number, total })}</span>
+      {skin && (
+        <a
+          class="chip skin-picker__model"
+          title={t("details.model")}
+          href={modelUrl(patch, champion, skin)}
+        >
+          <Icon name="cube" class="sm" />
+          {t("champion.model")}
+        </a>
+      )}
     </div>
   );
 }

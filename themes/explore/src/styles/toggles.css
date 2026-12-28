@@ -3,6 +3,7 @@
    stays as a label */
 .is-extension-off-search [data-search],
 .is-extension-off-grid .segmented-control:has(> [data-view]),
+.is-extension-off-model .skin-picker__model,
 .is-extension-off-patch #patchpop,
 .is-extension-off-patch .crumbs .patch > svg {
   display: none;

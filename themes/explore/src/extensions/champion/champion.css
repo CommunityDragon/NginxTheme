@@ -177,6 +177,13 @@
   font-size: 12px;
   flex: none;
 }
+.skin-picker__model {
+  flex: none;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 9px;
+  font-size: 12px;
+}
 /* the strip clips: its padding and scroll-padding leave room for the 4px ring of the picked skin, which a snap
    to the strip's edge used to cut off */
 .skin-picker__strip {
