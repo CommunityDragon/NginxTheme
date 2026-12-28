@@ -1,10 +1,11 @@
-// Puts the .glb of a map together: fetches the original of every picture its pieces wear, where the viewer
-// has small ones, and reads the pixels of those with light and the bushes' colours.
+// Puts the .glb of a map together: fetches the original of every picture its pieces and figures
+// wear, where the viewer has small ones, and reads the pixels of those with light and the bushes' colours.
 import { inTurns } from "../../../lib/scene/downloads.ts";
 import { imageTexture } from "../../../lib/scene/graphics.ts";
 import type { Pixels } from "./colors.ts";
 import { grassIn, type LoadedMap } from "./files.ts";
 import { canBeSaved, writeMapGlb } from "./glb.ts";
+import type { Group } from "./group.ts";
 import type { Piece } from "./renderer.ts";
 
 /** how many pictures are fetched at the same time */
@@ -18,6 +19,9 @@ export interface SaveRequest {
   map: LoadedMap;
   /** what shows now */
   pieces: Piece[];
+  /** who stands there now, each group with only those places, and the map's clock */
+  figures: Group[];
+  seconds: number;
   /** the layer that shows, which says how the bushes are coloured */
   layer: number;
   /** the pictures the viewer has, by path; the light is one of them */
@@ -36,7 +40,13 @@ export async function makeMapGlb({ root, map, images, signal, ...request }: Save
   if (pieces.length === 0) {
     throw new Error("nothing on this map fits in a .glb");
   }
-  const wanted = [...new Set(pieces.map(({ material }) => material.picture))];
+  const worn = request.figures.flatMap(({ figure }) => [...figure.textures.values()]);
+  const wanted = [
+    ...new Set([
+      ...pieces.map(({ material }) => material.picture),
+      ...worn.map(({ path }) => path),
+    ]),
+  ];
   const originals = new Map<string, Uint8Array<ArrayBuffer>>();
   let done = 0;
   request.onProgress(done, wanted.length);
@@ -65,6 +75,8 @@ export async function makeMapGlb({ root, map, images, signal, ...request }: Save
     name: request.name,
     geometry: map.geometry,
     pieces,
+    figures: request.figures,
+    seconds: request.seconds,
     light: map.light,
     bounds: map.bounds,
     grass: grassIn(map, request.layer),

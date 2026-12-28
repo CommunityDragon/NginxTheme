@@ -592,6 +592,7 @@ characters too:
 | `motion`, `rig`                         | the pose at a moment                                                                |
 | `moment`                                | what the figure does right now: the parts that show, the state its materials read   |
 | `body`                                  | draws figures with WebGL 2, each in its place in the world                          |
+| `glb-part`                              | writes one part of a mesh, and what it looks like, into a `.glb`                    |
 | `material`, `materials/`                | how the parts that are more than a texture look, see below                          |
 | `drivers`, `states`                     | what a skin shows only while something is so: effects, parts and colours, see below |
 | `fields`, `objects`, `definitions`      | find things in a `.bin.json`, where Riot writes a field's name in any case          |
@@ -671,11 +672,12 @@ map, and the hash what was picked since: another map, its version, where the cam
 | `files`, `pictures`              | `loadMap`: all of the above for one map; then the pictures its meshes wear                   |
 | `ground`, `flight`               | where the game is played, and the camera over it: drag, wheel, two fingers, keys             |
 | `placements`                     | who stands on the map and where: turrets, monsters, animals, props                           |
-| `figures`                        | `loadFigures`: loads them, each skin once                                                    |
+| `figures`, `group`               | `loadFigures`: loads them, each skin once; what such a group does at a moment                |
 | `crowd`, `sight`                 | draw them, and only the ones in view                                                         |
 | `clock`                          | when the next picture is due: all of them while the camera moves, 30 a second for figures    |
 | `renderer`                       | draws it all with WebGL 2                                                                    |
 | `glb`, `colors`, `save`          | write what shows as a `.glb`, with the light in the vertices                                 |
+| `glb-looks`, `glb-figures`       | its materials and pictures; the figures in it, in the pose they have                         |
 | `names`                          | the maps of the patch and what they are called                                               |
 | `viewer`                         | the state the components read                                                                |
 
@@ -705,8 +707,10 @@ map, and the hash what was picked since: another map, its version, where the cam
 - **`Download .glb`** saves what shows, with every picture in its full size: 10 MB for a TFT arena,
   42 for the Howling Abyss, 246 for the Rift. glTF has no second picture for light, so the light and the
   bushes' colour go into the vertices, which is coarser than the shader. Glows, shadows laid over the ground
-  and tinted skies are left out.
-- **Not drawn:** effects, water that flows, meshes that bend what is behind them. The `.glb` has no figures yet.
+  and tinted skies are left out. The figures are under one node, `Characters`: a mesh for each skin, in the
+  pose it has at that moment and without its skeleton, and an object for each place it stands at. A box that
+  is only there to be clicked on is left out.
+- **Not drawn:** effects, water that flows, meshes that bend what is behind them.
 - `.mapgeo` files are online for the newest live patch and PBE only. Versions 13 to 18 of the format are read.
 - **Tests.** `tooling/map/*.test.ts`, on a map of a few square tiles that they make themselves.
 

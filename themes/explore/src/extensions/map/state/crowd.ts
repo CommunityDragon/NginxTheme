@@ -1,12 +1,12 @@
 // Draws the figures on a map: every group's pose once a picture, and the group with it wherever it stands.
 import { createBodyPainter } from "../../../lib/character/body.ts";
-import { type Moment, momentOf } from "../../../lib/character/moment.ts";
-import { durationOf, skinMatrices, worldsAt } from "../../../lib/character/motion.ts";
+import type { Moment } from "../../../lib/character/moment.ts";
+import { durationOf } from "../../../lib/character/motion.ts";
 import { createPose, setPose } from "../../../lib/character/rig.ts";
 import type { MeshBuffers } from "../../../lib/scene/graphics.ts";
-import { IDENTITY, type Matrix, MIRROR, multiply } from "../../../lib/scene/matrix.ts";
+import type { Matrix } from "../../../lib/scene/matrix.ts";
 import type { View } from "../../../lib/scene/view.ts";
-import type { Group } from "./figures.ts";
+import { type Group, stanceOf, worldOf } from "./group.ts";
 import type { Placement } from "./placements.ts";
 import type { Box, IsSeen } from "./sight.ts";
 
@@ -22,7 +22,6 @@ export interface Attendance {
 /** a place a group stands at */
 interface Spot {
   placement: Placement;
-  /** from the space of the figure's mesh, which is the viewer's, to its place there */
   world: Matrix;
   /** the space it takes in the game's files */
   box: Box;
@@ -45,15 +44,12 @@ export function createCrowd(gl: WebGL2RenderingContext) {
 
   /** poses a group for a picture */
   function pose(actor: Actor, seconds: number) {
-    const { figure, clip, motion } = actor.group;
-    const duration = motion ? durationOf(motion) : 0;
-    const time = duration > 0 ? seconds % duration : 0;
-    actor.moment = momentOf(figure, { clip, time, duration, clock: seconds });
+    const { moment, joints } = stanceOf(actor.group, seconds);
+    actor.moment = moment;
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, actor.pose);
-    const { skeleton } = figure;
-    setPose(gl, skeleton ? skinMatrices(skeleton, worldsAt(skeleton, motion, time)) : IDENTITY);
-    return actor.moment;
+    setPose(gl, joints);
+    return moment;
   }
 
   return {
@@ -95,14 +91,13 @@ export function createCrowd(gl: WebGL2RenderingContext) {
 }
 
 function spotOf({ figure, reach }: Group, placement: Placement): Spot {
-  const { scale } = figure.look;
-  const sized = Float32Array.from(placement.world, (value, i) => (i < 12 ? value * scale : value));
-  const [x, y, z] = sized.subarray(12);
-  const widest = Math.max(...[0, 4, 8].map((at) => Math.hypot(...sized.subarray(at, at + 3))));
+  const world = worldOf(figure, placement);
+  const [x, y, z] = placement.world.subarray(12);
+  const widest = Math.max(...[0, 4, 8].map((at) => Math.hypot(...world.subarray(at, at + 3))));
   const far = reach * widest;
   return {
     placement,
-    world: multiply(MIRROR, multiply(sized, MIRROR)),
+    world,
     box: { low: [x - far, y - far, z - far], high: [x + far, y + far, z + far] },
     reach: far,
   };

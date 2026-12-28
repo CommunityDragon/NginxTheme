@@ -1,25 +1,22 @@
 // Writes a model as one .glb file: the mesh's parts, the skeleton, the textures and the animations. A clip
 // that shows and hides parts can't say so in glTF: the file holds the parts it is given.
 
+import { materialOf, writePart } from "../../../lib/character/glb-part.ts";
 import type { Motion } from "../../../lib/character/motion.ts";
-import { jointsOf, type Rig } from "../../../lib/character/rig.ts";
+import { jointsOf } from "../../../lib/character/rig.ts";
 import type { Skeleton } from "../../../lib/character/skl.ts";
 import type { Mesh, MeshPart } from "../../../lib/character/skn.ts";
 import {
   addValues,
   addView,
   type Draft,
-  INDEX_DATA,
   type Json,
   METRES,
   newDraft,
   packGlb,
-  VERTEX_DATA,
 } from "../../../lib/scene/glb-file.ts";
 
 const INT16_MAX = 32767;
-/** see-through texture spots below this are cut out, as in the viewer */
-const ALPHA_CUTOFF = 0.3;
 /** two values nearer than this are the same: a joint that keeps still needs no keys */
 const STILL = 1e-5;
 
@@ -95,48 +92,9 @@ function writeMaterials(draft: Draft, { parts, textureOf, solid }: GlbSource) {
       images.push({ mimeType: "image/png", bufferView: addView(draft, png) });
       imageOf.set(png, images.length - 1);
     }
-    return {
-      name: part.name,
-      pbrMetallicRoughness: {
-        ...(png && { baseColorTexture: { index: imageOf.get(png) } }),
-        metallicFactor: 0,
-        roughnessFactor: 1,
-      },
-      ...(solid.has(part)
-        ? { alphaMode: "OPAQUE" }
-        : { alphaMode: "MASK", alphaCutoff: ALPHA_CUTOFF }),
-      doubleSided: true,
-    };
+    return materialOf(part, { texture: png && imageOf.get(png), isSolid: solid.has(part) });
   });
   return { images, materials };
-}
-
-/** a part with only its own vertices */
-function writePart(draft: Draft, mesh: Mesh, part: MeshPart, rig: Rig | undefined): Json {
-  const used = mesh.indices.subarray(part.firstIndex, part.firstIndex + part.indexCount);
-  const first = used.reduce((lowest, index) => Math.min(lowest, index), Number.POSITIVE_INFINITY);
-  const end = used.reduce((highest, index) => Math.max(highest, index + 1), 0);
-  const vertices = (values: Float32Array, size: number) => values.slice(first * size, end * size);
-
-  const positions = vertices(mesh.positions, 3).map((value) => value * METRES);
-  const attributes: Json = {
-    POSITION: addValues(draft, positions, { type: "VEC3", target: VERTEX_DATA, bounds: true }),
-    NORMAL: addValues(draft, vertices(mesh.normals, 3), { type: "VEC3", target: VERTEX_DATA }),
-    TEXCOORD_0: addValues(draft, vertices(mesh.uvs, 2), { type: "VEC2", target: VERTEX_DATA }),
-  };
-  if (rig) {
-    const joints = rig.joints.slice(first * 4, end * 4);
-    const weights = vertices(rig.weights, 4);
-    attributes.JOINTS_0 = addValues(draft, joints, { type: "VEC4", target: VERTEX_DATA });
-    attributes.WEIGHTS_0 = addValues(draft, weights, { type: "VEC4", target: VERTEX_DATA });
-  }
-  const places = used.map((index) => index - first);
-  // most parts are small enough for the shorter numbers
-  const indices = end - first > 65535 ? places : Uint16Array.from(places);
-  return {
-    attributes,
-    indices: addValues(draft, indices, { type: "SCALAR", target: INDEX_DATA }),
-  };
 }
 
 // ---- the skeleton ----

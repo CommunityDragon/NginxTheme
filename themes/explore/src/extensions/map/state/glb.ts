@@ -1,9 +1,9 @@
 // Writes what shows of a map as one .glb file, for Blender and other 3D programs. The light painted for the
 // map and the colour of its bushes go into its vertices: glTF has no other place for them. Glows and
 // shadows that only change what is behind them are left out, as are skies with a colour laid over them.
+// What stands on the map is in glb-figures.ts.
 import {
   addValues,
-  addView,
   type Draft,
   INDEX_DATA,
   type Json,
@@ -13,6 +13,9 @@ import {
   VERTEX_DATA,
 } from "../../../lib/scene/glb-file.ts";
 import { colorReader, type Pixels } from "./colors.ts";
+import { writeFigures } from "./glb-figures.ts";
+import { createLooks, type Looks, wordOf } from "./glb-looks.ts";
+import type { Group } from "./group.ts";
 import type { MapGeometry, MapMesh } from "./mapgeo.ts";
 import { type MapMaterial, NO_OVERLAY } from "./materials.ts";
 import { Flag, type Piece } from "./renderer.ts";
@@ -25,6 +28,10 @@ export interface MapGlbSource {
   geometry: MapGeometry;
   /** what shows now */
   pieces: Piece[];
+  /** who stands there now, each group with only those places */
+  figures: Group[];
+  /** the map's clock, which says what pose they have */
+  seconds: number;
   light: Light;
   bounds: Bounds;
   /** the path of the picture with the bushes' colours */
@@ -40,9 +47,6 @@ const DECAL_HEIGHT = 1;
 /** glTF's colours grow with the light, those of the game with what the eye sees */
 const GAMMA = 2.2;
 const UINT16_MAX = 65535;
-/** glTF's numbers for how a picture goes on past its edges */
-const REPEAT = 10497;
-const CLAMP = 33071;
 
 /** whether glTF can say how a piece is drawn */
 export const canBeSaved = ({ material: { blend, overlay, picture } }: Piece) =>
@@ -51,103 +55,67 @@ export const canBeSaved = ({ material: { blend, overlay, picture } }: Piece) =>
 /** the file; at least one of the pieces has to fit in it */
 export function writeMapGlb(source: MapGlbSource): Blob {
   const draft = newDraft();
-  const looks = createLooks(draft, source);
+  const looks = createLooks(draft, source.pngOf);
   const byMesh = new Map<MapMesh, Piece[]>();
   for (const piece of source.pieces.filter(canBeSaved)) {
     byMesh.set(piece.mesh, [...(byMesh.get(piece.mesh) ?? []), piece]);
   }
-  const meshes = [...byMesh].map(([mesh, pieces]) => ({
+  const ground = [...byMesh].map(([mesh, pieces]) => ({
     name: wordOf(pieces[0].name),
     primitives: writeMesh(draft, source, mesh, pieces).map((primitive, i) => ({
       ...primitive,
-      material: looks.materialOf(pieces[i]),
+      material: lookOf(looks, pieces[i]),
     })),
   }));
+  const figures = writeFigures(draft, looks, source);
+
+  // the map's own node comes first, then its meshes, then a node that holds all figures
+  const holder = ground.length + 1;
+  const standing = figures.flatMap(({ nodes }, i) =>
+    nodes.map((node) => ({ ...node, mesh: ground.length + i })),
+  );
+  const nodes: Json[] = [
+    {
+      name: source.name,
+      children: [...ground.map((_, i) => i + 1), ...(standing.length > 0 ? [holder] : [])],
+    },
+    ...ground.map(({ name }, mesh) => ({ name, mesh })),
+  ];
+  if (standing.length > 0) {
+    nodes.push({ name: "Characters", children: standing.map((_, i) => holder + 1 + i) });
+    nodes.push(...standing);
+  }
 
   const file: Json = {
     scene: 0,
     scenes: [{ nodes: [0] }],
-    nodes: [
-      { name: source.name, children: meshes.map((_, i) => i + 1) },
-      ...meshes.map(({ name }, mesh) => ({ name, mesh })),
-    ],
-    meshes,
+    nodes,
+    meshes: [...ground, ...figures.map(({ mesh }) => mesh)],
     materials: looks.materials,
+    ...looks.pictures(),
   };
-  if (looks.images.length > 0) {
-    Object.assign(file, {
-      images: looks.images,
-      textures: looks.textures,
-      samplers: SAMPLERS.map(([across, up]) => ({
-        magFilter: 9729,
-        minFilter: 9987,
-        wrapS: across ? REPEAT : CLAMP,
-        wrapT: up ? REPEAT : CLAMP,
-      })),
-    });
-  }
   return packGlb(file, draft);
 }
 
-/** "Maps/KitPieces/TFT/Materials/Base/Bench_A_MAT" as "Bench_A_MAT" */
-const wordOf = (path: string) => path.slice(path.lastIndexOf("/") + 1);
-
 // ---- the materials ----
 
-/** the four ways a picture can go on past its edges */
-const SAMPLERS: Piece["repeats"][] = [
-  [false, false],
-  [true, false],
-  [false, true],
-  [true, true],
-];
-
-/** the materials, pictures and textures of the file, each written when a piece first needs it */
-function createLooks(draft: Draft, { pngOf }: MapGlbSource) {
-  const materials: Json[] = [];
-  const images: Json[] = [];
-  const textures: Json[] = [];
-  const places = new Map<string, number>();
-  /** the place of something in its list, where `add` puts it the first time */
-  const once = (key: string, list: Json[], add: () => Json) => {
-    const place = places.get(key) ?? list.push(add()) - 1;
-    places.set(key, place);
-    return place;
-  };
-
-  const textureOf = ({ material: { picture }, repeats }: Piece) => {
-    const png = pngOf(picture);
-    if (!png) {
-      return undefined;
-    }
-    const image = once(picture, images, () => ({
-      name: wordOf(picture).replace(/\.\w+$/, ""),
-      mimeType: "image/png",
-      bufferView: addView(draft, png),
-    }));
-    const sampler = SAMPLERS.findIndex(([x, y]) => x === repeats[0] && y === repeats[1]);
-    return once(`${picture} ${sampler}`, textures, () => ({ source: image, sampler }));
-  };
-
-  const materialOf = (piece: Piece) => {
-    const { name, material, mesh, repeats } = piece;
-    const isTwoSided = mesh.isTwoSided || material.isTwoSided;
-    return once(`${name} ${repeats} ${isTwoSided}`, materials, () => {
-      const index = textureOf(piece);
-      return {
-        name: wordOf(name),
-        pbrMetallicRoughness: {
-          ...(index !== undefined && { baseColorTexture: { index } }),
-          baseColorFactor: factorOf(material),
-          metallicFactor: 0,
-          roughnessFactor: 1,
-        },
-        ...alphaOf(material),
-        doubleSided: isTwoSided,
-      };
-    });
-  };
-  return { materials, images, textures, materialOf };
+/** the number of a piece's material */
+function lookOf(looks: Looks, { name, material, mesh, repeats }: Piece) {
+  const isTwoSided = mesh.isTwoSided || material.isTwoSided;
+  return looks.once(`${name} ${repeats} ${isTwoSided}`, looks.materials, () => {
+    const index = looks.textureOf(material.picture, repeats);
+    return {
+      name: wordOf(name),
+      pbrMetallicRoughness: {
+        ...(index !== undefined && { baseColorTexture: { index } }),
+        baseColorFactor: factorOf(material),
+        metallicFactor: 0,
+        roughnessFactor: 1,
+      },
+      ...alphaOf(material),
+      doubleSided: isTwoSided,
+    };
+  });
 }
 
 function alphaOf({ blend, cut }: MapMaterial): Json {

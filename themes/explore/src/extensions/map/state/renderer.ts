@@ -14,7 +14,7 @@ import { MIRROR, multiply } from "../../../lib/scene/matrix.ts";
 import { nameHash } from "../../../lib/scene/name-hash.ts";
 import type { View } from "../../../lib/scene/view.ts";
 import { type Attendance, createCrowd } from "./crowd.ts";
-import type { Group } from "./figures.ts";
+import type { Group } from "./group.ts";
 import type { MapGeometry, MapMesh, Use, VertexInput } from "./mapgeo.ts";
 import { type MapMaterial, picturePath } from "./materials.ts";
 import type { Bounds, Light } from "./settings.ts";

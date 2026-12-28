@@ -30,6 +30,12 @@ export function jointsOf({ influences, weights }: Mesh, skeleton: Skeleton): Rig
   return { joints, weights: merged };
 }
 
+/** without a skeleton every vertex follows the one matrix there is */
+export const rigOf = (mesh: Mesh, skeleton: Skeleton | undefined): Rig =>
+  skeleton
+    ? jointsOf(mesh, skeleton)
+    : { joints: new Uint16Array(mesh.influences.length), weights: mesh.weights };
+
 /** the shader code that moves a vertex along with its joints. Their matrices are in a texture, as some
  *  skeletons have more joints than a shader may have plain inputs */
 export const SKINNING = `
@@ -56,10 +62,7 @@ export function uploadMesh(
   floats(INPUTS.position, mesh.positions, 3);
   floats(INPUTS.normal, mesh.normals, 3);
   floats(INPUTS.uv, mesh.uvs, 2);
-  // without a skeleton every vertex follows the one matrix there is
-  const rig = skeleton
-    ? jointsOf(mesh, skeleton)
-    : { joints: new Uint16Array(mesh.influences.length), weights: mesh.weights };
+  const rig = rigOf(mesh, skeleton);
   floats(INPUTS.weights, rig.weights, 4);
   upload(gl.ARRAY_BUFFER, rig.joints);
   gl.enableVertexAttribArray(INPUTS.joints);

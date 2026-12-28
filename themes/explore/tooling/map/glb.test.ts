@@ -3,10 +3,20 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Pixels } from "../../src/extensions/map/state/colors.ts";
 import { type MapGlbSource, writeMapGlb } from "../../src/extensions/map/state/glb.ts";
+import type { Group } from "../../src/extensions/map/state/group.ts";
 import { parseMapGeometry } from "../../src/extensions/map/state/mapgeo.ts";
 import { readMaterials } from "../../src/extensions/map/state/materials.ts";
 import { piecesOf } from "../../src/extensions/map/state/renderer.ts";
+import { parseAnm } from "../../src/lib/character/anm.ts";
+import { type Clip, NO_CLIPS } from "../../src/lib/character/clips.ts";
+import { readMaterial } from "../../src/lib/character/material.ts";
+import { lookOf } from "../../src/lib/character/materials/shader.ts";
+import { fitMotion } from "../../src/lib/character/motion.ts";
+import type { SkinModel } from "../../src/lib/character/skin.ts";
+import { parseSkl } from "../../src/lib/character/skl.ts";
+import { parseSkn } from "../../src/lib/character/skn.ts";
 import { assertValid, bytesOf, jsonOf, PIXEL } from "../glb-checks.ts";
+import { anmWithLists, currentSkl, meshFile } from "../model/game-files.ts";
 import { mapFile, type Tile } from "./map-file.ts";
 
 /** a material of the game's data that wears one picture */
@@ -34,6 +44,8 @@ function sourceOf(tiles: Tile[], more: Partial<MapGlbSource> = {}): MapGlbSource
     name: "Test map",
     geometry,
     pieces: piecesOf(geometry, readMaterials(BIN)),
+    figures: [],
+    seconds: 0,
     light: { scale: 1, sun: [0, 0, 0], direction: [0, 1, 0] },
     bounds: { low: [0, 0], high: [100, 100] },
     grass: undefined,
@@ -100,4 +112,122 @@ test("a glow is left out, and a ground without its picture is still there", asyn
   assert.equal(meshes.length, 1);
   assert.equal(materials.length, 1);
   assert.equal(images, undefined);
+});
+
+/** a stick that waves, twice its size, at two places. Its orb is a part the game hides */
+function waving(): Group {
+  const mesh = parseSkn(meshFile(4));
+  const skeleton = parseSkl(currentSkl());
+  const clip: Clip = {
+    name: "Idle1",
+    label: "",
+    file: "",
+    from: 0,
+    to: Number.POSITIVE_INFINITY,
+    frameTime: 0,
+    partChanges: [],
+    snaps: [],
+    along: [],
+    effects: [],
+    idleSwitches: [],
+  };
+  const look: SkinModel = {
+    name: "",
+    mesh: "",
+    skeleton: "",
+    texture: "",
+    material: undefined,
+    textures: new Map(),
+    materials: new Map(),
+    hidden: new Set(["recall_orb"]),
+    scale: 2,
+    order: [],
+  };
+  const standAt = (x: number) => ({
+    character: "stick",
+    skin: 0,
+    idle: "Idle1",
+    world: Float32Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 50, 300, 0.9999995),
+    layers: 255,
+    rule: 0,
+  });
+  return {
+    figure: {
+      bin: {},
+      look,
+      looks: [look],
+      mesh,
+      skeleton,
+      textures: new Map(mesh.parts.map((part) => [part, { image: undefined, path: "stick.png" }])),
+      solid: new Set(),
+      dresses: new Map(),
+      states: [],
+      clips: NO_CLIPS,
+    },
+    clip,
+    motion: fitMotion(parseAnm(anmWithLists(5)), clip, skeleton),
+    reach: 100,
+    places: [standAt(100), standAt(200)],
+  };
+}
+
+test("a figure is one mesh in its pose, and an object for each place it stands at", async () => {
+  const tiles = [{ material: "Maps/Ground" }];
+  const bytes = await bytesOf(writeMapGlb(sourceOf(tiles, { figures: [waving()] })));
+  await assertValid(bytes);
+  const { nodes, meshes, materials } = jsonOf(bytes);
+  assert.deepEqual(
+    nodes.map(({ name, children }: { name: string; children?: number[] }) => [name, children]),
+    [
+      ["Test map", [1, 2]],
+      ["Ground", undefined],
+      ["Characters", [3, 4]],
+      ["stick", undefined],
+      ["stick", undefined],
+    ],
+  );
+  assert.equal(meshes.length, 2);
+  assert.deepEqual(
+    materials.map(({ name }: { name: string }) => name),
+    ["Ground", "Body"],
+  );
+  assert.deepEqual([nodes[3].mesh, nodes[4].mesh], [1, 1]);
+  const { translation, rotation, scale } = nodes[4];
+  assert.deepEqual(
+    [translation, rotation, scale],
+    [
+      [-2, 0.5, 3],
+      [0, 0, 0, 1],
+      [2, 2, 2],
+    ],
+  );
+});
+
+test("a box nobody can see is not in the file", async () => {
+  const group = waving();
+  const texture = { image: undefined, path: "black.png" };
+  const material = readMaterial({
+    __type: "StaticMaterialDef",
+    paramValues: [{ name: "Alpha" }],
+    techniques: [{ passes: [{ shader: "Shaders/SkinnedMesh/Diffuse_Alpha" }] }],
+  });
+  assert.ok(material);
+  const look = lookOf(material);
+  assert.ok(look);
+  const [body] = group.figure.mesh.parts;
+  group.figure.textures.set(body, texture);
+  group.figure.dresses.set(body, { material, look, images: new Map(), turn: 0 });
+  const tiles = [{ material: "Maps/Ground" }];
+  const bytes = await bytesOf(writeMapGlb(sourceOf(tiles, { figures: [group] })));
+  await assertValid(bytes);
+  assert.equal(jsonOf(bytes).nodes.length, 2);
+});
+
+test("a figure moves on with the map's clock", async () => {
+  const placesAt = async (seconds: number) => {
+    const source = sourceOf([{ material: "Maps/Ground" }], { figures: [waving()], seconds });
+    const bytes = await bytesOf(writeMapGlb(source));
+    return valuesOf(bytes, jsonOf(bytes).meshes[1].primitives[0].attributes.POSITION);
+  };
+  assert.notDeepEqual(await placesAt(0), await placesAt(0.05));
 });

@@ -93,6 +93,13 @@ export function isWhole(material: Material) {
     : SOLID_SHADERS.has(material.shader);
 }
 
+/** how much of a part shows at most: 0 for a box that is only there to be clicked on */
+export function opacityOf(material: Material) {
+  const usual = lookOf(material)?.values.Alpha;
+  const [opacity] = (usual && material.values.get("Alpha")) ?? usual ?? [1];
+  return Math.min(1, opacity);
+}
+
 /** a texture of a look, and what it can be: the first one whose condition holds */
 export interface Picture {
   name: string;

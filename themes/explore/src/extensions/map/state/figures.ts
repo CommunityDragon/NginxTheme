@@ -1,15 +1,10 @@
 // Loads the figures that stand on a map (placements.ts): each skin once, however often it stands there,
 // with the animation it plays.
-import type { Clip } from "../../../lib/character/clips.ts";
-import {
-  type Figure,
-  keepTextures,
-  loadFigure,
-  loadMotion,
-} from "../../../lib/character/figure.ts";
+import { keepTextures, loadFigure, loadMotion } from "../../../lib/character/figure.ts";
 import { type Motion, worldsAt } from "../../../lib/character/motion.ts";
 import type { SkinModel } from "../../../lib/character/skin.ts";
 import { type Downloads, inTurns } from "../../../lib/scene/downloads.ts";
+import type { Group } from "./group.ts";
 import { loadPicture } from "./pictures.ts";
 import type { Placement } from "./placements.ts";
 
@@ -17,16 +12,6 @@ import type { Placement } from "./placements.ts";
 const AT_ONCE = 4;
 /** the moments of an animation, from 0 to 1, that tell how far it reaches */
 const MOMENTS = [0, 0.25, 0.5, 0.75];
-
-/** a skin that does one thing, wherever on the map it stands */
-export interface Group {
-  figure: Figure;
-  clip: Clip | undefined;
-  motion: Motion | undefined;
-  /** no part of it is farther than this from the spot it stands on */
-  reach: number;
-  places: Placement[];
-}
 
 /** hands each group over when all of it is there, those that show now first. What cannot be loaded is
  *  left out: the map is a map without it */
@@ -40,7 +25,7 @@ export async function loadFigures(
   const game = `${root}game/`;
   const load = keepTextures(async (path) => {
     const image = await loadPicture(game + path, 512, downloads);
-    return image && { image };
+    return image && { image, path };
   });
   const skins = groupBy(placements, ({ character, skin }) => `${character} ${skin}`).sort(
     (one, other) => Number(other.some(isShown)) - Number(one.some(isShown)),
@@ -88,7 +73,7 @@ function groupBy<T>(items: T[], keyOf: (item: T) => string): T[][] {
   return [...groups.values()];
 }
 
-function reachOf({ mesh, skeleton }: Figure, motion: Motion | undefined) {
+function reachOf({ mesh, skeleton }: Group["figure"], motion: Motion | undefined) {
   let own = 0;
   for (let i = 0; i < mesh.positions.length; i += 3) {
     own = Math.max(own, Math.hypot(...mesh.positions.subarray(i, i + 3)));

@@ -6,9 +6,10 @@ import { type Downloads, isMissing, startDownloads } from "../../../lib/scene/do
 import { offerGlb } from "../../../lib/scene/glb-file.ts";
 import { mapOf, type Picks, picksHash, readPicks } from "./address.ts";
 import { createClock } from "./clock.ts";
-import { type Group, loadFigures } from "./figures.ts";
+import { loadFigures } from "./figures.ts";
 import { grassIn, type LoadedMap, loadMap } from "./files.ts";
 import { createFlight, type Flight } from "./flight.ts";
+import type { Group } from "./group.ts";
 import { type Layers, whatShows, whoStands } from "./layers.ts";
 import { loadMaps, type MapList, wordsOf } from "./names.ts";
 import { loadPictures } from "./pictures.ts";
@@ -63,6 +64,8 @@ export function createMapViewer(ext: PageExt) {
   let current = startDownloads(load.signal, () => {});
   /** settles when the map's pictures are in, as far as they come */
   let pictured: Promise<void> = Promise.resolve();
+  /** settles when its figures are */
+  let gathered: Promise<void> = Promise.resolve();
   ext.signal.addEventListener("abort", () => load.abort(), { once: true });
   const listed = loadMaps(patch, ext.t("howlingAbyss")).then((maps) => {
     list.value = maps;
@@ -113,7 +116,7 @@ export function createMapViewer(ext: PageExt) {
     }
     peopled = shown;
     const isShown = (placement: Placement) => stands.value(placement);
-    loadFigures(root, shown.placements, isShown, downloads, (group) => {
+    gathered = loadFigures(root, shown.placements, isShown, downloads, (group) => {
       groups.push(group);
       renderer?.addFigures(group);
       redrawSoon();
@@ -176,11 +179,15 @@ export function createMapViewer(ext: PageExt) {
     saving.value = { done: 0, total: 0 };
 
     try {
+      await gathered;
+      stopped.throwIfAborted();
       const { file, missing } = await makeMapGlb({
         root,
         name: name.value,
         map: saved,
         pieces,
+        figures: standing(),
+        seconds: clock.seconds(),
         layer,
         images,
         pictured,
@@ -203,6 +210,14 @@ export function createMapViewer(ext: PageExt) {
       saving.value = undefined;
     }
   }
+
+  /** the figures that show now */
+  const standing = () =>
+    hasFigures.value
+      ? groups
+          .map((group) => ({ ...group, places: group.places.filter(stands.value) }))
+          .filter(({ places }) => places.length > 0)
+      : [];
 
   // ---- drawing ----
 
