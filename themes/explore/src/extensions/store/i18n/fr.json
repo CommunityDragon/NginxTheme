@@ -1,0 +1,93 @@
+{
+  "title": "Extensions",
+  "search": "Chercher une extension",
+  "all": "Toutes",
+  "added": "Ajoutées",
+  "add": "Ajouter",
+  "update": "Mettre à jour",
+  "remove": "Retirer",
+  "open": "Ouvrir",
+  "back": "Toutes les extensions",
+  "aboutThis": "À propos de cette extension",
+  "none": "Aucune extension ne correspond à « {q} ».",
+  "clear": "Effacer la recherche",
+  "failed": "La liste n’a pas pu être chargée. Vérifie ta connexion et réessaie.",
+  "retry": "Réessayer",
+  "noneAdded": "Tu n’as pas encore ajouté d’extension.",
+  "gone": "Cette extension n’existe pas, ou elle a été retirée.",
+  "submit": "Créer ta propre extension",
+  "keys": "Touches",
+  "settings": "Réglages",
+  "categories": {
+    "pictures": "Images",
+    "files": "Fichiers",
+    "links": "Liens",
+    "notes": "Notes",
+    "other": "Autres"
+  },
+  "facts": {
+    "title": "Cette version",
+    "version": "Version",
+    "updated": "Mise à jour",
+    "size": "Taille",
+    "name": "Id"
+  },
+  "may": {
+    "title": "Ce qu’elle peut faire",
+    "always": "Voir dans quel dossier tu es, ce qu’il contient et quel fichier tu as choisi",
+    "files": "Lire les fichiers de CommunityDragon",
+    "clipboard": "Copier du texte quand tu appuies sur un de ses boutons",
+    "download": "Enregistrer un fichier sur ton appareil quand tu appuies sur un de ses boutons",
+    "host": "Envoyer des données à {host} et en charger",
+    "never": "Elle ne peut jamais voir ton compte, les autres onglets ni le reste de cette page"
+  },
+  "where": {
+    "title": "Où la trouver",
+    "side": "Dans la colonne de gauche d’un dossier, sur les écrans larges",
+    "details_top": "À côté d’un dossier, au-dessus des détails d’un fichier",
+    "view_actions": "Un bouton au-dessus des fichiers d’un dossier",
+    "nav_actions": "Un bouton en haut de chaque page",
+    "footer_actions": "Un bouton en bas de chaque page",
+    "notice_actions": "Un bouton dans l’annonce",
+    "view": "Sur sa propre page"
+  },
+  "question": {
+    "add": "Ajouter {name} ?",
+    "addText": "Elle demande à :",
+    "update": "Mettre à jour {name} ?",
+    "updateText": "La nouvelle version demande aussi à :",
+    "remove": "Retirer {name} ?",
+    "removeText": "Elle a enregistré quelque chose dans ce navigateur. Tu peux le garder pour plus tard.",
+    "keepData": "Garder les données",
+    "dropData": "Tout supprimer",
+    "cancel": "Annuler"
+  },
+  "stopped": {
+    "toast": "{name} a été désactivée : quelque chose n’a pas marché",
+    "size": "Désactivée : elle a envoyé trop de données d’un coup",
+    "shape": "Désactivée : elle n’a pas respecté les règles des extensions",
+    "flood": "Désactivée : elle a envoyé trop de messages",
+    "hang": "Désactivée : elle ne répondait plus",
+    "start": "Elle n’a pas démarré. Vérifie ta connexion",
+    "failed": "Désactivée : son code contient une erreur",
+    "blocked": "CommunityDragon a retiré cette version"
+  },
+  "ownPage": {
+    "notAdded": "Tu n’as pas ajouté cette extension.",
+    "off": "Cette extension est désactivée.",
+    "open": "Voir l’extension"
+  },
+  "dev": {
+    "title": "Mode développeur",
+    "mark": "Test",
+    "text": "Lance l’extension que tu écris, directement depuis ton ordinateur. Elle a les mêmes droits que toute autre extension.",
+    "address": "Adresse sur cet ordinateur",
+    "load": "Charger",
+    "onlyLocal": "Seulement une adresse sur cet ordinateur : http://localhost ou http://127.0.0.1, avec un port",
+    "off": "Désactivé",
+    "noServer": "Rien ne répond à l’adresse {address}",
+    "starting": "Démarrage",
+    "running": "En marche",
+    "log": "Journal"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "title": "Tiện ích",
+  "search": "Tìm tiện ích",
+  "all": "Tất cả",
+  "added": "Đã thêm",
+  "add": "Thêm",
+  "update": "Cập nhật",
+  "remove": "Gỡ",
+  "open": "Mở",
+  "back": "Tất cả tiện ích",
+  "aboutThis": "Về tiện ích này",
+  "none": "Không có tiện ích nào khớp với “{q}”.",
+  "clear": "Xóa tìm kiếm",
+  "failed": "Không tải được danh sách. Hãy kiểm tra kết nối rồi thử lại.",
+  "retry": "Thử lại",
+  "noneAdded": "Bạn chưa thêm tiện ích nào.",
+  "gone": "Tiện ích này không tồn tại hoặc đã bị gỡ xuống.",
+  "submit": "Tự làm tiện ích của bạn",
+  "keys": "Phím tắt",
+  "settings": "Cài đặt",
+  "categories": {
+    "pictures": "Hình ảnh",
+    "files": "Tệp",
+    "links": "Liên kết",
+    "notes": "Ghi chú",
+    "other": "Khác"
+  },
+  "facts": {
+    "title": "Phiên bản này",
+    "version": "Phiên bản",
+    "updated": "Cập nhật",
+    "size": "Kích thước",
+    "name": "Id"
+  },
+  "may": {
+    "title": "Nó được làm gì",
+    "always": "Biết bạn đang ở thư mục nào, trong đó có gì và bạn đã chọn tệp nào",
+    "files": "Đọc các tệp của CommunityDragon",
+    "clipboard": "Sao chép văn bản khi bạn bấm một nút của nó",
+    "download": "Lưu tệp vào thiết bị khi bạn bấm một nút của nó",
+    "host": "Gửi đến và tải từ {host}",
+    "never": "Nó không bao giờ thấy được tài khoản của bạn, các thẻ khác hay phần còn lại của trang này"
+  },
+  "where": {
+    "title": "Tìm nó ở đâu",
+    "side": "Ở cột bên trái của thư mục, trên màn hình rộng",
+    "details_top": "Bên cạnh thư mục, phía trên chi tiết tệp",
+    "view_actions": "Là nút phía trên các tệp của thư mục",
+    "nav_actions": "Là nút ở đầu mỗi trang",
+    "footer_actions": "Là nút ở cuối mỗi trang",
+    "notice_actions": "Là nút trong thông báo",
+    "view": "Trên trang riêng của nó"
+  },
+  "question": {
+    "add": "Thêm {name}?",
+    "addText": "Nó muốn:",
+    "update": "Cập nhật {name}?",
+    "updateText": "Phiên bản mới còn muốn:",
+    "remove": "Gỡ {name}?",
+    "removeText": "Nó đã lưu một số thứ trong trình duyệt này. Bạn có thể giữ lại để dùng sau.",
+    "keepData": "Giữ dữ liệu",
+    "dropData": "Xóa hết",
+    "cancel": "Hủy"
+  },
+  "stopped": {
+    "toast": "{name} đã bị tắt: có gì đó không ổn",
+    "size": "Đã tắt: gửi quá nhiều dữ liệu cùng lúc",
+    "shape": "Đã tắt: vi phạm quy tắc dành cho tiện ích",
+    "flood": "Đã tắt: gửi quá nhiều tin nhắn",
+    "hang": "Đã tắt: không còn phản hồi",
+    "start": "Không khởi động được. Hãy kiểm tra kết nối",
+    "failed": "Đã tắt: mã của nó có lỗi",
+    "blocked": "CommunityDragon đã gỡ phiên bản này xuống"
+  },
+  "ownPage": {
+    "notAdded": "Bạn chưa thêm tiện ích này.",
+    "off": "Tiện ích này đang tắt.",
+    "open": "Xem tiện ích"
+  },
+  "dev": {
+    "title": "Chế độ nhà phát triển",
+    "mark": "Thử",
+    "text": "Chạy tiện ích bạn đang viết, ngay từ máy tính của bạn. Nó có quyền như mọi tiện ích khác.",
+    "address": "Địa chỉ trên máy tính này",
+    "load": "Tải",
+    "onlyLocal": "Chỉ địa chỉ trên máy tính này: http://localhost hoặc http://127.0.0.1, kèm cổng",
+    "off": "Tắt",
+    "noServer": "Không có gì phản hồi tại {address}",
+    "starting": "Đang khởi động",
+    "running": "Đang chạy",
+    "log": "Nhật ký"
+  }
+}

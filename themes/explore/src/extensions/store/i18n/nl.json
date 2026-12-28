@@ -1,0 +1,93 @@
+{
+  "title": "Extensies",
+  "search": "Zoek extensies",
+  "all": "Alle",
+  "added": "Toegevoegd",
+  "add": "Toevoegen",
+  "update": "Bijwerken",
+  "remove": "Verwijderen",
+  "open": "Openen",
+  "back": "Alle extensies",
+  "aboutThis": "Over deze extensie",
+  "none": "Geen extensie past bij “{q}”.",
+  "clear": "Zoekopdracht wissen",
+  "failed": "De lijst kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.",
+  "retry": "Opnieuw proberen",
+  "noneAdded": "Je hebt nog geen extensie toegevoegd.",
+  "gone": "Deze extensie bestaat niet, of is weggehaald.",
+  "submit": "Maak je eigen extensie",
+  "keys": "Toetsen",
+  "settings": "Instellingen",
+  "categories": {
+    "pictures": "Afbeeldingen",
+    "files": "Bestanden",
+    "links": "Links",
+    "notes": "Notities",
+    "other": "Overig"
+  },
+  "facts": {
+    "title": "Deze versie",
+    "version": "Versie",
+    "updated": "Bijgewerkt",
+    "size": "Grootte",
+    "name": "Id"
+  },
+  "may": {
+    "title": "Wat hij mag",
+    "always": "Zien in welke map je bent, wat erin zit en welk bestand je koos",
+    "files": "De bestanden van CommunityDragon lezen",
+    "clipboard": "Tekst kopiëren als je op een van zijn knoppen drukt",
+    "download": "Een bestand op je apparaat opslaan als je op een van zijn knoppen drukt",
+    "host": "Sturen naar en laden van {host}",
+    "never": "Je account, andere tabbladen en de rest van deze pagina kan hij nooit zien"
+  },
+  "where": {
+    "title": "Waar je hem vindt",
+    "side": "In de linkerkolom van een map, op brede schermen",
+    "details_top": "Naast een map, boven de details van een bestand",
+    "view_actions": "Als knop boven de bestanden van een map",
+    "nav_actions": "Als knop bovenaan elke pagina",
+    "footer_actions": "Als knop onderaan elke pagina",
+    "notice_actions": "Als knop in de melding",
+    "view": "Op een eigen pagina"
+  },
+  "question": {
+    "add": "{name} toevoegen?",
+    "addText": "Hij wil:",
+    "update": "{name} bijwerken?",
+    "updateText": "De nieuwe versie wil ook:",
+    "remove": "{name} verwijderen?",
+    "removeText": "Hij heeft iets in deze browser bewaard. Dat kun je voor later houden.",
+    "keepData": "Gegevens houden",
+    "dropData": "Alles verwijderen",
+    "cancel": "Annuleren"
+  },
+  "stopped": {
+    "toast": "{name} is uitgezet: er ging iets mis",
+    "size": "Uitgezet: hij stuurde te veel tegelijk",
+    "shape": "Uitgezet: hij hield zich niet aan de regels voor extensies",
+    "flood": "Uitgezet: hij stuurde te veel berichten",
+    "hang": "Uitgezet: hij gaf geen antwoord meer",
+    "start": "Hij is niet gestart. Controleer je verbinding",
+    "failed": "Uitgezet: er zit een fout in de code",
+    "blocked": "CommunityDragon heeft deze versie weggehaald"
+  },
+  "ownPage": {
+    "notAdded": "Je hebt deze extensie niet toegevoegd.",
+    "off": "Deze extensie staat uit.",
+    "open": "Bekijk de extensie"
+  },
+  "dev": {
+    "title": "Ontwikkelaarsmodus",
+    "mark": "Test",
+    "text": "Draait de extensie die je schrijft, rechtstreeks van je eigen computer. Hij mag evenveel als elke andere extensie.",
+    "address": "Adres op deze computer",
+    "load": "Laden",
+    "onlyLocal": "Alleen een adres op deze computer: http://localhost of http://127.0.0.1, met een poort",
+    "off": "Uit",
+    "noServer": "Niets antwoordt op {address}",
+    "starting": "Start",
+    "running": "Draait",
+    "log": "Logboek"
+  }
+}

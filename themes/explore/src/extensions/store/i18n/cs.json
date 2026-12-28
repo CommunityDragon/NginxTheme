@@ -1,0 +1,93 @@
+{
+  "title": "Rozšíření",
+  "search": "Hledat rozšíření",
+  "all": "Vše",
+  "added": "Přidaná",
+  "add": "Přidat",
+  "update": "Aktualizovat",
+  "remove": "Odebrat",
+  "open": "Otevřít",
+  "back": "Všechna rozšíření",
+  "aboutThis": "O tomto rozšíření",
+  "none": "Žádné rozšíření neodpovídá „{q}“.",
+  "clear": "Vymazat hledání",
+  "failed": "Seznam se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.",
+  "retry": "Zkusit znovu",
+  "noneAdded": "Zatím nemáš žádné rozšíření.",
+  "gone": "Toto rozšíření neexistuje, nebo bylo staženo.",
+  "submit": "Vytvoř si vlastní rozšíření",
+  "keys": "Klávesy",
+  "settings": "Nastavení",
+  "categories": {
+    "pictures": "Obrázky",
+    "files": "Soubory",
+    "links": "Odkazy",
+    "notes": "Poznámky",
+    "other": "Ostatní"
+  },
+  "facts": {
+    "title": "Tato verze",
+    "version": "Verze",
+    "updated": "Aktualizováno",
+    "size": "Velikost",
+    "name": "Id"
+  },
+  "may": {
+    "title": "Co smí dělat",
+    "always": "Vidět, ve které složce jsi, co v ní je a který soubor je vybraný",
+    "files": "Číst soubory CommunityDragon",
+    "clipboard": "Kopírovat text, když stiskneš některé z jeho tlačítek",
+    "download": "Uložit soubor do tvého zařízení, když stiskneš některé z jeho tlačítek",
+    "host": "Posílat data na {host} a načítat je odtud",
+    "never": "Nikdy neuvidí tvůj účet, jiné karty ani zbytek této stránky"
+  },
+  "where": {
+    "title": "Kde ho najdeš",
+    "side": "V levém sloupci složky, na širokých obrazovkách",
+    "details_top": "Vedle složky, nad podrobnostmi souboru",
+    "view_actions": "Jako tlačítko nad soubory složky",
+    "nav_actions": "Jako tlačítko nahoře na každé stránce",
+    "footer_actions": "Jako tlačítko dole na každé stránce",
+    "notice_actions": "Jako tlačítko v oznámení",
+    "view": "Na vlastní stránce"
+  },
+  "question": {
+    "add": "Přidat {name}?",
+    "addText": "Chce:",
+    "update": "Aktualizovat {name}?",
+    "updateText": "Nová verze chce také:",
+    "remove": "Odebrat {name}?",
+    "removeText": "Rozšíření si v tomto prohlížeči něco uložilo. Můžeš si to nechat na později.",
+    "keepData": "Nechat data",
+    "dropData": "Odebrat vše",
+    "cancel": "Zrušit"
+  },
+  "stopped": {
+    "toast": "{name} se vypnulo: něco se pokazilo",
+    "size": "Vypnuto: poslalo příliš mnoho najednou",
+    "shape": "Vypnuto: porušilo pravidla pro rozšíření",
+    "flood": "Vypnuto: poslalo příliš mnoho zpráv",
+    "hang": "Vypnuto: přestalo odpovídat",
+    "start": "Nespustilo se. Zkontroluj připojení",
+    "failed": "Vypnuto: v jeho kódu je chyba",
+    "blocked": "CommunityDragon tuto verzi stáhl"
+  },
+  "ownPage": {
+    "notAdded": "Toto rozšíření nemáš přidané.",
+    "off": "Toto rozšíření je vypnuté.",
+    "open": "Zobrazit rozšíření"
+  },
+  "dev": {
+    "title": "Režim pro vývojáře",
+    "mark": "Test",
+    "text": "Spustí rozšíření, které píšeš, přímo z tvého počítače. Má stejná práva jako každé jiné rozšíření.",
+    "address": "Adresa na tomto počítači",
+    "load": "Načíst",
+    "onlyLocal": "Jen adresa na tomto počítači: http://localhost nebo http://127.0.0.1, s portem",
+    "off": "Vypnuto",
+    "noServer": "Na adrese {address} nic neodpovídá",
+    "starting": "Spouští se",
+    "running": "Běží",
+    "log": "Záznam"
+  }
+}

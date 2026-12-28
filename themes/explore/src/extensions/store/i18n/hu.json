@@ -1,0 +1,93 @@
+{
+  "title": "Bővítmények",
+  "search": "Bővítmények keresése",
+  "all": "Összes",
+  "added": "Hozzáadva",
+  "add": "Hozzáadás",
+  "update": "Frissítés",
+  "remove": "Eltávolítás",
+  "open": "Megnyitás",
+  "back": "Minden bővítmény",
+  "aboutThis": "A bővítményről",
+  "none": "Nincs a keresésnek megfelelő bővítmény: „{q}”.",
+  "clear": "Keresés törlése",
+  "failed": "A listát nem sikerült betölteni. Ellenőrizd a kapcsolatot, és próbáld újra.",
+  "retry": "Újra",
+  "noneAdded": "Még nem adtál hozzá bővítményt.",
+  "gone": "Ez a bővítmény nem létezik, vagy visszavonták.",
+  "submit": "Készíts saját bővítményt",
+  "keys": "Billentyűk",
+  "settings": "Beállítások",
+  "categories": {
+    "pictures": "Képek",
+    "files": "Fájlok",
+    "links": "Linkek",
+    "notes": "Jegyzetek",
+    "other": "Egyéb"
+  },
+  "facts": {
+    "title": "Ez a verzió",
+    "version": "Verzió",
+    "updated": "Frissítve",
+    "size": "Méret",
+    "name": "Azonosító"
+  },
+  "may": {
+    "title": "Mit tehet",
+    "always": "Látja, melyik mappában vagy, mi van benne, és melyik fájlt választottad",
+    "files": "Olvassa a CommunityDragon fájljait",
+    "clipboard": "Szöveget másol, amikor megnyomod valamelyik gombját",
+    "download": "Fájlt ment az eszközödre, amikor megnyomod valamelyik gombját",
+    "host": "Adatot küld ide, és tölt be innen: {host}",
+    "never": "Soha nem láthatja a fiókodat, a többi lapot vagy az oldal többi részét"
+  },
+  "where": {
+    "title": "Hol találod",
+    "side": "A mappa bal oldali oszlopában, széles képernyőn",
+    "details_top": "A mappa mellett, a fájl részletei fölött",
+    "view_actions": "Gombként a mappa fájljai fölött",
+    "nav_actions": "Gombként minden oldal tetején",
+    "footer_actions": "Gombként minden oldal alján",
+    "notice_actions": "Gombként az értesítésben",
+    "view": "Saját oldalon"
+  },
+  "question": {
+    "add": "Hozzáadod? {name}",
+    "addText": "Ezt szeretné:",
+    "update": "Frissíted? {name}",
+    "updateText": "Az új verzió ezt is szeretné:",
+    "remove": "Eltávolítod? {name}",
+    "removeText": "Elmentett valamit ebben a böngészőben. Megtarthatod későbbre.",
+    "keepData": "Adatok megtartása",
+    "dropData": "Minden törlése",
+    "cancel": "Mégse"
+  },
+  "stopped": {
+    "toast": "Kikapcsolva: {name}. Valami nem sikerült",
+    "size": "Kikapcsolva: túl sok adatot küldött egyszerre",
+    "shape": "Kikapcsolva: megszegte a bővítmények szabályait",
+    "flood": "Kikapcsolva: túl sok üzenetet küldött",
+    "hang": "Kikapcsolva: nem válaszolt többé",
+    "start": "Nem indult el. Ellenőrizd a kapcsolatot",
+    "failed": "Kikapcsolva: hiba van a kódjában",
+    "blocked": "A CommunityDragon visszavonta ezt a verziót"
+  },
+  "ownPage": {
+    "notAdded": "Ezt a bővítményt nem adtad hozzá.",
+    "off": "Ez a bővítmény ki van kapcsolva.",
+    "open": "A bővítmény megtekintése"
+  },
+  "dev": {
+    "title": "Fejlesztői mód",
+    "mark": "Teszt",
+    "text": "Az általad írt bővítményt futtatja, közvetlenül a saját gépedről. Ugyanannyi joga van, mint bármelyik másik bővítménynek.",
+    "address": "Cím ezen a gépen",
+    "load": "Betöltés",
+    "onlyLocal": "Csak ezen a gépen lévő cím: http://localhost vagy http://127.0.0.1, porttal",
+    "off": "Kikapcsolva",
+    "noServer": "Itt semmi sem válaszol: {address}",
+    "starting": "Indul",
+    "running": "Fut",
+    "log": "Napló"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "title": "扩展",
+  "search": "搜索扩展",
+  "all": "全部",
+  "added": "已添加",
+  "add": "添加",
+  "update": "更新",
+  "remove": "移除",
+  "open": "打开",
+  "back": "全部扩展",
+  "aboutThis": "关于这个扩展",
+  "none": "没有找到与“{q}”匹配的扩展。",
+  "clear": "清空搜索",
+  "failed": "列表加载失败。请检查网络后重试。",
+  "retry": "重试",
+  "noneAdded": "你还没有添加任何扩展。",
+  "gone": "这个扩展不存在，或已被下架。",
+  "submit": "制作你自己的扩展",
+  "keys": "快捷键",
+  "settings": "设置",
+  "categories": {
+    "pictures": "图片",
+    "files": "文件",
+    "links": "链接",
+    "notes": "笔记",
+    "other": "其他"
+  },
+  "facts": {
+    "title": "当前版本",
+    "version": "版本",
+    "updated": "更新时间",
+    "size": "大小",
+    "name": "ID"
+  },
+  "may": {
+    "title": "它能做什么",
+    "always": "知道你在哪个文件夹、里面有什么、你选了哪个文件",
+    "files": "读取 CommunityDragon 的文件",
+    "clipboard": "在你点击它的按钮时复制文字",
+    "download": "在你点击它的按钮时把文件保存到你的设备",
+    "host": "与 {host} 收发数据",
+    "never": "它永远看不到你的账号、其他标签页和本页的其余内容"
+  },
+  "where": {
+    "title": "在哪里能找到它",
+    "side": "文件夹页面的左栏（宽屏时）",
+    "details_top": "文件夹旁边，文件详情的上方",
+    "view_actions": "文件列表上方的按钮",
+    "nav_actions": "每个页面顶部的按钮",
+    "footer_actions": "每个页面底部的按钮",
+    "notice_actions": "提示栏里的按钮",
+    "view": "它自己的页面"
+  },
+  "question": {
+    "add": "添加“{name}”？",
+    "addText": "它需要：",
+    "update": "更新“{name}”？",
+    "updateText": "新版本还需要：",
+    "remove": "移除“{name}”？",
+    "removeText": "它在这个浏览器里保存了一些数据，你可以留着以后用。",
+    "keepData": "保留数据",
+    "dropData": "全部删除",
+    "cancel": "取消"
+  },
+  "stopped": {
+    "toast": "“{name}”已关闭：出了点问题",
+    "size": "已关闭：一次发送的数据太多",
+    "shape": "已关闭：违反了扩展规则",
+    "flood": "已关闭：发送的消息太多",
+    "hang": "已关闭：没有响应",
+    "start": "没能启动，请检查网络",
+    "failed": "已关闭：代码有错误",
+    "blocked": "CommunityDragon 已下架这个版本"
+  },
+  "ownPage": {
+    "notAdded": "你还没有添加这个扩展。",
+    "off": "这个扩展已关闭。",
+    "open": "查看扩展"
+  },
+  "dev": {
+    "title": "开发者模式",
+    "mark": "测试",
+    "text": "直接从你的电脑运行你正在编写的扩展。它的权限和其他扩展完全一样。",
+    "address": "本机地址",
+    "load": "加载",
+    "onlyLocal": "只能是本机地址：http://localhost 或 http://127.0.0.1，并带上端口",
+    "off": "已关闭",
+    "noServer": "{address} 没有响应",
+    "starting": "正在启动",
+    "running": "运行中",
+    "log": "日志"
+  }
+}

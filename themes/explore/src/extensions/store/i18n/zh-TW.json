@@ -1,0 +1,93 @@
+{
+  "title": "擴充功能",
+  "search": "搜尋擴充功能",
+  "all": "全部",
+  "added": "已新增",
+  "add": "新增",
+  "update": "更新",
+  "remove": "移除",
+  "open": "開啟",
+  "back": "全部擴充功能",
+  "aboutThis": "關於這個擴充功能",
+  "none": "沒有符合「{q}」的擴充功能。",
+  "clear": "清除搜尋",
+  "failed": "清單載入失敗。請檢查網路連線後再試一次。",
+  "retry": "再試一次",
+  "noneAdded": "你還沒有新增任何擴充功能。",
+  "gone": "這個擴充功能不存在，或已被下架。",
+  "submit": "製作你自己的擴充功能",
+  "keys": "快速鍵",
+  "settings": "設定",
+  "categories": {
+    "pictures": "圖片",
+    "files": "檔案",
+    "links": "連結",
+    "notes": "筆記",
+    "other": "其他"
+  },
+  "facts": {
+    "title": "目前版本",
+    "version": "版本",
+    "updated": "更新時間",
+    "size": "大小",
+    "name": "ID"
+  },
+  "may": {
+    "title": "它能做什麼",
+    "always": "知道你在哪個資料夾、裡面有什麼、你選了哪個檔案",
+    "files": "讀取 CommunityDragon 的檔案",
+    "clipboard": "在你按下它的按鈕時複製文字",
+    "download": "在你按下它的按鈕時把檔案存到你的裝置",
+    "host": "與 {host} 收發資料",
+    "never": "它永遠看不到你的帳號、其他分頁和本頁的其他內容"
+  },
+  "where": {
+    "title": "在哪裡能找到它",
+    "side": "資料夾頁面的左欄（寬螢幕時）",
+    "details_top": "資料夾旁邊，檔案詳細資訊的上方",
+    "view_actions": "檔案清單上方的按鈕",
+    "nav_actions": "每個頁面頂端的按鈕",
+    "footer_actions": "每個頁面底部的按鈕",
+    "notice_actions": "公告裡的按鈕",
+    "view": "它自己的頁面"
+  },
+  "question": {
+    "add": "要新增「{name}」嗎？",
+    "addText": "它需要：",
+    "update": "要更新「{name}」嗎？",
+    "updateText": "新版本還需要：",
+    "remove": "要移除「{name}」嗎？",
+    "removeText": "它在這個瀏覽器裡存了一些資料，你可以留著以後用。",
+    "keepData": "保留資料",
+    "dropData": "全部移除",
+    "cancel": "取消"
+  },
+  "stopped": {
+    "toast": "「{name}」已關閉：出了點問題",
+    "size": "已關閉：一次傳送的資料太多",
+    "shape": "已關閉：違反了擴充功能的規則",
+    "flood": "已關閉：傳送的訊息太多",
+    "hang": "已關閉：沒有回應",
+    "start": "無法啟動，請檢查網路連線",
+    "failed": "已關閉：程式碼有錯誤",
+    "blocked": "CommunityDragon 已下架這個版本"
+  },
+  "ownPage": {
+    "notAdded": "你還沒有新增這個擴充功能。",
+    "off": "這個擴充功能已關閉。",
+    "open": "查看擴充功能"
+  },
+  "dev": {
+    "title": "開發人員模式",
+    "mark": "測試",
+    "text": "直接從你的電腦執行你正在編寫的擴充功能。它的權限和其他擴充功能完全一樣。",
+    "address": "這台電腦上的位址",
+    "load": "載入",
+    "onlyLocal": "只能是這台電腦上的位址：http://localhost 或 http://127.0.0.1，並加上連接埠",
+    "off": "已關閉",
+    "noServer": "{address} 沒有回應",
+    "starting": "正在啟動",
+    "running": "執行中",
+    "log": "記錄"
+  }
+}

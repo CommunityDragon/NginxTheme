@@ -1,0 +1,93 @@
+{
+  "title": "Uzantılar",
+  "search": "Uzantı ara",
+  "all": "Tümü",
+  "added": "Eklenenler",
+  "add": "Ekle",
+  "update": "Güncelle",
+  "remove": "Kaldır",
+  "open": "Aç",
+  "back": "Tüm uzantılar",
+  "aboutThis": "Bu uzantı hakkında",
+  "none": "“{q}” ile eşleşen uzantı yok.",
+  "clear": "Aramayı temizle",
+  "failed": "Liste yüklenemedi. Bağlantını kontrol edip yeniden dene.",
+  "retry": "Yeniden dene",
+  "noneAdded": "Henüz hiç uzantı eklemedin.",
+  "gone": "Bu uzantı yok ya da yayından kaldırıldı.",
+  "submit": "Kendi uzantını yap",
+  "keys": "Tuşlar",
+  "settings": "Ayarlar",
+  "categories": {
+    "pictures": "Resimler",
+    "files": "Dosyalar",
+    "links": "Bağlantılar",
+    "notes": "Notlar",
+    "other": "Diğer"
+  },
+  "facts": {
+    "title": "Bu sürüm",
+    "version": "Sürüm",
+    "updated": "Güncellendi",
+    "size": "Boyut",
+    "name": "Kimlik"
+  },
+  "may": {
+    "title": "Neler yapabilir",
+    "always": "Hangi klasörde olduğunu, içinde ne olduğunu ve hangi dosyayı seçtiğini görmek",
+    "files": "CommunityDragon dosyalarını okumak",
+    "clipboard": "Düğmelerinden birine bastığında metin kopyalamak",
+    "download": "Düğmelerinden birine bastığında cihazına dosya kaydetmek",
+    "host": "{host} adresine veri göndermek ve oradan yüklemek",
+    "never": "Hesabını, diğer sekmeleri ya da bu sayfanın geri kalanını asla göremez"
+  },
+  "where": {
+    "title": "Nerede bulursun",
+    "side": "Geniş ekranlarda, klasörün sol sütununda",
+    "details_top": "Klasörün yanında, dosya ayrıntılarının üstünde",
+    "view_actions": "Klasördeki dosyaların üstünde bir düğme olarak",
+    "nav_actions": "Her sayfanın üstünde bir düğme olarak",
+    "footer_actions": "Her sayfanın altında bir düğme olarak",
+    "notice_actions": "Duyuruda bir düğme olarak",
+    "view": "Kendi sayfasında"
+  },
+  "question": {
+    "add": "{name} eklensin mi?",
+    "addText": "İstedikleri:",
+    "update": "{name} güncellensin mi?",
+    "updateText": "Yeni sürümün ek olarak istedikleri:",
+    "remove": "{name} kaldırılsın mı?",
+    "removeText": "Bu tarayıcıya bir şeyler kaydetti. Bunları sonrası için saklayabilirsin.",
+    "keepData": "Verileri sakla",
+    "dropData": "Hepsini kaldır",
+    "cancel": "Vazgeç"
+  },
+  "stopped": {
+    "toast": "{name} kapatıldı: bir şeyler ters gitti",
+    "size": "Kapatıldı: bir seferde çok fazla veri gönderdi",
+    "shape": "Kapatıldı: uzantı kurallarını çiğnedi",
+    "flood": "Kapatıldı: çok fazla mesaj gönderdi",
+    "hang": "Kapatıldı: yanıt vermeyi bıraktı",
+    "start": "Başlamadı. Bağlantını kontrol et",
+    "failed": "Kapatıldı: kodunda bir hata var",
+    "blocked": "CommunityDragon bu sürümü yayından kaldırdı"
+  },
+  "ownPage": {
+    "notAdded": "Bu uzantıyı eklemedin.",
+    "off": "Bu uzantı kapalı.",
+    "open": "Uzantıya bak"
+  },
+  "dev": {
+    "title": "Geliştirici modu",
+    "mark": "Deneme",
+    "text": "Yazdığın uzantıyı doğrudan kendi bilgisayarından çalıştırır. Diğer uzantılarla aynı haklara sahiptir.",
+    "address": "Bu bilgisayardaki adres",
+    "load": "Yükle",
+    "onlyLocal": "Yalnızca bu bilgisayardaki bir adres: http://localhost ya da http://127.0.0.1, bağlantı noktasıyla",
+    "off": "Kapalı",
+    "noServer": "{address} adresinde yanıt veren yok",
+    "starting": "Başlıyor",
+    "running": "Çalışıyor",
+    "log": "Günlük"
+  }
+}

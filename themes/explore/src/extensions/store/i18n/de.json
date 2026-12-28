@@ -1,0 +1,93 @@
+{
+  "title": "Erweiterungen",
+  "search": "Erweiterungen suchen",
+  "all": "Alle",
+  "added": "Hinzugefügt",
+  "add": "Hinzufügen",
+  "update": "Aktualisieren",
+  "remove": "Entfernen",
+  "open": "Öffnen",
+  "back": "Alle Erweiterungen",
+  "aboutThis": "Über diese Erweiterung",
+  "none": "Keine Erweiterung passt zu „{q}“.",
+  "clear": "Suche leeren",
+  "failed": "Die Liste konnte nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal.",
+  "retry": "Noch einmal versuchen",
+  "noneAdded": "Du hast noch keine Erweiterung hinzugefügt.",
+  "gone": "Diese Erweiterung gibt es nicht, oder sie wurde entfernt.",
+  "submit": "Eigene Erweiterung machen",
+  "keys": "Tasten",
+  "settings": "Einstellungen",
+  "categories": {
+    "pictures": "Bilder",
+    "files": "Dateien",
+    "links": "Links",
+    "notes": "Notizen",
+    "other": "Sonstiges"
+  },
+  "facts": {
+    "title": "Diese Version",
+    "version": "Version",
+    "updated": "Aktualisiert",
+    "size": "Größe",
+    "name": "Id"
+  },
+  "may": {
+    "title": "Was sie darf",
+    "always": "Sehen, in welchem Ordner du bist, was darin ist und welche Datei du gewählt hast",
+    "files": "Die Dateien von CommunityDragon lesen",
+    "clipboard": "Text kopieren, wenn du auf einen ihrer Knöpfe drückst",
+    "download": "Eine Datei auf deinem Gerät speichern, wenn du auf einen ihrer Knöpfe drückst",
+    "host": "Daten an {host} senden und von dort laden",
+    "never": "Dein Konto, andere Tabs und den Rest dieser Seite kann sie nie sehen"
+  },
+  "where": {
+    "title": "Wo du sie findest",
+    "side": "In der linken Spalte eines Ordners, auf breiten Bildschirmen",
+    "details_top": "Neben einem Ordner, über den Details einer Datei",
+    "view_actions": "Als Knopf über den Dateien eines Ordners",
+    "nav_actions": "Als Knopf oben auf jeder Seite",
+    "footer_actions": "Als Knopf unten auf jeder Seite",
+    "notice_actions": "Als Knopf im Hinweis",
+    "view": "Auf einer eigenen Seite"
+  },
+  "question": {
+    "add": "{name} hinzufügen?",
+    "addText": "Sie möchte:",
+    "update": "{name} aktualisieren?",
+    "updateText": "Die neue Version möchte außerdem:",
+    "remove": "{name} entfernen?",
+    "removeText": "Sie hat etwas in diesem Browser gespeichert. Du kannst das für später behalten.",
+    "keepData": "Daten behalten",
+    "dropData": "Alles entfernen",
+    "cancel": "Abbrechen"
+  },
+  "stopped": {
+    "toast": "{name} wurde ausgeschaltet: etwas ging schief",
+    "size": "Ausgeschaltet: sie hat zu viel auf einmal gesendet",
+    "shape": "Ausgeschaltet: sie hat die Regeln für Erweiterungen verletzt",
+    "flood": "Ausgeschaltet: sie hat zu viele Nachrichten gesendet",
+    "hang": "Ausgeschaltet: sie antwortet nicht mehr",
+    "start": "Sie ist nicht gestartet. Prüfe deine Verbindung",
+    "failed": "Ausgeschaltet: ihr Code hat einen Fehler",
+    "blocked": "CommunityDragon hat diese Version entfernt"
+  },
+  "ownPage": {
+    "notAdded": "Du hast diese Erweiterung nicht hinzugefügt.",
+    "off": "Diese Erweiterung ist ausgeschaltet.",
+    "open": "Erweiterung ansehen"
+  },
+  "dev": {
+    "title": "Entwicklermodus",
+    "mark": "Test",
+    "text": "Startet die Erweiterung, die du schreibst, direkt von deinem Computer. Sie darf so viel wie jede andere Erweiterung.",
+    "address": "Adresse auf diesem Computer",
+    "load": "Laden",
+    "onlyLocal": "Nur eine Adresse auf diesem Computer: http://localhost oder http://127.0.0.1, mit einem Port",
+    "off": "Aus",
+    "noServer": "Unter {address} antwortet nichts",
+    "starting": "Startet",
+    "running": "Läuft",
+    "log": "Protokoll"
+  }
+}

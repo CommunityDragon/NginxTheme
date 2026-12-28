@@ -1,0 +1,93 @@
+{
+  "title": "Extensii",
+  "search": "Caută extensii",
+  "all": "Toate",
+  "added": "Adăugate",
+  "add": "Adaugă",
+  "update": "Actualizează",
+  "remove": "Elimină",
+  "open": "Deschide",
+  "back": "Toate extensiile",
+  "aboutThis": "Despre această extensie",
+  "none": "Nicio extensie nu se potrivește cu „{q}”.",
+  "clear": "Șterge căutarea",
+  "failed": "Lista nu a putut fi încărcată. Verifică conexiunea și încearcă din nou.",
+  "retry": "Încearcă din nou",
+  "noneAdded": "Nu ai adăugat încă nicio extensie.",
+  "gone": "Această extensie nu există sau a fost retrasă.",
+  "submit": "Fă-ți propria extensie",
+  "keys": "Taste",
+  "settings": "Setări",
+  "categories": {
+    "pictures": "Imagini",
+    "files": "Fișiere",
+    "links": "Linkuri",
+    "notes": "Notițe",
+    "other": "Altele"
+  },
+  "facts": {
+    "title": "Această versiune",
+    "version": "Versiune",
+    "updated": "Actualizată",
+    "size": "Mărime",
+    "name": "Id"
+  },
+  "may": {
+    "title": "Ce poate face",
+    "always": "Să vadă în ce dosar ești, ce este în el și ce fișier ai ales",
+    "files": "Să citească fișierele CommunityDragon",
+    "clipboard": "Să copieze text când apeși pe unul dintre butoanele ei",
+    "download": "Să salveze un fișier pe dispozitivul tău când apeși pe unul dintre butoanele ei",
+    "host": "Să trimită date la {host} și să încarce de acolo",
+    "never": "Nu poate vedea niciodată contul tău, alte file sau restul acestei pagini"
+  },
+  "where": {
+    "title": "Unde o găsești",
+    "side": "În coloana din stânga a unui dosar, pe ecrane late",
+    "details_top": "Lângă un dosar, deasupra detaliilor unui fișier",
+    "view_actions": "Ca buton deasupra fișierelor unui dosar",
+    "nav_actions": "Ca buton în partea de sus a fiecărei pagini",
+    "footer_actions": "Ca buton în partea de jos a fiecărei pagini",
+    "notice_actions": "Ca buton în anunț",
+    "view": "Pe o pagină proprie"
+  },
+  "question": {
+    "add": "Adaugi {name}?",
+    "addText": "Vrea:",
+    "update": "Actualizezi {name}?",
+    "updateText": "Noua versiune vrea și:",
+    "remove": "Elimini {name}?",
+    "removeText": "A salvat ceva în acest browser. Poți păstra datele pentru mai târziu.",
+    "keepData": "Păstrează datele",
+    "dropData": "Elimină tot",
+    "cancel": "Anulează"
+  },
+  "stopped": {
+    "toast": "{name} a fost dezactivată: ceva nu a mers bine",
+    "size": "Dezactivată: a trimis prea mult deodată",
+    "shape": "Dezactivată: a încălcat regulile pentru extensii",
+    "flood": "Dezactivată: a trimis prea multe mesaje",
+    "hang": "Dezactivată: nu a mai răspuns",
+    "start": "Nu a pornit. Verifică conexiunea",
+    "failed": "Dezactivată: codul ei are o eroare",
+    "blocked": "CommunityDragon a retras această versiune"
+  },
+  "ownPage": {
+    "notAdded": "Nu ai adăugat această extensie.",
+    "off": "Această extensie este dezactivată.",
+    "open": "Vezi extensia"
+  },
+  "dev": {
+    "title": "Mod pentru dezvoltatori",
+    "mark": "Test",
+    "text": "Rulează extensia pe care o scrii, direct de pe calculatorul tău. Are aceleași drepturi ca orice altă extensie.",
+    "address": "Adresa de pe acest calculator",
+    "load": "Încarcă",
+    "onlyLocal": "Doar o adresă de pe acest calculator: http://localhost sau http://127.0.0.1, cu un port",
+    "off": "Dezactivat",
+    "noServer": "Nimic nu răspunde la {address}",
+    "starting": "Pornește",
+    "running": "Rulează",
+    "log": "Jurnal"
+  }
+}

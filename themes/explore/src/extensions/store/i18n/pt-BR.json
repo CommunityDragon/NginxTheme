@@ -1,0 +1,93 @@
+{
+  "title": "Extensões",
+  "search": "Buscar extensões",
+  "all": "Todas",
+  "added": "Adicionadas",
+  "add": "Adicionar",
+  "update": "Atualizar",
+  "remove": "Remover",
+  "open": "Abrir",
+  "back": "Todas as extensões",
+  "aboutThis": "Sobre esta extensão",
+  "none": "Nenhuma extensão combina com “{q}”.",
+  "clear": "Limpar a busca",
+  "failed": "Não foi possível carregar a lista. Verifique sua conexão e tente de novo.",
+  "retry": "Tentar de novo",
+  "noneAdded": "Você ainda não adicionou nenhuma extensão.",
+  "gone": "Esta extensão não existe ou foi retirada.",
+  "submit": "Crie sua própria extensão",
+  "keys": "Teclas",
+  "settings": "Configurações",
+  "categories": {
+    "pictures": "Imagens",
+    "files": "Arquivos",
+    "links": "Links",
+    "notes": "Notas",
+    "other": "Outras"
+  },
+  "facts": {
+    "title": "Esta versão",
+    "version": "Versão",
+    "updated": "Atualizada",
+    "size": "Tamanho",
+    "name": "Id"
+  },
+  "may": {
+    "title": "O que ela pode fazer",
+    "always": "Ver em que pasta você está, o que há nela e qual arquivo você escolheu",
+    "files": "Ler os arquivos do CommunityDragon",
+    "clipboard": "Copiar texto quando você aperta um dos botões dela",
+    "download": "Salvar um arquivo no seu dispositivo quando você aperta um dos botões dela",
+    "host": "Enviar dados para {host} e carregar de lá",
+    "never": "Ela nunca pode ver sua conta, outras abas ou o resto desta página"
+  },
+  "where": {
+    "title": "Onde você a encontra",
+    "side": "Na coluna esquerda de uma pasta, em telas largas",
+    "details_top": "Ao lado de uma pasta, acima dos detalhes de um arquivo",
+    "view_actions": "Um botão acima dos arquivos de uma pasta",
+    "nav_actions": "Um botão no topo de cada página",
+    "footer_actions": "Um botão no fim de cada página",
+    "notice_actions": "Um botão no aviso",
+    "view": "Em uma página própria"
+  },
+  "question": {
+    "add": "Adicionar {name}?",
+    "addText": "Ela quer:",
+    "update": "Atualizar {name}?",
+    "updateText": "A nova versão também quer:",
+    "remove": "Remover {name}?",
+    "removeText": "Ela salvou algo neste navegador. Você pode guardar isso para depois.",
+    "keepData": "Guardar os dados",
+    "dropData": "Remover tudo",
+    "cancel": "Cancelar"
+  },
+  "stopped": {
+    "toast": "{name} foi desativada: algo deu errado",
+    "size": "Desativada: enviou dados demais de uma vez",
+    "shape": "Desativada: não seguiu as regras das extensões",
+    "flood": "Desativada: enviou mensagens demais",
+    "hang": "Desativada: parou de responder",
+    "start": "Ela não iniciou. Verifique sua conexão",
+    "failed": "Desativada: o código dela tem um erro",
+    "blocked": "O CommunityDragon retirou esta versão"
+  },
+  "ownPage": {
+    "notAdded": "Você não adicionou esta extensão.",
+    "off": "Esta extensão está desativada.",
+    "open": "Ver a extensão"
+  },
+  "dev": {
+    "title": "Modo de desenvolvedor",
+    "mark": "Teste",
+    "text": "Executa a extensão que você está escrevendo, direto do seu computador. Ela tem os mesmos direitos de qualquer outra extensão.",
+    "address": "Endereço neste computador",
+    "load": "Carregar",
+    "onlyLocal": "Só um endereço deste computador: http://localhost ou http://127.0.0.1, com uma porta",
+    "off": "Desativado",
+    "noServer": "Nada responde em {address}",
+    "starting": "Iniciando",
+    "running": "Em execução",
+    "log": "Registro"
+  }
+}

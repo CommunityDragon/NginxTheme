@@ -1,0 +1,93 @@
+{
+  "title": "Estensioni",
+  "search": "Cerca estensioni",
+  "all": "Tutte",
+  "added": "Aggiunte",
+  "add": "Aggiungi",
+  "update": "Aggiorna",
+  "remove": "Rimuovi",
+  "open": "Apri",
+  "back": "Tutte le estensioni",
+  "aboutThis": "Informazioni su questa estensione",
+  "none": "Nessuna estensione corrisponde a “{q}”.",
+  "clear": "Cancella la ricerca",
+  "failed": "Non è stato possibile caricare l’elenco. Controlla la connessione e riprova.",
+  "retry": "Riprova",
+  "noneAdded": "Non hai ancora aggiunto nessuna estensione.",
+  "gone": "Questa estensione non esiste o è stata ritirata.",
+  "submit": "Crea la tua estensione",
+  "keys": "Tasti",
+  "settings": "Impostazioni",
+  "categories": {
+    "pictures": "Immagini",
+    "files": "File",
+    "links": "Link",
+    "notes": "Note",
+    "other": "Altre"
+  },
+  "facts": {
+    "title": "Questa versione",
+    "version": "Versione",
+    "updated": "Aggiornata",
+    "size": "Dimensione",
+    "name": "Id"
+  },
+  "may": {
+    "title": "Che cosa può fare",
+    "always": "Vedere in quale cartella sei, che cosa contiene e quale file hai scelto",
+    "files": "Leggere i file di CommunityDragon",
+    "clipboard": "Copiare testo quando premi uno dei suoi pulsanti",
+    "download": "Salvare un file sul tuo dispositivo quando premi uno dei suoi pulsanti",
+    "host": "Inviare dati a {host} e caricarli da lì",
+    "never": "Non può mai vedere il tuo account, le altre schede o il resto di questa pagina"
+  },
+  "where": {
+    "title": "Dove la trovi",
+    "side": "Nella colonna sinistra di una cartella, sugli schermi larghi",
+    "details_top": "Accanto a una cartella, sopra i dettagli di un file",
+    "view_actions": "Come pulsante sopra i file di una cartella",
+    "nav_actions": "Come pulsante in cima a ogni pagina",
+    "footer_actions": "Come pulsante in fondo a ogni pagina",
+    "notice_actions": "Come pulsante nell’avviso",
+    "view": "In una pagina tutta sua"
+  },
+  "question": {
+    "add": "Aggiungere {name}?",
+    "addText": "Vuole:",
+    "update": "Aggiornare {name}?",
+    "updateText": "La nuova versione vuole anche:",
+    "remove": "Rimuovere {name}?",
+    "removeText": "Ha salvato qualcosa in questo browser. Puoi conservarlo per dopo.",
+    "keepData": "Conserva i dati",
+    "dropData": "Rimuovi tutto",
+    "cancel": "Annulla"
+  },
+  "stopped": {
+    "toast": "{name} è stata disattivata: qualcosa è andato storto",
+    "size": "Disattivata: ha inviato troppo in una volta",
+    "shape": "Disattivata: non ha rispettato le regole delle estensioni",
+    "flood": "Disattivata: ha inviato troppi messaggi",
+    "hang": "Disattivata: ha smesso di rispondere",
+    "start": "Non si è avviata. Controlla la connessione",
+    "failed": "Disattivata: il suo codice ha un errore",
+    "blocked": "CommunityDragon ha ritirato questa versione"
+  },
+  "ownPage": {
+    "notAdded": "Non hai aggiunto questa estensione.",
+    "off": "Questa estensione è disattivata.",
+    "open": "Vedi l’estensione"
+  },
+  "dev": {
+    "title": "Modalità sviluppatore",
+    "mark": "Prova",
+    "text": "Esegue l’estensione che stai scrivendo, direttamente dal tuo computer. Ha gli stessi permessi di ogni altra estensione.",
+    "address": "Indirizzo su questo computer",
+    "load": "Carica",
+    "onlyLocal": "Solo un indirizzo di questo computer: http://localhost o http://127.0.0.1, con una porta",
+    "off": "Disattivata",
+    "noServer": "Nessuna risposta da {address}",
+    "starting": "In avvio",
+    "running": "In esecuzione",
+    "log": "Registro"
+  }
+}

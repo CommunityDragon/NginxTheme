@@ -1,0 +1,93 @@
+{
+  "title": "Rozszerzenia",
+  "search": "Szukaj rozszerzeń",
+  "all": "Wszystkie",
+  "added": "Dodane",
+  "add": "Dodaj",
+  "update": "Zaktualizuj",
+  "remove": "Usuń",
+  "open": "Otwórz",
+  "back": "Wszystkie rozszerzenia",
+  "aboutThis": "O tym rozszerzeniu",
+  "none": "Żadne rozszerzenie nie pasuje do „{q}”.",
+  "clear": "Wyczyść wyszukiwanie",
+  "failed": "Nie udało się wczytać listy. Sprawdź połączenie i spróbuj ponownie.",
+  "retry": "Spróbuj ponownie",
+  "noneAdded": "Nie masz jeszcze żadnych rozszerzeń.",
+  "gone": "To rozszerzenie nie istnieje albo zostało wycofane.",
+  "submit": "Zrób własne rozszerzenie",
+  "keys": "Klawisze",
+  "settings": "Ustawienia",
+  "categories": {
+    "pictures": "Obrazy",
+    "files": "Pliki",
+    "links": "Linki",
+    "notes": "Notatki",
+    "other": "Inne"
+  },
+  "facts": {
+    "title": "Ta wersja",
+    "version": "Wersja",
+    "updated": "Aktualizacja",
+    "size": "Rozmiar",
+    "name": "Id"
+  },
+  "may": {
+    "title": "Co może robić",
+    "always": "Widzieć, w jakim folderze jesteś, co w nim jest i który plik jest wybrany",
+    "files": "Czytać pliki CommunityDragon",
+    "clipboard": "Kopiować tekst, gdy naciśniesz jeden z jego przycisków",
+    "download": "Zapisać plik na twoim urządzeniu, gdy naciśniesz jeden z jego przycisków",
+    "host": "Wysyłać dane do {host} i pobierać je stamtąd",
+    "never": "Nigdy nie zobaczy twojego konta, innych kart ani reszty tej strony"
+  },
+  "where": {
+    "title": "Gdzie je znajdziesz",
+    "side": "W lewej kolumnie folderu, na szerokich ekranach",
+    "details_top": "Obok folderu, nad szczegółami pliku",
+    "view_actions": "Jako przycisk nad plikami folderu",
+    "nav_actions": "Jako przycisk na górze każdej strony",
+    "footer_actions": "Jako przycisk na dole każdej strony",
+    "notice_actions": "Jako przycisk w powiadomieniu",
+    "view": "Na własnej stronie"
+  },
+  "question": {
+    "add": "Dodać {name}?",
+    "addText": "Chce:",
+    "update": "Zaktualizować {name}?",
+    "updateText": "Nowa wersja chce też:",
+    "remove": "Usunąć {name}?",
+    "removeText": "To rozszerzenie zapisało coś w tej przeglądarce. Możesz to zachować na później.",
+    "keepData": "Zachowaj dane",
+    "dropData": "Usuń wszystko",
+    "cancel": "Anuluj"
+  },
+  "stopped": {
+    "toast": "Wyłączono {name}: coś poszło nie tak",
+    "size": "Wyłączone: wysłało zbyt dużo naraz",
+    "shape": "Wyłączone: złamało zasady dla rozszerzeń",
+    "flood": "Wyłączone: wysłało zbyt wiele wiadomości",
+    "hang": "Wyłączone: przestało odpowiadać",
+    "start": "Nie uruchomiło się. Sprawdź połączenie",
+    "failed": "Wyłączone: jego kod ma błąd",
+    "blocked": "CommunityDragon wycofało tę wersję"
+  },
+  "ownPage": {
+    "notAdded": "Nie masz tego rozszerzenia.",
+    "off": "To rozszerzenie jest wyłączone.",
+    "open": "Zobacz rozszerzenie"
+  },
+  "dev": {
+    "title": "Tryb programisty",
+    "mark": "Test",
+    "text": "Uruchamia rozszerzenie, które piszesz, prosto z twojego komputera. Ma takie same prawa jak każde inne rozszerzenie.",
+    "address": "Adres na tym komputerze",
+    "load": "Wczytaj",
+    "onlyLocal": "Tylko adres na tym komputerze: http://localhost lub http://127.0.0.1, z portem",
+    "off": "Wyłączony",
+    "noServer": "Nic nie odpowiada pod adresem {address}",
+    "starting": "Uruchamianie",
+    "running": "Działa",
+    "log": "Dziennik"
+  }
+}

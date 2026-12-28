@@ -1,0 +1,93 @@
+{
+  "title": "Ekstensi",
+  "search": "Cari ekstensi",
+  "all": "Semua",
+  "added": "Ditambahkan",
+  "add": "Tambah",
+  "update": "Perbarui",
+  "remove": "Hapus",
+  "open": "Buka",
+  "back": "Semua ekstensi",
+  "aboutThis": "Tentang ekstensi ini",
+  "none": "Tidak ada ekstensi yang cocok dengan “{q}”.",
+  "clear": "Hapus pencarian",
+  "failed": "Daftar tidak bisa dimuat. Periksa koneksimu lalu coba lagi.",
+  "retry": "Coba lagi",
+  "noneAdded": "Kamu belum menambahkan ekstensi apa pun.",
+  "gone": "Ekstensi ini tidak ada, atau sudah ditarik.",
+  "submit": "Buat ekstensimu sendiri",
+  "keys": "Tombol pintas",
+  "settings": "Pengaturan",
+  "categories": {
+    "pictures": "Gambar",
+    "files": "File",
+    "links": "Tautan",
+    "notes": "Catatan",
+    "other": "Lainnya"
+  },
+  "facts": {
+    "title": "Versi ini",
+    "version": "Versi",
+    "updated": "Diperbarui",
+    "size": "Ukuran",
+    "name": "Id"
+  },
+  "may": {
+    "title": "Yang boleh dilakukan",
+    "always": "Melihat kamu ada di folder mana, apa isinya, dan file mana yang kamu pilih",
+    "files": "Membaca file CommunityDragon",
+    "clipboard": "Menyalin teks saat kamu menekan salah satu tombolnya",
+    "download": "Menyimpan file ke perangkatmu saat kamu menekan salah satu tombolnya",
+    "host": "Mengirim ke {host} dan memuat dari sana",
+    "never": "Ekstensi tidak pernah bisa melihat akunmu, tab lain, atau bagian lain halaman ini"
+  },
+  "where": {
+    "title": "Di mana letaknya",
+    "side": "Di kolom kiri folder, pada layar lebar",
+    "details_top": "Di samping folder, di atas detail file",
+    "view_actions": "Sebagai tombol di atas file dalam folder",
+    "nav_actions": "Sebagai tombol di bagian atas setiap halaman",
+    "footer_actions": "Sebagai tombol di bagian bawah setiap halaman",
+    "notice_actions": "Sebagai tombol di pemberitahuan",
+    "view": "Di halamannya sendiri"
+  },
+  "question": {
+    "add": "Tambahkan {name}?",
+    "addText": "Ekstensi ini ingin:",
+    "update": "Perbarui {name}?",
+    "updateText": "Versi baru juga ingin:",
+    "remove": "Hapus {name}?",
+    "removeText": "Ekstensi ini menyimpan sesuatu di browser ini. Kamu bisa menyimpannya untuk nanti.",
+    "keepData": "Simpan datanya",
+    "dropData": "Hapus semuanya",
+    "cancel": "Batal"
+  },
+  "stopped": {
+    "toast": "{name} dimatikan: ada yang salah",
+    "size": "Dimatikan: mengirim terlalu banyak sekaligus",
+    "shape": "Dimatikan: melanggar aturan ekstensi",
+    "flood": "Dimatikan: mengirim terlalu banyak pesan",
+    "hang": "Dimatikan: berhenti menjawab",
+    "start": "Tidak bisa dimulai. Periksa koneksimu",
+    "failed": "Dimatikan: ada kesalahan di kodenya",
+    "blocked": "CommunityDragon menarik versi ini"
+  },
+  "ownPage": {
+    "notAdded": "Kamu belum menambahkan ekstensi ini.",
+    "off": "Ekstensi ini dimatikan.",
+    "open": "Lihat ekstensinya"
+  },
+  "dev": {
+    "title": "Mode pengembang",
+    "mark": "Uji",
+    "text": "Menjalankan ekstensi yang sedang kamu tulis, langsung dari komputermu. Haknya sama dengan ekstensi lain.",
+    "address": "Alamat di komputer ini",
+    "load": "Muat",
+    "onlyLocal": "Hanya alamat di komputer ini: http://localhost atau http://127.0.0.1, dengan port",
+    "off": "Mati",
+    "noServer": "Tidak ada jawaban di {address}",
+    "starting": "Memulai",
+    "running": "Berjalan",
+    "log": "Log"
+  }
+}
