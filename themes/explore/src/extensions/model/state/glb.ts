@@ -45,7 +45,9 @@ interface Draft {
   accessors: Json[];
 }
 
-export function writeGlb(source: GlbSource): Uint8Array<ArrayBuffer> {
+export function writeGlb(wanted: GlbSource): Uint8Array<ArrayBuffer> {
+  // glTF has no empty lists, and some meshes have a part without triangles
+  const source = { ...wanted, parts: wanted.parts.filter(({ indexCount }) => indexCount > 0) };
   const draft: Draft = { bytes: [], size: 0, bufferViews: [], accessors: [] };
   const looks = writeMaterials(draft, source);
   const rig = source.skeleton && jointsOf(source.mesh, source.skeleton);

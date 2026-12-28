@@ -1,0 +1,152 @@
+// What the model viewer reads from .bin.json files and from the page's address
+// (src/extensions/model/state/skin.ts, clips.ts, address.ts).
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { picksHash, readPicks, subjectOf } from "../../src/extensions/model/state/address.ts";
+import { labelOf, readClips } from "../../src/extensions/model/state/clips.ts";
+import { readSkin } from "../../src/extensions/model/state/skin.ts";
+
+const material = (path: string, label = "Diffuse_Texture") => ({
+  samplerValues: [
+    { TextureName: "Mask", texturePath: "ASSETS/Characters/Lux/Mask.tex" },
+    { TextureName: label, texturePath: path },
+  ],
+});
+
+/** a skin with a second form, as Elementalist Lux has them */
+const SKIN = {
+  __linked: ["DATA/Characters/Lux/Lux.bin"],
+  "Characters/Lux/Skins/Skin7": {
+    skinMeshProperties: {
+      skeleton: "ASSETS/Characters/Lux/Skins/Skin07/Lux_Skin07.skl",
+      simpleSkin: "ASSETS/Characters/Lux/Skins/Skin07/Lux_Skin07.skn",
+      texture: "ASSETS/Characters/Lux/Skins/Skin07/Lux_Skin07_TX_CM.tex",
+      initialSubmeshToHide: "Wings, Recall_Orb",
+      materialOverride: [
+        { submesh: "Hair", texture: "ASSETS/Characters/Lux/Hair.dds" },
+        { submesh: "Staff", material: "Materials/Staff" },
+      ],
+    },
+    skinAnimationProperties: { animationGraphData: "Characters/Lux/Animations/Skin7" },
+  },
+  "Materials/Staff": material("ASSETS/Characters/Lux/Staff.tex"),
+  Form: {
+    mGearData: {
+      skinMeshProperties: {
+        skeleton: "ASSETS/Characters/Lux/Skins/Skin07/Lux_Skin07_Fire.skl",
+        simpleSkin: "ASSETS/Characters/Lux/Skins/Skin07/Lux_Skin07_Fire.skn",
+        texture: "ASSETS/Characters/Lux/Skins/Skin07/Lux_Skin07_Fire_TX_CM.tex",
+      },
+    },
+  },
+};
+
+test("a skin's files, textures, hidden parts and forms", () => {
+  const skin = readSkin(SKIN);
+  assert.ok(skin);
+  const [own, fire] = skin.models;
+  assert.equal(skin.animations, "data/characters/lux/animations/skin7.bin.json");
+  assert.equal(own.mesh, "assets/characters/lux/skins/skin07/lux_skin07.skn");
+  assert.equal(own.texture, "assets/characters/lux/skins/skin07/lux_skin07_tx_cm.png");
+  assert.equal(own.textures.get("hair"), "assets/characters/lux/hair.png");
+  assert.equal(own.textures.get("staff"), "assets/characters/lux/staff.png");
+  assert.deepEqual([...own.hidden], ["wings", "recall_orb"]);
+  assert.equal(fire.name, "fire");
+});
+
+test("the fields of older patches, which start with another letter case", () => {
+  const { skinMeshProperties: mesh, ...rest } = SKIN["Characters/Lux/Skins/Skin7"];
+  const skin = readSkin({ Skin: { SkinMeshProperties: mesh, ...rest } });
+  assert.equal(skin?.models[0].mesh, "assets/characters/lux/skins/skin07/lux_skin07.skn");
+});
+
+test("a .bin.json without a mesh is no skin", () => {
+  assert.equal(readSkin({ __linked: [], Other: { name: "x" } }), undefined);
+});
+
+const atomic = (file: string, more = {}) => ({
+  mAnimationResourceData: { mAnimationFilePath: `ASSETS/Characters/Ahri/${file}.anm` },
+  ...more,
+});
+
+const GRAPH = {
+  Graph: {
+    mClipDataMap: {
+      Spell1: atomic("Spell1", {
+        startFrame: 3,
+        mEventDataMap: {
+          Orb: {
+            __type: "SubmeshVisibilityEventData",
+            mStartFrame: 4,
+            mEndFrame: 9,
+            mShowSubmeshList: ["Orb"],
+          },
+          Hand: {
+            __type: "JointSnapEventData",
+            mJointNameToOverride: "Weapon",
+            mJointNameToSnapTo: "L_Hand",
+          },
+        },
+      }),
+      Idle1: { mClipNameList: ["Idle_In", "Idle_Draw"] },
+      Idle_In: atomic("Idle_In"),
+      Idle_Draw: {
+        mSelectorPairDataList: [
+          { mClipName: "Idle_Rare", mProbability: 0.1 },
+          { mClipName: "Idle_Often", mProbability: 0.9 },
+        ],
+      },
+      Idle_Rare: atomic("Idle_Rare"),
+      Idle_Often: atomic("Idle_Often"),
+      Run: atomic("Run"),
+      "{1efabc75}": atomic("Ahri_Base_Backflip"),
+      "{0dfabc75}": atomic("Run"),
+    },
+  },
+};
+
+test("a graph's clips, idle and run first, each file once", () => {
+  const { clips, idle } = readClips(GRAPH, "ahri");
+  assert.deepEqual(
+    clips.map(({ name }) => name),
+    ["Idle_In", "Idle_Often", "Idle_Rare", "Run", "Spell1", "backflip"],
+  );
+  // a sequence ends in its last clip, a draw in the likeliest one
+  assert.equal(idle?.name, "Idle_Often");
+
+  const spell = clips[4];
+  assert.deepEqual([spell.from, spell.label], [3, "Spell 1 (Q)"]);
+  assert.deepEqual(spell.partChanges, [{ from: 4, to: 9, shown: ["orb"], hidden: [] }]);
+  assert.equal(spell.snaps[0].target, "L_Hand");
+});
+
+test("a graph whose clips point at each other ends", () => {
+  const circle = { mClipDataMap: { Idle1: { mClipNameList: ["Idle1"] } } };
+  assert.equal(readClips({ circle }, "ahri").idle, undefined);
+});
+
+test("clip names as words", () => {
+  assert.equal(labelOf("Attack1_ToIdle"), "Attack 1 to idle");
+  assert.equal(labelOf("Spell4_Wndup"), "Spell 4 (R) windup");
+  assert.equal(labelOf("RunFast"), "Run fast");
+});
+
+test("the character, skin and mesh of an address", () => {
+  const folder = "game/assets/characters/ahri/skins/skin07/";
+  assert.deepEqual(subjectOf(folder, "?view=model&file=Ahri_Skin07.skn"), {
+    character: "ahri",
+    skin: 7,
+    file: "assets/characters/ahri/skins/skin07/ahri_skin07.skn",
+  });
+  assert.deepEqual(subjectOf("game/data/characters/ahri/", "?view=model&file=../x.skn"), {
+    character: "ahri",
+    skin: 0,
+    file: "",
+  });
+});
+
+test("what the visitor picked survives the address", () => {
+  const picks = { skin: 7, form: "fire", clip: "Spell1 & more" };
+  assert.deepEqual(readPicks(picksHash(picks)), picks);
+  assert.deepEqual(readPicks("#skin=abc"), { skin: undefined, form: undefined, clip: undefined });
+});

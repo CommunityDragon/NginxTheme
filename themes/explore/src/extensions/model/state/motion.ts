@@ -23,7 +23,7 @@ export function fitMotion(animation: Animation, clip: Clip, skeleton: Skeleton):
   const to = Math.min(Math.max(from, Math.round(clip.to)), last);
   const motion: Motion = {
     frameCount: to - from + 1,
-    frameTime: clip.frameTime || animation.frameTime,
+    frameTime: clip.frameTime || animation.frameTime || 1 / 30,
     tracks: skeleton.joints.map(({ name }) => {
       const track = animation.tracks.get(jointHash(name));
       return track && cut(track, from, to + 1);
