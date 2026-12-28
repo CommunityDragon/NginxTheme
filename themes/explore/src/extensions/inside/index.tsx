@@ -6,6 +6,7 @@
 // the parts of the game and the patches in #side (view.side), and the fields with the files found
 // in #center (view.center). "/" goes to the text field.
 import { defineExtension } from "../../api";
+import { focusOnSlash } from "../../lib/focus-on-slash";
 import "../../styles/tool-views.css";
 import { Inside } from "./components/Inside";
 import { SideList } from "./components/SideList";
@@ -20,20 +21,3 @@ export default defineExtension<typeof manifest>((ext) => {
   const center = page.render("view.center", <Inside t={t} search={search} />, { class: "inside" });
   focusOnSlash(center, signal);
 });
-
-/** "/" jumps to the text field instead of opening site search (Ctrl+K still opens it) */
-function focusOnSlash(center: HTMLElement, signal: AbortSignal) {
-  addEventListener(
-    "keydown",
-    (e) => {
-      const isTyping = (e.target as Element).closest?.("input,textarea,select,[contenteditable]");
-      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || isTyping) {
-        return;
-      }
-      e.preventDefault();
-      e.stopPropagation();
-      center.querySelector("input")?.focus();
-    },
-    { capture: true, signal },
-  );
-}

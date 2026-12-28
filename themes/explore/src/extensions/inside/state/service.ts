@@ -1,4 +1,5 @@
-// The search service: https://github.com/CommunityDragon/FileSearch, on this site under /inside/.
+// The search service, on this site under /inside/.
+import { askService } from "../../../lib/service";
 import type { Query } from "./query";
 
 /** a place in a file, cut to the part around the match */
@@ -34,32 +35,6 @@ export interface Pack {
   files: number;
 }
 
-/** a search the service did not answer */
-export class SearchError extends Error {
-  declare status: number;
-  constructor(status: number) {
-    super(`search: ${status}`);
-    this.status = status;
-  }
-}
-
-/** how long to wait before the one more try after a server error (the service restarts in a second) */
-const RETRY_AFTER_MS = 1500;
-const SERVER_ERROR = 500;
-
-/** the service's JSON answer; a server error gets one more try */
-async function ask<T>(url: string, signal: AbortSignal): Promise<T> {
-  let response = await fetch(url, { signal });
-  if (response.status >= SERVER_ERROR) {
-    await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS));
-    response = await fetch(url, { signal });
-  }
-  if (!response.ok) {
-    throw new SearchError(response.status);
-  }
-  return (await response.json()) as T;
-}
-
 /** the service's name for a patch: "lol/latest" is "lol-latest" */
 export const packName = (patch: string) => patch.replace("/", "-");
 
@@ -75,8 +50,9 @@ export function find(patch: string, query: Query, signal: AbortSignal, after = 0
   if (after) {
     params.set("after", String(after));
   }
-  return ask<FoundPage>(`/inside/search?${params}`, signal);
+  return askService<FoundPage>(`/inside/search?${params}`, signal);
 }
 
 /** the patches that can be searched, by name ("lol-latest") */
-export const packs = (signal: AbortSignal) => ask<Record<string, Pack>>("/inside/patches", signal);
+export const packs = (signal: AbortSignal) =>
+  askService<Record<string, Pack>>("/inside/patches", signal);

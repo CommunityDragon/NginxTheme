@@ -2,8 +2,9 @@
 // until the next one is in, so the page does not jump while someone types.
 import { signal } from "@preact/signals";
 import { pageUrl } from "../../../lib/page-url";
+import { ServiceError } from "../../../lib/service";
 import { addressOf, isTooShort, type Query, queryInAddress } from "./query";
-import { type FoundPage, find, SearchError } from "./service";
+import { type FoundPage, find } from "./service";
 
 /** how long typing pauses before it searches */
 const TYPING_PAUSE_MS = 250;
@@ -91,10 +92,10 @@ export function createSearch(patch: string, ended: AbortSignal) {
 }
 
 function statusOf(error: unknown): Status {
-  if (error instanceof SearchError && error.status === NOT_FOUND) {
+  if (error instanceof ServiceError && error.status === NOT_FOUND) {
     return "missing";
   }
-  return error instanceof SearchError && BUSY.includes(error.status) ? "crowded" : "failed";
+  return error instanceof ServiceError && BUSY.includes(error.status) ? "crowded" : "failed";
 }
 
 /** the same search on another patch ("lol/pbe") */
