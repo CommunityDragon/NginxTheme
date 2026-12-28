@@ -577,6 +577,7 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
 | `model`                                            | `loadModel`: all of the above for one skin                                                |
 | `motion`, `matrix`, `bounds`, `camera`, `renderer` | the pose at a moment, the space it takes, where to look from, and drawing it with WebGL 2 |
 | `graphics`                                         | the bits of WebGL that the model and its effects share                                    |
+| `materials/`                                       | how the parts that are more than a texture look, see below                                |
 | `effects.ts`, `effects/`                           | the game's effects on the model, see below                                                |
 | `glb`, `save`                                      | write the `.glb` and hand it to the browser                                               |
 | `viewer`                                           | the state the components read, and the one place that changes it                          |
@@ -587,6 +588,13 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
   everything after them, the `.glb` too, is right-handed.
 - **Animations** (`.skl`, `.anm`) are online for the newest live patch and PBE only. Any other patch
   shows the model standing still and says so.
+- **Materials.** Fire, gold, glass, patterns that run over a cloak: most new skins have parts that the
+  game draws with a shader of its own and up to twenty textures. `material` reads what a skin says about
+  such a part, `looks` has a shader of ours for each of the game's most used ones, `shader` puts the
+  part's numbers and switches into it, and `painter` draws. The game's shaders are not public: a look does
+  what the names of its settings say, and leaves out glow around bright spots and moving vertices. A
+  shader without a look is drawn with its main texture. `node tooling/model/looks.ts` lists what the
+  newest skins use and what has no look yet, and with `--page` writes a page that compiles them all.
 - **Effects.** The orb in Ahri's hand and everything her spells send out are effects: a definition in
   a `.bin.json` lists _emitters_, each of which sends out particles. The viewer plays them as the
   game does: the ones a skin always has, the ones an animation starts at one of its frames, and any

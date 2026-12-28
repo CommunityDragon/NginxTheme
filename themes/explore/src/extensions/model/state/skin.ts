@@ -2,9 +2,18 @@
 // is made of, which texture each part of the mesh wears, and which parts the game hides at first.
 // Field names changed with the patches (material, Material), so they are read in any case.
 
+import {
+  field,
+  filePath,
+  listField,
+  type Material,
+  mainTexture,
+  readMaterial,
+  textField,
+} from "./materials/material.ts";
+
 /** a .bin.json: its objects by path */
 export type BinJson = Record<string, unknown>;
-type Fields = Record<string, unknown>;
 
 /** one model of a skin. Every path is under game/, in small letters, a texture's as the PNG it was
  *  exported to */
@@ -13,12 +22,17 @@ export interface SkinModel {
   name: string;
   mesh: string;
   skeleton: string;
-  /** the texture of the parts not in `textures` */
+  /** the texture of the parts not in `textures`, and what else they are drawn with */
   texture: string;
+  material: Material | undefined;
   /** by the part's name in small letters */
   textures: Map<string, string>;
+  /** what else a part in `textures` is drawn with */
+  materials: Map<string, Material>;
   /** the parts the game hides until something shows them, in small letters */
   hidden: Set<string>;
+  /** the parts in the order the game draws them, in small letters; the others come first */
+  order: string[];
 }
 
 /** what a skin's .bin.json says */
@@ -29,34 +43,16 @@ export interface Skin {
   animations: string;
 }
 
-/** a field, whatever the case of its first letters */
-function field(object: unknown, name: string): unknown {
-  if (typeof object !== "object" || object === null) {
-    return undefined;
-  }
-  const wanted = name.toLowerCase();
-  const key = Object.keys(object).find((candidate) => candidate.toLowerCase() === wanted);
-  return key === undefined ? undefined : (object as Fields)[key];
-}
-
-const textField = (object: unknown, name: string) => {
-  const value = field(object, name);
-  return typeof value === "string" ? value : "";
-};
-
-const listField = (object: unknown, name: string) => {
-  const value = field(object, name);
-  return Array.isArray(value) ? value : [];
-};
-
-/** a path of the game's as it is under game/ here: small letters, textures as .png */
-export const filePath = (path: string) => path.toLowerCase().replace(/\.(tex|dds|tga)$/, ".png");
-
 /** the file a link to another .bin's object is in: "Characters/Ahri/Animations/Skin0" */
 export const linkedBin = (link: string) => (link ? `data/${link.toLowerCase()}.bin.json` : "");
 
-/** the skin the file is about; undefined when it names no mesh */
-export function readSkin(bin: BinJson): Skin | undefined {
+/** the skin the file is about; undefined when it names no mesh. `elsewhere` finds a material that is not
+ *  in the file */
+export function readSkin(
+  bin: BinJson,
+  elsewhere: (link: string) => unknown = () => undefined,
+): Skin | undefined {
+  const materialAt = (link: string) => readMaterial(link && (bin[link] ?? elsewhere(link)));
   const objects = Object.values(bin);
   const main = objects.find((object) =>
     textField(field(object, "skinMeshProperties"), "simpleSkin"),
@@ -65,12 +61,12 @@ export function readSkin(bin: BinJson): Skin | undefined {
     return undefined;
   }
 
-  const own = readModel(field(main, "skinMeshProperties"), bin);
+  const own = readModel(field(main, "skinMeshProperties"), materialAt);
   // the forms a skin changes into; one with the skin's own mesh only shows and hides parts of it
   const forms = objects
     .map((object) => field(field(object, "mGearData"), "skinMeshProperties"))
     .filter((mesh) => textField(mesh, "simpleSkin") !== "")
-    .map((mesh) => readModel(mesh, bin))
+    .map((mesh) => readModel(mesh, materialAt))
     .filter((form) => form.mesh !== own.mesh);
   return {
     models: nameModels([own, ...forms]),
@@ -78,21 +74,42 @@ export function readSkin(bin: BinJson): Skin | undefined {
   };
 }
 
-function readModel(mesh: unknown, bin: BinJson): SkinModel {
+/** whether a part has a material that is not in the skin's own file */
+export function hasMaterialsElsewhere(bin: BinJson) {
+  return Object.values(bin)
+    .map((object) => field(object, "skinMeshProperties"))
+    .flatMap((mesh) => [mesh, ...listField(mesh, "materialOverride")])
+    .map((wearer) => textField(wearer, "material"))
+    .some((link) => link !== "" && bin[link] === undefined);
+}
+
+function readModel(mesh: unknown, materialAt: (link: string) => Material | undefined): SkinModel {
   const textures = new Map<string, string>();
+  const materials = new Map<string, Material>();
   for (const override of listField(mesh, "materialOverride")) {
-    const texture = textureOf(override, bin);
+    const part = textField(override, "submesh").toLowerCase();
+    const material = materialAt(textField(override, "material"));
+    const texture = filePath(textField(override, "texture")) || (material && mainTexture(material));
     if (texture) {
-      textures.set(textField(override, "submesh").toLowerCase(), texture);
+      textures.set(part, texture);
+    }
+    if (material) {
+      materials.set(part, material);
     }
   }
+
+  const whole = materialAt(textField(mesh, "material"));
   return {
     name: "",
-    mesh: filePath(textField(mesh, "simpleSkin")),
-    skeleton: filePath(textField(mesh, "skeleton")),
-    texture: textureOf(mesh, bin),
+    mesh: filePath(textField(mesh, "simpleSkin"), "skn"),
+    skeleton: filePath(textField(mesh, "skeleton"), "skl"),
+    // a skin with a material may still name the texture of the champion it was made from
+    texture: (whole && mainTexture(whole)) || filePath(textField(mesh, "texture")),
+    material: whole,
     textures,
+    materials,
     hidden: new Set(partNames(textField(mesh, "initialSubmeshToHide"))),
+    order: partNames(textField(mesh, "submeshRenderOrder")),
   };
 }
 
@@ -102,29 +119,6 @@ const partNames = (names: string) =>
     .toLowerCase()
     .split(/[\s,]+/)
     .filter(Boolean);
-
-/** the texture of a mesh or of one of its parts: its own, else the main one of its material */
-function textureOf(owner: unknown, bin: BinJson) {
-  const own = textField(owner, "texture");
-  return filePath(own || materialTexture(bin[textField(owner, "material")]));
-}
-
-/** a material names several textures (masks, noise, the look of another state). The one that looks
- *  like the model is its diffuse one; a second look is an "Alt_" or has a number */
-function materialTexture(material: unknown) {
-  const samplers = listField(material, "samplerValues").map((sampler) => {
-    const values = Object.values(sampler as Fields).filter((value) => typeof value === "string");
-    const path = values.find((value) => /\.(tex|dds|tga)$/i.test(value)) ?? "";
-    const label = values.filter((value) => value !== path).join(" ");
-    return { label, path };
-  });
-  const isMain = ({ label }: { label: string }) => /diffuse/i.test(label) && !/alt|\d/i.test(label);
-  const found =
-    samplers.find(isMain) ??
-    samplers.find(({ label }) => /diffuse/i.test(label)) ??
-    samplers.find(({ path }) => /_(tx_)?cm\./i.test(path));
-  return found?.path ?? "";
-}
 
 /** names each model after what its mesh's file name has and the first one's has not; the ones that
  *  share a file name after their folder ("luxdark" is "dark") */

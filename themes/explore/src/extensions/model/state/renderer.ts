@@ -14,6 +14,7 @@ import {
   setPose,
   uploadMesh,
 } from "./graphics.ts";
+import { createDresser, type Dress } from "./materials/painter.ts";
 import type { Skeleton } from "./skl.ts";
 import type { Mesh, MeshPart } from "./skn.ts";
 
@@ -89,6 +90,8 @@ export interface Frame {
   matrices: Float32Array;
   view: View;
   effects: EffectLayers | undefined;
+  /** the time by which flames and running patterns move */
+  seconds: number;
   /** the spot on the ground: where (x, z), how wide, and its colour (red, green, blue, strength) */
   ground: { place: number[]; tint: number[] };
 }
@@ -110,6 +113,8 @@ export interface Renderer {
   setMesh(mesh: Mesh, skeleton: Skeleton | undefined): void;
   /** a part's texture; a part without one is drawn in grey */
   setTexture(part: MeshPart, image: ImageBitmap | undefined): void;
+  /** what a part is drawn with instead of its texture */
+  setDress(part: MeshPart, dress: Dress): void;
   draw(frame: Frame): void;
   /** the canvas's width by its height, after fitting its pixels to its size on the page */
   resize(): number;
@@ -127,6 +132,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
   const square = groundSquare(gl);
   const pose = createPose(gl);
   const plain = colorTexture(gl, PLAIN);
+  const dresser = createDresser(gl);
   const textures = new Map<MeshPart, WebGLTexture>();
   /** the textures by their picture: several parts often share one */
   const images = new Map<ImageBitmap, WebGLTexture>();
@@ -141,6 +147,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
     }
     images.clear();
     textures.clear();
+    dresser.clear();
     model = undefined;
   };
 
@@ -170,7 +177,8 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
     gl.colorMask(true, true, true, true);
   };
 
-  const drawMesh = ({ parts, matrices, view }: Frame, { vertices }: MeshBuffers) => {
+  const drawMesh = (frame: Frame, model: MeshBuffers) => {
+    const { parts, matrices, view } = frame;
     gl.useProgram(meshShader.program);
     gl.uniformMatrix4fv(meshShader.uniform("view"), false, view.viewProjection);
     gl.uniform1i(meshShader.uniform("pose"), 1);
@@ -178,14 +186,15 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
     gl.bindTexture(gl.TEXTURE_2D, pose);
     setPose(gl, matrices);
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindVertexArray(vertices);
+    gl.bindVertexArray(model.vertices);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    for (const part of parts) {
+    for (const part of parts.filter((candidate) => !dresser.has(candidate))) {
       gl.bindTexture(gl.TEXTURE_2D, textures.get(part) ?? plain);
       gl.drawElements(gl.TRIANGLES, part.indexCount, gl.UNSIGNED_INT, part.firstIndex * 4);
     }
     gl.disable(gl.BLEND);
+    dresser.draw(frame, model);
   };
 
   return {
@@ -199,6 +208,14 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
         const texture = images.get(image) ?? imageTexture(gl, image);
         images.set(image, texture);
         textures.set(part, texture);
+      }
+    },
+    setDress(part, dress) {
+      try {
+        dresser.dress(part, dress);
+      } catch (error) {
+        // the part keeps its texture
+        console.error(dress.material.shader, error);
       }
     },
     draw(frame) {

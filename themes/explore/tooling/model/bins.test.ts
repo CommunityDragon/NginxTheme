@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { picksHash, readPicks, subjectOf } from "../../src/extensions/model/state/address.ts";
 import { labelOf, readClips } from "../../src/extensions/model/state/clips.ts";
-import { readSkin } from "../../src/extensions/model/state/skin.ts";
+import { hasMaterialsElsewhere, readSkin } from "../../src/extensions/model/state/skin.ts";
 
 const material = (path: string, label = "Diffuse_Texture") => ({
   samplerValues: [
@@ -58,6 +58,18 @@ test("the fields of older patches, which start with another letter case", () => 
   const { skinMeshProperties: mesh, ...rest } = SKIN["Characters/Lux/Skins/Skin7"];
   const skin = readSkin({ Skin: { SkinMeshProperties: mesh, ...rest } });
   assert.equal(skin?.models[0].mesh, "assets/characters/lux/skins/skin07/lux_skin07.skn");
+});
+
+test("a material for the whole skin, some of it in the file its skins share", () => {
+  const { skinMeshProperties: mesh, ...rest } = SKIN["Characters/Lux/Skins/Skin7"];
+  const bin = { Skin: { skinMeshProperties: { ...mesh, Material: "Materials/Body" }, ...rest } };
+  const shared = { "Materials/Body": material("ASSETS/Characters/Lux/Body_TX_CM.tex") };
+  assert.equal(hasMaterialsElsewhere(bin), true);
+  assert.equal(hasMaterialsElsewhere({ ...bin, ...shared, ...SKIN }), false);
+  const skin = readSkin(bin, (link) => shared[link as keyof typeof shared]);
+  // the texture beside it is that of the skin it was made from
+  assert.equal(skin?.models[0].texture, "assets/characters/lux/body_tx_cm.png");
+  assert.ok(skin?.models[0].material);
 });
 
 test("a .bin.json without a mesh is no skin", () => {

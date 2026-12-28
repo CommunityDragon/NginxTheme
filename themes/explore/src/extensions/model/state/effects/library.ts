@@ -2,7 +2,7 @@
 // are one large file (14 MB of JSON for Ahri), so it stays text: each effect is looked up in it and read
 // when something wants to play it.
 import { type Animation, parseAnm } from "../anm.ts";
-import { type Downloads, ifPresent } from "../files.ts";
+import type { Downloads } from "../files.ts";
 import { durationOf, fitMotion, skinMatrices, worldsAt } from "../motion.ts";
 import type { BinJson } from "../skin.ts";
 import { parseSkl } from "../skl.ts";
@@ -32,15 +32,6 @@ export interface Library extends Assets, RunContext {
 interface Pending<Value> {
   value: Value | undefined;
   done: Promise<void>;
-}
-
-/** the texts to look in; a character's are the same for all of its skins */
-export async function loadDefinitions(root: string, character: string, downloads: Downloads) {
-  const folder = `${root}data/characters/${character}/${character}`;
-  const texts = await Promise.all(
-    ["_multi", ""].map((kind) => ifPresent(downloads.bytes(`${folder}${kind}.bin.json`))),
-  );
-  return texts.map((bytes) => (bytes ? new TextDecoder().decode(bytes) : ""));
 }
 
 /** the effects of a skin. `onFile` runs when a file is there that was not when something wanted it */

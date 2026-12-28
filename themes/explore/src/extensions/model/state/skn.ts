@@ -11,6 +11,11 @@ const BOUNDS_SIZE = 40;
 /** version 4's flag for triangles that count each part's vertices from 0. Files without it, all from
  *  before late 2026, count through the whole mesh */
 const COUNTS_BY_PART = 2;
+/** version 4's flag for parts with a list of their own of the influences they use. A vertex names one in a
+ *  byte, and a skeleton can have more than those 256 */
+const HAS_PART_LISTS = 1;
+/** a list names its part in the low bits; the high bit marks the last list */
+const PART_OF_LIST = 0x7f;
 
 /** a named part of the mesh: a run of its indices */
 export interface MeshPart {
@@ -28,7 +33,7 @@ export interface Mesh {
   normals: Float32Array;
   uvs: Float32Array;
   /** four per vertex: places in the skeleton's influences */
-  influences: Uint8Array;
+  influences: Uint16Array;
   /** four per vertex, adding up to 1 */
   weights: Float32Array;
 }
@@ -58,6 +63,7 @@ export function parseSkn(buffer: ArrayBuffer): Mesh {
     parts.push({ name: "Base", firstIndex: 0, indexCount });
   }
 
+  const lists = (flags & HAS_PART_LISTS) === 0 ? new Map() : readPartLists(reader);
   const indices = new Uint32Array(indexCount);
   for (let i = 0; i < indexCount; i += 1) {
     indices[i] = reader.uint16();
@@ -66,7 +72,11 @@ export function parseSkn(buffer: ArrayBuffer): Mesh {
     countThroughMesh(indices, parts, firstVertices);
   }
   turnTriangles(indices);
-  return { parts, indices, ...readVertices(reader, vertexCount, vertexSize) };
+  const mesh = { parts, indices, ...readVertices(reader, vertexCount, vertexSize) };
+  parts.forEach((part, i) => {
+    applyList(mesh, part, lists.get(i));
+  });
+  return mesh;
 }
 
 function readParts(reader: ByteReader, count: number) {
@@ -80,6 +90,38 @@ function readParts(reader: ByteReader, count: number) {
     parts.push({ name, firstIndex: reader.uint32(), indexCount: reader.uint32() });
   }
   return { parts, firstVertices };
+}
+
+/** the influences of the parts that have a list, by the part's number */
+function readPartLists(reader: ByteReader) {
+  const lists = new Map<number, number[]>();
+  const size = reader.uint16();
+  const end = reader.at + size;
+  while (reader.at < end) {
+    const part = reader.uint8() & PART_OF_LIST;
+    const count = reader.uint8();
+    lists.set(
+      part,
+      Array.from({ length: count }, () => reader.uint16()),
+    );
+  }
+  return lists;
+}
+
+/** turns the places in a part's own list into places in the skeleton's */
+function applyList(
+  { indices, influences }: Mesh,
+  { firstIndex, indexCount }: MeshPart,
+  list: number[] | undefined,
+) {
+  if (list === undefined) {
+    return;
+  }
+  for (const vertex of new Set(indices.subarray(firstIndex, firstIndex + indexCount))) {
+    for (let i = vertex * 4; i < vertex * 4 + 4; i += 1) {
+      influences[i] = list[influences[i]] ?? 0;
+    }
+  }
 }
 
 function countThroughMesh(indices: Uint32Array, parts: MeshPart[], firstVertices: number[]) {
@@ -103,7 +145,7 @@ function readVertices(reader: ByteReader, count: number, size: number) {
   const positions = new Float32Array(count * 3);
   const normals = new Float32Array(count * 3);
   const uvs = new Float32Array(count * 2);
-  const influences = new Uint8Array(count * 4);
+  const influences = new Uint16Array(count * 4);
   const weights = new Float32Array(count * 4);
   const start = reader.at;
 

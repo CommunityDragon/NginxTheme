@@ -15,6 +15,7 @@ import type { EffectEntry } from "./effects/library.ts";
 import type { Moment } from "./effects/player.ts";
 import { createEffects } from "./effects.ts";
 import { type Downloads, startDownloads } from "./files.ts";
+import { isMoving } from "./materials/shader.ts";
 import { loadModel, loadMotion, type Model } from "./model.ts";
 import { durationOf, type Motion, skinMatrices, worldsAt } from "./motion.ts";
 import { createRenderer, type Renderer } from "./renderer.ts";
@@ -220,6 +221,8 @@ export function createViewer(ext: PageExt) {
   let lastTick = 0;
   /** the slider was moved: the effects have to go there too */
   let hasJumped = false;
+  /** seconds of play since the page opened: flames go on when the animation starts again */
+  let clock = 0;
   /** where the spot under the model is: x, z and how wide */
   let ground = [0, 0, 1];
 
@@ -256,10 +259,13 @@ export function createViewer(ext: PageExt) {
     if (!renderer || !model.value) {
       return;
     }
-    const { mesh, skeleton, textures } = model.value;
+    const { mesh, skeleton, textures, dresses } = model.value;
     renderer.setMesh(mesh, skeleton);
     for (const [part, { image }] of textures) {
       renderer.setTexture(part, image);
+    }
+    for (const [part, dress] of dresses) {
+      renderer.setDress(part, dress);
     }
   }
 
@@ -271,7 +277,7 @@ export function createViewer(ext: PageExt) {
 
   function tick(now: number) {
     nextFrame = 0;
-    const isRunning = playing.value && (duration.value > 0 || effects.player()?.isBusy() === true);
+    const isRunning = playing.value && isAnythingMoving();
     if (isRunning) {
       // a page that was in the background goes on where it was
       const passed = lastTick > 0 ? Math.min(0.1, (now - lastTick) / 1000) : 0;
@@ -287,7 +293,13 @@ export function createViewer(ext: PageExt) {
     }
   }
 
+  const isAnythingMoving = () =>
+    duration.value > 0 ||
+    effects.player()?.isBusy() === true ||
+    [...(model.value?.dresses.values() ?? [])].some(({ look }) => isMoving(look));
+
   function moveOn(seconds: number) {
+    clock += seconds;
     const next = time.value + seconds;
     const isAgain = duration.value > 0 && next >= duration.value;
     time.value = duration.value > 0 ? next % duration.value : 0;
@@ -304,6 +316,7 @@ export function createViewer(ext: PageExt) {
       matrices: matricesAt(time.value),
       view: camera.look(renderer.resize()),
       effects: effects.layers(),
+      seconds: clock,
       ground: { place: ground, tint: [0.1, 0.1, 0.11, 0.1] },
     });
   }

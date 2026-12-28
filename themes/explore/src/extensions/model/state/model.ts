@@ -2,9 +2,12 @@
 // animations it names.
 import { type Animation, parseAnm } from "./anm.ts";
 import { type Clip, type ClipList, readClips } from "./clips.ts";
-import { type Downloads, ifPresent } from "./files.ts";
+import { objectNamed } from "./effects/objects.ts";
+import { type Downloads, ifPresent, loadDefinitions } from "./files.ts";
+import type { Dress } from "./materials/painter.ts";
+import { lookOf, picturesOf } from "./materials/shader.ts";
 import { fitMotion, type Motion } from "./motion.ts";
-import { type BinJson, readSkin, type SkinModel } from "./skin.ts";
+import { type BinJson, hasMaterialsElsewhere, readSkin, type SkinModel } from "./skin.ts";
 import { parseSkl, type Skeleton } from "./skl.ts";
 import { type Mesh, type MeshPart, parseSkn } from "./skn.ts";
 
@@ -24,6 +27,8 @@ export interface Model {
   /** none on the patches that don't have the skeletons */
   skeleton: Skeleton | undefined;
   textures: Map<MeshPart, Texture>;
+  /** the parts that are drawn with more than a texture */
+  dresses: Map<MeshPart, Dress>;
   clips: ClipList;
 }
 
@@ -47,7 +52,9 @@ export async function loadModel(
   const { root, character, skin, file } = request;
   const folder = `${root}data/characters/${character}/`;
   const bin = await ifPresent(downloads.json<BinJson>(`${folder}skins/skin${skin}.bin.json`));
-  const known = bin && readSkin(bin);
+  const shared =
+    bin && hasMaterialsElsewhere(bin) ? await loadDefinitions(root, character, downloads) : [];
+  const known = bin && readSkin(bin, (link) => firstNamed(shared, link));
   const looks = known?.models ?? [];
   const look = pickLook(looks, request) ?? (file ? bareLook(file) : undefined);
   if (look === undefined) {
@@ -62,16 +69,32 @@ export async function loadModel(
   if (mesh === undefined) {
     return undefined;
   }
+  const load = keepTextures(root, downloads);
+  const [textures, dresses] = await Promise.all([
+    loadTextures({ root, look, parts: mesh.parts, downloads }, load),
+    loadDresses(look, mesh.parts, load),
+  ]);
   return {
     bin: bin ?? {},
     look,
     looks,
     mesh,
     skeleton,
-    textures: await loadTextures(root, look, mesh.parts, downloads),
+    textures,
+    dresses,
     clips: skeleton ? clips : { clips: [], idle: undefined },
   };
 }
+
+const firstNamed = (texts: string[], name: string) => {
+  for (const text of texts) {
+    const found = objectNamed(text, name);
+    if (found !== undefined) {
+      return found;
+    }
+  }
+  return undefined;
+};
 
 function pickLook(looks: SkinModel[], { file, form }: ModelRequest) {
   if (form) {
@@ -86,8 +109,11 @@ const bareLook = (file: string): SkinModel => ({
   mesh: file,
   skeleton: file.replace(/\.skn$/, ".skl"),
   texture: "",
+  material: undefined,
   textures: new Map(),
+  materials: new Map(),
   hidden: new Set(),
+  order: [],
 });
 
 async function loadClips(root: string, path: string, character: string, downloads: Downloads) {
@@ -95,32 +121,70 @@ async function loadClips(root: string, path: string, character: string, download
   return graph ? readClips(graph, character) : { clips: [], idle: undefined };
 }
 
-/** each part's texture; several parts often share one */
-async function loadTextures(
-  root: string,
-  look: SkinModel,
-  parts: MeshPart[],
-  downloads: Downloads,
-) {
+type LoadTexture = (path: string) => Promise<Texture | undefined>;
+
+/** loads each texture once: several parts often share one */
+function keepTextures(root: string, downloads: Downloads): LoadTexture {
+  const loaded = new Map<string, Promise<Texture | undefined>>();
+  return (path) => {
+    const found = loaded.get(path) ?? ifPresent(downloads.bytes(root + path).then(readTexture));
+    loaded.set(path, found);
+    return found;
+  };
+}
+
+interface TextureRequest {
+  root: string;
+  look: SkinModel;
+  parts: MeshPart[];
+  downloads: Downloads;
+}
+
+/** each part's texture */
+async function loadTextures({ root, look, parts, downloads }: TextureRequest, load: LoadTexture) {
   const pathOf = ({ name }: MeshPart) => look.textures.get(name.toLowerCase()) || look.texture;
   const isUnknown = parts.some((part) => pathOf(part) === "");
   const spare = isUnknown ? await findTexture(root, look.mesh, downloads) : "";
-  const paths = new Map(parts.map((part) => [part, pathOf(part) || spare]));
-  const loaded = new Map<string, Promise<Texture | undefined>>();
-  for (const path of paths.values()) {
-    if (path && !loaded.has(path)) {
-      loaded.set(path, ifPresent(downloads.bytes(root + path).then(readTexture)));
-    }
-  }
-
   const textures = new Map<MeshPart, Texture>();
-  for (const [part, path] of paths) {
-    const texture = await loaded.get(path);
+  const work = parts.map(async (part) => {
+    const path = pathOf(part) || spare;
+    const texture = path ? await load(path) : undefined;
     if (texture) {
       textures.set(part, texture);
     }
-  }
+  });
+  await Promise.all(work);
   return textures;
+}
+
+/** the parts whose material the viewer can draw, with the pictures it takes */
+async function loadDresses(look: SkinModel, parts: MeshPart[], load: LoadTexture) {
+  const dresses = new Map<MeshPart, Dress>();
+  const work = parts.map(async (part, i) => {
+    const name = part.name.toLowerCase();
+    const rest = look.textures.has(name) ? undefined : look.material;
+    const material = look.materials.get(name) ?? rest;
+    const shown = material && lookOf(material);
+    if (!shown) {
+      return;
+    }
+    const images = new Map<string, ImageBitmap>();
+    const pictures = picturesOf(shown, material).filter(({ path }) => path !== "");
+    const loading = pictures.map(async (picture) => {
+      const image = (await load(picture.path))?.image;
+      if (image) {
+        images.set(picture.name, image);
+      }
+    });
+    await Promise.all(loading);
+
+    // a part the game's order does not name comes before the ones it does
+    const place = look.order.indexOf(name);
+    const turn = place < 0 ? i - parts.length : place;
+    dresses.set(part, { material, look: shown, images, turn });
+  });
+  await Promise.all(work);
+  return dresses;
 }
 
 async function readTexture(bytes: ArrayBuffer): Promise<Texture> {

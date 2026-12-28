@@ -269,8 +269,12 @@ const PARTS = [
 ];
 export const VERTICES = 6;
 
-/** a .skn of any version the game has had; a version 4 may count each part's vertices from 0 */
-export function meshFile(version: 0 | 1 | 2 | 4, { countsByPart = false } = {}) {
+/** a .skn of any version the game has had. A version 4 may count each part's vertices from 0, and give the
+ *  second part a list of its own influences */
+export function meshFile(
+  version: 0 | 1 | 2 | 4,
+  { countsByPart = false, secondList = [] as number[] } = {},
+) {
   const file = new ByteWriter().words(0x00112233).shorts(version, 1);
   if (version > 0) {
     file.words(PARTS.length);
@@ -279,13 +283,20 @@ export function meshFile(version: 0 | 1 | 2 | 4, { countsByPart = false } = {}) 
     }
   }
   if (version === 4) {
-    file.words(countsByPart ? 2 : 0);
+    file.words((countsByPart ? 2 : 0) + (secondList.length > 0 ? 1 : 0));
   }
   file.words(VERTICES, VERTICES);
   if (version === 4) {
     file.words(56, 1).floats(...new Array(10).fill(0));
   }
 
+  if (secondList.length > 0) {
+    // the high bit: no more lists after this one
+    file
+      .shorts(2 + secondList.length * 2)
+      .bytes(0x81, secondList.length)
+      .shorts(...secondList);
+  }
   file.shorts(0, 1, 2, ...(countsByPart ? [0, 1, 2] : [3, 4, 5]));
   for (let i = 0; i < VERTICES; i += 1) {
     // the influences are numbers in the skeleton's list, and the weights don't quite add up

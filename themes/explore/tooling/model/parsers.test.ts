@@ -159,6 +159,15 @@ test(".skn, version 4 with a count of its own in each part: the same mesh", () =
   assert.deepEqual(parts, parseSkn(meshFile(4)).parts);
 });
 
+test(".skn, version 4 with a part that has its own list of influences", () => {
+  const { influences, positions } = parseSkn(meshFile(4, { secondList: [300, 7, 260] }));
+  const plain = parseSkn(meshFile(4));
+  assert.deepEqual([...influences.subarray(0, 12)], [...plain.influences.subarray(0, 12)]);
+  assert.deepEqual([...influences.subarray(12, 16)], [300, 7, 300, 300]);
+  assert.deepEqual([...influences.subarray(20, 24)], [260, 7, 300, 300]);
+  assert.deepEqual(positions, plain.positions);
+});
+
 for (const version of [0, 1, 2, 4] as const) {
   test(`.skn, version ${version}: parts and vertices`, () => {
     const mesh = parseSkn(meshFile(version));

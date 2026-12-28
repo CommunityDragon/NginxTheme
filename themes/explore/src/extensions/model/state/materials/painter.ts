@@ -1,0 +1,158 @@
+// Draws the parts that have a material: first what is solid of each, then what shines through, in the
+// order the game draws them.
+import type { View } from "../camera.ts";
+import {
+  colorTexture,
+  createShader,
+  imageTexture,
+  type MeshBuffers,
+  type Shader,
+  SKINNING,
+} from "../graphics.ts";
+import type { MeshPart } from "../skn.ts";
+import type { Look } from "./looks.ts";
+import type { Material } from "./material.ts";
+import { fragmentOf, picturesOf, valuesOf } from "./shader.ts";
+
+const VERTEX = `
+in vec3 position;
+in vec3 normal;
+in vec2 uv;
+uniform mat4 view;
+out vec3 facing;
+out vec3 place;
+out vec2 spot;
+${SKINNING}
+void main() {
+  mat4 skin = skinning();
+  facing = mat3(skin) * normal;
+  place = (skin * vec4(position, 1.0)).xyz;
+  spot = uv;
+  gl_Position = view * vec4(place, 1.0);
+}`;
+
+/** a part's material with its pictures loaded */
+export interface Dress {
+  material: Material;
+  look: Look;
+  /** by the names the look has for them; one that is missing is left out */
+  images: Map<string, ImageBitmap>;
+  /** its turn among the parts that shine through */
+  turn: number;
+}
+
+/** a dress on the graphics card */
+interface Coat extends Pick<Dress, "turn"> {
+  shader: Shader;
+  isTwoSided: boolean;
+  textures: { name: string; texture: WebGLTexture }[];
+  values: { name: string; value: number[] }[];
+}
+
+/** what the coats need to know of the picture */
+export interface Scene {
+  parts: MeshPart[];
+  view: View;
+  /** the time the looks move by */
+  seconds: number;
+}
+
+export function createDresser(gl: WebGL2RenderingContext) {
+  const shaders = new Map<string, Shader>();
+  const images = new Map<ImageBitmap, WebGLTexture>();
+  const white = colorTexture(gl, [255, 255, 255, 255]);
+  const black = colorTexture(gl, [0, 0, 0, 255]);
+  let coats = new Map<MeshPart, Coat>();
+
+  const shaderOf = (source: string) => {
+    const shader = shaders.get(source) ?? createShader(gl, VERTEX, source);
+    shaders.set(source, shader);
+    return shader;
+  };
+  const textureOf = (image: ImageBitmap) => {
+    const texture = images.get(image) ?? imageTexture(gl, image);
+    images.set(image, texture);
+    return texture;
+  };
+
+  const wear = ({ shader, isTwoSided, textures, values }: Coat, { view, seconds }: Scene) => {
+    gl.useProgram(shader.program);
+    gl.uniformMatrix4fv(shader.uniform("view"), false, view.viewProjection);
+    gl.uniform3fv(shader.uniform("eye"), view.eye);
+    gl.uniform3fv(shader.uniform("right"), view.right);
+    gl.uniform3fv(shader.uniform("up"), view.up);
+    gl.uniform2f(shader.uniform("canvas"), gl.canvas.width, gl.canvas.height);
+    gl.uniform1f(shader.uniform("seconds"), seconds);
+    // the joints' matrices are where the renderer put them
+    gl.uniform1i(shader.uniform("pose"), 1);
+    for (const { name, value } of values) {
+      gl.uniform4fv(shader.uniform(name), value);
+    }
+    textures.forEach(({ name, texture }, i) => {
+      const unit = i === 0 ? 0 : i + 1;
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.uniform1i(shader.uniform(name), unit);
+    });
+
+    if (isTwoSided) {
+      gl.disable(gl.CULL_FACE);
+    } else {
+      gl.enable(gl.CULL_FACE);
+    }
+  };
+
+  return {
+    has: (part: MeshPart) => coats.has(part),
+
+    dress(part: MeshPart, { material, look, images: loaded, turn }: Dress) {
+      coats.set(part, {
+        turn,
+        shader: shaderOf(fragmentOf(look, material)),
+        isTwoSided: material.isTwoSided,
+        values: valuesOf(look, material),
+        textures: picturesOf(look, material).map(({ name, isWhite }) => {
+          const image = loaded.get(name);
+          const spare = isWhite ? white : black;
+          return { name, texture: image ? textureOf(image) : spare };
+        }),
+      });
+    },
+
+    draw(scene: Scene, { vertices }: MeshBuffers) {
+      const worn = scene.parts
+        .flatMap((part) => {
+          const coat = coats.get(part);
+          return coat ? [{ part, coat }] : [];
+        })
+        .sort((a, b) => a.coat.turn - b.coat.turn);
+      const drawAll = (isSolid: number) => {
+        for (const { part, coat } of worn) {
+          wear(coat, scene);
+          gl.uniform1f(coat.shader.uniform("isSolid"), isSolid);
+          gl.drawElements(gl.TRIANGLES, part.indexCount, gl.UNSIGNED_INT, part.firstIndex * 4);
+        }
+      };
+
+      gl.bindVertexArray(vertices);
+      drawAll(1);
+      // what shines through hides nothing that comes later
+      gl.depthMask(false);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      drawAll(0);
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+      gl.disable(gl.CULL_FACE);
+      gl.activeTexture(gl.TEXTURE0);
+    },
+
+    clear() {
+      for (const texture of images.values()) {
+        gl.deleteTexture(texture);
+      }
+      images.clear();
+      coats = new Map();
+    },
+  };
+}

@@ -1,6 +1,7 @@
 // Reads a skin's animation graph (game/data/characters/<name>/animations/skin<n>.bin.json): its clips,
 // each a name for an .anm file, and what else the game does while one plays.
-import { type BinJson, filePath } from "./skin.ts";
+import { filePath } from "./materials/material.ts";
+import type { BinJson } from "./skin.ts";
 
 /** a part of the mesh shown or hidden for some frames of a clip */
 export interface PartChange {
@@ -156,7 +157,7 @@ function readClip(key: string, data: GraphClip, character: string): Clip | undef
   if (!path) {
     return undefined;
   }
-  const file = filePath(path);
+  const file = filePath(path, "anm");
   const name = isHash(key) ? nameOfFile(file, character) : key;
 
   const events = Object.values(data.mEventDataMap ?? {});

@@ -1,5 +1,5 @@
-// Finds one object in the text of a .bin.json without reading the rest: a champion's effects are a file
-// of up to 18 MB, and most of it is other skins.
+// Finds one object in the text of a .bin.json without reading the rest: what a champion's skins share is a
+// file of up to 18 MB, with their effects and some of their materials.
 
 /** the object a .bin.json has under a name, without reading the rest of it */
 export function objectNamed(text: string, name: string): unknown {

@@ -1,9 +1,9 @@
 // The effects' own part of the viewer, loaded once a model is on screen (../effects.ts): it reads the
 // character's effects, plays them on a model and draws them.
-import { type Downloads, startDownloads } from "../files.ts";
+import { type Downloads, loadDefinitions, startDownloads } from "../files.ts";
 import type { Model } from "../model.ts";
 import type { EffectLayers } from "../renderer.ts";
-import { type EffectEntry, loadDefinitions, openLibrary } from "./library.ts";
+import { type EffectEntry, openLibrary } from "./library.ts";
 import { createPainter, type Painter } from "./painter.ts";
 import { createPlayer, type Moment, type Player } from "./player.ts";
 

@@ -4,8 +4,9 @@
 //
 // Everything in this folder keeps the game's own left-handed space, as these definitions are full of
 // turns and directions; only the drawing mirrors it (painter.ts).
+
+import { filePath } from "../materials/material.ts";
 import type { Matrix } from "../matrix.ts";
-import { filePath } from "../skin.ts";
 import { type Curve, constant, readCurve, sumUp } from "./values.ts";
 
 type Fields = Record<string, unknown>;
@@ -256,7 +257,9 @@ const flagOf = (value: unknown, fallback = false) =>
 const rowOf = (value: unknown, fallback: number[]) =>
   Array.isArray(value) ? (value as number[]) : fallback;
 
-const fileOf = (value: unknown) => (typeof value === "string" ? filePath(value) : "");
+const fileOf = (value: unknown, kind?: string) =>
+  typeof value === "string" ? filePath(value, kind) : "";
+
 const listOf = (value: unknown) => (Array.isArray(value) ? (value as unknown[]) : []);
 
 export function readEffect(definition: unknown): Effect {
@@ -485,10 +488,10 @@ function readShape(fields: Fields) {
   return {
     shape: shape === "beam" && mesh.msimplemeshname ? ("beamMesh" as const) : shape,
     mesh: {
-      plain: fileOf(mesh.msimplemeshname),
-      skinned: fileOf(mesh.mmeshname),
-      skeleton: fileOf(mesh.mmeshskeletonname),
-      animation: fileOf(variants[0] ?? mesh.manimationname),
+      plain: fileOf(mesh.msimplemeshname, "scb"),
+      skinned: fileOf(mesh.mmeshname, "skn"),
+      skeleton: fileOf(mesh.mmeshskeletonname, "skl"),
+      animation: fileOf(variants[0] ?? mesh.manimationname, "anm"),
       parts: listOf(mesh.msubmeshestodraw).map(String),
       partsAlways: listOf(mesh.msubmeshestodrawalways).map(String),
     },
