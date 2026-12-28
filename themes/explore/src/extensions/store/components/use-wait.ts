@@ -17,3 +17,24 @@ export function useWait(place: PlaceName) {
   );
   return isIncomplete && !isLate;
 }
+
+/** how long the tabs of the others may take, once the tab the visitor used last is there */
+const TOGETHER_MS = 400;
+
+/** Whether the tabs of this place may show. Not one by one: the visitor would first see another
+ *  extension than their own tab, and the tabs would push each other aside. */
+export function useTogether(place: PlaceName, lastTab: string, isWaiting: boolean) {
+  const [isTime, setTime] = useState(false);
+  const mine = sessions.value.filter((session) => session.entry.id === lastTab);
+  const hasMain = (mine.length > 0 ? mine : sessions.value).some(
+    (session) => session.treeOf(place).value !== undefined,
+  );
+  useEffect(() => {
+    if (!hasMain) {
+      return;
+    }
+    const timer = setTimeout(() => setTime(true), TOGETHER_MS);
+    return () => clearTimeout(timer);
+  }, [hasMain]);
+  return isTime || !isWaiting;
+}

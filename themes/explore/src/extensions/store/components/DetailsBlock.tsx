@@ -14,7 +14,7 @@ import { roomOf, saveRoom } from "../state/reserved";
 import { ExtensionIcon } from "./ExtensionIcon";
 import { SmoothHeight } from "./SmoothHeight";
 import { TestMark } from "./TestMark";
-import { useWait } from "./use-wait";
+import { useTogether, useWait } from "./use-wait";
 
 export interface DetailsBlockProps {
   ext: PageExt;
@@ -27,8 +27,11 @@ const LAST_TAB = "tab";
 export const DetailsBlock: FunctionComponent<DetailsBlockProps> = ({ ext, facts }) => {
   const [openTab, setOpenTab] = useState(() => ext.storage.get(LAST_TAB) ?? "");
   const isWaiting = useWait(PLACE);
-  const shown = sessions.value.filter((session) => session.treeOf(PLACE).value?.length);
+  const isShown = useTogether(PLACE, openTab, isWaiting);
+  const shown = sessions.value.filter((session) => isShown && session.treeOf(PLACE).value?.length);
   const open = shown.find((session) => session.entry.id === openTab) ?? shown[0];
+  // what it takes now is what it takes the next time
+  const isSettled = !isWaiting || open?.entry.id === openTab;
   const kind = facts.hasSelection.value ? "file" : "folder";
 
   const pick = (id: string) => {
@@ -37,8 +40,8 @@ export const DetailsBlock: FunctionComponent<DetailsBlockProps> = ({ ext, facts 
   };
   return (
     <SmoothHeight
-      reserved={isWaiting ? roomOf(ext.CD, kind) : 0}
-      onHeight={(height) => !isWaiting && saveRoom(ext.CD, kind, height)}
+      reserved={isSettled ? 0 : roomOf(ext.CD, kind)}
+      onHeight={(height) => isSettled && saveRoom(ext.CD, kind, height)}
     >
       {open && (
         <section class="added-block" aria-label={ext.t("title")}>
