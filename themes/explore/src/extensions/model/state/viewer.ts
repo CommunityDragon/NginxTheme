@@ -12,6 +12,7 @@ import { boundsOf } from "./bounds.ts";
 import { type Camera, createCamera } from "./camera.ts";
 import type { Clip } from "./clips.ts";
 import type { EffectEntry } from "./effects/library.ts";
+import { nameHash } from "./effects/names.ts";
 import type { Moment } from "./effects/player.ts";
 import { createEffects } from "./effects.ts";
 import { type Downloads, startDownloads } from "./files.ts";
@@ -21,6 +22,7 @@ import { durationOf, type Motion, skinMatrices, worldsAt } from "./motion.ts";
 import { createRenderer, type Renderer } from "./renderer.ts";
 import { makeGlb, offerFile } from "./save.ts";
 import type { MeshPart } from "./skn.ts";
+import { isShownIn, type Situation } from "./states.ts";
 
 /** a mesh without a skeleton stays where it is */
 const STANDING_STILL = Float32Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
@@ -63,12 +65,34 @@ export function createViewer(ext: PageExt) {
   const duration = computed(() => (motion.value ? durationOf(motion.value) : 0));
   const isOn = (part: MeshPart) =>
     switched.value.get(part.name) ?? !model.value?.look.hidden.has(part.name.toLowerCase());
-  /** the parts to draw now: the switched ones, else as the clip has them at this frame */
-  const partsNow = () => (model.value?.mesh.parts ?? []).filter((part) => isShownNow(part));
+  /** the parts to draw now */
+  function partsNow() {
+    const states = statesAt(time.value);
+    return (model.value?.mesh.parts ?? []).filter((part) => {
+      const shown = isShownAt(part, time.value);
+      return switched.value.has(part.name) ? shown : isShownIn(states, nameHash(part.name), shown);
+    });
+  }
 
-  function isShownNow(part: MeshPart) {
+  /** the skin's states that hold at a time of the animation */
+  function statesAt(seconds: number) {
+    const { states = [], mesh } = model.value ?? {};
+    const shown = new Set(
+      mesh?.parts.filter((part) => isShownAt(part, seconds)).map(({ name }) => nameHash(name)),
+    );
+    const situation: Situation = {
+      clip: clip.value?.name ?? "",
+      time: seconds,
+      duration: duration.value,
+      isShown: (part) => shown.has(part),
+    };
+    return states.filter(({ holds }) => holds(situation));
+  }
+
+  /** a part as the visitor, the skin and the clip have it */
+  function isShownAt(part: MeshPart, seconds: number) {
     const name = part.name.toLowerCase();
-    const frame = (time.value * FRAMES_PER_SECOND) | 0;
+    const frame = (seconds * FRAMES_PER_SECOND) | 0;
     let shown = isOn(part);
     if (!switched.value.has(part.name) && motion.value) {
       for (const change of clip.value?.partChanges ?? []) {
@@ -325,12 +349,14 @@ export function createViewer(ext: PageExt) {
   function momentAt(seconds: number): Moment {
     const skeleton = model.value?.skeleton;
     const worlds = skeleton ? worldsAt(skeleton, motion.value, seconds) : [];
-    return { clip: clip.value, time: seconds, worlds };
+    return { clip: clip.value, time: seconds, worlds, states: statesAt(seconds) };
   }
 
   function matricesAt(seconds: number) {
     const skeleton = model.value?.skeleton;
-    return skeleton ? skinMatrices(skeleton, momentAt(seconds).worlds) : STANDING_STILL;
+    return skeleton
+      ? skinMatrices(skeleton, worldsAt(skeleton, motion.value, seconds))
+      : STANDING_STILL;
   }
 
   /** looks at the whole of the model as the animation moves it, and puts the spot under it */

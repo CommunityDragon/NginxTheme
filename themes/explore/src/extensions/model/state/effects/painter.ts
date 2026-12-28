@@ -136,8 +136,9 @@ void main() {
   swatchAt = swatch;
   shadeAt = shade * tint;
   vec3 facing = normalize(mat3(place) * normal + vec3(0.0, 0.000001, 0.0));
-  float edge = 1.0 - abs(dot(facing, normalize(eye - where.xyz)));
-  glowAt = glow > 0.0 ? pow(edge, glow) : 0.0;
+  float front = abs(dot(facing, normalize(eye - where.xyz)));
+  // a small number is a thin line around the shape, a large one covers nearly all of it
+  glowAt = glow > 0.0 ? 1.0 - pow(front, glow) : 0.0;
   gl_Position = view * where;
 }`;
 
@@ -418,7 +419,7 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
     gl.activeTexture(gl.TEXTURE0 + UNITS.pose);
     gl.uniformMatrix4fv(shader.uniform("view"), false, scene.view.viewProjection);
     gl.uniform3fv(shader.uniform("eye"), scene.view.eye);
-    gl.uniform1f(shader.uniform("glow"), emitter.rim?.power ?? 0);
+    gl.uniform1f(shader.uniform("glow"), emitter.rim?.width ?? 0);
     setCulling(emitter, isPlain);
     gl.bindVertexArray(buffers.vertices);
     for (const { run, source } of sources) {

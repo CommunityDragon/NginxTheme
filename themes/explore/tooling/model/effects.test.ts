@@ -13,7 +13,6 @@ import {
 } from "../../src/extensions/model/state/effects/geometry.ts";
 import { byLabel, effectLabel, nameHash } from "../../src/extensions/model/state/effects/names.ts";
 import { objectNamed } from "../../src/extensions/model/state/effects/objects.ts";
-import { readIdle } from "../../src/extensions/model/state/effects/player.ts";
 import { parseScb } from "../../src/extensions/model/state/effects/scb.ts";
 import {
   advance,
@@ -105,6 +104,11 @@ test("emitters the game never starts are left out", () => {
       { emitterName: "Empty", particleLinger: 13 },
       { emitterName: "Off", rate: value(5), disabled: true },
       { emitterName: "LowOnly", rate: value(5), importance: 4 },
+      {
+        emitterName: "OwnMaterial",
+        rate: value(5),
+        customMaterial: { material: "Characters/A/B" },
+      },
       { emitterName: "Kept", rate: value(5) },
       { emitterName: "Flash", isSingleParticle: true },
     ],
@@ -248,20 +252,6 @@ test("effect names as words, the spells first", () => {
     .map((name) => effectLabel(name, "ahri"))
     .sort(byLabel);
   assert.deepEqual(labels, ["P heal", "Q hit", "Basic attack missile", "Glow"]);
-});
-
-test("the effects a skin always has", () => {
-  const spot = (effectKey: string) => ({ effectKey, boneName: "Hand" });
-  const skin = {
-    idleParticlesEffects: [spot("Glow")],
-    PersistentEffectConditions: [
-      { OwnerCondition: { Spell: "AhriIdleOrb" }, PersistentVfxs: [spot("Orb")] },
-      { OwnerCondition: { Spell: "AhriW" }, PersistentVfxs: [spot("Fire")] },
-    ],
-  };
-  const keys = (isAll?: boolean) => readIdle({ skin }, isAll).map(({ key }) => key);
-  assert.deepEqual(keys(), ["Glow", "Orb"]);
-  assert.deepEqual(keys(true), ["Glow", "Orb", "Fire"]);
 });
 
 test("a clip's effects, and when it hides the ones a skin always has", () => {

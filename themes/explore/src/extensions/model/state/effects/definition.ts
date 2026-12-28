@@ -172,8 +172,8 @@ export interface Emitter {
   ramp: { file: string; types: number[]; scales: number[]; offsets: number[] };
   erosion: Erosion | undefined;
   palette: Palette | undefined;
-  /** a mesh's glow at its edges: its colour and how narrow it is */
-  rim: { color: number[]; power: number } | undefined;
+  /** a mesh's glow at its edges: its colour and how wide it is */
+  rim: { color: number[]; width: number } | undefined;
   blend: number;
   /** what is weaker than this is not drawn, 0 to 1 */
   cutoff: number;
@@ -301,7 +301,9 @@ function isUsed(fields: Fields) {
     numberOf(fields.importance, 2) !== LOW_QUALITY_ONLY &&
     numberOf(fields.colorblindvisibility) < 2 &&
     // bending what is behind it is all it does, and that takes a picture of the scene
-    fields.distortiondefinition === undefined
+    fields.distortiondefinition === undefined &&
+    // a material of its own, which particles are not drawn with: it would be a plain white shape
+    (fields.custommaterial === undefined || fields.texture !== undefined)
   );
 }
 
@@ -620,7 +622,7 @@ function readRim(value: unknown) {
   // the colour's fourth number is not used
   const color = rowOf(fields.fresnelcolor, [0, 0, 0]).slice(0, 3);
   return color.some((part) => part > 0)
-    ? { color, power: 0.1 + 4.9 * numberOf(fields.fresnel, 1) }
+    ? { color, width: 0.1 + 4.9 * numberOf(fields.fresnel, 1) }
     : undefined;
 }
 

@@ -578,6 +578,7 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
 | `motion`, `matrix`, `bounds`, `camera`, `renderer` | the pose at a moment, the space it takes, where to look from, and drawing it with WebGL 2 |
 | `graphics`                                         | the bits of WebGL that the model and its effects share                                    |
 | `materials/`                                       | how the parts that are more than a texture look, see below                                |
+| `states`                                           | what a skin shows only while something is so: effects and parts, see below                |
 | `effects.ts`, `effects/`                           | the game's effects on the model, see below                                                |
 | `glb`, `save`                                      | write the `.glb` and hand it to the browser                                               |
 | `viewer`                                           | the state the components read, and the one place that changes it                          |
@@ -613,7 +614,13 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
   | `geometry`, `uv`, `painter`   | what a particle looks like, and drawing them all in the game's order                |
   | `space`                       | turns and places. **This folder stays left-handed**; the painter mirrors at the end |
 
-  Not drawn: effects that bend what is behind them, and shadows and lights they throw on the model.
+  Many effects and parts belong to a state: the glow of a blade that is drawn, wings that open when the
+  champion walks. The game writes each state as a tree of conditions. `states` turns it into a function
+  of the viewer's moment: which animation plays, how far it is, which parts are on. The champion there
+  stands on their own, has learned every spell and casts nothing; a condition nobody knows does not hold.
+
+  Not drawn: effects that bend what is behind them, ones with a material of their own, and shadows and
+  lights they throw on the model.
 - **Tests.** `tooling/model/*.test.ts` build small files in each format themselves: Riot's files
   don't go in this repo. The real ones are checked with
   `node tooling/model/check-champions.ts [name ...]`, which reads every file of about 45 champions

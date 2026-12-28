@@ -5,8 +5,8 @@ import type { Clip, ClipEffect } from "../clips.ts";
 import type { Matrix } from "../matrix.ts";
 import type { Model } from "../model.ts";
 import type { Picture } from "../renderer.ts";
-import type { BinJson } from "../skin.ts";
 import type { MeshPart } from "../skn.ts";
+import type { SkinState } from "../states.ts";
 import type { Effect, Emitter } from "./definition.ts";
 import type { EffectEntry, Library } from "./library.ts";
 import { isNamed, nameHash } from "./names.ts";
@@ -32,6 +32,8 @@ export interface Moment {
   time: number;
   /** its joints in the viewer's space, none for a model without a skeleton */
   worlds: Matrix[];
+  /** the skin's states that hold */
+  states: SkinState[];
 }
 
 /** an effect on the model */
@@ -100,6 +102,7 @@ export function createPlayer(library: Library, model: Model, start: Moment): Pla
     const place = where(moment);
     const run = startEffect(effect, place, library, { seed, scale });
     worn.push({ run, owner, event, placeAt: event?.isLeft ? () => place : where });
+    return run;
   };
 
   const stop = (which: (item: Worn) => boolean) => {
@@ -110,13 +113,28 @@ export function createPlayer(library: Library, model: Model, start: Moment): Pla
 
   // ---- the skin's ----
 
-  const idle = readIdle(model.bin).flatMap(({ key, ...spot }) => {
-    const effect = library.effectOf(key);
-    return effect ? [{ effect, spot }] : [];
-  });
-  for (const { effect, spot } of idle) {
-    wear(effect, "skin", spotPlace(spot), start);
+  /** what each state that holds has put on */
+  const held = new Map<SkinState, EffectRun[]>();
+
+  function followStates(moment: Moment) {
+    for (const [state, runs] of held) {
+      if (!moment.states.includes(state)) {
+        held.delete(state);
+        for (const run of runs) {
+          run.isStopping = true;
+        }
+      }
+    }
+    for (const state of moment.states.filter((candidate) => !held.has(candidate))) {
+      const runs = state.effects.flatMap(({ key, scale, ...spot }) => {
+        const effect = library.effectOf(key);
+        return effect ? [wear(effect, "skin", spotPlace(spot), moment, { scale })] : [];
+      });
+      held.set(state, runs);
+    }
   }
+
+  followStates(start);
   for (let passed = 0; passed < HEAD_START; passed += REPLAY_STEP) {
     for (const { run, placeAt: where } of worn) {
       advance(run, REPLAY_STEP, where(start));
@@ -150,6 +168,11 @@ export function createPlayer(library: Library, model: Model, start: Moment): Pla
   }
 
   function move(seconds: number, moment: Moment, isAgain: boolean) {
+    followStates(moment);
+    step(seconds, moment, isAgain);
+  }
+
+  function step(seconds: number, moment: Moment, isAgain: boolean) {
     now = moment;
     follow(moment, isAgain);
     flown += seconds * FLIGHT.speed;
@@ -180,7 +203,7 @@ export function createPlayer(library: Library, model: Model, start: Moment): Pla
   /** where the skin or one of its clips puts an effect, else where its name says it belongs */
   const spotsOf = ({ key, name }: EffectEntry, effect: Effect): Spot[] => {
     const isIt = (other: string) => nameHash(other) === nameHash(key);
-    const own = readIdle(model.bin, true).filter((item) => isIt(item.key));
+    const own = model.states.flatMap(({ effects }) => effects).filter((item) => isIt(item.key));
     const event = model.clips.clips
       .flatMap(({ effects }) => effects)
       .find((item) => isIt(item.key));
@@ -212,13 +235,14 @@ export function createPlayer(library: Library, model: Model, start: Moment): Pla
       fired = new Set();
       seed = 1;
       for (let at = 0; at < time; at += REPLAY_STEP) {
-        move(Math.min(REPLAY_STEP, time - at), momentAt(at), false);
+        step(Math.min(REPLAY_STEP, time - at), momentAt(at), false);
       }
       now = momentAt(time);
       for (const { run, placeAt: where } of others) {
         advance(run, 0, where(now));
       }
       worn.push(...others);
+      followStates(now);
     },
     async pick(entry) {
       stop(({ owner }) => owner === "pick");
@@ -260,37 +284,4 @@ function partsFor({ mesh }: Emitter, shown: MeshPart[], all: MeshPart[]) {
       isNamed(part, always) ||
       (shown.includes(part) && (wanted.size === 0 || isNamed(part, wanted))),
   );
-}
-
-/** the fields of a skin this reads */
-interface SkinFields {
-  idleParticlesEffects?: IdleField[];
-  PersistentEffectConditions?: {
-    OwnerCondition?: { Spell?: string };
-    PersistentVfxs?: IdleField[];
-  }[];
-}
-
-interface IdleField {
-  effectKey?: string;
-  boneName?: string;
-  targetBoneName?: string;
-}
-
-/** the effects a skin always has: its idle ones, and the ones that depend on a state of the champion
- *  the game calls idle (Ahri's orb, Thresh's lantern). `isAll` for the ones of every other state too */
-export function readIdle(bin: BinJson, isAll = false) {
-  const skins = Object.values(bin).map((object) => (object ?? {}) as SkinFields);
-  return skins
-    .flatMap(({ idleParticlesEffects = [], PersistentEffectConditions = [] }) => [
-      ...idleParticlesEffects,
-      ...PersistentEffectConditions.filter(
-        ({ OwnerCondition }) => isAll || /idle/i.test(OwnerCondition?.Spell ?? ""),
-      ).flatMap(({ PersistentVfxs = [] }) => PersistentVfxs),
-    ])
-    .map(({ effectKey = "", boneName = "", targetBoneName = "" }) => ({
-      key: effectKey,
-      joint: boneName,
-      target: targetBoneName,
-    }));
 }

@@ -10,6 +10,7 @@ import { fitMotion, type Motion } from "./motion.ts";
 import { type BinJson, hasMaterialsElsewhere, readSkin, type SkinModel } from "./skin.ts";
 import { parseSkl, type Skeleton } from "./skl.ts";
 import { type Mesh, type MeshPart, parseSkn } from "./skn.ts";
+import { readStates, type SkinState } from "./states.ts";
 
 /** a texture as the file the .glb gets and the picture the viewer draws */
 export interface Texture {
@@ -29,6 +30,8 @@ export interface Model {
   textures: Map<MeshPart, Texture>;
   /** the parts that are drawn with more than a texture */
   dresses: Map<MeshPart, Dress>;
+  /** what it shows only while something is so */
+  states: SkinState[];
   clips: ClipList;
 }
 
@@ -82,6 +85,7 @@ export async function loadModel(
     skeleton,
     textures,
     dresses,
+    states: readStates(bin ?? {}, character),
     clips: skeleton ? clips : { clips: [], idle: undefined },
   };
 }

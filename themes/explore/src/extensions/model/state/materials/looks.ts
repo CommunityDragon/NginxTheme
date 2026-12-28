@@ -146,11 +146,15 @@ const packedScroll: Look = {
 vec4 look() {
   vec2 at = uv * MainTex_Tile.xy;
   if (SCROLL_MAIN_TEX) at += seconds * ScrollSpeedMainTex.xy;
-  vec4 main = MAINTEX_ON ? texture(Main_Texture, at) * MainTex_TintColor : vec4(0.0);
+  vec4 main = MAINTEX_ON ? texture(Main_Texture, at) : vec4(0.0);
+  if (!USE_MAINTEXCOLOR) main.rgb *= MainTex_TintColor.rgb;
+  main.a *= MainTex_TintColor.a;
   float red = moving(Diffuse_Texture, Base_Tile, ScrollSpeedBase).r;
   float green = moving(Diffuse_Texture, Blend_Tile, ScrollSpeedBlend).g;
   vec3 glow = (red * BaseMat_Tint.rgb + green * BlendMat_Tint.rgb) * TintColor.rgb;
   if (MASK_ON) glow *= texture(Diffuse_Texture, uv).b * MaskStrength.x;
+  // the skin's own picture covers the patterns instead of shining through them
+  if (ALPHABLEND_MAIN) glow *= 1.0 - main.a;
 
   if (OUTLINE_ON) {
     float rim = edge(OutlineControl.x, OutlineControl.y);
@@ -164,6 +168,69 @@ vec4 look() {
   }
   float solid = MAINTEX_ON ? main.a : strongest(glow);
   return vec4(body + glow, clamp(solid, 0.0, 1.0) * TintColor.a);
+}`,
+};
+
+/** cloth that turns into water, mist or foam: "Mask" says where it is solid (red), see-through (green) and
+ *  its tip (blue) */
+const water: Look = {
+  textures: {
+    Diffuse_Texture: "",
+    Mask: "",
+    WaterShape: "",
+    AdditiveScrollTex: "SURFACE_SCROLLING",
+  },
+  values: {
+    TopArea_FresnelColor: ONE,
+    TopArea_FresnelIntensity: NONE,
+    TopArea_FresnelRage: [1],
+    TransparentArea_FresnelColor: ONE,
+    TransparentArea_ScrollingRippleColor: ONE,
+    FresnelShape: [1],
+    WaterShape_Tilling: [1, 1],
+    WaterShape_Direction: [0, 1],
+    FlowSpeed: NONE,
+    Transparency_InnerTransparency: NONE,
+    Transparency_WaterShape_Transparency: NONE,
+    EdgeTransparency: NONE,
+    MinAlpha: NONE,
+    TailTipColor: ONE,
+    TailTipIntensity: NONE,
+    AdditiveScroll_ColorTint: ONE,
+    AdditiveScroll_ColorTint_G: ONE,
+    AdditiveTexTile: [1, 1],
+    AdditiveTexTile_G: [1, 1],
+    AdditiveTexScrollSpeed_R: NONE,
+    AdditiveTexScrollSpeed_G: NONE,
+    SurfaceAreaFeatureStrength: [1],
+  },
+  code: `
+vec4 look() {
+  vec4 base = texture(Diffuse_Texture, uv);
+  vec4 mask = texture(Mask, uv);
+  float around = 1.0 - front;
+  float rim = pow(around, max(FresnelShape.x, 0.1));
+  vec2 flow = WaterShape_Direction.xy * FlowSpeed.x * seconds;
+  float ripple = texture(WaterShape, uv * WaterShape_Tilling.xy + flow).r;
+
+  vec3 color = base.rgb * light;
+  float topRim = pow(around, max(TopArea_FresnelRage.x, 0.1));
+  color += TopArea_FresnelColor.rgb * min(TopArea_FresnelIntensity.x, 1.0) * topRim * mask.r * base.rgb;
+  color += (TransparentArea_FresnelColor.rgb * rim + TransparentArea_ScrollingRippleColor.rgb * ripple) * mask.g;
+  color = mix(color, TailTipColor.rgb * min(TailTipIntensity.x, 1.0), mask.b);
+
+  float seen = Transparency_InnerTransparency.x + rim * EdgeTransparency.x;
+  seen += ripple * Transparency_WaterShape_Transparency.x;
+  float solid = clamp(mask.r + mask.g * seen + mask.b * around, MinAlpha.x, 1.0) * base.a;
+  if (SURFACE_SCROLLING) {
+    float red = moving(AdditiveScrollTex, AdditiveTexTile, AdditiveTexScrollSpeed_R).r;
+    float green = moving(AdditiveScrollTex, AdditiveTexTile_G, AdditiveTexScrollSpeed_G).g;
+    vec3 mist = red * AdditiveScroll_ColorTint.rgb + green * AdditiveScroll_ColorTint_G.rgb;
+    mist *= texture(AdditiveScrollTex, uv).a * SurfaceAreaFeatureStrength.x;
+    color += mist * max(1.0 - mask.r, 0.3);
+    solid = max(solid, strongest(mist));
+  }
+  return vec4(color, clamp(solid, 0.0, 1.0));
 }`,
 };
 
@@ -859,4 +926,5 @@ export const LOOKS: Record<string, Look> = {
   ScrollingUVs_MultiLayer_Alpha_Bloom_Wobble: layered,
   ScrollingUVs_Simple: simpleScroll,
   Specular_Fresnel_Masked: specularMasked,
+  Onsen: water,
 };
