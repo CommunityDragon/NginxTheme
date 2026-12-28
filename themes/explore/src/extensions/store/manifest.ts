@@ -7,7 +7,7 @@ import type { Manifest } from "../../api";
  *  (cd.added, state/added.ts), once the page is idle, and shows what the added ones draw */
 export default {
   name: "Extensions",
-  description: "Finds and runs extensions other people made. Off stops every one you added.",
+  description: "Finds and runs more extensions. Off stops every one you added.",
   page: true,
   start: [{ when: { view: ["extensions", "ext"] } }, { when: { saved: "cd.added" }, at: "idle" }],
   contributes: {

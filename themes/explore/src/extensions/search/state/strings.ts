@@ -25,7 +25,7 @@ export const ENGLISH: Record<string, string> = {
   "search.in": "Search in {scope}",
   "tools.inside": "Search inside files",
   "tools.extensions": "Extensions",
-  "settings.moreExtensionsDesc": "Small additions other people made",
+  "settings.moreExtensionsDesc": "Small additions to this site",
   "palette.partial": "Showing files indexed so far",
   "palette.nResults.one": "{n} result",
   "palette.nResults.other": "{n} results",
