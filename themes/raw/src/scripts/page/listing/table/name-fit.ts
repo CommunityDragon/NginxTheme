@@ -1,24 +1,22 @@
-// Cuts long names so that they fit their cell exactly. A name with an extension is a ".file-name"
-// label (shared/icons.ts nameHtml): a first part (.file-name__base) with the base name, then (for a
-// base name longer than nine characters) a last part (.file-name__tail) with the base's last four
-// characters taken out of the first part, and the extension (.file-name__extension). When the cell
-// is too narrow, the CSS ellipsis cuts the first part in the middle of the name. But then the first
-// part shows only the whole characters that fit, followed by "…", and whatever room is left stays
-// as a gap between the "…" and the rest of the name: a hair on one tile, most of a character on the
-// next.
+// Fits long names to their cell. A name with an extension is a ".file-name" label (shared/icons.ts
+// nameHtml): the base name (.file-name__base), of a base name longer than nine characters the last
+// four characters on their own (.file-name__tail), and the extension (.file-name__extension). The
+// label is one line of text, so that the browser's search (Ctrl+F) finds a whole name in it: text
+// that is spread over boxes (a flex row, say) is found only box by box.
 //
-// To make the gap the same on every tile, each first part is set to a maximum width of exactly
-// what it shows. That is done when its cell is first laid out (near the screen, because of
-// content-visibility, see parts/listing-grid.css) and whenever the cell changes width, before
-// either is painted. Called by initListing (page/listing/listing.ts); row-details.ts hands each
-// cell to fitNameToCell().
+// A name wider than its cell loses the middle: the characters of the base that don't fit move to a
+// span of no size (.file-name__cut), with the "…" in front of it (parts/listing-grid.css). They
+// stay in the page, for the browser's search and for copying. That is done when the cell is first
+// laid out (near the screen, because of content-visibility, see parts/listing-grid.css) and
+// whenever the cell changes width, before either is painted. Called by initListing
+// (page/listing/listing.ts); row-details.ts hands each cell to fitNameToCell().
 //
 // Texts are measured in a box of their own beside the listing, set in the names' font. Measuring
 // there lays out that box alone, whereas measuring inside a name laid out the whole listing again
 // (twice for each screenful a scroll brings in: thousands of tiles in a big folder, which
-// stuttered). Each start of a first part is measured as a text of its own, because Safari does not
-// give a part of a text a width finer than a whole pixel, nor a right one for characters that an
-// ellipsis hides.
+// stuttered). Each start of a base is measured as a text of its own, because Safari does not give a
+// part of a text a width finer than a whole pixel, nor a right one for characters that an ellipsis
+// hides.
 //
 // initNames() sets up the observer, whose fitNames() lists its steps; each step is a function
 // below its caller, in the order it is called.
@@ -52,8 +50,14 @@ const FONT_PROPERTIES = [
   "textTransform",
 ] as const;
 
-/** A first part that is too long for its room, and the width of the "…" in its font. */
-type TooLongPart = [firstPart: HTMLElement, room: number, ellipsisWidth: number];
+/** The class of the span that holds a base's characters that don't fit. */
+const CUT_CLASS = "file-name__cut";
+
+/** Room kept free in a cell, in px: the widths of a name's parts add up to a hair off the whole. */
+const SLACK = 1;
+
+/** A name that is too long for its cell, and the room its base has, "…" included. */
+type TooLongName = [base: HTMLElement, room: number];
 
 /** The box the texts are measured in (see the top of this file). */
 let measuringBox: HTMLDivElement;
@@ -89,112 +93,97 @@ function makeMeasuringBox() {
 
 /** Fits the names of the cells in `entries` that are laid out at a width not fitted for yet. */
 function fitNames(entries: ResizeObserverEntry[]) {
-  const { firstParts, cutBefore } = collectFirstParts(entries);
-  if (!firstParts.length) {
-    return;
+  const labels = labelsToFit(entries);
+  if (labels.length) {
+    cutToFit(findTooLong(labels, readRooms(labels)));
   }
-
-  const rooms = readRooms(firstParts, cutBefore);
-  const tooLong = findTooLong(firstParts, rooms);
-  cutToFit(tooLong);
 }
 
-/**
- * The first parts to fit, and among them those cut before (to another width), whose room can only
- * be read once they are let out again.
- */
-function collectFirstParts(entries: ResizeObserverEntry[]) {
-  const firstParts: HTMLElement[] = [];
-  const cutBefore: HTMLElement[] = [];
+/** The labels to fit: those of the cells with a new width. */
+function labelsToFit(entries: ResizeObserverEntry[]) {
+  const labels: HTMLElement[] = [];
   for (const {
     target: cell,
     contentRect: { width },
   } of entries) {
     // skip a cell with no width (not laid out) or the same width it was fitted for
-    if (!width || fittedWidths.get(cell) === width) {
-      continue;
-    }
-    fittedWidths.set(cell, width);
-
-    // cell > link > ".file-name" label > first part
-    const firstPart = cell.firstChild!.lastChild!.firstChild as HTMLElement;
-    // a first part split into several nodes (a highlighted match) is left alone
-    if (firstPart.childNodes.length !== 1) {
-      continue;
-    }
-    firstParts.push(firstPart);
-    if (firstPart.style.maxWidth) {
-      cutBefore.push(firstPart);
+    if (width && fittedWidths.get(cell) !== width) {
+      fittedWidths.set(cell, width);
+      // cell > link > ".file-name" label
+      labels.push(cell.firstChild!.lastChild as HTMLElement);
     }
   }
-  return { firstParts, cutBefore };
+  return labels;
 }
 
 /**
- * The room each of `firstParts` has, in the same order. The rooms of the parts that were not cut
- * yet are read first, then the parts that were (`cutBefore`) are let out and theirs are read. The
- * reads and the writes are batched like this, not mixed, so that the browser does not lay out
- * again for every part.
+ * The width each of `labels` has for its text, in the same order. The labels that were cut before
+ * (to another width) get their characters back first, all of them before the first width is read, so
+ * that the browser lays them out once.
  */
-function readRooms(firstParts: HTMLElement[], cutBefore: HTMLElement[]) {
-  const roomOf = new Map<HTMLElement, number>();
-  for (const firstPart of firstParts) {
-    if (!firstPart.style.maxWidth) {
-      roomOf.set(firstPart, firstPart.getBoundingClientRect().width);
+function readRooms(labels: HTMLElement[]) {
+  for (const label of labels) {
+    const cut = label.children[1];
+    if (cut.className === CUT_CLASS) {
+      label.children[0].textContent += cut.textContent!;
+      cut.remove();
     }
   }
-  for (const firstPart of cutBefore) {
-    firstPart.style.maxWidth = "";
-  }
-  for (const firstPart of cutBefore) {
-    roomOf.set(firstPart, firstPart.getBoundingClientRect().width);
-  }
-  return firstParts.map((firstPart) => roomOf.get(firstPart)!);
+  const { paddingLeft, paddingRight } = getComputedStyle(labels[0]);
+  const padding = parseFloat(paddingLeft) + parseFloat(paddingRight);
+  return labels.map((label) => label.getBoundingClientRect().width - padding);
 }
 
-/**
- * Measures each whole first part and the "…". The parts whose text is wider than their room are
- * too long and need cutting.
- */
-function findTooLong(firstParts: HTMLElement[], rooms: number[]) {
-  const wholeAndEllipsisWidths = measureTexts(
-    firstParts[0],
-    firstParts.map((firstPart) => [firstPart.textContent, "…"]),
+/** The names among `labels` whose text is wider than their room, and the room left for their base. */
+function findTooLong(labels: HTMLElement[], rooms: number[]) {
+  const extensionWidths = measureTexts(
+    labels[0].lastElementChild!,
+    labels.map((label) => [label.lastElementChild!.textContent!]),
   );
-  return firstParts.flatMap<TooLongPart>((firstPart, index) =>
-    // 0.01 px of slack for rounding
-    wholeAndEllipsisWidths[index][0] > rooms[index] + 0.01
-      ? [[firstPart, rooms[index], wholeAndEllipsisWidths[index][1]]]
-      : [],
+  const stemWidths = measureTexts(
+    labels[0].firstElementChild!,
+    labels.map((label) => {
+      const [base, tail] = label.children;
+      const tailText = tail === label.lastElementChild ? "" : tail.textContent!;
+      return [base.textContent! + tailText, tailText];
+    }),
   );
+  return labels.flatMap<TooLongName>((label, index) => {
+    const [stemWidth, tailWidth] = stemWidths[index];
+    const [extensionWidth] = extensionWidths[index];
+    return stemWidth + extensionWidth > rooms[index] + SLACK
+      ? [[label.children[0] as HTMLElement, rooms[index] - tailWidth - extensionWidth]]
+      : [];
+  });
 }
 
 /**
- * Cuts each too-long part to the most characters that fit together with the "…". For that, it
- * measures every start of the text: "a", "ab", "abc" ... (but not the whole text, which is known
- * to be too wide).
+ * Leaves each too-long base the most characters that fit together with the "…" and moves the rest
+ * to a span of no size behind it. For that, it measures every start of the text: "a", "ab", "abc"
+ * ... (but not the whole text, which is known to be too wide).
  */
-function cutToFit(tooLong: TooLongPart[]) {
+function cutToFit(tooLong: TooLongName[]) {
   if (!tooLong.length) {
     return;
   }
   const startWidths = measureTexts(
     tooLong[0][0],
-    tooLong.map(([firstPart]) => textStarts(firstPart.textContent)),
+    tooLong.map(([base]) => ["…", ...textStarts(base.textContent!)]),
   );
 
-  tooLong.forEach(([firstPart, room, ellipsisWidth], index) => {
-    // the most characters that fit together with the "…"
-    const widthsOfStarts = startWidths[index];
+  tooLong.forEach(([base, room], index) => {
+    const [ellipsisWidth, ...widthsOfStarts] = startWidths[index];
     let fitCount = widthsOfStarts.length;
     while (fitCount && widthsOfStarts[fitCount - 1] + ellipsisWidth > room) {
       fitCount--;
     }
 
-    // The width of what shows, with 0.25 px so that the last character is not clipped by
-    // rounding.
-    const shownWidth = fitCount ? widthsOfStarts[fitCount - 1] : 0;
-    firstPart.style.maxWidth = `${shownWidth + ellipsisWidth + 0.25}px`;
+    const characters = [...base.textContent!];
+    const cut = document.createElement("span");
+    cut.className = CUT_CLASS;
+    cut.textContent = characters.slice(fitCount).join("");
+    base.textContent = characters.slice(0, fitCount).join("");
+    base.after(cut);
   });
 }
 
@@ -211,12 +200,12 @@ function textStarts(text: string) {
 }
 
 /**
- * Measures texts in the font of a first part. Takes a list of texts for each name and gives the
- * widths of those texts in the same shape.
+ * Measures texts in the font of `part` (a part of a name). Takes a list of texts for each name and
+ * gives the widths of those texts in the same shape.
  */
-function measureTexts(firstPart: Element, textLists: string[][]) {
-  // Use the same font as the first part. A property this browser doesn't know reads as undefined.
-  const computedStyle = getComputedStyle(firstPart);
+function measureTexts(part: Element, textLists: string[][]) {
+  // Use the same font as the part. A property this browser doesn't know reads as undefined.
+  const computedStyle = getComputedStyle(part);
   for (const property of FONT_PROPERTIES) {
     if (computedStyle[property] !== undefined) {
       measuringBox.style[property] = computedStyle[property];

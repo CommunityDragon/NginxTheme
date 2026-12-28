@@ -11,10 +11,12 @@
 //    hook with the arrays (details, grid and sort read them);
 // 3. the row pool, measured and painted, repainted on scroll;
 // 4. measures again on a resize or a density change (html class);
-// 5. the toolbar filter (cd:filter) and the sort extension's reorder (cd:sort).
+// 5. the toolbar filter (cd:filter) and the sort extension's reorder (cd:sort);
+// 6. every row at once when the reader opens the browser's own search (lib/find-in-page.ts).
 
 import { defineExtension, LIST_ROWS } from "../../api";
 import { FILTER_EVENT, onEvent, SORT_EVENT } from "../../lib/events";
+import { onFindInPage } from "../../lib/find-in-page";
 import type { ListRows } from "../../lib/rows";
 import { scrollTop } from "../../lib/scroll";
 import type manifest from "./manifest";
@@ -43,6 +45,7 @@ export default defineExtension<typeof manifest>((ext) => {
   let rowHeight = DEFAULT_ROW_HEIGHT;
   let bodyTop = 0;
   let isPaintQueued = false;
+  let isWindowed = true;
   let paintFrame = 0;
   const pool: HTMLTableRowElement[] = [];
 
@@ -53,11 +56,15 @@ export default defineExtension<typeof manifest>((ext) => {
     body.style.height = `${shownRows.length * rowHeight}px`;
   }
 
-  function paint() {
-    isPaintQueued = false;
+  function rowsNearScreen() {
     const first = Math.max(0, Math.floor((scrollTop() - bodyTop) / rowHeight) - OVERSCAN_ROWS);
     const screenRows = Math.ceil(innerHeight / rowHeight);
-    const count = Math.min(shownRows.length - first, screenRows + 2 * OVERSCAN_ROWS);
+    return { first, count: Math.min(shownRows.length - first, screenRows + 2 * OVERSCAN_ROWS) };
+  }
+
+  function paint() {
+    isPaintQueued = false;
+    const { first, count } = isWindowed ? rowsNearScreen() : { first: 0, count: shownRows.length };
     while (pool.length < count) {
       addPoolRow(body, pool);
     }
@@ -66,6 +73,8 @@ export default defineExtension<typeof manifest>((ext) => {
       poolRow.hidden = k >= count;
       if (!poolRow.hidden) {
         fillRow(poolRow, shownRows[first + k], listing);
+        // with every row in the page, those off screen keep their text but skip layout (listing.css)
+        poolRow.style.contentVisibility = isWindowed ? "visible" : "";
         poolRow.style.transform = `translateY(${(first + k) * rowHeight}px)`;
       }
     }
@@ -99,7 +108,11 @@ export default defineExtension<typeof manifest>((ext) => {
 
   measure();
   paint();
-  addEventListener("scroll", schedulePaint, { passive: true, signal });
+  addEventListener("scroll", () => isWindowed && schedulePaint(), { passive: true, signal });
+  onFindInPage(() => {
+    isWindowed = false;
+    paint();
+  }, signal);
   addEventListener("resize", remeasure, { passive: true, signal });
   const classObserver = new MutationObserver(remeasure);
   classObserver.observe(document.documentElement, {
@@ -152,7 +165,7 @@ function takeOverRows(tableBody: HTMLTableSectionElement): ListRows {
 
 function addPoolRow(body: HTMLElement, pool: HTMLTableRowElement[]) {
   const poolRow = document.createElement("tr");
-  poolRow.style.cssText = "position:absolute;left:0;right:0;top:0;content-visibility:visible";
+  poolRow.style.cssText = "position:absolute;left:0;right:0;top:0";
   poolRow.innerHTML = '<td class="link"><a></a></td><td class="size"></td><td class="date"></td>';
   body.append(poolRow);
   pool.push(poolRow);

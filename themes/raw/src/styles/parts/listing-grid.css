@@ -91,26 +91,30 @@
 #list.is-grid tr[role] td:first-child {
   overflow: visible;
 }
-/* a long name loses the middle of its base, never its last characters or its extension
-   (shared/icons.ts label) */
 #list td a > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* a long name loses the middle of its base, never its last characters or its extension
+   (page/listing/table/name-fit.ts): the characters that don't fit are in .file-name__cut, not shown
+   but there for the browser's search and for copying */
 #list td a > .file-name {
-  display: flex;
+  text-overflow: clip;
 }
-#list td a > span > .file-name__base {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#list td a > span > :is(.file-name__base, .file-name__tail) {
+#list .file-name > span {
   white-space: pre;
 }
-#list td a > span > :is(.file-name__tail, .file-name__extension) {
-  flex: none;
+#list .file-name__cut {
+  font-size: 0;
+  line-height: 0;
+}
+#list .file-name__cut::before {
+  content: "…";
+  font-size: 14px;
+}
+#list.is-grid .file-name__cut::before {
+  font-size: 13px;
 }
 #list.is-grid .file-icon {
   width: 100%;

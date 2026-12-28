@@ -1,7 +1,15 @@
 // A card's name label (span.card__label). A name longer than a line breaks where a reader would
 // (wrapPoint), not wherever the line ends ("announcement" + "s"), before the extension when it
-// fits; one longer than two lines is cut in its second line (cutLines). Unmeasured (lineWidth 0),
-// the browser wraps it.
+// fits; one longer than two lines is cut in its second line (cutName), with the letters left out
+// still in the page at no size, for the browser's search (Ctrl+F) and copying. Unmeasured
+// (lineWidth 0), the browser wraps it.
+
+/** where in its stem a name over two lines breaks, and the part left out of its second line */
+interface Cut {
+  breakAt: number;
+  cutStart: number;
+  tailStart: number;
+}
 
 /** a text's width in the name box (state/name-width.ts) */
 export type Width = (text: string) => number;
@@ -26,9 +34,9 @@ export function nameLabel(name: string, folder: boolean, box: NameBox) {
   const extension = dot > 0 ? name.slice(dot) : "";
   const isMeasured = box.lineWidth !== 0;
   const isOverTwoLines = isMeasured && box.width(name) > 2 * box.lineWidth;
-  const cut = isOverTwoLines ? cutLines(stem, extension, box) : null;
+  const cut = isOverTwoLines ? cutName(stem, extension, box) : null;
   if (cut) {
-    return cutLabel(cut);
+    return cutLabel(stem, extension, cut);
   }
   const breakAt = isMeasured ? wrapPoint(stem, extension, box) : 0;
   return wrappedLabel(stem, extension, breakAt);
@@ -38,12 +46,11 @@ export function nameLabel(name: string, folder: boolean, box: NameBox) {
 // that keeps most of it), the second cut in the middle, so it ends in the stem's tail (a closing
 // number, as in profileicon10001, else its last TAIL_LENGTH characters) and the extension, the part
 // that tells item icons or skins apart. Null: no tail fits, the line clamp cuts the end.
-function cutLines(stem: string, extension: string, box: NameBox): [string, string] | null {
+function cutName(stem: string, extension: string, box: NameBox): Cut | null {
   const { lineWidth, width } = box;
   const tailLength = /\d{1,8}$/.exec(stem)?.[0].length || TAIL_LENGTH;
   const tailStart = Math.max(0, stem.length - tailLength);
-  const ending = `…${stem.slice(tailStart)}${extension}`;
-  const room = lineWidth - width(ending);
+  const room = lineWidth - width(`…${stem.slice(tailStart)}${extension}`);
   if (room < 0) {
     return null;
   }
@@ -52,11 +59,11 @@ function cutLines(stem: string, extension: string, box: NameBox): [string, strin
     firstLineEnd++;
   }
   const breakAt = separatorBreak(stem, firstLineEnd, box);
-  let secondLineEnd = breakAt;
-  while (secondLineEnd < tailStart && width(stem.slice(breakAt, secondLineEnd + 1)) <= room) {
-    secondLineEnd++;
+  let cutStart = breakAt;
+  while (cutStart < tailStart && width(stem.slice(breakAt, cutStart + 1)) <= room) {
+    cutStart++;
   }
-  return [stem.slice(0, breakAt), stem.slice(breakAt, secondLineEnd) + ending];
+  return { breakAt, cutStart, tailStart };
 }
 
 /** the first line's end moved back to after its last separator, when that keeps two thirds of it */
@@ -139,13 +146,16 @@ function middleBreak(stem: string, extension: string, { lineWidth, width }: Name
   return i < stem.length && width(stem.slice(i) + extension) <= lineWidth ? i : 0;
 }
 
-/** the first line, a break, and the cut second line */
-function cutLabel([firstLine, secondLine]: [string, string]) {
+/** the first line, a break, and the second line with its middle cut out */
+function cutLabel(stem: string, extension: string, { breakAt, cutStart, tailStart }: Cut) {
   const label = labelElement();
-  const tailSpan = doc.createElement("span");
-  tailSpan.className = "card__tail";
-  tailSpan.textContent = secondLine;
-  label.append(firstLine, doc.createElement("wbr"), tailSpan);
+  const secondLine = doc.createElement("span");
+  secondLine.className = "card__tail";
+  const cutSpan = doc.createElement("span");
+  cutSpan.className = "card__cut";
+  cutSpan.textContent = stem.slice(cutStart, tailStart);
+  secondLine.append(stem.slice(breakAt, cutStart), cutSpan, stem.slice(tailStart) + extension);
+  label.append(stem.slice(0, breakAt), doc.createElement("wbr"), secondLine);
   return label;
 }
 

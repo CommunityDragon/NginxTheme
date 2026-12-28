@@ -1,9 +1,11 @@
-// Long file names in the listing. Boot cuts them in the middle (CD.splitFileName: the head .b with
-// a CSS ellipsis, the stem's end .t and the extension .x), but CSS cuts the head at a letter and
-// leaves up to a letter's width blank before the end. Here the head's box is narrowed to the
-// letters that fit plus the ellipsis, so the end follows it with no gap. The text itself stays
-// whole (find in page, copy, screen readers). Each letter's advance is read once from hidden boxes
-// in the name's fonts (head and end, extension, size); a new list width re-cuts every name.
+// Long file names in the listing. Boot splits them (CD.splitFileName: the head, the stem's end and
+// the extension) and CSS cuts the head in a box of its own, which has two faults: it leaves up to a
+// letter's width blank before the end, and the browser's search (Ctrl+F) finds no text that runs
+// from one box into the next, so not even "1.png". Here a name becomes one line of text
+// (.is-fitted), and one that is too long gets the head's letters that don't fit in a span of no
+// size, with the ellipsis in front (.file-name__cut). The text itself stays whole for the
+// browser's search, copying and screen readers. Each letter's advance is read once from hidden
+// boxes in the name's fonts (head and end, extension, size); a new list width re-cuts every name.
 // Unmeasured, CSS does the cut.
 // The size column fits each row's size (main.css), so a row's room is the name and size columns'
 // together less its own size text; while the size is hidden (dates on a phone) it is the name's.
@@ -24,6 +26,9 @@ type FontBox = { element: HTMLElement; letterWidths: Map<string, number> };
 /** the name column's width (with the size column's while that shows), 0 until measured */
 let nameRoom = 0;
 let fontBoxes: FontBox[] = [];
+
+/** the head's letters that don't fit, there for the browser's search but not shown (listing.css) */
+const CUT_CLASS = "file-name__cut";
 
 /** a pixel kept free per measured column (the name's, and the size's while shown), for rounding */
 const SLACK_PER_COLUMN = 1;
@@ -64,11 +69,12 @@ const textWidth = (text: string, fontBox: FontBox) => {
 
 /** fit one name link (a row CD.splitFileName named); a no-op until fitNames() measured the list */
 export function fitName(link: HTMLElement) {
-  const [head, stemEnd, extension] = link.children as unknown as HTMLElement[];
-  const isSplitName = extension !== undefined && head.className === "file-name__base";
-  if (nameRoom === 0 || !isSplitName) {
+  if (nameRoom === 0 || link.firstElementChild?.className !== "file-name__base") {
     return;
   }
+  joinCut(link);
+
+  const [head, stemEnd, extension] = link.children as unknown as HTMLElement[];
   const [headBox, extensionBox, sizeBox] = fontBoxes;
   const headText = head.textContent || "";
   const sizeText = sizeBox && link.parentElement?.nextElementSibling?.textContent;
@@ -77,19 +83,25 @@ export function fitName(link: HTMLElement) {
     textWidth(stemEnd.textContent || "", headBox) -
     textWidth(extension.textContent || "", extensionBox) -
     (sizeText ? textWidth(sizeText, sizeBox) : 0);
-  const isTooLong = headText !== "" && textWidth(headText, headBox) > headRoom;
-  const maxWidth = isTooLong ? cutHeadWidth(headText, headRoom, headBox) : "";
-  if (head.style.maxWidth !== maxWidth) {
-    head.style.maxWidth = maxWidth;
+
+  link.classList.add("is-fitted");
+  if (headText !== "" && textWidth(headText, headBox) > headRoom) {
+    const shown = fittingLength(headText, headRoom - textWidth("…", headBox), headBox);
+    const cut = doc.createElement("span");
+    cut.className = CUT_CLASS;
+    cut.textContent = headText.slice(shown);
+    head.textContent = headText.slice(0, shown);
+    head.after(cut);
   }
 }
 
-/** the head's box when cut: the letters that fit before the ellipsis, and the ellipsis */
-function cutHeadWidth(headText: string, headRoom: number, headBox: FontBox) {
-  const ellipsisWidth = textWidth("…", headBox);
-  const fitting = fittingLength(headText, headRoom - ellipsisWidth, headBox);
-  const width = textWidth(headText.slice(0, fitting), headBox) + ellipsisWidth + 0.5;
-  return `${width.toFixed(2)}px`;
+/** gives the head its cut letters back */
+function joinCut(link: HTMLElement) {
+  const cut = link.children[1];
+  if (cut?.className === CUT_CLASS) {
+    link.children[0].textContent += cut.textContent || "";
+    cut.remove();
+  }
 }
 
 /** the length of the text's longest start that fits the room (a binary search) */
@@ -132,8 +144,9 @@ export function fitNames(signal: AbortSignal) {
       }
       fontBoxes = [];
       nameRoom = 0;
-      for (const head of list.querySelectorAll<HTMLElement>("td.link a .file-name__base")) {
-        head.style.maxWidth = "";
+      for (const link of nameLinks(list)) {
+        joinCut(link);
+        link.classList.remove("is-fitted");
       }
     },
     { once: true },
@@ -161,7 +174,7 @@ function fitList(list: HTMLElement) {
   }
   fontBoxes = [
     createFontBox(getComputedStyle(sampleLink)),
-    createFontBox(getComputedStyle(sampleLink.children[2])),
+    createFontBox(getComputedStyle(sampleLink.lastElementChild as Element)),
   ];
   if (shownSizeCell) {
     fontBoxes.push(createFontBox(getComputedStyle(shownSizeCell)));

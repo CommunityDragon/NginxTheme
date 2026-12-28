@@ -26,6 +26,11 @@ html:not(.is-grid-view) #grid {
   min-width: 0;
   border-radius: 16px;
 }
+/* every card in the page, for the browser's search (index.tsx): those off screen skip layout */
+#grid .grid__cards.has-every-card .card {
+  content-visibility: auto;
+  contain-intrinsic-height: var(--card-height);
+}
 #grid .card:focus-visible {
   outline: 0;
 }
@@ -97,6 +102,15 @@ html:not(.is-grid-view) #grid {
 }
 #grid .card__name :is(.card__extension, .card__tail) {
   white-space: nowrap;
+}
+/* the letters cut out of a long name: not shown, but there for the browser's search and copying */
+#grid .card__cut {
+  font-size: 0;
+  line-height: 0;
+}
+#grid .card__cut::before {
+  content: "…";
+  font-size: 13px;
 }
 #grid .card__size {
   color: var(--muted);

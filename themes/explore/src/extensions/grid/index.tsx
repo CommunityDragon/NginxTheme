@@ -1,7 +1,8 @@
 // Grid view of a plain folder listing (html.is-grid-view). Thumbnails are the raw images
-// themselves; a champion's skins folder shows each skin's splash tile. The grid is always windowed:
-// only the rows near the viewport exist, reusing a small pool of cards (the vlist approach), so a
-// folder of 30k profile icons costs the same as one of 30.
+// themselves; a champion's skins folder shows each skin's splash tile. The grid is windowed: only
+// the rows near the viewport exist, reusing a small pool of cards (the vlist approach), so a folder
+// of 30k profile icons costs the same as one of 30. Only the browser's own search (Ctrl+F), which
+// finds what is in the page, gets every card (lib/find-in-page.ts).
 //
 // Mode: the toolbar list/grid toggle switches html.is-grid-view in place and writes ?view=grid|list
 // into the URL (replaceState), so reload, Back and shared links keep it for that folder. The
@@ -25,6 +26,7 @@
 import type { PageExt, Route } from "../../api";
 import { defineExtension, t } from "../../api";
 import { onEvent, SELECTION_EVENT, SORT_EVENT } from "../../lib/events";
+import { onFindInPage } from "../../lib/find-in-page";
 import { scroller, scrollTop } from "../../lib/scroll";
 import "./grid.css";
 import { type Row, readyRows, settle, sheetTop, shownRows } from "../../lib/rows";
@@ -126,7 +128,8 @@ async function buildGrid(ext: PageExt) {
   const cardWindow = createCardWindow({ grid, cards, pictures, CD });
 
   cardWindow.measure();
-  addEventListener("scroll", cardWindow.queueDraw, { passive: true, signal });
+  addEventListener("scroll", cardWindow.follow, { passive: true, signal });
+  onFindInPage(cardWindow.showEveryCard, signal);
   pictures.probe(() => {
     if (!signal.aborted) {
       cardWindow.redrawAll();
@@ -178,6 +181,7 @@ function createCardWindow({
   let rowHeight = UNMEASURED_ROW_HEIGHT;
   let gap = 0;
   let top = 0;
+  let isWindowed = true;
   // the width of a card name's line (from measure()) and the text's width (state/name-width.ts)
   let lineWidth = 0;
   let drawFrame = 0;
@@ -193,11 +197,19 @@ function createCardWindow({
   });
   const chooseNameLines = nameLinesChooser(grid, names.width);
 
+  function rowsNearScreen() {
+    const offset = scrollTop() - top;
+    return {
+      firstRow: Math.max(0, Math.floor((offset - innerHeight * SCREENS_ABOVE) / rowHeight)),
+      endRow: Math.ceil((offset + innerHeight * SCREENS_BELOW) / rowHeight),
+    };
+  }
+
   function draw() {
     drawFrame = 0;
-    const offset = scrollTop() - top;
-    const firstRow = Math.max(0, Math.floor((offset - innerHeight * SCREENS_ABOVE) / rowHeight));
-    const endRow = Math.ceil((offset + innerHeight * SCREENS_BELOW) / rowHeight);
+    const { firstRow, endRow } = isWindowed
+      ? rowsNearScreen()
+      : { firstRow: 0, endRow: Math.ceil(rows.length / columns) };
     const firstIndex = Math.min(rows.length, firstRow * columns);
     const endIndex = Math.min(rows.length, endRow * columns);
     cards.style.transform = `translateY(${firstRow * rowHeight}px)`;
@@ -242,12 +254,26 @@ function createCardWindow({
     top = grid.getBoundingClientRect().top + scrollTop();
     grid.style.height = `${Math.max(0, Math.ceil(rows.length / columns) * rowHeight - gap)}px`;
     grid.dataset.cols = String(columns);
+    cards.style.setProperty("--card-height", `${rowHeight - gap}px`);
     draw();
   }
 
   return {
     measure,
-    queueDraw,
+    /** draws the cards the page scrolled to */
+    follow() {
+      if (isWindowed) {
+        queueDraw();
+      }
+    },
+    /** puts a card for every row in the page, and keeps them there */
+    showEveryCard() {
+      isWindowed = false;
+      cards.classList.add("has-every-card");
+      if (isGridView()) {
+        draw();
+      }
+    },
     /** cancels the frames still queued */
     stop() {
       cancelAnimationFrame(drawFrame);

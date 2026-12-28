@@ -84,8 +84,7 @@ export function nameHtml(listedName: string, highlights: [number, number][] = []
 
   // A narrow grid tile truncates the base name in the middle ("profileic…1000.png"). The last four
   // characters before the extension (.file-name__tail) and the extension itself (.file-name__extension) always stay
-  // visible, since numbered siblings usually differ only there (parts/listing-grid.css: #list td
-  // a>.file-name).
+  // visible, since numbered siblings usually differ only there (page/listing/table/name-fit.ts).
   const tailStart = dotIndex > 9 ? dotIndex - 4 : dotIndex;
   const tailHtml =
     tailStart < dotIndex

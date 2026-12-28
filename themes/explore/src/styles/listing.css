@@ -135,8 +135,20 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#list td.link a:has(.file-name__extension) {
+/* a name with an extension, until the vlist extension fits it (state/names.ts) */
+#list td.link a:not(.is-fitted):has(.file-name__extension) {
   display: flex;
+}
+#list td.link a.is-fitted {
+  text-overflow: clip;
+}
+#list .file-name__cut {
+  font-size: 0;
+  line-height: 0;
+}
+#list .file-name__cut::before {
+  content: "…";
+  font-size: 14px;
 }
 #list .file-name__base {
   min-width: 0;
