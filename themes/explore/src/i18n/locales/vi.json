@@ -256,7 +256,6 @@
       "videos": "video",
       "localization": "bản địa hóa",
       "traits": "tộc/hệ",
-      "charms": "bùa",
       "shared": "dùng chung",
       "thumbnails": "ảnh thu nhỏ",
       "emotes": "biểu cảm",
@@ -269,7 +268,9 @@
       "sprays": "hình xịt",
       "currencies": "tiền tệ",
       "maps": "bản đồ",
-      "modes": "chế độ chơi"
+      "modes": "chế độ chơi",
+      "planner": "Chuẩn Bị Đội Hình",
+      "items": "trang bị"
     }
   },
   "tools": {

@@ -256,7 +256,6 @@
       "videos": "影片",
       "localization": "在地化",
       "traits": "特性",
-      "charms": "護符",
       "shared": "共用",
       "thumbnails": "縮圖",
       "emotes": "表情",
@@ -269,7 +268,9 @@
       "sprays": "噴漆",
       "currencies": "貨幣",
       "maps": "地圖",
-      "modes": "遊戲模式"
+      "modes": "遊戲模式",
+      "planner": "隊伍規劃器",
+      "items": "道具"
     }
   },
   "tools": {

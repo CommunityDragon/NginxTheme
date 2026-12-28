@@ -264,7 +264,6 @@
       "videos": "videos",
       "localization": "localization",
       "traits": "traits",
-      "charms": "charms",
       "shared": "shared",
       "thumbnails": "thumbnails",
       "emotes": "emotes",
@@ -277,7 +276,9 @@
       "sprays": "sprays",
       "currencies": "currencies",
       "maps": "maps",
-      "modes": "game modes"
+      "modes": "game modes",
+      "planner": "team planner",
+      "items": "items"
     }
   },
   "tools": {

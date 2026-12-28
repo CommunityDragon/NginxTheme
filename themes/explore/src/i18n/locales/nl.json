@@ -264,7 +264,6 @@
       "videos": "video's",
       "localization": "lokalisatie",
       "traits": "traits",
-      "charms": "charms",
       "shared": "gedeeld",
       "thumbnails": "miniaturen",
       "emotes": "emotes",
@@ -277,7 +276,9 @@
       "sprays": "sprays",
       "currencies": "valuta",
       "maps": "maps",
-      "modes": "spelmodi"
+      "modes": "spelmodi",
+      "planner": "Teamplanner",
+      "items": "items"
     }
   },
   "tools": {

@@ -1,5 +1,5 @@
 // The team: up to TEAM_SIZE unit keys, kept in the hash (#team=Ornn.Xayah: apiName without its
-// TFT18_ / DA_18_ prefix), and the traits it turns on.
+// prefix and set number), and the traits it turns on.
 import type { PlannerData, Unit } from "../../../workers/tftplan/protocol";
 
 /** slots on the board */

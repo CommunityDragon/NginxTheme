@@ -10,7 +10,7 @@ function oneOf(expression: string, values: string[]) {
   if (values.length === 1) {
     return `(${expression} === ${toSource(values[0])})`;
   }
-  return `/^(${values.map(escapeRegex).join("|")})$/.test(${expression})`;
+  return `${regexLiteral(`^(${values.map(escapeRegex).join("|")})$`)}.test(${expression})`;
 }
 
 /** boot.ts with its game code written out (declare lines are left alone), in place so the

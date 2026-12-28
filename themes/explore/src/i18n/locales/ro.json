@@ -272,7 +272,6 @@
       "videos": "videoclipuri",
       "localization": "localizare",
       "traits": "caracteristici",
-      "charms": "farmece",
       "shared": "comune",
       "thumbnails": "miniaturi",
       "emotes": "animații",
@@ -285,7 +284,9 @@
       "sprays": "graffiti",
       "currencies": "monede",
       "maps": "hărți",
-      "modes": "moduri de joc"
+      "modes": "moduri de joc",
+      "planner": "Planificarea echipei",
+      "items": "obiecte"
     }
   },
   "tools": {

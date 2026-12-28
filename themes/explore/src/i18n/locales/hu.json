@@ -264,7 +264,6 @@
       "videos": "videók",
       "localization": "lokalizáció",
       "traits": "adottságok",
-      "charms": "bűbájok",
       "shared": "közös",
       "thumbnails": "bélyegképek",
       "emotes": "hangulatjelek",
@@ -277,7 +276,9 @@
       "sprays": "graffitik",
       "currencies": "pénznemek",
       "maps": "pályák",
-      "modes": "játékmódok"
+      "modes": "játékmódok",
+      "planner": "Csapattervező",
+      "items": "tárgyak"
     }
   },
   "tools": {

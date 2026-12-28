@@ -256,7 +256,6 @@
       "videos": "วิดีโอ",
       "localization": "การแปลภาษา",
       "traits": "คุณสมบัติ",
-      "charms": "Charm",
       "shared": "ใช้ร่วมกัน",
       "thumbnails": "ภาพย่อ",
       "emotes": "อีโมต",
@@ -269,7 +268,9 @@
       "sprays": "สเปรย์",
       "currencies": "สกุลเงิน",
       "maps": "แผนที่",
-      "modes": "โหมดเกม"
+      "modes": "โหมดเกม",
+      "planner": "หน้าวางแผนทีม",
+      "items": "ไอเทม"
     }
   },
   "tools": {

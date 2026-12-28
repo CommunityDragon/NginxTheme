@@ -36,6 +36,8 @@ function trimForPlanner(json: RawTftJson): PlannerData {
   );
 
   const newestSet = json.sets[set];
+  // "TFT18_Ornn", "DA_18_Ornn" and "DA_Ornn19" are all "Ornn"
+  const aroundName = new RegExp(`^(?:TFT\\d*|DA)_(?:\\d+_)?|${set}$`, "g");
   const traits: Traits = {};
   for (const trait of newestSet.traits) {
     const effects = (trait.effects || []).filter(
@@ -60,7 +62,7 @@ function trimForPlanner(json: RawTftJson): PlannerData {
     )
     .map(
       (champion): Unit => [
-        champion.apiName.replace(/^(?:TFT\d*|DA)_(?:\d+_)?/, ""),
+        champion.apiName.replace(aroundName, ""),
         champion.name,
         champion.cost,
         champion.traits as string[],

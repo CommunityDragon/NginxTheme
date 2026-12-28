@@ -256,7 +256,6 @@
       "videos": "视频",
       "localization": "本地化",
       "traits": "羁绊",
-      "charms": "护符",
       "shared": "共享",
       "thumbnails": "缩略图",
       "emotes": "表情",
@@ -269,7 +268,9 @@
       "sprays": "喷漆",
       "currencies": "货币",
       "maps": "地图",
-      "modes": "游戏模式"
+      "modes": "游戏模式",
+      "planner": "小队规划器",
+      "items": "装备"
     }
   },
   "tools": {

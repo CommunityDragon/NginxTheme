@@ -256,7 +256,6 @@
       "videos": "동영상",
       "localization": "현지화",
       "traits": "특성",
-      "charms": "부적",
       "shared": "공용",
       "thumbnails": "썸네일",
       "emotes": "감정표현",
@@ -269,7 +268,9 @@
       "sprays": "스프레이",
       "currencies": "화폐",
       "maps": "맵",
-      "modes": "게임 모드"
+      "modes": "게임 모드",
+      "planner": "팀 구성",
+      "items": "아이템"
     }
   },
   "tools": {

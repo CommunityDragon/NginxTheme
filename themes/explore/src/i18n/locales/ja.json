@@ -256,7 +256,6 @@
       "videos": "動画",
       "localization": "ローカライズ",
       "traits": "特性",
-      "charms": "チャーム",
       "shared": "共通",
       "thumbnails": "サムネイル",
       "emotes": "エモート",
@@ -269,7 +268,9 @@
       "sprays": "スプレー",
       "currencies": "通貨",
       "maps": "マップ",
-      "modes": "ゲームモード"
+      "modes": "ゲームモード",
+      "planner": "チームプランナー",
+      "items": "アイテム"
     }
   },
   "tools": {

@@ -272,7 +272,6 @@
       "videos": "vidéos",
       "localization": "localisation",
       "traits": "types",
-      "charms": "breloques",
       "shared": "éléments communs",
       "thumbnails": "miniatures",
       "emotes": "emotes",
@@ -285,7 +284,9 @@
       "sprays": "tags",
       "currencies": "devises",
       "maps": "cartes",
-      "modes": "modes de jeu"
+      "modes": "modes de jeu",
+      "planner": "Organisateur d’équipe",
+      "items": "objets"
     }
   },
   "tools": {

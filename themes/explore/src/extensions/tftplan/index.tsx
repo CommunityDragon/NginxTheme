@@ -3,7 +3,7 @@
 // Data: /<patch>/cdragon/tft/<locale>.json, fetched and trimmed once in a worker
 // (workers/tftplan/), then cached in IndexedDB per patch + locale with its Last-Modified. A
 // numbered patch never changes; latest / pbe are checked with a HEAD request. The team lives in the
-// hash: #team=Ornn.Xayah (apiName without its TFT18_ / DA_18_ prefix).
+// hash: #team=Ornn.Xayah (apiName without its prefix and set number).
 // The setup renders the planner into the view's section (the build waits for the view's words
 // first).
 import { defineExtension } from "../../api";

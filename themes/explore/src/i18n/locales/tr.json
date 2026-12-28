@@ -264,7 +264,6 @@
       "videos": "videolar",
       "localization": "yerelleştirme",
       "traits": "özellikler",
-      "charms": "tılsımlar",
       "shared": "ortak",
       "thumbnails": "küçük resimler",
       "emotes": "ifadeler",
@@ -277,7 +276,9 @@
       "sprays": "spreyler",
       "currencies": "para birimleri",
       "maps": "haritalar",
-      "modes": "oyun modları"
+      "modes": "oyun modları",
+      "planner": "Takım Planlayıcısı",
+      "items": "eşyalar"
     }
   },
   "tools": {

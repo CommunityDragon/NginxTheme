@@ -264,7 +264,6 @@
       "videos": "Videos",
       "localization": "Lokalisierung",
       "traits": "Attribute",
-      "charms": "Glücksbringer",
       "shared": "Gemeinsame Dateien",
       "thumbnails": "Vorschaubilder",
       "emotes": "Sticker",
@@ -277,7 +276,9 @@
       "sprays": "Sprays",
       "currencies": "Währungen",
       "maps": "Karten",
-      "modes": "Spielmodi"
+      "modes": "Spielmodi",
+      "planner": "Teamplaner",
+      "items": "Gegenstände"
     }
   },
   "tools": {

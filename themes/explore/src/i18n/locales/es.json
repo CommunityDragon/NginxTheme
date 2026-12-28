@@ -272,7 +272,6 @@
       "videos": "vídeos",
       "localization": "localización",
       "traits": "atributos",
-      "charms": "amuletos",
       "shared": "recursos comunes",
       "thumbnails": "miniaturas",
       "emotes": "emoticonos",
@@ -285,7 +284,9 @@
       "sprays": "grafitis",
       "currencies": "divisas",
       "maps": "mapas",
-      "modes": "modos de juego"
+      "modes": "modos de juego",
+      "planner": "Planificador de equipo",
+      "items": "objetos"
     }
   },
   "tools": {

@@ -9,7 +9,7 @@ export default {
   shade: "#5b38c9",
   abbr: "TFT",
   art: { position: "50% 30%" },
-  channels: ["latest"],
+  channels: ["latest", "pbe"],
   home: {
     order: 2,
     ghost: {
@@ -24,17 +24,12 @@ export default {
     },
   },
   landHeight: {
-    base: 635,
-    1149: 715,
-    1015: 887,
-    963: 967,
-    860: 1063,
-    755: 1142,
-    627: 1313,
-    571: 1392,
-    387: 1706,
-    364: 1725,
-    360: 1742,
+    base: 713,
+    1015: 885,
+    860: 1153,
+    627: 1324,
+    364: 1344,
+    360: 1377,
   },
   // its export carries the version only in the pin id (tft-live-windows-rls-18.7.0-…), whose folder is
   // 18.7
@@ -50,13 +45,16 @@ export default {
     newest: true,
     shape: [8, 0],
   },
+  views: [{ path: "^cdragon/tft/$", view: "tftplan" }],
   popular: [
     [
       "land.gSet",
       [
+        ["cdragon/tft/", "land.c.planner"],
+        ["cdragon/tft/en_us.json", "tft/en_us.json"],
         [`${GF}{set}/content/champions/`, "land.c.champions"],
         [`${GF}{set}/content/traits/`, "land.c.traits"],
-        [`${GF}{set}/content/charms/`, "land.c.charms"],
+        [`${GF}item_shared/content/item/`, "land.c.items"],
         [`${GF}{set}/content/shared/`, "land.c.shared"],
       ],
     ],
@@ -79,7 +77,6 @@ export default {
     [
       "land.gLolTft",
       [
-        ["/lol/latest/cdragon/tft/en_us.json", "tft/en_us.json"],
         [`${V1}tftchampions.json`],
         [`${V1}tfttraits.json`],
         [`${V1}tftitems.json`],

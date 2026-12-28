@@ -256,7 +256,6 @@
       "videos": "video",
       "localization": "lokalisasi",
       "traits": "trait",
-      "charms": "charm",
       "shared": "aset bersama",
       "thumbnails": "thumbnail",
       "emotes": "emote",
@@ -269,7 +268,9 @@
       "sprays": "spray",
       "currencies": "mata uang",
       "maps": "peta",
-      "modes": "mode permainan"
+      "modes": "mode permainan",
+      "planner": "Team Planner",
+      "items": "item"
     }
   },
   "tools": {

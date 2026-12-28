@@ -280,7 +280,6 @@
       "videos": "videa",
       "localization": "lokalizace",
       "traits": "vlastnosti",
-      "charms": "amulety",
       "shared": "sdílené",
       "thumbnails": "náhledy",
       "emotes": "gesta",
@@ -293,7 +292,9 @@
       "sprays": "spreje",
       "currencies": "měny",
       "maps": "mapy",
-      "modes": "herní režimy"
+      "modes": "herní režimy",
+      "planner": "Plánovač týmu",
+      "items": "předměty"
     }
   },
   "tools": {

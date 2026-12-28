@@ -280,7 +280,6 @@
       "videos": "filmy",
       "localization": "lokalizacja",
       "traits": "cechy",
-      "charms": "talizmany",
       "shared": "wspólne",
       "thumbnails": "miniatury",
       "emotes": "emotki",
@@ -293,7 +292,9 @@
       "sprays": "graffiti",
       "currencies": "waluty",
       "maps": "mapy",
-      "modes": "tryby gry"
+      "modes": "tryby gry",
+      "planner": "Konfigurator drużyny",
+      "items": "przedmioty"
     }
   },
   "tools": {

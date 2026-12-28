@@ -22,9 +22,13 @@ export function lolGameDataUrl(patch: string, path?: string | null) {
   return gameDataRoot(patch) + path.slice(LOL_GAME_DATA_ASSETS.length).toLowerCase();
 }
 
-/** game path from TFT data ("ASSETS/.../x.tex") -> exported PNG under /<patch>/game/ */
-export const gameUrl = (patch: string, path: string) =>
-  `/${patchOrLatest(patch)}/game/${path.toLowerCase().replace(/\.(tex|dds)$/, ".png")}`;
+/** game path from TFT data -> its exported PNG: under /<patch>/ in TFT's own export
+ *  ("tft/plugins/.../x.png"), under /<patch>/game/ in League's ("ASSETS/.../x.tex") */
+export function gameUrl(patch: string, path: string) {
+  const root = patchOrLatest(patch);
+  const image = path.toLowerCase().replace(/\.(tex|dds)$/, ".png");
+  return root.startsWith("tft/") ? `/${root}/${image}` : `/${root}/game/${image}`;
+}
 
 /** the folder's plain listing, without any view */
 export const plainListingUrl = () => `${window.CD.pathname}?view=files`;
