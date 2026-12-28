@@ -576,8 +576,8 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
 | `glb`, `save`                                      | write the `.glb` and hand it to the browser                                               |
 | `viewer`                                           | the state the components read, and the one place that changes it                          |
 
-- **No 3D library.** Drawing one skinned model takes a shader and about 300 lines; three.js alone
-  would be several times the whole extension.
+- **No 3D library.** Drawing one skinned model takes a shader and about 300 lines. The whole
+  extension is 18 KB gzipped, loaded only by its view; three.js alone is several times that.
 - **Left and right.** Riot's files are left-handed. The readers mirror x while reading, so
   everything after them, the `.glb` too, is right-handed.
 - **Animations** (`.skl`, `.anm`) are online for the newest live patch and PBE only. Any other patch
