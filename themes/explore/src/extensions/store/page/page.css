@@ -1,0 +1,510 @@
+/* The Extensions page (?view=extensions) */
+.store {
+  max-width: 1000px;
+  min-height: 70vh;
+  margin: 0 auto;
+}
+.store-search.filter {
+  width: 100%;
+  height: 48px;
+  gap: 11px;
+  padding: 0 12px 0 15px;
+  border-radius: 15px;
+}
+.store-search.filter input {
+  font-size: 16px;
+}
+.store-side__group {
+  margin-top: 18px;
+}
+/* the side column has these links where it shows */
+.store-parts {
+  display: flex;
+  gap: 4px;
+  margin: 0 -4px 12px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.store-parts a {
+  flex: none;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 11px;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 550;
+  line-height: 34px;
+}
+.store-parts a.on {
+  background: var(--fg);
+  color: var(--bg);
+}
+@media (min-width: 1241px) {
+  .store-parts {
+    display: none;
+  }
+}
+
+.store-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.store-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 10px 14px;
+  height: 150px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+  transition: background-color 0.15s;
+}
+.store-card:hover {
+  background: var(--surface);
+}
+.store-card h3 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the whole card leads to the extension's page; the button is above that */
+.store-card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+.store-card p {
+  display: -webkit-box;
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 20px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.store-card > .btn {
+  position: relative;
+  grid-column: 2;
+  justify-self: start;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.store-added {
+  color: var(--muted);
+}
+.store-card > .store-added,
+.store-page__controls > .store-added {
+  padding: 0;
+  background: none;
+}
+.store-card.is-placeholder i,
+.store-card.is-placeholder .btn {
+  display: block;
+  border-radius: 8px;
+  background: var(--hover);
+}
+.store-card.is-placeholder > i {
+  height: 44px;
+  border-radius: 10px;
+}
+.store-card.is-placeholder h3 {
+  padding: 4px 0;
+}
+.store-card.is-placeholder h3 i {
+  width: 45%;
+  height: 14px;
+}
+.store-card.is-placeholder p {
+  display: block;
+}
+.store-card.is-placeholder p i {
+  height: 12px;
+  margin: 4px 0 8px;
+}
+.store-card.is-placeholder .btn {
+  width: 60px;
+}
+
+.store-empty {
+  display: grid;
+  gap: 14px;
+  place-items: center;
+  margin: 0;
+  padding: 64px 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.store-empty p {
+  margin: 0;
+}
+
+/* ==== the added ones ==== */
+.store-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.store-rows li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+.store-rows li > div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.store-rows a {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.store-rows a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.store-rows small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.store-rows small.is-bad,
+.store-stopped {
+  color: var(--kit-bad);
+}
+.store-rows .btn {
+  flex: none;
+  height: 32px;
+}
+
+/* ==== one extension ==== */
+.store-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  margin: 0 0 14px -8px;
+  padding: 0 10px 0 8px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.store-back:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.store-back .i {
+  transform: scaleX(-1);
+}
+.store-page__wait {
+  height: 420px;
+}
+.store-page__header {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+}
+.store-page__header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.store-page__header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+.store-page__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.store-page__header .store-stopped {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--kit-bad);
+  font-size: 12.5px;
+  text-align: right;
+}
+.store-shots {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.store-shots img {
+  flex: none;
+  width: auto;
+  max-width: 88%;
+  height: 300px;
+  border-radius: 14px;
+  box-shadow: var(--edge);
+  object-fit: contain;
+  scroll-snap-align: start;
+}
+.store-page__text {
+  max-width: 68ch;
+  margin: 22px 0 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+.store-page__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 0 40px;
+  margin-top: 8px;
+}
+.store-page section h3,
+.store-dev h3 {
+  margin: 22px 0 8px;
+  font-size: 14.5px;
+  font-weight: 650;
+}
+:is(.store-may, .store-points) {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  list-style: none;
+}
+.store-may li {
+  display: flex;
+  gap: 9px;
+}
+.store-may .i {
+  margin-top: 3px;
+  color: var(--fg);
+}
+.store-facts {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  font-size: 13.5px;
+}
+.store-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.store-facts dt {
+  color: var(--muted);
+}
+.store-facts dd {
+  margin: 0;
+  font-weight: 550;
+  text-align: right;
+}
+
+/* ==== developer mode ==== */
+.store-dev {
+  max-width: 680px;
+}
+.store-dev__address {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.store-dev__address .kit-field {
+  flex: 1;
+}
+.store-dev__address .btn {
+  flex: none;
+  height: 34px;
+}
+.store-dev__log {
+  height: 300px;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: 14px;
+  background: var(--hover);
+  font: 12.5px / 1.7 var(--mono);
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.store-dev__log .is-error {
+  color: var(--kit-bad);
+}
+.store-dev__log .is-page {
+  color: var(--kit-warn);
+}
+.store-dev > .btn {
+  align-self: flex-start;
+}
+
+/* ==== the question: a dialog, on a phone a sheet from the bottom ==== */
+.store-question {
+  width: min(440px, calc(100vw - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: 22px;
+  color: var(--fg);
+}
+.store-question[open] {
+  position: fixed;
+}
+.store-question::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+.store-question h2 {
+  margin: 14px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.store-question p {
+  margin: 6px 0 14px;
+  color: var(--muted);
+}
+.store-question__answers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 22px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .store-question[open] {
+    animation: storeQuestion 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}
+@keyframes storeQuestion {
+  from {
+    transform: translateY(24px);
+  }
+}
+
+@media (max-width: 640px) {
+  .store-page__header {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .store-page__header .extension-icon {
+    width: 56px;
+    height: 56px;
+  }
+  .store-page__controls {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .store-page__header .store-stopped {
+    text-align: left;
+  }
+  .store-shots img {
+    height: 230px;
+  }
+  .store-rows li {
+    flex-wrap: wrap;
+  }
+  .store-question {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+  }
+  .store-question__answers .btn {
+    flex: 1 1 auto;
+    height: 44px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .store-question[open] {
+      animation-duration: 0.28s;
+    }
+    @keyframes storeQuestion {
+      from {
+        transform: translateY(100%);
+      }
+    }
+  }
+}
+
+/* ==== from one part of the page to another: the old one leaves to the side, the new one comes in
+   beside it; the rest of the page stands still ==== */
+.store {
+  view-transition-name: store;
+}
+html[data-store-slide]::view-transition-group(root) {
+  animation: none;
+}
+html[data-store-slide]::view-transition-image-pair(root) {
+  isolation: auto;
+}
+html[data-store-slide]::view-transition-old(root) {
+  display: none;
+}
+html[data-store-slide]::view-transition-new(root) {
+  animation: none;
+}
+html[data-store-slide]::view-transition-group(store) {
+  overflow: clip;
+  animation-duration: 0.3s;
+}
+html[data-store-slide]::view-transition-old(store),
+html[data-store-slide]::view-transition-new(store) {
+  height: auto;
+  animation: 0.3s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  mix-blend-mode: normal;
+}
+html[data-store-slide="forward"]::view-transition-old(store) {
+  animation-name: storeToLeft;
+}
+html[data-store-slide="forward"]::view-transition-new(store) {
+  animation-name: storeFromRight;
+}
+html[data-store-slide="back"]::view-transition-old(store) {
+  animation-name: storeToRight;
+}
+html[data-store-slide="back"]::view-transition-new(store) {
+  animation-name: storeFromLeft;
+}
+@keyframes storeToLeft {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes storeFromRight {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes storeToRight {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes storeFromLeft {
+  from {
+    transform: translateX(-100%);
+  }
+}

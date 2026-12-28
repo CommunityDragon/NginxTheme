@@ -1,0 +1,92 @@
+{
+  "title": "Extensions",
+  "search": "Search extensions",
+  "all": "All",
+  "added": "Added",
+  "add": "Add",
+  "update": "Update",
+  "remove": "Remove",
+  "open": "Open",
+  "back": "All extensions",
+  "aboutThis": "About this extension",
+  "none": "No extension matches “{q}”.",
+  "clear": "Clear search",
+  "failed": "The list could not be loaded. Check your connection and try again.",
+  "retry": "Try again",
+  "noneAdded": "You have not added any extension yet.",
+  "gone": "This extension does not exist, or it was taken down.",
+  "submit": "Make your own extension",
+  "keys": "Keys",
+  "settings": "Settings",
+  "categories": {
+    "pictures": "Pictures",
+    "files": "Files",
+    "links": "Links",
+    "notes": "Notes",
+    "other": "Other"
+  },
+  "facts": {
+    "title": "This version",
+    "version": "Version",
+    "updated": "Updated",
+    "size": "Size",
+    "name": "Id"
+  },
+  "may": {
+    "title": "What it may do",
+    "always": "See which folder you are in, what is in it and which file you chose",
+    "files": "Read the files of CommunityDragon",
+    "clipboard": "Copy text when you press one of its buttons",
+    "download": "Save a file to your device when you press one of its buttons",
+    "host": "Send to and load from {host}",
+    "never": "It can never see your account, other tabs or the rest of this page"
+  },
+  "where": {
+    "title": "Where you find it",
+    "side": "In the left column of a folder, on wide screens",
+    "details_top": "Beside a folder, above the details of a file",
+    "view_actions": "As a button above the files of a folder",
+    "nav_actions": "As a button at the top of every page",
+    "footer_actions": "As a button at the bottom of every page",
+    "notice_actions": "As a button in the notice",
+    "view": "On a page of its own"
+  },
+  "question": {
+    "add": "Add {name}?",
+    "addText": "It wants to:",
+    "update": "Update {name}?",
+    "updateText": "The new version also wants to:",
+    "remove": "Remove {name}?",
+    "removeText": "It saved something in this browser. You can keep that for later.",
+    "keepData": "Keep the data",
+    "dropData": "Remove everything",
+    "cancel": "Cancel"
+  },
+  "stopped": {
+    "toast": "{name} was turned off: something went wrong",
+    "size": "Turned off: it sent too much at once",
+    "shape": "Turned off: it broke the rules for extensions",
+    "flood": "Turned off: it sent too many messages",
+    "hang": "Turned off: it stopped answering",
+    "start": "It did not start. Check your connection",
+    "failed": "Turned off: its code has an error",
+    "blocked": "CommunityDragon took this version down"
+  },
+  "ownPage": {
+    "notAdded": "You have not added this extension.",
+    "off": "This extension is turned off.",
+    "open": "See the extension"
+  },
+  "dev": {
+    "title": "Developer mode",
+    "text": "Runs the extension you are writing, straight from your own computer. It gets the same rights as any other extension.",
+    "address": "Address on this computer",
+    "load": "Load",
+    "onlyLocal": "Only an address on this computer: http://localhost or http://127.0.0.1, with a port",
+    "off": "Off",
+    "noServer": "Nothing answers at {address}",
+    "starting": "Starting",
+    "running": "Running",
+    "log": "Log"
+  }
+}

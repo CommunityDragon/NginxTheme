@@ -1,0 +1,550 @@
+/* What the extensions a visitor added draw on the page (kit/, components/): the kit, and the boxes
+   around it in each place. Loaded with the store extension, so never on a page without any */
+
+/* ==== the kit ==== */
+.kit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  font-size: 13.5px;
+}
+.kit-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.kit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.kit-row.is-between {
+  justify-content: space-between;
+}
+.kit-row > .kit-stack {
+  flex: 1;
+}
+.kit-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.kit-text.is-small {
+  font-size: 12.5px;
+}
+.kit-text.is-muted {
+  color: var(--muted);
+}
+:is(.kit-text, .kit-badge).is-good {
+  color: var(--kit-good);
+}
+:is(.kit-text, .kit-badge).is-warn {
+  color: var(--kit-warn);
+}
+:is(.kit-text, .kit-badge).is-bad {
+  color: var(--kit-bad);
+}
+:root {
+  --kit-good: #15803d;
+  --kit-warn: #a35200;
+  --kit-bad: #c22626;
+}
+.dark {
+  --kit-good: #4ade80;
+  --kit-warn: #fdba74;
+  --kit-bad: #fca5a5;
+}
+.kit-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.kit-heading {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.kit-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  color: var(--accent);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.kit-link:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.kit-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.kit .btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.kit .btn.is-icon {
+  width: 32px;
+  padding: 0;
+}
+.kit .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.is-busy > .i {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-busy > .i {
+    animation: kitBusy 0.9s ease-in-out infinite alternate;
+  }
+}
+@keyframes kitBusy {
+  to {
+    transform: scale(0.8);
+  }
+}
+.kit-facts {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+}
+.kit-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+.kit-facts dt {
+  flex: none;
+  color: var(--muted);
+}
+.kit-facts dd {
+  margin: 0;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.kit-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.kit-canvas {
+  width: 100%;
+  border-radius: 12px;
+  background: var(--hover);
+}
+.kit-divider {
+  width: 100%;
+  height: 1px;
+  margin: 2px 0;
+  border: 0;
+  background: var(--hover-strong);
+}
+.kit-code {
+  max-height: 60vh;
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: 12px;
+  background: var(--hover);
+  color: var(--muted);
+  font: 12.5px / 1.65 var(--mono);
+}
+.kit-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kit-list li > * {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 10px;
+  text-align: left;
+}
+.kit-list li > :is(a, button):hover {
+  background: var(--hover);
+}
+.kit-list img {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  object-fit: contain;
+}
+.kit-list li .i {
+  color: var(--muted);
+}
+.kit-list__text {
+  display: grid;
+  min-width: 0;
+}
+.kit-list__text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kit-list__text b {
+  font-weight: 550;
+}
+.kit-list__text span {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.kit-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 6px;
+}
+.kit-swatches > * {
+  display: grid;
+  gap: 5px;
+  padding: 5px 5px 6px;
+  border-radius: 11px;
+  background: var(--hover);
+  font: 500 12px var(--mono);
+  text-align: center;
+}
+.kit-swatches > button:hover {
+  background: var(--hover-strong);
+}
+.kit-swatches i {
+  height: 34px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px var(--hover-strong);
+}
+.kit-progress {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.kit-progress progress {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99px;
+  background: var(--hover-strong);
+  appearance: none;
+}
+.kit-progress progress::-webkit-progress-bar {
+  background: none;
+}
+.kit-progress progress::-webkit-progress-value {
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width 0.15s;
+}
+.kit-progress progress::-moz-progress-bar {
+  border-radius: 99px;
+  background: var(--accent);
+}
+.kit-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.kit-field > span:first-child {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.kit-field :is(input, textarea, select) {
+  width: 100%;
+  height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--hover);
+  color: var(--fg);
+  font: inherit;
+}
+.kit-field textarea {
+  height: auto;
+  padding: 9px 11px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.kit-field input[type="number"] {
+  max-width: 110px;
+}
+.kit-field ::placeholder {
+  color: var(--faint);
+}
+.kit-select {
+  position: relative;
+  display: block;
+}
+.kit-select select {
+  padding-right: 30px;
+  appearance: none;
+  cursor: pointer;
+}
+.kit-select option {
+  background: var(--panel);
+}
+.kit-select .i {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.kit-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 34px;
+}
+.kit-tabs {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.kit-tabs button {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.kit-tabs button.on {
+  background: var(--glass-pop);
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+.dark .kit-tabs button.on {
+  background: var(--hover-strong);
+}
+.kit-file {
+  cursor: pointer;
+}
+.kit-file:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.kit-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.extension-icon {
+  flex: none;
+  border-radius: 22%;
+}
+
+/* ==== the details panel: one block, a tab for each extension ==== */
+.added-block {
+  margin-bottom: 18px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+.added-block > header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.added-block [role="tablist"] {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.added-block [role="tab"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  min-width: 34px;
+  padding: 0 8px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.added-block [role="tab"]:hover {
+  background: var(--hover);
+}
+.added-block [role="tab"].is-open {
+  min-width: 0;
+  color: var(--fg);
+}
+.added-block [role="tab"]:not(:only-child).is-open {
+  background: var(--hover);
+}
+.added-block [role="tab"] span {
+  display: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.added-block [role="tab"].is-open span {
+  display: block;
+}
+.added-block__about {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--faint);
+}
+.added-block__about:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.added-block > .kit {
+  max-height: 60vh;
+  padding: 10px 8px 8px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+/* ==== the side column ==== */
+.added-side {
+  margin-top: 18px;
+  padding: 0 10px;
+}
+.added-side h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 550;
+}
+.added-side .kit {
+  max-height: 50vh;
+  overflow: auto;
+}
+
+/* ==== the rows of buttons: before the page's own buttons, in the room that is free there, so
+   those stay where they are ==== */
+.added-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+}
+.added-actions:empty {
+  display: none;
+}
+.pathbar > .added-actions {
+  order: 1;
+}
+.pathbar > .pathbar__actions:not(.added-actions) {
+  order: 2;
+  margin-left: 0;
+}
+.pathbar:has(> .added-actions:empty) > .pathbar__actions:not(.added-actions) {
+  margin-left: auto;
+}
+#nav .site-nav__spacer ~ * {
+  order: 2;
+}
+#nav .site-nav__spacer ~ .added-actions {
+  order: 1;
+}
+.notice__actions > .added-actions {
+  order: 1;
+}
+#nav .added-actions .toolbar-button {
+  color: inherit;
+}
+
+/* ==== a page of its own (?view=ext) ==== */
+.own-page {
+  min-height: 60vh;
+}
+.own-page__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.own-page__header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.own-page__header .toolbar-button {
+  margin-left: auto;
+}
+.own-page__content {
+  gap: 14px;
+}
+.own-page__content .kit-field input[type="search"] {
+  min-width: 220px;
+}
+.own-page__notice {
+  display: grid;
+  gap: 14px;
+  place-items: center;
+  padding: 64px 12px;
+  color: var(--muted);
+}
+.own-page__notice p {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  /* the path bar has no room for words beside the page's own two buttons */
+  .pathbar > .added-actions .toolbar-button:has(.i) span {
+    display: none;
+  }
+  /* 16px, or iPhone Safari zooms in on the field */
+  .kit-field :is(input, textarea, select) {
+    height: 42px;
+    font-size: 16px;
+  }
+  .kit-field textarea {
+    height: auto;
+  }
+  .kit-select .i {
+    top: 14px;
+  }
+  .kit .btn,
+  .kit-tabs button {
+    height: 40px;
+  }
+  .kit .btn.is-icon {
+    width: 40px;
+  }
+  .added-block [role="tab"],
+  .added-block__about {
+    height: 40px;
+    min-width: 42px;
+  }
+}
