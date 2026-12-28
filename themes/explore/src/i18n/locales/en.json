@@ -330,6 +330,7 @@
     "docs": "How RAW is organised, and how to link to it.",
     "inside": "Find text in every JSON, text and script file of a patch at once.",
     "sounds": "Every champion's voice lines and sound effects, to play and download.",
+    "model": "Turn champions and their skins around, and watch them move.",
     "champion": "Every champion's skins, abilities and voice lines, read from this patch's game data.",
     "runes": "Every rune path and its runes, read from this patch's game data.",
     "emblem": "The ranked tier emblems in this folder, side by side.",

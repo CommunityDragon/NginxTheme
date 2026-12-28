@@ -339,6 +339,7 @@
     "docs": "Cum e organizat RAW și cum să faci linkuri către el.",
     "inside": "Găsește un text în toate fișierele JSON, text și script ale unui patch deodată.",
     "sounds": "Replicile și efectele sonore ale fiecărui campion, de ascultat și descărcat.",
+    "model": "Rotește campionii și skinurile lor și privește-i cum se mișcă.",
     "champion": "Skin-urile, abilitățile și replicile fiecărui campion, citite din datele jocului din acest patch.",
     "runes": "Fiecare ramură de rune și runele ei, citite din datele jocului din acest patch.",
     "emblem": "Emblemele ranked din acest folder, una lângă alta.",

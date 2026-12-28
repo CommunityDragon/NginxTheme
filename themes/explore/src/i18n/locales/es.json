@@ -339,6 +339,7 @@
     "docs": "Cómo se organiza RAW y cómo enlazar a sus archivos.",
     "inside": "Encuentra texto en todos los archivos JSON, de texto y de script de un parche a la vez.",
     "sounds": "Las frases y los efectos de sonido de cada campeón, para escuchar y descargar.",
+    "model": "Gira a los campeones y sus aspectos y míralos moverse.",
     "champion": "Los aspectos, habilidades y frases de cada campeón, leídos de los datos del juego de este parche.",
     "runes": "Cada rama de runas y sus runas, leídas de los datos del juego de este parche.",
     "emblem": "Los emblemas de clasificatoria de esta carpeta, uno al lado del otro.",

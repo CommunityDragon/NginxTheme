@@ -330,6 +330,7 @@
     "docs": "Wie RAW aufgebaut ist und wie du darauf verlinkst.",
     "inside": "Finde Text in allen JSON-, Text- und Skriptdateien eines Patches auf einmal.",
     "sounds": "Die Sprüche und Soundeffekte aller Champions zum Anhören und Herunterladen.",
+    "model": "Drehe Champions und ihre Skins und sieh ihnen beim Bewegen zu.",
     "champion": "Skins, Fähigkeiten und Sprachausgabe aller Champions, direkt aus den Spieldaten dieses Patches.",
     "runes": "Alle Runenpfade mit ihren Runen, direkt aus den Spieldaten dieses Patches.",
     "emblem": "Die Rang-Embleme in diesem Ordner, nebeneinander.",

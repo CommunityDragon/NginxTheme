@@ -321,6 +321,7 @@
     "docs": "Cara RAW disusun dan cara membuat tautan ke file-nya.",
     "inside": "Temukan teks di semua file JSON, teks, dan skrip sebuah patch sekaligus.",
     "sounds": "Voice line dan efek suara setiap champion, untuk diputar dan diunduh.",
+    "model": "Putar champion dan skin mereka, lalu lihat gerakannya.",
     "champion": "Skin, ability, dan voice line setiap champion, dibaca dari data game patch ini.",
     "runes": "Setiap jalur rune beserta rune-nya, dibaca dari data game patch ini.",
     "emblem": "Emblem tier ranked di folder ini, berdampingan.",

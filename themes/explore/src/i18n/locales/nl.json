@@ -330,6 +330,7 @@
     "docs": "Hoe RAW is ingedeeld en hoe je ernaar linkt.",
     "inside": "Vind tekst in alle JSON-, tekst- en scriptbestanden van een patch tegelijk.",
     "sounds": "De voicelines en geluidseffecten van elke champion, om af te spelen en te downloaden.",
+    "model": "Draai champions en hun skins rond en zie ze bewegen.",
     "champion": "Skins, vaardigheden en voicelines van elke champion, uit de gamedata van deze patch.",
     "runes": "Elk runenpad met zijn runen, uit de gamedata van deze patch.",
     "emblem": "De ranked-emblemen in deze map, naast elkaar.",

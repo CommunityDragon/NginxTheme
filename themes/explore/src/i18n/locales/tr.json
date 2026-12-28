@@ -330,6 +330,7 @@
     "docs": "RAW klasörlerinin düzeni ve bunlara nasıl bağlantı verileceği.",
     "inside": "Bir yamanın bütün JSON, metin ve betik dosyalarında aynı anda metin ara.",
     "sounds": "Her şampiyonun replikleri ve ses efektleri, dinlemek ve indirmek için.",
+    "model": "Şampiyonları ve kostümlerini döndür, hareketlerini izle.",
     "champion": "Her şampiyonun kostümleri, yetenekleri ve replikleri, bu yamanın oyun verilerinden.",
     "runes": "Her rün yolu ve rünleri, bu yamanın oyun verilerinden.",
     "emblem": "Bu klasördeki dereceli kademe amblemleri, yan yana.",

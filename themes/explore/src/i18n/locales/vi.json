@@ -321,6 +321,7 @@
     "docs": "Cách RAW được tổ chức và cách liên kết đến tệp trong đó.",
     "inside": "Tìm nội dung trong mọi tệp JSON, văn bản và tập lệnh của một phiên bản cùng lúc.",
     "sounds": "Lời thoại và hiệu ứng âm thanh của mọi vị tướng, để nghe và tải về.",
+    "model": "Xoay các tướng cùng trang phục của họ và xem họ chuyển động.",
     "champion": "Trang phục, kỹ năng và lời thoại của mọi tướng, đọc từ dữ liệu trò chơi của phiên bản này.",
     "runes": "Mọi nhánh Ngọc Bổ Trợ cùng các ngọc trong đó, đọc từ dữ liệu trò chơi của phiên bản này.",
     "emblem": "Các huy hiệu bậc xếp hạng trong thư mục này, đặt cạnh nhau.",
