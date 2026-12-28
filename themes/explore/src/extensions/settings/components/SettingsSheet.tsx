@@ -3,11 +3,12 @@ import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import type { PageExt } from "../../../api";
 import { t } from "../../../api";
+import { ToggleSwitch } from "../../../components/ToggleSwitch";
+import { extensionsUrl } from "../../../lib/extensions-url";
 import { ExtensionSwitches } from "./ExtensionSwitches";
 import { LanguageSelect } from "./LanguageSelect";
 import { SegmentedControl } from "./SegmentedControl";
 import { SettingsRow } from "./SettingsRow";
-import { ToggleSwitch } from "./ToggleSwitch";
 
 /** SettingsSheet's props */
 export interface SettingsSheetProps {
@@ -69,6 +70,16 @@ export const SettingsSheet: FunctionComponent<SettingsSheetProps> = ({ ext, clos
             onToggle={() => togglePref("noart", !prefs.noart)}
           />
         </SettingsRow>
+        {extensionsUrl() && (
+          <SettingsRow
+            label={t("settings.moreExtensions")}
+            description={t("settings.moreExtensionsDesc")}
+          >
+            <a class="btn" href={extensionsUrl()}>
+              {t("settings.browse")}
+            </a>
+          </SettingsRow>
+        )}
         <ExtensionSwitches ext={ext} />
         <div class="settings-sheet__footer">
           <button type="button" class="btn" onClick={() => resetSettings(CD)}>

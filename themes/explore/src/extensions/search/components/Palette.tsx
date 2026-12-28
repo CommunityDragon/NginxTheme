@@ -3,6 +3,7 @@
 import type { FunctionComponent } from "preact";
 import type { SearchOpts } from "../state/types";
 import { usePalette } from "../state/use-palette";
+import { ExtensionsLink } from "./ExtensionsLink";
 import { Footer } from "./Footer";
 import { InsideLink } from "./InsideLink";
 import { Results } from "./Results";
@@ -40,6 +41,7 @@ export const Palette: FunctionComponent<PaletteProps> = ({ options, closing, onC
           <ScopeBar palette={palette} patch={options.patch} />
           <InsideLink palette={palette} class="search-scope-row__inside" />
         </div>
+        <ExtensionsLink palette={palette} />
         <Results palette={palette} />
         <Footer palette={palette} />
         <div class="search-visually-hidden" role="status">
