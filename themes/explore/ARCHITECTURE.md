@@ -603,6 +603,8 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
   alpha means depends on the shader. Without a shader, and with most, it is how solid the skin is: below
   0.3 nothing is drawn, as in the game. For the ones in `SOLID_SHADERS` (`looks`) it is a mask for something
   else and the part is whole. `renderer` draws everything solid first and what one can look through after it.
+- **The floor.** An animation keeps what it does not need yet below the ground (Lissandra's second ring of
+  ice). A floor nobody sees hides it, as the map does in the game; seen from below there is none.
 - **Effects.** The orb in Ahri's hand and everything her spells send out are effects: a definition in
   a `.bin.json` lists _emitters_, each of which sends out particles. The viewer plays them as the
   game does: the ones a skin always has, the ones an animation starts at one of its frames, and any

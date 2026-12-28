@@ -8,7 +8,7 @@ export type UvMatrix = number[];
 
 const DEGREE = Math.PI / 180;
 
-/** both layers, and the first one as it would be without its scroll */
+/** both layers, and the first one as it lies before it moves */
 export interface UvLayers {
   base: UvMatrix;
   still: UvMatrix;
@@ -43,7 +43,7 @@ function frameOf({ frames }: Emitter, { age, random, frameRate }: Particle) {
 
 interface Lay {
   frame: number;
-  /** how far all particles have scrolled, undefined for a layer that does not scroll */
+  /** how far all particles have scrolled, undefined for a layer that stays in its place */
   together: number[] | undefined;
   /** beams move and turn their texture lengthwise first, and it lies upright along them */
   isBeam: boolean;
@@ -65,9 +65,12 @@ function uvMatrix(
 
   const [scrolledU, scrolledV] = sample(motion.scrolled, fraction, []);
   const move = (k: number, scrolled: number) => {
-    const scroll = start.offset[k] + (together ? age * start.scroll[k] : 0);
+    if (together === undefined) {
+      return 0;
+    }
+    const scroll = start.offset[k] + age * start.scroll[k];
     const bounded = motion.isClamped ? Math.min(1, Math.max(-1, scroll)) : scroll % 1;
-    return bounded + (together ? scrolled * reach : 0);
+    return bounded + scrolled * reach;
   };
   // turned and sized about the middle of the texture
   const moveU = move(0, scrolledU) + 0.5 - 0.5 * wide * (cos - sin);

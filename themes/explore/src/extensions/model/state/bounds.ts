@@ -16,11 +16,13 @@ const ENOUGH_VERTICES = 2000;
  *  where the middle is */
 const OUTLIERS = 0.02;
 
-/** the box around the parts in all of the poses, each a matrix a joint (motion.ts skinMatrices) */
+/** the box around the parts in all of the poses, each a matrix a joint (motion.ts skinMatrices); what is
+ *  below the floor does not count */
 export function boundsOf(
   { mesh, skeleton }: { mesh: Mesh; skeleton: Skeleton | undefined },
   parts: MeshPart[],
   poses: Float32Array[],
+  floor = Number.NEGATIVE_INFINITY,
 ): Bounds {
   const vertices = parts.flatMap(({ firstIndex, indexCount }) => [
     ...new Set(mesh.indices.subarray(firstIndex, firstIndex + indexCount)),
@@ -43,7 +45,9 @@ export function boundsOf(
     );
   };
 
-  const places = poses.flatMap((pose) => sample.map((vertex) => placeOf(vertex, pose)));
+  const all = poses.flatMap((pose) => sample.map((vertex) => placeOf(vertex, pose)));
+  const above = all.filter(([, height]) => height >= floor);
+  const places = above.length > 0 ? above : all;
   const last = places.length - 1;
   const sorted = [0, 1, 2].map((k) => Float32Array.from(places, (place) => place[k]).sort());
   return {

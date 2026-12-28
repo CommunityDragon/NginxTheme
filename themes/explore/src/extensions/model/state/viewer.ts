@@ -17,6 +17,7 @@ import { nameHash } from "./effects/names.ts";
 import type { Moment } from "./effects/player.ts";
 import { createEffects } from "./effects.ts";
 import { type Downloads, startDownloads } from "./files.ts";
+import { FLOOR_HEIGHT } from "./graphics.ts";
 import { isMoving } from "./materials/shader.ts";
 import { loadModel, loadMotion, type Model } from "./model.ts";
 import { durationOf, type Motion, skinMatrices, worldsAt } from "./motion.ts";
@@ -347,6 +348,7 @@ export function createViewer(ext: PageExt) {
     renderer.draw({
       parts: partsNow(),
       isModelShown: isModelShown.value,
+      isGrounded: motion.value !== undefined,
       matrices: matricesAt(time.value),
       view: camera.look(renderer.resize()),
       effects: effects.layers(),
@@ -373,7 +375,8 @@ export function createViewer(ext: PageExt) {
   function frame() {
     if (model.value) {
       const poses = MOMENTS.map((moment) => matricesAt(moment * duration.value));
-      const bounds = boundsOf(model.value, partsNow(), poses);
+      const floor = motion.value ? FLOOR_HEIGHT : undefined;
+      const bounds = boundsOf(model.value, partsNow(), poses, floor);
       const { low, high } = bounds;
       const wide = Math.max(high[0] - low[0], high[2] - low[2]);
       ground = [(low[0] + high[0]) / 2, (low[2] + high[2]) / 2, wide * 0.7];

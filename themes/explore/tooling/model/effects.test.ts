@@ -221,6 +221,23 @@ test("the same seed gives the same particles", () => {
   assert.notDeepEqual(places()[0], places()[1]);
 });
 
+test("smoke whose outline stays in place only moves inside it", () => {
+  const smoke = {
+    rate: value(1),
+    birthUVOffset: value([0.3, 0.2]),
+    birthUvScrollRate: value([1, 0]),
+  };
+  const [colours, outline] = [3, 5].map((from) => (emitter: object) => {
+    const { run: started, source } = run(emitter, 0.5);
+    const list = createVertexList();
+    addParticles(list, started, source, VIEW);
+    return [...list.values.subarray(from, from + 2)];
+  });
+  assert.deepEqual(outline({ ...smoke, uvMode: 2 }), outline({ rate: value(1) }));
+  assert.notDeepEqual(colours({ ...smoke, uvMode: 2 }), outline({ ...smoke, uvMode: 2 }));
+  assert.deepEqual(colours(smoke), outline(smoke));
+});
+
 // ---- beams ----
 
 const BEAM = {

@@ -92,7 +92,7 @@ const CLEAR_FRONT = [0.5, FULL];
 
 /** the grey of a part whose texture is missing or still loading */
 const PLAIN = [140, 140, 146, 255];
-/** how wide the floor is that effects do not shine through */
+/** how wide the floor is that nothing shows through */
 const FLOOR_WIDTH = 20000;
 /** sharper than this costs a lot of drawing for little to see */
 const MAX_PIXEL_RATIO = 2;
@@ -102,6 +102,8 @@ export interface Frame {
   parts: MeshPart[];
   /** false leaves the model out, for a look at its effects alone */
   isModelShown: boolean;
+  /** whether the ground hides what the model has below it: an animation keeps things there for later */
+  isGrounded: boolean;
   /** one matrix a joint (motion.ts); one that changes nothing for a mesh without a skeleton */
   matrices: Float32Array;
   view: View;
@@ -192,8 +194,12 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
     gl.depthMask(true);
   };
 
-  /** a floor nobody sees: it only keeps effects from showing through the ground */
+  /** a floor nobody sees: it only keeps what is below from showing through the ground */
   const drawFloor = (frame: Frame) => {
+    if (frame.view.eye[1] <= FLOOR_HEIGHT) {
+      // from below there is no floor in the way
+      return;
+    }
     gl.colorMask(false, false, false, false);
     drawSquare(frame, [0, 0, FLOOR_WIDTH, FLOOR_HEIGHT], [0, 0, 0, 0]);
     gl.colorMask(true, true, true, true);
@@ -262,20 +268,20 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
       gl.enable(gl.DEPTH_TEST);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      const { effects, isModelShown, parts, matrices, view } = frame;
+      const { effects, isModelShown, isGrounded, parts, matrices, view } = frame;
       const picture = { model, parts, matrices, view };
       if (isModelShown) {
         drawSpot(frame);
       }
       effects?.drawGround(picture);
+      if (isGrounded) {
+        drawFloor(frame);
+      }
       if (model && isModelShown) {
         drawMesh(frame, model);
       }
       if (effects) {
-        // from below there is no floor in the way
-        if (view.eye[1] > FLOOR_HEIGHT) {
-          drawFloor(frame);
-        }
+        drawFloor(frame);
         effects.drawAir(picture);
       }
     },
