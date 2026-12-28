@@ -246,7 +246,7 @@ function skeletonNodes(name: string, { joints }: Skeleton): Json[] {
     return {
       name: jointName,
       translation: inMetres(rest.translation),
-      rotation: unit(rest.rotation),
+      rotation: rest.rotation,
       scale: rest.scale,
       ...(children.length > 0 && { children }),
     };
@@ -265,11 +265,6 @@ function writeSkin(draft: Draft, { joints }: Skeleton): Json {
     joints: joints.map((_, i) => jointNode(i)),
     inverseBindMatrices: addValues(draft, matrices, { type: "MAT4" }),
   };
-}
-
-function unit(quaternion: number[]) {
-  const size = Math.hypot(...quaternion) || 1;
-  return quaternion.map((value) => value / size);
 }
 
 // ---- the animations ----
@@ -299,7 +294,7 @@ function writeAnimation(
       const moves = track.translations.map((value) => value * METRES);
       addChannel(joint, "translation", () => addValues(draft, moves, { type: "VEC3" }));
     }
-    if (!keepsStill(track.rotations, unit(rest.rotation))) {
+    if (!keepsStill(track.rotations, rest.rotation)) {
       // half the size of floats, and finer than the game's own 15 bits
       const turns = Int16Array.from(track.rotations, (value) => Math.round(value * INT16_MAX));
       addChannel(joint, "rotation", () =>

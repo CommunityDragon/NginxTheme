@@ -64,7 +64,7 @@ export class ByteReader {
   /** a quaternion (x, y, z, w), mirrored */
   rotation() {
     const [x, y, z] = this.vector();
-    return [x, -y, -z, this.float32()];
+    return unit([x, -y, -z, this.float32()]);
   }
 
   /** text in a field of `size` bytes, up to its first zero */
@@ -82,4 +82,10 @@ export class ByteReader {
     }
     return new TextDecoder().decode(new Uint8Array(this.view.buffer, start, end - start));
   }
+}
+
+/** a quaternion made to have length 1, which some files forget; no turn for one that is all zeros */
+export function unit(quaternion: number[]) {
+  const size = Math.hypot(...quaternion);
+  return size > 0 ? quaternion.map((value) => value / size) : [0, 0, 0, 1];
 }

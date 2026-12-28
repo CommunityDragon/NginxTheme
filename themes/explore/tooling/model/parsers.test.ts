@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Animation, parseAnm } from "../../src/extensions/model/state/anm.ts";
+import { ByteReader } from "../../src/extensions/model/state/bytes.ts";
 import type { Clip } from "../../src/extensions/model/state/clips.ts";
 import { jointHash } from "../../src/extensions/model/state/joint-hash.ts";
 import {
@@ -109,6 +110,13 @@ for (const [version, animation, hasScales] of animations) {
     });
   });
 }
+
+test("a turn stored with another length than 1 is the same turn", () => {
+  const turnOf = (...values: number[]) =>
+    new ByteReader(Float32Array.from(values).buffer).rotation();
+  assertSameTurn(turnOf(0, 0.48, 0, 0.64), [0, -0.6, 0, 0.8], "too short");
+  assertSameTurn(turnOf(0, 0, 0, 0), [0, 0, 0, 1], "all zeros");
+});
 
 test("a file that is something else is refused", () => {
   const text = new TextEncoder().encode("<html>404 Not Found</html>, and some more").buffer;

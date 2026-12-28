@@ -4,7 +4,7 @@
 //   r3d2anmd 3      whole numbers for each joint and frame
 //   r3d2anmd 4, 5   each frame points into lists of the moves and turns that occur
 //   r3d2canm 1-3    a few keys for each joint, with a smooth curve through them
-import { ByteReader, FormatError } from "./bytes.ts";
+import { ByteReader, FormatError, unit } from "./bytes.ts";
 import { jointHash } from "./joint-hash.ts";
 
 const PLAIN_MAGIC = "r3d2anmd";
@@ -278,11 +278,6 @@ function valueAt({ times, values }: Curve, time: number): number[] | undefined {
   });
 }
 
-function unit(quaternion: number[]) {
-  const size = Math.hypot(...quaternion) || 1;
-  return quaternion.map((value) => value / size);
-}
-
 /** a turn in 48 bits: which of its four numbers is the largest (2 bits), then the other three (15
  *  bits each, from -0.7071 to 0.7071). The largest follows, as the squares add up to 1. Mirrored */
 function unpackRotation(low: number, middle: number, high: number) {
@@ -296,5 +291,5 @@ function unpackRotation(low: number, middle: number, high: number) {
   const rest = 1 - rotation.reduce((sum, value) => sum + value * value, 0);
   rotation.splice(largest, 0, Math.sqrt(Math.max(0, rest)));
   const [x, y, z, w] = rotation;
-  return [x, -y, -z, w];
+  return unit([x, -y, -z, w]);
 }

@@ -1,6 +1,7 @@
 // An animation fitted to a skeleton: the frames its clip plays, by joint, with the joints it pins to
 // others in place. The viewer plays a Motion and the .glb saves one, so both show the same.
 import type { Animation, Track } from "./anm.ts";
+import { unit } from "./bytes.ts";
 import type { Clip, JointSnap } from "./clips.ts";
 import { jointHash } from "./joint-hash.ts";
 import { compose, decompose, invert, type Matrix, multiply } from "./matrix.ts";
@@ -157,8 +158,7 @@ function betweenTurns(values: Float32Array, { from, to, amount }: Step) {
   for (let k = 0; k < 4; k += 1) {
     mixed.push(values[from * 4 + k] * (1 - amount) + values[to * 4 + k] * amount * sign);
   }
-  const size = Math.hypot(...mixed) || 1;
-  return mixed.map((value) => value / size);
+  return unit(mixed);
 }
 
 /** what moves a vertex from the mesh as stored to where its joint is now, one matrix a joint */
