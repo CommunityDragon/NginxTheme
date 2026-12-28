@@ -8,7 +8,7 @@
   "short": "Escribe al menos 3 letras.",
   "none": "Ningún archivo contiene este texto.",
   "noneHere": "Ningún archivo de esta parte contiene este texto.",
-  "missing": "Solo se puede buscar en el último parche de League y en el PBE.",
+  "missing": "Solo se puede buscar en el último parche y en el PBE de League y Teamfight Tactics.",
   "crowded": "Hay demasiadas búsquedas ahora mismo. Inténtalo de nuevo en un momento.",
   "failed": "La búsqueda no ha respondido. Inténtalo de nuevo en un momento.",
   "again": "Reintentar",
@@ -37,5 +37,10 @@
   "in_text": "Textos del juego",
   "in_client": "Datos del cliente",
   "in_maps": "Mapas",
-  "in_interface": "Interfaz"
+  "in_interface": "Interfaz",
+  "in_traits": "Atributos",
+  "in_items": "Objetos",
+  "in_augments": "Aumentos",
+  "in_tacticians": "Tácticos",
+  "in_arenas": "Arenas"
 }

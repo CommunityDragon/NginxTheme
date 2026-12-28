@@ -8,7 +8,7 @@
   "short": "3文字以上（漢字やかなは1文字以上）入力してください。",
   "none": "このテキストを含むファイルはありません。",
   "noneHere": "この範囲に、このテキストを含むファイルはありません。",
-  "missing": "検索できるのは、Leagueの最新パッチとPBEだけです。",
+  "missing": "検索できるのは、LeagueとTeamfight Tacticsの最新パッチとPBEだけです。",
   "crowded": "検索が混み合っています。少し待ってからお試しください。",
   "failed": "検索の応答がありませんでした。少し待ってからお試しください。",
   "again": "再試行",
@@ -31,5 +31,10 @@
   "in_text": "ゲーム内のテキスト",
   "in_client": "クライアントのデータ",
   "in_maps": "マップ",
-  "in_interface": "インターフェース"
+  "in_interface": "インターフェース",
+  "in_traits": "特性",
+  "in_items": "アイテム",
+  "in_augments": "オーグメント",
+  "in_tacticians": "タクティシャン",
+  "in_arenas": "アリーナ"
 }

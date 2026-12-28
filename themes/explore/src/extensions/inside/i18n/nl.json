@@ -8,7 +8,7 @@
   "short": "Typ minstens 3 letters.",
   "none": "Geen enkel bestand bevat deze tekst.",
   "noneHere": "Geen enkel bestand in dit deel bevat deze tekst.",
-  "missing": "Alleen de nieuwste patch van League en de PBE zijn te doorzoeken.",
+  "missing": "Alleen de nieuwste patch en de PBE van League en Teamfight Tactics zijn te doorzoeken.",
   "crowded": "Er wordt nu te veel gezocht. Probeer het zo opnieuw.",
   "failed": "De zoekfunctie gaf geen antwoord. Probeer het zo opnieuw.",
   "again": "Opnieuw proberen",
@@ -34,5 +34,10 @@
   "in_text": "Teksten in het spel",
   "in_client": "Clientgegevens",
   "in_maps": "Maps",
-  "in_interface": "Interface"
+  "in_interface": "Interface",
+  "in_traits": "Traits",
+  "in_items": "Items",
+  "in_augments": "Augments",
+  "in_tacticians": "Tacticians",
+  "in_arenas": "Arena’s"
 }

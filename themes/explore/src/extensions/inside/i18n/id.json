@@ -8,7 +8,7 @@
   "short": "Ketik minimal 3 huruf.",
   "none": "Tidak ada file yang memuat teks ini.",
   "noneHere": "Tidak ada file di bagian ini yang memuat teks ini.",
-  "missing": "Hanya patch terbaru League dan PBE yang bisa ditelusuri.",
+  "missing": "Hanya patch terbaru dan PBE dari League dan Teamfight Tactics yang bisa ditelusuri.",
   "crowded": "Terlalu banyak pencarian saat ini. Coba lagi sebentar lagi.",
   "failed": "Pencarian tidak menjawab. Coba lagi sebentar lagi.",
   "again": "Coba lagi",
@@ -31,5 +31,10 @@
   "in_text": "Teks dalam game",
   "in_client": "Data klien",
   "in_maps": "Peta",
-  "in_interface": "Antarmuka"
+  "in_interface": "Antarmuka",
+  "in_traits": "Trait",
+  "in_items": "Item",
+  "in_augments": "Augment",
+  "in_tacticians": "Tactician",
+  "in_arenas": "Arena"
 }

@@ -1,7 +1,7 @@
 // What to try, while nothing is asked.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
-import { examples } from "../state/places";
+import { examplesOf } from "../state/places";
 import type { Search } from "../state/search";
 
 /** Examples's props */
@@ -16,7 +16,7 @@ export interface ExamplesProps {
 export const Examples: FunctionComponent<ExamplesProps> = ({ t, search }) => (
   <div class="inside-examples">
     <span>{t("try")}</span>
-    {examples().map((text) => (
+    {examplesOf(search.patch.split("/")[0]).map((text) => (
       <button type="button" onClick={() => search.ask({ text })}>
         {text}
       </button>

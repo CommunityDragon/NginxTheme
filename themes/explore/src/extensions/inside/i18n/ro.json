@@ -8,7 +8,7 @@
   "short": "Scrie cel puțin 3 litere.",
   "none": "Niciun fișier nu conține acest text.",
   "noneHere": "Niciun fișier din această parte nu conține acest text.",
-  "missing": "Se poate căuta doar în cel mai nou patch League și în PBE.",
+  "missing": "Se poate căuta doar în cel mai nou patch și în PBE-ul jocurilor League și Teamfight Tactics.",
   "crowded": "Sunt prea multe căutări acum. Încearcă din nou imediat.",
   "failed": "Căutarea nu a răspuns. Încearcă din nou imediat.",
   "again": "Încearcă din nou",
@@ -37,5 +37,10 @@
   "in_text": "Texte din joc",
   "in_client": "Datele clientului",
   "in_maps": "Hărți",
-  "in_interface": "Interfață"
+  "in_interface": "Interfață",
+  "in_traits": "Caracteristici",
+  "in_items": "Obiecte",
+  "in_augments": "Augmentări",
+  "in_tacticians": "Tacticieni",
+  "in_arenas": "Arene"
 }

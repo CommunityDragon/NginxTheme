@@ -8,7 +8,7 @@
   "short": "En az 3 harf yaz.",
   "none": "Bu metin hiçbir dosyada yok.",
   "noneHere": "Bu metin bu bölümdeki hiçbir dosyada yok.",
-  "missing": "Yalnızca League’in en yeni yaması ve PBE aranabilir.",
+  "missing": "Yalnızca League ve Teamfight Tactics’in en yeni yaması ve PBE’si aranabilir.",
   "crowded": "Şu anda çok fazla arama var. Birazdan yeniden dene.",
   "failed": "Arama yanıt vermedi. Birazdan yeniden dene.",
   "again": "Yeniden dene",
@@ -34,5 +34,10 @@
   "in_text": "Oyundaki metinler",
   "in_client": "İstemci verileri",
   "in_maps": "Haritalar",
-  "in_interface": "Arayüz"
+  "in_interface": "Arayüz",
+  "in_traits": "Özellikler",
+  "in_items": "Eşyalar",
+  "in_augments": "Eklentiler",
+  "in_tacticians": "Taktisyenler",
+  "in_arenas": "Arenalar"
 }

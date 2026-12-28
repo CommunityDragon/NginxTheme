@@ -8,7 +8,7 @@
   "short": "请至少输入 3 个字母或 1 个汉字。",
   "none": "没有文件包含这段文本。",
   "noneHere": "这个范围内没有文件包含这段文本。",
-  "missing": "目前只能搜索英雄联盟的最新版本和 PBE。",
+  "missing": "目前只能搜索英雄联盟和云顶之弈的最新版本和 PBE。",
   "crowded": "现在搜索的人太多了，请稍后再试。",
   "failed": "搜索没有响应，请稍后再试。",
   "again": "重试",
@@ -31,5 +31,10 @@
   "in_text": "游戏内文本",
   "in_client": "客户端数据",
   "in_maps": "地图",
-  "in_interface": "界面"
+  "in_interface": "界面",
+  "in_traits": "羁绊",
+  "in_items": "装备",
+  "in_augments": "强化符文",
+  "in_tacticians": "小小英雄",
+  "in_arenas": "棋盘"
 }

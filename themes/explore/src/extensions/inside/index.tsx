@@ -1,6 +1,6 @@
 // Search inside files (?view=inside&q=<text>): finds text in every JSON, text and script file of a
-// patch. The search itself runs on the server (state/service.ts); League's latest patch and PBE can
-// be searched, and other patches say so.
+// patch. The search itself runs on the server (state/service.ts); the latest patch and PBE of League
+// and TFT can be searched, and other patches say so.
 //
 // The setup makes the search (state/search.ts, signals) from the address and renders its two parts:
 // the parts of the game and the patches in #side (view.side), and the fields with the files found

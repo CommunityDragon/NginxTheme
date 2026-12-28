@@ -1,6 +1,7 @@
 // Why there are no files to show, and what helps.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
+import { SEARCHABLE } from "../../../lib/inside-url";
 import { type Search, type Status, searchOn } from "../state/search";
 
 /** Notice's props */
@@ -37,12 +38,17 @@ if (import.meta.env.MODE === "development") {
 
 function remedy(t: Translate, search: Search, text: string) {
   switch (text) {
-    case "missing":
+    case "missing": {
+      const latest = `${search.patch.split("/")[0]}/latest`;
       return (
-        <a class="btn" href={searchOn(`${search.patch.split("/")[0]}/latest`, search.query.value)}>
+        <a
+          class="btn"
+          href={searchOn(SEARCHABLE.test(latest) ? latest : "lol/latest", search.query.value)}
+        >
           {t("onLatest")}
         </a>
       );
+    }
     case "noneHere":
       return (
         <button type="button" class="btn" onClick={() => search.ask({ path: "" })}>

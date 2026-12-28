@@ -8,7 +8,7 @@
   "short": "Írj be legalább 3 betűt.",
   "none": "Egyetlen fájlban sincs ez a szöveg.",
   "noneHere": "Ebben a részben egyetlen fájlban sincs ez a szöveg.",
-  "missing": "Csak a League legújabb patche és a PBE kereshető.",
+  "missing": "Csak a League és a Teamfight Tactics legújabb patche és PBE-je kereshető.",
   "crowded": "Most túl sok keresés fut. Próbáld újra egy pillanat múlva.",
   "failed": "A kereső nem válaszolt. Próbáld újra egy pillanat múlva.",
   "again": "Újra",
@@ -34,5 +34,10 @@
   "in_text": "Szövegek a játékban",
   "in_client": "Kliensadatok",
   "in_maps": "Térképek",
-  "in_interface": "Kezelőfelület"
+  "in_interface": "Kezelőfelület",
+  "in_traits": "Adottságok",
+  "in_items": "Tárgyak",
+  "in_augments": "Erősítések",
+  "in_tacticians": "Taktikusok",
+  "in_arenas": "Arénák"
 }
