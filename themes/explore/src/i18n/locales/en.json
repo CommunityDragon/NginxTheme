@@ -1,6 +1,6 @@
 {
   "hero": {
-    "headline": "Hoarding data from\nRiot\u00a0Games since 2017",
+    "headline": "Hoarding data from\nRiot Games since 2017",
     "hub": "Every file from every patch of the Riot games we can read, unpacked, converted and linkable.",
     "discord": "Join the Discord"
   },
@@ -354,6 +354,7 @@
     "details": "Details",
     "download": "Download",
     "bin": "Open in BIN viewer",
+    "model": "View in 3D",
     "objectsN": {
       "one": "object in this property file",
       "other": "objects in this property file"
@@ -393,6 +394,7 @@
     "summary": "{title}. {roles}.",
     "skins": "Skin {n} of {total}",
     "skinsDir": "Skins",
+    "model": "3D",
     "abil": "Abilities",
     "stats": "Stats",
     "voice": "Voice",

@@ -1,0 +1,38 @@
+{
+  "title": "3D-model",
+  "files": "Bestanden",
+  "download": ".glb downloaden",
+  "downloadOne": "Deze animatie",
+  "downloadAll": {
+    "one": "{n} animatie",
+    "other": "Alle {n} animaties"
+  },
+  "downloadAllNote": "Duurt langer en geeft een groter bestand",
+  "saving": "{done} van {total}",
+  "partial": {
+    "one": "{n} animatie kon niet worden geladen en zit niet in het bestand.",
+    "other": "{n} animaties konden niet worden geladen en zitten niet in het bestand."
+  },
+  "saveFailed": "Het .glb-bestand kon niet worden gemaakt.",
+  "animations": "Animaties",
+  "filter": "Animaties filteren",
+  "noMatch": "Geen animatie gevonden.",
+  "noAnimations": "Deze patch heeft geen animaties, dus het model staat stil.",
+  "clipFailed": "{name} kon niet worden geladen.",
+  "parts": "Onderdelen",
+  "skins": "Skins",
+  "skin": "Skin {n}",
+  "chromas": "Chroma's",
+  "forms": "Vormen",
+  "defaultForm": "Standaard",
+  "play": "Afspelen",
+  "pause": "Pauze",
+  "speed": "Snelheid",
+  "position": "Positie",
+  "loading": "{percent}% geladen",
+  "canvas": "3D-weergave van {name}. Sleep om te draaien, scroll of gebruik twee vingers om te zoomen, dubbelklik om opnieuw te beginnen.",
+  "noWebgl": "Je browser kan hier geen 3D tonen (WebGL 2 is nodig). Je kunt het model wel downloaden.",
+  "missing": "Deze patch heeft geen 3D-model voor deze skin.",
+  "failed": "Het model kon niet worden geladen.",
+  "retry": "Opnieuw proberen"
+}

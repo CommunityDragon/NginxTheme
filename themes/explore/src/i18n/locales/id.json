@@ -1,6 +1,6 @@
 {
   "hero": {
-    "headline": "Menimbun data dari\nRiot\u00a0Games sejak 2017",
+    "headline": "Menimbun data dari\nRiot Games sejak 2017",
     "hub": "Semua file dari setiap patch game Riot yang bisa kami baca, sudah diekstrak, dikonversi, dan punya tautan sendiri.",
     "discord": "Gabung ke Discord"
   },
@@ -345,6 +345,7 @@
     "details": "Detail",
     "download": "Unduh",
     "bin": "Buka di BIN Viewer",
+    "model": "Lihat dalam 3D",
     "objectsN": {
       "other": "objek di file properti ini"
     },
@@ -382,6 +383,7 @@
     "summary": "{title}. {roles}.",
     "skins": "Skin {n} dari {total}",
     "skinsDir": "Skin",
+    "model": "3D",
     "abil": "Ability",
     "stats": "Statistik",
     "voice": "Suara",

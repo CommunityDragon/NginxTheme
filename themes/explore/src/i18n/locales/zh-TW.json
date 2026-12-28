@@ -1,6 +1,6 @@
 {
   "hero": {
-    "headline": "自 2017 年起持續囤積\nRiot\u00a0Games 的遊戲資料",
+    "headline": "自 2017 年起持續囤積\nRiot Games 的遊戲資料",
     "hub": "我們能讀取的每款 Riot 遊戲，每個版本的所有檔案，皆已解包、轉換，並可直接連結。",
     "discord": "加入 Discord"
   },
@@ -345,6 +345,7 @@
     "details": "詳細資料",
     "download": "下載",
     "bin": "在 BIN 檢視器中開啟",
+    "model": "3D 檢視",
     "objectsN": {
       "other": "此屬性檔中的物件數"
     },
@@ -382,6 +383,7 @@
     "summary": "{title}。{roles}。",
     "skins": "造型 {n}/{total}",
     "skinsDir": "造型",
+    "model": "3D",
     "abil": "技能",
     "stats": "數值",
     "voice": "語音",

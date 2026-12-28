@@ -1,6 +1,6 @@
 {
   "hero": {
-    "headline": "自 2017 年起收集\nRiot\u00a0Games 游戏数据",
+    "headline": "自 2017 年起收集\nRiot Games 游戏数据",
     "hub": "我们能读取的每款 Riot 游戏，每个版本的全部文件，均已解包、转换，并可直接链接。",
     "discord": "加入 Discord"
   },
@@ -345,6 +345,7 @@
     "details": "详细信息",
     "download": "下载",
     "bin": "在 BIN 查看器中打开",
+    "model": "3D 查看",
     "objectsN": {
       "other": "此属性文件中的对象"
     },
@@ -382,6 +383,7 @@
     "summary": "{title}。{roles}。",
     "skins": "皮肤{n}/{total}",
     "skinsDir": "皮肤",
+    "model": "3D",
     "abil": "技能",
     "stats": "属性",
     "voice": "语音",

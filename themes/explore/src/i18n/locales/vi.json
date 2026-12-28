@@ -1,6 +1,6 @@
 {
   "hero": {
-    "headline": "Tích trữ dữ liệu của\nRiot\u00a0Games từ năm 2017",
+    "headline": "Tích trữ dữ liệu của\nRiot Games từ năm 2017",
     "hub": "Mọi tệp trong mọi phiên bản của các trò chơi Riot mà chúng tôi đọc được, đã giải nén, chuyển đổi và có liên kết trực tiếp.",
     "discord": "Tham gia Discord"
   },
@@ -345,6 +345,7 @@
     "details": "Chi tiết",
     "download": "Tải xuống",
     "bin": "Mở trong trình xem BIN",
+    "model": "Xem 3D",
     "objectsN": {
       "other": "đối tượng trong tệp thuộc tính này"
     },
@@ -382,6 +383,7 @@
     "summary": "{title}. {roles}.",
     "skins": "Trang phục {n}/{total}",
     "skinsDir": "Trang phục",
+    "model": "3D",
     "abil": "Kỹ năng",
     "stats": "Chỉ số",
     "voice": "Lời thoại",

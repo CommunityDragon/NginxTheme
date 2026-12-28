@@ -1,0 +1,40 @@
+{
+  "title": "Modelo 3D",
+  "files": "Arquivos",
+  "download": "Baixar .glb",
+  "downloadOne": "Esta animação",
+  "downloadAll": {
+    "one": "{n} animação",
+    "many": "Todos os {n} de animações",
+    "other": "Todas as {n} animações"
+  },
+  "downloadAllNote": "Demora mais e o arquivo fica maior",
+  "saving": "{done} de {total}",
+  "partial": {
+    "one": "{n} animação não pôde ser carregada e não está no arquivo.",
+    "many": "{n} de animações não puderam ser carregadas e não estão no arquivo.",
+    "other": "{n} animações não puderam ser carregadas e não estão no arquivo."
+  },
+  "saveFailed": "Não foi possível criar o arquivo .glb.",
+  "animations": "Animações",
+  "filter": "Filtrar animações",
+  "noMatch": "Nenhuma animação corresponde.",
+  "noAnimations": "Esta atualização não tem animações, então o modelo fica parado.",
+  "clipFailed": "Não foi possível carregar {name}.",
+  "parts": "Partes",
+  "skins": "Skins",
+  "skin": "Skin {n}",
+  "chromas": "Cromas",
+  "forms": "Formas",
+  "defaultForm": "Padrão",
+  "play": "Reproduzir",
+  "pause": "Pausar",
+  "speed": "Velocidade",
+  "position": "Posição",
+  "loading": "Carregando {percent}%",
+  "canvas": "Visão 3D de {name}. Arraste para girar, role ou use dois dedos para dar zoom, clique duas vezes para voltar ao início.",
+  "noWebgl": "Seu navegador não consegue mostrar 3D aqui (precisa de WebGL 2). Você ainda pode baixar o modelo.",
+  "missing": "Esta atualização não tem modelo 3D desta skin.",
+  "failed": "Não foi possível carregar o modelo.",
+  "retry": "Tentar de novo"
+}

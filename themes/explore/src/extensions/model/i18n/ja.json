@@ -1,0 +1,36 @@
+{
+  "title": "3Dモデル",
+  "files": "ファイル",
+  "download": ".glb をダウンロード",
+  "downloadOne": "このアニメーション",
+  "downloadAll": {
+    "other": "{n} 件のアニメーションすべて"
+  },
+  "downloadAllNote": "時間がかかり、ファイルも大きくなります",
+  "saving": "{done} / {total}",
+  "partial": {
+    "other": "{n} 件のアニメーションを読み込めず、ファイルに入っていません。"
+  },
+  "saveFailed": ".glb ファイルを作成できませんでした。",
+  "animations": "アニメーション",
+  "filter": "アニメーションを絞り込み",
+  "noMatch": "一致するアニメーションはありません。",
+  "noAnimations": "このパッチにはアニメーションがないため、モデルは動きません。",
+  "clipFailed": "{name} を読み込めませんでした。",
+  "parts": "パーツ",
+  "skins": "スキン",
+  "skin": "スキン {n}",
+  "chromas": "クロマ",
+  "forms": "フォーム",
+  "defaultForm": "標準",
+  "play": "再生",
+  "pause": "一時停止",
+  "speed": "速度",
+  "position": "位置",
+  "loading": "読み込み中 {percent}%",
+  "canvas": "{name} の3D表示。ドラッグで回転、スクロールまたは2本指でズーム、ダブルクリックで元の表示に戻ります。",
+  "noWebgl": "お使いのブラウザーではここで3Dを表示できません(WebGL 2 が必要です)。モデルのダウンロードはできます。",
+  "missing": "このパッチにはこのスキンの3Dモデルがありません。",
+  "failed": "モデルを読み込めませんでした。",
+  "retry": "再試行"
+}

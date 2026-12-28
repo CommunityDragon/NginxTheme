@@ -1,6 +1,6 @@
 {
   "hero": {
-    "headline": "Adunăm date de la\nRiot\u00a0Games din 2017",
+    "headline": "Adunăm date de la\nRiot Games din 2017",
     "hub": "Toate fișierele din toate patch-urile jocurilor Riot pe care le putem citi, dezarhivate, convertite și accesibile prin link.",
     "discord": "Intră pe Discord"
   },
@@ -363,6 +363,7 @@
     "details": "Detalii",
     "download": "Descarcă",
     "bin": "Deschide în BIN Viewer",
+    "model": "Vezi în 3D",
     "objectsN": {
       "one": "obiect în acest fișier de proprietăți",
       "few": "obiecte în acest fișier de proprietăți",
@@ -404,6 +405,7 @@
     "summary": "{title}. {roles}.",
     "skins": "Skin-ul {n} din {total}",
     "skinsDir": "Skin-uri",
+    "model": "3D",
     "abil": "Abilități",
     "stats": "Statistici",
     "voice": "Voce",

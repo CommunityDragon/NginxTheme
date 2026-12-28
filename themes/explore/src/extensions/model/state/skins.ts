@@ -1,0 +1,96 @@
+// The character's skins for the picker: a champion's with their names, tiles and chromas from the
+// client's data, any other character's by number from the listing of its skins folder.
+import { gameDataRoot, lolGameDataUrl } from "../../../lib/game-data";
+import { getLocalized } from "../../../lib/localized";
+
+/** a skin's recolour */
+export interface Chroma {
+  number: number;
+  name: string;
+  /** one or two CSS colours */
+  colors: string[];
+}
+
+export interface SkinOption {
+  number: number;
+  /** "" for a skin that is only known by its number */
+  name: string;
+  /** its picture, "" for none */
+  tile: string;
+  chromas: Chroma[];
+}
+
+/** the skins, and the language of their names ("" when they have none) */
+export interface SkinList {
+  skins: SkinOption[];
+  locale: string;
+}
+
+/** a skin's id is its champion's times this, plus its number: 103007 */
+const SKINS_PER_CHAMPION = 1000;
+
+interface ChampionJson {
+  skins: {
+    id: number;
+    name: string;
+    tilePath?: string;
+    chromas?: { id: number; name: string; colors?: string[] }[];
+  }[];
+}
+
+export async function loadSkins(patch: string, character: string): Promise<SkinList> {
+  return (
+    (await championSkins(patch, character).catch(() => undefined)) ??
+    (await listedSkins(patch, character).catch(() => ({ skins: [], locale: "" })))
+  );
+}
+
+/** the skin of a number, or the skin whose chroma it is */
+export const findOption = (list: SkinList | undefined, number: number) =>
+  list?.skins.find(
+    (skin) => skin.number === number || skin.chromas.some((chroma) => chroma.number === number),
+  );
+
+/** the skin or the chroma of a number */
+export function findSkin(list: SkinList | undefined, number: number) {
+  const skin = findOption(list, number);
+  return skin?.chromas.find((chroma) => chroma.number === number) ?? skin;
+}
+
+async function championSkins(patch: string, character: string): Promise<SkinList | undefined> {
+  const root = `${gameDataRoot(patch)}v1/`;
+  const summary: { id: number; alias: string }[] = await fetch(`${root}champion-summary.json`).then(
+    (response) => response.json(),
+  );
+  const champion = summary.find(({ alias }) => alias.toLowerCase() === character);
+  if (champion === undefined) {
+    return undefined;
+  }
+
+  const [{ skins }, locale] = await getLocalized<ChampionJson>(
+    `${root}champions/${champion.id}.json`,
+  );
+  return {
+    locale,
+    skins: skins.map(({ id, name, tilePath, chromas }) => ({
+      number: id % SKINS_PER_CHAMPION,
+      name,
+      tile: lolGameDataUrl(patch, tilePath),
+      chromas: (chromas ?? []).map((chroma) => ({
+        number: chroma.id % SKINS_PER_CHAMPION,
+        name: chroma.name,
+        colors: chroma.colors ?? [],
+      })),
+    })),
+  };
+}
+
+async function listedSkins(patch: string, character: string): Promise<SkinList> {
+  const url = `/json/${patch}/game/data/characters/${character}/skins/`;
+  const files: { name: string }[] = await fetch(url).then((response) => response.json());
+  const skins = files
+    .flatMap(({ name }) => /^skin(\d+)\.bin\.json$/.exec(name)?.slice(1).map(Number) ?? [])
+    .sort((a, b) => a - b)
+    .map((number) => ({ number, name: "", tile: "", chromas: [] }));
+  return { skins, locale: "" };
+}

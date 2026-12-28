@@ -1,0 +1,42 @@
+{
+  "title": "3D model",
+  "files": "Soubory",
+  "download": "Stáhnout .glb",
+  "downloadOne": "Tato animace",
+  "downloadAll": {
+    "one": "{n} animace",
+    "few": "Všechny {n} animace",
+    "many": "Všech {n} animace",
+    "other": "Všech {n} animací"
+  },
+  "downloadAllNote": "Trvá déle a soubor je větší",
+  "saving": "{done} z {total}",
+  "partial": {
+    "one": "{n} animaci se nepodařilo načíst a v souboru není.",
+    "few": "{n} animace se nepodařilo načíst a v souboru nejsou.",
+    "many": "{n} animace se nepodařilo načíst a v souboru není.",
+    "other": "{n} animací se nepodařilo načíst a v souboru nejsou."
+  },
+  "saveFailed": "Soubor .glb se nepodařilo vytvořit.",
+  "animations": "Animace",
+  "filter": "Filtrovat animace",
+  "noMatch": "Žádná animace neodpovídá.",
+  "noAnimations": "Tento patch nemá animace, takže model stojí.",
+  "clipFailed": "{name} se nepodařilo načíst.",
+  "parts": "Části",
+  "skins": "Skiny",
+  "skin": "Skin {n}",
+  "chromas": "Chroma",
+  "forms": "Podoby",
+  "defaultForm": "Výchozí",
+  "play": "Přehrát",
+  "pause": "Pozastavit",
+  "speed": "Rychlost",
+  "position": "Pozice",
+  "loading": "Načítání {percent} %",
+  "canvas": "3D pohled na {name}. Tažením otočíte, kolečkem nebo dvěma prsty přiblížíte, dvojklikem vrátíte pohled.",
+  "noWebgl": "Váš prohlížeč tu 3D neukáže (potřebuje WebGL 2). Model si přesto můžete stáhnout.",
+  "missing": "Tento patch nemá 3D model tohoto skinu.",
+  "failed": "Model se nepodařilo načíst.",
+  "retry": "Zkusit znovu"
+}

@@ -1,0 +1,36 @@
+{
+  "title": "Model 3D",
+  "files": "File",
+  "download": "Unduh .glb",
+  "downloadOne": "Animasi ini",
+  "downloadAll": {
+    "other": "Semua {n} animasi"
+  },
+  "downloadAllNote": "Lebih lama dan filenya lebih besar",
+  "saving": "{done} dari {total}",
+  "partial": {
+    "other": "{n} animasi gagal dimuat dan tidak ada di dalam file."
+  },
+  "saveFailed": "File .glb gagal dibuat.",
+  "animations": "Animasi",
+  "filter": "Filter animasi",
+  "noMatch": "Tidak ada animasi yang cocok.",
+  "noAnimations": "Patch ini tidak punya animasi, jadi modelnya diam.",
+  "clipFailed": "Gagal memuat {name}.",
+  "parts": "Bagian",
+  "skins": "Skin",
+  "skin": "Skin {n}",
+  "chromas": "Chroma",
+  "forms": "Wujud",
+  "defaultForm": "Bawaan",
+  "play": "Putar",
+  "pause": "Jeda",
+  "speed": "Kecepatan",
+  "position": "Posisi",
+  "loading": "Memuat {percent}%",
+  "canvas": "Tampilan 3D {name}. Geser untuk memutar, gulir atau pakai dua jari untuk zoom, klik dua kali untuk kembali ke awal.",
+  "noWebgl": "Browser kamu tidak bisa menampilkan 3D di sini (perlu WebGL 2). Modelnya tetap bisa diunduh.",
+  "missing": "Patch ini tidak punya model 3D untuk skin ini.",
+  "failed": "Model gagal dimuat.",
+  "retry": "Coba lagi"
+}

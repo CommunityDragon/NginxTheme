@@ -1,0 +1,36 @@
+{
+  "title": "3D 모델",
+  "files": "파일",
+  "download": ".glb 다운로드",
+  "downloadOne": "이 애니메이션",
+  "downloadAll": {
+    "other": "애니메이션 {n}개 모두"
+  },
+  "downloadAllNote": "더 오래 걸리고 파일이 커집니다",
+  "saving": "{done} / {total}",
+  "partial": {
+    "other": "애니메이션 {n}개를 불러오지 못해 파일에 없습니다."
+  },
+  "saveFailed": ".glb 파일을 만들지 못했습니다.",
+  "animations": "애니메이션",
+  "filter": "애니메이션 필터링",
+  "noMatch": "일치하는 애니메이션이 없습니다.",
+  "noAnimations": "이 패치에는 애니메이션이 없어 모델이 움직이지 않습니다.",
+  "clipFailed": "{name} 불러오기 실패.",
+  "parts": "부위",
+  "skins": "스킨",
+  "skin": "스킨 {n}",
+  "chromas": "크로마",
+  "forms": "형태",
+  "defaultForm": "기본",
+  "play": "재생",
+  "pause": "일시정지",
+  "speed": "속도",
+  "position": "위치",
+  "loading": "불러오는 중 {percent}%",
+  "canvas": "{name} 3D 보기. 끌어서 돌리고, 스크롤하거나 두 손가락으로 확대하고, 두 번 클릭하면 처음으로 돌아갑니다.",
+  "noWebgl": "이 브라우저는 여기서 3D를 보여줄 수 없습니다(WebGL 2 필요). 모델은 다운로드할 수 있습니다.",
+  "missing": "이 패치에는 이 스킨의 3D 모델이 없습니다.",
+  "failed": "모델을 불러오지 못했습니다.",
+  "retry": "다시 시도"
+}

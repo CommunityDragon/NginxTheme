@@ -1,0 +1,171 @@
+// An animation fitted to a skeleton: the frames its clip plays, by joint, with the joints it pins to
+// others in place. The viewer plays a Motion and the .glb saves one, so both show the same.
+import type { Animation, Track } from "./anm.ts";
+import type { Clip, JointSnap } from "./clips.ts";
+import { jointHash } from "./joint-hash.ts";
+import { compose, decompose, invert, type Matrix, multiply } from "./matrix.ts";
+import type { Skeleton, Transform } from "./skl.ts";
+
+export interface Motion {
+  frameCount: number;
+  /** seconds from one frame to the next */
+  frameTime: number;
+  /** by the joint's place in the skeleton; none for a joint that stays in its rest pose */
+  tracks: (Track | undefined)[];
+}
+
+/** how long it plays, in seconds */
+export const durationOf = (motion: Motion) => (motion.frameCount - 1) * motion.frameTime;
+
+export function fitMotion(animation: Animation, clip: Clip, skeleton: Skeleton): Motion {
+  const last = animation.frameCount - 1;
+  const from = Math.min(Math.max(0, Math.round(clip.from)), last);
+  const to = Math.min(Math.max(from, Math.round(clip.to)), last);
+  const motion: Motion = {
+    frameCount: to - from + 1,
+    frameTime: clip.frameTime || animation.frameTime,
+    tracks: skeleton.joints.map(({ name }) => {
+      const track = animation.tracks.get(jointHash(name));
+      return track && cut(track, from, to + 1);
+    }),
+  };
+  pinJoints(motion, skeleton, clip.snaps);
+  return motion;
+}
+
+const cut = ({ translations, rotations, scales }: Track, from: number, to: number): Track => ({
+  translations: translations.subarray(from * 3, to * 3),
+  rotations: rotations.subarray(from * 4, to * 4),
+  scales: scales.subarray(from * 3, to * 3),
+});
+
+/** writes the pinned joints' new places into their tracks */
+function pinJoints(motion: Motion, skeleton: Skeleton, snaps: JointSnap[]) {
+  const placeOf = (name: string) =>
+    skeleton.joints.findIndex((joint) => joint.name.toLowerCase() === name.toLowerCase());
+  const pins = snaps
+    .map(({ joint, target, from, to }) => ({
+      joint: placeOf(joint),
+      target: placeOf(target),
+      from,
+      to,
+    }))
+    .filter(({ joint, target }) => joint >= 0 && target >= 0);
+  if (pins.length === 0) {
+    return;
+  }
+
+  for (const { joint } of pins) {
+    motion.tracks[joint] = ownTrack(
+      motion.tracks[joint],
+      skeleton.joints[joint].rest,
+      motion.frameCount,
+    );
+  }
+  for (let frame = 0; frame < motion.frameCount; frame += 1) {
+    const worlds = worldsAt(skeleton, motion, frame * motion.frameTime);
+    for (const { joint, target, from, to } of pins) {
+      if (frame < from || frame > to) {
+        continue;
+      }
+      const { parent } = skeleton.joints[joint];
+      const local = parent < 0 ? worlds[target] : multiply(invert(worlds[parent]), worlds[target]);
+      const track = motion.tracks[joint] as Track;
+      const { translation, rotation, scale } = decompose(local);
+      track.translations.set(translation, frame * 3);
+      track.rotations.set(rotation, frame * 4);
+      track.scales.set(scale, frame * 3);
+    }
+  }
+}
+
+/** a copy of the track that may be written to; the rest pose in every frame for no track */
+function ownTrack(track: Track | undefined, rest: Transform, frameCount: number): Track {
+  if (track !== undefined) {
+    const { translations, rotations, scales } = track;
+    return {
+      translations: translations.slice(),
+      rotations: rotations.slice(),
+      scales: scales.slice(),
+    };
+  }
+  const every = (values: number[]) =>
+    Float32Array.from({ length: frameCount * values.length }, (_, i) => values[i % values.length]);
+  return {
+    translations: every(rest.translation),
+    rotations: every(rest.rotation),
+    scales: every(rest.scale),
+  };
+}
+
+/** every joint's place in the model's space at a time (seconds), the rest pose for no motion */
+export function worldsAt(skeleton: Skeleton, motion: Motion | undefined, time: number): Matrix[] {
+  const worlds: Matrix[] = [];
+  const at = motion && motion.frameTime > 0 ? time / motion.frameTime : 0;
+  const placeWorld = (i: number): Matrix => {
+    if (worlds[i] === undefined) {
+      const { parent, rest } = skeleton.joints[i];
+      const track = motion?.tracks[i];
+      const local = compose(track ? transformAt(track, at) : rest);
+      // a parent is usually stored before its children, but nothing says it has to be
+      worlds[i] = parent < 0 ? local : multiply(placeWorld(parent), local);
+    }
+    return worlds[i];
+  };
+  for (const i of skeleton.joints.keys()) {
+    placeWorld(i);
+  }
+  return worlds;
+}
+
+/** a track between two of its frames */
+function transformAt({ translations, rotations, scales }: Track, at: number): Transform {
+  const last = translations.length / 3 - 1;
+  const from = Math.min(Math.max(0, Math.floor(at)), last);
+  const to = Math.min(from + 1, last);
+  const amount = Math.min(1, Math.max(0, at - from));
+  return {
+    translation: between(translations, 3, { from, to, amount }),
+    rotation: betweenTurns(rotations, { from, to, amount }),
+    scale: between(scales, 3, { from, to, amount }),
+  };
+}
+
+interface Step {
+  from: number;
+  to: number;
+  amount: number;
+}
+
+function between(values: Float32Array, size: number, { from, to, amount }: Step) {
+  const mixed: number[] = [];
+  for (let k = 0; k < size; k += 1) {
+    const start = values[from * size + k];
+    mixed.push(start + (values[to * size + k] - start) * amount);
+  }
+  return mixed;
+}
+
+/** quaternions the short way round: a quaternion and its negative are the same turn */
+function betweenTurns(values: Float32Array, { from, to, amount }: Step) {
+  let likeness = 0;
+  for (let k = 0; k < 4; k += 1) {
+    likeness += values[from * 4 + k] * values[to * 4 + k];
+  }
+  const sign = likeness < 0 ? -1 : 1;
+  const mixed: number[] = [];
+  for (let k = 0; k < 4; k += 1) {
+    mixed.push(values[from * 4 + k] * (1 - amount) + values[to * 4 + k] * amount * sign);
+  }
+  const size = Math.hypot(...mixed) || 1;
+  return mixed.map((value) => value / size);
+}
+
+/** what moves a vertex from the mesh as stored to where its joint is now, one matrix a joint */
+export function skinMatrices(skeleton: Skeleton, worlds: Matrix[]): Float32Array {
+  const matrices = new Float32Array(skeleton.joints.length * 16);
+  skeleton.joints.forEach(({ inverseBind }, i) => {
+    multiply(worlds[i], inverseBind, matrices.subarray(i * 16, i * 16 + 16));
+  });
+  return matrices;
+}

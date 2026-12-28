@@ -1,0 +1,36 @@
+{
+  "title": "3D 模型",
+  "files": "檔案",
+  "download": "下載 .glb",
+  "downloadOne": "目前動畫",
+  "downloadAll": {
+    "other": "全部 {n} 個動畫"
+  },
+  "downloadAllNote": "需要更久,檔案也更大",
+  "saving": "{done} / {total}",
+  "partial": {
+    "other": "有 {n} 個動畫無法載入,檔案中不含這些動畫。"
+  },
+  "saveFailed": "無法建立 .glb 檔案。",
+  "animations": "動畫",
+  "filter": "篩選動畫",
+  "noMatch": "沒有符合的動畫。",
+  "noAnimations": "此版本沒有動畫,所以模型靜止不動。",
+  "clipFailed": "無法載入 {name}。",
+  "parts": "部位",
+  "skins": "造型",
+  "skin": "造型 {n}",
+  "chromas": "炫彩",
+  "forms": "形態",
+  "defaultForm": "預設",
+  "play": "播放",
+  "pause": "暫停",
+  "speed": "速度",
+  "position": "位置",
+  "loading": "載入中 {percent}%",
+  "canvas": "{name} 的 3D 檢視。拖曳旋轉,捲動或雙指縮放,按兩下恢復初始視角。",
+  "noWebgl": "你的瀏覽器無法在此顯示 3D(需要 WebGL 2),但仍可下載模型。",
+  "missing": "此版本沒有這個造型的 3D 模型。",
+  "failed": "無法載入模型。",
+  "retry": "重試"
+}

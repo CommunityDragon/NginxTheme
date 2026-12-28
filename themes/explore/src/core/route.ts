@@ -11,6 +11,7 @@
 //   .../v1/?view=runes (perks.json lives in .../v1/)                         runes
 //   /lol/latest/game/assets/loadouts/summoneremblems/            emblem
 //   /lol/latest/plugins/rcp-fe-lol-static-assets/global/default/ranked-emblem/ emblem
+//   /lol/latest/game/data/characters/ahri/?view=model#skin=7     model
 //   /lol/latest/cdragon/tft/ (or ?view=tftplan anywhere)         tftplan
 //
 // An extension renders a view by declaring it: `contributes: { view: true }` in its manifest.ts

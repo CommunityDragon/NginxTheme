@@ -1,6 +1,6 @@
 {
   "hero": {
-    "headline": "2017년부터 쌓아 온\nRiot\u00a0Games 데이터",
+    "headline": "2017년부터 쌓아 온\nRiot Games 데이터",
     "hub": "읽을 수 있는 Riot 게임이라면 모든 패치의 파일을 빠짐없이 추출하고 변환해 링크로 제공합니다.",
     "discord": "Discord 서버 참여"
   },
@@ -345,6 +345,7 @@
     "details": "세부 정보",
     "download": "다운로드",
     "bin": "BIN 뷰어에서 열기",
+    "model": "3D로 보기",
     "objectsN": {
       "other": "이 속성 파일의 객체 수"
     },
@@ -382,6 +383,7 @@
     "summary": "{title}. {roles}.",
     "skins": "스킨 {n}/{total}",
     "skinsDir": "스킨",
+    "model": "3D",
     "abil": "스킬",
     "stats": "능력치",
     "voice": "음성",

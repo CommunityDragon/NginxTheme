@@ -1,0 +1,40 @@
+{
+  "title": "Modello 3D",
+  "files": "File",
+  "download": "Scarica .glb",
+  "downloadOne": "Questa animazione",
+  "downloadAll": {
+    "one": "{n} animazione",
+    "many": "Tutti i {n} di animazioni",
+    "other": "Tutte le {n} animazioni"
+  },
+  "downloadAllNote": "Richiede più tempo e il file è più grande",
+  "saving": "{done} di {total}",
+  "partial": {
+    "one": "{n} animazione non è stata caricata e manca nel file.",
+    "many": "{n} di animazioni non sono state caricate e mancano nel file.",
+    "other": "{n} animazioni non sono state caricate e mancano nel file."
+  },
+  "saveFailed": "Impossibile creare il file .glb.",
+  "animations": "Animazioni",
+  "filter": "Filtra animazioni",
+  "noMatch": "Nessuna animazione corrisponde.",
+  "noAnimations": "Questa patch non ha animazioni, quindi il modello resta fermo.",
+  "clipFailed": "Impossibile caricare {name}.",
+  "parts": "Parti",
+  "skins": "Aspetti",
+  "skin": "Aspetto {n}",
+  "chromas": "Cromie",
+  "forms": "Forme",
+  "defaultForm": "Normale",
+  "play": "Riproduci",
+  "pause": "Pausa",
+  "speed": "Velocità",
+  "position": "Posizione",
+  "loading": "Caricamento {percent}%",
+  "canvas": "Vista 3D di {name}. Trascina per girare, usa la rotella o due dita per lo zoom, doppio clic per tornare all'inizio.",
+  "noWebgl": "Il tuo browser non può mostrare il 3D qui (serve WebGL 2). Puoi comunque scaricare il modello.",
+  "missing": "Questa patch non ha un modello 3D per questo aspetto.",
+  "failed": "Impossibile caricare il modello.",
+  "retry": "Riprova"
+}

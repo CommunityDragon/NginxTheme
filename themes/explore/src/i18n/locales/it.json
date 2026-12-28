@@ -1,6 +1,6 @@
 {
   "hero": {
-    "headline": "Accumuliamo i dati\ndi Riot\u00a0Games dal 2017",
+    "headline": "Accumuliamo i dati\ndi Riot Games dal 2017",
     "hub": "Tutti i file di ogni patch dei giochi Riot che sappiamo leggere: estratti, convertiti e con un link diretto.",
     "discord": "Entra nel Discord"
   },
@@ -363,6 +363,7 @@
     "details": "Dettagli",
     "download": "Scarica",
     "bin": "Apri nel BIN viewer",
+    "model": "Vedi in 3D",
     "objectsN": {
       "one": "oggetto in questo file di proprietà",
       "many": "oggetti in questo file di proprietà",
@@ -404,6 +405,7 @@
     "summary": "{title}. {roles}.",
     "skins": "Aspetto {n} di {total}",
     "skinsDir": "Aspetti",
+    "model": "3D",
     "abil": "Abilità",
     "stats": "Statistiche",
     "voice": "Battute",

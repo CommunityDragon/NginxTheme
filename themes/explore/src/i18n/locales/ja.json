@@ -1,6 +1,6 @@
 {
   "hero": {
-    "headline": "2017年から\nRiot\u00a0Gamesのデータをため込み中",
+    "headline": "2017年から\nRiot Gamesのデータをため込み中",
     "hub": "読み取れるRiot Gamesタイトルの全パッチ・全ファイルを、展開・変換してリンクできる形で公開しています。",
     "discord": "Discordに参加"
   },
@@ -345,6 +345,7 @@
     "details": "詳細",
     "download": "ダウンロード",
     "bin": "BINビューアーで開く",
+    "model": "3Dで見る",
     "objectsN": {
       "other": "このプロパティファイル内のオブジェクト数"
     },
@@ -382,6 +383,7 @@
     "summary": "{title}。{roles}。",
     "skins": "スキン{n}/{total}",
     "skinsDir": "スキン",
+    "model": "3D",
     "abil": "スキル",
     "stats": "ステータス",
     "voice": "ボイス",

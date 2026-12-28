@@ -1,0 +1,40 @@
+{
+  "title": "Model 3D",
+  "files": "Fișiere",
+  "download": "Descarcă .glb",
+  "downloadOne": "Această animație",
+  "downloadAll": {
+    "one": "{n} animație",
+    "few": "Toate cele {n} animații",
+    "other": "Toate cele {n} de animații"
+  },
+  "downloadAllNote": "Durează mai mult și fișierul e mai mare",
+  "saving": "{done} din {total}",
+  "partial": {
+    "one": "{n} animație nu a putut fi încărcată și lipsește din fișier.",
+    "few": "{n} animații nu au putut fi încărcate și lipsesc din fișier.",
+    "other": "{n} de animații nu au putut fi încărcate și lipsesc din fișier."
+  },
+  "saveFailed": "Fișierul .glb nu a putut fi creat.",
+  "animations": "Animații",
+  "filter": "Filtrează animațiile",
+  "noMatch": "Nicio animație nu se potrivește.",
+  "noAnimations": "Acest patch nu are animații, așa că modelul stă pe loc.",
+  "clipFailed": "{name} nu a putut fi încărcat.",
+  "parts": "Părți",
+  "skins": "Skin-uri",
+  "skin": "Skin {n}",
+  "chromas": "Chroma",
+  "forms": "Forme",
+  "defaultForm": "Implicit",
+  "play": "Redă",
+  "pause": "Pauză",
+  "speed": "Viteză",
+  "position": "Poziție",
+  "loading": "Se încarcă {percent}%",
+  "canvas": "Vedere 3D: {name}. Trage pentru a roti, derulează sau folosește două degete pentru zoom, dublu clic pentru a reveni la început.",
+  "noWebgl": "Browserul tău nu poate arăta 3D aici (are nevoie de WebGL 2). Poți totuși descărca modelul.",
+  "missing": "Acest patch nu are model 3D pentru acest skin.",
+  "failed": "Modelul nu a putut fi încărcat.",
+  "retry": "Încearcă din nou"
+}

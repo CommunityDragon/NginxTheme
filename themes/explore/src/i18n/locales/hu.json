@@ -1,6 +1,6 @@
 {
   "hero": {
-    "headline": "2017 óta gyűjtögetjük\na Riot\u00a0Games adatait",
+    "headline": "2017 óta gyűjtögetjük\na Riot Games adatait",
     "hub": "Minden fájl a Riot általunk olvasható játékainak összes frissítéséből: kicsomagolva, átalakítva, linkelhető formában.",
     "discord": "Gyere a Discordra"
   },
@@ -354,6 +354,7 @@
     "details": "Részletek",
     "download": "Letöltés",
     "bin": "BIN megnyitása",
+    "model": "Megnézés 3D-ben",
     "objectsN": {
       "one": "objektum ebben a tulajdonságfájlban",
       "other": "objektum ebben a tulajdonságfájlban"
@@ -393,6 +394,7 @@
     "summary": "{title}. {roles}.",
     "skins": "Kinézet: {n} / {total}",
     "skinsDir": "Kinézetek",
+    "model": "3D",
     "abil": "Képességek",
     "stats": "Statisztikák",
     "voice": "Hangok",

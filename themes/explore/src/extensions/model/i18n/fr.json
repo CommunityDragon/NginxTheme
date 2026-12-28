@@ -1,0 +1,40 @@
+{
+  "title": "Modèle 3D",
+  "files": "Fichiers",
+  "download": "Télécharger .glb",
+  "downloadOne": "Cette animation",
+  "downloadAll": {
+    "one": "{n} animation",
+    "many": "Les {n} d'animations",
+    "other": "Les {n} animations"
+  },
+  "downloadAllNote": "Plus long, et le fichier est plus gros",
+  "saving": "{done} sur {total}",
+  "partial": {
+    "one": "{n} animation n'a pas pu être chargée et manque dans le fichier.",
+    "many": "{n} d'animations n'ont pas pu être chargées et manquent dans le fichier.",
+    "other": "{n} animations n'ont pas pu être chargées et manquent dans le fichier."
+  },
+  "saveFailed": "Le fichier .glb n'a pas pu être créé.",
+  "animations": "Animations",
+  "filter": "Filtrer les animations",
+  "noMatch": "Aucune animation ne correspond.",
+  "noAnimations": "Ce patch n'a pas d'animations : le modèle reste immobile.",
+  "clipFailed": "Impossible de charger {name}.",
+  "parts": "Parties",
+  "skins": "Skins",
+  "skin": "Skin {n}",
+  "chromas": "Chromas",
+  "forms": "Formes",
+  "defaultForm": "Par défaut",
+  "play": "Lire",
+  "pause": "Pause",
+  "speed": "Vitesse",
+  "position": "Position",
+  "loading": "Chargement {percent} %",
+  "canvas": "Vue 3D de {name}. Glissez pour tourner, molette ou deux doigts pour zoomer, double-clic pour revenir au début.",
+  "noWebgl": "Votre navigateur ne peut pas afficher la 3D ici (il faut WebGL 2). Vous pouvez quand même télécharger le modèle.",
+  "missing": "Ce patch n'a pas de modèle 3D pour ce skin.",
+  "failed": "Le modèle n'a pas pu être chargé.",
+  "retry": "Réessayer"
+}

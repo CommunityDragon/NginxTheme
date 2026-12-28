@@ -1,6 +1,6 @@
 {
   "hero": {
-    "headline": "Seit 2017 horten wir\nDaten von Riot\u00a0Games",
+    "headline": "Seit 2017 horten wir\nDaten von Riot Games",
     "hub": "Jede Datei aus jedem Patch der Riot-Spiele, die wir auslesen können – entpackt, konvertiert und verlinkbar.",
     "discord": "Discord beitreten"
   },
@@ -354,6 +354,7 @@
     "details": "Details",
     "download": "Herunterladen",
     "bin": "Im BIN-Viewer öffnen",
+    "model": "In 3D ansehen",
     "objectsN": {
       "one": "Objekt in dieser Eigenschaftsdatei",
       "other": "Objekte in dieser Eigenschaftsdatei"
@@ -393,6 +394,7 @@
     "summary": "{title}. {roles}.",
     "skins": "Skin {n} von {total}",
     "skinsDir": "Skins",
+    "model": "3D",
     "abil": "Fähigkeiten",
     "stats": "Werte",
     "voice": "Audio",

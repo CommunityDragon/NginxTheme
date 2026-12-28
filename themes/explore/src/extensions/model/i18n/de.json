@@ -1,0 +1,38 @@
+{
+  "title": "3D-Modell",
+  "files": "Dateien",
+  "download": ".glb herunterladen",
+  "downloadOne": "Diese Animation",
+  "downloadAll": {
+    "one": "{n} Animation",
+    "other": "Alle {n} Animationen"
+  },
+  "downloadAllNote": "Dauert länger und ergibt eine größere Datei",
+  "saving": "{done} von {total}",
+  "partial": {
+    "one": "{n} Animation konnte nicht geladen werden und fehlt in der Datei.",
+    "other": "{n} Animationen konnten nicht geladen werden und fehlen in der Datei."
+  },
+  "saveFailed": "Die .glb-Datei konnte nicht erstellt werden.",
+  "animations": "Animationen",
+  "filter": "Animationen filtern",
+  "noMatch": "Keine Animation passt.",
+  "noAnimations": "Dieser Patch hat keine Animationen, daher steht das Modell still.",
+  "clipFailed": "{name} konnte nicht geladen werden.",
+  "parts": "Teile",
+  "skins": "Skins",
+  "skin": "Skin {n}",
+  "chromas": "Chromas",
+  "forms": "Formen",
+  "defaultForm": "Standard",
+  "play": "Abspielen",
+  "pause": "Pause",
+  "speed": "Geschwindigkeit",
+  "position": "Position",
+  "loading": "{percent} % geladen",
+  "canvas": "3D-Ansicht von {name}. Ziehen zum Drehen, scrollen oder zwei Finger zum Zoomen, Doppelklick für die Startansicht.",
+  "noWebgl": "Dein Browser kann hier kein 3D anzeigen (nötig ist WebGL 2). Du kannst das Modell trotzdem herunterladen.",
+  "missing": "Dieser Patch hat kein 3D-Modell für diesen Skin.",
+  "failed": "Das Modell konnte nicht geladen werden.",
+  "retry": "Erneut versuchen"
+}

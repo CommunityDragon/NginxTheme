@@ -1,0 +1,36 @@
+{
+  "title": "Mô hình 3D",
+  "files": "Tệp",
+  "download": "Tải .glb",
+  "downloadOne": "Hoạt ảnh này",
+  "downloadAll": {
+    "other": "Tất cả {n} hoạt ảnh"
+  },
+  "downloadAllNote": "Lâu hơn và tệp lớn hơn",
+  "saving": "{done} / {total}",
+  "partial": {
+    "other": "Không tải được {n} hoạt ảnh nên chúng không có trong tệp."
+  },
+  "saveFailed": "Không tạo được tệp .glb.",
+  "animations": "Hoạt ảnh",
+  "filter": "Lọc hoạt ảnh",
+  "noMatch": "Không có hoạt ảnh phù hợp.",
+  "noAnimations": "Bản cập nhật này không có hoạt ảnh nên mô hình đứng yên.",
+  "clipFailed": "Không tải được {name}.",
+  "parts": "Bộ phận",
+  "skins": "Trang phục",
+  "skin": "Trang phục {n}",
+  "chromas": "Đa sắc",
+  "forms": "Dạng",
+  "defaultForm": "Mặc định",
+  "play": "Phát",
+  "pause": "Tạm dừng",
+  "speed": "Tốc độ",
+  "position": "Vị trí",
+  "loading": "Đang tải {percent}%",
+  "canvas": "Góc nhìn 3D của {name}. Kéo để xoay, cuộn hoặc dùng hai ngón tay để thu phóng, nhấp đúp để về ban đầu.",
+  "noWebgl": "Trình duyệt của bạn không hiển thị được 3D ở đây (cần WebGL 2). Bạn vẫn có thể tải mô hình.",
+  "missing": "Bản cập nhật này không có mô hình 3D cho trang phục này.",
+  "failed": "Không tải được mô hình.",
+  "retry": "Thử lại"
+}

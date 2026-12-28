@@ -1,6 +1,6 @@
 {
   "hero": {
-    "headline": "Sinds 2017 hamsteren we\ndata van Riot\u00a0Games",
+    "headline": "Sinds 2017 hamsteren we\ndata van Riot Games",
     "hub": "Elk bestand uit elke patch van elke Riot-game die we kunnen lezen, uitgepakt, omgezet en direct te linken.",
     "discord": "Doe mee op Discord"
   },
@@ -354,6 +354,7 @@
     "details": "Details",
     "download": "Downloaden",
     "bin": "Openen in BIN-viewer",
+    "model": "In 3D bekijken",
     "objectsN": {
       "one": "object in dit eigenschapsbestand",
       "other": "objecten in dit eigenschapsbestand"
@@ -393,6 +394,7 @@
     "summary": "{title}. {roles}.",
     "skins": "Skin {n} van {total}",
     "skinsDir": "Skins",
+    "model": "3D",
     "abil": "Vaardigheden",
     "stats": "Speelstijl",
     "voice": "Audio",

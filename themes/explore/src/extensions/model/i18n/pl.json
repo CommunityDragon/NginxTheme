@@ -1,0 +1,42 @@
+{
+  "title": "Model 3D",
+  "files": "Pliki",
+  "download": "Pobierz .glb",
+  "downloadOne": "Ta animacja",
+  "downloadAll": {
+    "one": "{n} animacja",
+    "few": "Wszystkie {n} animacje",
+    "many": "Wszystkie {n} animacji",
+    "other": "Wszystkie {n} animacji"
+  },
+  "downloadAllNote": "Trwa dłużej, a plik jest większy",
+  "saving": "{done} z {total}",
+  "partial": {
+    "one": "Nie udało się wczytać {n} animacji i nie ma jej w pliku.",
+    "few": "Nie udało się wczytać {n} animacji i nie ma ich w pliku.",
+    "many": "Nie udało się wczytać {n} animacji i nie ma ich w pliku.",
+    "other": "Nie udało się wczytać {n} animacji i nie ma ich w pliku."
+  },
+  "saveFailed": "Nie udało się utworzyć pliku .glb.",
+  "animations": "Animacje",
+  "filter": "Filtruj animacje",
+  "noMatch": "Brak pasujących animacji.",
+  "noAnimations": "Ten patch nie ma animacji, więc model stoi w miejscu.",
+  "clipFailed": "Nie udało się wczytać: {name}.",
+  "parts": "Części",
+  "skins": "Skórki",
+  "skin": "Skórka {n}",
+  "chromas": "Chromy",
+  "forms": "Formy",
+  "defaultForm": "Domyślna",
+  "play": "Odtwórz",
+  "pause": "Wstrzymaj",
+  "speed": "Szybkość",
+  "position": "Pozycja",
+  "loading": "Wczytywanie {percent}%",
+  "canvas": "Widok 3D: {name}. Przeciągnij, aby obrócić, przewiń lub użyj dwóch palców, aby przybliżyć, kliknij dwukrotnie, aby wrócić do początku.",
+  "noWebgl": "Twoja przeglądarka nie może tu pokazać 3D (potrzebny jest WebGL 2). Model nadal można pobrać.",
+  "missing": "Ten patch nie ma modelu 3D tej skórki.",
+  "failed": "Nie udało się wczytać modelu.",
+  "retry": "Spróbuj ponownie"
+}

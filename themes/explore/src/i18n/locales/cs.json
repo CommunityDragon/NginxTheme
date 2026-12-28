@@ -1,6 +1,6 @@
 {
   "hero": {
-    "headline": "Křečkujeme data z her\nRiot\u00a0Games od roku 2017",
+    "headline": "Křečkujeme data z her\nRiot Games od roku 2017",
     "hub": "Každý soubor z každého patche her Riot Games, které umíme přečíst – rozbalený, převedený a s vlastním odkazem.",
     "discord": "Přidej se na Discord"
   },
@@ -372,6 +372,7 @@
     "details": "Podrobnosti",
     "download": "Stáhnout",
     "bin": "Otevřít v prohlížeči BIN",
+    "model": "Zobrazit ve 3D",
     "objectsN": {
       "one": "objekt v tomto souboru vlastností",
       "few": "objekty v tomto souboru vlastností",
@@ -415,6 +416,7 @@
     "summary": "{title}. {roles}.",
     "skins": "Skin {n} z {total}",
     "skinsDir": "Skiny",
+    "model": "3D",
     "abil": "Schopnosti",
     "stats": "Statistiky",
     "voice": "Dabing",

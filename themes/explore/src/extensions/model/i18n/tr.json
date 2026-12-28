@@ -1,0 +1,38 @@
+{
+  "title": "3D model",
+  "files": "Dosyalar",
+  "download": ".glb indir",
+  "downloadOne": "Bu animasyon",
+  "downloadAll": {
+    "one": "{n} animasyon",
+    "other": "{n} animasyonun tümü"
+  },
+  "downloadAllNote": "Daha uzun sürer ve dosya daha büyük olur",
+  "saving": "{done} / {total}",
+  "partial": {
+    "one": "{n} animasyon yüklenemedi ve dosyada yok.",
+    "other": "{n} animasyon yüklenemedi ve dosyada yok."
+  },
+  "saveFailed": ".glb dosyası oluşturulamadı.",
+  "animations": "Animasyonlar",
+  "filter": "Animasyonları filtrele",
+  "noMatch": "Eşleşen animasyon yok.",
+  "noAnimations": "Bu yamada animasyon yok, bu yüzden model hareketsiz duruyor.",
+  "clipFailed": "{name} yüklenemedi.",
+  "parts": "Parçalar",
+  "skins": "Kostümler",
+  "skin": "Kostüm {n}",
+  "chromas": "Kromalar",
+  "forms": "Biçimler",
+  "defaultForm": "Varsayılan",
+  "play": "Oynat",
+  "pause": "Duraklat",
+  "speed": "Hız",
+  "position": "Konum",
+  "loading": "Yükleniyor: %{percent}",
+  "canvas": "{name} 3D görünümü. Döndürmek için sürükle, yakınlaştırmak için kaydır veya iki parmak kullan, başa dönmek için çift tıkla.",
+  "noWebgl": "Tarayıcın burada 3D gösteremiyor (WebGL 2 gerekli). Modeli yine de indirebilirsin.",
+  "missing": "Bu yamada bu kostümün 3D modeli yok.",
+  "failed": "Model yüklenemedi.",
+  "retry": "Tekrar dene"
+}
