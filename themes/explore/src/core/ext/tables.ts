@@ -23,7 +23,8 @@ export interface PlaceSpec<Kind extends "stack" | "owned" = "stack" | "owned"> {
   view?: true;
   /** what core put in an owned place is not put back when its owner turns off */
   keep?: false;
-  /** names nothing of the page's own markup, so a store extension (not built yet) may use it */
+  /** names nothing of the page's own markup: an extension a visitor added may use it too
+   *  (src/extensions/store) */
   public?: true;
   /** when the place is in the page: using it starts an extension then, unless its manifest says
    *  when (start) or it renders a view */

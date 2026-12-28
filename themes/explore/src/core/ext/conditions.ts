@@ -14,6 +14,7 @@ export const STATE_FIELDS = [
   "html",
   "exists",
   "rows",
+  "saved",
   "stale",
 ] as const;
 
@@ -33,6 +34,9 @@ export const CONDITION_KEYS = new Set<string>([
 /** whether the page is in the state the condition asks for (its other fields are ignored) */
 export function match(condition: Condition, CD: CDGlobal, route: Route): boolean {
   if (!isOnPage(condition, CD, route) || !showsState(condition, CD)) {
+    return false;
+  }
+  if (isSet(condition.saved) && !CD.getStored(condition.saved)) {
     return false;
   }
   return !isSet(condition.stale) || isStale(condition.stale, CD);

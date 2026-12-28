@@ -12,7 +12,7 @@ import type {
   RenderOptions,
   StackPlace,
 } from "../../api/types";
-import type { Entry } from "./compile";
+import { type Entry, viewsOf } from "./compile";
 import { fail, switchOffNow } from "./registry";
 import { PLACES, type PlaceSpec } from "./tables";
 
@@ -73,7 +73,7 @@ export function placesApi({ id, entry, view, signal }: Owner): PageApi {
     if (entry?.places?.[place] === undefined) {
       fail(id, `place ${place} is not in its manifest's contributes.places`);
     }
-    if (spec.view && !(entry?.view && view === id)) {
+    if (spec.view && !viewsOf(id, entry?.view).includes(view)) {
       fail(id, `place ${place} is for the extension of the route's view`);
     }
     const element = document.querySelector<HTMLElement>(spec.at);

@@ -4,7 +4,7 @@ export const ORIGIN = "https://explore.communitydragon.org";
 /** the site's name in titles and structured data */
 export const SITE_NAME = "CommunityDragon";
 /** the tools are the same for every game; the other views are about one game's data */
-export const TOOL_VIEWS = new Set(["bin", "cdn", "docs", "inside", "sounds"]);
+export const TOOL_VIEWS = new Set(["bin", "cdn", "docs", "inside", "sounds", "extensions", "ext"]);
 
 /** view -> [title key, title]; its description is seo.v.<view> (VIEW_DESCRIPTIONS) */
 export const VIEW_TITLES: Record<string, [string, string]> = {
@@ -14,6 +14,8 @@ export const VIEW_TITLES: Record<string, [string, string]> = {
   inside: ["tools.inside", "Search inside files"],
   sounds: ["tools.sounds", "Voice lines"],
   model: ["tools.model", "3D viewer"],
+  extensions: ["tools.extensions", "Extensions"],
+  ext: ["tools.ext", "Extension"],
   champion: ["seo.champion", "Champions"],
   runes: ["seo.runes", "Runes"],
   emblem: ["seo.emblem", "Emblems"],
@@ -32,6 +34,9 @@ export const VIEW_DESCRIPTIONS: Record<string, string> = {
     "Listen to every League of Legends champion's voice lines and sound effects, and download them.",
   "seo.v.model":
     "Turn League of Legends champions and their skins around in 3D, watch their animations and download the models.",
+  "seo.v.extensions":
+    "Small extensions for the file explorer, made by other people. Add one with a click.",
+  "seo.v.ext": "A page drawn by an extension you added.",
   "seo.v.champion": "Every champion's abilities, stats and art, read straight from the game data.",
   "seo.v.runes": "Every rune with its icon and description, read straight from the game data.",
   "seo.v.emblem": "Every emblem icon in this folder, ready to preview and link.",

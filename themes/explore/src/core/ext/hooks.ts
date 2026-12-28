@@ -81,7 +81,7 @@ export async function use<T>(service: Service<T>): Promise<T[]> {
 }
 
 /** in development: throws unless the value is plain data, which a hook must carry so it can cross
- *  into a sandbox one day (a store extension's; api/types.ts PublicExt) */
+ *  into the sandbox of an extension a visitor added (src/extensions/store) */
 function checkPlain(what: string, value: unknown) {
   if (import.meta.env.MODE !== "development" || value === undefined) {
     return;

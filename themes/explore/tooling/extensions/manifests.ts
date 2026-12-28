@@ -10,7 +10,7 @@ import { transformWithEsbuild } from "vite";
 import type { Game } from "../../../../shared/games/types.ts";
 import { GAMES } from "../../../../shared/tooling/games.ts";
 import type { Manifest } from "../../src/api/types.ts";
-import { compile } from "../../src/core/ext/compile.ts";
+import { compile, viewsOf } from "../../src/core/ext/compile.ts";
 import { check } from "./manifest-check.ts";
 
 /** every extension's manifest by id, the games' included */
@@ -109,8 +109,8 @@ export function bootDefine(manifests: Manifests) {
     for (const className of manifest.contributes?.reserve || []) {
       classOwners[className] = id;
     }
-    if (manifest.contributes?.view) {
-      viewOwners[id] = id;
+    for (const view of viewsOf(id, manifest.contributes?.view)) {
+      viewOwners[view] = id;
     }
   }
   return toSource({ offByDefault, required, classOwners, viewOwners });

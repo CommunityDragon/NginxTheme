@@ -66,7 +66,7 @@ export interface Entry {
   prefetch?: Condition[];
   places?: Partial<Record<Place, PlaceEntry>>;
   triggers?: Partial<Record<TriggerName, true | { run: string }>>;
-  view?: true;
+  view?: true | string[];
   commands?: Record<string, Command>;
   settings?: Record<string, Setting>;
   fileActions?: FileAction[];
@@ -143,13 +143,18 @@ function conditions(id: string, manifest: Manifest) {
   if (manifest.start !== undefined) {
     activate.push(...list(manifest.start).map(condition));
   } else if (contributes.view) {
-    activate.push({ view: id });
+    const views = viewsOf(id, contributes.view);
+    activate.push({ view: views.length === 1 ? views[0] : views });
   } else {
     activate.push(...placeStarts(contributes.places));
   }
   prefetch.push(...list(manifest.prefetch).map(condition));
   return { activate, prefetch };
 }
+
+/** the names of the views an extension renders: its own id, unless its manifest names them */
+export const viewsOf = (id: string, view: true | string[] | undefined): string[] =>
+  view === true ? [id] : (view ?? []);
 
 /** the starts of the places it uses, each once */
 function placeStarts(places: Partial<Record<Place, true | PlaceUse>> | undefined) {

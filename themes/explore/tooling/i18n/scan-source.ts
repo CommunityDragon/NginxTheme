@@ -177,8 +177,8 @@ export function unusedInExtension(name: string, dir: string, dictionary: FlatDic
   const code = walk(join(dir, ".."))
     .map((file) => readFileSync(file, "utf8"))
     .join("\n");
-  // template prefixes (`p_${k}`), object keys (square: [...]) and `${k}D` description pairs count
-  const templatePrefixes = [...code.matchAll(/[`{]\s*(\w+)\$\{|[^\w$](\w+)\$\{/g)].map(
+  // template prefixes (`p_${k}`, `p.${k}`), object keys (square: [...]) and `${k}D` description pairs count
+  const templatePrefixes = [...code.matchAll(/[`{]\s*([\w.]+)\$\{|[^\w$.]([\w.]+)\$\{/g)].map(
     (match) => match[1] || match[2],
   );
   const isUsed = (key: string) =>

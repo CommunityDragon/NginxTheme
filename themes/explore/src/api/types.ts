@@ -31,7 +31,7 @@ export interface Manifest {
   /** cannot be turned off (settings: the switches live there) */
   required?: boolean;
   /** it reaches into the page itself: its ext is a PageExt (CD, element, fetch, ext.page). Every
-   *  extension here does; a store extension (not built yet) can't */
+   *  extension here does; one a visitor added (src/extensions/store) has no way to */
   page?: true;
   /** when it starts, besides what its contributions say (a view, a place, a trigger, a command). A
    *  list starts it on the first that holds. Leave it out when the contributions say it already */
@@ -71,14 +71,15 @@ export interface PublicWhen {
   minWidth?: number;
   /** the listing has rows */
   rows?: boolean;
+  /** localStorage has a value under this key */
+  saved?: string;
   /** a cache in localStorage that needs refreshing: its `"at":<ms>` is older than `ms`, or (with
    *  `root`) it has no entry for the page's game root yet */
   stale?: { key: string; ms: number; root?: boolean };
 }
 
 /** page state; the fields below name the page's markup (a class or a selector), so only extensions
- *  that ship with the site or come at run time from us (window.CDE) may use them. A store
- *  extension's manifest (not built yet) takes a PublicWhen */
+ *  that ship with the site or come at run time from us (window.CDE) may use them */
 export interface When extends PublicWhen {
   /** <html> has this class (boot.ts decides them before the first paint) */
   html?: string;
@@ -98,9 +99,9 @@ export interface Contributes {
    *  own listeners or the native behaviour (a link, a popover button) gets it. With `run`, every
    *  press runs that command instead. Some prefetch or start it on hover or focus too */
   triggers?: Partial<Record<TriggerName, true | { run: string }>>;
-  /** it renders the route's view named like the extension (core/route.ts): starts it there, and
-   *  lets it use the view places */
-  view?: true;
+  /** it renders the route's view named like the extension (core/route.ts), or the views named
+   *  here: starts it there, and lets it use the view places */
+  view?: true | string[];
   /** commands, by id ("<extension id>.<name>" by convention, unique across extensions): run by
    *  their keys, a trigger's `run` or ext.run. Its code gives the handlers (contributions.commands) */
   commands?: Record<string, Command>;
@@ -249,11 +250,11 @@ export interface ExtInfo {
 }
 
 /** what an extension's code receives: the API, scoped to that extension. A manifest with
- *  `page: true` gets the whole of it; a store extension (not built yet) will get only PublicExt,
- *  in a sandbox */
+ *  `page: true` gets the whole of it, any other only PublicExt. An extension a visitor added gets
+ *  neither: its API is messages from its sandbox (src/extensions/store/sandbox/protocol.ts) */
 export type Ext<M = Manifest> = M extends { page: true } ? PageExt : PublicExt;
 
-/** the half of ext that passes only plain data: it can cross into a sandbox */
+/** the half of ext that passes only plain data */
 export interface PublicExt {
   /** the extension's id (its folder name) */
   id: string;

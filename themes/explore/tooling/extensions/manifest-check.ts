@@ -149,8 +149,11 @@ function checkTriggersAndCommands(
       bad(`triggers.${name}: true, or {run} with one of its own commands`);
     }
   }
-  if (contributes.view !== undefined && contributes.view !== true) {
-    bad("view: true, or left out");
+  const { view } = contributes;
+  const isViewList =
+    Array.isArray(view) && view.length > 0 && view.every((name) => /^\w+$/.test(name));
+  if (view !== undefined && view !== true && !isViewList) {
+    bad("view: true, a list of view names, or left out");
   }
   for (const [command, spec] of Object.entries(contributes.commands || {})) {
     const keys = spec.keys;
