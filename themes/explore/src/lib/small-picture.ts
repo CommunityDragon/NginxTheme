@@ -1,0 +1,10 @@
+// Pictures made small by the server, under /thumb/: a splash of 2 MB is about 20 KB as a card.
+
+/** the shorter side the server makes, in pixels: a search result's, a grid card's */
+type Side = 80 | 320;
+
+const CAN_SHRINK = /^\/\w+\/[^/]+\/.+\.(png|jpe?g|webp|gif)$/i;
+
+/** the small version of a patch's picture ("/lol/latest/game/x.png"), "" for any other file */
+export const smallPicture = (url: string, side: Side) =>
+  CAN_SHRINK.test(url) ? `/thumb/${side}${url}` : "";

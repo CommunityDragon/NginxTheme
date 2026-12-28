@@ -1,9 +1,10 @@
-// One option: icon, name, folder line and (on a hover) the copy-link shortcut.
+// One option: icon or picture, name, folder line and (on a hover) the copy-link shortcut.
 import type { FunctionComponent } from "preact";
 import { nameOf, subOf } from "../state/highlight";
 import type { Row } from "../state/types";
 import type { PaletteState } from "../state/use-palette";
 import { PaletteIcon } from "./PaletteIcon";
+import { RowPicture } from "./RowPicture";
 
 /** ResultRow's props */
 export interface ResultRowProps {
@@ -31,7 +32,7 @@ export const ResultRow: FunctionComponent<ResultRowProps> = ({ palette, row, ind
       onClick={(e) => palette.rowClick(row, e)}
       onAuxClick={() => palette.rowAux(row)}
     >
-      <PaletteIcon name={row.icon} />
+      <RowPicture row={row} />
       <span class="search-result__text">
         <span class="search-result__name">{nameOf(row.name)}</span>
         {row.folder ? <span class="search-result__folder">{subOf(row.folder)}</span> : null}

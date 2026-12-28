@@ -19,7 +19,7 @@
 // buildGrid() sets up, in order:
 // 1. #grid after #list (the list.after place), and the window of cards (createCardWindow: the card pool, drawing the cards
 //    in the window, and measuring the layout on start, resize and filter);
-// 2. the events: scroll, the skins' tiles probe, resizes, density and mode changes, the filter
+// 2. the events: scroll, the champion's skins, resizes, density and mode changes, the filter
 //    and cd:sort;
 // 3. scrolling the selected card in on cd:sel, and the card a #f= link names.
 
@@ -130,7 +130,7 @@ async function buildGrid(ext: PageExt) {
   cardWindow.measure();
   addEventListener("scroll", cardWindow.follow, { passive: true, signal });
   onFindInPage(cardWindow.showEveryCard, signal);
-  pictures.probe(() => {
+  pictures.load(() => {
     if (!signal.aborted) {
       cardWindow.redrawAll();
     }
@@ -193,7 +193,8 @@ function createCardWindow({
     failed: pictures.failed,
     lineWidth: () => lineWidth,
     width: names.width,
-    size: (row) => (row.dir ? t("grid.folder") : CD.formatSize(row.size)),
+    detail: (row) =>
+      row.dir ? pictures.skinName(row) || t("grid.folder") : CD.formatSize(row.size),
   });
   const chooseNameLines = nameLinesChooser(grid, names.width);
 
@@ -279,7 +280,7 @@ function createCardWindow({
       cancelAnimationFrame(drawFrame);
       cancelAnimationFrame(rereadFrame);
     },
-    /** every card fills again on the next frame (the skins' tiles were found) */
+    /** every card fills again on the next frame (the skins are known) */
     redrawAll() {
       reset();
       queueDraw();

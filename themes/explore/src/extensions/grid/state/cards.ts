@@ -17,12 +17,12 @@ export interface CardOptions {
   lineWidth: () => number;
   /** a text's width in the name box */
   width: Width;
-  /** the size line: the file's size, or what a folder shows instead */
-  size: (row: Row) => string;
+  /** the last line: the file's size, or what a folder shows instead */
+  detail: (row: Row) => string;
 }
 
 /** the card pool: card() adds a card, fill() puts a row in one, reset() makes them all refill */
-export function createCards({ box, picture, failed, lineWidth, width, size }: CardOptions) {
+export function createCards({ box, picture, failed, lineWidth, width, detail }: CardOptions) {
   const pool: HTMLAnchorElement[] = [];
   const card = () => {
     const cardElement = doc.createElement("a");
@@ -39,9 +39,8 @@ export function createCards({ box, picture, failed, lineWidth, width, size }: Ca
       return;
     }
     cardElement.setAttribute("href", row.href);
-    cardElement.title = row.name;
     cardElement.classList.toggle("is-folder", row.dir);
-    const [pictureBox, nameBox, sizeLine] = cardElement.children as unknown as HTMLElement[];
+    const [pictureBox, nameBox, lastLine] = cardElement.children as unknown as HTMLElement[];
     const src = picture(row);
     if (src) {
       showPicture(src, { cardElement, pictureBox, row }, failed);
@@ -49,7 +48,8 @@ export function createCards({ box, picture, failed, lineWidth, width, size }: Ca
       showIcon(pictureBox, row);
     }
     nameBox.replaceChildren(nameLabel(row.name, row.dir, { lineWidth: lineWidth(), width }));
-    sizeLine.textContent = size(row);
+    lastLine.textContent = detail(row);
+    cardElement.title = `${row.name}\n${lastLine.textContent}`;
   };
   return {
     pool,

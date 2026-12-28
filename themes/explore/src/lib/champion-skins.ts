@@ -9,6 +9,8 @@ export interface Chroma {
   name: string;
   /** one or two CSS colours */
   colors: string[];
+  /** its picture, "" for none */
+  tile: string;
 }
 
 export interface SkinOption {
@@ -38,7 +40,7 @@ interface ChampionJson {
     id: number;
     name: string;
     tilePath?: string;
-    chromas?: { id: number; name: string; colors?: string[] }[];
+    chromas?: { id: number; name: string; colors?: string[]; chromaPath?: string }[];
   }[];
 }
 
@@ -65,7 +67,11 @@ export function findSkin(list: SkinList | undefined, number: number) {
   return skin?.chromas.find((chroma) => chroma.number === number) ?? skin;
 }
 
-async function championSkins(patch: string, character: string): Promise<SkinList | undefined> {
+/** a champion's skins, undefined for any other character */
+export async function championSkins(
+  patch: string,
+  character: string,
+): Promise<SkinList | undefined> {
   const root = `${gameDataRoot(patch)}v1/`;
   const summary: { id: number; alias: string }[] = await fetch(`${root}champion-summary.json`).then(
     (response) => response.json(),
@@ -89,6 +95,7 @@ async function championSkins(patch: string, character: string): Promise<SkinList
         number: chroma.id % SKINS_PER_CHAMPION,
         name: chroma.name,
         colors: chroma.colors ?? [],
+        tile: lolGameDataUrl(patch, chroma.chromaPath),
       })),
     })),
   };

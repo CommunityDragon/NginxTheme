@@ -31,13 +31,13 @@ const GAMES_UPSTREAM = (
   process.env.GAMES_UPSTREAM || "https://explore.communitydragon.org"
 ).replace(/\/$/, "");
 const src = join(root, "src");
-// ... and so do the search inside files (/inside/), the voice lines (/sounds/) and the folders as
-// zip files (/zip/)
+// ... and so do the search inside files (/inside/), the voice lines (/sounds/), the folders as zip
+// files (/zip/) and the small pictures (/thumb/)
 const ON_EXPLORE_ONLY = new RegExp(
   `^/((json/)?(${gameList(src, await readManifests(src))
     .filter((game) => !game.main)
     .map((game) => game.id)
-    .join("|")})(/|$)|(inside|sounds|zip)/)`,
+    .join("|")})(/|$)|(inside|sounds|zip|thumb)/)`,
 );
 const PORT = Number(process.env.PORT || 5173);
 const CONTENT_TYPES: Record<string, string> = {
@@ -68,6 +68,22 @@ interface UpstreamPage {
   body: Buffer;
 }
 const cache = new Map<string, UpstreamPage>();
+const CACHE_LIMIT = 300e6;
+let cachedBytes = 0;
+/** keeps an answer, and lets go of the oldest ones past the limit */
+function keep(url: string, entry: UpstreamPage) {
+  cachedBytes += entry.body.length - (cache.get(url)?.body.length ?? 0);
+  cache.delete(url);
+  cache.set(url, entry);
+  for (const [oldest, { body }] of cache) {
+    if (cachedBytes <= CACHE_LIMIT) {
+      break;
+    }
+    cache.delete(oldest);
+    cachedBytes -= body.length;
+  }
+}
+
 async function upstream(url: string): Promise<UpstreamPage> {
   const hit = cache.get(url);
   if (hit && Date.now() - hit.fetchedAt < 5 * 60e3) {
@@ -88,7 +104,7 @@ async function upstream(url: string): Promise<UpstreamPage> {
     body: Buffer.from(await response.arrayBuffer()),
   };
   if (response.ok && entry.body.length < 20e6) {
-    cache.set(url, entry);
+    keep(url, entry);
   }
   return entry;
 }
