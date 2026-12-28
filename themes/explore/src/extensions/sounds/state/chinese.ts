@@ -367,25 +367,167 @@ const WORDS: Record<string, string> = {
   zaun: "祖安",
 };
 
+/** the same for the names of the banks: announcers, maps, monsters, modes */
+const BANK_WORDS: Record<string, string> = {
+  ...WORDS,
+  ahri: "阿狸",
+  ambience: "环境音",
+  anniversary: "周年庆",
+  "april fool": "愚人节",
+  arcade: "电玩",
+  arena: "斗魂竞技场",
+  "arena caller": "主持人",
+  "arena skin": "棋盘",
+  "arena skins": "棋盘",
+  astronaut: "宇航员",
+  atakhan: "厄塔汗",
+  autumn: "秋季",
+  "battle academia": "战斗学院",
+  "bilgewater bay": "比尔吉沃特海湾",
+  "blood moon": "血月",
+  bloom: "繁花",
+  blue: "苍蓝雕纹魔像",
+  buildings: "建筑",
+  "butcher's bridge": "屠夫之桥",
+  "cafe cuties": "咖啡甜心",
+  carousel: "选秀",
+  "chaos melee": "红色方近战兵",
+  "chaos range": "红色方远程兵",
+  "chaos siege": "红色方炮车",
+  "chaos super": "红色方超级兵",
+  chemtech: "炼金科技",
+  "classic rift": "经典召唤师峡谷",
+  cloud: "云端",
+  common: "通用",
+  "cosmic ruins": "宇宙遗迹",
+  crab: "迅捷蟹",
+  "crystal scar": "水晶之痕",
+  darkstar: "暗星",
+  "dawnbringer nightbringer": "黎明使者与黑夜使者",
+  "dragon dance rooftop": "舞龙天台",
+  dragons: "巨龙",
+  dusk: "黄昏",
+  elder: "远古巨龙",
+  elemental: "元素",
+  emitters: "声源",
+  emotes: "表情",
+  eternals: "永恒星碑",
+  event: "活动",
+  events: "活动",
+  "female 1 worlds": "女声 1 全球总决赛",
+  galaxies: "银河",
+  galaxy: "银河",
+  gameplay: "玩法",
+  generic: "通用",
+  global: "通用",
+  golems: "魔像",
+  gromp: "魔沼蛙",
+  gwen: "格温",
+  hextech: "海克斯科技",
+  horde: "虚空巢虫",
+  "howling abyss": "嚎哭深渊",
+  hud: "界面",
+  infernal: "炼狱",
+  items: "装备",
+  jinx: "金克丝",
+  "jungle companions": "打野伙伴",
+  kayn: "凯隐",
+  "kayn rhaast": "凯隐与拉亚斯特",
+  "kill streak": "连杀",
+  "king poro": "魄罗王",
+  krug: "石甲虫",
+  "krug mini": "小石甲虫",
+  "krug mini mini": "迷你石甲虫",
+  lizard: "蜥蜴",
+  "lunar revel": "新春",
+  lux: "拉克丝",
+  malphite: "墨菲特",
+  "map clicks": "点击地图",
+  mini: "小型",
+  misc: "其他",
+  modern: "现代",
+  mountain: "山脉",
+  murkwolf: "暗影狼",
+  "murkwolf mini": "小暗影狼",
+  "nexus blitz": "极限闪击",
+  "night market": "夜市",
+  nightmarket: "夜市",
+  npc: "角色",
+  ocean: "海洋",
+  odyssey: "奥德赛",
+  "old summoner's rift": "旧版召唤师峡谷",
+  "order melee": "蓝色方近战兵",
+  "order range": "蓝色方远程兵",
+  "order siege": "蓝色方炮车",
+  "order super": "蓝色方超级兵",
+  plants: "植物",
+  "pool party": "泳池派对",
+  project: "源计划",
+  pyke: "派克",
+  razorbeak: "锋喙鸟",
+  "razorbeak mini": "小锋喙鸟",
+  red: "绯红印记树怪",
+  "red mini": "小树怪",
+  seasonal: "赛季主题",
+  shopkeeper: "商店老板",
+  "shopkeeper north": "北侧商店老板",
+  "shopkeeper south": "南侧商店老板",
+  snow: "雪",
+  "soul fighter": "斗魂",
+  "spirit blossom": "灵魂莲华",
+  "spirit wolf": "幽灵狼",
+  spring: "春季",
+  "star guardian": "星之守护者",
+  "summoner's rift": "召唤师峡谷",
+  swarm: "无尽狂潮",
+  tft: "云顶之弈",
+  tournaments: "赛事",
+  tutorial: "新手教程",
+  "twisted treeline": "扭曲丛林",
+  "ult book": "终极魔典",
+  ultimates: "大招",
+  "valoran city park": "瓦罗兰城市公园",
+  vi: "蔚",
+  "voice chat": "语音聊天",
+  "void gate": "虚空之门",
+  "void spawn": "虚空爪牙",
+  voidborn: "虚空",
+  winter: "冬季",
+  "winter rift": "冬季召唤师峡谷",
+  wraith: "幽灵",
+  yasuo: "亚索",
+};
+
 /** the most words a phrase above has */
-const LONGEST = 3;
+const LONGEST = 4;
 /** what stays as it is: a key or two ("Q", "RW", "E2") and numbers */
-const KEPT = /^(?:[PQWER]{1,2}\d*|\d+)$/;
+const KEPT = /^(?:[PQWER]{1,2}\d*|\d+(?:\.\d+)?)$/;
+
+type TextOf = (phrase: string[]) => string | undefined;
 
 /** "E Missile · hit" as "E 弹道 · 命中"; `championOf` gives a champion's name by its key */
-export function inChinese(title: string, championOf: (key: string) => string | undefined) {
-  return title
+export const inChinese = (title: string, championOf: (key: string) => string | undefined) =>
+  partByPart(
+    title,
+    (phrase) => WORDS[phrase.join(" ").toLowerCase()] ?? championOf(phrase.join("").toLowerCase()),
+  );
+
+/** a bank's "Howling Abyss · Female 1" as "嚎哭深渊 · 女声 1" */
+export const bankInChinese = (title: string) =>
+  partByPart(title, (phrase) => BANK_WORDS[phrase.join(" ").toLowerCase()]);
+
+const partByPart = (title: string, textOf: TextOf) =>
+  title
     .split(" · ")
-    .map((part) => partInChinese(part, championOf) || part)
+    .map((part) => partInChinese(part, textOf) || part)
     .join(" · ");
-}
 
 /** a part of a title in Chinese, "" when one of its words is unknown */
-function partInChinese(part: string, championOf: (key: string) => string | undefined) {
+function partInChinese(part: string, textOf: TextOf) {
   const words = part.split(" ");
   const found: string[] = [];
   for (let at = 0; at < words.length; ) {
-    const phrase = longestAt(words, at, championOf);
+    const phrase = longestAt(words, at, textOf);
     if (!phrase) {
       return "";
     }
@@ -397,11 +539,10 @@ function partInChinese(part: string, championOf: (key: string) => string | undef
   return spaced(found);
 }
 
-/** the longest known phrase, champion's name, key or number that starts at a word */
-function longestAt(words: string[], at: number, championOf: (key: string) => string | undefined) {
+/** the longest known phrase, key or number that starts at a word */
+function longestAt(words: string[], at: number, textOf: TextOf) {
   for (let length = Math.min(LONGEST, words.length - at); length > 0; length--) {
-    const phrase = words.slice(at, at + length);
-    const text = WORDS[phrase.join(" ").toLowerCase()] ?? championOf(phrase.join("").toLowerCase());
+    const text = textOf(words.slice(at, at + length));
     if (text !== undefined) {
       return { text, length };
     }

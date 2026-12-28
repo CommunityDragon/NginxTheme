@@ -14,6 +14,7 @@ test("a bank's title is made of its name in the files", () => {
     ["MUS_Map11UltBook", "Summoner's Rift · Ult Book"],
     ["MODE_TFT_Set16_Champs_VO", "Set 16 · Champs"],
     ["PetUmbra_RPG_SFX", "Umbra · RPG"],
+    ["TFT_ArenaSkin_Set5_5_Kitchen_SFX", "TFT · Arena Skin · Set 5.5 · Kitchen"],
     ["MUS_Map999", "Map 999"],
   ];
   for (const [name, title] of cases) {

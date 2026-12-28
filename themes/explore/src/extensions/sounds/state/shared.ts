@@ -80,9 +80,12 @@ const KIND_WORD = /_(?:vo|sfx)$/i;
 /** "Pet_Umbra_Band_SFX" is Umbra and Band */
 const partsOf = (name: string) => name.replace(GROUP_WORD, "").replace(KIND_WORD, "").split("_");
 
+/** the sets of TFT between two others: "Set5_5" */
+const HALF_SET = /(set\d)_5(?=_|$)/i;
+
 /** "NPC_Map11_Atakhan_VO" is "Summoner's Rift · Atakhan" */
 export function titleOfBank(name: string) {
-  const titles = partsOf(name).flatMap((part) => {
+  const titles = partsOf(name.replace(HALF_SET, "$1.5")).flatMap((part) => {
     const [, map, rest] = /^map(\d+)(.*)$/i.exec(part) ?? [];
     return map ? [MAPS[map] ?? `Map ${map}`, spaced(rest)] : spaced(part);
   });
@@ -129,16 +132,20 @@ function companionName(kin: Companion[], look: string) {
   };
 }
 
-/** the banks by group, each by title, without the groups that have none */
+/** the banks by group, each by title, without the groups that have none. `translate` gives a title made of
+ *  a file's name in the page's language */
 export function banksByGroup(
   banks: SharedBank[],
   official: OfficialNames = new Map(),
   officialLang?: string,
+  translate?: (title: string) => string,
 ) {
   const titled = banks
     .map((bank): TitledBank => {
-      const { title = titleOfBank(bank.name), icon } = official.get(bank.id) ?? {};
-      const lang = official.has(bank.id) ? officialLang : "en";
+      const ownTitle = titleOfBank(bank.name);
+      const { title = translate?.(ownTitle) ?? ownTitle, icon } = official.get(bank.id) ?? {};
+      const ownLang = translate ? undefined : "en";
+      const lang = official.has(bank.id) ? officialLang : ownLang;
       return { ...bank, title, lang, icon, words: `${title} ${bank.id}`.toLowerCase() };
     })
     .sort((a, b) => a.title.localeCompare(b.title, officialLang, { numeric: true }));

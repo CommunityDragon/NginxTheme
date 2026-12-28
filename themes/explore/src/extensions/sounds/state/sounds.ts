@@ -59,9 +59,8 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
   const status = signal<Status>("waiting");
   const filter = signal("");
   let running: AbortController | undefined;
-  /** what the events' English names are called in Chinese, on a Chinese page */
-  const chinese = riotLocale() === "zh_cn" ? import("./chinese") : undefined;
-  const translated = signal<typeof import("./chinese").inChinese | undefined>(undefined);
+  /** the Chinese for the English names of the files, on a Chinese page */
+  const chinese = signal<typeof import("./chinese") | undefined>(undefined);
 
   const champion = computed(() =>
     championList.value.champions.find(({ key }) => key === picks.value.champion),
@@ -77,7 +76,7 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
   const bankGroups = computed(() => {
     const { names, lang } = official.value ?? {};
     const banks = waitsForNames.value ? [] : patchInfo.value?.game;
-    return banksByGroup(banks ?? [], names, lang);
+    return banksByGroup(banks ?? [], names, lang, chinese.value?.bankInChinese);
   });
   /** the picked one of them; undefined while a champion is picked */
   const bank = computed(() =>
@@ -113,9 +112,9 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     );
 
     // the order goes by the keys in the English titles
-    const { value: translate } = translated;
+    const { inChinese } = chinese.value ?? {};
     return inOrder(found).map((event) =>
-      translate ? { ...event, title: translate(event.title, style.champion) } : event,
+      inChinese ? { ...event, title: inChinese(event.title, style.champion) } : event,
     );
   });
 
@@ -197,16 +196,11 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     const { signal: stopped } = running;
     status.value = "waiting";
     try {
-      const [found, words] = await Promise.all([
-        skinSounds(patch, picks.value, stopped),
-        chinese?.catch(() => undefined), // English titles are better than none
-      ]);
+      const found = await skinSounds(patch, picks.value, stopped);
       if (stopped.aborted) {
         return;
       }
-
       player.clear();
-      translated.value = words?.inChinese;
       sounds.value = found;
       status.value = "done";
     } catch (error) {
@@ -232,7 +226,12 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
   async function start() {
     status.value = "waiting";
     try {
-      const info = await patchSounds(patch, ended);
+      const [info, words] = await Promise.all([
+        patchSounds(patch, ended),
+        // English titles are better than none
+        riotLocale() === "zh_cn" ? import("./chinese").catch(() => undefined) : undefined,
+      ]);
+      chinese.value = words;
       patchInfo.value = info;
       picks.value = {
         ...picks.value,
