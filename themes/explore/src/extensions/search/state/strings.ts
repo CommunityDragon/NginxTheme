@@ -2,7 +2,8 @@
 //
 // English, inline: the build keeps palette.* out of the shared English dictionary (other languages
 // get them from the lazy dictionary, through opts.t). Same text as the "palette" block of en.json
-// (search.in and tools.inside, which the scope row borrows, normally come from the shared one).
+// (search.in and tools.inside, which the scope row borrows, normally come from the shared one; the
+// line to the Extensions page borrows two more).
 import { useMemo } from "preact/hooks";
 import type { SearchOpts } from "./types";
 
@@ -23,6 +24,8 @@ export const ENGLISH: Record<string, string> = {
   "palette.folderHint": "Only this folder was searched. The file may be elsewhere in the patch.",
   "search.in": "Search in {scope}",
   "tools.inside": "Search inside files",
+  "tools.extensions": "Extensions",
+  "settings.moreExtensionsDesc": "Small additions other people made",
   "palette.partial": "Showing files indexed so far",
   "palette.nResults.one": "{n} result",
   "palette.nResults.other": "{n} results",
