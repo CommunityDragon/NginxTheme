@@ -175,8 +175,11 @@ async function checkModel(name: string, { look, skeleton, clips, animations }: C
   });
   const { issues } = await validateBytes(bytes);
   if (issues.numErrors > 0) {
-    const [first] = issues.messages;
-    problems.push(`${name}.glb: ${issues.numErrors} errors, first: ${first.code} ${first.pointer}`);
+    // the report's first messages may be hints: 0 is an error
+    const first = issues.messages.find(({ severity }) => severity === 0);
+    problems.push(
+      `${name}.glb: ${issues.numErrors} errors, such as ${first?.code} ${first?.pointer}`,
+    );
   }
   if (options.glb) {
     mkdirSync(options.glb, { recursive: true });
