@@ -180,15 +180,25 @@
   height: 36px;
   border-radius: 11px;
 }
+/* the same in every browser: Safari would draw a frame of its own. The arrow lies over the padding */
 .sounds-header__tools select {
+  appearance: none;
   max-width: 150px;
+  padding: 0 20px 0 0;
   border: 0;
+  border-radius: 0;
   background: none;
   color: inherit;
   font: inherit;
   text-overflow: ellipsis;
   outline: none;
   cursor: pointer;
+}
+.sounds-header__tools select + .i {
+  flex: none;
+  margin-left: -22px;
+  color: var(--faint);
+  pointer-events: none;
 }
 .sounds-header__tools .chip:has(select:focus-visible) {
   outline: 2px solid var(--accent);
@@ -413,6 +423,7 @@
   }
   .sounds-header__tools {
     flex: 1 1 100%;
+    min-width: 0;
   }
   .sounds-header__language {
     flex: 1;

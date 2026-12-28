@@ -30,6 +30,9 @@ const LANGUAGE_KEY = "cd.sounds.lang";
 const NOT_FOUND = 404;
 const TOO_MANY = 429;
 
+/** Safari does not before version 18.4: it gets the same recordings as .wav, which are larger */
+const playsOgg = new Audio().canPlayType('audio/ogg; codecs="vorbis"') !== "";
+
 /** how the sounds stand: `noPatch` when this patch has none at all, `none` for this skin */
 export type Status = "waiting" | "done" | "none" | "noPatch" | "crowded" | "failed";
 
@@ -130,7 +133,7 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
       moment,
       take: index + 1,
       takes: recordings.length,
-      url: `${sounds.value?.root ?? ""}${file}`,
+      url: `${sounds.value?.root ?? ""}${playsOgg ? file : file.replace(/\.ogg$/, ".wav")}`,
     }));
   }
 
