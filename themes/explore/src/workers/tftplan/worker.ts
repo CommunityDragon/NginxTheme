@@ -1,5 +1,6 @@
 // TFT planner worker: downloads cdragon/tft/<locale>.json (tens of MB), parses it off the main
 // thread and posts back only what the planner draws: the newest set's units and traits.
+import { type TraitEffect, traitLevels } from "./levels.ts";
 import type { PlannerData, Traits, Unit, WorkerReply } from "./protocol.ts";
 
 /** the part of cdragon/tft/<locale>.json the planner reads */
@@ -18,7 +19,7 @@ interface RawTftJson {
       traits: {
         name: string;
         icon: string;
-        effects?: { minUnits?: number | null; style?: number }[];
+        effects?: TraitEffect[];
       }[];
     }
   >;
@@ -40,15 +41,9 @@ function trimForPlanner(json: RawTftJson): PlannerData {
   const aroundName = new RegExp(`^(?:TFT\\d*|DA)_(?:\\d+_)?|${set}$`, "g");
   const traits: Traits = {};
   for (const trait of newestSet.traits) {
-    const effects = (trait.effects || []).filter(
-      (effect) => effect.minUnits !== undefined && effect.minUnits !== null,
-    );
-    if (effects.length) {
-      traits[trait.name] = [
-        trait.icon,
-        effects.map((effect) => effect.minUnits as number),
-        effects.map((effect) => effect.style || 0),
-      ];
+    const levels = traitLevels(trait.effects || []);
+    if (levels.units.length) {
+      traits[trait.name] = [trait.icon, levels.units, levels.styles];
     }
   }
 
