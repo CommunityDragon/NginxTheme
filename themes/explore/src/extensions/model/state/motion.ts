@@ -18,10 +18,18 @@ export interface Motion {
 /** how long it plays, in seconds */
 export const durationOf = (motion: Motion) => (motion.frameCount - 1) * motion.frameTime;
 
+/** an animation that moves some of the joints while another moves the rest */
+export interface Along {
+  animation: Animation;
+  /** how much each joint follows it, 0 to 1 */
+  weights: number[];
+}
+
 export function fitMotion(
   animation: Animation,
   clip: Pick<Clip, "from" | "to" | "frameTime" | "snaps">,
   skeleton: Skeleton,
+  along: Along[] = [],
 ): Motion {
   const last = animation.frameCount - 1;
   const from = Math.min(Math.max(0, Math.round(clip.from)), last);
@@ -34,8 +42,35 @@ export function fitMotion(
       return track && cut(track, from, to + 1);
     }),
   };
+  for (const part of along) {
+    addAlong(motion, skeleton, part);
+  }
   pinJoints(motion, skeleton, clip.snaps);
   return motion;
+}
+
+/** gives the joints a part moves its poses, over and over while the motion lasts */
+function addAlong(motion: Motion, skeleton: Skeleton, { animation, weights }: Along) {
+  const frameTime = animation.frameTime || motion.frameTime;
+  const frames = Array.from(
+    { length: motion.frameCount },
+    (_, frame) => Math.round((frame * motion.frameTime) / frameTime) % animation.frameCount,
+  );
+  const pick = (values: Float32Array, size: number) =>
+    Float32Array.from(
+      { length: frames.length * size },
+      (_, i) => values[frames[(i / size) | 0] * size + (i % size)],
+    );
+  skeleton.joints.forEach(({ name }, i) => {
+    const track = animation.tracks.get(jointHash(name));
+    if (track && (weights[i] ?? 0) > 0) {
+      motion.tracks[i] = {
+        translations: pick(track.translations, 3),
+        rotations: pick(track.rotations, 4),
+        scales: pick(track.scales, 3),
+      };
+    }
+  });
 }
 
 const cut = ({ translations, rotations, scales }: Track, from: number, to: number): Track => ({

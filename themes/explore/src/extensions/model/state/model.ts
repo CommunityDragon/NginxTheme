@@ -232,6 +232,15 @@ export async function loadMotion(
   skeleton: Skeleton,
   downloads: Downloads,
 ): Promise<Motion> {
-  const animation: Animation = parseAnm(await downloads.bytes(root + clip.file));
-  return fitMotion(animation, clip, skeleton);
+  const load = async (file: string): Promise<Animation> =>
+    parseAnm(await downloads.bytes(root + file));
+  const [animation, ...along] = await Promise.all([
+    load(clip.file),
+    ...clip.along.map(async ({ file, weights }) => {
+      const part = await ifPresent(load(file));
+      return part && { animation: part, weights };
+    }),
+  ]);
+  const parts = along.filter((part) => part !== undefined);
+  return fitMotion(animation, clip, skeleton, parts);
 }

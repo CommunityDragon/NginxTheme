@@ -161,6 +161,7 @@ vec4 look() {
   if (OUTLINE_ON) {
     float rim = edge(OutlineControl.x, OutlineControl.y);
     if (OUTLINE_MASK_ON) rim *= texture(OutlineMask_Texture, uv).r * OutlineMask_Strength.x;
+    else rim *= min(OutlineMask_Strength.x, 1.0);
     glow += OutlineColor.rgb * rim;
   }
   vec3 body = main.rgb * light;
@@ -829,6 +830,7 @@ vec4 look() {
   }
   vec4 base = texture(Diffuse_Texture, uv + at) * TintColor;
   vec3 color = base.rgb * light + EmissionColor.rgb * packed.r;
+  float solid = base.a;
   float red = moving(Scroll_Texture, VFX_ScrollTex_R_UV_Tile, VFX_ScrollTex_R_UV_Scroll_Speed).r;
   float green = moving(Scroll_Texture, VFX_ScrollTex_G_UV_Tile, VFX_ScrollTex_G_UV_Scroll_Speed).g;
   float whole = moving(Scroll_Texture, VFX_ScrollTex_B_UV_Tile, VFX_ScrollTex_B_UV_Scroll_Speed).b;
@@ -841,8 +843,10 @@ vec4 look() {
   if (FRESNEL_OUTLINE_ONLY) {
     float rim = edge(FresnelOutlineOnly_Control.x, FresnelOutlineOnly_Control.y);
     color = mix(FresnelOutlineOnly_BaseColor.rgb, FresnelOutlineOnly_Color.rgb, rim);
+    // glass: clear in the middle, seen at its edge
+    solid *= mix(FresnelOutlineOnly_BaseColor.a, FresnelOutlineOnly_Color.a, rim);
   }
-  return vec4(color, VFX_ALPHA_ON ? base.a * whole : base.a);
+  return vec4(color, VFX_ALPHA_ON ? solid * whole : solid);
 }`,
 };
 
@@ -928,8 +932,8 @@ vec4 look() {
 }`,
 };
 
-/** a body with flames or a spirit on it, whose edges are soft. The mask: red is where, green how solid the
- *  part is, and its alpha a pattern that runs over it */
+/** a body with flames or a spirit on it, whose edges are soft. How solid a part is, its picture says or the
+ *  mask's green. The mask's red is where the edges are soft, and its alpha a pattern that runs over it */
 const spirit: Look = {
   textures: { Diffuse_Texture: "", Mask_Texture: "", Additive_Mask_Texture: "USE_ADDITIVE_PANNER" },
   white: ["Mask_Texture"],
@@ -953,7 +957,7 @@ vec4 look() {
     color += Color1.rgb * texture(Mask_Texture, at).a * texture(Additive_Mask_Texture, uv).r;
   }
   float soft = clamp(pow(max(front, 0.001), AlphaFresnel_Size.x) * AlphaFresnel_Bias.x, 0.0, 1.0);
-  return vec4(color, mask.g * mix(1.0, soft, mask.r));
+  return vec4(color, max(base.a, mask.g) * mix(1.0, soft, mask.r));
 }`,
 };
 

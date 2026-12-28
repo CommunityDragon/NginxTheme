@@ -55,6 +55,7 @@ const clip = (values: Partial<Clip> = {}): Clip => ({
   from: 0,
   to: Number.POSITIVE_INFINITY,
   frameTime: 0,
+  along: [],
   partChanges: [],
   snaps: [],
   effects: [],
@@ -138,6 +139,26 @@ test("a clip plays its own frames of the file, at its own speed", () => {
     poseOf(1, 1).translation.map((value, k) => (k === 0 ? -value : value)),
     "first frame",
   );
+});
+
+test("a part that plays along moves its own joints, over and over", () => {
+  const skeleton = parseSkl(currentSkl());
+  const animation = parseAnm(anmWithLists(5));
+  // two frames of the same animation, on the second joint only
+  const short = fitMotion(animation, clip({ from: 1, to: 2 }), skeleton).tracks[1];
+  assert.ok(short);
+  const part = {
+    ...animation,
+    frameCount: 2,
+    tracks: new Map([[jointHash(JOINTS[1].name), short]]),
+  };
+  const motion = fitMotion(animation, clip(), skeleton, [{ animation: part, weights: [1, 0.5] }]);
+  const alone = fitMotion(animation, clip(), skeleton);
+  assert.deepEqual(motion.tracks[0], alone.tracks[0]);
+  const placeAt = (frame: number) =>
+    motion.tracks[1]?.translations.subarray(frame * 3, frame * 3 + 3);
+  assert.deepEqual(placeAt(0), short.translations.subarray(0, 3));
+  assert.deepEqual(placeAt(3), short.translations.subarray(3, 6));
 });
 
 test("a pinned joint is where its target is, only while it is pinned", () => {

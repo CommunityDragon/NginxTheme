@@ -38,6 +38,14 @@ export interface ClipEffect {
   isLeft: boolean;
 }
 
+/** an animation that plays along with another, on some of the joints: a skin's own cape or tassels */
+export interface PartClip {
+  /** its .anm, under game/ */
+  file: string;
+  /** how much each joint of the skeleton follows it, 0 to 1 */
+  weights: number[];
+}
+
 /** an animation of a skin */
 export interface Clip {
   /** the game's name for it ("Attack1_ToIdle"), else its file's */
@@ -51,6 +59,7 @@ export interface Clip {
   to: number;
   /** seconds a frame, 0 for what the file says */
   frameTime: number;
+  along: PartClip[];
   partChanges: PartChange[];
   snaps: JointSnap[];
   effects: ClipEffect[];
@@ -84,12 +93,16 @@ interface GraphEvent {
 }
 
 interface GraphClip {
+  __type?: string;
   mAnimationResourceData?: { mAnimationFilePath?: string };
+  /** the joints it moves, all of them when it names none */
+  mMaskDataName?: string;
+  mTrackDataName?: string;
   mEventDataMap?: Record<string, GraphEvent>;
   mTickDuration?: number;
   startFrame?: number;
   EndFrame?: number;
-  /** clips made of others: one after another, by chance, or by what the champion is doing */
+  /** clips made of others: one after another or all at once, by chance, or by what the champion is doing */
   mClipNameList?: string[];
   mSelectorPairDataList?: { mClipName?: string; mProbability?: number }[];
   mConditionFloatPairDataList?: { mClipName?: string }[];
@@ -98,6 +111,16 @@ interface GraphClip {
 }
 
 type Graph = Record<string, GraphClip>;
+
+/** what the graph says about playing clips together: which joints a mask has, how a track blends */
+interface GraphData {
+  mClipDataMap?: Graph;
+  mMaskDataMap?: Record<string, { mWeightList?: number[] }>;
+  mTrackDataMap?: Record<string, { mBlendMode?: number }>;
+}
+
+/** the blend mode of a track whose clips change the pose of the others instead of taking joints over */
+const ADDITIVE = 1;
 
 /** the clip of a skin at rest, by the names it goes under */
 const IDLE_NAMES = ["Idle1", "Idle_Base", "Idle1_Base", "Idle", "Idle2"];
@@ -122,9 +145,10 @@ const MAX_STEPS = 8;
 
 /** the graph's clips; `character` is the name its files start with ("ahri") */
 export function readClips(bin: BinJson, character: string): ClipList {
-  const graph = Object.values(bin)
-    .map((object) => (object as { mClipDataMap?: Graph } | null)?.mClipDataMap)
-    .find((clips) => clips !== undefined);
+  const data = Object.values(bin)
+    .map((object) => object as GraphData | null)
+    .find((object) => object?.mClipDataMap !== undefined);
+  const graph = data?.mClipDataMap;
   if (graph === undefined) {
     return { clips: [], idle: undefined };
   }
@@ -144,9 +168,62 @@ export function readClips(bin: BinJson, character: string): ClipList {
     byKey.set(key, known);
   }
 
-  const clips = [...bySource.values()].sort(byOrder);
+  const parts = joinParts(data ?? {}, byKey);
+  const clips = [...bySource.values()].filter((clip) => !parts.has(clip)).sort(byOrder);
   numberTwins(clips);
   return { clips, idle: findIdle(graph, byKey, clips) };
+}
+
+/** adds the clips that move some joints only to the ones they play along with, and says which they are:
+ *  on their own they leave the body in its rest pose */
+function joinParts(data: GraphData, byKey: Map<string, Clip>) {
+  const { mClipDataMap: graph = {}, mMaskDataMap: masks = {}, mTrackDataMap: tracks = {} } = data;
+  const weightsOf = (name: string) => masks[graph[name]?.mMaskDataName ?? ""]?.mWeightList;
+  /** a clip for the body may leave out a hand */
+  const isPart = (name: string) => {
+    const weights = weightsOf(name);
+    return (
+      weights !== undefined && weights.filter((weight) => weight > 0).length * 2 < weights.length
+    );
+  };
+  const isAdditive = (name: string) =>
+    tracks[graph[name]?.mTrackDataName ?? ""]?.mBlendMode === ADDITIVE;
+
+  const parts = new Set<Clip>();
+  const joined = new Set<Clip>();
+  for (const { __type, mClipNameList: names = [] } of Object.values(graph)) {
+    if (__type !== "ParallelClipData") {
+      continue;
+    }
+    const body = names
+      .filter((name) => !isPart(name))
+      .map((name) => resolve(graph, byKey, name))
+      .find((clip) => clip !== undefined);
+    const others = names.filter(isPart).flatMap((name) => {
+      const part = byKey.get(name);
+      return body && part && part !== body ? [{ name, part }] : [];
+    });
+    for (const { part } of others) {
+      parts.add(part);
+    }
+    // a body that plays in several combinations gets the parts of the first
+    const taken = others.filter(({ name }) => !isAdditive(name));
+    if (body && taken.length > 0 && !joined.has(body)) {
+      joined.add(body);
+      for (const { name, part } of taken) {
+        addPart(body, part, weightsOf(name) ?? []);
+      }
+    }
+  }
+  return parts;
+}
+
+function addPart(body: Clip, part: Clip, weights: number[]) {
+  if (weights.some((weight) => weight > 0)) {
+    body.along.push({ file: part.file, weights });
+  }
+  body.partChanges.push(...part.partChanges);
+  body.effects.push(...part.effects);
 }
 
 /** "{1efabc75}": a name nobody has found yet */
@@ -169,6 +246,7 @@ function readClip(key: string, data: GraphClip, character: string): Clip | undef
     from: data.startFrame ?? 0,
     to: data.EndFrame ?? Number.POSITIVE_INFINITY,
     frameTime: data.mTickDuration ?? 0,
+    along: [],
     partChanges: eventsOf("SubmeshVisibilityEventData").map(partChange),
     snaps: eventsOf("JointSnapEventData").map(jointSnap),
     effects: eventsOf("ParticleEventData").map(clipEffect),

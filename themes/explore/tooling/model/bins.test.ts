@@ -132,6 +132,27 @@ test("a graph's clips, idle and run first, each file once", () => {
   assert.equal(spell.snaps[0].target, "L_Hand");
 });
 
+test("clips that move some joints only play along with the body's", () => {
+  const graph = {
+    mMaskDataMap: { Cape: { mWeightList: [0, 0, 1] }, Nothing: { mWeightList: [0, 0, 0] } },
+    mClipDataMap: {
+      "{0dfabc75}": atomic("Skins/Skin02/Ahri_Skin02_Idle1", { mMaskDataName: "Cape" }),
+      "{0dfabc76}": atomic("Nothing", { mMaskDataName: "Nothing" }),
+      Idle1_Base: atomic("Idle1"),
+      Idle1: {
+        __type: "ParallelClipData",
+        mClipNameList: ["Idle1_Base", "{0dfabc75}", "{0dfabc76}"],
+      },
+    },
+  };
+  const { clips, idle } = readClips({ graph }, "ahri");
+  assert.deepEqual(clips, [idle]);
+  assert.equal(idle?.name, "Idle1_Base");
+  assert.deepEqual(idle?.along, [
+    { file: "assets/characters/ahri/skins/skin02/ahri_skin02_idle1.anm", weights: [0, 0, 1] },
+  ]);
+});
+
 test("a graph whose clips point at each other ends", () => {
   const circle = { mClipDataMap: { Idle1: { mClipNameList: ["Idle1"] } } };
   assert.equal(readClips({ circle }, "ahri").idle, undefined);
