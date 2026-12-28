@@ -6,12 +6,14 @@
 //                                      listing: everything before the listing marker becomes the
 //                                      header, everything after its </h1> the footer;
 //   a status page (_404.html, ...)     is one whole file, which the vhost's error_page sends.
+// Each is written twice, the second time in Chinese under cn/ (chinese.ts).
 // pages.json lists what was written, for the deploy (install-theme.sh).
 //
 // Every assumption the inlining relies on is checked, and a build that breaks one fails.
 import { readFileSync } from "node:fs";
 import { basename, relative, resolve } from "node:path";
 import type { Plugin, Rollup } from "vite";
+import { CN, type Edition, onlyEdition } from "../../../../shared/tooling/editions.ts";
 import {
   checkStatusPages,
   compose,
@@ -21,6 +23,7 @@ import {
   type Page,
   pagesManifest,
 } from "../../../../shared/tooling/pages.ts";
+import { inChinese, missingScriptWords, readWords, WORDS_FILE } from "./chinese.ts";
 import { collapse, listingHalves } from "./html.ts";
 
 export interface NginxPagesOptions {
@@ -180,7 +183,10 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
         const layout = String(template.source);
         /** every file written for a page, by name */
         const outputs = new Map<string, string>();
-        for (const page of pages) {
+        const words = readWords(root);
+        const missing = new Set(missingScriptWords(words, root));
+        /** puts one edition's files of `page` in `outputs` */
+        const writePage = (page: Page, edition: Edition) => {
           const where = relative(root, page.file);
           if (page.kind === "index" || page.kind === "page") {
             return fail(`${where}: raw has no pages of its own, only the listing and status pages`);
@@ -190,12 +196,20 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
           let parts: string[];
           try {
             const source = expandIncludes(readFileSync(page.file, "utf8"), page.file);
-            const html = compose(layout, source, where);
+            const written = compose(
+              onlyEdition(layout, edition),
+              onlyEdition(source, edition),
+              where,
+            );
+            const html = edition === "cn" ? inChinese(written, words, root, missing) : written;
             parts = page.kind === "listing" ? listingHalves(html) : [collapse(html)];
           } catch (error) {
             return fail((error as Error).message);
           }
-          const names = page.kind === "listing" ? [files.header, files.footer] : [page.out];
+          const folder = edition === "cn" ? CN.folder : "";
+          const names = (page.kind === "listing" ? [files.header, files.footer] : [page.out]).map(
+            (name) => folder + name,
+          );
           const last = parts.length - 1;
           /** `part` is once in the page, and in its part `index` */
           const onceIn = (index: number, part: string) =>
@@ -291,7 +305,16 @@ export function nginxPages(options: NginxPagesOptions): Plugin {
             fail(`${names[last]} must contain ${options.mark}, the deploy checks it`);
           }
           names.forEach((name, index) => outputs.set(name, parts[index]));
+        };
+
+        for (const page of pages) {
+          writePage(page, "global");
+          writePage(page, "cn");
         }
+        if (missing.size) {
+          this.warn(`no Chinese (${WORDS_FILE}) for:\n  ${[...missing].join("\n  ")}`);
+        }
+
         delete bundle[pageChunk.fileName];
         delete bundle[stylesheetName];
 

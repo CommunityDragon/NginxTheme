@@ -11,6 +11,9 @@
   #listing-no-matches on becomes nginx-after.html, and nginx's fancyindex writes the folder's path,
   the </h1> and the file table (#list) in between. Comments and the line breaks between tags do not
   survive the build (tooling/vite/html.ts: collapse).
+
+  Every page is built twice, in English and, for /cn/, in Chinese (tooling/vite/chinese.ts, the words
+  in src/i18n/zh-CN.json). %global%…%/global% and %cn%…%/cn% hold what only that edition has.
 -->
 <html lang="en">
 <head>

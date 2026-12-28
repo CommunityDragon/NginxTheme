@@ -15,6 +15,10 @@ export type Meta = {
 /** "16.23.8418428+branch.releases-16-23.content.release" -> "16.23" */
 export const shortVersion = (version: string) => version.split(".").slice(0, 2).join(".");
 
+/** What was last known about an alias patch, however old, or undefined. */
+export const lastKnownVersion = (patch: string): Meta | null | undefined =>
+  readCache(`m:${patch}`, Infinity);
+
 /** The requests that are still under way, by patch name, so that a second caller shares them. */
 const inFlightRequests: Record<string, Promise<Meta | null>> = {};
 

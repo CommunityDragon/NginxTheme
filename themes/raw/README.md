@@ -52,6 +52,8 @@ npm run build      # or `npm run build:raw` at the root: vite build, then a repo
 ```
 dist/nginx-before.html   -> /.theme/nginx-before.html   (fancyindex_header)
 dist/nginx-after.html    -> /.theme/nginx-after.html    (fancyindex_footer)
+dist/404.html, 500.html  -> /.theme/404.html, 500.html  (error_page)
+dist/cn/*                -> /.theme/cn/*                (the same pages in Chinese, for /cn/)
 dist/r/*                 -> /.theme/r/*  (search.<hash>.js, worker.<hash>.js, <asset>.<hash>.<ext>)
 ```
 

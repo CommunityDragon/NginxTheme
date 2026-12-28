@@ -5,6 +5,7 @@
 // have been read.
 
 import { $ } from "../../../shared/dom.ts";
+import { base, t } from "../../../shared/edition.ts";
 import { timeAgo } from "../../../shared/format.ts";
 import { pathSegments } from "../../../shared/page.ts";
 import { sortPatches } from "../../../shared/patches.ts";
@@ -41,7 +42,7 @@ export function initHome(heading: HTMLElement) {
   keepSeasonTiles(rowByName, versionPatches, season);
   heading.innerHTML =
     `<span class="crumbs__segment">${seasonYear(season)}</span>` +
-    `<small>Season ${season}</small>`;
+    `<small>${t("Season {0}", season)}</small>`;
   addChannelCards(rowByName);
   addEarlierSeasons(versionPatches, season);
 }
@@ -99,7 +100,7 @@ function addChannelCards(rowByName: Map<string, Row>) {
   $("#listing-card").before(cards);
 
   for (const card of cards.children as HTMLCollectionOf<HTMLAnchorElement>) {
-    versionOf(card.pathname.slice(1, -1)).then((meta) => fillCardLines(card, meta));
+    versionOf(card.dataset.patch!).then((meta) => fillCardLines(card, meta));
   }
 }
 
@@ -109,9 +110,9 @@ function addChannelCards(rowByName: Map<string, Row>) {
  */
 function channelCardHtml(patch: string) {
   const pbeClass = patch === "pbe" ? " is-pbe" : "";
-  const label = patch === "latest" ? "Live" : "PBE";
+  const label = patch === "latest" ? t("Live") : "PBE";
   return (
-    `<a class="channel-card${pbeClass}" href="/${patch}/">` +
+    `<a class="channel-card${pbeClass}" href="${base}/${patch}/" data-patch="${patch}">` +
     '<span class="channel-card__title">' +
     `<i class="channel-dot${pbeClass}"></i>` +
     `<b>${label}</b>` +
@@ -140,7 +141,7 @@ function fillCardLines(card: HTMLAnchorElement, meta: Meta | null) {
   // The second line holds whichever of "Updated …" and the branch are known.
   const metaParts: string[] = [];
   if (meta.t) {
-    metaParts.push(`Updated ${timeAgo(meta.t)}`);
+    metaParts.push(t("Updated {0}", timeAgo(meta.t)));
   }
   if (branch) {
     metaParts.push(`<code>${escapeHtml(branch)}</code>`);
@@ -154,7 +155,7 @@ function addEarlierSeasons(versionPatches: string[], season: number) {
   const earlierSeasons = document.createElement("section");
   earlierSeasons.id = "home-earlier-seasons";
   earlierSeasons.innerHTML =
-    '<h3>Earlier seasons</h3><ol class="season-timeline">' +
+    `<h3>${t("Earlier seasons")}</h3><ol class="season-timeline">` +
     [...bySeason]
       .map(([earlierSeason, patches]) => seasonEntryHtml(earlierSeason, patches))
       .join("") +
@@ -190,9 +191,9 @@ function seasonEntryHtml(earlierSeason: number, patches: string[]) {
   return (
     "<li><details><summary>" +
     `<b>${seasonYear(earlierSeason)}</b>` +
-    `<span class="season-timeline__name">Season ${earlierSeason}</span>` +
+    `<span class="season-timeline__name">${t("Season {0}", earlierSeason)}</span>` +
     `<span class="season-timeline__range">${patches.at(-1)} – ${patches[0]}</span>` +
-    `<span class="season-timeline__count">${patches.length} patches</span>` +
+    `<span class="season-timeline__count">${t("{0} patches", patches.length)}</span>` +
     CHEVRON_ICON +
     "</summary>" +
     `<div class="season-timeline__patch-grid">${patchLinks}</div>` +

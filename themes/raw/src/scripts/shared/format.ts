@@ -1,5 +1,6 @@
 // File sizes and modification times: parsing them from nginx's listing, and formatting them for
 // display.
+import { isChinese, t } from "./edition.ts";
 import { plural } from "./text.ts";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -63,16 +64,20 @@ export function nginxTimeAgo(nginxTime: string) {
 export function timeAgo(epochMs: number) {
   const minutesAgo = (pageLoadTime - epochMs) / MINUTE_MS;
   if (minutesAgo >= 0 && minutesAgo < 60) {
-    return minutesAgo < 1 ? "just now" : `${Math.floor(minutesAgo)} min ago`;
+    return minutesAgo < 1 ? t("just now") : t("{0} min ago", Math.floor(minutesAgo));
   }
   if (minutesAgo >= 0 && minutesAgo < MINUTES_PER_DAY) {
-    return plural(Math.floor(minutesAgo / 60), "hour") + " ago";
+    return plural(Math.floor(minutesAgo / 60), "{0} hour ago", "{0} hours ago");
   }
   if (minutesAgo >= 0 && minutesAgo < MINUTES_PER_WEEK) {
-    return plural(Math.floor(minutesAgo / MINUTES_PER_DAY), "day") + " ago";
+    return plural(Math.floor(minutesAgo / MINUTES_PER_DAY), "{0} day ago", "{0} days ago");
   }
 
   const date = new Date(epochMs);
   const year = date.getUTCFullYear();
+  if (isChinese) {
+    const monthAndDay = `${date.getUTCMonth() + 1}月${date.getUTCDate()}日`;
+    return year === thisYear ? monthAndDay : `${year}年${monthAndDay}`;
+  }
   return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}${year === thisYear ? "" : ` ${year}`}`;
 }

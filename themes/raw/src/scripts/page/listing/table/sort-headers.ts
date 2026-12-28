@@ -2,6 +2,7 @@
 // new tab, a reload or a shared link lists the same order. A plain click sorts the rows that are
 // already on the page instead (see sort-rows.ts). Called by initListing (page/listing/listing.ts)
 // first of all.
+import { t } from "../../../shared/edition.ts";
 import { listingTable } from "./listing-state.ts";
 import type { SortColumn, SortOrder } from "./types.ts";
 
@@ -74,9 +75,9 @@ export function initHeaders() {
 
   // One header per column: [sort column letter, label]. The empty span holds the sort arrow.
   listingTable().tHead!.innerHTML = `<tr>${[
-    ["N", "Name"],
-    ["S", "Size"],
-    ["M", "Modified"],
+    ["N", t("Name")],
+    ["S", t("Size")],
+    ["M", t("Modified")],
   ]
     .map(
       ([column, label]) =>

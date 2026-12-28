@@ -4,6 +4,8 @@
 // back to the folder. When there is nothing to list, the card shows a single message instead of
 // rows. results.ts decides which of these to show for each answer.
 import { $ } from "../shared/dom.ts";
+import { t } from "../shared/edition.ts";
+import { pagePath } from "../shared/page.ts";
 import {
   currentPathView,
   currentResultLimit,
@@ -52,15 +54,15 @@ export function showResultsHeader(html: string, kind = "") {
   // The header and an empty result list are built once per search, so the Display menu stays
   // open while the results change under it.
   if (!resultsCard().firstChild) {
-    const backLabel = location.pathname === "/" ? "Back to home" : "Back to folder";
+    const backLabel = pagePath === "/" ? t("Back to home") : t("Back to folder");
     resultsCard().innerHTML =
       '<div class="results-header">' +
       '<h1 aria-live="polite"></h1>' +
       '<span class="results-header__actions">' +
       '<span id="search-display">' +
       '<button class="toolbar-button" type="button" aria-haspopup="menu" aria-expanded="false" ' +
-      `aria-controls="search-display-popup">${SLIDERS_ICON}<span>Display</span></button>` +
-      '<div class="dropdown" id="search-display-popup" role="menu" aria-label="Display" ' +
+      `aria-controls="search-display-popup">${SLIDERS_ICON}<span>${t("Display")}</span></button>` +
+      `<div class="dropdown" id="search-display-popup" role="menu" aria-label="${t("Display")}" ` +
       'aria-describedby="search-display-note"></div>' +
       "</span>" +
       '<button class="toolbar-button results-header__back" type="button">' +
@@ -164,28 +166,28 @@ export function updateDisplayMenu() {
     };
 
     menuElement.innerHTML =
-      '<p id="search-display-paths-heading" aria-hidden="true">Paths</p>' +
+      `<p id="search-display-paths-heading" aria-hidden="true">${t("Paths")}</p>` +
       '<div role="group" aria-labelledby="search-display-paths-heading">' +
       menuItem(
         'data-path-view="name"',
-        PATH_VIEWS.name,
-        "Name first, its folder dimmed on the right",
+        t(PATH_VIEWS.name),
+        t("Name first, its folder dimmed on the right"),
       ) +
-      menuItem('data-path-view="full"', PATH_VIEWS.full, "The whole path, never cut off") +
+      menuItem('data-path-view="full"', t(PATH_VIEWS.full), t("The whole path, never cut off")) +
       menuItem(
         'data-path-view="grouped"',
-        PATH_VIEWS.grouped,
-        "A heading per folder, its files below",
+        t(PATH_VIEWS.grouped),
+        t("A heading per folder, its files below"),
       ) +
       "</div>" +
-      '<p id="search-display-results-heading" aria-hidden="true">Results</p>' +
+      `<p id="search-display-results-heading" aria-hidden="true">${t("Results")}</p>` +
       '<div role="group" aria-labelledby="search-display-results-heading">' +
       RESULT_LIMITS.map((limit) =>
-        menuItem(`data-limit="${limit}"`, `Up to ${limit.toLocaleString()}`),
+        menuItem(`data-limit="${limit}"`, t("Up to {0}", limit.toLocaleString())),
       ).join("") +
       "</div>" +
       '<p class="dropdown__note" id="search-display-note">' +
-      "More than that? Use “Show all” above the results, each time." +
+      t("More than that? Use “Show all” above the results, each time.") +
       "</p>";
   }
 

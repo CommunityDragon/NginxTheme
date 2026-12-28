@@ -1,8 +1,9 @@
 // Facts about the current page, read once when the page code starts.
 import { $ } from "./dom.ts";
+import { base } from "./edition.ts";
 
-/** The URL path of this listing, e.g. "/latest/game/data/" */
-export const pagePath = location.pathname;
+/** The path of this listing, e.g. "/latest/game/data/" (also in the Chinese edition, without /cn) */
+export const pagePath = location.pathname.slice(base.length) || "/";
 
 /** The path split into its folder names, e.g. ["latest", "game", "data"] */
 export const pathSegments = pagePath.split("/").filter(Boolean);

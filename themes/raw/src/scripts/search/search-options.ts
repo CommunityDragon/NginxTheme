@@ -6,6 +6,7 @@
 // which holds a copy (init.ts). In the patch and scope groups, a sliding highlight sits under the
 // selected pill. Changing an option doesn't search again by itself: the caller (init.ts) does.
 import { $$ } from "../shared/dom.ts";
+import { t } from "../shared/edition.ts";
 import { heroInput, navInput, searchContext } from "./page-elements.ts";
 
 /** Where the search looks: this folder and its subfolders, or the whole patch. */
@@ -82,8 +83,8 @@ export function moveSlidingHighlights() {
 
 /** Puts the scope in both fields' placeholders: "Search in <folder>" or "Search in <patch>". */
 function updatePlaceholders() {
-  const scopeName = isFolderScope() ? searchContext().dir.split("/").pop() : patch;
-  const placeholder = `Search in ${scopeName}`;
+  const scopeName = isFolderScope() ? searchContext().dir.split("/").pop()! : patch;
+  const placeholder = t("Search in {0}", scopeName);
   heroInput().placeholder = placeholder;
   navInput().placeholder = placeholder;
 }

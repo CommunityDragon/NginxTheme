@@ -5,6 +5,7 @@
 // and reorderRows(), which keep the names in step.
 
 import { $ } from "../../../shared/dom.ts";
+import { t } from "../../../shared/edition.ts";
 import { formatSize, parseSize } from "../../../shared/format.ts";
 import { THUMBNAIL_FILE } from "../../../shared/icons.ts";
 import { plural } from "../../../shared/text.ts";
@@ -99,12 +100,12 @@ export function initRead() {
   // Parts that are zero are left out, and a folder with nothing in it says so.
   folderSummary =
     [
-      folderCount && plural(folderCount, "folder"),
-      filesInFolder && plural(filesInFolder, "file"),
+      folderCount && plural(folderCount, "{0} folder", "{0} folders"),
+      filesInFolder && plural(filesInFolder, "{0} file", "{0} files"),
       filesInFolder && formatSize(totalBytes),
     ]
       .filter(Boolean)
-      .join(" · ") || "Empty folder";
+      .join(" · ") || t("Empty folder");
   summaryElement = $("#listing-count");
   return rows.length;
 }
@@ -151,8 +152,7 @@ export function initUp() {
   showFolderSummary();
   parentLinkRow = listingTable().querySelector(".parent-row") as Row | null;
   if (parentLinkRow) {
-    parentLinkRow.cells[0].firstChild.innerHTML =
-      '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span>Parent folder</span>';
+    parentLinkRow.cells[0].firstChild.innerHTML = `<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span>${t("Parent folder")}</span>`;
     // empty size and modified cells
     parentLinkRow.cells[1].textContent = "";
     parentLinkRow.cells[2].textContent = "";

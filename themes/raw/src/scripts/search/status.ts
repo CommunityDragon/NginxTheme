@@ -6,6 +6,7 @@
 // other modules report them (showPatchProgress(), setAnswerPending(), showDrawProgress()), and
 // updateStatus() redraws the bar from them.
 import { $$ } from "../shared/dom.ts";
+import { t } from "../shared/edition.ts";
 import { mainElement, queryText, resultsCard } from "./page-elements.ts";
 import { currentPatch } from "./search-options.ts";
 
@@ -123,12 +124,12 @@ export function updateStatus() {
     const totalPart = progress.totalBytes ? ` / ${toMegabytes(progress.totalBytes)}` : "";
     statusText = `${toMegabytes(progress.receivedBytes)}${totalPart} MB`;
   } else if (progress.phase === "build") {
-    statusText = "Indexing…";
+    statusText = t("Indexing…");
   }
   for (const label of $$(".search-status")) {
     label.textContent = statusText;
     label.title = isDownloading
-      ? `Downloading the ${currentPatch()} file list, once per patch`
+      ? t("Downloading the {0} file list, once per patch", currentPatch())
       : "";
   }
 

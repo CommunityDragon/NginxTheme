@@ -1,5 +1,6 @@
 // Showing the worker's answer to a query: an error, a "nothing found" message, or the count and
 // the results. worker-client.ts calls showAnswer() for the newest query's answer only.
+import { t } from "../shared/edition.ts";
 import { escapeHtml } from "../shared/text.ts";
 import type { FromWorker } from "../worker/protocol.ts";
 import { drawResults } from "./draw.ts";
@@ -50,14 +51,18 @@ export function showAnswer(answer: SearchAnswer) {
   } else if (!answer.total) {
     // One message on the card. The header says the same, for screen readers only. In a folder,
     // the message offers to search the whole patch instead.
-    showResultsHeader(`No files in ${scopeHtml} match “${escapeHtml(query)}”`, "none");
+    showResultsHeader(t("No files in {0} match “{1}”", scopeHtml, escapeHtml(query)), "none");
     const wrappableScope = scopeHtml.replace(/\//g, "/<wbr>");
     const searchWholePatchButton =
       '<button type="button" class="secondary-button result-list__search-global">' +
-      "Search the whole patch" +
+      t("Search the whole patch") +
       "</button>";
     showEmptyMessage(
-      `Nothing in <b>${wrappableScope}</b> matches <code>${escapeHtml(query)}</code>.`,
+      t(
+        "Nothing in {0} matches {1}.",
+        `<b>${wrappableScope}</b>`,
+        `<code>${escapeHtml(query)}</code>`,
+      ),
       isFolderScope() ? searchWholePatchButton : "",
     );
   } else {
@@ -67,17 +72,19 @@ export function showAnswer(answer: SearchAnswer) {
     const hasMore = answer.capped || answer.total > answer.pathCount;
     let capNote = "";
     if (hasMore) {
-      const showAllLabel = `Show all${answer.capped ? "" : ` ${totalText}`}`;
+      const showAllLabel = answer.capped ? t("Show all") : t("Show all {0}", totalText);
       capNote =
-        ` · showing the first ${answer.pathCount.toLocaleString()} ` +
+        ` · ${t("showing the first {0}", answer.pathCount.toLocaleString())} ` +
         `<button type="button" class="results-header__show-all">${showAllLabel}</button>`;
     }
     // <wbr> after each "/" lets a long folder path wrap.
     const countText = `${totalText}${answer.capped ? "+" : ""}`;
-    const fileWord = answer.total === 1 ? "file" : "files";
-    showResultsHeader(
-      `<b>${countText}</b> ${fileWord} in <b>${scopeHtml.replace(/\//g, "/<wbr>")}</b>${capNote}`,
+    const summary = t(
+      answer.total === 1 ? "{0} file in {1}" : "{0} files in {1}",
+      `<b>${countText}</b>`,
+      `<b>${scopeHtml.replace(/\//g, "/<wbr>")}</b>`,
     );
+    showResultsHeader(summary + capNote);
     drawResults(shown);
   }
   updateStatus();

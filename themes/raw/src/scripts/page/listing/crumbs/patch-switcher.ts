@@ -3,6 +3,7 @@
 // fetched on the first hover or focus, and cached in localStorage. Called by
 // initListing (page/listing/listing.ts).
 import { $ } from "../../../shared/dom.ts";
+import { base } from "../../../shared/edition.ts";
 import { pagePatch, pathSegments } from "../../../shared/page.ts";
 import { cachedPatches, loadPatches } from "../../../shared/patches.ts";
 
@@ -49,6 +50,6 @@ export function initPatchSwitcher() {
       remainingPath.pop();
     }
     // keep the query string, which carries the sort
-    location.href = `/${[patchSelect.value, ...remainingPath].join("/")}/${location.search}`;
+    location.href = `${base}/${[patchSelect.value, ...remainingPath].join("/")}/${location.search}`;
   };
 }

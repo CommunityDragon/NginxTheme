@@ -8,6 +8,7 @@
 import { readdirSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import type { Plugin } from "vite";
+import { splitEdition } from "../../../../shared/tooling/editions.ts";
 import { expandIncludes, LAYOUT, renderPage } from "../../../../shared/tooling/pages.ts";
 
 /** the folders a page is made from, relative to Vite's root */
@@ -27,13 +28,14 @@ export function pages(): Plugin {
     },
     transformIndexHtml: {
       order: "pre",
-      handler(html, { filename }) {
+      handler(html, { filename, originalUrl = "/" }) {
         const file = resolve(filename);
         if (dirname(file) !== dir) {
           return html;
         }
         if (basename(file) !== LAYOUT) {
-          return renderPage(file, sourceFiles, html);
+          // the dev server: the edition the address asks for
+          return renderPage(file, sourceFiles, html, splitEdition(originalUrl).edition);
         }
         sourceFiles.add(file);
         return expandIncludes(html, file, sourceFiles);

@@ -9,11 +9,12 @@
 // and asks for a fit; refit() and fitCrumbs() come after them. Each step is a function below its
 // caller, in the order it is called.
 
-import { readCache } from "../../../shared/cache.ts";
 import { $ } from "../../../shared/dom.ts";
+import { base, t } from "../../../shared/edition.ts";
 import { pathSegments } from "../../../shared/page.ts";
 import { isPatchName } from "../../../shared/patches.ts";
 import { escapeHtml, safeDecode } from "../../../shared/text.ts";
+import { lastKnownVersion, shortVersion } from "../../../shared/versions.ts";
 
 /** The down chevron, in the patch crumb and the menu button. */
 const CHEVRON_DOWN_ICON = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
@@ -30,7 +31,7 @@ const SEPARATOR_ICON =
  */
 const FOLD_MENU_HTML =
   `<span id="crumbs-fold-menu" hidden>${SEPARATOR_ICON}` +
-  '<button class="crumbs__segment" type="button" aria-label="Show hidden folders" ' +
+  `<button class="crumbs__segment" type="button" aria-label="${t("Show hidden folders")}" ` +
   'aria-expanded="false">…</button>' +
   '<span class="dropdown" role="menu"></span>' +
   "</span>";
@@ -73,7 +74,7 @@ export function initCrumbs() {
 /** The crumbs: on the root just "All patches"; elsewhere one crumb per folder. */
 function crumbsHtml() {
   if (!pathSegments.length) {
-    return '<span class="crumbs__segment crumbs__segment--current">All patches</span>';
+    return `<span class="crumbs__segment crumbs__segment--current">${t("All patches")}</span>`;
   }
 
   let html = "";
@@ -88,14 +89,14 @@ function crumbsHtml() {
  * whose crumb is the patch crumb, or a plain folder after a RAW link; the "…" menu follows it.
  */
 function segmentHtml(segment: string, index: number) {
-  const href = `/${pathSegments.slice(0, index + 1).join("/")}/`;
+  const href = `${base}/${pathSegments.slice(0, index + 1).join("/")}/`;
   const isPatchCrumb = index === 0 && isPatchName(segment);
 
   let html = "";
   if (isPatchCrumb) {
     html += patchCrumbHtml(segment, href);
   } else if (index === 0) {
-    html += '<a class="crumbs__segment" href="/">RAW</a>';
+    html += `<a class="crumbs__segment" href="${base}/">RAW</a>`;
   }
   if (index === 0 && pathSegments.length > 1) {
     html += FOLD_MENU_HTML;
@@ -127,7 +128,7 @@ function patchCrumbHtml(patch: string, href: string) {
     `<a href="${href}">${dot}${patchName}${versionPill}</a>` +
     '<span class="version-menu__chevron">' +
     CHEVRON_DOWN_ICON +
-    '<select id="version-menu-select" aria-label="Switch patch">' +
+    `<select id="version-menu-select" aria-label="${t("Switch patch")}">` +
     `<option>${patchName}</option>` +
     "</select>" +
     "</span>" +
@@ -142,11 +143,9 @@ function patchCrumbHtml(patch: string, href: string) {
  */
 function versionPillHtml(patch: string) {
   const isAlias = patch === "latest" || patch === "pbe";
-  const lastKnownVersion = isAlias && readCache(`m:${patch}`, Infinity)?.v;
-  if (lastKnownVersion) {
-    // Only major.minor is shown, e.g. "16.23" for "16.23.1".
-    const shortVersion = lastKnownVersion.split(".").slice(0, 2).join(".");
-    return `<i id="version-menu-version">${escapeHtml(shortVersion)}</i>`;
+  const lastKnown = isAlias && lastKnownVersion(patch);
+  if (lastKnown) {
+    return `<i id="version-menu-version">${escapeHtml(shortVersion(lastKnown.v))}</i>`;
   }
   // A placeholder as wide as a version, kept invisible (parts/listing-crumbs.css:
   // .is-version-pending).

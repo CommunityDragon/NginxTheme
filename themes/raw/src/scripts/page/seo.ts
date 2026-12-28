@@ -4,6 +4,7 @@
 // page, so each folder gets its own title, description, canonical URL, robots rule and breadcrumb
 // trail here. Called by page.ts, with the row count from initListing.
 
+import { base, t } from "../shared/edition.ts";
 import { pagePatch, pagePath, pathSegments } from "../shared/page.ts";
 import { isPatchName } from "../shared/patches.ts";
 import { safeDecode } from "../shared/text.ts";
@@ -11,7 +12,7 @@ import { safeDecode } from "../shared/text.ts";
 const ORIGIN = "https://raw.communitydragon.org";
 const SITE_NAME = "CommunityDragon RAW";
 const TITLE_END = " - RAW - CommunityDragon";
-const DESCRIPTION_END = "unpacked from the game client, converted to open formats and linkable.";
+const DESCRIPTION_END = t("unpacked from the game client, converted to open formats and linkable.");
 
 /** The structured data at the root: the site itself. */
 const SITE_DATA = {
@@ -19,7 +20,7 @@ const SITE_DATA = {
   "@type": "WebSite",
   name: SITE_NAME,
   alternateName: "CDragon RAW",
-  url: `${ORIGIN}/`,
+  url: `${ORIGIN}${base}/`,
   publisher: {
     "@type": "Organization",
     name: "CommunityDragon",
@@ -57,8 +58,12 @@ export function initSeo(count: number) {
   // One URL per folder: the sort links (?C=N&O=A) are display state, not other pages.
   ensureHeadElement("link", "link[rel=canonical]", (link) => {
     link.rel = "canonical";
-    link.href = ORIGIN + pagePath;
+    link.href = ORIGIN + base + pagePath;
   });
+  // The same folder in the other edition.
+  setAlternate("en", "");
+  setAlternate("zh-CN", "/cn");
+  setAlternate("x-default", "");
 
   // Inside the numbered patches every folder repeats latest's tree: let crawlers follow the links
   // there, but index only latest and pbe.
@@ -95,12 +100,12 @@ function channelNameOf(patch: string) {
     return "PBE";
   }
   if (patch === "latest") {
-    return "latest";
+    return t("latest");
   }
   if (patch === "") {
     return "";
   }
-  return `patch ${patch}`;
+  return t("patch {0}", patch);
 }
 
 /**
@@ -109,7 +114,7 @@ function channelNameOf(patch: string) {
  * are marked: "ahri (PBE)", "ahri (14.10)".
  */
 function setTitleAndDescription({ patch, channelName, subfolders }: Place, count: number) {
-  const countText = count > 0 ? `${count.toLocaleString("en")} files and folders, ` : "";
+  const countText = count > 0 ? t("{0} files and folders, ", count.toLocaleString("en")) : "";
   const patchTitle = patch === "pbe" ? "PBE" : patch;
 
   // the patch's own folder
@@ -117,18 +122,22 @@ function setTitleAndDescription({ patch, channelName, subfolders }: Place, count
     document.title = `${patchTitle}${TITLE_END}`;
     setMeta(
       "description",
-      `Every file in League of Legends (${channelName}): ${countText}${DESCRIPTION_END}`,
+      t("Every file in League of Legends ({0}): ", channelName) + countText + DESCRIPTION_END,
     );
     return;
   }
 
   const isMarkedPatch = patch !== "" && patch !== "latest";
   const patchSuffix = isMarkedPatch ? ` (${patchTitle})` : "";
-  const channelSuffix = patch === "" ? "" : ` (${channelName})`;
+  const folderPath = `${subfolders.join("/")}/`;
   document.title = `${subfolders[subfolders.length - 1]}${patchSuffix}${TITLE_END}`;
   setMeta(
     "description",
-    `${subfolders.join("/")}/ in League of Legends${channelSuffix}: ${countText}${DESCRIPTION_END}`,
+    (patch === ""
+      ? t("{0} in League of Legends: ", folderPath)
+      : t("{0} in League of Legends ({1}): ", folderPath, channelName)) +
+      countText +
+      DESCRIPTION_END,
   );
 }
 
@@ -137,8 +146,8 @@ function setTitleAndDescription({ patch, channelName, subfolders }: Place, count
  * folder, each with its full address.
  */
 function breadcrumbData({ folderNames, patch, channelName }: Place) {
-  const trail = [{ name: SITE_NAME, item: `${ORIGIN}/` }];
-  let trailPath = "/";
+  const trail = [{ name: SITE_NAME, item: `${ORIGIN}${base}/` }];
+  let trailPath = `${base}/`;
   for (const [index, segment] of pathSegments.entries()) {
     trailPath += `${segment}/`;
     const isPatchEntry = index === 0 && patch !== "";
@@ -157,6 +166,16 @@ function breadcrumbData({ folderNames, patch, channelName }: Place) {
       ...entry,
     })),
   };
+}
+
+/** Links this folder's page for readers of `language`, in the edition whose addresses start with
+ *  `editionBase`. */
+function setAlternate(language: string, editionBase: string) {
+  ensureHeadElement("link", `link[hreflang=${language}]`, (link) => {
+    link.rel = "alternate";
+    link.hreflang = language;
+    link.href = ORIGIN + editionBase + pagePath;
+  });
 }
 
 /** Sets a <meta name="..."> tag, creating it when the head does not have it. */

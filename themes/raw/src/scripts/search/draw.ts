@@ -12,6 +12,7 @@
 //                               heading, in the "Grouped by folder" view)
 //
 // drawResults() starts a draw; a ResultDraw, below it, does the drawing, one time slice at a time.
+import { base } from "../shared/edition.ts";
 import { escapeHtml } from "../shared/text.ts";
 import { currentPathView } from "./display-settings.ts";
 import {
@@ -108,7 +109,7 @@ class ResultDraw {
   /** The answer's paths, relative to the patch, one per line, and how long that text is. */
   declare resultText: string;
   declare textLength: number;
-  /** "/<patch>/", the start of every row's URL. */
+  /** "/<patch>/" (under the edition's base), the start of every row's URL. */
   declare patchPrefix: string;
   /** The height a block reserves per row, in px. */
   declare rowHeight: number;
@@ -134,7 +135,7 @@ class ResultDraw {
 
     this.resultText = answer.paths;
     this.textLength = answer.paths.length;
-    this.patchPrefix = `/${answer.patch}/`;
+    this.patchPrefix = `${base}/${answer.patch}/`;
     const pathsWrap = currentPathView() === "full" || matchMedia("(max-width:640px)").matches;
     this.rowHeight = pathsWrap ? WRAPPING_ROW_PX : ROW_PX;
 

@@ -21,7 +21,8 @@ if (savedTheme ? savedTheme === "d" : !matchMedia("(prefers-color-scheme:light)"
   root.classList.add("is-dark-theme");
 }
 
-if (location.pathname === "/") {
+// the home page of either edition (shared/edition.ts)
+if (/^\/(cn\/?)?$/.test(location.pathname)) {
   root.classList.add("is-home-page");
 }
 

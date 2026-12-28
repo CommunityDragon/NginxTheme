@@ -2,7 +2,7 @@
 // on the next animation frame. Escape clears the box (and a second Escape leaves it); Enter opens
 // the first row that is still shown. Called by initListing (page/listing/listing.ts).
 import { $ } from "../../../shared/dom.ts";
-import { plural } from "../../../shared/text.ts";
+import { t } from "../../../shared/edition.ts";
 import { folderRows, parentRow, rowNames, showFolderSummary, showInSummary } from "./read-rows.ts";
 import { forgetShownRows, markRowsAfterLayout } from "./rows-near-screen.ts";
 import { measureTileHeight } from "./view-switch.ts";
@@ -89,7 +89,9 @@ function showCount(filter: string, shownCount: number) {
   const rowCount = folderRows().length;
   noMatchesMessage.hidden = shownCount > 0 || rowCount === 0;
   if (filter) {
-    showInSummary(`${shownCount.toLocaleString()} of ${plural(rowCount, "item")}`);
+    const shown = shownCount.toLocaleString();
+    const all = rowCount.toLocaleString();
+    showInSummary(t(rowCount === 1 ? "{0} of {1} item" : "{0} of {1} items", shown, all));
   } else {
     showFolderSummary();
   }

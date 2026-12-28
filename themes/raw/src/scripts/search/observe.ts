@@ -5,6 +5,7 @@
 // scrolling quickly through a long list does no extra work. Three IntersectionObservers decide
 // when: one for the block sets, one for the blocks inside the block sets on screen, and one for
 // the rows inside the blocks on screen.
+import { base } from "../shared/edition.ts";
 import { iconHtml, nameHtml } from "../shared/icons.ts";
 import { escapeHtml } from "../shared/text.ts";
 import { currentPathView } from "./display-settings.ts";
@@ -189,8 +190,10 @@ export function dressRow(row: ResultPart, answer: ShownAnswer, fadeIn?: boolean)
     row.classList.add("is-fading-in");
   }
 
-  // The row's href is "/<patch>/<path>". Cut off "/<patch>/" to get the path inside the patch.
-  const path = decodeURIComponent(row.getAttribute("href")!.slice(answer.patch.length + 2));
+  // The row's href is "/<patch>/<path>", under the edition's base. Cut off "/<patch>/" to get the
+  // path inside the patch.
+  const url = row.getAttribute("href")!.slice(base.length);
+  const path = decodeURIComponent(url.slice(answer.patch.length + 2));
   const ranges = matchRanges(path, answer.query, answer.regex);
 
   // Where the name starts. A folder path ends in "/", so that one is skipped.
@@ -214,7 +217,7 @@ export function dressRow(row: ResultPart, answer: ShownAnswer, fadeIn?: boolean)
   const name = path.slice(nameStart);
   const folderMarkup = highlightHtml(path.slice(0, nameStart), rangesWithin(0, nameStart));
   const nameMarkup = nameHtml(name, rangesWithin(nameStart, path.length));
-  const iconMarkup = iconHtml(name, row.getAttribute("href")!);
+  const iconMarkup = iconHtml(name, url);
 
   // The same layout as draw.ts gives each view. In the default view the folder is wrapped in
   // left-to-right marks (U+200E), so the right-to-left trick CSS uses to cut off its start

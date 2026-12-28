@@ -2,6 +2,8 @@
 // declarations: they merge into the DOM's own interfaces, and nothing here ends up in the build.
 
 interface Window {
+  /** The Chinese edition's words, English to Chinese; its pages set it (shared/edition.ts). */
+  cnWords?: Record<string, string>;
   /** Set by page/search-fields/load-search.ts so the phone menu can open the search dialog. */
   openRawSearch?: () => void;
 }

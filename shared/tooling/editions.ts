@@ -10,6 +10,15 @@ export type Edition = "global" | "cn";
 /** the Chinese edition: its language, its base and its folder in dist/ */
 export const CN = { lang: "zh-CN", base: "/cn", folder: "cn/" } as const;
 
+/** An address and the edition it is in, as nginx sees them: "/cn/latest/" is "/latest/" in the
+ *  Chinese edition. */
+export function splitEdition(url: string): { edition: Edition; url: string } {
+  const isChinese = /^\/cn(?=[/?]|$)/.test(url);
+  return isChinese
+    ? { edition: "cn", url: url.slice(CN.base.length).replace(/^(?!\/)/, "/") }
+    : { edition: "global", url };
+}
+
 const BLOCK = /%(global|cn)%([\s\S]*?)%\/\1%/g;
 
 /** `html` with only this edition's blocks. A block alone on its lines goes with them. */

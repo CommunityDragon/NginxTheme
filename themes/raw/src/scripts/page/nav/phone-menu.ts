@@ -12,8 +12,9 @@
 // Each step is a function below its caller, in the order it is called.
 
 import { $ } from "../../shared/dom.ts";
-import { navBar, rootElement } from "../../shared/page.ts";
-import { escapeHtml } from "../../shared/text.ts";
+import { t } from "../../shared/edition.ts";
+import { navBar, pagePath, rootElement } from "../../shared/page.ts";
+import { searchPlaceholderHtml } from "../../shared/text.ts";
 import { phoneLayout } from "./phone-breakpoint.ts";
 import { updateNavLooks } from "./scroll-look.ts";
 import { setTheme } from "./theme-toggle.ts";
@@ -67,7 +68,7 @@ export function toggleMenuSheet(
 
   clearTimeout(hideTimer);
   menuButton.setAttribute("aria-expanded", String(open));
-  menuButton.setAttribute("aria-label", open ? "Close menu" : "Menu");
+  menuButton.setAttribute("aria-label", open ? t("Close menu") : t("Menu"));
   if (open) {
     showSheet(fromKeyboard);
   } else {
@@ -83,7 +84,7 @@ function buildSheet() {
   sheet.hidden = true;
   sheet.setAttribute("role", "dialog");
   sheet.setAttribute("aria-modal", "true");
-  sheet.setAttribute("aria-label", "Menu");
+  sheet.setAttribute("aria-label", t("Menu"));
 
   const communityLinks = cloneChildren("#nav-links-menu");
   const pageActions = makePageActions();
@@ -94,11 +95,11 @@ function buildSheet() {
   sheetInner.className = "phone-menu__inner";
   sheetInner.append(
     searchRow,
-    makeSection("Games", "phone-menu__games", cloneChildren("#nav-games-menu")),
-    makeSection("Projects", "phone-menu__projects", cloneChildren("#nav-projects-menu")),
-    makeSection("Community", "phone-menu__links", communityLinks),
+    makeSection(t("Games"), "phone-menu__games", cloneChildren("#nav-games-menu")),
+    makeSection(t("Projects"), "phone-menu__projects", cloneChildren("#nav-projects-menu")),
+    makeSection(t("Community"), "phone-menu__links", communityLinks),
     ...(pageActions.children.length
-      ? [makeSection("This page", "phone-menu__page", [...pageActions.children])]
+      ? [makeSection(t("This page"), "phone-menu__page", [...pageActions.children])]
       : []),
     footer,
   );
@@ -129,9 +130,9 @@ function makePageActions() {
   if (copyUrlButton && jsonLink) {
     pageActions.innerHTML =
       '<button type="button" class="phone-menu__copy-url">' +
-      `${copyUrlButton.outerHTML}<span>Copy URL</span>` +
+      `${copyUrlButton.outerHTML}<span>${t("Copy URL")}</span>` +
       "</button>" +
-      `<a href="/json${location.pathname}">${jsonLink.outerHTML}<span>Open as JSON</span></a>`;
+      `<a href="/json${pagePath}">${jsonLink.outerHTML}<span>${t("Open as JSON")}</span></a>`;
   }
   return pageActions;
 }
@@ -143,9 +144,9 @@ function makeFooter() {
   const sunIcon = $("#nav-theme-toggle .theme-icon-sun").outerHTML;
   const moonIcon = $("#nav-theme-toggle .theme-icon-moon").outerHTML;
   footer.innerHTML =
-    '<div class="phone-menu__theme" role="group" aria-label="Theme">' +
-    `<button type="button" data-theme="light">${sunIcon}Light</button>` +
-    `<button type="button" data-theme="dark">${moonIcon}Dark</button>` +
+    `<div class="phone-menu__theme" role="group" aria-label="${t("Theme")}">` +
+    `<button type="button" data-theme="light">${sunIcon}${t("Light")}</button>` +
+    `<button type="button" data-theme="dark">${moonIcon}${t("Dark")}</button>` +
     "</div>";
   return footer;
 }
@@ -220,9 +221,9 @@ const COPIED_LABEL_MS = 1500;
 /** Copies the page's address, and says so on the button for a moment. */
 function copyUrl(copyButton: HTMLElement) {
   return navigator.clipboard.writeText(location.href).then(() => {
-    copyButton.lastChild!.textContent = "Copied";
+    copyButton.lastChild!.textContent = t("Copied");
     setTimeout(() => {
-      copyButton.lastChild!.textContent = "Copy URL";
+      copyButton.lastChild!.textContent = t("Copy URL");
     }, COPIED_LABEL_MS);
   });
 }
@@ -272,16 +273,8 @@ function showSheet(fromKeyboard?: boolean) {
 /** Marks the current theme, and labels the search row from the search's placeholder. */
 function refreshSheet() {
   markTheme();
-  const placeholderMatch = /^(Search in )(.+)$/.exec(
-    $<HTMLInputElement>("#hero-search-input").placeholder,
-  );
-  const searchLabel = searchRow.lastChild as Element;
-  if (placeholderMatch) {
-    searchLabel.innerHTML = `${placeholderMatch[1]}<b>${escapeHtml(placeholderMatch[2])}</b>`;
-  } else {
-    const placeholder = $<HTMLInputElement>("#hero-search-input").placeholder;
-    searchLabel.innerHTML = escapeHtml(placeholder || "Search");
-  }
+  const { placeholder } = $<HTMLInputElement>("#hero-search-input");
+  (searchRow.lastChild as Element).innerHTML = searchPlaceholderHtml(placeholder) || t("Search");
 }
 
 /**
@@ -312,7 +305,7 @@ function hideSheet(fromKeyboard?: boolean, instant?: boolean) {
 function updateButtonName() {
   if (phoneLayout.matches) {
     const isOpen = rootElement.classList.contains("is-phone-menu-open");
-    menuButton.setAttribute("aria-label", isOpen ? "Close menu" : "Menu");
+    menuButton.setAttribute("aria-label", isOpen ? t("Close menu") : t("Menu"));
   } else {
     menuButton.removeAttribute("aria-label");
   }

@@ -2,6 +2,7 @@
 // asked for, so the page reads what went wrong from there: the path that is missing, its folder,
 // and the code it came with (500.html also answers 502, 503 and 504).
 import { $ } from "../../shared/dom.ts";
+import { base } from "../../shared/edition.ts";
 import { pagePath, pathSegments } from "../../shared/page.ts";
 import { safeDecode } from "../../shared/text.ts";
 
@@ -26,7 +27,7 @@ export function initStatus() {
   // already links to.
   const upLink = document.querySelector<HTMLAnchorElement>("#status-up");
   if (upLink && pathSegments.length > 1) {
-    upLink.href = `/${pathSegments.slice(0, -1).join("/")}/`;
+    upLink.href = `${base}/${pathSegments.slice(0, -1).join("/")}/`;
     upLink.hidden = false;
   }
 }

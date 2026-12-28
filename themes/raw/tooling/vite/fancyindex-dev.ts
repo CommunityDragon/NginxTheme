@@ -6,12 +6,15 @@
 //   dev      the pages are src/pages/ as Vite serves them, so every edit shows at once
 //   preview  they are the built files (nginx-before.html, nginx-after.html, 404.html, ...), the
 //            bytes production serves
+// Under /cn/ the same folders get the Chinese pages (chinese.ts; in preview, those of dist/cn/).
 // Everything else outside the base is raw's own: upstreamProxy() passes it through, a missing
 // file's 404 among them.
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { Connect, Plugin, ProxyOptions, ResolvedConfig } from "vite";
+import { CN, splitEdition } from "../../../../shared/tooling/editions.ts";
 import { LISTING_PAGE, STATUS_PAGES } from "../../../../shared/tooling/pages.ts";
+import { inChinese, readWords } from "./chinese.ts";
 import { type Entry, filterEntries, table } from "./fancyindex.ts";
 import { listingHalves } from "./html.ts";
 
@@ -69,7 +72,8 @@ export function fancyindexDev(options: FancyindexDevOptions): Plugin {
       try {
         const url = request.url ?? "/";
         const queryStart = url.indexOf("?");
-        const pathname = queryStart < 0 ? url : url.slice(0, queryStart);
+        const fullPath = queryStart < 0 ? url : url.slice(0, queryStart);
+        const { url: pathname } = splitEdition(fullPath);
         const query = queryStart < 0 ? "" : url.slice(queryStart + 1);
         if (!["GET", "HEAD"].includes(request.method ?? "")) {
           return next();
@@ -134,7 +138,9 @@ export function fancyindexDev(options: FancyindexDevOptions): Plugin {
       const devPage = async (name: string, url: string) => {
         const page = `/${PAGES_DIR}/${name}`;
         const source = await readFile(resolve(server.config.root, page.slice(1)), "utf8");
-        return server.transformIndexHtml(page, source, url);
+        const html = await server.transformIndexHtml(page, source, url);
+        const { root } = server.config;
+        return splitEdition(url).edition === "cn" ? inChinese(html, readWords(root), root) : html;
       };
       // the listing cut and collapsed the way the build does
       const devPageHalves: PageHalves = async (url) =>
@@ -147,11 +153,15 @@ export function fancyindexDev(options: FancyindexDevOptions): Plugin {
     configurePreviewServer(server) {
       const outDir = resolve(server.config.root, server.config.build.outDir);
       // the built pages, exactly as production serves them
-      const builtPageHalves: PageHalves = async () => [
-        await readFile(resolve(outDir, files.header), "utf8"),
-        await readFile(resolve(outDir, files.footer), "utf8"),
+      const built = (file: string, url: string) => {
+        const folder = splitEdition(url).edition === "cn" ? CN.folder : "";
+        return readFile(resolve(outDir, folder, file), "utf8");
+      };
+      const builtPageHalves: PageHalves = async (url) => [
+        await built(files.header, url),
+        await built(files.footer, url),
       ];
-      const builtStatusPage: StatusPage = (file) => readFile(resolve(outDir, file), "utf8");
+      const builtStatusPage: StatusPage = built;
       server.middlewares.use(servePages(builtPageHalves, builtStatusPage, server.config.base));
       alsoPrintListingUrls(server);
     },
@@ -171,6 +181,7 @@ export function upstreamProxy(upstream: string, base: string): Record<string, Pr
     [`^/(?!${escapeRegExp(base.slice(1))})`]: {
       target: upstream,
       changeOrigin: true,
+      rewrite: (url) => splitEdition(url).url,
       // raw redirects a folder without its slash to an absolute URL; keep the browser here
       configure: (proxy) =>
         proxy.on("proxyRes", (upstreamResponse) => {

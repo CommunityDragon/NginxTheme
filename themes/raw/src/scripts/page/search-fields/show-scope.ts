@@ -7,7 +7,8 @@
 
 import type { SearchContext } from "../../search/search-context.ts";
 import { $ } from "../../shared/dom.ts";
-import { escapeHtml } from "../../shared/text.ts";
+import { t } from "../../shared/edition.ts";
+import { searchPlaceholderHtml } from "../../shared/text.ts";
 
 /**
  * Shows `context`'s scope in the search fields and the option pills, the way
@@ -15,10 +16,10 @@ import { escapeHtml } from "../../shared/text.ts";
  */
 export function showScope(context: SearchContext) {
   // The placeholder names the folder searched (its last part), or the patch at its top.
-  const scopeName = context.dir ? context.dir.split("/").pop() : context.patch;
+  const scopeName = context.dir ? context.dir.split("/").pop()! : context.patch;
   $<HTMLInputElement>("#hero-search-input").placeholder = $<HTMLInputElement>(
     "#nav-search-input",
-  ).placeholder = `Search in ${scopeName}`;
+  ).placeholder = t("Search in {0}", scopeName);
 
   // The nav search shows its placeholder with the scope in bold, as the phone menu's Search row and
   // the explore theme do. The field keeps its own placeholder (for screen readers and
@@ -29,10 +30,7 @@ export function showScope(context: SearchContext) {
     const navInput = $<HTMLInputElement>("#nav-search-input");
     const placeholderOverlay = $("#nav-search-box .mini-search__placeholder");
     const paintPlaceholder = () => {
-      const match = /^(Search in )(.+)$/.exec(navInput.placeholder);
-      placeholderOverlay.innerHTML = match
-        ? `${match[1]}<b>${escapeHtml(match[2])}</b>`
-        : escapeHtml(navInput.placeholder);
+      placeholderOverlay.innerHTML = searchPlaceholderHtml(navInput.placeholder);
     };
     paintPlaceholder();
     new MutationObserver(paintPlaceholder).observe(navInput, { attributeFilter: ["placeholder"] });
@@ -41,8 +39,10 @@ export function showScope(context: SearchContext) {
   // On home and at the top of a patch there is no folder to narrow the search to: "Current
   // folder" would search the whole patch, the same as "Global", so the scope pills are hidden.
   if (context.dir) {
-    $(".search-options__scope [data-scope=folder]").title =
-      `${context.patch}/${context.dir}/ and its subfolders (Alt L)`;
+    $(".search-options__scope [data-scope=folder]").title = t(
+      "{0} and its subfolders (Alt L)",
+      `${context.patch}/${context.dir}/`,
+    );
   } else {
     for (const group of document.querySelectorAll<HTMLElement>(".search-options__scope")) {
       group.hidden = true;
