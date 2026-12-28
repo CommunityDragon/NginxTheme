@@ -1,17 +1,16 @@
-// The room the added extensions' block took last time at the top of the details panel, for a chosen
-// file and for a folder. The details panel keeps that much free from its first paint (html
-// #dw:empty, extensions/details), so it does not move when they start.
-import { ADDED_HEIGHT_KEYS, type AddedHeightKind } from "../../../lib/added-height";
+// The room the added extensions took last time, for the next page to keep free (lib/added-room.ts).
+import { type AddedRoom, addedRoomKey } from "../../../lib/added-room";
 
-export const reservedHeight = (CD: CDGlobal, kind: AddedHeightKind) =>
-  Number(CD.getStored(ADDED_HEIGHT_KEYS[kind]) ?? 0);
+export const roomOf = (CD: CDGlobal, room: AddedRoom) =>
+  Number(CD.getStored(addedRoomKey(room)) ?? 0);
 
 /** remembers it; 0 forgets it */
-export function saveHeight(CD: CDGlobal, kind: AddedHeightKind, height: number) {
-  CD.setStored(ADDED_HEIGHT_KEYS[kind], height > 0 ? String(Math.round(height)) : null);
+export function saveRoom(CD: CDGlobal, room: AddedRoom, size: number) {
+  CD.setStored(addedRoomKey(room), size > 0 ? String(Math.ceil(size)) : null);
 }
 
-export function forgetHeights(CD: CDGlobal) {
-  saveHeight(CD, "file", 0);
-  saveHeight(CD, "folder", 0);
+export function forgetRooms(CD: CDGlobal) {
+  for (const room of ["file", "folder", "actions"] as const) {
+    saveRoom(CD, room, 0);
+  }
 }

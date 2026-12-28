@@ -24,7 +24,7 @@
 
 import type { PageExt } from "../../api";
 import { defineExtension } from "../../api";
-import { ADDED_HEIGHT_KEYS, type AddedHeightKind } from "../../lib/added-height";
+import { addedRoomKey } from "../../lib/added-room";
 import {
   ADDED_FILE_ACTIONS_EVENT,
   DETAILS_PANEL,
@@ -214,8 +214,8 @@ function renderFrame(panel: HTMLElement, render: PageExt["page"]["render"]) {
  *  free until they are there (details.css #dw:empty), so the panel does not move under the reader */
 function reservedRoom() {
   const { CD } = window;
-  const kind: AddedHeightKind = /^#f=./.test(location.hash) ? "file" : "folder";
-  const height = CD.disabledExtensions.store ? null : CD.getStored(ADDED_HEIGHT_KEYS[kind]);
+  const key = addedRoomKey(/^#f=./.test(location.hash) ? "file" : "folder");
+  const height = CD.disabledExtensions.store ? null : CD.getStored(key);
   return height ? { "--reserved": `${Number(height)}px` } : undefined;
 }
 

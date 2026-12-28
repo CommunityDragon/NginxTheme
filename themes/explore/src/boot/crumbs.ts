@@ -1,8 +1,9 @@
 // The breadcrumbs, folded to one line, and the JSON link.
+import { addedRoomKey } from "../lib/added-room";
 import { $, escapeHtml, getStored } from "./dom";
 import { base, pathname } from "./edition";
 import { watchRows } from "./listing";
-import { bin, CHANNEL_PATTERN, gameRoot, segments, versionKey } from "./route";
+import { bin, CHANNEL_PATTERN, disabledExtensions, gameRoot, segments, versionKey } from "./route";
 import { t } from "./text";
 
 const SEPARATOR = '<span class="crumbs__separator">/</span>';
@@ -26,8 +27,14 @@ export function crumbs() {
   // whole
   const bar = nav.parentElement as HTMLElement;
   bar.classList.remove("wrapped");
+
+  // the buttons of the extensions a visitor added come in between a moment later (store)
+  const added = disabledExtensions.store ? 0 : getStored(addedRoomKey("actions"));
+  nav.style.marginRight = `${added || 0}px`;
+
   if (fold(nav, hasEmptyVersionSlot)) {
     bar.classList.add("wrapped");
+    nav.style.marginRight = "";
     fold(nav, hasEmptyVersionSlot);
   }
   foldedWidth = nav.clientWidth;

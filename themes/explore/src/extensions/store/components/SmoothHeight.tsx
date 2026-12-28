@@ -46,7 +46,10 @@ export const SmoothHeight: FunctionComponent<SmoothHeightProps> = ({
 
   return (
     <div ref={box} style={{ minHeight: `${reserved}px` }}>
-      <div ref={content}>{children}</div>
+      {/* flow-root: the margin of what is in it counts as its height */}
+      <div ref={content} style={{ display: "flow-root" }}>
+        {children}
+      </div>
     </div>
   );
 };

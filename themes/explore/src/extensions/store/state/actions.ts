@@ -4,7 +4,7 @@ import { signal } from "@preact/signals";
 import type { Permission } from "../sandbox/protocol";
 import { addExtension, added, removeExtension } from "./added";
 import type { Entry } from "./entry";
-import { forgetHeights } from "./reserved";
+import { forgetRooms } from "./reserved";
 import { dropSavedData, readValues } from "./saved-data";
 import { asksForMore } from "./updates";
 
@@ -42,6 +42,6 @@ export function remove(entry: Entry, withData: boolean) {
     dropSavedData(entry.id);
   }
   if (Object.keys(added.value).length === 0) {
-    forgetHeights(window.CD);
+    forgetRooms(window.CD);
   }
 }
