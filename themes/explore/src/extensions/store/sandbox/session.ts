@@ -142,6 +142,7 @@ export function createSession(options: SessionOptions): Session {
       settings: { ...defaultsOf(entry), ...readSettings(id) },
       storage: readValues(id),
     });
+
     // subscribe() calls at once with the file that was just sent
     let known = facts.selection.peek();
     const stopFollowing = facts.selection.subscribe((file) => {

@@ -72,7 +72,7 @@ test("only our own files and pages can be named", () => {
     "https://raw.communitydragon.org.example.com/a.png",
     "https://raw.communitydragon.org@example.com/a.png",
     "https://me:pass@raw.communitydragon.org/a.png",
-    "https://auth.communitydragon.org/",
+    "https://other.communitydragon.org/",
     "blob:https://explore.communitydragon.org/1",
     "file:///etc/passwd",
   ];
