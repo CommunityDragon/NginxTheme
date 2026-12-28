@@ -564,10 +564,15 @@
       "docs": "Wie die Rohdateien des Spiels organisiert sind: Ordner, Patches, gehashte Namen und wie man sie verlinkt.",
       "inside": "Finde Text in allen JSON-, Text- und Skriptdateien eines League-of-Legends-Patches auf einmal.",
       "sounds": "Höre dir die Sprüche und Soundeffekte aller Champions aus League of Legends an und lade sie herunter.",
+      "model": "Drehe Champions aus League of Legends und ihre Skins in 3D, sieh dir ihre Animationen an und lade die Modelle herunter.",
       "champion": "Fähigkeiten, Werte und Artworks aller Champions, direkt aus den Spieldaten.",
       "runes": "Jede Rune mit Symbol und Beschreibung, direkt aus den Spieldaten.",
       "emblem": "Alle Emblem-Symbole in diesem Ordner, bereit zur Vorschau und zum Verlinken.",
       "tftplan": "Teamfight-Tactics-Champions, Attribute und Gegenstände aus den Spieldaten."
+    },
+    "s": {
+      "sounds": "{name} in {g}: alle Sprüche und Soundeffekte zum Anhören und Herunterladen.",
+      "model": "{name} in {g}: alle Skins in 3D zum Drehen, mit ihren Animationen und dem Modell zum Herunterladen."
     }
   }
 }

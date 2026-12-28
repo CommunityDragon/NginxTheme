@@ -22,6 +22,8 @@ export interface SkinOption {
 
 /** the skins, and the language of their names ("" when they have none) */
 export interface SkinList {
+  /** the champion's name, "" for any other character */
+  owner: string;
   skins: SkinOption[];
   locale: string;
 }
@@ -30,6 +32,8 @@ export interface SkinList {
 const SKINS_PER_CHAMPION = 1000;
 
 interface ChampionJson {
+  name: string;
+  title: string;
   skins: {
     id: number;
     name: string;
@@ -41,9 +45,13 @@ interface ChampionJson {
 export async function loadSkins(patch: string, character: string): Promise<SkinList> {
   return (
     (await championSkins(patch, character).catch(() => undefined)) ??
-    (await listedSkins(patch, character).catch(() => ({ skins: [], locale: "" })))
+    (await listedSkins(patch, character).catch(() => ({ owner: "", skins: [], locale: "" })))
   );
 }
+
+/** "Ahri", and in Chinese, where the game has the name everybody uses as the title, "九尾妖狐 阿狸" */
+export const fullName = (name: string, title: string) =>
+  window.CD.lang.startsWith("zh") ? `${name} ${title}` : name;
 
 /** the skin of a number, or the skin whose chroma it is */
 export const findOption = (list: SkinList | undefined, number: number) =>
@@ -67,10 +75,11 @@ async function championSkins(patch: string, character: string): Promise<SkinList
     return undefined;
   }
 
-  const [{ skins }, locale] = await getLocalized<ChampionJson>(
+  const [{ name: owner, title, skins }, locale] = await getLocalized<ChampionJson>(
     `${root}champions/${champion.id}.json`,
   );
   return {
+    owner: fullName(owner, title),
     locale,
     skins: skins.map(({ id, name, tilePath, chromas }) => ({
       number: id % SKINS_PER_CHAMPION,
@@ -92,5 +101,5 @@ async function listedSkins(patch: string, character: string): Promise<SkinList> 
     .flatMap(({ name }) => /^skin(\d+)\.bin\.json$/.exec(name)?.slice(1).map(Number) ?? [])
     .sort((a, b) => a - b)
     .map((number) => ({ number, name: "", tile: "", chromas: [] }));
-  return { skins, locale: "" };
+  return { owner: "", skins, locale: "" };
 }

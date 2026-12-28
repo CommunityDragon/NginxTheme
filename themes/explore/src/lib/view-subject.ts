@@ -1,0 +1,16 @@
+// What a view shows, for the tab's title and for search engines: the voice lines of Ahri are a page of
+// their own, with her in its title, its description and its canonical address (core/seo.ts).
+import { SUBJECT_EVENT, sendEvent } from "./events";
+
+export interface ViewSubject {
+  /** its name in the page's language: "Ahri" */
+  name: string;
+  /** what the address says it with, besides ?view=: champion=ahri */
+  params: Record<string, string>;
+}
+
+/** says what the view shows from now on */
+export function showSubject(subject: ViewSubject) {
+  window.CD.subject = subject; // seo.ts may start later than the view
+  sendEvent(SUBJECT_EVENT);
+}

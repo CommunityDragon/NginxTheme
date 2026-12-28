@@ -13,6 +13,7 @@ export const VIEW_TITLES: Record<string, [string, string]> = {
   docs: ["tools.docs", "Docs"],
   inside: ["tools.inside", "Search inside files"],
   sounds: ["tools.sounds", "Voice lines"],
+  model: ["tools.model", "3D viewer"],
   champion: ["seo.champion", "Champions"],
   runes: ["seo.runes", "Runes"],
   emblem: ["seo.emblem", "Emblems"],
@@ -29,8 +30,17 @@ export const VIEW_DESCRIPTIONS: Record<string, string> = {
     "Find text in every JSON, text and script file of a League of Legends patch at once.",
   "seo.v.sounds":
     "Listen to every League of Legends champion's voice lines and sound effects, and download them.",
+  "seo.v.model":
+    "Turn League of Legends champions and their skins around in 3D, watch their animations and download the models.",
   "seo.v.champion": "Every champion's abilities, stats and art, read straight from the game data.",
   "seo.v.runes": "Every rune with its icon and description, read straight from the game data.",
   "seo.v.emblem": "Every emblem icon in this folder, ready to preview and link.",
   "seo.v.tftplan": "Teamfight Tactics champions, traits and items from the game data.",
+};
+
+/** seo.s.<view> -> the view's English description when it shows one champion (CD.subject) */
+export const SUBJECT_DESCRIPTIONS: Record<string, string> = {
+  "seo.s.sounds": "{name} in {g}: every voice line and sound effect, to play and download.",
+  "seo.s.model":
+    "{name} in {g}: every skin in 3D to turn around, with its animations and the model to download.",
 };

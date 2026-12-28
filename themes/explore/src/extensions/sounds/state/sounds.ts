@@ -1,10 +1,11 @@
 // The page's state as signals: the picks, the champions and skins to pick from, and the sounds. What was
 // there stays up until the next is in, so the page does not jump.
-import { computed, signal } from "@preact/signals";
-import { findSkin, loadSkins, type SkinList } from "../../../lib/champion-skins";
+import { computed, effect, signal } from "@preact/signals";
+import { findSkin, fullName, loadSkins, type SkinList } from "../../../lib/champion-skins";
 import type { Translate } from "../../../lib/dict";
 import { riotLocale } from "../../../lib/localized";
 import { ServiceError } from "../../../lib/service";
+import { showSubject } from "../../../lib/view-subject";
 import { addressOf, type Picks, picksInAddress } from "./address";
 import { type ChampionList, loadChampions } from "./champions";
 import { inOrder, MOMENTS, type NamedEvent, named, namedShared, withoutTwins } from "./moments";
@@ -47,6 +48,8 @@ export type Sounds = ReturnType<typeof createSounds>;
 /** the sounds of one patch ("lol/latest"), starting with the picks in the address */
 export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
   const picks = signal<Picks>(picksInAddress());
+  /** if the address names what is listened to; without it the page is about every champion */
+  const isNamed = signal(picks.value.champion !== "" || picks.value.bank !== "");
   const patches = signal<PatchName[]>([]);
   const patchInfo = signal<PatchSounds | null>(null);
   const championList = signal<ChampionList>({ champions: [] });
@@ -151,6 +154,7 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     // a champion takes the place of a shared bank
     const others = change.champion ? { bank: "", ...(isNewChampion ? { skin: 0 } : {}) } : {};
     picks.value = { ...before, ...others, ...change };
+    isNamed.value = true;
     if (picks.value.bank !== before.bank) {
       filter.value = "";
     }
@@ -239,6 +243,17 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     }
   }
 
+  effect(() => {
+    if (!isNamed.value) {
+      return;
+    }
+    if (bank.value) {
+      showSubject({ name: bank.value.title, params: { bank: bank.value.id } });
+    } else if (champion.value && !picks.value.bank) {
+      const { key, name, title } = champion.value;
+      showSubject({ name: fullName(name, title), params: { champion: key } });
+    }
+  });
   ended.addEventListener("abort", () => running?.abort(), { once: true });
   loadPatches();
   start();

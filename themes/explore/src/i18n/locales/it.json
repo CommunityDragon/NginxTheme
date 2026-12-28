@@ -581,10 +581,15 @@
       "docs": "Come sono organizzati i file di gioco grezzi: cartelle, patch, nomi con hash e come creare link.",
       "inside": "Trova un testo in tutti i file JSON, di testo e di script di una patch di League of Legends in una volta sola.",
       "sounds": "Ascolta e scarica le battute e gli effetti sonori di ogni campione di League of Legends.",
+      "model": "Ruota in 3D i campioni di League of Legends e i loro aspetti, guarda le animazioni e scarica i modelli.",
       "champion": "Abilità, statistiche e artwork di ogni campione, direttamente dai dati di gioco.",
       "runes": "Ogni runa con icona e descrizione, direttamente dai dati di gioco.",
       "emblem": "Tutte le icone degli emblemi in questa cartella, pronte da visualizzare e linkare.",
       "tftplan": "Campioni, tratti e oggetti di Teamfight Tactics dai dati di gioco."
+    },
+    "s": {
+      "sounds": "{name} in {g}: tutte le battute e tutti gli effetti sonori, da ascoltare e scaricare.",
+      "model": "{name} in {g}: tutti gli aspetti in 3D da ruotare, con le animazioni e il modello da scaricare."
     }
   }
 }

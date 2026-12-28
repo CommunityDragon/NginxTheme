@@ -25,6 +25,8 @@ export const SORT_EVENT = "cd:sort";
 export const FILTER_EVENT = "cd:filter";
 /** the search palette is up. Sent by search; the phone menu's sheet closes behind it. */
 export const SEARCH_OPEN_EVENT = "cd:search-open";
+/** the view shows another subject, CD.subject (lib/view-subject.ts). Sent by sounds and model. */
+export const SUBJECT_EVENT = "cd:subject";
 
 /** each event and the `detail` it carries */
 interface DocumentEvents {
@@ -34,6 +36,7 @@ interface DocumentEvents {
   /** the trimmed, lowercased query */
   [FILTER_EVENT]: string;
   [SEARCH_OPEN_EVENT]: undefined;
+  [SUBJECT_EVENT]: undefined;
 }
 
 type EventName = keyof DocumentEvents;

@@ -11,10 +11,18 @@
 // other languages get their title and description from here.
 // game id -> English name, from the game extensions (tooling/extensions/games.ts)
 import GAME_NAMES from "virtual:cd-games-names";
+import { onEvent, SUBJECT_EVENT } from "../lib/events";
 import { loadLazyDictionary } from "./ext/lazy-dict";
 import type { Route } from "./route";
 import { breadcrumbs } from "./seo-breadcrumbs";
-import { ORIGIN, SITE_NAME, TOOL_VIEWS, VIEW_DESCRIPTIONS, VIEW_TITLES } from "./seo-tables";
+import {
+  ORIGIN,
+  SITE_NAME,
+  SUBJECT_DESCRIPTIONS,
+  TOOL_VIEWS,
+  VIEW_DESCRIPTIONS,
+  VIEW_TITLES,
+} from "./seo-tables";
 
 /** what a folder's title, description and canonical URL are made from */
 interface Page {
@@ -51,6 +59,10 @@ export function seo(CD: CDGlobal, route: Route) {
   const page = readPage(CD, route);
   if (VIEW_TITLES[page.view]) {
     titleView(page);
+    onEvent(SUBJECT_EVENT, () => {
+      titleView(page);
+      setCanonical(page);
+    });
   } else if (pageType === "game") {
     titleGame(page);
   } else {
@@ -119,14 +131,14 @@ function readPage(CD: CDGlobal, route: Route): Page {
 // path is in the description and the breadcrumbs. latest is the default channel, so only PBE and
 // past patches are marked: "ahri (PBE)", "ahri (14.10)".
 
-/** a view (?view=, ?bin= or a path view): the file, the view's name and the game */
+/** a view (?view=, ?bin= or a path view): the file or the champion, the view's name and the game */
 function titleView(page: Page) {
   const { CD, view, bin } = page;
   const [titleKey, englishTitle] = VIEW_TITLES[view];
   setTitle(CD, () => [
-    bin?.split("/").pop() || "",
+    bin?.split("/").pop() || CD.subject?.name || "",
     CD.t(titleKey, englishTitle),
-    TOOL_VIEWS.has(view) ? "" : translatedGame(page),
+    TOOL_VIEWS.has(view) && !CD.subject ? "" : translatedGame(page),
   ]);
   setDescription(CD, () => {
     // a file in the BIN viewer: its name and game, then seo.v.bin's sentence (one key)
@@ -137,6 +149,11 @@ function titleView(page: Page) {
         "{file} in {game}. Read League's .bin property files in the browser and jump to the assets they use.",
         { file: bin, game: gameAndChannel(page) },
       );
+    }
+    if (CD.subject) {
+      const key = `seo.s.${view}`;
+      const values = { name: CD.subject.name, g: translatedGame(page) };
+      return phrase(CD, key, SUBJECT_DESCRIPTIONS[key], values);
     }
     return CD.t(`seo.v.${view}`, VIEW_DESCRIPTIONS[`seo.v.${view}`]);
   });
@@ -253,6 +270,9 @@ function setCanonical(page: Page) {
     // a path view (champions/, cdragon/tft/...) is the folder's own page: ?view= only when it is
     // in the URL
     canonicalUrl.searchParams.set("view", CD.view);
+    for (const [name, value] of Object.entries(CD.subject?.params ?? {})) {
+      canonicalUrl.searchParams.set(name, value);
+    }
   }
   let canonical = document.head.querySelector<HTMLLinkElement>("link[rel=canonical]");
   if (!canonical) {
@@ -268,6 +288,9 @@ function setCanonical(page: Page) {
 function setAlternates(CD: CDGlobal, search: string) {
   if (CD.pageType === "nf") {
     return;
+  }
+  for (const link of document.head.querySelectorAll("link[rel=alternate][hreflang]")) {
+    link.remove();
   }
   const globalUrl = ORIGIN + CD.pathname + search;
   const alternates = {

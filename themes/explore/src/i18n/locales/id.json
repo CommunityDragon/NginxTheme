@@ -547,10 +547,15 @@
       "docs": "Cara file mentah game disusun: folder, patch, nama hash, dan cara menautkannya.",
       "inside": "Temukan teks di semua file JSON, teks, dan skrip sebuah patch League of Legends sekaligus.",
       "sounds": "Dengarkan dan unduh voice line serta efek suara setiap champion League of Legends.",
+      "model": "Putar champion League of Legends dan skin mereka dalam 3D, lihat animasinya, dan unduh modelnya.",
       "champion": "Ability, stat, dan art setiap champion, langsung dari data game.",
       "runes": "Setiap rune beserta ikon dan deskripsinya, langsung dari data game.",
       "emblem": "Semua ikon emblem di folder ini, siap dipratinjau dan ditautkan.",
       "tftplan": "Champion, trait, dan item Teamfight Tactics dari data game."
+    },
+    "s": {
+      "sounds": "{name} di {g}: semua voice line dan efek suara, untuk didengar dan diunduh.",
+      "model": "{name} di {g}: semua skin dalam 3D untuk diputar, lengkap dengan animasi dan model untuk diunduh."
     }
   }
 }

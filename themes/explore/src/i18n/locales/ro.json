@@ -581,10 +581,15 @@
       "docs": "Cum sunt organizate fișierele brute ale jocului: foldere, patch-uri, nume hash-uite și cum faci linkuri către ele.",
       "inside": "Găsește un text în toate fișierele JSON, text și script ale unui patch League of Legends deodată.",
       "sounds": "Ascultă și descarcă replicile și efectele sonore ale fiecărui campion din League of Legends.",
+      "model": "Rotește în 3D campionii din League of Legends și skinurile lor, urmărește animațiile și descarcă modelele.",
       "champion": "Abilitățile, statisticile și artwork-urile fiecărui campion, direct din datele jocului.",
       "runes": "Fiecare rună cu iconița și descrierea ei, direct din datele jocului.",
       "emblem": "Toate iconițele de embleme din acest folder, gata de previzualizat și de distribuit prin link.",
       "tftplan": "Campioni, caracteristici și obiecte din Teamfight Tactics, din datele jocului."
+    },
+    "s": {
+      "sounds": "{name} în {g}: toate replicile și efectele sonore, de ascultat și descărcat.",
+      "model": "{name} în {g}: toate skinurile în 3D, de rotit, cu animațiile lor și modelul de descărcat."
     }
   }
 }

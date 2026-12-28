@@ -581,10 +581,15 @@
       "docs": "Cómo se organizan los archivos del juego sin procesar: carpetas, parches, nombres con hash y cómo enlazarlos.",
       "inside": "Encuentra texto en todos los archivos JSON, de texto y de script de un parche de League of Legends a la vez.",
       "sounds": "Escucha y descarga las frases y los efectos de sonido de cada campeón de League of Legends.",
+      "model": "Gira en 3D a los campeones de League of Legends y sus aspectos, mira sus animaciones y descarga los modelos.",
       "champion": "Las habilidades, estadísticas y arte de cada campeón, directamente de los datos del juego.",
       "runes": "Cada runa con su icono y descripción, directamente de los datos del juego.",
       "emblem": "Todos los iconos de emblema de esta carpeta, listos para previsualizar y enlazar.",
       "tftplan": "Campeones, atributos y objetos de Teamfight Tactics a partir de los datos del juego."
+    },
+    "s": {
+      "sounds": "{name} en {g}: todas las frases y todos los efectos de sonido, para escuchar y descargar.",
+      "model": "{name} en {g}: todos los aspectos en 3D para girarlos, con sus animaciones y el modelo para descargar."
     }
   }
 }

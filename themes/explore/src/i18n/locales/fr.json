@@ -581,10 +581,15 @@
       "docs": "Comment sont organisés les fichiers bruts du jeu : dossiers, patchs, noms hachés et comment créer des liens vers eux.",
       "inside": "Trouvez un texte dans tous les fichiers JSON, texte et script d’un patch de League of Legends à la fois.",
       "sounds": "Écoutez et téléchargez les répliques et les effets sonores de chaque champion de League of Legends.",
+      "model": "Faites tourner en 3D les champions de League of Legends et leurs skins, regardez leurs animations et téléchargez les modèles.",
       "champion": "Les compétences, statistiques et illustrations de chaque champion, directement tirées des données de jeu.",
       "runes": "Chaque rune avec son icône et sa description, directement tirées des données de jeu.",
       "emblem": "Toutes les icônes d’emblème de ce dossier, prêtes à prévisualiser et à partager.",
       "tftplan": "Champions, types et objets de Teamfight Tactics issus des données de jeu."
+    },
+    "s": {
+      "sounds": "{name} dans {g} : toutes les répliques et tous les effets sonores, à écouter et à télécharger.",
+      "model": "{name} dans {g} : tous les skins en 3D à faire tourner, avec leurs animations et le modèle à télécharger."
     }
   }
 }

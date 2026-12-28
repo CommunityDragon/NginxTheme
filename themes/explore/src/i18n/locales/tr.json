@@ -564,10 +564,15 @@
       "docs": "Ham oyun dosyalarının düzeni: klasörler, yamalar, hash'li adlar ve bunlara nasıl bağlantı verileceği.",
       "inside": "Bir League of Legends yamasının bütün JSON, metin ve betik dosyalarında aynı anda metin ara.",
       "sounds": "League of Legends’taki her şampiyonun repliklerini ve ses efektlerini dinle ve indir.",
+      "model": "League of Legends şampiyonlarını ve kostümlerini 3D olarak döndür, animasyonlarını izle ve modelleri indir.",
       "champion": "Her şampiyonun yetenekleri, istatistikleri ve görselleri, doğrudan oyun verilerinden.",
       "runes": "Simgesi ve açıklamasıyla her rün, doğrudan oyun verilerinden.",
       "emblem": "Bu klasördeki tüm amblem simgeleri, önizlemeye ve bağlantı vermeye hazır.",
       "tftplan": "Oyun verilerinden Teamfight Tactics şampiyonları, özellikleri ve eşyaları."
+    },
+    "s": {
+      "sounds": "{name} ({g}): tüm replikler ve ses efektleri, dinlemek ve indirmek için.",
+      "model": "{name} ({g}): tüm kostümler 3D olarak, animasyonları ve indirilebilir modeliyle."
     }
   }
 }

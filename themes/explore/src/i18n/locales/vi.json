@@ -547,10 +547,15 @@
       "docs": "Cách tổ chức tệp gốc của trò chơi: thư mục, phiên bản, tên đã băm và cách liên kết đến chúng.",
       "inside": "Tìm nội dung trong mọi tệp JSON, văn bản và tập lệnh của một phiên bản League of Legends cùng lúc.",
       "sounds": "Nghe và tải lời thoại cùng hiệu ứng âm thanh của mọi vị tướng Liên Minh Huyền Thoại.",
+      "model": "Xoay các tướng Liên Minh Huyền Thoại cùng trang phục của họ ở dạng 3D, xem hoạt ảnh và tải mô hình.",
       "champion": "Kỹ năng, chỉ số và hình ảnh của mọi tướng, lấy trực tiếp từ dữ liệu trò chơi.",
       "runes": "Mọi Ngọc Bổ Trợ cùng biểu tượng và mô tả, lấy trực tiếp từ dữ liệu trò chơi.",
       "emblem": "Mọi biểu tượng huy hiệu trong thư mục này, sẵn sàng xem trước và liên kết.",
       "tftplan": "Tướng, Tộc/Hệ và trang bị Đấu Trường Chân Lý từ dữ liệu trò chơi."
+    },
+    "s": {
+      "sounds": "{name} trong {g}: mọi lời thoại và hiệu ứng âm thanh, để nghe và tải về.",
+      "model": "{name} trong {g}: mọi trang phục ở dạng 3D để xoay, kèm hoạt ảnh và mô hình để tải về."
     }
   }
 }

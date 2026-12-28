@@ -27,6 +27,8 @@ interface CDGlobal {
   /** special view requested by the URL (?view=<name>, ?bin=<file> gives "bin"); "" for a plain
    *  listing */
   view: string;
+  /** what the view shows, once it knows (lib/view-subject.ts) */
+  subject?: import("./lib/view-subject").ViewSubject;
   /** extensions off for this page (the user's switches over the defaults, core/ext/) */
   disabledExtensions: Record<string, 1>;
   lang: string;

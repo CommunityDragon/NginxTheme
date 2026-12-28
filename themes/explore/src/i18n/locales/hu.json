@@ -564,10 +564,15 @@
       "docs": "Hogyan épülnek fel a nyers játékfájlok: mappák, frissítések, hash-elt nevek, és hogyan linkelhetsz rájuk.",
       "inside": "Keress szöveget egy League of Legends-patch összes JSON-, szöveg- és szkriptfájljában egyszerre.",
       "sounds": "Hallgasd meg és töltsd le a League of Legends összes hősének szövegeit és hangeffektjeit.",
+      "model": "Forgasd körbe 3D-ben a League of Legends hőseit és kinézeteiket, nézd meg az animációikat, és töltsd le a modelleket.",
       "champion": "Minden hős képességei, statisztikái és képei, egyenesen a játékadatokból.",
       "runes": "Minden rúna ikonnal és leírással, egyenesen a játékadatokból.",
       "emblem": "A mappa összes emblémaikonja, előnézetre és linkelésre készen.",
       "tftplan": "Teamfight Tactics-hősök, -adottságok és -tárgyak a játékadatokból."
+    },
+    "s": {
+      "sounds": "{name} ({g}): minden szöveg és hangeffekt, meghallgatható és letölthető.",
+      "model": "{name} ({g}): minden kinézet 3D-ben, körbeforgatható, animációkkal és letölthető modellel."
     }
   }
 }

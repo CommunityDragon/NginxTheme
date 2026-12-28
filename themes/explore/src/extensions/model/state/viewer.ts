@@ -6,6 +6,7 @@ import type { PageExt } from "../../../api";
 import { patchRoot } from "../../../api";
 import { loadSkins, type SkinList } from "../../../lib/champion-skins";
 import { HttpError } from "../../../lib/localized";
+import { showSubject } from "../../../lib/view-subject";
 import { type Picks, picksHash, readPicks, subjectOf } from "./address.ts";
 import { boundsOf } from "./bounds.ts";
 import { type Camera, createCamera } from "./camera.ts";
@@ -346,6 +347,9 @@ export function createViewer(ext: PageExt) {
 
   loadSkins(patch, subject.character).then((list) => {
     skins.value = list;
+    if (list.owner) {
+      showSubject({ name: list.owner, params: {} });
+    }
   });
   // ?file= is the mesh until the visitor picks a skin
   open({ ...first, file: first.skin === undefined ? subject.file : "" });

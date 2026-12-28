@@ -564,10 +564,15 @@
       "docs": "Hoe de ruwe gamebestanden zijn ingedeeld: mappen, patches, gehashte namen en hoe je ernaar linkt.",
       "inside": "Vind tekst in alle JSON-, tekst- en scriptbestanden van een League of Legends-patch tegelijk.",
       "sounds": "Luister naar de voicelines en geluidseffecten van elke champion uit League of Legends, en download ze.",
+      "model": "Draai champions uit League of Legends en hun skins rond in 3D, bekijk hun animaties en download de modellen.",
       "champion": "De vaardigheden, stats en art van elke champion, rechtstreeks uit de gamedata.",
       "runes": "Elke rune met icoon en beschrijving, rechtstreeks uit de gamedata.",
       "emblem": "Elk embleemicoon in deze map, klaar om te bekijken en te linken.",
       "tftplan": "Teamfight Tactics-champions, traits en items uit de gamedata."
+    },
+    "s": {
+      "sounds": "{name} in {g}: alle voicelines en geluidseffecten, om af te spelen en te downloaden.",
+      "model": "{name} in {g}: alle skins in 3D om rond te draaien, met hun animaties en het model om te downloaden."
     }
   }
 }

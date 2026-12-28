@@ -598,10 +598,15 @@
       "docs": "Jak jsou uspořádané surové herní soubory: složky, patche, hashované názvy a jak na ně odkazovat.",
       "inside": "Najdi text ve všech souborech JSON, textech a skriptech jednoho patche League of Legends najednou.",
       "sounds": "Poslechněte si a stáhněte hlášky a zvukové efekty každého šampiona z League of Legends.",
+      "model": "Otáčejte ve 3D šampiony z League of Legends a jejich skiny, sledujte jejich animace a stahujte modely.",
       "champion": "Schopnosti, statistiky a arty všech šampionů, přímo z herních dat.",
       "runes": "Všechny runy s ikonou a popisem, přímo z herních dat.",
       "emblem": "Všechny ikony emblémů v této složce, připravené k náhledu a odkazování.",
       "tftplan": "Šampioni, vlastnosti a předměty Teamfight Tactics z herních dat."
+    },
+    "s": {
+      "sounds": "{name} v {g}: všechny hlášky a zvukové efekty k poslechu a ke stažení.",
+      "model": "{name} v {g}: všechny skiny ve 3D k otáčení, s animacemi a modelem ke stažení."
     }
   }
 }
