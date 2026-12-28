@@ -83,7 +83,7 @@ export interface Renderer {
 
 /** draws on the canvas; undefined when the browser has no WebGL 2 */
 export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined {
-  const gl = canvas.getContext("webgl2", { antialias: true, alpha: true });
+  const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, stencil: true });
   if (!gl) {
     return undefined;
   }

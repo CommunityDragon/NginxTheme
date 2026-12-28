@@ -1,5 +1,5 @@
 // The names of effects, joints and parts, for people and for telling them apart.
-import { nameHash } from "../../../../lib/scene/name-hash.ts";
+import { nameHash } from "../scene/name-hash.ts";
 
 /** whether a part of a mesh is one of the names, given as their numbers */
 export const isNamed = ({ name }: { name: string }, wanted: Set<number>) =>

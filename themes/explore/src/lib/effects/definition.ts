@@ -5,8 +5,9 @@
 // Everything in this folder keeps the game's own left-handed space, as these definitions are full of
 // turns and directions; only the drawing mirrors it (painter.ts).
 
-import { filePath } from "../../../../lib/character/material.ts";
-import type { Matrix } from "../../../../lib/scene/matrix.ts";
+import { filePath } from "../character/material.ts";
+import type { Matrix } from "../scene/matrix.ts";
+import { nameHash } from "../scene/name-hash.ts";
 import { type Curve, constant, readCurve, sumUp } from "./values.ts";
 
 type Fields = Record<string, unknown>;
@@ -81,6 +82,20 @@ export interface MeshFiles {
   /** the parts to draw, by name, none for all; and the ones drawn even where the model hides them */
   parts: string[];
   partsAlways: string[];
+}
+
+/** what an emitter does with the numbers on the picture that others wrote there: some write their own,
+ *  some are only drawn where one is or is not */
+export const StencilMode = { write: 1, inside: 2, outside: 3, writeOutside: 4 };
+
+/** the numbers there are; the rest of them is for names */
+export const STENCIL_NUMBERS = 64;
+
+export interface Stencil {
+  /** one of StencilMode, 0 for none */
+  mode: number;
+  /** below STENCIL_NUMBERS, or the hash of a name */
+  number: number;
 }
 
 export interface Emitter {
@@ -191,6 +206,9 @@ export interface Emitter {
   bias: number[];
   /** the bits that decide which of two equal emitters is drawn first */
   renderFlags: number;
+  stencil: Stencil;
+  /** it hides what is behind it and has no colour itself */
+  isBlank: boolean;
 
   /** effects every particle carries along: one of them, picked by `index`, or all, each on a joint of
    *  the particle's mesh */
@@ -347,7 +365,17 @@ function readEmitter(fields: Fields): Emitter {
     isTwoSided: flagOf(fields.disablebackfacecull),
     bias: rowOf(fields.depthbiasfactors, [0, 0]),
     renderFlags: flags,
+    stencil: readStencil(fields),
+    isBlank: flagOf(fields.writealphaonly),
     children: readChildren(fields.childparticlesetdefinition),
+  };
+}
+
+export function readStencil(emitter: unknown): Stencil {
+  const { stencilmode, stencilreferenceid: id, stencilref } = fieldsOf(emitter);
+  return {
+    mode: numberOf(stencilmode),
+    number: id ? nameHash(String(id)) : numberOf(stencilref) % STENCIL_NUMBERS,
   };
 }
 

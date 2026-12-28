@@ -2,11 +2,11 @@
 // character's effects, plays them on a model and draws them.
 
 import { loadDefinitions } from "../../../../lib/character/definitions.ts";
+import { type EffectEntry, openLibrary } from "../../../../lib/effects/library.ts";
+import { createPainter, type Painter } from "../../../../lib/effects/painter.ts";
 import { type Downloads, startDownloads } from "../../../../lib/scene/downloads.ts";
 import type { Model } from "../model.ts";
 import type { EffectLayers } from "../renderer.ts";
-import { type EffectEntry, openLibrary } from "./library.ts";
-import { createPainter, type Painter } from "./painter.ts";
 import { createPlayer, type Moment, type Player } from "./player.ts";
 
 /** where the character's files are */

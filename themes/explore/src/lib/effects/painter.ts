@@ -2,9 +2,9 @@
 // one by one. Everything about an effect is in the game's left-handed space; the picture is mirrored
 // on its way to the screen, as the model's files are when they are read (bytes.ts).
 
-import { createPose, SKINNING, setPose, uploadMesh } from "../../../../lib/character/rig.ts";
-import type { Skeleton } from "../../../../lib/character/skl.ts";
-import type { Mesh, MeshPart } from "../../../../lib/character/skn.ts";
+import { createPose, SKINNING, setPose, uploadMesh } from "../character/rig.ts";
+import type { Skeleton } from "../character/skl.ts";
+import type { Mesh, MeshPart } from "../character/skn.ts";
 import {
   colorTexture,
   createShader,
@@ -13,11 +13,17 @@ import {
   imageTexture,
   type MeshBuffers,
   type Shader,
-} from "../../../../lib/scene/graphics.ts";
-import { type Matrix, MIRROR, multiply } from "../../../../lib/scene/matrix.ts";
-import type { View } from "../../../../lib/scene/view.ts";
-import { FLOOR_HEIGHT } from "../bounds.ts";
-import { type Emitter, isSeen, type Layer } from "./definition.ts";
+} from "../scene/graphics.ts";
+import { type Matrix, MIRROR, multiply } from "../scene/matrix.ts";
+import type { View } from "../scene/view.ts";
+import {
+  type Emitter,
+  isSeen,
+  type Layer,
+  STENCIL_NUMBERS,
+  type Stencil,
+  StencilMode,
+} from "./definition.ts";
 import {
   addParticles,
   beamEnds,
@@ -64,10 +70,15 @@ export interface Scene {
   assets: Assets;
   view: View;
   wearer: Wearer | undefined;
+  /** the height of the floor what is about to touch it fades into. None where the ground is not flat */
+  floor?: number;
+  /** the number that is written all over the picture before the effects write theirs (Stencil), 0 unless
+   *  it is given */
+  written?: number;
 }
 
 export interface Painter {
-  /** the effects that lie on the ground, which the model stands on */
+  /** the effects that lie on the ground, which the model stands on. The first of the two */
   drawGround(scene: Scene): void;
   /** all others, over the model */
   drawAir(scene: Scene): void;
@@ -235,6 +246,33 @@ function setBlend(gl: WebGL2RenderingContext, blend: number) {
   }
 }
 
+function setStencil(gl: WebGL2RenderingContext, { mode }: Stencil, number: number) {
+  if (mode === 0) {
+    gl.disable(gl.STENCIL_TEST);
+    return;
+  }
+  const isWriting = mode === StencilMode.write || mode === StencilMode.writeOutside;
+  const test = { [StencilMode.write]: gl.ALWAYS, [StencilMode.inside]: gl.EQUAL }[mode];
+  gl.enable(gl.STENCIL_TEST);
+  gl.stencilFunc(test ?? gl.NOTEQUAL, number, STENCIL_NUMBERS - 1);
+  gl.stencilOp(gl.KEEP, gl.KEEP, isWriting ? gl.REPLACE : gl.KEEP);
+}
+
+/** gives every name a number of its own, from the highest down, as the game does */
+function createNumbers() {
+  const known = new Map<number, number>();
+  return {
+    of(number: number) {
+      if (number < STENCIL_NUMBERS) {
+        return number;
+      }
+      const own = known.get(number) ?? (STENCIL_NUMBERS - 1 - known.size) % STENCIL_NUMBERS;
+      known.set(number, own);
+      return own;
+    },
+  };
+}
+
 /** an emitter and everywhere it runs now */
 interface Group {
   emitter: Emitter;
@@ -269,6 +307,7 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
   const card = createCard(gl);
   const { vertices, buffer } = createFlatVertices(gl);
   const list = createVertexList();
+  const numbers = createNumbers();
   // meshes without colours of their own
   gl.vertexAttrib4f(INPUTS.shade, 1, 1, 1, 1);
 
@@ -292,7 +331,7 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
   }
 
   /** gives a shader the emitter's look; false while its textures are not here */
-  function setLook({ uniform }: Shader, emitter: Emitter, { assets, view }: Scene) {
+  function setLook({ uniform }: Shader, emitter: Emitter, { assets, view, floor }: Scene) {
     const textures = texturesOf(emitter, assets);
     if (!textures) {
       return false;
@@ -324,7 +363,8 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
     gl.uniform1f(uniform("cutoff"), emitter.cutoff);
     gl.uniform1i(uniform("isSolid"), Number(blend === Blend.solid));
     gl.uniform3fv(uniform("eye"), view.eye);
-    gl.uniform3f(uniform("floorFade"), FLOOR_HEIGHT, floorFade.begin, floorFade.length);
+    const fading = floor === undefined ? 0 : floorFade.length;
+    gl.uniform3f(uniform("floorFade"), floor ?? 0, floorFade.begin, fading);
     gl.uniform1i(uniform("isMixed"), Number(MIXED.has(blend)));
     return true;
   }
@@ -332,6 +372,8 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
   function setState(emitter: Emitter) {
     const [slope, units] = emitter.bias;
     setBlend(gl, emitter.blend);
+    setStencil(gl, emitter.stencil, numbers.of(emitter.stencil.number));
+    gl.colorMask(!emitter.isBlank, !emitter.isBlank, !emitter.isBlank, !emitter.isBlank);
     gl.depthMask(emitter.blend === Blend.solid);
     gl.depthFunc(emitter.isSeenThrough ? gl.ALWAYS : gl.LEQUAL);
     gl.polygonOffset(slope, units);
@@ -504,6 +546,8 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
     gl.disable(gl.BLEND);
     gl.disable(gl.CULL_FACE);
     gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.disable(gl.STENCIL_TEST);
+    gl.colorMask(true, true, true, true);
     gl.blendEquation(gl.FUNC_ADD);
     gl.frontFace(gl.CCW);
     gl.depthFunc(gl.LESS);
@@ -515,7 +559,11 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
   }
 
   return {
-    drawGround: (scene) => drawLayer(scene, true),
+    drawGround(scene) {
+      gl.clearStencil(numbers.of(scene.written ?? 0));
+      gl.clear(gl.STENCIL_BUFFER_BIT);
+      drawLayer(scene, true);
+    },
     drawAir: (scene) => drawLayer(scene, false),
   };
 }

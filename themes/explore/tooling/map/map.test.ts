@@ -398,7 +398,10 @@ test("what a visitor picked survives in the address", () => {
     layers: { layer: undefined, pit: undefined },
     stand: undefined,
     isBare: false,
+    isPlain: false,
   });
   assert.equal(picksHash({ layers: {}, isBare: false }), "");
   assert.equal(readPicks(picksHash({ layers: {}, isBare: true })).isBare, true);
+  assert.equal(picksHash({ layers: {}, isBare: false, isPlain: true }), "#effects=0");
+  assert.equal(readPicks("#effects=0").isPlain, true);
 });

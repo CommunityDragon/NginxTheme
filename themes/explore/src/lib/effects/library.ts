@@ -2,14 +2,14 @@
 // are one large file (14 MB of JSON for Ahri), so it stays text: each effect is looked up in it and read
 // when something wants to play it.
 
-import { type Animation, parseAnm } from "../../../../lib/character/anm.ts";
-import { durationOf, fitMotion, skinMatrices, worldsAt } from "../../../../lib/character/motion.ts";
-import { objectNamed } from "../../../../lib/character/objects.ts";
-import type { BinJson } from "../../../../lib/character/skin.ts";
-import { parseSkl } from "../../../../lib/character/skl.ts";
-import { parseSkn } from "../../../../lib/character/skn.ts";
-import type { Downloads } from "../../../../lib/scene/downloads.ts";
-import { nameHash } from "../../../../lib/scene/name-hash.ts";
+import { type Animation, parseAnm } from "../character/anm.ts";
+import { durationOf, fitMotion, skinMatrices, worldsAt } from "../character/motion.ts";
+import { objectNamed } from "../character/objects.ts";
+import type { BinJson } from "../character/skin.ts";
+import { parseSkl } from "../character/skl.ts";
+import { parseSkn } from "../character/skn.ts";
+import type { Downloads } from "../scene/downloads.ts";
+import { nameHash } from "../scene/name-hash.ts";
 import { type Effect, type Emitter, readEffect } from "./definition.ts";
 import { isNamed } from "./names.ts";
 import type { Assets, SkinnedMesh } from "./painter.ts";

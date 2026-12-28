@@ -6,11 +6,12 @@ import { type Downloads, isMissing, startDownloads } from "../../../lib/scene/do
 import { offerGlb } from "../../../lib/scene/glb-file.ts";
 import { mapOf, type Picks, picksHash, readPicks } from "./address.ts";
 import { createClock } from "./clock.ts";
+import type { EffectStage } from "./effects.ts";
 import { loadFigures } from "./figures.ts";
 import { grassIn, type LoadedMap, loadMap } from "./files.ts";
 import { createFlight, type Flight } from "./flight.ts";
 import type { Group } from "./group.ts";
-import { type Layers, whatShows, whoStands } from "./layers.ts";
+import { type Layers, whatShows, whoStands, writtenIn } from "./layers.ts";
 import { loadMaps, type MapList, wordsOf } from "./names.ts";
 import { loadPictures } from "./pictures.ts";
 import type { Placement } from "./placements.ts";
@@ -43,6 +44,8 @@ export function createMapViewer(ext: PageExt) {
   const list = signal<MapList | undefined>(undefined);
   /** whether what stands on the map shows: turrets, monsters, animals */
   const hasFigures = signal(!first.isBare);
+  /** whether its effects play: fires, waterfalls, glows */
+  const hasEffects = signal(!first.isPlain);
   /** says which of them stand there */
   const stands = computed(() =>
     map.value ? whoStands(map.value.rules, layers.value) : () => false,
@@ -92,6 +95,7 @@ export function createMapViewer(ext: PageExt) {
       show(loaded, picks);
       const isShown = (piece: Piece) => shows.value(piece);
       fetchFigures(downloads);
+      fetchEffects(stopped);
       pictured = loadPictures(root, loaded, isShown, downloads, (path, image) => {
         if (image) {
           images.set(path, image);
@@ -127,6 +131,27 @@ export function createMapViewer(ext: PageExt) {
     });
   }
 
+  /** makes the map's effects ready, once: they fetch what they are made of when they come into view */
+  function fetchEffects(stopped: AbortSignal) {
+    const { value: shown } = map;
+    const isNew = shown !== undefined && shown !== lit;
+    if (!isNew || !hasEffects.value || shown.effects.placed.length === 0) {
+      return;
+    }
+    lit = shown;
+    import("./effects.ts").then(({ createEffectStage }) => {
+      if (stopped.aborted) {
+        return;
+      }
+      const downloads = startDownloads(stopped, () => {});
+      stage = createEffectStage(`${root}game/`, shown.effects, downloads, redrawSoon);
+      if (renderer) {
+        stage.attach(renderer.context);
+      }
+      redraw();
+    }, console.error);
+  }
+
   function show(loaded: LoadedMap, { layers: picked, stand }: Picks) {
     const { layers: versions, pits, start } = loaded.choices;
     batch(() => {
@@ -139,6 +164,7 @@ export function createMapViewer(ext: PageExt) {
     });
     images.clear();
     groups = [];
+    stage = undefined;
     upload();
     flight?.land(loaded.ground, stand);
     isMoved.value = flight?.stand() !== undefined;
@@ -159,6 +185,7 @@ export function createMapViewer(ext: PageExt) {
       },
       stand: flight?.stand(),
       isBare: !hasFigures.value,
+      isPlain: !hasEffects.value,
     });
     history.replaceState(history.state, "", hash || location.pathname + location.search);
   }
@@ -228,13 +255,20 @@ export function createMapViewer(ext: PageExt) {
   let groups: Group[] = [];
   /** the map whose figures are here or on their way */
   let peopled: LoadedMap | undefined;
+  /** its effects, and the map whose they are or will be */
+  let stage: EffectStage | undefined;
+  let lit: LoadedMap | undefined;
   /** a small screen gets tired of it, and some visitors do too */
   const isStill =
     matchMedia("(prefers-reduced-motion: reduce)").matches ||
     matchMedia("(pointer: coarse)").matches;
   const clock = createClock({
     draw,
-    isLively: () => !isStill && hasFigures.value && renderer?.isLively() === true,
+    isLively: () =>
+      !isStill &&
+      ((hasFigures.value && renderer?.isLively() === true) ||
+        (hasEffects.value && stage?.isLively() === true)),
+    ease: () => hasEffects.value && stage?.ease() === true,
   });
   const { redraw } = clock;
 
@@ -276,6 +310,7 @@ export function createMapViewer(ext: PageExt) {
       for (const group of groups) {
         renderer.addFigures(group);
       }
+      stage?.attach(renderer.context);
     }
   }
 
@@ -292,17 +327,24 @@ export function createMapViewer(ext: PageExt) {
 
   function draw(passed: number) {
     const isFlying = flight?.move(passed) === true;
+    const played = hasEffects.value ? stage : undefined;
     if (renderer && flight && map.value) {
+      const view = flight.look(renderer.resize());
+      const seconds = clock.seconds();
+      const written = writtenIn(map.value.choices, layers.value);
       renderer.draw({
-        view: flight.look(renderer.resize()),
+        view,
         isShown: shows.value,
         light: map.value.light,
         bounds: map.value.bounds,
         grass: grassIn(map.value, layers.value.layer),
-        figures: hasFigures.value ? { stands: stands.value, seconds: clock.seconds() } : undefined,
+        figures: hasFigures.value ? { stands: stands.value, seconds } : undefined,
+        effects:
+          played &&
+          ((isSeen) => played.draw({ view, isSeen, stands: stands.value, seconds, written })),
       });
     }
-    return isFlying;
+    return isFlying || played?.isWaiting() === true;
   }
 
   open(first);
@@ -317,6 +359,7 @@ export function createMapViewer(ext: PageExt) {
     list,
     canDraw,
     hasFigures,
+    hasEffects,
     isMoved,
     saving,
     save,
@@ -333,6 +376,12 @@ export function createMapViewer(ext: PageExt) {
     toggleFigures() {
       hasFigures.value = !hasFigures.value;
       fetchFigures(current);
+      writeAddress();
+      redraw();
+    },
+    toggleEffects() {
+      hasEffects.value = !hasEffects.value;
+      fetchEffects(current.signal);
       writeAddress();
       redraw();
     },

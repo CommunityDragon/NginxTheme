@@ -1,8 +1,8 @@
 // Builds the flat particles of one emitter, as triangles in the world: quads turned to the camera or
 // not, rays, trails and beams. Meshes are drawn one by one instead (painter.ts).
 
-import type { Matrix } from "../../../../lib/scene/matrix.ts";
-import type { View } from "../../../../lib/scene/view.ts";
+import type { Matrix } from "../scene/matrix.ts";
+import type { View } from "../scene/view.ts";
 import type { Emitter } from "./definition.ts";
 import {
   type EffectRun,
@@ -45,9 +45,11 @@ export interface Look {
 
 export function lookOf(run: EffectRun, emitter: Emitter, particle: Particle): Look {
   const fraction = fractionOf(particle);
-  const { ramp, erosion, tint, blend } = emitter;
-  const life = sampleRandom(emitter.color, fraction, () => particle.random);
-  const color = life.map((value, k) => value * particle.color[k] * tint[k]);
+  const { tint, blend } = emitter;
+  const color = sampleRandom(emitter.color, fraction, () => particle.random);
+  for (let k = 0; k < 4; k += 1) {
+    color[k] *= particle.color[k] * tint[k] * run.tint[k];
+  }
   if (emitter.shape === "decal") {
     const seen = sampleRandom(emitter.decal.color, fraction, () => particle.random);
     seen[3] *= nearFloor(emitter, particle);
@@ -63,18 +65,28 @@ export function lookOf(run: EffectRun, emitter: Emitter, particle: Particle): Lo
     color[3] = 1;
   }
 
-  const drives = [1, fraction, particle.speed, particle.random];
-  const spot = erosion
-    ? [sampleRandom(erosion.drive, fraction, () => particle.random)[0], 0]
-    : ramp.types.map((type, k) =>
-        type >= 1 && type <= 3 ? ramp.scales[k] * drives[type] + ramp.offsets[k] : ramp.scales[k],
-      );
   return {
     uvs: uvLayers(emitter, particle, run.time),
     color,
-    spot,
+    spot: spotOf(emitter, particle, fraction),
     swatch: swatchOf(emitter, particle, fraction),
   };
+}
+
+const NOWHERE = [0, 0];
+
+/** where in its ramp a particle is, or how far it has dissolved */
+function spotOf({ erosion, ramp }: Emitter, { speed, random }: Particle, fraction: number) {
+  if (erosion) {
+    return [sampleRandom(erosion.drive, fraction, () => random)[0], 0];
+  }
+  if (!ramp.file) {
+    return NOWHERE;
+  }
+  const drives = [1, fraction, speed, random];
+  return ramp.types.map((type, k) =>
+    type >= 1 && type <= 3 ? ramp.scales[k] * drives[type] + ramp.offsets[k] : ramp.scales[k],
+  );
 }
 
 /** adds the emitter's particles to the list */
@@ -123,62 +135,52 @@ export const placeOf = (matrix: Matrix) => [matrix[12], matrix[13], matrix[14]];
 const add = (place: number[], along: number[], amount: number) =>
   place.map((value, k) => value + along[k] * amount);
 
+/** a flat particle from its middle: `across` goes to the right edge of its picture, `over` to the top */
+function quadAt({ world }: Particle, across: number[], over: number[]): Corner[] {
+  const corner = (x: number, y: number, left: number, top: number) => [
+    world[12] + across[0] * x + over[0] * y,
+    world[13] + across[1] * x + over[1] * y,
+    world[14] + across[2] * x + over[2] * y,
+    left,
+    top,
+  ];
+  return [corner(-1, 1, 0, 0), corner(1, 1, 1, 0), corner(-1, -1, 0, 1), corner(1, -1, 1, 1)];
+}
+
 function cameraQuad(
   emitter: Emitter,
   particle: Particle,
   [wide, high]: number[],
   { right, up }: View,
 ): Corner[] {
-  let [across, over] = [right, up];
-  const ahead = [dot(particle.heading, right), dot(particle.heading, up)];
-  const size = Math.hypot(ahead[0], ahead[1]);
-  if (emitter.isAlongMotion) {
-    if (size > 0.0001) {
-      const [x, y] = [ahead[0] / size, ahead[1] / size];
-      over = add(
-        right.map((value) => value * x),
-        up,
-        y,
-      );
-      across = add(
-        right.map((value) => value * y),
-        up,
-        -x,
-      );
-    }
-  } else {
-    const angle = (Math.trunc(particle.angles[0]) * Math.PI) / 180;
-    const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
-    across = add(
-      right.map((value) => value * cos),
-      up,
-      sin,
-    );
-    over = add(
-      up.map((value) => value * cos),
-      right,
-      -sin,
-    );
-  }
+  const [sin, cos] = leanOf(emitter, particle, right, up);
+  return quadAt(
+    particle,
+    right.map((value, k) => (value * cos + up[k] * sin) * wide),
+    up.map((value, k) => (value * cos - right[k] * sin) * high),
+  );
+}
 
-  const middle = placeOf(particle.world);
-  const corner = (x: number, y: number, ...spot: number[]) => [
-    ...add(add(middle, across, x * wide), over, y * high),
-    ...spot,
-  ];
-  return [corner(-1, 1, 0, 0), corner(1, 1, 1, 0), corner(-1, -1, 0, 1), corner(1, -1, 1, 1)];
+/** how far a quad that faces the camera leans over, as a sine and a cosine: as far as it is turned, or
+ *  with its top the way it goes */
+function leanOf({ isAlongMotion }: Emitter, particle: Particle, right: number[], up: number[]) {
+  if (!isAlongMotion) {
+    const angle = (Math.trunc(particle.angles[0]) * Math.PI) / 180;
+    return [Math.sin(angle), Math.cos(angle)];
+  }
+  const [x, y] = [dot(particle.heading, right), dot(particle.heading, up)];
+  const size = Math.hypot(x, y);
+  return size > 0.0001 ? [-x / size, y / size] : [0, 1];
 }
 
 /** on the particle's own x and y. The top of its picture is along x */
-function standingQuad({ world }: Particle, wide: number, high: number): Corner[] {
-  const middle = placeOf(world);
-  const across = Array.from(world.subarray(0, 3));
-  const over = Array.from(world.subarray(4, 7));
-  const corner = (x: number, y: number, ...spot: number[]) => [
-    ...add(add(middle, across, x * wide), over, y * high),
-    ...spot,
-  ];
-  return [corner(1, -1, 0, 0), corner(1, 1, 1, 0), corner(-1, -1, 0, 1), corner(-1, 1, 1, 1)];
+function standingQuad(particle: Particle, wide: number, high: number): Corner[] {
+  const { world } = particle;
+  return quadAt(
+    particle,
+    [world[4] * high, world[5] * high, world[6] * high],
+    [world[0] * wide, world[1] * wide, world[2] * wide],
+  );
 }
 
 /** how strong a decal is, from how high above the floor its particle is */
@@ -393,7 +395,7 @@ function setUv(values: Float32Array, at: number, matrix: UvMatrix, corner: Corne
 /** how far along its palette a particle has moved, and which row it uses */
 function swatchOf({ palette }: Emitter, { random }: Particle, fraction: number): number[] {
   if (!palette) {
-    return [0, 0];
+    return NOWHERE;
   }
   const [row] = sampleRandom(palette.row, fraction, () => random);
   return [sample(palette.across, fraction, [])[0], (Math.trunc(row) + 0.5) / palette.count];

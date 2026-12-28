@@ -132,6 +132,11 @@ const ZOOM_STEP = 0.6;
 function StageBar({ t, viewer, onFull }: MapStageProps & { onFull(): void }) {
   const isTouched = matchMedia("(pointer: coarse)").matches;
   const isIdle = viewer.status.value !== "ready";
+  const switches = [
+    { text: "figures", isOn: viewer.hasFigures, onToggle: viewer.toggleFigures },
+    { text: "effects", isOn: viewer.hasEffects, onToggle: viewer.toggleEffects },
+  ];
+
   const buttons = [
     { text: "zoomIn", path: "M12 5v14M5 12h14", run: () => viewer.zoomBy(ZOOM_STEP) },
     { text: "zoomOut", path: "M5 12h14", run: () => viewer.zoomBy(1 / ZOOM_STEP) },
@@ -141,17 +146,16 @@ function StageBar({ t, viewer, onFull }: MapStageProps & { onFull(): void }) {
       run: onFull,
     },
   ];
+
   return (
     <div class="map-bar">
       <p class="map-bar__hint">{t(isTouched ? "hintTouch" : "hint")}</p>
-      <label class="map-bar__switch">
-        {t("figures")}
-        <ToggleSwitch
-          checked={viewer.hasFigures.value}
-          label={t("figures")}
-          onToggle={viewer.toggleFigures}
-        />
-      </label>
+      {switches.map(({ text, isOn, onToggle }) => (
+        <label key={text} class="map-bar__switch">
+          {t(text)}
+          <ToggleSwitch checked={isOn.value} label={t(text)} onToggle={onToggle} />
+        </label>
+      ))}
       <button
         type="button"
         class="chip"

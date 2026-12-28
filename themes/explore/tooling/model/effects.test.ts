@@ -1,37 +1,23 @@
-// The effects of the model viewer (src/extensions/model/state/effects): how their definitions are
+// The effects of the 3D viewers (src/lib/effects): how their definitions are
 // read, what their particles do, and how what they are made of is found. The numbers of the
 // definitions here are made up.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isSeen, readEffect } from "../../src/extensions/model/state/effects/definition.ts";
+import { readClips } from "../../src/lib/character/clips.ts";
+import { objectNamed } from "../../src/lib/character/objects.ts";
+import { isSeen, readEffect } from "../../src/lib/effects/definition.ts";
 import {
   addParticles,
   beamEnds,
   createVertexList,
   lookOf,
   VERTEX_SIZE,
-} from "../../src/extensions/model/state/effects/geometry.ts";
-import { byLabel, effectLabel } from "../../src/extensions/model/state/effects/names.ts";
-import { parseScb } from "../../src/extensions/model/state/effects/scb.ts";
-import {
-  advance,
-  isOver,
-  startEffect,
-} from "../../src/extensions/model/state/effects/simulation.ts";
-import {
-  identity,
-  type Place,
-  placeAt,
-  setMove,
-} from "../../src/extensions/model/state/effects/space.ts";
-import {
-  readCurve,
-  sample,
-  sampleRandom,
-  sumUp,
-} from "../../src/extensions/model/state/effects/values.ts";
-import { readClips } from "../../src/lib/character/clips.ts";
-import { objectNamed } from "../../src/lib/character/objects.ts";
+} from "../../src/lib/effects/geometry.ts";
+import { byLabel, effectLabel } from "../../src/lib/effects/names.ts";
+import { parseScb } from "../../src/lib/effects/scb.ts";
+import { advance, isOver, startEffect } from "../../src/lib/effects/simulation.ts";
+import { identity, type Place, placeAt, setMove } from "../../src/lib/effects/space.ts";
+import { readCurve, sample, sampleRandom, sumUp } from "../../src/lib/effects/values.ts";
 import { nameHash } from "../../src/lib/scene/name-hash.ts";
 import { squareScb } from "./game-files.ts";
 

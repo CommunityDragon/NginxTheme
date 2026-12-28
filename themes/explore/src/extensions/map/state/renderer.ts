@@ -18,7 +18,7 @@ import type { Group } from "./group.ts";
 import type { MapGeometry, MapMesh, Use, VertexInput } from "./mapgeo.ts";
 import { type MapMaterial, picturePath } from "./materials.ts";
 import type { Bounds, Light } from "./settings.ts";
-import { sightOf } from "./sight.ts";
+import { type IsSeen, sightOf } from "./sight.ts";
 import { valueReader, vertexCount } from "./vertices.ts";
 
 /** a mesh's flags: a decal lies on another mesh; the last one shows only with fewer effects on */
@@ -124,6 +124,8 @@ export interface Scene {
   grass: string | undefined;
   /** who stands on it, undefined to leave them all out */
   figures: Attendance | undefined;
+  /** draws what plays on it, over all the rest; undefined to leave it out */
+  effects: ((isSeen: IsSeen) => void) | undefined;
 }
 
 export type MapRenderer = NonNullable<ReturnType<typeof createMapRenderer>>;
@@ -168,7 +170,7 @@ function passesEdges(geometry: MapGeometry, mesh: MapMesh): [boolean, boolean] {
 
 /** undefined where the browser has no WebGL 2 */
 export function createMapRenderer(canvas: HTMLCanvasElement) {
-  const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
+  const context = canvas.getContext("webgl2", { alpha: true, antialias: true, stencil: true });
   if (!context) {
     return undefined;
   }
@@ -272,7 +274,7 @@ export function createMapRenderer(canvas: HTMLCanvasElement) {
     gl.bindSampler(2, samplerOf([false, false]));
   }
 
-  function draw({ view, isShown, light, bounds, grass, figures }: Scene) {
+  function draw({ view, isShown, light, bounds, grass, figures, effects }: Scene) {
     const matrix = multiply(view.viewProjection, MIRROR);
     const isSeen = sightOf(matrix);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -338,9 +340,11 @@ export function createMapRenderer(canvas: HTMLCanvasElement) {
     }
     gl.depthMask(true);
     gl.bindVertexArray(null);
+    effects?.(isSeen);
   }
 
   return {
+    context: gl,
     setMap,
     setPicture,
     addFigures: (group: Group) => crowd.add(group),

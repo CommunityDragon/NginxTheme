@@ -154,7 +154,7 @@ test("a still map is drawn once, a lively one 30 times a second", () => {
       drawn += 1;
       return false;
     };
-    const clock = createClock({ draw: count, isLively: () => isLively });
+    const clock = createClock({ draw: count, isLively: () => isLively, ease: () => false });
     clock.redraw();
     play(60, 1000 / 60);
     assert.equal(drawn, 1);
@@ -176,7 +176,7 @@ test("the camera gets every frame, and a slow computer keeps the figures still",
       drawn += 1;
       return isFlying;
     };
-    const clock = createClock({ draw: count, isLively: () => true });
+    const clock = createClock({ draw: count, isLively: () => true, ease: () => false });
     clock.redraw();
     play(60, 1000 / 60);
     assert.equal(drawn, 60);
@@ -186,5 +186,28 @@ test("the camera gets every frame, and a slow computer keeps the figures still",
     drawn = 0;
     play(40, 200);
     assert.equal(drawn, 0);
+  });
+});
+
+test("a slow computer gets less to draw before everything stands still", () => {
+  withFrames((play) => {
+    let eased = 0;
+    const ease = () => {
+      eased += 1;
+      return eased < 3;
+    };
+    const clock = createClock({ draw: () => false, isLively: () => true, ease });
+    clock.redraw();
+    play(25, 200);
+    assert.equal(eased, 2);
+    const before = clock.seconds();
+    play(5, 200);
+    assert.ok(clock.seconds() > before, "it goes on with less");
+
+    play(40, 200);
+    assert.equal(eased, 3);
+    const last = clock.seconds();
+    play(20, 20);
+    assert.equal(clock.seconds(), last);
   });
 });

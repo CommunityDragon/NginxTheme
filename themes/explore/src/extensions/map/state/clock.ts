@@ -13,11 +13,13 @@ const LATE_IN_A_ROW = 12;
 interface Work {
   /** draws a picture; says whether the camera is still on its way. `passed` is in seconds */
   draw(passed: number): boolean;
-  /** whether the figures move */
+  /** whether anything on the map moves */
   isLively(): boolean;
+  /** makes the pictures easier to draw; false when that is no longer possible */
+  ease(): boolean;
 }
 
-export function createClock({ draw, isLively }: Work) {
+export function createClock({ draw, isLively, ease }: Work) {
   let next = 0;
   let last = 0;
   let isWanted = false;
@@ -45,19 +47,24 @@ export function createClock({ draw, isLively }: Work) {
     if (isMoving) {
       seconds += passed;
       late = since > TOO_LATE ? late + 1 : 0;
-      isSlow = late >= LATE_IN_A_ROW;
+      if (late >= LATE_IN_A_ROW) {
+        late = 0;
+        isSlow = !ease();
+      }
     }
 
     const isFlying = draw(passed);
     isWanted = isFlying;
-    last = isFlying || isMoving ? now : 0;
-    if (isFlying || isMoving) {
+    // the picture may have been the first in which something moves
+    const goesOn = isFlying || (!isSlow && isLively());
+    last = goesOn ? now : 0;
+    if (goesOn) {
       schedule();
     }
   }
 
   return {
-    /** how long the figures have moved */
+    /** how long the figures and the effects have moved */
     seconds: () => seconds,
     /** draws the next picture soon */
     redraw() {

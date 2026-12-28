@@ -8,6 +8,7 @@
 //   state/files       fetches all that for one map, state/ground where the game is played on it
 //   state/pictures    fetches the pictures its meshes wear
 //   state/placements  finds who stands on it, state/figures fetches them: turrets, monsters, animals
+//   state/effects     plays its fires, waterfalls and lights, which state/placed-effects finds
 //   state/renderer    draws it (WebGL 2), with the figures in state/crowd; state/flight is the camera over
 //                     it, state/sight says what that sees, state/clock when the next picture is due
 //   state/glb         writes what shows as a .glb, state/save fetches what goes into it

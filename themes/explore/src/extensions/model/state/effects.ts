@@ -1,7 +1,7 @@
 // The switch for the effects round the model: what the components read about them, and the viewer's way to
 // their code, which loads when the first model is on screen.
 import { batch, signal } from "@preact/signals";
-import type { EffectEntry } from "./effects/library.ts";
+import type { EffectEntry } from "../../../lib/effects/library.ts";
 import type { Moment } from "./effects/player.ts";
 import type { EffectStage } from "./effects/stage.ts";
 import type { Model } from "./model.ts";

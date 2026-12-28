@@ -1,6 +1,6 @@
 // Runs an effect: its emitters send out particles, and every particle moves, turns and ages as its
 // emitter says. The steps and their order are the game's own, as the LoL Meta Wiki tells them.
-import { type Matrix, multiply } from "../../../../lib/scene/matrix.ts";
+import { type Matrix, multiply } from "../scene/matrix.ts";
 import type { Effect, Emitter, Field, Spawn } from "./definition.ts";
 import {
   cross,
@@ -99,6 +99,8 @@ export interface EffectRun {
   isStopping: boolean;
   place: Place;
   scale: number;
+  /** what every colour in it is multiplied with */
+  tint: number[];
   draw: Draw;
   /** the effects particles carried when they died */
   orphans: EffectRun[];
@@ -114,12 +116,15 @@ export interface RunContext {
   jointOf(emitter: Emitter, joint: string, age: number): Matrix | undefined;
 }
 
-/** starts an effect at a place; the same seed gives the same particles */
+const NO_TINT = [1, 1, 1, 1];
+
+/** starts an effect at a place; the same seed gives the same particles. `buildUp` is how long it has run
+ *  when it shows: what the effect says, or 0 for who does that in parts */
 export function startEffect(
   effect: Effect,
   place: Place,
   context: RunContext,
-  { seed = 1, scale = 1, depth = 0 } = {},
+  { seed = 1, scale = 1, tint = NO_TINT, depth = 0, buildUp = effect.buildUp } = {},
 ): EffectRun {
   const run: EffectRun = {
     effect,
@@ -135,13 +140,14 @@ export function startEffect(
     isStopping: false,
     place,
     scale,
+    tint,
     draw: randomFrom(seed),
     orphans: [],
     context,
     depth,
   };
-  if (effect.buildUp > 0) {
-    advance(run, effect.buildUp, place);
+  if (buildUp > 0) {
+    advance(run, buildUp, place);
   }
   return run;
 }
@@ -162,18 +168,28 @@ export const isOver = (run: EffectRun): boolean =>
   run.orphans.length === 0 &&
   run.emitters.every((source) => source.particles.length === 0 && isDone(run, source));
 
-/** moves the effect on by some seconds, to where what carries it is now */
-export function advance(run: EffectRun, seconds: number, place: Place) {
+/** moves the effect on by some seconds, to where what carries it is now. Without `isLooked` nobody sees
+ *  it yet: where its particles are is then not worked out, only how they move on */
+export function advance(run: EffectRun, seconds: number, place: Place, isLooked = true) {
   const steps = Math.max(1, Math.ceil(seconds / LONGEST_STEP - 0.001));
   const from = run.place.position;
   for (let step = 1; step <= steps; step += 1) {
     const share = step / steps;
     const position = from.map((value, k) => value + (place.position[k] - value) * share);
-    takeStep(run, seconds / steps, { ...place, position });
+    // which way a particle goes comes from its last two places
+    const isShown = isLooked && step >= steps - 1;
+    takeStep(run, { seconds: seconds / steps, isShown }, { ...place, position });
   }
 }
 
-function takeStep(run: EffectRun, seconds: number, place: Place) {
+/** `isShown` is false for a step on the way to the one that is drawn */
+interface Step {
+  seconds: number;
+  isShown: boolean;
+}
+
+function takeStep(run: EffectRun, step: Step, place: Place) {
+  const { seconds, isShown } = step;
   const moved = place.position.map((value, k) => value - run.place.position[k]);
   run.place = place;
   run.time += seconds;
@@ -182,7 +198,7 @@ function takeStep(run: EffectRun, seconds: number, place: Place) {
       particle.age += seconds;
       linger(run, source, particle);
       if (particle.age < particle.life) {
-        moveParticle(run, source.emitter, particle, seconds, moved);
+        moveParticle(run, source.emitter, particle, step, moved);
       }
     }
     bury(run, source);
@@ -190,7 +206,7 @@ function takeStep(run: EffectRun, seconds: number, place: Place) {
   }
 
   for (const orphan of run.orphans) {
-    advance(orphan, seconds, orphan.place);
+    advance(orphan, seconds, orphan.place, isShown);
   }
   run.orphans = run.orphans.filter((orphan) => !isOver(orphan));
 }
@@ -362,7 +378,7 @@ function giveBirth(run: EffectRun, source: EmitterRun, { phase, age, place, sinc
     children: [],
   };
 
-  moveParticle(run, emitter, particle, 0, [0, 0, 0]);
+  moveParticle(run, emitter, particle, { seconds: 0, isShown: true }, [0, 0, 0]);
   const born = Array.from(particle.world.subarray(12, 15));
   const { lastPosition = born } = source;
   source.travelled += lengthOf(born.map((value, k) => value - lastPosition[k]));
@@ -373,7 +389,7 @@ function giveBirth(run: EffectRun, source: EmitterRun, { phase, age, place, sinc
   }
   if (age > 0) {
     particle.age = age;
-    moveParticle(run, emitter, particle, age, since);
+    moveParticle(run, emitter, particle, { seconds: age, isShown: true }, since);
   }
   source.particles.push(particle);
 }
@@ -441,11 +457,12 @@ function startChildren(run: EffectRun, emitter: Emitter, particle: Particle): Ef
   if (!children || run.depth >= DEEPEST) {
     return [];
   }
+  const { context, scale, tint, depth } = run;
   const start = (name: string, place: Place) => {
-    const effect = run.context.effectOf(name);
+    const effect = context.effectOf(name);
     const seed = Math.floor(run.draw() * 0x7fffffff);
     return effect
-      ? [startEffect(effect, place, run.context, { seed, scale: run.scale, depth: run.depth + 1 })]
+      ? [startEffect(effect, place, context, { seed, scale, tint, depth: depth + 1 })]
       : [];
   };
   if (children.joints.length > 0) {
@@ -482,7 +499,7 @@ function moveParticle(
   run: EffectRun,
   emitter: Emitter,
   particle: Particle,
-  seconds: number,
+  { seconds, isShown }: Step,
   moved: number[],
 ) {
   const fraction = fractionOf(particle);
@@ -520,10 +537,17 @@ function moveParticle(
   for (let k = 0; k < 3; k += 1) {
     carried[k] += moved[k] * weight;
   }
-  placeParticle(run, emitter, particle, fraction);
-  particle.children.forEach((child, i) => {
-    advance(child, seconds, childPlace(run, emitter, particle, i));
-  });
+  const isCarrying = particle.children.length > 0;
+  // what turns along its way needs all of it: one that stopped keeps the turn it had
+  const isFollowed = isCarrying || emitter.children?.isOnDeath || emitter.isAlongMotion;
+  if (isShown || isFollowed) {
+    placeParticle(run, emitter, particle, fraction);
+  }
+  if (isCarrying) {
+    particle.children.forEach((child, i) => {
+      advance(child, seconds, childPlace(run, emitter, particle, i), isShown);
+    });
+  }
 }
 
 function applyField(

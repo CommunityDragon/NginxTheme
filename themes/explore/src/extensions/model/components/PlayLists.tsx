@@ -4,7 +4,7 @@ import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
-import { byLabel, effectLabel } from "../state/effects/names";
+import { byLabel, effectLabel } from "../../../lib/effects/names";
 import type { Viewer } from "../state/viewer";
 
 /** PlayLists's props */

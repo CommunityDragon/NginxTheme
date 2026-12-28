@@ -5,7 +5,7 @@ import { nameHash } from "../../../lib/scene/name-hash.ts";
 import { type ArenaVersion, arenaVersions, isInArena } from "./arena.ts";
 import type { MapGeometry, MapMesh } from "./mapgeo.ts";
 import { passes } from "./materials.ts";
-import type { Placement } from "./placements.ts";
+import type { Presence } from "./placements.ts";
 import type { Piece } from "./renderer.ts";
 
 /** the versions that show now */
@@ -177,10 +177,14 @@ export function whatShows({ arena }: Choices, rules: Map<number, Rule>, now: Lay
     isInArena(mesh, bits) && passes(material.mask, written) && isRuled(mesh, rules, now);
 }
 
+/** the number that is written all over a map in these layers, which effects may look at */
+export const writtenIn = ({ arena = [] }: Choices, now: Layers) =>
+  arena.find((version) => version.bits === now.layer)?.written ?? 0;
+
 /** says which of the things on the map stand there in these layers */
 export const whoStands =
   (rules: Map<number, Rule>, now: Layers) =>
-  ({ layers, rule }: Placement) =>
+  ({ layers, rule }: Presence) =>
     (layers & now.layer) !== 0 && isRuled({ rule }, rules, now);
 
 function isMeshShown(mesh: MapMesh, rules: Map<number, Rule>, now: Layers) {

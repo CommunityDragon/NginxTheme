@@ -72,6 +72,14 @@ function readChance(table: Fields | null): Chance | undefined {
 /** the curve's numbers at a time, written into `out`; the first and last keys hold before and after */
 export function sample({ times, rows }: Curve, time: number, out: number[]): number[] {
   const last = times.length - 1;
+  if (last === 0) {
+    const [row] = rows;
+    for (let k = 0; k < row.length; k += 1) {
+      out[k] = row[k];
+    }
+    return out;
+  }
+
   let next = 0;
   while (next <= last && times[next] < time) {
     next += 1;

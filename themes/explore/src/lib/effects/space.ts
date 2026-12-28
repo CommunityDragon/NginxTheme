@@ -1,5 +1,5 @@
 // Turns and places in the game's space (left-handed, y up, z forward), for the effects.
-import { type Matrix, MIRROR, multiply } from "../../../../lib/scene/matrix.ts";
+import { type Matrix, MIRROR, multiply } from "../scene/matrix.ts";
 
 /** where something is and which way it is turned; the matrix only turns */
 export interface Place {

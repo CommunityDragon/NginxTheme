@@ -5,16 +5,20 @@ import { field, listField, numberField, textField } from "../../../lib/character
 import type { Matrix } from "../../../lib/scene/matrix.ts";
 import { nameHash } from "../../../lib/scene/name-hash.ts";
 
-export interface Placement {
+/** when something is on the map */
+export interface Presence {
+  /** the layers it is in, a bit each, and the rule it follows besides, as meshes have them (layers.ts) */
+  layers: number;
+  rule: number;
+}
+
+export interface Placement extends Presence {
   /** the character's folder: "sru_baron" */
   character: string;
   skin: number;
   /** the animation it plays, "" for the character's own */
   idle: string;
   world: Matrix;
-  /** the layers it is in, a bit each, and the rule it follows besides, as meshes have them (layers.ts) */
-  layers: number;
-  rule: number;
 }
 
 /** what a mesh without a rule has */
@@ -44,10 +48,14 @@ const BARON = "sru_baron";
 /** they are in the baron's pit before the baron comes */
 const EARLY_GUESTS = new Set(["sru_horde", "sru_riftherald"]);
 
-export function readPlacements(bin: Record<string, unknown>): Placement[] {
-  const items = Object.values(bin).flatMap((object) =>
+/** everything a map's file puts somewhere */
+export const itemsOf = (bin: Record<string, unknown>): unknown[] =>
+  Object.values(bin).flatMap((object) =>
     Object.values((field(object, "items") as Record<string, unknown> | undefined) ?? {}),
   );
+
+export function readPlacements(bin: Record<string, unknown>): Placement[] {
+  const items = itemsOf(bin);
   const found = items.flatMap((item) => readPlacement(item) ?? []);
   const hasBaron = found.some(({ character }) => character === BARON);
   const standing = found.filter(
@@ -59,15 +67,13 @@ export function readPlacements(bin: Record<string, unknown>): Placement[] {
 function readPlacement(item: unknown): Placement | undefined {
   const world = worldOf(item);
   const who = world && whoIs(item);
-  return who && who.character !== ""
-    ? {
-        ...who,
-        world,
-        layers: numberField(item, "mVisibilityFlags", ALL_LAYERS),
-        rule: nameHash(textField(item, "VisibilityController") || NO_RULE),
-      }
-    : undefined;
+  return who && who.character !== "" ? { ...who, world, ...presenceOf(item) } : undefined;
 }
+
+export const presenceOf = (item: unknown): Presence => ({
+  layers: numberField(item, "mVisibilityFlags", ALL_LAYERS),
+  rule: nameHash(textField(item, "VisibilityController") || NO_RULE),
+});
 
 type Who = Pick<Placement, "character" | "skin" | "idle">;
 
@@ -117,7 +123,7 @@ function characterAt(link: string) {
 }
 
 /** the four rows of a place, which are the columns of ours */
-function worldOf(item: unknown): Matrix | undefined {
+export function worldOf(item: unknown): Matrix | undefined {
   const rows = listField(item, "transform");
   return rows.length === 4 ? Float32Array.from(rows.flat().map(Number)) : undefined;
 }

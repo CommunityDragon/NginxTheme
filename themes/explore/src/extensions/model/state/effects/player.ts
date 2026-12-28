@@ -5,16 +5,29 @@
 import type { Clip, ClipEffect } from "../../../../lib/character/clips.ts";
 import type { MeshPart } from "../../../../lib/character/skn.ts";
 import type { SkinState } from "../../../../lib/character/states.ts";
+import type { Effect, Emitter } from "../../../../lib/effects/definition.ts";
+import type { EffectEntry, Library } from "../../../../lib/effects/library.ts";
+import { isNamed } from "../../../../lib/effects/names.ts";
+import type { Scene } from "../../../../lib/effects/painter.ts";
+import {
+  advance,
+  type EffectRun,
+  isOver,
+  startEffect,
+} from "../../../../lib/effects/simulation.ts";
+import {
+  identity,
+  inGame,
+  type Place,
+  placeAt,
+  setLookAlong,
+  setMove,
+} from "../../../../lib/effects/space.ts";
 import type { Matrix } from "../../../../lib/scene/matrix.ts";
 import { nameHash } from "../../../../lib/scene/name-hash.ts";
+import { FLOOR_HEIGHT } from "../bounds.ts";
 import type { Model } from "../model.ts";
 import type { Picture } from "../renderer.ts";
-import type { Effect, Emitter } from "./definition.ts";
-import type { EffectEntry, Library } from "./library.ts";
-import { isNamed } from "./names.ts";
-import type { Scene } from "./painter.ts";
-import { advance, type EffectRun, isOver, startEffect } from "./simulation.ts";
-import { identity, inGame, type Place, placeAt, setLookAlong, setMove } from "./space.ts";
 
 /** the game counts a clip's frames at this rate */
 const FRAMES_PER_SECOND = 30;
@@ -267,6 +280,7 @@ export function createPlayer(library: Library, model: Model, start: Moment): Pla
         runs: worn.filter(({ owner }) => owner !== "skin" || isIdleShown).map(({ run }) => run),
         assets: library,
         view,
+        floor: FLOOR_HEIGHT,
         wearer: buffers && {
           buffers,
           matrices,

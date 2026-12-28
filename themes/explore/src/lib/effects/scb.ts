@@ -1,6 +1,6 @@
 // Reads a .scb, the plain mesh a particle can be drawn as: triangles without joints. The numbers stay as
 // the game has them, left-handed, like everything in this folder (see definition.ts).
-import { ByteReader, FormatError } from "../../../../lib/scene/bytes.ts";
+import { ByteReader, FormatError } from "../scene/bytes.ts";
 
 const MAGIC = "r3d2Mesh";
 const NAME_SIZE = 128;

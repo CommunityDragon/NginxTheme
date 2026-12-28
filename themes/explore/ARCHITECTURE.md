@@ -62,7 +62,7 @@ importing each other. How to write a function and space it:
 | `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                                 |
 | `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
 | `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                  |
-| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/` and `lib/character/` (what the 3D viewers share) and `lib/search/` (the search engine)                             |
+| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/` and `lib/effects/` (what the 3D viewers share) and `lib/search/` (the search engine)             |
 | `src/workers/<name>/`  | the workers, a folder each: `search`, `tftplan`. `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                                              |
 | `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `toggle-switch.css`)                              |
 | `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                            |
@@ -577,7 +577,7 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
 | `model`                  | `loadModel`: the body of one skin, with everything the page says of it |
 | `bounds`, `camera`       | the space an animation takes, and where to look from                   |
 | `renderer`               | draws the model, its floor and its effects                             |
-| `effects.ts`, `effects/` | the game's effects on the model, see below                             |
+| `effects.ts`, `effects/` | which of the game's effects are on the model, see below                |
 | `glb`, `save`            | write the `.glb` and hand it to the browser                            |
 | `viewer`                 | the state the components read, and the one place that changes it       |
 
@@ -624,7 +624,9 @@ characters too:
   the visitor picks from the list. They need files that are online for the newest live patch and PBE
   only (`_multi.bin.json`, `.scb`). What each field means comes from the
   [LoL Meta Wiki](https://meta-wiki.leaguetoolkit.dev). `effects.ts` is the state the components
-  read; the rest is loaded once a model is on screen, in `effects/`:
+  read. The rest is loaded once a model is on screen: `effects/player` and `effects/stage` say which
+  effects are on the model now and where, tied to the viewer's clock. What plays them is in
+  `src/lib/effects/`, because the map viewer has effects too:
 
   | Files                         | What they do                                                                        |
   | ----------------------------- | ----------------------------------------------------------------------------------- |
@@ -632,9 +634,12 @@ characters too:
   | `library`, `objects`, `names` | find a champion's effects, name them, and fetch what they are made of               |
   | `scb`                         | reads the plain meshes that particles can be                                        |
   | `simulation`                  | the particles: born, moved, turned, gone. The same seed gives the same picture      |
-  | `player`, `stage`             | which effects are on the model now, and where; tied to the viewer's clock           |
   | `geometry`, `uv`, `painter`   | what a particle looks like, and drawing them all in the game's order                |
+  | `reach`                       | how much room an effect takes                                                       |
   | `space`                       | turns and places. **This folder stays left-handed**; the painter mirrors at the end |
+
+  An effect can put a number on the pixels it covers, and another can ask for that number (`stencilMode`
+  and `StencilReferenceId` or `stencilRef`): a mask, kept in WebGL's stencil buffer.
 
   Many effects and parts belong to a state: the glow of a blade that is drawn, wings that open when the
   champion walks. The game writes each state as a tree of conditions. `drivers` turns it into a function
@@ -653,7 +658,7 @@ characters too:
   `--glb <folder>` also saves a `.glb` of each.
 
 What this viewer and the next one share is in `src/lib/scene/`: reading bytes (`bytes`), sums with places
-and turns (`matrix`), the numbers Riot has for names (`name-hash`), fetching with progress (`downloads`),
+and turns (`matrix`), the numbers Riot has for names (`name-hash`), fetching with progress (`downloads`), a few at a time (`in-line`),
 WebGL (`graphics`), the camera's projection (`view`) and putting a `.glb` together (`glb-file`).
 
 ### The map viewer (`map`)
@@ -674,7 +679,8 @@ map, and the hash what was picked since: another map, its version, where the cam
 | `placements`                     | who stands on the map and where: turrets, monsters, animals, props                           |
 | `figures`, `group`               | `loadFigures`: loads them, each skin once; what such a group does at a moment                |
 | `crowd`, `sight`                 | draw them, and only the ones in view                                                         |
-| `clock`                          | when the next picture is due: all of them while the camera moves, 30 a second for figures    |
+| `placed-effects`, `effects`      | the fires, waterfalls and lights of the map: where they are, and playing the ones in view    |
+| `clock`                          | when the next picture is due: all of them while the camera moves, 30 a second otherwise      |
 | `renderer`                       | draws it all with WebGL 2                                                                    |
 | `glb`, `colors`, `save`          | write what shows as a `.glb`, with the light in the vertices                                 |
 | `glb-looks`, `glb-figures`       | its materials and pictures; the figures in it, in the pose they have                         |
@@ -704,13 +710,26 @@ map, and the hash what was picked since: another map, its version, where the cam
   pit has one dragon, that of the version on screen; Baron has the other pit to himself. The switch
   `Characters` takes them all away. They stand still on a touch screen, for who asked for less motion, and
   when the computer can't keep up.
+- **Effects.** The same file places the map's own effects (`MapParticle`): 340 on the Rift, up to 700 in an
+  arena. Many arenas get their floor or their sky from them. `src/lib/effects/` plays them.
+  - _Which ones._ Those that are there from the start. An effect that waits for something to happen
+    (`startDisabled`, `Transitional`), hangs on the player's camera or belongs to a timer is left out.
+  - _Which version._ Effects have layers like meshes. In an arena with a mask they also ask for the number
+    of their version, so the renderer hands over the number that the version on screen would have written.
+  - _How many._ Only effects in view that are larger than a dot, the ones that fill most of the picture
+    first, 240 at most. The room each takes is measured once, by playing it for a second out of sight.
+    Every effect starts one and a half seconds in, so a fire burns when it appears. That is a lot of sums,
+    so starting is spread over the pictures.
+  - _When it is too much._ A slow computer plays half as many, and half of that again. When that does not
+    help either, everything stands still, as it does on a touch screen and for who asked for less motion.
+  - The switch `Effects` takes them all away.
 - **`Download .glb`** saves what shows, with every picture in its full size: 10 MB for a TFT arena,
   42 for the Howling Abyss, 246 for the Rift. glTF has no second picture for light, so the light and the
   bushes' colour go into the vertices, which is coarser than the shader. Glows, shadows laid over the ground
   and tinted skies are left out. The figures are under one node, `Characters`: a mesh for each skin, in the
   pose it has at that moment and without its skeleton, and an object for each place it stands at. A box that
-  is only there to be clicked on is left out.
-- **Not drawn:** effects, water that flows, meshes that bend what is behind them.
+  is only there to be clicked on is left out. So are the effects: glTF has no particles.
+- **Not drawn:** water that flows, meshes that bend what is behind them.
 - `.mapgeo` files are online for the newest live patch and PBE only. Versions 13 to 18 of the format are read.
 - **Tests.** `tooling/map/*.test.ts`, on a map of a few square tiles that they make themselves.
 
