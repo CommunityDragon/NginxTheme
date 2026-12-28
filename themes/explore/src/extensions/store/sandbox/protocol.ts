@@ -1,6 +1,7 @@
 // The contract between the page and an added extension: the messages that cross their one
 // MessagePort, the kit (the plain data an extension draws with) and the limits. Types and numbers
-// only. The extensions repo has the same file (sdk/protocol.ts): a change here is a change there,
+// only. This file exists twice, word for word: in the explorer (sandbox/protocol.ts of its store
+// extension) and in the extensions repo (sdk/protocol.ts). A change in one is a change in the other,
 // and one that breaks extensions already published needs a new API_VERSION.
 //
 // Every message is text (JSON), so its size is known before it is read and it can carry nothing but
@@ -183,7 +184,6 @@ export type ToExtension =
   /** the open folder's rows, asked for with "listing" */
   | { type: "listing"; rows: PageFile[] }
   | { type: "selection"; file: PageFile | null }
-  | { type: "setting"; key: string; value: SettingValue }
   /** another tab changed what it stores */
   | { type: "store"; key: string; value: string | null }
   /** the visitor used something it drew; a picked file's bytes are the attachment */

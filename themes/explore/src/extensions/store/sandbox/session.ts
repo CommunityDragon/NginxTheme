@@ -93,7 +93,7 @@ export function createSession(options: SessionOptions): Session {
   let connection: Connection | undefined;
   /** when the visitor last clicked something of it; 0 once that was answered */
   let clickedAt = 0;
-  let lastToastAt = 0;
+  let lastToastAt = Number.NEGATIVE_INFINITY;
 
   const treeOf = (place: PlaceName) => signalIn(trees, place, undefined);
   const pictureOf = (name: string) => signalIn(pictures, name, null);
@@ -142,8 +142,13 @@ export function createSession(options: SessionOptions): Session {
       settings: { ...defaultsOf(entry), ...readSettings(id) },
       storage: readValues(id),
     });
+    // subscribe() calls at once with the file that was just sent
+    let known = facts.selection.peek();
     const stopFollowing = facts.selection.subscribe((file) => {
-      connection?.send({ type: "selection", file });
+      if (file !== known) {
+        known = file;
+        connection?.send({ type: "selection", file });
+      }
     });
     ended.signal.addEventListener("abort", stopFollowing);
     addEventListener("storage", followStorage, { signal: ended.signal });
@@ -159,14 +164,14 @@ export function createSession(options: SessionOptions): Session {
 
   /** ends it: the frame goes with the session (Frames.tsx), and with it the worker */
   function stop(reason?: StopReason, detail = "") {
-    if (state.value === "stopped") {
+    if (state.peek() === "stopped") {
       return;
     }
     connection?.close();
     ended.abort();
     state.value = "stopped";
     for (const picture of pictures.values()) {
-      picture.value?.close();
+      picture.peek()?.close();
       picture.value = null;
     }
     if (reason) {
@@ -256,7 +261,7 @@ export function createSession(options: SessionOptions): Session {
       note("page", "draw: not a picture, or a too large one");
       return;
     }
-    pictureOf(name).value?.close();
+    pictureOf(name).peek()?.close();
     pictureOf(name).value = bitmap;
   }
 
