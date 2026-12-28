@@ -300,3 +300,33 @@ export function meshFile(version: 0 | 1 | 2 | 4) {
   }
   return file.done();
 }
+
+// ---- the shapes of effects ----
+
+/** a .scb with a square of two triangles that stands on y, from z -2 to z 6 */
+export function squareScb() {
+  const triangles = [
+    [0, 1, 2],
+    [2, 1, 3],
+  ];
+  const file = new ByteWriter()
+    .text("r3d2Mesh", 8)
+    .shorts(3, 2)
+    .text("square", 128)
+    .words(4, triangles.length, 0)
+    .floats(0, 0, 0, 0, 0, 0)
+    .words(1)
+    .floats(0, 0, -2, 0, 0, 6, 0, 4, -2, 0, 4, 6);
+  for (const blue of [0, 50, 100, 150]) {
+    file.bytes(blue, 20, 30, 255);
+  }
+  file.floats(0, 2, 2);
+  for (const corners of triangles) {
+    // the uvs come as three times u, then three times v
+    file
+      .words(...corners)
+      .text("lambert1", 64)
+      .floats(0, 1, 0, 0, 0, 1);
+  }
+  return file.done();
+}

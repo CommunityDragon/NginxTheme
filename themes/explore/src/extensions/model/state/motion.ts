@@ -18,7 +18,11 @@ export interface Motion {
 /** how long it plays, in seconds */
 export const durationOf = (motion: Motion) => (motion.frameCount - 1) * motion.frameTime;
 
-export function fitMotion(animation: Animation, clip: Clip, skeleton: Skeleton): Motion {
+export function fitMotion(
+  animation: Animation,
+  clip: Pick<Clip, "from" | "to" | "frameTime" | "snaps">,
+  skeleton: Skeleton,
+): Motion {
   const last = animation.frameCount - 1;
   const from = Math.min(Math.max(0, Math.round(clip.from)), last);
   const to = Math.min(Math.max(from, Math.round(clip.to)), last);

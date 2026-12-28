@@ -1,0 +1,371 @@
+// Builds the flat particles of one emitter, as triangles in the world: quads turned to the camera or
+// not, rays, trails and beams. Meshes are drawn one by one instead (painter.ts).
+import type { View } from "../camera.ts";
+import type { Matrix } from "../matrix.ts";
+import type { Emitter } from "./definition.ts";
+import {
+  type EffectRun,
+  type EmitterRun,
+  fractionOf,
+  type Particle,
+  sizeOf,
+} from "./simulation.ts";
+import { cross, dot, lengthOf, type Place, turnBy, unit } from "./space.ts";
+import { type UvLayers, type UvMatrix, uvLayers } from "./uv.ts";
+import { sample, sampleRandom } from "./values.ts";
+
+/** numbers a vertex: place 3, uv 2, still uv 2, second layer's uv 2, spot 2, swatch 2, colour 4 */
+export const VERTEX_SIZE = 17;
+
+/** the neighbours on either side that a smooth ribbon's points are averaged with */
+const SMOOTHED = 3;
+
+/** a growing list of vertices */
+export interface VertexList {
+  values: Float32Array;
+  /** vertices in it */
+  count: number;
+}
+
+export const createVertexList = (): VertexList => ({
+  values: new Float32Array(VERTEX_SIZE * 6 * 64),
+  count: 0,
+});
+
+/** what every corner of a particle has in common */
+export interface Look {
+  uvs: UvLayers;
+  color: number[];
+  /** where the colour ramp is read, or how far the particle has dissolved */
+  spot: number[];
+  /** where in its palette it is */
+  swatch: number[];
+}
+
+export function lookOf(run: EffectRun, emitter: Emitter, particle: Particle): Look {
+  const fraction = fractionOf(particle);
+  const { ramp, erosion, tint, blend } = emitter;
+  const life = sampleRandom(emitter.color, fraction, () => particle.random);
+  const color = life.map((value, k) => value * particle.color[k] * tint[k]);
+  if (blend === 0 || blend === 2) {
+    // these two take the colour times its strength
+    for (let k = 0; k < 3; k += 1) {
+      color[k] *= color[3];
+    }
+    color[3] = 1;
+  }
+
+  const drives = [1, fraction, particle.speed, particle.random];
+  const spot = erosion
+    ? [sampleRandom(erosion.drive, fraction, () => particle.random)[0], 0]
+    : ramp.types.map((type, k) =>
+        type >= 1 && type <= 3 ? ramp.scales[k] * drives[type] + ramp.offsets[k] : ramp.scales[k],
+      );
+  return {
+    uvs: uvLayers(emitter, particle, run.time),
+    color,
+    spot,
+    swatch: swatchOf(emitter, particle, fraction),
+  };
+}
+
+/** adds the emitter's particles to the list */
+export function addParticles(list: VertexList, run: EffectRun, source: EmitterRun, view: View) {
+  const { emitter, particles } = source;
+  if (emitter.shape === "trail" || emitter.shape === "cameraTrail") {
+    addTrail(list, run, source, view);
+    return;
+  }
+  for (const particle of particles) {
+    const corners = cornersOf(run, emitter, particle, view);
+    if (corners) {
+      addQuad(list, corners, lookOf(run, emitter, particle));
+    }
+  }
+}
+
+/** a corner: its place, u and v */
+type Corner = number[];
+
+function cornersOf(
+  run: EffectRun,
+  emitter: Emitter,
+  particle: Particle,
+  view: View,
+): Corner[] | undefined {
+  const size = sizeOf(emitter, particle, run.scale);
+  const { scale, least } = emitter.stretch;
+  const stretch = scale === 0 ? 1 : Math.max(least, particle.speed * scale);
+  switch (emitter.shape) {
+    case "quad":
+      return standingQuad(particle, size[0] * stretch, size[1]);
+    case "ray":
+      return ray(particle, size, view);
+    case "beam":
+      return beam(beamEnds(emitter, run.place), { size, emitter, particle, view });
+    default:
+      return cameraQuad(emitter, particle, [size[0], size[1] * stretch], view);
+  }
+}
+
+export const placeOf = (matrix: Matrix) => [matrix[12], matrix[13], matrix[14]];
+
+const add = (place: number[], along: number[], amount: number) =>
+  place.map((value, k) => value + along[k] * amount);
+
+function cameraQuad(
+  emitter: Emitter,
+  particle: Particle,
+  [wide, high]: number[],
+  { right, up }: View,
+): Corner[] {
+  let [across, over] = [right, up];
+  const ahead = [dot(particle.heading, right), dot(particle.heading, up)];
+  const size = Math.hypot(ahead[0], ahead[1]);
+  if (emitter.isAlongMotion) {
+    if (size > 0.0001) {
+      const [x, y] = [ahead[0] / size, ahead[1] / size];
+      over = add(
+        right.map((value) => value * x),
+        up,
+        y,
+      );
+      across = add(
+        right.map((value) => value * y),
+        up,
+        -x,
+      );
+    }
+  } else {
+    const angle = (Math.trunc(particle.angles[0]) * Math.PI) / 180;
+    const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+    across = add(
+      right.map((value) => value * cos),
+      up,
+      sin,
+    );
+    over = add(
+      up.map((value) => value * cos),
+      right,
+      -sin,
+    );
+  }
+
+  const middle = placeOf(particle.world);
+  const corner = (x: number, y: number, ...spot: number[]) => [
+    ...add(add(middle, across, x * wide), over, y * high),
+    ...spot,
+  ];
+  return [corner(-1, 1, 0, 0), corner(1, 1, 1, 0), corner(-1, -1, 0, 1), corner(1, -1, 1, 1)];
+}
+
+/** on the particle's own x and y. The top of its picture is along x */
+function standingQuad({ world }: Particle, wide: number, high: number): Corner[] {
+  const middle = placeOf(world);
+  const across = Array.from(world.subarray(0, 3));
+  const over = Array.from(world.subarray(4, 7));
+  const corner = (x: number, y: number, ...spot: number[]) => [
+    ...add(add(middle, across, x * wide), over, y * high),
+    ...spot,
+  ];
+  return [corner(1, -1, 0, 0), corner(1, 1, 1, 0), corner(-1, -1, 0, 1), corner(-1, 1, 1, 1)];
+}
+
+/** along the particle's z: `size` is how wide it is, how long, and how far off it starts */
+function ray({ world }: Particle, [wide, long, gap]: number[], { eye }: View): Corner[] {
+  const middle = placeOf(world);
+  const axis = Array.from(world.subarray(8, 11));
+  const side = unit(
+    cross(
+      axis,
+      eye.map((value, k) => value - middle[k]),
+    ),
+  );
+  const [near, far] = [add(middle, axis, gap), add(middle, axis, gap + long)];
+  const corner = (end: number[], x: number, down: number) => [
+    ...add(end, side, x * wide),
+    x + 0.5,
+    down,
+  ];
+  return [corner(far, -0.5, 0), corner(far, 0.5, 0), corner(near, -0.5, 1), corner(near, 0.5, 1)];
+}
+
+/** where a beam starts and ends: at the effect and at its target, each with an offset of its own */
+export function beamEnds({ ribbon }: Emitter, { position, target, turn }: Place) {
+  return [position, target].map((end, i) => {
+    const offset = turnBy(turn, ribbon.ends[i]);
+    return end.map((value, k) => value + offset[k]);
+  });
+}
+
+function beam(
+  [source, target]: number[][],
+  {
+    size: [wide, near, far],
+    emitter,
+    particle,
+    view,
+  }: { size: number[]; emitter: Emitter; particle: Particle; view: View },
+): Corner[] {
+  const along = target.map((value, k) => value - source[k]);
+  const reach = lengthOf(along);
+  const facing = emitter.ribbon.mode === 1 ? [0, 1, 0] : view.eye.map((x, k) => x - source[k]);
+  const side = unit(cross(along, facing));
+  const isWhole = near === far && (near === 0 || near === 1);
+  const from = add(source, along, isWhole ? 0 : near);
+  const to = add(target, along, isWhole ? 0 : -far);
+  const [tileWide, tileLong] = particle.tiling;
+  const across = tileWide > 0 ? wide / tileWide : 1;
+  const repeats = tileLong > 0 ? reach / tileLong : 1;
+  const corner = (end: number[], x: number, down: number) => [
+    ...add(end, side, (x - 0.5) * wide),
+    down,
+    x * across,
+  ];
+  return [corner(from, 0, 0), corner(from, 1, 0), corner(to, 0, repeats), corner(to, 1, repeats)];
+}
+
+/** one ribbon through all particles of the emitter */
+function addTrail(
+  list: VertexList,
+  run: EffectRun,
+  { emitter, particles }: EmitterRun,
+  view: View,
+) {
+  const { ribbon, shape } = emitter;
+  const points = ribbon.isTailFirst ? particles : [...particles].reverse();
+  if (points.length < 2) {
+    return;
+  }
+
+  const spots = points.map(({ world }) => placeOf(world));
+  const places = ribbon.isSmooth ? spots.map((_, i) => middleOf(spots, i)) : spots;
+  /** the way the ribbon goes at a point: between the piece before it and the piece after */
+  const wayAt = (i: number) => {
+    const before = places[Math.max(0, i - 1)];
+    const after = places[Math.min(places.length - 1, i + 1)];
+    return after.map((value, k) => value - before[k]);
+  };
+  let distance = 0;
+  let last: { corners: Corner[]; look: Look } | undefined;
+
+  for (const [i, particle] of points.entries()) {
+    const place = places[i];
+    if (i > 0) {
+      distance += lengthOf(place.map((value, k) => value - places[i - 1][k]));
+    }
+    if (ribbon.cutoff > 0 && distance > ribbon.cutoff) {
+      return;
+    }
+
+    const [half] = sizeOf(emitter, particle, run.scale);
+    const side =
+      shape === "trail"
+        ? Array.from(particle.world.subarray(0, 3))
+        : unit(
+            cross(
+              wayAt(i),
+              view.eye.map((value, k) => value - place[k]),
+            ),
+          );
+    const [tileLong, tileWide] = particle.tiling;
+    const along = ribbon.isPinned ? particle.travelled : distance;
+    const repeats = tileLong > 0 ? along / tileLong : 0;
+    const span = spanOf(tileWide, half);
+    const now = {
+      corners: [
+        [...add(place, side, half), repeats, 0.5 - span / 2],
+        [...add(place, side, -half), repeats, 0.5 + span / 2],
+      ],
+      look: lookOf(run, emitter, particle),
+    };
+    if (last) {
+      addPiece(list, last, now);
+    }
+    last = now;
+  }
+}
+
+/** a point of a smooth ribbon: the middle of it and its neighbours, as many on either side */
+function middleOf(places: number[][], i: number) {
+  const reach = Math.min(SMOOTHED, i, places.length - 1 - i);
+  const near = places.slice(i - reach, i + reach + 1);
+  return [0, 1, 2].map((k) => near.reduce((sum, place) => sum + place[k], 0) / near.length);
+}
+
+/** how much of the texture goes across the ribbon */
+function spanOf(tile: number, half: number) {
+  if (tile === 0) {
+    return 1;
+  }
+  return tile > 0 ? half / tile : -tile;
+}
+
+function addPiece(
+  list: VertexList,
+  from: { corners: Corner[]; look: Look },
+  to: { corners: Corner[]; look: Look },
+) {
+  makeRoom(list, 6);
+  for (const [{ corners, look }, side] of [
+    [from, 0],
+    [from, 1],
+    [to, 0],
+    [to, 0],
+    [from, 1],
+    [to, 1],
+  ] as const) {
+    addVertex(list, corners[side], look);
+  }
+}
+
+/** as two triangles: the first corner is across from the last */
+function addQuad(list: VertexList, corners: Corner[], look: Look) {
+  makeRoom(list, 6);
+  for (const i of [0, 1, 2, 2, 1, 3]) {
+    addVertex(list, corners[i], look);
+  }
+}
+
+function makeRoom(list: VertexList, more: number) {
+  if ((list.count + more) * VERTEX_SIZE > list.values.length) {
+    const larger = new Float32Array(list.values.length * 2);
+    larger.set(list.values);
+    list.values = larger;
+  }
+}
+
+function addVertex(list: VertexList, corner: Corner, { uvs, color, spot, swatch }: Look) {
+  const { values } = list;
+  const at = list.count * VERTEX_SIZE;
+  values[at] = corner[0];
+  values[at + 1] = corner[1];
+  values[at + 2] = corner[2];
+  setUv(values, at + 3, uvs.base, corner);
+  setUv(values, at + 5, uvs.still, corner);
+  setUv(values, at + 7, uvs.mult, corner);
+  values[at + 9] = spot[0];
+  values[at + 10] = spot[1];
+  values[at + 11] = swatch[0];
+  values[at + 12] = swatch[1];
+  values[at + 13] = color[0];
+  values[at + 14] = color[1];
+  values[at + 15] = color[2];
+  values[at + 16] = color[3];
+  list.count += 1;
+}
+
+function setUv(values: Float32Array, at: number, matrix: UvMatrix, corner: Corner) {
+  const [across, down] = [corner[3], corner[4]];
+  values[at] = matrix[0] * across + matrix[2] * down + matrix[4];
+  values[at + 1] = matrix[1] * across + matrix[3] * down + matrix[5];
+}
+
+/** how far along its palette a particle has moved, and which row it uses */
+function swatchOf({ palette }: Emitter, { random }: Particle, fraction: number): number[] {
+  if (!palette) {
+    return [0, 0];
+  }
+  const [row] = sampleRandom(palette.row, fraction, () => random);
+  return [sample(palette.across, fraction, [])[0], (Math.trunc(row) + 0.5) / palette.count];
+}

@@ -20,8 +20,16 @@ const START = { turn: 0.4, tilt: 0.12 };
 export interface Camera {
   /** looks at the whole of the model, from the front */
   frame(bounds: Bounds): void;
-  /** what turns a point of the model into one of the canvas */
-  viewProjection(aspect: number): Matrix;
+  look(aspect: number): View;
+}
+
+/** what the camera sees, and from where */
+export interface View {
+  /** turns a point of the model into one of the canvas */
+  viewProjection: Matrix;
+  right: number[];
+  up: number[];
+  eye: number[];
 }
 
 /** the camera of a canvas; `onMove` runs after every change */
@@ -118,7 +126,7 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
       framed = fitDistance(half, canvas.clientWidth / Math.max(1, canvas.clientHeight));
       reset();
     },
-    viewProjection(aspect) {
+    look(aspect) {
       const [right, up, back] = axes(turn, tilt);
       const eye = target.map((value, k) => value + back[k] * distance);
       const along = (axis: number[]) => -axis.reduce((sum, value, k) => sum + value * eye[k], 0);
@@ -129,7 +137,8 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
         right[2], up[2], back[2], 0,
         along(right), along(up), along(back), 1,
       ]);
-      return multiply(perspective(ANGLE, aspect, distance / 50, distance * 50), view);
+      const lens = perspective(ANGLE, aspect, distance / 50, distance * 50);
+      return { viewProjection: multiply(lens, view), right, up, eye };
     },
   };
 }

@@ -1,14 +1,14 @@
-// The viewer's frame: the stage with its player, the animations and parts beside it and the skins
+// The viewer's frame: the stage with its player, the what it can play and its parts beside it and the skins
 // under it. Every box has its final size from the start, so nothing moves while a model loads.
 import type { FunctionComponent } from "preact";
 import { findSkin } from "../../../lib/champion-skins";
 import type { Translate } from "../../../lib/dict";
 import { langAttributeOf } from "../../../lib/localized";
 import type { Viewer } from "../state/viewer";
-import { ClipList } from "./ClipList";
 import { DownloadMenu } from "./DownloadMenu";
 import { PartList } from "./PartList";
 import { PlayerBar } from "./PlayerBar";
+import { PlayLists } from "./PlayLists";
 import { Skins } from "./Skins";
 import { Stage } from "./Stage";
 
@@ -48,7 +48,7 @@ export const ModelView: FunctionComponent<ModelViewProps> = ({ t, viewer, files 
           <PlayerBar t={t} viewer={viewer} />
         </div>
         <div class="model-view__side">
-          <ClipList t={t} viewer={viewer} />
+          <PlayLists t={t} viewer={viewer} />
           <PartList t={t} viewer={viewer} />
         </div>
         <Skins t={t} viewer={viewer} />

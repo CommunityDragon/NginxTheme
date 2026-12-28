@@ -1,30 +1,32 @@
-// Draws a model with WebGL 2: one shader for the mesh, one for the soft spot under its feet. The joints'
-// matrices go to the graphics card in a texture, as some skeletons have more joints than a shader may
-// have plain inputs.
-import { jointsOf } from "./glb.ts";
-import type { Matrix } from "./matrix.ts";
+// Draws a model with WebGL 2: one shader for the mesh, one for the soft spot under its feet, and the
+// effects round it, when there are any, in the places the game draws them.
+import type { View } from "./camera.ts";
+import {
+  colorTexture,
+  createPose,
+  createShader,
+  createVertices,
+  dropMesh,
+  INPUTS,
+  imageTexture,
+  type MeshBuffers,
+  SKINNING,
+  setPose,
+  uploadMesh,
+} from "./graphics.ts";
 import type { Skeleton } from "./skl.ts";
 import type { Mesh, MeshPart } from "./skn.ts";
 
-const MESH_VERTEX = `#version 300 es
+const MESH_VERTEX = `
 in vec3 position;
 in vec3 normal;
 in vec2 uv;
-in uvec4 joints;
-in vec4 weights;
 uniform mat4 view;
-uniform highp sampler2D pose;
 out vec3 facing;
 out vec2 spot;
-mat4 joint(uint i) {
-  int row = int(i);
-  return mat4(
-    texelFetch(pose, ivec2(0, row), 0), texelFetch(pose, ivec2(1, row), 0),
-    texelFetch(pose, ivec2(2, row), 0), texelFetch(pose, ivec2(3, row), 0));
-}
+${SKINNING}
 void main() {
-  mat4 skin = joint(joints.x) * weights.x + joint(joints.y) * weights.y
-    + joint(joints.z) * weights.z + joint(joints.w) * weights.w;
+  mat4 skin = skinning();
   facing = mat3(skin) * normal;
   spot = uv;
   gl_Position = view * skin * vec4(position, 1.0);
@@ -33,7 +35,7 @@ void main() {
 // The textures have light and shadow painted in, so the shader adds only a little: a soft light from
 // above and in front. The edges of see-through spots are sharpened to about one pixel, so parts need no
 // sorting from back to front.
-const MESH_FRAGMENT = `#version 300 es
+const MESH_FRAGMENT = `
 precision highp float;
 in vec3 facing;
 in vec2 spot;
@@ -48,17 +50,19 @@ void main() {
   color = vec4(texel.rgb * light, 1.0) * edge;
 }`;
 
-const GROUND_VERTEX = `#version 300 es
+const GROUND_VERTEX = `
 in vec2 corner;
 uniform mat4 view;
-uniform vec3 place;
+/** x, z, how wide, and how high */
+uniform vec4 place;
 out vec2 at;
 void main() {
   at = corner;
-  gl_Position = view * vec4(place.x + corner.x * place.z, 0.0, place.y + corner.y * place.z, 1.0);
+  vec2 spot = place.xy + corner * place.z;
+  gl_Position = view * vec4(spot.x, place.w, spot.y, 1.0);
 }`;
 
-const GROUND_FRAGMENT = `#version 300 es
+const GROUND_FRAGMENT = `
 precision mediump float;
 in vec2 at;
 uniform vec4 tint;
@@ -68,22 +72,40 @@ void main() {
   color = tint * fade * fade;
 }`;
 
-/** where each input of the shaders comes in */
-const INPUTS = { position: 0, normal: 1, uv: 2, joints: 3, weights: 4, corner: 0 };
+/** the grey of a part whose texture is missing or still loading */
+const PLAIN = [140, 140, 146, 255];
+/** the floor effects do not shine through: how wide, and how far under the feet, as many of them lie
+ *  flat on the ground */
+const FLOOR = { wide: 20000, height: -4 };
 /** sharper than this costs a lot of drawing for little to see */
 const MAX_PIXEL_RATIO = 2;
 
 /** what one picture shows */
 export interface Frame {
   parts: MeshPart[];
+  /** false leaves the model out, for a look at its effects alone */
+  isModelShown: boolean;
   /** one matrix a joint (motion.ts); one that changes nothing for a mesh without a skeleton */
   matrices: Float32Array;
-  viewProjection: Matrix;
+  view: View;
+  effects: EffectLayers | undefined;
   /** the spot on the ground: where (x, z), how wide, and its colour (red, green, blue, strength) */
   ground: { place: number[]; tint: number[] };
 }
 
+/** draws the effects: the ones on the ground before the model, all others after it */
+export interface EffectLayers {
+  drawGround(picture: Picture): void;
+  drawAir(picture: Picture): void;
+}
+
+/** the model as it is on the graphics card, for the effects that draw it once more */
+export interface Picture extends Pick<Frame, "parts" | "matrices" | "view"> {
+  model: MeshBuffers | undefined;
+}
+
 export interface Renderer {
+  gl: WebGL2RenderingContext;
   /** the mesh to draw from now on */
   setMesh(mesh: Mesh, skeleton: Skeleton | undefined): void;
   /** a part's texture; a part without one is drawn in grey */
@@ -100,54 +122,61 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
   if (!gl) {
     return undefined;
   }
-  const meshShader = program(gl, MESH_VERTEX, MESH_FRAGMENT);
-  const groundShader = program(gl, GROUND_VERTEX, GROUND_FRAGMENT);
-  const ground = groundSquare(gl);
-  const pose = poseTexture(gl);
-  const plain = colorTexture(gl);
+  const meshShader = createShader(gl, MESH_VERTEX, MESH_FRAGMENT);
+  const groundShader = createShader(gl, GROUND_VERTEX, GROUND_FRAGMENT);
+  const square = groundSquare(gl);
+  const pose = createPose(gl);
+  const plain = colorTexture(gl, PLAIN);
   const textures = new Map<MeshPart, WebGLTexture>();
   /** the textures by their picture: several parts often share one */
   const images = new Map<ImageBitmap, WebGLTexture>();
-  let vertices: WebGLVertexArrayObject | null = null;
-  let buffers: WebGLBuffer[] = [];
+  let model: MeshBuffers | undefined;
 
-  const dropMesh = () => {
-    gl.deleteVertexArray(vertices);
-    for (const buffer of buffers) {
-      gl.deleteBuffer(buffer);
+  const dropModel = () => {
+    if (model) {
+      dropMesh(gl, model);
     }
     for (const texture of images.values()) {
       gl.deleteTexture(texture);
     }
     images.clear();
     textures.clear();
-    buffers = [];
-    vertices = null;
+    model = undefined;
   };
 
-  const drawGround = ({ viewProjection, ground: { place, tint } }: Frame) => {
-    gl.useProgram(groundShader);
-    gl.uniformMatrix4fv(gl.getUniformLocation(groundShader, "view"), false, viewProjection);
-    gl.uniform3fv(gl.getUniformLocation(groundShader, "place"), place);
-    gl.uniform4fv(gl.getUniformLocation(groundShader, "tint"), tint);
-    gl.bindVertexArray(ground);
+  const drawSquare = ({ view }: Frame, place: number[], tint: number[]) => {
+    gl.useProgram(groundShader.program);
+    gl.uniformMatrix4fv(groundShader.uniform("view"), false, view.viewProjection);
+    gl.uniform4fv(groundShader.uniform("place"), place);
+    gl.uniform4fv(groundShader.uniform("tint"), tint);
+    gl.bindVertexArray(square);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+
+  const drawSpot = (frame: Frame) => {
     // under everything: it leaves no depth behind
     gl.depthMask(false);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    drawSquare(frame, [...frame.ground.place, 0], frame.ground.tint);
     gl.disable(gl.BLEND);
     gl.depthMask(true);
   };
 
-  const drawMesh = ({ parts, matrices, viewProjection }: Frame) => {
-    gl.useProgram(meshShader);
-    gl.uniformMatrix4fv(gl.getUniformLocation(meshShader, "view"), false, viewProjection);
-    gl.uniform1i(gl.getUniformLocation(meshShader, "pose"), 1);
+  /** a floor nobody sees: it only keeps effects from showing through the ground */
+  const drawFloor = (frame: Frame) => {
+    gl.colorMask(false, false, false, false);
+    drawSquare(frame, [0, 0, FLOOR.wide, FLOOR.height], [0, 0, 0, 0]);
+    gl.colorMask(true, true, true, true);
+  };
+
+  const drawMesh = ({ parts, matrices, view }: Frame, { vertices }: MeshBuffers) => {
+    gl.useProgram(meshShader.program);
+    gl.uniformMatrix4fv(meshShader.uniform("view"), false, view.viewProjection);
+    gl.uniform1i(meshShader.uniform("pose"), 1);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, pose);
-    const rows = matrices.length / 16;
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, rows, 0, gl.RGBA, gl.FLOAT, matrices);
+    setPose(gl, matrices);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindVertexArray(vertices);
     gl.enable(gl.BLEND);
@@ -160,9 +189,10 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
   };
 
   return {
+    gl,
     setMesh(mesh, skeleton) {
-      dropMesh();
-      ({ vertices, buffers } = uploadMesh(gl, mesh, skeleton));
+      dropModel();
+      model = uploadMesh(gl, mesh, skeleton);
     },
     setTexture(part, image) {
       if (image) {
@@ -176,9 +206,22 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
       gl.clearColor(0, 0, 0, 0);
       gl.enable(gl.DEPTH_TEST);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      drawGround(frame);
-      if (vertices) {
-        drawMesh(frame);
+
+      const { effects, isModelShown, parts, matrices, view } = frame;
+      const picture = { model, parts, matrices, view };
+      if (isModelShown) {
+        drawSpot(frame);
+      }
+      effects?.drawGround(picture);
+      if (model && isModelShown) {
+        drawMesh(frame, model);
+      }
+      if (effects) {
+        // from below there is no floor in the way
+        if (view.eye[1] > FLOOR.height) {
+          drawFloor(frame);
+        }
+        effects.drawAir(picture);
       }
     },
     resize() {
@@ -197,92 +240,8 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
   };
 }
 
-function program(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
-  const linked = gl.createProgram();
-  const add = (type: number, source: string) => {
-    const shader = gl.createShader(type) as WebGLShader;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(linked, shader);
-    return shader;
-  };
-  const shaders = [add(gl.VERTEX_SHADER, vertex), add(gl.FRAGMENT_SHADER, fragment)];
-  for (const [name, place] of Object.entries(INPUTS)) {
-    gl.bindAttribLocation(linked, place, name);
-  }
-  gl.linkProgram(linked);
-  if (!gl.getProgramParameter(linked, gl.LINK_STATUS) && !gl.isContextLost()) {
-    const logs = shaders.map((shader) => gl.getShaderInfoLog(shader)).join("\n");
-    throw new Error(`${gl.getProgramInfoLog(linked)}\n${logs}`);
-  }
-  return linked;
-}
-
-function uploadMesh(gl: WebGL2RenderingContext, mesh: Mesh, skeleton: Skeleton | undefined) {
-  const vertices = gl.createVertexArray();
-  gl.bindVertexArray(vertices);
-  const buffers: WebGLBuffer[] = [];
-  const upload = (target: number, values: Float32Array | Uint16Array) => {
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(target, buffer);
-    gl.bufferData(target, values, gl.STATIC_DRAW);
-    buffers.push(buffer);
-  };
-  const floats = (place: number, values: Float32Array, size: number) => {
-    upload(gl.ARRAY_BUFFER, values);
-    gl.enableVertexAttribArray(place);
-    gl.vertexAttribPointer(place, size, gl.FLOAT, false, 0, 0);
-  };
-
-  floats(INPUTS.position, mesh.positions, 3);
-  floats(INPUTS.normal, mesh.normals, 3);
-  floats(INPUTS.uv, mesh.uvs, 2);
-  // without a skeleton every vertex follows the one matrix there is
-  const rig = skeleton
-    ? jointsOf(mesh, skeleton)
-    : { joints: new Uint16Array(mesh.influences.length), weights: mesh.weights };
-  floats(INPUTS.weights, rig.weights, 4);
-  upload(gl.ARRAY_BUFFER, rig.joints);
-  gl.enableVertexAttribArray(INPUTS.joints);
-  gl.vertexAttribIPointer(INPUTS.joints, 4, gl.UNSIGNED_SHORT, 0, 0);
-  upload(gl.ELEMENT_ARRAY_BUFFER, mesh.indices);
-  gl.bindVertexArray(null);
-  return { vertices, buffers };
-}
-
 function groundSquare(gl: WebGL2RenderingContext) {
-  const vertices = gl.createVertexArray();
-  gl.bindVertexArray(vertices);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(INPUTS.corner);
-  gl.vertexAttribPointer(INPUTS.corner, 2, gl.FLOAT, false, 0, 0);
-  gl.bindVertexArray(null);
-  return vertices;
-}
-
-function poseTexture(gl: WebGL2RenderingContext) {
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  return texture;
-}
-
-/** one grey pixel, for a part whose texture is missing or still loading */
-function colorTexture(gl: WebGL2RenderingContext) {
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  const pixel = new Uint8Array([140, 140, 146, 255]);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-  return texture;
-}
-
-function imageTexture(gl: WebGL2RenderingContext, image: ImageBitmap) {
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-  gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  return texture;
+  const { floats, done } = createVertices(gl);
+  floats(INPUTS.corner, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), 2);
+  return done().vertices;
 }

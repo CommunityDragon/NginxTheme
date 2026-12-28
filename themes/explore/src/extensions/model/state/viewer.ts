@@ -11,6 +11,9 @@ import { type Picks, picksHash, readPicks, subjectOf } from "./address.ts";
 import { boundsOf } from "./bounds.ts";
 import { type Camera, createCamera } from "./camera.ts";
 import type { Clip } from "./clips.ts";
+import type { EffectEntry } from "./effects/library.ts";
+import type { Moment } from "./effects/player.ts";
+import { createEffects } from "./effects.ts";
 import { type Downloads, startDownloads } from "./files.ts";
 import { loadModel, loadMotion, type Model } from "./model.ts";
 import { durationOf, type Motion, skinMatrices, worldsAt } from "./motion.ts";
@@ -51,6 +54,8 @@ export function createViewer(ext: PageExt) {
   /** the parts the visitor switched, by name; the others are as the skin has them */
   const switched = signal<ReadonlyMap<string, boolean>>(new Map());
   const canDraw = signal(true);
+  /** off for a look at the effects alone */
+  const isModelShown = signal(true);
   /** a download being put together: how many of its animations are in */
   const saving = signal<{ done: number; total: number } | undefined>(undefined);
 
@@ -73,6 +78,14 @@ export function createViewer(ext: PageExt) {
     }
     return shown;
   }
+
+  const effects = createEffects({
+    root,
+    character: subject.character,
+    signal: ext.signal,
+    redraw,
+    now: () => momentAt(time.value),
+  });
 
   // ---- loading ----
 
@@ -137,6 +150,7 @@ export function createViewer(ext: PageExt) {
     upload();
     frame();
     redraw();
+    effects.open(loaded);
   }
 
   /** the clip in the address, else the one that plays now, else the skin at rest */
@@ -204,6 +218,8 @@ export function createViewer(ext: PageExt) {
   let camera: Camera | undefined;
   let nextFrame = 0;
   let lastTick = 0;
+  /** the slider was moved: the effects have to go there too */
+  let hasJumped = false;
   /** where the spot under the model is: x, z and how wide */
   let ground = [0, 0, 1];
 
@@ -213,6 +229,9 @@ export function createViewer(ext: PageExt) {
     const start = () => {
       renderer = createRenderer(canvas);
       canDraw.value = renderer !== undefined;
+      if (renderer) {
+        effects.attach(renderer.gl);
+      }
       upload();
       redraw();
     };
@@ -224,12 +243,8 @@ export function createViewer(ext: PageExt) {
     canvas.addEventListener("webglcontextrestored", start, { signal: gone });
     const watch = new ResizeObserver(redraw);
     watch.observe(canvas);
-    // the spot on the ground has a colour for each theme
-    const themeWatch = new MutationObserver(redraw);
-    themeWatch.observe(document.documentElement, { attributeFilter: ["class"] });
     gone.addEventListener("abort", () => {
       watch.disconnect();
-      themeWatch.disconnect();
       cancelAnimationFrame(nextFrame);
       renderer?.dispose();
       renderer = undefined;
@@ -256,12 +271,15 @@ export function createViewer(ext: PageExt) {
 
   function tick(now: number) {
     nextFrame = 0;
-    const isRunning = playing.value && duration.value > 0;
+    const isRunning = playing.value && (duration.value > 0 || effects.player()?.isBusy() === true);
     if (isRunning) {
       // a page that was in the background goes on where it was
       const passed = lastTick > 0 ? Math.min(0.1, (now - lastTick) / 1000) : 0;
-      time.value = (time.value + passed * speed.value) % duration.value;
+      moveOn(passed * speed.value);
+    } else if (hasJumped) {
+      effects.player()?.replay(time.value, momentAt);
     }
+    hasJumped = false;
     lastTick = isRunning ? now : 0;
     draw();
     if (isRunning) {
@@ -269,25 +287,37 @@ export function createViewer(ext: PageExt) {
     }
   }
 
+  function moveOn(seconds: number) {
+    const next = time.value + seconds;
+    const isAgain = duration.value > 0 && next >= duration.value;
+    time.value = duration.value > 0 ? next % duration.value : 0;
+    effects.player()?.move(seconds, momentAt(time.value), isAgain);
+  }
+
   function draw() {
     if (!renderer || !camera) {
       return;
     }
-    const viewProjection = camera.viewProjection(renderer.resize());
-    const isDark = document.documentElement.classList.contains("dark");
     renderer.draw({
       parts: partsNow(),
+      isModelShown: isModelShown.value,
       matrices: matricesAt(time.value),
-      viewProjection,
-      ground: { place: ground, tint: isDark ? [0.1, 0.1, 0.11, 0.1] : [0, 0, 0, 0.16] },
+      view: camera.look(renderer.resize()),
+      effects: effects.layers(),
+      ground: { place: ground, tint: [0.1, 0.1, 0.11, 0.1] },
     });
+  }
+
+  /** the model at a time of its animation */
+  function momentAt(seconds: number): Moment {
+    const skeleton = model.value?.skeleton;
+    const worlds = skeleton ? worldsAt(skeleton, motion.value, seconds) : [];
+    return { clip: clip.value, time: seconds, worlds };
   }
 
   function matricesAt(seconds: number) {
     const skeleton = model.value?.skeleton;
-    return skeleton
-      ? skinMatrices(skeleton, worldsAt(skeleton, motion.value, seconds))
-      : STANDING_STILL;
+    return skeleton ? skinMatrices(skeleton, momentAt(seconds).worlds) : STANDING_STILL;
   }
 
   /** looks at the whole of the model as the animation moves it, and puts the spot under it */
@@ -368,6 +398,8 @@ export function createViewer(ext: PageExt) {
     speed,
     time,
     canDraw,
+    isModelShown,
+    effects,
     saving,
     isOn,
     attach,
@@ -385,6 +417,17 @@ export function createViewer(ext: PageExt) {
         playing.value = false;
         time.value = to;
       });
+      hasJumped = true;
+      redraw();
+    },
+    /** plays one of the skin's effects over and over, or stops it */
+    pickEffect(entry: EffectEntry) {
+      playing.value = true;
+      effects.pick(entry);
+      redraw();
+    },
+    toggleModel() {
+      isModelShown.value = !isModelShown.value;
       redraw();
     },
     toggle(part: MeshPart) {

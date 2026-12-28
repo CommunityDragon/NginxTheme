@@ -57,6 +57,8 @@ const clip = (values: Partial<Clip> = {}): Clip => ({
   frameTime: 0,
   partChanges: [],
   snaps: [],
+  effects: [],
+  idleSwitches: [],
   ...values,
 });
 

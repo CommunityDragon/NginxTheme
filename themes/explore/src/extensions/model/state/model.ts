@@ -15,6 +15,8 @@ export interface Texture {
 }
 
 export interface Model {
+  /** the skin's .bin.json, which also names its effects; empty for a mesh no skin names */
+  bin: BinJson;
   look: SkinModel;
   /** every model of the skin, this one included */
   looks: SkinModel[];
@@ -61,6 +63,7 @@ export async function loadModel(
     return undefined;
   }
   return {
+    bin: bin ?? {},
     look,
     looks,
     mesh,

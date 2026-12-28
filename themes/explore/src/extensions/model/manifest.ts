@@ -4,7 +4,8 @@ import type { Manifest } from "../../api";
 /** ?view=model on a character's folder; the details panel offers it for .skn files */
 export default {
   name: "3D models",
-  description: "Shows a League character in 3D with its animations, and saves it as .glb.",
+  description:
+    "Shows a League character in 3D with its animations and effects, and saves it as .glb.",
   page: true,
   contributes: {
     view: true,

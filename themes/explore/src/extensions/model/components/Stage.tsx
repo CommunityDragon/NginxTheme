@@ -1,4 +1,5 @@
-// The stage: the canvas the model stands on, with what there is to say about it on top.
+// The stage: the canvas the model stands on, with what there is to say about it on top. It is dark in
+// either theme, as most effects are light and would not show on white.
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
@@ -25,7 +26,7 @@ export const Stage: FunctionComponent<StageProps> = ({ t, viewer, name }) => {
   }, []);
 
   return (
-    <div class="model-stage" aria-busy={viewer.status.value === "loading"}>
+    <div class="model-stage dark" aria-busy={viewer.status.value === "loading"}>
       <canvas
         ref={canvas}
         class="model-stage__canvas"

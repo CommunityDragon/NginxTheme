@@ -576,15 +576,36 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
 | `skin`, `clips`, `files`                           | which files a skin uses (from its `.bin.json`), and the animations' names                 |
 | `model`                                            | `loadModel`: all of the above for one skin                                                |
 | `motion`, `matrix`, `bounds`, `camera`, `renderer` | the pose at a moment, the space it takes, where to look from, and drawing it with WebGL 2 |
+| `graphics`                                         | the bits of WebGL that the model and its effects share                                    |
+| `effects.ts`, `effects/`                           | the game's effects on the model, see below                                                |
 | `glb`, `save`                                      | write the `.glb` and hand it to the browser                                               |
 | `viewer`                                           | the state the components read, and the one place that changes it                          |
 
 - **No 3D library.** Drawing one skinned model takes a shader and about 300 lines. The whole
-  extension is 18 KB gzipped, loaded only by its view; three.js alone is several times that.
+  extension is a few dozen KB gzipped, loaded only by its view; three.js alone is several times that.
 - **Left and right.** Riot's files are left-handed. The readers mirror x while reading, so
   everything after them, the `.glb` too, is right-handed.
 - **Animations** (`.skl`, `.anm`) are online for the newest live patch and PBE only. Any other patch
   shows the model standing still and says so.
+- **Effects.** The orb in Ahri's hand and everything her spells send out are effects: a definition in
+  a `.bin.json` lists _emitters_, each of which sends out particles. The viewer plays them as the
+  game does: the ones a skin always has, the ones an animation starts at one of its frames, and any
+  the visitor picks from the list. They need files that are online for the newest live patch and PBE
+  only (`_multi.bin.json`, `.scb`). What each field means comes from the
+  [LoL Meta Wiki](https://meta-wiki.leaguetoolkit.dev). `effects.ts` is the state the components
+  read; the rest is loaded once a model is on screen, in `effects/`:
+
+  | Files                         | What they do                                                                        |
+  | ----------------------------- | ----------------------------------------------------------------------------------- |
+  | `definition`, `values`        | an effect as the game's files describe it, and the curves its numbers are           |
+  | `library`, `objects`, `names` | find a champion's effects, name them, and fetch what they are made of               |
+  | `scb`                         | reads the plain meshes that particles can be                                        |
+  | `simulation`                  | the particles: born, moved, turned, gone. The same seed gives the same picture      |
+  | `player`, `stage`             | which effects are on the model now, and where; tied to the viewer's clock           |
+  | `geometry`, `uv`, `painter`   | what a particle looks like, and drawing them all in the game's order                |
+  | `space`                       | turns and places. **This folder stays left-handed**; the painter mirrors at the end |
+
+  Not drawn: effects that bend what is behind them, and shadows and lights they throw on the model.
 - **Tests.** `tooling/model/*.test.ts` build small files in each format themselves: Riot's files
   don't go in this repo. The real ones are checked with
   `node tooling/model/check-champions.ts [name ...]`, which reads every file of about 45 champions

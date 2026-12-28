@@ -19,6 +19,24 @@ export interface JointSnap {
   target: string;
 }
 
+/** an effect a clip starts at one of its frames */
+export interface ClipEffect {
+  from: number;
+  /** the frame it stops at, Infinity for one that goes on until it is over */
+  to: number;
+  /** the skin's name for it */
+  key: string;
+  /** a joint for each copy of it, "" for the model itself, and the joint its beams go to */
+  places: { joint: string; target: string }[];
+  scale: number;
+  /** starts again every time the clip does */
+  isRepeated: boolean;
+  /** stops when another clip plays */
+  isStopped: boolean;
+  /** stays where it started instead of following its joint */
+  isLeft: boolean;
+}
+
 /** an animation of a skin */
 export interface Clip {
   /** the game's name for it ("Attack1_ToIdle"), else its file's */
@@ -34,6 +52,9 @@ export interface Clip {
   frameTime: number;
   partChanges: PartChange[];
   snaps: JointSnap[];
+  effects: ClipEffect[];
+  /** the frames from which the effects a skin always has are shown or hidden, in order */
+  idleSwitches: { from: number; isShown: boolean }[];
 }
 
 /** the clips of a skin, the ones people look for first at the top */
@@ -52,6 +73,13 @@ interface GraphEvent {
   mHideSubmeshList?: string[];
   mJointNameToOverride?: string;
   mJointNameToSnapTo?: string;
+  mEffectKey?: string;
+  mParticleEventDataPairList?: { mBoneName?: string; mTargetBoneName?: string }[];
+  scale?: number;
+  mIsLoop?: boolean;
+  mIsKillEvent?: boolean;
+  mIsDetachable?: boolean;
+  mShow?: boolean;
 }
 
 interface GraphClip {
@@ -130,7 +158,9 @@ function readClip(key: string, data: GraphClip, character: string): Clip | undef
   }
   const file = filePath(path);
   const name = isHash(key) ? nameOfFile(file, character) : key;
+
   const events = Object.values(data.mEventDataMap ?? {});
+  const eventsOf = (type: string) => events.filter((event) => event.__type === type);
   return {
     name,
     label: labelOf(name),
@@ -138,10 +168,12 @@ function readClip(key: string, data: GraphClip, character: string): Clip | undef
     from: data.startFrame ?? 0,
     to: data.EndFrame ?? Number.POSITIVE_INFINITY,
     frameTime: data.mTickDuration ?? 0,
-    partChanges: events
-      .filter((event) => event.__type === "SubmeshVisibilityEventData")
-      .map(partChange),
-    snaps: events.filter((event) => event.__type === "JointSnapEventData").map(jointSnap),
+    partChanges: eventsOf("SubmeshVisibilityEventData").map(partChange),
+    snaps: eventsOf("JointSnapEventData").map(jointSnap),
+    effects: eventsOf("ParticleEventData").map(clipEffect),
+    idleSwitches: eventsOf("IdleParticlesVisibilityEventData")
+      .map(({ mStartFrame = 0, mShow = false }) => ({ from: mStartFrame, isShown: mShow }))
+      .sort((one, other) => one.from - other.from),
   };
 }
 
@@ -160,6 +192,19 @@ const jointSnap = (event: GraphEvent): JointSnap => ({
   ...framesOf(event),
   joint: event.mJointNameToOverride ?? "",
   target: event.mJointNameToSnapTo ?? "",
+});
+
+const clipEffect = (event: GraphEvent): ClipEffect => ({
+  ...framesOf(event),
+  key: event.mEffectKey ?? "",
+  places: (event.mParticleEventDataPairList ?? []).map((pair) => ({
+    joint: pair.mBoneName ?? "",
+    target: pair.mTargetBoneName ?? "",
+  })),
+  scale: event.scale ?? 1,
+  isRepeated: event.mIsLoop ?? true,
+  isStopped: event.mIsKillEvent ?? true,
+  isLeft: event.mIsDetachable ?? false,
 });
 
 /** ".../lux_skin07_transform_water.anm" as "transform_water": without the character and the skin */
