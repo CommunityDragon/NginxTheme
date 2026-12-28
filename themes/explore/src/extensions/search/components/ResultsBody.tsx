@@ -1,6 +1,7 @@
 // What the result area holds: the list, or the one notice that fits (error, empty, loading).
 import type { ComponentChildren, FunctionComponent } from "preact";
 import type { PaletteState } from "../state/use-palette";
+import { InsideLink } from "./InsideLink";
 import { ResultList } from "./ResultList";
 
 /** ResultsBody's props */
@@ -68,23 +69,26 @@ function emptyNotice(palette: PaletteState) {
   return (
     <div class="search-results__message">
       <div>{translate("palette.empty", { q: palette.query.trim() })}</div>
-      {palette.folderFound ? (
-        [
-          <div class="search-results__hint" key="fh">
-            {translate("palette.folderHint")}
-          </div>,
-          <button
-            class="search-results__button"
-            type="button"
-            key="fb"
-            onClick={() => palette.pickScope("all")}
-          >
-            {translate("palette.patch")}
-          </button>,
-        ]
-      ) : (
-        <div class="search-results__hint">{translate("palette.emptyHint")}</div>
-      )}
+      {palette.folderFound
+        ? [
+            <div class="search-results__hint" key="fh">
+              {translate("palette.folderHint")}
+            </div>,
+            <button
+              class="search-results__button"
+              type="button"
+              key="fb"
+              onClick={() => palette.pickScope("all")}
+            >
+              {translate("palette.patch")}
+            </button>,
+          ]
+        : [
+            <div class="search-results__hint" key="eh">
+              {translate("palette.emptyHint")}
+            </div>,
+            <InsideLink key="il" palette={palette} class="search-results__button" />,
+          ]}
     </div>
   );
 }

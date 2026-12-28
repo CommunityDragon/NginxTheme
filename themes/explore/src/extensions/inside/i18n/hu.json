@@ -1,0 +1,38 @@
+{
+  "find": "Keresett szöveg, például BaseDamage",
+  "path": "Csak olyan útvonalakon, amelyekben…",
+  "case": "Kis- és nagybetű megkülönböztetése",
+  "patch": "Patch",
+  "more": "További fájlok",
+  "searching": "Keresés…",
+  "short": "Írj be legalább 3 betűt.",
+  "none": "Egyetlen fájlban sincs ez a szöveg.",
+  "noneHere": "Ebben a részben egyetlen fájlban sincs ez a szöveg.",
+  "missing": "Csak a League legújabb patche és a PBE kereshető.",
+  "crowded": "Most túl sok keresés fut. Próbáld újra egy pillanat múlva.",
+  "failed": "A kereső nem válaszolt. Próbáld újra egy pillanat múlva.",
+  "again": "Újra",
+  "everywhere": "Keresés mindenhol",
+  "onLatest": "Keresés itt: latest",
+  "try": "Például:",
+  "lookIn": "Keresés itt",
+  "folder": "Megjelenítés a mappájában",
+  "files": {
+    "one": "{n} fájl",
+    "other": "{n} fájl"
+  },
+  "first": {
+    "one": "Az első fájl",
+    "other": "Az első {n} fájl"
+  },
+  "places": {
+    "one": "{n} találat",
+    "other": "{n} találat"
+  },
+  "in_all": "Minden",
+  "in_characters": "Hősök és egységek",
+  "in_text": "Szövegek a játékban",
+  "in_client": "Kliensadatok",
+  "in_maps": "Térképek",
+  "in_interface": "Kezelőfelület"
+}

@@ -503,7 +503,7 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
     once the lazy file is merged.
   - The game-data views (champion, runes, emblem, tftplan) import `<locale>.json?words`, trimmed to
     their own namespaces (`WORDS`).
-  - Extensions with a lot of text (bin, cdn, docs) keep their own `i18n/<tag>.json`, loaded with an
+  - Extensions with a lot of text (bin, cdn, docs, inside) keep their own `i18n/<tag>.json`, loaded with an
     `import.meta.glob`. `loadStrings()` (`lib/dict.ts`) returns `tr(key, vars, count?)`, which
     handles plurals the same way.
 - **A link inside a sentence** is one key with a `{name}` placeholder and a child marked

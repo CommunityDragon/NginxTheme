@@ -31,11 +31,12 @@ const GAMES_UPSTREAM = (
   process.env.GAMES_UPSTREAM || "https://explore.communitydragon.org"
 ).replace(/\/$/, "");
 const src = join(root, "src");
-const OTHER_GAME_PATH = new RegExp(
-  `^/(json/)?(${gameList(src, await readManifests(src))
+// ... and so does the search inside files (/inside/)
+const ON_EXPLORE_ONLY = new RegExp(
+  `^/((json/)?(${gameList(src, await readManifests(src))
     .filter((game) => !game.main)
     .map((game) => game.id)
-    .join("|")})(/|$)`,
+    .join("|")})(/|$)|inside/)`,
 );
 const PORT = Number(process.env.PORT || 5173);
 const CONTENT_TYPES: Record<string, string> = {
@@ -71,7 +72,7 @@ async function upstream(url: string): Promise<UpstreamPage> {
   if (hit && Date.now() - hit.fetchedAt < 5 * 60e3) {
     return hit;
   }
-  const response = await fetch((OTHER_GAME_PATH.test(url) ? GAMES_UPSTREAM : UPSTREAM) + url, {
+  const response = await fetch((ON_EXPLORE_ONLY.test(url) ? GAMES_UPSTREAM : UPSTREAM) + url, {
     headers: {
       "accept-encoding": "identity",
       "user-agent": "cdragon-theme-dev",

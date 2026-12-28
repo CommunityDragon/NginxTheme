@@ -1,0 +1,41 @@
+{
+  "find": "Texto a procurar, como BaseDamage",
+  "path": "Só em caminhos com…",
+  "case": "Diferenciar maiúsculas de minúsculas",
+  "patch": "Patch",
+  "more": "Mostrar mais arquivos",
+  "searching": "Buscando…",
+  "short": "Digite pelo menos 3 letras.",
+  "none": "Nenhum arquivo contém este texto.",
+  "noneHere": "Nenhum arquivo desta parte contém este texto.",
+  "missing": "Só dá para buscar no patch mais recente do League e no PBE.",
+  "crowded": "Há buscas demais agora. Tente de novo em instantes.",
+  "failed": "A busca não respondeu. Tente de novo em instantes.",
+  "again": "Tentar de novo",
+  "everywhere": "Buscar em tudo",
+  "onLatest": "Buscar em latest",
+  "try": "Por exemplo:",
+  "lookIn": "Buscar em",
+  "folder": "Mostrar na pasta",
+  "files": {
+    "one": "{n} arquivo",
+    "many": "{n} arquivos",
+    "other": "{n} arquivos"
+  },
+  "first": {
+    "one": "O {n} primeiro arquivo",
+    "many": "Os primeiros {n} arquivos",
+    "other": "Os primeiros {n} arquivos"
+  },
+  "places": {
+    "one": "{n} ocorrência",
+    "many": "{n} ocorrências",
+    "other": "{n} ocorrências"
+  },
+  "in_all": "Tudo",
+  "in_characters": "Campeões e unidades",
+  "in_text": "Textos do jogo",
+  "in_client": "Dados do cliente",
+  "in_maps": "Mapas",
+  "in_interface": "Interface"
+}

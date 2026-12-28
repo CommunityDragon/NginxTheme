@@ -1,0 +1,217 @@
+/* Search inside files (?view=inside) */
+.inside {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.inside-fields__text.filter {
+  width: 100%;
+  height: 48px;
+  gap: 11px;
+  padding: 0 12px 0 15px;
+  border-radius: 15px;
+}
+.inside-fields__text.filter input {
+  font-size: 16px;
+}
+.inside-fields__options {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.inside-fields__path.filter {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.inside-fields__case {
+  flex: none;
+  width: 42px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.inside-fields__case:hover {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.inside-fields__case[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.inside-fields__patch.segmented-control {
+  flex: none;
+}
+.inside-fields__patch.segmented-control a {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+}
+.inside-fields__patch.segmented-control a.on {
+  background: var(--glass-pop);
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+.dark .inside-fields__patch.segmented-control a.on {
+  background: var(--hover-strong);
+}
+/* the side column has the patches where it shows */
+@media (min-width: 1241px) {
+  .inside-fields__patch.segmented-control {
+    display: none;
+  }
+}
+
+.inside-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 4px 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.inside-examples button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--hover);
+  color: var(--fg);
+  font: 500 12.5px var(--mono);
+}
+.inside-examples button:hover {
+  background: var(--hover-strong);
+}
+
+.inside-found {
+  transition: opacity 0.15s;
+}
+.inside-found.is-waiting {
+  opacity: 0.5;
+}
+.inside-found__count {
+  margin: 18px 4px 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.inside-found > .btn {
+  display: flex;
+  min-width: 190px;
+  margin: 18px auto 0;
+}
+.inside-file {
+  margin-bottom: 10px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+.inside-file--empty {
+  height: 178px;
+}
+.inside-file h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 0;
+  padding: 6px 10px 8px;
+  font-size: 13.5px;
+  font-weight: 450;
+  line-height: 20px;
+}
+.inside-file h3 > .i {
+  align-self: flex-start;
+  flex: none;
+  margin-top: 3px;
+  color: var(--faint);
+}
+.inside-file h3 a {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inside-file h3 a:hover .inside-file__name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.inside-file h3 small {
+  flex: none;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.inside-file__folder {
+  color: var(--muted);
+}
+.inside-file__name {
+  font-weight: 600;
+}
+.inside-file__place {
+  display: block;
+  padding: 7px 10px 8px;
+  border-radius: 11px;
+}
+.inside-file__place:hover {
+  background: var(--hover);
+}
+.inside-file__place code {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--muted);
+  font: 12.5px / 1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+.inside-file__place mark {
+  color: var(--fg);
+  font-weight: 600;
+}
+.inside-file__keys {
+  display: flex;
+  margin-bottom: 2px;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.inside-file__keys > span {
+  flex: 0 1 auto;
+  min-width: 2ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.inside-file__keys > span + span::before {
+  content: "›";
+  margin: 0 6px;
+}
+.inside-notice p {
+  margin: 0 0 14px;
+}
+.inside-notice .btn {
+  display: inline-flex;
+}
+@media (max-width: 640px) {
+  .inside-file__place code {
+    -webkit-line-clamp: 6;
+  }
+}
+@media (pointer: coarse) {
+  .inside-fields__case,
+  .inside-fields__path.filter,
+  .inside-examples button {
+    height: 44px;
+  }
+  .inside-fields__patch.segmented-control a {
+    height: 38px;
+  }
+}

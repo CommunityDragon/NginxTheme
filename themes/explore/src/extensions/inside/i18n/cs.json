@@ -1,0 +1,44 @@
+{
+  "find": "Hledaný text, třeba BaseDamage",
+  "path": "Jen v cestách s…",
+  "case": "Rozlišovat velká a malá písmena",
+  "patch": "Patch",
+  "more": "Zobrazit další soubory",
+  "searching": "Hledání…",
+  "short": "Napiš aspoň 3 písmena.",
+  "none": "Tento text není v žádném souboru.",
+  "noneHere": "Tento text není v žádném souboru této části.",
+  "missing": "Prohledávat jde jen nejnovější patch League a PBE.",
+  "crowded": "Právě se hledá příliš mnoho. Zkus to za chvíli znovu.",
+  "failed": "Hledání neodpovědělo. Zkus to za chvíli znovu.",
+  "again": "Zkusit znovu",
+  "everywhere": "Hledat všude",
+  "onLatest": "Hledat v latest",
+  "try": "Například:",
+  "lookIn": "Hledat v",
+  "folder": "Zobrazit ve složce",
+  "files": {
+    "one": "{n} soubor",
+    "few": "{n} soubory",
+    "many": "{n} souboru",
+    "other": "{n} souborů"
+  },
+  "first": {
+    "one": "První soubor",
+    "few": "První {n} soubory",
+    "many": "Prvních {n} souboru",
+    "other": "Prvních {n} souborů"
+  },
+  "places": {
+    "one": "{n} výskyt",
+    "few": "{n} výskyty",
+    "many": "{n} výskytu",
+    "other": "{n} výskytů"
+  },
+  "in_all": "Vše",
+  "in_characters": "Šampioni a jednotky",
+  "in_text": "Texty ve hře",
+  "in_client": "Data klienta",
+  "in_maps": "Mapy",
+  "in_interface": "Rozhraní"
+}

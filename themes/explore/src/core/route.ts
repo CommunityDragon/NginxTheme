@@ -7,6 +7,7 @@
 //   /lol/latest/game/assets/characters/ahri/?bin=ahri.bin        bin        src/extensions/bin
 //   /lol/latest/?view=cdn, /lol/?view=docs                       cdn, docs  src/extensions/cdn,docs
 //   /lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/champions/  champion
+//   /lol/latest/?view=inside&q=ahri                              inside     src/extensions/inside
 //   .../v1/?view=runes (perks.json lives in .../v1/)                         runes
 //   /lol/latest/game/assets/loadouts/summoneremblems/            emblem
 //   /lol/latest/plugins/rcp-fe-lol-static-assets/global/default/ranked-emblem/ emblem

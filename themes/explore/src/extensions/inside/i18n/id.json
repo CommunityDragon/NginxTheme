@@ -1,0 +1,35 @@
+{
+  "find": "Teks yang dicari, misalnya BaseDamage",
+  "path": "Hanya di jalur yang memuat…",
+  "case": "Bedakan huruf besar dan kecil",
+  "patch": "Patch",
+  "more": "Tampilkan lebih banyak file",
+  "searching": "Mencari…",
+  "short": "Ketik minimal 3 huruf.",
+  "none": "Tidak ada file yang memuat teks ini.",
+  "noneHere": "Tidak ada file di bagian ini yang memuat teks ini.",
+  "missing": "Hanya patch terbaru League dan PBE yang bisa ditelusuri.",
+  "crowded": "Terlalu banyak pencarian saat ini. Coba lagi sebentar lagi.",
+  "failed": "Pencarian tidak menjawab. Coba lagi sebentar lagi.",
+  "again": "Coba lagi",
+  "everywhere": "Cari di semua file",
+  "onLatest": "Cari di latest",
+  "try": "Misalnya:",
+  "lookIn": "Cari di",
+  "folder": "Tampilkan di foldernya",
+  "files": {
+    "other": "{n} file"
+  },
+  "first": {
+    "other": "{n} file pertama"
+  },
+  "places": {
+    "other": "{n} kecocokan"
+  },
+  "in_all": "Semua",
+  "in_characters": "Champion dan unit",
+  "in_text": "Teks dalam game",
+  "in_client": "Data klien",
+  "in_maps": "Peta",
+  "in_interface": "Antarmuka"
+}

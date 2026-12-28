@@ -1,0 +1,35 @@
+{
+  "find": "要尋找的文字，例如 BaseDamage",
+  "path": "只在包含以下內容的路徑中…",
+  "case": "區分大小寫",
+  "patch": "版本",
+  "more": "顯示更多檔案",
+  "searching": "正在搜尋…",
+  "short": "請至少輸入 3 個字母或 1 個中文字。",
+  "none": "沒有檔案包含這段文字。",
+  "noneHere": "這個範圍內沒有檔案包含這段文字。",
+  "missing": "目前只能搜尋英雄聯盟的最新版本和 PBE。",
+  "crowded": "現在搜尋的人太多了，請稍後再試。",
+  "failed": "搜尋沒有回應，請稍後再試。",
+  "again": "重試",
+  "everywhere": "搜尋全部檔案",
+  "onLatest": "搜尋 latest",
+  "try": "例如：",
+  "lookIn": "搜尋範圍",
+  "folder": "在資料夾中顯示",
+  "files": {
+    "other": "{n} 個檔案"
+  },
+  "first": {
+    "other": "前 {n} 個檔案"
+  },
+  "places": {
+    "other": "{n} 處"
+  },
+  "in_all": "全部",
+  "in_characters": "英雄和單位",
+  "in_text": "遊戲內文字",
+  "in_client": "用戶端資料",
+  "in_maps": "地圖",
+  "in_interface": "介面"
+}

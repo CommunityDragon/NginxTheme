@@ -3,6 +3,7 @@
 // components draw. The hooks run in a fixed order below (effects depend on it); keep it. The keys
 // are ./keyboard.ts, what choosing a row does ./actions.ts, the pure part ./derive.ts.
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { insideUrl } from "../../../lib/inside-url";
 import { rowActions } from "./actions";
 import {
   bodyOf,
@@ -79,6 +80,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     recentSearchCount,
     chosen,
     facts,
+    insideUrl: insideUrl(opts.patch, question.query),
   });
 }
 
@@ -123,6 +125,8 @@ interface Composed {
   recentSearchCount: number;
   chosen: number;
   facts: PaletteFacts;
+  /** the same text searched inside the files; "" where that is not possible */
+  insideUrl: string;
 }
 
 /** everything the palette's components draw from, and their handlers */
@@ -173,6 +177,7 @@ function paletteState(palette: Composed) {
       question.setScope(choice);
       focusIn();
     },
+    insideUrl: palette.insideUrl,
     // the list
     body: bodyOf(facts),
     rows,

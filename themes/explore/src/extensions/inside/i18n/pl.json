@@ -1,0 +1,44 @@
+{
+  "find": "Szukany tekst, np. BaseDamage",
+  "path": "Tylko w ścieżkach z…",
+  "case": "Uwzględniaj wielkość liter",
+  "patch": "Patch",
+  "more": "Pokaż więcej plików",
+  "searching": "Szukanie…",
+  "short": "Wpisz co najmniej 3 litery.",
+  "none": "Żaden plik nie zawiera tego tekstu.",
+  "noneHere": "Żaden plik w tej części nie zawiera tego tekstu.",
+  "missing": "Przeszukiwać można tylko najnowszy patch League i PBE.",
+  "crowded": "W tej chwili jest zbyt wiele wyszukiwań. Spróbuj za moment.",
+  "failed": "Wyszukiwarka nie odpowiedziała. Spróbuj za moment.",
+  "again": "Spróbuj ponownie",
+  "everywhere": "Szukaj wszędzie",
+  "onLatest": "Szukaj w latest",
+  "try": "Na przykład:",
+  "lookIn": "Szukaj w",
+  "folder": "Pokaż w folderze",
+  "files": {
+    "one": "{n} plik",
+    "few": "{n} pliki",
+    "many": "{n} plików",
+    "other": "{n} pliku"
+  },
+  "first": {
+    "one": "Pierwszy plik",
+    "few": "Pierwsze {n} pliki",
+    "many": "Pierwszych {n} plików",
+    "other": "Pierwsze {n} pliku"
+  },
+  "places": {
+    "one": "{n} trafienie",
+    "few": "{n} trafienia",
+    "many": "{n} trafień",
+    "other": "{n} trafienia"
+  },
+  "in_all": "Wszystko",
+  "in_characters": "Bohaterowie i jednostki",
+  "in_text": "Teksty w grze",
+  "in_client": "Dane klienta",
+  "in_maps": "Mapy",
+  "in_interface": "Interfejs"
+}

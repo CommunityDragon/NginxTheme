@@ -1,0 +1,35 @@
+{
+  "find": "Nội dung cần tìm, ví dụ BaseDamage",
+  "path": "Chỉ trong đường dẫn có…",
+  "case": "Phân biệt chữ hoa và chữ thường",
+  "patch": "Phiên bản",
+  "more": "Hiện thêm tệp",
+  "searching": "Đang tìm…",
+  "short": "Nhập ít nhất 3 chữ cái.",
+  "none": "Không có tệp nào chứa nội dung này.",
+  "noneHere": "Không có tệp nào trong phần này chứa nội dung này.",
+  "missing": "Chỉ tìm được trong phiên bản mới nhất của League và PBE.",
+  "crowded": "Hiện có quá nhiều lượt tìm. Hãy thử lại sau giây lát.",
+  "failed": "Chức năng tìm không phản hồi. Hãy thử lại sau giây lát.",
+  "again": "Thử lại",
+  "everywhere": "Tìm ở mọi nơi",
+  "onLatest": "Tìm trong latest",
+  "try": "Ví dụ:",
+  "lookIn": "Tìm trong",
+  "folder": "Hiện trong thư mục",
+  "files": {
+    "other": "{n} tệp"
+  },
+  "first": {
+    "other": "{n} tệp đầu tiên"
+  },
+  "places": {
+    "other": "{n} chỗ"
+  },
+  "in_all": "Tất cả",
+  "in_characters": "Tướng và đơn vị",
+  "in_text": "Văn bản trong trò chơi",
+  "in_client": "Dữ liệu ứng dụng",
+  "in_maps": "Bản đồ",
+  "in_interface": "Giao diện"
+}

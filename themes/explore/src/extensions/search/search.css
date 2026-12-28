@@ -476,6 +476,43 @@
     transition: none;
   }
 }
+/* the scope row, with the way to the search inside files at its end */
+.search-scope-row {
+  display: flex;
+  align-items: flex-start;
+  flex: none;
+}
+.search-scope-row > .search-scope {
+  flex: 1;
+}
+.search-scope-row__inside {
+  flex: none;
+  margin-right: 14px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  color: var(--muted, #5c5c66);
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: normal;
+  white-space: nowrap;
+}
+.search-scope-row__inside:hover {
+  background: var(--hover, rgba(0, 0, 0, 0.05));
+  color: var(--fg, #18181b);
+}
+/* a phone has no room beside the folder and patch buttons: the empty result offers it there */
+@media (max-width: 640px) {
+  .search-scope-row__inside {
+    display: none;
+  }
+}
+@media (hover: none) and (min-width: 641px) {
+  .search-scope-row__inside {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
 /* the input bar: field, Cancel (touch / small screens) and the loading bar under it */
 .search-bar {
   position: relative;

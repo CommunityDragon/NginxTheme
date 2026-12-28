@@ -1,0 +1,38 @@
+{
+  "find": "Tekst om te zoeken, zoals BaseDamage",
+  "path": "Alleen in paden met…",
+  "case": "Let op hoofdletters",
+  "patch": "Patch",
+  "more": "Meer bestanden tonen",
+  "searching": "Zoeken…",
+  "short": "Typ minstens 3 letters.",
+  "none": "Geen enkel bestand bevat deze tekst.",
+  "noneHere": "Geen enkel bestand in dit deel bevat deze tekst.",
+  "missing": "Alleen de nieuwste patch van League en de PBE zijn te doorzoeken.",
+  "crowded": "Er wordt nu te veel gezocht. Probeer het zo opnieuw.",
+  "failed": "De zoekfunctie gaf geen antwoord. Probeer het zo opnieuw.",
+  "again": "Opnieuw proberen",
+  "everywhere": "Overal zoeken",
+  "onLatest": "Zoek in latest",
+  "try": "Bijvoorbeeld:",
+  "lookIn": "Zoek in",
+  "folder": "In de map tonen",
+  "files": {
+    "one": "{n} bestand",
+    "other": "{n} bestanden"
+  },
+  "first": {
+    "one": "Het eerste bestand",
+    "other": "De eerste {n} bestanden"
+  },
+  "places": {
+    "one": "{n} keer",
+    "other": "{n} keer"
+  },
+  "in_all": "Alles",
+  "in_characters": "Champions en units",
+  "in_text": "Teksten in het spel",
+  "in_client": "Clientgegevens",
+  "in_maps": "Maps",
+  "in_interface": "Interface"
+}

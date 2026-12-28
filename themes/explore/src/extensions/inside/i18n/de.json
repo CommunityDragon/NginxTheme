@@ -1,0 +1,38 @@
+{
+  "find": "Gesuchter Text, z. B. BaseDamage",
+  "path": "Nur in Pfaden mit …",
+  "case": "Groß- und Kleinschreibung beachten",
+  "patch": "Patch",
+  "more": "Mehr Dateien anzeigen",
+  "searching": "Suche läuft …",
+  "short": "Gib mindestens 3 Buchstaben ein.",
+  "none": "Keine Datei enthält diesen Text.",
+  "noneHere": "Keine Datei in diesem Teil enthält diesen Text.",
+  "missing": "Nur der neueste League-Patch und der PBE lassen sich durchsuchen.",
+  "crowded": "Gerade wird zu viel gesucht. Versuch es gleich noch einmal.",
+  "failed": "Die Suche hat nicht geantwortet. Versuch es gleich noch einmal.",
+  "again": "Erneut versuchen",
+  "everywhere": "Überall suchen",
+  "onLatest": "In latest suchen",
+  "try": "Zum Beispiel:",
+  "lookIn": "Suchen in",
+  "folder": "Im Ordner anzeigen",
+  "files": {
+    "one": "{n} Datei",
+    "other": "{n} Dateien"
+  },
+  "first": {
+    "one": "Die erste Datei",
+    "other": "Die ersten {n} Dateien"
+  },
+  "places": {
+    "one": "{n} Treffer",
+    "other": "{n} Treffer"
+  },
+  "in_all": "Alles",
+  "in_characters": "Champions und Einheiten",
+  "in_text": "Texte im Spiel",
+  "in_client": "Clientdaten",
+  "in_maps": "Karten",
+  "in_interface": "Oberfläche"
+}

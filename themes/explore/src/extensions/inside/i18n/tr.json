@@ -1,0 +1,38 @@
+{
+  "find": "Aranacak metin, örneğin BaseDamage",
+  "path": "Yalnızca şunu içeren yollarda…",
+  "case": "Büyük/küçük harfe duyarlı",
+  "patch": "Yama",
+  "more": "Daha fazla dosya göster",
+  "searching": "Aranıyor…",
+  "short": "En az 3 harf yaz.",
+  "none": "Bu metin hiçbir dosyada yok.",
+  "noneHere": "Bu metin bu bölümdeki hiçbir dosyada yok.",
+  "missing": "Yalnızca League’in en yeni yaması ve PBE aranabilir.",
+  "crowded": "Şu anda çok fazla arama var. Birazdan yeniden dene.",
+  "failed": "Arama yanıt vermedi. Birazdan yeniden dene.",
+  "again": "Yeniden dene",
+  "everywhere": "Her yerde ara",
+  "onLatest": "latest içinde ara",
+  "try": "Örneğin:",
+  "lookIn": "Şurada ara",
+  "folder": "Klasöründe göster",
+  "files": {
+    "one": "{n} dosya",
+    "other": "{n} dosya"
+  },
+  "first": {
+    "one": "İlk dosya",
+    "other": "İlk {n} dosya"
+  },
+  "places": {
+    "one": "{n} eşleşme",
+    "other": "{n} eşleşme"
+  },
+  "in_all": "Her şey",
+  "in_characters": "Şampiyonlar ve birimler",
+  "in_text": "Oyundaki metinler",
+  "in_client": "İstemci verileri",
+  "in_maps": "Haritalar",
+  "in_interface": "Arayüz"
+}

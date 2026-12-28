@@ -1,0 +1,35 @@
+{
+  "find": "찾을 텍스트(예: BaseDamage)",
+  "path": "경로에 이 단어가 있는 파일만…",
+  "case": "대소문자 구분",
+  "patch": "패치",
+  "more": "파일 더 보기",
+  "searching": "검색 중…",
+  "short": "영문은 3자, 한글은 1자 이상 입력하세요.",
+  "none": "이 텍스트가 들어 있는 파일이 없습니다.",
+  "noneHere": "이 범위에는 이 텍스트가 들어 있는 파일이 없습니다.",
+  "missing": "League 최신 패치와 PBE만 검색할 수 있습니다.",
+  "crowded": "지금 검색이 너무 많습니다. 잠시 후 다시 시도하세요.",
+  "failed": "검색이 응답하지 않았습니다. 잠시 후 다시 시도하세요.",
+  "again": "다시 시도",
+  "everywhere": "전체에서 찾기",
+  "onLatest": "latest에서 검색",
+  "try": "예:",
+  "lookIn": "찾을 범위",
+  "folder": "폴더에서 보기",
+  "files": {
+    "other": "파일 {n}개"
+  },
+  "first": {
+    "other": "처음 {n}개 파일"
+  },
+  "places": {
+    "other": "{n}곳"
+  },
+  "in_all": "전체",
+  "in_characters": "챔피언과 유닛",
+  "in_text": "게임 속 텍스트",
+  "in_client": "클라이언트 데이터",
+  "in_maps": "맵",
+  "in_interface": "인터페이스"
+}
