@@ -53,10 +53,13 @@ export async function loadModel(
   }
 
   const [mesh, skeleton, clips] = await Promise.all([
-    downloads.bytes(root + look.mesh).then(parseSkn),
+    ifPresent(downloads.bytes(root + look.mesh)).then((bytes) => bytes && parseSkn(bytes)),
     ifPresent(downloads.bytes(root + look.skeleton)).then((bytes) => bytes && parseSkl(bytes)),
     loadClips(root, known?.animations ?? "", character, downloads),
   ]);
+  if (mesh === undefined) {
+    return undefined;
+  }
   return {
     look,
     looks,
