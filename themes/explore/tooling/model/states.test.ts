@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Situation } from "../../src/extensions/model/state/drivers.ts";
-import { nameHash } from "../../src/extensions/model/state/effects/names.ts";
 import { isShownIn, readStates } from "../../src/extensions/model/state/states.ts";
+import { nameHash } from "../../src/lib/scene/name-hash.ts";
 
 const effect = (effectKey: string) => ({ effectKey, boneName: "Hand" });
 const buff = (Spell: string) => ({ __type: "HasBuffDynamicMaterialBoolDriver", Spell });

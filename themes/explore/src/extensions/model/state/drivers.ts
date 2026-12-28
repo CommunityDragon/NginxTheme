@@ -2,7 +2,7 @@
 // there is (an amount) while a champion does what it does. A skin's states (states.ts) and materials
 // (materials/material.ts) hang on them. The viewer's champion stands on its own, with every spell
 // learned and nothing cast, in the first form of its skin, and does what the animation shows.
-import { nameHash } from "./effects/names.ts";
+import { nameHash } from "../../../lib/scene/name-hash.ts";
 import { field, listField, numberField, textField } from "./fields.ts";
 
 /** what the drivers can ask about the model */

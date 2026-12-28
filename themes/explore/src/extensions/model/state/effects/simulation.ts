@@ -1,6 +1,6 @@
 // Runs an effect: its emitters send out particles, and every particle moves, turns and ages as its
 // emitter says. The steps and their order are the game's own, as the LoL Meta Wiki tells them.
-import { type Matrix, multiply } from "../matrix.ts";
+import { type Matrix, multiply } from "../../../../lib/scene/matrix.ts";
 import type { Effect, Emitter, Field, Spawn } from "./definition.ts";
 import {
   cross,

@@ -1,7 +1,8 @@
 // Pictures made small by the server, under /thumb/: a splash of 2 MB is about 20 KB as a card.
 
-/** the shorter side the server makes, in pixels: a search result's, a grid card's */
-type Side = 80 | 320;
+/** the shorter side the server makes, in pixels: a search result's, a grid card's, a texture's in a 3D view.
+ *  The last two keep the colours of clear parts */
+type Side = 80 | 320 | 512 | 1024;
 
 const CAN_SHRINK = /^\/\w+\/[^/]+\/.+\.(png|jpe?g|webp|gif)$/i;
 

@@ -3,7 +3,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Animation, parseAnm } from "../../src/extensions/model/state/anm.ts";
-import { ByteReader } from "../../src/extensions/model/state/bytes.ts";
 import type { Clip } from "../../src/extensions/model/state/clips.ts";
 import { jointHash } from "../../src/extensions/model/state/joint-hash.ts";
 import {
@@ -14,6 +13,7 @@ import {
 } from "../../src/extensions/model/state/motion.ts";
 import { parseSkl } from "../../src/extensions/model/state/skl.ts";
 import { parseSkn } from "../../src/extensions/model/state/skn.ts";
+import { ByteReader } from "../../src/lib/scene/bytes.ts";
 import {
   anmVersion3,
   anmWithCurves,

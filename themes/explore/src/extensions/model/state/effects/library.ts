@@ -1,14 +1,16 @@
 // Finds a character's effects and fetches what they are made of. The definitions of all skins together
 // are one large file (14 MB of JSON for Ahri), so it stays text: each effect is looked up in it and read
 // when something wants to play it.
+
+import type { Downloads } from "../../../../lib/scene/downloads.ts";
+import { nameHash } from "../../../../lib/scene/name-hash.ts";
 import { type Animation, parseAnm } from "../anm.ts";
-import type { Downloads } from "../files.ts";
 import { durationOf, fitMotion, skinMatrices, worldsAt } from "../motion.ts";
 import type { BinJson } from "../skin.ts";
 import { parseSkl } from "../skl.ts";
 import { parseSkn } from "../skn.ts";
 import { type Effect, type Emitter, readEffect } from "./definition.ts";
-import { isNamed, nameHash } from "./names.ts";
+import { isNamed } from "./names.ts";
 import { objectNamed } from "./objects.ts";
 import type { Assets, SkinnedMesh } from "./painter.ts";
 import { parseScb } from "./scb.ts";

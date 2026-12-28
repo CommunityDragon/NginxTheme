@@ -5,8 +5,8 @@
 // Everything in this folder keeps the game's own left-handed space, as these definitions are full of
 // turns and directions; only the drawing mirrors it (painter.ts).
 
+import type { Matrix } from "../../../../lib/scene/matrix.ts";
 import { filePath } from "../materials/material.ts";
-import type { Matrix } from "../matrix.ts";
 import { type Curve, constant, readCurve, sumUp } from "./values.ts";
 
 type Fields = Record<string, unknown>;

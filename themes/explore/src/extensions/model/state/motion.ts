@@ -1,11 +1,19 @@
 // An animation fitted to a skeleton: the frames its clip plays, by joint, with the joints it pins to
 // others in place. The viewer plays a Motion and the .glb saves one, so both show the same.
+
+import { unit } from "../../../lib/scene/bytes.ts";
+import {
+  compose,
+  decompose,
+  invert,
+  type Matrix,
+  multiply,
+  type Transform,
+} from "../../../lib/scene/matrix.ts";
 import type { Animation, Track } from "./anm.ts";
-import { unit } from "./bytes.ts";
 import type { Clip, JointSnap } from "./clips.ts";
 import { jointHash } from "./joint-hash.ts";
-import { compose, decompose, invert, type Matrix, multiply } from "./matrix.ts";
-import type { Skeleton, Transform } from "./skl.ts";
+import type { Skeleton } from "./skl.ts";
 
 export interface Motion {
   frameCount: number;

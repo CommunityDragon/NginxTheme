@@ -42,7 +42,8 @@
     .has-view-emblem,
     .has-view-runes,
     .has-view-tftplan,
-    .has-view-model
+    .has-view-model,
+    .has-view-map
   )
   #vwroot {
   display: block;
@@ -52,7 +53,8 @@
     .has-view-emblem,
     .has-view-runes,
     .has-view-tftplan,
-    .has-view-model
+    .has-view-model,
+    .has-view-map
   ):not(.is-view-folded)
   #center
   > :not(.notice, .pathbar, #vwroot) {
@@ -78,15 +80,27 @@
 html:not(.is-view-folded) #vwroot:is(:empty, :has(> .view-frame__header + .view-loading)) {
   min-height: var(--vmin, 560px);
 }
-/* the model viewer's stage fits the screen; around it are 230px of rows (extensions/model/model.css) */
-.has-view-model #vwroot {
+/* the stage of the 3D viewers fits the screen; around it are 230px of rows (extensions/model/model.css), or
+   90px (extensions/map/map.css) */
+.has-view:is(.has-view-model, .has-view-map) #vwroot {
   --stage: clamp(420px, 100vh - 280px, 760px);
   --vmin: calc(var(--stage) + 230px);
 }
+.has-view.has-view-map #vwroot {
+  --vmin: calc(var(--stage) + 90px);
+}
 @media (max-width: 860px) {
-  .has-view-model #vwroot {
+  .has-view:is(.has-view-model, .has-view-map) #vwroot {
     --stage: clamp(320px, 56svh, 560px);
     --vmin: calc(var(--stage) + 720px);
+  }
+  .has-view.has-view-map #vwroot {
+    --vmin: calc(var(--stage) + 460px);
+  }
+}
+@media (pointer: coarse) and (max-width: 640px) {
+  .has-view.has-view-map #vwroot {
+    --vmin: calc(var(--stage) + 500px);
   }
 }
 @media (max-width: 640px) {

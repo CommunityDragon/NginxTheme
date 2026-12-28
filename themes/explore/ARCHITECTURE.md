@@ -53,21 +53,21 @@ importing each other. How to write a function and space it:
 
 ### `src/`
 
-| Folder                 | What it holds                                                                                                                                                                                                                                                                     |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`           | the pages: `_layout.html` (the frame), `_listing.html`, `index.html` (home), `_404.html`, `_500.html`                                                                                                                                                                             |
-| `src/parts/`           | what the pages include: `sprite.svg`, `err.html` and `nf.html` (the status pages' cards), `status-style.html`                                                                                                                                                                     |
-| `src/boot/`            | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                                                                  |
-| `src/core/`            | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `theme`, `popover`, `filter`, `toast`, `route`, `i18n`                                                                                                                                        |
-| `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                          |
-| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `model`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
-| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                           |
-| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... and `lib/search/` (the search engine)                                                                                    |
-| `src/workers/<name>/`  | the workers, a folder each: `search`, `tftplan`. `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                                       |
-| `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `toggle-switch.css`)                       |
-| `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                     |
-| `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                 |
-| `src/types.d.ts`       | the `window.CD` type (`CDGlobal`) and the virtual modules' types                                                                                                                                                                                                                  |
+| Folder                 | What it holds                                                                                                                                                                                                                                                                            |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`           | the pages: `_layout.html` (the frame), `_listing.html`, `index.html` (home), `_404.html`, `_500.html`                                                                                                                                                                                    |
+| `src/parts/`           | what the pages include: `sprite.svg`, `err.html` and `nf.html` (the status pages' cards), `status-style.html`                                                                                                                                                                            |
+| `src/boot/`            | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                                                                         |
+| `src/core/`            | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `theme`, `popover`, `filter`, `toast`, `route`, `i18n`                                                                                                                                               |
+| `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                                 |
+| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
+| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                  |
+| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/` (what the 3D viewers share) and `lib/search/` (the search engine)                                                  |
+| `src/workers/<name>/`  | the workers, a folder each: `search`, `tftplan`. `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                                              |
+| `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `toggle-switch.css`)                              |
+| `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                            |
+| `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                        |
+| `src/types.d.ts`       | the `window.CD` type (`CDGlobal`) and the virtual modules' types                                                                                                                                                                                                                         |
 
 Two that the names don't give away: the home's next-patch block is part of `land` (class `np`,
 styles in `extensions/land/home.css`), and `patch` is the crumb's patch picker.
@@ -120,6 +120,7 @@ extension with no code ([guide](src/extensions/README.md#games)).
 | `tooling/size.ts`        | the size report                                                                                                                                                         |
 | `tooling/i18n-check.ts`  | the translation check                                                                                                                                                   |
 | `tooling/model/`         | the 3D viewer's tests, and the check against Riot's own files ([The 3D viewer](#the-3d-viewer-model))                                                                   |
+| `tooling/map/`           | the map viewer's tests ([The map viewer](#the-map-viewer-map))                                                                                                          |
 | `tooling/store/`         | the tests of what the page accepts from an added extension                                                                                                              |
 | `tooling/tiles.sh`       | makes the home tiles' images                                                                                                                                            |
 
@@ -569,20 +570,20 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
 happens in the visitor's browser, from the files Riot ships. `Download .glb` saves a standard
 glTF file for Blender and others. Under `src/extensions/model/state/`:
 
-| Files                                              | What they do                                                                              |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `address`                                          | the shareable address: skin, form and animation in the hash                               |
-| `skn`, `skl`, `anm` (with `bytes`, `joint-hash`)   | read Riot's mesh, skeleton and animation files, one function each                         |
-| `skin`, `clips`, `files`                           | which files a skin uses (from its `.bin.json`), and the animations' names                 |
-| `model`                                            | `loadModel`: all of the above for one skin                                                |
-| `motion`, `matrix`, `bounds`, `camera`, `renderer` | the pose at a moment, the space it takes, where to look from, and drawing it with WebGL 2 |
-| `graphics`                                         | the bits of WebGL that the model and its effects share                                    |
-| `materials/`                                       | how the parts that are more than a texture look, see below                                |
-| `drivers`, `states`                                | what a skin shows only while something is so: effects, parts and colours, see below       |
-| `fields`                                           | reads a `.bin.json`, where Riot writes a field's name in any case                         |
-| `effects.ts`, `effects/`                           | the game's effects on the model, see below                                                |
-| `glb`, `save`                                      | write the `.glb` and hand it to the browser                                               |
-| `viewer`                                           | the state the components read, and the one place that changes it                          |
+| Files                                    | What they do                                                                              |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `address`                                | the shareable address: skin, form and animation in the hash                               |
+| `skn`, `skl`, `anm` (with `joint-hash`)  | read Riot's mesh, skeleton and animation files, one function each                         |
+| `skin`, `clips`, `files`                 | which files a skin uses (from its `.bin.json`), and the animations' names                 |
+| `model`                                  | `loadModel`: all of the above for one skin                                                |
+| `motion`, `bounds`, `camera`, `renderer` | the pose at a moment, the space it takes, where to look from, and drawing it with WebGL 2 |
+| `graphics`                               | the bits of WebGL that only a model and its effects need                                  |
+| `materials/`                             | how the parts that are more than a texture look, see below                                |
+| `drivers`, `states`                      | what a skin shows only while something is so: effects, parts and colours, see below       |
+| `fields`                                 | reads a `.bin.json`, where Riot writes a field's name in any case                         |
+| `effects.ts`, `effects/`                 | the game's effects on the model, see below                                                |
+| `glb`, `save`                            | write the `.glb` and hand it to the browser                                               |
+| `viewer`                                 | the state the components read, and the one place that changes it                          |
 
 - **No 3D library.** Drawing one skinned model takes a shader and about 300 lines. The whole
   extension is a few dozen KB gzipped, loaded only by its view; three.js alone is several times that.
@@ -636,6 +637,51 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
   `node tooling/model/check-champions.ts [name ...]`, which reads every file of about 45 champions
   from raw.communitydragon.org at 5 requests a second. Run it when a patch changes a format;
   `--glb <folder>` also saves a `.glb` of each.
+
+What this viewer and the next one share is in `src/lib/scene/`: reading bytes (`bytes`), sums with places
+and turns (`matrix`), the numbers Riot has for names (`name-hash`), fetching with progress (`downloads`),
+WebGL (`graphics`) and the camera's projection (`view`).
+
+### The map viewer (`map`)
+
+`?view=map` on a folder of maps (`game/data/maps/mapgeometry/<map>/`) flies over the League maps:
+Summoner's Rift with what each dragon makes of it, the Howling Abyss, every TFT arena. `&file=` names the
+map, and the hash what was picked since: another map, its version, where the camera is. Under
+`src/extensions/map/state/`:
+
+| Files                            | What they do                                                                                 |
+| -------------------------------- | -------------------------------------------------------------------------------------------- |
+| `address`                        | the shareable address                                                                        |
+| `mapgeo`, `vertices`             | read a `.mapgeo`: the meshes of a map, and single values of their vertices                   |
+| `materials`, `grass`, `settings` | read from `.materials.bin.json` which picture a mesh wears, the bushes' colour and the light |
+| `layers`, `arena`, `board`       | which meshes show: the dragons' versions and the baron's pit; the versions of a TFT arena    |
+| `files`, `pictures`              | `loadMap`: all of the above for one map; then the pictures its meshes wear                   |
+| `ground`, `flight`               | where the game is played, and the camera over it: drag, wheel, two fingers, keys             |
+| `renderer`                       | draws it with WebGL 2                                                                        |
+| `names`                          | the maps of the patch and what they are called                                               |
+| `viewer`                         | the state the components read                                                                |
+
+- **The file stays as it is.** Summoner's Rift is 92 MB of vertices (35 on their way here, nginx packs them).
+  They go to the graphics card byte for byte; only the view mirrors them, as the game is left-handed.
+- **Light.** The game paints the light on a map once, in pictures: their colours are the light from all
+  around, their alpha is where the sun gets through. The shader adds the two up. The Rift has none: its
+  light is in its textures.
+- **Bushes** are grey in their own picture. Their colour comes from a small picture of the whole map, one for
+  each dragon, which the data of the game mode names (`data/maps/shipping/map11/map11.bin.json`).
+- **Versions.** A mesh is in one or more layers. On the Rift each dragon has one, and a mesh of the first
+  layer also says whether it stays, leaves or appears when the map changes. Arenas have a base and four
+  stages, and many hold both of their versions in one place, with a mask each (`StencilReferenceId`): a
+  material without a picture writes a number, and others show only before or after it. A version is
+  offered only when it looks different and has a board: the game brings some levelled-up boards itself.
+- **Skies** of arenas are a picture with a colour laid over it, the way Photoshop's "overlay" does it.
+- **Pictures** come through `/thumb/512/`, light through `/thumb/1024/` when a map has few of them: it wears
+  up to 300 pictures. What shows now comes first, the largest before the rest. A mesh is grey until its
+  picture is there. When raw does not have it a wall stays grey, and what the picture gives its shape
+  (leaves, shadows) is left out.
+- **Not drawn:** effects, animals and other moving things, towers, water that flows, meshes that bend what
+  is behind them.
+- `.mapgeo` files are online for the newest live patch and PBE only. Versions 13 to 18 of the format are read.
+- **Tests.** `tooling/map/map.test.ts`, on a map of a few square tiles that it makes itself.
 
 ### Voice lines (`sounds`)
 

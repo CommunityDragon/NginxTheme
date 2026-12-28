@@ -1,19 +1,19 @@
 // Reads a .skl, League's skeleton: the joints with their rest pose, and the influences, the list of
 // joints a mesh's vertices point into.
-import { ByteReader, FormatError } from "./bytes.ts";
-import { compose, decompose, invert, type Matrix, multiply } from "./matrix.ts";
+import { ByteReader, FormatError } from "../../../lib/scene/bytes.ts";
+import {
+  compose,
+  decompose,
+  invert,
+  type Matrix,
+  multiply,
+  type Transform,
+} from "../../../lib/scene/matrix.ts";
 
 /** the second word of a current .skl; an old one starts with the text below */
 const FORMAT_TOKEN = 0x22fd4fc3;
 const OLD_MAGIC = "r3d2sklt";
 const OLD_NAME_SIZE = 32;
-
-/** a move, a turn (quaternion x, y, z, w) and a scale, applied scale first */
-export interface Transform {
-  translation: number[];
-  rotation: number[];
-  scale: number[];
-}
 
 /** a joint of the skeleton */
 export interface Joint {

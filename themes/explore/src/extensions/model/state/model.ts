@@ -1,9 +1,11 @@
 // Loads one model of a skin: its .bin.json, then the mesh, the skeleton, the textures and the list of
 // animations it names.
+
+import { type Downloads, ifPresent } from "../../../lib/scene/downloads.ts";
 import { type Animation, parseAnm } from "./anm.ts";
 import { type Clip, type ClipList, readClips } from "./clips.ts";
 import { objectNamed } from "./effects/objects.ts";
-import { type Downloads, ifPresent, loadDefinitions } from "./files.ts";
+import { loadDefinitions } from "./files.ts";
 import type { Dress } from "./materials/painter.ts";
 import { isWhole, lookOf, picturesOf } from "./materials/shader.ts";
 import { fitMotion, type Motion } from "./motion.ts";

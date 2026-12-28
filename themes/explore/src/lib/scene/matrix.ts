@@ -1,7 +1,13 @@
-// The 4x4 matrices the viewer needs, column by column as WebGL and glTF store them.
-import type { Transform } from "./skl.ts";
+// The 4x4 matrices the 3D viewers need, column by column as WebGL and glTF store them.
 
 export type Matrix = Float32Array;
+
+/** a move, a turn (quaternion x, y, z, w) and a scale, applied scale first */
+export interface Transform {
+  translation: number[];
+  rotation: number[];
+  scale: number[];
+}
 
 /** move * turn * scale */
 export function compose({ translation, rotation, scale }: Transform, out = new Float32Array(16)) {
@@ -25,6 +31,9 @@ export function compose({ translation, rotation, scale }: Transform, out = new F
   out[15] = 1;
   return out;
 }
+
+/** between the game's left-handed space and the viewer's right-handed one (bytes.ts), either way */
+export const MIRROR: Matrix = Float32Array.of(-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
 
 /** left * right: right is applied first. `out` may be neither of them */
 export function multiply(left: Matrix, right: Matrix, out: Matrix = new Float32Array(16)): Matrix {

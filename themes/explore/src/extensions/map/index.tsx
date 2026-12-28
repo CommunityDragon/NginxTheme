@@ -1,0 +1,25 @@
+// The map viewer (?view=map on a folder of maps, see state/address.ts): Summoner's Rift, the Howling
+// Abyss, the arenas of TFT and every other map of a patch in 3D. The visitor's browser does all of it.
+//   state/mapgeo      reads the shape of a map
+//   state/materials   reads which picture its meshes wear, and how
+//   state/layers      says what shows: a map's file holds each dragon's version of it
+//   state/arena       finds the versions of a TFT arena: at the start, and levelled up (state/board
+//                     tells whether one is whole)
+//   state/files       fetches all that for one map, state/ground where the game is played on it
+//   state/pictures    fetches the pictures its meshes wear
+//   state/renderer    draws it (WebGL 2), state/flight is the camera over it
+//   state/names       the maps of the patch and what they are called
+//   state/viewer      ties them together for the components
+import { defineExtension } from "../../api";
+import { MapView } from "./components/MapView";
+import type manifest from "./manifest";
+import { createMapViewer } from "./state/viewer";
+import "../../styles/game-views.css";
+import "./map.css";
+
+export default defineExtension<typeof manifest>((ext) => {
+  const viewer = createMapViewer(ext);
+  ext.page.render("view.root", <MapView t={ext.t} viewer={viewer} files={ext.CD.pathname} />, {
+    class: "view-root--map",
+  });
+});

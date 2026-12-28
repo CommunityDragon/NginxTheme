@@ -1,7 +1,8 @@
 // The camera: it circles a point of the model. Drag turns it, the wheel or two fingers zoom, two
 // fingers (or the right button) move the point, arrows and + - do the same from the keyboard.
+
+import { axes, type View, viewFrom } from "../../../lib/scene/view.ts";
 import type { Bounds } from "./bounds.ts";
-import { type Matrix, multiply, perspective } from "./matrix.ts";
 
 /** the height of what the camera sees, in radians */
 const ANGLE = 0.6;
@@ -21,15 +22,6 @@ export interface Camera {
   /** looks at the whole of the model, from the front */
   frame(bounds: Bounds): void;
   look(aspect: number): View;
-}
-
-/** what the camera sees, and from where */
-export interface View {
-  /** turns a point of the model into one of the canvas */
-  viewProjection: Matrix;
-  right: number[];
-  up: number[];
-  eye: number[];
 }
 
 /** the camera of a canvas; `onMove` runs after every change */
@@ -127,18 +119,7 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
       reset();
     },
     look(aspect) {
-      const [right, up, back] = axes(turn, tilt);
-      const eye = target.map((value, k) => value + back[k] * distance);
-      const along = (axis: number[]) => -axis.reduce((sum, value, k) => sum + value * eye[k], 0);
-      // biome-ignore format: a matrix, one column a line
-      const view = new Float32Array([
-        right[0], up[0], back[0], 0,
-        right[1], up[1], back[1], 0,
-        right[2], up[2], back[2], 0,
-        along(right), along(up), along(back), 1,
-      ]);
-      const lens = perspective(ANGLE, aspect, distance / 50, distance * 50);
-      return { viewProjection: multiply(lens, view), right, up, eye };
+      return viewFrom({ target, turn, tilt, distance, angle: ANGLE, aspect });
     },
   };
 }
@@ -154,18 +135,3 @@ function fitDistance([x, y, z]: number[], aspect: number) {
 
 const distanceOf = (from: { x: number; y: number }, to: { x: number; y: number }) =>
   Math.hypot(from.x - to.x, from.y - to.y);
-
-/** the camera's right, up and back, for how far it has turned round and tilted over the model */
-function axes(turn: number, tilt: number) {
-  const [sinTurn, cosTurn, sinTilt, cosTilt] = [
-    Math.sin(turn),
-    Math.cos(turn),
-    Math.sin(tilt),
-    Math.cos(tilt),
-  ];
-  return [
-    [cosTurn, 0, -sinTurn],
-    [-sinTurn * sinTilt, cosTilt, -cosTurn * sinTilt],
-    [sinTurn * cosTilt, sinTilt, cosTurn * cosTilt],
-  ];
-}

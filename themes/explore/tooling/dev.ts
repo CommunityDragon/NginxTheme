@@ -15,6 +15,9 @@
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { extname, join, normalize } from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import type { ReadableStream } from "node:stream/web";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import { CN } from "../../../shared/tooling/editions.ts";
@@ -66,9 +69,12 @@ interface UpstreamPage {
   type: string;
   location: string | null;
   body: Buffer;
+  /** a big file's bytes, which are handed on as they come and never kept */
+  stream?: ReadableStream;
 }
 const cache = new Map<string, UpstreamPage>();
 const CACHE_LIMIT = 300e6;
+const BIG_FILE = 20e6;
 let cachedBytes = 0;
 /** keeps an answer, and lets go of the oldest ones past the limit */
 function keep(url: string, entry: UpstreamPage) {
@@ -96,17 +102,29 @@ async function upstream(url: string): Promise<UpstreamPage> {
     },
     redirect: "manual",
   });
-  const entry: UpstreamPage = {
+  const head = {
     fetchedAt: Date.now(),
     status: response.status,
     type: response.headers.get("content-type") || "",
     location: response.headers.get("location"),
-    body: Buffer.from(await response.arrayBuffer()),
   };
-  if (response.ok && entry.body.length < 20e6) {
+  if (Number(response.headers.get("content-length")) > BIG_FILE) {
+    return { ...head, body: Buffer.alloc(0), stream: response.body as ReadableStream };
+  }
+
+  const entry: UpstreamPage = { ...head, body: Buffer.from(await response.arrayBuffer()) };
+  if (response.ok && entry.body.length < BIG_FILE) {
     keep(url, entry);
   }
   return entry;
+}
+
+function send(response: ServerResponse, { status, type, body, stream }: UpstreamPage) {
+  response.writeHead(status, { "content-type": type || "application/octet-stream" });
+  if (!stream) {
+    return response.end(body);
+  }
+  return pipeline(Readable.fromWeb(stream), response);
 }
 
 const page = (response: ServerResponse, status: number, file: string) => {
@@ -173,10 +191,7 @@ createServer(async (request, response) => {
       });
       return response.end(`${before}${listing[1]}\n${after}`);
     }
-    response.writeHead(fromUpstream.status, {
-      "content-type": fromUpstream.type || "application/octet-stream",
-    });
-    response.end(fromUpstream.body);
+    await send(response, fromUpstream);
   } catch (e) {
     if (response.headersSent) {
       return response.destroy();

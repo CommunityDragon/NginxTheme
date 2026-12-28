@@ -2,61 +2,11 @@
 // of three joints, each a bend further than the last. Riot's own files don't belong in this
 // repository; tooling/model/check-champions.ts reads those from the site.
 import { jointHash } from "../../src/extensions/model/state/joint-hash.ts";
-import {
-  compose,
-  decompose,
-  invert,
-  type Matrix,
-  multiply,
-} from "../../src/extensions/model/state/matrix.ts";
-import type { Transform } from "../../src/extensions/model/state/skl.ts";
+import type { Transform } from "../../src/lib/scene/matrix.ts";
+import { compose, decompose, invert, type Matrix, multiply } from "../../src/lib/scene/matrix.ts";
+import { ByteWriter } from "../byte-writer.ts";
 
 const OFFSETS_START = 12;
-
-/** collects a file's little-endian values */
-class ByteWriter {
-  private readonly parts: Uint8Array[] = [];
-  size = 0;
-
-  add(bytes: ArrayBuffer | Uint8Array) {
-    const run = new Uint8Array(bytes instanceof Uint8Array ? bytes.slice() : bytes);
-    this.parts.push(run);
-    this.size += run.length;
-    return this;
-  }
-
-  bytes(...values: number[]) {
-    return this.add(Uint8Array.from(values));
-  }
-
-  shorts(...values: number[]) {
-    return this.add(Uint16Array.from(values).buffer);
-  }
-
-  words(...values: number[]) {
-    return this.add(Uint32Array.from(values).buffer);
-  }
-
-  floats(...values: number[]) {
-    return this.add(Float32Array.from(values).buffer);
-  }
-
-  text(value: string, size: number) {
-    const field = new Uint8Array(size);
-    field.set(new TextEncoder().encode(value));
-    return this.add(field);
-  }
-
-  done(): ArrayBuffer {
-    const file = new Uint8Array(this.size);
-    let at = 0;
-    for (const part of this.parts) {
-      file.set(part, at);
-      at += part.length;
-    }
-    return file.buffer;
-  }
-}
 
 // ---- the skeleton ----
 

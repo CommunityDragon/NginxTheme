@@ -1,6 +1,6 @@
 // Reads a .skn, League's skinned mesh: one vertex list cut into named parts (submeshes), each with a
 // texture of its own. Versions 0 (one nameless part), 1, 2 and 4 (vertices of 52, 56 or 72 bytes).
-import { ByteReader, FormatError } from "./bytes.ts";
+import { ByteReader, FormatError } from "../../../lib/scene/bytes.ts";
 
 const MAGIC = 0x00112233;
 const PART_NAME_SIZE = 64;

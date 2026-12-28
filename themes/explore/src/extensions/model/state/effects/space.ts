@@ -1,5 +1,5 @@
 // Turns and places in the game's space (left-handed, y up, z forward), for the effects.
-import { type Matrix, multiply } from "../matrix.ts";
+import { type Matrix, MIRROR, multiply } from "../../../../lib/scene/matrix.ts";
 
 /** where something is and which way it is turned; the matrix only turns */
 export interface Place {
@@ -15,8 +15,6 @@ const BEAM_REACH = 500;
 export const identity = (): Matrix =>
   Float32Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
 
-/** between the game's left-handed space and the viewer's right-handed one (bytes.ts), either way */
-export const MIRROR: Matrix = Float32Array.of(-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
 export const mirrored = ([x, y, z]: number[]) => [-x, y, z];
 /** a joint's matrix of the viewer's (motion.ts) as the game has it */
 export const inGame = (matrix: Matrix): Matrix => multiply(MIRROR, multiply(matrix, MIRROR));

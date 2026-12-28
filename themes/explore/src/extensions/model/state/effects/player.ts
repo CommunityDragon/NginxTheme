@@ -1,15 +1,17 @@
 // Plays the effects of the model on screen: the ones its skin always has, the ones its animation starts
 // at some of its frames, and one the visitor picked. Time only passes when the viewer says so, so
 // effects stop, slow down and go back together with the animation.
+
+import type { Matrix } from "../../../../lib/scene/matrix.ts";
+import { nameHash } from "../../../../lib/scene/name-hash.ts";
 import type { Clip, ClipEffect } from "../clips.ts";
-import type { Matrix } from "../matrix.ts";
 import type { Model } from "../model.ts";
 import type { Picture } from "../renderer.ts";
 import type { MeshPart } from "../skn.ts";
 import type { SkinState } from "../states.ts";
 import type { Effect, Emitter } from "./definition.ts";
 import type { EffectEntry, Library } from "./library.ts";
-import { isNamed, nameHash } from "./names.ts";
+import { isNamed } from "./names.ts";
 import type { Scene } from "./painter.ts";
 import { advance, type EffectRun, isOver, startEffect } from "./simulation.ts";
 import { identity, inGame, type Place, placeAt, setLookAlong, setMove } from "./space.ts";

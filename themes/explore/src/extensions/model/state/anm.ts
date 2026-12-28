@@ -4,7 +4,7 @@
 //   r3d2anmd 3      whole numbers for each joint and frame
 //   r3d2anmd 4, 5   each frame points into lists of the moves and turns that occur
 //   r3d2canm 1-3    a few keys for each joint, with a smooth curve through them
-import { ByteReader, FormatError, unit } from "./bytes.ts";
+import { ByteReader, FormatError, unit } from "../../../lib/scene/bytes.ts";
 import { jointHash } from "./joint-hash.ts";
 
 const PLAIN_MAGIC = "r3d2anmd";

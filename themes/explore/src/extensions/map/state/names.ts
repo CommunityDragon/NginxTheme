@@ -1,0 +1,156 @@
+// The maps of a patch and what they are called. Every .mapgeo of the maps' folders is one. TFT's arenas have
+// names in every language and a picture in the client's data, the others the words of their file.
+import { gameDataRoot, lolGameDataUrl } from "../../../lib/game-data";
+import { getLocalized, langAttributeOf } from "../../../lib/localized";
+import { FIRST_MAPS, MAPS_FOLDER } from "./address.ts";
+
+export interface MapEntry {
+  /** its folder and file: "map11/base_srx" */
+  id: string;
+  name: string;
+  /** a picture, "" for none */
+  picture: string;
+  /** how many bytes its shape has */
+  size: number;
+}
+
+export interface MapGroup {
+  /** the map's number in the game: 11 for Summoner's Rift */
+  map: number;
+  name: string;
+  maps: MapEntry[];
+}
+
+export interface MapList {
+  groups: MapGroup[];
+  /** the language of the names, when it is not the page's */
+  lang: string | undefined;
+}
+
+/** the maps' folders, as the list shows them; "sr" has older versions of the Rift */
+const GROUPS = [
+  { map: 11, folders: ["map11", "sr"] },
+  { map: 12, folders: ["map12"] },
+  { map: 453, folders: ["map453"] },
+  { map: 30, folders: ["map30"] },
+  { map: 22, folders: ["map22"] },
+];
+
+const HOWLING_ABYSS = 12;
+/** TFT's: the only ones with names of their own */
+const ARENAS = 22;
+
+/** arenas whose picture has another name than their file */
+const PICTURE_NAMES: Record<string, string> = {
+  base_dragon_cloud: "draconiccloud",
+  base_dragon_earth: "draconicmountain",
+  base_dragon_fire: "draconicinfernal",
+  base_dragon_ocean: "draconicocean",
+  freljord_avarosan: "avarosa",
+  freljord_frostguard: "frostguard",
+  freljord_wintersclaw: "wintersclaw",
+  ionicspark: "ionicsparkarena",
+  project2021: "project",
+  set5_5_dankestdungeon: "dawnofheroesdankestdungeon",
+  set5_5_desertpath: "dawnofheroesdesertpath",
+  set5_5_journeysbeginning: "dawnofheroesjourneysbeginning",
+  set5_5_kitchen: "dawnofheroesgoldenbakery",
+  set5_5_saloon: "dawnofheroeshighnoonsaloon",
+  set5_chaos: "reckoningcourtofchaos",
+  set5_harmony: "reckoningrealmofharmony",
+  set5_lair: "reckoningcountspatula",
+  set5_order: "reckoningorderofsanctum",
+  set5_poolparty: "reckoningsplashparty",
+  set6_chemtechplaza: "gizmosandgadgetschemtechplaza",
+  set6_jinx: "gizmosandgadgetsjinxexplodyfunland",
+  set6_shisastudy: "gizmosandgadgetsshisastudy",
+  set6_skyhighstation: "gizmosandgadgetsskyhighstation",
+  set6_vi: "gizmosandgadgetsvipummelpit",
+  starguardian: "starguardianclassroom",
+};
+
+interface FileJson {
+  name: string;
+  type: string;
+  size?: number;
+}
+
+interface ArenaJson {
+  name: string;
+  loadoutsIcon?: string;
+}
+
+/** the maps of a patch by game mode; `howlingAbyss` is that map's name, which the client's data lacks */
+export async function loadMaps(patch: string, howlingAbyss: string): Promise<MapList> {
+  const root = `${gameDataRoot(patch)}v1/`;
+  const none = (): [never[], string] => [[], ""];
+  const [files, [modes], [arenas, locale]] = await Promise.all([
+    listFiles(patch),
+    getLocalized<{ id: number; name: string }[]>(`${root}maps.json`).catch(none),
+    getLocalized<ArenaJson[]>(`${root}tftmapskins.json`).catch(none),
+  ]);
+  const pictured = new Map(arenas.map((arena) => [pictureName(arena), arena]));
+
+  const groups = GROUPS.map(({ map, folders }) => {
+    const name =
+      map === HOWLING_ABYSS ? howlingAbyss : (modes.find(({ id }) => id === map)?.name ?? `${map}`);
+    const main = FIRST_MAPS[folders[0]];
+    const maps = folders
+      .flatMap((folder) => files.get(folder) ?? [])
+      .map(({ id, size }) => {
+        const file = id.slice(id.indexOf("/") + 1);
+        const arena =
+          map === ARENAS ? pictured.get(PICTURE_NAMES[file] ?? lettersOf(file)) : undefined;
+        return {
+          id,
+          size,
+          name: arena?.name ?? (id === main ? name : wordsOf(file)),
+          picture: lolGameDataUrl(patch, arena?.loadoutsIcon),
+        };
+      })
+      .sort(
+        (one, other) =>
+          Number(other.id === main) - Number(one.id === main) ||
+          one.name.localeCompare(other.name, window.CD.lang, { numeric: true }),
+      );
+    return { map, name, maps };
+  }).filter(({ maps }) => maps.length > 0);
+  return { groups, lang: locale ? langAttributeOf(locale) : undefined };
+}
+
+/** the maps' files by folder */
+async function listFiles(patch: string) {
+  const list = async (folder: string): Promise<FileJson[]> => {
+    const response = await fetch(`/json/${patch}/${MAPS_FOLDER}${folder}`);
+    return response.ok ? response.json() : [];
+  };
+  const wanted = GROUPS.flatMap(({ folders }) => folders);
+  const lists = await Promise.all(wanted.map((folder) => list(`${folder}/`)));
+  return new Map(
+    wanted.map((folder, i) => [
+      folder,
+      lists[i]
+        .filter(({ name }) => name.endsWith(".mapgeo"))
+        .map(({ name, size = 0 }) => ({
+          id: `${folder}/${name.slice(0, -".mapgeo".length)}`,
+          size,
+        })),
+    ]),
+  );
+}
+
+const lettersOf = (text: string) => text.toLowerCase().replace(/[^a-z\d]/g, "");
+
+/** ".../TFTMapSkins/Square_Battlefield_Lg_Backstage_Dusk.png" as "backstagedusk" */
+const pictureName = ({ loadoutsIcon = "" }: ArenaJson) =>
+  lettersOf(/Battlefield_Lg_(.+)\.png$/i.exec(loadoutsIcon)?.[1] ?? "");
+
+/** "sr_seasonal_map" as "Sr seasonal map": a file's name to read */
+export function wordsOf(file: string) {
+  const words = file
+    .split("_")
+    .filter(Boolean)
+    .join(" ")
+    .replace(/([a-z])(\d)/g, "$1 $2");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}

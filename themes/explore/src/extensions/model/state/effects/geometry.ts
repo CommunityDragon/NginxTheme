@@ -1,7 +1,8 @@
 // Builds the flat particles of one emitter, as triangles in the world: quads turned to the camera or
 // not, rays, trails and beams. Meshes are drawn one by one instead (painter.ts).
-import type { View } from "../camera.ts";
-import type { Matrix } from "../matrix.ts";
+
+import type { Matrix } from "../../../../lib/scene/matrix.ts";
+import type { View } from "../../../../lib/scene/view.ts";
 import type { Emitter } from "./definition.ts";
 import {
   type EffectRun,

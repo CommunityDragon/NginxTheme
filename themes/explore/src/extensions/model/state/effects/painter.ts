@@ -1,22 +1,19 @@
 // Draws running effects with WebGL. Flat particles go to the graphics card in one list a frame, meshes
 // one by one. Everything about an effect is in the game's left-handed space; the picture is mirrored
 // on its way to the screen, as the model's files are when they are read (bytes.ts).
-import type { View } from "../camera.ts";
+
 import {
   colorTexture,
-  createPose,
   createShader,
   createVertices,
-  FLOOR_HEIGHT,
   INPUTS,
   imageTexture,
   type MeshBuffers,
   type Shader,
-  SKINNING,
-  setPose,
-  uploadMesh,
-} from "../graphics.ts";
-import { type Matrix, multiply } from "../matrix.ts";
+} from "../../../../lib/scene/graphics.ts";
+import { type Matrix, MIRROR, multiply } from "../../../../lib/scene/matrix.ts";
+import type { View } from "../../../../lib/scene/view.ts";
+import { createPose, FLOOR_HEIGHT, SKINNING, setPose, uploadMesh } from "../graphics.ts";
 import type { Skeleton } from "../skl.ts";
 import type { Mesh, MeshPart } from "../skn.ts";
 import { type Emitter, isSeen, type Layer } from "./definition.ts";
@@ -32,7 +29,7 @@ import {
 } from "./geometry.ts";
 import type { ScbMesh } from "./scb.ts";
 import { type EffectRun, type EmitterRun, type Particle, sizeOf } from "./simulation.ts";
-import { identity, lengthOf, MIRROR, mirrored, setLookAlong, setMove } from "./space.ts";
+import { identity, lengthOf, mirrored, setLookAlong, setMove } from "./space.ts";
 
 /** a mesh with joints a particle wears */
 export interface SkinnedMesh {

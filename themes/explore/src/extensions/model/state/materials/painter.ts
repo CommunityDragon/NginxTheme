@@ -1,15 +1,16 @@
 // Draws the parts that have a material: what is solid of each, and what shines through, which comes after
 // all that is solid. Both in the order the game draws them.
-import type { View } from "../camera.ts";
-import type { Condition, Situation } from "../drivers.ts";
+
 import {
   colorTexture,
   createShader,
   imageTexture,
   type MeshBuffers,
   type Shader,
-  SKINNING,
-} from "../graphics.ts";
+} from "../../../../lib/scene/graphics.ts";
+import type { View } from "../../../../lib/scene/view.ts";
+import type { Condition, Situation } from "../drivers.ts";
+import { SKINNING } from "../graphics.ts";
 import type { MeshPart } from "../skn.ts";
 import type { Look } from "./looks.ts";
 import type { Material } from "./material.ts";

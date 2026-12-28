@@ -12,7 +12,7 @@ import {
   lookOf,
   VERTEX_SIZE,
 } from "../../src/extensions/model/state/effects/geometry.ts";
-import { byLabel, effectLabel, nameHash } from "../../src/extensions/model/state/effects/names.ts";
+import { byLabel, effectLabel } from "../../src/extensions/model/state/effects/names.ts";
 import { objectNamed } from "../../src/extensions/model/state/effects/objects.ts";
 import { parseScb } from "../../src/extensions/model/state/effects/scb.ts";
 import {
@@ -32,6 +32,7 @@ import {
   sampleRandom,
   sumUp,
 } from "../../src/extensions/model/state/effects/values.ts";
+import { nameHash } from "../../src/lib/scene/name-hash.ts";
 import { squareScb } from "./game-files.ts";
 
 const NOTHING = { effectOf: () => undefined, jointOf: () => undefined };

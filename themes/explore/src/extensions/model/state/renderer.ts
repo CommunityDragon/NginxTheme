@@ -1,21 +1,18 @@
 // Draws a model with WebGL 2: one shader for the mesh, one for the soft spot under its feet, and the
 // effects round it, when there are any, in the places the game draws them.
-import type { View } from "./camera.ts";
-import type { Situation } from "./drivers.ts";
+
 import {
   colorTexture,
-  createPose,
   createShader,
   createVertices,
   dropMesh,
-  FLOOR_HEIGHT,
   INPUTS,
   imageTexture,
   type MeshBuffers,
-  SKINNING,
-  setPose,
-  uploadMesh,
-} from "./graphics.ts";
+} from "../../../lib/scene/graphics.ts";
+import type { View } from "../../../lib/scene/view.ts";
+import type { Situation } from "./drivers.ts";
+import { createPose, FLOOR_HEIGHT, SKINNING, setPose, uploadMesh } from "./graphics.ts";
 import { createDresser, type Dress } from "./materials/painter.ts";
 import type { Skeleton } from "./skl.ts";
 import type { Mesh, MeshPart } from "./skn.ts";

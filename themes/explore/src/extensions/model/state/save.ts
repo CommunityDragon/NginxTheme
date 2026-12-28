@@ -1,6 +1,7 @@
 // Puts a .glb together from a loaded model, and hands it to the visitor as a file.
+
+import { inTurns } from "../../../lib/scene/downloads.ts";
 import type { Clip } from "./clips.ts";
-import { inTurns } from "./files.ts";
 import { writeGlb } from "./glb.ts";
 import type { Model } from "./model.ts";
 import type { Motion } from "./motion.ts";
