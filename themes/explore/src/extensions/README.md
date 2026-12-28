@@ -68,7 +68,9 @@ export default defineExtension<typeof manifest>((ext) => ({
 
 `page: true` gives the setup a `PageExt`, which reaches into the page itself (`ext.CD`,
 `ext.page`); every extension here has it. Without it the setup gets a `PublicExt`, the half that
-passes only plain data, which is all a store extension (not built yet) will get.
+passes only plain data. The extensions a visitor adds on the Extensions page are not written here and
+get neither: their code runs in a sandbox and speaks in messages
+([Added extensions](../../ARCHITECTURE.md#added-extensions-store)).
 
 ## When it starts
 
@@ -88,7 +90,7 @@ Besides these, the keys of one of its commands start it, and so does `ext.run` o
 A `start` is one condition or a list of them; every field given must hold.
 
 - **`when`**, the page: `page`, `view`, `game`, `root`, `minWidth`, `rows`, `stale` (a localStorage
-  cache older than some time), and, naming the page's markup, `html` (a class boot set) and `exists`
+  cache older than some time), `saved` (a localStorage key that is there), and, naming the page's markup, `html` (a class boot set) and `exists`
   (a selector). Decided once, when core starts.
 - **`at: "idle"`** waits for an idle callback; **`after`** waits so many ms.
 - **`on: "<hook>"`**: another extension emitted the hook. The emit is replayed once it has started.
@@ -112,6 +114,7 @@ press and prefetches on hover.
 | `vlist`                                                                                     | a listing with rows (its places), or another extension using `list:rows`                                                                 |
 | `ver`                                                                                       | idle, when the cached version numbers are older than 6 h                                                                                 |
 | `land`                                                                                      | home and each game's root (its place)                                                                                                    |
+| `store`                                                                                     | its two views; or idle on any page, when the visitor added an extension (`when.saved`)                                                   |
 | `nf`                                                                                        | the 404 page (its place)                                                                                                                 |
 | `bin`, `cdn`, `docs`, `inside`, `sounds`, `champion`, `emblem`, `model`, `runes`, `tftplan` | their view                                                                                                                               |
 
@@ -184,27 +187,28 @@ rule throws in development and is logged in production.
 | ---------------- | ----- | ----------------------- | ------------------------------------------------------- | --------------------------------- | --------------------------------------- |
 | `land`           | owned | `#land`                 | the home page and a game root's landing                 | home, a game's root               | land                                    |
 | `side.panel`     | owned | `#sidex`                | the side column's extras: where you are, recent folders | folder pages, 1241px and up, idle | side                                    |
-| `side`           | stack | `#side`                 | blocks in the side column                               | folder pages, 1241px and up, idle | pins                                    |
+| `side`           | stack | `#side`                 | blocks in the side column                               | folder pages, 1241px and up, idle | pins, store                             |
 | `view.root`      | owned | `#vwroot`               | a view that draws the whole area                        | (its view)                        | champion, emblem, model, runes, tftplan |
-| `view.center`    | stack | `#center`               | a view's main column, under the path bar                | (its view)                        | bin, cdn, docs, inside, sounds          |
-| `view.side`      | stack | `#side`                 | a view's side column                                    | (its view)                        | bin, cdn, docs, inside, sounds          |
-| `view.actions`   | stack | `#center>.pathbar`      | buttons on the path bar                                 |                                   | bin                                     |
+| `view.center`    | stack | `#center`               | a view's main column, under the path bar                | (its view)                        | bin, cdn, docs, inside, sounds, store   |
+| `view.side`      | stack | `#side`                 | a view's side column                                    | (its view)                        | bin, cdn, docs, inside, sounds, store   |
+| `view.actions`   | stack | `#center>.pathbar`      | buttons on the path bar                                 |                                   | bin, store                              |
 | `details`        | owned | `#details`              | the details panel                                       | folder pages without a view       | details, bin                            |
-| `details.top`    | stack | `#dw`                   | a widget at the top of the details panel                |                                   | (none yet)                              |
+| `details.top`    | stack | `#dw`                   | a widget at the top of the details panel                |                                   | store                                   |
 | `list`           | owned | `#list>tbody`           | the listing's rows (core's rows are not put back)       | a listing with rows               | vlist                                   |
 | `list.body`      | stack | `#list>tbody`           | a second `<tbody>` after the listing's own              | a listing with rows               | vlist                                   |
 | `list.after`     | stack | `#list`                 | after the listing                                       |                                   | grid                                    |
 | `nav`            | owned | `#nav`                  | the top bar's menu                                      |                                   | navmenu                                 |
 | `nav.after`      | stack | `#no`                   | after the top bar                                       |                                   | navmenu                                 |
-| `nav.actions`    | stack | `#nav>.wrap`            | buttons at the top bar's right end                      |                                   | (run-time ones)                         |
-| `footer.actions` | stack | `.site-footer__buttons` | buttons in the footer's first column, before Discord    |                                   | (run-time ones)                         |
-| `notice.actions` | stack | `.notice__actions`      | buttons in the notice, before Hide                      |                                   | (run-time ones)                         |
+| `nav.actions`    | stack | `#nav>.wrap`            | buttons at the top bar's right end                      |                                   | store, (run-time ones)                  |
+| `footer.actions` | stack | `.site-footer__buttons` | buttons in the footer's first column, before Discord    |                                   | store, (run-time ones)                  |
+| `notice.actions` | stack | `.notice__actions`      | buttons in the notice, before Hide                      |                                   | store, (run-time ones)                  |
 | `patch.recent`   | owned | `#ppRecent`             | the patch popover's recent list                         |                                   | patch                                   |
 | `nf.path`        | owned | `#nfPath`               | the 404 page's path                                     | the 404 page                      | nf                                      |
-| `overlay`        | stack | `body`                  | dialogs, popovers and palettes over the page            |                                   | cdn, navmenu, search, settings          |
+| `overlay`        | stack | `body`                  | dialogs, popovers and palettes over the page            |                                   | cdn, navmenu, search, settings, store   |
 
 `side`, `view.actions`, `details.top` and the three `.actions` places name nothing of the page's
-own markup, so a store extension (not built yet) could be given them.
+own markup, so the extensions a visitor added may draw there too. `store` has a box in each and draws
+what they send (`src/extensions/store/sandbox/protocol.ts` lists the places).
 
 ## Triggers
 
@@ -286,8 +290,8 @@ for the selected file stays, and an animation already running finishes.
 A view is an extension that renders on top of, or instead of, a folder's listing. It is chosen by
 `?view=<name>`, `?bin=<file>` or a game's folder paths (`Game.views`). Boot decides it before the
 first paint and sets `html.has-view-<view>`, so the view's CSS can hide `#list` without a flash.
-The extension says `contributes: {view: true}` and is named like the view; it starts where the
-route shows it. It draws in `view.root`, the whole area, or in boxes of `view.center` and
+The extension says `contributes: {view: true}` and is named like the view, or lists the names of
+its views (`store` has two); it starts where the route shows it. It draws in `view.root`, the whole area, or in boxes of `view.center` and
 `view.side` under the path bar; these places are only for the extension whose view the route
 shows.
 

@@ -53,21 +53,21 @@ importing each other. How to write a function and space it:
 
 ### `src/`
 
-| Folder                 | What it holds                                                                                                                                                                                                                                                            |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/pages/`           | the pages: `_layout.html` (the frame), `_listing.html`, `index.html` (home), `_404.html`, `_500.html`                                                                                                                                                                    |
-| `src/parts/`           | what the pages include: `sprite.svg`, `err.html` and `nf.html` (the status pages' cards), `status-style.html`                                                                                                                                                            |
-| `src/boot/`            | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                                                         |
-| `src/core/`            | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `theme`, `popover`, `filter`, `toast`, `route`, `i18n`                                                                                                                               |
-| `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                 |
-| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `model`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
-| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                  |
-| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... and `lib/search/` (the search engine)                                                                           |
-| `src/workers/<name>/`  | the workers, a folder each: `search`, `tftplan`. `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                              |
-| `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`)                                   |
-| `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                            |
-| `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                        |
-| `src/types.d.ts`       | the `window.CD` type (`CDGlobal`) and the virtual modules' types                                                                                                                                                                                                         |
+| Folder                 | What it holds                                                                                                                                                                                                                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`           | the pages: `_layout.html` (the frame), `_listing.html`, `index.html` (home), `_404.html`, `_500.html`                                                                                                                                                                             |
+| `src/parts/`           | what the pages include: `sprite.svg`, `err.html` and `nf.html` (the status pages' cards), `status-style.html`                                                                                                                                                                     |
+| `src/boot/`            | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                                                                  |
+| `src/core/`            | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `theme`, `popover`, `filter`, `toast`, `route`, `i18n`                                                                                                                                        |
+| `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                          |
+| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `model`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
+| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                           |
+| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... and `lib/search/` (the search engine)                                                                                    |
+| `src/workers/<name>/`  | the workers, a folder each: `search`, `tftplan`. `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                                       |
+| `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `toggle-switch.css`)                       |
+| `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                     |
+| `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                 |
+| `src/types.d.ts`       | the `window.CD` type (`CDGlobal`) and the virtual modules' types                                                                                                                                                                                                                  |
 
 Two that the names don't give away: the home's next-patch block is part of `land` (class `np`,
 styles in `extensions/land/home.css`), and `patch` is the crumb's patch picker.
@@ -120,6 +120,7 @@ extension with no code ([guide](src/extensions/README.md#games)).
 | `tooling/size.ts`        | the size report                                                                                                                                                         |
 | `tooling/i18n-check.ts`  | the translation check                                                                                                                                                   |
 | `tooling/model/`         | the 3D viewer's tests, and the check against Riot's own files ([The 3D viewer](#the-3d-viewer-model))                                                                   |
+| `tooling/store/`         | the tests of what the page accepts from an added extension                                                                                                              |
 | `tooling/tiles.sh`       | makes the home tiles' images                                                                                                                                            |
 
 ### The pages
@@ -443,6 +444,8 @@ still read. Add a key; do not reshape one.
 | `cd.ext`           | the extension switches, `{"<id>": 0 \| 1}`, only where they differ from the default                  |
 | `cd.x.<id>.<key>`  | an extension's own storage (`ext.storage`)                                                           |
 | `cd.xs.<id>`       | an extension's settings (`ext.settings`)                                                             |
+| `cd.added`         | the extensions the visitor added, `{extensions: {"<id>": {entry, isOn, stopped?}}, dev?}`            |
+| `cd.xh.<place>`    | the room the added extensions took last time (`src/lib/added-room.ts`)                               |
 | `cd.pins`          | pinned paths (folders end in `/`), in pin order; written by the details panel                        |
 | `cd.notice`        | a timestamp; the notice stays hidden for 14 days after it                                            |
 | `cd.ver`           | the latest version numbers and when they were read; the `ver` extension refreshes them after 6 h     |
@@ -601,6 +604,60 @@ the game's archives. Only the newest patches and PBE have them.
   (`src/lib/service.ts`) is shared with the search inside files.
 - Other pages link here with `soundsUrl()` (`src/lib/sounds-url.ts`).
 
+### Added extensions (`store`)
+
+`?view=extensions` is the page where a visitor finds small extensions other people wrote and adds them
+with a click. Their code is in a repo of its own and is served from `ext.communitydragon.org`: a list
+(`registry.json`) and, for each version, files that never change. Under `src/extensions/store/`:
+
+| Folder        | What it holds                                                                                                                                             |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `page/`       | the Extensions page, a chunk of its own                                                                                                                   |
+| `state/`      | what was added, the registry, updates, developer mode. `hosts.ts` has the two addresses to change                                                         |
+| `sandbox/`    | runs the added ones: the line to each (`connection`), what a message may be (`check-message`, `check-kit`, `addresses`), what happens with it (`session`) |
+| `kit/`        | draws what they send                                                                                                                                      |
+| `components/` | the boxes around that, one for each place                                                                                                                 |
+
+**Why the code of strangers can do no harm.** Nothing of it runs in the page.
+
+1. It runs in a worker, inside a hidden `<iframe sandbox="allow-scripts">`. That gives it an origin of
+   its own that is nobody's: no cookies, no storage, no way to this page or to another extension. The
+   worker is there so that an endless loop blocks neither the page nor the frame.
+2. The frame's policy lets in one script, its own, and only the sites its manifest names. Without any,
+   it has no network at all. The server sends a second policy with the frame, so opened by itself it is
+   a sandbox too.
+3. It speaks to the page over one `MessagePort`, which the page hands to the frame once. The page never
+   listens to window messages, so nobody else can speak for it.
+4. A message is text. Its size and rate are limited, and each field is checked (`check-message.ts`).
+   One that breaks the rules, floods or hangs ends the extension: its frame is gone and the visitor is
+   told why.
+5. What it draws is plain data (`protocol.ts`, "the kit"). `check-kit.ts` copies only the fields it
+   knows, and preact writes them as text. There is no HTML, class or style to send, and a link or a
+   picture can only be ours.
+6. It never reads a file itself. The page does that for it, only from our own file hosts and without the
+   visitor's sign-in. Copying, saving a file and opening a page work only as the answer to a click, one
+   for each click.
+
+`sandbox/protocol.ts` is the contract. It exists word for word in the extensions repo
+(`sdk/protocol.ts`): change both. That repo also has the browser tests, with an extension that tries
+all of the above. `tooling/store/*.test.ts` test the checks alone.
+
+**What it costs a page.** Without any added extension: one look at `cd.added`, in core's table of
+start conditions. With some: `store` starts when the page is idle, first asks the registry whether a
+version was pulled, and then loads the frames. The room they take is remembered (`cd.xh.*`) and kept
+free from the first paint (`#dw` in `details.css`, the path bar in `boot/crumbs.ts`), so nothing moves
+when they arrive.
+
+**Where they run.** On the home page and in the folders of the games the site lists (`mayRunHere` in
+`sandbox/page-facts.ts`).
+
+**Updates.** A new version that asks for nothing more replaces the old one by itself. One that wants
+more waits for a yes. A version that was pulled is turned off (`state/updates.ts`).
+
+**Trying one that is not published.** The Extensions page has a developer mode that loads one from
+`http://localhost:<port>`. To use another list than the live one:
+`VITE_EXTENSIONS_HOST=http://127.0.0.1:<port> npx vite build`.
+
 ### Dev and build
 
 Run these in `themes/explore/`, or from the repo root with `-w explore` (`npm install` once, at the
@@ -649,7 +706,8 @@ they show.
   (`ext.<id>.*`), so they show in English.
 - **Run-time extensions** (`window.CDE`) come from the tag script nginx adds before `</head>` on
   every page (`https://s.communitydragon.org/l.js`, not in this repo; Support us is one). They run
-  with the page's full rights; a sandbox would come first before third-party code.
+  with the page's full rights, so only our own code comes this way. Other people's goes through
+  `store` ([Added extensions](#added-extensions-store)).
 - **Search** still finds files only. Other sources (a hook that lets extensions add results) are
   not wired.
 - **Sort and the virtual list** are plain DOM code, not Preact.

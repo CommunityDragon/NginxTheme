@@ -14,9 +14,11 @@
 //   /lol/latest/plugins/rcp-fe-lol-static-assets/global/default/ranked-emblem/ emblem
 //   /lol/latest/game/data/characters/ahri/?view=model#skin=7     model
 //   /lol/latest/cdragon/tft/ (or ?view=tftplan anywhere)         tftplan
+//   /lol/latest/?view=extensions&id=cdragon.palette              extensions src/extensions/store
+//   /lol/latest/game/?view=ext&id=cdragon.contact-sheet          ext        src/extensions/store
 //
 // An extension renders a view by declaring it: `contributes: { view: true }` in its manifest.ts
-// (the view's name is the extension's id). The path views are matched in boot.ts (CD.view), with
+// (the view's name is the extension's id), or a list of names. The path views are matched in boot.ts (CD.view), with
 // the query views, before the first paint. ?view=grid / ?view=list are not views: boot.ts turns
 // them into the html.is-grid-view display mode of the plain listing (CD.view stays ""), rendered
 // by src/extensions/grid; ?view=files is a path view's plain listing (CD.view "").
