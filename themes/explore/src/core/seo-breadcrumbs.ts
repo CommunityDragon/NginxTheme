@@ -1,5 +1,5 @@
 // seo.ts: the BreadcrumbList, one entry per path segment (the raw, still-encoded ones for URLs)
-import { ORIGIN, SITE_NAME } from "./seo-tables";
+import { ORIGINS, SITE_NAME } from "./seo-tables";
 
 /** adds the page's BreadcrumbList to <head>. `segments`: the decoded segments (CD.segments);
  *  `gameName`: the game's English name, for the first one */
@@ -9,11 +9,11 @@ export function breadcrumbs(head: HTMLHeadElement, segments: string[], gameName:
     return;
   }
 
-  const items = [{ name: SITE_NAME, item: `${ORIGIN}${window.CD.base}/` }];
-  let path = `${window.CD.base}/`;
+  let address = `${ORIGINS[window.CD.edition]}/`;
+  const items = [{ name: SITE_NAME, item: address }];
   raw.forEach((segment, i) => {
-    path += `${segment}/`;
-    items.push({ name: i ? segments[i] : gameName || segments[i], item: ORIGIN + path });
+    address += `${segment}/`;
+    items.push({ name: i ? segments[i] : gameName || segments[i], item: address });
   });
 
   const jsonLd = document.createElement("script");

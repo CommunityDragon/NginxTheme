@@ -64,30 +64,30 @@ address (`tooling/plugin/previews.ts`). They run no JavaScript, so the server pu
 
 ### Editions
 
-Every page exists twice: the global edition, and the Chinese one under `/cn/`
-(`/cn/lol/latest/` is `/lol/latest/` in Chinese). The files are the same; only the pages differ. The
-build writes the Chinese pages to `dist/cn/` from the same sources (`shared/tooling/editions.ts`):
+Every page exists twice: the global edition, and the Chinese one, whose home is `communitydragon.cn`
+(`explore.communitydragon.cn/lol/latest/` is `explore.communitydragon.org/lol/latest/` in Chinese). Old
+links that start with `/cn/` lead there. On a host without a Chinese name, such as staging and the dev
+servers, the Chinese edition is under `/cn/`. The files are the same; only the pages differ. The build
+writes the Chinese pages to `dist/cn/` from the same sources (`shared/tooling/editions.ts`):
 
 - `%global%…%/global%` and `%cn%…%/cn%` in a page hold what only one edition has: the Discord links
   in one, the KOOK ones in the other. The Chinese pages load and link nothing that China blocks.
-- The text is translated at build time, and links to the site's own pages start with `/cn/`.
+- The text is translated at build time. Links to the site's own pages start with `/cn/`, those to our
+  other sites use their Chinese names.
+- The footer has the number of the site's registration in China (ICP), which a site there must show.
 
-nginx strips `/cn` and serves the folder below it with the pages of `/.theme/cn/`:
+nginx picks the pages of `/.theme/cn/` by the host, and takes the `/cn/` out of their links there:
 
 ```nginx
-map $request_uri $edition { default ""; "~^/cn(?:/|$)" "/cn"; }
+map $host $edition { default ""; "~\.communitydragon\.cn$" "/cn"; }
 
-location = /cn { return 301 /cn/; }
-location ^~ /cn/ { rewrite ^/cn(/.*)$ $1 last; }
 location ~ ^/\.theme/(?<page>nginx-before|nginx-after|404|500)\.html$ {
     alias /srv/theme/client$edition/$page.html;
 }
 ```
 
 In code, `CD.edition` (explore) says which edition the page is, `CD.pathname` is the address without
-`/cn`, and `pageUrl()` puts it back in a link set by hand. A host of its own later
-(`communitydragon.cn`) needs no `/cn/`: boot knows the host, and its vhost serves `/.theme/cn/` with
-`/cn/` taken out of the pages' links.
+`/cn`, and `pageUrl()` puts it back in a link set by hand (`CD.base` is empty on `communitydragon.cn`).
 
 ### Status pages
 

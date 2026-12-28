@@ -1,6 +1,10 @@
 // seo.ts's fixed data: the site, and the views' titles and descriptions (English, as in en.json).
-/** the site's origin, for canonical URLs and breadcrumbs */
-export const ORIGIN = "https://explore.communitydragon.org";
+/** where each edition is at home, for canonical URLs and breadcrumbs */
+export const ORIGINS = {
+  global: "https://explore.communitydragon.org",
+  cn: "https://explore.communitydragon.cn",
+};
+
 /** the site's name in titles and structured data */
 export const SITE_NAME = "CommunityDragon";
 /** the tools are the same for every game; the other views are about one game's data */

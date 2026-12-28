@@ -49,7 +49,10 @@ export function addExtraLinks(signal: AbortSignal) {
     {
       menu: "lpop",
       after: 1,
-      href: "https://www.communitydragon.org/blog",
+      href:
+        window.CD.edition === "cn"
+          ? "https://www.communitydragon.cn/blog"
+          : "https://www.communitydragon.org/blog",
       icon: "globe",
       key: "navbar.linksMenu.blog",
       title: "Blog",

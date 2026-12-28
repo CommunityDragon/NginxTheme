@@ -4,12 +4,15 @@
 // page, so each folder gets its own title, description, canonical URL, robots rule and breadcrumb
 // trail here. Called by page.ts, with the row count from initListing.
 
-import { base, t } from "../shared/edition.ts";
+import { isChinese, t } from "../shared/edition.ts";
 import { pagePatch, pagePath, pathSegments } from "../shared/page.ts";
 import { isPatchName } from "../shared/patches.ts";
 import { safeDecode } from "../shared/text.ts";
 
-const ORIGIN = "https://raw.communitydragon.org";
+/** Where each edition is at home. */
+const GLOBAL_ORIGIN = "https://raw.communitydragon.org";
+const CHINESE_ORIGIN = "https://raw.communitydragon.cn";
+const ORIGIN = isChinese ? CHINESE_ORIGIN : GLOBAL_ORIGIN;
 const SITE_NAME = "CommunityDragon RAW";
 const TITLE_END = " - RAW - CommunityDragon";
 const DESCRIPTION_END = t("unpacked from the game client, converted to open formats and linkable.");
@@ -20,7 +23,7 @@ const SITE_DATA = {
   "@type": "WebSite",
   name: SITE_NAME,
   alternateName: "CDragon RAW",
-  url: `${ORIGIN}${base}/`,
+  url: `${ORIGIN}/`,
   publisher: {
     "@type": "Organization",
     name: "CommunityDragon",
@@ -58,12 +61,12 @@ export function initSeo(count: number) {
   // One URL per folder: the sort links (?C=N&O=A) are display state, not other pages.
   ensureHeadElement("link", "link[rel=canonical]", (link) => {
     link.rel = "canonical";
-    link.href = ORIGIN + base + pagePath;
+    link.href = ORIGIN + pagePath;
   });
   // The same folder in the other edition.
-  setAlternate("en", "");
-  setAlternate("zh-CN", "/cn");
-  setAlternate("x-default", "");
+  setAlternate("en", GLOBAL_ORIGIN);
+  setAlternate("zh-CN", CHINESE_ORIGIN);
+  setAlternate("x-default", GLOBAL_ORIGIN);
 
   // Inside the numbered patches every folder repeats latest's tree: let crawlers follow the links
   // there, but index only latest and pbe.
@@ -146,8 +149,8 @@ function setTitleAndDescription({ patch, channelName, subfolders }: Place, count
  * folder, each with its full address.
  */
 function breadcrumbData({ folderNames, patch, channelName }: Place) {
-  const trail = [{ name: SITE_NAME, item: `${ORIGIN}${base}/` }];
-  let trailPath = `${base}/`;
+  const trail = [{ name: SITE_NAME, item: `${ORIGIN}/` }];
+  let trailPath = "/";
   for (const [index, segment] of pathSegments.entries()) {
     trailPath += `${segment}/`;
     const isPatchEntry = index === 0 && patch !== "";
@@ -168,13 +171,12 @@ function breadcrumbData({ folderNames, patch, channelName }: Place) {
   };
 }
 
-/** Links this folder's page for readers of `language`, in the edition whose addresses start with
- *  `editionBase`. */
-function setAlternate(language: string, editionBase: string) {
+/** Links this folder's page for readers of `language`, in the edition that is at home at `origin`. */
+function setAlternate(language: string, origin: string) {
   ensureHeadElement("link", `link[hreflang=${language}]`, (link) => {
     link.rel = "alternate";
     link.hreflang = language;
-    link.href = ORIGIN + editionBase + pagePath;
+    link.href = origin + pagePath;
   });
 }
 

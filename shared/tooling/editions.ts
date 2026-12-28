@@ -1,10 +1,12 @@
-// The two editions of every page. The global one is written at dist/<page>, the Chinese one (every
-// address under /cn/, always zh-CN) at dist/cn/<page>, from the same sources:
+// The two editions of every page. The global one is written at dist/<page>, the Chinese one (always
+// zh-CN) at dist/cn/<page>, from the same sources. The Chinese one lives on communitydragon.cn; on any
+// other host, such as a test server, every address of it is under /cn/:
 //   %global%…%/global%   only in the global edition
 //   %cn%…%/cn%           only in the Chinese one, written in Chinese
 // The Chinese pages leave the build translated (translateMarkup), so a reader without JavaScript
-// and a search engine get Chinese too, and with their links under /cn/ (linksUnder). nginx picks
-// the folder by the address (README.md, "Editions").
+// and a search engine get Chinese too, and with their links in the edition (linksUnder). nginx picks
+// the folder by the address, and takes the /cn/ out of the links on communitydragon.cn (README.md,
+// "Editions").
 
 export type Edition = "global" | "cn";
 /** the Chinese edition: its language, its base and its folder in dist/ */
@@ -30,8 +32,21 @@ export const onlyEdition = (html: string, edition: Edition) =>
 const ATTRIBUTES = `(?:[^>"']|"[^"]*"|'[^']*')*`;
 const LINK = new RegExp(`(<a\\b${ATTRIBUTES}?\\shref=)("?)/(?!/)`, "g");
 
-/** every link to a page of this site, under `base` */
-export const linksUnder = (html: string, base: string) => html.replace(LINK, `$1$2${base}/`);
+// a link to a site of ours that has a Chinese name, and to the blog, which is a folder of it there
+const SITE_LINK = new RegExp(
+  `(<a\\b${ATTRIBUTES}?\\shref="?)https://(www|explore|raw|static|cdn|blog)\\.communitydragon\\.org(?=[/"\\s>])`,
+  "g",
+);
+
+/** every link to a page of this site under `base`, and to our other sites by their Chinese names */
+export const linksUnder = (html: string, base: string) =>
+  html
+    .replace(LINK, `$1$2${base}/`)
+    .replace(SITE_LINK, (_link, start: string, site: string) =>
+      site === "blog"
+        ? `${start}https://www.communitydragon.cn/blog`
+        : `${start}https://${site}.communitydragon.cn`,
+    );
 
 const START_TAG = new RegExp(`<([a-z][\\w-]*)\\b${ATTRIBUTES}>`, "g");
 

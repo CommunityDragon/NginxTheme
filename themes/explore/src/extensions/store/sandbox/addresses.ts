@@ -2,7 +2,12 @@
 // site. Pure: the page's own address comes in as a parameter.
 
 /** where the files are, besides the site the page is on */
-const FILE_HOSTS = ["https://raw.communitydragon.org", "https://explore.communitydragon.org"];
+const FILE_HOSTS = [
+  "https://raw.communitydragon.org",
+  "https://explore.communitydragon.org",
+  "https://raw.communitydragon.cn",
+  "https://explore.communitydragon.cn",
+];
 
 /** a picture inside a message: these kinds only, none of which can hold a script */
 const DATA_PICTURE = /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z\d+/=]+$/i;

@@ -16,7 +16,7 @@ import { loadLazyDictionary } from "./ext/lazy-dict";
 import type { Route } from "./route";
 import { breadcrumbs } from "./seo-breadcrumbs";
 import {
-  ORIGIN,
+  ORIGINS,
   SITE_NAME,
   SUBJECT_DESCRIPTIONS,
   TOOL_VIEWS,
@@ -263,7 +263,7 @@ function folderDescription(page: Page): string {
  *  display state, not pages. */
 function setCanonical(page: Page) {
   const { CD, bin } = page;
-  const canonicalUrl = new URL(location.pathname, ORIGIN);
+  const canonicalUrl = new URL(CD.pathname, ORIGINS[CD.edition]);
   if (bin) {
     canonicalUrl.searchParams.set("bin", bin);
   } else if (CD.view && new URLSearchParams(location.search).get("view") === CD.view) {
@@ -283,8 +283,7 @@ function setCanonical(page: Page) {
   setAlternates(page.CD, canonicalUrl.search);
 }
 
-/** the same page in the other edition: the global one speaks the visitor's language, the Chinese
- *  one is under /cn/ */
+/** the same page in the other edition: the global one speaks the visitor's language */
 function setAlternates(CD: CDGlobal, search: string) {
   if (CD.pageType === "nf") {
     return;
@@ -292,11 +291,11 @@ function setAlternates(CD: CDGlobal, search: string) {
   for (const link of document.head.querySelectorAll("link[rel=alternate][hreflang]")) {
     link.remove();
   }
-  const globalUrl = ORIGIN + CD.pathname + search;
+  const globalUrl = ORIGINS.global + CD.pathname + search;
   const alternates = {
     "x-default": globalUrl,
     en: globalUrl,
-    "zh-CN": `${ORIGIN}/cn${CD.pathname}${search}`,
+    "zh-CN": ORIGINS.cn + CD.pathname + search,
   };
   for (const [hreflang, href] of Object.entries(alternates)) {
     const link = document.createElement("link");
