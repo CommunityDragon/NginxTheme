@@ -88,7 +88,10 @@ export function createVertices(gl: WebGL2RenderingContext) {
   const vertices = gl.createVertexArray();
   const buffers: WebGLBuffer[] = [];
   gl.bindVertexArray(vertices);
-  const upload = (target: number, values: Float32Array | Uint16Array | Uint8Array) => {
+  const upload = (
+    target: number,
+    values: Float32Array | Uint32Array | Uint16Array | Uint8Array,
+  ) => {
     const buffer = gl.createBuffer();
     gl.bindBuffer(target, buffer);
     gl.bufferData(target, values, gl.STATIC_DRAW);

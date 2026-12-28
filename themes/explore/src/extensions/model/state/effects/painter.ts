@@ -396,7 +396,7 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
     // the vertices and joints of these files are already mirrored
     gl.uniformMatrix4fv(skinned.uniform("world"), false, multiply(world, MIRROR));
     for (const { indexCount, firstIndex } of parts) {
-      gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_SHORT, firstIndex * 2);
+      gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, firstIndex * 4);
     }
   }
 

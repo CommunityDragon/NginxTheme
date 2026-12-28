@@ -12,6 +12,7 @@ const BINARY_CHUNK = 0x004e4942;
 /** glTF's numbers for what a value is stored as */
 const FLOAT = 5126;
 const UINT16 = 5123;
+const UINT32 = 5125;
 const INT16 = 5122;
 /** glTF's numbers for what a run of bytes is for */
 const VERTEX_DATA = 34962;
@@ -97,7 +98,7 @@ const jointNode = (joint: number) => joint + 2;
 
 // ---- the binary part ----
 
-type Values = Float32Array | Uint16Array | Int16Array;
+type Values = Float32Array | Uint32Array | Uint16Array | Int16Array;
 
 /** adds a run of bytes, at a multiple of 4; returns its number */
 function addView(draft: Draft, values: Values | Uint8Array, target?: number) {
@@ -132,6 +133,8 @@ function addValues(draft: Draft, values: Values, { type, target, normalized, bou
   let componentType = FLOAT;
   if (values instanceof Uint16Array) {
     componentType = UINT16;
+  } else if (values instanceof Uint32Array) {
+    componentType = UINT32;
   } else if (values instanceof Int16Array) {
     componentType = INT16;
   }
@@ -185,7 +188,7 @@ function writeMaterials(draft: Draft, { parts, textureOf }: GlbSource) {
 /** a part with only its own vertices */
 function writePart(draft: Draft, mesh: Mesh, part: MeshPart, rig: Rig | undefined): Json {
   const used = mesh.indices.subarray(part.firstIndex, part.firstIndex + part.indexCount);
-  const first = used.reduce((lowest, index) => Math.min(lowest, index), 65535);
+  const first = used.reduce((lowest, index) => Math.min(lowest, index), Number.POSITIVE_INFINITY);
   const end = used.reduce((highest, index) => Math.max(highest, index + 1), 0);
   const vertices = (values: Float32Array, size: number) => values.slice(first * size, end * size);
 
@@ -201,7 +204,9 @@ function writePart(draft: Draft, mesh: Mesh, part: MeshPart, rig: Rig | undefine
     attributes.JOINTS_0 = addValues(draft, joints, { type: "VEC4", target: VERTEX_DATA });
     attributes.WEIGHTS_0 = addValues(draft, weights, { type: "VEC4", target: VERTEX_DATA });
   }
-  const indices = used.map((index) => index - first);
+  const places = used.map((index) => index - first);
+  // most parts are small enough for the shorter numbers
+  const indices = end - first > 65535 ? places : Uint16Array.from(places);
   return {
     attributes,
     indices: addValues(draft, indices, { type: "SCALAR", target: INDEX_DATA }),

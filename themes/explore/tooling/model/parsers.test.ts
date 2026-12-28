@@ -153,6 +153,12 @@ test("a pinned joint is where its target is, only while it is pinned", () => {
   assert.ok(Math.hypot(...hand.map((value, k) => value - root[k])) > 1, "not pinned yet");
 });
 
+test(".skn, version 4 with a count of its own in each part: the same mesh", () => {
+  const { indices, parts } = parseSkn(meshFile(4, { countsByPart: true }));
+  assert.deepEqual([...indices], [...parseSkn(meshFile(4)).indices]);
+  assert.deepEqual(parts, parseSkn(meshFile(4)).parts);
+});
+
 for (const version of [0, 1, 2, 4] as const) {
   test(`.skn, version ${version}: parts and vertices`, () => {
     const mesh = parseSkn(meshFile(version));

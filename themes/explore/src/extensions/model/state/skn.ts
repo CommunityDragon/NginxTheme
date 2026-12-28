@@ -8,6 +8,9 @@ const PART_NAME_SIZE = 64;
 const PLAIN_VERTEX_SIZE = 52;
 /** version 4's bounding box (6 floats) and sphere (4) */
 const BOUNDS_SIZE = 40;
+/** version 4's flag for triangles that count each part's vertices from 0. Files without it, all from
+ *  before late 2026, count through the whole mesh */
+const COUNTS_BY_PART = 2;
 
 /** a named part of the mesh: a run of its indices */
 export interface MeshPart {
@@ -19,8 +22,8 @@ export interface MeshPart {
 /** a mesh, right-handed (bytes.ts) */
 export interface Mesh {
   parts: MeshPart[];
-  /** three per triangle */
-  indices: Uint16Array;
+  /** three per triangle, counted through the whole mesh */
+  indices: Uint32Array;
   positions: Float32Array;
   normals: Float32Array;
   uvs: Float32Array;
@@ -41,10 +44,8 @@ export function parseSkn(buffer: ArrayBuffer): Mesh {
     throw new FormatError(`.skn version ${major}`);
   }
 
-  const parts = major === 0 ? [] : readParts(reader);
-  if (major === 4) {
-    reader.uint32();
-  }
+  const { parts, firstVertices } = readParts(reader, major === 0 ? 0 : reader.uint32());
+  const flags = major === 4 ? reader.uint32() : 0;
   const indexCount = reader.uint32();
   const vertexCount = reader.uint32();
   let vertexSize = PLAIN_VERTEX_SIZE;
@@ -57,28 +58,40 @@ export function parseSkn(buffer: ArrayBuffer): Mesh {
     parts.push({ name: "Base", firstIndex: 0, indexCount });
   }
 
-  const indices = new Uint16Array(indexCount);
+  const indices = new Uint32Array(indexCount);
   for (let i = 0; i < indexCount; i += 1) {
     indices[i] = reader.uint16();
+  }
+  if ((flags & COUNTS_BY_PART) !== 0) {
+    countThroughMesh(indices, parts, firstVertices);
   }
   turnTriangles(indices);
   return { parts, indices, ...readVertices(reader, vertexCount, vertexSize) };
 }
 
-function readParts(reader: ByteReader): MeshPart[] {
+function readParts(reader: ByteReader, count: number) {
   const parts: MeshPart[] = [];
-  const count = reader.uint32();
+  const firstVertices: number[] = [];
   for (let i = 0; i < count; i += 1) {
     const name = reader.text(PART_NAME_SIZE);
-    // where its vertices are: the indices say it already
-    reader.at += 8;
+    firstVertices.push(reader.uint32());
+    // how many vertices it has: its indices say it already
+    reader.uint32();
     parts.push({ name, firstIndex: reader.uint32(), indexCount: reader.uint32() });
   }
-  return parts;
+  return { parts, firstVertices };
+}
+
+function countThroughMesh(indices: Uint32Array, parts: MeshPart[], firstVertices: number[]) {
+  parts.forEach(({ firstIndex, indexCount }, part) => {
+    for (let i = firstIndex; i < firstIndex + indexCount; i += 1) {
+      indices[i] += firstVertices[part];
+    }
+  });
 }
 
 /** a mirrored triangle faces the other way: swapping two corners turns it back */
-function turnTriangles(indices: Uint16Array) {
+function turnTriangles(indices: Uint32Array) {
   for (let i = 0; i + 2 < indices.length; i += 3) {
     const second = indices[i + 1];
     indices[i + 1] = indices[i + 2];

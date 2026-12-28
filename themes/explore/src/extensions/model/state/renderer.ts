@@ -183,7 +183,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     for (const part of parts) {
       gl.bindTexture(gl.TEXTURE_2D, textures.get(part) ?? plain);
-      gl.drawElements(gl.TRIANGLES, part.indexCount, gl.UNSIGNED_SHORT, part.firstIndex * 2);
+      gl.drawElements(gl.TRIANGLES, part.indexCount, gl.UNSIGNED_INT, part.firstIndex * 4);
     }
     gl.disable(gl.BLEND);
   };
