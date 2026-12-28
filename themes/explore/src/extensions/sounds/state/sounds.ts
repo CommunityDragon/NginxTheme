@@ -59,6 +59,9 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
   const status = signal<Status>("waiting");
   const filter = signal("");
   let running: AbortController | undefined;
+  /** what the events' English names are called in Chinese, on a Chinese page */
+  const chinese = riotLocale() === "zh_cn" ? import("./chinese") : undefined;
+  const translated = signal<typeof import("./chinese").inChinese | undefined>(undefined);
 
   const champion = computed(() =>
     championList.value.champions.find(({ key }) => key === picks.value.champion),
@@ -89,7 +92,7 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     return bank.value?.kind ?? (id.endsWith("_vo") ? "voice" : "effects");
   });
 
-  /** the events of the picked kind, with their titles */
+  /** the events of the picked kind, with their titles, abilities by their key */
   const events = computed(() => {
     const names = new Map(championList.value.champions.map(({ key, name }) => [key, name]));
     const style = {
@@ -97,8 +100,9 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
       general: t("general"),
       skin: (number: number) => t("skin", { n: number }),
     };
+
     const { champion: owner = "", banks = [] } = sounds.value ?? {};
-    return withoutTwins(
+    const found = withoutTwins(
       banks
         .filter((part) => part.kind === kind.value)
         .flatMap((part) =>
@@ -106,6 +110,12 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
             owner ? named(event, owner, style) : namedShared(event, part.name, style),
           ),
         ),
+    );
+
+    // the order goes by the keys in the English titles
+    const { value: translate } = translated;
+    return inOrder(found).map((event) =>
+      translate ? { ...event, title: translate(event.title, style.champion) } : event,
     );
   });
 
@@ -118,7 +128,7 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     });
     return MOMENTS.map((moment) => ({
       moment,
-      events: inOrder(shown.filter((event) => event.moment === moment)),
+      events: shown.filter((event) => event.moment === moment),
     })).filter((group) => group.events.length > 0);
   });
 
@@ -187,11 +197,16 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     const { signal: stopped } = running;
     status.value = "waiting";
     try {
-      const found = await skinSounds(patch, picks.value, stopped);
+      const [found, words] = await Promise.all([
+        skinSounds(patch, picks.value, stopped),
+        chinese?.catch(() => undefined), // English titles are better than none
+      ]);
       if (stopped.aborted) {
         return;
       }
+
       player.clear();
+      translated.value = words?.inChinese;
       sounds.value = found;
       status.value = "done";
     } catch (error) {

@@ -61,6 +61,14 @@ export function named(event: SoundEvent, champion: string, names: Names): NamedE
   return { ...event, moment, title: event.name === "" ? names.general : titleOf(own, names) };
 }
 
+/** old announcers have words glued together: "Killminionpurple" is "Kill Minion Purple Team" */
+const GLUED_VICTIM = /(?<=kill)(?:minion|turret)/i;
+
+const GLUED_TEAM =
+  /(?<=kill|die|respawn|soon|attack|hero|here|ace|blood|dragon|worm|minion|turret|surrender|victory|\d)(?:blue|purple|red)(?=_|$)/gi;
+
+const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
 /** an event of an announcer, of music and so on, as the page shows it: "OnAce" is "Ace". `bank` is the
  *  name of the bank it is in, which a bank's only event repeats: "Pet_Umbra_laugh" of "Pet_Umbra_SFX" */
 export function namedShared(event: SoundEvent, bank: string, names: Names): NamedEvent {
@@ -74,10 +82,12 @@ export function namedShared(event: SoundEvent, bank: string, names: Names): Name
     parts
       .slice(own)
       .join("_")
-      .replace(/^On(?=[A-Z])/, ""),
+      .replace(/^On(?=[A-Z])/, "")
+      .replace(GLUED_VICTIM, (victim) => ` ${capital(victim)}`)
+      .replace(GLUED_TEAM, (team) => ` ${capital(team)} Team`),
     names,
   );
-  return { ...event, moment: "any", title: title.charAt(0).toUpperCase() + title.slice(1) };
+  return { ...event, moment: "any", title: capital(title) };
 }
 
 /** without the events that have exactly the recordings of one before them: the game has two names for

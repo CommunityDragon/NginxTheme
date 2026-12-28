@@ -97,4 +97,9 @@ test("an announcer's events are one group, without the On and the bank's name", 
   const only = "Pet_AkaliDragon_Beatmaker_laugh3d";
   assert.deepEqual(shared(only, only, "Pet_AkaliDragon_Beatmaker_SFX"), ["any", "Laugh"]);
   assert.deepEqual(shared("", "Other"), ["other", "General"]);
+  // the first announcers have the team glued to the word
+  const old = (label: string) => shared(label, label, "Announcer_Global_Female1_VO")[1];
+  assert.equal(old("OnChampionDoubleKillpurple"), "Champion Double Kill Purple Team");
+  assert.equal(old("OnKillingSpreeSet1red"), "Killing Spree Set 1 Red Team");
+  assert.equal(old("OnTriggered"), "Triggered");
 });
