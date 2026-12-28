@@ -19,6 +19,7 @@ npm run dev:explore      # http://localhost:5173/lol/latest/
 npm run dev:raw          # http://localhost:8080/
 npm run typecheck
 npm run lint
+npm run test -w explore
 ```
 
 Any workspace script runs from the root as `npm run <script> -w explore` (or `-w raw`), or as

@@ -53,21 +53,21 @@ importing each other. How to write a function and space it:
 
 ### `src/`
 
-| Folder                 | What it holds                                                                                                                                                                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`           | the pages: `_layout.html` (the frame), `_listing.html`, `index.html` (home), `_404.html`, `_500.html`                                                                                                                                       |
-| `src/parts/`           | what the pages include: `sprite.svg`, `err.html` and `nf.html` (the status pages' cards), `status-style.html`                                                                                                                               |
-| `src/boot/`            | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                            |
-| `src/core/`            | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `theme`, `popover`, `filter`, `toast`, `route`, `i18n`                                                                                                  |
-| `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                    |
-| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `land`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
-| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                  |
-| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... and `lib/search/` (the search engine)                                              |
-| `src/workers/<name>/`  | the workers, a folder each: `search`, `tftplan`. `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                 |
-| `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`)      |
-| `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                               |
-| `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                           |
-| `src/types.d.ts`       | the `window.CD` type (`CDGlobal`) and the virtual modules' types                                                                                                                                                                            |
+| Folder                 | What it holds                                                                                                                                                                                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`           | the pages: `_layout.html` (the frame), `_listing.html`, `index.html` (home), `_404.html`, `_500.html`                                                                                                                                                |
+| `src/parts/`           | what the pages include: `sprite.svg`, `err.html` and `nf.html` (the status pages' cards), `status-style.html`                                                                                                                                        |
+| `src/boot/`            | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                                     |
+| `src/core/`            | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `theme`, `popover`, `filter`, `toast`, `route`, `i18n`                                                                                                           |
+| `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                             |
+| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `land`, `model`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
+| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                           |
+| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... and `lib/search/` (the search engine)                                                       |
+| `src/workers/<name>/`  | the workers, a folder each: `search`, `tftplan`. `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                          |
+| `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`)               |
+| `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                        |
+| `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                    |
+| `src/types.d.ts`       | the `window.CD` type (`CDGlobal`) and the virtual modules' types                                                                                                                                                                                     |
 
 Two that the names don't give away: the home's next-patch block is part of `land` (class `np`,
 styles in `extensions/land/home.css`), and `patch` is the crumb's patch picker.
@@ -119,6 +119,7 @@ extension with no code ([guide](src/extensions/README.md#games)).
 | `tooling/dev.ts`         | the dev server                                                                                                                                                          |
 | `tooling/size.ts`        | the size report                                                                                                                                                         |
 | `tooling/i18n-check.ts`  | the translation check                                                                                                                                                   |
+| `tooling/model/`         | the 3D viewer's tests, and the check against Riot's own files ([The 3D viewer](#the-3d-viewer-model))                                                                   |
 | `tooling/tiles.sh`       | makes the home tiles' images                                                                                                                                            |
 
 ### The pages
@@ -405,7 +406,7 @@ one; the structure check covers R19 and R22, the rest is review.
 - Is any new complexity needed?
 - The build's `__VIEW__(gameRoot, path)` and `__VIEW_GAME__(id)` are replaced line by line: keep
   each call on one line, with plain identifiers as its arguments.
-- `npm run typecheck`, `npm run lint` and `npm run i18n:check` pass.
+- `npm run typecheck`, `npm run lint`, `npm run i18n:check` and `npm run test` pass.
 
 ## Appendix
 
@@ -471,7 +472,8 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
   widget. It exists only while the details extension is on.
 - **Reacting to the selected file** (a preview, a widget): `onEvent` the `cd:sel` event and
   render into `details.top` (return a component for it, or `ext.page.render("details.top", …)`).
-  `contributes.fileActions` only adds a link button to the panel; it runs no code.
+  `contributes.fileActions` only adds a link button to the panel (`folder: true`: to the panel of
+  the folder the file is in too); it runs no code.
 - **A big listing's rows** (`CD.isBigListing`) are not all in `#list`: the vlist extension keeps
   them as arrays and draws the visible ones. `ext.use(LIST_ROWS)` starts vlist if it has not
   started and resolves to one value per provider, so `const [rows] = await …` gets them
@@ -557,6 +559,34 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
 - **Hashes.** Every blocking dictionary shares one hash, so the `__I18N__` map inlined in
   `nginx-before.html` costs little per language. Lazy files keep their own hashes. Chunks use
   8-character hashes, since Rollup can only give 64 chunks 6-character ones.
+
+### The 3D viewer (`model`)
+
+`?view=model` on a character's folder (`game/data/characters/<name>/`) shows its model. Everything
+happens in the visitor's browser, from the files Riot ships. `Download .glb` saves a standard
+glTF file for Blender and others. Under `src/extensions/model/state/`:
+
+| Files                                              | What they do                                                                              |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `address`                                          | the shareable address: skin, form and animation in the hash                               |
+| `skn`, `skl`, `anm` (with `bytes`, `joint-hash`)   | read Riot's mesh, skeleton and animation files, one function each                         |
+| `skin`, `skins`, `clips`, `files`                  | which files a skin uses (from its `.bin.json`), the skins' names, the animations' names   |
+| `model`                                            | `loadModel`: all of the above for one skin                                                |
+| `motion`, `matrix`, `bounds`, `camera`, `renderer` | the pose at a moment, the space it takes, where to look from, and drawing it with WebGL 2 |
+| `glb`, `save`                                      | write the `.glb` and hand it to the browser                                               |
+| `viewer`                                           | the state the components read, and the one place that changes it                          |
+
+- **No 3D library.** Drawing one skinned model takes a shader and about 300 lines; three.js alone
+  would be several times the whole extension.
+- **Left and right.** Riot's files are left-handed. The readers mirror x while reading, so
+  everything after them, the `.glb` too, is right-handed.
+- **Animations** (`.skl`, `.anm`) are online for the newest live patch and PBE only. Any other patch
+  shows the model standing still and says so.
+- **Tests.** `tooling/model/*.test.ts` build small files in each format themselves: Riot's files
+  don't go in this repo. The real ones are checked with
+  `node tooling/model/check-champions.ts [name ...]`, which reads every file of about 45 champions
+  from raw.communitydragon.org at 5 requests a second. Run it when a patch changes a format;
+  `--glb <folder>` also saves a `.glb` of each.
 
 ### Dev and build
 
