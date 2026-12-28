@@ -59,6 +59,9 @@ Each build also writes `dist/pages.json`: every page file (`files`, which the de
 checks and asks nginx for), the listing's two (and the Chinese ones, `cn`), the root and the status
 page for each code. Both dev servers serve the status pages too.
 
+Explore's build also writes `dist/link-previews.json`: the names and texts chat apps show for a shared
+address (`tooling/plugin/previews.ts`). They run no JavaScript, so the server puts them in the head.
+
 ### Editions
 
 Every page exists twice: the global edition, and the Chinese one under `/cn/`

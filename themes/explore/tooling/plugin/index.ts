@@ -7,6 +7,7 @@
 //   i18n     the per-language dictionary scripts
 //   boot     the inline boot script (src/boot/)
 //   pages    the pages: the listing's halves, home and the status pages
+//   previews the words of the link previews, for the server
 //   virtual  the virtual:cd-* modules
 //   css      a stylesheet's game tokens
 import { existsSync } from "node:fs";
@@ -20,6 +21,7 @@ import { SOURCE_DIR, type State, watchGames, watchManifests } from "./common";
 import { cssPlugin } from "./css";
 import { emitDictionaries, LANG_CSS, WORDS } from "./i18n";
 import { emitPages, pageSources } from "./pages";
+import { emitPreviews } from "./previews";
 import { loadVirtual, VIRTUAL } from "./virtual";
 
 /** the theme's Vite plugins: the main one (virtual modules, then the pages, dictionaries, images
@@ -85,6 +87,7 @@ export default function theme(): Plugin[] {
         coreFile: core.fileName,
         cssFile: css[0],
       });
+      emitPreviews(this, state.games, imageUrls);
     },
   };
   return [main, cssPlugin(state)];

@@ -1,0 +1,63 @@
+// dist/link-previews.json: the words of the link previews (og:title, og:description, og:image) of
+// every address, in the two languages the editions are served in. Chat apps run no JavaScript, so
+// core/seo.ts cannot name the page for them; the server makes nginx's preview table out of this
+// file and writes the tags into the listing's head as it sends it. Same texts as seo.ts, from the
+// same dictionaries.
+import { CN } from "../../../../shared/tooling/editions.ts";
+import { SUBJECT_DESCRIPTIONS, TOOL_VIEWS, VIEW_TITLES } from "../../src/core/seo-tables";
+import type { BuildGame } from "../extensions/games";
+import type { Dict } from "./common";
+import { locale } from "./i18n";
+
+/** the file, at the root of dist/ (served as /.theme/link-previews.json) */
+const FILE = "link-previews.json";
+
+/** emits the file. imageUrls: image name -> URL (assets.ts) */
+export function emitPreviews(
+  ctx: { emitFile(asset: { type: "asset"; fileName: string; source: string }): unknown },
+  games: BuildGame[],
+  imageUrls: Record<string, string>,
+) {
+  const previews = {
+    global: words(locale("en", games)),
+    cn: words(locale(CN.lang, games)),
+  };
+  ctx.emitFile({ type: "asset", fileName: FILE, source: `${JSON.stringify(previews, null, 2)}\n` });
+
+  function words(dictionary: Dict) {
+    const text = (key: string) => {
+      if (!dictionary[key]) {
+        throw new Error(`${FILE}: no text for ${key}`);
+      }
+      return dictionary[key];
+    };
+    return {
+      /** game id -> its name and its art (none: the site's own picture) */
+      games: Object.fromEntries(
+        games.map(({ id }) => [
+          id,
+          { name: text(`games.${id}`), image: imageUrls[`art-${id}`] ?? null },
+        ]),
+      ),
+      /** ?view= -> its title and description; a tool is the same for every game */
+      views: Object.fromEntries(
+        Object.entries(VIEW_TITLES).map(([view, [titleKey]]) => [
+          view,
+          {
+            title: text(titleKey),
+            description: text(`seo.v.${view}`),
+            isTool: TOOL_VIEWS.has(view),
+          },
+        ]),
+      ),
+      /** ?view= with one champion -> its description, with {name} and {g} (the game) */
+      champion: Object.fromEntries(
+        Object.keys(SUBJECT_DESCRIPTIONS).map((key) => [key.replace("seo.s.", ""), text(key)]),
+      ),
+      /** a game's root, with {g} */
+      game: text("seo.dRoot"),
+      /** any folder, with {dir} and {game} */
+      folder: text("seo.dDir0"),
+    };
+  }
+}
