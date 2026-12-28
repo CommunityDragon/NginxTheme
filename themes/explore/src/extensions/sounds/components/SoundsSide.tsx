@@ -118,7 +118,8 @@ function OtherRows({ t, sounds, word }: RowsProps & { t: Translate }) {
   const picked = sounds.bank.value;
   const groups = sounds.bankGroups.value;
   if (groups.length === 0) {
-    const isWaiting = sounds.status.value === "waiting" && !sounds.patchInfo.value;
+    const isWaiting =
+      sounds.waitsForNames.value || (sounds.status.value === "waiting" && !sounds.patchInfo.value);
     return <p class="sounds-side__note">{t(isWaiting ? "loading" : "noOthers")}</p>;
   }
   return groups.map(({ group, banks }) => {
@@ -130,16 +131,17 @@ function OtherRows({ t, sounds, word }: RowsProps & { t: Translate }) {
           <summary>
             {t(`g_${group}`)} <span class="num">{fitting.length}</span>
           </summary>
-          {fitting.map(({ id, title }) => (
+          {fitting.map(({ id, title, lang, icon }) => (
             <button
               key={id}
               type="button"
-              lang="en"
+              lang={lang}
               title={id}
               class={id === picked?.id ? "side-list__item on" : "side-list__item"}
               aria-pressed={id === picked?.id}
               onClick={() => sounds.pick({ bank: id })}
             >
+              {icon && <img src={icon} alt="" width={26} height={26} loading="lazy" />}
               <span class="side-list__text">{title}</span>
             </button>
           ))}

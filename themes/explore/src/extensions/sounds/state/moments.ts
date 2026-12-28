@@ -58,13 +58,26 @@ export function named(event: SoundEvent, champion: string, names: Names): NamedE
     event.name === ""
       ? "other"
       : (STARTS.find(([start]) => start.test(own))?.[1] ?? fallback(isOwn));
-  return { ...event, moment, title: titleOf(own, names) };
+  return { ...event, moment, title: event.name === "" ? names.general : titleOf(own, names) };
 }
 
-/** an event of an announcer, of music and so on, as the page shows it: "OnAce" is "Ace" */
-export function namedShared(event: SoundEvent, names: Names): NamedEvent {
-  const title = titleOf(event.label.replace(/^On(?=[A-Z])/, ""), names);
-  return { ...event, moment: event.name === "" ? "other" : "any", title };
+/** an event of an announcer, of music and so on, as the page shows it: "OnAce" is "Ace". `bank` is the
+ *  name of the bank it is in, which a bank's only event repeats: "Pet_Umbra_laugh" of "Pet_Umbra_SFX" */
+export function namedShared(event: SoundEvent, bank: string, names: Names): NamedEvent {
+  if (event.name === "") {
+    return { ...event, moment: "other", title: names.general };
+  }
+  const inBank = bank.toLowerCase().split("_");
+  const parts = event.label.split("_");
+  const own = parts.findIndex((part, index) => part.toLowerCase() !== inBank[index]);
+  const title = titleOf(
+    parts
+      .slice(own)
+      .join("_")
+      .replace(/^On(?=[A-Z])/, ""),
+    names,
+  );
+  return { ...event, moment: "any", title: title.charAt(0).toUpperCase() + title.slice(1) };
 }
 
 /** without the events that have exactly the recordings of one before them: the game has two names for

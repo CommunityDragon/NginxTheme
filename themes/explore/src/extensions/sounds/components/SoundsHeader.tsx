@@ -18,6 +18,8 @@ export interface SoundsHeaderProps {
 export const SoundsHeader: FunctionComponent<SoundsHeaderProps> = ({ t, sounds }) => {
   const kind = sounds.kind.value;
   const bank = sounds.bank.value;
+  // a shared bank has its name a little later than its place in the address
+  const isShared = sounds.picks.value.bank !== "";
   const { lang } = sounds.championList.value;
   const root = sounds.sounds.value?.root;
   const hasSounds = sounds.counts.value[kind] > 0;
@@ -25,13 +27,13 @@ export const SoundsHeader: FunctionComponent<SoundsHeaderProps> = ({ t, sounds }
   return (
     <div class="sounds-header">
       <span class="sounds-header__portrait">
-        {bank && <Icon name="voice" />}
-        {!bank && sounds.champion.value && <img src={sounds.champion.value.icon} alt="" />}
+        {bank && (bank.icon ? <img src={bank.icon} alt="" /> : <Icon name="voice" />)}
+        {!isShared && sounds.champion.value && <img src={sounds.champion.value.icon} alt="" />}
       </span>
       <div class="sounds-header__names">
         <OwnerSelect t={t} sounds={sounds} lang={lang} />
-        {bank ? (
-          <span class="sounds-header__skin">{t(`g_${bank.group}`)}</span>
+        {isShared ? (
+          <span class="sounds-header__skin">{bank && t(`g_${bank.group}`)}</span>
         ) : (
           <SkinName t={t} sounds={sounds} />
         )}
@@ -77,11 +79,12 @@ const BANK = "bank/";
 /** whose sounds, with the browser's own list of everything that has sounds over it */
 function OwnerSelect({ t, sounds, lang }: SoundsHeaderProps & { lang?: string }) {
   const bank = sounds.bank.value;
+  const isShared = sounds.picks.value.bank !== "";
   const pick = (value: string) =>
     sounds.pick(value.startsWith(BANK) ? { bank: value.slice(BANK.length) } : { champion: value });
   return (
-    <span class="sounds-header__champion" lang={bank ? "en" : lang}>
-      <h2>{bank ? bank.title : sounds.champion.value?.name}</h2>
+    <span class="sounds-header__champion" lang={bank ? bank.lang : lang}>
+      <h2>{isShared ? bank?.title : sounds.champion.value?.name}</h2>
       <Icon name="down" class="sm" />
       <select
         aria-label={t("owner")}

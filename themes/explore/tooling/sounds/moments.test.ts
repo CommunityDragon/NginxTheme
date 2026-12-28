@@ -84,15 +84,17 @@ test("abilities are in the order of the ability bar", () => {
   );
 });
 
-test("an announcer's events are one group, without the On of their names", () => {
-  const shared = (name: string, label: string) => {
-    const { moment, title } = namedShared({ name, label, sounds: [] }, NAMES);
+test("an announcer's events are one group, without the On and the bank's name", () => {
+  const shared = (name: string, label: string, bank = "Announcer_Global_Pyke_VO") => {
+    const { moment, title } = namedShared({ name, label, sounds: [] }, bank, NAMES);
     return [moment, title];
   };
   assert.deepEqual(shared("Play_vo_Announcer_Global_Pyke_OnAce", "OnAce"), ["any", "Ace"]);
   assert.deepEqual(shared("Play_mus_map11_location_baron", "location_baron"), [
     "any",
-    "location · baron",
+    "Location · baron",
   ]);
-  assert.deepEqual(shared("", "Other"), ["other", "Other"]);
+  const only = "Pet_AkaliDragon_Beatmaker_laugh3d";
+  assert.deepEqual(shared(only, only, "Pet_AkaliDragon_Beatmaker_SFX"), ["any", "Laugh"]);
+  assert.deepEqual(shared("", "Other"), ["other", "General"]);
 });

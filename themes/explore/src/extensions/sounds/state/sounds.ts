@@ -8,6 +8,7 @@ import { ServiceError } from "../../../lib/service";
 import { addressOf, type Picks, picksInAddress } from "./address";
 import { type ChampionList, loadChampions } from "./champions";
 import { inOrder, MOMENTS, type NamedEvent, named, namedShared, withoutTwins } from "./moments";
+import { loadOfficialNames, type OfficialList } from "./official";
 import { createPlayer, type Track } from "./player";
 import {
   type Kind,
@@ -16,10 +17,11 @@ import {
   patchNames,
   patchSounds,
   recordingsIn,
+  type SharedBank,
   type SkinSounds,
   skinSounds,
 } from "./service";
-import { banksByGroup } from "./shared";
+import { banksByGroup, hasOfficialNames } from "./shared";
 
 const ENGLISH = "en_us";
 const FIRST_CHAMPION = "ahri";
@@ -45,6 +47,7 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
   const patches = signal<PatchName[]>([]);
   const patchInfo = signal<PatchSounds | null>(null);
   const championList = signal<ChampionList>({ champions: [] });
+  const official = signal<OfficialList | undefined>(undefined);
   const skins = signal<SkinList | undefined>(undefined);
   const sounds = signal<SkinSounds | null>(null);
   const status = signal<Status>("waiting");
@@ -55,8 +58,18 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     championList.value.champions.find(({ key }) => key === picks.value.champion),
   );
   const skin = computed(() => findSkin(skins.value, picks.value.skin));
-  /** the banks that are no champion's, by group */
-  const bankGroups = computed(() => banksByGroup(patchInfo.value?.game ?? []));
+  /** if the picked bank is one the game has a name for that is not in yet */
+  const waitsForNames = computed(() => {
+    const { bank: id } = picks.value;
+    const picked = patchInfo.value?.game?.filter((one) => one.id === id) ?? [];
+    return !official.value && hasOfficialNames(picked);
+  });
+  /** the banks that are no champion's, by group; the picked one does not change its name and place */
+  const bankGroups = computed(() => {
+    const { names, lang } = official.value ?? {};
+    const banks = waitsForNames.value ? [] : patchInfo.value?.game;
+    return banksByGroup(banks ?? [], names, lang);
+  });
   /** the picked one of them; undefined while a champion is picked */
   const bank = computed(() =>
     bankGroups.value.flatMap(({ banks }) => banks).find(({ id }) => id === picks.value.bank),
@@ -82,8 +95,11 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     return withoutTwins(
       banks
         .filter((part) => part.kind === kind.value)
-        .flatMap((part) => part.events)
-        .map((event) => (owner ? named(event, owner, style) : namedShared(event, style))),
+        .flatMap((part) =>
+          part.events.map((event) =>
+            owner ? named(event, owner, style) : namedShared(event, part.name, style),
+          ),
+        ),
     );
   });
 
@@ -185,6 +201,11 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     patches.value = await patchNames(ended).catch(() => []);
   }
 
+  /** the names of companions and wards; without them their titles stay as the files have them */
+  async function loadNames(banks: SharedBank[]) {
+    official.value = await loadOfficialNames(patch, banks).catch(() => ({ names: new Map() }));
+  }
+
   /** what the patch has, then the picks that fit it, then their sounds */
   async function start() {
     status.value = "waiting";
@@ -206,6 +227,7 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
       };
       loadPickedSkins();
       load();
+      loadNames(info.game ?? []);
       championList.value = await loadChampions(patch, info.champions);
     } catch (error) {
       if (!ended.aborted && !patchInfo.value) {
@@ -226,6 +248,7 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     champion,
     skins,
     skin,
+    waitsForNames,
     bankGroups,
     bank,
     kind,
