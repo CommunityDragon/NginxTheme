@@ -456,6 +456,12 @@ html:not(.dark) #nav.is-solid .logo .logo-color {
 html:not(.dark) #themeBtn .sun {
   display: none;
 }
+/* what extensions add to the bar comes a moment later (nav.actions): it goes before these two, which stay
+   where they are */
+#themeBtn,
+#setBtn {
+  order: 1;
+}
 /* Support us: the donate extension's buttons (it is not in this repo; nav, footer and notice) */
 .support {
   white-space: nowrap;

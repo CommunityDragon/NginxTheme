@@ -328,6 +328,10 @@ html:not(.is-dark-theme) #nav.is-solid .site-nav__logo .logo-color,
 html:not(.is-dark-theme) #nav-theme-toggle .theme-icon-sun {
   display: none;
 }
+/* Support us comes a moment after the page: it goes before this button, which stays where it is */
+#nav-theme-toggle {
+  order: 1;
+}
 .site-nav__spacer {
   flex: 1;
 }
