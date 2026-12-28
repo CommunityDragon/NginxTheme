@@ -29,5 +29,13 @@
   "removed": "Silindi",
   "showOld": "Önceden ne vardı",
   "showNew": "Şimdi ne var",
-  "where": "Nerede farklılar"
+  "where": "Nerede farklılar",
+  "touched": {
+    "one": "{n} yamada değişti",
+    "other": "{n} yamada değişti"
+  },
+  "untouched": "{patch} sürümünden beri değişmedi",
+  "moved": "Taşınan",
+  "from": "eski: {path}",
+  "became": "şimdi: {path}"
 }

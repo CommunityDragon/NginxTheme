@@ -29,5 +29,13 @@
   "removed": "Gone",
   "showOld": "What was there",
   "showNew": "What is there now",
-  "where": "Where they differ"
+  "where": "Where they differ",
+  "touched": {
+    "one": "Changed in {n} patch",
+    "other": "Changed in {n} patches"
+  },
+  "untouched": "Not changed since {patch}",
+  "moved": "Moved",
+  "from": "was {path}",
+  "became": "now {path}"
 }

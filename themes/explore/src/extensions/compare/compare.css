@@ -94,6 +94,53 @@
   color: var(--fg);
 }
 
+/* ---- the patches that touched the file ---- */
+.compare-history {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 30px;
+  margin: 0 0 12px;
+}
+.compare-history p {
+  flex: none;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.compare-history__patches {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  mask: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  padding-right: 32px;
+}
+.compare-history .chip {
+  flex: none;
+  padding: 0 9px;
+  color: var(--muted);
+}
+.compare-history .chip:hover {
+  color: var(--fg);
+}
+.compare-history .chip[aria-current] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.compare-history .chip:not(.is-changed)::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fate);
+}
+.compare .is-moved {
+  --fate: #4c7df0;
+}
+
 /* ---- cards ---- */
 .compare-cards {
   display: grid;
@@ -393,12 +440,15 @@
   .compare-versions {
     flex: 1 1 100%;
   }
-  /* it comes with the differences, under what is there before them */
   .compare-header .view-frame__find {
     order: 1;
   }
   .compare-version {
     flex: 1;
+  }
+  /* the row can be touched and moved up to the edge of the card */
+  .compare-history {
+    margin-right: -10px;
   }
   .compare-card {
     padding: 10px 12px;
@@ -414,6 +464,10 @@
   }
 }
 @media (pointer: coarse) {
+  .compare-history,
+  .compare-history .chip {
+    height: 40px;
+  }
   .compare-header kbd {
     display: none;
   }

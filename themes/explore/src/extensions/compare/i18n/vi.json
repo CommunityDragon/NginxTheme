@@ -27,5 +27,12 @@
   "removed": "Đã xóa",
   "showOld": "Nội dung trước đây",
   "showNew": "Nội dung hiện tại",
-  "where": "Chỗ khác nhau"
+  "where": "Chỗ khác nhau",
+  "touched": {
+    "other": "Thay đổi ở {n} phiên bản"
+  },
+  "untouched": "Không đổi từ {patch}",
+  "moved": "Đã chuyển",
+  "from": "trước là {path}",
+  "became": "nay là {path}"
 }

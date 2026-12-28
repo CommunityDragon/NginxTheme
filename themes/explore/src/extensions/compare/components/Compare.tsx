@@ -4,6 +4,7 @@ import type { Translate } from "../../../lib/dict";
 import type { Compare as State } from "../state/compare";
 import { mediaOf } from "../state/kinds";
 import { CompareHeader } from "./CompareHeader";
+import { FileHistory } from "./FileHistory";
 import { Groups } from "./Groups";
 import { Hunks } from "./Hunks";
 import { MediaPair } from "./MediaPair";
@@ -19,6 +20,7 @@ export interface CompareProps {
 export const Compare: FunctionComponent<CompareProps> = ({ t, compare }) => (
   <div class="compare">
     <CompareHeader t={t} compare={compare} />
+    <FileHistory t={t} compare={compare} />
     <Differences t={t} compare={compare} />
   </div>
 );

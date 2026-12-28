@@ -29,5 +29,13 @@
   "removed": "Verwijderd",
   "showOld": "Wat er stond",
   "showNew": "Wat er nu staat",
-  "where": "Waar ze verschillen"
+  "where": "Waar ze verschillen",
+  "touched": {
+    "one": "Gewijzigd in {n} patch",
+    "other": "Gewijzigd in {n} patches"
+  },
+  "untouched": "Niet gewijzigd sinds {patch}",
+  "moved": "Verplaatst",
+  "from": "was {path}",
+  "became": "nu {path}"
 }

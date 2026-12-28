@@ -27,5 +27,12 @@
   "removed": "刪除",
   "showOld": "原本的內容",
   "showNew": "現在的內容",
-  "where": "不同的地方"
+  "where": "不同的地方",
+  "touched": {
+    "other": "在 {n} 個版本中有變動"
+  },
+  "untouched": "自 {patch} 以來沒有改動",
+  "moved": "移動",
+  "from": "原為 {path}",
+  "became": "現為 {path}"
 }

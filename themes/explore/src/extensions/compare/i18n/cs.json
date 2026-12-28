@@ -33,5 +33,15 @@
   "removed": "Odebráno",
   "showOld": "Co tam bylo",
   "showNew": "Co je tam teď",
-  "where": "Kde se liší"
+  "where": "Kde se liší",
+  "touched": {
+    "one": "Změněno v {n} patchi",
+    "few": "Změněno ve {n} patchích",
+    "many": "Změněno v {n} patche",
+    "other": "Změněno v {n} patchích"
+  },
+  "untouched": "Beze změny od {patch}",
+  "moved": "Přesunuto",
+  "from": "dříve {path}",
+  "became": "teď {path}"
 }

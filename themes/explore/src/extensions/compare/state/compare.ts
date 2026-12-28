@@ -5,6 +5,7 @@ import { pageUrl } from "../../../lib/page-url";
 import { showSubject } from "../../../lib/view-subject";
 import type { CompareReply, CompareRequest, Comparison } from "../../../workers/compare/protocol";
 import { picksInAddress } from "./address";
+import { type FileHistory, GAME, historyOf } from "./history";
 import { kindOf, readableOf } from "./kinds";
 import { versionBefore, versionShown, versionsOf } from "./versions";
 
@@ -19,6 +20,7 @@ export function createCompare(patch: string, pathname: string, ended: AbortSigna
   const versions = signal<string[]>([]);
   const comparison = signal<Comparison | undefined>(undefined);
   const status = signal<Status>("waiting");
+  const history = signal<FileHistory | undefined>(undefined);
   const filter = signal("");
   let worker: Worker | undefined;
 
@@ -64,7 +66,11 @@ export function createCompare(patch: string, pathname: string, ended: AbortSigna
   /** compares with another patch */
   function pickBefore(version: string) {
     picks.value = { ...picks.value, before: version };
-    history.replaceState(history.state, "", pageUrl(compareUrl(pathname, picks.value)));
+    window.history.replaceState(
+      window.history.state,
+      "",
+      pageUrl(compareUrl(pathname, picks.value)),
+    );
     load();
   }
 
@@ -84,9 +90,16 @@ export function createCompare(patch: string, pathname: string, ended: AbortSigna
     }
   }
 
+  async function loadHistory() {
+    history.value = await historyOf(game, folder + encodeURIComponent(file.value), ended).catch(
+      () => undefined,
+    );
+  }
+
   ended.addEventListener("abort", () => worker?.terminate(), { once: true });
   if (file.value) {
     showSubject({ name: file.value, params: { file: file.value } });
+    loadHistory();
   }
   start();
   return {
@@ -97,6 +110,9 @@ export function createCompare(patch: string, pathname: string, ended: AbortSigna
     comparison,
     status,
     filter,
+    history,
+    /** League's files have one */
+    hasHistory: game === GAME && file.value !== "",
     urlIn,
     pickBefore,
     pickAfter,

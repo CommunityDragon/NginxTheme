@@ -27,5 +27,12 @@
   "removed": "削除",
   "showOld": "以前の内容",
   "showNew": "現在の内容",
-  "where": "違う部分"
+  "where": "違う部分",
+  "touched": {
+    "other": "{n}回のパッチで変更"
+  },
+  "untouched": "{patch}から変更なし",
+  "moved": "移動",
+  "from": "移動前：{path}",
+  "became": "移動後：{path}"
 }

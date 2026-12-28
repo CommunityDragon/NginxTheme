@@ -31,5 +31,14 @@
   "removed": "Eliminat",
   "showOld": "Ce era acolo",
   "showNew": "Ce este acum",
-  "where": "Unde diferă"
+  "where": "Unde diferă",
+  "touched": {
+    "one": "Modificat în {n} patch",
+    "few": "Modificat în {n} patch-uri",
+    "other": "Modificat în {n} de patch-uri"
+  },
+  "untouched": "Neschimbat din {patch}",
+  "moved": "Mutate",
+  "from": "era {path}",
+  "became": "acum {path}"
 }

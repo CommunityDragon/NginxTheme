@@ -29,5 +29,13 @@
   "removed": "Törölve",
   "showOld": "Ami ott volt",
   "showNew": "Ami most ott van",
-  "where": "Ahol eltérnek"
+  "where": "Ahol eltérnek",
+  "touched": {
+    "one": "{n} frissítésben változott",
+    "other": "{n} frissítésben változott"
+  },
+  "untouched": "Nem változott {patch} óta",
+  "moved": "Áthelyezve",
+  "from": "régen: {path}",
+  "became": "most: {path}"
 }

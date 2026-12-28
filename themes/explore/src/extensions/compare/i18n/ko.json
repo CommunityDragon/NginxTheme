@@ -27,5 +27,12 @@
   "removed": "삭제",
   "showOld": "이전 내용",
   "showNew": "현재 내용",
-  "where": "다른 부분"
+  "where": "다른 부분",
+  "touched": {
+    "other": "패치 {n}개에서 변경"
+  },
+  "untouched": "{patch} 이후 변경 없음",
+  "moved": "이동",
+  "from": "이전 위치: {path}",
+  "became": "현재 위치: {path}"
 }

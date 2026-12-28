@@ -29,5 +29,13 @@
   "removed": "Entfernt",
   "showOld": "Was da war",
   "showNew": "Was jetzt da ist",
-  "where": "Wo sie sich unterscheiden"
+  "where": "Wo sie sich unterscheiden",
+  "touched": {
+    "one": "In {n} Patch geändert",
+    "other": "In {n} Patches geändert"
+  },
+  "untouched": "Seit {patch} unverändert",
+  "moved": "Verschoben",
+  "from": "war {path}",
+  "became": "jetzt {path}"
 }

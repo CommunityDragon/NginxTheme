@@ -27,5 +27,12 @@
   "removed": "Dihapus",
   "showOld": "Yang dulu ada",
   "showNew": "Yang ada sekarang",
-  "where": "Letak perbedaannya"
+  "where": "Letak perbedaannya",
+  "touched": {
+    "other": "Berubah di {n} patch"
+  },
+  "untouched": "Tidak berubah sejak {patch}",
+  "moved": "Dipindahkan",
+  "from": "dulu {path}",
+  "became": "sekarang {path}"
 }

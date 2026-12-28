@@ -31,5 +31,14 @@
   "removed": "Eliminado",
   "showOld": "Lo que había",
   "showNew": "Lo que hay ahora",
-  "where": "Dónde se diferencian"
+  "where": "Dónde se diferencian",
+  "touched": {
+    "one": "Cambió en {n} versión",
+    "many": "Cambió en {n} de versiones",
+    "other": "Cambió en {n} versiones"
+  },
+  "untouched": "Sin cambios desde {patch}",
+  "moved": "Movidos",
+  "from": "antes {path}",
+  "became": "ahora {path}"
 }

@@ -1,9 +1,10 @@
-// The file's name, the two patches to pick, and a filter for a long list of differences.
+// The file's name, the two patches to pick, and a filter for the differences.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import { sizeText } from "../../../lib/rows";
 import type { Compare } from "../state/compare";
+import { kindOf, readableOf } from "../state/kinds";
 
 /** CompareHeader's props */
 export interface CompareHeaderProps {
@@ -11,14 +12,11 @@ export interface CompareHeaderProps {
   compare: Compare;
 }
 
-/** from this many differences on, they can be filtered */
-const MANY = 8;
-
 /** the older patch on the left, as the differences read */
 export const CompareHeader: FunctionComponent<CompareHeaderProps> = ({ t, compare }) => {
   const { file, before, after, versions, comparison, filter, urlIn } = compare;
   const { sizes, total = 0 } = comparison.value ?? {};
-  const isReadable = comparison.value?.groups ?? comparison.value?.hunks;
+  const isReadable = file.value && kindOf(readableOf(file.value)) !== "bytes";
 
   return (
     <header class="compare-header">
@@ -26,7 +24,7 @@ export const CompareHeader: FunctionComponent<CompareHeaderProps> = ({ t, compar
         <h2>{file.value ? <a href={urlIn(after.value)}>{file.value}</a> : t("title")}</h2>
         <p class="num">{total > 0 && t("differences", { n: total })}</p>
       </div>
-      {isReadable && total >= MANY && (
+      {isReadable && (
         <label class="view-frame__find">
           <Icon name="search" class="sm" />
           <input

@@ -33,5 +33,15 @@
   "removed": "Usunięte",
   "showOld": "Co tu było",
   "showNew": "Co jest teraz",
-  "where": "Gdzie się różnią"
+  "where": "Gdzie się różnią",
+  "touched": {
+    "one": "Zmiany w {n} patchu",
+    "few": "Zmiany w {n} patchach",
+    "many": "Zmiany w {n} patchach",
+    "other": "Zmiany w {n} patcha"
+  },
+  "untouched": "Bez zmian od {patch}",
+  "moved": "Przeniesione",
+  "from": "było {path}",
+  "became": "teraz {path}"
 }
