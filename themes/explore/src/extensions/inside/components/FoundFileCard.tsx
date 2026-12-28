@@ -34,7 +34,7 @@ export const FoundFileCard: FunctionComponent<FoundFileCardProps> = ({ t, patch,
           {line.keys?.length || line.line ? (
             <span class="inside-file__keys">
               {line.line ? <span class="num">{line.line}</span> : null}
-              {line.keys?.map((key) => (
+              {line.keys?.filter(Boolean).map((key) => (
                 <span>{key}</span>
               ))}
             </span>
