@@ -34,8 +34,7 @@ export const VIEW_DESCRIPTIONS: Record<string, string> = {
     "Listen to every League of Legends champion's voice lines and sound effects, and download them.",
   "seo.v.model":
     "Turn League of Legends champions and their skins around in 3D, watch their animations and download the models.",
-  "seo.v.extensions":
-    "Small extensions for the file explorer. Add one with a click.",
+  "seo.v.extensions": "Small extensions for the file explorer. Add one with a click.",
   "seo.v.ext": "A page drawn by an extension you added.",
   "seo.v.champion": "Every champion's abilities, stats and art, read straight from the game data.",
   "seo.v.runes": "Every rune with its icon and description, read straight from the game data.",
