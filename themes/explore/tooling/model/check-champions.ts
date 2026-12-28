@@ -1,5 +1,5 @@
 // Reads the real files of many champions with the model viewer's own code: every .skn, .skl and .anm
-// that a champion's skins name, and a .glb of each skin with its idle animation, which Khronos's
+// that a champion's skins name, and a .glb of each skin with all its animations, which Khronos's
 // validator then judges. Run it after a change to the readers, and when the game changes its files.
 //
 //   node tooling/model/check-champions.ts                       the base skins of CHAMPIONS
@@ -13,8 +13,8 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { validateBytes } from "gltf-validator";
 import { type Animation, parseAnm } from "../../src/extensions/model/state/anm.ts";
-import { type ClipList, readClips } from "../../src/extensions/model/state/clips.ts";
-import { writeGlb } from "../../src/extensions/model/state/glb.ts";
+import { type Clip, readClips } from "../../src/extensions/model/state/clips.ts";
+import { type GlbSource, writeGlb } from "../../src/extensions/model/state/glb.ts";
 import { fitMotion, skinMatrices, worldsAt } from "../../src/extensions/model/state/motion.ts";
 import { type BinJson, readSkin, type SkinModel } from "../../src/extensions/model/state/skin.ts";
 import { parseSkl, type Skeleton } from "../../src/extensions/model/state/skl.ts";
@@ -124,16 +124,16 @@ async function checkSkin(character: string, number: number) {
   }
 
   const graph = skin.animations ? await fetchJson(skin.animations) : undefined;
-  const list = graph ? readClips(graph, character) : { clips: [], idle: undefined };
+  const clips = graph ? readClips(graph, character).clips : [];
 
-  const files = [...new Set(list.clips.map(({ file }) => file))];
+  const files = [...new Set(clips.map(({ file }) => file))];
   const read = await Promise.all(files.map((file) => check(file, parseAnm)));
   const animations = new Map(files.map((file, i) => [file, read[i]]));
   for (const [i, look] of skin.models.entries()) {
     const skeleton = skeletons[i];
     if (skeleton) {
       const name = `${character}_${number}${look.name && `_${look.name}`}`;
-      await checkModel(name, { look, skeleton, list, animations });
+      await checkModel(name, { look, skeleton, clips, animations });
     }
   }
   const good = read.filter(Boolean).length;
@@ -145,13 +145,13 @@ async function checkSkin(character: string, number: number) {
 interface Checked {
   look: SkinModel;
   skeleton: Skeleton;
-  list: ClipList;
+  clips: Clip[];
   /** by file; none for a file that could not be read */
   animations: Map<string, Animation | undefined>;
 }
 
-/** the mesh on its skeleton, and a .glb of it with its idle animation */
-async function checkModel(name: string, { look, skeleton, list, animations }: Checked) {
+/** the mesh on its skeleton, and a .glb of it with all its animations */
+async function checkModel(name: string, { look, skeleton, clips, animations }: Checked) {
   const mesh = await check(look.mesh, parseSkn);
   if (mesh === undefined) {
     return;
@@ -159,17 +159,19 @@ async function checkModel(name: string, { look, skeleton, list, animations }: Ch
   if (mesh.influences.some((place, i) => mesh.weights[i] > 0 && !(place in skeleton.influences))) {
     problems.push(`${name}: a vertex follows a joint the skeleton lacks`);
   }
-  checkMotions(name, { look, skeleton, list, animations });
-  const { idle } = list;
+  const motions = clips.flatMap((clip) => {
+    const animation = animations.get(clip.file);
+    return animation ? [{ name: clip.name, motion: fitMotion(animation, clip, skeleton) }] : [];
+  });
+  checkMotions(name, motions, skeleton);
 
-  const animation = idle && animations.get(idle.file);
   const bytes = writeGlb({
     name,
     mesh,
     parts: mesh.parts.filter((part) => !look.hidden.has(part.name.toLowerCase())),
     textureOf: () => undefined,
     skeleton,
-    animations: animation ? [{ name: "Idle", motion: fitMotion(animation, idle, skeleton) }] : [],
+    animations: motions,
   });
   const { issues } = await validateBytes(bytes);
   if (issues.numErrors > 0) {
@@ -183,19 +185,14 @@ async function checkModel(name: string, { look, skeleton, list, animations }: Ch
 }
 
 /** every animation moves joints this skeleton has, to places that are numbers */
-function checkMotions(name: string, { skeleton, list: { clips }, animations }: Checked) {
-  for (const clip of clips) {
-    const animation = animations.get(clip.file);
-    if (animation === undefined) {
-      continue;
-    }
-    const motion = fitMotion(animation, clip, skeleton);
+function checkMotions(name: string, motions: GlbSource["animations"], skeleton: Skeleton) {
+  for (const { name: clipName, motion } of motions) {
     const matrices = skinMatrices(skeleton, worldsAt(skeleton, motion, motion.frameTime * 1.5));
     if (!matrices.every(Number.isFinite)) {
-      problems.push(`${name} ${clip.name}: a joint is nowhere`);
+      problems.push(`${name} ${clipName}: a joint is nowhere`);
     }
     if (!motion.tracks.some(Boolean)) {
-      problems.push(`${name} ${clip.name}: moves no joint of the skeleton`);
+      problems.push(`${name} ${clipName}: moves no joint of the skeleton`);
     }
   }
 }
