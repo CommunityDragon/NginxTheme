@@ -96,6 +96,7 @@ export function panelContent({
         size={CD.formatSize(row.size)}
         modified={CD.formatDate(row.date, 1)}
         action={actions.forFile(row.name)}
+        extra={actions.extraForFile(row.name)}
         cdn={cdnFor(route.patch, route.prefix + row.name)}
         preview={
           <FilePreview

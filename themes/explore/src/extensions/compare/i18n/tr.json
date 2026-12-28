@@ -1,0 +1,33 @@
+{
+  "title": "Karşılaştırma",
+  "before": "Eski yama",
+  "after": "Yeni yama",
+  "to": "şimdi",
+  "differences": {
+    "one": "{n} fark",
+    "other": "{n} fark"
+  },
+  "filter": "Farkları filtrele",
+  "loading": "İki sürüm karşılaştırılıyor…",
+  "failed": "Karşılaştırma başarısız oldu.",
+  "again": "Tekrar dene",
+  "noFile": "Bir klasörde dosya seç, sonra ayrıntılarında Yamaları karşılaştır düğmesine bas.",
+  "noOther": "Bu dosyayı karşılaştıracak daha eski bir yama yok.",
+  "inNeither": "Bu dosya ne {before} ne de {after} sürümünde var.",
+  "isNew": "Bu dosya yeni: {before} sürümünde yok.",
+  "isGone": "Bu dosya artık yok: yalnızca {before} sürümünde var.",
+  "isSame": "Bu dosya {before} ve {after} sürümlerinde aynı.",
+  "onlyOrder": "Değerler aynı. Yalnızca sıraları veya yazılışları değişti.",
+  "notReadable": "Bu dosya değişti ama biçimi burada karşılaştırılamıyor.",
+  "noMatch": "Hiçbir farkta “{word}” geçmiyor.",
+  "more": "Daha fazla göster ({n} kaldı)",
+  "alike": {
+    "one": "ve aynı değişikliğe sahip {n} tane daha",
+    "other": "ve aynı değişikliğe sahip {n} tane daha"
+  },
+  "added": "Yeni",
+  "removed": "Silindi",
+  "showOld": "Önceden ne vardı",
+  "showNew": "Şimdi ne var",
+  "where": "Nerede farklılar"
+}

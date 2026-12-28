@@ -1,0 +1,35 @@
+{
+  "title": "Comparație",
+  "before": "Patch mai vechi",
+  "after": "Patch mai nou",
+  "to": "este acum",
+  "differences": {
+    "one": "{n} diferență",
+    "few": "{n} diferențe",
+    "other": "{n} de diferențe"
+  },
+  "filter": "Filtrează diferențele",
+  "loading": "Se compară cele două versiuni…",
+  "failed": "Comparația nu a reușit.",
+  "again": "Încearcă din nou",
+  "noFile": "Alege un fișier dintr-un folder, apoi Compară patch-uri în detaliile lui.",
+  "noOther": "Nu există un patch mai vechi cu care să fie comparat acest fișier.",
+  "inNeither": "Nici {before}, nici {after} nu au acest fișier.",
+  "isNew": "Acest fișier este nou: {before} nu îl are.",
+  "isGone": "Acest fișier nu mai există: doar {before} îl are.",
+  "isSame": "Acest fișier este la fel în {before} și {after}.",
+  "onlyOrder": "Valorile sunt aceleași. S-a schimbat doar ordinea sau felul în care sunt scrise.",
+  "notReadable": "Acest fișier s-a schimbat, dar formatul lui nu poate fi comparat aici.",
+  "noMatch": "Nicio diferență nu conține „{word}”.",
+  "more": "Arată mai multe (încă {n})",
+  "alike": {
+    "one": "și încă {n} cu aceeași modificare",
+    "few": "și încă {n} cu aceeași modificare",
+    "other": "și încă {n} cu aceeași modificare"
+  },
+  "added": "Nou",
+  "removed": "Eliminat",
+  "showOld": "Ce era acolo",
+  "showNew": "Ce este acum",
+  "where": "Unde diferă"
+}

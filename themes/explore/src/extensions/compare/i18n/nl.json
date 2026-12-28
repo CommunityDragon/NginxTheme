@@ -1,0 +1,33 @@
+{
+  "title": "Vergelijking",
+  "before": "Oudere patch",
+  "after": "Nieuwere patch",
+  "to": "is nu",
+  "differences": {
+    "one": "{n} verschil",
+    "other": "{n} verschillen"
+  },
+  "filter": "Verschillen filteren",
+  "loading": "Beide versies vergelijken…",
+  "failed": "Het vergelijken is niet gelukt.",
+  "again": "Opnieuw proberen",
+  "noFile": "Kies een bestand in een map en daarna Patches vergelijken bij de details.",
+  "noOther": "Er is geen oudere patch om dit bestand mee te vergelijken.",
+  "inNeither": "{before} en {after} hebben dit bestand allebei niet.",
+  "isNew": "Dit bestand is nieuw: {before} heeft het niet.",
+  "isGone": "Dit bestand is weg: alleen {before} heeft het.",
+  "isSame": "Dit bestand is hetzelfde in {before} en {after}.",
+  "onlyOrder": "De waarden zijn hetzelfde. Alleen de volgorde of de schrijfwijze is veranderd.",
+  "notReadable": "Dit bestand is veranderd, maar dit formaat kan hier niet vergeleken worden.",
+  "noMatch": "In geen enkel verschil staat “{word}”.",
+  "more": "Meer tonen (nog {n})",
+  "alike": {
+    "one": "en nog {n} met dezelfde wijziging",
+    "other": "en nog {n} met dezelfde wijziging"
+  },
+  "added": "Nieuw",
+  "removed": "Verwijderd",
+  "showOld": "Wat er stond",
+  "showNew": "Wat er nu staat",
+  "where": "Waar ze verschillen"
+}

@@ -1,0 +1,33 @@
+{
+  "title": "Compare",
+  "before": "Older patch",
+  "after": "Newer patch",
+  "to": "is now",
+  "differences": {
+    "one": "{n} difference",
+    "other": "{n} differences"
+  },
+  "filter": "Filter the differences",
+  "loading": "Comparing both versions…",
+  "failed": "The comparison did not work.",
+  "again": "Try again",
+  "noFile": "Pick a file in a folder and choose Compare patches in its details.",
+  "noOther": "There is no older patch to compare this file with.",
+  "inNeither": "Neither {before} nor {after} has this file.",
+  "isNew": "This file is new: {before} does not have it.",
+  "isGone": "This file is gone: only {before} has it.",
+  "isSame": "This file is the same in {before} and {after}.",
+  "onlyOrder": "The values are the same. Only their order or the way they are written changed.",
+  "notReadable": "This file changed, but it is in a format that cannot be compared here.",
+  "noMatch": "No difference has “{word}” in it.",
+  "more": "Show more ({n} left)",
+  "alike": {
+    "one": "and {n} more with the same change",
+    "other": "and {n} more with the same change"
+  },
+  "added": "New",
+  "removed": "Gone",
+  "showOld": "What was there",
+  "showNew": "What is there now",
+  "where": "Where they differ"
+}

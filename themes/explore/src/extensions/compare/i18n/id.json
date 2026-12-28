@@ -1,0 +1,31 @@
+{
+  "title": "Perbandingan",
+  "before": "Patch lebih lama",
+  "after": "Patch lebih baru",
+  "to": "sekarang",
+  "differences": {
+    "other": "{n} perbedaan"
+  },
+  "filter": "Saring perbedaan",
+  "loading": "Membandingkan kedua versi…",
+  "failed": "Perbandingan tidak berhasil.",
+  "again": "Coba lagi",
+  "noFile": "Pilih file di sebuah folder, lalu Bandingkan patch di detailnya.",
+  "noOther": "Tidak ada patch lebih lama untuk dibandingkan dengan file ini.",
+  "inNeither": "{before} maupun {after} tidak punya file ini.",
+  "isNew": "File ini baru: {before} tidak memilikinya.",
+  "isGone": "File ini sudah tidak ada: hanya {before} yang memilikinya.",
+  "isSame": "File ini sama di {before} dan {after}.",
+  "onlyOrder": "Nilainya sama. Hanya urutan atau cara penulisannya yang berubah.",
+  "notReadable": "File ini berubah, tetapi formatnya tidak bisa dibandingkan di sini.",
+  "noMatch": "Tidak ada perbedaan yang memuat “{word}”.",
+  "more": "Tampilkan lagi (sisa {n})",
+  "alike": {
+    "other": "dan {n} lainnya dengan perubahan yang sama"
+  },
+  "added": "Baru",
+  "removed": "Dihapus",
+  "showOld": "Yang dulu ada",
+  "showNew": "Yang ada sekarang",
+  "where": "Letak perbedaannya"
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Comparación",
+  "before": "Parche anterior",
+  "after": "Parche posterior",
+  "to": "ahora es",
+  "differences": {
+    "one": "{n} diferencia",
+    "many": "{n} de diferencias",
+    "other": "{n} diferencias"
+  },
+  "filter": "Filtrar las diferencias",
+  "loading": "Comparando las dos versiones…",
+  "failed": "No se ha podido hacer la comparación.",
+  "again": "Reintentar",
+  "noFile": "Elige un archivo en una carpeta y pulsa Comparar parches en sus detalles.",
+  "noOther": "No hay ningún parche anterior con el que comparar este archivo.",
+  "inNeither": "Ni {before} ni {after} tienen este archivo.",
+  "isNew": "Este archivo es nuevo: {before} no lo tiene.",
+  "isGone": "Este archivo ya no existe: solo lo tiene {before}.",
+  "isSame": "Este archivo es igual en {before} y {after}.",
+  "onlyOrder": "Los valores son los mismos. Solo ha cambiado su orden o la forma de escribirlos.",
+  "notReadable": "Este archivo ha cambiado, pero su formato no se puede comparar aquí.",
+  "noMatch": "Ninguna diferencia contiene «{word}».",
+  "more": "Mostrar más (quedan {n})",
+  "alike": {
+    "one": "y {n} más con el mismo cambio",
+    "many": "y {n} más con el mismo cambio",
+    "other": "y {n} más con el mismo cambio"
+  },
+  "added": "Nuevo",
+  "removed": "Eliminado",
+  "showOld": "Lo que había",
+  "showNew": "Lo que hay ahora",
+  "where": "Dónde se diferencian"
+}

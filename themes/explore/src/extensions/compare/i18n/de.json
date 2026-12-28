@@ -1,0 +1,33 @@
+{
+  "title": "Vergleich",
+  "before": "Älterer Patch",
+  "after": "Neuerer Patch",
+  "to": "ist jetzt",
+  "differences": {
+    "one": "{n} Unterschied",
+    "other": "{n} Unterschiede"
+  },
+  "filter": "Unterschiede filtern",
+  "loading": "Beide Versionen werden verglichen…",
+  "failed": "Der Vergleich hat nicht geklappt.",
+  "again": "Erneut versuchen",
+  "noFile": "Wähle in einem Ordner eine Datei und in ihren Details „Patches vergleichen“.",
+  "noOther": "Es gibt keinen älteren Patch, mit dem sich diese Datei vergleichen lässt.",
+  "inNeither": "Weder {before} noch {after} hat diese Datei.",
+  "isNew": "Diese Datei ist neu: {before} hat sie nicht.",
+  "isGone": "Diese Datei gibt es nicht mehr: Nur {before} hat sie.",
+  "isSame": "Diese Datei ist in {before} und {after} gleich.",
+  "onlyOrder": "Die Werte sind gleich. Nur ihre Reihenfolge oder Schreibweise hat sich geändert.",
+  "notReadable": "Diese Datei hat sich geändert, aber ihr Format lässt sich hier nicht vergleichen.",
+  "noMatch": "Kein Unterschied enthält „{word}“.",
+  "more": "Mehr anzeigen (noch {n})",
+  "alike": {
+    "one": "und {n} weiterer mit derselben Änderung",
+    "other": "und {n} weitere mit derselben Änderung"
+  },
+  "added": "Neu",
+  "removed": "Entfernt",
+  "showOld": "Was da war",
+  "showNew": "Was jetzt da ist",
+  "where": "Wo sie sich unterscheiden"
+}

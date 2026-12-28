@@ -1,0 +1,37 @@
+{
+  "title": "Porovnání",
+  "before": "Starší patch",
+  "after": "Novější patch",
+  "to": "je teď",
+  "differences": {
+    "one": "{n} rozdíl",
+    "few": "{n} rozdíly",
+    "many": "{n} rozdílu",
+    "other": "{n} rozdílů"
+  },
+  "filter": "Filtrovat rozdíly",
+  "loading": "Porovnávám obě verze…",
+  "failed": "Porovnání se nepodařilo.",
+  "again": "Zkusit znovu",
+  "noFile": "Vyberte soubor ve složce a v jeho podrobnostech zvolte Porovnat patche.",
+  "noOther": "Není žádný starší patch, se kterým by šlo tento soubor porovnat.",
+  "inNeither": "Tento soubor není ve verzi {before} ani {after}.",
+  "isNew": "Tento soubor je nový: {before} ho nemá.",
+  "isGone": "Tento soubor už neexistuje: má ho jen {before}.",
+  "isSame": "Tento soubor je v {before} a {after} stejný.",
+  "onlyOrder": "Hodnoty jsou stejné. Změnilo se jen jejich pořadí nebo zápis.",
+  "notReadable": "Tento soubor se změnil, ale je ve formátu, který tu nejde porovnat.",
+  "noMatch": "Žádný rozdíl neobsahuje „{word}“.",
+  "more": "Zobrazit další (zbývá {n})",
+  "alike": {
+    "one": "a {n} další se stejnou změnou",
+    "few": "a {n} další se stejnou změnou",
+    "many": "a {n} dalšího se stejnou změnou",
+    "other": "a {n} dalších se stejnou změnou"
+  },
+  "added": "Nové",
+  "removed": "Odebráno",
+  "showOld": "Co tam bylo",
+  "showNew": "Co je tam teď",
+  "where": "Kde se liší"
+}

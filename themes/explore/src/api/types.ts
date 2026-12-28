@@ -168,6 +168,8 @@ export interface FileAction {
   href: string;
   /** also in the panel of a folder that holds such a file, for the first one */
   folder?: true;
+  /** a quieter link under the file's two buttons: something to do besides opening it */
+  isExtra?: true;
 }
 
 /** a button in the bar above the list, before "Copy URL", in the folders whose path matches. The boot

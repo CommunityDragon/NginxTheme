@@ -1,0 +1,31 @@
+{
+  "title": "비교",
+  "before": "이전 패치",
+  "after": "이후 패치",
+  "to": "변경 후",
+  "differences": {
+    "other": "차이 {n}개"
+  },
+  "filter": "차이 필터",
+  "loading": "두 버전을 비교하는 중…",
+  "failed": "비교하지 못했습니다.",
+  "again": "다시 시도",
+  "noFile": "폴더에서 파일을 고르고 세부 정보에서 패치 비교를 누르세요.",
+  "noOther": "이 파일과 비교할 이전 패치가 없습니다.",
+  "inNeither": "{before}에도 {after}에도 이 파일이 없습니다.",
+  "isNew": "새 파일입니다. {before}에는 없습니다.",
+  "isGone": "없어진 파일입니다. {before}에만 있습니다.",
+  "isSame": "이 파일은 {before}와 {after}에서 같습니다.",
+  "onlyOrder": "값은 같습니다. 순서나 표기 방식만 바뀌었습니다.",
+  "notReadable": "이 파일은 바뀌었지만 여기서 비교할 수 없는 형식입니다.",
+  "noMatch": "“{word}”이(가) 들어간 차이가 없습니다.",
+  "more": "더 보기({n}개 남음)",
+  "alike": {
+    "other": "외 {n}개도 똑같이 변경"
+  },
+  "added": "추가",
+  "removed": "삭제",
+  "showOld": "이전 내용",
+  "showNew": "현재 내용",
+  "where": "다른 부분"
+}

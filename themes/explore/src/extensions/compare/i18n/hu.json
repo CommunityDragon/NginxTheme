@@ -1,0 +1,33 @@
+{
+  "title": "Összevetés",
+  "before": "Régebbi frissítés",
+  "after": "Újabb frissítés",
+  "to": "most",
+  "differences": {
+    "one": "{n} eltérés",
+    "other": "{n} eltérés"
+  },
+  "filter": "Eltérések szűrése",
+  "loading": "A két változat összevetése…",
+  "failed": "Az összevetés nem sikerült.",
+  "again": "Újra",
+  "noFile": "Válassz egy fájlt egy mappában, majd a részleteinél a Frissítések összevetése lehetőséget.",
+  "noOther": "Nincs régebbi frissítés, amellyel ezt a fájlt össze lehetne vetni.",
+  "inNeither": "Ez a fájl sem ebben nincs meg: {before}, sem ebben: {after}.",
+  "isNew": "Ez a fájl új: a(z) {before} még nem tartalmazza.",
+  "isGone": "Ez a fájl már nincs meg: csak a(z) {before} tartalmazza.",
+  "isSame": "Ez a fájl ugyanaz a két frissítésben ({before} és {after}).",
+  "onlyOrder": "Az értékek ugyanazok. Csak a sorrendjük vagy az írásmódjuk változott.",
+  "notReadable": "Ez a fájl megváltozott, de a formátumát itt nem lehet összevetni.",
+  "noMatch": "Egyik eltérésben sincs „{word}”.",
+  "more": "Továbbiak (még {n})",
+  "alike": {
+    "one": "és még {n} ugyanezzel a változással",
+    "other": "és még {n} ugyanezzel a változással"
+  },
+  "added": "Új",
+  "removed": "Törölve",
+  "showOld": "Ami ott volt",
+  "showNew": "Ami most ott van",
+  "where": "Ahol eltérnek"
+}

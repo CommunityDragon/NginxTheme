@@ -310,6 +310,7 @@
     "soundsDesc": "Přehrávejte a stahujte hlášky a zvuky každého šampiona.",
     "changes": "Co se změnilo",
     "changesDesc": "Podívejte se, co patch League změnil na šampionech, předmětech a souborech.",
+    "compare": "Porovnat patche",
     "model": "3D prohlížeč",
     "modelDesc": "Otáčejte šampiony a jejich skiny a sledujte, jak se hýbou.",
     "map": "3D mapy",
@@ -359,6 +360,7 @@
     "inside": "Najdi text ve všech souborech JSON, textech a skriptech jednoho patche najednou.",
     "sounds": "Hlášky a efekty každého šampiona, hlasatelé a hudba k poslechu a stažení.",
     "changes": "Co změnil každý patch League: šampioni, předměty, nové skiny a soubory.",
+    "compare": "Jeden soubor ve dvou patchích a každá hodnota, řádek nebo obrázek, které se liší.",
     "model": "Otáčejte šampiony a jejich skiny a sledujte, jak se hýbou.",
     "map": "Proleťte se nad Vyvolávačovým žlebem, všemi arénami TFT i ostatními mapami.",
     "extensions": "Malé doplňky k tomuto webu. Přidáš je jedním kliknutím.",
@@ -395,6 +397,7 @@
     "folderFailed": "Stahování nezačalo. Zkus to za chvíli znovu.",
     "bin": "Otevřít v prohlížeči BIN",
     "model": "Zobrazit ve 3D",
+    "compare": "Porovnat patche",
     "objectsN": {
       "one": "objekt v tomto souboru vlastností",
       "few": "objekty v tomto souboru vlastností",
@@ -613,6 +616,7 @@
       "inside": "Najdi text ve všech souborech JSON, textech a skriptech jednoho patche League of Legends najednou.",
       "sounds": "Poslechněte si a stáhněte hlášky a zvukové efekty každého šampiona z League of Legends.",
       "changes": "Podívejte se, co změnil každý patch League of Legends: hodnoty šampionů a předmětů, nové skiny a herní soubory ve srovnání s předchozím patchem.",
+      "compare": "Dejte vedle sebe dva patche jednoho herního souboru a uvidíte každou hodnotu, řádek nebo obrázek, které se liší.",
       "model": "Otáčejte ve 3D šampiony z League of Legends a jejich skiny, sledujte jejich animace a stahujte modely.",
       "map": "Proleťte se ve 3D nad mapami League of Legends: Vyvolávačův žleb s každým drakem, Kvílející propast a všechny arény Teamfight Tactics.",
       "extensions": "Malá rozšíření pro prohlížeč souborů. Přidáš je jedním kliknutím.",
@@ -625,6 +629,7 @@
     "s": {
       "sounds": "{name} v {g}: všechny hlášky a zvukové efekty k poslechu a ke stažení.",
       "changes": "{name} v {g}: každé číslo a každý text, které patch změnil, před a po.",
+      "compare": "{name} v {g}: co se liší mezi dvěma patchi, hodnotu po hodnotě.",
       "model": "{name} v {g}: všechny skiny ve 3D k otáčení, s animacemi a modelem ke stažení."
     }
   }

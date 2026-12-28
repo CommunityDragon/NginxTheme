@@ -1,0 +1,37 @@
+{
+  "title": "Porównanie",
+  "before": "Starszy patch",
+  "after": "Nowszy patch",
+  "to": "teraz",
+  "differences": {
+    "one": "{n} różnica",
+    "few": "{n} różnice",
+    "many": "{n} różnic",
+    "other": "{n} różnicy"
+  },
+  "filter": "Filtruj różnice",
+  "loading": "Porównywanie obu wersji…",
+  "failed": "Porównanie się nie udało.",
+  "again": "Spróbuj ponownie",
+  "noFile": "Wybierz plik w folderze, a potem Porównaj patche w jego szczegółach.",
+  "noOther": "Nie ma starszego patcha, z którym można porównać ten plik.",
+  "inNeither": "Tego pliku nie ma ani w {before}, ani w {after}.",
+  "isNew": "Ten plik jest nowy: nie ma go w {before}.",
+  "isGone": "Tego pliku już nie ma: jest tylko w {before}.",
+  "isSame": "Ten plik jest taki sam w {before} i {after}.",
+  "onlyOrder": "Wartości są takie same. Zmieniła się tylko ich kolejność lub zapis.",
+  "notReadable": "Ten plik się zmienił, ale jego formatu nie da się tu porównać.",
+  "noMatch": "Żadna różnica nie zawiera „{word}”.",
+  "more": "Pokaż więcej (jeszcze {n})",
+  "alike": {
+    "one": "i {n} kolejny z tą samą zmianą",
+    "few": "i {n} kolejne z tą samą zmianą",
+    "many": "i {n} kolejnych z tą samą zmianą",
+    "other": "i {n} kolejnego z tą samą zmianą"
+  },
+  "added": "Nowe",
+  "removed": "Usunięte",
+  "showOld": "Co tu było",
+  "showNew": "Co jest teraz",
+  "where": "Gdzie się różnią"
+}

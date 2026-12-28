@@ -302,6 +302,7 @@
     "soundsDesc": "Ascultă și descarcă replicile și sunetele fiecărui campion.",
     "changes": "Ce s-a schimbat",
     "changesDesc": "Vezi ce a făcut un patch League campionilor, obiectelor și fișierelor.",
+    "compare": "Compară patch-uri",
     "model": "Vizualizator 3D",
     "modelDesc": "Rotește campionii și skinurile lor și privește-i cum se mișcă.",
     "map": "Hărți 3D",
@@ -350,6 +351,7 @@
     "inside": "Găsește un text în toate fișierele JSON, text și script ale unui patch deodată.",
     "sounds": "Replicile și efectele fiecărui campion, crainicii și muzica, de ascultat și descărcat.",
     "changes": "Ce a schimbat fiecare patch League: campioni, obiecte, skinuri noi și fișiere.",
+    "compare": "Un fișier în două patch-uri, cu fiecare valoare, linie sau imagine diferită.",
     "model": "Rotește campionii și skinurile lor și privește-i cum se mișcă.",
     "map": "Zboară peste Riftul Invocatorului, toate arenele TFT și celelalte hărți.",
     "extensions": "Mici adaosuri pentru acest site. Le adaugi cu un clic.",
@@ -386,6 +388,7 @@
     "folderFailed": "Descărcarea nu a pornit. Încearcă din nou peste puțin timp.",
     "bin": "Deschide în BIN Viewer",
     "model": "Vezi în 3D",
+    "compare": "Compară patch-uri",
     "objectsN": {
       "one": "obiect în acest fișier de proprietăți",
       "few": "obiecte în acest fișier de proprietăți",
@@ -596,6 +599,7 @@
       "inside": "Găsește un text în toate fișierele JSON, text și script ale unui patch League of Legends deodată.",
       "sounds": "Ascultă și descarcă replicile și efectele sonore ale fiecărui campion din League of Legends.",
       "changes": "Vezi ce a schimbat fiecare patch League of Legends: valorile campionilor și obiectelor, skinuri noi și fișiere de joc, față de patch-ul anterior.",
+      "compare": "Pune două patch-uri ale unui fișier de joc unul lângă altul și vezi fiecare valoare, linie sau imagine diferită.",
       "model": "Rotește în 3D campionii din League of Legends și skinurile lor, urmărește animațiile și descarcă modelele.",
       "map": "Zboară în 3D peste hărțile din League of Legends: Riftul Invocatorului cu fiecare dragon, Abisul Urletelor și toate arenele din Teamfight Tactics.",
       "extensions": "Mici extensii pentru exploratorul de fișiere. Le adaugi cu un clic.",
@@ -608,6 +612,7 @@
     "s": {
       "sounds": "{name} în {g}: toate replicile și efectele sonore, de ascultat și descărcat.",
       "changes": "{name} în {g}: fiecare număr și text schimbat de un patch, înainte și după.",
+      "compare": "{name} în {g}: ce diferă între două patch-uri, valoare cu valoare.",
       "model": "{name} în {g}: toate skinurile în 3D, de rotit, cu animațiile lor și modelul de descărcat."
     }
   }

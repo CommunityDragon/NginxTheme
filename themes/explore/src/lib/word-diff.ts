@@ -6,14 +6,18 @@ export interface Piece {
   text: string;
 }
 
-/** words with the space behind them; Chinese has no spaces, so each character counts */
-const PIECES =
-  /@[^@\s]+@|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|\n|[^\s@\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+|[^\S\n]+|@/gu;
+/** words, and tags as a whole; Chinese has no spaces, so each character counts */
+const WORDS =
+  /@[^@\s]+@|<[^<>]*>|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|\n|[^\s@<\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+|[^\S\n]+|[@<]/gu;
 
-/** the pieces of both sentences in reading order, neighbours of a kind joined */
-export function wordDiff(before: string, after: string): Piece[] {
-  const old = before.match(PIECES) ?? [];
-  const now = after.match(PIECES) ?? [];
+/** names, numbers and single signs: a line of a script has few spaces */
+const CODE = /[\p{L}_$][\p{L}\p{N}_$]*|\d+(?:\.\d+)*|\s+|./gsu;
+
+/** the pieces of both sentences, or lines of code, in reading order, neighbours of a kind joined */
+export function wordDiff(before: string, after: string, isCode = false): Piece[] {
+  const pattern = isCode ? CODE : WORDS;
+  const old = before.match(pattern) ?? [];
+  const now = after.match(pattern) ?? [];
   const common = commonLengths(old, now);
   const pieces: Piece[] = [];
   const add = (kind: Piece["kind"], text: string) => {

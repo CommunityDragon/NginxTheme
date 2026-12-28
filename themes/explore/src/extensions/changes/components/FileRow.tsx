@@ -1,6 +1,7 @@
 // One changed file: its picture before and after, its name, and links to both versions.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
+import { compareUrl } from "../../../lib/compare-url";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
 import type { ChangedFile } from "../state/file-tree";
@@ -15,19 +16,23 @@ export interface FileRowProps {
   isFullPath: boolean;
 }
 
-/** a moved file says where it was */
+/** a changed file leads to its comparison; a moved one says where it was */
 export const FileRow: FunctionComponent<FileRowProps> = (props) => {
   const { t, patch, previous, file, isFullPath } = props;
   const { path, fate, from } = file;
   const before = fate === "added" ? "" : `/lol/${previous}/${from ?? path}`;
   const now = fate === "removed" ? "" : `/lol/${patch}/${path}`;
-  const name = isFullPath ? path : path.slice(path.lastIndexOf("/") + 1);
+  const nameStart = path.lastIndexOf("/") + 1;
+  const name = path.slice(nameStart);
+  const comparison =
+    fate === "changed" &&
+    compareUrl(`/lol/${patch}/${path.slice(0, nameStart)}`, { file: name, before: previous });
 
   return (
     <div class="changes-file">
       <Icon name="file" />
-      <a class="changes-file__name" href={now || before} title={path}>
-        {name}
+      <a class="changes-file__name" href={comparison || now || before} title={path}>
+        {isFullPath ? path : name}
         {from && <span class="changes-file__from">{t("from", { path: from })}</span>}
       </a>
       <span class="changes-file__pictures">
@@ -37,6 +42,11 @@ export const FileRow: FunctionComponent<FileRowProps> = (props) => {
       {fate === "changed" && (
         <a class="text-link" href={before}>
           {t("before")}
+        </a>
+      )}
+      {comparison && (
+        <a class="text-link" href={now}>
+          {t("now")}
         </a>
       )}
       <span class={`changes-file__fate is-${fate}`}>{t(fate)}</span>

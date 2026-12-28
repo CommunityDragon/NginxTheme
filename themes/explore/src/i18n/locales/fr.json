@@ -302,6 +302,7 @@
     "soundsDesc": "Écoutez et téléchargez les répliques et les sons de chaque champion.",
     "changes": "Ce qui a changé",
     "changesDesc": "Voyez ce qu'un patch de League a changé aux champions, objets et fichiers.",
+    "compare": "Comparer les patchs",
     "model": "Visionneuse 3D",
     "modelDesc": "Faites tourner les champions et leurs skins, et regardez-les bouger.",
     "map": "Cartes 3D",
@@ -350,6 +351,7 @@
     "inside": "Trouvez un texte dans tous les fichiers JSON, texte et script d’un patch à la fois.",
     "sounds": "Les répliques et effets de chaque champion, les annonceurs et la musique, à écouter et à télécharger.",
     "changes": "Ce que chaque patch de League a changé : champions, objets, nouveaux skins et fichiers.",
+    "compare": "Un fichier dans deux patchs, avec chaque valeur, ligne ou image différente.",
     "model": "Faites tourner les champions et leurs skins, et regardez-les bouger.",
     "map": "Survolez la Faille de l'invocateur, toutes les arènes de TFT et les autres cartes.",
     "extensions": "De petits ajouts à ce site. Un clic suffit pour les ajouter.",
@@ -386,6 +388,7 @@
     "folderFailed": "Le téléchargement n’a pas démarré. Réessayez dans un instant.",
     "bin": "Visionneuse BIN",
     "model": "Voir en 3D",
+    "compare": "Comparer les patchs",
     "objectsN": {
       "one": "objet dans ce fichier de propriétés",
       "many": "objets dans ce fichier de propriétés",
@@ -596,6 +599,7 @@
       "inside": "Trouvez un texte dans tous les fichiers JSON, texte et script d’un patch de League of Legends à la fois.",
       "sounds": "Écoutez et téléchargez les répliques et les effets sonores de chaque champion de League of Legends.",
       "changes": "Voyez ce que chaque patch de League of Legends a changé : valeurs des champions et des objets, nouveaux skins et fichiers du jeu, par rapport au patch précédent.",
+      "compare": "Mettez deux patchs d’un fichier du jeu côte à côte et voyez chaque valeur, ligne ou image différente.",
       "model": "Faites tourner en 3D les champions de League of Legends et leurs skins, regardez leurs animations et téléchargez les modèles.",
       "map": "Survolez en 3D les cartes de League of Legends : la Faille de l'invocateur transformée par chaque dragon, l'Abîme hurlant et toutes les arènes de Teamfight Tactics.",
       "extensions": "De petites extensions pour l’explorateur de fichiers. Un clic suffit pour les ajouter.",
@@ -608,6 +612,7 @@
     "s": {
       "sounds": "{name} dans {g} : toutes les répliques et tous les effets sonores, à écouter et à télécharger.",
       "changes": "{name} dans {g} : chaque valeur et chaque texte changés par un patch, avant et après.",
+      "compare": "{name} dans {g} : ce qui diffère entre deux patchs, valeur par valeur.",
       "model": "{name} dans {g} : tous les skins en 3D à faire tourner, avec leurs animations et le modèle à télécharger."
     }
   }

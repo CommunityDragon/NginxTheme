@@ -1,0 +1,31 @@
+{
+  "title": "So sánh",
+  "before": "Bản cũ hơn",
+  "after": "Bản mới hơn",
+  "to": "nay là",
+  "differences": {
+    "other": "{n} điểm khác nhau"
+  },
+  "filter": "Lọc điểm khác nhau",
+  "loading": "Đang so sánh hai phiên bản…",
+  "failed": "Không so sánh được.",
+  "again": "Thử lại",
+  "noFile": "Chọn một tệp trong thư mục rồi bấm So sánh bản cập nhật ở phần chi tiết.",
+  "noOther": "Không có bản cập nhật cũ hơn để so sánh với tệp này.",
+  "inNeither": "Cả {before} và {after} đều không có tệp này.",
+  "isNew": "Tệp này là tệp mới: {before} không có.",
+  "isGone": "Tệp này không còn nữa: chỉ {before} có.",
+  "isSame": "Tệp này giống nhau ở {before} và {after}.",
+  "onlyOrder": "Các giá trị vẫn như cũ. Chỉ thứ tự hoặc cách viết thay đổi.",
+  "notReadable": "Tệp này đã thay đổi, nhưng không thể so sánh định dạng này ở đây.",
+  "noMatch": "Không có điểm khác nào chứa “{word}”.",
+  "more": "Hiện thêm (còn {n})",
+  "alike": {
+    "other": "và {n} mục khác thay đổi giống vậy"
+  },
+  "added": "Mới",
+  "removed": "Đã xóa",
+  "showOld": "Nội dung trước đây",
+  "showNew": "Nội dung hiện tại",
+  "where": "Chỗ khác nhau"
+}

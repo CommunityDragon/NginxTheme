@@ -1,0 +1,31 @@
+{
+  "title": "对比",
+  "before": "较旧版本",
+  "after": "较新版本",
+  "to": "现在是",
+  "differences": {
+    "other": "{n} 处不同"
+  },
+  "filter": "筛选不同之处",
+  "loading": "正在对比两个版本…",
+  "failed": "对比失败。",
+  "again": "重试",
+  "noFile": "在文件夹中选择一个文件，然后在详情里点击“对比版本”。",
+  "noOther": "没有更早的版本可以与这个文件对比。",
+  "inNeither": "{before} 和 {after} 都没有这个文件。",
+  "isNew": "这是新文件：{before} 中没有。",
+  "isGone": "这个文件已被删除：只有 {before} 中有。",
+  "isSame": "这个文件在 {before} 和 {after} 中完全相同。",
+  "onlyOrder": "数值相同，只是顺序或写法变了。",
+  "notReadable": "这个文件有改动，但它的格式无法在这里对比。",
+  "noMatch": "没有包含“{word}”的不同之处。",
+  "more": "显示更多（还有 {n} 个）",
+  "alike": {
+    "other": "另有 {n} 项改动相同"
+  },
+  "added": "新增",
+  "removed": "删除",
+  "showOld": "原来的内容",
+  "showNew": "现在的内容",
+  "where": "不同的地方"
+}

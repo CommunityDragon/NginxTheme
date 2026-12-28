@@ -1,10 +1,10 @@
 // One change: what it is, and what it was and is now.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
+import { wordDiff } from "../../../lib/word-diff";
 import type { Change, Text, Thing, Value } from "../state/files";
 import { modeName, nameLang, nameOf } from "../state/names";
 import { basisOf, everyLevel, labelOf, written } from "../state/values";
-import { wordDiff } from "../state/word-diff";
 
 /** ChangeRow's props */
 export interface ChangeRowProps {

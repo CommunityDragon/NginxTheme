@@ -1,6 +1,6 @@
 // manifests.ts's rules for a manifest.ts or game.ts: the fields it may have and what each must be.
 import type { Game } from "../../../../shared/games/types.ts";
-import type { Manifest, PlaceUse, Start } from "../../src/api/types.ts";
+import type { FileAction, Manifest, PlaceUse, Start } from "../../src/api/types.ts";
 import { STATE_FIELDS } from "../../src/core/ext/conditions.ts";
 import { PLACES, TRIGGERS } from "../../src/core/ext/tables.ts";
 
@@ -170,6 +170,18 @@ function checkTriggersAndCommands(
   }
 }
 
+/** contributes.fileActions: a pattern that compiles, and flags that are true or left out */
+function checkFileActions(bad: Bad, actions: FileAction[]) {
+  for (const action of actions) {
+    new RegExp(action.match);
+    for (const field of ["folder", "isExtra"] as const) {
+      if (action[field] !== undefined && action[field] !== true) {
+        bad(`fileActions ${action.label}.${field}: true, or left out`);
+      }
+    }
+  }
+}
+
 /** contributes.settings, fileActions, folderActions, reserve and provides: plain values of the right
  *  types */
 function checkData(bad: Bad, contributes: NonNullable<Manifest["contributes"]>) {
@@ -181,12 +193,7 @@ function checkData(bad: Bad, contributes: NonNullable<Manifest["contributes"]>) 
       bad(`settings.${key}: {type, default of that type, label}`);
     }
   }
-  for (const action of contributes.fileActions || []) {
-    new RegExp(action.match);
-    if (action.folder !== undefined && action.folder !== true) {
-      bad(`fileActions ${action.label}.folder: true, or left out`);
-    }
-  }
+  checkFileActions(bad, contributes.fileActions || []);
   for (const { match, ...texts } of contributes.folderActions || []) {
     new RegExp(match);
     for (const field of ["label", "en", "icon", "href"] as const) {

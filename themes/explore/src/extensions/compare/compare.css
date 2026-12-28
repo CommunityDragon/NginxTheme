@@ -1,0 +1,426 @@
+/* A file in two patches (?view=compare) */
+
+/* ---- the file, and the two patches to pick ---- */
+.compare-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  min-height: 50px;
+  margin-bottom: 12px;
+}
+.compare-header__names {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.compare-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+.compare-header h2 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.compare-header__names p {
+  margin: 0;
+  min-height: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.compare-header .view-frame__find {
+  width: 230px;
+  height: 44px;
+  border-radius: 12px;
+}
+.compare-versions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.compare-versions > .i {
+  flex: none;
+  color: var(--faint);
+}
+.compare-version {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(74px, 1fr) auto;
+  align-items: center;
+  gap: 0 8px;
+  height: 44px;
+  padding: 0 10px 0 12px;
+  border-radius: 12px;
+  background: var(--hover);
+}
+.compare-version:hover {
+  background: var(--hover-strong);
+}
+.compare-version:has(select:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.compare-version b {
+  font-size: 14px;
+  font-weight: 620;
+  line-height: 18px;
+}
+.compare-version .num {
+  min-height: 15px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 15px;
+}
+.compare-version .i {
+  grid-area: 1 / 2 / span 2;
+  color: var(--faint);
+}
+/* the browser's own list opens from anywhere on the version */
+.compare-version select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.compare-version option {
+  background: var(--panel);
+  color: var(--fg);
+}
+
+/* ---- cards ---- */
+.compare-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  justify-items: start;
+}
+.compare-card {
+  justify-self: stretch;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--hover);
+}
+.compare-card > p {
+  margin: 0;
+}
+.compare-card > .btn {
+  margin-top: 12px;
+}
+.compare-card + :is(.compare-media, .compare-cards) {
+  margin-top: 10px;
+}
+/* about a screen of room, so the footer stays where it is */
+.compare-card--waiting {
+  min-height: 60vh;
+  color: var(--muted);
+}
+.compare-none {
+  margin: 14px 2px;
+  color: var(--muted);
+}
+.compare-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-bottom: 6px;
+}
+.compare-card__header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 620;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.compare-card__type {
+  color: var(--faint);
+  font: 12px / 18px var(--mono);
+}
+.compare-fate {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.compare-fate::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--fate);
+}
+.compare :is(.is-added, .difference ins) {
+  --fate: #22a06b;
+}
+.compare :is(.is-removed, .difference del) {
+  --fate: #dc4c4c;
+}
+
+.compare-alike {
+  margin: -4px 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.compare-alike summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  cursor: pointer;
+}
+.compare-alike p {
+  margin: 0 0 6px;
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+
+/* ---- values ---- */
+.compare-card dl {
+  margin: 0;
+}
+.difference {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 2px 16px;
+  padding: 5px 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+.difference + .difference {
+  border-top: 1px solid var(--hover);
+}
+.difference.is-wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+.difference dt {
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+.difference dt b {
+  color: var(--muted);
+  font-weight: 550;
+}
+.difference dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.difference dd > .i {
+  margin: 0 7px;
+  vertical-align: -2px;
+  color: var(--faint);
+}
+.difference p {
+  margin: 0;
+  color: var(--muted);
+  white-space: pre-line;
+}
+.difference del {
+  color: var(--muted);
+  text-decoration-color: color-mix(in srgb, var(--fate) 70%, transparent);
+}
+.difference ins {
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: none;
+}
+.difference p ins {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fate) 20%, transparent);
+  font-weight: inherit;
+}
+/* a value that is only there on one side has nothing to stand next to */
+.difference dd > ins:only-child::before,
+.difference dd > del:only-child::before {
+  content: "+";
+  display: inline-block;
+  width: 14px;
+  color: var(--fate);
+  font-weight: 600;
+}
+.difference dd > del:only-child::before {
+  content: "−";
+}
+.difference__object summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  color: var(--muted);
+  font-weight: 550;
+  cursor: pointer;
+}
+.difference__object summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--fate);
+}
+:is(.difference__object, .compare-alike) summary::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin: -3px 0 0 9px;
+  border: solid var(--faint);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+:is(.difference__object, .compare-alike)[open] summary::after {
+  margin-top: 3px;
+  rotate: 225deg;
+}
+:is(.difference__object, .compare-alike) summary:hover {
+  color: var(--fg);
+}
+.difference__object .json-block {
+  margin: 4px 0 8px;
+}
+
+/* ---- lines ---- */
+.compare-lines {
+  padding: 8px 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.compare-lines table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 12.5px / 20px var(--mono);
+}
+.compare-lines td {
+  padding: 0 6px;
+  vertical-align: top;
+  color: var(--muted);
+  white-space: pre;
+}
+.compare-lines td:nth-child(-n + 2) {
+  width: 1%;
+  min-width: 44px;
+  color: var(--faint);
+  text-align: right;
+  user-select: none;
+}
+.compare-lines td:nth-child(3) {
+  width: 1%;
+  color: var(--fate);
+  user-select: none;
+}
+.compare-lines td:last-child {
+  padding-right: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.compare-lines tr:is(.is-added, .is-removed) {
+  background: color-mix(in srgb, var(--fate) 13%, transparent);
+}
+.compare-lines tr:is(.is-added, .is-removed) td:last-child {
+  color: var(--fg);
+}
+
+.compare-lines td:last-child b {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--fate) 32%, transparent);
+  font-weight: inherit;
+}
+
+/* ---- two pictures, sounds or videos ---- */
+.compare-media {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 10px;
+}
+.compare-media__stage {
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+}
+/* as high before the picture is there as after */
+.compare-media__stage:is(.is-picture, .is-video) {
+  height: clamp(200px, 38vh, 440px);
+}
+.compare-media :is(img, video) {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  border-radius: 8px;
+  object-fit: contain;
+}
+.compare-media img {
+  background: repeating-conic-gradient(var(--hover) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+}
+.compare-media audio {
+  width: 100%;
+}
+.compare-media figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.compare-media .text-link {
+  font-size: 13px;
+}
+/* one on top of the other: black where they are the same */
+.compare-media__over {
+  display: grid;
+  place-items: center;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  isolation: isolate;
+}
+.compare-media__over img {
+  grid-area: 1 / 1;
+  background: #000;
+}
+.compare-media__over img + img {
+  mix-blend-mode: difference;
+}
+
+@media (max-width: 640px) {
+  .compare-header .view-frame__find,
+  .compare-versions {
+    flex: 1 1 100%;
+  }
+  /* it comes with the differences, under what is there before them */
+  .compare-header .view-frame__find {
+    order: 1;
+  }
+  .compare-version {
+    flex: 1;
+  }
+  .compare-card {
+    padding: 10px 12px;
+  }
+  .compare-lines {
+    padding: 8px 0;
+  }
+  .compare-lines td:first-child {
+    display: none;
+  }
+  .difference {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (pointer: coarse) {
+  .compare-header kbd {
+    display: none;
+  }
+  :is(.difference__object, .compare-alike) summary {
+    min-height: 44px;
+  }
+  .compare .text-link {
+    padding: 12px 0;
+  }
+}

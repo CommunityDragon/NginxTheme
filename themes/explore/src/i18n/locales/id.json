@@ -286,6 +286,7 @@
     "soundsDesc": "Putar dan unduh voice line dan suara setiap champion.",
     "changes": "Apa yang berubah",
     "changesDesc": "Lihat apa yang diubah patch League pada champion, item, dan file.",
+    "compare": "Bandingkan patch",
     "model": "Penampil 3D",
     "modelDesc": "Putar champion dan skin mereka, lalu lihat gerakannya.",
     "map": "Peta 3D",
@@ -332,6 +333,7 @@
     "inside": "Temukan teks di semua file JSON, teks, dan skrip sebuah patch sekaligus.",
     "sounds": "Voice line dan efek setiap champion, announcer, dan musik, untuk diputar dan diunduh.",
     "changes": "Yang diubah setiap patch League: champion, item, skin baru, dan file.",
+    "compare": "Satu file di dua patch, dengan setiap nilai, baris, atau gambar yang berbeda.",
     "model": "Putar champion dan skin mereka, lalu lihat gerakannya.",
     "map": "Terbang di atas Summoner's Rift, semua arena TFT, dan peta lainnya.",
     "extensions": "Tambahan kecil untuk situs ini. Tambahkan dengan sekali klik.",
@@ -368,6 +370,7 @@
     "folderFailed": "Unduhan tidak dimulai. Coba lagi sebentar lagi.",
     "bin": "Buka di BIN Viewer",
     "model": "Lihat dalam 3D",
+    "compare": "Bandingkan patch",
     "objectsN": {
       "other": "objek di file properti ini"
     },
@@ -562,6 +565,7 @@
       "inside": "Temukan teks di semua file JSON, teks, dan skrip sebuah patch League of Legends sekaligus.",
       "sounds": "Dengarkan dan unduh voice line serta efek suara setiap champion League of Legends.",
       "changes": "Lihat apa yang diubah setiap patch League of Legends: angka champion dan item, skin baru, dan file game, dibandingkan dengan patch sebelumnya.",
+      "compare": "Letakkan dua patch dari satu file game berdampingan dan lihat setiap nilai, baris, atau gambar yang berbeda.",
       "model": "Putar champion League of Legends dan skin mereka dalam 3D, lihat animasinya, dan unduh modelnya.",
       "map": "Terbang dalam 3D di atas peta League of Legends: Summoner's Rift dengan setiap naga, Howling Abyss, dan semua arena Teamfight Tactics.",
       "extensions": "Ekstensi kecil untuk penjelajah file. Tambahkan dengan sekali klik.",
@@ -574,6 +578,7 @@
     "s": {
       "sounds": "{name} di {g}: semua voice line dan efek suara, untuk didengar dan diunduh.",
       "changes": "{name} di {g}: setiap angka dan teks yang diubah patch, sebelum dan sesudahnya.",
+      "compare": "{name} di {g}: apa yang berbeda di antara dua patch, nilai demi nilai.",
       "model": "{name} di {g}: semua skin dalam 3D untuk diputar, lengkap dengan animasi dan model untuk diunduh."
     }
   }

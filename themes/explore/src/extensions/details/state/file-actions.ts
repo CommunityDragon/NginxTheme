@@ -11,8 +11,8 @@ export interface FileActionLink {
 export type FileActions = ReturnType<typeof fileActions>;
 
 /** other extensions' buttons (contributes.fileActions), the first that matches: forFile() a file's,
- *  forFolder() the one a folder shows for the files in it. The built-in ones come first; setAdded()
- *  gives those of the extensions the visitor added */
+ *  extraForFile() the quieter one under it, forFolder() the one a folder shows for the files in it.
+ *  The built-in ones come first; setAdded() gives those of the extensions the visitor added */
 export function fileActions(ext: Pick<PageExt, "contributions" | "CD">) {
   const withPattern = (action: FileAction) => ({
     ...action,
@@ -40,7 +40,16 @@ export function fileActions(ext: Pick<PageExt, "contributions" | "CD">) {
     setAdded(added: FileAction[]) {
       actions = [...builtIn, ...added.map(withPattern)];
     },
-    forFile: (name: string) => find([name], actions),
+    forFile: (name: string) =>
+      find(
+        [name],
+        actions.filter(({ isExtra }) => !isExtra),
+      ),
+    extraForFile: (name: string) =>
+      find(
+        [name],
+        actions.filter(({ isExtra }) => isExtra),
+      ),
     forFolder: (names: string[]) =>
       find(
         names,

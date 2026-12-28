@@ -1,0 +1,35 @@
+{
+  "title": "Confronto",
+  "before": "Patch precedente",
+  "after": "Patch successiva",
+  "to": "ora è",
+  "differences": {
+    "one": "{n} differenza",
+    "many": "{n} di differenze",
+    "other": "{n} differenze"
+  },
+  "filter": "Filtra le differenze",
+  "loading": "Confronto delle due versioni…",
+  "failed": "Il confronto non è riuscito.",
+  "again": "Riprova",
+  "noFile": "Scegli un file in una cartella e premi Confronta le patch nei suoi dettagli.",
+  "noOther": "Non c’è una patch precedente con cui confrontare questo file.",
+  "inNeither": "Né {before} né {after} hanno questo file.",
+  "isNew": "Questo file è nuovo: {before} non ce l’ha.",
+  "isGone": "Questo file non c’è più: ce l’ha solo {before}.",
+  "isSame": "Questo file è uguale in {before} e {after}.",
+  "onlyOrder": "I valori sono gli stessi. Sono cambiati solo l’ordine o il modo in cui sono scritti.",
+  "notReadable": "Questo file è cambiato, ma il suo formato non si può confrontare qui.",
+  "noMatch": "Nessuna differenza contiene “{word}”.",
+  "more": "Mostra altro (ancora {n})",
+  "alike": {
+    "one": "e {n} altra con la stessa modifica",
+    "many": "e {n} altre con la stessa modifica",
+    "other": "e {n} altre con la stessa modifica"
+  },
+  "added": "Nuovo",
+  "removed": "Rimosso",
+  "showOld": "Cosa c’era",
+  "showNew": "Cosa c’è ora",
+  "where": "Dove sono diverse"
+}

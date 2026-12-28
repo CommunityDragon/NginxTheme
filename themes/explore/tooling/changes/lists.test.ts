@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { openFolder, readFiles } from "../../src/extensions/changes/state/file-tree.ts";
-import { wordDiff } from "../../src/extensions/changes/state/word-diff.ts";
+import { wordDiff } from "../../src/lib/word-diff.ts";
 
 const marked = (before: string, after: string) =>
   wordDiff(before, after)

@@ -302,6 +302,7 @@
     "soundsDesc": "Ascolta e scarica le battute e i suoni di ogni campione.",
     "changes": "Cosa è cambiato",
     "changesDesc": "Guarda cosa ha fatto una patch di League a campioni, oggetti e file.",
+    "compare": "Confronta le patch",
     "model": "Visualizzatore 3D",
     "modelDesc": "Ruota i campioni e i loro aspetti e guardali muoversi.",
     "map": "Mappe 3D",
@@ -350,6 +351,7 @@
     "inside": "Trova un testo in tutti i file JSON, di testo e di script di una patch in una volta sola.",
     "sounds": "Le battute e gli effetti di ogni campione, gli annunciatori e la musica, da ascoltare e scaricare.",
     "changes": "Cosa ha cambiato ogni patch di League: campioni, oggetti, nuovi aspetti e file.",
+    "compare": "Un file in due patch, con ogni valore, riga o immagine diversa.",
     "model": "Ruota i campioni e i loro aspetti e guardali muoversi.",
     "map": "Sorvola la Landa degli evocatori, tutte le arene di TFT e le altre mappe.",
     "extensions": "Piccole aggiunte a questo sito. Si aggiungono con un clic.",
@@ -386,6 +388,7 @@
     "folderFailed": "Il download non è partito. Riprova tra un momento.",
     "bin": "Apri nel BIN viewer",
     "model": "Vedi in 3D",
+    "compare": "Confronta le patch",
     "objectsN": {
       "one": "oggetto in questo file di proprietà",
       "many": "oggetti in questo file di proprietà",
@@ -596,6 +599,7 @@
       "inside": "Trova un testo in tutti i file JSON, di testo e di script di una patch di League of Legends in una volta sola.",
       "sounds": "Ascolta e scarica le battute e gli effetti sonori di ogni campione di League of Legends.",
       "changes": "Guarda cosa ha cambiato ogni patch di League of Legends: valori di campioni e oggetti, nuovi aspetti e file di gioco, rispetto alla patch precedente.",
+      "compare": "Metti una accanto all’altra due patch di un file di gioco e guarda ogni valore, riga o immagine diversa.",
       "model": "Ruota in 3D i campioni di League of Legends e i loro aspetti, guarda le animazioni e scarica i modelli.",
       "map": "Sorvola in 3D le mappe di League of Legends: la Landa degli evocatori con ogni drago, l'Abisso ululante e tutte le arene di Teamfight Tactics.",
       "extensions": "Piccole estensioni per l’esplora file. Si aggiungono con un clic.",
@@ -608,6 +612,7 @@
     "s": {
       "sounds": "{name} in {g}: tutte le battute e tutti gli effetti sonori, da ascoltare e scaricare.",
       "changes": "{name} in {g}: ogni valore e ogni testo cambiato da una patch, prima e dopo.",
+      "compare": "{name} in {g}: cosa cambia tra due patch, valore per valore.",
       "model": "{name} in {g}: tutti gli aspetti in 3D da ruotare, con le animazioni e il modello da scaricare."
     }
   }

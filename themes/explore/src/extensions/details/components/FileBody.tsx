@@ -21,6 +21,8 @@ export interface FileBodyProps {
   modified: string;
   /** another extension's action for it */
   action?: FileActionLink;
+  /** another one, under the buttons */
+  extra?: FileActionLink;
   /** its cdn.communitydragon.org URL; "" when it has none */
   cdn: string;
   /** its preview box (FilePreview) */
@@ -37,6 +39,12 @@ export const FileBody: FunctionComponent<FileBodyProps> = (props) => {
       <h3>{breakableName(props.name)}</h3>
       <div class="sub num">{props.summary}</div>
       <FileActions url={props.url} action={props.action} />
+      {props.extra && (
+        <a class="details-extra" href={props.extra.href}>
+          <PanelIcon name={props.extra.icon} />
+          {props.extra.label}
+        </a>
+      )}
       {props.cdn ? (
         <>
           <h4>{t("details.cdn")}</h4>

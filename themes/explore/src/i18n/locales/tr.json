@@ -294,6 +294,7 @@
     "soundsDesc": "Her şampiyonun repliklerini ve seslerini dinle ve indir.",
     "changes": "Neler değişti",
     "changesDesc": "Bir League yamasının şampiyonlarda, eşyalarda ve dosyalarda neyi değiştirdiğini gör.",
+    "compare": "Yamaları karşılaştır",
     "model": "3D görüntüleyici",
     "modelDesc": "Şampiyonları ve kostümlerini döndür, hareketlerini izle.",
     "map": "3D haritalar",
@@ -341,6 +342,7 @@
     "inside": "Bir yamanın bütün JSON, metin ve betik dosyalarında aynı anda metin ara.",
     "sounds": "Her şampiyonun replikleri ve efektleri, sunucular ve müzik, dinlemek ve indirmek için.",
     "changes": "Her League yamasının değiştirdikleri: şampiyonlar, eşyalar, yeni kostümler ve dosyalar.",
+    "compare": "İki yamadaki tek bir dosya ve farklı olan her değer, satır veya resim.",
     "model": "Şampiyonları ve kostümlerini döndür, hareketlerini izle.",
     "map": "Sihirdar Vadisi'nin, tüm TFT arenalarının ve diğer haritaların üzerinde uç.",
     "extensions": "Bu site için küçük eklentiler. Tek tıkla ekleyebilirsin.",
@@ -377,6 +379,7 @@
     "folderFailed": "İndirme başlamadı. Biraz sonra yeniden dene.",
     "bin": "BIN görüntüleyicide aç",
     "model": "3D görüntüle",
+    "compare": "Yamaları karşılaştır",
     "objectsN": {
       "one": "bu özellik dosyasındaki nesne",
       "other": "bu özellik dosyasındaki nesne"
@@ -579,6 +582,7 @@
       "inside": "Bir League of Legends yamasının bütün JSON, metin ve betik dosyalarında aynı anda metin ara.",
       "sounds": "League of Legends’taki her şampiyonun repliklerini ve ses efektlerini dinle ve indir.",
       "changes": "Her League of Legends yamasının neyi değiştirdiğini gör: şampiyon ve eşya değerleri, yeni kostümler ve oyun dosyaları, önceki yamayla karşılaştırmalı.",
+      "compare": "Bir oyun dosyasının iki yamadaki hâlini yan yana koy ve farklı olan her değeri, satırı veya resmi gör.",
       "model": "League of Legends şampiyonlarını ve kostümlerini 3D olarak döndür, animasyonlarını izle ve modelleri indir.",
       "map": "League of Legends haritalarının üzerinde 3D uç: her ejderhayla değişen Sihirdar Vadisi, Sonsuz Uçurum ve tüm Teamfight Tactics arenaları.",
       "extensions": "Dosya gezgini için küçük uzantılar. Tek tıkla ekleyebilirsin.",
@@ -591,6 +595,7 @@
     "s": {
       "sounds": "{name} ({g}): tüm replikler ve ses efektleri, dinlemek ve indirmek için.",
       "changes": "{g} içinde {name}: bir yamanın değiştirdiği her sayı ve metin, öncesi ve sonrası.",
+      "compare": "{g} içinde {name}: iki yama arasındaki farklar, değer değer.",
       "model": "{name} ({g}): tüm kostümler 3D olarak, animasyonları ve indirilebilir modeliyle."
     }
   }

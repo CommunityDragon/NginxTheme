@@ -1,0 +1,35 @@
+{
+  "title": "Comparação",
+  "before": "Atualização mais antiga",
+  "after": "Atualização mais nova",
+  "to": "agora é",
+  "differences": {
+    "one": "{n} diferença",
+    "many": "{n} de diferenças",
+    "other": "{n} diferenças"
+  },
+  "filter": "Filtrar as diferenças",
+  "loading": "Comparando as duas versões…",
+  "failed": "A comparação não funcionou.",
+  "again": "Tentar de novo",
+  "noFile": "Escolha um arquivo em uma pasta e clique em Comparar atualizações nos detalhes dele.",
+  "noOther": "Não há uma atualização mais antiga para comparar com este arquivo.",
+  "inNeither": "Nem {before} nem {after} têm este arquivo.",
+  "isNew": "Este arquivo é novo: {before} não tem.",
+  "isGone": "Este arquivo não existe mais: só {before} tem.",
+  "isSame": "Este arquivo é igual em {before} e {after}.",
+  "onlyOrder": "Os valores são os mesmos. Só mudou a ordem ou a forma de escrever.",
+  "notReadable": "Este arquivo mudou, mas o formato dele não pode ser comparado aqui.",
+  "noMatch": "Nenhuma diferença contém “{word}”.",
+  "more": "Mostrar mais (faltam {n})",
+  "alike": {
+    "one": "e mais {n} com a mesma mudança",
+    "many": "e mais {n} com a mesma mudança",
+    "other": "e mais {n} com a mesma mudança"
+  },
+  "added": "Novo",
+  "removed": "Removido",
+  "showOld": "O que havia",
+  "showNew": "O que há agora",
+  "where": "Onde são diferentes"
+}

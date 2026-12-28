@@ -18,6 +18,7 @@ export const VIEW_TITLES: Record<string, [string, string]> = {
   inside: ["tools.inside", "Search inside files"],
   sounds: ["tools.sounds", "Voice lines"],
   changes: ["tools.changes", "What changed"],
+  compare: ["tools.compare", "Compare patches"],
   model: ["tools.model", "3D viewer"],
   map: ["tools.map", "3D maps"],
   extensions: ["tools.extensions", "Extensions"],
@@ -40,6 +41,8 @@ export const VIEW_DESCRIPTIONS: Record<string, string> = {
     "Listen to every League of Legends champion's voice lines and sound effects, and download them.",
   "seo.v.changes":
     "See what each League of Legends patch changed: champion and item numbers, new skins and game files, compared with the patch before.",
+  "seo.v.compare":
+    "Put two patches of a game file next to each other and see every value, line or picture that is different.",
   "seo.v.model":
     "Turn League of Legends champions and their skins around in 3D, watch their animations and download the models.",
   "seo.v.map":
@@ -56,6 +59,7 @@ export const VIEW_DESCRIPTIONS: Record<string, string> = {
 export const SUBJECT_DESCRIPTIONS: Record<string, string> = {
   "seo.s.sounds": "{name} in {g}: every voice line and sound effect, to play and download.",
   "seo.s.changes": "{name} in {g}: every number and text a patch changed, before and after.",
+  "seo.s.compare": "{name} in {g}: what is different between two patches, value by value.",
   "seo.s.model":
     "{name} in {g}: every skin in 3D to turn around, with its animations and the model to download.",
 };

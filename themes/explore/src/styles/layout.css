@@ -44,7 +44,8 @@
     .has-view-runes,
     .has-view-tftplan,
     .has-view-model,
-    .has-view-map
+    .has-view-map,
+    .has-view-compare
   )
   #vwroot {
   display: block;
@@ -55,7 +56,8 @@
     .has-view-runes,
     .has-view-tftplan,
     .has-view-model,
-    .has-view-map
+    .has-view-map,
+    .has-view-compare
   ):not(.is-view-folded)
   #center
   > :not(.notice, .pathbar, #vwroot) {

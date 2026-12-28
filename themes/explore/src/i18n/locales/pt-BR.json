@@ -302,6 +302,7 @@
     "soundsDesc": "Ouça e baixe as falas e os sons de cada campeão.",
     "changes": "O que mudou",
     "changesDesc": "Veja o que uma atualização de League fez com campeões, itens e arquivos.",
+    "compare": "Comparar atualizações",
     "model": "Visualizador 3D",
     "modelDesc": "Gire os campeões e suas skins e veja como eles se movem.",
     "map": "Mapas 3D",
@@ -350,6 +351,7 @@
     "inside": "Encontre um texto em todos os arquivos JSON, de texto e de script de um patch de uma vez.",
     "sounds": "As falas e os efeitos de cada campeão, os narradores e a música, para ouvir e baixar.",
     "changes": "O que cada atualização de League mudou: campeões, itens, novas skins e arquivos.",
+    "compare": "Um arquivo em duas atualizações, com cada valor, linha ou imagem diferente.",
     "model": "Gire os campeões e suas skins e veja como eles se movem.",
     "map": "Sobrevoe Summoner's Rift, todas as arenas de TFT e os outros mapas.",
     "extensions": "Pequenos extras para este site. Adicione com um clique.",
@@ -386,6 +388,7 @@
     "folderFailed": "O download não começou. Tente de novo daqui a pouco.",
     "bin": "Abrir no visualizador de BIN",
     "model": "Ver em 3D",
+    "compare": "Comparar atualizações",
     "objectsN": {
       "one": "objeto neste arquivo de propriedades",
       "many": "objetos neste arquivo de propriedades",
@@ -596,6 +599,7 @@
       "inside": "Encontre um texto em todos os arquivos JSON, de texto e de script de um patch de League of Legends de uma vez.",
       "sounds": "Ouça e baixe as falas e os efeitos sonoros de cada campeão de League of Legends.",
       "changes": "Veja o que cada atualização de League of Legends mudou: valores de campeões e itens, novas skins e arquivos do jogo, em comparação com a anterior.",
+      "compare": "Coloque duas atualizações de um arquivo do jogo lado a lado e veja cada valor, linha ou imagem diferente.",
       "model": "Gire em 3D os campeões de League of Legends e suas skins, veja as animações e baixe os modelos.",
       "map": "Sobrevoe em 3D os mapas de League of Legends: Summoner's Rift com cada dragão, Howling Abyss e todas as arenas de Teamfight Tactics.",
       "extensions": "Pequenas extensões para o explorador de arquivos. Adicione com um clique.",
@@ -608,6 +612,7 @@
     "s": {
       "sounds": "{name} em {g}: todas as falas e todos os efeitos sonoros, para ouvir e baixar.",
       "changes": "{name} em {g}: cada valor e cada texto que uma atualização mudou, antes e depois.",
+      "compare": "{name} em {g}: o que é diferente entre duas atualizações, valor por valor.",
       "model": "{name} em {g}: todas as skins em 3D para girar, com as animações e o modelo para baixar."
     }
   }

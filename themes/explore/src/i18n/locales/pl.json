@@ -310,6 +310,7 @@
     "soundsDesc": "Odtwarzaj i pobieraj kwestie i dźwięki każdego bohatera.",
     "changes": "Co się zmieniło",
     "changesDesc": "Zobacz, co patch League zmienił w bohaterach, przedmiotach i plikach.",
+    "compare": "Porównaj patche",
     "model": "Podgląd 3D",
     "modelDesc": "Obracaj bohaterów i ich skórki i zobacz, jak się poruszają.",
     "map": "Mapy 3D",
@@ -359,6 +360,7 @@
     "inside": "Znajdź tekst we wszystkich plikach JSON, tekstowych i skryptach patcha naraz.",
     "sounds": "Kwestie i efekty każdego bohatera, spikerzy i muzyka do odsłuchania i pobrania.",
     "changes": "Co zmienił każdy patch League: bohaterowie, przedmioty, nowe skórki i pliki.",
+    "compare": "Jeden plik w dwóch patchach i każda wartość, linia lub obraz, które się różnią.",
     "model": "Obracaj bohaterów i ich skórki i zobacz, jak się poruszają.",
     "map": "Leć nad Summoner's Rift, wszystkimi arenami TFT i innymi mapami.",
     "extensions": "Małe dodatki do tej strony. Dodasz je jednym kliknięciem.",
@@ -395,6 +397,7 @@
     "folderFailed": "Pobieranie się nie rozpoczęło. Spróbuj za chwilę.",
     "bin": "Otwórz w przeglądarce BIN",
     "model": "Zobacz w 3D",
+    "compare": "Porównaj patche",
     "objectsN": {
       "one": "obiekt w tym pliku właściwości",
       "few": "obiekty w tym pliku właściwości",
@@ -613,6 +616,7 @@
       "inside": "Znajdź tekst we wszystkich plikach JSON, tekstowych i skryptach patcha League of Legends naraz.",
       "sounds": "Słuchaj kwestii i efektów dźwiękowych każdego bohatera League of Legends i pobieraj je.",
       "changes": "Zobacz, co zmienił każdy patch League of Legends: wartości bohaterów i przedmiotów, nowe skórki i pliki gry w porównaniu z poprzednim patchem.",
+      "compare": "Zestaw obok siebie dwa patche jednego pliku gry i zobacz każdą wartość, linię lub obraz, które się różnią.",
       "model": "Obracaj w 3D bohaterów League of Legends i ich skórki, oglądaj animacje i pobieraj modele.",
       "map": "Leć w 3D nad mapami League of Legends: Summoner's Rift zmieniane przez każdego smoka, Howling Abyss i wszystkie areny Teamfight Tactics.",
       "extensions": "Małe rozszerzenia do przeglądarki plików. Dodasz je jednym kliknięciem.",
@@ -625,6 +629,7 @@
     "s": {
       "sounds": "{name} w {g}: wszystkie kwestie i efekty dźwiękowe do odsłuchania i pobrania.",
       "changes": "{name} w {g}: każda liczba i każdy tekst zmienione przez patch, przed i po.",
+      "compare": "{name} w {g}: co różni dwa patche, wartość po wartości.",
       "model": "{name} w {g}: wszystkie skórki w 3D do obracania, z animacjami i modelem do pobrania."
     }
   }

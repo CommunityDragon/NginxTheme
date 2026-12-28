@@ -286,6 +286,7 @@
     "soundsDesc": "Nghe và tải lời thoại cùng âm thanh của mọi vị tướng.",
     "changes": "Có gì thay đổi",
     "changesDesc": "Xem một bản cập nhật League đã thay đổi gì ở tướng, trang bị và tệp.",
+    "compare": "So sánh bản cập nhật",
     "model": "Trình xem 3D",
     "modelDesc": "Xoay các tướng cùng trang phục của họ và xem họ chuyển động.",
     "map": "Bản đồ 3D",
@@ -332,6 +333,7 @@
     "inside": "Tìm nội dung trong mọi tệp JSON, văn bản và tập lệnh của một phiên bản cùng lúc.",
     "sounds": "Lời thoại và hiệu ứng của mọi vị tướng, bình luận viên và nhạc, để nghe và tải về.",
     "changes": "Những thay đổi của từng bản cập nhật League: tướng, trang bị, trang phục mới và tệp.",
+    "compare": "Một tệp trong hai bản cập nhật, với mọi giá trị, dòng hoặc hình ảnh khác nhau.",
     "model": "Xoay các tướng cùng trang phục của họ và xem họ chuyển động.",
     "map": "Bay qua Summoner's Rift, mọi sân đấu TFT và các bản đồ khác.",
     "extensions": "Những phần bổ sung nhỏ cho trang này. Thêm chỉ với một cú nhấp.",
@@ -368,6 +370,7 @@
     "folderFailed": "Chưa tải được. Hãy thử lại sau giây lát.",
     "bin": "Mở trong trình xem BIN",
     "model": "Xem 3D",
+    "compare": "So sánh bản cập nhật",
     "objectsN": {
       "other": "đối tượng trong tệp thuộc tính này"
     },
@@ -562,6 +565,7 @@
       "inside": "Tìm nội dung trong mọi tệp JSON, văn bản và tập lệnh của một phiên bản League of Legends cùng lúc.",
       "sounds": "Nghe và tải lời thoại cùng hiệu ứng âm thanh của mọi vị tướng Liên Minh Huyền Thoại.",
       "changes": "Xem từng bản cập nhật Liên Minh Huyền Thoại đã thay đổi gì: chỉ số tướng và trang bị, trang phục mới và tệp trò chơi, so với bản trước đó.",
+      "compare": "Đặt hai bản cập nhật của một tệp trò chơi cạnh nhau và xem mọi giá trị, dòng hoặc hình ảnh khác nhau.",
       "model": "Xoay các tướng Liên Minh Huyền Thoại cùng trang phục của họ ở dạng 3D, xem hoạt ảnh và tải mô hình.",
       "map": "Bay qua các bản đồ của League of Legends ở dạng 3D: Summoner's Rift với từng con rồng, Vực Gió Hú và mọi sân đấu của Đấu Trường Chân Lý.",
       "extensions": "Những tiện ích nhỏ cho trình duyệt tệp. Thêm chỉ với một cú nhấp.",
@@ -574,6 +578,7 @@
     "s": {
       "sounds": "{name} trong {g}: mọi lời thoại và hiệu ứng âm thanh, để nghe và tải về.",
       "changes": "{name} trong {g}: mọi con số và mô tả mà bản cập nhật đã thay đổi, trước và sau.",
+      "compare": "{name} trong {g}: điểm khác nhau giữa hai bản cập nhật, từng giá trị một.",
       "model": "{name} trong {g}: mọi trang phục ở dạng 3D để xoay, kèm hoạt ảnh và mô hình để tải về."
     }
   }
