@@ -67,6 +67,12 @@ html.js .hero.home #heroImg:not(.ok) {
   align-items: flex-end;
   gap: 24px;
   padding-bottom: 102px;
+  /* its empty lower part lies over the first row of the page (.layout is pulled up under it, and the
+     light theme puts this row on top), so only what is in it takes the pointer */
+  pointer-events: none;
+}
+.hero-row > * {
+  pointer-events: auto;
 }
 .brand {
   display: flex;
