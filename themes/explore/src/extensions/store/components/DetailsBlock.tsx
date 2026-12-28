@@ -2,7 +2,7 @@
 // that has something to say about the chosen file or the folder. Only the open tab takes room, so
 // the file's own panel stays near however many were added.
 import type { FunctionComponent } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import type { PageExt } from "../../../api";
 import { Kit } from "../kit/Kit";
 import { KitIcon } from "../kit/KitIcon";
@@ -10,9 +10,11 @@ import type { PageFacts } from "../sandbox/page-facts";
 import { sessions } from "../sandbox/running";
 import { storePageUrl } from "../state/address";
 import { textIn } from "../state/entry";
-import { reservedHeight, saveHeight } from "../state/reserved";
+import { roomOf, saveRoom } from "../state/reserved";
 import { ExtensionIcon } from "./ExtensionIcon";
 import { SmoothHeight } from "./SmoothHeight";
+import { TestMark } from "./TestMark";
+import { useWait } from "./use-wait";
 
 export interface DetailsBlockProps {
   ext: PageExt;
@@ -21,15 +23,11 @@ export interface DetailsBlockProps {
 
 const PLACE = "details.top";
 const LAST_TAB = "tab";
-/** how long the room of last time is kept for extensions that have not drawn yet */
-const WAIT_MS = 6000;
 
 export const DetailsBlock: FunctionComponent<DetailsBlockProps> = ({ ext, facts }) => {
   const [openTab, setOpenTab] = useState(() => ext.storage.get(LAST_TAB) ?? "");
-  const all = sessions.value.filter(({ entry }) => entry.places.includes(PLACE));
-  const drawn = all.filter((session) => session.treeOf(PLACE).value !== undefined);
-  const isWaiting = useWait(all.length > drawn.length);
-  const shown = drawn.filter((session) => session.treeOf(PLACE).value?.length);
+  const isWaiting = useWait(PLACE);
+  const shown = sessions.value.filter((session) => session.treeOf(PLACE).value?.length);
   const open = shown.find((session) => session.entry.id === openTab) ?? shown[0];
   const kind = facts.selection.value ? "file" : "folder";
 
@@ -39,8 +37,8 @@ export const DetailsBlock: FunctionComponent<DetailsBlockProps> = ({ ext, facts 
   };
   return (
     <SmoothHeight
-      reserved={isWaiting ? reservedHeight(ext.CD, kind) : 0}
-      onHeight={(height) => !isWaiting && saveHeight(ext.CD, kind, height)}
+      reserved={isWaiting ? roomOf(ext.CD, kind) : 0}
+      onHeight={(height) => !isWaiting && saveRoom(ext.CD, kind, height)}
     >
       {open && (
         <section class="added-block" aria-label={ext.t("title")}>
@@ -61,6 +59,7 @@ export const DetailsBlock: FunctionComponent<DetailsBlockProps> = ({ ext, facts 
                 </button>
               ))}
             </div>
+            <TestMark ext={ext} session={open} />
             <a
               class="added-block__about"
               href={storePageUrl({ id: open.entry.id })}
@@ -78,16 +77,6 @@ export const DetailsBlock: FunctionComponent<DetailsBlockProps> = ({ ext, facts 
     </SmoothHeight>
   );
 };
-
-/** whether something is still on its way, for a while at most */
-function useWait(isIncomplete: boolean) {
-  const [isLate, setLate] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setLate(true), WAIT_MS);
-    return () => clearTimeout(timer);
-  }, []);
-  return isIncomplete && !isLate;
-}
 
 if (import.meta.env.MODE === "development") {
   DetailsBlock.displayName = "DetailsBlock";

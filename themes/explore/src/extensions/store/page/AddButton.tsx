@@ -20,7 +20,7 @@ export const AddButton: FunctionComponent<AddButtonProps> = ({ ext, entry }) => 
 
   if (isAdded && !update) {
     return (
-      <span class="btn store-added">
+      <span class="store-added">
         <KitIcon name="check" class="sm" />
         {t("added")}
       </span>

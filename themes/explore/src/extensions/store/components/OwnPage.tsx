@@ -8,6 +8,8 @@ import { added } from "../state/added";
 import { storePageUrl } from "../state/address";
 import { textIn } from "../state/entry";
 import { ExtensionIcon } from "./ExtensionIcon";
+import { FolderLink } from "./OwnPageSide";
+import { TestMark } from "./TestMark";
 
 export interface OwnPageProps {
   ext: PageExt;
@@ -34,9 +36,11 @@ export const OwnPage: FunctionComponent<OwnPageProps> = ({ ext, id }) => {
   const nodes = session.treeOf("view").value;
   return (
     <>
+      <FolderLink class="own-page__folder" />
       <header class="own-page__header">
         <ExtensionIcon entry={entry} host={host} size={32} />
         <h2>{textIn(entry.name)}</h2>
+        <TestMark ext={ext} session={session} />
         <a class="toolbar-button" href={storePageUrl({ id })}>
           {t("aboutThis")}
         </a>

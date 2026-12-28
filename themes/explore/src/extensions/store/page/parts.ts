@@ -2,7 +2,7 @@
 import type { Translate } from "../../../lib/dict";
 import { added, devAddress } from "../state/added";
 import { openPart, type StoreAddress } from "../state/address";
-import { available } from "../state/catalogue";
+import { available, registry } from "../state/catalogue";
 import { CATEGORIES } from "../state/entry";
 
 const ICONS = {
@@ -23,13 +23,14 @@ export interface Part {
   startsGroup?: boolean;
 }
 
-/** every part; a kind without any extension is left out */
+/** every part. A kind without any extension is left out. While the list is on its way it is not
+ *  known which those are: all kinds but "other" show, so the links stay where they are */
 export function parts(t: Translate): Part[] {
   const open = openPart.value;
   const kinds = CATEGORIES.map((category) => ({
     category,
     count: available.value.filter((entry) => entry.category === category).length,
-  })).filter(({ count }) => count > 0);
+  })).filter(({ category, count }) => (registry.value === null ? category !== "other" : count > 0));
   const addedCount = Object.keys(added.value).length;
   const isList = !open.id && !open.show;
 

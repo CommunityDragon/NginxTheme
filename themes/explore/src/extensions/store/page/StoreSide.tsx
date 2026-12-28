@@ -1,5 +1,5 @@
 // The side column: the kinds of extension, the ones the visitor added, and developer mode. On a
-// narrow screen StorePage has the same links in a row (page/Parts.tsx).
+// narrow screen StorePage has the same links in a row (PartLinks).
 import type { FunctionComponent } from "preact";
 import type { PageExt } from "../../../api";
 import { KitIcon } from "../kit/KitIcon";

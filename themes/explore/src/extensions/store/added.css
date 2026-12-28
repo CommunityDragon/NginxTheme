@@ -22,6 +22,13 @@
   gap: 8px;
   min-width: 0;
 }
+/* fields have their label above them: what is beside one stands on the same line */
+.kit-row:has(> .kit-field) {
+  align-items: flex-end;
+}
+.kit-row:has(> .kit-field) > .kit-toggle {
+  margin-left: 8px;
+}
 .kit-row.is-between {
   justify-content: space-between;
 }
@@ -325,6 +332,9 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+.kit-row > .kit-tabs {
+  align-self: auto;
+}
 .kit-tabs button {
   height: 28px;
   padding: 0 11px;
@@ -452,14 +462,13 @@
 
 /* ==== the rows of buttons: before the page's own buttons, in the room that is free there, so
    those stay where they are ==== */
-.added-actions {
+.added-actions,
+.added-actions__row {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   flex: none;
   gap: 2px;
-}
-.added-actions:empty {
-  display: none;
 }
 .pathbar > .added-actions {
   order: 1;
@@ -468,7 +477,15 @@
   order: 2;
   margin-left: 0;
 }
-.pathbar:has(> .added-actions:empty) > .pathbar__actions:not(.added-actions) {
+/* the box itself takes the room the crumbs kept free for it (boot/crumbs.ts), the bar's gap to it
+   included */
+.pathbar:has(> .added-actions) > .crumbs {
+  margin-right: 0 !important;
+}
+.pathbar > .added-actions {
+  margin-left: -10px;
+}
+.pathbar.wrapped > .added-actions {
   margin-left: auto;
 }
 #nav .site-nav__spacer ~ * {
@@ -487,6 +504,22 @@
 /* ==== a page of its own (?view=ext) ==== */
 .own-page {
   min-height: 60vh;
+}
+/* the side column has this link where it shows */
+.own-page__folder {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 550;
+}
+@media (min-width: 1241px) {
+  .own-page__folder {
+    display: none;
+  }
 }
 .own-page__header {
   display: flex;

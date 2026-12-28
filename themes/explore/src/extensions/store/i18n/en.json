@@ -79,6 +79,7 @@
   },
   "dev": {
     "title": "Developer mode",
+    "mark": "Test",
     "text": "Runs the extension you are writing, straight from your own computer. It gets the same rights as any other extension.",
     "address": "Address on this computer",
     "load": "Load",

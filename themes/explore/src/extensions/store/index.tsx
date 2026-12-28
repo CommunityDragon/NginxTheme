@@ -10,10 +10,11 @@
 //   4. on its own two views, the page asked for
 import { defineExtension, type PageExt } from "../../api";
 import { ADDED_FILE_ACTIONS_EVENT, DETAILS_PANEL, sendEvent } from "../../lib/events";
-import { ButtonRow } from "./components/ButtonRow";
+import { ButtonRow, PathBarButtons } from "./components/ButtonRow";
 import { DetailsBlock } from "./components/DetailsBlock";
 import { Frames } from "./components/Frames";
 import { OwnPage } from "./components/OwnPage";
+import { OwnPageSide } from "./components/OwnPageSide";
 import { SideBlocks } from "./components/SideBlocks";
 import type manifest from "./manifest";
 import { linkAddress } from "./sandbox/addresses";
@@ -46,6 +47,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
   keepRunning(ext, facts);
   page.render("overlay", <Frames />);
   if (route.view === "ext") {
+    page.render("view.side", <OwnPageSide openId={ownView} />);
     page.render("view.center", <OwnPage ext={ext} id={ownView} />, { class: "own-page" });
   }
   await showPlaces(ext, facts);
@@ -55,16 +57,18 @@ export default defineExtension<typeof manifest>(async (ext) => {
 async function showPlaces(ext: PageExt, facts: PageFacts) {
   const { page } = ext;
   const places = facts.placesFor("");
-  const rows = ["view.actions", "nav.actions", "footer.actions"] as const;
-  for (const place of rows.filter((each) => places.includes(each))) {
+  for (const place of ["nav.actions", "footer.actions"] as const) {
     page.render(place, <ButtonRow place={place} />, { class: "added-actions" });
+  }
+  if (places.includes("view.actions")) {
+    page.render("view.actions", <PathBarButtons />, { class: "added-actions" });
   }
   // the notice is only on some pages
   if (places.includes("notice.actions") && document.querySelector(".notice__actions")) {
     page.render("notice.actions", <ButtonRow place="notice.actions" />, { class: "added-actions" });
   }
   if (places.includes("side")) {
-    page.render("side", <SideBlocks />);
+    page.render("side", <SideBlocks ext={ext} />);
   }
   if (places.includes("details.top") && (await hasDetailsPanel(ext))) {
     page.render("details.top", <DetailsBlock ext={ext} facts={facts} />);

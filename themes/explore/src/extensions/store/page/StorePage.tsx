@@ -37,7 +37,7 @@ export const StorePage: FunctionComponent<StorePageProps> = ({ ext }) => {
 
 /** the side column's links in a row, for screens without that column */
 const PartLinks: FunctionComponent<StorePageProps> = ({ ext }) => (
-  <nav class="store-parts" aria-label={ext.t("title")}>
+  <nav class="store-parts" aria-label={ext.t("title")} ref={showOpenLink}>
     {parts(ext.t).map(({ address, text, isOpen }) => (
       <a
         key={text}
@@ -51,6 +51,14 @@ const PartLinks: FunctionComponent<StorePageProps> = ({ ext }) => (
     ))}
   </nav>
 );
+
+/** scrolls the row, not the page, to the open part's link */
+function showOpenLink(row: HTMLElement | null) {
+  const link = row?.querySelector<HTMLElement>("[aria-current]");
+  if (row && link) {
+    row.scrollLeft = link.offsetLeft - (row.clientWidth - link.offsetWidth) / 2;
+  }
+}
 
 /** the search field and the extensions that match, of the open kind or of all */
 const Browse: FunctionComponent<StorePageProps> = ({ ext }) => {

@@ -95,7 +95,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.store-card > .btn {
+.store-card > :is(.btn, .store-added) {
   position: relative;
   grid-column: 2;
   justify-self: start;
@@ -103,13 +103,15 @@
   border-radius: 10px;
   font-size: 13px;
 }
+/* as high as the button it takes the place of */
 .store-added {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
   color: var(--muted);
-}
-.store-card > .store-added,
-.store-page__controls > .store-added {
-  padding: 0;
-  background: none;
+  font-size: 13.5px;
+  font-weight: 550;
 }
 .store-card.is-placeholder i,
 .store-card.is-placeholder .btn {
