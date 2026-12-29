@@ -6,15 +6,15 @@ const SHARED = 0.6;
 
 const lettersIn = (text: string) => text.replace(/\s/g, "").length;
 
-/** both are texts, and little of the old one is in the new one */
-export function isRewritten(before: string, after: string) {
+/** how much of both texts is the same in both: 1 is all of it */
+export function sharedPart(before: string, after: string) {
   const all = lettersIn(before) + lettersIn(after);
-  if (!before || !after) {
-    return false;
-  }
-
   const same = wordDiff(before, after)
     .filter(({ kind }) => kind === "same")
     .reduce((sum, { text }) => sum + lettersIn(text), 0);
-  return (2 * same) / all < SHARED;
+  return all === 0 ? 1 : (2 * same) / all;
 }
+
+/** both are texts, and little of the old one is in the new one */
+export const isRewritten = (before: string, after: string) =>
+  before !== "" && after !== "" && sharedPart(before, after) < SHARED;

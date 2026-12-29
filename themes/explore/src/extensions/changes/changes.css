@@ -361,7 +361,16 @@ section.changes-card {
 }
 .changes-part__rows {
   grid-column: 2;
+  min-width: 0;
+}
+.changes-part__rows dl {
   margin: 0;
+}
+.changes-part__source {
+  margin: 8px 0 2px;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 18px;
 }
 /* an item has one part, without a name: its numbers have the whole width */
 .changes-part__rows:first-child {

@@ -25,6 +25,8 @@ export interface Thing {
   count?: number;
   /** of a TFT champion, in gold */
   cost?: number;
+  /** the modes an augment is in: "KIWI" */
+  modes?: string[];
   /** whose it is: the fighter of a taunt, the weapon of a skin */
   about?: Text;
   /** the version its picture is in, when that is another one */
@@ -74,6 +76,7 @@ export interface Entry {
   name: Text;
   picture?: string;
   /** see Thing */
+  modes?: string[];
   about?: Text;
   pictureOf?: string;
   parts: Part[];

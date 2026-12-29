@@ -6,7 +6,7 @@ import { smallPicture } from "../../../lib/small-picture";
 import { COST_COLORS } from "../../../lib/tft-costs";
 import type { PatchChanges, Thing } from "../state/files";
 import { isThingFitting } from "../state/fitting";
-import { nameLang, nameOf } from "../state/names";
+import { modeName, nameLang, nameOf } from "../state/names";
 import { isOtherGame, isTopKind, titleKey } from "../state/other-games";
 import { CutoutCard, ThingTile } from "./ThingTile";
 
@@ -125,6 +125,7 @@ function Tile({ t, folder, kind, thing }: Omit<NewKindProps, "list"> & { thing: 
     kind === "chromas" && thing.champion ? modelUrl(folder, thing.champion, thing.id) : picture;
   const count = thing.count ?? 1;
   const frame = COST_COLORS[thing.cost ?? 0];
+  const modes = (thing.modes ?? []).map((mode) => modeName(mode, t)).join(", ");
 
   return (
     <a class="changes-tile" href={href} title={nameOf(thing.name)}>
@@ -140,8 +141,11 @@ function Tile({ t, folder, kind, thing }: Omit<NewKindProps, "list"> & { thing: 
       ) : (
         <span class="changes-tile__blank" />
       )}
-      <span class="changes-tile__name" lang={nameLang(thing.name)}>
-        {nameOf(thing.name) || t("unnamed")}
+      <span class="changes-tile__names">
+        <span class="changes-tile__name" lang={nameLang(thing.name)}>
+          {nameOf(thing.name) || t("unnamed")}
+        </span>
+        {modes && <span class="changes-tile__about">{modes}</span>}
       </span>
       {count > 1 && <span class="num">{`×${count}`}</span>}
     </a>

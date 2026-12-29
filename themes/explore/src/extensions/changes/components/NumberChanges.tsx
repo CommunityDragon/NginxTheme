@@ -63,6 +63,12 @@ const historyAddress = (kind: string, entry: Entry) =>
     ? addressOf({ champion: entry.key.toLowerCase() })
     : addressOf({ thing: placeOf(kind, entry) });
 
+/** the mode an item is a copy for, and the ones an augment is in */
+function modesOf(kind: string, entry: Entry) {
+  const mode = kind === "items" ? modeOfItem(entry.id ?? 0) : undefined;
+  return mode ? [mode] : entry.modes;
+}
+
 /** EntryGroup's props */
 interface EntryGroupProps {
   t: Translate;
@@ -93,7 +99,7 @@ function EntryGroup({ t, folder, kind, entries }: EntryGroupProps) {
                 folder={folder}
                 name={kind === "rules" ? undefined : entryName(entry)}
                 picture={entry.picture}
-                mode={kind === "items" ? modeOfItem(entry.id ?? 0) : undefined}
+                modes={modesOf(kind, entry)}
                 history={historyAddress(kind, entry)}
                 parts={entry.parts}
               />

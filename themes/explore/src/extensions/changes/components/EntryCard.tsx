@@ -2,9 +2,10 @@
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
-import type { Part } from "../state/files";
+import type { Change, Part } from "../state/files";
 import { modeName, nameLang, nameOf } from "../state/names";
-import { isOtherGame, signClass } from "../state/other-games";
+import { signClass } from "../state/other-games";
+import { withRawApart } from "../state/raw-values";
 import { ChangeRow } from "./ChangeRow";
 
 /** EntryCard's props */
@@ -15,8 +16,8 @@ export interface EntryCardProps {
   /** none for a group's only card, which would say the same as the group */
   name?: string;
   picture?: string;
-  /** the mode it is a copy for */
-  mode?: string;
+  /** the mode it is a copy for, or the ones it is in */
+  modes?: string[];
   /** the address of its history */
   history?: string;
   parts: Part[];
@@ -24,7 +25,7 @@ export interface EntryCardProps {
 
 /** a picture and a name over the parts */
 export const EntryCard: FunctionComponent<EntryCardProps> = (props) => {
-  const { t, folder, name, picture, mode, history, parts } = props;
+  const { t, folder, name, picture, modes = [], history, parts } = props;
   return (
     <article class="changes-card changes-entry">
       {name && (
@@ -38,7 +39,11 @@ export const EntryCard: FunctionComponent<EntryCardProps> = (props) => {
             />
           )}
           <h4>{name}</h4>
-          {mode && <span class="change__mode">{modeName(mode, t)}</span>}
+          {modes.map((mode) => (
+            <span key={mode} class="change__mode">
+              {modeName(mode, t)}
+            </span>
+          ))}
           {history && (
             <a class="text-link" href={history}>
               {t("allPatches")}
@@ -60,18 +65,33 @@ export function PartList({ t, folder, parts }: Pick<EntryCardProps, "t" | "folde
   return parts.map((part, index) => (
     <div key={`${part.slot}${index}`} class="changes-part">
       <PartName t={t} folder={folder} part={part} />
-      <dl class="changes-part__rows">
-        {part.changes.map((change) => (
-          <ChangeRow
-            key={`${change.what}${change.mode}${change.by}`}
-            t={t}
-            change={change}
-            hasVersions={isOtherGame(folder.split("/")[0])}
-          />
-        ))}
-      </dl>
+      <PartRows t={t} changes={part.changes} />
     </div>
   ));
+}
+
+/** what players read first, then the values that have only a name from the files */
+function PartRows({ t, changes }: { t: Translate; changes: Change[] }) {
+  const { told, raw } = withRawApart(changes);
+  const rows = (some: Change[]) => (
+    <dl>
+      {some.map((change) => (
+        <ChangeRow key={`${change.what}${change.mode}${change.by}`} t={t} change={change} />
+      ))}
+    </dl>
+  );
+
+  return (
+    <div class="changes-part__rows">
+      {rows(told)}
+      {raw.length > 0 && (
+        <>
+          <p class="changes-part__source">{t("rawValues")}</p>
+          {rows(raw)}
+        </>
+      )}
+    </div>
+  );
 }
 
 const SLOTS = /^[PQWERCX]$/;

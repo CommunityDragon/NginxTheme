@@ -26,12 +26,12 @@
   background: var(--hover-strong);
   font-size: 12px;
 }
-.change__old,
-.change__none {
+.change__old {
   color: var(--muted);
 }
-.change__none {
-  font-weight: 400;
+.change__fate {
+  margin-inline-end: 8px;
+  color: var(--faint);
 }
 .change__new {
   color: var(--fg);
@@ -58,6 +58,9 @@
   background: var(--accent-soft);
   color: var(--fg);
   text-decoration: none;
+}
+.change--text dd > * + * {
+  margin-top: 6px;
 }
 .text-diff .is-instead {
   margin-inline-start: 3px;

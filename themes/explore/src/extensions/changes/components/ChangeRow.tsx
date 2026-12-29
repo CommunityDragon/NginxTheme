@@ -6,6 +6,7 @@ import type { Translate } from "../../../lib/dict";
 import type { Change, Text, Thing, Value } from "../state/files";
 import { isRounds, roundsOf } from "../state/match-rules";
 import { modeName, nameLang, nameOf } from "../state/names";
+import { sentencePairs } from "../state/sentence-pairs";
 import { basisOf, everyLevel, labelOf, written } from "../state/values";
 import { ChangedSentence } from "./ChangedSentence";
 
@@ -13,12 +14,10 @@ import { ChangedSentence } from "./ChangedSentence";
 export interface ChangeRowProps {
   t: Translate;
   change: Change;
-  /** a text that was written anew shows both versions, not each word that differs */
-  hasVersions?: boolean;
 }
 
 /** the label and both sides; a text is one sentence with its words marked */
-export const ChangeRow: FunctionComponent<ChangeRowProps> = ({ t, change, hasVersions }) => {
+export const ChangeRow: FunctionComponent<ChangeRowProps> = ({ t, change }) => {
   const basis = basisOf(change, t);
   const label = (
     <>
@@ -27,22 +26,48 @@ export const ChangeRow: FunctionComponent<ChangeRowProps> = ({ t, change, hasVer
       {change.mode && <span class="change__mode">{modeName(change.mode, t)}</span>}
     </>
   );
-  if (SENTENCES.test(change.what) || isRounds(change)) {
-    const Sentence = hasVersions ? ChangedSentence : TextDiff;
+
+  if (isRounds(change)) {
     return (
       <div class="change change--text">
         <dt>{label}</dt>
         <dd>
-          <Sentence t={t} {...sentencesOf(change, t)} />
+          <TextDiff
+            from={roundsOf(change.from as Text | null, t)}
+            to={roundsOf(change.to as Text | null, t)}
+          />
         </dd>
       </div>
     );
   }
+
+  if (SENTENCES.test(change.what)) {
+    return (
+      <div class="change change--text">
+        <dt>{label}</dt>
+        <dd>
+          <Sentences t={t} change={change} />
+        </dd>
+      </div>
+    );
+  }
+
+  if (isEmpty(change.from) || isEmpty(change.to)) {
+    return (
+      <div class="change">
+        <dt>{label}</dt>
+        <dd>
+          <OneSide t={t} change={change} />
+        </dd>
+      </div>
+    );
+  }
+
   return (
     <BeforeAfter
       label={label}
-      from={<Side t={t} change={change} side={change.from} isOld />}
-      to={<Side t={t} change={change} side={change.to} />}
+      from={<Side change={change} side={change.from} />}
+      to={<Side change={change} side={change.to} />}
       arrow={t("to")}
     />
   );
@@ -52,19 +77,37 @@ if (import.meta.env.MODE === "development") {
   ChangeRow.displayName = "ChangeRow";
 }
 
-/** both sentences, and their language when it is not the page's */
-function sentencesOf(change: Change, t: Translate) {
+/** each line beside what it was; their language is told when it is not the page's */
+function Sentences({ t, change }: ChangeRowProps) {
   const from = change.from as Text | null;
   const to = change.to as Text | null;
-  return isRounds(change)
-    ? { from: roundsOf(from, t), to: roundsOf(to, t) }
-    : { from: nameOf(from ?? {}), to: nameOf(to ?? {}), lang: nameLang(to ?? from ?? {}) };
+  const lang = nameLang(to ?? from ?? {});
+  return sentencePairs(nameOf(from ?? {}), nameOf(to ?? {})).map((pair) => (
+    <ChangedSentence key={`${pair.from}/${pair.to}`} t={t} {...pair} lang={lang} />
+  ));
+}
+
+const isEmpty = (side: Value) => side === null || (Array.isArray(side) && side.length === 0);
+
+/** "New 30%" or "Removed 25%": an arrow would read as if a number went up from nothing */
+function OneSide({ t, change }: ChangeRowProps) {
+  const isNew = isEmpty(change.from);
+  return (
+    <>
+      <span class={`change__fate is-${isNew ? "added" : "removed"}`}>
+        {t(isNew ? "part_added" : "part_removed")}
+      </span>
+      <span class={`${isNew ? "change__new" : "change__old"} num`}>
+        <Side change={change} side={isNew ? change.to : change.from} />
+      </span>
+    </>
+  );
 }
 
 /** Side's props */
-interface SideProps extends ChangeRowProps {
+interface SideProps {
+  change: Change;
   side: Value;
-  isOld?: boolean;
 }
 
 /** what is read, with its different words marked */
@@ -75,12 +118,8 @@ const ADDED_UP = /^(?:recipe|traits)$/;
 /** what is a word: "Gold" */
 const WORDS = /^(?:role|tier|name|title|key|type|rarity|playStyle)$/;
 
-/** numbers, the parts of a recipe, a word, or that there was nothing */
-function Side({ t, change, side, isOld }: SideProps) {
-  const isEmpty = side === null || (Array.isArray(side) && side.length === 0);
-  if (isEmpty) {
-    return <span class="change__none">{t(isOld ? "wasNone" : "isNone")}</span>;
-  }
+/** numbers, the parts of a recipe, or a word */
+function Side({ change, side }: SideProps) {
   if (LISTS.test(change.what)) {
     return <>{namesOf(side as Thing[], ADDED_UP.test(change.what) ? " + " : ", ")}</>;
   }
