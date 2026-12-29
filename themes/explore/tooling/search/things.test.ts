@@ -1,7 +1,12 @@
 // What a search finds by name (src/extensions/search/state/things.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readNames, type Thing, thingsFor } from "../../src/extensions/search/state/things.ts";
+import {
+  readNames,
+  type Thing,
+  thingsFor,
+  withFaces,
+} from "../../src/extensions/search/state/things.ts";
 
 const champion = (key: string, name: string, more: Partial<Thing> = {}): Thing => ({
   kind: "champion",
@@ -136,4 +141,50 @@ test("a card is found by its whole code", () => {
   const keys = (query: string) => thingsFor(runeterra, query).map(({ thing }) => thing.key);
   assert.deepEqual(keys("01de012"), ["01DE012"]);
   assert.deepEqual(keys("01de"), []);
+});
+
+const move = (key: string, name: string, about: string): Thing => ({
+  kind: "move",
+  key,
+  name,
+  about,
+});
+
+const fighters = readNames([
+  { kind: "clothes", key: "hat_ahri_arcade", name: "Ahri Headset", about: "Ahri" },
+  { kind: "sticker", key: "acacia_ahri", name: "Heart", about: "Ahri" },
+  { kind: "skin", key: "ahriarcade", name: "Arcade Ahri", about: "Ahri", tier: "mythic" },
+  move("ahri/foxfire_blast", "Foxfire Blast", "Ahri"),
+  move("lux/sparkle_hop", "SPARKLE HOP", "Lux"),
+  { kind: "fighter", key: "ahri", name: "Ahri", about: "The Nine-Tailed Fox" },
+]);
+
+const foundInTwoXko = (query: string) =>
+  thingsFor(fighters, query).map(({ thing }) => `${thing.kind} ${thing.key}`);
+
+test("a fighter of 2XKO stands before what has its name in its own", () => {
+  assert.deepEqual(foundInTwoXko("ahri"), [
+    "fighter ahri",
+    "clothes hat_ahri_arcade",
+    "skin ahriarcade",
+  ]);
+});
+
+test("a move is found by its name, and with that of its fighter in front", () => {
+  assert.deepEqual(foundInTwoXko("sparkle"), ["move lux/sparkle_hop"]);
+  assert.deepEqual(foundInTwoXko("ahri foxfire"), ["move ahri/foxfire_blast"]);
+  assert.deepEqual(foundInTwoXko("lux foxfire"), []);
+});
+
+test("what has no picture of its own shows the fighter it is of", () => {
+  const things = withFaces([
+    { kind: "fighter", key: "ahri", name: "Ahri", icon: "ahri.png" },
+    move("ahri/foxfire_blast", "Foxfire Blast", "Ahri"),
+    { kind: "title", key: "loaded", name: "Loaded" },
+    { kind: "skin", key: "ahriarcade", name: "Arcade Ahri", about: "Ahri", icon: "arcade.png" },
+  ]);
+  assert.deepEqual(
+    things.map(({ icon }) => icon),
+    ["ahri.png", "ahri.png", undefined, "arcade.png"],
+  );
 });

@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { insideUrl } from "../../../lib/inside-url";
 import { hasNumbers } from "../../../lib/numbers-url";
 import { hasCards } from "../../../lib/runeterra";
+import { hasFighters } from "../../../lib/two-xko";
 import { rowActions } from "./actions";
 import {
   bodyOf,
@@ -95,7 +96,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     chosen,
     facts,
     placeholder,
-    thingsTitle: hasCards(opts.patch) ? "tools.cards" : "tools.numbers",
+    thingsTitle: thingsTitleFor(opts.patch),
     insideUrl: insideUrl(opts.patch, question.query),
   });
 }
@@ -105,7 +106,18 @@ function placeholderFor(patch: string) {
   if (hasCards(patch)) {
     return "palette.placeholderCards";
   }
+  if (hasFighters(patch)) {
+    return "palette.placeholderFighters";
+  }
   return hasNumbers(patch) ? "palette.placeholderNames" : "palette.placeholder";
+}
+
+/** the name of the page that the things found by name are on */
+function thingsTitleFor(patch: string) {
+  if (hasCards(patch)) {
+    return "tools.cards";
+  }
+  return hasFighters(patch) ? "tools.fighters" : "tools.numbers";
 }
 
 /** the dialog, its field and its result list; focusIn puts focus back in the field */

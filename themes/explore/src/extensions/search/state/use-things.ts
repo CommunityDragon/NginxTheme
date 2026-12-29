@@ -7,8 +7,9 @@ import { abilityId, championNumbersUrl, hasNumbers } from "../../../lib/numbers-
 import { cardsLocale, cardsPageUrl, hasCards } from "../../../lib/runeterra";
 import { askService } from "../../../lib/service";
 import { hasSet, setLocale, setPageUrl } from "../../../lib/tft-set";
+import { fightersLocale, fightersPageUrl, hasFighters } from "../../../lib/two-xko";
 import type { Translate } from "./strings";
-import { type Match, type Names, readNames, type Thing, thingsFor } from "./things";
+import { type Match, type Names, readNames, type Thing, thingsFor, withFaces } from "./things";
 import type { Row } from "./types";
 
 /** the lists read so far, by patch: the palette opens with them */
@@ -18,7 +19,12 @@ const isSet = (patch: string) => patch.startsWith("tft/");
 
 const isRuneterra = (patch: string) => patch.startsWith("lor/");
 
+const isTwoXko = (patch: string) => patch.startsWith("2xko/");
+
 function localeOf(patch: string) {
+  if (isTwoXko(patch)) {
+    return fightersLocale();
+  }
   if (isRuneterra(patch)) {
     return cardsLocale();
   }
@@ -34,7 +40,7 @@ const hasPage = (patch: string, { kind }: Thing) =>
 async function loadNames(patch: string, signal: AbortSignal) {
   const url = `/${patch}/cdragon/names/${localeOf(patch)}.json`;
   const file = await askService<{ names: Thing[] }>(url, signal);
-  const names = readNames(file.names.filter((thing) => hasPage(patch, thing)));
+  const names = readNames(withFaces(file.names.filter((thing) => hasPage(patch, thing))));
   lists.set(patch, names);
   return names;
 }
@@ -56,7 +62,7 @@ export function useThings({ patch, text, hasFiles }: Asked, translate: Translate
 
   useEffect(() => {
     setNames(lists.get(patch));
-    const hasNames = hasNumbers(patch) || hasSet(patch) || hasCards(patch);
+    const hasNames = hasNumbers(patch) || hasSet(patch) || hasCards(patch) || hasFighters(patch);
     if (lists.has(patch) || !hasNames) {
       return;
     }
@@ -90,8 +96,11 @@ function rowOf(patch: string, { thing, name }: Match, translate: Translate): Row
   };
 }
 
-/** traits and augments are signs without a background of their own; the art of Runeterra's spells and powers
- *  is round, and that of the others is as good in a circle */
+/** white on nothing in the game's files */
+const SIGNS = ["trait", "augment", "taunt", "emote", "fuse"];
+
+/** traits and augments are signs without a background of their own, and so are 2XKO's taunts, emotes and fuses;
+ *  the art of Runeterra's spells and powers is round, and that of the others is as good in a circle */
 function lookOf(patch: string, { kind, tier, icon }: Thing) {
   if (isRuneterra(patch)) {
     return icon?.includes("/illustrations/") ? "is-round" : undefined;
@@ -99,11 +108,14 @@ function lookOf(patch: string, { kind, tier, icon }: Thing) {
   if (kind === "augment" && isSet(patch)) {
     return augmentLook(tier);
   }
-  return kind === "trait" || kind === "augment" ? "is-sign" : undefined;
+  return SIGNS.includes(kind) ? "is-sign" : undefined;
 }
 
-/** its own page; an ability is on its champion's */
+/** its own page; an ability is on its champion's, a move on its fighter's */
 function urlOf(patch: string, { kind, key, slot }: Thing) {
+  if (isTwoXko(patch)) {
+    return fightersPageUrl(patch, kind, key);
+  }
   if (isRuneterra(patch)) {
     return cardsPageUrl(patch, kind, key);
   }
@@ -121,7 +133,7 @@ function urlOf(patch: string, { kind, key, slot }: Thing) {
 
 /** the line under its name */
 function aboutOf({ kind, slot, about = "" }: Thing, translate: Translate) {
-  if (kind === "champion") {
+  if (kind === "champion" || kind === "fighter") {
     return about;
   }
   if (kind === "ability") {

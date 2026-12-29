@@ -1,5 +1,6 @@
 // What a search finds by name next to files: champions, abilities, items, runes and augments, the traits of
-// Teamfight Tactics, and the cards, relics, powers and adventures of Legends of Runeterra. Pure: the names come from the server's list (./use-things.ts reads it).
+// Teamfight Tactics, the cards, relics, powers and adventures of Legends of Runeterra, and 2XKO's fighters,
+// moves, skins and collectibles. Pure: the names come from the server's list (./use-things.ts reads it).
 import type { Span } from "./types";
 
 /** one entry of cdragon/names/<language>.json */
@@ -14,17 +15,30 @@ export interface Thing {
     | "card"
     | "relic"
     | "power"
-    | "adventure";
-  /** "ahri", "3078", "01DE012"; an ability has its champion's */
+    | "adventure"
+    | "fighter"
+    | "move"
+    | "skin"
+    | "taunt"
+    | "sticker"
+    | "title"
+    | "clothes"
+    | "emote"
+    | "finisher"
+    | "stage"
+    | "fuse";
+  /** "ahri", "3078", "01DE012"; an ability has its champion's, a move its fighter's in front of its own:
+   *  "ahri/foxfire_blast" */
   key: string;
   /** an ability's key, P for a passive; Teamfight Tactics has one for each champion, without a key */
   slot?: string;
   name: string;
   /** when that is another name */
   english?: string;
-  /** a champion's title or traits, the champion of an ability, the tree of a rune, the regions of a card */
+  /** a champion's title or traits, the champion of an ability, the tree of a rune, the regions of a card,
+   *  the nickname of a fighter, the fighter of a move, a skin or a collectible */
   about?: string;
-  /** of an augment of Teamfight Tactics */
+  /** of an augment of Teamfight Tactics, a skin or a collectible of 2XKO */
   tier?: string;
   icon?: string;
 }
@@ -85,13 +99,26 @@ function fold(text = ""): Folded {
   return { text: folded, from, starts };
 }
 
+/** what is found with the name of whom it belongs to in front: "ahri charm", "ahri foxfire" */
+const isOfSomebody = ({ kind }: Thing) => kind === "ability" || kind === "move";
+
 export const readNames = (things: Thing[]): Names =>
   things.map((thing) => ({
     thing,
     name: fold(thing.name),
     english: fold(thing.english),
-    about: fold(thing.kind === "ability" ? thing.about : ""),
+    about: fold(isOfSomebody(thing) ? thing.about : ""),
   }));
+
+/** the moves and titles of 2XKO have no picture: they get that of the fighter they are of */
+export function withFaces(things: Thing[]): Thing[] {
+  const faces = new Map(
+    things.filter(({ kind }) => kind === "fighter").map(({ name, icon }) => [name, icon]),
+  );
+  return things.map((thing) =>
+    thing.icon ? thing : { ...thing, icon: faces.get(thing.about ?? "") },
+  );
+}
 
 /** a part of a folded text, [start, end) */
 type Part = [number, number];
@@ -127,7 +154,7 @@ function fitOf(name: Folded, words: string[]): Fit | undefined {
   return parts.every((part) => part !== undefined) ? { rank: WORDS, parts } : undefined;
 }
 
-/** "ahri q", "ahri charm": the champion, and the ability's key or a part of its name */
+/** "ahri q", "ahri charm": the champion or fighter, and the ability's key or a part of its name */
 function abilityFit({ thing, name, about }: Entry, words: string[]): Fit | undefined {
   const slot = thing.slot?.toLowerCase();
   const others = words.filter((word) => !partOf(about, word));
@@ -175,6 +202,12 @@ const MOST = 4;
 /** what people look for most comes first */
 const KINDS = [
   "champion",
+  "fighter",
+  "move",
+  "skin",
+  "fuse",
+  "stage",
+  "finisher",
   "card",
   "trait",
   "relic",
@@ -184,6 +217,11 @@ const KINDS = [
   "augment",
   "power",
   "adventure",
+  "taunt",
+  "sticker",
+  "emote",
+  "title",
+  "clothes",
 ];
 
 const byKind = (a: Thing, b: Thing) =>
