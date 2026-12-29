@@ -18,6 +18,9 @@
   gap: 12px;
   height: calc(var(--stage) + 46px);
 }
+.model-view__side.is-waiting {
+  visibility: hidden;
+}
 .model-view__label {
   margin: 0;
   color: var(--muted);

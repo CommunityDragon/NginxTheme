@@ -37,7 +37,8 @@ export const ModelPage: FunctionComponent<ModelPageProps> = ({ t, state }) => {
           />
           <PlayerBar t={t} player={player} />
         </div>
-        <div class="model-view__side">
+        {/* what it has shows once it is known: an arena has no animations */}
+        <div class={unit ? "model-view__side" : "model-view__side is-waiting"}>
           <Animations t={t} state={state} />
           <PartList title={t("parts")} player={player} />
         </div>
@@ -51,7 +52,8 @@ if (import.meta.env.MODE === "development") {
 }
 
 function Header({ t, state }: ModelPageProps) {
-  const { about, lang } = state.shown.value?.thing ?? {};
+  const folder = folderOf(state.version);
+  const file = state.form.value?.model.file;
   return (
     <ListHeader
       state={state}
@@ -63,35 +65,32 @@ function Header({ t, state }: ModelPageProps) {
       })}
       // the browser's own list gets slow with hundreds of names
       isLong={state.listShown.value === "legends"}
-      file={{ href: `${folderOf(state.version)}models.json`, title: t("file") }}
-      tools={<Links t={t} state={state} />}
+      file={{ href: `${folder}models.json`, title: t("file") }}
+      tools={
+        <a class="btn primary" href={file && folder + file} aria-disabled={!file} download={file}>
+          <Icon name="download" class="sm" />
+          {t("download")}
+        </a>
+      }
     >
-      {about && <span lang={lang}>{about}</span>}
+      <About t={t} state={state} />
     </ListHeader>
   );
 }
 
-/** to the champion's numbers, and to the file, which the browser saves as it is */
-function Links({ t, state: { version, shown, form } }: ModelPageProps) {
-  const champion = shown.value?.thing.champion;
-  const file = form.value?.model.file;
+/** what else says which unit it is, and the way to the numbers of a champion */
+function About({ t, state: { version, shown } }: ModelPageProps) {
+  const { about, lang, champion } = shown.value?.thing ?? {};
+  const hasNumbers = champion && hasSet(version);
   return (
     <>
-      {champion && hasSet(version) && (
-        <a class="chip" href={setPageUrl(version, "champion", champion)}>
+      {about && <span lang={lang}>{about}</span>}
+      {about && hasNumbers && " · "}
+      {hasNumbers && (
+        <a class="owner-link" href={setPageUrl(version, "champion", champion)}>
           {t("stats")}
         </a>
       )}
-
-      <a
-        class="btn primary"
-        href={file && folderOf(version) + file}
-        aria-disabled={!file}
-        download={file}
-      >
-        <Icon name="download" class="sm" />
-        {t("download")}
-      </a>
     </>
   );
 }
