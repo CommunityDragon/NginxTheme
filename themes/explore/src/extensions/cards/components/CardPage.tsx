@@ -1,6 +1,7 @@
 // A card: its picture in full, what it does with its words explained, how a champion levels up, and the
 // cards that belong to it.
 import type { FunctionComponent } from "preact";
+import { ArtPage } from "../../../components/ArtPage";
 import { StatGrid } from "../../../components/StatGrid";
 import type { Stat } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
@@ -8,9 +9,8 @@ import type { CardsState } from "../state/cards";
 import type { Card } from "../state/files";
 import { pickedFrom, thingOf } from "../state/library";
 import { langOf, wordFor } from "../state/names";
-import { hasRoundPicture, pictureOf } from "../state/pictures";
+import { fullPicture, hasRoundPicture, pictureOf } from "../state/pictures";
 import { relatedCards } from "../state/relations";
-import { ArtPage } from "./ArtPage";
 import { CardText, WordButton } from "./CardText";
 import { PageHeader } from "./PageHeader";
 import { PageLink } from "./PageLink";
@@ -42,9 +42,8 @@ export const CardPage: FunctionComponent<CardPageProps> = ({ t, state, card }) =
       </PageHeader>
 
       <ArtPage
-        state={state}
-        picture={picture}
-        isRound={hasRoundPicture(card)}
+        picture={fullPicture(state.version, picture)}
+        look={hasRoundPicture(card) ? "is-round" : undefined}
         label={t("fullPicture")}
       >
         <StatGrid stats={numbersOf(card, t)} />

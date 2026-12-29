@@ -1,6 +1,7 @@
 // An adventure: how hard it is, who can go on it, the powers of its foes, and whom one meets as far as the
 // game's files say.
 import type { FunctionComponent } from "preact";
+import { ArtPage } from "../../../components/ArtPage";
 import { StatGrid } from "../../../components/StatGrid";
 import type { Stat } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
@@ -8,9 +9,8 @@ import type { CardsState } from "../state/cards";
 import type { Adventure, Encounter } from "../state/files";
 import { pickedFrom, thingOf } from "../state/library";
 import { langOf } from "../state/names";
-import { hasRoundPicture, pictureOf } from "../state/pictures";
+import { fullPicture, hasRoundPicture, pictureOf } from "../state/pictures";
 import { encountersOf } from "../state/relations";
-import { ArtPage } from "./ArtPage";
 import { GiftRows } from "./GiftRows";
 import { PageHeader } from "./PageHeader";
 import { PageLink } from "./PageLink";
@@ -37,7 +37,7 @@ export const AdventurePage: FunctionComponent<AdventurePageProps> = (props) => {
   return (
     <>
       <PageHeader t={t} state={state} subtitle={facts.filter(Boolean).join(" · ")} />
-      <ArtPage state={state} picture={picture} isShort label={t("fullPicture")}>
+      <ArtPage picture={fullPicture(state.version, picture)} isShort label={t("fullPicture")}>
         <StatGrid stats={factsOf(props)} />
         {description && (
           <p class="adventure-text" lang={langOf(state, description)}>

@@ -10,6 +10,7 @@ import "../../styles/game-views.css";
 import "../../styles/tool-views.css";
 import "../../styles/side-views.css";
 import "../../styles/number-views.css";
+import "../../styles/list-views.css";
 import "./cards.css";
 import { CardsSide } from "./components/CardsSide";
 import { CardsView } from "./components/CardsView";
@@ -21,7 +22,7 @@ export default defineExtension<typeof manifest>((ext) => {
   const state = createCards(route.patch || "lor/latest", signal);
   const side = page.render("view.side", <CardsSide t={t} state={state} />, { class: "cards-side" });
   const center = page.render("view.center", <CardsView t={t} state={state} />, {
-    class: "numbers cards",
+    class: "numbers list-view cards",
   });
   const isWide = side.offsetParent !== null;
   focusOnSlash(isWide ? side : center, signal);

@@ -1,13 +1,13 @@
-// The top of a page with a picture: the picture in full beside a card with the facts and the text.
+// The top of a page with a picture: the picture in full beside a card with the facts and the text. Its
+// styles are in styles/list-views.css.
 import type { ComponentChildren, FunctionComponent } from "preact";
-import type { CardsState } from "../state/cards";
-import { fileUrl, pictureOf } from "../state/pictures";
 
 /** ArtPage's props */
 export interface ArtPageProps {
-  state: CardsState;
-  picture: string | null;
-  isRound?: boolean;
+  /** the file, the picture as large as it shows, and the small one of the list; none when it is missing */
+  picture?: { href: string; source: string; small?: string };
+  /** classes of the picture: "is-round" for a circle */
+  look?: string;
   /** a line of facts beside it instead of a text */
   isShort?: boolean;
   /** what the picture's link says */
@@ -17,20 +17,20 @@ export interface ArtPageProps {
 
 /** the picture leads to its file; one that is missing keeps its room */
 export const ArtPage: FunctionComponent<ArtPageProps> = (props) => {
-  const { state, picture, isRound, isShort, label, children } = props;
-  const look = isRound ? "art-page__picture is-round" : "art-page__picture";
+  const { picture, look, isShort, label, children } = props;
+  const classes = look ? `art-page__picture ${look}` : "art-page__picture";
   return (
     <div class={isShort ? "art-page is-short" : "art-page"}>
       {picture ? (
-        <a class={look} href={fileUrl(state.version, picture)} title={label}>
+        <a class={classes} href={picture.href} title={label}>
           <img
-            src={pictureOf(state.version, picture, 512)}
+            src={picture.source}
             alt=""
-            style={{ backgroundImage: `url("${pictureOf(state.version, picture, 320)}")` }}
+            style={picture.small && { backgroundImage: `url("${picture.small}")` }}
           />
         </a>
       ) : (
-        <div class={look} />
+        <div class={classes} />
       )}
       <section class="numbers-card">{children}</section>
     </div>

@@ -1,9 +1,10 @@
 // Some relics, powers or items under a heading, with their texts.
 import type { FunctionComponent } from "preact";
+import { TextRow } from "../../../components/TextRow";
 import type { CardsState } from "../state/cards";
 import type { Item, Power, Relic } from "../state/files";
-import { GiftRow } from "./GiftRow";
 import { PageLink } from "./PageLink";
+import { giftRow } from "./things";
 
 /** GiftRows' props */
 export interface GiftRowsProps {
@@ -24,10 +25,10 @@ export const GiftRows: FunctionComponent<GiftRowsProps> = ({ state, title, kind,
         {title}
         <span class="num">{gifts.length}</span>
       </h3>
-      <div class="gift-rows">
+      <div class="text-rows">
         {gifts.map((gift) => (
-          <PageLink key={gift.id} state={state} to={{ kind, key: gift.id }} class="gift-row">
-            <GiftRow state={state} gift={gift} />
+          <PageLink key={gift.id} state={state} to={{ kind, key: gift.id }} class="text-row">
+            <TextRow thing={giftRow(state, gift)} />
           </PageLink>
         ))}
       </div>

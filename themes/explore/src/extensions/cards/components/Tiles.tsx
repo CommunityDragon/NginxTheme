@@ -1,8 +1,8 @@
 // Some things under a heading, as tiles: the cards a card makes, the deck of a champion.
 import type { FunctionComponent } from "preact";
+import { type ArtThing, ArtTile, TILE_WIDTH } from "../../../components/ArtTile";
 import type { Picks } from "../state/address";
 import type { CardsState } from "../state/cards";
-import { type ArtThing, ArtTile, TILE_WIDTH } from "./ArtTile";
 import { PageLink } from "./PageLink";
 
 /** a tile, and where it leads: nowhere without `to` */
@@ -34,11 +34,11 @@ export const Tiles: FunctionComponent<TilesProps> = ({ state, title, tiles }) =>
         {tiles.map(({ key, to, thing }) =>
           to ? (
             <PageLink key={key} state={state} to={to} class="art-tile">
-              <ArtTile state={state} thing={thing} />
+              <ArtTile thing={thing} />
             </PageLink>
           ) : (
             <div key={key} class="art-tile">
-              <ArtTile state={state} thing={thing} />
+              <ArtTile thing={thing} />
             </div>
           ),
         )}

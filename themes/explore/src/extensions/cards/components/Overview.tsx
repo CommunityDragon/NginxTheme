@@ -1,14 +1,15 @@
 // All things of a kind that the filters leave, under their headings.
 import type { FunctionComponent } from "preact";
+import { ArtTile, TILE_GAP, TILE_WIDTH, tileHeight } from "../../../components/ArtTile";
+import { NoMatch } from "../../../components/NoMatch";
+import { RowsInSight } from "../../../components/RowsInSight";
+import { TEXT_ROW_HEIGHT, TEXT_ROW_WIDTH, TextRow } from "../../../components/TextRow";
 import type { Translate } from "../../../lib/dict";
 import type { Kind } from "../state/address";
 import type { CardsState } from "../state/cards";
 import type { Adventure, Card, Champion, Item, Power, Relic, Thing } from "../state/files";
-import { ArtTile, TILE_GAP, TILE_WIDTH, tileHeight } from "./ArtTile";
-import { GIFT_HEIGHT, GIFT_WIDTH, GiftRow } from "./GiftRow";
 import { PageLink } from "./PageLink";
-import { RowsInSight } from "./RowsInSight";
-import { adventureTile, cardTile, championTile } from "./things";
+import { adventureTile, cardTile, championTile, giftRow } from "./things";
 
 /** Overview's props */
 export interface OverviewProps {
@@ -41,14 +42,7 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
     );
   }
   if (groups.length === 0) {
-    return (
-      <div class="cards-none" role="status">
-        <p>{t("noMatch")}</p>
-        <button type="button" class="btn" onClick={state.clearFilters}>
-          {t("clear")}
-        </button>
-      </div>
-    );
+    return <NoMatch text={t("noMatch")} clear={t("clear")} onClear={state.clearFilters} />;
   }
 
   return groups.map(({ id, things }) => (
@@ -75,20 +69,20 @@ interface RowsProps {
 
 function Rows({ state, kind, things }: RowsProps) {
   const isText = kind === "relics" || kind === "powers" || kind === "items";
-  const look = isText ? "gift-row" : "art-tile";
+  const look = isText ? "text-row" : "art-tile";
   const inside = (thing?: Thing) =>
     isText ? (
-      <GiftRow state={state} gift={thing as Relic | Power | Item | undefined} />
+      <TextRow thing={thing && giftRow(state, thing as Relic | Power | Item)} />
     ) : (
-      <ArtTile state={state} thing={thing && tileOf(state, kind, thing)} />
+      <ArtTile thing={thing && tileOf(state, kind, thing)} />
     );
   return (
     <RowsInSight
       things={things}
       keyOf={(thing, index) => thing?.id ?? String(index)}
-      columnWidth={isText ? GIFT_WIDTH : TILE_WIDTH}
+      columnWidth={isText ? TEXT_ROW_WIDTH : TILE_WIDTH}
       gap={TILE_GAP}
-      rowHeight={isText ? () => GIFT_HEIGHT : tileHeight}
+      rowHeight={isText ? () => TEXT_ROW_HEIGHT : tileHeight}
     >
       {(thing) =>
         thing ? (

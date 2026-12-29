@@ -1,16 +1,16 @@
-// A tile with a picture of the game on top: a card, a champion, an adventure or a foe.
+// A tile with a picture of the game on top: a card, a champion, a skin. Its styles are in
+// styles/list-views.css.
 import type { ComponentChildren, FunctionComponent } from "preact";
-import type { CardsState } from "../state/cards";
-import { langOf } from "../state/names";
-import { pictureOf } from "../state/pictures";
 
 /** what a tile shows */
 export interface ArtThing {
   name: string;
-  /** null for what the game has no picture of */
-  picture: string | null;
-  /** the picture is a circle: the tile shows its middle */
-  isRound?: boolean;
+  /** of the name, when it is not in the page's language */
+  lang?: string;
+  /** the small picture's address, none for what the game has no picture of */
+  source?: string;
+  /** classes of the picture: "is-round" for a circle, of which the tile shows the middle */
+  look?: string;
   /** on the picture's corner: what a card costs */
   badge?: string | number;
   /** on the other corner: how many of it a deck has */
@@ -21,7 +21,6 @@ export interface ArtThing {
 
 /** ArtTile's props */
 export interface ArtTileProps {
-  state: CardsState;
   /** none while the list is on its way */
   thing?: ArtThing;
 }
@@ -37,19 +36,19 @@ export const TILE_GAP = 12;
 export const tileHeight = (width: number) => Math.round((width * 2) / 3) + TEXT_HEIGHT;
 
 /** inside a link with the class "art-tile"; it has its size from the start */
-export const ArtTile: FunctionComponent<ArtTileProps> = ({ state, thing }) => {
-  const source = pictureOf(state.version, thing?.picture ?? null, 320);
+export const ArtTile: FunctionComponent<ArtTileProps> = ({ thing }) => {
+  const { name, lang, source, look, badge, count, about } = thing ?? {};
   return (
     <>
-      <span class={thing?.isRound ? "art-tile__picture is-round" : "art-tile__picture"}>
+      <span class={look ? `art-tile__picture ${look}` : "art-tile__picture"}>
         {source && <img src={source} alt="" loading="lazy" decoding="async" />}
-        {thing?.badge !== undefined && <span class="art-tile__badge num">{thing.badge}</span>}
-        {thing?.count && <span class="art-tile__badge is-count num">×{thing.count}</span>}
+        {badge !== undefined && <span class="art-tile__badge num">{badge}</span>}
+        {count && <span class="art-tile__badge is-count num">×{count}</span>}
       </span>
       {thing && (
         <span class="art-tile__text">
-          <b lang={langOf(state, thing.name)}>{thing.name}</b>
-          <span class="art-tile__about">{thing.about}</span>
+          <b lang={lang}>{name}</b>
+          <span class="art-tile__about">{about}</span>
         </span>
       )}
     </>

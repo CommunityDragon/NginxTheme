@@ -1,5 +1,6 @@
 // The view's main column: a list with its filters, or one of its things.
 import type { FunctionComponent } from "preact";
+import { FilterSelect } from "../../../components/FilterSelect";
 import { KindBar } from "../../../components/KindBar";
 import type { Translate } from "../../../lib/dict";
 import { KINDS } from "../state/address";
@@ -9,7 +10,6 @@ import { AdventurePage } from "./AdventurePage";
 import { CardPage } from "./CardPage";
 import { ChampionPage } from "./ChampionPage";
 import { FilterBar } from "./FilterBar";
-import { FilterSelect } from "./FilterSelect";
 import { GiftPage } from "./GiftPage";
 import { Meaning } from "./Meaning";
 import { Notice } from "./Notice";
@@ -32,7 +32,7 @@ export const CardsView: FunctionComponent<CardsViewProps> = ({ t, state }) => {
         shown={kind}
         onShow={(id) => state.pick({ kind: KINDS.find((one) => one === id) ?? "cards", key: "" })}
       >
-        <div class="cards-version">
+        <div class="view-version">
           <FilterSelect
             label={t("version")}
             choices={versions.map((version) => ({ id: version, name: version }))}

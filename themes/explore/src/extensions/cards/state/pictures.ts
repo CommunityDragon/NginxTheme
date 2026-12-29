@@ -10,6 +10,16 @@ export const fileUrl = (version: string, path: string) => `/${version}/${path}`;
 export const pictureOf = (version: string, path: string | null, side: 80 | 320 | 512) =>
   path ? smallPicture(fileUrl(version, path), side) : undefined;
 
+/** a picture as large as a page shows it, with its file and the small one of the lists */
+export const fullPicture = (version: string, path: string | null) =>
+  path
+    ? {
+        href: fileUrl(version, path),
+        source: smallPicture(fileUrl(version, path), 512),
+        small: smallPicture(fileUrl(version, path), 320),
+      }
+    : undefined;
+
 const WIDE = ["unit", "landmark"];
 
 export const hasRoundPicture = ({ type }: Card) => type !== null && !WIDE.includes(type);

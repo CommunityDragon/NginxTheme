@@ -1,6 +1,6 @@
 // A filter in the row over a list: the browser's own list behind the filter's name or what is picked.
 import type { FunctionComponent } from "preact";
-import { Icon } from "../../../components/Icon";
+import { Icon } from "./Icon";
 
 /** FilterSelect's props */
 export interface FilterSelectProps {

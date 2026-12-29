@@ -1,0 +1,402 @@
+/* Lists of a game's things with filters over them, tiles with pictures, and the page of one of them
+   (?view=cards, ?view=fighters). What pages with numbers have too is in number-views.css */
+
+/* ---- the filters ---- */
+.list-filters {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.list-filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 36px;
+}
+.list-filters__toggle {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 5px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.list-filters__toggle:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.list-filters__toggle[aria-pressed="true"] {
+  background: var(--hover-strong);
+  box-shadow: inset 0 0 0 1.5px var(--fg);
+  color: var(--fg);
+}
+.list-filters__toggle img {
+  display: block;
+  object-fit: contain;
+}
+.list-filters .chip,
+.view-version .chip {
+  height: 36px;
+}
+.list-filters .is-away {
+  visibility: hidden;
+}
+.list-filters .list-filters__find {
+  display: none;
+  height: 40px;
+}
+.filter-select {
+  position: relative;
+}
+.filter-select .i {
+  color: var(--faint);
+}
+.filter-select.is-picked {
+  background: var(--fg);
+  color: var(--bg);
+}
+.filter-select:has(select:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* the list opens from anywhere on the chip */
+.filter-select select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.filter-select option {
+  background: var(--panel);
+  color: var(--fg);
+}
+.view-version {
+  margin-left: auto;
+}
+.view-version .chip {
+  justify-content: space-between;
+  min-width: 96px;
+}
+.list-none {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin: 22px 2px;
+  color: var(--muted);
+}
+.list-none p {
+  margin: 0;
+}
+
+/* ---- rows of which only those near the window are drawn (components/RowsInSight) ---- */
+.rows-in-sight {
+  display: flow-root;
+  overflow-anchor: none;
+}
+.rows-in-sight__rows {
+  display: grid;
+  align-content: start;
+}
+.rows-in-sight__cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+/* ---- tiles with a picture ---- */
+.art-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr));
+  gap: 12px;
+}
+.art-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 14px;
+}
+.art-tile__picture {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--hover-strong);
+}
+.art-tile__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* a circle in a square: its middle fills the tile */
+.art-tile__picture.is-round img {
+  transform: scale(1.21);
+}
+a.art-tile:hover .art-tile__picture {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--hover-strong);
+}
+.art-tile__badge {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 26px;
+  text-align: center;
+}
+.art-tile__badge.is-count {
+  right: 7px;
+  left: auto;
+}
+.art-tile__text {
+  display: grid;
+  gap: 2px;
+  height: 68px;
+  align-content: start;
+  padding: 8px 3px 0;
+}
+.art-tile__text b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 580;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.art-tile__about {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  height: 20px;
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.art-tile__about > :last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.art-tile__about .sign {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+.art-tile__caps {
+  font-size: 11px;
+}
+
+/* ---- rows with a small picture, a name and a few lines of text (components/TextRow) ---- */
+.text-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  grid-auto-rows: 96px;
+  gap: 12px;
+}
+.text-row {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+a.text-row:hover {
+  background: var(--hover-strong);
+}
+.text-row__icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--hover-strong);
+}
+.text-row__icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.text-row__icon.is-round {
+  border-radius: 50%;
+}
+.text-row__text {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+.text-row__name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.text-row__name b {
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.text-row__about {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* ---- the side column ---- */
+.side-picture {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--hover-strong);
+}
+.side-picture.is-round {
+  border-radius: 50%;
+}
+.side-column__list .side-picture img {
+  display: block;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+.list-view .view-header__portrait img {
+  object-fit: cover;
+}
+
+/* ---- a page with a picture ---- */
+.art-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.art-page__picture {
+  display: block;
+  aspect-ratio: 2 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--hover-strong);
+}
+/* behind the full picture is the small one of the list, which is there already */
+.art-page__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: center / cover;
+}
+.art-page__picture.is-round {
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+.art-page__picture.is-round img {
+  width: auto;
+  margin: 0 auto;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.art-page .numbers-card {
+  min-height: 100%;
+}
+/* one row of facts, whatever the padding around it is */
+.art-page.is-short .numbers-card {
+  box-sizing: content-box;
+  min-height: 39px;
+}
+.art-page .stat-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-height: 39px;
+}
+.art-page .stat-grid ~ * {
+  margin-top: 14px;
+}
+
+@media (max-width: 1240px) {
+  .list-filters .list-filters__find {
+    display: flex;
+  }
+}
+@media (max-width: 860px) {
+  .art-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .art-page:not(.is-short) .numbers-card {
+    min-height: 220px;
+  }
+}
+@media (max-width: 640px) {
+  .view-version {
+    flex: 1 1 100%;
+  }
+  /* as high for a long name as for a short one, and for one link as for two: it is there before them */
+  .list-view .title-select {
+    min-height: 40px;
+  }
+  .list-view .title-select h2 {
+    font-size: 19px;
+    line-height: 20px;
+  }
+  .list-view .view-header__names > p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .list-view .numbers-links:has(> :only-child) {
+    flex: 1 1 100%;
+  }
+  .view-version .chip {
+    width: 100%;
+  }
+  .list-filters__row {
+    flex-wrap: nowrap;
+    margin-inline: -4px;
+    padding: 2px 4px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  .list-filters__row > * {
+    flex: none;
+  }
+}
+@media (pointer: coarse) {
+  .list-filters__row {
+    min-height: 48px;
+  }
+  .list-filters__toggle {
+    min-width: 44px;
+    height: 44px;
+  }
+  .list-filters .chip,
+  .view-version .chip,
+  .list-filters .list-filters__find {
+    height: 44px;
+  }
+}

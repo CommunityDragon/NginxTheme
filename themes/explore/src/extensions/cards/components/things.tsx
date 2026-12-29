@@ -1,12 +1,13 @@
 // What the tile of a card, a champion, an adventure and a foe shows.
 import type { ComponentChildren } from "preact";
+import type { ArtThing } from "../../../components/ArtTile";
+import type { TextThing } from "../../../components/TextRow";
 import type { Translate } from "../../../lib/dict";
 import type { CardsState } from "../state/cards";
-import type { Adventure, Card, Champion, Encounter } from "../state/files";
+import type { Adventure, Card, Champion, Encounter, Item, Power, Relic } from "../state/files";
 import { thingOf } from "../state/library";
-import { regionNames, wordFor } from "../state/names";
-import { hasRoundPicture, pictureOf } from "../state/pictures";
-import type { ArtThing } from "./ArtTile";
+import { langOf, regionNames, wordFor } from "../state/names";
+import { hasRoundPicture, isRoundIcon, pictureOf } from "../state/pictures";
 
 /** the signs of the regions; their names are read out */
 export const regionSigns = (state: CardsState, ids: string[]) =>
@@ -18,11 +19,20 @@ export const regionSigns = (state: CardsState, ids: string[]) =>
     );
   });
 
+/** the name and the picture of a tile */
+const titled = (state: CardsState, name: string, picture: string | null) => ({
+  name,
+  lang: langOf(state, name),
+  source: pictureOf(state.version, picture, 320),
+});
+
+/** the art of what is played from the hand is a circle */
+const lookOf = (card: Card) => (hasRoundPicture(card) ? "is-round" : undefined);
+
 /** a card with its cost, its regions, and its attack and health or its type */
 export const cardTile = (state: CardsState, card: Card, about?: ComponentChildren): ArtThing => ({
-  name: card.name || card.id,
-  picture: card.picture,
-  isRound: hasRoundPicture(card),
+  ...titled(state, card.name || card.id, card.picture),
+  look: lookOf(card),
   badge: card.cost,
   about: about ?? (
     <>
@@ -42,8 +52,7 @@ export const championTile = (
   champion: Champion,
   about?: ComponentChildren,
 ): ArtThing => ({
-  name: champion.name,
-  picture: champion.picture,
+  ...titled(state, champion.name, champion.picture),
   about: about ?? (
     <>
       {regionSigns(state, champion.regions)}
@@ -57,8 +66,7 @@ export const starsOf = (stars: number) => `${stars.toLocaleString(window.CD.lang
 
 /** an adventure with its region and how hard it is */
 export const adventureTile = (state: CardsState, adventure: Adventure): ArtThing => ({
-  name: adventure.name,
-  picture: adventure.picture,
+  ...titled(state, adventure.name, adventure.picture),
   about: (
     <>
       {adventure.region && regionSigns(state, [adventure.region])}
@@ -71,10 +79,23 @@ export const adventureTile = (state: CardsState, adventure: Adventure): ArtThing
 export function foeTile(state: CardsState, t: Translate, foe: Encounter): ArtThing {
   const card = thingOf(state, "cards", foe.card);
   return {
-    name: foe.name,
-    picture: card?.picture ?? null,
-    isRound: card && hasRoundPicture(card),
+    ...titled(state, foe.name, card?.picture ?? null),
+    look: card && lookOf(card),
     about: foe.type && t(`encounter_${foe.type}`),
+  };
+}
+
+/** a relic, a power or an item with its text */
+export function giftRow(state: CardsState, gift: Relic | Power | Item): TextThing {
+  const { id, name, icon, rarity, description } = gift;
+  return {
+    name: name || id,
+    lang: langOf(state, name),
+    textLang: langOf(state, description),
+    source: pictureOf(state.version, icon, 80),
+    look: isRoundIcon(icon) ? "is-round" : undefined,
+    about: rarity ? wordFor(state, "rarities", rarity) : undefined,
+    text: description,
   };
 }
 
