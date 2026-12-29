@@ -4,7 +4,7 @@ import { RankList } from "../../../components/RankList";
 import { written } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
 import { type Ability, textLang } from "../state/files";
-import { atRank, hastened } from "../state/work-out";
+import { atRank, has, hastened, isTelling } from "../state/work-out";
 
 /** CastFacts' props */
 export interface CastFactsProps {
@@ -14,16 +14,6 @@ export interface CastFactsProps {
   /** shortens cooldowns */
   haste: number;
 }
-
-/** as short as a sword or as far as the whole map says nothing */
-const SHORTEST_RANGE = 150;
-const FARTHEST_RANGE = 19000;
-
-/** the game leaves what an ability does not have at 0 */
-const has = (list?: number[]): list is number[] => list?.some((value) => value > 0) === true;
-
-const isTelling = (range?: number[]): range is number[] =>
-  has(range) && range[0] > SHORTEST_RANGE && range[0] < FARTHEST_RANGE;
 
 /** nothing for a passive without any of them */
 export const CastFacts: FunctionComponent<CastFactsProps> = ({ t, ability, rank, haste }) => {

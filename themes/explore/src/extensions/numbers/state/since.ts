@@ -5,8 +5,10 @@ import { amountOf } from "./names.ts";
 
 /** a number or a name that is another one now */
 export interface Difference {
-  /** "cooldown", "name", or a stat: "health" */
+  /** "cooldown", "name", a stat ("health"), or "number" for one of a text */
   what: string;
+  /** the words around a number of a text, which say what it is */
+  words?: string;
   /** it is what a champion gains of the stat with a level */
   isPerLevel?: boolean;
   /** "" when there was none */
@@ -43,7 +45,7 @@ type InMode = <T extends Described>(thing: T) => T;
 const THOUSANDTHS = 3;
 
 /** without rounding a difference away: 104.5 */
-const exact = (value: number) => String(Number(value.toFixed(THOUSANDTHS)));
+export const exact = (value: number) => String(Number(value.toFixed(THOUSANDTHS)));
 
 /** a number per rank, or one when they are all the same; "" for what an ability does not have */
 const perRank = (list: number[] = []) =>
@@ -52,7 +54,7 @@ const perRank = (list: number[] = []) =>
 const differing = (rows: Difference[]) => rows.filter(({ from, to }) => from !== to);
 
 /** a text as the page shows it: a number that only a running match knows is a "?" */
-const asShown = (text = "") => text.replace(/@[^@\s]+@/g, "?");
+export const asShown = (text = "") => text.replace(/@[^@\s]+@/g, "?");
 
 /** spaces and line breaks aside: a patch that only moved those changed nothing */
 const isSameText = (from: string, to: string) =>
@@ -103,7 +105,8 @@ export function abilitySince(now: Ability, then: Ability | undefined): Since {
 /** an ability and what the same key does in another form */
 export const forms = (ability: Ability) => [ability, ...(ability.shapes ?? [])];
 
-const STATS = [
+/** a champion's base stats */
+export const BASE_STATS = [
   "health",
   "healthRegen",
   "mana",
@@ -119,23 +122,27 @@ const STATS = [
 /** the game counts these per 5 seconds, its files per second */
 const SECONDS: Record<string, number> = { healthRegen: 5, manaRegen: 5 };
 
+/** a base stat or what a level adds to it, as the page counts it; 0 for what the champion has not */
+export function baseStatOf(champion: KnownChampion, stat: string, isPerLevel: boolean) {
+  const value = champion.stats[isPerLevel ? `${stat}PerLevel` : stat] ?? 0;
+  return isPerLevel && stat === "attackSpeed" ? value : value * (SECONDS[stat] ?? 1);
+}
+
 /** what the histories have of a champion too */
 export type KnownChampion = Pick<Champion, "stats" | "abilities">;
 
+/** attack speed grows by a share */
+export const baseStatUnit = (stat: string, isPerLevel: boolean) =>
+  stat === "attackSpeed" && isPerLevel ? "%" : "";
+
 function baseStat(champion: KnownChampion, stat: string, isPerLevel: boolean) {
-  const value = champion.stats[isPerLevel ? `${stat}PerLevel` : stat] ?? 0;
-  if (value === 0) {
-    return "";
-  }
-  // attack speed grows by a share
-  return stat === "attackSpeed" && isPerLevel
-    ? `${exact(value)}%`
-    : exact(value * (SECONDS[stat] ?? 1));
+  const value = baseStatOf(champion, stat, isPerLevel);
+  return value === 0 ? "" : `${exact(value)}${baseStatUnit(stat, isPerLevel)}`;
 }
 
 export const statsSince = (now: KnownChampion, then: KnownChampion) =>
   differing(
-    STATS.flatMap((what) =>
+    BASE_STATS.flatMap((what) =>
       [false, true].map((isPerLevel) => ({
         what,
         isPerLevel,

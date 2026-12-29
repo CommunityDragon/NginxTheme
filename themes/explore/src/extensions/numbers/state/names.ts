@@ -12,6 +12,8 @@ const SECONDS = 5;
 const IN_PERCENT =
   /Percent$|^(?:attackSpeed|critChance|critDamage|lifeSteal|omnivamp|tenacity|slowResist|healAndShieldPower)$/;
 
+const PERCENT = 100;
+
 const PER_SECOND = /^(?:health|mana)Regen$/;
 
 /** what an item gives of a stat: "30%", "300" */
@@ -20,6 +22,14 @@ export function amountOf(stat: string, value: number) {
     return inPercent(value);
   }
   return written(PER_SECOND.test(stat) ? value * SECONDS : value);
+}
+
+/** the unit of a stat of an item, and how many of it are 1 in the files */
+export function measureOf(stat: string) {
+  if (IN_PERCENT.test(stat)) {
+    return { unit: "%", times: PERCENT };
+  }
+  return { unit: "", times: PER_SECOND.test(stat) ? SECONDS : 1 };
 }
 
 const SHARED_NAME: Record<string, string> = {
@@ -39,6 +49,17 @@ export function statName(stat: string, t: Translate) {
 /** "Patch 16.24", or the test server */
 export const patchName = (version: string, t: Translate) =>
   version === TEST_SERVER ? t("testServer") : t("patchN", { patch: version });
+
+/** "Mar 2026": the folders of the patches are a few days late at times, so the day stays out of it */
+export const monthOf = (time: number) =>
+  new Date(time)
+    .toLocaleDateString(window.CD.lang === "en" ? "en-GB" : window.CD.lang, {
+      calendar: "gregory", // Thai years begin with the Buddha's
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    })
+    .replace(/\bSept\b(?!\.)/, "Sep");
 
 /** one cell of a champion's stats */
 export interface StatCell {

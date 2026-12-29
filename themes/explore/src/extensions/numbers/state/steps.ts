@@ -28,7 +28,7 @@ export const STATS_STEPS = "stats";
 /** the steps of an item, a rune or an augment */
 export const THING_STEPS = "thing";
 
-type Thing = Item | Rune | Augment;
+export type Thing = Item | Rune | Augment;
 
 const asIs = <T>(thing: T) => thing;
 

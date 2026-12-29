@@ -14,6 +14,16 @@ export interface Wearer {
 /** the number in a list with one per rank, or one for all */
 export const atRank = (list: number[], rank: number) => list[Math.min(rank, list.length) - 1] ?? 0;
 
+/** the game leaves what an ability does not have at 0 */
+export const has = (list?: number[]): list is number[] => list?.some((value) => value > 0) === true;
+
+/** as short as a sword or as far as the whole map says nothing */
+const SHORTEST_RANGE = 150;
+const FARTHEST_RANGE = 19000;
+
+export const isTelling = (range?: number[]): range is number[] =>
+  has(range) && range[0] > SHORTEST_RANGE && range[0] < FARTHEST_RANGE;
+
 function numberOf({ values, levels, ranksAndLevels }: Part, { rank, level }: Wearer) {
   if (ranksAndLevels) {
     return atRank(ranksAndLevels[Math.min(rank, ranksAndLevels.length) - 1] ?? [], level);
