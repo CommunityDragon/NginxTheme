@@ -2,6 +2,7 @@
 // and which page or picture a thing has.
 import { cardsPageUrl, hasCards } from "../../../lib/runeterra.ts";
 import { fightersPageUrl, hasFighters } from "../../../lib/two-xko.ts";
+import { agentsPageUrl, hasAgents } from "../../../lib/valorant.ts";
 
 /** the games whose finished files the server compares: they have no champions to pick, no builds of a test
  *  server, and no lists of texts and files */
@@ -66,6 +67,9 @@ export function pageOf(folder: string, kind: string, key = "") {
   const one = oneOf(kind);
   if (key && WITH_PAGE.test(one) && hasCards(folder)) {
     return cardsPageUrl(folder, one, key);
+  }
+  if (key && hasAgents(folder)) {
+    return agentsPageUrl(folder, one, key);
   }
   return key && hasFighters(folder) ? fightersPageUrl(folder, one, key) : undefined;
 }

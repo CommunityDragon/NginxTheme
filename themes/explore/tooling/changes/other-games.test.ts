@@ -49,7 +49,11 @@ test("a thing leads to its page, in the versions that have one", () => {
     pageOf("2xko/1.3.3", "stickers", "arcade_vi"),
     "/2xko/1.3.3/?view=fighters&sticker=arcade_vi",
   );
-  assert.equal(pageOf("val/13.11.00.6022148", "agents", "terra"), undefined);
+  assert.equal(
+    pageOf("val/13.11.00.6022148", "currencies", "vp"),
+    "/val/13.11.00.6022148/?view=agents&currency=vp",
+  );
+  assert.equal(pageOf("val/11.00.00.3635925", "agents", "terra"), undefined);
   assert.equal(pageOf("lor/7.11.16", "keywords", "augment"), undefined);
   assert.equal(pageOf("lor/7.11.16", "relics"), undefined);
 });
