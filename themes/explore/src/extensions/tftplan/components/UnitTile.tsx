@@ -35,7 +35,7 @@ export const UnitTile: FunctionComponent<UnitTileProps> = ({
     style={{ "--cc": COST_COLORS[unit[2]], "--w": widthInLetters(unit[1]) }}
     title={t("tftplan.tip", {
       name: unit[1],
-      cost: tn("tftplan.gold", unit[2]),
+      cost: tn("tftplan.gold", unit[6] ?? unit[2]),
       traits: formatList(unit[3]),
     })}
     aria-label={unit[1]}

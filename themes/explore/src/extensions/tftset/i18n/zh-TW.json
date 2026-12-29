@@ -28,6 +28,7 @@
   },
   "planner": "隊伍規劃器",
   "unique": "單一英雄的專屬特性",
+  "lineUps": "每場隨機一組",
   "emblem": "徽章",
   "madeOf": "合成自",
   "partOf": "可合成",

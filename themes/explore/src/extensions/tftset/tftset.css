@@ -79,12 +79,12 @@
   flex: none;
   border-radius: 10px;
 }
-.trait-card__champions {
+.champion-faces {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
 }
-.trait-card__champions img {
+.champion-faces img {
   display: block;
   width: 34px;
   height: 34px;
@@ -92,8 +92,36 @@
   border-radius: 9px;
   background: var(--hover-strong);
 }
-.trait-card__champions a:hover img {
+.champion-faces a:hover img {
   filter: brightness(1.15);
+}
+.line-ups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 10px;
+}
+.numbers-card.line-up {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 9px 9px 12px;
+}
+.line-up__planner {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.line-up__planner:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.line-up__planner:active {
+  background: var(--hover-strong);
 }
 .trait-levels {
   display: grid;
@@ -738,8 +766,12 @@
   .tftset .star-switch button {
     min-height: 40px;
   }
-  .trait-card__champions img {
+  .champion-faces img {
     width: 40px;
     height: 40px;
+  }
+  .line-up__planner {
+    width: 44px;
+    height: 44px;
   }
 }

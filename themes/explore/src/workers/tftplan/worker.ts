@@ -26,9 +26,17 @@ interface RawTftJson {
   >;
 }
 
+/** what the planner needs of a finished champion */
+interface Finished {
+  id: string;
+  plannerCode?: number;
+  /** in gold */
+  price?: number;
+}
+
 // the newest numbered set's units (costs 1-5 with traits, no "(" variants) and its traits;
 // a key two units share gets a "_" so the hash tells them apart
-function trimForPlanner(json: RawTftJson, codes: Map<string, number>): PlannerData {
+function trimForPlanner(json: RawTftJson, finished: Map<string, Finished>): PlannerData {
   const set = String(
     Math.max(
       ...Object.keys(json.sets)
@@ -61,7 +69,8 @@ function trimForPlanner(json: RawTftJson, codes: Map<string, number>): PlannerDa
         champion.cost,
         champion.traits as string[],
         champion.squareIcon || champion.tileIcon || "",
-        codes.get(champion.apiName),
+        finished.get(champion.apiName)?.plannerCode,
+        finished.get(champion.apiName)?.price,
       ],
     )
     .sort((a, b) => a[2] - b[2] || a[1].localeCompare(b[1]));
@@ -77,9 +86,9 @@ function trimForPlanner(json: RawTftJson, codes: Map<string, number>): PlannerDa
   return { set, u: units, t: traits };
 }
 
-/** each champion's number in the game's team codes; none where the version has no file with them,
- *  null when it could not be read */
-async function readCodes(url: string | null): Promise<Map<string, number> | null> {
+/** the finished champions by id; none where the version has no file with them, null when it could not
+ *  be read */
+async function readFinished(url: string | null): Promise<Map<string, Finished> | null> {
   if (!url) {
     return new Map();
   }
@@ -88,17 +97,15 @@ async function readCodes(url: string | null): Promise<Map<string, number> | null
     if (response.status === 404) {
       return new Map();
     }
-    const { champions } = (await response.json()) as {
-      champions: { id: string; plannerCode?: number }[];
-    };
-    return new Map(champions.map(({ id, plannerCode }) => [id, plannerCode || 0]));
+    const { champions } = (await response.json()) as { champions: Finished[] };
+    return new Map(champions.map((champion) => [champion.id, champion]));
   } catch {
     return null;
   }
 }
 
 addEventListener("message", async (e: MessageEvent<WorkerRequest>) => {
-  const codesRead = readCodes(e.data.codesUrl);
+  const finishedRead = readFinished(e.data.finishedUrl);
   let response: Response;
   try {
     response = await fetch(e.data.url);
@@ -111,12 +118,12 @@ addEventListener("message", async (e: MessageEvent<WorkerRequest>) => {
 
   try {
     const json = (await response.json()) as RawTftJson;
-    const codes = await codesRead;
-    const data = trimForPlanner(json, codes || new Map());
+    const finished = await finishedRead;
+    const data = trimForPlanner(json, finished || new Map());
 
     postMessage({
-      // without its codes the data counts as old after a few hours, and is read again
-      lastModified: (codes && response.headers.get("last-modified")) || "",
+      // without that file the data counts as old after a few hours, and is read again
+      lastModified: (finished && response.headers.get("last-modified")) || "",
       data,
     } satisfies WorkerReply);
   } catch {

@@ -44,8 +44,10 @@ export interface ChampionStats {
 }
 
 export interface Champion extends Thing {
-  /** in gold */
+  /** its place in the shop's odds, from 1 to 5 */
   cost: number;
+  /** in gold; files from before it was in them have only the cost, which mostly is the same */
+  price?: number;
   /** how many of it all players share; null for a form that the shop never offers */
   copies?: number | null;
   /** keys */
@@ -73,6 +75,8 @@ export interface Trait extends Thing {
   levels: TraitLevel[];
   /** keys */
   champions: string[];
+  /** a trait that other champions get in each match: the groups the game picks one from */
+  lineUps?: string[][];
 }
 
 export interface Item extends Thing, Described {

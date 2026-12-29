@@ -1,9 +1,9 @@
 // A trait at a glance: its sign, how many champions each level takes, and who has it.
 import type { FunctionComponent } from "preact";
-import { COST_COLORS } from "../../../lib/tft-costs";
 import { type Trait, textLang } from "../state/files";
 import { championsOf, pictureOf, stepsOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
+import { Faces } from "./Faces";
 import { PageLink } from "./PageLink";
 
 /** TraitCard's props */
@@ -12,7 +12,7 @@ export interface TraitCardProps {
   trait: Trait;
 }
 
-/** every face is a link of its own */
+/** the name leads to the trait, each face to its champion */
 export const TraitCard: FunctionComponent<TraitCardProps> = ({ state, trait }) => (
   <div class="numbers-card trait-card">
     <PageLink state={state} to={{ kind: "traits", key: trait.key }} class="trait-card__name">
@@ -27,20 +27,7 @@ export const TraitCard: FunctionComponent<TraitCardProps> = ({ state, trait }) =
       <b lang={textLang}>{trait.name}</b>
       {!trait.isUnique && <span class="num">{stepsOf(trait)}</span>}
     </PageLink>
-    <div class="trait-card__champions">
-      {championsOf(state, trait).map(({ key, name, icon, cost }) => (
-        <PageLink key={key} state={state} to={{ kind: "champions", key }} title={name}>
-          <img
-            src={pictureOf(state.version, icon)}
-            alt={name}
-            width={34}
-            height={34}
-            loading="lazy"
-            style={{ borderColor: COST_COLORS[cost] }}
-          />
-        </PageLink>
-      ))}
-    </div>
+    <Faces state={state} champions={championsOf(state, trait)} />
   </div>
 );
 

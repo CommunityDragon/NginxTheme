@@ -32,11 +32,18 @@ const inOrder = (one: { name: string }, other: { name: string }) =>
 export const traitNames = (state: SetState, keys: string[]) =>
   keys.flatMap((key) => state.byKey.traits.value.get(key)?.name ?? []);
 
-/** the champions of a trait, the cheapest first */
-export const championsOf = (state: SetState, { champions }: Trait) =>
-  champions
+/** the gold for a champion */
+export const priceOfChampion = ({ price, cost }: Champion) => price ?? cost;
+
+/** the champions with these keys, the cheapest first */
+export const championsWith = (state: SetState, keys: string[]) =>
+  keys
     .flatMap((key) => state.byKey.champions.value.get(key) ?? [])
     .sort((a, b) => a.cost - b.cost || inOrder(a, b));
+
+/** the champions of a trait, the cheapest first */
+export const championsOf = (state: SetState, { champions }: Trait) =>
+  championsWith(state, champions);
 
 /** the breakpoints of a trait: "2 / 4 / 6". Some have two levels at the same one */
 export const stepsOf = ({ levels }: Trait) =>

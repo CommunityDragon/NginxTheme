@@ -6,6 +6,7 @@ import type { Trait, TraitLevel } from "../state/files";
 import { championsOf, stepsOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
 import { AugmentList } from "./AugmentList";
+import { LineUps } from "./LineUps";
 import { PageHeader } from "./PageHeader";
 import { SetText } from "./SetText";
 import { TileGroup } from "./TileGroup";
@@ -44,6 +45,7 @@ export const TraitPage: FunctionComponent<TraitPageProps> = ({ t, state, trait }
       </section>
 
       <TileGroup t={t} state={state} title={t("champions")} kind="champions" things={champions} />
+      <LineUps t={t} state={state} trait={trait} />
       <TileGroup
         t={t}
         state={state}

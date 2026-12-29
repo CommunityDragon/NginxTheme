@@ -1,7 +1,7 @@
 // Messages between the TFT planner (extensions/tftplan/state/data.ts) and its worker: the worker
 // gets the JSON's URLs and posts back the trimmed data (with its Last-Modified) or an error.
-/** a unit: its team key (apiName without the set prefix), name, cost in gold, traits, icon, and its
- *  number in the game's team codes */
+/** a unit: its team key (apiName without the set prefix), name, cost (its place in the shop's odds),
+ *  traits, icon, its number in the game's team codes, and its price in gold when it is not its cost */
 export type Unit = [
   key: string,
   name: string,
@@ -9,6 +9,7 @@ export type Unit = [
   traits: string[],
   icon: string,
   code?: number,
+  price?: number,
 ];
 
 /** trait name -> [icon, breakpoints (minUnits), style per breakpoint] */
@@ -24,11 +25,11 @@ export interface PlannerData {
   t: Traits;
 }
 
-/** what the worker reads: the set's data, and where the version has them the champions with their
- *  numbers in the game's team codes */
+/** what the worker reads: the set's data, and where the version has them the finished champions, with
+ *  their prices and their numbers in the game's team codes */
 export interface WorkerRequest {
   url: string;
-  codesUrl: string | null;
+  finishedUrl: string | null;
 }
 
 /** the worker's reply: the data and its Last-Modified, or the HTTP status that failed (0: no

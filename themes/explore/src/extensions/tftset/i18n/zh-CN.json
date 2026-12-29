@@ -28,6 +28,7 @@
   },
   "planner": "小队规划器",
   "unique": "单个英雄的专属羁绊",
+  "lineUps": "每局随机一组",
   "emblem": "纹章",
   "madeOf": "合成自",
   "partOf": "可合成",

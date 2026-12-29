@@ -28,6 +28,7 @@
   },
   "planner": "チームプランナー",
   "unique": "1体だけの特性",
+  "lineUps": "試合ごとにこの中から1組",
   "emblem": "紋章",
   "madeOf": "素材",
   "partOf": "合成先",

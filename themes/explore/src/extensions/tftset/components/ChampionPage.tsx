@@ -8,7 +8,7 @@ import { teamKey, teamUrl } from "../../../lib/tft-team";
 import { MOST_STARS } from "../state/address";
 import { statsOf } from "../state/amounts";
 import { type Champion, numbersOf, textLang } from "../state/files";
-import { pictureOf } from "../state/lists";
+import { pictureOf, priceOfChampion } from "../state/lists";
 import type { SetState } from "../state/tftset";
 import { PageHeader } from "./PageHeader";
 import { PageLink } from "./PageLink";
@@ -67,7 +67,7 @@ if (import.meta.env.MODE === "development") {
 function Who({ t, state, champion }: ChampionPageProps) {
   return (
     <>
-      {t("gold", { n: champion.cost })}
+      {t("gold", { n: priceOfChampion(champion) })}
       {champion.traits.map((key) => (
         <Fragment key={key}>
           <span class="between"> · </span>

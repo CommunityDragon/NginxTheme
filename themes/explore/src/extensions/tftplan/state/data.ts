@@ -42,8 +42,9 @@ const viaWorker = (request: WorkerRequest) =>
     worker.postMessage(request);
   });
 
-/** the champions with their numbers in the game's team codes: only TFT's own client has them */
-function codesUrl(patch: string) {
+/** the finished champions, with their prices and their numbers in the game's team codes: only TFT's own
+ *  client has these */
+function finishedUrl(patch: string) {
   const root = patchOrLatest(patch);
   if (root.startsWith("tft/")) {
     return `/${root}/cdragon/champions/en_us.json`;
@@ -53,7 +54,7 @@ function codesUrl(patch: string) {
 
 /** cache first; refresh latest / pbe when Last-Modified moved (or after 6 h without one) */
 export async function loadPlannerData(patch: string, url: string, show: (cached: Cached) => void) {
-  const cacheKey = `tft2:${patchOrLatest(patch)}:${url.split("/").pop()}`;
+  const cacheKey = `tft3:${patchOrLatest(patch)}:${url.split("/").pop()}`;
   const cached = await idbGet<Cached>(cacheKey);
   if (cached?.d?.u) {
     show(cached);
@@ -73,7 +74,7 @@ export async function loadPlannerData(patch: string, url: string, show: (cached:
     }
   }
 
-  const fresh = await viaWorker({ url, codesUrl: codesUrl(patch) });
+  const fresh = await viaWorker({ url, finishedUrl: finishedUrl(patch) });
   idbSet(cacheKey, fresh);
   show(fresh);
 }
