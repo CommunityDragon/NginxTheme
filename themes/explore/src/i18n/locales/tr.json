@@ -294,6 +294,8 @@
     "soundsDesc": "Her şampiyonun repliklerini ve seslerini dinle ve indir.",
     "changes": "Neler değişti",
     "changesDesc": "Bir League yamasının şampiyonlarda, eşyalarda ve dosyalarda neyi değiştirdiğini gör.",
+    "numbers": "Şampiyonlar ve eşyalar",
+    "numbersDesc": "Her yetenek, eşya ve rünün gerçek sayıları, istediğin seviyede.",
     "compare": "Yamaları karşılaştır",
     "model": "3D görüntüleyici",
     "modelDesc": "Şampiyonları ve kostümlerini döndür, hareketlerini izle.",
@@ -421,6 +423,7 @@
     "skinsDir": "Kostümler",
     "model": "3D",
     "abil": "Yetenekler",
+    "numbers": "Gerçek sayılar",
     "stats": "İstatistikler",
     "voice": "Ses",
     "dmg": "Hasar",
@@ -582,6 +585,7 @@
       "inside": "Bir League of Legends yamasının bütün JSON, metin ve betik dosyalarında aynı anda metin ara.",
       "sounds": "League of Legends’taki her şampiyonun repliklerini ve ses efektlerini dinle ve indir.",
       "changes": "Her yamanın neyi değiştirdiğini gör: şampiyon ve eşyaların önceki ve sonraki değerleri, yeni olan her şey ve farklı dosyalar.",
+      "numbers": "League of Legends'taki her yetenek, eşya, rün ve eklenti gerçek sayılarıyla. Seviye ve eşya seç, ne kadar hasar çıktığını gör.",
       "compare": "Bir oyun dosyasının iki yamadaki hâlini yan yana koy ve farklı olan her değeri, satırı veya resmi gör.",
       "model": "League of Legends şampiyonlarını ve kostümlerini 3D olarak döndür, animasyonlarını izle ve modelleri indir.",
       "map": "League of Legends haritalarının üzerinde 3D uç: her ejderhayla değişen Sihirdar Vadisi, Sonsuz Uçurum ve tüm Teamfight Tactics arenaları.",
@@ -595,6 +599,7 @@
     "s": {
       "sounds": "{name} ({g}): tüm replikler ve ses efektleri, dinlemek ve indirmek için.",
       "changes": "{g} içinde {name}: bir yamanın değiştirdiği her sayı ve metin, öncesi ve sonrası.",
+      "numbers": "{g} içinde {name}: her açıklamanın ardındaki gerçek sayılar, her seviye ve eşya için.",
       "compare": "{g} içinde {name}: iki yama arasındaki farklar, değer değer.",
       "model": "{name} ({g}): tüm kostümler 3D olarak, animasyonları ve indirilebilir modeliyle."
     }

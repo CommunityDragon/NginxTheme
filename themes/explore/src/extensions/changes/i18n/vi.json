@@ -24,6 +24,7 @@
   "allPatches": "Mọi phiên bản",
   "wholePatch": "Cả phiên bản",
   "toPatch": "Về phiên bản",
+  "numbers": "Con số thật",
   "changedIn": {
     "other": "Thay đổi ở {n} phiên bản"
   },

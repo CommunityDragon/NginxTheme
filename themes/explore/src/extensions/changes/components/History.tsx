@@ -2,6 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { TitleSelect } from "../../../components/TitleSelect";
 import type { Translate } from "../../../lib/dict";
+import { championNumbersUrl } from "../../../lib/numbers-url";
 import { addressOf } from "../state/address";
 import type { Changes } from "../state/changes";
 import { patchName } from "../state/names";
@@ -43,6 +44,12 @@ export const History: FunctionComponent<HistoryProps> = ({ t, changes }) => {
           <p>{moments && t("changedIn", { n: moments.length })}</p>
         </div>
         <div class="view-header__tools">
+          {/* a champion of another mode or one who is gone has none */}
+          {champion && (
+            <a class="btn" href={championNumbersUrl(changes.game, key)}>
+              {t("numbers")}
+            </a>
+          )}
           <a
             class="btn"
             href={addressOf({})}

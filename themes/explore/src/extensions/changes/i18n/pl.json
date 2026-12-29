@@ -30,6 +30,7 @@
   "allPatches": "Wszystkie patche",
   "wholePatch": "Cały patch",
   "toPatch": "Wróć do patcha",
+  "numbers": "Prawdziwe liczby",
   "changedIn": {
     "one": "Zmiany w {n} patchu",
     "few": "Zmiany w {n} patchach",

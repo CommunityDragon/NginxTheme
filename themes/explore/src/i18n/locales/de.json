@@ -294,6 +294,8 @@
     "soundsDesc": "Sprüche und Sounds aller Champions anhören und herunterladen.",
     "changes": "Was sich geändert hat",
     "changesDesc": "Sieh, was ein League-Patch an Champions, Gegenständen und Dateien geändert hat.",
+    "numbers": "Champions und Gegenstände",
+    "numbersDesc": "Echte Werte aller Fähigkeiten, Gegenstände und Runen, auf jeder Stufe.",
     "compare": "Patches vergleichen",
     "model": "3D-Ansicht",
     "modelDesc": "Drehe Champions und ihre Skins und sieh ihnen beim Bewegen zu.",
@@ -421,6 +423,7 @@
     "skinsDir": "Skins",
     "model": "3D",
     "abil": "Fähigkeiten",
+    "numbers": "Echte Werte",
     "stats": "Werte",
     "voice": "Audio",
     "dmg": "Schaden",
@@ -582,6 +585,7 @@
       "inside": "Finde Text in allen JSON-, Text- und Skriptdateien eines League-of-Legends-Patches auf einmal.",
       "sounds": "Höre dir die Sprüche und Soundeffekte aller Champions aus League of Legends an und lade sie herunter.",
       "changes": "Sieh, was jeder Patch geändert hat: Werte von Champions und Gegenständen vorher und nachher, alles Neue und die Dateien, die anders sind.",
+      "numbers": "Jede Fähigkeit, jeder Gegenstand, jede Rune und jede Augmentierung aus League of Legends mit echten Werten. Wähle Stufe und Gegenstände und sieh, wie viel Schaden herauskommt.",
       "compare": "Stelle zwei Patches einer Spieldatei nebeneinander und sieh jeden Wert, jede Zeile und jedes Bild, die sich unterscheiden.",
       "model": "Drehe Champions aus League of Legends und ihre Skins in 3D, sieh dir ihre Animationen an und lade die Modelle herunter.",
       "map": "Flieg in 3D über die Karten von League of Legends: die Kluft der Beschwörer mit jedem Drachen, die Heulende Schlucht und alle Arenen von Teamfight Tactics.",
@@ -595,6 +599,7 @@
     "s": {
       "sounds": "{name} in {g}: alle Sprüche und Soundeffekte zum Anhören und Herunterladen.",
       "changes": "{name} in {g}: jeder Wert und jeder Text, den ein Patch geändert hat, vorher und nachher.",
+      "numbers": "{name} in {g}: die echten Werte hinter jedem Text, für jede Stufe und alle Gegenstände.",
       "compare": "{name} in {g}: was sich zwischen zwei Patches unterscheidet, Wert für Wert.",
       "model": "{name} in {g}: alle Skins in 3D zum Drehen, mit ihren Animationen und dem Modell zum Herunterladen."
     }

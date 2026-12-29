@@ -1,11 +1,12 @@
 // The card's Abilities tab: the passive and the spells as icon tabs with their keys, then the
-// picked one's name and text, and a link to what patches changed on them.
+// picked one's name and text, and links to their real numbers and to what patches changed on them.
 import type { FunctionComponent } from "preact";
 import { t } from "../../../api";
 import { Icon } from "../../../components/Icon";
 import { championChangesUrl } from "../../../lib/changes-url";
 import { lolGameDataUrl } from "../../../lib/game-data";
 import { textFromHtml } from "../../../lib/localized";
+import { championNumbersUrl } from "../../../lib/numbers-url";
 import type { Ability, Champion } from "../state/types";
 
 /** AbilityPanel's props */
@@ -60,10 +61,16 @@ export const AbilityPanel: FunctionComponent<AbilityPanelProps> = ({
         <b>{picked[1].name}</b>
         <p>{textFromHtml(picked[1].description)}</p>
       </div>
-      <a class="chip ability-panel__changes" href={championChangesUrl(champion.alias)}>
-        <Icon name="changes" class="sm" />
-        {t("tools.changes")}
-      </a>
+      <div class="ability-panel__links">
+        <a class="chip" href={championNumbersUrl(patch, champion.alias)}>
+          <Icon name="sword" class="sm" />
+          {t("champion.numbers")}
+        </a>
+        <a class="chip" href={championChangesUrl(champion.alias)}>
+          <Icon name="changes" class="sm" />
+          {t("tools.changes")}
+        </a>
+      </div>
     </>
   );
 };

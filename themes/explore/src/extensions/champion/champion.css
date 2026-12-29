@@ -273,7 +273,10 @@
   color: var(--muted);
   white-space: pre-line;
 }
-.ability-panel__changes {
+.ability-panel__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 12px;
 }
 /* fixed columns: a long one-word label (hu Tömegirányítás, pl Wytrzymałość) used to widen its track past the card and

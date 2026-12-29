@@ -9,8 +9,8 @@ export interface ViewSubject {
   params: Record<string, string>;
 }
 
-/** says what the view shows from now on */
-export function showSubject(subject: ViewSubject) {
+/** says what the view shows from now on; undefined for its overview */
+export function showSubject(subject: ViewSubject | undefined) {
   window.CD.subject = subject; // seo.ts may start later than the view
   sendEvent(SUBJECT_EVENT);
 }

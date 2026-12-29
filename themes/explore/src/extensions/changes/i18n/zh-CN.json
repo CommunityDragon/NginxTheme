@@ -24,6 +24,7 @@
   "allPatches": "全部版本",
   "wholePatch": "查看整个版本",
   "toPatch": "返回版本",
+  "numbers": "真实数值",
   "changedIn": {
     "other": "在 {n} 个版本中有改动"
   },

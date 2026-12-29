@@ -24,6 +24,7 @@
   "allPatches": "Semua patch",
   "wholePatch": "Seluruh patch",
   "toPatch": "Kembali ke patch",
+  "numbers": "Angka asli",
   "changedIn": {
     "other": "Berubah di {n} patch"
   },

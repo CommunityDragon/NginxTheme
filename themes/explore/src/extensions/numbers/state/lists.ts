@@ -1,0 +1,57 @@
+// The things of a kind as rows of a list: a picture, a name, and what a filter looks in.
+import { smallPicture } from "../../../lib/small-picture";
+import type { Augment, Item, Rune } from "./files";
+import { textLang } from "./files";
+import { isIn } from "./modes";
+import type { NumbersState } from "./numbers";
+
+/** one row */
+export interface Row {
+  key: string;
+  name: string;
+  /** a small picture */
+  icon: string;
+  /** the name and more, in lower case */
+  words: string;
+}
+
+const PICTURE = 80;
+
+/** the address of a thing's small picture; its file is below the patch's folder */
+export const pictureOf = (patch: string, icon = "") =>
+  icon && smallPicture(`/${patch}/${icon}`, PICTURE);
+
+const byName = (a: Row, b: Row) => a.name.localeCompare(b.name, window.CD.lang);
+
+const rowOf = (patch: string, { id, name, icon, summary = "" }: Item | Rune | Augment): Row => ({
+  key: String(id),
+  name,
+  icon: pictureOf(patch, icon),
+  words: `${name} ${summary} ${id}`.toLowerCase(),
+});
+
+/** a rune people can take today */
+export const isCurrent = ({ row }: Rune) => row !== undefined;
+
+/** what the mode has of the picked kind */
+export function listed(state: NumbersState) {
+  const mode = state.listMode.value;
+  // a few that are not finished have no name
+  const isOffered = (thing: Item | Augment) => thing.name !== "" && isIn(thing, mode);
+  return {
+    items: state.items.value.filter(isOffered),
+    runes: state.runes.value.filter(isCurrent),
+    augments: state.augments.value.filter(isOffered),
+  };
+}
+
+/** the rows of the kind that shows, by name, and the language of the names */
+export function rowsOf(state: NumbersState): { rows: Row[]; lang?: string } {
+  const { kind } = state.picks.value;
+  if (kind === "champions") {
+    const { champions, lang } = state.champions.value;
+    return { rows: champions, lang };
+  }
+  const rows = listed(state)[kind].map((thing) => rowOf(state.patch, thing));
+  return { rows: rows.sort(byName), lang: textLang };
+}

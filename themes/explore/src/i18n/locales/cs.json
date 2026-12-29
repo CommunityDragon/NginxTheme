@@ -310,6 +310,8 @@
     "soundsDesc": "Přehrávejte a stahujte hlášky a zvuky každého šampiona.",
     "changes": "Co se změnilo",
     "changesDesc": "Podívejte se, co patch League změnil na šampionech, předmětech a souborech.",
+    "numbers": "Šampioni a předměty",
+    "numbersDesc": "Skutečná čísla každé schopnosti, předmětu a runy na jakékoli úrovni.",
     "compare": "Porovnat patche",
     "model": "3D prohlížeč",
     "modelDesc": "Otáčejte šampiony a jejich skiny a sledujte, jak se hýbou.",
@@ -443,6 +445,7 @@
     "skinsDir": "Skiny",
     "model": "3D",
     "abil": "Schopnosti",
+    "numbers": "Skutečná čísla",
     "stats": "Statistiky",
     "voice": "Dabing",
     "dmg": "Poškození",
@@ -616,6 +619,7 @@
       "inside": "Najdi text ve všech souborech JSON, textech a skriptech jednoho patche League of Legends najednou.",
       "sounds": "Poslechněte si a stáhněte hlášky a zvukové efekty každého šampiona z League of Legends.",
       "changes": "Podívejte se, co změnil každý patch: hodnoty šampionů a předmětů předtím a potom, všechno nové a soubory, které se liší.",
+      "numbers": "Každá schopnost, předmět, runa a augmentace z League of Legends se skutečnými čísly. Vyber úroveň a předměty a podívej se, kolik vyjde poškození.",
       "compare": "Dejte vedle sebe dva patche jednoho herního souboru a uvidíte každou hodnotu, řádek nebo obrázek, které se liší.",
       "model": "Otáčejte ve 3D šampiony z League of Legends a jejich skiny, sledujte jejich animace a stahujte modely.",
       "map": "Proleťte se ve 3D nad mapami League of Legends: Vyvolávačův žleb s každým drakem, Kvílející propast a všechny arény Teamfight Tactics.",
@@ -629,6 +633,7 @@
     "s": {
       "sounds": "{name} v {g}: všechny hlášky a zvukové efekty k poslechu a ke stažení.",
       "changes": "{name} v {g}: každé číslo a každý text, které patch změnil, před a po.",
+      "numbers": "{name} v {g}: skutečná čísla za každým textem, pro každou úroveň a libovolné předměty.",
       "compare": "{name} v {g}: co se liší mezi dvěma patchi, hodnotu po hodnotě.",
       "model": "{name} v {g}: všechny skiny ve 3D k otáčení, s animacemi a modelem ke stažení."
     }

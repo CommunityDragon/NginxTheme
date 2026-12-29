@@ -286,6 +286,8 @@
     "soundsDesc": "Putar dan unduh voice line dan suara setiap champion.",
     "changes": "Apa yang berubah",
     "changesDesc": "Lihat apa yang diubah patch League pada champion, item, dan file.",
+    "numbers": "Champion dan item",
+    "numbersDesc": "Angka asli setiap skill, item, dan rune, di level berapa pun.",
     "compare": "Bandingkan patch",
     "model": "Penampil 3D",
     "modelDesc": "Putar champion dan skin mereka, lalu lihat gerakannya.",
@@ -410,6 +412,7 @@
     "skinsDir": "Skin",
     "model": "3D",
     "abil": "Ability",
+    "numbers": "Angka asli",
     "stats": "Statistik",
     "voice": "Suara",
     "dmg": "Damage",
@@ -565,6 +568,7 @@
       "inside": "Temukan teks di semua file JSON, teks, dan skrip sebuah patch League of Legends sekaligus.",
       "sounds": "Dengarkan dan unduh voice line serta efek suara setiap champion League of Legends.",
       "changes": "Lihat apa yang diubah setiap patch: angka champion dan item sebelum dan sesudahnya, semua yang baru, dan file yang berbeda.",
+      "numbers": "Setiap skill, item, rune, dan augment League of Legends dengan angka aslinya. Pilih level dan item, lalu lihat berapa damage-nya.",
       "compare": "Letakkan dua patch dari satu file game berdampingan dan lihat setiap nilai, baris, atau gambar yang berbeda.",
       "model": "Putar champion League of Legends dan skin mereka dalam 3D, lihat animasinya, dan unduh modelnya.",
       "map": "Terbang dalam 3D di atas peta League of Legends: Summoner's Rift dengan setiap naga, Howling Abyss, dan semua arena Teamfight Tactics.",
@@ -578,6 +582,7 @@
     "s": {
       "sounds": "{name} di {g}: semua voice line dan efek suara, untuk didengar dan diunduh.",
       "changes": "{name} di {g}: setiap angka dan teks yang diubah patch, sebelum dan sesudahnya.",
+      "numbers": "{name} di {g}: angka asli di balik setiap teks, untuk level dan item apa pun.",
       "compare": "{name} di {g}: apa yang berbeda di antara dua patch, nilai demi nilai.",
       "model": "{name} di {g}: semua skin dalam 3D untuk diputar, lengkap dengan animasi dan model untuk diunduh."
     }

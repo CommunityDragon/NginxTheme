@@ -1,0 +1,250 @@
+// The page's state as signals: what is picked, the build a champion is worked out with, and what the
+// files have about both.
+import { batch, computed, effect, signal } from "@preact/signals";
+import { ServiceError } from "../../../lib/service";
+import { showSubject } from "../../../lib/view-subject";
+import {
+  addressOf,
+  type Build,
+  buildInAddress,
+  type Kind,
+  PARAMETERS,
+  type Picks,
+  picksInAddress,
+  SLOTS,
+} from "./address";
+import { type Augment, type Champion, type Item, loadChampion, type Rune } from "./files";
+import { createLibrary } from "./library";
+import { modesForChampion, modesOf, USUAL_MODE } from "./modes";
+import { scrolledTo, toTop } from "./scrolling";
+
+/** `none`: there is no such champion, item, rune or augment */
+export type Status = "waiting" | "done" | "none" | "failed";
+
+export type NumbersState = ReturnType<typeof createNumbers>;
+
+const NOT_FOUND = 404;
+
+/** what a history entry of this page keeps */
+interface EntryState {
+  /** the item picker is open */
+  numbersPicker?: boolean;
+  /** how far the page was scrolled when it was left */
+  numbersScroll?: number;
+}
+
+const entryState = (): EntryState => window.history.state ?? {};
+
+/** champions, items, runes and augments of a patch ("lol/latest") */
+export function createNumbers(patch: string, ended: AbortSignal) {
+  const library = createLibrary(patch, ended);
+  const { champions, items, itemsById, runes, augments, want } = library;
+  const picks = signal<Picks>(picksInAddress());
+  const build = signal<Build>(buildInAddress());
+  const champion = signal<Champion | undefined>(undefined);
+  const status = signal<Status>("waiting");
+  const filter = signal("");
+  /** a role or a stat the overview is narrowed down to, "" for all */
+  const only = signal("");
+  /** ranks picked by hand, by the ability's key */
+  const ranks = signal<Record<string, number>>({});
+  /** what no build says, by the formulas' name for it: "target's health", "Q stacks" */
+  const given = signal<Record<string, number>>({});
+  const isPicking = signal(false);
+  let running: AbortController | undefined;
+
+  /** the picked item, rune or augment */
+  const thing = computed<Item | Rune | Augment | undefined>(() => {
+    const { kind, key } = picks.value;
+    const lists: Record<Kind, (Item | Rune | Augment)[]> = {
+      champions: [],
+      items: items.value,
+      runes: runes.value,
+      augments: augments.value,
+    };
+    return lists[kind].find(({ id }) => String(id) === key);
+  });
+  /** the build's items, as far as they are known */
+  const worn = computed(() => build.value.items.flatMap((id) => itemsById.value.get(id) ?? []));
+
+  /** the modes that have any of the items or augments */
+  const listModes = computed(() => {
+    const { kind } = picks.value;
+    const lists = { items: items.value, augments: augments.value, runes: [], champions: [] };
+    return modesOf([], lists[kind]);
+  });
+  /** the game modes to choose from, the usual one first; none when they are all the same */
+  const modes = computed(() => {
+    const { kind, key } = picks.value;
+    if (key === "") {
+      return listModes.value;
+    }
+    if (kind === "champions") {
+      return champion.value ? modesForChampion(champion.value.abilities) : [];
+    }
+    return thing.value ? modesOf([thing.value]) : [];
+  });
+  /** the picked mode when it is one of them, or else the first */
+  const oneOf = (offered: string[]) =>
+    offered.includes(picks.value.mode) ? picks.value.mode : (offered[0] ?? USUAL_MODE);
+  const mode = computed(() => oneOf(modes.value));
+  /** the mode whose things are listed, which an item without numbers of its own for it keeps */
+  const listMode = computed(() => oneOf(listModes.value));
+
+  /** the page's address says what shows, without a new entry */
+  function writeAddress() {
+    const isChampion = picks.value.kind === "champions" && picks.value.key !== "";
+    const url = addressOf(picks.value, isChampion ? build.value : undefined);
+    window.history.replaceState(window.history.state, "", url);
+  }
+
+  /** goes to a page; the way back leads to the same place on this one */
+  function pick(change: Partial<Picks>) {
+    const before = picks.value;
+    window.history.replaceState({ ...entryState(), numbersScroll: window.scrollY }, "");
+    window.history.pushState({ ...entryState(), numbersScroll: 0 }, "");
+    batch(() => {
+      picks.value = { ...before, key: "", ...change };
+      ranks.value = {};
+      given.value = {};
+      if (picks.value.kind !== before.kind) {
+        filter.value = "";
+        only.value = "";
+      }
+    });
+    writeAddress();
+    toTop();
+    load();
+  }
+
+  /** the same page for another mode */
+  function pickMode(picked: string) {
+    picks.value = { ...picks.value, mode: picked === modes.value[0] ? "" : picked };
+    writeAddress();
+  }
+
+  function setBuild(change: Partial<Build>) {
+    batch(() => {
+      if (change.level !== undefined && change.level !== build.value.level) {
+        ranks.value = {};
+      }
+      build.value = { ...build.value, ...change };
+    });
+    writeAddress();
+  }
+
+  /** puts an item on, or takes it off again */
+  function toggleItem(id: number) {
+    const on = build.value.items;
+    if (on.includes(id)) {
+      setBuild({ items: on.filter((one) => one !== id) });
+    } else if (on.length < SLOTS) {
+      setBuild({ items: [...on, id] });
+    }
+  }
+
+  /** the picker has an entry of its own, so that Back closes it on a phone */
+  function openPicker() {
+    window.history.pushState({ ...entryState(), numbersPicker: true }, "");
+    isPicking.value = true;
+    want("items").catch(() => undefined);
+  }
+
+  function closePicker() {
+    if (isPicking.value) {
+      window.history.back();
+    }
+  }
+
+  async function loadPicked(stopped: AbortSignal) {
+    const { kind, key } = picks.value;
+    if (kind !== "champions" || key === "") {
+      await want(kind);
+      return key === "" || thing.value !== undefined;
+    }
+    want(kind).catch(() => undefined); // the champion shows without the list beside it
+    if (champion.value?.alias.toLowerCase() !== key) {
+      champion.value = undefined;
+      champion.value = await loadChampion(patch, key, stopped);
+    }
+    return true;
+  }
+
+  async function load() {
+    running?.abort();
+    running = new AbortController();
+    const { signal: stopped } = running;
+    status.value = "waiting";
+    try {
+      const isFound = await loadPicked(stopped);
+      if (!stopped.aborted) {
+        status.value = isFound ? "done" : "none";
+      }
+    } catch (error) {
+      if (!stopped.aborted) {
+        const isMissing = error instanceof ServiceError && error.status === NOT_FOUND;
+        status.value = isMissing ? "none" : "failed";
+      }
+    }
+  }
+
+  const onBack = () => {
+    if (isPicking.value) {
+      isPicking.value = false;
+      writeAddress(); // the entry behind the picker has the build from before it
+      return;
+    }
+    const before = picks.value;
+    batch(() => {
+      picks.value = picksInAddress();
+      build.value = buildInAddress();
+    });
+    if (picks.value.kind !== before.kind || picks.value.key !== before.key) {
+      load();
+    }
+    scrolledTo(entryState().numbersScroll);
+  };
+  window.addEventListener("popstate", onBack, { signal: ended });
+  ended.addEventListener("abort", () => running?.abort(), { once: true });
+
+  if (build.value.items.length > 0) {
+    want("items").catch(() => undefined);
+  }
+  // the tab's title says whose numbers these are
+  effect(() => {
+    const { kind, key } = picks.value;
+    const listed = champions.value.champions.find((one) => one.key === key);
+    const name = (kind === "champions" ? listed : thing.value)?.name;
+    if (key === "") {
+      showSubject(undefined);
+    } else if (name) {
+      showSubject({ name, params: { [PARAMETERS[kind]]: key } });
+    }
+  });
+  load();
+  return {
+    ...library,
+    patch,
+    picks,
+    build,
+    champion,
+    thing,
+    worn,
+    status,
+    filter,
+    only,
+    ranks,
+    given,
+    modes,
+    mode,
+    listMode,
+    isPicking,
+    pick,
+    pickMode,
+    setBuild,
+    toggleItem,
+    openPicker,
+    closePicker,
+    again: load,
+  };
+}

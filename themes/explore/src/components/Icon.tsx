@@ -37,6 +37,12 @@ const PATHS: Record<string, JSX.Element> = {
       <path d="M12 8h.01" />
     </>
   ),
+  plus: (
+    <>
+      <path d="M5 12h14" />
+      <path d="M12 5v14" />
+    </>
+  ),
   expand: (
     <>
       <path d="m7 15 5 5 5-5" />

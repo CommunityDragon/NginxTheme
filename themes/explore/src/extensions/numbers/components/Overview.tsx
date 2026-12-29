@@ -1,0 +1,167 @@
+// All champions, items, runes or augments, in the order a player looks for them.
+import type { FunctionComponent } from "preact";
+import type { Translate } from "../../../lib/dict";
+import type { Kind } from "../state/address";
+import { type Augment, type Item, type Rune, textLang } from "../state/files";
+import { type Group, rarities, shelves, trees } from "../state/groups";
+import { listed, pictureOf } from "../state/lists";
+import { statName } from "../state/names";
+import type { NumbersState } from "../state/numbers";
+import { Notice } from "./Notice";
+import { PageLink } from "./PageLink";
+import { Tile, type TileThing } from "./Tile";
+
+/** Overview's props */
+export interface OverviewProps {
+  t: Translate;
+  state: NumbersState;
+}
+
+/** chips to narrow it down, and the tiles */
+export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
+  const { kind } = state.picks.value;
+  const isThere = state[kind].value !== undefined && hasAny(state, kind);
+  if (!isThere) {
+    return <Notice t={t} state={state} />;
+  }
+  return (
+    <>
+      <Chips t={t} state={state} />
+      {kind === "champions" ? <Champions state={state} t={t} /> : <Things state={state} t={t} />}
+    </>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  Overview.displayName = "Overview";
+}
+
+const hasAny = (state: NumbersState, kind: Kind) =>
+  kind === "champions" ? state.champions.value.champions.length > 0 : state[kind].value.length > 0;
+
+const ROLES = ["fighter", "tank", "mage", "assassin", "marksman", "support"];
+
+const STATS = [
+  "abilityPower",
+  "attackDamage",
+  "health",
+  "armor",
+  "magicResist",
+  "attackSpeed",
+  "critChance",
+  "abilityHaste",
+  "mana",
+  "moveSpeed",
+  "lifeSteal",
+];
+
+const CHIPS: Record<Kind, string[]> = { champions: ROLES, items: STATS, runes: [], augments: [] };
+
+/** roles of champions and stats of items; a second press shows all again */
+function Chips({ t, state }: OverviewProps) {
+  const { kind } = state.picks.value;
+  if (CHIPS[kind].length === 0) {
+    return null;
+  }
+  return (
+    <div class="numbers-chips">
+      {CHIPS[kind].map((chip) => {
+        const isOn = state.only.value === chip;
+        return (
+          <button
+            key={chip}
+            type="button"
+            class="chip"
+            aria-pressed={isOn}
+            onClick={() => {
+              state.only.value = isOn ? "" : chip;
+            }}
+          >
+            {kind === "champions" ? t(`role_${chip}`) : statName(chip, t)}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const wordOf = (state: NumbersState) => state.filter.value.trim().toLowerCase();
+
+function Champions({ t, state }: OverviewProps) {
+  const { champions, lang } = state.champions.value;
+  const word = wordOf(state);
+  const only = state.only.value;
+  const shown = champions.filter(
+    ({ words, roles }) => words.includes(word) && (only === "" || roles.includes(only)),
+  );
+  if (shown.length === 0) {
+    return <p class="numbers-none">{t("noMatch")}</p>;
+  }
+  return (
+    <div class="numbers-faces" lang={lang}>
+      {shown.map(({ key, name, icon }) => (
+        <PageLink key={key} state={state} to={{ kind: "champions", key }} class="numbers-face">
+          <img src={icon} alt="" width={64} height={64} loading="lazy" decoding="async" />
+          <span>{name}</span>
+        </PageLink>
+      ))}
+    </div>
+  );
+}
+
+/** the stats of an item that a chip stands for: percent and flat move speed are one */
+const hasStat = (item: Item, stat: string) =>
+  item.stats[stat] !== undefined || item.stats[`${stat}Percent`] !== undefined;
+
+/** the groups of the kind that shows, with what fits the filter and the chip */
+function groupsOf(state: NumbersState): Group<Item | Rune | Augment>[] {
+  const { kind } = state.picks.value;
+  const word = wordOf(state);
+  const only = state.only.value;
+  const fits = ({ name, summary = "", id }: Item | Rune | Augment) =>
+    `${name} ${summary} ${id}`.toLowerCase().includes(word);
+  const { items, runes, augments } = listed(state);
+  if (kind === "items") {
+    return shelves(items.filter((item) => fits(item) && (only === "" || hasStat(item, only))));
+  }
+  return kind === "runes" ? trees(runes.filter(fits)) : rarities(augments.filter(fits));
+}
+
+function Things({ t, state }: OverviewProps) {
+  const { kind } = state.picks.value;
+  const groups = groupsOf(state);
+  if (groups.length === 0) {
+    return <p class="numbers-none">{t("noMatch")}</p>;
+  }
+  return groups.map(({ id, title, rows }) => (
+    <section key={id} class="numbers-group">
+      <h3 lang={title && textLang}>
+        {title ?? t(`group_${id}`)}
+        {kind !== "runes" && <span class="num">{rows[0].length}</span>}
+      </h3>
+      {rows
+        .filter((row) => row.length > 0)
+        .map((row) => (
+          <div key={row[0].id} class="numbers-tiles">
+            {row.map((thing) => (
+              <PageLink
+                key={thing.id}
+                state={state}
+                to={{ kind, key: String(thing.id) }}
+                class="numbers-tile"
+              >
+                <Tile thing={tileOf(state.patch, kind, thing)} />
+              </PageLink>
+            ))}
+          </div>
+        ))}
+    </section>
+  ));
+}
+
+const tileOf = (patch: string, kind: Kind, thing: Item | Rune | Augment): TileThing => ({
+  name: thing.name,
+  icon: pictureOf(patch, thing.icon),
+  isSign: kind === "augments",
+  price: "priceTotal" in thing ? thing.priceTotal : undefined,
+});

@@ -30,6 +30,7 @@
   "allPatches": "Všechny patche",
   "wholePatch": "Celý patch",
   "toPatch": "Zpět na patch",
+  "numbers": "Skutečná čísla",
   "changedIn": {
     "one": "Změněno v {n} patchi",
     "few": "Změněno ve {n} patchích",

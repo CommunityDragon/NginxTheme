@@ -1,0 +1,184 @@
+// An item, a rune or an augment: what it gives, what it does, and what belongs to it.
+import type { ComponentChildren, FunctionComponent } from "preact";
+import type { Translate } from "../../../lib/dict";
+import type { Kind } from "../state/address";
+import { type Augment, fileOf, type Item, inMode, type Rune, textLang } from "../state/files";
+import { trees } from "../state/groups";
+import { isCurrent, pictureOf } from "../state/lists";
+import { knownModes, modeName, USUAL_MODE } from "../state/modes";
+import { amountOf, statName } from "../state/names";
+import type { NumbersState } from "../state/numbers";
+import { AllNumbers } from "./AllNumbers";
+import { GameText } from "./GameText";
+import { ModeLinks } from "./ModeLinks";
+import { Notice } from "./Notice";
+import { PageHeader } from "./PageHeader";
+import { PageLink } from "./PageLink";
+import { Tile } from "./Tile";
+
+/** ThingPage's props */
+export interface ThingPageProps {
+  t: Translate;
+  state: NumbersState;
+}
+
+type Thing = Item | Rune | Augment;
+
+/** its numbers stay formulas: nobody wears it here */
+export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
+  const thing = state.thing.value;
+  const { kind } = state.picks.value;
+  if (!thing) {
+    return <Notice t={t} state={state} />;
+  }
+  const mode = state.mode.value;
+  const shown = mode === USUAL_MODE ? thing : inMode(thing, mode);
+
+  return (
+    <>
+      <PageHeader t={t} state={state} subtitle={aboutOf(thing, t)}>
+        <a class="chip" href={fileOf(state.patch, kind)} title={t("file")}>
+          JSON
+        </a>
+      </PageHeader>
+
+      <section class="numbers-card">
+        {"stats" in thing && <Gives t={t} item={thing} />}
+        <GameText t={t} thing={shown} />
+        {thing.details && (
+          <p class="ability-card__details" lang={textLang}>
+            {thing.details}
+          </p>
+        )}
+        <div class="ability-card__more">
+          <ModeLinks t={t} state={state} thing={thing} />
+          <AllNumbers t={t} thing={shown} />
+        </div>
+      </section>
+      <Related t={t} state={state} kind={kind} thing={thing} />
+    </>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  ThingPage.displayName = "ThingPage";
+}
+
+/** the line under the name: the price, the tree and row, or the rarity */
+function aboutOf(thing: Thing, t: Translate): ComponentChildren {
+  if ("price" in thing) {
+    const { price, priceTotal, from } = thing;
+    if (priceTotal <= 0) {
+      return t("noPrice");
+    }
+    return from.length > 0 && price > 0
+      ? t("priceCombine", { total: priceTotal, combine: price })
+      : t("price", { total: priceTotal });
+  }
+  if ("rarity" in thing) {
+    return t(`group_${thing.rarity === "eventchoice" ? "event" : thing.rarity}`);
+  }
+  if (!isCurrent(thing)) {
+    return t("oldRune");
+  }
+  return thing.treeName ? <span lang={textLang}>{thing.treeName}</span> : t("group_shards");
+}
+
+/** the stats an item gives */
+function Gives({ t, item }: { t: Translate; item: Item }) {
+  const stats = Object.entries(item.stats).filter(([stat]) => statName(stat, t));
+  if (stats.length === 0) {
+    return null;
+  }
+  return (
+    <ul class="item-stats">
+      {stats.map(([stat, value]) => (
+        <li key={stat}>
+          <b class="num">{amountOf(stat, value)}</b> {statName(stat, t)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+type RelatedProps = ThingPageProps & { kind: Kind; thing: Thing };
+
+/** what an item is made of and part of, a rune's tree, and the modes that have it */
+function Related({ t, state, kind, thing }: RelatedProps) {
+  if ("rarity" in thing) {
+    return <PlayedIn t={t} thing={thing} />;
+  }
+  if ("price" in thing) {
+    const known = (ids: number[]) => ids.flatMap((id) => state.itemsById.value.get(id) ?? []);
+    return (
+      <>
+        <Row state={state} kind={kind} title={t("madeOf")} things={known(thing.from)} />
+        <Row state={state} kind={kind} title={t("partOf")} things={known(thing.to)} />
+        <PlayedIn t={t} thing={thing} />
+      </>
+    );
+  }
+  const own = isCurrent(thing) ? state.runes.value.filter(({ tree }) => tree === thing.tree) : [];
+  return trees(own).map(({ id, title, rows }) => (
+    <Row
+      key={id}
+      state={state}
+      kind={kind}
+      title={title ?? t(`group_${id}`)}
+      things={rows.flat()}
+    />
+  ));
+}
+
+/** Row's props */
+interface RowProps {
+  state: NumbersState;
+  kind: Kind;
+  title: string;
+  things: Thing[];
+}
+
+function Row({ state, kind, title, things }: RowProps) {
+  const { key } = state.picks.value;
+  if (things.length === 0) {
+    return null;
+  }
+  return (
+    <section class="numbers-group">
+      <h3>{title}</h3>
+      <div class="numbers-tiles">
+        {things.map((thing, index) => (
+          <PageLink
+            key={`${index}`} // an item can need the same part twice
+            state={state}
+            to={{ kind, key: String(thing.id) }}
+            class="numbers-tile"
+            isCurrent={String(thing.id) === key}
+          >
+            <Tile
+              thing={{
+                name: thing.name,
+                icon: pictureOf(state.patch, thing.icon),
+                price: "priceTotal" in thing ? thing.priceTotal : undefined,
+              }}
+            />
+          </PageLink>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** the modes that have it, in words */
+function PlayedIn({ t, thing }: { t: Translate; thing: Item | Augment }) {
+  const modes = knownModes(thing).map((mode) => modeName(mode, t));
+  if (modes.length === 0) {
+    return null;
+  }
+  return (
+    <section class="numbers-group">
+      <h3>{t("playedIn")}</h3>
+      <p class="numbers-modes">{modes.join(", ")}</p>
+    </section>
+  );
+}

@@ -28,6 +28,7 @@
   "allPatches": "Todas as atualizações",
   "wholePatch": "Atualização inteira",
   "toPatch": "Voltar à atualização",
+  "numbers": "Números reais",
   "changedIn": {
     "one": "Mudou em {n} atualização",
     "many": "Mudou em {n} de atualizações",

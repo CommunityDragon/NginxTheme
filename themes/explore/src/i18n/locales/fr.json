@@ -302,6 +302,8 @@
     "soundsDesc": "Écoutez et téléchargez les répliques et les sons de chaque champion.",
     "changes": "Ce qui a changé",
     "changesDesc": "Voyez ce qu'un patch de League a changé aux champions, objets et fichiers.",
+    "numbers": "Champions et objets",
+    "numbersDesc": "Les vraies valeurs de chaque compétence, objet et rune, à tout niveau.",
     "compare": "Comparer les patchs",
     "model": "Visionneuse 3D",
     "modelDesc": "Faites tourner les champions et leurs skins, et regardez-les bouger.",
@@ -432,6 +434,7 @@
     "skinsDir": "Skins",
     "model": "3D",
     "abil": "Compétences",
+    "numbers": "Vraies valeurs",
     "stats": "Statistiques",
     "voice": "Voix",
     "dmg": "Dégâts",
@@ -599,6 +602,7 @@
       "inside": "Trouvez un texte dans tous les fichiers JSON, texte et script d’un patch de League of Legends à la fois.",
       "sounds": "Écoutez et téléchargez les répliques et les effets sonores de chaque champion de League of Legends.",
       "changes": "Voyez ce que chaque patch a changé : valeurs des champions et des objets avant et après, tout ce qui est nouveau et les fichiers différents.",
+      "numbers": "Chaque compétence, objet, rune et optimisation de League of Legends avec ses vraies valeurs. Choisissez un niveau et des objets, et voyez les dégâts obtenus.",
       "compare": "Mettez deux patchs d’un fichier du jeu côte à côte et voyez chaque valeur, ligne ou image différente.",
       "model": "Faites tourner en 3D les champions de League of Legends et leurs skins, regardez leurs animations et téléchargez les modèles.",
       "map": "Survolez en 3D les cartes de League of Legends : la Faille de l'invocateur transformée par chaque dragon, l'Abîme hurlant et toutes les arènes de Teamfight Tactics.",
@@ -612,6 +616,7 @@
     "s": {
       "sounds": "{name} dans {g} : toutes les répliques et tous les effets sonores, à écouter et à télécharger.",
       "changes": "{name} dans {g} : chaque valeur et chaque texte changés par un patch, avant et après.",
+      "numbers": "{name} dans {g} : les vraies valeurs derrière chaque texte, à tout niveau et avec tous les objets.",
       "compare": "{name} dans {g} : ce qui diffère entre deux patchs, valeur par valeur.",
       "model": "{name} dans {g} : tous les skins en 3D à faire tourner, avec leurs animations et le modèle à télécharger."
     }

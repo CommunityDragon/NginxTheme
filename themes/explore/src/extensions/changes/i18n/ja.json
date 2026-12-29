@@ -24,6 +24,7 @@
   "allPatches": "全パッチ",
   "wholePatch": "パッチ全体",
   "toPatch": "パッチに戻る",
+  "numbers": "実際の数値",
   "changedIn": {
     "other": "{n}回のパッチで変更"
   },

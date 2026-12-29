@@ -1,0 +1,83 @@
+// The game's texts with their tags ("<magicDamage>…</magicDamage>") as pieces to draw.
+
+/** a stretch of text, or a tag with what is inside */
+export type Piece = string | Tagged;
+
+export interface Tagged {
+  /** in lower case; "br" for a new line */
+  tag: string;
+  children: Piece[];
+  /** of <number>: which formula or value it is, and how the text writes it */
+  number?: NumberTag;
+}
+
+export interface NumberTag {
+  /** the name of a formula or a value */
+  of: string;
+  /** 0.5 is written as 50 with times 100 */
+  times: number;
+  unit: string;
+}
+
+const TAG = /<(\/?)([a-z][\w-]*)([^>]*)>|\n/gi;
+const ATTRIBUTE = /([\w-]+)=["']([^"']*)["']/g;
+/** tags that nothing is inside of */
+const SINGLE = new Set(["br", "hr", "img"]);
+
+const ENTITIES: Record<string, string> = {
+  "&nbsp;": "\u00a0",
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+};
+
+const decode = (text: string) => text.replace(/&\w+;/g, (entity) => ENTITIES[entity] ?? entity);
+
+/** reads a text; a tag that is never closed ends with the one around it */
+export function readMarkup(markup: string): Piece[] {
+  const root: Tagged = { tag: "", children: [] };
+  const open = [root];
+  let start = 0;
+
+  for (const match of markup.matchAll(TAG)) {
+    const inside = open[open.length - 1];
+    const [whole, slash, name = "br", rest = ""] = match;
+    const tag = name.toLowerCase();
+    if (match.index > start) {
+      inside.children.push(decode(markup.slice(start, match.index)));
+    }
+    start = match.index + whole.length;
+
+    if (slash) {
+      const at = open.map((one) => one.tag).lastIndexOf(tag);
+      open.length = at > 0 ? at : open.length;
+      continue;
+    }
+    const piece: Tagged = { tag, children: [] };
+    if (tag === "number") {
+      piece.number = numberTag(rest);
+    }
+    inside.children.push(piece);
+    if (!SINGLE.has(tag)) {
+      open.push(piece);
+    }
+  }
+
+  if (start < markup.length) {
+    open[open.length - 1].children.push(decode(markup.slice(start)));
+  }
+  return root.children;
+}
+
+function numberTag(attributes: string): NumberTag {
+  const found: Record<string, string> = {};
+  for (const [, name, value] of attributes.matchAll(ATTRIBUTE)) {
+    found[name] = value;
+  }
+  return { of: found.of ?? "", times: Number(found.times ?? 1), unit: found.unit ?? "" };
+}
+
+/** what is written in a piece, without its tags */
+export const textOf = (pieces: Piece[]): string =>
+  pieces.map((piece) => (typeof piece === "string" ? piece : textOf(piece.children))).join("");

@@ -24,6 +24,7 @@
   "allPatches": "ทุกแพตช์",
   "wholePatch": "ทั้งแพตช์",
   "toPatch": "กลับไปที่แพตช์",
+  "numbers": "ตัวเลขจริง",
   "changedIn": {
     "other": "เปลี่ยนใน {n} แพตช์"
   },

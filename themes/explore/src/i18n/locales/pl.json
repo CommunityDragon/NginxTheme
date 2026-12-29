@@ -310,6 +310,8 @@
     "soundsDesc": "Odtwarzaj i pobieraj kwestie i dźwięki każdego bohatera.",
     "changes": "Co się zmieniło",
     "changesDesc": "Zobacz, co patch League zmienił w bohaterach, przedmiotach i plikach.",
+    "numbers": "Bohaterowie i przedmioty",
+    "numbersDesc": "Prawdziwe liczby każdej umiejętności, przedmiotu i runy na każdym poziomie.",
     "compare": "Porównaj patche",
     "model": "Podgląd 3D",
     "modelDesc": "Obracaj bohaterów i ich skórki i zobacz, jak się poruszają.",
@@ -443,6 +445,7 @@
     "skinsDir": "Skórki",
     "model": "3D",
     "abil": "Umiejętności",
+    "numbers": "Prawdziwe liczby",
     "stats": "Statystyki",
     "voice": "Kwestie",
     "dmg": "Obrażenia",
@@ -616,6 +619,7 @@
       "inside": "Znajdź tekst we wszystkich plikach JSON, tekstowych i skryptach patcha League of Legends naraz.",
       "sounds": "Słuchaj kwestii i efektów dźwiękowych każdego bohatera League of Legends i pobieraj je.",
       "changes": "Zobacz, co zmienił każdy patch: wartości bohaterów i przedmiotów przed i po, wszystkie nowości oraz pliki, które się różnią.",
+      "numbers": "Każda umiejętność, przedmiot, runa i ulepszenie z League of Legends z prawdziwymi liczbami. Wybierz poziom i przedmioty i zobacz, ile wychodzi obrażeń.",
       "compare": "Zestaw obok siebie dwa patche jednego pliku gry i zobacz każdą wartość, linię lub obraz, które się różnią.",
       "model": "Obracaj w 3D bohaterów League of Legends i ich skórki, oglądaj animacje i pobieraj modele.",
       "map": "Leć w 3D nad mapami League of Legends: Summoner's Rift zmieniane przez każdego smoka, Howling Abyss i wszystkie areny Teamfight Tactics.",
@@ -629,6 +633,7 @@
     "s": {
       "sounds": "{name} w {g}: wszystkie kwestie i efekty dźwiękowe do odsłuchania i pobrania.",
       "changes": "{name} w {g}: każda liczba i każdy tekst zmienione przez patch, przed i po.",
+      "numbers": "{name} w {g}: prawdziwe liczby kryjące się za każdym opisem, na każdym poziomie i z dowolnymi przedmiotami.",
       "compare": "{name} w {g}: co różni dwa patche, wartość po wartości.",
       "model": "{name} w {g}: wszystkie skórki w 3D do obracania, z animacjami i modelem do pobrania."
     }

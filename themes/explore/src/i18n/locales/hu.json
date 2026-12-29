@@ -294,6 +294,8 @@
     "soundsDesc": "Hallgasd meg és töltsd le minden hős szövegeit és hangjait.",
     "changes": "Mi változott",
     "changesDesc": "Nézd meg, mit változtatott egy League-frissítés a hősökön, tárgyakon és fájlokon.",
+    "numbers": "Hősök és tárgyak",
+    "numbersDesc": "Minden képesség, tárgy és rúna valódi számai, bármilyen szinten.",
     "compare": "Frissítések összevetése",
     "model": "3D-nézegető",
     "modelDesc": "Forgasd körbe a hősöket és kinézeteiket, és nézd, hogyan mozognak.",
@@ -421,6 +423,7 @@
     "skinsDir": "Kinézetek",
     "model": "3D",
     "abil": "Képességek",
+    "numbers": "Valódi számok",
     "stats": "Statisztikák",
     "voice": "Hangok",
     "dmg": "Sebzés",
@@ -582,6 +585,7 @@
       "inside": "Keress szöveget egy League of Legends-patch összes JSON-, szöveg- és szkriptfájljában egyszerre.",
       "sounds": "Hallgasd meg és töltsd le a League of Legends összes hősének szövegeit és hangeffektjeit.",
       "changes": "Nézd meg, mit változtattak az egyes frissítések: hősök és tárgyak értékei előtte és utána, minden újdonság és az eltérő fájlok.",
+      "numbers": "A League of Legends minden képessége, tárgya, rúnája és erősítése valódi számokkal. Válassz szintet és tárgyakat, és nézd meg, mennyi sebzés jön ki.",
       "compare": "Tedd egymás mellé egy játékfájl két változatát, és nézd meg minden eltérő értéket, sort és képet.",
       "model": "Forgasd körbe 3D-ben a League of Legends hőseit és kinézeteiket, nézd meg az animációikat, és töltsd le a modelleket.",
       "map": "Repülj át 3D-ben a League of Legends térképei fölött: az Idézők szurdoka minden sárkánnyal, az Ordító szakadék és a Teamfight Tactics összes arénája.",
@@ -595,6 +599,7 @@
     "s": {
       "sounds": "{name} ({g}): minden szöveg és hangeffekt, meghallgatható és letölthető.",
       "changes": "{name} – {g}: minden szám és szöveg, amelyet egy frissítés módosított, előtte és utána.",
+      "numbers": "{name} – {g}: a szövegek mögötti valódi számok, bármilyen szinten és tárgyakkal.",
       "compare": "{name} – {g}: miben tér el két frissítés, értékről értékre.",
       "model": "{name} ({g}): minden kinézet 3D-ben, körbeforgatható, animációkkal és letölthető modellel."
     }

@@ -1,0 +1,59 @@
+// The side column: everything of the kind that shows, to go from one to the next.
+import type { FunctionComponent } from "preact";
+import { SideColumn } from "../../../components/SideColumn";
+import type { Translate } from "../../../lib/dict";
+import { rowsOf } from "../state/lists";
+import type { NumbersState } from "../state/numbers";
+import { PageLink } from "./PageLink";
+
+/** NumbersSide's props */
+export interface NumbersSideProps {
+  t: Translate;
+  state: NumbersState;
+}
+
+/** the filter and the rows, which the overview filters with too */
+export const NumbersSide: FunctionComponent<NumbersSideProps> = ({ t, state }) => {
+  const { kind, key } = state.picks.value;
+  const { rows, lang } = rowsOf(state);
+  const word = state.filter.value.trim().toLowerCase();
+  return (
+    <SideColumn
+      shown={kind}
+      picked={key}
+      filter={state.filter.value}
+      onFilter={(filter) => {
+        state.filter.value = filter;
+      }}
+      find={t(`find_${kind}`)}
+      isListed={rows.length > 0}
+    >
+      {rows
+        .filter(({ words }) => words.includes(word))
+        .map((row) => (
+          <PageLink
+            key={row.key}
+            state={state}
+            to={{ kind, key: row.key }}
+            class={row.key === key ? "side-list__item on" : "side-list__item"}
+            isCurrent={row.key === key}
+            lang={lang}
+          >
+            <img
+              src={row.icon}
+              alt=""
+              width={26}
+              height={26}
+              loading="lazy"
+              class={kind === "augments" ? "is-sign" : undefined}
+            />
+            <span class="side-list__text">{row.name}</span>
+          </PageLink>
+        ))}
+    </SideColumn>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  NumbersSide.displayName = "NumbersSide";
+}

@@ -1,0 +1,800 @@
+/* Champions, items, runes and augments with their numbers (?view=numbers) */
+.numbers {
+  /* the game's colours for what a text is about, readable on both themes */
+  --magic: #0b69a8;
+  --physical: #a8480d;
+  --true-damage: #52525b;
+  --healing: #15763a;
+  --shield: #0f6f67;
+  --mana: #2456c4;
+  --speed: #866409;
+  --status: #7c2bc4;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.dark .numbers {
+  --magic: #7cc7ff;
+  --physical: #ffab70;
+  --true-damage: #f4f4f5;
+  --healing: #74e29c;
+  --shield: #86dcd2;
+  --mana: #93b4ff;
+  --speed: #f5d565;
+  --status: #d3a8ff;
+}
+/* augments are white signs: they need something dark behind them on a light page too */
+.numbers img.is-sign,
+.side-column__list img.is-sign {
+  padding: 3px;
+  background: #26262c;
+}
+
+/* ---- champions, items, runes or augments; the mode; on narrow pages the filter ---- */
+.numbers-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 36px;
+  margin-bottom: 18px;
+}
+.numbers-bar .numbers-bar__kinds {
+  margin: 0;
+}
+.numbers-bar .numbers-bar__kinds button {
+  padding: 4px 13px;
+  font-size: 13.5px;
+}
+.numbers-bar .numbers-bar__mode {
+  position: relative;
+  height: 36px;
+  margin-left: auto;
+  padding: 0;
+}
+.numbers-bar__mode select {
+  height: 100%;
+  padding: 0 32px 0 12px;
+  border: 0;
+  border-radius: inherit;
+  appearance: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.numbers-bar__mode option {
+  background: var(--panel);
+  color: var(--fg);
+}
+.numbers-bar__mode .i {
+  position: absolute;
+  right: 11px;
+  pointer-events: none;
+}
+.numbers-bar .numbers-bar__find {
+  display: none;
+  height: 40px;
+}
+@media (max-width: 1240px) {
+  .numbers-bar .numbers-bar__find {
+    display: flex;
+    flex: 1 1 100%;
+  }
+}
+
+/* ---- the overviews ---- */
+.numbers-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.numbers .chip[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.numbers-faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 6px;
+  margin: 0 -6px;
+}
+.numbers-face {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 7px;
+  padding: 10px 4px 9px;
+  border-radius: 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 16px;
+  text-align: center;
+}
+.numbers-face:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.numbers-face img {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--hover-strong);
+}
+.numbers-group {
+  margin: 24px 0;
+}
+.numbers-group > h3 {
+  margin: 0 2px 8px;
+  font-size: 17px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.numbers-group > h3 .num {
+  margin-left: 6px;
+  color: var(--faint);
+  font-weight: 450;
+}
+.numbers-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(218px, 1fr));
+  gap: 4px 10px;
+  margin: 0 -6px;
+}
+/* a rune tree has a row for each choice */
+.numbers-tiles + .numbers-tiles {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--hover-strong);
+}
+.numbers-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 6px;
+  border-radius: 11px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 17px;
+  text-align: left;
+}
+.numbers-tile:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--fg);
+}
+.numbers-tile[aria-current],
+.numbers-tile[aria-pressed="true"] {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.numbers-tile:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.numbers-tile img {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background: var(--hover-strong);
+}
+.numbers-tile__text {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0 10px;
+  min-width: 0;
+}
+.numbers-tile__name {
+  min-width: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.numbers-tile__price {
+  margin-left: auto;
+  color: var(--faint);
+}
+.numbers-none {
+  margin: 22px 2px;
+  color: var(--muted);
+}
+.numbers-notice p {
+  margin: 0 0 14px;
+}
+.numbers-modes {
+  margin: 0 2px;
+  color: var(--muted);
+}
+
+/* ---- cards ---- */
+.numbers-cards {
+  display: grid;
+  gap: 12px;
+}
+.numbers-card + .numbers-cards {
+  margin-top: 12px;
+}
+.numbers-cards--half {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+}
+.numbers-card {
+  min-width: 0;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+.numbers-card--empty {
+  height: 190px;
+}
+.numbers-roles::before {
+  content: "·";
+  margin: 0 7px;
+}
+
+/* ---- the level and the items, over the numbers they change ---- */
+.build-bar {
+  position: sticky;
+  z-index: 5;
+  top: 68px;
+  display: flex;
+  align-items: center;
+  gap: 12px 24px;
+  margin-bottom: 12px;
+  padding: 9px 10px 9px 18px;
+  border-radius: 16px;
+  background: var(--glass-pop);
+  box-shadow: var(--edge), var(--shadow-sm);
+}
+.build-bar__level {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  font-weight: 600;
+}
+.build-bar__level > span {
+  flex: none;
+  min-width: 62px;
+}
+.build-bar__slots {
+  position: relative;
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding: 3px;
+  border-radius: 12px;
+}
+.build-bar__slots:hover {
+  background: var(--hover);
+}
+/* read out, not drawn */
+.build-bar__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.build-bar__slot {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--hover-strong);
+  color: var(--muted);
+}
+.build-bar__slot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- the stats ---- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+}
+.stat-grid dt {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stat-grid dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+.numbers dd small {
+  margin-left: 6px;
+  color: var(--faint);
+  font-size: 12.5px;
+  font-weight: 450;
+}
+.stat-grid + .numbers-fields {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hover-strong);
+}
+.numbers-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+.numbers-fields:empty {
+  display: none;
+}
+.numbers-fields__title {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.number-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.number-field input {
+  width: 74px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--hover-strong);
+  color: var(--fg);
+  font-weight: 550;
+  outline: none;
+  appearance: textfield;
+}
+.number-field input::-webkit-inner-spin-button {
+  display: none;
+}
+.number-field input:focus {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* ---- an ability ---- */
+.ability-card__form + .ability-card__form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hover-strong);
+}
+.ability-card__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-bottom: 10px;
+}
+.ability-card__header img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: var(--hover-strong);
+}
+.ability-card__header :is(h3, h4) {
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  line-height: 21px;
+}
+.ability-card__header h4 a:hover {
+  text-decoration: underline;
+}
+.ability-card__header kbd {
+  flex: none;
+}
+.ability-card__header .icon-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.ability-card__header .icon-button:hover {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.ability-card .ability-card__ranks {
+  flex: none;
+  margin: 0 0 0 auto;
+}
+.ability-card .ability-card__ranks button {
+  min-width: 30px;
+  padding: 3px 0;
+}
+.cast-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.cast-facts > div {
+  display: flex;
+  gap: 7px;
+}
+.cast-facts dt {
+  color: var(--muted);
+}
+.cast-facts dd {
+  margin: 0;
+  font-weight: 550;
+}
+.ability-card__details {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: pre-line;
+}
+.ability-card .numbers-fields,
+.numbers-cards--half .numbers-fields {
+  margin-top: 12px;
+}
+.ability-card__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ability-card__more:not(:empty) {
+  margin-top: 12px;
+}
+.mode-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.mode-links__mode {
+  padding: 1px 8px;
+  border-radius: 7px;
+  background: var(--hover-strong);
+  font-weight: 550;
+}
+.mode-links__mode:hover {
+  color: var(--fg);
+}
+.mode-links__mode[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.all-numbers summary {
+  cursor: pointer;
+}
+.all-numbers summary:hover {
+  color: var(--fg);
+}
+.all-numbers summary .num {
+  color: var(--faint);
+}
+.all-numbers[open] {
+  flex: 1 1 100%;
+}
+.all-numbers dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 0 24px;
+  margin: 8px 0 0;
+}
+.all-numbers dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+  border-top: 1px solid var(--hover-strong);
+}
+.all-numbers dt {
+  min-width: 0;
+  font: 12.5px / 20px var(--mono);
+  overflow-wrap: anywhere;
+}
+.all-numbers dd {
+  margin: 0;
+  color: var(--fg);
+  text-align: right;
+}
+
+/* ---- the game's texts ---- */
+.game-text {
+  font-size: 14.5px;
+  line-height: 23px;
+  overflow-wrap: anywhere;
+}
+.game-text .is-magic {
+  color: var(--magic);
+}
+.game-text .is-physical {
+  color: var(--physical);
+}
+.game-text .is-true {
+  color: var(--true-damage);
+}
+.game-text .is-healing {
+  color: var(--healing);
+}
+.game-text .is-shield {
+  color: var(--shield);
+}
+.game-text .is-mana {
+  color: var(--mana);
+}
+.game-text .is-speed {
+  color: var(--speed);
+}
+.game-text .is-status {
+  color: var(--status);
+}
+.game-text .is-name {
+  font-weight: 600;
+}
+.game-text .is-aside {
+  color: var(--muted);
+}
+.game-text__point {
+  display: block;
+  padding-left: 14px;
+}
+.game-text__point::before {
+  content: "•";
+  float: left;
+  margin-left: -14px;
+}
+.game-text__unknown {
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--hover-strong);
+  text-decoration: none;
+  cursor: help;
+}
+/* what a formula comes to, and the formula */
+.result b {
+  font-weight: 680;
+}
+.result__formula {
+  margin-left: 5px;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+.rank-list {
+  color: var(--faint);
+}
+.rank-list b {
+  color: var(--fg);
+  font-weight: 620;
+}
+.game-text .result__formula .rank-list b {
+  color: var(--muted);
+}
+.item-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 0 0 12px;
+  padding: 0;
+  color: var(--muted);
+  list-style: none;
+}
+.item-stats b {
+  color: var(--fg);
+  font-weight: 620;
+}
+
+/* ---- the item picker ---- */
+.item-picker {
+  width: min(860px, calc(100vw - 32px));
+  height: min(760px, calc(100dvh - 64px));
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  color: var(--fg);
+}
+.item-picker[open] {
+  position: fixed;
+}
+.item-picker::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+.item-picker__inside {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 18px 20px 0;
+}
+.item-picker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.item-picker__picked {
+  display: flex;
+  gap: 6px;
+}
+.item-picker__picked button:disabled {
+  cursor: default;
+}
+.item-picker__picked button:not(:disabled):hover {
+  opacity: 0.6;
+}
+.item-picker .view-frame__find {
+  flex: none;
+  height: 40px;
+}
+.item-picker__list {
+  flex: 1;
+  min-height: 0;
+  margin: 10px -20px 0;
+  padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.item-picker__list .numbers-group {
+  margin: 18px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .item-picker[open] {
+    animation: itemPicker 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}
+@keyframes itemPicker {
+  from {
+    transform: translateY(var(--from, 24px));
+  }
+}
+
+@media (max-width: 860px) {
+  .stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .numbers-bar .numbers-bar__kinds {
+    flex: 1 1 100%;
+  }
+  .numbers-bar .numbers-bar__kinds button {
+    flex: 1 0 auto;
+    padding: 4px 8px;
+  }
+  .numbers-bar .numbers-bar__mode {
+    margin-left: 0;
+  }
+  .numbers-bar .numbers-bar__find {
+    flex: 1 1 150px;
+  }
+  .numbers-chips,
+  .numbers-links {
+    flex-wrap: nowrap;
+    margin-inline: -4px;
+    padding-inline: 4px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  .numbers-chips .chip,
+  .numbers-links .chip {
+    flex: none;
+  }
+  .numbers-faces {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .numbers-face {
+    overflow-wrap: anywhere;
+  }
+  .numbers-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .numbers-tile__text {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .numbers-tile__price {
+    margin: 0;
+  }
+  .numbers-card {
+    padding: 14px;
+  }
+  .numbers-fields__title {
+    flex: 1 1 100%;
+  }
+  .numbers-fields .number-field {
+    flex: 1 1 40%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  .number-field input {
+    width: 100%;
+  }
+  /* a single link stays beside the name */
+  .numbers-links:has(> :only-child) {
+    flex: none;
+  }
+  .build-bar {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 12px 10px;
+  }
+  .build-bar__level {
+    flex: 1 1 100%;
+  }
+  .build-bar__slots {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    padding: 0;
+  }
+  .build-bar__slot {
+    width: 40px;
+    height: 40px;
+  }
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .item-picker {
+    --from: 100%;
+    width: 100%;
+    max-width: none;
+    height: calc(100dvh - 48px);
+    max-height: none;
+    margin: auto 0 0;
+    border-radius: 22px 22px 0 0;
+  }
+  .item-picker__inside {
+    padding: 14px 14px 0;
+  }
+  .item-picker__list {
+    margin-inline: -14px;
+    padding-inline: 14px;
+  }
+}
+@media (pointer: coarse) {
+  .numbers-bar__mode,
+  .number-field input {
+    height: 44px;
+  }
+  .numbers-bar__mode select,
+  .number-field input {
+    font-size: 16px;
+  }
+  .ability-card .ability-card__ranks button {
+    min-width: 40px;
+  }
+  .ability-card__header .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+  .mode-links__mode {
+    min-height: 40px;
+    padding: 0 12px;
+  }
+  .all-numbers summary {
+    padding: 10px 0;
+  }
+}

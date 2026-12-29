@@ -26,6 +26,7 @@
   "allPatches": "Tüm yamalar",
   "wholePatch": "Tüm yama",
   "toPatch": "Yamaya dön",
+  "numbers": "Gerçek sayılar",
   "changedIn": {
     "one": "{n} yamada değişti",
     "other": "{n} yamada değişti"

@@ -26,6 +26,7 @@
   "allPatches": "Összes frissítés",
   "wholePatch": "Teljes frissítés",
   "toPatch": "Vissza a frissítéshez",
+  "numbers": "Valódi számok",
   "changedIn": {
     "one": "{n} frissítésben változott",
     "other": "{n} frissítésben változott"

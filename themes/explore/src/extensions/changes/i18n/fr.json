@@ -28,6 +28,7 @@
   "allPatches": "Tous les patchs",
   "wholePatch": "Patch complet",
   "toPatch": "Retour au patch",
+  "numbers": "Vraies valeurs",
   "changedIn": {
     "one": "Modifié dans {n} patch",
     "many": "Modifié dans {n} de patchs",

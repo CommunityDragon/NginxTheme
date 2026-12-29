@@ -26,6 +26,7 @@
   "allPatches": "Alle patches",
   "wholePatch": "Hele patch",
   "toPatch": "Terug naar de patch",
+  "numbers": "Echte getallen",
   "changedIn": {
     "one": "Gewijzigd in {n} patch",
     "other": "Gewijzigd in {n} patches"

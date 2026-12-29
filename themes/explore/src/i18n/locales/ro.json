@@ -302,6 +302,8 @@
     "soundsDesc": "Ascultă și descarcă replicile și sunetele fiecărui campion.",
     "changes": "Ce s-a schimbat",
     "changesDesc": "Vezi ce a făcut un patch League campionilor, obiectelor și fișierelor.",
+    "numbers": "Campioni și obiecte",
+    "numbersDesc": "Numerele reale ale fiecărei abilități, obiect și rune, la orice nivel.",
     "compare": "Compară patch-uri",
     "model": "Vizualizator 3D",
     "modelDesc": "Rotește campionii și skinurile lor și privește-i cum se mișcă.",
@@ -432,6 +434,7 @@
     "skinsDir": "Skin-uri",
     "model": "3D",
     "abil": "Abilități",
+    "numbers": "Numere reale",
     "stats": "Statistici",
     "voice": "Voce",
     "dmg": "Daune",
@@ -599,6 +602,7 @@
       "inside": "Găsește un text în toate fișierele JSON, text și script ale unui patch League of Legends deodată.",
       "sounds": "Ascultă și descarcă replicile și efectele sonore ale fiecărui campion din League of Legends.",
       "changes": "Vezi ce a schimbat fiecare patch: valorile campionilor și obiectelor înainte și după, tot ce este nou și fișierele diferite.",
+      "numbers": "Fiecare abilitate, obiect, rună și augmentare din League of Legends cu numerele reale. Alege un nivel și obiecte și vezi câte daune ies.",
       "compare": "Pune două patch-uri ale unui fișier de joc unul lângă altul și vezi fiecare valoare, linie sau imagine diferită.",
       "model": "Rotește în 3D campionii din League of Legends și skinurile lor, urmărește animațiile și descarcă modelele.",
       "map": "Zboară în 3D peste hărțile din League of Legends: Riftul Invocatorului cu fiecare dragon, Abisul Urletelor și toate arenele din Teamfight Tactics.",
@@ -612,6 +616,7 @@
     "s": {
       "sounds": "{name} în {g}: toate replicile și efectele sonore, de ascultat și descărcat.",
       "changes": "{name} în {g}: fiecare număr și text schimbat de un patch, înainte și după.",
+      "numbers": "{name} în {g}: numerele reale din spatele fiecărui text, la orice nivel și cu orice obiecte.",
       "compare": "{name} în {g}: ce diferă între două patch-uri, valoare cu valoare.",
       "model": "{name} în {g}: toate skinurile în 3D, de rotit, cu animațiile lor și modelul de descărcat."
     }
