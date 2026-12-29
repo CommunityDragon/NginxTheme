@@ -1,0 +1,228 @@
+// The files of Legends of Runeterra, which CommunityDragon puts together from the game's own:
+// cdragon/<kind>/<language>.json below a version of the game.
+import { cardsLocale } from "../../../lib/runeterra.ts";
+import { askService, ServiceError } from "../../../lib/service.ts";
+import { byVersion } from "../../../lib/versions.ts";
+import type { Kind } from "./address.ts";
+
+/** a text, plain and with the game's tags */
+export interface Described {
+  description: string;
+  /** <keyword of="Challenger">, <term of="Strike">, <card of="01DE012"> and <number of="…"> in it */
+  markup: string;
+}
+
+interface Named {
+  /** the game's: "01DE012", "R0006" */
+  id: string;
+  name: string;
+}
+
+export interface Card extends Named, Described {
+  /** "unit", "spell", "ability", "landmark", "equipment", "trap" */
+  type: string | null;
+  rarity: string | null;
+  isChampion: boolean;
+  isCollectible: boolean;
+  cost: number;
+  attack: number;
+  health: number;
+  /** of a spell: "burst" */
+  speed: string | null;
+  /** ids, as are the others */
+  regions: string[];
+  set: string;
+  formats: string[];
+  keywords: string[];
+  subtypes: string[];
+  /** how a champion levels up */
+  levelUp: Described | null;
+  flavor: string;
+  /** the cards it makes, and a champion's other levels */
+  associatedCards: string[];
+  /** other versions of it */
+  alternateCards: string[];
+  /** the card that this is another version of */
+  baseCard: string | null;
+  championSpell: string | null;
+  picture: string | null;
+}
+
+/** a keyword, or a term that the texts use */
+export interface Keyword extends Named, Described {
+  icon: string | null;
+}
+
+export interface Region extends Named {
+  isListed: boolean;
+  icon: string | null;
+}
+
+export interface CardSet extends Named {
+  icon: string | null;
+}
+
+/** a name of the game for a type, a rarity, a tribe … */
+export interface Word extends Named {
+  kind: "types" | "rarities" | "subtypes" | "formats" | "playStyles" | "difficulties";
+}
+
+/** an item, on a card when it says which */
+export interface GivenItem {
+  card: string | null;
+  /** of a star it can be a relic */
+  item: string;
+}
+
+interface Given extends Described {
+  name: string;
+  powers: string[];
+  items: GivenItem[];
+}
+
+export interface Price {
+  currency: "championFragment" | "gemstone" | "starCrystal" | "novaCrystal";
+  region: string | null;
+  amount: number;
+}
+
+/** one star of a champion's constellation */
+export interface Star extends Given {
+  node: number;
+  /** 1 to 7 for the star powers, null for the stars between them */
+  star: number | null;
+  /** the nodes with a line to it that the file has on this side */
+  leadsTo: number[];
+  /** empty when the game's files do not have it */
+  price: Price[];
+}
+
+export interface Level extends Given {
+  level: number;
+  /** from the first level on */
+  experience: number;
+}
+
+export interface Champion extends Named {
+  title: string;
+  lore: string;
+  card: string;
+  regions: string[];
+  difficulty: number | null;
+  playStyle: string | null;
+  deck: { card: string; count: number }[];
+  starPowers: (Given & { star: number })[];
+  constellation: Star[];
+  levels: Level[];
+  picture: string | null;
+  /** the champion without a background */
+  background: string | null;
+}
+
+/** what relics, powers and items have in common */
+interface Gift extends Named, Described {
+  rarity: string | null;
+  isListed: boolean;
+  associatedCards: string[];
+  icon: string | null;
+}
+
+export interface Relic extends Gift {
+  keywords: string[];
+  champions: string[];
+}
+
+export interface Power extends Gift {
+  /** where it comes from: "champion", "adventure", "foe" or "relic" */
+  kind: string | null;
+  /** a foe's text, as the player reads it who has it */
+  asYours?: Described;
+  champions: string[];
+}
+
+export interface Item extends Gift {
+  keywords: string[];
+  /** it stays on the card after the adventure */
+  isPermanent: boolean;
+}
+
+export interface Adventure extends Named {
+  description: string;
+  kind: "adventure" | "monthly" | "arcane";
+  stars: number | null;
+  region: string | null;
+  /** a card */
+  boss: string | null;
+  powers: string[];
+  /** the only ones that can go on it; empty for all */
+  champions: string[];
+  picture: string | null;
+}
+
+export interface Encounter extends Named {
+  description: string;
+  type: string | null;
+  card: string | null;
+  battles: { level: number; health: number | null; mana: number | null; powers: string[] }[];
+  adventures: string[];
+}
+
+/** everything there is, by file */
+export interface Lists {
+  cards: Card[];
+  champions: Champion[];
+  relics: Relic[];
+  powers: Power[];
+  items: Item[];
+  adventures: Adventure[];
+  encounters: Encounter[];
+  keywords: Keyword[];
+  regions: Region[];
+  sets: CardSet[];
+  words: Word[];
+}
+
+export type FileKind = keyof Lists;
+
+export type Thing = Lists[Kind][number];
+
+/** the first version that has a file; the others are there from the start */
+const SINCE: Partial<Record<FileKind, string>> = {
+  champions: "2.13",
+  powers: "2.13",
+  items: "2.13",
+  adventures: "2.13",
+  encounters: "2.13",
+  relics: "3.08",
+};
+
+/** whether a version ("lor/3.17.28") has the file */
+export function hasFile(version: string, kind: FileKind) {
+  const [, number] = version.split("/");
+  return number === "latest" || byVersion(number, SINCE[kind] ?? "") >= 0;
+}
+
+const ENGLISH = "en_us";
+
+/** where the file of all things of a kind is; `version` is "lor/latest" */
+export const fileOf = (version: string, kind: FileKind, locale: string) =>
+  `/${version}/cdragon/${kind}/${locale}.json`;
+
+/** the things of a kind and the language they are in: older versions do not have all of them */
+export async function loadFile<K extends FileKind>(version: string, kind: K, signal: AbortSignal) {
+  const load = async (locale: string) => {
+    const file = await askService<Pick<Lists, K>>(fileOf(version, kind, locale), signal);
+    return { things: file[kind], locale };
+  };
+
+  const locale = cardsLocale();
+  try {
+    return await load(locale);
+  } catch (error) {
+    const isMissing = error instanceof ServiceError && error.status === 404;
+    if (!isMissing || locale === ENGLISH) {
+      throw error;
+    }
+    return load(ENGLISH);
+  }
+}
