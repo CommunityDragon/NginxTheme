@@ -1,5 +1,5 @@
 /* Lists of a game's things with filters over them, tiles with pictures, and the page of one of them
-   (?view=cards, ?view=fighters). What pages with numbers have too is in number-views.css */
+   (?view=cards, ?view=fighters, ?view=agents). What pages with numbers have too is in number-views.css */
 
 /* ---- the filters ---- */
 .list-filters {
@@ -382,6 +382,24 @@ a.name-row:hover {
   object-fit: cover;
 }
 
+/* the names of the colours of which there is no picture */
+.colour-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.colour-names li {
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+  font-size: 13px;
+  line-height: 18px;
+}
+
 /* ---- a page with a picture ---- */
 .art-page {
   display: grid;
@@ -457,6 +475,26 @@ a.name-row:hover {
   aspect-ratio: 8 / 1;
 }
 
+/* ---- views in which a page is as high as its texts (lib/list-state) ---- */
+/* the game writes them with line breaks */
+.list-pages .about-text {
+  white-space: pre-line;
+}
+/* what is below comes with it */
+.list-pages .art-page .numbers-card {
+  min-height: 0;
+}
+/* as high before the name is there */
+.list-pages .numbers-group > h3 {
+  min-height: 24px;
+}
+/* the text is typed in the side column, so there may be nothing in the bar on a wide page */
+@media (min-width: 1241px) {
+  .list-pages .list-filters:has(> :only-child) {
+    display: none;
+  }
+}
+
 @media (max-width: 1240px) {
   .list-filters .list-filters__find {
     display: flex;
@@ -469,6 +507,13 @@ a.name-row:hover {
   }
   .art-page:not(.is-short) .numbers-card {
     min-height: 220px;
+  }
+  .list-pages .art-page:not(.is-short) .numbers-card {
+    min-height: 0;
+  }
+  /* on its way, and as high as nobody knows */
+  .list-pages .art-page[aria-busy] .numbers-card {
+    display: none;
   }
 }
 @media (max-width: 640px) {
@@ -527,6 +572,13 @@ a.name-row:hover {
   .view-version .chip,
   .list-filters .list-filters__find {
     height: 44px;
+  }
+  .list-pages :is(.numbers-chips, .numbers-links) .chip,
+  .list-pages .btn {
+    height: 44px;
+  }
+  .list-pages .title-select {
+    min-height: 44px;
   }
   /* a finger needs more room than the names take */
   :is(.owner-link, .shelf-link) {

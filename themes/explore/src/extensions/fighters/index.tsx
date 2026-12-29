@@ -24,7 +24,7 @@ export default defineExtension<typeof manifest>((ext) => {
     class: "fighters-side",
   });
   const center = page.render("view.center", <FightersView t={t} state={state} />, {
-    class: "numbers list-view fighters",
+    class: "numbers list-view list-pages fighters",
   });
   const isWide = side.offsetParent !== null;
   focusOnSlash(isWide ? side : center, signal);

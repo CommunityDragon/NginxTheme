@@ -101,11 +101,12 @@ export function createListState<
 
   const status = computed((): ListStatus => {
     const { kind, key } = picks.value;
-    const isKnown = isFile(kind) && library.loaded.value.has(kind);
+    const isReady = loading.isReady.value;
+    const isKnown = isReady || (isFile(kind) && library.loaded.value.has(kind));
     if (key && isKnown && !shown.value) {
       return "none";
     }
-    if (loading.isReady.value) {
+    if (isReady) {
       return "done";
     }
     return loading.isFailed.value ? "failed" : "waiting";
