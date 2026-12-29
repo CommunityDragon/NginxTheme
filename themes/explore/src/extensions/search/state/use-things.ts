@@ -7,6 +7,7 @@ import { abilityId, championNumbersUrl, hasNumbers } from "../../../lib/numbers-
 import { cardsLocale, cardsPageUrl, hasCards } from "../../../lib/runeterra";
 import { askService } from "../../../lib/service";
 import { hasSkins, skinsLocale, skinsPageUrl } from "../../../lib/skins";
+import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
 import { hasSet, setLocale, setPageUrl } from "../../../lib/tft-set";
 import { fightersLocale, fightersPageUrl, hasFighters } from "../../../lib/two-xko";
 import { agentsLocale, agentsPageUrl, hasAgents } from "../../../lib/valorant";
@@ -119,7 +120,24 @@ export function useThings({ patch, text, hasFiles }: Asked, translate: Translate
   }
   const inUse = used.current.names;
   const matches = useMemo(() => (inUse ? thingsFor(inUse, text) : []), [inUse, text]);
-  return matches.map((match) => rowOf(patch, match, translate));
+  return matches.flatMap((match, place) => [
+    rowOf(patch, match, translate),
+    ...(place === 0 ? soundsRow(patch, match, translate) : []),
+  ]);
+}
+
+/** who has a list of sounds of their own */
+const SPEAKERS = ["champion", "fighter", "agent"];
+
+/** the voice lines of the one that fits best, right below its page */
+function soundsRow(patch: string, match: Match, translate: Translate): Row[] {
+  const { kind, key } = match.thing;
+  if (!SPEAKERS.includes(kind) || !hasSoundLists(patch)) {
+    return [];
+  }
+  const url = soundListUrl(patch, key);
+  const page = rowOf(patch, match, translate);
+  return [{ ...page, key: `t${url}`, url, view: url, folder: translate("tools.sounds") }];
 }
 
 function rowOf(patch: string, { thing, name }: Match, translate: Translate): Row {
