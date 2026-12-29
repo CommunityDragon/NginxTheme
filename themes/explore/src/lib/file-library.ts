@@ -12,6 +12,8 @@ export type AnyLists<Lists> = { [K in keyof Lists]: { id: string }[] };
 export interface FileLibrary<Lists extends AnyLists<Lists>> {
   /** "lor/latest" */
   version: string;
+  /** what its files call it, "16.24" for lol/latest; "" until one is loaded */
+  versionName: ReadonlySignal<string>;
   /** the language the version has texts in */
   locale: ReadonlySignal<string>;
   /** the texts' lang attribute when they are not in the page's language */
@@ -33,11 +35,17 @@ const ENGLISH = "en_us";
 export const fileOf = (version: string, kind: string, locale: string) =>
   `/${version}/cdragon/${kind}/${locale}.json`;
 
+/** what is in a file besides its things */
+interface FileFacts {
+  version: string;
+}
+
 /** the things of a kind and the language they are in: older versions do not have all of them */
 async function loadFile<T>(version: string, kind: string, locale: string, ended: AbortSignal) {
   const load = async (language: string) => {
-    const file = await askService<Record<string, T>>(fileOf(version, kind, language), ended);
-    return { things: file[kind], locale: language };
+    const url = fileOf(version, kind, language);
+    const file = await askService<FileFacts & Record<string, T>>(url, ended);
+    return { things: file[kind] as T, name: file.version, locale: language };
   };
   try {
     return await load(locale);
@@ -50,16 +58,24 @@ async function loadFile<T>(version: string, kind: string, locale: string, ended:
   }
 }
 
+/** makes the things of a file what a view works with */
+export type Prepare<Lists> = <K extends keyof Lists & string>(
+  kind: K,
+  things: Lists[K],
+) => Lists[K];
+
 /** the library of a version; `kinds` are the files there are, `wanted` is the language to read them in */
 export function createFileLibrary<Lists extends AnyLists<Lists>>(
   version: string,
   kinds: (keyof Lists & string)[],
   wanted: string,
   ended: AbortSignal,
+  prepare: Prepare<Lists> = (_kind, things) => things,
 ): FileLibrary<Lists> {
   type Kind = keyof Lists & string;
   const loaded = signal<ReadonlySet<keyof Lists>>(new Set());
   const locale = signal(wanted);
+  const versionName = signal("");
   const lists: Partial<Record<Kind, unknown>> = {};
   const byId: Partial<Record<Kind, unknown>> = {};
   const loaders: Partial<Record<Kind, () => Promise<void>>> = {};
@@ -70,7 +86,8 @@ export function createFileLibrary<Lists extends AnyLists<Lists>>(
     byId[kind] = computed(() => new Map(list.value.map((thing) => [lookupKey(thing.id), thing])));
     loaders[kind] = async () => {
       const file = await loadFile<Lists[K]>(version, kind, wanted, ended);
-      list.value = file.things;
+      list.value = prepare(kind, file.things);
+      versionName.value = file.name;
       locale.value = file.locale;
       loaded.value = new Set([...loaded.peek(), kind]);
     };
@@ -81,6 +98,7 @@ export function createFileLibrary<Lists extends AnyLists<Lists>>(
 
   return {
     version,
+    versionName,
     locale,
     lang: computed(() => langAttributeOf(locale.value)),
     loaded,

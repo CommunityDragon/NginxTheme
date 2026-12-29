@@ -69,6 +69,7 @@ export function createLibrary(version: string, ended: AbortSignal): Library {
 
   return {
     version,
+    versionName: set.versionName,
     locale: set.locale,
     lang: set.lang,
     loaded,
