@@ -484,6 +484,7 @@
   "palette": {
     "label": "搜索文件",
     "placeholder": "搜索文件和文件夹",
+    "placeholderNames": "搜索文件、英雄、装备",
     "folder": "此文件夹",
     "patch": "整个版本",
     "noFolder": "此文件夹不在文件列表中，因此改为搜索整个版本。",
@@ -492,6 +493,11 @@
     "dlPct": "正在下载文件列表… {pct}",
     "dlHint": "每个版本只需下载一次，之后列表会保存在此设备上。",
     "dlFolder": "列表中此文件夹的部分一到，就会显示其中的结果。",
+    "files": "文件",
+    "item": "装备",
+    "rune": "符文",
+    "augment": "强化符文",
+    "passive": "被动",
     "partial": "目前仅显示已索引的文件",
     "nResults": {
       "other": "{n}个结果"

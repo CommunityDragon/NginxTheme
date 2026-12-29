@@ -484,6 +484,7 @@
   "palette": {
     "label": "搜尋檔案",
     "placeholder": "搜尋檔案和資料夾",
+    "placeholderNames": "搜尋檔案、英雄、道具",
     "folder": "此資料夾",
     "patch": "整個版本",
     "noFolder": "此資料夾不在檔案清單中，因此改為搜尋整個版本。",
@@ -492,6 +493,11 @@
     "dlPct": "正在下載檔案清單… {pct}",
     "dlHint": "每個版本只需下載一次，之後清單會保存在此裝置上。",
     "dlFolder": "清單中此資料夾的部分一送達，就會顯示其中的結果。",
+    "files": "檔案",
+    "item": "道具",
+    "rune": "符文",
+    "augment": "增幅裝置",
+    "passive": "被動",
     "partial": "目前顯示已建立索引的檔案",
     "nResults": {
       "other": "{n} 個結果"

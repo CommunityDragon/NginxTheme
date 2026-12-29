@@ -523,6 +523,7 @@
   "palette": {
     "label": "Szukaj plików",
     "placeholder": "Szukaj plików i folderów",
+    "placeholderNames": "Szukaj plików, bohaterów, przedmiotów",
     "folder": "Ten folder",
     "patch": "Cały patch",
     "noFolder": "Tego folderu nie ma na liście plików, więc przeszukiwany jest cały patch.",
@@ -531,6 +532,11 @@
     "dlPct": "Pobieranie listy plików… {pct}",
     "dlHint": "Potrzebne tylko raz na patch. Potem lista zostaje na tym urządzeniu.",
     "dlFolder": "Wyniki z tego folderu pojawią się, gdy tylko dotrze jego część listy.",
+    "files": "Pliki",
+    "item": "Przedmiot",
+    "rune": "Runa",
+    "augment": "Ulepszenie",
+    "passive": "Bierna",
     "partial": "Wyniki z dotychczas zindeksowanych plików",
     "nResults": {
       "one": "{n} wynik",

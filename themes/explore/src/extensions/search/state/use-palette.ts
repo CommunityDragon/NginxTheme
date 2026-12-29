@@ -4,6 +4,7 @@
 // are ./keyboard.ts, what choosing a row does ./actions.ts, the pure part ./derive.ts.
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { insideUrl } from "../../../lib/inside-url";
+import { hasNumbers } from "../../../lib/numbers-url";
 import { rowActions } from "./actions";
 import {
   bodyOf,
@@ -27,6 +28,7 @@ import { useMotion } from "./use-motion";
 import { useQuery } from "./use-query";
 import { useResults } from "./use-results";
 import { useChosenInView, useSelection } from "./use-selection";
+import { useThings } from "./use-things";
 
 /** the palette's state and handlers for opts; onClose closes it */
 export function usePalette(opts: SearchOpts, onClose: () => void) {
@@ -47,17 +49,29 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
   useCut(elements.list);
   const leaving = useLeaving(isLoading(answer.loadStatus));
 
-  // the rows: results, or recents when the field is empty
+  // the rows: things found by name and files, or recents when the field is empty
   const empty = question.query.trim() === "";
   const { results } = answer;
-  const { rows, recentSearchCount } = buildRows(opts.patch, { empty, recent, results });
+  const isWholePatch = searchedFolder === "";
+  const things = useThings(
+    {
+      patch: opts.patch,
+      text: isWholePatch ? question.query : "",
+      hasFiles: results?.query === question.query && results.items.length > 0,
+    },
+    translation.tr,
+  );
+  const { rows, recentSearchCount } = buildRows(opts.patch, { empty, recent, things, results });
   const chosen = useMotion({ rows, results, empty, selection, list: elements.list });
-  answer.chosenPath.current = chosenPathOf(results, chosen, empty);
+  answer.chosenPath.current = chosenPathOf(results, chosen - things.length, empty);
+  const placeholder =
+    isWholePatch && hasNumbers(opts.patch) ? "palette.placeholderNames" : "palette.placeholder";
   const facts = paletteFacts({
     ...answer,
     query: question.query,
     empty,
     rowCount: rows.length,
+    thingCount: things.length,
     slow: leaving.slow,
     canAskMore: question.canAskMore,
   });
@@ -80,6 +94,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     recentSearchCount,
     chosen,
     facts,
+    placeholder,
     insideUrl: insideUrl(opts.patch, question.query),
   });
 }
@@ -125,6 +140,8 @@ interface Composed {
   recentSearchCount: number;
   chosen: number;
   facts: PaletteFacts;
+  /** the key of what the empty field says */
+  placeholder: string;
   /** the same text searched inside the files; "" where that is not possible */
   insideUrl: string;
 }
@@ -165,6 +182,7 @@ function paletteState(palette: Composed) {
     onMouseDown: (e: MouseEvent) => keepFocusInField(e, elements),
     // the field
     query: question.query,
+    placeholder: palette.placeholder,
     onType: question.askFor,
     // the loading bar under it
     downloading: facts.downloading,
@@ -184,6 +202,7 @@ function paletteState(palette: Composed) {
     recentSearchCount: palette.recentSearchCount,
     chosen,
     rowCount: facts.rowCount,
+    thingCount: facts.thingCount,
     copied: copyFeedback.copied,
     empty: facts.empty,
     results: facts.results,

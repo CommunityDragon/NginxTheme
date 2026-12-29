@@ -1,0 +1,97 @@
+// What a search finds by name (src/extensions/search/state/things.ts).
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readNames, type Thing, thingsFor } from "../../src/extensions/search/state/things.ts";
+
+const champion = (key: string, name: string, more: Partial<Thing> = {}): Thing => ({
+  kind: "champion",
+  key,
+  name,
+  ...more,
+});
+const ability = (key: string, slot: string, name: string, about: string): Thing => ({
+  kind: "ability",
+  key,
+  slot,
+  name,
+  about,
+});
+const item = (key: string, name: string, english?: string): Thing => ({
+  kind: "item",
+  key,
+  name,
+  english,
+});
+
+const names = readNames([
+  champion("ahri", "Ahri"),
+  ability("ahri", "Q", "Orb of Deception", "Ahri"),
+  ability("ahri", "E", "Charm", "Ahri"),
+  champion("kaisa", "Kai'Sa"),
+  champion("monkeyking", "Wukong"),
+  champion("nunu", "Nunu & Willump"),
+  ability("quinn", "Q", "Blinding Assault", "Quinn"),
+  item("3078", "Trinity Force"),
+  item("3089", "Rabadon's Deathcap"),
+  item("1028", "Épée d'Infini", "Infinity Edge"),
+  item("3031", "无尽之刃", "Infinity Edge"),
+  { kind: "rune", key: "1", name: "Force of Nature" },
+]);
+
+const found = (query: string) =>
+  thingsFor(names, query).map(({ thing }) => `${thing.key}${thing.slot ?? ""}`);
+
+/** the marked parts of the first name found */
+function marked(query: string) {
+  const { text, ranges } = thingsFor(names, query)[0].name;
+  return ranges.flatMap((from, at) => (at % 2 === 0 ? [text.slice(from, ranges[at + 1])] : []));
+}
+
+test("a name is found by its start, however it is written", () => {
+  assert.deepEqual(found("ahri"), ["ahri"]);
+  assert.deepEqual(found("KAISA"), ["kaisa"]);
+  assert.deepEqual(found("kai'sa"), ["kaisa"]);
+  assert.deepEqual(found("kai sa"), ["kaisa"]);
+  assert.deepEqual(found("rabadons death"), ["3089"]);
+  assert.deepEqual(found("epee"), ["1028"]);
+});
+
+test("a name is found by any of its words, those that start with the text come first", () => {
+  assert.deepEqual(found("force"), ["1", "3078"]);
+  assert.deepEqual(found("willump"), ["nunu"]);
+  assert.deepEqual(found("force trin"), ["3078"]);
+  assert.deepEqual(found("orce"), []);
+});
+
+test("an ability is found by its name, and by its champion with its key or name", () => {
+  assert.deepEqual(found("charm"), ["ahriE"]);
+  assert.deepEqual(found("ahri q"), ["ahriQ"]);
+  assert.deepEqual(found("q ahri"), ["ahriQ"]);
+  assert.deepEqual(found("ahri orb"), ["ahriQ"]);
+  assert.deepEqual(found("ahri w"), []);
+});
+
+test("the name in the files and the English one lead there too", () => {
+  assert.deepEqual(found("monkeyking"), ["monkeyking"]);
+  assert.deepEqual(found("infinity"), ["3031", "1028"]);
+  assert.deepEqual(thingsFor(names, "infinity")[0].name.ranges, []);
+});
+
+test("a script without spaces is found from anywhere in a name", () => {
+  assert.deepEqual(found("之刃"), ["3031"]);
+  assert.deepEqual(found("刃"), ["3031"]);
+});
+
+test("paths and single letters are for files", () => {
+  for (const query of ["", " ", "a", "ahri.bin", "ahri/skins", "ahri_base", "*ahri"]) {
+    assert.deepEqual(found(query), [], query);
+  }
+});
+
+test("the part that fits is marked in the name as it is written", () => {
+  assert.deepEqual(marked("kaisa"), ["Kai'Sa"]);
+  assert.deepEqual(marked("rabadons"), ["Rabadon's"]);
+  assert.deepEqual(marked("force trin"), ["Force", "Trin"]);
+  assert.deepEqual(marked("ahri orb"), ["Orb"]);
+  assert.deepEqual(marked("epe"), ["Épé"]);
+});

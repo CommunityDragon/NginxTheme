@@ -22,7 +22,7 @@ export const SearchBar: FunctionComponent<SearchBarProps> = ({ palette, onClose 
       <input
         ref={palette.input}
         value={palette.query}
-        placeholder={translate("palette.placeholder")}
+        placeholder={translate(palette.placeholder)}
         aria-label={translate("palette.label")}
         role="combobox"
         aria-expanded={rowCount > 0}

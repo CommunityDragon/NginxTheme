@@ -497,6 +497,7 @@
   "palette": {
     "label": "Bestanden zoeken",
     "placeholder": "Bestanden en mappen zoeken",
+    "placeholderNames": "Zoek bestanden, champions, items",
     "folder": "Deze map",
     "patch": "Hele patch",
     "noFolder": "Deze map staat niet in de bestandslijst, dus wordt in plaats daarvan de hele patch doorzocht.",
@@ -505,6 +506,11 @@
     "dlPct": "Bestandslijst downloaden… {pct}",
     "dlHint": "Dit is maar één keer per patch nodig. Daarna blijft de lijst op dit apparaat bewaard.",
     "dlFolder": "Resultaten uit deze map verschijnen zodra dat deel van de lijst binnen is.",
+    "files": "Bestanden",
+    "item": "Item",
+    "rune": "Rune",
+    "augment": "Augment",
+    "passive": "Passief",
     "partial": "Tot nu toe geïndexeerde bestanden",
     "nResults": {
       "one": "{n} resultaat",

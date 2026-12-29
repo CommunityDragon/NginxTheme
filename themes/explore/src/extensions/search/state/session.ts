@@ -8,4 +8,6 @@ export const session = {
   typing: false,
   scope: null as "dir" | "all" | null,
   results: null as ShownResults | null,
+  /** runs once when the palette is gone and the page under it can scroll again */
+  afterClose: null as (() => void) | null,
 };

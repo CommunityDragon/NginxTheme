@@ -418,7 +418,7 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
-  padding: 0 14px 8px;
+  padding: 0 14px;
   flex: none;
 }
 .search-scope button {
@@ -501,8 +501,9 @@
 /* the scope row, with the way to the search inside files at its end */
 .search-scope-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   flex: none;
+  padding-bottom: 8px;
 }
 .search-scope-row > .search-scope {
   flex: 1;

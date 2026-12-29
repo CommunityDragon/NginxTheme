@@ -484,6 +484,7 @@
   "palette": {
     "label": "Cari file",
     "placeholder": "Cari file dan folder",
+    "placeholderNames": "Cari file, champion, item",
     "folder": "Folder ini",
     "patch": "Seluruh patch",
     "noFolder": "Folder ini tidak ada di daftar file, jadi pencarian dilakukan di seluruh patch.",
@@ -492,6 +493,11 @@
     "dlPct": "Mengunduh daftar file… {pct}",
     "dlHint": "Cukup sekali per patch. Setelah itu daftarnya disimpan di perangkat ini.",
     "dlFolder": "Hasil dari folder ini muncul begitu bagian daftarnya tiba.",
+    "files": "File",
+    "item": "Item",
+    "rune": "Rune",
+    "augment": "Augment",
+    "passive": "Pasif",
     "partial": "Menampilkan file yang sudah terindeks",
     "nResults": {
       "other": "{n} hasil"

@@ -497,6 +497,7 @@
   "palette": {
     "label": "Fájlok keresése",
     "placeholder": "Fájlok és mappák keresése",
+    "placeholderNames": "Fájlok, hősök, tárgyak keresése",
     "folder": "Ez a mappa",
     "patch": "Teljes frissítés",
     "noFolder": "Ez a mappa nem szerepel a fájllistában, ezért helyette a teljes frissítésben keresünk.",
@@ -505,6 +506,11 @@
     "dlPct": "Fájllista letöltése… {pct}",
     "dlHint": "Frissítésenként csak egyszer kell. A lista ezután ezen az eszközön marad.",
     "dlFolder": "A mappa találatai akkor jelennek meg, amikor a lista hozzá tartozó része megérkezik.",
+    "files": "Fájlok",
+    "item": "Tárgy",
+    "rune": "Rúna",
+    "augment": "Erősítés",
+    "passive": "Passzív",
     "partial": "Az eddig indexelt fájlok láthatók",
     "nResults": {
       "one": "{n} találat",

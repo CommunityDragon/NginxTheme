@@ -484,6 +484,7 @@
   "palette": {
     "label": "Tìm tệp",
     "placeholder": "Tìm tệp và thư mục",
+    "placeholderNames": "Tìm tệp, tướng, trang bị",
     "folder": "Thư mục này",
     "patch": "Cả phiên bản",
     "noFolder": "Thư mục này không có trong danh sách tệp, nên sẽ tìm trong cả phiên bản.",
@@ -492,6 +493,11 @@
     "dlPct": "Đang tải danh sách tệp… {pct}",
     "dlHint": "Chỉ cần một lần cho mỗi phiên bản. Sau đó danh sách được lưu trên thiết bị này.",
     "dlFolder": "Kết quả từ thư mục này sẽ hiện ngay khi phần danh sách của nó tải xong.",
+    "files": "Tệp",
+    "item": "Trang bị",
+    "rune": "Ngọc",
+    "augment": "Nâng cấp",
+    "passive": "Nội tại",
     "partial": "Đang hiện các tệp đã lập chỉ mục",
     "nResults": {
       "other": "{n} kết quả"

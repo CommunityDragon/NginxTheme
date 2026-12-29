@@ -10,7 +10,7 @@ import { RowPicture } from "./RowPicture";
 export interface ResultRowProps {
   /** the palette's state and handlers (../../state/use-palette.ts) */
   palette: PaletteState;
-  /** the result, recent search or opened file shown */
+  /** the page, file, recent search or opened file shown */
   row: Row;
   /** its place in the list (the option's id, the selection) */
   index: number;
@@ -34,7 +34,9 @@ export const ResultRow: FunctionComponent<ResultRowProps> = ({ palette, row, ind
     >
       <RowPicture row={row} />
       <span class="search-result__text">
-        <span class="search-result__name">{nameOf(row.name)}</span>
+        <span class="search-result__name" lang={row.lang}>
+          {nameOf(row.name)}
+        </span>
         {row.folder ? <span class="search-result__folder">{subOf(row.folder)}</span> : null}
       </span>
       {row.url ? (

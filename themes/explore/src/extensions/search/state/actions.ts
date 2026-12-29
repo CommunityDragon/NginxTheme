@@ -4,6 +4,7 @@ import { pageUrl } from "../../../lib/page-url";
 import { copy } from "./copy";
 import { decodeSafely } from "./paths";
 import { remember } from "./recent";
+import { session } from "./session";
 import type { Row } from "./types";
 
 /** what the row actions need from the palette */
@@ -36,7 +37,7 @@ export function rowActions(context: ActionContext) {
     if (isLeftToBrowser) {
       // the browser opens it in a new tab or window
       if (row.url) {
-        remember(context.query, row.url);
+        note(row, context);
       }
       return;
     }
@@ -46,12 +47,15 @@ export function rowActions(context: ActionContext) {
 
   const rowAux = (row: Row) => {
     if (row.url) {
-      remember(context.query, row.url);
+      note(row, context);
     }
   };
 
   return { go, doCopy, rowClick, rowAux };
 }
+
+/** the recents keep the text, and the file or folder it led to; a page is found again by the text */
+const note = (row: Row, { query }: ActionContext) => remember(query, row.isPage ? "" : row.url);
 
 /** a recent search goes back in the field; a file or folder opens (tab: in a new tab) */
 function goTo(row: Row, tab: boolean, context: ActionContext) {
@@ -60,7 +64,7 @@ function goTo(row: Row, tab: boolean, context: ActionContext) {
     context.focusIn();
     return;
   }
-  remember(context.query, row.url);
+  note(row, context);
   if (tab) {
     window.open(pageUrl(row.url), "_blank", "noopener");
     return;
@@ -72,8 +76,12 @@ function goTo(row: Row, tab: boolean, context: ActionContext) {
  *  explore page */
 function openHere(row: Row, context: ActionContext) {
   const target = new URL(row.view, location.href);
-  const isRawFile = row.view === row.url && !row.url.endsWith("/");
-  if (samePath(target)) {
+  const isRawFile = !row.isPage && row.view === row.url && !row.url.endsWith("/");
+  if (row.isPage && samePath(target) && target.search === location.search) {
+    // this page: the browser scrolls to the ability in the hash
+    session.afterClose = target.hash ? () => location.replace(target.hash) : null;
+    context.onClose();
+  } else if (!row.isPage && samePath(target)) {
     // this folder: the details panel picks the file up from the hash
     context.onClose();
     if (target.hash && target.hash !== location.hash) {

@@ -2,6 +2,7 @@
 // its file has. What the same key does in another form follows below.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
+import { abilityId } from "../../../lib/numbers-url";
 import { type Ability, inMode, textLang } from "../state/files";
 import { pictureOf } from "../state/lists";
 import { USUAL_MODE } from "../state/modes";
@@ -27,7 +28,7 @@ export const AbilityCard: FunctionComponent<AbilityCardProps> = ({ t, state, abi
   const { slot, ranks } = ability;
   const rank = state.ranks.value[slot] ?? highestRank(slot, ranks, setup.level);
   return (
-    <section class="numbers-card ability-card">
+    <section class="numbers-card ability-card" id={abilityId(slot)}>
       {formsOf(ability).map((form, index) => (
         <div key={form.spell} class="ability-card__form">
           <div class="ability-card__header">

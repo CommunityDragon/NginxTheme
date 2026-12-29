@@ -16,7 +16,7 @@ export interface RowPictureProps {
 
 /** a row's icon or picture; both take the same room, so nothing moves when the picture is there */
 export const RowPicture: FunctionComponent<RowPictureProps> = ({ row }) => {
-  const url = smallPicture(row.url, 80);
+  const url = smallPicture(row.picture ?? row.url, 80);
   const [hasStayed, setHasStayed] = useState(false);
   const [state, setState] = useState<"waiting" | "shown" | "failed">("waiting");
 

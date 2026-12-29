@@ -371,6 +371,10 @@
 }
 
 /* ---- an ability ---- */
+/* below the bar with the level, which stays in sight */
+.ability-card {
+  scroll-margin-top: 140px;
+}
 .ability-card__form + .ability-card__form {
   margin-top: 16px;
   padding-top: 16px;
@@ -744,6 +748,22 @@
   }
   .build-bar__level {
     flex: 1 1 100%;
+  }
+  .ability-card {
+    scroll-margin-top: 188px;
+  }
+  /* the ranks have a line of their own, so that a long name does not run into them */
+  .ability-card__header {
+    flex-wrap: wrap;
+  }
+  .ability-card__header :is(h3, h4) {
+    max-width: calc(100% - 130px);
+  }
+  .ability-card .ability-card__ranks {
+    flex: 1 0 100%;
+  }
+  .ability-card .ability-card__ranks button {
+    flex: 1;
   }
   .build-bar__slots {
     flex: 1 1 100%;

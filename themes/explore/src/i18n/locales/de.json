@@ -497,6 +497,7 @@
   "palette": {
     "label": "Dateien suchen",
     "placeholder": "Dateien und Ordner suchen",
+    "placeholderNames": "Dateien, Champions, Gegenstände suchen",
     "folder": "Dieser Ordner",
     "patch": "Ganzer Patch",
     "noFolder": "Dieser Ordner fehlt in der Dateiliste, daher wird stattdessen der ganze Patch durchsucht.",
@@ -505,6 +506,11 @@
     "dlPct": "Dateiliste wird heruntergeladen… {pct}",
     "dlHint": "Nur einmal pro Patch nötig. Die Liste bleibt danach auf diesem Gerät gespeichert.",
     "dlFolder": "Treffer aus diesem Ordner erscheinen, sobald sein Teil der Liste geladen ist.",
+    "files": "Dateien",
+    "item": "Gegenstand",
+    "rune": "Rune",
+    "augment": "Augmentierung",
+    "passive": "Passiv",
     "partial": "Bisher indizierte Dateien werden angezeigt",
     "nResults": {
       "one": "{n} Ergebnis",

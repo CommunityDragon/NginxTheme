@@ -510,6 +510,7 @@
   "palette": {
     "label": "Caută fișiere",
     "placeholder": "Caută fișiere și foldere",
+    "placeholderNames": "Caută fișiere, campioni, obiecte",
     "folder": "Acest folder",
     "patch": "Tot patch-ul",
     "noFolder": "Acest folder nu e în lista de fișiere, așa că se caută în tot patch-ul.",
@@ -518,6 +519,11 @@
     "dlPct": "Se descarcă lista de fișiere… {pct}",
     "dlHint": "E nevoie de asta o singură dată pe patch. Apoi lista rămâne pe acest dispozitiv.",
     "dlFolder": "Rezultatele din acest folder apar imediat ce sosește partea lui din listă.",
+    "files": "Fișiere",
+    "item": "Obiect",
+    "rune": "Rună",
+    "augment": "Augmentare",
+    "passive": "Pasivă",
     "partial": "Se afișează fișierele indexate până acum",
     "nResults": {
       "one": "{n} rezultat",

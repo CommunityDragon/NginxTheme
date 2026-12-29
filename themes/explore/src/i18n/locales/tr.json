@@ -497,6 +497,7 @@
   "palette": {
     "label": "Dosyalarda ara",
     "placeholder": "Dosya ve klasörlerde ara",
+    "placeholderNames": "Dosya, şampiyon, eşya ara",
     "folder": "Bu klasör",
     "patch": "Tüm yama",
     "noFolder": "Bu klasör dosya listesinde yok, bu yüzden bunun yerine tüm yamada aranıyor.",
@@ -505,6 +506,11 @@
     "dlPct": "Dosya listesi indiriliyor… {pct}",
     "dlHint": "Her yama için yalnızca bir kez gerekir. Liste daha sonra bu cihazda saklanır.",
     "dlFolder": "Bu klasördeki sonuçlar, listenin ilgili kısmı gelir gelmez görünür.",
+    "files": "Dosyalar",
+    "item": "Eşya",
+    "rune": "Rün",
+    "augment": "Eklenti",
+    "passive": "Pasif",
     "partial": "Şu ana kadar dizinlenenler gösteriliyor",
     "nResults": {
       "one": "{n} sonuç",

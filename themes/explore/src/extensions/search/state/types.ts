@@ -53,7 +53,7 @@ export interface Span {
   ranges: number[];
 }
 
-/** one option of the list: a result, or a recent search / opened file when the field is empty */
+/** one option of the list: a page, a file or folder, or a recent search / opened file when the field is empty */
 export interface Row {
   /** the list key: a kind letter, then the query or the URL */
   key: string;
@@ -61,12 +61,18 @@ export interface Row {
   url: string;
   /** where Enter / a tap goes */
   view: string;
-  /** a folder (else a file); recent searches carry the clock instead */
-  icon: "dir" | "file" | "clock";
+  /** a folder (else a file); recent searches carry the clock instead, a page its own */
+  icon: "dir" | "file" | "clock" | "page";
+  /** the picture shown over the icon, when that is not the file itself */
+  picture?: string;
   /** the file or folder name (highlights marked), or the recent search */
   name: string | Span;
   /** the folder path (cut in the middle when it is long); a plain string is shown as is */
   folder: string | Span | null;
+  /** the name's language, when it is not the page's */
+  lang?: string;
   /** a recent search: choosing it puts this in the field */
   query?: string;
+  /** a page about a champion, an item and so on, not a file or folder */
+  isPage?: boolean;
 }

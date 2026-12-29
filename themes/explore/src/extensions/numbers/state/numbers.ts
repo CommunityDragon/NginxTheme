@@ -80,7 +80,8 @@ export function createNumbers(patch: string, ended: AbortSignal) {
       return listModes.value;
     }
     if (kind === "champions") {
-      return champion.value ? modesForChampion(champion.value.abilities) : [];
+      // those every champion has are there from the start, so that the page does not move
+      return status.value === "none" ? [] : modesForChampion(champion.value?.abilities ?? []);
     }
     return thing.value ? modesOf([thing.value]) : [];
   });

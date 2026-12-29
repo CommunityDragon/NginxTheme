@@ -510,6 +510,7 @@
   "palette": {
     "label": "Buscar archivos",
     "placeholder": "Buscar archivos y carpetas",
+    "placeholderNames": "Buscar archivos, campeones, objetos",
     "folder": "Esta carpeta",
     "patch": "Todo el parche",
     "noFolder": "Esta carpeta no está en la lista de archivos, así que se busca en todo el parche.",
@@ -518,6 +519,11 @@
     "dlPct": "Descargando la lista de archivos… {pct}",
     "dlHint": "Solo hace falta una vez por parche. Después, la lista se guarda en este dispositivo.",
     "dlFolder": "Los resultados de esta carpeta aparecen en cuanto llega su parte de la lista.",
+    "files": "Archivos",
+    "item": "Objeto",
+    "rune": "Runa",
+    "augment": "Aumento",
+    "passive": "Pasiva",
     "partial": "Archivos indexados hasta ahora",
     "nResults": {
       "one": "{n} resultado",

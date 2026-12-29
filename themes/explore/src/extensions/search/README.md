@@ -1,6 +1,6 @@
 # Search
 
-Client-side file search over the patch's list of files: `/<patch>/cdragon/files.all.txt` when there is one, else `files.exported.txt`. No extra index files. The palette is a lazy Preact chunk; a module Web Worker does the download, indexing, storage and queries.
+Client-side file search over the patch's list of files: `/<patch>/cdragon/files.all.txt` when there is one, else `files.exported.txt`. No extra index files. In League's latest patch and PBE a search of the whole patch also finds champions, abilities, items, runes and augments by name, from `/<patch>/cdragon/names/<language>.json` (`state/things.ts`, `state/use-things.ts`): at most four, above the files, each leading to its page in Champions and items. The palette is a lazy Preact chunk; a module Web Worker does the download, indexing, storage and queries.
 
 ## Layout
 

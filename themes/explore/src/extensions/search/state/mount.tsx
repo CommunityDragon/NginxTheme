@@ -156,6 +156,8 @@ function close(now = false) {
     paint();
     lockPage(false);
     track(false);
+    session.afterClose?.();
+    session.afterClose = null;
   };
 
   if (now || matchMedia("(prefers-reduced-motion: reduce)").matches) {

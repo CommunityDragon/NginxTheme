@@ -497,6 +497,7 @@
   "palette": {
     "label": "Search files",
     "placeholder": "Search files and folders",
+    "placeholderNames": "Search files, champions, items",
     "folder": "This folder",
     "patch": "Whole patch",
     "noFolder": "This folder isn't in the file list, so the whole patch is searched instead.",
@@ -505,6 +506,11 @@
     "dlPct": "Downloading the file list… {pct}",
     "dlHint": "Only needed once per patch. The list is then kept on this device.",
     "dlFolder": "Results from this folder show up as soon as its part of the list arrives.",
+    "files": "Files",
+    "item": "Item",
+    "rune": "Rune",
+    "augment": "Augment",
+    "passive": "Passive",
     "partial": "Showing files indexed so far",
     "nResults": {
       "one": "{n} result",

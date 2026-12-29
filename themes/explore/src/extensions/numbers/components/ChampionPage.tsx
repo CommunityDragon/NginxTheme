@@ -6,6 +6,7 @@ import type { Translate } from "../../../lib/dict";
 import { soundsUrl } from "../../../lib/sounds-url";
 import { type Champion, fileOf, inMode, textLang } from "../state/files";
 import type { NumbersState } from "../state/numbers";
+import { useAbilityInAddress } from "../state/scrolling";
 import { statsOf } from "../state/stats";
 import type { Setup } from "../state/wearer";
 import { AbilityCard } from "./AbilityCard";
@@ -32,7 +33,7 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state })
   return (
     <>
       <PageHeader t={t} state={state} subtitle={champion && <Who t={t} champion={champion} />}>
-        {champion && <Links t={t} state={state} champion={champion} />}
+        <Links t={t} state={state} />
       </PageHeader>
       <BuildBar t={t} state={state} />
       {champion ? (
@@ -61,13 +62,13 @@ function Who({ t, champion }: Omit<OfChampion, "state">) {
   );
 }
 
-/** the other pages about the champion, and the file all of this is from */
-function Links({ t, state, champion }: OfChampion) {
-  const { alias } = champion;
-  const folder = alias.toLowerCase();
+/** the other pages about the champion, and the file all of this is from: there before the champion
+ *  is, so that nothing below them moves */
+function Links({ t, state }: ChampionPageProps) {
+  const alias = state.picks.value.key;
   return (
     <>
-      <a class="chip" href={`/${state.patch}/game/data/characters/${folder}/?view=model`}>
+      <a class="chip" href={`/${state.patch}/game/data/characters/${alias}/?view=model`}>
         {t("in3d")}
       </a>
       <a class="chip" href={soundsUrl(state.patch, alias)}>
@@ -76,7 +77,7 @@ function Links({ t, state, champion }: OfChampion) {
       <a class="chip" href={championChangesUrl(alias)}>
         {t("changes")}
       </a>
-      <a class="chip" href={fileOf(state.patch, "champions", folder)} title={t("file")}>
+      <a class="chip" href={fileOf(state.patch, "champions", alias)} title={t("file")}>
         JSON
       </a>
     </>
@@ -89,6 +90,7 @@ function Worked({ t, state, champion }: OfChampion) {
   const build = state.build.value;
   const worn = state.worn.value.map((item) => inMode(item, mode));
   const stats = statsOf(champion, build, worn);
+  useAbilityInAddress();
   const setup: Setup = { level: build.level, stats, worn, given: state.given.value };
   return (
     <>

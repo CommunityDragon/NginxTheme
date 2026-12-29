@@ -1,5 +1,5 @@
-// The listbox: the notices above it, the rows (with the field empty, recents in two labelled
-// groups) and the button under it.
+// The listbox: the notices above it, the rows (recents and pages found by name in labelled groups)
+// and the button under it.
 import type { ComponentChildren, FunctionComponent } from "preact";
 import type { PaletteState } from "../state/use-palette";
 import { ResultRow } from "./ResultRow";
@@ -10,13 +10,13 @@ export interface ResultListProps {
   palette: PaletteState;
 }
 
-/** the listbox (with the field empty, recents in two groups) */
+/** the listbox: files alone, or in groups: recent searches and files, champions and items and files */
 export const ResultList: FunctionComponent<ResultListProps> = ({ palette }) => {
-  const { tr: translate, rows, empty } = palette;
+  const { tr: translate, rows, empty, thingCount } = palette;
   const options = rows.map((row, index) => (
     <ResultRow key={row.key} palette={palette} row={row} index={index} />
   ));
-  // recents: two labelled groups of options inside the listbox
+  // labelled groups of options inside the listbox
   const group = (id: string, label: string, children: ComponentChildren[]) =>
     children.length ? (
       <div role="group" key={id} aria-labelledby={id}>
@@ -45,7 +45,14 @@ export const ResultList: FunctionComponent<ResultListProps> = ({ palette }) => {
               group("cds-hq", "palette.recent", options.slice(0, palette.recentSearchCount)),
               group("cds-hf", "palette.opened", options.slice(palette.recentSearchCount)),
             ]
-          : options}
+          : null}
+        {thingCount > 0
+          ? [
+              group("cds-ht", "tools.numbers", options.slice(0, thingCount)),
+              group("cds-hr", "palette.files", options.slice(thingCount)),
+            ]
+          : null}
+        {!empty && thingCount === 0 ? options : null}
       </div>
       {buttonUnder(palette)}
     </>

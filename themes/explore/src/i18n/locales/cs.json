@@ -523,6 +523,7 @@
   "palette": {
     "label": "Hledat soubory",
     "placeholder": "Hledat soubory a složky",
+    "placeholderNames": "Hledat soubory, šampiony, předměty",
     "folder": "Tato složka",
     "patch": "Celý patch",
     "noFolder": "Tato složka není v seznamu souborů, proto se místo ní prohledává celý patch.",
@@ -531,6 +532,11 @@
     "dlPct": "Stahování seznamu souborů… {pct}",
     "dlHint": "Stačí jednou pro každý patch. Seznam se pak uloží v tomto zařízení.",
     "dlFolder": "Výsledky z této složky se zobrazí, jakmile dorazí její část seznamu.",
+    "files": "Soubory",
+    "item": "Předmět",
+    "rune": "Runa",
+    "augment": "Augmentace",
+    "passive": "Pasivní",
     "partial": "Zobrazují se zatím zaindexované soubory",
     "nResults": {
       "one": "{n} výsledek",

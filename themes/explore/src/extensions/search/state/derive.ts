@@ -11,19 +11,21 @@ export interface Shown {
   /** the field is empty: the rows are the recents */
   empty: boolean;
   recent: Recent;
+  /** champions, items and so on found by name */
+  things: Row[];
   results: ShownResults | null;
 }
 
-/** the rows: results, or recents when the box is empty (recentSearchCount of them are searches,
- *  the rest files) */
-export function buildRows(patch: string, { empty, recent, results }: Shown) {
+/** the rows: things and results, or recents when the box is empty (recentSearchCount of them are
+ *  searches, the rest files) */
+export function buildRows(patch: string, { empty, recent, things, results }: Shown) {
   if (empty) {
     const searches = recent.q.map((query) => recentSearchRow(query));
     const files = recent.f.map((url) => recentFileRow(patch, url));
     return { rows: [...searches, ...files], recentSearchCount: searches.length };
   }
-  const rows = results ? results.items.map((hit) => resultRow(patch, hit)) : [];
-  return { rows, recentSearchCount: 0 };
+  const files = results ? results.items.map((hit) => resultRow(patch, hit)) : [];
+  return { rows: [...things, ...files], recentSearchCount: 0 };
 }
 
 /** a recent search: choosing it puts it back in the field */
@@ -83,8 +85,8 @@ export function errorKeyOf(loadStatus: LoadStatus | null) {
   return "palette.errFailed";
 }
 
-/** the path of the row the user chose ("" for the first row, which is only the default, and for
- *  the recents) */
+/** the path of the file the user chose, `chosen` in the list of files ("" for the first row, which
+ *  is only the default, and for the recents) */
 export function chosenPathOf(results: ShownResults | null, chosen: number, empty: boolean) {
   if (empty || results === null || chosen <= 0) {
     return "";
@@ -109,6 +111,8 @@ export interface FactsInput {
   shorterFormAfter: string;
   empty: boolean;
   rowCount: number;
+  /** how many of the rows are champions, items and so on, not files */
+  thingCount: number;
   /** loading takes a while */
   slow: boolean;
   /** more results may still be asked for */
@@ -136,11 +140,12 @@ export function paletteFacts(input: FactsInput): PaletteFacts {
   // these results answer what is in the field (or the shorter form searched for it)
   const now = !empty && results?.query === input.searchedText;
   const hasItems = results !== null && results.items.length > 0;
-  const none = now && results?.isFinal === true && !hasItems;
+  const none = now && results?.isFinal === true && !hasItems && input.thingCount === 0;
 
   return {
     errorKey: errorKeyOf(loadStatus),
     rowCount: input.rowCount,
+    thingCount: input.thingCount,
     empty,
     now,
     none,
@@ -182,6 +187,8 @@ export interface Facts {
   errorKey: string;
   /** rows shown */
   rowCount: number;
+  /** ... and how many of them are not files */
+  thingCount: number;
   empty: boolean;
   /** the results answer what is in the field (or the shorter form searched for it) */
   now: boolean;
@@ -289,7 +296,7 @@ function statusBeforeCopy(facts: StatusFacts, translate: Translate, tn: Translat
     return { countText: "", announcement };
   }
 
-  const countText = countOf(results, tn);
+  const countText = countOf(results, facts.thingCount, tn);
   if (!results.isExact) {
     return { countText, announcement: "" };
   }
@@ -301,24 +308,23 @@ function statusBeforeCopy(facts: StatusFacts, translate: Translate, tn: Translat
 
 /** while the list downloads: the rows so far are partial results (or the recents), and the line
  *  says it downloads */
-function downloadStatus({ empty, rowCount }: Facts, translate: Translate): Status {
+function downloadStatus({ empty, rowCount, thingCount }: Facts, translate: Translate): Status {
   const announcement = translate("palette.dl");
   if (rowCount === 0) {
     return { countText: "", announcement };
   }
-  return {
-    countText: empty ? translate("palette.dl") : translate("palette.partial"),
-    announcement,
-  };
+  const hasFiles = !empty && rowCount > thingCount;
+  return { countText: translate(hasFiles ? "palette.partial" : "palette.dl"), announcement };
 }
 
-/** the results counted: exact, at least (still counting), or nothing yet */
-function countOf(results: ShownResults, tn: TranslatePlural) {
+/** the results counted with the things above them: exact, at least (still counting), or nothing yet */
+function countOf(results: ShownResults, thingCount: number, tn: TranslatePlural) {
+  const total = results.total + thingCount;
   if (results.isExact) {
-    return tn("palette.nResults", results.total);
+    return tn("palette.nResults", total);
   }
   if (results.total) {
-    return tn("palette.nMore", results.total);
+    return tn("palette.nMore", total);
   }
   return "";
 }

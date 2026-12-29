@@ -510,6 +510,7 @@
   "palette": {
     "label": "Cerca file",
     "placeholder": "Cerca file e cartelle",
+    "placeholderNames": "Cerca file, campioni, oggetti",
     "folder": "Questa cartella",
     "patch": "Tutta la patch",
     "noFolder": "Questa cartella non è nell’elenco dei file, quindi la ricerca avviene in tutta la patch.",
@@ -518,6 +519,11 @@
     "dlPct": "Download dell’elenco dei file… {pct}",
     "dlHint": "Serve solo una volta per patch. Poi l’elenco resta su questo dispositivo.",
     "dlFolder": "I risultati di questa cartella compaiono non appena arriva la sua parte dell’elenco.",
+    "files": "File",
+    "item": "Oggetto",
+    "rune": "Runa",
+    "augment": "Impianto",
+    "passive": "Passiva",
     "partial": "Solo i file indicizzati finora",
     "nResults": {
       "one": "{n} risultato",

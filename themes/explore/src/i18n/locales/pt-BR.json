@@ -510,6 +510,7 @@
   "palette": {
     "label": "Buscar arquivos",
     "placeholder": "Buscar arquivos e pastas",
+    "placeholderNames": "Buscar arquivos, campeões, itens",
     "folder": "Esta pasta",
     "patch": "Patch inteiro",
     "noFolder": "Esta pasta não está na lista de arquivos, então a busca é feita no patch inteiro.",
@@ -518,6 +519,11 @@
     "dlPct": "Baixando a lista de arquivos… {pct}",
     "dlHint": "Só é necessário uma vez por patch. Depois, a lista fica guardada neste dispositivo.",
     "dlFolder": "Os resultados desta pasta aparecem assim que a parte dela na lista chegar.",
+    "files": "Arquivos",
+    "item": "Item",
+    "rune": "Runa",
+    "augment": "Aprimoramento",
+    "passive": "Passiva",
     "partial": "Mostrando os arquivos já indexados",
     "nResults": {
       "one": "{n} resultado",

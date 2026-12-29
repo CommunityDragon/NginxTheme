@@ -1,0 +1,184 @@
+// What a search finds by name next to files: champions, abilities, items, runes and augments. Pure:
+// the names come from the server's list (./use-things.ts reads it).
+import type { Span } from "./types";
+
+/** one entry of cdragon/names/<language>.json */
+export interface Thing {
+  kind: "champion" | "ability" | "item" | "rune" | "augment";
+  /** "ahri", "3078"; an ability has its champion's */
+  key: string;
+  /** an ability's key, P for a passive */
+  slot?: string;
+  name: string;
+  /** when that is another name */
+  english?: string;
+  /** a champion's title, the champion of an ability, the tree of a rune */
+  about?: string;
+  icon?: string;
+}
+
+/** a thing whose name fits, and how it shows */
+export interface Match {
+  thing: Thing;
+  name: Span;
+}
+
+/** a text without what people leave out: accents, apostrophes, capitals */
+interface Folded {
+  text: string;
+  /** where each letter was in the text before */
+  from: number[];
+  /** where the words start */
+  starts: Set<number>;
+}
+
+interface Entry {
+  thing: Thing;
+  name: Folded;
+  english: Folded;
+  about: Folded;
+}
+
+/** the list, ready to be searched */
+export type Names = Entry[];
+
+const LETTER = /[\p{L}\p{N}]/u;
+const JOINS = /['’`.]/;
+/** scripts that write no spaces between words */
+const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
+
+/** "Kai'Sa" is "kaisa", one word; "Nunu & Willump" is "nunuwillump" with two */
+function fold(text = ""): Folded {
+  const from: number[] = [];
+  const starts = new Set<number>();
+  let folded = "";
+  let isInside = false;
+
+  for (let at = 0; at < text.length; at++) {
+    if (!LETTER.test(text[at])) {
+      isInside &&= JOINS.test(text[at]);
+      continue;
+    }
+    if (!isInside) {
+      starts.add(folded.length);
+    }
+    isInside = true;
+
+    const plain = text[at].normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    for (const letter of plain) {
+      folded += letter;
+      from.push(at);
+    }
+  }
+  return { text: folded, from, starts };
+}
+
+export const readNames = (things: Thing[]): Names =>
+  things.map((thing) => ({
+    thing,
+    name: fold(thing.name),
+    english: fold(thing.english),
+    about: fold(thing.kind === "ability" ? thing.about : ""),
+  }));
+
+/** a part of a folded text, [start, end) */
+type Part = [number, number];
+
+/** where a word of the query is in a name: at the start of a word, or anywhere without spaces */
+function partOf(name: Folded, word: string): Part | undefined {
+  const isAnywhere = NO_SPACES.test(word);
+  for (let at = name.text.indexOf(word); at >= 0; at = name.text.indexOf(word, at + 1)) {
+    if (isAnywhere || name.starts.has(at)) {
+      return [at, at + word.length];
+    }
+  }
+  return undefined;
+}
+
+/** how well a name fits, the lowest best */
+interface Fit {
+  rank: number;
+  parts: Part[];
+}
+
+const WHOLE = 0;
+const START = 1;
+const WORDS = 2;
+
+/** the name is the text, starts with it, or has all its words */
+function fitOf(name: Folded, words: string[]): Fit | undefined {
+  const asked = words.join("");
+  if (name.text.startsWith(asked)) {
+    return { rank: name.text === asked ? WHOLE : START, parts: [[0, asked.length]] };
+  }
+  const parts = words.map((word) => partOf(name, word));
+  return parts.every((part) => part !== undefined) ? { rank: WORDS, parts } : undefined;
+}
+
+/** "ahri q", "ahri charm": the champion, and the ability's key or a part of its name */
+function abilityFit({ thing, name, about }: Entry, words: string[]): Fit | undefined {
+  const slot = thing.slot?.toLowerCase();
+  const others = words.filter((word) => !partOf(about, word));
+  if (others.length === 0 || others.length === words.length) {
+    return undefined;
+  }
+  const parts = others.map((word) => (word === slot ? undefined : partOf(name, word)));
+  const fits = others.every((word, index) => word === slot || parts[index] !== undefined);
+  return fits ? { rank: WORDS, parts: parts.filter((part) => part !== undefined) } : undefined;
+}
+
+/** the English name, a champion's name in the files ("monkeyking"): nothing to mark in the name */
+function otherFit({ thing, english }: Entry, words: string[]): Fit | undefined {
+  const fit = fitOf(english, words);
+  if (fit) {
+    return { rank: fit.rank, parts: [] };
+  }
+  const isAlias = thing.kind === "champion" && thing.key.startsWith(words.join(""));
+  return isAlias ? { rank: START, parts: [] } : undefined;
+}
+
+const bestFit = (entry: Entry, words: string[]) =>
+  fitOf(entry.name, words) ?? otherFit(entry, words) ?? abilityFit(entry, words);
+
+/** the parts of the name to mark, in the name as it is written */
+const spanOf = ({ thing, name }: Entry, { parts }: Fit): Span => ({
+  text: thing.name,
+  start: 0,
+  end: thing.name.length,
+  ranges: parts.flatMap(([start, end]) => [name.from[start], name.from[end - 1] + 1]),
+});
+
+/** what only a file's name or path has */
+const IS_PATH = /[/\\*_]|\.\w/;
+/** one letter fits too much, unless it is a whole syllable */
+const LEAST_LETTERS = 2;
+/** the files stay in sight below them */
+const MOST = 4;
+
+/** what people look for most comes first */
+const KINDS = ["champion", "item", "rune", "ability", "augment"];
+
+const byKind = (a: Thing, b: Thing) =>
+  KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.name.length - b.name.length;
+
+/** the few things that fit a search best */
+export function thingsFor(names: Names, query: string): Match[] {
+  const words = query
+    .split(/\s+/)
+    .map((word) => fold(word).text)
+    .filter((word) => word !== "");
+  const letters = words.join("");
+  const isTooShort = letters.length < LEAST_LETTERS && !NO_SPACES.test(letters);
+  if (isTooShort || IS_PATH.test(query)) {
+    return [];
+  }
+
+  const found = names.flatMap((entry) => {
+    const fit = bestFit(entry, words);
+    return fit ? [{ entry, fit }] : [];
+  });
+  found.sort((a, b) => a.fit.rank - b.fit.rank || byKind(a.entry.thing, b.entry.thing));
+  return found
+    .slice(0, MOST)
+    .map(({ entry, fit }) => ({ thing: entry.thing, name: spanOf(entry, fit) }));
+}

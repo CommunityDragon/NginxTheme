@@ -510,6 +510,7 @@
   "palette": {
     "label": "Rechercher des fichiers",
     "placeholder": "Rechercher des fichiers et des dossiers",
+    "placeholderNames": "Rechercher fichiers, champions, objets",
     "folder": "Ce dossier",
     "patch": "Tout le patch",
     "noFolder": "Ce dossier n’est pas dans la liste des fichiers : la recherche porte donc sur tout le patch.",
@@ -518,6 +519,11 @@
     "dlPct": "Téléchargement de la liste des fichiers… {pct}",
     "dlHint": "Une seule fois par patch. La liste est ensuite conservée sur cet appareil.",
     "dlFolder": "Les résultats de ce dossier apparaissent dès que sa partie de la liste est chargée.",
+    "files": "Fichiers",
+    "item": "Objet",
+    "rune": "Rune",
+    "augment": "Optimisation",
+    "passive": "Passif",
     "partial": "Affichage des fichiers déjà indexés",
     "nResults": {
       "one": "{n} résultat",
