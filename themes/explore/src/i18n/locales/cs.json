@@ -361,6 +361,7 @@
     "docs": "Jak je RAW uspořádaný a jak na něj odkazovat.",
     "inside": "Najdi text ve všech souborech JSON, textech a skriptech jednoho patche najednou.",
     "sounds": "Hlášky a efekty každého šampiona, hlasatelé a hudba k poslechu a stažení.",
+    "numbers": "Skutečná čísla každé schopnosti, předmětu a runy na jakékoli úrovni.",
     "changes": "Co změnil každý patch: šampioni, předměty a všechno nové.",
     "compare": "Jeden soubor ve dvou patchích a každá hodnota, řádek nebo obrázek, které se liší.",
     "model": "Otáčejte šampiony a jejich skiny a sledujte, jak se hýbou.",

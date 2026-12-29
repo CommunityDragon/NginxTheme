@@ -343,6 +343,7 @@
     "docs": "Hogyan épül fel a RAW, és hogyan linkelhetsz rá.",
     "inside": "Keress szöveget egy patch összes JSON-, szöveg- és szkriptfájljában egyszerre.",
     "sounds": "Minden hős szövegei és effektjei, a bemondók és a zene, meghallgatásra és letöltésre.",
+    "numbers": "Minden képesség, tárgy és rúna valódi számai, bármilyen szinten.",
     "changes": "Mit változtattak az egyes frissítések: hősök, tárgyak és minden újdonság.",
     "compare": "Egy fájl két frissítésben, minden eltérő értékkel, sorral és képpel.",
     "model": "Forgasd körbe a hősöket és kinézeteiket, és nézd, hogyan mozognak.",

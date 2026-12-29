@@ -334,6 +334,7 @@
     "docs": "Cara RAW disusun dan cara membuat tautan ke file-nya.",
     "inside": "Temukan teks di semua file JSON, teks, dan skrip sebuah patch sekaligus.",
     "sounds": "Voice line dan efek setiap champion, announcer, dan musik, untuk diputar dan diunduh.",
+    "numbers": "Angka asli setiap skill, item, dan rune, di level berapa pun.",
     "changes": "Yang diubah setiap patch: champion, item, dan semua yang baru.",
     "compare": "Satu file di dua patch, dengan setiap nilai, baris, atau gambar yang berbeda.",
     "model": "Putar champion dan skin mereka, lalu lihat gerakannya.",

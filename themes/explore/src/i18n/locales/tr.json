@@ -343,6 +343,7 @@
     "docs": "RAW klasörlerinin düzeni ve bunlara nasıl bağlantı verileceği.",
     "inside": "Bir yamanın bütün JSON, metin ve betik dosyalarında aynı anda metin ara.",
     "sounds": "Her şampiyonun replikleri ve efektleri, sunucular ve müzik, dinlemek ve indirmek için.",
+    "numbers": "Her yetenek, eşya ve rünün gerçek sayıları, istediğin seviyede.",
     "changes": "Her yamanın değiştirdikleri: şampiyonlar, eşyalar ve yeni olan her şey.",
     "compare": "İki yamadaki tek bir dosya ve farklı olan her değer, satır veya resim.",
     "model": "Şampiyonları ve kostümlerini döndür, hareketlerini izle.",

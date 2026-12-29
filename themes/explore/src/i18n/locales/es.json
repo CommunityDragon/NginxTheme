@@ -352,6 +352,7 @@
     "docs": "Cómo se organiza RAW y cómo enlazar a sus archivos.",
     "inside": "Encuentra texto en todos los archivos JSON, de texto y de script de un parche a la vez.",
     "sounds": "Las frases y los efectos de cada campeón, los presentadores y la música, para escuchar y descargar.",
+    "numbers": "Los números reales de cada habilidad, objeto y runa, a cualquier nivel.",
     "changes": "Lo que cambió cada parche: campeones, objetos y todo lo nuevo.",
     "compare": "Un archivo en dos parches, con cada valor, línea o imagen que es diferente.",
     "model": "Gira a los campeones y sus aspectos y míralos moverse.",
