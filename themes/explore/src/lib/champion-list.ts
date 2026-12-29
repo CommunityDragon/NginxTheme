@@ -4,6 +4,8 @@ import { getLocalized, langAttributeOf } from "./localized";
 
 /** a champion of the list */
 export interface ListedChampion {
+  /** its number: the ids of its skins begin with it */
+  id: number;
   /** its name in the files, in lower case: monkeyking */
   key: string;
   /** its name in the game: Wukong */
@@ -43,9 +45,10 @@ export async function loadChampionList(patch: string): Promise<ChampionList> {
   const lang = langAttributeOf(locale);
   const champions = rows
     .filter(({ id }) => id > 0)
-    .map(({ alias, name, description = "", squarePortraitPath, roles = [] }) => {
+    .map(({ id, alias, name, description = "", squarePortraitPath, roles = [] }) => {
       const isSwapped = locale === SWAPPED_LOCALE && description !== "";
       return {
+        id,
         key: alias.toLowerCase(),
         name: isSwapped ? description : name,
         title: isSwapped ? name : description,
