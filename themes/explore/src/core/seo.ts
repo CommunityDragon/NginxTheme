@@ -16,6 +16,7 @@ import { loadLazyDictionary } from "./ext/lazy-dict";
 import type { Route } from "./route";
 import { breadcrumbs } from "./seo-breadcrumbs";
 import {
+  GAME_VIEW_DESCRIPTIONS,
   ORIGINS,
   SITE_NAME,
   SUBJECT_DESCRIPTIONS,
@@ -157,6 +158,10 @@ function titleView(page: Page) {
       const main = `seo.s.${view}`;
       const [key, english] = secondPage?.description ?? [main, SUBJECT_DESCRIPTIONS[main]];
       return phrase(CD, key, english, { name: CD.subject.name, g: translatedGame(page) });
+    }
+    const ofGame = GAME_VIEW_DESCRIPTIONS[`${CD.gameRoot}/${view}`];
+    if (ofGame) {
+      return CD.t(...ofGame);
     }
     return CD.t(`seo.v.${view}`, VIEW_DESCRIPTIONS[`seo.v.${view}`]);
   });

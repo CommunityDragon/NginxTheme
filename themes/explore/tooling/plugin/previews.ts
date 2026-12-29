@@ -5,6 +5,7 @@
 // same dictionaries.
 import { CN } from "../../../../shared/tooling/editions.ts";
 import {
+  GAME_VIEW_DESCRIPTIONS,
   SUBJECT_DESCRIPTIONS,
   SUBJECT_PAGES,
   TOOL_VIEWS,
@@ -54,6 +55,10 @@ export function emitPreviews(
             isTool: TOOL_VIEWS.has(view),
           },
         ]),
+      ),
+      /** <game>/<view> -> the description of a view that has other things in that game */
+      gameViews: Object.fromEntries(
+        Object.entries(GAME_VIEW_DESCRIPTIONS).map(([page, [key]]) => [page, text(key)]),
       ),
       /** ?view= with one champion -> its description, with {name} and {g} (the game) */
       champion: Object.fromEntries(
