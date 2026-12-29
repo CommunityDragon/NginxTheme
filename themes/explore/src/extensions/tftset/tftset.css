@@ -703,6 +703,9 @@
   .roll {
     grid-template-columns: minmax(0, 1fr);
   }
+  .round-table :is(th, td) {
+    padding: 0 1px;
+  }
   .level-bars {
     gap: 3px;
   }
@@ -712,6 +715,12 @@
   }
   .shop-card.is-chance .shop-card__header {
     flex-wrap: wrap;
+  }
+}
+/* eleven levels beside each other */
+@media (max-width: 380px) {
+  .level-bars b {
+    font-size: 10.5px;
   }
 }
 @media (pointer: coarse) {
