@@ -1,7 +1,7 @@
 // One thing of a game whose changes show through all patches, other than a champion of League or TFT: an
 // item, a rune, a trait, an agent, a card. Its place in the address is that of its file on the server:
 // items/3153.
-import type { Entry } from "./files.ts";
+import { type Entry, placeOf } from "./files.ts";
 import { changesWithNames } from "./own-names.ts";
 
 /** what the page says over the changes of a thing */
@@ -19,10 +19,6 @@ export function thingIn(address: string) {
   const place = address.toLowerCase();
   return PLACE.test(place) ? place : "";
 }
-
-/** where the history of an entry is: "items/3153", "agents/rift" */
-export const placeOf = (kind: string, { key, id }: Pick<Entry, "key" | "id">) =>
-  `${kind}/${(key || String(id ?? "")).toLowerCase().replaceAll("/", "_")}`;
 
 /** the thing as the newest patch that changed it has it; undefined when that patch does not load */
 export async function subjectAt(

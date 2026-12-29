@@ -24,11 +24,10 @@ import {
   type PatchChanges,
   type PatchInfo,
   patchList,
-  thingHistory,
 } from "./files";
 import { buildName, patchName } from "./names";
 import { versionName } from "./other-games";
-import { changesWithNames } from "./own-names";
+import { changesWithNames, historyWithNames } from "./own-names";
 import { createTextList } from "./text-list";
 import type { TextFilters } from "./texts";
 import { type Subject, subjectAt } from "./thing";
@@ -120,7 +119,7 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
 
     try {
       if (asked) {
-        const moments = await thingHistory(game, asked, stopped);
+        const moments = await historyWithNames(game, asked, stopped);
         // the name of a champion is in their list
         const found = thing && (await subjectAt(game, moments[0].patch, thing, stopped));
         stopped.throwIfAborted();

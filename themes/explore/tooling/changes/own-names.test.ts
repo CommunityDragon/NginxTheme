@@ -5,7 +5,7 @@ import { test } from "node:test";
 import type { PatchChanges } from "../../src/extensions/changes/state/files.ts";
 
 Object.assign(globalThis, { window: { CD: { lang: "de", disabledExtensions: {} } } });
-const { localeOfNames, readNames, withOwnNames } = await import(
+const { historyWithOwnNames, localeOfNames, readNames, withOwnNames } = await import(
   "../../src/extensions/changes/state/own-names.ts"
 );
 const { goneThings, isAnythingFitting } = await import(
@@ -76,6 +76,18 @@ test("powers and the cards of a deck have theirs", () => {
   ]);
 });
 
+test("a history has the names of its newest patch", () => {
+  const moments = [
+    { patch: "1.2", parts: [{ slot: "C", key: "Updraft", name: { en: "Updraft" }, changes: [] }] },
+  ];
+  const names = readNames([
+    { kind: "agent", key: "Wind", name: "Jett", english: "Jett" },
+    { kind: "ability", key: "Wind/Updraft", name: "Aufwind", english: "Updraft" },
+  ]);
+  const [{ parts }] = historyWithOwnNames("agents/wind", moments, names);
+  assert.deepEqual(parts[0].name, { en: "Updraft", own: "Aufwind" });
+});
+
 test("the filter finds both names, and what is gone", () => {
   for (const word of ["krone", "CROWN", "episch", "relikt", "ahri", ""]) {
     assert.ok(isAnythingFitting(named, word), word);
@@ -86,5 +98,6 @@ test("the filter finds both names, and what is gone", () => {
 
 test("only languages the game has are asked for", () => {
   assert.equal(localeOfNames("val"), "de_de");
-  assert.equal(localeOfNames("lol"), "");
+  assert.equal(localeOfNames("lol"), "de_de");
+  assert.equal(localeOfNames("tft"), "");
 });

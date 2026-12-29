@@ -49,6 +49,8 @@
   margin: 0;
   color: var(--muted);
   white-space: pre-line;
+  /* "(+2.4/4.8/7.2/9.6/12" is one word */
+  overflow-wrap: anywhere;
 }
 .text-diff del {
   color: var(--faint);

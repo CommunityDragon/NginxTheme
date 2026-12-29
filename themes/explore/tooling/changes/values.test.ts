@@ -6,6 +6,7 @@ import type { Change } from "../../src/extensions/changes/state/files.ts";
 
 Object.assign(globalThis, { window: { CD: { lang: "en" } } });
 const { basisOf, labelOf, written } = await import("../../src/extensions/changes/state/values.ts");
+const { nameInChinese } = await import("../../src/extensions/changes/state/chinese.ts");
 const { roundsOf } = await import("../../src/extensions/changes/state/match-rules.ts");
 
 const ENGLISH = new URL("../../src/extensions/changes/i18n/en.json", import.meta.url);
@@ -95,4 +96,12 @@ test("the rounds of a stage are said in the page's words", () => {
   assert.equal(roundsOf(text, words as never), "Spieler, Karussell, duel");
   assert.equal(roundsOf(null, words as never), "");
   assert.equal(basisOf(change("rounds.3", []), t as never), 'inStage {"n":"3"}');
+});
+
+test("Riot's names of numbers, in the Chinese of the page", () => {
+  assert.equal(nameInChinese("BaseDamage", "zh"), "基础伤害");
+  assert.equal(nameInChinese("BaseDamage", "zh-TW"), "基礎傷害");
+  assert.equal(nameInChinese("SlowDuration", "zh-HK"), "減速時間");
+  assert.equal(nameInChinese("BaseDamage", "de"), undefined);
+  assert.equal(nameInChinese("SomethingElse", "zh"), undefined);
 });

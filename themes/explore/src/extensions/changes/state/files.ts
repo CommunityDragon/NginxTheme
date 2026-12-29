@@ -102,6 +102,14 @@ export interface PatchChanges {
   numbers: { kind: string; entries: Entry[] }[];
 }
 
+/** the names and sentences of a patch of League in one language; the keys begin with the place of a thing:
+ *  "items/3153", "champions/ahri/Q", and "skins/103085" for a new one */
+export interface Words {
+  names: Record<string, string>;
+  /** what the changes called "text" were and are; a side is not there when it is new or gone */
+  texts?: Record<string, { from?: string; to?: string }>;
+}
+
 /** a patch in the list of all patches */
 export interface PatchInfo {
   patch: string;
@@ -159,6 +167,18 @@ export const patchChanges = (folder: string, signal: AbortSignal) =>
 /** all patches that changed a thing ("champions/ahri", "items/3153"), newest first */
 export const thingHistory = (game: string, place: string, signal: AbortSignal) =>
   askService<Moment[]>(`/changes/${game}/history/${place}.json`, signal);
+
+/** where the history of an entry is: "items/3153", "agents/rift" */
+export const placeOf = (kind: string, { key, id }: Pick<Entry, "key" | "id">) =>
+  `${kind}/${(key || String(id ?? "")).toLowerCase().replaceAll("/", "_")}`;
+
+/** the words of a patch of League */
+export const wordsOfPatch = (patch: string, locale: string, signal: AbortSignal) =>
+  askService<Words>(`/changes/lol/words/${patch}/${locale}.json`, signal);
+
+/** the words for a thing's history, by patch */
+export const wordsOfHistory = (place: string, locale: string, signal: AbortSignal) =>
+  askService<Record<string, Words>>(`/changes/lol/words-of/${locale}/${place}`, signal);
 
 export const tftChampions = (signal: AbortSignal) =>
   askService<TftChampion[]>("/changes/tft/champions.json", signal);

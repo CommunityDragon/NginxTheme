@@ -55,6 +55,23 @@ const NAMES: Record<string, string> = {
   ItemQuantity: "装备数量",
 };
 
+/** the characters above that are written differently in Taiwan and Hong Kong, each before its other form */
+const TRADITIONAL =
+  "础礎伤傷总總额額术術强強击擊减減时時间間续續晕暈却卻护護疗療动動对對获獲几幾币幣数數备備装裝";
+
+const inTraditional = (word: string) =>
+  [...word]
+    .map((sign) => {
+      const at = TRADITIONAL.indexOf(sign);
+      return at >= 0 && at % 2 === 0 ? TRADITIONAL[at + 1] : sign;
+    })
+    .join("");
+
 /** "BaseDamage" -> "基础伤害" on a Chinese page, undefined for the rest */
-export const nameInChinese = (name: string) =>
-  window.CD.lang.startsWith("zh") ? NAMES[name] : undefined;
+export function nameInChinese(name: string, lang = window.CD.lang) {
+  const word = NAMES[name];
+  if (!word || !lang.startsWith("zh")) {
+    return undefined;
+  }
+  return lang === "zh-TW" || lang === "zh-HK" ? inTraditional(word) : word;
+}

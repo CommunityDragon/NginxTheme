@@ -1,0 +1,92 @@
+// The names and sentences of League's changes in the page's language
+// (src/extensions/changes/state/league-words.ts).
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { PatchChanges } from "../../src/extensions/changes/state/files.ts";
+import { historyWithWords, withWords } from "../../src/extensions/changes/state/league-words.ts";
+
+const parts = [
+  {
+    slot: "E",
+    name: { en: "Shuriken Flip" },
+    changes: [
+      { what: "text", from: { en: "30%" }, to: { en: "50%" } },
+      { what: "cooldown", from: [12], to: [10] },
+    ],
+  },
+];
+const sword = { id: 1036, name: { en: "Long Sword" } };
+
+const patch: PatchChanges = {
+  patch: "16.24",
+  previous: "16.23",
+  new: [{ kind: "skins", list: [{ id: 103085, name: { en: "Spirit Blossom Ahri" } }] }],
+  numbers: [
+    { kind: "champions", entries: [{ id: 166, key: "Akshan", name: { en: "Akshan" }, parts }] },
+    {
+      kind: "items",
+      entries: [
+        {
+          id: 3153,
+          name: { en: "Blade" },
+          parts: [
+            {
+              changes: [
+                { what: "recipe", from: null, to: [sword] },
+                { what: "text", from: null, to: { en: "New" } },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const words = {
+  names: {
+    "skins/103085": "Seelenblumen-Ahri",
+    "champions/akshan/E": "Heldenschwung",
+    "items/3153": "Klinge",
+    "items/1036": "Langschwert",
+  },
+  texts: {
+    "champions/akshan/E": { from: "30 %", to: "50 %" },
+    "items/3153": { from: "Alt" },
+  },
+};
+const inGerman = withWords(patch, words);
+
+test("names and abilities have their own, and what has none stays English", () => {
+  const [akshan] = inGerman.numbers[0].entries;
+  assert.equal(inGerman.new[0].list[0].name.own, "Seelenblumen-Ahri");
+  assert.deepEqual(akshan.name, { en: "Akshan" });
+  assert.deepEqual(akshan.parts[0].name, { en: "Shuriken Flip", own: "Heldenschwung" });
+});
+
+test("both sides of a sentence are in the page's language, or not there", () => {
+  const [text, cooldown] = inGerman.numbers[0].entries[0].parts[0].changes;
+  assert.deepEqual(text.from, { en: "30%", own: "30 %" });
+  assert.deepEqual(text.to, { en: "50%", own: "50 %" });
+  assert.deepEqual(cooldown.to, [10]);
+
+  const [, sentence] = inGerman.numbers[1].entries[0].parts[0].changes;
+  assert.deepEqual(sentence.from, { own: "Alt" });
+  assert.equal(sentence.to, null);
+});
+
+test("what an item is made of has its name", () => {
+  const [recipe] = inGerman.numbers[1].entries[0].parts[0].changes;
+  assert.equal(recipe.from, null);
+  assert.deepEqual(recipe.to, [{ ...sword, name: { en: "Long Sword", own: "Langschwert" } }]);
+});
+
+test("each patch of a history has its own words, and one without them is as it was", () => {
+  const moments = [
+    { patch: "16.24", parts },
+    { patch: "11.1", parts },
+  ];
+  const [now, old] = historyWithWords("champions/akshan", moments, { "16.24": words });
+  assert.equal(now.parts[0].name?.own, "Heldenschwung");
+  assert.deepEqual(old.parts, parts);
+});

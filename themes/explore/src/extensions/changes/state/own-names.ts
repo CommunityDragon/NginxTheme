@@ -1,22 +1,30 @@
-// The names of VALORANT, 2XKO and Legends of Runeterra in the page's language. The server's list of what
-// changed has them in English and Chinese; the games' own lists of names (cdragon/names) in every language.
+// What changed in the page's language. The server's list of changes has names in English and Chinese. League
+// has the other languages in files next to it (league-words.ts); VALORANT, 2XKO and Legends of Runeterra
+// have them in the games' own lists of names (cdragon/names).
 import { riotLocale } from "../../../lib/localized.ts";
 import {
   changesFolder,
   type Entry,
+  type Moment,
   type NamedThing,
   namesOfPatch,
   type Part,
   type PatchChanges,
   patchChanges,
+  placeOf,
   type Text,
   type Thing,
+  thingHistory,
   type Value,
+  wordsOfHistory,
+  wordsOfPatch,
 } from "./files.ts";
+import { historyWithWords, withWords } from "./league-words.ts";
 import { oneOf } from "./other-games.ts";
 
 /** the languages with names of their own, besides English and the Chinese that is there already */
 const LANGUAGES: Record<string, RegExp> = {
+  lol: /^(?!en_|zh_cn)/,
   val: /^(?:ar_ae|de_de|es_es|es_mx|fr_fr|id_id|it_it|ja_jp|ko_kr|pl_pl|pt_br|ru_ru|th_th|tr_tr|vi_vn|zh_tw)$/,
   "2xko": /^(?:ar_ae|de_de|es_es|es_mx|fr_fr|ja_jp|ko_kr|pt_br|th_th|tr_tr)$/,
   lor: /^(?:de_de|es_es|es_mx|fr_fr|it_it|ja_jp|ko_kr|pl_pl|pt_br|ru_ru|th_th|tr_tr|vi_vn|zh_tw)$/,
@@ -36,24 +44,55 @@ export async function changesWithNames(
   signal: AbortSignal,
 ): Promise<PatchChanges> {
   const locale = localeOfNames(game);
-  // without them the changes are there all the same
-  const namesIn = (version: string) =>
-    namesOfPatch(`${game}/${version}`, locale, signal).then(
-      ({ file }) => readNames(file.names),
-      () => readNames([]),
-    );
-
-  const [changes, names] = await Promise.all([
-    patchChanges(changesFolder(game, patch, build), signal),
-    locale ? namesIn(patch) : undefined,
-  ]);
-  if (!names) {
-    return changes;
+  const load = patchChanges(changesFolder(game, patch, build), signal);
+  if (!locale || (game === "lol" && build)) {
+    return load;
   }
 
+  // without names the changes are there all the same
+  if (game === "lol") {
+    const [changes, words] = await Promise.all([
+      load,
+      wordsOfPatch(patch, locale, signal).catch(() => undefined),
+    ]);
+    return words ? withWords(changes, words) : changes;
+  }
+
+  const namesIn = (version: string) => gameNames(`${game}/${version}`, locale, signal);
+  const [changes, names] = await Promise.all([load, namesIn(patch)]);
   const hasGone = changes.new.some(({ removed = [] }) => removed.length > 0);
   return withOwnNames(changes, names, hasGone ? await namesIn(changes.previous) : readNames([]));
 }
+
+/** all patches that changed a thing ("champions/ahri"), with the names in the page's language where the
+ *  game has them */
+export async function historyWithNames(
+  game: string,
+  place: string,
+  signal: AbortSignal,
+): Promise<Moment[]> {
+  const locale = localeOfNames(game);
+  const load = thingHistory(game, place, signal);
+  if (!locale) {
+    return load;
+  }
+
+  if (game === "lol") {
+    const words = wordsOfHistory(place, locale, signal).catch(() => ({}));
+    return historyWithWords(place, await load, await words);
+  }
+
+  const moments = await load;
+  const names = await gameNames(`${game}/${moments[0].patch}`, locale, signal);
+  return historyWithOwnNames(place, moments, names);
+}
+
+/** the game's list of names in one patch, empty when it does not load */
+const gameNames = (folder: string, locale: string, signal: AbortSignal) =>
+  namesOfPatch(folder, locale, signal).then(
+    ({ file }) => readNames(file.names),
+    () => readNames([]),
+  );
 
 /** finds a name by its kind and key */
 type Names = Map<string, NamedThing>;
@@ -101,6 +140,18 @@ export function withOwnNames(patch: PatchChanges, names: Names, before: Names): 
       entries: entries.map((entry) => entryWith(names, kind, entry)),
     })),
   };
+}
+
+/** the history of the thing at a place ("agents/rift"), with the names of its newest patch */
+export function historyWithOwnNames(place: string, moments: Moment[], names: Names): Moment[] {
+  const [kind] = place.split("/");
+  const own = [...names.values()].find(
+    (one) => one.kind === oneOf(kind) && placeOf(kind, one) === place,
+  );
+  return moments.map(({ patch, parts }) => ({
+    patch,
+    parts: entryWith(names, kind, { key: own?.key, name: {}, parts }).parts,
+  }));
 }
 
 /** "" when the game has only the English one */

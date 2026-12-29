@@ -3,10 +3,9 @@ import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
 import { addressOf } from "../state/address";
-import type { Entry } from "../state/files";
+import { type Entry, placeOf } from "../state/files";
 import { nameLang, nameOf } from "../state/names";
 import { pageOf, pictureOf, signClass } from "../state/other-games";
-import { placeOf } from "../state/thing";
 import { PartList } from "./EntryCard";
 
 /** ThingEntry's props */
