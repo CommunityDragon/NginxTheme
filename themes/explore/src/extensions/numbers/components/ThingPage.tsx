@@ -19,7 +19,9 @@ import { isCurrent, pictureOf } from "../state/lists";
 import { knownModes, modeName, USUAL_MODE } from "../state/modes";
 import { amountOf, statName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
+import { THING_STEPS } from "../state/steps";
 import { AbilityText } from "./AbilityText";
+import { History } from "./History";
 import { ModeLinks } from "./ModeLinks";
 import { Notice } from "./Notice";
 import { PageHeader } from "./PageHeader";
@@ -63,6 +65,7 @@ export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
         <div class="ability-card__more">
           <ModeLinks t={t} state={state} thing={thing} />
           <AllNumbers title={t("allNumbers")} numbers={numbersOf(shown)} lang={textLang} />
+          <History t={t} state={state} of={THING_STEPS} />
         </div>
         <SincePart t={t} state={state} since={state.compared.value?.thing} />
       </section>

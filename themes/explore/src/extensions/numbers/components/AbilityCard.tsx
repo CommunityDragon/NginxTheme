@@ -12,6 +12,7 @@ import { formsOf, questionsOf, type Setup, usualAnswer, wearerOf } from "../stat
 import { highestRank } from "../state/work-out";
 import { AbilityText } from "./AbilityText";
 import { CastFacts } from "./CastFacts";
+import { History } from "./History";
 import { ModeLinks } from "./ModeLinks";
 import { NumberField } from "./NumberField";
 import { SincePart } from "./SincePart";
@@ -126,6 +127,7 @@ function Form({ t, state, ability, setup, rank }: AbilityCardProps & { rank: num
       <div class="ability-card__more">
         <ModeLinks t={t} state={state} thing={ability} />
         <AllNumbers title={t("allNumbers")} numbers={numbersOf(shown)} lang={textLang} />
+        <History t={t} state={state} of={ability.spell} anchor={abilityId(ability.slot)} />
       </div>
       <SincePart
         t={t}

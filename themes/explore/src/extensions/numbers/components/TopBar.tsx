@@ -3,9 +3,9 @@
 import type { FunctionComponent } from "preact";
 import { KindBar } from "../../../components/KindBar";
 import type { Translate } from "../../../lib/dict";
-import { TEST_SERVER } from "../../../lib/versions";
 import { KINDS } from "../state/address";
 import { modeName } from "../state/modes";
+import { patchName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
 import { Choice } from "./Choice";
 
@@ -51,13 +51,11 @@ if (import.meta.env.MODE === "development") {
 
 /** the same page in another patch; as wide before the patches are known */
 function PatchChoice({ t, state }: TopBarProps) {
-  const nameOf = (version: string) =>
-    version === TEST_SERVER ? t("testServer") : t("patchN", { patch: version });
   return (
     <Choice label={t("patch")} value={state.shown.value} onPick={state.toPatch}>
       {state.versions.value.map((version) => (
         <option key={version} value={version}>
-          {nameOf(version)}
+          {patchName(version, t)}
         </option>
       ))}
     </Choice>

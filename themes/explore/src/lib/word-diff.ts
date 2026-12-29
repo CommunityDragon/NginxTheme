@@ -47,6 +47,21 @@ export function wordDiff(before: string, after: string, isCode = false): Piece[]
   return pieces;
 }
 
+/** how many words and spaces stay next to what is different */
+const NEAR = 14;
+
+/** the pieces without what is far from anything different: "… dealing 40 magic damage …" */
+export const shortened = (pieces: Piece[]) =>
+  pieces.map((piece, index) => {
+    const words = piece.kind === "same" ? (piece.text.match(WORDS) ?? []) : [];
+    const after = index === 0 ? "" : words.slice(0, NEAR).join("").trimEnd();
+    const before = index === pieces.length - 1 ? "" : words.slice(-NEAR).join("").trimStart();
+    const isLong = after.length + before.length < piece.text.length - NEAR;
+    return words.length > 0 && isLong
+      ? { ...piece, text: [after, "…", before].filter(Boolean).join(" ") }
+      : piece;
+  });
+
 /** common[i][j]: how many pieces old[i..] and now[j..] share, in order */
 function commonLengths(old: string[], now: string[]) {
   const common = Array.from({ length: old.length + 1 }, () => new Uint16Array(now.length + 1));

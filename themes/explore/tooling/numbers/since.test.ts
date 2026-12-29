@@ -88,6 +88,7 @@ test("an item", () => {
       { what: "moveSpeedPercent", from: "5%", to: "" },
     ],
     text: undefined,
+    details: undefined,
   });
   assert.deepEqual(thingSince(cap, undefined, asIs), { rows: [], isNew: true });
 });

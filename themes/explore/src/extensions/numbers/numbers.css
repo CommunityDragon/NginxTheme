@@ -245,6 +245,45 @@
   margin-top: 6px;
 }
 
+/* ---- what each patch changed ---- */
+.fold > p {
+  margin: 8px 0 0;
+}
+.history {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.history > li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 2px 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--hover-strong);
+}
+.history h4 {
+  margin: 0;
+  color: var(--fg);
+  font-size: inherit;
+  font-weight: 600;
+}
+.history a:hover {
+  text-decoration: underline;
+}
+.history dl,
+.history p {
+  margin: 0;
+}
+.history dl + p,
+.history p + p {
+  margin-top: 6px;
+}
+.history .change:first-child {
+  padding-top: 0;
+}
+
 /* ---- the item picker ---- */
 .item-picker {
   width: min(860px, calc(100vw - 32px));
@@ -310,6 +349,9 @@
   }
 }
 @media (max-width: 640px) {
+  .history > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .numbers-choices {
     flex: 1 1 100%;
     margin-left: 0;

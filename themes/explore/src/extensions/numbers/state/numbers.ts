@@ -1,7 +1,7 @@
 // The page's state as signals: what is picked, the build a champion is worked out with, and what the
 // files have about both.
 import { batch, computed, effect, signal } from "@preact/signals";
-import { ServiceError } from "../../../lib/service";
+import { versionBefore, versionShown } from "../../../lib/versions";
 import { newPage, toTop, toWhereItWas } from "../../../lib/view-pages";
 import { showSubject } from "../../../lib/view-subject";
 import {
@@ -18,10 +18,12 @@ import {
   type Augment,
   type Champion,
   type Item,
+  isMissing,
   loadChampion,
-  NOT_FOUND,
   type Rune,
+  withParts,
 } from "./files";
+import { createHistory } from "./history";
 import { createLibrary } from "./library";
 import { modesForChampion, modesOf, USUAL_MODE } from "./modes";
 import { createOlder } from "./older";
@@ -89,6 +91,22 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   const listMode = computed(() => oneOf(listModes.value));
 
   const older = createOlder(patch, picks, mode, ended);
+  /** the champion or thing itself, once it is there */
+  const shown = computed(() =>
+    picks.value.kind === "champions"
+      ? champion.value
+      : thing.value && withParts(items.value, thing.value),
+  );
+  const history = createHistory(patch, picks, shown, ended);
+  /** a patch that has it, for the page of one that does not; "" when none is known */
+  const foundIn = computed(() => {
+    const newest = history.loaded.value?.versions[0];
+    if (!newest) {
+      return "";
+    }
+    const all = older.versions.value;
+    return newest.data ? versionShown(all, "latest") : versionBefore(all, newest.patch);
+  });
 
   /** the page's address says what shows, without a new entry */
   function writeAddress() {
@@ -186,8 +204,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
       }
     } catch (error) {
       if (!stopped.aborted) {
-        const isMissing = error instanceof ServiceError && error.status === NOT_FOUND;
-        status.value = isMissing ? "none" : "failed";
+        status.value = isMissing(error) ? "none" : "failed";
       }
     }
   }
@@ -229,6 +246,8 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   return {
     ...library,
     ...older,
+    history,
+    foundIn,
     patch,
     picks,
     build,

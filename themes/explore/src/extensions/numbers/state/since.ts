@@ -3,9 +3,9 @@ import { wordDiff } from "../../../lib/word-diff.ts";
 import type { Ability, Augment, Champion, Described, Item, Rune } from "./files";
 import { amountOf } from "./names.ts";
 
-/** a number that is another one now */
+/** a number or a name that is another one now */
 export interface Difference {
-  /** "cooldown", or a stat: "health" */
+  /** "cooldown", "name", or a stat: "health" */
   what: string;
   /** it is what a champion gains of the stat with a level */
   isPerLevel?: boolean;
@@ -19,10 +19,16 @@ export interface Since {
   rows: Difference[];
   /** both texts, when they are not the same */
   text?: { from: string; to: string };
+  /** both texts of the lines the game shows while Shift is down */
+  details?: { from: string; to: string };
   /** what was in its place, when that was something else */
   other?: { name: string; text: string };
   /** nothing was in its place */
   isNew?: boolean;
+  /** it was there, and is no longer */
+  isGone?: boolean;
+  /** the shop sells it since then, or no longer does */
+  shop?: "in" | "out";
 }
 
 /** the whole champion: its base stats, and each form of an ability by its name in the files */
@@ -52,6 +58,9 @@ function textSince(from: string, to: string): Pick<Since, "text"> & { isOther: b
   if (from === to) {
     return { isOther: false };
   }
+  if (from === "" || to === "") {
+    return { text: { from, to }, isOther: false };
+  }
   const same = wordDiff(from, to)
     .filter(({ kind }) => kind === "same")
     .reduce((length, { text }) => length + text.length, 0);
@@ -63,12 +72,17 @@ function describedSince(now: Described, then: Described, rows: Difference[]): Si
   if (isOther) {
     return { rows: differing(rows), other: { name: then.name, text: then.description } };
   }
-  return { rows: differing(rows), text };
+  const [from, to] = [then.details ?? "", now.details ?? ""];
+  return {
+    rows: differing([{ what: "name", from: then.name, to: now.name }, ...rows]),
+    text,
+    details: from === to ? undefined : { from, to },
+  };
 }
 
 const LISTS = ["cooldown", "recharge", "charges", "range"] as const;
 
-function abilitySince(now: Ability, then: Ability | undefined): Since {
+export function abilitySince(now: Ability, then: Ability | undefined): Since {
   if (!then) {
     return { rows: [], isNew: true };
   }
@@ -79,7 +93,7 @@ function abilitySince(now: Ability, then: Ability | undefined): Since {
 }
 
 /** an ability and what the same key does in another form */
-const forms = (ability: Ability) => [ability, ...(ability.shapes ?? [])];
+export const forms = (ability: Ability) => [ability, ...(ability.shapes ?? [])];
 
 const STATS = [
   "health",
@@ -97,7 +111,10 @@ const STATS = [
 /** the game counts these per 5 seconds, its files per second */
 const SECONDS: Record<string, number> = { healthRegen: 5, manaRegen: 5 };
 
-function baseStat(champion: Champion, stat: string, isPerLevel: boolean) {
+/** what the histories have of a champion too */
+export type KnownChampion = Pick<Champion, "stats" | "abilities">;
+
+function baseStat(champion: KnownChampion, stat: string, isPerLevel: boolean) {
   const value = champion.stats[isPerLevel ? `${stat}PerLevel` : stat] ?? 0;
   if (value === 0) {
     return "";
@@ -108,27 +125,55 @@ function baseStat(champion: Champion, stat: string, isPerLevel: boolean) {
     : exact(value * (SECONDS[stat] ?? 1));
 }
 
+export const statsSince = (now: KnownChampion, then: KnownChampion) =>
+  differing(
+    STATS.flatMap((what) =>
+      [false, true].map((isPerLevel) => ({
+        what,
+        isPerLevel,
+        from: baseStat(then, what, isPerLevel),
+        to: baseStat(now, what, isPerLevel),
+      })),
+    ),
+  );
+
+/** what an ability was in an older patch: the same one, or else what its key did */
+export function abilityBefore(
+  { spell, slot }: Ability,
+  now: KnownChampion,
+  then: KnownChampion,
+): Ability | undefined {
+  const old = then.abilities.flatMap(forms);
+  const isStillThere = (one: Ability) =>
+    now.abilities.flatMap(forms).some((form) => form.spell === one.spell);
+  return (
+    old.find((one) => one.spell === spell) ??
+    old.find((one) => one.slot === slot && !isStillThere(one))
+  );
+}
+
 /** `then` is the champion in the older patch */
 export function championSince(now: Champion, then: Champion, inMode: InMode): ChampionSince {
-  const old = then.abilities.flatMap(forms).map(inMode);
-  const known = new Set(now.abilities.flatMap(forms).map(({ spell }) => spell));
-  /** the same ability, or else the one its key had before */
-  const before = ({ spell, slot }: Ability) =>
-    old.find((one) => one.spell === spell) ??
-    old.find((one) => one.slot === slot && !known.has(one.spell));
+  const abilities = now.abilities.flatMap(forms).map((form): [string, Since] => {
+    const before = abilityBefore(form, now, then);
+    return [form.spell, abilitySince(inMode(form), before && inMode(before))];
+  });
+  return { stats: statsSince(now, then), abilities: new Map(abilities) };
+}
 
-  const stats = STATS.flatMap((what) =>
-    [false, true].map((isPerLevel) => ({
-      what,
-      isPerLevel,
-      from: baseStat(then, what, isPerLevel),
-      to: baseStat(now, what, isPerLevel),
-    })),
-  );
-  const abilities = now.abilities
-    .flatMap(forms)
-    .map((form): [string, Since] => [form.spell, abilitySince(inMode(form), before(form))]);
-  return { stats: differing(stats), abilities: new Map(abilities) };
+/** what it is made of, in any order */
+const partsOf = ({ parts = [] }: Item) => [...parts].sort().join(", ");
+
+/** what an item costs, is made of and gives */
+function itemRows(now: Item, then: Item): Difference[] {
+  const stats = [...new Set([...Object.keys(then.stats), ...Object.keys(now.stats)])];
+  const amount = (item: Item, what: string) =>
+    item.stats[what] ? amountOf(what, item.stats[what]) : "";
+  return [
+    { what: "price", from: exact(then.priceTotal), to: exact(now.priceTotal) },
+    { what: "parts", from: partsOf(then), to: partsOf(now) },
+    ...stats.map((what) => ({ what, from: amount(then, what), to: amount(now, what) })),
+  ];
 }
 
 /** `then` is the thing in the older patch, undefined when it did not have it */
@@ -140,18 +185,18 @@ export function thingSince(
   if (!then) {
     return { rows: [], isNew: true };
   }
-  const rows: Difference[] = [];
   if ("price" in now && "price" in then) {
-    rows.push({ what: "price", from: exact(then.priceTotal), to: exact(now.priceTotal) });
-    for (const what of new Set([...Object.keys(then.stats), ...Object.keys(now.stats)])) {
-      const amount = (stats: Record<string, number>) =>
-        stats[what] ? amountOf(what, stats[what]) : "";
-      rows.push({ what, from: amount(then.stats), to: amount(now.stats) });
-    }
+    const since = describedSince(inMode(now), inMode(then), itemRows(now, then));
+    return now.inStore === then.inStore ? since : { ...since, shop: now.inStore ? "in" : "out" };
   }
+
+  const rows =
+    "rarity" in now && "rarity" in then
+      ? [{ what: "rarity", from: then.rarity, to: now.rarity }]
+      : [];
   return describedSince(inMode(now), inMode(then), rows);
 }
 
 /** whether nothing about it is different */
-export const isSame = ({ rows, text, other, isNew }: Since) =>
-  rows.length === 0 && !text && !other && !isNew;
+export const isSame = ({ rows, text, details, other, isNew, isGone, shop }: Since) =>
+  rows.length === 0 && !(text || details || other || isNew || isGone || shop);

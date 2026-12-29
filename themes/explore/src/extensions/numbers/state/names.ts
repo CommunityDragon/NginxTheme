@@ -2,6 +2,7 @@
 
 import { inPercent, written } from "../../../lib/amounts.ts";
 import type { Translate } from "../../../lib/dict";
+import { TEST_SERVER } from "../../../lib/versions.ts";
 import type { Stats } from "./stats.ts";
 
 /** the game counts what a champion restores per 5 seconds, its files per second */
@@ -34,6 +35,10 @@ export function statName(stat: string, t: Translate) {
   const name = t(key);
   return name === key ? "" : name;
 }
+
+/** "Patch 16.24", or the test server */
+export const patchName = (version: string, t: Translate) =>
+  version === TEST_SERVER ? t("testServer") : t("patchN", { patch: version });
 
 /** one cell of a champion's stats */
 export interface StatCell {

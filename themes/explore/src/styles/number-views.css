@@ -287,16 +287,16 @@
 .ability-card__more:not(:empty) {
   margin-top: 12px;
 }
-.all-numbers summary {
+.fold summary {
   cursor: pointer;
 }
-.all-numbers summary:hover {
+.fold summary:hover {
   color: var(--fg);
 }
-.all-numbers summary .num {
+.fold summary .num {
   color: var(--faint);
 }
-.all-numbers[open] {
+.fold[open] {
   flex: 1 1 100%;
 }
 .all-numbers dl {
@@ -462,7 +462,7 @@
     width: 44px;
     height: 44px;
   }
-  .all-numbers summary {
+  .fold summary {
     padding: 10px 0;
   }
 }

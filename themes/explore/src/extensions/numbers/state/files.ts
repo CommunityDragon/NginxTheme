@@ -84,6 +84,8 @@ export interface Item extends Described {
   price: number;
   priceTotal: number;
   from: number[];
+  /** what it is made of by name, once somebody asked (withParts) */
+  parts?: string[];
   to: number[];
   categories: string[];
   inStore: boolean;
@@ -118,14 +120,29 @@ export const textLang = langAttributeOf(locale);
 export const fileOf = (patch: string, kind: string, champion?: string, language = locale) =>
   `/${patch}/cdragon/${kind}/${language}${champion ? `/${champion}` : ""}.json`;
 
-export const NOT_FOUND = 404;
+const NOT_FOUND = 404;
+
+export const isMissing = (error: unknown) =>
+  error instanceof ServiceError && error.status === NOT_FOUND;
+
+/** what an address says is there, or undefined */
+export async function ifThere<T>(url: string, stopped: AbortSignal) {
+  try {
+    return await askService<T>(url, stopped);
+  } catch (error) {
+    if (isMissing(error)) {
+      return undefined;
+    }
+    throw error;
+  }
+}
 
 /** a file in the page's language, or in English: the game came later in some languages */
 async function load<T>(patch: string, kind: string, signal: AbortSignal, champion?: string) {
   try {
     return await askService<T>(fileOf(patch, kind, champion), signal);
   } catch (error) {
-    if (locale === ENGLISH || !(error instanceof ServiceError) || error.status !== NOT_FOUND) {
+    if (locale === ENGLISH || !isMissing(error)) {
       throw error;
     }
     return askService<T>(fileOf(patch, kind, champion, ENGLISH), signal);
@@ -152,6 +169,15 @@ export const numbersOf = ({ formulas = {}, values = {} }: Numbers): [string, str
     list.map(written).join("/"),
   ]),
 ];
+
+/** things with the names of what they are made of, for comparing with patches that had other items */
+export function withParts<T extends Item | Rune | Augment>(things: T[], thing: T): T {
+  if (!("from" in thing)) {
+    return thing;
+  }
+  const parts = thing.from.flatMap((id) => things.find((one) => one.id === id)?.name ?? []);
+  return { ...thing, parts };
+}
 
 /** a thing with the numbers and texts it has in a mode */
 export function inMode<T extends Described>(thing: T, mode: string): T {

@@ -15,7 +15,7 @@ export const AllNumbers: FunctionComponent<AllNumbersProps> = ({ title, numbers,
     return null;
   }
   return (
-    <details class="all-numbers">
+    <details class="fold all-numbers">
       <summary>
         {title} <span class="num">{numbers.length}</span>
       </summary>

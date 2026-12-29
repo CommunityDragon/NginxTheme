@@ -6,6 +6,8 @@ import { textLang } from "../state/files";
 import { statCells, statName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
 import type { Stats } from "../state/stats";
+import { STATS_STEPS } from "../state/steps";
+import { History } from "./History";
 import { NumberField } from "./NumberField";
 import { StatsSince } from "./SincePart";
 
@@ -44,6 +46,9 @@ export const StatsCard: FunctionComponent<StatsCardProps> = ({ t, state, stats, 
           value={attackDamage}
           onChange={(value) => state.setBuild({ attackDamage: value })}
         />
+      </div>
+      <div class="ability-card__more">
+        <History t={t} state={state} of={STATS_STEPS} />
       </div>
       <StatsSince t={t} state={state} />
     </section>

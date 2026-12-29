@@ -2,7 +2,6 @@
 import { computed, effect, type ReadonlySignal, signal } from "@preact/signals";
 import { langAttributeOf } from "../../../lib/localized";
 import { hasNumbers } from "../../../lib/numbers-url";
-import { askService, ServiceError } from "../../../lib/service";
 import { TEST_SERVER, versionShown, versionsOf } from "../../../lib/versions";
 import type { Picks } from "./address";
 import {
@@ -12,10 +11,11 @@ import {
   ENGLISH,
   fileOf,
   type Item,
+  ifThere,
   inMode,
   locale,
-  NOT_FOUND,
   type Rune,
+  withParts,
 } from "./files";
 import { USUAL_MODE } from "./modes";
 import { championSince, thingSince } from "./since";
@@ -33,20 +33,6 @@ interface Both {
 /** `failed`: the older patch did not answer */
 export type SinceStatus = "off" | "waiting" | "done" | "failed";
 
-const isMissing = (error: unknown) => error instanceof ServiceError && error.status === NOT_FOUND;
-
-/** what an address says is there, or undefined */
-async function ifThere<T>(url: string, stopped: AbortSignal) {
-  try {
-    return await askService<T>(url, stopped);
-  } catch (error) {
-    if (isMissing(error)) {
-      return undefined;
-    }
-    throw error;
-  }
-}
-
 /** a champion, or a thing of a list; `isKnown` is false when the patch has no such file */
 async function find(patch: string, picks: Picks, language: string, stopped: AbortSignal) {
   const { kind, key } = picks;
@@ -58,7 +44,9 @@ async function find(patch: string, picks: Picks, language: string, stopped: Abor
     fileOf(patch, kind, undefined, language),
     stopped,
   );
-  return { isKnown: file !== undefined, found: file?.[kind].find(({ id }) => String(id) === key) };
+  const things = file?.[kind] ?? [];
+  const thing = things.find(({ id }) => String(id) === key);
+  return { isKnown: file !== undefined, found: thing && withParts(things, thing) };
 }
 
 /** both in the page's language, or in English when the game did not have that one yet */
