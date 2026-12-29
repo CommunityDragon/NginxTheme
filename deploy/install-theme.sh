@@ -145,10 +145,11 @@ fi
 
 # ask the local nginx. The vhosts' sub_filter rewrites the analytics tag in HTML responses, so
 # pages are checked for the build's script reference, and that (unfiltered) script by its hash.
-origin() { curl -fsS -H "Host: $HOST" "http://127.0.0.1$1" || die "nginx did not serve $1"; }
+# An nginx that takes connections but never answers must fail the deploy, not hold it.
+origin() { curl -fsS --max-time 30 -H "Host: $HOST" "http://127.0.0.1$1" || die "nginx did not serve $1"; }
 # the same path on the Chinese domain, which nginx has only with TLS
 origin_cn() {
-  curl -fsS --resolve "$CN_HOST:443:127.0.0.1" "https://$CN_HOST$1" || die "nginx did not serve $CN_HOST$1"
+  curl -fsS --max-time 30 --resolve "$CN_HOST:443:127.0.0.1" "https://$CN_HOST$1" || die "nginx did not serve $CN_HOST$1"
 }
 loads() { # <origin|origin_cn> <path>
   body=$("$1" "$2") # whole body first: grep -q closing the pipe early would fail curl
@@ -158,7 +159,7 @@ for u in $SERVED; do loads origin "$u"; loads origin_cn "$u"; done
 for p in $WHOLE; do loads origin "/.theme/$p"; done
 for p in $PAGES; do origin "/.theme/$p" > /dev/null; done
 if [ -n "$MISSING" ]; then
-  code=$(curl -sS -o missing.html -w '%{http_code}' -H "Host: $HOST" "http://127.0.0.1$MISSING") ||
+  code=$(curl -sS --max-time 30 -o missing.html -w '%{http_code}' -H "Host: $HOST" "http://127.0.0.1$MISSING") ||
     die "nginx did not answer $MISSING"
   [ "$code" = 404 ] || die "$MISSING at the origin is $code, not 404"
   grep -qF "/.theme/$mark" missing.html || die "$MISSING at the origin is not the theme's 404"
