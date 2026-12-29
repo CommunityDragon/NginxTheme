@@ -314,9 +314,13 @@ function setAlternates(CD: CDGlobal, search: string) {
   }
 }
 
-/** the game in the UI language, "" outside a game */
+/** the game in the UI language, "" outside a game; a view can show another one than its folder is of */
 function translatedGame(page: Page): string {
   const { CD } = page;
+  const { game } = CD.subject ?? {};
+  if (game) {
+    return CD.t(`games.${game}`, GAME_NAMES[game]);
+  }
   return CD.gameRoot ? CD.t(`games.${CD.gameRoot}`, page.gameName) : "";
 }
 

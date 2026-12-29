@@ -9,6 +9,8 @@ export interface ViewSubject {
   params: Record<string, string>;
   /** a page about it besides its main one, with a title of its own (core/seo-tables.ts): "history" */
   page?: string;
+  /** the game it is of when its folder is another one's: "tft" below a patch of League */
+  game?: string;
 }
 
 /** says what the view shows from now on; undefined for its overview */
