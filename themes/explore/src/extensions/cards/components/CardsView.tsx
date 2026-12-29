@@ -1,7 +1,7 @@
 // The view's main column: a list with its filters, or one of its things.
 import type { FunctionComponent } from "preact";
-import { FilterSelect } from "../../../components/FilterSelect";
 import { KindBar } from "../../../components/KindBar";
+import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
 import { KINDS } from "../state/address";
 import type { CardsState } from "../state/cards";
@@ -24,7 +24,6 @@ export interface CardsViewProps {
 /** everything in #center; what is under the row of lists slides from page to page */
 export const CardsView: FunctionComponent<CardsViewProps> = ({ t, state }) => {
   const { kind, key } = state.picks.value;
-  const versions = state.versions.value;
   return (
     <>
       <KindBar
@@ -32,15 +31,7 @@ export const CardsView: FunctionComponent<CardsViewProps> = ({ t, state }) => {
         shown={kind}
         onShow={(id) => state.pick({ kind: KINDS.find((one) => one === id) ?? "cards", key: "" })}
       >
-        <div class="view-version">
-          <FilterSelect
-            label={t("version")}
-            choices={versions.map((version) => ({ id: version, name: version }))}
-            picked={state.versionInUse.value}
-            onPick={state.toVersion}
-            isAlwaysPicked
-          />
-        </div>
+        <VersionSelect label={t("version")} state={state} />
       </KindBar>
       <div key={`${kind}/${key}`} class="view-page">
         {key === "" ? <List t={t} state={state} /> : <Page t={t} state={state} />}

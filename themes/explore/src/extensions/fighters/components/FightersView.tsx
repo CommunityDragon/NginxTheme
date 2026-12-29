@@ -1,8 +1,8 @@
 // The view's main column: a list with its filters, or one of its things.
 import type { FunctionComponent } from "preact";
 import { FilterChips } from "../../../components/FilterChips";
-import { FilterSelect } from "../../../components/FilterSelect";
 import { KindBar } from "../../../components/KindBar";
+import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
 import { COLLECTIBLES, TABS, tabOf } from "../state/address";
 import type { FightersState } from "../state/fighters";
@@ -30,15 +30,7 @@ export const FightersView: FunctionComponent<FightersViewProps> = ({ t, state })
         shown={tab}
         onShow={(id) => state.pick({ kind: TABS.find((one) => one === id) ?? "fighters", key: "" })}
       >
-        <div class="view-version">
-          <FilterSelect
-            label={t("version")}
-            choices={state.versions.value.map((version) => ({ id: version, name: version }))}
-            picked={state.versionInUse.value}
-            onPick={state.toVersion}
-            isAlwaysPicked
-          />
-        </div>
+        <VersionSelect label={t("version")} state={state} />
       </KindBar>
       {tab === "collectibles" && (
         <FilterChips
