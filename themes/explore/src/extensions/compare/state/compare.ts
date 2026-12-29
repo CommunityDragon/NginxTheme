@@ -2,12 +2,12 @@
 import { computed, signal } from "@preact/signals";
 import { compareUrl } from "../../../lib/compare-url";
 import { pageUrl } from "../../../lib/page-url";
+import { versionBefore, versionShown, versionsOf } from "../../../lib/versions";
 import { showSubject } from "../../../lib/view-subject";
 import type { CompareReply, CompareRequest, Comparison } from "../../../workers/compare/protocol";
 import { picksInAddress } from "./address";
 import { type FileHistory, GAME, historyOf } from "./history";
 import { kindOf, readableOf } from "./kinds";
-import { versionBefore, versionShown, versionsOf } from "./versions";
 
 export type Compare = ReturnType<typeof createCompare>;
 export type Status = "waiting" | "done" | "failed";

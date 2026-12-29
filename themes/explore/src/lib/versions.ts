@@ -1,9 +1,9 @@
 // The versions of a game, from the listing nginx writes of its folder.
-import { askService } from "../../../lib/service";
-import { serviceUrl } from "../../../lib/service-url";
+import { askService } from "./service";
+import { serviceUrl } from "./service-url";
 
 const NUMBERED = /^\d+(?:\.\d+)+$/;
-const TEST_SERVER = "pbe";
+export const TEST_SERVER = "pbe";
 
 /** 16.10 comes after 16.9 */
 const byVersion = new Intl.Collator("en", { numeric: true }).compare;
