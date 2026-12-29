@@ -77,7 +77,7 @@ export function placesApi({ id, entry, view, signal }: Owner): PageApi {
       fail(id, `place ${place} is for the extension of the route's view`);
     }
     const element = document.querySelector<HTMLElement>(spec.at);
-    if (!element) {
+    if (!element && !spec.optional) {
       fail(id, `place ${place}: ${spec.at} is not in the page`);
     }
     return element;

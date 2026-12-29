@@ -201,7 +201,7 @@ rule throws in development and is logged in production.
 | `nav.after`      | stack | `#no`                   | after the top bar                                       |                                   | navmenu                                                 |
 | `nav.actions`    | stack | `#nav>.wrap`            | buttons at the top bar's right end                      |                                   | store, (run-time ones)                                  |
 | `footer.actions` | stack | `.site-footer__buttons` | buttons in the footer's first column, before Discord    |                                   | store, (run-time ones)                                  |
-| `notice.actions` | stack | `.notice__actions`      | buttons in the notice, before Hide                      |                                   | store, (run-time ones)                                  |
+| `notice.actions` | stack | `.notice__actions`      | buttons in the notice, before Hide; not on all pages    |                                   | store, (run-time ones)                                  |
 | `patch.recent`   | owned | `#ppRecent`             | the patch popover's recent list                         |                                   | patch                                                   |
 | `nf.path`        | owned | `#nfPath`               | the 404 page's path                                     | the 404 page                      | nf                                                      |
 | `overlay`        | stack | `body`                  | dialogs, popovers and palettes over the page            |                                   | cdn, navmenu, search, settings, store                   |

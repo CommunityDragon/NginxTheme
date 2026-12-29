@@ -19,6 +19,8 @@ export interface PlaceSpec<Kind extends "stack" | "owned" = "stack" | "owned"> {
   first?: true;
   /** the classes every box gets */
   box?: string;
+  /** some pages do not have it: what an extension puts there is then not shown, and nobody is told */
+  optional?: true;
   /** only for the extension whose view the route shows (contributes.view) */
   view?: true;
   /** what core put in an owned place is not put back when its owner turns off */
@@ -65,7 +67,14 @@ export const PLACES: { [P in StackPlace]: PlaceSpec<"stack"> } & {
   // the buttons of the nav's right end, the footer's brand column and the donation notice
   "nav.actions": { at: "#nav>.wrap", kind: "stack", public: true },
   "footer.actions": { at: ".site-footer__buttons", kind: "stack", public: true, first: true },
-  "notice.actions": { at: ".notice__actions", kind: "stack", public: true, first: true },
+  "notice.actions": {
+    at: ".notice__actions",
+    kind: "stack",
+    public: true,
+    first: true,
+    // the Chinese pages have no notice
+    optional: true,
+  },
   "patch.recent": { at: "#ppRecent", kind: "owned" },
   "nf.path": {
     at: "#nfPath",
