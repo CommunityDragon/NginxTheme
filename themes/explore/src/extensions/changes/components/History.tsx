@@ -58,11 +58,11 @@ export const History: FunctionComponent<HistoryProps> = ({ t, changes }) => {
             <article key={patch} class="changes-card changes-entry">
               <header class="changes-entry__header">
                 <h3>{patchName(patch, t)}</h3>
-                <a class="text-link" href={`/lol/${patch}/${addressOf({})}`}>
+                <a class="text-link" href={`/${changes.game}/${patch}/${addressOf({})}`}>
                   {t("wholePatch")}
                 </a>
               </header>
-              <PartList t={t} patch={patch} parts={parts} />
+              <PartList t={t} folder={`${changes.game}/${patch}`} parts={parts} />
             </article>
           ))}
         </div>

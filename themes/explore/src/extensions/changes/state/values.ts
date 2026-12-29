@@ -90,6 +90,9 @@ export function spelledOut(name: string) {
   return [first.charAt(0).toUpperCase() + first.slice(1), ...rest].join(" ");
 }
 
+/** TFT writes +15% as a factor of 1.15 and as what that adds: "AttackSpeedMinusOne" is 0.15 */
+const PLUS_ONE = /MinusOne$/;
+
 /** a word of the extension's strings, or undefined when it has none for this key */
 function known(t: Translate, key: string) {
   const text = t(key);
@@ -98,7 +101,8 @@ function known(t: Translate, key: string) {
 
 /** what a change is called: "Cooldown", "Base damage", "Total damage" */
 export function labelOf(change: Change, t: Translate) {
-  const [kind, name = ""] = change.what.split(".");
+  const [kind, riotName = ""] = change.what.split(".");
+  const name = riotName.replace(PLUS_ONE, "");
   // a name nobody knows yet is a hash
   const spelled = name.startsWith("{") ? t("unnamed") : spelledOut(name);
   switch (kind) {
@@ -116,6 +120,13 @@ export function labelOf(change: Change, t: Translate) {
 
 /** what the number goes with: "bonus attack damage", "at level 18", "levels 1 to 18" */
 export function basisOf(change: Change, t: Translate) {
+  if (change.per === "star") {
+    return t("perStar");
+  }
+  if (change.per === "units") {
+    return t("withUnits", { n: (change.units ?? []).join(" / ") });
+  }
+
   const stat = change.by ?? change.what.split(".")[2] ?? "";
   const isPerLevel = [change.from, change.to].some((side) => numbersOf(side).length === LEVELS);
   if (isPerLevel || stat.startsWith("levels")) {
@@ -125,6 +136,7 @@ export function basisOf(change: Change, t: Translate) {
   if (atLevel) {
     return t("atLevel", { n: atLevel[1] });
   }
+
   // a second one in the same formula is counted: "ap2"
   const match = /^(?:(base|bonus) )?([a-zA-Z ]+?)\d*$/.exec(stat);
   if (!match || match[2] === "number" || match[2] === "stat") {

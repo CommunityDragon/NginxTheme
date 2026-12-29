@@ -3,9 +3,9 @@
 import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../api";
 import { gameUrl } from "../../../lib/game-data";
+import { COST_COLORS } from "../../../lib/tft-costs";
 import { softHyphenate, widthInLetters } from "../../../lib/view-tile-names";
 import type { Unit } from "../../../workers/tftplan/protocol";
-import { COST_COLORS } from "../state/colors";
 
 /** UnitTile's props */
 export interface UnitTileProps {

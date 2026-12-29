@@ -25,7 +25,7 @@ const NEAR = "600px";
 /** the counts, a filter and the open folder */
 export const FileChanges: FunctionComponent<FileChangesProps> = ({ t, changes, patch }) => {
   const list = useMemo(
-    () => createFileList(changes, patch.patch, changes.ended),
+    () => createFileList(changes, `${changes.game}/${patch.patch}`, changes.ended),
     [changes, patch.patch],
   );
   const section = useRef<HTMLElement>(null);

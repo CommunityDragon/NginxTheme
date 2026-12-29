@@ -35,7 +35,7 @@ export const Notice: FunctionComponent<NoticeProps> = ({ t, changes }) => {
           {t("again")}
         </button>
       ) : (
-        <a class="btn" href={`/lol/latest/${addressOf({})}`}>
+        <a class="btn" href={`/${changes.game}/latest/${addressOf({})}`}>
           {t("onLatest")}
         </a>
       )}

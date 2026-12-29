@@ -49,15 +49,23 @@ interface SideProps extends ChangeRowProps {
   isOld?: boolean;
 }
 
-/** numbers, the parts of a recipe, or that there was nothing */
+/** what is a list of names: "Rod + Tear" */
+const LISTS = /^(?:recipe|traits)$/;
+/** what is a word: "Gold" */
+const WORDS = /^(?:role|tier)$/;
+
+/** numbers, the parts of a recipe, a word, or that there was nothing */
 function Side({ t, change, side, isOld }: SideProps) {
   const isEmpty = side === null || (Array.isArray(side) && side.length === 0);
   if (isEmpty) {
     return <span class="change__none">{t(isOld ? "wasNone" : "isNone")}</span>;
   }
   const className = isOld ? "change__old num" : "change__new num";
-  if (change.what === "recipe") {
-    return <span class={className}>{recipe(side as Thing[])}</span>;
+  if (LISTS.test(change.what)) {
+    return <span class={className}>{namesOf(side as Thing[])}</span>;
+  }
+  if (WORDS.test(change.what)) {
+    return <span class={className}>{nameOf(side as Text)}</span>;
   }
   return (
     <span class={className} title={everyLevel(change, side) || undefined}>
@@ -66,7 +74,7 @@ function Side({ t, change, side, isOld }: SideProps) {
   );
 }
 
-const recipe = (parts: Thing[]) => parts.map(({ name }) => nameOf(name)).join(" + ");
+const namesOf = (parts: Thing[]) => parts.map(({ name }) => nameOf(name)).join(" + ");
 
 const VARIABLE = /(@[^@\s]+@)/;
 

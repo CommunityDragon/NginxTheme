@@ -10,8 +10,8 @@ import { ChangeRow } from "./ChangeRow";
 /** EntryCard's props */
 export interface EntryCardProps {
   t: Translate;
-  /** the folder its pictures are in: "16.24" */
-  patch: string;
+  /** the folder its pictures are in: "lol/16.24" */
+  folder: string;
   name: string;
   picture?: string;
   /** the mode it is a copy for */
@@ -23,13 +23,11 @@ export interface EntryCardProps {
 
 /** a picture and a name over the parts */
 export const EntryCard: FunctionComponent<EntryCardProps> = (props) => {
-  const { t, patch, name, picture, mode, champion, parts } = props;
+  const { t, folder, name, picture, mode, champion, parts } = props;
   return (
     <article class="changes-card changes-entry">
       <header class="changes-entry__header">
-        {picture && (
-          <img src={smallPicture(`/lol/${patch}/${picture}`, 80)} alt="" loading="lazy" />
-        )}
+        {picture && <img src={smallPicture(`/${folder}/${picture}`, 80)} alt="" loading="lazy" />}
         <h4>{name}</h4>
         {mode && <span class="change__mode">{modeName(mode, t)}</span>}
         {champion && (
@@ -38,7 +36,7 @@ export const EntryCard: FunctionComponent<EntryCardProps> = (props) => {
           </a>
         )}
       </header>
-      <PartList t={t} patch={patch} parts={parts} />
+      <PartList t={t} folder={folder} parts={parts} />
     </article>
   );
 };
@@ -48,10 +46,10 @@ if (import.meta.env.MODE === "development") {
 }
 
 /** the abilities with what changed on each */
-export function PartList({ t, patch, parts }: Pick<EntryCardProps, "t" | "patch" | "parts">) {
+export function PartList({ t, folder, parts }: Pick<EntryCardProps, "t" | "folder" | "parts">) {
   return parts.map((part, index) => (
     <div key={`${part.slot}${index}`} class="changes-part">
-      <PartName t={t} patch={patch} part={part} />
+      <PartName t={t} folder={folder} part={part} />
       <dl class="changes-part__rows">
         {part.changes.map((change) => (
           <ChangeRow key={`${change.what}${change.mode}${change.by}`} t={t} change={change} />
@@ -64,7 +62,7 @@ export function PartList({ t, patch, parts }: Pick<EntryCardProps, "t" | "patch"
 const SLOTS = /^[PQWER]$/;
 
 /** "Q Orb of Deception", "Base stats"; nothing over an item's only part */
-function PartName({ t, patch, part }: { t: Translate; patch: string; part: Part }) {
+function PartName({ t, folder, part }: { t: Translate; folder: string; part: Part }) {
   const { slot = "", name, picture } = part;
   const title = nameOf(name) || (slot === "base" || slot === "attack" ? t(`slot_${slot}`) : "");
   if (!title && !slot) {
@@ -72,7 +70,7 @@ function PartName({ t, patch, part }: { t: Translate; patch: string; part: Part 
   }
   return (
     <div class="changes-part__name">
-      {picture && <img src={smallPicture(`/lol/${patch}/${picture}`, 80)} alt="" loading="lazy" />}
+      {picture && <img src={smallPicture(`/${folder}/${picture}`, 80)} alt="" loading="lazy" />}
       {SLOTS.test(slot) && <kbd>{slot}</kbd>}
       <span lang={nameLang(name)}>{title}</span>
     </div>

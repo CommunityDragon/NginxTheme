@@ -2,11 +2,10 @@
 // history has.
 import { computed, effect, signal } from "@preact/signals";
 import type { Translate } from "../../../lib/dict";
-import { gameDataRoot, lolGameDataUrl } from "../../../lib/game-data";
-import { getLocalized, langAttributeOf } from "../../../lib/localized";
 import { ServiceError } from "../../../lib/service";
 import { showSubject } from "../../../lib/view-subject";
 import { addressOf, type Picks, picksInAddress } from "./address";
+import { type ChampionList, loadChampions } from "./champions";
 import {
   championHistory,
   type Moment,
@@ -20,15 +19,6 @@ import { patchName } from "./names";
 /** `none`: nobody compared this patch */
 export type Status = "waiting" | "done" | "none" | "failed";
 
-/** a champion to pick */
-export interface Champion {
-  key: string;
-  name: string;
-  icon: string;
-  /** what the filter looks in */
-  words: string;
-}
-
 export type Changes = ReturnType<typeof createChanges>;
 
 const NOT_FOUND = 404;
@@ -36,10 +26,10 @@ const TEST_SERVER = "pbe";
 
 /** the changes of one patch ("lol/16.24"), or of a champion through all patches */
 export function createChanges(folder: string, t: Translate, ended: AbortSignal) {
-  const channel = folder.split("/")[1];
+  const [game, channel] = folder.split("/");
   const picks = signal<Picks>(picksInAddress());
   const patches = signal<PatchInfo[]>([]);
-  const champions = signal<{ list: Champion[]; lang?: string }>({ list: [] });
+  const champions = signal<ChampionList>({ list: [] });
   const patch = signal<PatchChanges | undefined>(undefined);
   const history = signal<Moment[] | undefined>(undefined);
   const status = signal<Status>("waiting");
@@ -75,9 +65,9 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     status.value = "waiting";
     try {
       if (asked) {
-        history.value = await championHistory(asked, stopped);
+        history.value = await championHistory(game, asked, stopped);
       } else if (!patch.value && version.value) {
-        patch.value = await patchChanges(version.value, stopped);
+        patch.value = await patchChanges(`${game}/${version.value}`, stopped);
       }
       status.value = asked || patch.value ? "done" : "none";
     } catch (error) {
@@ -90,14 +80,14 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
 
   async function start() {
     status.value = "waiting";
-    loadChampions().then(
+    loadChampions(game, ended).then(
       (found) => {
         champions.value = found;
       },
       () => undefined,
     );
     try {
-      patches.value = await patchList(ended);
+      patches.value = await patchList(game, ended);
       await load();
     } catch {
       if (!ended.aborted) {
@@ -127,6 +117,7 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
   start();
   return {
     ended,
+    game,
     channel,
     version,
     picks,
@@ -140,33 +131,4 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     pick,
     again: start,
   };
-}
-
-interface Summary {
-  id: number;
-  name: string;
-  description?: string;
-  alias: string;
-  squarePortraitPath: string;
-}
-
-/** the champions with their names in the page's language */
-async function loadChampions() {
-  const latest = "lol/latest";
-  const [rows, locale] = await getLocalized<Summary[]>(
-    `${gameDataRoot(latest)}v1/champion-summary.json`,
-  );
-  const lang = langAttributeOf(locale);
-  const isChinese = window.CD.lang.startsWith("zh");
-  // the copies of champions for a game mode have the same names
-  const list = rows
-    .filter(({ id, alias }) => id > 0 && !alias.includes("_"))
-    .map(({ alias, name, description = "", squarePortraitPath }) => ({
-      key: alias.toLowerCase(),
-      name: isChinese ? `${name} ${description}` : name,
-      icon: lolGameDataUrl(latest, squarePortraitPath),
-      words: `${name} ${description} ${alias}`.toLowerCase(),
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name, lang || window.CD.lang));
-  return { list, lang };
 }

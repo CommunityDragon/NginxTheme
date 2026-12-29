@@ -10,6 +10,8 @@ import { EntryCard } from "./EntryCard";
 /** NumberChanges's props */
 export interface NumberChangesProps {
   t: Translate;
+  /** the folder of the patch: "lol/16.24" */
+  folder: string;
   patch: PatchChanges;
   /** what the visitor filters with */
   word: string;
@@ -19,7 +21,12 @@ export interface NumberChangesProps {
 const PAGE = 30;
 
 /** a part per kind that has entries with the word in their name */
-export const NumberChanges: FunctionComponent<NumberChangesProps> = ({ t, patch, word }) => {
+export const NumberChanges: FunctionComponent<NumberChangesProps> = ({
+  t,
+  folder,
+  patch,
+  word,
+}) => {
   const needle = word.trim().toLowerCase();
   const groups = patch.numbers
     .map(({ kind, entries }) => ({ kind, entries: entries.filter(isFitting(needle)) }))
@@ -29,7 +36,7 @@ export const NumberChanges: FunctionComponent<NumberChangesProps> = ({ t, patch,
     return <p class="changes-none">{t(isFiltered ? "noMatch" : "noNumbers")}</p>;
   }
   return groups.map(({ kind, entries }) => (
-    <EntryGroup key={`${kind}/${needle}`} t={t} patch={patch.patch} kind={kind} entries={entries} />
+    <EntryGroup key={`${kind}/${needle}`} t={t} folder={folder} kind={kind} entries={entries} />
   ));
 };
 
@@ -45,12 +52,12 @@ const isFitting =
 /** EntryGroup's props */
 interface EntryGroupProps {
   t: Translate;
-  patch: string;
+  folder: string;
   kind: string;
   entries: Entry[];
 }
 
-function EntryGroup({ t, patch, kind, entries }: EntryGroupProps) {
+function EntryGroup({ t, folder, kind, entries }: EntryGroupProps) {
   const [shown, setShown] = useState(PAGE);
   const left = entries.length - shown;
   return (
@@ -63,7 +70,7 @@ function EntryGroup({ t, patch, kind, entries }: EntryGroupProps) {
           <EntryCard
             key={`${entry.key ?? ""}${entry.id ?? ""}`}
             t={t}
-            patch={patch}
+            folder={folder}
             name={nameOf(entry.name) || spelledOut(entry.key ?? "")}
             picture={entry.picture}
             mode={kind === "items" ? modeOfItem(entry.id ?? 0) : undefined}

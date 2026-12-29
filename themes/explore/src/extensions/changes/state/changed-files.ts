@@ -7,8 +7,8 @@ import { changedFiles } from "./files";
 
 export type FileList = ReturnType<typeof createFileList>;
 
-/** the files of the patch on the page */
-export function createFileList(changes: Changes, patch: string, ended: AbortSignal) {
+/** the files of a patch: "lol/16.24" */
+export function createFileList(changes: Changes, folder: string, ended: AbortSignal) {
   const files = signal<ChangedFile[] | undefined>(undefined);
   const hasFailed = signal(false);
   const fate = signal<Fate | undefined>(undefined);
@@ -35,7 +35,7 @@ export function createFileList(changes: Changes, patch: string, ended: AbortSign
     isAsked = true;
     hasFailed.value = false;
     try {
-      files.value = readFiles(await changedFiles(patch, ended));
+      files.value = readFiles(await changedFiles(folder, ended));
     } catch {
       isAsked = false;
       hasFailed.value = !ended.aborted;

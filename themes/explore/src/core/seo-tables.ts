@@ -40,7 +40,7 @@ export const VIEW_DESCRIPTIONS: Record<string, string> = {
   "seo.v.sounds":
     "Listen to every League of Legends champion's voice lines and sound effects, and download them.",
   "seo.v.changes":
-    "See what each League of Legends patch changed: champion and item numbers, new skins and game files, compared with the patch before.",
+    "See what each patch changed: numbers of champions and items before and after, everything that is new, and the files that are different.",
   "seo.v.compare":
     "Put two patches of a game file next to each other and see every value, line or picture that is different.",
   "seo.v.model":

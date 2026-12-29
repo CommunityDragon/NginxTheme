@@ -72,7 +72,7 @@ export const ChangesSide: FunctionComponent<ChangesSideProps> = ({ t, changes })
         {!isListed &&
           PLACEHOLDERS.map((row) => <div key={row} class="side-list__item changes-side__empty" />)}
         {isListed && shown === "patches" && <PatchRows t={t} changes={changes} word={word} />}
-        {isListed && shown === "champions" && <ChampionRows changes={changes} word={word} />}
+        {isListed && shown === "champions" && <ChampionRows t={t} changes={changes} word={word} />}
       </div>
     </div>
   );
@@ -101,7 +101,7 @@ function PatchRows({ t, changes, word }: RowsProps & { t: Translate }) {
         key={patch}
         class={isPicked ? "side-list__item on" : "side-list__item"}
         aria-current={isPicked ? "page" : undefined}
-        href={`/lol/${patch}/${addressOf({})}`}
+        href={`/${changes.game}/${patch}/${addressOf({})}`}
       >
         <span class="side-list__text">{patch === "pbe" ? t("testServer") : patch}</span>
         <span class="side-list__hint">{inShort(info, t)}</span>
@@ -116,17 +116,21 @@ function inShort({ changed = {}, new: added = {} }: PatchInfo, t: Translate) {
   if (changed.champions) {
     parts.push(t("nChampions", { n: changed.champions }));
   }
+  // a new set of TFT has no old champions
+  if (!changed.champions && added.champions) {
+    parts.push(`${t("new_champions")}: ${added.champions}`);
+  }
   if (added.skins) {
     parts.push(t("nSkins", { n: added.skins }));
   }
   return parts.join(" · ");
 }
 
-function ChampionRows({ changes, word }: RowsProps) {
+function ChampionRows({ t, changes, word }: RowsProps & { t: Translate }) {
   const { list, lang } = changes.champions.value;
   return list
     .filter(({ words }) => words.includes(word))
-    .map(({ key, name, icon }) => {
+    .map(({ key, name, icon, oldSet }) => {
       const isPicked = key === changes.picks.value.champion;
       return (
         <button
@@ -139,6 +143,7 @@ function ChampionRows({ changes, word }: RowsProps) {
         >
           <img src={icon} alt="" width={26} height={26} loading="lazy" />
           <span class="side-list__text">{name}</span>
+          {oldSet && <span class="side-list__hint">{t("set", { n: oldSet })}</span>}
         </button>
       );
     });

@@ -22,15 +22,16 @@ export const ChangesView: FunctionComponent<ChangesViewProps> = ({ t, changes })
     return <History t={t} changes={changes} />;
   }
   const patch = changes.patch.value;
+  const folder = `${changes.game}/${patch?.patch}`;
   return (
     <>
       <PatchHeader t={t} changes={changes} />
       <JumpBar t={t} patch={patch} />
       {patch ? (
         <>
-          <NewThings t={t} patch={patch} word={changes.filter.value} isFirst />
-          <NumberChanges t={t} patch={patch} word={changes.filter.value} />
-          <NewThings t={t} patch={patch} word={changes.filter.value} />
+          <NewThings t={t} folder={folder} patch={patch} word={changes.filter.value} isFirst />
+          <NumberChanges t={t} folder={folder} patch={patch} word={changes.filter.value} />
+          <NewThings t={t} folder={folder} patch={patch} word={changes.filter.value} />
           <FileChanges t={t} changes={changes} patch={patch} />
         </>
       ) : (

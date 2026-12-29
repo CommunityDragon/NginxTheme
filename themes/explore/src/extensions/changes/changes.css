@@ -306,6 +306,15 @@ section.changes-card {
   background: var(--hover-strong);
   object-fit: cover;
 }
+/* a TFT champion has the frame of its cost, as in the game */
+.changes-tile__picture--cost {
+  box-shadow: 0 0 0 2px var(--cc);
+}
+/* traits are white signs: they need something dark behind them on a light page too */
+:is(#new-traits, #changed-traits) img {
+  padding: 5px;
+  background: #26262c;
+}
 .changes-tile__name {
   display: -webkit-box;
   overflow: hidden;

@@ -1,4 +1,4 @@
-// What the server wrote down (Server repo, changes/), under /changes/lol/.
+// What the server wrote down (Server repo, changes/), under /changes/lol/ and /changes/tft/.
 import { askService } from "../../../lib/service";
 
 /** a name or a description: English always, Chinese where it differs */
@@ -10,6 +10,8 @@ export interface Text {
 /** something an item is made of, or that is new */
 export interface Thing {
   id: number;
+  /** its name in the files, for TFT, which has no ids */
+  key?: string;
   name: Text;
   /** below the patch's folder */
   picture?: string;
@@ -18,6 +20,8 @@ export interface Thing {
   rarity?: string;
   /** how many look the same, or how many new chromas the skin has */
   count?: number;
+  /** of a TFT champion, in gold */
+  cost?: number;
 }
 
 export type Value = number[] | Text | Thing[] | null;
@@ -31,13 +35,17 @@ export interface Change {
   /** the stat it is multiplied with: "bonus ad" */
   by?: string;
   percent?: boolean;
+  /** what several numbers are for: a TFT champion's stars, or how many champions of a trait there are */
+  per?: "star" | "units";
+  /** those counts: 2, 4 and 6 */
+  units?: number[];
   from: Value;
   to: Value;
 }
 
 /** an ability, the base stats, or all of an item */
 export interface Part {
-  /** base, attack, P, Q, W, E or R */
+  /** base, attack, P, Q, W, E or R; TFT has base and ability */
   slot?: string;
   name?: Text;
   picture?: string;
@@ -84,22 +92,35 @@ export interface Moment {
   parts: Part[];
 }
 
-const ROOT = "/changes/lol/";
+/** a TFT champion, of any set we have */
+export interface TftChampion {
+  key: string;
+  name: Text;
+  picture: string;
+  /** the version its picture is in */
+  patch: string;
+  set: number;
+  cost: number;
+}
 
-/** every patch, the test server first, then the newest */
-export const patchList = (signal: AbortSignal) =>
-  askService<PatchInfo[]>(`${ROOT}index.json`, signal);
+/** every patch of a game ("lol", "tft"), the test server first, then the newest */
+export const patchList = (game: string, signal: AbortSignal) =>
+  askService<PatchInfo[]>(`/changes/${game}/index.json`, signal);
 
-export const patchChanges = (patch: string, signal: AbortSignal) =>
-  askService<PatchChanges>(`${ROOT}${patch}.json`, signal);
+/** what a patch changed; `folder` is the patch's: "lol/16.24" */
+export const patchChanges = (folder: string, signal: AbortSignal) =>
+  askService<PatchChanges>(`/changes/${folder}.json`, signal);
 
 /** all patches that changed a champion, newest first */
-export const championHistory = (champion: string, signal: AbortSignal) =>
-  askService<Moment[]>(`${ROOT}history/champions/${champion}.json`, signal);
+export const championHistory = (game: string, champion: string, signal: AbortSignal) =>
+  askService<Moment[]>(`/changes/${game}/history/champions/${champion}.json`, signal);
+
+export const tftChampions = (signal: AbortSignal) =>
+  askService<TftChampion[]>("/changes/tft/champions.json", signal);
 
 /** the list of changed files, as text (state/file-tree.ts reads it) */
-export async function changedFiles(patch: string, signal: AbortSignal) {
-  const response = await fetch(`${ROOT}${patch}.files.txt`, { signal });
+export async function changedFiles(folder: string, signal: AbortSignal) {
+  const response = await fetch(`/changes/${folder}.files.txt`, { signal });
   if (!response.ok) {
     throw new Error(`files: ${response.status}`);
   }
