@@ -5,6 +5,7 @@
 // champions in #side (view.side), and what changed in #center (view.center).
 import { defineExtension } from "../../api";
 import { focusOnSlash } from "../../lib/focus-on-slash";
+import "../../styles/change-rows.css";
 import "../../styles/game-views.css";
 import "../../styles/tool-views.css";
 import "../../styles/side-views.css";

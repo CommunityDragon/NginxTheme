@@ -291,70 +291,6 @@ section.changes-card {
 .changes-part__rows:first-child {
   grid-column: 1 / -1;
 }
-.change {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 2px 14px;
-  padding: 4px 0;
-  font-size: 13.5px;
-  line-height: 20px;
-}
-.change dt {
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-.change dd {
-  margin: 0;
-}
-.change__basis {
-  margin-left: 6px;
-  color: var(--faint);
-  font-size: 12.5px;
-}
-.change__mode {
-  margin-left: 6px;
-  padding: 1px 7px;
-  border-radius: 6px;
-  background: var(--hover-strong);
-  font-size: 12px;
-}
-.change__old,
-.change__none {
-  color: var(--muted);
-}
-.change__new {
-  color: var(--fg);
-  font-weight: 600;
-}
-.change__arrow {
-  margin: 0 7px;
-  vertical-align: -2px;
-  color: var(--faint);
-}
-.change--text {
-  grid-template-columns: minmax(0, 1fr);
-}
-.change--text p {
-  margin: 0;
-  color: var(--muted);
-  white-space: pre-line;
-}
-.change--text del {
-  color: var(--faint);
-}
-.change--text ins {
-  border-radius: 4px;
-  background: var(--accent-soft);
-  color: var(--fg);
-  text-decoration: none;
-}
-.change__variable {
-  padding: 0 4px;
-  border-radius: 4px;
-  background: var(--hover-strong);
-  font: 12px / 1.4 var(--mono);
-}
-
 /* ---- files ---- */
 .changes-files {
   margin-top: 26px;
@@ -511,10 +447,6 @@ section.changes-card {
   }
   .changes-card {
     padding: 12px;
-  }
-  .change {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 5px 0;
   }
   .changes-files__header .view-frame__find {
     flex: 1 1 100%;
