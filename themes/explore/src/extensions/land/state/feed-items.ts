@@ -64,11 +64,17 @@ function buildText(build?: string) {
 
 /** the main game's patches: the live one, and each earlier one until the next came out */
 function mainPatchItems(digest: Digest, lang: string): FeedItem[] {
-  return digest.patches.map(([version, time], i) => {
+  return digest.patches.flatMap(([version, time], i) => {
     const newer = digest.patches[i - 1];
     if (!newer) {
       return mainLiveItem(digest, version, time);
     }
+
+    // a folder that was written again later, to repair it, does not say when its patch came out
+    if (time > newer[1]) {
+      return [];
+    }
+
     return {
       time,
       game: MAIN,
