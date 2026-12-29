@@ -10,6 +10,7 @@ import type { ChangedFile } from "../state/file-tree";
 export interface FileRowProps {
   t: Translate;
   patch: string;
+  /** "" for a build of the test server: raw has no files of the build before */
   previous: string;
   file: ChangedFile;
   /** search results come from every folder */
@@ -20,26 +21,27 @@ export interface FileRowProps {
 export const FileRow: FunctionComponent<FileRowProps> = (props) => {
   const { t, patch, previous, file, isFullPath } = props;
   const { path, fate, from } = file;
-  const before = fate === "added" ? "" : `/lol/${previous}/${from ?? path}`;
+  const before = fate === "added" || !previous ? "" : `/lol/${previous}/${from ?? path}`;
   const now = fate === "removed" ? "" : `/lol/${patch}/${path}`;
   const nameStart = path.lastIndexOf("/") + 1;
   const name = path.slice(nameStart);
   const comparison =
     fate === "changed" &&
+    previous &&
     compareUrl(`/lol/${patch}/${path.slice(0, nameStart)}`, { file: name, before: previous });
 
   return (
     <div class="changes-file">
       <Icon name="file" />
-      <a class="changes-file__name" href={comparison || now || before} title={path}>
+      <a class="changes-file__name" href={comparison || now || before || undefined} title={path}>
         {isFullPath ? path : name}
         {from && <span class="changes-file__from">{t("from", { path: from })}</span>}
       </a>
       <span class="changes-file__pictures">
-        {fate === "changed" && <Picture url={before} title={t("before")} />}
-        <Picture url={now || before} title={t(now ? "now" : "before")} />
+        {comparison && <Picture url={before} title={t("before")} />}
+        {(now || before) && <Picture url={now || before} title={t(now ? "now" : "before")} />}
       </span>
-      {fate === "changed" && (
+      {comparison && (
         <a class="text-link" href={before}>
           {t("before")}
         </a>

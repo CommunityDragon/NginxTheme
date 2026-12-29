@@ -1,11 +1,12 @@
 // The side column: the patches, or the champions to see everything that was done to one.
-import type { FunctionComponent } from "preact";
+import { Fragment, type FunctionComponent } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import { addressOf } from "../state/address";
-import type { Changes } from "../state/changes";
+import { type Changes, TEST_SERVER } from "../state/changes";
 import type { PatchInfo } from "../state/files";
+import { buildDay } from "../state/names";
 
 /** ChangesSide's props */
 export interface ChangesSideProps {
@@ -90,28 +91,72 @@ interface RowsProps {
 
 /** a patch is another page */
 function PatchRows({ t, changes, word }: RowsProps & { t: Translate }) {
-  const isPatch = changes.picks.value.champion === "";
+  const { champion, build } = changes.picks.value;
+  const isPatch = champion === "" && build === "";
+  const nameOf = (patch: string) => (patch === TEST_SERVER ? t("testServer") : patch);
   const isFitting = ({ patch }: PatchInfo) =>
-    `${patch} ${patch === "pbe" ? t("testServer") : ""}`.toLowerCase().includes(word);
+    `${patch} ${nameOf(patch)}`.toLowerCase().includes(word);
+
   return changes.patches.value.filter(isFitting).map((info) => {
     const { patch } = info;
     const isPicked = isPatch && patch === changes.version.value;
     return (
-      <a
-        key={patch}
-        class={isPicked ? "side-list__item on" : "side-list__item"}
-        aria-current={isPicked ? "page" : undefined}
-        href={`/${changes.game}/${patch}/${addressOf({})}`}
-      >
-        <span class="side-list__text">{patch === "pbe" ? t("testServer") : patch}</span>
-        <span class="side-list__hint">{inShort(info, t)}</span>
-      </a>
+      <Fragment key={patch}>
+        <a
+          class={isPicked ? "side-list__item on" : "side-list__item"}
+          aria-current={isPicked ? "page" : undefined}
+          href={`/${changes.game}/${patch}/${addressOf({})}`}
+        >
+          <span class="side-list__text">{nameOf(patch)}</span>
+          <span class="side-list__hint">{inShort(info, t)}</span>
+        </a>
+        {patch === TEST_SERVER && <BuildRows t={t} changes={changes} />}
+      </Fragment>
     );
   });
 }
 
+/** builds shown before "Show all" */
+const FEW = 8;
+
+/** the builds of the test server, below its row */
+function BuildRows({ t, changes }: Pick<ChangesSideProps, "t" | "changes">) {
+  const { build: picked, champion } = changes.picks.value;
+  const all = changes.builds.value;
+  const [isAll, setIsAll] = useState(all.findIndex(({ build }) => build === picked) >= FEW);
+  const shown = isAll ? all : all.slice(0, FEW);
+
+  return (
+    <>
+      {shown.map((info) => {
+        const isPicked = champion === "" && info.build === picked;
+        return (
+          <a
+            key={info.build}
+            class={`side-list__item changes-side__build${isPicked ? " on" : ""}`}
+            aria-current={isPicked ? "page" : undefined}
+            href={`/${changes.game}/${TEST_SERVER}/${addressOf({ build: info.build })}`}
+          >
+            <span class="side-list__text">{buildDay(info.build)}</span>
+            <span class="side-list__hint">{inShort(info, t)}</span>
+          </a>
+        );
+      })}
+      {shown.length < all.length && (
+        <button
+          type="button"
+          class="side-list__item changes-side__build"
+          onClick={() => setIsAll(true)}
+        >
+          <span class="side-list__hint">{t("showAll", { n: all.length })}</span>
+        </button>
+      )}
+    </>
+  );
+}
+
 /** the most telling numbers of a patch: "18 champions · 4 skins" */
-function inShort({ changed = {}, new: added = {} }: PatchInfo, t: Translate) {
+function inShort({ changed = {}, new: added = {} }: Omit<PatchInfo, "patch">, t: Translate) {
   const parts = [];
   if (changed.champions) {
     parts.push(t("nChampions", { n: changed.champions }));

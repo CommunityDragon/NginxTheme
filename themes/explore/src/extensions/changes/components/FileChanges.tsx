@@ -6,9 +6,9 @@ import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import { addressOf } from "../state/address";
 import { createFileList, type FileList } from "../state/changed-files";
-import type { Changes } from "../state/changes";
+import { type Changes, TEST_SERVER } from "../state/changes";
 import type { Fate, Folder } from "../state/file-tree";
-import type { PatchChanges } from "../state/files";
+import { changesFolder, type PatchChanges } from "../state/files";
 import { FileRow } from "./FileRow";
 
 /** FileChanges's props */
@@ -25,8 +25,9 @@ const NEAR = "600px";
 /** the counts, a filter and the open folder */
 export const FileChanges: FunctionComponent<FileChangesProps> = ({ t, changes, patch }) => {
   const list = useMemo(
-    () => createFileList(changes, `${changes.game}/${patch.patch}`, changes.ended),
-    [changes, patch.patch],
+    () =>
+      createFileList(changes, changesFolder(changes.game, patch.patch, patch.build), changes.ended),
+    [changes, patch],
   );
   const section = useRef<HTMLElement>(null);
   const { files: folder } = changes.picks.value;
@@ -71,7 +72,9 @@ export const FileChanges: FunctionComponent<FileChangesProps> = ({ t, changes, p
           />
         </label>
       </div>
-      {patch.patch === "pbe" && <p class="changes-files__note">{t("testFiles")}</p>}
+      {patch.patch === TEST_SERVER && !patch.build && (
+        <p class="changes-files__note">{t("testFiles")}</p>
+      )}
       <Crumbs t={t} changes={changes} folder={folder} />
       <Rows
         key={`${folder}/${list.fate.value}/${list.word.value}`}
@@ -149,7 +152,7 @@ const FolderLink: FunctionComponent<{ changes: Changes; folder: string; class?: 
 }) => (
   <a
     class={className}
-    href={addressOf({ files: folder })}
+    href={addressOf({ build: changes.picks.value.build, files: folder })}
     onClick={(e) => {
       if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
         e.preventDefault();
@@ -198,7 +201,7 @@ function Rows({ t, changes, patch, list }: RowsProps) {
           key={file.path}
           t={t}
           patch={patch.patch}
-          previous={patch.previous}
+          previous={patch.build ? "" : patch.previous}
           file={file}
           isFullPath={list.word.value !== ""}
         />

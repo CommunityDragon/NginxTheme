@@ -9,6 +9,8 @@
   "set": "Set {n}",
   "compared": "Dibandingkan dengan patch {patch}",
   "comparedTest": "Dibandingkan dengan patch {patch}. Angka di server uji masih bisa berubah.",
+  "build": "Build {date}",
+  "comparedBuild": "Di server uji coba, versi {version}. Dibandingkan dengan build {date}.",
   "nChampions": {
     "other": "{n} champion"
   },

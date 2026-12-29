@@ -17,6 +17,25 @@ export const nameLang = (text?: Text) => {
 export const patchName = (patch: string, t: Translate) =>
   patch === "pbe" ? t("nextPatch") : t("patch", { patch });
 
+const DAY_OF_BUILD = /^(\d{4}-\d\d-\d\d)(?:-(\d+))?$/;
+
+/** "18 December" of 2026-12-18, "18 December (2)" of 2026-12-18-2 */
+export function buildDay(build: string) {
+  const [, day, turn] = DAY_OF_BUILD.exec(build) ?? [];
+  if (!day) {
+    return build;
+  }
+  const format = new Intl.DateTimeFormat(window.CD.lang, {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+  return format.format(new Date(day)) + (turn ? ` (${turn})` : "");
+}
+
+/** "Build of 18 December" */
+export const buildName = (build: string, t: Translate) => t("build", { date: buildDay(build) });
+
 /** a mode's name, or Riot's code for one nobody named yet */
 export function modeName(mode: string, t: Translate) {
   const key = `mode_${mode.toLowerCase()}`;

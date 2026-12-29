@@ -7,14 +7,17 @@ import { showSubject } from "../../../lib/view-subject";
 import { addressOf, type Picks, picksInAddress } from "./address";
 import { type ChampionList, loadChampions } from "./champions";
 import {
+  type BuildInfo,
+  buildList,
   championHistory,
+  changesFolder,
   type Moment,
   type PatchChanges,
   type PatchInfo,
   patchChanges,
   patchList,
 } from "./files";
-import { patchName } from "./names";
+import { buildName, patchName } from "./names";
 
 /** `none`: nobody compared this patch */
 export type Status = "waiting" | "done" | "none" | "failed";
@@ -22,13 +25,15 @@ export type Status = "waiting" | "done" | "none" | "failed";
 export type Changes = ReturnType<typeof createChanges>;
 
 const NOT_FOUND = 404;
-const TEST_SERVER = "pbe";
+export const TEST_SERVER = "pbe";
 
 /** the changes of one patch ("lol/16.24"), or of a champion through all patches */
 export function createChanges(folder: string, t: Translate, ended: AbortSignal) {
   const [game, channel] = folder.split("/");
   const picks = signal<Picks>(picksInAddress());
   const patches = signal<PatchInfo[]>([]);
+  /** of the test server, on its own page */
+  const builds = signal<BuildInfo[]>([]);
   const champions = signal<ChampionList>({ list: [] });
   const patch = signal<PatchChanges | undefined>(undefined);
   const history = signal<Moment[] | undefined>(undefined);
@@ -48,7 +53,7 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
 
   function pick(change: Partial<Picks>) {
     const before = picks.value;
-    picks.value = { champion: "", files: "", ...change };
+    picks.value = { champion: "", build: before.build, files: "", ...change };
     history.value = change.champion === before.champion ? history.value : undefined;
     window.history.pushState(window.history.state, "", addressOf(picks.value));
     if (picks.value.champion !== before.champion) {
@@ -61,13 +66,17 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     running?.abort();
     running = new AbortController();
     const { signal: stopped } = running;
-    const { champion: asked } = picks.value;
+    const { champion: asked, build } = picks.value;
+    // the way back from a champion may lead to another build than the one that is loaded
+    const isLoaded = patch.value !== undefined && (patch.value.build ?? "") === build;
     status.value = "waiting";
+
     try {
       if (asked) {
         history.value = await championHistory(game, asked, stopped);
-      } else if (!patch.value && version.value) {
-        patch.value = await patchChanges(`${game}/${version.value}`, stopped);
+      } else if (!isLoaded && version.value) {
+        patch.value = undefined;
+        patch.value = await patchChanges(changesFolder(game, version.value, build), stopped);
       }
       status.value = asked || patch.value ? "done" : "none";
     } catch (error) {
@@ -87,7 +96,12 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
       () => undefined,
     );
     try {
-      patches.value = await patchList(game, ended);
+      const [allPatches, allBuilds] = await Promise.all([
+        patchList(game, ended),
+        channel === TEST_SERVER ? buildList(game, ended) : [],
+      ]);
+      builds.value = allBuilds;
+      patches.value = allPatches;
       await load();
     } catch {
       if (!ended.aborted) {
@@ -111,7 +125,9 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     if (champion.value) {
       showSubject({ name: champion.value.name, params: { champion: champion.value.key } });
     } else if (version.value && !picks.value.champion) {
-      showSubject({ name: patchName(version.value, t), params: {} });
+      const { build } = picks.value;
+      const name = build ? buildName(build, t) : patchName(version.value, t);
+      showSubject({ name, params: {} });
     }
   });
   start();
@@ -122,6 +138,7 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     version,
     picks,
     patches,
+    builds,
     champions,
     champion,
     patch,

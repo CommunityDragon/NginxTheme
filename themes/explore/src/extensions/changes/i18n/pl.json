@@ -9,6 +9,8 @@
   "set": "Zestaw {n}",
   "compared": "Porównanie z patchem {patch}",
   "comparedTest": "Porównanie z patchem {patch}. Liczby na serwerze testowym mogą się jeszcze zmienić.",
+  "build": "Wersja z {date}",
+  "comparedBuild": "Na serwerze testowym, wersja {version}. Porównano z wersją z {date}.",
   "nChampions": {
     "one": "{n} bohater",
     "few": "{n} bohaterów",

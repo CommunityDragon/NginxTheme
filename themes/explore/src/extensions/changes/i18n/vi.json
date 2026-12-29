@@ -9,6 +9,8 @@
   "set": "Mùa {n}",
   "compared": "So với phiên bản {patch}",
   "comparedTest": "So với phiên bản {patch}. Chỉ số trên máy chủ thử nghiệm vẫn có thể đổi.",
+  "build": "Bản dựng ngày {date}",
+  "comparedBuild": "Trên máy chủ thử nghiệm, phiên bản {version}. So với bản dựng ngày {date}.",
   "nChampions": {
     "other": "{n} tướng"
   },

@@ -9,6 +9,8 @@
   "set": "세트 {n}",
   "compared": "패치 {patch}와 비교",
   "comparedTest": "패치 {patch}와 비교. 테스트 서버의 수치는 바뀔 수 있습니다.",
+  "build": "{date} 빌드",
+  "comparedBuild": "테스트 서버, 버전 {version}. {date} 빌드와 비교했습니다.",
   "nChampions": {
     "other": "챔피언 {n}명"
   },

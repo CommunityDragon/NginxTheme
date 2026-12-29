@@ -9,6 +9,8 @@
   "set": "Setul {n}",
   "compared": "Comparat cu patch-ul {patch}",
   "comparedTest": "Comparat cu patch-ul {patch}. Cifrele de pe serverul de test se mai pot schimba.",
+  "build": "Versiunea din {date}",
+  "comparedBuild": "Pe serverul de test, versiunea {version}. Comparată cu cea din {date}.",
   "nChampions": {
     "one": "{n} campion",
     "few": "{n} campioni",

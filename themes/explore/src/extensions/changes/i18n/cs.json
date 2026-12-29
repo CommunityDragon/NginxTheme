@@ -9,6 +9,8 @@
   "set": "{n}. sada",
   "compared": "Porovnáno s patchem {patch}",
   "comparedTest": "Porovnáno s patchem {patch}. Čísla na testovacím serveru se ještě můžou změnit.",
+  "build": "Verze z {date}",
+  "comparedBuild": "Na testovacím serveru, verze {version}. Porovnáno s verzí z {date}.",
   "nChampions": {
     "one": "{n} šampion",
     "few": "{n} šampioni",

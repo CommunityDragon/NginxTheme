@@ -9,6 +9,8 @@
   "set": "Set {n}",
   "compared": "Comparada com a atualização {patch}",
   "comparedTest": "Comparada com a atualização {patch}. Os números no servidor de teste ainda podem mudar.",
+  "build": "Versão de {date}",
+  "comparedBuild": "No servidor de testes, versão {version}. Comparada com a de {date}.",
   "nChampions": {
     "one": "{n} campeão",
     "many": "{n} de campeões",

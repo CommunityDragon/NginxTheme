@@ -9,6 +9,8 @@
   "set": "S{n}",
   "compared": "與 {patch} 版本比較",
   "comparedTest": "與 {patch} 版本比較。測試伺服器的數值仍可能調整。",
+  "build": "{date}的測試服版本",
+  "comparedBuild": "測試服，版本號 {version}。與{date}的版本比較。",
   "nChampions": {
     "other": "{n} 位英雄"
   },

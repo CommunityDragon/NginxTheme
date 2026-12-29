@@ -7,7 +7,7 @@ import { changedFiles } from "./files";
 
 export type FileList = ReturnType<typeof createFileList>;
 
-/** the files of a patch: "lol/16.24" */
+/** the files of a patch or a build; `folder` is its changesFolder */
 export function createFileList(changes: Changes, folder: string, ended: AbortSignal) {
   const files = signal<ChangedFile[] | undefined>(undefined);
   const hasFailed = signal(false);

@@ -9,6 +9,8 @@
   "set": "第 {n} 赛季",
   "compared": "与 {patch} 版本对比",
   "comparedTest": "与 {patch} 版本对比。测试服的数值仍可能调整。",
+  "build": "{date}的测试服版本",
+  "comparedBuild": "测试服，版本号 {version}。与{date}的版本对比。",
   "nChampions": {
     "other": "{n} 位英雄"
   },

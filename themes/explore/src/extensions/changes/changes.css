@@ -46,6 +46,22 @@
 .changes-side__list .side-list__item:has(.side-list__hint) .side-list__text {
   flex: none;
 }
+/* the builds of the test server hang below it */
+.changes-side__list .changes-side__build {
+  width: calc(100% - 14px);
+  min-height: 32px;
+  margin-left: 14px;
+}
+.changes-side__list .changes-side__build .side-list__hint:first-child {
+  margin-left: 0;
+}
+.changes-side__build .side-list__text {
+  color: var(--muted);
+  font-weight: 450;
+}
+.changes-side__build.on .side-list__text {
+  color: inherit;
+}
 .changes-side__list img {
   border-radius: 8px;
   background: var(--hover-strong);

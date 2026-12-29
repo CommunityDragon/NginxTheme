@@ -9,6 +9,8 @@
   "set": "セット{n}",
   "compared": "パッチ{patch}との比較",
   "comparedTest": "パッチ{patch}との比較。テストサーバーの数値は今後変わる可能性があります。",
+  "build": "{date}のビルド",
+  "comparedBuild": "テストサーバー、バージョン {version}。{date}のビルドとの比較です。",
   "nChampions": {
     "other": "チャンピオン{n}体"
   },

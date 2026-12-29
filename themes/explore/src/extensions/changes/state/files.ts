@@ -1,5 +1,5 @@
 // What the server wrote down (Server repo, changes/), under /changes/lol/ and /changes/tft/.
-import { askService } from "../../../lib/service";
+import { askService, ServiceError } from "../../../lib/service";
 
 /** a name or a description: English always, Chinese where it differs */
 export interface Text {
@@ -72,7 +72,11 @@ export interface FileCounts {
 
 export interface PatchChanges {
   patch: string;
+  /** the patch, or the build, it is compared with */
   previous: string;
+  /** only for one build of the test server */
+  build?: string;
+  version?: string;
   files?: FileCounts;
   new: { kind: string; list: Thing[]; gone?: number }[];
   numbers: { kind: string; entries: Entry[] }[];
@@ -84,6 +88,12 @@ export interface PatchInfo {
   changed?: Record<string, number>;
   new?: Record<string, number>;
   files?: FileCounts;
+}
+
+/** a build of the test server in the list of its builds */
+export interface BuildInfo extends Omit<PatchInfo, "patch"> {
+  /** its day, 2026-12-18, or 2026-12-18-2 for the second one of that day */
+  build: string;
 }
 
 /** what one patch did to a champion */
@@ -107,7 +117,22 @@ export interface TftChampion {
 export const patchList = (game: string, signal: AbortSignal) =>
   askService<PatchInfo[]>(`/changes/${game}/index.json`, signal);
 
-/** what a patch changed; `folder` is the patch's: "lol/16.24" */
+const NOT_FOUND = 404;
+
+/** the builds of the test server, newest first; none when nobody has seen two yet */
+export const buildList = (game: string, signal: AbortSignal) =>
+  askService<BuildInfo[]>(`/changes/${game}/builds/index.json`, signal).catch((error) => {
+    if (error instanceof ServiceError && error.status === NOT_FOUND) {
+      return [];
+    }
+    throw error;
+  });
+
+/** where the changes of a patch or a build are: "lol/16.24", "lol/builds/2026-12-18" */
+export const changesFolder = (game: string, patch: string, build = "") =>
+  build ? `${game}/builds/${build}` : `${game}/${patch}`;
+
+/** what a patch changed; `folder` is its changesFolder */
 export const patchChanges = (folder: string, signal: AbortSignal) =>
   askService<PatchChanges>(`/changes/${folder}.json`, signal);
 

@@ -4,8 +4,9 @@ import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import { pageUrl } from "../../../lib/page-url";
 import { addressOf } from "../state/address";
-import type { Changes } from "../state/changes";
-import { patchName } from "../state/names";
+import { type Changes, TEST_SERVER } from "../state/changes";
+import type { PatchChanges } from "../state/files";
+import { buildDay, buildName, patchName } from "../state/names";
 import { TitleSelect } from "./TitleSelect";
 
 /** PatchHeader's props */
@@ -18,29 +19,40 @@ export interface PatchHeaderProps {
 export const PatchHeader: FunctionComponent<PatchHeaderProps> = ({ t, changes }) => {
   const version = changes.version.value;
   const patch = changes.patch.value;
-  const isTest = version === "pbe";
-  const list = changes.patches.value;
-  const at = list.findIndex((one) => one.patch === version);
+  const { build } = changes.picks.value;
   const find = t("find");
-  const changesUrl = (value: string) => `/${changes.game}/${value}/${addressOf({})}`;
-  const older = at < 0 ? undefined : list[at + 1]?.patch;
-  const newer = list[at - 1]?.patch;
+  const patches = changes.patches.value.map((one) => ({
+    value: `/${changes.game}/${one.patch}/${addressOf({})}`,
+    name: patchName(one.patch, t),
+    id: one.patch,
+  }));
+  const builds = changes.builds.value.map((one) => ({
+    value: `/${changes.game}/${TEST_SERVER}/${addressOf({ build: one.build })}`,
+    name: buildName(one.build, t),
+    id: one.build,
+  }));
+  // a build's neighbours are builds, a patch's are patches
+  const list = build ? builds : patches;
+  const at = list.findIndex((one) => one.id === (build || version));
+  const older = at < 0 ? undefined : list[at + 1];
+  const newer = list[at - 1];
+  const title = build ? buildName(build, t) : version && patchName(version, t);
 
   return (
     <div class="changes-header">
       <div class="changes-header__names">
         <TitleSelect
           label={t("patches")}
-          title={version && patchName(version, t)}
-          picked={version}
-          options={list.map(({ patch: value }) => ({ value, name: patchName(value, t) }))}
-          onPick={(value) => location.assign(pageUrl(changesUrl(value)))}
+          title={title}
+          picked={list[at]?.value ?? ""}
+          options={[...patches.slice(0, 1), ...builds, ...patches.slice(1)]}
+          onPick={(value) => location.assign(pageUrl(value))}
         />
-        <p>{patch && t(isTest ? "comparedTest" : "compared", { patch: patch.previous })}</p>
+        <p>{patch && comparedWith(patch, t)}</p>
       </div>
       <div class="changes-header__tools">
-        <Step label={t("older")} icon="left" patch={older} href={older && changesUrl(older)} />
-        <Step label={t("newer")} icon="right" patch={newer} href={newer && changesUrl(newer)} />
+        <Step label={t("older")} icon="left" name={older?.id} href={older?.value} />
+        <Step label={t("newer")} icon="right" name={newer?.id} href={newer?.value} />
         <label class="view-frame__find">
           <Icon name="search" class="sm" />
           <input
@@ -63,22 +75,31 @@ if (import.meta.env.MODE === "development") {
   PatchHeader.displayName = "PatchHeader";
 }
 
+/** what the numbers on the left of the arrows are from */
+function comparedWith({ patch, previous, build, version = "" }: PatchChanges, t: Translate) {
+  if (build) {
+    return t("comparedBuild", { version, date: buildDay(previous) });
+  }
+  return t(patch === TEST_SERVER ? "comparedTest" : "compared", { patch: previous });
+}
+
 /** Step's props */
 interface StepProps {
   label: string;
   icon: "left" | "right";
-  patch?: string;
+  /** of the patch or build it leads to */
+  name?: string;
   href?: string;
 }
 
-/** a link to the patch before or after; it stays, greyed out, when there is none */
-function Step({ label, icon, patch, href }: StepProps) {
+/** a link to the patch or build before or after; it stays, greyed out, when there is none */
+function Step({ label, icon, name, href }: StepProps) {
   return (
-    <a class="btn changes-header__step" href={href} aria-disabled={!patch} title={label}>
+    <a class="btn changes-header__step" href={href} aria-disabled={!href} title={label}>
       <svg class="i sm" viewBox="0 0 24 24" aria-hidden="true">
         <path d={icon === "left" ? "m15 6-6 6 6 6" : "m9 6 6 6-6 6"} />
       </svg>
-      <span class="changes-header__label">{patch ? `${label}: ${patch}` : label}</span>
+      <span class="changes-header__label">{name ? `${label}: ${name}` : label}</span>
     </a>
   );
 }

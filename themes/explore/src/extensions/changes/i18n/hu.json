@@ -9,6 +9,8 @@
   "set": "{n}. készlet",
   "compared": "Összevetve ezzel: {patch}",
   "comparedTest": "Összevetve ezzel: {patch}. A tesztszerver számai még változhatnak.",
+  "build": "Verzió: {date}",
+  "comparedBuild": "A tesztszerveren, {version} verzió. Összehasonlítva az előzővel: {date}.",
   "nChampions": {
     "one": "{n} hős",
     "other": "{n} hős"

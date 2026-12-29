@@ -9,6 +9,8 @@
   "set": "{n}. Set",
   "compared": "{patch} yamasıyla karşılaştırıldı",
   "comparedTest": "{patch} yamasıyla karşılaştırıldı. Test sunucusundaki sayılar henüz değişebilir.",
+  "build": "{date} sürümü",
+  "comparedBuild": "Test sunucusunda, sürüm {version}. {date} sürümüyle karşılaştırıldı.",
   "nChampions": {
     "one": "{n} şampiyon",
     "other": "{n} şampiyon"

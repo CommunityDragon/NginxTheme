@@ -9,6 +9,8 @@
   "set": "Set {n}",
   "compared": "Compared with patch {patch}",
   "comparedTest": "Compared with patch {patch}. Numbers on the test server can still change.",
+  "build": "Build of {date}",
+  "comparedBuild": "On the test server, version {version}. Compared with the build of {date}.",
   "nChampions": {
     "one": "{n} champion",
     "other": "{n} champions"
