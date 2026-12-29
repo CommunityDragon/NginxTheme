@@ -14,16 +14,6 @@ export const normalizePrefix = (patch: string, prefix: string) => {
   return folder && !folder.endsWith("/") ? `${folder}/` : folder;
 };
 
-/** decodeURIComponent, or the text as is when it is malformed. Same as lib/rows decodeSafely
- *  (kept: sharing it would add a chunk) */
-export const decodeSafely = (text: string) => {
-  try {
-    return decodeURIComponent(text);
-  } catch {
-    return text;
-  }
-};
-
 /** shorter forms of a missing file name to search instead: without the extension, then without
  *  each last _part, then (a typo at the end) one and two letters fewer; never under 3 letters */
 export const stemsOf = (name: string) => {

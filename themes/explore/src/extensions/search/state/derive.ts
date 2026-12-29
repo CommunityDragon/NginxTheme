@@ -1,7 +1,8 @@
 // What the palette shows, worked out from its state. Pure: no hooks, no DOM.
 import type { Hit } from "../../../lib/search/types";
 import type { LoadStatus } from "../../../workers/search/protocol";
-import { decodeSafely, urlOf, viewUrl } from "./paths";
+import { decodeSafely } from "./decode";
+import { urlOf, viewUrl } from "./paths";
 import type { Recent } from "./recent";
 import type { Translate, TranslatePlural } from "./strings";
 import type { Row, ShownResults } from "./types";

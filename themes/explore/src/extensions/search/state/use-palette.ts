@@ -20,6 +20,7 @@ import {
 } from "./derive";
 import { type KeyContext, keyHandler } from "./keyboard";
 import { send } from "./link";
+import { pastedPath } from "./pasted";
 import { normalizePrefix } from "./paths";
 import { loadRecent, type Recent, saveRecent } from "./recent";
 import { useText } from "./strings";
@@ -38,14 +39,17 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
   const translation = useText(opts);
   const prefix = normalizePrefix(opts.patch, opts.prefix);
   const question = useQuery();
+  // a pasted path starts at the patch, whatever folder is open
+  const pasted = pastedPath(question.query);
+  const asked = pasted || question.query;
   /** the folder searched ("" = the whole patch) */
-  const searchedFolder = prefix !== "" && question.scope === "dir" ? prefix : "";
+  const searchedFolder = prefix !== "" && question.scope === "dir" && !pasted ? prefix : "";
   const copyFeedback = useCopyFeedback();
   const [recent, setRecent] = useState(loadRecent);
   const elements = useElements();
   const answer = useResults(
     opts,
-    { ...question, folder: searchedFolder, prefix },
+    { ...question, asked, folder: searchedFolder, prefix },
     copyFeedback.stop,
   );
   const selection = useSelection(elements.list, question.query, searchedFolder);
@@ -59,8 +63,8 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
   const things = useThings(
     {
       patch: opts.patch,
-      text: isWholePatch ? question.query : "",
-      hasFiles: results?.query === question.query && results.items.length > 0,
+      text: isWholePatch ? asked : "",
+      hasFiles: results?.query === asked && results.items.length > 0,
     },
     translation.tr,
   );
@@ -70,7 +74,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
   const placeholder = isWholePatch ? placeholderFor(opts.patch) : "palette.placeholder";
   const facts = paletteFacts({
     ...answer,
-    query: question.query,
+    query: asked,
     empty,
     rowCount: rows.length,
     thingCount: things.length,

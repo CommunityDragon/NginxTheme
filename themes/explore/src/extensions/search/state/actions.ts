@@ -2,7 +2,7 @@
 // in a new tab, or as another page), or copy its link.
 import { pageUrl } from "../../../lib/page-url";
 import { copy } from "./copy";
-import { decodeSafely } from "./paths";
+import { decodeSafely } from "./decode";
 import { remember } from "./recent";
 import { session } from "./session";
 import type { Row } from "./types";

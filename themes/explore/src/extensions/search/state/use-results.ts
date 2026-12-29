@@ -13,7 +13,10 @@ import type { ShownResults } from "./types";
 export function useResults(
   opts: { patch: string; query?: string },
   ask: {
+    /** the text in the field */
     query: string;
+    /** what is searched for it: the same, but for a pasted link or path */
+    asked: string;
     scope: "dir" | "all";
     /** the folder searched ("" = the whole patch) */
     folder: string;
@@ -22,7 +25,7 @@ export function useResults(
   },
   onStop: () => void,
 ) {
-  const { query, scope, folder: searchedFolder, prefix, limit } = ask;
+  const { query, asked, scope, folder: searchedFolder, prefix, limit } = ask;
   const [loadStatus, setLoadStatus] = useState<LoadStatus | null>(() => statusOf(opts.patch));
   const [results, setResults] = useState(() => keptResults(searchedFolder));
   const queryId = useRef(0);
@@ -62,7 +65,7 @@ export function useResults(
   const stems = useMemo(() => (opts.query ? stemsOf(opts.query) : []), [opts.query]);
   const [shorterForm, setShorterForm] = useState("");
   const isMissingName = query !== "" && query === opts.query;
-  const searchedText = isMissingName && shorterForm !== "" ? shorterForm : query;
+  const searchedText = isMissingName && shorterForm !== "" ? shorterForm : asked;
   useEffect(() => {
     queryId.current += 1;
     const id = queryId.current;
