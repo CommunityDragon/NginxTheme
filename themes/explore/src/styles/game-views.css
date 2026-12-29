@@ -42,6 +42,9 @@
   font-weight: 550;
   color: var(--muted);
 }
+.tabs :is(button, a):hover {
+  color: var(--fg);
+}
 .tabs :is(button, a).on {
   background: var(--glass-pop);
   color: var(--fg);
@@ -72,6 +75,19 @@ html:not(.dark) .tabs :is(button, a).on {
 }
 .chip:hover {
   background: var(--glass-pop);
+}
+/* for as long as the mouse or the finger is down */
+:is(
+  .btn,
+  .chip,
+  .tabs :is(button, a),
+  .side-list__item,
+  .art-tile,
+  .owner-link,
+  .model-lists__row,
+  .model-parts__row
+):active {
+  opacity: 0.65;
 }
 .hint {
   color: var(--faint);

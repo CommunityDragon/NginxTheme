@@ -140,6 +140,9 @@ kbd {
   background: var(--fg);
   color: var(--bg);
 }
+.btn.primary:hover {
+  background: color-mix(in srgb, var(--fg) 85%, var(--bg));
+}
 .folder-icon {
   color: var(--accent);
 }
