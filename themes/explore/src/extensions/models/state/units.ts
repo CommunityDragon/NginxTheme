@@ -228,17 +228,21 @@ function formName(parts: string[], all: string[][]) {
 
 /** two champions with one name have what else the makers call them under it: "True Damage" */
 function tellApart(units: Unit[]): Unit[] {
-  const counts = new Map<string, number>();
-  for (const { list, name } of units) {
-    counts.set(list + name, (counts.get(list + name) ?? 0) + 1);
+  const wordsOf = ({ forms: [{ model }] }: Unit) => wordsIn(lastOf(model)).split(" ");
+  const alike = new Map<string, Unit[]>();
+  for (const unit of units) {
+    const name = unit.list + unit.name;
+    alike.set(name, [...(alike.get(name) ?? []), unit]);
   }
+
   return units.map((unit) => {
-    const isAlone = counts.get(unit.list + unit.name) === 1;
-    if (isAlone || unit.about !== "") {
+    const twins = alike.get(unit.list + unit.name) ?? [];
+    if (twins.length < 2 || unit.about !== "") {
       return unit;
     }
-    const [{ model }] = unit.forms;
-    const words = wordsIn(lastOf(model)).split(" ");
-    return { ...unit, about: words.filter((word) => word !== unit.name).join(" ") };
+    const own = wordsOf(unit).filter(
+      (word) => !twins.every((twin) => wordsOf(twin).includes(word)),
+    );
+    return { ...unit, about: own.join(" ") };
   });
 }

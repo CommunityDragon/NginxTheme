@@ -38,8 +38,8 @@ const champion = (id: string, name: string, cost: number) => ({
 const NAMES: GameNames = {
   champions: [
     champion("DA_Elise19", "Elise", 1),
-    champion("DA_AkaliKDA19", "Akali", 5),
-    champion("DA_AkaliTrueDamage19", "Akali", 5),
+    champion("DA_AkaliKDA19", "Акали", 5),
+    champion("DA_AkaliTrueDamage19", "Акали", 5),
   ],
   legends: byPicture([
     legend("Classic Pengu ", "Tooltip_PenguKnight_Base_Classic_Tier1.LL_PenguKnight.png"),
@@ -92,7 +92,7 @@ test("a champion has its name, its cost and what it turns into", () => {
   );
 });
 
-test("two champions with one name are told apart", () => {
+test("two champions with one name are told apart, in every alphabet", () => {
   const units = unitsOf(
     [
       model("champion", "akalikda19", "/Set_19/Champions/AkaliKDA/DA_AkaliKDA19"),
@@ -106,7 +106,7 @@ test("two champions with one name are told apart", () => {
   );
   assert.deepEqual(
     units.map(({ name, about }) => `${name}: ${about}`),
-    ["Akali: KDA", "Akali: True Damage"],
+    ["Акали: KDA", "Акали: True Damage"],
   );
 });
 
