@@ -29,8 +29,8 @@
   "speed": "速度",
   "position": "位置",
   "loading": "正在加载 {percent}%",
-  "canvas": "{name} 的 3D 视图。拖动旋转,滚动或双指缩放,双击恢复初始视角。",
-  "noWebgl": "你的浏览器无法在此显示 3D(需要 WebGL 2),但仍可下载模型。",
+  "canvas": "{name} 的 3D 视图。拖动旋转，滚动或双指缩放，双击恢复初始视角。",
+  "noWebgl": "你的浏览器无法在此显示 3D（需要 WebGL 2），但仍可下载模型。",
   "missing": "无法制作此模型。",
   "failed": "无法加载模型。",
   "retry": "重试"
