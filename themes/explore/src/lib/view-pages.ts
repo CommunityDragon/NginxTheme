@@ -9,13 +9,21 @@ const BAR = SITE_BAR + 24;
 /** what an entry of the history keeps */
 interface EntryState {
   viewScroll?: number;
+  /** how many pages of the view are before it */
+  viewDepth?: number;
 }
+
+const entryNow = (): EntryState => window.history.state ?? {};
+
+/** how many pages of the view the visitor has opened before this one, to tell Back from Forward */
+export const pageDepth = () => entryNow().viewDepth ?? 0;
 
 /** a new entry for another page; the caller writes its address */
 export function newPage() {
   const { history, scrollY } = window;
+  const viewDepth = pageDepth() + 1;
   history.replaceState({ ...history.state, viewScroll: scrollY }, "");
-  history.pushState({ ...history.state, viewScroll: 0 }, "");
+  history.pushState({ ...history.state, viewScroll: 0, viewDepth }, "");
 }
 
 /** up to the start of the view, when the page is further down than that */
@@ -29,7 +37,7 @@ export function toTop() {
 
 /** to where the page was left; it has to be drawn again */
 export function scrollBack() {
-  const { viewScroll }: EntryState = window.history.state ?? {};
+  const { viewScroll } = entryNow();
   if (viewScroll !== undefined) {
     window.scrollTo({ top: viewScroll, behavior: "instant" });
   }

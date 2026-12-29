@@ -2,7 +2,7 @@
 // browser's history of both. The address has all of it.
 import { batch, signal } from "@preact/signals";
 import { lookupKey } from "./file-library";
-import { newPage, scrollBack, slideTo, toTop, toWhereItWas } from "./view-pages";
+import { newPage, pageDepth, scrollBack, slideTo, toTop, toWhereItWas } from "./view-pages";
 
 /** which page shows */
 export interface ListPicks<Kind> {
@@ -40,16 +40,8 @@ export interface ListAddress<Kind, Filters> {
   isAlike?: (one: Kind, other: Kind) => boolean;
 }
 
-/** an entry of the browser's history, besides what lib/view-pages keeps in it */
-interface EntryState {
-  listDepth?: number;
-}
-
 /** how long after the last letter the address has it: browsers refuse one for every letter */
 const ADDRESS_AFTER_MS = 300;
-
-const entryNow = (): EntryState => window.history.state ?? {};
-const depthNow = () => entryNow().listDepth ?? 0;
 
 /** starts at what the page's address says, and follows Back and Forward until it has `ended` */
 export function createListPages<
@@ -62,7 +54,7 @@ export function createListPages<
   const filters = signal<Filters>(place.filters);
   const text = signal(place.text);
   const part = signal(place.part);
-  let depth = depthNow();
+  let depth = pageDepth();
 
   /** the page's address says what shows, without a new entry */
   function writeAddress() {
@@ -82,9 +74,7 @@ export function createListPages<
       return;
     }
     newPage();
-    depth += 1;
-    const entry: EntryState = { ...entryNow(), listDepth: depth };
-    window.history.replaceState(entry, "");
+    depth = pageDepth();
     const change = () =>
       batch(() => {
         picks.value = picked;
@@ -143,8 +133,8 @@ export function createListPages<
         text.value = after.text;
         part.value = after.part;
       });
-    const direction = depthNow() < depth ? "back" : "forward";
-    depth = depthNow();
+    const direction = pageDepth() < depth ? "back" : "forward";
+    depth = pageDepth();
 
     if (after.kind === before.kind && after.key === before.key) {
       change();
