@@ -2,7 +2,7 @@
 // their code, which loads when the first model is on screen.
 import { batch, signal } from "@preact/signals";
 import type { EffectEntry } from "../../../lib/effects/library.ts";
-import type { Moment } from "./effects/player.ts";
+import type { PlayMoment } from "../../../lib/viewer/player.ts";
 import type { EffectStage } from "./effects/stage.ts";
 import type { Model } from "./model.ts";
 
@@ -16,7 +16,7 @@ export interface EffectOptions {
   signal: AbortSignal;
   redraw(): void;
   /** the model as it stands now */
-  now(): Moment;
+  now(): PlayMoment;
 }
 
 export type Effects = ReturnType<typeof createEffects>;

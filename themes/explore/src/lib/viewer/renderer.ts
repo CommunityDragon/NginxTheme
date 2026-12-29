@@ -1,19 +1,14 @@
 // Draws a model with WebGL 2: the figure itself (lib/character/body.ts), the soft spot under its feet, and
 // the effects round it, when there are any, in the places the game draws them.
 
-import { createBodyPainter } from "../../../lib/character/body.ts";
-import type { Situation } from "../../../lib/character/drivers.ts";
-import type { Figure } from "../../../lib/character/figure.ts";
-import { createPose, setPose } from "../../../lib/character/rig.ts";
-import type { MeshPart } from "../../../lib/character/skn.ts";
-import {
-  createShader,
-  createVertices,
-  INPUTS,
-  type MeshBuffers,
-} from "../../../lib/scene/graphics.ts";
-import { IDENTITY } from "../../../lib/scene/matrix.ts";
-import type { View } from "../../../lib/scene/view.ts";
+import { createBodyPainter } from "../character/body.ts";
+import type { Situation } from "../character/drivers.ts";
+import type { Figure } from "../character/figure.ts";
+import { createPose, setPose } from "../character/rig.ts";
+import type { MeshPart } from "../character/skn.ts";
+import { createShader, createVertices, INPUTS, type MeshBuffers } from "../scene/graphics.ts";
+import { IDENTITY } from "../scene/matrix.ts";
+import type { View } from "../scene/view.ts";
 import { FLOOR_HEIGHT } from "./bounds.ts";
 
 const GROUND_VERTEX = `
@@ -56,8 +51,9 @@ export interface Frame {
   effects: EffectLayers | undefined;
   /** what the champion does; flames and running patterns move by its clock */
   now: Situation;
-  /** the spot on the ground: where (x, z), how wide, and its colour (red, green, blue, strength) */
-  ground: { place: number[]; tint: number[] };
+  /** the spot on the ground: where (x, z), how wide, and its colour (red, green, blue, strength); none
+   *  under a place with a ground of its own */
+  ground: { place: number[]; tint: number[] } | undefined;
 }
 
 /** draws the effects: the ones on the ground before the model, all others after it */
@@ -103,6 +99,9 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
   };
 
   const drawSpot = (frame: Frame) => {
+    if (!frame.ground) {
+      return;
+    }
     // under everything: it leaves no depth behind
     gl.depthMask(false);
     gl.enable(gl.BLEND);

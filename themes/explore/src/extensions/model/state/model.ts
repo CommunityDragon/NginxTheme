@@ -5,7 +5,7 @@ import {
   type LoadTexture,
   loadFigure,
 } from "../../../lib/character/figure.ts";
-import type { SkinModel } from "../../../lib/character/skin.ts";
+import { bareLook, type SkinModel } from "../../../lib/character/skin.ts";
 import { type Downloads, ifPresent } from "../../../lib/scene/downloads.ts";
 
 /** a texture as the file the .glb gets and the picture the viewer draws */
@@ -31,8 +31,9 @@ export interface ModelRequest {
 /** the skin's model; undefined when there is none */
 export function loadModel(request: ModelRequest, downloads: Downloads): Promise<Model | undefined> {
   const { root, character, skin, file } = request;
+  // a mesh no skin names: its skeleton has its name, as they all do
   const pick = (looks: SkinModel[]) =>
-    pickLook(looks, request) ?? (file ? bareLook(file) : undefined);
+    pickLook(looks, request) ?? (file ? bareLook(file, file.replace(/\.skn$/, ".skl")) : undefined);
   const load: LoadTexture<Texture> = (path) =>
     ifPresent(downloads.bytes(root + path).then(readTexture));
   return loadFigure({ root, character, skin, pick }, downloads, keepTextures(load));
@@ -44,20 +45,6 @@ function pickLook(looks: SkinModel[], { file, form }: ModelRequest) {
   }
   return file ? looks.find(({ mesh }) => mesh === file) : looks[0];
 }
-
-/** a mesh no skin names: its skeleton has its name, as they all do */
-const bareLook = (file: string): SkinModel => ({
-  name: "",
-  mesh: file,
-  skeleton: file.replace(/\.skn$/, ".skl"),
-  texture: "",
-  material: undefined,
-  textures: new Map(),
-  materials: new Map(),
-  hidden: new Set(),
-  scale: 1,
-  order: [],
-});
 
 async function readTexture(bytes: ArrayBuffer): Promise<Texture> {
   const png = new Uint8Array(bytes);

@@ -31,6 +31,20 @@ export interface SkinModel {
   order: string[];
 }
 
+/** a mesh that no skin describes */
+export const bareLook = (mesh: string, skeleton: string): SkinModel => ({
+  name: "",
+  mesh,
+  skeleton,
+  texture: "",
+  material: undefined,
+  textures: new Map(),
+  materials: new Map(),
+  hidden: new Set(),
+  scale: 1,
+  order: [],
+});
+
 /** what a skin's .bin.json says */
 export interface Skin {
   /** the skin's own model first, then its other forms (Elementalist Lux has ten) */

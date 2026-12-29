@@ -319,7 +319,14 @@ function nameOfFile(file: string, character: string) {
 }
 
 /** a clip's name as words: "Spell1_ToIdle" is "Spell 1 (Q) to idle" */
-export function labelOf(name: string) {
+export const labelOf = (name: string) =>
+  wordsOf(name).replace(
+    /\bspell ([1-4])\b/i,
+    (spell, slot) => `${spell} (${SPELL_KEYS[Number(slot) - 1]})`,
+  );
+
+/** a name of the game's makers as words: "TrueDamage2_ToIdle" is "True damage 2 to idle" */
+export function wordsOf(name: string) {
   const words = name
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/([a-zA-Z])(\d)/g, "$1 $2")
@@ -330,8 +337,7 @@ export function labelOf(name: string) {
     .toLowerCase()
     // words the game's animators wrote as one, or without their vowels
     .replace(/\bto(idle|run|haste|dash)/g, "to $1")
-    .replace(/\bwndup\b/g, "windup")
-    .replace(/\bspell ([1-4])\b/, (spell, slot) => `${spell} (${SPELL_KEYS[Number(slot) - 1]})`);
+    .replace(/\bwndup\b/g, "windup");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 

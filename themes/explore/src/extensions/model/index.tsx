@@ -1,17 +1,16 @@
 // The model viewer (?view=model on a character's folder, see state/address.ts): a League character in
 // 3D with its animations, effects, skins and parts, and a .glb of it. The visitor's browser does all of it.
-//   lib/character          reads the game's mesh, skeleton and animation files, shared with the map viewer
-//   state/skin, clips      read what the .bin.json files say about a skin and its animations
-//   state/model, files     fetch all that for one skin
-//   state/motion           an animation on a skeleton, at any time
-//   state/renderer, camera draw it (WebGL 2); state/glb writes it
-//   state/effects          plays the game's effects on it: the orb in a hand, a spell, a hit
-//   state/viewer           ties them together for the components
+//   lib/character   reads the game's mesh, skeleton and animation files, shared with the map viewer
+//   lib/viewer      the camera, the drawing and the player, shared with the other 3D view (?view=models)
+//   state/model     fetches all that for one skin; state/glb and save write it
+//   state/effects   plays the game's effects on it: the orb in a hand, a spell, a hit
+//   state/viewer    ties them together for the components
 import { defineExtension } from "../../api";
 import { ModelView } from "./components/ModelView";
 import type manifest from "./manifest";
 import { createViewer } from "./state/viewer";
 import "../../styles/game-views.css";
+import "../../styles/model-views.css";
 import "./model.css";
 
 export default defineExtension<typeof manifest>((ext) => {

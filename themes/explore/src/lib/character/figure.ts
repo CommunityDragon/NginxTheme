@@ -34,6 +34,10 @@ export interface Figure<T extends Texture = Texture> {
   textures: Map<MeshPart, T>;
   /** the parts with a texture whose alpha does not say how see-through they are */
   solid: Set<MeshPart>;
+  /** the parts that are there or not, nothing between: from how much alpha on they are */
+  cuts?: Map<MeshPart, number>;
+  /** the parts of which only the front is seen */
+  oneSided?: Set<MeshPart>;
   /** the parts that are drawn with more than a texture */
   dresses: Map<MeshPart, Dress>;
   /** what it shows only while something is so */

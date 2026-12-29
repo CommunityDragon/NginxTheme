@@ -1,7 +1,7 @@
 // The camera: it circles a point of the model. Drag turns it, the wheel or two fingers zoom, two
 // fingers (or the right button) move the point, arrows and + - do the same from the keyboard.
 
-import { axes, type View, viewFrom } from "../../../lib/scene/view.ts";
+import { axes, type View, viewFrom } from "../scene/view.ts";
 import type { Bounds } from "./bounds.ts";
 
 /** the height of what the camera sees, in radians */
@@ -15,18 +15,26 @@ const ZOOM_SPEED = 0.0015;
 const KEY_ZOOM = 1.15;
 /** straight up or down flips the view over: it stops just before */
 const MAX_TILT = 1.45;
-/** the view a model opens with: a little from its side and from above */
-const START = { turn: 0.4, tilt: 0.12 };
+
+/** how a model is looked at when it opens, in radians: how far from its side, and from above */
+export interface Angles {
+  turn: number;
+  tilt: number;
+}
+
+/** a little of each */
+const START: Angles = { turn: 0.4, tilt: 0.12 };
 
 export interface Camera {
-  /** looks at the whole of the model, from the front */
-  frame(bounds: Bounds): void;
+  /** looks at the whole of the model, from the front unless `start` says otherwise */
+  frame(bounds: Bounds, start?: Angles): void;
   look(aspect: number): View;
 }
 
 /** the camera of a canvas; `onMove` runs after every change */
 export function createCamera(canvas: HTMLElement, onMove: () => void, signal: AbortSignal): Camera {
-  let { turn, tilt } = START;
+  let start = START;
+  let { turn, tilt } = start;
   let distance = 5;
   let framed = 5;
   let target = [0, 0, 0];
@@ -56,7 +64,7 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
     onMove();
   };
   const reset = () => {
-    ({ turn, tilt } = START);
+    ({ turn, tilt } = start);
     distance = framed;
     target = home;
     onMove();
@@ -112,10 +120,11 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
   });
 
   return {
-    frame({ low, high }) {
+    frame({ low, high }, angles = START) {
+      start = angles;
       home = low.map((value, k) => (value + high[k]) / 2);
       const half = low.map((value, k) => (high[k] - value) / 2);
-      framed = fitDistance(half, canvas.clientWidth / Math.max(1, canvas.clientHeight));
+      framed = fitDistance(half, start.turn, canvas.clientWidth / Math.max(1, canvas.clientHeight));
       reset();
     },
     look(aspect) {
@@ -125,8 +134,8 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
 }
 
 /** how far away a box fits, in height and in width, as the view opens; `half` is half its size */
-function fitDistance([x, y, z]: number[], aspect: number) {
-  const [sin, cos] = [Math.sin(START.turn), Math.cos(START.turn)];
+function fitDistance([x, y, z]: number[], turn: number, aspect: number) {
+  const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
   const wide = x * cos + z * sin;
   const deep = x * sin + z * cos;
   // what is nearer than the middle looks larger: the distance counts from the front of the box

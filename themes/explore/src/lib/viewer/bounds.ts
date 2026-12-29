@@ -1,6 +1,6 @@
 // The box around a model as it moves: what the camera looks at, and where the spot under it goes.
-import type { Skeleton } from "../../../lib/character/skl.ts";
-import type { Mesh, MeshPart } from "../../../lib/character/skn.ts";
+import type { Skeleton } from "../character/skl.ts";
+import type { Mesh, MeshPart } from "../character/skn.ts";
 
 /** a box: its lowest and its highest corner */
 export interface Bounds {

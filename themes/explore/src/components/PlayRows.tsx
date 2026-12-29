@@ -1,0 +1,94 @@
+// What a model can play, one row each, with a filter over them: animations, or effects. Its styles are in
+// styles/model-views.css.
+import type { ComponentChildren, FunctionComponent } from "preact";
+import { useState } from "preact/hooks";
+import type { ModelPlayer } from "../lib/viewer/player";
+import { Icon } from "./Icon";
+
+/** something to play */
+export interface PlayRow {
+  /** the game's own name for it */
+  name: string;
+  label: string;
+  isCurrent: boolean;
+  isWaiting: boolean;
+  onPick: () => void;
+}
+
+/** PlayRows' props */
+export interface PlayRowsProps {
+  rows: PlayRow[];
+  /** what the filter finds: "Filter animations" */
+  find: string;
+  /** when it finds nothing */
+  none: string;
+  /** what stands in the place of an empty list */
+  children?: ComponentChildren;
+}
+
+/** the filter and the list, which scrolls inside a box of a fixed height */
+export const PlayRows: FunctionComponent<PlayRowsProps> = ({ rows, find, none, children }) => {
+  const [filter, setFilter] = useState("");
+  const shown = rows.filter((row) => matches(row, filter));
+  return (
+    <>
+      <label class="view-frame__find">
+        <Icon name="search" class="sm" />
+        <input
+          type="search"
+          value={filter}
+          disabled={rows.length === 0}
+          placeholder={find}
+          aria-label={find}
+          onInput={(e) => setFilter(e.currentTarget.value)}
+        />
+      </label>
+      <div class="model-lists__list">
+        {shown.map((row) => (
+          <Row key={row.name} row={row} />
+        ))}
+        {rows.length > 0 && shown.length === 0 && <p class="hint">{none}</p>}
+        {rows.length === 0 && children}
+      </div>
+    </>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  PlayRows.displayName = "PlayRows";
+}
+
+/** the animations of the model that shows */
+export const clipRows = ({ model, clip, waiting, play }: ModelPlayer): PlayRow[] =>
+  (model.value?.clips.clips ?? []).map((item) => ({
+    name: item.name,
+    label: item.label,
+    isCurrent: clip.value === item,
+    isWaiting: waiting.value === item,
+    onPick: () => play(item),
+  }));
+
+/** every word of the filter is in the name */
+function matches({ name, label }: PlayRow, filter: string) {
+  const words = `${label} ${name}`.toLowerCase();
+  return filter
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => words.includes(word));
+}
+
+/** one animation or effect */
+function Row({ row }: { row: PlayRow }) {
+  const { name, label, isCurrent, isWaiting, onPick } = row;
+  return (
+    <button
+      type="button"
+      class={`model-lists__row${isCurrent ? " is-current" : ""}${isWaiting ? " is-waiting" : ""}`}
+      aria-pressed={isCurrent}
+      title={name}
+      onClick={onPick}
+    >
+      {label}
+    </button>
+  );
+}

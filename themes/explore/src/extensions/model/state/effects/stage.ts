@@ -5,9 +5,10 @@ import { loadDefinitions } from "../../../../lib/character/definitions.ts";
 import { type EffectEntry, openLibrary } from "../../../../lib/effects/library.ts";
 import { createPainter, type Painter } from "../../../../lib/effects/painter.ts";
 import { type Downloads, startDownloads } from "../../../../lib/scene/downloads.ts";
+import type { PlayMoment } from "../../../../lib/viewer/player.ts";
+import type { EffectLayers } from "../../../../lib/viewer/renderer.ts";
 import type { Model } from "../model.ts";
-import type { EffectLayers } from "../renderer.ts";
-import { createPlayer, type Moment, type Player } from "./player.ts";
+import { createPlayer, type Player } from "./player.ts";
 
 /** where the character's files are */
 export interface StageOptions {
@@ -21,7 +22,7 @@ export interface StageOptions {
 
 export interface EffectStage extends EffectLayers {
   /** puts the skin's effects on a model; the names of all it has, none on a patch without them */
-  open(model: Model, moment: Moment): Promise<EffectEntry[]>;
+  open(model: Model, moment: PlayMoment): Promise<EffectEntry[]>;
   player(): Player | undefined;
   /** draws with this context from now on */
   attach(gl: WebGL2RenderingContext): void;

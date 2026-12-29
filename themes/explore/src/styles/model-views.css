@@ -1,0 +1,292 @@
+/* A model in 3D with its player and the lists beside it (components/ModelStage, PlayerBar, PlayRows, PartList):
+   ?view=model and ?view=models. The stage's height (--stage) is set in layout.css, where the box gets its room
+   before this sheet is there; everything beside the stage takes its height from it, so nothing moves when a
+   model or a list comes in */
+.model-view__body {
+  display: grid;
+  grid-template: "main side" auto / minmax(0, 1fr) 260px;
+  gap: 12px 16px;
+}
+.model-view__main {
+  grid-area: main;
+  min-width: 0;
+}
+.model-view__side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: calc(var(--stage) + 46px);
+}
+.model-view__label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.model-view__label .num {
+  margin-left: 4px;
+  color: var(--faint);
+  font-weight: 500;
+}
+.model-view__body :disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* ---- the stage ---- */
+.model-stage {
+  position: relative;
+  height: var(--stage);
+  border-radius: 14px;
+  overflow: hidden;
+  color: var(--fg);
+  background: radial-gradient(80% 60% at 50% 42%, #2b2d35, #17181c);
+}
+/* a finger moves the page up and down and turns the model sideways; two fingers zoom */
+.model-stage__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.model-stage__canvas:active {
+  cursor: grabbing;
+}
+.model-stage__canvas:focus-visible {
+  outline-offset: -2px;
+  border-radius: 14px;
+}
+.model-stage__forms {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  max-width: calc(100% - 20px);
+  margin: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.model-stage__forms button {
+  flex: none;
+}
+.model-stage__message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--muted);
+  font-size: 13.5px;
+  text-align: center;
+  background: var(--glass-in);
+}
+.model-stage__message p {
+  max-width: 36ch;
+  margin: 0;
+}
+/* a load that is over in a moment shows nothing */
+.model-stage__loading {
+  position: absolute;
+  inset: auto 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.model-stage__loading.is-loading {
+  opacity: 1;
+  transition-delay: 0.15s;
+}
+.model-stage__loading progress {
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--hover-strong);
+}
+.model-stage__loading progress::-webkit-progress-bar {
+  background: none;
+}
+.model-stage__loading progress::-webkit-progress-value {
+  border-radius: 2px;
+  background: var(--fg);
+}
+.model-stage__loading progress::-moz-progress-bar {
+  border-radius: 2px;
+  background: var(--fg);
+}
+
+/* ---- the player ---- */
+.model-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding-top: 8px;
+}
+.model-player .chip {
+  height: 36px;
+}
+.model-player__toggle {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+.model-player__toggle path {
+  fill: currentColor;
+}
+.model-player__toggle:not(.on)[aria-pressed] {
+  color: var(--muted);
+}
+.model-player__time {
+  min-width: 64px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+.model-player__speed {
+  appearance: none;
+  width: 58px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  text-align-last: center;
+  cursor: pointer;
+}
+.model-player__speed option {
+  color: var(--fg);
+  background: var(--panel);
+}
+
+/* ---- the lists ---- */
+.model-lists {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+.model-lists > :not(.model-lists__list) {
+  flex: none;
+}
+.model-lists__list,
+.model-parts__list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: 12px;
+  padding: 4px;
+  background: var(--hover);
+}
+.model-lists__list {
+  flex: 1;
+  min-height: 0;
+}
+.model-lists__list .hint {
+  margin: 8px;
+}
+.model-lists__row {
+  display: block;
+  width: 100%;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.model-lists__row:hover {
+  background: var(--hover-strong);
+}
+.model-lists__row.is-current {
+  background: var(--glass-pop);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.dark .model-lists__row.is-current {
+  background: var(--hover-strong);
+}
+.model-lists__row.is-waiting {
+  background: var(--hover-strong);
+}
+.model-parts {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.model-parts__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.model-parts__list {
+  height: 152px;
+}
+.model-parts__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.model-parts__row:hover {
+  background: var(--hover-strong);
+}
+.model-parts__header input,
+.model-parts__row input {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--fg);
+}
+.model-parts__row span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* a phone: one column */
+@media (max-width: 860px) {
+  .model-view__body {
+    grid-template: "main" auto "side" auto / minmax(0, 1fr);
+  }
+  .model-view__side {
+    height: auto;
+  }
+  .model-lists__list {
+    flex: none;
+    height: 264px;
+  }
+}
+@media (pointer: coarse) {
+  .model-player {
+    height: 52px;
+  }
+  .model-player .chip {
+    height: 44px;
+  }
+  .model-lists__row,
+  .model-parts__row {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .model-stage__loading {
+    transition: none;
+  }
+}

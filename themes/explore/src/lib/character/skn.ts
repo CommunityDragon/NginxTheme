@@ -1,6 +1,7 @@
 // Reads a .skn, League's skinned mesh: one vertex list cut into named parts (submeshes), each with a
 // texture of its own. Versions 0 (one nameless part), 1, 2 and 4 (vertices of 52, 56 or 72 bytes).
 import { ByteReader, FormatError } from "../scene/bytes.ts";
+import type { Matrix } from "../scene/matrix.ts";
 
 const MAGIC = 0x00112233;
 const PART_NAME_SIZE = 64;
@@ -22,6 +23,9 @@ export interface MeshPart {
   name: string;
   firstIndex: number;
   indexCount: number;
+  /** where it stands, for a part of a place: the same tree may stand there twenty times. Without them it is
+   *  there once, where the joints have it */
+  copies?: Matrix[];
 }
 
 /** a mesh, right-handed (bytes.ts) */

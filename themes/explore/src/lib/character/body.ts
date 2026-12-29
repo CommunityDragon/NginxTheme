@@ -7,7 +7,7 @@ import {
   imageTexture,
   type MeshBuffers,
 } from "../scene/graphics.ts";
-import type { Matrix } from "../scene/matrix.ts";
+import { type Matrix, multiply } from "../scene/matrix.ts";
 import type { View } from "../scene/view.ts";
 import type { Situation } from "./drivers.ts";
 import type { Figure } from "./figure.ts";
@@ -42,14 +42,14 @@ const float FULL = ${FULL};
 in vec3 facing;
 in vec2 spot;
 uniform sampler2D look;
-/** the texture's alpha has another use */
-uniform bool isSolid;
+/** from how much alpha on the part is there, 0 for all of it; -1 when alpha is how solid it is */
+uniform float cut;
 /** what to draw now: from how solid to how solid */
 uniform vec2 range;
 out vec4 color;
 void main() {
   vec4 texel = texture(look, spot);
-  float solid = isSolid ? 1.0 : texel.a;
+  float solid = cut < 0.0 ? texel.a : step(cut, texel.a);
   if (solid < range.x || solid >= range.y) discard;
   if (solid >= FULL) solid = 1.0;
   vec3 normal = normalize(gl_FrontFacing ? facing : -facing);
@@ -63,6 +63,13 @@ const WHOLE = [FULL, 2];
 const CLEAR = [0.3, FULL];
 /** the part of it that hides what is behind it, so that a sleeve does not show its own inside */
 const CLEAR_FRONT = [0.5, FULL];
+
+/** what a part wears (the shader's `cut`) */
+interface Cloth {
+  texture: WebGLTexture;
+  cut: number;
+  isOneSided: boolean;
+}
 
 /** the grey of a part whose texture is missing or still loading */
 const PLAIN = [140, 140, 146, 255];
@@ -85,7 +92,7 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
   const shader = createShader(gl, VERTEX, FRAGMENT);
   const plain = colorTexture(gl, PLAIN);
   const dresser = createDresser(gl);
-  const textures = new Map<MeshPart, { texture: WebGLTexture; isSolid: boolean }>();
+  const cloths = new Map<MeshPart, Cloth>();
   /** the textures by their picture: several parts often share one */
   const images = new Map<ImageBitmap, WebGLTexture>();
   const bodies: MeshBuffers[] = [];
@@ -94,28 +101,46 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
   function drawPlain({ parts, view, world }: Stance, body: MeshBuffers, range: number[]) {
     gl.useProgram(shader.program);
     gl.uniformMatrix4fv(shader.uniform("view"), false, view.viewProjection);
-    gl.uniformMatrix4fv(shader.uniform("world"), false, world);
     gl.uniform1i(shader.uniform("pose"), 1);
     gl.uniform2fv(shader.uniform("range"), range);
     gl.bindVertexArray(body.vertices);
     for (const part of parts.filter((candidate) => !dresser.has(candidate))) {
-      const { texture, isSolid } = textures.get(part) ?? { texture: plain, isSolid: true };
-      gl.uniform1i(shader.uniform("isSolid"), Number(isSolid));
+      const { texture, cut, isOneSided } = cloths.get(part) ?? {
+        texture: plain,
+        cut: 0,
+        isOneSided: false,
+      };
+      gl.uniform1f(shader.uniform("cut"), cut);
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.drawElements(gl.TRIANGLES, part.indexCount, gl.UNSIGNED_INT, part.firstIndex * 4);
+      if (isOneSided) {
+        gl.enable(gl.CULL_FACE);
+      }
+      drawCopies(part, world);
+      gl.disable(gl.CULL_FACE);
     }
+  }
+
+  /** the part everywhere it stands */
+  function drawCopies({ firstIndex, indexCount, copies }: MeshPart, world: Matrix) {
+    for (const place of copies?.map((copy) => multiply(world, copy)) ?? [world]) {
+      gl.uniformMatrix4fv(shader.uniform("world"), false, place);
+      gl.frontFace(isMirrored(place) ? gl.CW : gl.CCW);
+      gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, firstIndex * 4);
+    }
+    gl.frontFace(gl.CCW);
   }
 
   return {
     /** puts a figure on the card */
-    add({ mesh, skeleton, textures: worn, solid, dresses }: Figure): MeshBuffers {
+    add({ mesh, skeleton, textures, solid, cuts, oneSided, dresses }: Figure): MeshBuffers {
       const body = uploadMesh(gl, mesh, skeleton);
       bodies.push(body);
-      for (const [part, { image }] of worn) {
+      for (const [part, { image }] of textures) {
         if (image) {
           const texture = images.get(image) ?? imageTexture(gl, image);
           images.set(image, texture);
-          textures.set(part, { texture, isSolid: solid.has(part) });
+          const cut = solid.has(part) ? 0 : (cuts?.get(part) ?? -1);
+          cloths.set(part, { texture, cut, isOneSided: oneSided?.has(part) ?? false });
         }
       }
       for (const [part, dress] of dresses) {
@@ -158,8 +183,17 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
         gl.deleteTexture(texture);
       }
       images.clear();
-      textures.clear();
+      cloths.clear();
       dresser.clear();
     },
   };
+}
+
+/** whether left is right in it: a front is a back then */
+function isMirrored([rightX, rightY, rightZ, , upX, upY, upZ, , backX, backY, backZ]: Matrix) {
+  const volume =
+    rightX * (upY * backZ - upZ * backY) +
+    rightY * (upZ * backX - upX * backZ) +
+    rightZ * (upX * backY - upY * backX);
+  return volume < 0;
 }

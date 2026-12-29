@@ -23,11 +23,11 @@ import {
   setLookAlong,
   setMove,
 } from "../../../../lib/effects/space.ts";
-import type { Matrix } from "../../../../lib/scene/matrix.ts";
 import { nameHash } from "../../../../lib/scene/name-hash.ts";
-import { FLOOR_HEIGHT } from "../bounds.ts";
+import { FLOOR_HEIGHT } from "../../../../lib/viewer/bounds.ts";
+import type { PlayMoment } from "../../../../lib/viewer/player.ts";
+import type { Picture } from "../../../../lib/viewer/renderer.ts";
 import type { Model } from "../model.ts";
-import type { Picture } from "../renderer.ts";
 
 /** the game counts a clip's frames at this rate */
 const FRAMES_PER_SECOND = 30;
@@ -40,21 +40,10 @@ const REST = 0.6;
 /** how a picked missile flies round the model */
 const FLIGHT = { speed: 520, radius: 125, height: 100 };
 
-/** the model at one moment */
-export interface Moment {
-  clip: Clip | undefined;
-  /** seconds into the clip */
-  time: number;
-  /** its joints in the viewer's space, none for a model without a skeleton */
-  worlds: Matrix[];
-  /** the skin's states that hold */
-  states: SkinState[];
-}
-
 /** an effect on the model */
 interface Worn {
   run: EffectRun;
-  placeAt(moment: Moment): Place;
+  placeAt(moment: PlayMoment): Place;
   owner: "skin" | "clip" | "pick";
   /** what started it, for the ones of a clip */
   event: ClipEffect | undefined;
@@ -68,9 +57,9 @@ interface Spot {
 
 export interface Player {
   /** time passes; `isAgain` when the clip came to its end and started over */
-  move(seconds: number, moment: Moment, isAgain: boolean): void;
+  move(seconds: number, moment: PlayMoment, isAgain: boolean): void;
   /** plays the clip up to a moment at once: `momentAt` gives its moments on the way */
-  replay(time: number, momentAt: (time: number) => Moment): void;
+  replay(time: number, momentAt: (time: number) => PlayMoment): void;
   /** plays one effect on its own, over and over; undefined stops it */
   pick(entry: EffectEntry | undefined): Promise<void>;
   /** something is still to be seen */
@@ -79,7 +68,7 @@ export interface Player {
   sceneOf(picture: Picture): Scene;
 }
 
-export function createPlayer(library: Library, model: Model, start: Moment): Player {
+export function createPlayer(library: Library, model: Model, start: PlayMoment): Player {
   const joints = new Map(model.skeleton?.joints.map(({ name }, i) => [nameHash(name), i]));
   let worn: Worn[] = [];
   /** the clip's effects that started in this round of it */
@@ -92,7 +81,7 @@ export function createPlayer(library: Library, model: Model, start: Moment): Pla
 
   // ---- where ----
 
-  const matrixOf = ({ worlds }: Moment, joint: string) => {
+  const matrixOf = ({ worlds }: PlayMoment, joint: string) => {
     const place = joint ? joints.get(nameHash(joint)) : undefined;
     return place === undefined ? undefined : worlds[place];
   };
@@ -100,7 +89,7 @@ export function createPlayer(library: Library, model: Model, start: Moment): Pla
   /** on a joint, or at the model's feet for one it does not have */
   const spotPlace =
     ({ joint, target }: Spot) =>
-    (moment: Moment): Place => {
+    (moment: PlayMoment): Place => {
       const matrix = matrixOf(moment, joint) ?? identity();
       const end = target ? matrixOf(moment, target) : undefined;
       return placeAt(inGame(matrix), end && placeAt(inGame(end)).position);
@@ -110,7 +99,7 @@ export function createPlayer(library: Library, model: Model, start: Moment): Pla
     effect: Effect,
     owner: Worn["owner"],
     where: Worn["placeAt"],
-    moment: Moment,
+    moment: PlayMoment,
     { event, scale = 1 }: { event?: ClipEffect; scale?: number } = {},
   ) => {
     seed += 1;
@@ -131,7 +120,7 @@ export function createPlayer(library: Library, model: Model, start: Moment): Pla
   /** what each state that holds has put on */
   const held = new Map<SkinState, EffectRun[]>();
 
-  function followStates(moment: Moment) {
+  function followStates(moment: PlayMoment) {
     for (const [state, runs] of held) {
       if (!moment.states.includes(state)) {
         held.delete(state);
@@ -159,7 +148,7 @@ export function createPlayer(library: Library, model: Model, start: Moment): Pla
   // ---- the clip's ----
 
   /** starts and stops what the clip's frames say */
-  function follow(moment: Moment, isAgain: boolean) {
+  function follow(moment: PlayMoment, isAgain: boolean) {
     if (moment.clip !== clip) {
       stop(({ owner, event }) => owner === "clip" && event?.isStopped === true);
       clip = moment.clip;
@@ -182,12 +171,12 @@ export function createPlayer(library: Library, model: Model, start: Moment): Pla
     stop(({ event }) => event !== undefined && fired.has(event) && frame >= event.to);
   }
 
-  function move(seconds: number, moment: Moment, isAgain: boolean) {
+  function move(seconds: number, moment: PlayMoment, isAgain: boolean) {
     followStates(moment);
     step(seconds, moment, isAgain);
   }
 
-  function step(seconds: number, moment: Moment, isAgain: boolean) {
+  function step(seconds: number, moment: PlayMoment, isAgain: boolean) {
     now = moment;
     follow(moment, isAgain);
     flown += seconds * FLIGHT.speed;
@@ -230,7 +219,7 @@ export function createPlayer(library: Library, model: Model, start: Moment): Pla
     return [{ joint: isOnBody ? "C_Buffbone_Glb_Center_Loc" : "", target: "" }];
   };
 
-  function startPicked(pick: NonNullable<typeof picked>, moment: Moment) {
+  function startPicked(pick: NonNullable<typeof picked>, moment: PlayMoment) {
     const { entry, effect } = pick;
     pick.rest = REST;
     if (isMissile(entry.name)) {

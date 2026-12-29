@@ -1,0 +1,394 @@
+// A model on its stage, whatever game it is from: what is loaded, what plays and which parts show, as signals
+// that the components read (components/ModelStage, PlayerBar, PartList), and the actions behind their
+// buttons. It draws only when something changed: every frame while an animation plays, else once after a
+// change.
+import { batch, computed, signal } from "@preact/signals";
+import type { Clip } from "../character/clips.ts";
+import { AT_REST } from "../character/drivers.ts";
+import type { Figure } from "../character/figure.ts";
+import { isMoving } from "../character/materials/shader.ts";
+import { type Moment, momentOf } from "../character/moment.ts";
+import { durationOf, type Motion, skinMatrices, worldsAt } from "../character/motion.ts";
+import type { MeshPart } from "../character/skn.ts";
+import type { SkinState } from "../character/states.ts";
+import { HttpError } from "../localized";
+import { type Downloads, startDownloads } from "../scene/downloads.ts";
+import { IDENTITY, type Matrix } from "../scene/matrix.ts";
+import { type Bounds, boundsOf, FLOOR_HEIGHT } from "./bounds.ts";
+import { type Angles, type Camera, createCamera } from "./camera.ts";
+import { createRenderer, type EffectLayers, type Renderer } from "./renderer.ts";
+
+/** the moments of an animation the camera makes room for, from 0 to 1 */
+const MOMENTS = [0, 0.25, 0.5, 0.75];
+/** before there is a model */
+const EMPTY: Moment = { parts: [], now: AT_REST, states: [] };
+
+export type Status = "loading" | "ready" | "missing" | "failed";
+
+/** what can stand on the stage */
+export interface StagedFigure extends Figure {
+  /** how a place is looked at, such as an arena, which has a ground of its own: what is in sight at first,
+   *  as the camera faces it. A figure is looked at as a whole */
+  outlook?: Angles & { bounds: Bounds };
+}
+
+/** the model at one moment, for what plays along with it */
+export interface PlayMoment {
+  clip: Clip | undefined;
+  /** seconds into the clip */
+  time: number;
+  /** its joints in the viewer's space, none for a model without a skeleton */
+  worlds: Matrix[];
+  /** the skin's states that hold */
+  states: SkinState[];
+}
+
+/** what plays along with the model and is drawn round it: a game's effects */
+export interface Company<Model> {
+  attach(gl: WebGL2RenderingContext): void;
+  /** another model is on the stage */
+  open(model: Model | undefined): void;
+  /** undefined while there is nothing to play */
+  player(): CompanyPlayer | undefined;
+  layers(): EffectLayers | undefined;
+}
+
+interface CompanyPlayer {
+  /** something is still to be seen */
+  isBusy(): boolean;
+  /** time passes; `isAgain` when the clip came to its end and started over */
+  move(seconds: number, moment: PlayMoment, isAgain: boolean): void;
+  /** plays the clip up to a moment at once: `momentAt` gives its moments on the way */
+  replay(time: number, momentAt: (time: number) => PlayMoment): void;
+}
+
+export interface ModelPlayerOptions<Model extends StagedFigure> {
+  /** the view is gone */
+  ended: AbortSignal;
+  /** a clip's animation, for a model with a skeleton */
+  loadMotion(clip: Clip, model: Model, downloads: Downloads): Promise<Motion>;
+  /** the visitor picked a clip, and it plays */
+  onPlay(): void;
+  /** its file could not be loaded */
+  onFailed(clip: Clip): void;
+  company?: Company<Model>;
+}
+
+/** what the components need of it */
+export type ModelPlayer = Omit<ReturnType<typeof createModelPlayer>, "open">;
+
+export function createModelPlayer<Model extends StagedFigure>(options: ModelPlayerOptions<Model>) {
+  const { ended, company } = options;
+  const status = signal<Status>("loading");
+  /** how far the files of the model on its way are, 0 to 1 */
+  const progress = signal(0);
+  const model = signal<Model | undefined>(undefined);
+  const clip = signal<Clip | undefined>(undefined);
+  /** the clip whose file is on its way, for its row in the list */
+  const waiting = signal<Clip | undefined>(undefined);
+  const motion = signal<Motion | undefined>(undefined);
+  const playing = signal(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const speed = signal(1);
+  /** seconds into the animation */
+  const time = signal(0);
+  /** the parts the visitor switched, by name; the others are as the model has them */
+  const switched = signal<ReadonlyMap<string, boolean>>(new Map());
+  const canDraw = signal(true);
+  /** off for a look at the effects alone */
+  const isModelShown = signal(true);
+
+  const duration = computed(() => (motion.value ? durationOf(motion.value) : 0));
+  const isOn = (part: MeshPart) =>
+    switched.value.get(part.name) ?? !model.value?.look.hidden.has(part.name.toLowerCase());
+
+  /** what the model does at a time of the animation, and what shows of it */
+  function momentAt(seconds: number): Moment {
+    const act = { clip: clip.value, time: seconds, duration: duration.value, clock };
+    return model.value ? momentOf(model.value, act, switched.value) : EMPTY;
+  }
+
+  // ---- loading ----
+
+  let load = new AbortController();
+  let downloads: Downloads = startDownloads(load.signal, () => {});
+  /** the animations of the model on screen, by clip */
+  let motions = new Map<Clip, Promise<Motion>>();
+  ended.addEventListener("abort", () => load.abort(), { once: true });
+
+  /** shows another model once `loadModel` has it: undefined when there is none. It starts with the clip of
+   *  that name, or with what the last one played, or at rest */
+  async function open(
+    loadModel: (downloads: Downloads) => Promise<Model | undefined>,
+    clipName = clip.value?.name,
+  ) {
+    load.abort();
+    load = new AbortController();
+    const { signal: stopped } = load;
+    const mine = startDownloads(stopped, (share) => {
+      progress.value = share;
+    });
+
+    batch(() => {
+      status.value = "loading";
+      progress.value = 0;
+    });
+
+    try {
+      const loaded = await loadModel(mine);
+      const start = loaded?.clips.clips.find(({ name }) => name === clipName) ?? loaded?.clips.idle;
+      // the first animation comes with the model, so it never shows its bind pose first
+      const fitted =
+        loaded?.skeleton && start
+          ? await options.loadMotion(start, loaded, mine).catch(ignoreUnless(stopped))
+          : undefined;
+      stopped.throwIfAborted();
+      downloads = mine;
+      motions = new Map(fitted && start ? [[start, Promise.resolve(fitted)]] : []);
+      show(loaded, fitted && start, fitted);
+    } catch (error) {
+      if (!stopped.aborted) {
+        console.error(error);
+        status.value = "failed";
+      }
+    }
+  }
+
+  function show(loaded: Model | undefined, start: Clip | undefined, fitted: Motion | undefined) {
+    batch(() => {
+      status.value = loaded ? "ready" : "missing";
+      model.value = loaded;
+      switched.value = new Map();
+      clip.value = start;
+      waiting.value = undefined;
+      motion.value = fitted;
+      time.value = 0;
+    });
+    upload();
+    frame();
+    redraw();
+    company?.open(loaded);
+  }
+
+  function motionOf(wanted: Clip) {
+    const shown = model.value;
+    let fitted = motions.get(wanted);
+    if (fitted === undefined && shown?.skeleton) {
+      fitted = options.loadMotion(wanted, shown, downloads);
+      motions.set(wanted, fitted);
+      // a failed file may be asked for again
+      fitted.catch(() => motions.delete(wanted));
+    }
+    return fitted as Promise<Motion>;
+  }
+
+  async function play(wanted: Clip) {
+    waiting.value = wanted;
+    const fitted = await motionOf(wanted).catch(() => undefined);
+    if (waiting.value !== wanted) {
+      return;
+    }
+    batch(() => {
+      waiting.value = undefined;
+      if (fitted) {
+        clip.value = wanted;
+        motion.value = fitted;
+        time.value = 0;
+      }
+    });
+    if (fitted) {
+      options.onPlay();
+      redraw();
+    } else {
+      options.onFailed(wanted);
+    }
+  }
+
+  // ---- drawing ----
+
+  let renderer: Renderer | undefined;
+  let camera: Camera | undefined;
+  let nextFrame = 0;
+  let lastTick = 0;
+  /** the slider was moved: the effects have to go there too */
+  let hasJumped = false;
+  /** seconds of play since the page opened: flames go on when the animation starts again */
+  let clock = 0;
+  /** where the spot under the model is: x, z and how wide */
+  let ground = [0, 0, 1];
+
+  /** draws on the canvas until `gone` */
+  function attach(canvas: HTMLCanvasElement, gone: AbortSignal) {
+    camera = createCamera(canvas, redraw, gone);
+    const start = () => {
+      renderer = createRenderer(canvas);
+      canDraw.value = renderer !== undefined;
+      if (renderer) {
+        company?.attach(renderer.gl);
+      }
+      upload();
+      redraw();
+    };
+    start();
+    frame();
+
+    // a phone may take the graphics card away from a page in the background
+    canvas.addEventListener("webglcontextlost", (e) => e.preventDefault(), { signal: gone });
+    canvas.addEventListener("webglcontextrestored", start, { signal: gone });
+    const watch = new ResizeObserver(redraw);
+    watch.observe(canvas);
+    gone.addEventListener("abort", () => {
+      watch.disconnect();
+      cancelAnimationFrame(nextFrame);
+      nextFrame = 0;
+      renderer?.dispose();
+      renderer = undefined;
+      camera = undefined;
+    });
+  }
+
+  function upload() {
+    if (renderer && model.value) {
+      renderer.setModel(model.value);
+    }
+  }
+
+  function redraw() {
+    if (nextFrame === 0) {
+      nextFrame = requestAnimationFrame(tick);
+    }
+  }
+
+  function tick(now: number) {
+    nextFrame = 0;
+    const isRunning = playing.value && isAnythingMoving();
+    if (isRunning) {
+      // a page that was in the background goes on where it was
+      const passed = lastTick > 0 ? Math.min(0.1, (now - lastTick) / 1000) : 0;
+      moveOn(passed * speed.value);
+    } else if (hasJumped) {
+      company?.player()?.replay(time.value, playMomentAt);
+    }
+    hasJumped = false;
+    lastTick = isRunning ? now : 0;
+    draw();
+    if (isRunning) {
+      redraw();
+    }
+  }
+
+  const isAnythingMoving = () =>
+    duration.value > 0 ||
+    company?.player()?.isBusy() === true ||
+    [...(model.value?.dresses.values() ?? [])].some(({ look, material }) =>
+      isMoving(look, material),
+    );
+
+  function moveOn(seconds: number) {
+    clock += seconds;
+    const next = time.value + seconds;
+    const isAgain = duration.value > 0 && next >= duration.value;
+    time.value = duration.value > 0 ? next % duration.value : 0;
+    company?.player()?.move(seconds, playMomentAt(time.value), isAgain);
+  }
+
+  function draw() {
+    if (!renderer || !camera) {
+      return;
+    }
+    const { parts, now } = momentAt(time.value);
+    const isPlace = model.value?.outlook !== undefined;
+    renderer.draw({
+      parts,
+      isModelShown: isModelShown.value,
+      isGrounded: motion.value !== undefined,
+      matrices: matricesAt(time.value),
+      view: camera.look(renderer.resize()),
+      effects: company?.layers(),
+      now,
+      ground: isPlace ? undefined : { place: ground, tint: [0.1, 0.1, 0.11, 0.1] },
+    });
+  }
+
+  /** what plays along goes by this */
+  function playMomentAt(seconds: number): PlayMoment {
+    const skeleton = model.value?.skeleton;
+    const worlds = skeleton ? worldsAt(skeleton, motion.value, seconds) : [];
+    return { clip: clip.value, time: seconds, worlds, states: momentAt(seconds).states };
+  }
+
+  function matricesAt(seconds: number) {
+    const skeleton = model.value?.skeleton;
+    return skeleton ? skinMatrices(skeleton, worldsAt(skeleton, motion.value, seconds)) : IDENTITY;
+  }
+
+  /** looks at the whole of the model as the animation moves it, and puts the spot under it */
+  function frame() {
+    const shown = model.value;
+    if (shown?.outlook) {
+      camera?.frame(shown.outlook.bounds, shown.outlook);
+    } else if (shown) {
+      const poses = MOMENTS.map((moment) => matricesAt(moment * duration.value));
+      const floor = motion.value ? FLOOR_HEIGHT : undefined;
+      const bounds = boundsOf(shown, momentAt(time.value).parts, poses, floor);
+      const { low, high } = bounds;
+      const wide = Math.max(high[0] - low[0], high[2] - low[2]);
+      ground = [(low[0] + high[0]) / 2, (low[2] + high[2]) / 2, wide * 0.7];
+      camera?.frame(bounds);
+    }
+  }
+
+  return {
+    status,
+    progress,
+    model,
+    clip,
+    waiting,
+    duration,
+    playing,
+    speed,
+    time,
+    canDraw,
+    isModelShown,
+    isOn,
+    open,
+    play,
+    motionOf,
+    attach,
+    redraw,
+    /** the parts that show now */
+    partsNow: () => momentAt(time.value).parts,
+    /** the model as it stands now */
+    now: () => playMomentAt(time.value),
+    /** says when the visitor went on to another model */
+    stopped: () => load.signal,
+    togglePlay() {
+      playing.value = !playing.value;
+      redraw();
+    },
+    seek(to: number) {
+      batch(() => {
+        playing.value = false;
+        time.value = to;
+      });
+      hasJumped = true;
+      redraw();
+    },
+    toggleModel() {
+      isModelShown.value = !isModelShown.value;
+      redraw();
+    },
+    toggle(part: MeshPart) {
+      switched.value = new Map(switched.value).set(part.name, !isOn(part));
+      redraw();
+    },
+  };
+}
+
+/** an error that came because the visitor moved on is passed on; any other counts as "not there" */
+const ignoreUnless = (stopped: AbortSignal) => (error: unknown) => {
+  stopped.throwIfAborted();
+  if (!(error instanceof HttpError)) {
+    console.error(error);
+  }
+  return undefined;
+};

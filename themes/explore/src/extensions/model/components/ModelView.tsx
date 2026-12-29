@@ -1,16 +1,17 @@
-// The viewer's frame: the stage with its player, the what it can play and its parts beside it and the skins
+// The viewer's frame: the stage with its player, what it can play and its parts beside it and the skins
 // under it. Every box has its final size from the start, so nothing moves while a model loads.
 import type { FunctionComponent } from "preact";
+import { ModelStage, type StageForms } from "../../../components/ModelStage";
+import { PartList } from "../../../components/PartList";
+import { PlayerBar } from "../../../components/PlayerBar";
 import { findSkin } from "../../../lib/champion-skins";
+import { labelOf } from "../../../lib/character/clips";
 import type { Translate } from "../../../lib/dict";
 import { langAttributeOf } from "../../../lib/localized";
 import type { Viewer } from "../state/viewer";
 import { DownloadMenu } from "./DownloadMenu";
-import { PartList } from "./PartList";
-import { PlayerBar } from "./PlayerBar";
 import { PlayLists } from "./PlayLists";
 import { Skins } from "./Skins";
-import { Stage } from "./Stage";
 
 /** ModelView's props */
 export interface ModelViewProps {
@@ -44,12 +45,22 @@ export const ModelView: FunctionComponent<ModelViewProps> = ({ t, viewer, files 
       </div>
       <div class="model-view__body">
         <div class="model-view__main">
-          <Stage t={t} viewer={viewer} name={name} />
-          <PlayerBar t={t} viewer={viewer} />
+          <ModelStage
+            t={t}
+            player={viewer}
+            name={name}
+            forms={formsOf(t, viewer)}
+            onRetry={viewer.retry}
+          />
+          <PlayerBar t={t} player={viewer}>
+            <EffectsToggle t={t} viewer={viewer} />
+          </PlayerBar>
         </div>
         <div class="model-view__side">
           <PlayLists t={t} viewer={viewer} />
-          <PartList t={t} viewer={viewer} />
+          <PartList title={t("parts")} player={viewer}>
+            <WholeModel t={t} viewer={viewer} />
+          </PartList>
         </div>
         <Skins t={t} viewer={viewer} />
       </div>
@@ -59,4 +70,41 @@ export const ModelView: FunctionComponent<ModelViewProps> = ({ t, viewer, files 
 
 if (import.meta.env.MODE === "development") {
   ModelView.displayName = "ModelView";
+}
+
+/** the models of a skin that has several, such as Elementalist Lux */
+function formsOf(t: Translate, { model, pick }: Viewer): StageForms {
+  const { look, looks = [] } = model.value ?? {};
+  return {
+    options: looks.map(({ name }) => ({ id: name, name: name ? labelOf(name) : t("defaultForm") })),
+    picked: look?.name,
+    onPick: (form) => pick({ form }),
+  };
+}
+
+function EffectsToggle({ t, viewer: { effects } }: Omit<ModelViewProps, "files">) {
+  return (
+    <button
+      type="button"
+      class={`chip model-player__toggle${effects.isOn.value ? " on" : ""}`}
+      aria-pressed={effects.isOn.value}
+      aria-label={t("effects")}
+      title={t("effects")}
+      onClick={effects.toggle}
+    >
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11 3.5l1.9 5.6 5.6 1.9-5.6 1.9L11 18.5l-1.9-5.6L3.5 11l5.6-1.9zM18.5 15l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" />
+      </svg>
+    </button>
+  );
+}
+
+/** one switch for the whole model, to look at its effects alone */
+function WholeModel({ t, viewer }: Omit<ModelViewProps, "files">) {
+  return (
+    <label class="model-parts__whole">
+      <input type="checkbox" checked={viewer.isModelShown.value} onChange={viewer.toggleModel} />
+      <span>{t("showModel")}</span>
+    </label>
+  );
 }
