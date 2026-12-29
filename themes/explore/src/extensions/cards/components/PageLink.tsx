@@ -11,13 +11,16 @@ export interface PageLinkProps extends InnerLinkLook {
 }
 
 /** the filters stay on the way to a thing of the list that shows */
-export const PageLink: FunctionComponent<PageLinkProps> = ({ state, to, ...look }) => {
+export function linkTo(state: CardsState, to: Picks) {
   const isSameList = to.kind === state.picks.value.kind;
   const place = isSameList ? { filters: state.filters.value, text: state.text.value } : {};
-  return (
-    <InnerLink href={addressOf({ ...to, ...place })} onPick={() => state.pick(to)} {...look} />
-  );
-};
+  return { href: addressOf({ ...to, ...place }), onPick: () => state.pick(to) };
+}
+
+/** a link of any look */
+export const PageLink: FunctionComponent<PageLinkProps> = ({ state, to, ...look }) => (
+  <InnerLink {...linkTo(state, to)} {...look} />
+);
 
 if (import.meta.env.MODE === "development") {
   PageLink.displayName = "PageLink";

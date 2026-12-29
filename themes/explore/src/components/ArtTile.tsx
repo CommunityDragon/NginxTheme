@@ -28,14 +28,27 @@ export interface ArtTileProps {
 /** under the picture is room for a name of two lines and the line about it */
 const TEXT_HEIGHT = 68;
 
-/** how wide a tile is at least, and what is between two of them */
-export const TILE_WIDTH = 158;
+/** the tiles of a list are alike */
+export interface TileShape {
+  /** how wide one is at least */
+  width: number;
+  /** how high its picture is for that */
+  ratio: number;
+  /** the classes of the link around it */
+  look: string;
+}
+
+/** a picture of 3 to 2 */
+export const TILE: TileShape = { width: 158, ratio: 2 / 3, look: "art-tile" };
+
+/** what is between two tiles */
 export const TILE_GAP = 12;
 
-/** the picture is 3 to 2 */
-export const tileHeight = (width: number) => Math.round((width * 2) / 3) + TEXT_HEIGHT;
+/** how high a tile is that is `width` wide */
+export const tileHeight = ({ ratio }: TileShape, width: number) =>
+  Math.round(width * ratio) + TEXT_HEIGHT;
 
-/** inside a link with the class "art-tile"; it has its size from the start */
+/** inside a link with the look of its shape; it has its size from the start */
 export const ArtTile: FunctionComponent<ArtTileProps> = ({ thing }) => {
   const { name, lang, source, look, badge, count, about } = thing ?? {};
   return (

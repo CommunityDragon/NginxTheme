@@ -1,6 +1,7 @@
 // The page's state as signals: which list or thing shows, the filters, and what the files have about it.
 import { computed, effect, signal } from "@preact/signals";
 import { lookupKey } from "../../../lib/file-library";
+import { createFileLoading } from "../../../lib/file-loading";
 import { createListPages, type ListAddress } from "../../../lib/list-pages";
 import { hasCards } from "../../../lib/runeterra";
 import { createVersionChoice } from "../../../lib/version-choice";
@@ -60,7 +61,6 @@ export function createCards(version: string, ended: AbortSignal) {
   const star = computed(() => Number(part.value));
   /** the word whose meaning is open, and where it stands */
   const asked = signal<Asked | undefined>(undefined);
-  const isFailed = signal(false);
 
   /** the kinds the version has: older ones have only cards */
   const kinds = KINDS.filter(library.has);
@@ -77,7 +77,7 @@ export function createCards(version: string, ended: AbortSignal) {
   /** the list beside a page: the cards for one of a kind that the version does not have */
   const listed = computed((): Kind => (library.has(picks.value.kind) ? picks.value.kind : "cards"));
 
-  /** a page waits for all it shows, so that nothing moves later */
+  /** a card says only when it is there whether it is a champion's */
   const needed = computed(() => {
     const { kind, key } = picks.value;
     const isChampionCard = thing.value && "isChampion" in thing.value && thing.value.isChampion;
@@ -88,7 +88,7 @@ export function createCards(version: string, ended: AbortSignal) {
     ];
     return files.filter(library.has);
   });
-  const missing = computed(() => needed.value.filter((kind) => !library.loaded.value.has(kind)));
+  const loading = createFileLoading({ ...library, needed, page: picks }, ended);
 
   const status = computed<Status>(() => {
     const { kind, key } = picks.value;
@@ -96,10 +96,10 @@ export function createCards(version: string, ended: AbortSignal) {
     if (key && isKnown && !thing.value) {
       return "none";
     }
-    if (missing.value.length === 0) {
+    if (loading.isReady.value) {
       return "done";
     }
-    return isFailed.value ? "failed" : "waiting";
+    return loading.isFailed.value ? "failed" : "waiting";
   });
 
   /** the list is there */
@@ -116,20 +116,6 @@ export function createCards(version: string, ended: AbortSignal) {
 
   const versionChoice = createVersionChoice(version, hasCards, pages.writeAddress, ended);
 
-  /** loads what the page needs; a card says only then whether it is a champion's */
-  async function load() {
-    const { kind: wanted, key } = picks.peek();
-    isFailed.value = false;
-    try {
-      while (missing.peek().length > 0) {
-        await Promise.all(missing.peek().map(library.want));
-      }
-    } catch {
-      const isSame = picks.peek().kind === wanted && picks.peek().key === key;
-      isFailed.value = !ended.aborted && isSame;
-    }
-  }
-
   // the tab's title says what this is about
   effect(() => {
     const { kind: shown, key } = picks.value;
@@ -138,11 +124,6 @@ export function createCards(version: string, ended: AbortSignal) {
     } else if (thing.value) {
       const { id, name } = thing.value;
       showSubject({ name: name || id, params: { [PARAMETERS[shown]]: id } });
-    }
-  });
-  effect(() => {
-    if (missing.value.length > 0) {
-      load();
     }
   });
 
@@ -160,6 +141,6 @@ export function createCards(version: string, ended: AbortSignal) {
     found,
     groups,
     pickStar: (node: number) => pages.pickPart(node ? String(node) : ""),
-    again: load,
+    again: loading.load,
   };
 }

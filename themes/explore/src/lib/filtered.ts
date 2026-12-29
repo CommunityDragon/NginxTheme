@@ -1,0 +1,34 @@
+// What the filters and the typed text leave of a list.
+import { folded } from "./fold.ts";
+
+/** a thing with what the text is looked for in, folded (lib/fold) */
+export interface Entry<Thing> {
+  thing: Thing;
+  name: string;
+  text: string;
+}
+
+/** ids by the name of a filter: of a thing, or the picked ones */
+export type FilterIds = Partial<Record<string, string[]>>;
+
+/** whether a thing has one of the picked ids of every filter */
+const fits = (values: FilterIds, filters: FilterIds) =>
+  Object.entries(filters).every(([name, ids]) =>
+    values[name]?.some((value) => ids?.includes(value)),
+  );
+
+/** first the things with the typed text in their name, then those with it in their text */
+export function filtered<Thing>(
+  entries: Entry<Thing>[],
+  valuesOf: (thing: Thing) => FilterIds,
+  { filters, text }: { filters: FilterIds; text: string },
+): Thing[] {
+  const word = folded(text.trim());
+  const fitting = entries.filter(({ thing }) => fits(valuesOf(thing), filters));
+  if (word === "") {
+    return fitting.map(({ thing }) => thing);
+  }
+  const named = fitting.filter(({ name }) => name.includes(word));
+  const told = fitting.filter(({ name, text }) => !name.includes(word) && text.includes(word));
+  return [...named, ...told].map(({ thing }) => thing);
+}

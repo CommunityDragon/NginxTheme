@@ -1,6 +1,6 @@
 // All things of a kind that the filters leave, under their headings.
 import type { FunctionComponent } from "preact";
-import { ArtTile, TILE_GAP, TILE_WIDTH, tileHeight } from "../../../components/ArtTile";
+import { ArtTile, TILE, TILE_GAP, tileHeight } from "../../../components/ArtTile";
 import { NoMatch } from "../../../components/NoMatch";
 import { RowsInSight } from "../../../components/RowsInSight";
 import { TEXT_ROW_HEIGHT, TEXT_ROW_WIDTH, TextRow } from "../../../components/TextRow";
@@ -69,7 +69,7 @@ interface RowsProps {
 
 function Rows({ state, kind, things }: RowsProps) {
   const isText = kind === "relics" || kind === "powers" || kind === "items";
-  const look = isText ? "text-row" : "art-tile";
+  const look = isText ? "text-row" : TILE.look;
   const inside = (thing?: Thing) =>
     isText ? (
       <TextRow thing={thing && giftRow(state, thing as Relic | Power | Item)} />
@@ -80,9 +80,9 @@ function Rows({ state, kind, things }: RowsProps) {
     <RowsInSight
       things={things}
       keyOf={(thing, index) => thing?.id ?? String(index)}
-      columnWidth={isText ? TEXT_ROW_WIDTH : TILE_WIDTH}
+      columnWidth={isText ? TEXT_ROW_WIDTH : TILE.width}
       gap={TILE_GAP}
-      rowHeight={isText ? () => TEXT_ROW_HEIGHT : tileHeight}
+      rowHeight={(width) => (isText ? TEXT_ROW_HEIGHT : tileHeight(TILE, width))}
     >
       {(thing) =>
         thing ? (

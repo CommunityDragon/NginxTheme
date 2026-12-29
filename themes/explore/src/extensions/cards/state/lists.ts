@@ -1,4 +1,5 @@
 // The lists of the overviews: what the filters and the typed text leave of a kind, in order and in groups.
+import { type Entry, filtered } from "../../../lib/filtered.ts";
 import { folded } from "../../../lib/fold.ts";
 import type { FilterName, Filters, Kind } from "./address.ts";
 import type { Adventure, Card, Champion, Item, Power, Relic, Thing } from "./files.ts";
@@ -10,13 +11,6 @@ export interface Group {
   /** the key of its title */
   id: string;
   things: Thing[];
-}
-
-/** a thing with what the filter looks in */
-interface Entry {
-  thing: Thing;
-  name: string;
-  text: string;
 }
 
 /** a cost of 8 stands for 8 and more */
@@ -68,11 +62,6 @@ function wideFilters(library: Library, filters: Filters): Filters {
   };
 }
 
-const fits = (values: Values, filters: Filters) =>
-  Object.entries(filters).every(([name, ids]) =>
-    values[name as FilterName]?.some((value) => ids.includes(value)),
-  );
-
 const RARITIES = ["common", "rare", "epic", "legendary", "special"];
 
 const rarityOrder = ({ rarity }: { rarity: string | null }) => {
@@ -105,7 +94,7 @@ function textsOf(library: Library, thing: Thing) {
 }
 
 /** the things of a kind, ready to be looked through. Those without a name are only on their own page */
-export function entriesOf(library: Library, kind: Kind): Entry[] {
+export function entriesOf(library: Library, kind: Kind): Entry<Thing>[] {
   const things = library.lists[kind].value as Thing[];
   const compare = new Intl.Collator(window.CD.lang, { numeric: true }).compare;
   const orderOf = ORDERS[kind] as (thing: Thing) => number;
@@ -121,22 +110,15 @@ export function entriesOf(library: Library, kind: Kind): Entry[] {
 }
 
 /** what is left of the entries: first those with the typed text in their name, then in their text */
-export function foundIn(
+export const foundIn = (
   library: Library,
-  entries: Entry[],
+  entries: Entry<Thing>[],
   { kind, filters, text }: { kind: Kind; filters: Filters; text: string },
-): Thing[] {
-  const word = folded(text.trim());
-  const wide = wideFilters(library, filters);
-  const valuesOf = VALUES[kind] as (thing: Thing) => Values;
-  const fitting = entries.filter(({ thing }) => fits(valuesOf(thing), wide));
-  if (word === "") {
-    return fitting.map(({ thing }) => thing);
-  }
-  const named = fitting.filter(({ name }) => name.includes(word));
-  const told = fitting.filter(({ name, text }) => !name.includes(word) && text.includes(word));
-  return [...named, ...told].map(({ thing }) => thing);
-}
+): Thing[] =>
+  filtered(entries, VALUES[kind] as (thing: Thing) => Values, {
+    filters: wideFilters(library, filters),
+    text,
+  });
 
 /** the group of a thing; the title of the group is its key in the texts */
 const GROUPS: { [K in Kind]: { ids: string[]; groupOf: (thing: never) => string } } = {
