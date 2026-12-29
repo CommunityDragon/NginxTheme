@@ -1,7 +1,7 @@
 // The side column of a view where you pick something: the lists to choose from, a filter, and the
 // list, which shows the picked row. Its styles are in styles/side-views.css.
 import type { ComponentChildren, FunctionComponent } from "preact";
-import { useEffect, useRef } from "preact/hooks";
+import { useLayoutEffect, useRef } from "preact/hooks";
 import { Icon } from "./Icon";
 
 /** SideColumn's props */
@@ -33,14 +33,14 @@ const isInSight = ({ offsetTop, offsetHeight }: HTMLElement, list: HTMLElement) 
 export const SideColumn: FunctionComponent<SideColumnProps> = (props) => {
   const { lists = [], shown, picked, onShow, filter, onFilter, find, isListed, children } = props;
   const list = useRef<HTMLDivElement>(null);
-  // the picked one may be far down the list
-  useEffect(() => {
+  // the picked one may be far down the list, which stands there from its first frame on
+  useLayoutEffect(() => {
     const row = list.current?.querySelector<HTMLElement>(".on");
     if (list.current) {
       list.current.scrollTop = row ? row.offsetTop - list.current.clientHeight / 2 : 0;
     }
   }, [isListed, shown]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const row = list.current?.querySelector<HTMLElement>(".on");
     if (list.current && row && !isInSight(row, list.current)) {
       list.current.scrollTop = row.offsetTop - list.current.clientHeight / 2;

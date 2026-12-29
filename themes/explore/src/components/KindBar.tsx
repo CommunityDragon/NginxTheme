@@ -1,6 +1,7 @@
 // The row over a view with several lists: which of them shows, and on a phone, where there is no side
 // column, the filter. Its styles are in styles/number-views.css.
 import type { ComponentChildren, FunctionComponent } from "preact";
+import { useLayoutEffect, useRef } from "preact/hooks";
 import { Icon } from "./Icon";
 
 /** KindBar's props */
@@ -18,9 +19,18 @@ export interface KindBarProps {
 /** as high with or without something beside the lists */
 export const KindBar: FunctionComponent<KindBarProps> = (props) => {
   const { kinds, shown, onShow, filter, children } = props;
+  const row = useRef<HTMLDivElement>(null);
+  // on a phone there can be more than fit
+  useLayoutEffect(() => {
+    const tab = row.current?.querySelector<HTMLElement>(".on");
+    if (row.current && tab) {
+      const middle = tab.offsetLeft - row.current.offsetLeft + tab.offsetWidth / 2;
+      row.current.scrollLeft = middle - row.current.clientWidth / 2;
+    }
+  }, [shown]);
   return (
     <div class="numbers-bar">
-      <div class="tabs numbers-bar__kinds" role="tablist">
+      <div class="tabs numbers-bar__kinds" role="tablist" ref={row}>
         {kinds.map(({ id, title }) => (
           <button
             key={id}
