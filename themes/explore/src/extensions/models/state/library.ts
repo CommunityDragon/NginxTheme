@@ -35,7 +35,7 @@ export function createLibrary(version: string, ended: AbortSignal): Library {
   const set = createFileLibrary<{ champions: Champion[] }>(
     version,
     ["champions"],
-    setLocale(),
+    setLocale(version),
     ended,
   );
 
