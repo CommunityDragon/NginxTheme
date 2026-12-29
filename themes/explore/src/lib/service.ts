@@ -1,5 +1,5 @@
-// CommunityDragon's own services on this site: /inside/ (search inside files), /sounds/ and /zip/
-// (folders as zip files).
+// CommunityDragon's own services: /inside/ (search inside files), /sounds/ and /zip/ (folders as zip
+// files) on this site, and /links/ (the short links of a file) on the CDN.
 
 /** a question the service did not answer */
 export class ServiceError extends Error {

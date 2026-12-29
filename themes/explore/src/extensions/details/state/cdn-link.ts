@@ -1,30 +1,56 @@
-// A raw file's cdn.communitydragon.org endpoint (the ones the mock lists).
-const CDN = "https://cdn.communitydragon.org/";
+// The short links of a folder's files on cdn.communitydragon.org. The CDN itself says which of its
+// links lead to a file (/links/<game>/<version>/<path>), so no file name is taken apart here.
+import type { Route } from "../../../api";
+import { askService } from "../../../lib/service.ts";
 
-const capital = (word: string) => word[0].toUpperCase() + word.slice(1);
+const HOSTS = {
+  global: "https://cdn.communitydragon.org",
+  cn: "https://cdn.communitydragon.cn",
+};
 
-const RULES: [RegExp, (match: RegExpExecArray) => string][] = [
-  [/v1\/champion-icons\/(\d+)\.png$/, (match) => `champion/${match[1]}/square`],
-  [/v1\/champions\/(\d+)\.json$/, (match) => `champion/${match[1]}/data`],
-  [/v1\/profile-icons\/(\d+)\.jpg$/, (match) => `profile-icon/${match[1]}`],
-  [
-    /characters\/(\w+)\/skins\/\w+\/images\/\w+_splash_(centered|tile)_(\d+)\.jpg$/,
-    (match) =>
-      `champion/${capital(match[1])}/${match[2] === "tile" ? "tile" : "splash-art/centered"}/skin/${match[3]}`,
-  ],
-  [
-    /characters\/(\w+)\/hud\/icons2d\/icons_\w+_([qwer])\.png$/,
-    (match) => `champion/${capital(match[1])}/ability-icon/${match[2]}`,
-  ],
-];
+/** the kinds of files (lib/rows.ts) that can have a short link */
+const KINDS = new Set(["image", "audio", "video"]);
+/** the 3D models of Teamfight Tactics can have one too */
+const TFT_MODELS = "cdragon/models/";
 
-/** the CDN URL for a file at `path` (the route's prefix + name) on `patch`, or "" */
-export function cdnFor(patch: string, path: string): string {
-  for (const [pattern, build] of RULES) {
-    const match = pattern.exec(path);
-    if (match) {
-      return `${CDN + patch.replace(/^lol\//, "")}/${build(match)}`;
-    }
-  }
-  return "";
+export type CdnLinks = ReturnType<typeof cdnLinks>;
+
+/** where the files are, and when to stop asking */
+interface CdnLinksOptions {
+  route: Pick<Route, "patch" | "prefix">;
+  edition: "cn" | "global";
+  /** aborted when the extension turns off */
+  signal: AbortSignal;
+}
+
+/** the short links of the files in the route's folder; each file is asked for once */
+export function cdnLinks({ route: { patch, prefix }, edition, signal }: CdnLinksOptions) {
+  const known = new Map<string, string>();
+
+  return {
+    /** whether a file of this kind can have a short link */
+    canHave(name: string, kind: string) {
+      const isModel = patch.startsWith("tft/") && prefix === TFT_MODELS && /\.glb$/i.test(name);
+      return patch !== "" && (KINDS.has(kind) || isModel);
+    },
+
+    /** the file's short link; "" when it has none, or when the CDN has not said so yet */
+    linkOf: (name: string) => known.get(name) ?? "",
+
+    /** asks the CDN about a file it has not told about. It may not answer: then the file has no link
+     *  for now, and is asked for again when it is selected again */
+    async ask(name: string) {
+      if (known.has(name)) {
+        return;
+      }
+      const path = `${patch}/${prefix}${name}`.split("/").map(encodeURIComponent).join("/");
+      try {
+        const answer = await askService<{ links: string[] }>(
+          `${HOSTS[edition]}/links/${path}`,
+          signal,
+        );
+        known.set(name, answer.links[0] ?? "");
+      } catch {}
+    },
+  };
 }

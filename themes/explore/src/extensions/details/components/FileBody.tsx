@@ -2,10 +2,8 @@
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { t } from "../../../api";
 import type { FileActionLink } from "../state/file-actions";
-import { CopyButton } from "./CopyButton";
 import { FileActions } from "./FileActions";
 import { PanelIcon } from "./PanelIcon";
-import { UrlText } from "./UrlText";
 
 /** FileBody's props */
 export interface FileBodyProps {
@@ -23,12 +21,12 @@ export interface FileBodyProps {
   action?: FileActionLink;
   /** another one, under the buttons */
   extra?: FileActionLink;
-  /** its cdn.communitydragon.org URL; "" when it has none */
-  cdn: string;
   /** its preview box (FilePreview) */
   preview: ComponentChildren;
   /** its link block (LinkBlock) */
   link: ComponentChildren;
+  /** its short link's block (CdnLink), for a file that can have one */
+  cdn: ComponentChildren;
 }
 
 /** the selected file: preview, name, buttons, links and facts */
@@ -45,16 +43,6 @@ export const FileBody: FunctionComponent<FileBodyProps> = (props) => {
           {props.extra.label}
         </a>
       )}
-      {props.cdn ? (
-        <>
-          <h4>{t("details.cdn")}</h4>
-          <div class="details-cdn">
-            <PanelIcon name="globe" />
-            <UrlText url={props.cdn} keepHost />
-            <CopyButton url={props.cdn} />
-          </div>
-        </>
-      ) : null}
       {props.link}
       <h4>{t("details.details")}</h4>
       <dl class="details-facts num">
@@ -63,6 +51,7 @@ export const FileBody: FunctionComponent<FileBodyProps> = (props) => {
         <dt>{t("fileExplorer.modified")}</dt>
         <dd>{props.modified}</dd>
       </dl>
+      {props.cdn}
     </>
   );
 };

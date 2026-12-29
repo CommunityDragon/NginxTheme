@@ -16,7 +16,8 @@
 //
 // mount() sets up, in order:
 // 1. the panel's bar and body in aside#details (the details place);
-// 2. drawing: "This folder" or the selected file, and its text preview once it is loaded;
+// 2. drawing: "This folder" or the selected file, and its text preview and short link once they are
+//    there;
 // 3. selection: the row's highlight, the URL hash, `cd:sel` and the phone's sheet;
 // 4. the events: panel buttons and file links (clicks), Back / Forward, and the keys;
 // 5. the phone's sticky folder toolbar;
@@ -36,6 +37,7 @@ import { fit } from "../../lib/fit";
 import { pageUrl } from "../../lib/page-url";
 import { kindOf, type Row, readyRows, settle } from "../../lib/rows";
 import type manifest from "./manifest";
+import { cdnLinks } from "./state/cdn-link";
 import { listenClicks } from "./state/clicks";
 import { fileActions } from "./state/file-actions";
 import { selectedRule, selectionHash } from "./state/hash";
@@ -77,7 +79,18 @@ export default defineExtension<typeof manifest>(async (ext) => {
   ext.provide(DETAILS_PANEL, true);
 
   const view = panelView({
-    content: { CD, route, rows, base, absoluteUrl, toast, signal, actions, version },
+    content: {
+      CD,
+      route,
+      rows,
+      base,
+      absoluteUrl,
+      toast,
+      signal,
+      actions,
+      cdn: cdnLinks({ route, edition: CD.edition, signal }),
+      version,
+    },
     bar,
     main,
     render,
@@ -167,6 +180,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
     view.show();
     if (row) {
       view.preview(row);
+      view.shortLink(row);
       bringIntoView(row, cause, panel);
     }
     sendEvent(SELECTION_EVENT, selectionDetail(row, cause, absoluteUrl));
@@ -232,7 +246,7 @@ interface ViewOptions {
 }
 
 /** draws the panel: "This folder" or the selected file, on the tab picked, with its text preview
- *  once it is loaded */
+ *  and its short link once they are there */
 function panelView({ content: contentOptions, bar, main, render, selected, signal }: ViewOptions) {
   let tab = "latest";
   // the loaded preview of a text file (or its .bin's JSON), once it is in; null when it failed
@@ -241,7 +255,7 @@ function panelView({ content: contentOptions, bar, main, render, selected, signa
   let token = 0;
   const content = panelContent({ ...contentOptions, tab: () => tab, loaded: () => loaded });
 
-  return { draw: () => draw(), show, pickTab, forgetPreview, preview };
+  return { draw: () => draw(), show, pickTab, forgetPreview, preview, shortLink };
 
   /** fresh: a new panel, its elements as fresh as innerHTML made them (focus does not stay on the
    *  last file's buttons); else (a loaded preview, a pin) the one in place is updated */
@@ -286,6 +300,18 @@ function panelView({ content: contentOptions, bar, main, render, selected, signa
     loadPreview(source, contentOptions.absoluteUrl)
       .then(done)
       .catch(() => done(null));
+  }
+
+  /** asks the CDN for the file's short link, and shows it if the file is still selected by then */
+  async function shortLink(row: Row) {
+    const { cdn } = contentOptions;
+    if (!cdn.canHave(row.name, kindOf(row.name)) || cdn.linkOf(row.name)) {
+      return;
+    }
+    await cdn.ask(row.name);
+    if (cdn.linkOf(row.name) && selected() === row && !signal.aborted) {
+      draw();
+    }
   }
 }
 

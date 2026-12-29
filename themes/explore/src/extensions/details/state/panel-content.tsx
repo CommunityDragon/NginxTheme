@@ -6,13 +6,14 @@ import { t } from "../../../api";
 import { pageUrl } from "../../../lib/page-url";
 import { kindOf, type Row } from "../../../lib/rows";
 import { zipUrl } from "../../../lib/zip-url";
+import { CdnLink } from "../components/CdnLink";
 import { FileBody } from "../components/FileBody";
 import { FilePreview } from "../components/FilePreview";
 import { FolderBody } from "../components/FolderBody";
 import { FolderDownload } from "../components/FolderDownload";
 import { LinkBlock } from "../components/LinkBlock";
 import { PanelBar } from "../components/PanelBar";
-import { cdnFor } from "./cdn-link";
+import type { CdnLinks } from "./cdn-link";
 import type { FileActions } from "./file-actions";
 import type { Preview } from "./preview";
 import { readPins } from "./storage";
@@ -33,6 +34,8 @@ export interface ContentOptions {
   signal: AbortSignal;
   /** other extensions' buttons (state/file-actions.ts) */
   actions: FileActions;
+  /** the files' short links (state/cdn-link.ts) */
+  cdn: CdnLinks;
   /** the version the route's patch is on now, "" when unknown */
   version: string;
   /** the link's tab: "latest", or "patch" while it is pinned to that version */
@@ -51,6 +54,7 @@ export function panelContent({
   toast,
   signal,
   actions,
+  cdn,
   version,
   tab,
   loaded,
@@ -97,7 +101,6 @@ export function panelContent({
         modified={CD.formatDate(row.date, 1)}
         action={actions.forFile(row.name)}
         extra={actions.extraForFile(row.name)}
-        cdn={cdnFor(route.patch, route.prefix + row.name)}
         preview={
           <FilePreview
             kind={kind}
@@ -109,6 +112,7 @@ export function panelContent({
           />
         }
         link={linkBlock(url)}
+        cdn={cdn.canHave(row.name, kind) && <CdnLink url={cdn.linkOf(row.name)} />}
       />,
     ];
   };
