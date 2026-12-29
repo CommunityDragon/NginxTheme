@@ -20,15 +20,17 @@ export const PatchHeader: FunctionComponent<PatchHeaderProps> = ({ t, changes })
   const version = changes.version.value;
   const patch = changes.patch.value;
   const { build } = changes.picks.value;
-  const find = t(changes.texts.isShown.value ? "findText" : "find");
+  const find = t(findKey(changes));
   const patches = changes.patches.value.map((one) => ({
     value: `/${changes.game}/${one.patch}/${changes.addressInPatch.value}`,
-    name: patchName(one.patch, t),
+    name: patchName(changes.nameOfVersion(one.patch), t),
+    short: changes.nameOfVersion(one.patch),
     id: one.patch,
   }));
   const builds = changes.builds.value.map((one) => ({
     value: `/${changes.game}/${TEST_SERVER}/${addressOf({ build: one.build })}`,
     name: buildName(one.build, t),
+    short: one.build,
     id: one.build,
   }));
   // a build's neighbours are builds, a patch's are patches
@@ -36,7 +38,9 @@ export const PatchHeader: FunctionComponent<PatchHeaderProps> = ({ t, changes })
   const at = list.findIndex((one) => one.id === (build || version));
   const older = at < 0 ? undefined : list[at + 1];
   const newer = list[at - 1];
-  const title = build ? buildName(build, t) : version && patchName(version, t);
+  const title = build
+    ? buildName(build, t)
+    : version && patchName(changes.nameOfVersion(version), t);
 
   return (
     <div class="view-header changes-header">
@@ -53,11 +57,11 @@ export const PatchHeader: FunctionComponent<PatchHeaderProps> = ({ t, changes })
             </option>
           ))}
         </TitleSelect>
-        <p>{patch && comparedWith(patch, t)}</p>
+        <p>{patch && comparedWith(patch, changes, t)}</p>
       </div>
       <div class="view-header__tools">
-        <Step label={t("older")} icon="left" name={older?.id} href={older?.value} />
-        <Step label={t("newer")} icon="right" name={newer?.id} href={newer?.value} />
+        <Step label={t("older")} icon="left" name={older?.short} href={older?.value} />
+        <Step label={t("newer")} icon="right" name={newer?.short} href={newer?.value} />
         <label class="view-frame__find">
           <Icon name="search" class="sm" />
           <input
@@ -78,12 +82,23 @@ if (import.meta.env.MODE === "development") {
   PatchHeader.displayName = "PatchHeader";
 }
 
+/** what the filter says it is for, with a name of the game */
+function findKey({ texts, game }: Changes) {
+  if (texts.isShown.value) {
+    return "findText";
+  }
+  return game === "val" ? "findAgent" : "find";
+}
+
 /** what the numbers on the left of the arrows are from */
-function comparedWith({ patch, previous, build, version = "" }: PatchChanges, t: Translate) {
+function comparedWith(changed: PatchChanges, { nameOfVersion }: Changes, t: Translate) {
+  const { patch, previous, build, version = "" } = changed;
   if (build) {
     return t("comparedBuild", { version, date: buildDay(previous) });
   }
-  return t(patch === TEST_SERVER ? "comparedTest" : "compared", { patch: previous });
+  return t(patch === TEST_SERVER ? "comparedTest" : "compared", {
+    patch: nameOfVersion(previous),
+  });
 }
 
 /** Step's props */

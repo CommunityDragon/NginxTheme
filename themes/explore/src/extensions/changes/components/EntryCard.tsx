@@ -5,6 +5,7 @@ import { smallPicture } from "../../../lib/small-picture";
 import { addressOf } from "../state/address";
 import type { Part } from "../state/files";
 import { modeName, nameLang, nameOf } from "../state/names";
+import { isOtherGame, signClass } from "../state/other-games";
 import { ChangeRow } from "./ChangeRow";
 
 /** EntryCard's props */
@@ -55,27 +56,58 @@ export function PartList({ t, folder, parts }: Pick<EntryCardProps, "t" | "folde
       <PartName t={t} folder={folder} part={part} />
       <dl class="changes-part__rows">
         {part.changes.map((change) => (
-          <ChangeRow key={`${change.what}${change.mode}${change.by}`} t={t} change={change} />
+          <ChangeRow
+            key={`${change.what}${change.mode}${change.by}`}
+            t={t}
+            change={change}
+            hasVersions={isOtherGame(folder.split("/")[0])}
+          />
         ))}
       </dl>
     </div>
   ));
 }
 
-const SLOTS = /^[PQWER]$/;
+const SLOTS = /^[PQWERCX]$/;
+
+/** "Star 4" of "star 4", which Runeterra's champions have, and the augments of 2XKO */
+function placeOf(slot: string, t: Translate) {
+  const [kind, number] = slot.split(" ");
+  switch (kind) {
+    case "star":
+      return t("starN", { n: number });
+    case "level":
+      return t("levelN", { n: number });
+    case "augment":
+      return t("augment");
+    default:
+      return "";
+  }
+}
 
 /** "Q Orb of Deception", "Base stats"; nothing over an item's only part */
 function PartName({ t, folder, part }: { t: Translate; folder: string; part: Part }) {
-  const { slot = "", name, picture } = part;
+  const { slot = "", name, picture, fate } = part;
+  const place = placeOf(slot, t);
   const title = nameOf(name) || (slot === "base" || slot === "attack" ? t(`slot_${slot}`) : "");
   if (!title && !slot) {
     return null;
   }
+
   return (
     <div class="changes-part__name">
-      {picture && <img src={smallPicture(`/${folder}/${picture}`, 80)} alt="" loading="lazy" />}
+      {picture && (
+        <img
+          class={signClass(picture)}
+          src={smallPicture(`/${folder}/${picture}`, 80)}
+          alt=""
+          loading="lazy"
+        />
+      )}
       {SLOTS.test(slot) && <kbd>{slot}</kbd>}
       <span lang={nameLang(name)}>{title}</span>
+      {place && <span class="changes-part__tag">{place}</span>}
+      {fate && <span class="changes-part__tag">{t(`part_${fate}`)}</span>}
     </div>
   );
 }

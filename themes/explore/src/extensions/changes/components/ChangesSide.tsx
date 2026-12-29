@@ -7,6 +7,7 @@ import { addressOf } from "../state/address";
 import { type Changes, TEST_SERVER } from "../state/changes";
 import type { PatchInfo } from "../state/files";
 import { buildDay } from "../state/names";
+import { isOtherGame, titleKey } from "../state/other-games";
 
 /** ChangesSide's props */
 export interface ChangesSideProps {
@@ -30,7 +31,7 @@ export const ChangesSide: FunctionComponent<ChangesSideProps> = ({ t, changes })
   const word = filter.trim().toLowerCase();
   return (
     <SideColumn
-      lists={LISTS.map((name) => ({ name, title: t(name) }))}
+      lists={changes.hasChampions ? LISTS.map((name) => ({ name, title: t(name) })) : undefined}
       shown={shown}
       onShow={(name) => {
         setChosen(name as List);
@@ -64,7 +65,8 @@ interface RowsProps {
 function PatchRows({ t, changes, word }: RowsProps & { t: Translate }) {
   const { champion, build } = changes.picks.value;
   const isPatch = champion === "" && build === "";
-  const nameOf = (patch: string) => (patch === TEST_SERVER ? t("testServer") : patch);
+  const nameOf = (patch: string) =>
+    patch === TEST_SERVER ? t("testServer") : changes.nameOfVersion(patch);
   const isFitting = ({ patch }: PatchInfo) =>
     `${patch} ${nameOf(patch)}`.toLowerCase().includes(word);
 
@@ -79,7 +81,9 @@ function PatchRows({ t, changes, word }: RowsProps & { t: Translate }) {
           href={`/${changes.game}/${patch}/${changes.addressInPatch.value}`}
         >
           <span class="side-list__text">{nameOf(patch)}</span>
-          <span class="side-list__hint">{inShort(info, t)}</span>
+          <span class="side-list__hint">
+            {isOtherGame(changes.game) ? mostTelling(changes.game, info, t) : inShort(info, t)}
+          </span>
         </a>
         {patch === TEST_SERVER && <BuildRows t={t} changes={changes} />}
       </Fragment>
@@ -138,6 +142,30 @@ function inShort({ changed = {}, new: added = {} }: Omit<PatchInfo, "patch">, t:
   }
   if (added.skins) {
     parts.push(t("nSkins", { n: added.skins }));
+  }
+  return parts.join(" · ");
+}
+
+/** what says most about a version of the other games: the first of these that it has, and its skins */
+const TELLING: Record<string, string[]> = {
+  val: ["agents", "weapons", "maps", "modes"],
+  "2xko": ["fighters"],
+  lor: ["cards", "champions", "relics", "powers"],
+};
+
+/** "New agents: 1 · 4 skins", or what it changed when nothing is new */
+function mostTelling(game: string, { changed = {}, new: added = {} }: PatchInfo, t: Translate) {
+  const newKind = [...TELLING[game], ...Object.keys(added)].find((kind) => added[kind]);
+  const changedKind = Object.keys(changed)[0];
+  const parts = [];
+  if (newKind && newKind !== "skins" && (TELLING[game].includes(newKind) || !added.skins)) {
+    parts.push(`${t(titleKey("new", game, newKind))}: ${added[newKind]}`);
+  }
+  if (added.skins) {
+    parts.push(t("nSkins", { n: added.skins }));
+  }
+  if (!newKind && changedKind) {
+    parts.push(`${t(titleKey("changed", game, changedKind))}: ${changed[changedKind]}`);
   }
   return parts.join(" · ");
 }

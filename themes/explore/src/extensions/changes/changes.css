@@ -177,6 +177,36 @@ section.changes-card {
   font-size: 11.5px;
   font-weight: 550;
 }
+/* what was cut out stands on the card, as large as its name leaves room for */
+.changes-skin--cutout {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  padding: 12px 12px 9px;
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.changes-skin--cutout img {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-bottom: 8px;
+  object-fit: contain;
+}
+.changes-skin--cutout::after {
+  content: none;
+}
+.changes-skin--cutout > span {
+  position: static;
+}
+/* its rarity stands under the name, out of the way of the face */
+.changes-skin--cutout .changes-skin__rarity {
+  padding: 0;
+  background: none;
+  color: var(--faint);
+  font-weight: 450;
+  line-height: 16px;
+}
 .changes-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(218px, 1fr));
@@ -212,7 +242,8 @@ section.changes-card {
   box-shadow: 0 0 0 2px var(--cc);
 }
 /* traits are white signs: they need something dark behind them on a light page too */
-:is(#new-traits, #changed-traits) img {
+:is(#new-traits, #changed-traits) img,
+.changes-tile .changes-sign {
   padding: 5px;
   background: #26262c;
 }
@@ -221,6 +252,19 @@ section.changes-card {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.changes-tile__names {
+  display: grid;
+  min-width: 0;
+}
+.changes-tile__about {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--faint);
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .changes-tile .num {
@@ -249,6 +293,17 @@ section.changes-card {
 }
 .changes-entry__header .text-link {
   margin-left: auto;
+}
+.changes-entry__header h4 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.changes-entry__about {
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .changes-part {
   display: grid;
@@ -285,8 +340,21 @@ section.changes-card {
   border-radius: 7px;
   background: var(--hover-strong);
 }
+.changes-part__name .changes-sign {
+  padding: 3px;
+  background: #26262c;
+}
 .changes-part__name kbd {
   flex: none;
+}
+.changes-part__tag {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--hover-strong);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
 }
 .changes-part__rows {
   grid-column: 2;
@@ -560,6 +628,13 @@ section.changes-card {
   .changes-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* names take two lines here */
+  .changes-skin--cutout {
+    aspect-ratio: 4 / 3;
+  }
+  .changes-skin--cutout:has(.changes-skin__rarity) {
+    aspect-ratio: 1;
+  }
   .changes-card {
     padding: 12px;
   }
@@ -614,7 +689,8 @@ section.changes-card {
   .changes-header kbd {
     display: none;
   }
-  .changes .text-link {
+  .changes .text-link,
+  .changes-entry__header h4 a {
     padding: 12px 0;
   }
   .changes-jumps,

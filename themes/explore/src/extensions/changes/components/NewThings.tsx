@@ -5,7 +5,10 @@ import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
 import { COST_COLORS } from "../../../lib/tft-costs";
 import type { PatchChanges, Thing } from "../state/files";
+import { isThingFitting } from "../state/fitting";
 import { nameLang, nameOf } from "../state/names";
+import { isOtherGame, isTopKind, titleKey } from "../state/other-games";
+import { CutoutCard, ThingTile } from "./ThingTile";
 
 /** NewThings's props */
 export interface NewThingsProps {
@@ -19,9 +22,6 @@ export interface NewThingsProps {
   isFirst?: boolean;
 }
 
-/** what people look for first; it is over the numbers, the rest under them */
-export const isTopKind = (kind: string) => /^(?:champions|traits|skins)$/.test(kind);
-
 /** how many tiles there are before "Show all" */
 const FEW = 12;
 /** a skin's id is its champion's times this, plus its number */
@@ -30,16 +30,12 @@ const SKINS_PER_CHAMPION = 1000;
 /** a card per kind that has new things with the word in their name */
 export const NewThings: FunctionComponent<NewThingsProps> = (props) => {
   const { t, folder, patch, word, isFirst = false } = props;
+  const [game] = folder.split("/");
   return patch.new.map(({ kind, list }) => {
-    if (isTopKind(kind) !== isFirst) {
+    if (isTopKind(game, kind) !== isFirst) {
       return null;
     }
-    const needle = word.trim().toLowerCase();
-    const fitting = list.filter((thing) =>
-      `${thing.name.en ?? ""} ${thing.name.zh ?? ""} ${thing.champion ?? ""}`
-        .toLowerCase()
-        .includes(needle),
-    );
+    const fitting = list.filter((thing) => isThingFitting(thing, word));
     return (
       fitting.length > 0 && <NewKind key={kind} t={t} folder={folder} kind={kind} list={fitting} />
     );
@@ -60,21 +56,32 @@ interface NewKindProps {
 
 function NewKind({ t, folder, kind, list }: NewKindProps) {
   const [isAll, setIsAll] = useState(false);
+  const [game] = folder.split("/");
   const isLarge = kind === "skins";
+  const hasPicture = list.some(({ picture }) => picture);
   const shown = isAll || isLarge ? list : list.slice(0, FEW);
   return (
     <section class="changes-card" id={`new-${kind}`}>
       <h3>
-        {t(`new_${kind}`)} <span class="num">{list.length}</span>
+        {t(titleKey("new", game, kind))} <span class="num">{list.length}</span>
       </h3>
       <div class={isLarge ? "changes-skins" : "changes-tiles"}>
-        {shown.map((thing) =>
-          isLarge ? (
+        {shown.map((thing) => {
+          if (isOtherGame(game)) {
+            const props = { t, folder, kind, thing };
+            return isLarge ? (
+              <CutoutCard key={thing.id} {...props} />
+            ) : (
+              <ThingTile key={thing.id} {...props} hasPicture={hasPicture} />
+            );
+          }
+
+          return isLarge ? (
             <SkinCard key={thing.id} t={t} folder={folder} skin={thing} />
           ) : (
             <Tile key={thing.id} t={t} folder={folder} kind={kind} thing={thing} />
-          ),
-        )}
+          );
+        })}
       </div>
       {shown.length < list.length && (
         <button type="button" class="btn changes-card__more" onClick={() => setIsAll(true)}>

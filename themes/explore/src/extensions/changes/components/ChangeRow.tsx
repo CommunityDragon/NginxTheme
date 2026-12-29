@@ -7,15 +7,18 @@ import type { Change, Text, Thing, Value } from "../state/files";
 import { isRounds, roundsOf } from "../state/match-rules";
 import { modeName, nameLang, nameOf } from "../state/names";
 import { basisOf, everyLevel, labelOf, written } from "../state/values";
+import { ChangedSentence } from "./ChangedSentence";
 
 /** ChangeRow's props */
 export interface ChangeRowProps {
   t: Translate;
   change: Change;
+  /** a text that was written anew shows both versions, not each word that differs */
+  hasVersions?: boolean;
 }
 
 /** the label and both sides; a text is one sentence with its words marked */
-export const ChangeRow: FunctionComponent<ChangeRowProps> = ({ t, change }) => {
+export const ChangeRow: FunctionComponent<ChangeRowProps> = ({ t, change, hasVersions }) => {
   const basis = basisOf(change, t);
   const label = (
     <>
@@ -24,12 +27,13 @@ export const ChangeRow: FunctionComponent<ChangeRowProps> = ({ t, change }) => {
       {change.mode && <span class="change__mode">{modeName(change.mode, t)}</span>}
     </>
   );
-  if (change.what === "text" || isRounds(change)) {
+  if (SENTENCES.test(change.what) || isRounds(change)) {
+    const Sentence = hasVersions ? ChangedSentence : TextDiff;
     return (
       <div class="change change--text">
         <dt>{label}</dt>
         <dd>
-          <TextDiff {...sentencesOf(change, t)} />
+          <Sentence t={t} {...sentencesOf(change, t)} />
         </dd>
       </div>
     );
@@ -63,10 +67,13 @@ interface SideProps extends ChangeRowProps {
   isOld?: boolean;
 }
 
-/** what is a list of names: "Rod + Tear" */
-const LISTS = /^(?:recipe|traits)$/;
+/** what is read, with its different words marked */
+const SENTENCES = /^(?:text|story|levelUp)$/;
+/** what is a list of names: "Rod + Tear", "Quick Attack, Fearsome" */
+const LISTS = /^(?:recipe|traits|deck|regions|tribes|keywords)$/;
+const ADDED_UP = /^(?:recipe|traits)$/;
 /** what is a word: "Gold" */
-const WORDS = /^(?:role|tier)$/;
+const WORDS = /^(?:role|tier|name|title|key|type|rarity|playStyle)$/;
 
 /** numbers, the parts of a recipe, a word, or that there was nothing */
 function Side({ t, change, side, isOld }: SideProps) {
@@ -75,7 +82,7 @@ function Side({ t, change, side, isOld }: SideProps) {
     return <span class="change__none">{t(isOld ? "wasNone" : "isNone")}</span>;
   }
   if (LISTS.test(change.what)) {
-    return <>{namesOf(side as Thing[])}</>;
+    return <>{namesOf(side as Thing[], ADDED_UP.test(change.what) ? " + " : ", ")}</>;
   }
   if (WORDS.test(change.what)) {
     return <>{nameOf(side as Text)}</>;
@@ -83,4 +90,8 @@ function Side({ t, change, side, isOld }: SideProps) {
   return <span title={everyLevel(change, side) || undefined}>{written(change, side)}</span>;
 }
 
-const namesOf = (parts: Thing[]) => parts.map(({ name }) => nameOf(name)).join(" + ");
+/** cards of a deck have how many there are of them in front */
+const namesOf = (parts: Thing[], between: string) =>
+  parts
+    .map(({ name, count }) => (count ? `${count}× ${nameOf(name)}` : nameOf(name)))
+    .join(between);

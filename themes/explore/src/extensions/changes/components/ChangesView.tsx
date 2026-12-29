@@ -3,7 +3,10 @@ import type { FunctionComponent } from "preact";
 import { KindBar } from "../../../components/KindBar";
 import type { Translate } from "../../../lib/dict";
 import type { Changes } from "../state/changes";
+import { isAnythingFitting } from "../state/fitting";
+import { isOtherGame } from "../state/other-games";
 import { FileChanges } from "./FileChanges";
+import { GoneThings } from "./GoneThings";
 import { History } from "./History";
 import { JumpBar } from "./JumpBar";
 import { NewThings } from "./NewThings";
@@ -48,18 +51,23 @@ if (import.meta.env.MODE === "development") {
   ChangesView.displayName = "ChangesView";
 }
 
-/** new champions and skins, the numbers, the smaller new things, the files */
+/** new champions and skins, the numbers, the smaller new things, what is gone, the files */
 function Overview({ t, changes }: ChangesViewProps) {
   const patch = changes.patch.value;
+  const word = changes.filter.value;
+  const isEmpty = patch && isOtherGame(changes.game) && !isAnythingFitting(patch, word);
   const folder = `${changes.game}/${patch?.patch}`;
+
   return (
     <>
-      <JumpBar t={t} patch={patch} />
+      <JumpBar t={t} game={changes.game} patch={patch} />
+      {isEmpty && <p class="changes-none">{t(word.trim() ? "noMatch" : "nothingChanged")}</p>}
       {patch ? (
         <>
-          <NewThings t={t} folder={folder} patch={patch} word={changes.filter.value} isFirst />
-          <NumberChanges t={t} folder={folder} patch={patch} word={changes.filter.value} />
-          <NewThings t={t} folder={folder} patch={patch} word={changes.filter.value} />
+          <NewThings t={t} folder={folder} patch={patch} word={word} isFirst />
+          <NumberChanges t={t} folder={folder} patch={patch} word={word} />
+          <NewThings t={t} folder={folder} patch={patch} word={word} />
+          <GoneThings t={t} game={changes.game} patch={patch} word={word} />
           <FileChanges t={t} changes={changes} patch={patch} />
         </>
       ) : (

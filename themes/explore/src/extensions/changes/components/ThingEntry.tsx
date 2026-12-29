@@ -1,0 +1,43 @@
+// Something of VALORANT, 2XKO or Runeterra that changed, with everything that did, ability by ability.
+import type { FunctionComponent } from "preact";
+import type { Translate } from "../../../lib/dict";
+import { smallPicture } from "../../../lib/small-picture";
+import type { Entry } from "../state/files";
+import { nameLang, nameOf } from "../state/names";
+import { pageOf, pictureOf } from "../state/other-games";
+import { PartList } from "./EntryCard";
+
+/** ThingEntry's props */
+export interface ThingEntryProps {
+  t: Translate;
+  /** the folder of its version: "lor/7.11.16" */
+  folder: string;
+  kind: string;
+  entry: Entry;
+}
+
+/** a picture, a name that leads to its page, and whose it is, over the parts */
+export const ThingEntry: FunctionComponent<ThingEntryProps> = ({ t, folder, kind, entry }) => {
+  const picture = pictureOf(folder, entry);
+  const page = pageOf(folder, kind, entry.key);
+  const name = nameOf(entry.name) || t("unnamed");
+  const lang = nameLang(entry.name);
+  return (
+    <article class="changes-card changes-entry">
+      <header class="changes-entry__header">
+        {picture && <img src={smallPicture(picture, 80)} alt="" loading="lazy" />}
+        <h4 lang={lang}>{page ? <a href={page}>{name}</a> : name}</h4>
+        {entry.about && (
+          <span class="changes-entry__about" lang={nameLang(entry.about)}>
+            {nameOf(entry.about)}
+          </span>
+        )}
+      </header>
+      <PartList t={t} folder={folder} parts={entry.parts} />
+    </article>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  ThingEntry.displayName = "ThingEntry";
+}

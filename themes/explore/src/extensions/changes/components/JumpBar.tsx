@@ -2,11 +2,13 @@
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import type { PatchChanges } from "../state/files";
-import { isTopKind } from "./NewThings";
+import { goneThings } from "../state/fitting";
+import { isTopKind, titleKey } from "../state/other-games";
 
 /** JumpBar's props */
 export interface JumpBarProps {
   t: Translate;
+  game: string;
   patch?: PatchChanges;
 }
 
@@ -18,10 +20,10 @@ interface Part {
 }
 
 /** a row of buttons, as high before the patch is there */
-export const JumpBar: FunctionComponent<JumpBarProps> = ({ t, patch }) => (
+export const JumpBar: FunctionComponent<JumpBarProps> = ({ t, game, patch }) => (
   <div class="changes-jumps">
     {patch &&
-      partsOf(patch, t).map(({ id, label, count }) => (
+      partsOf(patch, game, t).map(({ id, label, count }) => (
         <button
           key={id}
           type="button"
@@ -39,27 +41,29 @@ if (import.meta.env.MODE === "development") {
 }
 
 /** in the page's order */
-function partsOf(patch: PatchChanges, t: Translate): Part[] {
+function partsOf(patch: PatchChanges, game: string, t: Translate): Part[] {
   const added = patch.new
     .filter(({ list }) => list.length > 0)
     .map(({ kind, list }) => ({
       kind,
       id: `new-${kind}`,
-      label: t(`new_${kind}`),
+      label: t(titleKey("new", game, kind)),
       count: list.length,
     }));
   const changed = patch.numbers.map(({ kind, entries }) => ({
     id: `changed-${kind}`,
-    label: t(`changed_${kind}`),
+    label: t(titleKey("changed", game, kind)),
     count: entries.length,
   }));
 
+  const gone = goneThings(patch).length;
   const { files } = patch;
   const fileCount = files ? files.added + files.changed + files.moved + files.removed : 0;
   return [
-    ...added.filter(({ kind }) => isTopKind(kind)),
+    ...added.filter(({ kind }) => isTopKind(game, kind)),
     ...changed,
-    ...added.filter(({ kind }) => !isTopKind(kind)),
+    ...added.filter(({ kind }) => !isTopKind(game, kind)),
+    ...(gone ? [{ id: "gone", label: t("removed"), count: gone }] : []),
     ...(files ? [{ id: "files-changed", label: t("files"), count: fileCount }] : []),
   ];
 }
