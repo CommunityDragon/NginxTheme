@@ -16,9 +16,8 @@ const CODE = /[\p{L}_$][\p{L}\p{N}_$]*|\d+(?:\.\d+)*|\s+|./gsu;
 /** the pieces of both sentences, or lines of code, in reading order, neighbours of a kind joined */
 export function wordDiff(before: string, after: string, isCode = false): Piece[] {
   const pattern = isCode ? CODE : WORDS;
-  const old = before.match(pattern) ?? [];
-  const now = after.match(pattern) ?? [];
-  const common = commonLengths(old, now);
+  const allOld = before.match(pattern) ?? [];
+  const allNow = after.match(pattern) ?? [];
   const pieces: Piece[] = [];
   const add = (kind: Piece["kind"], text: string) => {
     const last = pieces.at(-1);
@@ -28,6 +27,15 @@ export function wordDiff(before: string, after: string, isCode = false): Piece[]
       pieces.push({ kind, text });
     }
   };
+
+  // most of a long text comes before the first difference
+  const start = sameStart(allOld, allNow);
+  if (start > 0) {
+    add("same", allNow.slice(0, start).join(""));
+  }
+  const old = allOld.slice(start);
+  const now = allNow.slice(start);
+  const common = commonLengths(old, now);
 
   let i = 0;
   let j = 0;
@@ -45,6 +53,15 @@ export function wordDiff(before: string, after: string, isCode = false): Piece[]
     }
   }
   return pieces;
+}
+
+/** how many words both start with */
+function sameStart(old: string[], now: string[]) {
+  let count = 0;
+  while (count < old.length && old[count] === now[count]) {
+    count += 1;
+  }
+  return count;
 }
 
 /** how many words and spaces stay next to what is different */
