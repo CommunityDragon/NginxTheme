@@ -6,6 +6,7 @@ import { historyOf } from "../state/address";
 import type { Changes } from "../state/changes";
 import { isAnythingFitting } from "../state/fitting";
 import { isOtherGame } from "../state/other-games";
+import { folderOf } from "../state/places";
 import { FileChanges } from "./FileChanges";
 import { GoneThings } from "./GoneThings";
 import { History } from "./History";
@@ -54,21 +55,22 @@ if (import.meta.env.MODE === "development") {
 
 /** new champions and skins, the numbers, the smaller new things, what is gone, the files */
 function Overview({ t, changes }: ChangesViewProps) {
+  const { game } = changes;
   const patch = changes.patch.value;
   const word = changes.filter.value;
-  const isEmpty = patch && isOtherGame(changes.game) && !isAnythingFitting(patch, word);
-  const folder = `${changes.game}/${patch?.patch}`;
+  const isEmpty = patch && isOtherGame(game) && !isAnythingFitting(patch, word);
+  const folder = folderOf(game, patch?.patch ?? "");
 
   return (
     <>
-      <JumpBar t={t} game={changes.game} patch={patch} />
+      <JumpBar t={t} game={game} patch={patch} />
       {isEmpty && <p class="changes-none">{t(word.trim() ? "noMatch" : "nothingChanged")}</p>}
       {patch ? (
         <>
-          <NewThings t={t} folder={folder} patch={patch} word={word} isFirst />
-          <NumberChanges t={t} folder={folder} patch={patch} word={word} />
-          <NewThings t={t} folder={folder} patch={patch} word={word} />
-          <GoneThings t={t} game={changes.game} patch={patch} word={word} />
+          <NewThings t={t} game={game} folder={folder} patch={patch} word={word} isFirst />
+          <NumberChanges t={t} changes={changes} folder={folder} patch={patch} word={word} />
+          <NewThings t={t} game={game} folder={folder} patch={patch} word={word} />
+          <GoneThings t={t} game={game} patch={patch} word={word} />
           <FileChanges t={t} changes={changes} patch={patch} />
         </>
       ) : (

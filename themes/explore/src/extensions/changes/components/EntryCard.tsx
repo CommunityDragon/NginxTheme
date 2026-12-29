@@ -15,6 +15,8 @@ export interface EntryCardProps {
   folder: string;
   /** none for a group's only card, which would say the same as the group */
   name?: string;
+  /** the page with its numbers, if it has one */
+  page?: string;
   picture?: string;
   /** the mode it is a copy for, or the ones it is in */
   modes?: string[];
@@ -25,7 +27,7 @@ export interface EntryCardProps {
 
 /** a picture and a name over the parts */
 export const EntryCard: FunctionComponent<EntryCardProps> = (props) => {
-  const { t, folder, name, picture, modes = [], history, parts } = props;
+  const { t, folder, name, page, picture, modes = [], history, parts } = props;
   return (
     <article class="changes-card changes-entry">
       {name && (
@@ -38,7 +40,7 @@ export const EntryCard: FunctionComponent<EntryCardProps> = (props) => {
               loading="lazy"
             />
           )}
-          <h4>{name}</h4>
+          <h4>{page ? <a href={page}>{name}</a> : name}</h4>
           {modes.map((mode) => (
             <span key={mode} class="change__mode">
               {modeName(mode, t)}

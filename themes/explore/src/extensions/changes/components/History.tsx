@@ -4,10 +4,11 @@ import { ThingHeader } from "../../../components/ThingHeader";
 import type { Translate } from "../../../lib/dict";
 import { championNumbersUrl, hasNumbers, thingNumbersUrl } from "../../../lib/numbers-url";
 import { smallPicture } from "../../../lib/small-picture";
-import { addressOf } from "../state/address";
+import { pageAt } from "../state/address";
 import type { Changes } from "../state/changes";
 import { modeOfItem, nameLang, patchName } from "../state/names";
 import { pageOf, pictureOf, signClass, titleKey } from "../state/other-games";
+import { folderOf } from "../state/places";
 import { entryName } from "../state/values";
 import { PartList } from "./EntryCard";
 import { Notice } from "./Notice";
@@ -34,11 +35,11 @@ export const History: FunctionComponent<HistoryProps> = ({ t, changes }) => {
             <article key={patch} class="changes-card changes-entry">
               <header class="changes-entry__header">
                 <h3>{patchName(changes.nameOfVersion(patch), t)}</h3>
-                <a class="text-link" href={`/${changes.game}/${patch}/${addressOf({})}`}>
+                <a class="text-link" href={pageAt(changes.game, patch)}>
                   {t("wholePatch")}
                 </a>
               </header>
-              <PartList t={t} folder={`${changes.game}/${patch}`} parts={parts} />
+              <PartList t={t} folder={folderOf(changes.game, patch)} parts={parts} />
             </article>
           ))}
         </div>
@@ -58,6 +59,9 @@ function ChampionHeader({ t, changes }: HistoryProps) {
   const { list, lang } = changes.champions.value;
   const { champion: key } = changes.picks.value;
   const champion = list.find((one) => one.key === key);
+  // a champion of another mode or one who is gone has none
+  const numbers =
+    changes.game === "tft" ? champion?.page : champion && championNumbersUrl(changes.game, key);
   const moments = changes.history.value;
 
   return (
@@ -71,9 +75,8 @@ function ChampionHeader({ t, changes }: HistoryProps) {
       onPick={(picked) => changes.pick({ champion: picked })}
       subtitle={moments && t("changedIn", { n: moments.length })}
     >
-      {/* a champion of another mode or one who is gone has none */}
-      {champion && (
-        <a class="btn" href={championNumbersUrl(changes.game, key)}>
+      {numbers && (
+        <a class="btn" href={numbers}>
           {t("numbers")}
         </a>
       )}
@@ -87,7 +90,7 @@ function OtherHeader({ t, changes }: HistoryProps) {
   const [kind, key] = changes.picks.value.thing.split("/");
   const { folder = "", entry } = changes.subject.value ?? {};
   const picture = entry && pictureOf(folder, entry);
-  const page = entry && pageOf(folder, kind, entry.key);
+  const page = entry && pageOf(folder, kind, entry.key, changes.game);
   const numbers = entry && numbersOf(changes.game, kind, key);
   const moments = changes.history.value;
   const title = t(titleKey("changed", changes.game, kind));
@@ -105,7 +108,7 @@ function OtherHeader({ t, changes }: HistoryProps) {
     >
       {page && (
         <a class="btn" href={page}>
-          {t("overview")}
+          {t(changes.game === "tft" ? "numbers" : "overview")}
         </a>
       )}
       {numbers && (
@@ -134,7 +137,7 @@ function ToPatch({ t, changes }: HistoryProps) {
   return (
     <a
       class="btn"
-      href={addressOf({})}
+      href={changes.addressHere({})}
       onClick={(e) => {
         e.preventDefault();
         changes.pick({});

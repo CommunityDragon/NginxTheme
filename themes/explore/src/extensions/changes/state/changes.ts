@@ -13,6 +13,7 @@ import {
   gameHasTexts,
   historyOf,
   type Picks,
+  pageAt,
   picksInAddress,
   wordInAddress,
 } from "./address";
@@ -28,6 +29,7 @@ import {
 import { buildName, patchName } from "./names";
 import { versionName } from "./other-games";
 import { changesWithNames, historyWithNames } from "./own-names";
+import { gameIn, isGuestIn } from "./places";
 import { createTextList } from "./text-list";
 import type { TextFilters } from "./texts";
 import { type Subject, subjectAt } from "./thing";
@@ -47,7 +49,10 @@ const NOTHING_PICKED: Picks = { champion: "", thing: "", build: "", files: "" };
 
 /** the changes of one patch ("lol/16.24"), or of a champion or another thing through all patches */
 export function createChanges(folder: string, t: Translate, ended: AbortSignal) {
-  const [game, channel] = folder.split("/");
+  const game = gameIn(folder);
+  const [, channel] = folder.split("/");
+  /** the game when the folder is another one's: Teamfight Tactics below a patch of League */
+  const guest = isGuestIn(folder, game) ? game : "";
   const picks = signal<Picks>(picksInAddress(game));
   const patches = signal<PatchInfo[]>([]);
   /** of the test server, on its own page */
@@ -91,10 +96,13 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     );
   const texts = createTextList({ version, picks, word: filter, champions: championsReady }, ended);
 
+  /** the address of other picks on this page */
+  const addressHere = (picked: Partial<Picks>, word = "") => addressOf(picked, word, guest);
+
   function pick(change: Partial<Picks>) {
     const before = picks.value;
     picks.value = { ...NOTHING_PICKED, build: before.build, ...change };
-    window.history.pushState(window.history.state, "", addressOf(picks.value));
+    window.history.pushState(window.history.state, "", addressHere(picks.value));
     if (historyOf(picks.value) !== historyOf(before)) {
       filter.value = "";
       forgetHistory();
@@ -119,7 +127,7 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
 
     try {
       if (asked) {
-        const moments = await historyWithNames(game, asked, stopped);
+        const moments = await historyWithNames(game, channel, asked, stopped);
         // the name of a champion is in their list
         const found = thing && (await subjectAt(game, moments[0].patch, thing, stopped));
         stopped.throwIfAborted();
@@ -162,7 +170,7 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
   function writeAddress() {
     // the last letters can be typed just before another page opens
     if (texts.isShown.peek() && !ended.aborted) {
-      const address = addressOf(picks.peek(), filter.peek());
+      const address = addressHere(picks.peek(), filter.peek());
       window.history.replaceState(window.history.state, "", address);
     }
   }
@@ -175,7 +183,7 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     newPage();
     const change = () => {
       picks.value = { ...NOTHING_PICKED, texts: isShown ? EVERY_TEXT : undefined };
-      const address = addressOf(picks.peek(), filter.peek());
+      const address = addressHere(picks.peek(), filter.peek());
       window.history.replaceState(window.history.state, "", address);
     };
     slideTo(isShown ? "forward" : "back", change, toTop);
@@ -222,16 +230,16 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
   window.addEventListener("popstate", onBack, { signal: ended });
   ended.addEventListener("abort", () => running?.abort(), { once: true });
   // the tab's title says which patch, or whose history
+  const show = (name: string, params: Record<string, string> = {}) =>
+    showSubject(guest ? { name, params: { game: guest, ...params }, game } : { name, params });
   effect(() => {
     if (champion.value) {
-      showSubject({ name: champion.value.name, params: { champion: champion.value.key } });
+      show(champion.value.name, { champion: champion.value.key });
     } else if (subject.value) {
-      const { thing } = picks.value;
-      showSubject({ name: entryName(subject.value.entry), params: { of: thing } });
+      show(entryName(subject.value.entry), { of: picks.value.thing });
     } else if (version.value && !historyOf(picks.value)) {
       const { build } = picks.value;
-      const name = build ? buildName(build, t) : patchName(nameOfVersion(version.value), t);
-      showSubject({ name, params: {} });
+      show(build ? buildName(build, t) : patchName(nameOfVersion(version.value), t));
     }
   });
   start();
@@ -255,11 +263,14 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     texts,
     /** a single build of the test server has no list of them */
     hasTexts: computed(() => gameHasTexts(game) && !picks.value.build && !historyOf(picks.value)),
+    addressHere,
     /** the same page of another patch: its texts stay narrowed down */
-    addressInPatch: computed(() => {
+    pageOfPatch(patchNumber: string) {
       const { texts: filters } = picks.value;
-      return filters ? addressOf({ texts: filters }, filter.value) : addressOf({});
-    }),
+      return filters
+        ? pageAt(game, patchNumber, { texts: filters }, filter.value)
+        : pageAt(game, patchNumber);
+    },
     type,
     pick,
     showTexts,

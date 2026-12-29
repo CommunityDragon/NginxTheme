@@ -5,6 +5,7 @@ import type { Translate } from "../../../lib/dict";
 import type { PatchChanges } from "../state/files";
 import { goneThings } from "../state/fitting";
 import { titleKey } from "../state/other-games";
+import { folderOf } from "../state/places";
 import { ThingTile } from "./ThingTile";
 
 /** GoneThings's props */
@@ -38,7 +39,7 @@ export const GoneThings: FunctionComponent<GoneThingsProps> = ({ t, game, patch,
           <ThingTile
             key={`${kind}/${thing.key}`}
             t={t}
-            folder={`${game}/${patch.previous}`}
+            folder={folderOf(game, patch.previous)}
             kind={kind}
             thing={thing}
             hint={t(titleKey("changed", game, kind))}

@@ -3,11 +3,12 @@
 // items/3153.
 import { type Entry, placeOf } from "./files.ts";
 import { changesWithNames } from "./own-names.ts";
+import { folderOf } from "./places.ts";
 
 /** what the page says over the changes of a thing */
 export interface Subject {
   kind: string;
-  /** the newest patch that changed it, with its name and picture: "lol/16.24" */
+  /** of the newest patch that changed it, with its name and picture: "lol/16.24" */
   folder: string;
   entry: Entry;
 }
@@ -32,5 +33,5 @@ export async function subjectAt(
   const entry = changes?.numbers
     .find((group) => group.kind === kind)
     ?.entries.find((one) => placeOf(kind, one) === place);
-  return entry && { kind, folder: `${game}/${patch}`, entry };
+  return entry && { kind, folder: folderOf(game, patch), entry };
 }

@@ -1,9 +1,11 @@
 // The champions to pick from, with their names in the page's language: League's from the client's own
 // list, those of Teamfight Tactics from the list next to its changes.
 import { isOwnChampion, loadChampionList } from "../../../lib/champion-list";
+import { smallPicture } from "../../../lib/small-picture";
 import { namesOfPatch, tftChampions } from "./files";
 import { nameLang, nameOf } from "./names";
 import { localeOfNames } from "./own-names";
+import { folderOf, setPageOf } from "./places";
 
 /** a champion to pick */
 export interface Champion {
@@ -16,6 +18,8 @@ export interface Champion {
   id?: number;
   /** the TFT set it was in, when that is not today's */
   oldSet?: number;
+  /** a TFT champion's page in the last patch that had it */
+  page?: string;
 }
 
 export interface ChampionList {
@@ -39,7 +43,8 @@ async function loadTftChampions(signal: AbortSignal): Promise<ChampionList> {
   const list = rows.map(({ key, name, picture, patch, set }) => ({
     key,
     name: own.get(name.en ?? "") ?? nameOf(name),
-    icon: `/tft/${patch}/${picture}`,
+    icon: smallPicture(`/${folderOf("tft", patch)}/${picture}`, 80),
+    page: setPageOf(folderOf("tft", patch), "champions", key),
     words: `${name.en ?? ""} ${name.zh ?? ""} ${own.get(name.en ?? "") ?? ""} ${key}`.toLowerCase(),
     oldSet: set === today ? undefined : set,
   }));

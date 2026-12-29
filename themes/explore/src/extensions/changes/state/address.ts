@@ -1,8 +1,10 @@
-// What the page shows, and its address: ?view=changes for a patch, &champion=ahri for everything patches
-// did to a champion and &of=items/3153 for what they did to anything else, &build=2026-12-18 for one build of the test server, &files=game/assets for a folder
-// of changed files, and &texts=all for the new, changed and removed texts: &texts=items&fate=changed&find=boots
-// are those of items that changed and have "boots" in them, &generated=1 adds those the game puts together.
+// What the page shows, and its address: ?view=changes for a patch, and &game=tft for Teamfight Tactics in a
+// patch of League (places.ts). &champion=ahri has everything patches did to a champion, &of=items/3153 what
+// they did to anything else, &build=2026-12-18 one build of the test server, &files=game/assets a folder of
+// changed files, and &texts=all the new, changed and removed texts: &texts=items&fate=changed&find=boots are
+// those of items that changed and have "boots" in them, &generated=1 adds those the game puts together.
 import { isOtherGame } from "./other-games.ts";
+import { folderOf, isGuestIn } from "./places.ts";
 import { TEXT_GROUPS } from "./text-keys.ts";
 import { TEXT_FATES, type TextFilters } from "./texts.ts";
 import { thingIn } from "./thing.ts";
@@ -65,10 +67,15 @@ export const historyOf = ({ champion, thing }: Picks) =>
 /** what is looked for in the texts */
 export const wordInAddress = () => new URLSearchParams(location.search).get("find") ?? "";
 
-/** the address of the picks on this page's folder, without the site; `word` is looked for in the texts */
-export function addressOf(picks: Partial<Picks>, word = "") {
+/** the address of the picks on a page's folder, without the site; `word` is looked for in the texts, and
+ *  `guest` is the game when the folder is another one's */
+export function addressOf(picks: Partial<Picks>, word = "", guest = "") {
   const { champion, thing, build, files, texts } = picks;
   const params = new URLSearchParams({ view: "changes" });
+  if (guest) {
+    params.set("game", guest);
+  }
+
   if (champion) {
     params.set("champion", champion);
   } else if (thing) {
@@ -95,4 +102,10 @@ export function addressOf(picks: Partial<Picks>, word = "") {
 
   // a folder reads better with its slashes
   return `?${params.toString().replaceAll("%2F", "/")}`;
+}
+
+/** the page of a version with the picks */
+export function pageAt(game: string, version: string, picks: Partial<Picks> = {}, word = "") {
+  const folder = folderOf(game, version);
+  return `/${folder}/${addressOf(picks, word, isGuestIn(folder, game) ? game : "")}`;
 }

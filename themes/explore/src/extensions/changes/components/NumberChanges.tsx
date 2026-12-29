@@ -2,11 +2,11 @@
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
-import { addressOf } from "../state/address";
+import type { Changes } from "../state/changes";
 import { type Entry, type PatchChanges, placeOf } from "../state/files";
 import { isEntryFitting } from "../state/fitting";
 import { modeOfItem } from "../state/names";
-import { isOtherGame, titleKey } from "../state/other-games";
+import { isOtherGame, pageOf, titleKey } from "../state/other-games";
 import { entryName } from "../state/values";
 import { EntryCard } from "./EntryCard";
 import { ThingEntry } from "./ThingEntry";
@@ -14,6 +14,7 @@ import { ThingEntry } from "./ThingEntry";
 /** NumberChanges's props */
 export interface NumberChangesProps {
   t: Translate;
+  changes: Changes;
   /** the folder of the patch: "lol/16.24" */
   folder: string;
   patch: PatchChanges;
@@ -25,13 +26,8 @@ export interface NumberChangesProps {
 const PAGE = 30;
 
 /** a part per kind that has entries with the word in their name */
-export const NumberChanges: FunctionComponent<NumberChangesProps> = ({
-  t,
-  folder,
-  patch,
-  word,
-}) => {
-  const [game] = folder.split("/");
+export const NumberChanges: FunctionComponent<NumberChangesProps> = (props) => {
+  const { t, changes, folder, patch, word } = props;
   const needle = word.trim().toLowerCase();
   const groups = patch.numbers
     .map(({ kind, entries }) => ({
@@ -39,17 +35,19 @@ export const NumberChanges: FunctionComponent<NumberChangesProps> = ({
       entries: entries.filter((entry) => isEntryFitting(entry, word)),
     }))
     .filter(({ entries }) => entries.length > 0);
+
   if (groups.length === 0) {
     // most versions of the other games have new things only
-    if (isOtherGame(game)) {
+    if (isOtherGame(changes.game)) {
       return null;
     }
     const isFiltered = needle !== "" && patch.numbers.length > 0;
     return <p class="changes-none">{t(isFiltered ? "noMatch" : "noNumbers")}</p>;
   }
-  return groups.map(({ kind, entries }) => (
-    <EntryGroup key={`${kind}/${needle}`} t={t} folder={folder} kind={kind} entries={entries} />
-  ));
+  return groups.map(({ kind, entries }) => {
+    const group = { t, changes, folder, kind, entries };
+    return <EntryGroup key={`${kind}/${needle}`} {...group} />;
+  });
 };
 
 if (import.meta.env.MODE === "development") {
@@ -57,10 +55,10 @@ if (import.meta.env.MODE === "development") {
 }
 
 /** the page with everything patches did to a thing of League or TFT; their champions have one of their own */
-const historyAddress = (kind: string, entry: Entry) =>
+const historyOf = (kind: string, entry: Entry) =>
   kind === "champions" && entry.key
-    ? addressOf({ champion: entry.key.toLowerCase() })
-    : addressOf({ thing: placeOf(kind, entry) });
+    ? { champion: entry.key.toLowerCase() }
+    : { thing: placeOf(kind, entry) };
 
 /** the mode an item is a copy for, and the ones an augment is in */
 function modesOf(kind: string, entry: Entry) {
@@ -71,14 +69,15 @@ function modesOf(kind: string, entry: Entry) {
 /** EntryGroup's props */
 interface EntryGroupProps {
   t: Translate;
+  changes: Changes;
   folder: string;
   kind: string;
   entries: Entry[];
 }
 
-function EntryGroup({ t, folder, kind, entries }: EntryGroupProps) {
+function EntryGroup({ t, changes, folder, kind, entries }: EntryGroupProps) {
   const [shown, setShown] = useState(PAGE);
-  const [game] = folder.split("/");
+  const { game } = changes;
   const left = entries.length - shown;
   return (
     <section class="changes-group" id={`changed-${kind}`}>
@@ -97,9 +96,10 @@ function EntryGroup({ t, folder, kind, entries }: EntryGroupProps) {
                 t={t}
                 folder={folder}
                 name={kind === "rules" ? undefined : entryName(entry)}
+                page={pageOf(folder, kind, entry.key, game)}
                 picture={entry.picture}
                 modes={modesOf(kind, entry)}
-                history={historyAddress(kind, entry)}
+                history={changes.addressHere(historyOf(kind, entry))}
                 parts={entry.parts}
               />
             ),

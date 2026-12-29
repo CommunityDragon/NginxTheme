@@ -4,7 +4,6 @@ import type { FunctionComponent } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
-import { addressOf } from "../state/address";
 import { createFileList, type FileList } from "../state/changed-files";
 import { type Changes, TEST_SERVER } from "../state/changes";
 import type { Fate, Folder } from "../state/file-tree";
@@ -152,7 +151,7 @@ const FolderLink: FunctionComponent<{ changes: Changes; folder: string; class?: 
 }) => (
   <a
     class={className}
-    href={addressOf({ build: changes.picks.value.build, files: folder })}
+    href={changes.addressHere({ build: changes.picks.value.build, files: folder })}
     onClick={(e) => {
       if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
         e.preventDefault();

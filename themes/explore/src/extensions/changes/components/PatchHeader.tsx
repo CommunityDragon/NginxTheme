@@ -4,7 +4,7 @@ import { Icon } from "../../../components/Icon";
 import { TitleSelect } from "../../../components/TitleSelect";
 import type { Translate } from "../../../lib/dict";
 import { pageUrl } from "../../../lib/page-url";
-import { addressOf } from "../state/address";
+import { pageAt } from "../state/address";
 import { type Changes, TEST_SERVER } from "../state/changes";
 import type { PatchChanges } from "../state/files";
 import { buildDay, buildName, patchName } from "../state/names";
@@ -22,13 +22,13 @@ export const PatchHeader: FunctionComponent<PatchHeaderProps> = ({ t, changes })
   const { build } = changes.picks.value;
   const find = t(findKey(changes));
   const patches = changes.patches.value.map((one) => ({
-    value: `/${changes.game}/${one.patch}/${changes.addressInPatch.value}`,
+    value: changes.pageOfPatch(one.patch),
     name: patchName(changes.nameOfVersion(one.patch), t),
     short: changes.nameOfVersion(one.patch),
     id: one.patch,
   }));
   const builds = changes.builds.value.map((one) => ({
-    value: `/${changes.game}/${TEST_SERVER}/${addressOf({ build: one.build })}`,
+    value: pageAt(changes.game, TEST_SERVER, { build: one.build }),
     name: buildName(one.build, t),
     short: one.build,
     id: one.build,

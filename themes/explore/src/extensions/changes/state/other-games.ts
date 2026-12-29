@@ -3,6 +3,7 @@
 import { cardsPageUrl, hasCards } from "../../../lib/runeterra.ts";
 import { fightersPageUrl, hasFighters } from "../../../lib/two-xko.ts";
 import { agentsPageUrl, hasAgents } from "../../../lib/valorant.ts";
+import { setPageOf } from "./places.ts";
 
 /** the games whose finished files the server compares: they have no champions to pick, no builds of a test
  *  server, and no lists of texts and files */
@@ -62,8 +63,11 @@ export const oneOf = (kind: string) => ONE_OF[kind] ?? kind.replace(/s$/, "");
 
 const WITH_PAGE = /^(?:card|champion|relic|power|item|adventure)$/;
 
-/** the page of a thing in a version ("lor/7.11.16"), if its game has one */
-export function pageOf(folder: string, kind: string, key = "") {
+/** the page of a thing in a version ("lor/7.11.16"), if there is one; `game` where the folder is another's */
+export function pageOf(folder: string, kind: string, key = "", game = folder.split("/")[0]) {
+  if (game === "tft") {
+    return key ? setPageOf(folder, kind, key) : undefined;
+  }
   const one = oneOf(kind);
   if (key && WITH_PAGE.test(one) && hasCards(folder)) {
     return cardsPageUrl(folder, one, key);
@@ -90,6 +94,7 @@ const WHITE = [
   /^lion\/.*\/icons\/fuses\//,
   // the emblems lie between the signs of the traits, and are items in full colour
   /^tft\/.*(?:traiticon(?!s\/iconitem\/)|uniquetrait)/,
+  /^game\/assets\/ux\/traiticons\//,
   /\/augments\/icons\/[^/]*_small\.png$/,
 ];
 

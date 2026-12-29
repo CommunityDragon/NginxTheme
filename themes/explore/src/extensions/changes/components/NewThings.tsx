@@ -7,13 +7,14 @@ import { COST_COLORS } from "../../../lib/tft-costs";
 import type { PatchChanges, Thing } from "../state/files";
 import { isThingFitting } from "../state/fitting";
 import { modeName, nameLang, nameOf } from "../state/names";
-import { isOtherGame, isTopKind, signClass, titleKey } from "../state/other-games";
+import { isOtherGame, isTopKind, pageOf, signClass, titleKey } from "../state/other-games";
 import { CutoutCard, ThingTile } from "./ThingTile";
 
 /** NewThings's props */
 export interface NewThingsProps {
   t: Translate;
-  /** the folder of the patch: "lol/16.24" */
+  game: string;
+  /** the folder of the patch: "lol/16.24", also for Teamfight Tactics up to 16.16 */
   folder: string;
   patch: PatchChanges;
   /** what the visitor filters with */
@@ -29,16 +30,14 @@ const SKINS_PER_CHAMPION = 1000;
 
 /** a card per kind that has new things with the word in their name */
 export const NewThings: FunctionComponent<NewThingsProps> = (props) => {
-  const { t, folder, patch, word, isFirst = false } = props;
-  const [game] = folder.split("/");
+  const { t, game, folder, patch, word, isFirst = false } = props;
   return patch.new.map(({ kind, list }) => {
     if (isTopKind(game, kind) !== isFirst) {
       return null;
     }
     const fitting = list.filter((thing) => isThingFitting(thing, word));
-    return (
-      fitting.length > 0 && <NewKind key={kind} t={t} folder={folder} kind={kind} list={fitting} />
-    );
+    const props = { t, game, folder, kind, list: fitting };
+    return fitting.length > 0 && <NewKind key={kind} {...props} />;
   });
 };
 
@@ -49,14 +48,14 @@ if (import.meta.env.MODE === "development") {
 /** NewKind's props */
 interface NewKindProps {
   t: Translate;
+  game: string;
   folder: string;
   kind: string;
   list: Thing[];
 }
 
-function NewKind({ t, folder, kind, list }: NewKindProps) {
+function NewKind({ t, game, folder, kind, list }: NewKindProps) {
   const [isAll, setIsAll] = useState(false);
-  const [game] = folder.split("/");
   const isLarge = kind === "skins";
   const hasPicture = list.some(({ picture }) => picture);
   const shown = isAll || isLarge ? list : list.slice(0, FEW);
@@ -79,7 +78,7 @@ function NewKind({ t, folder, kind, list }: NewKindProps) {
           return isLarge ? (
             <SkinCard key={thing.id} t={t} folder={folder} skin={thing} />
           ) : (
-            <Tile key={thing.id} t={t} folder={folder} kind={kind} thing={thing} />
+            <Tile key={thing.id} t={t} game={game} folder={folder} kind={kind} thing={thing} />
           );
         })}
       </div>
@@ -118,11 +117,14 @@ function SkinCard({ t, folder, skin }: { t: Translate; folder: string; skin: Thi
   );
 }
 
-/** the small ones; chromas and Classic champions open in 3D, the rest opens its picture */
-function Tile({ t, folder, kind, thing }: Omit<NewKindProps, "list"> & { thing: Thing }) {
+/** the small ones; chromas and Classic champions open in 3D, what is in a set of Teamfight Tactics its page
+ *  there, the rest opens its picture */
+function Tile({ t, game, folder, kind, thing }: Omit<NewKindProps, "list"> & { thing: Thing }) {
   const picture = thing.picture && `/${folder}/${thing.picture}`;
   const href =
-    kind === "chromas" && thing.champion ? modelUrl(folder, thing.champion, thing.id) : picture;
+    kind === "chromas" && thing.champion
+      ? modelUrl(folder, thing.champion, thing.id)
+      : (pageOf(folder, kind, thing.key, game) ?? picture);
   const count = thing.count ?? 1;
   const frame = COST_COLORS[thing.cost ?? 0];
   const modes = (thing.modes ?? []).map((mode) => modeName(mode, t)).join(", ");

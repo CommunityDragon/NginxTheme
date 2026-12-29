@@ -1,8 +1,8 @@
 // Where the champions, traits, items and augments of a Teamfight Tactics set are (src/extensions/tftset),
 // for the pages that link to them, and the language of their texts.
-import { langAttributeOf, riotLocale } from "./localized";
-import { oldSetOf } from "./tft-old-sets";
-import { byVersion } from "./versions";
+import { langAttributeOf, riotLocale } from "./localized.ts";
+import { oldSetOf } from "./tft-old-sets.ts";
+import { byVersion } from "./versions.ts";
 
 /** the versions of its own client that have them; the extension's manifest has the same list */
 const VERSIONS = /^tft\/(?:latest|pbe|18\.7|(?:19|[2-9]\d)\.\d+)$/;

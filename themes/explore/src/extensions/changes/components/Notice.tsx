@@ -1,7 +1,7 @@
 // What is in the place of the changes while there are none to show.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
-import { addressOf, historyOf } from "../state/address";
+import { historyOf, pageAt } from "../state/address";
 import type { Changes } from "../state/changes";
 
 /** Notice's props */
@@ -35,7 +35,7 @@ export const Notice: FunctionComponent<NoticeProps> = ({ t, changes }) => {
           {t("again")}
         </button>
       ) : (
-        <a class="btn" href={`/${changes.game}/latest/${addressOf({})}`}>
+        <a class="btn" href={pageAt(changes.game, "latest")}>
           {t("onLatest")}
         </a>
       )}

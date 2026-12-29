@@ -3,7 +3,7 @@ import { Fragment, type FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
-import { addressOf, historyOf } from "../state/address";
+import { historyOf, pageAt } from "../state/address";
 import { type Changes, TEST_SERVER } from "../state/changes";
 import type { PatchInfo } from "../state/files";
 import { buildDay } from "../state/names";
@@ -77,7 +77,7 @@ function PatchRows({ t, changes, word }: RowsProps & { t: Translate }) {
         <a
           class={isPicked ? "side-list__item on" : "side-list__item"}
           aria-current={isPicked ? "page" : undefined}
-          href={`/${changes.game}/${patch}/${changes.addressInPatch.value}`}
+          href={changes.pageOfPatch(patch)}
         >
           <span class="side-list__text">{nameOf(patch)}</span>
           <span class="side-list__hint">
@@ -110,7 +110,7 @@ function BuildRows({ t, changes }: Pick<ChangesSideProps, "t" | "changes">) {
             key={info.build}
             class={`side-list__item changes-side__build${isPicked ? " on" : ""}`}
             aria-current={isPicked ? "page" : undefined}
-            href={`/${changes.game}/${TEST_SERVER}/${addressOf({ build: info.build })}`}
+            href={pageAt(changes.game, TEST_SERVER, { build: info.build })}
           >
             <span class="side-list__text">{buildDay(info.build)}</span>
             <span class="side-list__hint">{inShort(info, t)}</span>
