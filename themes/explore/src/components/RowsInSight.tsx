@@ -21,8 +21,9 @@ export interface RowsInSightProps<T> {
   children: (thing: T) => ComponentChildren;
 }
 
-/** this much above and below the window is drawn too, so that its pictures are there in time */
-const AHEAD = 700;
+/** this much above and below the window is drawn too, so that its pictures are there in time, and that a
+ *  sheet has all of its rows while it slides in */
+const AHEAD = 900;
 
 /** what is in sight: the rows from `first` up to `last` */
 interface Sight {
@@ -67,10 +68,13 @@ export function RowsInSight<T>(props: RowsInSightProps<T>) {
     const options = { capture: true, passive: true };
     window.addEventListener("scroll", look, options);
     window.addEventListener("resize", look);
+    // what slid in has its place now
+    window.addEventListener("animationend", look, options);
     return () => {
       resizes.disconnect();
       window.removeEventListener("scroll", look, options);
       window.removeEventListener("resize", look);
+      window.removeEventListener("animationend", look, options);
     };
   }, [things]);
 
