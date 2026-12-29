@@ -1,7 +1,10 @@
-// The selected file's preview: an image, audio, video, text or a .bin's count.
+// The selected file's preview: an image, audio, video, text, a .bin's count, or a way into its
+// viewer.
 import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../api";
+import type { FileActionLink } from "../state/file-actions";
 import type { Preview } from "../state/preview";
+import { PanelIcon } from "./PanelIcon";
 
 /** FilePreview's props */
 export interface FilePreviewProps {
@@ -15,6 +18,8 @@ export interface FilePreviewProps {
   text: boolean;
   /** that preview, once it is in; null when it could not be loaded */
   loaded?: Preview | null;
+  /** another extension's viewer for it, which a file without a preview of its own links to */
+  viewer?: FileActionLink;
   /** the UI language, for the object count */
   lang: string;
 }
@@ -31,10 +36,11 @@ export const FilePreview: FunctionComponent<FilePreviewProps> = (props) => (
 );
 
 /** what the box shows for the file's kind */
-function previewContent({ kind, url, text, loaded, lang }: FilePreviewProps) {
+function previewContent({ kind, url, text, loaded, viewer, lang }: FilePreviewProps) {
   if (kind === "image") {
     return <img alt="" decoding="async" src={url} />;
   }
+
   if (kind === "audio") {
     // biome-ignore lint/a11y/useMediaCaption: a preview of a game file, which has no captions
     return <audio controls preload="none" src={url} />;
@@ -43,9 +49,19 @@ function previewContent({ kind, url, text, loaded, lang }: FilePreviewProps) {
     // biome-ignore lint/a11y/useMediaCaption: as above
     return <video controls preload="metadata" src={url} />;
   }
+
   if (text) {
     return textPreview(loaded, lang);
   }
+  if (viewer) {
+    // Tab goes to the button under it, which is the same link
+    return (
+      <a class="file-preview__viewer" href={viewer.href} tabIndex={-1} aria-label={viewer.label}>
+        <PanelIcon name={viewer.icon} small={false} />
+      </a>
+    );
+  }
+
   return <div class="box">{t("details.nopv")}</div>;
 }
 

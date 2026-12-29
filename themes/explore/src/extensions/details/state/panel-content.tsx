@@ -86,6 +86,7 @@ export function panelContent({
   const file = (row: Row) => {
     const url = absoluteUrl(row.href);
     const kind = kindOf(row.name);
+    const action = actions.forFile(row.name);
     return [
       <PanelBar
         title={t("details.file")}
@@ -99,7 +100,7 @@ export function panelContent({
         summary={fileSummary(CD, row, kind)}
         size={CD.formatSize(row.size)}
         modified={CD.formatDate(row.date, 1)}
-        action={actions.forFile(row.name)}
+        action={action}
         extra={actions.extraForFile(row.name)}
         preview={
           <FilePreview
@@ -108,6 +109,7 @@ export function panelContent({
             icons={/icons/i.test(route.prefix)}
             text={kind === "text" || binJsonOf(row) !== undefined}
             loaded={loaded()}
+            viewer={action}
             lang={CD.lang}
           />
         }
