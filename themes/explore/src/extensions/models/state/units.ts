@@ -2,7 +2,7 @@
 // and a champion with what it turns into. A unit has the game's name for it, or its key as words.
 import type { ListName } from "./address.ts";
 import type { Form, ListedModel, Unit } from "./files.ts";
-import { type Pictured, partsOf, pictured, wordsIn } from "./names.ts";
+import { partsOf, wordsIn } from "./names.ts";
 
 /** a champion of cdragon/champions/<language>.json, as far as this needs it */
 export interface Champion {
@@ -12,6 +12,13 @@ export interface Champion {
   name: string;
   cost: number;
   icon: string;
+}
+
+/** something of League's client that has a picture and a name */
+export interface Pictured {
+  itemId: number;
+  name: string;
+  loadoutsIcon: string;
 }
 
 /** a little legend of League's client */
@@ -27,8 +34,8 @@ export interface Arena extends Pictured {
 /** what the game says about its units, as far as its files could be loaded */
 export interface GameNames {
   champions: Champion[];
-  legends: Map<string, Legend>;
-  arenas: Map<string, Arena>;
+  legends: Map<number | undefined, Legend>;
+  arenas: Map<number | undefined, Arena>;
   /** the languages of the names, undefined for the page's */
   langs: { champions: string | undefined; legends: string | undefined; arenas: string | undefined };
   /** the addresses of the pictures: of a file of this version, and of one of League's client */
@@ -71,29 +78,21 @@ export function unitsOf(models: ListedModel[], names: GameNames): Unit[] {
     units.set(id, [...(units.get(id) ?? []), model]);
   }
 
-  const champions = new Map(names.champions.map((one) => [plainId(one.id), one]));
-  const all = [...units.values()].map((members) => {
-    const known = members.map((model) => ({
-      model,
-      champion: champions.get(plainId(lastOf(model))),
-    }));
-    return describe(known.sort(byPlace), names);
-  });
-  return tellApart(all);
-}
+  const champions = new Map(names.champions.map((one) => [one.key, one]));
+  const ids = new Set(names.champions.map(({ id }) => plainId(id)));
+  const isChampion = (model: ListedModel) => ids.has(plainId(lastOf(model)));
 
-type Known = { model: ListedModel; champion: Champion | undefined };
+  /** the champion itself comes first, then the stars in order, then what has the shortest name */
+  const byPlace = (one: ListedModel, other: ListedModel) =>
+    Number(isChampion(other)) - Number(isChampion(one)) ||
+    Number(TIER.test(other.key)) - Number(TIER.test(one.key)) ||
+    one.key.length - other.key.length ||
+    (one.key < other.key ? -1 : 1);
 
-/** the champion itself comes first, then the stars in order, then what has the shortest name */
-function byPlace(one: Known, other: Known) {
-  const { key } = one.model;
-  const { key: otherKey } = other.model;
-  return (
-    Number(other.champion !== undefined) - Number(one.champion !== undefined) ||
-    Number(TIER.test(otherKey)) - Number(TIER.test(key)) ||
-    key.length - otherKey.length ||
-    (key < otherKey ? -1 : 1)
+  const all = [...units.values()].map((members) =>
+    describe(members.sort(byPlace), champions, names),
   );
+  return tellApart(all);
 }
 
 /** how many stars a legend has */
@@ -102,8 +101,13 @@ const TIER = /_tier([1-9])$/;
 /** "DA_Seraphine19_Indie" and "DA_SeraphineIndie19" are the same one */
 const plainId = (id: string) => id.toLowerCase().replace(/^da_|[\d_]/g, "");
 
-function describe(known: Known[], names: GameNames): Unit {
-  const [{ model, champion }] = known;
+function describe(
+  models: ListedModel[],
+  champions: Map<string | undefined, Champion>,
+  names: GameNames,
+): Unit {
+  const [model] = models;
+  const champion = champions.get(model.champion);
   const list = LIST_OF[model.kind];
   const unit = {
     id: model.key,
@@ -113,7 +117,7 @@ function describe(known: Known[], names: GameNames): Unit {
     cost: undefined,
     picture: "",
     lang: "en",
-    forms: formsOf(known.map((one) => one.model)),
+    forms: formsOf(models),
     champion: champion?.key,
   };
 
@@ -132,7 +136,7 @@ function describe(known: Known[], names: GameNames): Unit {
   }
 
   if (list === "legends") {
-    const legend = pictured(names.legends, model.key, "legends");
+    const legend = names.legends.get(model.itemId);
     const own = legend && {
       name: legend.name.trim(),
       about: legend.speciesName,
@@ -142,7 +146,7 @@ function describe(known: Known[], names: GameNames): Unit {
     return { ...unit, name: wordsIn(foldersOf(model)[0]), group: legendGroup(model), ...own };
   }
 
-  const arena = pictured(names.arenas, model.key, "arenas");
+  const arena = names.arenas.get(model.itemId);
   const own = arena && {
     name: arena.name.trim(),
     about: arena.groupName,

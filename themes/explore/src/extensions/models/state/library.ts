@@ -9,8 +9,14 @@ import { askService, ServiceError } from "../../../lib/service.ts";
 import { setLocale } from "../../../lib/tft-set.ts";
 import { fileUrl } from "../../../lib/version-pictures.ts";
 import type { ListedModel, Lists, Unit } from "./files.ts";
-import { byPicture, type Pictured } from "./names.ts";
-import { type Arena, type Champion, type GameNames, type Legend, unitsOf } from "./units.ts";
+import {
+  type Arena,
+  type Champion,
+  type GameNames,
+  type Legend,
+  type Pictured,
+  unitsOf,
+} from "./units.ts";
 
 export interface Library extends FileLibrary<Lists> {
   /** the version has no models */
@@ -26,7 +32,7 @@ export const folderOf = (version: string) => `/${version}/cdragon/models/`;
 export function createLibrary(version: string, ended: AbortSignal): Library {
   const units = signal<Unit[]>([]);
   const loaded = signal<ReadonlySet<keyof Lists>>(new Set());
-  const set = createFileLibrary<{ champions: (Champion & { id: string })[] }>(
+  const set = createFileLibrary<{ champions: Champion[] }>(
     version,
     ["champions"],
     setLocale(),
@@ -86,13 +92,14 @@ async function loadModels(version: string, ended: AbortSignal): Promise<ListedMo
   }
 }
 
-/** a list of League's client, by the names of its pictures */
+/** a list of League's client, by its numbers */
 async function loadPictured<T extends Pictured>(client: string, file: string) {
   try {
     const [things, locale] = await getLocalized<T[]>(`${gameDataRoot(client)}v1/${file}.json`);
-    return { things: byPicture(things), lang: langAttributeOf(locale) };
+    const byNumber = new Map(things.map((thing) => [thing.itemId, thing]));
+    return { things: byNumber, lang: langAttributeOf(locale) };
   } catch {
-    return { things: new Map<string, T>(), lang: undefined };
+    return { things: new Map<number, T>(), lang: undefined };
   }
 }
 

@@ -16,6 +16,10 @@ export interface ListedAnimation {
 export interface ListedModel {
   /** "elise19" */
   key: string;
+  /** the number of a little legend or an arena in the lists of League's client, when it is there */
+  itemId?: number;
+  /** the key of the champion that it is, or that turns into it or puts it on the board: "elise" */
+  champion?: string;
   /** its .glb, beside the list; none when it could not be made */
   file?: string;
   /** a `character` is what a champion puts on the board, a `tactician` a little legend */

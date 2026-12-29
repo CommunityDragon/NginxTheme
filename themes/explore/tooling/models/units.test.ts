@@ -10,18 +10,20 @@ import type {
 } from "../../src/extensions/models/state/files.ts";
 import type { GameNames } from "../../src/extensions/models/state/units.ts";
 
-const { byPicture, pictured, wordsIn } = await import("../../src/extensions/models/state/names.ts");
+const { wordsIn } = await import("../../src/extensions/models/state/names.ts");
 const { unitsOf } = await import("../../src/extensions/models/state/units.ts");
 const { entriesOf, groupsOf } = await import("../../src/extensions/models/state/lists.ts");
 const { clipsOf } = await import("../../src/extensions/models/state/clips.ts");
 
-const legend = (name: string, picture: string) => ({
+const legend = (itemId: number, name: string, picture: string) => ({
+  itemId,
   name,
   speciesName: "Pengu",
   loadoutsIcon: `/lol-game-data/assets/ASSETS/Characters/PetPenguKnight/${picture}`,
 });
 
-const arena = (name: string, picture: string) => ({
+const arena = (itemId: number, name: string, picture: string) => ({
+  itemId,
   name,
   groupName: "Fates",
   loadoutsIcon: `/lol-game-data/assets/ASSETS/Loadouts/TFTMapSkins/${picture}`,
@@ -35,17 +37,20 @@ const champion = (id: string, name: string, cost: number) => ({
   icon: `${name}.png`,
 });
 
+const byNumber = <T extends { itemId: number }>(things: T[]) =>
+  new Map(things.map((thing) => [thing.itemId, thing]));
+
 const NAMES: GameNames = {
   champions: [
     champion("DA_Elise19", "Elise", 1),
-    champion("DA_AkaliKDA19", "Акали", 5),
-    champion("DA_AkaliTrueDamage19", "Акали", 5),
+    { ...champion("DA_AkaliKDA19", "Акали", 5), key: "akalikda" },
+    { ...champion("DA_AkaliTrueDamage19", "Акали", 5), key: "akalitruedamage" },
   ],
-  legends: byPicture([
-    legend("Classic Pengu ", "Tooltip_PenguKnight_Base_Classic_Tier1.LL_PenguKnight.png"),
-    legend("Heroic Owl", "Tooltip_HeroicOwl_Base_Classic_Tier1.png"),
+  legends: byNumber([legend(1001, "Classic Pengu ", "Tooltip_PenguKnight_Base_Classic_Tier1.png")]),
+  arenas: byNumber([
+    arena(21, "Akana Arena", "Square_Battlefield_LG_Akana.png"),
+    arena(22, "Elise's Den", "Square_Battlefield_LG_Elise.png"),
   ]),
-  arenas: byPicture([arena("Akana Arena", "Square_Battlefield_LG_Akana.TFT_Set4.png")]),
   langs: { champions: undefined, legends: "en", arenas: "en" },
   pictureOf: (path) => `/files/${path}`,
   clientPictureOf: (path) => `/client/${path.split("/").at(-1)}`,
@@ -65,11 +70,12 @@ const unitCalled = (units: Unit[], name: string) => {
 };
 
 test("a champion has its name, its cost and what it turns into", () => {
-  const woman = { mesh: "/Character_Elise/SK_Elise" };
+  const woman = { mesh: "/Character_Elise/SK_Elise", champion: "elise" };
   const [elise, ...others] = unitsOf(
     [
       model("character", "elisespider19", "/Set_19/Champions/Elise/DA_EliseSpider19", {
         mesh: "/Character_Elise/SK_Spider",
+        champion: "elise",
       }),
       model("champion", "elise19", "/Set_19/Champions/Elise/DA_Elise19", woman),
       // the same one with other numbers
@@ -95,11 +101,14 @@ test("a champion has its name, its cost and what it turns into", () => {
 test("two champions with one name are told apart, in every alphabet", () => {
   const units = unitsOf(
     [
-      model("champion", "akalikda19", "/Set_19/Champions/AkaliKDA/DA_AkaliKDA19"),
+      model("champion", "akalikda19", "/Set_19/Champions/AkaliKDA/DA_AkaliKDA19", {
+        champion: "akalikda",
+      }),
       model(
         "champion",
         "akalitruedamage19",
         "/Set_19/Champions/AkaliTrueDamage/DA_AkaliTrueDamage19",
+        { champion: "akalitruedamage" },
       ),
     ],
     NAMES,
@@ -126,6 +135,7 @@ test("the stars of a little legend are one unit", () => {
       "tactician",
       `penguknight_base_classic_tier${tier}`,
       `/Tactician_PenguKnight_Base/Base/DA_PenguKnight_Base_Classic_Tier${tier}`,
+      { itemId: 1001 },
     ),
   );
   const [pengu, ...others] = unitsOf(tiers, NAMES);
@@ -137,11 +147,24 @@ test("the stars of a little legend are one unit", () => {
   );
 });
 
-test("a legend and an arena are found by their pictures, or say their own name", () => {
-  assert.equal(pictured(NAMES.legends, "owl_base_classic_tier1", "legends")?.name, "Heroic Owl");
+test("an arena has its name and its picture, and is not the champion it is named after", () => {
   const units = unitsOf(
     [
-      model("arena", "akana", "/Arena_Akana/DA_Arena_Akana"),
+      model("champion", "elise19", "/Set_19/Champions/Elise/DA_Elise19", { champion: "elise" }),
+      model("arena", "elise", "/Arena_Elise/DA_Elise", { itemId: 22 }),
+    ],
+    NAMES,
+  );
+  const den = unitCalled(units, "Elise's Den");
+  assert.equal(den.picture, "/client/Square_Battlefield_LG_Elise.png");
+  assert.equal(den.champion, undefined);
+  assert.equal(unitCalled(units, "Elise").champion, "elise");
+});
+
+test("a legend and an arena that the client's lists do not have say their own name", () => {
+  const units = unitsOf(
+    [
+      model("arena", "akana", "/Arena_Akana/DA_Arena_Akana", { itemId: 21 }),
       model("arena", "battleacademia", "/Arena_BattleAcademia/DA_Arena_BattleAcademia"),
       model(
         "tactician",
