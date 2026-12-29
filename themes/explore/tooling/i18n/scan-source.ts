@@ -1,7 +1,7 @@
 // i18n-check.ts's source half: inline English that differs from en.json (drift), keys en.json lacks
 // (unknown) and keys nothing references (unused).
 import { readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 import { type BuildGame, expand } from "../extensions/games.ts";
 import type { FlatDictionary } from "./compare-locales.ts";
 import { scanShell } from "./scan-shell.ts";
@@ -171,12 +171,17 @@ export function scanSource(
   return { drift, unknown, unused };
 }
 
-/** an extension's own dictionary: its keys are plain words, used as literals inside its folder */
+/** an extension's own dictionary: its keys are plain words, used as literals inside its folder, or in the shared
+ *  components it hands its texts to */
 export function unusedInExtension(name: string, dir: string, dictionary: FlatDictionary) {
   const unused: string[] = [];
-  const code = walk(join(dir, ".."))
+  const own = walk(join(dir, ".."))
     .map((file) => readFileSync(file, "utf8"))
     .join("\n");
+  const shared = walk(join(dir, "../../../components"))
+    .filter((file) => own.includes(`../components/${basename(file, ".tsx")}"`))
+    .map((file) => readFileSync(file, "utf8"));
+  const code = [own, ...shared].join("\n");
   // template prefixes (`p_${k}`, `p.${k}`), object keys (square: [...]) and `${k}D` description pairs count
   const templatePrefixes = [...code.matchAll(/[`{]\s*([\w.]+)\$\{|[^\w$.]([\w.]+)\$\{/g)].map(
     (match) => match[1] || match[2],
