@@ -1,8 +1,9 @@
 // The champions to pick from, with their names in the page's language: League's from the client's own
 // list, those of Teamfight Tactics from the list next to its changes.
 import { isOwnChampion, loadChampionList } from "../../../lib/champion-list";
-import { tftChampions } from "./files";
+import { namesOfPatch, tftChampions } from "./files";
 import { nameLang, nameOf } from "./names";
+import { localeOfNames } from "./own-names";
 
 /** a champion to pick */
 export interface Champion {
@@ -33,14 +34,30 @@ async function loadLolChampions(): Promise<ChampionList> {
 
 /** today's set first; every set has champions of its own */
 async function loadTftChampions(signal: AbortSignal): Promise<ChampionList> {
-  const rows = await tftChampions(signal);
+  const [rows, own] = await Promise.all([tftChampions(signal), ownTftNames(signal)]);
   const today = rows[0]?.set;
   const list = rows.map(({ key, name, picture, patch, set }) => ({
     key,
-    name: nameOf(name),
+    name: own.get(name.en ?? "") ?? nameOf(name),
     icon: `/tft/${patch}/${picture}`,
-    words: `${name.en ?? ""} ${name.zh ?? ""} ${key}`.toLowerCase(),
+    words: `${name.en ?? ""} ${name.zh ?? ""} ${own.get(name.en ?? "") ?? ""} ${key}`.toLowerCase(),
     oldSet: set === today ? undefined : set,
   }));
-  return { list, lang: nameLang(rows[0]?.name) };
+  return { list, lang: own.size > 0 ? undefined : nameLang(rows[0]?.name) };
+}
+
+/** the champions' names in the page's language by their English ones, for the sets they come back in too */
+async function ownTftNames(signal: AbortSignal) {
+  const locale = localeOfNames("tft");
+  const names = locale
+    ? await namesOfPatch("tft/latest", locale, signal).then(
+        ({ file }) => file.names,
+        () => [],
+      )
+    : [];
+  return new Map(
+    names
+      .filter(({ kind }) => kind === "champion")
+      .map(({ name, english }) => [english ?? name, name]),
+  );
 }

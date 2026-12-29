@@ -1,5 +1,5 @@
 // What changed in the page's language. The server's list of changes has names in English and Chinese. League
-// has the other languages in files next to it (league-words.ts); VALORANT, 2XKO and Legends of Runeterra
+// and TFT have the other languages in files next to it (words.ts); VALORANT, 2XKO and Legends of Runeterra
 // have them in the games' own lists of names (cdragon/names).
 import { riotLocale } from "../../../lib/localized.ts";
 import {
@@ -19,16 +19,20 @@ import {
   wordsOfHistory,
   wordsOfPatch,
 } from "./files.ts";
-import { historyWithWords, withWords } from "./league-words.ts";
 import { oneOf } from "./other-games.ts";
+import { historyWithWords, withWords } from "./words.ts";
 
 /** the languages with names of their own, besides English and the Chinese that is there already */
 const LANGUAGES: Record<string, RegExp> = {
   lol: /^(?!en_|zh_cn)/,
+  tft: /^(?:ar_ae|cs_cz|de_de|es_es|es_mx|fr_fr|hu_hu|it_it|ja_jp|ko_kr|pl_pl|pt_br|ru_ru|th_th|tr_tr|vi_vn|zh_tw)$/,
   val: /^(?:ar_ae|de_de|es_es|es_mx|fr_fr|id_id|it_it|ja_jp|ko_kr|pl_pl|pt_br|ru_ru|th_th|tr_tr|vi_vn|zh_tw)$/,
   "2xko": /^(?:ar_ae|de_de|es_es|es_mx|fr_fr|ja_jp|ko_kr|pt_br|th_th|tr_tr)$/,
   lor: /^(?:de_de|es_es|es_mx|fr_fr|it_it|ja_jp|ko_kr|pl_pl|pt_br|ru_ru|th_th|tr_tr|vi_vn|zh_tw)$/,
 };
+
+/** the games with files of words, which single builds of the test server do not have */
+const WITH_WORDS = ["lol", "tft"];
 
 /** Riot's name of the language to get names in, "" when the list has them already */
 export function localeOfNames(game: string) {
@@ -45,15 +49,15 @@ export async function changesWithNames(
 ): Promise<PatchChanges> {
   const locale = localeOfNames(game);
   const load = patchChanges(changesFolder(game, patch, build), signal);
-  if (!locale || (game === "lol" && build)) {
+  if (!locale || (WITH_WORDS.includes(game) && build)) {
     return load;
   }
 
   // without names the changes are there all the same
-  if (game === "lol") {
+  if (WITH_WORDS.includes(game)) {
     const [changes, words] = await Promise.all([
       load,
-      wordsOfPatch(patch, locale, signal).catch(() => undefined),
+      wordsOfPatch(game, patch, locale, signal).catch(() => undefined),
     ]);
     return words ? withWords(changes, words) : changes;
   }
@@ -77,8 +81,8 @@ export async function historyWithNames(
     return load;
   }
 
-  if (game === "lol") {
-    const words = wordsOfHistory(place, locale, signal).catch(() => ({}));
+  if (WITH_WORDS.includes(game)) {
+    const words = wordsOfHistory(game, place, locale, signal).catch(() => ({}));
     return historyWithWords(place, await load, await words);
   }
 

@@ -99,5 +99,6 @@ test("the filter finds both names, and what is gone", () => {
 test("only languages the game has are asked for", () => {
   assert.equal(localeOfNames("val"), "de_de");
   assert.equal(localeOfNames("lol"), "de_de");
-  assert.equal(localeOfNames("tft"), "");
+  assert.equal(localeOfNames("tft"), "de_de");
+  assert.equal(localeOfNames("lor"), "de_de");
 });

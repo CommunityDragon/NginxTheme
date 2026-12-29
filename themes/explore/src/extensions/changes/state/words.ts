@@ -1,5 +1,5 @@
-// The names and sentences of League's changes in the page's language. The server writes them down apart from
-// the changes, which have English and Chinese: a file per patch and language.
+// The names and sentences of League's and TFT's changes in the page's language. The server writes them down
+// apart from the changes, which have English and Chinese: a file per patch and language.
 import {
   type Change,
   type Moment,
@@ -13,6 +13,9 @@ import {
 } from "./files.ts";
 
 const NO_WORDS: Words = { names: {} };
+
+/** the changes that are lists of things, and the kind those are of */
+const LISTED: Record<string, string> = { recipe: "items", traits: "traits" };
 
 const named = (words: Words, key: string, text: Text = {}): Text => {
   const own = words.names[key];
@@ -54,7 +57,7 @@ export const historyWithWords = (
 
 const thingWith = (words: Words, kind: string, thing: Thing): Thing => ({
   ...thing,
-  name: named(words, `${kind}/${thing.id}`, thing.name),
+  name: named(words, placeOf(kind, thing), thing.name),
 });
 
 function partWith(words: Words, place: string, part: Part): Part {
@@ -67,8 +70,13 @@ function partWith(words: Words, place: string, part: Part): Part {
 }
 
 function changeWith(words: Words, key: string, change: Change): Change {
-  if (change.what === "recipe") {
-    return { ...change, from: partsWith(words, change.from), to: partsWith(words, change.to) };
+  const listed = LISTED[change.what];
+  if (listed) {
+    const inList = (side: Value): Value =>
+      Array.isArray(side)
+        ? (side as Thing[]).map((thing) => thingWith(words, listed, thing))
+        : side;
+    return { ...change, from: inList(change.from), to: inList(change.to) };
   }
 
   const sides = change.what === "text" && words.texts?.[key];
@@ -77,8 +85,5 @@ function changeWith(words: Words, key: string, change: Change): Change {
     ? { ...change, from: sideWith(change.from, sides.from), to: sideWith(change.to, sides.to) }
     : change;
 }
-
-const partsWith = (words: Words, side: Value): Value =>
-  Array.isArray(side) ? (side as Thing[]).map((item) => thingWith(words, "items", item)) : side;
 
 const sideWith = (side: Value, own?: string): Value => (own ? { ...(side as Text), own } : null);

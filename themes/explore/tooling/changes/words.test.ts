@@ -1,9 +1,9 @@
-// The names and sentences of League's changes in the page's language
-// (src/extensions/changes/state/league-words.ts).
+// The names and sentences of League's and TFT's changes in the page's language
+// (src/extensions/changes/state/words.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { PatchChanges } from "../../src/extensions/changes/state/files.ts";
-import { historyWithWords, withWords } from "../../src/extensions/changes/state/league-words.ts";
+import { historyWithWords, withWords } from "../../src/extensions/changes/state/words.ts";
 
 const parts = [
   {
@@ -79,6 +79,33 @@ test("what an item is made of has its name", () => {
   const [recipe] = inGerman.numbers[1].entries[0].parts[0].changes;
   assert.equal(recipe.from, null);
   assert.deepEqual(recipe.to, [{ ...sword, name: { en: "Long Sword", own: "Langschwert" } }]);
+});
+
+test("the traits and keys of TFT", () => {
+  const trait = { id: 0, key: "arcanist19", name: { en: "Arcanist" } };
+  const { new: fresh, numbers } = withWords(
+    {
+      patch: "19.2",
+      previous: "19.1",
+      new: [{ kind: "traits", list: [trait] }],
+      numbers: [
+        {
+          kind: "champions",
+          entries: [
+            {
+              key: "19_ahri",
+              name: { en: "Ahri" },
+              parts: [{ slot: "base", changes: [{ what: "traits", from: [], to: [trait] }] }],
+            },
+          ],
+        },
+      ],
+    },
+    { names: { "traits/arcanist19": "Arkanist" } },
+  );
+  const named = [{ ...trait, name: { en: "Arcanist", own: "Arkanist" } }];
+  assert.deepEqual(fresh[0].list, named);
+  assert.deepEqual(numbers[0].entries[0].parts[0].changes[0].to, named);
 });
 
 test("each patch of a history has its own words, and one without them is as it was", () => {
