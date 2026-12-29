@@ -22,6 +22,14 @@ export interface ListPlace<Kind, Filters> extends ListPicks<Kind> {
   part: string;
 }
 
+/** what a page starts with */
+interface PickOptions<Filters> {
+  /** picked on the page of a thing, which shows it itself */
+  part?: string;
+  /** in place of those that stay from a list to a similar one */
+  filters?: Filters;
+}
+
 /** how a view writes its address */
 export interface ListAddress<Kind, Filters> {
   /** its lists in the order of their names on the page */
@@ -68,7 +76,7 @@ export function createListPages<
   }
 
   /** goes to a page; the way back leads to the same place on this one */
-  function pick(picked: ListPicks<Kind>, pickedPart = "") {
+  function pick(picked: ListPicks<Kind>, options: PickOptions<Filters> = {}) {
     const before = picks.peek();
     if (picked.kind === before.kind && lookupKey(picked.key) === lookupKey(before.key)) {
       return;
@@ -80,14 +88,14 @@ export function createListPages<
     const change = () =>
       batch(() => {
         picks.value = picked;
-        part.value = pickedPart;
-        if (!isAlike(picked.kind, before.kind)) {
-          filters.value = {} as Filters;
+        part.value = options.part ?? "";
+        if (options.filters || !isAlike(picked.kind, before.kind)) {
+          filters.value = options.filters ?? ({} as Filters);
           text.value = "";
         }
         writeAddress();
       });
-    slideTo(directionTo(before, picked), change, toTop);
+    slideTo(directionTo(before, picked), change, options.part ? undefined : toTop);
   }
 
   /** the lists lie beside each other as their names do; a thing lies behind its list */

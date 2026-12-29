@@ -38,10 +38,14 @@ export const AdventurePage: FunctionComponent<AdventurePageProps> = (props) => {
   return (
     <>
       <PageHeader t={t} state={state} subtitle={facts.filter(Boolean).join(" · ")} />
-      <ArtPage picture={fullPicture(state.version, picture)} isShort label={t("fullPicture")}>
+      <ArtPage
+        picture={fullPicture(state.version, picture)}
+        shape="is-short"
+        label={t("fullPicture")}
+      >
         <StatGrid stats={factsOf(props)} />
         {description && (
-          <p class="adventure-text" lang={langOf(state, description)}>
+          <p class="about-text" lang={langOf(state, description)}>
             {description}
           </p>
         )}

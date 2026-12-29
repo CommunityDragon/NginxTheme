@@ -37,6 +37,15 @@ const PATHS: Record<string, JSX.Element> = {
       <path d="M12 8h.01" />
     </>
   ),
+  play: (
+    <path d="M5 5a2 2 0 0 1 3-1.7l12 7a2 2 0 0 1 0 3.4l-12 7A2 2 0 0 1 5 19Z" fill="currentColor" />
+  ),
+  forward: (
+    <>
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </>
+  ),
   plus: (
     <>
       <path d="M5 12h14" />

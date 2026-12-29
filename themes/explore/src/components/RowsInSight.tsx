@@ -14,6 +14,8 @@ export interface RowsInSightProps<T> {
   gap?: number;
   /** for a column of that width, without the gap */
   rowHeight: (width: number) => number;
+  /** only so many rows, of a list that has a page of its own */
+  mostRows?: number;
   /** the place of a thing that is drawn wherever it is: a list scrolls to its picked row */
   picked?: number;
   children: (thing: T) => ComponentChildren;
@@ -31,14 +33,15 @@ interface Sight {
 
 /** things in rows; it follows every scroll of the page or of a column around it */
 export function RowsInSight<T>(props: RowsInSightProps<T>) {
-  const { things, keyOf, columnWidth, gap = 0, rowHeight, picked = -1, children } = props;
+  const { things, keyOf, columnWidth, gap = 0, rowHeight, mostRows, picked = -1, children } = props;
   const box = useRef<HTMLDivElement>(null);
   const [sight, setSight] = useState<Sight>({ width: 0, first: 0, last: 0 });
 
   const layoutFor = (width: number) => {
     const columns = columnWidth ? Math.max(1, Math.floor((width + gap) / (columnWidth + gap))) : 1;
     const step = rowHeight((width - gap * (columns - 1)) / columns) + gap;
-    return { columns, step, rows: Math.ceil(things.length / columns) };
+    const rows = Math.ceil(things.length / columns);
+    return { columns, step, rows: Math.min(rows, mostRows ?? rows) };
   };
   const { columns, step, rows } = layoutFor(sight.width);
 

@@ -67,7 +67,7 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, c
       {lore && (
         <section class="numbers-group">
           <h3 lang={langOf(state, champion.title)}>{champion.title}</h3>
-          <p class="numbers-card lore" lang={langOf(state, lore)}>
+          <p class="numbers-card about-text" lang={langOf(state, lore)}>
             {lore}
           </p>
         </section>

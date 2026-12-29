@@ -136,6 +136,9 @@
 .art-tile__picture.is-round img {
   transform: scale(1.21);
 }
+.art-tile.is-square .art-tile__picture {
+  aspect-ratio: 1;
+}
 a.art-tile:hover .art-tile__picture {
   box-shadow:
     0 0 0 2px var(--bg),
@@ -199,6 +202,19 @@ a.art-tile:hover .art-tile__picture {
 }
 .art-tile__caps {
   font-size: 11px;
+}
+
+/* ---- how a picture is drawn, in a tile, a row or on its page ---- */
+/* all of it */
+:is(.is-whole, .is-sign) > img {
+  object-fit: contain;
+}
+/* white signs need something dark behind them on a light page too */
+:is(.art-tile__picture, .text-row__icon, .side-picture, .art-page__picture).is-sign {
+  background: #26262c;
+}
+.is-sign > img {
+  padding: 6%;
 }
 
 /* ---- rows with a small picture, a name and a few lines of text (components/TextRow) ---- */
@@ -326,6 +342,13 @@ a.text-row:hover {
 .art-page .numbers-card {
   min-height: 100%;
 }
+/* what the game tells about a thing */
+.about-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 22px;
+}
 /* one row of facts, whatever the padding around it is */
 .art-page.is-short .numbers-card {
   box-sizing: content-box;
@@ -339,13 +362,34 @@ a.text-row:hover {
   margin-top: 14px;
 }
 
+/* other forms of the picture */
+.art-page.is-square {
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+}
+.art-page.is-square .art-page__picture {
+  aspect-ratio: 1;
+}
+.art-page.is-video {
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+}
+.art-page.is-video .art-page__picture {
+  aspect-ratio: 16 / 9;
+}
+.art-page.is-banner {
+  grid-template-columns: minmax(0, 1fr);
+}
+.art-page.is-banner .art-page__picture {
+  aspect-ratio: 8 / 1;
+}
+
 @media (max-width: 1240px) {
   .list-filters .list-filters__find {
     display: flex;
   }
 }
 @media (max-width: 860px) {
-  .art-page {
+  .art-page:not(.is-square),
+  .art-page.is-video {
     grid-template-columns: minmax(0, 1fr);
   }
   .art-page:not(.is-short) .numbers-card {
@@ -353,6 +397,16 @@ a.text-row:hover {
   }
 }
 @media (max-width: 640px) {
+  .art-page.is-square {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* what is to be seen of a wide picture is on its right */
+  .art-page.is-banner .art-page__picture {
+    aspect-ratio: 3 / 1;
+  }
+  .art-page.is-banner img {
+    object-position: right;
+  }
   .view-version {
     flex: 1 1 100%;
   }

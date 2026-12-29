@@ -12,7 +12,7 @@ export interface ArtThing {
   /** classes of the picture: "is-round" for a circle, of which the tile shows the middle */
   look?: string;
   /** on the picture's corner: what a card costs */
-  badge?: string | number;
+  badge?: ComponentChildren;
   /** on the other corner: how many of it a deck has */
   count?: number;
   /** a line under the name */

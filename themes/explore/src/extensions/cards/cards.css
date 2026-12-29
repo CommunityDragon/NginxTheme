@@ -33,13 +33,6 @@
   font-style: italic;
   line-height: 21px;
 }
-.lore,
-.adventure-text {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 22px;
-}
 .card-facts {
   margin-top: 12px;
 }

@@ -2,6 +2,7 @@
 // column, the filter. Its styles are in styles/number-views.css.
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
+import { toMiddle } from "../lib/scroll-row";
 import { Icon } from "./Icon";
 
 /** KindBar's props */
@@ -24,8 +25,7 @@ export const KindBar: FunctionComponent<KindBarProps> = (props) => {
   useLayoutEffect(() => {
     const tab = row.current?.querySelector<HTMLElement>(".on");
     if (row.current && tab) {
-      const middle = tab.offsetLeft - row.current.offsetLeft + tab.offsetWidth / 2;
-      row.current.scrollLeft = middle - row.current.clientWidth / 2;
+      toMiddle(row.current, tab);
     }
   }, [shown]);
   return (

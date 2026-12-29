@@ -6,37 +6,46 @@ import type { ComponentChildren, FunctionComponent } from "preact";
 export interface ArtPageProps {
   /** the file, the picture as large as it shows, and the small one of the list; none when it is missing */
   picture?: { href: string; source: string; small?: string };
+  /** in place of the picture: a video, or a picture that moves */
+  media?: ComponentChildren;
   /** classes of the picture: "is-round" for a circle */
   look?: string;
-  /** a line of facts beside it instead of a text */
-  isShort?: boolean;
+  /** classes of the whole: "is-short" for a line of facts beside the picture instead of a text, "is-square",
+   *  "is-video" and "is-banner" for a picture of that form */
+  shape?: string;
   /** what the picture's link says */
   label: string;
-  children: ComponentChildren;
+  /** none when there is nothing to say about it */
+  children?: ComponentChildren;
 }
 
 /** the picture leads to its file; one that is missing keeps its room */
 export const ArtPage: FunctionComponent<ArtPageProps> = (props) => {
-  const { picture, look, isShort, label, children } = props;
+  const { media, look, shape, children } = props;
   const classes = look ? `art-page__picture ${look}` : "art-page__picture";
   return (
-    <div class={isShort ? "art-page is-short" : "art-page"}>
-      {picture ? (
-        <a class={classes} href={picture.href} title={label}>
-          <img
-            src={picture.source}
-            alt=""
-            style={picture.small && { backgroundImage: `url("${picture.small}")` }}
-          />
-        </a>
-      ) : (
-        <div class={classes} />
-      )}
-      <section class="numbers-card">{children}</section>
+    <div class={shape ? `art-page ${shape}` : "art-page"}>
+      {media ? <div class={classes}>{media}</div> : <Picture {...props} class={classes} />}
+      {children && <section class="numbers-card">{children}</section>}
     </div>
   );
 };
 
 if (import.meta.env.MODE === "development") {
   ArtPage.displayName = "ArtPage";
+}
+
+function Picture({ picture, label, class: classes }: ArtPageProps & { class: string }) {
+  if (!picture) {
+    return <div class={classes} />;
+  }
+  return (
+    <a class={classes} href={picture.href} title={label}>
+      <img
+        src={picture.source}
+        alt=""
+        style={picture.small && { backgroundImage: `url("${picture.small}")` }}
+      />
+    </a>
+  );
 }
