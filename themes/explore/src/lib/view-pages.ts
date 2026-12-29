@@ -25,10 +25,33 @@ export function toTop() {
   }
 }
 
-/** after Back or Forward: to where the page was left, once it is drawn again */
-export function toWhereItWas() {
+/** to where the page was left; it has to be drawn again */
+export function scrollBack() {
   const { viewScroll }: EntryState = window.history.state ?? {};
   if (viewScroll !== undefined) {
-    requestAnimationFrame(() => window.scrollTo({ top: viewScroll, behavior: "instant" }));
+    window.scrollTo({ top: viewScroll, behavior: "instant" });
   }
+}
+
+/** after Back or Forward: the same, once it is drawn */
+export const toWhereItWas = () => requestAnimationFrame(scrollBack);
+
+/** one page takes the place of another: both slide, the rest of the view stands still. What slides has
+ *  the class view-page (styles/side-views.css). `change` shows the new one, `drawn` runs once it is there */
+export function slideTo(direction: "forward" | "back", change: () => void, drawn?: () => void) {
+  const show = async () => {
+    change();
+    await new Promise((resolve) => setTimeout(resolve)); // preact draws in a microtask
+    drawn?.();
+  };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) {
+    show();
+    return;
+  }
+
+  const { dataset } = document.documentElement;
+  dataset.viewSlide = direction;
+  document.startViewTransition(show).finished.finally(() => {
+    delete dataset.viewSlide;
+  });
 }

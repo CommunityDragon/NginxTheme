@@ -35,25 +35,25 @@
   border-radius: 11px;
   background: var(--hover);
 }
-.tabs button {
+.tabs :is(button, a) {
   padding: 3px 10px;
   border-radius: 8px;
   font-size: 12.5px;
   font-weight: 550;
   color: var(--muted);
 }
-.tabs button.on {
+.tabs :is(button, a).on {
   background: var(--glass-pop);
   color: var(--fg);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
-.dark .tabs button.on {
+.dark .tabs :is(button, a).on {
   background: var(--hover-strong);
 }
 html:not(.dark) .tabs {
   background: var(--surface);
 }
-html:not(.dark) .tabs button.on {
+html:not(.dark) .tabs :is(button, a).on {
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.12),
     0 0 0 0.5px rgba(0, 0, 0, 0.06);
@@ -228,7 +228,7 @@ html:not(.dark) .tabs button.on {
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .tabs button {
+  .tabs :is(button, a) {
     flex: none;
     white-space: nowrap;
   }
@@ -248,11 +248,11 @@ html:not(.dark) .tabs button.on {
 /* touch: 44px to tap the view tabs (38px drawn, the rest reaches into the strip's padding, which the
    phone strip's scroll box does not clip); 40px chips and filter field */
 @media (pointer: coarse) {
-  .tabs button {
+  .tabs :is(button, a) {
     position: relative;
     min-height: 38px;
   }
-  .tabs button::after {
+  .tabs :is(button, a)::after {
     content: "";
     position: absolute;
     inset: -3px -1px;
