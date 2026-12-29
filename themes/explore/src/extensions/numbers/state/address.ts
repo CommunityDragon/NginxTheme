@@ -1,6 +1,7 @@
 // What the page shows, and its address: ?view=numbers for all champions, &show=items for all items,
 // &champion=ahri or &item=3078 for one of them, &mode=ARAM for a game mode, and what a champion is
-// worked out with: &level=11&items=3089,3157&ap=40.
+// worked out with: &level=11&items=3089,3157&ap=40. With &since=14.1 the page also says what is
+// different from that patch.
 
 /** the lists there are, and what the address calls one of each */
 export const PARAMETERS = {
@@ -21,6 +22,8 @@ export interface Picks {
   key: string;
   /** Riot's code of a game mode, "" for the usual one */
   mode: string;
+  /** the older patch to compare with, "14.1", "" for none */
+  since: string;
 }
 
 /** what a champion is worked out with */
@@ -37,6 +40,8 @@ export const MAX_LEVEL = 18;
 export const SLOTS = 6;
 export const NO_BUILD: Build = { level: 1, items: [], abilityPower: 0, attackDamage: 0 };
 
+const PATCH = /^\d+\.\d+$/;
+
 /** the picks in the page's address */
 export function picksInAddress(): Picks {
   const params = new URLSearchParams(location.search);
@@ -44,10 +49,12 @@ export function picksInAddress(): Picks {
     KINDS.find((one) => params.has(PARAMETERS[one])) ??
     KINDS.find((one) => one === params.get("show")) ??
     "champions";
+  const since = params.get("since") ?? "";
   return {
     kind,
     key: (params.get(PARAMETERS[kind]) ?? "").toLowerCase(),
     mode: params.get("mode") ?? "",
+    since: PATCH.test(since) ? since : "",
   };
 }
 
@@ -74,7 +81,8 @@ export function buildInAddress(): Build {
 }
 
 /** the address of the picks on this page's folder, without the site */
-export function addressOf({ kind = "champions", key, mode }: Partial<Picks>, build = NO_BUILD) {
+export function addressOf(picks: Partial<Picks>, build = NO_BUILD) {
+  const { kind = "champions", key, mode, since } = picks;
   const params = new URLSearchParams({ view: "numbers" });
 
   if (key) {
@@ -84,6 +92,9 @@ export function addressOf({ kind = "champions", key, mode }: Partial<Picks>, bui
   }
   if (mode) {
     params.set("mode", mode);
+  }
+  if (since) {
+    params.set("since", since);
   }
 
   if (build.level !== NO_BUILD.level) {

@@ -14,16 +14,22 @@ import {
   picksInAddress,
   SLOTS,
 } from "./address";
-import { type Augment, type Champion, type Item, loadChampion, type Rune } from "./files";
+import {
+  type Augment,
+  type Champion,
+  type Item,
+  loadChampion,
+  NOT_FOUND,
+  type Rune,
+} from "./files";
 import { createLibrary } from "./library";
 import { modesForChampion, modesOf, USUAL_MODE } from "./modes";
+import { createOlder } from "./older";
 
 /** `none`: there is no such champion, item, rune or augment */
 export type Status = "waiting" | "done" | "none" | "failed";
 
 export type NumbersState = ReturnType<typeof createNumbers>;
-
-const NOT_FOUND = 404;
 
 /** champions, items, runes and augments of a patch ("lol/latest") */
 export function createNumbers(patch: string, ended: AbortSignal) {
@@ -82,6 +88,8 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   /** the mode whose things are listed, which an item without numbers of its own for it keeps */
   const listMode = computed(() => oneOf(listModes.value));
 
+  const older = createOlder(patch, picks, mode, ended);
+
   /** the page's address says what shows, without a new entry */
   function writeAddress() {
     const isChampion = picks.value.kind === "champions" && picks.value.key !== "";
@@ -110,6 +118,12 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   /** the same page for another mode */
   function pickMode(picked: string) {
     picks.value = { ...picks.value, mode: picked === modes.value[0] ? "" : picked };
+    writeAddress();
+  }
+
+  /** compares with another patch, "" for none */
+  function pickSince(since: string) {
+    picks.value = { ...picks.value, since };
     writeAddress();
   }
 
@@ -214,6 +228,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   load();
   return {
     ...library,
+    ...older,
     patch,
     picks,
     build,
@@ -231,6 +246,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     isPicking,
     pick,
     pickMode,
+    pickSince,
     setBuild,
     toggleItem,
     openPicker,

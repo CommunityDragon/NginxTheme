@@ -14,6 +14,7 @@ import { AbilityText } from "./AbilityText";
 import { CastFacts } from "./CastFacts";
 import { ModeLinks } from "./ModeLinks";
 import { NumberField } from "./NumberField";
+import { SincePart } from "./SincePart";
 
 /** AbilityCard's props */
 export interface AbilityCardProps {
@@ -126,6 +127,11 @@ function Form({ t, state, ability, setup, rank }: AbilityCardProps & { rank: num
         <ModeLinks t={t} state={state} thing={ability} />
         <AllNumbers title={t("allNumbers")} numbers={numbersOf(shown)} lang={textLang} />
       </div>
+      <SincePart
+        t={t}
+        state={state}
+        since={state.compared.value?.champion?.abilities.get(ability.spell)}
+      />
     </>
   );
 }

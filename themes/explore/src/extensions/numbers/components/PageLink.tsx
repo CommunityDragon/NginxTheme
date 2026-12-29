@@ -10,10 +10,11 @@ export interface PageLinkProps extends InnerLinkLook {
   to: Partial<Picks>;
 }
 
-/** a link in the page's own mode */
+/** a link that keeps the page's mode, and the patch it compares with */
 export const PageLink: FunctionComponent<PageLinkProps> = ({ state, to, ...look }) => {
-  const { mode } = state.picks.value;
-  return <InnerLink href={addressOf({ mode, ...to })} onPick={() => state.pick(to)} {...look} />;
+  const { mode, since } = state.picks.value;
+  const href = addressOf({ mode, since, ...to });
+  return <InnerLink href={href} onPick={() => state.pick(to)} {...look} />;
 };
 
 if (import.meta.env.MODE === "development") {

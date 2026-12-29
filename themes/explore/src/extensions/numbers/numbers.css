@@ -1,14 +1,20 @@
 /* What only League's numbers have (?view=numbers); the rest is in styles/number-views.css */
 
-/* ---- the mode ---- */
-.numbers-bar .numbers-bar__mode {
+/* ---- the patch, the one to compare with and the mode ---- */
+.numbers-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.numbers-choices .numbers-choice {
   position: relative;
   height: 36px;
-  margin-left: auto;
   padding: 0;
 }
-.numbers-bar__mode select {
+.numbers-choice select {
   height: 100%;
+  min-width: 96px;
   padding: 0 32px 0 12px;
   border: 0;
   border-radius: inherit;
@@ -18,11 +24,11 @@
   font: inherit;
   cursor: pointer;
 }
-.numbers-bar__mode option {
+.numbers-choice option {
   background: var(--panel);
   color: var(--fg);
 }
-.numbers-bar__mode .i {
+.numbers-choice .i {
   position: absolute;
   right: 11px;
   pointer-events: none;
@@ -216,6 +222,29 @@
   color: var(--muted);
 }
 
+/* ---- what is different since an older patch ---- */
+.since {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hover-strong);
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.since h4 {
+  margin: 0 0 4px;
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 620;
+}
+.since dl,
+.since p {
+  margin: 0;
+}
+.since dl + p {
+  margin-top: 6px;
+}
+
 /* ---- the item picker ---- */
 .item-picker {
   width: min(860px, calc(100vw - 32px));
@@ -281,8 +310,15 @@
   }
 }
 @media (max-width: 640px) {
-  .numbers-bar .numbers-bar__mode {
+  .numbers-choices {
+    flex: 1 1 100%;
     margin-left: 0;
+  }
+  .numbers-choices .numbers-choice {
+    flex: 1 1 auto;
+  }
+  .numbers-choice select {
+    width: 100%;
   }
   .numbers-fields__title {
     flex: 1 1 100%;
@@ -340,11 +376,11 @@
   }
 }
 @media (pointer: coarse) {
-  .numbers-bar__mode,
+  .numbers-choices .numbers-choice,
   .number-field input {
     height: 44px;
   }
-  .numbers-bar__mode select,
+  .numbers-choice select,
   .number-field input {
     font-size: 16px;
   }

@@ -24,6 +24,7 @@ import { ModeLinks } from "./ModeLinks";
 import { Notice } from "./Notice";
 import { PageHeader } from "./PageHeader";
 import { PageLink } from "./PageLink";
+import { SincePart } from "./SincePart";
 
 /** ThingPage's props */
 export interface ThingPageProps {
@@ -63,6 +64,7 @@ export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
           <ModeLinks t={t} state={state} thing={thing} />
           <AllNumbers title={t("allNumbers")} numbers={numbersOf(shown)} lang={textLang} />
         </div>
+        <SincePart t={t} state={state} since={state.compared.value?.thing} />
       </section>
       <Related t={t} state={state} kind={kind} thing={thing} />
     </>

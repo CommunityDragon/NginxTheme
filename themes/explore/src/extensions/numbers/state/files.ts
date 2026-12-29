@@ -1,8 +1,8 @@
 // The files with the numbers, which CommunityDragon works out from the game's own (Server repo,
-// numbers/): cdragon/champions, items, runes and augments of the newest patch and the test server.
+// numbers/): cdragon/champions, items, runes and augments of the test server and every patch since 11.1.
 import { written } from "../../../lib/amounts";
 import { langAttributeOf, riotLocale } from "../../../lib/localized";
-import { askService } from "../../../lib/service";
+import { askService, ServiceError } from "../../../lib/service";
 
 /** a number, times the stat in `by` */
 export interface Part {
@@ -108,26 +108,41 @@ export interface Augment extends Described {
   levels: number;
 }
 
-const locale = riotLocale() || "en_us";
+export const ENGLISH = "en_us";
+export const locale = riotLocale() || ENGLISH;
 
 /** the texts' lang attribute when they are not in the page's language */
 export const textLang = langAttributeOf(locale);
 
 /** where the file of all things of a kind or of one champion is */
-export const fileOf = (patch: string, kind: string, champion?: string) =>
-  `/${patch}/cdragon/${kind}/${locale}${champion ? `/${champion}` : ""}.json`;
+export const fileOf = (patch: string, kind: string, champion?: string, language = locale) =>
+  `/${patch}/cdragon/${kind}/${language}${champion ? `/${champion}` : ""}.json`;
+
+export const NOT_FOUND = 404;
+
+/** a file in the page's language, or in English: the game came later in some languages */
+async function load<T>(patch: string, kind: string, signal: AbortSignal, champion?: string) {
+  try {
+    return await askService<T>(fileOf(patch, kind, champion), signal);
+  } catch (error) {
+    if (locale === ENGLISH || !(error instanceof ServiceError) || error.status !== NOT_FOUND) {
+      throw error;
+    }
+    return askService<T>(fileOf(patch, kind, champion, ENGLISH), signal);
+  }
+}
 
 export const loadChampion = (patch: string, champion: string, signal: AbortSignal) =>
-  askService<Champion>(fileOf(patch, "champions", champion), signal);
+  load<Champion>(patch, "champions", signal, champion);
 
 export const loadItems = async (patch: string, signal: AbortSignal) =>
-  (await askService<{ items: Item[] }>(fileOf(patch, "items"), signal)).items;
+  (await load<{ items: Item[] }>(patch, "items", signal)).items;
 
 export const loadRunes = async (patch: string, signal: AbortSignal) =>
-  (await askService<{ runes: Rune[] }>(fileOf(patch, "runes"), signal)).runes;
+  (await load<{ runes: Rune[] }>(patch, "runes", signal)).runes;
 
 export const loadAugments = async (patch: string, signal: AbortSignal) =>
-  (await askService<{ augments: Augment[] }>(fileOf(patch, "augments"), signal)).augments;
+  (await load<{ augments: Augment[] }>(patch, "augments", signal)).augments;
 
 /** every formula and number of a thing by its name in the files, as they are written */
 export const numbersOf = ({ formulas = {}, values = {} }: Numbers): [string, string][] => [

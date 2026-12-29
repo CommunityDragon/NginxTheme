@@ -7,6 +7,7 @@ import { statCells, statName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
 import type { Stats } from "../state/stats";
 import { NumberField } from "./NumberField";
+import { StatsSince } from "./SincePart";
 
 /** StatsCard's props */
 export interface StatsCardProps {
@@ -44,6 +45,7 @@ export const StatsCard: FunctionComponent<StatsCardProps> = ({ t, state, stats, 
           onChange={(value) => state.setBuild({ attackDamage: value })}
         />
       </div>
+      <StatsSince t={t} state={state} />
     </section>
   );
 };
