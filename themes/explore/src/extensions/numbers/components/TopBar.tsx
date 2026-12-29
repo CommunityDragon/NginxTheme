@@ -1,5 +1,5 @@
 // The row over everything: champions, items, runes or augments, the patch, the one to compare with, the
-// game mode, and on a phone a filter over the overview.
+// game mode where the page has no links for it, and on a phone a filter over the overview.
 import type { FunctionComponent } from "preact";
 import { KindBar } from "../../../components/KindBar";
 import type { Translate } from "../../../lib/dict";
@@ -19,6 +19,8 @@ export interface TopBarProps {
 export const TopBar: FunctionComponent<TopBarProps> = ({ t, state }) => {
   const { kind, key } = state.picks.value;
   const { filter } = state;
+  // a choice that comes with the numbers would push the page down on a phone
+  const hasModeLinks = key !== "" && kind !== "champions";
   return (
     <KindBar
       kinds={KINDS.map((id) => ({ id, title: t(id) }))}
@@ -39,7 +41,7 @@ export const TopBar: FunctionComponent<TopBarProps> = ({ t, state }) => {
       <div class="numbers-choices">
         <PatchChoice t={t} state={state} />
         {key !== "" && <SinceChoice t={t} state={state} />}
-        <ModeChoice t={t} state={state} />
+        {!hasModeLinks && <ModeChoice t={t} state={state} />}
       </div>
     </KindBar>
   );

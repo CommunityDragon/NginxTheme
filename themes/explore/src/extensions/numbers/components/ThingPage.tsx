@@ -36,24 +36,44 @@ export interface ThingPageProps {
 
 type Thing = Item | Rune | Augment;
 
-/** its numbers stay formulas: nobody wears it here */
+/** the name is there before the numbers are, so that nothing below it moves */
 export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
   const thing = state.thing.value;
-  const { kind } = state.picks.value;
-  if (!thing) {
+  const status = state.status.value;
+  if (status === "none" || status === "failed") {
     return <Notice t={t} state={state} />;
   }
+  const { kind } = state.picks.value;
+
+  return (
+    <>
+      <PageHeader t={t} state={state} subtitle={thing && aboutOf(thing, t)}>
+        <a class="chip" href={fileOf(state.patch, kind)} title={t("file")}>
+          JSON
+        </a>
+      </PageHeader>
+      {thing ? (
+        <About t={t} state={state} kind={kind} thing={thing} />
+      ) : (
+        <Notice t={t} state={state} />
+      )}
+    </>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  ThingPage.displayName = "ThingPage";
+}
+
+type AboutProps = ThingPageProps & { kind: Kind; thing: Thing };
+
+/** its numbers stay formulas: nobody wears it here */
+function About({ t, state, kind, thing }: AboutProps) {
   const mode = state.mode.value;
   const shown = mode === USUAL_MODE ? thing : inMode(thing, mode);
 
   return (
     <>
-      <PageHeader t={t} state={state} subtitle={aboutOf(thing, t)}>
-        <a class="chip" href={fileOf(state.patch, kind)} title={t("file")}>
-          JSON
-        </a>
-      </PageHeader>
-
       <section class="numbers-card">
         {"stats" in thing && <GivenStats stats={givenBy(thing, t)} />}
         <AbilityText t={t} thing={shown} />
@@ -72,10 +92,6 @@ export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
       <Related t={t} state={state} kind={kind} thing={thing} />
     </>
   );
-};
-
-if (import.meta.env.MODE === "development") {
-  ThingPage.displayName = "ThingPage";
 }
 
 /** the line under the name: the price, the tree and row, or the rarity */
@@ -104,10 +120,8 @@ const givenBy = (item: Item, t: Translate) =>
     .map(([id, value]) => ({ id, name: statName(id, t), amount: amountOf(id, value) }))
     .filter(({ name }) => name);
 
-type RelatedProps = ThingPageProps & { kind: Kind; thing: Thing };
-
 /** what an item is made of and part of, a rune's tree, and the modes that have it */
-function Related({ t, state, kind, thing }: RelatedProps) {
+function Related({ t, state, kind, thing }: AboutProps) {
   if ("rarity" in thing) {
     return <PlayedIn t={t} thing={thing} />;
   }
