@@ -1,7 +1,7 @@
 // The addresses of the 2XKO fighters page, and which version has it.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { address } from "./fixture.ts";
+import { address } from "../list-library.ts";
 
 const { addressOf, COLLECTIBLES, placeInAddress, tabOf } = await import(
   "../../src/extensions/fighters/state/address.ts"

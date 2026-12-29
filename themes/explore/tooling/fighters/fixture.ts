@@ -1,33 +1,12 @@
 // A small version of 2XKO for the tests of the fighters page (src/extensions/fighters/state): the library as
 // it is once every file is there.
-import { signal } from "@preact/signals";
 import type { Lists } from "../../src/extensions/fighters/state/files.ts";
 import type { Library } from "../../src/extensions/fighters/state/library.ts";
-
-export const address = { search: "" };
-Object.assign(globalThis, {
-  window: { CD: { lang: "en", disabledExtensions: {} } },
-  location: address,
-});
-
-type ThingKind = keyof Lists;
-
-/** a library with these lists; the others are empty */
-export function libraryOf(lists: { [K in ThingKind]?: Partial<Lists[K][number]>[] }) {
-  const list = (kind: ThingKind) => (lists[kind] ?? []) as { id: string }[];
-  const perKind = <T>(make: (kind: ThingKind) => T) =>
-    new Proxy({} as Record<string, T>, { get: (_, kind) => make(kind as ThingKind) });
-  return {
-    version: "2xko/latest",
-    lang: signal(undefined),
-    lists: perKind((kind) => signal(list(kind))),
-    byId: perKind((kind) => signal(new Map(list(kind).map((one) => [one.id.toLowerCase(), one])))),
-  } as unknown as Library;
-}
+import { libraryOf } from "../list-library.ts";
 
 /** two fighters with something of everything */
 export const smallVersion = () =>
-  libraryOf({
+  libraryOf<Library>("2xko/latest", {
     fighters: [
       {
         id: "ahri",
