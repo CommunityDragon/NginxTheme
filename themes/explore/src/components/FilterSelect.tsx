@@ -1,4 +1,5 @@
-// A filter in the row over a list: the browser's own list behind the filter's name or what is picked.
+// A filter in the row over a list: the browser's own list behind the filter's name or what is picked. Its
+// styles are in styles/filter-select.css.
 import type { FunctionComponent } from "preact";
 import { Icon } from "./Icon";
 

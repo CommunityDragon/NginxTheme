@@ -62,33 +62,6 @@
   display: none;
   height: 40px;
 }
-.filter-select {
-  position: relative;
-}
-.filter-select .i {
-  color: var(--faint);
-}
-.filter-select.is-picked {
-  background: var(--fg);
-  color: var(--bg);
-}
-.filter-select:has(select:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-/* the list opens from anywhere on the chip */
-.filter-select select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  font-size: 16px;
-  cursor: pointer;
-}
-.filter-select option {
-  background: var(--panel);
-  color: var(--fg);
-}
 .view-version {
   margin-left: auto;
 }
