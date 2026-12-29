@@ -514,6 +514,7 @@
     "placeholderCards": "Cari file, kartu, relik",
     "placeholderFighters": "Cari file, champion, jurus",
     "placeholderAgents": "Cari file, agen, skin",
+    "placeholderSkins": "Cari file, skin, icon",
     "folder": "Folder ini",
     "patch": "Seluruh patch",
     "noFolder": "Folder ini tidak ada di daftar file, jadi pencarian dilakukan di seluruh patch.",
@@ -554,6 +555,11 @@
     "rank": "Rank",
     "shield": "Shield",
     "currency": "Mata uang",
+    "line": "Seri skin",
+    "icon": "Icon summoner",
+    "ward": "Skin ward",
+    "banner": "Banner",
+    "trophy": "Trofi",
     "partial": "Menampilkan file yang sudah terindeks",
     "nResults": {
       "other": "{n} hasil"

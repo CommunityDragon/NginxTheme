@@ -514,6 +514,7 @@
     "placeholderCards": "파일, 카드, 유물 검색",
     "placeholderFighters": "파일, 챔피언, 기술 검색",
     "placeholderAgents": "파일, 요원, 스킨 검색",
+    "placeholderSkins": "파일, 스킨, 아이콘 검색",
     "folder": "이 폴더",
     "patch": "전체 패치",
     "noFolder": "이 폴더는 파일 목록에 없어서 대신 전체 패치를 검색합니다.",
@@ -554,6 +555,11 @@
     "rank": "랭크",
     "shield": "보호막",
     "currency": "재화",
+    "line": "스킨 시리즈",
+    "icon": "소환사 아이콘",
+    "ward": "와드 스킨",
+    "banner": "휘장",
+    "trophy": "트로피",
     "partial": "지금까지 색인된 파일만 표시 중",
     "nResults": {
       "other": "결과 {n}개"

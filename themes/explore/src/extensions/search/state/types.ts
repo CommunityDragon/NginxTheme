@@ -77,4 +77,6 @@ export interface Row {
   query?: string;
   /** a page about a champion, an item and so on, not a file or folder */
   isPage?: boolean;
+  /** one about what players of League collect */
+  isCollected?: boolean;
 }

@@ -6,6 +6,7 @@ import { langAttributeOf, riotLocale } from "../../../lib/localized";
 import { abilityId, championNumbersUrl, hasNumbers } from "../../../lib/numbers-url";
 import { cardsLocale, cardsPageUrl, hasCards } from "../../../lib/runeterra";
 import { askService } from "../../../lib/service";
+import { hasSkins, skinsLocale, skinsPageUrl } from "../../../lib/skins";
 import { hasSet, setLocale, setPageUrl } from "../../../lib/tft-set";
 import { fightersLocale, fightersPageUrl, hasFighters } from "../../../lib/two-xko";
 import { agentsLocale, agentsPageUrl, hasAgents } from "../../../lib/valorant";
@@ -58,12 +59,32 @@ const hasPage = (patch: string, { kind }: { kind: string }) =>
 const hasNames = (patch: string) =>
   [hasNumbers, hasSet, hasCards, hasFighters, hasAgents].some((has) => has(patch));
 
+const askNames = async (url: string, signal: AbortSignal) =>
+  (await askService<{ names: Thing[] }>(url, signal)).names;
+
+/** what players of League collect; the oldest patches are not in all languages */
+async function loadCollectibles(patch: string, signal: AbortSignal) {
+  const urlIn = (locale: string) => `/${patch}/cdragon/collectibles/${locale}.json`;
+  const names = await askNames(urlIn(skinsLocale()), signal).catch(() =>
+    askNames(urlIn("en_us"), signal),
+  );
+  return names.map((thing): Thing => ({ ...thing, isCollected: true }));
+}
+
+/** one list is as good as both when the other is not there */
 async function loadNames(patch: string, signal: AbortSignal) {
-  const url = `/${patch}/cdragon/names/${localeOf(patch)}.json`;
-  const file = await askService<{ names: Thing[] }>(url, signal);
-  const things = file.names.filter((thing) => hasPage(patch, thing));
+  const parts = await Promise.all([
+    hasNames(patch)
+      ? askNames(`/${patch}/cdragon/names/${localeOf(patch)}.json`, signal).catch(() => [])
+      : [],
+    hasSkins(patch) ? loadCollectibles(patch, signal).catch(() => []) : [],
+  ]);
+
+  const things = parts.flat().filter((thing) => hasPage(patch, thing));
   const names = readNames(isValorant(patch) ? readyForSearch(things) : withFaces(things));
-  lists.set(patch, names);
+  if (things.length > 0) {
+    lists.set(patch, names);
+  }
   return names;
 }
 
@@ -84,7 +105,7 @@ export function useThings({ patch, text, hasFiles }: Asked, translate: Translate
 
   useEffect(() => {
     setNames(lists.get(patch));
-    if (lists.has(patch) || !hasNames(patch)) {
+    if (lists.has(patch) || !(hasNames(patch) || hasSkins(patch))) {
       return;
     }
     const closed = new AbortController();
@@ -114,6 +135,7 @@ function rowOf(patch: string, { thing, name }: Match, translate: Translate): Row
     folder: aboutOf(thing, translate),
     lang: langAttributeOf(localeOf(patch)),
     isPage: true,
+    isCollected: thing.isCollected,
   };
 }
 
@@ -123,7 +145,10 @@ const VALORANT_SIGNS = ["ability", "shield", "currency"];
 
 /** traits and augments are signs without a background of their own, and so are 2XKO's taunts, emotes and fuses;
  *  the art of Runeterra's spells and powers is round, and that of the others is as good in a circle */
-function lookOf(patch: string, { kind, tier, icon }: Thing) {
+function lookOf(patch: string, { kind, tier, icon, isCollected }: Thing) {
+  if (isCollected) {
+    return undefined;
+  }
   if (isRuneterra(patch)) {
     return icon?.includes("/illustrations/") ? "is-round" : undefined;
   }
@@ -137,7 +162,11 @@ function lookOf(patch: string, { kind, tier, icon }: Thing) {
 }
 
 /** its own page; an ability is on its champion's, a move on its fighter's */
-function urlOf(patch: string, { kind, key, slot }: Thing) {
+function urlOf(patch: string, { kind, key, slot, isCollected }: Thing) {
+  if (isCollected) {
+    return skinsPageUrl(patch, kind, key);
+  }
+
   if (isTwoXko(patch)) {
     return fightersPageUrl(patch, kind, key);
   }
@@ -147,6 +176,7 @@ function urlOf(patch: string, { kind, key, slot }: Thing) {
   if (isRuneterra(patch)) {
     return cardsPageUrl(patch, kind, key);
   }
+
   if (isSet(patch)) {
     return setPageUrl(patch, kind === "ability" ? "champion" : kind, key);
   }

@@ -1,10 +1,10 @@
-// What a search finds by name next to files: champions, abilities, items, runes and augments, the traits of
-// Teamfight Tactics, the cards, relics, powers and adventures of Legends of Runeterra, 2XKO's fighters, moves,
-// skins and collectibles, and VALORANT's agents, skins and collectibles. Pure: the names come from the server's
-// list (./use-things.ts reads it).
+// What a search finds by name next to files: champions, abilities, items, runes and augments, League's skins,
+// skin lines, icons, emotes and wards, the traits of Teamfight Tactics, the cards, relics, powers and
+// adventures of Legends of Runeterra, 2XKO's fighters, moves, skins and collectibles, and VALORANT's agents,
+// skins and collectibles. Pure: the names come from the server's lists (./use-things.ts reads them).
 import type { Span } from "./types";
 
-/** one entry of cdragon/names/<language>.json */
+/** one entry of cdragon/names/<language>.json, or of cdragon/collectibles/ for what players of League collect */
 export interface Thing {
   kind:
     | "champion"
@@ -39,7 +39,12 @@ export interface Thing {
     | "mode"
     | "rank"
     | "shield"
-    | "currency";
+    | "currency"
+    | "line"
+    | "icon"
+    | "ward"
+    | "banner"
+    | "trophy";
   /** "ahri", "3078", "01DE012"; an ability has its champion's, a move its fighter's in front of its own:
    *  "ahri/foxfire_blast", and so has an agent's ability: "wushu/Q" */
   key: string;
@@ -54,6 +59,8 @@ export interface Thing {
   /** of an augment of Teamfight Tactics, a skin or a collectible of 2XKO */
   tier?: string;
   icon?: string;
+  /** what players of League collect, which has pages of its own */
+  isCollected?: boolean;
 }
 
 /** a thing whose name fits, and how it shows */
@@ -225,7 +232,9 @@ const spanOf = ({ thing, name }: Entry, { parts }: Fit): Span => ({
 });
 
 /** what only a file's name or path has */
-const IS_PATH = /[/\\*_]|\.\w/;
+const IS_PATH = /[\\*_]|\.\w/;
+/** a path has it too, but so does K/DA */
+const SLASH = "/";
 /** one letter fits too much, unless it is a whole syllable */
 const LEAST_LETTERS = 2;
 /** the files stay in sight below them */
@@ -238,6 +247,7 @@ const KINDS = [
   "agent",
   "weapon",
   "theme",
+  "line",
   "move",
   "skin",
   "fuse",
@@ -254,7 +264,9 @@ const KINDS = [
   "adventure",
   "taunt",
   "sticker",
+  "icon",
   "emote",
+  "ward",
   "title",
   "clothes",
   "map",
@@ -264,6 +276,8 @@ const KINDS = [
   "rank",
   "mode",
   "border",
+  "banner",
+  "trophy",
   "shield",
   "currency",
 ];
@@ -283,8 +297,9 @@ export function thingsFor(names: Names, query: string): Match[] {
     return [];
   }
 
+  const isName = ({ name }: Thing) => !query.includes(SLASH) || name.includes(SLASH);
   const found = names.flatMap((entry) => {
-    const fit = bestFit(entry, words);
+    const fit = isName(entry.thing) && bestFit(entry, words);
     return fit ? [{ entry, fit }] : [];
   });
   found.sort((a, b) => a.fit.rank - b.fit.rank || byKind(a.entry.thing, b.entry.thing));

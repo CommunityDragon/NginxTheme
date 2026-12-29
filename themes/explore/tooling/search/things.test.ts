@@ -215,3 +215,32 @@ test("an agent of VALORANT is found by name, and an ability by the key it is on"
 test("a skin line that came back is there once, before its skins", () => {
   assert.deepEqual(foundInValorant("oni"), ["theme_oni", "ak_oni2"]);
 });
+
+test("skins and what else players collect are found, a champion and a skin line stay on top", () => {
+  const collected = (kind: Thing["kind"], key: string, name: string, english?: string): Thing => ({
+    kind,
+    key,
+    name,
+    english,
+    isCollected: true,
+  });
+  const all = readNames([
+    champion("ahri", "Ahri"),
+    ability("ahri", "Q", "Orb of Deception", "Ahri"),
+    collected("ward", "3", "Star Guardian Ward"),
+    collected("icon", "2", "Star Guardian Ahri Icon"),
+    collected("skin", "103015", "Star Guardian Ahri"),
+    collected("line", "91", "Star Guardian"),
+    collected("skin", "62011", "电玩 悟空", "Arcade Wukong"),
+    collected("skin", "103014", "K/DA Ahri"),
+  ]);
+  const kinds = (query: string) => thingsFor(all, query).map(({ thing }) => thing.kind);
+  assert.deepEqual(kinds("star guardian"), ["line", "skin", "icon", "ward"]);
+  assert.deepEqual(kinds("ahri star"), ["skin", "icon"]);
+  assert.equal(kinds("ahri")[0], "champion");
+  assert.deepEqual(kinds("arcade"), ["skin"]);
+  assert.deepEqual(kinds("悟空"), ["skin"]);
+  assert.deepEqual(kinds("k/da ahri"), ["skin"]);
+  assert.deepEqual(kinds("kda"), ["skin"]);
+  assert.deepEqual(kinds("ahri/skins"), []);
+});

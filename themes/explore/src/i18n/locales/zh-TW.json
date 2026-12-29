@@ -514,6 +514,7 @@
     "placeholderCards": "搜尋檔案、卡牌、聖物",
     "placeholderFighters": "搜尋檔案、英雄、招式",
     "placeholderAgents": "搜尋檔案、特務、造型",
+    "placeholderSkins": "搜尋檔案、造型、頭像",
     "folder": "此資料夾",
     "patch": "整個版本",
     "noFolder": "此資料夾不在檔案清單中，因此改為搜尋整個版本。",
@@ -554,6 +555,11 @@
     "rank": "牌階",
     "shield": "護盾",
     "currency": "貨幣",
+    "line": "造型系列",
+    "icon": "召喚師頭像",
+    "ward": "守衛造型",
+    "banner": "旗幟",
+    "trophy": "獎盃",
     "partial": "目前顯示已建立索引的檔案",
     "nResults": {
       "other": "{n} 個結果"

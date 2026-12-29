@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { insideUrl } from "../../../lib/inside-url";
 import { hasNumbers } from "../../../lib/numbers-url";
 import { hasCards } from "../../../lib/runeterra";
+import { hasSkins } from "../../../lib/skins";
 import { hasFighters } from "../../../lib/two-xko";
 import { hasAgents } from "../../../lib/valorant";
 import { rowActions } from "./actions";
@@ -101,7 +102,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     chosen,
     facts,
     placeholder,
-    thingsTitle: thingsTitleFor(opts.patch),
+    thingsTitle: thingsTitleFor(opts.patch, things),
     insideUrl: insideUrl(opts.patch, question.query),
   });
 }
@@ -117,11 +118,17 @@ function placeholderFor(patch: string) {
   if (hasAgents(patch)) {
     return "palette.placeholderAgents";
   }
-  return hasNumbers(patch) ? "palette.placeholderNames" : "palette.placeholder";
+  if (hasNumbers(patch)) {
+    return "palette.placeholderNames";
+  }
+  return hasSkins(patch) ? "palette.placeholderSkins" : "palette.placeholder";
 }
 
-/** the name of the page that the things found by name are on */
-function thingsTitleFor(patch: string) {
+/** the name of the page that the things found by name are on: League has two, and the first one counts */
+function thingsTitleFor(patch: string, [first]: Row[]) {
+  if (first?.isCollected) {
+    return "tools.skins";
+  }
   if (hasCards(patch)) {
     return "tools.cards";
   }

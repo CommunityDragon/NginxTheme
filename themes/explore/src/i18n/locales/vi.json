@@ -514,6 +514,7 @@
     "placeholderCards": "Tìm tệp, lá bài, cổ vật",
     "placeholderFighters": "Tìm tệp, tướng, chiêu thức",
     "placeholderAgents": "Tìm tệp, đặc vụ, skin",
+    "placeholderSkins": "Tìm tệp, trang phục, biểu tượng",
     "folder": "Thư mục này",
     "patch": "Cả phiên bản",
     "noFolder": "Thư mục này không có trong danh sách tệp, nên sẽ tìm trong cả phiên bản.",
@@ -554,6 +555,11 @@
     "rank": "Hạng",
     "shield": "Khiên",
     "currency": "Tiền tệ",
+    "line": "Dòng trang phục",
+    "icon": "Biểu tượng anh hùng",
+    "ward": "Mẫu mắt",
+    "banner": "Cờ hiệu",
+    "trophy": "Cúp",
     "partial": "Đang hiện các tệp đã lập chỉ mục",
     "nResults": {
       "other": "{n} kết quả"

@@ -514,6 +514,7 @@
     "placeholderCards": "ファイル、カード、レリックを検索",
     "placeholderFighters": "ファイル、チャンピオン、技を検索",
     "placeholderAgents": "ファイル、エージェント、スキンを検索",
+    "placeholderSkins": "ファイル、スキン、アイコンを検索",
     "folder": "このフォルダー",
     "patch": "パッチ全体",
     "noFolder": "このフォルダーはファイルリストにないため、代わりにパッチ全体を検索します。",
@@ -554,6 +555,11 @@
     "rank": "ランク",
     "shield": "シールド",
     "currency": "通貨",
+    "line": "スキンシリーズ",
+    "icon": "サモナーアイコン",
+    "ward": "ワードスキン",
+    "banner": "バナー",
+    "trophy": "トロフィー",
     "partial": "これまでにインデックスされたファイルを表示中",
     "nResults": {
       "other": "{n}件の結果"
