@@ -5,10 +5,14 @@ import type { Text } from "./files";
 const isChinese = window.CD.lang.startsWith("zh");
 
 /** the text in the page's language, English where there is no other */
-export const nameOf = (text?: Text) => (isChinese && text?.zh) || text?.en || text?.zh || "";
+export const nameOf = (text?: Text) =>
+  text?.own || (isChinese && text?.zh) || text?.en || text?.zh || "";
 
 /** its lang attribute when it is not the page's language */
 export const nameLang = (text?: Text) => {
+  if (text?.own) {
+    return undefined;
+  }
   const lang = (isChinese && text?.zh) || !text?.en ? "zh-CN" : "en";
   return window.CD.lang.startsWith(lang.slice(0, 2)) ? undefined : lang;
 };

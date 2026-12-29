@@ -96,7 +96,7 @@ async function loadTexts(
   const [texts, names, champions] = await Promise.all([
     textChanges(patch, locale, ended),
     // without them the texts are there all the same
-    namesOfPatch(patch, locale, ended).then(
+    namesOfPatch(`lol/${patch}`, locale, ended).then(
       ({ file }) => file.names,
       () => [],
     ),
