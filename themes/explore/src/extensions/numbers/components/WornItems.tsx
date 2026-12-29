@@ -6,7 +6,7 @@ import { textLang } from "../state/files";
 import { pictureOf } from "../state/lists";
 import type { NumbersState } from "../state/numbers";
 import { questionsOf, type Setup, usualAnswer, wearerOf } from "../state/wearer";
-import { GameText } from "./GameText";
+import { AbilityText } from "./AbilityText";
 import { NumberField } from "./NumberField";
 import { PageLink } from "./PageLink";
 
@@ -47,7 +47,7 @@ export const WornItems: FunctionComponent<WornItemsProps> = ({ t, state, setup }
                   <Icon name="x" class="sm" />
                 </button>
               </div>
-              <GameText t={t} thing={item} wearer={wearerOf(owner, setup)} />
+              <AbilityText t={t} thing={item} wearer={wearerOf(owner, setup)} />
               <div class="numbers-fields">
                 {questionsOf(owner, item).map(({ name, key }) => (
                   <NumberField

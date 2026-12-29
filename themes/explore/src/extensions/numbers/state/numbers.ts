@@ -2,6 +2,7 @@
 // files have about both.
 import { batch, computed, effect, signal } from "@preact/signals";
 import { ServiceError } from "../../../lib/service";
+import { newPage, toTop, toWhereItWas } from "../../../lib/view-pages";
 import { showSubject } from "../../../lib/view-subject";
 import {
   addressOf,
@@ -16,7 +17,6 @@ import {
 import { type Augment, type Champion, type Item, loadChampion, type Rune } from "./files";
 import { createLibrary } from "./library";
 import { modesForChampion, modesOf, USUAL_MODE } from "./modes";
-import { scrolledTo, toTop } from "./scrolling";
 
 /** `none`: there is no such champion, item, rune or augment */
 export type Status = "waiting" | "done" | "none" | "failed";
@@ -24,16 +24,6 @@ export type Status = "waiting" | "done" | "none" | "failed";
 export type NumbersState = ReturnType<typeof createNumbers>;
 
 const NOT_FOUND = 404;
-
-/** what a history entry of this page keeps */
-interface EntryState {
-  /** the item picker is open */
-  numbersPicker?: boolean;
-  /** how far the page was scrolled when it was left */
-  numbersScroll?: number;
-}
-
-const entryState = (): EntryState => window.history.state ?? {};
 
 /** champions, items, runes and augments of a patch ("lol/latest") */
 export function createNumbers(patch: string, ended: AbortSignal) {
@@ -102,8 +92,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   /** goes to a page; the way back leads to the same place on this one */
   function pick(change: Partial<Picks>) {
     const before = picks.value;
-    window.history.replaceState({ ...entryState(), numbersScroll: window.scrollY }, "");
-    window.history.pushState({ ...entryState(), numbersScroll: 0 }, "");
+    newPage();
     batch(() => {
       picks.value = { ...before, key: "", ...change };
       ranks.value = {};
@@ -146,7 +135,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
 
   /** the picker has an entry of its own, so that Back closes it on a phone */
   function openPicker() {
-    window.history.pushState({ ...entryState(), numbersPicker: true }, "");
+    window.history.pushState({ ...window.history.state, isPicking: true }, "");
     isPicking.value = true;
     want("items").catch(() => undefined);
   }
@@ -203,7 +192,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     if (picks.value.kind !== before.kind || picks.value.key !== before.key) {
       load();
     }
-    scrolledTo(entryState().numbersScroll);
+    toWhereItWas();
   };
   window.addEventListener("popstate", onBack, { signal: ended });
   ended.addEventListener("abort", () => running?.abort(), { once: true });

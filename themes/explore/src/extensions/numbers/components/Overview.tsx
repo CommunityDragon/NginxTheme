@@ -1,5 +1,6 @@
 // All champions, items, runes or augments, in the order a player looks for them.
 import type { FunctionComponent } from "preact";
+import { ThingTile, type TileThing } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
 import type { Kind } from "../state/address";
 import { type Augment, type Item, type Rune, textLang } from "../state/files";
@@ -9,7 +10,6 @@ import { statName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
 import { Notice } from "./Notice";
 import { PageLink } from "./PageLink";
-import { Tile, type TileThing } from "./Tile";
 
 /** Overview's props */
 export interface OverviewProps {
@@ -150,7 +150,7 @@ function Things({ t, state }: OverviewProps) {
                 to={{ kind, key: String(thing.id) }}
                 class="numbers-tile"
               >
-                <Tile thing={tileOf(state.patch, kind, thing)} />
+                <ThingTile lang={textLang} thing={tileOf(state.patch, kind, thing)} />
               </PageLink>
             ))}
           </div>
@@ -163,5 +163,5 @@ const tileOf = (patch: string, kind: Kind, thing: Item | Rune | Augment): TileTh
   name: thing.name,
   icon: pictureOf(patch, thing.icon),
   isSign: kind === "augments",
-  price: "priceTotal" in thing ? thing.priceTotal : undefined,
+  about: "priceTotal" in thing ? thing.priceTotal : undefined,
 });

@@ -1,9 +1,9 @@
 // How the page writes stats, prices and lists of numbers.
+
+import { inPercent, written } from "../../../lib/amounts.ts";
 import type { Translate } from "../../../lib/dict";
 import type { Stats } from "./stats.ts";
-import { written } from "./work-out.ts";
 
-const HUNDRED = 100;
 /** the game counts what a champion restores per 5 seconds, its files per second */
 const SECONDS = 5;
 
@@ -12,8 +12,6 @@ const IN_PERCENT =
   /Percent$|^(?:attackSpeed|critChance|critDamage|lifeSteal|omnivamp|tenacity|slowResist|healAndShieldPower)$/;
 
 const PER_SECOND = /^(?:health|mana)Regen$/;
-
-export const inPercent = (share: number) => `${written(share * HUNDRED)}%`;
 
 /** what an item gives of a stat: "30%", "300" */
 export function amountOf(stat: string, value: number) {
@@ -101,19 +99,3 @@ const pairOfShares = ({ lifeSteal, omnivamp }: Stats): StatCell => ({
   value: `${inPercent(lifeSteal.total)} | ${inPercent(omnivamp.total)}`,
   bonus: "",
 });
-
-const RANK_LIST = /-?[\d.]+(?:\/-?[\d.]+)+/;
-
-/** cuts a list with a number per rank out of a text: "for ", "1/1.5/2", " seconds" */
-export function ranksIn(text: string, ranks: number) {
-  const match = RANK_LIST.exec(text);
-  const numbers = match?.[0].split("/") ?? [];
-  if (!match || numbers.length !== ranks) {
-    return undefined;
-  }
-  return {
-    before: text.slice(0, match.index),
-    numbers,
-    after: text.slice(match.index + match[0].length),
-  };
-}

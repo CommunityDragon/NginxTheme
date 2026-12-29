@@ -1,20 +1,29 @@
 // An item, a rune or an augment: what it gives, what it does, and what belongs to it.
 import type { ComponentChildren, FunctionComponent } from "preact";
+import { AllNumbers } from "../../../components/AllNumbers";
+import { GivenStats } from "../../../components/GivenStats";
+import { ThingTile } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
 import type { Kind } from "../state/address";
-import { type Augment, fileOf, type Item, inMode, type Rune, textLang } from "../state/files";
+import {
+  type Augment,
+  fileOf,
+  type Item,
+  inMode,
+  numbersOf,
+  type Rune,
+  textLang,
+} from "../state/files";
 import { trees } from "../state/groups";
 import { isCurrent, pictureOf } from "../state/lists";
 import { knownModes, modeName, USUAL_MODE } from "../state/modes";
 import { amountOf, statName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
-import { AllNumbers } from "./AllNumbers";
-import { GameText } from "./GameText";
+import { AbilityText } from "./AbilityText";
 import { ModeLinks } from "./ModeLinks";
 import { Notice } from "./Notice";
 import { PageHeader } from "./PageHeader";
 import { PageLink } from "./PageLink";
-import { Tile } from "./Tile";
 
 /** ThingPage's props */
 export interface ThingPageProps {
@@ -43,8 +52,8 @@ export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
       </PageHeader>
 
       <section class="numbers-card">
-        {"stats" in thing && <Gives t={t} item={thing} />}
-        <GameText t={t} thing={shown} />
+        {"stats" in thing && <GivenStats stats={givenBy(thing, t)} />}
+        <AbilityText t={t} thing={shown} />
         {thing.details && (
           <p class="ability-card__details" lang={textLang}>
             {thing.details}
@@ -52,7 +61,7 @@ export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
         )}
         <div class="ability-card__more">
           <ModeLinks t={t} state={state} thing={thing} />
-          <AllNumbers t={t} thing={shown} />
+          <AllNumbers title={t("allNumbers")} numbers={numbersOf(shown)} lang={textLang} />
         </div>
       </section>
       <Related t={t} state={state} kind={kind} thing={thing} />
@@ -84,22 +93,11 @@ function aboutOf(thing: Thing, t: Translate): ComponentChildren {
   return thing.treeName ? <span lang={textLang}>{thing.treeName}</span> : t("group_shards");
 }
 
-/** the stats an item gives */
-function Gives({ t, item }: { t: Translate; item: Item }) {
-  const stats = Object.entries(item.stats).filter(([stat]) => statName(stat, t));
-  if (stats.length === 0) {
-    return null;
-  }
-  return (
-    <ul class="item-stats">
-      {stats.map(([stat, value]) => (
-        <li key={stat}>
-          <b class="num">{amountOf(stat, value)}</b> {statName(stat, t)}
-        </li>
-      ))}
-    </ul>
-  );
-}
+/** the stats an item gives that have a name */
+const givenBy = (item: Item, t: Translate) =>
+  Object.entries(item.stats)
+    .map(([id, value]) => ({ id, name: statName(id, t), amount: amountOf(id, value) }))
+    .filter(({ name }) => name);
 
 type RelatedProps = ThingPageProps & { kind: Kind; thing: Thing };
 
@@ -155,11 +153,12 @@ function Row({ state, kind, title, things }: RowProps) {
             class="numbers-tile"
             isCurrent={String(thing.id) === key}
           >
-            <Tile
+            <ThingTile
+              lang={textLang}
               thing={{
                 name: thing.name,
                 icon: pictureOf(state.patch, thing.icon),
-                price: "priceTotal" in thing ? thing.priceTotal : undefined,
+                about: "priceTotal" in thing ? thing.priceTotal : undefined,
               }}
             />
           </PageLink>

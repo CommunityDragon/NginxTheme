@@ -1,5 +1,6 @@
 // The files with the numbers, which CommunityDragon works out from the game's own (Server repo,
 // numbers/): cdragon/champions, items, runes and augments of the newest patch and the test server.
+import { written } from "../../../lib/amounts";
 import { langAttributeOf, riotLocale } from "../../../lib/localized";
 import { askService } from "../../../lib/service";
 
@@ -127,6 +128,15 @@ export const loadRunes = async (patch: string, signal: AbortSignal) =>
 
 export const loadAugments = async (patch: string, signal: AbortSignal) =>
   (await askService<{ augments: Augment[] }>(fileOf(patch, "augments"), signal)).augments;
+
+/** every formula and number of a thing by its name in the files, as they are written */
+export const numbersOf = ({ formulas = {}, values = {} }: Numbers): [string, string][] => [
+  ...Object.entries(formulas).map(([name, { text }]): [string, string] => [name, text]),
+  ...Object.entries(values).map(([name, list]): [string, string] => [
+    name,
+    list.map(written).join("/"),
+  ]),
+];
 
 /** a thing with the numbers and texts it has in a mode */
 export function inMode<T extends Described>(thing: T, mode: string): T {

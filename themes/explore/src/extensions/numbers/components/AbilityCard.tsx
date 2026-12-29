@@ -1,17 +1,17 @@
 // One ability: its rank, what casting it takes, its text with the numbers worked out, and everything
 // its file has. What the same key does in another form follows below.
 import type { FunctionComponent } from "preact";
+import { AllNumbers } from "../../../components/AllNumbers";
 import type { Translate } from "../../../lib/dict";
 import { abilityId } from "../../../lib/numbers-url";
-import { type Ability, inMode, textLang } from "../state/files";
+import { type Ability, inMode, numbersOf, textLang } from "../state/files";
 import { pictureOf } from "../state/lists";
 import { USUAL_MODE } from "../state/modes";
 import type { NumbersState } from "../state/numbers";
 import { formsOf, questionsOf, type Setup, usualAnswer, wearerOf } from "../state/wearer";
 import { highestRank } from "../state/work-out";
-import { AllNumbers } from "./AllNumbers";
+import { AbilityText } from "./AbilityText";
 import { CastFacts } from "./CastFacts";
-import { GameText } from "./GameText";
 import { ModeLinks } from "./ModeLinks";
 import { NumberField } from "./NumberField";
 
@@ -101,7 +101,7 @@ function Form({ t, state, ability, setup, rank }: AbilityCardProps & { rank: num
         rank={wearer.rank}
         haste={setup.stats.abilityHaste.total}
       />
-      <GameText t={t} thing={shown} wearer={wearer} />
+      <AbilityText t={t} thing={shown} wearer={wearer} />
       {ability.details && (
         <p class="ability-card__details" lang={textLang}>
           {ability.details}
@@ -124,7 +124,7 @@ function Form({ t, state, ability, setup, rank }: AbilityCardProps & { rank: num
       )}
       <div class="ability-card__more">
         <ModeLinks t={t} state={state} thing={ability} />
-        <AllNumbers t={t} thing={shown} />
+        <AllNumbers title={t("allNumbers")} numbers={numbersOf(shown)} lang={textLang} />
       </div>
     </>
   );

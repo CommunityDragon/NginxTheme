@@ -1,5 +1,6 @@
 // What is in the place of the numbers while there are none to show.
 import type { FunctionComponent } from "preact";
+import { CardsNotice } from "../../../components/CardsNotice";
 import type { Translate } from "../../../lib/dict";
 import type { NumbersState } from "../state/numbers";
 import { PageLink } from "./PageLink";
@@ -10,36 +11,31 @@ export interface NoticeProps {
   state: NumbersState;
 }
 
-const CARDS = ["a", "b", "c", "d"];
-
 /** empty cards while they are on their way, or why there are none and what helps */
 export const Notice: FunctionComponent<NoticeProps> = ({ t, state }) => {
-  const status = state.status.value;
-  if (status === "waiting" || status === "done") {
-    return (
-      <div class="numbers-cards" role="status" aria-busy="true" aria-label={t("loading")}>
-        {CARDS.map((card) => (
-          <div key={card} class="numbers-card numbers-card--empty" />
-        ))}
-      </div>
-    );
-  }
-
   const { kind } = state.picks.value;
-  return (
-    <div class="empty numbers-notice" role="status">
-      <p>{t(status === "failed" ? "failed" : "notHere")}</p>
-      {status === "failed" ? (
-        <button type="button" class="btn" onClick={state.again}>
-          {t("again")}
-        </button>
-      ) : (
-        <PageLink state={state} to={{ kind }} class="btn">
-          {t(`all_${kind}`)}
-        </PageLink>
-      )}
-    </div>
-  );
+  switch (state.status.value) {
+    case "failed":
+      return (
+        <CardsNotice>
+          <p>{t("failed")}</p>
+          <button type="button" class="btn" onClick={state.again}>
+            {t("again")}
+          </button>
+        </CardsNotice>
+      );
+    case "none":
+      return (
+        <CardsNotice>
+          <p>{t("notHere")}</p>
+          <PageLink state={state} to={{ kind }} class="btn">
+            {t(`all_${kind}`)}
+          </PageLink>
+        </CardsNotice>
+      );
+    default:
+      return <CardsNotice loading={t("loading")} />;
+  }
 };
 
 if (import.meta.env.MODE === "development") {

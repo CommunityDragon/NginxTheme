@@ -1,9 +1,10 @@
 // The line under an ability's name: cooldown, cost, range and charges at the picked rank.
 import type { FunctionComponent } from "preact";
+import { RankList } from "../../../components/RankList";
+import { written } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
 import { type Ability, textLang } from "../state/files";
-import { atRank, hastened, written } from "../state/work-out";
-import { RankList } from "./GameText";
+import { atRank, hastened } from "../state/work-out";
 
 /** CastFacts' props */
 export interface CastFactsProps {
@@ -29,8 +30,6 @@ export const CastFacts: FunctionComponent<CastFactsProps> = ({ t, ability, rank,
   const { cooldown, costText, range, charges, recharge, ranks } = ability;
 
   const seconds = (value: number) => t("seconds", { n: written(hastened(value, haste)) });
-  // the cost is a text, "55/65/75/85/95 Mana": only its list is worked out for the rank
-  const wearer = { rank, ranks, level: 1, has: () => 0 };
 
   const facts = [
     has(cooldown) && (
@@ -51,7 +50,7 @@ export const CastFacts: FunctionComponent<CastFactsProps> = ({ t, ability, rank,
     costText && (
       <Fact label={t("cost")}>
         <span lang={textLang}>
-          <RankList text={costText} wearer={wearer} />
+          <RankList text={costText} ranks={ranks} rank={rank} />
         </span>
       </Fact>
     ),

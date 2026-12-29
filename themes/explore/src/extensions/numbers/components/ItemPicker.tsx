@@ -3,13 +3,14 @@
 import type { FunctionComponent } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Icon } from "../../../components/Icon";
+import { ThingTile } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
 import { SLOTS } from "../state/address";
+import { textLang } from "../state/files";
 import { shelves } from "../state/groups";
 import { pictureOf } from "../state/lists";
 import { isIn } from "../state/modes";
 import type { NumbersState } from "../state/numbers";
-import { Tile } from "./Tile";
 
 /** ItemPicker's props */
 export interface ItemPickerProps {
@@ -134,11 +135,12 @@ function Shelves({ t, state, word }: ItemPickerProps & { word: string }) {
                   disabled={isFull && !isOn}
                   onClick={() => state.toggleItem(item.id)}
                 >
-                  <Tile
+                  <ThingTile
+                    lang={textLang}
                     thing={{
                       name: item.name,
                       icon: pictureOf(state.patch, item.icon),
-                      price: item.priceTotal,
+                      about: item.priceTotal,
                     }}
                   />
                 </button>

@@ -1,7 +1,8 @@
-// The row over everything: champions, items, runes or augments, the game mode, and on a phone, where
-// there is no side column, a filter over the overview.
+// The row over everything: champions, items, runes or augments, the game mode, and on a phone a filter
+// over the overview.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
+import { KindBar } from "../../../components/KindBar";
 import type { Translate } from "../../../lib/dict";
 import { KINDS } from "../state/address";
 import { modeName } from "../state/modes";
@@ -16,39 +17,26 @@ export interface TopBarProps {
 /** as high with or without a mode to choose */
 export const TopBar: FunctionComponent<TopBarProps> = ({ t, state }) => {
   const { kind, key } = state.picks.value;
-  const find = t(`find_${kind}`);
+  const { filter } = state;
   return (
-    <div class="numbers-bar">
-      <div class="tabs numbers-bar__kinds" role="tablist">
-        {KINDS.map((one) => (
-          <button
-            key={one}
-            type="button"
-            role="tab"
-            aria-selected={one === kind}
-            class={one === kind ? "on" : ""}
-            onClick={() => state.pick({ kind: one })}
-          >
-            {t(one)}
-          </button>
-        ))}
-      </div>
+    <KindBar
+      kinds={KINDS.map((id) => ({ id, title: t(id) }))}
+      shown={kind}
+      onShow={(id) => state.pick({ kind: KINDS.find((one) => one === id) })}
+      filter={
+        key === ""
+          ? {
+              value: filter.value,
+              hint: t(`find_${kind}`),
+              onInput: (value) => {
+                filter.value = value;
+              },
+            }
+          : undefined
+      }
+    >
       <ModeSelect t={t} state={state} />
-      {key === "" && (
-        <label class="view-frame__find numbers-bar__find">
-          <Icon name="search" class="sm" />
-          <input
-            type="search"
-            value={state.filter.value}
-            placeholder={find}
-            aria-label={find}
-            onInput={(e) => {
-              state.filter.value = e.currentTarget.value;
-            }}
-          />
-        </label>
-      )}
-    </div>
+    </KindBar>
   );
 };
 

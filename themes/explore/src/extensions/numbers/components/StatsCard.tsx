@@ -1,5 +1,6 @@
 // The stats a champion has with the build, as the game's own panel has them.
 import type { FunctionComponent } from "preact";
+import { StatGrid } from "../../../components/StatGrid";
 import type { Translate } from "../../../lib/dict";
 import { textLang } from "../state/files";
 import { statCells, statName } from "../state/names";
@@ -21,20 +22,15 @@ export const StatsCard: FunctionComponent<StatsCardProps> = ({ t, state, stats, 
   const { abilityPower, attackDamage } = state.build.value;
   return (
     <section class="numbers-card">
-      <dl class="stat-grid">
-        {statCells(stats, resource).map(({ id, name, and, value, bonus }) => (
-          <div key={id} class="stat-grid__cell">
-            <dt lang={name && textLang}>
-              {name || statName(id, t)}
-              {and && ` | ${statName(and, t)}`}
-            </dt>
-            <dd class="num">
-              {value}
-              {bonus && <small>{bonus}</small>}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <StatGrid
+        stats={statCells(stats, resource).map(({ id, name, and, value, bonus }) => ({
+          id,
+          name: (name || statName(id, t)) + (and ? ` | ${statName(and, t)}` : ""),
+          lang: name && textLang,
+          value,
+          aside: bonus,
+        }))}
+      />
       <div class="numbers-fields">
         <span class="numbers-fields__title">{t("extra")}</span>
         <NumberField

@@ -81,3 +81,19 @@ function numberTag(attributes: string): NumberTag {
 /** what is written in a piece, without its tags */
 export const textOf = (pieces: Piece[]): string =>
   pieces.map((piece) => (typeof piece === "string" ? piece : textOf(piece.children))).join("");
+
+const RANK_LIST = /-?[\d.]+(?:\/-?[\d.]+)+/;
+
+/** cuts a list with a number per rank (or per star) out of a text: "for ", "1/1.5/2", " seconds" */
+export function ranksIn(text: string, ranks: number) {
+  const match = RANK_LIST.exec(text);
+  const numbers = match?.[0].split("/") ?? [];
+  if (!match || numbers.length !== ranks) {
+    return undefined;
+  }
+  return {
+    before: text.slice(0, match.index),
+    numbers,
+    after: text.slice(match.index + match[0].length),
+  };
+}

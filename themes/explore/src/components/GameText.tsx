@@ -1,0 +1,142 @@
+// A text of the game in its colours. The numbers in it, and the words between its tags, are drawn by the
+// view that shows it.
+import { type ComponentChildren, Fragment, type FunctionComponent } from "preact";
+import { useMemo } from "preact/hooks";
+import { type Piece, readMarkup, type Tagged, textOf } from "../lib/game-text";
+
+/** GameText's props */
+export interface GameTextProps extends Drawing {
+  /** the text with the game's tags, and <number> around each number */
+  markup: string;
+  lang?: string;
+}
+
+/** how a view draws what is in a text */
+interface Drawing {
+  /** a <number> */
+  number: (piece: Tagged) => ComponentChildren;
+  /** text without tags; it can have a list of numbers in it, or one that only a match knows */
+  words: (text: string) => ComponentChildren;
+}
+
+/** the text as one block */
+export const GameText: FunctionComponent<GameTextProps> = ({ markup, lang, number, words }) => {
+  const pieces = useMemo(() => readMarkup(markup), [markup]);
+  return (
+    <div class="game-text" lang={lang}>
+      <Pieces pieces={pieces} number={number} words={words} />
+    </div>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  GameText.displayName = "GameText";
+}
+
+/** what the game colours, by its tags */
+const LOOKS: Record<string, string> = {
+  magicdamage: "is-magic",
+  scaleap: "is-magic",
+  scalemr: "is-magic",
+  magicpen: "is-magic",
+  physicaldamage: "is-physical",
+  scalead: "is-physical",
+  scalelethality: "is-physical",
+  armorpen: "is-physical",
+  truedamage: "is-true",
+  healing: "is-healing",
+  scalehealth: "is-healing",
+  health: "is-healing",
+  lifesteal: "is-healing",
+  omnivamp: "is-healing",
+  shield: "is-shield",
+  scalearmor: "is-shield",
+  scalemana: "is-mana",
+  energy: "is-mana",
+  speed: "is-speed",
+  attackspeed: "is-speed",
+  gold: "is-speed",
+  status: "is-status",
+  keywordstealth: "is-status",
+  danger: "is-status",
+  keywordmajor: "is-name",
+  keyword: "is-name",
+  spellname: "is-name",
+  passive: "is-name",
+  active: "is-name",
+  spellpassive: "is-name",
+  spellactive: "is-name",
+  recast: "is-name",
+  toggle: "is-name",
+  charge: "is-name",
+  release: "is-name",
+  tap: "is-name",
+  hold: "is-name",
+  evolve: "is-name",
+  onhit: "is-name",
+  attention: "is-name",
+  jadeunique: "is-name",
+  raritylegendary: "is-name",
+  raritymythic: "is-name",
+  specialrules: "is-name",
+  tftbold: "is-name",
+  tftkeyword: "is-name",
+  tftradiantitembonus: "is-name",
+  b: "is-name",
+  rules: "is-aside",
+  flavortext: "is-aside",
+  i: "is-aside",
+};
+
+function Pieces({ pieces, ...drawing }: Drawing & { pieces: Piece[] }) {
+  return pieces.map((piece, index) => (
+    <Fragment key={`${index}`}>
+      {typeof piece === "string" ? drawing.words(piece) : <Tag piece={piece} {...drawing} />}
+    </Fragment>
+  ));
+}
+
+function Tag({ piece, ...drawing }: Drawing & { piece: Tagged }) {
+  const { tag, children } = piece;
+  if (tag === "br" || tag === "hr") {
+    return <br />;
+  }
+  if (piece.number) {
+    return <>{drawing.number(piece)}</>;
+  }
+  const inside = <Pieces pieces={children} {...drawing} />;
+  if (tag === "li") {
+    // the game has empty ones, to keep room for what it draws itself
+    return textOf(children).trim() ? <span class="game-text__point">{inside}</span> : null;
+  }
+  return LOOKS[tag] ? <span class={LOOKS[tag]}>{inside}</span> : inside;
+}
+
+/** a number the game keeps to itself until a match runs: "@f1@" */
+const ONLY_IN_GAME = /(@[^@\s]+@)/;
+
+/** Words' props */
+export interface WordsProps {
+  text: string;
+  /** why a number is missing */
+  onlyInGame: string;
+  /** the rest of the text */
+  children: (text: string) => ComponentChildren;
+}
+
+/** text with a "?" for each number that only a running match knows */
+export const Words: FunctionComponent<WordsProps> = ({ text, onlyInGame, children }) => (
+  <>
+    {text.split(ONLY_IN_GAME).map((part, index) => (
+      <Fragment key={`${index}`}>
+        {ONLY_IN_GAME.test(part) ? (
+          <abbr class="game-text__unknown" title={onlyInGame}>
+            ?
+          </abbr>
+        ) : (
+          children(part)
+        )}
+      </Fragment>
+    ))}
+  </>
+);

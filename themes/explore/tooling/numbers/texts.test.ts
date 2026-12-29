@@ -1,15 +1,16 @@
-// The game's texts as pieces, and what a formula comes to (src/extensions/numbers/state/markup.ts,
-// work-out.ts, names.ts).
+// The game's texts as pieces, and what a formula comes to (src/lib/game-text.ts,
+// src/extensions/numbers/state/work-out.ts, names.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Numbers } from "../../src/extensions/numbers/state/files.ts";
 
 Object.assign(globalThis, { window: { CD: { lang: "en" } } });
-const { readMarkup, textOf } = await import("../../src/extensions/numbers/state/markup.ts");
-const { hastened, highestRank, resultOf, written } = await import(
+const { readMarkup, ranksIn, textOf } = await import("../../src/lib/game-text.ts");
+const { written } = await import("../../src/lib/amounts.ts");
+const { hastened, highestRank, resultOf } = await import(
   "../../src/extensions/numbers/state/work-out.ts"
 );
-const { amountOf, ranksIn } = await import("../../src/extensions/numbers/state/names.ts");
+const { amountOf } = await import("../../src/extensions/numbers/state/names.ts");
 
 test("a text with tags in tags", () => {
   const pieces = readMarkup(

@@ -8,6 +8,7 @@ import { focusOnSlash } from "../../lib/focus-on-slash";
 import "../../styles/game-views.css";
 import "../../styles/tool-views.css";
 import "../../styles/side-views.css";
+import "../../styles/number-views.css";
 import "./numbers.css";
 import { NumbersSide } from "./components/NumbersSide";
 import { NumbersView } from "./components/NumbersView";
