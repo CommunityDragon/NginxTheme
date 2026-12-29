@@ -11,12 +11,26 @@ import {
   TOOL_VIEWS,
   VIEW_TITLES,
 } from "../../src/core/seo-tables";
+import { OLD_SETS } from "../../src/lib/tft-old-sets.ts";
 import type { BuildGame } from "../extensions/games";
-import type { Dict } from "./common";
+import { type Dict, readSrc } from "./common";
 import { locale } from "./i18n";
 
 /** the file, at the root of dist/ (served as /.theme/link-previews.json) */
 const FILE = "link-previews.json";
+
+/** the sets of Teamfight Tactics that are among League's patches, with their names in a language */
+function oldSets(language: string) {
+  const texts: Dict = JSON.parse(readSrc(`extensions/tftset/i18n/${language}.json`));
+
+  return OLD_SETS.map(({ set, patches }) => {
+    const name = texts[`set_${set.replace(".", "_")}`];
+    if (!name) {
+      throw new Error(`${FILE}: set ${set} has no name in ${language}`);
+    }
+    return { set, name: `${texts.set.replace("{n}", set)} · ${name}`, patches };
+  });
+}
 
 /** emits the file. imageUrls: image name -> URL (assets.ts) */
 export function emitPreviews(
@@ -25,8 +39,8 @@ export function emitPreviews(
   imageUrls: Record<string, string>,
 ) {
   const previews = {
-    global: words(locale("en", games)),
-    cn: words(locale(CN.lang, games)),
+    global: { ...words(locale("en", games)), sets: oldSets("en") },
+    cn: { ...words(locale(CN.lang, games)), sets: oldSets(CN.lang) },
   };
   ctx.emitFile({ type: "asset", fileName: FILE, source: `${JSON.stringify(previews, null, 2)}\n` });
 
