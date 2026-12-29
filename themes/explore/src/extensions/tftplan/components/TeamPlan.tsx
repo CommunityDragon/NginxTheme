@@ -7,6 +7,7 @@ import { TEAM_SIZE } from "../../../lib/tft-team";
 import type { PlannerData } from "../../../workers/tftplan/protocol";
 import { readTeam, teamTraits } from "../state/team";
 import { TeamBoard } from "./TeamBoard";
+import { TeamCode } from "./TeamCode";
 import { TeamCount } from "./TeamCount";
 import { TraitRow } from "./TraitRow";
 import { UnitTile } from "./UnitTile";
@@ -68,6 +69,9 @@ export const TeamPlan: FunctionComponent<TeamPlanProps> = ({ patch, data, cost, 
       <div class="team-plan__side">
         <TeamBoard patch={patch} team={team} unitsByKey={unitsByKey} onToggle={toggleUnit} />
         <TeamCount count={team.length} onClear={() => save([])} />
+        {data.u.some((unit) => unit[5]) && (
+          <TeamCode team={team} unitsByKey={unitsByKey} data={data} onTeam={save} toast={toast} />
+        )}
         {traits.length ? (
           traits.map((trait) => <TraitRow patch={patch} trait={trait} />)
         ) : (

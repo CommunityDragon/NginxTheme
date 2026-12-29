@@ -10,3 +10,17 @@ export const TEAM_SIZE = 10;
 /** the planner of a version ("tft/latest") with some units on the board */
 export const teamUrl = (version: string, keys: string[]) =>
   `/${version}/?view=tftplan#team=${keys.slice(0, TEAM_SIZE).join(".")}`;
+
+/** the team as the game writes it: "02", ten champions' numbers as three hexadecimal digits each
+ *  (000 for an empty place), and the set */
+export const teamCode = (numbers: number[], set: string) => {
+  const places = Array.from({ length: TEAM_SIZE }, (_, place) => numbers[place] || 0);
+  return `02${places.map((number) => number.toString(16).padStart(3, "0")).join("")}TFTSet${set}`;
+};
+
+/** the numbers and the set of such a code, null for any other text */
+export function readTeamCode(text: string) {
+  const found = /^02((?:[\da-f]{3})+)TFTSet(\d+)$/i.exec(text.trim());
+  const numbers = found?.[1].match(/.{3}/g)?.map((digits) => Number.parseInt(digits, 16));
+  return found && numbers ? { numbers: numbers.filter(Boolean), set: found[2] } : null;
+}

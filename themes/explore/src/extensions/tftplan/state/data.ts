@@ -5,7 +5,7 @@
 import { patchOrLatest } from "../../../lib/game-data";
 import { HttpError } from "../../../lib/localized";
 import { idbGet, idbSet } from "../../../lib/store";
-import type { PlannerData, WorkerReply } from "../../../workers/tftplan/protocol";
+import type { PlannerData, WorkerReply, WorkerRequest } from "../../../workers/tftplan/protocol";
 
 /** how long latest / pbe data without a Last-Modified is trusted */
 const SIX_HOURS = 6 * 36e5;
@@ -21,7 +21,7 @@ export interface Cached {
 }
 
 // fetches and trims the file in a one-off worker, off the main thread
-const viaWorker = (url: string) =>
+const viaWorker = (request: WorkerRequest) =>
   new Promise<Cached>((resolve, reject) => {
     const worker = new Worker(new URL("../../../workers/tftplan/worker.ts", import.meta.url), {
       type: "module",
@@ -30,21 +30,30 @@ const viaWorker = (url: string) =>
       worker.terminate();
       const reply = e.data;
       if ("errorStatus" in reply) {
-        reject(new HttpError(url, reply.errorStatus));
+        reject(new HttpError(request.url, reply.errorStatus));
       } else {
         resolve({ lm: reply.lastModified, at: Date.now(), d: reply.data });
       }
     };
     worker.onerror = () => {
       worker.terminate();
-      reject(new HttpError(url, 0));
+      reject(new HttpError(request.url, 0));
     };
-    worker.postMessage(url);
+    worker.postMessage(request);
   });
+
+/** the champions with their numbers in the game's team codes: only TFT's own client has them */
+function codesUrl(patch: string) {
+  const root = patchOrLatest(patch);
+  if (root.startsWith("tft/")) {
+    return `/${root}/cdragon/champions/en_us.json`;
+  }
+  return /^lol\/(latest|pbe)$/.test(root) ? `/${root}/cdragon/tft/champions/en_us.json` : null;
+}
 
 /** cache first; refresh latest / pbe when Last-Modified moved (or after 6 h without one) */
 export async function loadPlannerData(patch: string, url: string, show: (cached: Cached) => void) {
-  const cacheKey = `tft1:${patchOrLatest(patch)}:${url.split("/").pop()}`;
+  const cacheKey = `tft2:${patchOrLatest(patch)}:${url.split("/").pop()}`;
   const cached = await idbGet<Cached>(cacheKey);
   if (cached?.d?.u) {
     show(cached);
@@ -64,7 +73,7 @@ export async function loadPlannerData(patch: string, url: string, show: (cached:
     }
   }
 
-  const fresh = await viaWorker(url);
+  const fresh = await viaWorker({ url, codesUrl: codesUrl(patch) });
   idbSet(cacheKey, fresh);
   show(fresh);
 }
