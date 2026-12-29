@@ -1,30 +1,16 @@
-// The things of a list that the filters leave, under their headings (lib/list-state): only what is near the
-// window is drawn.
+// The things of a list that the filters leave, under their headings (lib/list-state).
 import type { ComponentChildren } from "preact";
 import type { ListedThing, ListTargetOf, ListView } from "../lib/list-state";
-import { TILE_GAP } from "./ArtTile";
 import { Icon } from "./Icon";
 import { NoMatch } from "./NoMatch";
 import { PageLink } from "./PageLink";
-import { RowsInSight } from "./RowsInSight";
+import { type ShelfLayout, ShelfRows } from "./ShelfRows";
 
 /** things of a kind under a heading; they are undefined while the list is on its way */
 export interface Shelf<Listed extends ListedThing> {
   id: string;
   kind: Listed["kind"];
   things: (Listed | undefined)[];
-}
-
-/** how the things of a kind stand in their rows */
-export interface ShelfLayout<Listed> {
-  /** the class of the link around a thing */
-  look: string;
-  /** how wide one is at least */
-  columnWidth: number;
-  /** for that width */
-  rowHeight: (width: number) => number;
-  /** what is in the link; an empty one while the list is on its way */
-  inside: (listed?: Listed) => ComponentChildren;
 }
 
 /** Shelves' props */
@@ -64,7 +50,13 @@ export function Shelves<Listed extends ListedThing>(props: ShelvesProps<Listed>)
           <h3>
             <Heading {...props} shelf={shelf} />
           </h3>
-          <Rows {...props} shelf={shelf} />
+          <ShelfRows
+            state={state}
+            things={shelf.things}
+            layout={props.layoutOf(shelf.kind)}
+            partOf={props.partOf}
+            mostRows={props.mostRows}
+          />
         </section>
       ))}
     </>
@@ -98,35 +90,5 @@ function Heading<Listed extends ListedThing>(props: ShelfProps<Listed>) {
       {count}
       <Icon name="right" class="sm" />
     </PageLink>
-  );
-}
-
-function Rows<Listed extends ListedThing>(props: ShelfProps<Listed>) {
-  const { state, shelf, layoutOf, partOf, mostRows } = props;
-  const { kind, things } = shelf;
-  const { look, columnWidth, rowHeight, inside } = layoutOf(kind);
-  return (
-    <RowsInSight
-      things={things}
-      keyOf={(listed, index) => listed?.thing.id ?? String(index)}
-      columnWidth={columnWidth}
-      gap={TILE_GAP}
-      rowHeight={rowHeight}
-      mostRows={mostRows}
-    >
-      {(listed) =>
-        listed ? (
-          <PageLink
-            state={state}
-            to={{ kind, key: listed.thing.id, part: partOf?.(listed) }}
-            class={look}
-          >
-            {inside(listed)}
-          </PageLink>
-        ) : (
-          <span class={look}>{inside()}</span>
-        )
-      }
-    </RowsInSight>
   );
 }

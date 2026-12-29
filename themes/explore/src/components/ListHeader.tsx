@@ -20,6 +20,8 @@ export interface ListHeaderProps<Listed extends ListedThing> {
   label: string;
   /** classes of the picture */
   look?: string;
+  /** things of this kind have no picture */
+  isPlain?: boolean;
   headOf: (listed: Listed) => HeadThing;
   /** the browser's own list gets slow with many names: the name is a plain title then */
   isLong: boolean;
@@ -31,7 +33,7 @@ export interface ListHeaderProps<Listed extends ListedThing> {
 
 /** as high before the lists are there; the names are those of the side column */
 export function ListHeader<Listed extends ListedThing>(props: ListHeaderProps<Listed>) {
-  const { state, label, look, headOf, isLong, file, children } = props;
+  const { state, label, look, isPlain, headOf, isLong, file, children } = props;
   const { kind } = state.picks.value;
   const shown = state.shown.value;
   const head = shown && headOf(shown);
@@ -45,6 +47,7 @@ export function ListHeader<Listed extends ListedThing>(props: ListHeaderProps<Li
     <ThingHeader
       icon={head?.source}
       look={look}
+      isPlain={isPlain}
       label={label}
       name={head?.name}
       lang={head?.lang}

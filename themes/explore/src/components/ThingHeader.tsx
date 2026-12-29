@@ -7,6 +7,8 @@ import { TitleSelect } from "./TitleSelect";
 export interface ThingHeaderProps {
   /** none until it is known */
   icon?: string;
+  /** without the picture's place, for a thing that has none */
+  isPlain?: boolean;
   /** the picture's class: "is-sign" for a white sign, which needs something dark behind it */
   look?: string;
   /** what the list is of, read out */
@@ -26,12 +28,15 @@ export interface ThingHeaderProps {
 
 /** as high before the lists are there */
 export const ThingHeader: FunctionComponent<ThingHeaderProps> = (props) => {
-  const { icon, look, label, name, lang, picked, rows, onPick, subtitle, children } = props;
+  const { icon, isPlain, look, label, name, lang, picked, rows, onPick, subtitle, children } =
+    props;
   return (
     <div class="view-header">
-      <div class="view-header__portrait">
-        {icon && <img src={icon} alt="" width={60} height={60} class={look} />}
-      </div>
+      {!isPlain && (
+        <div class="view-header__portrait">
+          {icon && <img src={icon} alt="" width={60} height={60} class={look} />}
+        </div>
+      )}
 
       <div class="view-header__names">
         {rows ? (

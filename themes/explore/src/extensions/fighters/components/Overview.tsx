@@ -2,7 +2,8 @@
 import type { FunctionComponent } from "preact";
 import { ArtTile, tileHeight } from "../../../components/ArtTile";
 import { NAME_ROW_HEIGHT, NAME_ROW_WIDTH, NameRow } from "../../../components/NameRow";
-import { type Shelf, type ShelfLayout, Shelves } from "../../../components/Shelves";
+import type { ShelfLayout } from "../../../components/ShelfRows";
+import { type Shelf, Shelves } from "../../../components/Shelves";
 import { TEXT_ROW_HEIGHT, TEXT_ROW_WIDTH, TextRow } from "../../../components/TextRow";
 import type { Translate } from "../../../lib/dict";
 import { partOf } from "../../../lib/list-address";
