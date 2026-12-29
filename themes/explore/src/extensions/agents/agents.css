@@ -1,0 +1,330 @@
+/* VALORANT's agents, skins and collection (?view=agents); what other pages have too is in
+   styles/number-views.css and styles/list-views.css */
+
+/* ---- the lists ---- */
+/* a weapon lies in the tile, with air around it */
+.art-tile.is-wide .art-tile__picture {
+  aspect-ratio: 2 / 1;
+}
+.art-tile__picture.is-weapon > img {
+  padding: 8% 7%;
+}
+.agents-side .side-picture:is(.is-weapon, .is-scene) {
+  width: 52px;
+}
+.agents-side .side-picture:is(.is-weapon, .is-scene) img {
+  width: 100%;
+}
+.agents-side .side-picture.is-weapon img {
+  padding: 3px;
+}
+/* without pictures */
+.text-row.is-plain .text-row__icon {
+  display: none;
+}
+/* the other colours of a skin, under its name */
+.art-tile__about .skin-swatch {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+}
+/* on a dark page the grey weapons are seen best on nearly black, as they are on the tiles */
+.dark .agents-side .side-picture.is-weapon {
+  background: #141414;
+}
+.agents-side .side-picture:is(.is-whole, .is-sign) img {
+  object-fit: contain;
+}
+/* the sign of a mode without a photo */
+.art-tile__picture.is-small-sign > img {
+  padding: 9%;
+}
+/* a frame around nothing: only its lower half has something in it */
+.is-border > img {
+  padding: 4%;
+}
+
+/* ---- the pages ---- */
+/* one picture, and nothing beside it */
+.art-page.is-alone {
+  grid-template-columns: minmax(0, 640px);
+}
+.agents .art-page__picture:is(.is-whole, .is-sign) img {
+  object-fit: contain;
+}
+.art-page__picture.is-weapon > img {
+  padding: 5% 6%;
+}
+/* the files have it 76 pixels wide */
+.art-page__picture.is-border > img {
+  padding: 22%;
+}
+/* small in the game too */
+.art-page.is-square.is-small {
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+}
+/* the files have agents from head to toe with much air around them: here they are seen from the knees up */
+.art-page.is-square .is-figure {
+  height: 300px;
+  aspect-ratio: auto;
+}
+.art-page__picture.is-figure > img {
+  object-position: 50% 0;
+  transform: scale(1.4);
+  transform-origin: 50% 21%;
+}
+.is-figure + .numbers-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+@media (min-width: 641px) {
+  /* the text is as high as the portrait beside it */
+  .list-pages .art-page .is-figure + .numbers-card {
+    min-height: 300px;
+  }
+}
+
+/* what a role is for, under what the agent is */
+.agent-role {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+.agent-role b {
+  display: block;
+  color: var(--fg);
+  font-weight: 600;
+}
+.agent-role__sign {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: #26262c;
+}
+.agent-role__sign img {
+  width: 26px;
+  height: 26px;
+}
+
+/* ---- the abilities ---- */
+.ability-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ability-cards .ability-card__header {
+  flex-wrap: nowrap;
+}
+.ability-cards .ability-card__header img {
+  padding: 5px;
+  background: #26262c;
+}
+.ability-cards .ability-card__header h4 {
+  flex: 1;
+  max-width: none;
+}
+.ability-card__blank {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: var(--hover-strong);
+}
+/* the one that a link leads to */
+.ability-card.is-asked {
+  box-shadow: inset 0 0 0 1.5px var(--fg);
+}
+
+/* ---- what belongs to an agent or a theme: the kinds beside each other ---- */
+.own-things {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.own-things__group {
+  flex: 0 1 auto;
+  width: calc(var(--count) * (var(--tile) + 12px) - 12px);
+  min-width: min-content;
+  max-width: 100%;
+  margin-bottom: 0;
+}
+.own-things h3 {
+  white-space: nowrap;
+}
+.own-things__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, min(100%, var(--tile)));
+  gap: 12px;
+}
+.own-things .name-row {
+  height: 66px;
+}
+
+/* ---- a skin and its colours ---- */
+.skin-stage {
+  display: grid;
+  gap: 14px;
+}
+.skin-stage__picture {
+  display: grid;
+  height: 270px;
+  place-items: center;
+}
+.skin-stage__picture img {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.skin-stage__picture.is-missing {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.skin-stage__colours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.skin-colour {
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  border-radius: 13px;
+}
+.skin-colour:hover {
+  background: var(--hover-strong);
+}
+.skin-colour[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--fg);
+}
+.skin-colour img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--hover-strong);
+}
+.skin-colour img.is-weapon {
+  object-fit: contain;
+}
+.skin-stage__name {
+  margin: 0 0 0 6px;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 20px;
+}
+
+/* ---- its levels ---- */
+.skin-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+.skin-level {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.skin-level__picture img {
+  display: block;
+  width: 100%;
+  height: 96px;
+  object-fit: contain;
+}
+.skin-level h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 620;
+  line-height: 22px;
+}
+
+/* ---- several pictures of a thing ---- */
+.picture-set {
+  display: grid;
+  align-items: start;
+  gap: 12px;
+}
+.picture-set__picture {
+  display: block;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--hover-strong);
+}
+.picture-set__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* a player card as it is before a match, over the name and in the friends list */
+.picture-set.is-card {
+  grid-template-columns: minmax(0, 268px) minmax(0, 452px);
+  grid-template-rows: auto 1fr;
+}
+.picture-set__picture.is-tall {
+  grid-row: 1 / span 2;
+  aspect-ratio: 268 / 640;
+}
+.picture-set__picture.is-long {
+  aspect-ratio: 452 / 128;
+}
+.picture-set__picture.is-small {
+  width: 128px;
+  aspect-ratio: 1;
+}
+.picture-set.is-map {
+  grid-template-columns: minmax(0, 16fr) minmax(0, 9fr);
+}
+.picture-set__picture.is-screen {
+  aspect-ratio: 16 / 9;
+}
+/* white lines */
+.picture-set__picture.is-minimap {
+  aspect-ratio: 1;
+  background: #26262c;
+}
+.picture-set.is-rank {
+  grid-template-columns: 200px 84px 84px;
+  align-items: end;
+}
+.is-rank .picture-set__picture {
+  aspect-ratio: 1;
+  background: none;
+}
+
+@media (max-width: 760px) {
+  .ability-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .skin-stage__picture {
+    height: 190px;
+  }
+  .picture-set.is-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+  .picture-set.is-map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .art-page.is-square.is-small {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .art-page.is-small .art-page__picture {
+    justify-self: center;
+    width: 220px;
+  }
+}
+@media (max-width: 420px) {
+  .picture-set.is-rank {
+    grid-template-columns: minmax(0, 1fr) 72px 72px;
+  }
+}

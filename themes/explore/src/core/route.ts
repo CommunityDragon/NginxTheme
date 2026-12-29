@@ -20,6 +20,7 @@
 //   /tft/latest/?view=tftset&champion=elise&stars=2, &show=shop  tftset     src/extensions/tftset
 //   /lor/latest/?view=cards&card=01DE012                          cards      src/extensions/cards
 //   /2xko/latest/?view=fighters&fighter=ahri                      fighters   src/extensions/fighters
+//   /val/latest/?view=agents&agent=wushu                          agents     src/extensions/agents
 //   /lol/latest/cdragon/tft/ (or ?view=tftplan anywhere)         tftplan
 //   /lol/latest/?view=extensions&id=cdragon.palette              extensions src/extensions/store
 //   /lol/latest/game/?view=ext&id=cdragon.contact-sheet          ext        src/extensions/store

@@ -22,6 +22,7 @@ export const VIEW_TITLES: Record<string, [string, string]> = {
   tftset: ["tools.tftset", "TFT champions and traits"],
   cards: ["tools.cards", "Runeterra cards"],
   fighters: ["tools.fighters", "2XKO fighters"],
+  agents: ["tools.agents", "VALORANT agents and skins"],
   compare: ["tools.compare", "Compare patches"],
   model: ["tools.model", "3D viewer"],
   map: ["tools.map", "3D maps"],
@@ -69,6 +70,8 @@ export const VIEW_DESCRIPTIONS: Record<string, string> = {
     "Every card of Legends of Runeterra with its picture and its words explained, and the star powers, relics and adventures of The Path of Champions.",
   "seo.v.fighters":
     "Every fighter of 2XKO with all moves, their buttons and videos, and the skins, stickers, player cards and everything else to collect.",
+  "seo.v.agents":
+    "Every agent of VALORANT with their abilities, all weapon skins with levels and variants, and the player cards, sprays, gun buddies and everything else to collect.",
   "seo.v.compare":
     "Put two patches of a game file next to each other and see every value, line or picture that is different.",
   "seo.v.model":
@@ -91,6 +94,7 @@ export const SUBJECT_DESCRIPTIONS: Record<string, string> = {
   "seo.s.tftset": "{name} in {g}: what it does in the current set, with its real numbers.",
   "seo.s.cards": "{name} in {g}: what it does, its picture, and everything that belongs to it.",
   "seo.s.fighters": "{name} in {g}: what it does, how it looks, and everything that belongs to it.",
+  "seo.s.agents": "{name} in {g}: what it does, how it looks, and everything that belongs to it.",
   "seo.s.compare": "{name} in {g}: what is different between two patches, value by value.",
   "seo.s.model":
     "{name} in {g}: every skin in 3D to turn around, with its animations and the model to download.",
