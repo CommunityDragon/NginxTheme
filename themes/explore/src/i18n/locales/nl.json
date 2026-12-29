@@ -306,6 +306,8 @@
     "fightersDesc": "De moves van elke champion met video's, en de skins.",
     "agents": "VALORANT-agents en -skins",
     "agentsDesc": "Elke agent met de abilities, en alle wapenskins.",
+    "skins": "League-skins",
+    "skinsDesc": "Elke skin met zijn chroma's, en alle icons, emotes en wards.",
     "compare": "Patches vergelijken",
     "model": "3D-viewer",
     "modelDesc": "Draai champions en hun skins rond en zie ze bewegen.",
@@ -359,6 +361,7 @@
     "cards": "Elke kaart, en de champions, relikwieën en avonturen van The Path of Champions.",
     "fighters": "De moves van elke champion met video's, de skins en alles om te verzamelen.",
     "agents": "Elke agent en ability, alle wapenskins met hun levels en varianten, en alles om te verzamelen.",
+    "skins": "Elke skin met zijn chroma's, alle skinreeksen, icons, emotes en wards, en de patch waarin ze kwamen.",
     "changes": "Wat elke patch veranderde: champions, items en alles wat nieuw is.",
     "changes_val": "Wat elke patch veranderde: agents, skins en alles wat nieuw is.",
     "changes_2xko": "Wat elke patch veranderde: champions, skins en alles wat nieuw is.",
@@ -652,6 +655,7 @@
       "cards": "Elke kaart van Legends of Runeterra met de afbeelding en de woorden uitgelegd, en de sterkrachten, relikwieën en avonturen van The Path of Champions.",
       "fighters": "Elke champion van 2XKO met alle moves, de knoppen en video's, en de skins, stickers, spelerskaarten en alles om te verzamelen.",
       "agents": "Elke agent van VALORANT met de abilities, alle wapenskins met levels en varianten, en de spelerskaarten, sprays, wapenhangers en al het andere om te verzamelen.",
+      "skins": "Elke skin van League of Legends met zijn chroma's, alle skinreeksen, en de summoner icons, emotes, wards en alles wat je verder verzamelt, met de patch waarin ze kwamen.",
       "compare": "Zet twee patches van een gamebestand naast elkaar en zie elke waarde, regel of afbeelding die anders is.",
       "model": "Draai champions uit League of Legends en hun skins rond in 3D, bekijk hun animaties en download de modellen.",
       "map": "Vlieg in 3D over de kaarten van League of Legends: Summoner's Rift met elke draak, de Howling Abyss en alle arena's van Teamfight Tactics.",
@@ -674,6 +678,7 @@
       "cards": "{name} in {g}: wat het doet, de afbeelding en alles wat erbij hoort.",
       "fighters": "{name} in {g}: wat het doet, hoe het eruitziet en alles wat erbij hoort.",
       "agents": "{name} in {g}: wat het doet, hoe het eruitziet en alles wat erbij hoort.",
+      "skins": "{name} in {g}: hoe het eruitziet, de patch waarin het kwam en alles wat erbij hoort.",
       "compare": "{name} in {g}: wat er anders is tussen twee patches, waarde voor waarde.",
       "model": "{name} in {g}: alle skins in 3D om rond te draaien, met hun animaties en het model om te downloaden."
     }

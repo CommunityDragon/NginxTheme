@@ -306,6 +306,8 @@
     "fightersDesc": "Minden hős mozdulatai videóval, és a skinek.",
     "agents": "VALORANT-ügynökök és -skinek",
     "agentsDesc": "Minden ügynök a képességeivel, és az összes fegyverskin.",
+    "skins": "League-kinézetek",
+    "skinsDesc": "Minden kinézet a chromáival, és az összes ikon, hangulatjel és őrszem.",
     "compare": "Frissítések összevetése",
     "model": "3D-nézegető",
     "modelDesc": "Forgasd körbe a hősöket és kinézeteiket, és nézd, hogyan mozognak.",
@@ -359,6 +361,7 @@
     "cards": "Minden kártya, és a The Path of Champions hősei, ereklyéi és kalandjai.",
     "fighters": "Minden hős mozdulatai videóval, a skinek és minden, ami gyűjthető.",
     "agents": "Minden ügynök és képesség, az összes fegyverskin szintekkel és változatokkal, és minden gyűjthető.",
+    "skins": "Minden kinézet a chromáival, az összes skinsorozat, ikon, hangulatjel és őrszem, és hogy melyik frissítéssel érkeztek.",
     "changes": "Mit változtattak az egyes frissítések: hősök, tárgyak és minden újdonság.",
     "changes_val": "Mit változtattak az egyes frissítések: ügynökök, kinézetek és minden újdonság.",
     "changes_2xko": "Mit változtattak az egyes frissítések: hősök, kinézetek és minden újdonság.",
@@ -652,6 +655,7 @@
       "cards": "A Legends of Runeterra minden kártyája képpel és elmagyarázott szavakkal, valamint a The Path of Champions csillagerői, ereklyéi és kalandjai.",
       "fighters": "A 2XKO minden hőse az összes mozdulattal, gombokkal és videókkal, valamint a skinek, matricák, játékoskártyák és minden, ami gyűjthető.",
       "agents": "A VALORANT minden ügynöke a képességeivel, az összes fegyverskin szintekkel és változatokkal, valamint a játékoskártyák, graffitik, fegyverdíszek és minden más gyűjthető.",
+      "skins": "A League of Legends minden kinézete a chromáival, az összes skinsorozat, az idézői ikonok, hangulatjelek, őrszemek és minden más gyűjthető, azzal a frissítéssel, amelyikkel érkeztek.",
       "compare": "Tedd egymás mellé egy játékfájl két változatát, és nézd meg minden eltérő értéket, sort és képet.",
       "model": "Forgasd körbe 3D-ben a League of Legends hőseit és kinézeteiket, nézd meg az animációikat, és töltsd le a modelleket.",
       "map": "Repülj át 3D-ben a League of Legends térképei fölött: az Idézők szurdoka minden sárkánnyal, az Ordító szakadék és a Teamfight Tactics összes arénája.",
@@ -674,6 +678,7 @@
       "cards": "{name} – {g}: mit tud, a képe, és minden, ami hozzá tartozik.",
       "fighters": "{name} – {g}: mit tud, hogyan néz ki, és minden, ami hozzá tartozik.",
       "agents": "{name} – {g}: mit tud, hogyan néz ki, és minden, ami hozzá tartozik.",
+      "skins": "{name} – {g}: hogyan néz ki, melyik frissítéssel érkezett, és minden, ami hozzá tartozik.",
       "compare": "{name} – {g}: miben tér el két frissítés, értékről értékre.",
       "model": "{name} ({g}): minden kinézet 3D-ben, körbeforgatható, animációkkal és letölthető modellel."
     }

@@ -306,6 +306,8 @@
     "fightersDesc": "Her şampiyonun hareketleri videolarıyla, ayrıca kostümler.",
     "agents": "VALORANT ajanları ve kaplamaları",
     "agentsDesc": "Yetenekleriyle tüm ajanlar ve bütün silah kaplamaları.",
+    "skins": "League kostümleri",
+    "skinsDesc": "Tüm kostümler ve renkleri, tüm simgeler, ifadeler ve totemler.",
     "compare": "Yamaları karşılaştır",
     "model": "3D görüntüleyici",
     "modelDesc": "Şampiyonları ve kostümlerini döndür, hareketlerini izle.",
@@ -359,6 +361,7 @@
     "cards": "Her kart ve Şampiyonlar Yolu’nun şampiyonları, yadigârları ve maceraları.",
     "fighters": "Her şampiyonun hareketleri videolarıyla, kostümler ve toplanabilecek her şey.",
     "agents": "Tüm ajanlar ve yetenekler, seviyeleri ve stilleriyle bütün silah kaplamaları ve toplanabilen her şey.",
+    "skins": "Tüm kostümler ve renkleri, tüm kostüm serileri, simgeler, ifadeler ve totemler, her birinin geldiği yamayla.",
     "changes": "Her yamanın değiştirdikleri: şampiyonlar, eşyalar ve yeni olan her şey.",
     "changes_val": "Her yamanın değiştirdikleri: ajanlar, kostümler ve yeni olan her şey.",
     "changes_2xko": "Her yamanın değiştirdikleri: şampiyonlar, kostümler ve yeni olan her şey.",
@@ -652,6 +655,7 @@
       "cards": "Legends of Runeterra’nın her kartı, görseli ve açıklanan terimleriyle; ayrıca Şampiyonlar Yolu’nun yıldız güçleri, yadigârları ve maceraları.",
       "fighters": "2XKO’nun her şampiyonu, tüm hareketleri, tuşları ve videolarıyla; ayrıca kostümler, çıkartmalar, oyuncu kartları ve toplanabilecek her şey.",
       "agents": "Yetenekleriyle tüm VALORANT ajanları, seviyeleri ve stilleriyle bütün silah kaplamaları, oyuncu kartları, spreyler, silah uğurları ve toplanabilen her şey.",
+      "skins": "League of Legends'ın tüm kostümleri ve renkleri, tüm kostüm serileri, sihirdar simgeleri, ifadeler, totemler ve toplanabilen diğer her şey, geldikleri yamayla birlikte.",
       "compare": "Bir oyun dosyasının iki yamadaki hâlini yan yana koy ve farklı olan her değeri, satırı veya resmi gör.",
       "model": "League of Legends şampiyonlarını ve kostümlerini 3D olarak döndür, animasyonlarını izle ve modelleri indir.",
       "map": "League of Legends haritalarının üzerinde 3D uç: her ejderhayla değişen Sihirdar Vadisi, Sonsuz Uçurum ve tüm Teamfight Tactics arenaları.",
@@ -674,6 +678,7 @@
       "cards": "{g} içinde {name}: ne yaptığı, görseli ve ona ait her şey.",
       "fighters": "{g} içinde {name}: ne yaptığı, nasıl göründüğü ve ona ait her şey.",
       "agents": "{g} içinde {name}: ne yaptığı, nasıl göründüğü ve ona ait her şey.",
+      "skins": "{g} içinde {name}: nasıl göründüğü, geldiği yama ve ona ait her şey.",
       "compare": "{g} içinde {name}: iki yama arasındaki farklar, değer değer.",
       "model": "{name} ({g}): tüm kostümler 3D olarak, animasyonları ve indirilebilir modeliyle."
     }

@@ -322,6 +322,8 @@
     "fightersDesc": "Ciosy każdego bohatera z filmami oraz skórki.",
     "agents": "Agenci i skórki z VALORANT",
     "agentsDesc": "Wszyscy agenci z umiejętnościami i wszystkie skórki broni.",
+    "skins": "Skórki z League",
+    "skinsDesc": "Wszystkie skórki z barwami oraz wszystkie ikony, emotki i totemy.",
     "compare": "Porównaj patche",
     "model": "Podgląd 3D",
     "modelDesc": "Obracaj bohaterów i ich skórki i zobacz, jak się poruszają.",
@@ -377,6 +379,7 @@
     "cards": "Wszystkie karty oraz bohaterowie, relikty i przygody ze Ścieżki Bohaterów.",
     "fighters": "Ciosy każdego bohatera z filmami, skórki i wszystko do zebrania.",
     "agents": "Wszyscy agenci i umiejętności, wszystkie skórki broni z poziomami i wersjami oraz wszystko do kolekcjonowania.",
+    "skins": "Wszystkie skórki z barwami, serie skórek, ikony, emotki i totemy oraz patch, w którym się pojawiły.",
     "changes": "Co zmienił każdy patch: bohaterowie, przedmioty i wszystkie nowości.",
     "changes_val": "Co zmienił każdy patch: agenci, skórki i wszystkie nowości.",
     "changes_2xko": "Co zmienił każdy patch: bohaterowie, skórki i wszystkie nowości.",
@@ -686,6 +689,7 @@
       "cards": "Każda karta z Legends of Runeterra z ilustracją i wyjaśnionymi pojęciami, a także moce gwiazd, relikty i przygody ze Ścieżki Bohaterów.",
       "fighters": "Każdy bohater 2XKO ze wszystkimi ciosami, przyciskami i filmami, a także skórki, naklejki, karty gracza i wszystko do zebrania.",
       "agents": "Wszyscy agenci z VALORANT z umiejętnościami, wszystkie skórki broni z poziomami i wersjami, a także karty gracza, graffiti, przywieszki i wszystko inne do kolekcjonowania.",
+      "skins": "Wszystkie skórki z League of Legends z barwami, wszystkie serie skórek, ikony przywoływacza, emotki, totemy i cała reszta do kolekcjonowania, z patchem, w którym się pojawiły.",
       "compare": "Zestaw obok siebie dwa patche jednego pliku gry i zobacz każdą wartość, linię lub obraz, które się różnią.",
       "model": "Obracaj w 3D bohaterów League of Legends i ich skórki, oglądaj animacje i pobieraj modele.",
       "map": "Leć w 3D nad mapami League of Legends: Summoner's Rift zmieniane przez każdego smoka, Howling Abyss i wszystkie areny Teamfight Tactics.",
@@ -708,6 +712,7 @@
       "cards": "{name} w {g}: działanie, ilustracja i wszystko, co się z tym wiąże.",
       "fighters": "{name} w {g}: działanie, wygląd i wszystko, co się z tym wiąże.",
       "agents": "{name} w {g}: działanie, wygląd i wszystko, co się z tym wiąże.",
+      "skins": "{name} w {g}: jak wygląda, w którym patchu się pojawiło i wszystko, co do tego należy.",
       "compare": "{name} w {g}: co różni dwa patche, wartość po wartości.",
       "model": "{name} w {g}: wszystkie skórki w 3D do obracania, z animacjami i modelem do pobrania."
     }

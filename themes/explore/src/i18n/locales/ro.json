@@ -314,6 +314,8 @@
     "fightersDesc": "Mișcările fiecărui campion, cu video, și skinurile.",
     "agents": "Agenți și skinuri VALORANT",
     "agentsDesc": "Toți agenții cu abilitățile lor și toate skinurile de arme.",
+    "skins": "Skin-uri din League",
+    "skinsDesc": "Toate skin-urile cu variantele Chroma și toate iconițele, animațiile și gărzile.",
     "compare": "Compară patch-uri",
     "model": "Vizualizator 3D",
     "modelDesc": "Rotește campionii și skinurile lor și privește-i cum se mișcă.",
@@ -368,6 +370,7 @@
     "cards": "Toate cărțile, plus campionii, relicvele și aventurile din The Path of Champions.",
     "fighters": "Mișcările fiecărui campion, cu video, skinurile și tot ce se poate colecționa.",
     "agents": "Toți agenții și abilitățile, toate skinurile de arme cu niveluri și variante, și tot ce se colecționează.",
+    "skins": "Toate skin-urile cu variantele Chroma, toate seriile, iconițele, animațiile și gărzile, și patch-ul în care au apărut.",
     "changes": "Ce a schimbat fiecare patch: campioni, obiecte și tot ce este nou.",
     "changes_val": "Ce a schimbat fiecare patch: agenți, skinuri și tot ce este nou.",
     "changes_2xko": "Ce a schimbat fiecare patch: campioni, skinuri și tot ce este nou.",
@@ -669,6 +672,7 @@
       "cards": "Fiecare carte din Legends of Runeterra cu imaginea ei și cu termenii explicați, plus puterile stelelor, relicvele și aventurile din The Path of Champions.",
       "fighters": "Toți campionii din 2XKO cu mișcările, butoanele și videoclipurile lor, plus skinuri, stickere, carduri de jucător și tot ce se poate colecționa.",
       "agents": "Toți agenții din VALORANT cu abilitățile lor, toate skinurile de arme cu niveluri și variante, plus cărțile de jucător, graffiti, brelocurile și tot ce se colecționează.",
+      "skins": "Toate skin-urile din League of Legends cu variantele Chroma, toate seriile de skin-uri, iconițele de invocator, animațiile, gărzile și tot ce se mai colecționează, cu patch-ul în care au apărut.",
       "compare": "Pune două patch-uri ale unui fișier de joc unul lângă altul și vezi fiecare valoare, linie sau imagine diferită.",
       "model": "Rotește în 3D campionii din League of Legends și skinurile lor, urmărește animațiile și descarcă modelele.",
       "map": "Zboară în 3D peste hărțile din League of Legends: Riftul Invocatorului cu fiecare dragon, Abisul Urletelor și toate arenele din Teamfight Tactics.",
@@ -691,6 +695,7 @@
       "cards": "{name} în {g}: ce face, imaginea și tot ce ține de ea.",
       "fighters": "{name} în {g}: ce face, cum arată și tot ce ține de ea.",
       "agents": "{name} în {g}: ce face, cum arată și tot ce ține de ea.",
+      "skins": "{name} în {g}: cum arată, în ce patch a apărut și tot ce îi aparține.",
       "compare": "{name} în {g}: ce diferă între două patch-uri, valoare cu valoare.",
       "model": "{name} în {g}: toate skinurile în 3D, de rotit, cu animațiile lor și modelul de descărcat."
     }

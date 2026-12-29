@@ -24,6 +24,7 @@ const CHANGES: Tool = { view: "changes", icon: "changes", text: "views.changes" 
 const INSIDE: Tool = { view: "inside", icon: "search" };
 
 const NUMBERS: Tool = { view: "numbers", icon: "sword" };
+const SKINS: Tool = { view: "skins", icon: "shirt" };
 const SOUNDS: Tool = { view: "sounds", icon: "voice" };
 const MODEL: Tool = { view: "model", icon: "cube", folder: "game/data/characters/ahri/" };
 const MAP: Tool = { view: "map", icon: "map", folder: "game/data/maps/mapgeometry/map11/" };
@@ -38,7 +39,7 @@ const FIGHTERS: Tool = { view: "fighters", icon: "sword" };
 const CARDS: Tool = { view: "cards", icon: "sword" };
 
 const TOOLS: Record<string, Tool[]> = {
-  lol: [NUMBERS, MODEL, MAP, SOUNDS, CHANGES, INSIDE, CDN],
+  lol: [NUMBERS, SKINS, MODEL, MAP, SOUNDS, CHANGES, INSIDE, CDN],
   tft: [TFT_SET, TFT_MODELS, TFT_PLANNER, CHANGES, INSIDE],
   val: [AGENTS, { ...CHANGES, text: "views.changes_val" }],
   "2xko": [FIGHTERS, { ...CHANGES, text: "views.changes_2xko" }],
@@ -48,6 +49,7 @@ const TOOLS: Record<string, Tool[]> = {
 /** the home page's: some of every game */
 const MIXED: GameTool[] = [
   ["lol", NUMBERS],
+  ["lol", SKINS],
   ["lol", MODEL],
   ["lol", MAP],
   ["lol", SOUNDS],

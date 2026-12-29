@@ -11,6 +11,7 @@
 //   /lol/latest/?view=sounds&champion=ahri                       sounds     src/extensions/sounds
 //   /lol/16.24/?view=changes, &champion=ahri, &files=game        changes    src/extensions/changes
 //   /lol/latest/?view=numbers&champion=ahri&level=11             numbers    src/extensions/numbers
+//   /lol/latest/?view=skins&skin=103015                          skins      src/extensions/skins
 //   /lol/16.24/game/?view=compare&file=a.json&with=16.23         compare    src/extensions/compare
 //   .../v1/?view=runes (perks.json lives in .../v1/)                         runes
 //   /lol/latest/game/assets/loadouts/summoneremblems/            emblem

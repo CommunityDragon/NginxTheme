@@ -306,6 +306,8 @@
     "fightersDesc": "Die Angriffe aller Champions mit Videos und die Skins.",
     "agents": "VALORANT-Agenten und -Skins",
     "agentsDesc": "Alle Agenten mit ihren Fähigkeiten und alle Waffen-Skins.",
+    "skins": "League-Skins",
+    "skinsDesc": "Alle Skins mit ihren Chromas und alle Symbole, Sticker und Augen.",
     "compare": "Patches vergleichen",
     "model": "3D-Ansicht",
     "modelDesc": "Drehe Champions und ihre Skins und sieh ihnen beim Bewegen zu.",
@@ -359,6 +361,7 @@
     "cards": "Alle Karten sowie die Champions, Relikte und Abenteuer aus „Der Pfad der Champions“.",
     "fighters": "Die Angriffe aller Champions mit Videos, die Skins und alles zum Sammeln.",
     "agents": "Alle Agenten und Fähigkeiten, alle Waffen-Skins mit Stufen und Varianten und alles zum Sammeln.",
+    "skins": "Alle Skins mit ihren Chromas, alle Skin-Reihen, Symbole, Sticker und Augen und der Patch, mit dem sie kamen.",
     "changes": "Was jeder Patch geändert hat: Champions, Gegenstände und alles Neue.",
     "changes_val": "Was jeder Patch geändert hat: Agenten, Skins und alles Neue.",
     "changes_2xko": "Was jeder Patch geändert hat: Champions, Skins und alles Neue.",
@@ -652,6 +655,7 @@
       "cards": "Jede Karte aus Legends of Runeterra mit Bild und erklärten Begriffen, dazu Sternenboni, Relikte und Abenteuer aus „Der Pfad der Champions“.",
       "fighters": "Alle Champions aus 2XKO mit ihren Angriffen, Tasten und Videos, dazu Skins, Sticker, Spielerkarten und alles andere zum Sammeln.",
       "agents": "Alle Agenten aus VALORANT mit ihren Fähigkeiten, alle Waffen-Skins mit Stufen und Varianten, dazu Spielerbanner, Graffiti, Talismane und alles andere zum Sammeln.",
+      "skins": "Alle Skins aus League of Legends mit ihren Chromas, alle Skin-Reihen, dazu Beschwörersymbole, Sticker, Augen und alles andere zum Sammeln, mit dem Patch, mit dem sie kamen.",
       "compare": "Stelle zwei Patches einer Spieldatei nebeneinander und sieh jeden Wert, jede Zeile und jedes Bild, die sich unterscheiden.",
       "model": "Drehe Champions aus League of Legends und ihre Skins in 3D, sieh dir ihre Animationen an und lade die Modelle herunter.",
       "map": "Flieg in 3D über die Karten von League of Legends: die Kluft der Beschwörer mit jedem Drachen, die Heulende Schlucht und alle Arenen von Teamfight Tactics.",
@@ -674,6 +678,7 @@
       "cards": "{name} in {g}: Wirkung, Bild und alles, was dazugehört.",
       "fighters": "{name} in {g}: Wirkung, Aussehen und alles, was dazugehört.",
       "agents": "{name} in {g}: Wirkung, Aussehen und alles, was dazugehört.",
+      "skins": "{name} in {g}: Aussehen, der Patch, mit dem es kam, und alles, was dazugehört.",
       "compare": "{name} in {g}: was sich zwischen zwei Patches unterscheidet, Wert für Wert.",
       "model": "{name} in {g}: alle Skins in 3D zum Drehen, mit ihren Animationen und dem Modell zum Herunterladen."
     }

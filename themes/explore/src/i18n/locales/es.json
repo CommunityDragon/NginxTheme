@@ -314,6 +314,8 @@
     "fightersDesc": "Los movimientos de cada campeón en vídeo, y los aspectos.",
     "agents": "Agentes y diseños de VALORANT",
     "agentsDesc": "Todos los agentes con sus habilidades y todos los diseños de armas.",
+    "skins": "Aspectos de League",
+    "skinsDesc": "Todos los aspectos con sus chromas, y todos los iconos, emoticonos y guardianes.",
     "compare": "Comparar parches",
     "model": "Visor 3D",
     "modelDesc": "Gira a los campeones y sus aspectos y míralos moverse.",
@@ -368,6 +370,7 @@
     "cards": "Todas las cartas, y los campeones, reliquias y aventuras de El camino de los campeones.",
     "fighters": "Los movimientos de cada campeón en vídeo, los aspectos y todo lo coleccionable.",
     "agents": "Todos los agentes y habilidades, todos los diseños de armas con sus niveles y variantes, y todo lo coleccionable.",
+    "skins": "Todos los aspectos con sus chromas, todas las líneas, iconos, emoticonos y guardianes, y la versión en la que llegó cada uno.",
     "changes": "Lo que cambió cada parche: campeones, objetos y todo lo nuevo.",
     "changes_val": "Lo que cambió cada parche: agentes, aspectos y todo lo nuevo.",
     "changes_2xko": "Lo que cambió cada parche: campeones, aspectos y todo lo nuevo.",
@@ -669,6 +672,7 @@
       "cards": "Todas las cartas de Legends of Runeterra con su imagen y sus términos explicados, y los poderes estelares, reliquias y aventuras de El camino de los campeones.",
       "fighters": "Todos los campeones de 2XKO con sus movimientos, botones y vídeos, y los aspectos, pegatinas, tarjetas de jugador y todo lo coleccionable.",
       "agents": "Todos los agentes de VALORANT con sus habilidades, todos los diseños de armas con niveles y variantes, y las tarjetas de jugador, grafitis, amuletos y todo lo demás que se colecciona.",
+      "skins": "Todos los aspectos de League of Legends con sus chromas, todas las líneas de aspectos, y los iconos de invocador, emoticonos, guardianes y todo lo demás que se colecciona, con la versión en la que llegó cada uno.",
       "compare": "Pon dos parches de un archivo del juego uno al lado del otro y mira cada valor, línea o imagen que es diferente.",
       "model": "Gira en 3D a los campeones de League of Legends y sus aspectos, mira sus animaciones y descarga los modelos.",
       "map": "Sobrevuela en 3D los mapas de League of Legends: la Grieta del Invocador con cada dragón, el Abismo de los Lamentos y todas las arenas de Teamfight Tactics.",
@@ -691,6 +695,7 @@
       "cards": "{name} en {g}: qué hace, su imagen y todo lo que le pertenece.",
       "fighters": "{name} en {g}: qué hace, qué aspecto tiene y todo lo que le pertenece.",
       "agents": "{name} en {g}: qué hace, qué aspecto tiene y todo lo que le pertenece.",
+      "skins": "{name} en {g}: cómo se ve, en qué versión llegó y todo lo que le pertenece.",
       "compare": "{name} en {g}: qué es diferente entre dos parches, valor por valor.",
       "model": "{name} en {g}: todos los aspectos en 3D para girarlos, con sus animaciones y el modelo para descargar."
     }

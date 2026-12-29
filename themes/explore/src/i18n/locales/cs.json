@@ -322,6 +322,8 @@
     "fightersDesc": "Údery každého šampiona s videi a skiny.",
     "agents": "Agenti a skiny z VALORANTu",
     "agentsDesc": "Všichni agenti a jejich schopnosti a všechny skiny zbraní.",
+    "skins": "Skiny v League",
+    "skinsDesc": "Každý skin s chroma variantami a všechny ikony, gesta a totemy.",
     "compare": "Porovnat patche",
     "model": "3D prohlížeč",
     "modelDesc": "Otáčejte šampiony a jejich skiny a sledujte, jak se hýbou.",
@@ -377,6 +379,7 @@
     "cards": "Všechny karty a šampioni, relikvie a dobrodružství z The Path of Champions.",
     "fighters": "Údery každého šampiona s videi, skiny a vše, co se dá sbírat.",
     "agents": "Všichni agenti a schopnosti, všechny skiny zbraní s úrovněmi a variantami a vše ke sbírání.",
+    "skins": "Každý skin s chroma variantami, všechny série skinů, ikony, gesta a totemy a patch, ve kterém přišly.",
     "changes": "Co změnil každý patch: šampioni, předměty a všechno nové.",
     "changes_val": "Co změnil každý patch: agenti, skiny a všechno nové.",
     "changes_2xko": "Co změnil každý patch: šampioni, skiny a všechno nové.",
@@ -686,6 +689,7 @@
       "cards": "Každá karta Legends of Runeterra s obrázkem a vysvětlenými pojmy, k tomu hvězdné síly, relikvie a dobrodružství z The Path of Champions.",
       "fighters": "Každý šampion 2XKO se všemi údery, tlačítky a videi, k tomu skiny, samolepky, hráčské karty a vše ostatní, co se dá sbírat.",
       "agents": "Všichni agenti z VALORANTu a jejich schopnosti, všechny skiny zbraní s úrovněmi a variantami, karty hráče, spreje, přívěsky a vše ostatní ke sbírání.",
+      "skins": "Každý skin z League of Legends s chroma variantami, všechny série skinů, ikony vyvolávače, gesta, totemy a vše ostatní ke sbírání, s patchem, ve kterém přišly.",
       "compare": "Dejte vedle sebe dva patche jednoho herního souboru a uvidíte každou hodnotu, řádek nebo obrázek, které se liší.",
       "model": "Otáčejte ve 3D šampiony z League of Legends a jejich skiny, sledujte jejich animace a stahujte modely.",
       "map": "Proleťte se ve 3D nad mapami League of Legends: Vyvolávačův žleb s každým drakem, Kvílející propast a všechny arény Teamfight Tactics.",
@@ -708,6 +712,7 @@
       "cards": "{name} v {g}: co umí, obrázek a vše, co k tomu patří.",
       "fighters": "{name} v {g}: co umí, jak vypadá a vše, co k tomu patří.",
       "agents": "{name} v {g}: co umí, jak vypadá a vše, co k tomu patří.",
+      "skins": "{name} v {g}: jak vypadá, ve kterém patchi přišel a vše, co k tomu patří.",
       "compare": "{name} v {g}: co se liší mezi dvěma patchi, hodnotu po hodnotě.",
       "model": "{name} v {g}: všechny skiny ve 3D k otáčení, s animacemi a modelem ke stažení."
     }

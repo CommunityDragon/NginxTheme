@@ -314,6 +314,8 @@
     "fightersDesc": "Os golpes de cada campeão em vídeo, e as skins.",
     "agents": "Agentes e skins de VALORANT",
     "agentsDesc": "Todos os agentes com suas habilidades e todas as skins de armas.",
+    "skins": "Skins do League",
+    "skinsDesc": "Todas as skins com seus cromas, e todos os ícones, emotes e sentinelas.",
     "compare": "Comparar atualizações",
     "model": "Visualizador 3D",
     "modelDesc": "Gire os campeões e suas skins e veja como eles se movem.",
@@ -368,6 +370,7 @@
     "cards": "Todas as cartas, e os campeões, relíquias e aventuras de O Caminho dos Campeões.",
     "fighters": "Os golpes de cada campeão em vídeo, as skins e tudo o que dá para colecionar.",
     "agents": "Todos os agentes e habilidades, todas as skins de armas com níveis e variantes, e tudo o que se coleciona.",
+    "skins": "Todas as skins com seus cromas, todas as linhas, ícones, emotes e sentinelas, e a atualização em que cada um chegou.",
     "changes": "O que cada atualização mudou: campeões, itens e tudo o que é novo.",
     "changes_val": "O que cada atualização mudou: agentes, skins e tudo o que é novo.",
     "changes_2xko": "O que cada atualização mudou: campeões, skins e tudo o que é novo.",
@@ -669,6 +672,7 @@
       "cards": "Todas as cartas de Legends of Runeterra com a imagem e os termos explicados, e os poderes estelares, relíquias e aventuras de O Caminho dos Campeões.",
       "fighters": "Todos os campeões de 2XKO com seus golpes, botões e vídeos, além de skins, figurinhas, cartões de jogador e tudo o que dá para colecionar.",
       "agents": "Todos os agentes de VALORANT com suas habilidades, todas as skins de armas com níveis e variantes, e os cards de jogador, sprays, chaveiros e tudo mais que se coleciona.",
+      "skins": "Todas as skins de League of Legends com seus cromas, todas as linhas de skins, e os ícones de invocador, emotes, sentinelas e tudo o mais para colecionar, com a atualização em que cada um chegou.",
       "compare": "Coloque duas atualizações de um arquivo do jogo lado a lado e veja cada valor, linha ou imagem diferente.",
       "model": "Gire em 3D os campeões de League of Legends e suas skins, veja as animações e baixe os modelos.",
       "map": "Sobrevoe em 3D os mapas de League of Legends: Summoner's Rift com cada dragão, Howling Abyss e todas as arenas de Teamfight Tactics.",
@@ -691,6 +695,7 @@
       "cards": "{name} em {g}: o que faz, a imagem e tudo o que faz parte.",
       "fighters": "{name} em {g}: o que faz, a aparência e tudo o que faz parte.",
       "agents": "{name} em {g}: o que faz, a aparência e tudo o que faz parte.",
+      "skins": "{name} em {g}: como é, em qual atualização chegou e tudo o que faz parte.",
       "compare": "{name} em {g}: o que é diferente entre duas atualizações, valor por valor.",
       "model": "{name} em {g}: todas as skins em 3D para girar, com as animações e o modelo para baixar."
     }

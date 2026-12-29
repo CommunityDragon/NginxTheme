@@ -306,6 +306,8 @@
     "fightersDesc": "Every fighter's moves with their videos, and the skins.",
     "agents": "VALORANT agents and skins",
     "agentsDesc": "Every agent with their abilities, and all weapon skins.",
+    "skins": "League skins",
+    "skinsDesc": "Every skin with its chromas, and all icons, emotes and wards.",
     "compare": "Compare patches",
     "model": "3D viewer",
     "modelDesc": "Turn champions and their skins around, and watch them move.",
@@ -359,6 +361,7 @@
     "cards": "Every card, and the champions, relics and adventures of The Path of Champions.",
     "fighters": "Every fighter's moves with their videos, the skins and everything to collect.",
     "agents": "Every agent and ability, all weapon skins with their levels and variants, and everything to collect.",
+    "skins": "Every skin with its chromas, all skin lines, icons, emotes and wards, and the patch each came in.",
     "changes": "What each patch changed: champions, items and everything new.",
     "changes_val": "What each patch changed: agents, skins and everything new.",
     "changes_2xko": "What each patch changed: fighters, skins and everything new.",
@@ -652,6 +655,7 @@
       "cards": "Every card of Legends of Runeterra with its picture and its words explained, and the star powers, relics and adventures of The Path of Champions.",
       "fighters": "Every fighter of 2XKO with all moves, their buttons and videos, and the skins, stickers, player cards and everything else to collect.",
       "agents": "Every agent of VALORANT with their abilities, all weapon skins with levels and variants, and the player cards, sprays, gun buddies and everything else to collect.",
+      "skins": "Every skin of League of Legends with its chromas, all skin lines, and the summoner icons, emotes, wards and everything else to collect, with the patch each came in.",
       "compare": "Put two patches of a game file next to each other and see every value, line or picture that is different.",
       "model": "Turn League of Legends champions and their skins around in 3D, watch their animations and download the models.",
       "map": "Fly over the maps of League of Legends in 3D: Summoner's Rift as every dragon changes it, the Howling Abyss and all Teamfight Tactics arenas.",
@@ -674,6 +678,7 @@
       "cards": "{name} in {g}: what it does, its picture, and everything that belongs to it.",
       "fighters": "{name} in {g}: what it does, how it looks, and everything that belongs to it.",
       "agents": "{name} in {g}: what it does, how it looks, and everything that belongs to it.",
+      "skins": "{name} in {g}: how it looks, the patch it came in, and everything that belongs to it.",
       "compare": "{name} in {g}: what is different between two patches, value by value.",
       "model": "{name} in {g}: every skin in 3D to turn around, with its animations and the model to download."
     }
