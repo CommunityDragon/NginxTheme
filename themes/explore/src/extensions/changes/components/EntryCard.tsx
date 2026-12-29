@@ -29,7 +29,14 @@ export const EntryCard: FunctionComponent<EntryCardProps> = (props) => {
     <article class="changes-card changes-entry">
       {name && (
         <header class="changes-entry__header">
-          {picture && <img src={smallPicture(`/${folder}/${picture}`, 80)} alt="" loading="lazy" />}
+          {picture && (
+            <img
+              class={signClass(picture)}
+              src={smallPicture(`/${folder}/${picture}`, 80)}
+              alt=""
+              loading="lazy"
+            />
+          )}
           <h4>{name}</h4>
           {mode && <span class="change__mode">{modeName(mode, t)}</span>}
           {history && (

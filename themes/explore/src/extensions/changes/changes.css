@@ -241,9 +241,8 @@ section.changes-card {
 .changes-tile__picture--cost {
   box-shadow: 0 0 0 2px var(--cc);
 }
-/* traits are white signs: they need something dark behind them on a light page too */
-:is(#new-traits, #changed-traits) img,
-.changes-tile .changes-sign {
+/* white signs need something dark behind them on a light page too */
+:is(.changes-tile, .changes-entry__header) .changes-sign {
   padding: 5px;
   background: #26262c;
 }

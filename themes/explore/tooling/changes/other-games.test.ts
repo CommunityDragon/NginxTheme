@@ -69,6 +69,9 @@ test("only what the game drew in white gets something dark behind it", () => {
     "changes-sign",
   );
   assert.equal(signClass("lion/content/ui/hud/images/icons/fuses/a.png"), "changes-sign");
+  const traits = "tft/plugins/gamefeatures/set_19/content/traits/_traiticons/";
+  assert.equal(signClass(`${traits}t_arcanist19.png`), "changes-sign");
+  assert.equal(signClass(`${traits}iconitem/t_arcanist19_emblem.png`), undefined);
   assert.equal(signClass("game/assets/characters/ahri/hud/icons2d/ahri_q.png"), undefined);
   assert.equal(signClass(), undefined);
 });

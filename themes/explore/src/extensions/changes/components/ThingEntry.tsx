@@ -5,7 +5,7 @@ import { smallPicture } from "../../../lib/small-picture";
 import { addressOf } from "../state/address";
 import type { Entry } from "../state/files";
 import { nameLang, nameOf } from "../state/names";
-import { pageOf, pictureOf } from "../state/other-games";
+import { pageOf, pictureOf, signClass } from "../state/other-games";
 import { placeOf } from "../state/thing";
 import { PartList } from "./EntryCard";
 
@@ -28,7 +28,14 @@ export const ThingEntry: FunctionComponent<ThingEntryProps> = ({ t, folder, kind
   return (
     <article class="changes-card changes-entry">
       <header class="changes-entry__header">
-        {picture && <img src={smallPicture(picture, 80)} alt="" loading="lazy" />}
+        {picture && (
+          <img
+            class={signClass(entry.picture)}
+            src={smallPicture(picture, 80)}
+            alt=""
+            loading="lazy"
+          />
+        )}
         <h4 lang={lang}>{page ? <a href={page}>{name}</a> : name}</h4>
         {entry.about && (
           <span class="changes-entry__about" lang={nameLang(entry.about)}>
