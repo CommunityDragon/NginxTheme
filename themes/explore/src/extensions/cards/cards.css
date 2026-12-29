@@ -469,8 +469,12 @@ a.gift-row:hover {
   position: absolute;
   translate: -50% -50%;
 }
-.star-node:is(:hover, :focus-visible) {
+/* its number stays in sight where stars are close */
+.star-node.is-power {
   z-index: 1;
+}
+.star-node:is(:hover, :focus-visible) {
+  z-index: 2;
 }
 .star-picture {
   position: relative;
@@ -732,7 +736,9 @@ a.gift-row:hover {
   .star-map {
     pointer-events: none;
   }
-  .star-node .star-picture,
+  .star-node .star-picture {
+    scale: 0.5;
+  }
   .star-node.is-power .star-picture {
     scale: 0.6;
   }
