@@ -1,4 +1,4 @@
-// The names and sentences of League's and TFT's changes in the page's language
+// The names and sentences of a patch's changes in the page's language
 // (src/extensions/changes/state/words.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -55,7 +55,7 @@ const words = {
     "items/3153": { from: "Alt" },
   },
 };
-const inGerman = withWords(patch, words);
+const inGerman = withWords("lol", patch, words);
 
 test("names and abilities have their own, and what has none stays English", () => {
   const [akshan] = inGerman.numbers[0].entries;
@@ -84,6 +84,7 @@ test("what an item is made of has its name", () => {
 test("the traits and keys of TFT", () => {
   const trait = { id: 0, key: "arcanist19", name: { en: "Arcanist" } };
   const { new: fresh, numbers } = withWords(
+    "tft",
     {
       patch: "19.2",
       previous: "19.1",
@@ -113,7 +114,87 @@ test("each patch of a history has its own words, and one without them is as it w
     { patch: "16.24", parts },
     { patch: "11.1", parts },
   ];
-  const [now, old] = historyWithWords("champions/akshan", moments, { "16.24": words });
+  const [now, old] = historyWithWords("lol", "champions/akshan", moments, {
+    "16.24": words,
+  });
   assert.equal(now.parts[0].name?.own, "Heldenschwung");
   assert.deepEqual(old.parts, parts);
+});
+
+test("cards, powers and what is gone in Legends of Runeterra", () => {
+  const thing = (key: string, en: string) => ({ id: 0, key, name: { en } });
+  const { new: fresh, numbers } = withWords(
+    "lor",
+    {
+      patch: "7.11.16",
+      previous: "7.10.15",
+      new: [
+        {
+          kind: "relics",
+          list: [{ ...thing("Crown", "Crown"), about: { en: "Ahri" } }],
+          removed: [thing("Old", "Old Relic")],
+        },
+      ],
+      numbers: [
+        {
+          kind: "champions",
+          entries: [
+            {
+              key: "Ahri",
+              name: { en: "Ahri" },
+              about: { en: "The Fox" },
+              parts: [
+                { changes: [{ what: "deck", from: [], to: [thing("01IO012", "Fox")] }] },
+                { slot: "star 2", key: "P1", name: { en: "Charm" }, changes: [] },
+                { key: "P2", changes: [{ what: "levelUp", from: { en: "2" }, to: { en: "3" } }] },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      names: {
+        "relics/crown": "Krone",
+        "relics/crown/about": "Ahri (DE)",
+        "relics/old": "Altes Relikt",
+        "champions/ahri/about": "Der Fuchs",
+        "champions/ahri/star 2": "Bezaubern",
+        "cards/01io012": "Fuchs",
+      },
+      texts: { "champions/ahri/P2/levelUp": { from: "Zwei", to: "Drei" } },
+    },
+  );
+  const [relics] = fresh;
+  assert.deepEqual(relics.list[0].about, { en: "Ahri", own: "Ahri (DE)" });
+  assert.equal(relics.list[0].name.own, "Krone");
+  assert.equal(relics.removed?.[0].name.own, "Altes Relikt");
+
+  const [ahri] = numbers[0].entries;
+  const [deck, star, power] = ahri.parts;
+  assert.equal(ahri.about?.own, "Der Fuchs");
+  assert.equal(star.name?.own, "Bezaubern");
+  assert.deepEqual(deck.changes[0].to, [
+    { ...thing("01IO012", "Fox"), name: { en: "Fox", own: "Fuchs" } },
+  ]);
+  assert.deepEqual(power.changes[0].from, { en: "2", own: "Zwei" });
+});
+
+test("an ability that replaced another has its own words, but forms in League share theirs", () => {
+  const twice = [
+    { slot: "Q", name: { en: "New" }, changes: [] },
+    { slot: "Q", name: { en: "Old" }, changes: [] },
+  ];
+  const namesIn = (game: string) => {
+    const two = { "1": { names: { "agents/jett/Q": "Neu", "agents/jett/Q#2": "Alt" } } };
+    const [{ parts: named }] = historyWithWords(
+      game,
+      "agents/jett",
+      [{ patch: "1", parts: twice }],
+      two,
+    );
+    return named.map(({ name }) => name?.own);
+  };
+  assert.deepEqual(namesIn("val"), ["Neu", "Alt"]);
+  assert.deepEqual(namesIn("lol"), ["Neu", "Neu"]);
 });

@@ -102,11 +102,12 @@ export interface PatchChanges {
   numbers: { kind: string; entries: Entry[] }[];
 }
 
-/** the names and sentences of a patch of League or TFT in one language; the keys begin with the place of a
- *  thing: "items/3153", "champions/ahri/Q", and "skins/103085" for a new one */
+/** the names and sentences of a patch in one language; the keys begin with the place of a thing:
+ *  "items/3153", "champions/ahri/Q", "skins/103085" for a new one, "skins/prime/about" for whose it is */
 export interface Words {
   names: Record<string, string>;
-  /** what the changes called "text" were and are; a side is not there when it is new or gone */
+  /** what the changes called "text" were and are, others have their name behind the key
+   *  ("cards/01io012/levelUp"); a side is not there when it is new or gone */
   texts?: Record<string, { from?: string; to?: string }>;
 }
 

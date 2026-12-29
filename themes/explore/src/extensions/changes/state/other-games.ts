@@ -46,7 +46,7 @@ export function titleKey(what: "new" | "changed", game: string, kind: string) {
   return what === "new" ? `new_${word}` : `changed_${word}`;
 }
 
-/** kinds that cdragon/names and the pages of the games call something else than one of the list's name */
+/** kinds that the pages of the games call something else than one of the list's name */
 const ONE_OF: Record<string, string> = {
   colours: "skin",
   created: "card",
