@@ -83,6 +83,7 @@ html:not(.dark) .tabs :is(button, a).on {
   .tabs :is(button, a),
   .side-list__item,
   .art-tile,
+  .art-page__picture:any-link,
   .owner-link,
   .model-lists__row,
   .model-parts__row
