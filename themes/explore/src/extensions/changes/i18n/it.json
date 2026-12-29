@@ -42,7 +42,7 @@
   "failed": "Impossibile caricare le modifiche. Riprova tra poco.",
   "again": "Riprova",
   "noPatch": "Questa patch non è ancora stata confrontata con la precedente.",
-  "neverChanged": "Nessuna patch che abbiamo ha cambiato questo campione.",
+  "neverChanged": "Nessuna patch che abbiamo ha cambiato questo elemento.",
   "onLatest": "Apri l’ultima patch",
   "noMatch": "Nulla di ciò che è cambiato ha questo testo nel nome.",
   "noNumbers": "Nessun numero è cambiato.",

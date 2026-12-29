@@ -45,7 +45,7 @@
   "failed": "Změny se nenačetly. Zkuste to za chvíli.",
   "again": "Zkusit znovu",
   "noPatch": "Tento patch ještě není porovnaný s předchozím.",
-  "neverChanged": "V žádném patchi, který máme, se tento šampion nezměnil.",
+  "neverChanged": "V žádném patchi, který máme, se to nezměnilo.",
   "onLatest": "Otevřít nejnovější patch",
   "noMatch": "Nic změněného to nemá v názvu.",
   "noNumbers": "Žádná čísla se nezměnila.",

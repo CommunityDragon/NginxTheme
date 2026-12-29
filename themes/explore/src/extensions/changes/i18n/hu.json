@@ -39,7 +39,7 @@
   "failed": "A változások nem töltődtek be. Próbáld újra egy pillanat múlva.",
   "again": "Újra",
   "noPatch": "Ezt a frissítést még nem vetettük össze az előzővel.",
-  "neverChanged": "Egyik nálunk lévő frissítés sem változtatott ezen a hősön.",
+  "neverChanged": "Egyik nálunk lévő frissítés sem változtatott ezen.",
   "onLatest": "Legújabb frissítés megnyitása",
   "noMatch": "A változások közt egyik névben sincs ilyen szöveg.",
   "noNumbers": "Egyetlen szám sem változott.",

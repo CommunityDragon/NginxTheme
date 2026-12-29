@@ -42,7 +42,7 @@
   "failed": "Modificările nu s-au încărcat. Încearcă din nou imediat.",
   "again": "Încearcă din nou",
   "noPatch": "Acest patch nu a fost încă comparat cu cel anterior.",
-  "neverChanged": "Niciun patch pe care îl avem nu a modificat acest campion.",
+  "neverChanged": "Niciun patch pe care îl avem nu a modificat asta.",
   "onLatest": "Deschide cel mai nou patch",
   "noMatch": "Nicio modificare nu are acest text în nume.",
   "noNumbers": "Nu s-a modificat nicio cifră.",

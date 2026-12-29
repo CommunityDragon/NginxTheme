@@ -36,7 +36,7 @@
   "failed": "Không tải được thay đổi. Hãy thử lại sau giây lát.",
   "again": "Thử lại",
   "noPatch": "Phiên bản này chưa được so với bản trước.",
-  "neverChanged": "Không phiên bản nào chúng tôi có đã thay đổi tướng này.",
+  "neverChanged": "Không phiên bản nào chúng tôi có đã thay đổi mục này.",
   "onLatest": "Mở bản mới nhất",
   "noMatch": "Không có thay đổi nào có tên như vậy.",
   "noNumbers": "Không có chỉ số nào thay đổi.",

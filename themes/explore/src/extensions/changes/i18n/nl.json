@@ -39,7 +39,7 @@
   "failed": "De wijzigingen konden niet laden. Probeer het zo nog eens.",
   "again": "Opnieuw proberen",
   "noPatch": "Deze patch is nog niet vergeleken met de vorige.",
-  "neverChanged": "Geen patch die we hebben heeft deze champion veranderd.",
+  "neverChanged": "Geen patch die we hebben heeft dit veranderd.",
   "onLatest": "Nieuwste patch openen",
   "noMatch": "Niets dat veranderd is heeft dit in de naam.",
   "noNumbers": "Er zijn geen cijfers veranderd.",

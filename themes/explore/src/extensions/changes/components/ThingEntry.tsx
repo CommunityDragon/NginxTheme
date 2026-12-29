@@ -2,9 +2,11 @@
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
+import { addressOf } from "../state/address";
 import type { Entry } from "../state/files";
 import { nameLang, nameOf } from "../state/names";
 import { pageOf, pictureOf } from "../state/other-games";
+import { placeOf } from "../state/thing";
 import { PartList } from "./EntryCard";
 
 /** ThingEntry's props */
@@ -22,6 +24,7 @@ export const ThingEntry: FunctionComponent<ThingEntryProps> = ({ t, folder, kind
   const page = pageOf(folder, kind, entry.key);
   const name = nameOf(entry.name) || t("unnamed");
   const lang = nameLang(entry.name);
+
   return (
     <article class="changes-card changes-entry">
       <header class="changes-entry__header">
@@ -32,6 +35,9 @@ export const ThingEntry: FunctionComponent<ThingEntryProps> = ({ t, folder, kind
             {nameOf(entry.about)}
           </span>
         )}
+        <a class="text-link" href={addressOf({ thing: placeOf(kind, entry) })}>
+          {t("allPatches")}
+        </a>
       </header>
       <PartList t={t} folder={folder} parts={entry.parts} />
     </article>

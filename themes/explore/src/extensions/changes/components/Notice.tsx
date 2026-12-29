@@ -1,7 +1,7 @@
 // What is in the place of the changes while there are none to show.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
-import { addressOf } from "../state/address";
+import { addressOf, historyOf } from "../state/address";
 import type { Changes } from "../state/changes";
 
 /** Notice's props */
@@ -25,7 +25,7 @@ export const Notice: FunctionComponent<NoticeProps> = ({ t, changes }) => {
     );
   }
 
-  const missing = changes.picks.value.champion ? "neverChanged" : "noPatch";
+  const missing = historyOf(changes.picks.value) ? "neverChanged" : "noPatch";
   const reason = status === "failed" ? "failed" : missing;
   return (
     <div class="empty changes-notice" role="status">

@@ -42,7 +42,7 @@
   "failed": "Les changements n’ont pas pu être chargés. Réessayez dans un instant.",
   "again": "Réessayer",
   "noPatch": "Ce patch n’a pas encore été comparé au précédent.",
-  "neverChanged": "Aucun de nos patchs n’a modifié ce champion.",
+  "neverChanged": "Aucun de nos patchs n’a modifié cet élément.",
   "onLatest": "Ouvrir le dernier patch",
   "noMatch": "Rien de modifié n’a ce texte dans son nom.",
   "noNumbers": "Aucune valeur n’a changé.",

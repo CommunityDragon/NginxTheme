@@ -3,7 +3,7 @@ import { Fragment, type FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
-import { addressOf } from "../state/address";
+import { addressOf, historyOf } from "../state/address";
 import { type Changes, TEST_SERVER } from "../state/changes";
 import type { PatchInfo } from "../state/files";
 import { buildDay } from "../state/names";
@@ -63,8 +63,7 @@ interface RowsProps {
 
 /** a patch is another page */
 function PatchRows({ t, changes, word }: RowsProps & { t: Translate }) {
-  const { champion, build } = changes.picks.value;
-  const isPatch = champion === "" && build === "";
+  const isPatch = historyOf(changes.picks.value) === "" && changes.picks.value.build === "";
   const nameOf = (patch: string) =>
     patch === TEST_SERVER ? t("testServer") : changes.nameOfVersion(patch);
   const isFitting = ({ patch }: PatchInfo) =>
@@ -96,7 +95,8 @@ const FEW = 8;
 
 /** the builds of the test server, below its row */
 function BuildRows({ t, changes }: Pick<ChangesSideProps, "t" | "changes">) {
-  const { build: picked, champion } = changes.picks.value;
+  const { build: picked } = changes.picks.value;
+  const isHistory = historyOf(changes.picks.value) !== "";
   const all = changes.builds.value;
   const [isAll, setIsAll] = useState(all.findIndex(({ build }) => build === picked) >= FEW);
   const shown = isAll ? all : all.slice(0, FEW);
@@ -104,7 +104,7 @@ function BuildRows({ t, changes }: Pick<ChangesSideProps, "t" | "changes">) {
   return (
     <>
       {shown.map((info) => {
-        const isPicked = champion === "" && info.build === picked;
+        const isPicked = !isHistory && info.build === picked;
         return (
           <a
             key={info.build}

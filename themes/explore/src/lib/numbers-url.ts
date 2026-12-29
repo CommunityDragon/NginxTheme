@@ -13,5 +13,9 @@ export const hasNumbers = (patch: string) =>
 export const championNumbersUrl = (patch: string, alias: string) =>
   `/${PATCHES.test(patch) ? patch : "lol/latest"}/?view=numbers&champion=${alias.toLowerCase()}`;
 
+/** the numbers of an item or a rune: ("item", "3153") */
+export const thingNumbersUrl = (kind: "item" | "rune", id: string) =>
+  `/lol/latest/?view=numbers&${kind}=${id}`;
+
 /** the id of an ability's card on its champion's page: the address may end in it */
 export const abilityId = (slot: string) => `ability-${slot.toLowerCase()}`;

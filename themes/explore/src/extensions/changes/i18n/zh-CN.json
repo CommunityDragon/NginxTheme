@@ -36,7 +36,7 @@
   "failed": "改动加载失败，请稍后再试。",
   "again": "重试",
   "noPatch": "这个版本还没有与上一个版本对比过。",
-  "neverChanged": "现有的版本都没有改动过这位英雄。",
+  "neverChanged": "现有的版本都没有改动过这一项。",
   "onLatest": "打开最新版本",
   "noMatch": "没有名称符合的改动。",
   "noNumbers": "数值没有改动。",

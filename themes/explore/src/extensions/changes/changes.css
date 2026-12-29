@@ -340,6 +340,10 @@ section.changes-card {
   border-radius: 7px;
   background: var(--hover-strong);
 }
+.view-header__portrait .changes-sign {
+  padding: 8px;
+  background: #26262c;
+}
 .changes-part__name .changes-sign {
   padding: 3px;
   background: #26262c;

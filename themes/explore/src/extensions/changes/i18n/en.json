@@ -39,7 +39,7 @@
   "failed": "The changes did not load. Try again in a moment.",
   "again": "Try again",
   "noPatch": "This patch has not been compared with the one before it yet.",
-  "neverChanged": "No patch we have changed this champion.",
+  "neverChanged": "No patch we have changed this.",
   "onLatest": "Open the newest patch",
   "noMatch": "Nothing that changed has this in its name.",
   "noNumbers": "No numbers changed.",

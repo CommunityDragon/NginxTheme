@@ -11,6 +11,7 @@ import {
   EVERY_TEXT,
   gameHasChampions,
   gameHasTexts,
+  historyOf,
   type Picks,
   picksInAddress,
   wordInAddress,
@@ -19,17 +20,19 @@ import { type ChampionList, loadChampions } from "./champions";
 import {
   type BuildInfo,
   buildList,
-  championHistory,
   type Moment,
   type PatchChanges,
   type PatchInfo,
   patchList,
+  thingHistory,
 } from "./files";
 import { buildName, patchName } from "./names";
 import { versionName } from "./other-games";
 import { changesWithNames } from "./own-names";
 import { createTextList } from "./text-list";
 import type { TextFilters } from "./texts";
+import { type Subject, subjectAt } from "./thing";
+import { entryName } from "./values";
 
 /** `none`: nobody compared this patch */
 export type Status = "waiting" | "done" | "none" | "failed";
@@ -41,7 +44,9 @@ export const TEST_SERVER = "pbe";
 /** how long after the last letter the address has it: browsers refuse one for every letter */
 const ADDRESS_AFTER_MS = 300;
 
-/** the changes of one patch ("lol/16.24"), or of a champion through all patches */
+const NOTHING_PICKED: Picks = { champion: "", thing: "", build: "", files: "" };
+
+/** the changes of one patch ("lol/16.24"), or of a champion or another thing through all patches */
 export function createChanges(folder: string, t: Translate, ended: AbortSignal) {
   const [game, channel] = folder.split("/");
   const picks = signal<Picks>(picksInAddress(game));
@@ -51,6 +56,8 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
   const champions = signal<ChampionList>({ list: [] });
   const patch = signal<PatchChanges | undefined>(undefined);
   const history = signal<Moment[] | undefined>(undefined);
+  /** the thing the history is of, when that is no champion */
+  const subject = signal<Subject | undefined>(undefined);
   const status = signal<Status>("waiting");
   const filter = signal(wordInAddress());
   let running: AbortController | undefined;
@@ -87,27 +94,40 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
 
   function pick(change: Partial<Picks>) {
     const before = picks.value;
-    picks.value = { champion: "", build: before.build, files: "", ...change };
-    history.value = change.champion === before.champion ? history.value : undefined;
+    picks.value = { ...NOTHING_PICKED, build: before.build, ...change };
     window.history.pushState(window.history.state, "", addressOf(picks.value));
-    if (picks.value.champion !== before.champion) {
+    if (historyOf(picks.value) !== historyOf(before)) {
       filter.value = "";
+      forgetHistory();
       load();
     }
+  }
+
+  function forgetHistory() {
+    history.value = undefined;
+    subject.value = undefined;
   }
 
   async function load() {
     running?.abort();
     running = new AbortController();
     const { signal: stopped } = running;
-    const { champion: asked, build } = picks.value;
+    const { thing, build } = picks.value;
+    const asked = historyOf(picks.value);
     // the way back from a champion may lead to another build than the one that is loaded
     const isLoaded = patch.value !== undefined && (patch.value.build ?? "") === build;
     status.value = "waiting";
 
     try {
       if (asked) {
-        history.value = await championHistory(game, asked, stopped);
+        const moments = await thingHistory(game, asked, stopped);
+        // the name of a champion is in their list
+        const found = thing && (await subjectAt(game, moments[0].patch, thing, stopped));
+        stopped.throwIfAborted();
+        batch(() => {
+          subject.value = found || undefined;
+          history.value = moments;
+        });
       } else if (!isLoaded && version.value) {
         patch.value = undefined;
         patch.value = await changesWithNames(game, version.value, build, stopped);
@@ -155,7 +175,7 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     }
     newPage();
     const change = () => {
-      picks.value = { champion: "", build: "", files: "", texts: isShown ? EVERY_TEXT : undefined };
+      picks.value = { ...NOTHING_PICKED, texts: isShown ? EVERY_TEXT : undefined };
       const address = addressOf(picks.peek(), filter.peek());
       window.history.replaceState(window.history.state, "", address);
     };
@@ -183,8 +203,8 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
         picks.value = after;
         filter.value = after.texts ? wordInAddress() : filter.value;
       });
-      if (after.champion !== before.champion) {
-        history.value = undefined;
+      if (historyOf(after) !== historyOf(before)) {
+        forgetHistory();
         load();
       }
     };
@@ -206,7 +226,10 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
   effect(() => {
     if (champion.value) {
       showSubject({ name: champion.value.name, params: { champion: champion.value.key } });
-    } else if (version.value && !picks.value.champion) {
+    } else if (subject.value) {
+      const { thing } = picks.value;
+      showSubject({ name: entryName(subject.value.entry), params: { of: thing } });
+    } else if (version.value && !historyOf(picks.value)) {
       const { build } = picks.value;
       const name = build ? buildName(build, t) : patchName(nameOfVersion(version.value), t);
       showSubject({ name, params: {} });
@@ -227,11 +250,12 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     champion,
     patch,
     history,
+    subject,
     status,
     filter,
     texts,
     /** a single build of the test server has no list of them */
-    hasTexts: computed(() => gameHasTexts(game) && !picks.value.build && !picks.value.champion),
+    hasTexts: computed(() => gameHasTexts(game) && !picks.value.build && !historyOf(picks.value)),
     /** the same page of another patch: its texts stay narrowed down */
     addressInPatch: computed(() => {
       const { texts: filters } = picks.value;

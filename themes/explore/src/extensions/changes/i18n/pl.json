@@ -45,7 +45,7 @@
   "failed": "Nie udało się wczytać zmian. Spróbuj ponownie za chwilę.",
   "again": "Spróbuj ponownie",
   "noPatch": "Tego patcha nie porównano jeszcze z poprzednim.",
-  "neverChanged": "W żadnym z naszych patchy ten bohater się nie zmienił.",
+  "neverChanged": "W żadnym z naszych patchy to się nie zmieniło.",
   "onLatest": "Otwórz najnowszy patch",
   "noMatch": "Żadna zmiana nie ma tego w nazwie.",
   "noNumbers": "Żadne liczby się nie zmieniły.",

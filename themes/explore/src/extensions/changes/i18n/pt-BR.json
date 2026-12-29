@@ -42,7 +42,7 @@
   "failed": "Não foi possível carregar as mudanças. Tente de novo em instantes.",
   "again": "Tentar de novo",
   "noPatch": "Esta atualização ainda não foi comparada com a anterior.",
-  "neverChanged": "Nenhuma atualização que temos mudou este campeão.",
+  "neverChanged": "Nenhuma atualização que temos mudou isto.",
   "onLatest": "Abrir a mais recente",
   "noMatch": "Nada que mudou tem isso no nome.",
   "noNumbers": "Nenhum número mudou.",

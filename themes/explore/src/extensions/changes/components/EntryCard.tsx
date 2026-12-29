@@ -2,7 +2,6 @@
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
-import { addressOf } from "../state/address";
 import type { Part } from "../state/files";
 import { modeName, nameLang, nameOf } from "../state/names";
 import { isOtherGame, signClass } from "../state/other-games";
@@ -18,14 +17,14 @@ export interface EntryCardProps {
   picture?: string;
   /** the mode it is a copy for */
   mode?: string;
-  /** its name in the files, for the link to its history */
-  champion?: string;
+  /** the address of its history */
+  history?: string;
   parts: Part[];
 }
 
 /** a picture and a name over the parts */
 export const EntryCard: FunctionComponent<EntryCardProps> = (props) => {
-  const { t, folder, name, picture, mode, champion, parts } = props;
+  const { t, folder, name, picture, mode, history, parts } = props;
   return (
     <article class="changes-card changes-entry">
       {name && (
@@ -33,8 +32,8 @@ export const EntryCard: FunctionComponent<EntryCardProps> = (props) => {
           {picture && <img src={smallPicture(`/${folder}/${picture}`, 80)} alt="" loading="lazy" />}
           <h4>{name}</h4>
           {mode && <span class="change__mode">{modeName(mode, t)}</span>}
-          {champion && (
-            <a class="text-link" href={addressOf({ champion: champion.toLowerCase() })}>
+          {history && (
+            <a class="text-link" href={history}>
               {t("allPatches")}
             </a>
           )}

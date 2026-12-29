@@ -2,11 +2,13 @@
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
+import { addressOf } from "../state/address";
 import type { Entry, PatchChanges } from "../state/files";
 import { isEntryFitting } from "../state/fitting";
-import { modeOfItem, nameOf } from "../state/names";
+import { modeOfItem } from "../state/names";
 import { isOtherGame, titleKey } from "../state/other-games";
-import { spelledOut } from "../state/values";
+import { placeOf } from "../state/thing";
+import { entryName } from "../state/values";
 import { EntryCard } from "./EntryCard";
 import { ThingEntry } from "./ThingEntry";
 
@@ -55,6 +57,12 @@ if (import.meta.env.MODE === "development") {
   NumberChanges.displayName = "NumberChanges";
 }
 
+/** the page with everything patches did to a thing of League or TFT; their champions have one of their own */
+const historyAddress = (kind: string, entry: Entry) =>
+  kind === "champions" && entry.key
+    ? addressOf({ champion: entry.key.toLowerCase() })
+    : addressOf({ thing: placeOf(kind, entry) });
+
 /** EntryGroup's props */
 interface EntryGroupProps {
   t: Translate;
@@ -83,12 +91,10 @@ function EntryGroup({ t, folder, kind, entries }: EntryGroupProps) {
                 key={`${entry.key ?? ""}${entry.id ?? ""}`}
                 t={t}
                 folder={folder}
-                name={
-                  kind === "rules" ? undefined : nameOf(entry.name) || spelledOut(entry.key ?? "")
-                }
+                name={kind === "rules" ? undefined : entryName(entry)}
                 picture={entry.picture}
                 mode={kind === "items" ? modeOfItem(entry.id ?? 0) : undefined}
-                champion={kind === "champions" ? entry.key : undefined}
+                history={historyAddress(kind, entry)}
                 parts={entry.parts}
               />
             ),

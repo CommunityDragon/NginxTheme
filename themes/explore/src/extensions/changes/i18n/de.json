@@ -39,7 +39,7 @@
   "failed": "Die Änderungen konnten nicht geladen werden. Versuch es gleich noch einmal.",
   "again": "Erneut versuchen",
   "noPatch": "Dieser Patch wurde noch nicht mit dem vorherigen verglichen.",
-  "neverChanged": "Kein Patch bei uns hat diesen Champion geändert.",
+  "neverChanged": "Kein Patch bei uns hat das geändert.",
   "onLatest": "Neuesten Patch öffnen",
   "noMatch": "Nichts Geändertes hat das im Namen.",
   "noNumbers": "Keine Werte wurden geändert.",

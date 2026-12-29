@@ -39,7 +39,7 @@
   "failed": "Değişiklikler yüklenemedi. Birazdan tekrar dene.",
   "again": "Tekrar dene",
   "noPatch": "Bu yama henüz bir öncekiyle karşılaştırılmadı.",
-  "neverChanged": "Elimizdeki hiçbir yama bu şampiyonu değiştirmedi.",
+  "neverChanged": "Elimizdeki hiçbir yama bunu değiştirmedi.",
   "onLatest": "En yeni yamayı aç",
   "noMatch": "Değişenlerin hiçbirinin adında bu geçmiyor.",
   "noNumbers": "Hiçbir sayı değişmedi.",

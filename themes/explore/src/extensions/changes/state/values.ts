@@ -1,8 +1,9 @@
 // How a changed number is written: "8 / 16 / 24", "30%", "12 s", and what it is called.
 import type { Translate } from "../../../lib/dict";
 import { nameInChinese } from "./chinese.ts";
-import type { Change } from "./files";
+import type { Change, Entry } from "./files";
 import { basisOfRule } from "./match-rules.ts";
+import { nameOf } from "./names.ts";
 
 /** a number per champion level */
 const LEVELS = 18;
@@ -76,6 +77,10 @@ export function everyLevel(change: Change, side: Change["from"]) {
   const numbers = numbersOf(side);
   return numbers.length === LEVELS ? numbers.map(formatOf(change).write).join(" / ") : "";
 }
+
+/** what a card is called; Riot's name in the files is better than none: monsters have no other */
+export const entryName = ({ name, key = "" }: Pick<Entry, "name" | "key">) =>
+  nameOf(name) || spelledOut(key);
 
 /** "BaseDamagePerTick" -> "Base damage per tick"; a run of capitals stays: "AP ratio" */
 export function spelledOut(name: string) {

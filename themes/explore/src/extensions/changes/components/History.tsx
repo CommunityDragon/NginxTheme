@@ -1,11 +1,14 @@
-// Everything patches did to one champion, the newest first.
+// Everything patches did to one champion, or to another thing, the newest first.
 import type { FunctionComponent } from "preact";
-import { TitleSelect } from "../../../components/TitleSelect";
+import { ThingHeader } from "../../../components/ThingHeader";
 import type { Translate } from "../../../lib/dict";
-import { championNumbersUrl } from "../../../lib/numbers-url";
+import { championNumbersUrl, hasNumbers, thingNumbersUrl } from "../../../lib/numbers-url";
+import { smallPicture } from "../../../lib/small-picture";
 import { addressOf } from "../state/address";
 import type { Changes } from "../state/changes";
-import { patchName } from "../state/names";
+import { modeOfItem, nameLang, patchName } from "../state/names";
+import { pageOf, pictureOf, signClass, titleKey } from "../state/other-games";
+import { entryName } from "../state/values";
 import { PartList } from "./EntryCard";
 import { Notice } from "./Notice";
 
@@ -15,59 +18,22 @@ export interface HistoryProps {
   changes: Changes;
 }
 
-/** the champion's name and a card per patch */
+/** the name and a card per patch */
 export const History: FunctionComponent<HistoryProps> = ({ t, changes }) => {
-  const { list, lang } = changes.champions.value;
-  const { champion: key } = changes.picks.value;
-  const champion = list.find((one) => one.key === key);
   const moments = changes.history.value;
-
   return (
     <>
-      <div class="view-header changes-header">
-        {/* a champion who is gone, or of another mode, has no portrait in the list */}
-        <span class="view-header__portrait">{champion && <img src={champion.icon} alt="" />}</span>
-        <div class="view-header__names">
-          <TitleSelect
-            label={t("champions")}
-            title={champion?.name ?? (list.length > 0 ? key : "")}
-            lang={lang}
-            picked={key}
-            onPick={(value) => changes.pick({ champion: value })}
-          >
-            {list.map((one) => (
-              <option key={one.key} value={one.key}>
-                {one.name}
-              </option>
-            ))}
-          </TitleSelect>
-          <p>{moments && t("changedIn", { n: moments.length })}</p>
-        </div>
-        <div class="view-header__tools">
-          {/* a champion of another mode or one who is gone has none */}
-          {champion && (
-            <a class="btn" href={championNumbersUrl(changes.game, key)}>
-              {t("numbers")}
-            </a>
-          )}
-          <a
-            class="btn"
-            href={addressOf({})}
-            onClick={(e) => {
-              e.preventDefault();
-              changes.pick({});
-            }}
-          >
-            {t("toPatch")}
-          </a>
-        </div>
-      </div>
+      {changes.picks.value.champion ? (
+        <ChampionHeader t={t} changes={changes} />
+      ) : (
+        <OtherHeader t={t} changes={changes} />
+      )}
       {moments ? (
         <div class="changes-cards">
           {moments.map(({ patch, parts }) => (
             <article key={patch} class="changes-card changes-entry">
               <header class="changes-entry__header">
-                <h3>{patchName(patch, t)}</h3>
+                <h3>{patchName(changes.nameOfVersion(patch), t)}</h3>
                 <a class="text-link" href={`/${changes.game}/${patch}/${addressOf({})}`}>
                   {t("wholePatch")}
                 </a>
@@ -85,4 +51,96 @@ export const History: FunctionComponent<HistoryProps> = ({ t, changes }) => {
 
 if (import.meta.env.MODE === "development") {
   History.displayName = "History";
+}
+
+/** a champion of League or TFT: the title opens the list of all of them */
+function ChampionHeader({ t, changes }: HistoryProps) {
+  const { list, lang } = changes.champions.value;
+  const { champion: key } = changes.picks.value;
+  const champion = list.find((one) => one.key === key);
+  const moments = changes.history.value;
+
+  return (
+    <ThingHeader
+      icon={champion?.icon}
+      label={t("champions")}
+      name={champion?.name ?? (list.length > 0 ? key : "")}
+      lang={lang}
+      picked={key}
+      rows={list}
+      onPick={(picked) => changes.pick({ champion: picked })}
+      subtitle={moments && t("changedIn", { n: moments.length })}
+    >
+      {/* a champion of another mode or one who is gone has none */}
+      {champion && (
+        <a class="btn" href={championNumbersUrl(changes.game, key)}>
+          {t("numbers")}
+        </a>
+      )}
+      <ToPatch t={t} changes={changes} />
+    </ThingHeader>
+  );
+}
+
+/** an item, a rune, an agent, a card … */
+function OtherHeader({ t, changes }: HistoryProps) {
+  const [kind, key] = changes.picks.value.thing.split("/");
+  const { folder = "", entry } = changes.subject.value ?? {};
+  const picture = entry && pictureOf(folder, entry);
+  const page = entry && pageOf(folder, kind, entry.key);
+  const numbers = entry && numbersOf(changes.game, kind, key);
+  const moments = changes.history.value;
+  const title = t(titleKey("changed", changes.game, kind));
+
+  return (
+    <ThingHeader
+      icon={picture && smallPicture(picture, 80)}
+      look={signClass(entry?.picture)}
+      label={title}
+      name={moments && entryName(entry ?? { name: {}, key })}
+      lang={nameLang(entry?.name)}
+      picked={key}
+      onPick={() => {}}
+      subtitle={moments && `${title} · ${t("changedIn", { n: moments.length })}`}
+    >
+      {page && (
+        <a class="btn" href={page}>
+          {t("overview")}
+        </a>
+      )}
+      {numbers && (
+        <a class="btn" href={numbers}>
+          {t("numbers")}
+        </a>
+      )}
+      <ToPatch t={t} changes={changes} />
+    </ThingHeader>
+  );
+}
+
+/** the page with the numbers of an item or a rune of League; the copies for other modes have none */
+function numbersOf(game: string, kind: string, id: string) {
+  if (game !== "lol" || !hasNumbers("lol/latest")) {
+    return undefined;
+  }
+  if (kind === "items" && !modeOfItem(Number(id))) {
+    return thingNumbersUrl("item", id);
+  }
+  return kind === "runes" ? thingNumbersUrl("rune", id) : undefined;
+}
+
+/** back to what the patch changed */
+function ToPatch({ t, changes }: HistoryProps) {
+  return (
+    <a
+      class="btn"
+      href={addressOf({})}
+      onClick={(e) => {
+        e.preventDefault();
+        changes.pick({});
+      }}
+    >
+      {t("toPatch")}
+    </a>
+  );
 }

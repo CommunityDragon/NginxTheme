@@ -1,7 +1,8 @@
-// The view's main column: what a patch changed, or what patches did to one champion.
+// The view's main column: what a patch changed, or what patches did to one champion, item, agent …
 import type { FunctionComponent } from "preact";
 import { KindBar } from "../../../components/KindBar";
 import type { Translate } from "../../../lib/dict";
+import { historyOf } from "../state/address";
 import type { Changes } from "../state/changes";
 import { isAnythingFitting } from "../state/fitting";
 import { isOtherGame } from "../state/other-games";
@@ -21,9 +22,9 @@ export interface ChangesViewProps {
   changes: Changes;
 }
 
-/** everything in #center: a patch with its texts beside all the rest, or a champion */
+/** everything in #center: a patch with its texts beside all the rest, or the history of a thing */
 export const ChangesView: FunctionComponent<ChangesViewProps> = ({ t, changes }) => {
-  if (changes.picks.value.champion) {
+  if (historyOf(changes.picks.value)) {
     return <History t={t} changes={changes} />;
   }
   const isTexts = changes.texts.isShown.value;

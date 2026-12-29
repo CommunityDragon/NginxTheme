@@ -113,7 +113,7 @@ export interface BuildInfo extends Omit<PatchInfo, "patch"> {
   build: string;
 }
 
-/** what one patch did to a champion */
+/** what one patch did to a champion, an item, an agent … */
 export interface Moment {
   patch: string;
   parts: Part[];
@@ -153,9 +153,9 @@ export const changesFolder = (game: string, patch: string, build = "") =>
 export const patchChanges = (folder: string, signal: AbortSignal) =>
   askService<PatchChanges>(`/changes/${folder}.json`, signal);
 
-/** all patches that changed a champion, newest first */
-export const championHistory = (game: string, champion: string, signal: AbortSignal) =>
-  askService<Moment[]>(`/changes/${game}/history/champions/${champion}.json`, signal);
+/** all patches that changed a thing ("champions/ahri", "items/3153"), newest first */
+export const thingHistory = (game: string, place: string, signal: AbortSignal) =>
+  askService<Moment[]>(`/changes/${game}/history/${place}.json`, signal);
 
 export const tftChampions = (signal: AbortSignal) =>
   askService<TftChampion[]>("/changes/tft/champions.json", signal);

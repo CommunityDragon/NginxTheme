@@ -42,7 +42,7 @@
   "failed": "No se han podido cargar los cambios. Inténtalo de nuevo enseguida.",
   "again": "Reintentar",
   "noPatch": "Esta versión aún no se ha comparado con la anterior.",
-  "neverChanged": "Ninguna versión que tenemos ha cambiado a este campeón.",
+  "neverChanged": "Ninguna versión que tenemos ha cambiado esto.",
   "onLatest": "Abrir la última versión",
   "noMatch": "Nada de lo que cambió tiene esto en su nombre.",
   "noNumbers": "No ha cambiado ningún número.",
