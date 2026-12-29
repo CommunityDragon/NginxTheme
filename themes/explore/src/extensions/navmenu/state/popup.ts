@@ -1,4 +1,4 @@
-// The shared popup under the nav (an overlay box): the three panels (#gpop, #ppop, #lpop) move
+// The shared popup under the nav (an overlay box): the panels (#gpop, #tpop, #ppop, #lpop) move
 // into it (ext.page.move), each with its trigger, and leave the native popover behind.
 import type { PageExt } from "../../../api";
 import { onAbort, restoreAttributes } from "./restore";
@@ -35,7 +35,7 @@ export function sharedPopup(
   const triggers: HTMLElement[] = [];
   const panels: HTMLElement[] = [];
   let reopen = -1;
-  for (const id of ["gpop", "ppop", "lpop"]) {
+  for (const id of ["gpop", "tpop", "ppop", "lpop"]) {
     const panel = doc.getElementById(id);
     const trigger = nav.querySelector<HTMLElement>(`[popovertarget="${id}"]`);
     if (!panel || !trigger) {

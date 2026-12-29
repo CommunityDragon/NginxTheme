@@ -5,7 +5,7 @@
 
 /* menu descriptions come with the lazy dictionary: hidden until it is merged (boot/i18n.ts adds
    .is-dictionary-loading, core/ext/lazy-dict.ts drops it), so they never flash in English */
-.is-dictionary-loading :is(#ppop, #lpop) small {
+.is-dictionary-loading :is(#tpop, #ppop, #lpop) small {
   visibility: hidden;
 }
 

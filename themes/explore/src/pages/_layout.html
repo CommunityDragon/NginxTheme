@@ -65,6 +65,7 @@
       <svg class=i><use href=#i-down /></svg>
     </button>
   </nav><span class=site-nav__separator></span>
+  <button class=navlink id=toolsBtn popovertarget=tpop aria-haspopup=true><span data-i=footer.tools>Tools</span><svg class=i><use href=#i-down /></svg></button>
   <button class=navlink id=projBtn popovertarget=ppop aria-haspopup=true><span data-i=navbar.projects>Projects</span><svg class="i site-nav__burger-icon"><use href=#i-menu /></svg><svg class=i><use href=#i-down /></svg></button>
   <button class=navlink id=linksBtn popovertarget=lpop aria-haspopup=true><span data-i=navbar.links>Links</span><svg class=i><use href=#i-down /></svg></button>
   <div class=site-nav__spacer></div>
@@ -76,6 +77,9 @@
 <div popover id=gpop class="popover-menu glass">
   %games%<a href=/{g}/latest/ data-g={g}><img class=gi src=%img:badge-{g}% alt=""><span class=tx><span{#tr} data-i=games.{g}{/tr}>{name}</span><small data-i=games.live>Live</small></span></a>%/games%
 </div>
+<div popover id=tpop class="popover-menu glass">
+  <a href="/lol/latest/?view=extensions"><svg class=i><use href=#i-blocks /></svg><span class=tx><span data-i=tools.extensions>Extensions</span><small data-i=views.extensions>Small additions to this site. Add one with a click.</small></span></a>
+</div>
 <div popover id=ppop class="popover-menu glass">
   <a href=/ class=on><svg class=i><use href=#i-layers /></svg><span class=tx><span data-i=navbar.projectsMenu.raw.title>RAW</span><small data-i=navbar.projectsMenu.raw.description>All raw assets extracted from League of Legends LCU and game client</small></span></a>
   <a href=https://cdn.communitydragon.org><svg class=i><use href=#i-globe /></svg><span class=tx><span data-i=navbar.projectsMenu.cdn.title>CDN</span><small data-i=navbar.projectsMenu.cdn.description>A CDN that serves Riot's static data and assets from short, stable URLs</small></span></a>
@@ -84,7 +88,7 @@
   <a href=https://github.com/CommunityDragon/Data><svg class=i><use href=#i-hash /></svg><span class=tx><span data-i=navbar.projectsMenu.hashes.title>Hashes</span><small data-i=navbar.projectsMenu.hashes.description>A repository containing all known file hashes from Riot Games</small></span></a>
 </div>
 <div popover id=lpop class="popover-menu glass">
-  <a href=https://github.com/communitydragon/docs/blob/master/assets.md><svg class=i><use href=#i-book /></svg><span class=tx><span data-i=navbar.linksMenu.docs.title>Docs</span><small data-i=navbar.linksMenu.docs.description>Documentation about Riot's game data and related tools</small></span></a>
+  <a href=%global%https://www.communitydragon.org/docs%/global%%cn%https://www.communitydragon.cn/docs%/cn%><svg class=i><use href=#i-book /></svg><span class=tx><span data-i=navbar.linksMenu.docs.title>Docs</span><small data-i=navbar.linksMenu.docs.description>Documentation about Riot's game data and related tools</small></span></a>
   <a href=https://github.com/communitydragon><svg class=i><use href=#i-ext /></svg><span class=tx><span data-i=navbar.linksMenu.github.title>GitHub</span><small data-i=navbar.linksMenu.github.description>Our GitHub page with all our repos and tools</small></span></a>
   %global%
   <a href=https://discord.gg/rZQwuek><svg class=i><use href=#i-link /></svg><span class=tx><span data-i=navbar.linksMenu.discord.title>Discord</span><small data-i=navbar.linksMenu.discord.description>Our Community's Discord group. Feel free to join for discussions and questions</small></span></a>

@@ -63,32 +63,32 @@
 .nav-menu__popup .popover-menu.is-leaving {
   pointer-events: none;
 }
-/* panel layout after shadcn's navbar: no heading, Projects/Links 400px, two columns of 500px from md,
-   600px from lg; Games is two columns sized to its items */
-.nav-menu__popup :is(#gpop, #ppop, #lpop):not([hidden]) {
+/* panel layout after shadcn's navbar: no heading, Tools/Projects/Links 400px, two columns of 500px
+   from md, 600px from lg; Games is two columns sized to its items */
+.nav-menu__popup :is(#gpop, #tpop, #ppop, #lpop):not([hidden]) {
   display: grid;
   gap: 4px;
 }
-.nav-menu__popup :is(#ppop, #lpop) {
+.nav-menu__popup :is(#tpop, #ppop, #lpop) {
   width: 400px;
 }
-/* descriptions: three lines, enough for the longest translations (de, fr, es, nl) */
+/* descriptions: four lines, enough for the longest translations (de, fr, es, nl, ru) */
 .nav-menu__popup .popover-menu small {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
   overflow: hidden;
 }
 @media (min-width: 768px) {
-  .nav-menu__popup :is(#gpop, #ppop, #lpop) {
+  .nav-menu__popup :is(#gpop, #tpop, #ppop, #lpop) {
     grid-template-columns: 1fr 1fr;
   }
-  .nav-menu__popup :is(#ppop, #lpop) {
+  .nav-menu__popup :is(#tpop, #ppop, #lpop) {
     width: 500px;
   }
 }
 @media (min-width: 1024px) {
-  .nav-menu__popup :is(#ppop, #lpop) {
+  .nav-menu__popup :is(#tpop, #ppop, #lpop) {
     width: 600px;
   }
 }

@@ -1,0 +1,97 @@
+// The Tools menu: what this site can show of the current game besides its files. The shell has
+// only the Extensions link, which every game has; the others are put before it here, because the
+// critical path has no bytes left for them.
+import { t } from "../../../api";
+import { escapeHtml } from "../../../lib/html";
+import { onAbort } from "./restore";
+import { icon } from "./words";
+
+/** a tool: a view (?view=) of a game */
+interface Tool {
+  /** the view's name; its title is the text tools.<view> */
+  view: string;
+  icon: string;
+  /** the text's key, when it is not tools.<view>Desc */
+  text?: string;
+  /** the folder the view opens in, below the patch; left out: the patch itself */
+  folder?: string;
+}
+
+/** a tool and the game it belongs to */
+type GameTool = [game: string, tool: Tool];
+
+const CHANGES: Tool = { view: "changes", icon: "changes", text: "views.changes" };
+const INSIDE: Tool = { view: "inside", icon: "search" };
+
+const NUMBERS: Tool = { view: "numbers", icon: "sword" };
+const SOUNDS: Tool = { view: "sounds", icon: "voice" };
+const MODEL: Tool = { view: "model", icon: "cube", folder: "game/data/characters/ahri/" };
+const MAP: Tool = { view: "map", icon: "map", folder: "game/data/maps/mapgeometry/map11/" };
+const CDN: Tool = { view: "cdn", icon: "globe" };
+
+const TFT_SET: Tool = { view: "tftset", icon: "sword" };
+const TFT_MODELS: Tool = { view: "models", icon: "cube" };
+const TFT_PLANNER: Tool = { view: "tftplan", icon: "layers", text: "views.tftplan" };
+
+const AGENTS: Tool = { view: "agents", icon: "sword" };
+const FIGHTERS: Tool = { view: "fighters", icon: "sword" };
+const CARDS: Tool = { view: "cards", icon: "sword" };
+
+const TOOLS: Record<string, Tool[]> = {
+  lol: [NUMBERS, MODEL, MAP, SOUNDS, CHANGES, INSIDE, CDN],
+  tft: [TFT_SET, TFT_MODELS, TFT_PLANNER, CHANGES, INSIDE],
+  val: [AGENTS, { ...CHANGES, text: "views.changes_val" }],
+  "2xko": [FIGHTERS, { ...CHANGES, text: "views.changes_2xko" }],
+  lor: [CARDS, { ...CHANGES, text: "views.changes_lor" }],
+};
+
+/** the home page's: some of every game */
+const MIXED: GameTool[] = [
+  ["lol", NUMBERS],
+  ["lol", MODEL],
+  ["lol", MAP],
+  ["lol", SOUNDS],
+  ["lol", CHANGES],
+  ["tft", TFT_SET],
+  ["tft", TFT_MODELS],
+  ["val", AGENTS],
+  ["2xko", FIGHTERS],
+  ["lor", CARDS],
+  ["lol", INSIDE],
+];
+
+/** the tools for the page's game, or the mix on the home page and in a game without its own */
+function toolsOfPage(): GameTool[] {
+  const { pageType, gameRoot } = window.CD;
+  const own = pageType === "home" ? undefined : TOOLS[gameRoot];
+  return own ? own.map((tool) => [gameRoot, tool]) : MIXED;
+}
+
+/** a tool's link, in the markup of the shell's menus */
+function toolLink([game, tool]: GameTool, channel: string): HTMLAnchorElement {
+  const link = document.createElement("a");
+  link.href = `/${game}/${channel}/${tool.folder ?? ""}?view=${tool.view}`;
+  link.classList.toggle("on", window.CD.view === tool.view);
+
+  const title = escapeHtml(t(`tools.${tool.view}`));
+  const text = escapeHtml(t(tool.text ?? `tools.${tool.view}Desc`));
+  link.innerHTML = `${icon(tool.icon)}<span class=tx><span>${title}</span><small>${text}</small></span>`;
+  return link;
+}
+
+/** puts the tools of the page's game into the Tools menu */
+export function addTools(signal: AbortSignal) {
+  const extensions = document.querySelector("#tpop > a");
+  if (!extensions) {
+    return;
+  }
+
+  // the test server's files stay the test server's
+  const channel = location.pathname.split("/")[2] === "pbe" ? "pbe" : "latest";
+  for (const tool of toolsOfPage()) {
+    const link = toolLink(tool, channel);
+    extensions.before(link);
+    // turned off: the menu has the link the shell's markup has
+    onAbort(signal, () => link.remove());
+  }
+}

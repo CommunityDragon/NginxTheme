@@ -1,4 +1,4 @@
-// The phone sheet's markup: search, games, pins, projects, community links, this page, settings
+// The phone sheet's markup: search, games, pins, tools, projects, community links, this page, settings
 // and the theme, with Support us at the bottom, from the desktop menus' links.
 import type { PageExt } from "../../../api";
 import { escapeHtml } from "../../../lib/html";
@@ -58,6 +58,7 @@ export function sheetMarkup(mount: PageExt["page"]["mount"]): SheetMarkup {
     searchButton,
     section(word("games.label", "Games"), "mgm", games),
     pinsSection,
+    section(word("footer.tools", "Tools"), "phone-menu__projects", cloneChildren("tpop")),
     section(word("navbar.projects", "Projects"), "phone-menu__projects", cloneChildren("ppop")),
     section(word("footer.community", "Community"), "phone-menu__links", communityLinks),
   );

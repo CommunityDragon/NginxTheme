@@ -1,5 +1,5 @@
-// Nav menus as one NavigationMenu, after shadcn's navigation-menu (Base UI): the three panels
-// (#gpop, #ppop, #lpop) move into one shared popup under the nav. Opening scales it in from the
+// Nav menus as one NavigationMenu, after shadcn's navigation-menu (Base UI): the panels
+// (#gpop, #tpop, #ppop, #lpop) move into one shared popup under the nav. Opening scales it in from the
 // trigger; moving to another trigger slides its width, height and position over, while the old
 // panel slides out one way and the new one in from the other, by trigger order. Opens on hover
 // (mouse) or click, closes on leave, outside press or Esc; arrows and Tab move through it.
@@ -9,12 +9,12 @@
 // The setup does, in order:
 // 1. the CSS (ext.page.style) and the nav (claimed: this owns it while on);
 // 2. the shared popup (overlay) with the panels moved into it, the current game marked in it, and
-//    the extra links;
+//    the tools and the extra links;
 // 3. the desktop panel, the sheet's history entry and the phone menu;
 // 4. the panel's input: hover, clicks and keys;
 // 5. the first open: the panel a native popover had open, else the phone's sheet built ahead, or
 //    the panel of a trigger already under the pointer.
-// Turned off, the three menus are native popovers again, as the page loaded them (state/popup.ts,
+// Turned off, the menus are native popovers again, as the page loaded them (state/popup.ts,
 // state/phone-menu.ts and the listeners undo themselves on ext.signal).
 import { defineExtension } from "../../api";
 import type manifest from "./manifest";
@@ -25,6 +25,7 @@ import { panelInput } from "./state/panel-input";
 import { phoneMenu } from "./state/phone-menu";
 import { markCurrentGame, sharedPopup } from "./state/popup";
 import { sheetHistory } from "./state/sheet-history";
+import { addTools } from "./state/tools";
 
 /** turns the nav's menus into one animated panel, and the phone's sheet */
 export default defineExtension<typeof manifest>((ext) => {
@@ -42,6 +43,7 @@ export default defineExtension<typeof manifest>((ext) => {
 
   const popup = sharedPopup(ext, nav, menuButton, phone);
   markCurrentGame(ext.signal);
+  addTools(ext.signal);
   addExtraLinks(ext.signal);
   window.CD?.translateTree?.(popup.popup);
 
