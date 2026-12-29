@@ -50,6 +50,18 @@ export const GAME_VIEW_DESCRIPTIONS: Record<string, [string, string]> = {
     "views.changes_lor",
     "What each patch changed: cards, champions and everything new.",
   ],
+  "val/sounds": [
+    "views.sounds_val",
+    "What every agent says, the announcers and the maps, to play and download.",
+  ],
+  "2xko/sounds": [
+    "views.sounds_2xko",
+    "Every fighter's voice lines and effects, the announcer and the music, to play and download.",
+  ],
+  "tft/sounds": [
+    "views.sounds_tft",
+    "The sounds of champions, Little Legends, arenas and booms, the announcers and the music, to play and download.",
+  ],
 };
 
 /** seo.v.<view> -> the view's English description */

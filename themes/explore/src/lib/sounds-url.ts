@@ -1,6 +1,8 @@
-// The address of the voice lines (src/extensions/sounds), for the pages that link to it.
+// The address of the voice lines and sounds (src/extensions/sounds), for the pages that link to them, and
+// what has them.
+import { numberOf } from "./valorant.ts";
 
-/** the channels that always have them; a page of an older patch links to latest */
+/** the channels of League that always have them; a page of an older patch links to latest */
 const CHANNELS = /^lol\/(?:latest|pbe)$/;
 
 /** the page with a skin's voice lines: `alias` is the champion's ("Ahri"), `skinId` the skin's (103014) */
@@ -8,3 +10,25 @@ export function soundsUrl(patch: string, alias: string, skinId = 0) {
   const skin = skinId % 1000;
   return `/${CHANNELS.test(patch) ? patch : "lol/latest"}/?view=sounds&champion=${alias.toLowerCase()}${skin ? `&skin=${skin}` : ""}`;
 }
+
+/** the games with files that list the sounds of each version */
+const LISTED =
+  /^(?:val\/(?:latest|\d+\.\d+\.\d+\.\d+)|2xko\/(?:latest|\d+\.\d+\.\d+)|tft\/(?:latest|pbe|\d+\.\d+))$/;
+
+/** versions that came without names or without sounds */
+const WITHOUT_LISTS = ["val/11.00.00.3635925", "2xko/1.0.1"];
+
+/** the first version of VALORANT with its recordings among its files: 7.06 */
+const FIRST_OF_VALORANT = 706;
+
+/** whether the version ("val/latest") has them and the visitor did not turn the page off */
+export const hasSoundLists = (version: string) =>
+  LISTED.test(version) &&
+  !WITHOUT_LISTS.includes(version) &&
+  numberOf(version) >= FIRST_OF_VALORANT &&
+  !window.CD.disabledExtensions.sounds;
+
+/** the page of a list: an agent, a fighter or a champion by the id in the files, a little legend or an
+ *  arena by its number */
+export const soundListUrl = (version: string, id: string | number) =>
+  `/${version}/?view=sounds&list=${id}`;

@@ -1,0 +1,88 @@
+/* The page of the games with lists of their sounds (catalog.tsx), besides what sounds.css has */
+
+/* ---- whose sounds ---- */
+.sounds-header .title-select {
+  text-align: left;
+}
+.sounds-header .title-select h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sounds-header .view-version {
+  margin: 0;
+}
+.sounds-header .view-header__tools .chip {
+  height: 36px;
+  border-radius: 11px;
+}
+/* as wide while it says how much is there */
+.sounds-header__save span span {
+  display: block;
+}
+.sounds-header__save span:has(> span) {
+  display: grid;
+}
+.sounds-header__save span > span {
+  grid-area: 1 / 1;
+}
+.sounds-header__save span[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+/* ---- which of them ---- */
+.sounds-toolbars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+.sounds-toolbars .sounds-toolbar {
+  margin: 0;
+}
+.sounds-filters {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.sounds-filters .filter-select {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 220px;
+  height: 34px;
+}
+.sounds-filters .filter-select > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sounds-filters .filter-select .i {
+  flex: none;
+}
+
+/* ---- the lists over the page ---- */
+.sounds-picker {
+  display: grid;
+  gap: 2px;
+}
+
+@media (max-width: 640px) {
+  .sounds-header .view-version {
+    flex: none;
+  }
+  /* they scroll sideways, as the filters of other lists do */
+  .sounds-filters {
+    margin-inline: -4px;
+    padding: 2px 4px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  .sounds-filters .filter-select {
+    flex: none;
+  }
+}
+@media (pointer: coarse) {
+  .sounds-header .view-header__tools .chip,
+  .sounds-filters .filter-select {
+    height: 44px;
+  }
+}

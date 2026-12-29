@@ -772,16 +772,37 @@ map, and the hash what was picked since: another map, its version, where the cam
 
 ### Voice lines (`sounds`)
 
-`?view=sounds&champion=ahri&skin=14` plays a champion's voice and effects and offers them for
-download. The recordings come from a service of ours, on this site under `/sounds/`, which reads them from
-the game's archives. Only the newest patches and PBE have them.
+`?view=sounds` plays what the characters of a game say, its effects and its music, and offers them for
+download. It is two pages with one player (`state/player.ts`) and one look of the rows
+(`components/SoundGroups.tsx`), because the sounds come in two ways. Its tests are in `tooling/sounds/`.
 
+**League**: `?view=sounds&champion=ahri&skin=14`. The recordings come from a service of ours, on this site
+under `/sounds/`, which reads them from the game's archives. Only the newest patches and PBE have them.
+
+- The state is `state/sounds.ts`, the components are `Sounds*.tsx`.
 - `state/moments.ts` turns the game's name of an event into a group and a title: `Kill3DYasuo` is
-  "Yasuo" under takedowns. Its tests are in `tooling/sounds/`.
+  "Yasuo" under takedowns.
 - The strip of skins (`src/components/SkinStrip.tsx`) and the skins' names
   (`src/lib/champion-skins.ts`) are shared with the 3D viewer. The call to the service
   (`src/lib/service.ts`) is shared with the search inside files.
 - Other pages link here with `soundsUrl()` (`src/lib/sounds-url.ts`).
+
+**VALORANT, 2XKO and Teamfight Tactics**: `?view=sounds&list=wushu&lang=ja_jp`. Each version has lists of
+its sounds beside its files, `cdragon/sounds/index.json` and one for each agent, fighter, champion, arena
+and so on. A line of a list has its recordings by language.
+
+- The state is `state/catalog.ts`, the components are `Catalog*.tsx`, and all of it is a chunk of its own
+  (`catalog.tsx`), so that League's page does not load it.
+- What is different in each game is in `state/games.ts` (the groups of the side column, the order of the
+  moments) and in `state/valorant.ts`, `two-xko.ts` and `tft.ts`, which name the lists and say what a line
+  is: at which moment, about whom, for which skin. A new game with such lists needs one more of these.
+- `state/recordings.ts` plays and saves a recording. Most are files. Some are a place in a zip file, of
+  which it asks the server for only those bytes.
+- A conversation is one entry with two parts, the second from the other one's list.
+- "Download all" (`state/saving.ts`, `state/zip-file.ts`) makes the zip in the browser, of what the filters
+  leave.
+- Other pages link here with `soundListUrl()` when `hasSoundLists()` (`src/lib/sounds-url.ts`). A little
+  legend or an arena is found by its number too.
 
 ### Added extensions (`store`)
 

@@ -40,9 +40,13 @@ const CARDS: Tool = { view: "cards", icon: "sword" };
 
 const TOOLS: Record<string, Tool[]> = {
   lol: [NUMBERS, SKINS, MODEL, MAP, SOUNDS, CHANGES, INSIDE, CDN],
-  tft: [TFT_SET, TFT_MODELS, TFT_PLANNER, CHANGES, INSIDE],
-  val: [AGENTS, { ...CHANGES, text: "views.changes_val" }],
-  "2xko": [FIGHTERS, { ...CHANGES, text: "views.changes_2xko" }],
+  tft: [TFT_SET, TFT_MODELS, TFT_PLANNER, { ...SOUNDS, text: "views.sounds_tft" }, CHANGES, INSIDE],
+  val: [AGENTS, { ...SOUNDS, text: "views.sounds_val" }, { ...CHANGES, text: "views.changes_val" }],
+  "2xko": [
+    FIGHTERS,
+    { ...SOUNDS, text: "views.sounds_2xko" },
+    { ...CHANGES, text: "views.changes_2xko" },
+  ],
   lor: [CARDS, { ...CHANGES, text: "views.changes_lor" }],
 };
 
