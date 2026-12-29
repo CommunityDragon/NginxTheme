@@ -2,6 +2,7 @@
 // names in every language and a picture in the client's data, the others the words of their file.
 import { gameDataRoot, lolGameDataUrl } from "../../../lib/game-data";
 import { getLocalized, langAttributeOf } from "../../../lib/localized";
+import { serviceUrl } from "../../../lib/service-url";
 import { FIRST_MAPS, MAPS_FOLDER } from "./address.ts";
 
 export interface MapEntry {
@@ -121,7 +122,7 @@ export async function loadMaps(patch: string, howlingAbyss: string): Promise<Map
 /** the maps' files by folder */
 async function listFiles(patch: string) {
   const list = async (folder: string): Promise<FileJson[]> => {
-    const response = await fetch(`/json/${patch}/${MAPS_FOLDER}${folder}`);
+    const response = await fetch(serviceUrl("json", `/${patch}/${MAPS_FOLDER}${folder}`));
     return response.ok ? response.json() : [];
   };
   const wanted = GROUPS.flatMap(({ folders }) => folders);

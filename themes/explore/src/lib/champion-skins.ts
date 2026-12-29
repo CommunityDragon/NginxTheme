@@ -2,6 +2,7 @@
 // chromas from the client's data, any other character's by number from the listing of its skins folder.
 import { gameDataRoot, lolGameDataUrl } from "./game-data";
 import { getLocalized } from "./localized";
+import { serviceUrl } from "./service-url";
 
 /** a skin's recolour */
 export interface Chroma {
@@ -102,7 +103,7 @@ export async function championSkins(
 }
 
 async function listedSkins(patch: string, character: string): Promise<SkinList> {
-  const url = `/json/${patch}/game/data/characters/${character}/skins/`;
+  const url = serviceUrl("json", `/${patch}/game/data/characters/${character}/skins/`);
   const files: { name: string }[] = await fetch(url).then((response) => response.json());
   const skins = files
     .flatMap(({ name }) => /^skin(\d+)\.bin\.json$/.exec(name)?.slice(1).map(Number) ?? [])

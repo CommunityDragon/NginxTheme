@@ -1,6 +1,7 @@
 // The root of a game other than the main one (/tft/, /val/, ...): its export folders and the last
 // export, cached per game (cd.feed.<game>)
 import GAMES from "virtual:cd-games-land";
+import { serviceUrl } from "../../../lib/service-url";
 import { type Entry, fetchJson, listFolders, versionFolders } from "./listing";
 
 /** a game's export.json: what the exporter wrote */
@@ -62,10 +63,10 @@ export function readGame(CD: CDGlobal, game: string): Game | null {
 /** the game's folders and its latest/ and pbe/ exports, fresh */
 export async function fetchGame(game: string): Promise<Game> {
   const [root, top, latestExport] = await Promise.all([
-    listFolders(`/json/${game}/`),
+    listFolders(serviceUrl("json", `/${game}/`)),
     // latest/'s folders only for its set_N: LoR's latest/ alone lists ~400 KB of loose files
     usesSets(game)
-      ? listFolders(`/json/${game}/latest/`).catch(() => [] as Entry[])
+      ? listFolders(serviceUrl("json", `/${game}/latest/`)).catch(() => [] as Entry[])
       : ([] as Entry[]),
     fetchJson<Export>(`/${game}/latest/cdragon/export.json`).catch(() => undefined),
   ]);

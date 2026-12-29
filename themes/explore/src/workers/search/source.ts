@@ -2,6 +2,8 @@
 // the exporter's own list, and a version string that changes whenever the file does (so a cached
 // index can be revalidated without downloading it).
 
+import { serviceUrl } from "../../lib/service-url.ts";
+
 const EXPORTED_LIST = "files.exported.txt";
 /** the lists a patch can have, the most complete first */
 const LISTS = ["files.all.txt", EXPORTED_LIST];
@@ -16,7 +18,7 @@ export type ListVersion = { version: string; size: number } | null;
 /** Version + uncompressed size from the nginx JSON listing (HEAD lacks a length when gzipped). */
 export async function fetchListVersion(base: string, patch: string): Promise<ListVersion> {
   try {
-    const response = await fetch(`${base}/json/${patch}/cdragon/`, {
+    const response = await fetch(base + serviceUrl("json", `/${patch}/cdragon/`), {
       cache: "no-cache",
     });
     if (response.ok) {

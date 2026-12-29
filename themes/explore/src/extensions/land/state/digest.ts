@@ -13,6 +13,7 @@
 // The digest is a few KB, so it lives in localStorage (stored-digest.ts). A cached copy renders at
 // once; a stale one is refreshed in the background and re-rendered.
 import { MAIN, OTHER } from "virtual:cd-games-land";
+import { serviceUrl } from "../../../lib/service-url";
 import { type GameFolders, liveDir } from "./game";
 import { fetchHomeData } from "./home-data";
 import { compareVersions, type Entry, fetchJson, listFolders, versionFolders } from "./listing";
@@ -113,7 +114,7 @@ const folderTime = (entries: Entry[], name: string) =>
   Date.parse(entries.find((entry) => entry.name === name)?.mtime || "") || undefined;
 
 const gameFolders = (game: string): Promise<GameFolders> =>
-  listFolders(`/json/${game}/`)
+  listFolders(serviceUrl("json", `/${game}/`))
     .then((entries) => ({
       p: versionFolders(entries),
       lt: folderTime(entries, "latest"),
@@ -128,8 +129,8 @@ export async function fetchDigest(
   early?: (digest: Digest) => void,
 ): Promise<Digest> {
   const [root, pbe, liveVersion, pbeVersion, status, ...others] = await Promise.all([
-    listFolders(`/json/${MAIN}/`),
-    listFolders(`/json/${MAIN}/pbe/`).catch(() => [] as Entry[]),
+    listFolders(serviceUrl("json", `/${MAIN}/`)),
+    listFolders(serviceUrl("json", `/${MAIN}/pbe/`)).catch(() => [] as Entry[]),
     channelVersion("latest"),
     channelVersion("pbe"),
     fetch(`/${MAIN}/status.live.txt`)

@@ -1,6 +1,7 @@
 // Loads a figure, one model of a character's skin: its .bin.json, then the mesh, the skeleton, the
 // textures and the list of animations it names.
 import { type Downloads, ifPresent } from "../scene/downloads.ts";
+import { serviceUrl } from "../service-url.ts";
 import { type Animation, parseAnm } from "./anm.ts";
 import { type Clip, type ClipList, NO_CLIPS, readClips } from "./clips.ts";
 import { loadDefinitions } from "./definitions.ts";
@@ -179,7 +180,9 @@ async function loadDresses(look: SkinModel, parts: MeshPart[], load: LoadTexture
  *  mesh's folder that is named like one ("evelynn_base_tx_cm.png"), the shortest name first */
 async function findTexture(root: string, mesh: string, downloads: Downloads) {
   const folder = mesh.slice(0, mesh.lastIndexOf("/") + 1);
-  const files = await ifPresent(downloads.json<{ name: string }[]>(`/json${root}${folder}`));
+  const files = await ifPresent(
+    downloads.json<{ name: string }[]>(serviceUrl("json", root + folder)),
+  );
   const [found] = (files ?? [])
     .map(({ name }) => name)
     .filter((name) => /_(tx_cm|cm_tx|cm|tx)\.png$/.test(name) && !name.includes("loadscreen"))

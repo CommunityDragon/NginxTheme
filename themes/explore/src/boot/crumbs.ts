@@ -1,6 +1,7 @@
 // The bar above the list: the breadcrumbs, folded to one line, the buttons of extensions for this
 // folder, and the JSON link.
 import { addedRoomKey } from "../lib/added-room";
+import { serviceUrl } from "../lib/service-url";
 import { $, escapeHtml, getStored } from "./dom";
 import { base, pathname } from "./edition";
 import { watchRows } from "./listing";
@@ -50,7 +51,7 @@ export function crumbs() {
   }
   foldedWidth = nav.clientWidth;
   refoldOnResize(nav);
-  ($("jsonA") as HTMLAnchorElement).href = `/json${pathname}`;
+  ($("jsonA") as HTMLAnchorElement).href = serviceUrl("json", pathname);
   watchRows();
 }
 

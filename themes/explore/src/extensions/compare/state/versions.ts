@@ -1,5 +1,6 @@
 // The versions of a game, from the listing nginx writes of its folder.
 import { askService } from "../../../lib/service";
+import { serviceUrl } from "../../../lib/service-url";
 
 const NUMBERED = /^\d+(?:\.\d+)+$/;
 const TEST_SERVER = "pbe";
@@ -9,7 +10,10 @@ const byVersion = new Intl.Collator("en", { numeric: true }).compare;
 
 /** the game's versions, newest first, after its test server if it has one */
 export async function versionsOf(game: string, signal: AbortSignal): Promise<string[]> {
-  const folders = await askService<{ name: string; type: string }[]>(`/json/${game}/`, signal);
+  const folders = await askService<{ name: string; type: string }[]>(
+    serviceUrl("json", `/${game}/`),
+    signal,
+  );
   const names = folders.map(({ name }) => name);
   const numbered = names.filter((name) => NUMBERED.test(name)).sort((a, b) => byVersion(b, a));
   return names.includes(TEST_SERVER) ? [TEST_SERVER, ...numbered] : numbered;

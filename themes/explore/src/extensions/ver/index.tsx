@@ -6,6 +6,7 @@
 // fills the pills and the crumbs again.
 import GAMES from "virtual:cd-games-ver";
 import { defineExtension } from "../../api";
+import { serviceUrl } from "../../lib/service-url";
 import type manifest from "./manifest";
 
 /** a version folder's name ("7.11.16") */
@@ -85,7 +86,7 @@ function readField(json: unknown, field: string, pattern?: RegExp) {
 
 /** a game's newest version folder (/json/lor/ -> "7.11.16"), for a game whose JSON lacks it */
 function newestVersion(game: string) {
-  return fetch(`/json/${game}/`)
+  return fetch(serviceUrl("json", `/${game}/`))
     .then((response) => response.json())
     .then(
       (entries: { name: string; type: string }[]) =>

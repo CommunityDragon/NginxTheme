@@ -3,6 +3,7 @@
 import { MAIN } from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
 import { t } from "../../../api";
+import { serviceUrl } from "../../../lib/service-url";
 import type { Digest, Folder } from "../state/digest";
 import { when } from "../state/format";
 import { majorOf } from "../state/listing";
@@ -40,7 +41,7 @@ export const PatchPicker: FunctionComponent<PatchPickerProps> = ({ digest, CD })
           {season + SEASON_YEAR_OFFSET}
           <small>{CD.format(t("land.season"), { n: season })}</small>
         </h2>
-        <a class="pick__json" href={`/json/${MAIN}/`}>
+        <a class="pick__json" href={serviceUrl("json", `/${MAIN}/`)}>
           <SpriteIcon name="json" class="i sm" />
           JSON
         </a>

@@ -2,6 +2,7 @@
 import { MAIN } from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
 import { t } from "../../../api";
+import { serviceUrl } from "../../../lib/service-url";
 import { bars, season } from "../state/placeholders";
 import { PlaceholderBar } from "./PlaceholderBar";
 import { SpriteIcon } from "./SpriteIcon";
@@ -19,7 +20,7 @@ export const PatchPickerPlaceholder: FunctionComponent<PatchPickerPlaceholderPro
           <PlaceholderBar />
         </span>
       </h2>
-      <a class="pick__json" href={`/json/${MAIN}/`}>
+      <a class="pick__json" href={serviceUrl("json", `/${MAIN}/`)}>
         <SpriteIcon name="json" class="i sm" />
         JSON
       </a>

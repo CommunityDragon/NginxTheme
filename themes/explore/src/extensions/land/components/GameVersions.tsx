@@ -2,6 +2,7 @@
 import GAMES from "virtual:cd-games-land";
 import type { FunctionComponent } from "preact";
 import { t } from "../../../api";
+import { serviceUrl } from "../../../lib/service-url";
 import type { Folder } from "../state/digest";
 import { when } from "../state/format";
 import type { Game } from "../state/game";
@@ -29,7 +30,7 @@ export const GameVersions: FunctionComponent<GameVersionsProps> = ({ data, game,
   <section class="homegrid__main pick" aria-busy={!data} aria-labelledby="pk">
     <header>
       <h2 id="pk">{t("land.versions")}</h2>
-      <a class="pick__json" href={`/json/${game}/`}>
+      <a class="pick__json" href={serviceUrl("json", `/${game}/`)}>
         <SpriteIcon name="json" class="i sm" />
         JSON
       </a>

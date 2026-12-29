@@ -1,6 +1,8 @@
 // Exact sizes and dates by name, from the folder's JSON listing: the listing shows rounded sizes
 // and minutes
 
+import { serviceUrl } from "../../../lib/service-url";
+
 /** each name's exact [size in bytes (-1 if none), modified in ms since 1970 (0 if none)] */
 export type ExactValues = Map<string, [number, number]>;
 
@@ -8,7 +10,7 @@ export type ExactValues = Map<string, [number, number]>;
 export function exactValues(signal?: AbortSignal) {
   let exact: Promise<ExactValues | null> | undefined;
   return () =>
-    (exact ??= fetch(`/json${window.CD.pathname}`, { signal })
+    (exact ??= fetch(serviceUrl("json", window.CD.pathname), { signal })
       .then((response) => (response.ok ? response.json() : null))
       .then((entries: { name: string; mtime?: string; size?: number }[] | null) => {
         if (!Array.isArray(entries)) {
