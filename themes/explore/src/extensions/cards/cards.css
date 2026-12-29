@@ -332,8 +332,10 @@ a.gift-row:hover {
 .art-page .numbers-card {
   min-height: 100%;
 }
+/* one row of facts, whatever the padding around it is */
 .art-page.is-short .numbers-card {
-  min-height: 67px;
+  box-sizing: content-box;
+  min-height: 39px;
 }
 .art-page .stat-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
