@@ -148,15 +148,19 @@ html[data-view-slide]::view-transition-old(root) {
 html[data-view-slide]::view-transition-new(root) {
   animation: none;
 }
+/* where the new page is, from below the site's bar; the old one may be longer, and scrolled */
 html[data-view-slide]::view-transition-group(view-page) {
-  overflow: clip;
-  animation-duration: 0.3s;
+  animation: none;
+  clip-path: inset(var(--slide-under, 0) 0 -100vh);
 }
 html[data-view-slide]::view-transition-old(view-page),
 html[data-view-slide]::view-transition-new(view-page) {
   height: auto;
   animation: 0.3s cubic-bezier(0.3, 0.7, 0.2, 1) both;
   mix-blend-mode: normal;
+}
+html[data-view-slide]::view-transition-old(view-page) {
+  translate: 0 var(--slide-from, 0);
 }
 html[data-view-slide="forward"]::view-transition-old(view-page) {
   animation-name: viewToLeft;
