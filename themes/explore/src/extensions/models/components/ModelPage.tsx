@@ -1,6 +1,6 @@
 // A unit in 3D: the stage with its player, its animations and its parts beside it, and the file to save.
 // Every box has its final size from the start, so nothing moves while the list or a model loads.
-import type { FunctionComponent } from "preact";
+import { Fragment, type FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import { ListHeader } from "../../../components/ListHeader";
 import { ModelStage, type StageForms } from "../../../components/ModelStage";
@@ -9,6 +9,7 @@ import { PlayerBar } from "../../../components/PlayerBar";
 import { clipRows, PlayRows } from "../../../components/PlayRows";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
+import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
 import { hasSet, setPageUrl } from "../../../lib/tft-set";
 import { folderOf } from "../state/library";
 import type { ModelsState } from "../state/models";
@@ -78,21 +79,32 @@ function Header({ t, state }: ModelPageProps) {
   );
 }
 
-/** what else says which unit it is, and the way to the numbers of a champion */
-function About({ t, state: { version, shown } }: ModelPageProps) {
+/** what else says which unit it is, and the way to the numbers of a champion and to its sounds */
+function About({ t, state: { version, shown, form } }: ModelPageProps) {
   const { about, lang, champion } = shown.value?.thing ?? {};
   const hasNumbers = champion && hasSet(version);
-  return (
-    <>
-      {about && <span lang={lang}>{about}</span>}
-      {about && hasNumbers && " · "}
-      {hasNumbers && (
-        <a class="owner-link" href={setPageUrl(version, "champion", champion)}>
-          {t("stats")}
-        </a>
-      )}
-    </>
-  );
+  // what players own has a number, by which its sounds are found
+  const sounds = champion ?? form.value?.model.itemId;
+  const links = [
+    about && <span lang={lang}>{about}</span>,
+    hasNumbers && (
+      <a class="owner-link" href={setPageUrl(version, "champion", champion)}>
+        {t("stats")}
+      </a>
+    ),
+    sounds && hasSoundLists(version) && (
+      <a class="owner-link" href={soundListUrl(version, sounds)}>
+        {t("sounds")}
+      </a>
+    ),
+  ].filter(Boolean);
+
+  return links.map((link, place) => (
+    <Fragment key={place}>
+      {place > 0 && " · "}
+      {link}
+    </Fragment>
+  ));
 }
 
 /** the stars of a little legend, or what a champion turns into */

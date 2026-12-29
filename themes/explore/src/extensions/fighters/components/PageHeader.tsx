@@ -1,10 +1,12 @@
 // What a page is about: the picture, the name, which opens the list of all, whose it is and how rare, and
 // its file.
 import type { ComponentChildren, FunctionComponent } from "preact";
+import { t as siteText } from "../../../api";
 import { ListHeader } from "../../../components/ListHeader";
 import { PageLink } from "../../../components/PageLink";
 import type { Translate } from "../../../lib/dict";
 import { fileOf } from "../../../lib/file-library";
+import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
 import { pictureOf } from "../../../lib/version-pictures";
 import type { FightersState } from "../state/fighters";
 import type { Listed } from "../state/files";
@@ -29,10 +31,11 @@ const faceOf = (state: FightersState, listed: Listed) =>
 
 /** as high before the lists are there */
 export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, subtitle }) => {
-  const { kind } = state.picks.value;
+  const { kind, key } = state.picks.value;
   if (kind === "collectibles") {
     return null;
   }
+
   const shown = state.shown.value;
   return (
     <ListHeader
@@ -46,6 +49,14 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, subti
       })}
       isLong={state.lists[kind].value.length > MOST_NAMES}
       file={{ href: fileOf(state.version, kind, state.locale.value), title: t("file") }}
+      tools={
+        kind === "fighters" &&
+        hasSoundLists(state.version) && (
+          <a class="chip" href={soundListUrl(state.version, key)}>
+            {siteText("tools.sounds")}
+          </a>
+        )
+      }
     >
       {subtitle ?? (shown && <Facts t={t} state={state} shown={shown} />)}
     </ListHeader>

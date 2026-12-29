@@ -194,6 +194,9 @@ function legendGroup({ key }: ListedModel) {
   return key.startsWith("styletwo") ? "unbound" : "legends";
 }
 
+/** its key, and the number by which other pages ask for a little legend or an arena */
+const namesOf = ({ key, itemId }: ListedModel) => (itemId ? [key, String(itemId)] : [key]);
+
 /** the models of a unit with what makes each another one, without those that look the same */
 function formsOf(models: ListedModel[]): Form[] {
   const looks = new Map<string, ListedModel[]>();
@@ -209,7 +212,7 @@ function formsOf(models: ListedModel[]): Form[] {
     const [model] = alike;
     const own = i === 0 ? "" : formName(named[i], named);
     const stars = "★".repeat(Number(TIER.exec(model.key)?.[1] ?? 0));
-    return { model, name: hasStars ? stars : own, keys: alike.map(({ key }) => key) };
+    return { model, name: hasStars ? stars : own, keys: alike.flatMap(namesOf) };
   });
 }
 

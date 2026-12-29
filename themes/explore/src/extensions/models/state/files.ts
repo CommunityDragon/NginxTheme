@@ -41,7 +41,7 @@ export interface Form {
   model: ListedModel;
   /** "★★" or "Spider", "" for the unit as it is */
   name: string;
-  /** the keys of all models that look so: an address may have any of them */
+  /** the keys and the numbers of all models that look so: an address may have any of them */
   keys: string[];
 }
 

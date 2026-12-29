@@ -5,6 +5,7 @@ import { t as siteText } from "../../../api";
 import { AllNumbers } from "../../../components/AllNumbers";
 import { StatGrid } from "../../../components/StatGrid";
 import type { Translate } from "../../../lib/dict";
+import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
 import { hasModels, modelPageUrl } from "../../../lib/tft-models";
 import { teamKey, teamUrl } from "../../../lib/tft-team";
 import { MOST_STARS } from "../state/address";
@@ -42,6 +43,11 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, c
         {hasModels(state.version) && (
           <a class="chip" href={modelPageUrl(state.version, champion.key)}>
             {siteText("details.model")}
+          </a>
+        )}
+        {hasSoundLists(state.version) && (
+          <a class="chip" href={soundListUrl(state.version, champion.key)}>
+            {t("sounds")}
           </a>
         )}
       </PageHeader>
