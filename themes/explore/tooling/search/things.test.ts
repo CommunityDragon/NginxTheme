@@ -117,3 +117,23 @@ test("an ability without a key is found with its champion's name too", () => {
     ["Cocoon"],
   );
 });
+
+const runeterra = readNames([
+  { kind: "card", key: "01DE012", name: "Garen", about: "Demacia" },
+  { kind: "power", key: "P0001", name: "Garen's Might" },
+  { kind: "relic", key: "R0082", name: "Starforged Gauntlets" },
+  champion("Garen", "Garen", { about: "THE MIGHT OF DEMACIA" }),
+]);
+
+test("a champion of Legends of Runeterra stands before its card, and that before a power", () => {
+  assert.deepEqual(
+    thingsFor(runeterra, "garen").map(({ thing }) => thing.kind),
+    ["champion", "card", "power"],
+  );
+});
+
+test("a card is found by its whole code", () => {
+  const keys = (query: string) => thingsFor(runeterra, query).map(({ thing }) => thing.key);
+  assert.deepEqual(keys("01de012"), ["01DE012"]);
+  assert.deepEqual(keys("01de"), []);
+});

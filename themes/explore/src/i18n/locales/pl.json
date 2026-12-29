@@ -530,6 +530,7 @@
     "label": "Szukaj plików",
     "placeholder": "Szukaj plików i folderów",
     "placeholderNames": "Szukaj plików, bohaterów, przedmiotów",
+    "placeholderCards": "Szukaj plików, kart, reliktów",
     "folder": "Ten folder",
     "patch": "Cały patch",
     "noFolder": "Tego folderu nie ma na liście plików, więc przeszukiwany jest cały patch.",
@@ -545,6 +546,10 @@
     "passive": "Bierna",
     "ability": "Umiejętność",
     "trait": "Cecha",
+    "card": "Karta",
+    "relic": "Relikt",
+    "power": "Moc",
+    "adventure": "Przygoda",
     "partial": "Wyniki z dotychczas zindeksowanych plików",
     "nResults": {
       "one": "{n} wynik",

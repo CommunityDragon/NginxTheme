@@ -48,7 +48,7 @@ export const ResultList: FunctionComponent<ResultListProps> = ({ palette }) => {
           : null}
         {thingCount > 0
           ? [
-              group("cds-ht", "tools.numbers", options.slice(0, thingCount)),
+              group("cds-ht", palette.thingsTitle, options.slice(0, thingCount)),
               group("cds-hr", "palette.files", options.slice(thingCount)),
             ]
           : null}

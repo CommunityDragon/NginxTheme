@@ -1,18 +1,28 @@
-// What a search finds by name next to files: champions, abilities, items, runes and augments, and the
-// traits of Teamfight Tactics. Pure: the names come from the server's list (./use-things.ts reads it).
+// What a search finds by name next to files: champions, abilities, items, runes and augments, the traits of
+// Teamfight Tactics, and the cards, relics, powers and adventures of Legends of Runeterra. Pure: the names come from the server's list (./use-things.ts reads it).
 import type { Span } from "./types";
 
 /** one entry of cdragon/names/<language>.json */
 export interface Thing {
-  kind: "champion" | "ability" | "trait" | "item" | "rune" | "augment";
-  /** "ahri", "3078"; an ability has its champion's */
+  kind:
+    | "champion"
+    | "ability"
+    | "trait"
+    | "item"
+    | "rune"
+    | "augment"
+    | "card"
+    | "relic"
+    | "power"
+    | "adventure";
+  /** "ahri", "3078", "01DE012"; an ability has its champion's */
   key: string;
   /** an ability's key, P for a passive; Teamfight Tactics has one for each champion, without a key */
   slot?: string;
   name: string;
   /** when that is another name */
   english?: string;
-  /** a champion's title or traits, the champion of an ability, the tree of a rune */
+  /** a champion's title or traits, the champion of an ability, the tree of a rune, the regions of a card */
   about?: string;
   /** of an augment of Teamfight Tactics */
   tier?: string;
@@ -129,13 +139,18 @@ function abilityFit({ thing, name, about }: Entry, words: string[]): Fit | undef
   return fits ? { rank: WORDS, parts: parts.filter((part) => part !== undefined) } : undefined;
 }
 
-/** the English name, a champion's name in the files ("monkeyking"): nothing to mark in the name */
+/** the English name, a champion's name in the files ("monkeyking"), the code on a card: nothing to mark in
+ *  the name */
 function otherFit({ thing, english }: Entry, words: string[]): Fit | undefined {
   const fit = fitOf(english, words);
   if (fit) {
     return { rank: fit.rank, parts: [] };
   }
-  const isAlias = thing.kind === "champion" && thing.key.startsWith(words.join(""));
+  const asked = words.join("");
+  if (thing.kind === "card" && thing.key.toLowerCase() === asked) {
+    return { rank: WHOLE, parts: [] };
+  }
+  const isAlias = thing.kind === "champion" && thing.key.startsWith(asked);
   return isAlias ? { rank: START, parts: [] } : undefined;
 }
 
@@ -158,7 +173,18 @@ const LEAST_LETTERS = 2;
 const MOST = 4;
 
 /** what people look for most comes first */
-const KINDS = ["champion", "trait", "item", "rune", "ability", "augment"];
+const KINDS = [
+  "champion",
+  "card",
+  "trait",
+  "relic",
+  "item",
+  "rune",
+  "ability",
+  "augment",
+  "power",
+  "adventure",
+];
 
 const byKind = (a: Thing, b: Thing) =>
   KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.name.length - b.name.length;

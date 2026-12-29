@@ -517,6 +517,7 @@
     "label": "Rechercher des fichiers",
     "placeholder": "Rechercher des fichiers et des dossiers",
     "placeholderNames": "Rechercher fichiers, champions, objets",
+    "placeholderCards": "Rechercher fichiers, cartes, reliques",
     "folder": "Ce dossier",
     "patch": "Tout le patch",
     "noFolder": "Ce dossier n’est pas dans la liste des fichiers : la recherche porte donc sur tout le patch.",
@@ -532,6 +533,10 @@
     "passive": "Passif",
     "ability": "Compétence",
     "trait": "Type",
+    "card": "Carte",
+    "relic": "Relique",
+    "power": "Pouvoir",
+    "adventure": "Aventure",
     "partial": "Affichage des fichiers déjà indexés",
     "nResults": {
       "one": "{n} résultat",

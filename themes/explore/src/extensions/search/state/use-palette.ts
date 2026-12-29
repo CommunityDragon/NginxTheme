@@ -5,6 +5,7 @@
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { insideUrl } from "../../../lib/inside-url";
 import { hasNumbers } from "../../../lib/numbers-url";
+import { hasCards } from "../../../lib/runeterra";
 import { rowActions } from "./actions";
 import {
   bodyOf,
@@ -64,8 +65,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
   const { rows, recentSearchCount } = buildRows(opts.patch, { empty, recent, things, results });
   const chosen = useMotion({ rows, results, empty, selection, list: elements.list });
   answer.chosenPath.current = chosenPathOf(results, chosen - things.length, empty);
-  const placeholder =
-    isWholePatch && hasNumbers(opts.patch) ? "palette.placeholderNames" : "palette.placeholder";
+  const placeholder = isWholePatch ? placeholderFor(opts.patch) : "palette.placeholder";
   const facts = paletteFacts({
     ...answer,
     query: question.query,
@@ -95,8 +95,17 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     chosen,
     facts,
     placeholder,
+    thingsTitle: hasCards(opts.patch) ? "tools.cards" : "tools.numbers",
     insideUrl: insideUrl(opts.patch, question.query),
   });
+}
+
+/** what the field says can be found in the whole patch */
+function placeholderFor(patch: string) {
+  if (hasCards(patch)) {
+    return "palette.placeholderCards";
+  }
+  return hasNumbers(patch) ? "palette.placeholderNames" : "palette.placeholder";
 }
 
 /** the dialog, its field and its result list; focusIn puts focus back in the field */
@@ -142,6 +151,8 @@ interface Composed {
   facts: PaletteFacts;
   /** the key of what the empty field says */
   placeholder: string;
+  /** over the things found by name */
+  thingsTitle: string;
   /** the same text searched inside the files; "" where that is not possible */
   insideUrl: string;
 }
@@ -203,6 +214,7 @@ function paletteState(palette: Composed) {
     chosen,
     rowCount: facts.rowCount,
     thingCount: facts.thingCount,
+    thingsTitle: palette.thingsTitle,
     copied: copyFeedback.copied,
     empty: facts.empty,
     results: facts.results,

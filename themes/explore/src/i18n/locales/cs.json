@@ -530,6 +530,7 @@
     "label": "Hledat soubory",
     "placeholder": "Hledat soubory a složky",
     "placeholderNames": "Hledat soubory, šampiony, předměty",
+    "placeholderCards": "Hledat soubory, karty, relikvie",
     "folder": "Tato složka",
     "patch": "Celý patch",
     "noFolder": "Tato složka není v seznamu souborů, proto se místo ní prohledává celý patch.",
@@ -545,6 +546,10 @@
     "passive": "Pasivní",
     "ability": "Schopnost",
     "trait": "Vlastnost",
+    "card": "Karta",
+    "relic": "Relikvie",
+    "power": "Síla",
+    "adventure": "Dobrodružství",
     "partial": "Zobrazují se zatím zaindexované soubory",
     "nResults": {
       "one": "{n} výsledek",

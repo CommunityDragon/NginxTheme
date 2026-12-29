@@ -3,7 +3,7 @@
 // English, inline: the build keeps palette.* out of the shared English dictionary (other languages
 // get them from the lazy dictionary, through opts.t). Same text as the "palette" block of en.json
 // (search.in and tools.inside, which the scope row borrows, normally come from the shared one, like
-// tools.numbers over what is found by name; the line to the Extensions page borrows two more).
+// tools.numbers and tools.cards over what is found by name; the line to the Extensions page borrows two more).
 import { useMemo } from "preact/hooks";
 import type { SearchOpts } from "./types";
 
@@ -12,6 +12,7 @@ export const ENGLISH: Record<string, string> = {
   "palette.label": "Search files",
   "palette.placeholder": "Search files and folders",
   "palette.placeholderNames": "Search files, champions, items",
+  "palette.placeholderCards": "Search files, cards, relics",
   "palette.folder": "This folder",
   "palette.patch": "Whole patch",
   "palette.noFolder": "This folder isn't in the file list, so the whole patch is searched instead.",
@@ -28,6 +29,7 @@ export const ENGLISH: Record<string, string> = {
   "tools.extensions": "Extensions",
   "settings.moreExtensionsDesc": "Small additions to this site",
   "tools.numbers": "Champions and items",
+  "tools.cards": "Runeterra cards",
   "palette.files": "Files",
   "palette.item": "Item",
   "palette.rune": "Rune",
@@ -35,6 +37,10 @@ export const ENGLISH: Record<string, string> = {
   "palette.passive": "Passive",
   "palette.ability": "Ability",
   "palette.trait": "Trait",
+  "palette.card": "Card",
+  "palette.relic": "Relic",
+  "palette.power": "Power",
+  "palette.adventure": "Adventure",
   "palette.partial": "Showing files indexed so far",
   "palette.nResults.one": "{n} result",
   "palette.nResults.other": "{n} results",

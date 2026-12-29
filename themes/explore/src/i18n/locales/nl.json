@@ -504,6 +504,7 @@
     "label": "Bestanden zoeken",
     "placeholder": "Bestanden en mappen zoeken",
     "placeholderNames": "Zoek bestanden, champions, items",
+    "placeholderCards": "Zoek bestanden, kaarten, relikwieën",
     "folder": "Deze map",
     "patch": "Hele patch",
     "noFolder": "Deze map staat niet in de bestandslijst, dus wordt in plaats daarvan de hele patch doorzocht.",
@@ -519,6 +520,10 @@
     "passive": "Passief",
     "ability": "Vaardigheid",
     "trait": "Trait",
+    "card": "Kaart",
+    "relic": "Relikwie",
+    "power": "Kracht",
+    "adventure": "Avontuur",
     "partial": "Tot nu toe geïndexeerde bestanden",
     "nResults": {
       "one": "{n} resultaat",

@@ -504,6 +504,7 @@
     "label": "Search files",
     "placeholder": "Search files and folders",
     "placeholderNames": "Search files, champions, items",
+    "placeholderCards": "Search files, cards, relics",
     "folder": "This folder",
     "patch": "Whole patch",
     "noFolder": "This folder isn't in the file list, so the whole patch is searched instead.",
@@ -519,6 +520,10 @@
     "passive": "Passive",
     "ability": "Ability",
     "trait": "Trait",
+    "card": "Card",
+    "relic": "Relic",
+    "power": "Power",
+    "adventure": "Adventure",
     "partial": "Showing files indexed so far",
     "nResults": {
       "one": "{n} result",

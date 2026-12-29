@@ -1,9 +1,10 @@
-// The hook that finds champions, abilities, traits, items, runes and augments by name: it reads the
-// server's list of names and makes the rows that stand above the files.
+// The hook that finds champions, abilities, items, cards and the like by name (./things.ts has them all): it
+// reads the server's list of names and makes the rows that stand above the files.
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { augmentLook } from "../../../components/AugmentTints";
 import { langAttributeOf, riotLocale } from "../../../lib/localized";
 import { abilityId, championNumbersUrl, hasNumbers } from "../../../lib/numbers-url";
+import { cardsLocale, cardsPageUrl, hasCards } from "../../../lib/runeterra";
 import { askService } from "../../../lib/service";
 import { hasSet, setLocale, setPageUrl } from "../../../lib/tft-set";
 import type { Translate } from "./strings";
@@ -15,11 +16,25 @@ const lists = new Map<string, Names>();
 
 const isSet = (patch: string) => patch.startsWith("tft/");
 
-const localeOf = (patch: string) => (isSet(patch) ? setLocale() : riotLocale() || "en_us");
+const isRuneterra = (patch: string) => patch.startsWith("lor/");
+
+function localeOf(patch: string) {
+  if (isRuneterra(patch)) {
+    return cardsLocale();
+  }
+  return isSet(patch) ? setLocale() : riotLocale() || "en_us";
+}
+
+/** in Legends of Runeterra the names of keywords and runes are in the list too, which have no page */
+const RUNETERRA_KINDS = ["champion", "card", "relic", "power", "item", "adventure"];
+
+const hasPage = (patch: string, { kind }: Thing) =>
+  !isRuneterra(patch) || RUNETERRA_KINDS.includes(kind);
 
 async function loadNames(patch: string, signal: AbortSignal) {
   const url = `/${patch}/cdragon/names/${localeOf(patch)}.json`;
-  const names = readNames((await askService<{ names: Thing[] }>(url, signal)).names);
+  const file = await askService<{ names: Thing[] }>(url, signal);
+  const names = readNames(file.names.filter((thing) => hasPage(patch, thing)));
   lists.set(patch, names);
   return names;
 }
@@ -41,7 +56,8 @@ export function useThings({ patch, text, hasFiles }: Asked, translate: Translate
 
   useEffect(() => {
     setNames(lists.get(patch));
-    if (lists.has(patch) || !(hasNumbers(patch) || hasSet(patch))) {
+    const hasNames = hasNumbers(patch) || hasSet(patch) || hasCards(patch);
+    if (lists.has(patch) || !hasNames) {
       return;
     }
     const closed = new AbortController();
@@ -74,8 +90,12 @@ function rowOf(patch: string, { thing, name }: Match, translate: Translate): Row
   };
 }
 
-/** traits and augments are signs without a background of their own */
-function lookOf(patch: string, { kind, tier }: Thing) {
+/** traits and augments are signs without a background of their own; the art of Runeterra's spells and powers
+ *  is round, and that of the others is as good in a circle */
+function lookOf(patch: string, { kind, tier, icon }: Thing) {
+  if (isRuneterra(patch)) {
+    return icon?.includes("/illustrations/") ? "is-round" : undefined;
+  }
   if (kind === "augment" && isSet(patch)) {
     return augmentLook(tier);
   }
@@ -84,6 +104,9 @@ function lookOf(patch: string, { kind, tier }: Thing) {
 
 /** its own page; an ability is on its champion's */
 function urlOf(patch: string, { kind, key, slot }: Thing) {
+  if (isRuneterra(patch)) {
+    return cardsPageUrl(patch, kind, key);
+  }
   if (isSet(patch)) {
     return setPageUrl(patch, kind === "ability" ? "champion" : kind, key);
   }

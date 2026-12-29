@@ -491,6 +491,7 @@
     "label": "搜索文件",
     "placeholder": "搜索文件和文件夹",
     "placeholderNames": "搜索文件、英雄、装备",
+    "placeholderCards": "搜索文件、卡牌、圣物",
     "folder": "此文件夹",
     "patch": "整个版本",
     "noFolder": "此文件夹不在文件列表中，因此改为搜索整个版本。",
@@ -506,6 +507,10 @@
     "passive": "被动",
     "ability": "技能",
     "trait": "羁绊",
+    "card": "卡牌",
+    "relic": "圣物",
+    "power": "能力",
+    "adventure": "冒险",
     "partial": "目前仅显示已索引的文件",
     "nResults": {
       "other": "{n}个结果"

@@ -504,6 +504,7 @@
     "label": "Fájlok keresése",
     "placeholder": "Fájlok és mappák keresése",
     "placeholderNames": "Fájlok, hősök, tárgyak keresése",
+    "placeholderCards": "Fájlok, kártyák, ereklyék keresése",
     "folder": "Ez a mappa",
     "patch": "Teljes frissítés",
     "noFolder": "Ez a mappa nem szerepel a fájllistában, ezért helyette a teljes frissítésben keresünk.",
@@ -519,6 +520,10 @@
     "passive": "Passzív",
     "ability": "Képesség",
     "trait": "Adottság",
+    "card": "Kártya",
+    "relic": "Ereklye",
+    "power": "Erő",
+    "adventure": "Kaland",
     "partial": "Az eddig indexelt fájlok láthatók",
     "nResults": {
       "one": "{n} találat",

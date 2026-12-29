@@ -491,6 +491,7 @@
     "label": "Tìm tệp",
     "placeholder": "Tìm tệp và thư mục",
     "placeholderNames": "Tìm tệp, tướng, trang bị",
+    "placeholderCards": "Tìm tệp, lá bài, cổ vật",
     "folder": "Thư mục này",
     "patch": "Cả phiên bản",
     "noFolder": "Thư mục này không có trong danh sách tệp, nên sẽ tìm trong cả phiên bản.",
@@ -506,6 +507,10 @@
     "passive": "Nội tại",
     "ability": "Kỹ năng",
     "trait": "Tộc/Hệ",
+    "card": "Lá bài",
+    "relic": "Cổ vật",
+    "power": "Sức mạnh",
+    "adventure": "Cuộc phiêu lưu",
     "partial": "Đang hiện các tệp đã lập chỉ mục",
     "nResults": {
       "other": "{n} kết quả"

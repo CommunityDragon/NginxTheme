@@ -504,6 +504,7 @@
     "label": "Dateien suchen",
     "placeholder": "Dateien und Ordner suchen",
     "placeholderNames": "Dateien, Champions, Gegenstände suchen",
+    "placeholderCards": "Dateien, Karten, Relikte suchen",
     "folder": "Dieser Ordner",
     "patch": "Ganzer Patch",
     "noFolder": "Dieser Ordner fehlt in der Dateiliste, daher wird stattdessen der ganze Patch durchsucht.",
@@ -519,6 +520,10 @@
     "passive": "Passiv",
     "ability": "Fähigkeit",
     "trait": "Attribut",
+    "card": "Karte",
+    "relic": "Relikt",
+    "power": "Bonus",
+    "adventure": "Abenteuer",
     "partial": "Bisher indizierte Dateien werden angezeigt",
     "nResults": {
       "one": "{n} Ergebnis",

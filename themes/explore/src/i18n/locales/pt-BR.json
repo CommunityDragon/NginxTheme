@@ -517,6 +517,7 @@
     "label": "Buscar arquivos",
     "placeholder": "Buscar arquivos e pastas",
     "placeholderNames": "Buscar arquivos, campeões, itens",
+    "placeholderCards": "Buscar arquivos, cartas, relíquias",
     "folder": "Esta pasta",
     "patch": "Patch inteiro",
     "noFolder": "Esta pasta não está na lista de arquivos, então a busca é feita no patch inteiro.",
@@ -532,6 +533,10 @@
     "passive": "Passiva",
     "ability": "Habilidade",
     "trait": "Característica",
+    "card": "Carta",
+    "relic": "Relíquia",
+    "power": "Poder",
+    "adventure": "Aventura",
     "partial": "Mostrando os arquivos já indexados",
     "nResults": {
       "one": "{n} resultado",

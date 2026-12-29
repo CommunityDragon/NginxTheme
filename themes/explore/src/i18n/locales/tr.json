@@ -504,6 +504,7 @@
     "label": "Dosyalarda ara",
     "placeholder": "Dosya ve klasörlerde ara",
     "placeholderNames": "Dosya, şampiyon, eşya ara",
+    "placeholderCards": "Dosya, kart, yadigâr ara",
     "folder": "Bu klasör",
     "patch": "Tüm yama",
     "noFolder": "Bu klasör dosya listesinde yok, bu yüzden bunun yerine tüm yamada aranıyor.",
@@ -519,6 +520,10 @@
     "passive": "Pasif",
     "ability": "Yetenek",
     "trait": "Özellik",
+    "card": "Kart",
+    "relic": "Yadigâr",
+    "power": "Güç",
+    "adventure": "Macera",
     "partial": "Şu ana kadar dizinlenenler gösteriliyor",
     "nResults": {
       "one": "{n} sonuç",

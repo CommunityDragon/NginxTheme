@@ -491,6 +491,7 @@
     "label": "搜尋檔案",
     "placeholder": "搜尋檔案和資料夾",
     "placeholderNames": "搜尋檔案、英雄、道具",
+    "placeholderCards": "搜尋檔案、卡牌、聖物",
     "folder": "此資料夾",
     "patch": "整個版本",
     "noFolder": "此資料夾不在檔案清單中，因此改為搜尋整個版本。",
@@ -506,6 +507,10 @@
     "passive": "被動",
     "ability": "技能",
     "trait": "特性",
+    "card": "卡牌",
+    "relic": "聖物",
+    "power": "能力",
+    "adventure": "冒險",
     "partial": "目前顯示已建立索引的檔案",
     "nResults": {
       "other": "{n} 個結果"

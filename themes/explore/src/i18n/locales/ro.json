@@ -517,6 +517,7 @@
     "label": "Caută fișiere",
     "placeholder": "Caută fișiere și foldere",
     "placeholderNames": "Caută fișiere, campioni, obiecte",
+    "placeholderCards": "Caută fișiere, cărți, relicve",
     "folder": "Acest folder",
     "patch": "Tot patch-ul",
     "noFolder": "Acest folder nu e în lista de fișiere, așa că se caută în tot patch-ul.",
@@ -532,6 +533,10 @@
     "passive": "Pasivă",
     "ability": "Abilitate",
     "trait": "Caracteristică",
+    "card": "Carte",
+    "relic": "Relicvă",
+    "power": "Putere",
+    "adventure": "Aventură",
     "partial": "Se afișează fișierele indexate până acum",
     "nResults": {
       "one": "{n} rezultat",

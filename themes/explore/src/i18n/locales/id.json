@@ -491,6 +491,7 @@
     "label": "Cari file",
     "placeholder": "Cari file dan folder",
     "placeholderNames": "Cari file, champion, item",
+    "placeholderCards": "Cari file, kartu, relik",
     "folder": "Folder ini",
     "patch": "Seluruh patch",
     "noFolder": "Folder ini tidak ada di daftar file, jadi pencarian dilakukan di seluruh patch.",
@@ -506,6 +507,10 @@
     "passive": "Pasif",
     "ability": "Kemampuan",
     "trait": "Trait",
+    "card": "Kartu",
+    "relic": "Relik",
+    "power": "Kekuatan",
+    "adventure": "Petualangan",
     "partial": "Menampilkan file yang sudah terindeks",
     "nResults": {
       "other": "{n} hasil"

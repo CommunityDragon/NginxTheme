@@ -491,6 +491,7 @@
     "label": "ファイルを検索",
     "placeholder": "ファイルとフォルダーを検索",
     "placeholderNames": "ファイル、チャンピオン、アイテムを検索",
+    "placeholderCards": "ファイル、カード、レリックを検索",
     "folder": "このフォルダー",
     "patch": "パッチ全体",
     "noFolder": "このフォルダーはファイルリストにないため、代わりにパッチ全体を検索します。",
@@ -506,6 +507,10 @@
     "passive": "固有スキル",
     "ability": "スキル",
     "trait": "特性",
+    "card": "カード",
+    "relic": "レリック",
+    "power": "パワー",
+    "adventure": "冒険",
     "partial": "これまでにインデックスされたファイルを表示中",
     "nResults": {
       "other": "{n}件の結果"

@@ -491,6 +491,7 @@
     "label": "파일 검색",
     "placeholder": "파일 및 폴더 검색",
     "placeholderNames": "파일, 챔피언, 아이템 검색",
+    "placeholderCards": "파일, 카드, 유물 검색",
     "folder": "이 폴더",
     "patch": "전체 패치",
     "noFolder": "이 폴더는 파일 목록에 없어서 대신 전체 패치를 검색합니다.",
@@ -506,6 +507,10 @@
     "passive": "기본 지속 효과",
     "ability": "스킬",
     "trait": "특성",
+    "card": "카드",
+    "relic": "유물",
+    "power": "능력",
+    "adventure": "모험",
     "partial": "지금까지 색인된 파일만 표시 중",
     "nResults": {
       "other": "결과 {n}개"

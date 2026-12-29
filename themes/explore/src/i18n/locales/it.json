@@ -517,6 +517,7 @@
     "label": "Cerca file",
     "placeholder": "Cerca file e cartelle",
     "placeholderNames": "Cerca file, campioni, oggetti",
+    "placeholderCards": "Cerca file, carte, reliquie",
     "folder": "Questa cartella",
     "patch": "Tutta la patch",
     "noFolder": "Questa cartella non è nell’elenco dei file, quindi la ricerca avviene in tutta la patch.",
@@ -532,6 +533,10 @@
     "passive": "Passiva",
     "ability": "Abilità",
     "trait": "Tratto",
+    "card": "Carta",
+    "relic": "Reliquia",
+    "power": "Potere",
+    "adventure": "Avventura",
     "partial": "Solo i file indicizzati finora",
     "nResults": {
       "one": "{n} risultato",
