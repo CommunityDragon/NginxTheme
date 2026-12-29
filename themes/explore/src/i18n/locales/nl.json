@@ -300,6 +300,8 @@
     "tftsetDesc": "De echte getallen van elke champion, trait, item en augment.",
     "cards": "Kaarten van Runeterra",
     "cardsDesc": "Elke kaart, en de champions en relikwieën van The Path of Champions.",
+    "fighters": "Champions van 2XKO",
+    "fightersDesc": "De moves van elke champion met video's, en de skins.",
     "compare": "Patches vergelijken",
     "model": "3D-viewer",
     "modelDesc": "Draai champions en hun skins rond en zie ze bewegen.",
@@ -350,6 +352,7 @@
     "numbers": "De echte getallen van elke ability, elk item en elke rune, op elk level.",
     "tftset": "Elke champion, elke trait, elk item en elk augment van de set, met de echte getallen.",
     "cards": "Elke kaart, en de champions, relikwieën en avonturen van The Path of Champions.",
+    "fighters": "De moves van elke champion met video's, de skins en alles om te verzamelen.",
     "changes": "Wat elke patch veranderde: champions, items en alles wat nieuw is.",
     "compare": "Een bestand in twee patches, met elke waarde, regel of afbeelding die anders is.",
     "model": "Draai champions en hun skins rond en zie ze bewegen.",
@@ -609,6 +612,7 @@
       "numbers": "Elke ability, elk item, elke rune en elk augment van League of Legends met de echte getallen. Kies een level en items en zie hoeveel damage het wordt.",
       "tftset": "Elke champion, elke trait, elk item en elk augment van de huidige set van Teamfight Tactics met de echte getallen, voor één, twee en drie sterren.",
       "cards": "Elke kaart van Legends of Runeterra met de afbeelding en de woorden uitgelegd, en de sterkrachten, relikwieën en avonturen van The Path of Champions.",
+      "fighters": "Elke champion van 2XKO met alle moves, de knoppen en video's, en de skins, stickers, spelerskaarten en alles om te verzamelen.",
       "compare": "Zet twee patches van een gamebestand naast elkaar en zie elke waarde, regel of afbeelding die anders is.",
       "model": "Draai champions uit League of Legends en hun skins rond in 3D, bekijk hun animaties en download de modellen.",
       "map": "Vlieg in 3D over de kaarten van League of Legends: Summoner's Rift met elke draak, de Howling Abyss en alle arena's van Teamfight Tactics.",
@@ -626,6 +630,7 @@
       "history": "{name} in {g}: wat elke patch sinds januari 2021 veranderde, getal voor getal.",
       "tftset": "{name} in {g}: wat het doet in de huidige set, met de echte getallen.",
       "cards": "{name} in {g}: wat het doet, de afbeelding en alles wat erbij hoort.",
+      "fighters": "{name} in {g}: wat het doet, hoe het eruitziet en alles wat erbij hoort.",
       "compare": "{name} in {g}: wat er anders is tussen twee patches, waarde voor waarde.",
       "model": "{name} in {g}: alle skins in 3D om rond te draaien, met hun animaties en het model om te downloaden."
     }

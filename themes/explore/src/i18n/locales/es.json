@@ -308,6 +308,8 @@
     "tftsetDesc": "Los números reales de cada campeón, atributo, objeto y aumento.",
     "cards": "Cartas de Runaterra",
     "cardsDesc": "Todas las cartas, y los campeones y reliquias de El camino de los campeones.",
+    "fighters": "Campeones de 2XKO",
+    "fightersDesc": "Los movimientos de cada campeón en vídeo, y los aspectos.",
     "compare": "Comparar parches",
     "model": "Visor 3D",
     "modelDesc": "Gira a los campeones y sus aspectos y míralos moverse.",
@@ -359,6 +361,7 @@
     "numbers": "Los números reales de cada habilidad, objeto y runa, a cualquier nivel.",
     "tftset": "Todos los campeones, atributos, objetos y aumentos del set, con sus números reales.",
     "cards": "Todas las cartas, y los campeones, reliquias y aventuras de El camino de los campeones.",
+    "fighters": "Los movimientos de cada campeón en vídeo, los aspectos y todo lo coleccionable.",
     "changes": "Lo que cambió cada parche: campeones, objetos y todo lo nuevo.",
     "compare": "Un archivo en dos parches, con cada valor, línea o imagen que es diferente.",
     "model": "Gira a los campeones y sus aspectos y míralos moverse.",
@@ -626,6 +629,7 @@
       "numbers": "Todas las habilidades, objetos, runas y aumentos de League of Legends con sus números reales. Elige nivel y objetos y mira cuánto daño resulta.",
       "tftset": "Todos los campeones, atributos, objetos y aumentos del set actual de Teamfight Tactics con sus números reales, para una, dos y tres estrellas.",
       "cards": "Todas las cartas de Legends of Runeterra con su imagen y sus términos explicados, y los poderes estelares, reliquias y aventuras de El camino de los campeones.",
+      "fighters": "Todos los campeones de 2XKO con sus movimientos, botones y vídeos, y los aspectos, pegatinas, tarjetas de jugador y todo lo coleccionable.",
       "compare": "Pon dos parches de un archivo del juego uno al lado del otro y mira cada valor, línea o imagen que es diferente.",
       "model": "Gira en 3D a los campeones de League of Legends y sus aspectos, mira sus animaciones y descarga los modelos.",
       "map": "Sobrevuela en 3D los mapas de League of Legends: la Grieta del Invocador con cada dragón, el Abismo de los Lamentos y todas las arenas de Teamfight Tactics.",
@@ -643,6 +647,7 @@
       "history": "{name} en {g}: lo que ha cambiado cada versión desde enero de 2021, valor por valor.",
       "tftset": "{name} en {g}: qué hace en el set actual, con sus números reales.",
       "cards": "{name} en {g}: qué hace, su imagen y todo lo que le pertenece.",
+      "fighters": "{name} en {g}: qué hace, qué aspecto tiene y todo lo que le pertenece.",
       "compare": "{name} en {g}: qué es diferente entre dos parches, valor por valor.",
       "model": "{name} en {g}: todos los aspectos en 3D para girarlos, con sus animaciones y el modelo para descargar."
     }

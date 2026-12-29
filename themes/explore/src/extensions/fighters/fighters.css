@@ -1,0 +1,494 @@
+/* 2XKO's fighters, skins and collection (?view=fighters); what other pages have too is in
+   styles/number-views.css and styles/list-views.css */
+
+/* ---- the filters ---- */
+/* the text is typed in the side column, so there may be nothing in the bar on a wide page */
+@media (min-width: 1241px) {
+  .fighters .list-filters:has(> :only-child) {
+    display: none;
+  }
+}
+.filter-faces .list-filters__toggle {
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.filter-faces {
+  align-items: center;
+  min-height: 48px;
+}
+.filter-faces img {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--hover-strong);
+}
+
+/* ---- the lists ---- */
+/* as high before the fighter's name is there */
+.fighters .numbers-group > h3 {
+  min-height: 24px;
+}
+/* the art of a player card is a band in the middle of its icon */
+.is-band > img {
+  transform: scale(1.3);
+}
+:is(.side-picture, .view-header__portrait) > img.is-band,
+.side-picture.is-band > img {
+  transform: scale(1.92);
+}
+.shelf-link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+}
+.shelf-link .i {
+  margin-left: 2px;
+  color: var(--faint);
+}
+.shelf-link:hover .i {
+  color: var(--fg);
+}
+.art-tile__badge .i {
+  display: block;
+  width: 14px;
+  height: 26px;
+}
+.title-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  grid-auto-rows: 66px;
+  gap: 12px;
+}
+.title-row {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 17px;
+}
+.title-row > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.title-row b {
+  display: -webkit-box;
+  color: var(--fg);
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13.5px;
+  font-weight: 580;
+}
+a.title-row:hover {
+  background: var(--hover-strong);
+}
+
+/* ---- the buttons of a move ---- */
+.keys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+}
+.keys__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+/* one after the other */
+.keys__step + .keys__step::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin: 0 6px 0 5px;
+  border: solid var(--faint);
+  border-width: 1.5px 1.5px 0 0;
+  rotate: 45deg;
+}
+.keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--hover-strong);
+  box-shadow: inset 0 -1.5px 0 var(--hover-strong);
+  color: var(--fg);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+}
+.keys kbd.is-direction {
+  padding: 0;
+}
+.keys kbd.is-word {
+  padding: 0 2px;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-weight: 550;
+}
+.keys__arrow {
+  display: grid;
+}
+
+/* ---- a video, or the button that starts it ---- */
+.video-screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #17171c;
+}
+.video-screen > * {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* the videos of the moves have black bars above and below */
+.video-screen video {
+  object-fit: cover;
+}
+.video-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+  opacity: 0.5;
+}
+.video-screen__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: auto;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+}
+.video-screen button:hover .video-screen__play {
+  background: #000;
+}
+.video-screen__play .i {
+  width: 22px;
+  height: 22px;
+}
+.art-page__picture .video-screen {
+  height: 100%;
+  border-radius: 0;
+}
+
+/* ---- all videos of a fighter ---- */
+.move-videos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.move-player {
+  min-width: 0;
+}
+.move-player__caption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  margin: 0;
+  padding: 0 4px;
+  overflow: hidden;
+}
+.move-player__caption .move-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+.move-player__caption .keys {
+  flex: none;
+}
+/* as high as the player, which has its height from its width */
+.move-videos__list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 0;
+  min-height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.move-cell {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  color: var(--muted);
+  text-align: left;
+}
+.move-cell:hover {
+  background: var(--hover);
+}
+.move-cell[aria-pressed="true"] {
+  background: var(--hover-strong);
+}
+.move-cell .keys {
+  flex: none;
+}
+.move-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 13.5px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- the moves ---- */
+.move-hint {
+  margin: 0 2px 4px;
+}
+.move-group h4 {
+  margin: 16px 2px 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.move-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.move-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.move-card.is-open {
+  box-shadow:
+    var(--edge),
+    inset 0 0 0 1.5px var(--hover-strong);
+}
+/* the one next to a playing video stays as high as its text */
+.move-card:nth-child(odd):has(+ .is-open),
+.move-card.is-open:nth-child(odd) + .move-card {
+  align-self: start;
+}
+.move-card header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+.move-card h5 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 620;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.move-card .keys {
+  justify-content: flex-end;
+}
+.move-card__play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--fg);
+  color: var(--bg);
+}
+.move-card.is-open .move-card__play {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.move-card__notes {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 19px;
+}
+
+/* ---- the pages ---- */
+/* the game writes its texts with line breaks */
+.fighters .about-text {
+  white-space: pre-line;
+}
+/* as high as its text: what is below comes with it */
+.fighters .art-page .numbers-card {
+  min-height: 0;
+}
+.fighters .art-page__picture.is-portrait {
+  height: 264px;
+  aspect-ratio: auto;
+}
+.fighters .art-page__picture.is-portrait img {
+  object-position: 50% 12%;
+}
+@media (min-width: 861px) {
+  /* the text is as high as the portrait beside it */
+  .fighters .art-page .is-portrait + .numbers-card {
+    min-height: 264px;
+  }
+}
+.owner-link {
+  color: var(--fg);
+  font-weight: 550;
+}
+.owner-link:hover {
+  text-decoration: underline;
+}
+.colour-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.colour-names li {
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+  font-size: 13px;
+  line-height: 18px;
+}
+.colour-tiles {
+  margin-top: 12px;
+}
+
+/* ---- a sticker that moves: a sheet of four times four pictures behind a window as large as one ---- */
+.sticker {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+}
+.sticker .sticker__sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 400%;
+  height: 400%;
+  max-width: none;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sticker.is-loaded .sticker__sheet {
+    visibility: visible;
+    animation:
+      stickerColumns 0.32s steps(4) infinite,
+      stickerRows 1.28s steps(4) infinite;
+  }
+  .sticker.is-loaded .sticker__still {
+    visibility: hidden;
+  }
+}
+@keyframes stickerColumns {
+  to {
+    translate: -100% 0;
+  }
+}
+@keyframes stickerRows {
+  to {
+    transform: translateY(-100%);
+  }
+}
+.two-part-card {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+.two-part-card img {
+  position: absolute;
+  inset: 0;
+  background: none;
+}
+
+@media (max-width: 1240px) {
+  .filter-faces .list-filters__toggle {
+    min-width: 44px;
+  }
+}
+@media (max-width: 860px) {
+  /* on its way, and as high as nobody knows */
+  .fighters .art-page[aria-busy] .numbers-card {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .move-cards,
+  .move-videos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* it stays in sight while another one is picked below it */
+  .move-player {
+    position: sticky;
+    top: 56px;
+    z-index: 1;
+    padding-top: 6px;
+    background: var(--bg);
+  }
+  .move-videos__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    height: auto;
+  }
+  .move-cell {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    min-height: 58px;
+    padding: 6px 10px;
+    background: var(--hover);
+  }
+  .move-cell .move-name {
+    max-width: 100%;
+  }
+}
+@media (pointer: coarse) {
+  .move-card__play {
+    width: 44px;
+    height: 44px;
+  }
+  .fighters :is(.numbers-chips, .numbers-links) .chip,
+  .fighters .btn {
+    height: 44px;
+  }
+  .fighters .title-select {
+    min-height: 44px;
+  }
+  /* a finger needs more room than the names take */
+  :is(.owner-link, .shelf-link) {
+    position: relative;
+  }
+  :is(.owner-link, .shelf-link)::after {
+    content: "";
+    position: absolute;
+    inset: -14px -9px;
+  }
+}

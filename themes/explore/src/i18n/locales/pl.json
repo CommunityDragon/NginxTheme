@@ -316,6 +316,8 @@
     "tftsetDesc": "Prawdziwe liczby każdego bohatera, cechy, przedmiotu i ulepszenia.",
     "cards": "Karty z Runeterry",
     "cardsDesc": "Wszystkie karty oraz bohaterowie i relikty ze Ścieżki Bohaterów.",
+    "fighters": "Bohaterowie 2XKO",
+    "fightersDesc": "Ciosy każdego bohatera z filmami oraz skórki.",
     "compare": "Porównaj patche",
     "model": "Podgląd 3D",
     "modelDesc": "Obracaj bohaterów i ich skórki i zobacz, jak się poruszają.",
@@ -368,6 +370,7 @@
     "numbers": "Prawdziwe liczby każdej umiejętności, przedmiotu i runy na każdym poziomie.",
     "tftset": "Każdy bohater, cecha, przedmiot i ulepszenie z zestawu, z prawdziwymi liczbami.",
     "cards": "Wszystkie karty oraz bohaterowie, relikty i przygody ze Ścieżki Bohaterów.",
+    "fighters": "Ciosy każdego bohatera z filmami, skórki i wszystko do zebrania.",
     "changes": "Co zmienił każdy patch: bohaterowie, przedmioty i wszystkie nowości.",
     "compare": "Jeden plik w dwóch patchach i każda wartość, linia lub obraz, które się różnią.",
     "model": "Obracaj bohaterów i ich skórki i zobacz, jak się poruszają.",
@@ -643,6 +646,7 @@
       "numbers": "Każda umiejętność, przedmiot, runa i ulepszenie z League of Legends z prawdziwymi liczbami. Wybierz poziom i przedmioty i zobacz, ile wychodzi obrażeń.",
       "tftset": "Każdy bohater, cecha, przedmiot i ulepszenie z obecnego zestawu Teamfight Tactics z prawdziwymi liczbami dla jednej, dwóch i trzech gwiazdek.",
       "cards": "Każda karta z Legends of Runeterra z ilustracją i wyjaśnionymi pojęciami, a także moce gwiazd, relikty i przygody ze Ścieżki Bohaterów.",
+      "fighters": "Każdy bohater 2XKO ze wszystkimi ciosami, przyciskami i filmami, a także skórki, naklejki, karty gracza i wszystko do zebrania.",
       "compare": "Zestaw obok siebie dwa patche jednego pliku gry i zobacz każdą wartość, linię lub obraz, które się różnią.",
       "model": "Obracaj w 3D bohaterów League of Legends i ich skórki, oglądaj animacje i pobieraj modele.",
       "map": "Leć w 3D nad mapami League of Legends: Summoner's Rift zmieniane przez każdego smoka, Howling Abyss i wszystkie areny Teamfight Tactics.",
@@ -660,6 +664,7 @@
       "history": "{name} w {g}: co zmienił każdy patch od stycznia 2021, wartość po wartości.",
       "tftset": "{name} w {g}: co robi w obecnym zestawie, z prawdziwymi liczbami.",
       "cards": "{name} w {g}: działanie, ilustracja i wszystko, co się z tym wiąże.",
+      "fighters": "{name} w {g}: działanie, wygląd i wszystko, co się z tym wiąże.",
       "compare": "{name} w {g}: co różni dwa patche, wartość po wartości.",
       "model": "{name} w {g}: wszystkie skórki w 3D do obracania, z animacjami i modelem do pobrania."
     }

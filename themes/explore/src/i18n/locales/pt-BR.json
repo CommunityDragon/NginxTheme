@@ -308,6 +308,8 @@
     "tftsetDesc": "Os números reais de cada campeão, característica, item e aprimoramento.",
     "cards": "Cartas de Runeterra",
     "cardsDesc": "Todas as cartas, e os campeões e relíquias de O Caminho dos Campeões.",
+    "fighters": "Campeões de 2XKO",
+    "fightersDesc": "Os golpes de cada campeão em vídeo, e as skins.",
     "compare": "Comparar atualizações",
     "model": "Visualizador 3D",
     "modelDesc": "Gire os campeões e suas skins e veja como eles se movem.",
@@ -359,6 +361,7 @@
     "numbers": "Os números reais de cada habilidade, item e runa, em qualquer nível.",
     "tftset": "Todos os campeões, características, itens e aprimoramentos do conjunto, com os números reais.",
     "cards": "Todas as cartas, e os campeões, relíquias e aventuras de O Caminho dos Campeões.",
+    "fighters": "Os golpes de cada campeão em vídeo, as skins e tudo o que dá para colecionar.",
     "changes": "O que cada atualização mudou: campeões, itens e tudo o que é novo.",
     "compare": "Um arquivo em duas atualizações, com cada valor, linha ou imagem diferente.",
     "model": "Gire os campeões e suas skins e veja como eles se movem.",
@@ -626,6 +629,7 @@
       "numbers": "Todas as habilidades, itens, runas e aprimoramentos de League of Legends com os números reais. Escolha um nível e itens e veja quanto dano sai.",
       "tftset": "Todos os campeões, características, itens e aprimoramentos do conjunto atual de Teamfight Tactics com os números reais, para uma, duas e três estrelas.",
       "cards": "Todas as cartas de Legends of Runeterra com a imagem e os termos explicados, e os poderes estelares, relíquias e aventuras de O Caminho dos Campeões.",
+      "fighters": "Todos os campeões de 2XKO com seus golpes, botões e vídeos, além de skins, figurinhas, cartões de jogador e tudo o que dá para colecionar.",
       "compare": "Coloque duas atualizações de um arquivo do jogo lado a lado e veja cada valor, linha ou imagem diferente.",
       "model": "Gire em 3D os campeões de League of Legends e suas skins, veja as animações e baixe os modelos.",
       "map": "Sobrevoe em 3D os mapas de League of Legends: Summoner's Rift com cada dragão, Howling Abyss e todas as arenas de Teamfight Tactics.",
@@ -643,6 +647,7 @@
       "history": "{name} em {g}: o que cada atualização mudou desde janeiro de 2021, valor por valor.",
       "tftset": "{name} em {g}: o que faz no conjunto atual, com os números reais.",
       "cards": "{name} em {g}: o que faz, a imagem e tudo o que faz parte.",
+      "fighters": "{name} em {g}: o que faz, a aparência e tudo o que faz parte.",
       "compare": "{name} em {g}: o que é diferente entre duas atualizações, valor por valor.",
       "model": "{name} em {g}: todas as skins em 3D para girar, com as animações e o modelo para baixar."
     }
