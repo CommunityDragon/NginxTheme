@@ -901,3 +901,13 @@ they show.
 while it is sent. The button first asks for `/zip/<folder>.json` (how many files and bytes), so a
 folder over the service's limits (10,000 files, 2 GB) gets a sentence instead of a failed download.
 See `src/extensions/details/state/folder-zip.ts` and `src/lib/zip-url.ts`.
+
+### The short link of a file (`details`)
+
+"Also on the CDN" in the details panel is the file's link on cdn.communitydragon.org. The CDN says
+which one that is: the panel asks `/links/<game>/<version>/<path>` there (cdn.communitydragon.cn on the
+Chinese site) for the selected picture, sound, video or TFT model, and shows the first link of the
+answer. No file names are matched here, so a new route of the CDN shows up by itself. The block is the
+last one of the panel and keeps its room while there is no link, so nothing moves when the answer comes;
+it stays empty when the file has none or the CDN does not answer. See
+`src/extensions/details/state/cdn-link.ts`.
