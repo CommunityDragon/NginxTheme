@@ -2,6 +2,7 @@
 import type { Translate } from "../../../lib/dict";
 import { nameInChinese } from "./chinese.ts";
 import type { Change } from "./files";
+import { basisOfRule } from "./match-rules.ts";
 
 /** a number per champion level */
 const LEVELS = 18;
@@ -120,6 +121,10 @@ export function labelOf(change: Change, t: Translate) {
 
 /** what the number goes with: "bonus attack damage", "at level 18", "levels 1 to 18" */
 export function basisOf(change: Change, t: Translate) {
+  const ofRule = basisOfRule(change, t);
+  if (ofRule !== undefined) {
+    return ofRule;
+  }
   if (change.per === "star") {
     return t("perStar");
   }

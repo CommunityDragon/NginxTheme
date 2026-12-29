@@ -4,6 +4,7 @@ import { BeforeAfter } from "../../../components/BeforeAfter";
 import { TextDiff } from "../../../components/TextDiff";
 import type { Translate } from "../../../lib/dict";
 import type { Change, Text, Thing, Value } from "../state/files";
+import { isRounds, roundsOf } from "../state/match-rules";
 import { modeName, nameLang, nameOf } from "../state/names";
 import { basisOf, everyLevel, labelOf, written } from "../state/values";
 
@@ -23,18 +24,12 @@ export const ChangeRow: FunctionComponent<ChangeRowProps> = ({ t, change }) => {
       {change.mode && <span class="change__mode">{modeName(change.mode, t)}</span>}
     </>
   );
-  if (change.what === "text") {
-    const from = (change.from ?? {}) as Text;
-    const to = (change.to ?? {}) as Text;
+  if (change.what === "text" || isRounds(change)) {
     return (
       <div class="change change--text">
         <dt>{label}</dt>
         <dd>
-          <TextDiff
-            from={nameOf(from)}
-            to={nameOf(to)}
-            lang={nameLang(change.to === null ? from : to)}
-          />
+          <TextDiff {...sentencesOf(change, t)} />
         </dd>
       </div>
     );
@@ -51,6 +46,15 @@ export const ChangeRow: FunctionComponent<ChangeRowProps> = ({ t, change }) => {
 
 if (import.meta.env.MODE === "development") {
   ChangeRow.displayName = "ChangeRow";
+}
+
+/** both sentences, and their language when it is not the page's */
+function sentencesOf(change: Change, t: Translate) {
+  const from = change.from as Text | null;
+  const to = change.to as Text | null;
+  return isRounds(change)
+    ? { from: roundsOf(from, t), to: roundsOf(to, t) }
+    : { from: nameOf(from ?? {}), to: nameOf(to ?? {}), lang: nameLang(to ?? from ?? {}) };
 }
 
 /** Side's props */

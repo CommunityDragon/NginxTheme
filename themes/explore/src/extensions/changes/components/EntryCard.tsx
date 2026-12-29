@@ -12,7 +12,8 @@ export interface EntryCardProps {
   t: Translate;
   /** the folder its pictures are in: "lol/16.24" */
   folder: string;
-  name: string;
+  /** none for a group's only card, which would say the same as the group */
+  name?: string;
   picture?: string;
   /** the mode it is a copy for */
   mode?: string;
@@ -26,16 +27,18 @@ export const EntryCard: FunctionComponent<EntryCardProps> = (props) => {
   const { t, folder, name, picture, mode, champion, parts } = props;
   return (
     <article class="changes-card changes-entry">
-      <header class="changes-entry__header">
-        {picture && <img src={smallPicture(`/${folder}/${picture}`, 80)} alt="" loading="lazy" />}
-        <h4>{name}</h4>
-        {mode && <span class="change__mode">{modeName(mode, t)}</span>}
-        {champion && (
-          <a class="text-link" href={addressOf({ champion: champion.toLowerCase() })}>
-            {t("allPatches")}
-          </a>
-        )}
-      </header>
+      {name && (
+        <header class="changes-entry__header">
+          {picture && <img src={smallPicture(`/${folder}/${picture}`, 80)} alt="" loading="lazy" />}
+          <h4>{name}</h4>
+          {mode && <span class="change__mode">{modeName(mode, t)}</span>}
+          {champion && (
+            <a class="text-link" href={addressOf({ champion: champion.toLowerCase() })}>
+              {t("allPatches")}
+            </a>
+          )}
+        </header>
+      )}
       <PartList t={t} folder={folder} parts={parts} />
     </article>
   );

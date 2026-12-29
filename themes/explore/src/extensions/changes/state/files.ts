@@ -29,7 +29,8 @@ export type Value = number[] | Text | Thing[] | null;
 
 /** one number or text; null where there was none */
 export interface Change {
-  /** "cooldown", "stat.armor", "value.BaseDamage", "ratio.TotalDamage.ap", "recipe", "text" */
+  /** "cooldown", "stat.armor", "value.BaseDamage", "ratio.TotalDamage.ap", "recipe", "text"; the rules of
+   *  a TFT match have "odds.shop.level 8", "sells.2" for two stars and "rounds.3" for a stage */
   what: string;
   /** a game mode with numbers of its own */
   mode?: string;

@@ -263,6 +263,11 @@ section.changes-card {
 .changes-part:last-child {
   padding-bottom: 0;
 }
+/* a card without a header */
+.changes-entry > .changes-part:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
 .changes-part__name {
   display: flex;
   align-items: center;

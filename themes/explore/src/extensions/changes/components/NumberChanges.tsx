@@ -71,7 +71,7 @@ function EntryGroup({ t, folder, kind, entries }: EntryGroupProps) {
             key={`${entry.key ?? ""}${entry.id ?? ""}`}
             t={t}
             folder={folder}
-            name={nameOf(entry.name) || spelledOut(entry.key ?? "")}
+            name={kind === "rules" ? undefined : nameOf(entry.name) || spelledOut(entry.key ?? "")}
             picture={entry.picture}
             mode={kind === "items" ? modeOfItem(entry.id ?? 0) : undefined}
             champion={kind === "champions" ? entry.key : undefined}

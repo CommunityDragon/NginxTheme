@@ -1,10 +1,14 @@
 // What a change is called and how it is written (src/extensions/changes/state/values.ts).
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Change } from "../../src/extensions/changes/state/files.ts";
 
 Object.assign(globalThis, { window: { CD: { lang: "en" } } });
 const { basisOf, labelOf, written } = await import("../../src/extensions/changes/state/values.ts");
+const { roundsOf } = await import("../../src/extensions/changes/state/match-rules.ts");
+
+const ENGLISH = new URL("../../src/extensions/changes/i18n/en.json", import.meta.url);
 
 const t = (key: string, values?: Record<string, unknown>) =>
   values ? `${key} ${JSON.stringify(values)}` : key;
@@ -53,4 +57,42 @@ test("numbers of Teamfight Tactics", () => {
       "Attack damage||20%",
     ],
   );
+});
+
+test("the shop, levels and rounds of a match", () => {
+  const texts: Record<string, string> = JSON.parse(readFileSync(ENGLISH, "utf8"));
+  const english = (key: string, values?: Record<string, unknown>) =>
+    (texts[key] ?? key).replace("{n}", String(values?.n));
+  const said = (what: string) => {
+    const one = change(what, []);
+    return `${labelOf(one, english as never)} ${basisOf(one, english as never)}`.trim();
+  };
+
+  assert.deepEqual(
+    ["odds.shop.level 8", "copies", "sells.2", "experience.next.level 7", "rounds.3"].map(said),
+    [
+      "Shop odds at level 8",
+      "Copies of a champion by cost",
+      "Selling price ★★ by cost",
+      "Experience for the next level at level 7",
+      "Rounds in stage 3",
+    ],
+  );
+  assert.deepEqual(["playerRerollPrice", "incomeWins", "stageDamage"].map(said), [
+    "Price of a new shop",
+    "Gold for a win streak",
+    "Damage of a lost round by stage",
+  ]);
+
+  const odds = change("odds.shop.level 8", [0.15, 0.2, 0.32, 0.3, 0.03], { percent: true });
+  assert.equal(written(odds, odds.to), "15 / 20 / 32 / 30 / 3%");
+});
+
+test("the rounds of a stage are said in the page's words", () => {
+  const words = (key: string) =>
+    ({ round_players: "Spieler", round_carousel: "Karussell" })[key] ?? key;
+  const text = { en: "Stage 3: players, carousel, duel", zh: "第 3 阶段：玩家对战、选秀、duel" };
+  assert.equal(roundsOf(text, words as never), "Spieler, Karussell, duel");
+  assert.equal(roundsOf(null, words as never), "");
+  assert.equal(basisOf(change("rounds.3", []), t as never), 'inStage {"n":"3"}');
 });
