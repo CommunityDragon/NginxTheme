@@ -51,11 +51,18 @@ const perRank = (list: number[] = []) =>
 
 const differing = (rows: Difference[]) => rows.filter(({ from, to }) => from !== to);
 
+/** a text as the page shows it: a number that only a running match knows is a "?" */
+const asShown = (text = "") => text.replace(/@[^@\s]+@/g, "?");
+
+/** spaces and line breaks aside: a patch that only moved those changed nothing */
+const isSameText = (from: string, to: string) =>
+  from.replace(/\s+/g, "") === to.replace(/\s+/g, "");
+
 /** a text that shares less than this with the new one was about something else */
 const ALIKE = 0.4;
 
 function textSince(from: string, to: string): Pick<Since, "text"> & { isOther: boolean } {
-  if (from === to) {
+  if (isSameText(from, to)) {
     return { isOther: false };
   }
   if (from === "" || to === "") {
@@ -68,15 +75,16 @@ function textSince(from: string, to: string): Pick<Since, "text"> & { isOther: b
 }
 
 function describedSince(now: Described, then: Described, rows: Difference[]): Since {
-  const { text, isOther } = textSince(then.description, now.description);
+  const before = asShown(then.description);
+  const { text, isOther } = textSince(before, asShown(now.description));
   if (isOther) {
-    return { rows: differing(rows), other: { name: then.name, text: then.description } };
+    return { rows: differing(rows), other: { name: then.name, text: before } };
   }
-  const [from, to] = [then.details ?? "", now.details ?? ""];
+  const [from, to] = [asShown(then.details), asShown(now.details)];
   return {
     rows: differing([{ what: "name", from: then.name, to: now.name }, ...rows]),
     text,
-    details: from === to ? undefined : { from, to },
+    details: isSameText(from, to) ? undefined : { from, to },
   };
 }
 
@@ -88,7 +96,7 @@ export function abilitySince(now: Ability, then: Ability | undefined): Since {
   }
   return describedSince(now, then, [
     ...LISTS.map((what) => ({ what, from: perRank(then[what]), to: perRank(now[what]) })),
-    { what: "cost", from: then.costText ?? "", to: now.costText ?? "" },
+    { what: "cost", from: asShown(then.costText), to: asShown(now.costText) },
   ]);
 }
 

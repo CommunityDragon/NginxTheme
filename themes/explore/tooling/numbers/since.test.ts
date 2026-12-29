@@ -51,6 +51,20 @@ test("numbers of a champion", () => {
   assert.equal(isSame(abilities.get("AhriE") ?? { rows: [], isNew: true }), true);
 });
 
+test("what only a match knows is a question mark, and moved spaces are no difference", () => {
+  const since = (from: string, to: string) => {
+    const [then, now] = [from, to].map((description) => ahri({}, [{ ...orb, description }]));
+    return championSince(now, then, asIs).abilities.get("AhriQ") ?? { rows: [] };
+  };
+
+  assert.deepEqual(since("Heals after @f1@ marks.", "Heals after 4 marks.").text, {
+    from: "Heals after ? marks.",
+    to: "Heals after 4 marks.",
+  });
+  assert.equal(isSame(since("Heals @f1@ health.", "Heals @TotalHeal*100@ health.")), true);
+  assert.equal(isSame(since("Deals 40 damage. Slows.", "Deals 40 damage .\nSlows.")), true);
+});
+
 test("another ability on the same key, and one more", () => {
   const spirits = {
     ...charm,
