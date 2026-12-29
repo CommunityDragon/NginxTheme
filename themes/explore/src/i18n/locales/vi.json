@@ -290,6 +290,8 @@
     "numbersDesc": "Con số thật của mọi kỹ năng, trang bị và ngọc, ở mọi cấp.",
     "tftset": "Tướng và Tộc/Hệ ĐTCL",
     "tftsetDesc": "Con số thật của mọi tướng, Tộc/Hệ, trang bị và nâng cấp.",
+    "cards": "Lá bài Runeterra",
+    "cardsDesc": "Mọi lá bài, cùng anh hùng và cổ vật của Con Đường Anh Hùng.",
     "compare": "So sánh bản cập nhật",
     "model": "Trình xem 3D",
     "modelDesc": "Xoay các tướng cùng trang phục của họ và xem họ chuyển động.",
@@ -338,6 +340,7 @@
     "sounds": "Lời thoại và hiệu ứng của mọi vị tướng, bình luận viên và nhạc, để nghe và tải về.",
     "numbers": "Con số thật của mọi kỹ năng, trang bị và ngọc, ở mọi cấp.",
     "tftset": "Mọi tướng, Tộc/Hệ, trang bị và nâng cấp của mùa này, với con số thật.",
+    "cards": "Mọi lá bài, cùng anh hùng, cổ vật và cuộc phiêu lưu của Con Đường Anh Hùng.",
     "changes": "Những thay đổi của từng bản cập nhật: tướng, trang bị và mọi thứ mới.",
     "compare": "Một tệp trong hai bản cập nhật, với mọi giá trị, dòng hoặc hình ảnh khác nhau.",
     "model": "Xoay các tướng cùng trang phục của họ và xem họ chuyển động.",
@@ -583,6 +586,7 @@
       "changes": "Xem từng bản cập nhật đã thay đổi gì: chỉ số tướng và trang bị trước và sau, mọi thứ mới và các tệp khác nhau.",
       "numbers": "Mọi kỹ năng, trang bị, ngọc và nâng cấp của League of Legends với con số thật. Chọn cấp và trang bị để xem sát thương là bao nhiêu.",
       "tftset": "Mọi tướng, Tộc/Hệ, trang bị và nâng cấp của mùa Đấu Trường Chân Lý hiện tại với con số thật, cho một, hai và ba sao.",
+      "cards": "Mọi lá bài của Huyền Thoại Runeterra kèm hình ảnh và giải thích thuật ngữ, cùng sức mạnh sao, cổ vật và cuộc phiêu lưu của Con Đường Anh Hùng.",
       "compare": "Đặt hai bản cập nhật của một tệp trò chơi cạnh nhau và xem mọi giá trị, dòng hoặc hình ảnh khác nhau.",
       "model": "Xoay các tướng Liên Minh Huyền Thoại cùng trang phục của họ ở dạng 3D, xem hoạt ảnh và tải mô hình.",
       "map": "Bay qua các bản đồ của League of Legends ở dạng 3D: Summoner's Rift với từng con rồng, Vực Gió Hú và mọi sân đấu của Đấu Trường Chân Lý.",
@@ -599,6 +603,7 @@
       "numbers": "{name} trong {g}: con số thật sau mỗi dòng mô tả, ở mọi cấp và với mọi trang bị.",
       "history": "{name} trong {g}: mọi thay đổi của từng bản cập nhật từ tháng 1 năm 2021, theo từng con số.",
       "tftset": "{name} trong {g}: công dụng ở mùa hiện tại, với con số thật.",
+      "cards": "{name} trong {g}: công dụng, hình ảnh và mọi thứ liên quan.",
       "compare": "{name} trong {g}: điểm khác nhau giữa hai bản cập nhật, từng giá trị một.",
       "model": "{name} trong {g}: mọi trang phục ở dạng 3D để xoay, kèm hoạt ảnh và mô hình để tải về."
     }

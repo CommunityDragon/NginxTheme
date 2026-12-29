@@ -306,6 +306,8 @@
     "numbersDesc": "I numeri reali di ogni abilità, oggetto e runa, a qualsiasi livello.",
     "tftset": "Campioni e tratti di TFT",
     "tftsetDesc": "I numeri reali di ogni campione, tratto, oggetto e impianto.",
+    "cards": "Carte di Runeterra",
+    "cardsDesc": "Tutte le carte, e i campioni e le reliquie di Il Cammino dei campioni.",
     "compare": "Confronta le patch",
     "model": "Visualizzatore 3D",
     "modelDesc": "Ruota i campioni e i loro aspetti e guardali muoversi.",
@@ -356,6 +358,7 @@
     "sounds": "Le battute e gli effetti di ogni campione, gli annunciatori e la musica, da ascoltare e scaricare.",
     "numbers": "I numeri reali di ogni abilità, oggetto e runa, a qualsiasi livello.",
     "tftset": "Ogni campione, tratto, oggetto e impianto del set, con i suoi numeri reali.",
+    "cards": "Tutte le carte, e i campioni, le reliquie e le avventure di Il Cammino dei campioni.",
     "changes": "Cosa ha cambiato ogni patch: campioni, oggetti e tutte le novità.",
     "compare": "Un file in due patch, con ogni valore, riga o immagine diversa.",
     "model": "Ruota i campioni e i loro aspetti e guardali muoversi.",
@@ -617,6 +620,7 @@
       "changes": "Guarda cosa ha cambiato ogni patch: valori di campioni e oggetti prima e dopo, tutte le novità e i file diversi.",
       "numbers": "Ogni abilità, oggetto, runa e impianto di League of Legends con i suoi numeri reali. Scegli livello e oggetti e guarda quanti danni ne risultano.",
       "tftset": "Ogni campione, tratto, oggetto e impianto del set attuale di Teamfight Tactics con i suoi numeri reali, per una, due e tre stelle.",
+      "cards": "Tutte le carte di Legends of Runeterra con l'immagine e i termini spiegati, e i poteri delle stelle, le reliquie e le avventure di Il Cammino dei campioni.",
       "compare": "Metti una accanto all’altra due patch di un file di gioco e guarda ogni valore, riga o immagine diversa.",
       "model": "Ruota in 3D i campioni di League of Legends e i loro aspetti, guarda le animazioni e scarica i modelli.",
       "map": "Sorvola in 3D le mappe di League of Legends: la Landa degli evocatori con ogni drago, l'Abisso ululante e tutte le arene di Teamfight Tactics.",
@@ -633,6 +637,7 @@
       "numbers": "{name} in {g}: i numeri reali dietro ogni testo, a qualsiasi livello e con qualsiasi oggetto.",
       "history": "{name} in {g}: che cosa ha cambiato ogni patch da gennaio 2021, valore per valore.",
       "tftset": "{name} in {g}: cosa fa nel set attuale, con i suoi numeri reali.",
+      "cards": "{name} in {g}: cosa fa, la sua immagine e tutto ciò che gli appartiene.",
       "compare": "{name} in {g}: cosa cambia tra due patch, valore per valore.",
       "model": "{name} in {g}: tutti gli aspetti in 3D da ruotare, con le animazioni e il modello da scaricare."
     }

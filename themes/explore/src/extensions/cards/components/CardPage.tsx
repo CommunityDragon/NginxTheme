@@ -1,0 +1,136 @@
+// A card: its picture in full, what it does with its words explained, how a champion levels up, and the
+// cards that belong to it.
+import type { FunctionComponent } from "preact";
+import { StatGrid } from "../../../components/StatGrid";
+import type { Stat } from "../../../lib/amounts";
+import type { Translate } from "../../../lib/dict";
+import type { CardsState } from "../state/cards";
+import type { Card } from "../state/files";
+import { pickedFrom, thingOf } from "../state/library";
+import { langOf, wordFor } from "../state/names";
+import { hasRoundPicture, pictureOf } from "../state/pictures";
+import { relatedCards } from "../state/relations";
+import { ArtPage } from "./ArtPage";
+import { CardText, WordButton } from "./CardText";
+import { PageHeader } from "./PageHeader";
+import { PageLink } from "./PageLink";
+import { Tiles } from "./Tiles";
+import { cardTile, regionLine } from "./things";
+
+/** CardPage's props */
+export interface CardPageProps {
+  t: Translate;
+  state: CardsState;
+  card: Card;
+}
+
+/** a champion's card leads to its page in The Path of Champions too */
+export const CardPage: FunctionComponent<CardPageProps> = ({ t, state, card }) => {
+  const { type, regions, picture, description, levelUp, flavor } = card;
+  const champion = state.lists.champions.value.find((one) => one.card === card.id);
+  const related = Object.entries(relatedCards(state, card));
+  const facts = [regionLine(state, regions), type && wordFor(state, "types", type)];
+
+  return (
+    <>
+      <PageHeader t={t} state={state} subtitle={facts.filter(Boolean).join(" · ")}>
+        {champion && (
+          <PageLink state={state} to={{ kind: "champions", key: champion.id }} class="chip">
+            {t("path")}
+          </PageLink>
+        )}
+      </PageHeader>
+
+      <ArtPage
+        state={state}
+        picture={picture}
+        isRound={hasRoundPicture(card)}
+        label={t("fullPicture")}
+      >
+        <StatGrid stats={numbersOf(card, t)} />
+        <Keywords state={state} card={card} />
+        {description && <CardText t={t} state={state} text={card} />}
+        {levelUp && (
+          <div class="level-up">
+            <h3>{t("levelUp")}</h3>
+            <CardText t={t} state={state} text={levelUp} />
+          </div>
+        )}
+        {flavor && (
+          <p class="flavor" lang={langOf(state, flavor)}>
+            {flavor}
+          </p>
+        )}
+      </ArtPage>
+
+      <section class="numbers-card card-facts">
+        <StatGrid stats={factsOf(card, state, t)} />
+      </section>
+      {related.map(([id, cards]) => (
+        <Tiles
+          key={id}
+          state={state}
+          title={t(`related_${id}`)}
+          tiles={cards.map((other: Card) => ({
+            key: other.id,
+            to: { kind: "cards", key: other.id },
+            thing: cardTile(state, other),
+          }))}
+        />
+      ))}
+    </>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  CardPage.displayName = "CardPage";
+}
+
+/** what it costs, and what it fights with */
+function numbersOf({ type, cost, attack, health }: Card, t: Translate): Stat[] {
+  const fights = type === "unit" || type === "equipment";
+  return [
+    { id: "cost", name: t("cost"), value: String(cost) },
+    ...(fights ? [{ id: "attack", name: t("attack"), value: String(attack) }] : []),
+    ...(fights ? [{ id: "health", name: t("health"), value: String(health) }] : []),
+  ];
+}
+
+/** where it is from and where it can be played; only what the card has */
+function factsOf(card: Card, state: CardsState, t: Translate): Stat[] {
+  const { set, rarity, subtypes, formats, isCollectible } = card;
+  const named = (kind: "subtypes" | "formats", ids: string[]) =>
+    ids.map((id) => wordFor(state, kind, id)).join(", ");
+  const facts = {
+    set: thingOf(state, "sets", set)?.name,
+    rarity: rarity && wordFor(state, "rarities", rarity),
+    fact_subtypes: named("subtypes", subtypes),
+    fact_formats: named("formats", formats),
+    fact_collectible: t(isCollectible ? "yes" : "no"),
+    fact_code: card.id,
+  };
+  return Object.entries(facts).flatMap(([id, value]) =>
+    value ? [{ id, name: t(id), value }] : [],
+  );
+}
+
+/** a press on one opens its meaning */
+function Keywords({ state, card }: Omit<CardPageProps, "t">) {
+  const keywords = pickedFrom(state, "keywords", card.keywords).filter(({ name }) => name);
+  if (keywords.length === 0) {
+    return null;
+  }
+  return (
+    <div class="keyword-row">
+      {keywords.map(({ id, name, icon }) => {
+        const source = pictureOf(state.version, icon, 80);
+        return (
+          <WordButton key={id} state={state} id={id} class="chip">
+            {source && <img src={source} alt="" width={20} height={20} />}
+            <span lang={langOf(state, name)}>{name}</span>
+          </WordButton>
+        );
+      })}
+    </div>
+  );
+}

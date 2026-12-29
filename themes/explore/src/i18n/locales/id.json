@@ -290,6 +290,8 @@
     "numbersDesc": "Angka asli setiap skill, item, dan rune, di level berapa pun.",
     "tftset": "Champion dan trait TFT",
     "tftsetDesc": "Angka asli setiap champion, trait, item, dan augment.",
+    "cards": "Kartu Runeterra",
+    "cardsDesc": "Semua kartu, serta champion dan relik dari The Path of Champions.",
     "compare": "Bandingkan patch",
     "model": "Penampil 3D",
     "modelDesc": "Putar champion dan skin mereka, lalu lihat gerakannya.",
@@ -338,6 +340,7 @@
     "sounds": "Voice line dan efek setiap champion, announcer, dan musik, untuk diputar dan diunduh.",
     "numbers": "Angka asli setiap skill, item, dan rune, di level berapa pun.",
     "tftset": "Setiap champion, trait, item, dan augment di set ini, dengan angka aslinya.",
+    "cards": "Semua kartu, serta champion, relik, dan petualangan dari The Path of Champions.",
     "changes": "Yang diubah setiap patch: champion, item, dan semua yang baru.",
     "compare": "Satu file di dua patch, dengan setiap nilai, baris, atau gambar yang berbeda.",
     "model": "Putar champion dan skin mereka, lalu lihat gerakannya.",
@@ -583,6 +586,7 @@
       "changes": "Lihat apa yang diubah setiap patch: angka champion dan item sebelum dan sesudahnya, semua yang baru, dan file yang berbeda.",
       "numbers": "Setiap skill, item, rune, dan augment League of Legends dengan angka aslinya. Pilih level dan item, lalu lihat berapa damage-nya.",
       "tftset": "Setiap champion, trait, item, dan augment di set Teamfight Tactics saat ini dengan angka aslinya, untuk satu, dua, dan tiga bintang.",
+      "cards": "Setiap kartu Legends of Runeterra dengan gambar dan istilah yang dijelaskan, serta kekuatan bintang, relik, dan petualangan dari The Path of Champions.",
       "compare": "Letakkan dua patch dari satu file game berdampingan dan lihat setiap nilai, baris, atau gambar yang berbeda.",
       "model": "Putar champion League of Legends dan skin mereka dalam 3D, lihat animasinya, dan unduh modelnya.",
       "map": "Terbang dalam 3D di atas peta League of Legends: Summoner's Rift dengan setiap naga, Howling Abyss, dan semua arena Teamfight Tactics.",
@@ -599,6 +603,7 @@
       "numbers": "{name} di {g}: angka asli di balik setiap teks, untuk level dan item apa pun.",
       "history": "{name} di {g}: apa yang diubah setiap patch sejak Januari 2021, angka demi angka.",
       "tftset": "{name} di {g}: efeknya di set saat ini, dengan angka aslinya.",
+      "cards": "{name} di {g}: efeknya, gambarnya, dan semua yang terkait.",
       "compare": "{name} di {g}: apa yang berbeda di antara dua patch, nilai demi nilai.",
       "model": "{name} di {g}: semua skin dalam 3D untuk diputar, lengkap dengan animasi dan model untuk diunduh."
     }

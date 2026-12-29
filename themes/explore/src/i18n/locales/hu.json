@@ -298,6 +298,8 @@
     "numbersDesc": "Minden képesség, tárgy és rúna valódi számai, bármilyen szinten.",
     "tftset": "TFT-hősök és adottságok",
     "tftsetDesc": "Minden hős, adottság, tárgy és erősítés valódi számai.",
+    "cards": "Runeterra-kártyák",
+    "cardsDesc": "Minden kártya, és a The Path of Champions hősei és ereklyéi.",
     "compare": "Frissítések összevetése",
     "model": "3D-nézegető",
     "modelDesc": "Forgasd körbe a hősöket és kinézeteiket, és nézd, hogyan mozognak.",
@@ -347,6 +349,7 @@
     "sounds": "Minden hős szövegei és effektjei, a bemondók és a zene, meghallgatásra és letöltésre.",
     "numbers": "Minden képesség, tárgy és rúna valódi számai, bármilyen szinten.",
     "tftset": "A készlet minden hőse, adottsága, tárgya és erősítése, valódi számokkal.",
+    "cards": "Minden kártya, és a The Path of Champions hősei, ereklyéi és kalandjai.",
     "changes": "Mit változtattak az egyes frissítések: hősök, tárgyak és minden újdonság.",
     "compare": "Egy fájl két frissítésben, minden eltérő értékkel, sorral és képpel.",
     "model": "Forgasd körbe a hősöket és kinézeteiket, és nézd, hogyan mozognak.",
@@ -600,6 +603,7 @@
       "changes": "Nézd meg, mit változtattak az egyes frissítések: hősök és tárgyak értékei előtte és utána, minden újdonság és az eltérő fájlok.",
       "numbers": "A League of Legends minden képessége, tárgya, rúnája és erősítése valódi számokkal. Válassz szintet és tárgyakat, és nézd meg, mennyi sebzés jön ki.",
       "tftset": "A Teamfight Tactics jelenlegi készletének minden hőse, adottsága, tárgya és erősítése valódi számokkal, egy, két és három csillaggal.",
+      "cards": "A Legends of Runeterra minden kártyája képpel és elmagyarázott szavakkal, valamint a The Path of Champions csillagerői, ereklyéi és kalandjai.",
       "compare": "Tedd egymás mellé egy játékfájl két változatát, és nézd meg minden eltérő értéket, sort és képet.",
       "model": "Forgasd körbe 3D-ben a League of Legends hőseit és kinézeteiket, nézd meg az animációikat, és töltsd le a modelleket.",
       "map": "Repülj át 3D-ben a League of Legends térképei fölött: az Idézők szurdoka minden sárkánnyal, az Ordító szakadék és a Teamfight Tactics összes arénája.",
@@ -616,6 +620,7 @@
       "numbers": "{name} – {g}: a szövegek mögötti valódi számok, bármilyen szinten és tárgyakkal.",
       "history": "{name} – {g}: mit változtatott minden egyes frissítés 2021 januárja óta, értékről értékre.",
       "tftset": "{name} – {g}: mit tud a jelenlegi készletben, valódi számokkal.",
+      "cards": "{name} – {g}: mit tud, a képe, és minden, ami hozzá tartozik.",
       "compare": "{name} – {g}: miben tér el két frissítés, értékről értékre.",
       "model": "{name} ({g}): minden kinézet 3D-ben, körbeforgatható, animációkkal és letölthető modellel."
     }

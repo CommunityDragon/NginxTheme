@@ -298,6 +298,8 @@
     "numbersDesc": "Real numbers of every ability, item and rune, at any level.",
     "tftset": "TFT champions and traits",
     "tftsetDesc": "Real numbers of every champion, trait, item and augment.",
+    "cards": "Runeterra cards",
+    "cardsDesc": "Every card, and the champions and relics of The Path of Champions.",
     "compare": "Compare patches",
     "model": "3D viewer",
     "modelDesc": "Turn champions and their skins around, and watch them move.",
@@ -347,6 +349,7 @@
     "sounds": "Every champion's voice lines and effects, the announcers and the music, to play and download.",
     "numbers": "Real numbers of every ability, item and rune, at any level.",
     "tftset": "Every champion, trait, item and augment of the set, with its real numbers.",
+    "cards": "Every card, and the champions, relics and adventures of The Path of Champions.",
     "changes": "What each patch changed: champions, items and everything new.",
     "compare": "A file in two patches, with every value, line or picture that is different.",
     "model": "Turn champions and their skins around, and watch them move.",
@@ -600,6 +603,7 @@
       "changes": "See what each patch changed: numbers of champions and items before and after, everything that is new, and the files that are different.",
       "numbers": "Every ability, item, rune and augment of League of Legends with its real numbers. Pick a level and items, and see what the damage comes to.",
       "tftset": "Every champion, trait, item and augment of the current Teamfight Tactics set with its real numbers, for one, two and three stars.",
+      "cards": "Every card of Legends of Runeterra with its picture and its words explained, and the star powers, relics and adventures of The Path of Champions.",
       "compare": "Put two patches of a game file next to each other and see every value, line or picture that is different.",
       "model": "Turn League of Legends champions and their skins around in 3D, watch their animations and download the models.",
       "map": "Fly over the maps of League of Legends in 3D: Summoner's Rift as every dragon changes it, the Howling Abyss and all Teamfight Tactics arenas.",
@@ -616,6 +620,7 @@
       "numbers": "{name} in {g}: the real numbers behind every text, for any level and items.",
       "history": "{name} in {g}: what every patch since January 2021 changed, number by number.",
       "tftset": "{name} in {g}: what it does in the current set, with its real numbers.",
+      "cards": "{name} in {g}: what it does, its picture, and everything that belongs to it.",
       "compare": "{name} in {g}: what is different between two patches, value by value.",
       "model": "{name} in {g}: every skin in 3D to turn around, with its animations and the model to download."
     }

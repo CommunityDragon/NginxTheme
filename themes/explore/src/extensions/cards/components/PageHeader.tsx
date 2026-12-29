@@ -1,0 +1,59 @@
+// What a page is about: the picture, the name, which opens the list of all, and its file.
+import type { ComponentChildren, FunctionComponent } from "preact";
+import { ThingHeader } from "../../../components/ThingHeader";
+import type { Translate } from "../../../lib/dict";
+import type { CardsState } from "../state/cards";
+import { fileOf, type Thing } from "../state/files";
+import { langOf } from "../state/names";
+import { isRoundIcon, pictureOf } from "../state/pictures";
+
+/** PageHeader's props */
+export interface PageHeaderProps {
+  t: Translate;
+  state: CardsState;
+  /** a line under the name */
+  subtitle?: ComponentChildren;
+  /** more links, before the one to the file */
+  children?: ComponentChildren;
+}
+
+/** the browser's own list gets slow with thousands of names */
+const MOST_NAMES = 400;
+
+const iconOf = (thing: Thing) => ("icon" in thing ? thing.icon : thing.picture);
+
+/** as high before the lists are there; the names are those of the side column */
+export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
+  const { t, state, subtitle, children } = props;
+  const { kind } = state.picks.value;
+  const thing = state.thing.value;
+  const icon = thing ? iconOf(thing) : null;
+  const all = state.lists[kind].value as Thing[];
+  const isLong = all.length > MOST_NAMES || kind === "cards" || kind === "powers";
+  const found = state.found.value;
+  // a filter that leaves out the thing itself would leave the list without it
+  const listed = !thing || found.includes(thing) ? found : [thing, ...found];
+
+  return (
+    <ThingHeader
+      icon={pictureOf(state.version, icon, 80)}
+      look={isRoundIcon(icon) && "icon" in (thing ?? {}) ? "is-circle" : undefined}
+      label={t(kind)}
+      name={thing && (thing.name || thing.id)}
+      lang={thing && langOf(state, thing.name)}
+      picked={thing?.id ?? ""}
+      rows={isLong ? undefined : listed.map(({ id, name }) => ({ key: id, name: name || id }))}
+      onPick={(key) => state.pick({ kind, key })}
+      subtitle={subtitle}
+    >
+      {children}
+      <a class="chip" href={fileOf(state.version, kind, state.locale.value)} title={t("file")}>
+        JSON
+      </a>
+    </ThingHeader>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  PageHeader.displayName = "PageHeader";
+}

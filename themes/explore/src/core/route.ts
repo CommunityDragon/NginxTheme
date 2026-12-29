@@ -18,6 +18,7 @@
 //   /lol/latest/game/data/characters/ahri/?view=model#skin=7     model
 //   /lol/latest/game/data/maps/mapgeometry/map11/?view=map       map        src/extensions/map
 //   /tft/latest/?view=tftset&champion=elise&stars=2              tftset     src/extensions/tftset
+//   /lor/latest/?view=cards&card=01DE012                          cards      src/extensions/cards
 //   /lol/latest/cdragon/tft/ (or ?view=tftplan anywhere)         tftplan
 //   /lol/latest/?view=extensions&id=cdragon.palette              extensions src/extensions/store
 //   /lol/latest/game/?view=ext&id=cdragon.contact-sheet          ext        src/extensions/store

@@ -1,0 +1,113 @@
+// All things of a kind that the filters leave, under their headings.
+import type { FunctionComponent } from "preact";
+import type { Translate } from "../../../lib/dict";
+import type { Kind } from "../state/address";
+import type { CardsState } from "../state/cards";
+import type { Adventure, Card, Champion, Item, Power, Relic, Thing } from "../state/files";
+import { ArtTile, TILE_GAP, TILE_WIDTH, tileHeight } from "./ArtTile";
+import { GIFT_HEIGHT, GIFT_WIDTH, GiftRow } from "./GiftRow";
+import { PageLink } from "./PageLink";
+import { RowsInSight } from "./RowsInSight";
+import { adventureTile, cardTile, championTile } from "./things";
+
+/** Overview's props */
+export interface OverviewProps {
+  t: Translate;
+  state: CardsState;
+}
+
+/** stand in until the list is there, under the heading that comes first */
+const BLANKS = Array.from({ length: 30 }, () => undefined);
+
+const FIRST_HEADING: Record<Kind, string> = {
+  cards: "collectible",
+  champions: "champions",
+  relics: "relics",
+  powers: "source_champion",
+  items: "items",
+  adventures: "adventures",
+};
+
+/** only what is near the window is drawn */
+export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
+  const { kind } = state.picks.value;
+  const groups = state.groups.value;
+  if (!state.isListed.value) {
+    return (
+      <section class="numbers-group" aria-busy="true">
+        <h3>{t(FIRST_HEADING[kind])}</h3>
+        <Rows state={state} kind={kind} things={BLANKS} />
+      </section>
+    );
+  }
+  if (groups.length === 0) {
+    return (
+      <div class="cards-none" role="status">
+        <p>{t("noMatch")}</p>
+        <button type="button" class="btn" onClick={state.clearFilters}>
+          {t("clear")}
+        </button>
+      </div>
+    );
+  }
+
+  return groups.map(({ id, things }) => (
+    <section key={id} class="numbers-group">
+      <h3>
+        {t(id)}
+        <span class="num">{things.length.toLocaleString(window.CD.lang)}</span>
+      </h3>
+      <Rows state={state} kind={kind} things={things} />
+    </section>
+  ));
+};
+
+if (import.meta.env.MODE === "development") {
+  Overview.displayName = "Overview";
+}
+
+/** Rows' props */
+interface RowsProps {
+  state: CardsState;
+  kind: Kind;
+  things: (Thing | undefined)[];
+}
+
+function Rows({ state, kind, things }: RowsProps) {
+  const isText = kind === "relics" || kind === "powers" || kind === "items";
+  const look = isText ? "gift-row" : "art-tile";
+  const inside = (thing?: Thing) =>
+    isText ? (
+      <GiftRow state={state} gift={thing as Relic | Power | Item | undefined} />
+    ) : (
+      <ArtTile state={state} thing={thing && tileOf(state, kind, thing)} />
+    );
+  return (
+    <RowsInSight
+      things={things}
+      keyOf={(thing, index) => thing?.id ?? String(index)}
+      columnWidth={isText ? GIFT_WIDTH : TILE_WIDTH}
+      gap={TILE_GAP}
+      rowHeight={isText ? () => GIFT_HEIGHT : tileHeight}
+    >
+      {(thing) =>
+        thing ? (
+          <PageLink state={state} to={{ kind, key: thing.id }} class={look}>
+            {inside(thing)}
+          </PageLink>
+        ) : (
+          <span class={look}>{inside()}</span>
+        )
+      }
+    </RowsInSight>
+  );
+}
+
+function tileOf(state: CardsState, kind: Kind, thing: Thing) {
+  if (kind === "champions") {
+    return championTile(state, thing as Champion);
+  }
+  return kind === "adventures"
+    ? adventureTile(state, thing as Adventure)
+    : cardTile(state, thing as Card);
+}

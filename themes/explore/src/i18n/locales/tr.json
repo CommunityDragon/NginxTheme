@@ -298,6 +298,8 @@
     "numbersDesc": "Her yetenek, eşya ve rünün gerçek sayıları, istediğin seviyede.",
     "tftset": "TFT şampiyonları ve özellikleri",
     "tftsetDesc": "Her şampiyon, özellik, eşya ve eklentinin gerçek sayıları.",
+    "cards": "Runeterra kartları",
+    "cardsDesc": "Her kart ve Şampiyonlar Yolu’nun şampiyonları ile yadigârları.",
     "compare": "Yamaları karşılaştır",
     "model": "3D görüntüleyici",
     "modelDesc": "Şampiyonları ve kostümlerini döndür, hareketlerini izle.",
@@ -347,6 +349,7 @@
     "sounds": "Her şampiyonun replikleri ve efektleri, sunucular ve müzik, dinlemek ve indirmek için.",
     "numbers": "Her yetenek, eşya ve rünün gerçek sayıları, istediğin seviyede.",
     "tftset": "Setteki her şampiyon, özellik, eşya ve eklenti, gerçek sayılarıyla.",
+    "cards": "Her kart ve Şampiyonlar Yolu’nun şampiyonları, yadigârları ve maceraları.",
     "changes": "Her yamanın değiştirdikleri: şampiyonlar, eşyalar ve yeni olan her şey.",
     "compare": "İki yamadaki tek bir dosya ve farklı olan her değer, satır veya resim.",
     "model": "Şampiyonları ve kostümlerini döndür, hareketlerini izle.",
@@ -600,6 +603,7 @@
       "changes": "Her yamanın neyi değiştirdiğini gör: şampiyon ve eşyaların önceki ve sonraki değerleri, yeni olan her şey ve farklı dosyalar.",
       "numbers": "League of Legends'taki her yetenek, eşya, rün ve eklenti gerçek sayılarıyla. Seviye ve eşya seç, ne kadar hasar çıktığını gör.",
       "tftset": "Güncel Teamfight Tactics setindeki her şampiyon, özellik, eşya ve eklenti; bir, iki ve üç yıldız için gerçek sayılarıyla.",
+      "cards": "Legends of Runeterra’nın her kartı, görseli ve açıklanan terimleriyle; ayrıca Şampiyonlar Yolu’nun yıldız güçleri, yadigârları ve maceraları.",
       "compare": "Bir oyun dosyasının iki yamadaki hâlini yan yana koy ve farklı olan her değeri, satırı veya resmi gör.",
       "model": "League of Legends şampiyonlarını ve kostümlerini 3D olarak döndür, animasyonlarını izle ve modelleri indir.",
       "map": "League of Legends haritalarının üzerinde 3D uç: her ejderhayla değişen Sihirdar Vadisi, Sonsuz Uçurum ve tüm Teamfight Tactics arenaları.",
@@ -616,6 +620,7 @@
       "numbers": "{g} içinde {name}: her açıklamanın ardındaki gerçek sayılar, her seviye ve eşya için.",
       "history": "{g} içinde {name}: Ocak 2021'den beri her yamanın değiştirdikleri, değer değer.",
       "tftset": "{g} içinde {name}: güncel sette ne yaptığı, gerçek sayılarıyla.",
+      "cards": "{g} içinde {name}: ne yaptığı, görseli ve ona ait her şey.",
       "compare": "{g} içinde {name}: iki yama arasındaki farklar, değer değer.",
       "model": "{name} ({g}): tüm kostümler 3D olarak, animasyonları ve indirilebilir modeliyle."
     }
