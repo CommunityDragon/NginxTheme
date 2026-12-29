@@ -5,12 +5,12 @@ import { FilterSelect } from "../../../components/FilterSelect";
 import { FilterToggle } from "../../../components/FilterToggle";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
+import { pictureOf } from "../../../lib/version-pictures";
 import { FILTERS, type FilterName } from "../state/address";
 import type { CardsState } from "../state/cards";
 import { thingOf } from "../state/library";
 import { choicesOf, HIGH_COST } from "../state/lists";
 import { wordFor } from "../state/names";
-import { pictureOf } from "../state/pictures";
 import { starsOf } from "./things";
 
 /** FilterBar's props */

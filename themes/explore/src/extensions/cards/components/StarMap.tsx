@@ -3,10 +3,11 @@
 import type { FunctionComponent } from "preact";
 import { useMemo } from "preact/hooks";
 import { smallPicture } from "../../../lib/small-picture";
+import { fileUrl, pictureOf } from "../../../lib/version-pictures";
 import type { CardsState } from "../state/cards";
 import type { Champion, Star } from "../state/files";
 import { langOf } from "../state/names";
-import { fileUrl, isRoundIcon, pictureOf } from "../state/pictures";
+import { isRoundIcon } from "../state/pictures";
 import { type Placed, starMap, VIEW } from "../state/star-map";
 import { starIcon } from "./stars";
 

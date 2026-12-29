@@ -3,10 +3,11 @@ import type { ComponentChildren, FunctionComponent } from "preact";
 import { ThingHeader } from "../../../components/ThingHeader";
 import type { Translate } from "../../../lib/dict";
 import { fileOf } from "../../../lib/file-library";
+import { pictureOf } from "../../../lib/version-pictures";
 import type { CardsState } from "../state/cards";
 import type { Thing } from "../state/files";
 import { langOf } from "../state/names";
-import { isRoundIcon, pictureOf } from "../state/pictures";
+import { isRoundIcon } from "../state/pictures";
 
 /** PageHeader's props */
 export interface PageHeaderProps {

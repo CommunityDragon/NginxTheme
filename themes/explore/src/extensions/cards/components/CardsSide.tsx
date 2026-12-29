@@ -3,10 +3,11 @@ import type { FunctionComponent } from "preact";
 import { RowsInSight } from "../../../components/RowsInSight";
 import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
+import { pictureOf } from "../../../lib/version-pictures";
 import type { CardsState } from "../state/cards";
 import type { Thing } from "../state/files";
 import { langOf } from "../state/names";
-import { hasRoundPicture, isRoundIcon, pictureOf } from "../state/pictures";
+import { hasRoundPicture, isRoundIcon } from "../state/pictures";
 import { PageLink } from "./PageLink";
 import { starsOf } from "./things";
 

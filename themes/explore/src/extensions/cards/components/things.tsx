@@ -3,11 +3,12 @@ import type { ComponentChildren } from "preact";
 import type { ArtThing } from "../../../components/ArtTile";
 import type { TextThing } from "../../../components/TextRow";
 import type { Translate } from "../../../lib/dict";
+import { pictureOf } from "../../../lib/version-pictures";
 import type { CardsState } from "../state/cards";
 import type { Adventure, Card, Champion, Encounter, Item, Power, Relic } from "../state/files";
 import { thingOf } from "../state/library";
 import { langOf, regionNames, wordFor } from "../state/names";
-import { hasRoundPicture, isRoundIcon, pictureOf } from "../state/pictures";
+import { hasRoundPicture, isRoundIcon } from "../state/pictures";
 
 /** the signs of the regions; their names are read out */
 export const regionSigns = (state: CardsState, ids: string[]) =>

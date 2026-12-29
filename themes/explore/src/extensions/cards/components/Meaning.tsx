@@ -3,10 +3,10 @@
 import type { FunctionComponent } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
+import { pictureOf } from "../../../lib/version-pictures";
 import type { CardsState } from "../state/cards";
 import { thingOf } from "../state/library";
 import { langOf } from "../state/names";
-import { pictureOf } from "../state/pictures";
 import { CardText } from "./CardText";
 
 /** Meaning's props */
