@@ -93,6 +93,8 @@ export interface Star extends Given {
   star: number | null;
   /** the nodes with a line to it that the file has on this side */
   leadsTo: number[];
+  /** where the game draws it: x, height, z */
+  position: [number, number, number];
   /** empty when the game's files do not have it */
   price: Price[];
 }

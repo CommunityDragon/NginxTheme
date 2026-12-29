@@ -1,5 +1,5 @@
-// A champion's constellation as a map: every star, and which one opens which. A press goes to the star in
-// the list below; on a phone there is only the list.
+// A champion's constellation as the game shows it: the stars on a picture of the champion, and which one
+// opens which. A press goes to the star in the list below.
 import type { FunctionComponent } from "preact";
 import { useMemo } from "preact/hooks";
 import { smallPicture } from "../../../lib/small-picture";
@@ -7,7 +7,7 @@ import type { CardsState } from "../state/cards";
 import type { Champion, Star } from "../state/files";
 import { langOf } from "../state/names";
 import { fileUrl, isRoundIcon, pictureOf } from "../state/pictures";
-import { type Placed, starMap } from "../state/star-map";
+import { type Placed, starMap, VIEW } from "../state/star-map";
 import { starIcon } from "./stars";
 
 /** StarMap's props */
@@ -17,9 +17,6 @@ export interface StarMapProps {
   onPick: (node: number) => void;
 }
 
-const ROW = 84;
-const LEAST_HEIGHT = 330;
-
 const share = (part: number) => `${(part * 100).toFixed(2)}%`;
 
 /** the lines are drawn under the stars; those of the picked star stand out */
@@ -27,18 +24,27 @@ export const StarMap: FunctionComponent<StarMapProps> = ({ state, champion, onPi
   const { constellation, background } = champion;
   const map = useMemo(() => starMap(constellation), [constellation]);
   const picked = state.star.value;
+  const { left, top, width, height } = map.art;
   const isNear = (line: Placed[]) => line.some(({ star }) => star.node === picked);
 
   return (
-    <div class="star-map" style={{ height: `${Math.max(LEAST_HEIGHT, map.rows * ROW)}px` }}>
-      {background && (
-        <img
-          class="star-map__champion"
-          src={smallPicture(fileUrl(state.version, background), 512)}
-          alt=""
-          decoding="async"
-        />
-      )}
+    <div class="star-map" style={{ aspectRatio: `${VIEW.width} / ${VIEW.height}` }}>
+      <div class="star-map__sky">
+        {background && (
+          <img
+            class="star-map__champion"
+            src={smallPicture(fileUrl(state.version, background), 1024)}
+            style={{
+              left: share(left),
+              top: share(top),
+              width: share(width),
+              height: share(height),
+            }}
+            alt=""
+            decoding="async"
+          />
+        )}
+      </div>
 
       <svg aria-hidden="true">
         {map.lines.map((line) => {
@@ -63,15 +69,17 @@ export const StarMap: FunctionComponent<StarMapProps> = ({ state, champion, onPi
           class={star.star ? "star-node is-power" : "star-node"}
           style={{ left: share(x), top: share(y) }}
           aria-pressed={star.node === picked}
-          title={star.name}
           onClick={() => onPick(star.node)}
         >
           <StarPicture state={state} star={star} />
-          {star.star && (
-            <span class="star-node__name" lang={langOf(state, star.name)}>
-              {star.name}
-            </span>
-          )}
+          {/* further left the further right the star is: it never leaves the map */}
+          <span
+            class="star-node__name"
+            lang={langOf(state, star.name)}
+            style={{ translate: share(-x) }}
+          >
+            {star.name}
+          </span>
         </button>
       ))}
     </div>

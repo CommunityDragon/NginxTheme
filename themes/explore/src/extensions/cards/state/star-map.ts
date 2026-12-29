@@ -1,5 +1,5 @@
-// The constellation of a champion as a map: how far each star is from the first one, where it stands, and
-// what has to be there before it. Pure, tested in tooling/cards/star-map.test.ts.
+// The constellation of a champion as the game draws it: its stars stand on a picture of the champion, on a
+// hat, a sword, a glove. And what has to be there before a star. Pure, tested in tooling/cards/star-map.test.ts.
 import type { Star } from "./files.ts";
 
 /** a star on the map; x and y are shares of its width and height */
@@ -13,10 +13,18 @@ export interface StarMap {
   stars: Placed[];
   /** the lines between them, each once */
   lines: [Placed, Placed][];
-  /** the most stars above each other */
-  rows: number;
-  columns: number;
+  /** where the picture lies; shares too, and more than all of the map when it is seen from closer */
+  art: { left: number; top: number; width: number; height: number };
 }
+
+/** how large the picture is in the units of the stars' places; its middle is 0, 0 */
+const ART = { width: 1400, height: 700 };
+/** the part that shows when a constellation fills the picture: a little more, for the stars on its edges */
+export const VIEW = { width: 1400, height: 760 };
+/** kept free around the outermost stars */
+const ROOM = 52;
+/** a small constellation is seen from closer, up to here: the picture gets no sharper */
+const CLOSEST = 2.4;
 
 /** The files have each line once, on either of its stars: for a third of the champions some stars could
  *  not be reached in the direction that is written. So a line leads both ways. */
@@ -64,75 +72,39 @@ export function openedBy(stars: Star[], node: number): number[] {
     .sort((a, b) => (reached.get(a) ?? 0) - (reached.get(b) ?? 0));
 }
 
-const average = (numbers: number[]) =>
-  numbers.reduce((sum, number) => sum + number, 0) / numbers.length;
+/** the ends of the stars in one direction */
+const spanOf = (places: number[]) => [Math.min(...places), Math.max(...places)] as const;
 
-/** a column of stars for each step from the first one */
-function columnsOf(stars: Star[], steps: Map<number, number>) {
-  const columns: Star[][] = [];
-  for (const star of stars) {
-    // one without any line stands at the start
-    const at = steps.get(star.node) ?? 0;
-    columns[at] ??= [];
-    columns[at].push(star);
-  }
-  return columns;
+/** where the view starts: with the stars in its middle, and not far beyond the picture */
+function startOf([least, most]: readonly [number, number], size: number, whole: number) {
+  const middle = (least + most) / 2;
+  const furthest = Math.max(0, whole / 2 + ROOM - size / 2);
+  return Math.min(furthest, Math.max(-furthest, middle)) - size / 2;
 }
 
-/** how high each star stands, 0 to 1. Some rounds in both directions: the stars of a column settle beside
- *  those they hang on */
-function settle(columns: Star[][], neighbours: Neighbours, steps: Map<number, number>) {
-  const height = new Map<number, number>();
-  const placeColumn = (column: Star[]) =>
-    column.forEach(({ node }, index) => {
-      height.set(node, (index + 1) / (column.length + 1));
-    });
-  columns.forEach(placeColumn);
-
-  const wishOf = ({ node }: Star) => {
-    const near = [...(neighbours.get(node) ?? [])]
-      .filter((other) => steps.get(other) !== steps.get(node))
-      .map((other) => height.get(other) ?? 0.5);
-    return near.length > 0 ? average(near) : (height.get(node) ?? 0.5);
-  };
-
-  const back = [...columns].reverse();
-  for (const order of [columns, back, columns, back, columns]) {
-    for (const column of order) {
-      const wish = new Map(column.map((star) => [star, wishOf(star)]));
-      column.sort((a, b) => (wish.get(a) ?? 0) - (wish.get(b) ?? 0) || a.node - b.node);
-      placeColumn(column);
-    }
-  }
-  return height;
-}
-
-/** a chain of single stars goes up and down a little, as on the game's own map */
-function swayOf(column: Star[], index: number) {
-  if (column.length > 1 || index === 0) {
-    return 0;
-  }
-  return index % 2 === 0 ? 0.09 : -0.09;
-}
-
-/** a column for each step from the first star; in it each star is close to those it hangs on */
+/** the stars where the game has them, and the picture under them */
 export function starMap(stars: Star[]): StarMap {
-  if (stars.length === 0) {
-    return { stars: [], lines: [], rows: 0, columns: 0 };
-  }
-  const neighbours = neighboursOf(stars);
-  const steps = stepsFrom(stars[0].node, neighbours);
-  const columns = columnsOf(stars, steps);
-  const height = settle(columns, neighbours, steps);
+  // on the ground of the game's map: its second number is a height over it, and the third goes up here
+  const places = stars.map(({ position: [x, , up] }) => ({ x, y: -up }));
+  const across = spanOf(places.map(({ x }) => x));
+  const down = spanOf(places.map(({ y }) => y));
 
-  const placed = new Map<number, Placed>();
-  columns.forEach((column, index) => {
-    for (const star of column) {
-      const y = (height.get(star.node) ?? 0.5) + swayOf(column, index);
-      placed.set(star.node, { star, x: (index + 0.5) / columns.length, y });
-    }
-  });
+  const zoom = Math.min(
+    CLOSEST,
+    VIEW.width / (across[1] - across[0] + 2 * ROOM),
+    VIEW.height / (down[1] - down[0] + 2 * ROOM),
+  );
+  const width = VIEW.width / zoom;
+  const height = VIEW.height / zoom;
+  const left = startOf(across, width, ART.width);
+  const top = startOf(down, height, ART.height);
 
+  const placed = new Map(
+    stars.map((star, index): [number, Placed] => {
+      const { x, y } = places[index];
+      return [star.node, { star, x: (x - left) / width, y: (y - top) / height }];
+    }),
+  );
   const lines = stars.flatMap(({ node, leadsTo }) =>
     leadsTo.flatMap((other): [Placed, Placed][] => {
       const from = placed.get(node);
@@ -140,10 +112,12 @@ export function starMap(stars: Star[]): StarMap {
       return from && to ? [[from, to]] : [];
     }),
   );
-  return {
-    stars: [...placed.values()],
-    lines,
-    rows: Math.max(...columns.map((column) => column.length)),
-    columns: columns.length,
+
+  const art = {
+    left: (-ART.width / 2 - left) / width,
+    top: (-ART.height / 2 - top) / height,
+    width: ART.width / width,
+    height: ART.height / height,
   };
+  return { stars: [...placed.values()], lines, art };
 }

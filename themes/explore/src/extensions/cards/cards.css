@@ -427,20 +427,29 @@ a.gift-row:hover {
 }
 
 /* ---- the constellation ---- */
+/* a night sky in both looks, as in the game */
 .star-map {
+  --sky: #0d0e14;
   position: relative;
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--glass-in);
-  box-shadow: var(--edge);
+  color: #fff;
 }
-.star-map__champion {
+/* the picture ends at the corners; the name of a star on the edge may stand out */
+.star-map__sky {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.22;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--sky);
+}
+/* it ends where the champion was cut off: that edge fades */
+.star-map__champion {
+  position: absolute;
+  max-width: none;
+  opacity: 0.62;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
 }
 .star-map svg {
   position: absolute;
@@ -449,20 +458,19 @@ a.gift-row:hover {
   height: 100%;
 }
 .star-map line {
-  stroke: var(--faint);
+  stroke: rgb(255 255 255 / 0.55);
   stroke-width: 1.5;
 }
 .star-map line.is-near {
-  stroke: var(--fg);
+  stroke: #fff;
   stroke-width: 2.5;
 }
 .star-node {
   position: absolute;
-  display: grid;
-  justify-items: center;
-  width: 0;
-  height: 0;
-  place-content: center;
+  translate: -50% -50%;
+}
+.star-node:is(:hover, :focus-visible) {
+  z-index: 1;
 }
 .star-picture {
   position: relative;
@@ -503,33 +511,51 @@ a.gift-row:hover {
   text-align: center;
 }
 .star-node .star-picture {
-  width: 36px;
-  height: 36px;
-  box-shadow: 0 0 0 3px var(--glass-in);
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #3a3c46;
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--sky);
 }
 .star-node.is-power .star-picture {
-  width: 54px;
-  height: 54px;
+  width: 44px;
+  height: 44px;
+}
+.star-node .star-picture.is-round {
+  border-radius: 50%;
+}
+.star-node .star-picture i {
+  font-size: 13px;
+}
+.star-node .star-picture__number {
+  background: #fff;
+  color: #000;
 }
 .star-node:hover .star-picture,
 .star-node[aria-pressed="true"] .star-picture {
   box-shadow:
-    0 0 0 3px var(--glass-in),
-    0 0 0 5px var(--fg);
+    0 0 0 2px var(--sky),
+    0 0 0 4px #fff;
 }
+/* the names are in the list below: here only that of the star under the pointer */
 .star-node__name {
   position: absolute;
-  top: 34px;
-  width: 104px;
-  padding: 0 3px;
-  font-size: 11.5px;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  width: max-content;
+  max-width: 220px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #fff;
+  color: #000;
+  font-size: 12.5px;
   font-weight: 600;
-  line-height: 14px;
-  text-align: center;
-  text-shadow:
-    0 0 3px var(--glass-in),
-    0 0 3px var(--glass-in),
-    0 0 5px var(--glass-in);
+  line-height: 17px;
+  visibility: hidden;
+}
+.star-node:is(:hover, :focus-visible) .star-node__name {
+  visibility: visible;
 }
 .star-list {
   display: grid;
@@ -702,8 +728,13 @@ a.gift-row:hover {
   .art-page:not(.is-short) .numbers-card {
     min-height: 220px;
   }
+  /* too small to press: the list below has every star */
   .star-map {
-    display: none;
+    pointer-events: none;
+  }
+  .star-node .star-picture,
+  .star-node.is-power .star-picture {
+    scale: 0.6;
   }
 }
 @media (max-width: 640px) {

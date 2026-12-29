@@ -26,24 +26,35 @@ test("a star is opened by those that are there without it", () => {
   assert.deepEqual(openedBy(stars, 5).sort(), [3, 4]);
 });
 
-test("the map has a column for each step from the first star", () => {
-  const map = starMap(stars);
-  const columnOf = (node: number) =>
-    Math.floor((map.stars.find((one) => one.star.node === node)?.x ?? 0) * map.columns);
-  assert.deepEqual([1, 2, 3, 4, 5].map(columnOf), [0, 1, 2, 2, 3]);
-  assert.equal(map.columns, 4);
-  assert.equal(map.rows, 2);
-  assert.equal(map.lines.length, 5);
+const at = (node: number, x: number, up: number, ...leadsTo: number[]) =>
+  ({ ...star(node, ...leadsTo), position: [x, 5, up] }) as Star;
+
+test("stars from edge to edge are all on the map, on the picture as the game has them", () => {
+  const {
+    stars: placed,
+    lines,
+    art,
+  } = starMap([at(1, -660, 330, 2), at(2, 660, -330), at(3, 0, 0)]);
+  const [first, second, third] = placed;
+  assert.deepEqual([third.x, third.y], [0.5, 0.5]);
+  assert.ok(first.x < 0.05 && first.y < 0.08 && second.x > 0.95 && second.y > 0.92);
+  assert.deepEqual(lines, [[first, second]]);
+  // the middle of the picture is under the star at 0, 0
+  assert.ok(Math.abs(art.left + art.width / 2 - 0.5) < 1e-9);
+  assert.ok(Math.abs(art.top + art.height / 2 - 0.5) < 1e-9);
 });
 
-test("no two stars stand in the same place, and all are on the map", () => {
-  const { stars: placed } = starMap(stars);
-  assert.equal(new Set(placed.map(({ x, y }) => `${x}/${y}`)).size, stars.length);
+test("a small constellation is seen from closer, in the middle", () => {
+  const { stars: placed, art } = starMap([at(1, 200, 100, 2), at(2, 260, 100)]);
+  assert.equal(art.width, 2.4);
+  assert.ok(Math.abs(placed[0].x + placed[1].x - 1) < 1e-9);
+  assert.ok(Math.abs(placed[0].y - 0.5) < 1e-9);
+});
+
+test("a constellation in a corner does not show what is far beyond the picture", () => {
+  const { stars: placed, art } = starMap([at(1, 640, 330, 2), at(2, 680, 340)]);
+  assert.ok(art.left + art.width > 0.85 && art.top < 0.2);
   assert.ok(placed.every(({ x, y }) => x > 0 && x < 1 && y > 0 && y < 1));
-});
-
-test("a champion without stars has an empty map", () => {
-  assert.deepEqual(starMap([]), { stars: [], lines: [], rows: 0, columns: 0 });
 });
 
 const card = (id: string, more = {}) => ({
