@@ -585,6 +585,7 @@
     "runes": "Runes",
     "emblem": "Emblèmes de rang",
     "tftplan": "Données du set TFT",
+    "history": "Historique des patchs",
     "gameLive": "{g} Actuel",
     "gameCh": "{g} {ch}",
     "dirCh": "{dir} ({ch})",
@@ -630,6 +631,7 @@
       "sounds": "{name} dans {g} : toutes les répliques et tous les effets sonores, à écouter et à télécharger.",
       "changes": "{name} dans {g} : chaque valeur et chaque texte changés par un patch, avant et après.",
       "numbers": "{name} dans {g} : les vraies valeurs derrière chaque texte, à tout niveau et avec tous les objets.",
+      "history": "{name} dans {g} : ce que chaque patch a changé depuis janvier 2021, valeur par valeur.",
       "tftset": "{name} dans {g} : son effet dans le set actuel, avec ses vraies valeurs.",
       "compare": "{name} dans {g} : ce qui diffère entre deux patchs, valeur par valeur.",
       "model": "{name} dans {g} : tous les skins en 3D à faire tourner, avec leurs animations et le modèle à télécharger."

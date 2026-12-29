@@ -570,6 +570,7 @@
     "runes": "Runen",
     "emblem": "Emblemen",
     "tftplan": "TFT-setdata",
+    "history": "Patchgeschiedenis",
     "gameLive": "{g} Live",
     "gameCh": "{g} {ch}",
     "dirCh": "{dir} ({ch})",
@@ -613,6 +614,7 @@
       "sounds": "{name} in {g}: alle voicelines en geluidseffecten, om af te spelen en te downloaden.",
       "changes": "{name} in {g}: elk getal en elke tekst die een patch veranderde, ervoor en erna.",
       "numbers": "{name} in {g}: de echte getallen achter elke tekst, voor elk level en alle items.",
+      "history": "{name} in {g}: wat elke patch sinds januari 2021 veranderde, getal voor getal.",
       "tftset": "{name} in {g}: wat het doet in de huidige set, met de echte getallen.",
       "compare": "{name} in {g}: wat er anders is tussen twee patches, waarde voor waarde.",
       "model": "{name} in {g}: alle skins in 3D om rond te draaien, met hun animaties en het model om te downloaden."

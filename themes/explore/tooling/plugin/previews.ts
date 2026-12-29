@@ -4,7 +4,12 @@
 // file and writes the tags into the listing's head as it sends it. Same texts as seo.ts, from the
 // same dictionaries.
 import { CN } from "../../../../shared/tooling/editions.ts";
-import { SUBJECT_DESCRIPTIONS, TOOL_VIEWS, VIEW_TITLES } from "../../src/core/seo-tables";
+import {
+  SUBJECT_DESCRIPTIONS,
+  SUBJECT_PAGES,
+  TOOL_VIEWS,
+  VIEW_TITLES,
+} from "../../src/core/seo-tables";
 import type { BuildGame } from "../extensions/games";
 import type { Dict } from "./common";
 import { locale } from "./i18n";
@@ -53,6 +58,14 @@ export function emitPreviews(
       /** ?view= with one champion -> its description, with {name} and {g} (the game) */
       champion: Object.fromEntries(
         Object.keys(SUBJECT_DESCRIPTIONS).map((key) => [key.replace("seo.s.", ""), text(key)]),
+      ),
+      /** <view>.<page>, a second page about one champion ("numbers.history": show=history) -> its
+       *  title, and its description with {name} and {g} */
+      pages: Object.fromEntries(
+        Object.entries(SUBJECT_PAGES).map(([page, { title, description }]) => [
+          page,
+          { title: text(title[0]), description: text(description[0]) },
+        ]),
       ),
       /** a game's root, with {g} */
       game: text("seo.dRoot"),

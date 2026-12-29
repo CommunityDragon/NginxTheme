@@ -585,6 +585,7 @@
     "runes": "Rune",
     "emblem": "Embleme",
     "tftplan": "Datele setului TFT",
+    "history": "Istoricul patch-urilor",
     "gameLive": "{g} Live",
     "gameCh": "{g} {ch}",
     "dirCh": "{dir} ({ch})",
@@ -630,6 +631,7 @@
       "sounds": "{name} în {g}: toate replicile și efectele sonore, de ascultat și descărcat.",
       "changes": "{name} în {g}: fiecare număr și text schimbat de un patch, înainte și după.",
       "numbers": "{name} în {g}: numerele reale din spatele fiecărui text, la orice nivel și cu orice obiecte.",
+      "history": "{name} în {g}: ce a schimbat fiecare patch din ianuarie 2021 încoace, valoare cu valoare.",
       "tftset": "{name} în {g}: ce face în setul actual, cu numerele reale.",
       "compare": "{name} în {g}: ce diferă între două patch-uri, valoare cu valoare.",
       "model": "{name} în {g}: toate skinurile în 3D, de rotit, cu animațiile lor și modelul de descărcat."

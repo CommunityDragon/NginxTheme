@@ -555,6 +555,7 @@
     "runes": "Rune",
     "emblem": "Emblem",
     "tftplan": "Data Set TFT",
+    "history": "Riwayat patch",
     "gameLive": "{g} Live",
     "gameCh": "{g} {ch}",
     "dirCh": "{dir} ({ch})",
@@ -596,6 +597,7 @@
       "sounds": "{name} di {g}: semua voice line dan efek suara, untuk didengar dan diunduh.",
       "changes": "{name} di {g}: setiap angka dan teks yang diubah patch, sebelum dan sesudahnya.",
       "numbers": "{name} di {g}: angka asli di balik setiap teks, untuk level dan item apa pun.",
+      "history": "{name} di {g}: apa yang diubah setiap patch sejak Januari 2021, angka demi angka.",
       "tftset": "{name} di {g}: efeknya di set saat ini, dengan angka aslinya.",
       "compare": "{name} di {g}: apa yang berbeda di antara dua patch, nilai demi nilai.",
       "model": "{name} di {g}: semua skin dalam 3D untuk diputar, lengkap dengan animasi dan model untuk diunduh."

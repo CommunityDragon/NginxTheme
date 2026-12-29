@@ -570,6 +570,7 @@
     "runes": "Rúnák",
     "emblem": "Emblémák",
     "tftplan": "TFT-készletadatok",
+    "history": "Frissítési előzmények",
     "gameLive": "{g} Éles",
     "gameCh": "{g} {ch}",
     "dirCh": "{dir} ({ch})",
@@ -613,6 +614,7 @@
       "sounds": "{name} ({g}): minden szöveg és hangeffekt, meghallgatható és letölthető.",
       "changes": "{name} – {g}: minden szám és szöveg, amelyet egy frissítés módosított, előtte és utána.",
       "numbers": "{name} – {g}: a szövegek mögötti valódi számok, bármilyen szinten és tárgyakkal.",
+      "history": "{name} – {g}: mit változtatott minden egyes frissítés 2021 januárja óta, értékről értékre.",
       "tftset": "{name} – {g}: mit tud a jelenlegi készletben, valódi számokkal.",
       "compare": "{name} – {g}: miben tér el két frissítés, értékről értékre.",
       "model": "{name} ({g}): minden kinézet 3D-ben, körbeforgatható, animációkkal és letölthető modellel."

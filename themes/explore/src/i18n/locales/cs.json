@@ -600,6 +600,7 @@
     "runes": "Runy",
     "emblem": "Emblémy",
     "tftplan": "Data sady TFT",
+    "history": "Historie změn",
     "gameLive": "{g} Aktuální",
     "gameCh": "{g} {ch}",
     "dirCh": "{dir} ({ch})",
@@ -647,6 +648,7 @@
       "sounds": "{name} v {g}: všechny hlášky a zvukové efekty k poslechu a ke stažení.",
       "changes": "{name} v {g}: každé číslo a každý text, které patch změnil, před a po.",
       "numbers": "{name} v {g}: skutečná čísla za každým textem, pro každou úroveň a libovolné předměty.",
+      "history": "{name} v {g}: co změnila každá verze od ledna 2021, číslo po čísle.",
       "tftset": "{name} v {g}: co umí v aktuální sadě, se skutečnými čísly.",
       "compare": "{name} v {g}: co se liší mezi dvěma patchi, hodnotu po hodnotě.",
       "model": "{name} v {g}: všechny skiny ve 3D k otáčení, s animacemi a modelem ke stažení."

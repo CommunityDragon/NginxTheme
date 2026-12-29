@@ -7,6 +7,8 @@ export interface ViewSubject {
   name: string;
   /** what the address says it with, besides ?view=: champion=ahri */
   params: Record<string, string>;
+  /** a page about it besides its main one, with a title of its own (core/seo-tables.ts): "history" */
+  page?: string;
 }
 
 /** says what the view shows from now on; undefined for its overview */

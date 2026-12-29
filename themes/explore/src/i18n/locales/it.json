@@ -585,6 +585,7 @@
     "runes": "Rune",
     "emblem": "Emblemi",
     "tftplan": "Dati del set di TFT",
+    "history": "Cronologia delle patch",
     "gameLive": "{g} Live",
     "gameCh": "{g} {ch}",
     "dirCh": "{dir} ({ch})",
@@ -630,6 +631,7 @@
       "sounds": "{name} in {g}: tutte le battute e tutti gli effetti sonori, da ascoltare e scaricare.",
       "changes": "{name} in {g}: ogni valore e ogni testo cambiato da una patch, prima e dopo.",
       "numbers": "{name} in {g}: i numeri reali dietro ogni testo, a qualsiasi livello e con qualsiasi oggetto.",
+      "history": "{name} in {g}: che cosa ha cambiato ogni patch da gennaio 2021, valore per valore.",
       "tftset": "{name} in {g}: cosa fa nel set attuale, con i suoi numeri reali.",
       "compare": "{name} in {g}: cosa cambia tra due patch, valore per valore.",
       "model": "{name} in {g}: tutti gli aspetti in 3D da ruotare, con le animazioni e il modello da scaricare."

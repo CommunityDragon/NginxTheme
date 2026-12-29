@@ -71,3 +71,18 @@ export const SUBJECT_DESCRIPTIONS: Record<string, string> = {
   "seo.s.model":
     "{name} in {g}: every skin in 3D to turn around, with its animations and the model to download.",
 };
+
+/** <view>.<page> -> title and description, key and English, of a second page about one champion
+ *  (CD.subject.page) */
+export const SUBJECT_PAGES: Record<
+  string,
+  { title: [string, string]; description: [string, string] }
+> = {
+  "numbers.history": {
+    title: ["seo.history", "Patch history"],
+    description: [
+      "seo.s.history",
+      "{name} in {g}: what every patch since January 2021 changed, number by number.",
+    ],
+  },
+};

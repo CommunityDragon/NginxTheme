@@ -19,6 +19,7 @@ import {
   ORIGINS,
   SITE_NAME,
   SUBJECT_DESCRIPTIONS,
+  SUBJECT_PAGES,
   TOOL_VIEWS,
   VIEW_DESCRIPTIONS,
   VIEW_TITLES,
@@ -134,12 +135,14 @@ function readPage(CD: CDGlobal, route: Route): Page {
 /** a view (?view=, ?bin= or a path view): the file or the champion, the view's name and the game */
 function titleView(page: Page) {
   const { CD, view, bin } = page;
-  const [titleKey, englishTitle] = VIEW_TITLES[view];
+  const secondPage = SUBJECT_PAGES[`${view}.${CD.subject?.page}`];
+  const [titleKey, englishTitle] = secondPage?.title ?? VIEW_TITLES[view];
   setTitle(CD, () => [
     bin?.split("/").pop() || CD.subject?.name || "",
     CD.t(titleKey, englishTitle),
     TOOL_VIEWS.has(view) && !CD.subject ? "" : translatedGame(page),
   ]);
+
   setDescription(CD, () => {
     // a file in the BIN viewer: its name and game, then seo.v.bin's sentence (one key)
     if (bin) {
@@ -151,9 +154,9 @@ function titleView(page: Page) {
       );
     }
     if (CD.subject) {
-      const key = `seo.s.${view}`;
-      const values = { name: CD.subject.name, g: translatedGame(page) };
-      return phrase(CD, key, SUBJECT_DESCRIPTIONS[key], values);
+      const main = `seo.s.${view}`;
+      const [key, english] = secondPage?.description ?? [main, SUBJECT_DESCRIPTIONS[main]];
+      return phrase(CD, key, english, { name: CD.subject.name, g: translatedGame(page) });
     }
     return CD.t(`seo.v.${view}`, VIEW_DESCRIPTIONS[`seo.v.${view}`]);
   });

@@ -600,6 +600,7 @@
     "runes": "Runy",
     "emblem": "Emblematy",
     "tftplan": "Dane rotacji TFT",
+    "history": "Historia patchy",
     "gameLive": "{g} Aktualny",
     "gameCh": "{g} {ch}",
     "dirCh": "{dir} ({ch})",
@@ -647,6 +648,7 @@
       "sounds": "{name} w {g}: wszystkie kwestie i efekty dźwiękowe do odsłuchania i pobrania.",
       "changes": "{name} w {g}: każda liczba i każdy tekst zmienione przez patch, przed i po.",
       "numbers": "{name} w {g}: prawdziwe liczby kryjące się za każdym opisem, na każdym poziomie i z dowolnymi przedmiotami.",
+      "history": "{name} w {g}: co zmienił każdy patch od stycznia 2021, wartość po wartości.",
       "tftset": "{name} w {g}: co robi w obecnym zestawie, z prawdziwymi liczbami.",
       "compare": "{name} w {g}: co różni dwa patche, wartość po wartości.",
       "model": "{name} w {g}: wszystkie skórki w 3D do obracania, z animacjami i modelem do pobrania."
