@@ -7,7 +7,7 @@ import { COST_COLORS } from "../../../lib/tft-costs";
 import type { PatchChanges, Thing } from "../state/files";
 import { isThingFitting } from "../state/fitting";
 import { modeName, nameLang, nameOf } from "../state/names";
-import { isOtherGame, isTopKind, titleKey } from "../state/other-games";
+import { isOtherGame, isTopKind, signClass, titleKey } from "../state/other-games";
 import { CutoutCard, ThingTile } from "./ThingTile";
 
 /** NewThings's props */
@@ -135,7 +135,7 @@ function Tile({ t, folder, kind, thing }: Omit<NewKindProps, "list"> & { thing: 
           alt=""
           loading="lazy"
           decoding="async"
-          class={frame && "changes-tile__picture--cost"}
+          class={frame ? "changes-tile__picture--cost" : signClass(thing.picture)}
           style={frame && { "--cc": frame }}
         />
       ) : (
