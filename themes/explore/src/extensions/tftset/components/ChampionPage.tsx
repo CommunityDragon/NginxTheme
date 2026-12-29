@@ -1,9 +1,11 @@
 // A champion: its stats and its ability with one, two or three stars, how likely the shop has it, and its
 // traits.
 import { Fragment, type FunctionComponent } from "preact";
+import { t as siteText } from "../../../api";
 import { AllNumbers } from "../../../components/AllNumbers";
 import { StatGrid } from "../../../components/StatGrid";
 import type { Translate } from "../../../lib/dict";
+import { hasModels, modelPageUrl } from "../../../lib/tft-models";
 import { teamKey, teamUrl } from "../../../lib/tft-team";
 import { MOST_STARS } from "../state/address";
 import { statsOf } from "../state/amounts";
@@ -34,6 +36,11 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, c
         <a class="chip" href={teamUrl(state.version, [teamKey(champion.id, state.set.value)])}>
           {t("planner")}
         </a>
+        {hasModels(state.version) && (
+          <a class="chip" href={modelPageUrl(state.version, champion.key)}>
+            {siteText("details.model")}
+          </a>
+        )}
       </PageHeader>
       <div class="numbers-cards">
         <section class="numbers-card">
