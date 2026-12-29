@@ -8,6 +8,7 @@ import { langAttributeOf } from "../../../lib/localized";
 import { pageUrl } from "../../../lib/page-url";
 import { addressOf } from "../state/address";
 import type { Sounds } from "../state/sounds";
+import { LanguageSelect } from "./LanguageSelect";
 
 /** SoundsHeader's props */
 export interface SoundsHeaderProps {
@@ -41,7 +42,12 @@ export const SoundsHeader: FunctionComponent<SoundsHeaderProps> = ({ t, sounds }
       </div>
       <div class="view-header__tools">
         <PatchSelect t={t} sounds={sounds} />
-        <LanguageSelect t={t} sounds={sounds} />
+        <LanguageSelect
+          t={t}
+          languages={sounds.patchInfo.value?.languages ?? []}
+          picked={sounds.picks.value.language}
+          onPick={(language) => sounds.pick({ language })}
+        />
         <a
           class="btn"
           href={root && hasSounds ? `${root}${kind}.zip` : undefined}
@@ -140,43 +146,4 @@ function PatchSelect({ t, sounds }: SoundsHeaderProps) {
       <Icon name="down" class="sm" />
     </span>
   );
-}
-
-/** the languages by their own names: "日本語", "简体中文" */
-function LanguageSelect({ t, sounds }: SoundsHeaderProps) {
-  const languages = sounds.patchInfo.value?.languages ?? [];
-  return (
-    <span class="chip sounds-header__language">
-      <Icon name="globe" class="sm" />
-      <select
-        aria-label={t("language")}
-        title={t("language")}
-        value={sounds.picks.value.language}
-        disabled={languages.length === 0}
-        onChange={(e) => sounds.pick({ language: e.currentTarget.value })}
-      >
-        {languages.map((language) => (
-          <option key={language} value={language}>
-            {nameOf(language)}
-          </option>
-        ))}
-      </select>
-      <Icon name="down" class="sm" />
-    </span>
-  );
-}
-
-/** languages the game has more than one of, so the country or the script tells them apart */
-const TAGS: Record<string, string> = {
-  es_es: "es-ES",
-  es_mx: "es-MX",
-  zh_cn: "zh-Hans",
-  zh_my: "zh-MY",
-  zh_tw: "zh-Hant",
-};
-
-function nameOf(locale: string) {
-  const tag = TAGS[locale] ?? locale.split("_")[0];
-  const name = new Intl.DisplayNames([tag], { type: "language" }).of(tag) ?? locale;
-  return name.charAt(0).toLocaleUpperCase(tag) + name.slice(1);
 }

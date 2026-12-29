@@ -1,20 +1,24 @@
 // The player at the bottom of the column. It is there from the start, so nothing moves when a recording
 // is picked.
-import type { FunctionComponent } from "preact";
+import type { ComponentChildren, FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import { clock } from "../state/clock";
-import type { Player } from "../state/player";
+import type { Player, Track } from "../state/player";
 
 /** PlayerBar's props */
 export interface PlayerBarProps {
   t: Translate;
   player: Player;
+  /** saves what no link leads to: a part of a file, or a conversation */
+  onSave?: (track: Track) => void;
+  /** more that can be done with what plays */
+  children?: ComponentChildren;
 }
 
 /** previous, play and next, what plays, where it is, playing on, and the download */
-export const PlayerBar: FunctionComponent<PlayerBarProps> = ({ t, player }) => {
-  const track = player.track.value;
+export const PlayerBar: FunctionComponent<PlayerBarProps> = (props) => {
+  const { t, player, onSave, children } = props;
   const isPlaying = player.isPlaying.value;
   const isContinuous = player.isContinuous.value;
   return (
@@ -37,36 +41,61 @@ export const PlayerBar: FunctionComponent<PlayerBarProps> = ({ t, player }) => {
         {nowPlaying(t, player)}
       </div>
       <Position t={t} player={player} />
-      <button
-        type="button"
-        class="sounds-player__option"
-        aria-pressed={isContinuous}
-        aria-label={t("continuous")}
-        title={t("continuous")}
-        onClick={() => {
-          player.isContinuous.value = !isContinuous;
-        }}
-      >
-        <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 6h13M3 12h9M3 18h9M16 12v8l5-4z" />
-        </svg>
-      </button>
-      <a
-        class="sounds-player__option"
-        href={track?.url}
-        aria-disabled={!track}
-        aria-label={t("download")}
-        title={t("download")}
-        download=""
-      >
-        <Icon name="download" />
-      </a>
+      <div class="sounds-player__options">
+        <button
+          type="button"
+          class="sounds-player__option"
+          aria-pressed={isContinuous}
+          aria-label={t("continuous")}
+          title={t("continuous")}
+          onClick={() => {
+            player.isContinuous.value = !isContinuous;
+          }}
+        >
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h13M3 12h9M3 18h9M16 12v8l5-4z" />
+          </svg>
+        </button>
+        {children}
+        <SaveOption t={t} track={player.track.value} onSave={onSave} />
+      </div>
     </div>
   );
 };
 
 if (import.meta.env.MODE === "development") {
   PlayerBar.displayName = "PlayerBar";
+}
+
+/** a link to the file, or a button for what has none of its own */
+function SaveOption({
+  t,
+  track,
+  onSave,
+}: Omit<PlayerBarProps, "player"> & { track: Track | null }) {
+  const [{ url, file }, ...others] = track?.parts ?? [{ url: undefined, file: undefined }];
+  const look = {
+    class: "sounds-player__option",
+    title: t("download"),
+    "aria-label": t("download"),
+  };
+  if (track && (typeof url !== "string" || others.length > 0)) {
+    return (
+      <button type="button" {...look} onClick={() => onSave?.(track)}>
+        <Icon name="download" />
+      </button>
+    );
+  }
+  return (
+    <a
+      {...look}
+      href={url as string | undefined}
+      aria-disabled={!track}
+      download={file?.name ?? ""}
+    >
+      <Icon name="download" />
+    </a>
+  );
 }
 
 /** what plays, or what to do */
@@ -78,7 +107,7 @@ function nowPlaying(t: Translate, { track, hasFailed }: Player) {
   return (
     <>
       <b>{title}</b>
-      <span class="num">{`${t(`m_${moment}`)} · ${t("take", { n: take, total: takes })}`}</span>
+      <span class="num">{`${moment} · ${t("take", { n: take, total: takes })}`}</span>
     </>
   );
 }

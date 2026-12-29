@@ -176,6 +176,43 @@
 .sound-event:hover .sound-event__title {
   color: var(--fg);
 }
+.sound-event__title:has(img) {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0;
+  line-height: 22px;
+}
+.sound-event__title img {
+  flex: none;
+  border-radius: 7px;
+  background: var(--hover-strong);
+}
+/* two beside each other, and those with many recordings alone */
+@media (min-width: 1360px) {
+  .sounds-group__events.in-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    align-items: start;
+  }
+  .in-columns .is-long {
+    grid-column: 1 / -1;
+  }
+}
+.sound-event__languages {
+  display: grid;
+  gap: 6px;
+}
+.sound-event__language {
+  flex: none;
+  width: 104px;
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 12.5px;
+  line-height: 30px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .sound-event__takes {
   display: flex;
   flex-wrap: wrap;
@@ -207,6 +244,12 @@
   background: var(--fg);
   color: var(--bg);
 }
+/* the player stays below it, where it is under a list */
+.sounds-notice,
+.sounds .list-none {
+  align-content: start;
+  min-height: 60vh;
+}
 .sounds-notice p {
   margin: 0 0 14px;
 }
@@ -217,10 +260,7 @@
   bottom: 14px;
   z-index: 5;
   display: grid;
-  grid-template: "buttons track slider time continuous download" 40px / auto minmax(0, 240px) minmax(
-      80px,
-      1fr
-    ) auto auto auto;
+  grid-template: "buttons track slider time options" 40px / auto minmax(0, 240px) minmax(80px, 1fr) auto auto;
   align-items: center;
   gap: 0 12px;
   margin-top: 16px;
@@ -259,6 +299,15 @@
   height: 40px;
   background: var(--fg);
   color: var(--bg);
+}
+.sounds-player__option:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.sounds-player__options {
+  grid-area: options;
+  display: flex;
+  gap: 2px;
 }
 .sounds-player__option[aria-pressed="true"] {
   background: var(--accent-soft);
@@ -301,9 +350,16 @@
 @media (max-width: 860px) {
   .sounds-player {
     grid-template:
-      "buttons track continuous download" 40px
-      "slider slider time time" 28px / auto minmax(0, 1fr) auto auto;
+      "buttons track options" 40px
+      "slider slider time" 28px / auto minmax(0, 1fr) auto;
     padding: 8px 12px 4px 8px;
+  }
+  /* what plays has the first row to itself when there is more to do with it */
+  .sounds-player:has(.sounds-player__options > :nth-child(3)) {
+    grid-template:
+      "buttons track track" 40px
+      "slider time options" 40px / minmax(126px, 1fr) minmax(0, auto) auto;
+    padding-bottom: 6px;
   }
   .sounds-player .position-slider {
     height: 28px;
@@ -339,6 +395,11 @@
   }
   .sound-event__title {
     padding: 2px 0 0;
+  }
+  /* the only recording has room beside the title */
+  .sound-event.is-short {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
   }
 }
 @media (pointer: coarse) {

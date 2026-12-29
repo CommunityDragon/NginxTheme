@@ -141,12 +141,16 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
   function tracksOf({ name, title, moment, sounds: recordings }: NamedEvent): Track[] {
     return recordings.map(({ id, seconds, file }, index) => ({
       key: `${name}/${id}`,
-      seconds,
       title,
-      moment,
+      moment: t(`m_${moment}`),
       take: index + 1,
       takes: recordings.length,
-      url: `${sounds.value?.root ?? ""}${playsOgg ? file : file.replace(/\.ogg$/, ".wav")}`,
+      parts: [
+        {
+          url: `${sounds.value?.root ?? ""}${playsOgg ? file : file.replace(/\.ogg$/, ".wav")}`,
+          seconds,
+        },
+      ],
     }));
   }
 

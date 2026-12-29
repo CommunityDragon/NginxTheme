@@ -1,5 +1,6 @@
 // What is listened to, and its address: ?view=sounds&champion=ahri&skin=14&lang=ja_jp&kind=effects, or
-// ?view=sounds&bank=mus_map11 for sounds that are no champion's.
+// ?view=sounds&bank=mus_map11 for sounds that are no champion's. The games that have lists of their sounds
+// have another one (state/list-address.ts).
 import type { Kind } from "./service";
 
 /** what the visitor picked */
