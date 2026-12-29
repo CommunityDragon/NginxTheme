@@ -3,7 +3,7 @@
 // Rows come from nginx's table, or, on a big listing (folders over 3000 rows) whose table the vlist
 // extension empties, from the arrays vlist provides as the list:rows service.
 import type { PublicExt } from "../api";
-import { LIST_ROWS } from "./events";
+import { LIST_ROWS } from "./events.ts";
 
 /** one listing row */
 export interface Row {
@@ -230,7 +230,7 @@ export function sizeText(byteCount: number) {
 /** each kind and the extensions that have it; the first that matches counts */
 const KINDS = [
   ["image", /^(png|jpe?g|webp|gif|svg|avif)$/],
-  ["audio", /^(ogg|mp3|wav|opus)$/],
+  ["audio", /^(ogg|mp3|wav|opus|binka)$/],
   ["video", /^(webm|mp4)$/],
   ["text", /^(json|txt|js|css|html?|xml|csv|md|ya?ml|ini|cfg|lua|py|log|stringtable)$/],
   ["bin", /^bin$/],
@@ -242,6 +242,9 @@ export function kindOf(name: string) {
   const extension = /\.(\w+)$/.exec(name.toLowerCase())?.[1] ?? "";
   return KINDS.find(([, extensions]) => extensions.test(extension))?.[0] ?? "";
 }
+
+/** what a browser can play of a sound: TFT's .binka files, which it cannot, have an .ogg with the same name */
+export const playableOf = (url: string) => url.replace(/\.binka$/i, ".ogg");
 
 // the listing's mask icons (main.css --i-*) by kind
 const KIND_ICONS: Record<string, string> = {

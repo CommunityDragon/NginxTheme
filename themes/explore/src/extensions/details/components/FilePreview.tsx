@@ -2,6 +2,7 @@
 // viewer.
 import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../api";
+import { playableOf } from "../../../lib/rows";
 import type { FileActionLink } from "../state/file-actions";
 import type { Preview } from "../state/preview";
 import { PanelIcon } from "./PanelIcon";
@@ -43,7 +44,7 @@ function previewContent({ kind, url, text, loaded, viewer, lang }: FilePreviewPr
 
   if (kind === "audio") {
     // biome-ignore lint/a11y/useMediaCaption: a preview of a game file, which has no captions
-    return <audio controls preload="none" src={url} />;
+    return <audio controls preload="none" src={playableOf(url)} />;
   }
   if (kind === "video") {
     // biome-ignore lint/a11y/useMediaCaption: as above
