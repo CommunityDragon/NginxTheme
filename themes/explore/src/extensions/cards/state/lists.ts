@@ -1,4 +1,5 @@
 // The lists of the overviews: what the filters and the typed text leave of a kind, in order and in groups.
+import { folded } from "../../../lib/fold.ts";
 import type { FilterName, Filters, Kind } from "./address.ts";
 import type { Adventure, Card, Champion, Item, Power, Relic, Thing } from "./files.ts";
 import type { Library } from "./library.ts";
@@ -10,13 +11,6 @@ export interface Group {
   id: string;
   things: Thing[];
 }
-
-/** without accents and capitals */
-export const folded = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
 
 /** a thing with what the filter looks in */
 interface Entry {

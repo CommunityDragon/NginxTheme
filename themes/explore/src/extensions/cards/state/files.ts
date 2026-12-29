@@ -1,7 +1,5 @@
 // The files of Legends of Runeterra, which CommunityDragon puts together from the game's own:
 // cdragon/<kind>/<language>.json below a version of the game.
-import { cardsLocale } from "../../../lib/runeterra.ts";
-import { askService, ServiceError } from "../../../lib/service.ts";
 import { byVersion } from "../../../lib/versions.ts";
 import type { Kind } from "./address.ts";
 
@@ -202,29 +200,4 @@ const SINCE: Partial<Record<FileKind, string>> = {
 export function hasFile(version: string, kind: FileKind) {
   const [, number] = version.split("/");
   return number === "latest" || byVersion(number, SINCE[kind] ?? "") >= 0;
-}
-
-const ENGLISH = "en_us";
-
-/** where the file of all things of a kind is; `version` is "lor/latest" */
-export const fileOf = (version: string, kind: FileKind, locale: string) =>
-  `/${version}/cdragon/${kind}/${locale}.json`;
-
-/** the things of a kind and the language they are in: older versions do not have all of them */
-export async function loadFile<K extends FileKind>(version: string, kind: K, signal: AbortSignal) {
-  const load = async (locale: string) => {
-    const file = await askService<Pick<Lists, K>>(fileOf(version, kind, locale), signal);
-    return { things: file[kind], locale };
-  };
-
-  const locale = cardsLocale();
-  try {
-    return await load(locale);
-  } catch (error) {
-    const isMissing = error instanceof ServiceError && error.status === 404;
-    if (!isMissing || locale === ENGLISH) {
-      throw error;
-    }
-    return load(ENGLISH);
-  }
 }

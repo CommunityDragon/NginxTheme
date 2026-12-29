@@ -1,4 +1,5 @@
 // The game's own names for its regions, rarities, types and tribes, and in what language a text is.
+import { isEnglishIn } from "../../../lib/text-language.ts";
 import type { Word } from "./files.ts";
 import { type Library, pickedFrom } from "./library.ts";
 
@@ -20,13 +21,6 @@ export function wordFor(library: Library, kind: Word["kind"], id: string) {
 export const regionNames = (library: Library, ids: string[]) =>
   pickedFrom(library, "regions", ids).map(({ name }) => name);
 
-const ASIAN = /^(?:zh|ja|ko)/;
-const ASIAN_LETTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
-const LATIN_LETTER = /\p{Script=Latin}/u;
-
 /** a text's lang attribute, undefined for the page's language: what is not translated yet is in English */
-export function langOf(library: Library, text: string) {
-  const lang = languageOf(library);
-  const isEnglish = ASIAN.test(lang) && LATIN_LETTER.test(text) && !ASIAN_LETTER.test(text);
-  return isEnglish ? "en" : library.lang.value;
-}
+export const langOf = (library: Library, text: string) =>
+  isEnglishIn(languageOf(library), text) ? "en" : library.lang.value;

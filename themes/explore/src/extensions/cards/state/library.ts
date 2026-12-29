@@ -1,17 +1,12 @@
-// Everything of a version, each file loaded when something needs it, and its things found by their ids.
-import { computed, type ReadonlySignal, signal } from "@preact/signals";
-import { langAttributeOf } from "../../../lib/localized.ts";
-import { onceEach } from "../../../lib/once-each.ts";
+// Everything of a version of Legends of Runeterra, each file loaded when something needs it.
+import { createFileLibrary, type FileLibrary, pickedIn } from "../../../lib/file-library.ts";
 import { cardsLocale } from "../../../lib/runeterra.ts";
-import { type FileKind, hasFile, type Lists, loadFile } from "./files.ts";
+import { type FileKind, hasFile, type Lists } from "./files.ts";
 
-export type Library = ReturnType<typeof createLibrary>;
-
-/** the id as it is looked up: an address can be typed by hand */
-export const lookupKey = (id: string) => id.toLowerCase();
-
-type Things = { [K in FileKind]: ReadonlySignal<Lists[K]> };
-type ById = { [K in FileKind]: ReadonlySignal<Map<string, Lists[K][number]>> };
+export interface Library extends FileLibrary<Lists> {
+  /** false for what the version does not have yet */
+  has: (kind: FileKind) => boolean;
+}
 
 const FILES: FileKind[] = [
   "cards",
@@ -28,57 +23,17 @@ const FILES: FileKind[] = [
 ];
 
 /** the lists as signals, empty until they are there */
-export function createLibrary(version: string, ended: AbortSignal) {
-  /** the files that are there */
-  const loaded = signal<ReadonlySet<FileKind>>(new Set());
-  /** the language the version has texts in */
-  const locale = signal(cardsLocale());
-  const lists: Partial<Record<FileKind, unknown>> = {};
-  const byId: Partial<Record<FileKind, unknown>> = {};
-  const loaders: Partial<Record<FileKind, () => Promise<void>>> = {};
-
-  function addFile<K extends FileKind>(kind: K) {
-    const list = signal<Lists[K]>([] as unknown as Lists[K]);
-    lists[kind] = list;
-    byId[kind] = computed(
-      () => new Map([...list.value].map((thing) => [lookupKey(thing.id), thing])),
-    );
-    loaders[kind] = async () => {
-      const file = await loadFile(version, kind, ended);
-      list.value = file.things;
-      locale.value = file.locale;
-      loaded.value = new Set([...loaded.peek(), kind]);
-    };
-  }
-  for (const kind of FILES) {
-    addFile(kind);
-  }
-
-  const want = onceEach(loaders as Record<FileKind, () => Promise<void>>);
-
-  return {
-    version,
-    /** the texts' lang attribute when they are not in the page's language */
-    lang: computed(() => langAttributeOf(locale.value)),
-    locale,
-    loaded,
-    lists: lists as Things,
-    byId: byId as ById,
-    /** false for what the version does not have yet */
-    has: (kind: FileKind) => hasFile(version, kind),
-    want,
-  };
-}
+export const createLibrary = (version: string, ended: AbortSignal): Library => ({
+  ...createFileLibrary<Lists>(version, FILES, cardsLocale(), ended),
+  has: (kind) => hasFile(version, kind),
+});
 
 /** the things with these ids, without those the files do not have */
-export function pickedFrom<K extends FileKind>(
+export const pickedFrom = <K extends FileKind>(
   library: Pick<Library, "byId">,
   kind: K,
   ids: Iterable<string>,
-): Lists[K][number][] {
-  const things = library.byId[kind].value as Map<string, Lists[K][number]>;
-  return [...ids].flatMap((id) => things.get(lookupKey(id)) ?? []);
-}
+): Lists[K][number][] => pickedIn<Lists[K][number]>(library.byId[kind].value, ids);
 
 /** the thing with an id */
 export const thingOf = <K extends FileKind>(

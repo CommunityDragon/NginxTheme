@@ -1,0 +1,165 @@
+// A view with lists of things and a page for each thing: what shows, how the list is narrowed down, and the
+// browser's history of both. The address has all of it.
+import { batch, signal } from "@preact/signals";
+import { lookupKey } from "./file-library";
+import { newPage, scrollBack, slideTo, toTop, toWhereItWas } from "./view-pages";
+
+/** which page shows */
+export interface ListPicks<Kind> {
+  /** the list */
+  kind: Kind;
+  /** the thing's id in the files, "" for the whole list */
+  key: string;
+}
+
+/** a list with its filters, or one thing: what the address says */
+export interface ListPlace<Kind, Filters> extends ListPicks<Kind> {
+  /** the picked ids of each filter: one of them has to fit */
+  filters: Filters;
+  /** what is typed in the filter */
+  text: string;
+  /** what is picked on the page of a thing, "" for nothing */
+  part: string;
+}
+
+/** how a view writes its address */
+export interface ListAddress<Kind, Filters> {
+  /** its lists in the order of their names on the page */
+  kinds: readonly Kind[];
+  read: () => ListPlace<Kind, Filters>;
+  write: (place: ListPlace<Kind, Filters>) => string;
+  /** whether two lists have the same filters, which stay from one to the other */
+  isAlike?: (one: Kind, other: Kind) => boolean;
+}
+
+/** an entry of the browser's history, besides what lib/view-pages keeps in it */
+interface EntryState {
+  listDepth?: number;
+}
+
+/** how long after the last letter the address has it: browsers refuse one for every letter */
+const ADDRESS_AFTER_MS = 300;
+
+const entryNow = (): EntryState => window.history.state ?? {};
+const depthNow = () => entryNow().listDepth ?? 0;
+
+/** starts at what the page's address says, and follows Back and Forward until it has `ended` */
+export function createListPages<
+  Kind extends string,
+  Filters extends Partial<Record<string, string[]>>,
+>(address: ListAddress<Kind, Filters>, ended: AbortSignal) {
+  const { kinds, isAlike = (one, other) => one === other } = address;
+  const place = address.read();
+  const picks = signal<ListPicks<Kind>>({ kind: place.kind, key: place.key });
+  const filters = signal<Filters>(place.filters);
+  const text = signal(place.text);
+  const part = signal(place.part);
+  let depth = depthNow();
+
+  /** the page's address says what shows, without a new entry */
+  function writeAddress() {
+    const url = address.write({
+      ...picks.peek(),
+      filters: filters.peek(),
+      text: text.peek(),
+      part: part.peek(),
+    });
+    window.history.replaceState(window.history.state, "", url);
+  }
+
+  /** goes to a page; the way back leads to the same place on this one */
+  function pick(picked: ListPicks<Kind>, pickedPart = "") {
+    const before = picks.peek();
+    if (picked.kind === before.kind && lookupKey(picked.key) === lookupKey(before.key)) {
+      return;
+    }
+    newPage();
+    depth += 1;
+    const entry: EntryState = { ...entryNow(), listDepth: depth };
+    window.history.replaceState(entry, "");
+    const change = () =>
+      batch(() => {
+        picks.value = picked;
+        part.value = pickedPart;
+        if (!isAlike(picked.kind, before.kind)) {
+          filters.value = {} as Filters;
+          text.value = "";
+        }
+        writeAddress();
+      });
+    slideTo(directionTo(before, picked), change, toTop);
+  }
+
+  /** the lists lie beside each other as their names do; a thing lies behind its list */
+  function directionTo(before: ListPicks<Kind>, after: ListPicks<Kind>) {
+    const isBack =
+      after.key === "" &&
+      (after.kind === before.kind || kinds.indexOf(after.kind) < kinds.indexOf(before.kind));
+    return isBack ? "back" : "forward";
+  }
+
+  /** another choice of a filter; none shows everything */
+  function pickFilter(name: keyof Filters, ids: string[]) {
+    const { [name]: _before, ...others } = filters.peek();
+    filters.value = (ids.length > 0 ? { ...others, [name]: ids } : others) as Filters;
+    writeAddress();
+  }
+
+  let writing = 0;
+  function type(typed: string) {
+    text.value = typed;
+    window.clearTimeout(writing);
+    writing = window.setTimeout(writeAddress, ADDRESS_AFTER_MS);
+  }
+
+  function clearFilters() {
+    batch(() => {
+      filters.value = {} as Filters;
+      text.value = "";
+    });
+    writeAddress();
+  }
+
+  function pickPart(picked: string) {
+    part.value = picked;
+    writeAddress();
+  }
+
+  const onBack = (event: PopStateEvent) => {
+    const before = picks.peek();
+    const after = address.read();
+    const change = () =>
+      batch(() => {
+        picks.value = { kind: after.kind, key: after.key };
+        filters.value = after.filters;
+        text.value = after.text;
+        part.value = after.part;
+      });
+    const direction = depthNow() < depth ? "back" : "forward";
+    depth = depthNow();
+
+    if (after.kind === before.kind && after.key === before.key) {
+      change();
+    } else if (event.hasUAVisualTransition) {
+      // a swipe back on a phone has moved the page already
+      change();
+      toWhereItWas();
+    } else {
+      slideTo(direction, change, scrollBack);
+    }
+  };
+  window.addEventListener("popstate", onBack, { signal: ended });
+
+  return {
+    picks,
+    filters,
+    text,
+    part,
+    pick,
+    pickFilter,
+    type,
+    clearFilters,
+    pickPart,
+    writeAddress,
+  };
+}

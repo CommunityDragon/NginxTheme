@@ -1,7 +1,8 @@
 // Which things belong together: the cards a card comes from, the champions a power or an item belongs to,
 // and the adventures and foes that have a power.
+import { lookupKey } from "../../../lib/file-library.ts";
 import type { Adventure, Card, Champion, Encounter } from "./files.ts";
-import { type Library, lookupKey, pickedFrom, thingOf } from "./library.ts";
+import { type Library, pickedFrom, thingOf } from "./library.ts";
 
 /** the cards on the page of a card, by the key of their heading */
 export interface RelatedCards {
