@@ -17,7 +17,7 @@
 //   /lol/latest/plugins/rcp-fe-lol-static-assets/global/default/ranked-emblem/ emblem
 //   /lol/latest/game/data/characters/ahri/?view=model#skin=7     model
 //   /lol/latest/game/data/maps/mapgeometry/map11/?view=map       map        src/extensions/map
-//   /tft/latest/?view=tftset&champion=elise&stars=2              tftset     src/extensions/tftset
+//   /tft/latest/?view=tftset&champion=elise&stars=2, &show=shop  tftset     src/extensions/tftset
 //   /lor/latest/?view=cards&card=01DE012                          cards      src/extensions/cards
 //   /2xko/latest/?view=fighters&fighter=ahri                      fighters   src/extensions/fighters
 //   /lol/latest/cdragon/tft/ (or ?view=tftplan anywhere)         tftplan

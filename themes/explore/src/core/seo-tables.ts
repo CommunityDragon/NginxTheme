@@ -80,8 +80,8 @@ export const SUBJECT_DESCRIPTIONS: Record<string, string> = {
     "{name} in {g}: every skin in 3D to turn around, with its animations and the model to download.",
 };
 
-/** <view>.<page> -> title and description, key and English, of a second page about one champion
- *  (CD.subject.page) */
+/** <view>.<page> -> title and description, key and English, of a second page, about one champion or
+ *  about none (CD.subject.page) */
 export const SUBJECT_PAGES: Record<
   string,
   { title: [string, string]; description: [string, string] }
@@ -91,6 +91,13 @@ export const SUBJECT_PAGES: Record<
     description: [
       "seo.s.history",
       "{name} in {g}: what every patch since January 2021 changed, number by number.",
+    ],
+  },
+  "tftset.shop": {
+    title: ["seo.shop", "Shop odds"],
+    description: [
+      "seo.s.shop",
+      "{g}: how likely the shop offers a champion at each level, and the gold, experience and rounds of a match.",
     ],
   },
 };

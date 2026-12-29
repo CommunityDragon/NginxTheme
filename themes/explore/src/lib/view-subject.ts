@@ -3,7 +3,7 @@
 import { SUBJECT_EVENT, sendEvent } from "./events";
 
 export interface ViewSubject {
-  /** its name in the page's language: "Ahri" */
+  /** its name in the page's language: "Ahri"; "" for a page about no one of them */
   name: string;
   /** what the address says it with, besides ?view=: champion=ahri */
   params: Record<string, string>;
