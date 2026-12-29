@@ -181,6 +181,9 @@
 .numbers-notice p {
   margin: 0 0 14px;
 }
+.numbers-notice .btn {
+  margin: 0 3px 6px;
+}
 
 /* ---- cards ---- */
 .numbers-cards {
