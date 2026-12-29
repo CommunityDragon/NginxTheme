@@ -514,6 +514,8 @@
     "rune": "Rúna",
     "augment": "Erősítés",
     "passive": "Passzív",
+    "ability": "Képesség",
+    "trait": "Adottság",
     "partial": "Az eddig indexelt fájlok láthatók",
     "nResults": {
       "one": "{n} találat",

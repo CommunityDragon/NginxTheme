@@ -501,6 +501,8 @@
     "rune": "Ngọc",
     "augment": "Nâng cấp",
     "passive": "Nội tại",
+    "ability": "Kỹ năng",
+    "trait": "Tộc/Hệ",
     "partial": "Đang hiện các tệp đã lập chỉ mục",
     "nResults": {
       "other": "{n} kết quả"

@@ -514,6 +514,8 @@
     "rune": "Rün",
     "augment": "Eklenti",
     "passive": "Pasif",
+    "ability": "Yetenek",
+    "trait": "Özellik",
     "partial": "Şu ana kadar dizinlenenler gösteriliyor",
     "nResults": {
       "one": "{n} sonuç",

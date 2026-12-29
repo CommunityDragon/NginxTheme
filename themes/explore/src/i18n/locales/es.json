@@ -527,6 +527,8 @@
     "rune": "Runa",
     "augment": "Aumento",
     "passive": "Pasiva",
+    "ability": "Habilidad",
+    "trait": "Atributo",
     "partial": "Archivos indexados hasta ahora",
     "nResults": {
       "one": "{n} resultado",

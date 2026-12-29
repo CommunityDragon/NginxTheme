@@ -33,6 +33,8 @@ export const ENGLISH: Record<string, string> = {
   "palette.rune": "Rune",
   "palette.augment": "Augment",
   "palette.passive": "Passive",
+  "palette.ability": "Ability",
+  "palette.trait": "Trait",
   "palette.partial": "Showing files indexed so far",
   "palette.nResults.one": "{n} result",
   "palette.nResults.other": "{n} results",

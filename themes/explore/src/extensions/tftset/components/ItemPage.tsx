@@ -25,6 +25,7 @@ export const ItemPage: FunctionComponent<ItemPageProps> = ({ t, state, item }) =
     keys.flatMap((key = "") => state.byKey.items.value.get(key) ?? []);
   const related = { madeOf: from, partOf: to, radiant: [radiant], normal: [normal] };
   const trait = state.byKey.traits.value.get(item.trait ?? "");
+
   return (
     <>
       <PageHeader t={t} state={state} subtitle={t(`kind_${kind}`)} />

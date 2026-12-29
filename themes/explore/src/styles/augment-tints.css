@@ -1,0 +1,18 @@
+/* The signs of Teamfight Tactics' augments in the colour of their tier (components/AugmentTints) */
+.augment-tints {
+  position: absolute;
+}
+/* a filter comes before the clip, and after the rounded corners */
+img.augment-sign.augment-sign {
+  padding: 0;
+  clip-path: inset(0 round 24%);
+}
+img.augment-sign.is-silver {
+  filter: url("#tint-silver");
+}
+img.augment-sign.is-gold {
+  filter: url("#tint-gold");
+}
+img.augment-sign.is-prismatic {
+  filter: url("#tint-prismatic");
+}

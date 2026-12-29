@@ -44,28 +44,6 @@
   text-decoration: underline;
 }
 
-/* ---- the signs of augments: a filter for each tier (components/AugmentTints) ---- */
-.augment-tints {
-  position: absolute;
-}
-/* a filter comes before the clip, and after the rounded corners */
-:is(.tftset, .tftset-side) img:is(.is-silver, .is-gold, .is-prismatic) {
-  padding: 0;
-  clip-path: inset(0 round 24%);
-}
-.tftset img.is-silver,
-.tftset-side img.is-silver {
-  filter: url("#tint-silver");
-}
-.tftset img.is-gold,
-.tftset-side img.is-gold {
-  filter: url("#tint-gold");
-}
-.tftset img.is-prismatic,
-.tftset-side img.is-prismatic {
-  filter: url("#tint-prismatic");
-}
-
 /* ---- traits ---- */
 .trait-cards {
   display: grid;

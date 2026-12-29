@@ -3,6 +3,7 @@
 // search buttons, "/" and Ctrl/Cmd+K run (core/ext/host.ts). The palette is
 // ./components/Palette.tsx, mounted by ./state/mount.tsx in #searchRoot, an overlay box made on
 // the first open. Turned off, it closes at once: the page unlocks and the worker stops.
+import "../../styles/augment-tints.css";
 import "./search.css";
 import { defineExtension } from "../../api";
 import type manifest from "./manifest";

@@ -540,6 +540,8 @@
     "rune": "Runa",
     "augment": "Augmentace",
     "passive": "Pasivní",
+    "ability": "Schopnost",
+    "trait": "Vlastnost",
     "partial": "Zobrazují se zatím zaindexované soubory",
     "nResults": {
       "one": "{n} výsledek",

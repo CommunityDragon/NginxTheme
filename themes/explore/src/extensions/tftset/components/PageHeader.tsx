@@ -23,6 +23,7 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
   const { kind, key } = state.picks.value;
   const rows = rowsOf(state);
   const own = rows.find((row) => row.key === key);
+
   return (
     <ThingHeader
       icon={own?.icon}

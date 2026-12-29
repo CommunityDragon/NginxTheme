@@ -1,5 +1,6 @@
-// The colours of the augments' signs, as filters the pictures use (tftset.css): the files have a sign in
-// red and its glow in blue, for the game to colour by tier.
+// The colours of the signs of Teamfight Tactics' augments, as filters: the files have a sign in red and
+// its glow in blue, for the game to colour by tier. A picture with the class of augmentLook() takes the
+// filter of its tier (styles/augment-tints.css), on a page that has <AugmentTints /> too.
 import type { FunctionComponent } from "preact";
 
 /** the sign's red, green and blue from 0 to 1, and what is behind it */
@@ -8,7 +9,12 @@ const TINTS = {
   gold: { sign: [1, 0.82, 0.38], back: "#35290f" },
   prismatic: { sign: [0.93, 0.7, 1], back: "#2d2342" },
 };
+
 const GLOW = 0.4;
+
+/** the class of an augment's picture */
+export const augmentLook = (tier?: string | null) =>
+  `augment-sign is-${tier && tier in TINTS ? tier : "silver"}`;
 
 /** draws nothing */
 export const AugmentTints: FunctionComponent = () => (

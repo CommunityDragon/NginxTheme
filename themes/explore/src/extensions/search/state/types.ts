@@ -65,6 +65,8 @@ export interface Row {
   icon: "dir" | "file" | "clock" | "page";
   /** the picture shown over the icon, when that is not the file itself */
   picture?: string;
+  /** the picture's class, when it needs a colour or something behind it */
+  look?: string;
   /** the file or folder name (highlights marked), or the recent search */
   name: string | Span;
   /** the folder path (cut in the middle when it is long); a plain string is shown as is */

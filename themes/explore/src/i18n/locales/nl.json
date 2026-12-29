@@ -514,6 +514,8 @@
     "rune": "Rune",
     "augment": "Augment",
     "passive": "Passief",
+    "ability": "Vaardigheid",
+    "trait": "Trait",
     "partial": "Tot nu toe geïndexeerde bestanden",
     "nResults": {
       "one": "{n} resultaat",

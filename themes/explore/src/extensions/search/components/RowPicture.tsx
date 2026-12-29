@@ -33,7 +33,7 @@ export const RowPicture: FunctionComponent<RowPictureProps> = ({ row }) => {
       <PaletteIcon name={row.icon} />
       {url && hasStayed && state !== "failed" ? (
         <img
-          class={state === "shown" ? "is-shown" : undefined}
+          class={[row.look, state === "shown" && "is-shown"].filter(Boolean).join(" ")}
           src={url}
           alt=""
           loading="lazy"

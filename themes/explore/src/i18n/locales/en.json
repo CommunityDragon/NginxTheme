@@ -514,6 +514,8 @@
     "rune": "Rune",
     "augment": "Augment",
     "passive": "Passive",
+    "ability": "Ability",
+    "trait": "Trait",
     "partial": "Showing files indexed so far",
     "nResults": {
       "one": "{n} result",

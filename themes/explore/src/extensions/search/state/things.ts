@@ -1,19 +1,21 @@
-// What a search finds by name next to files: champions, abilities, items, runes and augments. Pure:
-// the names come from the server's list (./use-things.ts reads it).
+// What a search finds by name next to files: champions, abilities, items, runes and augments, and the
+// traits of Teamfight Tactics. Pure: the names come from the server's list (./use-things.ts reads it).
 import type { Span } from "./types";
 
 /** one entry of cdragon/names/<language>.json */
 export interface Thing {
-  kind: "champion" | "ability" | "item" | "rune" | "augment";
+  kind: "champion" | "ability" | "trait" | "item" | "rune" | "augment";
   /** "ahri", "3078"; an ability has its champion's */
   key: string;
-  /** an ability's key, P for a passive */
+  /** an ability's key, P for a passive; Teamfight Tactics has one for each champion, without a key */
   slot?: string;
   name: string;
   /** when that is another name */
   english?: string;
-  /** a champion's title, the champion of an ability, the tree of a rune */
+  /** a champion's title or traits, the champion of an ability, the tree of a rune */
   about?: string;
+  /** of an augment of Teamfight Tactics */
+  tier?: string;
   icon?: string;
 }
 
@@ -156,7 +158,7 @@ const LEAST_LETTERS = 2;
 const MOST = 4;
 
 /** what people look for most comes first */
-const KINDS = ["champion", "item", "rune", "ability", "augment"];
+const KINDS = ["champion", "trait", "item", "rune", "ability", "augment"];
 
 const byKind = (a: Thing, b: Thing) =>
   KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.name.length - b.name.length;

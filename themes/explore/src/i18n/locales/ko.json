@@ -501,6 +501,8 @@
     "rune": "룬",
     "augment": "증강",
     "passive": "기본 지속 효과",
+    "ability": "스킬",
+    "trait": "특성",
     "partial": "지금까지 색인된 파일만 표시 중",
     "nResults": {
       "other": "결과 {n}개"

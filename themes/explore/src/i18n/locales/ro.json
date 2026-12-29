@@ -527,6 +527,8 @@
     "rune": "Rună",
     "augment": "Augmentare",
     "passive": "Pasivă",
+    "ability": "Abilitate",
+    "trait": "Caracteristică",
     "partial": "Se afișează fișierele indexate până acum",
     "nResults": {
       "one": "{n} rezultat",

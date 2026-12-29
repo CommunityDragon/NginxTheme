@@ -1,6 +1,7 @@
 // The palette dialog. All behaviour lives in ../../state/use-palette.ts; the parts below only
 // draw it.
 import type { FunctionComponent } from "preact";
+import { AugmentTints } from "../../../components/AugmentTints";
 import type { SearchOpts } from "../state/types";
 import { usePalette } from "../state/use-palette";
 import { ExtensionsLink } from "./ExtensionsLink";
@@ -41,6 +42,7 @@ export const Palette: FunctionComponent<PaletteProps> = ({ options, closing, onC
           <ScopeBar palette={palette} patch={options.patch} />
           <InsideLink palette={palette} class="search-scope-row__inside" />
         </div>
+        <AugmentTints />
         <ExtensionsLink palette={palette} />
         <Results palette={palette} />
         <Footer palette={palette} />

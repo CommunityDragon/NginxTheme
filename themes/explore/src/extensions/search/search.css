@@ -264,6 +264,11 @@
 .search-result__picture img.is-shown {
   opacity: 1;
 }
+/* a trait and an augment of League are white signs */
+.search-result__picture img.is-sign {
+  padding: 4px;
+  background: #26262c;
+}
 .search-result__text {
   min-width: 0;
   flex: 1;

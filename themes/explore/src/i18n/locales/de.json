@@ -514,6 +514,8 @@
     "rune": "Rune",
     "augment": "Augmentierung",
     "passive": "Passiv",
+    "ability": "Fähigkeit",
+    "trait": "Attribut",
     "partial": "Bisher indizierte Dateien werden angezeigt",
     "nResults": {
       "one": "{n} Ergebnis",

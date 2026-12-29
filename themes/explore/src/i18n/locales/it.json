@@ -527,6 +527,8 @@
     "rune": "Runa",
     "augment": "Impianto",
     "passive": "Passiva",
+    "ability": "Abilità",
+    "trait": "Tratto",
     "partial": "Solo i file indicizzati finora",
     "nResults": {
       "one": "{n} risultato",

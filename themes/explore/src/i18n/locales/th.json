@@ -501,6 +501,8 @@
     "rune": "รูน",
     "augment": "Augment",
     "passive": "ติดตัว",
+    "ability": "สกิล",
+    "trait": "คุณสมบัติ",
     "partial": "แสดงเฉพาะไฟล์ที่จัดทำดัชนีแล้ว",
     "nResults": {
       "other": "{n} ผลลัพธ์"

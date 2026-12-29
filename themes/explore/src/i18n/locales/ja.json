@@ -501,6 +501,8 @@
     "rune": "ルーン",
     "augment": "オーグメント",
     "passive": "固有スキル",
+    "ability": "スキル",
+    "trait": "特性",
     "partial": "これまでにインデックスされたファイルを表示中",
     "nResults": {
       "other": "{n}件の結果"

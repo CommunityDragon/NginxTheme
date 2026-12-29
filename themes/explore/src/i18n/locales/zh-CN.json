@@ -501,6 +501,8 @@
     "rune": "符文",
     "augment": "强化符文",
     "passive": "被动",
+    "ability": "技能",
+    "trait": "羁绊",
     "partial": "目前仅显示已索引的文件",
     "nResults": {
       "other": "{n}个结果"

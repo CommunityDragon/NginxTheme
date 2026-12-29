@@ -1,8 +1,9 @@
 // The files of a set, which CommunityDragon puts together from the game's own (Server repo, tftdata/):
 // cdragon/champions, traits, items and augments below a version of Teamfight Tactics.
 import { written } from "../../../lib/amounts";
-import { langAttributeOf, riotLocale } from "../../../lib/localized";
+import { langAttributeOf } from "../../../lib/localized";
 import { askService } from "../../../lib/service";
+import { setLocale } from "../../../lib/tft-set";
 import type { Kind } from "./address";
 
 /** a text and the numbers in it */
@@ -100,10 +101,7 @@ export interface Lists {
   augments: Augment[];
 }
 
-/** languages of the site that Teamfight Tactics has no texts in */
-const WITHOUT_TEXTS = /^(?:|el_gr|ro_ro|id_id)$/;
-
-const locale = WITHOUT_TEXTS.test(riotLocale()) ? "en_us" : riotLocale();
+const locale = setLocale();
 
 /** the texts' lang attribute when they are not in the page's language */
 export const textLang = langAttributeOf(locale);

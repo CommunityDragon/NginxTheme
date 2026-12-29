@@ -38,6 +38,14 @@ const names = readNames([
   { kind: "rune", key: "1", name: "Force of Nature" },
 ]);
 
+const set = readNames([
+  champion("elise", "Elise", { about: "Ionic Spark, Frontman" }),
+  { kind: "ability", key: "elise", name: "Cocoon", about: "Elise" },
+  { kind: "trait", key: "kda", name: "K/DA" },
+  item("kda", "K/DA Emblem"),
+  { kind: "augment", key: "kdacrown", name: "K/DA Crown", tier: "prismatic" },
+]);
+
 const found = (query: string) =>
   thingsFor(names, query).map(({ thing }) => `${thing.key}${thing.slot ?? ""}`);
 
@@ -94,4 +102,18 @@ test("the part that fits is marked in the name as it is written", () => {
   assert.deepEqual(marked("force trin"), ["Force", "Trin"]);
   assert.deepEqual(marked("ahri orb"), ["Orb"]);
   assert.deepEqual(marked("epe"), ["Épé"]);
+});
+
+test("a trait of Teamfight Tactics stands before what has its name in its own", () => {
+  assert.deepEqual(
+    thingsFor(set, "kda").map(({ thing }) => thing.kind),
+    ["trait", "item", "augment"],
+  );
+});
+
+test("an ability without a key is found with its champion's name too", () => {
+  assert.deepEqual(
+    thingsFor(set, "elise coc").map(({ thing }) => thing.name),
+    ["Cocoon"],
+  );
 });

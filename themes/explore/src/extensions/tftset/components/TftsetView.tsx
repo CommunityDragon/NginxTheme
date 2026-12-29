@@ -1,12 +1,12 @@
 // The view's main column: all things of a kind, or one of them.
 import type { FunctionComponent } from "preact";
+import { AugmentTints } from "../../../components/AugmentTints";
 import { KindBar } from "../../../components/KindBar";
 import type { Translate } from "../../../lib/dict";
 import { KINDS } from "../state/address";
 import type { SetState } from "../state/tftset";
 import { AugmentPage } from "./AugmentPage";
 import { AugmentsOverview } from "./AugmentsOverview";
-import { AugmentTints } from "./AugmentTints";
 import { ChampionPage } from "./ChampionPage";
 import { ChampionsOverview } from "./ChampionsOverview";
 import { ItemPage } from "./ItemPage";

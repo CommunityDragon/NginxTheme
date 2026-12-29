@@ -527,6 +527,8 @@
     "rune": "Rune",
     "augment": "Optimisation",
     "passive": "Passif",
+    "ability": "Compétence",
+    "trait": "Type",
     "partial": "Affichage des fichiers déjà indexés",
     "nResults": {
       "one": "{n} résultat",

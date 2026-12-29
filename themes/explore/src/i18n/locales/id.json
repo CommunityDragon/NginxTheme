@@ -501,6 +501,8 @@
     "rune": "Rune",
     "augment": "Augment",
     "passive": "Pasif",
+    "ability": "Kemampuan",
+    "trait": "Trait",
     "partial": "Menampilkan file yang sudah terindeks",
     "nResults": {
       "other": "{n} hasil"

@@ -2,7 +2,7 @@
 // button to it.
 import type { Manifest } from "../../api";
 
-/** the versions the server writes them for: 18.7, and all from 19.1 on */
+/** the versions the server writes them for: 18.7, and all from 19.1 on (lib/tft-set.ts has them too) */
 const VERSIONS = "(?:latest|pbe|18\\.7|(?:19|[2-9]\\d)\\.\\d+)";
 
 /** ?view=tftset on a version of Teamfight Tactics, &champion=elise for a champion */

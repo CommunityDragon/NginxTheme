@@ -540,6 +540,8 @@
     "rune": "Runa",
     "augment": "Ulepszenie",
     "passive": "Bierna",
+    "ability": "Umiejętność",
+    "trait": "Cecha",
     "partial": "Wyniki z dotychczas zindeksowanych plików",
     "nResults": {
       "one": "{n} wynik",
