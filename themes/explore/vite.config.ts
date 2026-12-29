@@ -42,7 +42,8 @@ export default defineConfig(({ mode }) => ({
     assetsDir: "v5",
     modulePreload: { polyfill: false },
     cssCodeSplit: true,
-    minify: "terser",
+    // the dev server builds all of it again after every change: in a third of the time without this
+    minify: mode === "development" ? false : "terser",
     terserOptions: { compress: { passes: 2 }, format: { comments: false } },
     sourcemap: mode === "development",
     rollupOptions: {
