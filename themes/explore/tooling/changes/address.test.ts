@@ -1,12 +1,11 @@
 // The address of the "What changed" page (src/extensions/changes/state/address.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  addressOf,
-  EVERY_TEXT,
-  picksInAddress,
-  wordInAddress,
-} from "../../src/extensions/changes/state/address.ts";
+
+Object.assign(globalThis, { window: { CD: { lang: "en", disabledExtensions: {} } } });
+const { addressOf, EVERY_TEXT, picksInAddress, wordInAddress } = await import(
+  "../../src/extensions/changes/state/address.ts"
+);
 
 /** opens an address and writes it again from what was read */
 function again(search: string, game = "lol") {
@@ -39,4 +38,13 @@ test("a champion, a build and Teamfight Tactics have no texts", () => {
 test("a search is only written with the texts", () => {
   assert.equal(addressOf({}, "boots"), "?view=changes");
   assert.equal(addressOf({ texts: EVERY_TEXT }, " a b "), "?view=changes&texts=all&find=a+b");
+});
+
+test("a game without champions, builds and texts opens its patch", () => {
+  for (const game of ["val", "2xko", "lor"]) {
+    assert.equal(
+      again("?view=changes&champion=ahri&build=2026-12-18&texts=all", game),
+      "?view=changes",
+    );
+  }
 });

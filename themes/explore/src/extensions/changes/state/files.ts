@@ -1,17 +1,19 @@
-// What the server wrote down (Server repo, changes/), under /changes/lol/ and /changes/tft/.
-import { askService, ServiceError } from "../../../lib/service";
+// What the server wrote down (Server repo, changes/), under /changes/lol/, /changes/tft/ and so on.
+import { askService, ServiceError } from "../../../lib/service.ts";
 import type { TextsFile } from "./texts";
 
 /** a name or a description: English always, Chinese where it differs */
 export interface Text {
   en?: string;
   zh?: string;
+  /** the name in the page's language, when the game has one (state/own-names.ts) */
+  own?: string;
 }
 
 /** something an item is made of, or that is new */
 export interface Thing {
   id: number;
-  /** its name in the files, for TFT, which has no ids */
+  /** its name in the files, for all games but League, which has ids */
   key?: string;
   name: Text;
   /** below the patch's folder */
@@ -23,6 +25,10 @@ export interface Thing {
   count?: number;
   /** of a TFT champion, in gold */
   cost?: number;
+  /** whose it is: the fighter of a taunt, the weapon of a skin */
+  about?: Text;
+  /** the version its picture is in, when that is another one */
+  pictureOf?: string;
 }
 
 export type Value = number[] | Text | Thing[] | null;
@@ -47,10 +53,15 @@ export interface Change {
 
 /** an ability, the base stats, or all of an item */
 export interface Part {
-  /** base, attack, P, Q, W, E or R; TFT has base and ability */
+  /** base, attack, P, Q, W, E or R; TFT has base and ability, VALORANT C, Q, E, X and passive,
+   *  Runeterra "star 4" and "level 12", 2XKO augment */
   slot?: string;
   name?: Text;
   picture?: string;
+  /** finds its name in other languages */
+  key?: string;
+  /** an ability, a move or a star that is new or gone */
+  fate?: "added" | "removed";
   changes: Change[];
 }
 
@@ -62,6 +73,9 @@ export interface Entry {
   key?: string;
   name: Text;
   picture?: string;
+  /** see Thing */
+  about?: Text;
+  pictureOf?: string;
   parts: Part[];
 }
 
@@ -80,7 +94,8 @@ export interface PatchChanges {
   build?: string;
   version?: string;
   files?: FileCounts;
-  new: { kind: string; list: Thing[]; gone?: number }[];
+  /** `removed` are the things that are gone, of the games that have them listed */
+  new: { kind: string; list: Thing[]; gone?: number; removed?: Thing[] }[];
   numbers: { kind: string; entries: Entry[] }[];
 }
 
@@ -154,14 +169,18 @@ export async function changedFiles(folder: string, signal: AbortSignal) {
   return await response.text();
 }
 
-/** a champion, an ability, an item, a rune or an augment in cdragon/names/<language>.json */
+/** a champion, an ability, an item, a card or an agent in cdragon/names/<language>.json */
 export interface NamedThing {
   kind: string;
-  /** "ahri", "3078" */
+  /** "ahri", "3078"; in VALORANT and 2XKO an ability has its owner in front: "jett/Q" */
   key: string;
   /** an ability's */
   slot?: string;
   name: string;
+  /** where it is another one */
+  english?: string;
+  /** whose it is, or its title */
+  about?: string;
   /** below the patch's folder */
   icon?: string;
 }
@@ -189,6 +208,6 @@ async function inLanguage<File>(folder: string, locale: string, signal: AbortSig
 export const textChanges = (patch: string, locale: string, signal: AbortSignal) =>
   inLanguage<TextsFile>(`/lol/${patch}/cdragon/texts/changes/lol`, locale || ENGLISH, signal);
 
-/** what the things of a patch of League are called */
-export const namesOfPatch = (patch: string, locale: string, signal: AbortSignal) =>
-  inLanguage<{ names: NamedThing[] }>(`/lol/${patch}/cdragon/names`, locale || ENGLISH, signal);
+/** what the things of a patch ("lol/16.24") are called */
+export const namesOfPatch = (folder: string, locale: string, signal: AbortSignal) =>
+  inLanguage<{ names: NamedThing[] }>(`/${folder}/cdragon/names`, locale || ENGLISH, signal);

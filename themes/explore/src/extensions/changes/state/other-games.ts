@@ -1,0 +1,86 @@
+// VALORANT, 2XKO and Legends of Runeterra: how their versions are written, what their lists are called,
+// and which page or picture a thing has.
+import { cardsPageUrl, hasCards } from "../../../lib/runeterra.ts";
+import { fightersPageUrl, hasFighters } from "../../../lib/two-xko.ts";
+
+/** the games whose finished files the server compares: they have no champions to pick, no builds of a test
+ *  server, and no lists of texts and files */
+export const isOtherGame = (game: string) => /^(?:val|2xko|lor)$/.test(game);
+
+/** what of a folder's name the game itself writes: VALORANT's 9.10 is in 09.10.00.2953141 */
+const WRITTEN: Record<string, RegExp> = { val: /^0?(\d+\.\d+)/ };
+
+/** "13.11" of 13.11.00.6022148, and "11.00 (3635925)" when `all` has another build of it */
+export function versionName(game: string, version: string, all: string[] = []) {
+  const short = (one: string) => WRITTEN[game]?.exec(one)?.[1] ?? one;
+  const name = short(version);
+  const hasTwin = all.some((other) => other !== version && short(other) === name);
+  return hasTwin ? `${name} (${version.split(".").at(-1)})` : name;
+}
+
+/** what stands over the numbers: what people look for first */
+const ON_TOP: Record<string, RegExp> = {
+  val: /^(?:agents|weapons|maps|modes|skins)$/,
+  "2xko": /^(?:fighters|fuses|skins)$/,
+  lor: /^(?:champions|cards|regions|sets)$/,
+};
+
+const ON_TOP_OF_LEAGUE = /^(?:champions|traits|skins)$/;
+
+export const isTopKind = (game: string, kind: string) =>
+  (ON_TOP[game] ?? ON_TOP_OF_LEAGUE).test(kind);
+
+/** words that mean something else in another game: Runeterra's cards, and those players show */
+const OWN_WORDS: Record<string, string> = {
+  "val/cards": "playerCards",
+  "2xko/cards": "playerCards",
+  "val/modes": "gameModes",
+  "2xko/emotes": "avatarEmotes",
+  "2xko/finishers": "fighterFinishers",
+};
+
+/** the key of a list's title: ("new", "2xko", "cards") */
+export function titleKey(what: "new" | "changed", game: string, kind: string) {
+  const word = OWN_WORDS[`${game}/${kind}`] ?? kind;
+  return what === "new" ? `new_${word}` : `changed_${word}`;
+}
+
+/** kinds that cdragon/names and the pages of the games call something else than one of the list's name */
+const ONE_OF: Record<string, string> = {
+  colours: "skin",
+  created: "card",
+  foes: "power",
+  avatar: "clothes",
+  buddies: "buddy",
+  currencies: "currency",
+  flex: "flex",
+};
+
+/** "skin" of the skins */
+export const oneOf = (kind: string) => ONE_OF[kind] ?? kind.replace(/s$/, "");
+
+const WITH_PAGE = /^(?:card|champion|relic|power|item|adventure)$/;
+
+/** the page of a thing in a version ("lor/7.11.16"), if its game has one */
+export function pageOf(folder: string, kind: string, key = "") {
+  const one = oneOf(kind);
+  if (key && WITH_PAGE.test(one) && hasCards(folder)) {
+    return cardsPageUrl(folder, one, key);
+  }
+  return key && hasFighters(folder) ? fightersPageUrl(folder, one, key) : undefined;
+}
+
+/** a thing's picture, which may be in another version than the thing */
+export function pictureOf(folder: string, thing: { picture?: string; pictureOf?: string }) {
+  if (!thing.picture) {
+    return "";
+  }
+  const [game] = folder.split("/");
+  return `/${thing.pictureOf ? `${game}/${thing.pictureOf}` : folder}/${thing.picture}`;
+}
+
+const WHITE =
+  /^shootergame\/content\/(?:characters|ui\/ingame\/hud\/abilities|ui\/textures\/icons\/gamemodes)\/|\/icons\/fuses\//;
+
+/** the class of a picture the game drew in white for its dark screens, which gets something dark behind it */
+export const signClass = (picture = "") => (WHITE.test(picture) ? "changes-sign" : undefined);

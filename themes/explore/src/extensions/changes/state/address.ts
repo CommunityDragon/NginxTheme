@@ -2,6 +2,7 @@
 // did to a champion, &build=2026-12-18 for one build of the test server, &files=game/assets for a folder
 // of changed files, and &texts=all for the new, changed and removed texts: &texts=items&fate=changed&find=boots
 // are those of items that changed and have "boots" in them, &generated=1 adds those the game puts together.
+import { isOtherGame } from "./other-games.ts";
 import { TEXT_GROUPS } from "./text-keys.ts";
 import { TEXT_FATES, type TextFilters } from "./texts.ts";
 
@@ -24,8 +25,15 @@ export const EVERY_TEXT: TextFilters = { group: "", fate: "", hasGenerated: fals
 /** the texts of every patch are there for League only */
 export const gameHasTexts = (game: string) => game === "lol";
 
+/** so are what patches did to each champion, the builds of a test server and the files: for League and TFT */
+export const gameHasChampions = (game: string) => !isOtherGame(game);
+
 /** the picks in the page's address */
 export function picksInAddress(game: string): Picks {
+  if (!gameHasChampions(game)) {
+    return { champion: "", build: "", files: "" };
+  }
+
   const params = new URLSearchParams(location.search);
   const champion = (params.get("champion") ?? "").toLowerCase();
   const build = params.get("build") ?? "";

@@ -9,6 +9,7 @@ import { showSubject } from "../../../lib/view-subject";
 import {
   addressOf,
   EVERY_TEXT,
+  gameHasChampions,
   gameHasTexts,
   type Picks,
   picksInAddress,
@@ -19,14 +20,14 @@ import {
   type BuildInfo,
   buildList,
   championHistory,
-  changesFolder,
   type Moment,
   type PatchChanges,
   type PatchInfo,
-  patchChanges,
   patchList,
 } from "./files";
 import { buildName, patchName } from "./names";
+import { versionName } from "./other-games";
+import { changesWithNames } from "./own-names";
 import { createTextList } from "./text-list";
 import type { TextFilters } from "./texts";
 
@@ -60,13 +61,20 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
       ? (patches.value.find((one) => one.patch !== TEST_SERVER)?.patch ?? "")
       : channel,
   );
+  /** how the game writes a version of the list */
+  const nameOfVersion = (one: string) =>
+    versionName(
+      game,
+      one,
+      patches.value.map((info) => info.patch),
+    );
   const champion = computed(() =>
     champions.value.list.find(({ key }) => key === picks.value.champion),
   );
 
   const want = onceEach({
     champions: async () => {
-      champions.value = await loadChampions(game, ended);
+      champions.value = gameHasChampions(game) ? await loadChampions(game, ended) : { list: [] };
     },
   });
   /** none when their list does not load */
@@ -102,7 +110,7 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
         history.value = await championHistory(game, asked, stopped);
       } else if (!isLoaded && version.value) {
         patch.value = undefined;
-        patch.value = await patchChanges(changesFolder(game, version.value, build), stopped);
+        patch.value = await changesWithNames(game, version.value, build, stopped);
       }
       status.value = asked || patch.value ? "done" : "none";
     } catch (error) {
@@ -200,7 +208,7 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
       showSubject({ name: champion.value.name, params: { champion: champion.value.key } });
     } else if (version.value && !picks.value.champion) {
       const { build } = picks.value;
-      const name = build ? buildName(build, t) : patchName(version.value, t);
+      const name = build ? buildName(build, t) : patchName(nameOfVersion(version.value), t);
       showSubject({ name, params: {} });
     }
   });
@@ -210,10 +218,12 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     game,
     channel,
     version,
+    nameOfVersion,
     picks,
     patches,
     builds,
     champions,
+    hasChampions: gameHasChampions(game),
     champion,
     patch,
     history,
