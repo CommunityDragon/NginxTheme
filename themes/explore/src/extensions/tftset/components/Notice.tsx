@@ -2,6 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { CardsNotice } from "../../../components/CardsNotice";
 import type { Translate } from "../../../lib/dict";
+import { listOf } from "../state/address";
 import type { SetState } from "../state/tftset";
 import { PageLink } from "./PageLink";
 
@@ -13,7 +14,7 @@ export interface NoticeProps {
 
 /** empty cards while the files are on their way, or why there is nothing and what helps */
 export const Notice: FunctionComponent<NoticeProps> = ({ t, state }) => {
-  const { kind } = state.picks.value;
+  const list = listOf(state.picks.value.kind);
   switch (state.status.value) {
     case "failed":
       return (
@@ -28,8 +29,8 @@ export const Notice: FunctionComponent<NoticeProps> = ({ t, state }) => {
       return (
         <CardsNotice>
           <p>{t("notHere")}</p>
-          <PageLink state={state} to={{ kind, key: "" }} class="btn">
-            {t(`all_${kind}`)}
+          <PageLink state={state} to={{ kind: list, key: "" }} class="btn">
+            {t(`all_${list}`)}
           </PageLink>
         </CardsNotice>
       );

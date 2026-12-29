@@ -153,7 +153,7 @@ test("an address leads back to what it was made from", () => {
     assert.deepEqual(picksInAddress(), page);
     assert.equal(starsInAddress(), 1);
   }
-  address.search = addressOf({ kind: "champions", key: "elise" }, 3);
+  address.search = addressOf({ kind: "champions", key: "elise" }, { stars: 3 });
   assert.equal(starsInAddress(), 3);
   address.search = "?view=tftset&show=nothing&stars=9";
   assert.deepEqual(picksInAddress(), { kind: "champions", key: "" });

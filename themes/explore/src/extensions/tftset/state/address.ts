@@ -1,6 +1,8 @@
 // What the page shows, and its address: ?view=tftset for all champions, &show=traits for all traits, and
 // &champion=elise, &trait=arcanist, &item=deathblade or &augment=worththewait for one of them. &stars=2
-// is for a champion's numbers.
+// is for a champion's numbers. &show=shop&champion=elise is the shop with the champion to look for, and
+// what with (state/roll.ts).
+import { type Roll, rollParams } from "./roll.ts";
 
 /** the lists there are, and what the address calls one of each */
 export const PARAMETERS = {
@@ -10,27 +12,42 @@ export const PARAMETERS = {
   augments: "augment",
 } as const;
 
-export type Kind = keyof typeof PARAMETERS;
+export type ListKind = keyof typeof PARAMETERS;
 
-export const KINDS = Object.keys(PARAMETERS) as Kind[];
+export const LIST_KINDS = Object.keys(PARAMETERS) as ListKind[];
+
+/** a list, or what a match has for everybody */
+export type Kind = ListKind | "shop";
+
+export const KINDS: Kind[] = [...LIST_KINDS, "shop"];
 
 /** what the visitor picked */
 export interface Picks {
   kind: Kind;
-  /** its key in the files, "" for all of the kind */
+  /** its key in the files, "" for all of the kind; in the shop the champion to look for */
   key: string;
 }
+
+/** the list a page's key is from */
+export const listOf = (kind: Kind): ListKind => (kind === "shop" ? "champions" : kind);
+
+/** whether both are the same page: the shop stays, whichever champion is looked for */
+export const isSamePage = (one: Picks, other: Picks) =>
+  one.kind === other.kind && (one.kind === "shop" || one.key === other.key);
 
 export const MOST_STARS = 3;
 
 /** the picks in the page's address */
 export function picksInAddress(): Picks {
   const params = new URLSearchParams(location.search);
+  const shown = params.get("show");
   const kind =
-    KINDS.find((one) => params.has(PARAMETERS[one])) ??
-    KINDS.find((one) => one === params.get("show")) ??
-    "champions";
-  return { kind, key: (params.get(PARAMETERS[kind]) ?? "").toLowerCase() };
+    shown === "shop"
+      ? shown
+      : (LIST_KINDS.find((one) => params.has(PARAMETERS[one])) ??
+        LIST_KINDS.find((one) => one === shown) ??
+        "champions");
+  return { kind, key: (params.get(PARAMETERS[listOf(kind)]) ?? "").toLowerCase() };
 }
 
 /** 1 to 3 */
@@ -39,16 +56,30 @@ export function starsInAddress() {
   return stars >= 1 && stars <= MOST_STARS ? Math.round(stars) : 1;
 }
 
+/** what a page has besides its picks */
+interface Settings {
+  /** of a champion */
+  stars?: number;
+  /** in the shop */
+  roll?: Roll;
+}
+
 /** the address of the picks on this page's folder, without the site */
-export function addressOf({ kind, key }: Picks, stars = 1) {
+export function addressOf({ kind, key }: Picks, { stars = 1, roll }: Settings = {}) {
   const params = new URLSearchParams({ view: "tftset" });
-  if (key) {
-    params.set(PARAMETERS[kind], key);
-  } else if (kind !== "champions") {
+  if (kind === "shop" || (key === "" && kind !== "champions")) {
     params.set("show", kind);
   }
-  if (stars > 1) {
+  if (key) {
+    params.set(PARAMETERS[listOf(kind)], key);
+  }
+  if (kind === "champions" && key && stars > 1) {
     params.set("stars", String(stars));
+  }
+  if (kind === "shop" && roll) {
+    for (const [name, value] of rollParams(roll)) {
+      params.set(name, value);
+    }
   }
   return `?${params}`;
 }

@@ -1,9 +1,9 @@
-// The view's main column: all things of a kind, or one of them.
+// The view's main column: all things of a kind or one of them, or the shop.
 import type { FunctionComponent } from "preact";
 import { AugmentTints } from "../../../components/AugmentTints";
 import { KindBar } from "../../../components/KindBar";
 import type { Translate } from "../../../lib/dict";
-import { KINDS } from "../state/address";
+import { KINDS, listOf } from "../state/address";
 import type { SetState } from "../state/tftset";
 import { AugmentPage } from "./AugmentPage";
 import { AugmentsOverview } from "./AugmentsOverview";
@@ -12,6 +12,7 @@ import { ChampionsOverview } from "./ChampionsOverview";
 import { ItemPage } from "./ItemPage";
 import { ItemsOverview } from "./ItemsOverview";
 import { Notice } from "./Notice";
+import { ShopPage } from "./ShopPage";
 import { TraitPage } from "./TraitPage";
 import { TraitsOverview } from "./TraitsOverview";
 
@@ -21,29 +22,39 @@ export interface TftsetViewProps {
   state: SetState;
 }
 
-/** everything in #center */
+/** everything in #center; what is under the names of the lists slides from page to page */
 export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => {
   const { kind, key } = state.picks.value;
   const { filter, status } = state;
+  const isBlankShop = kind === "shop" && status.value === "waiting";
+  const hasFilter = key === "" && kind !== "shop";
   const inBar = {
     value: filter.value,
-    hint: t(`find_${kind}`),
+    hint: t(`find_${listOf(kind)}`),
     onInput: (value: string) => {
       filter.value = value;
     },
   };
+
   return (
     <>
       <KindBar
-        kinds={KINDS.map((id) => ({ id, title: t(id) }))}
+        kinds={state.kinds.value.map((id) => ({ id, title: t(id) }))}
         shown={kind}
         onShow={(id) =>
           state.pick({ kind: KINDS.find((one) => one === id) ?? "champions", key: "" })
         }
-        filter={key === "" ? inBar : undefined}
+        filter={hasFilter ? inBar : undefined}
       />
+
       <AugmentTints />
-      {status.value === "done" ? <Page t={t} state={state} /> : <Notice t={t} state={state} />}
+      <div key={kind === "shop" ? kind : `${kind}/${key}`} class="view-page">
+        {status.value === "done" || isBlankShop ? (
+          <Page t={t} state={state} />
+        ) : (
+          <Notice t={t} state={state} />
+        )}
+      </div>
     </>
   );
 };
@@ -73,6 +84,9 @@ function Page({ t, state }: TftsetViewProps) {
   }
   if (augment.value) {
     return <AugmentPage t={t} state={state} augment={augment.value} />;
+  }
+  if (kind === "shop") {
+    return <ShopPage t={t} state={state} />;
   }
   const Overview = OVERVIEWS[kind];
   return <Overview t={t} state={state} />;

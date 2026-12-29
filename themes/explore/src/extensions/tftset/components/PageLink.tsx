@@ -13,7 +13,7 @@ export interface PageLinkProps extends InnerLinkLook {
 /** a champion keeps the picked stars */
 export const PageLink: FunctionComponent<PageLinkProps> = ({ state, to, ...look }) => (
   <InnerLink
-    href={addressOf(to, to.kind === "champions" ? state.stars.value : 1)}
+    href={addressOf(to, { stars: state.stars.value })}
     onPick={() => state.pick(to)}
     {...look}
   />

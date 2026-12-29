@@ -53,3 +53,27 @@ export function statsOf(stats: ChampionStats, stars: number, t: Translate): Stat
     amount ? [{ id, name: t(`stat_${id}`), ...amount }] : [],
   );
 }
+
+/** closer to none or all than one digit after the point can say */
+const LEAST_CHANCE = 0.001;
+/** what is left of 1 after many small steps */
+const ROUNDING = 1e-9;
+const TENTH = 0.1;
+
+/** how likely something is: "42.0%", and "< 0.1%" for what is nearly impossible */
+export function chanceText(chance: number) {
+  if (chance < ROUNDING) {
+    return "0%";
+  }
+  if (chance > 1 - ROUNDING) {
+    return "100%";
+  }
+  if (chance < LEAST_CHANCE) {
+    return "< 0.1%";
+  }
+  return chance > 1 - LEAST_CHANCE ? "> 99.9%" : `${(chance * 100).toFixed(1)}%`;
+}
+
+/** the same where there is little room: "42%", "6.8%" */
+export const chanceInShort = (chance: number) =>
+  chance >= TENTH ? `${Math.round(chance * 100)}%` : chanceText(chance);

@@ -2,6 +2,7 @@
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { ThingHeader } from "../../../components/ThingHeader";
 import type { Translate } from "../../../lib/dict";
+import { listOf } from "../state/address";
 import { fileOf, textLang } from "../state/files";
 import { rowsOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
@@ -37,7 +38,7 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
       subtitle={subtitle}
     >
       {children}
-      <a class="chip" href={fileOf(state.version, kind)} title={t("file")}>
+      <a class="chip" href={fileOf(state.version, listOf(kind))} title={t("file")}>
         JSON
       </a>
     </ThingHeader>

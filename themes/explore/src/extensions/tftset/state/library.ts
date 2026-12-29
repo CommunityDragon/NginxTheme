@@ -1,8 +1,9 @@
 // Everything of a set, each kind loaded when something needs it, and found by its key.
 import { computed, type ReadonlySignal, signal } from "@preact/signals";
 import { onceEach } from "../../../lib/once-each";
-import type { Kind } from "./address";
-import { type Lists, loadFile } from "./files";
+import type { ListKind } from "./address";
+import { type Lists, loadFile, loadRules } from "./files";
+import type { Rules } from "./rules";
 
 export type Library = ReturnType<typeof createLibrary>;
 
@@ -17,8 +18,10 @@ export function createLibrary(version: string, ended: AbortSignal) {
   const traits = signal<Lists["traits"]>([]);
   const items = signal<Lists["items"]>([]);
   const augments = signal<Lists["augments"]>([]);
+  /** the numbers of a match: undefined until it is known, null when the version has none */
+  const rules = signal<Rules | null | undefined>(undefined);
 
-  const want = onceEach<Kind>({
+  const want = onceEach<ListKind | "rules">({
     async champions() {
       const file = await loadFile(version, "champions", ended);
       champions.value = file.champions;
@@ -33,6 +36,9 @@ export function createLibrary(version: string, ended: AbortSignal) {
     async augments() {
       augments.value = (await loadFile(version, "augments", ended)).augments;
     },
+    async rules() {
+      rules.value = await loadRules(version, ended);
+    },
   });
 
   return {
@@ -41,6 +47,7 @@ export function createLibrary(version: string, ended: AbortSignal) {
     traits,
     items,
     augments,
+    rules,
     byKey: {
       champions: byKey(champions),
       traits: byKey(traits),

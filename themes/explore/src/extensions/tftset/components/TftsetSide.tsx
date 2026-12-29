@@ -1,8 +1,10 @@
-// The side column: everything of the kind that shows, to go from one to the next.
+// The side column: everything of the kind that shows, to go from one to the next. Beside the shop it has the
+// champions to look for.
 import type { FunctionComponent } from "preact";
 import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
 import { COST_COLORS } from "../../../lib/tft-costs";
+import { listOf } from "../state/address";
 import { textLang } from "../state/files";
 import { type Row, rowsOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
@@ -31,7 +33,7 @@ export const TftsetSide: FunctionComponent<TftsetSideProps> = ({ t, state }) => 
       onFilter={(typed) => {
         filter.value = typed;
       }}
-      find={t(`find_${kind}`)}
+      find={t(`find_${listOf(kind)}`)}
       isListed={rows.length > 0}
     >
       {listed.map((row) => (

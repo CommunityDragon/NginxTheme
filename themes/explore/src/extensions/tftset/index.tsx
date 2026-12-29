@@ -1,9 +1,9 @@
-// Teamfight Tactics' champions, traits, items and augments with their numbers (?view=tftset, see
-// state/address.ts). A program on the server reads them from the game's files and writes them down
-// (state/files.ts).
+// Teamfight Tactics' champions, traits, items and augments with their numbers, and what the shop has at
+// each level (?view=tftset, see state/address.ts). A program on the server reads them from the game's
+// files and writes them down (state/files.ts).
 //
 // The setup makes the state (state/tftset.ts, signals) and renders its two parts: the list of the picked
-// kind in #side (view.side), and all of them or one of them in #center (view.center).
+// kind in #side (view.side), and all of them, one of them or the shop in #center (view.center).
 import { defineExtension } from "../../api";
 import { focusOnSlash } from "../../lib/focus-on-slash";
 import "../../styles/game-views.css";

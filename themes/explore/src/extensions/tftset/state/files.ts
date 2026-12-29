@@ -1,10 +1,12 @@
 // The files of a set, which CommunityDragon puts together from the game's own (Server repo, tftdata/):
-// cdragon/champions, traits, items and augments below a version of Teamfight Tactics.
+// cdragon/champions, traits, items and augments below a version of Teamfight Tactics, and cdragon/rules.json
+// with the numbers of a match.
 import { written } from "../../../lib/amounts";
 import { langAttributeOf } from "../../../lib/localized";
-import { askService } from "../../../lib/service";
+import { askService, ServiceError } from "../../../lib/service";
 import { setLocale } from "../../../lib/tft-set";
-import type { Kind } from "./address";
+import type { ListKind } from "./address";
+import type { Rules } from "./rules";
 
 /** a text and the numbers in it */
 export interface Described {
@@ -44,6 +46,8 @@ export interface ChampionStats {
 export interface Champion extends Thing {
   /** in gold */
   cost: number;
+  /** how many of it all players share; null for a form that the shop never offers */
+  copies?: number | null;
   /** keys */
   traits: string[];
   portrait: string;
@@ -107,13 +111,28 @@ const locale = setLocale();
 export const textLang = langAttributeOf(locale);
 
 /** where the file of all things of a kind is; `version` is "tft/latest" */
-export const fileOf = (version: string, kind: Kind) => `/${version}/cdragon/${kind}/${locale}.json`;
+export const fileOf = (version: string, kind: ListKind) =>
+  `/${version}/cdragon/${kind}/${locale}.json`;
+
+/** where the numbers of a match are, which have no texts */
+export const rulesFile = (version: string) => `/${version}/cdragon/rules.json`;
 
 /** a file has everything of a kind */
-type SetFile<K extends Kind> = { set: number } & Pick<Lists, K>;
+type SetFile<K extends ListKind> = { set: number } & Pick<Lists, K>;
 
-export const loadFile = <K extends Kind>(version: string, kind: K, signal: AbortSignal) =>
+export const loadFile = <K extends ListKind>(version: string, kind: K, signal: AbortSignal) =>
   askService<SetFile<K>>(fileOf(version, kind), signal);
+
+const NOT_FOUND = 404;
+
+/** null for a version whose client does not have these numbers */
+export const loadRules = (version: string, signal: AbortSignal): Promise<Rules | null> =>
+  askService<Rules>(rulesFile(version), signal).catch((error) => {
+    if (error instanceof ServiceError && error.status === NOT_FOUND) {
+      return null;
+    }
+    throw error;
+  });
 
 /** every number of a text by its name in the files */
 export const numbersOf = ({ values }: Described): [string, string][] =>

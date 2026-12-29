@@ -237,6 +237,444 @@
   overflow-wrap: anywhere;
 }
 
+/* ---- the shop, levels and rounds: two columns, which are one on narrow pages ---- */
+.shop {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.shop__column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.shop__file {
+  margin-top: 14px;
+}
+/* the cards are there from the first moment, what is in them comes with the files */
+.shop.is-blank .shop-card > * {
+  visibility: hidden;
+}
+.shop-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  min-height: 24px;
+  margin-bottom: 10px;
+}
+.shop-card__header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  line-height: 21px;
+}
+.shop-card__header > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.cost-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cost-sign .cost-dot {
+  margin: 0;
+}
+
+/* ---- its tables ---- */
+.shop-table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.shop-table :is(th, td) {
+  height: 30px;
+  padding: 0 4px;
+  font-weight: 450;
+  text-align: center;
+}
+.shop-table :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.shop-table :is(th, td):last-child {
+  padding-right: 0;
+}
+.shop-table thead th {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.shop-table tbody tr:not(.odds-table__line) :is(th, td) {
+  border-top: 1px solid var(--hover-strong);
+}
+.shop-table tbody th {
+  font-weight: 620;
+}
+.shop-table td b {
+  font-weight: 620;
+}
+
+/* ---- the odds: the strongest cost of a level has its colour ---- */
+.shop-table.odds-table {
+  table-layout: fixed;
+}
+.odds-table td span {
+  display: block;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.odds-table td .is-best {
+  background: var(--cost);
+  color: #17171a;
+  font-weight: 680;
+}
+.odds-table td .is-none {
+  color: var(--faint);
+}
+.odds-table td .is-picked {
+  box-shadow: 0 0 0 2px var(--fg);
+  color: var(--fg);
+  font-weight: 680;
+}
+.odds-table td .is-picked.is-best {
+  box-shadow:
+    0 0 0 2px var(--glass-in),
+    0 0 0 4px var(--fg);
+  color: #17171a;
+}
+.odds-table__line th {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.odds-table .is-above :is(th, td) {
+  opacity: 0.6;
+}
+
+/* ---- the rounds: fights step back behind the special ones ---- */
+.round-table img {
+  display: block;
+  margin: 0 auto;
+}
+.round-sign.is-players {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+.round-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  list-style: none;
+}
+.round-names li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ---- gold ---- */
+.gold-strip + .gold-strip {
+  margin-top: 14px;
+}
+.gold-strip h4 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 450;
+  line-height: 17px;
+}
+.gold-strip dl {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+}
+.gold-strip dl > div {
+  padding: 5px 0;
+  border-radius: 9px;
+  background: var(--hover);
+  text-align: center;
+}
+.gold-strip dt {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.gold-strip dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 620;
+  line-height: 20px;
+}
+
+/* ---- what a champion is looked for with ---- */
+.roll {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 28px;
+}
+.roll__fields {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.roll__champion {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 7px 12px 7px 7px;
+  border-radius: 14px;
+  background: var(--hover-strong);
+  text-align: left;
+}
+.roll__champion:hover {
+  background: var(--surface-2);
+}
+.roll__picture {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: var(--hover-strong);
+  color: var(--muted);
+}
+.roll__picture img {
+  display: block;
+  border: 2px solid transparent;
+  border-radius: 11px;
+}
+.roll__name {
+  flex: 1;
+  min-width: 0;
+  line-height: 19px;
+}
+.roll__name b {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 620;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.roll__name small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.roll__champion .i.sm {
+  flex: none;
+  color: var(--faint);
+}
+
+/* the buttons stand on both sides of the number, which comes first for the keyboard */
+.stepper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px 54px 34px;
+  align-items: center;
+  min-height: 38px;
+}
+.stepper__field {
+  display: contents;
+}
+.stepper__label,
+.stepper button,
+.stepper input {
+  grid-row: 1;
+}
+.stepper__less {
+  grid-column: 2;
+}
+.stepper input {
+  grid-column: 3;
+}
+.stepper__more {
+  grid-column: 4;
+}
+.stepper button,
+.stepper input {
+  width: 100%;
+  height: 34px;
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.stepper button {
+  display: grid;
+  place-items: center;
+}
+.stepper button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.stepper button:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+.stepper__less {
+  border-radius: 10px 0 0 10px;
+}
+.stepper__more {
+  border-radius: 0 10px 10px 0;
+}
+.stepper input {
+  border-radius: 0;
+  font-weight: 620;
+  text-align: center;
+  outline: none;
+  appearance: textfield;
+}
+.stepper input:disabled {
+  color: var(--faint);
+}
+.stepper input::-webkit-inner-spin-button {
+  display: none;
+}
+.stepper input:focus {
+  position: relative;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.stepper__label {
+  min-width: 0;
+  padding-right: 10px;
+  font-size: 13.5px;
+  line-height: 18px;
+}
+.stepper__label small {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 16px;
+}
+
+/* ---- how likely it is ---- */
+.roll__chances h4 {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 450;
+  line-height: 18px;
+}
+.chance-bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chance-bars li {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 10px;
+  height: 25px;
+  font-size: 13.5px;
+}
+.chance-bars li > span {
+  color: var(--muted);
+}
+.chance-bars i {
+  height: 8px;
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--cost, transparent) 0 0) no-repeat 0 / calc(var(--share) * 100%) 100%
+    var(--hover-strong);
+}
+.chance-bars b,
+.roll__chances p b {
+  font-weight: 620;
+  text-align: right;
+}
+.roll__chances p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--hover-strong);
+  font-size: 13.5px;
+}
+
+/* ---- the same on a champion's page, level by level ---- */
+.shop-card.is-chance .shop-card__header > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.shop-card.is-chance .chip {
+  color: var(--fg);
+}
+.level-bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.level-bars li {
+  display: grid;
+  grid-template-rows: 18px 56px 20px;
+}
+.level-bars b {
+  font-size: 12.5px;
+  font-weight: 620;
+  line-height: 18px;
+}
+.level-bars i {
+  align-self: end;
+  height: max(3px, calc(var(--share) * 100%));
+  border-radius: 6px;
+  background: var(--cost);
+}
+.level-bars .is-none i {
+  background: var(--hover-strong);
+}
+.level-bars .is-none b {
+  color: var(--muted);
+}
+.level-bars li > span {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 20px;
+}
+.level-bars .is-above {
+  opacity: 0.5;
+}
+
+/* one column: what the shop has comes before the gold and the rounds */
+@media (max-width: 1000px) {
+  .shop {
+    display: flex;
+    flex-direction: column;
+  }
+  .shop__column {
+    display: contents;
+  }
+  .shop-card.is-odds {
+    order: 1;
+  }
+  .shop-card.is-costs {
+    order: 2;
+  }
+  .shop-card.is-levels {
+    order: 3;
+  }
+  .shop-card.is-income {
+    order: 4;
+  }
+  .shop-card.is-rounds {
+    order: 5;
+  }
+}
+
 @media (max-width: 1100px) {
   .recipes__both {
     display: block;
@@ -262,8 +700,32 @@
   .recipes a {
     border-radius: 6px;
   }
+  .roll {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .level-bars {
+    gap: 3px;
+  }
+  .level-bars b {
+    font-size: 11.5px;
+    letter-spacing: -0.02em;
+  }
+  .shop-card.is-chance .shop-card__header {
+    flex-wrap: wrap;
+  }
 }
 @media (pointer: coarse) {
+  .stepper {
+    grid-template-columns: minmax(0, 1fr) 44px 58px 44px;
+    min-height: 44px;
+  }
+  .stepper button,
+  .stepper input {
+    height: 44px;
+  }
+  .stepper input {
+    font-size: 16px;
+  }
   .tftset .star-switch button {
     min-height: 40px;
   }

@@ -1,6 +1,8 @@
 // The things of a kind as rows of a list and in groups: a picture, a name, and what a filter looks in.
 import { smallPicture } from "../../../lib/small-picture.ts";
+import { listOf } from "./address.ts";
 import type { Augment, Champion, Item, Trait } from "./files";
+import { isInShop } from "./rules.ts";
 import type { SetState } from "./tftset";
 
 /** one row */
@@ -57,14 +59,16 @@ export function isFound(state: SetState, thing: Champion | Trait | Item | Augmen
   return word === "" || wordsOf(state, thing).includes(word);
 }
 
-const wordsOf = (state: SetState, thing: Champion | Trait | Item | Augment) =>
+/** its name and what belongs to it, in lower case */
+export const wordsOf = (state: SetState, thing: Champion | Trait | Item | Augment) =>
   [thing.name, ...moreWords(state, thing)].join(" ").toLowerCase();
 
-/** the rows of the kind that shows, by name */
+/** the rows of the kind that shows, by name; in the shop the champions it can offer */
 export function rowsOf(state: SetState): Row[] {
   const { kind } = state.picks.value;
-  const things: (Champion | Trait | Item | Augment)[] = [...state[kind].value].sort(inOrder);
-  return things.map((thing) => ({
+  const things: (Champion | Trait | Item | Augment)[] =
+    kind === "shop" ? state.champions.value.filter(isInShop) : state[listOf(kind)].value;
+  return [...things].sort(inOrder).map((thing) => ({
     key: thing.key,
     name: thing.name,
     icon: pictureOf(state.version, thing.icon),

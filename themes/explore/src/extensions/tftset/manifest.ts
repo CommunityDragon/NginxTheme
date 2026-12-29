@@ -1,5 +1,5 @@
-// Teamfight Tactics' champions, traits, items and augments with their real numbers: its view, and the
-// button to it.
+// Teamfight Tactics' champions, traits, items and augments with their real numbers, and the odds of its
+// shop: the view, and the button to it.
 import type { Manifest } from "../../api";
 
 /** the versions the server writes them for: 18.7, and all from 19.1 on (lib/tft-set.ts has them too) */
