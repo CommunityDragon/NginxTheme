@@ -7,6 +7,7 @@ import { insideUrl } from "../../../lib/inside-url";
 import { hasNumbers } from "../../../lib/numbers-url";
 import { hasCards } from "../../../lib/runeterra";
 import { hasFighters } from "../../../lib/two-xko";
+import { hasAgents } from "../../../lib/valorant";
 import { rowActions } from "./actions";
 import {
   bodyOf,
@@ -109,6 +110,9 @@ function placeholderFor(patch: string) {
   if (hasFighters(patch)) {
     return "palette.placeholderFighters";
   }
+  if (hasAgents(patch)) {
+    return "palette.placeholderAgents";
+  }
   return hasNumbers(patch) ? "palette.placeholderNames" : "palette.placeholder";
 }
 
@@ -116,6 +120,9 @@ function placeholderFor(patch: string) {
 function thingsTitleFor(patch: string) {
   if (hasCards(patch)) {
     return "tools.cards";
+  }
+  if (hasAgents(patch)) {
+    return "tools.agents";
   }
   return hasFighters(patch) ? "tools.fighters" : "tools.numbers";
 }

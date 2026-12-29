@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   readNames,
+  readyForSearch,
   type Thing,
   thingsFor,
   withFaces,
@@ -187,4 +188,30 @@ test("what has no picture of its own shows the fighter it is of", () => {
     things.map(({ icon }) => icon),
     ["ahri.png", "ahri.png", undefined, "arcade.png"],
   );
+});
+
+const jett = { kind: "agent", key: "wushu", name: "Jett", about: "Duelist" } as const;
+const agents = readNames(
+  readyForSearch([
+    { kind: "card", key: "playercard_jett", name: "Jett Card" },
+    { kind: "ability", key: "wushu/Q", name: "Updraft", about: "Jett" },
+    { kind: "ability", key: "wushu/passive", name: "Drift", about: "Jett" },
+    { kind: "theme", key: "theme_oni", name: "Oni" },
+    { kind: "theme", key: "theme_oni2", name: "Oni" },
+    { kind: "skin", key: "ak_oni2", name: "Oni Vandal", about: "Vandal" },
+    jett,
+  ]),
+);
+
+const foundInValorant = (query: string) => thingsFor(agents, query).map(({ thing }) => thing.key);
+
+test("an agent of VALORANT is found by name, and an ability by the key it is on", () => {
+  assert.deepEqual(foundInValorant("jett"), ["wushu", "playercard_jett"]);
+  assert.deepEqual(foundInValorant("jett q"), ["wushu/Q"]);
+  assert.deepEqual(foundInValorant("jett p"), ["wushu/passive"]);
+  assert.deepEqual(foundInValorant("updraft"), ["wushu/Q"]);
+});
+
+test("a skin line that came back is there once, before its skins", () => {
+  assert.deepEqual(foundInValorant("oni"), ["theme_oni", "ak_oni2"]);
 });

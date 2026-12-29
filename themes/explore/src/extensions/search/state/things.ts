@@ -1,6 +1,7 @@
 // What a search finds by name next to files: champions, abilities, items, runes and augments, the traits of
-// Teamfight Tactics, the cards, relics, powers and adventures of Legends of Runeterra, and 2XKO's fighters,
-// moves, skins and collectibles. Pure: the names come from the server's list (./use-things.ts reads it).
+// Teamfight Tactics, the cards, relics, powers and adventures of Legends of Runeterra, 2XKO's fighters, moves,
+// skins and collectibles, and VALORANT's agents, skins and collectibles. Pure: the names come from the server's
+// list (./use-things.ts reads it).
 import type { Span } from "./types";
 
 /** one entry of cdragon/names/<language>.json */
@@ -26,9 +27,21 @@ export interface Thing {
     | "emote"
     | "finisher"
     | "stage"
-    | "fuse";
+    | "fuse"
+    | "agent"
+    | "weapon"
+    | "theme"
+    | "spray"
+    | "buddy"
+    | "border"
+    | "flex"
+    | "map"
+    | "mode"
+    | "rank"
+    | "shield"
+    | "currency";
   /** "ahri", "3078", "01DE012"; an ability has its champion's, a move its fighter's in front of its own:
-   *  "ahri/foxfire_blast" */
+   *  "ahri/foxfire_blast", and so has an agent's ability: "wushu/Q" */
   key: string;
   /** an ability's key, P for a passive; Teamfight Tactics has one for each champion, without a key */
   slot?: string;
@@ -36,7 +49,7 @@ export interface Thing {
   /** when that is another name */
   english?: string;
   /** a champion's title or traits, the champion of an ability, the tree of a rune, the regions of a card,
-   *  the nickname of a fighter, the fighter of a move, a skin or a collectible */
+   *  the nickname of a fighter, the fighter of a move, a skin or a collectible, an agent's role */
   about?: string;
   /** of an augment of Teamfight Tactics, a skin or a collectible of 2XKO */
   tier?: string;
@@ -118,6 +131,25 @@ export function withFaces(things: Thing[]): Thing[] {
   return things.map((thing) =>
     thing.icon ? thing : { ...thing, icon: faces.get(thing.about ?? "") },
   );
+}
+
+/** VALORANT's names say an ability's key only in its id, and a skin line that came back is there once for each
+ *  time: the first one leads to the others */
+export function readyForSearch(things: Thing[]): Thing[] {
+  const lines = new Set<string>();
+  return things.flatMap((thing) => {
+    const { kind, key, name } = thing;
+    if (kind === "ability") {
+      const [, slot] = key.split("/");
+      return [{ ...thing, slot: slot === "passive" ? "P" : slot }];
+    }
+    if (kind !== "theme") {
+      return [thing];
+    }
+    const isKnown = lines.has(name);
+    lines.add(name);
+    return isKnown ? [] : [thing];
+  });
 }
 
 /** a part of a folded text, [start, end) */
@@ -203,6 +235,9 @@ const MOST = 4;
 const KINDS = [
   "champion",
   "fighter",
+  "agent",
+  "weapon",
+  "theme",
   "move",
   "skin",
   "fuse",
@@ -222,6 +257,15 @@ const KINDS = [
   "emote",
   "title",
   "clothes",
+  "map",
+  "spray",
+  "buddy",
+  "flex",
+  "rank",
+  "mode",
+  "border",
+  "shield",
+  "currency",
 ];
 
 const byKind = (a: Thing, b: Thing) =>

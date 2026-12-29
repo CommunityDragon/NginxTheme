@@ -3,7 +3,7 @@
 // English, inline: the build keeps palette.* out of the shared English dictionary (other languages
 // get them from the lazy dictionary, through opts.t). Same text as the "palette" block of en.json
 // (search.in and tools.inside, which the scope row borrows, normally come from the shared one, like
-// tools.numbers, tools.cards and tools.fighters over what is found by name; the line to the Extensions page
+// tools.numbers, tools.cards, tools.fighters and tools.agents over what is found by name; the line to the Extensions page
 // borrows two more).
 import { useMemo } from "preact/hooks";
 import type { SearchOpts } from "./types";
@@ -15,6 +15,7 @@ export const ENGLISH: Record<string, string> = {
   "palette.placeholderNames": "Search files, champions, items",
   "palette.placeholderCards": "Search files, cards, relics",
   "palette.placeholderFighters": "Search files, fighters, moves",
+  "palette.placeholderAgents": "Search files, agents, skins",
   "palette.folder": "This folder",
   "palette.patch": "Whole patch",
   "palette.noFolder": "This folder isn't in the file list, so the whole patch is searched instead.",
@@ -33,6 +34,7 @@ export const ENGLISH: Record<string, string> = {
   "tools.numbers": "Champions and items",
   "tools.cards": "Runeterra cards",
   "tools.fighters": "2XKO fighters",
+  "tools.agents": "VALORANT agents and skins",
   "palette.files": "Files",
   "palette.item": "Item",
   "palette.rune": "Rune",
@@ -54,6 +56,17 @@ export const ENGLISH: Record<string, string> = {
   "palette.finisher": "Finisher",
   "palette.stage": "Stage",
   "palette.fuse": "Fuse",
+  "palette.weapon": "Weapon",
+  "palette.theme": "Skin line",
+  "palette.spray": "Spray",
+  "palette.buddy": "Gun buddy",
+  "palette.border": "Level border",
+  "palette.flex": "Flex",
+  "palette.map": "Map",
+  "palette.mode": "Mode",
+  "palette.rank": "Rank",
+  "palette.shield": "Shield",
+  "palette.currency": "Currency",
   "palette.partial": "Showing files indexed so far",
   "palette.nResults.one": "{n} result",
   "palette.nResults.other": "{n} results",

@@ -8,8 +8,17 @@ import { cardsLocale, cardsPageUrl, hasCards } from "../../../lib/runeterra";
 import { askService } from "../../../lib/service";
 import { hasSet, setLocale, setPageUrl } from "../../../lib/tft-set";
 import { fightersLocale, fightersPageUrl, hasFighters } from "../../../lib/two-xko";
+import { agentsLocale, agentsPageUrl, hasAgents } from "../../../lib/valorant";
 import type { Translate } from "./strings";
-import { type Match, type Names, readNames, type Thing, thingsFor, withFaces } from "./things";
+import {
+  type Match,
+  type Names,
+  readNames,
+  readyForSearch,
+  type Thing,
+  thingsFor,
+  withFaces,
+} from "./things";
 import type { Row } from "./types";
 
 /** the lists read so far, by patch: the palette opens with them */
@@ -21,9 +30,14 @@ const isRuneterra = (patch: string) => patch.startsWith("lor/");
 
 const isTwoXko = (patch: string) => patch.startsWith("2xko/");
 
+const isValorant = (patch: string) => patch.startsWith("val/");
+
 function localeOf(patch: string) {
   if (isTwoXko(patch)) {
     return fightersLocale();
+  }
+  if (isValorant(patch)) {
+    return agentsLocale();
   }
   if (isRuneterra(patch)) {
     return cardsLocale();
@@ -34,13 +48,21 @@ function localeOf(patch: string) {
 /** in Legends of Runeterra the names of keywords and runes are in the list too, which have no page */
 const RUNETERRA_KINDS = ["champion", "card", "relic", "power", "item", "adventure"];
 
-const hasPage = (patch: string, { kind }: Thing) =>
-  !isRuneterra(patch) || RUNETERRA_KINDS.includes(kind);
+/** how much skins cost, which VALORANT's files say of no skin */
+const WITHOUT_PAGE = "tier";
+
+const hasPage = (patch: string, { kind }: { kind: string }) =>
+  isRuneterra(patch) ? RUNETERRA_KINDS.includes(kind) : kind !== WITHOUT_PAGE;
+
+/** whether the server has a list of names for the patch */
+const hasNames = (patch: string) =>
+  [hasNumbers, hasSet, hasCards, hasFighters, hasAgents].some((has) => has(patch));
 
 async function loadNames(patch: string, signal: AbortSignal) {
   const url = `/${patch}/cdragon/names/${localeOf(patch)}.json`;
   const file = await askService<{ names: Thing[] }>(url, signal);
-  const names = readNames(withFaces(file.names.filter((thing) => hasPage(patch, thing))));
+  const things = file.names.filter((thing) => hasPage(patch, thing));
+  const names = readNames(isValorant(patch) ? readyForSearch(things) : withFaces(things));
   lists.set(patch, names);
   return names;
 }
@@ -62,8 +84,7 @@ export function useThings({ patch, text, hasFiles }: Asked, translate: Translate
 
   useEffect(() => {
     setNames(lists.get(patch));
-    const hasNames = hasNumbers(patch) || hasSet(patch) || hasCards(patch) || hasFighters(patch);
-    if (lists.has(patch) || !hasNames) {
+    if (lists.has(patch) || !hasNames(patch)) {
       return;
     }
     const closed = new AbortController();
@@ -98,12 +119,16 @@ function rowOf(patch: string, { thing, name }: Match, translate: Translate): Row
 
 /** white on nothing in the game's files */
 const SIGNS = ["trait", "augment", "taunt", "emote", "fuse"];
+const VALORANT_SIGNS = ["ability", "shield", "currency"];
 
 /** traits and augments are signs without a background of their own, and so are 2XKO's taunts, emotes and fuses;
  *  the art of Runeterra's spells and powers is round, and that of the others is as good in a circle */
 function lookOf(patch: string, { kind, tier, icon }: Thing) {
   if (isRuneterra(patch)) {
     return icon?.includes("/illustrations/") ? "is-round" : undefined;
+  }
+  if (isValorant(patch)) {
+    return VALORANT_SIGNS.includes(kind) ? "is-sign" : undefined;
   }
   if (kind === "augment" && isSet(patch)) {
     return augmentLook(tier);
@@ -115,6 +140,9 @@ function lookOf(patch: string, { kind, tier, icon }: Thing) {
 function urlOf(patch: string, { kind, key, slot }: Thing) {
   if (isTwoXko(patch)) {
     return fightersPageUrl(patch, kind, key);
+  }
+  if (isValorant(patch)) {
+    return agentsPageUrl(patch, kind, key);
   }
   if (isRuneterra(patch)) {
     return cardsPageUrl(patch, kind, key);
@@ -133,14 +161,15 @@ function urlOf(patch: string, { kind, key, slot }: Thing) {
 
 /** the line under its name */
 function aboutOf({ kind, slot, about = "" }: Thing, translate: Translate) {
-  if (kind === "champion" || kind === "fighter") {
+  if (kind === "champion" || kind === "fighter" || kind === "agent") {
     return about;
   }
   if (kind === "ability") {
     return `${about} · ${slotName(slot, translate)}`;
   }
   const label = translate(`palette.${kind}`);
-  return about ? `${label} · ${about}` : label;
+  // a weapon's class is in capitals
+  return about && kind !== "weapon" ? `${label} · ${about}` : label;
 }
 
 function slotName(slot: string | undefined, translate: Translate) {
