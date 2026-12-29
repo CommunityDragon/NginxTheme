@@ -254,6 +254,17 @@
   margin: 0 0 14px;
 }
 
+/* for as long as the mouse or the finger is down */
+:is(
+  .sound-event__take,
+  .sounds-player__control,
+  .sounds-player__option,
+  .sounds-side__group summary,
+  .sounds-header .title-select
+):active {
+  opacity: 0.65;
+}
+
 /* ---- the player, in reach wherever the page is scrolled to ---- */
 .sounds-player {
   position: sticky;
