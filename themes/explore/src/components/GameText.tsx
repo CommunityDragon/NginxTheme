@@ -1,5 +1,5 @@
-// A text of the game in its colours. The numbers in it, and the words between its tags, are drawn by the
-// view that shows it.
+// A text of the game in its colours. The numbers in it, the words between its tags and the names of other
+// things are drawn by the view that shows it.
 import { type ComponentChildren, Fragment, type FunctionComponent } from "preact";
 import { useMemo } from "preact/hooks";
 import { type Piece, readMarkup, type Tagged, textOf } from "../lib/game-text";
@@ -17,14 +17,16 @@ interface Drawing {
   number: (piece: Tagged) => ComponentChildren;
   /** text without tags; it can have a list of numbers in it, or one that only a match knows */
   words: (text: string) => ComponentChildren;
+  /** a tag that says what it is `of`, with what is inside of it: a link to a card */
+  name?: (piece: Tagged, inside: ComponentChildren) => ComponentChildren;
 }
 
 /** the text as one block */
-export const GameText: FunctionComponent<GameTextProps> = ({ markup, lang, number, words }) => {
+export const GameText: FunctionComponent<GameTextProps> = ({ markup, lang, ...drawing }) => {
   const pieces = useMemo(() => readMarkup(markup), [markup]);
   return (
     <div class="game-text" lang={lang}>
-      <Pieces pieces={pieces} number={number} words={words} />
+      <Pieces pieces={pieces} {...drawing} />
     </div>
   );
 };
@@ -105,6 +107,9 @@ function Tag({ piece, ...drawing }: Drawing & { piece: Tagged }) {
     return <>{drawing.number(piece)}</>;
   }
   const inside = <Pieces pieces={children} {...drawing} />;
+  if (piece.of && drawing.name) {
+    return <>{drawing.name(piece, inside)}</>;
+  }
   if (tag === "li") {
     // the game has empty ones, to keep room for what it draws itself
     return textOf(children).trim() ? <span class="game-text__point">{inside}</span> : null;

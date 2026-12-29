@@ -32,6 +32,13 @@ test("a tag that is never closed ends with the one around it", () => {
   assert.deepEqual(pieces.at(-1), " three");
 });
 
+test("a word that says what it is about keeps that", () => {
+  const [, word] = readMarkup('Grant <card of="01DE012">Garen</card> <b>it</b>');
+  assert.deepEqual(typeof word === "object" && [word.tag, word.of], ["card", "01DE012"]);
+  const [plain] = readMarkup("<b>it</b>");
+  assert.equal(typeof plain === "object" && plain.of, undefined);
+});
+
 const wearer = { rank: 2, ranks: 3, level: 11, has: (stat: string) => (stat === "ap" ? 100 : 2) };
 
 test("what a formula comes to", () => {

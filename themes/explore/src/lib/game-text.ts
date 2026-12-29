@@ -7,6 +7,8 @@ export interface Tagged {
   /** in lower case; "br" for a new line */
   tag: string;
   children: Piece[];
+  /** what a <keyword of="Challenger"> or a <card of="01DE012"> is about */
+  of?: string;
   /** of <number>: which formula or value it is, and how the text writes it */
   number?: NumberTag;
 }
@@ -55,8 +57,11 @@ export function readMarkup(markup: string): Piece[] {
       continue;
     }
     const piece: Tagged = { tag, children: [] };
+    const attributes = attributesIn(rest);
     if (tag === "number") {
-      piece.number = numberTag(rest);
+      piece.number = numberTag(attributes);
+    } else if (attributes.of) {
+      piece.of = attributes.of;
     }
     inside.children.push(piece);
     if (!SINGLE.has(tag)) {
@@ -70,13 +75,16 @@ export function readMarkup(markup: string): Piece[] {
   return root.children;
 }
 
-function numberTag(attributes: string): NumberTag {
-  const found: Record<string, string> = {};
-  for (const [, name, value] of attributes.matchAll(ATTRIBUTE)) {
+function attributesIn(text: string) {
+  const found: Record<string, string | undefined> = {};
+  for (const [, name, value] of text.matchAll(ATTRIBUTE)) {
     found[name] = value;
   }
-  return { of: found.of ?? "", times: Number(found.times ?? 1), unit: found.unit ?? "" };
+  return found;
 }
+
+const numberTag = ({ of = "", times = "1", unit = "" }: ReturnType<typeof attributesIn>) =>
+  ({ of, times: Number(times), unit }) satisfies NumberTag;
 
 /** what is written in a piece, without its tags */
 export const textOf = (pieces: Piece[]): string =>
