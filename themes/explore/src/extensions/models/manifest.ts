@@ -11,6 +11,16 @@ export default {
   contributes: {
     view: true,
     places: { "view.center": true, "view.side": true },
+    // the files are in cdragon/models/, and the view is on their version's own folder
+    fileActions: [
+      {
+        match: "^(.+)\\.glb$",
+        label: "details.model",
+        en: "View in 3D",
+        icon: "cube",
+        href: "../../?view=models&model={1}",
+      },
+    ],
     folderActions: [
       {
         match: "^tft/(?:latest|pbe|19\\.(?:[2-9]|\\d\\d+)|[2-9]\\d\\.\\d+)/$",
@@ -18,6 +28,13 @@ export default {
         en: "TFT 3D models",
         icon: "cube",
         href: "?view=models",
+      },
+      {
+        match: "^tft/[^/]+/cdragon/models/$",
+        label: "tools.models",
+        en: "TFT 3D models",
+        icon: "cube",
+        href: "../../?view=models",
       },
     ],
   },
