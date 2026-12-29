@@ -419,6 +419,7 @@
     "off": "Đã bỏ ghim"
   },
   "champion": {
+    "skin": "Trang phục",
     "files": "Tệp",
     "err": "Không tải được {f} ({s}).",
     "plain": "Mở danh sách thư mục thông thường",

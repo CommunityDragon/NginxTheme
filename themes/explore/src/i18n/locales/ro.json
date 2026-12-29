@@ -439,6 +439,7 @@
     "off": "Nu mai e fixat"
   },
   "champion": {
+    "skin": "Skin",
     "files": "Fișiere",
     "err": "{f} nu s-a putut încărca ({s}).",
     "plain": "Deschide lista simplă a folderului",

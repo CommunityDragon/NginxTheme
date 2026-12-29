@@ -449,6 +449,7 @@
     "off": "Odepnuto"
   },
   "champion": {
+    "skin": "Skin",
     "files": "Soubory",
     "err": "Soubor {f} se nepodařilo načíst ({s}).",
     "plain": "Otevřít běžný výpis složky",

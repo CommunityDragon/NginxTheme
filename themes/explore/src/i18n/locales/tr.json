@@ -429,6 +429,7 @@
     "off": "Sabitleme kaldırıldı"
   },
   "champion": {
+    "skin": "Kostüm",
     "files": "Dosyalar",
     "err": "{f} yüklenemedi ({s}).",
     "plain": "Düz klasör listesini aç",

@@ -429,6 +429,7 @@
     "off": "Unpinned"
   },
   "champion": {
+    "skin": "Skin",
     "files": "Files",
     "err": "Couldn't load {f} ({s}).",
     "plain": "Open the plain folder listing",

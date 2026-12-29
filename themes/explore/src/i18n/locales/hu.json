@@ -429,6 +429,7 @@
     "off": "Kitűzés törölve"
   },
   "champion": {
+    "skin": "Skin",
     "files": "Fájlok",
     "err": "Nem sikerült betölteni: {f} ({s}).",
     "plain": "Egyszerű mappalista megnyitása",

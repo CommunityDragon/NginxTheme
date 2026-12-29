@@ -439,6 +439,7 @@
     "off": "Ya no está fijado"
   },
   "champion": {
+    "skin": "Aspecto",
     "files": "Archivos",
     "err": "No se ha podido cargar {f} ({s}).",
     "plain": "Abrir el listado normal de la carpeta",

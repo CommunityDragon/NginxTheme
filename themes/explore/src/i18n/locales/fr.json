@@ -439,6 +439,7 @@
     "off": "Désépinglé"
   },
   "champion": {
+    "skin": "Skin",
     "files": "Fichiers",
     "err": "Impossible de charger {f} ({s}).",
     "plain": "Ouvrir la liste simple des fichiers",

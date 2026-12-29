@@ -429,6 +429,7 @@
     "off": "Nicht mehr angeheftet"
   },
   "champion": {
+    "skin": "Skin",
     "files": "Dateien",
     "err": "{f} konnte nicht geladen werden ({s}).",
     "plain": "Einfache Ordnerliste öffnen",

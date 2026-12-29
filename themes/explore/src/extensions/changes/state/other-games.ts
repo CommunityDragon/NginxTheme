@@ -1,6 +1,7 @@
 // VALORANT, 2XKO and Legends of Runeterra: how their versions are written, what their lists are called,
-// and which page or picture a thing has.
+// and which page or picture a thing has, those of League too.
 import { cardsPageUrl, hasCards } from "../../../lib/runeterra.ts";
+import { hasSkins, skinsPageUrl } from "../../../lib/skins.ts";
 import { fightersPageUrl, hasFighters } from "../../../lib/two-xko.ts";
 import { agentsPageUrl, hasAgents } from "../../../lib/valorant.ts";
 import { setPageOf } from "./places.ts";
@@ -62,6 +63,8 @@ const ONE_OF: Record<string, string> = {
 export const oneOf = (kind: string) => ONE_OF[kind] ?? kind.replace(/s$/, "");
 
 const WITH_PAGE = /^(?:card|champion|relic|power|item|adventure)$/;
+/** what players of League collect, by its number; skins are elsewhere (components/NewThings) */
+const COLLECTED = /^(?:icon|emote|ward|finisher)$/;
 
 /** the page of a thing in a version ("lor/7.11.16"), if there is one; `game` where the folder is another's */
 export function pageOf(folder: string, kind: string, key = "", game = folder.split("/")[0]) {
@@ -71,6 +74,9 @@ export function pageOf(folder: string, kind: string, key = "", game = folder.spl
   const one = oneOf(kind);
   if (key && WITH_PAGE.test(one) && hasCards(folder)) {
     return cardsPageUrl(folder, one, key);
+  }
+  if (key && COLLECTED.test(one) && hasSkins(folder)) {
+    return skinsPageUrl(folder, one, key);
   }
   if (key && hasAgents(folder)) {
     return agentsPageUrl(folder, one, key);

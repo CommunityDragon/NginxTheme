@@ -449,6 +449,7 @@
     "off": "Odpięto"
   },
   "champion": {
+    "skin": "Skórka",
     "files": "Pliki",
     "err": "Nie udało się wczytać {f} ({s}).",
     "plain": "Otwórz zwykłą listę folderu",

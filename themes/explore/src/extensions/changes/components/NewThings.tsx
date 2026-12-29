@@ -2,6 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
+import { skinPageOf } from "../../../lib/skins";
 import { smallPicture } from "../../../lib/small-picture";
 import { COST_COLORS } from "../../../lib/tft-costs";
 import type { PatchChanges, Thing } from "../state/files";
@@ -95,14 +96,14 @@ function NewKind({ t, game, folder, kind, list }: NewKindProps) {
 const modelUrl = (folder: string, champion: string, skin: number) =>
   `/${folder}/game/data/characters/${champion.toLowerCase()}/?view=model#skin=${skin % SKINS_PER_CHAMPION}`;
 
-/** a skin's splash art; a click shows it in 3D */
+/** the page of a skin or a chroma, or else it in 3D */
+const skinUrl = (folder: string, { id, champion }: Thing) =>
+  skinPageOf(folder, id) ?? (champion && modelUrl(folder, champion, id));
+
+/** a skin's splash art; a click opens its page */
 function SkinCard({ t, folder, skin }: { t: Translate; folder: string; skin: Thing }) {
   return (
-    <a
-      class="changes-skin"
-      href={skin.champion && modelUrl(folder, skin.champion, skin.id)}
-      title={t("in3d")}
-    >
+    <a class="changes-skin" href={skinUrl(folder, skin)}>
       <img
         src={smallPicture(`/${folder}/${skin.picture}`, 320)}
         alt=""
@@ -117,14 +118,13 @@ function SkinCard({ t, folder, skin }: { t: Translate; folder: string; skin: Thi
   );
 }
 
-/** the small ones; chromas and Classic champions open in 3D, what is in a set of Teamfight Tactics its page
- *  there, the rest opens its picture */
+/** the small ones: each opens its page, and what has none its picture */
 function Tile({ t, game, folder, kind, thing }: Omit<NewKindProps, "list"> & { thing: Thing }) {
   const picture = thing.picture && `/${folder}/${thing.picture}`;
   const href =
-    kind === "chromas" && thing.champion
-      ? modelUrl(folder, thing.champion, thing.id)
-      : (pageOf(folder, kind, thing.key, game) ?? picture);
+    kind === "chromas"
+      ? skinUrl(folder, thing)
+      : (pageOf(folder, kind, game === "lol" ? String(thing.id) : thing.key, game) ?? picture);
   const count = thing.count ?? 1;
   const frame = COST_COLORS[thing.cost ?? 0];
   const modes = (thing.modes ?? []).map((mode) => modeName(mode, t)).join(", ");

@@ -439,6 +439,7 @@
     "off": "Desafixado"
   },
   "champion": {
+    "skin": "Skin",
     "files": "Arquivos",
     "err": "Não foi possível carregar {f} ({s}).",
     "plain": "Abrir a listagem simples da pasta",

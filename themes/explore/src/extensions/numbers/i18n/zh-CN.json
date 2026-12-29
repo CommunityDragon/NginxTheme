@@ -68,6 +68,7 @@
   "ask_targetCurrentHealth": "目标的当前生命值",
   "ask_targetMissingHealth": "目标的已损失生命值",
   "in3d": "3D 模型",
+  "skins": "皮肤",
   "voice": "语音",
   "changes": "改动",
   "file": "包含这些数值的文件",

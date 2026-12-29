@@ -3,6 +3,7 @@
 import type { FunctionComponent } from "preact";
 import { championChangesUrl } from "../../../lib/changes-url";
 import type { Translate } from "../../../lib/dict";
+import { championSkinsUrl, hasSkins } from "../../../lib/skins";
 import { soundsUrl } from "../../../lib/sounds-url";
 import { type Champion, fileOfPage, inMode, textLang } from "../state/files";
 import type { NumbersState } from "../state/numbers";
@@ -83,6 +84,9 @@ function Who({ t, champion }: Omit<OfChampion, "state">) {
   );
 }
 
+/** a champion that a game mode has of its own: "jade_ahri" */
+const isCopy = (alias: string) => alias.includes("_");
+
 /** the other pages about the champion, and the file all of this is from: there before the champion
  *  is, so that nothing below them moves */
 function Links({ t, state }: ChampionPageProps) {
@@ -92,6 +96,11 @@ function Links({ t, state }: ChampionPageProps) {
       <a class="chip" href={`/${state.patch}/game/data/characters/${alias}/?view=model`}>
         {t("in3d")}
       </a>
+      {hasSkins(state.patch) && !isCopy(alias) && (
+        <a class="chip" href={championSkinsUrl(state.patch, alias)}>
+          {t("skins")}
+        </a>
+      )}
       <a class="chip" href={soundsUrl(state.patch, alias)}>
         {t("voice")}
       </a>

@@ -439,6 +439,7 @@
     "off": "Rimosso dai fissati"
   },
   "champion": {
+    "skin": "Skin",
     "files": "File",
     "err": "Impossibile caricare {f} ({s}).",
     "plain": "Apri l’elenco semplice della cartella",

@@ -5,6 +5,7 @@ import { useEffect, useRef } from "preact/hooks";
 import { t } from "../../../api";
 import { Icon } from "../../../components/Icon";
 import { gameDataRoot, lolGameDataUrl, patchOrLatest } from "../../../lib/game-data";
+import { skinPageOf } from "../../../lib/skins";
 import type { Champion, Skin } from "../state/types";
 
 /** SkinPicker's props */
@@ -99,8 +100,9 @@ interface SkinHeaderProps {
 const modelUrl = (patch: string, { alias }: Champion, skin: Skin) =>
   `/${patchOrLatest(patch)}/game/data/characters/${alias.toLowerCase()}/?view=model#skin=${skin.id % 1000}`;
 
-/** the picked skin's name, rarity gem, "n of total" and its 3D model */
+/** the picked skin's name, rarity gem, "n of total", its page and its 3D model */
 function SkinHeader({ patch, champion, skin, number, total, lang }: SkinHeaderProps) {
+  const page = skin && skinPageOf(patchOrLatest(patch), skin.id);
   const rarity = skin?.rarity?.replace(/^k/, "").toLowerCase();
   const gem =
     rarity && rarity !== "norarity"
@@ -121,9 +123,15 @@ function SkinHeader({ patch, champion, skin, number, total, lang }: SkinHeaderPr
         />
       )}
       <span class="skin-picker__count num">{t("champion.skins", { n: number, total })}</span>
+      {page && (
+        <a class="chip skin-picker__chip" href={page}>
+          <Icon name="shirt" class="sm" />
+          {t("champion.skin")}
+        </a>
+      )}
       {skin && (
         <a
-          class="chip skin-picker__model"
+          class="chip skin-picker__chip skin-picker__model"
           title={t("details.model")}
           href={modelUrl(patch, champion, skin)}
         >

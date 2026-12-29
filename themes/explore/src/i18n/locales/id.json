@@ -419,6 +419,7 @@
     "off": "Sematan dilepas"
   },
   "champion": {
+    "skin": "Skin",
     "files": "File",
     "err": "Gagal memuat {f} ({s}).",
     "plain": "Buka daftar folder biasa",

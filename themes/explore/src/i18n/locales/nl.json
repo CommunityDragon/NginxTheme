@@ -429,6 +429,7 @@
     "off": "Losgemaakt"
   },
   "champion": {
+    "skin": "Skin",
     "files": "Bestanden",
     "err": "Kan {f} niet laden ({s}).",
     "plain": "Gewone mapweergave openen",

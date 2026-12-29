@@ -1,4 +1,4 @@
-// Versions, titles, pages and pictures of VALORANT, 2XKO and Runeterra
+// Versions, titles, pages and pictures of VALORANT, 2XKO and Runeterra, and the pages of League's collectibles
 // (src/extensions/changes/state/other-games.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -53,6 +53,9 @@ test("a thing leads to its page, in the versions that have one", () => {
     pageOf("val/13.11.00.6022148", "currencies", "vp"),
     "/val/13.11.00.6022148/?view=agents&currency=vp",
   );
+  assert.equal(pageOf("lol/16.24", "icons", "5001"), "/lol/16.24/?view=skins&icon=5001");
+  assert.equal(pageOf("lol/pbe", "finishers", "3"), "/lol/pbe/?view=skins&finisher=3");
+  assert.equal(pageOf("lol/16.24", "items", "3078"), undefined);
   assert.equal(pageOf("val/11.00.00.3635925", "agents", "terra"), undefined);
   assert.equal(pageOf("lor/7.11.16", "keywords", "augment"), undefined);
   assert.equal(pageOf("lor/7.11.16", "relics"), undefined);
