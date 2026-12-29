@@ -36,6 +36,21 @@
   display: block;
   object-fit: contain;
 }
+.filter-faces .list-filters__toggle {
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.filter-faces {
+  align-items: center;
+  min-height: 48px;
+}
+.filter-faces img {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--hover-strong);
+}
 .list-filters .chip,
 .view-version .chip {
   height: 36px;
@@ -90,6 +105,21 @@
 }
 .list-none p {
   margin: 0;
+}
+
+/* ---- the headings of the lists ---- */
+/* one that leads to a list of its own */
+.shelf-link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+}
+.shelf-link .i {
+  margin-left: 2px;
+  color: var(--faint);
+}
+.shelf-link:hover .i {
+  color: var(--fg);
 }
 
 /* ---- rows of which only those near the window are drawn (components/RowsInSight) ---- */
@@ -285,6 +315,43 @@ a.text-row:hover {
   -webkit-line-clamp: 3;
 }
 
+/* ---- rows without a picture (components/NameRow) ---- */
+.name-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  grid-auto-rows: 66px;
+  gap: 12px;
+}
+.name-row {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 17px;
+}
+.name-row > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.name-row b {
+  display: -webkit-box;
+  color: var(--fg);
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13.5px;
+  font-weight: 580;
+}
+a.name-row:hover {
+  background: var(--hover-strong);
+}
+
 /* ---- the side column ---- */
 .side-picture {
   flex: none;
@@ -303,6 +370,14 @@ a.text-row:hover {
   object-fit: cover;
 }
 
+/* what a thing belongs to, in the line under its name */
+.owner-link {
+  color: var(--fg);
+  font-weight: 550;
+}
+.owner-link:hover {
+  text-decoration: underline;
+}
 .list-view .view-header__portrait img {
   object-fit: cover;
 }
@@ -452,5 +527,14 @@ a.text-row:hover {
   .view-version .chip,
   .list-filters .list-filters__find {
     height: 44px;
+  }
+  /* a finger needs more room than the names take */
+  :is(.owner-link, .shelf-link) {
+    position: relative;
+  }
+  :is(.owner-link, .shelf-link)::after {
+    content: "";
+    position: absolute;
+    inset: -14px -9px;
   }
 }

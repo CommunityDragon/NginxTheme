@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { address } from "./fixture.ts";
 
-const { addressOf, COLLECTIBLES, partOf, placeInAddress, tabOf } = await import(
+const { addressOf, COLLECTIBLES, placeInAddress, tabOf } = await import(
   "../../src/extensions/fighters/state/address.ts"
 );
+const { partOf } = await import("../../src/lib/list-address.ts");
 const { fightersLocale, fightersPageUrl, hasFighters } = await import("../../src/lib/two-xko.ts");
 
 const placeAt = (search: string) => {

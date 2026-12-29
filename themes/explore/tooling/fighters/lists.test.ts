@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { smallVersion } from "./fixture.ts";
 
-const { areAlike, choicesOf, entriesOf, filtersFor, foundIn, groupsOf, moveNamed, ownedBy } =
-  await import("../../src/extensions/fighters/state/lists.ts");
+const { areAlike, choicesOf, entriesOf, foundIn, groupsOf, moveNamed, ownedBy } = await import(
+  "../../src/extensions/fighters/state/lists.ts"
+);
 
 const version = smallVersion();
 type Kind = Parameters<typeof entriesOf>[1];
@@ -38,7 +39,6 @@ test("a filter leaves what fits one of its picks, all filters have to fit", () =
 
 test("a list leaves out the filters it does not have", () => {
   const picked = { of: ["ahri"], part: ["hat"], rarity: ["rare"] };
-  assert.deepEqual(filtersFor("stickers", picked), { of: ["ahri"], rarity: ["rare"] });
   assert.deepEqual(idsOf(found("stickers", { filters: picked })), ["heart"]);
 });
 

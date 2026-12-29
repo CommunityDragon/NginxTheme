@@ -1,6 +1,7 @@
 // A fighter: how they fight, all their videos and moves, what players can have of them, and who they are.
 import type { FunctionComponent } from "preact";
 import { ArtPage } from "../../../components/ArtPage";
+import { PageLink } from "../../../components/PageLink";
 import type { Translate } from "../../../lib/dict";
 import { clearPicture } from "../../../lib/version-pictures";
 import type { FightersState } from "../state/fighters";
@@ -10,7 +11,6 @@ import { ownedBy } from "../state/lists";
 import { MoveList } from "./MoveList";
 import { MoveVideos } from "./MoveVideos";
 import { PageHeader } from "./PageHeader";
-import { PageLink } from "./PageLink";
 import { ThingTiles } from "./ThingTiles";
 
 /** FighterPage's props */

@@ -3,8 +3,8 @@
 import type { FunctionComponent } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
+import { partOf } from "../../../lib/list-address";
 import { fileUrl, pictureOf } from "../../../lib/version-pictures";
-import { partOf } from "../state/address";
 import type { FightersState } from "../state/fighters";
 import type { Fighter, MoveVideo } from "../state/files";
 import { langOf } from "../state/library";

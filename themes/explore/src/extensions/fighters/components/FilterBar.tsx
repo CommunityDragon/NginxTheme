@@ -3,7 +3,7 @@
 import type { FunctionComponent } from "preact";
 import { FilterSelect } from "../../../components/FilterSelect";
 import { FilterToggle } from "../../../components/FilterToggle";
-import { Icon } from "../../../components/Icon";
+import { ListFilters } from "../../../components/ListFilters";
 import type { Translate } from "../../../lib/dict";
 import { pictureOf } from "../../../lib/version-pictures";
 import { FILTERS, type FilterName, tabOf } from "../state/address";
@@ -21,37 +21,18 @@ export interface FilterBarProps {
 export const FilterBar: FunctionComponent<FilterBarProps> = ({ t, state }) => {
   const { kind } = state.picks.value;
   const names = FILTERS[kind];
-  const find = t(`find_${tabOf(kind)}`);
   return (
-    <div class="list-filters">
-      <label class="view-frame__find list-filters__find">
-        <Icon name="search" class="sm" />
-        <input
-          type="search"
-          value={state.text.value}
-          placeholder={find}
-          aria-label={find}
-          onInput={(e) => state.type(e.currentTarget.value)}
-        />
-      </label>
-      {names.includes("of") && <Faces t={t} state={state} />}
-      {names.length > 0 && (
-        <div class="list-filters__row">
-          {names
-            .filter((name) => name !== "of")
-            .map((name) => (
-              <Choice key={name} t={t} state={state} name={name} />
-            ))}
-          <button
-            type="button"
-            class={state.isFiltered.value ? "chip" : "chip is-away"}
-            onClick={state.clearFilters}
-          >
-            {t("clear")}
-          </button>
-        </div>
-      )}
-    </div>
+    <ListFilters
+      state={state}
+      find={t(`find_${tabOf(kind)}`)}
+      clear={t("clear")}
+      top={names.includes("of") && <Faces t={t} state={state} />}
+    >
+      {names.length > 0 &&
+        names
+          .filter((name) => name !== "of")
+          .map((name) => <Choice key={name} t={t} state={state} name={name} />)}
+    </ListFilters>
   );
 };
 

@@ -1,5 +1,6 @@
 // The files of 2XKO, which CommunityDragon puts together from the game's own:
 // cdragon/<kind>/<language>.json below a version of the game. Every version has all of them.
+import type { ListedIn } from "../../../lib/list-state.ts";
 import type { ThingKind } from "./address.ts";
 
 interface Named {
@@ -136,4 +137,4 @@ export interface Lists {
 export type Thing = Lists[ThingKind][number];
 
 /** a thing with the kind that it is of, by which its page is found */
-export type Listed = { [K in ThingKind]: { kind: K; thing: Lists[K][number] } }[ThingKind];
+export type Listed = ListedIn<Lists>;

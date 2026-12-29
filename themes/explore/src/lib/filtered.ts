@@ -17,6 +17,15 @@ const fits = (values: FilterIds, filters: FilterIds) =>
     values[name]?.some((value) => ids?.includes(value)),
   );
 
+/** the filters with these names: a list leaves out those it does not have */
+export const filtersAmong = <Filters extends FilterIds>(
+  names: readonly string[],
+  filters: Filters,
+) =>
+  Object.fromEntries(
+    names.flatMap((name) => (filters[name] ? [[name, filters[name]]] : [])),
+  ) as Filters;
+
 /** first the things with the typed text in their name, then those with it in their text */
 export function filtered<Thing>(
   entries: Entry<Thing>[],

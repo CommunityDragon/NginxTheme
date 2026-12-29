@@ -6,7 +6,7 @@ import { onceEach } from "./once-each.ts";
 import { askService, ServiceError } from "./service.ts";
 
 /** the things of each kind of file */
-type AnyLists<Lists> = { [K in keyof Lists]: { id: string }[] };
+export type AnyLists<Lists> = { [K in keyof Lists]: { id: string }[] };
 
 /** everything of a version, empty until it is loaded */
 export interface FileLibrary<Lists extends AnyLists<Lists>> {

@@ -30,6 +30,9 @@ interface PickOptions<Filters> {
   filters?: Filters;
 }
 
+/** a page to go to, and what it starts with */
+export interface ListTarget<Kind, Filters> extends ListPicks<Kind>, PickOptions<Filters> {}
+
 /** how a view writes its address */
 export interface ListAddress<Kind, Filters> {
   /** its lists in the order of their names on the page */
@@ -96,6 +99,18 @@ export function createListPages<
     return isBack ? "back" : "forward";
   }
 
+  /** a link to a page: the filters stay on the way to a thing of the list that shows, and to a similar
+   *  list, unless it has others */
+  function linkTo({ kind, key, part = "", filters: others }: ListTarget<Kind, Filters>) {
+    const isKept = !others && isAlike(kind, picks.value.kind);
+    const kept = isKept ? { filters: filters.value, text: text.value } : undefined;
+    const target = { filters: others ?? ({} as Filters), text: "", ...kept };
+    return {
+      href: address.write({ kind, key, part, ...target }),
+      onPick: () => pick({ kind, key }, { part, filters: others }),
+    };
+  }
+
   /** another choice of a filter; none shows everything */
   function pickFilter(name: keyof Filters, ids: string[]) {
     const { [name]: _before, ...others } = filters.peek();
@@ -154,6 +169,7 @@ export function createListPages<
     text,
     part,
     pick,
+    linkTo,
     pickFilter,
     type,
     clearFilters,

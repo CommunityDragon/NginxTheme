@@ -1,5 +1,5 @@
 // The lists of the overviews: what the filters and the typed text leave of a kind, in order and in groups.
-import { type Entry, filtered } from "../../../lib/filtered.ts";
+import { type Entry, filtered, filtersAmong } from "../../../lib/filtered.ts";
 import { folded } from "../../../lib/fold.ts";
 import {
   COLLECTIBLES,
@@ -110,17 +110,11 @@ const valuesOf = ({ thing }: Listed): Record<FilterName, string[]> => ({
   rarity: [("rarity" in thing && thing.rarity) || ""],
 });
 
-/** the filters that a list has: the others stay picked for the lists that do */
-export const filtersFor = (kind: Kind, filters: Filters): Filters =>
-  Object.fromEntries(
-    FILTERS[kind].flatMap((name) => (filters[name] ? [[name, filters[name]]] : [])),
-  );
-
 /** what is left of the entries: first those with the typed text in their name, then in their text */
 export const foundIn = (
   entries: Entry<Listed>[],
   { kind, filters, text }: { kind: Kind; filters: Filters; text: string },
-): Listed[] => filtered(entries, valuesOf, { filters: filtersFor(kind, filters), text });
+): Listed[] => filtered(entries, valuesOf, { filters: filtersAmong(FILTERS[kind], filters), text });
 
 /** the heading of a thing: skins are under their fighter, and clothes under where they go */
 function groupOf({ kind, thing }: Listed, list: Kind) {

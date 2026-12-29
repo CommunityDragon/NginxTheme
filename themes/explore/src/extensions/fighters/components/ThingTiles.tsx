@@ -1,12 +1,12 @@
 // Some skins, stickers and the like under a heading, as tiles; titles have no picture and are rows.
 import type { FunctionComponent } from "preact";
 import { ArtTiles } from "../../../components/ArtTiles";
+import { NameRow } from "../../../components/NameRow";
+import { PageLink } from "../../../components/PageLink";
 import type { Translate } from "../../../lib/dict";
 import type { ThingKind } from "../state/address";
 import type { FightersState } from "../state/fighters";
 import type { Listed } from "../state/files";
-import { linkTo, PageLink } from "./PageLink";
-import { TitleRow } from "./TitleRow";
 import { SHAPES, tileOf } from "./things";
 
 /** ThingTiles' props */
@@ -30,7 +30,7 @@ export const ThingTiles: FunctionComponent<ThingTilesProps> = (props) => {
       shape={SHAPES[kind]}
       tiles={things.map((listed) => ({
         key: listed.thing.id,
-        link: linkTo(state, { kind, key: listed.thing.id }),
+        link: state.linkTo({ kind, key: listed.thing.id }),
         thing: tileOf(t, state, listed, { isOwnerKnown: true }),
       }))}
     />
@@ -48,15 +48,15 @@ function TitleRows({ t, state, title, kind, things }: ThingTilesProps) {
         {title}
         <span class="num">{things.length}</span>
       </h3>
-      <div class="title-rows">
+      <div class="name-rows">
         {things.map((listed) => (
           <PageLink
             key={listed.thing.id}
             state={state}
             to={{ kind, key: listed.thing.id }}
-            class="title-row"
+            class="name-row"
           >
-            <TitleRow t={t} state={state} listed={listed} isOwnerKnown />
+            <NameRow thing={tileOf(t, state, listed, { isOwnerKnown: true })} />
           </PageLink>
         ))}
       </div>
