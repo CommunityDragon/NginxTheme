@@ -1,13 +1,13 @@
 // Which patch this is, what it is compared with, the patches next to it, and the filter.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
+import { TitleSelect } from "../../../components/TitleSelect";
 import type { Translate } from "../../../lib/dict";
 import { pageUrl } from "../../../lib/page-url";
 import { addressOf } from "../state/address";
 import { type Changes, TEST_SERVER } from "../state/changes";
 import type { PatchChanges } from "../state/files";
 import { buildDay, buildName, patchName } from "../state/names";
-import { TitleSelect } from "./TitleSelect";
 
 /** PatchHeader's props */
 export interface PatchHeaderProps {
@@ -39,18 +39,23 @@ export const PatchHeader: FunctionComponent<PatchHeaderProps> = ({ t, changes })
   const title = build ? buildName(build, t) : version && patchName(version, t);
 
   return (
-    <div class="changes-header">
-      <div class="changes-header__names">
+    <div class="view-header changes-header">
+      <div class="view-header__names">
         <TitleSelect
           label={t("patches")}
           title={title}
           picked={list[at]?.value ?? ""}
-          options={[...patches.slice(0, 1), ...builds, ...patches.slice(1)]}
           onPick={(value) => location.assign(pageUrl(value))}
-        />
+        >
+          {[...patches.slice(0, 1), ...builds, ...patches.slice(1)].map(({ value, name }) => (
+            <option key={value} value={value}>
+              {name}
+            </option>
+          ))}
+        </TitleSelect>
         <p>{patch && comparedWith(patch, t)}</p>
       </div>
-      <div class="changes-header__tools">
+      <div class="view-header__tools">
         <Step label={t("older")} icon="left" name={older?.id} href={older?.value} />
         <Step label={t("newer")} icon="right" name={newer?.id} href={newer?.value} />
         <label class="view-frame__find">

@@ -9,6 +9,7 @@ import { defineExtension } from "../../api";
 import { focusOnSlash } from "../../lib/focus-on-slash";
 import "../../styles/game-views.css";
 import "../../styles/tool-views.css";
+import "../../styles/side-views.css";
 import { SoundsSide } from "./components/SoundsSide";
 import { SoundsView } from "./components/SoundsView";
 import type manifest from "./manifest";

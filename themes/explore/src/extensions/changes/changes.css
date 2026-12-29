@@ -8,34 +8,7 @@
   pointer-events: none;
 }
 
-/* ---- the patches and champions in the side column: the filter stays, the list scrolls ---- */
-.changes-side {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  height: calc(100vh - 116px);
-}
-.changes-side .view-frame__find {
-  flex: none;
-  height: 36px;
-}
-.changes-side__tabs {
-  flex: none;
-  margin: 0;
-}
-.changes-side__tabs button {
-  flex: 1;
-}
-.changes-side__list {
-  position: relative;
-  flex: 1;
-  overflow: auto;
-  scrollbar-width: thin;
-}
-.changes-side__list .side-list__item {
-  min-height: 38px;
-}
-.changes-side__list .side-list__hint {
+.side-column .side-list__hint {
   margin-left: auto;
   overflow: hidden;
   font-size: 12px;
@@ -43,16 +16,16 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.changes-side__list .side-list__item:has(.side-list__hint) .side-list__text {
+.side-column .side-list__item:has(.side-list__hint) .side-list__text {
   flex: none;
 }
 /* the builds of the test server hang below it */
-.changes-side__list .changes-side__build {
+.side-column .changes-side__build {
   width: calc(100% - 14px);
   min-height: 32px;
   margin-left: 14px;
 }
-.changes-side__list .changes-side__build .side-list__hint:first-child {
+.side-column .changes-side__build .side-list__hint:first-child {
   margin-left: 0;
 }
 .changes-side__build .side-list__text {
@@ -62,96 +35,8 @@
 .changes-side__build.on .side-list__text {
   color: inherit;
 }
-.changes-side__list img {
-  border-radius: 8px;
-  background: var(--hover-strong);
-}
-.changes-side__empty::before {
-  content: "";
-  width: 60%;
-  height: 12px;
-  border-radius: 6px;
-  background: var(--hover);
-}
 
 /* ---- which patch, or which champion ---- */
-.changes-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 60px;
-  margin-bottom: 14px;
-}
-.changes-header__portrait {
-  flex: none;
-  width: 60px;
-  height: 60px;
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--hover-strong);
-}
-.changes-header__portrait img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.changes-header__names {
-  flex: 1;
-  min-width: 0;
-}
-.changes-title {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  min-width: 90px;
-  min-height: 32px;
-  border-radius: 8px;
-}
-.changes-title h2 {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  line-height: 32px;
-}
-.changes-title .i {
-  flex: none;
-  color: var(--faint);
-}
-.changes-title:hover .i {
-  color: var(--fg);
-}
-.changes-title:has(select:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-/* the browser's own list opens from anywhere on the title */
-.changes-title select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  font-size: 16px;
-  cursor: pointer;
-}
-.changes-title option {
-  background: var(--panel);
-  color: var(--fg);
-}
-.changes-header p {
-  margin: 0;
-  min-height: 20px;
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 20px;
-}
-.changes-header__tools {
-  flex: none;
-  display: flex;
-  gap: 8px;
-}
 .changes-header__step {
   width: 36px;
   padding: 0;
@@ -616,13 +501,6 @@ section.changes-card {
   }
 }
 @media (max-width: 640px) {
-  .changes-header {
-    flex-wrap: wrap;
-  }
-  .changes-header__tools {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
   .changes-header .view-frame__find {
     flex: 1;
     width: auto;
@@ -647,7 +525,6 @@ section.changes-card {
   }
 }
 @media (pointer: coarse) {
-  .changes-side__list .side-list__item,
   .changes-file {
     min-height: 44px;
   }

@@ -4,24 +4,6 @@
   margin: 0 auto;
 }
 
-/* ---- the champions in the side column: the filter stays, the list scrolls ---- */
-.sounds-side {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  height: calc(100vh - 116px);
-}
-.sounds-side .view-frame__find {
-  flex: none;
-  height: 36px;
-}
-.sounds-side__tabs {
-  flex: none;
-  margin: 0;
-}
-.sounds-side__tabs button {
-  flex: 1;
-}
 .sounds-side__group summary {
   display: flex;
   align-items: center;
@@ -55,96 +37,12 @@
   color: var(--muted);
   font-size: 13.5px;
 }
-.sounds-side__list {
-  position: relative;
-  flex: 1;
-  overflow: auto;
-  scrollbar-width: thin;
-}
-.sounds-side__list img {
-  border-radius: 8px;
-  background: var(--hover-strong);
-}
-.sounds-side__list .side-list__item {
-  min-height: 38px;
-}
-.sounds-side__empty::before {
-  content: "";
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: var(--hover);
-}
 
 /* ---- whose sounds ---- */
-.sounds-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 60px;
-  margin-bottom: 12px;
-}
-.sounds-header__portrait {
-  flex: none;
-  width: 60px;
-  height: 60px;
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--hover-strong);
-}
-.sounds-header__portrait:has(.i) {
+.sounds-header .view-header__portrait:has(.i) {
   display: grid;
   place-items: center;
   color: var(--muted);
-}
-.sounds-header__portrait img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.sounds-header__names {
-  flex: 1;
-  min-width: 0;
-}
-.sounds-header__champion {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  min-width: 90px;
-  height: 32px;
-  border-radius: 8px;
-}
-.sounds-header__champion h2 {
-  margin: 0;
-  overflow: hidden;
-  font-size: 22px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  line-height: 32px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.sounds-header__champion .i {
-  flex: none;
-  color: var(--faint);
-}
-.sounds-header__champion:hover .i {
-  color: var(--fg);
-}
-.sounds-header__champion:has(select:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-/* the browser's own list opens from anywhere on the name */
-.sounds-header__champion select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  font-size: 16px;
-  cursor: pointer;
 }
 .sounds-header__skin {
   display: block;
@@ -155,11 +53,6 @@
   line-height: 20px;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.sounds-header__tools {
-  flex: none;
-  display: flex;
-  gap: 8px;
 }
 /* as wide before their lists are there */
 .sounds-header__patch {
@@ -181,7 +74,7 @@
   border-radius: 11px;
 }
 /* the same in every browser: Safari would draw a frame of its own. The arrow lies over the padding */
-.sounds-header__tools select {
+.sounds-header .chip select {
   appearance: none;
   max-width: 150px;
   padding: 0 20px 0 0;
@@ -194,13 +87,13 @@
   outline: none;
   cursor: pointer;
 }
-.sounds-header__tools select + .i {
+.sounds-header .chip select + .i {
   flex: none;
   margin-left: -22px;
   color: var(--faint);
   pointer-events: none;
 }
-.sounds-header__tools .chip:has(select:focus-visible) {
+.sounds-header .chip:has(select:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -418,13 +311,6 @@
   }
 }
 @media (max-width: 640px) {
-  .sounds-header {
-    flex-wrap: wrap;
-  }
-  .sounds-header__tools {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
   .sounds-header__language {
     flex: 1;
     min-width: 0;
@@ -459,12 +345,6 @@
   .sounds-side__group summary {
     min-height: 44px;
   }
-  .sounds-side__list .side-list__item {
-    min-height: 44px;
-  }
-  .sounds-header__champion {
-    height: 40px;
-  }
   .sounds-header__patch,
   .sounds-header__language,
   .sounds-header .btn {
@@ -476,7 +356,7 @@
   .sounds-toolbar kbd {
     display: none;
   }
-  .sounds-header__tools select {
+  .sounds-header .chip select {
     height: 44px;
     font-size: 16px;
   }

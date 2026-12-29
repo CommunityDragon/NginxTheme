@@ -1,12 +1,12 @@
 // Everything patches did to one champion, the newest first.
 import type { FunctionComponent } from "preact";
+import { TitleSelect } from "../../../components/TitleSelect";
 import type { Translate } from "../../../lib/dict";
 import { addressOf } from "../state/address";
 import type { Changes } from "../state/changes";
 import { patchName } from "../state/names";
 import { PartList } from "./EntryCard";
 import { Notice } from "./Notice";
-import { TitleSelect } from "./TitleSelect";
 
 /** History's props */
 export interface HistoryProps {
@@ -23,23 +23,26 @@ export const History: FunctionComponent<HistoryProps> = ({ t, changes }) => {
 
   return (
     <>
-      <div class="changes-header">
+      <div class="view-header changes-header">
         {/* a champion who is gone, or of another mode, has no portrait in the list */}
-        <span class="changes-header__portrait">
-          {champion && <img src={champion.icon} alt="" />}
-        </span>
-        <div class="changes-header__names">
+        <span class="view-header__portrait">{champion && <img src={champion.icon} alt="" />}</span>
+        <div class="view-header__names">
           <TitleSelect
             label={t("champions")}
             title={champion?.name ?? (list.length > 0 ? key : "")}
             lang={lang}
             picked={key}
-            options={list.map((one) => ({ value: one.key, name: one.name }))}
             onPick={(value) => changes.pick({ champion: value })}
-          />
+          >
+            {list.map((one) => (
+              <option key={one.key} value={one.key}>
+                {one.name}
+              </option>
+            ))}
+          </TitleSelect>
           <p>{moments && t("changedIn", { n: moments.length })}</p>
         </div>
-        <div class="changes-header__tools">
+        <div class="view-header__tools">
           <a
             class="btn"
             href={addressOf({})}

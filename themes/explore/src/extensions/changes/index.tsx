@@ -7,6 +7,7 @@ import { defineExtension } from "../../api";
 import { focusOnSlash } from "../../lib/focus-on-slash";
 import "../../styles/game-views.css";
 import "../../styles/tool-views.css";
+import "../../styles/side-views.css";
 import "./changes.css";
 import { ChangesSide } from "./components/ChangesSide";
 import { ChangesView } from "./components/ChangesView";

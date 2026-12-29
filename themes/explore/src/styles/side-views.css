@@ -1,0 +1,150 @@
+/* shared by the views where you pick something in the side column and see it in the middle (sounds,
+   changes, numbers): the column with its filter and list, and the header with the picked one's name.
+   Each view's index.tsx imports it ahead of its own sheet */
+
+/* ---- the side column (components/SideColumn): the filter stays, the list scrolls ---- */
+.side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: calc(100vh - 116px);
+}
+.side-column .view-frame__find {
+  flex: none;
+  height: 36px;
+}
+.side-column__tabs {
+  flex: none;
+  margin: 0;
+}
+.side-column__tabs button {
+  flex: 1;
+}
+.side-column__list {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.side-column__list .side-list__item {
+  min-height: 38px;
+}
+.side-column__list img {
+  border-radius: 8px;
+  background: var(--hover-strong);
+}
+/* a row that is on its way */
+.side-column__blank::before,
+.side-column__blank::after {
+  content: "";
+  height: 12px;
+  border-radius: 8px;
+  background: var(--hover);
+}
+.side-column__blank::before {
+  width: 26px;
+  height: 26px;
+}
+.side-column__blank::after {
+  width: 50%;
+}
+
+/* ---- the picked one's picture and name, and what can be done with it ---- */
+.view-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  margin-bottom: 14px;
+}
+.view-header__portrait {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--hover-strong);
+}
+.view-header__portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.view-header__names {
+  flex: 1;
+  min-width: 0;
+}
+.view-header__names > p {
+  margin: 0;
+  min-height: 20px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.view-header__tools {
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+
+/* ---- the name, which opens the browser's own list (components/TitleSelect) ---- */
+.title-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 90px;
+  min-height: 32px;
+  border-radius: 8px;
+}
+.title-select h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 32px;
+}
+.title-select .i {
+  flex: none;
+  color: var(--faint);
+}
+.title-select:hover .i {
+  color: var(--fg);
+}
+.title-select:has(select:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* the list opens from anywhere on the name */
+.title-select select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.title-select option,
+.title-select optgroup {
+  background: var(--panel);
+  color: var(--fg);
+}
+
+@media (max-width: 640px) {
+  .view-header {
+    flex-wrap: wrap;
+  }
+  .view-header__tools {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}
+@media (pointer: coarse) {
+  .side-column__list .side-list__item {
+    min-height: 44px;
+  }
+  .title-select {
+    min-height: 40px;
+  }
+}

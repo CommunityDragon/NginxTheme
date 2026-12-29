@@ -1,7 +1,6 @@
 // The champions to pick from, with their names in the page's language: League's from the client's own
 // list, those of Teamfight Tactics from the list next to its changes.
-import { gameDataRoot, lolGameDataUrl } from "../../../lib/game-data";
-import { getLocalized, langAttributeOf } from "../../../lib/localized";
+import { isOwnChampion, loadChampionList } from "../../../lib/champion-list";
 import { tftChampions } from "./files";
 import { nameLang, nameOf } from "./names";
 
@@ -22,35 +21,12 @@ export interface ChampionList {
   lang?: string;
 }
 
-interface Summary {
-  id: number;
-  name: string;
-  description?: string;
-  alias: string;
-  squarePortraitPath: string;
-}
-
 export const loadChampions = (game: string, signal: AbortSignal) =>
   game === "tft" ? loadTftChampions(signal) : loadLolChampions();
 
 async function loadLolChampions(): Promise<ChampionList> {
-  const latest = "lol/latest";
-  const [rows, locale] = await getLocalized<Summary[]>(
-    `${gameDataRoot(latest)}v1/champion-summary.json`,
-  );
-  const lang = langAttributeOf(locale);
-  const isChinese = window.CD.lang.startsWith("zh");
-  // the copies of champions for a game mode have the same names
-  const list = rows
-    .filter(({ id, alias }) => id > 0 && !alias.includes("_"))
-    .map(({ alias, name, description = "", squarePortraitPath }) => ({
-      key: alias.toLowerCase(),
-      name: isChinese ? `${name} ${description}` : name,
-      icon: lolGameDataUrl(latest, squarePortraitPath),
-      words: `${name} ${description} ${alias}`.toLowerCase(),
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name, lang || window.CD.lang));
-  return { list, lang };
+  const { champions, lang } = await loadChampionList("lol/latest");
+  return { list: champions.filter(isOwnChampion), lang };
 }
 
 /** today's set first; every set has champions of its own */

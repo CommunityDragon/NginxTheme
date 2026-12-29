@@ -1,0 +1,62 @@
+// League's champions with their names in the page's language, for the views with a list of them.
+import { gameDataRoot, lolGameDataUrl } from "./game-data";
+import { getLocalized, langAttributeOf } from "./localized";
+
+/** a champion of the list */
+export interface ListedChampion {
+  /** its name in the files, in lower case: monkeyking */
+  key: string;
+  /** its name in the game: Wukong */
+  name: string;
+  /** "the Monkey King" */
+  title: string;
+  /** what a filter looks in: the name, the title and the key, in lower case */
+  words: string;
+  icon: string;
+  /** "mage", "support" */
+  roles: string[];
+}
+
+/** the champions by name, and the language of the names (undefined when it is the page's) */
+export interface ChampionList {
+  champions: ListedChampion[];
+  lang?: string;
+}
+
+interface Summary {
+  id: number;
+  name: string;
+  /** its title */
+  description?: string;
+  alias: string;
+  squarePortraitPath: string;
+  roles?: string[];
+}
+
+/** the client in China calls Ahri 九尾妖狐 and has 阿狸 as her title */
+const SWAPPED_LOCALE = "zh_cn";
+
+/** every champion of a patch, also the copies some modes have of them ("jade_ahri") */
+export async function loadChampionList(patch: string): Promise<ChampionList> {
+  const url = `${gameDataRoot(patch)}v1/champion-summary.json`;
+  const [rows, locale] = await getLocalized<Summary[]>(url);
+  const lang = langAttributeOf(locale);
+  const champions = rows
+    .filter(({ id }) => id > 0)
+    .map(({ alias, name, description = "", squarePortraitPath, roles = [] }) => {
+      const isSwapped = locale === SWAPPED_LOCALE && description !== "";
+      return {
+        key: alias.toLowerCase(),
+        name: isSwapped ? description : name,
+        title: isSwapped ? name : description,
+        words: `${name} ${description} ${alias}`.toLowerCase(),
+        icon: lolGameDataUrl(patch, squarePortraitPath),
+        roles,
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, lang || window.CD.lang));
+  return { champions, lang };
+}
+
+/** whether it is the champion itself, not a mode's copy of it */
+export const isOwnChampion = ({ key }: ListedChampion) => !key.includes("_");

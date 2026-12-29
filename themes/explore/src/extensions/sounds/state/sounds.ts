@@ -1,13 +1,14 @@
 // The page's state as signals: the picks, the champions and skins to pick from, and the sounds. What was
 // there stays up until the next is in, so the page does not jump.
+
 import { computed, effect, signal } from "@preact/signals";
+import { type ChampionList, loadChampionList } from "../../../lib/champion-list";
 import { findSkin, fullName, loadSkins, type SkinList } from "../../../lib/champion-skins";
 import type { Translate } from "../../../lib/dict";
 import { riotLocale } from "../../../lib/localized";
 import { ServiceError } from "../../../lib/service";
 import { showSubject } from "../../../lib/view-subject";
 import { addressOf, type Picks, picksInAddress } from "./address";
-import { type ChampionList, loadChampions } from "./champions";
 import { inOrder, MOMENTS, type NamedEvent, named, namedShared, withoutTwins } from "./moments";
 import { loadOfficialNames, type OfficialList } from "./official";
 import { createPlayer, type Track } from "./player";
@@ -249,7 +250,12 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
       loadPickedSkins();
       load();
       loadNames(info.game ?? []);
-      championList.value = await loadChampions(patch, info.champions);
+      const { champions, lang } = await loadChampionList(patch);
+      const withSounds = new Set(info.champions);
+      championList.value = {
+        champions: champions.filter(({ key }) => withSounds.has(key)),
+        lang,
+      };
     } catch (error) {
       if (!ended.aborted && !patchInfo.value) {
         status.value = statusOf(error, "noPatch");

@@ -1,7 +1,7 @@
 // The side column: the patches, or the champions to see everything that was done to one.
 import { Fragment, type FunctionComponent } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
-import { Icon } from "../../../components/Icon";
+import { useState } from "preact/hooks";
+import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
 import { addressOf } from "../state/address";
 import { type Changes, TEST_SERVER } from "../state/changes";
@@ -17,65 +17,36 @@ export interface ChangesSideProps {
 const LISTS = ["patches", "champions"] as const;
 type List = (typeof LISTS)[number];
 
-/** rows that stand in until a list is there */
-const PLACEHOLDERS = Array.from({ length: 20 }, (_, index) => index);
-
 /** the choice between the two lists, the filter and the list */
 export const ChangesSide: FunctionComponent<ChangesSideProps> = ({ t, changes }) => {
   const [chosen, setChosen] = useState<List>();
   const [filter, setFilter] = useState("");
-  const list = useRef<HTMLDivElement>(null);
   const shown = chosen ?? (changes.picks.value.champion ? "champions" : "patches");
   const isListed =
     shown === "patches"
       ? changes.patches.value.length > 0
       : changes.champions.value.list.length > 0;
-  // the one in the address may be far down the list
-  useEffect(() => {
-    const row = list.current?.querySelector<HTMLElement>(".on");
-    if (list.current) {
-      list.current.scrollTop = row ? row.offsetTop - list.current.clientHeight / 2 : 0;
-    }
-  }, [isListed, shown]);
 
   const word = filter.trim().toLowerCase();
-  const find = t(shown === "patches" ? "findPatch" : "findChampion");
   return (
-    <div class="changes-side">
-      <div class="tabs changes-side__tabs" role="tablist">
-        {LISTS.map((name) => (
-          <button
-            key={name}
-            type="button"
-            role="tab"
-            aria-selected={name === shown}
-            class={name === shown ? "on" : ""}
-            onClick={() => {
-              setChosen(name);
-              setFilter("");
-            }}
-          >
-            {t(name)}
-          </button>
-        ))}
-      </div>
-      <label class="view-frame__find">
-        <Icon name="search" class="sm" />
-        <input
-          type="search"
-          value={filter}
-          placeholder={find}
-          aria-label={find}
-          onInput={(e) => setFilter(e.currentTarget.value)}
-        />
-      </label>
-      <div class="changes-side__list" ref={list}>
-        {!isListed &&
-          PLACEHOLDERS.map((row) => <div key={row} class="side-list__item changes-side__empty" />)}
-        {isListed && shown === "patches" && <PatchRows t={t} changes={changes} word={word} />}
-        {isListed && shown === "champions" && <ChampionRows t={t} changes={changes} word={word} />}
-      </div>
-    </div>
+    <SideColumn
+      lists={LISTS.map((name) => ({ name, title: t(name) }))}
+      shown={shown}
+      onShow={(name) => {
+        setChosen(name as List);
+        setFilter("");
+      }}
+      filter={filter}
+      onFilter={setFilter}
+      find={t(shown === "patches" ? "findPatch" : "findChampion")}
+      isListed={isListed}
+    >
+      {shown === "patches" ? (
+        <PatchRows t={t} changes={changes} word={word} />
+      ) : (
+        <ChampionRows t={t} changes={changes} word={word} />
+      )}
+    </SideColumn>
   );
 };
 

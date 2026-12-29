@@ -2,6 +2,7 @@
 // sounds, the skin's name, the patch, the language of the voices and the download of everything.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
+import { TitleSelect } from "../../../components/TitleSelect";
 import type { Translate } from "../../../lib/dict";
 import { langAttributeOf } from "../../../lib/localized";
 import { pageUrl } from "../../../lib/page-url";
@@ -25,12 +26,12 @@ export const SoundsHeader: FunctionComponent<SoundsHeaderProps> = ({ t, sounds }
   const hasSounds = sounds.counts.value[kind] > 0;
 
   return (
-    <div class="sounds-header">
-      <span class="sounds-header__portrait">
+    <div class="view-header sounds-header">
+      <span class="view-header__portrait">
         {bank && (bank.icon ? <img src={bank.icon} alt="" /> : <Icon name="voice" />)}
         {!isShared && sounds.champion.value && <img src={sounds.champion.value.icon} alt="" />}
       </span>
-      <div class="sounds-header__names">
+      <div class="view-header__names">
         <OwnerSelect t={t} sounds={sounds} lang={lang} />
         {isShared ? (
           <span class="sounds-header__skin">{bank && t(`g_${bank.group}`)}</span>
@@ -38,7 +39,7 @@ export const SoundsHeader: FunctionComponent<SoundsHeaderProps> = ({ t, sounds }
           <SkinName t={t} sounds={sounds} />
         )}
       </div>
-      <div class="sounds-header__tools">
+      <div class="view-header__tools">
         <PatchSelect t={t} sounds={sounds} />
         <LanguageSelect t={t} sounds={sounds} />
         <a
@@ -83,32 +84,30 @@ function OwnerSelect({ t, sounds, lang }: SoundsHeaderProps & { lang?: string })
   const pick = (value: string) =>
     sounds.pick(value.startsWith(BANK) ? { bank: value.slice(BANK.length) } : { champion: value });
   return (
-    <span class="sounds-header__champion" lang={bank ? bank.lang : lang}>
-      <h2>{isShared ? bank?.title : sounds.champion.value?.name}</h2>
-      <Icon name="down" class="sm" />
-      <select
-        aria-label={t("owner")}
-        value={bank ? BANK + bank.id : sounds.picks.value.champion}
-        onChange={(e) => pick(e.currentTarget.value)}
-      >
-        <optgroup label={t("champions")}>
-          {sounds.championList.value.champions.map(({ key, name }) => (
-            <option key={key} value={key}>
-              {name}
+    <TitleSelect
+      label={t("owner")}
+      title={isShared ? bank?.title : sounds.champion.value?.name}
+      lang={bank ? bank.lang : lang}
+      picked={bank ? BANK + bank.id : sounds.picks.value.champion}
+      onPick={pick}
+    >
+      <optgroup label={t("champions")}>
+        {sounds.championList.value.champions.map(({ key, name }) => (
+          <option key={key} value={key}>
+            {name}
+          </option>
+        ))}
+      </optgroup>
+      {sounds.bankGroups.value.map(({ group, banks }) => (
+        <optgroup key={group} label={t(`g_${group}`)}>
+          {banks.map(({ id, title }) => (
+            <option key={id} value={BANK + id}>
+              {title}
             </option>
           ))}
         </optgroup>
-        {sounds.bankGroups.value.map(({ group, banks }) => (
-          <optgroup key={group} label={t(`g_${group}`)}>
-            {banks.map(({ id, title }) => (
-              <option key={id} value={BANK + id}>
-                {title}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
-    </span>
+      ))}
+    </TitleSelect>
   );
 }
 
