@@ -1,7 +1,8 @@
 // What the page shows, and its address: ?view=numbers for all champions, &show=items for all items,
 // &champion=ahri or &item=3078 for one of them, &mode=ARAM for a game mode, and what a champion is
 // worked out with: &level=11&items=3089,3157&ap=40. With &since=14.1 the page also says what is
-// different from that patch.
+// different from that patch. &show=history is what every patch changed about one of them: &of=q only
+// about an ability (or stats), and &number=q.cooldown&rank=1 is the number whose line shows.
 
 /** the lists there are, and what the address calls one of each */
 export const PARAMETERS = {
@@ -15,6 +16,9 @@ export type Kind = keyof typeof PARAMETERS;
 
 export const KINDS = Object.keys(PARAMETERS) as Kind[];
 
+/** the pages there are of one champion or thing: "" has its numbers */
+export type Page = "" | "history";
+
 /** what the visitor picked */
 export interface Picks {
   kind: Kind;
@@ -24,7 +28,17 @@ export interface Picks {
   mode: string;
   /** the older patch to compare with, "14.1", "" for none */
   since: string;
+  page: Page;
+  /** the part its history is narrowed down to: an ability's key or "stats", "" for all */
+  part: string;
+  /** the number whose line shows, "" for the one that changed most */
+  number: string;
+  /** the rank the line is of, 0 for the highest */
+  rank: number;
 }
+
+/** nothing picked on a history yet */
+const WHOLE_HISTORY = { part: "", number: "", rank: 0 };
 
 /** what a champion is worked out with */
 export interface Build {
@@ -40,7 +54,9 @@ export const MAX_LEVEL = 18;
 export const SLOTS = 6;
 export const NO_BUILD: Build = { level: 1, items: [], abilityPower: 0, attackDamage: 0 };
 
+const HISTORY = "history";
 const PATCH = /^\d+\.\d+$/;
+const PART = /^(?:stats|[pqwer])$/;
 
 /** the picks in the page's address */
 export function picksInAddress(): Picks {
@@ -49,14 +65,29 @@ export function picksInAddress(): Picks {
     KINDS.find((one) => params.has(PARAMETERS[one])) ??
     KINDS.find((one) => one === params.get("show")) ??
     "champions";
+  const key = (params.get(PARAMETERS[kind]) ?? "").toLowerCase();
   const since = params.get("since") ?? "";
+  const part = params.get("of") ?? "";
   return {
     kind,
-    key: (params.get(PARAMETERS[kind]) ?? "").toLowerCase(),
+    key,
     mode: params.get("mode") ?? "",
     since: PATCH.test(since) ? since : "",
+    page: key !== "" && params.get("show") === HISTORY ? HISTORY : "",
+    part: kind === "champions" && PART.test(part) ? part : "",
+    number: params.get("number") ?? "",
+    rank: Math.max(Number.parseInt(params.get("rank") ?? "", 10) || 0, 0),
   };
 }
+
+/** the picks of another page: from one champion to the next, both show their history or their numbers */
+export const picksFrom = (before: Picks, to: Partial<Picks>): Picks => ({
+  ...before,
+  ...WHOLE_HISTORY,
+  key: "",
+  page: to.key && (to.kind ?? before.kind) === before.kind ? before.page : "",
+  ...to,
+});
 
 const within = (value: number, least: number, most: number) =>
   Number.isFinite(value) ? Math.min(Math.max(value, least), most) : least;
@@ -82,7 +113,7 @@ export function buildInAddress(): Build {
 
 /** the address of the picks on this page's folder, without the site */
 export function addressOf(picks: Partial<Picks>, build = NO_BUILD) {
-  const { kind = "champions", key, mode, since } = picks;
+  const { kind = "champions", key, mode, since, page } = picks;
   const params = new URLSearchParams({ view: "numbers" });
 
   if (key) {
@@ -95,6 +126,18 @@ export function addressOf(picks: Partial<Picks>, build = NO_BUILD) {
   }
   if (since) {
     params.set("since", since);
+  }
+  if (key && page) {
+    params.set("show", page);
+    for (const [name, value] of Object.entries({
+      of: picks.part,
+      number: picks.number,
+      rank: picks.rank,
+    })) {
+      if (value) {
+        params.set(name, String(value));
+      }
+    }
   }
 
   if (build.level !== NO_BUILD.level) {

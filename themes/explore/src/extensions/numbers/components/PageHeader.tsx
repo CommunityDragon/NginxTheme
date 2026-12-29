@@ -28,7 +28,7 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
       icon={listed?.icon}
       look={kind === "augments" ? "is-sign" : undefined}
       label={t(kind)}
-      name={listed?.name ?? own?.name}
+      name={listed?.name ?? own?.name ?? state.history.name.value}
       lang={lang}
       picked={key}
       rows={rows}

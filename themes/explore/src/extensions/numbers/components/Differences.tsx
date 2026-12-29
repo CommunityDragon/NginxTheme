@@ -58,10 +58,17 @@ const LABELS: Record<string, string> = {
   parts: "madeOf",
 };
 
-/** rows whose words are the game's */
+/** rows whose words are the game's; a cost has numbers too */
 const IN_ITS_WORDS = /^(?:cost|name|parts)$/;
 
-function labelOf({ what, isPerLevel }: Difference, t: Translate) {
+/** what a number is called; "" for a stat nobody has a word for */
+export function nameOfNumber(
+  { what, isPerLevel, words }: Pick<Difference, "what" | "isPerLevel" | "words">,
+  t: Translate,
+) {
+  if (words !== undefined) {
+    return words;
+  }
   if (what in LABELS) {
     return t(LABELS[what]);
   }
@@ -71,7 +78,7 @@ function labelOf({ what, isPerLevel }: Difference, t: Translate) {
 /** a row for each number; those of stats nobody has a word for are left out */
 function Rows({ t, rows, lang }: { t: Translate; rows: Difference[]; lang?: string }) {
   const named = rows
-    .map((row) => ({ ...row, label: labelOf(row, t) }))
+    .map((row) => ({ ...row, label: nameOfNumber(row, t) }))
     .filter(({ label }) => label !== "");
   if (named.length === 0) {
     return null;
@@ -84,15 +91,22 @@ function Rows({ t, rows, lang }: { t: Translate; rows: Difference[]; lang?: stri
     if (what === "rarity") {
       return t(`group_${value}`);
     }
-    return IN_ITS_WORDS.test(what) ? <span lang={lang}>{value}</span> : value;
+    const isWords = IN_ITS_WORDS.test(what);
+    return isWords ? (
+      <span class={what === "cost" ? undefined : "change__words"} lang={lang}>
+        {value}
+      </span>
+    ) : (
+      value
+    );
   };
 
   return (
     <dl>
-      {named.map(({ what, isPerLevel, label, from, to }) => (
+      {named.map(({ what, isPerLevel, words, label, from, to }, index) => (
         <BeforeAfter
-          key={`${what}${isPerLevel ?? ""}`}
-          label={label}
+          key={`${what}${isPerLevel ?? ""}${index}`}
+          label={words === undefined ? label : <span lang={lang}>{words}</span>}
           from={shownAs(what, from)}
           to={shownAs(what, to)}
           arrow={t("to")}

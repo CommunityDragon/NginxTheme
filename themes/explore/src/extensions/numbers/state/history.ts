@@ -7,7 +7,7 @@ import {
   type Augment,
   type Champion,
   ENGLISH,
-  fileOf,
+  historyOf,
   type Item,
   ifThere,
   locale,
@@ -30,16 +30,15 @@ interface Loaded extends HistoryFile {
   lang?: string;
 }
 
-/** `none`: there is no history of it, or it did not load, which the rest of the page does not need */
-export type HistoryStatus = "waiting" | "done" | "none";
+/** `none`: there is no history of it. The page with its numbers does not need any */
+export type HistoryStatus = "waiting" | "done" | "none" | "failed";
 
 export type History = ReturnType<typeof createHistory>;
 
 async function loadHistory({ kind, key }: Picks, stopped: AbortSignal) {
   const isChampion = kind === "champions";
   for (const language of new Set([locale, ENGLISH])) {
-    const url = fileOf("lol/latest", `history/${kind}`, key, language);
-    const file = await ifThere<HistoryFile>(url, stopped);
+    const file = await ifThere<HistoryFile>(historyOf(kind, key, language), stopped);
     if (file) {
       return { ...file, isChampion, lang: langAttributeOf(language) };
     }
@@ -57,9 +56,12 @@ export function createHistory(
   const [game, channel] = folder.split("/");
   const loaded = signal<Loaded | undefined>(undefined);
   const status = signal<HistoryStatus>("waiting");
+  /** how many times it was asked for again */
+  const attempt = signal(0);
 
   const subject = computed(() => `${picks.value.kind}/${picks.value.key}`);
   effect(() => {
+    attempt.value;
     loaded.value = undefined;
     status.value = "waiting";
     if (subject.value.endsWith("/")) {
@@ -73,7 +75,7 @@ export function createHistory(
       },
       () => {
         if (!running.signal.aborted) {
-          status.value = "none";
+          status.value = "failed";
         }
       },
     );
@@ -100,11 +102,18 @@ export function createHistory(
       : thingSteps(versions.value as Version<Item | Rune | Augment>[], first);
   });
 
+  /** what it is called, or was when it was last there */
+  const name = computed(() => versions.value.find(({ data }) => data)?.data?.name);
+
   /** the page of the same champion or thing in another patch */
   function pageIn(patch: string) {
     const { kind, key } = picks.value;
     return `/${game}/${patch}/${addressOf({ kind, key })}`;
   }
 
-  return { status, steps, loaded, pageIn };
+  function again() {
+    attempt.value += 1;
+  }
+
+  return { status, steps, versions, loaded, name, pageIn, again };
 }

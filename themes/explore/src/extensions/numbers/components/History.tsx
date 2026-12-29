@@ -21,7 +21,7 @@ export interface HistoryProps {
 export const History: FunctionComponent<HistoryProps> = ({ t, state, of, anchor }) => {
   const { status, steps, loaded } = state.history;
   const own = steps.value?.get(of) ?? [];
-  if (status.value === "none") {
+  if (status.value === "none" || status.value === "failed") {
     return null;
   }
   return (

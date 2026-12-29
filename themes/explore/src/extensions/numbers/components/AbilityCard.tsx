@@ -15,6 +15,7 @@ import { CastFacts } from "./CastFacts";
 import { History } from "./History";
 import { ModeLinks } from "./ModeLinks";
 import { NumberField } from "./NumberField";
+import { RankTabs } from "./RankTabs";
 import { SincePart } from "./SincePart";
 
 /** AbilityCard's props */
@@ -44,7 +45,14 @@ export const AbilityCard: FunctionComponent<AbilityCardProps> = ({ t, state, abi
             <h3 lang={textLang}>{form.name}</h3>
             <kbd>{form.slot === "P" ? t("passive") : form.slot}</kbd>
             {index === 0 && ranks > 1 && (
-              <Ranks t={t} state={state} slot={slot} ranks={ranks} rank={rank} />
+              <RankTabs
+                t={t}
+                ranks={ranks}
+                rank={rank}
+                onPick={(one) => {
+                  state.ranks.value = { ...state.ranks.value, [slot]: one };
+                }}
+              />
             )}
           </div>
           <Form t={t} state={state} ability={form} setup={setup} rank={rank} />
@@ -56,36 +64,6 @@ export const AbilityCard: FunctionComponent<AbilityCardProps> = ({ t, state, abi
 
 if (import.meta.env.MODE === "development") {
   AbilityCard.displayName = "AbilityCard";
-}
-
-/** Ranks' props */
-interface RanksProps {
-  t: Translate;
-  state: NumbersState;
-  slot: string;
-  ranks: number;
-  rank: number;
-}
-
-function Ranks({ t, state, slot, ranks, rank }: RanksProps) {
-  return (
-    <div class="tabs ability-card__ranks" role="group" aria-label={t("rank")}>
-      {Array.from({ length: ranks }, (_, index) => index + 1).map((one) => (
-        <button
-          key={one}
-          type="button"
-          class={one === rank ? "on num" : "num"}
-          aria-pressed={one === rank}
-          title={t("rankN", { rank: one })}
-          onClick={() => {
-            state.ranks.value = { ...state.ranks.value, [slot]: one };
-          }}
-        >
-          {one}
-        </button>
-      ))}
-    </div>
-  );
 }
 
 /** what an ability costs and does, in the picked mode */

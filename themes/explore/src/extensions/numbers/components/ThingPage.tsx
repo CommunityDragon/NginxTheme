@@ -7,7 +7,7 @@ import type { Translate } from "../../../lib/dict";
 import type { Kind } from "../state/address";
 import {
   type Augment,
-  fileOf,
+  fileOfPage,
   type Item,
   inMode,
   numbersOf,
@@ -22,10 +22,12 @@ import type { NumbersState } from "../state/numbers";
 import { THING_STEPS } from "../state/steps";
 import { AbilityText } from "./AbilityText";
 import { History } from "./History";
+import { HistoryPage } from "./HistoryPage";
 import { ModeLinks } from "./ModeLinks";
 import { Notice } from "./Notice";
 import { PageHeader } from "./PageHeader";
 import { PageLink } from "./PageLink";
+import { PageTabs } from "./PageTabs";
 import { SincePart } from "./SincePart";
 
 /** ThingPage's props */
@@ -40,23 +42,29 @@ type Thing = Item | Rune | Augment;
 export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
   const thing = state.thing.value;
   const status = state.status.value;
-  if (status === "none" || status === "failed") {
+  const { kind, key, page } = state.picks.value;
+  if (page === "" && (status === "none" || status === "failed")) {
     return <Notice t={t} state={state} />;
   }
-  const { kind } = state.picks.value;
 
+  // only the history has something that is no longer there
+  const isGone = page === "history" && state.history.versions.value[0]?.data === null;
+  const about = thing && aboutOf(thing, t);
   return (
     <>
-      <PageHeader t={t} state={state} subtitle={thing && aboutOf(thing, t)}>
-        <a class="chip" href={fileOf(state.patch, kind)} title={t("file")}>
+      <PageHeader t={t} state={state} subtitle={isGone ? t("removed") : about}>
+        <a class="chip" href={fileOfPage(state.patch, kind, key, page)} title={t("file")}>
           JSON
         </a>
       </PageHeader>
-      {thing ? (
-        <About t={t} state={state} kind={kind} thing={thing} />
-      ) : (
-        <Notice t={t} state={state} />
-      )}
+      <PageTabs t={t} state={state} />
+      <div key={page} class="view-page">
+        {page === "history" ? (
+          <HistoryPage t={t} state={state} />
+        ) : (
+          <About t={t} state={state} kind={kind} thing={thing} />
+        )}
+      </div>
     </>
   );
 };
@@ -68,7 +76,10 @@ if (import.meta.env.MODE === "development") {
 type AboutProps = ThingPageProps & { kind: Kind; thing: Thing };
 
 /** its numbers stay formulas: nobody wears it here */
-function About({ t, state, kind, thing }: AboutProps) {
+function About({ t, state, kind, thing }: Partial<AboutProps> & Omit<AboutProps, "thing">) {
+  if (!thing) {
+    return <Notice t={t} state={state} />;
+  }
   const mode = state.mode.value;
   const shown = mode === USUAL_MODE ? thing : inMode(thing, mode);
 

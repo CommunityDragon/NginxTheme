@@ -2,7 +2,7 @@
 // files have about both.
 import { batch, computed, effect, signal } from "@preact/signals";
 import { versionBefore, versionShown } from "../../../lib/versions";
-import { newPage, toTop, toWhereItWas } from "../../../lib/view-pages";
+import { newPage, scrollBack, slideTo, toTop, toWhereItWas } from "../../../lib/view-pages";
 import { showSubject } from "../../../lib/view-subject";
 import {
   addressOf,
@@ -10,7 +10,9 @@ import {
   buildInAddress,
   type Kind,
   PARAMETERS,
+  type Page,
   type Picks,
+  picksFrom,
   picksInAddress,
   SLOTS,
 } from "./address";
@@ -27,6 +29,7 @@ import { createHistory } from "./history";
 import { createLibrary } from "./library";
 import { modesForChampion, modesOf, USUAL_MODE } from "./modes";
 import { createOlder } from "./older";
+import { createStory } from "./story";
 
 /** `none`: there is no such champion, item, rune or augment */
 export type Status = "waiting" | "done" | "none" | "failed";
@@ -98,6 +101,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
       : thing.value && withParts(items.value, thing.value),
   );
   const history = createHistory(patch, picks, shown, ended);
+  const story = createStory(history, older, picks);
   /** a patch that has it, for the page of one that does not; "" when none is known */
   const foundIn = computed(() => {
     const newest = history.loaded.value?.versions[0];
@@ -120,7 +124,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     const before = picks.value;
     newPage();
     batch(() => {
-      picks.value = { ...before, key: "", ...change };
+      picks.value = picksFrom(before, change);
       ranks.value = {};
       given.value = {};
       if (picks.value.kind !== before.kind) {
@@ -136,6 +140,22 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   /** the same page for another mode */
   function pickMode(picked: string) {
     picks.value = { ...picks.value, mode: picked === modes.value[0] ? "" : picked };
+    writeAddress();
+  }
+
+  /** the other page of the same champion or thing, in the place of this one */
+  function pickPage(page: Page) {
+    newPage();
+    toTop();
+    slideTo(page === "" ? "back" : "forward", () => {
+      picks.value = { ...picksFrom(picks.value, { key: picks.value.key }), page };
+      writeAddress();
+    });
+  }
+
+  /** what its history is narrowed down to, or the number and the rank its line is of */
+  function pickOfHistory(change: Partial<Pick<Picks, "part" | "number" | "rank">>) {
+    picks.value = { ...picks.value, ...change };
     writeAddress();
   }
 
@@ -216,11 +236,20 @@ export function createNumbers(patch: string, ended: AbortSignal) {
       return;
     }
     const before = picks.value;
-    batch(() => {
-      picks.value = picksInAddress();
-      build.value = buildInAddress();
-    });
-    if (picks.value.kind !== before.kind || picks.value.key !== before.key) {
+    const after = picksInAddress();
+    const show = () =>
+      batch(() => {
+        picks.value = after;
+        build.value = buildInAddress();
+      });
+    const isSame = after.kind === before.kind && after.key === before.key;
+    if (isSame && after.page !== before.page) {
+      slideTo(after.page === "" ? "back" : "forward", show, scrollBack);
+      return;
+    }
+
+    show();
+    if (!isSame) {
       load();
     }
     toWhereItWas();
@@ -233,13 +262,16 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   }
   // the tab's title says whose numbers these are
   effect(() => {
-    const { kind, key } = picks.value;
+    const { kind, key, page } = picks.value;
     const listed = champions.value.champions.find((one) => one.key === key);
-    const name = (kind === "champions" ? listed : thing.value)?.name;
+    const name = (kind === "champions" ? listed : thing.value)?.name ?? history.name.value;
+    const params = { [PARAMETERS[kind]]: key };
     if (key === "") {
       showSubject(undefined);
+    } else if (name && page !== "") {
+      showSubject({ name, params: { ...params, show: page }, page });
     } else if (name) {
-      showSubject({ name, params: { [PARAMETERS[kind]]: key } });
+      showSubject({ name, params });
     }
   });
   load();
@@ -247,6 +279,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     ...library,
     ...older,
     history,
+    story,
     foundIn,
     patch,
     picks,
@@ -264,6 +297,8 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     listMode,
     isPicking,
     pick,
+    pickPage,
+    pickOfHistory,
     pickMode,
     pickSince,
     setBuild,

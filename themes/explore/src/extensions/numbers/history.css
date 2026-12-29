@@ -1,0 +1,375 @@
+/* The history of a champion or a thing (?view=numbers&…&show=history): the chart of one of its numbers,
+   the years, and a card for each patch that changed something */
+
+/* ---- its numbers, or its history ---- */
+.numbers .page-tabs {
+  margin-bottom: 14px;
+}
+.numbers .page-tabs a {
+  display: flex;
+  align-items: center;
+  padding: 4px 13px;
+  font-size: 13.5px;
+}
+
+/* ---- one number through all patches ---- */
+.number-chart {
+  --plot: 200px;
+  --gutter: 48px;
+  margin-bottom: 12px;
+}
+.number-chart .numbers-choice {
+  position: relative;
+  width: min(100%, 460px);
+  height: 36px;
+  padding: 0;
+}
+.number-chart .numbers-choice select {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.number-chart__facts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 58px;
+  margin-top: 12px;
+}
+.number-chart__now {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.number-chart__now b {
+  display: block;
+  color: var(--fg);
+  font-size: 30px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 38px;
+}
+.numbers .number-chart .rank-tabs {
+  flex: 0 1 auto;
+  margin: 0;
+}
+.numbers .number-chart .rank-tabs button {
+  flex: none;
+}
+/* as high as the line with its labels */
+.number-chart__none {
+  display: grid;
+  place-items: center;
+  height: calc(var(--plot) + 58px);
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* the patch that is read out has its line above the plot, the patches theirs below it */
+.step-line {
+  position: relative;
+  height: calc(var(--plot) + 58px);
+  padding: 32px 0 26px var(--gutter);
+}
+.step-line__plot {
+  position: relative;
+  height: 100%;
+  border-radius: 4px;
+  cursor: crosshair;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* a finger or the pointer need not be exactly on it */
+.step-line__plot::before {
+  content: "";
+  position: absolute;
+  inset: -30px -16px -22px;
+}
+.step-line__plot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+.step-line svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.step-line path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.step-line__values {
+  position: absolute;
+  inset: 32px 0 26px;
+}
+.step-line__values span {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1px;
+}
+.step-line__values span::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 var(--gutter);
+  background: var(--hover-strong);
+}
+.step-line__patches {
+  position: relative;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.step-line__patches span {
+  position: absolute;
+  top: 9px;
+}
+.step-line__dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--glass-in);
+  pointer-events: none;
+}
+.step-line__now {
+  position: absolute;
+  inset: 0 auto;
+  width: 1px;
+  background: var(--faint);
+  pointer-events: none;
+}
+.step-line__read {
+  position: absolute;
+  top: -30px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 22px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.step-line__read b {
+  margin-right: 5px;
+  color: var(--fg);
+  font-size: 15px;
+  font-weight: 680;
+}
+/* where the line begins later than the chart */
+.step-line__start {
+  position: absolute;
+  inset: 0 auto;
+  border-left: 1px dashed var(--faint);
+  pointer-events: none;
+}
+.step-line__start b {
+  position: absolute;
+  right: 7px;
+  bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.step-line__start.is-after b {
+  right: auto;
+  left: 7px;
+}
+
+/* ---- the years, over the list ---- */
+.year-bar {
+  position: sticky;
+  z-index: 5;
+  top: 68px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: var(--glass-pop);
+  box-shadow: var(--edge), var(--shadow-sm);
+}
+.year-bar__years {
+  display: flex;
+  gap: 4px;
+  height: 48px;
+  padding: 7px;
+  border-radius: inherit;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.year-bar__year {
+  flex: none;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.year-bar__year:not(:disabled):hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.year-bar__year[aria-current] {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.year-bar__year:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+/* ---- what each patch changed ---- */
+.year-notes {
+  scroll-margin-top: 130px;
+}
+.year-notes + .year-notes {
+  margin-top: 26px;
+}
+.year-notes > h3 {
+  margin: 0 2px 8px;
+  font-size: 17px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.patch-notes__header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 24px;
+}
+.patch-notes__header h4 {
+  margin: 0;
+  color: var(--fg);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.patch-notes__header a:hover {
+  text-decoration: underline;
+}
+.patch-note {
+  display: grid;
+  grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
+  gap: 6px 22px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hover-strong);
+}
+.patch-note.is-whole {
+  grid-template-columns: minmax(0, 1fr);
+}
+.patch-note__whose {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+}
+.patch-note__whose > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.patch-note__picture {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--hover-strong);
+}
+.patch-note__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.patch-note__changes {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.patch-note__changes :is(dl, p) {
+  margin: 0;
+}
+.patch-note__changes > * + * {
+  margin-top: 6px;
+}
+.patch-note__fate {
+  color: var(--fg);
+  font-weight: 600;
+}
+/* the numbers before the words */
+.patch-notes .change {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: baseline;
+}
+.patch-notes .change dt {
+  font-size: 13px;
+}
+.patch-notes .change__old {
+  font-size: 14px;
+}
+.patch-notes .change__new {
+  font-size: 16px;
+  font-weight: 680;
+}
+.patch-note.is-whole .change {
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+}
+.patch-notes .change__words {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.patch-notes .change__old .change__words {
+  font-weight: 450;
+}
+
+@media (max-width: 640px) {
+  .number-chart {
+    --plot: 180px;
+    --gutter: 40px;
+  }
+  .number-chart .numbers-choice {
+    width: 100%;
+  }
+  .patch-note,
+  .patch-notes .patch-note .change {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .patch-notes .change dd {
+    order: -1;
+  }
+}
+@media (pointer: coarse) {
+  .number-chart .numbers-choice {
+    height: 44px;
+  }
+  .year-bar__years {
+    height: 56px;
+    padding: 6px;
+  }
+  .patch-notes__header a {
+    display: inline-block;
+    margin: -10px;
+    padding: 10px;
+  }
+}

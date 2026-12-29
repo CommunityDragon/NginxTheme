@@ -4,16 +4,18 @@ import type { FunctionComponent } from "preact";
 import { championChangesUrl } from "../../../lib/changes-url";
 import type { Translate } from "../../../lib/dict";
 import { soundsUrl } from "../../../lib/sounds-url";
-import { type Champion, fileOf, inMode, textLang } from "../state/files";
+import { type Champion, fileOfPage, inMode, textLang } from "../state/files";
 import type { NumbersState } from "../state/numbers";
 import { useAbilityInAddress } from "../state/scrolling";
 import { statsOf } from "../state/stats";
 import type { Setup } from "../state/wearer";
 import { AbilityCard } from "./AbilityCard";
 import { BuildBar } from "./BuildBar";
+import { HistoryPage } from "./HistoryPage";
 import { ItemPicker } from "./ItemPicker";
 import { Notice } from "./Notice";
 import { PageHeader } from "./PageHeader";
+import { PageTabs } from "./PageTabs";
 import { StatsCard } from "./StatsCard";
 import { WornItems } from "./WornItems";
 
@@ -27,14 +29,37 @@ export interface ChampionPageProps {
 export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state }) => {
   const champion = state.champion.value;
   const status = state.status.value;
-  if (status === "none" || status === "failed") {
+  const { page } = state.picks.value;
+  if (page === "" && (status === "none" || status === "failed")) {
     return <Notice t={t} state={state} />;
   }
+
   return (
     <>
       <PageHeader t={t} state={state} subtitle={champion && <Who t={t} champion={champion} />}>
         <Links t={t} state={state} />
       </PageHeader>
+      <PageTabs t={t} state={state} />
+      <div key={page} class="view-page">
+        {page === "history" ? (
+          <HistoryPage t={t} state={state} />
+        ) : (
+          <NumbersPage t={t} state={state} />
+        )}
+      </div>
+    </>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  ChampionPage.displayName = "ChampionPage";
+}
+
+/** what the champion does at the picked level with the picked items */
+function NumbersPage({ t, state }: ChampionPageProps) {
+  const champion = state.champion.value;
+  return (
+    <>
       <BuildBar t={t} state={state} />
       {champion ? (
         <Worked t={t} state={state} champion={champion} />
@@ -44,10 +69,6 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state })
       <ItemPicker t={t} state={state} />
     </>
   );
-};
-
-if (import.meta.env.MODE === "development") {
-  ChampionPage.displayName = "ChampionPage";
 }
 
 type OfChampion = ChampionPageProps & { champion: Champion };
@@ -65,7 +86,7 @@ function Who({ t, champion }: Omit<OfChampion, "state">) {
 /** the other pages about the champion, and the file all of this is from: there before the champion
  *  is, so that nothing below them moves */
 function Links({ t, state }: ChampionPageProps) {
-  const alias = state.picks.value.key;
+  const { key: alias, page } = state.picks.value;
   return (
     <>
       <a class="chip" href={`/${state.patch}/game/data/characters/${alias}/?view=model`}>
@@ -77,7 +98,7 @@ function Links({ t, state }: ChampionPageProps) {
       <a class="chip" href={championChangesUrl(alias)}>
         {t("changes")}
       </a>
-      <a class="chip" href={fileOf(state.patch, "champions", alias)} title={t("file")}>
+      <a class="chip" href={fileOfPage(state.patch, "champions", alias, page)} title={t("file")}>
         JSON
       </a>
     </>

@@ -3,6 +3,7 @@
 import { written } from "../../../lib/amounts";
 import { langAttributeOf, riotLocale } from "../../../lib/localized";
 import { askService, ServiceError } from "../../../lib/service";
+import type { Page } from "./address";
 
 /** a number, times the stat in `by` */
 export interface Part {
@@ -119,6 +120,21 @@ export const textLang = langAttributeOf(locale);
 /** where the file of all things of a kind or of one champion is */
 export const fileOf = (patch: string, kind: string, champion?: string, language = locale) =>
   `/${patch}/cdragon/${kind}/${language}${champion ? `/${champion}` : ""}.json`;
+
+/** where the histories are: only the newest patch has them */
+const LIVE = "lol/latest";
+
+/** the file of what a champion or a thing was in every patch */
+export const historyOf = (kind: string, key: string, language = locale) =>
+  fileOf(LIVE, `history/${kind}`, key, language);
+
+/** the file a page is made from */
+export function fileOfPage(patch: string, kind: string, key: string, page: Page) {
+  if (page === "history") {
+    return historyOf(kind, key);
+  }
+  return fileOf(patch, kind, kind === "champions" ? key : undefined);
+}
 
 const NOT_FOUND = 404;
 

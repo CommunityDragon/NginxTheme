@@ -11,6 +11,7 @@ import "../../styles/tool-views.css";
 import "../../styles/side-views.css";
 import "../../styles/number-views.css";
 import "./numbers.css";
+import "./history.css";
 import { NumbersSide } from "./components/NumbersSide";
 import { NumbersView } from "./components/NumbersView";
 import type manifest from "./manifest";

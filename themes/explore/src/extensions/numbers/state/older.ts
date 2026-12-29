@@ -2,7 +2,7 @@
 import { computed, effect, type ReadonlySignal, signal } from "@preact/signals";
 import { langAttributeOf } from "../../../lib/localized";
 import { hasNumbers } from "../../../lib/numbers-url";
-import { TEST_SERVER, versionShown, versionsOf } from "../../../lib/versions";
+import { releaseTimes, TEST_SERVER, versionFoldersOf, versionShown } from "../../../lib/versions";
 import type { Picks } from "./address";
 import {
   type Augment,
@@ -29,6 +29,8 @@ interface Both {
   /** the texts' lang attribute when they are not in the page's language */
   lang?: string;
 }
+
+export type Older = ReturnType<typeof createOlder>;
 
 /** `failed`: the older patch did not answer */
 export type SinceStatus = "off" | "waiting" | "done" | "failed";
@@ -76,13 +78,24 @@ export function createOlder(
   const both = signal<Both | undefined>(undefined);
   const status = signal<SinceStatus>("off");
   const versions = signal<string[]>([]);
+  /** when each of them came out, as far as that is known */
+  const times = signal(new Map<string, number>());
+  /** the patches are there, or will not be */
+  const isListed = signal(false);
 
-  versionsOf(game, ended).then(
-    (all) => {
-      versions.value = all.filter((version) => hasNumbers(`${game}/${version}`));
-    },
-    () => undefined, // the page works without the choice
-  );
+  versionFoldersOf(game, ended)
+    .then(
+      (folders) => {
+        versions.value = folders
+          .map(({ name }) => name)
+          .filter((version) => hasNumbers(`${game}/${version}`));
+        times.value = releaseTimes(folders);
+      },
+      () => undefined, // the page works without the choice
+    )
+    .finally(() => {
+      isListed.value = true;
+    });
   /** the page's patch by its number: latest is the newest one that is live */
   const shown = computed(() => versionShown(versions.value, channel));
   /** the patches before the page's own, newest first */
@@ -94,8 +107,8 @@ export function createOlder(
 
   /** what is compared, "" for nothing: another game mode needs no other files */
   const subject = computed(() => {
-    const { kind, key, since } = picks.value;
-    return since && key ? `${kind}/${key}/${since}` : "";
+    const { kind, key, since, page } = picks.value;
+    return since && key && page === "" ? `${kind}/${key}/${since}` : "";
   });
 
   effect(() => {
@@ -146,8 +159,13 @@ export function createOlder(
     if (!isOlder) {
       params.delete("since");
     }
+    // the numbers of a text are counted in the newest one that shows
+    if (/\.(?:text|details)/.test(params.get("number") ?? "")) {
+      params.delete("number");
+      params.delete("rank");
+    }
     location.assign(`/${game}/${version === newest ? "latest" : version}/?${params}`);
   }
 
-  return { versions, shown, before, sinceStatus: status, compared, toPatch };
+  return { versions, times, isListed, shown, before, sinceStatus: status, compared, toPatch };
 }

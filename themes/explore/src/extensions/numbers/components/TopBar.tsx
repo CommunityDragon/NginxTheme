@@ -3,8 +3,9 @@
 import type { FunctionComponent } from "preact";
 import { KindBar } from "../../../components/KindBar";
 import type { Translate } from "../../../lib/dict";
+import { TEST_SERVER } from "../../../lib/versions";
 import { KINDS } from "../state/address";
-import { modeName } from "../state/modes";
+import { modeName, USUAL_MODE } from "../state/modes";
 import { patchName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
 import { Choice } from "./Choice";
@@ -51,11 +52,16 @@ if (import.meta.env.MODE === "development") {
   TopBar.displayName = "TopBar";
 }
 
+/** as wide as "16.24", with nothing to see */
+const NO_NUMBER = "\u2007\u2007\u2008\u2007\u2007";
+
 /** the same page in another patch; as wide before the patches are known */
 function PatchChoice({ t, state }: TopBarProps) {
+  const shown = state.shown.value || NO_NUMBER;
+  const versions = state.versions.value;
   return (
-    <Choice label={t("patch")} value={state.shown.value} onPick={state.toPatch}>
-      {state.versions.value.map((version) => (
+    <Choice label={t("patch")} value={shown} onPick={state.toPatch}>
+      {(versions.length > 0 ? versions : [shown, TEST_SERVER]).map((version) => (
         <option key={version} value={version}>
           {patchName(version, t)}
         </option>
@@ -82,14 +88,20 @@ function SinceChoice({ t, state }: TopBarProps) {
   );
 }
 
-/** the modes that have numbers of their own, or things of their own */
+/** the modes that have numbers of their own, or things of their own; the history is of the usual one */
 function ModeChoice({ t, state }: TopBarProps) {
   const modes = state.modes.value;
+  const isFixed = state.picks.value.page === "history";
   if (modes.length < 2) {
     return null;
   }
   return (
-    <Choice label={t("mode")} value={state.mode.value} onPick={state.pickMode}>
+    <Choice
+      label={t("mode")}
+      value={isFixed ? USUAL_MODE : state.mode.value}
+      onPick={state.pickMode}
+      isFixed={isFixed}
+    >
       {modes.map((mode) => (
         <option key={mode} value={mode}>
           {modeName(mode, t)}

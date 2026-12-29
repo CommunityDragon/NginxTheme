@@ -22,7 +22,13 @@
   background: none;
   color: inherit;
   font: inherit;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
+}
+.numbers-choice select:disabled {
+  opacity: 1;
+  color: var(--muted);
+  cursor: default;
 }
 .numbers-choice option {
   background: var(--panel);
@@ -159,11 +165,11 @@
   padding-top: 16px;
   border-top: 1px solid var(--hover-strong);
 }
-.ability-card .ability-card__ranks {
+.numbers .rank-tabs {
   flex: none;
   margin: 0 0 0 auto;
 }
-.ability-card .ability-card__ranks button {
+.numbers .rank-tabs button {
   min-width: 30px;
   padding: 3px 0;
 }
@@ -385,10 +391,10 @@
   .ability-card {
     scroll-margin-top: 188px;
   }
-  .ability-card .ability-card__ranks {
+  .numbers .rank-tabs {
     flex: 1 0 100%;
   }
-  .ability-card .ability-card__ranks button {
+  .numbers .rank-tabs button {
     flex: 1;
   }
   .build-bar__slots {
@@ -426,7 +432,7 @@
   .number-field input {
     font-size: 16px;
   }
-  .ability-card .ability-card__ranks button {
+  .numbers .rank-tabs button {
     min-width: 40px;
   }
   .mode-links__mode {
