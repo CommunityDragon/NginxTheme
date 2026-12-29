@@ -67,6 +67,10 @@ export const riotLocale = (lang = CD.lang) =>
 export const langAttributeOf = (locale: string) => {
   const match = /^([a-z]{2})_([a-z]{2})$/.exec(locale);
   const lang = !match || match[1] === "en" ? "en" : `${match[1]}-${match[2].toUpperCase()}`;
+  if (match?.[1] === "zh") {
+    // Simplified and Traditional Chinese are written differently
+    return locale === riotLocale() ? undefined : lang;
+  }
   return lang.split("-")[0] === CD.lang.split("-")[0] ? undefined : lang;
 };
 
