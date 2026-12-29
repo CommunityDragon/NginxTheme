@@ -30,9 +30,8 @@ const rules = {
 };
 
 test("experience is sold in portions", () => {
-  const price = (experience: number | null) => priceOf({ level: 2, experience, odds }, rules);
+  const price = (experience: number) => priceOf(experience, rules.player);
   assert.deepEqual([2, 4, 6, 68].map(price), [4, 4, 8, 68]);
-  assert.equal(price(null), null);
 });
 
 test("rounds are named by their stage", () => {
@@ -54,6 +53,11 @@ test("copies that are gone are not in the pool", () => {
   const pool = rolls.poolOf(roll, ahri, { rules, champions });
   assert.deepEqual(pool, { odds: 0.3, copies: 7, others: 2 });
   assert.equal(rolls.shopsFor(roll, rules), 25);
+});
+
+test("a new shop costs 2 gold where the files do not say it", () => {
+  const { player: _, ...ofLeague } = rules;
+  assert.equal(rolls.shopsFor({ level: 8, taken: 0, others: 0, gold: 51 }, ofLeague), 25);
 });
 
 test("no number is more than there is", () => {

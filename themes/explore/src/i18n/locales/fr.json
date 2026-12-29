@@ -686,6 +686,7 @@
       "history": "{name} dans {g} : ce que chaque patch a changé depuis janvier 2021, valeur par valeur.",
       "tftset": "{name} dans {g} : son effet dans le set actuel, avec ses vraies valeurs.",
       "models": "{name} dans {g} : à faire tourner en 3D, avec ses animations et le modèle à télécharger.",
+      "tftold": "{name} dans {g} : toutes les vraies valeurs d'un ancien patch.",
       "shop": "{g} : les chances que la boutique propose un champion à chaque niveau, et les PO, l'expérience et les manches d'une partie.",
       "cards": "{name} dans {g} : son effet, son image et tout ce qui va avec.",
       "fighters": "{name} dans {g} : son effet, son apparence et tout ce qui va avec.",

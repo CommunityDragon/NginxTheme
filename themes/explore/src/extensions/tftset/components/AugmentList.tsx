@@ -1,6 +1,6 @@
 // Augments with their texts, to read without opening each.
 import type { FunctionComponent } from "preact";
-import { type Augment, textLang } from "../state/files";
+import type { Augment } from "../state/files";
 import { pictureOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
 import { PageLink } from "./PageLink";
@@ -26,7 +26,7 @@ export const AugmentList: FunctionComponent<AugmentListProps> = ({ state, title,
       </h3>
       <div class="augment-list">
         {augments.map(({ key, name, icon, tier, description }) => (
-          <PageLink key={key} state={state} to={{ kind: "augments", key }} lang={textLang}>
+          <PageLink key={key} state={state} to={{ kind: "augments", key }} lang={state.textLang}>
             <img
               src={pictureOf(state.version, icon)}
               alt=""

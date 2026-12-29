@@ -652,6 +652,7 @@
       "history": "{name} di {g}: apa yang diubah setiap patch sejak Januari 2021, angka demi angka.",
       "tftset": "{name} di {g}: efeknya di set saat ini, dengan angka aslinya.",
       "models": "{name} di {g}: bisa diputar dalam 3D, dengan animasi dan model untuk diunduh.",
+      "tftold": "{name} di {g}: semua angka asli dari patch sebelumnya.",
       "shop": "{g}: peluang Shop menawarkan sebuah champion di tiap level, serta gold, experience, dan ronde dalam satu pertandingan.",
       "cards": "{name} di {g}: efeknya, gambarnya, dan semua yang terkait.",
       "fighters": "{name} di {g}: efeknya, tampilannya, dan semua yang terkait.",

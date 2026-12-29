@@ -4,7 +4,7 @@ import { useMemo, useState } from "preact/hooks";
 import { GivenStats } from "../../../components/GivenStats";
 import type { Translate } from "../../../lib/dict";
 import { givenBy } from "../state/amounts";
-import { type Item, textLang } from "../state/files";
+import type { Item } from "../state/files";
 import { pictureOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
 import { PageLink } from "./PageLink";
@@ -93,10 +93,10 @@ function Pointed({ t, state, item }: Omit<RecipeTableProps, "isShown"> & { item:
   const parts = item.from.map((key) => state.byKey.items.value.get(key)?.name);
   return (
     <div class="numbers-card recipes__pointed">
-      <h4 lang={textLang}>{item.name}</h4>
-      {parts.length > 0 && <p lang={textLang}>{parts.join(" + ")}</p>}
+      <h4 lang={state.textLang}>{item.name}</h4>
+      {parts.length > 0 && <p lang={state.textLang}>{parts.join(" + ")}</p>}
       <GivenStats stats={givenBy(item, t)} />
-      <SetText t={t} markup={item.markup} />
+      <SetText t={t} state={state} markup={item.markup} />
     </div>
   );
 }

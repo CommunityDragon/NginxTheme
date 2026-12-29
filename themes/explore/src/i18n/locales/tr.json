@@ -669,6 +669,7 @@
       "history": "{g} içinde {name}: Ocak 2021'den beri her yamanın değiştirdikleri, değer değer.",
       "tftset": "{g} içinde {name}: güncel sette ne yaptığı, gerçek sayılarıyla.",
       "models": "{g} oyununda {name}: 3D olarak döndürülebilir, animasyonları ve indirilebilir modeliyle.",
+      "tftold": "{g} içinde {name}: önceki bir yamanın tüm gerçek sayıları.",
       "shop": "{g}: dükkânın her seviyede bir şampiyonu sunma ihtimali ve bir maçın altını, deneyimi ve turları.",
       "cards": "{g} içinde {name}: ne yaptığı, görseli ve ona ait her şey.",
       "fighters": "{g} içinde {name}: ne yaptığı, nasıl göründüğü ve ona ait her şey.",

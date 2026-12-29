@@ -12,6 +12,7 @@ import { ChampionsOverview } from "./ChampionsOverview";
 import { ItemPage } from "./ItemPage";
 import { ItemsOverview } from "./ItemsOverview";
 import { Notice } from "./Notice";
+import { SetSelect } from "./SetSelect";
 import { ShopPage } from "./ShopPage";
 import { TraitPage } from "./TraitPage";
 import { TraitsOverview } from "./TraitsOverview";
@@ -26,7 +27,8 @@ export interface TftsetViewProps {
 export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => {
   const { kind, key } = state.picks.value;
   const { filter, status } = state;
-  const isBlankShop = kind === "shop" && status.value === "waiting";
+  // the shop of an old set has fewer cards, so its blank page would not be as high
+  const isBlankShop = kind === "shop" && status.value === "waiting" && !state.isOld;
   const hasFilter = key === "" && kind !== "shop";
   const inBar = {
     value: filter.value,
@@ -45,7 +47,9 @@ export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => 
           state.pick({ kind: KINDS.find((one) => one === id) ?? "champions", key: "" })
         }
         filter={hasFilter ? inBar : undefined}
-      />
+      >
+        <SetSelect t={t} choice={state.choice} />
+      </KindBar>
 
       <AugmentTints />
       <div key={kind === "shop" ? kind : `${kind}/${key}`} class="view-page">

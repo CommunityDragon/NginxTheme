@@ -4,7 +4,6 @@ import { PickDialog } from "../../../components/PickDialog";
 import { ThingTile } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
 import { COST_COLORS } from "../../../lib/tft-costs";
-import { textLang } from "../state/files";
 import { byCost, pictureOf, wordsOf } from "../state/lists";
 import { isInShop } from "../state/rules";
 import type { SetState } from "../state/tftset";
@@ -62,7 +61,7 @@ function Offered({ t, state, word }: ChampionPickerProps & { word: string }) {
             onClick={() => state.closePicker(key)}
           >
             <ThingTile
-              lang={textLang}
+              lang={state.textLang}
               thing={{ name, icon: pictureOf(state.version, icon), ring: COST_COLORS[cost] }}
             />
           </button>

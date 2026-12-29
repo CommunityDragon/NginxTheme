@@ -5,7 +5,6 @@ import type { Translate } from "../../../lib/dict";
 import { COST_COLORS } from "../../../lib/tft-costs";
 import { chanceText } from "../state/amounts";
 import { chanceInShop, chancesToFind, MOST_COPIES } from "../state/chances";
-import { textLang } from "../state/files";
 import { pictureOf, priceOfChampion } from "../state/lists";
 import { limitsFor, poolOf, type Roll, shopsFor } from "../state/roll";
 import type { Rules } from "../state/rules";
@@ -62,7 +61,7 @@ function Sought({ t, state }: Omit<RollCardProps, "rules">) {
         )}
       </span>
       <span class="roll__name">
-        <b lang={champion && textLang}>{champion?.name ?? t("pickChampion")}</b>
+        <b lang={champion && state.textLang}>{champion?.name ?? t("pickChampion")}</b>
         {champion && <small>{t("gold", { n: priceOfChampion(champion) })}</small>}
       </span>
       <Icon name="down" class="sm" />

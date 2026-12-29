@@ -11,6 +11,7 @@ import "../../styles/tool-views.css";
 import "../../styles/side-views.css";
 import "../../styles/number-views.css";
 import "../../styles/augment-tints.css";
+import "../../styles/filter-select.css";
 import "./tftset.css";
 import { TftsetSide } from "./components/TftsetSide";
 import { TftsetView } from "./components/TftsetView";
@@ -19,7 +20,7 @@ import { createTftset } from "./state/tftset";
 
 export default defineExtension<typeof manifest>((ext) => {
   const { page, route, signal, t } = ext;
-  const state = createTftset(route.patch || "tft/latest", signal);
+  const state = createTftset(route.patch || "tft/latest", t, signal);
   const side = page.render("view.side", <TftsetSide t={t} state={state} />, {
     class: "tftset-side",
   });

@@ -669,6 +669,7 @@
       "history": "{name} – {g}: mit változtatott minden egyes frissítés 2021 januárja óta, értékről értékre.",
       "tftset": "{name} – {g}: mit tud a jelenlegi készletben, valódi számokkal.",
       "models": "{name} – {g}: 3D-ben körbeforgatható, animációkkal és letölthető modellel.",
+      "tftold": "{name} – {g}: minden valódi szám egy korábbi frissítésből.",
       "shop": "{g}: mekkora eséllyel kínál a bolt egy hőst az egyes szinteken, valamint egy meccs aranya, tapasztalata és körei.",
       "cards": "{name} – {g}: mit tud, a képe, és minden, ami hozzá tartozik.",
       "fighters": "{name} – {g}: mit tud, hogyan néz ki, és minden, ami hozzá tartozik.",

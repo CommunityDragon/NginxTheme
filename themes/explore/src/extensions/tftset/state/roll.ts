@@ -2,7 +2,7 @@
 // The address has it: &level=8&taken=3&others=20&gold=50.
 import type { Pool } from "./chances.ts";
 import type { Champion } from "./files.ts";
-import { copiesOfRivals, fullPool, type Rules } from "./rules.ts";
+import { copiesOfRivals, fullPool, type Rules, rerollPriceOf } from "./rules.ts";
 
 export interface Roll {
   level: number;
@@ -65,8 +65,7 @@ export const possible = (roll: Roll, limits: RollLimits): Roll => ({
 });
 
 /** how many new shops the gold is good for */
-export const shopsFor = ({ gold }: Roll, { player }: Rules) =>
-  Math.floor(gold / player.rerollPrice);
+export const shopsFor = ({ gold }: Roll, rules: Rules) => Math.floor(gold / rerollPriceOf(rules));
 
 /** what a slot of the shop is filled from when so many copies are gone */
 export function poolOf(

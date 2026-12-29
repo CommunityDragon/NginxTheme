@@ -1,18 +1,21 @@
 // Which rounds each stage has, as the signs the game has for them, and what a lost one costs in health.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
+import { oldSetOf } from "../../../lib/tft-old-sets";
 import type { RoundKind, Rules } from "../state/rules";
 import { ShopCard } from "./ShopCard";
 
 /** RoundTable's props */
 export interface RoundTableProps {
   t: Translate;
-  /** "tft/latest": its folder has the signs */
+  /** "tft/latest" */
   version: string;
   rules: Rules;
 }
 
-const FOLDER = "tft/plugins/gamefeatures/set_shared/content/rounds/icons";
+/** below a version's folder; League's client had none of these pictures */
+const signsOf = (version: string) =>
+  `/${oldSetOf(version) ? "tft/latest" : version}/tft/plugins/gamefeatures/set_shared/content/rounds/icons`;
 
 /** the signs the game has over the board while such a round runs */
 const SIGNS: Record<RoundKind, string> = {
@@ -30,8 +33,18 @@ export const RoundTable: FunctionComponent<RoundTableProps> = ({ t, version, rul
   const { stages, player } = rules;
   const most = Math.max(...stages.map(({ rounds }) => rounds.length));
   const columns = Array.from({ length: most }, (_, index) => index);
+  const hasDamage = stages.some(({ damage }) => damage !== undefined);
+  // every kind has its name below in the sets of today; the first ones did not have all of them
+  const kinds = KINDS.filter(
+    (kind) => player || stages.some(({ rounds }) => rounds.includes(kind)),
+  );
+
   return (
-    <ShopCard title={t("rounds")} part="rounds" aside={`${t("stat_health")} ${player.health}`}>
+    <ShopCard
+      title={t("rounds")}
+      part="rounds"
+      aside={player && `${t("stat_health")} ${player.health}`}
+    >
       <table class="shop-table round-table">
         <thead>
           <tr>
@@ -41,7 +54,7 @@ export const RoundTable: FunctionComponent<RoundTableProps> = ({ t, version, rul
                 {index + 1}
               </th>
             ))}
-            <th scope="col">{t("lostRound")}</th>
+            {hasDamage && <th scope="col">{t("lostRound")}</th>}
           </tr>
         </thead>
         <tbody>
@@ -61,15 +74,17 @@ export const RoundTable: FunctionComponent<RoundTableProps> = ({ t, version, rul
                   )}
                 </td>
               ))}
-              <td class="num">
-                <b>{damage ?? "–"}</b>
-              </td>
+              {hasDamage && (
+                <td class="num">
+                  <b>{damage ?? "–"}</b>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
       </table>
       <ul class="round-names">
-        {KINDS.map((kind) => (
+        {kinds.map((kind) => (
           <li key={kind}>
             <Sign version={version} kind={kind} />
             {t(`round_${kind}`)}
@@ -96,7 +111,7 @@ interface SignProps {
 function Sign({ version, kind, title = "" }: SignProps) {
   return SIGNS[kind] ? (
     <img
-      src={`/${version}/${FOLDER}/${SIGNS[kind]}.png`}
+      src={`${signsOf(version)}/${SIGNS[kind]}.png`}
       alt={title}
       title={title}
       width={24}

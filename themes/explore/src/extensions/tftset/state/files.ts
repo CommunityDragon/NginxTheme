@@ -1,9 +1,9 @@
 // The files of a set, which CommunityDragon puts together from the game's own (Server repo, tftdata/):
 // cdragon/champions, traits, items and augments below a version of Teamfight Tactics, and cdragon/rules.json
-// with the numbers of a match.
+// with the numbers of a match. Those of its time in League's client are in cdragon/tft/ below the patch.
 import { written } from "../../../lib/amounts";
-import { langAttributeOf } from "../../../lib/localized";
 import { askService, ServiceError } from "../../../lib/service";
+import { oldSetOf } from "../../../lib/tft-old-sets";
 import { setLocale } from "../../../lib/tft-set";
 import type { ListKind } from "./address";
 import type { Rules } from "./rules";
@@ -81,7 +81,7 @@ export interface Trait extends Thing {
 
 export interface Item extends Thing, Described {
   kind: string;
-  /** shares are 0.3 for 30% */
+  /** shares are 0.3 for 30%; what ends in "Flat" is a plain number of a stat that others give a share of */
   stats: Record<string, number>;
   /** keys: the two it is made of, and what it is a part of */
   from: string[];
@@ -109,17 +109,14 @@ export interface Lists {
   augments: Augment[];
 }
 
-const locale = setLocale();
+const folderOf = (version: string) => `/${version}/cdragon${oldSetOf(version) && "/tft"}`;
 
-/** the texts' lang attribute when they are not in the page's language */
-export const textLang = langAttributeOf(locale);
-
-/** where the file of all things of a kind is; `version` is "tft/latest" */
+/** where the file of all things of a kind is; `version` is "tft/latest" or "lol/12.4" */
 export const fileOf = (version: string, kind: ListKind) =>
-  `/${version}/cdragon/${kind}/${locale}.json`;
+  `${folderOf(version)}/${kind}/${setLocale(version)}.json`;
 
 /** where the numbers of a match are, which have no texts */
-export const rulesFile = (version: string) => `/${version}/cdragon/rules.json`;
+export const rulesFile = (version: string) => `${folderOf(version)}/rules.json`;
 
 /** a file has everything of a kind */
 type SetFile<K extends ListKind> = { set: number } & Pick<Lists, K>;

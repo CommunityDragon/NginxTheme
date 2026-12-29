@@ -12,17 +12,23 @@ export interface IncomeCardProps {
 
 const isSame = (one: number[], other: number[]) => one.join() === other.join();
 
-/** streaks of wins and losses pay the same in most sets: then they are one row */
+/** streaks of wins and losses pay the same in most sets: then they are one row. Nothing when the files do
+ *  not have them */
 export const IncomeCard: FunctionComponent<IncomeCardProps> = ({ t, rules }) => {
+  if (!rules.income) {
+    return null;
+  }
   const { rounds, wins, losses } = rules.income;
   const inARow = (index: number) => String(index + 1);
   return (
     <ShopCard title={t("goldTitle")} part="income">
-      <Strip
-        title={t("rounds")}
-        amounts={rounds}
-        nameOf={(index) => roundName(index, rules.stages)}
-      />
+      {rounds && (
+        <Strip
+          title={t("rounds")}
+          amounts={rounds}
+          nameOf={(index) => roundName(index, rules.stages)}
+        />
+      )}
       {isSame(wins, losses) ? (
         <Strip title={`${t("winStreak")} / ${t("lossStreak")}`} amounts={wins} nameOf={inARow} />
       ) : (

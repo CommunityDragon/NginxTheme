@@ -10,39 +10,46 @@ export interface LevelTableProps {
   rules: Rules;
 }
 
-/** a row for each level there is to reach */
-export const LevelTable: FunctionComponent<LevelTableProps> = ({ t, rules }) => (
-  <ShopCard
-    title={t("experience")}
-    part="levels"
-    aside={t("everyRound", { n: `+${rules.player.experiencePerRound}` })}
-  >
-    <table class="shop-table">
-      <thead>
-        <tr>
-          <th scope="col">{t("toLevel")}</th>
-          <th scope="col">{t("experience")}</th>
-          <th scope="col">{t("goldTitle")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rules.levels
-          .filter(({ experience }) => experience !== null)
-          .map((level) => (
-            <tr key={level.level}>
+/** a row for each level there is to reach; nothing when the files do not have it */
+export const LevelTable: FunctionComponent<LevelTableProps> = ({ t, rules }) => {
+  const { player, levels } = rules;
+  if (!player) {
+    return null;
+  }
+  const steps = levels.flatMap(({ level, experience }) =>
+    typeof experience === "number" ? [{ next: level + 1, experience }] : [],
+  );
+  return (
+    <ShopCard
+      title={t("experience")}
+      part="levels"
+      aside={t("everyRound", { n: `+${player.experiencePerRound}` })}
+    >
+      <table class="shop-table">
+        <thead>
+          <tr>
+            <th scope="col">{t("toLevel")}</th>
+            <th scope="col">{t("experience")}</th>
+            <th scope="col">{t("goldTitle")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {steps.map(({ next, experience }) => (
+            <tr key={next}>
               <th scope="row" class="num">
-                {level.level + 1}
+                {next}
               </th>
-              <td class="num">{level.experience}</td>
+              <td class="num">{experience}</td>
               <td class="num">
-                <b>{priceOf(level, rules)}</b>
+                <b>{priceOf(experience, player)}</b>
               </td>
             </tr>
           ))}
-      </tbody>
-    </table>
-  </ShopCard>
-);
+        </tbody>
+      </table>
+    </ShopCard>
+  );
+};
 
 if (import.meta.env.MODE === "development") {
   LevelTable.displayName = "LevelTable";

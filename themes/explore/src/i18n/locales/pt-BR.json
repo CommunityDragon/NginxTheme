@@ -686,6 +686,7 @@
       "history": "{name} em {g}: o que cada atualização mudou desde janeiro de 2021, valor por valor.",
       "tftset": "{name} em {g}: o que faz no conjunto atual, com os números reais.",
       "models": "{name} em {g}: em 3D para girar, com as animações e o modelo para baixar.",
+      "tftold": "{name} em {g}: todos os números reais de uma atualização anterior.",
       "shop": "{g}: a chance de a Loja oferecer um Campeão em cada nível, e o ouro, a experiência e as rodadas de uma partida.",
       "cards": "{name} em {g}: o que faz, a imagem e tudo o que faz parte.",
       "fighters": "{name} em {g}: o que faz, a aparência e tudo o que faz parte.",

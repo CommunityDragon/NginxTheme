@@ -74,7 +74,9 @@ export const wordsOf = (state: SetState, thing: Champion | Trait | Item | Augmen
 export function rowsOf(state: SetState): Row[] {
   const { kind } = state.picks.value;
   const things: (Champion | Trait | Item | Augment)[] =
-    kind === "shop" ? state.champions.value.filter(isInShop) : state[listOf(kind)].value;
+    kind === "shop" && state.hasCopies.value
+      ? state.champions.value.filter(isInShop)
+      : state[listOf(kind)].value;
   return [...things].sort(inOrder).map((thing) => ({
     key: thing.key,
     name: thing.name,
@@ -118,6 +120,7 @@ const ITEM_KINDS = [
   "component",
   "emblem",
   "radiant",
+  "shadow",
   "artifact",
   "support",
   "consumable",
@@ -129,5 +132,9 @@ export const byItemKind = (items: Item[]) => grouped(ITEM_KINDS, items, ({ kind 
 
 export const TIERS = ["silver", "gold", "prismatic"];
 
-/** augments by tier; those without one are not offered */
-export const byTier = (augments: Augment[]) => grouped(TIERS, augments, ({ tier }) => tier ?? "");
+/** the augments of a champion in set 8, which had no tier */
+export const NO_TIER = "none";
+
+/** augments by tier; in the client of today those without one are not offered */
+export const byTier = (augments: Augment[], isOld = false) =>
+  grouped(isOld ? [...TIERS, NO_TIER] : TIERS, augments, ({ tier }) => tier ?? NO_TIER);

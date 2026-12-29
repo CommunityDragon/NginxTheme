@@ -5,7 +5,7 @@ import type { Translate } from "../../../lib/dict";
 import { COST_COLORS } from "../../../lib/tft-costs";
 import type { Kind } from "../state/address";
 import { givenBy } from "../state/amounts";
-import { type Champion, type Item, type Trait, textLang } from "../state/files";
+import type { Champion, Item, Trait } from "../state/files";
 import { championsOf, pictureOf, traitNames } from "../state/lists";
 import type { SetState } from "../state/tftset";
 import { PageLink } from "./PageLink";
@@ -42,7 +42,7 @@ export const TileGroup: FunctionComponent<TileGroupProps> = (props) => {
             class="numbers-tile is-two-line"
           >
             <ThingTile
-              lang={textLang}
+              lang={state.textLang}
               thing={{
                 name: thing.name,
                 icon: pictureOf(state.version, thing.icon),

@@ -30,6 +30,7 @@ export const ShopChance: FunctionComponent<ShopChanceProps> = ({ t, state, champ
     chance: chanceInShop(fullPool(champion, state.champions.value, row)),
   }));
   const most = Math.max(...chances.map(({ chance }) => chance));
+  const maxLevel = rules.player?.maxLevel ?? rules.levels.length;
   return (
     <ShopCard
       title={t("chanceByLevel")}
@@ -47,7 +48,7 @@ export const ShopChance: FunctionComponent<ShopChanceProps> = ({ t, state, champ
         {chances.map(({ level, chance }) => (
           <li
             key={level}
-            class={lookOf(chance, level > rules.player.maxLevel)}
+            class={lookOf(chance, level > maxLevel)}
             title={t("levelN", { n: level })}
           >
             <b class="num">{chance > 0 ? chanceInShort(chance) : "–"}</b>

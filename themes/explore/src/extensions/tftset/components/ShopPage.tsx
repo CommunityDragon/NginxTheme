@@ -25,19 +25,21 @@ export const ShopPage: FunctionComponent<ShopPageProps> = ({ t, state }) => {
   const rules = (isThere && state.rules.value) || BLANK_RULES;
   const { level } = state.roll.value;
   const cost = state.sought.value?.cost;
+  // League's first files do not say how many copies of a champion there are
+  const hasCopies = !isThere || state.hasCopies.value;
 
   return (
     <>
       <div class={isThere ? "shop" : "shop is-blank"} aria-busy={!isThere}>
         <div class="shop__column">
-          <RollCard t={t} state={state} rules={rules} />
+          {hasCopies && <RollCard t={t} state={state} rules={rules} />}
           <RoundTable t={t} version={state.version} rules={rules} />
           <IncomeCard t={t} rules={rules} />
         </div>
 
         <div class="shop__column">
           <OddsTable t={t} rules={rules} picked={cost ? { level, cost } : undefined} />
-          <CostTable t={t} rules={rules} />
+          {hasCopies && <CostTable t={t} rules={rules} />}
           <LevelTable t={t} rules={rules} />
         </div>
       </div>

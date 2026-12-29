@@ -9,7 +9,7 @@ import { hasModels, modelPageUrl } from "../../../lib/tft-models";
 import { teamKey, teamUrl } from "../../../lib/tft-team";
 import { MOST_STARS } from "../state/address";
 import { statsOf } from "../state/amounts";
-import { type Champion, numbersOf, textLang } from "../state/files";
+import { type Champion, numbersOf } from "../state/files";
 import { pictureOf, priceOfChampion } from "../state/lists";
 import type { SetState } from "../state/tftset";
 import { PageHeader } from "./PageHeader";
@@ -33,9 +33,12 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, c
   return (
     <>
       <PageHeader t={t} state={state} subtitle={<Who t={t} state={state} champion={champion} />}>
-        <a class="chip" href={teamUrl(state.version, [teamKey(champion.id, state.set.value)])}>
-          {t("planner")}
-        </a>
+        {/* the planner has today's champions */}
+        {!state.isOld && (
+          <a class="chip" href={teamUrl(state.version, [teamKey(champion.id, state.set.value)])}>
+            {t("planner")}
+          </a>
+        )}
         {hasModels(state.version) && (
           <a class="chip" href={modelPageUrl(state.version, champion.key)}>
             {siteText("details.model")}
@@ -52,9 +55,9 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, c
             {ability.icon && (
               <img src={pictureOf(state.version, ability.icon)} alt="" width={44} height={44} />
             )}
-            <h3 lang={textLang}>{ability.name}</h3>
+            <h3 lang={state.textLang}>{ability.name}</h3>
           </div>
-          <SetText t={t} markup={ability.markup} stars={stars} />
+          <SetText t={t} state={state} markup={ability.markup} stars={stars} />
           <div class="ability-card__more">
             <AllNumbers title={t("allNumbers")} numbers={numbersOf(ability)} />
           </div>
@@ -78,7 +81,7 @@ function Who({ t, state, champion }: ChampionPageProps) {
       {champion.traits.map((key) => (
         <Fragment key={key}>
           <span class="between"> · </span>
-          <PageLink state={state} to={{ kind: "traits", key }} lang={textLang}>
+          <PageLink state={state} to={{ kind: "traits", key }} lang={state.textLang}>
             {state.byKey.traits.value.get(key)?.name}
           </PageLink>
         </Fragment>

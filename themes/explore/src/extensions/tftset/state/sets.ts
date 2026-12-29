@@ -1,0 +1,123 @@
+// The sets of Teamfight Tactics and their patches, and the way from one to another. The versions of its own
+// client are on the server, those from its time in League's do not change any more (lib/tft-old-sets).
+import { computed, type ReadonlySignal, signal } from "@preact/signals";
+import type { Translate } from "../../../lib/dict";
+import { pageUrl } from "../../../lib/page-url.ts";
+import { OLD_SETS, oldSetOf } from "../../../lib/tft-old-sets.ts";
+import { byVersion, TEST_SERVER, versionShown, versionsOf } from "../../../lib/versions.ts";
+import { addressOf, KINDS, type Kind, type Picks } from "./address.ts";
+
+/** a set with the folders of its versions, the newest first: "tft/19.2", "lol/12.4" */
+export interface SetOfPatches {
+  /** "19", "6.5" */
+  set: string;
+  versions: string[];
+}
+
+const ALL_OLD_SETS: SetOfPatches[] = OLD_SETS.map(({ set, patches }) => ({
+  set,
+  versions: patches.map((patch) => `lol/${patch}`),
+}));
+
+/** All sets, the newest first. A version of its own client begins with its set, but the test server can
+ *  be a set ahead: `testSet` is what it has, "" when nobody knows */
+export function setsWith(ownVersions: string[], testSet = ""): SetOfPatches[] {
+  const newest = ownVersions.find((name) => name !== TEST_SERVER)?.split(".")[0] ?? "";
+  const own = new Map<string, string[]>();
+  for (const name of ownVersions) {
+    const set = name === TEST_SERVER ? testSet || newest : name.split(".")[0];
+    own.set(set, [...(own.get(set) ?? []), `tft/${name}`]);
+  }
+  return [...own].map(([set, versions]) => ({ set, versions })).concat(ALL_OLD_SETS);
+}
+
+/** "Set 6.5 · Neon Nights"; a new set is without its name until the dictionaries have it */
+export function nameOfSet(set: string, t: Translate) {
+  const key = `set_${set.replace(".", "_")}`;
+  const name = t(key);
+  return [t("set", { n: set }), name !== key && name].filter(Boolean).join(" · ");
+}
+
+/** since which patch League's files have them: augments came with set 6, the odds were not in there before */
+const IN_LEAGUE_SINCE: Partial<Record<Kind, string>> = { augments: "11.22", shop: "10.22" };
+
+/** what a version has a page for, as far as its name says */
+export function kindsOf(version: string) {
+  const [, patch] = version.split("/");
+  const isThere = (kind: Kind) => byVersion(patch, IN_LEAGUE_SINCE[kind] ?? "0") >= 0;
+  return oldSetOf(version) ? KINDS.filter(isThere) : KINDS;
+}
+
+/** the folder of a set's last version, which is what players remember of it */
+const lastOf = ({ versions }: SetOfPatches) =>
+  versions.find((version) => version !== `tft/${TEST_SERVER}`) ?? versions[0];
+
+/** what the choice is made on */
+interface Page {
+  /** "tft/latest", "lol/12.4" */
+  version: string;
+  /** whether the server has the files for a version */
+  isShown: (version: string) => boolean;
+  /** the number of the set in the files, 0 before they are there */
+  setInFiles: ReadonlySignal<number>;
+  picks: ReadonlySignal<Picks>;
+  /** runs before the page goes to another version */
+  leaving: () => void;
+}
+
+/** the set and the patch the page is about, and all others */
+export function createSetChoice(page: Page, ended: AbortSignal) {
+  const [game, channel] = page.version.split("/");
+  const isTest = channel === TEST_SERVER;
+  const ownVersions = signal<string[]>([]);
+  versionsOf("tft", ended).then(
+    (all) => {
+      ownVersions.value = all.filter((name) => page.isShown(`tft/${name}`));
+    },
+    () => undefined,
+  );
+
+  const sets = computed(() =>
+    setsWith(ownVersions.value, isTest ? String(page.setInFiles.value || "") : ""),
+  );
+  /** "tft/19.2" for "tft/latest" */
+  const versionInUse = computed(() =>
+    game === "tft" ? `tft/${versionShown(ownVersions.value, channel)}` : page.version,
+  );
+  const shown = computed(() =>
+    isTest && page.setInFiles.value === 0
+      ? undefined
+      : sets.value.find(({ versions }) => versions.includes(versionInUse.value)),
+  );
+
+  function goTo(version: string, search: string) {
+    const newest = `tft/${versionShown(ownVersions.peek(), "latest")}`;
+    page.leaving();
+    window.location.assign(
+      `${pageUrl(`/${version === newest ? "tft/latest" : version}/`)}${search}`,
+    );
+  }
+
+  return {
+    sets,
+    /** the set that shows, undefined until it is known */
+    shown,
+    versionInUse,
+    /** the same page in another patch of the set */
+    toVersion(version: string) {
+      goTo(version, window.location.search);
+    },
+    /** the same list in the last patch of another set, which has champions of its own */
+    toSet(picked: string) {
+      const set = sets.peek().find((one) => one.set === picked);
+      if (set) {
+        const version = lastOf(set);
+        const { kind } = page.picks.peek();
+        goTo(
+          version,
+          addressOf({ kind: kindsOf(version).includes(kind) ? kind : KINDS[0], key: "" }),
+        );
+      }
+    },
+  };
+}

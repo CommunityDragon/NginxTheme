@@ -106,6 +106,14 @@ test("an item gives shares in percent, and the rest as it is", () => {
   );
 });
 
+test("an item of an older set can give attack damage as a plain number", () => {
+  const item = { stats: { attackDamageFlat: 10, dodgeChance: 0.15 } } as unknown as Item;
+  assert.deepEqual(
+    givenBy(item, t).map(({ name, amount }) => `${name} ${amount}`),
+    ["stat_attackDamage +10", "stat_dodgeChance +15%"],
+  );
+});
+
 test("champions stand by cost, then by name", () => {
   const groups = lists.byCost([tibbers, akali, elise]);
   assert.deepEqual(
@@ -123,6 +131,15 @@ test("an augment without a tier is not offered", () => {
   assert.deepEqual(
     groups.map(({ id }) => id),
     ["silver", "gold"],
+  );
+});
+
+test("the augments of the champions of set 8, which had no tier, stand after the others", () => {
+  const augment = (name: string, tier: string | null) => ({ name, tier }) as Augment;
+  const groups = lists.byTier([augment("hero", null), augment("b", "gold")], true);
+  assert.deepEqual(
+    groups.map(({ id }) => id),
+    ["gold", lists.NO_TIER],
   );
 });
 

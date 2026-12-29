@@ -19,6 +19,7 @@
 //   /lol/latest/game/data/maps/mapgeometry/map11/?view=map       map        src/extensions/map
 //   /tft/latest/?view=tftset&champion=elise&stars=2, &show=shop  tftset     src/extensions/tftset
 //   /tft/latest/?view=models&model=elise19#clip=attack1          models     src/extensions/models
+//   /lol/12.4/?view=tftset                                       tftset, for a set from when TFT was a part of League
 //   /lor/latest/?view=cards&card=01DE012                          cards      src/extensions/cards
 //   /2xko/latest/?view=fighters&fighter=ahri                      fighters   src/extensions/fighters
 //   /val/latest/?view=agents&agent=wushu                          agents     src/extensions/agents

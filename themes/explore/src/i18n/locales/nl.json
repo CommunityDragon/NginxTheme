@@ -669,6 +669,7 @@
       "history": "{name} in {g}: wat elke patch sinds januari 2021 veranderde, getal voor getal.",
       "tftset": "{name} in {g}: wat het doet in de huidige set, met de echte getallen.",
       "models": "{name} in {g}: in 3D om rond te draaien, met de animaties en het model om te downloaden.",
+      "tftold": "{name} in {g}: alle echte getallen uit een eerdere patch.",
       "shop": "{g}: hoe groot de kans is dat de shop een champion aanbiedt op elk level, en het goud, de ervaring en de rondes van een potje.",
       "cards": "{name} in {g}: wat het doet, de afbeelding en alles wat erbij hoort.",
       "fighters": "{name} in {g}: wat het doet, hoe het eruitziet en alles wat erbij hoort.",

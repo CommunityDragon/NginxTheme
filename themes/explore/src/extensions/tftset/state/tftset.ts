@@ -1,6 +1,9 @@
 // The page's state as signals: what is picked, how many stars a champion's numbers are for, what a
 // champion is looked for with in the shop, and what the files have about them.
 import { batch, computed, effect, signal } from "@preact/signals";
+import type { Translate } from "../../../lib/dict";
+import { oldSetOf } from "../../../lib/tft-old-sets";
+import { hasSet, setTextLang } from "../../../lib/tft-set";
 import {
   newPage,
   pageDepth,
@@ -15,7 +18,6 @@ import {
   isSamePage,
   KINDS,
   type Kind,
-  LIST_KINDS,
   type ListKind,
   listOf,
   PARAMETERS,
@@ -26,6 +28,7 @@ import {
 import { createLibrary } from "./library";
 import { limitsFor, NOTHING_GONE, possible, type Roll, rollInAddress } from "./roll";
 import { isInShop } from "./rules";
+import { createSetChoice, kindsOf, nameOfSet } from "./sets";
 
 /** `none`: the set has no such champion, trait, item or augment, or no numbers of a match */
 export type Status = "waiting" | "done" | "none" | "failed";
@@ -41,9 +44,6 @@ const SHOWN_WITH: Record<Kind, ListKind[]> = {
   shop: ["traits"],
 };
 
-/** a page waits for all it shows, so that nothing moves later */
-const listsFor = (kind: Kind): ListKind[] => [listOf(kind), ...SHOWN_WITH[kind]];
-
 /** whether the page has something of the numbers of a match */
 const hasRules = ({ kind, key }: Picks) => kind === "shop" || (kind === "champions" && key !== "");
 
@@ -54,10 +54,12 @@ const isTowardsStart = (before: Picks, after: Picks) =>
 /** how long after the last change the address has it: browsers refuse one for every press */
 const ADDRESS_AFTER_MS = 300;
 
-/** champions, traits, items and augments of a version ("tft/latest") */
-export function createTftset(version: string, ended: AbortSignal) {
+/** champions, traits, items and augments of a version ("tft/latest", "lol/12.4") */
+export function createTftset(version: string, t: Translate, ended: AbortSignal) {
   const library = createLibrary(version, ended);
-  const picks = signal<Picks>(picksInAddress());
+  const possibleKinds = kindsOf(version);
+  const oldSet = oldSetOf(version);
+  const picks = signal<Picks>(picksHere());
   const stars = signal(starsInAddress());
   const asked = signal<Roll>(rollInAddress());
   const isFailed = signal(false);
@@ -78,6 +80,8 @@ export function createTftset(version: string, ended: AbortSignal) {
   /** what the page is about, whichever kind it is */
   const thing = computed(() => champion.value ?? trait.value ?? item.value ?? augment.value);
 
+  /** whether the files say how many copies of a champion there are */
+  const hasCopies = computed(() => library.champions.value.some(isInShop));
   /** the champion to look for in the shop */
   const sought = computed(() => {
     const picked = library.byKey.champions.value.get(ownKey("shop"));
@@ -89,6 +93,10 @@ export function createTftset(version: string, ended: AbortSignal) {
     return rules ? limitsFor(rules, sought.value, library.champions.value) : undefined;
   });
   const roll = computed(() => (limits.value ? possible(asked.value, limits.value) : asked.value));
+  const choice = createSetChoice(
+    { version, isShown: hasSet, setInFiles: library.set, picks, leaving: leave },
+    ended,
+  );
 
   const status = computed<Status>(() => {
     const { kind, key } = picks.value;
@@ -102,6 +110,17 @@ export function createTftset(version: string, ended: AbortSignal) {
     }
     return isFailed.value ? "failed" : "waiting";
   });
+
+  /** a page waits for all it shows, so that nothing moves later */
+  function listsFor(kind: Kind) {
+    return [listOf(kind), ...SHOWN_WITH[kind]].filter((one) => possibleKinds.includes(one));
+  }
+
+  /** what the address says, or the champions when the version has nothing of the kind */
+  function picksHere(): Picks {
+    const said = picksInAddress();
+    return possibleKinds.includes(said.kind) ? said : { kind: "champions", key: "" };
+  }
 
   /** the picked one's key when it is of this kind */
   function ownKey(kind: Kind) {
@@ -210,7 +229,7 @@ export function createTftset(version: string, ended: AbortSignal) {
       return;
     }
     const before = picks.peek();
-    const after = picksInAddress();
+    const after = picksHere();
     const show = () => {
       batch(() => {
         picks.value = after;
@@ -234,16 +253,17 @@ export function createTftset(version: string, ended: AbortSignal) {
   };
   window.addEventListener("popstate", onBack, { signal: ended });
 
-  // the tab's title says what this is about
+  // the tab's title says what this is about; an old set is below a patch of League
+  const ofOldSet = oldSet ? { page: "old", game: "tft" } : {};
   effect(() => {
     const { kind, key } = picks.value;
     if (kind === "shop") {
       const params = { show: kind, ...(sought.value && { [PARAMETERS.champions]: key }) };
-      showSubject({ name: sought.value?.name ?? "", params, page: kind });
+      showSubject({ ...ofOldSet, name: sought.value?.name ?? "", params, page: kind });
     } else if (key === "") {
-      showSubject(undefined);
+      showSubject(oldSet ? { ...ofOldSet, name: nameOfSet(oldSet, t), params: {} } : undefined);
     } else if (thing.value) {
-      showSubject({ name: thing.value.name, params: { [PARAMETERS[kind]]: key } });
+      showSubject({ ...ofOldSet, name: thing.value.name, params: { [PARAMETERS[kind]]: key } });
     }
   });
   load();
@@ -253,8 +273,15 @@ export function createTftset(version: string, ended: AbortSignal) {
   return {
     ...library,
     version,
-    /** what the page has: an older version has no numbers of a match */
-    kinds: computed(() => (library.rules.value === null ? LIST_KINDS : KINDS)),
+    /** from when Teamfight Tactics was a part of League */
+    isOld: oldSet !== "",
+    /** the lang attribute of the game's texts when they are not in the page's language */
+    textLang: setTextLang(version),
+    choice,
+    /** what the page has: some versions have no numbers of a match */
+    kinds: computed(() =>
+      possibleKinds.filter((kind) => kind !== "shop" || library.rules.value !== null),
+    ),
     picks,
     stars,
     status,
@@ -265,6 +292,7 @@ export function createTftset(version: string, ended: AbortSignal) {
     item,
     augment,
     thing,
+    hasCopies,
     sought,
     limits,
     roll,

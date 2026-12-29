@@ -42,7 +42,7 @@ function localeOf(patch: string) {
   if (isRuneterra(patch)) {
     return cardsLocale();
   }
-  return isSet(patch) ? setLocale() : riotLocale() || "en_us";
+  return isSet(patch) ? setLocale(patch) : riotLocale() || "en_us";
 }
 
 /** in Legends of Runeterra the names of keywords and runes are in the list too, which have no page */

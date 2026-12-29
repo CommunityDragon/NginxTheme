@@ -686,6 +686,7 @@
       "history": "{name} în {g}: ce a schimbat fiecare patch din ianuarie 2021 încoace, valoare cu valoare.",
       "tftset": "{name} în {g}: ce face în setul actual, cu numerele reale.",
       "models": "{name} în {g}: în 3D, de rotit, cu animațiile și modelul de descărcat.",
+      "tftold": "{name} în {g}: toate numerele reale dintr-un patch mai vechi.",
       "shop": "{g}: cât de probabil e ca magazinul să ofere un campion la fiecare nivel, plus aurul, experiența și rundele unui meci.",
       "cards": "{name} în {g}: ce face, imaginea și tot ce ține de ea.",
       "fighters": "{name} în {g}: ce face, cum arată și tot ce ține de ea.",

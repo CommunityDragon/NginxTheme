@@ -5,13 +5,17 @@ import type { ChampionStats, Item } from "./files.ts";
 
 /** what an item gives as a plain number; everything else is a share */
 const PLAIN = new Set(["health", "armor", "magicResist", "mana", "manaRegen"]);
+const FLAT = /Flat$/;
+
+/** the stat of one of an item's numbers: older sets have "attackDamageFlat", which is 10 and not 10% */
+export const statOf = (id: string) => id.replace(FLAT, "");
 
 /** the stats of an item: "25%" Attack damage */
 export const givenBy = ({ stats }: Item, t: Translate) =>
   Object.entries(stats).map(([id, value]) => ({
     id,
-    name: t(`stat_${id}`),
-    amount: PLAIN.has(id) ? `+${written(value)}` : `+${inPercent(value)}`,
+    name: t(`stat_${statOf(id)}`),
+    amount: PLAIN.has(id) || FLAT.test(id) ? `+${written(value)}` : `+${inPercent(value)}`,
   }));
 
 const isNumber = (value: number | null): value is number => value !== null;

@@ -669,6 +669,7 @@
       "history": "{name} in {g}: was jeder Patch seit Januar 2021 geändert hat, Wert für Wert.",
       "tftset": "{name} in {g}: was es im aktuellen Set kann, mit echten Werten.",
       "models": "{name} in {g}: in 3D zum Drehen, mit allen Animationen und dem Modell zum Herunterladen.",
+      "tftold": "{name} in {g}: alle echten Werte aus einem früheren Patch.",
       "shop": "{g}: wie wahrscheinlich der Shop auf jeder Stufe einen Champion anbietet, dazu Gold, Erfahrung und Runden einer Partie.",
       "cards": "{name} in {g}: Wirkung, Bild und alles, was dazugehört.",
       "fighters": "{name} in {g}: Wirkung, Aussehen und alles, was dazugehört.",

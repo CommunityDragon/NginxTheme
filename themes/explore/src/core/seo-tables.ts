@@ -118,6 +118,10 @@ export const SUBJECT_PAGES: Record<
       "{name} in {g}: what every patch since January 2021 changed, number by number.",
     ],
   },
+  "tftset.old": {
+    title: ["tools.tftset", "TFT champions and traits"],
+    description: ["seo.s.tftold", "{name} in {g}: all real numbers from an earlier patch."],
+  },
   "tftset.shop": {
     title: ["seo.shop", "Shop odds"],
     description: [

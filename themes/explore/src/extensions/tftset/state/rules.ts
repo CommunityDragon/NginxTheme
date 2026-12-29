@@ -1,4 +1,5 @@
 // The numbers of a match that are the same for everybody (cdragon/rules.json), and what follows from them.
+// The files of League's client have fewer of them: what those can lack is optional here.
 import type { Pool } from "./chances.ts";
 import type { Champion } from "./files.ts";
 
@@ -7,7 +8,7 @@ export type RoundKind = "players" | "monsters" | "carousel" | "augment" | "encou
 export interface Level {
   level: number;
   /** from here to the next one, null for the last */
-  experience: number | null;
+  experience?: number | null;
   /** how likely a slot of the shop has a champion of each cost, from 1 gold up */
   odds: number[];
 }
@@ -18,33 +19,35 @@ export interface CostRules {
   /** of one champion, for all players together; null when they are not all alike */
   copies: number | null;
   /** with one, two and three stars */
-  sellsFor: number[];
+  sellsFor?: number[];
 }
 
 export interface Stage {
   stage: number;
   rounds: RoundKind[];
   /** what a lost round costs in health, besides what is left of the enemy's champions */
-  damage: number | null;
+  damage?: number | null;
+}
+
+export interface Player {
+  health: number;
+  /** there are odds for more levels than this */
+  maxLevel: number;
+  rerollPrice: number;
+  experiencePrice: number;
+  experienceBought: number;
+  experiencePerRound: number;
 }
 
 export interface Rules {
   set: number;
-  player: {
-    health: number;
-    /** there are odds for more levels than this */
-    maxLevel: number;
-    rerollPrice: number;
-    experiencePrice: number;
-    experienceBought: number;
-    experiencePerRound: number;
-  };
+  player?: Player;
   levels: Level[];
   costs: CostRules[];
   /** gold; the last number of each list is for everything after it too */
-  income: {
+  income?: {
     /** from round 1-1 on */
-    rounds: number[];
+    rounds?: number[];
     /** for a streak of one, two … */
     wins: number[];
     losses: number[];
@@ -52,11 +55,16 @@ export interface Rules {
   stages: Stage[];
 }
 
-/** the gold for the experience of a level, which is sold in portions; null when there is no next one */
-export function priceOf({ experience }: Level, { player }: Rules) {
-  const { experiencePrice, experienceBought } = player;
-  return experience === null ? null : Math.ceil(experience / experienceBought) * experiencePrice;
-}
+/** the gold for so much experience, which is sold in portions */
+export const priceOf = (experience: number, { experiencePrice, experienceBought }: Player) =>
+  Math.ceil(experience / experienceBought) * experiencePrice;
+
+/** the gold for a new shop where the files do not say it. A tip in every version of the game does: "It only
+ *  costs 2 gold!" */
+const USUAL_REROLL_PRICE = 2;
+
+/** the gold for a new shop */
+export const rerollPriceOf = ({ player }: Rules) => player?.rerollPrice ?? USUAL_REROLL_PRICE;
 
 /** the round of an index that counts from 1-1 on: "2-1" */
 export function roundName(index: number, stages: Stage[]) {
@@ -95,7 +103,7 @@ const ROUNDS_OF_STAGES = [4, 7, 7, 7, 7, 7, 7, 7];
 const SIX = [0, 0, 0, 0, 0, 0];
 
 /** as much as a set has, without its numbers: the page is as high before they are there */
-export const BLANK_RULES: Rules = {
+export const BLANK_RULES = {
   set: 0,
   player: {
     health: 0,
@@ -115,6 +123,6 @@ export const BLANK_RULES: Rules = {
   stages: ROUNDS_OF_STAGES.map((length, index) => ({
     stage: index + 1,
     damage: 0,
-    rounds: Array.from({ length }, () => "players"),
+    rounds: Array.from({ length }, (): RoundKind => "players"),
   })),
-};
+} satisfies Rules;

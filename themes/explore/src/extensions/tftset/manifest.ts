@@ -4,8 +4,10 @@ import type { Manifest } from "../../api";
 
 /** the versions the server writes them for: 18.7, and all from 19.1 on (lib/tft-set.ts has them too) */
 const VERSIONS = "(?:latest|pbe|18\\.7|(?:19|[2-9]\\d)\\.\\d+)";
+/** and the patches of League it was a part of, 10.19 to 16.16 (lib/tft-old-sets.ts) */
+const LEAGUE_PATCHES = "(?:10\\.(?:19|2\\d)|1[1-5]\\.\\d+|16\\.(?:\\d|1[0-6]))";
 
-/** ?view=tftset on a version of Teamfight Tactics, &champion=elise for a champion */
+/** ?view=tftset on a version of Teamfight Tactics or an old patch of League, &champion=elise for a champion */
 export default {
   name: "TFT champions and traits",
   description:
@@ -16,7 +18,7 @@ export default {
     places: { "view.center": true, "view.side": true },
     folderActions: [
       {
-        match: `^tft/${VERSIONS}/$`,
+        match: `^(?:tft/${VERSIONS}|lol/${LEAGUE_PATCHES})/$`,
         label: "tools.tftset",
         en: "TFT champions and traits",
         icon: "sword",

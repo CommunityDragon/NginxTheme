@@ -19,6 +19,7 @@ export interface OddsTableProps {
 /** levels that nobody reaches with experience stand below a line that says so */
 export const OddsTable: FunctionComponent<OddsTableProps> = ({ t, rules, picked }) => {
   const { levels, costs, player } = rules;
+  const most = player?.maxLevel ?? levels.length;
   return (
     <ShopCard title={t("shopOdds")} part="odds">
       <table class="shop-table odds-table">
@@ -35,12 +36,12 @@ export const OddsTable: FunctionComponent<OddsTableProps> = ({ t, rules, picked 
         <tbody>
           {levels.map(({ level, odds }) => (
             <Fragment key={level}>
-              {level === player.maxLevel + 1 && (
+              {level === most + 1 && (
                 <tr class="odds-table__line">
                   <th colSpan={costs.length + 1}>{t("aboveMax")}</th>
                 </tr>
               )}
-              <tr class={level > player.maxLevel ? "is-above" : undefined}>
+              <tr class={level > most ? "is-above" : undefined}>
                 <th scope="row" class="num">
                   {level}
                 </th>

@@ -31,7 +31,7 @@ export const ItemPage: FunctionComponent<ItemPageProps> = ({ t, state, item }) =
       <PageHeader t={t} state={state} subtitle={t(`kind_${kind}`)} />
       <section class="numbers-card">
         <GivenStats stats={givenBy(item, t)} />
-        <SetText t={t} markup={item.markup} />
+        <SetText t={t} state={state} markup={item.markup} />
         {isUnique && <p class="ability-card__details">{t("onlyOne")}</p>}
         <div class="ability-card__more">
           <AllNumbers title={t("allNumbers")} numbers={numbersOf(item)} />

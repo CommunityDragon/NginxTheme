@@ -1,6 +1,6 @@
 // A trait at a glance: its sign, how many champions each level takes, and who has it.
 import type { FunctionComponent } from "preact";
-import { type Trait, textLang } from "../state/files";
+import type { Trait } from "../state/files";
 import { championsOf, pictureOf, stepsOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
 import { Faces } from "./Faces";
@@ -24,7 +24,7 @@ export const TraitCard: FunctionComponent<TraitCardProps> = ({ state, trait }) =
         loading="lazy"
         class="is-sign"
       />
-      <b lang={textLang}>{trait.name}</b>
+      <b lang={state.textLang}>{trait.name}</b>
       {!trait.isUnique && <span class="num">{stepsOf(trait)}</span>}
     </PageLink>
     <Faces state={state} champions={championsOf(state, trait)} />

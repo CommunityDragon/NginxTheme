@@ -5,7 +5,6 @@ import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
 import { COST_COLORS } from "../../../lib/tft-costs";
 import { listOf } from "../state/address";
-import { textLang } from "../state/files";
 import { type Row, rowsOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
 import { PageLink } from "./PageLink";
@@ -50,13 +49,15 @@ if (import.meta.env.MODE === "development") {
 function SideRow({ state, row }: { state: SetState; row: Row }) {
   const { kind, key } = state.picks.value;
   const isPicked = row.key === key;
+  // without the copies there is no champion to look for in the shop
+  const isOwnPage = kind === "shop" && !state.hasCopies.value;
   return (
     <PageLink
       state={state}
-      to={{ kind, key: row.key }}
+      to={{ kind: isOwnPage ? "champions" : kind, key: row.key }}
       class={isPicked ? "side-list__item on" : "side-list__item"}
       isCurrent={isPicked}
-      lang={textLang}
+      lang={state.textLang}
     >
       <img
         src={row.icon}

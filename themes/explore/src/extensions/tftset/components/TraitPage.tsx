@@ -34,11 +34,11 @@ export const TraitPage: FunctionComponent<TraitPageProps> = ({ t, state, trait }
         )}
       </PageHeader>
       <section class="numbers-card">
-        <SetText t={t} markup={trait.intro} />
+        <SetText t={t} state={state} markup={trait.intro} />
         {levels.length > 0 && (
           <ol class="trait-levels">
             {levels.map((level, index) => (
-              <Level key={`${index}`} t={t} level={level} />
+              <Level key={`${index}`} t={t} state={state} level={level} />
             ))}
           </ol>
         )}
@@ -67,7 +67,7 @@ if (import.meta.env.MODE === "development") {
 }
 
 /** how many champions, in the colour the game has for the level, and what it does */
-function Level({ t, level }: { t: Translate; level: TraitLevel }) {
+function Level({ t, state, level }: Omit<TraitPageProps, "trait"> & { level: TraitLevel }) {
   const { units, counts, style, markup } = level;
   return (
     <li>
@@ -75,7 +75,7 @@ function Level({ t, level }: { t: Translate; level: TraitLevel }) {
         {units}
         {counts === "stars" && "★"}
       </span>
-      <SetText t={t} markup={markup} />
+      <SetText t={t} state={state} markup={markup} />
     </li>
   );
 }

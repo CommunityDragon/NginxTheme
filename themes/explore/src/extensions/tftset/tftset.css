@@ -1,5 +1,24 @@
 /* What only the Teamfight Tactics set has (?view=tftset); the rest is in styles/number-views.css */
 
+/* ---- the set and the patch, as wide before their names are there ---- */
+.set-select {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.set-select .chip {
+  justify-content: space-between;
+  width: 150px;
+  height: 36px;
+}
+.set-select .chip:first-child {
+  width: 220px;
+}
+.set-select .chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* ---- champions: a ring in the colour of the cost ---- */
 .cost-dot {
   flex: none;
@@ -712,6 +731,13 @@
   }
 }
 @media (max-width: 640px) {
+  .set-select {
+    flex: 1 1 100%;
+  }
+  .set-select .chip:first-child {
+    flex: 1 1 0;
+    width: 0;
+  }
   .tftset .is-two-line .numbers-tile__name {
     -webkit-line-clamp: 2;
   }
@@ -752,6 +778,9 @@
   }
 }
 @media (pointer: coarse) {
+  .set-select .chip {
+    height: 44px;
+  }
   .stepper {
     grid-template-columns: minmax(0, 1fr) 44px 58px 44px;
     min-height: 44px;

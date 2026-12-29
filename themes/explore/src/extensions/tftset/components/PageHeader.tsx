@@ -3,7 +3,7 @@ import type { ComponentChildren, FunctionComponent } from "preact";
 import { ThingHeader } from "../../../components/ThingHeader";
 import type { Translate } from "../../../lib/dict";
 import { listOf } from "../state/address";
-import { fileOf, textLang } from "../state/files";
+import { fileOf } from "../state/files";
 import { rowsOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
 import { lookOf } from "./signs";
@@ -31,7 +31,7 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
       look={lookOf(kind, own?.tier)}
       label={t(kind)}
       name={own?.name}
-      lang={textLang}
+      lang={state.textLang}
       picked={key}
       rows={rows}
       onPick={(picked) => state.pick({ kind, key: picked })}

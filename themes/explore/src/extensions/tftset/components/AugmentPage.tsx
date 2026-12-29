@@ -23,7 +23,7 @@ export const AugmentPage: FunctionComponent<AugmentPageProps> = ({ t, state, aug
     <>
       <PageHeader t={t} state={state} subtitle={tier && t(`style_${tier}`)} />
       <section class="numbers-card">
-        <SetText t={t} markup={markup} />
+        <SetText t={t} state={state} markup={markup} />
         <div class="ability-card__more">
           <AllNumbers title={t("allNumbers")} numbers={numbersOf(augment)} />
         </div>
