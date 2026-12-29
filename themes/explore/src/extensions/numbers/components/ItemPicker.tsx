@@ -1,8 +1,7 @@
-// The items to pick from: a dialog over the page, a sheet from below on a phone. Back closes it too,
-// because it has a history entry of its own (state/numbers.ts).
+// The items to pick from. Back closes the dialog too, because it has a history entry of its own
+// (state/numbers.ts).
 import type { FunctionComponent } from "preact";
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import { Icon } from "../../../components/Icon";
+import { PickDialog } from "../../../components/PickDialog";
 import { ThingTile } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
 import { SLOTS } from "../state/address";
@@ -19,65 +18,27 @@ export interface ItemPickerProps {
 }
 
 /** stays open until it is closed, since a build has six of them */
-export const ItemPicker: FunctionComponent<ItemPickerProps> = ({ t, state }) => {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const isOpen = state.isPicking.value;
-
-  useLayoutEffect(() => {
-    if (isOpen) {
-      dialog.current?.showModal();
-    } else {
-      dialog.current?.close();
-    }
-  }, [isOpen]);
-
-  return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: a press beside the dialog; Esc and Done close it for keyboards
-    <dialog
-      ref={dialog}
-      class="item-picker glass"
-      aria-label={t("pickItems")}
-      onClose={state.closePicker}
-      onClick={(event) => event.target === dialog.current && state.closePicker()}
-    >
-      {isOpen && <Picker t={t} state={state} />}
-    </dialog>
-  );
-};
-
-if (import.meta.env.MODE === "development") {
-  ItemPicker.displayName = "ItemPicker";
-}
-
-/** a phone's keyboard would hide the items it is opened for */
-const HAS_KEYBOARD = matchMedia("(pointer: fine)").matches;
-
-function Picker({ t, state }: ItemPickerProps) {
-  const [filter, setFilter] = useState("");
-  const word = filter.trim().toLowerCase();
-  const find = t("find_items");
-  return (
-    <div class="item-picker__inside">
-      <div class="item-picker__header">
+export const ItemPicker: FunctionComponent<ItemPickerProps> = ({ t, state }) => (
+  <PickDialog
+    label={t("pickItems")}
+    isOpen={state.isPicking.value}
+    onClose={state.closePicker}
+    find={t("find_items")}
+    header={
+      <>
         <Picked t={t} state={state} />
         <button type="button" class="btn primary" onClick={state.closePicker}>
           {t("done")}
         </button>
-      </div>
-      <label class="view-frame__find">
-        <Icon name="search" class="sm" />
-        <input
-          type="search"
-          value={filter}
-          placeholder={find}
-          aria-label={find}
-          autofocus={HAS_KEYBOARD}
-          onInput={(e) => setFilter(e.currentTarget.value)}
-        />
-      </label>
-      <Shelves t={t} state={state} word={word} />
-    </div>
-  );
+      </>
+    }
+  >
+    {(word) => <Shelves t={t} state={state} word={word} />}
+  </PickDialog>
+);
+
+if (import.meta.env.MODE === "development") {
+  ItemPicker.displayName = "ItemPicker";
 }
 
 /** the build's six places; a press takes the item off */
@@ -115,7 +76,7 @@ function Shelves({ t, state, word }: ItemPickerProps & { word: string }) {
   const groups = shelves(offered).filter(({ id }) => id !== "consumables");
 
   return (
-    <div class="item-picker__list">
+    <>
       {state.items.value.length > 0 && groups.length === 0 && (
         <p class="numbers-none">{t("noMatch")}</p>
       )}
@@ -149,6 +110,6 @@ function Shelves({ t, state, word }: ItemPickerProps & { word: string }) {
           </div>
         </section>
       ))}
-    </div>
+    </>
   );
 }
