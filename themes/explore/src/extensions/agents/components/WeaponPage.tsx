@@ -1,13 +1,14 @@
 // A weapon with all its skins.
 import type { FunctionComponent } from "preact";
 import { ArtPage } from "../../../components/ArtPage";
+import { TileShelf } from "../../../components/TileShelf";
 import type { Translate } from "../../../lib/dict";
 import { clearPicture } from "../../../lib/version-pictures";
 import type { AgentsState } from "../state/agents";
 import type { Weapon } from "../state/files";
 import { skinsOf } from "../state/lists";
 import { PageHeader } from "./PageHeader";
-import { ThingTiles } from "./ThingTiles";
+import { layoutOf } from "./things";
 
 /** WeaponPage's props */
 export interface WeaponPageProps {
@@ -30,7 +31,12 @@ export const WeaponPage: FunctionComponent<WeaponPageProps> = ({ t, state, weapo
         label={t("fullPicture")}
       />
     )}
-    <ThingTiles state={state} title={t("skins")} kind="skins" things={skinsOf(state, weapon.id)} />
+    <TileShelf
+      state={state}
+      title={t("skins")}
+      things={skinsOf(state, weapon.id)}
+      layout={layoutOf(state, "skins")}
+    />
   </>
 );
 

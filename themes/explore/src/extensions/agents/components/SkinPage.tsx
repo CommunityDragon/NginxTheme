@@ -1,5 +1,6 @@
 // A weapon skin: its colours, its levels, and the other skins of its theme.
 import type { FunctionComponent } from "preact";
+import { TileShelf } from "../../../components/TileShelf";
 import type { Translate } from "../../../lib/dict";
 import type { AgentsState } from "../state/agents";
 import type { Listed, Skin } from "../state/files";
@@ -8,7 +9,7 @@ import { OwnerLink } from "./OwnerLink";
 import { PageHeader } from "./PageHeader";
 import { SkinLevels } from "./SkinLevels";
 import { SkinStage } from "./SkinStage";
-import { ThingTiles } from "./ThingTiles";
+import { layoutOf } from "./things";
 
 /** SkinPage's props */
 export interface SkinPageProps {
@@ -40,14 +41,13 @@ export const SkinPage: FunctionComponent<SkinPageProps> = ({ t, state, skin }) =
       )}
       <SkinLevels t={t} state={state} skin={skin} />
       {theme && (
-        <ThingTiles
+        <TileShelf
           state={state}
           title={theme.name}
           lang={langOf(state, theme.name)}
           to={{ kind: "themes", key: theme.id }}
-          kind="skins"
           things={others}
-          isOwnerKnown
+          layout={layoutOf(state, "skins", { isOwnerKnown: true })}
         />
       )}
     </>

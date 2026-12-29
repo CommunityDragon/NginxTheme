@@ -12,6 +12,7 @@ import "../../styles/side-views.css";
 import "../../styles/number-views.css";
 import "../../styles/filter-select.css";
 import "../../styles/list-views.css";
+import "../../styles/video-screen.css";
 import "./fighters.css";
 import { FightersSide } from "./components/FightersSide";
 import { FightersView } from "./components/FightersView";

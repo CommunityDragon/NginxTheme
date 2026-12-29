@@ -46,10 +46,6 @@
 }
 
 /* ---- the pages ---- */
-/* one picture, and nothing beside it */
-.art-page.is-alone {
-  grid-template-columns: minmax(0, 640px);
-}
 .agents .art-page__picture:is(.is-whole, .is-sign) img {
   object-fit: contain;
 }
@@ -59,10 +55,6 @@
 /* the files have it 76 pixels wide */
 .art-page__picture.is-border > img {
   padding: 22%;
-}
-/* small in the game too */
-.art-page.is-square.is-small {
-  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
 }
 /* the files have agents from head to toe with much air around them: here they are seen from the knees up */
 .art-page.is-square .is-figure {
@@ -314,13 +306,6 @@
   }
   .picture-set.is-map {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .art-page.is-square.is-small {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .art-page.is-small .art-page__picture {
-    justify-self: center;
-    width: 220px;
   }
 }
 @media (max-width: 420px) {

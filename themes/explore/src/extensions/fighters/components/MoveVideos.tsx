@@ -2,6 +2,7 @@
 // known.
 import type { FunctionComponent } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
+import { VideoScreen } from "../../../components/VideoScreen";
 import type { Translate } from "../../../lib/dict";
 import { partOf } from "../../../lib/list-address";
 import { fileUrl, pictureOf } from "../../../lib/version-pictures";
@@ -10,7 +11,6 @@ import type { Fighter, MoveVideo } from "../state/files";
 import { langOf } from "../state/library";
 import { videosInOrder } from "../state/moves";
 import { Keys } from "./Keys";
-import { VideoScreen } from "./VideoScreen";
 
 /** MoveVideos' props */
 export interface MoveVideosProps {
@@ -52,7 +52,7 @@ export const MoveVideos: FunctionComponent<MoveVideosProps> = ({ t, state, fight
             label={t("play", { name: fighter.name })}
             isPlaying={state.playing.value === part}
             onStart={() => state.play(part)}
-            isMove
+            isLoop
           />
           <p class="move-player__caption">
             <VideoName t={t} state={state} fighter={fighter} video={shown} />

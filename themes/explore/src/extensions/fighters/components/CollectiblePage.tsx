@@ -1,6 +1,7 @@
 // A taunt, a sticker, a stage and everything else that is only looked at: as large as the game has it.
 import type { FunctionComponent } from "preact";
 import { ArtPage } from "../../../components/ArtPage";
+import { VideoScreen } from "../../../components/VideoScreen";
 import type { Translate } from "../../../lib/dict";
 import { clearPicture, fileUrl, pictureOf } from "../../../lib/version-pictures";
 import type { FightersState } from "../state/fighters";
@@ -12,7 +13,6 @@ import { PageHeader } from "./PageHeader";
 import { ThingTiles } from "./ThingTiles";
 import { TwoPartCard } from "./TwoPartCard";
 import { iconPathOf, LOOKS } from "./things";
-import { VideoScreen } from "./VideoScreen";
 
 /** CollectiblePage's props */
 export interface CollectiblePageProps {

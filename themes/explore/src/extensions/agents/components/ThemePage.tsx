@@ -1,6 +1,7 @@
 // A theme, the makers' word for a skin line: the picture of its bundle, and everything in it.
 import type { FunctionComponent } from "preact";
 import { ArtPage } from "../../../components/ArtPage";
+import { TileShelf } from "../../../components/TileShelf";
 import type { Translate } from "../../../lib/dict";
 import { fullPicture } from "../../../lib/version-pictures";
 import type { AgentsState } from "../state/agents";
@@ -8,7 +9,7 @@ import type { Listed, Theme } from "../state/files";
 import { thingOf } from "../state/library";
 import { OwnThings } from "./OwnThings";
 import { PageHeader } from "./PageHeader";
-import { ThingTiles } from "./ThingTiles";
+import { layoutOf } from "./things";
 
 /** ThemePage's props */
 export interface ThemePageProps {
@@ -43,9 +44,19 @@ export const ThemePage: FunctionComponent<ThemePageProps> = ({ t, state, theme }
           label={t("fullPicture")}
         />
       )}
-      <ThingTiles state={state} title={t("skins")} kind="skins" things={things} isOwnerKnown />
+      <TileShelf
+        state={state}
+        title={t("skins")}
+        things={things}
+        layout={layoutOf(state, "skins", { isOwnerKnown: true })}
+      />
       <OwnThings t={t} state={state} owner={id} kinds={OWN.filter(state.hasKind)} />
-      <ThingTiles state={state} title={t("themes")} kind="themes" things={sameNamed} />
+      <TileShelf
+        state={state}
+        title={t("themes")}
+        things={sameNamed}
+        layout={layoutOf(state, "themes")}
+      />
     </>
   );
 };

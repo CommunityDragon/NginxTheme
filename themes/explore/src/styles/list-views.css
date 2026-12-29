@@ -1,5 +1,5 @@
 /* Lists of a game's things with filters over them, tiles with pictures, and the page of one of them
-   (?view=cards, ?view=fighters, ?view=agents). What pages with numbers have too is in number-views.css */
+   (?view=cards, ?view=fighters, ?view=agents, ?view=skins). What pages with numbers have too is in number-views.css */
 
 /* ---- the filters ---- */
 .list-filters {
@@ -142,7 +142,7 @@
 .art-tile.is-square .art-tile__picture {
   aspect-ratio: 1;
 }
-a.art-tile:hover .art-tile__picture {
+:is(a.art-tile:hover .art-tile__picture, a.art-page__picture:hover) {
   box-shadow:
     0 0 0 2px var(--bg),
     0 0 0 4px var(--hover-strong);
@@ -444,6 +444,14 @@ a.name-row:hover {
 .art-page.is-banner {
   grid-template-columns: minmax(0, 1fr);
 }
+/* one picture, and nothing beside it */
+.art-page.is-alone {
+  grid-template-columns: minmax(0, 640px);
+}
+/* small in the game too */
+.art-page.is-square.is-small {
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+}
 .art-page.is-banner .art-page__picture {
   aspect-ratio: 8 / 1;
 }
@@ -487,6 +495,15 @@ a.name-row:hover {
   /* on its way, and as high as nobody knows */
   .list-pages .art-page[aria-busy] .numbers-card {
     display: none;
+  }
+}
+@media (max-width: 760px) {
+  .art-page.is-square.is-small {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .art-page.is-small .art-page__picture {
+    justify-self: center;
+    width: 220px;
   }
 }
 @media (max-width: 640px) {

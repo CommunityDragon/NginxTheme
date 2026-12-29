@@ -2,6 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { Icon } from "../../../components/Icon";
+import { VideoScreen } from "../../../components/VideoScreen";
 import type { Translate } from "../../../lib/dict";
 import { partOf } from "../../../lib/list-address";
 import { fileUrl, pictureOf } from "../../../lib/version-pictures";
@@ -9,7 +10,6 @@ import type { FightersState } from "../state/fighters";
 import type { Fighter, Move } from "../state/files";
 import { langOf } from "../state/library";
 import { Keys } from "./Keys";
-import { VideoScreen } from "./VideoScreen";
 
 /** MoveCard's props */
 export interface MoveCardProps {
@@ -61,7 +61,7 @@ export const MoveCard: FunctionComponent<MoveCardProps> = ({ t, state, fighter, 
           label={label}
           isPlaying={state.playing.value === part}
           onStart={() => state.play(part)}
-          isMove
+          isLoop
         />
       )}
       {notes.length > 0 && <p class="move-card__notes">{notes.join(" · ")}</p>}
