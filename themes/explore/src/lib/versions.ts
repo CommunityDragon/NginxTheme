@@ -15,14 +15,17 @@ export interface VersionFolder {
   mtime: string;
 }
 
-/** the game's versions, newest first, after its test server if it has one */
+/** the game's versions, newest first, after its test server if it has one. The number that only the test
+ *  server has so far is the same folder, and is left out */
 export async function versionFoldersOf(
   game: string,
   signal: AbortSignal,
 ): Promise<VersionFolder[]> {
   const folders = await askService<VersionFolder[]>(serviceUrl("json", `/${game}/`), signal);
+  const timeOf = (name: string) => folders.find((folder) => folder.name === name)?.mtime;
+  const testTime = timeOf(TEST_SERVER) === timeOf("latest") ? undefined : timeOf(TEST_SERVER);
   const numbered = folders
-    .filter(({ name }) => NUMBERED.test(name))
+    .filter(({ name, mtime }) => NUMBERED.test(name) && mtime !== testTime)
     .sort((a, b) => byVersion(b.name, a.name));
   return [...folders.filter(({ name }) => name === TEST_SERVER), ...numbered];
 }
@@ -52,4 +55,6 @@ export const versionShown = (versions: string[], channel: string) =>
 
 /** the version before one, "" for the oldest */
 export const versionBefore = (versions: string[], version: string) =>
-  versions[versions.indexOf(version) + 1] ?? "";
+  versions.find(
+    (name) => name !== TEST_SERVER && (version === TEST_SERVER || byVersion(name, version) < 0),
+  ) ?? "";

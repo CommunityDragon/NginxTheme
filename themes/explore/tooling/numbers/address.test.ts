@@ -7,7 +7,7 @@ import {
   picksFrom,
   picksInAddress,
 } from "../../src/extensions/numbers/state/address.ts";
-import { releaseTimes } from "../../src/lib/versions.ts";
+import { releaseTimes, versionBefore, versionShown, versionsOf } from "../../src/lib/versions.ts";
 
 const picksOf = (search: string) => {
   Object.assign(globalThis, { location: { search } });
@@ -54,4 +54,22 @@ test("a folder that was written again does not say when its patch came out", () 
     { name: "13.1", mtime: "Wed, 11 Jan 2023 10:00:00 GMT" },
   ];
   assert.deepEqual([...releaseTimes(folders).keys()], ["13.4", "13.1"]);
+});
+
+test("the test server's own number is not a version of its own", async () => {
+  const listing = (times: Record<string, string>) => {
+    const folders = Object.entries(times).map(([name, mtime]) => ({ name, mtime }));
+    globalThis.fetch = async () => Response.json(folders);
+    return versionsOf("tft", new AbortController().signal);
+  };
+  const early = await listing({ "19.1": "a", "19.2": "b", "19.3": "c", latest: "b", pbe: "c" });
+  assert.deepEqual(early, ["pbe", "19.2", "19.1"]);
+  assert.equal(versionShown(early, "latest"), "19.2");
+  assert.equal(versionBefore(early, "pbe"), "19.2");
+  assert.equal(versionBefore(early, "19.3"), "19.2");
+  assert.equal(versionBefore(early, "19.1"), "");
+
+  // until the next one comes, both servers have the same
+  const late = await listing({ "19.2": "b", "19.3": "c", latest: "c", pbe: "c" });
+  assert.deepEqual(late, ["pbe", "19.3", "19.2"]);
 });
