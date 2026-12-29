@@ -197,5 +197,21 @@
   "by_attackRange": "dosahu útoků",
   "by_healShieldPower": "síly léčení a štítů",
   "by_per_stack": "za náboj",
-  "by_mana": "many"
+  "by_mana": "many",
+  "overview": "Přehled",
+  "texts": "Texty",
+  "findText": "Najít text nebo jeho klíč",
+  "noTexts": "K tomuto patchi nejsou žádné texty.",
+  "noTextFits": "Žádný text neodpovídá.",
+  "allTexts": "Zobrazit všechny texty",
+  "generated": "Složené popisky",
+  "emptyText": "Prázdné",
+  "copyKey": "Kopírovat klíč",
+  "group_augments": "Augmentace a režimy",
+  "group_skins": "Skiny",
+  "group_collection": "Ikony a kořist",
+  "group_events": "Události",
+  "group_tft": "TFT",
+  "group_client": "Klient",
+  "group_other": "Ostatní"
 }

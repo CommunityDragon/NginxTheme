@@ -197,5 +197,21 @@
   "by_attackRange": "дальность атаки",
   "by_healShieldPower": "сила лечения и щитов",
   "by_per_stack": "за заряд",
-  "by_mana": "мана"
+  "by_mana": "мана",
+  "overview": "Обзор",
+  "texts": "Тексты",
+  "findText": "Найти текст или ключ",
+  "noTexts": "Для этого патча нет текстов.",
+  "noTextFits": "Нет подходящих текстов.",
+  "allTexts": "Показать все тексты",
+  "generated": "Составные подсказки",
+  "emptyText": "Пусто",
+  "copyKey": "Скопировать ключ",
+  "group_augments": "Аугментации и режимы",
+  "group_skins": "Образы",
+  "group_collection": "Иконки и добыча",
+  "group_events": "События",
+  "group_tft": "TFT",
+  "group_client": "Клиент",
+  "group_other": "Другое"
 }

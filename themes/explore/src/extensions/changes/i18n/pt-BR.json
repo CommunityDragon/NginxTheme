@@ -194,5 +194,21 @@
   "by_attackRange": "alcance de ataque",
   "by_healShieldPower": "poder de cura e escudo",
   "by_per_stack": "por acúmulo",
-  "by_mana": "mana"
+  "by_mana": "mana",
+  "overview": "Visão geral",
+  "texts": "Textos",
+  "findText": "Buscar texto ou chave",
+  "noTexts": "Não há textos para esta atualização.",
+  "noTextFits": "Nenhum texto encontrado.",
+  "allTexts": "Mostrar todos os textos",
+  "generated": "Descrições combinadas",
+  "emptyText": "Vazio",
+  "copyKey": "Copiar a chave",
+  "group_augments": "Aprimoramentos e modos",
+  "group_skins": "Skins",
+  "group_collection": "Ícones e itens",
+  "group_events": "Eventos",
+  "group_tft": "TFT",
+  "group_client": "Cliente",
+  "group_other": "Outros"
 }

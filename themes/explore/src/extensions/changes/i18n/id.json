@@ -188,5 +188,21 @@
   "by_attackRange": "Attack Range",
   "by_healShieldPower": "Heal and Shield Power",
   "by_per_stack": "per stack",
-  "by_mana": "Mana"
+  "by_mana": "Mana",
+  "overview": "Ringkasan",
+  "texts": "Teks",
+  "findText": "Cari teks atau kuncinya",
+  "noTexts": "Tidak ada teks untuk patch ini.",
+  "noTextFits": "Tidak ada teks yang cocok.",
+  "allTexts": "Tampilkan semua teks",
+  "generated": "Tooltip gabungan",
+  "emptyText": "Kosong",
+  "copyKey": "Salin kunci",
+  "group_augments": "Augment dan mode",
+  "group_skins": "Skin",
+  "group_collection": "Icon dan loot",
+  "group_events": "Event",
+  "group_tft": "TFT",
+  "group_client": "Klien",
+  "group_other": "Lainnya"
 }

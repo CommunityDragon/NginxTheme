@@ -188,5 +188,21 @@
   "by_attackRange": "射程距離",
   "by_healShieldPower": "体力回復効果およびシールド量",
   "by_per_stack": "スタックごと",
-  "by_mana": "マナ"
+  "by_mana": "マナ",
+  "overview": "概要",
+  "texts": "テキスト",
+  "findText": "テキストやキーを検索",
+  "noTexts": "このパッチのテキストはありません。",
+  "noTextFits": "該当するテキストはありません。",
+  "allTexts": "すべてのテキストを表示",
+  "generated": "結合されたツールチップ",
+  "emptyText": "空",
+  "copyKey": "キーをコピー",
+  "group_augments": "オーグメントとモード",
+  "group_skins": "スキン",
+  "group_collection": "アイコンと戦利品",
+  "group_events": "イベント",
+  "group_tft": "TFT",
+  "group_client": "クライアント",
+  "group_other": "その他"
 }

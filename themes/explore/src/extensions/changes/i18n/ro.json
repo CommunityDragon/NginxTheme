@@ -194,5 +194,21 @@
   "by_attackRange": "rază de atac",
   "by_healShieldPower": "puterea vindecării și scuturilor",
   "by_per_stack": "per cumul",
-  "by_mana": "mană"
+  "by_mana": "mană",
+  "overview": "Prezentare",
+  "texts": "Texte",
+  "findText": "Caută un text sau cheia lui",
+  "noTexts": "Nu există texte pentru acest patch.",
+  "noTextFits": "Niciun text nu se potrivește.",
+  "allTexts": "Arată toate textele",
+  "generated": "Descrieri combinate",
+  "emptyText": "Gol",
+  "copyKey": "Copiază cheia",
+  "group_augments": "Augmentări și moduri",
+  "group_skins": "Skin-uri",
+  "group_collection": "Iconițe și pradă",
+  "group_events": "Evenimente",
+  "group_tft": "TFT",
+  "group_client": "Client",
+  "group_other": "Altele"
 }

@@ -76,7 +76,7 @@ function PatchRows({ t, changes, word }: RowsProps & { t: Translate }) {
         <a
           class={isPicked ? "side-list__item on" : "side-list__item"}
           aria-current={isPicked ? "page" : undefined}
-          href={`/${changes.game}/${patch}/${addressOf({})}`}
+          href={`/${changes.game}/${patch}/${changes.addressInPatch.value}`}
         >
           <span class="side-list__text">{nameOf(patch)}</span>
           <span class="side-list__hint">{inShort(info, t)}</span>

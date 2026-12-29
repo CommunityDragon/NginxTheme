@@ -1,0 +1,42 @@
+// The address of the "What changed" page (src/extensions/changes/state/address.ts).
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  addressOf,
+  EVERY_TEXT,
+  picksInAddress,
+  wordInAddress,
+} from "../../src/extensions/changes/state/address.ts";
+
+/** opens an address and writes it again from what was read */
+function again(search: string, game = "lol") {
+  Object.assign(globalThis, { location: { search } });
+  return addressOf(picksInAddress(game), wordInAddress());
+}
+
+test("an address opens what it was made from", () => {
+  for (const search of [
+    "?view=changes",
+    "?view=changes&champion=ahri",
+    "?view=changes&build=2026-12-18&files=game/assets",
+    "?view=changes&texts=all",
+    "?view=changes&texts=items&fate=changed&generated=1&find=boots",
+  ]) {
+    assert.equal(again(search), search);
+  }
+});
+
+test("filters nobody knows are left out", () => {
+  assert.equal(again("?view=changes&texts=nothing&fate=lost"), "?view=changes&texts=all");
+});
+
+test("a champion, a build and Teamfight Tactics have no texts", () => {
+  assert.equal(again("?view=changes&texts=all", "tft"), "?view=changes");
+  assert.equal(again("?view=changes&champion=ahri&texts=all"), "?view=changes&champion=ahri");
+  assert.equal(again("?view=changes&build=2026-12-18&texts=all"), "?view=changes&build=2026-12-18");
+});
+
+test("a search is only written with the texts", () => {
+  assert.equal(addressOf({}, "boots"), "?view=changes");
+  assert.equal(addressOf({ texts: EVERY_TEXT }, " a b "), "?view=changes&texts=all&find=a+b");
+});

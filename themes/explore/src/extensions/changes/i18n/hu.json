@@ -191,5 +191,21 @@
   "by_attackRange": "támadási hatótáv",
   "by_healShieldPower": "gyógyítás- és pajzserő",
   "by_per_stack": "halmazonként",
-  "by_mana": "mana"
+  "by_mana": "mana",
+  "overview": "Áttekintés",
+  "texts": "Szövegek",
+  "findText": "Szöveg vagy kulcs keresése",
+  "noTexts": "Ehhez a frissítéshez nincsenek szövegek.",
+  "noTextFits": "Nincs megfelelő szöveg.",
+  "allTexts": "Minden szöveg mutatása",
+  "generated": "Összetett leírások",
+  "emptyText": "Üres",
+  "copyKey": "Kulcs másolása",
+  "group_augments": "Erősítések és módok",
+  "group_skins": "Kinézetek",
+  "group_collection": "Ikonok és zsákmány",
+  "group_events": "Események",
+  "group_tft": "TFT",
+  "group_client": "Kliens",
+  "group_other": "Egyéb"
 }

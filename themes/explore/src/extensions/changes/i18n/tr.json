@@ -191,5 +191,21 @@
   "by_attackRange": "saldırı menzili",
   "by_healShieldPower": "iyileştirme ve kalkan gücü",
   "by_per_stack": "yük başına",
-  "by_mana": "mana"
+  "by_mana": "mana",
+  "overview": "Genel bakış",
+  "texts": "Metinler",
+  "findText": "Metin ya da anahtar bul",
+  "noTexts": "Bu yama için metin yok.",
+  "noTextFits": "Uyan metin yok.",
+  "allTexts": "Tüm metinleri göster",
+  "generated": "Birleşik ipuçları",
+  "emptyText": "Boş",
+  "copyKey": "Anahtarı kopyala",
+  "group_augments": "Eklentiler ve modlar",
+  "group_skins": "Kostümler",
+  "group_collection": "Simgeler ve ganimet",
+  "group_events": "Etkinlikler",
+  "group_tft": "TFT",
+  "group_client": "İstemci",
+  "group_other": "Diğer"
 }

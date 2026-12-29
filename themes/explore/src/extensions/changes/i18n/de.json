@@ -191,5 +191,21 @@
   "by_attackRange": "Angriffsreichweite",
   "by_healShieldPower": "Heil- und Schildstärke",
   "by_per_stack": "pro Stapel",
-  "by_mana": "Mana"
+  "by_mana": "Mana",
+  "overview": "Übersicht",
+  "texts": "Texte",
+  "findText": "Text oder Schlüssel suchen",
+  "noTexts": "Für diesen Patch gibt es keine Texte.",
+  "noTextFits": "Kein Text passt.",
+  "allTexts": "Alle Texte zeigen",
+  "generated": "Kombinierte Tooltips",
+  "emptyText": "Leer",
+  "copyKey": "Schlüssel kopieren",
+  "group_augments": "Augmentierungen und Modi",
+  "group_skins": "Skins",
+  "group_collection": "Symbole und Beute",
+  "group_events": "Events",
+  "group_tft": "TFT",
+  "group_client": "Client",
+  "group_other": "Sonstiges"
 }

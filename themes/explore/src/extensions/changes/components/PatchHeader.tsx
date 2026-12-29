@@ -20,9 +20,9 @@ export const PatchHeader: FunctionComponent<PatchHeaderProps> = ({ t, changes })
   const version = changes.version.value;
   const patch = changes.patch.value;
   const { build } = changes.picks.value;
-  const find = t("find");
+  const find = t(changes.texts.isShown.value ? "findText" : "find");
   const patches = changes.patches.value.map((one) => ({
-    value: `/${changes.game}/${one.patch}/${addressOf({})}`,
+    value: `/${changes.game}/${one.patch}/${changes.addressInPatch.value}`,
     name: patchName(one.patch, t),
     id: one.patch,
   }));
@@ -65,9 +65,7 @@ export const PatchHeader: FunctionComponent<PatchHeaderProps> = ({ t, changes })
             value={changes.filter.value}
             placeholder={find}
             aria-label={find}
-            onInput={(e) => {
-              changes.filter.value = e.currentTarget.value;
-            }}
+            onInput={(e) => changes.type(e.currentTarget.value)}
           />
           <kbd>/</kbd>
         </label>

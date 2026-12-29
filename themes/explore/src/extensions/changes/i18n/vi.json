@@ -188,5 +188,21 @@
   "by_attackRange": "tầm đánh",
   "by_healShieldPower": "sức mạnh hồi máu và lá chắn",
   "by_per_stack": "mỗi cộng dồn",
-  "by_mana": "năng lượng"
+  "by_mana": "năng lượng",
+  "overview": "Tổng quan",
+  "texts": "Văn bản",
+  "findText": "Tìm văn bản hoặc khóa",
+  "noTexts": "Phiên bản này không có văn bản nào.",
+  "noTextFits": "Không có văn bản phù hợp.",
+  "allTexts": "Hiện tất cả văn bản",
+  "generated": "Chú thích kết hợp",
+  "emptyText": "Trống",
+  "copyKey": "Sao chép khóa",
+  "group_augments": "Nâng cấp và chế độ",
+  "group_skins": "Trang phục",
+  "group_collection": "Biểu tượng và chiến lợi phẩm",
+  "group_events": "Sự kiện",
+  "group_tft": "TFT",
+  "group_client": "Ứng dụng",
+  "group_other": "Khác"
 }

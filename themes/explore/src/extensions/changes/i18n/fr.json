@@ -194,5 +194,21 @@
   "by_attackRange": "portée d’attaque",
   "by_healShieldPower": "efficacité des soins et boucliers",
   "by_per_stack": "par effet cumulé",
-  "by_mana": "mana"
+  "by_mana": "mana",
+  "overview": "Aperçu",
+  "texts": "Textes",
+  "findText": "Chercher un texte ou sa clé",
+  "noTexts": "Il n'y a pas de textes pour ce patch.",
+  "noTextFits": "Aucun texte ne correspond.",
+  "allTexts": "Afficher tous les textes",
+  "generated": "Infobulles combinées",
+  "emptyText": "Vide",
+  "copyKey": "Copier la clé",
+  "group_augments": "Optimisations et modes",
+  "group_skins": "Skins",
+  "group_collection": "Icônes et butin",
+  "group_events": "Événements",
+  "group_tft": "TFT",
+  "group_client": "Client",
+  "group_other": "Autres"
 }

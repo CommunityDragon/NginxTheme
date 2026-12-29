@@ -11,6 +11,8 @@ export interface Champion {
   icon: string;
   /** what the filter looks in */
   words: string;
+  /** League's, which the ids of its skins begin with */
+  id?: number;
   /** the TFT set it was in, when that is not today's */
   oldSet?: number;
 }

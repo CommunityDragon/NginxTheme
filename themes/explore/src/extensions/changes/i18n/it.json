@@ -194,5 +194,21 @@
   "by_attackRange": "gittata d’attacco",
   "by_healShieldPower": "potenza cure e scudi",
   "by_per_stack": "per carica",
-  "by_mana": "mana"
+  "by_mana": "mana",
+  "overview": "Panoramica",
+  "texts": "Testi",
+  "findText": "Trova un testo o la chiave",
+  "noTexts": "Non ci sono testi per questa patch.",
+  "noTextFits": "Nessun testo corrisponde.",
+  "allTexts": "Mostra tutti i testi",
+  "generated": "Descrizioni combinate",
+  "emptyText": "Vuoto",
+  "copyKey": "Copia la chiave",
+  "group_augments": "Impianti e modalità",
+  "group_skins": "Aspetti",
+  "group_collection": "Icone e bottino",
+  "group_events": "Eventi",
+  "group_tft": "TFT",
+  "group_client": "Client",
+  "group_other": "Altro"
 }

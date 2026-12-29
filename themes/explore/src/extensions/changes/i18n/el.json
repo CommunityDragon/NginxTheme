@@ -191,5 +191,21 @@
   "by_attackRange": "εμβέλεια επίθεσης",
   "by_healShieldPower": "ισχύς θεραπείας και ασπίδας",
   "by_per_stack": "ανά στοίβα",
-  "by_mana": "μάνα"
+  "by_mana": "μάνα",
+  "overview": "Επισκόπηση",
+  "texts": "Κείμενα",
+  "findText": "Βρες κείμενο ή κλειδί",
+  "noTexts": "Δεν υπάρχουν κείμενα για αυτή την έκδοση.",
+  "noTextFits": "Κανένα κείμενο δεν ταιριάζει.",
+  "allTexts": "Εμφάνιση όλων των κειμένων",
+  "generated": "Συνδυασμένες επεξηγήσεις",
+  "emptyText": "Κενό",
+  "copyKey": "Αντιγραφή κλειδιού",
+  "group_augments": "Ενισχύσεις και τρόποι",
+  "group_skins": "Αμφιέσεις",
+  "group_collection": "Εικονίδια και λάφυρα",
+  "group_events": "Εκδηλώσεις",
+  "group_tft": "TFT",
+  "group_client": "Client",
+  "group_other": "Άλλα"
 }

@@ -1,5 +1,6 @@
 // What the server wrote down (Server repo, changes/), under /changes/lol/ and /changes/tft/.
 import { askService, ServiceError } from "../../../lib/service";
+import type { TextsFile } from "./texts";
 
 /** a name or a description: English always, Chinese where it differs */
 export interface Text {
@@ -151,3 +152,42 @@ export async function changedFiles(folder: string, signal: AbortSignal) {
   }
   return await response.text();
 }
+
+/** a champion, an ability, an item, a rune or an augment in cdragon/names/<language>.json */
+export interface NamedThing {
+  kind: string;
+  /** "ahri", "3078" */
+  key: string;
+  /** an ability's */
+  slot?: string;
+  name: string;
+  /** below the patch's folder */
+  icon?: string;
+}
+
+const ENGLISH = "en_us";
+
+/** a file each language has of its own, in English when this one has none */
+async function inLanguage<File>(folder: string, locale: string, signal: AbortSignal) {
+  const load = async (language: string) => ({
+    file: await askService<File>(`${folder}/${language}.json`, signal),
+    locale: language,
+  });
+  try {
+    return await load(locale);
+  } catch (error) {
+    const isMissing = error instanceof ServiceError && error.status === NOT_FOUND;
+    if (!isMissing || locale === ENGLISH) {
+      throw error;
+    }
+    return load(ENGLISH);
+  }
+}
+
+/** the texts a patch of League added, changed and removed, and the language they are in */
+export const textChanges = (patch: string, locale: string, signal: AbortSignal) =>
+  inLanguage<TextsFile>(`/lol/${patch}/cdragon/texts/changes/lol`, locale || ENGLISH, signal);
+
+/** what the things of a patch of League are called */
+export const namesOfPatch = (patch: string, locale: string, signal: AbortSignal) =>
+  inLanguage<{ names: NamedThing[] }>(`/lol/${patch}/cdragon/names`, locale || ENGLISH, signal);

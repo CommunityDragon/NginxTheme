@@ -188,5 +188,21 @@
   "by_attackRange": "공격 사거리",
   "by_healShieldPower": "회복 및 보호막 효과",
   "by_per_stack": "중첩당",
-  "by_mana": "마나"
+  "by_mana": "마나",
+  "overview": "개요",
+  "texts": "텍스트",
+  "findText": "텍스트 또는 키 찾기",
+  "noTexts": "이 패치에는 텍스트가 없습니다.",
+  "noTextFits": "맞는 텍스트가 없습니다.",
+  "allTexts": "모든 텍스트 보기",
+  "generated": "조합된 툴팁",
+  "emptyText": "비어 있음",
+  "copyKey": "키 복사",
+  "group_augments": "증강 및 모드",
+  "group_skins": "스킨",
+  "group_collection": "아이콘 및 전리품",
+  "group_events": "이벤트",
+  "group_tft": "TFT",
+  "group_client": "클라이언트",
+  "group_other": "기타"
 }

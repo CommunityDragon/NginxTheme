@@ -191,5 +191,21 @@
   "by_attackRange": "attack range",
   "by_healShieldPower": "heal en shield power",
   "by_per_stack": "per stack",
-  "by_mana": "mana"
+  "by_mana": "mana",
+  "overview": "Overzicht",
+  "texts": "Teksten",
+  "findText": "Zoek een tekst of sleutel",
+  "noTexts": "Er zijn geen teksten voor deze patch.",
+  "noTextFits": "Geen tekst past.",
+  "allTexts": "Toon alle teksten",
+  "generated": "Samengestelde tooltips",
+  "emptyText": "Leeg",
+  "copyKey": "Sleutel kopiëren",
+  "group_augments": "Augments en modi",
+  "group_skins": "Skins",
+  "group_collection": "Icons en buit",
+  "group_events": "Events",
+  "group_tft": "TFT",
+  "group_client": "Client",
+  "group_other": "Overig"
 }

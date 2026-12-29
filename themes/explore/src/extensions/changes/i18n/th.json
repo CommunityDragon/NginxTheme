@@ -188,5 +188,21 @@
   "by_attackRange": "ระยะการโจมตี",
   "by_healShieldPower": "พลังฮีลและโล่",
   "by_per_stack": "ต่อสแต็ก",
-  "by_mana": "มานา"
+  "by_mana": "มานา",
+  "overview": "ภาพรวม",
+  "texts": "ข้อความ",
+  "findText": "ค้นหาข้อความหรือคีย์",
+  "noTexts": "แพตช์นี้ไม่มีข้อความ",
+  "noTextFits": "ไม่พบข้อความ",
+  "allTexts": "แสดงข้อความทั้งหมด",
+  "generated": "คำอธิบายแบบรวม",
+  "emptyText": "ว่างเปล่า",
+  "copyKey": "คัดลอกคีย์",
+  "group_augments": "Augment และโหมด",
+  "group_skins": "สกิน",
+  "group_collection": "ไอคอนและของรางวัล",
+  "group_events": "อีเวนต์",
+  "group_tft": "TFT",
+  "group_client": "ไคลเอนต์",
+  "group_other": "อื่น ๆ"
 }

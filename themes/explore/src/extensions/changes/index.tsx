@@ -4,11 +4,14 @@
 // The setup makes the state (state/changes.ts, signals) and renders its two parts: the patches and the
 // champions in #side (view.side), and what changed in #center (view.center).
 import { defineExtension } from "../../api";
+import { connectCopyButtons } from "../../lib/clipboard";
 import { focusOnSlash } from "../../lib/focus-on-slash";
 import "../../styles/change-rows.css";
 import "../../styles/game-views.css";
 import "../../styles/tool-views.css";
 import "../../styles/side-views.css";
+import "../../styles/number-views.css";
+import "../../styles/list-views.css";
 import "./changes.css";
 import { ChangesSide } from "./components/ChangesSide";
 import { ChangesView } from "./components/ChangesView";
@@ -20,7 +23,8 @@ export default defineExtension<typeof manifest>((ext) => {
   const changes = createChanges(route.patch || route.home, t, signal);
   page.render("view.side", <ChangesSide t={t} changes={changes} />);
   const center = page.render("view.center", <ChangesView t={t} changes={changes} />, {
-    class: "changes",
+    class: "numbers changes",
   });
   focusOnSlash(center, signal);
+  connectCopyButtons(ext, center);
 });

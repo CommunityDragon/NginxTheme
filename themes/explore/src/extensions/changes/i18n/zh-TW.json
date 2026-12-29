@@ -188,5 +188,21 @@
   "by_attackRange": "攻擊距離",
   "by_healShieldPower": "治療和護盾強度",
   "by_per_stack": "每層",
-  "by_mana": "魔力"
+  "by_mana": "魔力",
+  "overview": "總覽",
+  "texts": "文字",
+  "findText": "尋找文字或鍵名",
+  "noTexts": "這個版本沒有文字。",
+  "noTextFits": "沒有符合的文字。",
+  "allTexts": "顯示全部文字",
+  "generated": "組合提示",
+  "emptyText": "空白",
+  "copyKey": "複製鍵名",
+  "group_augments": "增幅裝置與模式",
+  "group_skins": "造型",
+  "group_collection": "頭像與戰利品",
+  "group_events": "活動",
+  "group_tft": "聯盟戰棋",
+  "group_client": "用戶端",
+  "group_other": "其他"
 }

@@ -188,5 +188,21 @@
   "by_attackRange": "攻击距离",
   "by_healShieldPower": "治疗和护盾强度",
   "by_per_stack": "每层",
-  "by_mana": "法力值"
+  "by_mana": "法力值",
+  "overview": "概览",
+  "texts": "文本",
+  "findText": "查找文本或键名",
+  "noTexts": "这个版本没有文本。",
+  "noTextFits": "没有符合的文本。",
+  "allTexts": "显示全部文本",
+  "generated": "组合提示",
+  "emptyText": "空",
+  "copyKey": "复制键名",
+  "group_augments": "强化符文和模式",
+  "group_skins": "皮肤",
+  "group_collection": "头像和战利品",
+  "group_events": "活动",
+  "group_tft": "云顶之弈",
+  "group_client": "客户端",
+  "group_other": "其他"
 }

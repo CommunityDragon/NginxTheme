@@ -197,5 +197,21 @@
   "by_attackRange": "zasięg ataku",
   "by_healShieldPower": "siła leczenia i tarcz",
   "by_per_stack": "za ładunek",
-  "by_mana": "mana"
+  "by_mana": "mana",
+  "overview": "Przegląd",
+  "texts": "Teksty",
+  "findText": "Znajdź tekst lub klucz",
+  "noTexts": "Brak tekstów dla tego patcha.",
+  "noTextFits": "Żaden tekst nie pasuje.",
+  "allTexts": "Pokaż wszystkie teksty",
+  "generated": "Złożone opisy",
+  "emptyText": "Pusty",
+  "copyKey": "Kopiuj klucz",
+  "group_augments": "Ulepszenia i tryby",
+  "group_skins": "Skórki",
+  "group_collection": "Ikony i łupy",
+  "group_events": "Wydarzenia",
+  "group_tft": "TFT",
+  "group_client": "Klient",
+  "group_other": "Inne"
 }

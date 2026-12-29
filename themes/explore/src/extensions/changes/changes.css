@@ -402,6 +402,116 @@ section.changes-card {
   font-size: 12.5px;
   text-align: right;
 }
+/* ---- texts ---- */
+/* the footer stays where it is while they load, and when a filter leaves few of them */
+.changes-texts {
+  min-height: 100vh;
+}
+.changes-texts > .changes-jumps + .changes-group {
+  margin-top: 14px;
+}
+/* every filter is always there, and has room for its number: nothing moves when that comes */
+.changes-texts > .changes-jumps {
+  flex-wrap: wrap;
+  height: auto;
+  margin-bottom: 14px;
+  overflow: visible;
+}
+.changes-texts > .changes-jumps .num {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: center;
+}
+.changes-jumps .chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.changes-texts__blank {
+  height: 22px;
+}
+.changes-texts .changes-part:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.changes-text {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 18px;
+  padding: 4px 0 4px 17px;
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.changes-text::before {
+  position: absolute;
+  top: 10px;
+  left: 0;
+}
+.changes-text .game-text {
+  font-size: inherit;
+  line-height: inherit;
+}
+.changes-text.is-removed .changes-text__words,
+.changes-text__none {
+  color: var(--muted);
+}
+.changes-text__words {
+  max-width: 100%;
+}
+.changes-text__sides {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 22px;
+  overflow-wrap: anywhere;
+}
+.changes-text__side:last-child .text-diff {
+  color: var(--fg);
+}
+/* read out; seen where one version is under the other */
+.changes-text__when {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.changes-text__keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  min-width: 0;
+}
+.changes-text__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--faint);
+  font: 11.5px / 20px var(--mono);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.changes-text__key .i {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  opacity: 0;
+}
+.changes-text__more {
+  color: var(--muted);
+  font-size: 12px;
+}
+.changes-text__key:hover,
+.changes-text__more:hover {
+  color: var(--fg);
+}
+.changes-text__key:is(:hover, :focus-visible) .i {
+  opacity: 1;
+}
+
 /* a dot in front says what happened to the files */
 .changes :is(.is-added, .is-changed, .is-moved, .is-removed)::before {
   content: "";
@@ -448,6 +558,34 @@ section.changes-card {
   .changes-card {
     padding: 12px;
   }
+  .changes-texts > .changes-jumps {
+    flex-wrap: nowrap;
+    margin-bottom: 10px;
+    overflow: auto hidden;
+  }
+  .changes-text + .changes-text {
+    margin-top: 12px;
+  }
+  .changes-text__sides {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  .changes-text__when {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--faint);
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .changes-text__far > span {
+    display: none;
+  }
+  .changes-text__far::after {
+    content: " … ";
+  }
   .changes-files__header .view-frame__find {
     flex: 1 1 100%;
     margin: 0;
@@ -473,6 +611,27 @@ section.changes-card {
   }
   .changes .text-link {
     padding: 12px 0;
+  }
+  .changes-jumps,
+  .changes-jumps .chip,
+  .changes .numbers-bar .tabs button,
+  .changes-texts .btn {
+    height: 44px;
+  }
+  .changes-text__key .i {
+    opacity: 1;
+  }
+  /* more to tap than there is to see */
+  .changes-text__key,
+  .changes-text__more {
+    position: relative;
+    min-width: 44px;
+  }
+  .changes-text__key::after,
+  .changes-text__more::after {
+    content: "";
+    position: absolute;
+    inset: -12px 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
