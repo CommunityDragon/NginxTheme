@@ -36,6 +36,7 @@ import {
 import { fit } from "../../lib/fit";
 import { pageUrl } from "../../lib/page-url";
 import { kindOf, type Row, readyRows, settle } from "../../lib/rows";
+import { currentVersion } from "../../lib/stored-versions";
 import type manifest from "./manifest";
 import { cdnLinks } from "./state/cdn-link";
 import { listenClicks } from "./state/clicks";
@@ -47,7 +48,7 @@ import type { Preview } from "./state/preview";
 import { reveal } from "./state/reveal";
 import { sheet } from "./state/sheet";
 import { stickToolbar } from "./state/sticky-toolbar";
-import { currentVersion, showPanel } from "./state/storage";
+import { showPanel } from "./state/storage";
 import "./details.css";
 
 const doc = document;

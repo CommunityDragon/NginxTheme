@@ -1,5 +1,5 @@
 // What the panel keeps in localStorage (through CD): cd.prefs (nodet: the panel closed), cd.pins
-// (pathnames, folders end in "/") and cd.ver (the version each latest/pbe patch is on now).
+// (pathnames, folders end in "/").
 import { readList } from "../../../lib/lists";
 
 const prefs = (CD: CDGlobal) => {
@@ -30,13 +30,4 @@ export function togglePin(CD: CDGlobal, path: string) {
     JSON.stringify(pinned ? [...list, path] : list.filter((pinnedPath) => pinnedPath !== path)),
   );
   return pinned;
-}
-
-/** the version a latest/pbe patch is on now ("" when unknown) */
-export function currentVersion(CD: CDGlobal, patch: string) {
-  try {
-    return (JSON.parse(CD.getStored("cd.ver") || "{}") as Record<string, string>)[patch] || "";
-  } catch {
-    return "";
-  }
 }
