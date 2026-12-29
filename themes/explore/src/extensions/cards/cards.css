@@ -762,16 +762,26 @@ a.gift-row:hover {
   .card-filters .card-filters__find {
     height: 44px;
   }
-  .gift-links,
-  .star-item__before {
+  .gift-links {
     margin: 0;
     line-height: 44px;
   }
+  /* a long name takes a line of its own: the lines stay close, a finger still has its 44 pixels */
+  .star-item__before {
+    margin: 2px 0 0;
+    line-height: 30px;
+  }
   .gift-links + .star-item__before {
-    margin-top: -10px;
+    margin-top: -8px;
   }
   .star-item__before button {
+    position: relative;
     line-height: inherit;
+  }
+  .star-item__before button::after {
+    position: absolute;
+    inset: -7px 0;
+    content: "";
   }
   .keyword-row .chip {
     height: 44px;
