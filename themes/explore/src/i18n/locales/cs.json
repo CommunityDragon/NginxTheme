@@ -312,6 +312,8 @@
     "changesDesc": "Podívejte se, co patch League změnil na šampionech, předmětech a souborech.",
     "numbers": "Šampioni a předměty",
     "numbersDesc": "Skutečná čísla každé schopnosti, předmětu a runy na jakékoli úrovni.",
+    "tftset": "Šampioni a vlastnosti TFT",
+    "tftsetDesc": "Skutečná čísla každého šampiona, vlastnosti, předmětu a augmentace.",
     "compare": "Porovnat patche",
     "model": "3D prohlížeč",
     "modelDesc": "Otáčejte šampiony a jejich skiny a sledujte, jak se hýbou.",
@@ -362,6 +364,7 @@
     "inside": "Najdi text ve všech souborech JSON, textech a skriptech jednoho patche najednou.",
     "sounds": "Hlášky a efekty každého šampiona, hlasatelé a hudba k poslechu a stažení.",
     "numbers": "Skutečná čísla každé schopnosti, předmětu a runy na jakékoli úrovni.",
+    "tftset": "Každý šampion, vlastnost, předmět a augmentace sady se skutečnými čísly.",
     "changes": "Co změnil každý patch: šampioni, předměty a všechno nové.",
     "compare": "Jeden soubor ve dvou patchích a každá hodnota, řádek nebo obrázek, které se liší.",
     "model": "Otáčejte šampiony a jejich skiny a sledujte, jak se hýbou.",
@@ -627,6 +630,7 @@
       "sounds": "Poslechněte si a stáhněte hlášky a zvukové efekty každého šampiona z League of Legends.",
       "changes": "Podívejte se, co změnil každý patch: hodnoty šampionů a předmětů předtím a potom, všechno nové a soubory, které se liší.",
       "numbers": "Každá schopnost, předmět, runa a augmentace z League of Legends se skutečnými čísly. Vyber úroveň a předměty a podívej se, kolik vyjde poškození.",
+      "tftset": "Každý šampion, vlastnost, předmět a augmentace aktuální sady Teamfight Tactics se skutečnými čísly pro jednu, dvě i tři hvězdy.",
       "compare": "Dejte vedle sebe dva patche jednoho herního souboru a uvidíte každou hodnotu, řádek nebo obrázek, které se liší.",
       "model": "Otáčejte ve 3D šampiony z League of Legends a jejich skiny, sledujte jejich animace a stahujte modely.",
       "map": "Proleťte se ve 3D nad mapami League of Legends: Vyvolávačův žleb s každým drakem, Kvílející propast a všechny arény Teamfight Tactics.",
@@ -641,6 +645,7 @@
       "sounds": "{name} v {g}: všechny hlášky a zvukové efekty k poslechu a ke stažení.",
       "changes": "{name} v {g}: každé číslo a každý text, které patch změnil, před a po.",
       "numbers": "{name} v {g}: skutečná čísla za každým textem, pro každou úroveň a libovolné předměty.",
+      "tftset": "{name} v {g}: co umí v aktuální sadě, se skutečnými čísly.",
       "compare": "{name} v {g}: co se liší mezi dvěma patchi, hodnotu po hodnotě.",
       "model": "{name} v {g}: všechny skiny ve 3D k otáčení, s animacemi a modelem ke stažení."
     }

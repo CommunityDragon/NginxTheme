@@ -1,0 +1,79 @@
+// The view's main column: all things of a kind, or one of them.
+import type { FunctionComponent } from "preact";
+import { KindBar } from "../../../components/KindBar";
+import type { Translate } from "../../../lib/dict";
+import { KINDS } from "../state/address";
+import type { SetState } from "../state/tftset";
+import { AugmentPage } from "./AugmentPage";
+import { AugmentsOverview } from "./AugmentsOverview";
+import { AugmentTints } from "./AugmentTints";
+import { ChampionPage } from "./ChampionPage";
+import { ChampionsOverview } from "./ChampionsOverview";
+import { ItemPage } from "./ItemPage";
+import { ItemsOverview } from "./ItemsOverview";
+import { Notice } from "./Notice";
+import { TraitPage } from "./TraitPage";
+import { TraitsOverview } from "./TraitsOverview";
+
+/** TftsetView's props */
+export interface TftsetViewProps {
+  t: Translate;
+  state: SetState;
+}
+
+/** everything in #center */
+export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => {
+  const { kind, key } = state.picks.value;
+  const { filter, status } = state;
+  const inBar = {
+    value: filter.value,
+    hint: t(`find_${kind}`),
+    onInput: (value: string) => {
+      filter.value = value;
+    },
+  };
+  return (
+    <>
+      <KindBar
+        kinds={KINDS.map((id) => ({ id, title: t(id) }))}
+        shown={kind}
+        onShow={(id) =>
+          state.pick({ kind: KINDS.find((one) => one === id) ?? "champions", key: "" })
+        }
+        filter={key === "" ? inBar : undefined}
+      />
+      <AugmentTints />
+      {status.value === "done" ? <Page t={t} state={state} /> : <Notice t={t} state={state} />}
+    </>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  TftsetView.displayName = "TftsetView";
+}
+
+const OVERVIEWS = {
+  champions: ChampionsOverview,
+  traits: TraitsOverview,
+  items: ItemsOverview,
+  augments: AugmentsOverview,
+};
+
+function Page({ t, state }: TftsetViewProps) {
+  const { kind } = state.picks.value;
+  const { champion, trait, item, augment } = state;
+  if (champion.value) {
+    return <ChampionPage t={t} state={state} champion={champion.value} />;
+  }
+  if (trait.value) {
+    return <TraitPage t={t} state={state} trait={trait.value} />;
+  }
+  if (item.value) {
+    return <ItemPage t={t} state={state} item={item.value} />;
+  }
+  if (augment.value) {
+    return <AugmentPage t={t} state={state} augment={augment.value} />;
+  }
+  const Overview = OVERVIEWS[kind];
+  return <Overview t={t} state={state} />;
+}

@@ -26,7 +26,7 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
   return (
     <ThingHeader
       icon={listed?.icon}
-      isSign={kind === "augments"}
+      look={kind === "augments" ? "is-sign" : undefined}
       label={t(kind)}
       name={listed?.name ?? own?.name}
       lang={lang}

@@ -1,5 +1,16 @@
 // How a number of a game is written.
 
+/** a stat and its name (components/StatGrid) */
+export interface Stat {
+  id: string;
+  name: string;
+  /** of the name, when it is not in the page's language */
+  lang?: string;
+  value: string;
+  /** smaller, beside the value */
+  aside?: string;
+}
+
 const HUNDRED = 100;
 const TEN = 10;
 

@@ -1,16 +1,6 @@
 // Stats as the game's own panels have them: a cell for each, its name over its value.
 import type { FunctionComponent } from "preact";
-
-/** one cell */
-export interface Stat {
-  id: string;
-  name: string;
-  /** of the name, when it is not in the page's language */
-  lang?: string;
-  value: string;
-  /** smaller, beside the value */
-  aside?: string;
-}
+import type { Stat } from "../lib/amounts";
 
 /** StatGrid's props */
 export interface StatGridProps {

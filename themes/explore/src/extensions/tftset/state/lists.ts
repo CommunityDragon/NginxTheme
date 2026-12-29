@@ -1,0 +1,122 @@
+// The things of a kind as rows of a list and in groups: a picture, a name, and what a filter looks in.
+import { smallPicture } from "../../../lib/small-picture.ts";
+import type { Augment, Champion, Item, Trait } from "./files";
+import type { SetState } from "./tftset";
+
+/** one row */
+export interface Row {
+  key: string;
+  name: string;
+  /** a small picture */
+  icon: string;
+  /** the name and more, in lower case */
+  words: string;
+  /** in gold, of a champion */
+  cost?: number;
+  /** of an augment */
+  tier?: string | null;
+}
+
+const PICTURE = 80;
+
+/** the address of a thing's small picture; its file is below the version's folder */
+export const pictureOf = (version: string, icon: string) =>
+  smallPicture(`/${version}/${icon}`, PICTURE);
+
+const inOrder = (one: { name: string }, other: { name: string }) =>
+  one.name.localeCompare(other.name, window.CD.lang);
+
+/** the names of a champion's traits, or of those an augment is for */
+export const traitNames = (state: SetState, keys: string[]) =>
+  keys.flatMap((key) => state.byKey.traits.value.get(key)?.name ?? []);
+
+/** the champions of a trait, the cheapest first */
+export const championsOf = (state: SetState, { champions }: Trait) =>
+  champions
+    .flatMap((key) => state.byKey.champions.value.get(key) ?? [])
+    .sort((a, b) => a.cost - b.cost || inOrder(a, b));
+
+/** the breakpoints of a trait: "2 / 4 / 6". Some have two levels at the same one */
+export const stepsOf = ({ levels }: Trait) =>
+  [...new Set(levels.map(({ units }) => units))].join(" / ");
+
+/** what the filter looks in, besides the name */
+function moreWords(state: SetState, thing: Champion | Trait | Item | Augment) {
+  if ("cost" in thing) {
+    return traitNames(state, thing.traits);
+  }
+  if ("isUnique" in thing && "levels" in thing) {
+    return championsOf(state, thing).map(({ name }) => name);
+  }
+  return "tier" in thing ? [thing.description] : [];
+}
+
+/** whether what is typed in the filter is in its name or what belongs to it */
+export function isFound(state: SetState, thing: Champion | Trait | Item | Augment) {
+  const word = state.filter.value.trim().toLowerCase();
+  return word === "" || wordsOf(state, thing).includes(word);
+}
+
+const wordsOf = (state: SetState, thing: Champion | Trait | Item | Augment) =>
+  [thing.name, ...moreWords(state, thing)].join(" ").toLowerCase();
+
+/** the rows of the kind that shows, by name */
+export function rowsOf(state: SetState): Row[] {
+  const { kind } = state.picks.value;
+  const things: (Champion | Trait | Item | Augment)[] = [...state[kind].value].sort(inOrder);
+  return things.map((thing) => ({
+    key: thing.key,
+    name: thing.name,
+    icon: pictureOf(state.version, thing.icon),
+    words: wordsOf(state, thing),
+    cost: "cost" in thing ? thing.cost : undefined,
+    tier: "tier" in thing ? thing.tier : undefined,
+  }));
+}
+
+/** things under a heading */
+export interface Group<T> {
+  id: string;
+  things: T[];
+}
+
+/** the things of each of the ids, without the ids that have none */
+function grouped<T extends { name: string }>(
+  ids: string[],
+  things: T[],
+  idOf: (thing: T) => string,
+) {
+  return ids
+    .map(
+      (id): Group<T> => ({
+        id,
+        things: things.filter((thing) => idOf(thing) === id).sort(inOrder),
+      }),
+    )
+    .filter((group) => group.things.length > 0);
+}
+
+/** champions by what they cost */
+export function byCost(champions: Champion[]) {
+  const costs = [...new Set(champions.map(({ cost }) => cost))].sort((a, b) => a - b);
+  return grouped(costs.map(String), champions, ({ cost }) => String(cost));
+}
+
+const ITEM_KINDS = [
+  "craftable",
+  "component",
+  "emblem",
+  "radiant",
+  "artifact",
+  "support",
+  "consumable",
+  "special",
+];
+
+/** items by where they come from */
+export const byItemKind = (items: Item[]) => grouped(ITEM_KINDS, items, ({ kind }) => kind);
+
+export const TIERS = ["silver", "gold", "prismatic"];
+
+/** augments by tier; those without one are not offered */
+export const byTier = (augments: Augment[]) => grouped(TIERS, augments, ({ tier }) => tier ?? "");

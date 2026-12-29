@@ -1,5 +1,6 @@
 // All champions, items, runes or augments, in the order a player looks for them.
 import type { FunctionComponent } from "preact";
+import { FilterChips } from "../../../components/FilterChips";
 import { ThingTile, type TileThing } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
 import type { Kind } from "../state/address";
@@ -26,7 +27,13 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
   }
   return (
     <>
-      <Chips t={t} state={state} />
+      <FilterChips
+        chips={chipsOf(kind, t)}
+        picked={state.only.value}
+        onPick={(id) => {
+          state.only.value = id;
+        }}
+      />
       {kind === "champions" ? <Champions state={state} t={t} /> : <Things state={state} t={t} />}
     </>
   );
@@ -57,33 +64,12 @@ const STATS = [
 
 const CHIPS: Record<Kind, string[]> = { champions: ROLES, items: STATS, runes: [], augments: [] };
 
-/** roles of champions and stats of items; a second press shows all again */
-function Chips({ t, state }: OverviewProps) {
-  const { kind } = state.picks.value;
-  if (CHIPS[kind].length === 0) {
-    return null;
-  }
-  return (
-    <div class="numbers-chips">
-      {CHIPS[kind].map((chip) => {
-        const isOn = state.only.value === chip;
-        return (
-          <button
-            key={chip}
-            type="button"
-            class="chip"
-            aria-pressed={isOn}
-            onClick={() => {
-              state.only.value = isOn ? "" : chip;
-            }}
-          >
-            {kind === "champions" ? t(`role_${chip}`) : statName(chip, t)}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
+/** roles of champions and stats of items */
+const chipsOf = (kind: Kind, t: Translate) =>
+  CHIPS[kind].map((id) => ({
+    id,
+    name: kind === "champions" ? t(`role_${id}`) : statName(id, t),
+  }));
 
 const wordOf = (state: NumbersState) => state.filter.value.trim().toLowerCase();
 
@@ -162,6 +148,6 @@ function Things({ t, state }: OverviewProps) {
 const tileOf = (patch: string, kind: Kind, thing: Item | Rune | Augment): TileThing => ({
   name: thing.name,
   icon: pictureOf(patch, thing.icon),
-  isSign: kind === "augments",
+  look: kind === "augments" ? "is-sign" : undefined,
   about: "priceTotal" in thing ? thing.priceTotal : undefined,
 });

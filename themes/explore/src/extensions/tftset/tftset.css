@@ -1,0 +1,296 @@
+/* What only the Teamfight Tactics set has (?view=tftset); the rest is in styles/number-views.css */
+
+/* ---- champions: a ring in the colour of the cost ---- */
+.cost-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-radius: 50%;
+}
+.tftset .numbers-tile.is-two-line {
+  min-height: 56px;
+}
+.tftset .is-two-line .numbers-tile__text {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.tftset .is-two-line .numbers-tile__name {
+  color: var(--fg);
+  font-weight: 550;
+  -webkit-line-clamp: 1;
+}
+.tftset .is-two-line .numbers-tile__about {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 16px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.tftset .star-switch {
+  margin: 0 0 14px;
+}
+.star-switch button {
+  min-width: 52px;
+  letter-spacing: 1px;
+}
+.view-header__names .between {
+  color: var(--faint);
+}
+.view-header__names p a:hover {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
+/* ---- the signs of augments: a filter for each tier (components/AugmentTints) ---- */
+.augment-tints {
+  position: absolute;
+}
+/* a filter comes before the clip, and after the rounded corners */
+:is(.tftset, .tftset-side) img:is(.is-silver, .is-gold, .is-prismatic) {
+  padding: 0;
+  clip-path: inset(0 round 24%);
+}
+.tftset img.is-silver,
+.tftset-side img.is-silver {
+  filter: url("#tint-silver");
+}
+.tftset img.is-gold,
+.tftset-side img.is-gold {
+  filter: url("#tint-gold");
+}
+.tftset img.is-prismatic,
+.tftset-side img.is-prismatic {
+  filter: url("#tint-prismatic");
+}
+
+/* ---- traits ---- */
+.trait-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 10px;
+}
+.numbers-card.trait-card {
+  padding: 12px 14px 14px;
+}
+.trait-card__name {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 36px;
+  margin-bottom: 11px;
+}
+.trait-card__name:hover b {
+  text-decoration: underline;
+}
+.trait-card__name b {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 620;
+  line-height: 19px;
+}
+.trait-card__name .num {
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.trait-card__name img {
+  flex: none;
+  border-radius: 10px;
+}
+.trait-card__champions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.trait-card__champions img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: var(--hover-strong);
+}
+.trait-card__champions a:hover img {
+  filter: brightness(1.15);
+}
+.trait-levels {
+  display: grid;
+  gap: 2px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.trait-levels li {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  align-items: start;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--hover-strong);
+}
+.trait-levels__units {
+  display: grid;
+  place-items: center;
+  height: 23px;
+  border-radius: 7px;
+  background: var(--level, var(--hover-strong));
+  color: #17171a;
+  font-size: 13px;
+  font-weight: 680;
+}
+.trait-levels__units.is-bronze {
+  --level: #d08f64;
+}
+.trait-levels__units.is-silver {
+  --level: #b6c4d3;
+}
+.trait-levels__units.is-gold {
+  --level: #ecc04f;
+}
+.trait-levels__units.is-prismatic {
+  --level: linear-gradient(120deg, #9ff0e2, #c9b6ff 55%, #ffb5de);
+}
+.trait-levels__units.is-unique {
+  --level: #ff9a62;
+}
+
+/* ---- what two components make ---- */
+.recipes__both {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+}
+.recipes__pointed {
+  overflow: auto;
+}
+.recipes__pointed h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 620;
+  line-height: 22px;
+}
+.recipes__pointed p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+/* as high as the table, whatever it says */
+@media (min-width: 1101px) {
+  .recipes__pointed {
+    height: 0;
+    min-height: 100%;
+  }
+}
+.recipes table {
+  border-spacing: 5px;
+  margin: -5px;
+}
+.recipes :is(th, td) {
+  width: 44px;
+  padding: 0;
+}
+.recipes a {
+  display: block;
+  border-radius: 9px;
+}
+.recipes img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  background: var(--hover-strong);
+}
+.recipes a:hover img {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--fg);
+}
+.recipes a.is-aside {
+  opacity: 0.18;
+}
+.recipes tbody th {
+  padding-right: 5px;
+}
+.recipes thead th {
+  padding-bottom: 5px;
+}
+
+/* ---- augments, with their texts ---- */
+.augment-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  gap: 4px 12px;
+  margin: 0 -8px;
+}
+.augment-list a {
+  display: flex;
+  gap: 12px;
+  padding: 9px 8px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+  content-visibility: auto;
+  contain-intrinsic-height: auto 90px;
+}
+.augment-list a:hover {
+  background: var(--hover);
+}
+.augment-list img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+}
+.augment-list b {
+  display: block;
+  margin-bottom: 1px;
+  color: var(--fg);
+  font-size: 13.5px;
+  font-weight: 620;
+}
+.augment-list a > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  .recipes__both {
+    display: block;
+  }
+  .recipes__pointed {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .tftset .is-two-line .numbers-tile__name {
+    -webkit-line-clamp: 2;
+  }
+  .recipes table {
+    width: calc(100% + 6px);
+    margin: -3px;
+    border-spacing: 3px;
+    table-layout: fixed;
+  }
+  .recipes :is(th, td) {
+    width: auto;
+  }
+  .recipes img,
+  .recipes a {
+    border-radius: 6px;
+  }
+}
+@media (pointer: coarse) {
+  .tftset .star-switch button {
+    min-height: 40px;
+  }
+  .trait-card__champions img {
+    width: 40px;
+    height: 40px;
+  }
+}

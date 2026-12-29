@@ -304,6 +304,8 @@
     "changesDesc": "Mira qué hizo un parche de League a campeones, objetos y archivos.",
     "numbers": "Campeones y objetos",
     "numbersDesc": "Los números reales de cada habilidad, objeto y runa, a cualquier nivel.",
+    "tftset": "Campeones y atributos de TFT",
+    "tftsetDesc": "Los números reales de cada campeón, atributo, objeto y aumento.",
     "compare": "Comparar parches",
     "model": "Visor 3D",
     "modelDesc": "Gira a los campeones y sus aspectos y míralos moverse.",
@@ -353,6 +355,7 @@
     "inside": "Encuentra texto en todos los archivos JSON, de texto y de script de un parche a la vez.",
     "sounds": "Las frases y los efectos de cada campeón, los presentadores y la música, para escuchar y descargar.",
     "numbers": "Los números reales de cada habilidad, objeto y runa, a cualquier nivel.",
+    "tftset": "Todos los campeones, atributos, objetos y aumentos del set, con sus números reales.",
     "changes": "Lo que cambió cada parche: campeones, objetos y todo lo nuevo.",
     "compare": "Un archivo en dos parches, con cada valor, línea o imagen que es diferente.",
     "model": "Gira a los campeones y sus aspectos y míralos moverse.",
@@ -610,6 +613,7 @@
       "sounds": "Escucha y descarga las frases y los efectos de sonido de cada campeón de League of Legends.",
       "changes": "Mira qué cambió cada parche: valores de campeones y objetos antes y después, todo lo nuevo y los archivos que son distintos.",
       "numbers": "Todas las habilidades, objetos, runas y aumentos de League of Legends con sus números reales. Elige nivel y objetos y mira cuánto daño resulta.",
+      "tftset": "Todos los campeones, atributos, objetos y aumentos del set actual de Teamfight Tactics con sus números reales, para una, dos y tres estrellas.",
       "compare": "Pon dos parches de un archivo del juego uno al lado del otro y mira cada valor, línea o imagen que es diferente.",
       "model": "Gira en 3D a los campeones de League of Legends y sus aspectos, mira sus animaciones y descarga los modelos.",
       "map": "Sobrevuela en 3D los mapas de League of Legends: la Grieta del Invocador con cada dragón, el Abismo de los Lamentos y todas las arenas de Teamfight Tactics.",
@@ -624,6 +628,7 @@
       "sounds": "{name} en {g}: todas las frases y todos los efectos de sonido, para escuchar y descargar.",
       "changes": "{name} en {g}: cada valor y cada texto que cambió un parche, antes y después.",
       "numbers": "{name} en {g}: los números reales detrás de cada texto, a cualquier nivel y con cualquier objeto.",
+      "tftset": "{name} en {g}: qué hace en el set actual, con sus números reales.",
       "compare": "{name} en {g}: qué es diferente entre dos parches, valor por valor.",
       "model": "{name} en {g}: todos los aspectos en 3D para girarlos, con sus animaciones y el modelo para descargar."
     }

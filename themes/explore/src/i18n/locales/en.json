@@ -296,6 +296,8 @@
     "changesDesc": "See what a League patch did to champions, items and files.",
     "numbers": "Champions and items",
     "numbersDesc": "Real numbers of every ability, item and rune, at any level.",
+    "tftset": "TFT champions and traits",
+    "tftsetDesc": "Real numbers of every champion, trait, item and augment.",
     "compare": "Compare patches",
     "model": "3D viewer",
     "modelDesc": "Turn champions and their skins around, and watch them move.",
@@ -344,6 +346,7 @@
     "inside": "Find text in every JSON, text and script file of a patch at once.",
     "sounds": "Every champion's voice lines and effects, the announcers and the music, to play and download.",
     "numbers": "Real numbers of every ability, item and rune, at any level.",
+    "tftset": "Every champion, trait, item and augment of the set, with its real numbers.",
     "changes": "What each patch changed: champions, items and everything new.",
     "compare": "A file in two patches, with every value, line or picture that is different.",
     "model": "Turn champions and their skins around, and watch them move.",
@@ -593,6 +596,7 @@
       "sounds": "Listen to every League of Legends champion's voice lines and sound effects, and download them.",
       "changes": "See what each patch changed: numbers of champions and items before and after, everything that is new, and the files that are different.",
       "numbers": "Every ability, item, rune and augment of League of Legends with its real numbers. Pick a level and items, and see what the damage comes to.",
+      "tftset": "Every champion, trait, item and augment of the current Teamfight Tactics set with its real numbers, for one, two and three stars.",
       "compare": "Put two patches of a game file next to each other and see every value, line or picture that is different.",
       "model": "Turn League of Legends champions and their skins around in 3D, watch their animations and download the models.",
       "map": "Fly over the maps of League of Legends in 3D: Summoner's Rift as every dragon changes it, the Howling Abyss and all Teamfight Tactics arenas.",
@@ -607,6 +611,7 @@
       "sounds": "{name} in {g}: every voice line and sound effect, to play and download.",
       "changes": "{name} in {g}: every number and text a patch changed, before and after.",
       "numbers": "{name} in {g}: the real numbers behind every text, for any level and items.",
+      "tftset": "{name} in {g}: what it does in the current set, with its real numbers.",
       "compare": "{name} in {g}: what is different between two patches, value by value.",
       "model": "{name} in {g}: every skin in 3D to turn around, with its animations and the model to download."
     }

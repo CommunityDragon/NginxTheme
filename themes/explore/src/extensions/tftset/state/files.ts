@@ -1,0 +1,122 @@
+// The files of a set, which CommunityDragon puts together from the game's own (Server repo, tftdata/):
+// cdragon/champions, traits, items and augments below a version of Teamfight Tactics.
+import { written } from "../../../lib/amounts";
+import { langAttributeOf, riotLocale } from "../../../lib/localized";
+import { askService } from "../../../lib/service";
+import type { Kind } from "./address";
+
+/** a text and the numbers in it */
+export interface Described {
+  description: string;
+  /** the text with the game's tags, and <number> around each number */
+  markup: string;
+  /** by the names the game has for them; one for each star when they differ */
+  values: Record<string, number[]>;
+}
+
+interface Thing {
+  /** short, for addresses: "elise" */
+  key: string;
+  /** the game's: "DA_Elise19" */
+  id: string;
+  name: string;
+  icon: string;
+}
+
+/** what the game leaves empty is null */
+export interface ChampionStats {
+  /** one for each star */
+  health: number[] | null;
+  attackDamage: (number | null)[];
+  attackSpeed: number | null;
+  armor: number | null;
+  magicResist: number | null;
+  mana: number | null;
+  startingMana: number | null;
+  /** in hexes */
+  range: number | null;
+  /** a share: 0.25 */
+  critChance: number | null;
+  critDamage: number | null;
+}
+
+export interface Champion extends Thing {
+  /** in gold */
+  cost: number;
+  /** keys */
+  traits: string[];
+  portrait: string;
+  stats: ChampionStats;
+  ability: { name: string; icon: string } & Described;
+}
+
+/** what a trait does with a number of its champions */
+export interface TraitLevel extends Described {
+  units: number;
+  /** null for the last one */
+  upTo: number | null;
+  /** some traits count the stars of their champions */
+  counts: "champions" | "stars";
+  style: "bronze" | "silver" | "unique" | "gold" | "prismatic";
+}
+
+export interface Trait extends Thing {
+  /** of a single champion */
+  isUnique: boolean;
+  /** the text without what each level does */
+  intro: string;
+  levels: TraitLevel[];
+  /** keys */
+  champions: string[];
+}
+
+export interface Item extends Thing, Described {
+  kind: string;
+  /** shares are 0.3 for 30% */
+  stats: Record<string, number>;
+  /** keys: the two it is made of, and what it is a part of */
+  from: string[];
+  to: string[];
+  /** a champion can hold only one */
+  isUnique: boolean;
+  /** the better one, or the plain one that this is the better one of */
+  radiant?: string;
+  normal?: string;
+  /** what an emblem gives */
+  trait?: string;
+}
+
+export interface Augment extends Thing, Described {
+  tier: "silver" | "gold" | "prismatic" | null;
+  /** keys */
+  traits: string[];
+}
+
+/** everything of a set, by kind */
+export interface Lists {
+  champions: Champion[];
+  traits: Trait[];
+  items: Item[];
+  augments: Augment[];
+}
+
+/** languages of the site that Teamfight Tactics has no texts in */
+const WITHOUT_TEXTS = /^(?:|el_gr|ro_ro|id_id)$/;
+
+const locale = WITHOUT_TEXTS.test(riotLocale()) ? "en_us" : riotLocale();
+
+/** the texts' lang attribute when they are not in the page's language */
+export const textLang = langAttributeOf(locale);
+
+/** where the file of all things of a kind is; `version` is "tft/latest" */
+export const fileOf = (version: string, kind: Kind) => `/${version}/cdragon/${kind}/${locale}.json`;
+
+/** a file has everything of a kind */
+type SetFile<K extends Kind> = { set: number } & Pick<Lists, K>;
+
+export const loadFile = <K extends Kind>(version: string, kind: K, signal: AbortSignal) =>
+  askService<SetFile<K>>(fileOf(version, kind), signal);
+
+/** every number of a text by its name in the files */
+export const numbersOf = ({ values }: Described): [string, string][] =>
+  Object.entries(values).map(([name, list]) => [name, list.map(written).join("/")]);

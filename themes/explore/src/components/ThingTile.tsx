@@ -5,10 +5,12 @@ import type { FunctionComponent } from "preact";
 export interface TileThing {
   name: string;
   icon: string;
-  /** a white sign, which needs something dark behind it on a light page too */
-  isSign?: boolean;
-  /** what it costs, or the champions a trait needs */
+  /** the picture's class: "is-sign" for a white sign, which needs something dark behind it */
+  look?: string;
+  /** what it costs, or a line under the name in a tile with the class "is-two-line" */
   about?: string | number;
+  /** a colour around the picture */
+  ring?: string;
 }
 
 /** ThingTile's props */
@@ -20,7 +22,7 @@ export interface ThingTileProps {
 
 /** inside a link or a button with the class "numbers-tile" (styles/number-views.css) */
 export const ThingTile: FunctionComponent<ThingTileProps> = ({ thing, lang }) => {
-  const { name, icon, isSign, about } = thing;
+  const { name, icon, look, about, ring } = thing;
   return (
     <>
       <img
@@ -30,7 +32,8 @@ export const ThingTile: FunctionComponent<ThingTileProps> = ({ thing, lang }) =>
         height={40}
         loading="lazy"
         decoding="async"
-        class={isSign ? "is-sign" : undefined}
+        class={look}
+        style={ring && { boxShadow: `0 0 0 2px var(--bg), 0 0 0 4px ${ring}` }}
       />
       <span class="numbers-tile__text">
         <span class="numbers-tile__name" lang={lang}>

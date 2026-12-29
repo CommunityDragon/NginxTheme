@@ -1,5 +1,6 @@
 // TFT planner worker: downloads cdragon/tft/<locale>.json (tens of MB), parses it off the main
 // thread and posts back only what the planner draws: the newest set's units and traits.
+import { teamKey } from "../../lib/tft-team.ts";
 import { type TraitEffect, traitLevels } from "./levels.ts";
 import type { PlannerData, Traits, Unit, WorkerReply } from "./protocol.ts";
 
@@ -37,8 +38,6 @@ function trimForPlanner(json: RawTftJson): PlannerData {
   );
 
   const newestSet = json.sets[set];
-  // "TFT18_Ornn", "DA_18_Ornn" and "DA_Ornn19" are all "Ornn"
-  const aroundName = new RegExp(`^(?:TFT\\d*|DA)_(?:\\d+_)?|${set}$`, "g");
   const traits: Traits = {};
   for (const trait of newestSet.traits) {
     const levels = traitLevels(trait.effects || []);
@@ -57,7 +56,7 @@ function trimForPlanner(json: RawTftJson): PlannerData {
     )
     .map(
       (champion): Unit => [
-        champion.apiName.replace(aroundName, ""),
+        teamKey(champion.apiName, set),
         champion.name,
         champion.cost,
         champion.traits as string[],

@@ -2,9 +2,6 @@
 // prefix and set number), and the traits it turns on.
 import type { PlannerData, Unit } from "../../../workers/tftplan/protocol";
 
-/** slots on the board */
-export const TEAM_SIZE = 10;
-
 /** the hash's unit keys, unchecked */
 export const readTeam = () =>
   (new URLSearchParams(location.hash.slice(1)).get("team") || "").split(".").filter(Boolean);

@@ -1,7 +1,7 @@
 // The board: TEAM_SIZE slots, the team's units in order and the rest empty.
 import type { FunctionComponent } from "preact";
+import { TEAM_SIZE } from "../../../lib/tft-team";
 import type { Unit } from "../../../workers/tftplan/protocol";
-import { TEAM_SIZE } from "../state/team";
 import { UnitTile } from "./UnitTile";
 
 /** TeamBoard's props */

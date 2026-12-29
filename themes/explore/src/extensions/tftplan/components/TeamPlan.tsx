@@ -3,8 +3,9 @@
 import type { FunctionComponent } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { t } from "../../../api";
+import { TEAM_SIZE } from "../../../lib/tft-team";
 import type { PlannerData } from "../../../workers/tftplan/protocol";
-import { readTeam, TEAM_SIZE, teamTraits } from "../state/team";
+import { readTeam, teamTraits } from "../state/team";
 import { TeamBoard } from "./TeamBoard";
 import { TeamCount } from "./TeamCount";
 import { TraitRow } from "./TraitRow";

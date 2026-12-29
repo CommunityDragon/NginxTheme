@@ -304,6 +304,8 @@
     "changesDesc": "Vezi ce a făcut un patch League campionilor, obiectelor și fișierelor.",
     "numbers": "Campioni și obiecte",
     "numbersDesc": "Numerele reale ale fiecărei abilități, obiect și rune, la orice nivel.",
+    "tftset": "Campioni și caracteristici TFT",
+    "tftsetDesc": "Numerele reale ale fiecărui campion, caracteristică, obiect și augmentare.",
     "compare": "Compară patch-uri",
     "model": "Vizualizator 3D",
     "modelDesc": "Rotește campionii și skinurile lor și privește-i cum se mișcă.",
@@ -353,6 +355,7 @@
     "inside": "Găsește un text în toate fișierele JSON, text și script ale unui patch deodată.",
     "sounds": "Replicile și efectele fiecărui campion, crainicii și muzica, de ascultat și descărcat.",
     "numbers": "Numerele reale ale fiecărei abilități, obiect și rune, la orice nivel.",
+    "tftset": "Fiecare campion, caracteristică, obiect și augmentare din set, cu numerele reale.",
     "changes": "Ce a schimbat fiecare patch: campioni, obiecte și tot ce este nou.",
     "compare": "Un fișier în două patch-uri, cu fiecare valoare, linie sau imagine diferită.",
     "model": "Rotește campionii și skinurile lor și privește-i cum se mișcă.",
@@ -610,6 +613,7 @@
       "sounds": "Ascultă și descarcă replicile și efectele sonore ale fiecărui campion din League of Legends.",
       "changes": "Vezi ce a schimbat fiecare patch: valorile campionilor și obiectelor înainte și după, tot ce este nou și fișierele diferite.",
       "numbers": "Fiecare abilitate, obiect, rună și augmentare din League of Legends cu numerele reale. Alege un nivel și obiecte și vezi câte daune ies.",
+      "tftset": "Fiecare campion, caracteristică, obiect și augmentare din setul actual Teamfight Tactics cu numerele reale, pentru una, două și trei stele.",
       "compare": "Pune două patch-uri ale unui fișier de joc unul lângă altul și vezi fiecare valoare, linie sau imagine diferită.",
       "model": "Rotește în 3D campionii din League of Legends și skinurile lor, urmărește animațiile și descarcă modelele.",
       "map": "Zboară în 3D peste hărțile din League of Legends: Riftul Invocatorului cu fiecare dragon, Abisul Urletelor și toate arenele din Teamfight Tactics.",
@@ -624,6 +628,7 @@
       "sounds": "{name} în {g}: toate replicile și efectele sonore, de ascultat și descărcat.",
       "changes": "{name} în {g}: fiecare număr și text schimbat de un patch, înainte și după.",
       "numbers": "{name} în {g}: numerele reale din spatele fiecărui text, la orice nivel și cu orice obiecte.",
+      "tftset": "{name} în {g}: ce face în setul actual, cu numerele reale.",
       "compare": "{name} în {g}: ce diferă între două patch-uri, valoare cu valoare.",
       "model": "{name} în {g}: toate skinurile în 3D, de rotit, cu animațiile lor și modelul de descărcat."
     }
