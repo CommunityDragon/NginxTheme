@@ -144,14 +144,17 @@ function withBreaks(text: string) {
   return escapeHtml(text).replace(/\//g, "/<wbr>");
 }
 
-/** tool views: title from tools.<view>, blurb from views.<view>; English in data-v<view> */
+/** tool views: title from tools.<view>, blurb from views.<view>; English in data-v<view>. A view of several
+ *  games can have a blurb for one of them: views.changes_val */
 function fillViewHeading(heading: HTMLElement, blurb: HTMLElement) {
   const viewTitle = view && heading.dataset[`v${view}`];
   if (!viewTitle) {
     return;
   }
   heading.textContent = t(`tools.${view}`, viewTitle);
-  blurb.textContent = t(`views.${view}`, blurb.dataset[`v${view}`] || "");
+  const ofGame = `${view}_${segments[0]}`;
+  const key = blurb.dataset[`v${ofGame}`] ? ofGame : view;
+  blurb.textContent = t(`views.${key}`, blurb.dataset[`v${key}`] || "");
 }
 
 /** CD.fillSearchLabels: the search controls' labels (hero and nav) */
