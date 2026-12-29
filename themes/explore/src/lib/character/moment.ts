@@ -40,13 +40,13 @@ export function momentOf(
     }
     return isShown;
   };
-  const on = mesh.parts.filter((part) => switched.get(part.name) ?? isOn(part));
+  const on = new Set(mesh.parts.filter((part) => switched.get(part.name) ?? isOn(part)));
 
-  const numbers = new Set(on.map(({ name }) => nameHash(name)));
+  const numbers = new Set([...on].map(({ name }) => nameHash(name)));
   const now = { ...act, clip: clip?.name ?? "", isShown: (part: number) => numbers.has(part) };
   const held = states.filter(({ holds }) => holds(now));
   const parts = mesh.parts.filter((part) => {
-    const isShown = on.includes(part);
+    const isShown = on.has(part);
     return switched.has(part.name) ? isShown : isShownIn(held, nameHash(part.name), isShown);
   });
   return { parts, now, states: held };

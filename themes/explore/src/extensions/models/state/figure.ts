@@ -1,0 +1,237 @@
+// A .glb as the player shows it (lib/viewer/player): one mesh of all its parts, its nodes as joints, and its
+// pictures. The files are in metres and the viewer's measures are League's, where a champion is about 200
+// high, so everything is made a hundred times larger on the way.
+import { type ClipList, NO_CLIPS } from "../../../lib/character/clips.ts";
+import type { Texture } from "../../../lib/character/figure.ts";
+import { bareLook } from "../../../lib/character/skin.ts";
+import type { Joint, Skeleton } from "../../../lib/character/skl.ts";
+import type { Mesh, MeshPart } from "../../../lib/character/skn.ts";
+import { compose, IDENTITY, type Matrix, multiply } from "../../../lib/scene/matrix.ts";
+import type { StagedFigure } from "../../../lib/viewer/player.ts";
+import { FROM_THE_PLAYER, partsInTheWay } from "./arena.ts";
+import { type GlbFile, type GltfNode, type GltfPrimitive, readGlb } from "./glb.ts";
+
+/** the game's units are centimetres */
+const SCALE = 100;
+const NO_MOVE = [0, 0, 0];
+const NO_TURN = [0, 0, 0, 1];
+const NO_SCALE = [1, 1, 1];
+
+/** what is on the stage */
+export interface Model extends StagedFigure {
+  file: GlbFile;
+}
+
+/** the model in a .glb with the clips it is listed with */
+export async function openModel(bytes: ArrayBuffer, clips: ClipList): Promise<Model> {
+  const { pictures, ...figure } = readFigure(bytes);
+  const images = await imagesOf(figure.file, new Set(pictures.values()));
+  const textures = new Map<MeshPart, Texture>();
+  for (const [part, picture] of pictures) {
+    textures.set(part, { image: images.get(picture) });
+  }
+  return { ...figure, textures, clips: figure.skeleton ? clips : NO_CLIPS };
+}
+
+/** the pictures that the parts wear */
+async function imagesOf(file: GlbFile, wanted: Set<number>) {
+  const images = new Map<number, ImageBitmap | undefined>();
+  const work = [...wanted].map(async (image) => {
+    const picture = await createImageBitmap(file.picture(image), {
+      premultiplyAlpha: "none",
+      colorSpaceConversion: "none",
+    }).catch(() => undefined);
+    images.set(image, picture);
+  });
+  await Promise.all(work);
+  return images;
+}
+
+/** everything of the model but its textures: `pictures` has the number of each part's */
+export function readFigure(bytes: ArrayBuffer) {
+  const file = readGlb(bytes);
+  const { nodes, meshes, skins = [], materials = [], textures = [] } = file.json;
+  const [skin] = skins;
+  const parents = parentsOf(nodes);
+  const mesh = createMesh();
+  const pictures = new Map<MeshPart, number>();
+  const solid = new Set<MeshPart>();
+  const cuts = new Map<MeshPart, number>();
+  const oneSided = new Set<MeshPart>();
+
+  for (const [index, { primitives }] of meshes.entries()) {
+    const places = nodes.flatMap((node, i) => (node.mesh === index ? [i] : []));
+    const copies = skin ? undefined : places.map((node) => placeOf(node, nodes, parents));
+    for (const primitive of places.length > 0 ? primitives : []) {
+      const part = mesh.add(file, primitive);
+      part.copies = copies;
+
+      const material = materials[primitive.material ?? -1] ?? {};
+      const { alphaMode = "OPAQUE", alphaCutoff = 0.5, doubleSided } = material;
+      const texture = material.pbrMetallicRoughness?.baseColorTexture?.index;
+      if (texture !== undefined) {
+        pictures.set(part, textures[texture].source);
+      }
+      if (alphaMode === "OPAQUE") {
+        solid.add(part);
+      } else if (alphaMode === "MASK") {
+        cuts.set(part, alphaCutoff);
+      }
+      if (!doubleSided) {
+        oneSided.add(part);
+      }
+    }
+  }
+
+  const skeleton = skin && skeletonOf(file, nodes, parents, skin);
+  return {
+    file,
+    bin: {},
+    look: skeleton ? bareLook("", "") : { ...bareLook("", ""), hidden: partsInTheWay(file) },
+    looks: [],
+    mesh: mesh.whole(),
+    skeleton,
+    pictures,
+    solid,
+    cuts,
+    oneSided,
+    dresses: new Map(),
+    states: [],
+    outlook: skeleton ? undefined : FROM_THE_PLAYER,
+  };
+}
+
+/** each node's parent, -1 for one without */
+function parentsOf(nodes: GltfNode[]) {
+  const parents = nodes.map(() => -1);
+  for (const [parent, { children = [] }] of nodes.entries()) {
+    for (const child of children) {
+      parents[child] = parent;
+    }
+  }
+  return parents;
+}
+
+const restOf = ({ translation = NO_MOVE, rotation = NO_TURN, scale = NO_SCALE }: GltfNode) => ({
+  translation,
+  rotation,
+  scale,
+});
+
+const TO_UNITS = compose({ translation: NO_MOVE, rotation: NO_TURN, scale: [SCALE, SCALE, SCALE] });
+
+/** where a node is, in the viewer's measures */
+function placeOf(node: number, nodes: GltfNode[], parents: number[]): Matrix {
+  let place: Matrix = compose(restOf(nodes[node]));
+  for (let parent = parents[node]; parent >= 0; parent = parents[parent]) {
+    place = multiply(compose(restOf(nodes[parent])), place);
+  }
+  return multiply(TO_UNITS, place);
+}
+
+/** a joint for every node, and one over all of them that brings them to the viewer's measures */
+function skeletonOf(
+  file: GlbFile,
+  nodes: GltfNode[],
+  parents: number[],
+  skin: { joints: number[]; inverseBindMatrices: number },
+): Skeleton {
+  const matrices = file.numbers(skin.inverseBindMatrices) as Float32Array;
+  const top = nodes.length;
+  const joints: Joint[] = nodes.map((node, i) => {
+    const place = skin.joints.indexOf(i);
+    return {
+      name: node.name ?? "",
+      parent: parents[i] < 0 ? top : parents[i],
+      rest: restOf(node),
+      inverseBind: place < 0 ? IDENTITY : matrices.slice(place * 16, place * 16 + 16),
+    };
+  });
+  const rest = { translation: NO_MOVE, rotation: NO_TURN, scale: [SCALE, SCALE, SCALE] };
+  joints.push({ name: "", parent: -1, rest, inverseBind: IDENTITY });
+  return { joints, influences: Uint16Array.from(skin.joints) };
+}
+
+/** puts the parts of a file together to one mesh; those that share their vertices do so in it too */
+function createMesh() {
+  const parts: MeshPart[] = [];
+  const lists = { indices: [], positions: [], normals: [], uvs: [], influences: [], weights: [] };
+  const { indices, positions, normals, uvs, influences, weights } = lists as Record<
+    keyof typeof lists,
+    ArrayLike<number>[]
+  >;
+  /** the first vertex of what is in already, by the number of its positions */
+  const starts = new Map<number, number>();
+  let vertexCount = 0;
+  let indexCount = 0;
+
+  function addVertices(file: GlbFile, { attributes }: GltfPrimitive) {
+    const {
+      POSITION = 0,
+      NORMAL,
+      TEXCOORD_0: texel,
+      JOINTS_0: joints,
+      WEIGHTS_0: weight,
+    } = attributes;
+    const known = starts.get(POSITION);
+    if (known !== undefined) {
+      return known;
+    }
+    const start = vertexCount;
+    starts.set(POSITION, start);
+    const places = file.numbers(POSITION);
+    const count = places.length / 3;
+    vertexCount += count;
+
+    const listOf = (accessor: number | undefined, width: number) =>
+      accessor === undefined ? new Float32Array(count * width) : file.numbers(accessor);
+    positions.push(places);
+    normals.push(listOf(NORMAL, 3));
+    uvs.push(listOf(texel, 2));
+    influences.push(listOf(joints, 4));
+    // what has no joints follows the one there is
+    weights.push(
+      weight === undefined
+        ? Float32Array.from({ length: count * 4 }, (_, i) => (i % 4 === 0 ? 1 : 0))
+        : file.numbers(weight),
+    );
+    return start;
+  }
+
+  return {
+    add(file: GlbFile, primitive: GltfPrimitive) {
+      const start = addVertices(file, primitive);
+      const own = file.numbers(primitive.indices).map((vertex) => vertex + start);
+      const part: MeshPart = {
+        name: primitive.extras?.part ?? "",
+        firstIndex: indexCount,
+        indexCount: own.length,
+      };
+      indices.push(own);
+      indexCount += own.length;
+      parts.push(part);
+      return part;
+    },
+    whole: (): Mesh => ({
+      parts,
+      indices: joined(indices, new Uint32Array(indexCount)),
+      positions: joined(positions, new Float32Array(vertexCount * 3)),
+      normals: joined(normals, new Float32Array(vertexCount * 3)),
+      uvs: joined(uvs, new Float32Array(vertexCount * 2)),
+      influences: joined(influences, new Uint16Array(vertexCount * 4)),
+      weights: joined(weights, new Float32Array(vertexCount * 4)),
+    }),
+  };
+}
+
+function joined<T extends Uint32Array | Float32Array | Uint16Array>(
+  lists: ArrayLike<number>[],
+  whole: T,
+): T {
+  let start = 0;
+  for (const list of lists) {
+    whole.set(list, start);
+    start += list.length;
+  }
+  return whole;
+}

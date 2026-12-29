@@ -1,0 +1,107 @@
+// The animations of a model as the player lists them (lib/character/clips): those every unit has come first,
+// and their names are words. The makers' own have the unit in front: "AS_PetChibiAhriBaseIdleIn" is "Idle in".
+import { type Clip, type ClipList, wordsOf } from "../../../lib/character/clips.ts";
+import type { ListedModel } from "./files.ts";
+import { partsOf } from "./names.ts";
+
+/** the order of those that every unit has */
+const ROLES = ["idle", "run", "attack", "death"];
+
+/** what stands in front of an animation's own name, besides the names of the unit */
+const PREFIXES = ["as_", "pet", "base", "main", "skin", "_"];
+
+/** the words the makers write as one: "diveouttoidle" */
+const ACTS =
+  /idle|run|attack|spell|crit|cast|dance|joke|taunt|laugh|death|damaged|damage|hurt|dive|celebrate|greeting|finisher|recall|spawn|fly|haste|fast|slow|loop|cycle|intro|into|in|out|to|variant|var|base/g;
+
+const ONLY_ACTS = new RegExp(`^(?:${ACTS.source})+$`);
+
+/** the clips of a model; the player finds each in the .glb by its name */
+export function clipsOf(model: ListedModel): ClipList {
+  const { animations = [] } = model;
+  const names = [...new Set(animations.map(({ name }) => name))];
+  const labels = labelsOf(names, prefixesOf(model));
+  const roles = new Map(animations.map(({ name, role }) => [name, role]));
+  const placeOf = ({ name }: Clip) => ROLES.indexOf(roles.get(name) ?? "") + 1 || ROLES.length + 1;
+  const clips = names
+    .map((name, i) => clipOf(name, labels[i]))
+    .sort((a, b) => placeOf(a) - placeOf(b) || byLabel(a, b));
+
+  const idle = animations.find(({ role }) => role === "idle");
+  const start = idle ?? animations.find(({ name }) => /idle/i.test(name));
+  const named = (name: string) => clips.find((clip) => clip.name === name);
+  return { clips, idle: start ? named(start.name) : clips[0], named };
+}
+
+const byLabel = (one: Clip, other: Clip) =>
+  one.label.localeCompare(other.label, "en", { numeric: true });
+
+/** a clip of a .glb has nothing of what the game does along with it */
+const clipOf = (name: string, label: string): Clip => ({
+  name,
+  label,
+  file: "",
+  from: 0,
+  to: 0,
+  frameTime: 0,
+  along: [],
+  partChanges: [],
+  snaps: [],
+  effects: [],
+  idleSwitches: [],
+});
+
+/** the parts of the names of a unit and its mesh, the longest first */
+function prefixesOf({ key, mesh = "", package: place }: ListedModel) {
+  const own = [key, mesh, place].flatMap(partsOf).map((part) => part.toLowerCase());
+  return [...new Set([...own.filter((part) => part.length > 2), ...PREFIXES])].sort(
+    (a, b) => b.length - a.length,
+  );
+}
+
+/** what the animations are called on the page, each in its own way */
+function labelsOf(names: string[], prefixes: string[]) {
+  const labels = names.map((name) => labelOf(name, prefixes).split(" "));
+  // a word in front of all of them says nothing: "Blue idle", "Blue dance"
+  while (labels.length > 1 && labels.every(([first, next]) => next && first === labels[0][0])) {
+    for (const words of labels) {
+      words.shift();
+    }
+  }
+
+  const counts = new Map<string, number>();
+  return labels.map((words) => {
+    const label = capitalized(words.join(" "));
+    const count = (counts.get(label) ?? 0) + 1;
+    counts.set(label, count);
+    return count > 1 ? `${label} (${count})` : label;
+  });
+}
+
+const capitalized = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
+
+function labelOf(name: string, prefixes: string[]) {
+  const own = withoutPrefixes(name, prefixes).replace(/([A-Z])([A-Z][a-z])/g, "$1 $2");
+  // a name that is all of the unit's stays as it is
+  return wordsOf(/[a-z]{3}/i.test(own) ? own : name)
+    .replace(/[a-z]+/gi, (word) => {
+      const lower = word.toLowerCase();
+      return ONLY_ACTS.test(lower) ? (lower.match(ACTS) ?? []).join(" ") : word;
+    })
+    .replace(/(?<=.) base$/i, "");
+}
+
+function withoutPrefixes(name: string, prefixes: string[]) {
+  let rest = name;
+  for (;;) {
+    const lower = rest.toLowerCase();
+    const prefix = prefixes.find((one) => lower.startsWith(one) && lower !== one);
+    // the number of a skin
+    const number = rest === name ? undefined : /^\d+(?=.*[a-z]{3})/i.exec(rest)?.[0];
+    const start = prefix ?? number;
+    if (start === undefined) {
+      return rest;
+    }
+    rest = rest.slice(start.length);
+  }
+}

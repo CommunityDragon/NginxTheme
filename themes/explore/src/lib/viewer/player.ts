@@ -153,6 +153,22 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     }
   }
 
+  /** an empty stage, for what is to come next */
+  function clear() {
+    load.abort();
+    motions = new Map();
+    batch(() => {
+      status.value = "loading";
+      progress.value = 0;
+      model.value = undefined;
+      clip.value = undefined;
+      waiting.value = undefined;
+      motion.value = undefined;
+      time.value = 0;
+    });
+    redraw();
+  }
+
   function show(loaded: Model | undefined, start: Clip | undefined, fitted: Motion | undefined) {
     batch(() => {
       status.value = loaded ? "ready" : "missing";
@@ -351,6 +367,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     isModelShown,
     isOn,
     open,
+    clear,
     play,
     motionOf,
     attach,

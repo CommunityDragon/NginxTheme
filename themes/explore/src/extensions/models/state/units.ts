@@ -1,0 +1,244 @@
+// The models put together to units: the three stars of a little legend, the tiers of which are a model each,
+// and a champion with what it turns into. A unit has the game's name for it, or its key as words.
+import type { ListName } from "./address.ts";
+import type { Form, ListedModel, Unit } from "./files.ts";
+import { type Pictured, partsOf, pictured, wordsIn } from "./names.ts";
+
+/** a champion of cdragon/champions/<language>.json, as far as this needs it */
+export interface Champion {
+  key: string;
+  /** "DA_Elise19", which is its model's name too */
+  id: string;
+  name: string;
+  cost: number;
+  icon: string;
+}
+
+/** a little legend of League's client */
+export interface Legend extends Pictured {
+  speciesName: string;
+}
+
+/** an arena of League's client */
+export interface Arena extends Pictured {
+  groupName: string;
+}
+
+/** what the game says about its units, as far as its files could be loaded */
+export interface GameNames {
+  champions: Champion[];
+  legends: Map<string, Legend>;
+  arenas: Map<string, Arena>;
+  /** the languages of the names, undefined for the page's */
+  langs: { champions: string | undefined; legends: string | undefined; arenas: string | undefined };
+  /** the addresses of the pictures: of a file of this version, and of one of League's client */
+  pictureOf: (path: string) => string;
+  clientPictureOf: (path: string) => string;
+}
+
+const LIST_OF: Record<ListedModel["kind"], ListName> = {
+  champion: "champions",
+  character: "champions",
+  minion: "monsters",
+  tactician: "legends",
+  arena: "arenas",
+};
+
+const foldersOf = ({ package: place }: ListedModel) => place.split("/").filter(Boolean);
+const lastOf = (model: ListedModel) => foldersOf(model).at(-1) ?? "";
+
+/** what the models of a unit have in common */
+function unitOf(model: ListedModel) {
+  const folders = foldersOf(model);
+  switch (LIST_OF[model.kind]) {
+    case "champions":
+      return folders.slice(0, 3).join("/");
+    case "monsters":
+      // the same one in another set
+      return model.key.replace(/\d+$/, "");
+    case "legends":
+      return folders[0];
+    default:
+      return model.key;
+  }
+}
+
+/** all units of a version */
+export function unitsOf(models: ListedModel[], names: GameNames): Unit[] {
+  const units = new Map<string, ListedModel[]>();
+  for (const model of models) {
+    const id = unitOf(model);
+    units.set(id, [...(units.get(id) ?? []), model]);
+  }
+
+  const champions = new Map(names.champions.map((one) => [plainId(one.id), one]));
+  const all = [...units.values()].map((members) => {
+    const known = members.map((model) => ({
+      model,
+      champion: champions.get(plainId(lastOf(model))),
+    }));
+    return describe(known.sort(byPlace), names);
+  });
+  return tellApart(all);
+}
+
+type Known = { model: ListedModel; champion: Champion | undefined };
+
+/** the champion itself comes first, then the stars in order, then what has the shortest name */
+function byPlace(one: Known, other: Known) {
+  const { key } = one.model;
+  const { key: otherKey } = other.model;
+  return (
+    Number(other.champion !== undefined) - Number(one.champion !== undefined) ||
+    Number(TIER.test(otherKey)) - Number(TIER.test(key)) ||
+    key.length - otherKey.length ||
+    (key < otherKey ? -1 : 1)
+  );
+}
+
+/** how many stars a legend has */
+const TIER = /_tier([1-9])$/;
+
+/** "DA_Seraphine19_Indie" and "DA_SeraphineIndie19" are the same one */
+const plainId = (id: string) => id.toLowerCase().replace(/^da_|[\d_]/g, "");
+
+function describe(known: Known[], names: GameNames): Unit {
+  const [{ model, champion }] = known;
+  const list = LIST_OF[model.kind];
+  const unit = {
+    id: model.key,
+    list,
+    group: list,
+    about: "",
+    cost: undefined,
+    picture: "",
+    lang: "en",
+    forms: formsOf(known.map((one) => one.model)),
+    champion: champion?.key,
+  };
+
+  if (list === "champions") {
+    const [, , folder = ""] = foldersOf(model);
+    const own = champion && {
+      name: champion.name.trim(),
+      lang: names.langs.champions,
+      cost: champion.cost,
+      picture: names.pictureOf(champion.icon),
+    };
+    return { ...unit, name: wordsIn(folder), ...own };
+  }
+  if (list === "monsters") {
+    return { ...unit, name: monsterName(model), picture: names.pictureOf(monsterPicture(model)) };
+  }
+
+  if (list === "legends") {
+    const legend = pictured(names.legends, model.key, "legends");
+    const own = legend && {
+      name: legend.name.trim(),
+      about: legend.speciesName,
+      lang: names.langs.legends,
+      picture: names.clientPictureOf(legend.loadoutsIcon),
+    };
+    return { ...unit, name: wordsIn(foldersOf(model)[0]), group: legendGroup(model), ...own };
+  }
+
+  const arena = pictured(names.arenas, model.key, "arenas");
+  const own = arena && {
+    name: arena.name.trim(),
+    about: arena.groupName,
+    lang: names.langs.arenas,
+    picture: names.clientPictureOf(arena.loadoutsIcon),
+  };
+  return { ...unit, name: titled(wordsIn(model.key)), ...own };
+}
+
+const titled = (words: string) => words.replace(/(^|\s)[a-z]/g, (letter) => letter.toUpperCase());
+
+/** "Elder Dragon", but "Melee Minion" */
+function monsterName(model: ListedModel) {
+  const name = wordsIn(lastOf(model));
+  return /^(?:melee|ranged)$/i.test(name) ? `${name} Minion` : name;
+}
+
+const MINIONS = "set_shared/content/minions/minion_ranged/t_tft_minion";
+
+/** the pictures that are not named like the others; # is the number of the set */
+const MONSTER_PICTURES: Record<string, string> = {
+  krug: "set_#/content/minions/minion_krug#/t_minion_krug#_pc",
+  scuttle: "set_#/content/minions/minion_scuttle#/t_#_scuttle_crab_pc",
+  // all raptors are on the picture of the small ones, and both minions on one
+  raptor: "set_#/content/minions/minion_raptormini#/t_minion_raptormini#_splash",
+  melee: MINIONS,
+  ranged: MINIONS,
+};
+
+/** where a monster's picture is */
+function monsterPicture(model: ListedModel) {
+  const [, name = "", number = ""] = /^minion_(.+?)(\d*)$/.exec(model.key) ?? [];
+  const [set, ...folders] = foldersOf(model).map((folder) => folder.toLowerCase());
+  const file = (folders.pop() ?? "").replace(/^da_/, "");
+  const own = `${set}/content/${folders.join("/")}/t_${file}_splash`;
+  const path = MONSTER_PICTURES[name]?.replaceAll("#", number) ?? own;
+  return `tft/plugins/gamefeatures/${path}.png`;
+}
+
+/** champions drawn small, champions as they are, and the animals */
+function legendGroup({ key }: ListedModel) {
+  if (key.startsWith("chibi")) {
+    return "chibis";
+  }
+  return key.startsWith("styletwo") ? "unbound" : "legends";
+}
+
+/** the models of a unit with what makes each another one, without those that look the same */
+function formsOf(models: ListedModel[]): Form[] {
+  const looks = new Map<string, ListedModel[]>();
+  for (const model of models) {
+    const look = lookOf(model);
+    looks.set(look, [...(looks.get(look) ?? []), model]);
+  }
+
+  const kept = [...looks.values()];
+  const hasStars = kept.filter(([{ key }]) => TIER.test(key)).length > 1;
+  const named = kept.map(([model]) => partsOf(lastOf(model)));
+  return kept.map((alike, i) => {
+    const [model] = alike;
+    const own = i === 0 ? "" : formName(named[i], named);
+    const stars = "★".repeat(Number(TIER.exec(model.key)?.[1] ?? 0));
+    return { model, name: hasStars ? stars : own, keys: alike.map(({ key }) => key) };
+  });
+}
+
+/** some are in the files twice, for a mode or an augment that changes only the numbers */
+const lookOf = ({ kind, key, mesh, pictures, vertices, animations = [] }: ListedModel) =>
+  LIST_OF[kind] === "champions" || LIST_OF[kind] === "monsters"
+    ? JSON.stringify([mesh, pictures, vertices, animations.length])
+    : key;
+
+/** what the makers call the data that replaces a champion's own, and what is of a set */
+const EMPTY_WORDS = /^(?:override|s)$/i;
+
+/** the words that not all of the forms have: "Spider" */
+function formName(parts: string[], all: string[][]) {
+  const own = parts.filter(
+    (part) => !EMPTY_WORDS.test(part) && !all.every((other) => other.includes(part)),
+  );
+  return titled(own.join(" "));
+}
+
+/** two champions with one name have what else the makers call them under it: "True Damage" */
+function tellApart(units: Unit[]): Unit[] {
+  const counts = new Map<string, number>();
+  for (const { list, name } of units) {
+    counts.set(list + name, (counts.get(list + name) ?? 0) + 1);
+  }
+  return units.map((unit) => {
+    const isAlone = counts.get(unit.list + unit.name) === 1;
+    if (isAlone || unit.about !== "") {
+      return unit;
+    }
+    const [{ model }] = unit.forms;
+    const words = wordsIn(lastOf(model)).split(" ");
+    return { ...unit, about: words.filter((word) => word !== unit.name).join(" ") };
+  });
+}

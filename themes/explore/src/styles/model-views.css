@@ -34,6 +34,14 @@
   cursor: default;
   opacity: 0.5;
 }
+.view-header__tools {
+  align-items: center;
+}
+/* a model without a file */
+.view-header__tools .btn[aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
 
 /* ---- the stage ---- */
 .model-stage {
@@ -235,6 +243,15 @@
 .model-parts__list {
   height: 152px;
 }
+/* beside a model without animations: all the room there is */
+.model-parts:only-child {
+  flex: 1;
+  min-height: 0;
+}
+.model-parts:only-child .model-parts__list {
+  flex: 1;
+  height: auto;
+}
 .model-parts__row {
   display: flex;
   align-items: center;
@@ -268,7 +285,8 @@
   .model-view__side {
     height: auto;
   }
-  .model-lists__list {
+  .model-lists__list,
+  .model-parts:only-child .model-parts__list {
     flex: none;
     height: 264px;
   }

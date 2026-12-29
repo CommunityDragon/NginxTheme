@@ -4,6 +4,9 @@ import type { ComponentChildren, FunctionComponent } from "preact";
 import { labelOf } from "../lib/character/clips";
 import type { ModelPlayer } from "../lib/viewer/player";
 
+/** some parts have the name of what they are painted with: "Rocks_A_MAT" */
+const MATERIAL_ENDING = /_mat\d*$/i;
+
 /** PartList's props */
 export interface PartListProps {
   title: string;
@@ -14,7 +17,9 @@ export interface PartListProps {
 
 /** the switches; the list scrolls inside a box of a fixed height */
 export const PartList: FunctionComponent<PartListProps> = ({ title, player, children }) => {
-  const parts = player.model.value?.mesh.parts ?? [];
+  const all = player.model.value?.mesh.parts ?? [];
+  // an arena has many of one name, which go on and off together
+  const parts = [...new Map(all.map((part) => [part.name, part])).values()];
   return (
     <section class="model-parts">
       <div class="model-parts__header">
@@ -31,7 +36,7 @@ export const PartList: FunctionComponent<PartListProps> = ({ title, player, chil
               checked={player.isOn(part)}
               onChange={() => player.toggle(part)}
             />
-            <span>{labelOf(part.name)}</span>
+            <span>{labelOf(part.name.replace(MATERIAL_ENDING, ""))}</span>
           </label>
         ))}
       </div>

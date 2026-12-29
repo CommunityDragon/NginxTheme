@@ -27,13 +27,15 @@ export interface ListHeaderProps<Listed extends ListedThing> {
   isLong: boolean;
   /** where all things of the kind are, and what the link says */
   file: { href: string; title: string };
+  /** links beside the file's */
+  tools?: ComponentChildren;
   /** a line under the name */
   children?: ComponentChildren;
 }
 
 /** as high before the lists are there; the names are those of the side column */
 export function ListHeader<Listed extends ListedThing>(props: ListHeaderProps<Listed>) {
-  const { state, label, look, isPlain, headOf, isLong, file, children } = props;
+  const { state, label, look, isPlain, headOf, isLong, file, tools, children } = props;
   const { kind } = state.picks.value;
   const shown = state.shown.value;
   const head = shown && headOf(shown);
@@ -61,6 +63,7 @@ export function ListHeader<Listed extends ListedThing>(props: ListHeaderProps<Li
       <a class="chip" href={file.href} title={file.title}>
         JSON
       </a>
+      {tools}
     </ThingHeader>
   );
 }
