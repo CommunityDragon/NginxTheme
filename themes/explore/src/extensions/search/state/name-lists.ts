@@ -5,11 +5,19 @@ import { hasNumbers } from "../../../lib/numbers-url.ts";
 import { cardsLocale, hasCards } from "../../../lib/runeterra.ts";
 import { askService } from "../../../lib/service.ts";
 import { hasSkins, skinsLocale } from "../../../lib/skins.ts";
+import { hasCollection } from "../../../lib/tft-collection.ts";
 import { hasSet, setLocale } from "../../../lib/tft-set.ts";
 import { fightersLocale, hasFighters } from "../../../lib/two-xko.ts";
 import { agentsLocale, hasAgents } from "../../../lib/valorant.ts";
 import { isShown } from "./pages.ts";
-import { type Names, readNames, readyForSearch, type Thing, withFaces } from "./things.ts";
+import {
+  type Names,
+  readNames,
+  readyForSearch,
+  type Thing,
+  withFaces,
+  withoutLevels,
+} from "./things.ts";
 
 /** the lists read so far, by patch: the palette opens with them */
 export const lists = new Map<string, Names>();
@@ -31,19 +39,21 @@ export function localeOf(patch: string) {
 const hasNames = (patch: string) =>
   [hasNumbers, hasSet, hasCards, hasFighters, hasAgents].some((has) => has(patch));
 
+/** whether what players collect has a list of its own, as it has in League and in Teamfight Tactics */
+const hasCollectibles = (patch: string) => hasSkins(patch) || hasCollection(patch);
+
 /** whether the server has a list of names for the patch */
-export const hasList = (patch: string) => hasNames(patch) || hasSkins(patch);
+export const hasList = (patch: string) => hasNames(patch) || hasCollectibles(patch);
 
 const askNames = async (url: string, signal: AbortSignal) =>
   (await askService<{ names: Thing[] }>(url, signal)).names;
 
-/** what players of League collect; the oldest patches are not in all languages */
+/** what players collect; League's oldest patches are not in all languages */
 async function loadCollectibles(patch: string, signal: AbortSignal) {
   const urlIn = (locale: string) => `/${patch}/cdragon/collectibles/${locale}.json`;
-  const names = await askNames(urlIn(skinsLocale()), signal).catch(() =>
-    askNames(urlIn("en_us"), signal),
-  );
-  return names.map((thing): Thing => ({ ...thing, isCollected: true }));
+  const locale = hasSkins(patch) ? skinsLocale() : localeOf(patch);
+  const names = await askNames(urlIn(locale), signal).catch(() => askNames(urlIn("en_us"), signal));
+  return withoutLevels(names).map((thing): Thing => ({ ...thing, isCollected: true }));
 }
 
 /** one list is as good as both when the other is not there */
@@ -52,7 +62,7 @@ export async function loadNames(patch: string, signal: AbortSignal) {
     hasNames(patch)
       ? askNames(`/${patch}/cdragon/names/${localeOf(patch)}.json`, signal).catch(() => [])
       : [],
-    hasSkins(patch) ? loadCollectibles(patch, signal).catch(() => []) : [],
+    hasCollectibles(patch) ? loadCollectibles(patch, signal).catch(() => []) : [],
   ]);
 
   const things = parts.flat().filter((thing) => isShown(patch, thing));

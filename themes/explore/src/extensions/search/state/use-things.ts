@@ -129,7 +129,7 @@ function wordOf(patch: string, kind: string) {
   if (kind === "colour") {
     return "skin";
   }
-  return kind === "icon" && isRuneterra(patch) ? "playerIcon" : kind;
+  return kind === "icon" && (isRuneterra(patch) || isSet(patch)) ? "playerIcon" : kind;
 }
 
 function slotName(slot: string | undefined, translate: Translate) {

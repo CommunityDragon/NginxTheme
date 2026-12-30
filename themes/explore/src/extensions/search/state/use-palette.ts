@@ -21,6 +21,7 @@ import {
 } from "./derive";
 import { type KeyContext, keyHandler } from "./keyboard";
 import { send } from "./link";
+import { isSet } from "./pages";
 import { pastedPath } from "./pasted";
 import { normalizePrefix } from "./paths";
 import { loadRecent, type Recent, saveRecent } from "./recent";
@@ -131,10 +132,10 @@ function placeholderFor(patch: string) {
   return hasSkins(patch) ? "palette.placeholderSkins" : "palette.placeholder";
 }
 
-/** the name of the page that the things found by name are on: League has two, and the first one counts */
+/** the name of the page that the things found by name are on: some games have two, and the first one counts */
 function thingsTitleFor(patch: string, [first]: Row[]) {
   if (first?.isCollected) {
-    return "tools.skins";
+    return isSet(patch) ? "tools.collection" : "tools.skins";
   }
   if (hasCards(patch)) {
     return "tools.cards";

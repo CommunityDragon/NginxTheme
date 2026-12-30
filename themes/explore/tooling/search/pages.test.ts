@@ -5,7 +5,9 @@ import type { Thing } from "../../src/extensions/search/state/things.ts";
 
 Object.assign(globalThis, { window: { CD: { lang: "en", disabledExtensions: {} } } });
 const { isShown, urlOf } = await import("../../src/extensions/search/state/pages.ts");
-const { readNames, thingsFor } = await import("../../src/extensions/search/state/things.ts");
+const { readNames, thingsFor, withoutLevels } = await import(
+  "../../src/extensions/search/state/things.ts"
+);
 
 const thing = (kind: string, more: Partial<Thing> = {}): Thing => ({
   kind,
@@ -25,6 +27,24 @@ test("a thing leads to its page, an ability to that of its champion", () => {
   assert.equal(
     urlOf("lol/latest", thing("icon", { isCollected: true })),
     "/lol/latest/?view=skins&icon=one",
+  );
+});
+
+test("what players of Teamfight Tactics collect leads to its page, all of its levels as one", () => {
+  const collected = (kind: string, key: string) => thing(kind, { key, isCollected: true });
+  assert.equal(
+    urlOf("tft/latest", collected("legend", "fox_red")),
+    "/tft/latest/?view=collection&legend=fox_red",
+  );
+  const levels = [1, 2, 3].map((tier) => collected("legend", `fox_red_tier${tier}`));
+  const things = withoutLevels([
+    ...levels,
+    collected("boom", "fox_red_tier1"),
+    collected("icon", "7"),
+  ]);
+  assert.deepEqual(
+    things.map(({ kind, key }) => `${kind} ${key}`),
+    ["legend fox_red", "boom fox_red", "icon 7"],
   );
 });
 
