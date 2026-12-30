@@ -19,6 +19,13 @@ const withVersion = (file: unknown, version: string) =>
     ? { ...file, version }
     : file;
 
+/** The live site counts its visitors with a script of another address. The drill's visits are none, and its patch does
+ * not exist. */
+const OTHER_SCRIPTS = /<script src="https:[^>]*><\/script>/g;
+
+const isPage = (headers: Record<string, string>) =>
+  headers["content-type"]?.startsWith("text/html");
+
 const BUILDING = 502;
 const TRIES = 60;
 const BETWEEN_TRIES_MS = 500;
@@ -61,11 +68,14 @@ export async function startServer(site: string, games: Game[], port = 0) {
       const value = response.headers.get(name);
       return value === null ? [] : [[name, value]];
     });
-    return {
+    const answer = {
       status: response.status,
-      headers: Object.fromEntries(headers),
+      headers: Object.fromEntries(headers) as Record<string, string>,
       body: Buffer.from(await response.arrayBuffer()),
     };
+    return isPage(answer.headers)
+      ? { ...answer, body: Buffer.from(answer.body.toString().replaceAll(OTHER_SCRIPTS, "")) }
+      : answer;
   }
 
   async function change(path: string, search: string): Promise<Answer> {
@@ -73,12 +83,12 @@ export async function startServer(site: string, games: Game[], port = 0) {
     if (answer.status !== 200) {
       throw new Error(`the drill changes ${realOf(path)}, which answers ${answer.status}`);
     }
-    const isPage = answer.headers["content-type"]?.startsWith("text/html");
+    const page = isPage(answer.headers);
     const text = answer.body.toString();
     const file = changes
       .filter((one) => one.path.test(path))
-      .reduce((content, one) => one.change(content), isPage ? text : JSON.parse(text));
-    return { ...answer, body: Buffer.from(isPage ? file : JSON.stringify(file)) };
+      .reduce((content, one) => one.change(content), page ? text : JSON.parse(text));
+    return { ...answer, body: Buffer.from(page ? file : JSON.stringify(file)) };
   }
 
   function changeOnce(path: string, search: string) {
@@ -94,8 +104,7 @@ export async function startServer(site: string, games: Game[], port = 0) {
       ? await changeOnce(path, search)
       : await ask(path, search, request.headers.range);
     // the same page comes in two widths, and most files are on all pages
-    const isKept =
-      answer.status === 200 && !answer.headers["content-type"]?.startsWith("text/html");
+    const isKept = answer.status === 200 && !isPage(answer.headers);
     const headers = isKept ? { ...answer.headers, "cache-control": "max-age=600" } : answer.headers;
     response.writeHead(answer.status, headers).end(answer.body);
   }

@@ -60,7 +60,10 @@ checks and asks nginx for), the listing's two (and the Chinese ones, `cn`), the 
 page for each code. Both dev servers serve the status pages too.
 
 Explore's build also writes `dist/link-previews.json`: the names and texts chat apps show for a shared
-address (`tooling/plugin/previews.ts`). They run no JavaScript, so the server puts them in the head.
+address (`tooling/plugin/previews.ts`). They run no JavaScript, so the server puts them in the head. Its
+`lists` say which views have lists with a page for each thing, and what the address calls one: the server
+names those pages and puts them in the sitemap. A new view with such lists adds its `PARAMETERS` to
+`LISTS` there.
 
 ### Editions
 
