@@ -2,104 +2,27 @@
 // reads the server's list of names and makes the rows that stand above the files.
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { augmentLook } from "../../../components/AugmentTints";
-import { langAttributeOf, riotLocale } from "../../../lib/localized";
-import { abilityId, championNumbersUrl, hasNumbers } from "../../../lib/numbers-url";
-import { cardsLocale, cardsPageUrl, hasCards } from "../../../lib/runeterra";
-import { askService } from "../../../lib/service";
-import { hasSkins, skinsLocale, skinsPageUrl } from "../../../lib/skins";
+import { langAttributeOf } from "../../../lib/localized";
+import { abilityId, championNumbersUrl } from "../../../lib/numbers-url";
+import { cardsPageUrl } from "../../../lib/runeterra";
+import { skinsPageUrl } from "../../../lib/skins";
 import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
-import { hasSet, setLocale, setPageUrl } from "../../../lib/tft-set";
-import { fightersLocale, fightersPageUrl, hasFighters } from "../../../lib/two-xko";
-import { agentsLocale, agentsPageUrl, hasAgents } from "../../../lib/valorant";
-import type { Translate } from "./strings";
+import { setPageUrl } from "../../../lib/tft-set";
+import { fightersPageUrl } from "../../../lib/two-xko";
+import { agentsPageUrl } from "../../../lib/valorant";
 import {
-  type Match,
-  type Names,
-  readNames,
-  readyForSearch,
-  type Thing,
-  thingsFor,
-  withFaces,
-} from "./things";
+  hasList,
+  isRuneterra,
+  isSet,
+  isTwoXko,
+  isValorant,
+  lists,
+  loadNames,
+  localeOf,
+} from "./name-lists";
+import type { Translate } from "./strings";
+import { type Match, type Thing, thingsFor } from "./things";
 import type { Row } from "./types";
-
-/** the lists read so far, by patch: the palette opens with them */
-const lists = new Map<string, Names>();
-
-const isSet = (patch: string) => patch.startsWith("tft/");
-
-const isRuneterra = (patch: string) => patch.startsWith("lor/");
-
-const isTwoXko = (patch: string) => patch.startsWith("2xko/");
-
-const isValorant = (patch: string) => patch.startsWith("val/");
-
-function localeOf(patch: string) {
-  if (isTwoXko(patch)) {
-    return fightersLocale();
-  }
-  if (isValorant(patch)) {
-    return agentsLocale();
-  }
-  if (isRuneterra(patch)) {
-    return cardsLocale();
-  }
-  return isSet(patch) ? setLocale(patch) : riotLocale() || "en_us";
-}
-
-/** in Legends of Runeterra the names of keywords and runes are in the list too, which have no page */
-const RUNETERRA_KINDS = [
-  "champion",
-  "card",
-  "relic",
-  "power",
-  "item",
-  "adventure",
-  "guardian",
-  "board",
-  "cardback",
-  "emote",
-  "icon",
-];
-
-/** how much skins cost, which VALORANT's files say of no skin */
-const WITHOUT_PAGE = "tier";
-
-const hasPage = (patch: string, { kind }: { kind: string }) =>
-  isRuneterra(patch) ? RUNETERRA_KINDS.includes(kind) : kind !== WITHOUT_PAGE;
-
-/** whether the server has a list of names for the patch */
-const hasNames = (patch: string) =>
-  [hasNumbers, hasSet, hasCards, hasFighters, hasAgents].some((has) => has(patch));
-
-const askNames = async (url: string, signal: AbortSignal) =>
-  (await askService<{ names: Thing[] }>(url, signal)).names;
-
-/** what players of League collect; the oldest patches are not in all languages */
-async function loadCollectibles(patch: string, signal: AbortSignal) {
-  const urlIn = (locale: string) => `/${patch}/cdragon/collectibles/${locale}.json`;
-  const names = await askNames(urlIn(skinsLocale()), signal).catch(() =>
-    askNames(urlIn("en_us"), signal),
-  );
-  return names.map((thing): Thing => ({ ...thing, isCollected: true }));
-}
-
-/** one list is as good as both when the other is not there */
-async function loadNames(patch: string, signal: AbortSignal) {
-  const parts = await Promise.all([
-    hasNames(patch)
-      ? askNames(`/${patch}/cdragon/names/${localeOf(patch)}.json`, signal).catch(() => [])
-      : [],
-    hasSkins(patch) ? loadCollectibles(patch, signal).catch(() => []) : [],
-  ]);
-
-  const things = parts.flat().filter((thing) => hasPage(patch, thing));
-  const names = readNames(isValorant(patch) ? readyForSearch(things) : withFaces(things));
-  if (things.length > 0) {
-    lists.set(patch, names);
-  }
-  return names;
-}
 
 /** what the things are found with */
 interface Asked {
@@ -108,17 +31,19 @@ interface Asked {
   text: string;
   /** files that answer the text are on screen */
   hasFiles: boolean;
+  /** what the text is the id of (./use-id-thing.ts) */
+  withId?: Thing;
 }
 
 /** The rows of the things that fit. A list of names that arrives when files are on screen already is
  *  used from the next letter on, so that nothing moves under the pointer. */
-export function useThings({ patch, text, hasFiles }: Asked, translate: Translate): Row[] {
+export function useThings({ patch, text, hasFiles, withId }: Asked, translate: Translate): Row[] {
   const [names, setNames] = useState(() => lists.get(patch));
   const used = useRef({ text, names });
 
   useEffect(() => {
     setNames(lists.get(patch));
-    if (lists.has(patch) || !(hasNames(patch) || hasSkins(patch))) {
+    if (lists.has(patch) || !hasList(patch)) {
       return;
     }
     const closed = new AbortController();
@@ -131,12 +56,20 @@ export function useThings({ patch, text, hasFiles }: Asked, translate: Translate
     used.current = { text, names };
   }
   const inUse = used.current.names;
-  const matches = useMemo(() => (inUse ? thingsFor(inUse, text) : []), [inUse, text]);
+  const matches = useMemo(() => {
+    if (withId) {
+      return [{ thing: withId, name: wholeName(withId) }];
+    }
+    return inUse ? thingsFor(inUse, text) : [];
+  }, [inUse, text, withId]);
   return matches.flatMap((match, place) => [
     rowOf(patch, match, translate),
     ...(place === 0 ? soundsRow(patch, match, translate) : []),
   ]);
 }
+
+/** with nothing to mark in it */
+const wholeName = ({ name }: Thing) => ({ text: name, start: 0, end: name.length, ranges: [] });
 
 /** who has a list of sounds of their own */
 const SPEAKERS = ["champion", "fighter", "agent"];
@@ -227,11 +160,17 @@ function aboutOf(patch: string, { kind, slot, about = "" }: Thing, translate: Tr
   if (kind === "ability") {
     return `${about} · ${slotName(slot, translate)}`;
   }
-  // those of League are "summoner icons"
-  const word = kind === "icon" && isRuneterra(patch) ? "playerIcon" : kind;
-  const label = translate(`palette.${word}`);
+  const label = translate(`palette.${wordOf(patch, kind)}`);
   // a weapon's class is in capitals
   return about && kind !== "weapon" ? `${label} · ${about}` : label;
+}
+
+/** those of League are "summoner icons", and a colour is one of a skin */
+function wordOf(patch: string, kind: Thing["kind"]) {
+  if (kind === "colour") {
+    return "skin";
+  }
+  return kind === "icon" && isRuneterra(patch) ? "playerIcon" : kind;
 }
 
 function slotName(slot: string | undefined, translate: Translate) {

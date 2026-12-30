@@ -199,7 +199,7 @@ export interface RankBorder {
 
 /** an act, or the season it is in: since 2025 a year has two of those with the same name */
 export interface Season extends InGame, Dates {
-  /** "V26 // ACT VI" of an act; the files have only "ACT VI" of many (state/seasons.ts) */
+  /** "V26 // ACT VI" of an act; the files have only "ACT VI" of many (lib/valorant-seasons) */
   name: string;
   /** "DEFIANCE" of a season */
   title: string;

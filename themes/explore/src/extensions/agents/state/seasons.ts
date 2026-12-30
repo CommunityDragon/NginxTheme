@@ -1,21 +1,5 @@
-// The seasons with their acts: how they are called, which one it is today, and what belongs to an act.
+// The seasons with their acts: which one it is today, and what belongs to an act.
 import type { Dates, GameEvent, Pass, Season } from "./files.ts";
-
-/** as the game writes it since Episode 8: "V26 // ACT VI" */
-const BETWEEN = " // ";
-
-/** the files have only "ACT I" of the older acts: with its season it is a name */
-export function withFullNames(seasons: Season[]): Season[] {
-  const byId = new Map(seasons.map((season) => [season.id, season]));
-  return seasons.map((season) => {
-    const { type, name, title, parent } = season;
-    if (type === "act") {
-      const of = byId.get(parent ?? "")?.name;
-      return { ...season, name: title || (of ? of + BETWEEN + name : name) };
-    }
-    return { ...season, name: title ? name + BETWEEN + title : name };
-  });
-}
 
 /** those that are played: the acts, and the closed beta, which had none */
 export const isPlayed = ({ ranked }: Season) => ranked !== null;

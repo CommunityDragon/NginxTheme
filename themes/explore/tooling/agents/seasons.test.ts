@@ -7,9 +7,9 @@ import {
   eventsIn,
   isNow,
   isPlanned,
-  withFullNames,
   yearsOf,
 } from "../../src/extensions/agents/state/seasons.ts";
+import { withFullNames } from "../../src/lib/valorant-seasons.ts";
 
 type SeasonFacts = Partial<Omit<Season, "ranked">>;
 

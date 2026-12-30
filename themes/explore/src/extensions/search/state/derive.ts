@@ -72,10 +72,14 @@ function resultRow(patch: string, hit: Hit): Row {
   };
 }
 
-/** the message key for a load error ("" when there is none) */
-export function errorKeyOf(loadStatus: LoadStatus | null) {
-  if (loadStatus?.phase !== "error") {
+/** the message key for a load error, of the list of files or of what an id belongs to ("" when there is none) */
+function errorKeyOf(loadStatus: LoadStatus | null, hasIdFailed: boolean) {
+  const hasListFailed = loadStatus?.phase === "error";
+  if (!hasListFailed && !hasIdFailed) {
     return "";
+  }
+  if (!hasListFailed) {
+    return "palette.errFailed";
   }
   if (loadStatus.error === "offline") {
     return "palette.errOffline";
@@ -116,6 +120,10 @@ export interface FactsInput {
   thingCount: number;
   /** loading takes a while */
   slow: boolean;
+  /** what the id in the field belongs to is still looked up */
+  isFindingId: boolean;
+  /** ... and could not be */
+  hasIdFailed: boolean;
   /** more results may still be asked for */
   canAskMore: boolean;
 }
@@ -141,10 +149,11 @@ export function paletteFacts(input: FactsInput): PaletteFacts {
   // these results answer what is in the field (or the shorter form searched for it)
   const now = !empty && results?.query === input.searchedText;
   const hasItems = results !== null && results.items.length > 0;
-  const none = now && results?.isFinal === true && !hasItems && input.thingCount === 0;
+  const isFound = hasItems || input.thingCount > 0;
+  const none = now && results?.isFinal === true && !isFound && !input.isFindingId;
 
   return {
-    errorKey: errorKeyOf(loadStatus),
+    errorKey: errorKeyOf(loadStatus, input.hasIdFailed && !isFound),
     rowCount: input.rowCount,
     thingCount: input.thingCount,
     empty,
@@ -154,7 +163,7 @@ export function paletteFacts(input: FactsInput): PaletteFacts {
     nextShorterForm: none ? input.shorterFormAfter : "",
     ready: phase === "ready",
     downloading,
-    loading: isLoading(loadStatus),
+    loading: isLoading(loadStatus) || input.isFindingId,
     slow: input.slow,
     results,
     near: input.searchedText !== input.query && now && hasItems,
@@ -201,7 +210,7 @@ export interface Facts {
   ready: boolean;
   /** the list is downloading */
   downloading: boolean;
-  /** reading the saved list, or not started */
+  /** reading the saved list, or not started, or looking up an id */
   loading: boolean;
   /** ... and it takes a while */
   slow: boolean;
@@ -285,7 +294,8 @@ function statusBeforeCopy(facts: StatusFacts, translate: Translate, tn: Translat
   }
 
   const isAnswered = (facts.ready || facts.downloading) && facts.now && results !== null;
-  if (!isAnswered) {
+  const isFindingId = facts.loading && facts.ready;
+  if (!isAnswered || isFindingId) {
     return { countText: "", announcement: "" };
   }
 

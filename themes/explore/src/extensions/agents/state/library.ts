@@ -4,11 +4,12 @@ import { createFileLibrary, type FileLibrary, lookupKey } from "../../../lib/fil
 import { ServiceError } from "../../../lib/service.ts";
 import { isEnglishIn } from "../../../lib/text-language.ts";
 import { agentsLocale } from "../../../lib/valorant.ts";
+import { withFullNames } from "../../../lib/valorant-seasons.ts";
 import { PARAMETERS, type ThingKind } from "./address.ts";
 import type { GameEvent, Lists } from "./files.ts";
 import { createOwners, type Owners } from "./owners.ts";
 import { createPassFinder, type PassFinder } from "./passes.ts";
-import { passesOf, withFullNames } from "./seasons.ts";
+import { passesOf } from "./seasons.ts";
 import { hasKind } from "./versions.ts";
 
 export interface Library extends FileLibrary<Lists> {

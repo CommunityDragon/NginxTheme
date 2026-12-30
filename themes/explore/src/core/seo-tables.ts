@@ -106,7 +106,7 @@ export const VIEW_DESCRIPTIONS: Record<string, string> = {
   "seo.v.skins":
     "Every skin of League of Legends with its chromas, all skin lines, and the summoner icons, emotes, wards and everything else to collect, with the patch each came in.",
   "seo.v.agents":
-    "Every agent of VALORANT with their abilities, all weapon skins with levels and variants, and the player cards, sprays, gun buddies and everything else to collect.",
+    "Every agent of VALORANT with their abilities, all weapon skins with levels and variants, the battle passes, bundles and seasons, and the player cards, sprays, gun buddies and everything else to collect.",
   "seo.v.compare":
     "Put two patches of a game file next to each other and see every value, line or picture that is different.",
   "seo.v.model":
