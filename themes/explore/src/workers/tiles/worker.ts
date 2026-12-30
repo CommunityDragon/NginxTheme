@@ -232,6 +232,10 @@ function sendPiece({ tree, pieces, pieceRoom }: Opening, piece: number, packed: 
     uvLow: pieces.uvs.subarray(piece * 3, piece * 3 + 2),
     uvSize: pieces.uvs[piece * 3 + 2],
     plain: plainPicture(tree.pictures),
+    painted: tree.painted && {
+      vertexBytes: tree.painted.vertexBytes,
+      isLit: pieces.areLit?.[piece] === 1,
+    },
   };
   const bytes = benchFor(pieceBytes(shape));
   inflateInto(packed, bytes);

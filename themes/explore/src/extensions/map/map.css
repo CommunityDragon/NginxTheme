@@ -98,6 +98,17 @@
   max-width: 36ch;
   margin: 0;
 }
+.map-stage__minimap {
+  max-height: 45%;
+  width: auto;
+  border-radius: 10px;
+}
+.map-stage__choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
 /* a load that is over in a moment shows nothing */
 .map-stage__loading {
   position: absolute;

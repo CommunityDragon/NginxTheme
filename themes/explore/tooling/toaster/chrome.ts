@@ -104,11 +104,11 @@ export async function startChrome({ chrome, cores, isSoftware }: Options) {
     /** The memory in MB that the page and what draws it have for themselves. What they only read from files, which is
      *  Chrome itself for the most part, does not count: all Chromes on a computer share it. Chrome keeps some
      *  processes ready for the next page; the page is in the largest one */
-    async memory() {
+    async memory(): Promise<Memory> {
       const all = (await processes()).map(({ type, id }) => ({ type, size: megabytesOf(id) }));
       const largest = (wanted: string) =>
         Math.max(0, ...all.filter(({ type }) => type === wanted).map(({ size }) => size));
-      return largest("renderer") + largest("GPU");
+      return { page: largest("renderer"), drawing: largest("GPU") };
     },
     /** how many ms of a processor pages and drawing have used, and everything on this computer's processors `cores` */
     async work(): Promise<Work> {
@@ -124,6 +124,12 @@ export async function startChrome({ chrome, cores, isSoftware }: Options) {
       rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     },
   };
+}
+
+/** MB of the process with the page, and of the one that draws it */
+export interface Memory {
+  page: number;
+  drawing: number;
 }
 
 /** Chrome says on its way up where it listens */

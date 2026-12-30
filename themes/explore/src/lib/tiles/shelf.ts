@@ -4,9 +4,9 @@
 // where the camera is make room, whichever way it looks: somebody who turns round finds everything still there.
 
 import { PAGE_CORNERS, pagesFor } from "./choice.ts";
-import type { Piece } from "./protocol.ts";
+import { type Piece, VERTEX_BYTES } from "./protocol.ts";
 
-export interface Kept extends Pick<Piece, "piece" | "runs" | "spans" | "boxes"> {
+export interface Kept extends Pick<Piece, "piece" | "runs" | "spans" | "boxes" | "coat"> {
   /** in the order of what lies in them */
   pages: number[];
   neededIn: number;
@@ -24,9 +24,12 @@ interface Room {
   first: number;
   /** how much a piece matters that is not needed right now */
   weightOf(piece: number): number;
+  /** how many bytes a vertex has, when that is another number than usual */
+  vertexBytes?: number;
 }
 
-export function createShelf(pieces: number, { pages, first, weightOf }: Room) {
+export function createShelf(pieces: number, { pages, first, weightOf, ...room }: Room) {
+  const { vertexBytes = VERTEX_BYTES } = room;
   const kept: (Kept | undefined)[] = Array.from({ length: pieces });
   const there = new Set<Kept>();
   const free = Array.from({ length: pages }, (_, i) => pages - 1 - i);
@@ -84,8 +87,8 @@ export function createShelf(pieces: number, { pages, first, weightOf }: Room) {
       }
     },
     /** makes room for a piece that has arrived; undefined when there is none, or when it is there already */
-    add({ piece, vertices, indices, runs, spans, boxes }: Piece): Kept | undefined {
-      const wanted = pagesFor(vertices.length / 16, indices.length / 3);
+    add({ piece, vertices, indices, runs, spans, boxes, coat }: Piece): Kept | undefined {
+      const wanted = pagesFor(vertices.length / vertexBytes, indices.length / 3);
       if (kept[piece] || !makeRoom(wanted)) {
         return undefined;
       }
@@ -95,7 +98,7 @@ export function createShelf(pieces: number, { pages, first, weightOf }: Room) {
         const from = i * PAGE_CORNERS;
         corners.set(indices.subarray(from, from + PAGE_CORNERS), page * PAGE_CORNERS);
       });
-      const one: Kept = { piece, runs, spans, boxes, pages: own, neededIn: round };
+      const one: Kept = { piece, runs, spans, boxes, coat, pages: own, neededIn: round };
       kept[piece] = one;
       there.add(one);
       return one;

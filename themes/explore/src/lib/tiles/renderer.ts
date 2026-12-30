@@ -7,8 +7,15 @@ import { createShader } from "../scene/graphics.ts";
 import type { Matrix } from "../scene/matrix.ts";
 import { createCardPictures } from "./card-pictures.ts";
 import { PAGE_VERTICES } from "./choice.ts";
-import type { Plan } from "./plan.ts";
-import { LOOKS, type PictureTable, type Piece, VERTEX_BYTES, VERTEX_OFFSETS } from "./protocol.ts";
+import { createPlan, type Plan } from "./plan.ts";
+import {
+  LOOKS,
+  type PictureTable,
+  type Piece,
+  type Tree,
+  VERTEX_BYTES,
+  VERTEX_OFFSETS,
+} from "./protocol.ts";
 import {
   ATTRIBUTES,
   FRAMES_WIDE,
@@ -18,6 +25,7 @@ import {
   TILE_FRAGMENTS,
   TILE_VERTEX,
 } from "./shaders.ts";
+import type { Shelf } from "./shelf.ts";
 import type { Stack } from "./stacks.ts";
 
 /** the colours behind a map: straight up, at the horizon and straight down, 0 to 1 */
@@ -245,6 +253,8 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
     addTails: stacked.addTails,
     setPiece,
     setPicture: stacked.set,
+    createPlan: (shelf: Shelf, triangles: number, _: Tree, textures: number) =>
+      createPlan(shelf, triangles, textures),
     setPlan,
     /** without a plan there is only the sky */
     draw(plan: Plan | undefined, matrix: Matrix, sky: Sky) {

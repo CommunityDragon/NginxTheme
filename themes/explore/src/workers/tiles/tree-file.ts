@@ -2,10 +2,13 @@
 // (`Tree`); where things lie in the large files stays with the worker.
 import { FormatError } from "../../lib/scene/bytes.ts";
 import type { Tree } from "../../lib/tiles/protocol.ts";
+import { type PaintedDescription, readPainted } from "./painted-tree.ts";
 
 /** "MTIL" */
 const MAGIC = 0x4c49544d;
 const FORMAT = 1;
+/** a map whose light is a picture */
+const PAINTED_FORMAT = 2;
 const HEADER_BYTES = 8;
 const ROW_BYTES = 64;
 /** where a row of the pieces has what */
@@ -41,6 +44,8 @@ export interface PieceFiles {
   steps: Float32Array;
   /** the lowest u and v and how far they go, three for each piece */
   uvs: Float32Array;
+  /** of a painted map: whether some of a piece has light of its own */
+  areLit?: Uint8Array;
 }
 
 export interface TreeFile extends Pick<Description, "files" | "first" | "tails"> {
@@ -57,7 +62,7 @@ export function readTree(buffer: ArrayBuffer): TreeFile {
   }
   const text = new Uint8Array(buffer, HEADER_BYTES, view.getUint32(4, true));
   const about = JSON.parse(new TextDecoder().decode(text)) as Description;
-  if (about.format !== FORMAT) {
+  if (about.format !== FORMAT && about.format !== PAINTED_FORMAT) {
     throw new FormatError(`map tiles of format ${about.format}`);
   }
 
@@ -77,6 +82,17 @@ export function readTree(buffer: ArrayBuffer): TreeFile {
     groups: Uint32Array.from(groups),
     pictures: { sides, hasAlpha, cuts },
   };
+  if (about.format === PAINTED_FORMAT) {
+    const { counts, tables } = about;
+    const { painted, tops, worn, areLit } = readPainted(
+      view,
+      about as Description & PaintedDescription,
+      { ...tables, counts, rowBytes: ROW_BYTES },
+    );
+    Object.assign(tree, { painted, tops });
+    Object.assign(tree.pictures, worn);
+    return { tree, files, first, tails, pieces: { ...pieces, areLit }, levels };
+  }
   return { tree, files, first, tails, pieces, levels };
 }
 

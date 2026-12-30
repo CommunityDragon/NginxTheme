@@ -69,13 +69,15 @@ export interface Piece {
   spans: Float32Array<ArrayBuffer>;
   /** the lowest and the highest corner of each run: x, y and z of both */
   boxes: Float32Array<ArrayBuffer>;
+  /** of a painted map */
+  coat?: Coat;
 }
 
 /** what is known of all pieces from the start. Lists have a place for each piece */
 export interface Tree {
   bounds: Box;
   /** the pieces at the top. The far scenery has a tree of its own */
-  tops: { piece: number; isDistant: boolean }[];
+  tops: Top[];
   /** the box around a piece and all below it: the lowest x, y and z, then the highest */
   boxes: Float32Array;
   /** how far a piece is from the finest shape, in metres; never less than one below it */
@@ -89,6 +91,15 @@ export interface Tree {
   /** what hides behind walls is known for these pieces, and with them for all below */
   groups: Uint32Array;
   pictures: PictureTable;
+  /** for a map whose light is a picture */
+  painted?: Painted;
+}
+
+export interface Top {
+  piece: number;
+  isDistant: boolean;
+  /** a bit for each state of the map in which this shows; without it, it always does */
+  states?: number;
 }
 
 // ---- the pictures ----
@@ -103,6 +114,9 @@ export interface PictureTable {
   hasAlpha: Uint8Array;
   /** a picture with holes is there from so much alpha on, 0 to 255 */
   cuts: Uint8Array;
+  /** of a painted map: how each picture is worn (`Wear`), and its row in the table of colours */
+  wears?: Uint8Array;
+  colors?: Uint16Array;
 }
 
 /** the small levels of all pictures of one kind, which stay on the card */
@@ -123,6 +137,55 @@ export interface Picture {
 
 /** stands for the picture of what has only light on it: the one after the last */
 export const plainPicture = ({ sides }: PictureTable) => sides.length;
+
+// ---- painted maps ----
+//
+// The light of some maps is a picture too, as finer than their triangles. Their pieces are worn in more ways, and a
+// map has several states: each of its trees says in which of them it shows. ARCHITECTURE.md, "Map tiles".
+
+/** the bits of how a picture is worn: it ends at its edges across and down, shows from both sides, takes the colours
+ *  of the ground under it, lies on other triangles, and adds to or darkens what is behind it */
+export const Wear = {
+  endsAcross: 1,
+  endsDown: 2,
+  twoSided: 4,
+  onGround: 8,
+  decal: 16,
+  adds: 32,
+  darkens: 64,
+} as const;
+
+/** what a painted map has besides its trees */
+export interface Painted {
+  /** 16 for each vertex, or more where a picture has its light */
+  vertexBytes: number;
+  /** a light picture counts so many times, and where its alpha is the sun shines from this direction. The sun and
+   *  the way a triangle faces are both in the space of the game, whose x goes the other way */
+  light: { scale: number; sun: number[]; direction: number[] };
+  /** a tint and an overlay for each row, red, green and blue of both */
+  colors: Float32Array;
+  /** the middles of the meshes that one sees through, x, y and z in metres: by them they are sorted */
+  centres: Float32Array;
+  /** what else the file says about the map, for who shows it */
+  about: Record<string, unknown>;
+}
+
+/** what the runs of a painted piece have besides */
+export interface Coat {
+  /** the picture with the light of each run, UNLIT for none */
+  lights: Uint16Array<ArrayBuffer>;
+  /** how many metres that covers */
+  lightSpans: Float32Array<ArrayBuffer>;
+  /** the middle of its mesh, for what one sees through */
+  centres: Uint16Array<ArrayBuffer>;
+}
+
+export const UNLIT = 0xffff;
+
+/** where a vertex of a painted map has what else it has: the picture of its light, which way it faces, and where it
+ *  is on that picture. Only the way it faces is there where nothing is lit */
+export const PAINTED_OFFSETS = { lightPicture: 12, facing: 14, lightUv: 16 };
+export const LIT_VERTEX_BYTES = 20;
 
 // ---- walking ----
 

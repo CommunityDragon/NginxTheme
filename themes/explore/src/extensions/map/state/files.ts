@@ -12,16 +12,21 @@ import { type Placement, readPlacements } from "./placements.ts";
 import { type Piece, piecesOf } from "./renderer.ts";
 import { type Bounds, type Light, readSettings } from "./settings.ts";
 
-export interface LoadedMap {
-  id: string;
-  /** its vertices and triangles; a phone lets go of them once they are on the card (viewer.ts) */
-  geometry: MapGeometry | undefined;
-  pieces: Piece[];
+/** what is on a map besides the map */
+export interface Things {
   /** what stands on it (figures.ts) */
   placements: Placement[];
   /** the effects that play on it (effects.ts) */
   effects: MapEffects;
+  /** what shows when */
   rules: Map<number, Rule>;
+}
+
+export interface LoadedMap extends Things {
+  id: string;
+  /** its vertices and triangles; a phone lets go of them once they are on the card (whole.ts) */
+  geometry: MapGeometry | undefined;
+  pieces: Piece[];
   choices: Choices;
   ground: Ground;
   /** where the game is played */
@@ -29,6 +34,28 @@ export interface LoadedMap {
   light: Light;
   grass: Grass;
 }
+
+/** the maps of a patch that have tiles; none for a patch without */
+export async function tilesIn(root: string) {
+  const response = await fetch(`${root}cdragon/tiles.json`).catch(() => undefined);
+  const { models = [] } = response?.ok ? ((await response.json()) as { models?: Tiled[] }) : {};
+  return new Set(models.map(({ key }) => key));
+}
+
+/** a map with tiles, in the list of them */
+interface Tiled {
+  key: string;
+}
+
+const thingsIn = (bin: Record<string, unknown>): Things => ({
+  placements: readPlacements(bin),
+  effects: readPlacedEffects(bin),
+  rules: readRules(bin),
+});
+
+/** only what is on a map, for one that is drawn from its tiles */
+export const loadThings = async (root: string, id: string, downloads: Downloads) =>
+  thingsIn(await downloads.json(`${root + MAPS_FOLDER + id}.materials.bin.json`));
 
 /** `size` is how many bytes the map's shape has, 0 when that is not known */
 export async function loadMap(
@@ -45,17 +72,15 @@ export async function loadMap(
 
   const geometry = parseMapGeometry(buffer);
   const pieces = piecesOf(geometry, readMaterials(bin));
-  const rules = readRules(bin);
+  const things = thingsIn(bin);
   const { light, bounds = boxOf(pieces) } = readSettings(bin);
 
   return {
     id,
     geometry,
     pieces,
-    placements: readPlacements(bin),
-    effects: readPlacedEffects(bin),
-    rules,
-    choices: choicesOf(geometry, pieces, rules, id),
+    ...things,
+    choices: choicesOf(geometry, pieces, things.rules, id),
     ground: isArena(id) ? boardOf(pieces, bounds) : groundOf(geometry, pieces, bounds),
     bounds,
     light,

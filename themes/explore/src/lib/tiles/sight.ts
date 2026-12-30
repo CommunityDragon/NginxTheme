@@ -52,6 +52,8 @@ export function createSight(boxes: Float32Array) {
         )
       );
     },
+    /** where the camera was at the last aim */
+    eye: () => [...eye],
     isSeen: (piece: number) => isInSight(boxes, piece),
     /** how many metres it is to the nearest point of a piece's box */
     distanceTo: (piece: number) => distanceToBox(boxes, piece),
