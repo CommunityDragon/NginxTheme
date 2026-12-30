@@ -83,17 +83,13 @@ export async function loadValorantNames(sources: NameSources): Promise<Names> {
     };
   }
 
-  /** what the game writes for a command, else the makers' words */
-  function commandOf(detail: string) {
-    const texts = index.commands?.[detail];
-    return texts?.[locale] ?? texts?.[ENGLISH] ?? translated(asWords(detail));
-  }
-
-  function whatHappens({ moment, detail }: Line) {
+  /** what the game writes for it, as for all commands and for a praise; else the makers' words */
+  function whatHappens({ detail }: Line) {
     if (!detail) {
       return "";
     }
-    return moment === "command" ? commandOf(detail) : translated(asWords(detail));
+    const texts = index.commands?.[detail];
+    return texts?.[locale] ?? texts?.[ENGLISH] ?? translated(asWords(detail));
   }
 
   function titleOf(line: Line) {

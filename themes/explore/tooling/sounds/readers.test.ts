@@ -17,7 +17,7 @@ async function namesFrom(version: string, lists: object[], files: Record<string,
     const end = Object.keys(files).find((name) => url.includes(name));
     return end ? Response.json(files[end]) : new Response("", { status: 404 });
   });
-  const commands = { "need-healing": { en_us: "Need healing" } };
+  const commands = { "need-healing": { en_us: "Need healing" }, commend: { en_us: "Praise" } };
   const index = { version, languages: ["en_us"], commands, lists } as never;
   const names = await gameOf(version)?.loadNames({
     version,
@@ -69,6 +69,7 @@ test("a line of VALORANT says about whom, where and with which ability", async (
     [{ moment: "ability", slot: "Q", detail: "cast" }, "ability: Jett's Q · Cast"],
     [{ moment: "command", detail: "need-healing" }, "command: Need healing"],
     [{ moment: "command", detail: "lets-rush", place: "a" }, "command: Lets rush · A"],
+    [{ moment: "roundstart", detail: "commend" }, "roundstart: Praise"],
     [{ moment: "kill" }, "kill: {general}"],
     [
       { moment: "conversation", with: "thorne", text: { en_us: "Hey!" } },
