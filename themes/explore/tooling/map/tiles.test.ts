@@ -156,6 +156,11 @@ test("a piece in view is seen, one behind the camera is not, and one may turn a 
   sight.aim({ shot, height: 800, slack: 0.5 });
   assert.deepEqual([0, 1].map(sight.isSeen), [true, false]);
   assert.equal(sight.distanceTo(0), 10);
+  const metre = 400 / Math.tan(0.5);
+  assert.ok(
+    Math.abs(sight.pixelsAt(Float32Array.of(-1, 1, -20, 1, 3, -10), 0) - metre / 10) < 1e-6,
+  );
+  assert.equal(sight.pixelsAt(Float32Array.of(-1, 1, 10, 1, 3, 20), 0), 0);
   assert.ok(sight.covers(shot));
   assert.ok(sight.covers(shotFrom([0.4, 2, 0], 0.02)));
   assert.ok(!sight.covers(shotFrom([0.6, 2, 0])));
@@ -202,31 +207,33 @@ function madePiece(piece: number, vertices: number, triangles: number, runs: num
     indices: Uint16Array.from({ length: triangles * 3 }, (_, i) => i % vertices),
     frame: new Float32Array(8),
     runs: Uint32Array.from(runs),
-    spans: Float32Array.from({ length: runs.length / 4 }, () => 1),
+    spans: new Float32Array(runs.length / 4),
+    boxes: new Float32Array((runs.length / 4) * 6),
   };
 }
 
-test("pieces that nobody needs make room, those at the top stay", () => {
-  const shelf = createShelf(10, { pages: 6, first: 1 });
+test("the pieces that matter least make room, those that are needed and those at the top stay", () => {
+  const weights = [0, 5, 1, 3, 9];
+  const shelf = createShelf(10, { pages: 8, first: 1, weightOf: (piece) => weights[piece] });
   const add = (piece: number) => shelf.add(madePiece(piece, 300, 100, []));
   assert.deepEqual(
-    [0, 1, 2].map(add).map((kept) => kept?.pages.length),
-    [2, 2, 2],
+    [0, 1, 2, 3].map(add).map((kept) => kept?.pages.length),
+    [2, 2, 2, 2],
   );
   shelf.begin();
   shelf.need(2);
-  assert.ok(add(3));
-  assert.deepEqual([0, 1, 2, 3].map(shelf.isThere), [true, false, true, true]);
-  // 2 and 3 are needed in this round, and 0 stays for good
-  assert.equal(add(4), undefined);
-  shelf.begin();
-  shelf.begin();
   assert.ok(add(4));
+  assert.deepEqual([0, 1, 2, 3, 4].map(shelf.isThere), [true, true, true, false, true]);
+
+  // 1 is the only one that may still go: the others are needed in this round, and 0 stays for good
+  assert.ok(add(3));
+  assert.ok(!shelf.isThere(1));
+  assert.equal(add(1), undefined);
   assert.ok(shelf.isThere(0));
 });
 
 test("the triangles of a texture and look become one list, the nearest first", () => {
-  const shelf = createShelf(3, { pages: 12, first: 0 });
+  const shelf = createShelf(3, { pages: 12, first: 0, weightOf: () => 0 });
   // pieces of 300 triangles: solid ones with picture 0, solid ones with picture 1, and some glass
   const runs = [0, 0, 0, 300, 1, 0, 300, 300, 1, 2, 600, 300];
   const kept = [0, 1].map((piece) => shelf.add(madePiece(piece, 600, 300, runs)));
@@ -253,7 +260,7 @@ test("the triangles of a texture and look become one list, the nearest first", (
 });
 
 test("a list that is too long leaves out what is farthest", () => {
-  const shelf = createShelf(3, { pages: 12, first: 0 });
+  const shelf = createShelf(3, { pages: 12, first: 0, weightOf: () => 0 });
   for (const piece of [0, 1, 2]) {
     shelf.add(madePiece(piece, 300, 300, [0, 0, 0, 900]));
   }
@@ -268,15 +275,18 @@ const PICTURES: PictureTable = {
   cuts: new Uint8Array(5),
 };
 
+const SHARES = { 64: 0.1, 128: 0.2, 256: 0.3, 512: 0.2, 1024: 0.2 };
+
 test("the memory for pictures is shared out, and never more than there is", () => {
   const bytes = 3 << 20;
   for (const isUnpacked of [false, true]) {
-    const stacks = stacksFor(PICTURES, { bytes, isUnpacked, layers: 256 });
+    const stacks = stacksFor(PICTURES, { bytes, shares: SHARES, isUnpacked, layers: 256 });
     const used = stacks.map((one) => one.count * stackBytes(one.side, one.hasAlpha, isUnpacked));
     assert.ok(used.reduce((sum, size) => sum + size, 0) <= bytes);
     assert.ok(stacks.length > 1);
   }
-  const many = stacksFor(PICTURES, { bytes: 1 << 30, isUnpacked: false, layers: 256 });
+  const room = { bytes: 1 << 30, isUnpacked: false, layers: 256 };
+  const many = stacksFor(PICTURES, { ...room, shares: SHARES });
   // one place for every picture that is as large, and none that nobody could use
   const solid = many.filter(({ hasAlpha }) => !hasAlpha).map(({ side, count }) => [side, count]);
   assert.deepEqual(solid, [
@@ -286,6 +296,8 @@ test("the memory for pictures is shared out, and never more than there is", () =
     [128, 2],
     [64, 3],
   ]);
+  const small = stacksFor(PICTURES, { ...room, shares: { 64: 0.5, 128: 0.5 } });
+  assert.ok(small.every(({ side }) => side <= 128));
 });
 
 test("a picture gets the size it shows, and whoever needs it least makes room", () => {
@@ -302,13 +314,13 @@ test("a picture gets the size it shows, and whoever needs it least makes room", 
   assert.equal(places.layers[5], 4);
 
   const wishes = createHeap(20);
-  const wishFor = (reaches: number[][]) => {
+  const wishFor = (reaches: number[][], isMoving = false) => {
     places.begin();
     for (const [picture, reach] of reaches) {
       places.ask(picture, reach);
     }
     wishes.clear();
-    places.wishInto(wishes);
+    places.wishInto(wishes, isMoving);
     return Array.from({ length: wishes.count() }, () => wishes.pop());
   };
   // the one that shows largest gets the large place, the next one the small one, and small things none
@@ -326,6 +338,8 @@ test("a picture gets the size it shows, and whoever needs it least makes room", 
   assert.deepEqual(wishFor([[1, 900]]), [pictureWish(1, 2)]);
   assert.deepEqual(places.settle(1, 256), { texture: 0, layer: 0 });
   assert.equal(places.textures[0], 2);
+  // while something moves, what one has just seen stays when it counts more
+  assert.deepEqual(wishFor([[0, 300]], true), [pictureWish(0, 0)]);
   // its small place is free again
   assert.deepEqual(
     wishFor([

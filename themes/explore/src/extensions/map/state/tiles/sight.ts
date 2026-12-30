@@ -52,36 +52,46 @@ export function createSight(boxes: Float32Array) {
         )
       );
     },
-    isSeen(piece: number) {
-      // hot: hundreds of pieces for each choice
-      const at = piece * 6;
-      for (let plane = 0; plane < planes.length; plane += 4) {
-        const [x, y, z] = [planes[plane], planes[plane + 1], planes[plane + 2]];
-        const furthest =
-          x * boxes[x > 0 ? at + 3 : at] +
-          y * boxes[y > 0 ? at + 4 : at + 1] +
-          z * boxes[z > 0 ? at + 5 : at + 2] +
-          planes[plane + 3];
-        if (furthest < 0) {
-          return false;
-        }
-      }
-      return true;
-    },
+    isSeen: (piece: number) => isInSight(boxes, piece),
     /** how many metres it is to the nearest point of a piece's box */
-    distanceTo(piece: number) {
-      let square = 0;
-      for (let k = 0; k < 3; k += 1) {
-        const low = boxes[piece * 6 + k] - eye[k];
-        const high = eye[k] - boxes[piece * 6 + 3 + k];
-        const away = Math.max(low, 0, high);
-        square += away * away;
-      }
-      return Math.max(NEAREST, Math.sqrt(square));
-    },
+    distanceTo: (piece: number) => distanceToBox(boxes, piece),
+    /** how many pixels high a metre is at the nearest point of a box, 0 when that is out of sight. `list` has
+     *  boxes like those of the pieces */
+    pixelsAt: (list: Float32Array, box: number) =>
+      isInSight(list, box) ? pixels / distanceToBox(list, box) : 0,
     /** how many pixels a metre has, a metre away */
     pixels: () => pixels,
   };
+
+  function isInSight(list: Float32Array, box: number) {
+    // hot: hundreds of pieces for each choice, and all pictures on them. A list for x, y and z would be garbage
+    const at = box * 6;
+    for (let plane = 0; plane < planes.length; plane += 4) {
+      const x = planes[plane];
+      const y = planes[plane + 1];
+      const z = planes[plane + 2];
+      const furthest =
+        x * list[x > 0 ? at + 3 : at] +
+        y * list[y > 0 ? at + 4 : at + 1] +
+        z * list[z > 0 ? at + 5 : at + 2] +
+        planes[plane + 3];
+      if (furthest < 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function distanceToBox(list: Float32Array, box: number) {
+    let square = 0;
+    for (let k = 0; k < 3; k += 1) {
+      const low = list[box * 6 + k] - eye[k];
+      const high = eye[k] - list[box * 6 + 3 + k];
+      const away = Math.max(low, 0, high);
+      square += away * away;
+    }
+    return Math.max(NEAREST, Math.sqrt(square));
+  }
 
   /** a direction from the eye */
   function isInside(direction: number[]) {

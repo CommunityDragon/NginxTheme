@@ -58,13 +58,14 @@ export function unpackPiece(
   const size = vertexCount * VERTEX_BYTES;
   const vertices = new Uint8Array(room, 0, size);
   const indices = new Uint16Array(room, size, indexCount(shape));
+  const frame = Float32Array.of(...origin, step, uvLow[0], uvLow[1], uvSize, 0);
   readVertices(bytes.subarray(ORIGIN_BYTES), vertices, shape);
   readIndices(bytes.subarray(ORIGIN_BYTES + size), indices);
   return {
     vertices,
     indices,
-    frame: Float32Array.of(...origin, step, uvLow[0], uvLow[1], uvSize, 0),
-    ...findRuns(vertices, indices, shape),
+    frame,
+    ...findRuns({ vertices, indices, frame }, shape),
   };
 }
 
@@ -108,11 +109,15 @@ function readIndices(bytes: Uint8Array, indices: Uint16Array) {
 }
 
 /** the triangles lie by look, and in a look by picture */
-function findRuns(vertices: Uint8Array<ArrayBuffer>, indices: Uint16Array, shape: PieceShape) {
+function findRuns(
+  { vertices, indices, frame }: Pick<Piece, "vertices" | "indices" | "frame">,
+  shape: PieceShape,
+) {
   const numbers = new Uint16Array(vertices.buffer);
   const pictureAt = (index: number) => numbers[indices[index] * 8 + 3];
   const runs: number[] = [];
   const spans: number[] = [];
+  const boxes: number[] = [];
   let start = 0;
   for (let look = 0; look < 3; look += 1) {
     const end = start + shape.looks[look] * 3;
@@ -123,16 +128,44 @@ function findRuns(vertices: Uint8Array<ArrayBuffer>, indices: Uint16Array, shape
         stop += 3;
       }
       runs.push(picture, look, start, stop - start);
-      spans.push(spanOf(numbers, indices.subarray(start, stop), shape));
+      const own = indices.subarray(start, stop);
+      spans.push(spanOf(numbers, own, shape));
+      boxes.push(...boxOf(numbers, own, frame));
       start = stop;
     }
   }
-  return { runs: Uint32Array.from(runs), spans: Float32Array.from(spans) };
+  return {
+    runs: Uint32Array.from(runs),
+    spans: Float32Array.from(spans),
+    boxes: Float32Array.from(boxes),
+  };
 }
 
 /** how many numbers of 16 bits a vertex has, and where its place on the picture is among them */
 const NUMBERS = VERTEX_BYTES / 2;
 const ON_PICTURE = VERTEX_OFFSETS.uv / 2;
+
+/** the lowest and the highest corner of some triangles, in metres */
+function boxOf(numbers: Uint16Array, indices: Uint16Array, [x, y, z, step]: Float32Array) {
+  const low = [0xffff, 0xffff, 0xffff];
+  const high = [0, 0, 0];
+  // hot
+  for (const index of indices) {
+    for (let k = 0; k < 3; k += 1) {
+      const value = numbers[index * NUMBERS + k];
+      low[k] = Math.min(value, low[k]);
+      high[k] = Math.max(value, high[k]);
+    }
+  }
+  return [
+    (x + low[0]) * step,
+    (y + low[1]) * step,
+    (z + low[2]) * step,
+    (x + high[0]) * step,
+    (y + high[1]) * step,
+    (z + high[2]) * step,
+  ];
+}
 
 /** how many metres the whole of a picture covers on these triangles, taken together; 0 when they show only one
  *  spot of it */

@@ -9,9 +9,10 @@ export interface Stack {
   count: number;
 }
 
-/** the share of the room that the pictures of a size get at most: what they leave is for the larger ones */
-const SHARES: Record<number, number> = { 64: 0.06, 128: 0.12, 256: 0.25, 512: 0.6 };
-const LARGEST_SIDE = 1024;
+/** The share of the room that the pictures of a size get at most, from the smallest size there is a stack for up to
+ *  the largest. What they leave is for the larger ones, and the largest gets all that is left */
+export type Shares = Record<number, number>;
+
 /** bytes of a pixel that is not packed */
 const UNPACKED = 4;
 
@@ -28,6 +29,7 @@ export function stackBytes(side: number, hasAlpha: boolean, isUnpacked: boolean)
 
 interface Room {
   bytes: number;
+  shares: Shares;
   isUnpacked: boolean;
   /** so many pictures fit into one stack at most */
   layers: number;
@@ -58,16 +60,18 @@ function shareOut({
   hasAlpha,
   sides,
   bytes,
+  shares,
   isUnpacked,
   layers,
 }: { hasAlpha: boolean; sides: number[] } & Room): Stack[] {
   const stacks: Stack[] = [];
   let left = bytes;
-  for (let side = TAIL_SIDE * 2; side <= LARGEST_SIDE; side *= 2) {
+  const largest = Math.max(...Object.keys(shares).map(Number));
+  for (let side = TAIL_SIDE * 2; side <= largest; side *= 2) {
     const size = stackBytes(side, hasAlpha, isUnpacked);
     const wearers = sides.filter((most) => most >= side).length;
-    const isLast = !sides.some((most) => most > side);
-    const share = isLast ? left : Math.min(left, bytes * (SHARES[side] ?? 1));
+    const isLast = side === largest || !sides.some((most) => most > side);
+    const share = isLast ? left : Math.min(left, bytes * shares[side]);
     const count = Math.min(wearers, layers, Math.floor(share / size));
     if (count > 0) {
       stacks.push({ side, hasAlpha, count });

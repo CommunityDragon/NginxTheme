@@ -7,7 +7,8 @@ import { PAGE_VERTICES } from "./choice.ts";
 export const ATTRIBUTES = { place: 0, uv: 1, light: 2 };
 
 /** so many pages lie beside each other in the table of the frames, two numbers of four for each, and so many
- *  pictures in the table of theirs */
+ *  pictures in the table of theirs. Powers of two, as the pages are: a processor divides by anything else for as
+ *  long as it takes for all the rest of a vertex */
 export const FRAMES_WIDE = 512;
 export const PICTURES_WIDE = 256;
 
@@ -25,12 +26,13 @@ uniform highp usampler2D pictures;
 out vec3 at;
 out vec4 lit;
 void main() {
-  int page = gl_VertexID / ${PAGE_VERTICES};
-  ivec2 row = ivec2((page % ${FRAMES_WIDE}) * 2, page / ${FRAMES_WIDE});
+  int page = gl_VertexID >> ${Math.log2(PAGE_VERTICES)};
+  ivec2 row = ivec2((page & ${FRAMES_WIDE - 1}) * 2, page >> ${Math.log2(FRAMES_WIDE)});
   vec4 frame = texelFetch(frames, row, 0);
   vec4 spread = texelFetch(frames, row + ivec2(1, 0), 0);
   int picture = int(place.w);
-  uvec4 wear = texelFetch(pictures, ivec2(picture % ${PICTURES_WIDE}, picture / ${PICTURES_WIDE}), 0);
+  ivec2 entry = ivec2(picture & ${PICTURES_WIDE - 1}, picture >> ${Math.log2(PICTURES_WIDE)});
+  uvec4 wear = texelFetch(pictures, entry, 0);
   gl_Position = view * vec4((frame.xyz + vec3(place.xyz)) * frame.w, 1.0);
   at = vec3(spread.xy + uv * spread.z, float(wear.x));
   lit = vec4((light.rgb + ${SHIFT}) / ${SCALE}, float(wear.y) / 255.0);

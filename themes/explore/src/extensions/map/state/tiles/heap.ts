@@ -37,7 +37,8 @@ export function createHeap(room: number) {
     pop() {
       const first = items[0];
       count -= 1;
-      const [item, weight] = [items[count], weights[count]];
+      const item = items[count];
+      const weight = weights[count];
       let place = 0;
       for (let below = 1; below < count; below = place * 2 + 1) {
         const heavier =

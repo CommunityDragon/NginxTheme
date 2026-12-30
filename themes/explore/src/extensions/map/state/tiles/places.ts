@@ -1,6 +1,6 @@
 // Which picture lies where on the card. The small levels of all pictures lie there for good (the tails); a
-// larger one gets a place in a stack when something shows it that large, and whoever was not needed for the
-// longest time makes room for it. No place is ever made or thrown away.
+// larger one gets a place in a stack when something shows it that large, and one that nothing shows now makes room
+// for it: the one that was shown smallest, or a long time ago. No place is ever made or thrown away.
 import {
   type PictureTable,
   pictureWish,
@@ -8,6 +8,7 @@ import {
   type Tail,
 } from "../../../../workers/tiles/protocol.ts";
 import { createHeap, type Heap } from "./heap.ts";
+import { HALF_LIFE } from "./shelf.ts";
 import type { Stack } from "./stacks.ts";
 
 /** a picture may be shown this much larger than it is before the next size is fetched */
@@ -30,9 +31,14 @@ export function createPlaces(pictures: PictureTable, stacks: Stack[], tails: Tai
   const holders = stacks.map(({ count: places }) => ({
     owners: new Uint16Array(places),
     neededIn: new Uint32Array(places),
-    /** how many places nobody needs now */
+    /** how large it showed then */
+    shown: new Float32Array(places),
+    /** what the pictures count that may go now, from the least on, and how many of them are promised already */
+    leaving: new Float32Array(places),
     free: places,
+    promised: 0,
   }));
+  type Holder = (typeof holders)[number];
   /** how many pixels of the screen the whole picture covers, where it shows largest */
   const reaches = new Float32Array(count);
   const asked = new Uint16Array(count);
@@ -64,17 +70,48 @@ export function createPlaces(pictures: PictureTable, stacks: Stack[], tails: Tai
     reaches[picture] = Math.max(reaches[picture], reach);
   }
 
-  /** the stack of the largest size up to `side` that has a place for a picture, -1 for none that is larger than
-   *  what the picture has now */
-  function stackFor(picture: number, side: number) {
+  /** The stack of the largest size up to `side` that has a place for a picture, -1 for none that is larger than
+   *  what the picture has now. `least` is what the picture counts in whose place it comes, at most */
+  function stackFor(picture: number, side: number, least: number) {
     const hasAlpha = pictures.hasAlpha[picture] === 1;
-    return stacks.findIndex(
-      (stack, i) =>
-        stack.hasAlpha === hasAlpha &&
-        stack.side <= side &&
-        stack.side > sideOf(picture) &&
-        holders[i].free > 0,
-    );
+    return stacks.findIndex((stack, i) => {
+      const { leaving, free, promised } = holders[i];
+      const isLarger = stack.side <= side && stack.side > sideOf(picture);
+      return (
+        stack.hasAlpha === hasAlpha && isLarger && promised < free && leaving[promised] < least
+      );
+    });
+  }
+
+  /** what the picture at a place counts: less and less while it does not show */
+  const weightAt = ({ neededIn, shown }: Holder, place: number) =>
+    shown[place] / (1 + (round - neededIn[place]) / HALF_LIFE);
+
+  /** finds out which pictures may go */
+  function countLeaving(holder: Holder) {
+    holder.free = 0;
+    holder.promised = 0;
+    for (let place = 0; place < holder.owners.length; place += 1) {
+      if (holder.neededIn[place] !== round) {
+        holder.leaving[holder.free] = weightAt(holder, place);
+        holder.free += 1;
+      }
+    }
+    holder.leaving.subarray(0, holder.free).sort();
+  }
+
+  /** the place whose picture counts least now, -1 when all of them show */
+  function whoMayGo(holder: Holder) {
+    let found = -1;
+    let least = Number.POSITIVE_INFINITY;
+    for (let place = 0; place < holder.owners.length; place += 1) {
+      const weight = weightAt(holder, place);
+      if (holder.neededIn[place] !== round && weight < least) {
+        found = place;
+        least = weight;
+      }
+    }
+    return found;
   }
 
   /** the size that shows all there is to see */
@@ -95,12 +132,10 @@ export function createPlaces(pictures: PictureTable, stacks: Stack[], tails: Tai
       askedCount = 0;
     },
     ask,
-    /** adds the pictures that should be larger to the list of what is missing. They weigh as many pixels as one
-     *  of theirs covers now */
-    wishInto(wishes: Heap) {
-      for (const holder of holders) {
-        holder.free = holder.owners.length;
-      }
+    /** Adds the pictures that should be larger to the list of what is missing. They weigh as many pixels as one
+     *  of theirs covers now. While something moves only what counts less makes room for them: with too few places
+     *  for all that one sees when turning round, pictures would come and go with every turn */
+    wishInto(wishes: Heap, isMoving: boolean) {
       queue.clear();
       for (let i = 0; i < askedCount; i += 1) {
         const picture = asked[i];
@@ -108,19 +143,21 @@ export function createPlaces(pictures: PictureTable, stacks: Stack[], tails: Tai
         const holder = holders[textures[picture]];
         if (holder && side < reaches[picture] * TOO_LARGE) {
           holder.neededIn[layers[picture]] = round;
-          holder.free -= 1;
+          holder.shown[layers[picture]] = reaches[picture];
         }
         if (wantedSide(picture) > side) {
           queue.push(picture, reaches[picture] / side);
         }
       }
+      holders.forEach(countLeaving);
 
       while (queue.count() > 0) {
         const weight = queue.heaviest();
         const picture = queue.pop();
-        const stack = stackFor(picture, wantedSide(picture));
+        const least = isMoving ? reaches[picture] : Number.POSITIVE_INFINITY;
+        const stack = stackFor(picture, wantedSide(picture), least);
         if (stack >= 0) {
-          holders[stack].free -= 1;
+          holders[stack].promised += 1;
           wishes.push(pictureWish(picture, Math.log2(stacks[stack].side / TAIL_SIDE) - 1), weight);
         }
       }
@@ -132,12 +169,9 @@ export function createPlaces(pictures: PictureTable, stacks: Stack[], tails: Tai
       if (stack < 0 || side <= sideOf(picture)) {
         return undefined;
       }
-      const { owners, neededIn } = holders[stack];
-      let layer = 0;
-      for (let place = 1; place < owners.length; place += 1) {
-        layer = neededIn[place] < neededIn[layer] ? place : layer;
-      }
-      if (neededIn[layer] === round) {
+      const { owners, neededIn, shown } = holders[stack];
+      const layer = whoMayGo(holders[stack]);
+      if (layer < 0) {
         return undefined;
       }
 
@@ -148,10 +182,11 @@ export function createPlaces(pictures: PictureTable, stacks: Stack[], tails: Tai
       const old = holders[textures[picture]];
       if (old) {
         old.owners[layers[picture]] = 0;
-        old.neededIn[layers[picture]] = 0;
+        old.shown[layers[picture]] = 0;
       }
       owners[layer] = picture + 1;
       neededIn[layer] = round;
+      shown[layer] = reaches[picture];
       textures[picture] = stack;
       layers[picture] = layer;
       return { texture: stack, layer };

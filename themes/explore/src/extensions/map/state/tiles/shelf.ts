@@ -1,11 +1,11 @@
 // The pieces that are there to be drawn. Their memory is cut into pages: a piece takes as many as it needs,
 // wherever they are free. The vertices lie in the pages of a long list on the graphics card, and the corners of the
-// triangles in the same pages of one that is kept here. When no page is left, the pieces that were not needed for
-// the longest time make room.
+// triangles in the same pages of one that is kept here. When no page is left, the pieces that matter least from
+// where the camera is make room, whichever way it looks: somebody who turns round finds everything still there.
 import type { Piece } from "../../../../workers/tiles/protocol.ts";
 import { PAGE_CORNERS, pagesFor } from "./choice.ts";
 
-export interface Kept extends Pick<Piece, "piece" | "runs" | "spans"> {
+export interface Kept extends Pick<Piece, "piece" | "runs" | "spans" | "boxes"> {
   /** in the order of what lies in them */
   pages: number[];
   neededIn: number;
@@ -13,12 +13,25 @@ export interface Kept extends Pick<Piece, "piece" | "runs" | "spans"> {
 
 export type Shelf = ReturnType<typeof createShelf>;
 
-/** the pieces before `first` stay for good */
-export function createShelf(pieces: number, { pages, first }: { pages: number; first: number }) {
+/** after so many rounds without being needed a piece counts for half: what mattered at the last place goes, and what
+ *  one saw a moment ago stays */
+export const HALF_LIFE = 120;
+
+interface Room {
+  pages: number;
+  /** the pieces before this one stay for good */
+  first: number;
+  /** how much a piece matters that is not needed right now */
+  weightOf(piece: number): number;
+}
+
+export function createShelf(pieces: number, { pages, first, weightOf }: Room) {
   const kept: (Kept | undefined)[] = Array.from({ length: pieces });
   const there = new Set<Kept>();
   const free = Array.from({ length: pages }, (_, i) => pages - 1 - i);
   const corners = new Uint16Array(pages * PAGE_CORNERS);
+  /** the pieces that may go now, the one that matters least at the end; undefined until somebody needs room */
+  let leaving: Kept[] | undefined;
   let round = 1;
 
   function drop(old: Kept) {
@@ -29,19 +42,22 @@ export function createShelf(pieces: number, { pages, first }: { pages: number; f
     }
   }
 
-  /** the piece that nobody needed for the longest time; undefined when all are needed */
-  function oldest() {
-    let found: Kept | undefined;
-    for (const candidate of there) {
-      const isOlder = candidate.neededIn < (found?.neededIn ?? round);
-      found = isOlder && candidate.piece >= first ? candidate : found;
-    }
-    return found;
+  /** what nobody needs in this round, in the order in which it stays */
+  function whatMayGo() {
+    return [...there]
+      .filter(({ piece, neededIn }) => neededIn < round && piece >= first)
+      .map((one) => ({
+        one,
+        weight: weightOf(one.piece) / (1 + (round - one.neededIn) / HALF_LIFE),
+      }))
+      .sort((a, b) => b.weight - a.weight)
+      .map(({ one }) => one);
   }
 
   function makeRoom(wanted: number) {
     while (free.length < wanted) {
-      const old = oldest();
+      leaving ??= whatMayGo();
+      const old = leaving.pop();
       if (!old) {
         return false;
       }
@@ -58,6 +74,7 @@ export function createShelf(pieces: number, { pages, first }: { pages: number; f
     /** a new choice begins */
     begin() {
       round += 1;
+      leaving = undefined;
     },
     need(piece: number) {
       const one = kept[piece];
@@ -66,7 +83,7 @@ export function createShelf(pieces: number, { pages, first }: { pages: number; f
       }
     },
     /** makes room for a piece that has arrived; undefined when there is none, or when it is there already */
-    add({ piece, vertices, indices, runs, spans }: Piece): Kept | undefined {
+    add({ piece, vertices, indices, runs, spans, boxes }: Piece): Kept | undefined {
       const wanted = pagesFor(vertices.length / 16, indices.length / 3);
       if (kept[piece] || !makeRoom(wanted)) {
         return undefined;
@@ -77,7 +94,7 @@ export function createShelf(pieces: number, { pages, first }: { pages: number; f
         const from = i * PAGE_CORNERS;
         corners.set(indices.subarray(from, from + PAGE_CORNERS), page * PAGE_CORNERS);
       });
-      const one: Kept = { piece, runs, spans, pages: own, neededIn: round };
+      const one: Kept = { piece, runs, spans, boxes, pages: own, neededIn: round };
       kept[piece] = one;
       there.add(one);
       return one;

@@ -67,6 +67,8 @@ export interface Piece {
   runs: Uint32Array<ArrayBuffer>;
   /** how many metres of the map the picture of each run covers */
   spans: Float32Array<ArrayBuffer>;
+  /** the lowest and the highest corner of each run: x, y and z of both */
+  boxes: Float32Array<ArrayBuffer>;
 }
 
 /** what is known of all pieces from the start. Lists have a place for each piece */
@@ -138,6 +140,8 @@ export interface Levels {
   /** in steps of HEIGHT_STEP metres over `lowest` */
   heights: Uint16Array;
   lowest: number;
+  /** the height that most of the floor has; undefined for a map without floors */
+  usual: number | undefined;
   /** the side of a cube, and how many there are along x and z; 64 lie on each other */
   cube: number;
   piles: number[];

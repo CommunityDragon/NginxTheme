@@ -31,7 +31,7 @@ export interface Load {
 }
 
 /** bytes between two neighbours that are fetched for nothing, and the most that one request brings */
-const GAP = 16 << 10;
+const GAP = 32 << 10;
 const LARGEST = 256 << 10;
 
 const PARTIAL = 206;

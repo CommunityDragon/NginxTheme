@@ -119,8 +119,11 @@ test("a piece is unpacked to what was packed", () => {
   }
 });
 
-test("a piece says how many metres a picture covers on it", () => {
-  const { spans, runs } = unpack(0);
+test("a piece says how many metres a picture covers on it, and where", () => {
+  const { spans, runs, boxes } = unpack(0);
+  // the solid triangles with the first picture are in every row and at both ends
+  assert.deepEqual([boxes[0], boxes[2], boxes[3], boxes[5]], [-32, -32, 32, 32]);
+  assert.ok(boxes[1] >= 2 && boxes[4] <= 6);
   // each square of 8 m has the whole picture, on ground that is a little steeper than flat
   spans.forEach((span, run) => {
     assert.ok(span >= 8 && span < 9, `run ${runs[run * 4]}: ${span}`);

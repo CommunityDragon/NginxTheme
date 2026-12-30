@@ -19,6 +19,9 @@ interface Description {
 /** the side of the cells that say what is seen, in metres */
 const VIEW_CELL = 2;
 
+/** heights that are no further apart than this count as one, in metres */
+const SAME = 0.5;
+
 /** the description is no longer than this */
 const START_BYTES = 4096;
 
@@ -103,5 +106,17 @@ function floorsInOrder({
     }
   }
   starts[first.length] = count;
-  return { starts, heights: ordered, lowest };
+  return { starts, heights: ordered, lowest, usual: commonest(ordered, lowest) };
+}
+
+/** the height that most of the floor has */
+function commonest(heights: Uint16Array, lowest: number) {
+  const steps = SAME / HEIGHT_STEP;
+  const counts = new Uint32Array(Math.ceil(0xffff / steps) + 1);
+  // hot
+  for (let floor = 0; floor < heights.length; floor += 1) {
+    counts[Math.round(heights[floor] / steps)] += 1;
+  }
+  const most = counts.reduce((best, count, step) => (count > counts[best] ? step : best), 0);
+  return heights.length > 0 ? lowest + most * SAME : undefined;
 }

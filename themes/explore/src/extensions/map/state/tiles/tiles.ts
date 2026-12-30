@@ -47,6 +47,12 @@ const STEP_LASTS = 100;
 /** a picture of things that have arrived is drawn so many ms later: then there are more of them */
 const ARRIVALS = 120;
 
+/** while something moves a picture gets this share of the memory: the rest keeps what one has just seen, and what
+ *  one sees next */
+const MOVING = 0.4;
+/** what walls hide from here matters so much less: a few steps further it may show */
+const BEHIND_WALLS = 0.25;
+
 /** a moment of the map */
 export interface Scene {
   shot: Shot;
@@ -119,10 +125,12 @@ export function createTiles(renderer: TileRenderer, machine: Machine, events: Ev
     };
   }
 
-  /** whether the camera is on its way. Tells the governor how long the last picture took, if it is */
+  /** Whether the camera has moved since the last picture, and whether it is still on its way. Tells the governor
+   *  how long the last picture took, if it is */
   function watch(matrix: Matrix) {
     const now = performance.now();
-    if (!lastMatrix?.every((value, i) => value === matrix[i])) {
+    const hasMoved = !lastMatrix?.every((value, i) => value === matrix[i]);
+    if (hasMoved) {
       lastMove = now;
       lastMatrix = matrix;
     }
@@ -133,7 +141,7 @@ export function createTiles(renderer: TileRenderer, machine: Machine, events: Ev
     }
     lastPicture = now;
     wasMoving = now - lastMove < STILL;
-    return wasMoving;
+    return { hasMoved, isMoving: wasMoving };
   }
 
   return {
@@ -190,22 +198,25 @@ export function createTiles(renderer: TileRenderer, machine: Machine, events: Ev
     },
     /** draws the map; says whether the next picture should follow at once */
     draw(scene: Scene) {
-      const isMoving = watch(scene.matrix);
+      const { hasMoved, isMoving } = watch(scene.matrix);
       if (isMoving) {
         step = 0;
         stopWaiting();
       }
       const { triangles, density } = effortNow();
-      const height = renderer.resize(Math.min(density, devicePixelRatio || 1));
-      const isMissing = map?.prepare(scene, { triangles, height, isMoving }) ?? false;
-      renderer.draw(map?.plan, scene.matrix, scene.sky);
+      const { height, isNew } = renderer.resize(Math.min(density, devicePixelRatio || 1));
+      const isOther = map?.prepare(scene, { triangles, height, isMoving }) ?? false;
+      // somebody may walk against the end of the map: nothing changes then
+      if (hasMoved || isNew || isOther) {
+        renderer.draw(map?.plan, scene.matrix, scene.sky);
+      }
       if (scene.feet || step === STEPS) {
         map?.askWalk();
       }
 
       if (!isMoving && step < STEPS) {
         redrawIn(STEP_LASTS, sharpen);
-      } else if (isMissing) {
+      } else if (map?.isBehind()) {
         // more has arrived than one picture could take
         redrawIn(0);
       }
@@ -230,10 +241,11 @@ interface Wanted {
 
 /** what is known of the map that is open, and what of it is on the card */
 function createMap(renderer: TileRenderer, machine: Machine, tree: Tree, reader: Reader) {
-  const { tops, boxes, children, vertices, triangles, first, pictures } = tree;
+  const { tops, boxes, errors, children, vertices, triangles, first, pictures } = tree;
   const most = Math.max(machine.atRest, machine.limits.most.triangles);
   const { layers, isUnpacked } = renderer;
-  const stacks = stacksFor(pictures, { bytes: machine.pictureBytes, layers, isUnpacked });
+  const { pictureBytes: bytes, shares } = machine;
+  const stacks = stacksFor(pictures, { bytes, shares, layers, isUnpacked });
   const room = { pages: machine.pages, triangles: Math.ceil(most * SPARE), stacks };
   renderer.open(room, pictures);
 
@@ -242,9 +254,13 @@ function createMap(renderer: TileRenderer, machine: Machine, tree: Tree, reader:
     .subarray(0, first)
     .reduce((sum, count, piece) => sum + pagesFor(count, triangles[piece]), 0);
   const chooser = createChooser(tree);
-  const shelf = createShelf(children.length, { pages: machine.pages, first });
   const sight = createSight(boxes);
   const hidden = createHidden(tree);
+  /** how much worse the picture would be without a piece, if one looked at it from here */
+  const weightOf = (piece: number) =>
+    (errors[parents[piece]] / sight.distanceTo(piece)) *
+    (hidden.isHidden(piece) ? BEHIND_WALLS : 1);
+  const shelf = createShelf(children.length, { pages: machine.pages, first, weightOf });
   const wishes = createHeap(children.length + pictures.sides.length);
   const byDistance = createHeap(children.length);
   const near = { items: new Uint32Array(children.length), count: 0 };
@@ -260,7 +276,7 @@ function createMap(renderer: TileRenderer, machine: Machine, tree: Tree, reader:
   let missing = first;
   const arrived: (Piece | Picture)[] = [];
   /** what the last choice was made for */
-  let last = { triangles: 0, height: 0, hasDistant: false, time: 0 };
+  let last = { triangles: 0, height: 0, hasDistant: false, isMoving: false, time: 0 };
   let wishedAt = 0;
   let hasAskedWalk = false;
 
@@ -322,10 +338,10 @@ function createMap(renderer: TileRenderer, machine: Machine, tree: Tree, reader:
     places?.begin();
     for (let i = 0; i < near.count; i += 1) {
       const kept = shelf.get(near.items[i]);
-      const pixels = sight.pixels() / sight.distanceTo(near.items[i]);
       const count = kept?.spans.length ?? 0;
       for (let run = 0; kept && run < count; run += 1) {
-        places?.ask(kept.runs[run * RUN_NUMBERS], kept.spans[run] * pixels);
+        const reach = kept.spans[run] * sight.pixelsAt(kept.boxes, run);
+        places?.ask(kept.runs[run * RUN_NUMBERS], reach);
       }
     }
   }
@@ -346,7 +362,7 @@ function createMap(renderer: TileRenderer, machine: Machine, tree: Tree, reader:
         }
       }
     }
-    places?.wishInto(wishes);
+    places?.wishInto(wishes, isMoving);
     const count = Math.min(MOST_WISHES, wishes.count());
     reader.wish(Uint32Array.from({ length: count }, () => wishes.pop()));
   }
@@ -379,28 +395,30 @@ function createMap(renderer: TileRenderer, machine: Machine, tree: Tree, reader:
       }
     },
     setViews: (views: Views) => hidden.setViews(views),
-    /** chooses what is drawn, when the last choice does not do any more. Says whether something that has arrived
-     *  still waits */
+    /** something that has arrived still waits */
+    isBehind: () => arrived.length > 0,
+    /** chooses what is drawn, when the last choice does not do any more. Says whether that is something else now */
     prepare(scene: Scene, { triangles, height, isMoving }: Wanted) {
       const { shot, hasDistant, feet } = scene;
       const now = performance.now();
       const isHiddenElse = hidden.stand(feet);
-      const isOld = now - last.time > (isMoving ? CHOICE_LASTS : 0);
+      const isOld = isMoving ? now - last.time > CHOICE_LASTS : last.isMoving || arrived.length > 0;
       const isOther =
         last.triangles !== triangles || last.height !== height || last.hasDistant !== hasDistant;
       if (!places || !plan || !(isHiddenElse || isOld || isOther || !sight.covers(shot))) {
         return false;
       }
 
-      last = { triangles, height, hasDistant, time: now };
+      last = { triangles, height, hasDistant, isMoving, time: now };
       settle();
       sight.aim({ shot, height, slack: Math.max(SLACK.least, shot.distance * SLACK.share) });
-      choose(hasDistant, { triangles, pages: machine.pages - stay, pixels: PIXELS });
+      const pages = Math.floor((machine.pages - stay) * (isMoving ? MOVING : 1));
+      choose(hasDistant, { triangles, pages, pixels: PIXELS });
       measurePictures();
       plan.make(near, places.textures);
       renderer.setPlan(plan, places.layers);
       wish(isMoving);
-      return arrived.length > 0;
+      return true;
     },
   };
 }

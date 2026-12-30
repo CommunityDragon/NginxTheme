@@ -176,7 +176,9 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
     const levels = Math.log2(side / SMALLEST_SIDE) + 1;
     gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, formatOf(hasAlpha), side, side, count);
-    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    // between two sizes of a picture a card mixes both, which is twice the work
+    const smaller = isSoftware ? gl.LINEAR_MIPMAP_NEAREST : gl.LINEAR_MIPMAP_LINEAR;
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, smaller);
     const filter = isSoftware ? null : gl.getExtension("EXT_texture_filter_anisotropic");
     if (filter && side > TAIL_SIDE) {
       const most = gl.getParameter(filter.MAX_TEXTURE_MAX_ANISOTROPY_EXT);
@@ -240,6 +242,10 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
     pages.forEach((page, i) => {
       const from = i * PAGE_BYTES;
       const size = Math.min(PAGE_BYTES, vertices.length - from);
+      if (size <= 0) {
+        // a piece with more triangles than vertices has pages only for those
+        return;
+      }
       gl.bufferSubData(gl.ARRAY_BUFFER, page * PAGE_BYTES, vertices, from, size);
       const [x, y] = [(page % FRAMES_WIDE) * 2, Math.floor(page / FRAMES_WIDE)];
       gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, 2, 1, gl.RGBA, gl.FLOAT, frame);
@@ -346,10 +352,12 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
       }
       gl.bindVertexArray(null);
     },
-    /** fits the canvas to its box, with so many of its pixels in a CSS pixel; how many it is high */
+    /** Fits the canvas to its box, with so many of its pixels in a CSS pixel. Says how many it is high, and whether
+     *  it is another size now: then there is nothing on it */
     resize(density: number) {
+      const { width, height } = canvas;
       fitCanvas(canvas, density);
-      return canvas.height;
+      return { height: canvas.height, isNew: canvas.width !== width || canvas.height !== height };
     },
     clear,
     dispose() {
