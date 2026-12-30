@@ -714,14 +714,15 @@ version. The pages with lists read those files through `src/lib/file-library.ts`
   its option `light`. The types of the pages say what is in it (`ListedSkin`), and everything about a thing is another
   type (`Skin`, in `Whole`). A list that needs one more field has to get it on the server first.
 - **Everything about one thing** comes from the short links when its page opens (`src/lib/one-thing.ts`).
-  `restOf(kind, id)` is what such a page has to want besides, and `whole(kind, id)` what came.
+  `restOf(kind, id)` is what such a page has to want besides, and `whole(kind, id)` what came. League's items and
+  augments have links in another form, so their kinds have no `word` in `light` and a page of one reads the whole list.
 - **The page stands before that.** While `isOutlined` (`src/lib/list-state.ts`) is true, a page shows what the list
   knows, the name and the picture, and has `.page-rest` below it, which is as high as the window. What comes later may
   only stand below what is there already.
 - **Without them** nobody notices anything: where a version has no light list, and where the short links do not answer,
   the whole list is read. Try both with every page that is new.
 - **Words.** A file can say what the ids in it are called, `"words"` (`src/lib/words.ts`): its order and its names come
-  before those that a page knows.
+  before those that a page knows. Only the order of League's rarities says nothing, as the game has none for them.
 
 ### The 3D models of the other games (`models`)
 
