@@ -5,6 +5,7 @@ import { StatGrid } from "../../../components/StatGrid";
 import { TileShelf } from "../../../components/TileShelf";
 import type { Translate } from "../../../lib/dict";
 import { clearPicture } from "../../../lib/version-pictures";
+import { wordFor } from "../../../lib/words";
 import type { AgentsState } from "../state/agents";
 import { weaponFacts } from "../state/facts";
 import type { Weapon } from "../state/files";
@@ -30,7 +31,7 @@ export const WeaponPage: FunctionComponent<WeaponPageProps> = ({ t, state, weapo
   return (
     <>
       <PageHeader t={t} state={state}>
-        {t(`class_${weapon.class.id}`)}
+        {wordFor(t, "class", weapon.class.id, weapon.class.name)}
       </PageHeader>
       {state.hasPictures ? (
         <ArtPage

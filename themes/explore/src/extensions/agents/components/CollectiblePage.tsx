@@ -4,10 +4,10 @@ import type { FunctionComponent } from "preact";
 import { ArtPage } from "../../../components/ArtPage";
 import type { Translate } from "../../../lib/dict";
 import { clearPicture } from "../../../lib/version-pictures";
-import { PARAMETERS } from "../state/address";
 import type { AgentsState } from "../state/agents";
 import type { Listed } from "../state/files";
 import { langOf } from "../state/library";
+import { kindName } from "../state/names";
 import { FromPass } from "./FromPass";
 import { OwnerLink } from "./OwnerLink";
 import { PageHeader } from "./PageHeader";
@@ -69,7 +69,7 @@ export const CollectiblePage: FunctionComponent<CollectiblePageProps> = (props) 
   return (
     <>
       <PageHeader t={t} state={state}>
-        {t(`a_${PARAMETERS[kind]}`)}
+        {kindName(t, kind)}
         <OwnerLink state={state} of={listed} isNext />
         {kind === "maps" && thing.coordinates && ` · ${thing.coordinates}`}
       </PageHeader>

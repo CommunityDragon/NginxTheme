@@ -1,6 +1,7 @@
 // The lists of the overviews: what the filters and the typed text leave of a kind, in order and in groups.
 import { type Entry, filtered, filtersAmong } from "../../../lib/filtered.ts";
 import { folded } from "../../../lib/fold.ts";
+import { orderIn, placeIn } from "../../../lib/words.ts";
 import {
   type Filters,
   isOverview,
@@ -102,8 +103,10 @@ export function filesOfPage(kind: Kind): ThingKind[] {
 }
 
 /** the act or the event of a pass; the gear of an agent has none */
-export const timeOf = (library: Library, { of }: Pass): Season | GameEvent | undefined =>
-  of && of.kind !== "agents" ? thingOf(library, of.kind, of.id) : undefined;
+export function timeOf(library: Library, { of }: Pass): Season | GameEvent | undefined {
+  const owner = of ? thingOf(library, of.kind, of.id) : undefined;
+  return owner && "start" in owner ? owner : undefined;
+}
 
 /** what players see of a title is not its name in the collection; one card has no name */
 export const nameOf = ({ kind, thing }: Listed) =>
@@ -113,7 +116,7 @@ export const nameOf = ({ kind, thing }: Listed) =>
 function placeOf(library: Library, { kind, thing }: Listed): number {
   switch (kind) {
     case "agents":
-      return ROLES.indexOf(thing.role.id);
+      return placeIn(orderIn(library.words.value, "role", ROLES), thing.role.id);
     case "weapons":
       return library.lists.weapons.value.indexOf(thing);
     case "skins": {
@@ -224,7 +227,8 @@ function headingOf({ kind, thing }: Listed, { isNarrow, isAmongOthers }: Record<
   }
 }
 
-/** these stay in their order, whichever has the newest; all other groups are as their things are */
+/** these stay in their order, whichever has the newest, and a type that came later is after them; all other groups
+ *  are as their things are */
 const PASS_GROUPS = PASS_TYPES.map((type) => `pass_${type}`);
 
 /** the things under their headings, without the headings that have none */
@@ -241,7 +245,9 @@ export function groupsOf(entries: Entry<Listed>[], question: Question): Group[] 
     group.things.push(listed);
     groups.set(id, group);
   }
-  return [...groups.values()].sort((a, b) => PASS_GROUPS.indexOf(a.id) - PASS_GROUPS.indexOf(b.id));
+  return [...groups.values()].sort(
+    (a, b) => placeIn(PASS_GROUPS, a.id) - placeIn(PASS_GROUPS, b.id),
+  );
 }
 
 export interface Choice {

@@ -1,8 +1,8 @@
 // What a pass gives, as its page shows it, and which pass a thing is from.
-import type { Pass, PassType, Reward } from "./files.ts";
+import type { Pass, Reward } from "./files.ts";
 
-/** in the order of their groups */
-export const PASS_TYPES: PassType[] = ["battlepass", "event", "agent", "newplayer"];
+/** the types of passes, in the order of their groups */
+export const PASS_TYPES = ["battlepass", "event", "agent", "newplayer"];
 
 /** a reward with what it takes to get it; none for what comes with the end of a chapter */
 export interface PassReward {

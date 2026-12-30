@@ -3,6 +3,7 @@
 import { createFileLibrary, lookupKey } from "../../../lib/file-library.ts";
 import { fightersLocale, fightersPageUrl } from "../../../lib/two-xko.ts";
 import { pictureOf } from "../../../lib/version-pictures.ts";
+import { wordFor } from "../../../lib/words.ts";
 import type { Line, ListedSounds, SoundKind } from "./files.ts";
 import type { Entry, NameSources, Names, Said } from "./games.ts";
 import { asWords, withoutNumber } from "./words.ts";
@@ -65,7 +66,7 @@ export async function loadTwoXkoNames(sources: NameSources): Promise<Names> {
     const { id, fighter, voice, effects, music } = list;
     const counts = { voice, effects, music };
     if (!fighter) {
-      return { id, group: "others", name: t(`list_${id}`), counts };
+      return { id, group: "others", name: wordFor(t, "list", id, translated(asWords(id))), counts };
     }
     return {
       id,
@@ -114,7 +115,7 @@ export async function loadTwoXkoNames(sources: NameSources): Promise<Names> {
 
   function voiceTitle(line: Line, own: string, fighter: string) {
     if (line.mood) {
-      return t(`mood_${line.mood}`);
+      return wordFor(t, "mood", line.mood, translated(asWords(line.mood)));
     }
     const said = without(own, SAID_BEFORE);
     const move = fighterOf(fighter)?.moves.find(({ input }) => input && input === line.input);

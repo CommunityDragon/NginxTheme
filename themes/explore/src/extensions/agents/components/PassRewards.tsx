@@ -3,12 +3,12 @@ import type { FunctionComponent } from "preact";
 import { ArtTiles, type LinkedArt } from "../../../components/ArtTiles";
 import type { Translate } from "../../../lib/dict";
 import { pictureOf } from "../../../lib/version-pictures";
-import { PARAMETERS } from "../state/address";
 import type { AgentsState } from "../state/agents";
 import type { Pass } from "../state/files";
 import { langOf } from "../state/library";
+import { hasPage, kindName } from "../state/names";
 import { isFree, type PassPart, type PassReward, partsOf } from "../state/passes";
-import { LOOKS, SMALL } from "./things";
+import { lookOf, SMALL } from "./things";
 
 /** PassRewards' props */
 export interface PassRewardsProps {
@@ -59,7 +59,7 @@ function tileOf(
   { place, isSaid }: Place,
 ): LinkedArt {
   const { kind, id, name, picture, amount } = reward;
-  const isPage = id !== null && kind !== "currencies";
+  const isPage = id !== null && kind !== "currencies" && hasPage(kind);
   return {
     key: `${place}/${id}`,
     link: isPage ? state.linkTo({ kind, key: id }) : undefined,
@@ -67,9 +67,9 @@ function tileOf(
       name,
       lang: langOf(state, name),
       source: pictureOf(state.version, picture, 320),
-      look: picture ? LOOKS[kind] : undefined,
+      look: picture ? lookOf(kind) : undefined,
       // titles have none
-      word: picture ? undefined : t(`a_${PARAMETERS[kind]}`),
+      word: picture ? undefined : kindName(t, kind),
       count: amount !== null && amount > 1 ? amount : undefined,
       about: isSaid && reward.isFree ? <b class="free-word">{t("free")}</b> : xpText(t, xp),
     },

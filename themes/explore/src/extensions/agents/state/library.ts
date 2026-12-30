@@ -72,12 +72,12 @@ export function createLibrary(version: string, ended: AbortSignal): Library {
   };
 }
 
-/** the thing of a kind with an id */
+/** the thing of a kind with an id; none for a kind that the page has no files of */
 export const thingOf = <K extends ThingKind>(
   library: Pick<Library, "byId">,
   kind: K,
   id: string | null,
-): Lists[K][number] | undefined => (id ? library.byId[kind].value.get(lookupKey(id)) : undefined);
+): Lists[K][number] | undefined => (id ? library.byId[kind]?.value.get(lookupKey(id)) : undefined);
 
 /** a text's lang attribute, undefined for the page's language: what is not translated yet is in English */
 export const langOf = (library: Pick<Library, "lang">, text: string) =>

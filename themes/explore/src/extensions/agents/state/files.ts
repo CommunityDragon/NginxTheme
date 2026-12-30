@@ -29,20 +29,16 @@ export interface Ability extends Partial<AbilityUse> {
   picture: Picture;
 }
 
-export type RoleId = "duelist" | "initiator" | "controller" | "sentinel";
-
 export interface Agent extends InGame {
   /** who they are */
   description: string;
-  role: { id: RoleId; name: string; description: string; icon: Picture };
+  role: { id: string; name: string; description: string; icon: Picture };
   portraits: { full: Picture; icon: Picture };
   abilities: Ability[];
 }
 
-export type ClassId = "sidearm" | "smg" | "shotgun" | "rifle" | "sniper" | "heavy" | "melee";
-
 export interface Weapon extends InGame {
-  class: { id: ClassId; name: string };
+  class: { id: string; name: string };
   picture: Picture;
   /** in credits; it and the numbers are not there in a version whose numbers nobody could read */
   price?: number;
@@ -129,18 +125,10 @@ export interface Shield extends InGame {
   icon: Picture;
 }
 
-/** what a pass gives: a thing of a kind that has a page here */
-export type RewardKind =
-  | "skins"
-  | "buddies"
-  | "cards"
-  | "sprays"
-  | "titles"
-  | "flex"
-  | "currencies";
-
+/** what a pass gives */
 export interface Reward {
-  kind: RewardKind;
+  /** "skins", "currencies": as the files of the things are called */
+  kind: string;
   /** null for the two that are in none of the files: "Random Title" and "Default Title" */
   id: string | null;
   name: string;
@@ -165,10 +153,9 @@ export interface Chapter {
   rewards: Reward[];
 }
 
-export type PassType = "battlepass" | "event" | "agent" | "newplayer";
-
 export interface Pass extends InGame {
-  type: PassType;
+  /** "battlepass", "event" */
+  type: string;
   /** the act, the event or the agent that it belongs to */
   of: { kind: "seasons" | "events" | "agents"; id: string } | null;
   /** only few have one */

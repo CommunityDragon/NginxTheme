@@ -64,7 +64,10 @@ export const WEAPON_NUMBERS: WeaponNumber[] = [
   { id: "speed", unit: "metresPerSecond", read: ({ stats }) => stats?.speed ?? null },
   {
     id: "wallPenetration",
-    read: ({ stats }) => (stats?.wallPenetration ? WALLS.indexOf(stats.wallPenetration) : null),
+    read: ({ stats }) => {
+      const place = WALLS.indexOf(stats?.wallPenetration ?? "");
+      return place < 0 ? null : place;
+    },
   },
 ];
 

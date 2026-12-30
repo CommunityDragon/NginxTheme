@@ -2,7 +2,6 @@
 // its height and no name on top comes or goes.
 import { numberOf } from "../../../lib/valorant.ts";
 import type { ThingKind } from "./address.ts";
-import type { ClassId, RoleId } from "./files.ts";
 
 /** the first version with a kind; all others were there from the start */
 const FIRST: Partial<Record<ThingKind, number>> = { borders: 300, flex: 1000 };
@@ -13,14 +12,14 @@ export const hasKind = (version: string, kind: ThingKind) =>
 /** how many there were in 1.07, and the version that brought each of the others */
 type Arrivals = [first: number, ...later: number[]];
 
-const AGENTS: Record<RoleId, Arrivals> = {
+const AGENTS: Record<string, Arrivals> = {
   duelist: [4, 200, 400, 709, 1004, 1309],
   initiator: [2, 111, 300, 408, 604, 1000],
   controller: [3, 204, 508, 805, 1205],
   sentinel: [3, 310, 700, 904, 1107],
 };
 
-const WEAPONS: Record<ClassId, Arrivals> = {
+const WEAPONS: Record<string, Arrivals> = {
   sidearm: [5, 1200],
   smg: [2],
   shotgun: [2],
