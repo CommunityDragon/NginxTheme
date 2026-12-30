@@ -60,6 +60,14 @@ test("a thing leads to its page, in the versions that have one", () => {
     pageOf("val/13.11.00.6022148", "currencies", "vp"),
     "/val/13.11.00.6022148/?view=agents&currency=vp",
   );
+  assert.deepEqual(
+    ["passes", "bundles", "seasons", "events"].map((kind) =>
+      pageOf("val/13.11.00.6022148", kind, "a_b"),
+    ),
+    ["pass", "bundle", "season", "event"].map(
+      (one) => `/val/13.11.00.6022148/?view=agents&${one}=a_b`,
+    ),
+  );
   assert.equal(pageOf("lol/16.24", "icons", "5001"), "/lol/16.24/?view=skins&icon=5001");
   const collected = ["guardians", "boards", "cardbacks", "emotes", "icons"];
   assert.deepEqual(
