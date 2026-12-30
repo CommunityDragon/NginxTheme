@@ -40,9 +40,11 @@ export const FoundFileCard: FunctionComponent<FoundFileCardProps> = ({ t, patch,
             </span>
           ) : null}
           <code>
-            {line.before}
+            {breakAfter(line.before, /\//g)}
+            <wbr />
             <mark>{line.match}</mark>
-            {line.after}
+            <wbr />
+            {breakAfter(line.after, /\//g)}
           </code>
         </a>
       ))}

@@ -70,8 +70,7 @@ export const VIEW_DESCRIPTIONS: Record<string, string> = {
   "seo.v.cdn": "Short, stable URLs for champion art, icons and game data.",
   "seo.v.docs":
     "How raw game files are organised: folders, patches, hashed names and how to link to them.",
-  "seo.v.inside":
-    "Find text in every JSON, text and script file of a League of Legends patch at once.",
+  "seo.v.inside": "Find text in every JSON, text and script file of a patch at once.",
   "seo.v.sounds":
     "Listen to every League of Legends champion's voice lines and sound effects, and download them.",
   "seo.v.changes":

@@ -1,7 +1,7 @@
 // The address of the search inside files (src/extensions/inside), for the pages that link to it.
 
 /** the patches it can search */
-export const SEARCHABLE = /^(?:lol|tft)\/(?:latest|pbe)$/;
+export const SEARCHABLE = /^(?:(?:lol|tft)\/(?:latest|pbe)|(?:val|2xko|lor)\/latest)$/;
 
 /** the address that looks for `text` inside a patch's files ("lol/latest"); "" when the patch
  *  cannot be searched or the visitor turned the search off */

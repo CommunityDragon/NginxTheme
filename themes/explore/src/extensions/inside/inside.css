@@ -56,6 +56,9 @@
   font-size: 13px;
   font-weight: 550;
 }
+.inside-fields__patch.segmented-control a:hover {
+  color: var(--fg);
+}
 .inside-fields__patch.segmented-control a.on {
   background: var(--glass-pop);
   color: var(--fg);
@@ -64,8 +67,35 @@
 .dark .inside-fields__patch.segmented-control a.on {
   background: var(--hover-strong);
 }
-/* the side column has the patches where it shows */
+/* With only one patch the same space fits the list of parts. */
+.inside-fields .filter-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  width: min(36%, 190px);
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--hover);
+  font-size: 13px;
+  font-weight: 550;
+}
+.inside-fields .filter-select > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inside-fields .filter-select:hover {
+  background: var(--hover-strong);
+}
+.inside :is(.filter-select, button, a):active,
+.has-view-inside .side-list__item:active {
+  opacity: 0.65;
+}
+/* The side column has both lists where it shows. */
 @media (min-width: 1241px) {
+  .inside-fields .filter-select,
   .inside-fields__patch.segmented-control {
     display: none;
   }
@@ -173,6 +203,7 @@
   overflow-wrap: anywhere;
 }
 .inside-file__place mark {
+  word-break: keep-all;
   color: var(--fg);
   font-weight: 600;
 }
@@ -206,12 +237,33 @@
   }
 }
 @media (pointer: coarse) {
+  .inside-fields__case {
+    width: 44px;
+  }
+  .inside-fields .filter-select,
   .inside-fields__case,
   .inside-fields__path.filter,
   .inside-examples button {
     height: 44px;
   }
+  .inside .btn,
+  .inside-file__place,
+  .has-view-inside .side-list__item {
+    min-height: 44px;
+  }
+  .inside-file h3 {
+    padding-block: 0;
+  }
+  .inside-file h3 > .i {
+    margin-top: 15px;
+  }
+  .inside-file h3 a {
+    padding-block: 12px;
+  }
+  .inside-fields__patch.segmented-control {
+    padding-block: 0;
+  }
   .inside-fields__patch.segmented-control a {
-    height: 38px;
+    height: 44px;
   }
 }

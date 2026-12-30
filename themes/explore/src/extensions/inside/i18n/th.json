@@ -1,5 +1,5 @@
 {
-  "find": "ข้อความที่ต้องการหา เช่น BaseDamage",
+  "find": "ข้อความที่ต้องการหา เช่น {example}",
   "path": "เฉพาะในเส้นทางที่มี…",
   "case": "แยกตัวพิมพ์เล็กและใหญ่",
   "patch": "แพตช์",
@@ -8,13 +8,16 @@
   "short": "พิมพ์อย่างน้อย 3 ตัวอักษร",
   "none": "ไม่มีไฟล์ใดมีข้อความนี้",
   "noneHere": "ไม่มีไฟล์ใดในส่วนนี้มีข้อความนี้",
-  "missing": "ค้นหาได้เฉพาะแพตช์ล่าสุดและ PBE ของ League และ Teamfight Tactics",
+  "missing": "ค้นหาได้ในแพตช์ล่าสุดของทุกเกม และใน PBE ของ League และ Teamfight Tactics ด้วย",
   "crowded": "ขณะนี้มีการค้นหามากเกินไป ลองใหม่อีกครั้งในอีกสักครู่",
   "failed": "การค้นหาไม่ตอบสนอง ลองใหม่อีกครั้งในอีกสักครู่",
   "again": "ลองอีกครั้ง",
   "everywhere": "ค้นหาทั้งหมด",
   "onLatest": "ค้นหาใน latest",
   "try": "ตัวอย่างเช่น:",
+  "example_val": "Trapwire",
+  "example_2xko": "Foxfire Blast",
+  "example_lor": "Get Excited!",
   "lookIn": "ค้นหาใน",
   "folder": "แสดงในโฟลเดอร์",
   "files": {
@@ -36,5 +39,12 @@
   "in_items": "ไอเทม",
   "in_augments": "Augment",
   "in_tacticians": "นักวางกลยุทธ์",
-  "in_arenas": "สนามประลอง"
+  "in_arenas": "สนามประลอง",
+  "in_agents": "เอเจนท์",
+  "in_skins": "สกิน",
+  "in_fighters": "แชมเปี้ยน",
+  "in_cards": "การ์ด",
+  "in_adventures": "การผจญภัย",
+  "in_settings": "ไฟล์การตั้งค่า",
+  "in_objects": "วัตถุในเกม"
 }

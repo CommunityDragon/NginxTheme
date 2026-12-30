@@ -656,7 +656,7 @@
       "bin": "A League .bin tulajdonságfájljainak olvasása a böngészőben, ugrással a bennük használt fájlokra.",
       "cdn": "Rövid, állandó URL-ek hősképekhez, ikonokhoz és játékadatokhoz.",
       "docs": "Hogyan épülnek fel a nyers játékfájlok: mappák, frissítések, hash-elt nevek, és hogyan linkelhetsz rájuk.",
-      "inside": "Keress szöveget egy League of Legends-patch összes JSON-, szöveg- és szkriptfájljában egyszerre.",
+      "inside": "Keress szöveget egy patch összes JSON-, szöveg- és szkriptfájljában egyszerre.",
       "sounds": "Hallgasd meg és töltsd le a League of Legends összes hősének szövegeit és hangeffektjeit.",
       "changes": "Nézd meg, mit változtattak az egyes frissítések: hősök és tárgyak értékei előtte és utána, minden újdonság és az eltérő fájlok.",
       "numbers": "A League of Legends minden képessége, tárgya, rúnája és erősítése valódi számokkal. Válassz szintet és tárgyakat, és nézd meg, mennyi sebzés jön ki.",

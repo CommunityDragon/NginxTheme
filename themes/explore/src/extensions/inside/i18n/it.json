@@ -1,5 +1,5 @@
 {
-  "find": "Testo da trovare, ad esempio BaseDamage",
+  "find": "Testo da trovare, ad esempio {example}",
   "path": "Solo nei percorsi con…",
   "case": "Distingui maiuscole e minuscole",
   "patch": "Patch",
@@ -8,13 +8,16 @@
   "short": "Scrivi almeno 3 lettere.",
   "none": "Nessun file contiene questo testo.",
   "noneHere": "Nessun file in questa parte contiene questo testo.",
-  "missing": "Si può cercare solo nell’ultima patch e nel PBE di League e Teamfight Tactics.",
+  "missing": "Puoi cercare nell’ultima patch di ogni gioco e anche nel PBE di League e Teamfight Tactics.",
   "crowded": "Troppe ricerche in questo momento. Riprova tra poco.",
   "failed": "La ricerca non ha risposto. Riprova tra poco.",
   "again": "Riprova",
   "everywhere": "Cerca ovunque",
   "onLatest": "Cerca in latest",
   "try": "Per esempio:",
+  "example_val": "Protocollo di cattura",
+  "example_2xko": "Foxfire Blast",
+  "example_lor": "Che emozione!",
   "lookIn": "Cerca in",
   "folder": "Mostra nella cartella",
   "files": {
@@ -42,5 +45,12 @@
   "in_items": "Oggetti",
   "in_augments": "Potenziamenti",
   "in_tacticians": "Tattici",
-  "in_arenas": "Arene"
+  "in_arenas": "Arene",
+  "in_agents": "Agenti",
+  "in_skins": "Aspetti",
+  "in_fighters": "Campioni",
+  "in_cards": "Carte",
+  "in_adventures": "Avventure",
+  "in_settings": "File di configurazione",
+  "in_objects": "Oggetti di gioco"
 }

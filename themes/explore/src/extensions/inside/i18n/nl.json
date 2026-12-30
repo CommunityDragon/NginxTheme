@@ -1,5 +1,5 @@
 {
-  "find": "Tekst om te zoeken, zoals BaseDamage",
+  "find": "Tekst om te zoeken, zoals {example}",
   "path": "Alleen in paden met…",
   "case": "Let op hoofdletters",
   "patch": "Patch",
@@ -8,13 +8,16 @@
   "short": "Typ minstens 3 letters.",
   "none": "Geen enkel bestand bevat deze tekst.",
   "noneHere": "Geen enkel bestand in dit deel bevat deze tekst.",
-  "missing": "Alleen de nieuwste patch en de PBE van League en Teamfight Tactics zijn te doorzoeken.",
+  "missing": "Je kunt de nieuwste patch van elk spel doorzoeken. Voor League en Teamfight Tactics kun je ook de PBE doorzoeken.",
   "crowded": "Er wordt nu te veel gezocht. Probeer het zo opnieuw.",
   "failed": "De zoekfunctie gaf geen antwoord. Probeer het zo opnieuw.",
   "again": "Opnieuw proberen",
   "everywhere": "Overal zoeken",
   "onLatest": "Zoek in latest",
   "try": "Bijvoorbeeld:",
+  "example_val": "Trapwire",
+  "example_2xko": "Foxfire Blast",
+  "example_lor": "Get Excited!",
   "lookIn": "Zoek in",
   "folder": "In de map tonen",
   "files": {
@@ -39,5 +42,12 @@
   "in_items": "Items",
   "in_augments": "Augments",
   "in_tacticians": "Tacticians",
-  "in_arenas": "Arena’s"
+  "in_arenas": "Arena’s",
+  "in_agents": "Agents",
+  "in_skins": "Skins",
+  "in_fighters": "Champions",
+  "in_cards": "Kaarten",
+  "in_adventures": "Avonturen",
+  "in_settings": "Instellingsbestanden",
+  "in_objects": "Spelobjecten"
 }

@@ -1,8 +1,9 @@
 // The text field, and under it what narrows the search: the path, the case and the patch.
 import type { FunctionComponent } from "preact";
+import { FilterSelect } from "../../../components/FilterSelect";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
-import { CHANNELS } from "../state/places";
+import { channelsOf, examplesOf, placesOf } from "../state/places";
 import { type Search, searchOn } from "../state/search";
 
 /** SearchFields's props */
@@ -17,6 +18,9 @@ export interface SearchFieldsProps {
 export const SearchFields: FunctionComponent<SearchFieldsProps> = ({ t, search }) => {
   const query = search.query.value;
   const [game, channel] = search.patch.split("/");
+  const channels = channelsOf(game);
+  const find = t("find", { example: examplesOf(game, t)[1] });
+
   return (
     <form
       class="inside-fields"
@@ -35,8 +39,8 @@ export const SearchFields: FunctionComponent<SearchFieldsProps> = ({ t, search }
           autocapitalize="off"
           spellcheck={false}
           maxLength={200}
-          placeholder={t("find")}
-          aria-label={t("find")}
+          placeholder={find}
+          aria-label={find}
           value={query.text}
           onInput={(e) => search.ask({ text: e.currentTarget.value }, true)}
         />
@@ -68,17 +72,30 @@ export const SearchFields: FunctionComponent<SearchFieldsProps> = ({ t, search }
         >
           Aa
         </button>
-        <nav class="segmented-control inside-fields__patch" aria-label={t("patch")}>
-          {CHANNELS.map((name) => (
-            <a
-              href={searchOn(`${game}/${name}`, query)}
-              class={name === channel ? "on" : ""}
-              aria-current={name === channel ? "true" : undefined}
-            >
-              {name}
-            </a>
-          ))}
-        </nav>
+        {channels.length > 1 ? (
+          <nav class="segmented-control inside-fields__patch" aria-label={t("patch")}>
+            {channels.map((name) => (
+              <a
+                href={searchOn(`${game}/${name}`, query)}
+                class={name === channel ? "on" : ""}
+                aria-current={name === channel ? "true" : undefined}
+              >
+                {name}
+              </a>
+            ))}
+          </nav>
+        ) : (
+          <FilterSelect
+            label={t("lookIn")}
+            choices={Object.entries(placesOf(game)).map(([place, path]) => ({
+              id: path,
+              name: t(`in_${place}`),
+            }))}
+            picked={query.path.trim()}
+            onPick={(path) => search.ask({ path })}
+            isAlwaysPicked
+          />
+        )}
       </div>
     </form>
   );

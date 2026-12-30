@@ -656,7 +656,7 @@
       "bin": "Lies die .bin-Eigenschaftsdateien von League im Browser und spring zu den Assets, die sie verwenden.",
       "cdn": "Kurze, stabile URLs für Champion-Artworks, Symbole und Spieldaten.",
       "docs": "Wie die Rohdateien des Spiels organisiert sind: Ordner, Patches, gehashte Namen und wie man sie verlinkt.",
-      "inside": "Finde Text in allen JSON-, Text- und Skriptdateien eines League-of-Legends-Patches auf einmal.",
+      "inside": "Finde Text in allen JSON-, Text- und Skriptdateien eines Patches auf einmal.",
       "sounds": "Höre dir die Sprüche und Soundeffekte aller Champions aus League of Legends an und lade sie herunter.",
       "changes": "Sieh, was jeder Patch geändert hat: Werte von Champions und Gegenständen vorher und nachher, alles Neue und die Dateien, die anders sind.",
       "numbers": "Jede Fähigkeit, jeder Gegenstand, jede Rune und jede Augmentierung aus League of Legends mit echten Werten. Wähle Stufe und Gegenstände und sieh, wie viel Schaden herauskommt.",

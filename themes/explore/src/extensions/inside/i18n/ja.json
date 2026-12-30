@@ -1,5 +1,5 @@
 {
-  "find": "検索するテキスト（例：BaseDamage）",
+  "find": "検索するテキスト（例：{example}）",
   "path": "パスに含まれる語で絞り込み…",
   "case": "大文字と小文字を区別",
   "patch": "パッチ",
@@ -8,13 +8,16 @@
   "short": "3文字以上（漢字やかなは1文字以上）入力してください。",
   "none": "このテキストを含むファイルはありません。",
   "noneHere": "この範囲に、このテキストを含むファイルはありません。",
-  "missing": "検索できるのは、LeagueとTeamfight Tacticsの最新パッチとPBEだけです。",
+  "missing": "すべてのゲームの最新パッチを検索できます。リーグ・オブ・レジェンドとチームファイト タクティクスはPBEも検索できます。",
   "crowded": "検索が混み合っています。少し待ってからお試しください。",
   "failed": "検索の応答がありませんでした。少し待ってからお試しください。",
   "again": "再試行",
   "everywhere": "すべてから検索",
   "onLatest": "latestを検索",
   "try": "例：",
+  "example_val": "トラップワイヤー",
+  "example_2xko": "フォックスファイアブラスト",
+  "example_lor": "超エキサイティン！",
   "lookIn": "検索する範囲",
   "folder": "フォルダー内で表示",
   "files": {
@@ -36,5 +39,12 @@
   "in_items": "アイテム",
   "in_augments": "オーグメント",
   "in_tacticians": "タクティシャン",
-  "in_arenas": "アリーナ"
+  "in_arenas": "アリーナ",
+  "in_agents": "エージェント",
+  "in_skins": "スキン",
+  "in_fighters": "チャンピオン",
+  "in_cards": "カード",
+  "in_adventures": "アドベンチャー",
+  "in_settings": "設定ファイル",
+  "in_objects": "ゲーム内オブジェクト"
 }

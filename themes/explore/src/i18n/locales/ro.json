@@ -673,7 +673,7 @@
       "bin": "Citește în browser fișierele de proprietăți .bin din League și sari la resursele pe care le folosesc.",
       "cdn": "URL-uri scurte și stabile pentru artwork-uri de campioni, iconițe și date din joc.",
       "docs": "Cum sunt organizate fișierele brute ale jocului: foldere, patch-uri, nume hash-uite și cum faci linkuri către ele.",
-      "inside": "Găsește un text în toate fișierele JSON, text și script ale unui patch League of Legends deodată.",
+      "inside": "Găsește un text în toate fișierele JSON, text și script ale unui patch deodată.",
       "sounds": "Ascultă și descarcă replicile și efectele sonore ale fiecărui campion din League of Legends.",
       "changes": "Vezi ce a schimbat fiecare patch: valorile campionilor și obiectelor înainte și după, tot ce este nou și fișierele diferite.",
       "numbers": "Fiecare abilitate, obiect, rună și augmentare din League of Legends cu numerele reale. Alege un nivel și obiecte și vezi câte daune ies.",
