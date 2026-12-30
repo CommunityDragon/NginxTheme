@@ -5,6 +5,8 @@ import { type PictureTable, SMALLEST_SIDE, TAIL_SIDE } from "./protocol.ts";
 export interface Stack {
   side: number;
   hasAlpha: boolean;
+  /** its pictures come as plain colours, and not in blocks */
+  isPlain?: boolean;
   /** how many pictures it has places for */
   count: number;
 }
@@ -33,6 +35,8 @@ interface Room {
   isUnpacked: boolean;
   /** so many pictures fit into one stack at most */
   layers: number;
+  /** pictures larger than this come as plain colours */
+  plainAbove?: number;
 }
 
 /** the stacks for these pictures, the largest first */
@@ -63,18 +67,20 @@ function shareOut({
   shares,
   isUnpacked,
   layers,
+  plainAbove = Number.POSITIVE_INFINITY,
 }: { hasAlpha: boolean; sides: number[] } & Room): Stack[] {
   const stacks: Stack[] = [];
   let left = bytes;
   const largest = Math.max(...Object.keys(shares).map(Number));
   for (let side = TAIL_SIDE * 2; side <= largest; side *= 2) {
-    const size = stackBytes(side, hasAlpha, isUnpacked);
+    const isPlain = side > plainAbove;
+    const size = stackBytes(side, hasAlpha, isUnpacked || isPlain);
     const wearers = sides.filter((most) => most >= side).length;
     const isLast = side === largest || !sides.some((most) => most > side);
     const share = isLast ? left : Math.min(left, bytes * shares[side]);
     const count = Math.min(wearers, layers, Math.floor(share / size));
     if (count > 0) {
-      stacks.push({ side, hasAlpha, count });
+      stacks.push({ side, hasAlpha, count, ...(isPlain && { isPlain }) });
       left -= count * size;
     }
   }

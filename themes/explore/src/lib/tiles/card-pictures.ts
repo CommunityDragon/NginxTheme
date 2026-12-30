@@ -16,11 +16,12 @@ export function createCardPictures(gl: WebGL2RenderingContext) {
   let textures: WebGLTexture[] = [];
   let stacks: Stack[] = [];
 
-  function stackTexture({ side, hasAlpha, count }: Stack) {
+  function stackTexture({ side, hasAlpha, isPlain, count }: Stack) {
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
     const levels = Math.log2(side / SMALLEST_SIDE) + 1;
-    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, formatOf(hasAlpha), side, side, count);
+    const format = isPlain ? gl.RGBA8 : formatOf(hasAlpha);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, format, side, side, count);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, smallerFilter(gl));
     if (side > TAIL_SIDE) {
       sharpen(gl, gl.TEXTURE_2D_ARRAY, ANISOTROPY);
@@ -88,10 +89,44 @@ export function createCardPictures(gl: WebGL2RenderingContext) {
         fill(textures[texture], { ...stack, count: 1, layer }, levels);
       }
     },
+    /** the same for a picture that the browser has opened, in a stack of plain colours: the card makes its smaller
+     *  levels, each from the one before */
+    setImage(texture: number, layer: number, image: ImageBitmap) {
+      const stack = stacks[texture];
+      if (stack) {
+        const target = gl.TEXTURE_2D_ARRAY;
+        const { width, height } = image;
+        const [format, type] = [gl.RGBA, gl.UNSIGNED_BYTE];
+        gl.bindTexture(target, textures[texture]);
+        gl.texSubImage3D(target, 0, 0, 0, layer, width, height, 1, format, type, image);
+        makeLevels(gl, textures[texture], stack.side, layer);
+      }
+    },
     /** the stacks, then the tails */
     textures: () => textures,
     clear,
   };
+}
+
+function makeLevels(
+  gl: WebGL2RenderingContext,
+  texture: WebGLTexture,
+  side: number,
+  layer: number,
+) {
+  const [from, to] = [gl.createFramebuffer(), gl.createFramebuffer()];
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from);
+  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to);
+  const point = gl.COLOR_ATTACHMENT0;
+  for (let size = side, level = 0; size > SMALLEST_SIDE; size /= 2, level += 1) {
+    gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER, point, texture, level, layer);
+    gl.framebufferTextureLayer(gl.DRAW_FRAMEBUFFER, point, texture, level + 1, layer);
+    const half = size / 2;
+    gl.blitFramebuffer(0, 0, size, size, 0, 0, half, half, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.deleteFramebuffer(from);
+  gl.deleteFramebuffer(to);
 }
 
 /** the blocks that a card reads, and what it calls them */
