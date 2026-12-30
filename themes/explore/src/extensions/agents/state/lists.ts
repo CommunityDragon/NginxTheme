@@ -35,8 +35,6 @@ export function filesOf(kind: Kind): ThingKind[] {
       return ["weapons", "themes", "skins"];
     case "themes":
       return ["themes", "skins"];
-    case "bundles":
-      return ["agents", "themes", "bundles"];
     case "collection":
       return ["agents", "themes", "seasons", "events", ...kindsIn(kind)];
     case "passes":
@@ -70,7 +68,7 @@ export function filesOfPage(kind: Kind): ThingKind[] {
     case "themes":
       return ["agents", "weapons", "cards", "sprays", "buddies", "titles", "flex", "bundles"];
     case "bundles":
-      return ["weapons", "skins"];
+      return ["themes", "weapons", "skins"];
     case "seasons":
       // those of its events
       return ["cards"];
