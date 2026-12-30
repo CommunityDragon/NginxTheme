@@ -16,7 +16,7 @@ import { HttpError } from "../localized";
 import { type Downloads, startDownloads } from "../scene/downloads.ts";
 import { IDENTITY, type Matrix } from "../scene/matrix.ts";
 import { type Bounds, boundsOf, FLOOR_HEIGHT } from "./bounds.ts";
-import { type Angles, type Camera, createCamera } from "./camera.ts";
+import { type Angles, type Camera, createCamera, type Outset } from "./camera.ts";
 import { createRenderer, type EffectLayers, type Painter, type Renderer } from "./renderer.ts";
 
 /** the moments of an animation the camera makes room for, from 0 to 1 */
@@ -32,7 +32,7 @@ export interface StagedFigure extends Figure {
    *  as the camera faces it. A figure is looked at as a whole */
   outlook?: Angles & { bounds: Bounds };
   /** the side that it is looked at from at first, when that is not nearly its front */
-  start?: Angles;
+  start?: Outset;
   /** a thing that does not stand on the ground, such as a gun */
   isHanging?: boolean;
   /** all of it is in sight at first, from the tip of its blade to its soles */

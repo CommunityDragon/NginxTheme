@@ -4,10 +4,20 @@
 import { axes, type View, viewFrom } from "../scene/view.ts";
 import type { Bounds } from "./bounds.ts";
 
-/** the height of what the camera sees, in radians */
-const ANGLE = 0.6;
-/** how much larger than the model the view is */
-const MARGIN = 1.2;
+/** how a model is seen */
+interface Lens {
+  /** the height of what the camera sees, in radians */
+  angle: number;
+  /** how much larger than the model the view is */
+  margin: number;
+  /** how far it turns to each side and tilts from where it starts, in radians */
+  most: number;
+}
+
+const ROUND: Lens = { angle: 0.6, margin: 1.2, most: Number.POSITIVE_INFINITY };
+/** from so far away that nothing looks nearer than the rest, and never from behind */
+const FLAT: Lens = { angle: 0.12, margin: 1.02, most: 0.7 };
+
 /** radians a pixel of drag turns */
 const TURN_SPEED = 0.008;
 const KEY_STEP = 0.15;
@@ -22,18 +32,26 @@ export interface Angles {
   tilt: number;
 }
 
+/** where a model is looked at from when it opens */
+export interface Outset extends Angles {
+  /** it has a front and nothing behind it, such as a game board: it fills the view, and tilts but does not
+   *  turn round */
+  isFlat?: boolean;
+}
+
 /** a little of each */
-const START: Angles = { turn: 0.4, tilt: 0.12 };
+const START: Outset = { turn: 0.4, tilt: 0.12 };
 
 export interface Camera {
   /** looks at the whole of the model, from the front unless `start` says otherwise */
-  frame(bounds: Bounds, start?: Angles): void;
+  frame(bounds: Bounds, start?: Outset): void;
   look(aspect: number): View;
 }
 
 /** the camera of a canvas; `onMove` runs after every change */
 export function createCamera(canvas: HTMLElement, onMove: () => void, signal: AbortSignal): Camera {
   let start = START;
+  let lens = ROUND;
   let { turn, tilt } = start;
   let distance = 5;
   let framed = 5;
@@ -52,13 +70,15 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
     onMove();
   };
   const rotate = (x: number, y: number) => {
-    turn -= x;
-    tilt = Math.min(MAX_TILT, Math.max(-MAX_TILT, tilt + y));
+    const { most } = lens;
+    turn = within(turn - x, start.turn - most, start.turn + most);
+    tilt = within(tilt + y, -MAX_TILT, MAX_TILT);
+    tilt = within(tilt, start.tilt - most, start.tilt + most);
     onMove();
   };
   /** moves the point it circles by so many pixels of the canvas */
   const slide = (x: number, y: number) => {
-    const scale = (2 * distance * Math.tan(ANGLE / 2)) / canvas.clientHeight;
+    const scale = (2 * distance * Math.tan(lens.angle / 2)) / canvas.clientHeight;
     const [right, up] = axes(turn, tilt);
     target = target.map((value, k) => value + (up[k] * y - right[k] * x) * scale);
     onMove();
@@ -122,25 +142,29 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
   return {
     frame({ low, high }, angles = START) {
       start = angles;
+      lens = angles.isFlat ? FLAT : ROUND;
       home = low.map((value, k) => (value + high[k]) / 2);
       const half = low.map((value, k) => (high[k] - value) / 2);
-      framed = fitDistance(half, start.turn, canvas.clientWidth / Math.max(1, canvas.clientHeight));
+      const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+      framed = fitDistance(half, start.turn, aspect, lens);
       reset();
     },
     look(aspect) {
-      return viewFrom({ target, turn, tilt, distance, angle: ANGLE, aspect });
+      return viewFrom({ target, turn, tilt, distance, angle: lens.angle, aspect });
     },
   };
 }
 
 /** how far away a box fits, in height and in width, as the view opens; `half` is half its size */
-function fitDistance([x, y, z]: number[], turn: number, aspect: number) {
+function fitDistance([x, y, z]: number[], turn: number, aspect: number, { angle, margin }: Lens) {
   const [sin, cos] = [Math.abs(Math.sin(turn)), Math.abs(Math.cos(turn))];
   const wide = x * cos + z * sin;
   const deep = x * sin + z * cos;
   // what is nearer than the middle looks larger: the distance counts from the front of the box
-  return (Math.max(y, wide / aspect) * MARGIN) / Math.tan(ANGLE / 2) + deep;
+  return (Math.max(y, wide / aspect) * margin) / Math.tan(angle / 2) + deep;
 }
+
+const within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
 const distanceOf = (from: { x: number; y: number }, to: { x: number; y: number }) =>
   Math.hypot(from.x - to.x, from.y - to.y);
