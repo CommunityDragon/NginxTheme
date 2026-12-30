@@ -83,11 +83,11 @@ if (import.meta.env.MODE === "development") {
 
 /** the buttons and the move, or what the makers call the video */
 function VideoName({ t, state, fighter, video }: MoveVideosProps & { video: MoveVideo }) {
-  const { input, label } = video;
+  const { input, notation, label } = video;
   const name = fighter.moves.find(({ id }) => id === video.move)?.name;
   return (
     <>
-      {input && <Keys t={t} input={input} />}
+      {input && <Keys t={t} input={input} notation={notation} />}
       <span class="move-name" lang={name && langOf(state, name)}>
         {name ?? (input ? "" : label)}
       </span>

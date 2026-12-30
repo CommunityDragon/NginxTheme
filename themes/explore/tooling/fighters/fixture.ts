@@ -13,9 +13,15 @@ export const smallVersion = () =>
         name: "Ahri",
         nickname: "The Nine-Tailed Fox",
         moves: [
-          { id: "foxfire_blast", name: "Foxfire Blast", kind: "special", input: "S1" },
+          {
+            id: "foxfire_blast",
+            name: "Foxfire Blast",
+            kind: "special",
+            input: "S1",
+            notation: "5S1",
+          },
           { id: "tail_whip", name: "Tail Whip", kind: null, input: null },
-          { id: "claw", name: "Claw", kind: "normal", input: "L" },
+          { id: "claw", name: "Claw", kind: "normal", input: "air down+L", notation: "j.2L" },
           { id: "help", name: "Help", kind: "superAssist", input: null },
         ],
       },

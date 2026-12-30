@@ -15,6 +15,8 @@ export interface Move extends Named {
   kind: "normal" | "special" | "super" | "ultimate" | "assist" | "superAssist" | null;
   /** its buttons (state/buttons.ts), null when the files do not say them */
   input: string | null;
+  /** the same as players write it: "2S1", "j.H" */
+  notation: string | null;
   description: string;
   /** what stands beside the name: what it costs, when it can be used */
   notes: string[];
@@ -24,6 +26,7 @@ export interface Move extends Named {
 /** a video of the game's list of commands */
 export interface MoveVideo {
   input: string | null;
+  notation: string | null;
   /** what the makers call it: "jS2" */
   label: string;
   /** the id of the move, when it is known */

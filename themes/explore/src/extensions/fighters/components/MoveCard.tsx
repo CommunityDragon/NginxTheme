@@ -21,7 +21,7 @@ export interface MoveCardProps {
 
 /** a link to the move scrolls to it, and has its video ready */
 export const MoveCard: FunctionComponent<MoveCardProps> = ({ t, state, fighter, move }) => {
-  const { id, name, input, notes, description, video } = move;
+  const { id, name, input, notation, notes, description, video } = move;
   const card = useRef<HTMLElement>(null);
   const part = partOf("move", id);
   const isOpen = state.part.value === part;
@@ -40,7 +40,7 @@ export const MoveCard: FunctionComponent<MoveCardProps> = ({ t, state, fighter, 
     >
       <header>
         <h5 lang={langOf(state, name)}>{name}</h5>
-        {input && <Keys t={t} input={input} />}
+        {input && <Keys t={t} input={input} notation={notation} />}
         {video && (
           <button
             type="button"

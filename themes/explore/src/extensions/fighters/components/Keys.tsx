@@ -10,6 +10,8 @@ export interface KeysProps {
   t: Translate;
   /** as the files write it: "air down+S1 > S1" */
   input: string;
+  /** the same as players write it */
+  notation: string | null;
 }
 
 /** how far the arrow to the right is turned; forward is to the right, as in the game's own list */
@@ -25,11 +27,11 @@ const TURNS: Record<string, number> = {
 };
 
 /** steps that follow each other have a sign between them, and so have two buttons at the same time */
-export const Keys: FunctionComponent<KeysProps> = ({ t, input }) => {
+export const Keys: FunctionComponent<KeysProps> = ({ t, input, notation }) => {
   const steps = stepsOf(input);
   const spoken = steps.map((step) => step.map((key) => nameOf(t, key)).join(" + ")).join(", ");
   return (
-    <span class="keys" role="img" aria-label={spoken}>
+    <span class="keys" role="img" aria-label={spoken} title={notation ?? undefined}>
       {steps.map((step, place) => (
         <span key={`${place} ${step.map(({ id }) => id)}`} class="keys__step">
           {step.map(({ look, id }, at) => (

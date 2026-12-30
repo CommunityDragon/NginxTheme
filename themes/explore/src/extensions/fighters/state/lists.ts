@@ -10,7 +10,7 @@ import {
   type Kind,
   type ThingKind,
 } from "./address.ts";
-import type { Clothes, Fighter, Listed, Thing } from "./files.ts";
+import type { Clothes, Fighter, Listed, Move, Thing } from "./files.ts";
 import { fighterOf, type Library } from "./library.ts";
 
 /** things of one kind under a heading */
@@ -69,11 +69,15 @@ function placeOf({ kind, thing }: Listed): number {
 /** the fighter something belongs to, null for what is nobody's */
 export const ownerOf = (thing: Thing) => ("fighter" in thing ? thing.fighter : null);
 
+/** the buttons of a move as players type them: "j.2H", and "j2H" too */
+const notationsOf = ({ notation }: Move) =>
+  notation ? [notation, notation.replaceAll(".", "")] : [];
+
 /** the texts of a thing that the filter looks in, besides its name */
 function textOf(library: Library, thing: Thing) {
   const texts = "description" in thing ? [thing.description] : [];
   if ("moves" in thing) {
-    texts.push(thing.nickname, ...thing.moves.map(({ name }) => name));
+    texts.push(thing.nickname, ...thing.moves.flatMap((move) => [move.name, ...notationsOf(move)]));
   }
   texts.push(fighterOf(library, ownerOf(thing))?.name ?? "");
   return texts.join("\n");
@@ -157,13 +161,17 @@ export function choicesOf(
   return inOrder[name].filter((id) => used.has(id));
 }
 
-/** the move with the typed text in its name, when the fighter's own name does not have it */
+/** the move with the typed text in its name or with these buttons, when the fighter's own name does not have
+ *  it */
 export function moveNamed({ name, nickname, moves }: Fighter, text: string) {
   const word = folded(text.trim());
   if (word === "" || folded(`${name}\n${nickname}`).includes(word)) {
     return undefined;
   }
-  return moves.find((move) => folded(move.name).includes(word));
+  return (
+    moves.find((move) => notationsOf(move).some((buttons) => folded(buttons) === word)) ??
+    moves.find((move) => folded([move.name, ...notationsOf(move)].join("\n")).includes(word))
+  );
 }
 
 /** whether two lists have the same filters, which stay on the way from one to the other */

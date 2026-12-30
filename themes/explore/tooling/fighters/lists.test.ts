@@ -57,6 +57,15 @@ test("a fighter that is found by a move says which", () => {
   assert.equal(moveNamed(ahri, " "), undefined);
 });
 
+test("a move is found by its buttons as players write them", () => {
+  const [ahri] = version.lists.fighters.value;
+  assert.deepEqual(idsOf(found("fighters", { text: "j2l" })), ["ahri"]);
+  assert.equal(moveNamed(ahri, "J.2L")?.id, "claw");
+  assert.equal(moveNamed(ahri, "5s1")?.id, "foxfire_blast");
+  assert.equal(moveNamed(ahri, "5s")?.id, "foxfire_blast");
+  assert.equal(moveNamed(ahri, "2h"), undefined);
+});
+
 test("skins are under their fighter, clothes under where they go from top to bottom", () => {
   const headings = (kind: Kind) => groupsOf(kind, found(kind)).map(({ id }) => id);
   assert.deepEqual(headings("skins"), ["ahri", "vi"]);
