@@ -3,6 +3,7 @@
 // high, so everything is made a hundred times larger on the way.
 import { type ClipList, NO_CLIPS } from "../../../lib/character/clips.ts";
 import type { Texture } from "../../../lib/character/figure.ts";
+import type { Motion } from "../../../lib/character/motion.ts";
 import { bareLook } from "../../../lib/character/skin.ts";
 import type { Joint, Skeleton } from "../../../lib/character/skl.ts";
 import type { Mesh, MeshPart } from "../../../lib/character/skn.ts";
@@ -16,7 +17,9 @@ import {
 import { compose, IDENTITY, type Matrix, multiply } from "../../../lib/scene/matrix.ts";
 import type { StagedFigure } from "../../../lib/viewer/player.ts";
 import { FROM_THE_PLAYER, partsInTheWay } from "./arena.ts";
+import { motionOf } from "./motion.ts";
 import { createOutfit, type Outfit } from "./outfit.ts";
+import { paintsOf } from "./paints.ts";
 
 /** the game's units are centimetres */
 const SCALE = 100;
@@ -24,8 +27,20 @@ const NO_MOVE = [0, 0, 0];
 const NO_TURN = [0, 0, 0, 1];
 const NO_SCALE = [1, 1, 1];
 
-/** what is on the stage */
+/** what is on the stage, whichever files it is from: its light ones (light.ts) or the .glb */
 export interface Model extends StagedFigure {
+  /** puts a colour on, once its pictures are there */
+  wear(colour: string): Promise<unknown>;
+  /** makes a colour ready that may be next */
+  prepare(colour: string): Promise<unknown>;
+  /** the paints that tell some of its colours apart, by their ids */
+  paintsOf(colours: string[]): Promise<Map<string, string[]>>;
+  /** the animation of that name */
+  loadMotion(name: string): Promise<Motion>;
+}
+
+/** a model from its .glb, with all of it in the page's memory */
+export interface WholeModel extends Model {
   file: GlbFile;
   /** what each part is in the file */
   primitives: Map<MeshPart, GltfPrimitive>;
@@ -34,14 +49,23 @@ export interface Model extends StagedFigure {
 }
 
 /** the model in a .glb with the clips it is listed with */
-export async function openModel(bytes: ArrayBuffer, clips: ClipList): Promise<Model> {
+export async function openModel(bytes: ArrayBuffer, clips: ClipList): Promise<WholeModel> {
   const { pictures, ...figure } = readFigure(bytes);
   const images = await imagesOf(figure.file, new Set(pictures.values()));
   const textures = new Map<MeshPart, Texture>();
   for (const [part, picture] of pictures) {
     textures.set(part, { image: images.get(picture) });
   }
-  return { ...figure, textures, clips: figure.skeleton ? clips : NO_CLIPS };
+  return {
+    ...figure,
+    textures,
+    clips: figure.skeleton ? clips : NO_CLIPS,
+    // it has one colour, which it has on
+    wear: async () => {},
+    prepare: async () => {},
+    paintsOf: async () => new Map(),
+    loadMotion: loaderOf(figure),
+  };
 }
 
 /** the same for a model with surfaces and colours; it comes in `colour` */
@@ -49,12 +73,33 @@ export async function openDressed(
   bytes: ArrayBuffer,
   clips: ClipList,
   colour: string,
-): Promise<Model> {
+): Promise<WholeModel> {
   const { pictures: _, ...figure } = readFigure(bytes, NO_JOINTS);
   const outfit = createOutfit(figure.file, figure.primitives);
   await outfit.wear(colour);
-  return { ...figure, outfit, isWhole: true, textures: new Map(), clips };
+  const { wear, prepare } = outfit;
+  return {
+    ...figure,
+    outfit,
+    isWhole: true,
+    textures: new Map(),
+    clips,
+    wear,
+    prepare,
+    paintsOf: (colours) => paintsOf({ ...figure, colours }),
+    loadMotion: loaderOf(figure),
+  };
 }
+
+const loaderOf =
+  ({ file, skeleton }: Pick<WholeModel, "file" | "skeleton">): Model["loadMotion"] =>
+  async (name) => {
+    const animation = file.json.animations?.find((one) => one.name === name);
+    if (!animation || !skeleton) {
+      throw new Error(`no animation ${name}`);
+    }
+    return motionOf(file, animation, skeleton.joints);
+  };
 
 /** the pictures that the parts wear */
 async function imagesOf(file: GlbFile, wanted: Set<number>) {

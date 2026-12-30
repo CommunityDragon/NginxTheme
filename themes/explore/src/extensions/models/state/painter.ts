@@ -13,9 +13,10 @@ import {
   type Shader,
 } from "../../../lib/scene/graphics.ts";
 import type { PictureUse, Surface } from "../../../lib/scene/surface.ts";
+import type { View } from "../../../lib/scene/view.ts";
 import type { Painter } from "../../../lib/viewer/renderer.ts";
 import { outwardOf } from "./contours.ts";
-import type { Model } from "./figure.ts";
+import type { WholeModel } from "./figure.ts";
 import type { Outfit, Worn } from "./outfit.ts";
 import {
   CONTOUR_FRAGMENT,
@@ -43,11 +44,8 @@ const ANISOTROPY = 4;
 /** these are colours, and the others are numbers */
 const COLOURS: PictureUse[] = ["colour", "glow"];
 
-/** how strong a lamp of the game is drawn: its eyes are used to the dark, and here it would be white */
-const dimmed = (strength: number) => (strength > 1 ? 1 + Math.log2(strength) * 0.4 : strength);
-
 /** a contour is this thick, in centimetres, and at least and at most this share of what the camera sees */
-const LINE = [0.42, 0.0009, 0.0022];
+export const LINE = [0.42, 0.0009, 0.0022];
 
 /** what a model has on the card */
 interface Figure {
@@ -59,7 +57,7 @@ interface Figure {
 export function createSurfacePainter(
   gl: WebGL2RenderingContext,
   { hasContours }: { hasContours: boolean },
-): Painter<Model> {
+): Painter<WholeModel> {
   const lit = createShader(gl, SURFACE_VERTEX, LIT_FRAGMENT);
   const painted = createShader(gl, SURFACE_VERTEX, PAINTED_FRAGMENT);
   const contour = createShader(gl, CONTOUR_VERTEX, CONTOUR_FRAGMENT);
@@ -125,13 +123,10 @@ export function createSurfacePainter(
     gl.uniform4fv(shader.uniform("tint"), tint);
     gl.uniform1f(shader.uniform("cut"), { solid: 0, cut, clear: -1 }[look]);
     if (!isPainted) {
-      const strongest = Math.max(...glow);
-      const light = glow.map((share) => (strongest && share / strongest) * dimmed(strongest));
-      const back = cross(view.right, view.up);
       gl.uniform3f(shader.uniform("body"), rough, metal, relief);
-      gl.uniform3fv(shader.uniform("glowing"), light);
+      gl.uniform3fv(shader.uniform("glowing"), lampOf(glow));
       gl.uniform3fv(shader.uniform("eye"), view.eye);
-      gl.uniformMatrix3fv(shader.uniform("stand"), false, [...view.right, ...view.up, ...back]);
+      gl.uniformMatrix3fv(shader.uniform("stand"), false, standOf(view));
     }
 
     bind(surface, worn, isPainted ? ["colour"] : USES);
@@ -230,6 +225,18 @@ function addOutward(gl: WebGL2RenderingContext, body: MeshBuffers, outward: Floa
   gl.bindVertexArray(null);
   body.buffers.push(buffer);
 }
+
+/** how strong a lamp of the game is drawn: its eyes are used to the dark, and here it would be white */
+const dimmed = (strength: number) => (strength > 1 ? 1 + Math.log2(strength) * 0.4 : strength);
+
+/** the light of what glows */
+export function lampOf(glow: number[]) {
+  const strongest = Math.max(...glow);
+  return glow.map((share) => (strongest && share / strongest) * dimmed(strongest));
+}
+
+/** the camera's right, up and back, one after the other: the studio stands still before it */
+export const standOf = ({ right, up }: View) => [...right, ...up, ...cross(right, up)];
 
 const cross = ([x, y, z]: number[], [otherX, otherY, otherZ]: number[]) => [
   y * otherZ - z * otherY,

@@ -19,6 +19,10 @@ const NOT_FOUND = 404;
 /** where a version has its models */
 export const folderOf = (version: string) => `/${version}/cdragon/models/`;
 
+/** and the light files of one of them */
+export const lightFolderOf = (version: string, key: string) =>
+  `/${version}/cdragon/light-models/${key}/`;
+
 /** the units as a signal, empty until they are there */
 export function createLibrary(
   game: Game,

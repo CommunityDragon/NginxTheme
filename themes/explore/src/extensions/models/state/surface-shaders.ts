@@ -31,6 +31,7 @@ in vec3 place;
 in vec3 facing;
 in vec2 spot;
 uniform sampler2D colour;
+vec4 colourAt() { return texture(colour, spot); }
 /** red, green, blue and how solid */
 uniform vec4 tint;
 /** from how much alpha on it is there, 0 for all of it; -1 when alpha is how solid it is */
@@ -41,17 +42,15 @@ ${ENCODED}`;
 /** the colour as it is painted */
 export const PAINTED_FRAGMENT = `${HEAD}
 void main() {
-  vec4 texel = texture(colour, spot) * tint;
+  vec4 texel = colourAt() * tint;
   if (cut > 0.0 && texel.a < cut) discard;
   float solid = cut < 0.0 ? texel.a : 1.0;
   color = vec4(encoded(texel.rgb), 1.0) * solid;
 }`;
 
-export const LIT_FRAGMENT = `${HEAD}
-uniform sampler2D metal;
-uniform sampler2D relief;
-uniform sampler2D shade;
-uniform sampler2D glow;
+/** What stands in the light of the studio. In front of it goes what reads the pictures at a spot: `colourAt`,
+ *  `metalAt`, `reliefAt` (from -1 to 1), `shadeAt` and `glowAt` */
+export const IN_THE_STUDIO = `
 /** how rough, how much of metal, how deep the relief is */
 uniform vec3 body;
 uniform vec3 glowing;
@@ -61,7 +60,7 @@ uniform mat3 stand;
 
 /** the normal with the relief on it, which goes along the picture */
 vec3 raised(vec3 normal) {
-  vec3 turn = texture(relief, spot).xyz * 2.0 - 1.0;
+  vec3 turn = reliefAt();
   vec3 acrossX = dFdx(place);
   vec3 acrossY = dFdy(place);
   vec2 stepX = dFdx(spot);
@@ -119,25 +118,36 @@ vec3 toned(vec3 light) {
 }
 
 void main() {
-  vec4 texel = texture(colour, spot) * tint;
+  vec4 texel = colourAt() * tint;
   if (cut > 0.0 && texel.a < cut) discard;
   float solid = cut < 0.0 ? texel.a : 1.0;
 
   vec3 normal = raised(normalize(gl_FrontFacing ? facing : -facing)) * stand;
   vec3 toEye = normalize(eye - place) * stand;
-  vec4 parts = texture(metal, spot);
+  vec4 parts = metalAt();
   float rough = clamp(parts.g * body.x, 0.06, 1.0);
   float metallic = parts.b * body.y;
-  float open = texture(shade, spot).r;
+  float open = shadeAt();
 
   vec3 mirror = mirrored(mix(vec3(0.04), texel.rgb, metallic), rough, max(dot(normal, toEye), 0.0));
   vec3 shine = studio(reflect(-toEye, normal), rough) * mirror * mix(open, 1.0, 0.25);
   vec3 matte = spread(normal) * texel.rgb * (1.0 - metallic) * mix(open, 1.0, 0.1);
-  vec3 lamp = texture(glow, spot).rgb * glowing;
+  vec3 lamp = glowAt() * glowing;
   // what shines on a pane of glass is as bright however clear that is
   color = vec4(encoded(toned(matte * solid + shine + lamp)), 0.0);
   color.a = max(solid, min(1.0, max(color.r, max(color.g, color.b))) * float(cut < 0.0));
 }`;
+
+export const LIT_FRAGMENT = `${HEAD}
+uniform sampler2D metal;
+uniform sampler2D relief;
+uniform sampler2D shade;
+uniform sampler2D glow;
+vec4 metalAt() { return texture(metal, spot); }
+vec3 reliefAt() { return texture(relief, spot).xyz * 2.0 - 1.0; }
+float shadeAt() { return texture(shade, spot).r; }
+vec3 glowAt() { return texture(glow, spot).rgb; }
+${IN_THE_STUDIO}`;
 
 /** the model once more, a little larger and seen from inside: what is left of it is a line around it */
 export const CONTOUR_VERTEX = `

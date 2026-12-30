@@ -3,6 +3,8 @@
 import { computed, effect, signal, untracked } from "@preact/signals";
 import type { PageExt } from "../../../api";
 import { lookupKey } from "../../../lib/file-library";
+import { later } from "../../../lib/later";
+import type { LightCard } from "../../../lib/light-model/reader";
 import { createListState } from "../../../lib/list-state";
 import { hasModels } from "../../../lib/models-url";
 import { createVersionChoice } from "../../../lib/version-choice";
@@ -11,11 +13,10 @@ import { createModelAddress, type Filters, type Kind, lookIn, PARAMETERS, partOf
 import { type Model, openDressed, openModel } from "./figure";
 import type { Colour, Form, ListedModel, Lists, Unit } from "./files";
 import { gameOf, type ModelList } from "./games";
-import { createLibrary, folderOf } from "./library";
+import { createLibrary, folderOf, lightFolderOf } from "./library";
+import { type LightRequest, openLight } from "./light";
 import { entriesOf, type Group, groupsOf } from "./lists";
-import { motionOf } from "./motion";
-import { createSurfacePainter } from "./painter";
-import { paintsOf } from "./paints";
+import { createModelPainter } from "./painters";
 
 export type ModelsState = ReturnType<typeof createModels>;
 
@@ -64,20 +65,26 @@ export function createModels(ext: PageExt) {
 
   // ---- the stage ----
 
+  const isPhone = matchMedia("(pointer: coarse)").matches;
+  /** what the graphics card takes, as soon as there is one; nothing on a page that cannot draw */
+  const card = later<LightCard | undefined>();
   const player = createModelPlayer<Model>({
     ended: ext.signal,
-    async loadMotion({ name }, { file, skeleton }) {
-      const animation = file.json.animations?.find((one) => one.name === name);
-      if (!animation || !skeleton) {
-        throw new Error(`no animation ${name}`);
-      }
-      return motionOf(file, animation, skeleton.joints);
-    },
+    loadMotion: ({ name }, model) => model.loadMotion(name),
     onPlay: writeClip,
     onFailed: ({ label }) => ext.toast(ext.t("clipFailed", { name: label })),
-    createPainter: game.hasSurfaces
-      ? (gl) => createSurfacePainter(gl, { hasContours: !game.hasNoContours })
-      : undefined,
+    createPainter: (gl) =>
+      createModelPainter(gl, {
+        game,
+        isPhone,
+        onCard: card.resolve,
+        onArrived: () => player.refresh(),
+      }),
+  });
+  effect(() => {
+    if (!player.canDraw.value) {
+      card.resolve(undefined);
+    }
   });
 
   async function open() {
@@ -87,19 +94,29 @@ export function createModels(ext: PageExt) {
       return;
     }
 
-    const url = folderOf(version) + model.file;
-    await player.open(async (downloads) => {
-      if (!model.file) {
+    const { file, bytes: size = 0 } = model;
+    const clips = game.clipsOf(model, unit, ext.t);
+    const clipName = look.peek().clip || undefined;
+    const start = clips.clips.find(({ name }) => name === clipName) ?? clips.idle;
+    await player.open(async (downloads): Promise<Model | undefined> => {
+      if (!file) {
         return undefined;
       }
-      const bytes = await downloads.bytes(url, model.bytes);
-      const clips = game.clipsOf(model, unit, ext.t);
-      if (!game.hasSurfaces) {
-        return openModel(bytes, clips);
-      }
-      const dressed = await openDressed(bytes, clips, colour.peek()?.id ?? "");
-      return { ...dressed, ...game.poseOf?.(model) };
-    }, look.peek().clip || undefined);
+      const asked = {
+        folder: lightFolderOf(version, model.key),
+        // a phone shows nothing finer than its blocks
+        saved: isPhone ? undefined : { path: `../../models/${file}`, size },
+        clips,
+        clip: start?.name,
+        colour: colour.peek()?.id ?? "",
+        card: card.promise,
+        hasSurfaces: game.hasSurfaces ?? false,
+      };
+      const opened =
+        (await openLight(asked, downloads)) ??
+        (await openWhole(await downloads.bytes(folderOf(version) + file, size), asked));
+      return { ...opened, ...game.poseOf?.(model) };
+    }, clipName);
 
     if (form.peek()?.model === model && player.status.peek() === "ready") {
       writeClip();
@@ -120,10 +137,9 @@ export function createModels(ext: PageExt) {
   }
 
   effect(() => {
-    const { outfit } = player.model.value ?? {};
     const id = colour.value?.id;
-    if (outfit && id) {
-      outfit.wear(id).then(player.redraw);
+    if (player.model.value && id) {
+      player.model.value.wear(id).then(player.redraw);
     }
   });
 
@@ -132,8 +148,8 @@ export function createModels(ext: PageExt) {
   effect(() => {
     const model = player.model.value;
     const plain = untracked(() => form.value?.colours ?? []).filter(({ swatch }) => !swatch);
-    if (model?.outfit && plain.length > 1) {
-      paintsOf({ ...model, colours: plain.map(({ id }) => id) }).then((found) => {
+    if (model && plain.length > 1) {
+      model.paintsOf(plain.map(({ id }) => id)).then((found) => {
         paints.value = new Map([...paints.peek(), ...found]);
       });
     }
@@ -167,7 +183,7 @@ export function createModels(ext: PageExt) {
     player,
     pickColour: (picked: Colour) => writeLook(picked, look.peek().clip),
     /** unpacks a colour that the pointer is over */
-    prepareColour: ({ id }: Colour) => player.model.peek()?.outfit?.prepare(id),
+    prepareColour: ({ id }: Colour) => player.model.peek()?.prepare(id),
     /** another model of the unit: the way back does not go through all of them */
     pickForm(key: string) {
       list.picks.value = { kind: "models", key };
@@ -177,3 +193,7 @@ export function createModels(ext: PageExt) {
     retry: open,
   };
 }
+
+/** a model without light files, from its .glb */
+const openWhole = (bytes: ArrayBuffer, { clips, colour, hasSurfaces }: LightRequest) =>
+  hasSurfaces ? openDressed(bytes, clips, colour) : openModel(bytes, clips);
