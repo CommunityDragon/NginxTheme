@@ -63,7 +63,7 @@ importing each other. How to write a function and space it:
 | `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
 | `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                            |
 | `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/` and `lib/effects/` (what the 3D viewers share) and `lib/search/` (the search engine)        |
-| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                          |
+| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `light-model` (3D models). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                          |
 | `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                     |
 | `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                      |
 | `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                                  |
@@ -123,8 +123,9 @@ extension with no code ([guide](src/extensions/README.md#games)).
 | `tooling/models/`        | the tests of the games' models: reading a `.glb`, names, colours, addresses ([The 3D models of the other games](#the-3d-models-of-the-other-games-models))              |
 | `tooling/map/`           | the map viewer's tests ([The map viewer](#the-map-viewer-map))                                                                                                          |
 | `tooling/store/`         | the tests of what the page accepts from an added extension                                                                                                              |
-| `tooling/local-tiles.ts` | the tiles of maps from a folder, for the dev server ([Map tiles](#map-tiles))                                                                                           |
+| `tooling/local-tiles.ts` | tiles of maps and light models from a folder, for the dev server ([Map tiles](#map-tiles))                                                                                           |
 | `tooling/toaster/`       | measures a map page on the weakest machine: `npm run toaster` ([Map tiles](#map-tiles))                                                                                 |
+| `tooling/toaster/model.ts` | the same for a page with a model ([Light models](#light-models))                                                                                                        |
 | `tooling/tiles.sh`       | makes the home tiles' images                                                                                                                                            |
 
 ### The pages
@@ -699,9 +700,12 @@ them in the viewer above. The lists, the filter and the addresses are the ones o
 | `library`, `lists`           | loads a version's models with the files that have their names; the lists of the page   |
 | `models`                     | the state the components read                                                          |
 | `figure`, `motion`, `clips`  | a `.glb` as the player wants it: mesh and joints, an animation, the clips' names       |
+| `light`                      | a model from its light files, as the player wants it ([Light models](#light-models))   |
 | `arena`                      | where an arena is seen from, and which of its parts are off at the start               |
 | `outfit`                     | the colour that is on, with its pictures                                               |
 | `painter`, `surface-shaders` | draws surfaces: metal, relief and glow, or painted colours                             |
+| `light-painter`, `light-shaders` | the same two looks and League's, for a light model                                     |
+| `painters`                       | which of the painters draws a model                                                    |
 | `contours`                   | the line around a painted model: the way each vertex goes when the model grows         |
 | `paints`                     | the swatch of a colour that the game has no picture of, from the model's own pictures  |
 
@@ -906,6 +910,57 @@ the memory for that, which goes to the page and comes back.
 - **Trying it** needs the files: `TILES=<folder> npm run dev` takes them from `<folder>/<game>/<map>/`.
 - **Tests.** `tooling/map/tiles.test.ts` (choosing, memory, governor) and `tiles-worker.test.ts` (files, unpacking,
   fetching).
+
+#### Light models
+
+Yuumi's arena has 470,000 triangles, and drawn from its `.glb` it took 190 MB in the page and 200 where it is drawn.
+So beside its `.glb`, which is what one saves, a model has light files, and the page draws those. The first 0.3 MB
+are enough for it to stand and move; everything finer comes when it shows. A model without light files (404), or with
+some that the page cannot read, is opened from its `.glb` as before.
+
+**The files** are made ahead, on the server, and lie in `cdragon/light-models/<key>/`. `model.bin` keeps its name; the
+others have a hash in theirs and never change. All numbers are little-endian, everything packed is raw deflate.
+
+| File                | What is in it                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `model.bin`         | the table (`LightModel` in `lib/light-model/protocol.ts`), the joints at rest, and the shortest list          |
+| `shape.bin`         | the longer lists, each with the vertices that no shorter one has                                              |
+| `clips.bin`         | the animations, each packed by itself                                                                         |
+| `etc.bin, bc.bin`   | the pictures as blocks for phones (to 512 pixels) and computers (to 256), as those of the [maps](#map-tiles) |
+
+- **`model.bin`** starts with four numbers of 32 bits: `LITE`, how long the table is, how long it is packed, and how
+  long the first list is packed. The table has the length of its JSON, the JSON, and 26 numbers for each joint.
+- **A list** has triangles for the whole model. The last one has all of them, the others about a third, a tenth and a
+  thirtieth, and for a place a ninetieth. What a pose moves counts in that as much as what one sees at rest, so
+  elbows keep their corners. Each part says for each list how far it is off (`errors`).
+- **A vertex** has 16 bytes, or 28 with joints (`VERTEX_OFFSETS`). In the file each byte lies beside the same one of
+  the next vertex, as the difference to it. An index says how far it is behind the first vertex not named yet.
+- **An animation** has two bits for how each joint is moved, turned and scaled: as at rest, the same in every frame,
+  or changing. What changes has 16 bits a frame, as the difference to the frame before.
+- **The finest pictures** are not in there a second time. A computer reads them from the `.glb` by their place in it
+  (`finest`), as long as the `.glb` has the size that the table says; a phone does without.
+
+`tooling/models/light-file.ts` writes such files for the tests, which shows the format in short.
+
+**On the page**, `src/lib/light-model/`:
+
+| Files                | What they do                                                                                       |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| `protocol`           | what stands in the files, and the messages to the worker and back                                  |
+| `reader`             | opens a model, and hands on what the worker sends                                                  |
+| `detail`             | which list each part is drawn from: the one that is off by most gets a longer one, until none shows |
+| `triangles`          | the vertices and the lists on the card                                                             |
+| `pictures`           | the pictures on the card, in the stacks and places of the map tiles                                |
+
+The worker `src/workers/light-model/` unpacks (`model-file`) and fetches with the queue of `workers/tiles`.
+
+- **The effort** of a picture (`lib/viewer/pace.ts`) is a number of triangles and of pixels. The governor changes both
+  while something moves. Once all stands still for a moment the picture gets sharp, and then nothing is drawn.
+- **Memory** for the pictures is asked for once: 24 MB on a phone, 10 without a graphics card, 192 on a computer.
+- **A card that loses everything** gets the model again: the page keeps no copy of it, so the worker reads it anew.
+- **`node tooling/toaster/model.ts`** measures a model's page as `npm run toaster` does a map's.
+- **Trying it** needs the files: `TILES=<folder> npm run dev` takes them from `<folder>/<game>/light-models/<key>/`.
+- **Tests.** `tooling/models/light.test.ts`.
 
 ### Voice lines (`sounds`)
 

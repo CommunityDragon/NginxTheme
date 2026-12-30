@@ -2,7 +2,7 @@
 //   npm run dev                  -> http://localhost:5173/lol/latest/
 //   UPSTREAM=http://127.0.0.1:8080 npm run dev  (a local nginx/fancyindex instead of the live site)
 //   PORT=5180 npm run dev
-//   TILES=/path/to/tiles npm run dev  (the tiles of maps from a folder, local-tiles.ts)
+//   TILES=/path/to/tiles npm run dev  (tiles of maps and light models from a folder, local-tiles.ts)
 // It runs `vite build --watch --mode development` into dist/, serves /.theme/* from dist/, and for
 // every other URL fetches the page from UPSTREAM. Listing pages get their <h1>..</table> part cut
 // out and wrapped in our dist/nginx-before.html + dist/nginx-after.html, exactly as nginx would.
