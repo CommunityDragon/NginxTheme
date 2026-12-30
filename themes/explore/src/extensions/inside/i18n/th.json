@@ -1,5 +1,5 @@
 {
-  "find": "ข้อความที่ต้องการหา เช่น BaseDamage",
+  "find": "ข้อความที่ต้องการหา เช่น {example}",
   "path": "เฉพาะในเส้นทางที่มี…",
   "case": "แยกตัวพิมพ์เล็กและใหญ่",
   "patch": "แพตช์",
@@ -15,6 +15,9 @@
   "everywhere": "ค้นหาทั้งหมด",
   "onLatest": "ค้นหาใน latest",
   "try": "ตัวอย่างเช่น:",
+  "example_val": "Trapwire",
+  "example_2xko": "Foxfire Blast",
+  "example_lor": "Get Excited!",
   "lookIn": "ค้นหาใน",
   "folder": "แสดงในโฟลเดอร์",
   "files": {

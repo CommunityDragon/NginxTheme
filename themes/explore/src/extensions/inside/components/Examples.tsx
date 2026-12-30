@@ -16,7 +16,7 @@ export interface ExamplesProps {
 export const Examples: FunctionComponent<ExamplesProps> = ({ t, search }) => (
   <div class="inside-examples">
     <span>{t("try")}</span>
-    {examplesOf(search.patch.split("/")[0]).map((text) => (
+    {examplesOf(search.patch.split("/")[0], t).map((text) => (
       <button type="button" onClick={() => search.ask({ text })}>
         {text}
       </button>

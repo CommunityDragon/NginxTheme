@@ -1,5 +1,5 @@
 {
-  "find": "Teks yang dicari, misalnya BaseDamage",
+  "find": "Teks yang dicari, misalnya {example}",
   "path": "Hanya di jalur yang memuat…",
   "case": "Bedakan huruf besar dan kecil",
   "patch": "Patch",
@@ -15,6 +15,9 @@
   "everywhere": "Cari di semua file",
   "onLatest": "Cari di latest",
   "try": "Misalnya:",
+  "example_val": "Trapwire",
+  "example_2xko": "Foxfire Blast",
+  "example_lor": "Get Excited!",
   "lookIn": "Cari di",
   "folder": "Tampilkan di foldernya",
   "files": {

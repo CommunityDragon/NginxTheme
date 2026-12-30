@@ -1,5 +1,5 @@
 {
-  "find": "Κείμενο για αναζήτηση, π.χ. BaseDamage",
+  "find": "Κείμενο για αναζήτηση, π.χ. {example}",
   "path": "Μόνο σε διαδρομές με…",
   "case": "Διάκριση πεζών και κεφαλαίων",
   "patch": "Patch",
@@ -15,6 +15,9 @@
   "everywhere": "Αναζήτηση παντού",
   "onLatest": "Αναζήτηση στο latest",
   "try": "Για παράδειγμα:",
+  "example_val": "Trapwire",
+  "example_2xko": "Foxfire Blast",
+  "example_lor": "Get Excited!",
   "lookIn": "Αναζήτηση σε",
   "folder": "Εμφάνιση στον φάκελό του",
   "files": {

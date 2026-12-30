@@ -1,5 +1,5 @@
 {
-  "find": "Text to find, such as BaseDamage",
+  "find": "Text to find, such as {example}",
   "path": "Only in paths with…",
   "case": "Match upper and lower case",
   "patch": "Patch",
@@ -15,6 +15,9 @@
   "everywhere": "Look everywhere",
   "onLatest": "Search latest",
   "try": "For example:",
+  "example_val": "Trapwire",
+  "example_2xko": "Foxfire Blast",
+  "example_lor": "Get Excited!",
   "lookIn": "Look in",
   "folder": "Show in its folder",
   "files": {

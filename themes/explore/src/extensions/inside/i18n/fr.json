@@ -1,5 +1,5 @@
 {
-  "find": "Texte à trouver, par exemple BaseDamage",
+  "find": "Texte à trouver, par exemple {example}",
   "path": "Seulement dans les chemins avec…",
   "case": "Respecter les majuscules et minuscules",
   "patch": "Patch",
@@ -15,6 +15,9 @@
   "everywhere": "Chercher partout",
   "onLatest": "Chercher dans latest",
   "try": "Par exemple :",
+  "example_val": "Fil de détente",
+  "example_2xko": "Tir de Luciole",
+  "example_lor": "Enthousiasme !",
   "lookIn": "Chercher dans",
   "folder": "Afficher dans son dossier",
   "files": {

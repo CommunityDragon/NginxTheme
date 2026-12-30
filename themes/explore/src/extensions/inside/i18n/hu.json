@@ -1,5 +1,5 @@
 {
-  "find": "Keresett szöveg, például BaseDamage",
+  "find": "Keresett szöveg, például {example}",
   "path": "Csak olyan útvonalakon, amelyekben…",
   "case": "Kis- és nagybetű megkülönböztetése",
   "patch": "Patch",
@@ -15,6 +15,9 @@
   "everywhere": "Keresés mindenhol",
   "onLatest": "Keresés itt: latest",
   "try": "Például:",
+  "example_val": "Trapwire",
+  "example_2xko": "Foxfire Blast",
+  "example_lor": "Get Excited!",
   "lookIn": "Keresés itt",
   "folder": "Megjelenítés a mappájában",
   "files": {

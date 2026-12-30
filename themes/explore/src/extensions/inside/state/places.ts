@@ -1,4 +1,5 @@
 // Parts of a game worth searching on their own, and examples to start with.
+import type { Translate } from "../../../lib/dict.ts";
 import { SEARCHABLE } from "../../../lib/inside-url.ts";
 import { riotLocale } from "../../../lib/localized.ts";
 import { cardsLocale } from "../../../lib/runeterra.ts";
@@ -79,9 +80,18 @@ export function placesOf(game: string): Record<string, string> {
 }
 
 /** examples: a name in the visitor's language, a property and an id */
-export function examplesOf(game: string) {
+export function examplesOf(game: string, t: Translate) {
   const isChinese = window.CD.lang === "zh-CN";
-  return game === "tft"
-    ? [isChinese ? "无尽之刃" : "Infinity Edge", "AttackSpeed", "DA_NashorsTooth"]
-    : [isChinese ? "九尾妖狐" : "Nine-Tailed Fox", "BaseDamage", "Play_sfx_Ahri"];
+  switch (game) {
+    case "val":
+      return [t("example_val"), "MaxFPS", "Wushu_PrimaryAsset"];
+    case "2xko":
+      return [t("example_2xko"), "r.VSync", "champ_ahri"];
+    case "lor":
+      return [t("example_lor"), "isCollectible", "01PZ040"];
+    case "tft":
+      return [isChinese ? "无尽之刃" : "Infinity Edge", "AttackSpeed", "DA_NashorsTooth"];
+    default:
+      return [isChinese ? "九尾妖狐" : "Nine-Tailed Fox", "BaseDamage", "Play_sfx_Ahri"];
+  }
 }

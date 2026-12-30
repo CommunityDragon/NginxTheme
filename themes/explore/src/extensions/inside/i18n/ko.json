@@ -1,5 +1,5 @@
 {
-  "find": "찾을 텍스트(예: BaseDamage)",
+  "find": "찾을 텍스트(예: {example})",
   "path": "경로에 이 단어가 있는 파일만…",
   "case": "대소문자 구분",
   "patch": "패치",
@@ -15,6 +15,9 @@
   "everywhere": "전체에서 찾기",
   "onLatest": "latest에서 검색",
   "try": "예:",
+  "example_val": "함정",
+  "example_2xko": "여우불 화살",
+  "example_lor": "신난다!",
   "lookIn": "찾을 범위",
   "folder": "폴더에서 보기",
   "files": {

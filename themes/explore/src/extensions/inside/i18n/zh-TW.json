@@ -1,5 +1,5 @@
 {
-  "find": "要尋找的文字，例如 BaseDamage",
+  "find": "要尋找的文字，例如 {example}",
   "path": "只在包含以下內容的路徑中…",
   "case": "區分大小寫",
   "patch": "版本",
@@ -15,6 +15,9 @@
   "everywhere": "搜尋全部檔案",
   "onLatest": "搜尋 latest",
   "try": "例如：",
+  "example_val": "陷阱絆索",
+  "example_2xko": "魅火焚心",
+  "example_lor": "狂躁！",
   "lookIn": "搜尋範圍",
   "folder": "在資料夾中顯示",
   "files": {

@@ -1,5 +1,5 @@
 {
-  "find": "Nội dung cần tìm, ví dụ BaseDamage",
+  "find": "Nội dung cần tìm, ví dụ {example}",
   "path": "Chỉ trong đường dẫn có…",
   "case": "Phân biệt chữ hoa và chữ thường",
   "patch": "Phiên bản",
@@ -15,6 +15,9 @@
   "everywhere": "Tìm ở mọi nơi",
   "onLatest": "Tìm trong latest",
   "try": "Ví dụ:",
+  "example_val": "Bẫy Công Nghệ",
+  "example_2xko": "Foxfire Blast",
+  "example_lor": "Hưng Phấn!",
   "lookIn": "Tìm trong",
   "folder": "Hiện trong thư mục",
   "files": {

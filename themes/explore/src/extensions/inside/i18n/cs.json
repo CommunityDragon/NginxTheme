@@ -1,5 +1,5 @@
 {
-  "find": "Hledaný text, třeba BaseDamage",
+  "find": "Hledaný text, třeba {example}",
   "path": "Jen v cestách s…",
   "case": "Rozlišovat velká a malá písmena",
   "patch": "Patch",
@@ -15,6 +15,9 @@
   "everywhere": "Hledat všude",
   "onLatest": "Hledat v latest",
   "try": "Například:",
+  "example_val": "Trapwire",
+  "example_2xko": "Foxfire Blast",
+  "example_lor": "Get Excited!",
   "lookIn": "Hledat v",
   "folder": "Zobrazit ve složce",
   "files": {

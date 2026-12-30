@@ -1,5 +1,5 @@
 {
-  "find": "Gesuchter Text, z. B. BaseDamage",
+  "find": "Gesuchter Text, z. B. {example}",
   "path": "Nur in Pfaden mit …",
   "case": "Groß- und Kleinschreibung beachten",
   "patch": "Patch",
@@ -15,6 +15,9 @@
   "everywhere": "Überall suchen",
   "onLatest": "In latest suchen",
   "try": "Zum Beispiel:",
+  "example_val": "Fallendraht",
+  "example_2xko": "Fuchsfeuerexplosion",
+  "example_lor": "Ich werd’ verrückt!",
   "lookIn": "Suchen in",
   "folder": "Im Ordner anzeigen",
   "files": {

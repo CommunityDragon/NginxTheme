@@ -1,12 +1,15 @@
 // The patches the palette offers and the parts the search inside files lists.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import chinese from "../../src/extensions/inside/i18n/zh-CN.json" with { type: "json" };
 import { insideUrl } from "../../src/lib/inside-url.ts";
 
 const site = { lang: "en", disabledExtensions: { inside: false } };
 Object.assign(globalThis, { window: { CD: site } });
 
-const { channelsOf, placesOf } = await import("../../src/extensions/inside/state/places.ts");
+const { channelsOf, examplesOf, placesOf } = await import(
+  "../../src/extensions/inside/state/places.ts"
+);
 
 test("only League and Teamfight Tactics can search the PBE", () => {
   for (const game of ["lol", "tft"]) {
@@ -69,4 +72,12 @@ test("Dutch visitors search the English files of each game", () => {
   assert.equal(placesOf("val").agents, "cdragon/agents/en_us");
   assert.equal(placesOf("2xko").text, "lion/content/localization/game/en-us");
   assert.equal(placesOf("lor").adventures, "cdragon/adventures/en_us");
+});
+
+test("the first example is a name in the language of the game's files", () => {
+  site.lang = "zh-CN";
+  const translate = (key: string) => chinese[key as keyof typeof chinese].toString();
+  assert.equal(examplesOf("val", translate)[0], "震慑绊线");
+  assert.equal(examplesOf("2xko", translate)[0], "魅火焚心");
+  assert.equal(examplesOf("lor", translate)[0], "罪恶快感");
 });

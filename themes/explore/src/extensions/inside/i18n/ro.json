@@ -1,5 +1,5 @@
 {
-  "find": "Textul căutat, de exemplu BaseDamage",
+  "find": "Textul căutat, de exemplu {example}",
   "path": "Doar în căi care conțin…",
   "case": "Ține cont de majuscule",
   "patch": "Patch",
@@ -15,6 +15,9 @@
   "everywhere": "Caută peste tot",
   "onLatest": "Caută în latest",
   "try": "De exemplu:",
+  "example_val": "Trapwire",
+  "example_2xko": "Foxfire Blast",
+  "example_lor": "Get Excited!",
   "lookIn": "Caută în",
   "folder": "Arată în folder",
   "files": {

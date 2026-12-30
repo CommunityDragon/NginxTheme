@@ -1,5 +1,5 @@
 {
-  "find": "Что искать, например BaseDamage",
+  "find": "Что искать, например {example}",
   "path": "Только в путях, где есть…",
   "case": "Учитывать регистр",
   "patch": "Патч",
@@ -15,6 +15,9 @@
   "everywhere": "Искать везде",
   "onLatest": "Искать в latest",
   "try": "Например:",
+  "example_val": "Растяжка",
+  "example_2xko": "Foxfire Blast",
+  "example_lor": "Бодрячком!",
   "lookIn": "Где искать",
   "folder": "Показать в папке",
   "files": {

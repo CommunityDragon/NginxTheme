@@ -2,7 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
-import { channelsOf } from "../state/places";
+import { channelsOf, examplesOf } from "../state/places";
 import { type Search, searchOn } from "../state/search";
 
 /** SearchFields's props */
@@ -18,6 +18,7 @@ export const SearchFields: FunctionComponent<SearchFieldsProps> = ({ t, search }
   const query = search.query.value;
   const [game, channel] = search.patch.split("/");
   const channels = channelsOf(game);
+  const find = t("find", { example: examplesOf(game, t)[1] });
 
   return (
     <form
@@ -37,8 +38,8 @@ export const SearchFields: FunctionComponent<SearchFieldsProps> = ({ t, search }
           autocapitalize="off"
           spellcheck={false}
           maxLength={200}
-          placeholder={t("find")}
-          aria-label={t("find")}
+          placeholder={find}
+          aria-label={find}
           value={query.text}
           onInput={(e) => search.ask({ text: e.currentTarget.value }, true)}
         />

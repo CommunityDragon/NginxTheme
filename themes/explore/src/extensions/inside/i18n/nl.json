@@ -1,5 +1,5 @@
 {
-  "find": "Tekst om te zoeken, zoals BaseDamage",
+  "find": "Tekst om te zoeken, zoals {example}",
   "path": "Alleen in paden met…",
   "case": "Let op hoofdletters",
   "patch": "Patch",
@@ -15,6 +15,9 @@
   "everywhere": "Overal zoeken",
   "onLatest": "Zoek in latest",
   "try": "Bijvoorbeeld:",
+  "example_val": "Trapwire",
+  "example_2xko": "Foxfire Blast",
+  "example_lor": "Get Excited!",
   "lookIn": "Zoek in",
   "folder": "In de map tonen",
   "files": {

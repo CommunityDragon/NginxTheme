@@ -1,5 +1,5 @@
 {
-  "find": "Aranacak metin, örneğin BaseDamage",
+  "find": "Aranacak metin, örneğin {example}",
   "path": "Yalnızca şunu içeren yollarda…",
   "case": "Büyük/küçük harfe duyarlı",
   "patch": "Yama",
@@ -15,6 +15,9 @@
   "everywhere": "Her yerde ara",
   "onLatest": "latest içinde ara",
   "try": "Örneğin:",
+  "example_val": "BUBİ TUZAĞI",
+  "example_2xko": "Tilki Ateşi Patlaması",
+  "example_lor": "Ay Çok Heyecanlı!",
   "lookIn": "Şurada ara",
   "folder": "Klasöründe göster",
   "files": {

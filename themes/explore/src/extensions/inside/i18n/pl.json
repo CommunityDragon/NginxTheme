@@ -1,5 +1,5 @@
 {
-  "find": "Szukany tekst, np. BaseDamage",
+  "find": "Szukany tekst, np. {example}",
   "path": "Tylko w ścieżkach z…",
   "case": "Uwzględniaj wielkość liter",
   "patch": "Patch",
@@ -15,6 +15,9 @@
   "everywhere": "Szukaj wszędzie",
   "onLatest": "Szukaj w latest",
   "try": "Na przykład:",
+  "example_val": "Potykacz",
+  "example_2xko": "Foxfire Blast",
+  "example_lor": "Zabawmy się!",
   "lookIn": "Szukaj w",
   "folder": "Pokaż w folderze",
   "files": {

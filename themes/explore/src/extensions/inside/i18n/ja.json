@@ -1,5 +1,5 @@
 {
-  "find": "検索するテキスト（例：BaseDamage）",
+  "find": "検索するテキスト（例：{example}）",
   "path": "パスに含まれる語で絞り込み…",
   "case": "大文字と小文字を区別",
   "patch": "パッチ",
@@ -15,6 +15,9 @@
   "everywhere": "すべてから検索",
   "onLatest": "latestを検索",
   "try": "例：",
+  "example_val": "トラップワイヤー",
+  "example_2xko": "フォックスファイアブラスト",
+  "example_lor": "超エキサイティン！",
   "lookIn": "検索する範囲",
   "folder": "フォルダー内で表示",
   "files": {
