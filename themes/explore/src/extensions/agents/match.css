@@ -647,6 +647,13 @@ a.patch-row:hover {
     gap: 10px;
     padding: 0 12px;
   }
+  .patch-row__names {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 18px;
+    white-space: normal;
+  }
   .patch-row__faces :is(img, i) {
     width: 30px;
     height: 30px;
