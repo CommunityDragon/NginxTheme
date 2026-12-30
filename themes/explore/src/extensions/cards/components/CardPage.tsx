@@ -2,6 +2,7 @@
 // cards that belong to it.
 import type { FunctionComponent } from "preact";
 import { ArtPage } from "../../../components/ArtPage";
+import { PageLink } from "../../../components/PageLink";
 import { StatGrid } from "../../../components/StatGrid";
 import type { Stat } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
@@ -14,7 +15,6 @@ import { hasRoundPicture } from "../state/pictures";
 import { relatedCards } from "../state/relations";
 import { CardText, WordButton } from "./CardText";
 import { PageHeader } from "./PageHeader";
-import { PageLink } from "./PageLink";
 import { Tiles } from "./Tiles";
 import { cardTile, regionLine } from "./things";
 

@@ -2,6 +2,7 @@
 // game's files say.
 import type { FunctionComponent } from "preact";
 import { ArtPage } from "../../../components/ArtPage";
+import { PageLink } from "../../../components/PageLink";
 import { StatGrid } from "../../../components/StatGrid";
 import type { Stat } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
@@ -14,7 +15,6 @@ import { hasRoundPicture } from "../state/pictures";
 import { encountersOf } from "../state/relations";
 import { GiftRows } from "./GiftRows";
 import { PageHeader } from "./PageHeader";
-import { PageLink } from "./PageLink";
 import { Gifts } from "./StarList";
 import { Tiles } from "./Tiles";
 import { cardTile, championTile, regionLine, starsOf } from "./things";

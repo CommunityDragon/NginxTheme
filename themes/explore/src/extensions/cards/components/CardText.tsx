@@ -1,13 +1,13 @@
 // A text of the game: its keywords and terms open their meaning, its cards lead to their pages.
 import type { FunctionComponent } from "preact";
 import { GameText, Words } from "../../../components/GameText";
+import { PageLink } from "../../../components/PageLink";
 import type { Translate } from "../../../lib/dict";
 import { textOf } from "../../../lib/game-text";
 import type { CardsState } from "../state/cards";
 import type { Described } from "../state/files";
 import { thingOf } from "../state/library";
 import { langOf } from "../state/names";
-import { PageLink } from "./PageLink";
 
 /** CardText's props */
 export interface CardTextProps {

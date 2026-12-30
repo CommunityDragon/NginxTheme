@@ -1,10 +1,10 @@
 // What is under the header of a page while there is nothing to show.
 import type { FunctionComponent } from "preact";
 import { CardsNotice } from "../../../components/CardsNotice";
+import { PageLink } from "../../../components/PageLink";
 import type { Translate } from "../../../lib/dict";
 import type { CardsState } from "../state/cards";
 import { PageHeader } from "./PageHeader";
-import { PageLink } from "./PageLink";
 
 /** Notice's props */
 export interface NoticeProps {

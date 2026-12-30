@@ -2,13 +2,13 @@
 import type { FunctionComponent } from "preact";
 import { ArtTile, TILE, TILE_GAP, tileHeight } from "../../../components/ArtTile";
 import { NoMatch } from "../../../components/NoMatch";
+import { PageLink } from "../../../components/PageLink";
 import { RowsInSight } from "../../../components/RowsInSight";
 import { TEXT_ROW_HEIGHT, TEXT_ROW_WIDTH, TextRow } from "../../../components/TextRow";
 import type { Translate } from "../../../lib/dict";
 import type { Kind } from "../state/address";
 import type { CardsState } from "../state/cards";
 import type { Adventure, Card, Champion, Item, Power, Relic, Thing } from "../state/files";
-import { PageLink } from "./PageLink";
 import { adventureTile, cardTile, championTile, giftRow } from "./things";
 
 /** Overview's props */

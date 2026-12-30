@@ -1,6 +1,7 @@
 // A champion of The Path of Champions: the constellation, the deck it starts with, the relics made for it
 // and its levels.
 import type { FunctionComponent } from "preact";
+import { PageLink } from "../../../components/PageLink";
 import type { Translate } from "../../../lib/dict";
 import type { CardsState } from "../state/cards";
 import type { Champion } from "../state/files";
@@ -10,7 +11,6 @@ import { CardText } from "./CardText";
 import { GiftRows } from "./GiftRows";
 import { LevelTable } from "./LevelTable";
 import { PageHeader } from "./PageHeader";
-import { PageLink } from "./PageLink";
 import { Gifts, StarList } from "./StarList";
 import { StarMap } from "./StarMap";
 import { Tiles } from "./Tiles";

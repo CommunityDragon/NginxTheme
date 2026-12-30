@@ -1,5 +1,6 @@
 // The side column: what the filters leave of the list that shows, to go from one to the next.
 import type { FunctionComponent } from "preact";
+import { PageLink } from "../../../components/PageLink";
 import { RowsInSight } from "../../../components/RowsInSight";
 import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
@@ -8,7 +9,6 @@ import type { CardsState } from "../state/cards";
 import type { Thing } from "../state/files";
 import { langOf } from "../state/names";
 import { hasRoundPicture, isRoundIcon } from "../state/pictures";
-import { PageLink } from "./PageLink";
 import { starsOf } from "./things";
 
 /** CardsSide's props */

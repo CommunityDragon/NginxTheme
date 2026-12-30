@@ -4,7 +4,6 @@ import type { ArtThing } from "../../../components/ArtTile";
 import { ArtTiles } from "../../../components/ArtTiles";
 import type { Picks } from "../state/address";
 import type { CardsState } from "../state/cards";
-import { linkTo } from "./PageLink";
 
 /** a tile, and where it leads: nowhere without `to` */
 export interface LinkedTile {
@@ -24,7 +23,7 @@ export interface TilesProps {
 export const Tiles: FunctionComponent<TilesProps> = ({ state, title, tiles }) => (
   <ArtTiles
     title={title}
-    tiles={tiles.map(({ key, to, thing }) => ({ key, thing, link: to && linkTo(state, to) }))}
+    tiles={tiles.map(({ key, to, thing }) => ({ key, thing, link: to && state.linkTo(to) }))}
   />
 );
 

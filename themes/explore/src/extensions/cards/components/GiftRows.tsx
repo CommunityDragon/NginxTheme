@@ -1,9 +1,9 @@
 // Some relics, powers or items under a heading, with their texts.
 import type { FunctionComponent } from "preact";
+import { PageLink } from "../../../components/PageLink";
 import { TextRow } from "../../../components/TextRow";
 import type { CardsState } from "../state/cards";
 import type { Item, Power, Relic } from "../state/files";
-import { PageLink } from "./PageLink";
 import { giftRow } from "./things";
 
 /** GiftRows' props */
