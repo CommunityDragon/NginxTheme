@@ -1,54 +1,78 @@
-// What the page shows, and its address: ?view=models for the champions of Teamfight Tactics in 3D,
-// &show=legends for another list, and &model=elise19 for one model, with the animation the visitor picked in
-// the hash, as the viewer of League's champions has it: #clip=AS_EliseIonicSparkRun1. &q=ahri is what is
-// typed in the filter.
+// What the page shows, and its address: ?view=models for the first list of a game's 3D models, &show=legends
+// for another one, and &model=elise19 for one model. &colour=ak_oni_v1 is the colour it is in, and the
+// animation the visitor picked is in the hash, as the viewer of League's champions has it:
+// #clip=AS_EliseIonicSparkRun1. &of=ak are the skins of one gun, &q=ahri is what is typed in the filter.
 import { createListAddress } from "../../../lib/list-address.ts";
 import type { ListPlace } from "../../../lib/list-pages.ts";
+import type { ModelList } from "./games.ts";
 
-/** the lists, in the order they lie beside each other */
-export const LISTS = ["champions", "monsters", "legends", "arenas"] as const;
-
-export type ListName = (typeof LISTS)[number];
-
-/** a list, or one of the models, which all lists have in one file */
-export type Kind = ListName | "models";
-
-export const KINDS: Kind[] = [...LISTS, "models"];
+/** a list of the game, or one of its models, which all lists have in one file: "models" */
+export type Kind = string;
 
 export const PARAMETERS = { models: "model" } as const;
 
-/** only the typed text narrows a list down */
-type FilterName = never;
+/** a heading of the list: a gun, a fighter */
+export type FilterName = "of";
 
 export type Filters = Partial<Record<FilterName, string[]>>;
 
-const NONE: readonly FilterName[] = [];
-
-export const FILTERS = Object.fromEntries(KINDS.map((kind) => [kind, NONE])) as Record<
-  Kind,
-  readonly FilterName[]
->;
-
-const address = createListAddress<Kind, FilterName>({
-  view: "models",
-  lists: LISTS,
-  parameters: PARAMETERS,
-  filters: FILTERS,
-});
-
-/** the place in the page's address; its part is the name of the clip */
-export function placeInAddress(): ListPlace<Kind, Filters> {
-  const place = address.read();
-  const clip = new URLSearchParams(location.hash.replace(/^#/, "")).get("clip");
-  return { ...place, part: (place.key && clip) || "" };
+/** what is picked on the page of a model */
+export interface Look {
+  /** "" for the one it comes in */
+  colour: string;
+  /** the name of the animation, "" for the one it starts with */
+  clip: string;
 }
 
-/** its address on this page's folder, without the site */
-export function addressOf({ part, ...place }: ListPlace<Kind, Filters>) {
-  const hash = place.key && part ? `#${new URLSearchParams({ clip: part })}` : "";
-  return address.write(place) + hash;
+const BETWEEN = "\n";
+
+/** both as one word, which the page keeps (lib/list-pages) */
+export const partOf = ({ colour, clip }: Look) => (colour ? clip + BETWEEN + colour : clip);
+
+export function lookIn(part: string): Look {
+  const [clip, colour = ""] = part.split(BETWEEN);
+  return { colour, clip };
 }
 
-/** the typed text stays from a list to its models and back */
-export const isAlike = (one: Kind, other: Kind) =>
-  one === other || one === "models" || other === "models";
+/** what the lists of a game can be narrowed down by */
+export type FilterList = Pick<ModelList, "id" | "filter">;
+
+/** the address of the pages of a game with these lists */
+export function createModelAddress(lists: readonly FilterList[]) {
+  const ids = lists.map(({ id }) => id);
+  const kinds: Kind[] = [...ids, "models"];
+  const OF: readonly FilterName[] = ["of"];
+  const filters: Record<Kind, readonly FilterName[]> = Object.fromEntries(
+    lists.map(({ id, filter }) => [id, filter ? OF : []]),
+  );
+  // a model keeps those of the list it was found in, for the way back
+  filters.models = lists.some(({ filter }) => filter) ? OF : [];
+
+  const address = createListAddress<Kind, FilterName>({
+    view: "models",
+    lists: ids,
+    parameters: PARAMETERS,
+    filters,
+  });
+
+  return {
+    kinds,
+    filters,
+    /** the place in the page's address */
+    read(): ListPlace<Kind, Filters> {
+      const place = address.read();
+      const clip = new URLSearchParams(location.hash.replace(/^#/, "")).get("clip") ?? "";
+      const colour = new URLSearchParams(location.search).get("colour") ?? "";
+      return { ...place, part: place.key && partOf({ colour, clip }) };
+    },
+    /** its address on this page's folder, without the site */
+    write({ part, ...place }: ListPlace<Kind, Filters>) {
+      const { colour, clip } = lookIn(place.key && part);
+      const query = colour ? `&${new URLSearchParams({ colour })}` : "";
+      const hash = clip ? `#${new URLSearchParams({ clip })}` : "";
+      return address.write(place) + query + hash;
+    },
+    /** the typed text stays from a list to its models and back */
+    isAlike: (one: Kind, other: Kind) => one === other || one === "models" || other === "models",
+  };
+}

@@ -13,6 +13,7 @@ import type { GameNames } from "../../src/extensions/models/state/units.ts";
 const { wordsIn } = await import("../../src/extensions/models/state/names.ts");
 const { unitsOf } = await import("../../src/extensions/models/state/units.ts");
 const { entriesOf, groupsOf } = await import("../../src/extensions/models/state/lists.ts");
+
 const { clipsOf } = await import("../../src/extensions/models/state/clips.ts");
 
 const legend = (itemId: number, name: string, picture: string) => ({
@@ -87,7 +88,7 @@ test("a champion has its name, its cost and what it turns into", () => {
   assert.equal(elise.id, "elise19");
   assert.equal(elise.name, "Elise");
   assert.equal(elise.cost, 1);
-  assert.equal(elise.champion, "elise");
+  assert.equal(elise.page, "elise");
   assert.equal(elise.picture, "/files/Elise.png");
   assert.deepEqual(
     elise.forms.map(({ name, keys }) => [name, ...keys]),
@@ -157,8 +158,8 @@ test("an arena has its name and its picture, and is not the champion it is named
   );
   const den = unitCalled(units, "Elise's Den");
   assert.equal(den.picture, "/client/Square_Battlefield_LG_Elise.png");
-  assert.equal(den.champion, undefined);
-  assert.equal(unitCalled(units, "Elise").champion, "elise");
+  assert.equal(den.page, undefined);
+  assert.equal(unitCalled(units, "Elise").page, "elise");
 });
 
 test("a legend and an arena that the client's lists do not have say their own name", () => {
@@ -218,8 +219,11 @@ test("the overview has headings, and finds a unit by any of its keys", () => {
     NAMES,
   );
   const entries = entriesOf(units, "legends");
+  const legends = { id: "legends" };
+  const headings = ["champions", "legends", "chibis", "unbound"].map((id) => ({ id }));
+  const groupsWith = (text: string) => groupsOf(entries, legends, headings, { text, filters: {} });
   assert.deepEqual(
-    groupsOf(entries, "legends", "").map(({ id, things }) => [id, things.length]),
+    groupsWith("").map(({ id, things }) => [id, things.length]),
     [
       ["legends", 1],
       ["chibis", 1],
@@ -227,7 +231,7 @@ test("the overview has headings, and finds a unit by any of its keys", () => {
     ],
   );
   assert.deepEqual(
-    groupsOf(entries, "legends", "styletwoahri").map(({ id }) => id),
+    groupsWith("styletwoahri").map(({ id }) => id),
     ["unbound"],
   );
   assert.deepEqual(entriesOf(units, "arenas"), []);

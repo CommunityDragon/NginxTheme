@@ -6,7 +6,6 @@ import { ListFilters } from "../../../components/ListFilters";
 import { ListNotice } from "../../../components/ListNotice";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
-import { LISTS } from "../state/address";
 import type { ModelsState } from "../state/models";
 import { ModelPage } from "./ModelPage";
 import { Overview } from "./Overview";
@@ -20,15 +19,12 @@ export interface ModelsViewProps {
 /** everything in #center; what is under the names of the lists slides from page to page */
 export const ModelsView: FunctionComponent<ModelsViewProps> = ({ t, state }) => {
   const { kind, key } = state.picks.value;
-  const list = state.listShown.value;
   return (
     <>
       <KindBar
-        kinds={LISTS.map((id) => ({ id, title: t(id) }))}
-        shown={list}
-        onShow={(id) =>
-          state.pick({ kind: LISTS.find((one) => one === id) ?? list, key: "" }, { filters: {} })
-        }
+        kinds={state.game.lists.map(({ id }) => ({ id, title: t(id) }))}
+        shown={state.listShown.value.id}
+        onShow={(id) => state.pick({ kind: id, key: "" }, { filters: {} })}
       >
         <VersionSelect label={t("version")} state={state} />
       </KindBar>
@@ -44,11 +40,12 @@ if (import.meta.env.MODE === "development") {
 }
 
 function Page({ t, state }: ModelsViewProps) {
+  const [first] = state.game.lists;
   if (state.isEmpty.value) {
     return (
       <CardsNotice>
         <p>{t("noModels")}</p>
-        <a class="btn" href="/tft/latest/?view=models">
+        <a class="btn" href={`/${state.version.split("/")[0]}/latest/?view=models`}>
           {t("newest")}
         </a>
       </CardsNotice>
@@ -64,7 +61,7 @@ function Page({ t, state }: ModelsViewProps) {
         failed={t("listFailed")}
         again={t("retry")}
         missing={t("notHere")}
-        list={{ kind: "champions", name: t("champions") }}
+        list={{ kind: first.id, name: t(first.id) }}
       />
     );
   }

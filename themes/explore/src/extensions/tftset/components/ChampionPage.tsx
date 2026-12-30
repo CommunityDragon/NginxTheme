@@ -6,7 +6,7 @@ import { AllNumbers } from "../../../components/AllNumbers";
 import { StatGrid } from "../../../components/StatGrid";
 import type { Translate } from "../../../lib/dict";
 import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
-import { hasModels, modelPageUrl } from "../../../lib/tft-models";
+import { hasModels, modelPageUrl } from "../../../lib/models-url";
 import { teamKey, teamUrl } from "../../../lib/tft-team";
 import { MOST_STARS } from "../state/address";
 import { statsOf } from "../state/amounts";

@@ -1,24 +1,14 @@
-// Everything of a version's models. Their names and pictures are in other files of the game, which are loaded
-// with them; without one of those the models have their keys as names.
+// Everything of a version's models: models.json, put together with the names and the pictures that the game's
+// other files have (state/games.ts).
 import { batch, computed, type ReadonlySignal, signal } from "@preact/signals";
-import { createFileLibrary, type FileLibrary, lookupKey } from "../../../lib/file-library.ts";
-import { gameDataRoot, lolGameDataUrl } from "../../../lib/game-data.ts";
-import { getLocalized, langAttributeOf } from "../../../lib/localized.ts";
+import { type FileLibrary, lookupKey } from "../../../lib/file-library.ts";
 import { onceEach } from "../../../lib/once-each.ts";
 import { askService, ServiceError } from "../../../lib/service.ts";
-import { setLocale } from "../../../lib/tft-set.ts";
-import { fileUrl } from "../../../lib/version-pictures.ts";
 import type { ListedModel, Lists, Unit } from "./files.ts";
-import {
-  type Arena,
-  type Champion,
-  type GameNames,
-  type Legend,
-  type Pictured,
-  unitsOf,
-} from "./units.ts";
+import type { Contents, Game, Heading } from "./games.ts";
 
 export interface Library extends FileLibrary<Lists> {
+  headings: ReadonlySignal<Heading[]>;
   /** the version has no models */
   isEmpty: ReadonlySignal<boolean>;
 }
@@ -29,39 +19,17 @@ const NOT_FOUND = 404;
 export const folderOf = (version: string) => `/${version}/cdragon/models/`;
 
 /** the units as a signal, empty until they are there */
-export function createLibrary(version: string, ended: AbortSignal): Library {
-  const units = signal<Unit[]>([]);
+export function createLibrary(game: Game, version: string, ended: AbortSignal): Library {
+  const contents = signal<Contents>({ units: [], headings: [] });
   const loaded = signal<ReadonlySet<keyof Lists>>(new Set());
-  const set = createFileLibrary<{ champions: Champion[] }>(
-    version,
-    ["champions"],
-    setLocale(version),
-    ended,
-  );
-
-  async function loadNames(): Promise<GameNames> {
-    // League's client has the names of the newest version and of the next one
-    const client = version === "tft/pbe" ? "lol/pbe" : "lol/latest";
-    const [legends, arenas] = await Promise.all([
-      loadPictured<Legend>(client, "companions"),
-      loadPictured<Arena>(client, "tftmapskins"),
-      set.want("champions").catch(() => undefined),
-    ]);
-    return {
-      champions: set.lists.champions.value,
-      legends: legends.things,
-      arenas: arenas.things,
-      langs: { champions: set.lang.value, legends: legends.lang, arenas: arenas.lang },
-      pictureOf: (path) => fileUrl(version, path),
-      clientPictureOf: (path) => lolGameDataUrl(client, path),
-    };
-  }
+  const units = computed(() => contents.value.units);
+  const names = game.openNames(version, ended);
 
   const want = onceEach({
     async models() {
-      const [models, names] = await Promise.all([loadModels(version, ended), loadNames()]);
+      const [models, contentsOf] = await Promise.all([loadModels(version, ended), names.load()]);
       batch(() => {
-        units.value = unitsOf(models, names);
+        contents.value = contentsOf(models);
         loaded.value = new Set(["models"]);
       });
     },
@@ -69,12 +37,13 @@ export function createLibrary(version: string, ended: AbortSignal): Library {
 
   return {
     version,
-    versionName: set.versionName,
-    locale: set.locale,
-    lang: set.lang,
+    versionName: names.versionName,
+    locale: names.locale,
+    lang: names.lang,
     loaded,
     lists: { models: units },
     byId: { models: computed(() => byKeys(units.value)) },
+    headings: computed(() => contents.value.headings),
     want,
     isEmpty: computed(() => loaded.value.has("models") && units.value.length === 0),
   };
@@ -93,23 +62,12 @@ async function loadModels(version: string, ended: AbortSignal): Promise<ListedMo
   }
 }
 
-/** a list of League's client, by its numbers */
-async function loadPictured<T extends Pictured>(client: string, file: string) {
-  try {
-    const [things, locale] = await getLocalized<T[]>(`${gameDataRoot(client)}v1/${file}.json`);
-    const byNumber = new Map(things.map((thing) => [thing.itemId, thing]));
-    return { things: byNumber, lang: langAttributeOf(locale) };
-  } catch {
-    return { things: new Map<number, T>(), lang: undefined };
-  }
-}
-
-/** a unit is found by the keys of all of its models, and by its champion's */
+/** a unit is found by the keys of all of its models, and by the one it has on other pages */
 function byKeys(units: Unit[]) {
   const keys = new Map<string, Unit>();
   for (const unit of units) {
-    if (unit.champion) {
-      keys.set(lookupKey(unit.champion), unit);
+    if (unit.page) {
+      keys.set(lookupKey(unit.page), unit);
     }
   }
   for (const unit of units) {

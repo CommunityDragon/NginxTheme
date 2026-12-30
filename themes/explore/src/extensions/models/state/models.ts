@@ -4,23 +4,13 @@ import { computed, effect, untracked } from "@preact/signals";
 import type { PageExt } from "../../../api";
 import { lookupKey } from "../../../lib/file-library";
 import { createListState } from "../../../lib/list-state";
-import { hasModels } from "../../../lib/tft-models";
+import { hasModels } from "../../../lib/models-url";
 import { createVersionChoice } from "../../../lib/version-choice";
 import { createModelPlayer } from "../../../lib/viewer/player";
-import {
-  addressOf,
-  FILTERS,
-  type Filters,
-  isAlike,
-  KINDS,
-  type Kind,
-  type ListName,
-  PARAMETERS,
-  placeInAddress,
-} from "./address";
-import { clipsOf } from "./clips";
+import { createModelAddress, type Filters, type Kind, PARAMETERS } from "./address";
 import { type Model, openModel } from "./figure";
 import type { Form, ListedModel, Lists, Unit } from "./files";
+import { gameOf, type ModelList } from "./games";
 import { createLibrary, folderOf } from "./library";
 import { entriesOf, type Group, groupsOf } from "./lists";
 import { motionOf } from "./motion";
@@ -29,27 +19,30 @@ export type ModelsState = ReturnType<typeof createModels>;
 
 export function createModels(ext: PageExt) {
   const version = ext.route.patch || "tft/latest";
-  const library = createLibrary(version, ext.signal);
+  const game = gameOf(version);
+  const library = createLibrary(game, version, ext.signal);
   const units = library.lists.models;
+  const { filters, ...address } = createModelAddress(game.lists);
 
   const list = createListState<Lists, Kind, Filters, Group>(
     {
       library,
-      address: { kinds: KINDS, read: placeInAddress, write: addressOf, isAlike },
+      address,
       parameters: PARAMETERS,
-      filters: FILTERS,
+      filters,
       filesOf: () => ["models"],
       filesOfPage: () => [],
-      entriesOf: () => entriesOf(units.value, listShown()),
-      groupsOf: (entries, { text }) => groupsOf(entries, listShown(), text),
+      entriesOf: () => entriesOf(units.value, listShown().id),
+      groupsOf: (entries, place) => groupsOf(entries, listShown(), library.headings.value, place),
     },
     ext.signal,
   );
 
   /** the list that shows, or that of the unit that does */
-  function listShown(): ListName {
+  function listShown(): ModelList {
     const { kind } = list.picks.value;
-    return kind === "models" ? (list.shown.value?.thing.list ?? "champions") : kind;
+    const id = kind === "models" ? list.shown.value?.thing.list : kind;
+    return game.lists.find((one) => one.id === id) ?? game.lists[0];
   }
 
   /** the model that the address asks for, else the unit's first */
@@ -76,13 +69,16 @@ export function createModels(ext: PageExt) {
 
   async function open() {
     const { model } = form.peek() ?? {};
-    if (!model) {
+    const unit = list.shown.peek()?.thing;
+    if (!model || !unit) {
       return;
     }
     const url = folderOf(version) + model.file;
     await player.open(
       async (downloads) =>
-        model.file ? openModel(await downloads.bytes(url, model.bytes), clipsOf(model)) : undefined,
+        model.file
+          ? openModel(await downloads.bytes(url, model.bytes), game.clipsOf(model, unit, ext.t))
+          : undefined,
       list.part.peek() || undefined,
     );
     if (form.peek()?.model === model && player.status.peek() === "ready") {
@@ -114,6 +110,7 @@ export function createModels(ext: PageExt) {
   });
 
   return {
+    game,
     ...library,
     ...list,
     ...createVersionChoice(version, hasModels, list.writeAddress, ext.signal),

@@ -9,8 +9,6 @@ import { PlayerBar } from "../../../components/PlayerBar";
 import { clipRows, PlayRows } from "../../../components/PlayRows";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
-import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
-import { hasSet, setPageUrl } from "../../../lib/tft-set";
 import { folderOf } from "../state/library";
 import type { ModelsState } from "../state/models";
 
@@ -55,17 +53,18 @@ if (import.meta.env.MODE === "development") {
 function Header({ t, state }: ModelPageProps) {
   const folder = folderOf(state.version);
   const file = state.form.value?.model.file;
+  const list = state.listShown.value;
   return (
     <ListHeader
       state={state}
-      label={t(state.listShown.value)}
+      label={t(list.id)}
+      look={list.tile.picture}
       headOf={({ thing }) => ({
         name: thing.name,
         lang: thing.lang,
         source: smallPicture(thing.picture, 80),
       })}
-      // the browser's own list gets slow with hundreds of names
-      isLong={state.listShown.value === "legends"}
+      isLong={list.isLong ?? false}
       file={{ href: `${folder}models.json`, title: t("file") }}
       tools={
         <a class="btn primary" href={file && folder + file} aria-disabled={!file} download={file}>
@@ -79,24 +78,20 @@ function Header({ t, state }: ModelPageProps) {
   );
 }
 
-/** what else says which unit it is, and the way to the numbers of a champion and to its sounds */
-function About({ t, state: { version, shown, form } }: ModelPageProps) {
-  const { about, lang, champion } = shown.value?.thing ?? {};
-  const hasNumbers = champion && hasSet(version);
-  // what players own has a number, by which its sounds are found
-  const sounds = champion ?? form.value?.model.itemId;
+/** what else says which unit it is, and the ways to what other pages have about it */
+function About({ t, state: { game, version, shown, form } }: ModelPageProps) {
+  const unit = shown.value?.thing;
+  if (!unit || !form.value) {
+    return null;
+  }
+  const { about, lang } = unit;
   const links = [
     about && <span lang={lang}>{about}</span>,
-    hasNumbers && (
-      <a class="owner-link" href={setPageUrl(version, "champion", champion)}>
-        {t("stats")}
+    ...game.linksOf(version, unit, form.value).map(({ href, text }) => (
+      <a class="owner-link" href={href}>
+        {t(text)}
       </a>
-    ),
-    sounds && hasSoundLists(version) && (
-      <a class="owner-link" href={soundListUrl(version, sounds)}>
-        {t("sounds")}
-      </a>
-    ),
+    )),
   ].filter(Boolean);
 
   return links.map((link, place) => (
@@ -120,7 +115,7 @@ function formsOf(t: Translate, { shown, form, pickForm }: ModelsState): StageFor
 /** an arena has none, and its parts take their place */
 function Animations({ t, state: { player, listShown } }: ModelPageProps) {
   const rows = clipRows(player);
-  if (listShown.value === "arenas") {
+  if (listShown.value.isStill) {
     return null;
   }
   return (

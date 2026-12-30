@@ -1,5 +1,5 @@
-// The animations of a model as the player lists them (lib/character/clips): those every unit has come first,
-// and their names are words. The makers' own have the unit in front: "AS_PetChibiAhriBaseIdleIn" is "Idle in".
+// The animations of a model as the player lists them (lib/character/clips), made of what the list of models says
+// about them. For the units of Teamfight Tactics those that every unit has come first, and their names are words. The makers' own have the unit in front: "AS_PetChibiAhriBaseIdleIn" is "Idle in".
 import { type Clip, type ClipList, wordsOf } from "../../../lib/character/clips.ts";
 import type { ListedModel } from "./files.ts";
 import { partsOf } from "./names.ts";
@@ -29,15 +29,20 @@ export function clipsOf(model: ListedModel): ClipList {
 
   const idle = animations.find(({ role }) => role === "idle");
   const start = idle ?? animations.find(({ name }) => /idle/i.test(name));
+  return clipListOf(clips, start?.name);
+}
+
+/** the clips in the order they are listed in; `start` is the name of the one to play first */
+export function clipListOf(clips: Clip[], start: string | undefined): ClipList {
   const named = (name: string) => clips.find((clip) => clip.name === name);
-  return { clips, idle: start ? named(start.name) : clips[0], named };
+  return { clips, idle: start ? named(start) : clips[0], named };
 }
 
 const byLabel = (one: Clip, other: Clip) =>
   one.label.localeCompare(other.label, "en", { numeric: true });
 
 /** a clip of a .glb has nothing of what the game does along with it */
-const clipOf = (name: string, label: string): Clip => ({
+export const clipOf = (name: string, label: string): Clip => ({
   name,
   label,
   file: "",
@@ -60,7 +65,7 @@ function prefixesOf({ key, mesh = "", package: place }: ListedModel) {
 }
 
 /** what the animations are called on the page, each in its own way */
-function labelsOf(names: string[], prefixes: string[]) {
+export function labelsOf(names: string[], prefixes: string[]) {
   const labels = names.map((name) => labelOf(name, prefixes).split(" "));
   // a word in front of all of them says nothing: "Blue idle", "Blue dance"
   while (labels.length > 1 && labels.every(([first, next]) => next && first === labels[0][0])) {

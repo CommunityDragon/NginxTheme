@@ -1,7 +1,7 @@
 // The 3D models of Teamfight Tactics: its view, and the button to it.
 import type { Manifest } from "../../api";
 
-/** ?view=models on a version of Teamfight Tactics, &model=elise19 for one of them (lib/tft-models.ts has the
+/** ?view=models on a version of Teamfight Tactics, &model=elise19 for one of them (lib/models-url.ts has the
  *  versions too) */
 export default {
   name: "TFT 3D models",

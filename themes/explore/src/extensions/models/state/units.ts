@@ -1,6 +1,5 @@
 // The models put together to units: the three stars of a little legend, the tiers of which are a model each,
 // and a champion with what it turns into. A unit has the game's name for it, or its key as words.
-import type { ListName } from "./address.ts";
 import type { Form, ListedModel, Unit } from "./files.ts";
 import { partsOf, wordsIn } from "./names.ts";
 
@@ -43,7 +42,8 @@ export interface GameNames {
   clientPictureOf: (path: string) => string;
 }
 
-const LIST_OF: Record<ListedModel["kind"], ListName> = {
+/** a `character` is what a champion puts on the board, a `tactician` a little legend */
+const LIST_OF: Record<string, string> = {
   champion: "champions",
   character: "champions",
   minion: "monsters",
@@ -118,7 +118,7 @@ function describe(
     picture: "",
     lang: "en",
     forms: formsOf(models),
-    champion: champion?.key,
+    page: champion?.key,
   };
 
   if (list === "champions") {

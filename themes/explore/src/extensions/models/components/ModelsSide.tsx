@@ -14,16 +14,16 @@ export interface ModelsSideProps {
 
 /** a row has a small picture and the name */
 export const ModelsSide: FunctionComponent<ModelsSideProps> = ({ t, state }) => (
-  <ListSide state={state} find={t("find")} sideOf={({ thing }) => rowOf(thing)} />
+  <ListSide state={state} find={t("find")} sideOf={({ thing }) => rowOf(state, thing)} />
 );
 
 if (import.meta.env.MODE === "development") {
   ModelsSide.displayName = "ModelsSide";
 }
 
-const rowOf = ({ name, about, list, lang, picture }: Unit) => ({
+const rowOf = ({ listShown }: ModelsState, { name, about, lang, picture }: Unit) => ({
   // two champions can have the same name
-  name: list === "champions" && about ? `${name} (${about})` : name,
+  name: listShown.value.hasTwins && about ? `${name} (${about})` : name,
   lang,
-  picture: { source: smallPicture(picture, 80) },
+  picture: { source: smallPicture(picture, 80), look: listShown.value.tile.picture },
 });

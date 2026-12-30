@@ -1,35 +1,29 @@
-// The lists of the overview: what the typed text leaves of the units, in order and under their headings.
+// The lists of the overview: what the typed text and the filter leave of the units, in order and under their
+// headings.
 import { type Entry, filtered } from "../../../lib/filtered.ts";
 import { folded } from "../../../lib/fold.ts";
-import type { ListName } from "./address.ts";
+import type { Filters } from "./address.ts";
 import type { Listed, Unit } from "./files.ts";
+import type { Heading, ModelList } from "./games.ts";
 
 /** units under a heading */
 export interface Group {
-  /** the key of its title */
+  /** the heading, or the list itself */
   id: string;
   kind: "models";
   things: Listed[];
 }
 
-/** the headings of each list */
-export const HEADINGS: Record<ListName, string[]> = {
-  champions: ["champions"],
-  monsters: ["monsters"],
-  legends: ["legends", "chibis", "unbound"],
-  arenas: ["arenas"],
-};
-
 /** what the typed text looks in besides the name */
 const textOf = ({ name, about, forms }: Unit) =>
   [name, about, ...forms.flatMap((form) => [form.name, ...form.keys])].join("\n");
 
-/** the units of a list by name, ready to be looked through */
-export function entriesOf(units: Unit[], list: ListName): Entry<Listed>[] {
+/** the units of a list, ready to be looked through */
+export function entriesOf(units: Unit[], list: string): Entry<Listed>[] {
   const { compare } = new Intl.Collator(window.CD.lang, { numeric: true });
   return units
     .filter((unit) => unit.list === list)
-    .sort((a, b) => compare(a.name, b.name))
+    .sort((a, b) => (a.place ?? 0) - (b.place ?? 0) || compare(a.name, b.name))
     .map((thing) => ({
       thing: { kind: "models", thing },
       name: folded(thing.name),
@@ -37,14 +31,28 @@ export function entriesOf(units: Unit[], list: ListName): Entry<Listed>[] {
     }));
 }
 
-/** what the text finds, without the headings that have nothing */
-export function groupsOf(entries: Entry<Listed>[], list: ListName, text: string): Group[] {
-  const found = filtered(entries, () => ({}), { filters: {}, text });
-  return HEADINGS[list]
+/** the headings that have units in a list */
+export function headingsIn(headings: Heading[], entries: Entry<Listed>[]) {
+  const used = new Set(entries.map(({ thing }) => thing.thing.group));
+  return headings.filter(({ id }) => used.has(id));
+}
+
+/** what the text finds and the filter leaves, without the headings that have nothing. The few that a text
+ *  finds under many headings are together */
+export function groupsOf(
+  entries: Entry<Listed>[],
+  { id: list, filter }: Pick<ModelList, "id" | "filter">,
+  headings: Heading[],
+  { text, filters }: { text: string; filters: Filters },
+): Group[] {
+  const found = filtered(entries, ({ thing }) => ({ of: [thing.group] }), { filters, text });
+  const groupOf = ({ thing }: Listed) => (filter && text.trim() ? list : thing.group);
+  const ids = new Set([...headings.map(({ id }) => id), list]);
+  return [...ids]
     .map((id) => ({
       id,
       kind: "models" as const,
-      things: found.filter(({ thing }) => thing.group === id),
+      things: found.filter((listed) => groupOf(listed) === id),
     }))
     .filter(({ things }) => things.length > 0);
 }

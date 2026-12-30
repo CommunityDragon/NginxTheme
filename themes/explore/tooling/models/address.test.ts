@@ -1,17 +1,25 @@
-// The addresses of the 3D models of Teamfight Tactics.
+// The addresses of the 3D models of each game.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { address } from "../list-library.ts";
 
-const { addressOf, KINDS, placeInAddress } = await import(
+const { createModelAddress, lookIn, partOf } = await import(
   "../../src/extensions/models/state/address.ts"
 );
-const { hasModels, modelPageUrl } = await import("../../src/lib/tft-models.ts");
+const { hasModels, modelPageUrl } = await import("../../src/lib/models-url.ts");
 
-const placeAt = (link: string) => {
+const LISTS = ["champions", "monsters", "legends", "arenas"].map((id) => ({ id }));
+const { kinds, read, write: addressOf } = createModelAddress(LISTS);
+const guns = createModelAddress([{ id: "guns", filter: "weapon" }, { id: "buddies" }]);
+
+const goTo = (link: string) => {
   const { search, hash } = new URL(link, "https://explore.example/tft/latest/");
   Object.assign(address, { search, hash });
-  return placeInAddress();
+};
+
+const placeAt = (link: string) => {
+  goTo(link);
+  return read();
 };
 
 const place = { kind: "champions", key: "", filters: {}, text: "", part: "" } as const;
@@ -22,7 +30,7 @@ test("the plain page shows the champions", () => {
 });
 
 test("every list and a model come back from their address", () => {
-  for (const kind of KINDS.filter((one) => one !== "models")) {
+  for (const kind of kinds.filter((one) => one !== "models")) {
     const list = { ...place, kind, text: "ahri" };
     assert.deepEqual(placeAt(addressOf(list)), list);
   }
@@ -40,11 +48,40 @@ test("the animation is in the hash", () => {
   assert.equal(placeAt("?view=models&show=arenas#clip=Run").part, "");
 });
 
+test("a colour is in the address, beside the animation", () => {
+  const part = partOf({ colour: "ak_oni_v1", clip: "Idle" });
+  assert.deepEqual(lookIn(part), { colour: "ak_oni_v1", clip: "Idle" });
+  assert.deepEqual(lookIn("Idle"), { colour: "", clip: "Idle" });
+
+  const model = { ...place, kind: "models", key: "ak_oni", part };
+  const link = guns.write(model);
+  assert.equal(link, "?view=models&model=ak_oni&colour=ak_oni_v1#clip=Idle");
+  goTo(link);
+  assert.deepEqual(guns.read(), model);
+});
+
+test("a model keeps the gun it was found by, for the way back", () => {
+  const model = { ...place, kind: "models", key: "ak_oni", filters: { of: ["ak"] } };
+  assert.equal(guns.write(model), "?view=models&model=ak_oni&of=ak");
+  assert.equal(guns.write({ ...model, kind: "guns", key: "" }), "?view=models&of=ak");
+  // there are no guns among the buddies
+  assert.equal(guns.write({ ...model, kind: "buddies", key: "" }), "?view=models&show=buddies");
+});
+
 test("the versions with models have links to them", () => {
-  for (const version of ["tft/latest", "tft/pbe", "tft/19.2", "tft/19.10", "tft/20.1"]) {
+  const WITH = [
+    ...["tft/latest", "tft/pbe", "tft/19.2", "tft/19.10", "tft/20.1"],
+    ...["val/latest", "val/13.11.00.6022148", "val/13.12.00.1", "val/14.00.00.1"],
+    ...["2xko/latest", "2xko/1.3.3", "2xko/1.3.10", "2xko/1.4.0", "2xko/2.0.1"],
+  ];
+  for (const version of WITH) {
     assert.equal(hasModels(version), true, version);
   }
-  for (const version of ["tft/19.1", "tft/18.7", "tft", "lol/latest", "val/19.2"]) {
+  const WITHOUT = [
+    ...["tft/19.1", "tft/18.7", "tft", "lol/latest"],
+    ...["val/13.10.00.1", "val/12.11.00.1", "2xko/1.3.2", "2xko/1.2.9"],
+  ];
+  for (const version of WITHOUT) {
     assert.equal(hasModels(version), false, version);
   }
   assert.equal(modelPageUrl("tft/latest", "elise"), "/tft/latest/?view=models&model=elise");

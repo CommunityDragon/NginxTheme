@@ -1,0 +1,84 @@
+// What differs from game to game: its lists, whose names and pictures its models have, and how they stand on
+// the stage. Each game has a file of its own (tft.ts, valorant.ts, two-xko.ts); everything else on the page is
+// the same for all of them.
+import type { ReadonlySignal } from "@preact/signals";
+import type { ClipList } from "../../../lib/character/clips.ts";
+import type { Translate } from "../../../lib/dict.ts";
+import type { Form, ListedModel, Unit } from "./files.ts";
+import { TFT } from "./tft.ts";
+
+/** how the tiles of a list look (components/ArtTile) */
+export interface TileLook {
+  /** how wide one is at least */
+  width: number;
+  /** how high its picture is for that */
+  ratio: number;
+  /** the classes of the link around it */
+  look: string;
+  /** those of the picture */
+  picture?: string;
+}
+
+/** a list of the overview */
+export interface ModelList {
+  /** the key of its title, and its name in the address */
+  id: string;
+  tile: TileLook;
+  /** about how many it has: the page is as high before the list is there */
+  count: number;
+  /** the browser's own list gets slow with hundreds of names */
+  isLong?: boolean;
+  /** two of its units can have one name: what is said about them stands beside it */
+  hasTwins?: boolean;
+  /** none of its models moves: their parts take the room of the animations */
+  isStill?: boolean;
+  /** the key of the text of a filter by its headings, for a list with many: all guns, all fighters */
+  filter?: string;
+}
+
+/** units under one title */
+export interface Heading {
+  id: string;
+  /** the game's name for it; without one the page has a text with this id */
+  name?: string;
+  lang?: string;
+  /** the address of a small picture of it, which the filter shows in place of a list of names */
+  picture?: string;
+}
+
+/** the units of a version, in the order of their lists, and the headings they stand under */
+export interface Contents {
+  units: Unit[];
+  headings: Heading[];
+}
+
+/** what the files of a version say about its models */
+export interface Names {
+  versionName: ReadonlySignal<string>;
+  /** the language they are in, and its lang attribute when it is not the page's */
+  locale: ReadonlySignal<string>;
+  lang: ReadonlySignal<string | undefined>;
+  /** gets them; without a file the models it names have their keys as names */
+  load: () => Promise<(models: ListedModel[]) => Contents>;
+}
+
+/** another page about the same thing */
+export interface UnitLink {
+  href: string;
+  /** the key of its text */
+  text: string;
+}
+
+export interface Game {
+  /** the lists in the order they lie beside each other; the first one is what the plain page shows */
+  lists: readonly ModelList[];
+  openNames: (version: string, ended: AbortSignal) => Names;
+  linksOf: (version: string, unit: Unit, form: Form) => UnitLink[];
+  /** the animations of a model as the player lists them */
+  clipsOf: (model: ListedModel, unit: Unit, t: Translate) => ClipList;
+}
+
+const GAMES: Record<string, Game> = { tft: TFT };
+
+/** the game of a version: "tft/latest" */
+export const gameOf = (version: string): Game => GAMES[version.split("/")[0]] ?? TFT;
