@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { picksHash, readPicks, subjectOf } from "../../src/extensions/model/state/address.ts";
 import { labelOf, readClips } from "../../src/lib/character/clips.ts";
-import { hasMaterialsElsewhere, readSkin } from "../../src/lib/character/skin.ts";
+import { hasMaterialsElsewhere, readSkin, withWholePaths } from "../../src/lib/character/skin.ts";
 import { nameHash } from "../../src/lib/scene/name-hash.ts";
 
 const material = (path: string, label = "Diffuse_Texture") => ({
@@ -87,6 +87,40 @@ test("a list of animations that is named by a number is found by its skin", () =
   assert.equal(skin?.animations, "data/characters/lux/animations/skin7.bin.json");
   assert.equal(skin?.models[0].scale, 1.5);
   assert.equal(withList("Somewhere/Else")?.animations ?? "", "");
+});
+
+test("a list with a name of its own is among the files the skin needs", () => {
+  const list = "characters/petduckbill/animations/battleacademia";
+  const skin = readSkin({
+    __linked: [
+      "Characters/PetDuckbill",
+      "DATA/Characters/PetDuckbill/Animations/BattleAcademia.bin",
+    ],
+    Skin: {
+      skinMeshProperties: { simpleSkin: "ASSETS/Characters/PetDuckbill/Duckbill.skn" },
+      skinAnimationProperties: { animationGraphData: `{${nameHash(list).toString(16)}}` },
+    },
+  });
+  assert.equal(skin?.animations, `data/${list}.bin.json`);
+});
+
+test("a file without a folder is in the folder of the skin", () => {
+  const skin = readSkin({
+    Skin: { skinMeshProperties: { simpleSkin: "SRU_Baron.skn", texture: "SRU_Baron_TX_CM.dds" } },
+  });
+  assert.ok(skin);
+  const folder = "data/characters/sru_baron/skins";
+  const { mesh, texture, skeleton } = withWholePaths(skin.models[0], "sru_baron", 0);
+  assert.deepEqual(
+    [mesh, texture, skeleton],
+    [`${folder}/base/sru_baron.skn`, `${folder}/base/sru_baron_tx_cm.png`, ""],
+  );
+  assert.equal(
+    withWholePaths(skin.models[0], "sru_baron", 2).mesh,
+    `${folder}/skin02/sru_baron.skn`,
+  );
+  const lux = readSkin(SKIN);
+  assert.deepEqual(lux && withWholePaths(lux.models[0], "lux", 7), lux?.models[0]);
 });
 
 test("a .bin.json without a mesh is no skin", () => {

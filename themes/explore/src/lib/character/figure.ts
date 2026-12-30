@@ -9,7 +9,13 @@ import type { Dress } from "./materials/painter.ts";
 import { isWhole, lookOf, picturesOf } from "./materials/shader.ts";
 import { fitMotion, type Motion } from "./motion.ts";
 import { objectNamed } from "./objects.ts";
-import { type BinJson, hasMaterialsElsewhere, readSkin, type SkinModel } from "./skin.ts";
+import {
+  type BinJson,
+  hasMaterialsElsewhere,
+  readSkin,
+  type SkinModel,
+  withWholePaths,
+} from "./skin.ts";
 import { parseSkl, type Skeleton } from "./skl.ts";
 import { type Mesh, type MeshPart, parseSkn } from "./skn.ts";
 import { readStates, type SkinState } from "./states.ts";
@@ -66,7 +72,7 @@ export async function loadFigure<T extends Texture>(
   const shared =
     bin && hasMaterialsElsewhere(bin) ? await loadDefinitions(root, character, downloads) : [];
   const known = bin && readSkin(bin, (link) => firstNamed(shared, link));
-  const looks = known?.models ?? [];
+  const looks = (known?.models ?? []).map((model) => withWholePaths(model, character, skin));
   const look = pick(looks);
   if (look === undefined) {
     return undefined;

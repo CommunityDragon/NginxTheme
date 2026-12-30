@@ -23,9 +23,9 @@ export default {
     ],
     folderActions: [
       {
-        // the patches before 11 have no meshes
+        // the patches before 10.12 have no .skn files
         match:
-          "^lol/(?:latest|pbe|1[1-9]\\.\\d+|[2-9]\\d\\.\\d+)/game/(?:assets|data)/characters/[^/]+/",
+          "^lol/(?:latest|pbe|10\\.(?:1[2-9]|2\\d)|1[1-9]\\.\\d+|[2-9]\\d\\.\\d+)/game/(?:assets|data)/characters/[^/]+/",
         label: "details.model",
         en: "View in 3D",
         icon: "cube",

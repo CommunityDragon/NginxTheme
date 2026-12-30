@@ -39,7 +39,7 @@ export const SkinPage: FunctionComponent<SkinPageProps> = ({ t, state, skin }) =
       <SkinAbout state={state} skin={skin} text={form.description} />
       <ChromaStage t={t} state={state} skin={skin} />
       <Previews t={t} state={state} skin={skin} />
-      <Downloads t={t} state={state} art={form} name={form.name} />
+      <Downloads t={t} state={state} art={form} id={form.id} name={form.name} />
       <Others t={t} state={state} skin={skin} />
     </>
   );

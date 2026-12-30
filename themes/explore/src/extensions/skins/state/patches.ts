@@ -65,7 +65,13 @@ export const filtersIn = (version: string, kind: Kind) =>
     return name !== "rarity" || hasGems(version);
   });
 
-/** the patches before it have no models (extensions/model has the same) */
-const FIRST_MODELS = 1100;
+/** the patches before it have no models to look at (extensions/model has the same) */
+const FIRST_MODELS = 1012;
 
 export const hasModels = (version: string) => numberOf(version) >= FIRST_MODELS;
+
+/** the .glb of a skin or a chroma, which the server makes from what a patch has. Before 9.7 that is nothing */
+const FIRST_MODEL_FILES = 907;
+
+export const modelFile = (version: string, id: string) =>
+  numberOf(version) >= FIRST_MODEL_FILES ? `cdragon/models/${id}.glb` : undefined;

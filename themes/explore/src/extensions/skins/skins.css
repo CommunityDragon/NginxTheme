@@ -225,7 +225,8 @@
   font-size: 12px;
   line-height: 17px;
 }
-.skin-file img {
+.skin-file img,
+.skin-file .skin-file__sign {
   display: block;
   width: 100%;
   aspect-ratio: var(--ratio);
@@ -233,10 +234,19 @@
   object-fit: cover;
   background: var(--hover-strong);
 }
+.skin-file .skin-file__sign {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.skin-file__sign .i {
+  width: 40px;
+  height: 40px;
+}
 .skin-file:hover {
   color: var(--fg);
 }
-.skin-file:hover img {
+.skin-file:hover :is(img, .skin-file__sign) {
   box-shadow:
     0 0 0 2px var(--bg),
     0 0 0 4px var(--hover-strong);
