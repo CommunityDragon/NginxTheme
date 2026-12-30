@@ -150,3 +150,32 @@ test("shorter lists use the vertices the mesh has, and keep its parts in their o
     assert.ok(indices.every((vertex) => vertex < whole.positions.length / 3));
   }
 });
+
+test("the two sides of a leaf keep facing their own ways", () => {
+  const front = ground((x, z) => Math.sin(x * 5) * Math.cos(z * 4) * 0.1);
+  const count = front.positions.length / 3;
+  const turned = Array.from(front.indices, (_, i) => front.indices[i + [0, 1, -1][i % 3]] + count);
+  const leaf = meshOf(
+    [1, -1].flatMap(() =>
+      Array.from({ length: count }, (_, i) => ({
+        position: [...front.positions.subarray(i * 3, i * 3 + 3)],
+        worn: [...front.uvs.subarray(i * 2, i * 2 + 2)],
+      })),
+    ),
+    [...front.indices, ...turned],
+  );
+  leaf.normals.fill(0);
+  leaf.normals.forEach((_, i) => {
+    if (i % 3 === 1) {
+      leaf.normals[i] = i < count * 3 ? 1 : -1;
+    }
+  });
+
+  const { corners, isLeft } = foldEdges(leaf, 200);
+  const half = front.indices.length;
+  corners.forEach((vertex, i) => {
+    if (isLeft[Math.floor(i / 3)] === 1) {
+      assert.equal(vertex < count, i < half);
+    }
+  });
+});

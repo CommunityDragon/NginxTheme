@@ -83,18 +83,28 @@ function numbersOf(values: Float32Array, size: number) {
   });
 }
 
-/** the corners of all triangles, with one vertex for all that are at the same spot and wear the same: some files give
- *  every triangle vertices of its own */
-function joinSame({ indices, uvs }: Mesh, spots: Uint32Array) {
+/** The corners of all triangles, with one vertex for all that are at the same spot and wear the same: some files give
+ *  every triangle vertices of its own. The two sides of a leaf keep their own, or one would be as dark as the other */
+function joinSame({ indices, uvs, normals }: Mesh, spots: Uint32Array) {
   const worn = numbersOf(uvs, 2);
-  const first = new Map<number, number>();
+  const known = new Map<number, number[]>();
   return indices.map((vertex) => {
     const key = spots[vertex] * worn.length + worn[vertex];
-    const same = first.get(key) ?? vertex;
-    first.set(key, same);
-    return same;
+    const alike = known.get(key) ?? [];
+    const same = alike.find((other) => isOneSide(normals, vertex, other));
+    if (same === undefined) {
+      known.set(key, [...alike, vertex]);
+    }
+    return same ?? vertex;
   });
 }
+
+/** whether two vertices do not face opposite ways */
+const isOneSide = (normals: Float32Array, one: number, other: number) =>
+  normals[one * 3] * normals[other * 3] +
+    normals[one * 3 + 1] * normals[other * 3 + 1] +
+    normals[one * 3 + 2] * normals[other * 3 + 2] >=
+  0;
 
 interface Form {
   mesh: Mesh;
@@ -104,7 +114,7 @@ interface Form {
 }
 
 function createShape({ mesh, corners, spots }: Form) {
-  const { positions, uvs } = mesh;
+  const { positions, uvs, normals } = mesh;
   const spotCount = spots.reduce((most, spot) => Math.max(most, spot + 1), 0);
   const planes = new Float64Array(spotCount * TERMS);
   /** the triangles at each spot, by their first corners: those of spot 5 are from firsts[5] to firsts[6] */
@@ -179,6 +189,7 @@ function createShape({ mesh, corners, spots }: Form) {
     if (apart === 0) {
       return off;
     }
+
     const [alongX, alongY, alongZ] = [
       x - positions[from * 3],
       y - positions[from * 3 + 1],
@@ -274,7 +285,7 @@ function createShape({ mesh, corners, spots }: Form) {
     return heirs;
   }
 
-  /** the vertex at a spot that wears nearly the same as another one */
+  /** the vertex at a spot that wears nearly the same as another one, on the same side */
   function likestAt(spot: number, vertex: number) {
     let least = NEAR;
     let likest: number | undefined;
@@ -284,7 +295,7 @@ function createShape({ mesh, corners, spots }: Form) {
         const away =
           Math.abs(uvs[other * 2] - uvs[vertex * 2]) +
           Math.abs(uvs[other * 2 + 1] - uvs[vertex * 2 + 1]);
-        if (spots[other] === spot && away < least) {
+        if (spots[other] === spot && away < least && isOneSide(normals, vertex, other)) {
           least = away;
           likest = other;
         }

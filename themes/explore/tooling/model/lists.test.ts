@@ -12,7 +12,14 @@ const part = (triangles: number): MeshPart => ({
 const meshOf = (triangles: number) => ({ indices: new Uint32Array(triangles * 3) });
 
 test("a small model needs no shorter lists", () => {
-  assert.deepEqual(countsFor(meshOf(4000), [part(4000)]), []);
+  assert.deepEqual(countsFor(meshOf(3500), [part(3500)]), []);
+});
+
+test("one that has few triangles itself may lose about half, and a rich one keeps enough for its face", () => {
+  const [poor] = countsFor(meshOf(5000), [part(5000)]);
+  assert.ok(poor < 4000);
+  const rich = countsFor(meshOf(24_000), [part(24_000)]);
+  assert.ok(Math.min(...rich) > 4000);
 });
 
 test("a large one gets several, each much shorter than the one before", () => {
