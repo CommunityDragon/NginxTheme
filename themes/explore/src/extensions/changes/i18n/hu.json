@@ -41,6 +41,8 @@
   "neverChanged": "Egyik nálunk lévő frissítés sem változtatott ezen.",
   "onLatest": "Legújabb frissítés megnyitása",
   "noMatch": "A változások közt egyik névben sincs ilyen szöveg.",
+  "balance": "Egyensúlyváltozások",
+  "matchRules": "Meccsszabályok",
   "noNumbers": "Egyetlen szám sem változott.",
   "rawValues": "Értékek a játékfájlokban",
   "files": "Fájlok",

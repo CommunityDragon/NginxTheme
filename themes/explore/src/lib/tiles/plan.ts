@@ -9,6 +9,28 @@ import type { Kept, Shelf } from "./shelf.ts";
 /** what one sees through is drawn from the farthest to the nearest */
 const CLEAR = LOOKS.indexOf("clear");
 
+/** some triangles of a piece, by the pages it lies in and its first corner */
+interface Corners {
+  pages: number[];
+  from: number;
+  count: number;
+}
+
+/** copies corners from the pages of the shelf into a list of triangles */
+export function copyCorners(
+  corners: Uint16Array,
+  { pages, from, count }: Corners,
+  { indices, to }: { indices: Uint32Array; to: number },
+) {
+  // hot: all corners of all triangles
+  for (let i = 0; i < count; i += 1) {
+    const place = from + i;
+    const page = pages[Math.floor(place / PAGE_CORNERS)];
+    const vertex = corners[page * PAGE_CORNERS + (place % PAGE_CORNERS)];
+    indices[to + i] = pages[vertex >> 8] * PAGE_VERTICES + (vertex & 255);
+  }
+}
+
 export type Plan = ReturnType<typeof createPlan>;
 
 /** room for so many triangles from a shelf, and for lists of so many textures */
@@ -61,13 +83,7 @@ export function createPlan(shelf: Shelf, triangles: number, textures: number) {
       const from = runs[run + 2];
       const to = starts[list] + counts[list];
       const count = runs[run + 3];
-      // hot: all corners of all triangles
-      for (let i = 0; i < count; i += 1) {
-        const place = from + i;
-        const page = pages[Math.floor(place / PAGE_CORNERS)];
-        const vertex = corners[page * PAGE_CORNERS + (place % PAGE_CORNERS)];
-        indices[to + i] = pages[vertex >> 8] * PAGE_VERTICES + (vertex & 255);
-      }
+      copyCorners(corners, { pages, from, count }, { indices, to });
       counts[list] += count;
     }
   }

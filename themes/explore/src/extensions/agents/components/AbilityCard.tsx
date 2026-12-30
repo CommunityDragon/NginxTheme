@@ -1,12 +1,14 @@
-// An ability: its sign, its name, the key players press at first, and what it does.
+// An ability: its sign, its name, the key players press at first, what it does, and its numbers.
 import type { FunctionComponent } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
 import { partOf } from "../../../lib/list-address";
 import { pictureOf } from "../../../lib/version-pictures";
 import type { AgentsState } from "../state/agents";
+import { abilityFacts } from "../state/facts";
 import type { Ability } from "../state/files";
 import { langOf } from "../state/library";
+import { FactRows } from "./FactRows";
 
 /** AbilityCard's props */
 export interface AbilityCardProps {
@@ -41,6 +43,7 @@ export const AbilityCard: FunctionComponent<AbilityCardProps> = ({ t, state, abi
       <p class="about-text" lang={langOf(state, description)}>
         {description}
       </p>
+      <FactRows facts={abilityFacts(t, ability)} />
     </article>
   );
 };

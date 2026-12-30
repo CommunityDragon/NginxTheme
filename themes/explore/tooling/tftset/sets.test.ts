@@ -81,10 +81,11 @@ test("the first sets have no augments, and the first patches no odds", () => {
   assert.deepEqual(kindsOf("lol/12.4"), kindsOf("tft/latest"));
 });
 
-test("a set without a name in the dictionaries has its number only", () => {
+test("a set without a name in the dictionaries has the one of the game's files, or its number only", () => {
   const names: Record<string, string> = { set: "Set {n}", set_6_5: "Neon Nights" };
   const t = (key: string, values?: Record<string, string | number>) =>
     (names[key] ?? key).replace("{n}", String(values?.n));
   assert.equal(nameOfSet("6.5", t), "Set 6.5 · Neon Nights");
   assert.equal(nameOfSet("20", t), "Set 20");
+  assert.equal(nameOfSet("20", t, { "20": "Invented Heroes" }), "Set 20 · Invented Heroes");
 });

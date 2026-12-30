@@ -53,7 +53,7 @@ export function ownModel(version: string, id: string) {
   return answer;
 }
 
-/** a model of the list, as far as a link needs it */
+/** a model of a list, as far as a link needs it */
 interface LinkedModel {
   key: string;
   id?: string;
@@ -63,10 +63,8 @@ interface LinkedModel {
 /** the lists that were loaded, by their addresses */
 const lists = new Map<string, Promise<LinkedModel[]>>();
 
-/** the same for a thing of Runeterra: the files have the makers' names, and the short list of all of them says
- *  which one is whose */
-export async function listedModel(version: string, id: string) {
-  const url = `/${version}/cdragon/models/models.json`;
+function askList(version: string, file: "models" | "maps") {
+  const url = `/${version}/cdragon/models/${file}.json`;
   const list =
     lists.get(url) ??
     fetch(url)
@@ -79,5 +77,16 @@ export async function listedModel(version: string, id: string) {
         return [];
       });
   lists.set(url, list);
-  return (await list).find((model) => model.id === id && model.file)?.key;
+  return list;
 }
+
+/** the same for a thing of Runeterra: the files have the makers' names, and the short list of all of them says
+ *  which one is whose */
+export const listedModel = async (version: string, id: string) =>
+  (await askList(version, "models")).find((model) => model.id === id && model.file)?.key;
+
+/** whether a .glb is a map: those are among the models, and nothing in their names tells them apart */
+export const isMap = async (version: string, key: string) =>
+  key !== "" &&
+  hasMaps(version) &&
+  (await askList(version, "maps")).some((map) => map.key === key.toLowerCase() && map.file);

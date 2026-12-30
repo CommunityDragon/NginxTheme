@@ -1,0 +1,678 @@
+/* The numbers of a match (?view=agents): of an ability and a weapon, the table of all weapons, the rules, and what
+   every version changed */
+
+/* ---- quiet rows of a name and a number ---- */
+.fact-rows {
+  display: grid;
+  margin: 0;
+}
+.fact-rows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+  border-top: 1px solid var(--hover-strong);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.fact-rows > div:first-child {
+  border-top: 0;
+}
+.fact-rows dt {
+  min-width: 0;
+  color: var(--muted);
+}
+.fact-rows dd {
+  flex-shrink: 0;
+  max-width: 62%;
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+/* under the text of an ability */
+.about-text + .fact-rows {
+  margin-top: 10px;
+}
+.about-text + .fact-rows > div:first-child {
+  border-top: 1px solid var(--hover-strong);
+}
+
+/* ---- the numbers beside a weapon's picture: a long name goes on in a second line ---- */
+.is-weapon + .numbers-card .stat-grid__cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.is-weapon + .numbers-card .stat-grid dt {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* ---- cards beside each other: the mouse buttons, the rules ---- */
+.button-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+}
+.button-cards.is-small {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+.button-card__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  margin-bottom: 6px;
+}
+.button-card__header :is(h3, h4) {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 620;
+  line-height: 21px;
+}
+.button-card__header > span:last-child:not(.agent-role__sign, .patch-face) {
+  color: var(--muted);
+  font-size: 13px;
+}
+.group-about {
+  margin: -4px 2px 10px;
+}
+.rules-blank {
+  height: 300px;
+}
+
+/* ---- damage, and shots to kill ---- */
+.hit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+.hit-table :is(th, td) {
+  padding: 7px 0;
+  font-weight: 400;
+  text-align: right;
+}
+.hit-table :is(th, td):first-child {
+  text-align: left;
+}
+.hit-table thead th {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.hit-table tbody tr {
+  border-top: 1px solid var(--hover-strong);
+}
+.hit-table td {
+  width: 21%;
+  font-weight: 600;
+}
+.hit-table + .fact-rows > div:first-child {
+  border-top: 1px solid var(--hover-strong);
+}
+.hit-table + .about-text {
+  margin: 4px 0 8px;
+}
+.hit-table small {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 450;
+  line-height: 17px;
+}
+.kill-table b {
+  font-size: 18px;
+  font-weight: 640;
+  line-height: 22px;
+}
+.kill-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tabs.choice-bar {
+  margin: 0;
+  border: 0;
+}
+
+/* ---- all weapons in a table ---- */
+.weapon-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  margin-bottom: 12px;
+}
+/* on a wide page the names of the columns sort */
+.weapon-bar .filter-select {
+  display: none;
+}
+.weapon-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13.5px;
+  line-height: 18px;
+}
+.weapon-table thead th {
+  height: 58px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  text-align: right;
+  vertical-align: bottom;
+}
+.weapon-table thead button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 6px;
+  border-radius: 9px;
+  color: inherit;
+  font: inherit;
+  line-height: 15px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.weapon-table thead button:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.weapon-table thead button .i {
+  display: none;
+  flex: none;
+  width: 14px;
+  height: 12px;
+}
+.weapon-table .is-sorted button {
+  color: var(--fg);
+}
+.weapon-table .is-sorted button .i {
+  display: block;
+}
+.i.is-up {
+  transform: rotate(180deg);
+}
+.weapon-table tbody tr {
+  height: 56px;
+  border-top: 1px solid var(--hover-strong);
+}
+.weapon-table tbody tr:hover {
+  background: var(--hover);
+}
+.weapon-table td {
+  padding: 0 6px;
+  color: var(--muted);
+  text-align: right;
+}
+.weapon-table td.is-sorted {
+  color: var(--fg);
+  font-weight: 620;
+}
+.weapon-table thead .weapon-table__name {
+  padding: 0 6px 5px;
+  text-align: left;
+}
+.weapon-table__name {
+  width: 190px;
+  padding: 0;
+  font-weight: 400;
+  text-align: left;
+}
+.weapon-table__name a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 55px;
+  padding: 0 6px;
+  border-radius: 10px;
+}
+.weapon-table__name b {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.weapon-table__name a:hover b {
+  text-decoration: underline;
+}
+.weapon-table__picture {
+  flex: none;
+  width: 72px;
+  height: 36px;
+}
+.weapon-table__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.weapon-table__add {
+  width: 44px;
+}
+/* the longest name, and words for values */
+.weapon-table th:nth-last-child(2) {
+  width: 96px;
+}
+.weapon-table td.weapon-table__add {
+  padding: 0;
+}
+.weapon-table__add button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 4px 0 auto;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.weapon-table__add button:hover:not(:disabled) {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.weapon-table__add button[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.weapon-table__add button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.weapon-table + .about-text {
+  margin: 12px 2px 0;
+}
+
+/* ---- a few side by side ---- */
+.weapon-sides {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.weapon-sides :is(th, td) {
+  padding: 9px 8px;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+.weapon-sides thead th {
+  padding: 16px 8px 14px;
+}
+.weapon-sides tbody tr {
+  border-top: 1px solid var(--hover-strong);
+}
+.weapon-sides tbody th {
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 400;
+  text-align: left;
+}
+.weapon-sides td {
+  color: var(--muted);
+}
+.weapon-sides .is-best {
+  color: var(--fg);
+  font-weight: 700;
+}
+.weapon-sides small {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 450;
+}
+.weapon-sides__picture {
+  display: block;
+  height: 72px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+}
+.weapon-sides__picture:any-link:hover {
+  background: var(--hover);
+}
+.weapon-sides__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  object-fit: contain;
+}
+.weapon-sides .filter-select {
+  justify-content: space-between;
+  width: 100%;
+  max-width: 190px;
+  height: 36px;
+  padding: 0 8px 0 11px;
+}
+.weapon-sides .filter-select > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.weapon-sides .filter-select.is-picked {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.weapon-sides .filter-select:hover {
+  box-shadow: inset 0 0 0 1px var(--faint);
+}
+
+/* ---- what versions changed ---- */
+.change-groups {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.change-groups h5 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.change-groups dl {
+  margin: 0;
+}
+/* what it was and what it is are short here: they stay beside the name where there is room */
+@media (max-width: 640px) {
+  .change-groups .change {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .change-groups .change dd {
+    margin-left: auto;
+  }
+}
+.worth {
+  width: 10px;
+  height: 10px;
+  margin-left: 7px;
+  vertical-align: 0;
+  fill: currentColor;
+}
+.worth.is-better {
+  color: var(--healing);
+}
+.worth.is-worse {
+  color: var(--physical);
+}
+.fate-word {
+  padding: 0 7px;
+  border-radius: 7px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.moments {
+  margin: 0;
+  list-style: none;
+}
+.moments li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hover-strong);
+}
+.moments li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.moments li:last-child {
+  padding-bottom: 0;
+}
+.moment-patch h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 620;
+  line-height: 24px;
+}
+.moment-patch small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.moments-more {
+  margin-top: 12px;
+}
+.moments-notice {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-height: 64px;
+}
+
+/* ---- all versions, and one of them ---- */
+.patch-year-blank {
+  height: 32px;
+}
+.patch-rows {
+  display: grid;
+  gap: 8px;
+}
+.patch-row {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+a.patch-row:hover {
+  background: var(--hover-strong);
+}
+.patch-row > b {
+  font-size: 17px;
+  font-weight: 640;
+}
+.patch-row__text {
+  display: grid;
+  min-width: 0;
+}
+.patch-row__names {
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.patch-row small {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 17px;
+}
+.patch-row__faces {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.patch-row__faces :is(img, i) {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--hover-strong);
+  object-fit: cover;
+}
+.patch-row__faces .is-weapon,
+.patch-face.is-weapon img {
+  padding: 3px;
+  object-fit: contain;
+}
+.patch-row__faces > span {
+  min-width: 26px;
+  text-align: center;
+}
+.patch-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+  gap: 12px;
+}
+.patch-face {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--hover-strong);
+}
+.patch-face.is-weapon {
+  width: 72px;
+}
+.patch-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.patches-beside {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.patches-beside .is-last {
+  margin-left: auto;
+}
+.i.is-left {
+  transform: rotate(180deg);
+}
+.side-count {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+/* for as long as the mouse or the finger is down */
+:is(
+  .patch-row:any-link,
+  .weapon-table a,
+  .weapon-table button,
+  .weapon-sides a,
+  .weapon-sides .filter-select
+):active {
+  opacity: 0.65;
+}
+
+@media (max-width: 860px) {
+  /* room for three numbers: the one that it is sorted by, and those that people ask for most */
+  .weapon-bar .filter-select {
+    display: inline-flex;
+  }
+  .weapon-table .is-wide-only {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .weapon-table__name {
+    width: 40%;
+  }
+  .weapon-table thead .weapon-table__name {
+    padding-left: 2px;
+  }
+  .weapon-table__name a {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    height: 63px;
+    padding: 0 2px;
+  }
+  .weapon-table tbody tr {
+    height: 64px;
+  }
+  .weapon-table__picture {
+    width: 68px;
+    height: 28px;
+  }
+  .weapon-table__name b {
+    max-width: 100%;
+    font-size: 13.5px;
+    line-height: 18px;
+  }
+  /* the name of a number stands over its values */
+  .weapon-sides,
+  .weapon-sides :is(thead, tbody) {
+    display: block;
+  }
+  .weapon-sides tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .weapon-sides thead td {
+    display: none;
+  }
+  .weapon-sides thead th {
+    padding: 0 4px 12px;
+  }
+  .weapon-sides tbody th {
+    grid-column: 1 / -1;
+    padding: 8px 4px 0;
+    font-size: 12.5px;
+    text-align: center;
+  }
+  .weapon-sides td {
+    padding: 0 4px 8px;
+    font-size: 15px;
+  }
+  .weapon-sides__picture {
+    height: 52px;
+  }
+  .weapon-sides small {
+    display: block;
+    margin: 0;
+  }
+  .moments li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .patch-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .patch-row__names {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 18px;
+    white-space: normal;
+  }
+  .patch-row__faces :is(img, i) {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  /* two of them: the names say the rest */
+  .patch-row__faces > span,
+  .patch-row__faces :is(img, i):nth-child(n + 3) {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .weapon-bar .chip,
+  .weapon-sides .filter-select {
+    height: 44px;
+  }
+  .weapon-table__add button {
+    width: 44px;
+    height: 44px;
+    margin-right: 0;
+  }
+}

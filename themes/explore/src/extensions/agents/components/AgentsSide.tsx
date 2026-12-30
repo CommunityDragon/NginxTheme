@@ -9,6 +9,7 @@ import type { Listed } from "../state/files";
 import { langOf } from "../state/library";
 import { nameOf } from "../state/lists";
 import { findOf } from "./FilterBar";
+import { PatchSide } from "./PatchSide";
 import { hasPicture, iconOf } from "./things";
 
 /** the lists have these in that size already */
@@ -21,9 +22,12 @@ export interface AgentsSideProps {
 }
 
 /** what is only a name in the lists is so here, and older versions have no pictures at all */
-export const AgentsSide: FunctionComponent<AgentsSideProps> = ({ t, state }) => (
-  <ListSide state={state} find={findOf(t, state)} sideOf={(listed) => rowOf(state, listed)} />
-);
+export const AgentsSide: FunctionComponent<AgentsSideProps> = ({ t, state }) =>
+  state.picks.value.kind === "patches" ? (
+    <PatchSide t={t} state={state} />
+  ) : (
+    <ListSide state={state} find={findOf(t, state)} sideOf={(listed) => rowOf(state, listed)} />
+  );
 
 if (import.meta.env.MODE === "development") {
   AgentsSide.displayName = "AgentsSide";

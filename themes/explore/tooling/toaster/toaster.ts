@@ -5,6 +5,7 @@
 //   npm run toaster                                    the map of a dev server on PORT (or 5173)
 //   npm run toaster -- https://explore.communitydragon.org
 //   npm run toaster -- http://localhost:5173 --page='/2xko/latest/?view=map&map=tav_tavern'
+//   npm run toaster -- --page='/lol/latest/game/data/maps/mapgeometry/map11/?view=map#map=map11/base_srx'
 //     --cores=0,1  the processors   --card  with the graphics card   --shots=<folder>  a picture at each place
 //     --density=1  pixels of the screen for a CSS pixel   --places=6  so many places to walk at
 //
@@ -12,7 +13,7 @@
 // slows it down, so it also says how much of a processor's time a picture took.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Chrome, startChrome, type Work } from "./chrome.ts";
+import { type Chrome, type Memory, startChrome, type Work } from "./chrome.ts";
 import { type Notes, watchPage } from "./probe.ts";
 
 const args = process.argv.slice(2);
@@ -21,6 +22,8 @@ const flag = (name: string) =>
 const SITE =
   args.find((arg) => !arg.startsWith("--")) ?? `http://localhost:${process.env.PORT || 5173}`;
 const PAGE = flag("page") ?? "/val/latest/?view=map&map=ascent";
+/** the same page with a map that is not there: one of League says which folder it is in as well */
+const NO_MAP = PAGE.replace(/map=(\w+\/)?[\w-]+$/, "map=$1none");
 const SHOTS = flag("shots");
 const CORES = flag("cores") ?? "0,1";
 const SCREEN = {
@@ -36,6 +39,9 @@ const WALK = 3000;
 const REST = 2200;
 /** ms that the camera takes to a place */
 const GLIDE = 1300;
+/** ms in which two fingers go apart on a map without a list of places, and how often they do that */
+const PINCH = 400;
+const PINCHES = 4;
 /** ms between two movements of a finger */
 const TOUCH = 16;
 
@@ -90,7 +96,11 @@ async function openPage(chrome: Chrome) {
     bytes,
     run,
     notes: () => run<Notes>("toasterNotes()"),
-    go: (url: string) => ask("Page.navigate", { url }),
+    async go(url: string) {
+      // an address that differs only in what comes after its # would not open anew
+      await ask("Page.navigate", { url: "about:blank" });
+      await ask("Page.navigate", { url });
+    },
     /** puts fingers down, moves them for a while and lifts them; `at` says where they are after so many ms */
     async drag(ms: number, at: (passed: number) => Finger[]) {
       const begun = performance.now();
@@ -184,8 +194,9 @@ const STANDS = `new Promise((resolve) => {
 })`;
 
 const BOX = `(() => {
-  document.querySelector(".map-stage__view").scrollIntoView({ block: "center" });
-  const { left, top, width, height } = document.querySelector(".map-stage__view").getBoundingClientRect();
+  const view = document.querySelector(".map-stage__view") ?? document.querySelector(".map-stage");
+  view.scrollIntoView({ block: "center" });
+  const { left, top, width, height } = view.getBoundingClientRect();
   return { left, top, width, height };
 })()`;
 
@@ -220,7 +231,23 @@ async function tour(chrome: Chrome, page: Page) {
   await wait(REST);
   await page.shot("above");
 
-  for (const name of await page.run<string[]>(NAMES)) {
+  const names = await page.run<string[]>(NAMES);
+  if (names.length === 0) {
+    for (let i = 0; i < PINCHES; i += 1) {
+      await page.drag(PINCH, (passed) => {
+        const apart = 0.08 + (0.35 * passed) / PINCH;
+        return [spot(1, 0.5 - apart, 0.5), spot(2, 0.5 + apart, 0.5)];
+      });
+    }
+    rows["close up"] = await measure(chrome, page, () =>
+      page.drag(WALK, (passed) => [
+        spot(1, 0.5 + 0.3 * Math.sin(passed / 500), 0.5 + 0.3 * Math.sin(passed / 900)),
+      ]),
+    );
+    await wait(REST);
+    await page.shot("close up");
+  }
+  for (const name of names) {
     await page.run(walkTo(name));
     await wait(GLIDE);
     // the left thumb walks ahead, the right one looks round
@@ -246,7 +273,7 @@ try {
   await wait(500);
   const empty = await chrome.memory();
   // the page has lists and words of its own: only what comes on top of them is the map's
-  await page.go(SITE + PAGE.replace(/map=[\w-]+$/, "map=none"));
+  await page.go(SITE + NO_MAP);
   await page.run(STANDS);
   await wait(REST);
   const bare = await chrome.memory();
@@ -266,14 +293,20 @@ try {
   console.table(rows);
   const end = await chrome.memory();
   const { map } = page.bytes;
-  await page.go(SITE + PAGE.replace(/map=[\w-]+$/, "map=none"));
+  await page.go(SITE + NO_MAP);
   await wait(REST);
   const left = await chrome.memory();
-  const more = (than: number) => ({
-    "at the start": Math.round(start - than),
-    "after all places": Math.round(end - than),
-    "after leaving": Math.round(left - than),
-  });
+  const more = (than: Memory) => {
+    const each = (now: Memory) => {
+      const [own, drawing] = [now.page - than.page, now.drawing - than.drawing].map(Math.round);
+      return `${own + drawing} (page ${own}, drawing ${drawing})`;
+    };
+    return {
+      "at the start": each(start),
+      "after all places": each(end),
+      "after leaving": each(left),
+    };
+  };
   console.log("MB of memory more than");
   console.table({ "an empty page": more(empty), "this page without a map": more(bare) });
   console.log({ "MB of the map in all": megabytes(map) });

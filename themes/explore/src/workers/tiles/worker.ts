@@ -7,6 +7,7 @@ import {
   readWish,
   type TilesReply,
   type TilesRequest,
+  type Tree,
 } from "../../lib/tiles/protocol.ts";
 import { createBuffers, release } from "./buffers.ts";
 import { inflateInto } from "./inflate.ts";
@@ -98,6 +99,7 @@ async function openMap(request: OpenRequest) {
     table: tree.pictures,
     levels: levels[kind],
     blocks,
+    isFaint: (picture: number) => isFaint(tree, picture),
   };
   const [{ pictures }] = await Promise.all([
     openPictures(pictureFile, layers, { folder, buffers, onBytes }).then((opened) => {
@@ -115,6 +117,10 @@ async function openMap(request: OpenRequest) {
 }
 
 type Opening = Omit<OpenMap, "pictures">;
+
+/** whether a picture is blended and has smaller levels that are fainter than they should be (alpha.ts) */
+const isFaint = ({ painted, pictures }: Tree, picture: number) =>
+  painted !== undefined && pictures.hasAlpha[picture] === 1 && pictures.cuts[picture] > 0;
 
 function firstPieces(file: TreeFile): Load {
   const parts = Array.from({ length: file.tree.first }, (_, piece) => piecePart(file, piece));
@@ -150,6 +156,10 @@ function sendPiece({ tree, pieces, pieceRoom, queue }: Opening, piece: number, p
     uvLow: pieces.uvs.subarray(piece * 3, piece * 3 + 2),
     uvSize: pieces.uvs[piece * 3 + 2],
     plain: plainPicture(tree.pictures),
+    painted: tree.painted && {
+      vertexBytes: tree.painted.vertexBytes,
+      isLit: pieces.areLit?.[piece] === 1,
+    },
   };
   const bytes = benchFor(pieceBytes(shape));
   inflateInto(packed, bytes);

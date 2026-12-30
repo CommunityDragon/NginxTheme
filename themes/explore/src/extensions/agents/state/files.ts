@@ -3,6 +3,7 @@
 // have it: those before 11.02 have none.
 import type { ListedIn } from "../../../lib/list-state.ts";
 import type { ThingKind } from "./address.ts";
+import type { AbilityUse, WeaponStats } from "./number-files.ts";
 
 interface Named {
   /** the makers' name, the same in every language: "wushu" is Jett */
@@ -19,7 +20,8 @@ interface InGame extends Named {
 
 type Picture = string | null;
 
-export interface Ability {
+/** a version whose numbers nobody could read has none of them */
+export interface Ability extends Partial<AbilityUse> {
   /** the key players press at first */
   slot: "C" | "Q" | "E" | "X" | "passive";
   name: string;
@@ -42,6 +44,9 @@ export type ClassId = "sidearm" | "smg" | "shotgun" | "rifle" | "sniper" | "heav
 export interface Weapon extends InGame {
   class: { id: ClassId; name: string };
   picture: Picture;
+  /** in credits; it and the numbers are not there in a version whose numbers nobody could read */
+  price?: number;
+  stats?: WeaponStats;
 }
 
 export interface Level extends Named {

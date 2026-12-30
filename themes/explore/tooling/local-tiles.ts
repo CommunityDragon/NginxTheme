@@ -1,13 +1,14 @@
 // The tiles of maps and the light files of models from a folder of this computer, for the dev server and the checks
 // that measure those pages: <folder>/<game>/<map>/<file> answers for /<game>/<version>/cdragon/tiles/<map>/<file>, and
 // <folder>/<game>/light-models/<key>/<file> for /<game>/<version>/cdragon/light-models/<key>/<file>, with the part of
-// the file that is asked for, as the web server does it.
+// the file that is asked for, as the web server does it. League's maps have two names:
+// <folder>/lol/map11/base_srx/<file>.
 import { createReadStream, statSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
 
 const ADDRESS =
-  /^\/([\w-]+)\/[\w.-]+\/cdragon\/(?:tiles|(light-models))\/([\w-]+)\/([\w-]+(?:\.[\w-]+)*)$/;
+  /^\/([\w-]+)\/[\w.-]+\/cdragon\/(?:tiles|(light-models))\/([\w-]+(?:\/[\w-]+)?)\/([\w-]+(?:\.[\w-]+)+)$/;
 const RANGE = /^bytes=(\d+)-(\d*)$/;
 
 /** whether the address is one of these files, which has been answered then */

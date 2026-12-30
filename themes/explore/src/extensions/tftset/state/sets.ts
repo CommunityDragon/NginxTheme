@@ -3,7 +3,9 @@
 import { computed, type ReadonlySignal, signal } from "@preact/signals";
 import type { Translate } from "../../../lib/dict";
 import { pageUrl } from "../../../lib/page-url.ts";
+import { askService } from "../../../lib/service.ts";
 import { OLD_SETS, oldSetOf } from "../../../lib/tft-old-sets.ts";
+import { setLocale } from "../../../lib/tft-set.ts";
 import { byVersion, TEST_SERVER, versionShown, versionsOf } from "../../../lib/versions.ts";
 import { addressOf, KINDS, type Kind, type Picks } from "./address.ts";
 
@@ -31,12 +33,25 @@ export function setsWith(ownVersions: string[], testSet = ""): SetOfPatches[] {
   return [...own].map(([set, versions]) => ({ set, versions })).concat(ALL_OLD_SETS);
 }
 
-/** "Set 6.5 · Neon Nights"; a new set is without its name until the dictionaries have it */
-export function nameOfSet(set: string, t: Translate) {
+/** what sets are called, by their number */
+export type SetNames = Record<string, string>;
+
+/** "Set 6.5 · Neon Nights". A set that came after the dictionaries has the name that the game's files say,
+ *  and only its number before they do */
+export function nameOfSet(set: string, t: Translate, inFiles: SetNames = {}) {
   const key = `set_${set.replace(".", "_")}`;
   const name = t(key);
-  return [t("set", { n: set }), name !== key && name].filter(Boolean).join(" · ");
+  return [t("set", { n: set }), name === key ? inFiles[set] : name].filter(Boolean).join(" · ");
 }
+
+/** where the names of all sets of its own client are; the test server is the first to know a new one */
+const NAMES_FILE = `/tft/${TEST_SERVER}/cdragon/sets`;
+
+const loadNames = async (ended: AbortSignal): Promise<SetNames> => {
+  const url = `${NAMES_FILE}/${setLocale(`tft/${TEST_SERVER}`)}.json`;
+  const { sets } = await askService<{ sets: { set: number; name: string }[] }>(url, ended);
+  return Object.fromEntries(sets.map(({ set, name }) => [String(set), name]));
+};
 
 /** since which patch League's files have them: augments came with set 6, the odds were not in there before */
 const IN_LEAGUE_SINCE: Partial<Record<Kind, string>> = { augments: "11.22", shop: "10.22" };
@@ -77,6 +92,14 @@ export function createSetChoice(page: Page, ended: AbortSignal) {
     () => undefined,
   );
 
+  const names = signal<SetNames>({});
+  loadNames(ended).then(
+    (known) => {
+      names.value = known;
+    },
+    () => undefined,
+  );
+
   const sets = computed(() =>
     setsWith(ownVersions.value, isTest ? String(page.setInFiles.value || "") : ""),
   );
@@ -100,6 +123,8 @@ export function createSetChoice(page: Page, ended: AbortSignal) {
 
   return {
     sets,
+    /** the names that the files have for them */
+    names,
     /** the set that shows, undefined until it is known */
     shown,
     versionInUse,

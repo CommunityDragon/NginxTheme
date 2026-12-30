@@ -2,12 +2,14 @@
 import { type Entry, filtered, filtersAmong } from "../../../lib/filtered.ts";
 import { folded } from "../../../lib/fold.ts";
 import {
-  FILTERS,
-  type FilterName,
   type Filters,
   isOverview,
+  isSheet,
   type Kind,
-  TABS,
+  kindsUnder,
+  type Narrowing,
+  narrowingOf,
+  type Sheet,
   type ThingKind,
 } from "./address.ts";
 import type { Agent, GameEvent, Listed, Pass, Season } from "./files.ts";
@@ -24,9 +26,20 @@ export interface Group {
   things: Listed[];
 }
 
+/** the things that a page of numbers is about: they are in the side column, too */
+const IN_SHEETS: Record<Sheet, ThingKind[]> = {
+  numbers: ["weapons"],
+  rules: ["modes", "shields"],
+  patches: [],
+};
+
 /** the kinds that a list has things of */
-export const kindsIn = (kind: Kind): readonly ThingKind[] =>
-  isOverview(kind) ? TABS[kind] : [kind];
+export function kindsIn(kind: Kind): ThingKind[] {
+  if (isSheet(kind)) {
+    return IN_SHEETS[kind];
+  }
+  return isOverview(kind) ? kindsUnder(kind) : [kind];
+}
 
 /** the files that a list is made of */
 export function filesOf(kind: Kind): ThingKind[] {
@@ -51,8 +64,10 @@ export function filesOf(kind: Kind): ThingKind[] {
     case "flex":
       // whose something is stands under its name
       return ["agents", "themes", ...kindsIn(kind)];
+    case "patches":
+      return ["agents", "weapons", "modes", "shields"];
     default:
-      return [...kindsIn(kind)];
+      return kindsIn(kind);
   }
 }
 
@@ -64,7 +79,7 @@ export function filesOfPage(kind: Kind): ThingKind[] {
     case "skins":
       return ["agents", "passes"];
     case "weapons":
-      return ["themes", "skins"];
+      return ["themes", "skins", "shields"];
     case "themes":
       return ["agents", "weapons", "cards", "sprays", "buddies", "titles", "flex", "bundles"];
     case "bundles":
@@ -174,7 +189,7 @@ export const entriesOf = (library: Library, kind: Kind): Entry<Listed>[] =>
     }));
 
 /** what each filter compares with */
-const valuesOf = ({ kind, thing }: Listed): Record<FilterName, string[]> => ({
+const valuesOf = ({ kind, thing }: Listed): Record<Narrowing, string[]> => ({
   of: kind === "skins" ? [thing.weapon] : [],
   line: kind === "skins" && thing.theme ? [thing.theme] : [],
 });
@@ -187,7 +202,10 @@ interface Question {
 
 /** what is left of the entries: first those with the typed text in their name, then in their text */
 export const foundIn = (entries: Entry<Listed>[], { kind, filters, text }: Question): Listed[] =>
-  filtered(entries, valuesOf, { filters: filtersAmong(FILTERS[kind], filters), text });
+  filtered(entries, valuesOf, {
+    filters: filtersAmong(narrowingOf(kind), filters),
+    text,
+  });
 
 /** the heading of a thing. All skins are under their weapons; the few that a search or a skin line leaves
  *  are together, and so are the things of a kind among others */
@@ -236,7 +254,7 @@ export interface Choice {
 export function choicesOf(
   library: Library,
   entries: Entry<Listed>[],
-  name: FilterName,
+  name: Narrowing,
   filters: Filters,
 ): Choice[] {
   const { [name]: picked = [], ...others } = filters;

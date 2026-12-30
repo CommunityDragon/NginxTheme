@@ -75,6 +75,10 @@ const COMPUTER: Machine = {
   atRest: 1_000_000,
 };
 
+/** what the guard over a crash notes in the tab (viewer/guard.ts), and that it knows two weights: what the machine can
+ *  do, and as little as there is */
+export const TILE_GUARD = { name: "tiles", levels: 2, first: 0 };
+
 export function machineFor({ isSoftware, isPhone }: { isSoftware: boolean; isPhone: boolean }) {
   if (isSoftware) {
     return PROCESSOR;

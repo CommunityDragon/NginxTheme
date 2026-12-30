@@ -38,6 +38,8 @@
   "neverChanged": "Tidak ada patch yang kami punya yang mengubah ini.",
   "onLatest": "Buka patch terbaru",
   "noMatch": "Tidak ada yang berubah dengan nama ini.",
+  "balance": "Perubahan balance",
+  "matchRules": "Aturan match",
   "noNumbers": "Tidak ada angka yang berubah.",
   "rawValues": "Nilai di file game",
   "files": "File",

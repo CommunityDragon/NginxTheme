@@ -31,6 +31,12 @@
   opacity: 0.5;
 }
 
+/* a link that has no place to go to yet */
+.map-view .view-frame__tools [aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 /* ---- the stage ---- */
 .map-stage {
   position: relative;
@@ -97,6 +103,17 @@
 .map-stage__message p {
   max-width: 36ch;
   margin: 0;
+}
+.map-stage__minimap {
+  max-height: 45%;
+  width: auto;
+  border-radius: 10px;
+}
+.map-stage__choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 /* a load that is over in a moment shows nothing */
 .map-stage__loading {
@@ -230,6 +247,9 @@
 }
 .map-list__row:hover {
   background: var(--hover-strong);
+}
+.map-list__row:active {
+  opacity: 0.65;
 }
 .map-list__row.is-current {
   background: var(--glass-pop);

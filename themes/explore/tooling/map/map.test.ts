@@ -2,7 +2,7 @@
 // game's data as raw has them.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mapOf, picksHash, readPicks } from "../../src/extensions/map/state/address.ts";
+import { askedIn, picksHash, readPicks } from "../../src/extensions/map/state/address.ts";
 import { grassOf } from "../../src/extensions/map/state/grass.ts";
 import { boardOf, boxOf, groundOf } from "../../src/extensions/map/state/ground.ts";
 import { choicesOf, readRules, whatShows } from "../../src/extensions/map/state/layers.ts";
@@ -379,12 +379,18 @@ test("a version without a board isn't offered", () => {
 
 // ---- the address ----
 
-test("the page's address says which map", () => {
+test("the page's address says which folder, and maybe which map", () => {
   const folder = "game/data/maps/mapgeometry/";
-  assert.equal(mapOf(`${folder}map22/`, "?view=map&file=Base_A.mapgeo"), "map22/base_a");
-  assert.equal(mapOf(`${folder}map12/`, "?view=map"), "map12/base");
-  assert.equal(mapOf("", "?view=map"), RIFT);
-  assert.equal(mapOf(`${folder}map22/`, "?view=map&file=../../secret.mapgeo"), "map22/base");
+  assert.deepEqual(askedIn(`${folder}map22/`, "?view=map&file=Base_A.mapgeo"), {
+    folder: "map22",
+    map: "map22/base_a",
+  });
+  assert.deepEqual(askedIn(`${folder}map12/`, "?view=map"), { folder: "map12" });
+  assert.deepEqual(askedIn(folder, "?view=map"), { folder: "" });
+  assert.deepEqual(askedIn("", "?view=map"), { folder: "" });
+  assert.deepEqual(askedIn(`${folder}map22/`, "?view=map&file=../../secret.mapgeo"), {
+    folder: "map22",
+  });
 });
 
 test("what a visitor picked survives in the address", () => {

@@ -35,9 +35,18 @@ export const MapView: FunctionComponent<MapViewProps> = ({ t, viewer, files }) =
   </MapFrame>
 );
 
-/** saves what shows as a .glb, and says how far that is */
+/** saves what shows as a .glb: the server's, or one that is made here, which says how far it is */
 const SaveButton: FunctionComponent<Omit<MapViewProps, "files">> = ({ t, viewer }) => {
   const saving = viewer.saving.value;
+  if (viewer.drawnAs.value === "tiled") {
+    const file = viewer.fileUrl.value;
+    return (
+      <a class="btn map-view__save" href={file} aria-disabled={!file} download={true}>
+        <Icon name="download" class="sm" />
+        {t("download")}
+      </a>
+    );
+  }
   return (
     <button
       type="button"

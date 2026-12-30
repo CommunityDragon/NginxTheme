@@ -2,11 +2,12 @@
 // its pictures covers, which says how sharp that has to be.
 import { FormatError } from "../../lib/scene/bytes.ts";
 import { type Piece, type Tree, VERTEX_BYTES, VERTEX_OFFSETS } from "../../lib/tiles/protocol.ts";
+import { boxOf, readPlane, spanOf } from "./measure.ts";
+import { findPaintedRuns, type PaintedShape, planesOf, readFinish } from "./painted-piece.ts";
 
 const ORIGIN_BYTES = 12;
 /** the picture of what has only light on it, in the file */
 const NO_PICTURE = 0xffff;
-const UV_STEPS = 65535;
 
 /** what the table says about a piece */
 export interface PieceShape {
@@ -18,22 +19,35 @@ export interface PieceShape {
   uvSize: number;
   /** the number that stands for no picture on the page */
   plain: number;
+  /** for a piece of a painted map */
+  painted?: PaintedShape;
 }
 
 const indexCount = ({ looks }: PieceShape) => (looks[0] + looks[1] + looks[2]) * 3;
 
-/** how many bytes it has on the page: its vertices, then its indices */
-const unpackedBytes = (vertices: number, triangles: number) =>
-  vertices * VERTEX_BYTES + triangles * 3 * 2;
+/** how many bytes it has: its vertices, then its indices */
+const bytesOf = (vertices: number, triangles: number, vertexBytes: number) =>
+  vertices * vertexBytes + triangles * 3 * 2;
 
-/** and in the file, once that is inflated */
+/** what the file has of it, once that is inflated */
 export const pieceBytes = (shape: PieceShape) =>
-  ORIGIN_BYTES + unpackedBytes(shape.vertexCount, indexCount(shape) / 3);
+  ORIGIN_BYTES +
+  bytesOf(
+    shape.vertexCount,
+    indexCount(shape) / 3,
+    shape.painted ? planesOf(shape.painted) : VERTEX_BYTES,
+  );
 
-/** the room that any piece of a map fits in, either way */
-export function roomForPieces({ vertices, triangles }: Pick<Tree, "vertices" | "triangles">) {
+/** the room on the page that any piece of a map fits in */
+export function roomForPieces({
+  vertices,
+  triangles,
+  painted,
+}: Pick<Tree, "vertices" | "triangles" | "painted">) {
   const most = (counts: Uint16Array) => counts.reduce((sum, count) => Math.max(sum, count), 0);
-  return ORIGIN_BYTES + unpackedBytes(most(vertices), most(triangles));
+  return (
+    ORIGIN_BYTES + bytesOf(most(vertices), most(triangles), painted?.vertexBytes ?? VERTEX_BYTES)
+  );
 }
 
 /** light is stored as strong as it is, and the screen wants it encoded (sRGB) like the pictures */
@@ -52,13 +66,22 @@ export function unpackPiece(
   if (bytes.length !== pieceBytes(shape)) {
     throw new FormatError(`a piece of ${bytes.length} bytes`);
   }
-  const { vertexCount, step, uvLow, uvSize } = shape;
+  const { vertexCount, step, uvLow, uvSize, painted } = shape;
   const view = new DataView(bytes.buffer, bytes.byteOffset, ORIGIN_BYTES);
   const origin = [0, 4, 8].map((at) => view.getInt32(at, true));
-  const size = vertexCount * VERTEX_BYTES;
+  const size = vertexCount * (painted?.vertexBytes ?? VERTEX_BYTES);
   const vertices = new Uint8Array(room, 0, size);
   const indices = new Uint16Array(room, size, indexCount(shape));
   const frame = Float32Array.of(...origin, step, uvLow[0], uvLow[1], uvSize, 0);
+  if (painted) {
+    const planes = bytes.subarray(ORIGIN_BYTES);
+    readPlaces(planes, vertices, { ...shape, stride: painted.vertexBytes });
+    readFinish(planes, vertices, { ...shape, painted });
+    readIndices(planes.subarray(vertexCount * planesOf(painted)), indices);
+    const runs = findPaintedRuns({ vertices, indices, frame }, { ...shape, painted });
+    return { vertices, indices, frame, ...runs };
+  }
+
   readVertices(bytes.subarray(ORIGIN_BYTES), vertices, shape);
   readIndices(bytes.subarray(ORIGIN_BYTES + size), indices);
   return {
@@ -67,6 +90,23 @@ export function unpackPiece(
     frame,
     ...findRuns({ vertices, indices, frame }, shape),
   };
+}
+
+/** where the vertices of a painted piece are, and their pictures */
+function readPlaces(
+  bytes: Uint8Array,
+  vertices: Uint8Array<ArrayBuffer>,
+  { vertexCount, plain, stride }: PieceShape & { stride: number },
+) {
+  for (let place = 0; place < VERTEX_OFFSETS.light; place += 1) {
+    const plane = bytes.subarray(place * vertexCount, (place + 1) * vertexCount);
+    readPlane(plane, vertices, { place, stride });
+  }
+  const numbers = new Uint16Array(vertices.buffer);
+  for (let i = 0; i < vertexCount; i += 1) {
+    const picture = (i * stride) / 2 + 3;
+    numbers[picture] = numbers[picture] === NO_PICTURE ? plain : numbers[picture];
+  }
 }
 
 /** byte after byte of a vertex lies in a list of its own, each as the difference to the vertex before */
@@ -131,7 +171,7 @@ function findRuns(
       runs.push(picture, look, start, stop - start);
       const own = indices.subarray(start, stop);
       spans.push(spanOf(numbers, own, shape));
-      boxes.push(...boxOf(numbers, own, frame));
+      boxes.push(...boxOf(numbers, own, { frame }));
       start = stop;
     }
   }
@@ -140,72 +180,4 @@ function findRuns(
     spans: Float32Array.from(spans),
     boxes: Float32Array.from(boxes),
   };
-}
-
-/** how many numbers of 16 bits a vertex has, and where its place on the picture is among them */
-const NUMBERS = VERTEX_BYTES / 2;
-const ON_PICTURE = VERTEX_OFFSETS.uv / 2;
-
-/** the lowest and the highest corner of some triangles, in metres */
-function boxOf(numbers: Uint16Array, indices: Uint16Array, [x, y, z, step]: Float32Array) {
-  const low = [0xffff, 0xffff, 0xffff];
-  const high = [0, 0, 0];
-  // hot
-  for (const index of indices) {
-    for (let k = 0; k < 3; k += 1) {
-      const value = numbers[index * NUMBERS + k];
-      low[k] = Math.min(value, low[k]);
-      high[k] = Math.max(value, high[k]);
-    }
-  }
-  return [
-    (x + low[0]) * step,
-    (y + low[1]) * step,
-    (z + low[2]) * step,
-    (x + high[0]) * step,
-    (y + high[1]) * step,
-    (z + high[2]) * step,
-  ];
-}
-
-/** how many metres the whole of a picture covers on these triangles, taken together; 0 when they show only one
- *  spot of it */
-function spanOf(numbers: Uint16Array, indices: Uint16Array, { step, uvSize }: PieceShape) {
-  let [onMap, onPicture] = [0, 0];
-  // hot
-  for (let i = 0; i < indices.length; i += 3) {
-    const [one, two, three] = [
-      indices[i] * NUMBERS,
-      indices[i + 1] * NUMBERS,
-      indices[i + 2] * NUMBERS,
-    ];
-    const [x, y, z] = [
-      numbers[two] - numbers[one],
-      numbers[two + 1] - numbers[one + 1],
-      numbers[two + 2] - numbers[one + 2],
-    ];
-    const [otherX, otherY, otherZ] = [
-      numbers[three] - numbers[one],
-      numbers[three + 1] - numbers[one + 1],
-      numbers[three + 2] - numbers[one + 2],
-    ];
-    const [normalX, normalY, normalZ] = [
-      y * otherZ - z * otherY,
-      z * otherX - x * otherZ,
-      x * otherY - y * otherX,
-    ];
-    onMap += Math.sqrt(normalX * normalX + normalY * normalY + normalZ * normalZ);
-
-    const [across, down] = [
-      numbers[two + ON_PICTURE] - numbers[one + ON_PICTURE],
-      numbers[two + ON_PICTURE + 1] - numbers[one + ON_PICTURE + 1],
-    ];
-    const [otherAcross, otherDown] = [
-      numbers[three + ON_PICTURE] - numbers[one + ON_PICTURE],
-      numbers[three + ON_PICTURE + 1] - numbers[one + ON_PICTURE + 1],
-    ];
-    onPicture += Math.abs(across * otherDown - down * otherAcross);
-  }
-  const unit = uvSize / UV_STEPS;
-  return onPicture > 0 && unit > 0 ? (Math.sqrt(onMap / onPicture) * step) / unit : 0;
 }

@@ -1,26 +1,30 @@
 // The page's state as signals: which list or thing shows, the filters, and what the files have about it.
 import { computed } from "@preact/signals";
-import { createListState } from "../../../lib/list-state";
+import type { ListPicks } from "../../../lib/list-pages";
+import { createListState, type ListStatus } from "../../../lib/list-state";
 import { hasAgents, hasPictures } from "../../../lib/valorant";
 import { createVersionChoice } from "../../../lib/version-choice";
+import type { ViewSubject } from "../../../lib/view-subject";
 import {
   addressOf,
   FILTERS,
   type Filters,
   isOverview,
+  isSheet,
   KINDS,
   type Kind,
   PARAMETERS,
   placeInAddress,
   TABS,
   type Tab,
-  type ThingKind,
   tabOf,
 } from "./address";
 import type { Lists } from "./files";
 import { createIdSearch, type IdResult } from "./id-search";
 import { createLibrary } from "./library";
 import { entriesOf, filesOf, filesOfPage, type Group, groupsOf } from "./lists";
+import { createMatchFiles } from "./match-files";
+import { patchLabel } from "./patches";
 import { hasKind } from "./versions";
 
 export type AgentsState = ReturnType<typeof createAgents>;
@@ -28,7 +32,7 @@ export type AgentsState = ReturnType<typeof createAgents>;
 /** everything of a version ("val/latest") */
 export function createAgents(version: string, ended: AbortSignal) {
   const library = createLibrary(version, ended);
-  const isThere = (kind: ThingKind) => hasKind(version, kind);
+  const isThere = (kind: Kind) => isOverview(kind) || isSheet(kind) || hasKind(version, kind);
   const ids = createIdSearch(library, ended);
 
   const list = createListState<Lists, Kind, Filters, Group>(
@@ -36,6 +40,7 @@ export function createAgents(version: string, ended: AbortSignal) {
       library,
       address: { kinds: KINDS, read: placeInAddress, write: addressOf },
       parameters: PARAMETERS,
+      subjectOf: sheetSubject,
       filters: FILTERS,
       filesOf: (kind) => filesOf(kind).filter(library.has),
       filesOfPage: (kind) => filesOfPage(kind).filter(library.has),
@@ -47,17 +52,29 @@ export function createAgents(version: string, ended: AbortSignal) {
     ended,
   );
   ids.follow(list.text);
+  const match = createMatchFiles(version, list.picks, ended);
+
+  const status = computed(
+    (): ListStatus => (list.status.value === "done" ? match.matchStatus.value : list.status.value),
+  );
+  function again() {
+    list.again();
+    match.wantMatchFiles();
+  }
 
   // a list that only newer versions have: the one it is under has the others
   const { kind: asked, key } = list.picks.peek();
-  if (key === "" && !isOverview(asked) && !isThere(asked)) {
+  if (key === "" && !isThere(asked)) {
     list.picks.value = { kind: tabOf(asked), key };
   }
 
   /** a list that shows, of which the version has nothing */
   const isMissing = computed(() => {
     const { kind, key: thing } = list.picks.value;
-    if (thing || isOverview(kind)) {
+    if (kind === "numbers") {
+      return list.isListed.value && library.lists.weapons.value.every(({ stats }) => !stats);
+    }
+    if (thing || isOverview(kind) || isSheet(kind)) {
       return false;
     }
     return !library.has(kind) || (list.isListed.value && library.lists[kind].value.length === 0);
@@ -66,6 +83,9 @@ export function createAgents(version: string, ended: AbortSignal) {
   return {
     ...library,
     ...list,
+    ...match,
+    status,
+    again,
     isMissing,
     ...createVersionChoice(version, hasAgents, list.writeAddress, ended),
     /** older versions have only names and texts */
@@ -76,9 +96,19 @@ export function createAgents(version: string, ended: AbortSignal) {
     /** looks for it once more */
     findIdAgain: ids.again,
     /** the lists under a name on top that the version has; that of the skins is one of three */
-    listsOf: (tab: Tab): ThingKind[] =>
+    listsOf: (tab: Tab): Kind[] =>
       tab === "skins" ? [tab, ...TABS.skins] : TABS[tab].filter(isThere),
   };
+}
+
+/** a page of numbers has a title of its own, and that of a version the version in it */
+function sheetSubject({ kind, key }: ListPicks<Kind>): ViewSubject | undefined {
+  if (!isSheet(kind)) {
+    return undefined;
+  }
+  return key === ""
+    ? { name: "", params: { show: kind }, page: kind }
+    : { name: patchLabel(key), params: { patch: key }, page: "patch" };
 }
 
 /** the one thing that an id leads to */

@@ -41,6 +41,8 @@
   "neverChanged": "No patch we have changed this.",
   "onLatest": "Open the newest patch",
   "noMatch": "Nothing that changed has this in its name.",
+  "balance": "Balance changes",
+  "matchRules": "Match rules",
   "noNumbers": "No numbers changed.",
   "rawValues": "Values in the game's files",
   "files": "Files",

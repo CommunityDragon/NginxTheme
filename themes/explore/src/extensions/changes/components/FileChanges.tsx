@@ -35,9 +35,12 @@ export const FileChanges: FunctionComponent<FileChangesProps> = ({ t, changes, p
     if (!section.current) {
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && list.load(), {
-      rootMargin: NEAR,
-    });
+    const observer = new IntersectionObserver(
+      (entries) => entries.at(-1)?.isIntersecting && list.load(),
+      {
+        rootMargin: NEAR,
+      },
+    );
     observer.observe(section.current);
     return () => observer.disconnect();
   }, [list]);

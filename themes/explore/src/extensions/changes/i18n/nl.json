@@ -41,6 +41,8 @@
   "neverChanged": "Geen patch die we hebben heeft dit veranderd.",
   "onLatest": "Nieuwste patch openen",
   "noMatch": "Niets dat veranderd is heeft dit in de naam.",
+  "balance": "Balanswijzigingen",
+  "matchRules": "Wedstrijdregels",
   "noNumbers": "Er zijn geen cijfers veranderd.",
   "rawValues": "Waarden in de spelbestanden",
   "files": "Bestanden",

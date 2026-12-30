@@ -19,7 +19,10 @@ export const SetSelect: FunctionComponent<SetSelectProps> = ({ t, choice }) => {
     <div class="set-select">
       <FilterSelect
         label={t("sets")}
-        choices={choice.sets.value.map(({ set }) => ({ id: set, name: nameOfSet(set, t) }))}
+        choices={choice.sets.value.map(({ set }) => ({
+          id: set,
+          name: nameOfSet(set, t, choice.names.value),
+        }))}
         picked={shown?.set ?? ""}
         onPick={choice.toSet}
         isAlwaysPicked

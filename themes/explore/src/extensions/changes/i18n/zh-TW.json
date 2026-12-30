@@ -38,6 +38,8 @@
   "neverChanged": "我們現有的版本都沒有改動過這一項。",
   "onLatest": "開啟最新版本",
   "noMatch": "沒有名稱包含這些文字的變動。",
+  "balance": "平衡調整",
+  "matchRules": "對戰規則",
   "noNumbers": "數值沒有變動。",
   "rawValues": "遊戲檔案中的數值",
   "files": "檔案",

@@ -5,7 +5,7 @@
 import { batch, computed, signal } from "@preact/signals";
 import type { PageExt } from "../../../../api";
 import { type Shot, viewFrom } from "../../../../lib/scene/view.ts";
-import { FLOOR, machineFor } from "../../../../lib/tiles/machines.ts";
+import { FLOOR, machineFor, TILE_GUARD } from "../../../../lib/tiles/machines.ts";
 import { createTileRenderer, type TileRenderer } from "../../../../lib/tiles/renderer.ts";
 import { createTiles, type Tiles } from "../../../../lib/tiles/tiles.ts";
 import { newPage, pageDepth } from "../../../../lib/view-pages.ts";
@@ -27,9 +27,6 @@ import { createWalk, EYES, type Stick, shotOf, type Walk } from "./walk.ts";
 export type Status = "loading" | "ready" | "none" | "missing" | "failed";
 export type WorldViewer = ReturnType<typeof createWorldViewer>;
 
-/** what the guard over a crash notes in the tab, and that it knows two weights: what the machine can do, and as
- *  little as there is */
-const GUARD = { name: "tiles", levels: 2, first: 0 };
 /** from higher than this, in metres over the ground, the scenery round a map would lie over it */
 const HIGH_UP = 30;
 /** the address follows the camera once that has been still for so many ms */
@@ -48,7 +45,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
   const version = ext.route.patch || ext.route.home;
   const isPhone = matchMedia("(pointer: coarse)").matches;
   const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const guard = createGuard(tabStore(), GUARD);
+  const guard = createGuard(tabStore(), TILE_GUARD);
 
   const status = signal<Status>("loading");
   /** how far the map is, 0 to 1 */
@@ -67,6 +64,11 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     list.value?.groups.flatMap(({ maps }) => maps).find((candidate) => candidate.id === id.value),
   );
   const name = computed(() => entry.value?.name ?? "");
+  /** what an address without a map opens: the usual one, or the first that the version has */
+  const usual = () => {
+    const maps = list.value?.groups.flatMap((group) => group.maps) ?? [];
+    return (maps.find((candidate) => candidate.id === game.first) ?? maps[0])?.id ?? game.first;
+  };
   const callouts = computed((): Callout[] =>
     [...(entry.value?.world.places ?? [])].sort((one, other) => one.name.localeCompare(other.name)),
   );
@@ -90,7 +92,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     tiles?.clear();
     floors = undefined;
     batch(() => {
-      id.value = map || game.first;
+      id.value = map || usual();
       status.value = "loading";
       progress.value = 0;
       isWalking.value = stay.eyes !== undefined;
@@ -99,6 +101,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     try {
       const hasMaps = await loadList();
       stopped.throwIfAborted();
+      id.value = map || usual();
       const { value: opened } = entry;
       showSubject(map && opened ? { name: opened.name, params: { map } } : undefined);
       if (!opened) {
@@ -182,7 +185,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
       clearTimeout(saving);
       const picked = readAddress(location);
       const { value: shown } = entry;
-      if ((picked.map || game.first) !== id.value || status.value !== "ready" || !shown) {
+      if ((picked.map || usual()) !== id.value || status.value !== "ready" || !shown) {
         open(picked);
         return;
       }

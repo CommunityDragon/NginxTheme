@@ -153,6 +153,34 @@ export const SUBJECT_PAGES: Record<
       "{name} in {g}: what every patch since January 2021 changed, number by number.",
     ],
   },
+  "agents.numbers": {
+    title: ["seo.weaponStats", "Weapon stats"],
+    description: [
+      "seo.s.weaponStats",
+      "{g}: price, damage, fire rate and magazine of every weapon in one table, and any of them side by side.",
+    ],
+  },
+  "agents.rules": {
+    title: ["seo.matchRules", "Match rules"],
+    description: [
+      "seo.s.matchRules",
+      "{g}: the money for wins, losses and kills, the times of the spike, the shields, and what each mode does differently.",
+    ],
+  },
+  "agents.patches": {
+    title: ["seo.balance", "Balance changes"],
+    description: [
+      "seo.s.balance",
+      "{g}: every patch that changed the numbers of agents, weapons or rules, the newest first.",
+    ],
+  },
+  "agents.patch": {
+    title: ["seo.balance", "Balance changes"],
+    description: [
+      "seo.s.balancePatch",
+      "Patch {name} of {g}: every number of agents, weapons and rules that it changed, before and after.",
+    ],
+  },
   "tftset.old": {
     title: ["tools.tftset", "TFT champions and traits"],
     description: ["seo.s.tftold", "{name} in {g}: all real numbers from an earlier patch."],
