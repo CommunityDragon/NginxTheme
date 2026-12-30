@@ -125,6 +125,7 @@ extension with no code ([guide](src/extensions/README.md#games)).
 | `tooling/store/`         | the tests of what the page accepts from an added extension                                                                                                              |
 | `tooling/local-tiles.ts` | the tiles of maps from a folder, for the dev server ([Map tiles](#map-tiles))                                                                                           |
 | `tooling/toaster/`       | measures a map page on the weakest machine: `npm run toaster` ([Map tiles](#map-tiles))                                                                                 |
+| `tooling/drill/`         | opens every page with things in it that no game has yet: `npm run drill` ([The fire drill](#the-fire-drill))                                                            |
 | `tooling/tiles.sh`       | makes the home tiles' images                                                                                                                                            |
 
 ### The pages
@@ -174,7 +175,7 @@ finds the closest folder that exists); the 500 offers a retry of the same addres
 | change what loads on a page                       | the extension's manifest: its contributions, or `start` and `prefetch`                                                                                                                                                                                                                                                      |
 | add a language                                    | [i18n](#i18n-and-the-theme-without-a-flash)                                                                                                                                                                                                                                                                                 |
 
-Two rules hold everywhere:
+Three rules hold everywhere:
 
 - Anything bigger than a few lines is an extension, not core. Core is on every page, and each
   byte of it counts.
@@ -183,6 +184,11 @@ Two rules hold everywhere:
   `x`/`y` geometry, `id`, `ctx`, the translators `t` and `tn`, whole words such as `ok` and `go`, and
   fields of a stored or wire format that must not change). The list and its reasons are at the top of
   that file.
+- Nothing that a game can get more of is written by name: no list of roles, rarities, kinds of items
+  or languages that has to be longer after a patch. What is new has its name, its place and its
+  picture from the files, or else the makers' own word, written properly, after everything the page
+  knows (`src/lib/words.ts`). A page may know today's ids to translate or to order them, as long as
+  one it does not know is as complete. `npm run drill` shows whether it is ([The fire drill](#the-fire-drill)).
 
 ## 3. Imports
 
@@ -404,6 +410,22 @@ one; the structure check covers R19 and R22, the rest is review.
 | R23 | Stepdown order: the exported entry first, its helpers below it in the order it calls them, as `function` declarations. A `const` arrow cannot run before its own line, so a helper called while the module is still setting up must be a `function`. | [O] Clean Code; [T] Peitek 2020 (gaze) |
 | R24 | Order by meaning, never by date added: a new helper goes under its first caller, not at the bottom.                                                                                                                                                  | [O] Google Java                        |
 | R25 | Before wrapping a long condition or chain, pull out named consts; otherwise accept Biome's wrapping.                                                                                                                                                 | [O] Google Java; [M] Buse 2010         |
+
+### The fire drill
+
+A new champion, a new set or a new kind of round must work on the day it comes, with nobody here
+changing anything. `npm run drill` tries it: it stands in front of a dev server (`PORT=5173`, or an address
+as its argument), gives each game a version that does not exist, and opens every page about it 1280 and
+390 wide. For each page it says whether the new things are there with a name and a picture, and whether
+there is a raw key, a broken picture, an error in the console or something wider than the page.
+
+- What is new is in `tooling/drill/games/`, a file for each game. It is a copy of something real with
+  another id, so the rest of the page is the real one.
+- `--game=val` and `--page=show=passes` open only some of the pages, `--shots=<folder>` keeps pictures of those
+  that fail, and `--keep` leaves the server open to look at them by hand.
+- It needs the live files and takes about two minutes, so it is not a part of the tests. Run it after a change to
+  how a game's files are read or shown, and add a page to it with every new view.
+- What it copies can be gone one day. Then it says which one, and another has to take its place.
 
 ### Before you send a change
 
