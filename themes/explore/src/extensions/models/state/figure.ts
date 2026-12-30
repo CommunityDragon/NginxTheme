@@ -10,6 +10,7 @@ import { compose, IDENTITY, type Matrix, multiply } from "../../../lib/scene/mat
 import type { StagedFigure } from "../../../lib/viewer/player.ts";
 import { FROM_THE_PLAYER, partsInTheWay } from "./arena.ts";
 import { type GlbFile, type GltfNode, type GltfPrimitive, readGlb } from "./glb.ts";
+import { createOutfit, type Outfit, openPicture } from "./outfit.ts";
 
 /** the game's units are centimetres */
 const SCALE = 100;
@@ -20,6 +21,10 @@ const NO_SCALE = [1, 1, 1];
 /** what is on the stage */
 export interface Model extends StagedFigure {
   file: GlbFile;
+  /** what each part is in the file */
+  primitives: Map<MeshPart, GltfPrimitive>;
+  /** what its parts are made of, for a game whose models come in several colours */
+  outfit?: Outfit;
 }
 
 /** the model in a .glb with the clips it is listed with */
@@ -33,15 +38,23 @@ export async function openModel(bytes: ArrayBuffer, clips: ClipList): Promise<Mo
   return { ...figure, textures, clips: figure.skeleton ? clips : NO_CLIPS };
 }
 
+/** the same for a model with surfaces and colours; it comes in `colour` */
+export async function openDressed(
+  bytes: ArrayBuffer,
+  clips: ClipList,
+  colour: string,
+): Promise<Model> {
+  const { pictures: _, ...figure } = readFigure(bytes);
+  const outfit = createOutfit(figure.file, figure.primitives);
+  await outfit.wear(colour);
+  return { ...figure, outfit, textures: new Map(), clips: figure.skeleton ? clips : NO_CLIPS };
+}
+
 /** the pictures that the parts wear */
 async function imagesOf(file: GlbFile, wanted: Set<number>) {
   const images = new Map<number, ImageBitmap | undefined>();
   const work = [...wanted].map(async (image) => {
-    const picture = await createImageBitmap(file.picture(image), {
-      premultiplyAlpha: "none",
-      colorSpaceConversion: "none",
-    }).catch(() => undefined);
-    images.set(image, picture);
+    images.set(image, await openPicture(file, image));
   });
   await Promise.all(work);
   return images;
@@ -58,13 +71,19 @@ export function readFigure(bytes: ArrayBuffer) {
   const solid = new Set<MeshPart>();
   const cuts = new Map<MeshPart, number>();
   const oneSided = new Set<MeshPart>();
+  const all = new Map<MeshPart, GltfPrimitive>();
+  /** the nodes with a mesh that has no joints of its own: a magazine hangs on one of the gun's */
+  const hangers = skin ? nodes.flatMap((node, i) => (isHanger(node) ? [i] : [])) : [];
 
   for (const [index, { primitives }] of meshes.entries()) {
     const places = nodes.flatMap((node, i) => (node.mesh === index ? [i] : []));
     const copies = skin ? undefined : places.map((node) => placeOf(node, nodes, parents));
+    const hanger = hangers.indexOf(places[0]);
+    const influence = hanger < 0 ? 0 : (skin?.joints.length ?? 0) + hanger;
     for (const primitive of places.length > 0 ? primitives : []) {
-      const part = mesh.add(file, primitive);
+      const part = mesh.add(file, primitive, influence);
       part.copies = copies;
+      all.set(part, primitive);
 
       const material = materials[primitive.material ?? -1] ?? {};
       const { alphaMode = "OPAQUE", alphaCutoff = 0.5, doubleSided } = material;
@@ -83,7 +102,7 @@ export function readFigure(bytes: ArrayBuffer) {
     }
   }
 
-  const skeleton = skin && skeletonOf(file, nodes, parents, skin);
+  const skeleton = skin && skeletonOf(file, nodes, parents, skin, hangers);
   return {
     file,
     bin: {},
@@ -92,6 +111,8 @@ export function readFigure(bytes: ArrayBuffer) {
     mesh: mesh.whole(),
     skeleton,
     pictures,
+    /** what each part is in the file */
+    primitives: all,
     solid,
     cuts,
     oneSided,
@@ -100,6 +121,8 @@ export function readFigure(bytes: ArrayBuffer) {
     outlook: skeleton ? undefined : FROM_THE_PLAYER,
   };
 }
+
+const isHanger = ({ mesh, skin }: GltfNode) => mesh !== undefined && skin === undefined;
 
 /** each node's parent, -1 for one without */
 function parentsOf(nodes: GltfNode[]) {
@@ -135,6 +158,7 @@ function skeletonOf(
   nodes: GltfNode[],
   parents: number[],
   skin: { joints: number[]; inverseBindMatrices: number },
+  hangers: number[],
 ): Skeleton {
   const matrices = file.numbers(skin.inverseBindMatrices) as Float32Array;
   const top = nodes.length;
@@ -149,7 +173,7 @@ function skeletonOf(
   });
   const rest = { translation: NO_MOVE, rotation: NO_TURN, scale: [SCALE, SCALE, SCALE] };
   joints.push({ name: "", parent: -1, rest, inverseBind: IDENTITY });
-  return { joints, influences: Uint16Array.from(skin.joints) };
+  return { joints, influences: Uint16Array.from([...skin.joints, ...hangers]) };
 }
 
 /** puts the parts of a file together to one mesh; those that share their vertices do so in it too */
@@ -165,7 +189,7 @@ function createMesh() {
   let vertexCount = 0;
   let indexCount = 0;
 
-  function addVertices(file: GlbFile, { attributes }: GltfPrimitive) {
+  function addVertices(file: GlbFile, { attributes }: GltfPrimitive, influence: number) {
     const {
       POSITION = 0,
       NORMAL,
@@ -188,8 +212,10 @@ function createMesh() {
     positions.push(places);
     normals.push(listOf(NORMAL, 3));
     uvs.push(listOf(texel, 2));
-    influences.push(listOf(joints, 4));
-    // what has no joints follows the one there is
+    // what has no joints follows the one it hangs on
+    influences.push(
+      joints === undefined ? new Uint16Array(count * 4).fill(influence) : file.numbers(joints),
+    );
     weights.push(
       weight === undefined
         ? Float32Array.from({ length: count * 4 }, (_, i) => (i % 4 === 0 ? 1 : 0))
@@ -199,8 +225,9 @@ function createMesh() {
   }
 
   return {
-    add(file: GlbFile, primitive: GltfPrimitive) {
-      const start = addVertices(file, primitive);
+    /** `influence` is what moves a part without joints of its own */
+    add(file: GlbFile, primitive: GltfPrimitive, influence: number) {
+      const start = addVertices(file, primitive, influence);
       const own = file.numbers(primitive.indices).map((vertex) => vertex + start);
       const part: MeshPart = {
         name: primitive.extras?.part ?? "",

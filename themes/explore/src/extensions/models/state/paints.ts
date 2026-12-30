@@ -1,0 +1,148 @@
+// The few paints that tell the colours of a model apart, for those that the game has no swatch of. They are
+// taken from the model's own pictures, at the spots of the model that change from colour to colour: the skin
+// of a fighter is the same in all of them and says nothing.
+import type { Mesh, MeshPart } from "../../../lib/character/skn.ts";
+import type { GlbFile, GltfPrimitive } from "./glb.ts";
+import { surfacesOf } from "./surface.ts";
+
+/** so many spots of a part say well enough what it looks like */
+const SPOTS = 240;
+/** the parts that are looked at, the largest first: eyes and buckles are too small for a swatch */
+const PARTS = 4;
+/** the pictures are looked at this small */
+const SIDE = 64;
+const MOST_PAINTS = 3;
+/** paints that are closer than this are one, of 255 */
+const LIKENESS = 60;
+
+type Paint = [red: number, green: number, blue: number];
+
+/** a spot on the model: where it is in the picture of its part, and how large it is */
+interface Spot {
+  part: MeshPart;
+  pixel: number;
+  size: number;
+}
+
+/** what the page needs of a model for it */
+export interface Painted {
+  file: GlbFile;
+  mesh: Mesh;
+  primitives: Map<MeshPart, GltfPrimitive>;
+}
+
+/** the paints of each colour as CSS colours, by its id */
+export async function paintsOf({ file, mesh, primitives }: Painted, colours: string[]) {
+  const spots = spotsOn(mesh);
+  const read = createReader(file);
+  const seen: Paint[][] = [];
+  for (const colour of colours) {
+    const surfaces = surfacesOf(file, primitives, colour);
+    const pixels = new Map<MeshPart, Uint8ClampedArray | undefined>();
+    for (const part of new Set(spots.map((spot) => spot.part))) {
+      pixels.set(part, await read(surfaces.get(part)?.pictures.colour));
+    }
+    seen.push(spots.map(({ part, pixel }) => paintAt(pixels.get(part), pixel)));
+  }
+
+  const weights = spots.map(({ size }, i) => size * changeOf(seen.map((paints) => paints[i])));
+  return new Map(colours.map((colour, i) => [colour, mostOf(seen[i], weights).map(asCss)]));
+}
+
+const paintAt = (pixels: Uint8ClampedArray | undefined, pixel: number): Paint =>
+  pixels ? [pixels[pixel * 4], pixels[pixel * 4 + 1], pixels[pixel * 4 + 2]] : [128, 128, 128];
+
+const asCss = (paint: Paint) => `rgb(${paint.map(Math.round).join(" ")})`;
+
+/** some triangles of the largest parts, each with its area */
+function spotsOn({ parts, indices, positions, uvs }: Mesh): Spot[] {
+  const cornerOf = (vertex: number) => positions.subarray(vertex * 3, vertex * 3 + 3);
+  const all = parts.map((part) => {
+    const { firstIndex, indexCount } = part;
+    const step = Math.max(1, Math.floor(indexCount / 3 / SPOTS));
+    const spots: Spot[] = [];
+    for (let i = firstIndex; i + 2 < firstIndex + indexCount; i += step * 3) {
+      const corners = [indices[i], indices[i + 1], indices[i + 2]];
+      const size = areaOf(corners.map(cornerOf)) * step;
+      const [across, down] = [0, 1].map((k) => {
+        const middle = corners.reduce((sum, vertex) => sum + uvs[vertex * 2 + k], 0) / 3;
+        return Math.min(SIDE - 1, Math.floor((middle - Math.floor(middle)) * SIDE));
+      });
+      spots.push({ part, pixel: down * SIDE + across, size });
+    }
+    return { spots, size: spots.reduce((sum, spot) => sum + spot.size, 0) };
+  });
+  return all
+    .sort((a, b) => b.size - a.size)
+    .slice(0, PARTS)
+    .flatMap(({ spots }) => spots);
+}
+
+function areaOf([first, second, third]: Float32Array[]) {
+  const [x, y, z] = [0, 1, 2].map((k) => second[k] - first[k]);
+  const [otherX, otherY, otherZ] = [0, 1, 2].map((k) => third[k] - first[k]);
+  return Math.hypot(y * otherZ - z * otherY, z * otherX - x * otherZ, x * otherY - y * otherX);
+}
+
+/** reads the pixels of a picture, each once */
+function createReader(file: GlbFile) {
+  const known = new Map<number, Promise<Uint8ClampedArray | undefined>>();
+  const canvas = document.createElement("canvas");
+  canvas.width = SIDE;
+  canvas.height = SIDE;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+
+  async function pixelsOf(image: number) {
+    const small = { resizeWidth: SIDE, resizeHeight: SIDE } as const;
+    const picture = await createImageBitmap(file.picture(image), small).catch(() => undefined);
+    if (!picture || !context) {
+      return undefined;
+    }
+    context.drawImage(picture, 0, 0, SIDE, SIDE);
+    picture.close();
+    return context.getImageData(0, 0, SIDE, SIDE).data;
+  }
+
+  return (image: number | undefined) => {
+    if (image === undefined) {
+      return undefined;
+    }
+    const reading = known.get(image) ?? pixelsOf(image);
+    known.set(image, reading);
+    return reading;
+  };
+}
+
+const distance = (one: Paint, other: Paint) =>
+  Math.hypot(...one.map((value, k) => value - other[k]));
+
+/** how much a spot changes from colour to colour; a little for those that never do */
+function changeOf(paints: Paint[]) {
+  const middle = [0, 1, 2].map(
+    (k) => paints.reduce((sum, paint) => sum + paint[k], 0) / paints.length,
+  ) as Paint;
+  return 2 + paints.reduce((sum, paint) => sum + distance(paint, middle), 0) / paints.length;
+}
+
+/** the paints that cover most, the one that covers the most first */
+export function mostOf(paints: Paint[], weights: number[]): Paint[] {
+  const heaps: { sum: Paint; weight: number }[] = [];
+  const middleOf = ({ sum, weight }: { sum: Paint; weight: number }) =>
+    sum.map((value) => value / weight) as Paint;
+
+  for (const [i, paint] of paints.entries()) {
+    const weight = weights[i];
+    const heap = heaps.find((one) => distance(middleOf(one), paint) < LIKENESS);
+    if (heap) {
+      heap.sum = heap.sum.map((value, k) => value + paint[k] * weight) as Paint;
+      heap.weight += weight;
+    } else if (weight > 0) {
+      heaps.push({ sum: paint.map((value) => value * weight) as Paint, weight });
+    }
+  }
+
+  const [first, ...others] = heaps.sort((a, b) => b.weight - a.weight);
+  // a paint that is hardly there is no part of the swatch
+  const kept = first ? [first, ...others.filter(({ weight }) => weight > first.weight / 8)] : [];
+  return kept.slice(0, MOST_PAINTS).map(middleOf);
+}
