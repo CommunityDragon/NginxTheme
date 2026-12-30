@@ -109,4 +109,4 @@ async function toImage(blob: Blob) {
 }
 
 /** a small screen that is touched, whose graphics card shares the memory of everything else */
-const isOnPhone = () => matchMedia("(pointer: coarse) and (max-width: 860px)").matches;
+export const isOnPhone = () => matchMedia("(pointer: coarse) and (max-width: 860px)").matches;

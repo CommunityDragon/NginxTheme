@@ -14,7 +14,8 @@ import { type Bounds, type Light, readSettings } from "./settings.ts";
 
 export interface LoadedMap {
   id: string;
-  geometry: MapGeometry;
+  /** its vertices and triangles; a phone lets go of them once they are on the card (viewer.ts) */
+  geometry: MapGeometry | undefined;
   pieces: Piece[];
   /** what stands on it (figures.ts) */
   placements: Placement[];

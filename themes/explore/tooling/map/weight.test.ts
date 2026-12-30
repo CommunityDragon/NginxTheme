@@ -1,7 +1,7 @@
 // How much of a map a device gets, and what a tab remembers when a map was too much for it.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createKeeper, WEIGHTS } from "../../src/extensions/map/state/world/weight.ts";
+import { createKeeper, WEIGHTS } from "../../src/extensions/map/state/weight.ts";
 
 const [COMPUTER, PHONE, LIGHT] = WEIGHTS;
 

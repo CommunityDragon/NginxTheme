@@ -8,6 +8,7 @@ import { type Shot, viewFrom } from "../../../../lib/scene/view.ts";
 import { newPage, pageDepth } from "../../../../lib/view-pages.ts";
 import { showSubject } from "../../../../lib/view-subject.ts";
 import { createClock } from "../clock.ts";
+import { createKeeper, tabStore, watchStage } from "../weight.ts";
 import { type Picked, readAddress, type Stay, writeAddress } from "./address.ts";
 import { footOf } from "./callouts.ts";
 import { type Floors, floorsOf } from "./floors.ts";
@@ -20,7 +21,6 @@ import type { Overview } from "./overview.ts";
 import { readWorld } from "./reader.ts";
 import { createWorldRenderer, type WorldRenderer } from "./renderer.ts";
 import { createWalk, type Stick, shotOf, type Walk } from "./walk.ts";
-import { createKeeper, tabStore } from "./weight.ts";
 
 /** `none` is a version without maps, `missing` a map that it does not have */
 export type Status = "loading" | "ready" | "none" | "missing" | "failed";
@@ -392,24 +392,11 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     };
     start();
 
-    const onLost = (e: Event) => {
-      e.preventDefault();
-      // a phone may take the graphics card away from a page in the background; from one in sight, it was too much
-      if (!document.hidden) {
-        keeper.lighten();
-      }
-    };
-    canvas.addEventListener("webglcontextlost", onLost, { signal: gone });
-    canvas.addEventListener("webglcontextrestored", start, { signal: gone });
-
-    const onSight = () => (document.hidden || !entry.value ? keeper.rest() : keeper.begin());
-    document.addEventListener("visibilitychange", onSight, { signal: gone });
-    window.addEventListener("pagehide", keeper.rest, { signal: gone });
-    window.addEventListener("pageshow", onSight, { signal: gone });
+    const isOpen = () => entry.value !== undefined;
+    watchStage(canvas, { keeper, isOpen, onRestored: start, signal: gone });
     const watch = new ResizeObserver(redraw);
     watch.observe(canvas);
     gone.addEventListener("abort", () => {
-      keeper.rest();
       watch.disconnect();
       clock.stop();
       clearTimeout(saving);

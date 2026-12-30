@@ -6,6 +6,7 @@ import type { Pixels } from "./colors.ts";
 import { grassIn, type LoadedMap } from "./files.ts";
 import { canBeSaved, writeMapGlb } from "./glb.ts";
 import type { Group } from "./group.ts";
+import type { MapGeometry } from "./mapgeo.ts";
 import type { Piece } from "./renderer.ts";
 
 /** how many pictures are fetched at the same time */
@@ -17,6 +18,7 @@ export interface SaveRequest {
   root: string;
   name: string;
   map: LoadedMap;
+  geometry: MapGeometry;
   /** what shows now */
   pieces: Piece[];
   /** who stands there now, each group with only those places, and the map's clock */
@@ -35,7 +37,7 @@ export interface SaveRequest {
 }
 
 /** the file, and how many of its pictures could not be loaded */
-export async function makeMapGlb({ root, map, images, signal, ...request }: SaveRequest) {
+export async function makeMapGlb({ root, map, geometry, images, signal, ...request }: SaveRequest) {
   const pieces = request.pieces.filter(canBeSaved);
   if (pieces.length === 0) {
     throw new Error("nothing on this map fits in a .glb");
@@ -85,7 +87,7 @@ export async function makeMapGlb({ root, map, images, signal, ...request }: Save
   try {
     const file = await writeMapGlb({
       name: request.name,
-      geometry: map.geometry,
+      geometry,
       pieces,
       figures: request.figures,
       seconds: request.seconds,

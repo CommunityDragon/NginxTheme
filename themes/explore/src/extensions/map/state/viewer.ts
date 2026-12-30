@@ -13,10 +13,11 @@ import { createFlight, type Flight } from "./flight.ts";
 import type { Group } from "./group.ts";
 import { type Layers, whatShows, whoStands, writtenIn } from "./layers.ts";
 import { loadMaps, type MapList, wordsOf } from "./names.ts";
-import { loadPictures } from "./pictures.ts";
+import { isOnPhone, loadPictures } from "./pictures.ts";
 import type { Placement } from "./placements.ts";
 import { createMapRenderer, type MapRenderer, type Piece } from "./renderer.ts";
 import { makeMapGlb } from "./save.ts";
+import { createKeeper, tabStore, watchStage } from "./weight.ts";
 
 /** "empty" is a map whose file has nothing to draw */
 export type Status = "loading" | "ready" | "empty" | "missing" | "failed";
@@ -30,6 +31,10 @@ export function createMapViewer(ext: PageExt) {
   const root = patchRoot(ext.CD);
   const opened = mapOf(ext.route.prefix, location.search);
   const first = readPicks(location.hash);
+  /** a phone has no room for a second copy of what is on the graphics card: it gets that again when needed */
+  const isSlim = isOnPhone();
+  const keeper = createKeeper(tabStore(), isSlim);
+  const { hasExtras } = keeper.weight();
 
   const status = signal<Status>("loading");
   /** how far the map's shape is, 0 to 1 */
@@ -43,9 +48,9 @@ export function createMapViewer(ext: PageExt) {
   );
   const list = signal<MapList | undefined>(undefined);
   /** whether what stands on the map shows: turrets, monsters, animals */
-  const hasFigures = signal(!first.isBare);
+  const hasFigures = signal(hasExtras && !first.isBare);
   /** whether its effects play: fires, waterfalls, glows */
-  const hasEffects = signal(!first.isPlain);
+  const hasEffects = signal(hasExtras && !first.isPlain);
   /** says which of them stand there */
   const stands = computed(() =>
     map.value ? whoStands(map.value.rules, layers.value) : () => false,
@@ -92,15 +97,18 @@ export function createMapViewer(ext: PageExt) {
       await listed;
       const loaded = await loadMap(root, id.value, entry.value?.size ?? 0, downloads);
       stopped.throwIfAborted();
+      keeper.begin();
       show(loaded, picks);
       const isShown = (piece: Piece) => shows.value(piece);
       fetchFigures(downloads);
       fetchEffects(stopped);
       pictured = loadPictures(root, loaded, isShown, downloads, (path, image) => {
-        if (image) {
+        renderer?.setPicture(path, image);
+        if (isSlim) {
+          image?.close();
+        } else if (image) {
           images.set(path, image);
         }
-        renderer?.setPicture(path, image);
         redrawSoon();
       });
       await pictured;
@@ -199,7 +207,6 @@ export function createMapViewer(ext: PageExt) {
       return;
     }
     const { signal: stopped } = load;
-    const pieces = saved.pieces.filter(shows.value);
     const { layers: versions, start } = saved.choices;
     const { layer } = layers.value;
     const version = layer === start.layer ? undefined : versions.find(({ bit }) => bit === layer);
@@ -207,12 +214,19 @@ export function createMapViewer(ext: PageExt) {
 
     try {
       await gathered;
+      const { geometry, pieces } = saved.geometry
+        ? saved
+        : await loadMap(root, saved.id, entry.value?.size ?? 0, current);
       stopped.throwIfAborted();
+      if (!geometry) {
+        return;
+      }
       const { file, missing } = await makeMapGlb({
         root,
         name: name.value,
         map: saved,
-        pieces,
+        geometry,
+        pieces: pieces.filter(shows.value),
         figures: standing(),
         seconds: clock.seconds(),
         layer,
@@ -282,14 +296,20 @@ export function createMapViewer(ext: PageExt) {
     const start = () => {
       renderer = createMapRenderer(canvas);
       canDraw.value = renderer !== undefined;
-      upload();
-      redraw();
+      if (keeper.isTooMuch()) {
+        load.abort();
+        status.value = "failed";
+      } else if (isSlim && map.value) {
+        open({ layers: layers.value, stand: flight?.stand() });
+      } else {
+        upload();
+        redraw();
+      }
     };
     start();
 
-    // a phone may take the graphics card away from a page in the background
-    canvas.addEventListener("webglcontextlost", (e) => e.preventDefault(), { signal: gone });
-    canvas.addEventListener("webglcontextrestored", start, { signal: gone });
+    const isOpen = () => map.value !== undefined;
+    watchStage(canvas, { keeper, isOpen, onRestored: start, signal: gone });
     const watch = new ResizeObserver(redraw);
     watch.observe(canvas);
     gone.addEventListener("abort", () => {
@@ -302,8 +322,12 @@ export function createMapViewer(ext: PageExt) {
   }
 
   function upload() {
-    if (renderer && map.value) {
-      renderer.setMap(map.value.geometry, map.value.pieces);
+    const { value: shown } = map;
+    if (renderer && shown?.geometry) {
+      renderer.setMap(shown.geometry, shown.pieces);
+      if (isSlim) {
+        shown.geometry = undefined;
+      }
       for (const [path, image] of images) {
         renderer.setPicture(path, image);
       }
