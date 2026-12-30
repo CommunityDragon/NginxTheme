@@ -1,8 +1,8 @@
 // The colour that a model is in, with the pictures for it. All colours of a model are in its file, so another one
 // is there as soon as its pictures are unpacked; the last few stay unpacked.
 import type { MeshPart } from "../../../lib/character/skn.ts";
-import type { GlbFile, GltfPrimitive } from "./glb.ts";
-import { type Surface, surfacesOf } from "./surface.ts";
+import { type GlbFile, type GltfPrimitive, openPicture } from "../../../lib/scene/glb-reader.ts";
+import { type Surface, surfacesOf } from "../../../lib/scene/surface.ts";
 
 /** pictures of so many colours stay unpacked: one takes 30 MB of a phone */
 const KEPT_COLOURS = 3;
@@ -89,10 +89,3 @@ function numbersOf(surfaces: Map<MeshPart, Surface>) {
   const numbers = [...surfaces.values()].flatMap(({ pictures }) => Object.values(pictures));
   return new Set(numbers.filter((number) => number !== undefined));
 }
-
-/** a picture of the file as it is, undefined for one that the browser cannot read */
-export const openPicture = (file: GlbFile, image: number): Promise<ImageBitmap | undefined> =>
-  createImageBitmap(file.picture(image), {
-    premultiplyAlpha: "none",
-    colorSpaceConversion: "none",
-  }).catch(() => undefined);

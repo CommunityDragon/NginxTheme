@@ -1,7 +1,7 @@
 // Reads a .glb (glTF 2.0, binary): the JSON that says what is there, and the numbers and pictures in the run of
-// bytes after it. Only what the files of the game's models have; anything else is a FormatError.
-import { FormatError } from "../../../lib/scene/bytes.ts";
-import type { Transform } from "../../../lib/scene/matrix.ts";
+// bytes after it. Only what the files of the games' models and maps have; anything else is a FormatError.
+import { FormatError } from "./bytes.ts";
+import type { Transform } from "./matrix.ts";
 
 const MAGIC = 0x46546c67;
 const JSON_CHUNK = 0x4e4f534a;
@@ -133,6 +133,13 @@ export function readGlb(buffer: ArrayBuffer): GlbFile {
     },
   };
 }
+
+/** a picture of the file as it is, undefined for one that the browser cannot read */
+export const openPicture = (file: GlbFile, image: number): Promise<ImageBitmap | undefined> =>
+  createImageBitmap(file.picture(image), {
+    premultiplyAlpha: "none",
+    colorSpaceConversion: "none",
+  }).catch(() => undefined);
 
 /** the arrays that read numbers as they lie in the file. All computers with a browser have the lowest byte
  *  first, as the file does */

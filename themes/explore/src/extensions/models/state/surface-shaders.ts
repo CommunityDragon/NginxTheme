@@ -2,6 +2,7 @@
 // stand in the light of a studio that turns with the camera, so that metal has something to mirror; 2XKO's
 // colours are painted on and have a contour, as in its fights.
 import { SKINNING } from "../../../lib/character/rig.ts";
+import { ENCODED } from "../../../lib/scene/srgb.ts";
 
 /** the units that the pictures are bound to; the joints' matrices are in unit 1 (lib/viewer/renderer) */
 export const UNITS = { colour: 0, metal: 2, relief: 3, shade: 4, glow: 5 };
@@ -35,12 +36,7 @@ uniform vec4 tint;
 /** from how much alpha on it is there, 0 for all of it; -1 when alpha is how solid it is */
 uniform float cut;
 out vec4 color;
-
-vec3 encoded(vec3 light) {
-  vec3 low = light * 12.92;
-  vec3 high = 1.055 * pow(max(light, 0.0), vec3(1.0 / 2.4)) - 0.055;
-  return mix(high, low, lessThanEqual(light, vec3(0.0031308)));
-}`;
+${ENCODED}`;
 
 /** the colour as it is painted */
 export const PAINTED_FRAGMENT = `${HEAD}

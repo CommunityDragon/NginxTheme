@@ -670,7 +670,8 @@ characters too:
 
 What this viewer and the next one share is in `src/lib/scene/`: reading bytes (`bytes`), sums with places
 and turns (`matrix`), the numbers Riot has for names (`name-hash`), fetching with progress (`downloads`), a few at a time (`in-line`),
-WebGL (`graphics`), the camera's projection (`view`) and putting a `.glb` together (`glb-file`).
+WebGL (`graphics`, `srgb`), the camera's projection (`view`), putting a `.glb` together (`glb-file`), and
+reading one (`glb-reader`) with what its materials say (`surface`).
 
 ### The 3D models of the other games (`models`)
 
@@ -690,10 +691,9 @@ them in the viewer above. The lists, the filter and the addresses are the ones o
 | `files`                      | what `models.json` holds, and what the page makes of it                                |
 | `library`, `lists`           | loads a version's models with the files that have their names; the lists of the page   |
 | `models`                     | the state the components read                                                          |
-| `glb`                        | reads a `.glb`: only what these files have                                             |
 | `figure`, `motion`, `clips`  | a `.glb` as the player wants it: mesh and joints, an animation, the clips' names       |
 | `arena`                      | where an arena is seen from, and which of its parts are off at the start               |
-| `surface`, `outfit`          | what the parts are made of in each colour of the file, and the colour that is on       |
+| `outfit`                     | the colour that is on, with its pictures                                               |
 | `painter`, `surface-shaders` | draws surfaces: metal, relief and glow, or painted colours                             |
 | `contours`                   | the line around a painted model: the way each vertex goes when the model grows         |
 | `paints`                     | the swatch of a colour that the game has no picture of, from the model's own pictures  |

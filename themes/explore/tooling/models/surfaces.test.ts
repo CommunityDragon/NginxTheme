@@ -3,9 +3,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { outwardOf } from "../../src/extensions/models/state/contours.ts";
-import { type GltfPrimitive, readGlb } from "../../src/extensions/models/state/glb.ts";
 import { mostOf } from "../../src/extensions/models/state/paints.ts";
-import { surfacesOf } from "../../src/extensions/models/state/surface.ts";
+import { type GltfPrimitive, readGlb } from "../../src/lib/scene/glb-reader.ts";
+import { surfacesOf } from "../../src/lib/scene/surface.ts";
 import { smallGlb } from "./small-glb.ts";
 
 const file = readGlb(

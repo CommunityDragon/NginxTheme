@@ -11,11 +11,11 @@ import {
   type MeshBuffers,
   type Shader,
 } from "../../../lib/scene/graphics.ts";
+import type { PictureUse, Surface } from "../../../lib/scene/surface.ts";
 import type { Painter } from "../../../lib/viewer/renderer.ts";
 import { outwardOf } from "./contours.ts";
 import type { Model } from "./figure.ts";
 import type { Outfit, Worn } from "./outfit.ts";
-import type { PictureUse, Surface } from "./surface.ts";
 import {
   CONTOUR_FRAGMENT,
   CONTOUR_VERTEX,

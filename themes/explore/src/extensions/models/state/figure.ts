@@ -6,11 +6,17 @@ import type { Texture } from "../../../lib/character/figure.ts";
 import { bareLook } from "../../../lib/character/skin.ts";
 import type { Joint, Skeleton } from "../../../lib/character/skl.ts";
 import type { Mesh, MeshPart } from "../../../lib/character/skn.ts";
+import {
+  type GlbFile,
+  type GltfNode,
+  type GltfPrimitive,
+  openPicture,
+  readGlb,
+} from "../../../lib/scene/glb-reader.ts";
 import { compose, IDENTITY, type Matrix, multiply } from "../../../lib/scene/matrix.ts";
 import type { StagedFigure } from "../../../lib/viewer/player.ts";
 import { FROM_THE_PLAYER, partsInTheWay } from "./arena.ts";
-import { type GlbFile, type GltfNode, type GltfPrimitive, readGlb } from "./glb.ts";
-import { createOutfit, type Outfit, openPicture } from "./outfit.ts";
+import { createOutfit, type Outfit } from "./outfit.ts";
 
 /** the game's units are centimetres */
 const SCALE = 100;
