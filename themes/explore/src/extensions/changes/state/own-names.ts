@@ -1,8 +1,11 @@
 // What changed in the page's language. The server's list of changes has names and sentences in English and
 // Chinese, and the games' other languages in files next to it (words.ts).
 import { riotLocale } from "../../../lib/localized.ts";
+import { cardsLocale } from "../../../lib/runeterra.ts";
 import { tftFolder } from "../../../lib/tft-old-sets.ts";
 import { setLocale } from "../../../lib/tft-set.ts";
+import { fightersLocale } from "../../../lib/two-xko.ts";
+import { agentsLocale } from "../../../lib/valorant.ts";
 import {
   changesFolder,
   type Moment,
@@ -14,22 +17,22 @@ import {
 } from "./files.ts";
 import { historyWithWords, withWords } from "./words.ts";
 
-/** the languages with names of their own, besides English and the Chinese that is there already */
-const LANGUAGES: Record<string, RegExp> = {
-  lol: /^(?!en_|zh_cn)/,
-  // which of these a version has is in lib/tft-set.ts
-  tft: /^(?!en_|zh_cn)/,
-  val: /^(?:ar_ae|de_de|es_es|es_mx|fr_fr|id_id|it_it|ja_jp|ko_kr|pl_pl|pt_br|ru_ru|th_th|tr_tr|vi_vn|zh_tw)$/,
-  "2xko": /^(?:ar_ae|de_de|es_es|es_mx|fr_fr|ja_jp|ko_kr|pt_br|th_th|tr_tr)$/,
-  lor: /^(?:de_de|es_es|es_mx|fr_fr|it_it|ja_jp|ko_kr|pl_pl|pt_br|ru_ru|th_th|tr_tr|vi_vn|zh_tw)$/,
+/** the language of each game's texts; the words go by the name Vietnamese has today */
+const LOCALES: Record<string, (version: string) => string> = {
+  lol: () => riotLocale(),
+  tft: (version) => setLocale(tftFolder(version)).replace("vn_vn", "vi_vn"),
+  val: agentsLocale,
+  "2xko": fightersLocale,
+  lor: cardsLocale,
 };
 
-/** Riot's name of the language to get a version's names in, "" when the list has them already; the words go
- *  by the name Vietnamese has today */
+/** besides English the lists have Chinese already, which is the Traditional one in 2XKO */
+const chineseIn = (game: string) => (game === "2xko" ? "zh_tw" : "zh_cn");
+
+/** Riot's name of the language to get a version's names in, "" when the list has them already */
 export function localeOfNames(game: string, version = "latest") {
-  const locale =
-    game === "tft" ? setLocale(tftFolder(version)).replace("vn_vn", "vi_vn") : riotLocale();
-  return LANGUAGES[game]?.test(locale) ? locale : "";
+  const locale = LOCALES[game]?.(version) ?? "";
+  return locale.startsWith("en_") || locale === chineseIn(game) ? "" : locale;
 }
 
 /** what a patch or a build changed, in the page's language where the game has it */

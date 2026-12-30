@@ -7,6 +7,7 @@ import type { Change, Text, Thing, Value } from "../state/files";
 import { isRounds, roundsOf } from "../state/match-rules";
 import { modeName, nameLang, nameOf } from "../state/names";
 import { sentencePairs } from "../state/sentence-pairs";
+import { isSentence, isText, isThings } from "../state/value-shapes";
 import { basisOf, everyLevel, labelOf, written } from "../state/values";
 import { ChangedSentence } from "./ChangedSentence";
 
@@ -41,7 +42,7 @@ export const ChangeRow: FunctionComponent<ChangeRowProps> = ({ t, change }) => {
     );
   }
 
-  if (SENTENCES.test(change.what)) {
+  if (isSentence(change)) {
     return (
       <div class="change change--text">
         <dt>{label}</dt>
@@ -110,21 +111,16 @@ interface SideProps {
   side: Value;
 }
 
-/** what is read, with its different words marked */
-const SENTENCES = /^(?:text|story|levelUp)$/;
-/** what is a list of names: "Rod + Tear", "Quick Attack, Fearsome" */
-const LISTS = /^(?:recipe|traits|deck|regions|tribes|keywords)$/;
+/** "Rod + Tear", while the others are lists: "Quick Attack, Fearsome" */
 const ADDED_UP = /^(?:recipe|traits)$/;
-/** what is a word: "Gold" */
-const WORDS = /^(?:role|tier|name|title|key|type|rarity|playStyle)$/;
 
-/** numbers, the parts of a recipe, or a word */
+/** the parts of a recipe, a word, or numbers */
 function Side({ change, side }: SideProps) {
-  if (LISTS.test(change.what)) {
-    return <>{namesOf(side as Thing[], ADDED_UP.test(change.what) ? " + " : ", ")}</>;
+  if (isThings(side)) {
+    return <>{namesOf(side, ADDED_UP.test(change.what) ? " + " : ", ")}</>;
   }
-  if (WORDS.test(change.what)) {
-    return <>{nameOf(side as Text)}</>;
+  if (isText(side)) {
+    return <>{nameOf(side)}</>;
   }
   return <span title={everyLevel(change, side) || undefined}>{written(change, side)}</span>;
 }

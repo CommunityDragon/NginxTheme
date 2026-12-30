@@ -58,6 +58,10 @@ export const description: Description = {
     ]),
     "/{patch}/champions": operation("All champions", "application/json", [PATCH]),
     "/{patch}/item/{itemId}": operation("Item", "image/png", [PATCH, part("itemId", "3089")]),
+    "/{patch}/objective/{objective}": operation("Objective", "image/png", [
+      PATCH,
+      { ...part("objective", "baron"), schema: { examples: ["baron", "sand-worm"] } },
+    ]),
     "/val/{version}/agent/{agent}/portrait": operation("Portrait", "image/png", [VERSION, AGENT]),
     "/val/{version}/agent/{agent}/role-icon": operation("Role", "image/png", [VERSION, AGENT]),
     "/val/{version}/agent/{agent}/ability-icon/{ability}": operation("Ability", "image/png", [

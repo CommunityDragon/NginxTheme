@@ -3,21 +3,10 @@
 // &sticker=… and so on is one of them; with a fighter, &move=foxfire_blast is a move that is open and
 // &video=dS1 the picked one of all videos. The filters stand beside it: &of=ahri,vi&rarity=epic&q=heart.
 import { createListAddress } from "../../../lib/list-address.ts";
+import { KIND_WORDS } from "../../../lib/two-xko.ts";
 
 /** the kinds of things there are, and what the address calls one of each, as cdragon/names does */
-export const PARAMETERS = {
-  fighters: "fighter",
-  skins: "skin",
-  taunts: "taunt",
-  stickers: "sticker",
-  cards: "card",
-  titles: "title",
-  avatar: "clothes",
-  emotes: "emote",
-  finishers: "finisher",
-  stages: "stage",
-  fuses: "fuse",
-} as const;
+export const PARAMETERS = KIND_WORDS;
 
 export type ThingKind = keyof typeof PARAMETERS;
 

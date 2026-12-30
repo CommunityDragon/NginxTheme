@@ -1,7 +1,7 @@
 // What a player has to do before the shop offers a champion, and the champions, traits and items it is about.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
-import { COST_COLORS } from "../../../lib/tft-costs";
+import { costColor } from "../../../lib/tft-costs";
 import type { Unlock } from "../state/files";
 import { pictureOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
@@ -64,7 +64,7 @@ function Needed({ state, unlock }: Omit<UnlockCardProps, "t">) {
             width={24}
             height={24}
             class={lookOf(kind)}
-            style={"cost" in thing ? { borderColor: COST_COLORS[thing.cost] } : undefined}
+            style={"cost" in thing ? { borderColor: costColor(thing.cost) } : undefined}
           />
           <span lang={state.textLang}>{thing.name}</span>
         </PageLink>

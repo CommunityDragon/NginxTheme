@@ -4,14 +4,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Augment, Champion, Item, Trait } from "../../src/extensions/tftset/state/files.ts";
 import type { SetState } from "../../src/extensions/tftset/state/tftset.ts";
+import { known } from "../list-library.ts";
 
 const address = { search: "" };
-Object.assign(globalThis, { window: { CD: { lang: "en" } }, location: address });
+Object.assign(globalThis, { location: address });
 const { givenBy, statsOf } = await import("../../src/extensions/tftset/state/amounts.ts");
 const lists = await import("../../src/extensions/tftset/state/lists.ts");
 const { addressOf, picksInAddress, starsInAddress } = await import(
   "../../src/extensions/tftset/state/address.ts"
 );
+const { costColor } = await import("../../src/lib/tft-costs.ts");
 const { teamKey, teamUrl } = await import("../../src/lib/tft-team.ts");
 
 /** a name stands for itself */
@@ -110,8 +112,39 @@ test("an item of an older set can give attack damage as a plain number", () => {
   const item = { stats: { attackDamageFlat: 10, dodgeChance: 0.15 } } as unknown as Item;
   assert.deepEqual(
     givenBy(item, t).map(({ name, amount }) => `${name} ${amount}`),
-    ["stat_attackDamage +10", "stat_dodgeChance +15%"],
+    ["Attack damage +10", "Dodge chance +15%"],
   );
+});
+
+test("a stat that came later has a name, and says whether it is a share", () => {
+  const item = { stats: { armor: 20, tenacity: 0.2, extraRange: 1 } } as unknown as Item;
+  assert.deepEqual(
+    givenBy(item, known("stat_tenacity", "stat_extraRange")).map(
+      ({ name, amount }) => `${name} ${amount}`,
+    ),
+    ["text: stat_armor +20", "Tenacity +20%", "Extra range +1"],
+  );
+});
+
+test("a kind of item and a tier that came later have a heading, after the others", () => {
+  const item = (name: string, kind: string) => ({ name, kind }) as Item;
+  const items = [item("a", "relic"), item("b", "special"), item("c", "craftable")];
+  const ids = (groups: { id: string }[]) => groups.map(({ id }) => id);
+  assert.deepEqual(ids(lists.byItemKind(items)), ["craftable", "special", "relic"]);
+  // the files' own order counts more
+  const words = ["relic", "craftable", "special"].map((id) => ({ kind: "kind", id, name: "" }));
+  assert.deepEqual(ids(lists.byItemKind(items, words)), ["relic", "craftable", "special"]);
+
+  const augment = (name: string, tier: string | null) => ({ name, tier }) as Augment;
+  const augments = [augment("a", "cosmic"), augment("b", null), augment("c", "gold")];
+  assert.deepEqual(ids(lists.byTier(augments)), ["gold", "cosmic"]);
+  assert.deepEqual(ids(lists.byTier(augments, { isOld: true })), ["gold", "cosmic", lists.NO_TIER]);
+});
+
+test("a champion that costs more than any before has a colour", () => {
+  assert.equal(costColor(9), costColor(6));
+  assert.notEqual(costColor(5), costColor(6));
+  assert.equal(costColor(0), undefined);
 });
 
 test("champions stand by cost, then by name", () => {
@@ -136,7 +169,9 @@ test("an augment without a tier is not offered", () => {
 
 test("the augments of the champions of set 8, which had no tier, stand after the others", () => {
   const augment = (name: string, tier: string | null) => ({ name, tier }) as Augment;
-  const groups = lists.byTier([augment("hero", null), augment("b", "gold")], true);
+  const groups = lists.byTier([augment("hero", null), augment("b", "gold")], {
+    isOld: true,
+  });
   assert.deepEqual(
     groups.map(({ id }) => id),
     ["gold", lists.NO_TIER],

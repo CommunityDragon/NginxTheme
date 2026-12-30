@@ -15,7 +15,7 @@ import type { FightersState } from "../state/fighters";
 import type { Listed } from "../state/files";
 import { fighterOf, langOf } from "../state/library";
 import { ownerOf } from "../state/lists";
-import { iconPathOf, LOOKS, rarityOf } from "./things";
+import { iconPathOf, LOOKS, nameOf, rarityOf } from "./things";
 
 /** PageHeader's props */
 export interface PageHeaderProps {
@@ -101,8 +101,8 @@ function Facts({ t, state, shown }: { t: Translate; state: FightersState; shown:
   const owner = fighterOf(state, ownerOf(thing));
   const facts = [
     kind === "skins" && thing.isBase && t("base"),
-    "rarity" in thing && rarityOf(t, thing.rarity),
-    kind === "avatar" && t(`part_${thing.part}`),
+    "rarity" in thing && rarityOf(t, state, thing.rarity),
+    kind === "avatar" && nameOf(t, state, "part", thing.part),
     kind === "emotes" && thing.isGroup && t("forTwo"),
     kind === "fuses" && !thing.isPlayable && t("notPlayable"),
   ].filter(Boolean);

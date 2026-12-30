@@ -3,6 +3,7 @@ import type { Translate } from "../../../lib/dict.ts";
 import { createFileLibrary, type FileLibrary, lookupKey } from "../../../lib/file-library.ts";
 import { skinsLocale } from "../../../lib/skins.ts";
 import { isEnglishIn } from "../../../lib/text-language.ts";
+import { wordFor } from "../../../lib/words.ts";
 import { KINDS, type Kind } from "./address.ts";
 import type { Banner, Line, Listed, Lists, Skin, Trophy } from "./files.ts";
 
@@ -42,7 +43,7 @@ function prepareSkin(skin: Skin) {
 /** the prizes of Clash are known by their place, and the banners of the ranks by the rank */
 function prizeName(t: Translate, thing: Banner | Trophy) {
   if ("rank" in thing && thing.rank) {
-    return t(`rank_${thing.rank}`);
+    return wordFor(t, "rank", thing.rank);
   }
   const { theme, level } = thing;
   const teams = "teams" in thing && thing.teams ? t("teams", { n: thing.teams }) : "";

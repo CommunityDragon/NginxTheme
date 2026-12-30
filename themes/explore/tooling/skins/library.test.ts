@@ -41,7 +41,7 @@ test("the numbers in the files become texts", () => {
 test("what has no name is called by what it is", () => {
   const nameOf = (kind: string, thing: object) => (prepared(kind, thing) as { name: string }).name;
   assert.equal(nameOf("icons", { id: 5, name: "" }), "one_icons 5");
-  assert.equal(nameOf("banners", { id: "a", name: "", rank: "gold" }), "rank_gold");
+  assert.equal(nameOf("banners", { id: "a", name: "", rank: "gold" }), "Gold");
   assert.equal(
     nameOf("trophies", { id: "b", name: "", theme: "Ionia", teams: 8, level: 2 }),
     "Ionia · teams 8 · level 2",

@@ -3,7 +3,7 @@
 import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../api";
 import { gameUrl } from "../../../lib/game-data";
-import { COST_COLORS } from "../../../lib/tft-costs";
+import { costColor } from "../../../lib/tft-costs";
 import { softHyphenate, widthInLetters } from "../../../lib/view-tile-names";
 import type { Unit } from "../../../workers/tftplan/protocol";
 
@@ -32,7 +32,7 @@ export const UnitTile: FunctionComponent<UnitTileProps> = ({
   <button
     type="button"
     class={`unit-tile${slot ? " unit-tile--slot" : ""}${inTeam ? " is-in-team" : ""}`}
-    style={{ "--cc": COST_COLORS[unit[2]], "--w": widthInLetters(unit[1]) }}
+    style={{ "--cc": costColor(unit[2]), "--w": widthInLetters(unit[1]) }}
     title={t("tftplan.tip", {
       name: unit[1],
       cost: tn("tftplan.gold", unit[6] ?? unit[2]),

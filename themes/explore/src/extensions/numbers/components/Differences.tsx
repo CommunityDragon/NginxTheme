@@ -4,7 +4,7 @@ import type { FunctionComponent } from "preact";
 import { BeforeAfter } from "../../../components/BeforeAfter";
 import { TextDiff } from "../../../components/TextDiff";
 import type { Translate } from "../../../lib/dict";
-import { statName } from "../state/names";
+import { rarityName, statName } from "../state/names";
 import type { Difference, Since } from "../state/since";
 
 /** Differences' props */
@@ -66,7 +66,7 @@ const LABELS: Record<string, string> = {
 /** rows whose words are the game's; a cost has numbers too */
 const IN_ITS_WORDS = /^(?:cost|name|parts)$/;
 
-/** what a number is called; "" for a stat nobody has a word for */
+/** what a number is called */
 export function nameOfNumber(
   { what, isPerLevel, words }: Pick<Difference, "what" | "isPerLevel" | "words">,
   t: Translate,
@@ -94,7 +94,7 @@ function Rows({ t, rows, lang }: { t: Translate; rows: Difference[]; lang?: stri
       return NONE;
     }
     if (what === "rarity") {
-      return t(`group_${value}`);
+      return rarityName(value, t);
     }
     const isWords = IN_ITS_WORDS.test(what);
     return isWords ? (

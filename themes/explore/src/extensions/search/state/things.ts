@@ -13,57 +13,13 @@ import {
   WORDS,
   wordsOf,
 } from "../../../lib/name-fit.ts";
+import { placeIn } from "../../../lib/words.ts";
 import type { Span } from "./types";
 
 /** one entry of cdragon/names/<language>.json, or of cdragon/collectibles/ for what players of League collect */
 export interface Thing {
-  kind:
-    | "champion"
-    | "ability"
-    | "trait"
-    | "item"
-    | "rune"
-    | "augment"
-    | "card"
-    | "relic"
-    | "power"
-    | "adventure"
-    | "guardian"
-    | "board"
-    | "cardback"
-    | "fighter"
-    | "move"
-    | "skin"
-    | "taunt"
-    | "sticker"
-    | "title"
-    | "clothes"
-    | "emote"
-    | "finisher"
-    | "stage"
-    | "fuse"
-    | "agent"
-    | "weapon"
-    | "theme"
-    | "spray"
-    | "buddy"
-    | "border"
-    | "flex"
-    | "map"
-    | "mode"
-    | "rank"
-    | "shield"
-    | "currency"
-    | "colour"
-    | "pass"
-    | "bundle"
-    | "season"
-    | "event"
-    | "line"
-    | "icon"
-    | "ward"
-    | "banner"
-    | "trophy";
+  /** "champion", "item": a game can get more of them */
+  kind: string;
   /** "ahri", "3078", "01DE012"; an ability has its champion's, a move its fighter's in front of its own:
    *  "ahri/foxfire_blast", and so has an agent's ability: "wushu/Q". A colour of a skin, which only its id
    *  finds (./id-thing.ts), has the skin's */
@@ -185,7 +141,7 @@ const SLASH = "/";
 /** the files stay in sight below them */
 const MOST = 4;
 
-/** what people look for most comes first */
+/** what people look for most comes first, and a kind that is new after all others */
 const KINDS = [
   "champion",
   "fighter",
@@ -235,7 +191,7 @@ const KINDS = [
 ];
 
 const byKind = (a: Thing, b: Thing) =>
-  KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.name.length - b.name.length;
+  placeIn(KINDS, a.kind) - placeIn(KINDS, b.kind) || a.name.length - b.name.length;
 
 /** the few things that fit a search best */
 export function thingsFor(names: Names, query: string): Match[] {

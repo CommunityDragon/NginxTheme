@@ -3,6 +3,7 @@ import type { FunctionComponent } from "preact";
 import { AllNumbers } from "../../../components/AllNumbers";
 import type { Translate } from "../../../lib/dict";
 import { type Augment, numbersOf } from "../state/files";
+import { nameOf } from "../state/names";
 import type { SetState } from "../state/tftset";
 import { PageHeader } from "./PageHeader";
 import { SetText } from "./SetText";
@@ -21,7 +22,7 @@ export const AugmentPage: FunctionComponent<AugmentPageProps> = ({ t, state, aug
   const known = traits.flatMap((key) => state.byKey.traits.value.get(key) ?? []);
   return (
     <>
-      <PageHeader t={t} state={state} subtitle={tier && t(`style_${tier}`)} />
+      <PageHeader t={t} state={state} subtitle={tier && nameOf(t, state, "style", tier)} />
       <section class="numbers-card">
         <SetText t={t} state={state} markup={markup} />
         <div class="ability-card__more">

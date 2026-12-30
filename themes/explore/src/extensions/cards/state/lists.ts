@@ -2,6 +2,7 @@
 import { type Entry, filtered } from "../../../lib/filtered.ts";
 import { folded } from "../../../lib/fold.ts";
 import { newestFirst } from "../../../lib/runeterra.ts";
+import { inOrder, orderIn, placeIn } from "../../../lib/words.ts";
 import {
   COLLECTIBLES,
   type CollectibleKind,
@@ -48,7 +49,7 @@ const VALUES: { [K in ThingKind]: (thing: never) => Values } = {
     cost: [costOf(card.cost)],
     type: [card.type ?? ""],
     rarity: [card.rarity ?? ""],
-    set: [card.set],
+    set: [card.set ?? ""],
     keyword: card.keywords,
   }),
   champions: (champion: Champion) => ({
@@ -80,10 +81,12 @@ function wideFilters(library: Library, filters: Filters): Filters {
 
 const RARITIES = ["common", "rare", "epic", "legendary", "special"];
 
-const rarityOrder = ({ rarity }: { rarity: string | null }) => {
-  const at = RARITIES.indexOf(rarity ?? "");
-  return at < 0 ? RARITIES.length : at;
-};
+/** one that came later is after the others, and what has none after that */
+const rarityOrder = ({ rarity }: { rarity: string | null }) =>
+  rarity ? placeIn(RARITIES, rarity) : RARITIES.length + 1;
+
+/** what the game does not list comes after what it does */
+const UNLISTED = RARITIES.length + 2;
 
 /** what the things of a kind are in order of, before their names */
 const ORDERS: { [K in ThingKind]: (thing: never) => number } = {
@@ -91,8 +94,8 @@ const ORDERS: { [K in ThingKind]: (thing: never) => number } = {
   cards: ({ cost, picture }: Card) => (picture ? cost : Number.POSITIVE_INFINITY),
   champions: () => 0,
   relics: rarityOrder,
-  powers: (power: Power) => (power.isListed ? 0 : RARITIES.length + 1) + rarityOrder(power),
-  items: (item: Item) => (item.isListed ? 0 : RARITIES.length + 1) + rarityOrder(item),
+  powers: (power: Power) => (power.isListed ? 0 : UNLISTED) + rarityOrder(power),
+  items: (item: Item) => (item.isListed ? 0 : UNLISTED) + rarityOrder(item),
   adventures: ({ stars }: Adventure) => stars ?? Number.POSITIVE_INFINITY,
   ...forCollectibles(() => newestFirst),
 };
@@ -140,7 +143,8 @@ export const foundIn = (
     text,
   });
 
-/** the group of a thing; the title of the group is its key in the texts */
+/** the group of a thing, and the order of the groups; a kind that came later has its own after them. The title of a
+ *  group is its key in the texts */
 const GROUPS: { [K in ThingKind]: { ids: string[]; groupOf: (thing: never) => string } } = {
   cards: {
     ids: ["collectible", "others"],
@@ -167,9 +171,11 @@ const GROUPS: { [K in ThingKind]: { ids: string[]; groupOf: (thing: never) => st
 export function groupsOf(kind: ThingKind, things: Thing[]): Group[] {
   const { ids, groupOf } = GROUPS[kind];
   const idOf = groupOf as (thing: Thing) => string;
-  return ids
-    .map((id) => ({ id, kind, things: things.filter((thing) => idOf(thing) === id) }))
-    .filter((group) => group.things.length > 0);
+  return inOrder(ids, things.map(idOf)).map((id) => ({
+    id,
+    kind,
+    things: things.filter((thing) => idOf(thing) === id),
+  }));
 }
 
 /** the kinds of things that a list has */
@@ -192,19 +198,20 @@ export function choicesOf(library: Library, kind: Kind, name: FilterName): strin
   );
   used.delete("");
   const { regions, sets, words } = library.lists;
-  const wordsOf = (group: string) =>
-    words.value.filter((word) => word.kind === group).map(({ id }) => id);
+  // the game gives no name to the sets that nobody should look for
+  for (const nameless of sets.value.filter((set) => !set.name)) {
+    used.delete(nameless.id);
+  }
 
-  const inOrder: Partial<Record<FilterName, string[]>> = {
+  const orderOf = (group: string, known: string[] = []) => orderIn(words.value, group, known);
+  const orders: Partial<Record<FilterName, readonly string[]>> = {
     region: regions.value.map(({ id }) => id),
-    set: sets.value.filter((set) => set.name).map(({ id }) => id),
-    type: wordsOf("types"),
-    style: wordsOf("playStyles"),
-    rarity: kind === "cards" ? ["common", "rare", "epic", "champion"] : RARITIES,
-    source: ["champion", "adventure", "foe", "relic"],
+    set: sets.value.map(({ id }) => id),
+    type: orderOf("types"),
+    style: orderOf("playStyles"),
+    rarity: kind === "cards" ? orderOf("rarities", RARITIES) : RARITIES,
+    source: orderOf("source", ["champion", "adventure", "foe", "relic"]),
   };
-  const known = inOrder[name];
-  return known
-    ? known.filter((id) => used.has(id))
-    : [...used].sort((a, b) => Number(a) - Number(b));
+  const order = orders[name];
+  return order ? inOrder(order, used) : [...used].sort((a, b) => Number(a) - Number(b));
 }

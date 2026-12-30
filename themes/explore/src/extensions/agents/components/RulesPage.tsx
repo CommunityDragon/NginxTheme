@@ -5,6 +5,7 @@ import { PageLink } from "../../../components/PageLink";
 import type { Stat } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
 import { pictureOf } from "../../../lib/version-pictures";
+import { spelledOut } from "../../../lib/words";
 import type { AgentsState } from "../state/agents";
 import { ruleFacts, shieldFacts } from "../state/facts";
 import type { Thing } from "../state/files";
@@ -131,7 +132,7 @@ interface ThingHeadProps {
 }
 
 function ThingHead({ state, kind, id, thing }: ThingHeadProps) {
-  const name = thing?.name || id;
+  const name = thing?.name || spelledOut(id);
   const icon = pictureOf(state.version, thing?.icon ?? null, 80);
   return (
     <header class="button-card__header">

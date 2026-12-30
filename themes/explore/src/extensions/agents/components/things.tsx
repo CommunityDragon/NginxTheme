@@ -9,7 +9,6 @@ import {
 import { NAME_ROW_HEIGHT, NAME_ROW_WIDTH, NameRow } from "../../../components/NameRow";
 import type { ShelfLayout } from "../../../components/ShelfRows";
 import { TEXT_ROW_HEIGHT, TEXT_ROW_WIDTH, TextRow } from "../../../components/TextRow";
-import type { Translate } from "../../../lib/dict";
 import { pictureOf } from "../../../lib/version-pictures";
 import { isOverview, type ThingKind } from "../state/address";
 import type { AgentsState } from "../state/agents";
@@ -17,6 +16,7 @@ import { daysText, monthsText, monthText } from "../state/dates";
 import type { Listed, Pass, Skin } from "../state/files";
 import { langOf, thingOf } from "../state/library";
 import { abilityNamed, nameOf, timeOf } from "../state/lists";
+import { hasPage } from "../state/names";
 import { mainReward } from "../state/passes";
 import { passesOf } from "../state/seasons";
 
@@ -64,6 +64,9 @@ export const LOOKS: Partial<Record<ThingKind, string>> = {
   currencies: "is-sign",
 };
 
+/** nobody knows how the pictures of a kind without a page are cut: they show as a whole */
+export const lookOf = (kind: string) => (hasPage(kind) ? LOOKS[kind] : "is-whole");
+
 /** a skin line without a picture of its own shows its first weapon */
 const firstSkinOf = (state: AgentsState, ids: string[]) => thingOf(state, "skins", ids[0] ?? null);
 
@@ -72,7 +75,7 @@ const firstSkinOf = (state: AgentsState, ids: string[]) => thingOf(state, "skins
 function rewardIcon(state: AgentsState, pass: Pass | undefined) {
   const reward = pass && mainReward(pass);
   const wide = reward?.kind === "cards" ? thingOf(state, "cards", reward.id)?.wide : undefined;
-  return { path: wide ?? reward?.picture ?? null, look: reward && LOOKS[reward.kind] };
+  return { path: wide ?? reward?.picture ?? null, look: reward && lookOf(reward.kind) };
 }
 
 /** the picture that stands for a thing in the lists, and how it is drawn */
@@ -228,9 +231,3 @@ function ShieldRow({ state, listed }: { state: AgentsState; listed?: Listed }) {
     />
   );
 }
-
-/** the words of the page that several of its parts say */
-export const titleOf = (t: Translate, state: AgentsState, id: string) => {
-  const weapon = state.byId.weapons.value.get(id);
-  return weapon ? weapon.name : t(id);
-};

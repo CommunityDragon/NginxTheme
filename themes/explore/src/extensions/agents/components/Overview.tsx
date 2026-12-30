@@ -7,8 +7,9 @@ import { isOverview, isSheet, kindsUnder, type ThingKind } from "../state/addres
 import type { AgentsState } from "../state/agents";
 import type { Listed } from "../state/files";
 import { abilityNamed } from "../state/lists";
+import { headingName } from "../state/names";
 import { classesIn, countIn, rolesIn } from "../state/versions";
-import { layoutOf, titleOf } from "./things";
+import { layoutOf } from "./things";
 
 /** Overview's props */
 export interface OverviewProps {
@@ -59,7 +60,7 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
       shelves={state.groups.value}
       blanks={() => blankShelves(state, list)}
       layoutOf={(kind) => layoutOf(state, kind)}
-      nameOf={({ id }) => (id === "" ? "" : titleOf(t, state, id))}
+      nameOf={(shelf) => (shelf.id === "" ? "" : headingName(t, state, shelf))}
       headingTo={({ id, kind }) => {
         if (isShort) {
           return { kind, key: "" };

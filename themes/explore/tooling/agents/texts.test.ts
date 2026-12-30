@@ -2,7 +2,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { RewardKind } from "../../src/extensions/agents/state/files.ts";
 import { PASS_TYPES } from "../../src/extensions/agents/state/passes.ts";
 import { WALLS, WEAPON_NUMBERS } from "../../src/extensions/agents/state/weapon-table.ts";
 
@@ -13,15 +12,7 @@ const texts = JSON.parse(
   readFileSync(new URL("../../src/extensions/agents/i18n/en.json", import.meta.url), "utf8"),
 );
 
-const REWARDS: RewardKind[] = [
-  "skins",
-  "buddies",
-  "cards",
-  "sprays",
-  "titles",
-  "flex",
-  "currencies",
-];
+const REWARDS = ["skins", "buddies", "cards", "sprays", "titles", "flex", "currencies"] as const;
 
 /** those that share a page (components/CollectiblePage) or are named on their own */
 const NAMED = ["themes", "borders", "maps", "modes", "ranks", "shields", "bundles"] as const;

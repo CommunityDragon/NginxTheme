@@ -11,8 +11,14 @@ type SoundKind = import("../../src/extensions/sounds/state/files.ts").SoundKind;
 
 afterEach(() => mock.restoreAll());
 
-/** the names of a version whose server has these files, by the end of their addresses */
-async function namesFrom(version: string, lists: object[], files: Record<string, unknown>) {
+/** the names of a version whose server has these files, by the end of their addresses. The page has no texts for
+ *  `later`, what the game got after it was written */
+async function namesFrom(
+  version: string,
+  lists: object[],
+  files: Record<string, unknown>,
+  later: string[] = [],
+) {
   mock.method(globalThis, "fetch", async (url: string) => {
     const end = Object.keys(files).find((name) => url.includes(name));
     return end ? Response.json(files[end]) : new Response("", { status: 404 });
@@ -22,7 +28,7 @@ async function namesFrom(version: string, lists: object[], files: Record<string,
   const names = await gameOf(version)?.loadNames({
     version,
     index,
-    t: ((key: string) => `{${key}}`) as never,
+    t: ((key: string) => (later.includes(key) ? key : `{${key}}`)) as never,
     translated: (words: string) => words,
     signal: new AbortController().signal,
   });
@@ -176,6 +182,25 @@ test("a sound of Teamfight Tactics says its champion's ability, its song or its 
     "song:disco: Top act 2 prep gold a",
   );
   assert.equal(names.titleOf?.("song:disco"), "Disco");
+});
+
+test("what VALORANT and 2XKO got later is said in the makers' words", async () => {
+  const words = ["m_robot", "spectators", "a_rooftop", "list_crowds", "mood_smug"];
+  const valorant = await namesFrom("val/latest", [{ id: "robot", kind: "robot" }], {}, words);
+  assert.equal(valorant.names.entries[0].name, "Robot");
+  assert.equal(
+    valorant.say(0, { moment: "rescue", team: "spectators", place: "a_rooftop" }),
+    "rescue: A rooftop · Spectators",
+  );
+  assert.equal(valorant.say(0, { moment: "rescue", side: "attackers" }), "rescue: {attackers}");
+
+  const lists = [{ id: "crowds" }, { id: "ahri", fighter: "ahri" }];
+  const twoXko = await namesFrom("2xko/latest", lists, {}, words);
+  assert.deepEqual(
+    twoXko.names.entries.map(({ name }) => name),
+    ["Crowds", "Ahri"],
+  );
+  assert.equal(twoXko.say(1, { moment: "taunt", mood: "smug", skin: "base" }), "taunt: Smug @base");
 });
 
 test("a boom is found by the name of its picture", () => {

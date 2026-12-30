@@ -2,6 +2,7 @@
 // headings.
 import { type Entry, filtered } from "../../../lib/filtered.ts";
 import { folded } from "../../../lib/fold.ts";
+import { inOrder, spelledOut } from "../../../lib/words.ts";
 import type { Filters } from "./address.ts";
 import type { Listed, Unit } from "./files.ts";
 import type { Heading, ModelList } from "./games.ts";
@@ -31,10 +32,13 @@ export function entriesOf(units: Unit[], list: string): Entry<Listed>[] {
     }));
 }
 
-/** the headings that have units in a list */
-export function headingsIn(headings: Heading[], entries: Entry<Listed>[]) {
-  const used = new Set(entries.map(({ thing }) => thing.thing.group));
-  return headings.filter(({ id }) => used.has(id));
+/** the headings that have units in a list; one that nobody told of comes last, with the makers' name */
+export function headingsIn(headings: Heading[], entries: Entry<Listed>[]): Heading[] {
+  const told = new Map(headings.map((heading) => [heading.id, heading]));
+  const used = entries.map(({ thing }) => thing.thing.group);
+  return inOrder([...told.keys()], used).map(
+    (id) => told.get(id) ?? { id, name: spelledOut(id), lang: "en" },
+  );
 }
 
 /** what the text finds and the filter leaves, without the headings that have nothing. The few that a text
@@ -47,12 +51,9 @@ export function groupsOf(
 ): Group[] {
   const found = filtered(entries, ({ thing }) => ({ of: [thing.group] }), { filters, text });
   const groupOf = ({ thing }: Listed) => (filter && text.trim() ? list : thing.group);
-  const ids = new Set([...headings.map(({ id }) => id), list]);
-  return [...ids]
-    .map((id) => ({
-      id,
-      kind: "models" as const,
-      things: found.filter((listed) => groupOf(listed) === id),
-    }))
-    .filter(({ things }) => things.length > 0);
+  return inOrder([...headings.map(({ id }) => id), list], found.map(groupOf)).map((id) => ({
+    id,
+    kind: "models" as const,
+    things: found.filter((listed) => groupOf(listed) === id),
+  }));
 }

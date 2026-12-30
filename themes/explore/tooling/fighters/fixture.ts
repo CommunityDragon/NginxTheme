@@ -2,6 +2,7 @@
 // it is once every file is there.
 import type { Lists } from "../../src/extensions/fighters/state/files.ts";
 import type { Library } from "../../src/extensions/fighters/state/library.ts";
+import type { GameWord } from "../../src/lib/words.ts";
 import { libraryOf } from "../list-library.ts";
 
 /** two fighters with something of everything */
@@ -47,3 +48,23 @@ export const smallVersion = () =>
       { id: "autocombo", name: "Pulse", isPlayable: true, description: "For the start" },
     ] as Partial<Lists["fuses"][number]>[],
   });
+
+/** a version with a rarity and a piece of the avatar that nobody knew before */
+export const laterVersion = (words: GameWord[] = []) =>
+  libraryOf<Library>(
+    "2xko/latest",
+    {
+      fighters: [{ id: "ahri", name: "Ahri", nickname: "", moves: [] }],
+      skins: [
+        { id: "ahriancient", name: "Ancient Ahri", fighter: "ahri", rarity: "ancient" },
+        { id: "ahriarcade", name: "Arcade Ahri", fighter: "ahri", rarity: "mythic" },
+        { id: "ahribase", name: "Ahri", fighter: "ahri", rarity: null, isBase: true },
+      ],
+      avatar: [
+        { id: "cape_ahri", name: "Tails", fighter: "ahri", part: "cape", rarity: "ancient" },
+        { id: "feet_ahri", name: "Boots", fighter: "ahri", part: "feet", rarity: "epic" },
+      ],
+    },
+    "",
+    words,
+  );

@@ -2,9 +2,11 @@
 // hand has a round one, and so do powers and most relics.
 import type { Card } from "./files.ts";
 
-const WIDE = ["unit", "landmark"];
+const ROUND = ["spell", "ability", "equipment", "trap"];
 
-export const hasRoundPicture = ({ type }: Card) => type !== null && !WIDE.includes(type);
+/** a wide place shows a round picture well, but a round one cuts off a wide picture: so a type that came later is
+ *  not round */
+export const hasRoundPicture = ({ type }: Card) => ROUND.includes(type ?? "");
 
 /** round in a square, as the game has it for a power; the other icons fill their square */
 export const isRoundIcon = (path: string | null) => path?.includes("/illustrations/") ?? false;

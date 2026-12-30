@@ -6,10 +6,12 @@ import { FilterToggle } from "../../../components/FilterToggle";
 import { ListFilters } from "../../../components/ListFilters";
 import type { Translate } from "../../../lib/dict";
 import { pictureOf } from "../../../lib/version-pictures";
+import { spelledOut } from "../../../lib/words";
 import { FILTERS, type FilterName, tabOf } from "../state/address";
 import type { FightersState } from "../state/fighters";
 import { fighterOf } from "../state/library";
 import { choicesOf } from "../state/lists";
+import { nameOf } from "./things";
 
 /** FilterBar's props */
 export interface FilterBarProps {
@@ -47,7 +49,7 @@ function Faces({ t, state }: FilterBarProps) {
   return (
     <div class="list-filters__row filter-faces" role="group" aria-label={t("fighters")}>
       {ids.map((id) => {
-        const { name = id, portraits } = fighterOf(state, id) ?? {};
+        const { name = spelledOut(id), portraits } = fighterOf(state, id) ?? {};
         const source = pictureOf(state.version, portraits?.small ?? portraits?.large ?? null, 80);
         return (
           <FilterToggle
@@ -75,7 +77,7 @@ function Choice({ t, state, name }: FilterBarProps & { name: Exclude<FilterName,
   return (
     <FilterSelect
       label={t(name)}
-      choices={ids.map((id) => ({ id, name: t(`${name}_${id}`) }))}
+      choices={ids.map((id) => ({ id, name: nameOf(t, state, name, id) }))}
       picked={picked[0] ?? ""}
       onPick={(id) => state.pickFilter(name, id ? [id] : [])}
     />

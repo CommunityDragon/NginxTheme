@@ -8,53 +8,25 @@ import { hasSkins, skinsLocale } from "../../../lib/skins.ts";
 import { hasSet, setLocale } from "../../../lib/tft-set.ts";
 import { fightersLocale, hasFighters } from "../../../lib/two-xko.ts";
 import { agentsLocale, hasAgents } from "../../../lib/valorant.ts";
+import { isShown } from "./pages.ts";
 import { type Names, readNames, readyForSearch, type Thing, withFaces } from "./things.ts";
 
 /** the lists read so far, by patch: the palette opens with them */
 export const lists = new Map<string, Names>();
 
-export const isSet = (patch: string) => patch.startsWith("tft/");
-
-export const isRuneterra = (patch: string) => patch.startsWith("lor/");
-
-export const isTwoXko = (patch: string) => patch.startsWith("2xko/");
-
-export const isValorant = (patch: string) => patch.startsWith("val/");
-
 /** the language of the names */
 export function localeOf(patch: string) {
-  if (isTwoXko(patch)) {
+  if (hasFighters(patch)) {
     return fightersLocale();
   }
-  if (isValorant(patch)) {
+  if (hasAgents(patch)) {
     return agentsLocale();
   }
-  if (isRuneterra(patch)) {
+  if (hasCards(patch)) {
     return cardsLocale();
   }
-  return isSet(patch) ? setLocale(patch) : riotLocale() || "en_us";
+  return patch.startsWith("tft/") ? setLocale(patch) : riotLocale() || "en_us";
 }
-
-/** in Legends of Runeterra the names of keywords and runes are in the list too, which have no page */
-const RUNETERRA_KINDS = [
-  "champion",
-  "card",
-  "relic",
-  "power",
-  "item",
-  "adventure",
-  "guardian",
-  "board",
-  "cardback",
-  "emote",
-  "icon",
-];
-
-/** how much skins cost, which VALORANT's files say of no skin */
-const WITHOUT_PAGE = "tier";
-
-const hasPage = (patch: string, { kind }: { kind: string }) =>
-  isRuneterra(patch) ? RUNETERRA_KINDS.includes(kind) : kind !== WITHOUT_PAGE;
 
 const hasNames = (patch: string) =>
   [hasNumbers, hasSet, hasCards, hasFighters, hasAgents].some((has) => has(patch));
@@ -83,8 +55,8 @@ export async function loadNames(patch: string, signal: AbortSignal) {
     hasSkins(patch) ? loadCollectibles(patch, signal).catch(() => []) : [],
   ]);
 
-  const things = parts.flat().filter((thing) => hasPage(patch, thing));
-  const names = readNames(isValorant(patch) ? readyForSearch(things) : withFaces(things));
+  const things = parts.flat().filter((thing) => isShown(patch, thing));
+  const names = readNames(hasAgents(patch) ? readyForSearch(things) : withFaces(things));
   if (things.length > 0) {
     lists.set(patch, names);
   }

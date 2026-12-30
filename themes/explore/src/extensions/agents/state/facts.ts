@@ -2,6 +2,7 @@
 // not in them: no zero stands for something that nobody knows.
 import type { Stat } from "../../../lib/amounts.ts";
 import type { Translate } from "../../../lib/dict.ts";
+import { ownText, spelledOut } from "../../../lib/words.ts";
 import type { Ability } from "./files.ts";
 import type {
   RuleValues,
@@ -118,6 +119,17 @@ const OTHER_UNITS: Partial<Record<string, Unit>> = {
   "spike.damage": "damage",
 };
 
+/** how the makers call what takes time */
+const TAKES_TIME = /time|duration|delay|after|respawn/i;
+
+/** the unit of a rule. One that came later counts something when its name does not say that it takes time */
+function unitOf(t: Translate, group: string, rule: string) {
+  const key = `${group}.${rule}`;
+  const unit = OTHER_UNITS[key] ?? RULE_UNITS[group];
+  const isTold = unit !== "seconds" || TAKES_TIME.test(rule) || ownText(t, `n_${key}`);
+  return isTold ? unit : "count";
+}
+
 function ruleText(t: Translate, value: number | number[], unit: Unit) {
   const values = [value].flat();
   const write = (one: number) =>
@@ -137,8 +149,8 @@ export const ruleFacts = (t: Translate, group: string, rules: RuleValues = {}): 
     const key = `${group}.${rule}`;
     return {
       id: key,
-      ...numberName(t, { key, name: rule }),
-      value: ruleText(t, value, OTHER_UNITS[key] ?? RULE_UNITS[group]),
+      ...numberName(t, { key, name: spelledOut(rule) }),
+      value: ruleText(t, value, unitOf(t, group, rule)),
     };
   });
 

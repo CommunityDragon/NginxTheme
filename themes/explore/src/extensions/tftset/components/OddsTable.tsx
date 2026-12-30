@@ -3,7 +3,7 @@
 import { Fragment, type FunctionComponent } from "preact";
 import { inPercent } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
-import { COST_COLORS } from "../../../lib/tft-costs";
+import { costColor } from "../../../lib/tft-costs";
 import type { Rules } from "../state/rules";
 import { CostSign } from "./CostSign";
 import { ShopCard } from "./ShopCard";
@@ -74,7 +74,7 @@ function Odds({ cost, odds, isPicked }: { cost: number; odds: number[]; isPicked
     <td>
       <span
         class={["num", ...look.filter(Boolean)].join(" ")}
-        style={{ "--cost": COST_COLORS[cost] }}
+        style={{ "--cost": costColor(cost) }}
       >
         {chance === 0 ? "–" : inPercent(chance)}
       </span>

@@ -88,7 +88,7 @@ if (import.meta.env.MODE === "development") {
 
 /** what it costs, and what it fights with */
 function numbersOf({ type, cost, attack, health }: Card, t: Translate): Stat[] {
-  const fights = type === "unit" || type === "equipment";
+  const fights = type === "unit" || type === "equipment" || attack > 0 || health > 0;
   return [
     { id: "cost", name: t("cost"), value: String(cost) },
     ...(fights ? [{ id: "attack", name: t("attack"), value: String(attack) }] : []),

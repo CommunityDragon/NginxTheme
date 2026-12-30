@@ -7,7 +7,7 @@ import { historyOf, pageAt } from "../state/address";
 import { type Changes, TEST_SERVER } from "../state/changes";
 import type { PatchInfo } from "../state/files";
 import { buildDay } from "../state/names";
-import { isOtherGame, titleKey } from "../state/other-games";
+import { isOtherGame, titleOf } from "../state/other-games";
 
 /** ChangesSide's props */
 export interface ChangesSideProps {
@@ -159,13 +159,13 @@ function mostTelling(game: string, { changed = {}, new: added = {} }: PatchInfo,
   const changedKind = Object.keys(changed)[0];
   const parts = [];
   if (newKind && newKind !== "skins" && (TELLING[game].includes(newKind) || !added.skins)) {
-    parts.push(`${t(titleKey("new", game, newKind))}: ${added[newKind]}`);
+    parts.push(`${titleOf(t, "new", game, newKind)}: ${added[newKind]}`);
   }
   if (added.skins) {
     parts.push(t("nSkins", { n: added.skins }));
   }
   if (!newKind && changedKind) {
-    parts.push(`${t(titleKey("changed", game, changedKind))}: ${changed[changedKind]}`);
+    parts.push(`${titleOf(t, "changed", game, changedKind)}: ${changed[changedKind]}`);
   }
   return parts.join(" · ");
 }

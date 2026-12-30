@@ -2,6 +2,7 @@
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { written } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
+import { inOrder, wordFor } from "../../../lib/words";
 import { type Champion, textLang } from "../state/files";
 
 /** Profile's props */
@@ -13,37 +14,36 @@ export interface ProfileProps {
 /** nothing for a patch whose files do not have it */
 export const Profile: FunctionComponent<ProfileProps> = ({ t, champion }) => {
   const { positions = [], attackType, attack, damageType, tags = [], difficulty, since } = champion;
-  const strengths = Object.entries(champion.strengths ?? {});
-  if (!attackType && strengths.length === 0) {
+  const { strengths = {} } = champion;
+  const strong = inOrder(STRENGTHS, Object.keys(strengths));
+  if (!attackType && strong.length === 0) {
     return null;
   }
+
   return (
     <section class="numbers-group">
       <h3>{t("profile")}</h3>
       <dl class="numbers-card stat-grid">
         <Fact name={t("lanes")}>
-          {positions.map(({ position }) => t(`lane_${position}`)).join(", ")}
+          {positions.map(({ position }) => wordFor(t, "lane", position)).join(", ")}
         </Fact>
-        <Fact name={t("attackType")}>{attackType && t(`attack_${attackType}`)}</Fact>
+        <Fact name={t("attackType")}>{attackType && wordFor(t, "attack", attackType)}</Fact>
         <Fact name={t("windup")}>
           {attack?.castTime && t("seconds", { n: written(attack.castTime) })}
         </Fact>
         <Fact name={t("attackMissileSpeed")}>
           {attack?.missileSpeed && written(attack.missileSpeed)}
         </Fact>
-        <Fact name={t("damageType")}>{damageType && t(`damage_${damageType}`)}</Fact>
+        <Fact name={t("damageType")}>{damageType && wordFor(t, "damage", damageType)}</Fact>
         <Fact name={t("style")} lang={textLang}>
           {tags.join(", ")}
         </Fact>
         <Fact name={t("difficulty")}>{difficulty && <Marks count={difficulty} />}</Fact>
-        {STRENGTHS.map((id) => {
-          const count = champion.strengths?.[id];
-          return (
-            <Fact key={id} name={t(`strength_${id}`)}>
-              {count && <Marks count={count} />}
-            </Fact>
-          );
-        })}
+        {strong.map((id) => (
+          <Fact key={id} name={wordFor(t, "strength", id)}>
+            {strengths[id] && <Marks count={strengths[id]} />}
+          </Fact>
+        ))}
         <Fact name={t("inGameSince")}>{since}</Fact>
       </dl>
     </section>

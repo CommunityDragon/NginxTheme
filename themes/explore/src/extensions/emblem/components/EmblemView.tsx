@@ -5,7 +5,7 @@ import { useEffect, useState } from "preact/hooks";
 import { t } from "../../../api";
 import { Icon } from "../../../components/Icon";
 import { patchOrLatest, plainListingUrl } from "../../../lib/game-data";
-import { allowsMotion, TIERS } from "../state/tiers";
+import { allowsMotion, tierName, tiersIn } from "../state/tiers";
 
 /** EmblemView's props */
 export interface EmblemViewProps {
@@ -17,7 +17,7 @@ export interface EmblemViewProps {
 
 /** the emblem stage of the tier in the hash, the tier ladder and the files shown */
 export const EmblemView: FunctionComponent<EmblemViewProps> = ({ patch, emblemUrls }) => {
-  const shownTiers = TIERS.filter((candidate) => emblemUrls.has(candidate));
+  const shownTiers = tiersIn(emblemUrls.keys());
   const [tier, pickTier] = useHashTier(shownTiers);
   if (!tier) {
     return <NoEmblems />;
@@ -77,11 +77,6 @@ function NoEmblems() {
   );
 }
 
-/** a tier's name in the UI language */
-function tierName(tierKey: string) {
-  return t(`emblem.tier.${tierKey}`);
-}
-
 /** EmblemStage's props */
 interface EmblemStageProps {
   tier: string;
@@ -110,10 +105,10 @@ function EmblemStage({ tier, pngUrl, videoUrl }: EmblemStageProps) {
           }}
         />
       )}
-      <img key={pngUrl} src={pngUrl} alt={tierName(tier)} />
+      <img key={pngUrl} src={pngUrl} alt={tierName(t, tier)} />
       {/* emt: lang.css drops the CJK and Thai letter-spacing on the tier name */}
       <span class="emblem-view__tier emt">
-        {tierName(tier)}
+        {tierName(t, tier)}
         {playsVideo && <small>{t("emblem.wings")}</small>}
       </span>
     </div>
@@ -140,12 +135,12 @@ function TierLadder({ shownTiers, tier, assetRoot, onPick }: TierLadderProps) {
           role="option"
           aria-selected={rung === tier}
           class={`emblem-view__rung${rung === tier ? " is-selected" : ""}`}
-          title={tierName(rung)}
-          aria-label={tierName(rung)}
+          title={tierName(t, rung)}
+          aria-label={tierName(t, rung)}
           onClick={() => onPick(rung)}
         >
           <img src={`${assetRoot}images/ranked-mini-crests/${rung}.svg`} alt="" />
-          <span aria-hidden="true">{tierName(rung)}</span>
+          <span aria-hidden="true">{tierName(t, rung)}</span>
         </button>
       ))}
     </div>

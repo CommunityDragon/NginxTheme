@@ -29,7 +29,7 @@ async function fromFile(patch: string, kind: FileKind, id: string, signal: Abort
   return { name, icon: picture ?? undefined };
 }
 
-async function fromNames(patch: string, kind: Thing["kind"], key: string, signal: AbortSignal) {
+async function fromNames(patch: string, kind: string, key: string, signal: AbortSignal) {
   const names = lists.get(patch) ?? (await loadNames(patch, signal));
   return names.find(({ thing }) => thing.kind === kind && thing.key === key)?.thing;
 }

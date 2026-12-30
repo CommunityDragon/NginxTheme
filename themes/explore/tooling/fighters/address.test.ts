@@ -2,12 +2,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { address } from "../list-library.ts";
+import { forgetful } from "../no-lookups.ts";
 
 const { addressOf, COLLECTIBLES, placeInAddress, tabOf } = await import(
   "../../src/extensions/fighters/state/address.ts"
 );
 const { partOf } = await import("../../src/lib/list-address.ts");
 const { fightersLocale, fightersPageUrl, hasFighters } = await import("../../src/lib/two-xko.ts");
+
+Object.assign(window.CD, forgetful);
 
 const placeAt = (search: string) => {
   address.search = search;

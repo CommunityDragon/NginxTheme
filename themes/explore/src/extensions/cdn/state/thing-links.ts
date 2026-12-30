@@ -1,5 +1,6 @@
 // Which links one thing has. The data of the thing says it for all links that the game's table has a field for;
 // about the others the service is asked.
+import { placeIn } from "../../../lib/words.ts";
 import { WHOLE } from "./address.ts";
 import type { Data, KindFacts, PartFacts } from "./games/facts.ts";
 import type { Link } from "./service-links.ts";
@@ -54,7 +55,7 @@ function itemsOf(facts: PartFacts | undefined, data: Data | undefined): Item[] {
     id: id.toLowerCase(),
     data: { id, value },
   }));
-  return words ? items.sort((a, b) => words.indexOf(a.id) - words.indexOf(b.id)) : items;
+  return words ? items.sort((a, b) => placeIn(words, a.id) - placeIn(words, b.id)) : items;
 }
 
 /** the field beside the one with the file has the name of what the file shows: "role.icon", "role.name". That of

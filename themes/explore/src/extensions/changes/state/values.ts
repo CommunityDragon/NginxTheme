@@ -1,5 +1,6 @@
 // How a changed number is written: "8 / 16 / 24", "30%", "12 s", and what it is called.
 import type { Translate } from "../../../lib/dict";
+import { ownText, spelledOut } from "../../../lib/words.ts";
 import { nameInChinese } from "./chinese.ts";
 import type { Change, Entry } from "./files";
 import { basisOfRule } from "./match-rules.ts";
@@ -82,28 +83,8 @@ export function everyLevel(change: Change, side: Change["from"]) {
 export const entryName = ({ name, key = "" }: Pick<Entry, "name" | "key">) =>
   nameOf(name) || spelledOut(key);
 
-/** "BaseDamagePerTick" -> "Base damage per tick"; a run of capitals stays: "AP ratio" */
-export function spelledOut(name: string) {
-  const words = name
-    .replace(/_/g, " ")
-    .replace(/([a-z\d])([A-Z])/g, "$1 $2")
-    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
-    .replace(/([a-z])(\d)/g, "$1 $2")
-    .trim()
-    .split(/\s+/)
-    .map((word, index) => (index > 0 && /^[A-Z][a-z]+$/.test(word) ? word.toLowerCase() : word));
-  const [first = "", ...rest] = words;
-  return [first.charAt(0).toUpperCase() + first.slice(1), ...rest].join(" ");
-}
-
 /** TFT writes +15% as a factor of 1.15 and as what that adds: "AttackSpeedMinusOne" is 0.15 */
 const PLUS_ONE = /MinusOne$/;
-
-/** a word of the extension's strings, or undefined when it has none for this key */
-function known(t: Translate, key: string) {
-  const text = t(key);
-  return text === key ? undefined : text;
-}
 
 /** what a change is called: "Cooldown", "Base damage", "Total damage" */
 export function labelOf(change: Change, t: Translate) {
@@ -113,14 +94,14 @@ export function labelOf(change: Change, t: Translate) {
   const spelled = name.startsWith("{") ? t("unnamed") : spelledOut(name);
   switch (kind) {
     case "stat":
-      return known(t, `stat_${name}`) ?? spelled;
+      return ownText(t, `stat_${name}`) ?? spelled;
     case "value":
     case "ratio":
       return nameInChinese(name) ?? spelled;
     case "effect":
       return t("effect", { n: name });
     default:
-      return known(t, `what_${kind}`) ?? spelledOut(kind);
+      return ownText(t, `what_${kind}`) ?? spelledOut(kind);
   }
 }
 
@@ -153,6 +134,6 @@ export function basisOf(change: Change, t: Translate) {
     return "";
   }
   const [, part, word] = match;
-  const base = known(t, `by_${word.replace(" ", "_")}`) ?? word;
+  const base = ownText(t, `by_${word.replace(" ", "_")}`) ?? word;
   return part ? t(`by_${part}`, { stat: base }) : base;
 }

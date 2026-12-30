@@ -4,7 +4,7 @@ import { useState } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
 import type { PatchChanges } from "../state/files";
 import { goneThings } from "../state/fitting";
-import { titleKey } from "../state/other-games";
+import { titleOf } from "../state/other-games";
 import { folderOf } from "../state/places";
 import { ThingTile } from "./ThingTile";
 
@@ -42,7 +42,7 @@ export const GoneThings: FunctionComponent<GoneThingsProps> = ({ t, game, patch,
             folder={folderOf(game, patch.previous)}
             kind={kind}
             thing={thing}
-            hint={t(titleKey("changed", game, kind))}
+            hint={titleOf(t, "changed", game, kind)}
           />
         ))}
       </div>

@@ -2,11 +2,14 @@
 // (src/extensions/changes/state/other-games.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { known } from "../list-library.ts";
 
 Object.assign(globalThis, { window: { CD: { lang: "en", disabledExtensions: {} } } });
-const { isTopKind, oneOf, pageOf, pictureOf, signClass, titleKey, versionName } = await import(
+const { isTopKind, oneOf, pageOf, pictureOf, signClass, titleOf, versionName } = await import(
   "../../src/extensions/changes/state/other-games.ts"
 );
+
+const t = known();
 
 test("a version is written as its game writes it", () => {
   assert.equal(versionName("val", "13.11.00.6022148"), "13.11");
@@ -24,17 +27,28 @@ test("two builds of a patch are told apart", () => {
 });
 
 test("cards that players show are not those of Runeterra", () => {
-  assert.equal(titleKey("new", "val", "cards"), "new_playerCards");
-  assert.equal(titleKey("changed", "2xko", "cards"), "changed_playerCards");
-  assert.equal(titleKey("new", "lor", "cards"), "new_cards");
-  assert.equal(titleKey("new", "lol", "skins"), "new_skins");
+  assert.equal(titleOf(t, "new", "val", "cards"), "text: new_playerCards");
+  assert.equal(titleOf(t, "changed", "2xko", "cards"), "text: changed_playerCards");
+  assert.equal(titleOf(t, "new", "lor", "cards"), "text: new_cards");
+  assert.equal(titleOf(t, "new", "lol", "skins"), "text: new_skins");
 });
 
 test("Runeterra's icons are not those of summoners", () => {
-  assert.equal(titleKey("new", "lor", "icons"), "new_playerIcons");
-  assert.equal(titleKey("changed", "lor", "icons"), "changed_playerIcons");
-  assert.equal(titleKey("new", "lol", "icons"), "new_icons");
-  assert.equal(titleKey("new", "lor", "cardbacks"), "new_cardbacks");
+  assert.equal(titleOf(t, "new", "lor", "icons"), "text: new_playerIcons");
+  assert.equal(titleOf(t, "changed", "lor", "icons"), "text: changed_playerIcons");
+  assert.equal(titleOf(t, "new", "lol", "icons"), "text: new_icons");
+  assert.equal(titleOf(t, "new", "lor", "cardbacks"), "text: new_cardbacks");
+});
+
+test("a kind that came later has a title, and its things lead to no page", () => {
+  const later = known("new_holoCharms", "changed_holoCharms", "new_rules");
+  assert.equal(titleOf(later, "new", "val", "holoCharms"), "text: part_added: Holo charms");
+  assert.equal(titleOf(later, "changed", "val", "holoCharms"), "Holo charms");
+  assert.equal(titleOf(later, "new", "tft", "rules"), "text: part_added: text: changed_rules");
+  assert.equal(pageOf("val/13.11.00.6022148", "holoCharms", "a"), undefined);
+  assert.equal(pageOf("2xko/1.3.3", "holoCharms", "a"), undefined);
+  assert.equal(pageOf("lor/7.11.16", "holoCharms", "a"), undefined);
+  assert.equal(pageOf("lol/16.24", "holoCharms", "1"), undefined);
 });
 
 test("what people look for first is on top", () => {

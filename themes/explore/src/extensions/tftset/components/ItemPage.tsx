@@ -5,6 +5,7 @@ import { GivenStats } from "../../../components/GivenStats";
 import type { Translate } from "../../../lib/dict";
 import { givenBy } from "../state/amounts";
 import { type Item, numbersOf } from "../state/files";
+import { nameOf } from "../state/names";
 import type { SetState } from "../state/tftset";
 import { PageHeader } from "./PageHeader";
 import { SetText } from "./SetText";
@@ -28,7 +29,7 @@ export const ItemPage: FunctionComponent<ItemPageProps> = ({ t, state, item }) =
 
   return (
     <>
-      <PageHeader t={t} state={state} subtitle={t(`kind_${kind}`)} />
+      <PageHeader t={t} state={state} subtitle={nameOf(t, state, "kind", kind)} />
       <section class="numbers-card">
         <GivenStats stats={givenBy(item, t)} />
         <SetText t={t} state={state} markup={item.markup} />

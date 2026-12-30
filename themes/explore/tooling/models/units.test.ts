@@ -196,6 +196,14 @@ test("a monster has the name in its files", () => {
   unitCalled(units, "Melee Minion");
 });
 
+test("a kind that came later is with the monsters, under its own heading and without a picture", () => {
+  const [unit] = unitsOf([model("portal", "portal_sun", "/Set20/Portals/DA_PortalSun20")], NAMES);
+  assert.deepEqual(
+    [unit.list, unit.group, unit.name, unit.picture],
+    ["monsters", "portal", "Portal Sun", ""],
+  );
+});
+
 test("words of a name are said once", () => {
   assert.equal(wordsIn("DA_ElderDragon19"), "Elder Dragon");
   assert.equal(wordsIn("Tactician_Pengu_Base_PenguBase"), "Pengu Base");

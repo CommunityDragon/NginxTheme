@@ -3,6 +3,7 @@ import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import type { AgentsState } from "../state/agents";
 import type { Listed } from "../state/files";
+import { passName } from "../state/names";
 import { LinkRows } from "./LinkRows";
 
 /** FromPass' props */
@@ -20,7 +21,7 @@ export const FromPass: FunctionComponent<FromPassProps> = ({ t, state, listed })
       <h3>{t("fromPass")}</h3>
       <LinkRows
         state={state}
-        rows={[{ listed: { kind: "passes", thing: pass }, about: t(`a_${pass.type}`) }]}
+        rows={[{ listed: { kind: "passes", thing: pass }, about: passName(t, state, pass.type) }]}
       />
     </section>
   ) : null;

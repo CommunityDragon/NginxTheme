@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Filters, ThingKind } from "../../src/extensions/cards/state/address.ts";
+import type { Card } from "../../src/extensions/cards/state/files.ts";
 import { libraryOf } from "./fixture.ts";
 
 const lists = await import("../../src/extensions/cards/state/lists.ts");
@@ -117,6 +118,49 @@ test("a filter offers what the version has", () => {
   assert.deepEqual(lists.choicesOf(library, "cards", "region"), ["Demacia", "Ionia"]);
   assert.deepEqual(lists.choicesOf(library, "powers", "rarity"), ["common", "rare", "epic"]);
   assert.deepEqual(lists.choicesOf(library, "adventures", "stars"), ["2", "10"]);
+});
+
+test("what came later has its own heading and its place in the filters, after the others", () => {
+  const later = libraryOf({
+    cards: [
+      card("H", "Hero", { type: "hero", rarity: "mythic", regions: ["Camavor"], set: "Set9" }),
+      card("S", "Spell", { type: "spell", set: "Labs" }),
+    ],
+    powers: [
+      { id: "P1", name: "One", kind: "blessing", rarity: "mythic", isListed: true },
+      { id: "P2", name: "Two", kind: "foe", rarity: null, isListed: true },
+      { id: "P3", name: "Three", kind: "foe", rarity: "special", isListed: true },
+    ],
+    sets: [{ id: "Labs", name: "" }],
+    words: [
+      { id: "unit", name: "Unit", kind: "types" },
+      { id: "spell", name: "Spell", kind: "types" },
+      { id: "blessing", name: "BLESSINGS", kind: "source" },
+    ],
+  });
+  // the Nexus is in the file as a card
+  later.lists.cards.value.push(card("N", "Nexus", { type: null, set: null }) as unknown as Card);
+  const choices = (kind: ThingKind, name: "type" | "rarity" | "region" | "set" | "source") =>
+    lists.choicesOf(later, kind, name);
+  assert.deepEqual(choices("cards", "type"), ["spell", "hero"]);
+  assert.deepEqual(choices("cards", "rarity"), ["common", "mythic"]);
+  assert.deepEqual(choices("cards", "region"), ["Camavor", "Demacia"]);
+  assert.deepEqual(choices("cards", "set"), ["Set9"]);
+  assert.deepEqual(choices("powers", "source"), ["blessing", "foe"]);
+
+  const powers = lists.entriesOf(later, "powers").map(({ thing }) => thing);
+  assert.deepEqual(
+    powers.map(({ id }) => id),
+    ["P3", "P1", "P2"],
+  );
+  assert.deepEqual(
+    lists.groupsOf("powers", powers).map(({ id }) => id),
+    ["source_foe", "source_blessing"],
+  );
+  const t = (key: string) => (key === "source_foe" ? "From foes" : key);
+  assert.equal(names.kindText(t, later, "source", "foe"), "From foes");
+  assert.equal(names.kindText(t, later, "source", "blessing"), "Blessings");
+  assert.equal(names.kindText(t, later, "price", "moonShard"), "Moon shard");
 });
 
 test("words in capitals are written as other words are", () => {

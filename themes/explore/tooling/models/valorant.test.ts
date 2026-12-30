@@ -7,6 +7,9 @@ import type { ValorantNames } from "../../src/extensions/models/state/valorant.t
 import type { Translate } from "../../src/lib/dict.ts";
 
 const { contentsOf, valorantGame } = await import("../../src/extensions/models/state/valorant.ts");
+const { entriesOf, groupsOf, headingsIn } = await import(
+  "../../src/extensions/models/state/lists.ts"
+);
 const { partNames } = await import("../../src/extensions/models/state/clips.ts");
 
 const NAMES: ValorantNames = {
@@ -91,6 +94,36 @@ test("buddies and agents are in lists of their own, under the names in the game"
   assert.equal(stranger.page, undefined);
 });
 
+test("an agent of a role that came later is under its name, after the others", () => {
+  const [jett] = NAMES.agents;
+  const warden = {
+    ...jett,
+    id: "bulwark",
+    name: "Bulwark",
+    role: { id: "warden", name: "Warden" },
+  };
+  const { units, headings } = contentsOf([model("agent", "bulwark"), model("agent", "wushu")], {
+    ...NAMES,
+    agents: [warden, jett],
+  });
+  const entries = entriesOf(units, "agents");
+  const place = { text: "", filters: {} };
+  assert.deepEqual(
+    groupsOf(entries, { id: "agents" }, headings, place).map(({ id }) => id),
+    ["role_duelist", "role_warden"],
+  );
+  assert.equal(headingsIn(headings, entries)[1].name, "Warden");
+});
+
+test("what is neither a weapon, a buddy nor an agent is still in a list, under its own name", () => {
+  const { units, headings } = contentsOf([model("vehicle", "ballcam")], NAMES);
+  const entries = entriesOf(units, "weapons");
+  assert.deepEqual(
+    headingsIn(headings, entries).map(({ name }) => name),
+    ["Vehicle"],
+  );
+});
+
 test("what has no file is left out, and a new gun has a heading", () => {
   const { units, headings } = contentsOf(
     [
@@ -105,7 +138,7 @@ test("what has no file is left out, and a new gun has a heading", () => {
   );
   assert.deepEqual(
     headings.slice(0, 2).map(({ name }) => name),
-    ["Vandal", "bow"],
+    ["Vandal", "Bow"],
   );
 });
 

@@ -15,6 +15,7 @@ import {
 } from "../../../lib/runeterra.ts";
 import { isEnglishIn } from "../../../lib/text-language.ts";
 import { fileUrl } from "../../../lib/version-pictures.ts";
+import { inOrder, wordFor } from "../../../lib/words.ts";
 import { clipListOf, clipOf } from "./clips.ts";
 import type { ListedAnimation, ListedModel, Unit } from "./files.ts";
 import type { Contents, Game, Names, UnitLink } from "./games.ts";
@@ -209,14 +210,17 @@ const ORDER = [
 const ROLE_WORDS =
   /\b(?:default|idles?|store|pet|payoff|pay|off|taps?|rub|fidget|transitions?|alarm(?:ed)?|celeb(?:ration)?)\b/gi;
 
-/** what the game plays them for, in words. To turn its head towards something, the game adds a clip to another
- *  one: those say nothing on their own and are left out */
+/** to turn its head towards something, the game adds a clip to another one: those say nothing on their own */
+const ADDED = "headtrack";
+
+/** what the game plays them for, in words */
 function clipsOf({ animations = [] }: ListedModel, _unit: Unit, t: Translate) {
-  const shown = ORDER.flatMap((role) => {
+  const roles = animations.flatMap(({ role }) => (role && role !== ADDED ? [role] : []));
+  const shown = inOrder(ORDER, roles).flatMap((role) => {
     const alike = animations.filter((one) => one.role === role);
     const own = ownNames(alike, role);
     return alike.map(({ name }, i) => {
-      const label = t(`clip_${role}`);
+      const label = wordFor(t, "clip", role);
       return clipOf(name, alike.length > 1 ? `${label} (${own[i]})` : label);
     });
   });

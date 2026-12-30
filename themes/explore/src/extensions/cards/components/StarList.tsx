@@ -6,7 +6,7 @@ import { PageLink } from "../../../components/PageLink";
 import type { Translate } from "../../../lib/dict";
 import type { CardsState } from "../state/cards";
 import type { Champion, Star } from "../state/files";
-import { langOf, regionNames } from "../state/names";
+import { kindText, langOf, regionNames } from "../state/names";
 import { openedBy } from "../state/star-map";
 import { CardText } from "./CardText";
 import { StarPicture } from "./StarMap";
@@ -98,7 +98,7 @@ function StarItem({ t, state, champion, onPick, star }: StarListProps & { star: 
     return price
       .map(({ currency, region, amount }) => {
         const from = region ? ` (${regionNames(state, [region])})` : "";
-        return `${t(`price_${currency}`)}${from} ×${amount.toLocaleString(window.CD.lang)}`;
+        return `${kindText(t, state, "price", currency)}${from} ×${amount.toLocaleString(window.CD.lang)}`;
       })
       .join(" + ");
   }

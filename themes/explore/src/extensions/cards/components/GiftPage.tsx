@@ -4,7 +4,7 @@ import type { Translate } from "../../../lib/dict";
 import type { CardsState } from "../state/cards";
 import type { Item, Power, Relic } from "../state/files";
 import { pickedFrom } from "../state/library";
-import { rarityText } from "../state/names";
+import { kindText, rarityText } from "../state/names";
 import { adventuresWith, foesWith, type Holder, holdersOf } from "../state/relations";
 import { CardText } from "./CardText";
 import { PageHeader } from "./PageHeader";
@@ -25,7 +25,7 @@ export const GiftPage: FunctionComponent<GiftPageProps> = ({ t, state, gift }) =
   const holders = holdersOf(state, id, "champions" in gift ? gift.champions : []);
   const facts = [
     rarity && rarityText(t, state, rarity),
-    "kind" in gift && gift.kind && t(`source_${gift.kind}`),
+    "kind" in gift && gift.kind && kindText(t, state, "source", gift.kind),
     "isPermanent" in gift && gift.isPermanent && t("permanent"),
   ];
   return (

@@ -2,6 +2,7 @@
 import { createFileLibrary, lookupKey } from "../../../lib/file-library.ts";
 import { agentsLocale, agentsPageUrl } from "../../../lib/valorant.ts";
 import { pictureOf } from "../../../lib/version-pictures.ts";
+import { ownText, wordFor } from "../../../lib/words.ts";
 import type { Line, ListedSounds } from "./files.ts";
 import type { Entry, NameSources, Names } from "./games.ts";
 import { asWords } from "./words.ts";
@@ -79,7 +80,7 @@ export async function loadValorantNames(sources: NameSources): Promise<Names> {
       ...shared,
       lang: undefined,
       group: kind === "announcer" ? "announcers" : "others",
-      name: t(kind === "announcer" ? "list_announcer" : `m_${kind === "others" ? "other" : kind}`),
+      name: kind === "announcer" ? t("list_announcer") : otherName(kind),
     };
   }
 
@@ -92,6 +93,10 @@ export async function loadValorantNames(sources: NameSources): Promise<Names> {
     return texts?.[locale] ?? texts?.[ENGLISH] ?? translated(asWords(detail));
   }
 
+  /** the training and the like */
+  const otherName = (kind = "others") =>
+    wordFor(t, "m", kind === "others" ? "other" : kind, translated(asWords(kind)));
+
   function titleOf(line: Line) {
     const { agent, map, slot, weapon, place, team, side, form } = line;
     const other = agent ?? line.with;
@@ -103,18 +108,18 @@ export async function loadValorantNames(sources: NameSources): Promise<Names> {
       whatHappens(line),
       weapon && nameIn("weapons", weapon),
       place && placeName(place),
-      team && t(team),
-      side && t(side),
+      team && wordOf(team),
+      side && wordOf(side),
       form && t("inUltimate"),
     ];
     return parts.filter(Boolean).join(" · ");
   }
 
+  /** the page's word for a team, a side or a place, or else the makers' */
+  const wordOf = (word: string) => ownText(t, word) ?? translated(asWords(word));
+
   /** "a" is a site, the others are words */
-  const placeName = (place: string) => {
-    const words = place === "mid" ? t("mid") : t(place);
-    return place.length === 1 ? place.toUpperCase() : words;
-  };
+  const placeName = (place: string) => (place.length === 1 ? place.toUpperCase() : wordOf(place));
 
   return {
     entries: index.lists.map(entryOf),

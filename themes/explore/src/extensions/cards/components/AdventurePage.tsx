@@ -7,10 +7,11 @@ import { StatGrid } from "../../../components/StatGrid";
 import type { Stat } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
 import { fullPicture, pictureOf } from "../../../lib/version-pictures";
+import { ownText } from "../../../lib/words";
 import type { CardsState } from "../state/cards";
 import type { Adventure, Encounter } from "../state/files";
 import { pickedFrom, thingOf } from "../state/library";
-import { langOf } from "../state/names";
+import { kindText, langOf } from "../state/names";
 import { hasRoundPicture } from "../state/pictures";
 import { encountersOf } from "../state/relations";
 import { GiftRows } from "./GiftRows";
@@ -33,7 +34,10 @@ export const AdventurePage: FunctionComponent<AdventurePageProps> = (props) => {
   const card = thingOf(state, "cards", boss);
   const encounters = encountersOf(state, id);
   const isPlain = kind === "adventure";
-  const facts = [region && regionLine(state, [region]), !isPlain && t(kind)];
+  const facts = [
+    region && regionLine(state, [region]),
+    !isPlain && (ownText(t, kind) ?? kindText(t, state, "adventure", kind)),
+  ];
 
   return (
     <>
@@ -83,7 +87,7 @@ export const AdventurePage: FunctionComponent<AdventurePageProps> = (props) => {
           <div class="numbers-card foe-list">
             {encounters.map(({ type, foes }) => (
               <div key={type}>
-                <h4>{t(`encounter_${type}`)}</h4>
+                <h4>{kindText(t, state, "encounter", type)}</h4>
                 {foes.map((same) => (
                   <Foe key={same[0].id} t={t} state={state} same={same} />
                 ))}

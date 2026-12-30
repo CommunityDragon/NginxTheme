@@ -7,6 +7,7 @@ import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
 import type { Listed, Unit } from "../state/files";
 import type { ModelList, TileLook } from "../state/games";
+import { headingsIn } from "../state/lists";
 import type { ModelsState } from "../state/models";
 
 /** Overview's props */
@@ -58,7 +59,8 @@ if (import.meta.env.MODE === "development") {
 }
 
 /** a gun and a fighter have the game's name */
-function headingOf(t: Translate, { headings }: ModelsState, id: string) {
-  const { name, lang } = headings.value.find((heading) => heading.id === id) ?? {};
-  return name ? <span lang={lang}>{name}</span> : t(id);
+function headingOf(t: Translate, { headings, entries, listShown }: ModelsState, id: string) {
+  const { name, lang } =
+    headingsIn(headings.value, entries.value).find((heading) => heading.id === id) ?? {};
+  return name && id !== listShown.value.id ? <span lang={lang}>{name}</span> : t(id);
 }

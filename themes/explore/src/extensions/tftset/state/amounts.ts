@@ -1,11 +1,46 @@
 // How the page writes a champion's stats and what an item gives.
 import { inPercent, type Stat, written } from "../../../lib/amounts.ts";
 import type { Translate } from "../../../lib/dict";
+import { wordFor } from "../../../lib/words.ts";
 import type { ChampionStats, Item } from "./files.ts";
 
-/** what an item gives as a plain number; everything else is a share */
-const PLAIN = new Set(["health", "armor", "magicResist", "mana", "manaRegen"]);
+/** what an item gives as a plain number */
+const PLAIN = ["health", "armor", "magicResist", "mana", "manaRegen"];
+
+/** and as a share */
+const SHARES = [
+  "attackDamage",
+  "abilityPower",
+  "attackSpeed",
+  "critChance",
+  "dodgeChance",
+  "omnivamp",
+  "damageAmp",
+  "durability",
+];
+
 const FLAT = /Flat$/;
+
+/** the stats of items in the order of the page */
+export const STATS = [
+  "attackDamage",
+  "abilityPower",
+  "attackSpeed",
+  "critChance",
+  "dodgeChance",
+  "health",
+  "armor",
+  "magicResist",
+  "mana",
+  "manaRegen",
+  "omnivamp",
+  "damageAmp",
+  "durability",
+];
+
+/** the files do not say it: of a stat that came later, a whole number is taken as it is */
+const isPlain = (id: string, value: number) =>
+  PLAIN.includes(id) || FLAT.test(id) || (!SHARES.includes(id) && Number.isInteger(value));
 
 /** the stat of one of an item's numbers: older sets have "attackDamageFlat", which is 10 and not 10% */
 export const statOf = (id: string) => id.replace(FLAT, "");
@@ -14,8 +49,8 @@ export const statOf = (id: string) => id.replace(FLAT, "");
 export const givenBy = ({ stats }: Item, t: Translate) =>
   Object.entries(stats).map(([id, value]) => ({
     id,
-    name: t(`stat_${statOf(id)}`),
-    amount: PLAIN.has(id) || FLAT.test(id) ? `+${written(value)}` : `+${inPercent(value)}`,
+    name: wordFor(t, "stat", statOf(id)),
+    amount: isPlain(id, value) ? `+${written(value)}` : `+${inPercent(value)}`,
   }));
 
 const isNumber = (value: number | null): value is number => value !== null;

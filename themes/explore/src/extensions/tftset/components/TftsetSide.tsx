@@ -3,7 +3,7 @@
 import type { FunctionComponent } from "preact";
 import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
-import { COST_COLORS } from "../../../lib/tft-costs";
+import { costColor } from "../../../lib/tft-costs";
 import { listOf } from "../state/address";
 import { type Row, rowsOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
@@ -68,7 +68,7 @@ function SideRow({ state, row }: { state: SetState; row: Row }) {
         class={lookOf(kind, row.tier)}
       />
       <span class="side-list__text">{row.name}</span>
-      {row.cost && <i class="cost-dot" style={{ background: COST_COLORS[row.cost] }} />}
+      {row.cost && <i class="cost-dot" style={{ background: costColor(row.cost) }} />}
     </PageLink>
   );
 }

@@ -5,6 +5,7 @@ import { written } from "../../../lib/amounts";
 import { askService, ServiceError } from "../../../lib/service";
 import { oldSetOf } from "../../../lib/tft-old-sets";
 import { setLocale } from "../../../lib/tft-set";
+import type { GameWord } from "../../../lib/words";
 import type { ListKind } from "./address";
 import type { Rules } from "./rules";
 
@@ -83,7 +84,8 @@ export interface TraitLevel extends Described {
   upTo: number | null;
   /** some traits count the stars of their champions */
   counts: "champions" | "stars";
-  style: "bronze" | "silver" | "unique" | "gold" | "prismatic";
+  /** "bronze", "silver", "unique", "gold", "prismatic" */
+  style: string;
 }
 
 export interface Trait extends Thing {
@@ -115,7 +117,8 @@ export interface Item extends Thing, Described {
 }
 
 export interface Augment extends Thing, Described {
-  tier: "silver" | "gold" | "prismatic" | null;
+  /** "silver", "gold", "prismatic"; null for those that are not offered */
+  tier: string | null;
   /** keys */
   traits: string[];
 }
@@ -138,7 +141,11 @@ export const fileOf = (version: string, kind: ListKind) =>
 export const rulesFile = (version: string) => `${folderOf(version)}/rules.json`;
 
 /** a file has everything of a kind */
-type SetFile<K extends ListKind> = { set: number } & Pick<Lists, K>;
+type SetFile<K extends ListKind> = {
+  set: number;
+  /** what the ids in it are called; only some have them */
+  words?: GameWord[];
+} & Pick<Lists, K>;
 
 export const loadFile = <K extends ListKind>(version: string, kind: K, signal: AbortSignal) =>
   askService<SetFile<K>>(fileOf(version, kind), signal);

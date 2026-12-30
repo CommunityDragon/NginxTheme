@@ -4,6 +4,7 @@ import { Icon } from "../../../components/Icon";
 import type { TextThing } from "../../../components/TextRow";
 import type { Translate } from "../../../lib/dict";
 import { pictureOf } from "../../../lib/version-pictures";
+import { wordFor, wordIn } from "../../../lib/words";
 import type { ThingKind } from "../state/address";
 import type { FightersState } from "../state/fighters";
 import type { Fuse, Listed } from "../state/files";
@@ -63,8 +64,17 @@ const tilePathOf = (listed: Listed) =>
 
 const isMoving = ({ kind, thing }: Listed) => kind === "stickers" && thing.sheet !== null;
 
+/** the name of how rare something is, or of where a piece of the avatar goes */
+export const nameOf = (
+  t: Translate,
+  { words }: FightersState,
+  kind: "rarity" | "part",
+  id: string,
+) => wordFor(t, kind, id, wordIn(words.value, kind, id)?.name);
+
 /** the game's name of how rare something is */
-export const rarityOf = (t: Translate, rarity: string | null) => rarity && t(`rarity_${rarity}`);
+export const rarityOf = (t: Translate, state: FightersState, rarity: string | null) =>
+  rarity && nameOf(t, state, "rarity", rarity);
 
 /** a line about a thing: whose it is, unless that is said already, or how rare it is */
 function lineAbout(t: Translate, state: FightersState, listed: Listed, isOwnerKnown: boolean) {
@@ -76,7 +86,7 @@ function lineAbout(t: Translate, state: FightersState, listed: Listed, isOwnerKn
     return undefined;
   }
   const owner = isOwnerKnown ? undefined : fighterOf(state, ownerOf(thing));
-  return owner?.name ?? rarityOf(t, thing.rarity);
+  return owner?.name ?? rarityOf(t, state, thing.rarity);
 }
 
 /** `about` takes the place of the line under the name */

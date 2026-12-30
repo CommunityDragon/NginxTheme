@@ -2,7 +2,7 @@
 // there are.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
-import { COST_COLORS } from "../../../lib/tft-costs";
+import { costColor } from "../../../lib/tft-costs";
 import { chanceInShort } from "../state/amounts";
 import { chanceInShop } from "../state/chances";
 import type { Champion } from "../state/files";
@@ -44,7 +44,7 @@ export const ShopChance: FunctionComponent<ShopChanceProps> = ({ t, state, champ
         </>
       }
     >
-      <ol class="level-bars" style={{ "--cost": COST_COLORS[champion.cost] }}>
+      <ol class="level-bars" style={{ "--cost": costColor(champion.cost) }}>
         {chances.map(({ level, chance }) => (
           <li
             key={level}

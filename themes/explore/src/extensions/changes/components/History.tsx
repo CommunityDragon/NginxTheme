@@ -7,7 +7,7 @@ import { smallPicture } from "../../../lib/small-picture";
 import { pageAt } from "../state/address";
 import type { Changes } from "../state/changes";
 import { modeOfItem, nameLang, patchName } from "../state/names";
-import { pageOf, pictureOf, signClass, titleKey } from "../state/other-games";
+import { pageOf, pictureOf, signClass, titleOf } from "../state/other-games";
 import { folderOf } from "../state/places";
 import { entryName } from "../state/values";
 import { PartList } from "./EntryCard";
@@ -93,7 +93,7 @@ function OtherHeader({ t, changes }: HistoryProps) {
   const page = entry && pageOf(folder, kind, entry.key, changes.game);
   const numbers = entry && numbersOf(changes.game, kind, key);
   const moments = changes.history.value;
-  const title = t(titleKey("changed", changes.game, kind));
+  const title = titleOf(t, "changed", changes.game, kind);
 
   return (
     <ThingHeader

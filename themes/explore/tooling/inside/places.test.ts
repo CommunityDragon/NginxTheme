@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import chinese from "../../src/extensions/inside/i18n/zh-CN.json" with { type: "json" };
 import { insideUrl } from "../../src/lib/inside-url.ts";
+import { forgetful } from "../no-lookups.ts";
 
-const site = { lang: "en", disabledExtensions: { inside: false } };
+const site = { lang: "en", disabledExtensions: { inside: false }, ...forgetful };
 Object.assign(globalThis, { window: { CD: site } });
 
 const { channelsOf, examplesOf, placesOf } = await import(

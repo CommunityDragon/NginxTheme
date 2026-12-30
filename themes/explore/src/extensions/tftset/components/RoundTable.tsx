@@ -1,6 +1,7 @@
 // Which rounds each stage has, as the signs the game has for them, and what a lost one costs in health.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
+import { wordFor } from "../../../lib/words";
 import type { RoundKind, Rules } from "../state/rules";
 import { ShopCard } from "./ShopCard";
 
@@ -27,13 +28,6 @@ const SIGNS: Record<string, string> = {
 function signOf(kind: RoundKind, version: string, { roundIcons }: Rules) {
   const inFiles = roundIcons?.[kind];
   return inFiles ? `/${version}/${inFiles}` : SIGNS[kind] && `${SIGNS_FOLDER}/${SIGNS[kind]}.png`;
-}
-
-/** a kind that came after the dictionaries has the game's word: "Duel" */
-function nameOfKind(kind: RoundKind, t: Translate) {
-  const key = `round_${kind}`;
-  const name = t(key);
-  return name === key ? kind[0].toUpperCase() + kind.slice(1) : name;
 }
 
 /** a row for each stage, and what the signs mean */
@@ -77,7 +71,7 @@ export const RoundTable: FunctionComponent<RoundTableProps> = ({ t, version, rul
                     <Sign
                       url={signOf(rounds[index], version, rules)}
                       kind={rounds[index]}
-                      title={`${stage}-${index + 1} ${nameOfKind(rounds[index], t)}`}
+                      title={`${stage}-${index + 1} ${wordFor(t, "round", rounds[index])}`}
                     />
                   )}
                 </td>
@@ -95,7 +89,7 @@ export const RoundTable: FunctionComponent<RoundTableProps> = ({ t, version, rul
         {kinds.map((kind) => (
           <li key={kind}>
             <Sign url={signOf(kind, version, rules)} kind={kind} />
-            {nameOfKind(kind, t)}
+            {wordFor(t, "round", kind)}
           </li>
         ))}
       </ul>

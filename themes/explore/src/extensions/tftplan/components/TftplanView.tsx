@@ -32,7 +32,7 @@ export const TftplanView: FunctionComponent<TftplanViewProps> = ({ patch, toast 
       name="tftplan"
       title={t("tftplan.title")}
       subtitle={data && t("tftplan.sub", { n: data.set, f: `${locale}.json` })}
-      tools={data && <CostTabs cost={cost} onChange={setCost} />}
+      tools={data && <CostTabs costs={costsIn(data)} cost={cost} onChange={setCost} />}
     >
       <PlannerBody
         patch={patch}
@@ -81,6 +81,10 @@ function usePlannerData(patch: string) {
 function plannerFileUrl(patch: string, fileLocale: string) {
   return `/${patchOrLatest(patch)}/cdragon/tft/${fileLocale}.json`;
 }
+
+/** what the units of the set cost, each once */
+const costsIn = ({ u: units }: PlannerData) =>
+  [...new Set(units.map(([, , cost]) => cost))].sort((a, b) => a - b);
 
 /** PlannerBody's props */
 interface PlannerBodyProps {

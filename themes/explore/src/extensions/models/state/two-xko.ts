@@ -7,6 +7,7 @@ import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url.ts";
 import { isEnglishIn } from "../../../lib/text-language.ts";
 import { fightersLocale, fightersPageUrl, hasFighters } from "../../../lib/two-xko.ts";
 import { fileUrl, pictureOf } from "../../../lib/version-pictures.ts";
+import { spelledOut, wordFor } from "../../../lib/words.ts";
 import { clipListOf, clipOf } from "./clips.ts";
 import type { Colour, Form, ListedModel, Unit } from "./files.ts";
 import type { Contents, Game, Names, UnitLink } from "./games.ts";
@@ -150,7 +151,7 @@ export function contentsOf(models: ListedModel[], names: FighterNames): Contents
   });
   const headings = [...new Set(units.map(({ group }) => group))]
     .map((id) => {
-      const { name = id, portraits } = fighters.get(id) ?? {};
+      const { name = spelledOut(id), portraits } = fighters.get(id) ?? {};
       const picture = pictureOf(version, portraits?.small ?? null, 80);
       return { id, name, lang: langOf(name), picture };
     })
@@ -220,7 +221,7 @@ const BUTTONS: Record<string, string> = { light: "L", medium: "M", heavy: "H", s
 /** what every fighter does, in the order of the files: a move by its name in the game */
 function clipsOf({ animations = [] }: ListedModel, { moves }: Unit, t: Translate) {
   const clips = animations.map(({ name, role = "", move = "" }) => ({
-    ...clipOf(name, moves?.get(move) ?? (role ? t(`clip_${role}`) : name)),
+    ...clipOf(name, moves?.get(move) ?? (role ? wordFor(t, "clip", role) : name)),
     hint: role === "super" ? t("clip_super") : BUTTONS[role],
   }));
   return clipListOf(clips, animations.find(({ role }) => role === "idle")?.name);

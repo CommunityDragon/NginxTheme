@@ -5,6 +5,7 @@ import { useState } from "preact/hooks";
 import { t } from "../../../api";
 import { Icon } from "../../../components/Icon";
 import { gameDataRoot, patchOrLatest, smallClientPicture } from "../../../lib/game-data";
+import { ownText, spelledOut } from "../../../lib/words";
 import { folder } from "../state/route";
 import type { Champion } from "../state/types";
 import { AbilityPanel } from "./AbilityPanel";
@@ -102,7 +103,7 @@ function capitalize(text: string) {
  *  locale: the names come from the UI strings */
 function roleNames(roles: string[]) {
   return new Intl.ListFormat(window.CD.lang, { type: "conjunction" }).format(
-    roles.map((role) => t(`champion.role.${role}`).replace(/^champion\.role\./, role)),
+    roles.map((role) => ownText(t, `champion.role.${role}`) ?? spelledOut(role).toLowerCase()),
   );
 }
 

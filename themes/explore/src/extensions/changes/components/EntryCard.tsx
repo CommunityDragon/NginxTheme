@@ -2,6 +2,7 @@
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
+import { spelledOut } from "../../../lib/words";
 import type { Change, Part } from "../state/files";
 import { modeName, nameLang, nameOf } from "../state/names";
 import { signClass } from "../state/other-games";
@@ -96,7 +97,9 @@ function PartRows({ t, changes }: { t: Translate; changes: Change[] }) {
   );
 }
 
-const SLOTS = /^[PQWERCX]$/;
+const BUTTON = /^[A-Z]$/;
+/** a part with one of these has a name that says enough */
+const SILENT = /^(?:|[A-Z]|base|attack|ability|passive)$/;
 
 /** "Star 4" of "star 4", which Runeterra's champions have, and the augments of 2XKO */
 function placeOf(slot: string, t: Translate) {
@@ -109,7 +112,7 @@ function placeOf(slot: string, t: Translate) {
     case "augment":
       return t("augment");
     default:
-      return "";
+      return SILENT.test(slot) ? "" : spelledOut(slot);
   }
 }
 
@@ -132,7 +135,7 @@ function PartName({ t, folder, part }: { t: Translate; folder: string; part: Par
           loading="lazy"
         />
       )}
-      {SLOTS.test(slot) && <kbd>{slot}</kbd>}
+      {BUTTON.test(slot) && <kbd>{slot}</kbd>}
       <span lang={nameLang(name)}>{title}</span>
       {place && <span class="changes-part__tag">{place}</span>}
       {fate && <span class="changes-part__tag">{t(`part_${fate}`)}</span>}

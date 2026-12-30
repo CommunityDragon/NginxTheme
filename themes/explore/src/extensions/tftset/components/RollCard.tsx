@@ -2,7 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
-import { COST_COLORS } from "../../../lib/tft-costs";
+import { costColor } from "../../../lib/tft-costs";
 import { chanceText } from "../state/amounts";
 import { chanceInShop, chancesToFind, MOST_COPIES } from "../state/chances";
 import { pictureOf, priceOfChampion } from "../state/lists";
@@ -54,7 +54,7 @@ function Sought({ t, state }: Omit<RollCardProps, "rules">) {
             alt=""
             width={44}
             height={44}
-            style={{ borderColor: COST_COLORS[champion.cost] }}
+            style={{ borderColor: costColor(champion.cost) }}
           />
         ) : (
           <Icon name="plus" />
@@ -105,7 +105,7 @@ function Chances({ t, state, rules }: RollCardProps) {
   const chances = pool ? chancesToFind(pool, shopsFor(roll, rules)) : NO_CHANCES;
 
   return (
-    <div class="roll__chances" style={champion && { "--cost": COST_COLORS[champion.cost] }}>
+    <div class="roll__chances" style={champion && { "--cost": costColor(champion.cost) }}>
       <h4>{t("findAtLeast")}</h4>
       <ol class="chance-bars">
         {chances.map((chance, index) => (

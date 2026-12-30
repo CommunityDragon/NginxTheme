@@ -1,7 +1,7 @@
 // What a champion costs, as a number with the game's colour for it.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
-import { COST_COLORS } from "../../../lib/tft-costs";
+import { costColor } from "../../../lib/tft-costs";
 
 /** CostSign's props */
 export interface CostSignProps {
@@ -12,7 +12,7 @@ export interface CostSignProps {
 /** read out as "4 gold" */
 export const CostSign: FunctionComponent<CostSignProps> = ({ t, cost }) => (
   <span class="cost-sign num" title={t("gold", { n: cost })}>
-    <i class="cost-dot" style={{ background: COST_COLORS[cost] }} />
+    <i class="cost-dot" style={{ background: costColor(cost) }} />
     {cost}
   </span>
 );

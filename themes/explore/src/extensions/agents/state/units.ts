@@ -1,5 +1,6 @@
 // The numbers of a match as the visitor's language writes them: "2,5 s" and "0–30 m" in German, "2.5초" in Korean.
 import type { Translate } from "../../../lib/dict.ts";
+import { wordFor } from "../../../lib/words.ts";
 import type { ChangedValue, DamageRange, Unit } from "./number-files.ts";
 
 /** those that a browser knows the words for */
@@ -79,8 +80,5 @@ export function valueText(
   if (typeof value === "number") {
     return amountText(t, value, unit);
   }
-  if (key === "wallPenetration") {
-    return t(`wallPenetration_${value}`);
-  }
-  return key === "type" ? t(`type_${value}`) : value;
+  return key === "wallPenetration" || key === "type" ? wordFor(t, key, value) : value;
 }

@@ -3,6 +3,8 @@
 import { inPercent, written } from "../../../lib/amounts.ts";
 import type { Translate } from "../../../lib/dict";
 import { TEST_SERVER } from "../../../lib/versions.ts";
+import { type GameWord, ownText, spelledOut, wordFor, wordIn } from "../../../lib/words.ts";
+import type { Item } from "./files.ts";
 import type { Stats } from "./stats.ts";
 
 /** the game counts what a champion restores per 5 seconds, its files per second */
@@ -16,17 +18,21 @@ const PERCENT = 100;
 
 const PER_SECOND = /^(?:health|mana)Regen$/;
 
+/** nothing gives half a point of armor: less than one of a stat is a share, also of one that came later */
+const isShare = (stat: string, value: number) =>
+  IN_PERCENT.test(stat) || (!PER_SECOND.test(stat) && value !== 0 && Math.abs(value) < 1);
+
 /** what an item gives of a stat: "30%", "300" */
 export function amountOf(stat: string, value: number) {
-  if (IN_PERCENT.test(stat)) {
+  if (isShare(stat, value)) {
     return inPercent(value);
   }
   return written(PER_SECOND.test(stat) ? value * SECONDS : value);
 }
 
-/** the unit of a stat of an item, and how many of it are 1 in the files */
-export function measureOf(stat: string) {
-  if (IN_PERCENT.test(stat)) {
+/** the unit of a stat of an item that gives this much, and how many of it are 1 in the files */
+export function measureOf(stat: string, value: number) {
+  if (isShare(stat, value)) {
     return { unit: "%", times: PERCENT };
   }
   return { unit: "", times: PER_SECOND.test(stat) ? SECONDS : 1 };
@@ -39,12 +45,28 @@ const SHARED_NAME: Record<string, string> = {
   totalAttackSpeedPercent: "attackSpeed",
 };
 
-/** a stat's name; "" for one of the files that nobody has a word for */
-export function statName(stat: string, t: Translate) {
-  const key = `stat_${SHARED_NAME[stat] ?? stat}`;
-  const name = t(key);
-  return name === key ? "" : name;
+export const statName = (stat: string, t: Translate) =>
+  wordFor(t, "stat", SHARED_NAME[stat] ?? stat, spelledOut(stat.replace(/Percent$/, "")));
+
+/** how many items give a stat that is worth looking for */
+const SOME = 5;
+
+/** the stats some of the items give that the view has no text for, as they came later */
+export function laterStats(items: Item[], t: Translate) {
+  const given = items
+    .flatMap(({ stats }) => Object.keys(stats))
+    .filter((stat) => !ownText(t, `stat_${SHARED_NAME[stat] ?? stat}`));
+  return [...new Set(given)].filter((stat) => given.filter((one) => one === stat).length >= SOME);
 }
+
+/** the heading of an augment's rarity: "Prismatic" */
+export const rarityName = (rarity: string, t: Translate, words: GameWord[] = []) =>
+  wordFor(
+    t,
+    "group",
+    rarity === "eventchoice" ? "event" : rarity,
+    wordIn(words, "rarity", rarity)?.name,
+  );
 
 /** "Patch 16.24", or the test server */
 export const patchName = (version: string, t: Translate) =>

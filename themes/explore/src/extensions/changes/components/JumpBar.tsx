@@ -3,7 +3,7 @@ import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import type { PatchChanges } from "../state/files";
 import { goneThings } from "../state/fitting";
-import { isTopKind, titleKey } from "../state/other-games";
+import { isTopKind, titleOf } from "../state/other-games";
 
 /** JumpBar's props */
 export interface JumpBarProps {
@@ -47,12 +47,12 @@ function partsOf(patch: PatchChanges, game: string, t: Translate): Part[] {
     .map(({ kind, list }) => ({
       kind,
       id: `new-${kind}`,
-      label: t(titleKey("new", game, kind)),
+      label: titleOf(t, "new", game, kind),
       count: list.length,
     }));
   const changed = patch.numbers.map(({ kind, entries }) => ({
     id: `changed-${kind}`,
-    label: t(titleKey("changed", game, kind)),
+    label: titleOf(t, "changed", game, kind),
     count: entries.length,
   }));
 

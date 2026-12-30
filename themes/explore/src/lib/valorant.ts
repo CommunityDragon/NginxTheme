@@ -1,6 +1,6 @@
 // Where VALORANT's agents, skins and collectibles are (src/extensions/agents), for the pages that link to
 // them, what each version has, and the language of their texts.
-import { riotLocale } from "./localized.ts";
+import { localeIn } from "./game-language.ts";
 
 const VERSIONS = /^val\/(?:latest|\d+\.\d+\.\d+\.\d+)$/;
 
@@ -55,9 +55,9 @@ export function agentsPageUrl(version: string, kind: string, key: string) {
 /** what has no page of its own, and whose page it is on */
 const OWNERS: Partial<Record<string, string>> = { ability: "agent", colour: "skin" };
 
-/** the languages of the site that VALORANT has texts in, besides English */
+/** the languages of the site that VALORANT has had texts in for long, besides English */
 const WITH_TEXTS =
   /^(?:ar_ae|de_de|es_es|es_mx|fr_fr|id_id|it_it|ja_jp|ko_kr|pl_pl|pt_br|ru_ru|th_th|tr_tr|vi_vn|zh_cn|zh_tw)$/;
 
 /** Riot's name of the language the texts are in */
-export const agentsLocale = () => (WITH_TEXTS.test(riotLocale()) ? riotLocale() : "en_us");
+export const agentsLocale = () => localeIn("val", WITH_TEXTS);

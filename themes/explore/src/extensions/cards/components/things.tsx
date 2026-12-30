@@ -7,7 +7,7 @@ import { pictureOf } from "../../../lib/version-pictures";
 import type { CardsState } from "../state/cards";
 import type { Adventure, Card, Champion, Encounter, Item, Power, Relic } from "../state/files";
 import { thingOf } from "../state/library";
-import { langOf, rarityText, regionNames, wordFor } from "../state/names";
+import { kindText, langOf, rarityText, regionNames, wordFor } from "../state/names";
 import { hasRoundPicture, isRoundIcon } from "../state/pictures";
 
 /** the signs of the regions; their names are read out */
@@ -82,7 +82,7 @@ export function foeTile(state: CardsState, t: Translate, foe: Encounter): ArtThi
   return {
     ...titled(state, foe.name, card?.picture ?? null),
     look: card && lookOf(card),
-    about: foe.type && t(`encounter_${foe.type}`),
+    about: foe.type && kindText(t, state, "encounter", foe.type),
   };
 }
 

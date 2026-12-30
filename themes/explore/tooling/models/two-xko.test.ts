@@ -1,10 +1,9 @@
 // 2XKO's costumes as units: the things that belong to them, their colours and their moves.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import "../list-library.ts";
 import type { ListedModel } from "../../src/extensions/models/state/files.ts";
 import type { FighterNames } from "../../src/extensions/models/state/two-xko.ts";
-import type { Translate } from "../../src/lib/dict.ts";
+import { known } from "../list-library.ts";
 
 const { contentsOf, twoXkoGame } = await import("../../src/extensions/models/state/two-xko.ts");
 
@@ -54,6 +53,7 @@ const MODELS = [
       { name: "Akali_Idle", seconds: 1, role: "idle" },
       { name: "Akali_S1", seconds: 1, role: "s1", move: "akali_s1" },
       { name: "Akali_5L", seconds: 1, role: "light" },
+      { name: "Akali_Block", seconds: 1, role: "parry" },
       { name: "Akali_Taunt", seconds: 1 },
     ],
   }),
@@ -95,15 +95,15 @@ test("the colour it comes in is called by the page, and the others by the game",
 
 test("a move has its name in the game and its button", () => {
   const [unit] = contentsOf(MODELS, NAMES).units;
-  const t = ((key: string) => key) as Translate;
-  const { clips, idle } = twoXkoGame.clipsOf(unit.forms[0].model, unit, t);
+  const { clips, idle } = twoXkoGame.clipsOf(unit.forms[0].model, unit, known("clip_parry"));
   assert.equal(idle?.name, "Akali_Idle");
   assert.deepEqual(
     clips.map(({ label, hint }) => [label, hint]),
     [
-      ["clip_idle", undefined],
+      ["text: clip_idle", undefined],
       ["Shuriken Flip", "S1"],
-      ["clip_light", "L"],
+      ["text: clip_light", "L"],
+      ["Parry", undefined],
       ["Akali_Taunt", undefined],
     ],
   );

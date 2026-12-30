@@ -2,6 +2,7 @@
 // how far from the middle.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
+import { wordFor } from "../../../lib/words";
 import { buttonFacts } from "../state/facts";
 import type { DamageRange, WeaponButton, WeaponStats } from "../state/number-files";
 import { amountText, distanceText } from "../state/units";
@@ -53,7 +54,7 @@ function ButtonCard({ t, title, button }: ButtonCardProps) {
     <article class="numbers-card">
       <header class="button-card__header">
         <h4>{title}</h4>
-        {button.type && <span>{t(`type_${button.type}`)}</span>}
+        {button.type && <span>{wordFor(t, "type", button.type)}</span>}
       </header>
       {button.damageFromBehind === null ? (
         <DamageTable t={t} ranges={button.damage} />

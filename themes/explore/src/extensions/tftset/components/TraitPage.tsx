@@ -4,6 +4,7 @@ import type { Translate } from "../../../lib/dict";
 import { teamKey, teamUrl } from "../../../lib/tft-team";
 import type { Trait, TraitLevel } from "../state/files";
 import { championsOf, stepsOf } from "../state/lists";
+import { nameOf } from "../state/names";
 import type { SetState } from "../state/tftset";
 import { AugmentList } from "./AugmentList";
 import { LineUps } from "./LineUps";
@@ -71,7 +72,7 @@ function Level({ t, state, level }: Omit<TraitPageProps, "trait"> & { level: Tra
   const { units, counts, style, markup } = level;
   return (
     <li>
-      <span class={`trait-levels__units num is-${style}`} title={t(`style_${style}`)}>
+      <span class={`trait-levels__units num is-${style}`} title={nameOf(t, state, "style", style)}>
         {units}
         {counts === "stars" && "★"}
       </span>

@@ -2,6 +2,7 @@
 import { smallPicture } from "../../../lib/small-picture";
 import type { Augment, Item, Rune } from "./files";
 import { textLang } from "./files";
+import { isCurrent } from "./groups";
 import { isIn } from "./modes";
 import type { NumbersState } from "./numbers";
 
@@ -29,9 +30,6 @@ const rowOf = (patch: string, { id, name, icon, summary = "" }: Item | Rune | Au
   icon: pictureOf(patch, icon),
   words: `${name} ${summary} ${id}`.toLowerCase(),
 });
-
-/** a rune people can take today */
-export const isCurrent = ({ row }: Rune) => row !== undefined;
 
 /** what the mode has of the picked kind */
 export function listed(state: NumbersState) {

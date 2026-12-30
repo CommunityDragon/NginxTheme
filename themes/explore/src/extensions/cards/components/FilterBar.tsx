@@ -6,12 +6,13 @@ import { FilterToggle } from "../../../components/FilterToggle";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import { pictureOf } from "../../../lib/version-pictures";
+import { spelledOut } from "../../../lib/words";
 import { FILTERS, type FilterName, tabOf } from "../state/address";
 import type { CardsState } from "../state/cards";
 import { collectionOf, YES } from "../state/collectibles";
 import { thingOf } from "../state/library";
 import { choicesOf, HIGH_COST } from "../state/lists";
-import { rarityText, wordFor } from "../state/names";
+import { kindText, rarityText, wordFor } from "../state/names";
 import { starsOf } from "./things";
 
 /** FilterBar's props */
@@ -94,7 +95,7 @@ function Regions({ t, state }: FilterBarProps) {
       {ids.map((id) => {
         const region = thingOf(state, "regions", id);
         const source = pictureOf(state.version, region?.icon ?? null, 80);
-        const name = region?.name ?? id;
+        const name = region?.name || spelledOut(id);
         return (
           <FilterToggle
             key={id}
@@ -164,13 +165,13 @@ function Choice({ t, state, name }: FilterProps) {
   function nameOf(id: string) {
     switch (name) {
       case "set":
-        return thingOf(state, "sets", id)?.name ?? id;
+        return thingOf(state, "sets", id)?.name ?? spelledOut(id);
       case "keyword":
-        return thingOf(state, "keywords", id)?.name || id;
+        return thingOf(state, "keywords", id)?.name || spelledOut(id);
       case "collection":
         return collectionOf(state, id) ?? id;
       case "source":
-        return t(`source_${id}`);
+        return kindText(t, state, "source", id);
       case "stars":
         return starsOf(Number(id));
       case "type":

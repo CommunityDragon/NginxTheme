@@ -36,7 +36,7 @@ export function createFighters(version: string, ended: AbortSignal) {
       filesOf: (kind) => ["fighters", ...filesOf(kind)],
       filesOfPage: (kind) => (kind === "fighters" ? FOR_FIGHTER : []),
       entriesOf: (kind) => entriesOf(library, kind),
-      groupsOf: (entries, place) => groupsOf(place.kind, foundIn(entries, place)),
+      groupsOf: (entries, place) => groupsOf(library, place.kind, foundIn(entries, place)),
     },
     ended,
   );

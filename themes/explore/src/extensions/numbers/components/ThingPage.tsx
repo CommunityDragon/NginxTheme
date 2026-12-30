@@ -4,6 +4,7 @@ import { AllNumbers } from "../../../components/AllNumbers";
 import { GivenStats } from "../../../components/GivenStats";
 import { ThingTile } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
+import type { GameWord } from "../../../lib/words";
 import type { Kind } from "../state/address";
 import {
   type Augment,
@@ -14,10 +15,10 @@ import {
   type Rune,
   textLang,
 } from "../state/files";
-import { trees } from "../state/groups";
-import { isCurrent, listed, pictureOf } from "../state/lists";
-import { knownModes, modeName, USUAL_MODE } from "../state/modes";
-import { amountOf, statName } from "../state/names";
+import { isCurrent, trees } from "../state/groups";
+import { listed, pictureOf } from "../state/lists";
+import { modeName, toldModes, USUAL_MODE } from "../state/modes";
+import { amountOf, rarityName, statName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
 import { THING_STEPS } from "../state/steps";
 import { AbilityText } from "./AbilityText";
@@ -49,7 +50,7 @@ export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
 
   // only the history has something that is no longer there
   const isGone = page === "history" && state.history.versions.value[0]?.data === null;
-  const about = thing && aboutOf(thing, t);
+  const about = thing && aboutOf(thing, t, state.words.value);
   return (
     <>
       <PageHeader t={t} state={state} subtitle={isGone ? t("removed") : about}>
@@ -106,7 +107,7 @@ function About({ t, state, kind, thing }: Partial<AboutProps> & Omit<AboutProps,
 }
 
 /** the line under the name: the price, the tree and row, or the rarity */
-function aboutOf(thing: Thing, t: Translate): ComponentChildren {
+function aboutOf(thing: Thing, t: Translate, words: GameWord[]): ComponentChildren {
   if ("price" in thing) {
     const { price, priceTotal, from, sell } = thing;
     if (priceTotal <= 0) {
@@ -124,7 +125,7 @@ function aboutOf(thing: Thing, t: Translate): ComponentChildren {
     );
   }
   if ("rarity" in thing) {
-    return t(`group_${thing.rarity === "eventchoice" ? "event" : thing.rarity}`);
+    return rarityName(thing.rarity, t, words);
   }
   if (!isCurrent(thing)) {
     return t("oldRune");
@@ -132,7 +133,7 @@ function aboutOf(thing: Thing, t: Translate): ComponentChildren {
   return thing.treeName ? <span lang={textLang}>{thing.treeName}</span> : t("group_shards");
 }
 
-/** the stats an item gives that have a name */
+/** the stats an item gives */
 const givenBy = (item: Item, t: Translate) =>
   Object.entries(item.stats)
     .map(([id, value]) => ({ id, name: statName(id, t), amount: amountOf(id, value) }))
@@ -140,8 +141,9 @@ const givenBy = (item: Item, t: Translate) =>
 
 /** what an item is made of and part of, a rune's tree, and the modes that have it */
 function Related({ t, state, kind, thing }: AboutProps) {
+  const words = state.words.value;
   if ("rarity" in thing) {
-    return <PlayedIn t={t} thing={thing} />;
+    return <PlayedIn t={t} thing={thing} words={words} />;
   }
   if ("price" in thing) {
     const known = (ids: number[]) => ids.flatMap((id) => state.itemsById.value.get(id) ?? []);
@@ -150,10 +152,11 @@ function Related({ t, state, kind, thing }: AboutProps) {
         <Row state={state} kind={kind} title={t("madeOf")} things={known(thing.from)} />
         <Row state={state} kind={kind} title={t("partOf")} things={known(thing.to)} />
         <Row state={state} kind={kind} title={t("oneOfThese")} things={rivalsOf(state, thing)} />
-        <PlayedIn t={t} thing={thing} />
+        <PlayedIn t={t} thing={thing} words={words} />
       </>
     );
   }
+
   const own = isCurrent(thing) ? state.runes.value.filter(({ tree }) => tree === thing.tree) : [];
   return trees(own).map(({ id, title, rows }) => (
     <Row
@@ -223,9 +226,16 @@ function Row({ state, kind, title, things }: RowProps) {
   );
 }
 
+/** PlayedIn's props */
+interface PlayedInProps {
+  t: Translate;
+  thing: Item | Augment;
+  words: GameWord[];
+}
+
 /** the modes that have it, in words */
-function PlayedIn({ t, thing }: { t: Translate; thing: Item | Augment }) {
-  const modes = knownModes(thing).map((mode) => modeName(mode, t));
+function PlayedIn({ t, thing, words }: PlayedInProps) {
+  const modes = toldModes(thing, words).map((mode) => modeName(mode, t, words));
   if (modes.length === 0) {
     return null;
   }

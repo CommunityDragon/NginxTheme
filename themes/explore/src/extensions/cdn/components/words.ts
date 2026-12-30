@@ -1,22 +1,17 @@
 // The page's words for kinds of things and for links. A link that the service has since yesterday has none here:
 // it shows with the service's own English ones.
 import type { Translate } from "../../../lib/dict";
+import { ownText, spelledOut } from "../../../lib/words.ts";
 import type { GameFacts } from "../state/games/facts";
 import type { Link } from "../state/service-links";
 import type { ThingLink } from "../state/thing-links";
 
-/** a text that may not be there */
-function known(t: Translate, key: string) {
-  const text = t(key);
-  return text === key ? undefined : text;
-}
-
 const ownKindName = (t: Translate, { kinds, doors }: GameFacts, kind: string) =>
-  known(t, `kinds.${(kinds[kind] ?? doors[kind])?.label ?? kind}`);
+  ownText(t, `kinds.${(kinds[kind] ?? doors[kind])?.label ?? kind}`);
 
 /** "Agents"; `kind` is a word of the links, or a way to a part of another thing */
 export const kindName = (t: Translate, facts: GameFacts, kind: string) =>
-  ownKindName(t, facts, kind) ?? kind;
+  ownKindName(t, facts, kind) ?? spelledOut(kind);
 
 /** the heading over the links of a kind and their names below it; those of a kind that is new have the service's
  *  words, which say what they are of */
@@ -32,7 +27,7 @@ const wordsOf = ({ rest }: Link) => rest.replace("/skin/{skinId}", "").replace(/
 
 /** a link with nothing after the thing leads to its picture, or to the model it is */
 const ownName = (t: Translate, link: Link) =>
-  known(
+  ownText(
     t,
     `links.${wordsOf(link).replaceAll("/", "_") || (link.type === "model" ? "model" : "whole")}`,
   );
@@ -87,6 +82,8 @@ export function tileNames(t: Translate, one: ThingLink) {
   }
   const word = one.key.replace(/^[^/]+\//, "").replace(/\/.*$/, "");
   const short =
-    word.length === 1 ? word.toUpperCase() : (known(t, `links.ability-icon_${word}`) ?? word);
+    word.length === 1
+      ? word.toUpperCase()
+      : (ownText(t, `links.ability-icon_${word}`) ?? spelledOut(word));
   return one.about ? { title: one.about, about: short } : { title: short, about: name };
 }

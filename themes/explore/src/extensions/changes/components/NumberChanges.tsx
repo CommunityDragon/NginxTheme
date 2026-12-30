@@ -6,7 +6,7 @@ import type { Changes } from "../state/changes";
 import { type Entry, type PatchChanges, placeOf } from "../state/files";
 import { isEntryFitting } from "../state/fitting";
 import { modeOfItem } from "../state/names";
-import { isOtherGame, pageOf, titleKey } from "../state/other-games";
+import { isOtherGame, pageOf, titleOf } from "../state/other-games";
 import { entryName } from "../state/values";
 import { EntryCard } from "./EntryCard";
 import { ThingEntry } from "./ThingEntry";
@@ -82,7 +82,7 @@ function EntryGroup({ t, changes, folder, kind, entries }: EntryGroupProps) {
   return (
     <section class="changes-group" id={`changed-${kind}`}>
       <h3>
-        {t(titleKey("changed", game, kind))} <span class="num">{entries.length}</span>
+        {titleOf(t, "changed", game, kind)} <span class="num">{entries.length}</span>
       </h3>
       <div class="changes-cards">
         {entries

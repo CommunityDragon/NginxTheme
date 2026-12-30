@@ -8,7 +8,7 @@ import { askService, ServiceError } from "../../../lib/service.ts";
 import type { ListedModel, Lists, Unit } from "./files.ts";
 import type { Contents, Game, Heading } from "./games.ts";
 
-export interface Library extends FileLibrary<Lists> {
+export interface Library extends Omit<FileLibrary<Lists>, "words"> {
   headings: ReadonlySignal<Heading[]>;
   /** the version has no models */
   isEmpty: ReadonlySignal<boolean>;

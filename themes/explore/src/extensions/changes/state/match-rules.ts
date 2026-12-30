@@ -1,6 +1,7 @@
 // What a patch of TFT changed for everybody in a match: the shop, levels and rounds. Most of it is one
 // number, or one for each cost of a champion or for each stage.
 import type { Translate } from "../../../lib/dict";
+import { wordFor } from "../../../lib/words.ts";
 import type { Change, Text } from "./files";
 
 const ROUNDS = /^rounds\./;
@@ -32,11 +33,5 @@ const LIST = /^[^:]*: /;
 export function roundsOf(side: Text | null, t: Translate) {
   const names = (side?.en ?? "").replace(LIST, "").split(", ").filter(Boolean);
   const comma = /^(?:zh|ja)/.test(window.CD.lang) ? "、" : ", ";
-  return names
-    .map((name) => {
-      const key = `round_${name}`;
-      const word = t(key);
-      return word === key ? name : word;
-    })
-    .join(comma);
+  return names.map((name) => wordFor(t, "round", name)).join(comma);
 }

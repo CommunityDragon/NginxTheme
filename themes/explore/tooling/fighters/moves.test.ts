@@ -40,6 +40,14 @@ test("moves are under their headings, one without a kind under the last", () => 
   );
 });
 
+test("a kind of move that came later has a heading of its own, before the last one", () => {
+  const moves = [{ kind: null }, { kind: "counter" }, { kind: "normal" }];
+  assert.deepEqual(
+    moveGroups({ moves } as Fighter).map(({ id }) => id),
+    ["normals", "counter", "others"],
+  );
+});
+
 test("the page says that buttons are missing only where some are", () => {
   assert.equal(hasUnknownButtons(ahri), true);
   assert.equal(hasUnknownButtons(withoutMoves), false);
@@ -52,4 +60,13 @@ test("videos go from the normals to the ultimate, on the ground before in the ai
     videosInOrder({ videos } as unknown as Fighter).map(({ input }) => input),
     ["L", "H", "air L", "down+S1", "S2", "super S1", "S1+S2", "T", null],
   );
+});
+
+test("a button that came later is after those that were there, with the specials when it is called so", () => {
+  const videos = ["P", "S3", "S2", "H"].map((input) => ({ input }));
+  assert.deepEqual(
+    videosInOrder({ videos } as Fighter).map(({ input }) => input),
+    ["H", "P", "S2", "S3"],
+  );
+  assert.equal(stepsOf("down+P")[0][1].look, "button");
 });

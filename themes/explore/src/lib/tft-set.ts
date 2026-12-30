@@ -1,5 +1,6 @@
 // Where the champions, traits, items and augments of a Teamfight Tactics set are (src/extensions/tftset),
 // for the pages that link to them, and the language of their texts.
+import { localeIn } from "./game-language.ts";
 import { langAttributeOf, riotLocale } from "./localized.ts";
 import { oldSetOf } from "./tft-old-sets.ts";
 import { byVersion } from "./versions.ts";
@@ -19,8 +20,8 @@ export const hasOldSet = (version: string) =>
 export const setPageUrl = (version: string, kind: string, key: string) =>
   `/${version}/?view=tftset&${kind}=${key}`;
 
-/** languages of the site that the client of Teamfight Tactics has no texts in */
-const WITHOUT_TEXTS = /^(?:|el_gr|ro_ro|id_id)$/;
+/** the languages of the site that the client of Teamfight Tactics has had texts in for long */
+const WITH_TEXTS = /^(?!el_gr|ro_ro|id_id)/;
 const ENGLISH = "en_us";
 
 /** languages that League got later: since which patch, and what to read before it */
@@ -33,7 +34,7 @@ const LATER: Record<string, { since: string; before: string }> = {
 export function setLocale(version: string) {
   const locale = riotLocale();
   if (oldSetOf(version) === "") {
-    return WITHOUT_TEXTS.test(locale) ? ENGLISH : locale;
+    return localeIn("tft", WITH_TEXTS);
   }
 
   const later = LATER[locale];
