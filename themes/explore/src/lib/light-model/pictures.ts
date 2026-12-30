@@ -4,9 +4,9 @@ import type { PictureUse, Surface } from "../scene/surface.ts";
 import { createCardPictures } from "../tiles/card-pictures.ts";
 import { createHeap } from "../tiles/heap.ts";
 import { createPlaces, type Places } from "../tiles/places.ts";
-import type { Picture, PictureTable, Tail } from "../tiles/protocol.ts";
+import type { Picture, PictureTable } from "../tiles/protocol.ts";
 import { type Shares, type Stack, stacksFor } from "../tiles/stacks.ts";
-import { LARGEST, type OpenedImage, type OpenLightModel } from "./protocol.ts";
+import { LARGEST, type LightTails, type OpenedImage, type OpenLightModel } from "./protocol.ts";
 
 /** how much memory the larger pictures get, and how their sizes share it */
 export interface PictureRoom {
@@ -31,13 +31,15 @@ export function createLightPictures(gl: WebGL2RenderingContext) {
     card: { blocks, layers },
     isUnpacked,
     /** shares out the memory for a model, and puts its small levels there */
-    open(model: OpenLightModel, tails: Tail[], { bytes, shares }: PictureRoom) {
+    open(model: OpenLightModel, { tails, largest }: LightTails, { bytes, shares }: PictureRoom) {
       const plainAbove = blocks === "etc" ? LARGEST.etc : LARGEST.bc;
-      const wearers = wornAtOnce(model);
+      const sides = model.table.sides.map((side) => Math.min(side, largest));
+      const table = { ...model.table, sides };
+      const wearers = wornAtOnce(model, table);
       stacks = stacksFor(wearers, { bytes, shares, layers, isUnpacked, plainAbove });
       card.open(stacks);
       card.addTails(tails);
-      places = createPlaces(model.table, stacks, tails);
+      places = createPlaces(table, stacks, tails);
       missing = createHeap(model.table.sides.length);
     },
     /** there is something to draw with */
@@ -93,7 +95,7 @@ export function createLightPictures(gl: WebGL2RenderingContext) {
 
 /** The pictures that the model needs memory for: it wears one colour at a time, and most of them have as many
  *  pictures of each size. So for each size and kind as many as the colour has that needs most */
-function wornAtOnce({ colours, surfaces, table }: OpenLightModel): PictureTable {
+function wornAtOnce({ colours, surfaces }: OpenLightModel, table: PictureTable): PictureTable {
   const most = new Map<string, number[]>();
   for (const colour of colours) {
     const worn = new Set(

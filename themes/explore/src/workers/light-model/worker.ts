@@ -117,15 +117,17 @@ async function sendTails({ folder, saved, model }: OpenFile, { blocks, layers }:
     blocks,
   };
   const opened = await openPictures(file, layers, { folder, buffers, onBytes });
-  send(
-    { type: "tails", tails: opened.tails },
-    opened.tails.map((tail) => tail.levels[0].buffer),
-  );
   const queue = createQueue({ folder, buffers, onPart: takePicture });
   wardrobe = { pictures: opened.pictures, queue };
+
   // the places of its pictures were counted in a .glb of this size
   const isSame = saved?.size === model.glbSize;
   finestFile = saved && isSame ? { path: saved.path, model, above: LARGEST[kind] } : undefined;
+  const largest = finestFile ? Math.max(...model.table.sides) : LARGEST[kind];
+  send(
+    { type: "tails", tails: opened.tails, largest },
+    opened.tails.map((tail) => tail.levels[0].buffer),
+  );
 }
 
 // ---- pictures ----

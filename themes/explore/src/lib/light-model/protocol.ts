@@ -192,7 +192,7 @@ export type LightRequest =
 export type LightReply =
   | { type: "model"; model: OpenLightModel }
   | ({ type: "shape" } & LightShape)
-  | { type: "tails"; tails: Tail[] }
+  | ({ type: "tails" } & LightTails)
   | ({ type: "picture" } & Picture)
   | ({ type: "image" } & OpenedImage)
   /** without tracks when it could not be loaded */
@@ -200,6 +200,13 @@ export type LightReply =
   /** how much of what the model needs to stand has arrived, 0 to 1 */
   | { type: "progress"; share: number }
   | { type: "failed"; isMissing: boolean };
+
+/** the small levels of all pictures, and the largest side that a picture can be had in: a .glb that is not the one
+ *  the light files were made from has nothing for them */
+export interface LightTails {
+  tails: Tail[];
+  largest: number;
+}
 
 /** the vertices that a list has more than the shorter ones, and its triangles */
 export interface LightShape {

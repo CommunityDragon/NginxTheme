@@ -1,10 +1,11 @@
 // Has a light model fetched and unpacked by a worker (workers/light-model), and hands on what comes back.
 import { type Later, later } from "../later.ts";
-import type { BlockKind, Picture, Tail } from "../tiles/protocol.ts";
+import type { BlockKind, Picture } from "../tiles/protocol.ts";
 import type {
   LightReply,
   LightRequest,
   LightShape,
+  LightTails,
   LightTracks,
   OpenedImage,
   OpenLightModel,
@@ -21,7 +22,7 @@ export interface LightCard {
 /** what becomes of what is drawn */
 export interface LightReading {
   onShape(shape: LightShape): void;
-  onTails(tails: Tail[]): void;
+  onTails(tails: LightTails): void;
   onPicture(picture: Picture): void;
   onImage(image: OpenedImage): void;
 }
@@ -66,7 +67,7 @@ export function readLight(
     worker.postMessage(request, transfer);
   const tracks = new Map<number, Later<LightTracks | undefined>>();
   /** what came before anybody could draw it */
-  let held: { shape?: LightShape; tails?: Tail[] } = {};
+  let held: { shape?: LightShape; tails?: LightTails } = {};
   let reading: LightReading | undefined;
   let received = 0;
 
@@ -151,9 +152,9 @@ export function readLight(
       }
     } else if (data.type === "tails") {
       if (reading) {
-        reading.onTails(data.tails);
+        reading.onTails(data);
       } else {
-        held.tails = data.tails;
+        held.tails = data;
         tails.resolve();
       }
     } else if (data.type === "picture") {
