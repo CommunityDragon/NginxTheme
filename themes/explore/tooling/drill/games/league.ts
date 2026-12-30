@@ -30,7 +30,27 @@ const ICON = "First Fire Drill Icon";
 const file = filesOf("lol", VERSION);
 const client = (name: string) => new RegExp(`^/lol/17\\.2/plugins/.*/v1/${name}\\.json$`);
 
+const MONSTER = "Frost Fox";
+const MOUNTAIN = "White Peak";
 const NUMBERS: Change[] = [
+  {
+    path: file("units"),
+    change: () => ({
+      maps: { "77": MOUNTAIN },
+      units: [
+        {
+          id: "peak_fox",
+          key: "Peak_Fox",
+          name: MONSTER,
+          kind: "monster",
+          maps: [77],
+          camps: [{ map: 77, id: "camp/den", version: "snow", position: [17, 32] }],
+          square: "plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/103.png",
+          stats: { health: 711, healthPerLevel: 13 },
+        },
+      ],
+    }),
+  },
   added(file("champions/summary"), "champions", [
     [
       103,
@@ -209,6 +229,8 @@ export const LEAGUE: Game = {
   id: "lol",
   version: VERSION,
   moves: [
+    [/\/cdragon\/units\//, "/cdragon/maps/"],
+    [/\/history\/units\/peak_fox\.json/, "/history/units/sru_gromp.json"],
     [/\/lol\/17\.2\//, "/lol/latest/"],
     [/^\/sounds\/17\.2\//, "/sounds/latest/"],
     ...patchMoves("lol", VERSION, LIKE),
@@ -238,6 +260,8 @@ export const LEAGUE: Game = {
   pages: [
     { path: "/lol/", words: ["17.2"] },
     { path: "", words: ["17.2"] },
+    { path: "?view=numbers&show=units", pictures: [MONSTER], choices: [MOUNTAIN] },
+    { path: "?view=numbers&unit=peak_fox", words: [MONSTER, MOUNTAIN, "711"] },
     { path: "?view=numbers", pictures: [CHAMPION.name], words: ["Roaming", "Warden"] },
     { path: "?view=numbers&champion=vexora", pictures: [CHAMPION.name], words: ["Warden"] },
     { path: "?view=numbers&show=items", pictures: [ITEM], choices: ["Snow fight"] },
@@ -272,6 +296,7 @@ export const LEAGUE: Game = {
     { path: `${CLIENT}/champions/`, pictures: [CHAMPION.name] },
     { path: `${CLIENT}/champions/#990`, pictures: [CHAMPION.name], words: ["storm warden"] },
     { path: `${CLIENT}/?view=runes#9900/9990`, pictures: [TREE, RUNE] },
+    { path: "", search: "frost fox", pictures: [MONSTER] },
     { path: "", search: "vexora", pictures: [CHAMPION.name, SKIN] },
     { path: "", search: "lucky drill", pictures: ["Lucky Drill Charm"] },
   ],
