@@ -1,7 +1,7 @@
 // Unpacks a piece of a map: undoes what makes it small in the file, and measures how much of the map each of
 // its pictures covers, which says how sharp that has to be.
 import { FormatError } from "../../lib/scene/bytes.ts";
-import { type Piece, type Tree, VERTEX_BYTES, VERTEX_OFFSETS } from "./protocol.ts";
+import { type Piece, type Tree, VERTEX_BYTES, VERTEX_OFFSETS } from "../../lib/tiles/protocol.ts";
 
 const ORIGIN_BYTES = 12;
 /** the picture of what has only light on it, in the file */

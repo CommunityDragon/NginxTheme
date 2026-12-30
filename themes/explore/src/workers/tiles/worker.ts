@@ -1,6 +1,14 @@
 // Fetches the tiles of a map and unpacks them, off the main thread. First comes what the whole map stands with:
 // the tree, the small levels of all pictures and the pieces at the top. After that the page says again and
 // again what it misses most, and gets that. Lives as long as the map is on the stage.
+
+import {
+  plainPicture,
+  readWish,
+  TAIL_SIDE,
+  type TilesReply,
+  type TilesRequest,
+} from "../../lib/tiles/protocol.ts";
 import { levelBytes } from "./blocks.ts";
 import { createBuffers, release } from "./buffers.ts";
 import { inflateInto } from "./inflate.ts";
@@ -16,13 +24,6 @@ import {
   writeLevel,
 } from "./pictures.ts";
 import { pieceBytes, roomForPieces, unpackPiece } from "./piece.ts";
-import {
-  plainPicture,
-  readWish,
-  TAIL_SIDE,
-  type TilesReply,
-  type TilesRequest,
-} from "./protocol.ts";
 import { levelsOf, readTree, type TreeFile } from "./tree-file.ts";
 import { readWalk } from "./walk-file.ts";
 

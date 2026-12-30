@@ -1,7 +1,7 @@
 // What the camera sees of the boxes around the pieces, and how large a metre is there on the picture. It looks a
 // little further than the picture reaches, so that what was chosen for one picture is good for the next ones.
-import type { Matrix } from "../../../../lib/scene/matrix.ts";
-import { axes, type Shot, viewFrom } from "../../../../lib/scene/view.ts";
+import type { Matrix } from "../scene/matrix.ts";
+import { axes, type Shot, viewFrom } from "../scene/view.ts";
 
 /** by how much more it sees to each side, as a share of the picture */
 const MARGIN = 0.12;

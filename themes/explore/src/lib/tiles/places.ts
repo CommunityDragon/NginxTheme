@@ -1,13 +1,9 @@
 // Which picture lies where on the card. The small levels of all pictures lie there for good (the tails); a
 // larger one gets a place in a stack when something shows it that large, and one that nothing shows now makes room
 // for it: the one that was shown smallest, or a long time ago. No place is ever made or thrown away.
-import {
-  type PictureTable,
-  pictureWish,
-  TAIL_SIDE,
-  type Tail,
-} from "../../../../workers/tiles/protocol.ts";
+
 import { createHeap, type Heap } from "./heap.ts";
+import { type PictureTable, pictureWish, TAIL_SIDE, type Tail } from "./protocol.ts";
 import { HALF_LIFE } from "./shelf.ts";
 import type { Stack } from "./stacks.ts";
 

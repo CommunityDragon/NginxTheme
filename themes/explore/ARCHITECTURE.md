@@ -593,6 +593,7 @@ animations and the parts. The state of that is in `src/lib/viewer/`, its compone
 | `renderer`         | draws the model, its floor and what a game adds to it (League's effects)  |
 | `bounds`, `camera` | the space an animation takes, and where to look from                      |
 | `pace`, `governor` | fewer pixels while something moves on a machine that cannot keep up       |
+| `guard`            | remembers over a crash that what was on the stage was too much            |
 
 Reading a character and drawing its body is in `src/lib/character/`, because the map viewer has
 characters too:
@@ -858,7 +859,7 @@ metres it is off. Corners that it shares with the piece beside it stay where the
 levels meet without a gap. The scenery far behind a map is a tree of its own.
 `tooling/map/tiles-file.ts` writes such files for the tests, which shows the format in short.
 
-**On the page**, `src/extensions/map/state/tiles/`:
+**On the page**, `src/lib/tiles/`:
 
 | Files                 | What they do                                                                                               |
 | --------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -870,7 +871,7 @@ levels meet without a gap. The scenery far behind a map is a tree of its own.
 | `plan`                | puts everything with the same look and texture array in one list, the nearest first                        |
 | `renderer`, `shaders` | the card: one call for a list                                                                              |
 | `machines`            | how much memory there is, and between what the governor chooses                                            |
-| `reader`              | the messages to the worker and back                                                                        |
+| `reader`, `protocol`  | the messages to the worker and back; an extension starts the worker (`startWorker`)                        |
 
 **In the worker**, `src/workers/tiles/`: `loads` fetches the most important thing first, and what lies close to it
 in the file with it; `inflate`, `piece`, `pictures`, `blocks`, `tree-file` and `walk-file` unpack; `buffers` keeps

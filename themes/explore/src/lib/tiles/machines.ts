@@ -1,6 +1,6 @@
 // How much memory a map takes on which machine, and between what the governor chooses there. The memory is asked
 // for once and stays the same; how much of it a picture uses changes all the time.
-import type { Limits } from "../../../../lib/viewer/governor.ts";
+import type { Limits } from "../viewer/governor.ts";
 import type { Shares } from "./stacks.ts";
 
 export interface Machine {

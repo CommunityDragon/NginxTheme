@@ -1,6 +1,6 @@
 // What walls hide from who walks. The file of a map says it for each cell of its floor, and not for every piece
 // but for groups of them: a piece below one is hidden with it, and one above shows while any group below shows.
-import type { Tree, Views } from "../../../../workers/tiles/protocol.ts";
+import type { Tree, Views } from "./protocol.ts";
 
 const BITS = 32;
 

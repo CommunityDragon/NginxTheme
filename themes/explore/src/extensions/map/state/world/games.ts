@@ -3,7 +3,7 @@
 // own (valorant.ts, two-xko.ts); everything else is the same for them. League's maps, which are put together
 // here from the game's own files, are in ../viewer.ts.
 import type { Box } from "../../../../lib/scene/sight.ts";
-import type { Sky } from "../tiles/renderer.ts";
+import type { Sky } from "../../../../lib/tiles/renderer.ts";
 import type { OpenOverview } from "./overview.ts";
 import { twoXkoWorlds } from "./two-xko.ts";
 import { valorantWorlds } from "./valorant.ts";

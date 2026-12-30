@@ -1,9 +1,11 @@
 // Draws a map from its tiles with WebGL 2. All memory on the card is asked for when a map opens: one long list
 // of vertices, stacks of pictures, and two lists of triangles that take turns. While one moves about, only what
 // is in them changes.
-import { isSoftware, openCard, sharpen, smallerFilter } from "../../../../lib/scene/card.ts";
-import { createShader, fitCanvas } from "../../../../lib/scene/graphics.ts";
-import type { Matrix } from "../../../../lib/scene/matrix.ts";
+import { isSoftware, openCard, sharpen, smallerFilter } from "../scene/card.ts";
+import { createShader, fitCanvas } from "../scene/graphics.ts";
+import type { Matrix } from "../scene/matrix.ts";
+import { PAGE_VERTICES } from "./choice.ts";
+import type { Plan } from "./plan.ts";
 import {
   type BlockKind,
   LOOKS,
@@ -14,9 +16,7 @@ import {
   type Tail,
   VERTEX_BYTES,
   VERTEX_OFFSETS,
-} from "../../../../workers/tiles/protocol.ts";
-import { PAGE_VERTICES } from "./choice.ts";
-import type { Plan } from "./plan.ts";
+} from "./protocol.ts";
 import {
   ATTRIBUTES,
   FRAMES_WIDE,

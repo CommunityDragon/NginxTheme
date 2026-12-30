@@ -1,4 +1,4 @@
-// Messages between a map that is drawn from tiles (extensions/map/state/tiles/reader.ts) and its worker, which
+// Messages between a map that is drawn from tiles (reader.ts) and its worker, which
 // fetches and unpacks the pieces. The files are described in ARCHITECTURE.md, "Map tiles".
 import type { Box } from "../../lib/scene/sight.ts";
 

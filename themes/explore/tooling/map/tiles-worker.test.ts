@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import { deflateRawSync } from "node:zlib";
 import { floorsOf } from "../../src/extensions/map/state/world/floors.ts";
+import { pictureWish, plainPicture, readWish } from "../../src/lib/tiles/protocol.ts";
 import { levelBytes, plainBytes, plainColors } from "../../src/workers/tiles/blocks.ts";
 import { createBuffers } from "../../src/workers/tiles/buffers.ts";
 import { inflateInto, inflateStart } from "../../src/workers/tiles/inflate.ts";
@@ -18,7 +19,6 @@ import {
   tailsOf,
 } from "../../src/workers/tiles/pictures.ts";
 import { pieceBytes, roomForPieces, unpackPiece } from "../../src/workers/tiles/piece.ts";
-import { pictureWish, plainPicture, readWish } from "../../src/workers/tiles/protocol.ts";
 import { levelsOf, readTree } from "../../src/workers/tiles/tree-file.ts";
 import { readWalk } from "../../src/workers/tiles/walk-file.ts";
 import { makeSmallMap, PICTURES, trianglesOf } from "./tiles-file.ts";

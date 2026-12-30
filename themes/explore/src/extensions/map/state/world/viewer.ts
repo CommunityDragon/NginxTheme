@@ -1,17 +1,17 @@
 // The viewer of the maps one can walk through, VALORANT's and 2XKO's: which map shows, and from where, as
 // signals the components read, and the actions behind their buttons. A map is drawn from its tiles
-// (../tiles/tiles.ts): it stands after the first few of them, and a picture is drawn only when something
+// (lib/tiles/tiles.ts): it stands after the first few of them, and a picture is drawn only when something
 // changed (../clock.ts).
 import { batch, computed, signal } from "@preact/signals";
 import type { PageExt } from "../../../../api";
 import { type Shot, viewFrom } from "../../../../lib/scene/view.ts";
+import { FLOOR, machineFor } from "../../../../lib/tiles/machines.ts";
+import { createTileRenderer, type TileRenderer } from "../../../../lib/tiles/renderer.ts";
+import { createTiles, type Tiles } from "../../../../lib/tiles/tiles.ts";
 import { newPage, pageDepth } from "../../../../lib/view-pages.ts";
 import { showSubject } from "../../../../lib/view-subject.ts";
+import { createGuard, tabStore, watchStage } from "../../../../lib/viewer/guard.ts";
 import { createClock } from "../clock.ts";
-import { createGuard, tabStore, watchStage } from "../guard.ts";
-import { FLOOR, machineFor } from "../tiles/machines.ts";
-import { createTileRenderer, type TileRenderer } from "../tiles/renderer.ts";
-import { createTiles, type Tiles } from "../tiles/tiles.ts";
 import { type Picked, readAddress, type Stay, writeAddress } from "./address.ts";
 import { footOf } from "./callouts.ts";
 import { type Floors, floorsOf } from "./floors.ts";
@@ -122,6 +122,10 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
 
   const startTiles = (on: TileRenderer) =>
     createTiles(on, guard.level() > 0 ? FLOOR : machineFor({ ...on, isPhone }), {
+      startWorker: () =>
+        new Worker(new URL("../../../../workers/tiles/worker.ts", import.meta.url), {
+          type: "module",
+        }),
       onStands() {
         status.value = "ready";
         clock.redraw();

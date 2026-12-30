@@ -2,8 +2,9 @@
 // wherever they are free. The vertices lie in the pages of a long list on the graphics card, and the corners of the
 // triangles in the same pages of one that is kept here. When no page is left, the pieces that matter least from
 // where the camera is make room, whichever way it looks: somebody who turns round finds everything still there.
-import type { Piece } from "../../../../workers/tiles/protocol.ts";
+
 import { PAGE_CORNERS, pagesFor } from "./choice.ts";
+import type { Piece } from "./protocol.ts";
 
 export interface Kept extends Pick<Piece, "piece" | "runs" | "spans" | "boxes"> {
   /** in the order of what lies in them */

@@ -3,9 +3,15 @@
 // draws them; what is missing is asked for from the worker (reader.ts), and what is above it stands in for it.
 // The memory is the same from the start (`shelf` for the pieces, `places` for the pictures), and `governor` says
 // how much of it a picture uses. Nothing in here knows what game the map is from.
-import type { Matrix } from "../../../../lib/scene/matrix.ts";
-import type { Shot } from "../../../../lib/scene/view.ts";
-import { createGovernor } from "../../../../lib/viewer/governor.ts";
+import type { Matrix } from "../scene/matrix.ts";
+import type { Shot } from "../scene/view.ts";
+import { createGovernor } from "../viewer/governor.ts";
+import { type Budget, createChooser, pagesFor } from "./choice.ts";
+import { createHeap } from "./heap.ts";
+import { createHidden } from "./hidden.ts";
+import type { Machine } from "./machines.ts";
+import { createPlaces } from "./places.ts";
+import { createPlan } from "./plan.ts";
 import {
   type Picture,
   type Piece,
@@ -14,13 +20,7 @@ import {
   type Tree,
   type Views,
   type Walkable,
-} from "../../../../workers/tiles/protocol.ts";
-import { type Budget, createChooser, pagesFor } from "./choice.ts";
-import { createHeap } from "./heap.ts";
-import { createHidden } from "./hidden.ts";
-import type { Machine } from "./machines.ts";
-import { createPlaces } from "./places.ts";
-import { createPlan } from "./plan.ts";
+} from "./protocol.ts";
 import { type Reader, readTiles } from "./reader.ts";
 import type { Sky, TileRenderer } from "./renderer.ts";
 import { createShelf } from "./shelf.ts";
@@ -64,7 +64,10 @@ export interface Scene {
   feet?: number[];
 }
 
-interface Events {
+/** what a map needs of its page, and tells it */
+interface Page {
+  /** starts workers/tiles/worker.ts */
+  startWorker(): Worker;
   /** the whole map stands, and only gets finer from here on */
   onStands(): void;
   onProgress(share: number): void;
@@ -77,7 +80,7 @@ interface Events {
 
 export type Tiles = ReturnType<typeof createTiles>;
 
-export function createTiles(renderer: TileRenderer, machine: Machine, events: Events) {
+export function createTiles(renderer: TileRenderer, machine: Machine, page: Page) {
   const governor = createGovernor(machine.limits, machine.start);
   let map: ReturnType<typeof createMap> | undefined;
   let stopped = new AbortController();
@@ -96,7 +99,7 @@ export function createTiles(renderer: TileRenderer, machine: Machine, events: Ev
       timer = window.setTimeout(() => {
         timer = 0;
         then?.();
-        events.redraw();
+        page.redraw();
       }, ms);
     }
   }
@@ -157,7 +160,7 @@ export function createTiles(renderer: TileRenderer, machine: Machine, events: Ev
       const { signal } = stopped;
       const { blocks, layers } = renderer;
       const reader = readTiles(
-        { folder, blocks, layers },
+        { worker: page.startWorker(), folder, blocks, layers },
         {
           onTree(tree) {
             map = createMap(renderer, machine, tree, reader);
@@ -176,12 +179,12 @@ export function createTiles(renderer: TileRenderer, machine: Machine, events: Ev
           },
           onWalk(walk) {
             map?.setViews(walk.views);
-            events.onWalk(walk);
+            page.onWalk(walk);
           },
           onProgress(share) {
-            events.onProgress(share);
+            page.onProgress(share);
           },
-          onFailed: events.onFailed,
+          onFailed: page.onFailed,
         },
         signal,
       );
@@ -192,7 +195,7 @@ export function createTiles(renderer: TileRenderer, machine: Machine, events: Ev
           redrawIn(ARRIVALS);
         } else if (map?.isComplete()) {
           isStanding = true;
-          events.onStands();
+          page.onStands();
         }
       }
     },

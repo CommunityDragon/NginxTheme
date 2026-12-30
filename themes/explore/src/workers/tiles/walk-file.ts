@@ -1,7 +1,8 @@
 // Reads walk.bin: the floors of a map, and what somebody sees from where on them.
+
+import { HEIGHT_STEP, type Walkable } from "../../lib/tiles/protocol.ts";
 import { release } from "./buffers.ts";
 import { inflateInto, inflateStart } from "./inflate.ts";
-import { HEIGHT_STEP, type Walkable } from "./protocol.ts";
 
 interface Description {
   low: number[];

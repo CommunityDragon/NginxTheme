@@ -1,8 +1,9 @@
 // Sorts what is drawn so that the card has little to change: all triangles with the same look whose pictures lie
 // in the same texture become one list, and are drawn in one call. In a list the nearest come first, so that what
 // is behind them costs nothing.
-import { LOOKS, RUN_NUMBERS } from "../../../../workers/tiles/protocol.ts";
+
 import { type Listed, PAGE_CORNERS, PAGE_VERTICES } from "./choice.ts";
+import { LOOKS, RUN_NUMBERS } from "./protocol.ts";
 import type { Kept, Shelf } from "./shelf.ts";
 
 /** what one sees through is drawn from the farthest to the nearest */

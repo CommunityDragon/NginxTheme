@@ -1,7 +1,7 @@
 // Reads tree.bin, the table of all pieces and pictures of a map. The page gets what it needs to choose
 // (`Tree`); where things lie in the large files stays with the worker.
 import { FormatError } from "../../lib/scene/bytes.ts";
-import type { Tree } from "./protocol.ts";
+import type { Tree } from "../../lib/tiles/protocol.ts";
 
 /** "MTIL" */
 const MAGIC = 0x4c49544d;

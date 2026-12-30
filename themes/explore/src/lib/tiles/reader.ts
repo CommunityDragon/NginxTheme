@@ -8,7 +8,7 @@ import type {
   TilesRequest,
   Tree,
   Walkable,
-} from "../../../../workers/tiles/protocol.ts";
+} from "./protocol.ts";
 
 /** what becomes of the parts of a map */
 export interface Reading {
@@ -32,15 +32,21 @@ export interface Reader {
   walk(): void;
 }
 
-/** `folder` is where the map's files are; stops when `stopped` does */
+interface Source {
+  /** a new workers/tiles/worker.ts: only an extension may start one */
+  worker: Worker;
+  /** where the map's files are */
+  folder: string;
+  blocks: BlockKind;
+  layers: number;
+}
+
+/** stops when `stopped` does */
 export function readTiles(
-  { folder, blocks, layers }: { folder: string; blocks: BlockKind; layers: number },
+  { worker, folder, blocks, layers }: Source,
   reading: Reading,
   stopped: AbortSignal,
 ): Reader {
-  const worker = new Worker(new URL("../../../../workers/tiles/worker.ts", import.meta.url), {
-    type: "module",
-  });
   const ask = (request: TilesRequest, transfer: Transferable[] = []) =>
     worker.postMessage(request, transfer);
   let received = 0;

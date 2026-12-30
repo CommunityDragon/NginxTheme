@@ -1,8 +1,9 @@
 // Which pieces of a map a picture gets. It begins with those at the top, and the piece that shows the largest
 // error on the screen is replaced by the two below it, again and again, until as many triangles are used as the
 // machine can draw. So what a picture costs depends on the machine and never on the map.
-import type { Tree } from "../../../../workers/tiles/protocol.ts";
+
 import { createHeap } from "./heap.ts";
+import type { Tree } from "./protocol.ts";
 
 /** the memory is made of pages: each has room for so many vertices on the card, and for the corners of as many
  *  triangles on the page */
