@@ -46,7 +46,7 @@ export const SideList: FunctionComponent<SideListProps> = ({ t, label, isLoaded,
       </label>
       <div class="map-list__rows" ref={rows}>
         {!isLoaded && PLACEHOLDERS.map((row) => <div key={row} class="map-list__row" />)}
-        {isLoaded && found.length === 0 && <p class="hint">{t("noMatch")}</p>}
+        {word !== "" && isLoaded && found.length === 0 && <p class="hint">{t("noMatch")}</p>}
         {found}
       </div>
     </div>
