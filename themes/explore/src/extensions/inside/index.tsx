@@ -8,6 +8,7 @@
 import { defineExtension } from "../../api";
 import { focusOnSlash } from "../../lib/focus-on-slash";
 import "../../styles/tool-views.css";
+import "../../styles/filter-select.css";
 import { Inside } from "./components/Inside";
 import { SideList } from "./components/SideList";
 import type manifest from "./manifest";

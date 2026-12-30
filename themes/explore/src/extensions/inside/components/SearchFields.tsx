@@ -1,8 +1,9 @@
 // The text field, and under it what narrows the search: the path, the case and the patch.
 import type { FunctionComponent } from "preact";
+import { FilterSelect } from "../../../components/FilterSelect";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
-import { channelsOf, examplesOf } from "../state/places";
+import { channelsOf, examplesOf, placesOf } from "../state/places";
 import { type Search, searchOn } from "../state/search";
 
 /** SearchFields's props */
@@ -83,7 +84,18 @@ export const SearchFields: FunctionComponent<SearchFieldsProps> = ({ t, search }
               </a>
             ))}
           </nav>
-        ) : null}
+        ) : (
+          <FilterSelect
+            label={t("lookIn")}
+            choices={Object.entries(placesOf(game)).map(([place, path]) => ({
+              id: path,
+              name: t(`in_${place}`),
+            }))}
+            picked={query.path.trim()}
+            onPick={(path) => search.ask({ path })}
+            isAlwaysPicked
+          />
+        )}
       </div>
     </form>
   );
