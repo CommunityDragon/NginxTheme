@@ -4,7 +4,7 @@ import { useState } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
 import { skinPageOf } from "../../../lib/skins";
 import { smallPicture } from "../../../lib/small-picture";
-import { COST_COLORS } from "../../../lib/tft-costs";
+import { costColor } from "../../../lib/tft-costs";
 import type { PatchChanges, Thing } from "../state/files";
 import { isThingFitting } from "../state/fitting";
 import { modeName, nameLang, nameOf } from "../state/names";
@@ -126,7 +126,7 @@ function Tile({ t, game, folder, kind, thing }: Omit<NewKindProps, "list"> & { t
       ? skinUrl(folder, thing)
       : (pageOf(folder, kind, game === "lol" ? String(thing.id) : thing.key, game) ?? picture);
   const count = thing.count ?? 1;
-  const frame = COST_COLORS[thing.cost ?? 0];
+  const frame = costColor(thing.cost ?? 0);
   const modes = (thing.modes ?? []).map((mode) => modeName(mode, t)).join(", ");
 
   return (

@@ -1,6 +1,8 @@
 // The lists of the skins page: order, filters, headings and choices.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Library } from "../../src/extensions/skins/state/library.ts";
+import { libraryOf } from "../list-library.ts";
 import { smallPatch } from "./fixture.ts";
 
 const { choicesOf, emotesOf, entriesOf, foundIn, groupsOf, skinsOf, skinsOfLine, thingsOfSet } =
@@ -86,6 +88,35 @@ test("a filter offers what the others leave, and none for skins without a rarity
   assert.deepEqual(ids("patch"), ["16.24", "16.1", "9.18", "older"]);
   assert.deepEqual(ids("patch", { of: ["monkeyking"] }), ["16.24", "older"]);
   assert.deepEqual(found("skins", { filters: { rarity: ["none"], patch: ["16.24"] } }), ["62010"]);
+});
+
+test("a rarity and a prize that came later are after the others, and before what has none", () => {
+  const later = libraryOf<Library>("lol/latest", {
+    skins: ["mythical", "epic", null].map((rarity, i) => ({
+      id: `${i}`,
+      name: `Skin ${i}`,
+      rarity,
+      since: "17.2",
+      lines: [],
+    })),
+    banners: ["scroll", "banner"].map((type) => ({ id: type, name: type, type, since: "17.2" })),
+  });
+  const skins = entriesOf(later, "skins");
+  assert.deepEqual(
+    skins.map(({ thing }) => thing.thing.id),
+    ["1", "0", "2"],
+  );
+  const question = { kind: "skins", filters: {}, text: "" } as const;
+  assert.deepEqual(
+    choicesOf(later, skins, "rarity", question).map(({ id }) => id),
+    ["epic", "mythical", "none"],
+  );
+  assert.deepEqual(
+    groupsOf(later, entriesOf(later, "banners"), { ...question, kind: "banners" }).map(
+      ({ id }) => id,
+    ),
+    ["type_banner", "type_scroll"],
+  );
 });
 
 test("pages have what is theirs", () => {

@@ -3,7 +3,7 @@ import type { FunctionComponent } from "preact";
 import { PickDialog } from "../../../components/PickDialog";
 import { ThingTile } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
-import { COST_COLORS } from "../../../lib/tft-costs";
+import { costColor } from "../../../lib/tft-costs";
 import { byCost, pictureOf, wordsOf } from "../state/lists";
 import { isInShop } from "../state/rules";
 import type { SetState } from "../state/tftset";
@@ -62,7 +62,7 @@ function Offered({ t, state, word }: ChampionPickerProps & { word: string }) {
           >
             <ThingTile
               lang={state.textLang}
-              thing={{ name, icon: pictureOf(state.version, icon), ring: COST_COLORS[cost] }}
+              thing={{ name, icon: pictureOf(state.version, icon), ring: costColor(cost) }}
             />
           </button>
         ))}

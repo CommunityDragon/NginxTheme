@@ -1,6 +1,6 @@
 // Champions as small pictures in the colour of their cost.
 import type { FunctionComponent } from "preact";
-import { COST_COLORS } from "../../../lib/tft-costs";
+import { costColor } from "../../../lib/tft-costs";
 import type { Champion } from "../state/files";
 import { pictureOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
@@ -23,7 +23,7 @@ export const Faces: FunctionComponent<FacesProps> = ({ state, champions }) => (
           width={34}
           height={34}
           loading="lazy"
-          style={{ borderColor: COST_COLORS[cost] }}
+          style={{ borderColor: costColor(cost) }}
         />
       </PageLink>
     ))}

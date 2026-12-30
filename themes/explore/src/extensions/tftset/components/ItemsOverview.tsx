@@ -2,9 +2,11 @@
 import type { FunctionComponent } from "preact";
 import { FilterChips } from "../../../components/FilterChips";
 import type { Translate } from "../../../lib/dict";
-import { statOf } from "../state/amounts";
+import { inOrder, wordFor } from "../../../lib/words";
+import { STATS, statOf } from "../state/amounts";
 import type { Item } from "../state/files";
 import { byItemKind, isFound } from "../state/lists";
+import { nameOf } from "../state/names";
 import type { SetState } from "../state/tftset";
 import { RecipeTable } from "./RecipeTable";
 import { TileGroup } from "./TileGroup";
@@ -15,37 +17,20 @@ export interface ItemsOverviewProps {
   state: SetState;
 }
 
-const STATS = [
-  "attackDamage",
-  "abilityPower",
-  "attackSpeed",
-  "critChance",
-  "dodgeChance",
-  "health",
-  "armor",
-  "magicResist",
-  "mana",
-  "manaRegen",
-  "omnivamp",
-  "damageAmp",
-  "durability",
-];
-
-const gives = (item: Item, stat: string) =>
-  Object.keys(item.stats).some((id) => statOf(id) === stat);
+const statsIn = ({ stats }: Item) => Object.keys(stats).map(statOf);
 
 /** the chips are for what an item of the set gives */
 export const ItemsOverview: FunctionComponent<ItemsOverviewProps> = ({ t, state }) => {
   const { only, items } = state;
   const isShown = (item: Item) =>
-    isFound(state, item) && (only.value === "" || gives(item, only.value));
-  const stats = STATS.filter((id) => items.value.some((item) => gives(item, id)));
-  const groups = byItemKind(items.value.filter(isShown));
+    isFound(state, item) && (only.value === "" || statsIn(item).includes(only.value));
+  const stats = inOrder(STATS, items.value.flatMap(statsIn));
+  const groups = byItemKind(items.value.filter(isShown), state.words.value);
 
   return (
     <>
       <FilterChips
-        chips={stats.map((id) => ({ id, name: t(`stat_${id}`) }))}
+        chips={stats.map((id) => ({ id, name: wordFor(t, "stat", id) }))}
         picked={only.value}
         onPick={(id) => {
           only.value = id;
@@ -58,7 +43,7 @@ export const ItemsOverview: FunctionComponent<ItemsOverviewProps> = ({ t, state 
           key={id}
           t={t}
           state={state}
-          title={t(`kind_${id}`)}
+          title={nameOf(t, state, "kind", id)}
           kind="items"
           things={things}
         />

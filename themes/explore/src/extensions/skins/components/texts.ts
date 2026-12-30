@@ -1,6 +1,7 @@
 // The words for patches and groups, which several parts of the page say.
 import type { Translate } from "../../../lib/dict";
 import { currentVersion } from "../../../lib/stored-versions";
+import { type GameWord, ownText, wordFor, wordIn } from "../../../lib/words";
 import type { Kind } from "../state/address";
 import { COMING, OLDER, oldestList } from "../state/patches";
 import type { SkinsState } from "../state/skins";
@@ -36,14 +37,20 @@ function comingName(t: Translate) {
   return number ? t("coming", { n: number }) : t("comingSoon");
 }
 
+/** a type of prize that came after the page was written */
+const prizeType = (t: Translate, words: GameWord[], heading: string) => {
+  const type = heading.replace("type_", "");
+  return wordFor(t, "type", type, wordIn(words, "type", type)?.name);
+};
+
 /** the heading of a group (state/lists.ts) */
-export function groupName(t: Translate, { versionName }: SkinsState, id: string) {
+export function groupName(t: Translate, { versionName, words }: SkinsState, id: string) {
   switch (id) {
     case COMING:
       return comingName(t);
     case versionName.value:
       return t("newIn", { n: id });
     default:
-      return /^\d/.test(id) ? id : t(id);
+      return /^\d/.test(id) ? id : (ownText(t, id) ?? prizeType(t, words.value, id));
   }
 }

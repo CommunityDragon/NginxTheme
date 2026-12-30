@@ -3,7 +3,7 @@ import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import { ThingTile } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
-import { COST_COLORS } from "../../../lib/tft-costs";
+import { costColor } from "../../../lib/tft-costs";
 import type { Kind } from "../state/address";
 import { givenBy } from "../state/amounts";
 import type { Champion, Item, Trait } from "../state/files";
@@ -50,7 +50,7 @@ export const TileGroup: FunctionComponent<TileGroupProps> = (props) => {
                 icon: pictureOf(state.version, thing.icon),
                 look: lookOf(kind),
                 about: aboutOf(thing),
-                ring: "cost" in thing ? COST_COLORS[thing.cost] : undefined,
+                ring: "cost" in thing ? costColor(thing.cost) : undefined,
               }}
             />
             {"unlock" in thing && thing.unlock && <Icon name="lock" class="sm" />}

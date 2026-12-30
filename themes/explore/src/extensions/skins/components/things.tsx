@@ -9,8 +9,9 @@ import {
 import type { ShelfLayout } from "../../../components/ShelfRows";
 import type { Translate } from "../../../lib/dict";
 import { fileUrl, pictureOf } from "../../../lib/version-pictures";
+import { wordFor, wordIn } from "../../../lib/words";
 import type { Kind } from "../state/address";
-import type { Listed, Skin } from "../state/files";
+import { type Listed, RARITIES, type Skin } from "../state/files";
 import { langOf } from "../state/library";
 import { newestIn } from "../state/lists";
 import { hasGems, OLDER } from "../state/patches";
@@ -75,24 +76,31 @@ export const smallPathOf = (state: SkinsState, listed: Listed) => {
   return (skin && "tile" in skin && skin.tile) || pathOf(state, listed);
 };
 
+export const rarityName = (t: Translate, { words }: SkinsState, rarity: string) =>
+  wordFor(t, "rarity", rarity, wordIn(words.value, "rarity", rarity)?.name);
+
 const GEMS = "plugins/rcp-be-lol-game-data/global/default/v1/rarity-gem-icons";
 
 /** how rare a skin is, with the client's sign for it; China has its own */
-export function rarityOf(t: Translate, { version }: SkinsState, skin: Skin) {
+export function rarityOf(t: Translate, state: SkinsState, skin: Skin) {
   const { rarity, regionRarity } = skin;
   if (regionRarity) {
-    const gem = pictureOf(version, regionRarity.picture, 80);
+    const gem = pictureOf(state.version, regionRarity.picture, 80);
     return { name: regionRarity.name, gem, look: "is-framed" };
   }
   if (!rarity) {
     return undefined;
   }
-  const hasGem = rarity !== "rare" && hasGems(version);
-  return {
-    name: t(`rarity_${rarity}`),
-    gem: hasGem ? fileUrl(version, `${GEMS}/${rarity}.png`) : undefined,
-    look: "",
-  };
+  return { name: rarityName(t, state, rarity), gem: gemOf(state, rarity), look: "" };
+}
+
+/** the client has none for a rare one, and nobody can tell what that of a later rarity is called: the files have
+ *  to say it */
+function gemOf({ version, words }: SkinsState, rarity: string) {
+  const told = wordIn(words.value, "rarity", rarity)?.icon;
+  const isKnown = RARITIES.includes(rarity) && rarity !== "rare" && hasGems(version);
+  const path = told ?? (isKnown ? `${GEMS}/${rarity}.png` : undefined);
+  return path && fileUrl(version, path);
 }
 
 /** the line under a name: how rare it is and the patch it came with, or how many skins a line has */

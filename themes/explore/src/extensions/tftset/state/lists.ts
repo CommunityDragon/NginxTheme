@@ -1,5 +1,6 @@
 // The things of a kind as rows of a list and in groups: a picture, a name, and what a filter looks in.
 import { smallPicture } from "../../../lib/small-picture.ts";
+import { type GameWord, inOrder, orderIn } from "../../../lib/words.ts";
 import { listOf } from "./address.ts";
 import type { Augment, Champion, Item, Trait } from "./files";
 import { isInShop } from "./rules.ts";
@@ -25,7 +26,7 @@ const PICTURE = 80;
 export const pictureOf = (version: string, icon: string) =>
   smallPicture(`/${version}/${icon}`, PICTURE);
 
-const inOrder = (one: { name: string }, other: { name: string }) =>
+const byName = (one: { name: string }, other: { name: string }) =>
   one.name.localeCompare(other.name, window.CD.lang);
 
 /** the names of a champion's traits, or of those an augment is for */
@@ -39,7 +40,7 @@ export const priceOfChampion = ({ price, cost }: Champion) => price ?? cost;
 export const championsWith = (state: SetState, keys: string[]) =>
   keys
     .flatMap((key) => state.byKey.champions.value.get(key) ?? [])
-    .sort((a, b) => a.cost - b.cost || inOrder(a, b));
+    .sort((a, b) => a.cost - b.cost || byName(a, b));
 
 /** the champions of a trait, the cheapest first */
 export const championsOf = (state: SetState, { champions }: Trait) =>
@@ -77,7 +78,7 @@ export function rowsOf(state: SetState): Row[] {
     kind === "shop" && state.hasCopies.value
       ? state.champions.value.filter(isInShop)
       : state[listOf(kind)].value;
-  return [...things].sort(inOrder).map((thing) => ({
+  return [...things].sort(byName).map((thing) => ({
     key: thing.key,
     name: thing.name,
     icon: pictureOf(state.version, thing.icon),
@@ -93,21 +94,15 @@ export interface Group<T> {
   things: T[];
 }
 
-/** the things of each of the ids, without the ids that have none */
-function grouped<T extends { name: string }>(
-  ids: string[],
+/** the things in groups; an id that came later is after those of the order */
+const grouped = <T extends { name: string }>(
+  order: readonly string[],
   things: T[],
   idOf: (thing: T) => string,
-) {
-  return ids
-    .map(
-      (id): Group<T> => ({
-        id,
-        things: things.filter((thing) => idOf(thing) === id).sort(inOrder),
-      }),
-    )
-    .filter((group) => group.things.length > 0);
-}
+) =>
+  inOrder(order, things.map(idOf)).map(
+    (id): Group<T> => ({ id, things: things.filter((thing) => idOf(thing) === id).sort(byName) }),
+  );
 
 /** champions by what they cost */
 export function byCost(champions: Champion[]) {
@@ -128,13 +123,21 @@ const ITEM_KINDS = [
 ];
 
 /** items by where they come from */
-export const byItemKind = (items: Item[]) => grouped(ITEM_KINDS, items, ({ kind }) => kind);
+export const byItemKind = (items: Item[], words: GameWord[] = []) =>
+  grouped(orderIn(words, "kind", ITEM_KINDS), items, ({ kind }) => kind);
 
-export const TIERS = ["silver", "gold", "prismatic"];
+const TIERS = ["silver", "gold", "prismatic"];
 
 /** the augments of a champion in set 8, which had no tier */
 export const NO_TIER = "none";
 
 /** augments by tier; in the client of today those without one are not offered */
-export const byTier = (augments: Augment[], isOld = false) =>
-  grouped(isOld ? [...TIERS, NO_TIER] : TIERS, augments, ({ tier }) => tier ?? NO_TIER);
+export function byTier(augments: Augment[], { isOld = false, words = [] as GameWord[] } = {}) {
+  const without = augments.filter(({ tier }) => !tier).sort(byName);
+  const groups = grouped(
+    orderIn(words, "style", TIERS),
+    augments.filter(({ tier }) => tier),
+    ({ tier }) => tier ?? NO_TIER,
+  );
+  return isOld && without.length > 0 ? [...groups, { id: NO_TIER, things: without }] : groups;
+}

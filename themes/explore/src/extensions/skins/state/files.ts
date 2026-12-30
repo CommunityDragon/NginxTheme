@@ -13,7 +13,7 @@ interface Collected {
 
 type Picture = string | null;
 
-/** from the rarest to the others */
+/** from the rarest to the others; one that came later is after them */
 export const RARITIES = [
   "transcendent",
   "exalted",
@@ -22,9 +22,7 @@ export const RARITIES = [
   "legendary",
   "epic",
   "rare",
-] as const;
-
-export type Rarity = (typeof RARITIES)[number];
+];
 
 /** the pictures and videos of a skin, or of one of its forms */
 export interface Art {
@@ -72,7 +70,7 @@ export interface Skin extends Collected, Art {
   /** what a champion looks like without a skin */
   isBase: boolean;
   isLegacy: boolean | null;
-  rarity: Rarity | null;
+  rarity: string | null;
   /** China has rarities of its own */
   regionRarity: { name: string; picture: Picture } | null;
   lines: string[];
@@ -118,7 +116,8 @@ export interface Ward extends Collected {
 
 export interface Banner extends Collected {
   /** those of the profile, and the flags and frames of Clash */
-  type: "banner" | "flag" | "frame";
+  /** "banner", "flag", "frame" */
+  type: string;
   description: string;
   rank: string | null;
   theme: string;
@@ -127,7 +126,8 @@ export interface Banner extends Collected {
 }
 
 export interface Trophy extends Collected {
-  type: "trophy" | "pedestal";
+  /** "trophy", "pedestal" */
+  type: string;
   theme: string;
   /** how many teams the tournament had */
   teams: number | null;

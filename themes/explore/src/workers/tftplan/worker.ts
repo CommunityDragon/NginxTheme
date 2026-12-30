@@ -34,8 +34,11 @@ interface Finished {
   price?: number;
 }
 
-// the newest numbered set's units (costs 1-5 with traits, no "(" variants) and its traits;
-// a key two units share gets a "_" so the hash tells them apart
+/** what the champions of every set cost at most; the game writes more on what is none */
+const HIGHEST_COST = 5;
+
+// the newest numbered set's units (with traits, no "(" variants) and its traits; one that costs more than usual is
+// a champion when the finished file has it. A key two units share gets a "_" so the hash tells them apart
 function trimForPlanner(json: RawTftJson, finished: Map<string, Finished>): PlannerData {
   const set = String(
     Math.max(
@@ -58,7 +61,7 @@ function trimForPlanner(json: RawTftJson, finished: Map<string, Finished>): Plan
     .filter(
       (champion) =>
         champion.cost >= 1 &&
-        champion.cost <= 5 &&
+        (champion.cost <= HIGHEST_COST || finished.has(champion.apiName)) &&
         champion.traits?.length &&
         !champion.name.includes("("),
     )

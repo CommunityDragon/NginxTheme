@@ -8,6 +8,7 @@ import { choicesOf } from "../state/lists";
 import { filtersIn } from "../state/patches";
 import type { SkinsState } from "../state/skins";
 import { patchName } from "./texts";
+import { rarityName } from "./things";
 
 /** FilterBar's props */
 export interface FilterBarProps {
@@ -38,7 +39,7 @@ if (import.meta.env.MODE === "development") {
 function Choice({ t, state, name }: FilterBarProps & { name: FilterName }) {
   const { kind } = state.picks.value;
   const filters = state.filters.value;
-  const nameOf = (id: string) => (name === "rarity" ? t(`rarity_${id}`) : patchName(t, id));
+  const nameOf = (id: string) => (name === "rarity" ? rarityName(t, state, id) : patchName(t, id));
   const choices = choicesOf(state, state.entries.value, name, { kind, filters });
 
   return (

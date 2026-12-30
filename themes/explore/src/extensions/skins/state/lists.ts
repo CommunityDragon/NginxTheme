@@ -1,6 +1,7 @@
 // The lists of the page: what the filters and the typed text leave of a kind, the newest first and in groups.
 import { type Entry, filtered, filtersAmong } from "../../../lib/filtered.ts";
 import { folded } from "../../../lib/fold.ts";
+import { inOrder, orderIn, placeIn } from "../../../lib/words.ts";
 import { FILTERS, type FilterName, type Filters, type Kind } from "./address.ts";
 import { type Line, type Listed, RARITIES, type Skin } from "./files.ts";
 import { type Library, skinsIn, thingOf } from "./library.ts";
@@ -42,7 +43,7 @@ const isNewIn = ({ versionName }: Library, since: string) =>
   since === COMING || since === versionName.value;
 
 /** what comes first in its list: the newest, and a line that got a skin */
-function placeIn(library: Library, { kind, thing }: Listed) {
+function newness(library: Library, { kind, thing }: Listed) {
   switch (kind) {
     case "lines": {
       const newest = newestIn(library, thing);
@@ -53,13 +54,18 @@ function placeIn(library: Library, { kind, thing }: Listed) {
   }
 }
 
-/** the prizes are in parts, in this order */
+/** the prizes are in parts, in this order; what came later is after them */
 const TYPES = ["banner", "flag", "frame", "trophy", "pedestal"];
 
-const typePlace = ({ thing }: Listed) => ("type" in thing ? TYPES.indexOf(thing.type) : 0);
+const typePlace = ({ thing }: Listed) => ("type" in thing ? placeIn(TYPES, thing.type) : 0);
 
 /** what decides between things of one patch: for skins how rare they are, and before our files the champion */
-function orderIn(one: Listed, other: Listed, compare: (one: string, other: string) => number) {
+function orderOf(
+  library: Library,
+  one: Listed,
+  other: Listed,
+  compare: (one: string, other: string) => number,
+) {
   if (one.kind === "lines") {
     return compare(one.thing.name, other.thing.name);
   }
@@ -75,11 +81,14 @@ function orderIn(one: Listed, other: Listed, compare: (one: string, other: strin
   if (skin.since === null) {
     return compare(skin.championName, next.championName) || byNumber(one, other);
   }
-  return rarityPlace(skin) - rarityPlace(next) || compare(skin.name, next.name);
+  const rarities = raritiesOf(library);
+  return rarityPlace(skin, rarities) - rarityPlace(next, rarities) || compare(skin.name, next.name);
 }
 
-const rarityPlace = ({ rarity }: Skin) =>
-  rarity === null ? RARITIES.length : RARITIES.indexOf(rarity);
+const raritiesOf = (library: Library) => orderIn(library.words.value, "rarity", RARITIES);
+
+const rarityPlace = ({ rarity }: Skin, order: readonly string[]) =>
+  rarity === null ? order.length + 1 : placeIn(order, rarity);
 
 /** the texts of a thing that the filter looks in, besides its name */
 function textOf(library: Library, { kind, thing }: Listed): (string | undefined)[] {
@@ -107,12 +116,12 @@ function sorted(library: Library, kind: Kind, isAsked: (listed: Listed) => boole
   return library.lists[kind].value
     .map((thing) => ({ kind, thing }) as Listed)
     .filter(isAsked)
-    .map((listed) => ({ listed, place: placeIn(library, listed) }))
+    .map((listed) => ({ listed, place: newness(library, listed) }))
     .sort(
       (one, other) =>
         typePlace(one.listed) - typePlace(other.listed) ||
         other.place - one.place ||
-        orderIn(one.listed, other.listed, compare),
+        orderOf(library, one.listed, other.listed, compare),
     )
     .map(({ listed }) => listed);
 }
@@ -220,6 +229,9 @@ function championsIn(found: Listed[]): Choice[] {
   return [...names].map(([id, name]) => ({ id, name }));
 }
 
+const noneLast = (one: string, other: string) =>
+  Number(one === NO_RARITY) - Number(other === NO_RARITY);
+
 /** what a filter can have, with those that the other filters leave */
 export function choicesOf(
   library: Library,
@@ -244,7 +256,7 @@ export function choicesOf(
         .map(({ id, name: title }) => ({ id, name: title }))
         .sort((a, b) => compare(a.name, b.name));
     case "rarity":
-      return [...RARITIES, NO_RARITY].map((id) => ({ id, name: "" })).filter(isUsed);
+      return inOrder(raritiesOf(library), [...used].sort(noneLast)).map((id) => ({ id, name: "" }));
     default:
       return [...used].sort((a, b) => placeOf(b) - placeOf(a)).map((id) => ({ id, name: "" }));
   }
