@@ -1,6 +1,6 @@
 // How much of a map of League a device gets: a phone gets smaller pictures than a computer, and a device for which
 // even that was too much (guard.ts) gets the map lighter still.
-import { createGuard, type tabStore } from "./guard.ts";
+import { createGuard, type tabStore } from "../../../lib/viewer/guard.ts";
 
 export interface Weight {
   /** so many bytes of the card the pictures of a map may take: all get smaller by halves until they fit */

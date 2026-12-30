@@ -1,31 +1,28 @@
 // The map viewer: which map shows and which version of it, as signals the components read, and the actions
-// behind their buttons. It draws only when something changed (clock.ts).
+// behind their buttons. A map is drawn from its tiles (tiled.ts), or whole where it has none (whole.ts). It draws
+// only when something changed (clock.ts).
 import { batch, computed, signal } from "@preact/signals";
 import { type PageExt, patchRoot } from "../../../api";
-import { type Downloads, isMissing, startDownloads } from "../../../lib/scene/downloads.ts";
-import { offerGlb } from "../../../lib/scene/glb-file.ts";
+import { FLOOR, machineFor, TILE_GUARD } from "../../../lib/tiles/machines.ts";
+import { createGuard, tabStore, watchStage } from "../../../lib/viewer/guard.ts";
 import { askedIn, type Picks, picksHash, readPicks } from "./address.ts";
 import { createClock } from "./clock.ts";
-import type { EffectStage } from "./effects.ts";
-import { loadFigures } from "./figures.ts";
-import { grassIn, type LoadedMap, loadMap } from "./files.ts";
+import { createExtras } from "./extras.ts";
+import { tilesIn } from "./files.ts";
 import { createFlight, type Flight } from "./flight.ts";
-import type { Group } from "./group.ts";
-import { tabStore, watchStage } from "./guard.ts";
-import { type Layers, whatShows, whoStands, writtenIn } from "./layers.ts";
+import { type Instead, whatElse } from "./instead.ts";
+import type { Layers } from "./layers.ts";
 import { firstMapIn, loadMaps, type MapList, wordsOf } from "./names.ts";
-import { isOnPhone, loadPictures } from "./pictures.ts";
-import type { Placement } from "./placements.ts";
-import { createMapRenderer, type MapRenderer, type Piece } from "./renderer.ts";
-import { makeMapGlb } from "./save.ts";
+import { isOnPhone } from "./pictures.ts";
+import { finishedFile } from "./saved.ts";
+import { createTiledWay } from "./tiled.ts";
+import type { Host, MapFacts, Way } from "./way.ts";
 import { createKeeper } from "./weight.ts";
+import { createWholeWay } from "./whole.ts";
 
-/** "empty" is a map whose file has nothing to draw */
-export type Status = "loading" | "ready" | "empty" | "missing" | "failed";
+/** "empty" is a map whose file has nothing to draw, and "tooLarge" one that this machine cannot hold */
+export type Status = "loading" | "ready" | "empty" | "missing" | "failed" | "tooLarge";
 export type MapViewer = ReturnType<typeof createMapViewer>;
-
-/** hundreds of pictures come in one by one: the map is drawn with the new ones this often, in ms */
-const PICTURE_PAUSE = 150;
 
 export function createMapViewer(ext: PageExt) {
   const patch = ext.route.patch || ext.route.home;
@@ -34,31 +31,31 @@ export function createMapViewer(ext: PageExt) {
   /** the map of the address without its hash. The list says which one that is where only a folder is named */
   let opened = asked.map;
   const first = readPicks(location.hash);
-  /** a phone has no room for a second copy of what is on the graphics card: it gets that again when needed */
-  const isSlim = isOnPhone();
-  const keeper = createKeeper(tabStore(), isSlim);
-  const { hasExtras } = keeper.weight();
+  const isPhone = matchMedia("(pointer: coarse)").matches;
+  /** what remembers over a crash how much was on the stage, for each way of drawing */
+  const guard = createGuard(tabStore(), TILE_GUARD);
+  const keeper = createKeeper(tabStore(), isOnPhone());
 
   const status = signal<Status>("loading");
   /** how far the map's shape is, 0 to 1 */
   const progress = signal(0);
   const id = signal(first.map ?? opened ?? "");
-  const map = signal<LoadedMap | undefined>(undefined);
+  /** how the map is drawn. The two need a canvas of their own each */
+  const drawnAs = signal<"tiled" | "whole">("tiled");
+  const map = signal<MapFacts | undefined>(undefined);
   const layers = signal<Layers>({ layer: 1, pit: 1 });
-  /** says which pieces show in them */
-  const shows = computed(() =>
-    map.value ? whatShows(map.value.choices, map.value.rules, layers.value) : () => false,
-  );
   const list = signal<MapList | undefined>(undefined);
+  /** a machine without room or time for more than the map itself */
+  const isWeak = signal(isPhone || guard.level() > 0);
   /** whether what stands on the map shows: turrets, monsters, animals */
-  const hasFigures = signal(hasExtras && !first.isBare);
+  const wantsFigures = signal(!first.isBare);
+  const hasFigures = computed(() => wantsFigures.value && !isWeak.value);
   /** whether its effects play: fires, waterfalls, glows */
-  const hasEffects = signal(hasExtras && !first.isPlain);
-  /** says which of them stand there */
-  const stands = computed(() =>
-    map.value ? whoStands(map.value.rules, layers.value) : () => false,
-  );
+  const wantsEffects = signal(!first.isPlain);
+  const hasEffects = computed(() => wantsEffects.value && !isWeak.value);
   const canDraw = signal(true);
+  /** what there is for a machine that cannot hold the map, once that is so */
+  const instead = signal<Instead | undefined>(undefined);
   /** whether the camera has left the view the map opened with */
   const isMoved = signal(false);
   /** how many pictures of the file that is being saved are in */
@@ -68,15 +65,20 @@ export function createMapViewer(ext: PageExt) {
     list.value?.groups.flatMap(({ maps }) => maps).find((candidate) => candidate.id === id.value),
   );
   const name = computed(() => entry.value?.name ?? wordsOf(id.value.split("/")[1] ?? ""));
+  /** the finished .glb of what shows; undefined where this page has to make it */
+  const fileUrl = computed(() =>
+    map.value && drawnAs.value === "tiled"
+      ? finishedFile(root, map.value, { layers: layers.value, hasFigures: hasFigures.value })
+      : undefined,
+  );
 
   // ---- loading ----
 
+  /** what is on the stage, or on its way there */
+  let picks: Picks = first;
   let load = new AbortController();
-  let current = startDownloads(load.signal, () => {});
-  /** settles when the map's pictures are in, as far as they come */
-  let pictured: Promise<void> = Promise.resolve();
-  /** settles when its figures are */
-  let gathered: Promise<void> = Promise.resolve();
+  /** the maps that have tiles in this patch, once one has none */
+  let tiled: Promise<Set<string>> | undefined;
   ext.signal.addEventListener("abort", () => load.abort(), { once: true });
   const listed = loadMaps(patch, ext.t("howlingAbyss")).then((maps) => {
     opened ??= firstMapIn(maps, asked.folder);
@@ -86,105 +88,78 @@ export function createMapViewer(ext: PageExt) {
     });
   }, console.error);
 
-  async function open(picks: Picks) {
+  const host: Host = {
+    onProgress(share) {
+      progress.value = share;
+    },
+    onMap(facts) {
+      const { layers: versions, pits, start } = facts.choices;
+      const { layer, pit } = picks.layers;
+      const isThere = (options: { bit: number }[], wanted: number | undefined) =>
+        options.some(({ bit }) => bit === wanted);
+      batch(() => {
+        map.value = facts;
+        layers.value = {
+          layer: isThere(versions, layer) ? (layer ?? 1) : start.layer,
+          pit: isThere(pits, pit) ? (pit ?? 1) : start.pit,
+        };
+      });
+      flight?.land(facts.ground, picks.stand);
+      isMoved.value = flight?.stand() !== undefined;
+    },
+    onStands() {
+      status.value = map.value?.isEmpty ? "empty" : "ready";
+      writeAddress();
+      redraw();
+    },
+    onTrouble(trouble) {
+      if (trouble === "untiled") {
+        // the other way has a canvas of its own: `attach` goes on with that
+        tiled ??= tilesIn(root);
+        drawnAs.value = "whole";
+      } else if (trouble === "tooLarge") {
+        sayTooLarge();
+      } else {
+        status.value = trouble;
+      }
+    },
+    redraw: () => redraw(),
+  };
+
+  /** says so once it is known what there is instead */
+  async function sayTooLarge() {
+    const { signal: stopped } = load;
+    const found = await whatElse(root, id.value);
+    if (!stopped.aborted) {
+      batch(() => {
+        instead.value = found;
+        status.value = "tooLarge";
+      });
+    }
+  }
+
+  function open(wanted: Picks, isForced = false) {
+    picks = wanted;
     load.abort();
     load = new AbortController();
     const { signal: stopped } = load;
-    const downloads = startDownloads(stopped, (share) => {
-      progress.value = share;
-    });
-    current = downloads;
     batch(() => {
       status.value = "loading";
       progress.value = 0;
     });
-
-    try {
-      // the list has the map's size, which the progress counts with
-      await listed;
-      const loaded = await loadMap(root, id.value, entry.value?.size ?? 0, downloads);
-      stopped.throwIfAborted();
-      keeper.begin();
-      show(loaded, picks);
-      const isShown = (piece: Piece) => shows.value(piece);
-      fetchFigures(downloads);
-      fetchEffects(stopped);
-      pictured = loadPictures(root, loaded, isShown, downloads, (path, image) => {
-        renderer?.setPicture(path, image);
-        if (isSlim) {
-          image?.close();
-        } else if (image) {
-          images.set(path, image);
-        }
-        redrawSoon();
-      });
-      await pictured;
-    } catch (error) {
-      if (!stopped.aborted) {
-        console.error(error);
-        status.value = isMissing(error) ? "missing" : "failed";
-      }
+    const begin = () => way?.open(id.value, stopped, isForced);
+    if (id.value) {
+      begin();
+    } else {
+      listed.then(() => !stopped.aborted && begin());
     }
   }
 
-  /** the map's figures, once: they are not asked for while the visitor wants none */
-  function fetchFigures(downloads: Downloads) {
-    const { value: shown } = map;
-    if (!shown || !hasFigures.value || shown === peopled) {
-      return;
-    }
-    peopled = shown;
-    const isShown = (placement: Placement) => stands.value(placement);
-    gathered = loadFigures(root, shown.placements, isShown, downloads, (group) => {
-      groups.push(group);
-      renderer?.addFigures(group);
-      redrawSoon();
-    }).catch((error) => {
-      if (!downloads.signal.aborted) {
-        console.error(error);
-      }
-    });
-  }
-
-  /** makes the map's effects ready, once: they fetch what they are made of when they come into view */
-  function fetchEffects(stopped: AbortSignal) {
-    const { value: shown } = map;
-    const isNew = shown !== undefined && shown !== lit;
-    if (!isNew || !hasEffects.value || shown.effects.placed.length === 0) {
-      return;
-    }
-    lit = shown;
-    import("./effects.ts").then(({ createEffectStage }) => {
-      if (stopped.aborted) {
-        return;
-      }
-      const downloads = startDownloads(stopped, () => {});
-      stage = createEffectStage(`${root}game/`, shown.effects, downloads, redrawSoon);
-      if (renderer) {
-        stage.attach(renderer.context);
-      }
-      redraw();
-    }, console.error);
-  }
-
-  function show(loaded: LoadedMap, { layers: picked, stand }: Picks) {
-    const { layers: versions, pits, start } = loaded.choices;
-    batch(() => {
-      status.value = loaded.pieces.some(({ material }) => material.picture) ? "ready" : "empty";
-      map.value = loaded;
-      layers.value = {
-        layer: versions.some(({ bit }) => bit === picked.layer) ? (picked.layer ?? 1) : start.layer,
-        pit: pits.some(({ bit }) => bit === picked.pit) ? (picked.pit ?? 1) : start.pit,
-      };
-    });
-    images.clear();
-    groups = [];
-    stage = undefined;
-    upload();
-    flight?.land(loaded.ground, stand);
-    isMoved.value = flight?.stand() !== undefined;
-    redraw();
-  }
+  /** the same map from where the camera is now */
+  const again = (): Picks => ({
+    layers: map.value ? layers.value : picks.layers,
+    stand: map.value ? flight?.stand() : picks.stand,
+  });
 
   function writeAddress() {
     if (!map.value) {
@@ -199,53 +174,23 @@ export function createMapViewer(ext: PageExt) {
         pit: pit === start.pit ? undefined : pit,
       },
       stand: flight?.stand(),
-      isBare: !hasFigures.value,
-      isPlain: !hasEffects.value,
+      isBare: !wantsFigures.value,
+      isPlain: !wantsEffects.value,
     });
     history.replaceState(history.state, "", hash || location.pathname + location.search);
   }
 
-  // ---- saving ----
-
-  /** hands the visitor what shows now as a .glb */
+  /** hands the visitor what shows now as a .glb that this page makes */
   async function save() {
-    const saved = map.value;
-    if (!saved || saving.value) {
+    if (!way?.save || saving.value) {
       return;
     }
     const { signal: stopped } = load;
-    const { layers: versions, start } = saved.choices;
-    const { layer } = layers.value;
-    const version = layer === start.layer ? undefined : versions.find(({ bit }) => bit === layer);
     saving.value = { done: 0, total: 0 };
-
     try {
-      await gathered;
-      const { geometry, pieces } = saved.geometry
-        ? saved
-        : await loadMap(root, saved.id, entry.value?.size ?? 0, current);
-      stopped.throwIfAborted();
-      if (!geometry) {
-        return;
-      }
-      const { file, missing } = await makeMapGlb({
-        root,
-        name: name.value,
-        map: saved,
-        geometry,
-        pieces: pieces.filter(shows.value),
-        figures: standing(),
-        seconds: clock.seconds(),
-        layer,
-        images,
-        pictured,
-        onProgress: (done, total) => {
-          saving.value = { done, total };
-        },
-        signal: stopped,
+      const missing = await way.save(name.value, (done, total) => {
+        saving.value = { done, total };
       });
-
-      offerGlb(file, [saved.id.replace("/", "_"), version?.text].filter(Boolean).join("_"));
       if (missing > 0) {
         ext.toast(ext.t("partial", { n: missing }));
       }
@@ -259,126 +204,113 @@ export function createMapViewer(ext: PageExt) {
     }
   }
 
-  /** the figures that show now */
-  const standing = () =>
-    hasFigures.value
-      ? groups
-          .map((group) => ({ ...group, places: group.places.filter(stands.value) }))
-          .filter(({ places }) => places.length > 0)
-      : [];
-
   // ---- drawing ----
 
-  let renderer: MapRenderer | undefined;
+  let stage: HTMLCanvasElement | undefined;
+  let way: Way | undefined;
   let flight: Flight | undefined;
-  /** the map's pictures and its figures, for a card that comes back empty */
-  const images = new Map<string, ImageBitmap>();
-  let groups: Group[] = [];
-  /** the map whose figures are here or on their way */
-  let peopled: LoadedMap | undefined;
-  /** its effects, and the map whose they are or will be */
-  let stage: EffectStage | undefined;
-  let lit: LoadedMap | undefined;
   /** a small screen gets tired of it, and some visitors do too */
-  const isStill =
-    matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    matchMedia("(pointer: coarse)").matches;
+  const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches || isPhone;
+  const extras = createExtras(
+    root,
+    () => ({
+      layers: layers.value,
+      hasFigures: hasFigures.value,
+      hasEffects: hasEffects.value,
+    }),
+    () => redraw(),
+  );
   const clock = createClock({
     draw,
-    isLively: () =>
-      !isStill &&
-      ((hasFigures.value && renderer?.isLively() === true) ||
-        (hasEffects.value && stage?.isLively() === true)),
-    ease: () => hasEffects.value && stage?.ease() === true,
+    isLively: () => !isStill && extras.isLively(),
+    ease: extras.ease,
   });
   const { redraw } = clock;
 
-  /** draws on the canvas until `gone` */
+  const startWay = (canvas: HTMLCanvasElement) =>
+    drawnAs.value === "tiled"
+      ? createTiledWay(canvas, {
+          root,
+          machineFor(card) {
+            isWeak.value ||= card.isSoftware;
+            return guard.level() > 0 ? FLOOR : machineFor({ ...card, isPhone });
+          },
+          isSmooth: !isPhone && guard.level() === 0,
+          extras,
+          host,
+        })
+      : createWholeWay(canvas, {
+          root,
+          async sizeOf(wanted) {
+            // the list has the size of its shape, which the progress counts with
+            await listed;
+            const all = list.value?.groups.flatMap(({ maps }) => maps) ?? [];
+            return all.find((candidate) => candidate.id === wanted)?.size ?? 0;
+          },
+          isPhone,
+          layers: () => layers.value,
+          seconds: clock.seconds,
+          onBegin: keeper.begin,
+          extras,
+          host,
+        });
+
+  /** draws on the canvas until `gone`. Every way of drawing gets a new one */
   function attach(canvas: HTMLCanvasElement, gone: AbortSignal) {
+    const isTiled = drawnAs.value === "tiled";
+    const watcher = isTiled ? guard : keeper;
     const onRest = () => {
       isMoved.value = flight?.stand() !== undefined;
       writeAddress();
     };
+    stage = canvas;
     flight = createFlight(canvas, { redraw, onRest, signal: gone });
     const start = () => {
-      renderer = createMapRenderer(canvas);
-      canDraw.value = renderer !== undefined;
-      if (keeper.isTooMuch()) {
-        load.abort();
-        status.value = "failed";
-      } else if (isSlim && map.value) {
-        open({ layers: layers.value, stand: flight?.stand() });
-      } else {
-        upload();
-        redraw();
+      way = startWay(canvas);
+      canDraw.value = way !== undefined;
+      if (watcher.isTooMuch()) {
+        if (isTiled) {
+          status.value = "failed";
+        } else {
+          sayTooLarge();
+        }
+        return;
       }
+      if (isTiled) {
+        guard.begin();
+      }
+      open(again());
     };
     start();
 
     const isOpen = () => map.value !== undefined;
-    watchStage(canvas, { keeper, isOpen, onRestored: start, signal: gone });
+    watchStage(canvas, { keeper: watcher, isOpen, onRestored: start, signal: gone });
     const watch = new ResizeObserver(redraw);
     watch.observe(canvas);
     gone.addEventListener("abort", () => {
       watch.disconnect();
       clock.stop();
-      renderer?.dispose();
-      renderer = undefined;
+      load.abort();
+      extras.clear();
+      way?.dispose();
+      way = undefined;
       flight = undefined;
+      stage = undefined;
     });
-  }
-
-  function upload() {
-    const { value: shown } = map;
-    if (renderer && shown?.geometry) {
-      renderer.setMap(shown.geometry, shown.pieces);
-      if (isSlim) {
-        shown.geometry = undefined;
-      }
-      for (const [path, image] of images) {
-        renderer.setPicture(path, image);
-      }
-      for (const group of groups) {
-        renderer.addFigures(group);
-      }
-      stage?.attach(renderer.context);
-    }
-  }
-
-  let isRedrawSet = false;
-  function redrawSoon() {
-    if (!isRedrawSet) {
-      isRedrawSet = true;
-      setTimeout(() => {
-        isRedrawSet = false;
-        redraw();
-      }, PICTURE_PAUSE);
-    }
   }
 
   function draw(passed: number) {
     const isFlying = flight?.move(passed) === true;
-    const played = hasEffects.value ? stage : undefined;
-    if (renderer && flight && map.value) {
-      const view = flight.look(renderer.resize());
-      const seconds = clock.seconds();
-      const written = writtenIn(map.value.choices, layers.value);
-      renderer.draw({
-        view,
-        isShown: shows.value,
-        light: map.value.light,
-        bounds: map.value.bounds,
-        grass: grassIn(map.value, layers.value.layer),
-        figures: hasFigures.value ? { stands: stands.value, seconds } : undefined,
-        effects:
-          played &&
-          ((isSeen) => played.draw({ view, isSeen, stands: stands.value, seconds, written })),
-      });
+    if (!way || !flight || !stage || !map.value) {
+      return isFlying;
     }
-    return isFlying || played?.isWaiting() === true;
+    const goesOn = way.draw({
+      shot: flight.shot(stage.clientWidth / Math.max(1, stage.clientHeight)),
+      layers: layers.value,
+      seconds: clock.seconds(),
+    });
+    return isFlying || goesOn;
   }
-
-  open(first);
 
   return {
     status,
@@ -386,37 +318,57 @@ export function createMapViewer(ext: PageExt) {
     id,
     name,
     map,
+    drawnAs,
     layers,
     list,
+    entry,
     canDraw,
+    instead,
+    isWeak,
     hasFigures,
     hasEffects,
     isMoved,
     saving,
     save,
+    fileUrl,
     attach,
-    pick(wanted: string) {
+    async pick(wanted: string) {
       id.value = wanted;
-      open({ layers: {} }).then(writeAddress);
+      map.value = undefined;
+      picks = { layers: {} };
+      // where the last map had no tiles this one may have some
+      const isTiled = !tiled || (await tiled).has(wanted);
+      if (id.value !== wanted) {
+        return;
+      }
+      if (isTiled === (drawnAs.value === "tiled")) {
+        open(picks);
+      } else {
+        load.abort();
+        status.value = "loading";
+        drawnAs.value = isTiled ? "tiled" : "whole";
+      }
     },
     setLayers(wanted: Partial<Layers>) {
       layers.value = { ...layers.value, ...wanted };
+      extras.refresh();
       writeAddress();
       redraw();
     },
     toggleFigures() {
-      hasFigures.value = !hasFigures.value;
-      fetchFigures(current);
+      wantsFigures.value = !wantsFigures.value;
+      extras.refresh();
       writeAddress();
       redraw();
     },
     toggleEffects() {
-      hasEffects.value = !hasEffects.value;
-      fetchEffects(current.signal);
+      wantsEffects.value = !wantsEffects.value;
+      extras.refresh();
       writeAddress();
       redraw();
     },
-    retry: () => open({ layers: layers.value }),
+    /** tries the map once more, however large it is */
+    retry: () => open(again(), true),
     reset: () => flight?.reset(),
     zoomBy: (factor: number) => flight?.zoomBy(factor),
   };

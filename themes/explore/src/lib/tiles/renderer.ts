@@ -1,22 +1,21 @@
 // Draws a map from its tiles with WebGL 2. All memory on the card is asked for when a map opens: one long list
 // of vertices, stacks of pictures, and two lists of triangles that take turns. While one moves about, only what
 // is in them changes.
-import { isSoftware, openCard, sharpen, smallerFilter } from "../../../../lib/scene/card.ts";
-import { createShader, fitCanvas } from "../../../../lib/scene/graphics.ts";
-import type { Matrix } from "../../../../lib/scene/matrix.ts";
+import { isSoftware, openCard } from "../scene/card.ts";
+import { createCorner } from "../scene/corner.ts";
+import { createShader } from "../scene/graphics.ts";
+import type { Matrix } from "../scene/matrix.ts";
+import { createCardPictures } from "./card-pictures.ts";
+import { PAGE_VERTICES } from "./choice.ts";
+import { createPlan, type Plan } from "./plan.ts";
 import {
-  type BlockKind,
   LOOKS,
   type PictureTable,
   type Piece,
-  SMALLEST_SIDE,
-  TAIL_SIDE,
-  type Tail,
+  type Tree,
   VERTEX_BYTES,
   VERTEX_OFFSETS,
-} from "../../../../workers/tiles/protocol.ts";
-import { PAGE_VERTICES } from "./choice.ts";
-import type { Plan } from "./plan.ts";
+} from "./protocol.ts";
 import {
   ATTRIBUTES,
   FRAMES_WIDE,
@@ -26,6 +25,7 @@ import {
   TILE_FRAGMENTS,
   TILE_VERTEX,
 } from "./shaders.ts";
+import type { Shelf } from "./shelf.ts";
 import type { Stack } from "./stacks.ts";
 
 /** the colours behind a map: straight up, at the horizon and straight down, 0 to 1 */
@@ -47,8 +47,6 @@ export interface Room {
 const PAGE_BYTES = PAGE_VERTICES * VERTEX_BYTES;
 /** a list that the card still reads cannot be written: they take turns */
 const INDEX_LISTS = 2;
-/** what stands at a slant is sharper with it; it costs a machine without a card too much */
-const ANISOTROPY = 8;
 /** the texture units */
 const UNITS = { stack: 0, frames: 1, pictures: 2 };
 
@@ -60,9 +58,6 @@ interface Loaded {
   lists: WebGLBuffer[];
   frames: WebGLTexture;
   pictures: WebGLTexture;
-  /** the stacks, then the tails */
-  textures: WebGLTexture[];
-  stacks: Stack[];
   /** for each picture its layer and how much alpha it needs, two numbers each */
   wear: Uint16Array;
 }
@@ -83,13 +78,11 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
   const shaders = LOOKS.map((look) => createShader(gl, TILE_VERTEX, TILE_FRAGMENTS[look]));
   const backdrop = createShader(gl, SKY_VERTEX, SKY_FRAGMENT);
   const nothing = gl.createVertexArray();
-  const blocks = blocksOf(gl);
+  const stacked = createCardPictures(gl);
   let map: Loaded | undefined;
   /** which list of triangles is drawn */
   let turn = 0;
-  /** the part of the canvas that is drawn, from its lower left corner */
-  let wide = 0;
-  let high = 0;
+  const corner = createCorner(canvas);
   setUp();
 
   function setUp() {
@@ -123,6 +116,7 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
       return array;
     });
     gl.bindVertexArray(null);
+    stacked.open(stacks);
 
     const wear = new Uint16Array(Math.ceil((sides.length + 1) / PICTURES_WIDE) * PICTURES_WIDE * 2);
     cuts.forEach((cut, picture) => {
@@ -134,8 +128,6 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
       lists,
       frames: numberTexture(gl.RGBA32F, FRAMES_WIDE * 2, Math.ceil(pages / FRAMES_WIDE)),
       pictures: numberTexture(gl.RG16UI, PICTURES_WIDE, wear.length / PICTURES_WIDE / 2),
-      textures: stacks.map(({ side, hasAlpha, count }) => stackTexture(side, hasAlpha, count)),
-      stacks,
       wear,
     };
   }
@@ -163,61 +155,24 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
     return texture;
   }
 
-  function stackTexture(side: number, hasAlpha: boolean, count: number) {
-    const texture = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
-    const levels = Math.log2(side / SMALLEST_SIDE) + 1;
-    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, formatOf(hasAlpha), side, side, count);
-    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, smallerFilter(gl));
-    if (side > TAIL_SIDE) {
-      sharpen(gl, gl.TEXTURE_2D_ARRAY, ANISOTROPY);
-    }
-    return texture;
-  }
-
-  function formatOf(hasAlpha: boolean) {
-    const { kind, solid, clear: withAlpha } = blocks;
-    return kind !== "plain" && hasAlpha ? withAlpha : solid;
-  }
-
   function clear() {
     if (!map) {
       return;
     }
-    const { vertices, lists, arrays, frames, pictures, textures } = map;
+    const { vertices, lists, arrays, frames, pictures } = map;
     for (const buffer of [vertices, ...lists]) {
       gl.deleteBuffer(buffer);
     }
     for (const array of arrays) {
       gl.deleteVertexArray(array);
     }
-    for (const texture of [frames, pictures, ...textures]) {
-      gl.deleteTexture(texture);
-    }
+    gl.deleteTexture(frames);
+    gl.deleteTexture(pictures);
+    stacked.clear();
     map = undefined;
   }
 
   // ---- filling it ----
-
-  /** some layers of a texture, `levels` from the largest down */
-  function fillLayers(
-    texture: WebGLTexture,
-    { side, hasAlpha, layer, count }: Stack & { layer: number },
-    levels: Uint8Array[],
-  ) {
-    gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
-    const target = gl.TEXTURE_2D_ARRAY;
-    levels.forEach((bytes, level) => {
-      const size = side >> level;
-      if (blocks.kind === "plain") {
-        const [format, type] = [gl.RGBA, gl.UNSIGNED_BYTE];
-        gl.texSubImage3D(target, level, 0, 0, layer, size, size, count, format, type, bytes);
-      } else {
-        const format = formatOf(hasAlpha);
-        gl.compressedTexSubImage3D(target, level, 0, 0, layer, size, size, count, format, bytes);
-      }
-    });
-  }
 
   /** the vertices of a piece go to its pages, and with each page how to read them */
   function setPiece({ vertices, frame }: Piece, pages: number[]) {
@@ -260,10 +215,10 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
 
   // ---- drawing ----
 
-  function drawLook(look: number, { textures }: Loaded, plan: Plan, matrix: Matrix) {
+  function drawLook(look: number, plan: Plan, matrix: Matrix) {
     const shader = shaders[look];
     let isReady = false;
-    textures.forEach((texture, i) => {
+    stacked.textures().forEach((texture, i) => {
       const count = plan.countOf(look, i);
       if (count === 0) {
         return;
@@ -290,32 +245,21 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
   }
 
   return {
-    blocks: blocks.kind,
+    blocks: stacked.blocks,
     isSoftware: isSoftware(gl),
-    /** a picture takes four bytes for each pixel, however small it is in the file: a processor unpacks it to draw */
-    isUnpacked: isSoftware(gl) || blocks.kind === "plain",
-    /** the most pictures in a stack */
-    layers: gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS) as number,
+    isUnpacked: stacked.isUnpacked,
+    layers: stacked.layers,
     open,
-    addTails(tails: Tail[]) {
-      for (const { hasAlpha, pictures, levels } of tails) {
-        const count = pictures.length;
-        const texture = stackTexture(TAIL_SIDE, hasAlpha, count);
-        fillLayers(texture, { side: TAIL_SIDE, hasAlpha, count, layer: 0 }, levels);
-        map?.textures.push(texture);
-      }
-    },
+    addTails: stacked.addTails,
     setPiece,
-    setPicture(texture: number, layer: number, levels: Uint8Array[]) {
-      if (map) {
-        fillLayers(map.textures[texture], { ...map.stacks[texture], count: 1, layer }, levels);
-      }
-    },
+    setPicture: stacked.set,
+    createPlan: (shelf: Shelf, triangles: number, _: Tree, textures: number) =>
+      createPlan(shelf, triangles, textures),
     setPlan,
     /** without a plan there is only the sky */
     draw(plan: Plan | undefined, matrix: Matrix, sky: Sky) {
-      gl.viewport(0, 0, wide, high);
-      gl.scissor(0, 0, wide, high);
+      gl.viewport(0, 0, corner.wide(), corner.high());
+      gl.scissor(0, 0, corner.wide(), corner.high());
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (map && plan) {
         gl.activeTexture(gl.TEXTURE0 + UNITS.frames);
@@ -324,8 +268,8 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
         gl.bindTexture(gl.TEXTURE_2D, map.pictures);
         gl.activeTexture(gl.TEXTURE0 + UNITS.stack);
         gl.bindVertexArray(map.arrays[turn]);
-        drawLook(LOOKS.indexOf("solid"), map, plan, matrix);
-        drawLook(LOOKS.indexOf("cut"), map, plan, matrix);
+        drawLook(LOOKS.indexOf("solid"), plan, matrix);
+        drawLook(LOOKS.indexOf("cut"), plan, matrix);
       }
       drawSky(matrix, sky);
 
@@ -334,31 +278,17 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
         gl.enable(gl.BLEND);
         gl.depthMask(false);
         gl.bindVertexArray(map.arrays[turn]);
-        drawLook(LOOKS.indexOf("clear"), map, plan, matrix);
+        drawLook(LOOKS.indexOf("clear"), plan, matrix);
         gl.depthMask(true);
         gl.disable(gl.BLEND);
       }
       gl.bindVertexArray(null);
     },
-    /** Makes the picture so many pixels large for a CSS pixel; it is never going to be more than `most`. Says how
-     *  many it is high, and whether that is another size now: then it has to be drawn. The canvas itself always has
-     *  room for `most`, and a smaller picture is drawn into its corner and shown larger: for a canvas of another
-     *  size a page has to wait until the card has drawn all that it was given before. */
+    /** makes the picture so many pixels large for a CSS pixel (corner.ts); how many it is high, and whether that is
+     *  another size now */
     resize(density: number, most: number) {
-      const [lastWide, lastHigh, lastCanvas] = [wide, high, canvas.width * canvas.height];
-      fitCanvas(canvas, most);
-      const { width, height } = canvas;
-      wide = Math.max(2, Math.round((width * density) / most));
-      high = Math.max(2, Math.round((height * density) / most));
-
-      const isNew = wide !== lastWide || high !== lastHigh || width * height !== lastCanvas;
-      if (isNew) {
-        // the last pixel stays out of sight: it would be mixed with what is beside it
-        const isWhole = wide === width && high === height;
-        const scale = `scale(${width / (wide - 1)}, ${height / (high - 1)})`;
-        canvas.style.transform = isWhole ? "" : scale;
-      }
-      return { height: high, isNew };
+      const isNew = corner.resize(density, most);
+      return { height: corner.high(), isNew };
     },
     clear,
     dispose() {
@@ -366,19 +296,4 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
-}
-
-/** the blocks that a card reads, and what it calls them */
-function blocksOf(gl: WebGL2RenderingContext): { kind: BlockKind; solid: number; clear: number } {
-  const computers = gl.getExtension("WEBGL_compressed_texture_s3tc");
-  if (computers) {
-    const { COMPRESSED_RGB_S3TC_DXT1_EXT: solid, COMPRESSED_RGBA_S3TC_DXT5_EXT: clear } = computers;
-    return { kind: "bc", solid, clear };
-  }
-  const phones = gl.getExtension("WEBGL_compressed_texture_etc");
-  if (phones) {
-    const { COMPRESSED_RGB8_ETC2: solid, COMPRESSED_RGBA8_ETC2_EAC: clear } = phones;
-    return { kind: "etc", solid, clear };
-  }
-  return { kind: "plain", solid: gl.RGBA8, clear: gl.RGBA8 };
 }

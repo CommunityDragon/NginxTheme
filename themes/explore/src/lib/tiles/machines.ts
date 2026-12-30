@@ -1,6 +1,6 @@
 // How much memory a map takes on which machine, and between what the governor chooses there. The memory is asked
 // for once and stays the same; how much of it a picture uses changes all the time.
-import type { Limits } from "../../../../lib/viewer/governor.ts";
+import type { Limits } from "../viewer/governor.ts";
 import type { Shares } from "./stacks.ts";
 
 export interface Machine {
@@ -74,6 +74,10 @@ const COMPUTER: Machine = {
   start: 0.6,
   atRest: 1_000_000,
 };
+
+/** what the guard over a crash notes in the tab (viewer/guard.ts), and that it knows two weights: what the machine can
+ *  do, and as little as there is */
+export const TILE_GUARD = { name: "tiles", levels: 2, first: 0 };
 
 export function machineFor({ isSoftware, isPhone }: { isSoftware: boolean; isPhone: boolean }) {
   if (isSoftware) {

@@ -1,6 +1,16 @@
 // Fetches the tiles of a map and unpacks them, off the main thread. First comes what the whole map stands with:
 // the tree, the small levels of all pictures and the pieces at the top. After that the page says again and
 // again what it misses most, and gets that. Lives as long as the map is on the stage.
+
+import {
+  plainPicture,
+  readWish,
+  TAIL_SIDE,
+  type TilesReply,
+  type TilesRequest,
+  type Tree,
+} from "../../lib/tiles/protocol.ts";
+import { strengthenAlpha } from "./alpha.ts";
 import { levelBytes } from "./blocks.ts";
 import { createBuffers, release } from "./buffers.ts";
 import { inflateInto } from "./inflate.ts";
@@ -16,13 +26,6 @@ import {
   writeLevel,
 } from "./pictures.ts";
 import { pieceBytes, roomForPieces, unpackPiece } from "./piece.ts";
-import {
-  plainPicture,
-  readWish,
-  TAIL_SIDE,
-  type TilesReply,
-  type TilesRequest,
-} from "./protocol.ts";
 import { levelsOf, readTree, type TreeFile } from "./tree-file.ts";
 import { readWalk } from "./walk-file.ts";
 
@@ -138,6 +141,15 @@ async function sendTails(open: Opening, size: number, onBytes: (count: number) =
   );
 
   const tailFile = tailFileOf(bytes, tree.pictures);
+  tree.pictures.sides.forEach((_, picture) => {
+    if (isFaint(tree, picture)) {
+      // the smallest ones have no solid spot any more, so they do as those before them
+      tailLevels(tailFile, picture, true).reduce(
+        (most, level) => strengthenAlpha(level, blocks, most),
+        Number.POSITIVE_INFINITY,
+      );
+    }
+  });
   const tails = tailsOf(tailFile, tree.pictures, { blocks, most: layers });
   send(
     { type: "tails", tails },
@@ -145,6 +157,10 @@ async function sendTails(open: Opening, size: number, onBytes: (count: number) =
   );
   return tailFile;
 }
+
+/** whether a picture is blended and has smaller levels that are fainter than they should be (alpha.ts) */
+const isFaint = ({ painted, pictures }: Tree, picture: number) =>
+  painted !== undefined && pictures.hasAlpha[picture] === 1 && pictures.cuts[picture] > 0;
 
 function firstPieces(file: TreeFile): Load {
   const parts = Array.from({ length: file.tree.first }, (_, piece) => piecePart(file, piece));
@@ -231,6 +247,10 @@ function sendPiece({ tree, pieces, pieceRoom }: Opening, piece: number, packed: 
     uvLow: pieces.uvs.subarray(piece * 3, piece * 3 + 2),
     uvSize: pieces.uvs[piece * 3 + 2],
     plain: plainPicture(tree.pictures),
+    painted: tree.painted && {
+      vertexBytes: tree.painted.vertexBytes,
+      isLit: pieces.areLit?.[piece] === 1,
+    },
   };
   const bytes = benchFor(pieceBytes(shape));
   inflateInto(packed, bytes);
@@ -261,6 +281,9 @@ function sendPicture(
     const part = packed.subarray(offsets[own] - offsets[0], offsets[own + 1] - offsets[0]);
     const inflated = benchFor(levelBytes(shape.side, hasAlpha));
     inflateInto(part, inflated);
+    if (isFaint(tree, picture)) {
+      strengthenAlpha(inflated, blocks);
+    }
     writeLevel(blocks, inflated, shape, out);
   });
   send({ type: "picture", picture, side, levels }, [room]);

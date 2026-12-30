@@ -1,6 +1,6 @@
 // How the memory for pictures is shared out. A stack holds pictures of one size and kind, and has a fixed number
 // of places: large ones for what is near, many small ones for the rest.
-import { type PictureTable, SMALLEST_SIDE, TAIL_SIDE } from "../../../../workers/tiles/protocol.ts";
+import { type PictureTable, SMALLEST_SIDE, TAIL_SIDE } from "./protocol.ts";
 
 export interface Stack {
   side: number;

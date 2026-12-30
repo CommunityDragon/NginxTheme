@@ -595,6 +595,7 @@ animations and the parts. The state of that is in `src/lib/viewer/`, its compone
 | `renderer`         | draws the model, its floor and what a game adds to it (League's effects)  |
 | `bounds`, `camera` | the space an animation takes, and where to look from                      |
 | `pace`, `governor` | fewer pixels while something moves on a machine that cannot keep up       |
+| `guard`            | remembers over a crash that what was on the stage was too much            |
 
 Reading a character and drawing its body is in `src/lib/character/`, because the map viewer has
 characters too:
@@ -676,7 +677,7 @@ characters too:
 
 What this viewer and the next one share is in `src/lib/scene/`: reading bytes (`bytes`), sums with places
 and turns (`matrix`), the numbers Riot has for names (`name-hash`), fetching with progress (`downloads`), a few at a time (`in-line`),
-WebGL (`graphics`, `srgb`, and `card`: whether a graphics card draws or the processor), the camera's projection (`view`) and what is in its sight (`sight`), putting a
+WebGL (`graphics`, `srgb`, `card`: whether a graphics card draws or the processor, and `corner`: fewer pixels on the same canvas), the camera's projection (`view`) and what is in its sight (`sight`), putting a
 `.glb` together (`glb-file`), and reading one (`glb-reader`) with what its materials say (`surface`).
 
 ### The 3D models of the other games (`models`)
@@ -861,7 +862,7 @@ metres it is off. Corners that it shares with the piece beside it stay where the
 levels meet without a gap. The scenery far behind a map is a tree of its own.
 `tooling/map/tiles-file.ts` writes such files for the tests, which shows the format in short.
 
-**On the page**, `src/extensions/map/state/tiles/`:
+**On the page**, `src/lib/tiles/`:
 
 | Files                 | What they do                                                                                               |
 | --------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -872,8 +873,9 @@ levels meet without a gap. The scenery far behind a map is a tree of its own.
 | `stacks`, `places`    | the memory of the pictures: texture arrays with a fixed number of places for each size                     |
 | `plan`                | puts everything with the same look and texture array in one list, the nearest first                        |
 | `renderer`, `shaders` | the card: one call for a list                                                                              |
+| `card-pictures`       | the stacks and the small levels as textures, for maps and models                                           |
 | `machines`            | how much memory there is, and between what the governor chooses                                            |
-| `reader`              | the messages to the worker and back                                                                        |
+| `reader`, `protocol`  | the messages to the worker and back; an extension starts the worker (`startWorker`)                        |
 
 **In the worker**, `src/workers/tiles/`: `loads` fetches the most important thing first, and what lies close to it
 in the file with it; `inflate`, `piece`, `pictures`, `blocks`, `tree-file` and `walk-file` unpack; `buffers` keeps

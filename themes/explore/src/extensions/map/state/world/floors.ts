@@ -1,5 +1,5 @@
 // Where one can stand on a map, and how far one can see from there, as its file says (workers/tiles/walk-file.ts).
-import { HEIGHT_STEP, type Levels } from "../../../../workers/tiles/protocol.ts";
+import { HEIGHT_STEP, type Levels } from "../../../../lib/tiles/protocol.ts";
 
 /** how high a step one can take, in metres */
 const STAIR = 0.55;

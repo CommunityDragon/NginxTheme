@@ -1,12 +1,35 @@
 // Sorts what is drawn so that the card has little to change: all triangles with the same look whose pictures lie
 // in the same texture become one list, and are drawn in one call. In a list the nearest come first, so that what
 // is behind them costs nothing.
-import { LOOKS, RUN_NUMBERS } from "../../../../workers/tiles/protocol.ts";
+
 import { type Listed, PAGE_CORNERS, PAGE_VERTICES } from "./choice.ts";
+import { LOOKS, RUN_NUMBERS } from "./protocol.ts";
 import type { Kept, Shelf } from "./shelf.ts";
 
 /** what one sees through is drawn from the farthest to the nearest */
 const CLEAR = LOOKS.indexOf("clear");
+
+/** some triangles of a piece, by the pages it lies in and its first corner */
+interface Corners {
+  pages: number[];
+  from: number;
+  count: number;
+}
+
+/** copies corners from the pages of the shelf into a list of triangles */
+export function copyCorners(
+  corners: Uint16Array,
+  { pages, from, count }: Corners,
+  { indices, to }: { indices: Uint32Array; to: number },
+) {
+  // hot: all corners of all triangles
+  for (let i = 0; i < count; i += 1) {
+    const place = from + i;
+    const page = pages[Math.floor(place / PAGE_CORNERS)];
+    const vertex = corners[page * PAGE_CORNERS + (place % PAGE_CORNERS)];
+    indices[to + i] = pages[vertex >> 8] * PAGE_VERTICES + (vertex & 255);
+  }
+}
 
 export type Plan = ReturnType<typeof createPlan>;
 
@@ -60,13 +83,7 @@ export function createPlan(shelf: Shelf, triangles: number, textures: number) {
       const from = runs[run + 2];
       const to = starts[list] + counts[list];
       const count = runs[run + 3];
-      // hot: all corners of all triangles
-      for (let i = 0; i < count; i += 1) {
-        const place = from + i;
-        const page = pages[Math.floor(place / PAGE_CORNERS)];
-        const vertex = corners[page * PAGE_CORNERS + (place % PAGE_CORNERS)];
-        indices[to + i] = pages[vertex >> 8] * PAGE_VERTICES + (vertex & 255);
-      }
+      copyCorners(corners, { pages, from, count }, { indices, to });
       counts[list] += count;
     }
   }

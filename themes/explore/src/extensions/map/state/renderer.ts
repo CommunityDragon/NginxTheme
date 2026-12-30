@@ -1,4 +1,4 @@
-// Draws a map: what is solid first, then what has holes, then what is laid over the rest, the farthest
+// Draws a whole map: what is solid first, then what has holes, then what is laid over the rest, the farthest
 // first. The card reads the vertices as the file has them, in the game's left-handed space, so the view
 // mirrors them. A mesh is grey until its picture is there.
 import {
@@ -13,10 +13,8 @@ import {
 } from "../../../lib/scene/graphics.ts";
 import { MIRROR, multiply } from "../../../lib/scene/matrix.ts";
 import { nameHash } from "../../../lib/scene/name-hash.ts";
-import { type IsSeen, sightOf } from "../../../lib/scene/sight.ts";
+import { sightOf } from "../../../lib/scene/sight.ts";
 import type { View } from "../../../lib/scene/view.ts";
-import { type Attendance, createCrowd } from "./crowd.ts";
-import type { Group } from "./group.ts";
 import type { MapGeometry, MapMesh, Use, VertexInput } from "./mapgeo.ts";
 import { type MapMaterial, picturePath } from "./materials.ts";
 import type { Bounds, Light } from "./settings.ts";
@@ -123,10 +121,10 @@ export interface Scene {
   bounds: Bounds;
   /** the path of that picture, undefined for a map without */
   grass: string | undefined;
-  /** who stands on it, undefined to leave them all out */
-  figures: Attendance | undefined;
-  /** draws what plays on it, over all the rest; undefined to leave it out */
-  effects: ((isSeen: IsSeen) => void) | undefined;
+  /** draws who stands on it, after what is solid */
+  drawFigures(): void;
+  /** draws what plays on it, over all the rest */
+  drawEffects(): void;
 }
 
 export type MapRenderer = NonNullable<ReturnType<typeof createMapRenderer>>;
@@ -184,7 +182,6 @@ export function createMapRenderer(canvas: HTMLCanvasElement) {
   /** pictures that are not there: what wears one is left out, as nobody knows how it looks */
   const missing = new Set<string>();
 
-  const crowd = createCrowd(gl);
   let meshes = new Map<MapMesh, MeshBuffers>();
   let buffers: WebGLBuffer[] = [];
   let solid: Piece[] = [];
@@ -231,7 +228,6 @@ export function createMapRenderer(canvas: HTMLCanvasElement) {
     for (const texture of pictures.values()) {
       gl.deleteTexture(texture);
     }
-    crowd.clear();
     meshes = new Map();
     buffers = [];
     pictures.clear();
@@ -275,7 +271,7 @@ export function createMapRenderer(canvas: HTMLCanvasElement) {
     gl.bindSampler(2, samplerOf([false, false]));
   }
 
-  function draw({ view, isShown, light, bounds, grass, figures, effects }: Scene) {
+  function draw({ view, isShown, light, bounds, grass, drawFigures, drawEffects }: Scene) {
     const matrix = multiply(view.viewProjection, MIRROR);
     const isSeen = sightOf(matrix);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -316,17 +312,15 @@ export function createMapRenderer(canvas: HTMLCanvasElement) {
       drawPiece(piece);
     }
 
-    if (figures) {
-      // their pictures say themselves how they go on past their edges
-      for (const unit of [0, 1, 2]) {
-        gl.bindSampler(unit, null);
-      }
-      crowd.draw(view, isSeen, figures);
-      gl.useProgram(shader.program);
-      gl.depthFunc(gl.LEQUAL);
-      gl.frontFace(gl.CW);
-      bindGrass(grassMap);
+    // the figures' pictures say themselves how they go on past their edges
+    for (const unit of [0, 1, 2]) {
+      gl.bindSampler(unit, null);
     }
+    drawFigures();
+    gl.useProgram(shader.program);
+    gl.depthFunc(gl.LEQUAL);
+    gl.frontFace(gl.CW);
+    bindGrass(grassMap);
 
     // laid over what is there, so it hides nothing; without its picture it would be a grey sheet
     gl.enable(gl.BLEND);
@@ -341,16 +335,13 @@ export function createMapRenderer(canvas: HTMLCanvasElement) {
     }
     gl.depthMask(true);
     gl.bindVertexArray(null);
-    effects?.(isSeen);
+    drawEffects();
   }
 
   return {
     context: gl,
     setMap,
     setPicture,
-    addFigures: (group: Group) => crowd.add(group),
-    /** whether any of the figures moves */
-    isLively: () => crowd.isMoving(),
     draw,
     /** fits the canvas to its box; how wide it is for its height */
     resize: () => fitCanvas(canvas, Math.min(MAX_DENSITY, devicePixelRatio || 1)),

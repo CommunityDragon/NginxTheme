@@ -1,5 +1,5 @@
 // Puts the levels of a map's pictures together, as the graphics card takes them.
-import { levelBytes, plainBytes, plainColors } from "./blocks.ts";
+
 import {
   type BlockKind,
   type PictureTable,
@@ -7,7 +7,8 @@ import {
   SMALLEST_SIDE,
   TAIL_SIDE,
   type Tail,
-} from "./protocol.ts";
+} from "../../lib/tiles/protocol.ts";
+import { levelBytes, plainBytes, plainColors } from "./blocks.ts";
 
 /** white blocks of 4 by 4 pixels, for what has only light on it */
 const WHITE = {

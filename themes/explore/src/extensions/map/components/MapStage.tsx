@@ -7,6 +7,7 @@ import type { MapViewer } from "../state/viewer";
 import { LoadingBar } from "./LoadingBar";
 import { StageBar } from "./StageBar";
 import { StageMessage } from "./StageMessage";
+import { TooLarge } from "./TooLarge";
 
 /** MapStage's props */
 export interface MapStageProps {
@@ -18,13 +19,15 @@ export interface MapStageProps {
 export const MapStage: FunctionComponent<MapStageProps> = ({ t, viewer }) => {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  // each way of drawing needs a canvas of its own
+  const drawnAs = viewer.drawnAs.value;
   useEffect(() => {
     const gone = new AbortController();
     if (canvas.current) {
       viewer.attach(canvas.current, gone.signal);
     }
     return () => gone.abort();
-  }, []);
+  }, [drawnAs]);
 
   const { layers: versions = [], pits = [] } = viewer.map.value?.choices ?? {};
   const { layer, pit } = viewer.layers.value;
@@ -34,6 +37,7 @@ export const MapStage: FunctionComponent<MapStageProps> = ({ t, viewer }) => {
     <div class="map-view__main">
       <div class="map-stage dark" ref={stage} aria-busy={viewer.status.value === "loading"}>
         <canvas
+          key={drawnAs}
           ref={canvas}
           class="map-stage__canvas"
           tabIndex={0}
@@ -67,10 +71,14 @@ export const MapStage: FunctionComponent<MapStageProps> = ({ t, viewer }) => {
       <StageBar
         t={t}
         hint={t(isTouched ? "hintTouch" : "hint")}
-        switches={[
-          { text: "figures", isOn: viewer.hasFigures, onToggle: viewer.toggleFigures },
-          { text: "effects", isOn: viewer.hasEffects, onToggle: viewer.toggleEffects },
-        ]}
+        switches={
+          viewer.isWeak.value
+            ? []
+            : [
+                { text: "figures", isOn: viewer.hasFigures, onToggle: viewer.toggleFigures },
+                { text: "effects", isOn: viewer.hasEffects, onToggle: viewer.toggleEffects },
+              ]
+        }
         isIdle={viewer.status.value !== "ready"}
         reset={{ text: t("reset"), isOff: !viewer.isMoved.value, run: viewer.reset }}
         zoomBy={viewer.zoomBy}
@@ -114,6 +122,9 @@ function Versions({ t, label, options, picked, onPick }: VersionsProps) {
 /** why there is nothing to see */
 function Message({ t, viewer }: MapStageProps) {
   const status = viewer.status.value;
+  if (!viewer.canDraw.value) {
+    return <StageMessage text={t("noWebgl")} />;
+  }
   if (status === "missing" || status === "failed" || status === "empty") {
     return (
       <StageMessage text={t(status)} isAlert={true}>
@@ -125,5 +136,5 @@ function Message({ t, viewer }: MapStageProps) {
       </StageMessage>
     );
   }
-  return viewer.canDraw.value ? null : <StageMessage text={t("noWebgl")} />;
+  return status === "tooLarge" ? <TooLarge t={t} viewer={viewer} /> : null;
 }

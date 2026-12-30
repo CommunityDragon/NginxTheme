@@ -1,27 +1,23 @@
 // How the page chooses what it draws of a map, and where that lies, with a small map that is written for these tests.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  createChooser,
-  type Listed,
-  pagesFor,
-} from "../../src/extensions/map/state/tiles/choice.ts";
-import { createHeap } from "../../src/extensions/map/state/tiles/heap.ts";
-import { createHidden } from "../../src/extensions/map/state/tiles/hidden.ts";
-import { FLOOR, machineFor } from "../../src/extensions/map/state/tiles/machines.ts";
-import { createPlaces } from "../../src/extensions/map/state/tiles/places.ts";
-import { createPlan } from "../../src/extensions/map/state/tiles/plan.ts";
-import { createShelf } from "../../src/extensions/map/state/tiles/shelf.ts";
-import { createSight } from "../../src/extensions/map/state/tiles/sight.ts";
-import { stackBytes, stacksFor } from "../../src/extensions/map/state/tiles/stacks.ts";
 import type { Shot } from "../../src/lib/scene/view.ts";
-import { createGovernor } from "../../src/lib/viewer/governor.ts";
+import { createChooser, type Listed, pagesFor } from "../../src/lib/tiles/choice.ts";
+import { createHeap } from "../../src/lib/tiles/heap.ts";
+import { createHidden } from "../../src/lib/tiles/hidden.ts";
+import { FLOOR, machineFor } from "../../src/lib/tiles/machines.ts";
+import { createPlaces } from "../../src/lib/tiles/places.ts";
+import { createPlan } from "../../src/lib/tiles/plan.ts";
 import {
   type PictureTable,
   type Piece,
   pictureWish,
   type Tail,
-} from "../../src/workers/tiles/protocol.ts";
+} from "../../src/lib/tiles/protocol.ts";
+import { createShelf } from "../../src/lib/tiles/shelf.ts";
+import { createSight } from "../../src/lib/tiles/sight.ts";
+import { stackBytes, stacksFor } from "../../src/lib/tiles/stacks.ts";
+import { createGovernor } from "../../src/lib/viewer/governor.ts";
 import { readTree } from "../../src/workers/tiles/tree-file.ts";
 import { makeSmallMap } from "./tiles-file.ts";
 
