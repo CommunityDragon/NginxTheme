@@ -4,7 +4,7 @@ import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import { t } from "../../../api";
 import { Icon } from "../../../components/Icon";
-import { gameDataRoot, lolGameDataUrl, patchOrLatest } from "../../../lib/game-data";
+import { gameDataRoot, patchOrLatest, smallClientPicture } from "../../../lib/game-data";
 import { folder } from "../state/route";
 import type { Champion } from "../state/types";
 import { AbilityPanel } from "./AbilityPanel";
@@ -72,7 +72,7 @@ function CardHeader({ patch, champion, lang }: Omit<ChampionCardProps, "skin">) 
   }).split("\u0001");
   return (
     <div class="champion-card__header">
-      <img src={lolGameDataUrl(patch, champion.squarePortraitPath)} alt="" />
+      <img src={smallClientPicture(patch, champion.squarePortraitPath, 160)} alt="" />
       <div>
         <div class="champion-card__name nm" lang={lang}>
           {champion.name}

@@ -2,7 +2,7 @@
 // from.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
-import { lolGameDataUrl } from "../../../lib/game-data";
+import { smallClientPicture } from "../../../lib/game-data";
 import { textFromHtml } from "../../../lib/localized";
 import type { Perk } from "../state/perks";
 
@@ -27,7 +27,7 @@ export const RuneDetail: FunctionComponent<RuneDetailProps> = ({
 }) => (
   <div class="rune-detail">
     <div class="rune-detail__header">
-      <img src={lolGameDataUrl(patch, perk.iconPath)} alt="" />
+      <img src={smallClientPicture(patch, perk.iconPath, 160)} alt="" />
       <div>
         <b>{perk.name}</b>
         {label && <span>{label}</span>}

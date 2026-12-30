@@ -1,7 +1,7 @@
 // A champion in the picker grid: its portrait over its name on two lines. The view loads the
 // portrait (state/portraits.ts) from data-src, so the <img> renders without a src.
 import type { FunctionComponent } from "preact";
-import { lolGameDataUrl } from "../../../lib/game-data";
+import { smallClientPicture } from "../../../lib/game-data";
 import { softHyphenate, widthInLetters } from "../../../lib/view-tile-names";
 import type { Summary } from "../state/types";
 
@@ -29,7 +29,7 @@ export const ChampionTile: FunctionComponent<ChampionTileProps> = ({
     class={`champion-grid__tile${current ? " is-current" : ""}`}
     aria-current={current ? "true" : undefined}
     title={champion.name}
-    data-src={lolGameDataUrl(patch, champion.squarePortraitPath)}
+    data-src={smallClientPicture(patch, champion.squarePortraitPath, 160)}
     onClick={() => onPick(champion.name)}
   >
     <img class="champion-grid__portrait" alt="" decoding="async" />

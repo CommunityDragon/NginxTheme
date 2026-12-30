@@ -4,7 +4,7 @@ import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { t } from "../../../api";
 import { Icon } from "../../../components/Icon";
-import { gameDataRoot, lolGameDataUrl, patchOrLatest } from "../../../lib/game-data";
+import { gameDataRoot, patchOrLatest, smallClientPicture } from "../../../lib/game-data";
 import { skinPageOf } from "../../../lib/skins";
 import type { Champion, Skin } from "../state/types";
 
@@ -57,7 +57,7 @@ export const SkinPicker: FunctionComponent<SkinPickerProps> = ({ patch, champion
               dispatchEvent(new HashChangeEvent("hashchange"));
             }}
           >
-            <img loading="lazy" src={lolGameDataUrl(patch, option.tilePath)} alt="" />
+            <img loading="lazy" src={smallClientPicture(patch, option.tilePath, 160)} alt="" />
           </button>
         ))}
       </div>

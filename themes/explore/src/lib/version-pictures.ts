@@ -1,11 +1,11 @@
 // The pictures of a version of a game ("lor/latest"), made small.
-import { smallPicture } from "./small-picture.ts";
+import { type Side, smallPicture } from "./small-picture.ts";
 
 /** the address of a file of the version; its path is below the version's folder */
 export const fileUrl = (version: string, path: string) => `/${version}/${path}`;
 
 /** the address of a small picture, undefined for a thing that has none */
-export const pictureOf = (version: string, path: string | null, side: 80 | 320 | 512 | 1024) =>
+export const pictureOf = (version: string, path: string | null, side: Side) =>
   path ? smallPicture(fileUrl(version, path), side) : undefined;
 
 /** a picture as large as a page shows it, with its file and the small one of the lists */

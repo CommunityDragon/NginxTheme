@@ -3,6 +3,7 @@ import type { FunctionComponent } from "preact";
 import { FilterChips } from "../../../components/FilterChips";
 import { ThingTile, type TileThing } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
+import { smallPicture } from "../../../lib/small-picture";
 import type { Kind } from "../state/address";
 import { type Augment, type Item, type Lane, type Rune, textLang } from "../state/files";
 import { type Group, rarities, shelves, trees } from "../state/groups";
@@ -112,7 +113,14 @@ function Champions({ t, state }: OverviewProps) {
     <div class="numbers-faces" lang={lang}>
       {shown.map(({ key, name, icon }) => (
         <PageLink key={key} state={state} to={{ kind: "champions", key }} class="numbers-face">
-          <img src={icon} alt="" width={64} height={64} loading="lazy" decoding="async" />
+          <img
+            src={smallPicture(icon, 160)}
+            alt=""
+            width={64}
+            height={64}
+            loading="lazy"
+            decoding="async"
+          />
           <span>{name}</span>
         </PageLink>
       ))}

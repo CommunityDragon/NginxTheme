@@ -105,10 +105,6 @@ export function iconOf(state: AgentsState, { kind, thing }: Listed) {
   }
 }
 
-/** the makers' own small pictures are as they are; of the large ones, the next size is a smaller file, and so
- *  it is of the bundles with clear parts */
-const SIDES: Partial<Record<ThingKind, 512>> = { agents: 512, bundles: 512 };
-
 /** the page has a little of each kind */
 const isShort = ({ picks }: AgentsState) => isOverview(picks.value.kind);
 
@@ -166,7 +162,7 @@ export function tileOf(state: AgentsState, listed: Listed, { isOwnerKnown = fals
   return {
     name,
     lang: langOf(state, name),
-    source: pictureOf(state.version, path, SIDES[listed.kind] ?? 320),
+    source: pictureOf(state.version, path, 320),
     look,
     about: swatches ?? dates ?? (line && <span lang={langOf(state, line)}>{line}</span>),
   } satisfies ArtThing;

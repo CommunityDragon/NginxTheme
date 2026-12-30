@@ -1,5 +1,6 @@
 // URLs of the game-data views (champion, runes, emblem, tftplan): the patch's plugin data, its
 // exported game files and the folder's plain listing.
+import { type Side, smallPicture } from "./small-picture.ts";
 
 /** patch of the page, League's latest outside one */
 export const patchOrLatest = (patch: string) => patch || "lol/latest";
@@ -20,6 +21,12 @@ export function lolGameDataUrl(patch: string, path?: string | null) {
     return path;
   }
   return gameDataRoot(patch) + path.slice(LOL_GAME_DATA_ASSETS.length).toLowerCase();
+}
+
+/** the same for a picture that is shown small */
+export function smallClientPicture(patch: string, path: string | null | undefined, side: Side) {
+  const url = lolGameDataUrl(patch, path);
+  return smallPicture(url, side) || url;
 }
 
 /** game path from TFT data -> its exported PNG: under /<patch>/ in TFT's own export

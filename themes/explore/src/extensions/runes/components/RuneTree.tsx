@@ -1,6 +1,6 @@
 // The mock's rune tree: a tab per path, the path's tooltip and its rows of runes, keystones first.
 import type { FunctionComponent } from "preact";
-import { lolGameDataUrl } from "../../../lib/game-data";
+import { smallClientPicture } from "../../../lib/game-data";
 import { textFromHtml } from "../../../lib/localized";
 import { PATH_TINTS, type Perk, type Slot, type Style } from "../state/perks";
 
@@ -58,7 +58,7 @@ function pathTab(runePath: Style, { patch, current, onPick }: RuneTreeProps) {
       title={runePath.name}
       onClick={() => onPick(runePath.id)}
     >
-      <img src={lolGameDataUrl(patch, runePath.iconPath)} alt="" />
+      <img src={smallClientPicture(patch, runePath.iconPath, 160)} alt="" />
       <span>{runePath.name}</span>
     </button>
   );
@@ -80,7 +80,7 @@ function runeButton(
         aria-pressed={id === selected}
         onClick={() => onPick(current.id, id)}
       >
-        <img src={lolGameDataUrl(patch, perk.iconPath)} alt="" />
+        <img src={smallClientPicture(patch, perk.iconPath, 160)} alt="" />
       </button>
     )
   );

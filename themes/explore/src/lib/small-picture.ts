@@ -2,9 +2,10 @@
 
 import { serviceUrl } from "./service-url.ts";
 
-/** the shorter side the server makes, in pixels: a search result's, a grid card's, a texture's in a 3D view.
- *  The last two keep the colours of clear parts */
-type Side = 80 | 320 | 512 | 1024;
+/** the shorter side the server makes, in pixels: a search result's, a small tile's, a grid card's, a
+ *  texture's in a 3D view. The last two keep the colours of clear parts. A picture that is smaller already
+ *  keeps its size, but takes a fifth of the bytes */
+export type Side = 80 | 160 | 320 | 512 | 1024;
 
 const CAN_SHRINK = /^\/\w+\/[^/]+\/.+\.(png|jpe?g|webp|gif)$/i;
 
