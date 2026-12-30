@@ -1,15 +1,15 @@
 // A weapon skin: its colours, its levels, and the other skins of its theme.
 import type { FunctionComponent } from "preact";
-import { TileShelf } from "../../../components/TileShelf";
 import type { Translate } from "../../../lib/dict";
 import type { AgentsState } from "../state/agents";
 import type { Listed, Skin } from "../state/files";
 import { langOf, thingOf } from "../state/library";
+import { FromPass } from "./FromPass";
 import { OwnerLink } from "./OwnerLink";
 import { PageHeader } from "./PageHeader";
 import { SkinLevels } from "./SkinLevels";
+import { SkinLine } from "./SkinLine";
 import { SkinStage } from "./SkinStage";
-import { layoutOf } from "./things";
 
 /** SkinPage's props */
 export interface SkinPageProps {
@@ -23,9 +23,6 @@ export const SkinPage: FunctionComponent<SkinPageProps> = ({ t, state, skin }) =
   const listed: Listed = { kind: "skins", thing: skin };
   const weapon = thingOf(state, "weapons", skin.weapon);
   const theme = state.owners.value.themeOf(listed);
-  const others = state.lists.skins.value
-    .filter((one) => theme && one.theme === theme.id && one !== skin)
-    .map((thing): Listed => ({ kind: "skins", thing }));
 
   return (
     <>
@@ -40,16 +37,8 @@ export const SkinPage: FunctionComponent<SkinPageProps> = ({ t, state, skin }) =
         <ColourNames t={t} state={state} skin={skin} />
       )}
       <SkinLevels t={t} state={state} skin={skin} />
-      {theme && (
-        <TileShelf
-          state={state}
-          title={theme.name}
-          lang={langOf(state, theme.name)}
-          to={{ kind: "themes", key: theme.id }}
-          things={others}
-          layout={layoutOf(state, "skins", { isOwnerKnown: true })}
-        />
-      )}
+      <FromPass t={t} state={state} listed={listed} />
+      {theme && <SkinLine state={state} theme={theme} without={skin} />}
     </>
   );
 };

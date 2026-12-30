@@ -17,7 +17,7 @@ export interface AgentPageProps {
   agent: Agent;
 }
 
-const OWN = ["skins", "cards", "sprays", "buddies", "titles"] as const;
+const OWN = ["skins", "cards", "sprays", "buddies", "titles", "passes"] as const;
 
 /** the portrait is as high as the text beside it, or higher */
 export const AgentPage: FunctionComponent<AgentPageProps> = ({ t, state, agent }) => {

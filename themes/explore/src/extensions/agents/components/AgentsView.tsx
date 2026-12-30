@@ -8,14 +8,22 @@ import type { Translate } from "../../../lib/dict";
 import { agentsLocale } from "../../../lib/valorant";
 import { TABS, type Tab, tabOf } from "../state/address";
 import type { AgentsState } from "../state/agents";
+import type { Listed } from "../state/files";
 import { zipsOf } from "../state/picture-zips";
 import { AgentPage } from "./AgentPage";
+import { BundlePage } from "./BundlePage";
 import { CollectiblePage } from "./CollectiblePage";
+import { EventPage } from "./EventPage";
 import { FilterBar } from "./FilterBar";
+import { IdAnswer } from "./IdAnswer";
 import { Notice } from "./Notice";
 import { Overview } from "./Overview";
+import { PassPage } from "./PassPage";
+import { SeasonPage } from "./SeasonPage";
+import { SeasonTimeline } from "./SeasonTimeline";
 import { SkinPage } from "./SkinPage";
 import { ThemePage } from "./ThemePage";
+import { ThingId } from "./ThingId";
 import { WeaponPage } from "./WeaponPage";
 
 /** AgentsView's props */
@@ -68,12 +76,25 @@ function List({ t, state }: AgentsViewProps) {
   return (
     <>
       <FilterBar t={t} state={state} />
-      {state.status.value === "failed" ? (
-        <Notice t={t} state={state} />
-      ) : (
-        <Overview t={t} state={state} />
-      )}
+      <Things t={t} state={state} />
     </>
+  );
+}
+
+/** what the filters leave, or why there is nothing */
+function Things({ t, state }: AgentsViewProps) {
+  const { kind } = state.picks.value;
+  const byId = state.idResult.value;
+  if (byId) {
+    return <IdAnswer t={t} state={state} result={byId} />;
+  }
+  if (state.status.value === "failed" || state.isMissing.value) {
+    return <Notice t={t} state={state} />;
+  }
+  return kind === "seasons" ? (
+    <SeasonTimeline t={t} state={state} />
+  ) : (
+    <Overview t={t} state={state} />
   );
 }
 
@@ -82,6 +103,15 @@ function Page({ t, state }: AgentsViewProps) {
   if (state.status.value !== "done" || !listed) {
     return <Notice t={t} state={state} />;
   }
+  return (
+    <>
+      <PageOf t={t} state={state} listed={listed} />
+      <ThingId key={listed.thing.id} t={t} uuid={listed.thing.uuid} />
+    </>
+  );
+}
+
+function PageOf({ t, state, listed }: AgentsViewProps & { listed: Listed }) {
   switch (listed.kind) {
     case "agents":
       return <AgentPage t={t} state={state} agent={listed.thing} />;
@@ -91,6 +121,14 @@ function Page({ t, state }: AgentsViewProps) {
       return <WeaponPage t={t} state={state} weapon={listed.thing} />;
     case "themes":
       return <ThemePage t={t} state={state} theme={listed.thing} />;
+    case "passes":
+      return <PassPage t={t} state={state} pass={listed.thing} />;
+    case "bundles":
+      return <BundlePage t={t} state={state} bundle={listed.thing} />;
+    case "seasons":
+      return <SeasonPage t={t} state={state} season={listed.thing} />;
+    case "events":
+      return <EventPage t={t} state={state} event={listed.thing} />;
     default:
       return <CollectiblePage t={t} state={state} listed={listed} />;
   }

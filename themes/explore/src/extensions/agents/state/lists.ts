@@ -10,8 +10,10 @@ import {
   TABS,
   type ThingKind,
 } from "./address.ts";
-import type { Agent, Listed } from "./files.ts";
+import type { Agent, GameEvent, Listed, Pass, Season } from "./files.ts";
 import { type Library, thingOf } from "./library.ts";
+import { PASS_TYPES, rewardsOf } from "./passes.ts";
+import { isPlayed, placeInTime } from "./seasons.ts";
 import { ROLES } from "./versions.ts";
 
 /** things of one kind under a heading */
@@ -33,7 +35,17 @@ export function filesOf(kind: Kind): ThingKind[] {
       return ["weapons", "themes", "skins"];
     case "themes":
       return ["themes", "skins"];
+    case "bundles":
+      return ["agents", "themes", "bundles"];
     case "collection":
+      return ["agents", "themes", "seasons", "events", ...kindsIn(kind)];
+    case "passes":
+      // when a pass was there, and the card that stands for it
+      return ["agents", "seasons", "events", "cards", "passes"];
+    case "seasons":
+      return ["passes", "events", "seasons"];
+    case "events":
+      return ["passes", "cards", "events"];
     case "cards":
     case "sprays":
     case "buddies":
@@ -50,17 +62,35 @@ export function filesOf(kind: Kind): ThingKind[] {
 export function filesOfPage(kind: Kind): ThingKind[] {
   switch (kind) {
     case "agents":
-      return ["themes", "weapons", "skins", "cards", "sprays", "buddies", "titles"];
+      return ["themes", "weapons", "skins", "cards", "sprays", "buddies", "titles", "passes"];
     case "skins":
-      return ["agents"];
+      return ["agents", "passes"];
     case "weapons":
       return ["themes", "skins"];
     case "themes":
-      return ["agents", "weapons", "cards", "sprays", "buddies", "titles", "flex"];
+      return ["agents", "weapons", "cards", "sprays", "buddies", "titles", "flex", "bundles"];
+    case "bundles":
+      return ["weapons", "skins"];
+    case "seasons":
+      // those of its events
+      return ["cards"];
+    case "events":
+      return ["seasons"];
+    case "cards":
+    case "sprays":
+    case "buddies":
+    case "titles":
+    case "flex":
+      // the one it is from
+      return ["passes"];
     default:
       return [];
   }
 }
+
+/** the act or the event of a pass; the gear of an agent has none */
+export const timeOf = (library: Library, { of }: Pass): Season | GameEvent | undefined =>
+  of && of.kind !== "agents" ? thingOf(library, of.kind, of.id) : undefined;
 
 /** what players see of a title is not its name in the collection; one card has no name */
 export const nameOf = ({ kind, thing }: Listed) =>
@@ -85,6 +115,13 @@ function placeOf(library: Library, { kind, thing }: Listed): number {
     case "maps":
       // the small ones of other modes have no place on earth
       return thing.coordinates ? 0 : 1;
+    case "passes": {
+      const time = timeOf(library, thing);
+      return time ? placeInTime(time) : 0;
+    }
+    case "seasons":
+    case "events":
+      return placeInTime(thing);
     default:
       return 0;
   }
@@ -101,6 +138,9 @@ function textOf(library: Library, listed: Listed) {
   if (kind === "skins") {
     texts.push(thingOf(library, "weapons", thing.weapon)?.name);
   }
+  if (kind === "passes") {
+    texts.push(...rewardsOf(thing).map(({ name }) => name));
+  }
   if ("description" in thing) {
     texts.push(thing.description);
   }
@@ -108,6 +148,11 @@ function textOf(library: Library, listed: Listed) {
 }
 
 const byName = () => new Intl.Collator(window.CD.lang, { numeric: true }).compare;
+
+/** what a list leaves out: a season itself, which is not played but its acts are, and an event that has no
+ *  name before the passes are there */
+const isShown = ({ kind, thing }: Listed) =>
+  kind === "seasons" ? isPlayed(thing) : kind !== "events" || thing.name !== "";
 
 /** the things of a kind that are asked for, in the order of their list */
 function sorted(library: Library, kind: ThingKind, isAsked: (listed: Listed) => boolean) {
@@ -123,7 +168,7 @@ function sorted(library: Library, kind: ThingKind, isAsked: (listed: Listed) => 
 /** the things of a list, ready to be looked through */
 export const entriesOf = (library: Library, kind: Kind): Entry<Listed>[] =>
   kindsIn(kind)
-    .flatMap((file) => sorted(library, file, () => true))
+    .flatMap((file) => sorted(library, file, isShown))
     .map((listed) => ({
       thing: listed,
       name: folded(nameOf(listed)),
@@ -147,8 +192,8 @@ export const foundIn = (entries: Entry<Listed>[], { kind, filters, text }: Quest
   filtered(entries, valuesOf, { filters: filtersAmong(FILTERS[kind], filters), text });
 
 /** the heading of a thing. All skins are under their weapons; the few that a search or a skin line leaves
- *  are together */
-function headingOf({ kind, thing }: Listed, isNarrow: boolean) {
+ *  are together, and so are the things of a kind among others */
+function headingOf({ kind, thing }: Listed, { isNarrow, isAmongOthers }: Record<string, boolean>) {
   switch (kind) {
     case "agents":
       return `role_${thing.role.id}`;
@@ -156,23 +201,31 @@ function headingOf({ kind, thing }: Listed, isNarrow: boolean) {
       return `class_${thing.class.id}`;
     case "skins":
       return isNarrow ? kind : thing.weapon;
+    case "passes":
+      return isAmongOthers ? kind : `pass_${thing.type}`;
     default:
       return kind;
   }
 }
 
+/** these stay in their order, whichever has the newest; all other groups are as their things are */
+const PASS_GROUPS = PASS_TYPES.map((type) => `pass_${type}`);
+
 /** the things under their headings, without the headings that have none */
 export function groupsOf(entries: Entry<Listed>[], question: Question): Group[] {
   const { filters, text } = question;
-  const isNarrow = text.trim() !== "" || filters.line !== undefined;
+  const place = {
+    isNarrow: text.trim() !== "" || filters.line !== undefined,
+    isAmongOthers: isOverview(question.kind),
+  };
   const groups = new Map<string, Group>();
   for (const listed of foundIn(entries, question)) {
-    const id = headingOf(listed, isNarrow);
+    const id = headingOf(listed, place);
     const group = groups.get(id) ?? { id, kind: listed.kind, things: [] };
     group.things.push(listed);
     groups.set(id, group);
   }
-  return [...groups.values()];
+  return [...groups.values()].sort((a, b) => PASS_GROUPS.indexOf(a.id) - PASS_GROUPS.indexOf(b.id));
 }
 
 export interface Choice {

@@ -18,8 +18,8 @@ export interface ThemePageProps {
   theme: Theme;
 }
 
-/** what players have of the theme besides its skins */
-const OWN = ["cards", "sprays", "buddies", "titles", "flex"] as const;
+/** what there is of the theme besides its skins */
+const OWN = ["cards", "sprays", "buddies", "titles", "flex", "bundles"] as const;
 
 /** the store has no picture of many */
 export const ThemePage: FunctionComponent<ThemePageProps> = ({ t, state, theme }) => {
@@ -35,7 +35,7 @@ export const ThemePage: FunctionComponent<ThemePageProps> = ({ t, state, theme }
   return (
     <>
       <PageHeader t={t} state={state}>
-        {t("theme")}
+        {t("a_theme")}
       </PageHeader>
       {picture && (
         <ArtPage

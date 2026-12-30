@@ -37,7 +37,7 @@ test("a list knows how high it will be", () => {
   assert.equal(countIn("val/latest", "shields"), 3);
 });
 
-test("an ability is on the page of its agent", () => {
+test("an ability is on the page of its agent, a colour on that of its skin", () => {
   assert.equal(
     agentsPageUrl("val/latest", "ability", "wushu/Q"),
     "/val/latest/?view=agents&agent=wushu&ability=Q",
@@ -45,6 +45,10 @@ test("an ability is on the page of its agent", () => {
   assert.equal(
     agentsPageUrl("val/latest", "skin", "ak_oni2"),
     "/val/latest/?view=agents&skin=ak_oni2",
+  );
+  assert.equal(
+    agentsPageUrl("val/latest", "colour", "ak_oni2/ak_oni2_v1"),
+    "/val/latest/?view=agents&skin=ak_oni2&colour=ak_oni2_v1",
   );
 });
 

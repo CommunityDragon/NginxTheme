@@ -1,24 +1,74 @@
 // Everything of a version of VALORANT, each file loaded when something needs it.
-import { computed, type ReadonlySignal } from "@preact/signals";
+import { computed, type ReadonlySignal, signal } from "@preact/signals";
 import { createFileLibrary, type FileLibrary, lookupKey } from "../../../lib/file-library.ts";
+import { ServiceError } from "../../../lib/service.ts";
 import { isEnglishIn } from "../../../lib/text-language.ts";
 import { agentsLocale } from "../../../lib/valorant.ts";
 import { PARAMETERS, type ThingKind } from "./address.ts";
-import type { Lists } from "./files.ts";
+import type { GameEvent, Lists } from "./files.ts";
 import { createOwners, type Owners } from "./owners.ts";
+import { createPassFinder, type PassFinder } from "./passes.ts";
+import { passesOf, withFullNames } from "./seasons.ts";
+import { hasKind } from "./versions.ts";
 
 export interface Library extends FileLibrary<Lists> {
   /** what belongs to an agent or a theme, as far as both are loaded */
   owners: ReadonlySignal<Owners>;
+  /** the pass that a thing is from, as far as they are loaded */
+  passWith: ReadonlySignal<PassFinder>;
+  /** false for what the version does not have, and for a file that the server does not have of it */
+  has: (kind: ThingKind) => boolean;
 }
 
 const FILES = Object.keys(PARAMETERS) as ThingKind[];
 
+/** older versions get these files one after another, and only the answer says whether one has them */
+const NEW_FILES: ThingKind[] = ["passes", "bundles", "seasons", "events"];
+
+const NOT_FOUND = 404;
+
+/** makes the things of a file what the page works with */
+const prepare = <K extends ThingKind>(kind: K, things: Lists[K]) =>
+  (kind === "seasons" ? withFullNames(things as Lists["seasons"]) : things) as Lists[K];
+
 /** the lists as signals, empty until they are there */
 export function createLibrary(version: string, ended: AbortSignal): Library {
-  const files = createFileLibrary<Lists>(version, FILES, agentsLocale(), ended);
-  const { agents, themes } = files.lists;
-  return { ...files, owners: computed(() => createOwners(agents.value, themes.value)) };
+  const files = createFileLibrary<Lists>(version, FILES, agentsLocale(), ended, prepare);
+  const { agents, themes, passes } = files.lists;
+  const absent = signal<ReadonlySet<ThingKind>>(new Set());
+
+  async function want(kind: ThingKind) {
+    try {
+      await files.want(kind);
+    } catch (error) {
+      const isMissing = error instanceof ServiceError && error.status === NOT_FOUND;
+      if (!isMissing || !NEW_FILES.includes(kind)) {
+        throw error;
+      }
+      absent.value = new Set([...absent.peek(), kind]);
+    }
+  }
+
+  /** the game has no name for one of them: its pass has */
+  const events = computed(() =>
+    files.lists.events.value.map((event): GameEvent => {
+      const [pass] = event.name ? [] : passesOf(passes.value, "events", event.id);
+      return pass ? { ...event, name: pass.name } : event;
+    }),
+  );
+  const eventsById = computed(
+    () => new Map(events.value.map((event) => [lookupKey(event.id), event])),
+  );
+
+  return {
+    ...files,
+    lists: { ...files.lists, events },
+    byId: { ...files.byId, events: eventsById },
+    want,
+    owners: computed(() => createOwners(agents.value, themes.value)),
+    passWith: computed(() => createPassFinder(passes.value)),
+    has: (kind) => hasKind(version, kind) && !absent.value.has(kind),
+  };
 }
 
 /** the thing of a kind with an id */

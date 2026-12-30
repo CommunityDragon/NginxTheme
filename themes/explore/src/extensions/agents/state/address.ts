@@ -1,37 +1,22 @@
 // What the page shows, and its address: ?view=agents for all agents, &show=skins for all skins,
 // &show=collection for some of everything players collect and &show=cards for all player cards.
-// &agent=wushu, &skin=…, &card=… and so on is one of them; with an agent, &ability=Q is one that is looked
+// &agent=wushu, &skin=…, &card=…, &pass=… and so on is one of them; with an agent, &ability=Q is one that is looked
 // for, and with a skin, &colour=ak_oni_v1 the picked one. The filters of the skins stand beside it:
 // &of=ak&line=theme_oni,theme_oni2&q=kumo.
 import { createListAddress } from "../../../lib/list-address.ts";
+import { KIND_WORDS } from "../../../lib/valorant.ts";
 
-/** the kinds of things there are, and what the address calls one of each, as cdragon/names does */
-export const PARAMETERS = {
-  agents: "agent",
-  skins: "skin",
-  weapons: "weapon",
-  themes: "theme",
-  cards: "card",
-  sprays: "spray",
-  buddies: "buddy",
-  titles: "title",
-  borders: "border",
-  flex: "flex",
-  maps: "map",
-  modes: "mode",
-  ranks: "rank",
-  shields: "shield",
-  currencies: "currency",
-} as const;
+/** the kinds of things there are, and what the address calls one of each */
+export const PARAMETERS = KIND_WORDS;
 
 export type ThingKind = keyof typeof PARAMETERS;
 
 /** the names on top, each with the lists that are under it */
 export const TABS = {
   agents: [],
-  skins: ["weapons", "themes"],
-  collection: ["cards", "sprays", "buddies", "titles", "borders", "flex"],
-  world: ["maps", "modes", "ranks", "shields", "currencies"],
+  skins: ["weapons", "themes", "bundles"],
+  collection: ["passes", "cards", "sprays", "buddies", "titles", "borders", "flex"],
+  world: ["maps", "modes", "ranks", "seasons", "events", "shields", "currencies"],
 } as const satisfies Record<string, readonly ThingKind[]>;
 
 export type Tab = keyof typeof TABS;

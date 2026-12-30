@@ -50,6 +50,26 @@ test("the ranks are in their order, and the maps with a place on earth first", (
   assert.deepEqual(found("maps"), ["ascent", "hurm_alley"]);
 });
 
+test("the passes are under their types, the newest first, and the gear by the agent's name", () => {
+  assert.deepEqual(found("passes"), [
+    "contract_party",
+    "contract_new",
+    "contract_old",
+    "contract_wushu",
+  ]);
+  assert.deepEqual(headings("passes"), ["pass_battlepass", "pass_event", "pass_agent"]);
+  assert.deepEqual(headings("collection").slice(0, 2), ["passes", "cards"]);
+});
+
+test("a pass is found by what it gives", () => {
+  assert.deepEqual(found("passes", { text: "prism vandal" }), ["contract_new"]);
+});
+
+test("the acts go back from today, and what is planned stands at the end", () => {
+  assert.deepEqual(found("seasons"), ["act_2", "act_1", "act_99"]);
+  assert.deepEqual(found("events"), ["event_party"]);
+});
+
 test("the text is looked for in the names of abilities, weapons and owners too", () => {
   assert.deepEqual(found("agents", { text: "updraft" }), ["wushu"]);
   assert.deepEqual(found("skins", { text: "vandal prism" }), []);
@@ -92,5 +112,9 @@ test("pages have what is theirs", () => {
   assert.deepEqual(ids(ownedBy(version, "skins", "wushu")), ["pistol_gameover"]);
   assert.deepEqual(ids(ownedBy(version, "cards", "wushu")), ["card_jett"]);
   assert.deepEqual(ids(ownedBy(version, "cards", "theme_oni2")), ["card_oni2"]);
+  assert.deepEqual(ids(ownedBy(version, "passes", "wushu")), ["contract_wushu"]);
+  assert.deepEqual(ids(ownedBy(version, "bundles", "theme_oni2")), [
+    "storefrontitem_oni2themebundle",
+  ]);
   assert.deepEqual(ids(skinsOf(version, "ak")), ["ak_standard", "ak_oni2", "ak_prism"]);
 });
