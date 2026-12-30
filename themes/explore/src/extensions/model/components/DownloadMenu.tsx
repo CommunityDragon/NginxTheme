@@ -2,6 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Icon } from "../../../components/Icon";
+import { closeOutside } from "../../../lib/close-outside";
 import type { Translate } from "../../../lib/dict";
 import type { Viewer } from "../state/viewer";
 
@@ -57,31 +58,4 @@ export const DownloadMenu: FunctionComponent<DownloadMenuProps> = ({ t, viewer }
 
 if (import.meta.env.MODE === "development") {
   DownloadMenu.displayName = "DownloadMenu";
-}
-
-/** runs `close` on Escape and on a press outside the box, until the function it returns is called */
-function closeOutside(box: HTMLElement | null, close: () => void) {
-  const gone = new AbortController();
-  const { signal } = gone;
-
-  document.addEventListener(
-    "pointerdown",
-    (e) => {
-      if (!box?.contains(e.target as Node)) {
-        close();
-      }
-    },
-    { signal },
-  );
-  document.addEventListener(
-    "keydown",
-    (e) => {
-      if (e.key === "Escape") {
-        close();
-        box?.querySelector("button")?.focus();
-      }
-    },
-    { signal },
-  );
-  return () => gone.abort();
 }
