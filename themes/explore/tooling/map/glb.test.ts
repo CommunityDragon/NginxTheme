@@ -75,7 +75,7 @@ test("a map becomes a valid .glb, in metres and the right way round", async () =
     { material: "Maps/Ground", at: [100, 200] },
     { material: "Maps/Path", at: [300, 200] },
   ];
-  const bytes = await bytesOf(writeMapGlb(sourceOf(tiles)));
+  const bytes = await bytesOf(await writeMapGlb(sourceOf(tiles)));
   await assertValid(bytes);
   const { nodes, meshes, materials, images } = jsonOf(bytes);
   assert.deepEqual(
@@ -95,7 +95,7 @@ test("the painted light goes into the vertices, and grows the way glTF counts it
   const tiles: Tile[] = [{ material: "Maps/Ground", light: "Lightmaps/0.tex" }];
   const light = { scale: 0.5, sun: [0, 0, 1], direction: [0, 1, 0] };
   const bytes = await bytesOf(
-    writeMapGlb(sourceOf(tiles, { light, pixelsOf: () => plain(255, 0, 0, 255) })),
+    await writeMapGlb(sourceOf(tiles, { light, pixelsOf: () => plain(255, 0, 0, 255) })),
   );
   await assertValid(bytes);
   const [{ attributes }] = jsonOf(bytes).meshes[0].primitives;
@@ -106,7 +106,7 @@ test("the painted light goes into the vertices, and grows the way glTF counts it
 
 test("a glow is left out, and a ground without its picture is still there", async () => {
   const tiles = [{ material: "Maps/Ground" }, { material: "Maps/Glow" }];
-  const bytes = await bytesOf(writeMapGlb(sourceOf(tiles, { pngOf: () => undefined })));
+  const bytes = await bytesOf(await writeMapGlb(sourceOf(tiles, { pngOf: () => undefined })));
   await assertValid(bytes);
   const { meshes, materials, images } = jsonOf(bytes);
   assert.equal(meshes.length, 1);
@@ -173,7 +173,7 @@ function waving(): Group {
 
 test("a figure is one mesh in its pose, and an object for each place it stands at", async () => {
   const tiles = [{ material: "Maps/Ground" }];
-  const bytes = await bytesOf(writeMapGlb(sourceOf(tiles, { figures: [waving()] })));
+  const bytes = await bytesOf(await writeMapGlb(sourceOf(tiles, { figures: [waving()] })));
   await assertValid(bytes);
   const { nodes, meshes, materials } = jsonOf(bytes);
   assert.deepEqual(
@@ -218,7 +218,7 @@ test("a box nobody can see is not in the file", async () => {
   group.figure.textures.set(body, texture);
   group.figure.dresses.set(body, { material, look, images: new Map(), turn: 0 });
   const tiles = [{ material: "Maps/Ground" }];
-  const bytes = await bytesOf(writeMapGlb(sourceOf(tiles, { figures: [group] })));
+  const bytes = await bytesOf(await writeMapGlb(sourceOf(tiles, { figures: [group] })));
   await assertValid(bytes);
   assert.equal(jsonOf(bytes).nodes.length, 2);
 });
@@ -226,7 +226,7 @@ test("a box nobody can see is not in the file", async () => {
 test("a figure moves on with the map's clock", async () => {
   const placesAt = async (seconds: number) => {
     const source = sourceOf([{ material: "Maps/Ground" }], { figures: [waving()], seconds });
-    const bytes = await bytesOf(writeMapGlb(source));
+    const bytes = await bytesOf(await writeMapGlb(source));
     return valuesOf(bytes, jsonOf(bytes).meshes[1].primitives[0].attributes.POSITION);
   };
   assert.notDeepEqual(await placesAt(0), await placesAt(0.05));

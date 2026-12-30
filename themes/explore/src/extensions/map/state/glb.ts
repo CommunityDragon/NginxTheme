@@ -12,12 +12,12 @@ import {
   packGlb,
   VERTEX_DATA,
 } from "../../../lib/scene/glb-file.ts";
-import { colorReader, type Pixels } from "./colors.ts";
+import { type ColorSource, colorReader, type Pixels } from "./colors.ts";
 import { writeFigures } from "./glb-figures.ts";
 import { createLooks, type Looks, wordOf } from "./glb-looks.ts";
 import type { Group } from "./group.ts";
 import type { MapGeometry, MapMesh } from "./mapgeo.ts";
-import { type MapMaterial, NO_OVERLAY } from "./materials.ts";
+import { type MapMaterial, NO_OVERLAY, picturePath } from "./materials.ts";
 import { Flag, type Piece } from "./renderer.ts";
 import type { Bounds, Light } from "./settings.ts";
 import { placeReader, valueReader } from "./vertices.ts";
@@ -39,7 +39,7 @@ export interface MapGlbSource {
   /** a picture's PNG, undefined for a missing one */
   pngOf(path: string): Uint8Array<ArrayBuffer> | undefined;
   /** the pixels of a picture with light or with the bushes' colours */
-  pixelsOf(path: string): Pixels | undefined;
+  pixelsOf(path: string): Pixels | undefined | Promise<Pixels | undefined>;
 }
 
 /** a stain lies this much above the ground, in centimetres: without it the two would flicker */
@@ -53,16 +53,37 @@ export const canBeSaved = ({ material: { blend, overlay, picture } }: Piece) =>
   (blend === "solid" || blend === "alpha") && overlay === NO_OVERLAY && picture !== "";
 
 /** the file; at least one of the pieces has to fit in it */
-export function writeMapGlb(source: MapGlbSource): Blob {
+export async function writeMapGlb(source: MapGlbSource): Promise<Blob> {
   const draft = newDraft();
   const looks = createLooks(draft, source.pngOf);
   const byMesh = new Map<MapMesh, Piece[]>();
   for (const piece of source.pieces.filter(canBeSaved)) {
     byMesh.set(piece.mesh, [...(byMesh.get(piece.mesh) ?? []), piece]);
   }
+  // One map has 85 light maps. Keep only one decoded, and leave the meshes in their own order.
+  const byLight = new Map<string, MapMesh[]>();
+  for (const [mesh, pieces] of byMesh) {
+    const path =
+      mesh.light && pieces.some(({ material }) => material.isLit)
+        ? picturePath(mesh.light.file)
+        : "";
+    const meshes = byLight.get(path) ?? [];
+    meshes.push(mesh);
+    byLight.set(path, meshes);
+  }
+  const grass = source.grass ? await source.pixelsOf(source.grass) : undefined;
+  const written = new Map<MapMesh, Json[]>();
+  for (const [path, meshes] of byLight) {
+    const light = path ? await source.pixelsOf(path) : undefined;
+    const pixelsOf = (file: string) => (file === path ? light : grass);
+    for (const mesh of meshes) {
+      const pieces = byMesh.get(mesh) ?? [];
+      written.set(mesh, writeMesh(draft, { ...source, pixelsOf }, mesh, pieces));
+    }
+  }
   const ground = [...byMesh].map(([mesh, pieces]) => ({
     name: wordOf(pieces[0].name),
-    primitives: writeMesh(draft, source, mesh, pieces).map((primitive, i) => ({
+    primitives: written.get(mesh)?.map((primitive, i) => ({
       ...primitive,
       material: lookOf(looks, pieces[i]),
     })),
@@ -137,7 +158,7 @@ const toLinear = (value: number) => Math.min(1, Math.max(0, value)) ** GAMMA;
 
 /** a mesh's pieces, which share its vertices. The game is left-handed and glTF is not: x goes the other
  *  way, and with it the corners of the triangles */
-function writeMesh(draft: Draft, source: MapGlbSource, mesh: MapMesh, pieces: Piece[]): Json[] {
+function writeMesh(draft: Draft, source: ColorSource, mesh: MapMesh, pieces: Piece[]): Json[] {
   const bytes = source.geometry.indexBuffers[mesh.indices];
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const runs = pieces.map(({ firstIndex, indexCount }) =>
@@ -164,7 +185,7 @@ function writeMesh(draft: Draft, source: MapGlbSource, mesh: MapMesh, pieces: Pi
 
 function writeVertices(
   draft: Draft,
-  source: MapGlbSource,
+  source: ColorSource,
   mesh: MapMesh,
   pieces: Piece[],
   [first, last]: [number, number],

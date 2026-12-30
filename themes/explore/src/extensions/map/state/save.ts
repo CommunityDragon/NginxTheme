@@ -63,28 +63,42 @@ export async function makeMapGlb({ root, map, images, signal, ...request }: Save
   signal.throwIfAborted();
 
   const reader = createPixelReader();
-  const pixels = new Map<string, Pixels | undefined>();
-  const pixelsOf = (path: string) => {
-    const image = images.get(path);
-    if (image && !pixels.has(path)) {
-      pixels.set(path, reader?.read(image));
+  // The viewer's thumbnails are lossy. Bake the light and grass from their originals, just
+  // like the textures in the file, so a saved map has the same colours on every screen.
+  const pixelsOf = async (path: string) => {
+    const response = await fetch(`${root}game/${path}`, { signal }).catch(() => undefined);
+    signal.throwIfAborted();
+    if (!response?.ok) {
+      const image = images.get(path);
+      return image && reader?.read(image);
     }
-    return pixels.get(path);
+    const image = await createImageBitmap(await response.blob(), {
+      premultiplyAlpha: "none",
+      colorSpaceConversion: "none",
+    });
+    try {
+      return reader?.read(image);
+    } finally {
+      image.close();
+    }
   };
-  const file = writeMapGlb({
-    name: request.name,
-    geometry: map.geometry,
-    pieces,
-    figures: request.figures,
-    seconds: request.seconds,
-    light: map.light,
-    bounds: map.bounds,
-    grass: grassIn(map, request.layer),
-    pngOf: (path) => originals.get(path),
-    pixelsOf,
-  });
-  reader?.dispose();
-  return { file, missing: wanted.length - originals.size };
+  try {
+    const file = await writeMapGlb({
+      name: request.name,
+      geometry: map.geometry,
+      pieces,
+      figures: request.figures,
+      seconds: request.seconds,
+      light: map.light,
+      bounds: map.bounds,
+      grass: grassIn(map, request.layer),
+      pngOf: (path) => originals.get(path),
+      pixelsOf,
+    });
+    return { file, missing: wanted.length - originals.size };
+  } finally {
+    reader?.dispose();
+  }
 }
 
 /** reads the pixels of pictures as they are, on a graphics card of its own: a 2D canvas loses the colours
