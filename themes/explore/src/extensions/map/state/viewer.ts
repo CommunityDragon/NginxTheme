@@ -4,7 +4,7 @@ import { batch, computed, signal } from "@preact/signals";
 import { type PageExt, patchRoot } from "../../../api";
 import { type Downloads, isMissing, startDownloads } from "../../../lib/scene/downloads.ts";
 import { offerGlb } from "../../../lib/scene/glb-file.ts";
-import { mapOf, type Picks, picksHash, readPicks } from "./address.ts";
+import { askedIn, type Picks, picksHash, readPicks } from "./address.ts";
 import { createClock } from "./clock.ts";
 import type { EffectStage } from "./effects.ts";
 import { loadFigures } from "./figures.ts";
@@ -13,7 +13,7 @@ import { createFlight, type Flight } from "./flight.ts";
 import type { Group } from "./group.ts";
 import { tabStore, watchStage } from "./guard.ts";
 import { type Layers, whatShows, whoStands, writtenIn } from "./layers.ts";
-import { loadMaps, type MapList, wordsOf } from "./names.ts";
+import { firstMapIn, loadMaps, type MapList, wordsOf } from "./names.ts";
 import { isOnPhone, loadPictures } from "./pictures.ts";
 import type { Placement } from "./placements.ts";
 import { createMapRenderer, type MapRenderer, type Piece } from "./renderer.ts";
@@ -30,7 +30,9 @@ const PICTURE_PAUSE = 150;
 export function createMapViewer(ext: PageExt) {
   const patch = ext.route.patch || ext.route.home;
   const root = patchRoot(ext.CD);
-  const opened = mapOf(ext.route.prefix, location.search);
+  const asked = askedIn(ext.route.prefix, location.search);
+  /** the map of the address without its hash. The list says which one that is where only a folder is named */
+  let opened = asked.map;
   const first = readPicks(location.hash);
   /** a phone has no room for a second copy of what is on the graphics card: it gets that again when needed */
   const isSlim = isOnPhone();
@@ -40,7 +42,7 @@ export function createMapViewer(ext: PageExt) {
   const status = signal<Status>("loading");
   /** how far the map's shape is, 0 to 1 */
   const progress = signal(0);
-  const id = signal(first.map ?? opened);
+  const id = signal(first.map ?? opened ?? "");
   const map = signal<LoadedMap | undefined>(undefined);
   const layers = signal<Layers>({ layer: 1, pit: 1 });
   /** says which pieces show in them */
@@ -65,7 +67,7 @@ export function createMapViewer(ext: PageExt) {
   const entry = computed(() =>
     list.value?.groups.flatMap(({ maps }) => maps).find((candidate) => candidate.id === id.value),
   );
-  const name = computed(() => entry.value?.name ?? wordsOf(id.value.split("/")[1]));
+  const name = computed(() => entry.value?.name ?? wordsOf(id.value.split("/")[1] ?? ""));
 
   // ---- loading ----
 
@@ -77,7 +79,11 @@ export function createMapViewer(ext: PageExt) {
   let gathered: Promise<void> = Promise.resolve();
   ext.signal.addEventListener("abort", () => load.abort(), { once: true });
   const listed = loadMaps(patch, ext.t("howlingAbyss")).then((maps) => {
-    list.value = maps;
+    opened ??= firstMapIn(maps, asked.folder);
+    batch(() => {
+      list.value = maps;
+      id.value ||= opened ?? "";
+    });
   }, console.error);
 
   async function open(picks: Picks) {

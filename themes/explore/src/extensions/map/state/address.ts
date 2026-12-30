@@ -19,28 +19,18 @@ export interface Picks {
   isPlain?: boolean;
 }
 
-/** the map of each folder the game is mostly played on: a page opens with it when its address names none */
-export const FIRST_MAPS: Record<string, string> = {
-  map11: "map11/base_srx",
-  map12: "map12/base",
-  map22: "map22/base",
-  map30: "map30/arenaa",
-  map453: "map453/jade_container",
-};
-
-const FIRST = FIRST_MAPS.map11;
-
 const DEGREES = 180 / Math.PI;
 
-/** `prefix` is the page's folder inside the patch */
-export function mapOf(prefix: string, search: string) {
+/** the folder of maps that the page is on, "" for none, and the map that its address names. `prefix` is the
+ *  page's folder inside the patch */
+export function askedIn(prefix: string, search: string): { folder: string; map?: string } {
   const folder = prefix.startsWith(MAPS_FOLDER)
-    ? prefix.slice(MAPS_FOLDER.length).replace(/\/$/, "")
+    ? prefix.slice(MAPS_FOLDER.length).replace(/\/$/, "").toLowerCase()
     : "";
   const file = new URLSearchParams(search).get("file") ?? "";
   return folder && /^[\w-]+\.mapgeo$/i.test(file)
-    ? `${folder}/${file.slice(0, -".mapgeo".length)}`.toLowerCase()
-    : (FIRST_MAPS[folder] ?? FIRST);
+    ? { folder, map: `${folder}/${file.slice(0, -".mapgeo".length)}`.toLowerCase() }
+    : { folder };
 }
 
 export function readPicks(hash: string): Picks {
