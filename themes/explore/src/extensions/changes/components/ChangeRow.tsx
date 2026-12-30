@@ -5,7 +5,7 @@ import { TextDiff } from "../../../components/TextDiff";
 import type { Translate } from "../../../lib/dict";
 import type { Change, Text, Thing, Value } from "../state/files";
 import { isRounds, roundsOf } from "../state/match-rules";
-import { modeName, nameLang, nameOf } from "../state/names";
+import { modeName, nameLang, nameOf, rarityName } from "../state/names";
 import { sentencePairs } from "../state/sentence-pairs";
 import { isSentence, isText, isThings } from "../state/value-shapes";
 import { basisOf, everyLevel, labelOf, written } from "../state/values";
@@ -67,8 +67,8 @@ export const ChangeRow: FunctionComponent<ChangeRowProps> = ({ t, change }) => {
   return (
     <BeforeAfter
       label={label}
-      from={<Side change={change} side={change.from} />}
-      to={<Side change={change} side={change.to} />}
+      from={<Side t={t} change={change} side={change.from} />}
+      to={<Side t={t} change={change} side={change.to} />}
       arrow={t("to")}
     />
   );
@@ -99,7 +99,7 @@ function OneSide({ t, change }: ChangeRowProps) {
         {t(isNew ? "part_added" : "part_removed")}
       </span>
       <span class={`${isNew ? "change__new" : "change__old"} num`}>
-        <Side change={change} side={isNew ? change.to : change.from} />
+        <Side t={t} change={change} side={isNew ? change.to : change.from} />
       </span>
     </>
   );
@@ -107,6 +107,7 @@ function OneSide({ t, change }: ChangeRowProps) {
 
 /** Side's props */
 interface SideProps {
+  t: Translate;
   change: Change;
   side: Value;
 }
@@ -115,12 +116,12 @@ interface SideProps {
 const ADDED_UP = /^(?:recipe|traits)$/;
 
 /** the parts of a recipe, a word, or numbers */
-function Side({ change, side }: SideProps) {
+function Side({ t, change, side }: SideProps) {
   if (isThings(side)) {
     return <>{namesOf(side, ADDED_UP.test(change.what) ? " + " : ", ")}</>;
   }
   if (isText(side)) {
-    return <>{nameOf(side)}</>;
+    return <>{change.what === "rarity" ? rarityName(side, t) : nameOf(side)}</>;
   }
   return <span title={everyLevel(change, side) || undefined}>{written(change, side)}</span>;
 }
