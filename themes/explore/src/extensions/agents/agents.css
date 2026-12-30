@@ -240,6 +240,195 @@
   line-height: 22px;
 }
 
+/* ---- what a page belongs to: the act of a pass, the pass of a skin ---- */
+.link-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.link-row {
+  min-height: 66px;
+}
+/* what players do not have to buy */
+.free-word {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* ---- a bundle ---- */
+.bundle-texts {
+  display: grid;
+  gap: 12px;
+}
+.about-text.is-small {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* ---- the seasons, year by year ---- */
+.season-planned {
+  margin: 0 2px 12px;
+}
+.link-rows + .timeline {
+  margin-top: 16px;
+}
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.timeline__act {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 64px;
+  padding-left: 26px;
+}
+/* the line from act to act, and a dot for each */
+.timeline__act::before,
+.timeline__act::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+}
+.timeline__act::before {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--hover-strong);
+}
+.timeline__act:first-child::before {
+  top: 50%;
+}
+.timeline__act:last-child::before {
+  bottom: 50%;
+}
+.timeline__act::after {
+  top: calc(50% - 5px);
+  left: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--faint);
+  box-shadow: 0 0 0 4px var(--bg);
+}
+.timeline__act.is-now::after {
+  background: var(--fg);
+}
+.timeline__name {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+}
+.timeline__name:hover {
+  background: var(--hover);
+}
+.timeline__name b {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.timeline__now {
+  justify-self: start;
+  padding: 0 7px;
+  border-radius: 7px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.timeline__days {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.timeline__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+.timeline__links .chip {
+  min-width: 0;
+  max-width: 100%;
+}
+.timeline__pass img {
+  width: 40px;
+  height: 20px;
+  object-fit: contain;
+}
+.timeline__event {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- the badge of an act rank, which grows with the wins ---- */
+.rank-borders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.rank-borders__picture {
+  display: block;
+  aspect-ratio: 1;
+  margin-bottom: 6px;
+  border-radius: 14px;
+  background: #26262c;
+}
+.rank-borders__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 14%;
+  object-fit: contain;
+}
+
+/* ---- the id of a thing, at the end of its page ---- */
+.thing-id {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  margin: 24px 2px 0;
+  color: var(--faint);
+  font-size: 12px;
+}
+.thing-id code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.thing-id__copy {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.thing-id__copy:hover {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.thing-id__copy:active {
+  background: var(--hover);
+}
+
 /* ---- several pictures of a thing ---- */
 .picture-set {
   display: grid;
@@ -306,6 +495,46 @@
   }
   .picture-set.is-map {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  /* the links of an act are under it */
+  .timeline__act {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    min-height: 104px;
+    padding-block: 6px;
+  }
+  .timeline__act::after {
+    top: 22px;
+  }
+  .timeline__act:first-child::before {
+    top: 26px;
+  }
+  .timeline__act:last-child::before {
+    bottom: auto;
+    height: 26px;
+  }
+  .timeline__links {
+    justify-content: flex-start;
+    padding-left: 10px;
+  }
+  .link-rows {
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  }
+  /* there is room for two lines of dates */
+  .link-row > span {
+    white-space: normal;
+  }
+}
+@media (pointer: coarse) {
+  .timeline__links .chip {
+    height: 44px;
+  }
+  .thing-id__copy {
+    width: 44px;
+    height: 44px;
   }
 }
 @media (max-width: 420px) {

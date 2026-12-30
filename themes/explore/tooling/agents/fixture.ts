@@ -81,6 +81,56 @@ export function smallVersion() {
       { id: "hurm_alley", name: "District", coordinates: "" },
       { id: "ascent", name: "Ascent", coordinates: "45°26'BF'N,12°20'Q'E" },
     ] as Some<"maps"> as Lists["maps"],
+    passes: [
+      {
+        id: "contract_wushu",
+        name: "Jett Gear",
+        type: "agent",
+        of: { kind: "agents", id: "wushu" },
+        chapters: [],
+      },
+      {
+        id: "contract_old",
+        name: "IGNITION: ACT 1",
+        type: "battlepass",
+        of: { kind: "seasons", id: "act_1" },
+        chapters: [],
+      },
+      {
+        id: "contract_new",
+        name: "Act II",
+        type: "battlepass",
+        of: { kind: "seasons", id: "act_2" },
+        chapters: [
+          {
+            isEpilogue: false,
+            levels: [{ xp: 0, reward: { kind: "skins", id: "ak_prism", name: "Prism Vandal" } }],
+            rewards: [],
+          },
+        ],
+      },
+      {
+        id: "contract_party",
+        name: "Party Pass",
+        type: "event",
+        of: { kind: "events", id: "event_party" },
+        chapters: [],
+      },
+    ] as unknown as Lists["passes"],
+    bundles: [
+      { id: "storefrontitem_oni2themebundle", name: "Oni", subtitle: "" },
+      { id: "storefrontitem_runitback", name: "Run It Back", subtitle: "" },
+    ] as Some<"bundles"> as Lists["bundles"],
+    seasons: [
+      { id: "episode_1", name: "EPISODE 1", ranked: null, start: "2020-06-01", end: "2021-01-12" },
+      { id: "act_1", name: "ACT I", ranked: {}, start: "2020-06-01", end: "2020-08-04" },
+      { id: "act_2", name: "ACT II", ranked: {}, start: "2020-08-04", end: "2020-10-13" },
+      { id: "act_99", name: "ACT 99", ranked: {}, start: "2999-08-04", end: "2999-10-13" },
+    ] as unknown as Lists["seasons"],
+    events: [
+      { id: "event_party", name: "Party", start: "2020-09-01", end: "2020-09-14" },
+      { id: "event_nameless", name: "", start: "2020-07-01", end: "2020-07-14" },
+    ] as Some<"events"> as Lists["events"],
     ranks: [
       { id: "iron_1", name: "IRON 1", number: 3 },
       { id: "unranked", name: "UNRANKED", number: 0 },

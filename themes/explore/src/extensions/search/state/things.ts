@@ -54,13 +54,19 @@ export interface Thing {
     | "rank"
     | "shield"
     | "currency"
+    | "colour"
+    | "pass"
+    | "bundle"
+    | "season"
+    | "event"
     | "line"
     | "icon"
     | "ward"
     | "banner"
     | "trophy";
   /** "ahri", "3078", "01DE012"; an ability has its champion's, a move its fighter's in front of its own:
-   *  "ahri/foxfire_blast", and so has an agent's ability: "wushu/Q" */
+   *  "ahri/foxfire_blast", and so has an agent's ability: "wushu/Q". A colour of a skin, which only its id
+   *  finds (./id-thing.ts), has the skin's */
   key: string;
   /** an ability's key, P for a passive; Teamfight Tactics has one for each champion, without a key */
   slot?: string;

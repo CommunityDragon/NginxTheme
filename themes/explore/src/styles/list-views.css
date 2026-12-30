@@ -147,6 +147,19 @@
     0 0 0 2px var(--bg),
     0 0 0 4px var(--hover-strong);
 }
+/* what a thing is that has no picture */
+.art-tile__word {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 18px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .art-tile__badge {
   position: absolute;
   top: 7px;
