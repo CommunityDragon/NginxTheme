@@ -27,7 +27,7 @@ import { levelsOf, readTree, type TreeFile } from "./tree-file.ts";
 import { readWalk } from "./walk-file.ts";
 
 /** requests that are on their way at once */
-const AT_ONCE = 3;
+const AT_ONCE = 4;
 /** after a request that failed the next one waits for so many ms, and twice as long each time after that */
 const PAUSE = 500;
 const MOST_FAILURES = 6;

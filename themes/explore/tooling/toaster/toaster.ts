@@ -123,10 +123,10 @@ function countBytes(chrome: Chrome) {
       if (/\/cdragon\/(tiles\/|models\/.*\.glb)/.test(url)) {
         maps.add(id);
       }
-    } else if (method === "Network.dataReceived") {
-      // what the browser had already comes without a length over the wire
-      const size = Number(params.encodedDataLength) || Number(params.dataLength);
-      arrived.map += maps.has(id) ? size : 0;
+    } else if (method === "Network.responseReceived" && maps.has(id)) {
+      // told at once, while a busy computer says only later how much has arrived
+      const { headers } = params.response as { headers: Record<string, string> };
+      arrived.map += Number(headers["content-length"] ?? headers["Content-Length"] ?? 0);
     }
   });
   return arrived;
