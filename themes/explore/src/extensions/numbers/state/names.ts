@@ -4,7 +4,7 @@ import { inPercent, written } from "../../../lib/amounts.ts";
 import type { Translate } from "../../../lib/dict";
 import { TEST_SERVER } from "../../../lib/versions.ts";
 import { type GameWord, ownText, spelledOut, wordFor, wordIn } from "../../../lib/words.ts";
-import type { Item } from "./files.ts";
+import type { ListedItem } from "./files.ts";
 import type { Stats } from "./stats.ts";
 
 /** the game counts what a champion restores per 5 seconds, its files per second */
@@ -52,7 +52,7 @@ export const statName = (stat: string, t: Translate) =>
 const SOME = 5;
 
 /** the stats some of the items give that the view has no text for, as they came later */
-export function laterStats(items: Item[], t: Translate) {
+export function laterStats(items: ListedItem[], t: Translate) {
   const given = items
     .flatMap(({ stats }) => Object.keys(stats))
     .filter((stat) => !ownText(t, `stat_${SHARED_NAME[stat] ?? stat}`));

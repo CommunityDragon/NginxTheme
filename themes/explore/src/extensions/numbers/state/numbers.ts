@@ -1,6 +1,7 @@
 // The page's state as signals: what is picked, the build a champion is worked out with, and what the
 // files have about both.
 import { batch, computed, effect, signal } from "@preact/signals";
+import { lookupKey } from "../../../lib/file-library";
 import { versionBefore, versionShown } from "../../../lib/versions";
 import { newPage, scrollBack, slideTo, toTop, toWhereItWas } from "../../../lib/view-pages";
 import { showSubject } from "../../../lib/view-subject";
@@ -8,7 +9,6 @@ import {
   addressOf,
   type Build,
   buildInAddress,
-  type Kind,
   PARAMETERS,
   type Page,
   type Picks,
@@ -22,6 +22,8 @@ import {
   type Item,
   isMissing,
   type Lane,
+  type ListedAugment,
+  type ListedItem,
   loadChampion,
   type Rune,
   withParts,
@@ -40,7 +42,7 @@ export type NumbersState = ReturnType<typeof createNumbers>;
 /** champions, items, runes and augments of a patch ("lol/latest") */
 export function createNumbers(patch: string, ended: AbortSignal) {
   const library = createLibrary(patch, ended);
-  const { champions, lanes, items, itemsById, runes, augments, want } = library;
+  const { champions, lanes, items, augments, byId, whole, restOf, want } = library;
   const picks = signal<Picks>(picksInAddress());
   const build = signal<Build>(buildInAddress());
   const champion = signal<Champion | undefined>(undefined);
@@ -58,18 +60,17 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   let running: AbortController | undefined;
 
   /** the picked item, rune or augment */
-  const thing = computed<Item | Rune | Augment | undefined>(() => {
+  const thing = computed((): Item | Rune | Augment | undefined => {
     const { kind, key } = picks.value;
-    const lists: Record<Kind, (Item | Rune | Augment)[]> = {
-      champions: [],
-      items: items.value,
-      runes: runes.value,
-      augments: augments.value,
-    };
-    return lists[kind].find(({ id }) => String(id) === key);
+    return kind === "champions" ? undefined : whole(kind, key);
+  });
+  /** what is known of it: its list is there first */
+  const outline = computed((): ListedItem | Rune | ListedAugment | undefined => {
+    const { kind, key } = picks.value;
+    return kind === "champions" ? undefined : (byId[kind].value.get(lookupKey(key)) ?? thing.value);
   });
   /** the build's items, as far as they are known */
-  const worn = computed(() => build.value.items.flatMap((id) => itemsById.value.get(id) ?? []));
+  const worn = computed(() => build.value.items.flatMap((id) => whole("items", String(id)) ?? []));
 
   /** what the files call the ids in them */
   const words = computed(() => [...library.words.value, ...(champion.value?.words ?? [])]);
@@ -209,9 +210,13 @@ export function createNumbers(patch: string, ended: AbortSignal) {
 
   async function loadPicked(stopped: AbortSignal) {
     const { kind, key } = picks.value;
-    if (kind !== "champions" || key === "") {
+    if (kind !== "champions" && key !== "") {
+      await Promise.all([kind, ...restOf(kind, key)].map(want));
+      return thing.value !== undefined;
+    }
+    if (key === "") {
       await want(kind);
-      return key === "" || thing.value !== undefined;
+      return true;
     }
     want(kind).catch(() => undefined); // the champion shows without the list beside it
     if (champion.value?.alias.toLowerCase() !== key) {
@@ -266,14 +271,17 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   window.addEventListener("popstate", onBack, { signal: ended });
   ended.addEventListener("abort", () => running?.abort(), { once: true });
 
-  if (build.value.items.length > 0) {
-    want("items").catch(() => undefined);
-  }
+  // a champion is worked out with everything about the build's items
+  effect(() => {
+    const { items: ids } = build.value;
+    const wanted = ids.flatMap((id) => ["items" as const, ...restOf("items", String(id))]);
+    Promise.all(wanted.map(want)).catch(() => undefined);
+  });
   // the tab's title says whose numbers these are
   effect(() => {
     const { kind, key, page } = picks.value;
     const listed = champions.value.champions.find((one) => one.key === key);
-    const name = (kind === "champions" ? listed : thing.value)?.name ?? history.name.value;
+    const name = (kind === "champions" ? listed : outline.value)?.name ?? history.name.value;
     const params = { [PARAMETERS[kind]]: key };
     if (key === "") {
       showSubject(undefined);
@@ -296,6 +304,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     build,
     champion,
     thing,
+    outline,
     worn,
     status,
     filter,

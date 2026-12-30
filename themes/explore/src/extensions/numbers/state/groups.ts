@@ -1,6 +1,6 @@
 // The overviews: what there is of each kind, in the order a player looks for it.
 import { type GameWord, inOrder, orderIn } from "../../../lib/words.ts";
-import type { Augment, Item, Rune } from "./files.ts";
+import type { ListedAugment, ListedItem, Rune } from "./files.ts";
 import { isFinished } from "./stats.ts";
 
 /** things under a heading */
@@ -15,9 +15,9 @@ export interface Group<T> {
 const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, window.CD.lang);
 
-const byPrice = (a: Item, b: Item) => a.priceTotal - b.priceTotal || byName(a, b);
+const byPrice = (a: ListedItem, b: ListedItem) => a.priceTotal - b.priceTotal || byName(a, b);
 
-function shelfOf(item: Item) {
+function shelfOf(item: ListedItem) {
   const { categories, from, to } = item;
   if (categories.includes("Boots")) {
     return "boots";
@@ -37,7 +37,7 @@ function shelfOf(item: Item) {
 const SHELVES = ["finished", "boots", "parts", "basic", "starter", "consumables"];
 
 /** items as in a shop: the finished ones first */
-export function shelves(items: Item[]): Group<Item>[] {
+export function shelves(items: ListedItem[]): Group<ListedItem>[] {
   return SHELVES.map((id) => ({
     id,
     rows: [items.filter((item) => shelfOf(item) === id).sort(byPrice)],
@@ -77,7 +77,10 @@ export const isCurrent = ({ row }: Rune) => row !== undefined;
 const RARITIES = ["prismatic", "gold", "silver", "eventchoice"];
 
 /** augments by rarity, the best first */
-export function rarities(augments: Augment[], words: GameWord[] = []): Group<Augment>[] {
+export function rarities(
+  augments: ListedAugment[],
+  words: GameWord[] = [],
+): Group<ListedAugment>[] {
   const sorted = [...augments].sort(byName);
   const ids = sorted.map(({ rarity }) => rarity);
   return inOrder(orderIn(words, "rarity", RARITIES), ids).map((id) => ({

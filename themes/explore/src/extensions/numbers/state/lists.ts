@@ -1,6 +1,6 @@
 // The things of a kind as rows of a list: a picture, a name, and what a filter looks in.
 import { smallPicture } from "../../../lib/small-picture";
-import type { Augment, Item, Rune } from "./files";
+import type { ListedAugment, ListedItem, Rune } from "./files";
 import { textLang } from "./files";
 import { isCurrent } from "./groups";
 import { isIn } from "./modes";
@@ -24,7 +24,10 @@ export const pictureOf = (patch: string, icon = "") =>
 
 const byName = (a: Row, b: Row) => a.name.localeCompare(b.name, window.CD.lang);
 
-const rowOf = (patch: string, { id, name, icon, summary = "" }: Item | Rune | Augment): Row => ({
+const rowOf = (
+  patch: string,
+  { id, name, icon, summary = "" }: ListedItem | Rune | ListedAugment,
+): Row => ({
   key: String(id),
   name,
   icon: pictureOf(patch, icon),
@@ -35,7 +38,7 @@ const rowOf = (patch: string, { id, name, icon, summary = "" }: Item | Rune | Au
 export function listed(state: NumbersState) {
   const mode = state.listMode.value;
   // a few that are not finished have no name
-  const isOffered = (thing: Item | Augment) => thing.name !== "" && isIn(thing, mode);
+  const isOffered = (thing: ListedItem | ListedAugment) => thing.name !== "" && isIn(thing, mode);
   return {
     items: state.items.value.filter(isOffered),
     runes: state.runes.value.filter(isCurrent),
