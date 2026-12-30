@@ -1,7 +1,7 @@
 // Fewer triangles for a mesh by folding its edges: one end of an edge goes to where the other is, and the triangles
 // between them are gone. The folds that change the shape least come first, so flat ground goes long before a nose.
 // What a vertex wears of the picture stays right: an end goes along a seam of the picture, and across one only where
-// both sides wear nearly the same.
+// both sides wear nearly the same. And a mesh that moves keeps what it has at its joints, or an elbow would not bend.
 import type { Mesh } from "./skn.ts";
 
 /** every round folds edges all over the mesh; a figure takes about ten of them */
@@ -10,6 +10,16 @@ const ROUNDS = 40;
 const TURN = 0.2;
 /** how much more an edge of the mesh, or of a piece of the picture, counts than the ground beside it */
 const RIM = 2;
+/** An edge whose ends follow other joints counts as if one end were off by this share of its length: about what it is
+ *  when a limb bends */
+const BEND = 0.5;
+/** a part keeps so many triangles, if it has them: eyes are small, and one sees when they are gone */
+const FEWEST = 60;
+/** How much a small thing counts beside a large one that is as far off: by its size at 0, the same at 1. A face is small
+ *  too, but all look at it */
+const DETAIL = 0.75;
+/** weights that share so much are the same */
+const ALIKE = 0.99;
 /** what is no farther apart in the picture than this wears nearly the same; the picture is 1 wide */
 const NEAR = 1 / 24;
 /** the numbers that say how far a spot is from a set of planes: the upper half of a matrix of 4 x 4 */
@@ -26,11 +36,19 @@ export function foldEdges(mesh: Mesh, most: number): { corners: Uint32Array; isL
   const spots = numbersOf(mesh.positions, 3);
   const corners = joinSame(mesh, spots);
   const shape = createShape({ mesh, corners, spots });
+  const owners = ownersOf(mesh);
+  // half of them at most, so that there are always others that can go
+  const fewest = Math.min(FEWEST, most / 2 / owners.count);
   const isThere = (at: number) => isTriangle(corners, spots, at);
 
   let left = Array.from({ length: corners.length / 3 }, (_, i) => i * 3).filter(isThere);
   for (let round = 0; round < ROUNDS && left.length > most; round += 1) {
-    shape.fold(left, left.length - most);
+    const sizes = new Uint32Array(owners.count);
+    for (const at of left) {
+      sizes[owners.of[at / 3]] += 1;
+    }
+    const canGo = left.filter((at) => sizes[owners.of[at / 3]] > fewest);
+    shape.fold(left, canGo, left.length - most);
     const next = left.filter(isThere);
     if (next.length === left.length) {
       break;
@@ -43,6 +61,15 @@ export function foldEdges(mesh: Mesh, most: number): { corners: Uint32Array; isL
     isLeft[at / 3] = 1;
   }
   return { corners, isLeft };
+}
+
+/** the place of each triangle's part among the parts, and the one after the last for what no part has */
+function ownersOf({ indices, parts }: Mesh) {
+  const of = new Uint16Array(indices.length / 3).fill(parts.length);
+  parts.forEach(({ firstIndex, indexCount }, part) => {
+    of.fill(part, firstIndex / 3, (firstIndex + indexCount) / 3);
+  });
+  return { of, count: parts.length + 1 };
 }
 
 /** a number for each group of `size` values, the same for those that are the same */
@@ -76,7 +103,8 @@ interface Form {
   spots: Uint32Array;
 }
 
-function createShape({ mesh: { positions, uvs }, corners, spots }: Form) {
+function createShape({ mesh, corners, spots }: Form) {
+  const { positions, uvs } = mesh;
   const spotCount = spots.reduce((most, spot) => Math.max(most, spot + 1), 0);
   const planes = new Float64Array(spotCount * TERMS);
   /** the triangles at each spot, by their first corners: those of spot 5 are from firsts[5] to firsts[6] */
@@ -143,7 +171,21 @@ function createShape({ mesh: { positions, uvs }, corners, spots }: Form) {
     const squares = planes[at] * x * x + planes[at + 4] * y * y + planes[at + 7] * z * z;
     const pairs = planes[at + 1] * x * y + planes[at + 2] * x * z + planes[at + 5] * y * z;
     const singles = planes[at + 3] * x + planes[at + 6] * y + planes[at + 8] * z;
-    return Math.max(0, squares + 2 * (pairs + singles) + planes[at + 9]);
+    // the planes stand at right angles, so this is the size of all that is around the spot
+    const size = planes[at] + planes[at + 4] + planes[at + 7];
+    const share = size > 0 ? size ** -DETAIL : 0;
+    const off = Math.max(0, squares + 2 * (pairs + singles) + planes[at + 9]) * share;
+    const apart = jointsApart(mesh, from, to);
+    if (apart === 0) {
+      return off;
+    }
+    const [alongX, alongY, alongZ] = [
+      x - positions[from * 3],
+      y - positions[from * 3 + 1],
+      z - positions[from * 3 + 2],
+    ];
+    const length = alongX * alongX + alongY * alongY + alongZ * alongZ;
+    return off + size * share * length * (apart * BEND) ** 2;
   }
 
   /** writes down the direction a triangle faces, as long as twice its size, and says how long that is */
@@ -289,14 +331,15 @@ function createShape({ mesh: { positions, uvs }, corners, spots }: Form) {
   }
 
   return {
-    /** folds edges until about so many of the triangles that are left are gone too, or no more in this round */
-    fold(left: number[], surplus: number) {
+    /** Folds edges until about so many of the triangles that are left are gone too, or no more in this round. Only
+     *  edges of those that can go are folded */
+    fold(left: number[], canGo: number[], surplus: number) {
       lookAround(left);
       const isBusy = new Uint8Array(spotCount);
       let gone = 0;
 
       // a fold takes two triangles away. Some of the cheap ones are in each other's way and wait for the next round
-      for (const edge of foldsOf(left, surplus)) {
+      for (const edge of foldsOf(canGo, surplus)) {
         if (gone >= surplus) {
           break;
         }
@@ -316,6 +359,22 @@ function createShape({ mesh: { positions, uvs }, corners, spots }: Form) {
       }
     },
   };
+}
+
+/** how much of two vertices follows other joints, 0 to 1 */
+function jointsApart({ influences, weights }: Mesh, one: number, other: number) {
+  let [all, shared] = [0, 0];
+  for (let i = one * 4; i < one * 4 + 4; i += 1) {
+    let left = weights[i];
+    all += left;
+    for (let k = other * 4; k < other * 4 + 4 && left > 0; k += 1) {
+      if (influences[k] === influences[i]) {
+        shared += Math.min(left, weights[k]);
+        left = 0;
+      }
+    }
+  }
+  return shared >= all * ALIKE ? 0 : 1 - shared / all;
 }
 
 /** whether the three corners from `at` on are at three spots */
