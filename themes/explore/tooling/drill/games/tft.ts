@@ -112,7 +112,11 @@ const PLANNER: Change = {
   change: ({ sets, ...rest }) => {
     const { champions, traits, ...set } = sets["19"];
     const vexora = { apiName: "DA_Vexora20", name: CHAMPION, cost: 6, traits: [TRAIT] };
-    const choir = { apiName: "DA_EmberChoir20", name: TRAIT };
+    const choir = {
+      apiName: "DA_EmberChoir20",
+      name: TRAIT,
+      effects: [{ minUnits: 1, maxUnits: 25000, style: 9, variables: {} }],
+    };
     const next = {
       ...set,
       champions: [...champions, twinOf(champions, "DA_Elise19", vexora)],
@@ -241,6 +245,7 @@ export const TFT: Game = {
     { path: "?view=tftset&show=shop", pictures: ["Paper duel"] },
     { path: "?view=tftset&show=shop&champion=vexora", pictures: [CHAMPION] },
     { path: "?view=tftplan", pictures: [CHAMPION] },
+    { path: "?view=tftplan#team=Vexora", pictures: [CHAMPION, TRAIT] },
     { path: "?view=models", pictures: [CHAMPION] },
     { path: "?view=models&model=vexora20", words: [CHAMPION] },
     { path: "?view=models&show=monsters", words: ["Paper Lantern"] },
