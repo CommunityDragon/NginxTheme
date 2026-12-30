@@ -1,0 +1,156 @@
+// Messages between a map that is drawn from tiles (extensions/map/state/tiles/reader.ts) and its worker, which
+// fetches and unpacks the pieces. The files are described in ARCHITECTURE.md, "Map tiles".
+import type { Box } from "../../lib/scene/sight.ts";
+
+/** how the graphics card gets the pictures: as blocks that it reads as they are (phones have one kind,
+ *  computers the other), or as plain colours where it knows neither */
+export type BlockKind = "etc" | "bc" | "plain";
+
+export type TilesRequest =
+  /** `layers` is how many pictures of one size the card takes together */
+  | { type: "open"; folder: string; blocks: BlockKind; layers: number }
+  /** what is missing now, the most important first (wishes below); it takes the place of the last list.
+   *  `received` is how many pieces and pictures have arrived so far: the ones after them are on their way */
+  | { type: "wish"; wishes: Uint32Array; received: number }
+  /** where one can stand, and what is seen from there */
+  | { type: "walk" };
+
+export type TilesReply =
+  | { type: "tree"; tree: Tree }
+  | { type: "tails"; tails: Tail[] }
+  | ({ type: "piece" } & Piece)
+  | ({ type: "picture" } & Picture)
+  | { type: "walk"; walk: Walkable }
+  /** how much of what a map needs to stand has arrived, 0 to 1 */
+  | { type: "progress"; share: number }
+  /** the map cannot be read; `isMissing` when it has no tiles */
+  | { type: "failed"; isMissing: boolean };
+
+// ---- wishes ----
+
+/** a wish is the number of a piece, or this and a picture with the level it should have */
+const IS_PICTURE = 0x80000000;
+const LEVEL_BITS = 4;
+
+export const pictureWish = (picture: number, level: number) =>
+  (IS_PICTURE | (picture << LEVEL_BITS) | level) >>> 0;
+
+export const readWish = (wish: number) =>
+  wish >= IS_PICTURE
+    ? {
+        picture: (wish & ~IS_PICTURE) >>> LEVEL_BITS,
+        level: wish & ((1 << LEVEL_BITS) - 1),
+      }
+    : { piece: wish };
+
+// ---- the pieces ----
+
+/** a vertex: its place in the piece (3 of 16 bits), its picture (16), where on that it is (2 of 16) and its
+ *  light (3 bytes, as the screen wants them) */
+export const VERTEX_BYTES = 16;
+export const VERTEX_OFFSETS = { place: 0, uv: 8, light: 12 };
+
+/** some triangles of a piece with the same picture and look */
+export const RUN_NUMBERS = 4;
+export const LOOKS = ["solid", "cut", "clear"] as const;
+
+export interface Piece {
+  piece: number;
+  vertices: Uint8Array<ArrayBuffer>;
+  indices: Uint16Array<ArrayBuffer>;
+  /** where its vertices are: x, y, z and the size of a step; then the lowest u and v and how far they go */
+  frame: Float32Array<ArrayBuffer>;
+  /** RUN_NUMBERS each: the picture, the look, the first index and how many */
+  runs: Uint32Array<ArrayBuffer>;
+  /** how many metres of the map the picture of each run covers */
+  spans: Float32Array<ArrayBuffer>;
+}
+
+/** what is known of all pieces from the start. Lists have a place for each piece */
+export interface Tree {
+  bounds: Box;
+  /** the pieces at the top. The far scenery has a tree of its own */
+  tops: { piece: number; isDistant: boolean }[];
+  /** the box around a piece and all below it: the lowest x, y and z, then the highest */
+  boxes: Float32Array;
+  /** how far a piece is from the finest shape, in metres; never less than one below it */
+  errors: Float32Array;
+  /** the first of the two pieces below, 0 for none */
+  children: Uint32Array;
+  triangles: Uint16Array;
+  vertices: Uint16Array;
+  /** so many pieces come first and stay: they stand in for all others */
+  first: number;
+  /** what hides behind walls is known for these pieces, and with them for all below */
+  groups: Uint32Array;
+  pictures: PictureTable;
+}
+
+// ---- the pictures ----
+
+/** the largest level that lies in a tail, and the smallest one */
+export const TAIL_SIDE = 32;
+export const SMALLEST_SIDE = 4;
+
+export interface PictureTable {
+  /** pictures are as wide as high, a power of two */
+  sides: Uint16Array;
+  hasAlpha: Uint8Array;
+  /** a picture with holes is there from so much alpha on, 0 to 255 */
+  cuts: Uint8Array;
+}
+
+/** the small levels of all pictures of one kind, which stay on the card */
+export interface Tail {
+  hasAlpha: boolean;
+  /** the picture of each layer */
+  pictures: number[];
+  /** the levels from TAIL_SIDE down, each with all layers one after the other */
+  levels: Uint8Array<ArrayBuffer>[];
+}
+
+export interface Picture {
+  picture: number;
+  side: number;
+  /** from this side down to SMALLEST_SIDE */
+  levels: Uint8Array<ArrayBuffer>[];
+}
+
+/** stands for the picture of what has only light on it: the one after the last */
+export const plainPicture = ({ sides }: PictureTable) => sides.length;
+
+// ---- walking ----
+
+/** the floors of a map, over squares, and what is in the way of the eye, in cubes */
+export interface Levels {
+  low: number[];
+  /** the side of a square, and how many there are along x and z */
+  cell: number;
+  squares: number[];
+  /** the first floor of each square, counted from 1, and for each floor the next one of its square */
+  first: Uint32Array;
+  heights: Float32Array;
+  nexts: Uint32Array;
+  /** the side of a cube, and how many there are along x and z; 64 lie on each other */
+  cube: number;
+  piles: number[];
+  /** a bit for each cube: the lower half of a pile, then the upper one */
+  filled: Uint32Array;
+}
+
+/** which groups of pieces somebody sees, by where they stand */
+export interface Views {
+  low: number[];
+  /** the side of a cell, and how many there are along x, y and z */
+  cell: number;
+  grid: number[];
+  /** the set of each cell; in set 0 everything shows */
+  cells: Uint32Array;
+  /** a bit for each group, set after set */
+  sets: Uint32Array;
+}
+
+export interface Walkable {
+  levels: Levels;
+  views: Views;
+}
