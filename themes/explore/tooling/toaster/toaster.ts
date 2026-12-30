@@ -39,6 +39,9 @@ const GLIDE = 1300;
 /** ms between two movements of a finger */
 const TOUCH = 16;
 
+/** else Chrome keeps all that was fetched for its tools, in the memory of the page */
+const KEEP_NOTHING = { maxTotalBufferSize: 0, maxResourceBufferSize: 0 };
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 interface Finger {
@@ -60,7 +63,7 @@ async function openPage(chrome: Chrome) {
   // the worker fetches the map: it is asked to wait until somebody listens
   const auto = { autoAttach: true, waitForDebuggerOnStart: true, flatten: true };
   await Promise.all([
-    ask("Network.enable"),
+    ask("Network.enable", KEEP_NOTHING),
     ask("Page.enable"),
     ask("Target.setAutoAttach", auto),
     ask("Emulation.setDeviceMetricsOverride", SCREEN),
@@ -116,7 +119,7 @@ function countBytes(chrome: Chrome) {
     if (method === "Target.attachedToTarget") {
       const worker = String(params.sessionId);
       chrome
-        .ask("Network.enable", {}, worker)
+        .ask("Network.enable", KEEP_NOTHING, worker)
         .then(() => chrome.ask("Runtime.runIfWaitingForDebugger", {}, worker))
         .catch(() => undefined);
     } else if (method === "Network.requestWillBeSent") {
