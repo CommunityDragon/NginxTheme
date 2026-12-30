@@ -87,10 +87,18 @@ export function labelsOf(names: string[], prefixes: string[]) {
 /** what the makers write after the name of a paint: "Carbine_Oni_MI", "Ahri_Base_Tail_M_2" */
 const PAINT_ENDING = /_(?:m|mi|mat|inst)(?:_?\d+)?$/i;
 
+/** and in front: whose eyes it is for, the player's own or everyone's */
+const PAINT_START = /^(?:tp|fp|1p|3p|eq|mi)_/i;
+
+/** the looks that everything has at first: "TP_Wushu_S0_Head_MI" */
+const FIRST_LOOK = /_s0(?=_|$)/i;
+
 /** what the parts of a model are called, which have the names of their paints */
 export const partNames = (names: string[]) =>
   labelsOf(
-    names.map((name) => name.replace(PAINT_ENDING, "")),
+    names.map((name) =>
+      name.replace(PAINT_ENDING, "").replace(PAINT_START, "").replace(FIRST_LOOK, ""),
+    ),
     [],
   );
 

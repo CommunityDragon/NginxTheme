@@ -10,12 +10,15 @@ export function outwardOf({ positions, normals }: Pick<Mesh, "positions" | "norm
     sums[firsts[Math.floor(i / 3)] * 3 + (i % 3)] += normals[i];
   }
 
+  // plain numbers all the way: a large model has half a million vertices
   const outward = new Float32Array(positions.length);
-  for (const [vertex, first] of firsts.entries()) {
-    const sum = sums.subarray(first * 3, first * 3 + 3);
+  for (let vertex = 0; vertex < firsts.length; vertex += 1) {
+    const sum = firsts[vertex] * 3;
     // the two sides of a leaf go apart
-    const isLeaf = Math.hypot(...sum) < 0.1;
-    outward.set(isLeaf ? normals.subarray(vertex * 3, vertex * 3 + 3) : sum, vertex * 3);
+    const isLeaf = sums[sum] ** 2 + sums[sum + 1] ** 2 + sums[sum + 2] ** 2 < 0.01;
+    for (let k = 0; k < 3; k += 1) {
+      outward[vertex * 3 + k] = isLeaf ? normals[vertex * 3 + k] : sums[sum + k];
+    }
   }
   return outward;
 }

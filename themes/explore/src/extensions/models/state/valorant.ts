@@ -1,5 +1,6 @@
 // VALORANT: its guns and knives with their skins, its gun buddies and its agents. A skin is one unit with the
 // levels that look different, and each has all of its colours in one file.
+import type { Translate } from "../../../lib/dict.ts";
 import { createFileLibrary, lookupKey } from "../../../lib/file-library.ts";
 import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url.ts";
 import { isEnglishIn } from "../../../lib/text-language.ts";
@@ -224,23 +225,30 @@ function linksOf(version: string, { page }: Unit, { model }: Form): UnitLink[] {
 
 /** what the makers write around the name of an animation */
 const PREFIXES = ["charselect_", "cs_"];
-const ENDING = /_(?:cosmetic|anim)$/;
+const ENDING = /_(?:cosmetic|anim|loop)$/;
+
+/** those that have a text on the page */
+const NAMED = ["idle", "walk", "run", "jump", "intro"];
 
 /** standing about comes first, then the shots of the screen where agents are picked, then walking */
 const ORDER = [/idle/, /fidget|breath/, /intro/, /^(?!run|walk)/];
 
-function clipsOf({ animations = [] }: ListedModel) {
+function clipsOf({ animations = [] }: ListedModel, _unit: Unit, t: Translate) {
   const names = animations.map(({ name }) => name);
   const labels = labelsOf(
     names.map((name) => name.replace(ENDING, "")),
     PREFIXES,
   );
+  const labelOf = (label: string) => {
+    const name = label.toLowerCase();
+    return NAMED.includes(name) ? t(`clip_${name}`) : label;
+  };
   const placeOf = (name: string) => {
     const place = ORDER.findIndex((one) => one.test(name));
     return place < 0 ? ORDER.length : place;
   };
   const clips = names
-    .map((name, i) => clipOf(name, labels[i]))
+    .map((name, i) => clipOf(name, labelOf(labels[i])))
     .sort((a, b) => placeOf(a.name) - placeOf(b.name));
   // the plainest of them: "idle" and not "idle_fidget"
   const [start] = names

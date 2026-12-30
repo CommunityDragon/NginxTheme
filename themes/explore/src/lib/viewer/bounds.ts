@@ -28,9 +28,7 @@ export function boundsOf(
   floor = Number.NEGATIVE_INFINITY,
   outliers = OUTLIERS,
 ): Bounds {
-  const vertices = parts.flatMap(({ firstIndex, indexCount }) => [
-    ...new Set(mesh.indices.subarray(firstIndex, firstIndex + indexCount)),
-  ]);
+  const vertices = parts.flatMap((part) => verticesOf(mesh, part));
   const step = Math.ceil(vertices.length / ENOUGH_VERTICES);
   const sample = vertices.filter((_, i) => i % step === 0);
   if (sample.length === 0) {
@@ -58,4 +56,18 @@ export function boundsOf(
     low: sorted.map((values) => values[Math.round(last * outliers)]),
     high: sorted.map((values) => values[Math.round(last * (1 - outliers))]),
   };
+}
+
+/** the vertices of a part, each once */
+function verticesOf({ indices, positions }: Mesh, { firstIndex, indexCount }: MeshPart) {
+  const seen = new Uint8Array(positions.length / 3);
+  const vertices: number[] = [];
+  for (let i = firstIndex; i < firstIndex + indexCount; i += 1) {
+    const vertex = indices[i];
+    if (seen[vertex] === 0) {
+      seen[vertex] = 1;
+      vertices.push(vertex);
+    }
+  }
+  return vertices;
 }
