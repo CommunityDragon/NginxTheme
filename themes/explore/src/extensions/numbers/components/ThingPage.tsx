@@ -42,7 +42,8 @@ export interface ThingPageProps {
 type Thing = Item | Rune | Augment;
 type ListedThing = ListedItem | Rune | ListedAugment;
 
-/** the name is there before the numbers are, so that nothing below it moves */
+/** the name is there before the numbers are, so that nothing below it moves. A short page is as high as the window, or
+ *  its numbers would pull up what is below */
 export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
   const { value: thing } = state.thing;
   const { value: outline } = state.outline;
@@ -63,7 +64,7 @@ export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
         </a>
       </PageHeader>
       <PageTabs t={t} state={state} />
-      <div key={page} class="view-page">
+      <div key={page} class="view-page page-rest">
         {page === "history" ? (
           <HistoryPage t={t} state={state} />
         ) : (
@@ -83,11 +84,7 @@ type AboutProps = ThingPageProps & { kind: Kind; thing: Thing };
 /** its numbers stay formulas: nobody wears it here */
 function About({ t, state, kind, thing }: Partial<AboutProps> & Omit<AboutProps, "thing">) {
   if (!thing) {
-    return (
-      <div class="page-rest">
-        <Notice t={t} state={state} />
-      </div>
-    );
+    return <Notice t={t} state={state} />;
   }
   const mode = state.mode.value;
   const shown = mode === USUAL_MODE ? thing : inMode(thing, mode);
