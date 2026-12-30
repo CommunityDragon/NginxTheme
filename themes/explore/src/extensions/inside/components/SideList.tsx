@@ -3,7 +3,7 @@ import { useSignal } from "@preact/signals";
 import type { FunctionComponent } from "preact";
 import { useEffect } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
-import { CHANNELS, placesOf } from "../state/places";
+import { channelsOf, placesOf } from "../state/places";
 import { type Search, searchOn } from "../state/search";
 import { type Pack, packName, packs } from "../state/service";
 
@@ -49,7 +49,7 @@ export const SideList: FunctionComponent<SideListProps> = ({ t, search, ended })
         );
       })}
       <div class="side-list__heading">{t("patch")}</div>
-      {CHANNELS.map((channel) => {
+      {channelsOf(game).map((channel) => {
         const patch = `${game}/${channel}`;
         const isCurrent = patch === search.patch;
         return (

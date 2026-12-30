@@ -2,7 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
-import { CHANNELS } from "../state/places";
+import { channelsOf } from "../state/places";
 import { type Search, searchOn } from "../state/search";
 
 /** SearchFields's props */
@@ -17,6 +17,8 @@ export interface SearchFieldsProps {
 export const SearchFields: FunctionComponent<SearchFieldsProps> = ({ t, search }) => {
   const query = search.query.value;
   const [game, channel] = search.patch.split("/");
+  const channels = channelsOf(game);
+
   return (
     <form
       class="inside-fields"
@@ -68,17 +70,19 @@ export const SearchFields: FunctionComponent<SearchFieldsProps> = ({ t, search }
         >
           Aa
         </button>
-        <nav class="segmented-control inside-fields__patch" aria-label={t("patch")}>
-          {CHANNELS.map((name) => (
-            <a
-              href={searchOn(`${game}/${name}`, query)}
-              class={name === channel ? "on" : ""}
-              aria-current={name === channel ? "true" : undefined}
-            >
-              {name}
-            </a>
-          ))}
-        </nav>
+        {channels.length > 1 ? (
+          <nav class="segmented-control inside-fields__patch" aria-label={t("patch")}>
+            {channels.map((name) => (
+              <a
+                href={searchOn(`${game}/${name}`, query)}
+                class={name === channel ? "on" : ""}
+                aria-current={name === channel ? "true" : undefined}
+              >
+                {name}
+              </a>
+            ))}
+          </nav>
+        ) : null}
       </div>
     </form>
   );

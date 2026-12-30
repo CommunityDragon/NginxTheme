@@ -1,8 +1,10 @@
 // Parts of a game worth searching on their own, and examples to start with.
-import { riotLocale } from "../../../lib/localized";
+import { SEARCHABLE } from "../../../lib/inside-url.ts";
+import { riotLocale } from "../../../lib/localized.ts";
 
-/** the patches that can be searched */
-export const CHANNELS = ["latest", "pbe"];
+/** the channels with a search index for this game */
+export const channelsOf = (game: string) =>
+  ["latest", "pbe"].filter((channel) => SEARCHABLE.test(`${game}/${channel}`));
 
 /** TFT comes in fewer languages than League */
 const isInTft = (locale: string) => !["", "el_gr", "id_id", "ro_ro"].includes(locale);

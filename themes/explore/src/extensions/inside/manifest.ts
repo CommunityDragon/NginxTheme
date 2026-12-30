@@ -4,7 +4,8 @@ import type { Manifest } from "../../api";
 /** ?view=inside&q=<text> */
 export default {
   name: "Search inside files",
-  description: "Finds text in every JSON, text and script file of a patch.",
+  description:
+    "Finds text in files from each game’s latest patch and from the PBE for League and Teamfight Tactics.",
   page: true,
   contributes: { view: true, places: { "view.center": true, "view.side": true } },
 } satisfies Manifest;
