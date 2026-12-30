@@ -2,9 +2,10 @@
 // (CDGlobal, types.d.ts). Nothing in boot imports this file back: a module that needs a value only
 // set later (CD.dictionary, from the language's script) reads window.CD when it runs.
 import { crumbs } from "./crumbs";
+import { formatDate, formatSize } from "./dates";
 import { getStored, setStored } from "./dom";
 import { base, edition, pathname } from "./edition";
-import { enhanceListing, formatDate, formatSize, splitFileName } from "./listing";
+import { enhanceListing } from "./listing";
 import { lang } from "./locale";
 import {
   disabledExtensions,
@@ -16,6 +17,7 @@ import {
   status,
   view,
 } from "./route";
+import { splitFileName } from "./rows";
 import { fillHero, fillSearchLabels, fillVersions, setHeroClasses } from "./shell";
 import { format, t, tn } from "./text";
 

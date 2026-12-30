@@ -102,6 +102,9 @@ export interface Contributes {
   /** it renders the route's view named like the extension (core/route.ts), or the views named
    *  here: starts it there, and lets it use the view places */
   view?: true | string[];
+  /** its view (in the view.center place) reads the folder's rows (lib/rows.ts). Without this, the page of
+   *  such a view does not keep them: a folder may have thousands */
+  readsRows?: true;
   /** commands, by id ("<extension id>.<name>" by convention, unique across extensions): run by
    *  their keys, a trigger's `run` or ext.run. Its code gives the handlers (contributions.commands) */
   commands?: Record<string, Command>;

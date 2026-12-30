@@ -8,6 +8,7 @@ import { PARAMETERS } from "../state/address";
 import type { AgentsState } from "../state/agents";
 import type { Listed } from "../state/files";
 import { langOf } from "../state/library";
+import { FromPass } from "./FromPass";
 import { OwnerLink } from "./OwnerLink";
 import { PageHeader } from "./PageHeader";
 import { PictureSet, type SetPicture } from "./PictureSet";
@@ -68,7 +69,7 @@ export const CollectiblePage: FunctionComponent<CollectiblePageProps> = (props) 
   return (
     <>
       <PageHeader t={t} state={state}>
-        {t(PARAMETERS[kind])}
+        {t(`a_${PARAMETERS[kind]}`)}
         <OwnerLink state={state} of={listed} isNext />
         {kind === "maps" && thing.coordinates && ` · ${thing.coordinates}`}
       </PageHeader>
@@ -77,6 +78,7 @@ export const CollectiblePage: FunctionComponent<CollectiblePageProps> = (props) 
       ) : (
         <section class="numbers-card">{about || <NoPictures t={t} />}</section>
       )}
+      <FromPass t={t} state={state} listed={listed} />
     </>
   );
 };

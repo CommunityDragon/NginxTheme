@@ -14,7 +14,10 @@ export function useLeaving(loading: boolean) {
       return;
     }
     const timer = setTimeout(() => setSlow(true), SLOW_LOAD_MS);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
   }, [loading]);
   return { going, setGoing, slow };
 }

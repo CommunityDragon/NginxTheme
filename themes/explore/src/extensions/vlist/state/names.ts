@@ -9,6 +9,8 @@
 // Unmeasured, CSS does the cut.
 // The size column fits each row's size (main.css), so a row's room is the name and size columns'
 // together less its own size text; while the size is hidden (dates on a phone) it is the name's.
+import { onEvent, ROWS_EVENT } from "../../../lib/events";
+
 const doc = document;
 
 const FONT_PROPERTIES = [
@@ -95,6 +97,13 @@ export function fitName(link: HTMLElement) {
   }
 }
 
+function fitRow(row: HTMLTableRowElement) {
+  const link = row.cells[0].firstElementChild as HTMLElement | null;
+  if (link) {
+    fitName(link);
+  }
+}
+
 /** gives the head its cut letters back */
 function joinCut(link: HTMLElement) {
   const cut = link.children[1];
@@ -127,6 +136,7 @@ export function fitNames(signal: AbortSignal) {
   }
 
   let observer: ResizeObserver | undefined;
+  const offRows = onEvent(ROWS_EVENT, (rows) => rows.forEach(fitRow));
   doc.fonts.ready.then(() => {
     if (!signal.aborted) {
       observer = new ResizeObserver(() => fitList(list));
@@ -139,6 +149,7 @@ export function fitNames(signal: AbortSignal) {
     "abort",
     () => {
       observer?.disconnect();
+      offRows();
       for (const fontBox of fontBoxes) {
         fontBox.element.remove();
       }

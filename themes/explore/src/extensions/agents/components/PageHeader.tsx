@@ -24,10 +24,25 @@ export interface PageHeaderProps {
 }
 
 /** of these there are hundreds, and the browser's own list gets slow */
-const LONG: ThingKind[] = ["skins", "themes", "cards", "sprays", "buddies", "titles"];
+const LONG: ThingKind[] = ["skins", "themes", "cards", "sprays", "buddies", "titles", "bundles"];
 
 /** those whose picture says nothing as small as it is here: the page has it right below */
-const PLAIN: ThingKind[] = ["skins", "weapons", "themes", "titles", "borders", "maps", "modes"];
+const PLAIN: ThingKind[] = [
+  "skins",
+  "weapons",
+  "themes",
+  "titles",
+  "borders",
+  "maps",
+  "modes",
+  "passes",
+  "bundles",
+  "seasons",
+  "events",
+];
+
+/** those that the page of short links does not know */
+const WITHOUT_LINKS: ThingKind[] = ["passes", "bundles", "seasons", "events"];
 
 /** those that the 3D view has models of */
 const IN_3D: ThingKind[] = ["skins", "buddies", "agents", "maps"];
@@ -67,7 +82,9 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, child
               {siteText("tools.sounds")}
             </a>
           )}
-          <ShortLinksChip version={state.version} kind={PARAMETERS[kind]} id={key} />
+          {!WITHOUT_LINKS.includes(kind) && (
+            <ShortLinksChip version={state.version} kind={PARAMETERS[kind]} id={key} />
+          )}
         </>
       }
     >

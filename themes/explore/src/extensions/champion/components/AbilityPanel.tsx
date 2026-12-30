@@ -4,7 +4,7 @@ import type { FunctionComponent } from "preact";
 import { t } from "../../../api";
 import { Icon } from "../../../components/Icon";
 import { championChangesUrl } from "../../../lib/changes-url";
-import { lolGameDataUrl } from "../../../lib/game-data";
+import { smallClientPicture } from "../../../lib/game-data";
 import { textFromHtml } from "../../../lib/localized";
 import { championNumbersUrl } from "../../../lib/numbers-url";
 import type { Ability, Champion } from "../state/types";
@@ -52,7 +52,7 @@ export const AbilityPanel: FunctionComponent<AbilityPanelProps> = ({
             title={ability.name}
             onClick={() => onSelect(i)}
           >
-            <img src={lolGameDataUrl(patch, ability.abilityIconPath)} alt="" />
+            <img src={smallClientPicture(patch, ability.abilityIconPath, 160)} alt="" />
             <kbd>{keyLabel}</kbd>
           </button>
         ))}

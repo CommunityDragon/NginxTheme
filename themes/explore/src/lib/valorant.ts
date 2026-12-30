@@ -20,13 +20,40 @@ export function numberOf(version: string) {
 /** older versions have only names and texts */
 export const hasPictures = (version: string) => numberOf(version) >= 1102;
 
-/** the page of one of them: ("val/latest", "skin", "ak_oni2"). An ability is on the page of its agent, and
- *  has its id in front: "wushu/Q" */
+/** the kinds of files, and what one of each is called in addresses and in cdragon/names */
+export const KIND_WORDS = {
+  agents: "agent",
+  skins: "skin",
+  weapons: "weapon",
+  themes: "theme",
+  cards: "card",
+  sprays: "spray",
+  buddies: "buddy",
+  titles: "title",
+  borders: "border",
+  flex: "flex",
+  maps: "map",
+  modes: "mode",
+  ranks: "rank",
+  shields: "shield",
+  currencies: "currency",
+  passes: "pass",
+  bundles: "bundle",
+  seasons: "season",
+  events: "event",
+} as const;
+
+/** the page of one of them: ("val/latest", "skin", "ak_oni2"). An ability is on the page of its agent and a
+ *  colour on that of its skin, whose id stands in front: "wushu/Q", "ak_oni2/ak_oni2_v1" */
 export function agentsPageUrl(version: string, kind: string, key: string) {
   const [first, second] = key.split("/").map(encodeURIComponent);
-  const thing = kind === "ability" ? `agent=${first}&ability=${second}` : `${kind}=${first}`;
+  const owner = OWNERS[kind];
+  const thing = owner ? `${owner}=${first}&${kind}=${second}` : `${kind}=${first}`;
   return `/${version}/?view=agents&${thing}`;
 }
+
+/** what has no page of its own, and whose page it is on */
+const OWNERS: Partial<Record<string, string>> = { ability: "agent", colour: "skin" };
 
 /** the languages of the site that VALORANT has texts in, besides English */
 const WITH_TEXTS =

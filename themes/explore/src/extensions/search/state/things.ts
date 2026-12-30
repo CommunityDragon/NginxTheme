@@ -54,13 +54,19 @@ export interface Thing {
     | "rank"
     | "shield"
     | "currency"
+    | "colour"
+    | "pass"
+    | "bundle"
+    | "season"
+    | "event"
     | "line"
     | "icon"
     | "ward"
     | "banner"
     | "trophy";
   /** "ahri", "3078", "01DE012"; an ability has its champion's, a move its fighter's in front of its own:
-   *  "ahri/foxfire_blast", and so has an agent's ability: "wushu/Q" */
+   *  "ahri/foxfire_blast", and so has an agent's ability: "wushu/Q". A colour of a skin, which only its id
+   *  finds (./id-thing.ts), has the skin's */
   key: string;
   /** an ability's key, P for a passive; Teamfight Tactics has one for each champion, without a key */
   slot?: string;
@@ -114,21 +120,22 @@ export function withFaces(things: Thing[]): Thing[] {
   );
 }
 
-/** VALORANT's names say an ability's key only in its id, and a skin line that came back is there once for each
- *  time: the first one leads to the others */
+/** VALORANT's names say an ability's key only in its id, and a skin line or a bundle that came back is there once for
+ *  each time: the first one leads to the others */
 export function readyForSearch(things: Thing[]): Thing[] {
-  const lines = new Set<string>();
+  const known = new Set<string>();
   return things.flatMap((thing) => {
     const { kind, key, name } = thing;
     if (kind === "ability") {
       const [, slot] = key.split("/");
       return [{ ...thing, slot: slot === "passive" ? "P" : slot }];
     }
-    if (kind !== "theme") {
+    if (kind !== "theme" && kind !== "bundle") {
       return [thing];
     }
-    const isKnown = lines.has(name);
-    lines.add(name);
+    const said = `${kind} ${name}`;
+    const isKnown = known.has(said);
+    known.add(said);
     return isKnown ? [] : [thing];
   });
 }
@@ -188,9 +195,13 @@ const KINDS = [
   "line",
   "move",
   "skin",
+  "bundle",
   "fuse",
   "stage",
   "finisher",
+  "pass",
+  "event",
+  "season",
   "card",
   "trait",
   "relic",

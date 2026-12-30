@@ -8,6 +8,8 @@ interface Named {
   /** the makers' name, the same in every language: "wushu" is Jett */
   id: string;
   name: string;
+  /** the game's own number of it, which the Riot API and matches have too */
+  uuid?: string;
 }
 
 interface InGame extends Named {
@@ -122,6 +124,93 @@ export interface Shield extends InGame {
   icon: Picture;
 }
 
+/** what a pass gives: a thing of a kind that has a page here */
+export type RewardKind =
+  | "skins"
+  | "buddies"
+  | "cards"
+  | "sprays"
+  | "titles"
+  | "flex"
+  | "currencies";
+
+export interface Reward {
+  kind: RewardKind;
+  /** null for the two that are in none of the files: "Random Title" and "Default Title" */
+  id: string | null;
+  name: string;
+  picture: Picture;
+  /** null where the files do not say how many */
+  amount: number | null;
+  /** everybody gets it, without buying the pass */
+  isFree: boolean;
+}
+
+export interface PassLevel {
+  /** what it takes to get here from the level before */
+  xp: number;
+  reward: Reward;
+}
+
+export interface Chapter {
+  /** what comes after the last chapter */
+  isEpilogue: boolean;
+  levels: PassLevel[];
+  /** what everybody gets at its end */
+  rewards: Reward[];
+}
+
+export type PassType = "battlepass" | "event" | "agent" | "newplayer";
+
+export interface Pass extends InGame {
+  type: PassType;
+  /** the act, the event or the agent that it belongs to */
+  of: { kind: "seasons" | "events" | "agents"; id: string } | null;
+  /** only few have one */
+  picture: Picture;
+  chapters: Chapter[];
+}
+
+/** a bundle of the shop. What is in it and what it costs is not in the files */
+export interface Bundle extends InGame {
+  /** "CAPSULE" */
+  subtitle: string;
+  /** texts of the shop, often empty */
+  details: string;
+  promotion: string;
+  picture: Picture;
+  /** the same at the front of the shop, and high instead of wide */
+  featured: Picture;
+  banner: Picture;
+}
+
+/** both in UTC: "2026-10-14T00:00:00Z" */
+export interface Dates {
+  start: string;
+  end: string;
+}
+
+export interface RankBorder {
+  level: number;
+  /** how many it takes */
+  wins: number;
+  picture: Picture;
+}
+
+/** an act, or the season it is in: since 2025 a year has two of those with the same name */
+export interface Season extends InGame, Dates {
+  /** "V26 // ACT VI" of an act; the files have only "ACT VI" of many (lib/valorant-seasons) */
+  name: string;
+  /** "DEFIANCE" of a season */
+  title: string;
+  type: "act" | "episode" | "era";
+  parent: string | null;
+  /** none for a season that is not played itself */
+  ranked: { borders: RankBorder[] } | null;
+}
+
+export interface GameEvent extends InGame, Dates {}
+
 /** everything there is, by file */
 export interface Lists {
   agents: Agent[];
@@ -139,6 +228,10 @@ export interface Lists {
   ranks: Rank[];
   shields: Shield[];
   currencies: Pictured[];
+  passes: Pass[];
+  bundles: Bundle[];
+  seasons: Season[];
+  events: GameEvent[];
 }
 
 export type Thing = Lists[ThingKind][number];

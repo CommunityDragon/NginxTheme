@@ -208,6 +208,10 @@ const agents = readNames(
     { kind: "theme", key: "theme_oni", name: "Oni" },
     { kind: "theme", key: "theme_oni2", name: "Oni" },
     { kind: "skin", key: "ak_oni2", name: "Oni Vandal", about: "Vandal" },
+    { kind: "bundle", key: "storefrontitem_oni", name: "Oni" },
+    { kind: "bundle", key: "storefrontitem_oni2", name: "Oni" },
+    { kind: "season", key: "season_v26_act6", name: "V26 // ACT VI" },
+    { kind: "pass", key: "contract_v26_act6", name: "Season 2026 // Act VI" },
     jett,
   ]),
 );
@@ -221,8 +225,13 @@ test("an agent of VALORANT is found by name, and an ability by the key it is on"
   assert.deepEqual(foundInValorant("updraft"), ["wushu/Q"]);
 });
 
-test("a skin line that came back is there once, before its skins", () => {
-  assert.deepEqual(foundInValorant("oni"), ["theme_oni", "ak_oni2"]);
+test("a skin line and a bundle that came back are there once, before the skins", () => {
+  assert.deepEqual(foundInValorant("oni"), ["theme_oni", "storefrontitem_oni", "ak_oni2"]);
+});
+
+test("an act is found by its name, after its battle pass", () => {
+  assert.deepEqual(foundInValorant("act vi"), ["contract_v26_act6", "season_v26_act6"]);
+  assert.deepEqual(foundInValorant("v26 // act vi"), ["season_v26_act6"]);
 });
 
 test("skins and what else players collect are found, a champion and a skin line stay on top", () => {

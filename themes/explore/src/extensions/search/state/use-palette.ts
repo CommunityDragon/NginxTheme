@@ -28,6 +28,7 @@ import { useText } from "./strings";
 import type { Row, SearchOpts, ShownResults } from "./types";
 import { useCopyFeedback } from "./use-copy-feedback";
 import { useCut } from "./use-cut";
+import { useIdThing } from "./use-id-thing";
 import { useLeaving } from "./use-leaving";
 import { useMotion } from "./use-motion";
 import { useQuery } from "./use-query";
@@ -40,11 +41,13 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
   const translation = useText(opts);
   const prefix = normalizePrefix(opts.patch, opts.prefix);
   const question = useQuery();
-  // a pasted path starts at the patch, whatever folder is open
+  // a pasted path starts at the patch, whatever folder is open, and an id is one of the whole patch
   const pasted = pastedPath(question.query);
   const asked = pasted || question.query;
+  const idThing = useIdThing(opts.patch, question.query);
   /** the folder searched ("" = the whole patch) */
-  const searchedFolder = prefix !== "" && question.scope === "dir" && !pasted ? prefix : "";
+  const isInFolder = prefix !== "" && question.scope === "dir" && !pasted && !idThing.isId;
+  const searchedFolder = isInFolder ? prefix : "";
   const copyFeedback = useCopyFeedback();
   const [recent, setRecent] = useState(loadRecent);
   const elements = useElements();
@@ -55,7 +58,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
   );
   const selection = useSelection(elements.list, question.query, searchedFolder);
   useCut(elements.list);
-  const leaving = useLeaving(isLoading(answer.loadStatus));
+  const leaving = useLeaving(isLoading(answer.loadStatus) || idThing.isFinding);
 
   // the rows: things found by name and files, or recents when the field is empty
   const empty = question.query.trim() === "";
@@ -66,6 +69,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
       patch: opts.patch,
       text: isWholePatch ? asked : "",
       hasFiles: results?.query === asked && results.items.length > 0,
+      withId: idThing.thing,
     },
     translation.tr,
   );
@@ -80,6 +84,8 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     rowCount: rows.length,
     thingCount: things.length,
     slow: leaving.slow,
+    isFindingId: idThing.isFinding,
+    hasIdFailed: idThing.hasFailed,
     canAskMore: question.canAskMore,
   });
   useNextShorterForm(facts.nextShorterForm, answer.setShorterForm);
@@ -93,6 +99,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     elements,
     question,
     answer,
+    idThing,
     selection,
     copyFeedback,
     leaving,
@@ -170,6 +177,7 @@ interface Composed {
   elements: Elements;
   question: ReturnType<typeof useQuery>;
   answer: ReturnType<typeof useResults>;
+  idThing: ReturnType<typeof useIdThing>;
   selection: ReturnType<typeof useSelection>;
   copyFeedback: ReturnType<typeof useCopyFeedback>;
   leaving: ReturnType<typeof useLeaving>;
@@ -267,6 +275,7 @@ function paletteState(palette: Composed) {
     },
     retry: () => {
       send({ type: "retry" });
+      palette.idThing.again();
       focusIn();
     },
     rowMove: (index: number, e: MouseEvent) => palette.selection.pointAt(index, e, chosen),

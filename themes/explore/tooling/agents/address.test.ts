@@ -67,4 +67,7 @@ test("every list is under a name on top", () => {
   assert.equal(tabOf("themes"), "skins");
   assert.equal(tabOf("titles"), "collection");
   assert.equal(tabOf("ranks"), "world");
+  assert.equal(tabOf("bundles"), "skins");
+  assert.equal(tabOf("passes"), "collection");
+  assert.equal(tabOf("seasons"), "world");
 });

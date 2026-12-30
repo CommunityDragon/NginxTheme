@@ -20,6 +20,9 @@ export interface SelectedFile {
 export const SELECTION_EVENT = "cd:sel";
 /** the pin list changed. Sent by details' pin button. */
 export const PINS_EVENT = "cd:pins";
+/** more of the listing's rows show their names, sizes and dates. Sent by boot (boot/rows.ts); vlist
+ *  fits the names. */
+export const ROWS_EVENT = "cd:rows";
 /** the listing's rows were reordered. Sent by sort; vlist and grid repaint. */
 export const SORT_EVENT = "cd:sort";
 /** the toolbar filter changed on a big listing. Sent by core/filter.ts; vlist filters. */
@@ -37,6 +40,7 @@ export const ADDED_FILE_ACTIONS_EVENT = "cd:added-file-actions";
 interface DocumentEvents {
   [SELECTION_EVENT]: SelectedFile | null;
   [PINS_EVENT]: undefined;
+  [ROWS_EVENT]: HTMLTableRowElement[];
   [SORT_EVENT]: undefined;
   /** the trimmed, lowercased query */
   [FILTER_EVENT]: string;

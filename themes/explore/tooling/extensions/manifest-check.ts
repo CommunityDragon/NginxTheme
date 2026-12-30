@@ -21,6 +21,7 @@ const CONTRIBUTION_FIELDS = new Set([
   "places",
   "triggers",
   "view",
+  "readsRows",
   "commands",
   "settings",
   "fileActions",

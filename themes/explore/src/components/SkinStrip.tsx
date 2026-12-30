@@ -2,6 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { SkinOption } from "../lib/champion-skins";
+import { smallPicture } from "../lib/small-picture";
 
 /** what the strip needs of a skin */
 type StripSkin = Pick<SkinOption, "number" | "name" | "tile">;
@@ -40,7 +41,11 @@ export const SkinStrip: FunctionComponent<SkinStripProps> = ({
             title={name}
             onClick={() => onPick(option.number)}
           >
-            {option.tile ? <img loading="lazy" src={option.tile} alt="" /> : option.number}
+            {option.tile ? (
+              <img loading="lazy" src={smallPicture(option.tile, 160) || option.tile} alt="" />
+            ) : (
+              option.number
+            )}
           </button>
         );
       })}

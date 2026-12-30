@@ -293,13 +293,15 @@ base class.
    - `locale`: the language. On a non-English page `boot.ts` then writes the blocking dictionary
      script ([i18n](#i18n-and-the-theme-without-a-flash));
    - `cd`: `window.CD`, built from `text` (strings), `shell` (the hero, the search labels, the
-     version pills), `crumbs` and `listing` (the rows nginx streams). Small inline calls in the page
-     (`<script>CD.fillHero()</script>`) use it.
-2. **fancyindex writes the folder's table** (`#list`). `boot/listing.ts` formats the rows as they
-   arrive.
+     version pills), `crumbs`, `rows` (the rows nginx streams) and `listing` (the finished table).
+     Small inline calls in the page (`<script>CD.fillHero()</script>`) use it.
+2. **fancyindex writes the folder's table** (`#list`). `boot/rows.ts` writes the names, sizes and
+   dates of the first 100 rows as they arrive.
 3. **`CD.enhanceListing()`**, an inline call in `_layout.html` right after the table, runs once on
-   the finished table. It marks rows, splits extensions into `span.x`, formats dates, counts rows,
-   and sets `isBigListing` above 3000 rows.
+   the finished table. It counts the rows, settles grid or list, and sets `isBigListing` above 3000
+   rows. The rows after the first 100 follow in the browser's idle time, or when the reader scrolls
+   near them; each lot is told with `cd:rows`. Above 3000 the vlist extension writes them itself. The
+   page of a view that takes the list's place for good (`view.center`) drops all rows.
 4. **Core**, `src/core/main.ts`, the only module script, deferred. It adds behaviour only. Its
    concerns run in import order:
    - `edge`, `nav`: the phone's edge-to-edge strip, and the nav's state on scroll;

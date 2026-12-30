@@ -59,6 +59,7 @@ const ONE_OF: Record<string, string> = {
   buddies: "buddy",
   currencies: "currency",
   flex: "flex",
+  passes: "pass",
 };
 
 /** "skin" of the skins */

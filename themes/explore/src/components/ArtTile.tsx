@@ -9,6 +9,8 @@ export interface ArtThing {
   lang?: string;
   /** the small picture's address, none for what the game has no picture of */
   source?: string;
+  /** in the place of a picture that the game does not have */
+  word?: string;
   /** classes of the picture: "is-round" for a circle, of which the tile shows the middle */
   look?: string;
   /** on the picture's corner: what a card costs */
@@ -50,11 +52,12 @@ export const tileHeight = ({ ratio }: TileShape, width: number) =>
 
 /** inside a link with the look of its shape; it has its size from the start */
 export const ArtTile: FunctionComponent<ArtTileProps> = ({ thing }) => {
-  const { name, lang, source, look, badge, count, about } = thing ?? {};
+  const { name, lang, source, word, look, badge, count, about } = thing ?? {};
   return (
     <>
       <span class={look ? `art-tile__picture ${look}` : "art-tile__picture"}>
         {source && <img src={source} alt="" loading="lazy" decoding="async" />}
+        {word && <span class="art-tile__word">{word}</span>}
         {badge !== undefined && <span class="art-tile__badge num">{badge}</span>}
         {count && <span class="art-tile__badge is-count num">×{count}</span>}
       </span>
