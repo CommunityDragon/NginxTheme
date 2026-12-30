@@ -1,5 +1,6 @@
 // Teamfight Tactics 20.1: a set of its own with a champion that costs more than any before, a trait of a style nobody
-// has seen, an item of a new kind, an augment of a new tier, a round that is none of the known ones, and new sounds.
+// has seen, an item of a new kind, an augment of a new tier, a round that is none of the known ones, and new sounds. For the
+// collection a little legend of a new species, an arena without a group, a boom of a new group, and more, of a new rarity.
 import {
   added,
   type Change,
@@ -89,6 +90,56 @@ const LISTS: Change[] = [
   ]),
 ];
 
+const LEGEND = "Folded Fox";
+const ARENA = "Paper Yard";
+const BOOM = "Confetti Storm";
+const PORTAL = "Out of the Envelope";
+const EMOTE = "Paper Cut";
+const ICON = "Crane Icon";
+const RARE = { rarity: "origamic", tags: [{ key: "foldsUp", name: "Folds up" }] };
+
+/** a legend has three levels, with a model each */
+const FOXES = [1, 2, 3].map((level): [string, Thing] => [
+  `akalidragon_beatmaker_tier${level}`,
+  {
+    ...RARE,
+    key: `paperfox_base_tier${level}`,
+    name: LEGEND,
+    species: { key: "species_paperfox", id: 9001, name: "Paper Fox" },
+    model: `paperfox_base_tier${level}`,
+  },
+]);
+
+const COLLECTION: Change[] = [
+  added(file("legends"), "legends", FOXES),
+  added(file("arenas"), "arenas", [
+    ["ionicspark", { ...RARE, key: "paperyard", name: ARENA, group: null, model: null }],
+  ]),
+  added(file("booms"), "booms", [
+    [
+      "space_laser_tier2",
+      {
+        ...RARE,
+        key: "confetti_tier1",
+        name: BOOM,
+        stars: 1,
+        group: { key: "paperworks", id: 9002, name: "Paperworks" },
+      },
+    ],
+  ]),
+  added(file("portals"), "portals", [
+    ["portal1_cyberpunk", { ...RARE, key: "portal1_envelope", name: PORTAL }],
+  ]),
+  added(file("emotes"), "emotes", [
+    ["9", { ...RARE, key: "990001", itemId: 990_001, name: EMOTE }],
+  ]),
+  added(file("icons"), "icons", [["5", { ...RARE, key: "990002", itemId: 990_002, name: ICON }]]),
+  added(file("collectibles"), "names", [
+    ["akalidragon_beatmaker_tier1", { key: "paperfox_base_tier1", name: LEGEND }],
+    ["ionicspark", { key: "paperyard", name: ARENA }],
+  ]),
+];
+
 /** the shop has champions for 6 gold, and the second stage a round of a new kind */
 const RULES: Change = {
   path: /^\/tft\/20\.1\/cdragon\/rules\.json$/,
@@ -148,7 +199,10 @@ const MOVING: Change[] = [
         kind: "lantern",
         package: "/Set_20/Lanterns/PaperLantern/DA_PaperLantern",
       });
-      return { ...rest, models: [...models, champion, lantern] };
+      const foxes = FOXES.map(([like, { key }]) =>
+        twinOf(models, like, { key, file: `${key}.glb` }),
+      );
+      return { ...rest, models: [...models, champion, lantern, ...foxes] };
     },
   },
   {
@@ -159,6 +213,12 @@ const MOVING: Change[] = [
         ...index.lists,
         twinOf(index.lists, "elise", { id: "vexora", champions: ["vexora"] }),
         { id: "weather_paperrain", kind: "weather", voice: 0, effects: 5 },
+        // one that no list has a name for but the collection's
+        twinOf(index.lists, "arena_choncc", {
+          id: "arena_paperyard",
+          itemIds: [990_003],
+          name: "",
+        }),
       ],
     }),
   },
@@ -184,8 +244,29 @@ const PATCH = versionAdded("tft", VERSION, {
   fresh: [
     { kind: "champions", list: [inChanges(2001, CHAMPION, PICTURE)] },
     { kind: "lanterns", list: [inChanges(2002, "Paper Lantern", PICTURE)] },
+    { kind: "companions", list: [{ ...inChanges(2004, LEGEND, PICTURE), rarity: "origamic" }] },
   ],
   changed: [
+    {
+      kind: "arenas",
+      entries: [
+        {
+          ...inChanges(2005, ARENA, PICTURE),
+          parts: [
+            {
+              changes: [
+                { what: "rarity", from: { en: "Epic" }, to: { en: "Origamic" } },
+                {
+                  what: "features",
+                  from: [],
+                  to: [{ id: 0, key: "foldsUp", name: { en: "Folds up" } }],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
     {
       kind: "encounters",
       entries: [
@@ -212,10 +293,13 @@ export const TEAMFIGHT_TACTICS: Game = {
     ...patchMoves("tft", VERSION, LIKE),
     [/vexora20/, "elise19"],
     [/lantern_paper/, "minion_krug19"],
+    // the page finds the pictures of a monster in its folder
+    [/set_20\/content\/lanterns\/paperlantern/, "set_19/content/minions/minion_krug19"],
     [/vexora/, "elise"],
+    [/paperfox_base/, "akalidragon_beatmaker"],
     [/weather_paperrain/, "vfx_shared"],
   ],
-  changes: [...LISTS, RULES, PLANNER, ...MOVING, ...PATCH],
+  changes: [...LISTS, ...COLLECTION, RULES, PLANNER, ...MOVING, ...PATCH],
   raw: [
     "vexora",
     "emberchoir",
@@ -227,6 +311,10 @@ export const TEAMFIGHT_TACTICS: Game = {
     "celestial",
     "paperDuel",
     "lanternlit",
+    "paperfox",
+    "paperyard",
+    "origamic",
+    "foldsUp",
   ],
   pages: [
     { path: "/tft/", words: [VERSION] },
@@ -246,17 +334,35 @@ export const TEAMFIGHT_TACTICS: Game = {
     { path: "?view=tftset&show=shop&champion=vexora", pictures: [CHAMPION] },
     { path: "?view=tftplan", pictures: [CHAMPION] },
     { path: "?view=tftplan#team=Vexora", pictures: [CHAMPION, TRAIT] },
+    { path: "?view=collection", pictures: [LEGEND], words: ["Origamic"], choices: ["Paper Fox"] },
+    { path: "?view=collection&of=species_paperfox", pictures: [LEGEND], words: ["Origamic"] },
+    {
+      path: "?view=collection&legend=paperfox_base&stars=2",
+      pictures: [LEGEND],
+      words: ["Paper Fox", "Origamic", "Folds up"],
+    },
+    { path: "?view=collection&show=arenas", pictures: [ARENA], words: ["Others", "Origamic"] },
+    { path: "?view=collection&arena=paperyard", pictures: [ARENA], words: ["Origamic"] },
+    { path: "?view=collection&show=booms", pictures: [BOOM] },
+    { path: "?view=collection&boom=confetti", pictures: [BOOM], words: ["Folds up"] },
+    { path: "?view=collection&show=portals&rarity=origamic", pictures: [PORTAL] },
+    { path: "?view=collection&show=emotes&rarity=origamic", pictures: [EMOTE] },
+    { path: "?view=collection&icon=990002", pictures: [ICON], words: ["Folds up"] },
+    { path: "?view=models&show=legends&q=fold", pictures: [LEGEND] },
+    { path: "?view=models&model=paperfox_base_tier1", words: [LEGEND] },
     { path: "?view=models", pictures: [CHAMPION] },
     { path: "?view=models&model=vexora20", words: [CHAMPION] },
-    { path: "?view=models&show=monsters", words: ["Paper Lantern"] },
+    { path: "?view=models&show=monsters", pictures: ["Paper Lantern"] },
     { path: "?view=sounds&list=vexora", pictures: [CHAMPION], words: ["Lanternlit"] },
     { path: "?view=sounds&list=weather_paperrain", words: ["Paperrain"] },
     {
       path: "?view=changes",
-      pictures: [CHAMPION, "Paper Lantern", "Rain of Paper"],
-      words: [VERSION, "Lanterns", "Encounters", "Fold time"],
+      pictures: [CHAMPION, "Paper Lantern", "Rain of Paper", LEGEND, ARENA],
+      words: [VERSION, "Lanterns", "Encounters", "Fold time", "Origamic", "Folds up"],
     },
     { path: "", search: "vexora", pictures: [CHAMPION] },
     { path: "", search: "cinder", pictures: [ITEM] },
+    { path: "", search: "folded", pictures: [LEGEND] },
+    { path: "", search: "paper yard", pictures: [ARENA] },
   ],
 };

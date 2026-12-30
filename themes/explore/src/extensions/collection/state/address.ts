@@ -1,6 +1,6 @@
 // What the page shows, and its address: ?view=collection for all little legends, and &show=arenas, &show=booms
 // and so on for the other lists. &legend=chibiahri_base_classic is one of them, by its key without the level, and
-// &stars=2 the picked level. The filters stand beside it: &of=chibiahri&rarity=mythic&feature=transformation&q=ahri.
+// &stars=2 the picked level. The filters stand beside it: &of=species_ahri&rarity=mythic&feature=transformation&q=ahri.
 import { createListAddress } from "../../../lib/list-address.ts";
 import { COLLECTION, type CollectionKind } from "../../../lib/tft-collection.ts";
 

@@ -53,21 +53,21 @@ importing each other. How to write a function and space it:
 
 ### `src/`
 
-| Folder                 | What it holds                                                                                                                                                                                                                                                                                      |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`           | the pages: `_layout.html` (the frame), `_listing.html`, `index.html` (home), `_404.html`, `_500.html`                                                                                                                                                                                              |
-| `src/parts/`           | what the pages include: `sprite.svg`, `err.html` and `nf.html` (the status pages' cards), `status-style.html`                                                                                                                                                                                      |
-| `src/boot/`            | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                                                                                   |
-| `src/core/`            | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `theme`, `popover`, `filter`, `toast`, `route`, `i18n`                                                                                                                                                         |
-| `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                                           |
-| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
-| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                            |
-| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/` and `lib/effects/` (what the 3D viewers share) and `lib/search/` (the search engine)        |
-| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                          |
-| `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                     |
-| `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                      |
-| `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                                  |
-| `src/types.d.ts`       | the `window.CD` type (`CDGlobal`) and the virtual modules' types                                                                                                                                                                                                                                   |
+| Folder                 | What it holds                                                                                                                                                                                                                                                                                                    |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`           | the pages: `_layout.html` (the frame), `_listing.html`, `index.html` (home), `_404.html`, `_500.html`                                                                                                                                                                                                            |
+| `src/parts/`           | what the pages include: `sprite.svg`, `err.html` and `nf.html` (the status pages' cards), `status-style.html`                                                                                                                                                                                                    |
+| `src/boot/`            | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                                                                                                 |
+| `src/core/`            | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `theme`, `popover`, `filter`, `toast`, `route`, `i18n`                                                                                                                                                                       |
+| `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                                                         |
+| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `collection`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
+| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                                          |
+| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/` and `lib/effects/` (what the 3D viewers share) and `lib/search/` (the search engine)                      |
+| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                                        |
+| `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                                   |
+| `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                                    |
+| `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                                                |
+| `src/types.d.ts`       | the `window.CD` type (`CDGlobal`) and the virtual modules' types                                                                                                                                                                                                                                                 |
 
 Two that the names don't give away: the home's next-patch block is part of `land` (class `np`,
 styles in `extensions/land/home.css`), and `patch` is the crumb's patch picker.
@@ -743,15 +743,44 @@ them in the viewer above. The lists, the filter and the addresses are the ones o
 - **Colours.** All colours of a model are in its one `.glb` (`KHR_materials_variants`), so another one is
   there at once. `outfit` unpacks the pictures of a colour when the pointer comes near it, and keeps those of
   the last three. The address has it as `&colour=`.
-- **Names.** For TFT, the set's file (`cdragon/tft/`) names the champions, and League's client files name
-  the little legends and arenas, by the name of a picture. Where that differs from the model's, `names` has a
-  line for it: add one there when a new legend shows its key as words. VALORANT's, 2XKO's and Runeterra's come
-  from the files of the same version by the id that the model has. Without these files the page still works.
+- **Names.** For TFT, the set's file (`cdragon/tft/`) names the champions, and the lists of what players
+  collect name the little legends and arenas, by the key of the model (`lib/tft-owned.ts`). VALORANT's, 2XKO's
+  and Runeterra's come from the files of the same version by the id that the model has. Without these files the
+  page still works, and shows the makers' name as words (`names`).
+- **Monsters.** No file lists TFT's monsters. Their pictures are found in the folder that the model names.
 - **Links to a model.** `components/ModelLink.tsx` asks whether the file is there before it shows, as the
   list of all models is too large for one link. Runeterra's files are named after the makers' names and not
   after the things: with `isListed` the link looks into its list, which is short.
 - **What is missing.** What could not be made has no `file` in the list: for TFT the page says so on the
   stage, and the others leave it out.
+
+### What players of TFT collect (`collection`)
+
+`?view=collection` on a version of Teamfight Tactics since 18.7 has the little legends, arenas, booms, portals,
+emotes and icons of TFT's own client: a list each (`&show=arenas`), and a page for each thing
+(`&legend=chibiahri_base_classic&stars=2`) with its levels, its files, and the ways to its 3D model, its sounds
+and its short links. The server writes a file for each list and language, `cdragon/<list>/<language>.json`, and
+the page reads one when its tab is opened. Its tests are in `tooling/collection/`.
+
+| Files                                 | What they do                                                                                       |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `lib/tft-collection.ts`               | which lists there are and since when, and what a key says: its look, its level, what kind it is of |
+| `lib/tft-owned.ts`                    | names and pictures from the lists for other pages: the models, the sounds                          |
+| `extensions/collection/state/address` | the tabs, the filters and the shareable address                                                    |
+| `extensions/collection/state/files`   | what a list holds                                                                                  |
+| `extensions/collection/state/library` | loads a list, and puts the levels of a legend or a boom together                                   |
+| `extensions/collection/state/lists`   | the headings, the filters that have something to choose from, and what fits them                   |
+| `extensions/collection/state/english` | the English names, loaded when somebody types on a page in another language                        |
+| `extensions/collection/state/sounds`  | whether there are sounds of a thing, and where                                                     |
+
+- **Nothing is listed by name.** Species, groups, features and names are the files' own. A rarity has a word in
+  `i18n/` (`rarity_<its key>`), and without one shows the makers' word. A filter is there when a list has
+  something to choose from.
+- **One thing has several levels.** Their keys differ only in the end (`_tier2`), and the page of a thing is at the
+  key without it. It has the name of the first level that has one: some have none yet.
+- **Before 18.7** there are no lists. The page says so and leads to the newest version, and `tft-owned` takes the names
+  from League's client files for the pages about models and sounds.
+- **Links to it** are `collectionPageUrl()`, on versions with `hasCollection()`.
 
 ### The map viewer (`map`)
 
