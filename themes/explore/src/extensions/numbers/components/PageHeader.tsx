@@ -4,7 +4,7 @@ import { ShortLinksChip } from "../../../components/ShortLinksChip";
 import { ThingHeader } from "../../../components/ThingHeader";
 import type { Translate } from "../../../lib/dict";
 import { isCopy, PARAMETERS } from "../state/address";
-import { rowsOf } from "../state/lists";
+import { pictureOf, rowsOf } from "../state/lists";
 import type { NumbersState } from "../state/numbers";
 
 /** PageHeader's props */
@@ -20,7 +20,8 @@ export interface PageHeaderProps {
 /** what the short links call a rune; the other kinds have the same name there */
 const RUNE = "perk";
 
-/** the picture and the name from the list, which is there first most of the time */
+/** the picture and the name from the list, which is there first most of the time; what only another mode has is not
+ *  in it */
 export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
   const { t, state, subtitle, children } = props;
   const { kind, key } = state.picks.value;
@@ -30,7 +31,7 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
 
   return (
     <ThingHeader
-      icon={listed?.icon}
+      icon={listed?.icon ?? pictureOf(state.patch, own?.icon)}
       look={kind === "augments" ? "is-sign" : undefined}
       label={t(kind)}
       name={listed?.name ?? own?.name ?? state.history.name.value}
