@@ -2,10 +2,13 @@
 import type { FunctionComponent } from "preact";
 import { FilterChips } from "../../../components/FilterChips";
 import { KindBar } from "../../../components/KindBar";
+import { PictureMenu } from "../../../components/PictureMenu";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
+import { fightersLocale } from "../../../lib/two-xko";
 import { COLLECTIBLES, TABS, tabOf } from "../state/address";
 import type { FightersState } from "../state/fighters";
+import { zipsOf } from "../state/picture-zips";
 import { CollectiblePage } from "./CollectiblePage";
 import { FighterPage } from "./FighterPage";
 import { FilterBar } from "./FilterBar";
@@ -30,6 +33,7 @@ export const FightersView: FunctionComponent<FightersViewProps> = ({ t, state })
         shown={tab}
         onShow={(id) => state.pick({ kind: TABS.find((one) => one === id) ?? "fighters", key: "" })}
       >
+        <PictureMenu groups={zipsOf(t)} locale={fightersLocale()} />
         <VersionSelect label={t("version")} state={state} />
       </KindBar>
       {tab === "collectibles" && (

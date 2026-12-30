@@ -419,6 +419,27 @@
     "prop": "Eigenschaftsdatei",
     "typed": "{x}-Datei"
   },
+  "pictures": {
+    "button": "Bilder",
+    "hint": "Alle Bilder einer Art herunterladen",
+    "missing": "Nicht in dieser Version",
+    "pictures": "Bilder",
+    "icons": "Symbole",
+    "iconsLarge": "Große Symbole",
+    "abilities": "Fähigkeitssymbole",
+    "portraits": "Porträts",
+    "splashes": "Splash-Arts",
+    "centered": "Splash-Arts, Champion in der Mitte",
+    "tiles": "Kacheln",
+    "loading": "Ladebildschirme",
+    "chromas": "Chromas",
+    "colours": "In jeder Farbe",
+    "wide": "Breit",
+    "small": "Klein",
+    "minimaps": "Minikarten",
+    "collectible": "Sammelbar",
+    "others": "Aufgestiegen oder erschaffen"
+  },
   "grid": {
     "view": "Ansicht",
     "list": "Liste",

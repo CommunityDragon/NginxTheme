@@ -419,6 +419,27 @@
     "prop": "Tulajdonságfájl",
     "typed": "{x}-fájl"
   },
+  "pictures": {
+    "button": "Képek",
+    "hint": "Egy fajta összes képének letöltése",
+    "missing": "Ebben a verzióban nincs",
+    "pictures": "Képek",
+    "icons": "Ikonok",
+    "iconsLarge": "Nagy ikonok",
+    "abilities": "Képességikonok",
+    "portraits": "Portrék",
+    "splashes": "Splash artok",
+    "centered": "Középre igazított splash artok",
+    "tiles": "Csempék",
+    "loading": "Töltőképernyők",
+    "chromas": "Kromák",
+    "colours": "Minden színben",
+    "wide": "Széles",
+    "small": "Kicsi",
+    "minimaps": "Minitérképek",
+    "collectible": "Gyűjthető",
+    "others": "Szintet lépett vagy létrehozott"
+  },
   "grid": {
     "view": "Nézet",
     "list": "Lista",

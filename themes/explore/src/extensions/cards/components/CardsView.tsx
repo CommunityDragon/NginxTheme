@@ -1,11 +1,14 @@
 // The view's main column: a list with its filters, or one of its things.
 import type { FunctionComponent } from "preact";
 import { KindBar } from "../../../components/KindBar";
+import { PictureMenu } from "../../../components/PictureMenu";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
+import { cardsLocale } from "../../../lib/runeterra";
 import { KINDS } from "../state/address";
 import type { CardsState } from "../state/cards";
 import type { Adventure, Card, Champion, Item, Power, Relic } from "../state/files";
+import { zipsOf } from "../state/picture-zips";
 import { AdventurePage } from "./AdventurePage";
 import { CardPage } from "./CardPage";
 import { ChampionPage } from "./ChampionPage";
@@ -31,6 +34,7 @@ export const CardsView: FunctionComponent<CardsViewProps> = ({ t, state }) => {
         shown={kind}
         onShow={(id) => state.pick({ kind: KINDS.find((one) => one === id) ?? "cards", key: "" })}
       >
+        <PictureMenu groups={zipsOf(t)} locale={cardsLocale()} />
         <VersionSelect label={t("version")} state={state} />
       </KindBar>
       <div key={`${kind}/${key}`} class="view-page">

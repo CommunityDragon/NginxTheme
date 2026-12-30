@@ -1,0 +1,107 @@
+/* All pictures of one kind as a zip (components/PictureMenu.tsx) */
+.picture-menu {
+  position: relative;
+  margin-left: auto;
+}
+.numbers-bar .picture-menu + * {
+  margin-left: 0;
+}
+.picture-menu .picture-menu__button {
+  height: 36px;
+}
+.picture-menu__button .i {
+  color: var(--faint);
+}
+.picture-menu .picture-menu__button[aria-expanded="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.picture-menu__list {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 270px;
+  max-height: min(520px, 70vh);
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow), var(--edge);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+/* a line between things with several kinds and what comes next */
+.picture-menu__group:has(h3) + .picture-menu__group,
+.picture-menu__group + .picture-menu__group:has(h3) {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--hover-strong);
+}
+.picture-menu__list h3 {
+  margin: 0;
+  padding: 6px 10px 4px;
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+.picture-menu__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 550;
+}
+.picture-menu__row:any-link:hover {
+  background: var(--hover-strong);
+}
+.picture-menu__row:any-link:active {
+  opacity: 0.65;
+}
+.picture-menu__row.is-missing {
+  color: var(--faint);
+}
+.picture-menu__row small {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* a phone: the row over the page is as wide as the page, and so is the list */
+@media (max-width: 640px) {
+  .numbers-bar:has(.picture-menu) {
+    position: relative;
+  }
+  .picture-menu {
+    position: static;
+    margin-left: 0;
+  }
+  .picture-menu__list {
+    right: 0;
+    left: 0;
+    width: auto;
+  }
+  .picture-menu__button span {
+    display: none;
+  }
+  /* beside the button, and nothing else in their row */
+  .numbers-bar .picture-menu + * {
+    flex: 1 1 calc(100% - 60px);
+    width: 0;
+  }
+}
+@media (pointer: coarse) {
+  .picture-menu .picture-menu__button {
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+  }
+  .picture-menu__row {
+    min-height: 44px;
+  }
+}

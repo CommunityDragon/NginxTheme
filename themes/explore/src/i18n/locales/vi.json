@@ -409,6 +409,27 @@
     "prop": "Tệp thuộc tính",
     "typed": "Tệp {x}"
   },
+  "pictures": {
+    "button": "Hình ảnh",
+    "hint": "Tải xuống mọi hình ảnh của một loại",
+    "missing": "Không có trong phiên bản này",
+    "pictures": "Hình ảnh",
+    "icons": "Biểu tượng",
+    "iconsLarge": "Biểu tượng lớn",
+    "abilities": "Biểu tượng kỹ năng",
+    "portraits": "Chân dung",
+    "splashes": "Ảnh nền",
+    "centered": "Ảnh nền căn giữa",
+    "tiles": "Ô ảnh",
+    "loading": "Màn hình tải",
+    "chromas": "Đa sắc",
+    "colours": "Mọi màu",
+    "wide": "Ngang",
+    "small": "Nhỏ",
+    "minimaps": "Bản đồ nhỏ",
+    "collectible": "Sưu tầm được",
+    "others": "Lên cấp hoặc được tạo ra"
+  },
   "grid": {
     "view": "Chế độ xem",
     "list": "Danh sách",

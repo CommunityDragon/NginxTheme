@@ -419,6 +419,27 @@
     "prop": "Özellik dosyası",
     "typed": "{x} dosyası"
   },
+  "pictures": {
+    "button": "Görseller",
+    "hint": "Bir türün tüm görsellerini indir",
+    "missing": "Bu sürümde yok",
+    "pictures": "Görseller",
+    "icons": "Simgeler",
+    "iconsLarge": "Büyük simgeler",
+    "abilities": "Yetenek simgeleri",
+    "portraits": "Portreler",
+    "splashes": "Kapak resimleri",
+    "centered": "Ortalanmış kapak resimleri",
+    "tiles": "Karolar",
+    "loading": "Yükleme ekranları",
+    "chromas": "Renkli paketler",
+    "colours": "Her renkte",
+    "wide": "Geniş",
+    "small": "Küçük",
+    "minimaps": "Mini haritalar",
+    "collectible": "Koleksiyonluk",
+    "others": "Seviye atlamış veya yaratılmış"
+  },
   "grid": {
     "view": "Görünüm",
     "list": "Liste",

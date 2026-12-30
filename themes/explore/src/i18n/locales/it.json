@@ -429,6 +429,27 @@
     "prop": "File di proprietà",
     "typed": "File {x}"
   },
+  "pictures": {
+    "button": "Immagini",
+    "hint": "Scarica tutte le immagini di un tipo",
+    "missing": "Non in questa versione",
+    "pictures": "Immagini",
+    "icons": "Icone",
+    "iconsLarge": "Icone grandi",
+    "abilities": "Icone delle abilità",
+    "portraits": "Ritratti",
+    "splashes": "Splash art",
+    "centered": "Splash art centrate",
+    "tiles": "Riquadri",
+    "loading": "Schermate di caricamento",
+    "chromas": "Chroma",
+    "colours": "In ogni colore",
+    "wide": "Larghe",
+    "small": "Piccole",
+    "minimaps": "Minimappe",
+    "collectible": "Collezionabili",
+    "others": "Salite di livello o create"
+  },
   "grid": {
     "view": "Vista",
     "list": "Elenco",

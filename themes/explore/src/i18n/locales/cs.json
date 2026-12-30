@@ -439,6 +439,27 @@
     "prop": "Soubor vlastností",
     "typed": "Soubor {x}"
   },
+  "pictures": {
+    "button": "Obrázky",
+    "hint": "Stáhnout všechny obrázky jednoho druhu",
+    "missing": "V této verzi není",
+    "pictures": "Obrázky",
+    "icons": "Ikony",
+    "iconsLarge": "Velké ikony",
+    "abilities": "Ikony schopností",
+    "portraits": "Portréty",
+    "splashes": "Splash arty",
+    "centered": "Splash arty na střed",
+    "tiles": "Dlaždice",
+    "loading": "Načítací obrazovky",
+    "chromas": "Barevné varianty",
+    "colours": "Ve všech barvách",
+    "wide": "Široké",
+    "small": "Malé",
+    "minimaps": "Minimapy",
+    "collectible": "Sběratelské",
+    "others": "Vylepšené nebo vytvořené"
+  },
   "grid": {
     "view": "Zobrazení",
     "list": "Seznam",

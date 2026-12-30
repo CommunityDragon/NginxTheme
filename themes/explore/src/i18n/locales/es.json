@@ -429,6 +429,27 @@
     "prop": "Archivo de propiedades",
     "typed": "Archivo {x}"
   },
+  "pictures": {
+    "button": "Imágenes",
+    "hint": "Descargar todas las imágenes de un tipo",
+    "missing": "No está en esta versión",
+    "pictures": "Imágenes",
+    "icons": "Iconos",
+    "iconsLarge": "Iconos grandes",
+    "abilities": "Iconos de habilidades",
+    "portraits": "Retratos",
+    "splashes": "Ilustraciones",
+    "centered": "Ilustraciones centradas",
+    "tiles": "Recuadros",
+    "loading": "Pantallas de carga",
+    "chromas": "Chromas",
+    "colours": "En todos los colores",
+    "wide": "Anchas",
+    "small": "Pequeñas",
+    "minimaps": "Minimapas",
+    "collectible": "Coleccionables",
+    "others": "Con subida de nivel o creadas"
+  },
   "grid": {
     "view": "Vista",
     "list": "Lista",

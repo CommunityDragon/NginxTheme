@@ -409,6 +409,27 @@
     "prop": "屬性檔",
     "typed": "{x} 檔案"
   },
+  "pictures": {
+    "button": "圖片",
+    "hint": "下載一類圖片",
+    "missing": "這個版本沒有",
+    "pictures": "圖片",
+    "icons": "圖示",
+    "iconsLarge": "大圖示",
+    "abilities": "技能圖示",
+    "portraits": "立繪",
+    "splashes": "原畫",
+    "centered": "原畫（英雄置中）",
+    "tiles": "小圖",
+    "loading": "載入畫面",
+    "chromas": "炫彩造型",
+    "colours": "所有顏色",
+    "wide": "寬圖",
+    "small": "小尺寸",
+    "minimaps": "小地圖",
+    "collectible": "可收藏",
+    "others": "升級後和衍生的卡牌"
+  },
   "grid": {
     "view": "檢視",
     "list": "清單",

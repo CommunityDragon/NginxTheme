@@ -419,6 +419,27 @@
     "prop": "Property file",
     "typed": "{x} file"
   },
+  "pictures": {
+    "button": "Pictures",
+    "hint": "Download all pictures of one kind",
+    "missing": "Not in this version",
+    "pictures": "Pictures",
+    "icons": "Icons",
+    "iconsLarge": "Large icons",
+    "abilities": "Ability icons",
+    "portraits": "Portraits",
+    "splashes": "Splash arts",
+    "centered": "Centered splash arts",
+    "tiles": "Tiles",
+    "loading": "Loading screens",
+    "chromas": "Chromas",
+    "colours": "In every colour",
+    "wide": "Wide",
+    "small": "Small",
+    "minimaps": "Minimaps",
+    "collectible": "Collectible",
+    "others": "Levelled up or created"
+  },
   "grid": {
     "view": "View",
     "list": "List",

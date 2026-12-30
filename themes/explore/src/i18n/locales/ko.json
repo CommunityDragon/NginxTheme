@@ -409,6 +409,27 @@
     "prop": "속성 파일",
     "typed": "{x} 파일"
   },
+  "pictures": {
+    "button": "이미지",
+    "hint": "한 종류의 이미지를 모두 다운로드",
+    "missing": "이 버전에는 없음",
+    "pictures": "이미지",
+    "icons": "아이콘",
+    "iconsLarge": "큰 아이콘",
+    "abilities": "스킬 아이콘",
+    "portraits": "초상화",
+    "splashes": "스플래시 아트",
+    "centered": "중앙 정렬 스플래시 아트",
+    "tiles": "타일",
+    "loading": "로딩 화면",
+    "chromas": "크로마",
+    "colours": "모든 색상",
+    "wide": "가로형",
+    "small": "소형",
+    "minimaps": "미니맵",
+    "collectible": "수집 가능",
+    "others": "레벨 업 또는 생성된 카드"
+  },
   "grid": {
     "view": "보기",
     "list": "목록",

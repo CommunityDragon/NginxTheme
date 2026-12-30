@@ -409,6 +409,27 @@
     "prop": "属性文件",
     "typed": "{x} 文件"
   },
+  "pictures": {
+    "button": "图片",
+    "hint": "下载一类图片",
+    "missing": "这个版本没有",
+    "pictures": "图片",
+    "icons": "图标",
+    "iconsLarge": "大图标",
+    "abilities": "技能图标",
+    "portraits": "立绘",
+    "splashes": "原画",
+    "centered": "原画（英雄居中）",
+    "tiles": "小图",
+    "loading": "加载界面",
+    "chromas": "炫彩",
+    "colours": "所有颜色",
+    "wide": "宽图",
+    "small": "小尺寸",
+    "minimaps": "小地图",
+    "collectible": "可收藏",
+    "others": "升级后和衍生的卡牌"
+  },
   "grid": {
     "view": "视图",
     "list": "列表",

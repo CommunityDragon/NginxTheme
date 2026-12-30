@@ -2,8 +2,11 @@
 import type { FunctionComponent } from "preact";
 import { AugmentTints } from "../../../components/AugmentTints";
 import { KindBar } from "../../../components/KindBar";
+import { PictureMenu } from "../../../components/PictureMenu";
 import type { Translate } from "../../../lib/dict";
+import { setLocale } from "../../../lib/tft-set";
 import { KINDS, listOf } from "../state/address";
+import { zipsOf } from "../state/picture-zips";
 import type { SetState } from "../state/tftset";
 import { AugmentPage } from "./AugmentPage";
 import { AugmentsOverview } from "./AugmentsOverview";
@@ -48,6 +51,8 @@ export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => 
         }
         filter={hasFilter ? inBar : undefined}
       >
+        {/* the sets of when it was a part of League have no zips */}
+        {!state.isOld && <PictureMenu groups={zipsOf(t)} locale={setLocale(state.version)} />}
         <SetSelect t={t} choice={state.choice} />
       </KindBar>
 

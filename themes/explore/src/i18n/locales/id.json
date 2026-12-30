@@ -409,6 +409,27 @@
     "prop": "File properti",
     "typed": "File {x}"
   },
+  "pictures": {
+    "button": "Gambar",
+    "hint": "Unduh semua gambar dari satu jenis",
+    "missing": "Tidak ada di versi ini",
+    "pictures": "Gambar",
+    "icons": "Ikon",
+    "iconsLarge": "Ikon besar",
+    "abilities": "Ikon kemampuan",
+    "portraits": "Potret",
+    "splashes": "Splash art",
+    "centered": "Splash art di tengah",
+    "tiles": "Ubin",
+    "loading": "Layar pemuatan",
+    "chromas": "Chroma",
+    "colours": "Dalam setiap warna",
+    "wide": "Lebar",
+    "small": "Kecil",
+    "minimaps": "Peta mini",
+    "collectible": "Dapat dikoleksi",
+    "others": "Naik level atau dibuat"
+  },
   "grid": {
     "view": "Tampilan",
     "list": "Daftar",

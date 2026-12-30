@@ -429,6 +429,27 @@
     "prop": "Fichier de propriétés",
     "typed": "Fichier {x}"
   },
+  "pictures": {
+    "button": "Images",
+    "hint": "Télécharger toutes les images d'un type",
+    "missing": "Absent de cette version",
+    "pictures": "Images",
+    "icons": "Icônes",
+    "iconsLarge": "Grandes icônes",
+    "abilities": "Icônes des compétences",
+    "portraits": "Portraits",
+    "splashes": "Splash arts",
+    "centered": "Splash arts centrés",
+    "tiles": "Vignettes",
+    "loading": "Écrans de chargement",
+    "chromas": "Chromas",
+    "colours": "Dans chaque couleur",
+    "wide": "Larges",
+    "small": "Petites",
+    "minimaps": "Mini-cartes",
+    "collectible": "À collectionner",
+    "others": "Niveau supérieur ou créées"
+  },
   "grid": {
     "view": "Affichage",
     "list": "Liste",

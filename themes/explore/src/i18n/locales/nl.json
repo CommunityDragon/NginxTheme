@@ -419,6 +419,27 @@
     "prop": "Eigenschapsbestand",
     "typed": "{x}-bestand"
   },
+  "pictures": {
+    "button": "Afbeeldingen",
+    "hint": "Alle afbeeldingen van één soort downloaden",
+    "missing": "Niet in deze versie",
+    "pictures": "Afbeeldingen",
+    "icons": "Pictogrammen",
+    "iconsLarge": "Grote pictogrammen",
+    "abilities": "Pictogrammen van vaardigheden",
+    "portraits": "Portretten",
+    "splashes": "Splash-arts",
+    "centered": "Splash-arts, kampioen in het midden",
+    "tiles": "Tegels",
+    "loading": "Laadschermen",
+    "chromas": "Chroma's",
+    "colours": "In elke kleur",
+    "wide": "Breed",
+    "small": "Klein",
+    "minimaps": "Minikaarten",
+    "collectible": "Verzamelbaar",
+    "others": "Hoger niveau of gemaakt"
+  },
   "grid": {
     "view": "Weergave",
     "list": "Lijst",

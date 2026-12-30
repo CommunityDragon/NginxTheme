@@ -1,8 +1,11 @@
 // The view's main column: a list with its filters, or one of its things.
 import type { FunctionComponent } from "preact";
 import { KindBar } from "../../../components/KindBar";
+import { PictureMenu } from "../../../components/PictureMenu";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
+import { skinsLocale } from "../../../lib/skins";
+import { zipsOf } from "../state/picture-zips";
 import type { SkinsState } from "../state/skins";
 import { CollectiblePage } from "./CollectiblePage";
 import { FilterBar } from "./FilterBar";
@@ -28,6 +31,7 @@ export const SkinsView: FunctionComponent<SkinsViewProps> = ({ t, state }) => {
         shown={kind}
         onShow={(id) => state.pick({ kind: kinds.find((one) => one === id) ?? kind, key: "" })}
       >
+        <PictureMenu groups={zipsOf(t)} locale={skinsLocale()} />
         <VersionSelect label={t("version")} state={state} />
       </KindBar>
       <div key={`${kind}/${key}`} class="view-page">

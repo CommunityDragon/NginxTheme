@@ -2,12 +2,15 @@
 // game mode where the page has no links for it, and on a phone a filter over the overview.
 import type { FunctionComponent } from "preact";
 import { KindBar } from "../../../components/KindBar";
+import { PictureMenu } from "../../../components/PictureMenu";
 import type { Translate } from "../../../lib/dict";
 import { TEST_SERVER } from "../../../lib/versions";
 import { KINDS } from "../state/address";
+import { locale } from "../state/files";
 import { modeName, USUAL_MODE } from "../state/modes";
 import { patchName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
+import { zipsOf } from "../state/picture-zips";
 import { Choice } from "./Choice";
 
 /** TopBar's props */
@@ -39,6 +42,7 @@ export const TopBar: FunctionComponent<TopBarProps> = ({ t, state }) => {
           : undefined
       }
     >
+      <PictureMenu groups={zipsOf(t)} locale={locale} />
       <div class="numbers-choices">
         <PatchChoice t={t} state={state} />
         {key !== "" && <SinceChoice t={t} state={state} />}

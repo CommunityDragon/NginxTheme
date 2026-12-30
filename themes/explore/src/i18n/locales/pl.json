@@ -439,6 +439,27 @@
     "prop": "Plik właściwości",
     "typed": "Plik {x}"
   },
+  "pictures": {
+    "button": "Obrazy",
+    "hint": "Pobierz wszystkie obrazy jednego rodzaju",
+    "missing": "Brak w tej wersji",
+    "pictures": "Obrazy",
+    "icons": "Ikony",
+    "iconsLarge": "Duże ikony",
+    "abilities": "Ikony umiejętności",
+    "portraits": "Portrety",
+    "splashes": "Ilustracje",
+    "centered": "Ilustracje wyśrodkowane",
+    "tiles": "Kafelki",
+    "loading": "Ekrany wczytywania",
+    "chromas": "Chromy",
+    "colours": "W każdym kolorze",
+    "wide": "Szerokie",
+    "small": "Małe",
+    "minimaps": "Minimapy",
+    "collectible": "Kolekcjonerskie",
+    "others": "Awansowane lub stworzone"
+  },
   "grid": {
     "view": "Widok",
     "list": "Lista",

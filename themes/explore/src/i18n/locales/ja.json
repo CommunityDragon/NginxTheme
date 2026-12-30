@@ -409,6 +409,27 @@
     "prop": "プロパティファイル",
     "typed": "{x}ファイル"
   },
+  "pictures": {
+    "button": "画像",
+    "hint": "同じ種類の画像をまとめてダウンロード",
+    "missing": "このバージョンにはありません",
+    "pictures": "画像",
+    "icons": "アイコン",
+    "iconsLarge": "大きいアイコン",
+    "abilities": "スキルアイコン",
+    "portraits": "ポートレート",
+    "splashes": "スプラッシュアート",
+    "centered": "スプラッシュアート（中央）",
+    "tiles": "タイル",
+    "loading": "ロード画面",
+    "chromas": "クロマ",
+    "colours": "全カラー",
+    "wide": "横長",
+    "small": "小",
+    "minimaps": "ミニマップ",
+    "collectible": "コレクション可能",
+    "others": "レベルアップ後・生成カード"
+  },
   "grid": {
     "view": "表示",
     "list": "リスト",

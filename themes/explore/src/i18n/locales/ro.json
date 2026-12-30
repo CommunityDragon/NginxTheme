@@ -429,6 +429,27 @@
     "prop": "Fișier de proprietăți",
     "typed": "Fișier {x}"
   },
+  "pictures": {
+    "button": "Imagini",
+    "hint": "Descarcă toate imaginile de un fel",
+    "missing": "Nu există în această versiune",
+    "pictures": "Imagini",
+    "icons": "Pictograme",
+    "iconsLarge": "Pictograme mari",
+    "abilities": "Pictograme de abilități",
+    "portraits": "Portrete",
+    "splashes": "Ilustrații",
+    "centered": "Ilustrații centrate",
+    "tiles": "Dale",
+    "loading": "Ecrane de încărcare",
+    "chromas": "Chroma",
+    "colours": "În fiecare culoare",
+    "wide": "Late",
+    "small": "Mici",
+    "minimaps": "Minihărți",
+    "collectible": "De colecție",
+    "others": "Avansate în nivel sau create"
+  },
   "grid": {
     "view": "Vizualizare",
     "list": "Listă",

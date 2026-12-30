@@ -1,0 +1,39 @@
+// The tables of the zips of pictures: every zip once, and the sizes the menu asks for (lib/picture-zips).
+import assert from "node:assert/strict";
+import { afterEach, test } from "node:test";
+import { createZipSizes, pictureZip } from "../../src/lib/picture-zips.ts";
+
+const realFetch = globalThis.fetch;
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
+
+/** answers with a size for each zip that is named, 404 for all others, and notes the addresses */
+function answerWith(sizes: Record<string, number>) {
+  const asked: string[] = [];
+  globalThis.fetch = (async (url: string) => {
+    asked.push(url);
+    const zip = /pictures\/([\w-]+)\.json/.exec(url)?.[1] ?? "";
+    return zip in sizes
+      ? new Response(JSON.stringify({ bytes: sizes[zip] }))
+      : new Response("{}", { status: zip === "busy" ? 429 : 404 });
+  }) as typeof fetch;
+  return asked;
+}
+
+test("a zip's address has the version and the language of the names", () => {
+  assert.equal(
+    pictureZip("/lol/16.24/", "item-icons", "de_de"),
+    "/zip/lol/16.24/pictures/item-icons.zip?lang=de_de",
+  );
+});
+
+test("sizes are asked for once, one after the other; what the version lacks is 0", async () => {
+  const asked = answerWith({ emotes: 5, wards: 7 });
+  const files = createZipSizes("/lol/latest/");
+  await files.load(["emotes", "banners", "busy", "wards"]);
+  await files.load(["emotes"]);
+  assert.deepEqual(files.sizes.value, { emotes: 5, banners: 0, wards: 7 });
+  assert.equal(asked.length, 4);
+  assert.equal(asked[0], "/zip/lol/latest/pictures/emotes.json?only=size");
+});

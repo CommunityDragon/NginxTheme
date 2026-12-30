@@ -2,10 +2,13 @@
 import type { FunctionComponent } from "preact";
 import { FilterChips } from "../../../components/FilterChips";
 import { KindBar } from "../../../components/KindBar";
+import { PictureMenu } from "../../../components/PictureMenu";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
+import { agentsLocale } from "../../../lib/valorant";
 import { TABS, type Tab, tabOf } from "../state/address";
 import type { AgentsState } from "../state/agents";
+import { zipsOf } from "../state/picture-zips";
 import { AgentPage } from "./AgentPage";
 import { CollectiblePage } from "./CollectiblePage";
 import { FilterBar } from "./FilterBar";
@@ -35,6 +38,7 @@ export const AgentsView: FunctionComponent<AgentsViewProps> = ({ t, state }) => 
         shown={tab}
         onShow={(id) => state.pick({ kind: TAB_NAMES.find((one) => one === id) ?? tab, key: "" })}
       >
+        <PictureMenu groups={zipsOf(t)} locale={agentsLocale()} />
         <VersionSelect label={t("version")} state={state} />
       </KindBar>
       <FilterChips
