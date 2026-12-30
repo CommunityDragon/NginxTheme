@@ -668,7 +668,8 @@
     "kScope": "cartella o patch",
     "kClose": "chiudi",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "Unità"
   },
   "nf": {
     "title": "Non c’è niente a questo indirizzo",

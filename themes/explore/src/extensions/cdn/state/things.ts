@@ -107,7 +107,7 @@ export function fromClient(list: ClientList, file: unknown, english: unknown): T
 }
 
 /** the things of a file of their own, which has the pictures in the fields that are named here */
-const ICON_FIELDS = ["icon", "picture"];
+const ICON_FIELDS = ["icon", "picture", "square", "circle", "minimapIcon"];
 
 /** cdragon/regions/<language>.json: { regions: [ … ] } */
 export function fromFile(kind: string, file: unknown, english: unknown): Thing[] {

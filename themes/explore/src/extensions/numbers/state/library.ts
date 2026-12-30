@@ -27,7 +27,7 @@ export function createLibrary(patch: string, ended: AbortSignal) {
     });
   }
 
-  const want = onceEach<Kind>({
+  const want = onceEach<Exclude<Kind, "units">>({
     async champions() {
       // together, so that the lanes' chips do not move what is below them
       const [{ champions: all, lang }, known] = await Promise.all([

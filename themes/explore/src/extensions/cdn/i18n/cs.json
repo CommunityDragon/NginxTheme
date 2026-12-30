@@ -112,7 +112,8 @@
     "title": "Tituly",
     "trait": "Vlastnosti",
     "ward": "Totemy",
-    "weapon": "Zbraně"
+    "weapon": "Zbraně",
+    "unit": "Jednotky"
   },
   "links": {
     "whole": "Obrázek",
@@ -166,6 +167,7 @@
     "tile": "Dlaždice",
     "up": "Postup v ranku",
     "wide": "Široký",
-    "words": "Slova ze hry"
+    "words": "Slova ze hry",
+    "minimap-icon": "Minimapa"
   }
 }

@@ -64,7 +64,7 @@ export function createHistory(
     attempt.value;
     loaded.value = undefined;
     status.value = "waiting";
-    if (subject.value.endsWith("/")) {
+    if (subject.value.endsWith("/") || picks.value.kind === "units") {
       return undefined;
     }
     const running = new AbortController();

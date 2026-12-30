@@ -42,6 +42,7 @@ export const ENGLISH: Record<string, string> = {
   "palette.files": "Files",
   "palette.item": "Item",
   "palette.rune": "Rune",
+  "palette.unit": "Unit",
   "palette.augment": "Augment",
   "palette.passive": "Passive",
   "palette.ability": "Ability",

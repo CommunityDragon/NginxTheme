@@ -638,7 +638,8 @@
     "kScope": "資料夾或版本",
     "kClose": "關閉",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "單位"
   },
   "nf": {
     "title": "此網址沒有內容",

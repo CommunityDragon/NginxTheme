@@ -112,7 +112,8 @@
     "title": "Danh hiệu",
     "trait": "Tộc/Hệ",
     "ward": "Mẫu mắt",
-    "weapon": "Vũ khí"
+    "weapon": "Vũ khí",
+    "unit": "Đơn vị"
   },
   "links": {
     "whole": "Hình ảnh",
@@ -166,6 +167,7 @@
     "tile": "Ảnh thu nhỏ",
     "up": "Lên hạng",
     "wide": "Rộng",
-    "words": "Từ ngữ trong trò chơi"
+    "words": "Từ ngữ trong trò chơi",
+    "minimap-icon": "Bản đồ nhỏ"
   }
 }

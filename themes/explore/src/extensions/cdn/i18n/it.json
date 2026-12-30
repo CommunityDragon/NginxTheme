@@ -112,7 +112,8 @@
     "title": "Titoli",
     "trait": "Tratti",
     "ward": "Lumi",
-    "weapon": "Armi"
+    "weapon": "Armi",
+    "unit": "Unità"
   },
   "links": {
     "whole": "Immagine",
@@ -166,6 +167,7 @@
     "tile": "Riquadro",
     "up": "Grado guadagnato",
     "wide": "Larga",
-    "words": "Parole del gioco"
+    "words": "Parole del gioco",
+    "minimap-icon": "Minimappa"
   }
 }

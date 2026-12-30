@@ -668,7 +668,8 @@
     "kScope": "pasta ou patch",
     "kClose": "fechar",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "Unidade"
   },
   "nf": {
     "title": "Nada neste endereço",

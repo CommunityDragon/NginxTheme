@@ -1,5 +1,6 @@
 // The other patches there are, and what is different since the one the visitor compares with.
 import { computed, effect, type ReadonlySignal, signal } from "@preact/signals";
+import { hasUnits } from "../../../lib/league-units";
 import { langAttributeOf } from "../../../lib/localized";
 import { hasNumbers } from "../../../lib/numbers-url";
 import { releaseTimes, TEST_SERVER, versionFoldersOf, versionShown } from "../../../lib/versions";
@@ -77,7 +78,11 @@ export function createOlder(
   const [game, channel] = folder.split("/");
   const both = signal<Both | undefined>(undefined);
   const status = signal<SinceStatus>("off");
-  const versions = signal<string[]>([]);
+  const available = signal<string[]>([]);
+  const versions = computed(() => {
+    const has = picks.value.kind === "units" ? hasUnits : hasNumbers;
+    return available.value.filter((version) => has(`${game}/${version}`));
+  });
   /** when each of them came out, as far as that is known */
   const times = signal(new Map<string, number>());
   /** the patches are there, or will not be */
@@ -86,9 +91,7 @@ export function createOlder(
   versionFoldersOf(game, ended)
     .then(
       (folders) => {
-        versions.value = folders
-          .map(({ name }) => name)
-          .filter((version) => hasNumbers(`${game}/${version}`));
+        available.value = folders.map(({ name }) => name);
         times.value = releaseTimes(folders);
       },
       () => undefined, // the page works without the choice
@@ -108,7 +111,7 @@ export function createOlder(
   /** what is compared, "" for nothing: another game mode needs no other files */
   const subject = computed(() => {
     const { kind, key, since, page } = picks.value;
-    return since && key && page === "" ? `${kind}/${key}/${since}` : "";
+    return kind !== "units" && since && key && page === "" ? `${kind}/${key}/${since}` : "";
   });
 
   effect(() => {

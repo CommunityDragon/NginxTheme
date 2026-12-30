@@ -653,7 +653,8 @@
     "kScope": "folder or patch",
     "kClose": "close",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "Unit"
   },
   "nf": {
     "title": "Nothing at this address",

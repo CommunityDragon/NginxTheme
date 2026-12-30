@@ -638,7 +638,8 @@
     "kScope": "folder atau patch",
     "kClose": "tutup",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "Unit"
   },
   "nf": {
     "title": "Tidak ada apa-apa di alamat ini",

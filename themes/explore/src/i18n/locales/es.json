@@ -668,7 +668,8 @@
     "kScope": "carpeta o parche",
     "kClose": "cerrar",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "Unidad"
   },
   "nf": {
     "title": "No hay nada en esta dirección",

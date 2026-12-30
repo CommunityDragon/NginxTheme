@@ -132,6 +132,12 @@ function otherFit({ thing, english }: Entry, words: string[]): Fit | undefined {
   if (thing.kind === "card" && thing.key.toLowerCase() === asked) {
     return { rank: WHOLE, parts: [] };
   }
+  if (
+    thing.kind === "unit" &&
+    thing.key.replaceAll("_", "").startsWith(asked.replaceAll("_", ""))
+  ) {
+    return { rank: START, parts: [] };
+  }
   const isAlias = thing.kind === "champion" && thing.key.startsWith(asked);
   return isAlias ? { rank: START, parts: [] } : undefined;
 }

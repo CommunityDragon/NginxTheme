@@ -31,7 +31,7 @@ export const TopBar: FunctionComponent<TopBarProps> = ({ t, state }) => {
       shown={kind}
       onShow={(id) => state.pick({ kind: KINDS.find((one) => one === id) })}
       filter={
-        key === ""
+        key === "" || kind === "units"
           ? {
               value: filter.value,
               hint: t(`find_${kind}`),
@@ -45,8 +45,8 @@ export const TopBar: FunctionComponent<TopBarProps> = ({ t, state }) => {
       <PictureMenu groups={zipsOf(t)} locale={locale} />
       <div class="numbers-choices">
         <PatchChoice t={t} state={state} />
-        {key !== "" && <SinceChoice t={t} state={state} />}
-        {!hasModeLinks && <ModeChoice t={t} state={state} />}
+        {kind !== "units" && key !== "" && <SinceChoice t={t} state={state} />}
+        {kind !== "units" && !hasModeLinks && <ModeChoice t={t} state={state} />}
       </div>
     </KindBar>
   );

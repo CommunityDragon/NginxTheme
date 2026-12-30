@@ -12,6 +12,7 @@ import "../../styles/side-views.css";
 import "../../styles/number-views.css";
 import "../../styles/picture-menu.css";
 import "./numbers.css";
+import "./units.css";
 import "./history.css";
 import { NumbersSide } from "./components/NumbersSide";
 import { NumbersView } from "./components/NumbersView";

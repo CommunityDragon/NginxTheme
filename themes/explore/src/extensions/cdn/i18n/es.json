@@ -112,7 +112,8 @@
     "title": "Títulos",
     "trait": "Atributos",
     "ward": "Guardianes",
-    "weapon": "Armas"
+    "weapon": "Armas",
+    "unit": "Unidades"
   },
   "links": {
     "whole": "Imagen",
@@ -166,6 +167,7 @@
     "tile": "Miniatura",
     "up": "Subida de rango",
     "wide": "Ancha",
-    "words": "Palabras del juego"
+    "words": "Palabras del juego",
+    "minimap-icon": "Minimapa"
   }
 }

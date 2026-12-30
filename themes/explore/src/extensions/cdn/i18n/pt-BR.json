@@ -112,7 +112,8 @@
     "title": "Títulos",
     "trait": "Características",
     "ward": "Sentinelas",
-    "weapon": "Armas"
+    "weapon": "Armas",
+    "unit": "Unidades"
   },
   "links": {
     "whole": "Imagem",
@@ -166,6 +167,7 @@
     "tile": "Miniatura",
     "up": "Subida de ranque",
     "wide": "Larga",
-    "words": "Palavras do jogo"
+    "words": "Palavras do jogo",
+    "minimap-icon": "Minimapa"
   }
 }

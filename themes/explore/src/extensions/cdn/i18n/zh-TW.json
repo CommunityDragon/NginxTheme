@@ -112,7 +112,8 @@
     "title": "稱號",
     "trait": "特性",
     "ward": "偵察守衛",
-    "weapon": "武器"
+    "weapon": "武器",
+    "unit": "單位"
   },
   "links": {
     "whole": "圖片",
@@ -166,6 +167,7 @@
     "tile": "小圖",
     "up": "牌階上升",
     "wide": "寬幅",
-    "words": "遊戲用語"
+    "words": "遊戲用語",
+    "minimap-icon": "小地圖"
   }
 }

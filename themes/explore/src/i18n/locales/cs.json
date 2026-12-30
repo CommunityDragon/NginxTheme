@@ -683,7 +683,8 @@
     "kScope": "složka nebo patch",
     "kClose": "zavřít",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "Jednotka"
   },
   "nf": {
     "title": "Na této adrese nic není",

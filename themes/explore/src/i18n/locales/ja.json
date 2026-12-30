@@ -638,7 +638,8 @@
     "kScope": "フォルダーまたはパッチ",
     "kClose": "閉じる",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "ユニット"
   },
   "nf": {
     "title": "このアドレスには何もありません",

@@ -6,6 +6,7 @@ import { ChampionPage } from "./ChampionPage";
 import { Overview } from "./Overview";
 import { ThingPage } from "./ThingPage";
 import { TopBar } from "./TopBar";
+import { UnitGrid } from "./UnitGrid";
 
 /** NumbersView's props */
 export interface NumbersViewProps {
@@ -27,6 +28,9 @@ if (import.meta.env.MODE === "development") {
 
 function Page({ t, state }: NumbersViewProps) {
   const { kind, key } = state.picks.value;
+  if (kind === "units") {
+    return <UnitGrid t={t} state={state} />;
+  }
   if (key === "") {
     return <Overview t={t} state={state} />;
   }

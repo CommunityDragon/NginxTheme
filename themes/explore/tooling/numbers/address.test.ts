@@ -21,6 +21,8 @@ test("the address says what a history shows, and nothing it does not have to", (
     "?view=numbers&champion=ahri&since=15.1&show=history&of=q&number=q.text2&rank=3",
     "?view=numbers&item=3078&show=history&number=thing.price",
     "?view=numbers&show=items",
+    "?view=numbers&show=units",
+    "?view=numbers&unit=peak_fox",
   ]) {
     assert.equal(addressOf(picksOf(address)), address);
   }
@@ -44,6 +46,7 @@ test("the next champion shows its history too, with all of it", () => {
     "?view=numbers&show=items&since=15.1",
   );
   assert.equal(picksFrom(ahri, { kind: "items", key: "3078" }).page, "");
+  assert.equal(addressOf(picksFrom(ahri, { kind: "units" })), "?view=numbers&show=units");
 });
 
 test("a folder that was written again does not say when its patch came out", () => {

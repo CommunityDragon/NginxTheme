@@ -112,7 +112,8 @@
     "title": "칭호",
     "trait": "특성",
     "ward": "와드",
-    "weapon": "무기"
+    "weapon": "무기",
+    "unit": "유닛"
   },
   "links": {
     "whole": "이미지",
@@ -166,6 +167,7 @@
     "tile": "타일",
     "up": "랭크 상승",
     "wide": "가로",
-    "words": "게임 속 단어"
+    "words": "게임 속 단어",
+    "minimap-icon": "미니맵"
   }
 }
