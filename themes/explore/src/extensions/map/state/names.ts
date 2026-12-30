@@ -87,36 +87,47 @@ export async function loadMaps(patch: string, howlingAbyss: string): Promise<Map
   const none = (): [never[], string] => [[], ""];
   const [files, [modes], [arenas, locale]] = await Promise.all([
     listFiles(patch),
-    getLocalized<{ id: number; name: string }[]>(`${root}maps.json`).catch(none),
+    getLocalized<ModeJson[]>(`${root}maps.json`).catch(none),
     getLocalized<ArenaJson[]>(`${root}tftmapskins.json`).catch(none),
   ]);
-  const pictured = new Map(arenas.map((arena) => [pictureName(arena), arena]));
+  const entryOf = mapNames(modes, arenas, howlingAbyss);
 
   const groups = GROUPS.map(({ map, folders }) => {
-    const name =
-      map === HOWLING_ABYSS ? howlingAbyss : (modes.find(({ id }) => id === map)?.name ?? `${map}`);
     const main = FIRST_MAPS[folders[0]];
     const maps = folders
       .flatMap((folder) => files.get(folder) ?? [])
       .map(({ id, size }) => {
-        const file = id.slice(id.indexOf("/") + 1);
-        const arena =
-          map === ARENAS ? pictured.get(PICTURE_NAMES[file] ?? lettersOf(file)) : undefined;
-        return {
-          id,
-          size,
-          name: arena?.name ?? (id === main ? name : wordsOf(file)),
-          picture: lolGameDataUrl(patch, arena?.loadoutsIcon),
-        };
+        const { name, icon } = entryOf(id);
+        return { id, size, name, picture: lolGameDataUrl(patch, icon) };
       })
       .sort(
         (one, other) =>
           Number(other.id === main) - Number(one.id === main) ||
           one.name.localeCompare(other.name, window.CD.lang, { numeric: true }),
       );
-    return { map, name, maps };
+    return { map, name: modeName(modes, map, howlingAbyss), maps };
   }).filter(({ maps }) => maps.length > 0);
   return { groups, lang: locale ? langAttributeOf(locale) : undefined };
+}
+
+interface ModeJson {
+  id: number;
+  name: string;
+}
+
+const modeName = (modes: ModeJson[], map: number, howlingAbyss: string) =>
+  map === HOWLING_ABYSS ? howlingAbyss : (modes.find(({ id }) => id === map)?.name ?? `${map}`);
+
+/** the name and picture of a map, given the client's lists for the patch */
+export function mapNames(modes: ModeJson[], arenas: ArenaJson[], howlingAbyss: string) {
+  const pictured = new Map(arenas.map((arena) => [pictureName(arena), arena]));
+  return (id: string) => {
+    const [folder, file] = id.split("/");
+    const map = Number(folder.slice(3));
+    const arena = map === ARENAS ? pictured.get(PICTURE_NAMES[file] ?? lettersOf(file)) : undefined;
+    const name = id === FIRST_MAPS[folder] ? modeName(modes, map, howlingAbyss) : wordsOf(file);
+    return { name: arena?.name ?? name, icon: arena?.loadoutsIcon };
+  };
 }
 
 /** the maps' files by folder */

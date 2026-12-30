@@ -257,7 +257,7 @@ export function createFlight(
     /** a new map: looks at the whole of it, or from where it is told */
     land(on: Ground, stand: Stand | undefined) {
       ground = on;
-      whole = { ...START, ...wholeOf(on, canvas.clientWidth / Math.max(1, canvas.clientHeight)) };
+      whole = wholeOf(on, canvas.clientWidth / Math.max(1, canvas.clientHeight));
       put(stand ?? whole);
     },
     reset: () => go({ ...whole, turn: nearestTurn(goal.turn) }),
@@ -301,12 +301,13 @@ const KEYS: Record<string, { ahead?: number; aside?: number; turn?: number; zoom
 };
 
 /** the middle of the map and how far away the whole of it fits */
-function wholeOf({ low, high }: Ground, aspect: number) {
+export function wholeOf({ low, high }: Ground, aspect: number): Stand {
   const [wide, deep] = [high[0] - low[0], high[1] - low[1]];
   const half = Math.tan(ANGLE / 2);
   // the far side is smaller and the near side larger than the middle: a little more than half is enough
   const height = (deep / 2) * Math.sin(START.tilt) + (deep / 2) * Math.cos(START.tilt) * half;
   return {
+    ...START,
     x: (low[0] + high[0]) / 2,
     z: (low[1] + high[1]) / 2,
     distance: Math.max(height / half, (wide * 0.56) / (half * aspect)),
