@@ -9,7 +9,7 @@ import type {
   Unit,
 } from "../../src/extensions/models/state/files.ts";
 import type { GameNames } from "../../src/extensions/models/state/units.ts";
-import type { OwnedThing } from "../../src/lib/tft-collection.ts";
+import type { OwnedThing } from "../../src/lib/tft-owned.ts";
 
 const { wordsIn } = await import("../../src/extensions/models/state/names.ts");
 const { unitsOf } = await import("../../src/extensions/models/state/units.ts");

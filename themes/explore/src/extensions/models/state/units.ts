@@ -1,6 +1,7 @@
 // The models put together to units: the three stars of a little legend, the tiers of which are a model each,
 // and a champion with what it turns into. A unit has the game's name for it, or its key as words.
-import { legendStyle, type OwnedList, type OwnedThing } from "../../../lib/tft-collection.ts";
+import { legendStyle } from "../../../lib/tft-collection.ts";
+import type { OwnedList, OwnedThing } from "../../../lib/tft-owned.ts";
 import type { Form, ListedModel, Unit } from "./files.ts";
 import { partsOf, wordsIn } from "./names.ts";
 

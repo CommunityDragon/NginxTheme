@@ -4,14 +4,13 @@ import { createFileLibrary, lookupKey } from "../../../lib/file-library.ts";
 import { hasModels, modelPageUrl } from "../../../lib/models-url.ts";
 import { smallPicture } from "../../../lib/small-picture.ts";
 import {
+  COLLECTION,
   collectionPageUrl,
   hasCollection,
-  loadOwned,
   makersFolder,
-  type OwnedList,
-  type OwnedThing,
   SOUND_KINDS,
 } from "../../../lib/tft-collection.ts";
+import { loadOwned, type OwnedList, type OwnedThing } from "../../../lib/tft-owned.ts";
 import { hasSet, setLocale, setPageUrl } from "../../../lib/tft-set.ts";
 import { pictureOf } from "../../../lib/version-pictures.ts";
 import type { Line, ListedSounds, SoundKind } from "./files.ts";
@@ -163,7 +162,7 @@ export async function loadTftNames(sources: NameSources): Promise<Names> {
   /** what is in the game's own lists has a page, and what has a number a 3D model */
   function ownedPage(kind: keyof typeof SOUND_KINDS, key: string, number = 0) {
     if (key && hasCollection(version)) {
-      return collectionPageUrl(version, SOUND_KINDS[kind], key);
+      return collectionPageUrl(version, COLLECTION[SOUND_KINDS[kind]], key);
     }
     return number && hasModels(version) ? modelPageUrl(version, String(number)) : undefined;
   }

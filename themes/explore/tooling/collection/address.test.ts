@@ -42,7 +42,7 @@ test("the filters and the picked level are in the address", () => {
 });
 
 test("other pages lead to a thing by its key, in the versions that have the lists", () => {
-  const url = collectionPageUrl("tft/latest", "booms", "donuts_tier1");
+  const url = collectionPageUrl("tft/latest", "boom", "donuts_tier1");
   assert.equal(url, "/tft/latest/?view=collection&boom=donuts_tier1");
   assert.equal(placeAt(url.slice(url.indexOf("?"))).key, "donuts_tier1");
 
