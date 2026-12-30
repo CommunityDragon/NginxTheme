@@ -11,13 +11,14 @@ import { loadFigures } from "./figures.ts";
 import { grassIn, type LoadedMap, loadMap } from "./files.ts";
 import { createFlight, type Flight } from "./flight.ts";
 import type { Group } from "./group.ts";
+import { tabStore, watchStage } from "./guard.ts";
 import { type Layers, whatShows, whoStands, writtenIn } from "./layers.ts";
 import { loadMaps, type MapList, wordsOf } from "./names.ts";
 import { isOnPhone, loadPictures } from "./pictures.ts";
 import type { Placement } from "./placements.ts";
 import { createMapRenderer, type MapRenderer, type Piece } from "./renderer.ts";
 import { makeMapGlb } from "./save.ts";
-import { createKeeper, tabStore, watchStage } from "./weight.ts";
+import { createKeeper } from "./weight.ts";
 
 /** "empty" is a map whose file has nothing to draw */
 export type Status = "loading" | "ready" | "empty" | "missing" | "failed";

@@ -64,7 +64,6 @@
   "hintWalkTouch": "Ngón cái trái để đi, ngón cái phải để nhìn quanh.",
   "canvasWorld": "Chế độ xem 3D của {name}. Dòng bên dưới cho biết cách di chuyển.",
   "pad": "Đi bộ trong {name}. WASD hoặc phím mũi tên để đi, Q và E để xoay, Escape để thoát.",
-  "loadingOf": "Đang tải {percent}% trên {size}",
   "noMaps": "Phiên bản này không có bản đồ 3D.",
   "newest": "Xem phiên bản mới nhất",
   "notHere": "Phiên bản này của trò chơi không có bản đồ này."

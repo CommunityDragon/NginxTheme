@@ -63,7 +63,7 @@ importing each other. How to write a function and space it:
 | `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
 | `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                            |
 | `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/` and `lib/effects/` (what the 3D viewers share) and `lib/search/` (the search engine)        |
-| `src/workers/<name>/`  | the workers, a folder each: `search`, `tftplan`, `world` (3D maps). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                                     |
+| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                          |
 | `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                     |
 | `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                      |
 | `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                                  |
@@ -123,6 +123,8 @@ extension with no code ([guide](src/extensions/README.md#games)).
 | `tooling/models/`        | the tests of the games' models: reading a `.glb`, names, colours, addresses ([The 3D models of the other games](#the-3d-models-of-the-other-games-models))              |
 | `tooling/map/`           | the map viewer's tests ([The map viewer](#the-map-viewer-map))                                                                                                          |
 | `tooling/store/`         | the tests of what the page accepts from an added extension                                                                                                              |
+| `tooling/local-tiles.ts` | the tiles of maps from a folder of this computer, for the dev server and the toaster ([Map tiles](#map-tiles))                                                          |
+| `tooling/toaster/`       | measures a map page on the weakest machine (`npm run toaster`)                                                                                                          |
 | `tooling/tiles.sh`       | makes the home tiles' images                                                                                                                                            |
 
 ### The pages
@@ -360,23 +362,23 @@ also fails on an import cycle.
 
 ### Names and parameters
 
-| #   | Rule                                                                                                                                        | From                        |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| R1  | A name that lies about the type or role is a bug. Fix wrong names before short ones.                                                        | [T] Avidan & Feitelson 2017 |
-| R2  | Name length follows scope: `i` or `e` in a few lines, full words for anything module-level or exported. `tooling/check-names.ts` checks it. | [O] Google TS guide         |
-| R3  | At most three positional parameters. More become one object with named fields.                                                              | [T] Avidan & Feitelson 2017 |
+| #  | Rule                                                                                                                                        | From                        |
+| -- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| R1 | A name that lies about the type or role is a bug. Fix wrong names before short ones.                                                        | [T] Avidan & Feitelson 2017 |
+| R2 | Name length follows scope: `i` or `e` in a few lines, full words for anything module-level or exported. `tooling/check-names.ts` checks it. | [O] Google TS guide         |
+| R3 | At most three positional parameters. More become one object with named fields.                                                              | [T] Avidan & Feitelson 2017 |
 
 ### Functions
 
-| #   | Rule                                                                                                                                                                              | From                                  |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| R4  | A long function reads like a table of contents: it calls named steps, and the steps sit below it **in the same file**. No tiny files for them.                                    | [O] Google, Ousterhout                |
+| #  | Rule                                                                                                                                           | From                   |
+| -- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| R4 | A long function reads like a table of contents: it calls named steps, and the steps sit below it **in the same file**. No tiny files for them. | [O] Google, Ousterhout |
 | R5  | No `a && doThing()` or `a \|\| doThing()` as a statement. Write `if`. Checked.                                                                                                    | [T] Langhout & Aniche 2021            |
-| R6  | Braces on every `if`, `for` and `while` (Biome `useBlockStatements`).                                                                                                             | [T] Langhout & Aniche 2021            |
-| R7  | No `++` or `--` inside another expression. Checked.                                                                                                                               | [T] Langhout & Aniche 2021            |
+| R6 | Braces on every `if`, `for` and `while` (Biome `useBlockStatements`). | [T] Langhout & Aniche 2021 |
+| -- | --------------------------------------------------------------------- | -------------------------- |
 | R8  | No implicit coercion (`!!x`, `x == y`, `x \|\| 1` across types). Write the comparison.                                                                                            | [T] Langhout & Aniche 2021            |
 | R9  | Outside hot code, `for…of`, array methods and named predicates instead of index loops. Hot code (`src/lib/search/`, the workers' loops) keeps index loops, with a comment on why. | [T] Ajami et al. 2019                 |
-| R10 | A complex condition gets a name (`const isPrefetchOnly = …`). Avoid double negatives.                                                                                             | [T] Ajami et al. 2019                 |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | R11 | No nested ternaries: `if`/`else`, or a lookup table (Biome `noNestedTernary`).                                                                                                    | [O] Biome, Google                     |
 | R12 | Numbers get a name (`SLICE_MS = 8`). Hash and bit-mixing constants stay literal.                                                                                                  | [T] Langhout & Aniche 2021 (indirect) |
 | R13 | Each mutable variable has one owner: a module `let` is written only in its own file, other files call its functions. No `export let`. Checked.                                    | [O] Google                            |
@@ -438,25 +440,25 @@ writes:
 The keys and the shapes of what they hold never change: a saved value from an older build must
 still read. Add a key; do not reshape one.
 
-| key                | value                                                                                                |
-| ------------------ | ---------------------------------------------------------------------------------------------------- |
-| `cd.theme`         | `"dark"` or `"light"`; absent means follow the system                                                |
-| `cd.lang`          | language tag (`de`, `pt-BR`, `zh-TW`); absent means `navigator.languages`, then `en`                 |
-| `cd.prefs`         | `{compact, noart, view, nodet}`: `view` is `auto`, `list` or `grid`; `nodet` hides the details panel |
+| key        | value                                                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| `cd.theme` | `"dark"` or `"light"`; absent means follow the system                                                |
+| `cd.lang`  | language tag (`de`, `pt-BR`, `zh-TW`); absent means `navigator.languages`, then `en`                 |
+| `cd.prefs` | `{compact, noart, view, nodet}`: `view` is `auto`, `list` or `grid`; `nodet` hides the details panel |
 | `cd.ext`           | the extension switches, `{"<id>": 0 \| 1}`, only where they differ from the default                  |
-| `cd.x.<id>.<key>`  | an extension's own storage (`ext.storage`)                                                           |
-| `cd.xs.<id>`       | an extension's settings (`ext.settings`)                                                             |
-| `cd.added`         | the extensions the visitor added, `{extensions: {"<id>": {entry, isOn, stopped?}}, dev?}`            |
-| `cd.xh.<place>`    | the room the added extensions took last time (`src/lib/added-room.ts`)                               |
-| `cd.pins`          | pinned paths (folders end in `/`), in pin order; written by the details panel                        |
-| `cd.notice`        | a timestamp; the notice stays hidden for 14 days after it                                            |
-| `cd.ver`           | the latest version numbers and when they were read; the `ver` extension refreshes them after 6 h     |
-| `cd.recent`        | the last folders visited                                                                             |
-| `cd.gv`            | folders (one path per line) the user showed as a grid                                                |
-| `cd.vw.<view>`     | `"files"` when a view is folded to its Files tab                                                     |
-| `cd.feed.<game>`   | another game's landing data, cached by `land`                                                        |
-| `cd.rl`            | set by the host when it reloads the page once for a chunk that failed to load                        |
-| `cd.search.recent` | owned by search                                                                                      |
+| `cd.x.<id>.<key>`  | an extension's own storage (`ext.storage`)                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| `cd.added`         | the extensions the visitor added, `{extensions: {"<id>": {entry, isOn, stopped?}}, dev?}`        |
+| `cd.xh.<place>`    | the room the added extensions took last time (`src/lib/added-room.ts`)                           |
+| `cd.pins`          | pinned paths (folders end in `/`), in pin order; written by the details panel                    |
+| `cd.notice`        | a timestamp; the notice stays hidden for 14 days after it                                        |
+| `cd.ver`           | the latest version numbers and when they were read; the `ver` extension refreshes them after 6 h |
+| `cd.recent`        | the last folders visited                                                                         |
+| `cd.gv`            | folders (one path per line) the user showed as a grid                                            |
+| `cd.vw.<view>`     | `"files"` when a view is folded to its Files tab                                                 |
+| `cd.feed.<game>`   | another game's landing data, cached by `land`                                                    |
+| `cd.rl`            | set by the host when it reloads the page once for a chunk that failed to load                    |
+| `cd.search.recent` | owned by search                                                                                  |
 
 IndexedDB helpers are in `src/lib/store.ts` (`idbGet`, `idbSet`, `idbDel`; db `cd`, store `kv`).
 Calls never reject. Use them for heavy caches such as file indexes and bin JSON. The details panel
@@ -801,10 +803,11 @@ map, and the hash what was picked since: another map, its version, where the cam
 
 #### VALORANT's maps and 2XKO's stages
 
-`?view=map` on a version of VALORANT or 2XKO, with `&map=ascent` for one of them, shows maps that are
-finished `.glb` files (`cdragon/models/`, with a list of all in `maps.json`). One flies over them, or walks
-through them at the height of a player's eyes. The frame, the list, the bar and the clock are those of League's
-maps; `worlds.tsx` is loaded only for these two games. Under `src/extensions/map/state/world/`:
+`?view=map` on a version of VALORANT or 2XKO, with `&map=ascent` for one of them, shows maps that one flies over,
+or walks through at the height of a player's eyes. They are drawn from tiles ([Map tiles](#map-tiles)); the
+`.glb` in `cdragon/models/`, where `maps.json` lists them all, is only there to be saved. The frame, the list, the
+bar and the clock are those of League's maps; `worlds.tsx` is loaded only for these two games. Under
+`src/extensions/map/state/world/`:
 
 | Files                       | What they do                                                                         |
 | --------------------------- | ------------------------------------------------------------------------------------ |
@@ -812,8 +815,6 @@ maps; `worlds.tsx` is loaded only for these two games. Under `src/extensions/map
 | `valorant`, `two-xko`       | a game each: headings, names, how a map is looked at, where one may go               |
 | `maps`                      | the maps of a version under their headings                                           |
 | `address`                   | the shareable address: the map in the query, the camera in the hash                  |
-| `reader`                    | hands the file to the worker (`src/workers/world/`) and takes what comes back        |
-| `choice`, `renderer`        | what is drawn of a map at a moment, and drawing it                                   |
 | `overview`                  | the camera that shows the whole: `flight`, or the model viewer's in front of a stage |
 | `walk`, `floors`, `landing` | walking; what one stands on; where one comes down and which way one looks            |
 | `glide`                     | the way from one camera to the other                                                 |
@@ -821,32 +822,80 @@ maps; `worlds.tsx` is loaded only for these two games. Under `src/extensions/map
 | `labels`                    | puts the callouts where they are on the picture                                      |
 | `viewer`                    | the state the components read                                                        |
 
-- **The worker** (`src/workers/world/`) reads the file, so that the page never stands still. `scene` lists every
-  thing with all its places, `pack` puts them together for the card, `stacks` sorts the pictures into arrays of
-  one size, and `floors` measures what one can stand on, which comes last: a map can be seen before that.
-- **Few calls.** Ascent has 1,350 things at 8,300 places. What stands in one place, or is so small that copies
-  cost nothing, is put where it stands and drawn with its neighbours, a square of 32 metres at a time, the
-  largest first. The rest is drawn at all its places in one call. All pictures of one size are one texture
-  array, so different things can share a call.
-- **What is left out.** What is out of sight, and what would be smaller than a pixel or two; what has many
-  triangles a little sooner. The scenery round a map (`Vista` in the name of a node at the top) would lie over
-  it from high above, and shows from 30 metres down. Where pictures take too long, `QUALITIES` in `viewer` goes on
-  to less of everything.
-- **Phones** have one memory for everything, and the browser closes a page that takes too much of it. `../weight`
-  says how many bytes of the card the pictures may take: all of them get smaller by halves until they fit.
-  Ascent's take 207 MB as they are and 52 MB on a phone. While a map is in sight the tab remembers it; when the
-  page comes back and that is still there, it crashed, and the map opens lighter. When the lightest crashes too,
-  the visitor has to ask for it.
 - **Light** is in the vertices, times the picture. There are no lamps, shadows or reflections.
+- **Scenery** round a map would lie over it from high above, and shows from 30 metres down.
 - **Walking.** Nothing is in the way. The feet follow the highest floor that is no more than a step above
   them, and keep their height where there is none. One comes down at a callout, or beside it when that is a
   corner, and looks to where the most is to be seen.
 - **History.** Coming down is a new page, so Back goes up again; from one callout to the next is not.
+- **A map without tiles** (404) says the same as a version without maps. There is no second way of drawing.
 - **Another game** is a file like `valorant` and a line in `games`, `WITH_WORLDS` in `index.tsx`, its versions in
   `lib/models-url.ts`, and texts.
 - **A new map** needs its key in the manifest's `fileActions`: its file lies among those of the models, and only
   the name tells them apart. Without it the file's button leads to the page of the models.
-- **Tests.** `tooling/map/world-file.test.ts`, `worlds.test.ts` and `weight.test.ts`, on a file that they make themselves.
+- **Tests.** `tooling/map/worlds.test.ts`.
+
+#### Map tiles
+
+Ascent has over three million triangles and 200 MB of pictures; a phone that was given all of it closed the page.
+So a map is cut into a tree of small pieces, and a picture gets as many of them as the machine can draw.
+What a picture costs depends on the machine and never on the map. Nothing here knows which game a map is from.
+
+**The files** are made ahead, on the server, and lie in `cdragon/tiles/<map>/`. `tree.bin` keeps its name; the
+others have a hash in theirs and never change. All numbers are little-endian, everything packed is raw deflate.
+
+| File              | What is in it                                                                                                        |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `tree.bin`        | the table of all pieces (box, error, triangles, children, place in the file) and of all pictures                     |
+| `pieces.bin`      | the pieces, those at the top first: the first 64 at most are the whole map                                           |
+| `etc.bin, bc.bin` | the same pictures twice, as blocks that phones or computers read as they are; the small levels of all pictures first |
+| `walk.bin`        | the floors, and which pieces somebody sees from which 2 metres of them                                               |
+
+A piece has 2,048 triangles at most and stands for the two below it, more coarsely; its error says by how many
+metres it is off. Corners that it shares with the piece beside it stay where they are, so pieces of different
+levels meet without a gap. The scenery far behind a map is a tree of its own.
+`tooling/map/tiles-file.ts` writes such files for the tests, which shows the format in short.
+
+**On the page**, `src/extensions/map/state/tiles/`:
+
+| Files                 | What they do                                                                                               |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `tiles`               | a map from opening to closing: chooses, asks for what is missing, draws                                    |
+| `choice`, `heap`      | the piece with the largest error on the screen gives way to the two below it, until the triangles are used |
+| `sight`, `hidden`     | what is out of the picture, and what walls hide (`walk.bin`); both cost nothing                            |
+| `shelf`               | the memory of the pieces, in pages of 256 vertices                                                         |
+| `stacks`, `places`    | the memory of the pictures: texture arrays with a fixed number of places for each size                     |
+| `plan`                | puts everything with the same look and texture array in one list, the nearest first                        |
+| `renderer`, `shaders` | the card: one call for a list                                                                              |
+| `governor`            | how many triangles and pixels a picture gets                                                               |
+| `machines`            | how much memory there is, and between what the governor chooses                                            |
+| `reader`              | the messages to the worker and back                                                                        |
+
+**In the worker**, `src/workers/tiles/`: `loads` fetches the most important thing first, and what lies close to it
+in the file with it; `inflate`, `piece`, `pictures`, `blocks`, `tree-file` and `walk-file` unpack; `buffers` keeps
+the memory for that, which goes to the page and comes back.
+
+- **Memory** is asked for once, when a map opens, and never grows. What matters least from where the camera is
+  makes room (`shelf`, `places`): not what was used the longest ago, because that is what one sees next when one
+  turns round. Buffers go round between page and worker, and a picture leaves no garbage behind.
+- **Never a hole, never twice.** A piece gives way only when both below it are there. Until then it stands in for
+  them, and the first pieces and the small levels of all pictures stay for good.
+- **Few calls.** The page writes the corners of all chosen triangles into one list for each look (solid, with holes,
+  see-through) and texture array: 7 to 10 calls for all of Ascent.
+- **The governor** watches how long pictures take that follow each other. It goes down as far as it has to at once
+  and up in small steps, and does not try a step again soon that was too much. It starts low on a phone and
+  without a graphics card. When nothing moves, the picture gets sharp in three steps, and then nothing is drawn.
+- **Without a graphics card** Chrome draws with the processor. There every pixel is what costs, so there are fewer
+  of them while something moves, no smooth edges and no blending between levels.
+- **After a crash** the map opens with the least there is (`guard`): a phone that closes a page does it without a
+  word, so while a map is in sight the tab remembers it.
+- **`npm run toaster`** measures all this on a machine as weak as can be: two processor cores, no graphics card, the
+  screen of a phone. It takes about a minute and says for each callout how many pictures a second there are, how
+  long the longest task was, what was fetched and how much memory the page takes more than the same page without a
+  map. Run it when the computer has nothing else to do; it says how much others used of the two cores.
+- **Trying it** needs the files: `TILES=<folder> npm run dev` takes them from `<folder>/<game>/<map>/`.
+- **Tests.** `tooling/map/tiles.test.ts` (choosing, memory, governor) and `tiles-worker.test.ts` (files, unpacking,
+  fetching).
 
 ### Voice lines (`sounds`)
 

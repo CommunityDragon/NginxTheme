@@ -66,7 +66,6 @@
   "hintWalkTouch": "Le pouce gauche marche, le pouce droit regarde autour.",
   "canvasWorld": "Vue 3D de {name}. La ligne en dessous explique comment se déplacer.",
   "pad": "À pied dans {name}. ZQSD (WASD) ou les flèches pour marcher, A (Q) et E pour tourner, Échap pour quitter.",
-  "loadingOf": "Chargement : {percent} % de {size}",
   "noMaps": "Cette version n'a pas de cartes en 3D.",
   "newest": "Voir la version la plus récente",
   "notHere": "Cette version du jeu n'a pas cette carte."

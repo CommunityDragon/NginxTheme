@@ -2,6 +2,7 @@
 //   npm run dev                  -> http://localhost:5173/lol/latest/
 //   UPSTREAM=http://127.0.0.1:8080 npm run dev  (a local nginx/fancyindex instead of the live site)
 //   PORT=5180 npm run dev
+//   TILES=/path/to/tiles npm run dev  (the tiles of maps from a folder, local-tiles.ts)
 // It runs `vite build --watch --mode development` into dist/, serves /.theme/* from dist/, and for
 // every other URL fetches the page from UPSTREAM. Listing pages get their <h1>..</table> part cut
 // out and wrapped in our dist/nginx-before.html + dist/nginx-after.html, exactly as nginx would.
@@ -13,7 +14,7 @@
 // Under /cn/ it is the same with the Chinese pages (dist/cn/), as the vhost has it.
 // Reload the browser after a rebuild; there is no HMR because production has none either.
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
-import { createServer, type ServerResponse } from "node:http";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -24,6 +25,7 @@ import { CN } from "../../../shared/tooling/editions.ts";
 import { STATUS_PAGES } from "../../../shared/tooling/pages.ts";
 import { gameList } from "./extensions/games.ts";
 import { readManifests } from "./extensions/manifests.ts";
+import { serveTiles } from "./local-tiles.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = join(root, "dist");
@@ -43,6 +45,7 @@ const ON_EXPLORE_ONLY = new RegExp(
     .join("|")})(/|$)|(inside|sounds|changes|zip|thumb)/)`,
 );
 const PORT = Number(process.env.PORT || 5173);
+const { TILES } = process.env;
 const CONTENT_TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -90,8 +93,9 @@ function keep(url: string, entry: UpstreamPage) {
   }
 }
 
-async function upstream(url: string): Promise<UpstreamPage> {
-  const hit = cache.get(url);
+/** `range` is the part of the file that is asked for, which is never kept */
+async function upstream(url: string, range?: string): Promise<UpstreamPage> {
+  const hit = range ? undefined : cache.get(url);
   if (hit && Date.now() - hit.fetchedAt < 5 * 60e3) {
     return hit;
   }
@@ -99,6 +103,7 @@ async function upstream(url: string): Promise<UpstreamPage> {
     headers: {
       "accept-encoding": "identity",
       "user-agent": "cdragon-theme-dev",
+      ...(range && { range }),
     },
     redirect: "manual",
   });
@@ -113,7 +118,7 @@ async function upstream(url: string): Promise<UpstreamPage> {
   }
 
   const entry: UpstreamPage = { ...head, body: Buffer.from(await response.arrayBuffer()) };
-  if (response.ok && entry.body.length < BIG_FILE) {
+  if (response.ok && !range && entry.body.length < BIG_FILE) {
     keep(url, entry);
   }
   return entry;
@@ -137,7 +142,7 @@ const page = (response: ServerResponse, status: number, file: string) => {
     .end(body);
 };
 
-createServer(async (request, response) => {
+async function answer(request: IncomingMessage, response: ServerResponse) {
   const asked = request.url || "/";
   const isChinese = /^\/cn(?=[/?]|$)/.test(asked);
   if (isChinese && !asked.startsWith(`${CN.base}/`)) {
@@ -168,6 +173,7 @@ createServer(async (request, response) => {
     }
     const fromUpstream = await upstream(
       url.replace(/^\/lol(?=\/|$)/, "").replace(/^\/json\/lol(?=\/|$)/, "/json") || "/",
+      request.headers.range,
     );
     const statusPage = Object.keys(STATUS_PAGES).find((file) =>
       STATUS_PAGES[file].includes(fromUpstream.status),
@@ -197,6 +203,12 @@ createServer(async (request, response) => {
       return response.destroy();
     }
     response.writeHead(502, { "content-type": "text/plain" }).end(String(e));
+  }
+}
+
+createServer((request, response) => {
+  if (!TILES || !serveTiles(TILES, request, response)) {
+    answer(request, response);
   }
 }).listen(PORT, () =>
   console.log(`cdragon theme dev: http://localhost:${PORT}/lol/latest/  (upstream ${UPSTREAM})`),

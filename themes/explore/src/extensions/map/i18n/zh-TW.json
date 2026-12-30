@@ -64,7 +64,6 @@
   "hintWalkTouch": "左手拇指行走,右手拇指環顧四周。",
   "canvasWorld": "{name} 的 3D 檢視。下方的文字說明如何移動。",
   "pad": "正在 {name} 中行走。按 WASD 或方向鍵行走,按 Q 和 E 轉向,按 Escape 離開。",
-  "loadingOf": "載入中 {percent}%,共 {size}",
   "noMaps": "這個版本沒有 3D 地圖。",
   "newest": "查看最新版本",
   "notHere": "這個版本的遊戲沒有這張地圖。"

@@ -66,7 +66,6 @@
   "hintWalkTouch": "O polegar esquerdo anda, o direito olha em volta.",
   "canvasWorld": "Vista 3D de {name}. A linha abaixo diz como se mover.",
   "pad": "Andando por {name}. WASD ou as setas andam, Q e E giram, Esc sai.",
-  "loadingOf": "Carregando: {percent}% de {size}",
   "noMaps": "Esta versão não tem mapas em 3D.",
   "newest": "Ver a versão mais recente",
   "notHere": "Esta versão do jogo não tem este mapa."

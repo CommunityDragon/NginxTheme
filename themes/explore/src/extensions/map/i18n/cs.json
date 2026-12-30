@@ -67,7 +67,6 @@
   "hintWalkTouch": "Levý palec jde, pravý se rozhlíží.",
   "canvasWorld": "3D pohled: {name}. Řádek pod ním říká, jak se pohybovat.",
   "pad": "Chůze mapou {name}. WASD nebo šipkami jdete, Q a E otáčejí, Escape chůzi ukončí.",
-  "loadingOf": "Načítání: {percent} % z {size}",
   "noMaps": "Tato verze nemá žádné 3D mapy.",
   "newest": "Zobrazit nejnovější verzi",
   "notHere": "Tato verze hry tuto mapu nemá."

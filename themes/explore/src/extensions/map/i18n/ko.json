@@ -64,7 +64,6 @@
   "hintWalkTouch": "왼쪽 엄지로 걷고 오른쪽 엄지로 둘러봅니다.",
   "canvasWorld": "{name}의 3D 보기. 아래 줄에 이동 방법이 있습니다.",
   "pad": "{name} 걷는 중. WASD 또는 화살표 키로 걷고, Q와 E로 돌고, Escape로 나갑니다.",
-  "loadingOf": "불러오는 중 {percent}% / {size}",
   "noMaps": "이 버전에는 3D 맵이 없습니다.",
   "newest": "최신 버전 보기",
   "notHere": "이 버전의 게임에는 이 맵이 없습니다."

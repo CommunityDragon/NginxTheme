@@ -3,7 +3,6 @@
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
-import { sizeText } from "../../../lib/rows";
 import { smallPicture } from "../../../lib/small-picture";
 import type { WorldViewer } from "../state/world/viewer";
 import { CalloutNames } from "./CalloutNames";
@@ -41,7 +40,7 @@ export const WorldStage: FunctionComponent<WorldStageProps> = ({ t, viewer }) =>
     ? ["hintWalkTouch", texts.hintTouch]
     : ["hintWalk", texts.hint];
   const percent = Math.round(viewer.progress.value * 100);
-  const { size = 0, picture = "" } = viewer.entry.value ?? {};
+  const { picture = "" } = viewer.entry.value ?? {};
   const names = { text: "callouts", isOn: viewer.hasNames, onToggle: viewer.toggleNames };
   return (
     <div class="map-view__main">
@@ -63,15 +62,7 @@ export const WorldStage: FunctionComponent<WorldStageProps> = ({ t, viewer }) =>
         )}
         <Ways t={t} viewer={viewer} />
         <Message t={t} viewer={viewer} />
-        <LoadingBar
-          isLoading={isLoading}
-          percent={percent}
-          text={
-            size > 0
-              ? t("loadingOf", { percent, size: window.CD.formatSize(sizeText(size)) })
-              : t("loading", { percent })
-          }
-        />
+        <LoadingBar isLoading={isLoading} percent={percent} text={t("loading", { percent })} />
       </div>
       <StageBar
         t={t}
