@@ -35,6 +35,8 @@ export interface StagedFigure extends Figure {
   start?: Angles;
   /** a thing that does not stand on the ground, such as a gun */
   isHanging?: boolean;
+  /** all of it is in sight at first, from the tip of its blade to its soles */
+  isWhole?: boolean;
 }
 
 /** the model at one moment, for what plays along with it */
@@ -352,8 +354,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     } else if (shown) {
       const poses = MOMENTS.map((moment) => matricesAt(moment * duration.value));
       const floor = motion.value && !shown.isHanging ? FLOOR_HEIGHT : undefined;
-      // the blade of a knife is what it is looked at for
-      const outliers = shown.isHanging ? 0 : undefined;
+      const outliers = shown.isWhole ? 0 : undefined;
       const bounds = boundsOf(shown, momentAt(time.value).parts, poses, floor, outliers);
       const { low, high } = bounds;
       const wide = Math.max(high[0] - low[0], high[2] - low[2]);

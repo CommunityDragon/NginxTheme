@@ -77,12 +77,13 @@ export const valorantGame: Game = {
   poseOf,
 };
 
-/** guns and knives are seen from the side that the game's own pictures show */
+/** everything is seen from the side that the game's own pictures show: guns and knives lie across, and a gun
+ *  buddy looks at the visitor */
 function poseOf({ kind }: ListedModel) {
   if (kind === "agent") {
     return { start: { turn: -0.15, tilt: 0.08 } };
   }
-  return { start: { turn: 1.25, tilt: 0.12 }, isHanging: true };
+  return { start: { turn: kind === "buddy" ? 2.45 : 1.25, tilt: 0.12 }, isHanging: true };
 }
 
 function openNames(version: string, ended: AbortSignal): Names {

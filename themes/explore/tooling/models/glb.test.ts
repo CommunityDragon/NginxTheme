@@ -176,6 +176,21 @@ test("an arena is drawn where its nodes are, and seen from the player's side", (
   assert.deepEqual(rounded(second), [100, 0, 0, 0, 0, 100, 0, 0, 0, 0, 100, 0, 0, 0, 0, 1]);
 });
 
+test("a thing without joints hangs on its nodes and is looked at as a whole", () => {
+  const { mesh, skeleton, outlook } = readFigure(arena(), { joints: [] });
+  assert.equal(outlook, undefined);
+  assert.equal(mesh.parts[0].copies, undefined);
+  assert.ok(skeleton);
+
+  // all of it follows the first node that has the mesh
+  const matrices = skinMatrices(skeleton, worldsAt(skeleton, undefined, 0));
+  const node = skeleton.influences[mesh.influences[0]];
+  assert.deepEqual(
+    rounded(matrices.slice(node * 16, node * 16 + 16)),
+    [-200, 0, 0, 0, 0, 200, 0, 0, 0, 0, -200, 0, 900, 0, 0, 1],
+  );
+});
+
 const joint = (name: string) => ({
   name,
   parent: -1,

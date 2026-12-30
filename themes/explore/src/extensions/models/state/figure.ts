@@ -44,10 +44,10 @@ export async function openDressed(
   clips: ClipList,
   colour: string,
 ): Promise<Model> {
-  const { pictures: _, ...figure } = readFigure(bytes);
+  const { pictures: _, ...figure } = readFigure(bytes, NO_JOINTS);
   const outfit = createOutfit(figure.file, figure.primitives);
   await outfit.wear(colour);
-  return { ...figure, outfit, textures: new Map(), clips: figure.skeleton ? clips : NO_CLIPS };
+  return { ...figure, outfit, isWhole: true, textures: new Map(), clips };
 }
 
 /** the pictures that the parts wear */
@@ -60,11 +60,22 @@ async function imagesOf(file: GlbFile, wanted: Set<number>) {
   return images;
 }
 
-/** everything of the model but its textures: `pictures` has the number of each part's */
-export function readFigure(bytes: ArrayBuffer) {
+/** the joints that move the vertices of a mesh */
+interface Skin {
+  joints: number[];
+  /** the accessor with the place of each joint as the mesh was made */
+  inverseBindMatrices?: number;
+}
+
+/** what a thing without joints has: it hangs on its nodes */
+const NO_JOINTS: Skin = { joints: [] };
+
+/** everything of the model but its textures: `pictures` has the number of each part's. A file without joints
+ *  is a place to look around in, unless `jointless` says what it has instead */
+export function readFigure(bytes: ArrayBuffer, jointless?: Skin) {
   const file = readGlb(bytes);
   const { nodes, meshes, skins = [] } = file.json;
-  const [skin] = skins;
+  const [skin = jointless] = skins;
   const parents = parentsOf(nodes);
   const mesh = createMesh();
   const paints = new Map<MeshPart, Paint>();
@@ -173,13 +184,17 @@ function skeletonOf(
   file: GlbFile,
   nodes: GltfNode[],
   parents: number[],
-  skin: { joints: number[]; inverseBindMatrices: number },
+  skin: Skin,
   hangers: number[],
 ): Skeleton {
-  const matrices = file.numbers(skin.inverseBindMatrices) as Float32Array;
+  const { joints: moving, inverseBindMatrices } = skin;
+  const matrices =
+    inverseBindMatrices === undefined
+      ? new Float32Array()
+      : (file.numbers(inverseBindMatrices) as Float32Array);
   const top = nodes.length;
   const joints: Joint[] = nodes.map((node, i) => {
-    const place = skin.joints.indexOf(i);
+    const place = moving.indexOf(i);
     return {
       name: node.name ?? "",
       parent: parents[i] < 0 ? top : parents[i],
@@ -189,7 +204,7 @@ function skeletonOf(
   });
   const rest = { translation: NO_MOVE, rotation: NO_TURN, scale: [SCALE, SCALE, SCALE] };
   joints.push({ name: "", parent: -1, rest, inverseBind: IDENTITY });
-  return { joints, influences: Uint16Array.from([...skin.joints, ...hangers]) };
+  return { joints, influences: Uint16Array.from([...moving, ...hangers]) };
 }
 
 /** puts the parts of a file together to one mesh; those that share their vertices do so in it too */
