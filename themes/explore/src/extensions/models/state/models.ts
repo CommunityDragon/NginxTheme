@@ -90,10 +90,11 @@ export function createModels(ext: PageExt) {
     loadMotion: ({ name }, model) => model.loadMotion(name),
     onPlay: writeClip,
     onFailed: ({ label }) => ext.toast(ext.t("clipFailed", { name: label })),
-    createPainter: (gl) =>
+    createPainter: (gl, isLeast) =>
       createModelPainter(gl, {
         game,
         isPhone,
+        isLeast,
         onCard: card.resolve,
         onArrived: () => player.refresh(),
       }),

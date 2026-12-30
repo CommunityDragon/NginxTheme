@@ -18,6 +18,7 @@ import { IDENTITY, type Matrix } from "../scene/matrix.ts";
 import { type Bounds, boundsOf, FLOOR_HEIGHT } from "./bounds.ts";
 import { type Angles, type Camera, createCamera, type Outset } from "./camera.ts";
 import type { Effort } from "./governor.ts";
+import { createGuard, tabStore, watchStage } from "./guard.ts";
 import { createPace, type Pace } from "./pace.ts";
 import { createRenderer, type EffectLayers, type Painter, type Renderer } from "./renderer.ts";
 
@@ -31,6 +32,9 @@ const STILL = 100;
 const SETTLED = 250;
 /** things that arrive for a model that stands still are drawn so many ms later: then there are more of them */
 const ARRIVALS = 150;
+/** what the guard over a crash notes in the tab, and that it knows two weights: what the machine can do, and as little
+ *  as there is */
+const MODEL_GUARD = { name: "models", levels: 2, first: 0 };
 /** before there is a model */
 const EMPTY: Moment = { parts: [], now: AT_REST, states: [] };
 
@@ -92,8 +96,8 @@ export interface ModelPlayerOptions<Model extends StagedFigure> {
   /** its file could not be loaded */
   onFailed(clip: Clip): void;
   company?: Company<Model>;
-  /** what draws the model, for a game that does not look like League */
-  createPainter?: (gl: WebGL2RenderingContext) => Painter<Model>;
+  /** what draws the model, for a game that does not look like League. `isLeast` where one was too much for the device */
+  createPainter?: (gl: WebGL2RenderingContext, isLeast: boolean) => Painter<Model>;
 }
 
 /** what the components need of it */
@@ -129,6 +133,23 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     return model.value ? momentOf(model.value, act, switched.value) : EMPTY;
   }
 
+  // ---- after a crash ----
+
+  const guard = createGuard(tabStore(), MODEL_GUARD);
+  const isLeast = () => guard.level() > 0;
+  /** even the least was too much: only the visitor should try that again */
+  let isHeld = guard.isTooMuch();
+  const isStaged = () => status.peek() === "loading" || status.peek() === "ready";
+
+  /** leaves word in the tab of what is on the stage, as long as it is in sight */
+  function note() {
+    if (renderer && isStaged() && !document.hidden) {
+      guard.begin();
+    } else {
+      guard.rest();
+    }
+  }
+
   // ---- loading ----
 
   let load = new AbortController();
@@ -144,6 +165,11 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     clipName = clip.value?.name,
   ) {
     load.abort();
+    if (isHeld) {
+      isHeld = false;
+      status.value = "failed";
+      return;
+    }
     load = new AbortController();
     const { signal: stopped } = load;
     const mine = startDownloads(stopped, (share) => {
@@ -154,6 +180,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
       status.value = "loading";
       progress.value = 0;
     });
+    note();
 
     try {
       const loaded = await loadModel(mine);
@@ -171,6 +198,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
       if (!stopped.aborted) {
         console.error(error);
         status.value = "failed";
+        note();
       }
     }
   }
@@ -201,6 +229,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
       motion.value = fitted;
       time.value = 0;
     });
+    note();
     upload();
     frame();
     redraw();
@@ -266,7 +295,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
   function attach(canvas: HTMLCanvasElement, gone: AbortSignal) {
     camera = createCamera(canvas, redraw, gone);
     const start = () => {
-      renderer = createRenderer(canvas, createPainter);
+      renderer = createRenderer(canvas, (gl) => createPainter(gl, isLeast()));
       canDraw.value = renderer !== undefined;
       pace = undefined;
       if (renderer) {
@@ -276,11 +305,10 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
       redraw();
     };
     start();
+    note();
     frame();
 
-    // a phone may take the graphics card away from a page in the background
-    canvas.addEventListener("webglcontextlost", (e) => e.preventDefault(), { signal: gone });
-    canvas.addEventListener("webglcontextrestored", start, { signal: gone });
+    watchStage(canvas, { keeper: guard, isOpen: isStaged, onRestored: start, signal: gone });
     const watch = new ResizeObserver(redraw);
     watch.observe(canvas);
     gone.addEventListener("abort", () => {
@@ -298,7 +326,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     if (renderer && model.value) {
       const isLight = model.value.boundsIn !== undefined;
       if (pace?.isLight !== isLight) {
-        pace = createPace(renderer.isSoftware, isLight);
+        pace = createPace({ isSoftware: renderer.isSoftware, isLight, isLeast: isLeast() });
       }
       renderer.setModel(model.value);
     }

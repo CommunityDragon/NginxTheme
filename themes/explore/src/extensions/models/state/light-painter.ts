@@ -43,7 +43,8 @@ const MEGABYTE = 1 << 20;
 
 /** What the larger pictures may take: a processor draws few pixels, and unpacks all that it draws from. A phone has
  *  nothing finer than its blocks */
-const ROOMS: Record<"processor" | "phone" | "computer", PictureRoom> = {
+const ROOMS: Record<"least" | "processor" | "phone" | "computer", PictureRoom> = {
+  least: { bytes: 4 * MEGABYTE, shares: { 64: 0.1, 128: 0.25, 256: 0.65 } },
   processor: { bytes: 10 * MEGABYTE, shares: { 64: 0.1, 128: 0.25, 256: 0.65 } },
   phone: { bytes: 24 * MEGABYTE, shares: { 64: 0.05, 128: 0.12, 256: 0.33, 512: 0.5 } },
   computer: {
@@ -73,6 +74,8 @@ type Look = "body" | "painted" | "lit" | "contour";
 
 interface Options {
   isPhone: boolean;
+  /** a model was too much for the device before */
+  isLeast: boolean;
   /** its models have surfaces; others are drawn as League's champions are */
   hasSurfaces: boolean;
   hasContours: boolean;
@@ -98,11 +101,11 @@ type Dressed = [place: number, surface: Surface];
 
 export function createLightPainter(
   gl: WebGL2RenderingContext,
-  { isPhone, hasSurfaces, hasContours, onCard, onArrived }: Options,
+  { isPhone, isLeast, hasSurfaces, hasContours, onCard, onArrived }: Options,
 ): Painter<LightFigure> {
   const pictures = createLightPictures(gl);
   const hasNoCard = isSoftware(gl);
-  const room = ROOMS[roomOf(hasNoCard, isPhone)];
+  const room = ROOMS[isLeast ? "least" : roomOf(hasNoCard, isPhone)];
   const error = hasNoCard ? ERRORS.processor : ERRORS.card;
   const shaders = new Map<string, Shader>();
   const blanks = Object.fromEntries(

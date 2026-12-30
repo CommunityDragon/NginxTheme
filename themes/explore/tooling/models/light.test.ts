@@ -137,7 +137,7 @@ test("pictures larger than the blocks get places for plain colours, within the s
 
 test("without a card a light model moves with few triangles, and stands still with many", () => {
   Object.assign(globalThis, { devicePixelRatio: 3 });
-  const pace = createPace(true, true);
+  const pace = createPace({ isSoftware: true, isLight: true, isLeast: false });
   let now = 0;
   const after = (time: number, isMoving: boolean) => {
     now += time;
@@ -151,4 +151,19 @@ test("without a card a light model moves with few triangles, and stands still wi
   const still = after(200, false);
   assert.ok(slow.triangles < begin.triangles && slow.density < begin.density);
   assert.ok(still.triangles > begin.triangles && still.density > begin.density);
+});
+
+test("a model that was too much for a device comes back with less of everything", () => {
+  Object.assign(globalThis, { devicePixelRatio: 3 });
+  for (const isSoftware of [true, false]) {
+    for (const isLight of [true, false]) {
+      const usual = createPace({ isSoftware, isLight, isLeast: false });
+      const least = createPace({ isSoftware, isLight, isLeast: true });
+      for (const isMoving of [true, false]) {
+        const [before, after] = [usual, least].map((pace) => pace.effort(isMoving, 0));
+        assert.ok(after.density <= 1 && after.density <= before.density);
+        assert.ok(after.triangles <= before.triangles);
+      }
+    }
+  }
 });

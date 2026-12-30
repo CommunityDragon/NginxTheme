@@ -13,6 +13,7 @@ import { createSurfacePainter } from "./painter.ts";
 interface Options {
   game: Pick<Game, "hasSurfaces" | "hasNoContours">;
   isPhone: boolean;
+  isLeast: boolean;
   onCard(card: LightCard): void;
   onArrived(): void;
 }

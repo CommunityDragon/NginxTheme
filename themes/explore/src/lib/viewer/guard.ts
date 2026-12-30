@@ -1,6 +1,6 @@
-// Keeps a map that was too much for a device from being too much again. A phone has one memory for everything, and
-// its browser closes a page that asks for too much of it, without a word. When a page was closed with a map on it,
-// the map comes back lighter instead of closing the page again.
+// Keeps a map or a model that was too much for a device from being too much again. A phone has one memory for
+// everything, and its browser closes a page that asks for too much of it, without a word. When a page was closed with
+// one of them on it, that comes back lighter instead of closing the page again.
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 type Guard = ReturnType<typeof createGuard>;
@@ -16,7 +16,7 @@ interface Options {
 
 /** remembers over a crash what was on the stage; `store` is undefined where a page may keep nothing */
 export function createGuard(store: Store | undefined, { name, levels, first }: Options) {
-  /** the weight of the map that is on the stage; not there while the page is out of sight */
+  /** the weight of what is on the stage; not there while the page is out of sight */
   const onStage = `${name}-on-stage`;
   /** the weight that this tab begins with, once one was too much */
   const begins = `${name}-weight`;
@@ -46,7 +46,7 @@ export function createGuard(store: Store | undefined, { name, levels, first }: O
     isTooMuch: () => isTooMuch,
     /** which weight it is, 0 for the heaviest */
     level: () => level,
-    /** a map is on the stage, and in sight */
+    /** something is on the stage, and in sight */
     begin: () => store?.setItem(onStage, String(level)),
     rest,
     lighten,
@@ -55,7 +55,7 @@ export function createGuard(store: Store | undefined, { name, levels, first }: O
 
 interface Stage {
   keeper: Pick<Guard, "begin" | "rest" | "lighten">;
-  /** whether a map is on it, or on its way */
+  /** whether something is on it, or on its way */
   isOpen(): boolean;
   /** the graphics card is back, and has nothing on it */
   onRestored(): void;
@@ -63,7 +63,7 @@ interface Stage {
   signal: AbortSignal;
 }
 
-/** tells the keeper when a map comes into sight and goes out of it, and when the card gives up */
+/** tells the keeper when what is on the stage comes into sight and goes out of it, and when the card gives up */
 export function watchStage(
   canvas: HTMLCanvasElement,
   { keeper, isOpen, onRestored, signal }: Stage,

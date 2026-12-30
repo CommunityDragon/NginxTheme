@@ -51,17 +51,39 @@ const LIGHT_PROCESSOR: Machine = {
   atRest: { triangles: 120_000, density: 1.5 },
 };
 
+/** where a model was too much for a machine (guard.ts) */
+const LEAST: Machine = {
+  limits: sizes(0.5, 1),
+  start: 0,
+  atRest: { triangles: 1, density: 1 },
+};
+
+const LIGHT_LEAST: Machine = {
+  limits: {
+    least: { triangles: 2000, density: 0.5 },
+    most: { triangles: 20_000, density: 1 },
+  },
+  start: 0,
+  atRest: { triangles: 40_000, density: 1 },
+};
+
+interface Options {
+  isSoftware: boolean;
+  /** the model has shorter lists of triangles */
+  isLight: boolean;
+  isLeast: boolean;
+}
+
 export type Pace = ReturnType<typeof createPace>;
 
-/** `isLight` for a model with shorter lists of triangles */
-export function createPace(isSoftware: boolean, isLight = false) {
-  const { limits, start, atRest } = machineFor(isSoftware, isLight);
+export function createPace(options: Options) {
+  const { limits, start, atRest } = machineFor(options);
   const governor = createGovernor(limits, start);
   let last = 0;
   let wasMoving = false;
 
   return {
-    isLight,
+    isLight: options.isLight,
     /** what the picture gets that is drawn now; when something moves the next one follows at once */
     effort(isMoving: boolean, now: number): Effort {
       if (wasMoving) {
@@ -77,7 +99,10 @@ export function createPace(isSoftware: boolean, isLight = false) {
   };
 }
 
-function machineFor(isSoftware: boolean, isLight: boolean) {
+function machineFor({ isSoftware, isLight, isLeast }: Options) {
+  if (isLeast) {
+    return isLight ? LIGHT_LEAST : LEAST;
+  }
   if (isLight) {
     return isSoftware ? LIGHT_PROCESSOR : LIGHT_CARD;
   }

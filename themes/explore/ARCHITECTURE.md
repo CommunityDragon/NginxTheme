@@ -959,6 +959,8 @@ The worker `src/workers/light-model/` unpacks (`model-file`) and fetches with th
   while something moves. Once all stands still for a moment the picture gets sharp, and then nothing is drawn.
 - **Memory** for the pictures is asked for once: 24 MB on a phone, 10 without a graphics card, 192 on a computer.
 - **A card that loses everything** gets the model again: the page keeps no copy of it, so the worker reads it anew.
+- **After a crash** a model opens with the least there is, as a map does (`lib/viewer/guard.ts`). That holds for
+  League's champions too: `player` keeps the note in the tab.
 - **`node tooling/toaster/model.ts`** measures a model's page as `npm run toaster` does a map's.
 - **Trying it** needs the files: `TILES=<folder> npm run dev` takes them from `<folder>/<game>/light-models/<key>/`.
 - **Tests.** `tooling/models/light.test.ts`.
