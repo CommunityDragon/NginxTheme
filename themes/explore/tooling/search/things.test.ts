@@ -138,6 +138,15 @@ test("a champion of Legends of Runeterra stands before its card, and that before
   );
 });
 
+test("a card stands before a guardian, an emote and an icon with its name", () => {
+  const poro = (kind: Thing["kind"]): Thing => ({ kind, key: `a-${kind}`, name: "Plucky Poro" });
+  const all = readNames([poro("icon"), poro("emote"), poro("guardian"), poro("card")]);
+  assert.deepEqual(
+    thingsFor(all, "plucky poro").map(({ thing }) => thing.kind),
+    ["card", "guardian", "icon", "emote"],
+  );
+});
+
 test("a card is found by its whole code", () => {
   const keys = (query: string) => thingsFor(runeterra, query).map(({ thing }) => thing.key);
   assert.deepEqual(keys("01de012"), ["01DE012"]);
