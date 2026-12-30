@@ -675,7 +675,7 @@ characters too:
 
 What this viewer and the next one share is in `src/lib/scene/`: reading bytes (`bytes`), sums with places
 and turns (`matrix`), the numbers Riot has for names (`name-hash`), fetching with progress (`downloads`), a few at a time (`in-line`),
-WebGL (`graphics`, `srgb`, and `card`: whether a graphics card draws or the processor), the camera's projection (`view`) and what is in its sight (`sight`), putting a
+WebGL (`graphics`, `srgb`, `card`: whether a graphics card draws or the processor, and `corner`: fewer pixels on the same canvas), the camera's projection (`view`) and what is in its sight (`sight`), putting a
 `.glb` together (`glb-file`), and reading one (`glb-reader`) with what its materials say (`surface`).
 
 ### The 3D models of the other games (`models`)
@@ -870,6 +870,7 @@ levels meet without a gap. The scenery far behind a map is a tree of its own.
 | `stacks`, `places`    | the memory of the pictures: texture arrays with a fixed number of places for each size                     |
 | `plan`                | puts everything with the same look and texture array in one list, the nearest first                        |
 | `renderer`, `shaders` | the card: one call for a list                                                                              |
+| `card-pictures`       | the stacks and the small levels as textures, for maps and models                                           |
 | `machines`            | how much memory there is, and between what the governor chooses                                            |
 | `reader`, `protocol`  | the messages to the worker and back; an extension starts the worker (`startWorker`)                        |
 
