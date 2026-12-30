@@ -1,24 +1,26 @@
-// The tiles of maps from a folder of this computer, for the dev server and the checks that measure the map page:
-// <folder>/<game>/<map>/<file> answers for /<game>/<version>/cdragon/tiles/<map>/<file>, with the part of the file
-// that is asked for, as the web server does it.
+// The tiles of maps and the light files of models from a folder of this computer, for the dev server and the checks
+// that measure those pages: <folder>/<game>/<map>/<file> answers for /<game>/<version>/cdragon/tiles/<map>/<file>, and
+// <folder>/<game>/light-models/<key>/<file> for /<game>/<version>/cdragon/light-models/<key>/<file>, with the part of
+// the file that is asked for, as the web server does it.
 import { createReadStream, statSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
 
-const ADDRESS = /^\/([\w-]+)\/[\w.-]+\/cdragon\/tiles\/([\w-]+)\/([\w-]+(?:\.[\w-]+)*)$/;
+const ADDRESS =
+  /^\/([\w-]+)\/[\w.-]+\/cdragon\/(?:tiles|(light-models))\/([\w-]+)\/([\w-]+(?:\.[\w-]+)*)$/;
 const RANGE = /^bytes=(\d+)-(\d*)$/;
 
-/** whether the address is one of a map's tiles, which has been answered then */
+/** whether the address is one of these files, which has been answered then */
 export function serveTiles(folder: string, request: IncomingMessage, response: ServerResponse) {
   const [path] = (request.url ?? "").split("?");
-  const [, game, map, name] = ADDRESS.exec(path) ?? [];
+  const [, game, kind = "", thing, name] = ADDRESS.exec(path) ?? [];
   if (!name) {
     return false;
   }
-  const file = join(folder, game, map, name);
+  const file = join(folder, game, kind, thing, name);
   const size = statSync(file, { throwIfNoEntry: false })?.size;
   if (size === undefined) {
-    response.writeHead(404).end("no such tiles");
+    response.writeHead(404).end("no such file");
     return true;
   }
 
