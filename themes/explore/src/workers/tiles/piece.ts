@@ -127,6 +127,7 @@ function findRuns(
       while (stop < end && pictureAt(stop) === picture) {
         stop += 3;
       }
+
       runs.push(picture, look, start, stop - start);
       const own = indices.subarray(start, stop);
       spans.push(spanOf(numbers, own, shape));
