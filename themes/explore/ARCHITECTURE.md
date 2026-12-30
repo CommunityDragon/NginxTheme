@@ -423,7 +423,7 @@ there is a raw key, a broken picture, an error in the console or something wider
   another id, so the rest of the page is the real one.
 - `--game=val` and `--page=show=passes` open only some of the pages, `--shots=<folder>` keeps pictures of those
   that fail, and `--keep` leaves the server open to look at them by hand.
-- It needs the live files and takes about two minutes, so it is not a part of the tests. Run it after a change to
+- It needs the live files and takes two to three minutes, so it is not a part of the tests. Run it after a change to
   how a game's files are read or shown, and add a page to it with every new view.
 - What it copies can be gone one day. Then it says which one, and another has to take its place.
 

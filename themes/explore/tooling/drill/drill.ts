@@ -11,15 +11,15 @@
 //   npm run drill -- --shots=<folder>                  a picture of each page that fails
 //   npm run drill -- --keep                            and the server stays, to look at the pages by hand
 //
-// Needs Linux and Chrome (CHROME=/path/to/chrome), and takes about two minutes. What is new is in games/, one file for
-// each game. A page that fails here will fail on the day a game gets such a thing: give it a rule, not a name.
+// Needs Linux and Chrome (CHROME=/path/to/chrome), and takes two to three minutes. What is new is in games/, one file
+// for each game. A page that fails here will fail on the day a game gets such a thing: give it a rule, not a name.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Chrome, startChrome } from "../toaster/chrome.ts";
 import type { DrillPage, Game } from "./game.ts";
 import { LEAGUE } from "./games/league.ts";
 import { RUNETERRA } from "./games/runeterra.ts";
-import { TFT } from "./games/tft.ts";
+import { TEAMFIGHT_TACTICS } from "./games/tft.ts";
 import { TWO_XKO } from "./games/two-xko.ts";
 import { VALORANT } from "./games/valorant.ts";
 import { type Look, lookAtPage, type Wanted } from "./look.ts";
@@ -30,7 +30,7 @@ const flag = (name: string) =>
   args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 const SITE =
   args.find((arg) => !arg.startsWith("--")) ?? `http://localhost:${process.env.PORT || 5173}`;
-const GAMES = [LEAGUE, TFT, VALORANT, TWO_XKO, RUNETERRA].filter(
+const GAMES = [LEAGUE, TEAMFIGHT_TACTICS, VALORANT, TWO_XKO, RUNETERRA].filter(
   ({ id }) => id === (flag("game") ?? id),
 );
 const PART = flag("page") ?? "";
@@ -38,7 +38,7 @@ const LANGUAGE = flag("lang") ?? "en";
 const SHOTS = flag("shots");
 const CHROME = process.env.CHROME ?? "/usr/bin/google-chrome";
 /** pages side by side, and the processors they share */
-const AT_ONCE = Number(flag("at-once") ?? 6);
+const AT_ONCE = Number(flag("at-once") ?? 3);
 const CORES = flag("cores") ?? "0-5";
 
 const SCREENS = [

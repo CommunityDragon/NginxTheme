@@ -204,7 +204,7 @@ const PATCH = versionAdded("tft", VERSION, {
   ],
 });
 
-export const TFT: Game = {
+export const TEAMFIGHT_TACTICS: Game = {
   id: "tft",
   version: VERSION,
   moves: [
