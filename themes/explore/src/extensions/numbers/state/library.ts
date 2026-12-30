@@ -1,18 +1,10 @@
 // The lists of a patch: champions, items, runes and augments, each loaded when something needs it.
-import { computed, signal } from "@preact/signals";
+import { batch, computed, type Signal, signal } from "@preact/signals";
 import { type ChampionList, isOwnChampion, loadChampionList } from "../../../lib/champion-list";
 import { onceEach } from "../../../lib/once-each";
+import type { GameWord } from "../../../lib/words";
 import type { Kind } from "./address";
-import {
-  type Augment,
-  type Item,
-  type Lane,
-  loadAugments,
-  loadItems,
-  loadLanes,
-  loadRunes,
-  type Rune,
-} from "./files";
+import { type Augment, type Item, type Lane, loadLanes, loadList, type Rune } from "./files";
 
 export type Library = ReturnType<typeof createLibrary>;
 
@@ -23,7 +15,17 @@ export function createLibrary(patch: string, ended: AbortSignal) {
   const items = signal<Item[]>([]);
   const runes = signal<Rune[]>([]);
   const augments = signal<Augment[]>([]);
+  /** what the files call the ids in them */
+  const words = signal<GameWord[]>([]);
   const itemsById = computed(() => new Map(items.value.map((item) => [item.id, item])));
+
+  async function fill<T>(list: Signal<T[]>, kind: "items" | "runes" | "augments") {
+    const file = await loadList<T>(patch, kind, ended);
+    batch(() => {
+      list.value = file.things;
+      words.value = [...words.value, ...file.words];
+    });
+  }
 
   const want = onceEach<Kind>({
     async champions() {
@@ -35,16 +37,10 @@ export function createLibrary(patch: string, ended: AbortSignal) {
       lanes.value = known;
       champions.value = { champions: all.filter(isOwnChampion), lang };
     },
-    async items() {
-      items.value = await loadItems(patch, ended);
-    },
-    async runes() {
-      runes.value = await loadRunes(patch, ended);
-    },
-    async augments() {
-      augments.value = await loadAugments(patch, ended);
-    },
+    items: () => fill(items, "items"),
+    runes: () => fill(runes, "runes"),
+    augments: () => fill(augments, "augments"),
   });
 
-  return { champions, lanes, items, itemsById, runes, augments, want };
+  return { champions, lanes, items, itemsById, runes, augments, words, want };
 }

@@ -3,6 +3,7 @@
 import { written } from "../../../lib/amounts";
 import { langAttributeOf, riotLocale } from "../../../lib/localized";
 import { askService, ServiceError } from "../../../lib/service";
+import type { GameWord } from "../../../lib/words";
 import type { Page } from "./address";
 
 /** a number, times the stat in `by` */
@@ -82,8 +83,8 @@ export interface Ability extends Described {
   shapes?: Ability[];
 }
 
-/** a lane, by the name Riot's match data has for it */
-export type Lane = "TOP" | "JUNGLE" | "MIDDLE" | "BOTTOM" | "UTILITY";
+/** by the name Riot's match data has for it: "TOP", "UTILITY" */
+export type Lane = string;
 
 export interface Champion {
   id: number;
@@ -112,6 +113,8 @@ export interface Champion {
   positions?: { position: Lane }[];
   /** the basic attack of a ranged one: the seconds before the shot at the base attack speed */
   attack?: { castTime?: number; missileSpeed?: number };
+  /** what the file calls the ids in it */
+  words?: GameWord[];
 }
 
 export interface Item extends Described {
@@ -218,14 +221,16 @@ export async function loadLanes(patch: string, signal: AbortSignal) {
   );
 }
 
-export const loadItems = async (patch: string, signal: AbortSignal) =>
-  (await load<{ items: Item[] }>(patch, "items", signal)).items;
-
-export const loadRunes = async (patch: string, signal: AbortSignal) =>
-  (await load<{ runes: Rune[] }>(patch, "runes", signal)).runes;
-
-export const loadAugments = async (patch: string, signal: AbortSignal) =>
-  (await load<{ augments: Augment[] }>(patch, "augments", signal)).augments;
+/** a list of a patch, and the words its file has for the ids in it */
+export async function loadList<T>(
+  patch: string,
+  kind: "items" | "runes" | "augments",
+  signal: AbortSignal,
+) {
+  type File = Record<typeof kind, T[]> & { words?: GameWord[] };
+  const { [kind]: things, words = [] } = await load<File>(patch, kind, signal);
+  return { things, words };
+}
 
 /** every formula and number of a thing by its name in the files, as they are written */
 export const numbersOf = ({ formulas = {}, values = {} }: Numbers): [string, string][] => [

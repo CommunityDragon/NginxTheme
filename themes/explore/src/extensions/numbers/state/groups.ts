@@ -1,4 +1,5 @@
 // The overviews: what there is of each kind, in the order a player looks for it.
+import { type GameWord, inOrder, orderIn } from "../../../lib/words.ts";
 import type { Augment, Item, Rune } from "./files.ts";
 import { isFinished } from "./stats.ts";
 
@@ -44,33 +45,43 @@ export function shelves(items: Item[]): Group<Item>[] {
 }
 
 /** the trees in the order the game has them */
-const TREES = [8000, 8100, 8200, 8400, 8300];
+const TREES = ["8000", "8100", "8200", "8400", "8300"];
 const ROWS = ["keystone", "1", "2", "3"];
-const SHARD = "shard";
 
-/** the trees with their rows, and the stat shards */
-export function trees(runes: Rune[]): Group<Rune>[] {
-  const grown = TREES.map((tree) => {
-    const own = runes.filter((rune) => rune.tree === tree);
+/** what is of no tree: the stat shards */
+const NO_TREE = "shards";
+
+const treeOf = ({ tree }: Rune) => (tree ? String(tree) : NO_TREE);
+
+/** the runes in the rows of their trees, and the stat shards */
+export function trees(runes: Rune[], words: GameWord[] = []): Group<Rune>[] {
+  const current = runes.filter(isCurrent);
+  const grown = inOrder(orderIn(words, "tree", TREES), current.map(treeOf)).map((id) => {
+    const own = current.filter((rune) => treeOf(rune) === id);
+    const rows = inOrder(
+      ROWS,
+      own.map(({ row = "" }) => row),
+    );
     return {
-      id: String(tree),
-      title: own[0]?.treeName,
-      rows: ROWS.map((row) => own.filter((rune) => rune.row === row)),
+      id,
+      title: own[0].treeName,
+      rows: rows.map((name) => own.filter(({ row }) => row === name)),
     };
   });
-  const shards = { id: "shards", rows: [runes.filter(({ row }) => row === SHARD)] };
-  return [...grown, shards].filter(({ rows }) => rows.some((row) => row.length > 0));
+  return [...grown.filter(({ id }) => id !== NO_TREE), ...grown.filter(({ id }) => id === NO_TREE)];
 }
 
-const RARITIES = ["prismatic", "gold", "silver"];
-const OTHER = "event";
+/** a rune people can take today */
+export const isCurrent = ({ row }: Rune) => row !== undefined;
 
-const rarityOf = ({ rarity }: Augment) => (RARITIES.includes(rarity) ? rarity : OTHER);
+const RARITIES = ["prismatic", "gold", "silver", "eventchoice"];
 
 /** augments by rarity, the best first */
-export function rarities(augments: Augment[]): Group<Augment>[] {
+export function rarities(augments: Augment[], words: GameWord[] = []): Group<Augment>[] {
   const sorted = [...augments].sort(byName);
-  return [...RARITIES, OTHER]
-    .map((id) => ({ id, rows: [sorted.filter((augment) => rarityOf(augment) === id)] }))
-    .filter(({ rows }) => rows[0].length > 0);
+  const ids = sorted.map(({ rarity }) => rarity);
+  return inOrder(orderIn(words, "rarity", RARITIES), ids).map((id) => ({
+    id,
+    rows: [sorted.filter(({ rarity }) => rarity === id)],
+  }));
 }

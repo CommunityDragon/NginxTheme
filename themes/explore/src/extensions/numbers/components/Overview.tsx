@@ -4,11 +4,12 @@ import { FilterChips } from "../../../components/FilterChips";
 import { ThingTile, type TileThing } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
+import { inOrder, wordFor } from "../../../lib/words";
 import type { Kind } from "../state/address";
 import { type Augment, type Item, type Lane, type Rune, textLang } from "../state/files";
 import { type Group, rarities, shelves, trees } from "../state/groups";
 import { listed, pictureOf } from "../state/lists";
-import { statName } from "../state/names";
+import { laterStats, rarityName, statName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
 import { Notice } from "./Notice";
 import { PageLink } from "./PageLink";
@@ -29,7 +30,7 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
   return (
     <>
       <FilterChips
-        chips={chipsOf(kind, t)}
+        chips={chipsOf(state, t)}
         picked={state.only.value}
         onPick={(id) => {
           state.only.value = id;
@@ -64,14 +65,19 @@ const STATS = [
   "lifeSteal",
 ];
 
-const CHIPS: Record<Kind, string[]> = { champions: ROLES, items: STATS, runes: [], augments: [] };
-
 /** roles of champions and stats of items */
-const chipsOf = (kind: Kind, t: Translate) =>
-  CHIPS[kind].map((id) => ({
-    id,
-    name: kind === "champions" ? t(`role_${id}`) : statName(id, t),
-  }));
+function chipsOf(state: NumbersState, t: Translate) {
+  const { kind } = state.picks.value;
+  if (kind === "champions") {
+    const roles = state.champions.value.champions.flatMap((champion) => champion.roles);
+    return inOrder(ROLES, roles.filter(Boolean)).map((id) => ({
+      id,
+      name: wordFor(t, "role", id),
+    }));
+  }
+  const stats = kind === "items" ? [...STATS, ...laterStats(listed(state).items, t)] : [];
+  return stats.map((id) => ({ id, name: statName(id, t) }));
+}
 
 const LANES: Lane[] = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"];
 
@@ -81,13 +87,13 @@ const signOf = (lane: Lane) =>
 
 /** the lanes to choose from, where the patch's files know them */
 function Lanes({ t, state }: OverviewProps) {
-  const isKnown = state.lanes.value.size > 0;
+  const lanes = inOrder(LANES, [...state.lanes.value.values()].flat());
   return (
     <FilterChips
-      chips={isKnown ? LANES.map((id) => ({ id, name: t(`lane_${id}`), icon: signOf(id) })) : []}
+      chips={lanes.map((id) => ({ id, name: wordFor(t, "lane", id), icon: signOf(id) }))}
       picked={state.lane.value}
       onPick={(id) => {
-        state.lane.value = id as Lane | "";
+        state.lane.value = id;
       }}
     />
   );
@@ -143,19 +149,24 @@ function groupsOf(state: NumbersState): Group<Item | Rune | Augment>[] {
   if (kind === "items") {
     return shelves(items.filter((item) => fits(item) && (only === "" || hasStat(item, only))));
   }
-  return kind === "runes" ? trees(runes.filter(fits)) : rarities(augments.filter(fits));
+  const words = state.words.value;
+  return kind === "runes"
+    ? trees(runes.filter(fits), words)
+    : rarities(augments.filter(fits), words);
 }
 
 function Things({ t, state }: OverviewProps) {
   const { kind } = state.picks.value;
   const groups = groupsOf(state);
+  const headingOf = (id: string) => rarityName(id, t, state.words.value);
   if (groups.length === 0) {
     return <p class="numbers-none">{t("noMatch")}</p>;
   }
+
   return groups.map(({ id, title, rows }) => (
     <section key={id} class="numbers-group">
       <h3 lang={title && textLang}>
-        {title ?? t(`group_${id}`)}
+        {title ?? headingOf(id)}
         {kind !== "runes" && <span class="num">{rows[0].length}</span>}
       </h3>
       {rows

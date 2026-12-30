@@ -5,6 +5,7 @@ import { championChangesUrl } from "../../../lib/changes-url";
 import type { Translate } from "../../../lib/dict";
 import { championSkinsUrl, hasSkins } from "../../../lib/skins";
 import { soundsUrl } from "../../../lib/sounds-url";
+import { wordFor } from "../../../lib/words";
 import { isCopy } from "../state/address";
 import { type Champion, fileOfPage, inMode, textLang } from "../state/files";
 import type { NumbersState } from "../state/numbers";
@@ -78,14 +79,14 @@ type OfChampion = ChampionPageProps & { champion: Champion };
 
 function Who({ t, champion }: Omit<OfChampion, "state">) {
   const { positions = [], attackType } = champion;
-  const roles = champion.roles.map((role) => t(`role_${role}`)).join(", ");
-  const lanes = positions.map(({ position }) => t(`lane_${position}`)).join(", ");
+  const roles = champion.roles.map((role) => wordFor(t, "role", role)).join(", ");
+  const lanes = positions.map(({ position }) => wordFor(t, "lane", position)).join(", ");
   return (
     <>
       <span lang={textLang}>{champion.title}</span>
       {roles && <span class="numbers-roles">{roles}</span>}
       {lanes && <span class="numbers-roles is-extra">{lanes}</span>}
-      {attackType && <span class="numbers-roles is-extra">{t(`attack_${attackType}`)}</span>}
+      {attackType && <span class="numbers-roles is-extra">{wordFor(t, "attack", attackType)}</span>}
     </>
   );
 }

@@ -14,7 +14,9 @@ export interface ModeLinksProps {
 
 /** a press shows the numbers of the mode, another one the usual ones */
 export const ModeLinks: FunctionComponent<ModeLinksProps> = ({ t, state, thing }) => {
-  const modes = differentIn(thing).filter((mode) => state.modes.value.includes(mode));
+  const modes = differentIn(thing, state.words.value).filter((mode) =>
+    state.modes.value.includes(mode),
+  );
   if (modes.length === 0) {
     return null;
   }
@@ -30,7 +32,7 @@ export const ModeLinks: FunctionComponent<ModeLinksProps> = ({ t, state, thing }
           aria-pressed={mode === now}
           onClick={() => state.pickMode(mode === now ? USUAL_MODE : mode)}
         >
-          {modeName(mode, t)}
+          {modeName(mode, t, state.words.value)}
         </button>
       ))}
     </span>

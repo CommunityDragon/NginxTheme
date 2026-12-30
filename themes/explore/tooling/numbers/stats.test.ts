@@ -142,7 +142,7 @@ test("a rune tree has a row for each choice", () => {
   assert.deepEqual(
     groups.map(({ id, rows }) => [id, rows.map((row) => row.map((one) => one.id))]),
     [
-      ["8000", [[2, 3], [1], [], []]],
+      ["8000", [[2, 3], [1]]],
       ["shards", [[4]]],
     ],
   );

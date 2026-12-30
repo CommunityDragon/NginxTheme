@@ -108,7 +108,7 @@ function ModeChoice({ t, state }: TopBarProps) {
     >
       {modes.map((mode) => (
         <option key={mode} value={mode}>
-          {modeName(mode, t)}
+          {modeName(mode, t, state.words.value)}
         </option>
       ))}
     </Choice>

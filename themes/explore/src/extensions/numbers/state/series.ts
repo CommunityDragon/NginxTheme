@@ -244,8 +244,8 @@ export function thingSeries(versions: Version<Thing>[]): Series[] {
 
   const stats = [...new Set(known.flatMap(({ data }) => Object.keys(statsOf(data))))].map(
     (what) => {
-      const { unit, times } = measureOf(what);
       const today = known.map(({ data }) => statsOf(data)[what]).find(Boolean) ?? 0;
+      const { unit, times } = measureOf(what, today);
       return named(versions, { ...about, id: `${about.id}.${what}`, what, unit }, (data) => {
         const value = statsOf(data)[what];
         return value && isNear(value, today) ? [value * times] : undefined;

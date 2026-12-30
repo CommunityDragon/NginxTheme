@@ -28,7 +28,7 @@ import {
 } from "./files";
 import { createHistory } from "./history";
 import { createLibrary } from "./library";
-import { modesForChampion, modesOf, USUAL_MODE } from "./modes";
+import { modesForChampion, modesOf, modesWith, USUAL_MODE } from "./modes";
 import { createOlder } from "./older";
 import { createStory } from "./story";
 
@@ -71,11 +71,14 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   /** the build's items, as far as they are known */
   const worn = computed(() => build.value.items.flatMap((id) => itemsById.value.get(id) ?? []));
 
+  /** what the files call the ids in them */
+  const words = computed(() => [...library.words.value, ...(champion.value?.words ?? [])]);
+
   /** the modes that have any of the items or augments */
   const listModes = computed(() => {
     const { kind } = picks.value;
     const lists = { items: items.value, augments: augments.value, runes: [], champions: [] };
-    return modesOf([], lists[kind]);
+    return modesWith(lists[kind], words.value);
   });
   /** the game modes to choose from, the usual one first; none when they are all the same */
   const modes = computed(() => {
@@ -85,9 +88,11 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     }
     if (kind === "champions") {
       // those every champion has are there from the start, so that the page does not move
-      return status.value === "none" ? [] : modesForChampion(champion.value?.abilities ?? []);
+      return status.value === "none"
+        ? []
+        : modesForChampion(champion.value?.abilities ?? [], words.value);
     }
-    return thing.value ? modesOf([thing.value]) : [];
+    return thing.value ? modesOf([thing.value], words.value) : [];
   });
   /** the picked mode when it is one of them, or else the first */
   const oneOf = (offered: string[]) =>
@@ -281,6 +286,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   load();
   return {
     ...library,
+    words,
     ...older,
     history,
     story,

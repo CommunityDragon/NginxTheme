@@ -18,9 +18,12 @@ export function ownText(t: Translate, key: string) {
   return text === key ? undefined : text;
 }
 
+/** "SNOW_FIGHT", which is not short for anything */
+const IN_CAPITALS = /^(?=.*[A-Z]{4})[^a-z]+$/;
+
 /** "BaseDamagePerTick" and "base_damage-per_tick" are "Base damage per tick"; a run of capitals stays: "AP ratio" */
 export function spelledOut(word: string) {
-  const [first = "", ...rest] = word
+  const [first = "", ...rest] = (IN_CAPITALS.test(word) ? word.toLowerCase() : word)
     .replace(/[_-]+/g, " ")
     .replace(/([a-z\d])([A-Z])/g, "$1 $2")
     .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
