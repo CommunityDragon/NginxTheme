@@ -59,7 +59,7 @@ const WIDE: TileLook = {
 
 export const valorantGame: Game = {
   lists: [
-    { id: "weapons", tile: WIDE, count: 1100, filter: "weapon", isLong: true, ...STILL },
+    { id: "weapons", tile: WIDE, count: 1240, filter: "weapon", isLong: true, ...STILL },
     { id: "melee", tile: WIDE, count: 180, ...STILL },
     {
       id: "buddies",
@@ -244,16 +244,17 @@ function clipsOf({ animations = [] }: ListedModel, _unit: Unit, t: Translate) {
     const name = label.toLowerCase();
     return NAMED.includes(name) ? t(`clip_${name}`) : label;
   };
+  // the plainest of them: "idle" and not "idle_fidget"
+  const [start] = names
+    .filter((name) => name.includes("idle"))
+    .sort((a, b) => a.replace(/_?loop$/, "").length - b.replace(/_?loop$/, "").length);
   const placeOf = (name: string) => {
     const place = ORDER.findIndex((one) => one.test(name));
     return place < 0 ? ORDER.length : place;
   };
   const clips = names
     .map((name, i) => clipOf(name, labelOf(labels[i])))
-    .sort((a, b) => placeOf(a.name) - placeOf(b.name));
-  // the plainest of them: "idle" and not "idle_fidget"
-  const [start] = names
-    .filter((name) => name.includes("idle"))
-    .sort((a, b) => a.replace(/_?loop$/, "").length - b.replace(/_?loop$/, "").length);
+    .sort((a, b) => placeOf(a.name) - placeOf(b.name))
+    .sort((a, b) => Number(b.name === start) - Number(a.name === start));
   return clipListOf(clips, start);
 }

@@ -130,7 +130,7 @@ test("an agent stands about first, and the plain animations have a text", () => 
   assert.equal(idle?.name, "idle_loop");
   assert.deepEqual(
     clips.map(({ label }) => label),
-    ["Idle fidget", "clip_idle", "clip_intro", "clip_run", "clip_walk"],
+    ["clip_idle", "Idle fidget", "clip_intro", "clip_run", "clip_walk"],
   );
 });
 
