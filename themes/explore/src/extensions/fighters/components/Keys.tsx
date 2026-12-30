@@ -3,6 +3,7 @@
 import { Fragment, type FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
+import { wordFor } from "../../../lib/words";
 import { type Key, stepsOf } from "../state/buttons";
 
 /** Keys' props */
@@ -62,7 +63,7 @@ const nameOf = (t: Translate, { look, id }: Key) => {
         .map((direction) => t(`key_${direction}`))
         .join(" ");
     default:
-      return t(`key_${id}`);
+      return wordFor(t, "key", id);
   }
 };
 

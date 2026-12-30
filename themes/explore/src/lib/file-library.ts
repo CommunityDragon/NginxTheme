@@ -4,6 +4,7 @@ import { computed, type ReadonlySignal, signal } from "@preact/signals";
 import { langAttributeOf } from "./localized.ts";
 import { onceEach } from "./once-each.ts";
 import { askService, ServiceError } from "./service.ts";
+import type { GameWord } from "./words.ts";
 
 /** the things of each kind of file */
 export type AnyLists<Lists> = { [K in keyof Lists]: { id: string }[] };
@@ -22,6 +23,8 @@ export interface FileLibrary<Lists extends AnyLists<Lists>> {
   loaded: ReadonlySignal<ReadonlySet<keyof Lists>>;
   lists: { [K in keyof Lists]: ReadonlySignal<Lists[K]> };
   byId: { [K in keyof Lists]: ReadonlySignal<Map<string, Lists[K][number]>> };
+  /** what the loaded files call the ids in them */
+  words: ReadonlySignal<GameWord[]>;
   /** loads a file, once */
   want: (kind: keyof Lists) => Promise<void>;
 }
@@ -38,6 +41,8 @@ export const fileOf = (version: string, kind: string, locale: string) =>
 /** what is in a file besides its things */
 interface FileFacts {
   version: string;
+  /** what the ids in it are called: rarities, parts; only some have them */
+  words?: GameWord[];
 }
 
 /** the things of a kind and the language they are in: older versions do not have all of them */
@@ -45,7 +50,8 @@ async function loadFile<T>(version: string, kind: string, locale: string, ended:
   const load = async (language: string) => {
     const url = fileOf(version, kind, language);
     const file = await askService<FileFacts & Record<string, T>>(url, ended);
-    return { things: file[kind] as T, name: file.version, locale: language };
+    const { version: name, words = [] } = file;
+    return { things: file[kind] as T, name, words, locale: language };
   };
   try {
     return await load(locale);
@@ -76,6 +82,7 @@ export function createFileLibrary<Lists extends AnyLists<Lists>>(
   const loaded = signal<ReadonlySet<keyof Lists>>(new Set());
   const locale = signal(wanted);
   const versionName = signal("");
+  const words = signal<GameWord[]>([]);
   const lists: Partial<Record<Kind, unknown>> = {};
   const byId: Partial<Record<Kind, unknown>> = {};
   const loaders: Partial<Record<Kind, () => Promise<void>>> = {};
@@ -89,6 +96,7 @@ export function createFileLibrary<Lists extends AnyLists<Lists>>(
       list.value = prepare(kind, file.things);
       versionName.value = file.name;
       locale.value = file.locale;
+      words.value = [...words.peek(), ...file.words];
       loaded.value = new Set([...loaded.peek(), kind]);
     };
   }
@@ -104,6 +112,7 @@ export function createFileLibrary<Lists extends AnyLists<Lists>>(
     loaded,
     lists: lists as FileLibrary<Lists>["lists"],
     byId: byId as FileLibrary<Lists>["byId"],
+    words,
     want: onceEach(loaders as Record<string, () => Promise<void>>) as (
       kind: keyof Lists,
     ) => Promise<void>,

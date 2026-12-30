@@ -7,12 +7,13 @@ import { type Shelf, Shelves } from "../../../components/Shelves";
 import { TEXT_ROW_HEIGHT, TEXT_ROW_WIDTH, TextRow } from "../../../components/TextRow";
 import type { Translate } from "../../../lib/dict";
 import { partOf } from "../../../lib/list-address";
+import { spelledOut } from "../../../lib/words";
 import { COLLECTIBLES, type Kind, type ThingKind } from "../state/address";
 import type { FightersState } from "../state/fighters";
 import type { Listed } from "../state/files";
 import { fighterOf } from "../state/library";
-import { moveNamed } from "../state/lists";
-import { fuseRow, SHAPES, tileOf } from "./things";
+import { moveNamed, partIn } from "../state/lists";
+import { fuseRow, nameOf, SHAPES, tileOf } from "./things";
 
 /** Overview's props */
 export interface OverviewProps {
@@ -54,7 +55,7 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
       shelves={state.groups.value}
       blanks={() => blankShelves(list)}
       layoutOf={(kind) => layoutOf(t, state, kind)}
-      nameOf={({ id }) => (list === "skins" ? fighterOf(state, id)?.name : t(id))}
+      nameOf={({ id }) => headingOf(t, state, id)}
       headingTo={({ kind }) => (isShort ? { kind, key: "" } : undefined)}
       partOf={(listed) => movePart(state, listed)}
       mostRows={isShort ? MOST_ROWS : undefined}
@@ -66,6 +67,18 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
 
 if (import.meta.env.MODE === "development") {
   Overview.displayName = "Overview";
+}
+
+/** the skins are under their fighters, the pieces of the avatar under where they go */
+function headingOf(t: Translate, state: FightersState, id: string) {
+  switch (state.picks.value.kind) {
+    case "skins":
+      return fighterOf(state, id)?.name ?? spelledOut(id);
+    case "avatar":
+      return nameOf(t, state, "part", partIn(id));
+    default:
+      return t(id);
+  }
 }
 
 /** the move that was typed, on the tile of its fighter */

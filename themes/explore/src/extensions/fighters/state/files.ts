@@ -11,8 +11,8 @@ interface Named {
 
 /** what a fighter can do */
 export interface Move extends Named {
-  /** null for a move of which the game's files do not say it */
-  kind: "normal" | "special" | "super" | "ultimate" | "assist" | "superAssist" | null;
+  /** "normal", "superAssist"; null for a move of which the game's files do not say it */
+  kind: string | null;
   /** its buttons (state/buttons.ts), null when the files do not say them */
   input: string | null;
   /** the same as players write it: "2S1", "j.H" */

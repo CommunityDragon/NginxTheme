@@ -1,6 +1,7 @@
 // The lists of the overviews: what the filters and the typed text leave of a kind, in order and in groups.
 import { type Entry, filtered, filtersAmong } from "../../../lib/filtered.ts";
 import { folded } from "../../../lib/fold.ts";
+import { inOrder, orderIn, placeIn } from "../../../lib/words.ts";
 import {
   COLLECTIBLES,
   FILTERS,
@@ -54,11 +55,14 @@ const PARTS = [
   "feet",
 ];
 
+const raritiesOf = (library: Library) => orderIn(library.words.value, "rarity", RARITIES);
+const partsOf = (library: Library) => orderIn(library.words.value, "part", PARTS);
+
 /** what comes first in its list; the names decide between those that are equal */
-function placeOf({ kind, thing }: Listed): number {
+function placeOf(library: Library, { kind, thing }: Listed): number {
   switch (kind) {
     case "skins":
-      return thing.isBase ? -1 : RARITIES.indexOf(thing.rarity ?? "");
+      return thing.isBase || !thing.rarity ? -1 : placeIn(raritiesOf(library), thing.rarity);
     case "fuses":
       return thing.isPlayable ? 0 : 1;
     default:
@@ -92,7 +96,11 @@ export function entriesOf(library: Library, kind: Kind): Entry<Listed>[] {
   return filesOf(kind).flatMap((file) =>
     library.lists[file].value
       .map((thing) => ({ kind: file, thing }) as Listed)
-      .map((listed) => ({ listed, owner: ownerName(listed.thing), place: placeOf(listed) }))
+      .map((listed) => ({
+        listed,
+        owner: ownerName(listed.thing),
+        place: placeOf(library, listed),
+      }))
       .sort(
         (a, b) =>
           compare(a.owner, b.owner) ||
@@ -128,11 +136,12 @@ function groupOf({ kind, thing }: Listed, list: Kind) {
   return list === "avatar" ? `part_${(thing as Clothes).part}` : kind;
 }
 
-/** the headings of the avatar have an order of their own */
-const placeOfGroup = ({ id }: Group) => PARTS.indexOf(id.replace("part_", ""));
+/** the piece of the avatar that a heading is about */
+export const partIn = (heading: string) => heading.replace("part_", "");
 
-/** the things under their headings, without the headings that have none */
-export function groupsOf(list: Kind, things: Listed[]): Group[] {
+/** the things under their headings, without the headings that have none; those of the avatar have an order of
+ *  their own */
+export function groupsOf(library: Library, list: Kind, things: Listed[]): Group[] {
   const groups = new Map<string, Group>();
   for (const listed of things) {
     const id = groupOf(listed, list);
@@ -142,7 +151,11 @@ export function groupsOf(list: Kind, things: Listed[]): Group[] {
   }
 
   const all = [...groups.values()];
-  return list === "avatar" ? all.sort((a, b) => placeOfGroup(a) - placeOfGroup(b)) : all;
+  if (list !== "avatar") {
+    return all;
+  }
+  const placeOfGroup = ({ id }: Group) => placeIn(partsOf(library), partIn(id));
+  return all.sort((a, b) => placeOfGroup(a) - placeOfGroup(b));
 }
 
 /** the ids that a filter can have in a list, and those that are picked */
@@ -152,13 +165,13 @@ export function choicesOf(
   name: FilterName,
   picked: string[] = [],
 ): string[] {
-  const used = new Set([...entries.flatMap(({ thing }) => valuesOf(thing)[name]), ...picked]);
-  const inOrder: Record<FilterName, string[]> = {
+  const used = [...entries.flatMap(({ thing }) => valuesOf(thing)[name]), ...picked];
+  const orders: Record<FilterName, readonly string[]> = {
     of: library.lists.fighters.value.map(({ id }) => id),
-    part: PARTS,
-    rarity: RARITIES,
+    part: partsOf(library),
+    rarity: raritiesOf(library),
   };
-  return inOrder[name].filter((id) => used.has(id));
+  return inOrder(orders[name], used.filter(Boolean));
 }
 
 /** the move with the typed text in its name or with these buttons, when the fighter's own name does not have
