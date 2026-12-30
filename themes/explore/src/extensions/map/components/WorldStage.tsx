@@ -7,6 +7,7 @@ import { smallPicture } from "../../../lib/small-picture";
 import type { WorldViewer } from "../state/world/viewer";
 import { CalloutNames } from "./CalloutNames";
 import { LoadingBar } from "./LoadingBar";
+import { NoMaps } from "./NoMaps";
 import { StageBar } from "./StageBar";
 import { StageMessage } from "./StageMessage";
 import { WalkPad } from "./WalkPad";
@@ -113,14 +114,7 @@ function Ways({ t, viewer }: WorldStageProps) {
 function Message({ t, viewer }: WorldStageProps) {
   const status = viewer.status.value;
   if (status === "none") {
-    const newest = `/${viewer.version.split("/")[0]}/latest/?view=map`;
-    return (
-      <StageMessage text={t("noMaps")}>
-        <a class="chip" href={newest}>
-          {t("newest")}
-        </a>
-      </StageMessage>
-    );
+    return <NoMaps t={t} game={viewer.version.split("/")[0]} />;
   }
 
   if (status === "missing") {

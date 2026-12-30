@@ -6,6 +6,7 @@ import type { Option } from "../state/layers";
 import type { MapViewer } from "../state/viewer";
 import { LoadingBar } from "./LoadingBar";
 import { MapMark } from "./MapMark";
+import { NoMaps } from "./NoMaps";
 import { StageBar } from "./StageBar";
 import { StageMessage } from "./StageMessage";
 import { TooLarge } from "./TooLarge";
@@ -126,6 +127,10 @@ function Message({ t, viewer }: MapStageProps) {
   const status = viewer.status.value;
   if (!viewer.canDraw.value) {
     return <StageMessage text={t("noWebgl")} />;
+  }
+
+  if (status === "none") {
+    return <NoMaps t={t} game="lol" />;
   }
   if (status === "missing" || status === "failed" || status === "empty") {
     return (

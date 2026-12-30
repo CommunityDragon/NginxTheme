@@ -24,7 +24,7 @@ import { createKeeper } from "./weight.ts";
 import { createWholeWay } from "./whole.ts";
 
 /** "empty" is a map whose file has nothing to draw, and "tooLarge" one that this machine cannot hold */
-export type Status = "loading" | "ready" | "empty" | "missing" | "failed" | "tooLarge";
+export type Status = "loading" | "ready" | "none" | "empty" | "missing" | "failed" | "tooLarge";
 export type MapViewer = ReturnType<typeof createMapViewer>;
 
 export function createMapViewer(ext: PageExt) {
@@ -178,11 +178,21 @@ export function createMapViewer(ext: PageExt) {
       status.value = "loading";
       progress.value = 0;
     });
-    const begin = () => way?.open(id.value, stopped, isForced);
+    const begin = () => {
+      if (stopped.aborted) {
+        return;
+      }
+
+      if (id.value) {
+        way?.open(id.value, stopped, isForced);
+      } else {
+        status.value = whyNone(list.value);
+      }
+    };
     if (id.value) {
       begin();
     } else {
-      listed.then(() => !stopped.aborted && begin());
+      listed.then(begin);
     }
   }
 
@@ -436,3 +446,11 @@ export function createMapViewer(ext: PageExt) {
 /** positions in an address are whole numbers */
 const isAt = (one: { x: number; z: number }, other: { x: number; z: number }) =>
   Math.abs(one.x - other.x) < 1 && Math.abs(one.z - other.z) < 1;
+
+/** why there is no map to open: the patch has none at all, only not in the folder of the page, or nobody knows */
+function whyNone(maps: MapList | undefined): Status {
+  if (!maps) {
+    return "failed";
+  }
+  return maps.groups.length > 0 ? "missing" : "none";
+}
