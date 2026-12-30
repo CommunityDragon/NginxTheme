@@ -123,8 +123,8 @@ extension with no code ([guide](src/extensions/README.md#games)).
 | `tooling/models/`        | the tests of the games' models: reading a `.glb`, names, colours, addresses ([The 3D models of the other games](#the-3d-models-of-the-other-games-models))              |
 | `tooling/map/`           | the map viewer's tests ([The map viewer](#the-map-viewer-map))                                                                                                          |
 | `tooling/store/`         | the tests of what the page accepts from an added extension                                                                                                              |
-| `tooling/local-tiles.ts` | the tiles of maps from a folder of this computer, for the dev server and the toaster ([Map tiles](#map-tiles))                                                          |
-| `tooling/toaster/`       | measures a map page on the weakest machine (`npm run toaster`)                                                                                                          |
+| `tooling/local-tiles.ts` | the tiles of maps from a folder, for the dev server ([Map tiles](#map-tiles))                                                                                           |
+| `tooling/toaster/`       | measures a map page on the weakest machine: `npm run toaster` ([Map tiles](#map-tiles))                                                                                 |
 | `tooling/tiles.sh`       | makes the home tiles' images                                                                                                                                            |
 
 ### The pages
@@ -887,6 +887,10 @@ the memory for that, which goes to the page and comes back.
   and up in small steps, and does not try a step again soon that was too much. It starts low on a phone and
   without a graphics card. When nothing moves, the picture gets sharp in three steps, and then nothing is drawn. A
   phone that saves its battery never draws more than 30 pictures a second, so that pace is not taken for a slow one.
+- **Fewer pixels** are drawn into a corner of the canvas, which is then shown larger. For a canvas of another size
+  the page would have to wait until the card has drawn all that it was given before.
+- **Requests.** A browser lets only one request at a time through its cache to the same file, and all parts of a map
+  are in a few files. So while one is on its way there the others go round the cache.
 - **Without a graphics card** Chrome draws with the processor. There every pixel is what costs, so there are fewer
   of them while something moves, no smooth edges and no blending between levels.
 - **After a crash** the map opens with the least there is (`guard`): a phone that closes a page does it without a

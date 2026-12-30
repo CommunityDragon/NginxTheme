@@ -26,14 +26,15 @@ const LOOK = { slow: 180, quick: 420 };
 const FEWEST = 2;
 /** the pictures right after a change were begun before it */
 const SKIPPED = 2;
-/** a gap that long is no slow picture: the page was in the background, or something else had the machine */
+/** a single gap that long is no slow picture: the page was in the background, or something else had the machine.
+ *  Two of them in a row are what a machine can do that is much too slow */
 const PAUSE = 1000;
 /** the effort goes from 0 to 1 */
 const STEP = 0.07;
 const SMALLEST_STEP = 0.04;
 /** for how long it stays below what was too much, in ms; twice as long each time */
 const WARY = 6000;
-/** the canvas is made anew for another density: only when that is worth it */
+/** one sees the picture change with its density: only when that is worth it */
 const DENSITY_STEP = 0.125;
 
 export type Governor = ReturnType<typeof createGovernor>;
@@ -45,6 +46,7 @@ export function createGovernor({ least, most }: Limits, start: number) {
   let watched = 0;
   let pictures = 0;
   let skipped = 0;
+  let pauses = 0;
   /** what was too much, and until when that counts */
   let ceiling = 2;
   let waryUntil = 0;
@@ -88,8 +90,13 @@ export function createGovernor({ least, most }: Limits, start: number) {
     }),
     /** `ms` have passed since the picture before this one, while something moved */
     watch(ms: number, now: number) {
-      if (ms > PAUSE) {
+      pauses = ms > PAUSE ? pauses + 1 : 0;
+      if (pauses === 1) {
         restart();
+        return;
+      }
+      if (pauses > 1) {
+        lower(ms, now);
         return;
       }
       if (skipped > 0) {

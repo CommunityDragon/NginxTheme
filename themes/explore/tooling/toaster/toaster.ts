@@ -1,16 +1,16 @@
 // The toaster test: how a map runs on the weakest machine there is. A phone's screen of 390 x 844, no graphics card,
-// two processors: it opens a map, circles over it, walks at six of its places and leaves again, and says how much
+// two processors: it opens a map, circles over it, walks at some of its places and leaves again, and says how much
 // had to arrive until the map stood, how many pictures a second there were, the longest task, and the memory.
 //
 //   npm run toaster                                    the map of a dev server on PORT (or 5173)
 //   npm run toaster -- https://explore.communitydragon.org
 //   npm run toaster -- http://localhost:5173 --page='/2xko/latest/?view=map&map=tav_tavern'
 //     --cores=0,1  the processors   --card  with the graphics card   --shots=<folder>  a picture at each place
-//     --density=1  pixels of the screen for a CSS pixel
+//     --density=1  pixels of the screen for a CSS pixel   --places=6  so many places to walk at
 //
 // Needs Linux and Chrome (CHROME=/path/to/chrome). It takes about a minute. What else runs on those processors
 // slows it down, so it also says how much of a processor's time a picture took.
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Chrome, startChrome, type Work } from "./chrome.ts";
 import { type Notes, watchPage } from "./probe.ts";
@@ -29,7 +29,7 @@ const SCREEN = {
   deviceScaleFactor: Number(flag("density") ?? 1),
   mobile: true,
 };
-const PLACES = 6;
+const PLACES = Number(flag("places") ?? 6);
 /** ms of circling, of walking at each place, and of standing still after that */
 const FLY = 5000;
 const WALK = 3000;
@@ -38,6 +38,9 @@ const REST = 2200;
 const GLIDE = 1300;
 /** ms between two movements of a finger */
 const TOUCH = 16;
+
+/** else Chrome keeps all that was fetched for its tools, in the memory of the page */
+const KEEP_NOTHING = { maxTotalBufferSize: 0, maxResourceBufferSize: 0 };
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -60,7 +63,7 @@ async function openPage(chrome: Chrome) {
   // the worker fetches the map: it is asked to wait until somebody listens
   const auto = { autoAttach: true, waitForDebuggerOnStart: true, flatten: true };
   await Promise.all([
-    ask("Network.enable"),
+    ask("Network.enable", KEEP_NOTHING),
     ask("Page.enable"),
     ask("Target.setAutoAttach", auto),
     ask("Emulation.setDeviceMetricsOverride", SCREEN),
@@ -100,6 +103,7 @@ async function openPage(chrome: Chrome) {
     async shot(name: string) {
       if (SHOTS) {
         const { data } = await ask("Page.captureScreenshot", { format: "png" });
+        mkdirSync(SHOTS, { recursive: true });
         writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(String(data), "base64"));
       }
     },
@@ -115,7 +119,7 @@ function countBytes(chrome: Chrome) {
     if (method === "Target.attachedToTarget") {
       const worker = String(params.sessionId);
       chrome
-        .ask("Network.enable", {}, worker)
+        .ask("Network.enable", KEEP_NOTHING, worker)
         .then(() => chrome.ask("Runtime.runIfWaitingForDebugger", {}, worker))
         .catch(() => undefined);
     } else if (method === "Network.requestWillBeSent") {
@@ -190,8 +194,9 @@ const NAMES = `(async () => {
   document.querySelectorAll(".map-side__tabs button")[1]?.click();
   await new Promise((resolve) => setTimeout(resolve, 200));
   const names = [...document.querySelectorAll(".map-side .is-text .map-list__name")];
-  return Array.from({ length: names.length && ${PLACES} }, (_, i) =>
-    names[Math.floor((i * names.length) / ${PLACES})].textContent);
+  const count = Math.min(names.length, ${PLACES});
+  return Array.from({ length: count }, (_, i) =>
+    names[Math.floor((i * names.length) / count)].textContent);
 })()`;
 
 const walkTo = (name: string) => `(() => {
