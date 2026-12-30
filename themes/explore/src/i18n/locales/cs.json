@@ -300,8 +300,8 @@
   "tools": {
     "bin": "Prohlížeč BIN",
     "binDesc": "Čti soubory vlastností .bin a přeskakuj na textury a další soubory, které používají.",
-    "cdn": "CDN",
-    "cdnDesc": "Krátké URL adresy pro ilustrace šampionů, ikony a data.",
+    "cdn": "Krátké odkazy",
+    "cdnDesc": "Najdi cokoli podle jména a zkopíruj odkaz na obrázek, zvuk nebo data.",
     "docs": "Dokumentace",
     "docsDesc": "Jak fungují složky, patche a hashované názvy.",
     "inside": "Hledat v souborech",
@@ -374,7 +374,7 @@
   },
   "views": {
     "bin": "Čti soubory vlastností .bin z LoL bez instalace.",
-    "cdn": "Krátké a stálé URL adresy pro ilustrace šampionů, ikony a data.",
+    "cdn": "Najdi cokoli podle jména a zkopíruj krátký odkaz na obrázky, zvuky, 3D model nebo data.",
     "docs": "Jak je RAW uspořádaný a jak na něj odkazovat.",
     "inside": "Najdi text ve všech souborech JSON, textech a skriptech jednoho patche najednou.",
     "sounds": "Hlášky a efekty každého šampiona, hlasatelé a hudba k poslechu a stažení.",
@@ -426,7 +426,7 @@
     "patch": "Tento patch ({v})",
     "latestHint": "Sleduje nejnovější patch, soubor se tedy může změnit.",
     "patchHint": "I po dalším patchi bude odkazovat na tuto konkrétní verzi.",
-    "cdn": "Také na CDN",
+    "cdn": "Krátký odkaz",
     "details": "Podrobnosti",
     "download": "Stáhnout",
     "folderZip": "Stáhnout složku",
@@ -690,7 +690,7 @@
     "home": "Soubory League of Legends, TFT, VALORANT, 2XKO a LoR",
     "nf": "Nenalezeno",
     "err": "Chyba serveru",
-    "cdn": "Odkazy CDN",
+    "cdn": "Krátké odkazy (CDN)",
     "models": "3D modely",
     "champion": "Šampioni",
     "runes": "Runy",
@@ -724,7 +724,7 @@
     "dBin": "{file} v {game}. Čti soubory vlastností .bin z League v prohlížeči a přecházej na assety, které používají.",
     "v": {
       "bin": "Čti soubory vlastností .bin z League v prohlížeči a přecházej na assety, které používají.",
-      "cdn": "Krátké, stálé URL pro arty šampionů, ikony a herní data.",
+      "cdn": "Krátké odkazy na obrázky, zvuky, 3D modely a data z her League of Legends, TFT, VALORANT, 2XKO a Legends of Runeterra. Najdi cokoli podle jména a zkopíruj odkaz.",
       "docs": "Jak jsou uspořádané surové herní soubory: složky, patche, hashované názvy a jak na ně odkazovat.",
       "inside": "Najdi text ve všech souborech JSON, textech a skriptech jednoho patche najednou.",
       "sounds": "Poslechněte si a stáhněte hlášky a zvukové efekty každého šampiona z League of Legends.",
@@ -760,6 +760,7 @@
       "fighters": "{name} v {g}: co umí, jak vypadá a vše, co k tomu patří.",
       "agents": "{name} v {g}: co umí, jak vypadá a vše, co k tomu patří.",
       "skins": "{name} v {g}: jak vypadá, ve kterém patchi přišel a vše, co k tomu patří.",
+      "cdn": "{name} – {g}: všechny krátké odkazy s obrázky, připravené ke zkopírování.",
       "compare": "{name} v {g}: co se liší mezi dvěma patchi, hodnotu po hodnotě.",
       "model": "{name} v {g}: všechny skiny ve 3D k otáčení, s animacemi a modelem ke stažení."
     }

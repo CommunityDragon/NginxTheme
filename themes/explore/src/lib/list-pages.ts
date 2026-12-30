@@ -28,6 +28,8 @@ interface PickOptions<Filters> {
   part?: string;
   /** in place of those that stay from a list to a similar one */
   filters?: Filters;
+  /** typed in the filter of the list it goes to */
+  text?: string;
 }
 
 /** a page to go to, and what it starts with */
@@ -86,6 +88,7 @@ export function createListPages<
           filters.value = options.filters ?? ({} as Filters);
           text.value = "";
         }
+        text.value = options.text ?? text.value;
         writeAddress();
       });
     slideTo(directionTo(before, picked), change, options.part ? undefined : toTop);
@@ -101,13 +104,20 @@ export function createListPages<
 
   /** a link to a page: the filters stay on the way to a thing of the list that shows, and to a similar
    *  list, unless it has others */
-  function linkTo({ kind, key, part = "", filters: others }: ListTarget<Kind, Filters>) {
+  function linkTo({
+    kind,
+    key,
+    part = "",
+    filters: others,
+    text: typed,
+  }: ListTarget<Kind, Filters>) {
     const isKept = !others && isAlike(kind, picks.value.kind);
     const kept = isKept ? { filters: filters.value, text: text.value } : undefined;
     const target = { filters: others ?? ({} as Filters), text: "", ...kept };
+    target.text = typed ?? target.text;
     return {
       href: address.write({ kind, key, part, ...target }),
-      onPick: () => pick({ kind, key }, { part, filters: others }),
+      onPick: () => pick({ kind, key }, { part, filters: others, text: typed }),
     };
   }
 

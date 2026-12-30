@@ -300,8 +300,8 @@
   "tools": {
     "bin": "Przeglądarka BIN",
     "binDesc": "Czytaj pliki właściwości .bin i przechodź do używanych w nich zasobów.",
-    "cdn": "CDN",
-    "cdnDesc": "Krótkie adresy URL do grafik bohaterów, ikon i danych.",
+    "cdn": "Krótkie linki",
+    "cdnDesc": "Znajdź cokolwiek po nazwie i skopiuj link do obrazu, dźwięku lub danych.",
     "docs": "Dokumentacja",
     "docsDesc": "Jak działają foldery, patche i zahashowane nazwy.",
     "inside": "Szukaj w plikach",
@@ -374,7 +374,7 @@
   },
   "views": {
     "bin": "Czytaj pliki właściwości .bin z LoL bez instalowania czegokolwiek.",
-    "cdn": "Krótkie, stałe adresy URL do grafik bohaterów, ikon i danych.",
+    "cdn": "Znajdź cokolwiek po nazwie i skopiuj krótki link do obrazów, dźwięków, modelu 3D lub danych.",
     "docs": "Jak zorganizowany jest RAW i jak do niego linkować.",
     "inside": "Znajdź tekst we wszystkich plikach JSON, tekstowych i skryptach patcha naraz.",
     "sounds": "Kwestie i efekty każdego bohatera, spikerzy i muzyka do odsłuchania i pobrania.",
@@ -426,7 +426,7 @@
     "patch": "Ten patch ({v})",
     "latestHint": "Zawsze wskazuje najnowszy patch, więc plik może się zmienić.",
     "patchHint": "Wskazuje na tę konkretną wersję także po następnym patchu.",
-    "cdn": "Również w CDN",
+    "cdn": "Krótki link",
     "details": "Szczegóły",
     "download": "Pobierz",
     "folderZip": "Pobierz folder",
@@ -690,7 +690,7 @@
     "home": "Pliki League of Legends, TFT, VALORANT, 2XKO i LoR",
     "nf": "Nie znaleziono",
     "err": "Błąd serwera",
-    "cdn": "Linki CDN",
+    "cdn": "Krótkie linki (CDN)",
     "models": "Modele 3D",
     "champion": "Bohaterowie",
     "runes": "Runy",
@@ -724,7 +724,7 @@
     "dBin": "{file} w {game}. Czytaj pliki właściwości .bin z League w przeglądarce i przechodź do zasobów, których używają.",
     "v": {
       "bin": "Czytaj pliki właściwości .bin z League w przeglądarce i przechodź do zasobów, których używają.",
-      "cdn": "Krótkie, stałe adresy URL do grafik bohaterów, ikon i danych gry.",
+      "cdn": "Krótkie linki do obrazów, dźwięków, modeli 3D i danych z League of Legends, TFT, VALORANT, 2XKO i Legends of Runeterra. Znajdź cokolwiek po nazwie i skopiuj link.",
       "docs": "Jak zorganizowane są surowe pliki gry: foldery, patche, zahaszowane nazwy i jak do nich linkować.",
       "inside": "Znajdź tekst we wszystkich plikach JSON, tekstowych i skryptach patcha naraz.",
       "sounds": "Słuchaj kwestii i efektów dźwiękowych każdego bohatera League of Legends i pobieraj je.",
@@ -760,6 +760,7 @@
       "fighters": "{name} w {g}: działanie, wygląd i wszystko, co się z tym wiąże.",
       "agents": "{name} w {g}: działanie, wygląd i wszystko, co się z tym wiąże.",
       "skins": "{name} w {g}: jak wygląda, w którym patchu się pojawiło i wszystko, co do tego należy.",
+      "cdn": "{name} w {g}: wszystkie krótkie linki z obrazami, gotowe do skopiowania.",
       "compare": "{name} w {g}: co różni dwa patche, wartość po wartości.",
       "model": "{name} w {g}: wszystkie skórki w 3D do obracania, z animacjami i modelem do pobrania."
     }

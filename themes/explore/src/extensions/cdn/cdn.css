@@ -1,458 +1,566 @@
-/* CDN link builder (?view=cdn) */
-.side-list__item .cdn-thumb,
-.cdn-chips .cdn-thumb {
-  width: 24px;
-  height: 24px;
-  flex: none;
-  border-radius: 7px;
-  object-fit: cover;
-  background: var(--hover-strong);
-  box-shadow: 0 0 0 1px var(--hover-strong);
-}
-.side-list__item .cdn-thumb.cdn-thumb--icon,
-.cdn-chips .cdn-thumb.cdn-thumb--icon {
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-}
-.side-list__item .cdn-thumb.cdn-thumb--icon .i,
-.cdn-chips .cdn-thumb.cdn-thumb--icon .i {
-  width: 14px;
-  height: 14px;
-}
-.side-list__item .side-list__kind {
-  margin-left: auto;
-  font: 500 10.5px var(--mono);
-  color: var(--faint);
-}
-/* endpoint chips: the side list's stand-in where main.css hides #side (max-width:1240px) */
-.cdn-chips {
-  display: none;
-}
-@media (max-width: 1240px) {
-  .cdn-chips {
-    position: relative;
-    display: flex;
-    gap: 8px;
-    max-width: 1000px;
-    margin: 0 auto 6px;
-    padding: 2px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .cdn-chips button {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 36px;
-    padding: 0 12px 0 6px;
-    border-radius: 10px;
-    background: var(--hover);
-    color: var(--muted);
-    font-size: 13px;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .cdn-chips button:hover {
-    background: var(--hover-strong);
-    color: var(--fg);
-  }
-  .cdn-chips button.on {
-    background: var(--accent-soft);
-    color: var(--fg);
-    font-weight: 600;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
-  }
-}
-@media (max-width: 1240px) and (pointer: coarse) {
-  .cdn-chips button {
-    height: 44px;
-  }
-}
-/* a mouse cannot scroll a strip that shows no scrollbar (a laptop at 1100px hid the last chips):
-   they wrap */
-@media (max-width: 1240px) and (hover: hover) and (pointer: fine) {
-  .cdn-chips {
-    flex-wrap: wrap;
-  }
-}
-.cdn-builder {
-  max-width: 1000px;
-  margin: 0 auto;
-}
-.cdn-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px 4px 0;
-}
-.cdn-header h2 {
-  margin: 4px 0;
-  font-size: 26px;
-  font-weight: 750;
-  letter-spacing: -0.03em;
-}
-.cdn-header p {
-  margin: 0;
-  color: var(--muted);
-  max-width: 64ch;
-}
-.cdn-kind {
-  flex: none;
-  font: 600 11.5px var(--mono);
-  color: var(--muted);
-  padding: 5px 9px;
-  border-radius: 8px;
-  background: var(--hover);
-}
-.cdn-url {
+/* The short links (?view=cdn): what the lists and pages of a game's things do not have already
+   (styles/list-views.css, number-views.css) */
+
+/* ---- the field that finds everything ---- */
+.link-search {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 18px;
-  padding: 10px 10px 10px 16px;
-  border-radius: 12px;
-  background: var(--panel);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.link-search .link-search__field {
+  flex: 1;
+  gap: 11px;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--glass-in);
   box-shadow: var(--edge);
 }
-.cdn-url .cdn-url__text {
-  flex: 1;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  white-space: nowrap;
-  font: 450 13.5px / 24px var(--mono);
-}
-.cdn-url .cdn-url__host,
-.cdn-url .cdn-url__slash {
-  color: var(--faint);
-}
-.cdn-url .cdn-url__host {
-  display: block;
-}
-.cdn-url .cdn-url__value {
-  font: inherit;
-  color: var(--accent);
-  text-decoration: underline dotted color-mix(in srgb, var(--accent) 60%, transparent);
-  text-underline-offset: 4px;
-  border-radius: 4px;
-  padding: 0 1px;
-  margin: 0 -1px;
-}
-.cdn-url .cdn-url__value:hover,
-.cdn-url .cdn-url__value[aria-expanded="true"] {
-  background: var(--accent-soft);
-  text-decoration-style: solid;
-}
-.cdn-url .cdn-url__actions {
-  display: flex;
-  gap: 8px;
-  flex: none;
-}
-.cdn-url .cdn-url__actions .btn {
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  gap: 6px;
-}
-.cdn-preview {
-  position: relative;
-  margin-top: 14px;
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--hover);
-  display: grid;
-  place-items: center;
-  min-height: 240px;
-}
-.cdn-preview.cdn-preview--wide {
-  aspect-ratio: 2.35 / 1;
-  min-height: 0;
-}
-.cdn-preview.cdn-preview--wide img {
+.link-search .link-search__field input {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 22%;
+  font-size: 17px;
 }
-.cdn-preview.cdn-preview--tall {
-  min-height: 0;
+.link-search .link-search__field:focus-within {
+  box-shadow:
+    var(--edge),
+    0 0 0 2px var(--accent);
 }
-.cdn-preview.cdn-preview--tall img {
-  height: 420px;
-  width: auto;
-  border-radius: 12px;
-  margin: 22px;
-}
-.cdn-preview.cdn-preview--square img {
-  width: 280px;
-  height: 280px;
-  margin: 34px;
-  border-radius: 14px;
-  object-fit: cover;
-}
-.cdn-preview.cdn-preview--small img {
-  width: 128px;
-  height: 128px;
-  margin: 56px;
+.link-search .view-version .chip {
+  height: 52px;
+  padding: 0 16px;
   border-radius: 16px;
-  box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.7);
+  background: var(--glass-in);
+  box-shadow: var(--edge);
 }
-.cdn-preview.cdn-preview--checkered {
-  background-color: var(--panel);
-  background-image:
-    linear-gradient(45deg, var(--hover) 25%, transparent 25%, transparent 75%, var(--hover) 75%),
-    linear-gradient(45deg, var(--hover) 25%, transparent 25%, transparent 75%, var(--hover) 75%);
-  background-size: 22px 22px;
-  background-position:
-    0 0,
-    11px 11px;
-}
-.cdn-preview .json-block {
-  max-height: 330px;
-  width: 100%;
-  margin: 0;
-  border-radius: 0;
-  background: none;
-}
-.cdn-preview .cdn-preview__badge {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  padding: 5px 10px;
-  border-radius: 9px;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: #fff;
-  font: 500 12px var(--mono);
-}
-.cdn-picks {
-  margin-top: 18px;
-}
-.cdn-picks .cdn-picks__label {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 4px 10px;
-  font-size: 13px;
-  color: var(--muted);
-  font-weight: 550;
-}
-.cdn-picks .cdn-picks__label small {
-  color: var(--faint);
-  font-weight: 450;
-  font-size: 12px;
-  text-align: right;
-}
-.cdn-picks .cdn-picks__strip {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 3px 3px 6px;
-  scrollbar-width: thin;
-}
-.cdn-picks .cdn-picks__strip button {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font: 500 12px var(--mono);
-}
-.cdn-picks .cdn-picks__strip img {
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-  object-fit: cover;
-  background: var(--hover);
-  transition: box-shadow 0.15s;
-}
-.cdn-picks .cdn-picks__strip button:hover img {
-  box-shadow: 0 0 0 2px var(--hover-strong);
-}
-.cdn-picks .cdn-picks__strip button.on {
-  color: var(--fg);
-}
-.cdn-picks .cdn-picks__strip button.on img {
-  box-shadow: 0 0 0 2px var(--accent);
-}
-/* the link takes the row beside "Same file on RAW:" while it has 240px, else a row of its own; it
-   breaks after a "/" (the <wbr>s), never inside a name */
-.cdn-same-file {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  margin: 18px 4px 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-.cdn-same-file > span {
-  white-space: nowrap;
-}
-.cdn-same-file .i {
-  flex: none;
-}
-.cdn-same-file a {
-  font: 12px var(--mono);
-  color: var(--fg);
-  text-decoration: underline;
-  text-decoration-color: var(--faint);
-  text-underline-offset: 3px;
-  flex: 1 1 240px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.cdn-reference {
-  margin-top: 34px;
-  padding-top: 22px;
-  box-shadow: inset 0 1px 0 var(--hover);
-}
-.cdn-reference h3 {
-  margin: 0 0 10px;
-  font-size: 15px;
-  font-weight: 650;
-}
-.cdn-reference .cdn-reference__pattern {
-  display: block;
-  margin-bottom: 22px;
-  font: 13.5px var(--mono);
-  color: var(--muted);
-  white-space: nowrap;
-  overflow-x: auto;
-}
-.cdn-reference .cdn-reference__pattern b {
-  color: var(--accent);
-  font-weight: 600;
-}
-.cdn-reference dl {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 10px 20px;
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
-}
-.cdn-reference dt {
-  font: 600 13px var(--mono);
-  padding-top: 1px;
-}
-.cdn-reference dd {
-  margin: 0;
-  color: var(--muted);
-}
-.cdn-reference dd code {
-  font: 12.5px var(--mono);
-  color: var(--fg);
-  padding: 1px 5px;
-  border-radius: 5px;
+.link-search .view-version .chip:hover {
   background: var(--hover-strong);
 }
-.cdn-reference .hint {
-  margin: 20px 0 0;
+
+/* ---- the kinds of things: in the side column, and as a row where there is none ---- */
+.kind-nav {
+  display: grid;
+}
+.kind-nav__count {
+  margin-left: auto;
+  color: var(--faint);
+}
+@media (min-width: 1241px) {
+  .kind-row {
+    display: none;
+  }
+}
+.kind-row .tabs {
+  max-width: 100%;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.kind-row .tabs button {
+  flex: none;
+}
+.link-games [aria-current] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ---- the picked link ---- */
+.picked-link__place {
+  scroll-margin: 90px 0 20px;
+}
+.picked-link {
+  --stage: 380px;
+  display: grid;
+  grid-template-rows: auto auto var(--stage) auto;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+.picked-link.is-small {
+  --stage: 200px;
+}
+.picked-link[aria-busy] {
+  height: calc(var(--stage) + 202px);
+}
+.picked-link + .skin-strip {
+  margin-top: 12px;
+}
+.link-text {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+.link-text__host {
+  display: block;
   color: var(--faint);
   font-size: 13px;
+  line-height: 20px;
 }
-.popover-menu.cdn-picker {
-  min-width: 0;
+.link-text__path {
+  display: block;
+  font-size: 17px;
+  line-height: 28px;
 }
-.popover-menu.cdn-picker .cdn-picker__options {
-  display: grid;
-  grid-template-columns: repeat(4, 64px);
-  gap: 6px;
-  padding: 4px;
+.link-text__slash {
+  color: var(--faint);
 }
-.popover-menu.cdn-picker .cdn-picker__options a {
-  flex-direction: column;
-  gap: 4px;
-  padding: 6px 0 4px;
-  justify-content: center;
-  font: 500 11.5px var(--mono);
-  color: var(--muted);
+/* what can be something else */
+.link-text__part {
+  position: relative;
+  border-bottom: 2px solid var(--accent);
+  color: var(--accent);
 }
-.popover-menu.cdn-picker .cdn-picker__options a img {
-  width: 44px;
-  height: 44px;
-  border-radius: 9px;
-  object-fit: cover;
+.link-text__part:hover {
+  background: var(--accent-soft);
 }
-.popover-menu.cdn-picker .cdn-picker__options a.on {
+.link-text__part:has(select:focus-visible) {
+  border-radius: 4px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.link-text__part select {
+  position: absolute;
+  inset: -6px 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.link-text__part option {
+  background: var(--panel);
   color: var(--fg);
 }
-.popover-menu.cdn-picker .cdn-picker__options a.on img {
-  box-shadow: 0 0 0 2px var(--accent);
+.picked-link__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-@media (max-width: 860px) {
-  .cdn-reference .cdn-reference__pattern {
-    white-space: normal;
-    overflow-wrap: anywhere;
+.picked-link__buttons .btn {
+  height: 44px;
+  padding: 0 18px;
+}
+.picked-link__buttons .btn.primary {
+  min-width: 150px;
+}
+.picked-link__buttons .filter-select {
+  height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.short-links .is-missing {
+  visibility: hidden;
+}
+.short-links button:disabled {
+  opacity: 0.55;
+}
+.picked-link__about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  min-height: 20px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.picked-link__about b {
+  color: var(--fg);
+  font-weight: 580;
+}
+.picked-link__about a {
+  margin-left: auto;
+  color: var(--fg);
+}
+.picked-link__about a:hover {
+  text-decoration: underline;
+}
+
+/* "Copied" stands in the place of the words, as wide as they are */
+.copy-link {
+  position: relative;
+  white-space: nowrap;
+}
+.copy-link__words {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.copy-link.is-copied .copy-link__words {
+  visibility: hidden;
+}
+.copy-link__done {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* ---- what a link leads to ---- */
+.link-stage,
+.link-tile__preview {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--fg) 9%, transparent);
+}
+/* clear parts show squares, which neither white nor black gets lost on */
+.link-stage.is-picture,
+.link-tile__preview.is-picture {
+  --square: color-mix(in srgb, var(--fg) 5%, transparent);
+  background-image: repeating-conic-gradient(var(--square) 0 25%, transparent 0 50%);
+  background-size: 20px 20px;
+}
+.link-stage {
+  border-radius: 12px;
+}
+.link-stage.is-picture img {
+  display: block;
+  width: 100%;
+  height: var(--stage);
+  object-fit: scale-down;
+}
+.link-stage p {
+  margin: 0;
+  color: var(--muted);
+}
+.link-stage audio {
+  width: min(420px, 90%);
+}
+.link-stage.is-model {
+  align-content: center;
+  gap: 18px;
+}
+.link-stage.is-model img {
+  width: 160px;
+  height: 160px;
+  border-radius: 14px;
+  object-fit: contain;
+}
+.link-stage.is-data {
+  display: block;
+  background: none;
+}
+.link-stage .json-block {
+  box-sizing: border-box;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+}
+
+/* ---- all links of a thing ---- */
+.link-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+.link-tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  border-radius: 16px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+.link-tile.is-picked {
+  box-shadow: 0 0 0 2px var(--fg);
+}
+.link-tile__preview {
+  height: 132px;
+  border-radius: 16px 16px 0 0;
+  color: var(--muted);
+}
+.link-tile__preview img {
+  display: block;
+  width: 100%;
+  height: 132px;
+  object-fit: scale-down;
+}
+.link-tile__preview:is(.is-data, .is-model, .is-sound) {
+  background: var(--hover);
+}
+.link-tile__preview.is-data .i,
+.link-tile__preview.is-model .i {
+  width: 34px;
+  height: 34px;
+}
+.link-tile__name {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  padding: 10px 12px 8px;
+  text-align: left;
+  font-size: 13.5px;
+  line-height: 18px;
+}
+/* the picture is part of the button */
+.link-tile__name::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 132px;
+  border-radius: 16px 16px 0 0;
+}
+.link-tile__name:hover::before {
+  background: var(--hover);
+}
+.link-tile__name :is(b, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link-tile__name b {
+  font-weight: 580;
+}
+.link-tile__name span {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.link-tile__buttons {
+  display: flex;
+  gap: 6px;
+  padding: 0 10px 10px;
+}
+.link-tile__buttons .chip {
+  justify-content: center;
+  height: 34px;
+  padding: 0 9px;
+}
+.link-tile__buttons .copy-link {
+  flex: 1;
+  min-width: 0;
+}
+/* the picture goes to a line of its own, out of sight, where a long word needs its room */
+.link-tile__buttons :is(.copy-link__words, .copy-link__done) {
+  flex-wrap: wrap;
+  align-content: flex-end;
+  justify-content: center;
+  height: 20px;
+  overflow: hidden;
+  line-height: 20px;
+}
+.link-tile__buttons .copy-link__done {
+  inset: calc(50% - 10px) 0 auto;
+}
+.sound-button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--fg);
+  color: var(--bg);
+}
+.sound-button:hover {
+  background: color-mix(in srgb, var(--fg) 85%, var(--bg));
+}
+.sound-button:active {
+  scale: 0.95;
+}
+
+/* ---- the link as a pattern, and lines that use it ---- */
+.code-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 12px;
+  background: var(--hover);
+}
+.code-line code {
+  flex: 1;
+  min-width: 0;
+  font: 13px / 20px var(--mono);
+  overflow-wrap: anywhere;
+}
+.code-line pre {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+}
+.code-line.is-lines {
+  align-items: start;
+  min-height: 108px;
+  padding-block: 9px;
+}
+.code-line.is-lines pre {
+  padding-block: 5px;
+}
+.short-links var {
+  white-space: nowrap;
+  color: var(--accent);
+  font-style: normal;
+}
+.short-links .code-line .chip {
+  flex: none;
+}
+.link-parts {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 18px;
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.link-parts > div {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 12px;
+}
+.link-parts dt code {
+  color: var(--accent);
+  font: 13px / 20px var(--mono);
+}
+.link-parts dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  max-height: 88px;
+  margin: 0;
+  overflow: auto;
+  color: var(--muted);
+}
+.link-parts dd code {
+  color: var(--fg);
+  font: 13px / 20px var(--mono);
+}
+.link-parts dd a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- all links of the game ---- */
+.pattern-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pattern-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pattern-list li + li {
+  border-top: 1px solid var(--hover-strong);
+}
+.pattern-list__link {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 18px 170px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  font-size: 13.5px;
+}
+.pattern-list__link:hover {
+  background: var(--hover);
+}
+.pattern-list__link .i {
+  color: var(--faint);
+}
+.pattern-list__link b {
+  font-weight: 580;
+}
+.pattern-list__link code {
+  color: var(--muted);
+  font: 13px / 20px var(--mono);
+  overflow-wrap: anywhere;
+}
+.pattern-list__blank {
+  height: 70vh;
+}
+
+@media (max-width: 640px) {
+  .link-search .view-version {
+    flex: none;
   }
-  .cdn-url {
+  .link-search .view-version .chip {
+    width: auto;
+    min-width: 84px;
+    max-width: 116px;
+    padding: 0 12px;
+  }
+  .link-search .view-version .chip > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .picked-link {
+    --stage: 250px;
+    gap: 12px;
+    padding: 14px;
+  }
+  .picked-link.is-small {
+    --stage: 170px;
+  }
+  .picked-link[aria-busy] {
+    height: calc(var(--stage) + 230px);
+  }
+  /* as high for a long link as for a short one */
+  .link-text__path {
+    min-height: 52px;
+    font-size: 15px;
+    line-height: 26px;
+  }
+  .picked-link__buttons .btn {
+    padding: 0 14px;
+  }
+  .picked-link__buttons .btn.primary {
+    flex: 1 1 100%;
+  }
+  .picked-link__buttons > :not(.primary) {
+    flex: 1;
+  }
+  .link-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  /* the tile leads to the large one, which has this button too */
+  .link-tile__buttons a {
+    display: none;
+  }
+  .code-line,
+  .code-line.is-lines {
     flex-direction: column;
     align-items: stretch;
-    padding: 12px 12px 10px 14px;
+    padding: 12px;
   }
-  .cdn-url .cdn-url__text {
-    white-space: normal;
-    font-size: 13px;
-    line-height: 22px;
+  .code-line .copy-link {
+    justify-content: center;
   }
-  /* "Αντιγραφή συνδέσμου" + "Άνοιγμα" (el, ru) ran 37px past a 280px phone: the second button
-     takes the next line */
-  .cdn-url .cdn-url__actions {
-    flex-wrap: wrap;
-  }
-  .cdn-reference dl {
-    grid-template-columns: 1fr;
+  .link-parts > div {
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
-  .cdn-reference dd {
-    margin-bottom: 10px;
+  .pattern-list__link {
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 0 10px;
   }
-  .cdn-preview.cdn-preview--square img {
-    width: 200px;
-    height: 200px;
-  }
-  .cdn-preview.cdn-preview--tall img {
-    height: 300px;
+  .pattern-list__link code {
+    grid-column: 2;
   }
 }
-@media (max-width: 640px) {
-  .cdn-header h2 {
-    font-size: 22px;
-  }
-  .cdn-picks .cdn-picks__label {
-    flex-direction: column;
-    gap: 2px;
-  }
-  .cdn-picks .cdn-picks__label small {
-    text-align: left;
-  }
-}
-/* touch: the URL's pickers are inline-block buttons as tall as the line (32px on a roomier line)
-   and reach 6px past it (4px into the slashes) to tap (the URL box gets that room inside its
-   scroll edge); copy and open are 44px */
 @media (pointer: coarse) {
-  .cdn-url .cdn-url__text {
-    line-height: 32px;
-    padding-block: 6px;
-    margin-block: -6px;
-  }
-  .cdn-url .cdn-url__value {
-    position: relative;
-  }
-  .cdn-url .cdn-url__value::after {
-    content: "";
-    position: absolute;
-    inset: -6px -4px;
-  }
-  .cdn-url .cdn-url__actions .btn {
+  .link-tile__buttons .chip,
+  .short-links .code-line .chip,
+  .pattern-list .chip,
+  .link-games .chip {
+    min-width: 44px;
     height: 44px;
   }
 }

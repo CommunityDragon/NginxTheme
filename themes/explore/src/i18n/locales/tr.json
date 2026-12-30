@@ -284,8 +284,8 @@
   "tools": {
     "bin": "BIN görüntüleyici",
     "binDesc": ".bin özellik dosyalarını oku ve kullandıkları dosyalara atla.",
-    "cdn": "CDN",
-    "cdnDesc": "Şampiyon görselleri, simgeler ve veriler için kısa URL'ler.",
+    "cdn": "Kısa bağlantılar",
+    "cdnDesc": "Her şeyi adıyla bul; resminin, sesinin veya verilerinin bağlantısını kopyala.",
     "docs": "Belgeler",
     "docsDesc": "Klasörler, yamalar ve hash'li adlar nasıl çalışır.",
     "inside": "Dosyaların içinde ara",
@@ -356,7 +356,7 @@
   },
   "views": {
     "bin": "League'in .bin özellik dosyalarını hiçbir şey kurmadan oku.",
-    "cdn": "Şampiyon görselleri, simgeler ve veriler için kısa, kalıcı URL'ler.",
+    "cdn": "Her şeyi adıyla bul; resimlerinin, seslerinin, 3D modelinin veya verilerinin kısa bağlantısını kopyala.",
     "docs": "RAW klasörlerinin düzeni ve bunlara nasıl bağlantı verileceği.",
     "inside": "Bir yamanın bütün JSON, metin ve betik dosyalarında aynı anda metin ara.",
     "sounds": "Her şampiyonun replikleri ve efektleri, sunucular ve müzik, dinlemek ve indirmek için.",
@@ -408,7 +408,7 @@
     "patch": "Bu yama ({v})",
     "latestHint": "En yeni yamayı izler, bu yüzden dosya değişebilir.",
     "patchHint": "Sonraki yamadan sonra da tam olarak bu sürümü göstermeye devam eder.",
-    "cdn": "CDN'de de var",
+    "cdn": "Kısa bağlantı",
     "details": "Ayrıntılar",
     "download": "İndir",
     "folderZip": "Klasörü indir",
@@ -660,7 +660,7 @@
     "home": "League of Legends, TFT, VALORANT, 2XKO ve LoR dosyaları",
     "nf": "Bulunamadı",
     "err": "Sunucu hatası",
-    "cdn": "CDN bağlantıları",
+    "cdn": "Kısa bağlantılar (CDN)",
     "models": "3D modeller",
     "champion": "Şampiyonlar",
     "runes": "Rünler",
@@ -690,7 +690,7 @@
     "dBin": "{game} içinde {file}. League'in .bin özellik dosyalarını tarayıcıda oku ve kullandıkları varlıklara atla.",
     "v": {
       "bin": "League'in .bin özellik dosyalarını tarayıcıda oku ve kullandıkları varlıklara atla.",
-      "cdn": "Şampiyon görselleri, simgeler ve oyun verileri için kısa, kalıcı URL'ler.",
+      "cdn": "League of Legends, TFT, VALORANT, 2XKO ve Legends of Runeterra'nın resimlerine, seslerine, 3D modellerine ve verilerine kısa bağlantılar. Her şeyi adıyla bul ve bağlantısını kopyala.",
       "docs": "Ham oyun dosyalarının düzeni: klasörler, yamalar, hash'li adlar ve bunlara nasıl bağlantı verileceği.",
       "inside": "Bir yamanın bütün JSON, metin ve betik dosyalarında aynı anda metin ara.",
       "sounds": "League of Legends’taki her şampiyonun repliklerini ve ses efektlerini dinle ve indir.",
@@ -726,6 +726,7 @@
       "fighters": "{g} içinde {name}: ne yaptığı, nasıl göründüğü ve ona ait her şey.",
       "agents": "{g} içinde {name}: ne yaptığı, nasıl göründüğü ve ona ait her şey.",
       "skins": "{g} içinde {name}: nasıl göründüğü, geldiği yama ve ona ait her şey.",
+      "cdn": "{name} ({g}): resimleriyle birlikte tüm kısa bağlantıları, kopyalanmaya hazır.",
       "compare": "{g} içinde {name}: iki yama arasındaki farklar, değer değer.",
       "model": "{name} ({g}): tüm kostümler 3D olarak, animasyonları ve indirilebilir modeliyle."
     }

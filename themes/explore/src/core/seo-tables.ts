@@ -8,12 +8,12 @@ export const ORIGINS = {
 /** the site's name in titles and structured data */
 export const SITE_NAME = "CommunityDragon";
 /** the tools are the same for every game; the other views are about one game's data */
-export const TOOL_VIEWS = new Set(["bin", "cdn", "docs", "inside", "sounds", "extensions", "ext"]);
+export const TOOL_VIEWS = new Set(["bin", "docs", "inside", "sounds", "extensions", "ext"]);
 
 /** view -> [title key, title]; its description is seo.v.<view> (VIEW_DESCRIPTIONS) */
 export const VIEW_TITLES: Record<string, [string, string]> = {
   bin: ["tools.bin", "BIN viewer"],
-  cdn: ["seo.cdn", "CDN links"],
+  cdn: ["seo.cdn", "Short links (CDN)"],
   docs: ["tools.docs", "Docs"],
   inside: ["tools.inside", "Search inside files"],
   sounds: ["tools.sounds", "Voice lines"],
@@ -84,7 +84,8 @@ export const GAME_VIEW_DESCRIPTIONS: Record<string, [string, string]> = {
 /** seo.v.<view> -> the view's English description */
 export const VIEW_DESCRIPTIONS: Record<string, string> = {
   "seo.v.bin": "Read League's .bin property files in the browser and jump to the assets they use.",
-  "seo.v.cdn": "Short, stable URLs for champion art, icons and game data.",
+  "seo.v.cdn":
+    "Short links to the pictures, sounds, 3D models and data of League of Legends, TFT, VALORANT, 2XKO and Legends of Runeterra. Find anything by its name and copy its link.",
   "seo.v.docs":
     "How raw game files are organised: folders, patches, hashed names and how to link to them.",
   "seo.v.inside": "Find text in every JSON, text and script file of a patch at once.",
@@ -133,6 +134,7 @@ export const SUBJECT_DESCRIPTIONS: Record<string, string> = {
   "seo.s.skins":
     "{name} in {g}: how it looks, the patch it came in, and everything that belongs to it.",
   "seo.s.agents": "{name} in {g}: what it does, how it looks, and everything that belongs to it.",
+  "seo.s.cdn": "{name} in {g}: all of its short links, with pictures, ready to copy.",
   "seo.s.compare": "{name} in {g}: what is different between two patches, value by value.",
   "seo.s.model":
     "{name} in {g}: every skin in 3D to turn around, with its animations and the model to download.",

@@ -97,8 +97,7 @@ export interface TriggerSpec {
 export const TRIGGERS: Record<TriggerName, TriggerSpec> = {
   /** the search buttons: hero, nav, 404 page */
   "search.button": { at: "[data-search]", hover: "prefetch", focus: "start" },
-  /** the gear button in the nav (the phone menu's Settings clicks it too). Only a bare data-set:
-   *  the cdn tool's option chips carry data-set="key=value" */
+  /** the gear button in the nav (the phone menu's Settings clicks it too) */
   "settings.button": { at: '[data-set=""]', hover: "prefetch" },
   /** the Games / Projects / Links menu buttons: until the extension starts (or when it is off)
    *  they open plain native popovers, so a click always works */

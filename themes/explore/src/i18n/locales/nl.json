@@ -284,8 +284,8 @@
   "tools": {
     "bin": "BIN-viewer",
     "binDesc": "Lees .bin-eigenschapsbestanden en spring naar de assets die ze gebruiken.",
-    "cdn": "CDN",
-    "cdnDesc": "Korte URL's voor championartwork, iconen en data.",
+    "cdn": "Korte links",
+    "cdnDesc": "Zoek alles op naam en kopieer een link naar de afbeelding, het geluid of de data.",
     "docs": "Documentatie",
     "docsDesc": "Hoe mappen, patches en gehashte namen werken.",
     "inside": "In bestanden zoeken",
@@ -356,7 +356,7 @@
   },
   "views": {
     "bin": "Lees de .bin-eigenschapsbestanden van League zonder iets te installeren.",
-    "cdn": "Korte, vaste URL's voor championartwork, iconen en data.",
+    "cdn": "Zoek alles op naam en kopieer een korte link naar de afbeeldingen, geluiden, het 3D-model of de data.",
     "docs": "Hoe RAW is ingedeeld en hoe je ernaar linkt.",
     "inside": "Vind tekst in alle JSON-, tekst- en scriptbestanden van een patch tegelijk.",
     "sounds": "De voicelines en effecten van elke champion, de omroepers en de muziek, om af te spelen en te downloaden.",
@@ -408,7 +408,7 @@
     "patch": "Deze patch ({v})",
     "latestHint": "Volgt de nieuwste patch, dus het bestand kan veranderen.",
     "patchHint": "Blijft na de volgende patch naar precies deze versie wijzen.",
-    "cdn": "Ook op het CDN",
+    "cdn": "Korte link",
     "details": "Details",
     "download": "Downloaden",
     "folderZip": "Map downloaden",
@@ -660,7 +660,7 @@
     "home": "Bestanden van League of Legends, TFT, VALORANT, 2XKO en LoR",
     "nf": "Niet gevonden",
     "err": "Serverfout",
-    "cdn": "CDN-links",
+    "cdn": "Korte links (CDN)",
     "models": "3D-modellen",
     "champion": "Champions",
     "runes": "Runen",
@@ -690,7 +690,7 @@
     "dBin": "{file} in {game}. Lees de .bin-eigenschapsbestanden van League in je browser en spring naar de assets die ze gebruiken.",
     "v": {
       "bin": "Lees de .bin-eigenschapsbestanden van League in je browser en spring naar de assets die ze gebruiken.",
-      "cdn": "Korte, stabiele URL's voor championart, iconen en gamedata.",
+      "cdn": "Korte links naar de afbeeldingen, geluiden, 3D-modellen en data van League of Legends, TFT, VALORANT, 2XKO en Legends of Runeterra. Zoek alles op naam en kopieer de link.",
       "docs": "Hoe de ruwe gamebestanden zijn ingedeeld: mappen, patches, gehashte namen en hoe je ernaar linkt.",
       "inside": "Vind tekst in alle JSON-, tekst- en scriptbestanden van een patch tegelijk.",
       "sounds": "Luister naar de voicelines en geluidseffecten van elke champion uit League of Legends, en download ze.",
@@ -726,6 +726,7 @@
       "fighters": "{name} in {g}: wat het doet, hoe het eruitziet en alles wat erbij hoort.",
       "agents": "{name} in {g}: wat het doet, hoe het eruitziet en alles wat erbij hoort.",
       "skins": "{name} in {g}: hoe het eruitziet, de patch waarin het kwam en alles wat erbij hoort.",
+      "cdn": "{name} in {g}: alle korte links, met afbeeldingen, klaar om te kopiëren.",
       "compare": "{name} in {g}: wat er anders is tussen twee patches, waarde voor waarde.",
       "model": "{name} in {g}: alle skins in 3D om rond te draaien, met hun animaties en het model om te downloaden."
     }

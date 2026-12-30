@@ -5,7 +5,8 @@
 //
 //   URL                                                          view       extension
 //   /lol/latest/game/assets/characters/ahri/?bin=ahri.bin        bin        src/extensions/bin
-//   /lol/latest/?view=cdn, /lol/?view=docs                       cdn, docs  src/extensions/cdn,docs
+//   /val/latest/?view=cdn&agent=wushu, &show=agent, &q=jett      cdn        src/extensions/cdn (all five games)
+//   /lol/?view=docs                                              docs       src/extensions/docs
 //   /lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/champions/  champion
 //   /lol/latest/?view=inside&q=ahri                              inside     src/extensions/inside
 //   /lol/latest/?view=sounds&champion=ahri                       sounds     src/extensions/sounds

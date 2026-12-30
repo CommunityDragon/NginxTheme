@@ -20,6 +20,8 @@ export interface ListTargetOf<Listed extends ListedThing> {
   key: string;
   part?: string;
   filters?: Partial<Record<string, string[]>>;
+  /** what is typed in the filter there */
+  text?: string;
 }
 
 /** what the parts of such a view need of its state (components/ListSide, Shelves, ListHeader, …) */

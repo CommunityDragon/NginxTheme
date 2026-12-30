@@ -3,11 +3,14 @@ import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { SkinOption } from "../lib/champion-skins";
 
+/** what the strip needs of a skin */
+type StripSkin = Pick<SkinOption, "number" | "name" | "tile">;
+
 /** SkinStrip's props */
 export interface SkinStripProps {
-  skins: SkinOption[];
+  skins: StripSkin[];
   /** the picked one */
-  picked: SkinOption | undefined;
+  picked: StripSkin | undefined;
   /** the name of a skin that is only known by its number */
   numbered: (number: number) => string;
   onPick: (number: number) => void;

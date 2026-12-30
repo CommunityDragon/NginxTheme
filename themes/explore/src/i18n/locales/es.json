@@ -292,8 +292,8 @@
   "tools": {
     "bin": "Visor BIN",
     "binDesc": "Lee archivos de propiedades .bin y salta a los recursos que usan.",
-    "cdn": "CDN",
-    "cdnDesc": "URL cortas para ilustraciones de campeones, iconos y datos.",
+    "cdn": "Enlaces cortos",
+    "cdnDesc": "Busca cualquier cosa por su nombre y copia un enlace a su imagen, sonido o datos.",
     "docs": "Documentación",
     "docsDesc": "Cómo funcionan las carpetas, los parches y los nombres con hash.",
     "inside": "Buscar dentro de los archivos",
@@ -365,7 +365,7 @@
   },
   "views": {
     "bin": "Lee los archivos de propiedades .bin de League sin instalar nada.",
-    "cdn": "URL cortas y estables para ilustraciones de campeones, iconos y datos.",
+    "cdn": "Busca cualquier cosa por su nombre y copia un enlace corto a sus imágenes, sonidos, modelo 3D o datos.",
     "docs": "Cómo se organiza RAW y cómo enlazar a sus archivos.",
     "inside": "Encuentra texto en todos los archivos JSON, de texto y de script de un parche a la vez.",
     "sounds": "Las frases y los efectos de cada campeón, los presentadores y la música, para escuchar y descargar.",
@@ -417,7 +417,7 @@
     "patch": "Este parche ({v})",
     "latestHint": "Sigue el parche más reciente, así que el archivo puede cambiar.",
     "patchHint": "Sigue apuntando a esta versión exacta después del próximo parche.",
-    "cdn": "También en el CDN",
+    "cdn": "Enlace corto",
     "details": "Detalles",
     "download": "Descargar",
     "folderZip": "Descargar carpeta",
@@ -675,7 +675,7 @@
     "home": "Archivos de League of Legends, TFT, VALORANT, 2XKO y LoR",
     "nf": "No encontrado",
     "err": "Error del servidor",
-    "cdn": "Enlaces del CDN",
+    "cdn": "Enlaces cortos (CDN)",
     "models": "Modelos 3D",
     "champion": "Campeones",
     "runes": "Runas",
@@ -707,7 +707,7 @@
     "dBin": "{file} en {game}. Lee los archivos de propiedades .bin de League en el navegador y salta a los recursos que usan.",
     "v": {
       "bin": "Lee los archivos de propiedades .bin de League en el navegador y salta a los recursos que usan.",
-      "cdn": "URL cortas y estables para el arte de campeones, iconos y datos del juego.",
+      "cdn": "Enlaces cortos a las imágenes, sonidos, modelos 3D y datos de League of Legends, TFT, VALORANT, 2XKO y Legends of Runeterra. Busca cualquier cosa por su nombre y copia su enlace.",
       "docs": "Cómo se organizan los archivos del juego sin procesar: carpetas, parches, nombres con hash y cómo enlazarlos.",
       "inside": "Encuentra texto en todos los archivos JSON, de texto y de script de un parche a la vez.",
       "sounds": "Escucha y descarga las frases y los efectos de sonido de cada campeón de League of Legends.",
@@ -743,6 +743,7 @@
       "fighters": "{name} en {g}: qué hace, qué aspecto tiene y todo lo que le pertenece.",
       "agents": "{name} en {g}: qué hace, qué aspecto tiene y todo lo que le pertenece.",
       "skins": "{name} en {g}: cómo se ve, en qué versión llegó y todo lo que le pertenece.",
+      "cdn": "{name} en {g}: todos sus enlaces cortos, con imágenes, listos para copiar.",
       "compare": "{name} en {g}: qué es diferente entre dos parches, valor por valor.",
       "model": "{name} en {g}: todos los aspectos en 3D para girarlos, con sus animaciones y el modelo para descargar."
     }

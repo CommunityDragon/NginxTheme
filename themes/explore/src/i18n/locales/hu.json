@@ -284,8 +284,8 @@
   "tools": {
     "bin": "BIN-megjelenítő",
     "binDesc": ".bin tulajdonságfájlok olvasása és ugrás a bennük használt fájlokhoz.",
-    "cdn": "CDN",
-    "cdnDesc": "Rövid URL-ek hősképekhez, ikonokhoz és adatokhoz.",
+    "cdn": "Rövid linkek",
+    "cdnDesc": "Keress meg bármit a neve alapján, és másold a képe, hangja vagy adatai linkjét.",
     "docs": "Dokumentáció",
     "docsDesc": "Hogyan működnek a mappák, a frissítések és a hashelt nevek.",
     "inside": "Keresés a fájlokban",
@@ -356,7 +356,7 @@
   },
   "views": {
     "bin": "A League .bin tulajdonságfájljainak olvasása, telepítés nélkül.",
-    "cdn": "Rövid, állandó URL-ek hősképekhez, ikonokhoz és adatokhoz.",
+    "cdn": "Keress meg bármit a neve alapján, és másold a képei, hangjai, 3D-modellje vagy adatai rövid linkjét.",
     "docs": "Hogyan épül fel a RAW, és hogyan linkelhetsz rá.",
     "inside": "Keress szöveget egy patch összes JSON-, szöveg- és szkriptfájljában egyszerre.",
     "sounds": "Minden hős szövegei és effektjei, a bemondók és a zene, meghallgatásra és letöltésre.",
@@ -408,7 +408,7 @@
     "patch": "Ez a frissítés ({v})",
     "latestHint": "A legújabb frissítést követi, így a fájl változhat.",
     "patchHint": "A következő frissítés után is pontosan erre a verzióra mutat.",
-    "cdn": "A CDN-en is elérhető",
+    "cdn": "Rövid link",
     "details": "Részletek",
     "download": "Letöltés",
     "folderZip": "Mappa letöltése",
@@ -660,7 +660,7 @@
     "home": "League of Legends-, TFT-, VALORANT-, 2XKO- és LoR-fájlok",
     "nf": "Nem található",
     "err": "Szerverhiba",
-    "cdn": "CDN-linkek",
+    "cdn": "Rövid linkek (CDN)",
     "models": "3D modellek",
     "champion": "Hősök",
     "runes": "Rúnák",
@@ -690,7 +690,7 @@
     "dBin": "{file} – {game}. A League .bin tulajdonságfájljainak olvasása a böngészőben, ugrással a bennük használt fájlokra.",
     "v": {
       "bin": "A League .bin tulajdonságfájljainak olvasása a böngészőben, ugrással a bennük használt fájlokra.",
-      "cdn": "Rövid, állandó URL-ek hősképekhez, ikonokhoz és játékadatokhoz.",
+      "cdn": "Rövid linkek a League of Legends, a TFT, a VALORANT, a 2XKO és a Legends of Runeterra képeihez, hangjaihoz, 3D-modelljeihez és adataihoz. Keress meg bármit a neve alapján, és másold a linkjét.",
       "docs": "Hogyan épülnek fel a nyers játékfájlok: mappák, frissítések, hash-elt nevek, és hogyan linkelhetsz rájuk.",
       "inside": "Keress szöveget egy patch összes JSON-, szöveg- és szkriptfájljában egyszerre.",
       "sounds": "Hallgasd meg és töltsd le a League of Legends összes hősének szövegeit és hangeffektjeit.",
@@ -726,6 +726,7 @@
       "fighters": "{name} – {g}: mit tud, hogyan néz ki, és minden, ami hozzá tartozik.",
       "agents": "{name} – {g}: mit tud, hogyan néz ki, és minden, ami hozzá tartozik.",
       "skins": "{name} – {g}: hogyan néz ki, melyik frissítéssel érkezett, és minden, ami hozzá tartozik.",
+      "cdn": "{name} – {g}: minden rövid linkje képekkel, másolásra készen.",
       "compare": "{name} – {g}: miben tér el két frissítés, értékről értékre.",
       "model": "{name} ({g}): minden kinézet 3D-ben, körbeforgatható, animációkkal és letölthető modellel."
     }
