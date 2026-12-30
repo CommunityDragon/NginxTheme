@@ -24,17 +24,24 @@ interface Spot {
   size: number;
 }
 
-/** what the page needs of a model for it */
+/** a model with the ids of the colours that need a swatch */
 export interface Painted {
   file: GlbFile;
   mesh: Mesh;
   primitives: Map<MeshPart, GltfPrimitive>;
+  colours: string[];
 }
 
+/** gives the pixels of a picture of the file, SIDE each way; undefined for one that cannot be read */
+type ReadPixels = (image: number) => Promise<Uint8ClampedArray | undefined>;
+
 /** the paints of each colour as CSS colours, by its id */
-export async function paintsOf({ file, mesh, primitives }: Painted, colours: string[]) {
+export async function paintsOf(
+  { file, mesh, primitives, colours }: Painted,
+  readPixels: ReadPixels = pixelReader(file),
+) {
   const spots = spotsOn(mesh);
-  const read = createReader(file);
+  const read = once(readPixels);
   const parts = [...new Set(spots.map((spot) => spot.part))];
   const seen: Paint[][] = [];
   // one colour after the other: all of their pictures at once are too much for a phone
@@ -87,15 +94,26 @@ function areaOf([first, second, third]: Float32Array[]) {
   return Math.hypot(y * otherZ - z * otherY, z * otherX - x * otherZ, x * otherY - y * otherX);
 }
 
-/** reads the pixels of a picture, each once */
-function createReader(file: GlbFile) {
+/** reads each picture once */
+function once(readPixels: ReadPixels) {
   const known = new Map<number, Promise<Uint8ClampedArray | undefined>>();
+  return (image: number | undefined) => {
+    if (image === undefined) {
+      return undefined;
+    }
+    const reading = known.get(image) ?? readPixels(image);
+    known.set(image, reading);
+    return reading;
+  };
+}
+
+function pixelReader(file: GlbFile): ReadPixels {
   const canvas = document.createElement("canvas");
   canvas.width = SIDE;
   canvas.height = SIDE;
   const context = canvas.getContext("2d", { willReadFrequently: true });
 
-  async function pixelsOf(image: number) {
+  return async (image) => {
     const small = { resizeWidth: SIDE, resizeHeight: SIDE } as const;
     const picture = await createImageBitmap(file.picture(image), small).catch(() => undefined);
     if (!picture || !context) {
@@ -104,15 +122,6 @@ function createReader(file: GlbFile) {
     context.drawImage(picture, 0, 0, SIDE, SIDE);
     picture.close();
     return context.getImageData(0, 0, SIDE, SIDE).data;
-  }
-
-  return (image: number | undefined) => {
-    if (image === undefined) {
-      return undefined;
-    }
-    const reading = known.get(image) ?? pixelsOf(image);
-    known.set(image, reading);
-    return reading;
   };
 }
 

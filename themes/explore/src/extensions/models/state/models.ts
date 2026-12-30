@@ -133,10 +133,7 @@ export function createModels(ext: PageExt) {
     const model = player.model.value;
     const plain = untracked(() => form.value?.colours ?? []).filter(({ swatch }) => !swatch);
     if (model?.outfit && plain.length > 1) {
-      paintsOf(
-        model,
-        plain.map(({ id }) => id),
-      ).then((found) => {
+      paintsOf({ ...model, colours: plain.map(({ id }) => id) }).then((found) => {
         paints.value = new Map([...paints.peek(), ...found]);
       });
     }
