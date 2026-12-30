@@ -2,7 +2,7 @@
    styles/number-views.css and styles/list-views.css */
 
 /* for as long as the mouse or the finger is down, as in styles/game-views.css */
-:is(.skin-form, .skin-file, .chroma-swatch, .chroma-stage__picture):active {
+:is(.skin-form, .chroma-swatch, .chroma-stage__picture):active {
   opacity: 0.65;
 }
 
@@ -205,60 +205,6 @@
   line-height: 19px;
 }
 
-/* ---- its pictures as files: they fill their rows, in each of which all are as high ---- */
-.skin-files {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-/* the last row does not have to be full */
-.skin-files::after {
-  content: "";
-  flex: 100 1 0;
-}
-.skin-file {
-  --height: 168px;
-  flex: var(--ratio) 1 calc(var(--height) * var(--ratio));
-  min-width: 0;
-  border-radius: 14px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 17px;
-}
-.skin-file img,
-.skin-file .skin-file__sign {
-  display: block;
-  width: 100%;
-  aspect-ratio: var(--ratio);
-  border-radius: 14px;
-  object-fit: cover;
-  background: var(--hover-strong);
-}
-.skin-file .skin-file__sign {
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-.skin-file__sign .i {
-  width: 40px;
-  height: 40px;
-}
-.skin-file:hover {
-  color: var(--fg);
-}
-.skin-file:hover :is(img, .skin-file__sign) {
-  box-shadow:
-    0 0 0 2px var(--bg),
-    0 0 0 4px var(--hover-strong);
-}
-.skin-file span {
-  display: block;
-  min-height: 44px;
-  padding: 7px 3px 0;
-  hyphens: auto;
-  overflow-wrap: anywhere;
-}
-
 /* ---- the pages of the others ---- */
 .skins .art-page__picture.is-whole img {
   padding: 6%;
@@ -281,8 +227,5 @@
   }
   .chroma-stage__picture {
     height: 220px;
-  }
-  .skin-file {
-    --height: 132px;
   }
 }

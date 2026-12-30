@@ -469,6 +469,94 @@ a.name-row:hover {
   aspect-ratio: 8 / 1;
 }
 
+/* ---- files to keep, in rows of the same height (components/FileTile) ---- */
+.file-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+/* the last row does not have to be full */
+.file-tiles::after {
+  content: "";
+  flex: 100 1 0;
+}
+.file-tile {
+  --height: 168px;
+  flex: var(--ratio) 1 calc(var(--height) * var(--ratio));
+  min-width: 0;
+  border-radius: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+.file-tile img,
+.file-tile .file-tile__sign {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+  border-radius: 14px;
+  object-fit: cover;
+  background: var(--hover-strong);
+}
+.file-tile .file-tile__sign {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.file-tile__sign .i {
+  width: 40px;
+  height: 40px;
+}
+.file-tile:hover {
+  color: var(--fg);
+}
+.file-tile:hover :is(img, .file-tile__sign) {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--hover-strong);
+}
+.file-tile span {
+  display: block;
+  min-height: 44px;
+  padding: 7px 3px 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.file-tile:active {
+  opacity: 0.65;
+}
+
+/* ---- the id of a thing, at the end of its page ---- */
+.thing-id {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  margin: 24px 2px 0;
+  color: var(--faint);
+  font-size: 12px;
+}
+.thing-id code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.thing-id__copy {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.thing-id__copy:hover {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.thing-id__copy:active {
+  background: var(--hover);
+}
+
 /* ---- views in which a page is as high as its texts (lib/list-state) ---- */
 /* the game writes them with line breaks */
 .list-pages .about-text {
@@ -511,6 +599,9 @@ a.name-row:hover {
   }
 }
 @media (max-width: 760px) {
+  .file-tile {
+    --height: 132px;
+  }
   .art-page.is-square.is-small {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -582,6 +673,10 @@ a.name-row:hover {
   }
   .list-pages .title-select {
     min-height: 44px;
+  }
+  .thing-id__copy {
+    width: 44px;
+    height: 44px;
   }
   /* a finger needs more room than the names take */
   :is(.owner-link, .shelf-link) {

@@ -1,7 +1,7 @@
 // The pictures of a skin and its 3D model as files to keep: each picture is drawn in its own form, and it is saved
 // when it is pressed.
 import type { FunctionComponent } from "preact";
-import { Icon } from "../../../components/Icon";
+import { FileTile, fileNameOf } from "../../../components/FileTile";
 import type { Translate } from "../../../lib/dict";
 import { fileUrl, pictureOf } from "../../../lib/version-pictures";
 import type { Art } from "../state/files";
@@ -47,26 +47,20 @@ const downloadsOf = ({ splash, centered, tile, loading, loadingOld, borders, ani
     ] satisfies Download[]
   ).filter(({ path }) => path) as (Download & { path: string })[];
 
-/** "Star Guardian Ahri - Loading screen.jpg" */
-const fileName = (name: string, title: string, path: string) =>
-  `${name} - ${title}${path.slice(path.lastIndexOf("."))}`;
-
 /** they lie in rows of the same height */
 export const Downloads: FunctionComponent<DownloadsProps> = ({ t, state, art, id: skin, name }) => (
   <section class="numbers-group">
     <h3>{t("download")}</h3>
-    <div class="skin-files">
+    <div class="file-tiles">
       {downloadsOf(art).map(({ id, path, ratio, poster }) => (
-        <a
+        <FileTile
           key={path}
-          class="skin-file"
-          style={{ "--ratio": ratio }}
           href={fileUrl(state.version, path)}
-          download={fileName(name, t(id), path)}
-        >
-          <img src={pictureOf(state.version, poster ?? path, 320)} alt="" loading="lazy" />
-          <span>{t(id)}</span>
-        </a>
+          fileName={fileNameOf(name, t(id), path)}
+          title={t(id)}
+          ratio={ratio}
+          source={pictureOf(state.version, poster ?? path, 320)}
+        />
       ))}
       <ModelFile t={t} state={state} id={skin} name={name} />
     </div>
@@ -77,17 +71,12 @@ export const Downloads: FunctionComponent<DownloadsProps> = ({ t, state, art, id
 function ModelFile({ t, state, id, name }: Omit<DownloadsProps, "art">) {
   const path = modelFile(state.version, id);
   return path ? (
-    <a
-      class="skin-file"
-      style={{ "--ratio": LOADING_SCREEN }}
+    <FileTile
       href={fileUrl(state.version, path)}
-      download={fileName(name, t("in3d"), path)}
-    >
-      <span class="skin-file__sign">
-        <Icon name="cube" />
-      </span>
-      <span>{t("in3d")} (.glb)</span>
-    </a>
+      fileName={fileNameOf(name, t("in3d"), path)}
+      title={`${t("in3d")} (.glb)`}
+      ratio={LOADING_SCREEN}
+    />
   ) : null;
 }
 
