@@ -5,10 +5,10 @@ import { durationOf } from "../../../lib/character/motion.ts";
 import { createPose, setPose } from "../../../lib/character/rig.ts";
 import type { MeshBuffers } from "../../../lib/scene/graphics.ts";
 import type { Matrix } from "../../../lib/scene/matrix.ts";
+import type { Box, IsSeen } from "../../../lib/scene/sight.ts";
 import type { View } from "../../../lib/scene/view.ts";
 import { type Group, stanceOf, worldOf } from "./group.ts";
 import type { Placement } from "./placements.ts";
-import type { Box, IsSeen } from "./sight.ts";
 
 /** a figure that reaches less far than this share of its distance is a dot, and is left out */
 const SMALLEST = 0.004;

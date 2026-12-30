@@ -82,9 +82,13 @@ interface Accessor {
   normalized?: boolean;
   count: number;
   type: keyof typeof ITEMS;
+  /** the lowest and the highest of its items, which places in space always have */
+  min?: number[];
+  max?: number[];
 }
 
 interface Contents {
+  scenes?: { nodes: number[] }[];
   nodes: GltfNode[];
   meshes: { primitives: GltfPrimitive[] }[];
   skins?: { joints: number[]; inverseBindMatrices: number }[];
@@ -103,6 +107,8 @@ export interface GlbFile {
   numbers(accessor: number): Float32Array | Uint32Array;
   /** a picture of the file */
   picture(image: number): Blob;
+  /** the bytes of one, as they lie in the file */
+  pictureBytes(image: number): Uint8Array<ArrayBuffer>;
 }
 
 export function readGlb(buffer: ArrayBuffer): GlbFile {
@@ -117,6 +123,10 @@ export function readGlb(buffer: ArrayBuffer): GlbFile {
   const text = new Uint8Array(buffer, HEADER_SIZE + CHUNK_HEADER_SIZE, size);
   const json = JSON.parse(new TextDecoder().decode(text)) as Contents;
   const start = HEADER_SIZE + CHUNK_HEADER_SIZE * 2 + size;
+  const pictureBytes = (image: number) => {
+    const { byteOffset = 0, byteLength } = json.bufferViews[(json.images ?? [])[image].bufferView];
+    return new Uint8Array(buffer, start + byteOffset, byteLength);
+  };
 
   return {
     json,
@@ -126,11 +136,9 @@ export function readGlb(buffer: ArrayBuffer): GlbFile {
       const place = start + byteOffset + (list.byteOffset ?? 0);
       return sideBySide(buffer, list, place, byteStride) ?? readList(file, list, place, byteStride);
     },
-    picture(image) {
-      const { bufferView, mimeType } = (json.images ?? [])[image];
-      const { byteOffset = 0, byteLength } = json.bufferViews[bufferView];
-      return new Blob([new Uint8Array(buffer, start + byteOffset, byteLength)], { type: mimeType });
-    },
+    pictureBytes,
+    picture: (image) =>
+      new Blob([pictureBytes(image)], { type: (json.images ?? [])[image].mimeType }),
   };
 }
 

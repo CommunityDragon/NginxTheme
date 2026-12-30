@@ -11,7 +11,7 @@ export interface View {
 }
 
 /** where a camera is: round `target`, so far away, turned and tilted over it */
-export interface Stand {
+export interface Shot {
   target: number[];
   turn: number;
   tilt: number;
@@ -25,7 +25,7 @@ export interface Stand {
   far?: number;
 }
 
-export function viewFrom({ target, turn, tilt, distance, angle, aspect, ...lens }: Stand): View {
+export function viewFrom({ target, turn, tilt, distance, angle, aspect, ...lens }: Shot): View {
   const [right, up, back] = axes(turn, tilt);
   const eye = target.map((value, k) => value + back[k] * distance);
   const along = (axis: number[]) => -axis.reduce((sum, value, k) => sum + value * eye[k], 0);

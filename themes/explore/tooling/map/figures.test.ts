@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { createClock } from "../../src/extensions/map/state/clock.ts";
 import { readRules, whoStands } from "../../src/extensions/map/state/layers.ts";
 import { type Placement, readPlacements } from "../../src/extensions/map/state/placements.ts";
-import { sightOf } from "../../src/extensions/map/state/sight.ts";
+import { sightOf } from "../../src/lib/scene/sight.ts";
 import { MIRROR, multiply } from "../../src/lib/scene/matrix.ts";
 import { viewFrom } from "../../src/lib/scene/view.ts";
 

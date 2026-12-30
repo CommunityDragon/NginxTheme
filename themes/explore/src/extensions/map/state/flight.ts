@@ -1,18 +1,26 @@
 // The camera over a map. Dragging takes hold of the ground, the wheel or two fingers go nearer to what is
 // under them, the right button, Shift or a twist of two fingers turns the view. From the keyboard: arrows
 // or WASD move, Q and E turn, + and - zoom, 0 goes back to the whole map.
-import { axes, type View, viewFrom } from "../../../lib/scene/view.ts";
+import { axes, type Shot, type View, viewFrom } from "../../../lib/scene/view.ts";
 
-/** the height of what the camera sees, in radians: about the game's */
-const ANGLE = 0.7;
-/** how far it may tilt: from close to the ground to straight down */
-const [LOWEST, HIGHEST] = [0.12, 1.55];
+/** how the camera looks at the ground */
+export interface Lens {
+  /** the height of what it sees, in radians */
+  angle: number;
+  /** how far it may tilt: from close to the ground to straight down */
+  tilts: [number, number];
+  /** the nearest it goes */
+  nearest: number;
+  /** what is nearer than this is not seen */
+  near: number;
+}
+
+/** about the game's, in League's units: a champion is about 180 high */
+const LENS: Lens = { angle: 0.7, tilts: [0.12, 1.55], nearest: 250, near: 8 };
 /** the game looks from the south, this steep */
 const START = { turn: Math.PI, tilt: 0.98 };
 const TURN_SPEED = 0.006;
 const ZOOM_SPEED = 0.0015;
-/** the nearest it goes, in the game's units: a champion is about 180 high */
-const NEAREST = 250;
 /** how quickly it comes to where it is going, by the second */
 const EASE = 12;
 /** seconds of a drag's speed it goes on for */
@@ -21,6 +29,8 @@ const GLIDE = 0.22;
 const KEY_MOVE = 0.9;
 const KEY_TURN = 1.4;
 const KEY_ZOOM = 1.6;
+/** a picture this wide for its height shows the whole of a map from its start; a narrower one from further away */
+const ROOMY = 1.1;
 /** a ray that hardly comes down would take hold of a place far behind the map */
 const SHALLOWEST = 0.08;
 
@@ -42,6 +52,10 @@ export interface Ground {
   height: number;
   /** how far away the farthest of its scenery is */
   far: number;
+  /** League's, unless it says otherwise */
+  lens?: Lens;
+  /** where the camera is at the start; without it the whole of the ground is in view */
+  start?: Stand;
 }
 
 export type Flight = ReturnType<typeof createFlight>;
@@ -52,6 +66,7 @@ export function createFlight(
   { redraw, onRest, signal }: { redraw(): void; onRest(): void; signal: AbortSignal },
 ) {
   let ground: Ground = { low: [0, 0], high: [1, 1], height: 0, far: 1 };
+  let lens = LENS;
   let whole: Stand = { x: 0, z: 0, distance: 1, ...START };
   let now = whole;
   let goal = whole;
@@ -76,9 +91,9 @@ export function createFlight(
     return {
       x: clamp(stand.x, ground.low[0], ground.high[0]),
       z: clamp(stand.z, ground.low[1], ground.high[1]),
-      distance: clamp(stand.distance, NEAREST, whole.distance * 1.6),
+      distance: clamp(stand.distance, lens.nearest, whole.distance * 1.6),
       turn: stand.turn,
-      tilt: clamp(stand.tilt, LOWEST, HIGHEST),
+      tilt: clamp(stand.tilt, ...lens.tilts),
     };
   }
 
@@ -102,7 +117,7 @@ export function createFlight(
    *  distance */
   function under({ x, y }: { x: number; y: number }) {
     const box = canvas.getBoundingClientRect();
-    const half = Math.tan(ANGLE / 2);
+    const half = Math.tan(lens.angle / 2);
     const across = ((x - box.left) / box.width) * 2 - 1;
     const upward = 1 - ((y - box.top) / box.height) * 2;
     const [right, up, back] = axes(now.turn, now.tilt);
@@ -201,7 +216,7 @@ export function createFlight(
     e.stopPropagation();
   });
   listen("keyup", (e) => held.delete(e.code));
-  listen("blur", () => held.clear());
+  listen("focusout", () => held.clear());
 
   /** what the keys held down do in so many seconds */
   function steer(seconds: number) {
@@ -257,10 +272,11 @@ export function createFlight(
     /** a new map: looks at the whole of it, or from where it is told */
     land(on: Ground, stand: Stand | undefined) {
       ground = on;
-      whole = { ...START, ...wholeOf(on, canvas.clientWidth / Math.max(1, canvas.clientHeight)) };
+      lens = on.lens ?? LENS;
+      whole = wholeOf(on, lens.angle, canvas.clientWidth / Math.max(1, canvas.clientHeight));
       put(stand ?? whole);
     },
-    reset: () => go({ ...whole, turn: nearestTurn(goal.turn) }),
+    reset: () => go({ ...whole, turn: goal.turn + turnBetween(goal.turn, whole.turn) }),
     zoomBy(factor: number) {
       const box = canvas.getBoundingClientRect();
       zoom(factor, { x: box.left + box.width / 2, y: box.top + box.height / 2 }, go);
@@ -268,18 +284,23 @@ export function createFlight(
     turnBy: (angle: number) => go({ turn: goal.turn + angle }),
     /** undefined while it shows the whole map, as it does at the start */
     stand: () => (isSame(goal, whole) ? undefined : goal),
-    look: (aspect: number): View =>
-      viewFrom({
-        target: [now.x, ground.height, now.z],
-        turn: now.turn,
-        tilt: now.tilt,
-        distance: now.distance,
-        angle: ANGLE,
-        aspect,
-        near: Math.max(8, now.distance / 60),
-        far: ground.far + now.distance * 4,
-      }),
+    shot,
+    look: (aspect: number): View => viewFrom(shot(aspect)),
   };
+
+  /** what it sees now, on a picture that is so wide for its height */
+  function shot(aspect: number): Shot {
+    return {
+      target: [now.x, ground.height, now.z],
+      turn: now.turn,
+      tilt: now.tilt,
+      distance: now.distance,
+      angle: lens.angle,
+      aspect,
+      near: Math.max(lens.near, now.distance / 60),
+      far: ground.far + now.distance * 4,
+    };
+  }
 }
 
 /** the keys by where they are on the keyboard */
@@ -300,13 +321,17 @@ const KEYS: Record<string, { ahead?: number; aside?: number; turn?: number; zoom
   NumpadSubtract: { zoom: 1 },
 };
 
-/** the middle of the map and how far away the whole of it fits */
-function wholeOf({ low, high }: Ground, aspect: number) {
+/** where the whole of the map is in view, from so high an angle, on a picture that is so wide for its height */
+function wholeOf({ low, high, start }: Ground, angle: number, aspect: number): Stand {
+  if (start) {
+    return { ...start, distance: start.distance * Math.max(1, ROOMY / aspect) };
+  }
   const [wide, deep] = [high[0] - low[0], high[1] - low[1]];
-  const half = Math.tan(ANGLE / 2);
+  const half = Math.tan(angle / 2);
   // the far side is smaller and the near side larger than the middle: a little more than half is enough
   const height = (deep / 2) * Math.sin(START.tilt) + (deep / 2) * Math.cos(START.tilt) * half;
   return {
+    ...START,
     x: (low[0] + high[0]) / 2,
     z: (low[1] + high[1]) / 2,
     distance: Math.max(height / half, (wide * 0.56) / (half * aspect)),
@@ -326,13 +351,10 @@ const headingOf = (from: { x: number; y: number }, to: { x: number; y: number })
   Math.atan2(to.y - from.y, to.x - from.x);
 
 /** the shorter way round from one heading to another */
-function turnBetween(from: number, to: number) {
+export function turnBetween(from: number, to: number) {
   const turn = (to - from) % (2 * Math.PI);
   if (turn > Math.PI) {
     return turn - 2 * Math.PI;
   }
   return turn < -Math.PI ? turn + 2 * Math.PI : turn;
 }
-
-/** the heading a map starts with, by the shorter way round */
-const nearestTurn = (turn: number) => turn + turnBetween(turn, START.turn);

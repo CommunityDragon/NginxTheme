@@ -7,9 +7,9 @@ import { advance, type EffectRun, isOver, startEffect } from "../../../lib/effec
 import { type Place, placeAt } from "../../../lib/effects/space.ts";
 import type { Downloads } from "../../../lib/scene/downloads.ts";
 import { inLine } from "../../../lib/scene/in-line.ts";
+import type { Box, IsSeen } from "../../../lib/scene/sight.ts";
 import type { View } from "../../../lib/scene/view.ts";
 import { type MapEffects, type PlacedEffect, readMasks, scaleOf } from "./placed-effects.ts";
-import type { Box, IsSeen } from "./sight.ts";
 
 /** an effect has run at least this long when it shows, in seconds */
 const HEAD_START = 1.5;

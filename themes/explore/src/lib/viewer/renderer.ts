@@ -6,7 +6,13 @@ import type { Situation } from "../character/drivers.ts";
 import type { Figure } from "../character/figure.ts";
 import { createPose, setPose } from "../character/rig.ts";
 import type { MeshPart } from "../character/skn.ts";
-import { createShader, createVertices, INPUTS, type MeshBuffers } from "../scene/graphics.ts";
+import {
+  createShader,
+  createVertices,
+  fitCanvas,
+  INPUTS,
+  type MeshBuffers,
+} from "../scene/graphics.ts";
 import { IDENTITY } from "../scene/matrix.ts";
 import type { View } from "../scene/view.ts";
 import { FLOOR_HEIGHT } from "./bounds.ts";
@@ -166,16 +172,7 @@ export function createRenderer<Model extends Figure>(
         effects.drawAir(picture);
       }
     },
-    resize() {
-      const ratio = Math.min(MAX_PIXEL_RATIO, devicePixelRatio);
-      const w = Math.max(1, Math.round(canvas.clientWidth * ratio));
-      const h = Math.max(1, Math.round(canvas.clientHeight * ratio));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-      return w / h;
-    },
+    resize: () => fitCanvas(canvas, Math.min(MAX_PIXEL_RATIO, devicePixelRatio)),
     dispose() {
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     },

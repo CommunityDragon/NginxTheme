@@ -1,6 +1,6 @@
 // Puts the .glb of a map together: fetches the original of every picture its pieces and figures
 // wear, where the viewer has small ones, and reads the pixels of those with light and the bushes' colours.
-import { inTurns } from "../../../lib/scene/downloads.ts";
+import { inTurns } from "../../../lib/in-turns.ts";
 import { imageTexture } from "../../../lib/scene/graphics.ts";
 import type { Pixels } from "./colors.ts";
 import { grassIn, type LoadedMap } from "./files.ts";

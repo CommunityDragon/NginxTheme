@@ -6,19 +6,20 @@ import {
   createShader,
   createVertices,
   dropMesh,
+  fitCanvas,
   imageTexture,
   type MeshBuffers,
   type Shader,
 } from "../../../lib/scene/graphics.ts";
 import { MIRROR, multiply } from "../../../lib/scene/matrix.ts";
 import { nameHash } from "../../../lib/scene/name-hash.ts";
+import { type IsSeen, sightOf } from "../../../lib/scene/sight.ts";
 import type { View } from "../../../lib/scene/view.ts";
 import { type Attendance, createCrowd } from "./crowd.ts";
 import type { Group } from "./group.ts";
 import type { MapGeometry, MapMesh, Use, VertexInput } from "./mapgeo.ts";
 import { type MapMaterial, picturePath } from "./materials.ts";
 import type { Bounds, Light } from "./settings.ts";
-import { type IsSeen, sightOf } from "./sight.ts";
 import { valueReader, vertexCount } from "./vertices.ts";
 
 /** a mesh's flags: a decal lies on another mesh; the last one shows only with fewer effects on */
@@ -352,16 +353,7 @@ export function createMapRenderer(canvas: HTMLCanvasElement) {
     isLively: () => crowd.isMoving(),
     draw,
     /** fits the canvas to its box; how wide it is for its height */
-    resize() {
-      const density = Math.min(MAX_DENSITY, devicePixelRatio || 1);
-      const width = Math.max(1, Math.round(canvas.clientWidth * density));
-      const height = Math.max(1, Math.round(canvas.clientHeight * density));
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-      return width / height;
-    },
+    resize: () => fitCanvas(canvas, Math.min(MAX_DENSITY, devicePixelRatio || 1)),
     dispose() {
       clear();
       gl.getExtension("WEBGL_lose_context")?.loseContext();
